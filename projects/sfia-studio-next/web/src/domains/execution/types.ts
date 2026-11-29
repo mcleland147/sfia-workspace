@@ -49,6 +49,8 @@ export type TechnicalContractBody = {
   reversibilityLimits: string[];
   gitScope?: {
     required: boolean;
+    /** Explicit unknown need. Null scope means the need was not stated. */
+    determinantUnknown?: boolean;
     repositoryFullName?: string | null;
     baseRef?: string | null;
     workBranch?: string | null;

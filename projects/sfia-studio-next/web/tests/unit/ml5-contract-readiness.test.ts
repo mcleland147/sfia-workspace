@@ -3,6 +3,7 @@ import {
   assertContractBodyComplete,
   evaluateContractReadiness,
 } from "@/domains/execution/technical-contract";
+import { mandateCitesCurrentQualification } from "@/domains/execution/mandate-applicability";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 import {
   buildNoraFinalAnalysisBrief,
@@ -58,6 +59,31 @@ describe("ML5 P1 — contract readiness + Nora brief distinction", () => {
   it("ready only when document complete and no unknowns", () => {
     const r = evaluateContractReadiness({ body: sampleBody(), sourcesSufficient: true });
     expect(r.ready).toBe(true);
+  });
+
+  it("refuses a placeholder mission and missing criteria", () => {
+    const body = sampleBody();
+    body.volets.mission = "Non établi";
+    body.acceptance.criteria = [];
+    const refused = evaluateContractReadiness({ body, sourcesSufficient: true });
+    expect(refused.ready).toBe(false);
+    expect(refused.blockedReasons).toContain("CONTRACT_NOT_ESTABLISHED");
+    expect(refused.blockedReasons).toContain("CRITERIA_ABSENT");
+  });
+
+  it("refuses an old mandate after the qualification revision changes", () => {
+    const cited = mandateCitesCurrentQualification({
+      readiness: {
+        cognitiveFiliation: {
+          originRevision: 5,
+          qualificationRevision: 8,
+          fingerprint: "abc",
+          workId: "cgw_1",
+        },
+      },
+      effectConditions: JSON.stringify({ fingerprint: "abc", qualificationRevision: 5 }),
+    });
+    expect(cited.ok).toBe(false);
   });
 
   it("attached payload is technical brief, not Nora cognitive", () => {

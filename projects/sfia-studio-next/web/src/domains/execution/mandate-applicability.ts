@@ -358,6 +358,41 @@ export async function assessTechnicalContractMandateApplicability(input: {
   };
 }
 
+/** The human mandate must cite the qualification recorded for this exact content. */
+export function mandateCitesCurrentQualification(input: {
+  readiness: unknown;
+  effectConditions: string | null;
+}): { ok: true } | { ok: false; reason: string } {
+  const proof = readRequalificationProof(input.readiness);
+  if (proof?.qualificationRevision == null || proof.originRevision == null) return { ok: true };
+  if (proof.qualificationRevision === proof.originRevision) {
+    let cited: number | null = null;
+    try {
+      cited =
+        (JSON.parse(input.effectConditions || "null") as { qualificationRevision?: number } | null)
+          ?.qualificationRevision ?? null;
+    } catch {
+      cited = null;
+    }
+    if (cited != null && cited !== proof.qualificationRevision) {
+      return { ok: false, reason: "Mandat lié à une autre qualification" };
+    }
+    return { ok: true };
+  }
+  let cited: number | null = null;
+  try {
+    cited =
+      (JSON.parse(input.effectConditions || "null") as { qualificationRevision?: number } | null)
+        ?.qualificationRevision ?? null;
+  } catch {
+    cited = null;
+  }
+  if (cited !== proof.qualificationRevision) {
+    return { ok: false, reason: "Mandat antérieur à la requalification — nouvel acte requis" };
+  }
+  return { ok: true };
+}
+
 export async function assertTechnicalContractMandateApplicable(input: {
   pilotId: string;
   projectId: string;

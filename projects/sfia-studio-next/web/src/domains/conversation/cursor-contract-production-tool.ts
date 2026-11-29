@@ -33,6 +33,17 @@ export const CursorContractProductionArgsSchema = z.object({
   perimeter: z.string().min(3).max(4000).optional(),
   exclusions: z.array(z.string().min(3).max(500)).max(20).optional(),
   risks: z.array(z.string().min(3).max(500)).max(20).optional(),
+  expectedProofs: z.array(z.string().min(3).max(500)).max(20).optional(),
+  /** Technical needs. Studio does not treat them as granted permissions. */
+  capabilitiesNeeded: z.array(z.string().min(3).max(200)).max(20).optional(),
+  permissionsNeeded: z.array(z.string().min(3).max(200)).max(20).optional(),
+  stopConditions: z.array(z.string().min(3).max(500)).max(20).optional(),
+  reversibilityLimits: z.array(z.string().min(3).max(500)).max(20).optional(),
+  /**
+   * Positive confirmation that the exact persisted content remains applicable.
+   * A newer cognitive revision is not confirmation by itself.
+   */
+  applicability: z.enum(["unchanged_applicable", "changed", "insufficient"]).optional(),
   gitNeed: z.enum(["required", "not_required", "unknown"]).optional(),
   realizationOperation: RealizationOperationSchema.optional(),
   /** References Studio must verify. They are not creation authority. */
@@ -59,7 +70,7 @@ export function buildCursorContractProductionTool(journal: CursorContractProduct
   return tool({
     name: "submit_cursor_contract_production",
     description:
-      "Record the technical mission Cursor would perform, its boundaries, verifiable result and acceptance criteria. The mission is the requested technical work, not the act of writing this contract. Studio verifies every contract, version and origin reference. Preparing does not authorize and does not dispatch.",
+      "Record the complete technical mission Cursor would perform. The mission is that future work, including on an enrichment: restate the whole applicable mission, not only the delta and not the act of editing this contract, unless the requested deliverable is itself a document. Also record the verifiable result, proofs, needed capabilities, needed permissions, mission-specific stop and reversibility, and whether Git is required. Set realizationOperation: revise for a new version of the current contract, new_mission for an independent mission, same_intervention for a distinct contract in the current intervention. applicability=unchanged_applicable confirms the exact current contract remains applicable and does not create a version. Studio verifies every identity. Preparing does not authorize and does not dispatch.",
     parameters: CursorContractProductionArgsSchema,
     execute: async (args: CursorContractProductionArgs) => {
       journal.submissions.push({

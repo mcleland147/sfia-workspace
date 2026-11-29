@@ -1,3 +1,14 @@
+## delivery_id: DELIV-2026-11-29-ML5-CONTRACT-QUALIFICATION-INTEGRITY-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — consolidation de la qualification et de l'intégrité du contrat
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `93fb3cfb7471abf4d12d1b6d64855b5dff984bfd`
+- **commit**: `fix(next): complete realization contract qualification and integrity` — SHA exact consigné dans le Review Pack après publication
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration.
+- **scope**: la mission canonique est celle de la réalisation ; READY refuse un contenu non établi ; une révision cognitive ultérieure n'est pas une requalification à elle seule ; un mandat ancien ne repart pas ; Studio crée les identités des missions distinctes ; la projection reprend les champs persistés
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée
+
 ## delivery_id: DELIV-2026-11-29-ML5-NORA-CONTRACT-PRODUCTION-DEV
 
 - **date_local**: 2026-11-29 (Europe/Paris)

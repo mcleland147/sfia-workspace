@@ -47,7 +47,7 @@ function sampleBody(): TechnicalContractBody {
     instructionText: "scripted only",
     risks: [],
     exclusions: [],
-    acceptance: { criteria: [], expectedProofs: [] },
+    acceptance: { criteria: ["scripted finish observed"], expectedProofs: [] },
     executor: {
       kind: "CURSOR_SDK_LOCAL",
       capabilities: [],

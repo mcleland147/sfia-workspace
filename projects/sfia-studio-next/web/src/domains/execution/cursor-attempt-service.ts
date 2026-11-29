@@ -684,33 +684,19 @@ export async function dispatchCursorExecution(input: {
     contractId: contract.id,
     preparationId: contract.preparationId,
   });
-  const { readRequalificationProof } = await import("./mandate-applicability");
-  let proof: ReturnType<typeof readRequalificationProof> = null;
+  const { mandateCitesCurrentQualification } = await import("./mandate-applicability");
+  let readiness: unknown = null;
   try {
-    proof = readRequalificationProof(JSON.parse(contract.readinessJson || "null"));
+    readiness = JSON.parse(contract.readinessJson || "null");
   } catch {
-    proof = null;
+    readiness = null;
   }
-  if (
-    proof?.originRevision != null &&
-    proof.qualificationRevision != null &&
-    proof.qualificationRevision !== proof.originRevision
-  ) {
-    let granted: number | null = null;
-    try {
-      granted =
-        (JSON.parse(row.effectConditions || "null") as { qualificationRevision?: number } | null)
-          ?.qualificationRevision ?? null;
-    } catch {
-      granted = null;
-    }
-    if (granted !== proof.qualificationRevision) {
-      throw new StudioError(
-        "REQUIRES_REQUALIFICATION",
-        "Mandat antérieur à la requalification — nouvel acte requis",
-        { exposeMessage: true },
-      );
-    }
+  const cited = mandateCitesCurrentQualification({
+    readiness,
+    effectConditions: row.effectConditions,
+  });
+  if (!cited.ok) {
+    throw new StudioError("REQUIRES_REQUALIFICATION", cited.reason, { exposeMessage: true });
   }
 
   const fromStatus = row.status as "AUTHORIZED" | "AMBIGUOUS";
@@ -762,6 +748,13 @@ export async function dispatchCursorExecution(input: {
       contractId: contract.id,
       preparationId: contract.preparationId,
     });
+    const again = mandateCitesCurrentQualification({
+      readiness,
+      effectConditions: row.effectConditions,
+    });
+    if (!again.ok) {
+      throw new StudioError("REQUIRES_REQUALIFICATION", again.reason, { exposeMessage: true });
+    }
   } catch (mandateErr) {
     const failLive: CursorLiveProjection = {
       ...live,

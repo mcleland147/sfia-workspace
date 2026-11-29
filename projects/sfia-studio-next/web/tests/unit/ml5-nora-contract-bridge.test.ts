@@ -105,6 +105,28 @@ describe("ML5 CA-01 Nora contract bridge helpers", () => {
     expect(body.acceptance.criteria).toEqual([]);
     expect(body.gitScope).toEqual({ required: false });
   });
+
+  it("uses the realization mission rather than Nora's preparation objective", () => {
+    const inv = evaluateContractReadiness({
+      ...createEmptyInvestigation("Réviser le contrat de réalisation"),
+      desiredOutcome: "Ajouter seulement la différence",
+    });
+    const body = draftBodyFromInvestigation(inv, {
+      mission: "Construire la page locale à quatre états",
+      willDo: "Construire la page locale à quatre états",
+      expectedResult: "La page affiche les quatre états hors réseau",
+      businessCriteria: ["Quatre états visibles"],
+      expectedProofs: ["Page ouverte localement"],
+      capabilitiesNeeded: ["édition locale"],
+      permissionsNeeded: ["workspace de qualification"],
+    });
+    expect(body.volets.mission).toBe("Construire la page locale à quatre états");
+    expect(body.instructionText).toContain("Construire la page locale à quatre états");
+    expect(body.instructionText).not.toContain("Réviser le contrat de réalisation");
+    expect(body.acceptance.expectedProofs).toEqual(["Page ouverte localement"]);
+    expect(body.executor.capabilities).toEqual(["édition locale"]);
+    expect(body.executor.permissionsNeeded).toEqual(["workspace de qualification"]);
+  });
 });
 
 describe("ML5 CA-08 synthesis vs Nora cognitive classification", () => {

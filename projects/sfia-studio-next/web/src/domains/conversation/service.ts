@@ -1933,6 +1933,12 @@ export async function postUserMessageAndNora(
               perimeter: production?.perimeter ?? null,
               productionExclusions: production?.exclusions ?? null,
               productionRisks: production?.risks ?? null,
+              expectedProofs: production?.expectedProofs ?? null,
+              capabilitiesNeeded: production?.capabilitiesNeeded ?? null,
+              permissionsNeeded: production?.permissionsNeeded ?? null,
+              stopConditions: production?.stopConditions ?? null,
+              reversibilityLimits: production?.reversibilityLimits ?? null,
+              applicability: production?.applicability ?? null,
               gitNeed: production?.gitNeed ?? null,
             });
             preparedContract = bridge.prepared;

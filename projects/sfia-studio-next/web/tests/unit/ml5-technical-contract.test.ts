@@ -79,5 +79,53 @@ describe("ML5 D — technical contract fingerprint", () => {
     expect(first).toContain("instruction exacte");
     expect(first).toContain("Ce qui sera fait : Modifier README");
     expect(first).toContain("Version : 2");
+    expect(first).toContain("Git : besoin non établi");
+  });
+
+  it("projects proofs, needs and a required Git scope without dropping them", () => {
+    const body = sampleBody("instruction exacte");
+    body.acceptance.expectedProofs = ["page locale affichée"];
+    body.executor.capabilities = ["édition locale"];
+    body.executor.permissionsNeeded = ["workspace de qualification"];
+    body.stopConditions = ["STOP", "dépendance inconnue"];
+    body.reversibilityLimits = ["pas de rollback automatique"];
+    body.gitScope = {
+      required: true,
+      repositoryFullName: "exemple/prototype",
+      baseRef: "main",
+      workBranch: "qualif",
+      baseSha: "abc123",
+    };
+    const projected = projectIntegralContract({
+      contractId: "ctr_1",
+      contractKey: "rctr_1",
+      version: 1,
+      fingerprint: "abc",
+      status: "DRAFT",
+      interventionId: "itv_1",
+      correctsContractId: "ctr_0",
+      originAttemptId: "att_0",
+      body,
+    });
+    expect(projected).toContain("page locale affichée");
+    expect(projected).toContain("édition locale");
+    expect(projected).toContain("workspace de qualification");
+    expect(projected).toContain("dépendance inconnue");
+    expect(projected).toContain("exemple/prototype");
+    expect(projected).toContain("qualif");
+    expect(projected).toContain("abc123");
+    expect(projected).toContain("ctr_0");
+    expect(projected).toContain("instruction exacte");
+    expect(projectIntegralContract({
+      contractId: "ctr_1",
+      contractKey: "rctr_1",
+      version: 1,
+      fingerprint: "abc",
+      status: "DRAFT",
+      interventionId: "itv_1",
+      correctsContractId: "ctr_0",
+      originAttemptId: "att_0",
+      body,
+    })).toBe(projected);
   });
 });

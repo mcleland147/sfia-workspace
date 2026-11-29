@@ -82,6 +82,11 @@ export type DeterminingQuestion = {
 };
 
 export type InvestigationState = {
+  /**
+   * Positive confirmation that an already persisted contract remains applicable.
+   * Absent is not a confirmation.
+   */
+  contractApplicability?: "unchanged_applicable" | "changed" | "insufficient" | null;
   intentSummary: string;
   desiredOutcome: string;
   constraints: string[];

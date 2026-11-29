@@ -62,8 +62,20 @@ export function projectIntegralContract(input: {
   fingerprint: string;
   status: string;
   interventionId: string | null;
+  correctsContractId?: string | null;
+  originAttemptId?: string | null;
   body: TechnicalContractBody;
 }): string {
+  const git = input.body.gitScope;
+  const gitLines = git
+    ? [
+        `Git requis : ${git.determinantUnknown ? "inconnu" : git.required ? "oui" : "non"}`,
+        `Dépôt : ${git.repositoryFullName ?? "non établi"}`,
+        `Référence de base : ${git.baseRef ?? "non établie"}`,
+        `Branche : ${git.workBranch ?? "non établie"}`,
+        `SHA de base : ${git.baseSha ?? "non établi"}`,
+      ]
+    : ["Git : besoin non établi"];
   const lines = [
     `# ${input.body.title}`,
     "",
@@ -71,6 +83,8 @@ export function projectIntegralContract(input: {
     `- Clé : ${input.contractKey}`,
     `- Version : ${input.version}`,
     `- Intervention : ${input.interventionId ?? "non rattachée"}`,
+    `- Corrige : ${input.correctsContractId ?? "aucune"}`,
+    `- Tentative d'origine : ${input.originAttemptId ?? "aucune"}`,
     `- Empreinte : ${input.fingerprint}`,
     `- État : ${input.status}`,
     "",
@@ -98,6 +112,10 @@ export function projectIntegralContract(input: {
     "",
     ...input.body.acceptance.criteria.map((criterion) => `- ${criterion}`),
     "",
+    "## Preuves attendues",
+    "",
+    ...input.body.acceptance.expectedProofs.map((item) => `- ${item}`),
+    "",
     "## Exclusions",
     "",
     ...input.body.exclusions.map((item) => `- ${item}`),
@@ -106,7 +124,23 @@ export function projectIntegralContract(input: {
     "",
     ...input.body.risks.map((item) => `- ${item}`),
     "",
-    `Git : ${input.body.gitScope == null ? "non établi" : input.body.gitScope.required ? "requis" : "non requis"}`,
+    "## Exécuteur",
+    "",
+    `Type : ${input.body.executor.kind}`,
+    ...input.body.executor.capabilities.map((item) => `- Capacité nécessaire : ${item}`),
+    ...input.body.executor.permissionsNeeded.map((item) => `- Permission nécessaire : ${item}`),
+    "",
+    "## STOP",
+    "",
+    ...input.body.stopConditions.map((item) => `- ${item}`),
+    "",
+    "## Réversibilité",
+    "",
+    ...input.body.reversibilityLimits.map((item) => `- ${item}`),
+    "",
+    "## Git",
+    "",
+    ...gitLines,
   ];
   return lines.join("\n");
 }
@@ -128,6 +162,21 @@ export function evaluateContractReadiness(input: {
   const sourcesSufficient = input.sourcesSufficient !== false;
   const blockedReasons: string[] = [];
   if (!documentComplete) blockedReasons.push("DOCUMENT_INCOMPLETE");
+  const established = (value: string | null | undefined) => {
+    const text = value?.trim() ?? "";
+    return text.length > 0 && text !== "Non établi" && text !== "Mission de réalisation non établie";
+  };
+  if (
+    !established(input.body.engagements.willDo) ||
+    !established(input.body.engagements.expectedResult) ||
+    !established(input.body.volets.mission)
+  ) {
+    blockedReasons.push("CONTRACT_NOT_ESTABLISHED");
+  }
+  if (!input.body.acceptance.criteria.some((criterion) => established(criterion))) {
+    blockedReasons.push("CRITERIA_ABSENT");
+  }
+  if (input.body.gitScope?.determinantUnknown) blockedReasons.push("GIT_UNKNOWN");
   if (!sourcesSufficient) blockedReasons.push("SOURCES_INSUFFICIENT");
   if (unknownRestrictions.length > 0) {
     blockedReasons.push(`UNKNOWN_RESTRICTIONS:${unknownRestrictions.join(",")}`);

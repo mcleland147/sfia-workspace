@@ -135,11 +135,12 @@ for (const doc of docs) {
 
 const messages = [
   "Je voudrais comprendre le besoin avant toute préparation. De quoi s'agit-il, sans rédiger de contrat ?",
-  "Peux-tu investiguer les documents de cette préparation et me dire ce qui est déterminant ?",
-  "Prépare le contrat de réalisation pour construire ce prototype local.",
-  "Clarification : le prototype ne couvre que les trois états décrits. Il n'affiche pas de calendrier.",
-  "Le besoin change : ajoute un quatrième état, reprise, lorsqu'une situation bloquée a une dépendance désormais résolue.",
-  "Explique-moi simplement la différence entre bloquée et reprise, sans modifier la mission.",
+  "Prépare le contrat pour construire le prototype local décrit par les documents.",
+  "Le besoin s'enrichit : la page doit aussi montrer l'état reprise, lorsqu'une situation bloquée a sa dépendance résolue. Le contrat doit décrire toute la page, pas seulement cet ajout.",
+  "Explique la différence entre bloquée et reprise, et confirme que le contrat exact reste applicable, sans le modifier.",
+  "Autre réalisation, indépendante : un pense-bête local des contrôles d'ouverture fictifs. Ce n'est pas le prototype de situations.",
+  "Dans la même intervention que le prototype, prépare une réalisation distincte : une légende locale des quatre états. Ne modifie pas le contrat de la page.",
+  "Oui : une page locale avec trois contrôles fictifs, alimentation, issue de secours et éclairage. Prépare cette réalisation indépendante, distincte du prototype et de sa légende.",
 ];
 for (const [index, content] of messages.entries()) {
   const turn = await call(`/api/preparations/${preparationId}/messages`, {
@@ -193,7 +194,7 @@ if (latest) {
 const { mkdirSync, writeFileSync } = await import("node:fs");
 const { dirname } = await import("node:path");
 const { fileURLToPath } = await import("node:url");
-const evidence = fileURLToPath(new URL("../../../../.tmp-sfia-review/cycle2-live.json", import.meta.url));
+const evidence = fileURLToPath(new URL("../../../../.tmp-sfia-review/cycle2-consolidation-live.json", import.meta.url));
 mkdirSync(dirname(evidence), { recursive: true });
 writeFileSync(evidence, JSON.stringify({ projectId, preparationId, steps }, null, 2));
 console.log("evidence written");

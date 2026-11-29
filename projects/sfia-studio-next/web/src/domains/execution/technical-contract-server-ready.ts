@@ -107,6 +107,17 @@ export async function qualifyTechnicalContractReadyServerSide(input: {
       );
     }
     const inv = evaluateInvestigation(snap);
+    if (
+      row.cognitiveRevision != null &&
+      boundWork.revision > row.cognitiveRevision &&
+      snap.contractApplicability !== "unchanged_applicable"
+    ) {
+      throw new StudioError(
+        "REQUIRES_REQUALIFICATION",
+        "Révision ultérieure sans confirmation que le contenu exact reste applicable",
+        { exposeMessage: true },
+      );
+    }
     if (inv.cognitiveWorkId && inv.cognitiveWorkId !== effectiveWorkId) {
       throw new StudioError(
         "REQUIRES_REQUALIFICATION",

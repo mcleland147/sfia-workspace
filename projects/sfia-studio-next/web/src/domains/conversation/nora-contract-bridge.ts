@@ -108,6 +108,11 @@ export function draftBodyFromInvestigation(
     perimeter?: string | null;
     productionExclusions?: string[] | null;
     productionRisks?: string[] | null;
+    expectedProofs?: string[] | null;
+    capabilitiesNeeded?: string[] | null;
+    permissionsNeeded?: string[] | null;
+    stopConditions?: string[] | null;
+    reversibilityLimits?: string[] | null;
     gitNeed?: "required" | "not_required" | "unknown" | null;
   },
 ): TechnicalContractBody {
@@ -131,13 +136,15 @@ export function draftBodyFromInvestigation(
   // Transport/security limits remain elsewhere; business instruction stays integral.
   const noraInstruction =
     opts?.instructionFromNora?.trim() || opts?.instructionExtra?.trim() || "";
+  const canonicalMission = opts?.mission?.trim() || opts?.willDo?.trim() || "";
+  const canonicalResult = opts?.expectedResult?.trim() || "";
 
   const instruction = [
     `# Instruction technique (issue de l'investigation Nora)`,
     ``,
     `## Mission`,
-    inv.intentSummary || "(intention non résumée)",
-    inv.desiredOutcome ? `\n## Résultat attendu\n${inv.desiredOutcome}` : null,
+    canonicalMission || "Mission de réalisation non établie",
+    canonicalResult ? `\n## Résultat attendu\n${canonicalResult}` : null,
     inv.constraints.length
       ? `\n## Contraintes / restrictions\n- ${inv.constraints.join("\n- ")}`
       : null,
@@ -173,9 +180,13 @@ export function draftBodyFromInvestigation(
     ...inv.risks,
   ];
   const gitNeed = opts?.gitNeed ?? "unknown";
-  const willDo = opts?.willDo?.trim() || inv.desiredOutcome || inv.intentSummary || "Non établi";
-  const expectedResult =
-    opts?.expectedResult?.trim() || inv.desiredOutcome || "Non établi";
+  const willDo = opts?.willDo?.trim() || canonicalMission || "Non établi";
+  const expectedResult = canonicalResult || "Non établi";
+  const proofs = opts?.expectedProofs?.filter((item) => item.trim()) ?? [];
+  const capabilityNeeds = opts?.capabilitiesNeeded?.filter((item) => item.trim()) ?? [];
+  const permissionNeeds = opts?.permissionsNeeded?.filter((item) => item.trim()) ?? [];
+  const missionStops = opts?.stopConditions?.filter((item) => item.trim()) ?? [];
+  const missionReversibility = opts?.reversibilityLimits?.filter((item) => item.trim()) ?? [];
 
   return {
     title,
@@ -188,12 +199,16 @@ export function draftBodyFromInvestigation(
         "Le Pilote autorise séparément. Préparer n'autorise pas et ne déclenche pas Cursor. STOP observé n'est pas un rollback.",
     },
     volets: {
-      mission: opts?.mission?.trim() || inv.intentSummary || "Non établi",
+      mission: canonicalMission || "Non établi",
       perimeter: opts?.perimeter?.trim() || inv.constraints.join("; ") || "Non établi",
       capabilitiesAuthority:
-        "CURSOR_SDK_LOCAL. Une capacité configurée n'est pas une permission vérifiée.",
-      stopConditions:
+        capabilityNeeds.length > 0
+          ? `Besoins techniques déclarés : ${capabilityNeeds.join(", ")}. Une capacité déclarée n'est pas une permission accordée.`
+          : "Aucun besoin de capacité déclaré. Une capacité configurée n'est pas une permission accordée.",
+      stopConditions: [
         "STOP demandé ou observé. Une interruption avec effet possible reste AMBIGUOUS.",
+        ...missionStops,
+      ].join(" "),
       proofsSources: sources || "Aucune source CONSULTED ou VERIFIED enregistrée.",
       integrity: "Empreinte du contenu canonique. Les métadonnées ne sont pas dans cette empreinte.",
     },
@@ -202,21 +217,26 @@ export function draftBodyFromInvestigation(
     exclusions: missionExclusions,
     acceptance: {
       criteria: businessCriteria,
-      expectedProofs: [],
+      expectedProofs: proofs,
     },
     executor: {
       kind: "CURSOR_SDK_LOCAL",
-      capabilities: [],
-      permissionsNeeded: [],
+      capabilities: capabilityNeeds,
+      permissionsNeeded: permissionNeeds,
     },
-    stopConditions: ["STOP", "claim fence invalid"],
-    reversibilityLimits: ["Pas de rollback automatique des effets Cursor"],
+    stopConditions: ["STOP", "claim fence invalid", ...missionStops],
+    reversibilityLimits: [
+      "Pas de rollback automatique des effets Cursor",
+      ...missionReversibility,
+    ],
     gitScope:
       gitNeed === "required"
         ? { required: true }
         : gitNeed === "not_required"
           ? { required: false }
-          : null,
+          : gitNeed === "unknown"
+            ? { required: false, determinantUnknown: true }
+            : null,
   };
 }
 
@@ -263,6 +283,12 @@ export type NoraContractBridgeInput = {
   perimeter?: string | null;
   productionExclusions?: string[] | null;
   productionRisks?: string[] | null;
+  expectedProofs?: string[] | null;
+  capabilitiesNeeded?: string[] | null;
+  permissionsNeeded?: string[] | null;
+  stopConditions?: string[] | null;
+  reversibilityLimits?: string[] | null;
+  applicability?: "unchanged_applicable" | "changed" | "insufficient" | null;
   gitNeed?: "required" | "not_required" | "unknown" | null;
   interventionId?: string | null;
 };
@@ -356,6 +382,7 @@ export async function bridgeNoraTurnToContractPreparation(
   });
   evaluated.cognitiveWorkId = input.workId ?? evaluated.cognitiveWorkId ?? null;
   evaluated.cognitiveRevision = input.workRevision ?? evaluated.cognitiveRevision ?? null;
+  if (input.applicability) evaluated.contractApplicability = input.applicability;
   const persisted = await saveInvestigationSnapshot({
     pilotId: input.pilotId,
     preparationId: input.preparationId,
@@ -434,6 +461,11 @@ export async function bridgeNoraTurnToContractPreparation(
     perimeter: input.perimeter,
     productionExclusions: input.productionExclusions,
     productionRisks: input.productionRisks,
+    expectedProofs: input.expectedProofs,
+    capabilitiesNeeded: input.capabilitiesNeeded,
+    permissionsNeeded: input.permissionsNeeded,
+    stopConditions: input.stopConditions,
+    reversibilityLimits: input.reversibilityLimits,
     gitNeed: input.gitNeed,
   });
   const { resolvePreparationContractKey } = await import(
@@ -458,7 +490,9 @@ export async function bridgeNoraTurnToContractPreparation(
       cursorRedispatch: false,
     };
   }
-  if (resolved.ambiguous && !input.originContractId) {
+  const operation = input.realizationOperation ?? null;
+  const mintedMission = operation === "new_mission" || operation === "same_intervention" || operation === "first";
+  if (resolved.ambiguous && !input.originContractId && !input.contractKey && !mintedMission) {
     return {
       intentDetected,
       correctiveIntent,
@@ -482,7 +516,7 @@ export async function bridgeNoraTurnToContractPreparation(
       cursorRedispatch: false,
     };
   }
-  if (resolved.contractKey && !input.originContractId) {
+  if (resolved.contractKey && !input.originContractId && !mintedMission) {
     const { contractRealizationPosture } = await import(
       "@/domains/execution/realization-continuity"
     );
@@ -513,7 +547,6 @@ export async function bridgeNoraTurnToContractPreparation(
       };
     }
   }
-  const operation = input.realizationOperation ?? null;
   if (operation === "discuss" || operation === "consult" || operation === "investigate") {
     return {
       intentDetected,
@@ -534,13 +567,23 @@ export async function bridgeNoraTurnToContractPreparation(
       cursorRedispatch: false,
     };
   }
-  if ((operation === "new_mission" || operation === "first") && !input.contractKey && resolved.contractKey) {
+  if (operation === "first" && (resolved.contractKey || resolved.ambiguous)) {
     return {
       intentDetected,
       correctiveIntent,
       investigation: evaluated,
       prepared: null,
-      blockedReason: "Nouvelle mission sans clé explicite — le contrat existant n'est pas réutilisé",
+      blockedReason: "Une mission existe déjà — précisez révision, nouvelle mission ou même intervention",
+      cursorRedispatch: false,
+    };
+  }
+  if (operation === "same_intervention" && !input.interventionId && (resolved.ambiguous || !resolved.interventionId)) {
+    return {
+      intentDetected,
+      correctiveIntent,
+      investigation: evaluated,
+      prepared: null,
+      blockedReason: "Intervention non établie — aucune nouvelle mission rattachée par déduction",
       cursorRedispatch: false,
     };
   }
@@ -564,13 +607,63 @@ export async function bridgeNoraTurnToContractPreparation(
       cursorRedispatch: false,
     };
   }
-  const key = input.contractKey
+  const mintedKey = `rctr_${input.turnCommandId}`;
+  let key = input.contractKey
     ? input.contractKey
-    : input.originAttemptId && (operation === "corrective" || correctiveIntent || input.originContractId)
-      ? `rctr_${input.originAttemptId}`
-      : operation === "new_mission" || operation === "first"
-        ? `rctr_${input.workId ?? input.preparationId}`
-        : (resolved.contractKey ?? `rctr_${input.preparationId}`);
+    : operation === "corrective"
+      ? mintedKey
+      : input.originAttemptId && (correctiveIntent || input.originContractId)
+        ? `rctr_${input.originAttemptId}`
+        : operation === "new_mission" || operation === "same_intervention"
+          ? mintedKey
+          : operation === "first"
+            ? `rctr_${input.workId ?? input.preparationId}`
+            : (resolved.contractKey ?? `rctr_${input.preparationId}`);
+  if (operation === "revise") {
+    const { listTechnicalContracts } = await import("@/domains/execution/technical-contract");
+    const versions = await listTechnicalContracts({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      contractKey: key,
+    });
+    if (versions.length === 0) {
+      return {
+        intentDetected,
+        correctiveIntent,
+        investigation: evaluated,
+        prepared: null,
+        blockedReason: "Révision d'une clé inexistante — aucune création",
+        cursorRedispatch: false,
+      };
+    }
+    const current = versions.reduce((best, item) => (item.version > best.version ? item : best));
+    const established = (value: string) => value.trim() !== "" && value.trim() !== "Non établi";
+    if (!established(body.volets.mission) && established(current.body.volets.mission)) {
+      body.volets.mission = current.body.volets.mission;
+      body.engagements.willDo = current.body.engagements.willDo;
+      body.instructionText = body.instructionText.replace(
+        "Mission de réalisation non établie",
+        current.body.volets.mission,
+      );
+    }
+    if (!established(body.engagements.expectedResult)) {
+      body.engagements.expectedResult = current.body.engagements.expectedResult;
+    }
+    if (body.acceptance.criteria.length === 0) body.acceptance.criteria = current.body.acceptance.criteria;
+    if (body.acceptance.expectedProofs.length === 0) {
+      body.acceptance.expectedProofs = current.body.acceptance.expectedProofs;
+    }
+  }
+  if (operation === "same_intervention") {
+    input = { ...input, interventionId: input.interventionId ?? resolved.interventionId };
+  }
+  if (operation === "new_mission" || operation === "same_intervention") {
+    input = {
+      ...input,
+      interventionId: operation === "new_mission" ? null : (input.interventionId ?? resolved.interventionId),
+    };
+    key = mintedKey;
+  }
 
   try {
     await appendActivityEvent({
