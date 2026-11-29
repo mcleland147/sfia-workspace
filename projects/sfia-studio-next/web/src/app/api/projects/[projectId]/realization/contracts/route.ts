@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { qualificationInspectionRef } from "@/domains/execution/mandate-applicability";
 import {
   createTechnicalContract,
   listTechnicalContracts,
@@ -19,7 +20,17 @@ export async function GET(req: Request, ctx: { params: Promise<{ projectId: stri
       projectId,
       contractKey,
     });
-    return NextResponse.json({ contracts: items });
+    return NextResponse.json({
+      contracts: items.map((item) => ({
+        ...item,
+        qualificationRef: qualificationInspectionRef({
+          contractId: item.id,
+          version: item.version,
+          fingerprint: item.fingerprint,
+          readiness: item.readiness,
+        }),
+      })),
+    });
   } catch (e) {
     const mapped = studioErrorResponse(e);
     return NextResponse.json(mapped.body, { status: mapped.status });

@@ -9,6 +9,7 @@ export function D6ConfirmLaunch(props: {
   contractKey: string;
   version: number;
   fingerprint: string;
+  qualificationRef?: string;
   title?: string;
   busy?: boolean;
   onYes: () => void;
@@ -39,6 +40,11 @@ export function D6ConfirmLaunch(props: {
         <p className="fig-travail-viewer-meta" data-testid="d6-confirm-fingerprint">
           Empreinte inspectée : {props.fingerprint.slice(0, 16)}…
         </p>
+        {props.qualificationRef ? (
+          <p className="fig-travail-viewer-meta" data-testid="d6-confirm-qualification">
+            Qualification inspectée : {props.qualificationRef.slice(0, 16)}…
+          </p>
+        ) : null}
         <p className="fig-travail-viewer-meta">
           Oui = HumanDecision D6 (mandat). Non = refus explicite, aucun dispatch.
           {props.onCancel ? " Annuler = fermer sans acte." : ""}

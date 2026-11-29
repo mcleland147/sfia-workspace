@@ -5,10 +5,42 @@
  * are no longer exact/current.
  */
 
+import { createHash } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { documentRevisions, documents } from "@/db/schema";
 import { StudioError } from "@/lib/http-errors";
+
+/** Stable reference of the qualification the Pilot can inspect. A revision number alone is not enough. */
+export function qualificationInspectionRef(input: {
+  contractId: string;
+  version: number;
+  fingerprint: string;
+  readinessJson?: string | null;
+  readiness?: unknown;
+}): string {
+  let readiness: unknown = input.readiness;
+  if (readiness === undefined && input.readinessJson) {
+    try {
+      readiness = JSON.parse(input.readinessJson);
+    } catch {
+      readiness = null;
+    }
+  }
+  const proof = readRequalificationProof(readiness);
+  return createHash("sha256")
+    .update(
+      JSON.stringify({
+        contractId: input.contractId,
+        version: input.version,
+        fingerprint: input.fingerprint,
+        workId: proof?.workId ?? null,
+        originRevision: proof?.originRevision ?? null,
+        qualificationRevision: proof?.qualificationRevision ?? null,
+      }),
+    )
+    .digest("hex");
+}
 
 export function readRequalificationProof(readiness: unknown): {
   fingerprint?: string;

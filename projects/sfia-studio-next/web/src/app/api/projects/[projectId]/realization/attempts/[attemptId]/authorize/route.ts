@@ -16,11 +16,15 @@ export async function POST(
     const body = (await req.json()) as {
       statement?: string;
       inspectedFingerprint?: string;
+      inspectedQualificationRef?: string;
       /** Explicit Oui/Non — must be boolean. Absent/null/invalid = no HumanDecision. */
       confirmed?: unknown;
     };
-    if (!body.statement || !body.inspectedFingerprint) {
-      return NextResponse.json({ error: "INVALID_REQUEST" }, { status: 400 });
+    if (!body.statement || !body.inspectedFingerprint || !body.inspectedQualificationRef) {
+      return NextResponse.json(
+        { error: "INVALID_REQUEST", message: "Référence de qualification inspectée requise" },
+        { status: 400 },
+      );
     }
     // C10 / T-02 — confirmed must be an explicit boolean.
     // Absent, null, or non-boolean → reject without HumanDecision / mutation.
@@ -40,6 +44,7 @@ export async function POST(
       attemptId,
       statement: body.statement,
       inspectedFingerprint: body.inspectedFingerprint,
+      inspectedQualificationRef: body.inspectedQualificationRef,
       confirmed: body.confirmed,
     });
     // C24 — D6 Oui must not leave AUTHORIZED orphaned when the browser navigates

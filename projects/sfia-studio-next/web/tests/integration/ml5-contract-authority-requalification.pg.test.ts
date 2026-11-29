@@ -20,6 +20,7 @@ import {
   prepareCursorExecution,
 } from "@/domains/execution/cursor-attempt-service";
 import { getScriptedRun } from "@/domains/execution/cursor-sdk-adapter";
+import { qualificationInspectionRef } from "@/domains/execution/mandate-applicability";
 import { continuityTestHooks } from "@/domains/execution/realization-continuity";
 import {
   createTechnicalContract,
@@ -479,5 +480,90 @@ describe("PostgreSQL contract confirmation, authority and attachment", () => {
       await db.select().from(effectAttempts).where(eq(effectAttempts.id, reserved.attemptId))
     )[0]!;
     expect(historical.status).toBe("FAILED");
+  });
+
+  it("refuses authorization when the qualification changed after inspection, without recording Oui", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const contract = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: body("Qualifier la page locale"),
+      markReady: true,
+      sourcesSufficient: true,
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const inspected = {
+      ready: true,
+      documentComplete: true,
+      sourcesSufficient: true,
+      unknownRestrictions: [],
+      blockedReasons: [],
+      cognitiveFiliation: {
+        originRevision: seeded.cognitiveRevision,
+        qualificationRevision: seeded.cognitiveRevision,
+        fingerprint: contract.fingerprint,
+        workId: seeded.cognitiveWorkId,
+      },
+    };
+    await db
+      .update(technicalContracts)
+      .set({ readinessJson: JSON.stringify(inspected) })
+      .where(eq(technicalContracts.id, contract.contractId));
+    const inspectedRef = qualificationInspectionRef({
+      contractId: contract.contractId,
+      version: contract.version,
+      fingerprint: contract.fingerprint,
+      readiness: inspected,
+    });
+    await expect(
+      prepareCursorExecution({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        contractId: contract.contractId,
+        correlationKey: newId("corr"),
+        workspaceKey: "default",
+        inspectedQualificationRef: "qualification-differente",
+      }),
+    ).rejects.toThrow(/Qualification inspectée/);
+    const prepared = await prepareCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: contract.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+      inspectedQualificationRef: inspectedRef,
+    });
+    await db
+      .update(technicalContracts)
+      .set({
+        readinessJson: JSON.stringify({
+          ...inspected,
+          cognitiveFiliation: {
+            ...inspected.cognitiveFiliation,
+            qualificationRevision: seeded.cognitiveRevision + 2,
+          },
+        }),
+      })
+      .where(eq(technicalContracts.id, contract.contractId));
+    await expect(
+      authorizeCursorExecution({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        attemptId: prepared.attemptId,
+        statement: "Oui sur une qualification qui n'est plus celle inspectée",
+        inspectedFingerprint: contract.fingerprint,
+        inspectedQualificationRef: inspectedRef,
+        confirmed: true,
+      }),
+    ).rejects.toThrow(/qualification a changé/);
+    const row = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prepared.attemptId))
+    )[0]!;
+    expect(row.status).toBe("PREPARED");
+    expect(row.decisionId).toBeNull();
+    expect(getScriptedRun(prepared.attemptId)).toBeNull();
   });
 });

@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-11-29-ML5-CONTRACT-INSPECTION-UX-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — cycle 3, inspection du contrat et navigation
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `0c3f144dee3bfb91bd556aee34275f2743e5c10f`
+- **commit**: `feat(next): integrate governed realization contract experience` — SHA exact consigné dans le Review Pack après publication
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration.
+- **runtime**: DEV `127.0.0.1:3100`, build `EPAvkLkLw77H9RdhzhQ0k`, processus servi au moment de la qualification navigateur. Cursor SCRIPTED par surcharge de processus. Racine de qualification `/tmp/sfia-next-contract-qualification-ws`. `.env.local` non modifié. RECETTE inchangée.
+- **scope**: la préparation mémorise la référence de qualification inspectée ; l'autorisation et le claim la relisent ; un changement de qualification sans nouvelle empreinte refuse l'acte et n'enregistre pas Oui ; Travail ouvre la version demandée dans Exécution ; une version historique n'a pas d'exécution ; les compteurs et l'arborescence portent sur les interventions, contrats et versions
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée
+
 ## delivery_id: DELIV-2026-11-29-ML5-CONTRACT-AUTHORITY-REQUALIFICATION-DEV
 
 - **date_local**: 2026-11-29 (Europe/Paris)

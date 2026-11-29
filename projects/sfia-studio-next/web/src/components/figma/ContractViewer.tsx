@@ -16,6 +16,8 @@ export type ContractViewerModel = {
   title: string;
   /** DRAFT | READY | … — D6 only when READY */
   status?: string;
+  /** Server reference of the qualification shown with this version. */
+  qualificationRef?: string;
   engagements: {
     willDo: string;
     willNotDo: string;

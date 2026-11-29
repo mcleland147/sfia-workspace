@@ -74,6 +74,8 @@ export type CursorExecutionPlan = {
   modelId?: string;
   gitScope?: TechnicalContractBody["gitScope"];
   mcpRequired: string[];
+  /** Qualification inspected at prepare. Authorize must still match this reference. */
+  qualificationRef?: string;
 };
 
 /**

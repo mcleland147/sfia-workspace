@@ -61,6 +61,8 @@ export async function prepareCursorExecution(input: {
   /** Legacy client field — absolute paths are rejected. */
   workspaceCwd?: string | null;
   mcpRequired?: string[];
+  /** Qualification shown to the Pilot. Omitted only on internal callers; HTTP requires it. */
+  inspectedQualificationRef?: string | null;
 }) {
   await assertProject(input.pilotId, input.projectId);
 
@@ -168,6 +170,23 @@ export async function prepareCursorExecution(input: {
     }
   }
   const modelId = (process.env.SFIA_CURSOR_MODEL_ID || "").trim() || undefined;
+  const { qualificationInspectionRef } = await import("./mandate-applicability");
+  const qualificationRef = qualificationInspectionRef({
+    contractId: contract.id,
+    version: contract.version,
+    fingerprint: contract.fingerprint,
+    readinessJson: contract.readinessJson,
+  });
+  if (
+    input.inspectedQualificationRef &&
+    input.inspectedQualificationRef !== qualificationRef
+  ) {
+    throw new StudioError(
+      "REQUIRES_REQUALIFICATION",
+      "Qualification inspectée différente de la qualification courante — relire le contrat",
+      { exposeMessage: true },
+    );
+  }
   const plan: CursorExecutionPlan = {
     kind: "CURSOR_EXECUTION",
     contractId: contract.id,
@@ -181,6 +200,7 @@ export async function prepareCursorExecution(input: {
     ...(modelId ? { modelId } : {}),
     gitScope,
     mcpRequired,
+    qualificationRef,
   };
   const fingerprint = contract.fingerprint;
   const planFp = planFingerprintPayload(plan);
@@ -258,6 +278,19 @@ export async function prepareCursorExecution(input: {
     }
     if (fresh.status !== "READY" || fresh.fingerprint !== fingerprint) {
       throw new StudioError("REQUIRES_REQUALIFICATION", "Contrat plus applicable à la préparation");
+    }
+    const freshRef = qualificationInspectionRef({
+      contractId: fresh.id,
+      version: fresh.version,
+      fingerprint: fresh.fingerprint,
+      readinessJson: fresh.readinessJson,
+    });
+    if (freshRef !== qualificationRef) {
+      throw new StudioError(
+        "REQUIRES_REQUALIFICATION",
+        "La qualification a changé pendant la préparation — relire le contrat",
+        { exposeMessage: true },
+      );
     }
     await assertInterventionAllowsNewEffect(tx, {
       interventionId: fresh.interventionId,
@@ -418,6 +451,8 @@ export async function authorizeCursorExecution(input: {
   inspectedFingerprint: string;
   /** Explicit confirmation — required. */
   confirmed: boolean;
+  /** Qualification the Pilot confirmed. HTTP requires it; it is never trusted alone. */
+  inspectedQualificationRef?: string | null;
 }) {
   if (!input.confirmed) {
     return refuseCursorExecution({
@@ -529,7 +564,32 @@ export async function authorizeCursorExecution(input: {
       preparationId: contract.preparationId,
     });
 
-    const { readRequalificationProof } = await import("./mandate-applicability");
+    const { qualificationInspectionRef, readRequalificationProof } = await import(
+      "./mandate-applicability"
+    );
+    const currentRef = qualificationInspectionRef({
+      contractId: contract.id,
+      version: contract.version,
+      fingerprint: contract.fingerprint,
+      readinessJson: contract.readinessJson,
+    });
+    if (planForLock.qualificationRef && planForLock.qualificationRef !== currentRef) {
+      throw new StudioError(
+        "REQUIRES_REQUALIFICATION",
+        "La qualification a changé depuis la préparation — nouvel examen requis",
+        { exposeMessage: true },
+      );
+    }
+    if (
+      input.inspectedQualificationRef &&
+      input.inspectedQualificationRef !== (planForLock.qualificationRef ?? currentRef)
+    ) {
+      throw new StudioError(
+        "REQUIRES_REQUALIFICATION",
+        "Qualification inspectée différente de la qualification préparée",
+        { exposeMessage: true },
+      );
+    }
     let qualification: ReturnType<typeof readRequalificationProof> = null;
     try {
       qualification = readRequalificationProof(JSON.parse(contract.readinessJson || "null"));
@@ -540,6 +600,7 @@ export async function authorizeCursorExecution(input: {
       fingerprint: row.fingerprint,
       kind: "CURSOR_EXECUTION_MANDATE",
       attemptId: row.id,
+      qualificationRef: planForLock.qualificationRef ?? currentRef,
       ...(qualification?.qualificationRevision != null
         ? { qualificationRevision: qualification.qualificationRevision }
         : {}),
@@ -699,6 +760,20 @@ export async function dispatchCursorExecution(input: {
   if (!cited.ok) {
     throw new StudioError("REQUIRES_REQUALIFICATION", cited.reason, { exposeMessage: true });
   }
+  const { qualificationInspectionRef } = await import("./mandate-applicability");
+  const preparedRef = qualificationInspectionRef({
+    contractId: contract.id,
+    version: contract.version,
+    fingerprint: contract.fingerprint,
+    readinessJson: contract.readinessJson,
+  });
+  if (plan.qualificationRef && plan.qualificationRef !== preparedRef) {
+    throw new StudioError(
+      "REQUIRES_REQUALIFICATION",
+      "La qualification a changé depuis la préparation — aucun envoi",
+      { exposeMessage: true },
+    );
+  }
 
   const fromStatus = row.status as "AUTHORIZED" | "AMBIGUOUS";
   if (fromStatus === "AMBIGUOUS") {
@@ -771,6 +846,19 @@ export async function dispatchCursorExecution(input: {
     });
     if (!again.ok) {
       throw new StudioError("REQUIRES_REQUALIFICATION", again.reason, { exposeMessage: true });
+    }
+    const freshRef = qualificationInspectionRef({
+      contractId: freshContract.id,
+      version: freshContract.version,
+      fingerprint: freshContract.fingerprint,
+      readinessJson: freshContract.readinessJson,
+    });
+    if (plan.qualificationRef && plan.qualificationRef !== freshRef) {
+      throw new StudioError(
+        "REQUIRES_REQUALIFICATION",
+        "La qualification a changé après le claim — aucun envoi",
+        { exposeMessage: true },
+      );
     }
   } catch (mandateErr) {
     const failLive: CursorLiveProjection = {

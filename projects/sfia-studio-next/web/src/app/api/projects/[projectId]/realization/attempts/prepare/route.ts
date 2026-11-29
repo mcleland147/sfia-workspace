@@ -15,9 +15,13 @@ export async function POST(req: Request, ctx: { params: Promise<{ projectId: str
       /** Legacy — rejected when absolute / escaping. */
       workspaceCwd?: string;
       mcpRequired?: string[];
+      inspectedQualificationRef?: string;
     };
-    if (!body.contractId || !body.correlationKey) {
-      return NextResponse.json({ error: "INVALID_REQUEST" }, { status: 400 });
+    if (!body.contractId || !body.correlationKey || !body.inspectedQualificationRef) {
+      return NextResponse.json(
+        { error: "INVALID_REQUEST", message: "Référence de qualification inspectée requise" },
+        { status: 400 },
+      );
     }
     const result = await prepareCursorExecution({
       pilotId: session.pilotId,
@@ -27,6 +31,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ projectId: str
       workspaceKey: body.workspaceKey ?? "default",
       workspaceCwd: body.workspaceCwd,
       mcpRequired: body.mcpRequired,
+      inspectedQualificationRef: body.inspectedQualificationRef,
     });
     return NextResponse.json(result);
   } catch (e) {

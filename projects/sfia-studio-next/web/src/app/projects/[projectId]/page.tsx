@@ -340,6 +340,10 @@ export default function ProjectPage() {
   const [viewerEnlarged, setViewerEnlarged] = useState(false);
   /** D09/H02 — technical contract in Travail 50/50; D6 Oui/Non depuis Travail lorsque READY. */
   const [contractViewer, setContractViewer] = useState<ContractViewerModel | null>(null);
+  const [executionContractId, setExecutionContractId] = useState<string | null>(null);
+  useEffect(() => {
+    setExecutionContractId(null);
+  }, [params.projectId]);
   const [contractInstructionExpanded, setContractInstructionExpanded] = useState(false);
   const [readyContracts, setReadyContracts] = useState<
     Array<{ id: string; contractKey: string; version: number; title: string; status: string }>
@@ -1052,6 +1056,7 @@ export default function ProjectPage() {
           version: number;
           fingerprint: string;
           status: string;
+          qualificationRef?: string;
           body: ContractViewerModel["engagements"] extends infer _E
             ? {
                 title: string;
@@ -1089,6 +1094,7 @@ export default function ProjectPage() {
         version: row.version,
         fingerprint: row.fingerprint,
         status: row.status,
+        qualificationRef: row.qualificationRef,
         title: row.body.title,
         engagements: row.body.engagements,
         volets: row.body.volets,
@@ -1116,6 +1122,7 @@ export default function ProjectPage() {
             contractId: contractViewer.contractId,
             correlationKey,
             workspaceKey: "default",
+            inspectedQualificationRef: contractViewer.qualificationRef,
           }),
         },
       );
@@ -1146,6 +1153,7 @@ export default function ProjectPage() {
           body: JSON.stringify({
             statement: "Je mandate l'exécution Cursor du contrat inspecté (Travail)",
             inspectedFingerprint: contractViewer.fingerprint,
+            inspectedQualificationRef: contractViewer.qualificationRef,
             confirmed: true,
           }),
         },
@@ -1154,21 +1162,17 @@ export default function ProjectPage() {
         error?: string;
         message?: string;
         decisionId?: string;
+        dispatch?: { status?: string; message?: string; error?: string };
       };
       if (!auth.ok) {
         setStatus(aj.message ?? aj.error ?? "Autorisation refusée");
         setTravailD6AttemptId(null);
         return;
       }
-      const disp = await fetch(
-        `/api/projects/${params.projectId}/realization/attempts/${travailD6AttemptId}/dispatch`,
-        { method: "POST" },
-      );
-      const dj = (await disp.json().catch(() => ({}))) as { error?: string; message?: string };
       setStatus(
-        disp.ok
-          ? `D6 Oui (Travail) — décision ${aj.decisionId ?? "—"} — dispatch accepté`
-          : dj.message ?? dj.error ?? "Dispatch refusé",
+        aj.dispatch?.status
+          ? `D6 Oui (Travail) — décision ${aj.decisionId ?? "—"} — ${aj.dispatch.status}`
+          : `D6 Oui (Travail) — décision ${aj.decisionId ?? "—"}`,
       );
       setTravailD6AttemptId(null);
       selectSurface("execution");
@@ -1192,6 +1196,7 @@ export default function ProjectPage() {
           body: JSON.stringify({
             statement: "Refus explicite D6 depuis Travail — pas d'exécution Cursor",
             inspectedFingerprint: contractViewer.fingerprint,
+            inspectedQualificationRef: contractViewer.qualificationRef,
             confirmed: false,
           }),
         },
@@ -3755,7 +3760,7 @@ export default function ProjectPage() {
                   setTravailD6AttemptId(null);
                 }}
                 onOpenInExecution={() => {
-                  setContractViewer(null);
+                  setExecutionContractId(contractViewer.contractId);
                   selectSurface("execution");
                 }}
                 onRequestExecute={
@@ -4087,6 +4092,7 @@ export default function ProjectPage() {
             contractKey={contractViewer.contractKey}
             version={contractViewer.version}
             fingerprint={contractViewer.fingerprint}
+            qualificationRef={contractViewer.qualificationRef}
             title={contractViewer.title}
             busy={travailD6Busy}
             onYes={() => void confirmTravailD6Yes()}
@@ -4271,6 +4277,7 @@ export default function ProjectPage() {
             projectId={params.projectId}
             projectName={projectName}
             mode="execution"
+            focusContractId={executionContractId}
             onDiscussWithNora={(att) => {
               setDossierAttachment(att);
               // Keep composer free for the Pilote's next ask — dossier is a chip (12.09).

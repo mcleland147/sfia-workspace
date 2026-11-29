@@ -46,6 +46,8 @@ type ContractRow = {
   version: number;
   fingerprint: string;
   status: string;
+  interventionId?: string | null;
+  qualificationRef?: string;
   body: {
     title: string;
     engagements: ContractViewerModel["engagements"];
@@ -61,6 +63,8 @@ export function CursorRealizationSurface(props: {
   projectName?: string | null;
   /** Figma: execution vs résultats — same shell, distinct responsibility. */
   mode?: "execution" | "results";
+  /** Exact contract opened from Travail. Absent means no silent latest-contract selection. */
+  focusContractId?: string | null;
   /** Figma 12.09 — structured retirable dossier ref (not free-text draft alone). */
   onDiscussWithNora?: (attachment: {
     attemptId: string;
@@ -84,6 +88,9 @@ export function CursorRealizationSurface(props: {
 }) {
   const mode = props.mode ?? "execution";
   const [contracts, setContracts] = useState<ContractRow[]>([]);
+  const [interventions, setInterventions] = useState<
+    Array<{ id: string; title: string; status: string }>
+  >([]);
   const [attempts, setAttempts] = useState<AttemptRow[]>([]);
   const [selectedContract, setSelectedContract] = useState<ContractRow | null>(null);
   const [instructionExpanded, setInstructionExpanded] = useState(false);
@@ -110,13 +117,20 @@ export function CursorRealizationSurface(props: {
   const resumedAuthorizedRef = useRef<Set<string>>(new Set());
 
   const reload = useCallback(async () => {
-    const [cRes, aRes] = await Promise.all([
+    const [cRes, aRes, iRes] = await Promise.all([
       fetch(`/api/projects/${props.projectId}/realization/contracts`),
       fetch(`/api/projects/${props.projectId}/realization/attempts`).catch(() => null),
+      fetch(`/api/projects/${props.projectId}/realization/interventions`).catch(() => null),
     ]);
     if (cRes.ok) {
       const j = (await cRes.json()) as { contracts?: ContractRow[] };
       setContracts(j.contracts ?? []);
+    }
+    if (iRes && iRes.ok) {
+      const j = (await iRes.json()) as {
+        interventions?: Array<{ id: string; title: string; status: string }>;
+      };
+      setInterventions(j.interventions ?? []);
     }
     if (aRes && aRes.ok) {
       const j = (await aRes.json()) as { attempts?: AttemptRow[] };
@@ -127,6 +141,21 @@ export function CursorRealizationSurface(props: {
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  useEffect(() => {
+    if (!props.focusContractId) return;
+    const hit = contracts.find((c) => c.id === props.focusContractId);
+    if (!hit) return;
+    setSelectedContract(hit);
+    setSelectedAttempt(null);
+  }, [props.focusContractId, contracts]);
+
+  useEffect(() => {
+    setSelectedContract((current) => {
+      if (!current) return current;
+      return contracts.find((contract) => contract.id === current.id) ?? current;
+    });
+  }, [contracts]);
 
   // Deep-link ?attempt= — results opens bilan; execution selects the attempt row.
   const deepLinkedAttemptRef = useRef<string | null>(null);
@@ -262,10 +291,11 @@ export function CursorRealizationSurface(props: {
       const res = await fetch(`/api/projects/${props.projectId}/realization/attempts/prepare`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+          body: JSON.stringify({
           contractId: contract.id,
           correlationKey,
           workspaceKey: "default",
+          inspectedQualificationRef: contract.qualificationRef,
         }),
       });
       const j = (await res.json().catch(() => ({}))) as {
@@ -300,6 +330,7 @@ export function CursorRealizationSurface(props: {
           body: JSON.stringify({
             statement: "Je mandate l'exécution Cursor du contrat inspecté",
             inspectedFingerprint: selectedContract.fingerprint,
+            inspectedQualificationRef: selectedContract.qualificationRef,
             confirmed: true,
           }),
           keepalive: true,
@@ -316,9 +347,7 @@ export function CursorRealizationSurface(props: {
         setConfirmOpen(false);
         return;
       }
-      const dispStatus = aj.dispatch?.status ?? aj.status;
-      if (aj.dispatch?.error || dispStatus === "AUTHORIZED" || dispStatus === "FAILED") {
-        // Fallback: explicit /dispatch if same-request dispatch did not advance.
+      if (!aj.dispatch && aj.status === "AUTHORIZED") {
         const disp = await fetch(
           `/api/projects/${props.projectId}/realization/attempts/${pendingAttemptId}/dispatch`,
           { method: "POST", keepalive: true },
@@ -329,12 +358,7 @@ export function CursorRealizationSurface(props: {
           status?: string;
         };
         if (!disp.ok) {
-          setStatus(
-            dj.message ??
-              dj.error ??
-              aj.dispatch?.message ??
-              "Dispatch refusé après autorisation D6",
-          );
+          setStatus(dj.message ?? dj.error ?? "Dispatch refusé après autorisation D6");
         } else {
           setStatus(
             `Dispatch accepté (${dj.status ?? "ok"}) — observations LIVE/SCRIPTED à réconcilier`,
@@ -342,7 +366,7 @@ export function CursorRealizationSurface(props: {
         }
       } else {
         setStatus(
-          `Dispatch accepté (${dispStatus ?? "ok"}) — observations LIVE/SCRIPTED à réconcilier`,
+          `Dispatch accepté (${aj.dispatch?.status ?? aj.status ?? "ok"}) — observations LIVE/SCRIPTED à réconcilier`,
         );
       }
       setConfirmOpen(false);
@@ -369,6 +393,7 @@ export function CursorRealizationSurface(props: {
           body: JSON.stringify({
             statement: "Refus explicite D6 — pas d'exécution Cursor du contrat inspecté",
             inspectedFingerprint: selectedContract.fingerprint,
+            inspectedQualificationRef: selectedContract.qualificationRef,
             confirmed: false,
           }),
         },
@@ -585,8 +610,32 @@ export function CursorRealizationSurface(props: {
         instructionText: selectedContract.body.instructionText,
         risks: selectedContract.body.risks,
         exclusions: selectedContract.body.exclusions,
+        status: selectedContract.status,
       }
     : null;
+  const currentVersionByKey = new Map<string, number>();
+  for (const contract of contracts) {
+    currentVersionByKey.set(
+      contract.contractKey,
+      Math.max(currentVersionByKey.get(contract.contractKey) ?? 0, contract.version),
+    );
+  }
+  const selectedIsHistorical = selectedContract
+    ? selectedContract.version < (currentVersionByKey.get(selectedContract.contractKey) ?? selectedContract.version)
+    : false;
+  const selectedExecutable =
+    !!selectedContract && selectedContract.status === "READY" && !selectedIsHistorical;
+  const interventionCount = new Set(
+    contracts.map((contract) => contract.interventionId).filter((id): id is string => !!id),
+  ).size;
+  const logicalContractCount = new Set(contracts.map((contract) => contract.contractKey)).size;
+  const bilanCount = attempts.filter((attempt) => attempt.status === "COMPLETED").length;
+  const interventionTitle = new Map(interventions.map((item) => [item.id, item.title]));
+  const contractGroups = new Map<string, ContractRow[]>();
+  for (const contract of contracts) {
+    const key = contract.interventionId || "unattached";
+    contractGroups.set(key, [...(contractGroups.get(key) ?? []), contract]);
+  }
 
   const showExecutionChrome = mode === "execution";
   const showResultsChrome = mode === "results";
@@ -638,6 +687,7 @@ export function CursorRealizationSurface(props: {
           contractKey={selectedContract.contractKey}
           version={selectedContract.version}
           fingerprint={selectedContract.fingerprint}
+          qualificationRef={selectedContract.qualificationRef}
           title={selectedContract.body.title}
           busy={busy}
           onYes={() => void confirmYes()}
@@ -656,7 +706,7 @@ export function CursorRealizationSurface(props: {
             <div className="fig-exec-list-head">
               <h3>Interventions du projet</h3>
               <span className="fig-exec-count">
-                {attempts.length} intervention{attempts.length === 1 ? "" : "s"}
+                {interventionCount} intervention{interventionCount === 1 ? "" : "s"} · {logicalContractCount} contrat{logicalContractCount === 1 ? "" : "s"} · {contracts.length} version{contracts.length === 1 ? "" : "s"}
               </span>
             </div>
             <div className="fig-exec-filters" role="group" aria-label="Filtres">
@@ -683,7 +733,15 @@ export function CursorRealizationSurface(props: {
               <p className="muted">Aucune intervention Cursor pour ce projet.</p>
             ) : (
               <ul className="fig-exec-cards">
-                {contracts.map((c) => {
+                {[...contractGroups.entries()].map(([interventionId, rows]) => (
+                  <li key={`iv-${interventionId}`}>
+                    <p className="fig-exec-card-kicker" data-testid={`intervention-${interventionId}`}>
+                      {interventionId === "unattached"
+                        ? "Contrats sans intervention identifiée"
+                        : interventionTitle.get(interventionId) || interventionId}
+                    </p>
+                    <ul className="fig-exec-cards">
+                      {rows.map((c) => {
                   const selected = selectedContract?.id === c.id && !selectedAttempt;
                   return (
                     <li key={`c-${c.id}`}>
@@ -710,6 +768,9 @@ export function CursorRealizationSurface(props: {
                     </li>
                   );
                 })}
+                    </ul>
+                  </li>
+                ))}
                 {filteredAttempts.map((a) => {
                   const selected = focusAttempt?.attemptId === a.attemptId && !selectedContract;
                   return (
@@ -762,15 +823,16 @@ export function CursorRealizationSurface(props: {
                   onClose={() => setSelectedContract(null)}
                   onOpenInExecution={() => setSelectedContract(selectedContract)}
                   onRequestExecute={
-                    selectedContract.status === "READY"
+                    selectedExecutable
                       ? () => void prepareFromContract(selectedContract)
                       : undefined
                   }
-                  executeDisabled={busy || selectedContract.status !== "READY"}
+                  executeDisabled={busy || !selectedExecutable}
                 />
                 <div className="fig-exec-filters" style={{ marginTop: 12 }}>
-                  {selectedContract.status === "DRAFT" ||
-                  selectedContract.status === "NEEDS_REVISION" ? (
+                  {!selectedIsHistorical &&
+                  (selectedContract.status === "DRAFT" ||
+                    selectedContract.status === "NEEDS_REVISION") ? (
                     <button
                       type="button"
                       className="btn secondary"
@@ -781,7 +843,12 @@ export function CursorRealizationSurface(props: {
                       Qualifier READY (serveur)
                     </button>
                   ) : null}
-                  {selectedContract.status === "READY" ? (
+                  {selectedIsHistorical ? (
+                    <p className="fig-travail-viewer-meta" data-testid="contract-historical">
+                      Version historique en lecture seule. Aucune exécution.
+                    </p>
+                  ) : null}
+                  {selectedExecutable ? (
                     <button
                       type="button"
                       className="btn"
@@ -1002,7 +1069,7 @@ export function CursorRealizationSurface(props: {
             <div className="fig-results-bilans-head">
               <h3>Bilans disponibles</h3>
               <span className="fig-results-bilans-count" data-testid="bilans-count">
-                {attempts.length} bilan{attempts.length === 1 ? "" : "s"}
+                {bilanCount} bilan{bilanCount === 1 ? "" : "s"}
               </span>
             </div>
             <p className="fig-travail-viewer-meta">
