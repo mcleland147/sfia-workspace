@@ -1,0 +1,806 @@
+# SFIA Studio Next — Convergence fonctionnelle et technique de la réalisation gouvernée
+
+## ML5 — Livraison 2 : Exécution, Résultats & preuves et continuité projet
+
+| Champ | Valeur |
+|---|---|
+| Date | 29 novembre 2026 |
+| Version | v0.1 |
+| Nature | Cadrage opérationnel de convergence et trajectoire de construction |
+| Statut | DOCUMENTED / CANDIDATE |
+| Jalon | R5 — ML5 — Livraison 2 |
+| Autorité | Morris |
+| Main observé | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
+| Candidat produit inspecté | `61976b98be2dfdfb92e9639e2fb10c51caa3276f` |
+| Base documentaire | `e2a17b566fd3920ef8b2af75db652bbf3f7e1efe` |
+| Environnement local | NON OBSERVÉ |
+| Versioning produit | NO RELEASE — STABLE NOT AVAILABLE — NOT ADOPTED |
+
+Ce document consolide les orientations exprimées par Morris le 29 novembre 2026, les constats de recette Pilotage 360, les travaux ML5 antérieurs et la première analyse du code candidat.
+
+Il constitue une proposition de convergence opérationnelle. Il ne remplace pas les contrats fonctionnels, architecturaux ou d'acceptation existants et ne vaut pas GO de construction.
+
+---
+
+## 1. Contexte et justification
+
+Les travaux ML5 ont permis de construire un premier socle de réalisation technique gouvernée, comprenant notamment :
+
+- La préparation cognitive de contrats par Nora.
+- La persistance des contrats, versions et empreintes.
+- L'inspection du contrat par le Pilote.
+- Le contrôle d'autorité avant exécution.
+- La transmission d'une instruction à Cursor via son SDK.
+- La supervision et la réconciliation des tentatives.
+- La réception de rapports de réalisation.
+- La qualification des résultats et un premier mécanisme d'analyse cognitive finale.
+- Les surfaces Exécution et Résultats & preuves.
+
+La recette Pilotage 360 du 24 novembre a démontré une communication LIVE bornée avec Cursor et la réception d'un rapport. Elle n'a cependant pas démontré l'aboutissement du résultat métier attendu.
+
+Plusieurs anomalies ont été observées :
+
+- Multiplication de contrats distincts en V1 pour une même finalité.
+- Confusion entre la préparation du contrat et la réalisation technique demandée.
+- Insuffisance du contenu de certains champs du contrat.
+- Représentation incohérente des contrats, tentatives et bilans.
+- Supervision insuffisamment intelligible.
+- Collecte et qualification partielles des résultats.
+- Rupture de continuité lors de la reprise du dialogue avec Nora.
+
+Les travaux intermédiaires de convergence OpenAI–Studio et la campagne AtelierFlux ont ensuite permis de faire progresser les capacités cognitives, documentaires et contextuelles de Nora.
+
+La campagne AtelierFlux est terminée sur décision Morris, avec réserves. Cette clôture ne constitue pas une acceptation globale de Livraison 1.
+
+La reprise de Livraison 2 doit exploiter ces acquis sans reconstruire systématiquement les composants existants.
+
+## 2. Finalité produit
+
+Permettre au Pilote de conduire une réalisation technique avec Nora et Cursor dans une continuité fonctionnelle unique :
+
+**Expression du besoin → investigation → préparation du contrat → inspection → autorisation → réalisation → supervision → collecte → qualification → analyse Nora → décision de suite.**
+
+À chaque étape :
+
+- Le résultat de l'étape précédente devient exploitable par la suivante.
+- L'identité du travail et ses références sont conservées.
+- Les responsabilités et les sources de vérité sont explicites.
+- Les informations réellement disponibles sont distinguées des déclarations et hypothèses.
+- Les changements de statut ne provoquent pas de duplication injustifiée des objets métier.
+- Le Pilote conserve la maîtrise des décisions et des effets.
+
+Le résultat recherché n'est pas uniquement une connexion technique fonctionnelle avec Cursor, mais une capacité de réalisation gouvernée utilisable dans un projet réel.
+
+## 3. Principes de convergence
+
+### 3.1. Continuité fonctionnelle
+
+Un contrat s'inscrit dans une finalité de réalisation identifiable. Il évolue selon les besoins du travail, et non en fonction du nombre de messages échangés avec Nora.
+
+Une nouvelle discussion, une modification, une inspection, un changement de statut ou une actualisation de l'activité ne constituent pas automatiquement une nouvelle réalisation.
+
+Les objets suivants restent distincts :
+
+| Objet | Responsabilité |
+|---|---|
+| Intervention | Finalité métier de la réalisation et continuité du travail |
+| Contrat | Définition du travail à réaliser et de ses conditions |
+| Version | État identifiable du contenu contractuel |
+| Décision humaine | Autorité accordée sur une version et une portée précises |
+| Tentative | Exécution technique individualisée |
+| Rapport | Déclarations et résultats transmis par l'exécuteur |
+| Dossier de résultat | Observations, livrables, preuves et qualification |
+| Avis Nora | Analyse cognitive et recommandations |
+
+Cette distinction est fonctionnelle. Elle ne prescrit pas la création de nouvelles tables, classes ou services.
+
+La représentation physique doit être instruite en priorité à partir de la persistance existante.
+
+### 3.2. Propriétaire de l'information
+
+Une même information peut être accessible depuis plusieurs surfaces Studio, sans devenir plusieurs vérités concurrentes.
+
+La conversation, la visionneuse, Exécution, Résultats & preuves et le contexte projet doivent restituer des objets propriétaires communs.
+
+### 3.3. Intelligence cognitive et déterminisme applicatif
+
+Nora produit les éléments nécessitant compréhension, analyse, confrontation, rédaction ou interprétation.
+
+Studio fournit et contrôle les éléments dont il possède déjà la vérité applicative.
+
+Cursor réalise les travaux techniques et retourne les informations relatives à leur exécution.
+
+Le Pilote exprime les intentions, tranche les arbitrages et autorise les effets.
+
+Aucun de ces acteurs ne doit se substituer artificiellement à un autre.
+
+### 3.4. Réutilisation de l'existant
+
+Les composants D3, D4, D5, D6, D7, D8 et D9 existants constituent le point de départ.
+
+Un changement d'architecture ou de persistance ne sera proposé que si une responsabilité ou un invariant ne peut être correctement satisfait par l'existant.
+
+Aucun nouveau moteur d'exécution, de cognition ou de publication Git n'est décidé par ce document.
+
+---
+
+## 4. Lot 1 — Contrat et continuité de réalisation
+
+### 4.1. Résultat utilisateur
+
+Le Pilote peut demander à Nora de préparer un contrat de réalisation fiable, l'enrichir au fil des échanges, l'inspecter et autoriser une version précise, sans duplication de contrat ni perte de contexte.
+
+Le contrat devient un véritable objet de travail durable, et non une simple production textuelle de Nora.
+
+### 4.2. Préparation cognitive
+
+Nora doit qualifier :
+
+- La finalité métier du travail.
+- Le résultat technique réellement attendu.
+- Les sources nécessaires à sa compréhension.
+- Les acquis et décisions applicables.
+- Le périmètre et les exclusions.
+- Les contraintes, dépendances et risques.
+- Les moyens techniques pertinents.
+- Les critères permettant d'évaluer la réalisation.
+
+Elle mobilise le conducteur cognitif transverse existant.
+
+Selon la mission, elle consulte les documents Nora, leurs versions, les décisions, le Journal, la trajectoire, les sources Git, les contrats et résultats antérieurs ainsi que les autres ressources autorisées.
+
+La préparation du contrat peut nécessiter plusieurs séquences cognitives. Les éléments déterminants doivent être conservés et consolidés entre ces séquences.
+
+La consultation doit être pertinente et proportionnée. L'objectif n'est pas d'injecter systématiquement tout le projet dans le contexte du modèle.
+
+Une information déterminante manquante ou contradictoire doit entraîner une réserve explicite ou empêcher l'établissement d'un contrat prêt à être exécuté.
+
+### 4.3. Séparation des deux objectifs
+
+La préparation du contrat comporte deux résultats distincts.
+
+| Niveau | Résultat |
+|---|---|
+| Travail cognitif Nora | Produire un contrat fiable, complet et inspectable |
+| Réalisation Cursor | Livrer le résultat technique décrit dans le contrat |
+
+Une demande de finalisation du contrat ne doit pas transformer la future mission de Cursor en mission de rédaction du contrat.
+
+Cette distinction doit être préservée dans les structures cognitives, la production contractuelle, les critères d'acceptation et la transmission SDK.
+
+### 4.4. Alimentation du contrat
+
+Le contrat conserve les quatre engagements et les six volets d'inspection définis dans les sources fonctionnelles existantes.
+
+L'alimentation proposée est hybride : cognitive et applicative.
+
+| Champ | Contribution Nora | Contribution Studio |
+|---|---|---|
+| Titre | Formulation métier explicite | Identité et rattachement |
+| Ce qui sera fait | Description de la réalisation | Contrôles de cohérence |
+| Ce qui ne sera pas fait | Exclusions contextualisées | Restrictions et interdictions applicables |
+| Résultat attendu | Livrables et comportements attendus | Références aux objets et critères conservés |
+| Contrôle du Pilote | Explication des points de décision | Règles d'autorité et état réel du mandat |
+| Mission et résultats | Objectif et contenu technique | Projet, contrat et références propriétaires |
+| Périmètre et effets | IN/OUT et effets nécessaires proposés | Effets autorisables et limites effectives |
+| Exécuteur, capacités et autorité | Besoins techniques et justification | Exécuteur configuré, capacités et droits observables |
+| Limites, STOP et réversibilité | Risques spécifiques et conditions métier | Mécanismes applicatifs et limites techniques réelles |
+| Vérifications, preuves et sources | Critères, stratégie de vérification et interprétation | Références exactes, provenance et contrôles disponibles |
+| Identité, version et intégrité | Explication des évolutions significatives | Identifiants, version, filiation, empreintes et états |
+| Instruction technique | Production cognitive structurée et complète | Conservation canonique, validation et transmission exacte |
+
+Studio ne doit pas demander à Nora de régénérer des informations qu'il détient déjà de manière fiable.
+
+Inversement, Studio ne doit pas remplacer une investigation nécessaire par des champs génériques, des valeurs prédéfinies ou des formulations techniques dépourvues de contenu métier.
+
+Les données de configuration ou d'autorité doivent être identifiées comme telles. Une capacité disponible dans la configuration ne constitue pas une autorisation du Pilote.
+
+Les informations projet, cycle, documents, décisions, dépôt, références Git, état du contrat, droits et capacités doivent provenir de leurs propriétaires applicatifs lorsqu'elles sont disponibles.
+
+### 4.5. Qualité de l'instruction technique
+
+L'instruction constitue la partie opérationnelle du contrat destinée à guider la réalisation de Cursor.
+
+Elle doit préciser, lorsque pertinent :
+
+1. Le contexte et la finalité du travail.
+2. Le résultat technique attendu.
+3. Le périmètre IN/OUT.
+4. Les sources et références applicables.
+5. Les travaux à réaliser.
+6. Les contraintes fonctionnelles et architecturales.
+7. Les règles de sécurité et d'autorité.
+8. Les dépendances et préconditions.
+9. Les vérifications et critères d'acceptation.
+10. Les livrables, rapports et preuves attendus.
+11. Les conditions de reprise, d'erreur et d'arrêt.
+
+La profondeur de l'instruction est proportionnée à la complexité réelle du travail.
+
+Aucun plafond fonctionnel arbitraire ni troncature silencieuse ne doit dégrader son intégrité. Les limites techniques réelles doivent être gérées et rendues explicites.
+
+Les engagements et volets synthétiques doivent rester cohérents avec l'instruction intégrale.
+
+### 4.6. Cycle de vie du contrat
+
+Les mécanismes existants `contractKey`, `version`, `supersedesContractId`, `fingerprint`, `cognitiveWorkId` et `cognitiveRevision` doivent être examinés et exploités.
+
+Comportement fonctionnel attendu :
+
+| Événement | Conséquence attendue |
+|---|---|
+| Discussion exploratoire | Aucun contrat créé sans intention de préparation applicable |
+| Première préparation autorisée | Création du contrat initial en DRAFT |
+| Précision de la demande existante | Poursuite de la préparation du même contrat |
+| Modification matérielle | Nouvelle version identifiable et filiée |
+| Absence de modification matérielle | Aucun doublon de contenu |
+| Qualification de suffisance | Passage de l'état du contrat vers READY si conditions satisfaites |
+| Inspection | Lecture sans mutation du contrat |
+| Refus du Pilote | Aucun dispatch |
+| Autorisation | Décision liée à la version et à la portée inspectées |
+| Nouvelle modification après autorisation | Réévaluation de l'applicabilité ; nouveau mandat si nécessaire |
+| Exécution | Tentative liée à la version autorisée |
+| Fin de tentative | Conservation de la tentative et du contrat d'origine |
+| Correction ultérieure | Préparation contextualisée et filiée, sans relance automatique |
+
+Les modalités précises de conservation des brouillons intermédiaires devront préserver la traçabilité sans créer artificiellement une nouvelle version pour chaque génération cognitive.
+
+Le versioning du contrat, son état de préparation, l'état de la décision humaine et l'état d'exécution sont des dimensions distinctes.
+
+Un contrat historique ne doit pas être écrasé par une nouvelle version.
+
+### 4.7. Inspection et UX
+
+La visionneuse doit permettre au Pilote de comprendre :
+
+- Ce que Cursor va réellement faire.
+- Ce qui est explicitement exclu.
+- Le résultat attendu.
+- Les conditions d'autorité.
+- Les sources et vérifications.
+- L'instruction exacte de réalisation.
+
+L'interface doit donner accès à la version courante, aux versions antérieures et aux évolutions significatives.
+
+L'amélioration visuelle est intégrée à la correction fonctionnelle. Les maquettes existantes restent la référence à réexaminer avant toute évolution de structure.
+
+### 4.8. Travaux techniques à instruire
+
+Points d'entrée déjà identifiés :
+
+- `nora-contract-bridge.ts` : génération temporelle de nouvelles clés de contrat.
+- `service.ts` : absence de transmission de la clé contractuelle existante sur le chemin inspecté.
+- `nora-contract-prepare.ts` : persistance du contrat préparé.
+- `technical-contract.ts` : gestion des versions, empreintes et états.
+- `mandate-applicability.ts` : validité de la filiation cognitive et des sources.
+- `schema.ts` : structures de persistance existantes.
+- Visionneuse et projections de contrat.
+
+La correction doit porter sur l'identité, le contenu canonique, la filiation, l'idempotence et la cohérence de l'ensemble.
+
+### 4.9. Critères de sortie
+
+- Un besoin réel est investigué sur plusieurs sources et échanges.
+- Nora prépare un contrat dont l'instruction répond à la mission technique réelle.
+- Les champs applicatifs sont issus des propriétaires appropriés.
+- Les modifications successives ne créent pas de nouveaux contrats indépendants.
+- La version inspectée est celle qui pourra être autorisée.
+- Une discussion sans demande de préparation ne crée pas de contrat parasite.
+- Les versions antérieures restent consultables.
+- Une information déterminante absente empêche un READY injustifié.
+- Les contrôles d'autorité existants ne régressent pas.
+
+Référentiel : CA-01, CA-04, CA-09, CA-10, T-01 à T-03 et exigences associées du registre ML5.
+
+---
+
+## 5. Lot 2 — Exécution et supervision
+
+### 5.1. Résultat utilisateur
+
+Le Pilote peut lancer la réalisation correspondant au contrat inspecté et suivre son déroulement sans perte d'identité, duplication d'exécution ni dépendance à la présence du navigateur.
+
+### 5.2. Transmission contractuelle
+
+Orientation exprimée par Morris le 29 novembre :
+
+**Cursor doit recevoir l'ensemble du contrat de réalisation ; l'instruction technique définit son périmètre opérationnel, sous les contraintes et autorisations contractuelles applicables.**
+
+Le contrat transmis doit rester cohérent avec celui inspecté et autorisé.
+
+L'enveloppe de transmission doit permettre de retrouver :
+
+- L'identité du projet, du contrat et de sa version.
+- La mission et les engagements.
+- Le résultat attendu.
+- Le périmètre et les exclusions.
+- Les conditions et restrictions applicables.
+- Les références et critères de vérification.
+- L'instruction technique exacte.
+- Les informations de corrélation de la tentative et de restitution.
+
+Les informations confidentielles ou internes qui ne sont pas nécessaires à Cursor ne sont pas transmises.
+
+Les métadonnées et les autres sections du contrat apportent le contexte et les garde-fous ; elles ne constituent pas des instructions opérationnelles concurrentes.
+
+En cas de contradiction entre l'instruction et les conditions du contrat, la transmission est bloquée jusqu'à requalification.
+
+### 5.3. Écart actuel identifié
+
+Dans le candidat produit inspecté, `dispatchCursorExecution` transmet notamment `contract.instructionText` à `dispatchCursorRun`.
+
+L'adaptateur SDK appelle ensuite `agent.send(input.instructionText, ...)`.
+
+Le contrat canonique complet n'est donc pas transmis comme tel par ce chemin observé.
+
+La convergence doit instruire un format de transmission complet, fiable, compatible avec le SDK et vérifiable, sans constituer un second contrat divergent.
+
+L'intégrité du contrat, celle de l'instruction et celle du contenu effectivement transmis doivent pouvoir être confrontées.
+
+### 5.4. Répartition des responsabilités
+
+| Acteur | Responsabilité |
+|---|---|
+| Nora | Prépare et explique la mission ; aucune exécution technique autonome |
+| Studio | Vérifie l'autorité, prépare la tentative, transmet le contrat, conserve et réconcilie les observations |
+| Cursor | Exécute les travaux autorisés, gère ses actions techniques et produit ses retours |
+| Pilote | Autorise la réalisation, demande éventuellement STOP et arbitre les changements de portée |
+
+Une même tentative doit conserver son identité pendant les différentes phases d'exécution.
+
+Un nouvel envoi ne peut pas être déduit d'un rafraîchissement, d'une reconnexion ou d'un changement d'état.
+
+### 5.5. Supervision LIVE
+
+Studio récupère les informations réellement disponibles auprès du SDK Cursor.
+
+Il les rattache à la tentative concernée et les restitue de manière intelligible au Pilote.
+
+Informations à exploiter selon leur disponibilité effective :
+
+| Information | Source propriétaire |
+|---|---|
+| Lancement demandé | Studio / D7 |
+| Mandat et autorisation | D6 |
+| Prise en charge confirmée | Observation SDK |
+| Agent et run | SDK Cursor |
+| Activité récente | Événements ou états Cursor observés |
+| Erreur ou attente | Observation SDK et Studio |
+| STOP demandé | Acte du Pilote et traitement Studio |
+| Arrêt confirmé | Observation terminale Cursor |
+| Publication Git | Observation distante D9 |
+| Rapport disponible | Réception et contrôle de collecte |
+
+La projection utilisateur privilégie la mission métier, l'état courant, la dernière activité pertinente et les éventuels blocages.
+
+Elle ne doit pas inventer des étapes, pourcentages ou informations que Cursor ne fournit pas.
+
+L'analyse cognitive globale de Nora intervient après la fin ou l'interruption de la tentative, et non à chaque événement LIVE.
+
+### 5.6. Résilience et continuité technique
+
+Qualifier les mécanismes existants de claim, lease, fencing, corrélation et supervision.
+
+Préserver les distinctions :
+
+- Préparation et autorisation.
+- Envoi demandé et prise en charge confirmée.
+- Activité observée et travail réellement vérifié.
+- État inconnu et échec établi.
+- STOP demandé et arrêt confirmé.
+- Arrêt et rollback.
+
+Une perte d'ACK ne justifie jamais une relance aveugle.
+
+Une tentative déjà terminée ne doit pas être réexécutée par un simple changement de vue.
+
+### 5.7. Git et capacités externes
+
+L'option A validée le 23 novembre demeure la référence :
+
+- Cursor réalise les opérations Git couvertes par son mandat.
+- Studio contrôle l'autorité et vérifie indépendamment les faits Git accessibles.
+- Aucun publisher de code concurrent n'est créé dans Studio.
+
+Les missions sans Git ne doivent pas être forcées dans un parcours de publication.
+
+Le mandat Git doit être effectivement renseigné et opposable lorsque nécessaire. L'initialisation actuelle de `gitScope` à `null` dans le bridge doit être instruite dans ce contexte.
+
+Les droits techniques, le confinement du workspace et les MCP nécessaires doivent être vérifiés avant les effets concernés.
+
+La réserve AtelierFlux relative aux effets Git non conformes au mandat doit être examinée pour déterminer son impact sur cette capacité. Elle ne permet pas de présumer une cause commune entre publication documentaire Studio et réalisation Cursor.
+
+### 5.8. Critères de sortie
+
+- Transmission exacte du contrat et de l'instruction autorisés.
+- Réalisation effective de la mission attendue.
+- Tentative unique pour un même acte de lancement.
+- Absence d'effet après refus ou mandat obsolète.
+- Supervision intelligible et cohérente entre les surfaces.
+- Reconnexion et réconciliation sans relance injustifiée.
+- STOP qualifié selon les faits observés.
+- Git et MCP exercés uniquement selon le périmètre applicable.
+- Préparation, exécution et résultat clairement séparés.
+
+Référentiel : CA-04 à CA-06, CA-09, CA-10, T-02 à T-06, T-08 et exigences associées.
+
+---
+
+## 6. Lot 3 — Résultats, preuves et qualification
+
+### 6.1. Résultat utilisateur
+
+À la fin d'une réalisation, le Pilote dispose d'un dossier exploitable lui permettant de comprendre ce qui a été fait, ce qui a été livré, ce qui a été vérifié et ce qui reste incertain ou non conforme.
+
+### 6.2. Alimentation du dossier
+
+| Information | Producteur ou propriétaire |
+|---|---|
+| Rapport de réalisation | Cursor |
+| Fichiers et livrables déclarés | Cursor |
+| Tests annoncés et sorties disponibles | Cursor |
+| Rapport effectivement collecté | Studio |
+| Inventaire des pièces accessibles | Studio / D7-D8 |
+| Références Git distantes | D9 |
+| Critères initiaux | Contrat canonique autorisé |
+| Confrontation critères/preuves | D8 |
+| Verdict et limites de qualification | D8 |
+
+Le rapport Cursor constitue une source de travail et non une certification autonome.
+
+Les pièces doivent être rattachées à la tentative et au contrat correspondants.
+
+Le dossier doit rester consultable même si la réalisation est incomplète, arrêtée ou échouée.
+
+### 6.3. Collecte et intégrité
+
+Réutiliser les mécanismes existants de collecte de rapports, lecture confinée, manifestes, empreintes et journal de provenance.
+
+Qualifier :
+
+- La complétude effective des pièces.
+- Leur accessibilité réelle.
+- Leur rattachement exact à la tentative.
+- La stabilité du contenu observé.
+- Les risques de remplacement ou d'altération.
+- La reprise après interruption de collecte.
+
+Une pièce absente ou inaccessible doit rester identifiée comme telle.
+
+Un fichier déclaré par Cursor n'est pas considéré comme observé sans lecture ou vérification appropriée.
+
+### 6.4. Qualification D8/D9
+
+La qualification confronte le résultat réellement observable aux critères du contrat autorisé.
+
+Elle distingue :
+
+1. Ce qui était attendu.
+2. Ce que Cursor déclare avoir réalisé.
+3. Ce que Studio a observé.
+4. Ce que les preuves permettent effectivement de conclure.
+5. Les écarts, contradictions et limites.
+
+La présence d'un rapport, d'un fichier ou d'une sortie de test ne constitue pas automatiquement une preuve de conformité.
+
+Les contrôles indépendants nécessitant l'exécution de code produit par Cursor restent soumis aux garanties de confinement et aux gates de sécurité applicables.
+
+Le défaut d'outillage de vérification indépendante doit conduire à un verdict limité, et non à un faux succès.
+
+La requalification sur pièces complémentaires doit conserver l'historique et ne déclencher aucune nouvelle exécution Cursor.
+
+### 6.5. Restitution UX
+
+Conserver et approfondir les quatre onglets existants :
+
+| Onglet | Finalité |
+|---|---|
+| Synthèse | Résultat métier, bilan de réalisation, qualification et limites |
+| Livrables et tests | Productions accessibles, tests et force probatoire |
+| Git et pièces | Références, commits, rapports et preuves consultables |
+| Écarts | Attentes non satisfaites, contradictions et manques |
+
+Les bilans disponibles doivent correspondre à de véritables dossiers de résultat et non à la totalité des tentatives préparées.
+
+Les compteurs, listes, statuts et liens sont dérivés des objets propriétaires.
+
+### 6.6. Critères de sortie
+
+- Collecte automatique à partir de la tentative terminale.
+- Rapport et pièces rattachés au bon contrat.
+- Inventaire exploitable et éléments consultables.
+- Critères métier confrontés aux observations.
+- Distinction claire entre déclaration, observation et preuve.
+- Écarts significatifs identifiés.
+- Verdict positif ou négatif étayé selon les éléments disponibles.
+- Mission locale sans Git correctement traitée.
+- Requalification sans perte d'historique ni redispatch.
+- Absence de faux PASS en cas de preuve insuffisante.
+
+Référentiel : CA-07, CA-09, CA-10, T-07, T-08 et exigences associées.
+
+---
+
+## 7. Lot 4 — Retour Nora et continuité projet
+
+### 7.1. Résultat utilisateur
+
+Nora retrouve les résultats de la réalisation, les comprend et accompagne le Pilote dans la définition de la suite, sans lui demander de recopier manuellement les informations déjà détenues par Studio.
+
+### 7.2. Déclenchement de l'analyse finale
+
+À la fin du processus de collecte et de qualification, Nora reçoit un contexte lui permettant de conduire son analyse.
+
+Studio fournit les identités, références, états, verdicts et accès aux pièces réellement disponibles.
+
+Nora mobilise ses capacités cognitives pour consulter et confronter :
+
+- Le contrat et l'instruction autorisés.
+- Le rapport Cursor.
+- Les livrables et preuves accessibles.
+- Les critères initiaux.
+- Le dossier de qualification D8.
+- Les faits Git D9, si applicables.
+- Le contexte projet et les décisions pertinentes.
+
+Une référence ou un résumé ne remplace pas la consultation effective d'une pièce déterminante.
+
+### 7.3. Analyse cognitive attendue
+
+L'analyse doit répondre notamment aux questions suivantes :
+
+- Le résultat métier attendu a-t-il été atteint ?
+- Les travaux déclarés sont-ils cohérents avec le contrat ?
+- Quelles preuves soutiennent les conclusions ?
+- Quels écarts restent à traiter ?
+- Quels acquis sont utilisables pour la suite ?
+- Existe-t-il un impact sur le projet, les documents ou la trajectoire ?
+- Quelle suite Nora recommande-t-elle au Pilote ?
+
+L'avis reste consultatif.
+
+Une synthèse déterministe de Studio doit être distinguée d'une analyse cognitive effectivement produite par Nora.
+
+Le mécanisme existant de restitution autonome doit être consolidé afin d'obtenir un avis rattaché à la version exacte du dossier et une gestion explicite des reprises ou indisponibilités.
+
+### 7.4. Retour dans Travail avec Nora
+
+Le Pilote doit pouvoir revenir dans la conversation depuis le résultat de réalisation.
+
+Le contexte de reprise doit identifier précisément le contrat, la tentative, le dossier et leurs versions applicables.
+
+Nora doit pouvoir poursuivre la discussion sans ambiguïté sur le résultat concerné.
+
+La navigation vers Travail ne constitue ni une nouvelle demande d'exécution ni une autorisation.
+
+### 7.5. Capitalisation et continuité projet
+
+Les résultats significatifs peuvent alimenter, selon leurs propriétaires et les règles existantes :
+
+- Les acquis du projet.
+- Les sujets du Journal.
+- Les documents et leurs évolutions.
+- Les points ouverts.
+- Les décisions humaines.
+- Les recommandations de trajectoire.
+- Les futures préparations de réalisation.
+
+La capitalisation ne doit pas transformer automatiquement une déclaration Cursor en acquis vérifié.
+
+Une correction ou une nouvelle réalisation reste contextualisée par les précédents contrats et résultats.
+
+La préparation éventuelle d'un brouillon correctif dans un mandat existant conserve les règles déjà définies. Aucun nouveau dispatch n'est déclenché sans autorité applicable.
+
+### 7.6. Critères de sortie
+
+- Avis cognitif Nora effectivement produit et identifiable.
+- Consultation réelle des pièces déterminantes.
+- Analyse pertinente sur un résultat complet et sur un résultat incomplet.
+- Retour depuis le bilan vers la conversation contextualisée.
+- Aucun copier-coller manuel nécessaire pour retrouver le rapport disponible.
+- Capitalisation fidèle, sans faux acquis.
+- Proposition de suite cohérente avec la trajectoire.
+- Préparation corrective filiée si nécessaire.
+- Aucun effet technique ou décision humaine automatique injustifiés.
+
+Référentiel : CA-08, CA-09, CA-10, T-09, T-10 et exigences associées.
+
+---
+
+## 8. Synthèse du workflow cible
+
+| Étape | Nora | Studio | Cursor | Pilote |
+|---|---|---|---|---|
+| Qualification du besoin | Analyse et challenge | Fournit le contexte | — | Exprime et précise |
+| Investigation | Consulte et confronte | Donne accès aux sources | — | Arbitre si nécessaire |
+| Préparation | Produit le contenu métier et technique | Alimente et conserve le contrat | — | Demande la préparation |
+| Révision | Enrichit le contenu | Gère identité et versions | — | Précise le besoin |
+| Qualification READY | Évalue la suffisance cognitive | Contrôle les préconditions | — | Inspecte |
+| Autorisation | Explique le mandat | Enregistre HumanDecision | — | Autorise ou refuse |
+| Dispatch | — | Transmet le contrat exact | Prend en charge | — |
+| Réalisation | — | Supervise et conserve les observations | Exécute | Peut demander STOP |
+| Restitution | — | Collecte les éléments | Produit le rapport | Consulte |
+| Qualification | Peut contribuer selon les capacités prévues | D8/D9 confrontent preuves et critères | Fournit les éléments disponibles | Consulte |
+| Analyse finale | Interprète et recommande | Donne accès au dossier exact | — | Arbitre |
+| Continuité | Capitalise et prépare la suite | Maintient les objets propriétaires | — | Décide |
+
+Cette chaîne ne doit pas imposer un nombre fixe de tours cognitifs, de requêtes fournisseur ou de cycles techniques.
+
+---
+
+## 9. Stratégie de construction et lotissement
+
+### 9.1. Principe
+
+Les quatre axes constituent un macro-lot produit unique, réalisé au moyen de quatre lots de développement spécialisés et séquentiels.
+
+Chaque lot possède un résultat utilisateur propre, des frontières explicites et un point de revue.
+
+Cursor ne doit pas traiter simultanément l'ensemble des axes dans un contrat d'exécution unique.
+
+Chaque lot intègre les travaux fonctionnels, UX, architecturaux, techniques, documentaires et de qualification nécessaires à son résultat.
+
+### 9.2. Séquencement
+
+| Lot | Dépendance | Résultat de sortie |
+|---|---|---|
+| 1 — Contrat et continuité | Socle cognitif et sources existantes | Contrat fiable, versionné et inspectable |
+| 2 — Exécution et supervision | Lot 1 qualifié | Réalisation effective sous mandat |
+| 3 — Résultats et preuves | Lot 2 qualifié | Dossier de résultat exploitable |
+| 4 — Retour Nora et continuité | Lot 3 qualifié | Analyse et poursuite contextualisées |
+| Qualification intégrée | Quatre lots raccordés | Parcours métier end-to-end |
+
+La fin d'un lot déclenche une revue de ses résultats et de ses impacts avant qualification du lot suivant.
+
+Elle n'entraîne pas automatiquement une publication, une promotion ou un nouveau mandat.
+
+Le nombre exact de cycles Cursor à l'intérieur d'un lot dépend de la capacité, du risque et des résultats de la revue. Aucun découpage artificiel n'est imposé.
+
+### 9.3. Contrat de construction Cursor
+
+Avant chaque réalisation technique :
+
+- Vérifier le repo, les refs, la branche, le HEAD, la base et l'état local.
+- Relire les sources applicables et le contrat du lot précédent.
+- Qualifier les responsabilités et le blast radius.
+- Identifier les composants existants à préserver.
+- Définir les fichiers, opérations, restrictions et critères d'acceptation.
+- Qualifier le cycle et le profil SFIA v2.6.
+- Préparer le prompt à partir du template officiel Git.
+- Définir les preuves et le Review Handoff attendus.
+
+Ce document n'est pas un prompt Cursor et ne remplace pas le processus externe SFIA v2.6.
+
+---
+
+## 10. Stratégie UX
+
+Les travaux UX sont associés aux responsabilités de chaque lot.
+
+| Surface | Travaux principaux |
+|---|---|
+| Travail | Préparation cognitive et accès au contrat |
+| Visionneuse contrat | Inspection, contenu intégral, identité et versions |
+| Exécution | Intervention, contrat, tentative, état LIVE et contrôle |
+| Résultats & preuves | Livrables, qualification et écarts |
+| Retour Nora | Contexte du résultat et continuité de discussion |
+| Projet / Journal / Trajectoire | Projections et capitalisation cohérentes |
+
+Les écrans ne doivent pas compenser artificiellement une incohérence du modèle métier.
+
+Les changements structurants de présentation sont instruits à partir des maquettes Figma existantes avant implémentation.
+
+Les captures runtime sont nécessaires à une qualification UX forte.
+
+---
+
+## 11. Réserves, dépendances et frontières
+
+| Sujet | Traitement dans la trajectoire |
+|---|---|
+| Allocation cognitive Luna/Terra/Sol | Réserve transverse à approfondir ; contrôler l'impact sur la qualité et l'efficience des contrats et analyses |
+| Activité cognitive | Améliorer l'intelligibilité pour les travaux concernés ; ne pas créer d'activité fictive |
+| Continuité des travaux cognitifs | Dépendance directe des lots 1 et 4 |
+| Journal et projections | Non-régression et raccordements utiles à la réalisation |
+| Autorité Git AtelierFlux | Diagnostic et qualification avant réutilisation d'un chemin mutatif concerné |
+| Confinement Cursor | Précondition des effets techniques concernés |
+| Vérification indépendante D8 | Ne pas activer sans garanties suffisantes |
+| WEB LIVE | Réserve conservée ; aucune activation implicite |
+| Dictée et administration | Hors périmètre immédiat de Livraison 2 |
+| F2 et qualification UX globale | Exigences conservées selon les gates existants |
+
+Les réserves précédentes ne sont pas automatiquement clôturées par la progression de Livraison 2.
+
+Un défaut transverse empêchant la sécurité, l'intégrité, l'autorité ou la continuité d'un lot doit être traité dans son périmètre avant l'effet concerné.
+
+Les autres réserves conservent leur trajectoire, leur statut et leurs critères de sortie.
+
+---
+
+## 12. Qualification intégrée de Livraison 2
+
+Le scénario directeur doit être un véritable travail métier réalisé avec Nora et Cursor.
+
+Il doit permettre de vérifier :
+
+1. La qualification naturelle d'une demande.
+2. La consultation des sources nécessaires.
+3. La préparation et l'enrichissement d'un contrat unique.
+4. La conservation des versions pertinentes.
+5. L'inspection et l'autorisation de la version exacte.
+6. La transmission du contrat complet et de l'instruction.
+7. La réalisation effective du travail par Cursor.
+8. Le suivi LIVE et la continuité de la tentative.
+9. La réception des livrables et du rapport.
+10. La qualification des résultats et preuves.
+11. L'analyse cognitive finale de Nora.
+12. La poursuite du travail dans le contexte projet.
+
+Pilotage 360 constitue une source utile pour construire un rejeu discriminant. Le projet historique, ses contrats, tentatives et anomalies doivent être préservés.
+
+Les preuves déterministes, intégration PostgreSQL, API, BROWSER, LIVE et REAL restent distinctes.
+
+Les 99 exigences et les scénarios CA/T/Q/PF existants constituent le référentiel de couverture à réconcilier.
+
+Les scénarios négatifs applicables incluent notamment :
+
+- Discussion sans création de contrat.
+- Modification et version obsolète.
+- Refus humain.
+- Double clic et perte d'ACK.
+- Fermeture du navigateur et redémarrage.
+- STOP après effets partiels.
+- Source indisponible.
+- Rapport incomplet ou contradictoire.
+- Preuve insuffisante.
+- Effet Git hors mandat.
+- Requalification sans nouvelle exécution.
+- Isolation entre projets et Pilotes.
+
+Une chaîne technique aboutie ne constitue pas à elle seule une réussite métier.
+
+---
+
+## 13. Sources propriétaires
+
+Les références suivantes demeurent applicables selon leur statut et leur version :
+
+- `governance/SEF.md`
+- `governance/roadmap.md`
+- `governance/product-naming-conventions.md`
+- `cadrage/vision-cible/README.md`
+- `conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md`
+- `architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md`
+- `architecture-technique/conducteur-cognitif-et-production-nora.md`
+- `construction/contrat-acceptation-cognition-et-realisation-gouvernee.md`
+- `construction/ml5-registre-couverture-et-revue-developpement.md`
+- `construction/ml5-revue-approfondie-conformite-post-c14.md`
+- `construction/ml5-as-built-cursor-realization.md`
+- `construction/recette-utilisateur-ml5-pilotage-360-20261124.md`
+- `construction/recette-metier-ml5-integree-atelierflux-20261128.md`, notamment §13
+- `construction/allocation-cognitive-adaptative-et-finops.md`
+
+Décision du 23 novembre 2026 relative à Git direct Cursor et à la session DEV : référence candidate `b411e3276e987e93627348de266e0b383419eab9`.
+
+Les analyses statiques reposent sur le candidat produit `61976b98be2dfdfb92e9639e2fb10c51caa3276f`.
+
+Les constats de recette historiques conservent leur provenance et leurs limites.
+
+## 14. Statut de sortie du cadrage
+
+Orientations exprimées par Morris :
+
+- Reprendre la réalisation gouvernée et les résultats.
+- Construire sur les acquis existants.
+- Assurer la continuité fonctionnelle de bout en bout.
+- Répartir explicitement les responsabilités d'alimentation et de cycle de vie.
+- Transmettre à Cursor le contrat complet, avec l'instruction comme périmètre opérationnel.
+- Spécialiser les travaux de réalisation confiés à Cursor.
+
+Le présent lotissement et les modalités détaillées constituent la proposition de convergence.
+
+Les éventuels changements structurants de modèle de données, d'autorité, de persistance ou d'architecture restent soumis à arbitrage.
+
+Aucun GO technique, nouveau dispatch, PR, merge, changement de doctrine, passage R6, release, STABLE ou ADOPTED n'est prononcé.
+
+**État : R5 IN PROGRESS — ML5 OPEN — LIVRAISON 2 CONVERGENCE CANDIDATE — NOT ADOPTED.**
