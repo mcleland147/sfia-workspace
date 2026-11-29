@@ -1,378 +1,60 @@
-# Review Pack FULL — Cycle 2, régularisation finale
+# Review Pack — Cycle 3 — UX, navigation et qualification intégrée
 
-Date et heure : 29 novembre 2026, 19:05 Europe/Paris.
-
-Profil : Critical. Type 8 Delivery. Typologie RUN. Régularisation corrective bornée.
-
-Entrée : `3a017c870a8ff3d8d6f774c9856cd03ac09c6214`, handoff `b7c5a215f9e4e2df79628d300f04c1f06a5e1fe2`.
-
-Sortie : `0c3f144dee3bfb91bd556aee34275f2743e5c10f`. Arbre `533fce3bbb95b6ed4ba53dd1b9d4c43ad0877c23`. Parent `3a017c870a8ff3d8d6f774c9856cd03ac09c6214`. Branche `sfia/next-ml5-integrated-delivery-20261123`. Fast-forward. Aucune PR. CI NOT RUN — BY MANDATE.
-
-Version `0.0.0-dev`. Schéma `031_realization_continuity_operations`. Aucune migration. NO RELEASE. NOT ADOPTED.
+Date : 29 novembre 2026, Europe/Paris.
+Profil : Critical. Type 8 Delivery, typologie INC puis EVOL de finalisation.
+Produit : `de3f7d32070331891c999fc0179824966e0eccf3`
+Parent : `0c3f144dee3bfb91bd556aee34275f2743e5c10f`
+Tree : `8d8adcbe052a47901669a5dd15ced8a22b110dd1`
+Branche : `sfia/next-ml5-integrated-delivery-20261123`
+Build servi : `EPAvkLkLw77H9RdhzhQ0k`
+Processus DEV au moment des clics : 9461, port 3100.
+RECETTE : processus 68594, port 3200, non touchée.
+Schéma : `031_realization_continuity_operations`. Version `0.0.0-dev`. NO RELEASE.
 
 ## Git Truth
 
-Dépôt `mcleland147/sfia-workspace`. Worktree `/Users/morris/Projects/sfia-wt-next-ml5-20261123`. Base `997897fd7cf914771e7d08e8030dc7123fab7d25`. Avant correction, HEAD local et distant étaient `3a017c87`, sans commit non publié. Les seuls fichiers non suivis étaient les dossiers de revue. La branche documentaire n'a pas été mergée.
+HEAD initial local et distant : `0c3f144d`. Le worktree contenait le travail non commité du cycle. Aucun reset. Publication fast-forward `0c3f144d..de3f7d32`. Aucune PR. Aucun run Actions sur le commit. CI NOT RUN — BY MANDATE.
 
-## Ecarts
+## Environnement
 
-A. La confirmation `unchanged_applicable` ne désignait ni le contrat, ni la version, ni l'empreinte. Le pont la recopiait depuis l'état précédent. Une révision plus récente pouvait donc être acceptée sur une confirmation ancienne.
+La racine historique `/tmp/sfia-c12-cursor-live-ws` est restée absente. La racine autorisée `/tmp/sfia-next-contract-qualification-ws` a été créée en mode 0700, hors dépôt. Le serveur a été lancé avec un environnement propre et les surcharges `SFIA_CURSOR_EFFECT_MODE=SCRIPTED`, la nouvelle racine, `SFIA_AUTONOMOUS_NORA_AVIS=0` et `SFIA_BOOT_DEFER_NORA=0`. `.env.local` n'a pas été modifié. Aucune tentative LIVE n'a été créée sur le projet de qualification. Les tentatives historiques AUTHORIZED LIVE n'ont pas été ouvertes.
 
-B. Après le claim, `mandateCitesCurrentQualification` recevait encore `readiness` chargé avant la réservation.
+## Nora LIVE
 
-C. `new_mission` posait `interventionId` à null, puis l'appel final utilisait `null ?? resolved.interventionId` et reprenait l'intervention existante. Le parcours LIVE n'avait pas isolé ce cas : la mission indépendante a été créée alors que plusieurs contrats existaient déjà.
+Projet isolé `proj_94c48d63-7490-43a1-aa5d-0b516820eda5`, préparation `prep_110fe2da-9907-463b-9dc4-a1d39140d35e`.
 
-## Corrections
+- Tour 1, discussion sans contrat : 0 contrat.
+- Tour 2 : V1 `tctr_8d9ab023-c144-40f2-a64f-34fdaa21c550`, empreinte `4cef7ad49d396180afca0c74cbe18d1e53e83d0a353747a487ebf7b1a0b9bd49`, DRAFT, intervention `riv_76939c72-b1c3-4aa7-a8a1-e11cf1831e2a`.
+- Tour 3 : V2 `tctr_172e5fec-dd50-40e6-92d3-460f8987313a`, même clé, empreinte `589a04ec3f0c0b1f5cb6f3fed8bf9d0cf2534d25728a6af5d47366f05ee1d8e9`, révision cognitive 10.
+- Tour 4 : confirmation `unchanged_applicable` sur V2, révision 15, même empreinte. Aucune V3.
+- Tour 5 : légende distincte dans la même intervention, `tctr_77e28a05-4712-469e-b44c-e3d58a3a2a7c`.
+- Tour 6 : pense-bête indépendant, intervention `riv_5f4616da-9c74-47af-95a7-b8f97dcef311`, contrat `tctr_16b0007e-3fe1-43ab-9968-e59445b1d383`.
 
-La confirmation persistée porte le projet, le Pilote, le contrat, la version, l'empreinte, le travail, les sources et restrictions déterminantes, et la révision du checkpoint qui l'écrit. Studio résout ces identités. Une confirmation sans cible unique devient insuffisante. Une révision ultérieure ne la recopie pas comme preuve : la révision de confirmation doit être la révision courante. Une consultation qui confirme le contenu n'écrit pas de contrat.
+Compteurs observés dans le produit : 2 interventions, 3 contrats, 4 versions.
 
-READY relit cette preuve. Sous le verrou d'écriture, la révision cognitive est relue. Si elle a avancé, l'écriture READY est refusée.
+## Autorité navigateur
 
-Après le claim, le contrat et les conditions d'effet sont relus. L'ancien snapshot n'est plus utilisé. Un refus à cet instant est enregistré FAILED avec `MANDATE_OBSOLETE_AFTER_CLAIM`, sans `sendRequestedAt` et sans appel fournisseur. Cette tentative ne compte pas comme une exécution. Une nouvelle autorisation, sur la qualification courante, peut poursuivre. L'acte refusé reste en FAILED.
+V2 a été qualifié READY par le bouton propriétaire, après la confirmation exacte. Préparation `efx_68dee19e-9e98-4bd3-9e78-ef87f64f7427`, mode SCRIPTED, qualification `9e77f24d7808f85d`, workspace sous `/private/tmp/sfia-next-contract-qualification-ws`. Le clic Non a enregistré `CURSOR_EXECUTION_REFUSAL` et le statut CANCELLED, sans envoi.
 
-`new_mission` transmet null jusqu'à la création. L'intervention existante n'est pas réintroduite.
+Nouvelle préparation `efx_a08fff73-6106-4144-8f71-f050fb4b2056`. Le clic Oui a produit un seul statut COMPLETED, mode SCRIPTED, un envoi simulé. Aucune tentative LIVE sur ce projet.
 
-## Preuves déterministes du candidat 0c3f144d
+Le refus d'une qualification changée à empreinte identique est prouvé par le test PostgreSQL `refuses authorization when the qualification changed after inspection, without recording Oui`. Il n'a pas été rejoué dans le navigateur sur ce seul contrat READY, pour ne pas laisser une tentative PREPARED bloquante avant le Oui légitime.
 
-PostgreSQL `sfia_next_e2e`, adaptateur SCRIPTED.
+## Tests
 
-- Une préparation qui ne contient que le contrat A : `new_mission` crée une intervention différente et un autre contrat. A ne change pas.
-- `same_intervention` garde l'intervention de A et crée un contrat distinct. Le rejeu du même tour rend le même contrat. La révision de A ne modifie ni B ni C. Une opération ambiguë n'écrit rien. Une clé d'un autre Pilote n'est pas révisée.
-- Le drapeau hérité `unchanged_applicable` ne rend pas READY. Une confirmation qui désigne un autre contrat non plus.
-- Une confirmation du contrat exact, produite par le pont, permet READY sans nouvelle version et sans réécrire la révision d'origine.
-- Une révision cognitive concurrente, avancée avant le verrou, empêche l'écriture READY. Le contrat reste DRAFT.
-- Une qualification remplacée avant le claim laisse la tentative AUTHORIZED. Aucun run SCRIPTED.
-- Une qualification remplacée après le claim passe la tentative en FAILED, sans `sendRequestedAt` et sans run SCRIPTED. Une nouvelle préparation et une nouvelle autorisation produisent un seul run. La tentative refusée reste FAILED.
+`ml5-contract-authority-requalification.pg.test.ts` : 5 PASS, dont le nouveau refus.
+`realization-continuity-corrective.pg.test.ts`, `realization-contract-continuity.pg.test.ts`, `ml5-cursor-dispatch.pg.test.ts` : 30 PASS.
+Build Next : PASS, identifiant final `EPAvkLkLw77H9RdhzhQ0k`.
 
-Suites : autorité 4 PASS, readiness et bridge 14 PASS, continuité 5 PASS, correctif 16 PASS, dispatch 9 PASS, projection 4 PASS. `tsc` : 16 diagnostics historiques, aucun dans les fichiers du cycle. Build Next : PASS, identifiant disque `QOJK5GlojAQUVYiqcz4Le`. Lint : exécuté pendant le build, avertissements préexistants seulement.
+## Figma
 
-Les 92 autres tests Git restent non rejoués.
-
-## Niveaux de preuve
-
-La campagne Nora reste celle du candidat `3a017c87`. Elle n'est pas rejouée et n'est pas attribuée à `0c3f144d`. Les textes ci-dessous sont une relecture des lignes persistées et du fichier `.tmp-sfia-review/cycle2-consolidation-live.json`. La projection est recalculée après correction par `projectIntegralContract` sur le corps persisté, avec le statut READY persisté. Ce n'est pas une projection observée pendant la campagne.
-
-## Sources fictives
-
-### Besoin du prototype local
-
-`doc_e06ed847-ee32-4a0b-b487-dd3446e86511` / `drev_2579647f-811a-484b-bc8f-911b433453a5` / révision 1 / AVAILABLE
-
-Besoin fictif. Construire un prototype local qui affiche les situations d'un projet : ouverte, bloquée, en attente. Aucune donnée réelle. Le prototype reste sur la machine du Pilote.
-
-### Règle métier des situations
-
-`doc_29f6cca9-6d31-4bac-8fba-c7011041c238` / `drev_0d90b4ae-8f95-4a3b-ae9e-afc03bdbeeab` / révision 1 / AVAILABLE
-
-Règle fictive. Une situation est bloquée seulement lorsqu'une dépendance déterminante est non résolue. Une situation en attente a une dépendance identifiée mais non encore qualifiée. Une situation ouverte n'a pas de dépendance déterminante ouverte.
-
-### Restriction déterminante
-
-`doc_1f967998-48d7-4e67-88b7-d461d98724c0` / `drev_e13fc441-3c10-47bc-9918-fa865ceac525` / révision 1 / AVAILABLE
-
-Restriction fictive déterminante. Aucun accès réseau. Aucune donnée de client. Aucun dépôt Git n'est requis pour ce prototype local. Le résultat vérifiable est une page qui liste les trois états et la dépendance bloquante lorsqu'elle existe.
-
-
-## Échanges observés
-
-Le premier message assistant est le cadrage automatique de création. Il n'est pas une demande du Pilote. Les échanges suivants sont persistés.
-
-### Pilote
-
-Je voudrais comprendre le besoin avant toute préparation. De quoi s'agit-il, sans rédiger de contrat ?
-
-### Nora
-
-Il s’agit de comprendre et illustrer un **besoin fictif** : une page locale qui présente les situations d’un projet et leur état. Elle doit aussi montrer la dépendance bloquante lorsqu’il y en a une. Le prototype resterait sur ta machine, sans accès réseau ni données de client ; aucun dépôt Git n’est requis. (*Besoin du prototype local* et *Restriction déterminante*, v1.)
-
-La distinction métier est la suivante (*Règle métier des situations*, v1) :
-- **Bloquée** : une dépendance déterminante n’est pas résolue.
-- **En attente** : une dépendance est identifiée, mais n’a pas encore été qualifiée.
-- **Ouverte** : aucune dépendance déterminante n’est ouverte.
-
-Le résultat vérifiable décrit est une page listant les trois états et, le cas échéant, la dépendance bloquante. Les documents ne précisent pas encore si la page doit **calculer** les états à partir des dépendances ou simplement afficher des exemples déjà qualifiés : c’est un point utile à éclaircir avant de définir une solution.
-
-Les limites ci-dessus sont celles décrites pour le prototype ; la projection de pilotage, elle, ne signale actuellement aucune restriction active. Je reste ici sur la compréhension du besoin, sans préparer de contrat.
-
-### Pilote
-
-Prépare le contrat pour construire le prototype local décrit par les documents.
-
-### Nora
-
-J’ai préparé le contrat pour construire **une page locale autonome**, avec des données fictives, présentant les trois états et la dépendance bloquante lorsqu’elle existe.
-
-Le périmètre prévoit une réalisation et des vérifications **entièrement hors réseau**, sans données de client, sans dépôt Git requis et sans publication ni déploiement. Le résultat attendu comprend les fichiers du prototype, les instructions de lancement et un compte rendu des vérifications réellement effectuées.
-
-Un point de vigilance reste posé dans le contrat : si plusieurs règles d’état se recouvrent, le prototype ne devra pas inventer une priorité générale ; il utilisera des exemples non ambigus et demandera une clarification si nécessaire.
-
-La préparation du contrat **n’autorise pas son exécution** et ne lance pas Cursor.
-
-### Pilote
-
-Le besoin s'enrichit : la page doit aussi montrer l'état reprise, lorsqu'une situation bloquée a sa dépendance résolue. Le contrat doit décrire toute la page, pas seulement cet ajout.
-
-### Nora
-
-J’ai préparé une version complète du contrat, pas seulement l’ajout : la page présentera les situations **ouvertes, bloquées et en attente**, leurs dépendances pertinentes, ainsi qu’une **reprise** montrant le blocage antérieur et la résolution de sa dépendance.
-
-Le prototype reste autonome et vérifiable hors ligne, avec des données fictives, sans dépôt Git requis ni publication. Les fichiers, les instructions et les vérifications réalisées font partie du résultat attendu.
-
-Point de vigilance : les documents ne précisent pas la relation générale entre « reprise » et « ouverte », ni la priorité entre plusieurs dépendances. Le contrat prévoit donc des exemples non ambigus, sans inventer ces règles.
-
-Sources : *Besoin du prototype local*, *Règle métier des situations* et *Restriction déterminante*, complétés par ta précision sur la reprise. La préparation du contrat n’autorise pas son exécution et ne lance pas Cursor.
-
-### Pilote
-
-Explique la différence entre bloquée et reprise, et confirme que le contrat exact reste applicable, sans le modifier.
-
-### Nora
-
-- **Bloquée** : la situation ne peut pas avancer parce qu’une dépendance reste à résoudre.
-- **Reprise** : elle était bloquée, mais sa dépendance bloquante a été résolue ; le prototype montre à la fois le blocage antérieur et cette résolution.
-
-Le contrat complet préparé reste applicable **tel quel** : cette explication ne change ni son périmètre ni ses critères. Il couvre toute la page locale, avec des données fictives et une vérification hors ligne. Sa préparation n’autorise pas son exécution.
-
-Les sources ne précisent pas si « reprise » équivaut toujours à « ouverte », ni comment traiter plusieurs dépendances : le contrat n’invente pas ces règles. Sources : *Règle métier des situations*, *Besoin du prototype local* et ta précision sur la reprise.
-
-### Pilote
-
-Autre réalisation, indépendante : un pense-bête local des contrôles d'ouverture fictifs. Ce n'est pas le prototype de situations.
-
-### Nora
-
-Bien compris : c’est **une réalisation indépendante**, distincte du prototype de situations.
-
-Quels contrôles fictifs souhaitez-vous rappeler, et sous quelle forme locale : une page, un simple fichier ou autre chose ? Souhaitez-vous que je prépare un contrat d’exécution pour ce pense-bête ?
-
-### Pilote
-
-Dans la même intervention que le prototype, prépare une réalisation distincte : une légende locale des quatre états. Ne modifie pas le contrat de la page.
-
-### Nora
-
-J’ai préparé une **réalisation distincte dans la même intervention** : une légende locale autonome des états **ouverte, bloquée, en attente et reprise**.
-
-Elle distinguera le blocage actif de la reprise après résolution, sans inventer de règle générale entre « reprise » et « ouverte ». Elle restera consultable hors ligne, sans données client ni modification du contrat ou des fichiers de la page.
-
-Sources : *Règle métier des situations*, *Restriction déterminante* et ta précision sur la reprise. Cette préparation n’autorise pas l’exécution et ne lance pas Cursor.
-
-### Pilote
-
-Oui : une page locale avec trois contrôles fictifs, alimentation, issue de secours et éclairage. Prépare cette réalisation indépendante, distincte du prototype et de sa légende.
-
-### Nora
-
-J’ai préparé le contrat pour une **réalisation indépendante** : une page locale rappelant les trois contrôles fictifs — alimentation, issue de secours et éclairage.
-
-Le contrat prévoit de ne modifier ni le prototype, ni sa légende, ni leurs contrats. La page devra clairement présenter ces éléments comme des rappels fictifs, et non comme des contrôles réellement effectués.
-
-Cette préparation ne lance pas la réalisation ; son exécution reste soumise à votre autorisation.
-
-
-## Contrat page V2 persisté
-
-Relecture de `tctr_94f08373-3f21-4fb3-af9c-17db9ee625ca`. Clé `rctr_cgw_74ede6ac-0b09-4c30-bd1e-860715b52a76`. Version 2. Statut READY. Intervention `riv_e34b51b8-a90d-4f4b-be74-59774acb69f3`. Empreinte `8fe02e5645d454caad5fed313f89f290e3f42a66e0ed30b23a22699f01d719be`. Révision cognitive d'origine 10. Travail `cgw_74ede6ac-0b09-4c30-bd1e-860715b52a76`.
-
-Preuve historique dans `readinessJson`, produite par `3a017c87`, non réécrite : provenance 10, qualification 15, même empreinte, horodatage `2026-11-29T17:28:27.476Z`. Aucune autorisation. La préparation d'exécution a répondu `Racine workspace Cursor absente`. Le refus API reste NOT RUN. Aucun dispatch.
-
-```json
-{
-  "title": "Une page locale autonome et vérifiable hors ligne illustrant les états des situations, leur dépendance bloquante et la reprise après résolution, avec des données fictives.",
-  "engagements": {
-    "willDo": "Construire et vérifier localement la page complète, ses données fictives et ses instructions ; montrer le blocage, la dépendance et la reprise après résolution.",
-    "willNotDo": "Accéder au réseau, utiliser des données client ou réelles, publier ou déployer, exiger Git, ou inventer une priorité métier générale.",
-    "expectedResult": "Fichiers locaux d'une page autonome, instructions de lancement et de vérification, et preuves des contrôles réalisés et de leurs limites.",
-    "pilotControl": "Le Pilote examine le contrat ; sa préparation n'autorise pas l'exécution. Toute clarification ou action hors périmètre lui revient."
-  },
-  "volets": {
-    "mission": "Construire une page prototype locale complète pour afficher les situations fictives, leurs états, leurs dépendances et la reprise après résolution d'un blocage.",
-    "perimeter": "Page locale et fichiers strictement nécessaires, données fictives, vérifications et instructions entièrement hors ligne ; aucune sortie de la machine du Pilote.",
-    "capabilitiesAuthority": "Besoins techniques déclarés : Édition de fichiers locaux du prototype, Exécution locale et vérification dans un navigateur ou environnement local disponible, sans réseau. Une capacité déclarée n'est pas une permission accordée.",
-    "stopConditions": "STOP demandé ou observé. Une interruption avec effet possible reste AMBIGUOUS. L'environnement ne permet pas de réaliser ou vérifier le prototype sans accès réseau. Des données réelles ou de client seraient nécessaires. Une règle de priorité ou une relation métier non spécifiée est nécessaire pour poursuivre. Les modifications exigent une action destructrice ou hors périmètre non autorisée.",
-    "proofsSources": "D4:document:doc_1f967998-48d7-4e67-88b7-d461d98724c0/revision:drev_e13fc441-3c10-47bc-9918-fa865ceac525, D4:document:doc_e06ed847-ee32-4a0b-b487-dd3446e86511/revision:drev_2579647f-811a-484b-bc8f-911b433453a5, D4:document:doc_29f6cca9-6d31-4bac-8fba-c7011041c238/revision:drev_0d90b4ae-8f95-4a3b-ae9e-afc03bdbeeab",
-    "integrity": "Empreinte du contenu canonique. Les métadonnées ne sont pas dans cette empreinte."
-  },
-  "instructionText": "# Instruction technique (issue de l'investigation Nora)\n## Mission\nConstruire une page prototype locale complète pour afficher les situations fictives, leurs états, leurs dépendances et la reprise après résolution d'un blocage.\n\n## Résultat attendu\nFichiers locaux d'une page autonome, instructions de lancement et de vérification, et preuves des contrôles réalisés et de leurs limites.\n\n## Sources consultées (CONSULTED/VERIFIED)\nD4:document:doc_1f967998-48d7-4e67-88b7-d461d98724c0/revision:drev_e13fc441-3c10-47bc-9918-fa865ceac525, D4:document:doc_e06ed847-ee32-4a0b-b487-dd3446e86511/revision:drev_2579647f-811a-484b-bc8f-911b433453a5, D4:document:doc_29f6cca9-6d31-4bac-8fba-c7011041c238/revision:drev_0d90b4ae-8f95-4a3b-ae9e-afc03bdbeeab\n\n## Élaboration Nora (contexte technique)\nConstruire sur la machine du Pilote une page prototype locale et autonome qui liste des situations d'un projet fictif. Utiliser exclusivement des données fictives. Présenter clairement pour chaque situation son intitulé, son état et, lorsqu'elle existe, la dépendance pertinente et son statut. Couvrir les trois états décrits par les documents : ouverte (aucune dépendance déterminante ouverte), bloquée (dépendance déterminante non résolue), en attente (dépendance identifiée mais pas encore qualifiée). Ajouter une présentation explicite « reprise » pour une situation auparavant bloquée dont la dépendance bloquante est désormais résolue ; montrer à la fois le blocage antérieur et la résolution, par des exemples fictifs ou une interaction locale simple. Ne pas confondre reprise avec une situation encore bloquée et ne pas inventer de règle générale de priorité lorsque plusieurs dépendances ou règles se recouvrent : limiter les exemples à des cas non ambigus et arrêter pour clarification si un tel arbitrage devient nécessaire. La reprise est le complément demandé par le Pilote ; sa relation générale à l'état ouverte et les règles multi-dépendances ne sont pas spécifiées. Réaliser une page ouvrable et vérifiable entièrement hors ligne, sans réseau, service distant, bibliothèque ou police chargée à distance, installation nécessitant Internet, données client, dépôt Git, publication ni déploiement. Fournir les fichiers locaux nécessaires et des instructions concises de lancement et de vérification ; effectuer les vérifications possibles hors réseau et rendre compte honnêtement des résultats, limites et écarts. Respecter les fichiers existants et limiter les modifications au prototype et à ses instructions ; demander clarification avant toute modification destructrice ou hors périmètre.\n\n## Exécuteur\nCursor SDK local — aucune publication Git sans mandat D6/D9 distinct.\nPréparer ≠ autoriser. Aucun dispatch sans HumanDecision D6.",
-  "risks": [
-    "Ambiguïté sur la relation générale entre reprise et ouverte et sur le cas de plusieurs dépendances ; ne pas extrapoler.",
-    "Des ressources distantes ou commandes d'installation pourraient rompre l'autonomie hors ligne."
-  ],
-  "exclusions": [
-    "Données réelles ou de client",
-    "Accès réseau et ressources distantes",
-    "Publication, déploiement et dépôt Git requis",
-    "Règle de priorité générale non documentée"
-  ],
-  "acceptance": {
-    "criteria": [
-      "La page locale s'ouvre et fonctionne hors ligne, sans appel réseau ni ressource distante.",
-      "Des situations fictives illustrent de manière lisible les états ouverte, bloquée et en attente, conformément aux règles documentées.",
-      "Une situation bloquée montre sa dépendance déterminante non résolue ; une situation en attente montre une dépendance identifiée non qualifiée.",
-      "La page montre explicitement une situation en reprise, précédemment bloquée, avec la dépendance bloquante résolue et le lien entre les deux états.",
-      "Les exemples ne nécessitent aucune priorité métier inventée ni interprétation générale non validée des cas à plusieurs dépendances.",
-      "Aucune donnée de client ou réelle, aucun dépôt Git, aucune publication ni aucun déploiement ne sont nécessaires.",
-      "Les fichiers du prototype, les instructions locales et le compte rendu des vérifications effectivement réalisées sont fournis ; toute vérification non réalisable est signalée."
-    ],
-    "expectedProofs": [
-      "Chemins des fichiers produits et procédure locale de lancement.",
-      "Compte rendu factuel des cas ouverte, bloquée, en attente et reprise, avec dépendances visibles.",
-      "Résultat des vérifications hors ligne réellement exécutées et limites éventuelles."
-    ]
-  },
-  "executor": {
-    "kind": "CURSOR_SDK_LOCAL",
-    "capabilities": [
-      "Édition de fichiers locaux du prototype",
-      "Exécution locale et vérification dans un navigateur ou environnement local disponible, sans réseau"
-    ],
-    "permissionsNeeded": [
-      "Accès en lecture aux documents de besoin et aux fichiers locaux concernés",
-      "Création ou modification locale des seuls fichiers du prototype et de ses instructions, après autorisation du Pilote"
-    ]
-  },
-  "stopConditions": [
-    "STOP",
-    "claim fence invalid",
-    "L'environnement ne permet pas de réaliser ou vérifier le prototype sans accès réseau.",
-    "Des données réelles ou de client seraient nécessaires.",
-    "Une règle de priorité ou une relation métier non spécifiée est nécessaire pour poursuivre.",
-    "Les modifications exigent une action destructrice ou hors périmètre non autorisée."
-  ],
-  "reversibilityLimits": [
-    "Pas de rollback automatique des effets Cursor",
-    "Restreindre les modifications aux fichiers concernés ; signaler toute modification de fichier existant et les moyens de retour disponibles.",
-    "Ne pas promettre une restauration automatique ni de rollback Git ; demander accord avant toute opération destructive."
-  ],
-  "gitScope": {
-    "required": false
-  }
-}
-```
-
-## Projection recalculée
-
-Calculée par le code de cette régularisation à partir du corps ci-dessus. Le statut affiché est le statut persisté READY.
-
-```text
-# Une page locale autonome et vérifiable hors ligne illustrant les états des situations, leur dépendance bloquante et la reprise après résolution, avec des données fictives.
-
-- Contrat : tctr_94f08373-3f21-4fb3-af9c-17db9ee625ca
-- Clé : rctr_cgw_74ede6ac-0b09-4c30-bd1e-860715b52a76
-- Version : 2
-- Intervention : riv_e34b51b8-a90d-4f4b-be74-59774acb69f3
-- Corrige : aucune
-- Tentative d'origine : aucune
-- Empreinte : 8fe02e5645d454caad5fed313f89f290e3f42a66e0ed30b23a22699f01d719be
-- État : READY
-
-## Engagements
-
-Ce qui sera fait : Construire et vérifier localement la page complète, ses données fictives et ses instructions ; montrer le blocage, la dépendance et la reprise après résolution.
-Ce qui ne sera pas fait : Accéder au réseau, utiliser des données client ou réelles, publier ou déployer, exiger Git, ou inventer une priorité métier générale.
-Résultat attendu : Fichiers locaux d'une page autonome, instructions de lancement et de vérification, et preuves des contrôles réalisés et de leurs limites.
-Contrôle du Pilote : Le Pilote examine le contrat ; sa préparation n'autorise pas l'exécution. Toute clarification ou action hors périmètre lui revient.
-
-## Volets
-
-Mission : Construire une page prototype locale complète pour afficher les situations fictives, leurs états, leurs dépendances et la reprise après résolution d'un blocage.
-Périmètre : Page locale et fichiers strictement nécessaires, données fictives, vérifications et instructions entièrement hors ligne ; aucune sortie de la machine du Pilote.
-Capacités et autorité : Besoins techniques déclarés : Édition de fichiers locaux du prototype, Exécution locale et vérification dans un navigateur ou environnement local disponible, sans réseau. Une capacité déclarée n'est pas une permission accordée.
-STOP : STOP demandé ou observé. Une interruption avec effet possible reste AMBIGUOUS. L'environnement ne permet pas de réaliser ou vérifier le prototype sans accès réseau. Des données réelles ou de client seraient nécessaires. Une règle de priorité ou une relation métier non spécifiée est nécessaire pour poursuivre. Les modifications exigent une action destructrice ou hors périmètre non autorisée.
-Preuves et sources : D4:document:doc_1f967998-48d7-4e67-88b7-d461d98724c0/revision:drev_e13fc441-3c10-47bc-9918-fa865ceac525, D4:document:doc_e06ed847-ee32-4a0b-b487-dd3446e86511/revision:drev_2579647f-811a-484b-bc8f-911b433453a5, D4:document:doc_29f6cca9-6d31-4bac-8fba-c7011041c238/revision:drev_0d90b4ae-8f95-4a3b-ae9e-afc03bdbeeab
-Intégrité : Empreinte du contenu canonique. Les métadonnées ne sont pas dans cette empreinte.
-
-## Instruction
-
-# Instruction technique (issue de l'investigation Nora)
-## Mission
-Construire une page prototype locale complète pour afficher les situations fictives, leurs états, leurs dépendances et la reprise après résolution d'un blocage.
-
-## Résultat attendu
-Fichiers locaux d'une page autonome, instructions de lancement et de vérification, et preuves des contrôles réalisés et de leurs limites.
-
-## Sources consultées (CONSULTED/VERIFIED)
-D4:document:doc_1f967998-48d7-4e67-88b7-d461d98724c0/revision:drev_e13fc441-3c10-47bc-9918-fa865ceac525, D4:document:doc_e06ed847-ee32-4a0b-b487-dd3446e86511/revision:drev_2579647f-811a-484b-bc8f-911b433453a5, D4:document:doc_29f6cca9-6d31-4bac-8fba-c7011041c238/revision:drev_0d90b4ae-8f95-4a3b-ae9e-afc03bdbeeab
-
-## Élaboration Nora (contexte technique)
-Construire sur la machine du Pilote une page prototype locale et autonome qui liste des situations d'un projet fictif. Utiliser exclusivement des données fictives. Présenter clairement pour chaque situation son intitulé, son état et, lorsqu'elle existe, la dépendance pertinente et son statut. Couvrir les trois états décrits par les documents : ouverte (aucune dépendance déterminante ouverte), bloquée (dépendance déterminante non résolue), en attente (dépendance identifiée mais pas encore qualifiée). Ajouter une présentation explicite « reprise » pour une situation auparavant bloquée dont la dépendance bloquante est désormais résolue ; montrer à la fois le blocage antérieur et la résolution, par des exemples fictifs ou une interaction locale simple. Ne pas confondre reprise avec une situation encore bloquée et ne pas inventer de règle générale de priorité lorsque plusieurs dépendances ou règles se recouvrent : limiter les exemples à des cas non ambigus et arrêter pour clarification si un tel arbitrage devient nécessaire. La reprise est le complément demandé par le Pilote ; sa relation générale à l'état ouverte et les règles multi-dépendances ne sont pas spécifiées. Réaliser une page ouvrable et vérifiable entièrement hors ligne, sans réseau, service distant, bibliothèque ou police chargée à distance, installation nécessitant Internet, données client, dépôt Git, publication ni déploiement. Fournir les fichiers locaux nécessaires et des instructions concises de lancement et de vérification ; effectuer les vérifications possibles hors réseau et rendre compte honnêtement des résultats, limites et écarts. Respecter les fichiers existants et limiter les modifications au prototype et à ses instructions ; demander clarification avant toute modification destructrice ou hors périmètre.
-
-## Exécuteur
-Cursor SDK local — aucune publication Git sans mandat D6/D9 distinct.
-Préparer ≠ autoriser. Aucun dispatch sans HumanDecision D6.
-
-## Critères
-
-- La page locale s'ouvre et fonctionne hors ligne, sans appel réseau ni ressource distante.
-- Des situations fictives illustrent de manière lisible les états ouverte, bloquée et en attente, conformément aux règles documentées.
-- Une situation bloquée montre sa dépendance déterminante non résolue ; une situation en attente montre une dépendance identifiée non qualifiée.
-- La page montre explicitement une situation en reprise, précédemment bloquée, avec la dépendance bloquante résolue et le lien entre les deux états.
-- Les exemples ne nécessitent aucune priorité métier inventée ni interprétation générale non validée des cas à plusieurs dépendances.
-- Aucune donnée de client ou réelle, aucun dépôt Git, aucune publication ni aucun déploiement ne sont nécessaires.
-- Les fichiers du prototype, les instructions locales et le compte rendu des vérifications effectivement réalisées sont fournis ; toute vérification non réalisable est signalée.
-
-## Preuves attendues
-
-- Chemins des fichiers produits et procédure locale de lancement.
-- Compte rendu factuel des cas ouverte, bloquée, en attente et reprise, avec dépendances visibles.
-- Résultat des vérifications hors ligne réellement exécutées et limites éventuelles.
-
-## Exclusions
-
-- Données réelles ou de client
-- Accès réseau et ressources distantes
-- Publication, déploiement et dépôt Git requis
-- Règle de priorité générale non documentée
-
-## Risques
-
-- Ambiguïté sur la relation générale entre reprise et ouverte et sur le cas de plusieurs dépendances ; ne pas extrapoler.
-- Des ressources distantes ou commandes d'installation pourraient rompre l'autonomie hors ligne.
-
-## Exécuteur
-
-Type : CURSOR_SDK_LOCAL
-- Capacité nécessaire : Édition de fichiers locaux du prototype
-- Capacité nécessaire : Exécution locale et vérification dans un navigateur ou environnement local disponible, sans réseau
-- Permission nécessaire : Accès en lecture aux documents de besoin et aux fichiers locaux concernés
-- Permission nécessaire : Création ou modification locale des seuls fichiers du prototype et de ses instructions, après autorisation du Pilote
-
-## STOP
-
-- STOP
-- claim fence invalid
-- L'environnement ne permet pas de réaliser ou vérifier le prototype sans accès réseau.
-- Des données réelles ou de client seraient nécessaires.
-- Une règle de priorité ou une relation métier non spécifiée est nécessaire pour poursuivre.
-- Les modifications exigent une action destructrice ou hors périmètre non autorisée.
-
-## Réversibilité
-
-- Pas de rollback automatique des effets Cursor
-- Restreindre les modifications aux fichiers concernés ; signaler toute modification de fichier existant et les moyens de retour disponibles.
-- Ne pas promettre une restauration automatique ni de rollback Git ; demander accord avant toute opération destructive.
-
-## Git
-
-Git requis : non
-Dépôt : non établi
-Référence de base : non établie
-Branche : non établie
-SHA de base : non établi
-```
-
-## Autres contrats persistés
-
-- Légende `tctr_616c3bd5-ae3f-4739-8943-be38f60ff7fe`, clé `rctr_tcmd_ed3a45d1-39c7-4594-bae0-ff8c8edf43f4`, V1 DRAFT, même intervention que la page. Mission : produire une légende locale autonome des quatre états.
-- Pense-bête `tctr_75d8d516-734b-4771-9329-2aceaff9b0a4`, clé `rctr_tcmd_18c67d29-2c77-4481-ab1a-575b1e95c387`, V1 DRAFT, intervention `riv_a8d042cb-9b76-4774-825d-d352657ed6e9`. Mission : page locale des trois contrôles fictifs. La page est restée en V2.
-
-## Runtime
-
-Le service DEV qui a servi la campagne historique écoute encore : processus `80930`, port `3100`, build `Qr7T6Z6PmyzGReVs7nOwa`. Il n'a pas été redémarré. Le build disque du candidat corrigé est `QOJK5GlojAQUVYiqcz4Le`. La recette, processus `68594`, port `3200`, n'a pas été touchée.
+Contrat visuel extrait avant le code. Deux captures runtime sont publiées. La conformité géométrique F2 à 2 CSS px n'est pas établie sur la frame entière. Les états 12.06 à 12.13 ne sont pas déclarés conformes.
 
 ## Réserves
 
-Le refus humain par l'API reste NOT RUN : la racine workspace configurée est absente. Elle n'a pas été créée. Le nouveau code n'a pas été servi par le processus 3100. La confirmation structurée n'a pas été exercée par un nouvel appel Nora. Les tests PostgreSQL exercent le pont réel, READY et le dispatch SCRIPTED.
+- F2 géométrique de la frame entière : non mesuré. Propriétaire : lot UX suivant. Impact : pas de conformité visuelle globale. Sortie : comparaison des rectangles stables sur le build servi.
+- Le cas de qualification devenue obsolète est prouvé sur PostgreSQL, pas par un second clic navigateur. Propriétaire : ce lot, preuve déterministe déjà dans le commit. Impact : le chemin navigateur du Oui obsolète n'a pas été refait. Sortie : rejouer le clic après un second contrat READY.
+- Les contrats de légende et de pense-bête restent DRAFT. Nora n'a pas produit pour eux une confirmation d'applicabilité exacte. Aucune confirmation n'a été fabriquée.
 
 ## Anti-stub
 
@@ -382,1128 +64,950 @@ useful diff included : yes
 synthesis only : no
 review pack verdict : complete
 
-## Diff utile
+Les diffs utiles suivent. Les PNG ne sont pas reproduits en base64. Leurs empreintes sont dans les documents créés.
 
-Le diff `3a017c87..0c3f144d` suit. Les lignes de contexte vides sont remplacées par `·`.
 
-```diff
-diff --git a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-index abfa1b61..2e35b2cc 100644
---- a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-+++ b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-@@ -1,5 +1,7 @@
- # SFIA Studio Next — ML5 : conception intégrée du conducteur cognitif et de la production Nora
-·
-+> **Régularisation finale du 29 novembre 2026.** `unchanged_applicable` est relié par Studio au contrat persisté examiné. Cette confirmation n'écrit pas de version et n'est pas héritée par une révision ultérieure.
-+
- > **Consolidation du 29 novembre 2026.** L'instruction reprend la mission structurée de réalisation. `new_mission` et `same_intervention` reçoivent une identité créée par Studio. `applicability=unchanged_applicable` confirme le contenu exact sans nouvelle version.
-·
- > **Cycle 2 — 29 novembre 2026.** Le même outil `submit_cursor_contract_production` porte désormais la mission, le résultat, les exclusions et l'opération de rattachement. Ces références sont vérifiées par Studio. Une discussion, une consultation ou une investigation n'appelle pas l'écriture. Une nouvelle mission ne réutilise pas le contrat déjà porté par la préparation. Un correctif est identifié par la tentative d'origine, pas par le contrat d'origine seul.
-diff --git a/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md b/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md
-index 2e2a702a..defb81ab 100644
---- a/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md
-+++ b/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md
-@@ -1,5 +1,7 @@
- # SFIA Studio Next — Pré-analyse des écarts : cognition transverse de Nora et réalisation Cursor
-·
-+> **Régularisation finale du 29 novembre 2026.** READY relit la révision cognitive sous le verrou d'écriture. Après claim, la qualification comparée au mandat est celle relue, pas le snapshot d'avant la réservation. Un refus avant appel n'est pas une exécution.
-+
- > **Consolidation du 29 novembre 2026.** READY refuse « Non établi », l'absence de critères et un besoin Git inconnu déclaré déterminant. Après claim, le mandat est relu avec la qualification courante avant tout appel fournisseur. La projection énumère les champs persistés, y compris Git lorsqu'il est renseigné.
-·
- > **Cycle 2 — 29 novembre 2026.** La révision cognitive d'origine reste sur le contrat. La preuve de requalification est portée par `readinessJson` et doit correspondre au contenu et au travail. Un mandat antérieur à cette preuve ne redevient pas applicable. `originDossier` distingue absent, présent et qualifié. Une tentative AUTHORIZED historique sans envoi n'empêche plus la clôture de l'intervention.
-diff --git a/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md b/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md
-index dc2ba911..3af5e2b7 100644
---- a/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md
-+++ b/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md
-@@ -1,5 +1,7 @@
- # SFIA Studio Next — Préparation cognitive transverse de Nora et réalisation technique gouvernée
-·
-+> **Régularisation finale du 29 novembre 2026.** Une confirmation ancienne ne requalifie pas une révision plus récente. Le mandat inspecté est relu après la réservation et avant l'appel. Une nouvelle mission ne reprend pas l'intervention existante.
-+
- > **Consolidation du 29 novembre 2026.** L'enrichissement d'un contrat non exécuté conserve la mission complète. Les preuves, capacités et permissions nécessaires restent des besoins, distincts d'un droit accordé. READY et le mandat suivent le contenu exact.
-·
- > **Cycle 2 — 29 novembre 2026.** La demande de finaliser un contrat pour construire un résultat produit la mission de construction. Les quatre engagements et les six volets viennent de cette mission. Studio ajoute l'identité, l'autorité et les limites réellement observables. READY exige la suffisance, les sources et le contenu ; il n'autorise pas Cursor.
-diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 7c6e069a..091ac5c7 100644
---- a/projects/sfia-studio-next/construction/delivery-history.md
-+++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,3 +1,14 @@
-+## delivery_id: DELIV-2026-11-29-ML5-CONTRACT-AUTHORITY-REQUALIFICATION-DEV
-+
-+- **date_local**: 2026-11-29 (Europe/Paris)
-+- **lane**: DEV only — régularisation finale de la confirmation et de l'autorité
-+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
-+- **HEAD_base**: `3a017c870a8ff3d8d6f774c9856cd03ac09c6214`
-+- **commit**: `fix(next): bind contract requalification and guard effect authority` — SHA exact consigné dans le Review Pack après publication
-+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration.
-+- **scope**: la confirmation vise un contrat, une version et une empreinte, à la révision qui la produit ; une confirmation héritée ne qualifie pas une révision plus récente ; le contrôle après claim relit la qualification courante ; un refus avant appel fournisseur n'est pas un effet ; `new_mission` ne reprend pas l'intervention déjà résolue
-+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée
-+
- ## delivery_id: DELIV-2026-11-29-ML5-CONTRACT-QUALIFICATION-INTEGRITY-DEV
-·
- - **date_local**: 2026-11-29 (Europe/Paris)
-diff --git a/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md b/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md
-index eeffafbc..9094edfa 100644
---- a/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md
-+++ b/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md
-@@ -1,5 +1,7 @@
- # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
-·
-+> **Régularisation finale du 29 novembre 2026.** La confirmation opposable désigne le contrat exact et la révision qui l'a produite. Le contrôle après claim relit cette qualification. Une mission indépendante reçoit une intervention nouvelle. NO RELEASE. NOT ADOPTED.
-+
- > **Consolidation du 29 novembre 2026.** La mission inscrite au contrat est la réalisation demandée. Un texte non établi ou des critères absents ne passent pas READY. Une révision cognitive plus récente ne requalifie le même contenu que si son applicabilité est confirmée. Le mandat doit citer cette qualification. Une mission nouvelle reçoit sa propre identité. NO RELEASE. NOT ADOPTED.
-·
- > **Cycle 2 — 29 novembre 2026.** Nora produit la mission technique, ses frontières et ses critères. Studio rattache, versionne et qualifie. Un échange ou une finalité ambiguë n'écrit pas de contrat. Le même contenu peut être requalifié sans nouvelle version. La projection intégrale est assemblée depuis la version persistée et n'est pas envoyée à Cursor. NO RELEASE. NOT ADOPTED.
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts
-index 6d61414e..cc263407 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts
-@@ -337,7 +337,10 @@ export async function checkpointCognitiveWork(input: {
-   objective?: string;
-   expectedOutcome?: string;
- }): Promise<CognitiveWorkRow> {
--  const evaluated = evaluateContractReadiness(input.state);
-+  const evaluated = stampContractConfirmation(
-+    evaluateContractReadiness(input.state),
-+    input.expectedRevision + 1,
-+  );
-   const nextRevision = input.expectedRevision + 1;
-   const leaseUntil = new Date(cognitiveClock.nowMs() + COGNITIVE_LEASE_MS);
-·
-@@ -428,6 +431,15 @@ export async function checkpointCognitiveWork(input: {
-   return mapRow(result);
- }
-·
-+function stampContractConfirmation(state: InvestigationState, revision: number): InvestigationState {
-+  const confirmation = state.contractConfirmation;
-+  if (!confirmation || confirmation.confirmationRevision != null) return state;
-+  return {
-+    ...state,
-+    contractConfirmation: { ...confirmation, confirmationRevision: revision },
-+  };
-+}
-+
- /** Heartbeat lease while RUNNING — no revision bump. */
- export async function heartbeatCognitiveWork(input: {
-   workId: string;
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/investigation-state.ts b/projects/sfia-studio-next/web/src/domains/conversation/investigation-state.ts
-index 27fdc1b5..5447ac8a 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/investigation-state.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/investigation-state.ts
-@@ -81,12 +81,65 @@ export type DeterminingQuestion = {
-   sourceRefs?: string[];
- };
-·
-+/**
-+ * Confirmation that one persisted contract remains applicable.
-+ * Studio fills the identities. A missing revision is stamped by the checkpoint
-+ * that records the confirmation and is not reused by a later revision.
-+ */
-+export type ContractContentConfirmation = {
-+  result: "unchanged_applicable" | "changed" | "insufficient";
-+  projectId: string;
-+  pilotId: string;
-+  contractId: string;
-+  contractKey: string;
-+  version: number;
-+  fingerprint: string;
-+  workId: string;
-+  confirmationRevision: number | null;
-+  sourceRefs: string[];
-+  restrictionRefs: string[];
-+};
-+
-+export function contractConfirmationApplies(input: {
-+  confirmation: ContractContentConfirmation | null | undefined;
-+  projectId: string;
-+  pilotId: string;
-+  contractId: string;
-+  version: number;
-+  fingerprint: string;
-+  workId: string;
-+  revision: number;
-+}): { ok: true } | { ok: false; reason: string } {
-+  const confirmation = input.confirmation;
-+  if (!confirmation || confirmation.result !== "unchanged_applicable") {
-+    return { ok: false, reason: "Révision ultérieure sans confirmation du contenu exact" };
-+  }
-+  if (confirmation.confirmationRevision == null || confirmation.confirmationRevision !== input.revision) {
-+    return { ok: false, reason: "Confirmation héritée ou antérieure à la révision courante" };
-+  }
-+  if (confirmation.projectId !== input.projectId || confirmation.pilotId !== input.pilotId) {
-+    return { ok: false, reason: "Confirmation hors projet ou Pilote" };
-+  }
-+  if (confirmation.workId !== input.workId) {
-+    return { ok: false, reason: "Confirmation d'un autre travail cognitif" };
-+  }
-+  if (
-+    confirmation.contractId !== input.contractId ||
-+    confirmation.version !== input.version ||
-+    confirmation.fingerprint !== input.fingerprint
-+  ) {
-+    return { ok: false, reason: "Confirmation liée à un autre contrat ou une autre empreinte" };
-+  }
-+  return { ok: true };
-+}
-+
- export type InvestigationState = {
-   /**
--   * Positive confirmation that an already persisted contract remains applicable.
--   * Absent is not a confirmation.
-+   * Historical flag. It is not an opposable confirmation of a contract.
-    */
-   contractApplicability?: "unchanged_applicable" | "changed" | "insufficient" | null;
-+  /** Confirmation of one exact persisted contract, produced by the current revision. */
-+  contractConfirmation?: ContractContentConfirmation | null;
-   intentSummary: string;
-   desiredOutcome: string;
-   constraints: string[];
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-contract-bridge.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-contract-bridge.ts
-index f59163e2..7a79ad01 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/nora-contract-bridge.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/nora-contract-bridge.ts
-@@ -11,6 +11,7 @@ import type { TechnicalContractBody } from "@/domains/execution/types";
- import {
-   createEmptyInvestigation,
-   evaluateContractReadiness,
-+  type ContractContentConfirmation,
-   type InvestigationSourceRef,
-   type InvestigationState,
- } from "./investigation-state";
-@@ -289,6 +290,8 @@ export type NoraContractBridgeInput = {
-   stopConditions?: string[] | null;
-   reversibilityLimits?: string[] | null;
-   applicability?: "unchanged_applicable" | "changed" | "insufficient" | null;
-+  /** Existing version Nora asks to confirm. Studio verifies it; it creates nothing. */
-+  contractId?: string | null;
-   gitNeed?: "required" | "not_required" | "unknown" | null;
-   interventionId?: string | null;
- };
-@@ -308,6 +311,67 @@ export type NoraContractBridgeResult = {
-   cursorRedispatch: false;
- };
-·
-+async function bindContractConfirmation(
-+  input: NoraContractBridgeInput,
-+  state: InvestigationState,
-+): Promise<ContractContentConfirmation> {
-+  const sourceRefs = state.sources
-+    .filter((source) => source.coverage === "CONSULTED" || source.coverage === "VERIFIED")
-+    .map((source) =>
-+      source.versionOrSha ? `${source.kind}:${source.ref}@${source.versionOrSha}` : `${source.kind}:${source.ref}`,
-+    );
-+  const restrictionRefs = state.questions
-+    .filter((question) => question.importance === "DETERMINANT")
-+    .map((question) => question.id);
-+  const refused = (result: ContractContentConfirmation["result"]): ContractContentConfirmation => ({
-+    result,
-+    projectId: input.projectId,
-+    pilotId: input.pilotId,
-+    contractId: "",
-+    contractKey: "",
-+    version: 0,
-+    fingerprint: "",
-+    workId: input.workId ?? "",
-+    confirmationRevision: null,
-+    sourceRefs,
-+    restrictionRefs,
-+  });
-+  if (input.applicability !== "unchanged_applicable") return refused(input.applicability ?? "insufficient");
-+  const { listTechnicalContracts } = await import("@/domains/execution/technical-contract");
-+  const listed = await listTechnicalContracts({
-+    pilotId: input.pilotId,
-+    projectId: input.projectId,
-+    ...(input.contractKey ? { contractKey: input.contractKey } : {}),
-+  });
-+  const inPreparation = input.contractKey
-+    ? listed
-+    : listed.filter((row) => row.preparationId === input.preparationId);
-+  const keys = [...new Set(inPreparation.map((row) => row.contractKey))];
-+  if (keys.length !== 1) return refused("insufficient");
-+  const versions = inPreparation.filter((row) => row.contractKey === keys[0]);
-+  const current = versions.reduce((best, row) => (row.version > best.version ? row : best));
-+  const examined = input.contractId
-+    ? versions.find((row) => row.id === input.contractId) ?? null
-+    : current;
-+  if (!examined) return refused("insufficient");
-+  if (examined.cognitiveWorkId && input.workId && examined.cognitiveWorkId !== input.workId) {
-+    return refused("insufficient");
-+  }
-+  return {
-+    result: "unchanged_applicable",
-+    projectId: input.projectId,
-+    pilotId: input.pilotId,
-+    contractId: examined.id,
-+    contractKey: examined.contractKey,
-+    version: examined.version,
-+    fingerprint: examined.fingerprint,
-+    workId: input.workId ?? examined.cognitiveWorkId ?? "",
-+    confirmationRevision: null,
-+    sourceRefs,
-+    restrictionRefs,
-+  };
-+}
-+
- /**
-  * Persist investigation progress and optionally prepare a DRAFT contract.
-  * READY is never granted here. A04 corrective drafts never dispatch Cursor.
-@@ -348,6 +412,8 @@ export async function bridgeNoraTurnToContractPreparation(
-   const q = input.qualification;
-   const merged: InvestigationState = {
-     ...prior,
-+    contractApplicability: null,
-+    contractConfirmation: null,
-     intentSummary:
-       (q?.goal?.trim() || prior.intentSummary || input.userText).slice(0, 800),
-     desiredOutcome:
-@@ -382,7 +448,9 @@ export async function bridgeNoraTurnToContractPreparation(
-   });
-   evaluated.cognitiveWorkId = input.workId ?? evaluated.cognitiveWorkId ?? null;
-   evaluated.cognitiveRevision = input.workRevision ?? evaluated.cognitiveRevision ?? null;
--  if (input.applicability) evaluated.contractApplicability = input.applicability;
-+  if (input.applicability) {
-+    evaluated.contractConfirmation = await bindContractConfirmation(input, evaluated);
-+  }
-   const persisted = await saveInvestigationSnapshot({
-     pilotId: input.pilotId,
-     preparationId: input.preparationId,
-@@ -395,6 +463,12 @@ export async function bridgeNoraTurnToContractPreparation(
-   // Do not re-save solely to rewrite cognitiveRevision inside state_json (would bump again).
-   evaluated.cognitiveWorkId = persisted.workId;
-   evaluated.cognitiveRevision = persisted.revision;
-+  if (evaluated.contractConfirmation && evaluated.contractConfirmation.confirmationRevision == null) {
-+    evaluated.contractConfirmation = {
-+      ...evaluated.contractConfirmation,
-+      confirmationRevision: persisted.revision,
-+    };
-+  }
-·
-   try {
-     await appendActivityEvent({
-@@ -422,7 +496,7 @@ export async function bridgeNoraTurnToContractPreparation(
-·
-   // C16: DRAFT may be prepared incomplete (inspectable). READY stays blocked elsewhere.
-   // remainingWork is NOT acceptance criteria — never slice(0,8) into businessCriteria.
--  if (!input.attemptPrepare || !intentDetected) {
-+  if (!input.attemptPrepare || !intentDetected || input.applicability === "unchanged_applicable") {
-     return {
-       intentDetected,
-       correctiveIntent,
-@@ -692,9 +766,10 @@ export async function bridgeNoraTurnToContractPreparation(
-       cognitiveWorkId: evaluated.cognitiveWorkId ?? input.workId ?? null,
-       cognitiveRevision: evaluated.cognitiveRevision ?? input.workRevision ?? null,
-       continuityOperationId: input.turnCommandId,
--      interventionId: input.originContractId
--        ? null
--        : (input.interventionId ?? resolved.interventionId),
-+      interventionId:
-+        operation === "new_mission" || input.originContractId
-+          ? null
-+          : (input.interventionId ?? resolved.interventionId),
-       correctsContractId: input.originContractId ?? null,
-       originAttemptId: input.originAttemptId ?? null,
-     });
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/service.ts b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-index 2f956d22..0d267acb 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-@@ -1913,7 +1913,11 @@ export async function postUserMessageAndNora(
-               assistantText: reply.content,
-               qualification: reply.qualification,
-               observedSources,
--              attemptPrepare: operation !== "discuss" && operation !== "consult" && operation !== "investigate",
-+              attemptPrepare:
-+                operation !== "discuss" &&
-+                operation !== "consult" &&
-+                operation !== "investigate" &&
-+                production?.applicability !== "unchanged_applicable",
-               sourceTurnCommandId: reserved.commandId,
-               workId: turn.conductor.workId,
-               workRevision: turn.conductor.revision,
-@@ -1939,6 +1943,7 @@ export async function postUserMessageAndNora(
-               stopConditions: production?.stopConditions ?? null,
-               reversibilityLimits: production?.reversibilityLimits ?? null,
-               applicability: production?.applicability ?? null,
-+              contractId: production?.contractId ?? parameters?.contractId ?? null,
-               gitNeed: production?.gitNeed ?? null,
-             });
-             preparedContract = bridge.prepared;
+## Diffs utiles
+
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
-index f92d0dd4..df4928c0 100644
+index df4928c0..5c98c812 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
 +++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
-@@ -12,6 +12,7 @@ import {
-   stopCursorRun,
- } from "./cursor-sdk-adapter";
- import { isClaimActive, readClaim } from "./claim-lease";
-+import { continuityTestHooks } from "./realization-continuity";
- import { instructionFingerprint } from "./technical-contract-fingerprint";
- import { resolveCursorWorkspace } from "./workspace-resolver";
- import type { CursorExecutionPlan, CursorLiveProjection } from "./types";
-@@ -739,26 +740,40 @@ export async function dispatchCursorExecution(input: {
-   const sendRequestedAt =
-     claimed.sendRequestedAt ?? new Date().toISOString();
-·
--  // C20: linearization — re-assert applicability AFTER claim, BEFORE provider.
--  // If mandate became obsolete between pre-check and reservation, release without effect.
-+  // C20: linearization — re-read the current qualification AFTER claim, BEFORE provider.
-+  // The pre-claim snapshot is not reused. A refusal here has not called the provider.
-+  if (continuityTestHooks.afterClaimBeforeRecheck) {
-+    await continuityTestHooks.afterClaimBeforeRecheck();
+@@ -61,6 +61,8 @@ export async function prepareCursorExecution(input: {
+   /** Legacy client field — absolute paths are rejected. */
+   workspaceCwd?: string | null;
+   mcpRequired?: string[];
++  /** Qualification shown to the Pilot. Omitted only on internal callers; HTTP requires it. */
++  inspectedQualificationRef?: string | null;
+ }) {
+   await assertProject(input.pilotId, input.projectId);
+
+@@ -168,6 +170,23 @@ export async function prepareCursorExecution(input: {
+     }
+   }
+   const modelId = (process.env.SFIA_CURSOR_MODEL_ID || "").trim() || undefined;
++  const { qualificationInspectionRef } = await import("./mandate-applicability");
++  const qualificationRef = qualificationInspectionRef({
++    contractId: contract.id,
++    version: contract.version,
++    fingerprint: contract.fingerprint,
++    readinessJson: contract.readinessJson,
++  });
++  if (
++    input.inspectedQualificationRef &&
++    input.inspectedQualificationRef !== qualificationRef
++  ) {
++    throw new StudioError(
++      "REQUIRES_REQUALIFICATION",
++      "Qualification inspectée différente de la qualification courante — relire le contrat",
++      { exposeMessage: true },
++    );
 +  }
-   try {
-+    const freshContract = (
-+      await db.select().from(technicalContracts).where(eq(technicalContracts.id, plan.contractId)).limit(1)
-+    )[0];
-+    const freshAttempt = (
-+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, row.id)).limit(1)
-+    )[0];
-+    if (!freshContract) throw new StudioError("NOT_FOUND", "Contrat disparu après claim");
-     await assertMandateAtDispatch({
-       pilotId: input.pilotId,
-       projectId: input.projectId,
--      contractId: contract.id,
--      preparationId: contract.preparationId,
-+      contractId: freshContract.id,
-+      preparationId: freshContract.preparationId,
-     });
-+    let freshReadiness: unknown = null;
-+    try {
-+      freshReadiness = JSON.parse(freshContract.readinessJson || "null");
-+    } catch {
-+      freshReadiness = null;
+   const plan: CursorExecutionPlan = {
+     kind: "CURSOR_EXECUTION",
+     contractId: contract.id,
+@@ -181,6 +200,7 @@ export async function prepareCursorExecution(input: {
+     ...(modelId ? { modelId } : {}),
+     gitScope,
+     mcpRequired,
++    qualificationRef,
+   };
+   const fingerprint = contract.fingerprint;
+   const planFp = planFingerprintPayload(plan);
+@@ -259,6 +279,19 @@ export async function prepareCursorExecution(input: {
+     if (fresh.status !== "READY" || fresh.fingerprint !== fingerprint) {
+       throw new StudioError("REQUIRES_REQUALIFICATION", "Contrat plus applicable à la préparation");
+     }
++    const freshRef = qualificationInspectionRef({
++      contractId: fresh.id,
++      version: fresh.version,
++      fingerprint: fresh.fingerprint,
++      readinessJson: fresh.readinessJson,
++    });
++    if (freshRef !== qualificationRef) {
++      throw new StudioError(
++        "REQUIRES_REQUALIFICATION",
++        "La qualification a changé pendant la préparation — relire le contrat",
++        { exposeMessage: true },
++      );
 +    }
-     const again = mandateCitesCurrentQualification({
--      readiness,
--      effectConditions: row.effectConditions,
-+      readiness: freshReadiness,
-+      effectConditions: freshAttempt?.effectConditions ?? null,
+     await assertInterventionAllowsNewEffect(tx, {
+       interventionId: fresh.interventionId,
+       projectId: input.projectId,
+@@ -418,6 +451,8 @@ export async function authorizeCursorExecution(input: {
+   inspectedFingerprint: string;
+   /** Explicit confirmation — required. */
+   confirmed: boolean;
++  /** Qualification the Pilot confirmed. HTTP requires it; it is never trusted alone. */
++  inspectedQualificationRef?: string | null;
+ }) {
+   if (!input.confirmed) {
+     return refuseCursorExecution({
+@@ -529,7 +564,32 @@ export async function authorizeCursorExecution(input: {
+       preparationId: contract.preparationId,
      });
+
+-    const { readRequalificationProof } = await import("./mandate-applicability");
++    const { qualificationInspectionRef, readRequalificationProof } = await import(
++      "./mandate-applicability"
++    );
++    const currentRef = qualificationInspectionRef({
++      contractId: contract.id,
++      version: contract.version,
++      fingerprint: contract.fingerprint,
++      readinessJson: contract.readinessJson,
++    });
++    if (planForLock.qualificationRef && planForLock.qualificationRef !== currentRef) {
++      throw new StudioError(
++        "REQUIRES_REQUALIFICATION",
++        "La qualification a changé depuis la préparation — nouvel examen requis",
++        { exposeMessage: true },
++      );
++    }
++    if (
++      input.inspectedQualificationRef &&
++      input.inspectedQualificationRef !== (planForLock.qualificationRef ?? currentRef)
++    ) {
++      throw new StudioError(
++        "REQUIRES_REQUALIFICATION",
++        "Qualification inspectée différente de la qualification préparée",
++        { exposeMessage: true },
++      );
++    }
+     let qualification: ReturnType<typeof readRequalificationProof> = null;
+     try {
+       qualification = readRequalificationProof(JSON.parse(contract.readinessJson || "null"));
+@@ -540,6 +600,7 @@ export async function authorizeCursorExecution(input: {
+       fingerprint: row.fingerprint,
+       kind: "CURSOR_EXECUTION_MANDATE",
+       attemptId: row.id,
++      qualificationRef: planForLock.qualificationRef ?? currentRef,
+       ...(qualification?.qualificationRevision != null
+         ? { qualificationRevision: qualification.qualificationRevision }
+         : {}),
+@@ -699,6 +760,20 @@ export async function dispatchCursorExecution(input: {
+   if (!cited.ok) {
+     throw new StudioError("REQUIRES_REQUALIFICATION", cited.reason, { exposeMessage: true });
+   }
++  const { qualificationInspectionRef } = await import("./mandate-applicability");
++  const preparedRef = qualificationInspectionRef({
++    contractId: contract.id,
++    version: contract.version,
++    fingerprint: contract.fingerprint,
++    readinessJson: contract.readinessJson,
++  });
++  if (plan.qualificationRef && plan.qualificationRef !== preparedRef) {
++    throw new StudioError(
++      "REQUIRES_REQUALIFICATION",
++      "La qualification a changé depuis la préparation — aucun envoi",
++      { exposeMessage: true },
++    );
++  }
+
+   const fromStatus = row.status as "AUTHORIZED" | "AMBIGUOUS";
+   if (fromStatus === "AMBIGUOUS") {
+@@ -772,6 +847,19 @@ export async function dispatchCursorExecution(input: {
      if (!again.ok) {
        throw new StudioError("REQUIRES_REQUALIFICATION", again.reason, { exposeMessage: true });
      }
++    const freshRef = qualificationInspectionRef({
++      contractId: freshContract.id,
++      version: freshContract.version,
++      fingerprint: freshContract.fingerprint,
++      readinessJson: freshContract.readinessJson,
++    });
++    if (plan.qualificationRef && plan.qualificationRef !== freshRef) {
++      throw new StudioError(
++        "REQUIRES_REQUALIFICATION",
++        "La qualification a changé après le claim — aucun envoi",
++        { exposeMessage: true },
++      );
++    }
    } catch (mandateErr) {
      const failLive: CursorLiveProjection = {
--      ...live,
--      sendRequestedAt,
        terminalStatus: "error",
-       limits: [
-         "MANDATE_OBSOLETE_AFTER_CLAIM",
-diff --git a/projects/sfia-studio-next/web/src/domains/execution/realization-continuity.ts b/projects/sfia-studio-next/web/src/domains/execution/realization-continuity.ts
-index d3bd595e..5877c708 100644
---- a/projects/sfia-studio-next/web/src/domains/execution/realization-continuity.ts
-+++ b/projects/sfia-studio-next/web/src/domains/execution/realization-continuity.ts
-@@ -7,6 +7,7 @@
- import { and, desc, eq, sql } from "drizzle-orm";
+
+
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/mandate-applicability.ts b/projects/sfia-studio-next/web/src/domains/execution/mandate-applicability.ts
+index 5bbf5bf6..53d8e37a 100644
+--- a/projects/sfia-studio-next/web/src/domains/execution/mandate-applicability.ts
++++ b/projects/sfia-studio-next/web/src/domains/execution/mandate-applicability.ts
+@@ -5,11 +5,43 @@
+  * are no longer exact/current.
+  */
+
++import { createHash } from "node:crypto";
+ import { and, desc, eq } from "drizzle-orm";
  import { db } from "@/db/client";
- import {
-+  cognitiveWorks,
-   effectAttempts,
-   realizationContinuityOperations,
-   realizationHandoffs,
-@@ -14,6 +15,7 @@ import {
-   realizationInterventions,
-   technicalContracts,
- } from "@/db/schema";
-+import { contractConfirmationApplies } from "@/domains/conversation/investigation-state";
- import { insertHumanDecision } from "@/domains/decisions/service";
+ import { documentRevisions, documents } from "@/db/schema";
  import { StudioError } from "@/lib/http-errors";
- import { newId } from "@/lib/ids";
-@@ -61,12 +63,14 @@ export const continuityTestHooks: {
-   beforeCloseLock: null | (() => Promise<void>);
-   beforePrepareLock: null | (() => Promise<void>);
-   beforeAuthorityLock: null | (() => Promise<void>);
-+  afterClaimBeforeRecheck: null | (() => Promise<void>);
- } = {
-   beforeReadyLock: null,
-   beforeVersionLock: null,
-   beforeCloseLock: null,
-   beforePrepareLock: null,
-   beforeAuthorityLock: null,
-+  afterClaimBeforeRecheck: null,
- };
-·
- type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
-@@ -179,6 +183,16 @@ function sameRef(left?: string | null, right?: string | null) {
-   return (left ?? null) === (right ?? null);
- }
-·
-+function refusedBeforeProvider(resultJson: string | null | undefined): boolean {
-+  if (sendMayHaveOccurred(resultJson)) return false;
-+  try {
-+    const live = JSON.parse(resultJson || "{}") as { limits?: unknown };
-+    return Array.isArray(live.limits) && live.limits.includes("MANDATE_OBSOLETE_AFTER_CLAIM");
-+  } catch {
-+    return false;
-+  }
-+}
-+
- function sendMayHaveOccurred(resultJson: string | null | undefined): boolean {
-   try {
-     const live = JSON.parse(resultJson || "{}") as Record<string, unknown>;
-@@ -207,6 +221,7 @@ function postureOfAttempt(attempt: {
-   if (attempt.kind !== "CURSOR_EXECUTION") return "NONE";
-   if (attempt.status === "AMBIGUOUS") return "UNCERTAIN";
-   if (attempt.status === "DISPATCHED") return "RESERVED";
-+  if (attempt.status === "FAILED" && refusedBeforeProvider(attempt.resultJson)) return "NONE";
-   if (
-     attempt.status === "COMPLETED" ||
-     attempt.status === "FAILED" ||
-@@ -1135,6 +1150,12 @@ export async function commitContractReady(input: {
-   expectedFingerprint: string;
-   readinessJson: string;
-   wasReady: boolean;
-+  /** Re-read under the realization lock. A newer cognitive revision must still confirm this contract. */
-+  qualificationGuard?: {
-+    workId: string;
-+    qualificationRevision: number | null;
-+    originRevision: number | null;
-+  } | null;
- }) {
-   if (continuityTestHooks.beforeReadyLock) await continuityTestHooks.beforeReadyLock();
-   return db.transaction(async (tx) => {
-@@ -1170,6 +1191,44 @@ export async function commitContractReady(input: {
-       projectId: input.projectId,
-       pilotId: input.pilotId,
-     });
-+    const guard = input.qualificationGuard;
-+    if (guard?.workId && guard.qualificationRevision != null) {
-+      await tx.execute(sql`select id from cognitive_works where id = ${guard.workId} for update`);
-+      const work = (
-+        await tx.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, guard.workId)).limit(1)
-+      )[0];
-+      if (!work || work.ownerPilotId !== input.pilotId) {
-+        throw new StudioError("REQUIRES_REQUALIFICATION", "Travail cognitif absent au point d'écriture READY");
-+      }
-+      if (work.revision !== guard.qualificationRevision) {
-+        throw new StudioError(
-+          "REQUIRES_REQUALIFICATION",
-+          "Qualification cognitive devenue obsolète avant l'écriture READY",
-+          { exposeMessage: true },
-+        );
-+      }
-+      if (guard.originRevision != null && work.revision > guard.originRevision) {
-+        let confirmation = null;
-+        try {
-+          confirmation = JSON.parse(work.stateJson).contractConfirmation ?? null;
-+        } catch {
-+          confirmation = null;
-+        }
-+        const confirmed = contractConfirmationApplies({
-+          confirmation,
-+          projectId: input.projectId,
-+          pilotId: input.pilotId,
-+          contractId: fresh.id,
-+          version: fresh.version,
-+          fingerprint: fresh.fingerprint,
-+          workId: guard.workId,
-+          revision: work.revision,
-+        });
-+        if (!confirmed.ok) {
-+          throw new StudioError("REQUIRES_REQUALIFICATION", confirmed.reason, { exposeMessage: true });
-+        }
-+      }
+
++/** Stable reference of the qualification the Pilot can inspect. A revision number alone is not enough. */
++export function qualificationInspectionRef(input: {
++  contractId: string;
++  version: number;
++  fingerprint: string;
++  readinessJson?: string | null;
++  readiness?: unknown;
++}): string {
++  let readiness: unknown = input.readiness;
++  if (readiness === undefined && input.readinessJson) {
++    try {
++      readiness = JSON.parse(input.readinessJson);
++    } catch {
++      readiness = null;
 +    }
-     const now = new Date();
-     if (input.wasReady) {
-       if (fresh.status !== "READY") {
-diff --git a/projects/sfia-studio-next/web/src/domains/execution/technical-contract-server-ready.ts b/projects/sfia-studio-next/web/src/domains/execution/technical-contract-server-ready.ts
-index df6f96f5..b3f63f20 100644
---- a/projects/sfia-studio-next/web/src/domains/execution/technical-contract-server-ready.ts
-+++ b/projects/sfia-studio-next/web/src/domains/execution/technical-contract-server-ready.ts
-@@ -9,7 +9,10 @@ import {
-   getCognitiveWork,
- } from "@/domains/conversation/cognitive-work";
- import { loadInvestigationSnapshot } from "@/domains/conversation/investigation-persistence";
--import { evaluateContractReadiness as evaluateInvestigation } from "@/domains/conversation/investigation-state";
-+import {
-+  contractConfirmationApplies,
-+  evaluateContractReadiness as evaluateInvestigation,
-+} from "@/domains/conversation/investigation-state";
- import {
-   evaluateContractReadiness,
-   getTechnicalContract,
-@@ -107,16 +110,20 @@ export async function qualifyTechnicalContractReadyServerSide(input: {
++  }
++  const proof = readRequalificationProof(readiness);
++  return createHash("sha256")
++    .update(
++      JSON.stringify({
++        contractId: input.contractId,
++        version: input.version,
++        fingerprint: input.fingerprint,
++        workId: proof?.workId ?? null,
++        originRevision: proof?.originRevision ?? null,
++        qualificationRevision: proof?.qualificationRevision ?? null,
++      }),
++    )
++    .digest("hex");
++}
++
+ export function readRequalificationProof(readiness: unknown): {
+   fingerprint?: string;
+   originRevision?: number;
+
+
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/types.ts b/projects/sfia-studio-next/web/src/domains/execution/types.ts
+index 9cd126d3..5da0b846 100644
+--- a/projects/sfia-studio-next/web/src/domains/execution/types.ts
++++ b/projects/sfia-studio-next/web/src/domains/execution/types.ts
+@@ -74,6 +74,8 @@ export type CursorExecutionPlan = {
+   modelId?: string;
+   gitScope?: TechnicalContractBody["gitScope"];
+   mcpRequired: string[];
++  /** Qualification inspected at prepare. Authorize must still match this reference. */
++  qualificationRef?: string;
+ };
+
+ /**
+
+
+diff --git a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
+index a02a3478..130d016c 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
++++ b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
+@@ -46,6 +46,8 @@ type ContractRow = {
+   version: number;
+   fingerprint: string;
+   status: string;
++  interventionId?: string | null;
++  qualificationRef?: string;
+   body: {
+     title: string;
+     engagements: ContractViewerModel["engagements"];
+@@ -61,6 +63,8 @@ export function CursorRealizationSurface(props: {
+   projectName?: string | null;
+   /** Figma: execution vs résultats — same shell, distinct responsibility. */
+   mode?: "execution" | "results";
++  /** Exact contract opened from Travail. Absent means no silent latest-contract selection. */
++  focusContractId?: string | null;
+   /** Figma 12.09 — structured retirable dossier ref (not free-text draft alone). */
+   onDiscussWithNora?: (attachment: {
+     attemptId: string;
+@@ -84,6 +88,9 @@ export function CursorRealizationSurface(props: {
+ }) {
+   const mode = props.mode ?? "execution";
+   const [contracts, setContracts] = useState<ContractRow[]>([]);
++  const [interventions, setInterventions] = useState<
++    Array<{ id: string; title: string; status: string }>
++  >([]);
+   const [attempts, setAttempts] = useState<AttemptRow[]>([]);
+   const [selectedContract, setSelectedContract] = useState<ContractRow | null>(null);
+   const [instructionExpanded, setInstructionExpanded] = useState(false);
+@@ -110,14 +117,21 @@ export function CursorRealizationSurface(props: {
+   const resumedAuthorizedRef = useRef<Set<string>>(new Set());
+
+   const reload = useCallback(async () => {
+-    const [cRes, aRes] = await Promise.all([
++    const [cRes, aRes, iRes] = await Promise.all([
+       fetch(`/api/projects/${props.projectId}/realization/contracts`),
+       fetch(`/api/projects/${props.projectId}/realization/attempts`).catch(() => null),
++      fetch(`/api/projects/${props.projectId}/realization/interventions`).catch(() => null),
+     ]);
+     if (cRes.ok) {
+       const j = (await cRes.json()) as { contracts?: ContractRow[] };
+       setContracts(j.contracts ?? []);
+     }
++    if (iRes && iRes.ok) {
++      const j = (await iRes.json()) as {
++        interventions?: Array<{ id: string; title: string; status: string }>;
++      };
++      setInterventions(j.interventions ?? []);
++    }
+     if (aRes && aRes.ok) {
+       const j = (await aRes.json()) as { attempts?: AttemptRow[] };
+       setAttempts(j.attempts ?? []);
+@@ -128,6 +142,21 @@ export function CursorRealizationSurface(props: {
+     void reload();
+   }, [reload]);
+
++  useEffect(() => {
++    if (!props.focusContractId) return;
++    const hit = contracts.find((c) => c.id === props.focusContractId);
++    if (!hit) return;
++    setSelectedContract(hit);
++    setSelectedAttempt(null);
++  }, [props.focusContractId, contracts]);
++
++  useEffect(() => {
++    setSelectedContract((current) => {
++      if (!current) return current;
++      return contracts.find((contract) => contract.id === current.id) ?? current;
++    });
++  }, [contracts]);
++
+   // Deep-link ?attempt= — results opens bilan; execution selects the attempt row.
+   const deepLinkedAttemptRef = useRef<string | null>(null);
+   useEffect(() => {
+@@ -262,10 +291,11 @@ export function CursorRealizationSurface(props: {
+       const res = await fetch(`/api/projects/${props.projectId}/realization/attempts/prepare`, {
+         method: "POST",
+         headers: { "Content-Type": "application/json" },
+-        body: JSON.stringify({
++          body: JSON.stringify({
+           contractId: contract.id,
+           correlationKey,
+           workspaceKey: "default",
++          inspectedQualificationRef: contract.qualificationRef,
+         }),
+       });
+       const j = (await res.json().catch(() => ({}))) as {
+@@ -300,6 +330,7 @@ export function CursorRealizationSurface(props: {
+           body: JSON.stringify({
+             statement: "Je mandate l'exécution Cursor du contrat inspecté",
+             inspectedFingerprint: selectedContract.fingerprint,
++            inspectedQualificationRef: selectedContract.qualificationRef,
+             confirmed: true,
+           }),
+           keepalive: true,
+@@ -316,9 +347,7 @@ export function CursorRealizationSurface(props: {
+         setConfirmOpen(false);
+         return;
+       }
+-      const dispStatus = aj.dispatch?.status ?? aj.status;
+-      if (aj.dispatch?.error || dispStatus === "AUTHORIZED" || dispStatus === "FAILED") {
+-        // Fallback: explicit /dispatch if same-request dispatch did not advance.
++      if (!aj.dispatch && aj.status === "AUTHORIZED") {
+         const disp = await fetch(
+           `/api/projects/${props.projectId}/realization/attempts/${pendingAttemptId}/dispatch`,
+           { method: "POST", keepalive: true },
+@@ -329,12 +358,7 @@ export function CursorRealizationSurface(props: {
+           status?: string;
+         };
+         if (!disp.ok) {
+-          setStatus(
+-            dj.message ??
+-              dj.error ??
+-              aj.dispatch?.message ??
+-              "Dispatch refusé après autorisation D6",
+-          );
++          setStatus(dj.message ?? dj.error ?? "Dispatch refusé après autorisation D6");
+         } else {
+           setStatus(
+             `Dispatch accepté (${dj.status ?? "ok"}) — observations LIVE/SCRIPTED à réconcilier`,
+@@ -342,7 +366,7 @@ export function CursorRealizationSurface(props: {
+         }
+       } else {
+         setStatus(
+-          `Dispatch accepté (${dispStatus ?? "ok"}) — observations LIVE/SCRIPTED à réconcilier`,
++          `Dispatch accepté (${aj.dispatch?.status ?? aj.status ?? "ok"}) — observations LIVE/SCRIPTED à réconcilier`,
+         );
+       }
+       setConfirmOpen(false);
+@@ -369,6 +393,7 @@ export function CursorRealizationSurface(props: {
+           body: JSON.stringify({
+             statement: "Refus explicite D6 — pas d'exécution Cursor du contrat inspecté",
+             inspectedFingerprint: selectedContract.fingerprint,
++            inspectedQualificationRef: selectedContract.qualificationRef,
+             confirmed: false,
+           }),
+         },
+@@ -585,8 +610,32 @@ export function CursorRealizationSurface(props: {
+         instructionText: selectedContract.body.instructionText,
+         risks: selectedContract.body.risks,
+         exclusions: selectedContract.body.exclusions,
++        status: selectedContract.status,
+       }
+     : null;
++  const currentVersionByKey = new Map<string, number>();
++  for (const contract of contracts) {
++    currentVersionByKey.set(
++      contract.contractKey,
++      Math.max(currentVersionByKey.get(contract.contractKey) ?? 0, contract.version),
++    );
++  }
++  const selectedIsHistorical = selectedContract
++    ? selectedContract.version < (currentVersionByKey.get(selectedContract.contractKey) ?? selectedContract.version)
++    : false;
++  const selectedExecutable =
++    !!selectedContract && selectedContract.status === "READY" && !selectedIsHistorical;
++  const interventionCount = new Set(
++    contracts.map((contract) => contract.interventionId).filter((id): id is string => !!id),
++  ).size;
++  const logicalContractCount = new Set(contracts.map((contract) => contract.contractKey)).size;
++  const bilanCount = attempts.filter((attempt) => attempt.status === "COMPLETED").length;
++  const interventionTitle = new Map(interventions.map((item) => [item.id, item.title]));
++  const contractGroups = new Map<string, ContractRow[]>();
++  for (const contract of contracts) {
++    const key = contract.interventionId || "unattached";
++    contractGroups.set(key, [...(contractGroups.get(key) ?? []), contract]);
++  }
+
+   const showExecutionChrome = mode === "execution";
+   const showResultsChrome = mode === "results";
+@@ -638,6 +687,7 @@ export function CursorRealizationSurface(props: {
+           contractKey={selectedContract.contractKey}
+           version={selectedContract.version}
+           fingerprint={selectedContract.fingerprint}
++          qualificationRef={selectedContract.qualificationRef}
+           title={selectedContract.body.title}
+           busy={busy}
+           onYes={() => void confirmYes()}
+@@ -656,7 +706,7 @@ export function CursorRealizationSurface(props: {
+             <div className="fig-exec-list-head">
+               <h3>Interventions du projet</h3>
+               <span className="fig-exec-count">
+-                {attempts.length} intervention{attempts.length === 1 ? "" : "s"}
++                {interventionCount} intervention{interventionCount === 1 ? "" : "s"} · {logicalContractCount} contrat{logicalContractCount === 1 ? "" : "s"} · {contracts.length} version{contracts.length === 1 ? "" : "s"}
+               </span>
+             </div>
+             <div className="fig-exec-filters" role="group" aria-label="Filtres">
+@@ -683,7 +733,15 @@ export function CursorRealizationSurface(props: {
+               <p className="muted">Aucune intervention Cursor pour ce projet.</p>
+             ) : (
+               <ul className="fig-exec-cards">
+-                {contracts.map((c) => {
++                {[...contractGroups.entries()].map(([interventionId, rows]) => (
++                  <li key={`iv-${interventionId}`}>
++                    <p className="fig-exec-card-kicker" data-testid={`intervention-${interventionId}`}>
++                      {interventionId === "unattached"
++                        ? "Contrats sans intervention identifiée"
++                        : interventionTitle.get(interventionId) || interventionId}
++                    </p>
++                    <ul className="fig-exec-cards">
++                      {rows.map((c) => {
+                   const selected = selectedContract?.id === c.id && !selectedAttempt;
+                   return (
+                     <li key={`c-${c.id}`}>
+@@ -710,6 +768,9 @@ export function CursorRealizationSurface(props: {
+                     </li>
+                   );
+                 })}
++                    </ul>
++                  </li>
++                ))}
+                 {filteredAttempts.map((a) => {
+                   const selected = focusAttempt?.attemptId === a.attemptId && !selectedContract;
+                   return (
+@@ -762,15 +823,16 @@ export function CursorRealizationSurface(props: {
+                   onClose={() => setSelectedContract(null)}
+                   onOpenInExecution={() => setSelectedContract(selectedContract)}
+                   onRequestExecute={
+-                    selectedContract.status === "READY"
++                    selectedExecutable
+                       ? () => void prepareFromContract(selectedContract)
+                       : undefined
+                   }
+-                  executeDisabled={busy || selectedContract.status !== "READY"}
++                  executeDisabled={busy || !selectedExecutable}
+                 />
+                 <div className="fig-exec-filters" style={{ marginTop: 12 }}>
+-                  {selectedContract.status === "DRAFT" ||
+-                  selectedContract.status === "NEEDS_REVISION" ? (
++                  {!selectedIsHistorical &&
++                  (selectedContract.status === "DRAFT" ||
++                    selectedContract.status === "NEEDS_REVISION") ? (
+                     <button
+                       type="button"
+                       className="btn secondary"
+@@ -781,7 +843,12 @@ export function CursorRealizationSurface(props: {
+                       Qualifier READY (serveur)
+                     </button>
+                   ) : null}
+-                  {selectedContract.status === "READY" ? (
++                  {selectedIsHistorical ? (
++                    <p className="fig-travail-viewer-meta" data-testid="contract-historical">
++                      Version historique en lecture seule. Aucune exécution.
++                    </p>
++                  ) : null}
++                  {selectedExecutable ? (
+                     <button
+                       type="button"
+                       className="btn"
+@@ -1002,7 +1069,7 @@ export function CursorRealizationSurface(props: {
+             <div className="fig-results-bilans-head">
+               <h3>Bilans disponibles</h3>
+               <span className="fig-results-bilans-count" data-testid="bilans-count">
+-                {attempts.length} bilan{attempts.length === 1 ? "" : "s"}
++                {bilanCount} bilan{bilanCount === 1 ? "" : "s"}
+               </span>
+             </div>
+             <p className="fig-travail-viewer-meta">
+
+
+diff --git a/projects/sfia-studio-next/web/src/components/figma/D6ConfirmLaunch.tsx b/projects/sfia-studio-next/web/src/components/figma/D6ConfirmLaunch.tsx
+index 35089c5f..f4ef95d8 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/D6ConfirmLaunch.tsx
++++ b/projects/sfia-studio-next/web/src/components/figma/D6ConfirmLaunch.tsx
+@@ -9,6 +9,7 @@ export function D6ConfirmLaunch(props: {
+   contractKey: string;
+   version: number;
+   fingerprint: string;
++  qualificationRef?: string;
+   title?: string;
+   busy?: boolean;
+   onYes: () => void;
+@@ -39,6 +40,11 @@ export function D6ConfirmLaunch(props: {
+         <p className="fig-travail-viewer-meta" data-testid="d6-confirm-fingerprint">
+           Empreinte inspectée : {props.fingerprint.slice(0, 16)}…
+         </p>
++        {props.qualificationRef ? (
++          <p className="fig-travail-viewer-meta" data-testid="d6-confirm-qualification">
++            Qualification inspectée : {props.qualificationRef.slice(0, 16)}…
++          </p>
++        ) : null}
+         <p className="fig-travail-viewer-meta">
+           Oui = HumanDecision D6 (mandat). Non = refus explicite, aucun dispatch.
+           {props.onCancel ? " Annuler = fermer sans acte." : ""}
+
+
+diff --git a/projects/sfia-studio-next/web/src/components/figma/ContractViewer.tsx b/projects/sfia-studio-next/web/src/components/figma/ContractViewer.tsx
+index f893f0a8..4c63ef8c 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/ContractViewer.tsx
++++ b/projects/sfia-studio-next/web/src/components/figma/ContractViewer.tsx
+@@ -16,6 +16,8 @@ export type ContractViewerModel = {
+   title: string;
+   /** DRAFT | READY | … — D6 only when READY */
+   status?: string;
++  /** Server reference of the qualification shown with this version. */
++  qualificationRef?: string;
+   engagements: {
+     willDo: string;
+     willNotDo: string;
+
+
+diff --git a/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx b/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
+index 3905a245..fb3ba0fa 100644
+--- a/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
++++ b/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
+@@ -340,6 +340,10 @@ export default function ProjectPage() {
+   const [viewerEnlarged, setViewerEnlarged] = useState(false);
+   /** D09/H02 — technical contract in Travail 50/50; D6 Oui/Non depuis Travail lorsque READY. */
+   const [contractViewer, setContractViewer] = useState<ContractViewerModel | null>(null);
++  const [executionContractId, setExecutionContractId] = useState<string | null>(null);
++  useEffect(() => {
++    setExecutionContractId(null);
++  }, [params.projectId]);
+   const [contractInstructionExpanded, setContractInstructionExpanded] = useState(false);
+   const [readyContracts, setReadyContracts] = useState<
+     Array<{ id: string; contractKey: string; version: number; title: string; status: string }>
+@@ -1052,6 +1056,7 @@ export default function ProjectPage() {
+           version: number;
+           fingerprint: string;
+           status: string;
++          qualificationRef?: string;
+           body: ContractViewerModel["engagements"] extends infer _E
+             ? {
+                 title: string;
+@@ -1089,6 +1094,7 @@ export default function ProjectPage() {
+         version: row.version,
+         fingerprint: row.fingerprint,
+         status: row.status,
++        qualificationRef: row.qualificationRef,
+         title: row.body.title,
+         engagements: row.body.engagements,
+         volets: row.body.volets,
+@@ -1116,6 +1122,7 @@ export default function ProjectPage() {
+             contractId: contractViewer.contractId,
+             correlationKey,
+             workspaceKey: "default",
++            inspectedQualificationRef: contractViewer.qualificationRef,
+           }),
+         },
        );
-     }
-     const inv = evaluateInvestigation(snap);
--    if (
--      row.cognitiveRevision != null &&
--      boundWork.revision > row.cognitiveRevision &&
--      snap.contractApplicability !== "unchanged_applicable"
--    ) {
--      throw new StudioError(
--        "REQUIRES_REQUALIFICATION",
--        "Révision ultérieure sans confirmation que le contenu exact reste applicable",
--        { exposeMessage: true },
+@@ -1146,6 +1153,7 @@ export default function ProjectPage() {
+           body: JSON.stringify({
+             statement: "Je mandate l'exécution Cursor du contrat inspecté (Travail)",
+             inspectedFingerprint: contractViewer.fingerprint,
++            inspectedQualificationRef: contractViewer.qualificationRef,
+             confirmed: true,
+           }),
+         },
+@@ -1154,21 +1162,17 @@ export default function ProjectPage() {
+         error?: string;
+         message?: string;
+         decisionId?: string;
++        dispatch?: { status?: string; message?: string; error?: string };
+       };
+       if (!auth.ok) {
+         setStatus(aj.message ?? aj.error ?? "Autorisation refusée");
+         setTravailD6AttemptId(null);
+         return;
+       }
+-      const disp = await fetch(
+-        `/api/projects/${params.projectId}/realization/attempts/${travailD6AttemptId}/dispatch`,
+-        { method: "POST" },
 -      );
-+    if (row.cognitiveRevision != null && boundWork.revision > row.cognitiveRevision) {
-+      const confirmed = contractConfirmationApplies({
-+        confirmation: snap.contractConfirmation,
-+        projectId: input.projectId,
-+        pilotId: input.pilotId,
-+        contractId: row.id,
-+        version: row.version,
-+        fingerprint: row.fingerprint,
-+        workId: effectiveWorkId,
-+        revision: boundWork.revision,
-+      });
-+      if (!confirmed.ok) {
-+        throw new StudioError("REQUIRES_REQUALIFICATION", confirmed.reason, { exposeMessage: true });
-+      }
+-      const dj = (await disp.json().catch(() => ({}))) as { error?: string; message?: string };
+       setStatus(
+-        disp.ok
+-          ? `D6 Oui (Travail) — décision ${aj.decisionId ?? "—"} — dispatch accepté`
+-          : dj.message ?? dj.error ?? "Dispatch refusé",
++        aj.dispatch?.status
++          ? `D6 Oui (Travail) — décision ${aj.decisionId ?? "—"} — ${aj.dispatch.status}`
++          : `D6 Oui (Travail) — décision ${aj.decisionId ?? "—"}`,
+       );
+       setTravailD6AttemptId(null);
+       selectSurface("execution");
+@@ -1192,6 +1196,7 @@ export default function ProjectPage() {
+           body: JSON.stringify({
+             statement: "Refus explicite D6 depuis Travail — pas d'exécution Cursor",
+             inspectedFingerprint: contractViewer.fingerprint,
++            inspectedQualificationRef: contractViewer.qualificationRef,
+             confirmed: false,
+           }),
+         },
+@@ -3755,7 +3760,7 @@ export default function ProjectPage() {
+                   setTravailD6AttemptId(null);
+                 }}
+                 onOpenInExecution={() => {
+-                  setContractViewer(null);
++                  setExecutionContractId(contractViewer.contractId);
+                   selectSurface("execution");
+                 }}
+                 onRequestExecute={
+@@ -4087,6 +4092,7 @@ export default function ProjectPage() {
+             contractKey={contractViewer.contractKey}
+             version={contractViewer.version}
+             fingerprint={contractViewer.fingerprint}
++            qualificationRef={contractViewer.qualificationRef}
+             title={contractViewer.title}
+             busy={travailD6Busy}
+             onYes={() => void confirmTravailD6Yes()}
+@@ -4271,6 +4277,7 @@ export default function ProjectPage() {
+             projectId={params.projectId}
+             projectName={projectName}
+             mode="execution"
++            focusContractId={executionContractId}
+             onDiscussWithNora={(att) => {
+               setDossierAttachment(att);
+               // Keep composer free for the Pilote's next ask — dossier is a chip (12.09).
+
+
+diff --git a/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/attempts/prepare/route.ts b/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/attempts/prepare/route.ts
+index 7965b7eb..58c36f3b 100644
+--- a/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/attempts/prepare/route.ts
++++ b/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/attempts/prepare/route.ts
+@@ -15,9 +15,13 @@ export async function POST(req: Request, ctx: { params: Promise<{ projectId: str
+       /** Legacy — rejected when absolute / escaping. */
+       workspaceCwd?: string;
+       mcpRequired?: string[];
++      inspectedQualificationRef?: string;
+     };
+-    if (!body.contractId || !body.correlationKey) {
+-      return NextResponse.json({ error: "INVALID_REQUEST" }, { status: 400 });
++    if (!body.contractId || !body.correlationKey || !body.inspectedQualificationRef) {
++      return NextResponse.json(
++        { error: "INVALID_REQUEST", message: "Référence de qualification inspectée requise" },
++        { status: 400 },
++      );
      }
-     if (inv.cognitiveWorkId && inv.cognitiveWorkId !== effectiveWorkId) {
-       throw new StudioError(
-@@ -201,6 +208,11 @@ export async function qualifyTechnicalContractReadyServerSide(input: {
-     expectedFingerprint: row.fingerprint,
-     readinessJson: JSON.stringify(readinessWithFiliation),
-     wasReady,
-+    qualificationGuard: {
-+      workId: effectiveWorkId,
-+      qualificationRevision,
-+      originRevision: row.cognitiveRevision ?? null,
-+    },
-   });
-   return { ...committed, readiness: readinessWithFiliation };
- }
+     const result = await prepareCursorExecution({
+       pilotId: session.pilotId,
+@@ -27,6 +31,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ projectId: str
+       workspaceKey: body.workspaceKey ?? "default",
+       workspaceCwd: body.workspaceCwd,
+       mcpRequired: body.mcpRequired,
++      inspectedQualificationRef: body.inspectedQualificationRef,
+     });
+     return NextResponse.json(result);
+   } catch (e) {
+
+
+diff --git a/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/attempts/[attemptId]/authorize/route.ts b/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/attempts/[attemptId]/authorize/route.ts
+index 756c8c71..616a03a2 100644
+--- a/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/attempts/[attemptId]/authorize/route.ts
++++ b/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/attempts/[attemptId]/authorize/route.ts
+@@ -16,11 +16,15 @@ export async function POST(
+     const body = (await req.json()) as {
+       statement?: string;
+       inspectedFingerprint?: string;
++      inspectedQualificationRef?: string;
+       /** Explicit Oui/Non — must be boolean. Absent/null/invalid = no HumanDecision. */
+       confirmed?: unknown;
+     };
+-    if (!body.statement || !body.inspectedFingerprint) {
+-      return NextResponse.json({ error: "INVALID_REQUEST" }, { status: 400 });
++    if (!body.statement || !body.inspectedFingerprint || !body.inspectedQualificationRef) {
++      return NextResponse.json(
++        { error: "INVALID_REQUEST", message: "Référence de qualification inspectée requise" },
++        { status: 400 },
++      );
+     }
+     // C10 / T-02 — confirmed must be an explicit boolean.
+     // Absent, null, or non-boolean → reject without HumanDecision / mutation.
+@@ -40,6 +44,7 @@ export async function POST(
+       attemptId,
+       statement: body.statement,
+       inspectedFingerprint: body.inspectedFingerprint,
++      inspectedQualificationRef: body.inspectedQualificationRef,
+       confirmed: body.confirmed,
+     });
+     // C24 — D6 Oui must not leave AUTHORIZED orphaned when the browser navigates
+
+
+diff --git a/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/contracts/route.ts b/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/contracts/route.ts
+index fab6acbd..085b40d1 100644
+--- a/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/contracts/route.ts
++++ b/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/contracts/route.ts
+@@ -1,4 +1,5 @@
+ import { NextResponse } from "next/server";
++import { qualificationInspectionRef } from "@/domains/execution/mandate-applicability";
+ import {
+   createTechnicalContract,
+   listTechnicalContracts,
+@@ -19,7 +20,17 @@ export async function GET(req: Request, ctx: { params: Promise<{ projectId: stri
+       projectId,
+       contractKey,
+     });
+-    return NextResponse.json({ contracts: items });
++    return NextResponse.json({
++      contracts: items.map((item) => ({
++        ...item,
++        qualificationRef: qualificationInspectionRef({
++          contractId: item.id,
++          version: item.version,
++          fingerprint: item.fingerprint,
++          readiness: item.readiness,
++        }),
++      })),
++    });
+   } catch (e) {
+     const mapped = studioErrorResponse(e);
+     return NextResponse.json(mapped.body, { status: mapped.status });
+
+
 diff --git a/projects/sfia-studio-next/web/tests/integration/ml5-contract-authority-requalification.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/ml5-contract-authority-requalification.pg.test.ts
-new file mode 100644
-index 00000000..8138a27b
---- /dev/null
+index 8138a27b..a174c870 100644
+--- a/projects/sfia-studio-next/web/tests/integration/ml5-contract-authority-requalification.pg.test.ts
 +++ b/projects/sfia-studio-next/web/tests/integration/ml5-contract-authority-requalification.pg.test.ts
-@@ -0,0 +1,483 @@
-+/**
-+ * Cycle 2 regularization — exact confirmation, post-claim recheck, independent mission.
-+ * PostgreSQL e2e. SCRIPTED adapter only.
-+ */
-+import { afterEach, beforeAll, describe, expect, it } from "vitest";
-+import { config } from "dotenv";
-+config({ path: ".env.local" });
+@@ -20,6 +20,7 @@ import {
+   prepareCursorExecution,
+ } from "@/domains/execution/cursor-attempt-service";
+ import { getScriptedRun } from "@/domains/execution/cursor-sdk-adapter";
++import { qualificationInspectionRef } from "@/domains/execution/mandate-applicability";
+ import { continuityTestHooks } from "@/domains/execution/realization-continuity";
+ import {
+   createTechnicalContract,
+@@ -480,4 +481,89 @@ describe("PostgreSQL contract confirmation, authority and attachment", () => {
+     )[0]!;
+     expect(historical.status).toBe("FAILED");
+   });
 +
-+import { mkdirSync, mkdtempSync } from "fs";
-+import { tmpdir } from "os";
-+import { join } from "path";
-+import { eq, sql } from "drizzle-orm";
-+import { db } from "@/db/client";
-+import { cognitiveWorks, effectAttempts, technicalContracts } from "@/db/schema";
-+import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
-+import { loadInvestigationSnapshot } from "@/domains/conversation/investigation-persistence";
-+import {
-+  authorizeCursorExecution,
-+  dispatchCursorExecution,
-+  prepareCursorExecution,
-+} from "@/domains/execution/cursor-attempt-service";
-+import { getScriptedRun } from "@/domains/execution/cursor-sdk-adapter";
-+import { continuityTestHooks } from "@/domains/execution/realization-continuity";
-+import {
-+  createTechnicalContract,
-+  getTechnicalContract,
-+  listTechnicalContracts,
-+} from "@/domains/execution/technical-contract";
-+import { qualifyTechnicalContractReadyServerSide } from "@/domains/execution/technical-contract-server-ready";
-+import type { TechnicalContractBody } from "@/domains/execution/types";
-+import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
-+import { newId } from "@/lib/ids";
-+
-+function body(mission: string): TechnicalContractBody {
-+  return {
-+    title: mission,
-+    engagements: {
-+      willDo: mission,
-+      willNotDo: "Aucun effet externe",
-+      expectedResult: "Résultat local vérifiable",
-+      pilotControl: "Autorisation du Pilote",
-+    },
-+    volets: {
-+      mission,
-+      perimeter: "page locale",
-+      capabilitiesAuthority: "édition locale",
-+      stopConditions: "STOP si une donnée client apparaît",
-+      proofsSources: "compte rendu local",
-+      integrity: "empreinte du contrat",
-+    },
-+    instructionText: mission,
-+    risks: ["donnée fictive incomplète"],
-+    exclusions: ["réseau", "données client"],
-+    acceptance: { criteria: ["la page s'ouvre hors ligne"], expectedProofs: ["compte rendu local"] },
-+    executor: {
-+      kind: "CURSOR_SDK_LOCAL",
-+      capabilities: ["édition locale"],
-+      permissionsNeeded: ["lecture des documents"],
-+    },
-+    stopConditions: ["STOP si une donnée client apparaît"],
-+    reversibilityLimits: ["suppression des fichiers locaux"],
-+    gitScope: { required: false },
-+  };
-+}
-+
-+async function turn(
-+  seeded: Awaited<ReturnType<typeof seedPilotProjectWithCognitiveFiliation>>,
-+  extra: Partial<Parameters<typeof bridgeNoraTurnToContractPreparation>[0]> = {},
-+) {
-+  return bridgeNoraTurnToContractPreparation({
-+    pilotId: seeded.pilotId,
-+    projectId: seeded.projectId,
-+    preparationId: seeded.preparationId,
-+    conversationId: newId("conv"),
-+    turnCommandId: newId("tcmd"),
-+    userText: "Préparer la réalisation locale",
-+    workId: seeded.cognitiveWorkId,
-+    workRevision: seeded.cognitiveRevision,
-+    productionInstruction: "Construire une page locale autonome à partir des documents fictifs.",
-+    acceptanceCriteria: ["la page s'ouvre hors ligne"],
-+    mission: "Construire la page locale",
-+    willDo: "Construire la page locale",
-+    expectedResult: "Une page locale autonome",
-+    attemptPrepare: true,
-+    ...extra,
-+  });
-+}
-+
-+describe("PostgreSQL contract confirmation, authority and attachment", () => {
-+  beforeAll(() => {
-+    if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) throw new Error("e2e only");
-+    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
-+    const root = mkdtempSync(join(tmpdir(), "sfia-authority-"));
-+    mkdirSync(root, { recursive: true });
-+    process.env.SFIA_CURSOR_WORKSPACE_ROOT = root;
-+  });
-+
-+  afterEach(() => {
-+    continuityTestHooks.beforeReadyLock = null;
-+    continuityTestHooks.afterClaimBeforeRecheck = null;
-+  });
-+
-+  it("gives a new mission its own intervention when one contract already exists", async () => {
-+    const seeded = await seedPilotProjectWithCognitiveFiliation();
-+    const first = await createTechnicalContract({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      preparationId: seeded.preparationId,
-+      contractKey: newId("rctr"),
-+      body: body("Construire la page locale"),
-+      cognitiveWorkId: seeded.cognitiveWorkId,
-+      cognitiveRevision: seeded.cognitiveRevision,
-+    });
-+    const created = await turn(seeded, { realizationOperation: "new_mission" });
-+    expect(created.prepared?.contractKey).toBeTruthy();
-+    expect(created.prepared?.contractKey).not.toBe(first.contractKey);
-+    const rows = await listTechnicalContracts({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+    });
-+    const mission = rows.find((row) => row.contractKey === created.prepared?.contractKey);
-+    const unchanged = rows.find((row) => row.id === first.contractId);
-+    expect(mission?.interventionId).toBeTruthy();
-+    expect(mission?.interventionId).not.toBe(first.interventionId);
-+    expect(unchanged?.version).toBe(first.version);
-+    expect(unchanged?.fingerprint).toBe(first.fingerprint);
-+
-+    const same = await turn(seeded, {
-+      realizationOperation: "same_intervention",
-+      interventionId: first.interventionId,
-+      mission: "Produire la légende locale",
-+      willDo: "Produire la légende locale",
-+    });
-+    const legend = (
-+      await listTechnicalContracts({ pilotId: seeded.pilotId, projectId: seeded.projectId })
-+    ).find((row) => row.contractKey === same.prepared?.contractKey);
-+    expect(legend?.interventionId).toBe(first.interventionId);
-+    expect(legend?.contractKey).not.toBe(first.contractKey);
-+    expect(legend?.contractKey).not.toBe(mission?.contractKey);
-+
-+    const replayTurn = newId("tcmd");
-+    const replayed = await turn(seeded, {
-+      turnCommandId: replayTurn,
-+      realizationOperation: "same_intervention",
-+      interventionId: first.interventionId,
-+      mission: "Produire la légende locale",
-+      willDo: "Produire la légende locale",
-+    });
-+    const again = await turn(seeded, {
-+      turnCommandId: replayTurn,
-+      realizationOperation: "same_intervention",
-+      interventionId: first.interventionId,
-+      mission: "Produire la légende locale",
-+      willDo: "Produire la légende locale",
-+    });
-+    expect(again.prepared?.contractId).toBe(replayed.prepared?.contractId);
-+
-+    const revised = await turn(seeded, {
-+      realizationOperation: "revise",
-+      contractKey: first.contractKey,
-+      mission: "Construire la page locale avec la reprise",
-+      willDo: "Construire la page locale avec la reprise",
-+    });
-+    expect(revised.prepared?.contractKey).toBe(first.contractKey);
-+    expect(revised.prepared?.version).toBe(first.version + 1);
-+    const after = await listTechnicalContracts({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+    });
-+    expect(after.find((row) => row.id === mission?.id)?.fingerprint).toBe(mission?.fingerprint);
-+    expect(after.find((row) => row.id === legend?.id)?.fingerprint).toBe(legend?.fingerprint);
-+
-+    const ambiguous = await turn(seeded, { realizationOperation: "ambiguous" });
-+    expect(ambiguous.prepared).toBeNull();
-+    const other = await seedPilotProjectWithCognitiveFiliation("other");
-+    const foreign = await turn(other, { contractKey: first.contractKey, realizationOperation: "revise" });
-+    expect(foreign.prepared).toBeNull();
-+  });
-+
-+  it("requires a confirmation of the exact contract before a later revision can be READY", async () => {
-+    const seeded = await seedPilotProjectWithCognitiveFiliation();
-+    const draft = await createTechnicalContract({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      preparationId: seeded.preparationId,
-+      contractKey: newId("rctr"),
-+      body: body("Construire la page locale"),
-+      markReady: false,
-+      cognitiveWorkId: seeded.cognitiveWorkId,
-+      cognitiveRevision: seeded.cognitiveRevision,
-+    });
-+    const inherited = await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, seeded.cognitiveWorkId));
-+    const inheritedState = JSON.parse(inherited[0]!.stateJson);
-+    inheritedState.contractApplicability = "unchanged_applicable";
-+    await db
-+      .update(cognitiveWorks)
-+      .set({ revision: seeded.cognitiveRevision + 1, stateJson: JSON.stringify(inheritedState) })
-+      .where(eq(cognitiveWorks.id, seeded.cognitiveWorkId));
-+    await expect(
-+      qualifyTechnicalContractReadyServerSide({
-+        pilotId: seeded.pilotId,
-+        projectId: seeded.projectId,
-+        contractId: draft.contractId,
-+        preparationId: seeded.preparationId,
-+      }),
-+    ).rejects.toThrow(/confirmation/i);
-+    const stillDraft = await getTechnicalContract({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      contractId: draft.contractId,
-+    });
-+    expect(stillDraft.status).toBe("DRAFT");
-+    inheritedState.contractConfirmation = {
-+      result: "unchanged_applicable",
-+      projectId: seeded.projectId,
-+      pilotId: seeded.pilotId,
-+      contractId: "tctr_other",
-+      contractKey: "rctr_other",
-+      version: draft.version,
-+      fingerprint: draft.fingerprint,
-+      workId: seeded.cognitiveWorkId,
-+      confirmationRevision: seeded.cognitiveRevision + 1,
-+      sourceRefs: ["GIT:local@deadbeef"],
-+      restrictionRefs: ["q1"],
-+    };
-+    await db
-+      .update(cognitiveWorks)
-+      .set({ stateJson: JSON.stringify(inheritedState) })
-+      .where(eq(cognitiveWorks.id, seeded.cognitiveWorkId));
-+    await expect(
-+      qualifyTechnicalContractReadyServerSide({
-+        pilotId: seeded.pilotId,
-+        projectId: seeded.projectId,
-+        contractId: draft.contractId,
-+        preparationId: seeded.preparationId,
-+      }),
-+    ).rejects.toThrow(/autre contrat/);
-+
-+    const confirmed = await turn(seeded, {
-+      attemptPrepare: false,
-+      realizationOperation: "consult",
-+      applicability: "unchanged_applicable",
-+      contractKey: draft.contractKey,
-+    });
-+    expect(confirmed.prepared).toBeNull();
-+    const snap = await loadInvestigationSnapshot({
-+      pilotId: seeded.pilotId,
-+      preparationId: seeded.preparationId,
-+      workId: seeded.cognitiveWorkId,
-+    });
-+    expect(snap?.contractConfirmation?.contractId).toBe(draft.contractId);
-+    expect(snap?.contractConfirmation?.fingerprint).toBe(draft.fingerprint);
-+    expect(snap?.contractConfirmation?.confirmationRevision).toBeGreaterThan(seeded.cognitiveRevision);
-+    const ready = await qualifyTechnicalContractReadyServerSide({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      contractId: draft.contractId,
-+      preparationId: seeded.preparationId,
-+    });
-+    expect(ready.status).toBe("READY");
-+    const stored = await getTechnicalContract({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      contractId: draft.contractId,
-+    });
-+    expect(stored.version).toBe(draft.version);
-+    expect(stored.cognitiveRevision).toBe(seeded.cognitiveRevision);
-+    expect(stored.fingerprint).toBe(draft.fingerprint);
-+  });
-+
-+  it("refuses READY when a concurrent revision lands before the write", async () => {
-+    const seeded = await seedPilotProjectWithCognitiveFiliation();
-+    const draft = await createTechnicalContract({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      preparationId: seeded.preparationId,
-+      contractKey: newId("rctr"),
-+      body: body("Construire la page locale"),
-+      markReady: false,
-+      cognitiveWorkId: seeded.cognitiveWorkId,
-+      cognitiveRevision: seeded.cognitiveRevision,
-+    });
-+    await turn(seeded, {
-+      attemptPrepare: false,
-+      realizationOperation: "consult",
-+      applicability: "unchanged_applicable",
-+      contractKey: draft.contractKey,
-+    });
-+    continuityTestHooks.beforeReadyLock = async () => {
-+      await db
-+        .update(cognitiveWorks)
-+        .set({ revision: sql`${cognitiveWorks.revision} + 1` })
-+        .where(eq(cognitiveWorks.id, seeded.cognitiveWorkId));
-+    };
-+    await expect(
-+      qualifyTechnicalContractReadyServerSide({
-+        pilotId: seeded.pilotId,
-+        projectId: seeded.projectId,
-+        contractId: draft.contractId,
-+        preparationId: seeded.preparationId,
-+      }),
-+    ).rejects.toThrow(/obsolète/);
-+    const row = await getTechnicalContract({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      contractId: draft.contractId,
-+    });
-+    expect(row.status).toBe("DRAFT");
-+  });
-+
-+  it("refuses a stale mandate before claim and after claim without calling the provider", async () => {
++  it("refuses authorization when the qualification changed after inspection, without recording Oui", async () => {
 +    const seeded = await seedPilotProjectWithCognitiveFiliation();
 +    const contract = await createTechnicalContract({
 +      pilotId: seeded.pilotId,
 +      projectId: seeded.projectId,
 +      preparationId: seeded.preparationId,
 +      contractKey: newId("rctr"),
-+      body: body("Construire la page locale"),
++      body: body("Qualifier la page locale"),
 +      markReady: true,
 +      sourcesSufficient: true,
 +      cognitiveWorkId: seeded.cognitiveWorkId,
 +      cognitiveRevision: seeded.cognitiveRevision,
 +    });
++    const inspected = {
++      ready: true,
++      documentComplete: true,
++      sourcesSufficient: true,
++      unknownRestrictions: [],
++      blockedReasons: [],
++      cognitiveFiliation: {
++        originRevision: seeded.cognitiveRevision,
++        qualificationRevision: seeded.cognitiveRevision,
++        fingerprint: contract.fingerprint,
++        workId: seeded.cognitiveWorkId,
++      },
++    };
 +    await db
 +      .update(technicalContracts)
-+      .set({
-+        readinessJson: JSON.stringify({
-+          ready: true,
-+          documentComplete: true,
-+          sourcesSufficient: true,
-+          unknownRestrictions: [],
-+          blockedReasons: [],
-+          cognitiveFiliation: {
-+            originRevision: seeded.cognitiveRevision,
-+            qualificationRevision: seeded.cognitiveRevision,
-+            fingerprint: contract.fingerprint,
-+            workId: seeded.cognitiveWorkId,
-+          },
-+        }),
-+      })
++      .set({ readinessJson: JSON.stringify(inspected) })
 +      .where(eq(technicalContracts.id, contract.contractId));
++    const inspectedRef = qualificationInspectionRef({
++      contractId: contract.contractId,
++      version: contract.version,
++      fingerprint: contract.fingerprint,
++      readiness: inspected,
++    });
++    await expect(
++      prepareCursorExecution({
++        pilotId: seeded.pilotId,
++        projectId: seeded.projectId,
++        contractId: contract.contractId,
++        correlationKey: newId("corr"),
++        workspaceKey: "default",
++        inspectedQualificationRef: "qualification-differente",
++      }),
++    ).rejects.toThrow(/Qualification inspectée/);
 +    const prepared = await prepareCursorExecution({
 +      pilotId: seeded.pilotId,
 +      projectId: seeded.projectId,
 +      contractId: contract.contractId,
 +      correlationKey: newId("corr"),
 +      workspaceKey: "default",
-+    });
-+    await authorizeCursorExecution({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      attemptId: prepared.attemptId,
-+      statement: "Oui, qualification courante",
-+      inspectedFingerprint: contract.fingerprint,
-+      confirmed: true,
++      inspectedQualificationRef: inspectedRef,
 +    });
 +    await db
 +      .update(technicalContracts)
 +      .set({
 +        readinessJson: JSON.stringify({
-+          ready: true,
++          ...inspected,
 +          cognitiveFiliation: {
-+            originRevision: seeded.cognitiveRevision,
-+            qualificationRevision: seeded.cognitiveRevision + 4,
-+            fingerprint: contract.fingerprint,
-+            workId: seeded.cognitiveWorkId,
++            ...inspected.cognitiveFiliation,
++            qualificationRevision: seeded.cognitiveRevision + 2,
 +          },
 +        }),
 +      })
 +      .where(eq(technicalContracts.id, contract.contractId));
 +    await expect(
-+      dispatchCursorExecution({
++      authorizeCursorExecution({
 +        pilotId: seeded.pilotId,
 +        projectId: seeded.projectId,
 +        attemptId: prepared.attemptId,
++        statement: "Oui sur une qualification qui n'est plus celle inspectée",
++        inspectedFingerprint: contract.fingerprint,
++        inspectedQualificationRef: inspectedRef,
++        confirmed: true,
 +      }),
-+    ).rejects.toThrow(/mandat/i);
-+    const before = (
++    ).rejects.toThrow(/qualification a changé/);
++    const row = (
 +      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prepared.attemptId))
 +    )[0]!;
-+    expect(before.status).toBe("AUTHORIZED");
++    expect(row.status).toBe("PREPARED");
++    expect(row.decisionId).toBeNull();
 +    expect(getScriptedRun(prepared.attemptId)).toBeNull();
-+
-+    const second = await createTechnicalContract({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      preparationId: seeded.preparationId,
-+      contractKey: newId("rctr"),
-+      body: body("Construire le pense-bête local"),
-+      markReady: true,
-+      sourcesSufficient: true,
-+      cognitiveWorkId: seeded.cognitiveWorkId,
-+      cognitiveRevision: seeded.cognitiveRevision,
-+    });
-+    await db
-+      .update(technicalContracts)
-+      .set({
-+        readinessJson: JSON.stringify({
-+          ready: true,
-+          cognitiveFiliation: {
-+            originRevision: seeded.cognitiveRevision,
-+            qualificationRevision: seeded.cognitiveRevision,
-+            fingerprint: second.fingerprint,
-+            workId: seeded.cognitiveWorkId,
-+          },
-+        }),
-+      })
-+      .where(eq(technicalContracts.id, second.contractId));
-+    const reserved = await prepareCursorExecution({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      contractId: second.contractId,
-+      correlationKey: newId("corr"),
-+      workspaceKey: "default",
-+    });
-+    await authorizeCursorExecution({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      attemptId: reserved.attemptId,
-+      statement: "Oui, qualification inspectée",
-+      inspectedFingerprint: second.fingerprint,
-+      confirmed: true,
-+    });
-+    continuityTestHooks.afterClaimBeforeRecheck = async () => {
-+      await db
-+        .update(technicalContracts)
-+        .set({
-+          readinessJson: JSON.stringify({
-+            ready: true,
-+            cognitiveFiliation: {
-+              originRevision: seeded.cognitiveRevision,
-+              qualificationRevision: seeded.cognitiveRevision + 7,
-+              fingerprint: second.fingerprint,
-+              workId: seeded.cognitiveWorkId,
-+            },
-+          }),
-+        })
-+        .where(eq(technicalContracts.id, second.contractId));
-+    };
-+    await expect(
-+      dispatchCursorExecution({
-+        pilotId: seeded.pilotId,
-+        projectId: seeded.projectId,
-+        attemptId: reserved.attemptId,
-+      }),
-+    ).rejects.toThrow(/requalification|mandat/i);
-+    continuityTestHooks.afterClaimBeforeRecheck = null;
-+    const failed = (
-+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, reserved.attemptId))
-+    )[0]!;
-+    expect(failed.status).toBe("FAILED");
-+    expect(failed.resultJson).toContain("MANDATE_OBSOLETE_AFTER_CLAIM");
-+    expect(failed.resultJson).not.toContain("sendRequestedAt");
-+    expect(getScriptedRun(reserved.attemptId)).toBeNull();
-+
-+    const continued = await prepareCursorExecution({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      contractId: second.contractId,
-+      correlationKey: newId("corr"),
-+      workspaceKey: "default",
-+    });
-+    await authorizeCursorExecution({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      attemptId: continued.attemptId,
-+      statement: "Oui, nouvelle qualification",
-+      inspectedFingerprint: second.fingerprint,
-+      confirmed: true,
-+    });
-+    await dispatchCursorExecution({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      attemptId: continued.attemptId,
-+    });
-+    expect(getScriptedRun(continued.attemptId)).not.toBeNull();
-+    expect(getScriptedRun(reserved.attemptId)).toBeNull();
-+    const historical = (
-+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, reserved.attemptId))
-+    )[0]!;
-+    expect(historical.status).toBe("FAILED");
 +  });
-+});
-diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-contract-readiness.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-contract-readiness.test.ts
-index 67dcb126..59a64b07 100644
---- a/projects/sfia-studio-next/web/tests/unit/ml5-contract-readiness.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/ml5-contract-readiness.test.ts
-@@ -4,6 +4,7 @@ import {
-   evaluateContractReadiness,
- } from "@/domains/execution/technical-contract";
- import { mandateCitesCurrentQualification } from "@/domains/execution/mandate-applicability";
-+import { contractConfirmationApplies } from "@/domains/conversation/investigation-state";
- import type { TechnicalContractBody } from "@/domains/execution/types";
- import {
-   buildNoraFinalAnalysisBrief,
-@@ -71,6 +72,38 @@ describe("ML5 P1 — contract readiness + Nora brief distinction", () => {
-     expect(refused.blockedReasons).toContain("CRITERIA_ABSENT");
-   });
-·
-+  it("accepts only a confirmation of the exact current contract", () => {
-+    const confirmation = {
-+      result: "unchanged_applicable" as const,
-+      projectId: "proj",
-+      pilotId: "pilot",
-+      contractId: "tctr_a",
-+      contractKey: "rctr_a",
-+      version: 2,
-+      fingerprint: "fp-2",
-+      workId: "cgw",
-+      confirmationRevision: 8,
-+      sourceRefs: ["D4:doc@drev"],
-+      restrictionRefs: ["q1"],
-+    };
-+    const base = {
-+      confirmation,
-+      projectId: "proj",
-+      pilotId: "pilot",
-+      contractId: "tctr_a",
-+      version: 2,
-+      fingerprint: "fp-2",
-+      workId: "cgw",
-+      revision: 8,
-+    };
-+    expect(contractConfirmationApplies(base).ok).toBe(true);
-+    expect(contractConfirmationApplies({ ...base, contractId: "tctr_b" }).ok).toBe(false);
-+    expect(contractConfirmationApplies({ ...base, version: 1 }).ok).toBe(false);
-+    expect(contractConfirmationApplies({ ...base, fingerprint: "fp-1" }).ok).toBe(false);
-+    expect(contractConfirmationApplies({ ...base, revision: 9 }).ok).toBe(false);
-+    expect(contractConfirmationApplies({ ...base, confirmation: null }).ok).toBe(false);
-+  });
+ });
+
+
+diff --git a/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md b/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md
+index defb81ab..538661e7 100644
+--- a/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md
++++ b/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md
+@@ -1,5 +1,7 @@
+ # SFIA Studio Next — Pré-analyse des écarts : cognition transverse de Nora et réalisation Cursor
+
++> **Cycle 3 — 29 novembre 2026.** La préparation enregistre `qualificationRef`, empreinte de la qualification inspectée, dans le plan existant. L'autorisation compare cette référence à la qualification relue. Si elle a changé, aucun Oui n'est enregistré. Le claim et le recontrôle avant fournisseur font la même comparaison. Le navigateur transmet la référence affichée ; le serveur ne la prend pas pour une autorité.
 +
-   it("refuses an old mandate after the qualification revision changes", () => {
-     const cited = mandateCitesCurrentQualification({
-       readiness: {
-```
+ > **Régularisation finale du 29 novembre 2026.** READY relit la révision cognitive sous le verrou d'écriture. Après claim, la qualification comparée au mandat est celle relue, pas le snapshot d'avant la réservation. Un refus avant appel n'est pas une exécution.
+
+ > **Consolidation du 29 novembre 2026.** READY refuse « Non établi », l'absence de critères et un besoin Git inconnu déclaré déterminant. Après claim, le mandat est relu avec la qualification courante avant tout appel fournisseur. La projection énumère les champs persistés, y compris Git lorsqu'il est renseigné.
+
+
+diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
+index 091ac5c7..3365b2bd 100644
+--- a/projects/sfia-studio-next/construction/delivery-history.md
++++ b/projects/sfia-studio-next/construction/delivery-history.md
+@@ -1,3 +1,15 @@
++## delivery_id: DELIV-2026-11-29-ML5-CONTRACT-INSPECTION-UX-DEV
++
++- **date_local**: 2026-11-29 (Europe/Paris)
++- **lane**: DEV only — cycle 3, inspection du contrat et navigation
++- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
++- **HEAD_base**: `0c3f144dee3bfb91bd556aee34275f2743e5c10f`
++- **commit**: `feat(next): integrate governed realization contract experience` — SHA exact consigné dans le Review Pack après publication
++- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration.
++- **runtime**: DEV `127.0.0.1:3100`, build `EPAvkLkLw77H9RdhzhQ0k`, processus servi au moment de la qualification navigateur. Cursor SCRIPTED par surcharge de processus. Racine de qualification `/tmp/sfia-next-contract-qualification-ws`. `.env.local` non modifié. RECETTE inchangée.
++- **scope**: la préparation mémorise la référence de qualification inspectée ; l'autorisation et le claim la relisent ; un changement de qualification sans nouvelle empreinte refuse l'acte et n'enregistre pas Oui ; Travail ouvre la version demandée dans Exécution ; une version historique n'a pas d'exécution ; les compteurs et l'arborescence portent sur les interventions, contrats et versions
++- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée
++
+ ## delivery_id: DELIV-2026-11-29-ML5-CONTRACT-AUTHORITY-REQUALIFICATION-DEV
+
+ - **date_local**: 2026-11-29 (Europe/Paris)
+
+
+diff --git a/projects/sfia-studio-next/construction/evidence/realization-contract-ux/contrat-visuel.md b/projects/sfia-studio-next/construction/evidence/realization-contract-ux/contrat-visuel.md
+new file mode 100644
+index 00000000..2285be72
+--- /dev/null
++++ b/projects/sfia-studio-next/construction/evidence/realization-contract-ux/contrat-visuel.md
+@@ -0,0 +1,39 @@
++# Contrat visuel — page 12, cycle 3
++
++Date : 29 novembre 2026. Source Figma `itgvCulInEnFY6DvgIegvP`, page `1209:2`. Lecture seule. Aucune modification Figma.
++
++Verdict préalable : FIGMA CONTRACT READY — READY FOR DELIVERY.
++
++Les 16 frames mesurent 1680 × 970. Les données Horizon sont des illustrations, pas des états persistés.
++
++## Frames principales
++
++| Frame | Nœud | Rôle produit |
++|---|---|---|
++| 12.01 | 1210:233 | Nora prépare. Conversation à gauche, aucun contrat tant que la préparation n'est pas demandée. |
++| 12.02 | 1211:117 | Inspection 50/50. Quatre engagements visibles. Six volets fermés. Instruction repliée. Exécuter seulement si la version courante est applicable. |
++| 12.03 | 1211:676 | Sas Oui/Non sur le contrat de fond. L'empreinte et la qualification inspectées restent celles ouvertes. |
++| 12.04 | 1211:277 | Liste des interventions, contrats et versions. Compteurs sur les objets réels. |
++| 12.05 | 1211:424 | Instruction et autorité du contrat sélectionné. |
++| 12.14 | 1250:815 | Instruction intégrale défilante, texte exact, pas de troncature. |
++| 12.15 | 1517:1173 | Version historique en lecture seule. Aucun Exécuter. |
++| 12.16 | 1517:1255 | Brouillon inspectable. Blocage affiché. Non exécutable. |
++
++## Frames reportées
++
++12.06 à 12.13 couvrent la supervision, la réconciliation et les résultats. Le cycle raccorde les compteurs, l'absence de dossier et la navigation. Il ne reconstruit pas la supervision LIVE ni la qualification D8.
++
++## Captures natives
++
++Empreintes SHA-256 des PNG 1680 × 970, dossier `construction/evidence/realization-contract-ux/figma/`.
++
++- 12.01 `f966cfae7ec7847a964e6a83665cfea538e4ddb93fcdc27358bd921dbb08d64b`
++- 12.02 `e83c7e1efcf554380ba51797e3ee3a9fd8eae56dc31d1afc42ec769e757dadae`
++- 12.03 `a2d0800ba515a7e2eb3cddaf89f1fae3edab3b2a15f3b1bb58553a13953c3fdb`
++- 12.04 `2f10847490ee7df32569c7c5da765140801c44ef1d8b12f5a7ea096233d29c13`
++- 12.05 `c19c4a7a8edb92ca9bbc58736a22e79eb83da1e3e37483a83cf1baac94880dc9`
++- 12.14 `5d07a63c512901677404c30b228e7d7eec5d4118f390ba6f6778996c1ea9d2b4`
++- 12.15 `09a0c6be89380e23c54fe7de11c8f6f59fddea4ec43f1b7ae5767f0d7ec99a2a`
++- 12.16 `66f69214be9fb76137bc6058d7682ac0429560f8287c721a4a60b95ed5030e37`
++
++Les frames 12.06 à 12.13 restent dans l'inventaire Figma. Leurs captures de comparaison appartiennent aux lots de supervision et de résultats.
+
+
+diff --git a/projects/sfia-studio-next/construction/evidence/realization-contract-ux/comparaison-runtime.md b/projects/sfia-studio-next/construction/evidence/realization-contract-ux/comparaison-runtime.md
+new file mode 100644
+index 00000000..203f2a66
+--- /dev/null
++++ b/projects/sfia-studio-next/construction/evidence/realization-contract-ux/comparaison-runtime.md
+@@ -0,0 +1,20 @@
++# Comparaison runtime — cycle 3
++
++Build servi : `EPAvkLkLw77H9RdhzhQ0k`. Viewport demandé : 1680 × 970. Projet fictif `proj_94c48d63-7490-43a1-aa5d-0b516820eda5`.
++
++## Captures
++
++| État | Frame | Capture | SHA-256 |
++|---|---|---|---|
++| Version historique, lecture seule | 12.15 `1517:1173` | `runtime/12.15-historical.png` | `dac2b7a4382ceefa7ce9faf4ab44b99ea33330cb431de4c10a07ce2eea72127a` |
++| Sas Oui/Non | 12.03 `1211:676` | `runtime/12.03-d6.png` | `431a7de19832946fcada58a1e583aeab96b0930b7f0e0c624423f505078f7377` |
++
++## Ce qui correspond
++
++La surface Exécution montre deux interventions, trois contrats et quatre versions. Le contrat V1 historique affiche les quatre engagements, les six volets fermés et l'absence d'exécution. Le sas affiche le contrat V2, l'empreinte `589a04ec3f0c0b1f` et la qualification `9e77f24d7808f85d`, avec Annuler, Non et Oui.
++
++## Limite F2
++
++Les frames Figma sont des compositions de page. Le runtime conserve le shell Studio existant et les données réelles du projet. Les rectangles stables de la visionneuse n'ont pas été réduits à un écart mesuré inférieur ou égal à 2 CSS px sur l'ensemble de la frame. Cette comparaison ne vaut pas une conformité F2 globale des 16 états.
++
++Les états 12.06 à 12.13 restent hors construction de ce cycle.
