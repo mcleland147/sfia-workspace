@@ -195,7 +195,7 @@ Si ce handoff est incomplet : `REVIEW HANDOFF INCOMPLETE — MODIFIED CONTENT MI
 Les contenus créés et les diffs utiles suivent.
 
 
-## 13. Création — migration 031, contenu intégral
+## 13. Création — projects/sfia-studio-next/web/src/db/migrations/031_realization_continuity_operations.sql, contenu intégral
 
 ```sql
 -- Operation results for realization continuity, including replays that create no version.
@@ -3889,6 +3889,69 @@ index ad5713d1..f40821fe 100644
  });
 ```
 
+### Diffs documentaires exacts — ebbed513 vers 3a9fa5cc
+
+Ces quatre fichiers manquaient du diff B. Leur contenu technique précédent est inchangé.
+
+```diff
+diff --git a/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md b/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md
+index 064d1d0c..b0e04a04 100644
+--- a/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md
++++ b/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md
+@@ -1,5 +1,7 @@
+ # SFIA Studio Next — Pré-analyse des écarts : cognition transverse de Nora et réalisation Cursor
+·
++> **Régularisation du 29 novembre 2026.** Les contrôles d'intervention, de version et d'autorité sont relus dans la transaction verrouillée. Un dossier `VERIFIED` constate une ligne de handoff. Cette existence n'est pas une conformité D8.
++
+ > **Correctif du 29 novembre 2026.** La filiation corrective vérifie le contrat, la version, la tentative Cursor et distingue un dossier présent d'un dossier absent. Le verrou transactionnel de réalisation est partagé par le versionnement, la clôture, READY, la préparation, l'autorisation et le claim. Il n'est pas tenu pendant un appel externe.
+·
+ > **Écart traité le 29 novembre 2026, cycle 1.** Le modèle `technical_contracts` est conservé. L'identité logique reste `contractKey`, l'identité de version reste `id`. `supersedesContractId` ne porte que la succession de versions. La filiation corrective utilise `corrects_contract_id` et, si elle est vérifiée, `origin_attempt_id`. Aucune empreinte historique n'est recalculée.
+diff --git a/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md b/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md
+index 6fda8b6d..596adce8 100644
+--- a/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md
++++ b/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md
+@@ -1,5 +1,7 @@
+ # SFIA Studio Next — Préparation cognitive transverse de Nora et réalisation technique gouvernée
+·
++> **Régularisation du 29 novembre 2026.** Après un mandat devenu inapplicable parce qu'aucune réservation n'a eu lieu, la version courante peut être préparée et exige sa propre autorisation. L'ancien mandat reste consultable et ne redevient pas exécutable.
++
+ > **Correctif du 29 novembre 2026.** Une révision reste possible tant que la réalisation n'a pas commencé. Après une tentative réellement exécutée, la poursuite exige un nouveau contrat. Un refus avant effet ne compte pas comme une réalisation. Le rejeu d'une opération retrouve son résultat initial et ne le présente pas comme la version applicable s'il ne l'est plus.
+·
+ > **Comportement introduit le 29 novembre 2026, cycle 1.** La première préparation contractuelle d'une finalité nouvelle crée une intervention et un contrat V1. Une modification du contenu canonique crée la version suivante dans la même intervention et référence la version précédente. Le même contenu, la même opération rejouée ou une simple consultation ne créent rien. Un contrat correctif est un nouveau contrat dans l'intervention d'origine, uniquement si l'origine est vérifiée. Un rattachement ambigu bloque sans contrat parasite. Ce document de conception n'est pas réécrit.
+diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
+index c9ab0ac1..58b3a86e 100644
+--- a/projects/sfia-studio-next/construction/delivery-history.md
++++ b/projects/sfia-studio-next/construction/delivery-history.md
+@@ -1,3 +1,15 @@
++## delivery_id: DELIV-2026-11-29-ML5-REALIZATION-AUTHORITY-GUARDS-DEV
++
++- **date_local**: 2026-11-29 (Europe/Paris)
++- **lane**: DEV only — régularisation finale des gardes d'autorité et de continuité
++- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
++- **HEAD_base**: `ebbed5139ef08f80cb187212843044a545a6f40d`
++- **commit**: `fix(next): finalize realization authority and continuity guards` — SHA exact consigné dans le Review Pack après publication
++- **schema_revision**: inchangé, constante déclarative `031_realization_continuity_operations`. Aucune migration. RECETTE non migrée.
++- **scope**: une intervention clôturée ne reçoit plus d'effet ; la version courante est relue sous verrou ; Oui et Non sont sérialisés ; un contenu identique ne change pas le rattachement ; un mandat jamais envoyé ne bloque pas la version courante
++- **classe**: NO RELEASE · version technique `0.0.0-dev` · LIVE NOT RUN · CI NOT RUN — BY MANDATE · RECETTE non déployée
++- **reserves**: `originDossier = VERIFIED` constate un dossier présent, pas une conformité D8 ; le processus DEV n'est pas redémarré ; le cycle 2 n'est pas engagé
++
+ ## delivery_id: DELIV-2026-11-29-ML5-REALIZATION-CONTINUITY-CORRECTIVE-DEV
+·
+ - **date_local**: 2026-11-29 (Europe/Paris)
+diff --git a/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md b/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md
+index 05df3497..28ca7daa 100644
+--- a/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md
++++ b/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md
+@@ -1,5 +1,7 @@
+ # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
+·
++> **Régularisation du 29 novembre 2026.** Une intervention clôturée n'accepte plus de qualification ni de tentative. L'autorisation et le refus se relisent sous le même verrou. Un contenu identique avec un autre rattachement est refusé. Un mandat jamais envoyé reste inscrit et n'empêche pas la version courante. `VERIFIED` signifie qu'un dossier existe, pas qu'il est conforme. NO RELEASE. NOT ADOPTED.
++
+ > **Correctif du 29 novembre 2026.** La qualification READY passe par le chemin serveur et refuse une version historique sans la modifier. Une opération inchangée reste identifiable après une version ultérieure. Un contrat déjà réalisé n'est pas révisé : un correctif exige la tentative Cursor de la version d'origine. La clôture est une décision du Pilote et n'annule pas une réalisation active. NO RELEASE. NOT ADOPTED.
+·
+ > **Cycle 1 — 29 novembre 2026 — socle DEV, non adopté.** Une intervention `realization_interventions` regroupe les contrats de réalisation. Les nouvelles versions exigent une intervention. Les contrats historiques restent explicitement non rattachés. Le contenu canonique inchangé ne crée pas de version. Une version non courante ne peut plus être qualifiée READY ni préparée pour exécution. La production cognitive complète, la visionneuse et l'exécution LIVE restent hors de ce cycle. NO RELEASE.
+```
+
 ## 17. Anti-stub
 
 - created files full content : yes
@@ -3900,6 +3963,7 @@ index ad5713d1..f40821fe 100644
 - pack mono-cycle : yes
 - SHA DEV final : 3a9fa5cc4be6e148add91f0b80f97a82f8292718
 - tree : 24693e031e097fa71dbac134b37646013b684991
-Les deux diffs et le fichier de tests final sont dans ce pack. Les lignes de contexte vides sont marquées `·`. Aucune section n'est un réservoir.
+- diffs documentaires B ajoutés : qualification-ecarts, preparation-cognitive, delivery-history, ml5-registre
+Les créations, les preuves et les diffs techniques déjà présents sont conservés. Les quatre diffs documentaires de ebbed513 vers 3a9fa5cc sont maintenant dans la section 16. Les lignes de contexte vides sont marquées `·`. Aucune section n'est un réservoir.
 
 FIN DU PACK.
