@@ -3,17 +3,17 @@
 
 | Champ | Valeur |
 | --- | --- |
-| Date / version | 29 novembre 2026 — v0.2 ; scénario initial v0.1 du 28/11 conservé, PV réel §10 |
-| Nature | Cahier opérationnel D1, non normatif ; CAMPAGNE SUSPENDUE après échec T08 et reprise T08 bis (§10) |
+| Date / version | 29 novembre 2026 — v0.3 ; scénario initial v0.1 conservé, PV §10, diagnostic et GO correctif §11 |
+| Nature | Cahier opérationnel D1, non normatif ; CAMPAGNE SUSPENDUE — anomalie 04, diagnostic accepté avec réserves, correctif ciblé autorisé (§11) |
 | Mandat Morris | Préparer une nouvelle campagne fictive couvrant les travaux ML5 et les corrections transverses, hors exécution et résultat de réalisation ; GO création/publication du dossier Git donné en conversation |
 | Pilote / accompagnement | Morris joue le métier et décide ; ChatGPT accompagne un échange à la fois, constate et tient le PV sous mandat ; Cursor uniquement pour diagnostic/proof gap sous GO séparé |
 | Candidat produit | `785253fd7003b95af631248da6bdff6279b2e541`, tree `6f22ebae5e8a2780ee20d12bf30b747918096997`, publié |
 | Runtime de référence | RECETTE :3200, BUILD `1vUakgaqdIX7rRYMZIJQE`, PG :5434 sfia_next_recette_ml4, schéma 029 ; rapporté, NON OBSERVÉ localement par ChatGPT |
 | Base main | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
 | Git documentaire | `docs/next-openai-studio-convergence-20261126` ; base `3bbae31f949599a765466891a74f14a1e3fc60bd` ; non mergée |
-| État programme | R5 IN PROGRESS / ML5 OPEN / L7 CONSTRUCTION ET QUALIFICATION TECHNIQUE ACCEPTED WITH RESERVES / USER QUALIFICATION OPEN / LIVRAISON 1 NOT ACCEPTED / 17 MP OPEN / Gate C OPEN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
-| Données | Projet synthétique AtelierFlux créé en RECETTE ; préserver son état pour le diagnostic. Equipéo et MaintiPlan hors campagne. |
-| Autorisation LIVE | Tours Nora effectivement joués par Morris ; GO LIVE/enveloppe chiffrée distincts non tracés dans les échanges disponibles. Aucun nouvel envoi autorisé dans le diagnostic ; reprise sous décision Morris. |
+| État programme | R5 IN PROGRESS / ML5 OPEN / L7 CONSTRUCTION ET QUALIFICATION TECHNIQUE ACCEPTED WITH RESERVES / USER QUALIFICATION SUSPENDED (AtelierFlux) / LIVRAISON 1 NOT ACCEPTED / 17 MP OPEN / Gate C OPEN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
+| Données | AtelierFlux créé en RECETTE ; préserver intégralement le projet, fil, travail de cadrage et traces d'échec. Equipéo et MaintiPlan hors campagne. |
+| Autorisation LIVE | Tours effectivement joués par Morris ; GO LIVE/enveloppe distincts non tracés. Aucun nouvel appel fournisseur dans le correctif ; reprise et déploiement sous GO distinct. |
 
 ## 1. Finalité et frontières
 
@@ -366,3 +366,37 @@ Préparer un unique diagnostic Cursor Cycle 09 QA/validation, Standard, RUN (inc
 R5 IN PROGRESS / ML5 OPEN / L7 CONSTRUCTION ET QUALIFICATION TECHNIQUE ACCEPTED WITH RESERVES / USER QUALIFICATION SUSPENDED (AtelierFlux) / Livraison 1 NOT ACCEPTED / Gate C OPEN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
 
 Actualisation D1 du seul dossier AtelierFlux sur GO Morris, base 6ef3746b1ed722285e2a7029d4a547b5b449d20d. Aucun autre document, code, runtime ou gate modifié.
+
+## 11. Diagnostic anomalie 04 — revue indépendante et GO correctif du 29 novembre 2026
+
+**Décision Morris :** « ok go », en réponse au périmètre C1–C5 proposé par ChatGPT après revue du diagnostic. Diagnostic accepté avec réserves ; autorisation de construction du seul correctif de robustesse des sorties cognitives invalides, tests isolés et intégration locale DEV sous SFIA v2.6. Aucun GO LIVE, push produit, migration, modification RECETTE, reprise AtelierFlux, PR, merge ou release. Le §10.6 reste la trace du mandat de diagnostic clos ; le présent §11 gouverne la suite.
+
+### 11.1 Preuves et qualification
+
+[Handoff diagnostic](https://github.com/mcleland147/sfia-workspace/blob/4bc2253e6e337aca17a61c023f52d2b41c526770/sfia-review-handoff/latest-chatgpt-review.md), blob 9e46051f7b10fd9de71c3b509e071431ec52fd97, parent 9abac5c3 ; HEAD et delta mono-fichier vérifiés. Produit publié inchangé 785253fd7003b95af631248da6bdff6279b2e541, main 997897fd7cf914771e7d08e8030dc7123fab7d25. État local, lectures PG et journaux rapportés, NON OBSERVÉS indépendamment par ChatGPT. Pack Light Cycle 09 Standard RUN. Diagnostic READY WITH RESERVES ; classe d'échec PROVEN sur traces rapportées, cause profonde PARTIALLY ESTABLISHED, champ invalide NOT PROVEN.
+
+| Tour | Horaires Paris (UTC+1) | Commande / génération | Résultat rapporté |
+| --- | --- | --- | --- |
+| T07 | 01:26:00.152–01:26:48.168 | tcmd_90eb004d-e6ed-42d1-b9e7-f7d3e284b00c / gen_9f2404ed-6198-44f6-b40d-94e329a6b750 | COMPLETE ; qualification et capitalisation, cadrage OPEN/AWAIT_PILOT |
+| T08 | 01:29:28.407–01:29:56.608 | tcmd_00249c4a-e57e-491c-897a-12277d3f7dc0 / gen_5dcff897-523c-4782-b525-5d300021bb89 | UNKNOWN ; PROVIDER_SCHEMA_OR_OUTPUT / ModelBehaviorError / structured_output_invalid_type |
+| T08 bis | 01:37:26.225–01:37:51.351 | tcmd_d0e261cb-2fed-468b-860e-86c8aaf95915 / gen_19b707d7-48dd-4bfb-87e2-9213132786ca | UNKNOWN ; même classe et empreinte d57214a42390491f |
+
+Rejet SDK de sortie finale selon empreinte du message « Invalid output type: final assistant output did not match the expected schema. » ; non_stream_run, deux appels d'outils décomptés, zod_issue_path null, provider_contacted UNCERTAIN dans traces : émission et traitement fournisseur fortement étayés par les outils et le rejet SDK, pas de nombre exact d'appels HTTP ni de preuve du modèle appliqué. Deux outils d'historique compatibles avec les indices, noms exacts non attestés. Même classe déjà mentionnée dans nora-adapter.ts L1290–1397 (CampusNova 19/11), non-streaming n'a pas éliminé le mécanisme ; ne pas assimiler les champs invalides des deux incidents.
+
+Politique ml5-cog-policy-v5-provisional-v0.2-20261126, OPERATIONAL, Terra medium demandé, maxTurns 8, plain_omit_visual sur les trois tours. Pas d'indice de refus d'entitlement, plafond, timeout ou rate limit dans ces traces ; pas de causalité Terra. Le travail de cadrage cgw_f3bc2cbb-eda7-4bb1-8783-01109fca6863 reste OPEN/AWAIT_PILOT rev15, dernière mise à jour 01:26:48.065 ; 132617 input, 8172 output, 5 segments. Quatre messages des deux échecs préservés, pas de nouvel acquis, point ouvert ni effet métier rapporté. Deux travaux parasites COMPLETE sans parent, cgw_408aac01-858d-495b-b900-09eb7a5fc2e8 et cgw_d07ef81d-53e0-4779-b79a-28cad4c6afac ; pas de nettoyage historique autorisé. Le rattachement exige CONTINUE valide, ne pas déduire la continuation d'un seul travail ouvert ; une indisponibilité technique n'est pas une intention indépendante. Reprise a bien émis un nouveau tour, pas un refus d'admission.
+
+FinOps : aucun enregistrement des deux générations échouées ; total 175441 rapporté par diagnostic vs 175466 capture, écart 25 antérieur aux échecs selon rapport, pas de snapshot commun ; 108547 liste et 140789 détail historiques, pas de lien causal avec rejet établi. La comptabilisation dans nora-adapter.ts intervient après retour réussi de run() ; la branche exception doit tracer les émissions effectivement observées, sans inventer usage ni montant. COG-REC-01 et FIN-REC-01/02 restent partiels. Le suivi §42 décrit la mise à disposition, il ne constitue pas un GO LIVE.
+
+### 11.2 Contrat borné du correctif
+
+- C1 : localiser la frontière SDK/validation, produire un reproducer discriminant offline de la classe de rejet ; conserver diagnostic structurel expurgé (chemin de champ/règle si disponible, sinon raison d'indisponibilité). Corriger le mécanisme démontré, pas seulement la trace ; garder les validations d'autorité, dépendances et effets, schéma métier canonique et gel visuel. Pas de fallback lexical, de qualification inventée, de contournement de validation ni d'appel de réparation automatique. Si champ historique irrécupérable, l'indiquer ; aucune garantie de résolution exacte du LIVE sans preuve. Si aucune correction de la frontière n'est démontrable ou requiert changement structurant, STOP et revue Morris, pas de claim C1 fermé.
+- C2 : qualification initiale indisponible sur échec = aucun nouveau travail et aucun rattachement arbitraire, aucun changement du travail existant ; préserver message et résultat UNKNOWN/INTERRUPTED, lecture réellement observée et effets déjà confirmés. Ne pas casser les frontières de segments légitimes avec acquis ni les reprises CONTINUE, les intentions indépendantes valides ou les clarifications. Échec après acquisition d'un travail : checkpoint/lease/reprise honnêtes sans clôture de succès injustifiée, sans inventer un nouvel état.
+- C3 : statut objectif/activité cohérent avec statut réel du tour (UNKNOWN/INTERRUPTED/partiel), pas de COMPLETED mensonger ; ne pas réouvrir la refonte globale de l'activité (02).
+- C4 : usage sur rejet de sortie après émission : exploiter la corrélation HTTP/SDK existante, mesure native fiable si disponible, sinon UNKNOWN/PARTIAL explicite ; tentative bloquée avant émission distincte ; pas de double comptage avec succès, companions ou agrégats, pas de réattribution à un travail inventé, idempotency_key et scope préservés, pas de coût ou tokens zéro inventés. Pas de backfill ni refonte FinOps (05), ni changement tarifs.
+- C5 : tests ciblés sur chemin SDK réel en transport simulé si faisable, rejet initial sans travail, échec sur travail acquis, deux échecs puis réponse valide CONTINUE sur même travail existant, aucun effet non autorisé, observation connue/inconnue sans doublon et pré-émission refusée ; tests PG isolés et HTTP/UI statut si pertinent, non-régression des chemins nominaux. Tests déterministes ne prouvent pas correction LIVE de l'occurrence historique. Code/tests/as-built pertinent/delivery-history même lot ; pas de migration, rearchitecture, changement modèle/effort/plafond, reset données, update dépendances sans GO, changement du SDK sans arbitrage si nécessaire.
+
+Cycle 08 Delivery/implémentation, EVOL, profil Critical proposé pour la frontière d'autorité et la conservation des données ; NO RELEASE, version technique conservée. DEV seul autorisé pour intégration locale, E2E isolé fail-closed, RECETTE gelée sur 785253fd / BUILD 1vUakgaqdIX7rRYMZIJQE / PG5434 schéma029 ; aucun effet réel fournisseur. Un seul commit local produit, handoff Full mono-cycle publié L3 borné ; revue indépendante avant GO de déploiement éventuel. Anomalies 01/02 (hors état terminal 04)/03/05 (hors comptabilisation du rejet 04), MP03/10/12, dictée, F2, exécution/résultat et toutes réserves cumulatives restent ouvertes.
+
+**Sortie :** pas de reprise de campagne sur ce GO ; après revue du correctif et GO séparé de mise à disposition et LIVE, reprendre AtelierFlux dans le même fil et le même travail de cadrage si CONTINUE valide. Ne pas recréer le projet ni rejouer l'ensemble des tours, ne pas réécrire les deux échecs historiques. R5 IN PROGRESS / ML5 OPEN / USER QUALIFICATION SUSPENDED / Livraison 1 NOT ACCEPTED / Gate C OPEN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+
+Actualisation D1 du seul dossier de recette à partir de 0d37f2013fe09fce4979eea18e15b50ee7020064. Aucun changement produit, runtime ou politique effectué par ChatGPT.
