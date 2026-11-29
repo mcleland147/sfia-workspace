@@ -1,1187 +1,399 @@
-# SFIA Review Pack — FULL — Cycle 08 — Publication du correctif cognitif C1–C5
+# SFIA Review Pack — FULL — Cycle 08 — Ressources cumulées, certitude du contact, diagnostic d'allocation
 
 Date du pack : 29 novembre 2026, Europe/Paris.
-Profil Critical. Typologie DELIVERY / GIT PUBLICATION.
-Classe NO RELEASE. Version technique 0.0.0-dev.
-Ce document remplace la synthèse incomplète du handoff 962376035031056d20d6e930f9e3ab10aeb64108.
-Aucun nouveau développement. Le commit produit existait déjà.
+Profil Critical. Typologie EVOL / RUN ciblé.
+Classe NO RELEASE. Version technique conservée : 0.0.0-dev.
+STABLE NOT AVAILABLE. NOT ADOPTED.
+Ce document remplace le pack local précédent. Il porte le candidat 8b0dfb5c et le diagnostic en lecture seule de l'allocation AtelierFlux.
+Aucune correction d'allocation n'est incluse.
 
 ## A. Identité Git du candidat
 
 - Dépôt : mcleland147/sfia-workspace
 - Branche : sfia/next-ml5-integrated-delivery-20261123
-- Commit : 7e67875a88cf732e41ffdf67ccaa4af4e3bd4535
-- Parent : 785253fd7003b95af631248da6bdff6279b2e541
-- Tree : 90cf1e110b219ecd4d9853708d348d86fcd9920d
-- Message : fix(studio-next): harden cognitive output failure recovery
-- Publication : fast-forward depuis 785253fd, sans amend, rebase, reset ni force-push
+- Commit : 8b0dfb5cbd4b069d944d62146cc70793e3342355
+- Parent : 7e67875a88cf732e41ffdf67ccaa4af4e3bd4535
+- Tree : 9c6608bdb7dd6e3c79d9d24155daada1a1a5d7a9
+- Message : fix(studio-next): keep engaged resources and provider-contact certainty
+- Publication : fast-forward depuis 7e67875a, sans amend, rebase, reset ni force-push
 - Distant vérifié : même SHA, même parent, même tree, avance 0, retard 0
-- URL : https://github.com/mcleland147/sfia-workspace/commit/7e67875a88cf732e41ffdf67ccaa4af4e3bd4535
-- origin/main : 997897fd7cf914771e7d08e8030dc7123fab7d25
-- merge-base avec main : 997897fd7cf914771e7d08e8030dc7123fab7d25
+- URL : https://github.com/mcleland147/sfia-workspace/commit/8b0dfb5cbd4b069d944d62146cc70793e3342355
+- origin/main attendu et non modifié : 997897fd7cf914771e7d08e8030dc7123fab7d25
 - Index produit propre. Non suivis exclus : .tmp-sfia-review/ et projects/sfia-studio-next/web/.tmp-sfia-review/
+- Delta : 8 fichiers, +313 / −15. Aucun fichier de production nouveau.
 - Scan du delta : aucun secret, URL de base, jeton ni clé.
 
-## B. Sources et périmètre C1–C5
+## B. Sources et périmètre
 
-Sources lues pour cette publication :
+Sources de méthode : SFIA v2.6, routing guide v1.4, template v2.6. Sources Next lues pour ce cycle : SEF, roadmap, environnements, product versioning, product naming, décision de qualification sémantique, recette AtelierFlux, suivi correctif, calibration cognitive, as-built de consolidation et de bornes fournisseur, delivery-history, commit 7e67875a et handoff 9c8532a2. La gouvernance de l'ancien Studio n'est pas importée.
 
-- prompts/templates/sfia-cycle-execution-template.md, v2.6, notamment §9.1
-- method/sfia-fast-track/core/sfia-cycle-routing-guide.md, v1.4
-- projects/sfia-studio-next/governance/SEF.md
-- projects/sfia-studio-next/governance/roadmap.md
-- projects/sfia-studio-next/governance/environnements-recette-et-promotions.md
-- projects/sfia-studio-next/governance/product-versioning.md
-- dossier AtelierFlux, commit 8712bc117b9be6211e34ccc825c454e45233d987, §11
-- handoff précédent 96237603, synthèse de 81 lignes, jugée incomplète
+Périmètre réalisé :
 
-Le dossier §11 autorise le seul correctif C1–C5, sans GO LIVE, sans promotion et sans modification RECETTE. Le présent cycle publie le candidat déjà construit et son dossier de revue complet.
+- A. Après rattachement, un échec technique de segment persiste les ressources réellement engagées, sans capitaliser la qualification invalide et sans checkpoint de succès fictif.
+- B. providerContacted = YES uniquement si le flux a été livré ou si chaque tentative de génération comptée est COMMITTED. UNCERTAIN reste UNCERTAIN. L'observation d'usage reste écrite quand une émission a eu lieu, sans inventer de volume.
+- C. Diagnostic en lecture seule. Aucun changement de politique, de défaut, de prompt, de plafond ni d'allocation.
 
-Périmètre réalisé, sans réouverture :
+## C. Inventaire des 8 fichiers
 
-- C1 : garde à la frontière processFinalOutput, chemin et règle conservés, qualification rendue seulement si la validation canonique l'accepte
-- C2 : échec technique de qualification sans création ni rattachement arbitraire ; bail rendu après réclamation
-- C3 : activité terminale distincte pour inconnu, échec, interruption, suspension et orientation terminée
-- C4 : mesure native d'une émission échouée, inconnue si incomplète, aucune observation si rien n'a été émis
-- C5 : tests SDK et PostgreSQL déjà exécutés lors du delivery
+Statut dans 8b0dfb5c :
 
-## C. Inventaire des 14 fichiers
+- M projects/sfia-studio-next/construction/as-built-ml5-cognitive-consolidation-finale-20261126.md
+- M projects/sfia-studio-next/construction/as-built-ml5-provider-native-bounds-20261126.md
+- M projects/sfia-studio-next/construction/delivery-history.md
+- M projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts
+- M projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
+- M projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
+- M projects/sfia-studio-next/web/tests/integration/ml5-cognitive-failure-continuity.pg.test.ts
+- M projects/sfia-studio-next/web/tests/unit/ml5-structured-output-failure.test.ts
 
-Statut dans 7e67875a, +1011 / −23 :
+Aucun fichier créé. Le patch final contient donc le diff complet et, par les lignes ajoutées, le texte nouveau des tests. Les octets exacts restent ceux du commit GitHub.
 
-- M construction/as-built-ml5-cognitive-consolidation-finale-20261126.md
-- M construction/as-built-ml5-provider-native-bounds-20261126.md
-- M construction/delivery-history.md
-- M web/src/domains/conversation/activity-projection.ts
-- M web/src/domains/conversation/cognitive-conductor-terminal.ts
-- M web/src/domains/conversation/cognitive-conductor.ts
-- M web/src/domains/conversation/nora-adapter.ts
-- M web/src/domains/conversation/provider-emission-frontier.ts
-- M web/src/domains/conversation/run-nora-cognitive-turn.ts
-- M web/src/domains/conversation/semantic-qualification.ts
-- M web/src/domains/conversation/service.ts
-- A web/tests/integration/ml5-cognitive-failure-continuity.pg.test.ts
-- M web/tests/unit/ml5-http-attempt-finops-correlation.test.ts
-- A web/tests/unit/ml5-structured-output-failure.test.ts
+Transcription : les lignes de contexte vide du diff unifié, représentées par Git comme un seul espace, sont écrites ici par le caractère · afin que ce document passe le contrôle d'espaces finaux du publisher.
 
-Les deux fichiers A sont nouveaux. Leur contenu intégral figure dans le patch final, en lignes ajoutées. Aucun autre fichier produit n'est dans le commit.
+## D. Preuve A — ressources cumulées
 
-## D et E. Contenu intégral et diff complet
+Sur technicalFailure, le conducteur accumule d'abord les ressources du segment, ne remplace pas l'investigation, la production ni la qualification déjà validées, puis sort de la boucle avant le checkpoint de succès. Le chemin terminal appelle checkpointCognitiveWork avec la cause TECHNICAL_FAILURE_RESOURCES, l'état métier précédent, les ressources cumulées et le statut encore RUNNING, puis releaseCognitiveWorkLease avec restoreWorkAfterTechnicalFailure. Le claim a déjà incrémenté la révision ; ce checkpoint en ajoute une seconde. Le bail est libéré. L'identité du travail est conservée.
 
-Le patch unifié ci-dessous est le `git show` complet de 7e67875a. Il contient chaque ligne ajoutée et retirée, donc le texte entier des deux fichiers nouveaux et le diff de chaque fichier modifié.
+Distinctions conservées :
 
-Transcription : 28 lignes de contexte vide du diff unifié, représentées par Git comme un seul espace, sont écrites ici par le caractère · afin que ce document passe le contrôle d'espaces finaux du publisher. Les octets exacts restent ceux du commit GitHub.
+1. Échec du probe avant rattachement : aucun travail parasite, test de continuité existant.
+2. Échec après rattachement : ressources du travail enrichies, y compris une mesure inconnue qui n'efface pas le cumul connu.
+3. Refus avant émission : pas de consommation inventée ; le résumé d'émission vide reste emitted false et contact NONE.
+4. Échec après un segment réussi : conclusions et production validées conservées.
 
-## F. Reproduction SDK et correction de frontière
+La comptabilité FinOps n'est pas fusionnée avec l'enveloppe. sumOpt n'est pas modifié globalement.
 
-SDK réel @openai/agents 0.21.0, modèle en processus, sans réseau. La phrase rédigée par défaut est `Invalid output type: final assistant output did not match the expected schema.` Son empreinte est d57214a42390491f. Le non-streaming ne supprime pas cette rédaction.
+Test PostgreSQL sfia_next_e2e, port 5433, exécuté le 29 novembre 2026 à 03:41:08, 3/3 verts :
 
-Résultats du test ml5-structured-output-failure, passage final :
+- rejects two failures, then resumes the same work : deux échecs avant rattachement, puis reprise CONTINUE du même travail. Révision après échec post-claim = avant + 2. segmentCalls + 1.
+- keeps prior resources and acquis when a later segment fails : ressources initiales segmentCalls 2, input 40, output 10, limite PRIOR_KNOWN. Segment réussi +5/+1 et conclusion « segment réussi ». Échec suivant avec input et output null et limite USAGE_TOKENS_UNKNOWN. Résultat : OPEN, propriétaire nul, seules les conclusions valides, jetons 45/11, segmentCalls 4, les deux limites, exactement un checkpoint TECHNICAL_FAILURE_RESOURCES. Enveloppe max 55, réserve 0, projection 0 : 56 jetons refusés, 50 jetons antérieurs acceptés.
+- Le troisième test appartient au volet C et ne modifie pas l'allocation de production.
 
-- qualification valide acceptée par le SDK ;
-- status non conforme : le runner lève la phrase rédigée ; l'inspection locale conserve le chemin status et la règle Zod 4 invalid_value ;
-- suggestedPreparationTitle non textuel retiré par le contrat déjà existant, qualification acceptée ;
-- intent d6.human_decision REQUEST_EFFECT sans opération refusé par validateNoraTurnQualification ;
-- un rejet générique avant parse ne fabrique pas de chemin ;
-- une qualification COMPLETE n'est pas un échec technique ;
-- UNKNOWN devient une activité UNCERTAIN/UNKNOWN ;
-- un travail OPEN déjà réclamé est restauré sans COMPLETE ;
-- une mesure incomplète reste inconnue et les mesures complètes sont additionnées.
+## E. Preuve B — certitude du contact
 
-La garde n'assouplit pas le schéma. Elle ne rend la qualification que lorsque le schéma canonique et la validation métier acceptent la sortie. Le champ historique d'AtelierFlux reste non prouvé.
+FailedEmissionUsage.contact vaut COMMITTED, UNCERTAIN ou NONE. emitted reste vrai si au moins une tentative de génération est COMMITTED ou UNCERTAIN, afin de conserver l'observation. contact vaut COMMITTED seulement si chaque tentative de génération comptée est COMMITTED. L'adaptateur pose providerContacted = YES seulement si streamingDelivered ou contact === COMMITTED. Sinon UNCERTAIN. Une tentative RELEASED ou un comptage d'entrée n'est pas une génération consommée. Aucun jeton nul n'est écrit comme mesure. Aucun backfill.
 
-## G. Validation métier canonique
+Couverture dans ml5-structured-output-failure, passage 9/9 du 29 novembre 2026 à 03:40:37, et dans les suites de frontière et d'accounting rejouées dans la même campagne :
 
-Le test d'intent non autorisé échoue toujours dans validateNoraTurnQualification. Aucun fallback lexical, aucune relance fournisseur, aucun changement de modèle, d'effort ou de plafond. Le gel de composition visuelle n'est pas modifié.
+- COMMITTED seul, mesure absente : contact COMMITTED, mesure nulle.
+- UNCERTAIN seul : contact UNCERTAIN.
+- Mixte : contact UNCERTAIN, mesure nulle.
+- Aucune émission : emitted false, contact NONE.
+- Mesure complète seulement si toutes les tentatives comptées sont MEASURED avec les deux volumes.
+- Les companions et le comptage d'entrée ne sont pas additionnés comme une seconde génération.
 
-## H et I. Continuité et conservation
+Le test « recovers a locally valid qualification when the SDK rejects it » est ajouté sans assouplir le schéma : une sortie localement valide est rendue ; une sortie status invalide reste rejetée et recoveredLocallyValid reste faux.
 
-ml5-cognitive-failure-continuity.pg.test.ts, PostgreSQL sfia_next_e2e port 5433, un passage vert :
+## F. Diagnostic C — pourquoi Terra dans AtelierFlux
 
-1. un travail OPEN / AWAIT_PILOT est créé avec une conclusion ;
-2. deux qualifications UNKNOWN successives ne créent aucun travail et ne changent ni révision, ni objectif, ni conclusion ;
-3. un échec après réclamation laisse le même travail OPEN, le bail nul, la conclusion intacte, et n'ajoute qu'une révision de claim ;
-4. une qualification CONTINUE reprend le même identifiant et n'en crée pas un second.
+Lecture seule. Transaction BEGIN READ ONLY sur PG 5434 / sfia_next_recette_ml4, rc 0, COMMIT. Aucune mutation, aucun redémarrage, aucun appel Nora. Identités : projet proj_ce565f54-4ea4-487a-81b7-bbb901451e1d, préparation prep_29ae2269-6022-42cf-a36d-753998b567b4, conversation conv_16b93ad9-01f5-48ec-9f21-a7d71b6e558a, travail cgw_f3bc2cbb-eda7-4bb1-8783-01109fca6863.
 
-## J. États terminaux
+Politique effective observée sur les traces RECETTE déjà établies, source 785253fd, build 1vUakgaqdIX7rRYMZIJQE : ml5-cog-policy-v5-provisional-v0.2-20261126, profil OPERATIONAL_PROVISIONAL, probe analyse, modèle demandé gpt-6.1-terra, effort medium. Le code non modifié de ce cycle confirme que le défaut opérationnel v0.2 est Terra medium, que Luna low/medium et Sol low/medium/high sont admis, et que Luna high et Terra high ne le sont pas. Le probe demande le défaut. proposedCognitiveModel et proposedCognitiveEffort sont facultatifs et visent le segment suivant. Une absence de proposition maintient le couple retenu. resolveContinuityCognitivePolicy lit la proposition persistée puis le couple détenu, pas la qualification du probe courant. Cette inertie d'un appel est réelle. Elle n'explique pas AtelierFlux, parce qu'aucune proposition acceptée n'a été stockée.
 
-terminalObjectiveActivity distingue UNKNOWN, FAILED, INTERRUPTED, la suspension et COMPLETE non suspendu. service.ts l'utilise à la place du couple suspension / COMPLETED. Le test unitaire couvre le cas UNKNOWN. Les suites ml5-a5-cognitive-conductor-terminal et ml5-c15-cognitive-conductor étaient vertes sur l'arbre avant le déplacement de déclaration qui a corrigé la zone morte temporelle ; ce déplacement ne change pas ces fonctions.
+Travail courant : révision 15, OPEN, proposition de modèle vide, proposition d'effort vide, modelRequested gpt-6.1-terra, effortRequested medium, modelApplied UNVERIFIED, segmentCalls 5.
 
-## K. Comptabilisation FinOps
+Les 14 checkpoints, révisions 2 à 15, causes CLAIM, SEGMENT_COMPLETE et AWAIT_PILOT, ont tous une proposition vide, modelRequested gpt-6.1-terra et modelApplied UNVERIFIED.
 
-summarizeFailedEmissionUsage ignore le comptage d'entrée, n'émet rien sans tentative de génération, laisse la mesure nulle si une tentative n'est pas MEASURED, et additionne entrées et sorties seulement si toutes les tentatives de génération sont mesurées. Le modèle appliqué reste UNVERIFIED. Aucun jeton nul n'est écrit comme fait. Aucun backfill.
+Générations cognitives distinctes observées dans provider_usage_observations. Plusieurs lignes par génération sont des tentatives HTTP ou des companions, pas d'autres modèles. Toutes demandent gpt-6.1-terra / medium, applied UNVERIFIED, status succeeded, granularity REQUEST.
 
-Le test de corrélation HTTP attend désormais les champs de mesure du snapshot. Passage final : 3 tests verts. Les suites d'usage, de frontière, d'usage de réponse, d'attribution probe et d'attribution finale étaient vertes sur le même arbre fonctionnel.
+| Cycle observé | Tour | Probe, work_id vide | Segment rattaché | Index | Demandé | Appliqué |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | tcmd_0af697f8-bf74-404b-a4bc-a020e103c02e | réponse du probe réutilisée, une seule génération | gen_9fcb4827-5fa5-4608-bc68-77cd3f9e3727 | vide | terra medium | UNVERIFIED |
+| 2 | tcmd_52df9fc5-599e-4acb-9cfd-8ff385023baf | gen_381bcab2-7246-4dca-9ba2-ffbeda831229 | gen_5a452cc3-7237-4fa6-b91c-a69c0a8c5921 | 1 | terra medium | UNVERIFIED |
+| 3 | tcmd_0b378ac5-0ffd-4dfd-9761-742b97a09869 | gen_da8a7192-1a4b-42d6-b495-8fee89c921c9 | gen_6a4457e9-6496-4a0c-bf9e-2db4859e5a4d | 2 | terra medium | UNVERIFIED |
+| 4 | tcmd_6482004c-e292-48db-a43a-225e92672c0b | gen_f3d676d3-4662-4083-9859-a05b6c8e284a | gen_4d352ca4-199f-4063-a54b-b92afa2ee3f5 | 3 | terra medium | UNVERIFIED |
+| 5, T07 COMPLETE | tcmd_90eb004d-e6ed-42d1-b9e7-f7d3e284b00c | gen_dcc75375-3d08-4c33-964b-e56eee3d96a0 | gen_9f2404ed-6198-44f6-b40d-94e329a6b750 | 4 | terra medium | UNVERIFIED |
+| T08 UNKNOWN | tcmd_00249c4a-e57e-491c-897a-12277d3f7dc0 | gen_5dcff897-523c-4782-b525-5d300021bb89, trace policy terra medium | aucune ligne d'usage | — | terra medium dans la trace | non observé |
+| T08 bis UNKNOWN | tcmd_d0e261cb-2fed-468b-860e-86c8aaf95915 | gen_19b707d7-48dd-4bfb-87e2-9213132786ca | aucune ligne d'usage | — | non retrouvée dans cet extrait d'usage | non observé |
 
-## L. Résultats exacts des tests
+Hors génération cognitive : deux lignes gpt-live-transcribe en échec, et deux lignes text-embedding-3-small. Aucune ligne luna. Aucune ligne sol. 43 lignes au total dans l'extrait.
 
-Campagne combinée, avant la correction de la zone morte temporelle et avant l'ajustement de l'attendu du snapshot : 110 tests verts, 3 échecs. Les échecs étaient le snapshot HTTP devenu plus complet, et deux scénarios de nora-adapter-corrective dont run() n'était pas atteint à cause d'une déclaration utilisée avant initialisation. Aucun de ces trois échecs n'a été laissé dans l'arbre publié.
+Le numéro de campagne T01 à T06 n'est pas réattribué dans cette requête. Les cinq cycles réussis ci-dessus sont l'historique complet du travail jusqu'à T07 inclus. T07, T08 et T08 bis sont les tours déjà identifiés par ordinal utilisateur 10, 12 et 14.
 
-Après correction, sans relancer toute la campagne : nora-adapter-corrective 10, ml5-http-attempt-finops-correlation 3, ml5-cognitive-failure-continuity 1, ml5-structured-output-failure 8. Total de ce passage : 22 tests verts.
+Hypothèses :
 
-Déjà verts dans la campagne combinée et non modifiés ensuite : finops-probe-attribution 7, ml5-provider-sdk-frontier 2, ml5-cognitive-resource-suspend-turn 1, e2-final-finops-attribution 3, nora-live-output-schema 15, ml5-c15-cognitive-work 2, ml5-provider-emission-frontier 27, ml5-e03-usage-accounting 14, ml5-c15-cognitive-conductor 6, ml5-provider-response-usage 5, ml5-a5-cognitive-conductor-terminal 9.
+| Hypothèse | Verdict | Preuve discriminante |
+| --- | --- | --- |
+| H1 Nora ne propose pas de changement | PROVEN pour toute qualification acceptée et persistée | 14 checkpoints et l'état courant ont une proposition vide. Une qualification acceptée contenant Luna aurait été écrite. |
+| H2 La proposition est perdue avant persistance | REFUTED sur le chemin persisté | Aucune proposition stockée à perdre. Le texte brut non validé n'est pas conservé, donc l'énonciation brute n'est pas prouvée séparément. |
+| H3 La proposition arrive trop tard pour le segment | Mécanisme PROVEN, cause REFUTED | Le test déterministe montre le décalage d'un appel. AtelierFlux n'a aucune proposition à décaler. |
+| H4 Le moteur refuse et maintient Terra | REFUTED | Aucun reason code de refus, aucune suspension de ressource dans ces checkpoints. |
+| H5 Un autre couple est admis mais l'adaptateur demande Terra | REFUTED | Chaque ligne demande terra medium. Aucun autre couple admis n'apparaît. |
+| H6 Un autre modèle a été exécuté mais FinOps le cache | REFUTED comme modèle caché | applied reste UNVERIFIED partout. Rien ne montre Luna ou Sol. L'exécution fournisseur de Terra elle-même n'est pas prouvée. |
+| H7 Le maintien de Terra est justifié par le travail demandé | PARTIALLY ESTABLISHED | Terra medium est le défaut et le couple détenu faute de proposition. Le caractère cognitivement approprié de ce maintien n'est pas prouvé. |
 
-tsc --noEmit : 16 diagnostics, tous historiques, aucun sous src/. next build : succès. Smoke DEV non authentifié : /login, /portfolio, /settings/consumption et /api/auth/status en 200. Aucun appel Nora.
+Test déterministe nouveau, sans fournisseur LIVE et sans modifier la politique : « keeps a probe on Terra and applies Luna only on the next useful call ». Politique v0.2, lane DEV, restaurées ensuite. Premier tour : un seul appel, terra medium, proposition persistée gpt-6-luna. Second tour : le probe reste terra medium, l'appel de segment utile suivant est gpt-6-luna medium. Donc une proposition Luna medium peut être appliquée au prochain appel utile. Elle n'est pas appliquée au probe qui la produit, ni à une réponse de probe déjà suffisante pour un travail neuf.
 
-## M. Identité du build DEV
+Réponses :
+
+- Terra domine parce que chaque probe demande le défaut Terra medium et qu'aucune qualification acceptée n'a proposé autre chose. Le couple détenu reste donc Terra medium.
+- Luna n'apparaît dans aucune proposition persistée, aucune demande fournisseur et aucune ligne FinOps d'AtelierFlux.
+- Aucune proposition persistée n'est perdue. Le retard d'un appel existe dans le contrat et a été démontré hors AtelierFlux. Il est inutilisé ici.
+- La continuité crée une inertie d'un appel lorsqu'une proposition existe. Elle ne crée pas, dans cette campagne, une boucle qui ignorerait Luna.
+- L'allocation adaptative est opérationnelle sur le chemin testé : une proposition Luna medium admise est demandée au segment utile suivant. Elle n'a pas été exercée par les qualifications acceptées d'AtelierFlux.
+- Les preuves suffisent à écarter un refus, une perte de proposition persistée et un modèle caché. Elles ne suffisent pas à dire que le modèle a prononcé ou non le mot Luna dans une sortie rejetée, ni que le fournisseur a exécuté Terra : applied reste UNVERIFIED.
+- Correction minimale, non implémentée, à soumettre à Morris seulement si un défaut est retenu : aucune correction d'allocation n'est justifiée par les preuves persistées. Le seul écart de contrat démontré est le décalage normal entre la proposition du probe et le segment suivant. Le forcer sur le probe réutiliserait une réponse déjà produite ou ajouterait un appel non demandé.
+
+## G. Résultats exacts des tests
+
+Preuves déjà obtenues avant ce commit, distinguées des passages de ce cycle :
+
+- Continuité PostgreSQL, 03:40:18, avant l'ajustement de nullabilité : 3/3. Rejoué après l'ajustement, 03:41:08 : 3/3. Même comportement.
+- Non-régression, 03:40:37, 11 fichiers, 134 tests verts : resource suspend 1, cognitive resources 38, HTTP correlation 3, nora-adapter-corrective 10, c15 cognitive work 2, live output schema 15, structured output 9, emission frontier 27, usage accounting 14, c15 conductor 6, terminal 9.
+- tsc avant l'ajustement : 18 diagnostics, dont 2 nouveaux dans le test de continuité. Après ajustement, 03:41 : 16 diagnostics, aucun dans les fichiers touchés. Les 16 restent les diagnostics historiques.
+- next build de 8b0dfb5c : succès. Avertissements préexistants, aucune erreur.
+
+Smoke DEV sans Nora, après démarrage du build : /login 200, /portfolio 200, /settings/consumption 200. Ces preuves ne résolvent pas l'incident LIVE.
+
+## H. Identité du runtime DEV
 
 - URL : http://127.0.0.1:3100
-- PID auditeur : 23448
-- Répertoire du processus : worktree produit, projects/sfia-studio-next/web
-- HEAD de ce worktree : 7e67875a88cf732e41ffdf67ccaa4af4e3bd4535
-- BUILD servi et fichier .next/BUILD_ID : -Ebs-0bBH8taZBZzwnh6k
-- Lane du fichier d'environnement chargé par le serveur : DEV, port 3100
-- Base : 127.0.0.1:5433 / sfia_next_dev
-- Marqueur du schéma 029 : colonne preparations.title_revision présente
-- L'environnement du processus n'est pas lisible par ps sur cette machine. Le SHA est celui du worktree qui sert ce BUILD.
-- Build d'entrée précédent, conservé hors dépôt : ocqwE2XKIzLKTSuHGRNxf
-- Aucun nouveau build dans ce cycle de publication.
+- PID auditeur : 64664, parent de lancement 64631
+- Répertoire : worktree produit, projects/sfia-studio-next/web
+- HEAD : 8b0dfb5cbd4b069d944d62146cc70793e3342355
+- BUILD servi : 7fHSPbwmOUWEk_J1Q5-hR
+- Build précédent conservé hors dépôt : -Ebs-0bBH8taZBZzwnh6k
+- Lane du fichier d'environnement : DEV, base 127.0.0.1:5433 / sfia_next_dev, schéma 029 déjà présent. L'environnement du processus n'est pas lisible par ps.
+- RECETTE non mutée : PID 34777, répertoire du candidat figé 785253fd, BUILD 1vUakgaqdIX7rRYMZIJQE, /login 200.
 
-## N. Réserves, limites et verdict
+## I. CI
 
-- L'incident LIVE du 29 novembre n'est pas résolu par cette publication.
-- Le champ invalide historique reste non prouvé.
-- Le modèle appliqué des tours échoués reste non vérifié.
-- F2 non prouvé. Anomalies 01, 02, 03 et 05 ouvertes. Anomalie 04 ouverte.
-- Cette publication n'est ni une réception, ni une promotion, ni une autorisation de merge.
-- CI : les trois workflows ne déclenchent push et pull_request que vers main, avec filtres de chemins pour les push. Aucun workflow_dispatch n'a été lancé. gh run list --commit 7e67875a ne retourne aucun run. Les runs récents datent du 22 novembre 2026. Verdict : CI NOT TRIGGERED. Ne pas lire cela comme CI PASS.
-- RECETTE observée en lecture seule, sans action de ce mandat : PID 34777, répertoire du candidat figé 785253fd, BUILD 1vUakgaqdIX7rRYMZIJQE, /login 200. Aucune migration, aucun redémarrage, aucun appel Nora.
+Les trois workflows déclenchent push et pull_request vers main seulement. Les push de studio-next et studio ont un filtre de chemins. interv360 également. Aucun workflow_dispatch. gh run list --commit 8b0dfb5c ne retourne aucun run. CI NOT TRIGGERED. Ce n'est pas CI PASS.
 
-Verdict de ce pack : READY FOR CHATGPT INDEPENDENT REVIEW.
+## J. Réserves
+
+- Anomalie 04 OPEN jusqu'à preuve utilisateur. COG-REC-01 OPEN. Anomalies 01, 02, 03 et 05 OPEN.
+- AtelierFlux SUSPENDED. USER QUALIFICATION SUSPENDED.
+- Le modèle appliqué reste UNVERIFIED. L'incident LIVE n'est pas clos par ces tests.
+- Aucune correction issue du diagnostic C. Aucun déploiement RECETTE. Aucune PR, aucun merge, aucune release.
+- R5 IN PROGRESS. ML5 OPEN. Livraison 1 NOT ACCEPTED. Gate C OPEN. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+Verdict de ce pack : READY WITH RESERVES.
 
 ## Instruction ChatGPT
 
-Avant toute réponse à Morris, consulter le commit produit https://github.com/mcleland147/sfia-workspace/commit/7e67875a88cf732e41ffdf67ccaa4af4e3bd4535 et le fichier distant sfia-review-handoff/latest-chatgpt-review.md de la branche sfia/review-handoff.
+Avant toute réponse à Morris, consulter le commit produit https://github.com/mcleland147/sfia-workspace/commit/8b0dfb5cbd4b069d944d62146cc70793e3342355 et ce Review Handoff FULL distant sur sfia/review-handoff, fichier sfia-review-handoff/latest-chatgpt-review.md.
 
-Examiner le code C1–C5, les deux tests nouveaux, les preuves ci-dessous, les frontières d'autorité, la continuité cognitive, les états terminaux et la comptabilisation FinOps. Ne pas déduire une réception de la seule publication Git.
-
-AtelierFlux : SUSPENDED. R5 IN PROGRESS. ML5 OPEN. Livraison 1 NOT ACCEPTED. Gate C OPEN. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+Vérifier indépendamment : la persistance des ressources après échec, l'intégrité de l'état métier, le fencing et la reprise, la certitude du contact fournisseur, l'absence de double comptage, les conclusions du diagnostic d'allocation, la conformité des tests et du périmètre. Ne pas déduire une réception de la seule publication Git.
 
 ## Patch intégral
 
 diff --git a/projects/sfia-studio-next/construction/as-built-ml5-cognitive-consolidation-finale-20261126.md b/projects/sfia-studio-next/construction/as-built-ml5-cognitive-consolidation-finale-20261126.md
-index d3be5a3a..d15457e0 100644
+index d15457e0..d7c8b676 100644
 --- a/projects/sfia-studio-next/construction/as-built-ml5-cognitive-consolidation-finale-20261126.md
 +++ b/projects/sfia-studio-next/construction/as-built-ml5-cognitive-consolidation-finale-20261126.md
-@@ -2,6 +2,8 @@
+@@ -2,7 +2,7 @@
 ·
  Classe : **NO RELEASE** · Lane : **DEV** · Cutover RECETTE : **NON APPLIQUÉ**
 ·
-+Complément 2026-11-29 — une qualification indisponible après échec technique n'ouvre pas de travail et n'en clôt aucun. Le travail déjà réclamé retrouve son état antérieur et son bail est libéré. L'activité terminale distingue le résultat inconnu, l'échec, l'interruption et la suspension d'une orientation terminée.
-+
+-Complément 2026-11-29 — une qualification indisponible après échec technique n'ouvre pas de travail et n'en clôt aucun. Le travail déjà réclamé retrouve son état antérieur et son bail est libéré. L'activité terminale distingue le résultat inconnu, l'échec, l'interruption et la suspension d'une orientation terminée.
++Complément 2026-11-29 — une qualification indisponible après échec technique n'ouvre pas de travail et n'en clôt aucun. Le travail déjà réclamé retrouve son état antérieur et son bail est libéré. L'activité terminale distingue le résultat inconnu, l'échec, l'interruption et la suspension d'une orientation terminée. Les ressources engagées après rattachement sont persistées par le checkpoint existant, cause TECHNICAL_FAILURE_RESOURCES, sans capitaliser la qualification invalide.
+·
  ## Architecture consolidée (KEEP)
 ·
- | Frontière | Responsabilité | Source de vérité |
 diff --git a/projects/sfia-studio-next/construction/as-built-ml5-provider-native-bounds-20261126.md b/projects/sfia-studio-next/construction/as-built-ml5-provider-native-bounds-20261126.md
-index ddae186f..d0101eea 100644
+index d0101eea..802daa12 100644
 --- a/projects/sfia-studio-next/construction/as-built-ml5-provider-native-bounds-20261126.md
 +++ b/projects/sfia-studio-next/construction/as-built-ml5-provider-native-bounds-20261126.md
-@@ -1,5 +1,7 @@
+@@ -1,6 +1,6 @@
  # As-built — Comptage natif fournisseur, max_tool_calls, FinOps même périmètre (2026-11-26)
 ·
-+Complément 2026-11-29 — une émission HTTP engagée dont `run()` échoue conserve les mesures natives quand elles sont complètes. Une mesure absente reste inconnue, sans jeton nul. Un refus avant émission ne crée pas d'observation. Le modèle appliqué reste `UNVERIFIED` tant qu'il n'est pas prouvé.
-+
+-Complément 2026-11-29 — une émission HTTP engagée dont `run()` échoue conserve les mesures natives quand elles sont complètes. Une mesure absente reste inconnue, sans jeton nul. Un refus avant émission ne crée pas d'observation. Le modèle appliqué reste `UNVERIFIED` tant qu'il n'est pas prouvé.
++Complément 2026-11-29 — une émission HTTP engagée dont `run()` échoue conserve les mesures natives quand elles sont complètes. Une mesure absente reste inconnue, sans jeton nul. Un refus avant émission ne crée pas d'observation. Le modèle appliqué reste `UNVERIFIED` tant qu'il n'est pas prouvé. Un contact fournisseur n'est affirmé que pour une tentative COMMITTED. Une tentative UNCERTAIN reste incertaine, même si une observation prudente est conservée.
+·
  ## Causes racines traitées
 ·
- 1. **Estimation `len/3` présentée comme borne** → remplacée, pour enveloppes strictes, par `client.responses.inputTokens.count` (`openai@7.50`) avant émission Responses.
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index cf93955c..21087d5c 100644
+index 21087d5c..ccb08edb 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
 @@ -1,3 +1,15 @@
-+## delivery_id: DELIV-2026-11-29-ML5-COGNITIVE-OUTPUT-FAILURE-DEV
++## delivery_id: DELIV-2026-11-29-ML5-COGNITIVE-RESOURCE-CONTACT-DEV
 +
 +- **date_local**: 2026-11-29 (Europe/Paris)
-+- **lane**: DEV only — correctif de robustesse après l'anomalie 04 AtelierFlux
++- **lane**: DEV only — ressources cumulées après échec de segment, certitude du contact fournisseur
 +- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
-+- **HEAD_base**: `785253fd7003b95af631248da6bdff6279b2e541`
-+- **commit**: `fix(studio-next): harden cognitive output failure recovery`
++- **HEAD_base**: `7e67875a88cf732e41ffdf67ccaa4af4e3bd4535`
++- **commit**: `fix(studio-next): keep engaged resources and provider-contact certainty`
 +- **schema_revision**: inchangé, `029`
-+- **scope**: rejet de sortie structurée, absence de travail parasite, état terminal honnête, observation FinOps d'une émission échouée
-+- **classe**: NO RELEASE · version technique `0.0.0-dev` · LIVE NOT RUN · CI NOT RUN · push produit non inclus
-+- **reserves**: l'incident LIVE n'est pas déclaré résolu ; le champ historique d'AtelierFlux reste non prouvé ; F2 non mesuré ; anomalie 05 ouverte
++- **scope**: persistance des ressources après échec rattaché ; contact YES réservé à une tentative COMMITTED ; diagnostic d'allocation non implémenté
++- **classe**: NO RELEASE · version technique `0.0.0-dev` · LIVE NOT RUN · CI NOT RUN · push borné de revue
++- **reserves**: anomalie 04 non close en LIVE ; allocation Luna non modifiée ; F2 non mesuré
 +
- ## delivery_id: DELIV-2026-11-28-ML5-SPACE-DELETION-RESIDUAL-DEV
+ ## delivery_id: DELIV-2026-11-29-ML5-COGNITIVE-OUTPUT-FAILURE-DEV
 ·
- - **date_local**: 2026-11-28 (Europe/Paris)
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/activity-projection.ts b/projects/sfia-studio-next/web/src/domains/conversation/activity-projection.ts
-index 0348b6e9..4acd9fbd 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/activity-projection.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/activity-projection.ts
-@@ -7,6 +7,47 @@ import { newId } from "@/lib/ids";
- export type ActivityNature = "ANNOUNCED" | "OBSERVED" | "COMPLETED" | "UNCERTAIN";
- export type ActivityStatus = "RUNNING" | "COMPLETED" | "FAILED" | "LIMITED" | "UNKNOWN";
-·
-+/** Terminal objective line. A missing qualification is not a completed objective. */
-+export function terminalObjectiveActivity(input: {
-+  replyStatus: string;
-+  suspended: boolean;
-+  suspendReason: string | null;
-+}): { nature: ActivityNature; status: ActivityStatus; summary: string } {
-+  if (input.replyStatus === "UNKNOWN") {
-+    return {
-+      nature: "UNCERTAIN",
-+      status: "UNKNOWN",
-+      summary: "Résultat du tour inconnu",
-+    };
-+  }
-+  if (input.replyStatus === "FAILED") {
-+    return {
-+      nature: "UNCERTAIN",
-+      status: "FAILED",
-+      summary: "Échec technique du tour",
-+    };
-+  }
-+  if (input.replyStatus === "INTERRUPTED") {
-+    return {
-+      nature: "UNCERTAIN",
-+      status: "LIMITED",
-+      summary: "Tour interrompu",
-+    };
-+  }
-+  if (input.suspended) {
-+    return {
-+      nature: "UNCERTAIN",
-+      status: "LIMITED",
-+      summary: `Travail cognitif suspendu (${input.suspendReason ?? "LIMIT"})`,
-+    };
-+  }
-+  return {
-+    nature: "COMPLETED",
-+    status: "COMPLETED",
-+    summary: "Orientation du travail terminée",
-+  };
-+}
-+
- export type ActivityEventInput = {
-   conversationId: string;
-   turnCommandId: string;
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor-terminal.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor-terminal.ts
-index 95ca8f11..85ae00df 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor-terminal.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor-terminal.ts
-@@ -8,6 +8,37 @@ import type { NoraTurnQualification } from "./semantic-qualification";
-·
- export type CognitiveWorkTerminalStatus = "OPEN" | "COMPLETE" | "SUSPENDED";
-·
-+/**
-+ * A technical qualification failure is not a completed objective.
-+ * An existing work returns to the status it had before the claim.
-+ * A work created by this turn is left suspended, not complete.
-+ */
-+export function restoreWorkAfterTechnicalFailure(prior: {
-+  status: string | null;
-+  interruptCause: string | null;
-+  createdThisTurn: boolean;
-+}): { status: CognitiveWorkTerminalStatus; interruptCause: string | null } {
-+  if (prior.createdThisTurn) {
-+    return {
-+      status: "SUSPENDED",
-+      interruptCause: "PROCESS_OR_LEASE_INTERRUPT",
-+    };
-+  }
-+  if (prior.status === "SUSPENDED") {
-+    return {
-+      status: "SUSPENDED",
-+      interruptCause: prior.interruptCause ?? "PROCESS_OR_LEASE_INTERRUPT",
-+    };
-+  }
-+  if (prior.status === "COMPLETE") {
-+    return { status: "COMPLETE", interruptCause: prior.interruptCause };
-+  }
-+  return {
-+    status: "OPEN",
-+    interruptCause: prior.interruptCause ?? "AWAIT_PILOT",
-+  };
-+}
-+
- export function resolveCognitiveWorkTerminalStatus(input: {
-   suspended: boolean;
-   production: Pick<CognitiveProductionState, "status">;
+ - **date_local**: 2026-11-29 (Europe/Paris)
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts
-index 8a590c79..54a0283f 100644
+index 54a0283f..ddc9df7a 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts
-@@ -12,6 +12,7 @@ import {
-   accumulateResources,
-   checkpointCognitiveWork,
-   evaluateGlobalResourceEnvelope,
-+  getCognitiveWork,
-   heartbeatCognitiveWork,
-   openOrResumeCognitiveWork,
-   releaseCognitiveWorkLease,
-@@ -25,7 +26,10 @@ import {
-   type InvestigationState,
- } from "./investigation-state";
- import type { NoraTurnQualification } from "./semantic-qualification";
--import { resolveCognitiveWorkTerminalStatus } from "./cognitive-conductor-terminal";
-+import {
-+  resolveCognitiveWorkTerminalStatus,
-+  restoreWorkAfterTechnicalFailure,
-+} from "./cognitive-conductor-terminal";
-·
- /** Fingerprint of measurable progress — sources, conclusions, remaining work, questions. */
- function progressFingerprint(state: InvestigationState): string {
-@@ -59,6 +63,8 @@ export type ConductorSegmentResult = {
-   resourcesDelta: Partial<CognitiveResources>;
-   /** Semantic signal: more read-only work remains useful. */
-   continueWork: boolean;
-+  /** Provider or schema failure. Not an independent objective and not a success. */
-+  technicalFailure?: boolean;
-   production?: Partial<CognitiveProductionState>;
- };
-·
-@@ -107,6 +113,21 @@ export type ConductorRunResult = {
- export async function runCognitiveConductor(
-   input: ConductorRunInput,
- ): Promise<ConductorRunResult> {
-+  let priorStatus: string | null = null;
-+  let priorInterrupt: string | null = null;
-+  if (input.workId && input.forceNewWork !== true) {
-+    try {
-+      const existing = await getCognitiveWork({
-+        pilotId: input.pilotId,
-+        workId: input.workId,
-+      });
-+      priorStatus = existing.status;
-+      priorInterrupt = existing.interruptCause;
-+    } catch {
-+      priorStatus = null;
-+      priorInterrupt = null;
-+    }
-+  }
-   const opened = await openOrResumeCognitiveWork({
-     pilotId: input.pilotId,
-     preparationId: input.preparationId,
-@@ -128,6 +149,7 @@ export async function runCognitiveConductor(
-   let replyText = "";
+@@ -150,6 +150,7 @@ export async function runCognitiveConductor(
    let qualification: NoraTurnQualification | null = null;
    let suspended = false;
-+  let technicalFailure = false;
+   let technicalFailure = false;
++  let failedGenerationId: string | null = null;
    let suspendReason: string | null = null;
    let segmentsRun = 0;
 ·
-@@ -305,6 +327,13 @@ export async function runCognitiveConductor(
-       suspendReason = "RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION";
-     }
-·
+@@ -307,6 +308,13 @@ export async function runCognitiveConductor(
+       segmentCalls: 1,
+       durationMs: Date.now() - started,
+     });
 +    if (segment.technicalFailure) {
 +      technicalFailure = true;
++      failedGenerationId = segment.generationId ?? null;
 +      replyText = segment.replyText || replyText;
 +      qualification = segment.qualification ?? qualification;
 +      break;
 +    }
-+
+     investigation = evaluateContractReadiness(segment.investigation);
+     replyText = segment.replyText || replyText;
+     qualification = segment.qualification ?? qualification;
+@@ -327,13 +335,6 @@ export async function runCognitiveConductor(
+       suspendReason = "RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION";
+     }
+·
+-    if (segment.technicalFailure) {
+-      technicalFailure = true;
+-      replyText = segment.replyText || replyText;
+-      qualification = segment.qualification ?? qualification;
+-      break;
+-    }
+-
      const nextProgressKey = progressFingerprint(investigation);
      if (nextProgressKey === lastProgressKey && segment.continueWork) {
        stagnantSegments += 1;
-@@ -552,6 +581,38 @@ export async function runCognitiveConductor(
+@@ -587,6 +588,23 @@ export async function runCognitiveConductor(
+       interruptCause: priorInterrupt,
+       createdThisTurn: !opened.resumed,
      });
-   }
-·
-+  if (technicalFailure) {
-+    const restored = restoreWorkAfterTechnicalFailure({
-+      status: priorStatus,
-+      interruptCause: priorInterrupt,
-+      createdThisTurn: !opened.resumed,
-+    });
-+    await releaseCognitiveWorkLease({
++    // Persist engaged resources on the existing checkpoint path.
++    // The business state stays the last validated one: the failed qualification is not capitalised.
++    work = await checkpointCognitiveWork({
++      pilotId: input.pilotId,
 +      workId: work.id,
 +      ownerToken,
-+      status: restored.status,
++      expectedRevision: revision,
++      cause: "TECHNICAL_FAILURE_RESOURCES",
++      state: work.state,
++      resources,
++      production: work.production,
++      status: "RUNNING",
 +      interruptCause: restored.interruptCause,
++      turnCommandId: input.turnCommandId,
++      generationId: failedGenerationId,
 +    });
-+    return {
-+      work: {
-+        ...work,
-+        status: restored.status,
-+        interruptCause: restored.interruptCause,
-+        ownerToken: null,
-+        leaseUntil: null,
-+      },
-+      ownerToken,
-+      resumed: opened.resumed,
-+      segmentsRun,
-+      replyText,
-+      qualification,
-+      investigation: work.state,
-+      suspended: false,
-+      suspendReason: null,
-+      production,
-+    };
-+  }
-+
-   const {
-     status: terminalStatus,
-     awaitPilot,
++    revision = work.revision;
+     await releaseCognitiveWorkLease({
+       workId: work.id,
+       ownerToken,
+@@ -600,6 +618,9 @@ export async function runCognitiveConductor(
+         interruptCause: restored.interruptCause,
+         ownerToken: null,
+         leaseUntil: null,
++        resources,
++        production: work.production,
++        state: work.state,
+       },
+       ownerToken,
+       resumed: opened.resumed,
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-index d27d7b70..3252d67a 100644
+index 3252d67a..b161909c 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-@@ -31,7 +31,9 @@ import {
-   attachConfiguredLiveCampaignFromEnv,
-   bindProviderContinuityContext,
-   ensureFrontierOpenAIClientInstalled,
-+  getHttpAttemptsSnapshot,
-   runWithProviderEmissionStoreAsync,
-+  summarizeFailedEmissionUsage,
- } from "./provider-emission-frontier";
- import {
-   planProviderContinuity,
-@@ -42,11 +44,14 @@ import {
- import { recordNoraProviderUsageWithHttpCorrelation } from "./usage-accounting";
- import {
-   NoraTurnQualificationAgentSchema,
-+  inspectLiveStructuredOutput,
-   NoraTurnQualificationLiveOutputSchema,
-   NoraTurnQualificationSchema,
-+  prepareLiveStructuredOutput,
-   unavailableQualification,
-   validateNoraTurnQualification,
-   type NoraTurnQualification,
-+  type StructuredOutputInspection,
- } from "./semantic-qualification";
-·
- export type NoraGenerateInput = {
-@@ -890,6 +895,76 @@ function buildPrompt(input: NoraGenerateInput, policy: CognitivePolicy): string
-   return parts.join("\n");
- }
-·
-+/** Agents SDK replaces every final-output failure with this sentence when model data is redacted. */
-+export const SDK_REDACTED_FINAL_OUTPUT_MESSAGE =
-+  "Invalid output type: final assistant output did not match the expected schema.";
-+
-+export type LiveStructuredOutputCapture = StructuredOutputInspection & {
-+  sdkRedacted: boolean;
-+  recoveredLocallyValid: boolean;
-+};
-+
-+/**
-+ * Keep the canonical Zod object as outputType. Capture the field path before
-+ * the SDK discards it, and apply the existing non-string title detach first.
-+ * A locally valid qualification is returned instead of the redacted failure.
-+ * An invalid qualification is still rejected. No provider retry.
-+ */
-+export function bindLiveStructuredOutputGuard(agent: {
-+  processFinalOutput?: (output: string) => unknown;
-+}): LiveStructuredOutputCapture {
-+  const capture: LiveStructuredOutputCapture = {
-+    jsonValid: true,
-+    locallyValid: true,
-+    path: null,
-+    rule: null,
-+    detachedTitle: false,
-+    sdkRedacted: false,
-+    recoveredLocallyValid: false,
-+  };
-+  if (typeof agent.processFinalOutput !== "function") return capture;
-+  const original = agent.processFinalOutput.bind(agent);
-+  agent.processFinalOutput = (output: string) => {
-+    const inspection = inspectLiveStructuredOutput(output);
-+    capture.jsonValid = inspection.jsonValid;
-+    capture.locallyValid = inspection.locallyValid;
-+    capture.path = inspection.path;
-+    capture.rule = inspection.rule;
-+    capture.detachedTitle = inspection.detachedTitle;
-+    let prepared = output;
-+    if (inspection.jsonValid && inspection.detachedTitle) {
-+      try {
-+        const parsed = JSON.parse(output) as unknown;
-+        prepared = JSON.stringify(prepareLiveStructuredOutput(parsed).value);
-+      } catch {
-+        prepared = output;
-+      }
-+    }
-+    try {
-+      return original(prepared);
-+    } catch (error) {
-+      const message = error instanceof Error ? error.message : "";
-+      capture.sdkRedacted = message.includes(SDK_REDACTED_FINAL_OUTPUT_MESSAGE);
-+      if (inspection.locallyValid && inspection.jsonValid) {
-+        let parsed: unknown;
-+        try {
-+          parsed = JSON.parse(prepared);
-+        } catch {
-+          throw error;
-+        }
-+        const business = validateNoraTurnQualification(parsed);
-+        if (business.ok) {
-+          capture.recoveredLocallyValid = true;
-+          capture.rule = "sdk_rejected_locally_valid";
-+          return business.value;
-+        }
-+      }
-+      throw error;
-+    }
-+  };
-+  return capture;
-+}
-+
- async function configureSdkTracingSafe(): Promise<void> {
-   // Macro-lot 1: local filtered processors (or OFF). Never leave default exporters
-   // that could print model/tool payloads; never register a remote OpenAI exporter.
-@@ -1216,6 +1291,7 @@ async function runLiveWithToolsInner(
-     "10. Expliquer l'appréciation (preparationAssessmentExplanation) — jamais un GO de création.",
-   ].join("\n");
-·
-+  let structuredCapture: LiveStructuredOutputCapture | null = null;
-   const agent = new Agent({
-     name: "Nora",
-     instructions: QUALIFICATION_INSTRUCTIONS,
-@@ -1232,6 +1308,7 @@ async function runLiveWithToolsInner(
-       ? NoraTurnQualificationLiveOutputSchema
-       : NoraTurnQualificationAgentSchema,
-   });
-+  structuredCapture = bindLiveStructuredOutputGuard(agent);
-·
-   const prompt = buildPrompt(input, policy);
-   const maxTurns = maxTurnsForPolicy(policy);
-@@ -1289,8 +1366,8 @@ async function runLiveWithToolsInner(
-     }
-     const attemptId = admission.attemptId;
-     // Structured qualification never surfaces provisional JSON to the Pilote (A3).
--    // Non-stream avoids Agents SDK stream_drain REDACTED schema failures (fp d57214)
--    // observed on tool-heavy investigation turns (CampusNova 2026-11-19).
-+    // Non-stream did not remove fingerprint d57214 (CampusNova 2026-11-19 and
-+    // AtelierFlux 2026-11-29). That sentence is the SDK redaction constant.
-     streamingAttempted = true;
-     emitObs({
-       event_name: "d3.nora.provider_attempt",
-@@ -1447,11 +1524,21 @@ async function runLiveWithToolsInner(
-     } catch (streamErr) {
-       const cat = categorizeProviderError(streamErr);
-       streamingNotes = cat.category;
-+      if (
-+        structuredCapture &&
-+        streamErr instanceof Error &&
-+        streamErr.message.includes(SDK_REDACTED_FINAL_OUTPUT_MESSAGE)
-+      ) {
-+        structuredCapture.sdkRedacted = true;
-+      }
+@@ -1534,9 +1534,8 @@ async function runLiveWithToolsInner(
        // Once run() was invoked, contact is at best UNCERTAIN — message text is NOT proof of non-send.
--      // No automatic second run() after any exception from the first invocation.
-+      // A committed HTTP attempt is proof of emission. No automatic second run().
-+      const failedEmission = summarizeFailedEmissionUsage(getHttpAttemptsSnapshot());
-       const contact: "YES" | "NO" | "UNCERTAIN" = streamingDelivered
-         ? "YES"
--        : "UNCERTAIN";
-+        : failedEmission.emitted
-+          ? "YES"
-+          : "UNCERTAIN";
+       // A committed HTTP attempt is proof of emission. No automatic second run().
+       const failedEmission = summarizeFailedEmissionUsage(getHttpAttemptsSnapshot());
+-      const contact: "YES" | "NO" | "UNCERTAIN" = streamingDelivered
+-        ? "YES"
+-        : failedEmission.emitted
++      const contact: "YES" | "NO" | "UNCERTAIN" =
++        streamingDelivered || failedEmission.contact === "COMMITTED"
+           ? "YES"
+           : "UNCERTAIN";
        providerContacted = contact;
-       attempts.push({
-         attemptId,
-@@ -1502,13 +1589,95 @@ async function runLiveWithToolsInner(
-           streaming_delivered: diag.streaming_delivered,
-           cause_depth: diag.cause_depth,
-           tool_calls_observed: diag.tool_calls_observed,
--          zod_issue_path: diag.zod_issue_path,
--          validation_rule_hint: diag.validation_rule_hint,
-+          zod_issue_path: diag.zod_issue_path ?? structuredCapture?.path ?? null,
-+          validation_rule_hint:
-+            diag.validation_rule_hint ??
-+            (structuredCapture?.sdkRedacted
-+              ? structuredCapture.rule
-+                ? `sdk_redacted:${structuredCapture.rule}`
-+                : "sdk_redacted_detail_unavailable"
-+              : structuredCapture?.rule ?? null),
-           msg_fingerprint: diag.msg_fingerprint,
-           live_output_schema: "plain_omit_visual",
-         },
-       });
-·
-+      if (failedEmission.emitted) {
-+        const measured = failedEmission.measured;
-+        providerUsage = measured
-+          ? extractProviderUsageFromRunResult({
-+              usage: {
-+                inputTokens: measured.inputTokens,
-+                outputTokens: measured.outputTokens,
-+                totalTokens: measured.totalTokens,
-+                requests: measured.providerRequests,
-+                inputTokensDetails:
-+                  measured.cachedInputTokens == null
-+                    ? undefined
-+                    : { cachedTokens: measured.cachedInputTokens },
-+                outputTokensDetails:
-+                  measured.reasoningTokens == null
-+                    ? undefined
-+                    : { reasoningTokens: measured.reasoningTokens },
-+              },
-+            })
-+          : extractProviderUsageFromRunResult(null);
-+        const usageIdentity = input.usageIdentity;
-+        void recordNoraProviderUsageWithHttpCorrelation({
-+          runResult: measured
-+            ? {
-+                usage: {
-+                  inputTokens: measured.inputTokens,
-+                  outputTokens: measured.outputTokens,
-+                  totalTokens: measured.totalTokens,
-+                  requests: measured.providerRequests,
-+                  inputTokensDetails:
-+                    measured.cachedInputTokens == null
-+                      ? undefined
-+                      : { cachedTokens: measured.cachedInputTokens },
-+                  outputTokensDetails:
-+                    measured.reasoningTokens == null
-+                      ? undefined
-+                      : { reasoningTokens: measured.reasoningTokens },
-+                },
-+              }
-+            : null,
-+          status: cat.interrupted ? "interrupted" : "uncertain",
-+          operation: "nora.generate_reply",
-+          attemptId,
-+          generationId,
-+          cognitiveWorkId: input.cognitiveWorkId ?? null,
-+          segmentIndex: input.segmentIndex ?? null,
-+          conversationId:
-+            usageIdentity?.conversationId ??
-+            input.toolScope?.activityContext?.conversationId ??
-+            null,
-+          turnId:
-+            usageIdentity?.turnId ??
-+            input.toolScope?.activityContext?.turnCommandId ??
-+            null,
-+          projectId: usageIdentity?.projectId ?? input.toolScope?.projectId ?? null,
-+          preparationId:
-+            usageIdentity?.preparationId ?? input.toolScope?.preparationId ?? null,
-+          ownerPilotId:
-+            usageIdentity?.ownerPilotId ??
-+            input.toolScope?.pilotId ??
-+            input.toolScope?.activityContext?.ownerPilotId ??
-+            null,
-+          modelRequested: policy.modelRequested,
-+          effortRequested: policy.effortRequested,
-+          modelApplied: "UNVERIFIED",
-+          effortApplied: "UNVERIFIED",
-+          errorCategory: cat.category,
-+          callOrdinal: 0,
-+          correlationLimits: measured
-+            ? ["FAILED_EMISSION_USAGE_MEASURED"]
-+            : ["FAILED_EMISSION_USAGE_UNKNOWN"],
-+        }).catch(() => {
-+          /* persistence failure must not hide the cognitive failure */
-+        });
-+      }
-+
-       const toolsOnErr = policy.budgets.maxD4ToolCalls - initialBudget.remainingCalls;
-       const sourcesOnErr = sourceJournal.entries.slice();
-       const consulted = sourcesOnErr.filter(
-@@ -1628,6 +1797,7 @@ async function runLiveWithToolsInner(
-         toolCallsObserved: toolsOnErr,
-         d4CharsReturned: policy.budgets.maxD4CharsReturned - initialBudget.remainingChars,
-         observedToolSources: sourcesOnErr,
-+        usage: providerUsage,
-         qualification: unavailableQualification(cat.category),
-       };
-     }
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts b/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
-index ff2b902a..ef357ed0 100644
+index ef357ed0..a2b1ab9a 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
-@@ -131,6 +131,8 @@ export type CampaignEnvelope = {
-·
- export type InputBoundKind = "native" | "demonstrable" | "estimate" | null;
-·
-+export type HttpUsageState = "NOT_PARSED" | "MEASURED" | "ABSENT";
-+
- export type HttpAttemptRecord = {
-   attemptId: string;
-   campaignId: string | null;
-@@ -143,8 +145,36 @@ export type HttpAttemptRecord = {
-   urlHost: string;
-   modelHint: string | null;
-   createdAtMs: number;
-+  usageState: HttpUsageState;
-+  measuredInputTokens: number | null;
-+  measuredOutputTokens: number | null;
-+  measuredTotalTokens: number | null;
-+  measuredCachedInputTokens: number | null;
-+  measuredReasoningTokens: number | null;
-+  providerResponseId: string | null;
+@@ -1171,8 +1171,12 @@ export type HttpAttemptSnapshot = {
+   providerResponseId: string | null;
  };
 ·
-+function unsetMeasuredUsage(): Pick<
-+  HttpAttemptRecord,
-+  | "usageState"
-+  | "measuredInputTokens"
-+  | "measuredOutputTokens"
-+  | "measuredTotalTokens"
-+  | "measuredCachedInputTokens"
-+  | "measuredReasoningTokens"
-+  | "providerResponseId"
-+> {
-+  return {
-+    usageState: "NOT_PARSED",
-+    measuredInputTokens: null,
-+    measuredOutputTokens: null,
-+    measuredTotalTokens: null,
-+    measuredCachedInputTokens: null,
-+    measuredReasoningTokens: null,
-+    providerResponseId: null,
-+  };
-+}
++export type FailedEmissionContact = "COMMITTED" | "UNCERTAIN" | "NONE";
 +
- export type EmissionReservation =
-   | {
-       ok: true;
-@@ -1128,11 +1158,99 @@ export function injectMaxToolCallsForHostedCampaign(
- export type HttpAttemptSnapshot = {
-   attemptId: string;
-   state: HttpAttemptState;
-+  kind: EmissionAttemptKind;
-   campaignId: string | null;
-   modelHint: string | null;
-   urlHost: string;
-+  usageState: HttpUsageState;
-+  measuredInputTokens: number | null;
-+  measuredOutputTokens: number | null;
-+  measuredTotalTokens: number | null;
-+  measuredCachedInputTokens: number | null;
-+  measuredReasoningTokens: number | null;
-+  providerResponseId: string | null;
- };
-·
-+export type FailedEmissionUsage = {
-+  emitted: boolean;
-+  measured: {
-+    inputTokens: number;
-+    outputTokens: number;
-+    totalTokens: number;
-+    cachedInputTokens: number | null;
-+    reasoningTokens: number | null;
-+    providerRequests: number;
-+  } | null;
-+};
-+
-+function rememberResponseUsage(
-+  attemptId: string,
-+  native: ReturnType<typeof extractResponseNativeUsage>,
-+): void {
-+  const rec = store().attempts.get(attemptId);
-+  if (!rec) return;
-+  rec.providerResponseId = native.responseId;
-+  rec.measuredInputTokens = native.inputTokens;
-+  rec.measuredOutputTokens = native.outputTokens;
-+  rec.measuredTotalTokens = native.totalTokens;
-+  rec.measuredCachedInputTokens = native.cachedInputTokens;
-+  rec.measuredReasoningTokens = native.reasoningTokens;
-+  rec.usageState =
-+    native.inputTokens != null && native.outputTokens != null ? "MEASURED" : "ABSENT";
-+}
-+
-+/**
-+ * Sum native measurements only when every generation attempt was measured.
-+ * A missing figure stays unknown. Reserved estimates are not observations.
-+ * Input-token-count calls are not generation consumption.
-+ */
-+export function summarizeFailedEmissionUsage(
-+  attempts: HttpAttemptSnapshot[],
-+): FailedEmissionUsage {
-+  const generation = attempts.filter(
-+    (attempt) =>
-+      attempt.kind !== "http.input_tokens_count" &&
-+      (attempt.state === "COMMITTED" || attempt.state === "UNCERTAIN"),
-+  );
-+  if (generation.length === 0) return { emitted: false, measured: null };
-+  const complete = generation.every(
-+    (attempt) =>
-+      attempt.usageState === "MEASURED" &&
-+      attempt.measuredInputTokens != null &&
-+      attempt.measuredOutputTokens != null,
-+  );
-+  if (!complete) return { emitted: true, measured: null };
-+  let inputTokens = 0;
-+  let outputTokens = 0;
-+  let totalTokens = 0;
-+  let cachedInputTokens = 0;
-+  let reasoningTokens = 0;
-+  let cachedKnown = true;
-+  let reasoningKnown = true;
-+  for (const attempt of generation) {
-+    inputTokens += attempt.measuredInputTokens ?? 0;
-+    outputTokens += attempt.measuredOutputTokens ?? 0;
-+    totalTokens +=
-+      attempt.measuredTotalTokens ??
-+      (attempt.measuredInputTokens ?? 0) + (attempt.measuredOutputTokens ?? 0);
-+    if (attempt.measuredCachedInputTokens == null) cachedKnown = false;
-+    else cachedInputTokens += attempt.measuredCachedInputTokens;
-+    if (attempt.measuredReasoningTokens == null) reasoningKnown = false;
-+    else reasoningTokens += attempt.measuredReasoningTokens;
-+  }
-+  return {
-+    emitted: true,
-+    measured: {
-+      inputTokens,
-+      outputTokens,
-+      totalTokens,
-+      cachedInputTokens: cachedKnown ? cachedInputTokens : null,
-+      reasoningTokens: reasoningKnown ? reasoningTokens : null,
-+      providerRequests: generation.length,
-+    },
-+  };
-+}
-+
- /** Read-only ALS view of HTTP attempts that reached commit or uncertain (no bodies). */
- export function getHttpAttemptsSnapshot(): HttpAttemptSnapshot[] {
-   const s = getFrontierAlsStore();
-@@ -1143,9 +1261,17 @@ export function getHttpAttemptsSnapshot(): HttpAttemptSnapshot[] {
-     out.push({
-       attemptId: rec.attemptId,
-       state: rec.state,
-+      kind: rec.kind,
-       campaignId: rec.campaignId,
-       modelHint: rec.modelHint,
-       urlHost: rec.urlHost,
-+      usageState: rec.usageState,
-+      measuredInputTokens: rec.measuredInputTokens,
-+      measuredOutputTokens: rec.measuredOutputTokens,
-+      measuredTotalTokens: rec.measuredTotalTokens,
-+      measuredCachedInputTokens: rec.measuredCachedInputTokens,
-+      measuredReasoningTokens: rec.measuredReasoningTokens,
-+      providerResponseId: rec.providerResponseId,
-     });
+ export type FailedEmissionUsage = {
+   emitted: boolean;
++  /** COMMITTED is confirmed provider contact. UNCERTAIN is not promoted to confirmed. */
++  contact: FailedEmissionContact;
+   measured: {
+     inputTokens: number;
+     outputTokens: number;
+@@ -1212,14 +1216,19 @@ export function summarizeFailedEmissionUsage(
+       attempt.kind !== "http.input_tokens_count" &&
+       (attempt.state === "COMMITTED" || attempt.state === "UNCERTAIN"),
+   );
+-  if (generation.length === 0) return { emitted: false, measured: null };
++  if (generation.length === 0) return { emitted: false, contact: "NONE", measured: null };
++  const contact: FailedEmissionContact = generation.every(
++    (attempt) => attempt.state === "COMMITTED",
++  )
++    ? "COMMITTED"
++    : "UNCERTAIN";
+   const complete = generation.every(
+     (attempt) =>
+       attempt.usageState === "MEASURED" &&
+       attempt.measuredInputTokens != null &&
+       attempt.measuredOutputTokens != null,
+   );
+-  if (!complete) return { emitted: true, measured: null };
++  if (!complete) return { emitted: true, contact, measured: null };
+   let inputTokens = 0;
+   let outputTokens = 0;
+   let totalTokens = 0;
+@@ -1240,6 +1249,7 @@ export function summarizeFailedEmissionUsage(
    }
-   return out;
-@@ -1395,6 +1521,7 @@ export function reserveHttpEmission(input: {
-       urlHost: safeHost(input.url),
-       modelHint: model || null,
-       createdAtMs: Date.now(),
-+      ...unsetMeasuredUsage(),
-     });
-     return {
-       ok: true,
-@@ -1454,6 +1581,7 @@ export function reserveHttpEmission(input: {
-       urlHost: safeHost(input.url),
-       modelHint: model || null,
-       createdAtMs: Date.now(),
-+      ...unsetMeasuredUsage(),
-     });
-     return {
-       ok: true,
-@@ -1686,6 +1814,7 @@ export function reserveHttpEmission(input: {
-     urlHost: safeHost(input.url),
-     modelHint: model || null,
-     createdAtMs: Date.now(),
-+    ...unsetMeasuredUsage(),
-   });
-·
    return {
-@@ -2306,6 +2435,7 @@ export function createFrontierAwareFetch(
-             responseId = native.responseId;
-             measuredInputTokens = native.inputTokens;
-             measuredOutputTokens = native.outputTokens;
-+            rememberResponseUsage(reservation.attemptId, native);
-             const reconciled = reconcileHostedSearchUsage({
-               reservedMaxToolCalls: hostedSearchDelta,
-               observed: native.hostedWebSearch,
-@@ -2364,6 +2494,7 @@ export function createFrontierAwareFetch(
-         try {
-           const parsed = (await res.clone().json()) as unknown;
-           const native = extractResponseNativeUsage(parsed);
-+          rememberResponseUsage(reservation.attemptId, native);
-           if (native.inputTokens != null) measuredInputTokens = native.inputTokens;
-           if (native.outputTokens != null) measuredOutputTokens = native.outputTokens;
-           // Embeddings often expose usage.total_tokens only.
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts b/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
-index 562f533c..244de644 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
-@@ -71,6 +71,11 @@ export type NoraCognitiveTurnInput = NoraGenerateInput & {
-   objective?: string;
-   expectedOutcome?: string;
-   maxSegmentsThisInvocation?: number;
-+  /**
-+   * Test seam. Production callers leave this unset and use generateNoraReply.
-+   * It must not be wired from an HTTP route.
-+   */
-+  generateReply?: (input: NoraGenerateInput) => Promise<NoraGenerateResult>;
- };
-·
- export type NoraCognitiveTurnResult = NoraGenerateResult & {
-@@ -476,6 +481,26 @@ export function inventoryResolvedCount(investigation: InvestigationState): numbe
-  * Incomplete coverage must NOT cancel legitimate AWAIT_PILOT / SUSPEND / COMPLETE.
-  * No scenario-specific thresholds (removed examined≥50 near-complete exception).
-  */
-+/** A missing provider qualification is not a semantic relation. */
-+export function isTechnicalQualificationFailure(reply: {
-+  status: string;
-+  qualification?: { status?: string } | null;
-+}): boolean {
-+  if (reply.status === "COMPLETE") return false;
-+  const qualificationStatus = reply.qualification?.status;
-+  if (
-+    qualificationStatus === "QUALIFIED" ||
-+    qualificationStatus === "NEEDS_CLARIFICATION"
-+  ) {
-+    return false;
-+  }
-+  return (
-+    reply.status === "UNKNOWN" ||
-+    reply.status === "INTERRUPTED" ||
-+    reply.status === "FAILED"
-+  );
-+}
-+
- export function semanticContinueWork(
-   qualification: NoraTurnQualification | null,
-   investigation: InvestigationState,
-@@ -989,6 +1014,7 @@ export async function runNoraCognitiveTurn(
-   input: NoraCognitiveTurnInput,
- ): Promise<NoraCognitiveTurnResult> {
-   const segmentBox: { reply: NoraGenerateResult | null } = { reply: null };
-+  const generate = input.generateReply ?? generateNoraReply;
-·
-   // C19: expose candidate works so Nora can emit cognitiveWorkRelation / proposed id.
-   const candidates = await listCognitiveWorksForPreparation({
-@@ -1016,7 +1042,7 @@ export async function runNoraCognitiveTurn(
-     const probePolicy =
-       input.policyOverride ??
-       buildCognitivePolicy(input.userText, undefined, { profileHint: "analyse" });
--    probeReply = await generateNoraReply({
-+    probeReply = await generate({
-       userText: input.userText,
-       contextSnippets: [...input.contextSnippets, candidateSnippet, "attachment=PENDING_SEMANTIC"],
-       knowledgeSnippets: input.knowledgeSnippets,
-@@ -1035,6 +1061,21 @@ export async function runNoraCognitiveTurn(
-       },
-     });
-     segmentBox.reply = probeReply;
-+    if (isTechnicalQualificationFailure(probeReply)) {
-+      return {
-+        ...probeReply,
-+        conductor: {
-+          workId: "",
-+          revision: 0,
-+          segmentsRun: 0,
-+          resumed: false,
-+          suspended: false,
-+          suspendReason: null,
-+          investigation: createEmptyInvestigation(input.userText),
-+          production: { kind: "REPLY", status: "FAILED", parts: [] },
-+        },
-+      };
-+    }
-     attachment = await resolveCognitiveWorkAttachment({
-       pilotId: input.pilotId,
-       preparationId: input.preparationId,
-@@ -1558,7 +1599,7 @@ export async function runNoraCognitiveTurn(
-           useContinuation,
-           hasPriorAcquis,
-         });
--        reply = await generateNoraReply({
-+        reply = await generate({
-           userText: !useContinuation
-               ? input.userText
-               : `${input.userText}${continuationHint}`,
-@@ -1659,11 +1700,10 @@ export async function runNoraCognitiveTurn(
-       // Stamp filiation on investigation for READY/DRAFT consumers.
-       investigation.cognitiveWorkId = work.id;
-       investigation.cognitiveRevision = work.revision;
--      const continueWork = semanticContinueWork(
--        reply.qualification,
--        investigation,
--        reply,
--      );
-+      const technicalFailure = isTechnicalQualificationFailure(reply);
-+      const continueWork =
-+        !technicalFailure &&
-+        semanticContinueWork(reply.qualification, investigation, reply);
-       const usage = usageFromReply(reply);
-       const production = documentProductionFromReply(
-         work,
-@@ -1677,6 +1717,7 @@ export async function runNoraCognitiveTurn(
-         investigation,
-         generationId: reply.generationId,
-         continueWork,
-+        technicalFailure,
-         resourcesDelta: {
-           inputTokens: usage.inputTokens,
-           outputTokens: usage.outputTokens,
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts b/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
-index 43f77c9d..7743ab75 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
-@@ -478,12 +478,78 @@ const PILOTAGE_CAPS = new Set<StudioCapabilityId>([
-·
- /** A bad title suggestion must not fail an otherwise valid qualification. */
- export function detachUnusablePreparationTitle(raw: unknown): unknown {
--  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return raw;
-+  return prepareLiveStructuredOutput(raw).value;
-+}
-+
-+/**
-+ * Apply the existing title contract before Agents SDK validation.
-+ * A non-string suggestedPreparationTitle is dropped. The rest of the object
-+ * is left untouched. This is not a schema relaxation.
-+ */
-+export function prepareLiveStructuredOutput(raw: unknown): {
-+  value: unknown;
-+  detachedTitle: boolean;
-+} {
-+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-+    return { value: raw, detachedTitle: false };
-+  }
-   const record = { ...(raw as Record<string, unknown>) };
--  if (record.suggestedPreparationTitle !== undefined && typeof record.suggestedPreparationTitle !== "string") {
-+  const title = record.suggestedPreparationTitle;
-+  if (title !== undefined && typeof title !== "string") {
-     delete record.suggestedPreparationTitle;
-+    return { value: record, detachedTitle: true };
-+  }
-+  return { value: raw, detachedTitle: false };
-+}
-+
-+const STRUCTURED_PATH = /^[A-Za-z0-9_.\[\]]{1,160}$/;
-+const STRUCTURED_RULE = /^[a-z0-9_]{1,40}$/;
-+
-+export type StructuredOutputInspection = {
-+  jsonValid: boolean;
-+  locallyValid: boolean;
-+  path: string | null;
-+  rule: string | null;
-+  detachedTitle: boolean;
-+};
-+
-+/** Structural rejection only — never the model payload or issue message. */
-+export function inspectLiveStructuredOutput(text: string): StructuredOutputInspection {
-+  let parsed: unknown;
-+  try {
-+    parsed = JSON.parse(text);
-+  } catch {
-+    return {
-+      jsonValid: false,
-+      locallyValid: false,
-+      path: null,
-+      rule: "json_parse",
-+      detachedTitle: false,
-+    };
-+  }
-+  const prepared = prepareLiveStructuredOutput(parsed);
-+  const local = NoraTurnQualificationLiveOutputSchema.safeParse(prepared.value);
-+  if (local.success) {
-+    return {
-+      jsonValid: true,
-+      locallyValid: true,
-+      path: null,
-+      rule: null,
-+      detachedTitle: prepared.detachedTitle,
-+    };
-   }
--  return record;
-+  const issue = local.error.issues[0];
-+  const joined = (issue?.path ?? []).map((part) => String(part)).join(".");
-+  const path = joined && STRUCTURED_PATH.test(joined) ? joined : "(root)";
-+  const code = issue?.code ?? "schema";
-+  const rule = STRUCTURED_RULE.test(code) ? code : "schema";
-+  return {
-+    jsonValid: true,
-+    locallyValid: false,
-+    path,
-+    rule,
-+    detachedTitle: prepared.detachedTitle,
-+  };
- }
-·
- export function validateNoraTurnQualification(raw: unknown): QualificationValidation {
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/service.ts b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-index 9fa6b6a4..233bf8e3 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-@@ -1804,7 +1804,14 @@ export async function postUserMessageAndNora(
-           }
-         : null;
-       try {
--        const { appendActivityEvent } = await import("./activity-projection");
-+        const { appendActivityEvent, terminalObjectiveActivity } = await import(
-+          "./activity-projection"
-+        );
-+        const objectiveTerminal = terminalObjectiveActivity({
-+          replyStatus: reply.status,
-+          suspended: turn.conductor.suspended,
-+          suspendReason: turn.conductor.suspendReason,
-+        });
-         // Close provisional objective — do not announce a redundant « réponse disponible ».
-         await appendActivityEvent({
-           conversationId: reserved.conversationId,
-@@ -1812,11 +1819,9 @@ export async function postUserMessageAndNora(
-           ownerPilotId: pilotId,
-           generationId: reply.generationId ?? null,
-           phase: "nora.objective",
--          nature: turn.conductor.suspended ? "UNCERTAIN" : "COMPLETED",
--          status: turn.conductor.suspended ? "LIMITED" : "COMPLETED",
--          summary: turn.conductor.suspended
--            ? `Travail cognitif suspendu (${turn.conductor.suspendReason ?? "LIMIT"})`
--            : "Orientation du travail terminée",
-+          nature: objectiveTerminal.nature,
-+          status: objectiveTerminal.status,
-+          summary: objectiveTerminal.summary,
-           ownerToken: reserved.ownerToken,
-         });
-       } catch {
+     emitted: true,
++    contact,
+     measured: {
+       inputTokens,
+       outputTokens,
 diff --git a/projects/sfia-studio-next/web/tests/integration/ml5-cognitive-failure-continuity.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/ml5-cognitive-failure-continuity.pg.test.ts
-new file mode 100644
-index 00000000..66ebe3f5
---- /dev/null
+index 66ebe3f5..228e59c4 100644
+--- a/projects/sfia-studio-next/web/tests/integration/ml5-cognitive-failure-continuity.pg.test.ts
 +++ b/projects/sfia-studio-next/web/tests/integration/ml5-cognitive-failure-continuity.pg.test.ts
-@@ -0,0 +1,200 @@
-+/**
-+ * Anomaly 04 — a technical qualification failure must not create or complete a work.
-+ * PostgreSQL is the isolated e2e database. No provider call.
-+ */
-+import { describe, expect, it } from "vitest";
-+import { eq } from "drizzle-orm";
-+import { db } from "@/db/client";
-+import { pilots, preparations } from "@/db/schema";
-+import { newId } from "@/lib/ids";
-+import { buildCognitivePolicy } from "@/domains/conversation/cognitive-policy";
-+import {
-+  checkpointCognitiveWork,
-+  getCognitiveWork,
-+  listCognitiveWorksForPreparation,
-+  openOrResumeCognitiveWork,
-+  releaseCognitiveWorkLease,
-+} from "@/domains/conversation/cognitive-work";
-+import { runCognitiveConductor } from "@/domains/conversation/cognitive-conductor";
-+import {
-+  isTechnicalQualificationFailure,
-+  runNoraCognitiveTurn,
-+} from "@/domains/conversation/run-nora-cognitive-turn";
-+import { unavailableQualification } from "@/domains/conversation/semantic-qualification";
-+import type { NoraGenerateResult } from "@/domains/conversation/nora-adapter";
-+import {
-+  createEmptyInvestigation,
-+  evaluateContractReadiness,
-+} from "@/domains/conversation/investigation-state";
+@@ -10,11 +10,13 @@ import { newId } from "@/lib/ids";
+ import { buildCognitivePolicy } from "@/domains/conversation/cognitive-policy";
+ import {
+   checkpointCognitiveWork,
++  evaluateGlobalResourceEnvelope,
+   getCognitiveWork,
+   listCognitiveWorksForPreparation,
+   openOrResumeCognitiveWork,
+   releaseCognitiveWorkLease,
+ } from "@/domains/conversation/cognitive-work";
++import { cognitiveWorkCheckpoints } from "@/db/schema";
+ import { runCognitiveConductor } from "@/domains/conversation/cognitive-conductor";
+ import {
+   isTechnicalQualificationFailure,
+@@ -151,7 +153,8 @@ describe.skipIf(!dockerOk())("cognitive failure leaves the open work intact", ()
+     expect(afterClaim.ownerToken).toBeNull();
+     expect(afterClaim.objective).toBe("Cadrage de l'atelier");
+     expect(afterClaim.state.conclusions).toEqual(["règle d'attente conservée"]);
+-    expect(afterClaim.revision).toBe(before.revision + 1);
++    expect(afterClaim.revision).toBe(before.revision + 2);
++    expect(afterClaim.resources.segmentCalls).toBe((before.resources.segmentCalls ?? 0) + 1);
+·
+     const resumed = await runNoraCognitiveTurn({
+       pilotId: pilot.id,
+@@ -197,4 +200,217 @@ describe.skipIf(!dockerOk())("cognitive failure leaves the open work intact", ()
+     expect(finalList.map((work) => work.id)).toEqual([opened.work.id]);
+     expect(checkpointed.id).toBe(opened.work.id);
+   });
 +
-+const dockerOk = () =>
-+  Boolean(process.env.DATABASE_URL?.includes("5433")) &&
-+  Boolean(process.env.DATABASE_URL?.includes("sfia_next_e2e"));
-+
-+function failureReply(): NoraGenerateResult {
-+  const policy = buildCognitivePolicy("cadrage");
-+  return {
-+    generationId: `gen_${newId("fail")}`,
-+    mode: "deterministic-fixture",
-+    status: "UNKNOWN",
-+    content:
-+      "Je n’ai pas pu terminer cette réponse et aucun acquis de lecture n’a été consolidé.",
-+    policy,
-+    modelRequested: policy.modelRequested,
-+    modelApplied: null,
-+    effortRequested: policy.effortRequested,
-+    effortApplied: null,
-+    attempts: [],
-+    toolCallsObserved: 2,
-+    d4CharsReturned: 0,
-+    qualification: unavailableQualification("PROVIDER_SCHEMA_OR_OUTPUT"),
-+  };
-+}
-+
-+describe.skipIf(!dockerOk())("cognitive failure leaves the open work intact", () => {
-+  it("rejects two failures, then resumes the same work", async () => {
++  it("keeps prior resources and acquis when a later segment fails", async () => {
 +    expect(process.env.DATABASE_URL).toMatch(/\/sfia_next_e2e(?:\?|$)/);
 +    const pilot = (
 +      await db.select().from(pilots).where(eq(pilots.githubUserId, "dev-github-a")).limit(1)
@@ -1191,26 +403,32 @@ index 00000000..66ebe3f5
 +    await db.insert(preparations).values({
 +      id: prepId,
 +      ownerPilotId: pilot.id,
-+      previewName: "Anomaly 04 continuity",
++      previewName: "Resource continuity",
 +      status: "OPEN",
 +    });
 +    const opened = await openOrResumeCognitiveWork({
 +      pilotId: pilot.id,
 +      preparationId: prepId,
-+      objective: "Cadrage de l'atelier",
++      objective: "Conserver les ressources",
 +      forceNew: true,
 +    });
 +    const state = evaluateContractReadiness({
-+      ...createEmptyInvestigation("Cadrage de l'atelier"),
-+      conclusions: ["règle d'attente conservée"],
++      ...createEmptyInvestigation("Conserver les ressources"),
++      conclusions: ["acquis déjà validé"],
 +    });
-+    const checkpointed = await checkpointCognitiveWork({
++    await checkpointCognitiveWork({
 +      pilotId: pilot.id,
 +      workId: opened.work.id,
 +      ownerToken: opened.ownerToken,
 +      expectedRevision: opened.work.revision,
 +      cause: "AWAIT_PILOT",
 +      state,
++      resources: {
++        segmentCalls: 2,
++        inputTokens: 40,
++        outputTokens: 10,
++        limits: ["PRIOR_KNOWN"],
++      },
 +      status: "OPEN",
 +      interruptCause: "AWAIT_PILOT",
 +    });
@@ -1220,356 +438,230 @@ index 00000000..66ebe3f5
 +      status: "OPEN",
 +      interruptCause: "AWAIT_PILOT",
 +    });
-+    const before = await getCognitiveWork({
-+      pilotId: pilot.id,
-+      workId: opened.work.id,
-+    });
 +
-+    const fail = async () =>
-+      runNoraCognitiveTurn({
-+        pilotId: pilot.id,
-+        preparationId: prepId,
-+        userText: "Reprendre le cadrage",
-+        contextSnippets: [],
-+        generateReply: async () => failureReply(),
++    const success = await runCognitiveConductor({
++      pilotId: pilot.id,
++      preparationId: prepId,
++      objective: "Conserver les ressources",
++      workId: opened.work.id,
++      maxSegmentsThisInvocation: 2,
++      runSegment: async ({ segmentIndex }) => {
++        if (segmentIndex === 0) {
++          return {
++            replyText: "Segment valide.",
++            qualification: null,
++            investigation: evaluateContractReadiness({
++              ...state,
++              conclusions: ["acquis déjà validé", "segment réussi"],
++            }),
++            continueWork: true,
++            resourcesDelta: { inputTokens: 5, outputTokens: 1 },
++          };
++        }
++        return {
++          replyText: "Sortie non validée.",
++          qualification: unavailableQualification("PROVIDER_SCHEMA_OR_OUTPUT"),
++          investigation: createEmptyInvestigation("qualification invalide à ignorer"),
++          continueWork: false,
++          technicalFailure: true,
++          resourcesDelta: {
++            inputTokens: null,
++            outputTokens: null,
++            limits: ["USAGE_TOKENS_UNKNOWN"],
++          },
++        };
++      },
++    });
++    expect(success.work.status).toBe("OPEN");
++    expect(success.work.ownerToken).toBeNull();
++    const stored = await getCognitiveWork({ pilotId: pilot.id, workId: opened.work.id });
++    expect(stored.state.conclusions).toEqual(["acquis déjà validé", "segment réussi"]);
++    expect(stored.state.conclusions).not.toContain("qualification invalide à ignorer");
++    expect(stored.resources.inputTokens).toBe(45);
++    expect(stored.resources.outputTokens).toBe(11);
++    expect(stored.resources.segmentCalls).toBe(4);
++    expect(stored.resources.limits).toContain("PRIOR_KNOWN");
++    expect(stored.resources.limits).toContain("USAGE_TOKENS_UNKNOWN");
++    const marks = await db
++      .select()
++      .from(cognitiveWorkCheckpoints)
++      .where(eq(cognitiveWorkCheckpoints.workId, opened.work.id));
++    expect(marks.filter((row) => row.cause === "TECHNICAL_FAILURE_RESOURCES")).toHaveLength(1);
++    const envelopeEnv = {
++      SFIA_COGNITIVE_MAX_TOKENS: "55",
++      SFIA_COGNITIVE_MAX_SEGMENTS: "120",
++      SFIA_COGNITIVE_REEVAL_TOKENS: "1000000",
++    };
++    const envelopeOpts = { reserveForRestitution: 0, projectedNextSegmentTokens: 0 };
++    expect(evaluateGlobalResourceEnvelope(stored.resources, envelopeEnv, envelopeOpts).ok).toBe(
++      false,
++    );
++    expect(
++      evaluateGlobalResourceEnvelope(
++        { ...stored.resources, inputTokens: 40, outputTokens: 10 },
++        envelopeEnv,
++        envelopeOpts,
++      ).ok,
++    ).toBe(true);
++  });
++
++  it("keeps a probe on Terra and applies Luna only on the next useful call", async () => {
++    const previousPolicy = process.env.SFIA_COG_PROVISIONAL_POLICY;
++    const previousLane = process.env.STUDIO_LANE;
++    process.env.SFIA_COG_PROVISIONAL_POLICY = "v0.2";
++    process.env.STUDIO_LANE = "DEV";
++    try {
++      const pilot = (
++        await db.select().from(pilots).where(eq(pilots.githubUserId, "dev-github-a")).limit(1)
++      )[0];
++      if (!pilot) throw new Error("Pilot A missing");
++      const prepId = newId("prep");
++      await db.insert(preparations).values({
++        id: prepId,
++        ownerPilotId: pilot.id,
++        previewName: "Allocation propagation",
++        status: "OPEN",
 +      });
-+
-+    const first = await fail();
-+    const second = await fail();
-+    expect(isTechnicalQualificationFailure(first)).toBe(true);
-+    expect(first.conductor.workId).toBe("");
-+    expect(second.conductor.workId).toBe("");
-+    expect(first.status).toBe("UNKNOWN");
-+
-+    const afterFailures = await getCognitiveWork({
-+      pilotId: pilot.id,
-+      workId: opened.work.id,
-+    });
-+    expect(afterFailures.revision).toBe(before.revision);
-+    expect(afterFailures.status).toBe("OPEN");
-+    expect(afterFailures.interruptCause).toBe("AWAIT_PILOT");
-+    expect(afterFailures.objective).toBe("Cadrage de l'atelier");
-+    expect(afterFailures.state.conclusions).toEqual(["règle d'attente conservée"]);
-+    const listed = await listCognitiveWorksForPreparation({
-+      pilotId: pilot.id,
-+      preparationId: prepId,
-+    });
-+    expect(listed).toHaveLength(1);
-+
-+    const claimed = await runCognitiveConductor({
-+      pilotId: pilot.id,
-+      preparationId: prepId,
-+      objective: "Cadrage de l'atelier",
-+      workId: opened.work.id,
-+      runSegment: async () => ({
-+        replyText: failureReply().content,
-+        qualification: failureReply().qualification,
-+        investigation: createEmptyInvestigation("ne pas remplacer"),
-+        continueWork: false,
-+        technicalFailure: true,
-+        resourcesDelta: {},
-+      }),
-+    });
-+    expect(claimed.work.status).toBe("OPEN");
-+    expect(claimed.work.interruptCause).toBe("AWAIT_PILOT");
-+    const afterClaim = await getCognitiveWork({
-+      pilotId: pilot.id,
-+      workId: opened.work.id,
-+    });
-+    expect(afterClaim.status).toBe("OPEN");
-+    expect(afterClaim.ownerToken).toBeNull();
-+    expect(afterClaim.objective).toBe("Cadrage de l'atelier");
-+    expect(afterClaim.state.conclusions).toEqual(["règle d'attente conservée"]);
-+    expect(afterClaim.revision).toBe(before.revision + 1);
-+
-+    const resumed = await runNoraCognitiveTurn({
-+      pilotId: pilot.id,
-+      preparationId: prepId,
-+      userText: "Le cadrage peut être formalisé",
-+      contextSnippets: [],
-+      generateReply: async () => {
-+        const policy = buildCognitivePolicy("cadrage");
++      const seen: string[] = [];
++      const replyFor = (
++        proposed?: "gpt-6-luna",
++      ): NoraGenerateResult => {
++        const policy = buildCognitivePolicy("allocation", undefined, {
++          profileHint: "analyse",
++        });
 +        return {
 +          ...failureReply(),
 +          status: "COMPLETE",
-+          content: "La base est suffisante.",
-+          generationId: "gen_continue",
++          content: "Réponse suffisante pour ce tour.",
 +          policy,
++          modelRequested: policy.modelRequested,
++          effortRequested: policy.effortRequested,
 +          qualification: {
 +            schemaVersion: "ml4c-sem-qual-v1",
 +            status: "QUALIFIED",
-+            goal: "formaliser le cadrage",
++            goal: "observer l'allocation",
 +            projectIntention: "",
 +            desiredOutcome: "",
 +            initialScope: "",
 +            proposedProjectName: "",
 +            intents: [],
-+            replyDraft: "La base est suffisante.",
-+            cognitiveWorkRelation: "CONTINUE",
-+            proposedCognitiveWorkId: opened.work.id,
++            replyDraft: "Réponse suffisante pour ce tour.",
++            cognitiveWorkRelation: "INDEPENDENT",
 +            workDisposition: "AWAIT_PILOT",
++            proposedCognitiveModel: proposed,
++            proposedCognitiveEffort: proposed ? "medium" : undefined,
 +          },
 +        };
-+      },
-+    });
-+    expect(resumed.conductor.workId).toBe(opened.work.id);
-+    expect(resumed.status).toBe("COMPLETE");
-+    const afterResume = await getCognitiveWork({
-+      pilotId: pilot.id,
-+      workId: opened.work.id,
-+    });
-+    expect(afterResume.state.conclusions).toContain("règle d'attente conservée");
-+    const finalList = await listCognitiveWorksForPreparation({
-+      pilotId: pilot.id,
-+      preparationId: prepId,
-+    });
-+    expect(finalList.map((work) => work.id)).toEqual([opened.work.id]);
-+    expect(checkpointed.id).toBe(opened.work.id);
-+  });
-+});
-diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-http-attempt-finops-correlation.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-http-attempt-finops-correlation.test.ts
-index 3555bac2..2bff5216 100644
---- a/projects/sfia-studio-next/web/tests/unit/ml5-http-attempt-finops-correlation.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/ml5-http-attempt-finops-correlation.test.ts
-@@ -90,9 +90,17 @@ describe("ML5 Contract D — HTTP attempt FinOps correlation", () => {
-       expect(snap[0]).toEqual({
-         attemptId: a.attemptId,
-         state: "COMMITTED",
-+        kind: "http.responses",
-         campaignId: "c1",
-         modelHint: "gpt-6.1-terra",
-         urlHost: "api.openai.com",
-+        usageState: "NOT_PARSED",
-+        measuredInputTokens: null,
-+        measuredOutputTokens: null,
-+        measuredTotalTokens: null,
-+        measuredCachedInputTokens: null,
-+        measuredReasoningTokens: null,
-+        providerResponseId: null,
-       });
-       expect(Object.keys(snap[0]!)).not.toContain("reservedInputTokens");
-     });
-diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-structured-output-failure.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-structured-output-failure.test.ts
-new file mode 100644
-index 00000000..5f3c03bd
---- /dev/null
-+++ b/projects/sfia-studio-next/web/tests/unit/ml5-structured-output-failure.test.ts
-@@ -0,0 +1,218 @@
-+/**
-+ * AtelierFlux anomaly 04 — real Agents SDK final-output boundary.
-+ * The model is in-process. No network and no historical payload.
-+ */
-+import { describe, expect, it } from "vitest";
-+import { Agent, run, setTracingDisabled } from "@openai/agents";
-+import {
-+  bindLiveStructuredOutputGuard,
-+  SDK_REDACTED_FINAL_OUTPUT_MESSAGE,
-+} from "@/domains/conversation/nora-adapter";
-+import {
-+  NoraTurnQualificationLiveOutputSchema,
-+  SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
-+  validateNoraTurnQualification,
-+} from "@/domains/conversation/semantic-qualification";
-+import { terminalObjectiveActivity } from "@/domains/conversation/activity-projection";
-+import {
-+  isTechnicalQualificationFailure,
-+} from "@/domains/conversation/run-nora-cognitive-turn";
-+import { restoreWorkAfterTechnicalFailure } from "@/domains/conversation/cognitive-conductor-terminal";
-+import { summarizeFailedEmissionUsage } from "@/domains/conversation/provider-emission-frontier";
-+import type { HttpAttemptSnapshot } from "@/domains/conversation/provider-emission-frontier";
-+
-+setTracingDisabled(true);
-+
-+function validBody(extra: Record<string, unknown> = {}) {
-+  return JSON.stringify({
-+    schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
-+    status: "QUALIFIED",
-+    replyDraft: "Réponse courte.",
-+    cognitiveWorkRelation: "CONTINUE",
-+    workDisposition: "AWAIT_PILOT",
-+    ...extra,
-+  });
-+}
-+
-+function modelReturning(text: string) {
-+  return {
-+    async getResponse() {
-+      return {
-+        usage: {
-+          requests: 1,
-+          inputTokens: 11,
-+          outputTokens: 7,
-+          totalTokens: 18,
-+          inputTokensDetails: [],
-+          outputTokensDetails: [],
-+        },
-+        output: [
-+          {
-+            type: "message",
-+            role: "assistant",
-+            status: "completed",
-+            content: [{ type: "output_text", text }],
-+          },
-+        ],
 +      };
-+    },
-+    async *getStreamedResponse() {
-+      yield* [];
-+    },
-+  };
-+}
++      const first = await runNoraCognitiveTurn({
++        pilotId: pilot.id,
++        preparationId: prepId,
++        userText: "Premier échange",
++        contextSnippets: [],
++        generateReply: async (request) => {
++          seen.push(
++            `${request.policyOverride?.modelRequested ?? "none"}@${request.policyOverride?.effortRequested ?? "none"}`,
++          );
++          return replyFor("gpt-6-luna");
++        },
++      });
++      expect(seen).toEqual(["gpt-6.1-terra@medium"]);
++      const created = await getCognitiveWork({
++        pilotId: pilot.id,
++        workId: first.conductor.workId,
++      });
++      expect(created.state.proposedCognitiveModel).toBe("gpt-6-luna");
++      expect(created.resources.modelRequested).toBe("gpt-6.1-terra");
 +
-+async function runGuarded(text: string) {
-+  const agent = new Agent({
-+    name: "Nora",
-+    instructions: "Réponds par l'objet de qualification.",
-+    model: modelReturning(text) as never,
-+    outputType: NoraTurnQualificationLiveOutputSchema,
-+    tools: [],
-+  });
-+  const capture = bindLiveStructuredOutputGuard(agent);
-+  try {
-+    const result = await run(agent, "message pilote", { maxTurns: 2 });
-+    return { ok: true as const, result, capture, error: null };
-+  } catch (error) {
-+    return { ok: false as const, result: null, capture, error };
-+  }
-+}
-+
-+describe("structured output failure boundary", () => {
-+  it("accepts a valid qualification through the SDK", async () => {
-+    const outcome = await runGuarded(validBody());
-+    expect(outcome.ok).toBe(true);
-+    expect(outcome.capture.locallyValid).toBe(true);
-+    expect(outcome.capture.recoveredLocallyValid).toBe(false);
-+  });
-+
-+  it("reproduces the redacted SDK rejection and keeps the field path", async () => {
-+    const outcome = await runGuarded(validBody({ status: 4 }));
-+    expect(outcome.ok).toBe(false);
-+    expect(outcome.error).toBeInstanceOf(Error);
-+    expect((outcome.error as Error).message).toBe(SDK_REDACTED_FINAL_OUTPUT_MESSAGE);
-+    expect(outcome.capture.path).toBe("status");
-+    expect(outcome.capture.rule).toBe("invalid_value");
-+    expect(outcome.capture.sdkRedacted).toBe(false);
-+  });
-+
-+  it("does not let a non-string preparation title fail the qualification", async () => {
-+    const outcome = await runGuarded(
-+      validBody({ suggestedPreparationTitle: 12 }),
-+    );
-+    expect(outcome.ok).toBe(true);
-+    expect(outcome.capture.detachedTitle).toBe(true);
-+  });
-+
-+  it("still refuses an effect intent the canonical validator rejects", () => {
-+    const parsed = NoraTurnQualificationLiveOutputSchema.parse(
-+      JSON.parse(
-+        validBody({
-+          intents: [
-+            {
-+              id: "i1",
-+              capabilityId: "d6.human_decision",
-+              mode: "REQUEST_EFFECT",
-+              parameters: {},
++      seen.length = 0;
++      await runNoraCognitiveTurn({
++        pilotId: pilot.id,
++        preparationId: prepId,
++        userText: "Deuxième échange",
++        contextSnippets: [],
++        generateReply: async (request) => {
++          seen.push(
++            `${request.policyOverride?.modelRequested ?? "none"}@${request.policyOverride?.effortRequested ?? "none"}`,
++          );
++          const produced = replyFor();
++          return {
++            ...produced,
++            modelRequested: request.policyOverride?.modelRequested ?? produced.modelRequested,
++            effortRequested: request.policyOverride?.effortRequested ?? produced.effortRequested,
++            qualification: {
++              ...produced.qualification!,
++              cognitiveWorkRelation: "CONTINUE",
++              proposedCognitiveWorkId: created.id,
 +            },
-+          ],
-+        }),
-+      ),
-+    );
-+    const verdict = validateNoraTurnQualification(parsed);
-+    expect(verdict.ok).toBe(false);
++          };
++        },
++      });
++      expect(seen[0]).toBe("gpt-6.1-terra@medium");
++      expect(seen[1]).toBe("gpt-6-luna@medium");
++    } finally {
++      if (previousPolicy === undefined) delete process.env.SFIA_COG_PROVISIONAL_POLICY;
++      else process.env.SFIA_COG_PROVISIONAL_POLICY = previousPolicy;
++      if (previousLane === undefined) delete process.env.STUDIO_LANE;
++      else process.env.STUDIO_LANE = previousLane;
++    }
 +  });
-+
-+  it("does not treat a completed qualification as a technical failure", () => {
-+    expect(
-+      isTechnicalQualificationFailure({
-+        status: "COMPLETE",
-+        qualification: { status: "QUALIFIED" },
-+      }),
-+    ).toBe(false);
-+    expect(
-+      isTechnicalQualificationFailure({
-+        status: "UNKNOWN",
-+        qualification: { status: "UNAVAILABLE" },
-+      }),
-+    ).toBe(true);
-+  });
-+
-+  it("maps an unknown reply to an uncertain activity line", () => {
-+    expect(
-+      terminalObjectiveActivity({
-+        replyStatus: "UNKNOWN",
-+        suspended: false,
-+        suspendReason: null,
-+      }),
-+    ).toEqual({
-+      nature: "UNCERTAIN",
-+      status: "UNKNOWN",
-+      summary: "Résultat du tour inconnu",
-+    });
-+    expect(
-+      terminalObjectiveActivity({
-+        replyStatus: "COMPLETE",
-+        suspended: false,
-+        suspendReason: null,
-+      }).nature,
-+    ).toBe("COMPLETED");
-+  });
-+
-+  it("restores an open work instead of completing it", () => {
-+    expect(
-+      restoreWorkAfterTechnicalFailure({
-+        status: "OPEN",
-+        interruptCause: "AWAIT_PILOT",
-+        createdThisTurn: false,
-+      }),
-+    ).toEqual({ status: "OPEN", interruptCause: "AWAIT_PILOT" });
-+  });
-+
-+  it("keeps unknown consumption unknown and sums only complete measurements", () => {
-+    const base = {
-+      state: "COMMITTED" as const,
-+      campaignId: null,
-+      modelHint: "gpt-6.1-terra",
-+      urlHost: "api.openai.com",
-+      providerResponseId: null,
-+      measuredCachedInputTokens: null,
-+      measuredReasoningTokens: null,
+ });
+diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-structured-output-failure.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-structured-output-failure.test.ts
+index 5f3c03bd..1e525bb8 100644
+--- a/projects/sfia-studio-next/web/tests/unit/ml5-structured-output-failure.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/ml5-structured-output-failure.test.ts
+@@ -191,6 +191,7 @@ describe("structured output failure boundary", () => {
+     };
+     expect(summarizeFailedEmissionUsage([unknown])).toEqual({
+       emitted: true,
++      contact: "COMMITTED",
+       measured: null,
+     });
+     const measured: HttpAttemptSnapshot = {
+@@ -212,7 +213,46 @@ describe("structured output failure boundary", () => {
+     });
+     expect(summarizeFailedEmissionUsage([])).toEqual({
+       emitted: false,
++      contact: "NONE",
+       measured: null,
+     });
++    const uncertain: HttpAttemptSnapshot = {
++      ...unknown,
++      attemptId: "att_uncertain",
++      state: "UNCERTAIN",
 +    };
-+    const unknown: HttpAttemptSnapshot = {
-+      ...base,
-+      attemptId: "att_unknown",
-+      kind: "http.responses",
-+      usageState: "ABSENT",
-+      measuredInputTokens: null,
-+      measuredOutputTokens: null,
-+      measuredTotalTokens: null,
-+    };
-+    expect(summarizeFailedEmissionUsage([unknown])).toEqual({
-+      emitted: true,
-+      measured: null,
-+    });
-+    const measured: HttpAttemptSnapshot = {
-+      ...base,
-+      attemptId: "att_measured",
-+      kind: "http.responses",
-+      usageState: "MEASURED",
-+      measuredInputTokens: 20,
-+      measuredOutputTokens: 5,
-+      measuredTotalTokens: 25,
-+      measuredCachedInputTokens: 4,
-+      measuredReasoningTokens: 1,
-+    };
-+    expect(summarizeFailedEmissionUsage([measured]).measured).toMatchObject({
-+      inputTokens: 20,
-+      outputTokens: 5,
-+      totalTokens: 25,
-+      providerRequests: 1,
-+    });
-+    expect(summarizeFailedEmissionUsage([])).toEqual({
++    expect(summarizeFailedEmissionUsage([uncertain]).contact).toBe("UNCERTAIN");
++    expect(summarizeFailedEmissionUsage([measured, uncertain]).contact).toBe("UNCERTAIN");
++    expect(summarizeFailedEmissionUsage([measured, uncertain]).measured).toBeNull();
++    const released: HttpAttemptSnapshot = { ...measured, state: "RELEASED" };
++    expect(summarizeFailedEmissionUsage([released])).toEqual({
 +      emitted: false,
++      contact: "NONE",
 +      measured: null,
 +    });
 +  });
-+});
++
++  it("recovers a locally valid qualification when the SDK rejects it", () => {
++    const agent = {
++      processFinalOutput(_output: string): unknown {
++        throw new Error(SDK_REDACTED_FINAL_OUTPUT_MESSAGE);
++      },
++    };
++    const capture = bindLiveStructuredOutputGuard(agent);
++    const value = agent.processFinalOutput(validBody());
++    expect(capture.recoveredLocallyValid).toBe(true);
++    expect(capture.rule).toBe("sdk_rejected_locally_valid");
++    expect(validateNoraTurnQualification(value).ok).toBe(true);
++
++    const refusing = {
++      processFinalOutput(_output: string): unknown {
++        throw new Error(SDK_REDACTED_FINAL_OUTPUT_MESSAGE);
++      },
++    };
++    const refused = bindLiveStructuredOutputGuard(refusing);
++    expect(() => refusing.processFinalOutput(validBody({ status: 4 }))).toThrow(
++      SDK_REDACTED_FINAL_OUTPUT_MESSAGE,
++    );
++    expect(refused.recoveredLocallyValid).toBe(false);
+   });
+ });
