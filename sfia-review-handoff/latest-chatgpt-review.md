@@ -1,80 +1,93 @@
-# Review Pack FULL — Mise à disposition RECETTE du candidat intégré
+# SFIA Review Pack — Light — Cycle 09 — AtelierFlux anomalie 04
 
-- date et heure : 2026-11-28 20:29 Europe/Paris
-- cycle : 11 — Déploiement / release
-- profil : Critical
-- typologie : RUN
-- classe : NO RELEASE
-- GO Morris : publication fast-forward de 785253fd7003b95af631248da6bdff6279b2e541, migrations 028 et 029 après sauvegarde et quiescence, basculement du runtime RECETTE, rollback sécurisé en cas d'échec. Aucun GO LIVE, PR, merge ou release.
-- Review Pack : FULL, mono-cycle, aucun fichier produit modifié
+Profil Standard. Typologie RUN. Périmètre T08 et T08 bis uniquement. Aucun fichier produit modifié.
 
-## Local Git Truth Check
+## Identité
 
-Correspondance avant publication. Branche sfia/next-ml5-integrated-delivery-20261123. HEAD 785253fd7003b95af631248da6bdff6279b2e541, parent ca6f47a17427218f6b01effdda570cdd78e8d901, tree 6f22ebae5e8a2780ee20d12bf30b747918096997. Origine avant push 87a25c5eed65a1b30c6f608dcccb57f0c5992eff. main et merge-base 997897fd7cf914771e7d08e8030dc7123fab7d25. Avance 5, retard 0. Delta des cinq commits : 19 fichiers, +2039/−276. Delta depuis la RECETTE alors servie : 26 commits, 102 fichiers, +11787/−1270. Index propre. Aucun dump ni secret dans Git. Aucun reset, amend ou rebase.
+- Branche produit `sfia/next-ml5-integrated-delivery-20261123`
+- HEAD et origin `785253fd7003b95af631248da6bdff6279b2e541`
+- Tree `6f22ebae5e8a2780ee20d12bf30b747918096997`
+- origin/main `997897fd7cf914771e7d08e8030dc7123fab7d25`
+- Index propre. Seuls `.tmp-sfia-review/` et `web/.tmp-sfia-review/` sont non suivis.
+- RECETTE servie : `127.0.0.1:3200`, PID 28230, BUILD `1vUakgaqdIX7rRYMZIJQE`, SHA `785253fd`, schéma 029, base `sfia_next_recette_ml4`.
+- Dossier v0.2 : commit `0d37f2013fe09fce4979eea18e15b50ee7020064`, blob `6baabb08e8494eeee68d408e87a4e6fd34e6524f`, §10.2–10.6. Suivi §42 lu au même commit : il autorise la recette métier, il ne décrit pas encore l'incident.
+- Lectures PostgreSQL en `BEGIN READ ONLY`, bornées au projet AtelierFlux.
 
-## Publication
+## Verdict de cause
 
-Push fast-forward 87a25c5e..785253fd. HEAD distant et tree distant relus : 785253fd7003b95af631248da6bdff6279b2e541 et 6f22ebae5e8a2780ee20d12bf30b747918096997. main inchangé. Aucune pull request ouverte. Aucun workflow ne se déclenche sur le push de cette branche : les trois workflows ne partent que vers main. Aucune exécution Actions listée pour ce SHA. PUBLISHED. CI VERIFIED : non applicable, aucune exécution. Ce n'est pas encore l'acceptation utilisateur.
+CAUSE PROVEN — classe d'échec.
 
-## Incident du serveur temporaire :3101
+Les deux tours ont appelé le fournisseur, reçu une sortie finale, et le SDK l'a rejetée avec le message exact `Invalid output type: final assistant output did not match the expected schema.` L'empreinte observée `d57214a42390491f` est le SHA-256 tronqué de cette phrase après la normalisation du code. Le champ du schéma qui a échoué n'est pas dans les traces.
 
-La première tentative a laissé DATABASE_URL vide. Next a donc chargé .env.local, soit sfia_next_dev sur le port 5433. Le processus a annoncé Ready puis a été arrêté en 16 secondes, sans requête HTTP. Le hook de démarrage reprend les superviseurs DISPATCHED et les restitutions incomplètes. DEV n'avait aucun essai DISPATCHED. Un balayage des 96 colonnes timestamptz de sfia_next_dev sur la fenêtre 19:10:40–19:11:30 UTC n'a trouvé aucune ligne. Aucune observation de consommation n'a été ajoutée. Une capture réseau n'a pas été faite. La contamination persistée n'est pas observée.
+## 1. Chronologie
 
-## Build RECETTE
+Fuseau des heures ci-dessous : UTC. Paris = UTC+1.
 
-Worktree détaché /Users/morris/Projects/sfia-workspace-next-ml5-recette-build-785253fd7003, SHA et tree du candidat. Dépendances verrouillées installées. L'ancien worktree 0ae9e1f7 et son build p0S18hfVdGrMjGeNMGlbV sont intacts. Build de production sans STUDIO_E2E. BUILD_ID 1vUakgaqdIX7rRYMZIJQE. Empreinte du fichier BUILD_ID b03484203a37b342a716117462dddca7389143d58f0d217d0d3e66554e14f862. Le build de qualification 2jZbA_dNRduVxKfMGtma2 n'est pas celui-ci. Aucune écriture RECETTE pendant la construction. Version technique 0.0.0-dev, inchangée.
+Projet `proj_ce565f54-4ea4-487a-81b7-bbb901451e1d` (AtelierFlux). Préparation `prep_29ae2269-6022-42cf-a36d-753998b567b4`. Conversation `conv_16b93ad9-01f5-48ec-9f21-a7d71b6e558a`.
 
-## Quiescence et sauvegarde
+Tour abouti de comparaison, T07, 00:26:00.152Z–00:26:48.168Z.
 
-Avant arrêt : 0 tour RUNNING, 0 effet DISPATCHED, 0 connexion applicative. Comptages : 33 projets, 212 préparations, 212 conversations, 860 messages, 125 documents, 198 révisions, 14 décisions, 35 travaux, 20 liens Git, 207 observations, 170 pilotes. Equipéo et MaintiPlan présents. Empreinte projets bac5af69512c0b8ae991e0ce0cef0675. Empreinte messages c99c873f990fd324d884498e6e9ec958. Empreinte observations ca43de331061c4f5501ee37ab1d13f58. Identiques au préflight.
+- Commande `tcmd_90eb004d-e6ed-42d1-b9e7-f7d3e284b00c`, statut COMPLETE, opération `op_3eef88af-c893-4394-9777-5347322bbadf`.
+- Génération retenue `gen_9f2404ed-6198-44f6-b40d-94e329a6b750`. Une génération antérieure du même tour, `gen_dcc75375-3d08-4c33-964b-e56eee3d96a0`, a aussi abouti.
+- Messages ordinal 10 (Pilote, COMPLETE, 631 car.) et 11 (Nora, COMPLETE, 1521 car.).
+- Travail existant `cgw_f3bc2cbb-eda7-4bb1-8783-01109fca6863` réclamé à 00:26:20.604Z, checkpoint SEGMENT_COMPLETE puis AWAIT_PILOT. Il reste OPEN.
+- Capitalisation : `d3.turn.knowledge_capitalisation` SUCCESS, 4 écrits. Six événements `nora.source.d4`. Trois effets de connaissance COMPLETED.
+- Observations FinOps rattachées à ce travail, modèle demandé `gpt-6.1-terra`, effort demandé medium, modèle et effort appliqués UNVERIFIED.
 
-Le LaunchAgent a été arrêté. Le port 3200 était libre. Dump frais custom, 1,6 Mo, mode 0600, 2026-11-28T19:27:02Z, empreinte 614d40cd9f207d43fb22766d10ad2ccfaedda21bac8998fb00f2420f205d1069, fichier recette-pre-029-20261128T192702Z.dump, hors Git. Restauration isolée vérifiée : même empreinte projets, 860 messages, schéma encore 027. La copie a été supprimée. DEV n'a pas été la cible.
+T08, 00:29:28.407Z–00:29:56.608Z.
 
-## Migrations
+- Commande `tcmd_00249c4a-e57e-491c-897a-12277d3f7dc0`, statut UNKNOWN, error_category UNKNOWN.
+- Opération `op_b75cd876-49ce-468b-9df3-d56884957084`. Génération `gen_5dcff897-523c-4782-b525-5d300021bb89`. Tentative `att_0fc5224d3695dee1`. Requête d'acceptation `req_3ba90a26-db4f-4507-b74f-aab925d61368`.
+- Message Pilote ordinal 12, COMPLETE, 641 car., conservé intégralement. Message Nora ordinal 13, UNKNOWN, 177 car., texte d'échec exact.
+- Aucune observation FinOps pour cette génération. Aucun acquis, point ouvert ou effet créé après 00:29:28Z.
 
-Uniquement 028 puis 029, blobs ebdfd166 et 28134eba, dans une transaction, après contrôle du nom de base. Le runner 001–029 n'a pas été utilisé. Après commit : tables de portefeuille, index, colonne titre, contrainte de source et contrainte de vue présents. 0 titre renseigné, 0 title_source différent de NONE, 0 name_revision différent de 0. Empreintes projets, messages et observations inchangées. Equipéo et MaintiPlan toujours présents. 207 observations. Schéma cible 029 atteint par ces objets additifs, pas par une nouvelle DDL.
+T08 bis, 00:37:26.225Z–00:37:51.351Z.
 
-## Politique cognitive
+- Commande `tcmd_d0e261cb-2fed-468b-860e-86c8aaf95915`, statut UNKNOWN, error_category UNKNOWN.
+- Opération `op_d90d917f-3f33-4443-bd77-43b3a3f3d37f`. Génération `gen_19b707d7-48dd-4bfb-87e2-9213132786ca`. Tentative `att_688b7e1e18d7e407`. Requête `req_0b4587a3-26e7-4ef4-964e-c47679d2445b`.
+- Message Pilote ordinal 14, COMPLETE, 222 car. Message Nora ordinal 15, UNKNOWN, 177 car., même texte d'échec.
+- Aucune observation FinOps. Même empreinte et même catégorie que T08.
 
-Fichier et script portent tous deux SFIA_SOURCE_SHA=785253fd7003b95af631248da6bdff6279b2e541. Les clés v0.2 et qualified-v0.2 restent uniques. Le script ne les surcharge pas. Le LaunchAgent n'injecte que PATH. Lane RECETTE, WEB LIVE 0, collecte Admin 0, auto-session DEV retirée. Plafonds non modifiés.
+## 2. Comparaison avec T07
 
-Le démarrage aurait sinon planifié, au bout de 2,5 s, un avis Nora sur une restitution historique déjà COMPLETE et de nature DETERMINISTIC. Le script exporte donc SFIA_BOOT_DEFER_NORA=0. Ce n'est pas un changement de politique ni de plafond. Aucun appel fournisseur n'a été ajouté après le démarrage : les observations restent à 207 et aucun tour RUNNING n'est apparu.
+T07 et les deux échecs partagent la politique `ml5-cog-policy-v5-provisional-v0.2-20261126`, le profil OPERATIONAL, le modèle demandé `gpt-6.1-terra`, l'effort demandé medium, `maxTurns` 8, schéma de sortie `plain_omit_visual`.
 
-CONFIGURED et LAUNCH CHAIN VERIFIED. POLICY RESOLUTION DET PROVEN sur ce SHA pendant la qualification (38 tests). Le rejeu dans le worktree RECETTE a été refusé par le garde de port, parce que la variable de connexion visait encore 5434 : aucune connexion de test n'a été ouverte. EFFECTIVE PROCESS ENV du PID : NON OBSERVED. LIVE EXERCISED : non. USER QUALIFIED : non. COG-REC-01 OPEN.
+T07 termine en COMPLETE, qualifie, capitalise et écrit des sources D4. T08 et T08 bis s'arrêtent dans le `catch` de `run()` : `error_category` PROVIDER_SCHEMA_OR_OUTPUT, `error_name_stable` ModelBehaviorError, `error_kind` structured_output_invalid_type, `error_phase` non_stream_run, `provider_contacted` UNCERTAIN, `streaming_delivered` false, `http_status` null, `zod_issue_path` null, `tool_calls` 2. Aucun événement `d4.tool.*` entre le début de l'appel et l'erreur.
 
-## Runtime servi
+## 3. Chemin du message affiché
 
-URL http://127.0.0.1:3200. Parent launchd 28187, serveur 28230, cwd du nouveau worktree. BUILD_ID 1vUakgaqdIX7rRYMZIJQE, présent dans le HTML. Smoke : /login, /portfolio et /settings/consumption en 200 ; /api/auth/status en 200, fournisseur configuré, sans session. Le HTML non authentifié ne contient ni Equipéo ni MaintiPlan. Aucune auto-session DEV. Aucun nouveau dispatch. DEV : PID 95074, build ocqwE2XKIzLKTSuHGRNxf, port 3100, non redémarré.
+`nora-adapter.ts` produit la phrase à la ligne 1612, uniquement quand le journal de sources n'a ni lecture CONSULTED/VERIFIED/PARTIAL, ni source DISCOVERED, ni production soumise. Les deux décrémentations de budget sont compatibles avec `search_conversation_history` et `read_conversation_messages` (`history-tools-sdk.ts` lignes 81 et 112) : ces outils décrémentent `remainingCalls` et n'émettent pas d'événement D4. Ils n'alimentent pas le journal qui décide la phrase. La phrase « aucun acquis de lecture » décrit ce journal, pas l'absence de tout appel d'outil.
 
-Le journal d'erreur partagé contient un TypeError `b.mask is not a function`, sans horodatage propre. Le nouveau processus est resté le même avant et après le smoke. Ce n'est pas un échec de démarrage.
+Le rejet se produit dans le traitement de la sortie finale, après émission. `formatFinalOutputTypeError` dans `@openai/agents-core` `turnResolution.js` ne rend la phrase exacte que si l'erreur n'est pas un `ZodError` du SDK et n'est pas une `Error` porteuse d'un message. Le chemin Zod détaillé, qui inclurait le champ, n'a donc pas été emprunté. Le champ fautif reste non établi.
 
-## Rollback
+`resolveCognitiveWorkAttachment` (`run-nora-cognitive-turn.ts` lignes 750–786) refuse de rattacher un travail ouvert sans `cognitiveWorkRelation=CONTINUE`. La qualification indisponible n'a pas cette relation. Les deux tours créent donc un travail nouveau, après l'erreur (00:29:56.531Z et 00:37:51.261Z), puis `resolveCognitiveWorkTerminalStatus` le clôt COMPLETE parce qu'une qualification UNAVAILABLE sans disposition n'ouvre pas d'attente Pilote. Le conducteur écrit ensuite `nora.objective` COMPLETED. C'est le « Terminé » de l'historique. Le travail de cadrage n'est pas ce travail-là.
 
-Non exercé. Disponible : ancien worktree et build p0S18hfVdGrMjGeNMGlbV, copies du script, du fichier d'environnement et du LaunchAgent, dump frais vérifié. Le retour au schéma 027 n'est pas supposé compatible avec l'ancien binaire. Il se ferait par restauration du dump, seulement s'il n'y a aucune écriture nouvelle à conserver.
+## 4. Politique, plafonds, FinOps
 
-## Réserves
+Politique résolue v0.2 sur les trois tours. Terra medium est le modèle et l'effort demandés. Le modèle appliqué n'est pas observé sur les tours échoués : aucune ligne d'usage. Sur T07 il est persisté UNVERIFIED. Aucune catégorie d'entitlement, de rate limit, d'interruption ou de plafond.
 
-M1 à M6, F2, FIN-REC-01/02, DOC-REC-01 à 06, PROJ-REC-01 à 03, COG-REC-01, ACT-01 à 05, 17 MP, L6 différé, T08 différé, Capacité 2 OUT. Aucune n'est requalifiée PASS. Recette métier non engagée.
+Le travail de cadrage `cgw_f3bc2cbb-eda7-4bb1-8783-01109fca6863` reste OPEN, interruption AWAIT_PILOT, révision 15, dernière mise à jour 00:26:48.065Z. Compteurs persistés : 132617 tokens d'entrée, 8172 de sortie, 5 appels de segment. Pas de cause de budget.
 
-## Manifeste
+Avant T08 bis, le projet totalise 175441 tokens et ce travail 108547. Le dossier annonçait 175466 et 108547. L'écart de 25 tokens est antérieur aux échecs. Les deux tours échoués n'ont ajouté aucune observation. Le détail 140789, les 5 segments et les observations non rattachées décrivent l'état antérieur. Ils ne causent pas l'échec.
 
-| Champ | Valeur |
-|---|---|
-| delivery_id | DELIV-2026-11-28-ML5-RECETTE-INTEGRATED |
-| Lane | RECETTE |
-| Dépôt / branche | mcleland147/sfia-workspace · sfia/next-ml5-integrated-delivery-20261123 |
-| main | 997897fd7cf914771e7d08e8030dc7123fab7d25 |
-| SHA / tree | 785253fd7003b95af631248da6bdff6279b2e541 · 6f22ebae5e8a2780ee20d12bf30b747918096997 |
-| BUILD_ID | 1vUakgaqdIX7rRYMZIJQE |
-| Empreinte BUILD_ID | b03484203a37b342a716117462dddca7389143d58f0d217d0d3e66554e14f862 |
-| Worktree | sfia-workspace-next-ml5-recette-build-785253fd7003 |
-| URL / PID | http://127.0.0.1:3200 · 28230, parent 28187 |
-| PostgreSQL | 127.0.0.1:5434 · sfia_next_recette_ml4 · rôle sfia_next_recette_ml4 |
-| Schéma | 029 · migrations 028 et 029 |
-| Dataset | 33 projets, 860 messages, 125 documents, empreinte projets bac5af69512c0b8ae991e0ce0cef0675 |
-| Politique | v0.2 · qualified-v0.2 · SFIA_BOOT_DEFER_NORA=0 |
-| Sauvegarde | recette-pre-029-20261128T192702Z.dump · 614d40cd9f207d43fb22766d10ad2ccfaedda21bac8998fb00f2420f205d1069 |
-| Rollback | disponible, non exercé |
-| Capacités | CONFIGURED / ADMITTED selon les flags conservés · LIVE EXERCISED non · USER QUALIFIED non |
+## 5. Intégrité et reprise
 
-RECETTE DEPLOYED — TECHNICAL SMOKE PASS.
+Les quatre messages sont conservés. Aucun acquis, point ouvert ou effet n'a été créé par les deux échecs. Le cadrage reste OPEN / AWAIT_PILOT et n'a pas été réclamé. Deux travaux frères sont COMPLETE sans parent : `cgw_408aac01-858d-495b-b900-09eb7a5fc2e8` et `cgw_d07ef81d-53e0-4779-b79a-28cad4c6afac`. Leurs objectifs sont les énoncés Pilote. Ils ne portent pas d'acquis.
+
+La reprise n'a pas été refusée par une limite. T08 bis a émis un nouvel appel, qui a échoué de la même façon, puis a ouvert un second travail clos. Une reprise normale du cadrage reste possible seulement si un tour futur produit une qualification valide avec CONTINUE. Rejouer le même chemin sur ce build peut reproduire le rejet de schéma.
+
+## 6. Correction minimale recommandée
+
+Ne pas corriger dans ce mandat.
+
+1. Quand la sortie finale est rejetée, conserver le chemin de champ. Le repli générique du SDK efface aujourd'hui cette preuve.
+2. Ne pas créer ni clôturer un travail quand la qualification est UNAVAILABLE. Laisser le travail OPEN existant inchangé.
+3. Ne pas projeter `nora.objective` COMPLETED sur un tour UNKNOWN.
+
+La reprise de campagne demande une revue de ce diagnostic, un GO, et un correctif du point 1 avant un nouvel essai si Morris veut éviter une troisième occurrence du même rejet. Aucune reprise automatique.
+
+## Instruction ChatGPT
+
+Avant toute réponse à Morris, consulter depuis Git `sfia/review-handoff` et `sfia-review-handoff/latest-chatgpt-review.md`. Vérifier la cause, la corrélation des preuves, l'état du travail, l'absence de mutation et la recommandation de correction minimale.
+
+Campagne AtelierFlux : SUSPENDED. Aucune reprise automatique. Aucune correction autorisée. R5 IN PROGRESS. ML5 OPEN. Livraison 1 NOT ACCEPTED. NO RELEASE. NOT ADOPTED.
