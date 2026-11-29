@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-11-29-ML5-REALIZATION-AUTHORITY-GUARDS-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — régularisation finale des gardes d'autorité et de continuité
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `ebbed5139ef08f80cb187212843044a545a6f40d`
+- **commit**: `fix(next): finalize realization authority and continuity guards` — SHA exact consigné dans le Review Pack après publication
+- **schema_revision**: inchangé, constante déclarative `031_realization_continuity_operations`. Aucune migration. RECETTE non migrée.
+- **scope**: une intervention clôturée ne reçoit plus d'effet ; la version courante est relue sous verrou ; Oui et Non sont sérialisés ; un contenu identique ne change pas le rattachement ; un mandat jamais envoyé ne bloque pas la version courante
+- **classe**: NO RELEASE · version technique `0.0.0-dev` · LIVE NOT RUN · CI NOT RUN — BY MANDATE · RECETTE non déployée
+- **reserves**: `originDossier = VERIFIED` constate un dossier présent, pas une conformité D8 ; le processus DEV n'est pas redémarré ; le cycle 2 n'est pas engagé
+
 ## delivery_id: DELIV-2026-11-29-ML5-REALIZATION-CONTINUITY-CORRECTIVE-DEV
 
 - **date_local**: 2026-11-29 (Europe/Paris)

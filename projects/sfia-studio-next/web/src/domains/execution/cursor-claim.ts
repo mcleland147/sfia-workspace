@@ -113,6 +113,17 @@ export async function claimCursorAttempt(
     ) {
       return null;
     }
+    const { assertInterventionAllowsNewEffect } = await import("./realization-continuity");
+    try {
+      await assertInterventionAllowsNewEffect(tx, {
+        interventionId: contract.interventionId,
+        projectId: row.projectId,
+        pilotId: row.pilotId,
+      });
+    } catch (error) {
+      if (error instanceof StudioError) return null;
+      throw error;
+    }
     const prev = readClaim(row.resultJson);
   if (fromStatus === "AMBIGUOUS") {
     if (isClaimActive(prev, now.getTime())) return null;

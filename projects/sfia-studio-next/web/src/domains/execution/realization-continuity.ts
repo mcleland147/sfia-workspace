@@ -44,7 +44,7 @@ export type PersistedContractVersion = {
   correctsContractId: string | null;
   originAttemptId: string | null;
   outcome: ContinuityOutcome;
-  /** False when the operation result is no longer the version that may be qualified or executed. */
+  /** False when the result is historical or its intervention is closed. It stays readable. */
   applicable: boolean;
   originDossier: OriginDossier;
 };
@@ -57,10 +57,14 @@ export const continuityTestHooks: {
   beforeReadyLock: null | (() => Promise<void>);
   beforeVersionLock: null | (() => Promise<void>);
   beforeCloseLock: null | (() => Promise<void>);
+  beforePrepareLock: null | (() => Promise<void>);
+  beforeAuthorityLock: null | (() => Promise<void>);
 } = {
   beforeReadyLock: null,
   beforeVersionLock: null,
   beforeCloseLock: null,
+  beforePrepareLock: null,
+  beforeAuthorityLock: null,
 };
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -69,6 +73,56 @@ type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export async function lockRealization(tx: Tx, projectId: string) {
   const key = `${projectId}:realization`;
   await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${key}))`);
+}
+
+async function loadOwnedIntervention(
+  tx: Pick<typeof db, "select">,
+  interventionId: string,
+  projectId: string,
+  pilotId: string,
+) {
+  const intervention = (
+    await tx
+      .select()
+      .from(realizationInterventions)
+      .where(eq(realizationInterventions.id, interventionId))
+      .limit(1)
+  )[0];
+  if (!intervention || intervention.projectId !== projectId || intervention.ownerPilotId !== pilotId) {
+    return null;
+  }
+  return intervention;
+}
+
+/** Historical contracts have no intervention. A closed one refuses a new effect without rewriting history. */
+export async function assertInterventionAllowsNewEffect(
+  tx: Pick<typeof db, "select">,
+  input: { interventionId: string | null; projectId: string; pilotId: string },
+) {
+  if (!input.interventionId) return;
+  const intervention = await loadOwnedIntervention(
+    tx,
+    input.interventionId,
+    input.projectId,
+    input.pilotId,
+  );
+  if (!intervention) throw new StudioError("NOT_FOUND", "Intervention introuvable");
+  if (intervention.status !== "OPEN") {
+    throw new StudioError("CONFLICT", "Intervention clôturée — aucun nouvel effet", {
+      exposeMessage: true,
+    });
+  }
+}
+
+async function interventionClosed(
+  tx: Pick<typeof db, "select">,
+  interventionId: string | null,
+  projectId: string,
+  pilotId: string,
+) {
+  if (!interventionId) return false;
+  const intervention = await loadOwnedIntervention(tx, interventionId, projectId, pilotId);
+  return !intervention || intervention.status !== "OPEN";
 }
 
 type ContractRow = typeof technicalContracts.$inferSelect;
@@ -189,6 +243,41 @@ async function postureForContractKey(
     }
     if (planKey !== contractKey) continue;
     const next = postureOfAttempt(attempt);
+    if (POSTURE_RANK[next] > POSTURE_RANK[posture]) posture = next;
+  }
+  return posture;
+}
+
+/**
+ * A mandate that was never sent stays recorded on its own version.
+ * It does not block the current version. A reserved, uncertain or executed attempt does.
+ */
+export async function postureBlockingNewAttempt(
+  tx: Pick<typeof db, "select">,
+  input: { projectId: string; pilotId: string; contractKey: string; contractId: string },
+): Promise<RealizationPosture> {
+  const attempts = await tx
+    .select({
+      kind: effectAttempts.kind,
+      status: effectAttempts.status,
+      resultJson: effectAttempts.resultJson,
+      planJson: effectAttempts.planJson,
+    })
+    .from(effectAttempts)
+    .where(and(eq(effectAttempts.projectId, input.projectId), eq(effectAttempts.pilotId, input.pilotId)));
+  let posture: RealizationPosture = "NONE";
+  for (const attempt of attempts) {
+    let plan: { contractKey?: string; contractId?: string } = {};
+    try {
+      plan = JSON.parse(attempt.planJson) as typeof plan;
+    } catch {
+      continue;
+    }
+    if (plan.contractKey !== input.contractKey) continue;
+    const next = postureOfAttempt(attempt);
+    if ((next === "AUTHORIZED" || next === "PREPARATORY") && plan.contractId !== input.contractId) {
+      continue;
+    }
     if (POSTURE_RANK[next] > POSTURE_RANK[posture]) posture = next;
   }
   return posture;
@@ -393,6 +482,7 @@ async function assertCorrectiveAttempt(
   return dossierFor(tx, attempt.id);
 }
 
+/** VERIFIED means a handoff row exists. It is not a D8 conformance judgement. */
 async function dossierFor(tx: Tx, attemptId: string | null): Promise<OriginDossier> {
   if (!attemptId) return "ABSENT";
   const handoff = (
@@ -583,7 +673,13 @@ async function writeVersion(
         const dossier = stored.correctsContractId
           ? await dossierFor(tx, stored.originAttemptId)
           : "NOT_CORRECTIVE";
-        return toPersisted(stored, "REPLAYED", current === stored.version, dossier);
+        const closed = await interventionClosed(
+          tx,
+          stored.interventionId,
+          input.projectId,
+          input.pilotId,
+        );
+        return toPersisted(stored, "REPLAYED", current === stored.version && !closed, dossier);
       }
       const legacy = (
         await tx
@@ -607,7 +703,13 @@ async function writeVersion(
           );
         }
         const current = await latestVersion(tx, input.projectId, legacy.contractKey);
-        return toPersisted(legacy, "REPLAYED", current === legacy.version);
+        const closed = await interventionClosed(
+          tx,
+          legacy.interventionId,
+          input.projectId,
+          input.pilotId,
+        );
+        return toPersisted(legacy, "REPLAYED", current === legacy.version && !closed);
       }
     }
 
@@ -630,8 +732,37 @@ async function writeVersion(
     }
 
     if (latest && latest.fingerprint === input.fingerprint) {
+      if (input.interventionId && input.interventionId !== latest.interventionId) {
+        throw new StudioError("CONFLICT", "Même contenu, intervention différente", {
+          exposeMessage: true,
+        });
+      }
+      if (input.basedOnContractId && input.basedOnContractId !== latest.id) {
+        throw new StudioError("CONFLICT", "Même contenu, prédécesseur incohérent", {
+          exposeMessage: true,
+        });
+      }
+      if (
+        input.correctsContractId &&
+        input.correctsContractId !== (latest.correctsContractId ?? null)
+      ) {
+        throw new StudioError("CONFLICT", "Même contenu, filiation corrective différente", {
+          exposeMessage: true,
+        });
+      }
+      if (input.originAttemptId && input.originAttemptId !== (latest.originAttemptId ?? null)) {
+        throw new StudioError("CONFLICT", "Même contenu, tentative d'origine différente", {
+          exposeMessage: true,
+        });
+      }
+      const closed = await interventionClosed(
+        tx,
+        latest.interventionId,
+        input.projectId,
+        input.pilotId,
+      );
       await rememberOperation(tx, input, latest, "UNCHANGED");
-      return toPersisted(latest, "UNCHANGED", true);
+      return toPersisted(latest, "UNCHANGED", !closed);
     }
 
     const posture = latest
@@ -1010,6 +1141,11 @@ export async function commitContractReady(input: {
         { exposeMessage: true },
       );
     }
+    await assertInterventionAllowsNewEffect(tx, {
+      interventionId: fresh.interventionId,
+      projectId: input.projectId,
+      pilotId: input.pilotId,
+    });
     const now = new Date();
     if (input.wasReady) {
       if (fresh.status !== "READY") {

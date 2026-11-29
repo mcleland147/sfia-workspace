@@ -183,7 +183,13 @@ export async function prepareCursorExecution(input: {
   };
   const fingerprint = contract.fingerprint;
   const planFp = planFingerprintPayload(plan);
-  const { contractRealizationPosture, lockRealization } = await import("./realization-continuity");
+  const {
+    assertInterventionAllowsNewEffect,
+    continuityTestHooks,
+    lockRealization,
+    postureBlockingNewAttempt,
+  } = await import("./realization-continuity");
+  if (continuityTestHooks.beforePrepareLock) await continuityTestHooks.beforePrepareLock();
 
   return db.transaction(async (tx) => {
     await lockRealization(tx, input.projectId);
@@ -225,10 +231,43 @@ export async function prepareCursorExecution(input: {
         plan: priorPlan,
       };
     }
-    const posture = await contractRealizationPosture({
+    const fresh = (
+      await tx.select().from(technicalContracts).where(eq(technicalContracts.id, contract.id)).limit(1)
+    )[0];
+    const maxVersion = (
+      await tx
+        .select({ version: technicalContracts.version })
+        .from(technicalContracts)
+        .where(
+          and(
+            eq(technicalContracts.projectId, input.projectId),
+            eq(technicalContracts.contractKey, contract.contractKey),
+          ),
+        )
+        .orderBy(desc(technicalContracts.version))
+        .limit(1)
+    )[0];
+    if (
+      !fresh ||
+      fresh.projectId !== input.projectId ||
+      fresh.pilotId !== input.pilotId ||
+      maxVersion?.version !== fresh.version
+    ) {
+      throw new StudioError("CONFLICT", "Version historique — aucune tentative", { exposeMessage: true });
+    }
+    if (fresh.status !== "READY" || fresh.fingerprint !== fingerprint) {
+      throw new StudioError("REQUIRES_REQUALIFICATION", "Contrat plus applicable à la préparation");
+    }
+    await assertInterventionAllowsNewEffect(tx, {
+      interventionId: fresh.interventionId,
+      projectId: input.projectId,
+      pilotId: input.pilotId,
+    });
+    const posture = await postureBlockingNewAttempt(tx, {
       pilotId: input.pilotId,
       projectId: input.projectId,
-      contractKey: contract.contractKey,
+      contractKey: fresh.contractKey,
+      contractId: fresh.id,
     });
     if (posture === "UNCERTAIN" || posture === "RESERVED" || posture === "EXECUTED" || posture === "AUTHORIZED") {
       throw new StudioError(
@@ -243,12 +282,6 @@ export async function prepareCursorExecution(input: {
         "Une tentative préparatoire existe déjà pour ce contrat",
         { exposeMessage: true },
       );
-    }
-    const fresh = (
-      await tx.select().from(technicalContracts).where(eq(technicalContracts.id, contract.id)).limit(1)
-    )[0];
-    if (!fresh || fresh.status !== "READY" || fresh.fingerprint !== fingerprint) {
-      throw new StudioError("REQUIRES_REQUALIFICATION", "Contrat plus applicable à la préparation");
     }
     const attemptId = newId("efx");
     const now = new Date();
@@ -287,7 +320,10 @@ export async function refuseCursorExecution(input: {
   statement: string;
   inspectedFingerprint: string;
 }) {
+  const { continuityTestHooks, lockRealization } = await import("./realization-continuity");
+  if (continuityTestHooks.beforeAuthorityLock) await continuityTestHooks.beforeAuthorityLock();
   return db.transaction(async (tx) => {
+    await lockRealization(tx, input.projectId);
     const row = (
       await tx
         .select()
@@ -345,7 +381,7 @@ export async function refuseCursorExecution(input: {
       effectConditions,
     });
     const now = new Date();
-    await tx
+    const cancelled = await tx
       .update(effectAttempts)
       .set({
         status: "CANCELLED",
@@ -353,7 +389,15 @@ export async function refuseCursorExecution(input: {
         effectConditions,
         updatedAt: now,
       })
-      .where(eq(effectAttempts.id, row.id));
+      .where(and(eq(effectAttempts.id, row.id), eq(effectAttempts.status, "PREPARED")))
+      .returning({ id: effectAttempts.id });
+    if (!cancelled[0]) {
+      throw new StudioError(
+        "CONFLICT",
+        "Le mandat est déjà donné — le refus ne l'écrase pas",
+        { exposeMessage: true },
+      );
+    }
     return {
       attemptId: row.id,
       status: "CANCELLED" as const,
@@ -383,7 +427,11 @@ export async function authorizeCursorExecution(input: {
       inspectedFingerprint: input.inspectedFingerprint,
     });
   }
+  const { assertInterventionAllowsNewEffect, continuityTestHooks, lockRealization } =
+    await import("./realization-continuity");
+  if (continuityTestHooks.beforeAuthorityLock) await continuityTestHooks.beforeAuthorityLock();
   return db.transaction(async (tx) => {
+    await lockRealization(tx, input.projectId);
     const row = (
       await tx
         .select()
@@ -401,8 +449,26 @@ export async function authorizeCursorExecution(input: {
     if (row.kind !== "CURSOR_EXECUTION") {
       throw new StudioError("INVALID_REQUEST", "Tentative non Cursor");
     }
-    if (row.status !== "PREPARED" && row.status !== "AUTHORIZED") {
-      throw new StudioError("CONFLICT", `Statut non autorisable: ${row.status}`);
+    if (row.status === "AUTHORIZED" && row.decisionId) {
+      if (input.inspectedFingerprint !== row.fingerprint) {
+        throw new StudioError(
+          "REQUIRES_REQUALIFICATION",
+          "Empreinte inspectée ≠ tentative — relire le contrat",
+          { exposeMessage: true },
+        );
+      }
+      return {
+        attemptId: row.id,
+        status: "AUTHORIZED" as const,
+        decisionId: row.decisionId,
+        idempotent: true as const,
+        fingerprint: row.fingerprint,
+      };
+    }
+    if (row.status !== "PREPARED") {
+      throw new StudioError("CONFLICT", `Statut non autorisable: ${row.status}`, {
+        exposeMessage: true,
+      });
     }
     if (input.inspectedFingerprint !== row.fingerprint) {
       throw new StudioError(
@@ -413,8 +479,6 @@ export async function authorizeCursorExecution(input: {
     }
 
     const planForLock = JSON.parse(row.planJson) as CursorExecutionPlan;
-    const { lockRealization } = await import("./realization-continuity");
-    await lockRealization(tx, input.projectId);
     const contract = (
       await tx
         .select()
@@ -448,6 +512,11 @@ export async function authorizeCursorExecution(input: {
     if (contract.fingerprint !== row.fingerprint) {
       throw new StudioError("REQUIRES_REQUALIFICATION", "Contrat divergé depuis prepare");
     }
+    await assertInterventionAllowsNewEffect(tx, {
+      interventionId: contract.interventionId,
+      projectId: input.projectId,
+      pilotId: input.pilotId,
+    });
     // C19: re-check filiation / investigation currency before HumanDecision.
     const { assertTechnicalContractMandateApplicable } = await import(
       "./mandate-applicability"
@@ -458,16 +527,6 @@ export async function authorizeCursorExecution(input: {
       contractId: contract.id,
       preparationId: contract.preparationId,
     });
-
-    if (row.status === "AUTHORIZED" && row.decisionId) {
-      return {
-        attemptId: row.id,
-        status: "AUTHORIZED" as const,
-        decisionId: row.decisionId,
-        idempotent: true as const,
-        fingerprint: row.fingerprint,
-      };
-    }
 
     const effectConditions = JSON.stringify({
       fingerprint: row.fingerprint,
@@ -486,7 +545,7 @@ export async function authorizeCursorExecution(input: {
     });
 
     const now = new Date();
-    await tx
+    const authorized = await tx
       .update(effectAttempts)
       .set({
         status: "AUTHORIZED",
@@ -494,7 +553,13 @@ export async function authorizeCursorExecution(input: {
         effectConditions,
         updatedAt: now,
       })
-      .where(eq(effectAttempts.id, row.id));
+      .where(and(eq(effectAttempts.id, row.id), eq(effectAttempts.status, "PREPARED")))
+      .returning({ id: effectAttempts.id });
+    if (!authorized[0]) {
+      throw new StudioError("CONFLICT", "Refus déjà enregistré — aucun mandat concurrent", {
+        exposeMessage: true,
+      });
+    }
 
     return {
       attemptId: row.id,

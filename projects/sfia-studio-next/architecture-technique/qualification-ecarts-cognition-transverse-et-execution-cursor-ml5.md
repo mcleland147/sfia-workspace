@@ -1,5 +1,7 @@
 # SFIA Studio Next — Pré-analyse des écarts : cognition transverse de Nora et réalisation Cursor
 
+> **Régularisation du 29 novembre 2026.** Les contrôles d'intervention, de version et d'autorité sont relus dans la transaction verrouillée. Un dossier `VERIFIED` constate une ligne de handoff. Cette existence n'est pas une conformité D8.
+
 > **Correctif du 29 novembre 2026.** La filiation corrective vérifie le contrat, la version, la tentative Cursor et distingue un dossier présent d'un dossier absent. Le verrou transactionnel de réalisation est partagé par le versionnement, la clôture, READY, la préparation, l'autorisation et le claim. Il n'est pas tenu pendant un appel externe.
 
 > **Écart traité le 29 novembre 2026, cycle 1.** Le modèle `technical_contracts` est conservé. L'identité logique reste `contractKey`, l'identité de version reste `id`. `supersedesContractId` ne porte que la succession de versions. La filiation corrective utilise `corrects_contract_id` et, si elle est vérifiée, `origin_attempt_id`. Aucune empreinte historique n'est recalculée.

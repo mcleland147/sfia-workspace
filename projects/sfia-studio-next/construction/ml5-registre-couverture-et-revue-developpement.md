@@ -1,5 +1,7 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+> **Régularisation du 29 novembre 2026.** Une intervention clôturée n'accepte plus de qualification ni de tentative. L'autorisation et le refus se relisent sous le même verrou. Un contenu identique avec un autre rattachement est refusé. Un mandat jamais envoyé reste inscrit et n'empêche pas la version courante. `VERIFIED` signifie qu'un dossier existe, pas qu'il est conforme. NO RELEASE. NOT ADOPTED.
+
 > **Correctif du 29 novembre 2026.** La qualification READY passe par le chemin serveur et refuse une version historique sans la modifier. Une opération inchangée reste identifiable après une version ultérieure. Un contrat déjà réalisé n'est pas révisé : un correctif exige la tentative Cursor de la version d'origine. La clôture est une décision du Pilote et n'annule pas une réalisation active. NO RELEASE. NOT ADOPTED.
 
 > **Cycle 1 — 29 novembre 2026 — socle DEV, non adopté.** Une intervention `realization_interventions` regroupe les contrats de réalisation. Les nouvelles versions exigent une intervention. Les contrats historiques restent explicitement non rattachés. Le contenu canonique inchangé ne crée pas de version. Une version non courante ne peut plus être qualifiée READY ni préparée pour exécution. La production cognitive complète, la visionneuse et l'exécution LIVE restent hors de ce cycle. NO RELEASE.
