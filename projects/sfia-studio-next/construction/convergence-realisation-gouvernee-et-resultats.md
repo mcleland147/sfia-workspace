@@ -5,20 +5,23 @@
 | Champ | Valeur |
 |---|---|
 | Date | 29 novembre 2026 |
-| Version | v0.1 |
+| Version | v0.2 |
 | Nature | Cadrage opérationnel de convergence et trajectoire de construction |
-| Statut | DOCUMENTED / CANDIDATE |
+| Statut | DOCUMENTED / CANDIDATE — étapes 1 et 2 de conception du lot 1 validées en contenu par Morris |
 | Jalon | R5 — ML5 — Livraison 2 |
 | Autorité | Morris |
 | Main observé | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
 | Candidat produit inspecté | `61976b98be2dfdfb92e9639e2fb10c51caa3276f` |
-| Base documentaire | `e2a17b566fd3920ef8b2af75db652bbf3f7e1efe` |
+| Base documentaire initiale | `e2a17b566fd3920ef8b2af75db652bbf3f7e1efe` |
+| Base de consolidation v0.2 | `198dfadbd840b24facaa2e2feb0ead044c520c41` — branche `docs/next-openai-studio-convergence-20261126` |
 | Environnement local | NON OBSERVÉ |
 | Versioning produit | NO RELEASE — STABLE NOT AVAILABLE — NOT ADOPTED |
 
 Ce document consolide les orientations exprimées par Morris le 29 novembre 2026, les constats de recette Pilotage 360, les travaux ML5 antérieurs et la première analyse du code candidat.
 
 Il constitue une proposition de convergence opérationnelle. Il ne remplace pas les contrats fonctionnels, architecturaux ou d'acceptation existants et ne vaut pas GO de construction.
+
+**Consolidation v0.2 — 29 novembre 2026.** Morris valide explicitement les étapes 1 (modèle fonctionnel et cycle de vie) et 2 (alimentation du contrat), ainsi que le principe de transmission intégrale à Cursor, et autorise leur intégration documentaire directe sur Git. La consolidation est limitée au présent fichier, sur sa branche documentaire candidate ; aucun autre document, code, migration, PR, merge ou gate technique n'est autorisé. Les étapes 3 à 5 restent à valider. La simplicité des règles, la fiabilité et la continuité projet priment sur la sophistication.
 
 ---
 
@@ -83,9 +86,10 @@ Les objets suivants restent distincts :
 
 | Objet | Responsabilité |
 |---|---|
-| Intervention | Finalité métier de la réalisation et continuité du travail |
-| Contrat | Définition du travail à réaliser et de ses conditions |
-| Version | État identifiable du contenu contractuel |
+| Intervention | Objectif métier durable regroupant les réalisations qui y contribuent |
+| Travail cognitif | Investigation, préparation ou analyse Nora, avec ses propres révisions |
+| Contrat | Engagement de réalisation déterminé, rattaché à une intervention |
+| Version | Contenu contractuel identifiable et conservé, distinct d'une révision cognitive |
 | Décision humaine | Autorité accordée sur une version et une portée précises |
 | Tentative | Exécution technique individualisée |
 | Rapport | Déclarations et résultats transmis par l'exécuteur |
@@ -95,6 +99,8 @@ Les objets suivants restent distincts :
 Cette distinction est fonctionnelle. Elle ne prescrit pas la création de nouvelles tables, classes ou services.
 
 La représentation physique doit être instruite en priorité à partir de la persistance existante.
+
+**Continuité validée en contenu :** projet → intervention → contrats → versions ; les tentatives et dossiers de résultats sont rattachés à la version effectivement exécutée. Une intervention porte l'objectif métier dans la durée ; un contrat porte une réalisation déterminée. La réussite du processus gouverné, la conformité du résultat Cursor et l'atteinte de l'objectif métier sont distinctes. Un cycle contractuel correctement terminé peut donc restituer un résultat partiel ou non conforme sans que l'intervention soit clôturée.
 
 ### 3.2. Propriétaire de l'information
 
@@ -131,6 +137,31 @@ Aucun nouveau moteur d'exécution, de cognition ou de publication Git n'est déc
 Le Pilote peut demander à Nora de préparer un contrat de réalisation fiable, l'enrichir au fil des échanges, l'inspecter et autoriser une version précise, sans duplication de contrat ni perte de contexte.
 
 Le contrat devient un véritable objet de travail durable, et non une simple production textuelle de Nora.
+
+### 4.1.1. Progression de la conception du lot 1
+
+Les cinq étapes ci-dessous constituent des axes de conception d'un même lot, non cinq cycles de construction ni cinq gates techniques.
+
+| Étape | Contenu | Statut au 29/11/2026 |
+|---|---|---|
+| 1 | Modèle fonctionnel, intervention et cycle de vie | VALIDATED IN CONTENT — Morris |
+| 2 | Alimentation du contrat et responsabilités | VALIDATED IN CONTENT — Morris |
+| 3 | Consolidation et préparation du contrat intégral | Proposition présentée, validation distincte attendue |
+| 4 | Visionneuse et continuité UX | À concevoir |
+| 5 | Convergence technique et qualification | À instruire |
+
+La transmission intégrale du contrat (quatre engagements, six volets et instruction) est un principe explicitement validé dès l'étape 2 ; le format de transmission et les modalités détaillées de l'étape 3 ne le sont pas encore.
+
+### 4.1.2. Intervention : continuité légère du domaine Exécution
+
+- Un contrat appartient à une seule intervention ; une intervention peut regrouper plusieurs contrats de réalisation successifs, initiaux ou correctifs. Chaque contrat possède ses propres versions, états et résultats éventuels.
+- L'intervention est créée au besoin lors de la première préparation contractuelle d'une finalité nouvelle, sans objet parasite lors d'une simple discussion. Le Pilote conserve la maîtrise de sa clôture ; un échec Cursor ou la clôture d'un contrat ne clôture pas automatiquement l'intervention.
+- Studio conserve le rattachement déjà établi dans le contexte du travail. Une reprise depuis un contrat ou un dossier de résultats transmet ses identités propriétaires ; Nora ne doit pas reclassifier systématiquement le travail.
+- En l'absence de rattachement établi, Nora qualifie sémantiquement la demande à partir du contexte et des références accessibles : intervention existante, nouvelle finalité ou ambiguïté. Studio vérifie les identités, le projet et les droits, puis conserve le rattachement ; en cas d'ambiguïté déterminante, clarification auprès du Pilote. Aucun routage lexical ni rattachement inventé.
+- Exécution présente un regroupement dépliable intervention → contrats → historique de versions, avec accès aux tentatives et bilans réellement disponibles. Les versions non exécutées ne créent ni tentative ni bilan fictif. Cette orientation fonctionnelle ne valide pas une nouvelle maquette Figma.
+- Le parallèle avec la hiérarchie du Journal porte sur la lisibilité et la continuité, pas sur la fusion des responsabilités : le Journal organise la connaissance, Exécution la réalisation. Les références utiles entre domaines sont privilégiées sans copie ni vérité concurrente.
+
+**Sobriété :** pas de sous-interventions récursives, de moteur d'orchestration ou de classification dédié, de nouvelle autorité, d'administration dédiée, de calcul complexe d'avancement ni de fusion automatique des interventions. L'intervention est une extension fonctionnelle légère d'Exécution. Une structure persistante dédiée et un lien vers les contrats sont une option à instruire, pas une décision de table ou de migration. La continuité cognitive, l'idempotence, l'isolation, la concurrence et les données historiques restent à qualifier.
 
 ### 4.2. Préparation cognitive
 
@@ -172,7 +203,7 @@ Cette distinction doit être préservée dans les structures cognitives, la prod
 
 Le contrat conserve les quatre engagements et les six volets d'inspection définis dans les sources fonctionnelles existantes.
 
-L'alimentation proposée est hybride : cognitive et applicative.
+L'alimentation hybride, cognitive et applicative, est validée en contenu. Les quatre engagements, les six volets et l'instruction sont des représentations cohérentes d'un seul contrat canonique et versionné, pas des productions indépendantes. Les quatre engagements facilitent la lecture métier du Pilote, mais toutes les sections sont contractuelles et destinées également à Cursor (§5.2).
 
 | Champ | Contribution Nora | Contribution Studio |
 |---|---|---|
@@ -195,7 +226,15 @@ Inversement, Studio ne doit pas remplacer une investigation nécessaire par des 
 
 Les données de configuration ou d'autorité doivent être identifiées comme telles. Une capacité disponible dans la configuration ne constitue pas une autorisation du Pilote.
 
-Les informations projet, cycle, documents, décisions, dépôt, références Git, état du contrat, droits et capacités doivent provenir de leurs propriétaires applicatifs lorsqu'elles sont disponibles.
+Les informations projet, cycle, intervention, documents, décisions, dépôt, références Git, état du contrat, droits et capacités doivent provenir de leurs propriétaires applicatifs lorsqu'elles sont disponibles.
+
+**Règles d'alimentation validées :**
+
+- Nora distingue les travaux à réaliser des résultats attendus et produit des exclusions, contraintes, risques, critères d'acceptation et preuves propres à la mission. Studio apporte les identités, références, configuration, limites effectives et contrôles d'autorité ; il ne substitue pas des champs génériques à la compréhension métier.
+- La production mobilise le conducteur cognitif transverse existant, sans agent ni appel fournisseur dédié à chaque rubrique. Les contenus sont consolidés ensemble ; les informations déjà détenues par Studio ne sont pas régénérées par Nora.
+- La préparation est proportionnée à la complexité réelle : une mission simple peut donner un contrat court. Une rubrique non applicable (par exemple Git) est distinguée d'une information manquante ou inconnue. Une information déterminante absente ou contradictoire empêche READY ; un détail non déterminant peut rester une réserve explicite.
+- La qualification métier de Nora et les contrôles opposables de Studio sont complémentaires. La présence de texte dans les champs, une capacité configurée ou une déclaration du modèle ne prouvent ni suffisance, ni permission, ni HumanDecision. READY reste distinct d'une autorisation et relève de la qualification serveur existante.
+- La synthèse métier, les volets et l'instruction intégrale ne doivent pas se contredire. Une restriction applicable ne peut être contournée par une consigne de réalisation.
 
 ### 4.5. Qualité de l'instruction technique
 
@@ -232,7 +271,7 @@ Comportement fonctionnel attendu :
 | Discussion exploratoire | Aucun contrat créé sans intention de préparation applicable |
 | Première préparation autorisée | Création du contrat initial en DRAFT |
 | Précision de la demande existante | Poursuite de la préparation du même contrat |
-| Modification matérielle | Nouvelle version identifiable et filiée |
+| Modification du contenu canonique publié/inspectable avant réalisation | Nouvelle version identifiable et filiée du même contrat |
 | Absence de modification matérielle | Aucun doublon de contenu |
 | Qualification de suffisance | Passage de l'état du contrat vers READY si conditions satisfaites |
 | Inspection | Lecture sans mutation du contrat |
@@ -241,13 +280,19 @@ Comportement fonctionnel attendu :
 | Nouvelle modification après autorisation | Réévaluation de l'applicabilité ; nouveau mandat si nécessaire |
 | Exécution | Tentative liée à la version autorisée |
 | Fin de tentative | Conservation de la tentative et du contrat d'origine |
-| Correction ultérieure | Préparation contextualisée et filiée, sans relance automatique |
+| Correction après clôture du cycle contractuel | Nouveau contrat correctif dans la même intervention, contextualisé et filié aux résultats antérieurs, sans relance automatique |
 
 Les modalités précises de conservation des brouillons intermédiaires devront préserver la traçabilité sans créer artificiellement une nouvelle version pour chaque génération cognitive.
 
 Le versioning du contrat, son état de préparation, l'état de la décision humaine et l'état d'exécution sont des dimensions distinctes.
 
 Un contrat historique ne doit pas être écrasé par une nouvelle version.
+
+**Frontière validée entre version et contrat :** l'enrichissement d'un contrat en préparation conserve son identité ; une modification du contenu canonique inspectable produit une nouvelle version. Une révision cognitive sans changement de contenu, une inspection ou un passage DRAFT → READY à contenu identique ne créent pas de version supplémentaire. Une version soumise à autorisation reste immuable ; un changement matériel nécessite une nouvelle qualification et une autorité applicable.
+
+Après clôture du cycle de réalisation gouvernée, le contrat reste historique, quel que soit le résultat de Cursor. Le cycle est correctement terminé lorsque la réalisation et sa restitution (dossier, qualification, avis Nora) ont été traitées selon les exigences applicables ; une restitution incomplète doit rester explicite, sans faux succès. Une nouvelle mission corrective, même si elle poursuit exactement le même objectif métier, prend la forme d'un nouveau contrat dans la même intervention. Elle se fonde sur les écarts, preuves et acquis vérifiés, sans rejouer inutilement les travaux conformes. Un nouvel objectif métier indépendant ouvre une nouvelle intervention.
+
+**Réserve à instruire :** reprise et réconciliation d'une tentative existante ne signifient pas nouvelle exécution. La possibilité d'une nouvelle tentative à contenu identique avant clôture doit être réconciliée avec la règle du §21.2 de `conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md` (nouveau contrat et nouvel Exécuter pour une nouvelle tentative). Aucun changement de cette règle ni retry automatique n'est décidé ici. Préserver l'autorité D6 et la réconciliation D7, notamment en cas d'ACK perdu.
 
 ### 4.7. Inspection et UX
 
@@ -283,7 +328,9 @@ La correction doit porter sur l'identité, le contenu canonique, la filiation, l
 - Un besoin réel est investigué sur plusieurs sources et échanges.
 - Nora prépare un contrat dont l'instruction répond à la mission technique réelle.
 - Les champs applicatifs sont issus des propriétaires appropriés.
-- Les modifications successives ne créent pas de nouveaux contrats indépendants.
+- Les modifications successives de préparation conservent l'identité contractuelle ; une correction après clôture ouvre un nouveau contrat dans la même intervention.
+- Le rattachement connu reste stable, les nouvelles finalités sont distinctes et un rattachement ambigu n'est pas inventé.
+- Les versions non exécutées ne produisent pas de bilan fictif ; les résultats restent reliés à la tentative et à la version exécutée.
 - La version inspectée est celle qui pourra être autorisée.
 - Une discussion sans demande de préparation ne crée pas de contrat parasite.
 - Les versions antérieures restent consultables.
@@ -302,7 +349,7 @@ Le Pilote peut lancer la réalisation correspondant au contrat inspecté et suiv
 
 ### 5.2. Transmission contractuelle
 
-Orientation exprimée par Morris le 29 novembre :
+Principe fonctionnel explicitement validé par Morris le 29 novembre (étape 2 du lot 1) :
 
 **Cursor doit recevoir l'ensemble du contrat de réalisation ; l'instruction technique définit son périmètre opérationnel, sous les contraintes et autorisations contractuelles applicables.**
 
@@ -311,7 +358,8 @@ Le contrat transmis doit rester cohérent avec celui inspecté et autorisé.
 L'enveloppe de transmission doit permettre de retrouver :
 
 - L'identité du projet, du contrat et de sa version.
-- La mission et les engagements.
+- L'intervention associée, le titre et les quatre engagements (ce qui sera fait, ce qui ne sera pas fait, résultat attendu, contrôle du Pilote).
+- Les six volets contractuels intégraux (mission et résultats ; périmètre et effets ; exécuteur, capacités et autorité ; limites, STOP et réversibilité ; vérifications, preuves et sources ; identité, version et intégrité).
 - Le résultat attendu.
 - Le périmètre et les exclusions.
 - Les conditions et restrictions applicables.
@@ -319,7 +367,7 @@ L'enveloppe de transmission doit permettre de retrouver :
 - L'instruction technique exacte.
 - Les informations de corrélation de la tentative et de restitution.
 
-Les informations confidentielles ou internes qui ne sont pas nécessaires à Cursor ne sont pas transmises.
+La transmission porte sur le contrat complet, pas uniquement l'instruction ni une sélection des volets. Les engagements orientés métier sont également utiles à Cursor. Les secrets et informations internes étrangères au contrat et inutiles à la réalisation ne sont pas transmis. Les données contractuelles sensibles doivent être qualifiées avant autorisation, sans omission silencieuse du contenu autorisé.
 
 Les métadonnées et les autres sections du contrat apportent le contexte et les garde-fous ; elles ne constituent pas des instructions opérationnelles concurrentes.
 
@@ -587,7 +635,7 @@ Les résultats significatifs peuvent alimenter, selon leurs propriétaires et le
 
 La capitalisation ne doit pas transformer automatiquement une déclaration Cursor en acquis vérifié.
 
-Une correction ou une nouvelle réalisation reste contextualisée par les précédents contrats et résultats.
+Une correction ou une nouvelle réalisation reste contextualisée par les précédents contrats et résultats. Après clôture du contrat initial, la correction devient un nouveau contrat rattaché à la même intervention, avec un périmètre propre fondé sur les preuves, écarts et acquis vérifiés (§4.6). La clôture de l'intervention reste un arbitrage du Pilote.
 
 La préparation éventuelle d'un brouillon correctif dans un mandat existant conserve les règles déjà définies. Aucun nouveau dispatch n'est déclenché sans autorité applicable.
 
@@ -613,7 +661,7 @@ Référentiel : CA-08, CA-09, CA-10, T-09, T-10 et exigences associées.
 |---|---|---|---|---|
 | Qualification du besoin | Analyse et challenge | Fournit le contexte | — | Exprime et précise |
 | Investigation | Consulte et confronte | Donne accès aux sources | — | Arbitre si nécessaire |
-| Préparation | Produit le contenu métier et technique | Alimente et conserve le contrat | — | Demande la préparation |
+| Préparation | Produit le contenu métier et technique | Alimente, rattache à l'intervention et conserve le contrat | — | Demande la préparation |
 | Révision | Enrichit le contenu | Gère identité et versions | — | Précise le besoin |
 | Qualification READY | Évalue la suffisance cognitive | Contrôle les préconditions | — | Inspecte |
 | Autorisation | Explique le mandat | Enregistre HumanDecision | — | Autorise ou refuse |
@@ -622,7 +670,7 @@ Référentiel : CA-08, CA-09, CA-10, T-09, T-10 et exigences associées.
 | Restitution | — | Collecte les éléments | Produit le rapport | Consulte |
 | Qualification | Peut contribuer selon les capacités prévues | D8/D9 confrontent preuves et critères | Fournit les éléments disponibles | Consulte |
 | Analyse finale | Interprète et recommande | Donne accès au dossier exact | — | Arbitre |
-| Continuité | Capitalise et prépare la suite | Maintient les objets propriétaires | — | Décide |
+| Continuité | Capitalise et prépare la suite | Maintient les objets propriétaires et la filiation des contrats dans l'intervention | — | Décide de la suite ou de la clôture |
 
 Cette chaîne ne doit pas imposer un nombre fixe de tours cognitifs, de requêtes fournisseur ou de cycles techniques.
 
@@ -797,7 +845,7 @@ Orientations exprimées par Morris :
 - Transmettre à Cursor le contrat complet, avec l'instruction comme périmètre opérationnel.
 - Spécialiser les travaux de réalisation confiés à Cursor.
 
-Le présent lotissement et les modalités détaillées constituent la proposition de convergence.
+Le présent lotissement et les modalités détaillées constituent la proposition de convergence. Les étapes 1 et 2 du lot 1 sont validées en contenu par Morris le 29 novembre 2026 et consolidées en v0.2 (§4.1.1) ; les étapes 3 à 5, la représentation physique, les mécanismes détaillés de reprise et les preuves restent à instruire. Cette validation fonctionnelle ne vaut ni validation technique globale ni modification des sources propriétaires hors mandat.
 
 Les éventuels changements structurants de modèle de données, d'autorité, de persistance ou d'architecture restent soumis à arbitrage.
 
