@@ -1,0 +1,583 @@
+/**
+ * Corrective consolidation of realization continuity.
+ * Real PostgreSQL e2e and the real READY route handler. SCRIPTED only.
+ */
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { mkdirSync, mkdtempSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
+import { eq } from "drizzle-orm";
+import { db } from "@/db/client";
+import { effectAttempts, humanDecisions, realizationHandoffs, technicalContracts } from "@/db/schema";
+import {
+  authorizeCursorExecution,
+  dispatchCursorExecution,
+  prepareCursorExecution,
+  refuseCursorExecution,
+} from "@/domains/execution/cursor-attempt-service";
+import {
+  closeRealizationIntervention,
+  continuityTestHooks,
+} from "@/domains/execution/realization-continuity";
+import { qualifyTechnicalContractReadyServerSide } from "@/domains/execution/technical-contract-server-ready";
+import { createTechnicalContract, getTechnicalContract } from "@/domains/execution/technical-contract";
+import type { TechnicalContractBody } from "@/domains/execution/types";
+import { __resetScriptedCursorRunsForTests } from "@/domains/execution/cursor-sdk-adapter";
+import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
+import { newId } from "@/lib/ids";
+import { StudioError } from "@/lib/http-errors";
+
+vi.mock("@/domains/identity/session", () => ({
+  requireStudioSession: vi.fn(),
+}));
+
+import { requireStudioSession } from "@/domains/identity/session";
+import { POST as postReady } from "@/app/api/projects/[projectId]/realization/contracts/[contractId]/ready/route";
+import { POST as postClose } from "@/app/api/projects/[projectId]/realization/interventions/[interventionId]/route";
+
+function body(instruction: string, title = "Réalisation"): TechnicalContractBody {
+  return {
+    title,
+    engagements: { willDo: "qualifier", willNotDo: "effet", expectedResult: "version", pilotControl: "D6" },
+    volets: { mission: "continuité", perimeter: "sandbox", capabilitiesAuthority: "scripted", stopConditions: "STOP", proofsSources: "empreinte", integrity: "fingerprint" },
+    instructionText: instruction,
+    risks: [],
+    exclusions: [],
+    acceptance: { criteria: ["stable"], expectedProofs: ["empreinte"] },
+    executor: { kind: "CURSOR_SDK_LOCAL", capabilities: [], permissionsNeeded: [] },
+    stopConditions: ["STOP"],
+    reversibilityLimits: ["pas de rollback automatique"],
+    gitScope: null,
+  };
+}
+
+async function executedAttempt(input: {
+  pilotId: string;
+  projectId: string;
+  contractId: string;
+  contractKey: string;
+  version: number;
+  fingerprint: string;
+  kind?: string;
+  status?: string;
+}) {
+  const id = newId("efx");
+  await db.insert(effectAttempts).values({
+    id,
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    kind: input.kind ?? "CURSOR_EXECUTION",
+    status: input.status ?? "COMPLETED",
+    correlationKey: newId("corr"),
+    fingerprint: input.fingerprint,
+    planJson: JSON.stringify({
+      kind: "CURSOR_EXECUTION",
+      contractId: input.contractId,
+      contractKey: input.contractKey,
+      contractVersion: input.version,
+      contractFingerprint: input.fingerprint,
+    }),
+    resultJson: JSON.stringify({ sendRequestedAt: "2026-11-29T00:00:00.000Z", reportStatus: "DONE" }),
+  });
+  return id;
+}
+
+describe("realization continuity corrective", () => {
+  beforeAll(() => {
+    if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) throw new Error("e2e only");
+    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
+    const root = mkdtempSync(join(tmpdir(), "sfia-continuity-corrective-"));
+    mkdirSync(root, { recursive: true });
+    process.env.SFIA_CURSOR_WORKSPACE_ROOT = root;
+  });
+
+  afterEach(() => {
+    continuityTestHooks.beforeReadyLock = null;
+    continuityTestHooks.beforeVersionLock = null;
+    continuityTestHooks.beforeCloseLock = null;
+    __resetScriptedCursorRunsForTests();
+  });
+
+  it("refuses a historical version on the real READY route and keeps its status", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const key = newId("rctr");
+    const first = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: key,
+      body: body("A"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const before = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: first.contractId,
+    });
+    await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: key,
+      body: body("B"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    vi.mocked(requireStudioSession).mockResolvedValue({
+      pilotId: seeded.pilotId,
+      displayName: "owner",
+      sessionId: "sess",
+      authMode: "dev-test-login",
+    });
+    const response = await postReady(new Request("http://127.0.0.1/ready", { method: "POST", body: "{}" }), {
+      params: Promise.resolve({ projectId: seeded.projectId, contractId: first.contractId }),
+    });
+    expect(response.status).toBeGreaterThanOrEqual(400);
+    const after = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: first.contractId,
+    });
+    expect(after.status).toBe("DRAFT");
+    expect(after.readiness).toEqual(before.readiness);
+
+    const current = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: body("courant"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const promoted = await postReady(new Request("http://127.0.0.1/ready", { method: "POST", body: "{}" }), {
+      params: Promise.resolve({ projectId: seeded.projectId, contractId: current.contractId }),
+    });
+    expect(promoted.status).toBe(200);
+    const ready = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: current.contractId,
+    });
+    expect(ready.status).toBe("READY");
+    await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: current.contractKey,
+      body: body("après ready"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    await expect(
+      qualifyTechnicalContractReadyServerSide({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        contractId: current.contractId,
+        preparationId: seeded.preparationId,
+      }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    const still = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: current.contractId,
+    });
+    expect(still.status).toBe("READY");
+    expect(still.readiness).toEqual(ready.readiness);
+  });
+
+  it("lets a READY promotion lose to a concurrent new version", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const key = newId("rctr");
+    const first = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: key,
+      body: body("course ready"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    let release: () => void = () => undefined;
+    let entered: () => void = () => undefined;
+    const enteredPromise = new Promise<void>((resolve) => {
+      entered = resolve;
+    });
+    continuityTestHooks.beforeReadyLock = () => {
+      entered();
+      return new Promise<void>((resolve) => {
+        release = resolve;
+      });
+    };
+    const pending = qualifyTechnicalContractReadyServerSide({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: first.contractId,
+      preparationId: seeded.preparationId,
+    });
+    await enteredPromise;
+    await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: key,
+      body: body("version pendant ready"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    release();
+    await expect(pending).rejects.toBeInstanceOf(StudioError);
+    const stored = await db
+      .select({ status: technicalContracts.status })
+      .from(technicalContracts)
+      .where(eq(technicalContracts.id, first.contractId));
+    expect(stored).toEqual([{ status: "DRAFT" }]);
+  });
+
+  it("replays an unchanged operation after a later version without creating one", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const key = newId("rctr");
+    const operationX = newId("op");
+    await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: key,
+      body: body("A"),
+    });
+    const unchanged = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: key,
+      body: body("A"),
+      continuityOperationId: operationX,
+    });
+    expect(unchanged.outcome).toBe("UNCHANGED");
+    expect(unchanged.applicable).toBe(true);
+    await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: key,
+      body: body("B"),
+      continuityOperationId: newId("op"),
+    });
+    const late = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: key,
+      body: body("A"),
+      continuityOperationId: operationX,
+    });
+    expect(late.outcome).toBe("REPLAYED");
+    expect(late.version).toBe(1);
+    expect(late.applicable).toBe(false);
+    await expect(
+      createTechnicalContract({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        preparationId: seeded.preparationId,
+        contractKey: key,
+        body: body("autre"),
+        continuityOperationId: operationX,
+      }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(
+      createTechnicalContract({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        preparationId: seeded.preparationId,
+        contractKey: newId("rctr"),
+        body: body("A"),
+        continuityOperationId: operationX,
+      }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    const rows = await db
+      .select({ version: technicalContracts.version })
+      .from(technicalContracts)
+      .where(eq(technicalContracts.contractKey, key));
+    expect(rows.map((row) => row.version).sort()).toEqual([1, 2]);
+  });
+
+  it("binds a corrective contract to the executed attempt and refuses a foreign one", async () => {
+    const owner = await seedPilotProjectWithCognitiveFiliation("owner");
+    const other = await seedPilotProjectWithCognitiveFiliation("other");
+    const origin = await createTechnicalContract({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      preparationId: owner.preparationId,
+      contractKey: newId("rctr"),
+      body: body("exécuté"),
+      markReady: true,
+      cognitiveWorkId: owner.cognitiveWorkId,
+      cognitiveRevision: owner.cognitiveRevision,
+    });
+    const attemptId = await executedAttempt({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      contractId: origin.contractId,
+      contractKey: origin.contractKey,
+      version: origin.version,
+      fingerprint: origin.fingerprint,
+    });
+    const missingDossier = await createTechnicalContract({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      preparationId: owner.preparationId,
+      contractKey: newId("rctr"),
+      body: body("correctif sans dossier"),
+      correctsContractId: origin.contractId,
+      originAttemptId: attemptId,
+    });
+    expect(missingDossier.version).toBe(1);
+    expect(missingDossier.interventionId).toBe(origin.interventionId);
+    expect(missingDossier.originDossier).toBe("ABSENT");
+    await expect(
+      createTechnicalContract({
+        pilotId: owner.pilotId,
+        projectId: owner.projectId,
+        preparationId: owner.preparationId,
+        contractKey: missingDossier.contractKey,
+        body: body("correctif changé"),
+        correctsContractId: origin.contractId,
+        originAttemptId: newId("efx"),
+      }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+
+    const foreign = await executedAttempt({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      contractId: missingDossier.contractId,
+      contractKey: missingDossier.contractKey,
+      version: 1,
+      fingerprint: missingDossier.fingerprint,
+    });
+    await expect(
+      createTechnicalContract({
+        pilotId: owner.pilotId,
+        projectId: owner.projectId,
+        preparationId: owner.preparationId,
+        contractKey: newId("rctr"),
+        body: body("mauvaise tentative"),
+        correctsContractId: origin.contractId,
+        originAttemptId: foreign,
+      }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    const gitAttempt = await executedAttempt({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      contractId: origin.contractId,
+      contractKey: origin.contractKey,
+      version: origin.version,
+      fingerprint: origin.fingerprint,
+      kind: "GIT_PUBLICATION",
+    });
+    await expect(
+      createTechnicalContract({
+        pilotId: owner.pilotId,
+        projectId: owner.projectId,
+        preparationId: owner.preparationId,
+        contractKey: newId("rctr"),
+        body: body("tentative git"),
+        correctsContractId: origin.contractId,
+        originAttemptId: gitAttempt,
+      }),
+    ).rejects.toMatchObject({ code: "INVALID_REQUEST" });
+    await expect(
+      createTechnicalContract({
+        pilotId: other.pilotId,
+        projectId: other.projectId,
+        preparationId: other.preparationId,
+        contractKey: newId("rctr"),
+        body: body("autre projet"),
+        correctsContractId: origin.contractId,
+        originAttemptId: attemptId,
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+
+    await db.insert(realizationHandoffs).values({
+      id: newId("rho"),
+      attemptId,
+      projectId: owner.projectId,
+      pilotId: owner.pilotId,
+      contractId: origin.contractId,
+      contractVersion: origin.version,
+      contractFingerprint: origin.fingerprint,
+      status: "DELIVERED",
+    });
+    const verified = await createTechnicalContract({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      preparationId: owner.preparationId,
+      contractKey: newId("rctr"),
+      body: body("correctif avec dossier"),
+      correctsContractId: origin.contractId,
+      originAttemptId: attemptId,
+    });
+    expect(verified.originDossier).toBe("VERIFIED");
+    const dossierCount = await db
+      .select({ id: realizationHandoffs.id })
+      .from(realizationHandoffs)
+      .where(eq(realizationHandoffs.attemptId, attemptId));
+    expect(dossierCount).toHaveLength(1);
+  });
+
+  it("closes only by a pilot decision and refuses an open attempt", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const created = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: body("à clôturer"),
+      markReady: true,
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const prepared = await prepareCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: created.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    await expect(
+      closeRealizationIntervention({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        interventionId: created.interventionId!,
+      }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    await refuseCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+      statement: "Non",
+      inspectedFingerprint: created.fingerprint,
+    });
+    const [first, second] = await Promise.all([
+      closeRealizationIntervention({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        interventionId: created.interventionId!,
+        note: "clôture",
+      }),
+      closeRealizationIntervention({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        interventionId: created.interventionId!,
+        note: "clôture",
+      }),
+    ]);
+    expect([first.idempotent, second.idempotent].sort()).toEqual([false, true]);
+    const decisions = await db
+      .select({ id: humanDecisions.id })
+      .from(humanDecisions)
+      .where(eq(humanDecisions.objectRef, created.interventionId!));
+    expect(decisions).toHaveLength(1);
+    vi.mocked(requireStudioSession).mockResolvedValue({
+      pilotId: seeded.pilotId,
+      displayName: "owner",
+      sessionId: "sess",
+      authMode: "dev-test-login",
+    });
+    const other = await seedPilotProjectWithCognitiveFiliation("outsider");
+    vi.mocked(requireStudioSession).mockResolvedValue({
+      pilotId: other.pilotId,
+      displayName: "other",
+      sessionId: "sess2",
+      authMode: "dev-test-login",
+    });
+    const denied = await postClose(
+      new Request("http://127.0.0.1/close", { method: "POST", body: JSON.stringify({ action: "close" }) }),
+      { params: Promise.resolve({ projectId: seeded.projectId, interventionId: created.interventionId! }) },
+    );
+    expect(denied.status).toBe(404);
+  });
+
+  it("does not dispatch a version that was replaced after authorization", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const key = newId("rctr");
+    const current = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: key,
+      body: body("autorisé"),
+      markReady: true,
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const prepared = await prepareCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: current.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    await authorizeCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+      statement: "Oui",
+      inspectedFingerprint: current.fingerprint,
+      confirmed: true,
+    });
+    await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: key,
+      body: body("remplace le mandat"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    await expect(
+      dispatchCursorExecution({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        attemptId: prepared.attemptId,
+      }),
+    ).rejects.toBeInstanceOf(StudioError);
+    const attempts = await db
+      .select({ status: effectAttempts.status })
+      .from(effectAttempts)
+      .where(eq(effectAttempts.id, prepared.attemptId));
+    expect(attempts).toEqual([{ status: "AUTHORIZED" }]);
+    const executed = await executedAttempt({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: current.contractId,
+      contractKey: key,
+      version: current.version,
+      fingerprint: current.fingerprint,
+    });
+    await expect(
+      createTechnicalContract({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        preparationId: seeded.preparationId,
+        contractKey: key,
+        body: body("substitution après réalisation"),
+      }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    const versions = await db
+      .select({ version: technicalContracts.version })
+      .from(technicalContracts)
+      .where(eq(technicalContracts.contractKey, key));
+    expect(versions.map((row) => row.version).sort()).toEqual([1, 2]);
+    expect(executed).toBeTruthy();
+    await expect(
+      prepareCursorExecution({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        contractId: current.contractId,
+        correlationKey: newId("corr"),
+        workspaceKey: "default",
+      }),
+    ).rejects.toBeInstanceOf(StudioError);
+  });
+});

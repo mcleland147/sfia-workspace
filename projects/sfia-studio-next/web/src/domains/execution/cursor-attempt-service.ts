@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { effectAttempts, projects, technicalContracts } from "@/db/schema";
 import { insertHumanDecision } from "@/domains/decisions/service";
@@ -103,20 +103,6 @@ export async function prepareCursorExecution(input: {
     ensureDir: true,
   });
 
-  const prior = (
-    await db
-      .select()
-      .from(effectAttempts)
-      .where(
-        and(
-          eq(effectAttempts.pilotId, input.pilotId),
-          eq(effectAttempts.projectId, input.projectId),
-          eq(effectAttempts.correlationKey, input.correlationKey),
-        ),
-      )
-      .limit(1)
-  )[0];
-
   const mode = resolveCursorAdapterMode();
   const gitScope = contract.gitScopeJson
     ? (JSON.parse(contract.gitScopeJson) as CursorExecutionPlan["gitScope"])
@@ -197,56 +183,96 @@ export async function prepareCursorExecution(input: {
   };
   const fingerprint = contract.fingerprint;
   const planFp = planFingerprintPayload(plan);
+  const { contractRealizationPosture, lockRealization } = await import("./realization-continuity");
 
-  if (prior) {
-    if (prior.kind !== "CURSOR_EXECUTION") {
-      throw new StudioError("CONFLICT", "correlationKey déjà utilisé par un autre kind");
+  return db.transaction(async (tx) => {
+    await lockRealization(tx, input.projectId);
+    const prior = (
+      await tx
+        .select()
+        .from(effectAttempts)
+        .where(
+          and(
+            eq(effectAttempts.pilotId, input.pilotId),
+            eq(effectAttempts.projectId, input.projectId),
+            eq(effectAttempts.correlationKey, input.correlationKey),
+          ),
+        )
+        .limit(1)
+    )[0];
+    if (prior) {
+      if (prior.kind !== "CURSOR_EXECUTION") {
+        throw new StudioError("CONFLICT", "correlationKey déjà utilisé par un autre kind");
+      }
+      if (prior.fingerprint !== fingerprint) {
+        throw new StudioError("CONFLICT", "PAYLOAD_MISMATCH pour correlationKey", {
+          exposeMessage: true,
+        });
+      }
+      const priorPlan = JSON.parse(prior.planJson) as CursorExecutionPlan;
+      if (planFingerprintPayload(priorPlan) !== planFp) {
+        throw new StudioError(
+          "CONFLICT",
+          "PAYLOAD_MISMATCH — même correlationKey, cible/workspace/capacités différents",
+          { exposeMessage: true },
+        );
+      }
+      return {
+        attemptId: prior.id,
+        status: prior.status,
+        idempotent: true as const,
+        fingerprint: prior.fingerprint,
+        plan: priorPlan,
+      };
     }
-    if (prior.fingerprint !== fingerprint) {
-      throw new StudioError("CONFLICT", "PAYLOAD_MISMATCH pour correlationKey", {
-        exposeMessage: true,
-      });
-    }
-    const priorPlan = JSON.parse(prior.planJson) as CursorExecutionPlan;
-    if (planFingerprintPayload(priorPlan) !== planFp) {
+    const posture = await contractRealizationPosture({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      contractKey: contract.contractKey,
+    });
+    if (posture === "UNCERTAIN" || posture === "RESERVED" || posture === "EXECUTED" || posture === "AUTHORIZED") {
       throw new StudioError(
         "CONFLICT",
-        "PAYLOAD_MISMATCH — même correlationKey, cible/workspace/capacités différents",
+        "Une nouvelle correlationKey ne crée pas une seconde réalisation de ce contrat",
         { exposeMessage: true },
       );
     }
+    if (posture === "PREPARATORY") {
+      throw new StudioError(
+        "CONFLICT",
+        "Une tentative préparatoire existe déjà pour ce contrat",
+        { exposeMessage: true },
+      );
+    }
+    const fresh = (
+      await tx.select().from(technicalContracts).where(eq(technicalContracts.id, contract.id)).limit(1)
+    )[0];
+    if (!fresh || fresh.status !== "READY" || fresh.fingerprint !== fingerprint) {
+      throw new StudioError("REQUIRES_REQUALIFICATION", "Contrat plus applicable à la préparation");
+    }
+    const attemptId = newId("efx");
+    const now = new Date();
+    await tx.insert(effectAttempts).values({
+      id: attemptId,
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      kind: "CURSOR_EXECUTION",
+      status: "PREPARED",
+      correlationKey: input.correlationKey,
+      fingerprint,
+      planJson: JSON.stringify(plan),
+      resultJson: JSON.stringify({ reportStatus: "EXPECTED" } satisfies CursorLiveProjection),
+      createdAt: now,
+      updatedAt: now,
+    });
     return {
-      attemptId: prior.id,
-      status: prior.status,
-      idempotent: true as const,
-      fingerprint: prior.fingerprint,
-      plan: priorPlan,
+      attemptId,
+      status: "PREPARED" as const,
+      idempotent: false as const,
+      fingerprint,
+      plan,
     };
-  }
-
-  const attemptId = newId("efx");
-  const now = new Date();
-  await db.insert(effectAttempts).values({
-    id: attemptId,
-    pilotId: input.pilotId,
-    projectId: input.projectId,
-    kind: "CURSOR_EXECUTION",
-    status: "PREPARED",
-    correlationKey: input.correlationKey,
-    fingerprint,
-    planJson: JSON.stringify(plan),
-    resultJson: JSON.stringify({ reportStatus: "EXPECTED" } satisfies CursorLiveProjection),
-    createdAt: now,
-    updatedAt: now,
   });
-
-  return {
-    attemptId,
-    status: "PREPARED" as const,
-    idempotent: false as const,
-    fingerprint,
-    plan,
-  };
 }
 
 /**
@@ -386,13 +412,36 @@ export async function authorizeCursorExecution(input: {
       );
     }
 
+    const planForLock = JSON.parse(row.planJson) as CursorExecutionPlan;
+    const { lockRealization } = await import("./realization-continuity");
+    await lockRealization(tx, input.projectId);
     const contract = (
       await tx
         .select()
         .from(technicalContracts)
-        .where(eq(technicalContracts.id, (JSON.parse(row.planJson) as CursorExecutionPlan).contractId))
+        .where(eq(technicalContracts.id, planForLock.contractId))
         .limit(1)
     )[0];
+    const currentVersion = (
+      await tx
+        .select({ version: technicalContracts.version })
+        .from(technicalContracts)
+        .where(
+          and(
+            eq(technicalContracts.projectId, input.projectId),
+            eq(technicalContracts.contractKey, planForLock.contractKey),
+          ),
+        )
+        .orderBy(desc(technicalContracts.version))
+        .limit(1)
+    )[0];
+    if (!currentVersion || currentVersion.version !== planForLock.contractVersion) {
+      throw new StudioError(
+        "REQUIRES_REQUALIFICATION",
+        "Version historique — le mandat ne peut plus être donné",
+        { exposeMessage: true },
+      );
+    }
     if (!contract || contract.status !== "READY") {
       throw new StudioError("REQUIRES_REQUALIFICATION", "Contrat non READY au moment D6");
     }

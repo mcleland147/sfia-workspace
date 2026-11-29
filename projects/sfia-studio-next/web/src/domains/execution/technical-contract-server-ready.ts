@@ -3,9 +3,6 @@
  * Client `sourcesSufficient` / `unknownRestrictions` are never authoritative.
  */
 
-import { and, eq } from "drizzle-orm";
-import { db } from "@/db/client";
-import { technicalContracts } from "@/db/schema";
 import { StudioError } from "@/lib/http-errors";
 import {
   evaluateGlobalResourceEnvelope,
@@ -180,57 +177,14 @@ export async function qualifyTechnicalContractReadyServerSide(input: {
     },
   };
 
-  if (wasReady) {
-    // Conditions still hold — refresh readiness proof; keep READY.
-    await db
-      .update(technicalContracts)
-      .set({
-        readinessJson: JSON.stringify(readinessWithFiliation),
-        updatedAt: new Date(),
-      })
-      .where(
-        and(
-          eq(technicalContracts.id, input.contractId),
-          eq(technicalContracts.projectId, input.projectId),
-          eq(technicalContracts.pilotId, input.pilotId),
-          eq(technicalContracts.status, "READY"),
-        ),
-      );
-    return {
-      contractId: input.contractId,
-      status: "READY" as const,
-      idempotent: true as const,
-      fingerprint: row.fingerprint,
-      readiness: readinessWithFiliation,
-    };
-  }
-
-  const updated = await db
-    .update(technicalContracts)
-    .set({
-      status: "READY",
-      readinessJson: JSON.stringify(readinessWithFiliation),
-      updatedAt: new Date(),
-    })
-    .where(
-      and(
-        eq(technicalContracts.id, input.contractId),
-        eq(technicalContracts.projectId, input.projectId),
-        eq(technicalContracts.pilotId, input.pilotId),
-        eq(technicalContracts.status, "DRAFT"),
-      ),
-    )
-    .returning({ id: technicalContracts.id });
-
-  if (!updated[0]) {
-    throw new StudioError("CONFLICT", "Promotion READY concurrente ou statut non DRAFT");
-  }
-
-  return {
+  const { commitContractReady } = await import("./realization-continuity");
+  const committed = await commitContractReady({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
     contractId: input.contractId,
-    status: "READY" as const,
-    idempotent: false as const,
-    fingerprint: row.fingerprint,
-    readiness: readinessWithFiliation,
-  };
+    expectedFingerprint: row.fingerprint,
+    readinessJson: JSON.stringify(readinessWithFiliation),
+    wasReady,
+  });
+  return { ...committed, readiness: readinessWithFiliation };
 }

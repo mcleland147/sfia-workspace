@@ -213,18 +213,17 @@ describe("realization contract continuity", () => {
       }),
     ).rejects.toMatchObject({ code: "CONFLICT" });
 
-    const corrective = await createTechnicalContract({
+    const sibling = await createTechnicalContract({
       pilotId: seeded.pilotId,
       projectId: seeded.projectId,
       preparationId: seeded.preparationId,
       contractKey: newId("rctr"),
-      body: body("correctif"),
-      correctsContractId: v2.contractId,
+      body: body("autre contrat"),
+      interventionId: v1.interventionId,
       interventionTitle: "autre titre volontairement proche",
     });
-    expect(corrective.interventionId).toBe(v1.interventionId);
-    expect(corrective.correctsContractId).toBe(v2.contractId);
-    expect(corrective.version).toBe(1);
+    expect(sibling.interventionId).toBe(v1.interventionId);
+    expect(sibling.version).toBe(1);
 
     const unrelated = await createTechnicalContract({
       pilotId: seeded.pilotId,

@@ -936,6 +936,7 @@ export const realizationInterventions = pgTable(
     closedAt: timestamp("closed_at", { withTimezone: true }),
     closedByPilotId: text("closed_by_pilot_id").references(() => pilots.id),
     closureNote: text("closure_note"),
+    closureDecisionId: text("closure_decision_id").references(() => humanDecisions.id),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -995,6 +996,38 @@ export const technicalContracts = pgTable(
     uniqueIndex("technical_contracts_continuity_operation_uidx")
       .on(t.projectId, t.continuityOperationId)
       .where(sql`${t.continuityOperationId} IS NOT NULL`),
+  ],
+);
+
+/**
+ * Result of one realization operation, including a replay that created no version.
+ * Historical operations without this row keep their contract version and are not backfilled.
+ */
+export const realizationContinuityOperations = pgTable(
+  "realization_continuity_operations",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id),
+    pilotId: text("pilot_id")
+      .notNull()
+      .references(() => pilots.id),
+    operationId: text("operation_id").notNull(),
+    contractId: text("contract_id")
+      .notNull()
+      .references(() => technicalContracts.id),
+    contractKey: text("contract_key").notNull(),
+    fingerprint: text("fingerprint").notNull(),
+    basedOnContractId: text("based_on_contract_id"),
+    correctsContractId: text("corrects_contract_id"),
+    originAttemptId: text("origin_attempt_id"),
+    interventionId: text("intervention_id"),
+    operationNature: text("operation_nature").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("realization_continuity_operations_uidx").on(t.projectId, t.operationId),
   ],
 );
 
@@ -1299,4 +1332,5 @@ export const pilotSpaceOrganization = pgTable(
   ],
 );
 
-export const schemaRevision = "028_pilot_portfolio_organization";
+/** Declarative expected revision. It does not observe a live database. */
+export const schemaRevision = "031_realization_continuity_operations";

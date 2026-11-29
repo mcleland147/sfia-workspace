@@ -103,8 +103,11 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
     __resetScriptedCursorRunsForTests();
   });
 
-  it("schema revision includes 019", () => {
-    expect(schemaRevision).toMatch(/022_provider_usage|020_cognitive_work|019_ml5/);
+  it("declares the expected schema revision and this database has that relation", async () => {
+    expect(schemaRevision).toBe("031_realization_continuity_operations");
+    const { sql } = await import("drizzle-orm");
+    await db.execute(sql`select closure_decision_id from realization_interventions limit 0`);
+    await db.execute(sql`select operation_id from realization_continuity_operations limit 0`);
   });
 
   it("persists reversibilityLimits round-trip and DRAFT≠READY without markReady", async () => {

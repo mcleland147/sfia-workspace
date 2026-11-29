@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-11-29-ML5-REALIZATION-CONTINUITY-CORRECTIVE-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — consolidation corrective du socle contractuel
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `0c2c50a014c7cdc46a33494f382990a62dab8ea7`
+- **commit**: `fix(next): enforce realization contract continuity and authority` — SHA exact consigné dans le Review Pack après publication
+- **schema_revision**: migration additive `031_realization_continuity_operations` ; constante déclarative alignée sur ce nom. Elle n'observe pas une base. Le schéma appliqué en DEV et e2e est 031. RECETTE reste non migrée.
+- **scope**: qualification READY sur le chemin serveur réel, rejeu tardif sans version parasite, filiation corrective exacte, clôture par décision du Pilote, verrou de réalisation partagé avec la réservation d'effet
+- **classe**: NO RELEASE · version technique `0.0.0-dev` · LIVE NOT RUN · CI NOT RUN — BY MANDATE · RECETTE non déployée
+- **reserves**: la qualification sémantique des nouvelles demandes reste au cycle 2 ; le service conversationnel ne reçoit pas encore de référence d'origine structurée, donc un contrat déjà réalisé bloque au lieu d'être deviné
+
 ## delivery_id: DELIV-2026-11-29-ML5-REALIZATION-CONTRACT-CONTINUITY-DEV
 
 - **date_local**: 2026-11-29 (Europe/Paris)

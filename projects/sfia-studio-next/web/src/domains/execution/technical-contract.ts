@@ -7,10 +7,7 @@ import {
   instructionFingerprint,
   technicalContractFingerprint,
 } from "./technical-contract-fingerprint";
-import {
-  assertCurrentContractVersion,
-  persistRealizationContractVersion,
-} from "./realization-continuity";
+import { persistRealizationContractVersion } from "./realization-continuity";
 
 export {
   instructionFingerprint,
@@ -194,26 +191,15 @@ export async function markTechnicalContractReady(input: {
       { exposeMessage: true },
     );
   }
-  await assertCurrentContractVersion({
+  const { commitContractReady } = await import("./realization-continuity");
+  await commitContractReady({
+    pilotId: input.pilotId,
     projectId: input.projectId,
-    contractKey: row.contractKey,
-    version: row.version,
+    contractId: input.contractId,
+    expectedFingerprint: row.fingerprint,
+    readinessJson: JSON.stringify(readiness),
+    wasReady: false,
   });
-  await db
-    .update(technicalContracts)
-    .set({
-      status: "READY",
-      readinessJson: JSON.stringify(readiness),
-      updatedAt: new Date(),
-    })
-    .where(
-      and(
-        eq(technicalContracts.id, input.contractId),
-        eq(technicalContracts.projectId, input.projectId),
-        eq(technicalContracts.pilotId, input.pilotId),
-        eq(technicalContracts.status, "DRAFT"),
-      ),
-    );
   return { contractId: input.contractId, status: "READY" as const, readiness, fingerprint: row.fingerprint };
 }
 

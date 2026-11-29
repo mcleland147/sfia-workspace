@@ -8,9 +8,12 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   effectAttempts,
+  realizationContinuityOperations,
+  realizationHandoffs,
   realizationInterventions,
   technicalContracts,
 } from "@/db/schema";
+import { insertHumanDecision } from "@/domains/decisions/service";
 import { StudioError } from "@/lib/http-errors";
 import { newId } from "@/lib/ids";
 import type { TechnicalContractBody } from "./types";
@@ -18,6 +21,14 @@ import { instructionFingerprint } from "./technical-contract-fingerprint";
 import type { ContractReadiness } from "./technical-contract";
 
 export type ContinuityOutcome = "CREATED" | "UNCHANGED" | "REPLAYED";
+export type OriginDossier = "VERIFIED" | "ABSENT" | "NOT_CORRECTIVE";
+export type RealizationPosture =
+  | "NONE"
+  | "PREPARATORY"
+  | "AUTHORIZED"
+  | "RESERVED"
+  | "UNCERTAIN"
+  | "EXECUTED";
 
 export type PersistedContractVersion = {
   contractId: string;
@@ -33,7 +44,32 @@ export type PersistedContractVersion = {
   correctsContractId: string | null;
   originAttemptId: string | null;
   outcome: ContinuityOutcome;
+  /** False when the operation result is no longer the version that may be qualified or executed. */
+  applicable: boolean;
+  originDossier: OriginDossier;
 };
+
+/**
+ * Deterministic pauses for concurrency tests. Production leaves them unset.
+ * They run before the transaction, never while an external call is in progress.
+ */
+export const continuityTestHooks: {
+  beforeReadyLock: null | (() => Promise<void>);
+  beforeVersionLock: null | (() => Promise<void>);
+  beforeCloseLock: null | (() => Promise<void>);
+} = {
+  beforeReadyLock: null,
+  beforeVersionLock: null,
+  beforeCloseLock: null,
+};
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+/** One project lock orders versioning, closure, READY, prepare, authorization and claim. */
+export async function lockRealization(tx: Tx, projectId: string) {
+  const key = `${projectId}:realization`;
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${key}))`);
+}
 
 type ContractRow = typeof technicalContracts.$inferSelect;
 
@@ -58,7 +94,12 @@ function readinessOf(row: ContractRow): ContractReadiness | null {
   }
 }
 
-function toPersisted(row: ContractRow, outcome: ContinuityOutcome): PersistedContractVersion {
+function toPersisted(
+  row: ContractRow,
+  outcome: ContinuityOutcome,
+  applicable: boolean,
+  originDossier: OriginDossier = "NOT_CORRECTIVE",
+): PersistedContractVersion {
   return {
     contractId: row.id,
     contractKey: row.contractKey,
@@ -73,7 +114,295 @@ function toPersisted(row: ContractRow, outcome: ContinuityOutcome): PersistedCon
     correctsContractId: row.correctsContractId ?? null,
     originAttemptId: row.originAttemptId ?? null,
     outcome,
+    applicable,
+    originDossier,
   };
+}
+
+function sameRef(left?: string | null, right?: string | null) {
+  return (left ?? null) === (right ?? null);
+}
+
+function sendMayHaveOccurred(resultJson: string | null | undefined): boolean {
+  try {
+    const live = JSON.parse(resultJson || "{}") as Record<string, unknown>;
+    return Boolean(
+      live.sendRequestedAt || live.ackReceivedAt || live.runObservedAt || live.agentId || live.runId,
+    );
+  } catch {
+    return false;
+  }
+}
+
+const POSTURE_RANK: Record<RealizationPosture, number> = {
+  NONE: 0,
+  PREPARATORY: 1,
+  AUTHORIZED: 2,
+  EXECUTED: 3,
+  RESERVED: 4,
+  UNCERTAIN: 5,
+};
+
+function postureOfAttempt(attempt: {
+  kind: string;
+  status: string;
+  resultJson: string | null;
+}): RealizationPosture {
+  if (attempt.kind !== "CURSOR_EXECUTION") return "NONE";
+  if (attempt.status === "AMBIGUOUS") return "UNCERTAIN";
+  if (attempt.status === "DISPATCHED") return "RESERVED";
+  if (
+    attempt.status === "COMPLETED" ||
+    attempt.status === "FAILED" ||
+    attempt.status === "CONFLICT" ||
+    sendMayHaveOccurred(attempt.resultJson)
+  ) {
+    return "EXECUTED";
+  }
+  if (attempt.status === "AUTHORIZED") return "AUTHORIZED";
+  if (attempt.status === "PREPARED") return "PREPARATORY";
+  return "NONE";
+}
+
+async function postureForContractKey(
+  tx: Pick<typeof db, "select">,
+  projectId: string,
+  pilotId: string,
+  contractKey: string,
+): Promise<RealizationPosture> {
+  const attempts = await tx
+    .select({
+      kind: effectAttempts.kind,
+      status: effectAttempts.status,
+      resultJson: effectAttempts.resultJson,
+      planJson: effectAttempts.planJson,
+    })
+    .from(effectAttempts)
+    .where(and(eq(effectAttempts.projectId, projectId), eq(effectAttempts.pilotId, pilotId)));
+  let posture: RealizationPosture = "NONE";
+  for (const attempt of attempts) {
+    let planKey: string | null = null;
+    try {
+      planKey = (JSON.parse(attempt.planJson) as { contractKey?: string }).contractKey ?? null;
+    } catch {
+      planKey = null;
+    }
+    if (planKey !== contractKey) continue;
+    const next = postureOfAttempt(attempt);
+    if (POSTURE_RANK[next] > POSTURE_RANK[posture]) posture = next;
+  }
+  return posture;
+}
+
+function refuseMutationForPosture(posture: RealizationPosture) {
+  if (posture === "UNCERTAIN") {
+    throw new StudioError(
+      "CONFLICT",
+      "Effet incertain — réconcilier avant toute nouvelle réalisation",
+      { exposeMessage: true },
+    );
+  }
+  if (posture === "RESERVED") {
+    throw new StudioError(
+      "CONFLICT",
+      "Réalisation réservée — une nouvelle version ne peut pas la remplacer",
+      { exposeMessage: true },
+    );
+  }
+  if (posture === "EXECUTED") {
+    throw new StudioError(
+      "CONFLICT",
+      "Contrat déjà réalisé — une nouvelle réalisation exige un nouveau contrat",
+      { exposeMessage: true },
+    );
+  }
+}
+
+async function contractHasOpenAttempt(
+  tx: Tx,
+  projectId: string,
+  pilotId: string,
+  contractKey: string,
+) {
+  const attempts = await tx
+    .select({ status: effectAttempts.status, planJson: effectAttempts.planJson, kind: effectAttempts.kind })
+    .from(effectAttempts)
+    .where(and(eq(effectAttempts.projectId, projectId), eq(effectAttempts.pilotId, pilotId)));
+  return attempts.some((attempt) => {
+    if (attempt.kind !== "CURSOR_EXECUTION") return false;
+    let planKey: string | null = null;
+    try {
+      planKey = (JSON.parse(attempt.planJson) as { contractKey?: string }).contractKey ?? null;
+    } catch {
+      planKey = null;
+    }
+    if (planKey !== contractKey) return false;
+    return ["PREPARED", "AUTHORIZED", "DISPATCHED", "AMBIGUOUS"].includes(attempt.status);
+  });
+}
+
+export async function contractRealizationPosture(input: {
+  pilotId: string;
+  projectId: string;
+  contractKey: string;
+}): Promise<RealizationPosture> {
+  return postureForContractKey(db, input.projectId, input.pilotId, input.contractKey);
+}
+
+function assertSameOperation(
+  stored: {
+    contractKey: string;
+    fingerprint: string;
+    basedOnContractId: string | null;
+    correctsContractId: string | null;
+    originAttemptId: string | null;
+    interventionId: string | null;
+  },
+  input: {
+    contractKey: string;
+    fingerprint: string;
+    basedOnContractId?: string | null;
+    correctsContractId?: string | null;
+    originAttemptId?: string | null;
+    interventionId?: string | null;
+  },
+) {
+  const same =
+    stored.contractKey === input.contractKey &&
+    stored.fingerprint === input.fingerprint &&
+    sameRef(stored.basedOnContractId, input.basedOnContractId) &&
+    sameRef(stored.correctsContractId, input.correctsContractId) &&
+    sameRef(stored.originAttemptId, input.originAttemptId) &&
+    (!input.interventionId || stored.interventionId === input.interventionId);
+  if (!same) {
+    throw new StudioError(
+      "CONFLICT",
+      "Conflit de payload — cette opération a déjà un résultat différent",
+      { exposeMessage: true },
+    );
+  }
+}
+
+async function rememberOperation(
+  tx: Tx,
+  input: {
+    projectId: string;
+    pilotId: string;
+    contractKey: string;
+    fingerprint: string;
+    continuityOperationId?: string | null;
+    basedOnContractId?: string | null;
+    correctsContractId?: string | null;
+    originAttemptId?: string | null;
+  },
+  result: { id: string; interventionId: string | null; correctsContractId: string | null; originAttemptId: string | null },
+  nature: "CREATE" | "REVISE" | "UNCHANGED" | "CORRECTIVE",
+) {
+  if (!input.continuityOperationId) return;
+  await tx.insert(realizationContinuityOperations).values({
+    id: newId("rcop"),
+    projectId: input.projectId,
+    pilotId: input.pilotId,
+    operationId: input.continuityOperationId,
+    contractId: result.id,
+    contractKey: input.contractKey,
+    fingerprint: input.fingerprint,
+    basedOnContractId: input.basedOnContractId ?? null,
+    correctsContractId: input.correctsContractId ?? null,
+    originAttemptId: input.originAttemptId ?? null,
+    interventionId: result.interventionId,
+    operationNature: nature,
+    createdAt: new Date(),
+  });
+}
+
+async function assertCorrectiveAttempt(
+  tx: Tx,
+  input: {
+    projectId: string;
+    pilotId: string;
+    origin: ContractRow;
+    originAttemptId: string;
+  },
+): Promise<OriginDossier> {
+  const originPosture = await postureForContractKey(
+    tx,
+    input.projectId,
+    input.pilotId,
+    input.origin.contractKey,
+  );
+  if (originPosture === "UNCERTAIN" || originPosture === "RESERVED") {
+    throw new StudioError(
+      "CONFLICT",
+      "Réalisation d'origine active ou incertaine — réconcilier avant le contrat correctif",
+      { exposeMessage: true },
+    );
+  }
+  const attempt = (
+    await tx
+      .select()
+      .from(effectAttempts)
+      .where(
+        and(
+          eq(effectAttempts.id, input.originAttemptId),
+          eq(effectAttempts.projectId, input.projectId),
+          eq(effectAttempts.pilotId, input.pilotId),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (!attempt) throw new StudioError("NOT_FOUND", "Tentative d'origine introuvable");
+  if (attempt.kind !== "CURSOR_EXECUTION") {
+    throw new StudioError(
+      "INVALID_REQUEST",
+      "Seule une tentative Cursor de la version d'origine peut fonder un correctif",
+      { exposeMessage: true },
+    );
+  }
+  let plan: { contractId?: string; contractKey?: string; contractVersion?: number; contractFingerprint?: string } = {};
+  try {
+    plan = JSON.parse(attempt.planJson) as typeof plan;
+  } catch {
+    plan = {};
+  }
+  if (plan.contractId !== input.origin.id || plan.contractKey !== input.origin.contractKey) {
+    throw new StudioError(
+      "CONFLICT",
+      "La tentative ne correspond pas au contrat d'origine",
+      { exposeMessage: true },
+    );
+  }
+  if (plan.contractVersion != null && plan.contractVersion !== input.origin.version) {
+    throw new StudioError("CONFLICT", "La tentative vise une autre version du contrat d'origine", {
+      exposeMessage: true,
+    });
+  }
+  if (plan.contractFingerprint && plan.contractFingerprint !== input.origin.fingerprint) {
+    throw new StudioError("CONFLICT", "L'empreinte de la tentative ne correspond pas à l'origine", {
+      exposeMessage: true,
+    });
+  }
+  const attemptPosture = postureOfAttempt(attempt);
+  if (attemptPosture !== "EXECUTED") {
+    throw new StudioError(
+      "CONFLICT",
+      "La tentative d'origine n'est pas une réalisation exécutée",
+      { exposeMessage: true },
+    );
+  }
+  return dossierFor(tx, attempt.id);
+}
+
+async function dossierFor(tx: Tx, attemptId: string | null): Promise<OriginDossier> {
+  if (!attemptId) return "ABSENT";
+  const handoff = (
+    await tx
+      .select({ id: realizationHandoffs.id })
+      .from(realizationHandoffs)
+      .where(eq(realizationHandoffs.attemptId, attemptId))
+      .limit(1)
+  )[0];
+  return handoff ? "VERIFIED" : "ABSENT";
 }
 
 async function latestVersion(
@@ -192,12 +521,12 @@ export async function persistRealizationContractVersion(input: {
   correctsContractId?: string | null;
   originAttemptId?: string | null;
 }): Promise<PersistedContractVersion> {
-  const lockKey = `${input.projectId}:${input.contractKey}`;
+  if (continuityTestHooks.beforeVersionLock) await continuityTestHooks.beforeVersionLock();
   try {
-    return await writeVersion(input, lockKey);
+    return await writeVersion(input);
   } catch (error) {
     if (!isUniqueViolation(error)) throw error;
-    return await writeVersion(input, lockKey);
+    return await writeVersion(input);
   }
 }
 
@@ -222,13 +551,41 @@ async function writeVersion(
     correctsContractId?: string | null;
     originAttemptId?: string | null;
   },
-  lockKey: string,
 ): Promise<PersistedContractVersion> {
   return db.transaction(async (tx) => {
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${lockKey}))`);
+    await lockRealization(tx, input.projectId);
 
     if (input.continuityOperationId) {
-      const replay = (
+      const recorded = (
+        await tx
+          .select()
+          .from(realizationContinuityOperations)
+          .where(
+            and(
+              eq(realizationContinuityOperations.projectId, input.projectId),
+              eq(realizationContinuityOperations.pilotId, input.pilotId),
+              eq(realizationContinuityOperations.operationId, input.continuityOperationId),
+            ),
+          )
+          .limit(1)
+      )[0];
+      if (recorded) {
+        assertSameOperation(recorded, input);
+        const stored = (
+          await tx
+            .select()
+            .from(technicalContracts)
+            .where(eq(technicalContracts.id, recorded.contractId))
+            .limit(1)
+        )[0];
+        if (!stored) throw new StudioError("INTERNAL", "Résultat d'opération introuvable");
+        const current = await latestVersion(tx, input.projectId, stored.contractKey);
+        const dossier = stored.correctsContractId
+          ? await dossierFor(tx, stored.originAttemptId)
+          : "NOT_CORRECTIVE";
+        return toPersisted(stored, "REPLAYED", current === stored.version, dossier);
+      }
+      const legacy = (
         await tx
           .select()
           .from(technicalContracts)
@@ -241,7 +598,17 @@ async function writeVersion(
           )
           .limit(1)
       )[0];
-      if (replay) return toPersisted(replay, "REPLAYED");
+      if (legacy) {
+        if (legacy.contractKey !== input.contractKey || legacy.fingerprint !== input.fingerprint) {
+          throw new StudioError(
+            "CONFLICT",
+            "Conflit de payload — cette opération a déjà un résultat différent",
+            { exposeMessage: true },
+          );
+        }
+        const current = await latestVersion(tx, input.projectId, legacy.contractKey);
+        return toPersisted(legacy, "REPLAYED", current === legacy.version);
+      }
     }
 
     const latest = (
@@ -263,8 +630,14 @@ async function writeVersion(
     }
 
     if (latest && latest.fingerprint === input.fingerprint) {
-      return toPersisted(latest, "UNCHANGED");
+      await rememberOperation(tx, input, latest, "UNCHANGED");
+      return toPersisted(latest, "UNCHANGED", true);
     }
+
+    const posture = latest
+      ? await postureForContractKey(tx, input.projectId, input.pilotId, input.contractKey)
+      : "NONE";
+    refuseMutationForPosture(posture);
 
     if (latest && input.basedOnContractId && input.basedOnContractId !== latest.id) {
       throw new StudioError(
@@ -274,9 +647,33 @@ async function writeVersion(
       );
     }
 
+    if (
+      latest?.correctsContractId &&
+      input.correctsContractId &&
+      input.correctsContractId !== latest.correctsContractId
+    ) {
+      throw new StudioError(
+        "CONFLICT",
+        "La filiation corrective ne peut pas changer entre deux versions",
+        { exposeMessage: true },
+      );
+    }
+    if (
+      latest?.originAttemptId &&
+      input.originAttemptId &&
+      input.originAttemptId !== latest.originAttemptId
+    ) {
+      throw new StudioError(
+        "CONFLICT",
+        "La tentative d'origine ne peut pas changer entre deux versions",
+        { exposeMessage: true },
+      );
+    }
+
     let interventionId = input.interventionId ?? latest?.interventionId ?? null;
     let correctsContractId = input.correctsContractId ?? latest?.correctsContractId ?? null;
     const originAttemptId = input.originAttemptId ?? latest?.originAttemptId ?? null;
+    let originDossier: OriginDossier = correctsContractId ? "ABSENT" : "NOT_CORRECTIVE";
 
     if (input.correctsContractId && !latest) {
       const origin = (
@@ -316,6 +713,19 @@ async function writeVersion(
       }
       interventionId = origin.interventionId;
       correctsContractId = origin.id;
+      if (!input.originAttemptId) {
+        throw new StudioError(
+          "AMBIGUOUS",
+          "Tentative d'origine requise pour un contrat correctif — aucune preuve inventée",
+          { exposeMessage: true },
+        );
+      }
+      originDossier = await assertCorrectiveAttempt(tx, {
+        projectId: input.projectId,
+        pilotId: input.pilotId,
+        origin,
+        originAttemptId: input.originAttemptId,
+      });
     }
 
     if (latest && !latest.interventionId) {
@@ -326,21 +736,29 @@ async function writeVersion(
       );
     }
 
-    if (input.originAttemptId) {
-      const attempt = (
-        await tx
-          .select({ id: effectAttempts.id })
-          .from(effectAttempts)
-          .where(
-            and(
-              eq(effectAttempts.id, input.originAttemptId),
-              eq(effectAttempts.projectId, input.projectId),
-              eq(effectAttempts.pilotId, input.pilotId),
-            ),
-          )
-          .limit(1)
-      )[0];
-      if (!attempt) throw new StudioError("NOT_FOUND", "Tentative d'origine introuvable");
+    if (input.originAttemptId && latest) {
+      const originRow = latest.correctsContractId
+        ? (
+            await tx
+              .select()
+              .from(technicalContracts)
+              .where(eq(technicalContracts.id, latest.correctsContractId))
+              .limit(1)
+          )[0]
+        : null;
+      if (!originRow) {
+        throw new StudioError("CONFLICT", "Révision corrective sans contrat d'origine stable", {
+          exposeMessage: true,
+        });
+      }
+      originDossier = await assertCorrectiveAttempt(tx, {
+        projectId: input.projectId,
+        pilotId: input.pilotId,
+        origin: originRow,
+        originAttemptId: input.originAttemptId,
+      });
+    } else if (originAttemptId && correctsContractId) {
+      originDossier = await dossierFor(tx, originAttemptId);
     }
 
     if (!interventionId) {
@@ -433,7 +851,9 @@ async function writeVersion(
       await tx.select().from(technicalContracts).where(eq(technicalContracts.id, id)).limit(1)
     )[0];
     if (!stored) throw new StudioError("INTERNAL", "Version contractuelle non relue");
-    return toPersisted(stored, "CREATED");
+    const nature = input.correctsContractId && !latest ? "CORRECTIVE" : latest ? "REVISE" : "CREATE";
+    await rememberOperation(tx, input, stored, nature);
+    return toPersisted(stored, "CREATED", true, originDossier);
   });
 }
 
@@ -489,33 +909,140 @@ export async function closeRealizationIntervention(input: {
   interventionId: string;
   note?: string | null;
 }) {
-  const current = (
-    await db
-      .select()
-      .from(realizationInterventions)
+  if (continuityTestHooks.beforeCloseLock) await continuityTestHooks.beforeCloseLock();
+  return db.transaction(async (tx) => {
+    await lockRealization(tx, input.projectId);
+    const current = (
+      await tx
+        .select()
+        .from(realizationInterventions)
+        .where(
+          and(
+            eq(realizationInterventions.id, input.interventionId),
+            eq(realizationInterventions.projectId, input.projectId),
+            eq(realizationInterventions.ownerPilotId, input.pilotId),
+          ),
+        )
+        .limit(1)
+    )[0];
+    if (!current) throw new StudioError("NOT_FOUND", "Intervention introuvable");
+    if (current.status === "CLOSED") {
+      return {
+        interventionId: current.id,
+        status: "CLOSED" as const,
+        idempotent: true,
+        decisionId: current.closureDecisionId,
+      };
+    }
+    const contracts = await tx
+      .select({ contractKey: technicalContracts.contractKey })
+      .from(technicalContracts)
+      .where(eq(technicalContracts.interventionId, current.id));
+    for (const contract of contracts) {
+      if (await contractHasOpenAttempt(tx, input.projectId, input.pilotId, contract.contractKey)) {
+        throw new StudioError(
+          "CONFLICT",
+          "Réalisation encore active ou non terminée — la clôture n'annule rien",
+          { exposeMessage: true },
+        );
+      }
+    }
+    const decisionId = await insertHumanDecision(tx, {
+      projectId: input.projectId,
+      pilotId: input.pilotId,
+      sourceKind: "REALIZATION_INTERVENTION",
+      sourceRef: current.id,
+      kind: "REALIZATION_INTERVENTION_CLOSURE",
+      objectRef: current.id,
+      statement: (input.note || "Clôture de l'intervention de réalisation").slice(0, 500),
+    });
+    const now = new Date();
+    await tx
+      .update(realizationInterventions)
+      .set({
+        status: "CLOSED",
+        closedAt: now,
+        closedByPilotId: input.pilotId,
+        closureNote: input.note?.slice(0, 500) ?? null,
+        closureDecisionId: decisionId,
+        updatedAt: now,
+      })
+      .where(and(eq(realizationInterventions.id, current.id), eq(realizationInterventions.status, "OPEN")));
+    return { interventionId: current.id, status: "CLOSED" as const, idempotent: false, decisionId };
+  });
+}
+
+/** READY write under the realization lock. A historical version is refused without mutation. */
+export async function commitContractReady(input: {
+  pilotId: string;
+  projectId: string;
+  contractId: string;
+  expectedFingerprint: string;
+  readinessJson: string;
+  wasReady: boolean;
+}) {
+  if (continuityTestHooks.beforeReadyLock) await continuityTestHooks.beforeReadyLock();
+  return db.transaction(async (tx) => {
+    const row = (
+      await tx
+        .select()
+        .from(technicalContracts)
+        .where(
+          and(
+            eq(technicalContracts.id, input.contractId),
+            eq(technicalContracts.projectId, input.projectId),
+            eq(technicalContracts.pilotId, input.pilotId),
+          ),
+        )
+        .limit(1)
+    )[0];
+    if (!row) throw new StudioError("NOT_FOUND", "Contrat technique introuvable");
+    await lockRealization(tx, input.projectId);
+    const fresh = (
+      await tx.select().from(technicalContracts).where(eq(technicalContracts.id, row.id)).limit(1)
+    )[0];
+    if (!fresh) throw new StudioError("NOT_FOUND", "Contrat technique introuvable");
+    const current = await latestVersion(tx, input.projectId, fresh.contractKey);
+    if (current !== fresh.version || fresh.fingerprint !== input.expectedFingerprint) {
+      throw new StudioError(
+        "CONFLICT",
+        "Version historique — elle ne peut plus être qualifiée READY",
+        { exposeMessage: true },
+      );
+    }
+    const now = new Date();
+    if (input.wasReady) {
+      if (fresh.status !== "READY") {
+        throw new StudioError("CONFLICT", "Le contrat n'est plus READY", { exposeMessage: true });
+      }
+      await tx
+        .update(technicalContracts)
+        .set({ readinessJson: input.readinessJson, updatedAt: now })
+        .where(
+          and(
+            eq(technicalContracts.id, fresh.id),
+            eq(technicalContracts.status, "READY"),
+            eq(technicalContracts.version, fresh.version),
+          ),
+        );
+      return { contractId: fresh.id, status: "READY" as const, idempotent: true as const, fingerprint: fresh.fingerprint };
+    }
+    const updated = await tx
+      .update(technicalContracts)
+      .set({ status: "READY", readinessJson: input.readinessJson, updatedAt: now })
       .where(
         and(
-          eq(realizationInterventions.id, input.interventionId),
-          eq(realizationInterventions.projectId, input.projectId),
-          eq(realizationInterventions.ownerPilotId, input.pilotId),
+          eq(technicalContracts.id, fresh.id),
+          eq(technicalContracts.projectId, input.projectId),
+          eq(technicalContracts.pilotId, input.pilotId),
+          eq(technicalContracts.status, "DRAFT"),
+          eq(technicalContracts.version, fresh.version),
         ),
       )
-      .limit(1)
-  )[0];
-  if (!current) throw new StudioError("NOT_FOUND", "Intervention introuvable");
-  if (current.status === "CLOSED") {
-    return { interventionId: current.id, status: "CLOSED" as const, idempotent: true };
-  }
-  const now = new Date();
-  await db
-    .update(realizationInterventions)
-    .set({
-      status: "CLOSED",
-      closedAt: now,
-      closedByPilotId: input.pilotId,
-      closureNote: input.note?.slice(0, 500) ?? null,
-      updatedAt: now,
-    })
-    .where(eq(realizationInterventions.id, current.id));
-  return { interventionId: current.id, status: "CLOSED" as const, idempotent: false };
+      .returning({ id: technicalContracts.id });
+    if (!updated[0]) {
+      throw new StudioError("CONFLICT", "Promotion READY concurrente ou statut non DRAFT");
+    }
+    return { contractId: fresh.id, status: "READY" as const, idempotent: false as const, fingerprint: fresh.fingerprint };
+  });
 }

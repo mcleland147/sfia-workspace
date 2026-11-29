@@ -1,5 +1,7 @@
 # SFIA Studio Next — ML5 : conception intégrée du conducteur cognitif et de la production Nora
 
+> **Correctif du 29 novembre 2026.** Si le contrat déjà porté par la préparation a été réalisé, réservé ou laissé dans un effet incertain, le pont bloque sans créer de version. Aucune origine n'est déduite du texte. La qualification sémantique complète reste au cycle 2.
+
 > **Raccordement minimal du 29 novembre 2026.** Le pont Nora ne fabrique plus de clé de contrat à partir de l'horloge. Il poursuit la clé déjà portée par la préparation, crée une clé stable pour une finalité nouvelle, ou bloque si plusieurs contrats existent sans référence explicite. Le cycle 2 reste propriétaire de la qualification sémantique des nouvelles demandes.
 
 | Champ | Valeur |

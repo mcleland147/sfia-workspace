@@ -1,5 +1,7 @@
 # SFIA Studio Next — Préparation cognitive transverse de Nora et réalisation technique gouvernée
 
+> **Correctif du 29 novembre 2026.** Une révision reste possible tant que la réalisation n'a pas commencé. Après une tentative réellement exécutée, la poursuite exige un nouveau contrat. Un refus avant effet ne compte pas comme une réalisation. Le rejeu d'une opération retrouve son résultat initial et ne le présente pas comme la version applicable s'il ne l'est plus.
+
 > **Comportement introduit le 29 novembre 2026, cycle 1.** La première préparation contractuelle d'une finalité nouvelle crée une intervention et un contrat V1. Une modification du contenu canonique crée la version suivante dans la même intervention et référence la version précédente. Le même contenu, la même opération rejouée ou une simple consultation ne créent rien. Un contrat correctif est un nouveau contrat dans l'intervention d'origine, uniquement si l'origine est vérifiée. Un rattachement ambigu bloque sans contrat parasite. Ce document de conception n'est pas réécrit.
 
 ## Contrat fonctionnel consolidé — trajectoire ML5

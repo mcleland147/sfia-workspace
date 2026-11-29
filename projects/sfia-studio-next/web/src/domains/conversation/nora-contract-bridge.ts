@@ -460,6 +460,37 @@ export async function bridgeNoraTurnToContractPreparation(
       cursorRedispatch: false,
     };
   }
+  if (resolved.contractKey && !input.originContractId) {
+    const { contractRealizationPosture } = await import(
+      "@/domains/execution/realization-continuity"
+    );
+    const posture = await contractRealizationPosture({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      contractKey: resolved.contractKey,
+    });
+    if (posture === "UNCERTAIN" || posture === "RESERVED") {
+      return {
+        intentDetected,
+        correctiveIntent,
+        investigation: evaluated,
+        prepared: null,
+        blockedReason: "Effet incertain ou réservé — réconcilier avant une nouvelle réalisation",
+        cursorRedispatch: false,
+      };
+    }
+    if (posture === "EXECUTED") {
+      return {
+        intentDetected,
+        correctiveIntent,
+        investigation: evaluated,
+        prepared: null,
+        blockedReason:
+          "Contrat déjà réalisé — nouveau contrat correctif requis, aucune version ajoutée",
+        cursorRedispatch: false,
+      };
+    }
+  }
   const key = input.originContractId
     ? `rctr_${input.originContractId}`
     : (resolved.contractKey ?? `rctr_${input.preparationId}`);
@@ -509,6 +540,16 @@ export async function bridgeNoraTurnToContractPreparation(
       });
     } catch {
       /* observational */
+    }
+    if (created.applicable === false) {
+      return {
+        intentDetected,
+        correctiveIntent,
+        investigation: evaluated,
+        prepared: null,
+        blockedReason: `Opération déjà résolue par ${created.contractId} v${created.version}, qui n'est plus la version applicable`,
+        cursorRedispatch: false,
+      };
     }
     return {
       intentDetected,
