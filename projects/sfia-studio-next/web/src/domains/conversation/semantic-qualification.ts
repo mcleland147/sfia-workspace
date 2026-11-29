@@ -142,6 +142,28 @@ export const QualifiedIntentItemSchema = z.object({
        * Enum string (not boolean) for Agents SDK JSON Schema compatibility.
        */
       correctiveDraft: z.enum(["true", "false"]).optional(),
+      /**
+       * Business operation for a realization contract. Studio verifies the
+       * references. A model value never creates a contract by itself.
+       */
+      realizationOperation: z
+        .enum([
+          "discuss",
+          "investigate",
+          "first",
+          "new_mission",
+          "same_intervention",
+          "revise",
+          "corrective",
+          "consult",
+          "ambiguous",
+        ])
+        .optional(),
+      contractKey: z.string().max(120).optional(),
+      contractId: z.string().max(120).optional(),
+      originContractId: z.string().max(120).optional(),
+      originAttemptId: z.string().max(120).optional(),
+      interventionId: z.string().max(120).optional(),
       /** Typed D4 continuity capitalisation (RG-KNOW-001) — owner still validates. */
       knowledgeKind: KnowledgeRecordKindSchema.optional(),
       /** Raised 500→5000 (2026-11-19): SUBJECT synthesis / rich ACQUIS were failing LIVE schema validation (CampusNova UNKNOWN). */

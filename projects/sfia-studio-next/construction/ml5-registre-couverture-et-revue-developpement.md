@@ -1,5 +1,7 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+> **Cycle 2 — 29 novembre 2026.** Nora produit la mission technique, ses frontières et ses critères. Studio rattache, versionne et qualifie. Un échange ou une finalité ambiguë n'écrit pas de contrat. Le même contenu peut être requalifié sans nouvelle version. La projection intégrale est assemblée depuis la version persistée et n'est pas envoyée à Cursor. NO RELEASE. NOT ADOPTED.
+
 > **Régularisation du 29 novembre 2026.** Une intervention clôturée n'accepte plus de qualification ni de tentative. L'autorisation et le refus se relisent sous le même verrou. Un contenu identique avec un autre rattachement est refusé. Un mandat jamais envoyé reste inscrit et n'empêche pas la version courante. `VERIFIED` signifie qu'un dossier existe, pas qu'il est conforme. NO RELEASE. NOT ADOPTED.
 
 > **Correctif du 29 novembre 2026.** La qualification READY passe par le chemin serveur et refuse une version historique sans la modifier. Une opération inchangée reste identifiable après une version ultérieure. Un contrat déjà réalisé n'est pas révisé : un correctif exige la tentative Cursor de la version d'origine. La clôture est une décision du Pilote et n'annule pas une réalisation active. NO RELEASE. NOT ADOPTED.

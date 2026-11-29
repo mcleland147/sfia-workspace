@@ -1,5 +1,7 @@
 # SFIA Studio Next — Pré-analyse des écarts : cognition transverse de Nora et réalisation Cursor
 
+> **Cycle 2 — 29 novembre 2026.** La révision cognitive d'origine reste sur le contrat. La preuve de requalification est portée par `readinessJson` et doit correspondre au contenu et au travail. Un mandat antérieur à cette preuve ne redevient pas applicable. `originDossier` distingue absent, présent et qualifié. Une tentative AUTHORIZED historique sans envoi n'empêche plus la clôture de l'intervention.
+
 > **Régularisation du 29 novembre 2026.** Les contrôles d'intervention, de version et d'autorité sont relus dans la transaction verrouillée. Un dossier `VERIFIED` constate une ligne de handoff. Cette existence n'est pas une conformité D8.
 
 > **Correctif du 29 novembre 2026.** La filiation corrective vérifie le contrat, la version, la tentative Cursor et distingue un dossier présent d'un dossier absent. Le verrou transactionnel de réalisation est partagé par le versionnement, la clôture, READY, la préparation, l'autorisation et le claim. Il n'est pas tenu pendant un appel externe.

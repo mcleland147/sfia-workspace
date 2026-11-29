@@ -85,6 +85,26 @@ describe("ML5 CA-01 Nora contract bridge helpers", () => {
     expect(body.exclusions).toContain("push GitHub");
     expect(body.executor.kind).toBe("CURSOR_SDK_LOCAL");
   });
+
+  it("keeps a missing fact out of the business exclusions", () => {
+    const inv = evaluateContractReadiness({
+      ...createEmptyInvestigation("mission"),
+      desiredOutcome: "prototype visible",
+      exclusions: ["DRAFT_INCOMPLETE — diagnostic technique"],
+    });
+    const body = draftBodyFromInvestigation(inv, {
+      willDo: "Construire le prototype local",
+      expectedResult: "Un écran affiche les situations",
+      businessCriteria: [],
+      productionExclusions: ["Pas d'accès au réseau"],
+      gitNeed: "not_required",
+    });
+    expect(body.engagements.willDo).toBe("Construire le prototype local");
+    expect(body.engagements.expectedResult).toBe("Un écran affiche les situations");
+    expect(body.exclusions).toEqual(["Pas d'accès au réseau"]);
+    expect(body.acceptance.criteria).toEqual([]);
+    expect(body.gitScope).toEqual({ required: false });
+  });
 });
 
 describe("ML5 CA-08 synthesis vs Nora cognitive classification", () => {

@@ -48,6 +48,7 @@ export async function qualifyTechnicalContractReadyServerSide(input: {
 
   let unknownRestrictions: string[] = [];
   let sourcesSufficient = false;
+  let qualificationRevision = row.cognitiveRevision ?? null;
 
   if (input.preparationId) {
     // C17: READY when bound work is COMPLETE.
@@ -71,17 +72,19 @@ export async function qualifyTechnicalContractReadyServerSide(input: {
         { exposeMessage: true },
       );
     }
-    // Exact filiation: later revision must not auto-validate an older contract binding.
+    // Origin revision stays on the contract. A later revision of the same work
+    // may requalify the same canonical content; it does not rewrite provenance.
     if (
       row.cognitiveRevision != null &&
-      boundWork.revision !== row.cognitiveRevision
+      boundWork.revision < row.cognitiveRevision
     ) {
       throw new StudioError(
         "REQUIRES_REQUALIFICATION",
-        `Révision cognitive ${boundWork.revision} ≠ filiation contrat r${row.cognitiveRevision} — READY refusé`,
+        `Révision cognitive ${boundWork.revision} antérieure à la provenance r${row.cognitiveRevision}`,
         { exposeMessage: true },
       );
     }
+    qualificationRevision = boundWork.revision;
     const envelope = evaluateGlobalResourceEnvelope(boundWork.resources);
     if (!envelope.ok) {
       throw new StudioError(
@@ -170,6 +173,8 @@ export async function qualifyTechnicalContractReadyServerSide(input: {
     cognitiveFiliation: {
       preparationId: input.preparationId ?? null,
       workId: effectiveWorkId,
+      originRevision: row.cognitiveRevision ?? null,
+      qualificationRevision,
       revision: row.cognitiveRevision ?? null,
       contractId: input.contractId,
       fingerprint: row.fingerprint,

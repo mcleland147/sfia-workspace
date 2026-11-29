@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-11-29-ML5-NORA-CONTRACT-PRODUCTION-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — production contractuelle Nora, consolidation et qualification
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `3a9fa5cc4be6e148add91f0b80f97a82f8292718`
+- **commit**: `feat(next): produce and qualify contextual realization contracts` — SHA exact consigné dans le Review Pack après publication
+- **schema_revision**: inchangé, constante déclarative `031_realization_continuity_operations`. Aucune migration. RECETTE non migrée.
+- **scope**: la production structurée porte la mission, ses exclusions, son résultat et son rattachement ; Studio vérifie les identités ; une requalification du même contenu ne change ni la version ni la révision d'origine ; un mandat jamais envoyé et devenu historique n'empêche plus la clôture ; un dossier présent n'est pas déclaré conforme
+- **classe**: NO RELEASE · version technique `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée
+- **reserves**: la transmission SDK du contrat intégral reste au lot 2 ; la visionneuse reste au cycle 3 ; D8 n'est pas reconstruit
+
 ## delivery_id: DELIV-2026-11-29-ML5-REALIZATION-AUTHORITY-GUARDS-DEV
 
 - **date_local**: 2026-11-29 (Europe/Paris)

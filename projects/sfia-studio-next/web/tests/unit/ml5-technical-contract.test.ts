@@ -4,6 +4,7 @@ import {
   isMaterialContractChange,
   technicalContractFingerprint,
 } from "@/domains/execution/technical-contract-fingerprint";
+import { projectIntegralContract } from "@/domains/execution/technical-contract";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 
 function sampleBody(instruction: string): TechnicalContractBody {
@@ -52,5 +53,31 @@ describe("ML5 D — technical contract fingerprint", () => {
     const b = technicalContractFingerprint(sampleBody("v2 exact"));
     expect(isMaterialContractChange(a, b)).toBe(true);
     expect(isMaterialContractChange(a, a)).toBe(false);
+  });
+
+  it("projects the same persisted body twice without rewriting it", () => {
+    const body = sampleBody("instruction exacte");
+    const first = projectIntegralContract({
+      contractId: "ctr_1",
+      contractKey: "rctr_1",
+      version: 2,
+      fingerprint: "abc",
+      status: "READY",
+      interventionId: "itv_1",
+      body,
+    });
+    const second = projectIntegralContract({
+      contractId: "ctr_1",
+      contractKey: "rctr_1",
+      version: 2,
+      fingerprint: "abc",
+      status: "READY",
+      interventionId: "itv_1",
+      body,
+    });
+    expect(second).toBe(first);
+    expect(first).toContain("instruction exacte");
+    expect(first).toContain("Ce qui sera fait : Modifier README");
+    expect(first).toContain("Version : 2");
   });
 });

@@ -528,10 +528,20 @@ export async function authorizeCursorExecution(input: {
       preparationId: contract.preparationId,
     });
 
+    const { readRequalificationProof } = await import("./mandate-applicability");
+    let qualification: ReturnType<typeof readRequalificationProof> = null;
+    try {
+      qualification = readRequalificationProof(JSON.parse(contract.readinessJson || "null"));
+    } catch {
+      qualification = null;
+    }
     const effectConditions = JSON.stringify({
       fingerprint: row.fingerprint,
       kind: "CURSOR_EXECUTION_MANDATE",
       attemptId: row.id,
+      ...(qualification?.qualificationRevision != null
+        ? { qualificationRevision: qualification.qualificationRevision }
+        : {}),
     });
     const decisionId = await insertHumanDecision(tx, {
       projectId: input.projectId,
@@ -674,6 +684,34 @@ export async function dispatchCursorExecution(input: {
     contractId: contract.id,
     preparationId: contract.preparationId,
   });
+  const { readRequalificationProof } = await import("./mandate-applicability");
+  let proof: ReturnType<typeof readRequalificationProof> = null;
+  try {
+    proof = readRequalificationProof(JSON.parse(contract.readinessJson || "null"));
+  } catch {
+    proof = null;
+  }
+  if (
+    proof?.originRevision != null &&
+    proof.qualificationRevision != null &&
+    proof.qualificationRevision !== proof.originRevision
+  ) {
+    let granted: number | null = null;
+    try {
+      granted =
+        (JSON.parse(row.effectConditions || "null") as { qualificationRevision?: number } | null)
+          ?.qualificationRevision ?? null;
+    } catch {
+      granted = null;
+    }
+    if (granted !== proof.qualificationRevision) {
+      throw new StudioError(
+        "REQUIRES_REQUALIFICATION",
+        "Mandat antérieur à la requalification — nouvel acte requis",
+        { exposeMessage: true },
+      );
+    }
+  }
 
   const fromStatus = row.status as "AUTHORIZED" | "AMBIGUOUS";
   if (fromStatus === "AMBIGUOUS") {

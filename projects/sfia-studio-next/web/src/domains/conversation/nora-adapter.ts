@@ -165,12 +165,7 @@ export type NoraGenerateResult = {
    * C18 — structured Cursor contract production submitted via typed tool this turn.
    * Prefer this over prose / replyDraft for D7 DRAFT prepare.
    */
-  cursorContractProduction?: {
-    productionInstruction: string;
-    acceptanceCriteria: string[];
-    desiredOutcome: string;
-    title?: string;
-  } | null;
+  cursorContractProduction?: import("./cursor-contract-production-tool").CursorContractProductionArgs | null;
   /**
    * C24 — provider usage from Agents SDK when accessible.
    * Null fields = UNAVAILABLE / UNVERIFIED — never invented.

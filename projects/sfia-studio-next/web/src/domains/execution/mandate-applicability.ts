@@ -9,6 +9,25 @@ import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { documentRevisions, documents } from "@/db/schema";
 import { StudioError } from "@/lib/http-errors";
+
+export function readRequalificationProof(readiness: unknown): {
+  fingerprint?: string;
+  originRevision?: number;
+  qualificationRevision?: number;
+  workId?: string;
+} | null {
+  if (!readiness || typeof readiness !== "object") return null;
+  const filiation = (readiness as { cognitiveFiliation?: unknown }).cognitiveFiliation;
+  if (!filiation || typeof filiation !== "object") return null;
+  const proof = filiation as Record<string, unknown>;
+  return {
+    fingerprint: typeof proof.fingerprint === "string" ? proof.fingerprint : undefined,
+    originRevision: typeof proof.originRevision === "number" ? proof.originRevision : undefined,
+    qualificationRevision:
+      typeof proof.qualificationRevision === "number" ? proof.qualificationRevision : undefined,
+    workId: typeof proof.workId === "string" ? proof.workId : undefined,
+  };
+}
 import {
   evaluateGlobalResourceEnvelope,
   getCognitiveWork,
@@ -249,10 +268,18 @@ export async function assessTechnicalContractMandateApplicability(input: {
     return { ok: false, reason: "Travail cognitif hors projet du contrat" };
   }
   if (work.revision !== boundRevision) {
-    return {
-      ok: false,
-      reason: `Révision cognitive ${work.revision} ≠ filiation mandat r${boundRevision} — mandat non applicable`,
-    };
+    const proof = readRequalificationProof(row.readiness);
+    const sameContent =
+      proof?.fingerprint === row.fingerprint &&
+      proof.originRevision === boundRevision &&
+      proof.qualificationRevision === work.revision &&
+      proof.workId === workId;
+    if (!sameContent) {
+      return {
+        ok: false,
+        reason: `Révision cognitive ${work.revision} ≠ provenance r${boundRevision} — mandat non réactivé`,
+      };
+    }
   }
   // C24: OPEN (AWAIT_PILOT) admissible when investigation below is still contract-ready.
   if (work.status !== "COMPLETE" && work.status !== "OPEN") {

@@ -7,11 +7,40 @@
 import { z } from "zod";
 import { tool } from "@openai/agents";
 
+export const RealizationOperationSchema = z.enum([
+  "discuss",
+  "investigate",
+  "first",
+  "new_mission",
+  "same_intervention",
+  "revise",
+  "corrective",
+  "consult",
+  "ambiguous",
+]);
+
 export const CursorContractProductionArgsSchema = z.object({
   productionInstruction: z.string().min(32).max(100_000),
   acceptanceCriteria: z.array(z.string().min(3).max(2000)).min(1).max(40),
   desiredOutcome: z.string().min(3).max(2000),
   title: z.string().min(3).max(200).optional(),
+  /** Work Cursor will perform. Not the act of writing the contract. */
+  willDo: z.string().min(3).max(4000).optional(),
+  willNotDo: z.string().min(3).max(4000).optional(),
+  expectedResult: z.string().min(3).max(4000).optional(),
+  pilotControl: z.string().min(3).max(2000).optional(),
+  mission: z.string().min(3).max(4000).optional(),
+  perimeter: z.string().min(3).max(4000).optional(),
+  exclusions: z.array(z.string().min(3).max(500)).max(20).optional(),
+  risks: z.array(z.string().min(3).max(500)).max(20).optional(),
+  gitNeed: z.enum(["required", "not_required", "unknown"]).optional(),
+  realizationOperation: RealizationOperationSchema.optional(),
+  /** References Studio must verify. They are not creation authority. */
+  contractKey: z.string().min(3).max(120).optional(),
+  contractId: z.string().min(3).max(120).optional(),
+  originContractId: z.string().min(3).max(120).optional(),
+  originAttemptId: z.string().min(3).max(120).optional(),
+  interventionId: z.string().min(3).max(120).optional(),
 });
 
 export type CursorContractProductionArgs = z.infer<
@@ -30,7 +59,7 @@ export function buildCursorContractProductionTool(journal: CursorContractProduct
   return tool({
     name: "submit_cursor_contract_production",
     description:
-      "Submit the dedicated Cursor technical instruction and specific acceptance criteria for a DRAFT contract. Use when the Pilot asks to prepare a Cursor technical contract. Never put the instruction only in replyDraft. Preparing ≠ authorize ≠ dispatch.",
+      "Record the technical mission Cursor would perform, its boundaries, verifiable result and acceptance criteria. The mission is the requested technical work, not the act of writing this contract. Studio verifies every contract, version and origin reference. Preparing does not authorize and does not dispatch.",
     parameters: CursorContractProductionArgsSchema,
     execute: async (args: CursorContractProductionArgs) => {
       journal.submissions.push({

@@ -100,6 +100,15 @@ export function draftBodyFromInvestigation(
     /** Full assistant prose when available — not silently truncated to a toy budget. */
     instructionFromNora?: string;
     businessCriteria?: string[];
+    willDo?: string | null;
+    willNotDo?: string | null;
+    expectedResult?: string | null;
+    pilotControl?: string | null;
+    mission?: string | null;
+    perimeter?: string | null;
+    productionExclusions?: string[] | null;
+    productionRisks?: string[] | null;
+    gitNeed?: "required" | "not_required" | "unknown" | null;
   },
 ): TechnicalContractBody {
   const title =
@@ -152,51 +161,62 @@ export function draftBodyFromInvestigation(
     .join("\n");
 
   // C15: keep all business criteria — no artificial cap of 8.
-  const businessCriteria =
-    opts?.businessCriteria?.filter((c) => c.trim()) ??
-    inv.remainingWork.filter((w) => w.trim());
+  const businessCriteria = Array.isArray(opts?.businessCriteria)
+    ? opts.businessCriteria.filter((c) => c.trim())
+    : inv.remainingWork.filter((w) => w.trim());
+  const missionExclusions = [
+    ...(opts?.productionExclusions?.filter((item) => item.trim()) ?? []),
+    ...inv.exclusions.filter((item) => !item.startsWith("DRAFT_INCOMPLETE")),
+  ];
+  const missionRisks = [
+    ...(opts?.productionRisks?.filter((item) => item.trim()) ?? []),
+    ...inv.risks,
+  ];
+  const gitNeed = opts?.gitNeed ?? "unknown";
+  const willDo = opts?.willDo?.trim() || inv.desiredOutcome || inv.intentSummary || "Non établi";
+  const expectedResult =
+    opts?.expectedResult?.trim() || inv.desiredOutcome || "Non établi";
 
   return {
     title,
     engagements: {
-      willDo: inv.desiredOutcome || inv.intentSummary,
-      willNotDo: inv.exclusions.join("; ") || "Hors périmètre non listé",
-      expectedResult: inv.desiredOutcome || "Livrables conformes au contrat",
-      pilotControl: "HumanDecision D6 avant dispatch ; STOP observé ≠ rollback",
+      willDo,
+      willNotDo: opts?.willNotDo?.trim() || missionExclusions.join("; ") || "Non établi",
+      expectedResult,
+      pilotControl:
+        opts?.pilotControl?.trim() ||
+        "Le Pilote autorise séparément. Préparer n'autorise pas et ne déclenche pas Cursor. STOP observé n'est pas un rollback.",
     },
     volets: {
-      mission: inv.intentSummary,
-      perimeter: inv.constraints.join("; ") || "Périmètre à confirmer",
-      capabilitiesAuthority: "CURSOR_SDK_LOCAL — permissions effectives uniquement",
+      mission: opts?.mission?.trim() || inv.intentSummary || "Non établi",
+      perimeter: opts?.perimeter?.trim() || inv.constraints.join("; ") || "Non établi",
+      capabilitiesAuthority:
+        "CURSOR_SDK_LOCAL. Une capacité configurée n'est pas une permission vérifiée.",
       stopConditions:
-        "STOP demandé / observé ; interruption → AMBIGUOUS si effet possible",
-      proofsSources: sources || "Preuves à établir dans le handoff",
-      integrity: "Fingerprint contrat + instruction exacte ; pas de troncature",
+        "STOP demandé ou observé. Une interruption avec effet possible reste AMBIGUOUS.",
+      proofsSources: sources || "Aucune source CONSULTED ou VERIFIED enregistrée.",
+      integrity: "Empreinte du contenu canonique. Les métadonnées ne sont pas dans cette empreinte.",
     },
     instructionText: instruction,
-    risks: inv.risks.length ? inv.risks : ["Effets externes possibles via Cursor"],
-    exclusions: inv.exclusions,
+    risks: missionRisks,
+    exclusions: missionExclusions,
     acceptance: {
-      criteria: businessCriteria.length
-        ? businessCriteria
-        : [
-            "Comportements métier du résultat attendu vérifiés",
-            "Handoff RECEIVED avec inventaire observé (complément, pas substitut métier)",
-          ],
-      expectedProofs: [
-        "rapport markdown",
-        "manifeste inventaire (fichiers observés)",
-        "sorties de tests capturées lorsque des tests sont annoncés",
-      ],
+      criteria: businessCriteria,
+      expectedProofs: [],
     },
     executor: {
       kind: "CURSOR_SDK_LOCAL",
-      capabilities: ["file_edit", "shell_test"],
+      capabilities: [],
       permissionsNeeded: [],
     },
     stopConditions: ["STOP", "claim fence invalid"],
     reversibilityLimits: ["Pas de rollback automatique des effets Cursor"],
-    gitScope: null,
+    gitScope:
+      gitNeed === "required"
+        ? { required: true }
+        : gitNeed === "not_required"
+          ? { required: false }
+          : null,
   };
 }
 
@@ -213,7 +233,7 @@ export type NoraContractBridgeInput = {
   qualification?: NoraTurnQualification | null;
   observedSources?: InvestigationSourceRef[];
   attemptPrepare?: boolean;
-  contractKey?: string;
+  contractKey?: string | null;
   sourceTurnCommandId?: string | null;
   /** Verified origin of a distinct corrective contract. Not inferred from prose. */
   originContractId?: string | null;
@@ -224,6 +244,27 @@ export type NoraContractBridgeInput = {
   investigationOverride?: InvestigationState | null;
   productionInstruction?: string | null;
   acceptanceCriteria?: string[] | null;
+  realizationOperation?:
+    | "discuss"
+    | "investigate"
+    | "first"
+    | "new_mission"
+    | "same_intervention"
+    | "revise"
+    | "corrective"
+    | "consult"
+    | "ambiguous"
+    | null;
+  willDo?: string | null;
+  willNotDo?: string | null;
+  expectedResult?: string | null;
+  pilotControl?: string | null;
+  mission?: string | null;
+  perimeter?: string | null;
+  productionExclusions?: string[] | null;
+  productionRisks?: string[] | null;
+  gitNeed?: "required" | "not_required" | "unknown" | null;
+  interventionId?: string | null;
 };
 
 export type NoraContractBridgeResult = {
@@ -364,10 +405,6 @@ export async function bridgeNoraTurnToContractPreparation(
       cursorRedispatch: false,
     };
   }
-  const hasConsultedSource = evaluated.sources.some(
-    (s) => s.coverage === "CONSULTED" || s.coverage === "VERIFIED",
-  );
-
   // C18: acceptanceCriteria / productionInstruction only from structured production.
   // No generic fallback criteria that could become READY. DRAFT may be incomplete.
   const structuredCriteria =
@@ -385,35 +422,20 @@ export async function bridgeNoraTurnToContractPreparation(
   evaluated.acceptanceCriteria = acceptanceCriteria;
   evaluated.productionInstruction =
     productionInstruction || evaluated.productionInstruction || null;
-  // Never invent desiredOutcome — READY requires an explicit outcome from Nora.
-  const draftIncomplete =
-    !evaluated.contractReady ||
-    !hasConsultedSource ||
-    !productionInstruction ||
-    acceptanceCriteria.length === 0;
   const body = draftBodyFromInvestigation(evaluated, {
     instructionFromNora: productionInstruction || undefined,
     instructionExtra: undefined,
-    businessCriteria:
-      acceptanceCriteria.length > 0
-        ? acceptanceCriteria
-        : ["DRAFT_INCOMPLETE — critères d'acceptation structurés absents"],
+    businessCriteria: acceptanceCriteria,
+    willDo: input.willDo,
+    willNotDo: input.willNotDo,
+    expectedResult: input.expectedResult,
+    pilotControl: input.pilotControl,
+    mission: input.mission,
+    perimeter: input.perimeter,
+    productionExclusions: input.productionExclusions,
+    productionRisks: input.productionRisks,
+    gitNeed: input.gitNeed,
   });
-  if (draftIncomplete) {
-    body.exclusions = [
-      ...body.exclusions,
-      "DRAFT_INCOMPLETE — qualification positive non établie; READY interdit",
-      ...(!hasConsultedSource
-        ? ["DRAFT_INCOMPLETE — aucune source CONSULTED/VERIFIED au moment du brouillon"]
-        : []),
-      ...(!productionInstruction
-        ? ["DRAFT_INCOMPLETE — productionInstruction structurée absente"]
-        : []),
-      ...(acceptanceCriteria.length === 0
-        ? ["DRAFT_INCOMPLETE — acceptanceCriteria structurés absents"]
-        : []),
-    ];
-  }
   const { resolvePreparationContractKey } = await import(
     "@/domains/execution/realization-continuity"
   );
@@ -491,9 +513,64 @@ export async function bridgeNoraTurnToContractPreparation(
       };
     }
   }
-  const key = input.originContractId
-    ? `rctr_${input.originContractId}`
-    : (resolved.contractKey ?? `rctr_${input.preparationId}`);
+  const operation = input.realizationOperation ?? null;
+  if (operation === "discuss" || operation === "consult" || operation === "investigate") {
+    return {
+      intentDetected,
+      correctiveIntent,
+      investigation: evaluated,
+      prepared: null,
+      blockedReason: null,
+      cursorRedispatch: false,
+    };
+  }
+  if (operation === "ambiguous") {
+    return {
+      intentDetected,
+      correctiveIntent,
+      investigation: evaluated,
+      prepared: null,
+      blockedReason: "Finalité ambiguë — aucune création avant clarification",
+      cursorRedispatch: false,
+    };
+  }
+  if ((operation === "new_mission" || operation === "first") && !input.contractKey && resolved.contractKey) {
+    return {
+      intentDetected,
+      correctiveIntent,
+      investigation: evaluated,
+      prepared: null,
+      blockedReason: "Nouvelle mission sans clé explicite — le contrat existant n'est pas réutilisé",
+      cursorRedispatch: false,
+    };
+  }
+  if (operation === "revise" && !input.contractKey && !resolved.contractKey) {
+    return {
+      intentDetected,
+      correctiveIntent,
+      investigation: evaluated,
+      prepared: null,
+      blockedReason: "Révision sans contrat courant",
+      cursorRedispatch: false,
+    };
+  }
+  if ((operation === "corrective" || correctiveIntent) && input.originContractId && !input.originAttemptId) {
+    return {
+      intentDetected,
+      correctiveIntent,
+      investigation: evaluated,
+      prepared: null,
+      blockedReason: "Tentative d'origine requise — aucune filiation inventée",
+      cursorRedispatch: false,
+    };
+  }
+  const key = input.contractKey
+    ? input.contractKey
+    : input.originAttemptId && (operation === "corrective" || correctiveIntent || input.originContractId)
+      ? `rctr_${input.originAttemptId}`
+      : operation === "new_mission" || operation === "first"
+        ? `rctr_${input.workId ?? input.preparationId}`
+        : (resolved.contractKey ?? `rctr_${input.preparationId}`);
 
   try {
     await appendActivityEvent({
@@ -522,7 +599,9 @@ export async function bridgeNoraTurnToContractPreparation(
       cognitiveWorkId: evaluated.cognitiveWorkId ?? input.workId ?? null,
       cognitiveRevision: evaluated.cognitiveRevision ?? input.workRevision ?? null,
       continuityOperationId: input.turnCommandId,
-      interventionId: input.originContractId ? null : resolved.interventionId,
+      interventionId: input.originContractId
+        ? null
+        : (input.interventionId ?? resolved.interventionId),
       correctsContractId: input.originContractId ?? null,
       originAttemptId: input.originAttemptId ?? null,
     });

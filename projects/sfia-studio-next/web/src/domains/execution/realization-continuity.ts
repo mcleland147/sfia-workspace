@@ -10,6 +10,7 @@ import {
   effectAttempts,
   realizationContinuityOperations,
   realizationHandoffs,
+  realizationQualifications,
   realizationInterventions,
   technicalContracts,
 } from "@/db/schema";
@@ -21,7 +22,8 @@ import { instructionFingerprint } from "./technical-contract-fingerprint";
 import type { ContractReadiness } from "./technical-contract";
 
 export type ContinuityOutcome = "CREATED" | "UNCHANGED" | "REPLAYED";
-export type OriginDossier = "VERIFIED" | "ABSENT" | "NOT_CORRECTIVE";
+/** PRESENT is a handoff row. QUALIFIED is an established D8 verdict. Neither is invented. */
+export type OriginDossier = "QUALIFIED" | "PRESENT" | "ABSENT" | "NOT_CORRECTIVE";
 export type RealizationPosture =
   | "NONE"
   | "PREPARATORY"
@@ -313,20 +315,29 @@ async function contractHasOpenAttempt(
   pilotId: string,
   contractKey: string,
 ) {
+  const max = await latestVersion(tx, projectId, contractKey);
   const attempts = await tx
-    .select({ status: effectAttempts.status, planJson: effectAttempts.planJson, kind: effectAttempts.kind })
+    .select({
+      status: effectAttempts.status,
+      planJson: effectAttempts.planJson,
+      kind: effectAttempts.kind,
+      resultJson: effectAttempts.resultJson,
+    })
     .from(effectAttempts)
     .where(and(eq(effectAttempts.projectId, projectId), eq(effectAttempts.pilotId, pilotId)));
   return attempts.some((attempt) => {
     if (attempt.kind !== "CURSOR_EXECUTION") return false;
-    let planKey: string | null = null;
+    let plan: { contractKey?: string; contractVersion?: number } = {};
     try {
-      planKey = (JSON.parse(attempt.planJson) as { contractKey?: string }).contractKey ?? null;
+      plan = JSON.parse(attempt.planJson) as typeof plan;
     } catch {
-      planKey = null;
+      plan = {};
     }
-    if (planKey !== contractKey) return false;
-    return ["PREPARED", "AUTHORIZED", "DISPATCHED", "AMBIGUOUS"].includes(attempt.status);
+    if (plan.contractKey !== contractKey) return false;
+    if (attempt.status === "DISPATCHED" || attempt.status === "AMBIGUOUS") return true;
+    if (attempt.status !== "PREPARED" && attempt.status !== "AUTHORIZED") return false;
+    if (plan.contractVersion == null || plan.contractVersion === max) return true;
+    return sendMayHaveOccurred(attempt.resultJson);
   });
 }
 
@@ -482,9 +493,21 @@ async function assertCorrectiveAttempt(
   return dossierFor(tx, attempt.id);
 }
 
-/** VERIFIED means a handoff row exists. It is not a D8 conformance judgement. */
+/**
+ * ABSENT: no handoff and no qualification.
+ * PRESENT: a handoff or an indeterminate qualification exists.
+ * QUALIFIED: a persisted verdict is CONFORMING. This function does not create one.
+ */
 async function dossierFor(tx: Tx, attemptId: string | null): Promise<OriginDossier> {
   if (!attemptId) return "ABSENT";
+  const qualification = (
+    await tx
+      .select({ verdict: realizationQualifications.verdict })
+      .from(realizationQualifications)
+      .where(eq(realizationQualifications.attemptId, attemptId))
+      .limit(1)
+  )[0];
+  if (qualification?.verdict === "CONFORMING") return "QUALIFIED";
   const handoff = (
     await tx
       .select({ id: realizationHandoffs.id })
@@ -492,7 +515,8 @@ async function dossierFor(tx: Tx, attemptId: string | null): Promise<OriginDossi
       .where(eq(realizationHandoffs.attemptId, attemptId))
       .limit(1)
   )[0];
-  return handoff ? "VERIFIED" : "ABSENT";
+  if (handoff || qualification) return "PRESENT";
+  return "ABSENT";
 }
 
 async function latestVersion(

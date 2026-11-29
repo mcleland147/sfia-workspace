@@ -419,7 +419,7 @@ describe("realization continuity corrective", () => {
       correctsContractId: origin.contractId,
       originAttemptId: attemptId,
     });
-    expect(verified.originDossier).toBe("VERIFIED");
+    expect(verified.originDossier).toBe("PRESENT");
     const dossierCount = await db
       .select({ id: realizationHandoffs.id })
       .from(realizationHandoffs)
@@ -1187,5 +1187,114 @@ describe("realization continuity corrective", () => {
         cognitiveRevision: seeded.cognitiveRevision,
       }),
     ).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
+  it("closes after an unsent historical mandate once the current version has no effect", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const first = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: body("première version"),
+      markReady: true,
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const prepared = await prepareCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: first.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    await authorizeCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+      statement: "Oui, ancienne version",
+      inspectedFingerprint: first.fingerprint,
+      confirmed: true,
+    });
+    const second = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: first.contractKey,
+      body: body("version applicable"),
+      markReady: true,
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const finished = await prepareCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: second.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    await authorizeCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: finished.attemptId,
+      statement: "Oui, version applicable",
+      inspectedFingerprint: second.fingerprint,
+      confirmed: true,
+    });
+    await dispatchCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: finished.attemptId,
+    });
+    const closed = await closeRealizationIntervention({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      interventionId: second.interventionId!,
+      note: "La version applicable est terminée",
+    });
+    expect(closed.status).toBe("CLOSED");
+    const historical = await db
+      .select({ status: effectAttempts.status })
+      .from(effectAttempts)
+      .where(eq(effectAttempts.id, prepared.attemptId));
+    expect(historical).toEqual([{ status: "AUTHORIZED" }]);
+  });
+
+  it("opens a new corrective contract after FAILED without reusing the executed key", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const origin = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: body("mission échouée"),
+      markReady: true,
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const attemptId = await executedAttempt({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: origin.contractId,
+      contractKey: origin.contractKey,
+      version: origin.version,
+      fingerprint: origin.fingerprint,
+      status: "FAILED",
+    });
+    const corrective = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: `rctr_${attemptId}`,
+      body: body("correction distincte"),
+      correctsContractId: origin.contractId,
+      originAttemptId: attemptId,
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    expect(corrective.contractKey).not.toBe(origin.contractKey);
+    expect(corrective.correctsContractId).toBe(origin.contractId);
+    expect(corrective.originAttemptId).toBe(attemptId);
+    expect(corrective.originDossier).toBe("ABSENT");
   });
 });

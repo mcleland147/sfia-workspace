@@ -1893,6 +1893,15 @@ export async function postUserMessageAndNora(
             const observedSources = Array.isArray(reply.observedToolSources)
               ? reply.observedToolSources
               : [];
+            const prepareIntent = reply.qualification?.intents?.find(
+              (intent) => intent.capabilityId === "d7.prepare_cursor_contract",
+            );
+            const production = reply.cursorContractProduction;
+            const parameters = prepareIntent?.parameters;
+            const operation =
+              production?.realizationOperation ??
+              parameters?.realizationOperation ??
+              null;
             const bridge = await bridgeNoraTurnToContractPreparation({
               pilotId,
               projectId: ctx.project.id,
@@ -1904,14 +1913,27 @@ export async function postUserMessageAndNora(
               assistantText: reply.content,
               qualification: reply.qualification,
               observedSources,
-              attemptPrepare: true,
+              attemptPrepare: operation !== "discuss" && operation !== "consult" && operation !== "investigate",
               sourceTurnCommandId: reserved.commandId,
               workId: turn.conductor.workId,
               workRevision: turn.conductor.revision,
               investigationOverride: turn.conductor.investigation,
-              // C18: instruction/criteria from tool → intent → qualification → investigation.
               productionInstruction: structuredInstruction || null,
               acceptanceCriteria: structuredCriteria,
+              realizationOperation: operation,
+              contractKey: production?.contractKey ?? parameters?.contractKey ?? null,
+              originContractId: production?.originContractId ?? parameters?.originContractId ?? null,
+              originAttemptId: production?.originAttemptId ?? parameters?.originAttemptId ?? null,
+              interventionId: production?.interventionId ?? parameters?.interventionId ?? null,
+              willDo: production?.willDo ?? null,
+              willNotDo: production?.willNotDo ?? null,
+              expectedResult: production?.expectedResult ?? null,
+              pilotControl: production?.pilotControl ?? null,
+              mission: production?.mission ?? null,
+              perimeter: production?.perimeter ?? null,
+              productionExclusions: production?.exclusions ?? null,
+              productionRisks: production?.risks ?? null,
+              gitNeed: production?.gitNeed ?? null,
             });
             preparedContract = bridge.prepared;
             if (!preparedContract) {

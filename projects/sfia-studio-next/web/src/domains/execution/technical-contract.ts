@@ -54,6 +54,63 @@ export function assertContractBodyComplete(body: TechnicalContractBody): void {
  * Document completeness ≠ authorization readiness.
  * READY requires no unknown determinant restrictions and an explicit readiness gate.
  */
+/** Deterministic assembly of one persisted version. It does not call a model. */
+export function projectIntegralContract(input: {
+  contractId: string;
+  contractKey: string;
+  version: number;
+  fingerprint: string;
+  status: string;
+  interventionId: string | null;
+  body: TechnicalContractBody;
+}): string {
+  const lines = [
+    `# ${input.body.title}`,
+    "",
+    `- Contrat : ${input.contractId}`,
+    `- Clé : ${input.contractKey}`,
+    `- Version : ${input.version}`,
+    `- Intervention : ${input.interventionId ?? "non rattachée"}`,
+    `- Empreinte : ${input.fingerprint}`,
+    `- État : ${input.status}`,
+    "",
+    "## Engagements",
+    "",
+    `Ce qui sera fait : ${input.body.engagements.willDo}`,
+    `Ce qui ne sera pas fait : ${input.body.engagements.willNotDo}`,
+    `Résultat attendu : ${input.body.engagements.expectedResult}`,
+    `Contrôle du Pilote : ${input.body.engagements.pilotControl}`,
+    "",
+    "## Volets",
+    "",
+    `Mission : ${input.body.volets.mission}`,
+    `Périmètre : ${input.body.volets.perimeter}`,
+    `Capacités et autorité : ${input.body.volets.capabilitiesAuthority}`,
+    `STOP : ${input.body.volets.stopConditions}`,
+    `Preuves et sources : ${input.body.volets.proofsSources}`,
+    `Intégrité : ${input.body.volets.integrity}`,
+    "",
+    "## Instruction",
+    "",
+    input.body.instructionText,
+    "",
+    "## Critères",
+    "",
+    ...input.body.acceptance.criteria.map((criterion) => `- ${criterion}`),
+    "",
+    "## Exclusions",
+    "",
+    ...input.body.exclusions.map((item) => `- ${item}`),
+    "",
+    "## Risques",
+    "",
+    ...input.body.risks.map((item) => `- ${item}`),
+    "",
+    `Git : ${input.body.gitScope == null ? "non établi" : input.body.gitScope.required ? "requis" : "non requis"}`,
+  ];
+  return lines.join("\n");
+}
+
 export function evaluateContractReadiness(input: {
   body: TechnicalContractBody;
   unknownRestrictions?: string[];
