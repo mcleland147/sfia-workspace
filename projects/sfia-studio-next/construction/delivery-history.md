@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-11-29-ML5-COGNITIVE-RESOURCE-CONTACT-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — ressources cumulées après échec de segment, certitude du contact fournisseur
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `7e67875a88cf732e41ffdf67ccaa4af4e3bd4535`
+- **commit**: `fix(studio-next): keep engaged resources and provider-contact certainty`
+- **schema_revision**: inchangé, `029`
+- **scope**: persistance des ressources après échec rattaché ; contact YES réservé à une tentative COMMITTED ; diagnostic d'allocation non implémenté
+- **classe**: NO RELEASE · version technique `0.0.0-dev` · LIVE NOT RUN · CI NOT RUN · push borné de revue
+- **reserves**: anomalie 04 non close en LIVE ; allocation Luna non modifiée ; F2 non mesuré
+
 ## delivery_id: DELIV-2026-11-29-ML5-COGNITIVE-OUTPUT-FAILURE-DEV
 
 - **date_local**: 2026-11-29 (Europe/Paris)

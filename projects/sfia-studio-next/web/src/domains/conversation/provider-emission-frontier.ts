@@ -1171,8 +1171,12 @@ export type HttpAttemptSnapshot = {
   providerResponseId: string | null;
 };
 
+export type FailedEmissionContact = "COMMITTED" | "UNCERTAIN" | "NONE";
+
 export type FailedEmissionUsage = {
   emitted: boolean;
+  /** COMMITTED is confirmed provider contact. UNCERTAIN is not promoted to confirmed. */
+  contact: FailedEmissionContact;
   measured: {
     inputTokens: number;
     outputTokens: number;
@@ -1212,14 +1216,19 @@ export function summarizeFailedEmissionUsage(
       attempt.kind !== "http.input_tokens_count" &&
       (attempt.state === "COMMITTED" || attempt.state === "UNCERTAIN"),
   );
-  if (generation.length === 0) return { emitted: false, measured: null };
+  if (generation.length === 0) return { emitted: false, contact: "NONE", measured: null };
+  const contact: FailedEmissionContact = generation.every(
+    (attempt) => attempt.state === "COMMITTED",
+  )
+    ? "COMMITTED"
+    : "UNCERTAIN";
   const complete = generation.every(
     (attempt) =>
       attempt.usageState === "MEASURED" &&
       attempt.measuredInputTokens != null &&
       attempt.measuredOutputTokens != null,
   );
-  if (!complete) return { emitted: true, measured: null };
+  if (!complete) return { emitted: true, contact, measured: null };
   let inputTokens = 0;
   let outputTokens = 0;
   let totalTokens = 0;
@@ -1240,6 +1249,7 @@ export function summarizeFailedEmissionUsage(
   }
   return {
     emitted: true,
+    contact,
     measured: {
       inputTokens,
       outputTokens,

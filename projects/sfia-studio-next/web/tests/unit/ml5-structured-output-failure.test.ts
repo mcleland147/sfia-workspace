@@ -191,6 +191,7 @@ describe("structured output failure boundary", () => {
     };
     expect(summarizeFailedEmissionUsage([unknown])).toEqual({
       emitted: true,
+      contact: "COMMITTED",
       measured: null,
     });
     const measured: HttpAttemptSnapshot = {
@@ -212,7 +213,46 @@ describe("structured output failure boundary", () => {
     });
     expect(summarizeFailedEmissionUsage([])).toEqual({
       emitted: false,
+      contact: "NONE",
       measured: null,
     });
+    const uncertain: HttpAttemptSnapshot = {
+      ...unknown,
+      attemptId: "att_uncertain",
+      state: "UNCERTAIN",
+    };
+    expect(summarizeFailedEmissionUsage([uncertain]).contact).toBe("UNCERTAIN");
+    expect(summarizeFailedEmissionUsage([measured, uncertain]).contact).toBe("UNCERTAIN");
+    expect(summarizeFailedEmissionUsage([measured, uncertain]).measured).toBeNull();
+    const released: HttpAttemptSnapshot = { ...measured, state: "RELEASED" };
+    expect(summarizeFailedEmissionUsage([released])).toEqual({
+      emitted: false,
+      contact: "NONE",
+      measured: null,
+    });
+  });
+
+  it("recovers a locally valid qualification when the SDK rejects it", () => {
+    const agent = {
+      processFinalOutput(_output: string): unknown {
+        throw new Error(SDK_REDACTED_FINAL_OUTPUT_MESSAGE);
+      },
+    };
+    const capture = bindLiveStructuredOutputGuard(agent);
+    const value = agent.processFinalOutput(validBody());
+    expect(capture.recoveredLocallyValid).toBe(true);
+    expect(capture.rule).toBe("sdk_rejected_locally_valid");
+    expect(validateNoraTurnQualification(value).ok).toBe(true);
+
+    const refusing = {
+      processFinalOutput(_output: string): unknown {
+        throw new Error(SDK_REDACTED_FINAL_OUTPUT_MESSAGE);
+      },
+    };
+    const refused = bindLiveStructuredOutputGuard(refusing);
+    expect(() => refusing.processFinalOutput(validBody({ status: 4 }))).toThrow(
+      SDK_REDACTED_FINAL_OUTPUT_MESSAGE,
+    );
+    expect(refused.recoveredLocallyValid).toBe(false);
   });
 });

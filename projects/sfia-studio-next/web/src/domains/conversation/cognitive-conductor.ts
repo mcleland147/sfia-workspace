@@ -150,6 +150,7 @@ export async function runCognitiveConductor(
   let qualification: NoraTurnQualification | null = null;
   let suspended = false;
   let technicalFailure = false;
+  let failedGenerationId: string | null = null;
   let suspendReason: string | null = null;
   let segmentsRun = 0;
 
@@ -307,6 +308,13 @@ export async function runCognitiveConductor(
       segmentCalls: 1,
       durationMs: Date.now() - started,
     });
+    if (segment.technicalFailure) {
+      technicalFailure = true;
+      failedGenerationId = segment.generationId ?? null;
+      replyText = segment.replyText || replyText;
+      qualification = segment.qualification ?? qualification;
+      break;
+    }
     investigation = evaluateContractReadiness(segment.investigation);
     replyText = segment.replyText || replyText;
     qualification = segment.qualification ?? qualification;
@@ -325,13 +333,6 @@ export async function runCognitiveConductor(
     if (resourceSuspend) {
       suspended = true;
       suspendReason = "RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION";
-    }
-
-    if (segment.technicalFailure) {
-      technicalFailure = true;
-      replyText = segment.replyText || replyText;
-      qualification = segment.qualification ?? qualification;
-      break;
     }
 
     const nextProgressKey = progressFingerprint(investigation);
@@ -587,6 +588,23 @@ export async function runCognitiveConductor(
       interruptCause: priorInterrupt,
       createdThisTurn: !opened.resumed,
     });
+    // Persist engaged resources on the existing checkpoint path.
+    // The business state stays the last validated one: the failed qualification is not capitalised.
+    work = await checkpointCognitiveWork({
+      pilotId: input.pilotId,
+      workId: work.id,
+      ownerToken,
+      expectedRevision: revision,
+      cause: "TECHNICAL_FAILURE_RESOURCES",
+      state: work.state,
+      resources,
+      production: work.production,
+      status: "RUNNING",
+      interruptCause: restored.interruptCause,
+      turnCommandId: input.turnCommandId,
+      generationId: failedGenerationId,
+    });
+    revision = work.revision;
     await releaseCognitiveWorkLease({
       workId: work.id,
       ownerToken,
@@ -600,6 +618,9 @@ export async function runCognitiveConductor(
         interruptCause: restored.interruptCause,
         ownerToken: null,
         leaseUntil: null,
+        resources,
+        production: work.production,
+        state: work.state,
       },
       ownerToken,
       resumed: opened.resumed,

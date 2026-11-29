@@ -1534,9 +1534,8 @@ async function runLiveWithToolsInner(
       // Once run() was invoked, contact is at best UNCERTAIN — message text is NOT proof of non-send.
       // A committed HTTP attempt is proof of emission. No automatic second run().
       const failedEmission = summarizeFailedEmissionUsage(getHttpAttemptsSnapshot());
-      const contact: "YES" | "NO" | "UNCERTAIN" = streamingDelivered
-        ? "YES"
-        : failedEmission.emitted
+      const contact: "YES" | "NO" | "UNCERTAIN" =
+        streamingDelivered || failedEmission.contact === "COMMITTED"
           ? "YES"
           : "UNCERTAIN";
       providerContacted = contact;

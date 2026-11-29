@@ -1,6 +1,6 @@
 # As-built — Comptage natif fournisseur, max_tool_calls, FinOps même périmètre (2026-11-26)
 
-Complément 2026-11-29 — une émission HTTP engagée dont `run()` échoue conserve les mesures natives quand elles sont complètes. Une mesure absente reste inconnue, sans jeton nul. Un refus avant émission ne crée pas d'observation. Le modèle appliqué reste `UNVERIFIED` tant qu'il n'est pas prouvé.
+Complément 2026-11-29 — une émission HTTP engagée dont `run()` échoue conserve les mesures natives quand elles sont complètes. Une mesure absente reste inconnue, sans jeton nul. Un refus avant émission ne crée pas d'observation. Le modèle appliqué reste `UNVERIFIED` tant qu'il n'est pas prouvé. Un contact fournisseur n'est affirmé que pour une tentative COMMITTED. Une tentative UNCERTAIN reste incertaine, même si une observation prudente est conservée.
 
 ## Causes racines traitées
 
