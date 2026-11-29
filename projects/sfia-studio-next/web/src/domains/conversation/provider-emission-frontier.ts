@@ -131,6 +131,8 @@ export type CampaignEnvelope = {
 
 export type InputBoundKind = "native" | "demonstrable" | "estimate" | null;
 
+export type HttpUsageState = "NOT_PARSED" | "MEASURED" | "ABSENT";
+
 export type HttpAttemptRecord = {
   attemptId: string;
   campaignId: string | null;
@@ -143,7 +145,35 @@ export type HttpAttemptRecord = {
   urlHost: string;
   modelHint: string | null;
   createdAtMs: number;
+  usageState: HttpUsageState;
+  measuredInputTokens: number | null;
+  measuredOutputTokens: number | null;
+  measuredTotalTokens: number | null;
+  measuredCachedInputTokens: number | null;
+  measuredReasoningTokens: number | null;
+  providerResponseId: string | null;
 };
+
+function unsetMeasuredUsage(): Pick<
+  HttpAttemptRecord,
+  | "usageState"
+  | "measuredInputTokens"
+  | "measuredOutputTokens"
+  | "measuredTotalTokens"
+  | "measuredCachedInputTokens"
+  | "measuredReasoningTokens"
+  | "providerResponseId"
+> {
+  return {
+    usageState: "NOT_PARSED",
+    measuredInputTokens: null,
+    measuredOutputTokens: null,
+    measuredTotalTokens: null,
+    measuredCachedInputTokens: null,
+    measuredReasoningTokens: null,
+    providerResponseId: null,
+  };
+}
 
 export type EmissionReservation =
   | {
@@ -1128,10 +1158,98 @@ export function injectMaxToolCallsForHostedCampaign(
 export type HttpAttemptSnapshot = {
   attemptId: string;
   state: HttpAttemptState;
+  kind: EmissionAttemptKind;
   campaignId: string | null;
   modelHint: string | null;
   urlHost: string;
+  usageState: HttpUsageState;
+  measuredInputTokens: number | null;
+  measuredOutputTokens: number | null;
+  measuredTotalTokens: number | null;
+  measuredCachedInputTokens: number | null;
+  measuredReasoningTokens: number | null;
+  providerResponseId: string | null;
 };
+
+export type FailedEmissionUsage = {
+  emitted: boolean;
+  measured: {
+    inputTokens: number;
+    outputTokens: number;
+    totalTokens: number;
+    cachedInputTokens: number | null;
+    reasoningTokens: number | null;
+    providerRequests: number;
+  } | null;
+};
+
+function rememberResponseUsage(
+  attemptId: string,
+  native: ReturnType<typeof extractResponseNativeUsage>,
+): void {
+  const rec = store().attempts.get(attemptId);
+  if (!rec) return;
+  rec.providerResponseId = native.responseId;
+  rec.measuredInputTokens = native.inputTokens;
+  rec.measuredOutputTokens = native.outputTokens;
+  rec.measuredTotalTokens = native.totalTokens;
+  rec.measuredCachedInputTokens = native.cachedInputTokens;
+  rec.measuredReasoningTokens = native.reasoningTokens;
+  rec.usageState =
+    native.inputTokens != null && native.outputTokens != null ? "MEASURED" : "ABSENT";
+}
+
+/**
+ * Sum native measurements only when every generation attempt was measured.
+ * A missing figure stays unknown. Reserved estimates are not observations.
+ * Input-token-count calls are not generation consumption.
+ */
+export function summarizeFailedEmissionUsage(
+  attempts: HttpAttemptSnapshot[],
+): FailedEmissionUsage {
+  const generation = attempts.filter(
+    (attempt) =>
+      attempt.kind !== "http.input_tokens_count" &&
+      (attempt.state === "COMMITTED" || attempt.state === "UNCERTAIN"),
+  );
+  if (generation.length === 0) return { emitted: false, measured: null };
+  const complete = generation.every(
+    (attempt) =>
+      attempt.usageState === "MEASURED" &&
+      attempt.measuredInputTokens != null &&
+      attempt.measuredOutputTokens != null,
+  );
+  if (!complete) return { emitted: true, measured: null };
+  let inputTokens = 0;
+  let outputTokens = 0;
+  let totalTokens = 0;
+  let cachedInputTokens = 0;
+  let reasoningTokens = 0;
+  let cachedKnown = true;
+  let reasoningKnown = true;
+  for (const attempt of generation) {
+    inputTokens += attempt.measuredInputTokens ?? 0;
+    outputTokens += attempt.measuredOutputTokens ?? 0;
+    totalTokens +=
+      attempt.measuredTotalTokens ??
+      (attempt.measuredInputTokens ?? 0) + (attempt.measuredOutputTokens ?? 0);
+    if (attempt.measuredCachedInputTokens == null) cachedKnown = false;
+    else cachedInputTokens += attempt.measuredCachedInputTokens;
+    if (attempt.measuredReasoningTokens == null) reasoningKnown = false;
+    else reasoningTokens += attempt.measuredReasoningTokens;
+  }
+  return {
+    emitted: true,
+    measured: {
+      inputTokens,
+      outputTokens,
+      totalTokens,
+      cachedInputTokens: cachedKnown ? cachedInputTokens : null,
+      reasoningTokens: reasoningKnown ? reasoningTokens : null,
+      providerRequests: generation.length,
+    },
+  };
+}
 
 /** Read-only ALS view of HTTP attempts that reached commit or uncertain (no bodies). */
 export function getHttpAttemptsSnapshot(): HttpAttemptSnapshot[] {
@@ -1143,9 +1261,17 @@ export function getHttpAttemptsSnapshot(): HttpAttemptSnapshot[] {
     out.push({
       attemptId: rec.attemptId,
       state: rec.state,
+      kind: rec.kind,
       campaignId: rec.campaignId,
       modelHint: rec.modelHint,
       urlHost: rec.urlHost,
+      usageState: rec.usageState,
+      measuredInputTokens: rec.measuredInputTokens,
+      measuredOutputTokens: rec.measuredOutputTokens,
+      measuredTotalTokens: rec.measuredTotalTokens,
+      measuredCachedInputTokens: rec.measuredCachedInputTokens,
+      measuredReasoningTokens: rec.measuredReasoningTokens,
+      providerResponseId: rec.providerResponseId,
     });
   }
   return out;
@@ -1395,6 +1521,7 @@ export function reserveHttpEmission(input: {
       urlHost: safeHost(input.url),
       modelHint: model || null,
       createdAtMs: Date.now(),
+      ...unsetMeasuredUsage(),
     });
     return {
       ok: true,
@@ -1454,6 +1581,7 @@ export function reserveHttpEmission(input: {
       urlHost: safeHost(input.url),
       modelHint: model || null,
       createdAtMs: Date.now(),
+      ...unsetMeasuredUsage(),
     });
     return {
       ok: true,
@@ -1686,6 +1814,7 @@ export function reserveHttpEmission(input: {
     urlHost: safeHost(input.url),
     modelHint: model || null,
     createdAtMs: Date.now(),
+    ...unsetMeasuredUsage(),
   });
 
   return {
@@ -2306,6 +2435,7 @@ export function createFrontierAwareFetch(
             responseId = native.responseId;
             measuredInputTokens = native.inputTokens;
             measuredOutputTokens = native.outputTokens;
+            rememberResponseUsage(reservation.attemptId, native);
             const reconciled = reconcileHostedSearchUsage({
               reservedMaxToolCalls: hostedSearchDelta,
               observed: native.hostedWebSearch,
@@ -2364,6 +2494,7 @@ export function createFrontierAwareFetch(
         try {
           const parsed = (await res.clone().json()) as unknown;
           const native = extractResponseNativeUsage(parsed);
+          rememberResponseUsage(reservation.attemptId, native);
           if (native.inputTokens != null) measuredInputTokens = native.inputTokens;
           if (native.outputTokens != null) measuredOutputTokens = native.outputTokens;
           // Embeddings often expose usage.total_tokens only.

@@ -1804,7 +1804,14 @@ export async function postUserMessageAndNora(
           }
         : null;
       try {
-        const { appendActivityEvent } = await import("./activity-projection");
+        const { appendActivityEvent, terminalObjectiveActivity } = await import(
+          "./activity-projection"
+        );
+        const objectiveTerminal = terminalObjectiveActivity({
+          replyStatus: reply.status,
+          suspended: turn.conductor.suspended,
+          suspendReason: turn.conductor.suspendReason,
+        });
         // Close provisional objective — do not announce a redundant « réponse disponible ».
         await appendActivityEvent({
           conversationId: reserved.conversationId,
@@ -1812,11 +1819,9 @@ export async function postUserMessageAndNora(
           ownerPilotId: pilotId,
           generationId: reply.generationId ?? null,
           phase: "nora.objective",
-          nature: turn.conductor.suspended ? "UNCERTAIN" : "COMPLETED",
-          status: turn.conductor.suspended ? "LIMITED" : "COMPLETED",
-          summary: turn.conductor.suspended
-            ? `Travail cognitif suspendu (${turn.conductor.suspendReason ?? "LIMIT"})`
-            : "Orientation du travail terminée",
+          nature: objectiveTerminal.nature,
+          status: objectiveTerminal.status,
+          summary: objectiveTerminal.summary,
           ownerToken: reserved.ownerToken,
         });
       } catch {

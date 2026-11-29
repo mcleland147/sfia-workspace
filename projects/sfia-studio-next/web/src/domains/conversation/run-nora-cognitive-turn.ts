@@ -71,6 +71,11 @@ export type NoraCognitiveTurnInput = NoraGenerateInput & {
   objective?: string;
   expectedOutcome?: string;
   maxSegmentsThisInvocation?: number;
+  /**
+   * Test seam. Production callers leave this unset and use generateNoraReply.
+   * It must not be wired from an HTTP route.
+   */
+  generateReply?: (input: NoraGenerateInput) => Promise<NoraGenerateResult>;
 };
 
 export type NoraCognitiveTurnResult = NoraGenerateResult & {
@@ -476,6 +481,26 @@ export function inventoryResolvedCount(investigation: InvestigationState): numbe
  * Incomplete coverage must NOT cancel legitimate AWAIT_PILOT / SUSPEND / COMPLETE.
  * No scenario-specific thresholds (removed examined≥50 near-complete exception).
  */
+/** A missing provider qualification is not a semantic relation. */
+export function isTechnicalQualificationFailure(reply: {
+  status: string;
+  qualification?: { status?: string } | null;
+}): boolean {
+  if (reply.status === "COMPLETE") return false;
+  const qualificationStatus = reply.qualification?.status;
+  if (
+    qualificationStatus === "QUALIFIED" ||
+    qualificationStatus === "NEEDS_CLARIFICATION"
+  ) {
+    return false;
+  }
+  return (
+    reply.status === "UNKNOWN" ||
+    reply.status === "INTERRUPTED" ||
+    reply.status === "FAILED"
+  );
+}
+
 export function semanticContinueWork(
   qualification: NoraTurnQualification | null,
   investigation: InvestigationState,
@@ -989,6 +1014,7 @@ export async function runNoraCognitiveTurn(
   input: NoraCognitiveTurnInput,
 ): Promise<NoraCognitiveTurnResult> {
   const segmentBox: { reply: NoraGenerateResult | null } = { reply: null };
+  const generate = input.generateReply ?? generateNoraReply;
 
   // C19: expose candidate works so Nora can emit cognitiveWorkRelation / proposed id.
   const candidates = await listCognitiveWorksForPreparation({
@@ -1016,7 +1042,7 @@ export async function runNoraCognitiveTurn(
     const probePolicy =
       input.policyOverride ??
       buildCognitivePolicy(input.userText, undefined, { profileHint: "analyse" });
-    probeReply = await generateNoraReply({
+    probeReply = await generate({
       userText: input.userText,
       contextSnippets: [...input.contextSnippets, candidateSnippet, "attachment=PENDING_SEMANTIC"],
       knowledgeSnippets: input.knowledgeSnippets,
@@ -1035,6 +1061,21 @@ export async function runNoraCognitiveTurn(
       },
     });
     segmentBox.reply = probeReply;
+    if (isTechnicalQualificationFailure(probeReply)) {
+      return {
+        ...probeReply,
+        conductor: {
+          workId: "",
+          revision: 0,
+          segmentsRun: 0,
+          resumed: false,
+          suspended: false,
+          suspendReason: null,
+          investigation: createEmptyInvestigation(input.userText),
+          production: { kind: "REPLY", status: "FAILED", parts: [] },
+        },
+      };
+    }
     attachment = await resolveCognitiveWorkAttachment({
       pilotId: input.pilotId,
       preparationId: input.preparationId,
@@ -1558,7 +1599,7 @@ export async function runNoraCognitiveTurn(
           useContinuation,
           hasPriorAcquis,
         });
-        reply = await generateNoraReply({
+        reply = await generate({
           userText: !useContinuation
               ? input.userText
               : `${input.userText}${continuationHint}`,
@@ -1659,11 +1700,10 @@ export async function runNoraCognitiveTurn(
       // Stamp filiation on investigation for READY/DRAFT consumers.
       investigation.cognitiveWorkId = work.id;
       investigation.cognitiveRevision = work.revision;
-      const continueWork = semanticContinueWork(
-        reply.qualification,
-        investigation,
-        reply,
-      );
+      const technicalFailure = isTechnicalQualificationFailure(reply);
+      const continueWork =
+        !technicalFailure &&
+        semanticContinueWork(reply.qualification, investigation, reply);
       const usage = usageFromReply(reply);
       const production = documentProductionFromReply(
         work,
@@ -1677,6 +1717,7 @@ export async function runNoraCognitiveTurn(
         investigation,
         generationId: reply.generationId,
         continueWork,
+        technicalFailure,
         resourcesDelta: {
           inputTokens: usage.inputTokens,
           outputTokens: usage.outputTokens,

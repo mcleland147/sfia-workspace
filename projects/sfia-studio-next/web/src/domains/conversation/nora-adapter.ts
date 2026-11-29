@@ -31,7 +31,9 @@ import {
   attachConfiguredLiveCampaignFromEnv,
   bindProviderContinuityContext,
   ensureFrontierOpenAIClientInstalled,
+  getHttpAttemptsSnapshot,
   runWithProviderEmissionStoreAsync,
+  summarizeFailedEmissionUsage,
 } from "./provider-emission-frontier";
 import {
   planProviderContinuity,
@@ -42,11 +44,14 @@ import {
 import { recordNoraProviderUsageWithHttpCorrelation } from "./usage-accounting";
 import {
   NoraTurnQualificationAgentSchema,
+  inspectLiveStructuredOutput,
   NoraTurnQualificationLiveOutputSchema,
   NoraTurnQualificationSchema,
+  prepareLiveStructuredOutput,
   unavailableQualification,
   validateNoraTurnQualification,
   type NoraTurnQualification,
+  type StructuredOutputInspection,
 } from "./semantic-qualification";
 
 export type NoraGenerateInput = {
@@ -890,6 +895,76 @@ function buildPrompt(input: NoraGenerateInput, policy: CognitivePolicy): string 
   return parts.join("\n");
 }
 
+/** Agents SDK replaces every final-output failure with this sentence when model data is redacted. */
+export const SDK_REDACTED_FINAL_OUTPUT_MESSAGE =
+  "Invalid output type: final assistant output did not match the expected schema.";
+
+export type LiveStructuredOutputCapture = StructuredOutputInspection & {
+  sdkRedacted: boolean;
+  recoveredLocallyValid: boolean;
+};
+
+/**
+ * Keep the canonical Zod object as outputType. Capture the field path before
+ * the SDK discards it, and apply the existing non-string title detach first.
+ * A locally valid qualification is returned instead of the redacted failure.
+ * An invalid qualification is still rejected. No provider retry.
+ */
+export function bindLiveStructuredOutputGuard(agent: {
+  processFinalOutput?: (output: string) => unknown;
+}): LiveStructuredOutputCapture {
+  const capture: LiveStructuredOutputCapture = {
+    jsonValid: true,
+    locallyValid: true,
+    path: null,
+    rule: null,
+    detachedTitle: false,
+    sdkRedacted: false,
+    recoveredLocallyValid: false,
+  };
+  if (typeof agent.processFinalOutput !== "function") return capture;
+  const original = agent.processFinalOutput.bind(agent);
+  agent.processFinalOutput = (output: string) => {
+    const inspection = inspectLiveStructuredOutput(output);
+    capture.jsonValid = inspection.jsonValid;
+    capture.locallyValid = inspection.locallyValid;
+    capture.path = inspection.path;
+    capture.rule = inspection.rule;
+    capture.detachedTitle = inspection.detachedTitle;
+    let prepared = output;
+    if (inspection.jsonValid && inspection.detachedTitle) {
+      try {
+        const parsed = JSON.parse(output) as unknown;
+        prepared = JSON.stringify(prepareLiveStructuredOutput(parsed).value);
+      } catch {
+        prepared = output;
+      }
+    }
+    try {
+      return original(prepared);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      capture.sdkRedacted = message.includes(SDK_REDACTED_FINAL_OUTPUT_MESSAGE);
+      if (inspection.locallyValid && inspection.jsonValid) {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(prepared);
+        } catch {
+          throw error;
+        }
+        const business = validateNoraTurnQualification(parsed);
+        if (business.ok) {
+          capture.recoveredLocallyValid = true;
+          capture.rule = "sdk_rejected_locally_valid";
+          return business.value;
+        }
+      }
+      throw error;
+    }
+  };
+  return capture;
+}
+
 async function configureSdkTracingSafe(): Promise<void> {
   // Macro-lot 1: local filtered processors (or OFF). Never leave default exporters
   // that could print model/tool payloads; never register a remote OpenAI exporter.
@@ -1216,6 +1291,7 @@ async function runLiveWithToolsInner(
     "10. Expliquer l'appréciation (preparationAssessmentExplanation) — jamais un GO de création.",
   ].join("\n");
 
+  let structuredCapture: LiveStructuredOutputCapture | null = null;
   const agent = new Agent({
     name: "Nora",
     instructions: QUALIFICATION_INSTRUCTIONS,
@@ -1232,6 +1308,7 @@ async function runLiveWithToolsInner(
       ? NoraTurnQualificationLiveOutputSchema
       : NoraTurnQualificationAgentSchema,
   });
+  structuredCapture = bindLiveStructuredOutputGuard(agent);
 
   const prompt = buildPrompt(input, policy);
   const maxTurns = maxTurnsForPolicy(policy);
@@ -1289,8 +1366,8 @@ async function runLiveWithToolsInner(
     }
     const attemptId = admission.attemptId;
     // Structured qualification never surfaces provisional JSON to the Pilote (A3).
-    // Non-stream avoids Agents SDK stream_drain REDACTED schema failures (fp d57214)
-    // observed on tool-heavy investigation turns (CampusNova 2026-11-19).
+    // Non-stream did not remove fingerprint d57214 (CampusNova 2026-11-19 and
+    // AtelierFlux 2026-11-29). That sentence is the SDK redaction constant.
     streamingAttempted = true;
     emitObs({
       event_name: "d3.nora.provider_attempt",
@@ -1447,11 +1524,21 @@ async function runLiveWithToolsInner(
     } catch (streamErr) {
       const cat = categorizeProviderError(streamErr);
       streamingNotes = cat.category;
+      if (
+        structuredCapture &&
+        streamErr instanceof Error &&
+        streamErr.message.includes(SDK_REDACTED_FINAL_OUTPUT_MESSAGE)
+      ) {
+        structuredCapture.sdkRedacted = true;
+      }
       // Once run() was invoked, contact is at best UNCERTAIN — message text is NOT proof of non-send.
-      // No automatic second run() after any exception from the first invocation.
+      // A committed HTTP attempt is proof of emission. No automatic second run().
+      const failedEmission = summarizeFailedEmissionUsage(getHttpAttemptsSnapshot());
       const contact: "YES" | "NO" | "UNCERTAIN" = streamingDelivered
         ? "YES"
-        : "UNCERTAIN";
+        : failedEmission.emitted
+          ? "YES"
+          : "UNCERTAIN";
       providerContacted = contact;
       attempts.push({
         attemptId,
@@ -1502,12 +1589,94 @@ async function runLiveWithToolsInner(
           streaming_delivered: diag.streaming_delivered,
           cause_depth: diag.cause_depth,
           tool_calls_observed: diag.tool_calls_observed,
-          zod_issue_path: diag.zod_issue_path,
-          validation_rule_hint: diag.validation_rule_hint,
+          zod_issue_path: diag.zod_issue_path ?? structuredCapture?.path ?? null,
+          validation_rule_hint:
+            diag.validation_rule_hint ??
+            (structuredCapture?.sdkRedacted
+              ? structuredCapture.rule
+                ? `sdk_redacted:${structuredCapture.rule}`
+                : "sdk_redacted_detail_unavailable"
+              : structuredCapture?.rule ?? null),
           msg_fingerprint: diag.msg_fingerprint,
           live_output_schema: "plain_omit_visual",
         },
       });
+
+      if (failedEmission.emitted) {
+        const measured = failedEmission.measured;
+        providerUsage = measured
+          ? extractProviderUsageFromRunResult({
+              usage: {
+                inputTokens: measured.inputTokens,
+                outputTokens: measured.outputTokens,
+                totalTokens: measured.totalTokens,
+                requests: measured.providerRequests,
+                inputTokensDetails:
+                  measured.cachedInputTokens == null
+                    ? undefined
+                    : { cachedTokens: measured.cachedInputTokens },
+                outputTokensDetails:
+                  measured.reasoningTokens == null
+                    ? undefined
+                    : { reasoningTokens: measured.reasoningTokens },
+              },
+            })
+          : extractProviderUsageFromRunResult(null);
+        const usageIdentity = input.usageIdentity;
+        void recordNoraProviderUsageWithHttpCorrelation({
+          runResult: measured
+            ? {
+                usage: {
+                  inputTokens: measured.inputTokens,
+                  outputTokens: measured.outputTokens,
+                  totalTokens: measured.totalTokens,
+                  requests: measured.providerRequests,
+                  inputTokensDetails:
+                    measured.cachedInputTokens == null
+                      ? undefined
+                      : { cachedTokens: measured.cachedInputTokens },
+                  outputTokensDetails:
+                    measured.reasoningTokens == null
+                      ? undefined
+                      : { reasoningTokens: measured.reasoningTokens },
+                },
+              }
+            : null,
+          status: cat.interrupted ? "interrupted" : "uncertain",
+          operation: "nora.generate_reply",
+          attemptId,
+          generationId,
+          cognitiveWorkId: input.cognitiveWorkId ?? null,
+          segmentIndex: input.segmentIndex ?? null,
+          conversationId:
+            usageIdentity?.conversationId ??
+            input.toolScope?.activityContext?.conversationId ??
+            null,
+          turnId:
+            usageIdentity?.turnId ??
+            input.toolScope?.activityContext?.turnCommandId ??
+            null,
+          projectId: usageIdentity?.projectId ?? input.toolScope?.projectId ?? null,
+          preparationId:
+            usageIdentity?.preparationId ?? input.toolScope?.preparationId ?? null,
+          ownerPilotId:
+            usageIdentity?.ownerPilotId ??
+            input.toolScope?.pilotId ??
+            input.toolScope?.activityContext?.ownerPilotId ??
+            null,
+          modelRequested: policy.modelRequested,
+          effortRequested: policy.effortRequested,
+          modelApplied: "UNVERIFIED",
+          effortApplied: "UNVERIFIED",
+          errorCategory: cat.category,
+          callOrdinal: 0,
+          correlationLimits: measured
+            ? ["FAILED_EMISSION_USAGE_MEASURED"]
+            : ["FAILED_EMISSION_USAGE_UNKNOWN"],
+        }).catch(() => {
+          /* persistence failure must not hide the cognitive failure */
+        });
+      }
 
       const toolsOnErr = policy.budgets.maxD4ToolCalls - initialBudget.remainingCalls;
       const sourcesOnErr = sourceJournal.entries.slice();
@@ -1628,6 +1797,7 @@ async function runLiveWithToolsInner(
         toolCallsObserved: toolsOnErr,
         d4CharsReturned: policy.budgets.maxD4CharsReturned - initialBudget.remainingChars,
         observedToolSources: sourcesOnErr,
+        usage: providerUsage,
         qualification: unavailableQualification(cat.category),
       };
     }

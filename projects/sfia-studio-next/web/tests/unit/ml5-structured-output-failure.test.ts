@@ -1,0 +1,218 @@
+/**
+ * AtelierFlux anomaly 04 — real Agents SDK final-output boundary.
+ * The model is in-process. No network and no historical payload.
+ */
+import { describe, expect, it } from "vitest";
+import { Agent, run, setTracingDisabled } from "@openai/agents";
+import {
+  bindLiveStructuredOutputGuard,
+  SDK_REDACTED_FINAL_OUTPUT_MESSAGE,
+} from "@/domains/conversation/nora-adapter";
+import {
+  NoraTurnQualificationLiveOutputSchema,
+  SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+  validateNoraTurnQualification,
+} from "@/domains/conversation/semantic-qualification";
+import { terminalObjectiveActivity } from "@/domains/conversation/activity-projection";
+import {
+  isTechnicalQualificationFailure,
+} from "@/domains/conversation/run-nora-cognitive-turn";
+import { restoreWorkAfterTechnicalFailure } from "@/domains/conversation/cognitive-conductor-terminal";
+import { summarizeFailedEmissionUsage } from "@/domains/conversation/provider-emission-frontier";
+import type { HttpAttemptSnapshot } from "@/domains/conversation/provider-emission-frontier";
+
+setTracingDisabled(true);
+
+function validBody(extra: Record<string, unknown> = {}) {
+  return JSON.stringify({
+    schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+    status: "QUALIFIED",
+    replyDraft: "Réponse courte.",
+    cognitiveWorkRelation: "CONTINUE",
+    workDisposition: "AWAIT_PILOT",
+    ...extra,
+  });
+}
+
+function modelReturning(text: string) {
+  return {
+    async getResponse() {
+      return {
+        usage: {
+          requests: 1,
+          inputTokens: 11,
+          outputTokens: 7,
+          totalTokens: 18,
+          inputTokensDetails: [],
+          outputTokensDetails: [],
+        },
+        output: [
+          {
+            type: "message",
+            role: "assistant",
+            status: "completed",
+            content: [{ type: "output_text", text }],
+          },
+        ],
+      };
+    },
+    async *getStreamedResponse() {
+      yield* [];
+    },
+  };
+}
+
+async function runGuarded(text: string) {
+  const agent = new Agent({
+    name: "Nora",
+    instructions: "Réponds par l'objet de qualification.",
+    model: modelReturning(text) as never,
+    outputType: NoraTurnQualificationLiveOutputSchema,
+    tools: [],
+  });
+  const capture = bindLiveStructuredOutputGuard(agent);
+  try {
+    const result = await run(agent, "message pilote", { maxTurns: 2 });
+    return { ok: true as const, result, capture, error: null };
+  } catch (error) {
+    return { ok: false as const, result: null, capture, error };
+  }
+}
+
+describe("structured output failure boundary", () => {
+  it("accepts a valid qualification through the SDK", async () => {
+    const outcome = await runGuarded(validBody());
+    expect(outcome.ok).toBe(true);
+    expect(outcome.capture.locallyValid).toBe(true);
+    expect(outcome.capture.recoveredLocallyValid).toBe(false);
+  });
+
+  it("reproduces the redacted SDK rejection and keeps the field path", async () => {
+    const outcome = await runGuarded(validBody({ status: 4 }));
+    expect(outcome.ok).toBe(false);
+    expect(outcome.error).toBeInstanceOf(Error);
+    expect((outcome.error as Error).message).toBe(SDK_REDACTED_FINAL_OUTPUT_MESSAGE);
+    expect(outcome.capture.path).toBe("status");
+    expect(outcome.capture.rule).toBe("invalid_value");
+    expect(outcome.capture.sdkRedacted).toBe(false);
+  });
+
+  it("does not let a non-string preparation title fail the qualification", async () => {
+    const outcome = await runGuarded(
+      validBody({ suggestedPreparationTitle: 12 }),
+    );
+    expect(outcome.ok).toBe(true);
+    expect(outcome.capture.detachedTitle).toBe(true);
+  });
+
+  it("still refuses an effect intent the canonical validator rejects", () => {
+    const parsed = NoraTurnQualificationLiveOutputSchema.parse(
+      JSON.parse(
+        validBody({
+          intents: [
+            {
+              id: "i1",
+              capabilityId: "d6.human_decision",
+              mode: "REQUEST_EFFECT",
+              parameters: {},
+            },
+          ],
+        }),
+      ),
+    );
+    const verdict = validateNoraTurnQualification(parsed);
+    expect(verdict.ok).toBe(false);
+  });
+
+  it("does not treat a completed qualification as a technical failure", () => {
+    expect(
+      isTechnicalQualificationFailure({
+        status: "COMPLETE",
+        qualification: { status: "QUALIFIED" },
+      }),
+    ).toBe(false);
+    expect(
+      isTechnicalQualificationFailure({
+        status: "UNKNOWN",
+        qualification: { status: "UNAVAILABLE" },
+      }),
+    ).toBe(true);
+  });
+
+  it("maps an unknown reply to an uncertain activity line", () => {
+    expect(
+      terminalObjectiveActivity({
+        replyStatus: "UNKNOWN",
+        suspended: false,
+        suspendReason: null,
+      }),
+    ).toEqual({
+      nature: "UNCERTAIN",
+      status: "UNKNOWN",
+      summary: "Résultat du tour inconnu",
+    });
+    expect(
+      terminalObjectiveActivity({
+        replyStatus: "COMPLETE",
+        suspended: false,
+        suspendReason: null,
+      }).nature,
+    ).toBe("COMPLETED");
+  });
+
+  it("restores an open work instead of completing it", () => {
+    expect(
+      restoreWorkAfterTechnicalFailure({
+        status: "OPEN",
+        interruptCause: "AWAIT_PILOT",
+        createdThisTurn: false,
+      }),
+    ).toEqual({ status: "OPEN", interruptCause: "AWAIT_PILOT" });
+  });
+
+  it("keeps unknown consumption unknown and sums only complete measurements", () => {
+    const base = {
+      state: "COMMITTED" as const,
+      campaignId: null,
+      modelHint: "gpt-6.1-terra",
+      urlHost: "api.openai.com",
+      providerResponseId: null,
+      measuredCachedInputTokens: null,
+      measuredReasoningTokens: null,
+    };
+    const unknown: HttpAttemptSnapshot = {
+      ...base,
+      attemptId: "att_unknown",
+      kind: "http.responses",
+      usageState: "ABSENT",
+      measuredInputTokens: null,
+      measuredOutputTokens: null,
+      measuredTotalTokens: null,
+    };
+    expect(summarizeFailedEmissionUsage([unknown])).toEqual({
+      emitted: true,
+      measured: null,
+    });
+    const measured: HttpAttemptSnapshot = {
+      ...base,
+      attemptId: "att_measured",
+      kind: "http.responses",
+      usageState: "MEASURED",
+      measuredInputTokens: 20,
+      measuredOutputTokens: 5,
+      measuredTotalTokens: 25,
+      measuredCachedInputTokens: 4,
+      measuredReasoningTokens: 1,
+    };
+    expect(summarizeFailedEmissionUsage([measured]).measured).toMatchObject({
+      inputTokens: 20,
+      outputTokens: 5,
+      totalTokens: 25,
+      providerRequests: 1,
+    });
+    expect(summarizeFailedEmissionUsage([])).toEqual({
+      emitted: false,
+      measured: null,
+    });
+  });
+});

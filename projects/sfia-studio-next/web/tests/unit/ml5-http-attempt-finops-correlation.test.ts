@@ -90,9 +90,17 @@ describe("ML5 Contract D — HTTP attempt FinOps correlation", () => {
       expect(snap[0]).toEqual({
         attemptId: a.attemptId,
         state: "COMMITTED",
+        kind: "http.responses",
         campaignId: "c1",
         modelHint: "gpt-6.1-terra",
         urlHost: "api.openai.com",
+        usageState: "NOT_PARSED",
+        measuredInputTokens: null,
+        measuredOutputTokens: null,
+        measuredTotalTokens: null,
+        measuredCachedInputTokens: null,
+        measuredReasoningTokens: null,
+        providerResponseId: null,
       });
       expect(Object.keys(snap[0]!)).not.toContain("reservedInputTokens");
     });

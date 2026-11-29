@@ -7,6 +7,47 @@ import { newId } from "@/lib/ids";
 export type ActivityNature = "ANNOUNCED" | "OBSERVED" | "COMPLETED" | "UNCERTAIN";
 export type ActivityStatus = "RUNNING" | "COMPLETED" | "FAILED" | "LIMITED" | "UNKNOWN";
 
+/** Terminal objective line. A missing qualification is not a completed objective. */
+export function terminalObjectiveActivity(input: {
+  replyStatus: string;
+  suspended: boolean;
+  suspendReason: string | null;
+}): { nature: ActivityNature; status: ActivityStatus; summary: string } {
+  if (input.replyStatus === "UNKNOWN") {
+    return {
+      nature: "UNCERTAIN",
+      status: "UNKNOWN",
+      summary: "Résultat du tour inconnu",
+    };
+  }
+  if (input.replyStatus === "FAILED") {
+    return {
+      nature: "UNCERTAIN",
+      status: "FAILED",
+      summary: "Échec technique du tour",
+    };
+  }
+  if (input.replyStatus === "INTERRUPTED") {
+    return {
+      nature: "UNCERTAIN",
+      status: "LIMITED",
+      summary: "Tour interrompu",
+    };
+  }
+  if (input.suspended) {
+    return {
+      nature: "UNCERTAIN",
+      status: "LIMITED",
+      summary: `Travail cognitif suspendu (${input.suspendReason ?? "LIMIT"})`,
+    };
+  }
+  return {
+    nature: "COMPLETED",
+    status: "COMPLETED",
+    summary: "Orientation du travail terminée",
+  };
+}
+
 export type ActivityEventInput = {
   conversationId: string;
   turnCommandId: string;

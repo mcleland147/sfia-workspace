@@ -478,12 +478,78 @@ const PILOTAGE_CAPS = new Set<StudioCapabilityId>([
 
 /** A bad title suggestion must not fail an otherwise valid qualification. */
 export function detachUnusablePreparationTitle(raw: unknown): unknown {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return raw;
-  const record = { ...(raw as Record<string, unknown>) };
-  if (record.suggestedPreparationTitle !== undefined && typeof record.suggestedPreparationTitle !== "string") {
-    delete record.suggestedPreparationTitle;
+  return prepareLiveStructuredOutput(raw).value;
+}
+
+/**
+ * Apply the existing title contract before Agents SDK validation.
+ * A non-string suggestedPreparationTitle is dropped. The rest of the object
+ * is left untouched. This is not a schema relaxation.
+ */
+export function prepareLiveStructuredOutput(raw: unknown): {
+  value: unknown;
+  detachedTitle: boolean;
+} {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { value: raw, detachedTitle: false };
   }
-  return record;
+  const record = { ...(raw as Record<string, unknown>) };
+  const title = record.suggestedPreparationTitle;
+  if (title !== undefined && typeof title !== "string") {
+    delete record.suggestedPreparationTitle;
+    return { value: record, detachedTitle: true };
+  }
+  return { value: raw, detachedTitle: false };
+}
+
+const STRUCTURED_PATH = /^[A-Za-z0-9_.\[\]]{1,160}$/;
+const STRUCTURED_RULE = /^[a-z0-9_]{1,40}$/;
+
+export type StructuredOutputInspection = {
+  jsonValid: boolean;
+  locallyValid: boolean;
+  path: string | null;
+  rule: string | null;
+  detachedTitle: boolean;
+};
+
+/** Structural rejection only — never the model payload or issue message. */
+export function inspectLiveStructuredOutput(text: string): StructuredOutputInspection {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return {
+      jsonValid: false,
+      locallyValid: false,
+      path: null,
+      rule: "json_parse",
+      detachedTitle: false,
+    };
+  }
+  const prepared = prepareLiveStructuredOutput(parsed);
+  const local = NoraTurnQualificationLiveOutputSchema.safeParse(prepared.value);
+  if (local.success) {
+    return {
+      jsonValid: true,
+      locallyValid: true,
+      path: null,
+      rule: null,
+      detachedTitle: prepared.detachedTitle,
+    };
+  }
+  const issue = local.error.issues[0];
+  const joined = (issue?.path ?? []).map((part) => String(part)).join(".");
+  const path = joined && STRUCTURED_PATH.test(joined) ? joined : "(root)";
+  const code = issue?.code ?? "schema";
+  const rule = STRUCTURED_RULE.test(code) ? code : "schema";
+  return {
+    jsonValid: true,
+    locallyValid: false,
+    path,
+    rule,
+    detachedTitle: prepared.detachedTitle,
+  };
 }
 
 export function validateNoraTurnQualification(raw: unknown): QualificationValidation {

@@ -12,6 +12,7 @@ import {
   accumulateResources,
   checkpointCognitiveWork,
   evaluateGlobalResourceEnvelope,
+  getCognitiveWork,
   heartbeatCognitiveWork,
   openOrResumeCognitiveWork,
   releaseCognitiveWorkLease,
@@ -25,7 +26,10 @@ import {
   type InvestigationState,
 } from "./investigation-state";
 import type { NoraTurnQualification } from "./semantic-qualification";
-import { resolveCognitiveWorkTerminalStatus } from "./cognitive-conductor-terminal";
+import {
+  resolveCognitiveWorkTerminalStatus,
+  restoreWorkAfterTechnicalFailure,
+} from "./cognitive-conductor-terminal";
 
 /** Fingerprint of measurable progress — sources, conclusions, remaining work, questions. */
 function progressFingerprint(state: InvestigationState): string {
@@ -59,6 +63,8 @@ export type ConductorSegmentResult = {
   resourcesDelta: Partial<CognitiveResources>;
   /** Semantic signal: more read-only work remains useful. */
   continueWork: boolean;
+  /** Provider or schema failure. Not an independent objective and not a success. */
+  technicalFailure?: boolean;
   production?: Partial<CognitiveProductionState>;
 };
 
@@ -107,6 +113,21 @@ export type ConductorRunResult = {
 export async function runCognitiveConductor(
   input: ConductorRunInput,
 ): Promise<ConductorRunResult> {
+  let priorStatus: string | null = null;
+  let priorInterrupt: string | null = null;
+  if (input.workId && input.forceNewWork !== true) {
+    try {
+      const existing = await getCognitiveWork({
+        pilotId: input.pilotId,
+        workId: input.workId,
+      });
+      priorStatus = existing.status;
+      priorInterrupt = existing.interruptCause;
+    } catch {
+      priorStatus = null;
+      priorInterrupt = null;
+    }
+  }
   const opened = await openOrResumeCognitiveWork({
     pilotId: input.pilotId,
     preparationId: input.preparationId,
@@ -128,6 +149,7 @@ export async function runCognitiveConductor(
   let replyText = "";
   let qualification: NoraTurnQualification | null = null;
   let suspended = false;
+  let technicalFailure = false;
   let suspendReason: string | null = null;
   let segmentsRun = 0;
 
@@ -303,6 +325,13 @@ export async function runCognitiveConductor(
     if (resourceSuspend) {
       suspended = true;
       suspendReason = "RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION";
+    }
+
+    if (segment.technicalFailure) {
+      technicalFailure = true;
+      replyText = segment.replyText || replyText;
+      qualification = segment.qualification ?? qualification;
+      break;
     }
 
     const nextProgressKey = progressFingerprint(investigation);
@@ -550,6 +579,38 @@ export async function runCognitiveConductor(
       sufficiency: "UNKNOWN",
       contractReadyBlockedReason: null,
     });
+  }
+
+  if (technicalFailure) {
+    const restored = restoreWorkAfterTechnicalFailure({
+      status: priorStatus,
+      interruptCause: priorInterrupt,
+      createdThisTurn: !opened.resumed,
+    });
+    await releaseCognitiveWorkLease({
+      workId: work.id,
+      ownerToken,
+      status: restored.status,
+      interruptCause: restored.interruptCause,
+    });
+    return {
+      work: {
+        ...work,
+        status: restored.status,
+        interruptCause: restored.interruptCause,
+        ownerToken: null,
+        leaseUntil: null,
+      },
+      ownerToken,
+      resumed: opened.resumed,
+      segmentsRun,
+      replyText,
+      qualification,
+      investigation: work.state,
+      suspended: false,
+      suspendReason: null,
+      production,
+    };
   }
 
   const {

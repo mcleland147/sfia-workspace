@@ -8,6 +8,37 @@ import type { NoraTurnQualification } from "./semantic-qualification";
 
 export type CognitiveWorkTerminalStatus = "OPEN" | "COMPLETE" | "SUSPENDED";
 
+/**
+ * A technical qualification failure is not a completed objective.
+ * An existing work returns to the status it had before the claim.
+ * A work created by this turn is left suspended, not complete.
+ */
+export function restoreWorkAfterTechnicalFailure(prior: {
+  status: string | null;
+  interruptCause: string | null;
+  createdThisTurn: boolean;
+}): { status: CognitiveWorkTerminalStatus; interruptCause: string | null } {
+  if (prior.createdThisTurn) {
+    return {
+      status: "SUSPENDED",
+      interruptCause: "PROCESS_OR_LEASE_INTERRUPT",
+    };
+  }
+  if (prior.status === "SUSPENDED") {
+    return {
+      status: "SUSPENDED",
+      interruptCause: prior.interruptCause ?? "PROCESS_OR_LEASE_INTERRUPT",
+    };
+  }
+  if (prior.status === "COMPLETE") {
+    return { status: "COMPLETE", interruptCause: prior.interruptCause };
+  }
+  return {
+    status: "OPEN",
+    interruptCause: prior.interruptCause ?? "AWAIT_PILOT",
+  };
+}
+
 export function resolveCognitiveWorkTerminalStatus(input: {
   suspended: boolean;
   production: Pick<CognitiveProductionState, "status">;

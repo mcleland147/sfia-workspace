@@ -2,6 +2,8 @@
 
 Classe : **NO RELEASE** · Lane : **DEV** · Cutover RECETTE : **NON APPLIQUÉ**
 
+Complément 2026-11-29 — une qualification indisponible après échec technique n'ouvre pas de travail et n'en clôt aucun. Le travail déjà réclamé retrouve son état antérieur et son bail est libéré. L'activité terminale distingue le résultat inconnu, l'échec, l'interruption et la suspension d'une orientation terminée.
+
 ## Architecture consolidée (KEEP)
 
 | Frontière | Responsabilité | Source de vérité |

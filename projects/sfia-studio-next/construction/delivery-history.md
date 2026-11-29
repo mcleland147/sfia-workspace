@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-11-29-ML5-COGNITIVE-OUTPUT-FAILURE-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — correctif de robustesse après l'anomalie 04 AtelierFlux
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `785253fd7003b95af631248da6bdff6279b2e541`
+- **commit**: `fix(studio-next): harden cognitive output failure recovery`
+- **schema_revision**: inchangé, `029`
+- **scope**: rejet de sortie structurée, absence de travail parasite, état terminal honnête, observation FinOps d'une émission échouée
+- **classe**: NO RELEASE · version technique `0.0.0-dev` · LIVE NOT RUN · CI NOT RUN · push produit non inclus
+- **reserves**: l'incident LIVE n'est pas déclaré résolu ; le champ historique d'AtelierFlux reste non prouvé ; F2 non mesuré ; anomalie 05 ouverte
+
 ## delivery_id: DELIV-2026-11-28-ML5-SPACE-DELETION-RESIDUAL-DEV
 
 - **date_local**: 2026-11-28 (Europe/Paris)

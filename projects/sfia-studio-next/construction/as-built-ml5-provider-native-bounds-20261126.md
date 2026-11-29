@@ -1,5 +1,7 @@
 # As-built — Comptage natif fournisseur, max_tool_calls, FinOps même périmètre (2026-11-26)
 
+Complément 2026-11-29 — une émission HTTP engagée dont `run()` échoue conserve les mesures natives quand elles sont complètes. Une mesure absente reste inconnue, sans jeton nul. Un refus avant émission ne crée pas d'observation. Le modèle appliqué reste `UNVERIFIED` tant qu'il n'est pas prouvé.
+
 ## Causes racines traitées
 
 1. **Estimation `len/3` présentée comme borne** → remplacée, pour enveloppes strictes, par `client.responses.inputTokens.count` (`openai@7.50`) avant émission Responses.
