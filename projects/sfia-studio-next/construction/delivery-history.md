@@ -1,3 +1,14 @@
+## delivery_id: DELIV-2026-11-29-ML5-CONTRACT-AUTHORITY-REQUALIFICATION-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — régularisation finale de la confirmation et de l'autorité
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `3a017c870a8ff3d8d6f774c9856cd03ac09c6214`
+- **commit**: `fix(next): bind contract requalification and guard effect authority` — SHA exact consigné dans le Review Pack après publication
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration.
+- **scope**: la confirmation vise un contrat, une version et une empreinte, à la révision qui la produit ; une confirmation héritée ne qualifie pas une révision plus récente ; le contrôle après claim relit la qualification courante ; un refus avant appel fournisseur n'est pas un effet ; `new_mission` ne reprend pas l'intervention déjà résolue
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée
+
 ## delivery_id: DELIV-2026-11-29-ML5-CONTRACT-QUALIFICATION-INTEGRITY-DEV
 
 - **date_local**: 2026-11-29 (Europe/Paris)

@@ -12,6 +12,7 @@ import {
   stopCursorRun,
 } from "./cursor-sdk-adapter";
 import { isClaimActive, readClaim } from "./claim-lease";
+import { continuityTestHooks } from "./realization-continuity";
 import { instructionFingerprint } from "./technical-contract-fingerprint";
 import { resolveCursorWorkspace } from "./workspace-resolver";
 import type { CursorExecutionPlan, CursorLiveProjection } from "./types";
@@ -739,26 +740,40 @@ export async function dispatchCursorExecution(input: {
   const sendRequestedAt =
     claimed.sendRequestedAt ?? new Date().toISOString();
 
-  // C20: linearization — re-assert applicability AFTER claim, BEFORE provider.
-  // If mandate became obsolete between pre-check and reservation, release without effect.
+  // C20: linearization — re-read the current qualification AFTER claim, BEFORE provider.
+  // The pre-claim snapshot is not reused. A refusal here has not called the provider.
+  if (continuityTestHooks.afterClaimBeforeRecheck) {
+    await continuityTestHooks.afterClaimBeforeRecheck();
+  }
   try {
+    const freshContract = (
+      await db.select().from(technicalContracts).where(eq(technicalContracts.id, plan.contractId)).limit(1)
+    )[0];
+    const freshAttempt = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, row.id)).limit(1)
+    )[0];
+    if (!freshContract) throw new StudioError("NOT_FOUND", "Contrat disparu après claim");
     await assertMandateAtDispatch({
       pilotId: input.pilotId,
       projectId: input.projectId,
-      contractId: contract.id,
-      preparationId: contract.preparationId,
+      contractId: freshContract.id,
+      preparationId: freshContract.preparationId,
     });
+    let freshReadiness: unknown = null;
+    try {
+      freshReadiness = JSON.parse(freshContract.readinessJson || "null");
+    } catch {
+      freshReadiness = null;
+    }
     const again = mandateCitesCurrentQualification({
-      readiness,
-      effectConditions: row.effectConditions,
+      readiness: freshReadiness,
+      effectConditions: freshAttempt?.effectConditions ?? null,
     });
     if (!again.ok) {
       throw new StudioError("REQUIRES_REQUALIFICATION", again.reason, { exposeMessage: true });
     }
   } catch (mandateErr) {
     const failLive: CursorLiveProjection = {
-      ...live,
-      sendRequestedAt,
       terminalStatus: "error",
       limits: [
         "MANDATE_OBSOLETE_AFTER_CLAIM",

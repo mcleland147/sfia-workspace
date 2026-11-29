@@ -9,7 +9,10 @@ import {
   getCognitiveWork,
 } from "@/domains/conversation/cognitive-work";
 import { loadInvestigationSnapshot } from "@/domains/conversation/investigation-persistence";
-import { evaluateContractReadiness as evaluateInvestigation } from "@/domains/conversation/investigation-state";
+import {
+  contractConfirmationApplies,
+  evaluateContractReadiness as evaluateInvestigation,
+} from "@/domains/conversation/investigation-state";
 import {
   evaluateContractReadiness,
   getTechnicalContract,
@@ -107,16 +110,20 @@ export async function qualifyTechnicalContractReadyServerSide(input: {
       );
     }
     const inv = evaluateInvestigation(snap);
-    if (
-      row.cognitiveRevision != null &&
-      boundWork.revision > row.cognitiveRevision &&
-      snap.contractApplicability !== "unchanged_applicable"
-    ) {
-      throw new StudioError(
-        "REQUIRES_REQUALIFICATION",
-        "Révision ultérieure sans confirmation que le contenu exact reste applicable",
-        { exposeMessage: true },
-      );
+    if (row.cognitiveRevision != null && boundWork.revision > row.cognitiveRevision) {
+      const confirmed = contractConfirmationApplies({
+        confirmation: snap.contractConfirmation,
+        projectId: input.projectId,
+        pilotId: input.pilotId,
+        contractId: row.id,
+        version: row.version,
+        fingerprint: row.fingerprint,
+        workId: effectiveWorkId,
+        revision: boundWork.revision,
+      });
+      if (!confirmed.ok) {
+        throw new StudioError("REQUIRES_REQUALIFICATION", confirmed.reason, { exposeMessage: true });
+      }
     }
     if (inv.cognitiveWorkId && inv.cognitiveWorkId !== effectiveWorkId) {
       throw new StudioError(
@@ -201,6 +208,11 @@ export async function qualifyTechnicalContractReadyServerSide(input: {
     expectedFingerprint: row.fingerprint,
     readinessJson: JSON.stringify(readinessWithFiliation),
     wasReady,
+    qualificationGuard: {
+      workId: effectiveWorkId,
+      qualificationRevision,
+      originRevision: row.cognitiveRevision ?? null,
+    },
   });
   return { ...committed, readiness: readinessWithFiliation };
 }

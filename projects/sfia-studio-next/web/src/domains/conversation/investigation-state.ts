@@ -81,12 +81,65 @@ export type DeterminingQuestion = {
   sourceRefs?: string[];
 };
 
+/**
+ * Confirmation that one persisted contract remains applicable.
+ * Studio fills the identities. A missing revision is stamped by the checkpoint
+ * that records the confirmation and is not reused by a later revision.
+ */
+export type ContractContentConfirmation = {
+  result: "unchanged_applicable" | "changed" | "insufficient";
+  projectId: string;
+  pilotId: string;
+  contractId: string;
+  contractKey: string;
+  version: number;
+  fingerprint: string;
+  workId: string;
+  confirmationRevision: number | null;
+  sourceRefs: string[];
+  restrictionRefs: string[];
+};
+
+export function contractConfirmationApplies(input: {
+  confirmation: ContractContentConfirmation | null | undefined;
+  projectId: string;
+  pilotId: string;
+  contractId: string;
+  version: number;
+  fingerprint: string;
+  workId: string;
+  revision: number;
+}): { ok: true } | { ok: false; reason: string } {
+  const confirmation = input.confirmation;
+  if (!confirmation || confirmation.result !== "unchanged_applicable") {
+    return { ok: false, reason: "Révision ultérieure sans confirmation du contenu exact" };
+  }
+  if (confirmation.confirmationRevision == null || confirmation.confirmationRevision !== input.revision) {
+    return { ok: false, reason: "Confirmation héritée ou antérieure à la révision courante" };
+  }
+  if (confirmation.projectId !== input.projectId || confirmation.pilotId !== input.pilotId) {
+    return { ok: false, reason: "Confirmation hors projet ou Pilote" };
+  }
+  if (confirmation.workId !== input.workId) {
+    return { ok: false, reason: "Confirmation d'un autre travail cognitif" };
+  }
+  if (
+    confirmation.contractId !== input.contractId ||
+    confirmation.version !== input.version ||
+    confirmation.fingerprint !== input.fingerprint
+  ) {
+    return { ok: false, reason: "Confirmation liée à un autre contrat ou une autre empreinte" };
+  }
+  return { ok: true };
+}
+
 export type InvestigationState = {
   /**
-   * Positive confirmation that an already persisted contract remains applicable.
-   * Absent is not a confirmation.
+   * Historical flag. It is not an opposable confirmation of a contract.
    */
   contractApplicability?: "unchanged_applicable" | "changed" | "insufficient" | null;
+  /** Confirmation of one exact persisted contract, produced by the current revision. */
+  contractConfirmation?: ContractContentConfirmation | null;
   intentSummary: string;
   desiredOutcome: string;
   constraints: string[];

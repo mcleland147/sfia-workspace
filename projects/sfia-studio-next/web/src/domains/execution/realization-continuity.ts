@@ -7,6 +7,7 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
+  cognitiveWorks,
   effectAttempts,
   realizationContinuityOperations,
   realizationHandoffs,
@@ -14,6 +15,7 @@ import {
   realizationInterventions,
   technicalContracts,
 } from "@/db/schema";
+import { contractConfirmationApplies } from "@/domains/conversation/investigation-state";
 import { insertHumanDecision } from "@/domains/decisions/service";
 import { StudioError } from "@/lib/http-errors";
 import { newId } from "@/lib/ids";
@@ -61,12 +63,14 @@ export const continuityTestHooks: {
   beforeCloseLock: null | (() => Promise<void>);
   beforePrepareLock: null | (() => Promise<void>);
   beforeAuthorityLock: null | (() => Promise<void>);
+  afterClaimBeforeRecheck: null | (() => Promise<void>);
 } = {
   beforeReadyLock: null,
   beforeVersionLock: null,
   beforeCloseLock: null,
   beforePrepareLock: null,
   beforeAuthorityLock: null,
+  afterClaimBeforeRecheck: null,
 };
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -179,6 +183,16 @@ function sameRef(left?: string | null, right?: string | null) {
   return (left ?? null) === (right ?? null);
 }
 
+function refusedBeforeProvider(resultJson: string | null | undefined): boolean {
+  if (sendMayHaveOccurred(resultJson)) return false;
+  try {
+    const live = JSON.parse(resultJson || "{}") as { limits?: unknown };
+    return Array.isArray(live.limits) && live.limits.includes("MANDATE_OBSOLETE_AFTER_CLAIM");
+  } catch {
+    return false;
+  }
+}
+
 function sendMayHaveOccurred(resultJson: string | null | undefined): boolean {
   try {
     const live = JSON.parse(resultJson || "{}") as Record<string, unknown>;
@@ -207,6 +221,7 @@ function postureOfAttempt(attempt: {
   if (attempt.kind !== "CURSOR_EXECUTION") return "NONE";
   if (attempt.status === "AMBIGUOUS") return "UNCERTAIN";
   if (attempt.status === "DISPATCHED") return "RESERVED";
+  if (attempt.status === "FAILED" && refusedBeforeProvider(attempt.resultJson)) return "NONE";
   if (
     attempt.status === "COMPLETED" ||
     attempt.status === "FAILED" ||
@@ -1135,6 +1150,12 @@ export async function commitContractReady(input: {
   expectedFingerprint: string;
   readinessJson: string;
   wasReady: boolean;
+  /** Re-read under the realization lock. A newer cognitive revision must still confirm this contract. */
+  qualificationGuard?: {
+    workId: string;
+    qualificationRevision: number | null;
+    originRevision: number | null;
+  } | null;
 }) {
   if (continuityTestHooks.beforeReadyLock) await continuityTestHooks.beforeReadyLock();
   return db.transaction(async (tx) => {
@@ -1170,6 +1191,44 @@ export async function commitContractReady(input: {
       projectId: input.projectId,
       pilotId: input.pilotId,
     });
+    const guard = input.qualificationGuard;
+    if (guard?.workId && guard.qualificationRevision != null) {
+      await tx.execute(sql`select id from cognitive_works where id = ${guard.workId} for update`);
+      const work = (
+        await tx.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, guard.workId)).limit(1)
+      )[0];
+      if (!work || work.ownerPilotId !== input.pilotId) {
+        throw new StudioError("REQUIRES_REQUALIFICATION", "Travail cognitif absent au point d'écriture READY");
+      }
+      if (work.revision !== guard.qualificationRevision) {
+        throw new StudioError(
+          "REQUIRES_REQUALIFICATION",
+          "Qualification cognitive devenue obsolète avant l'écriture READY",
+          { exposeMessage: true },
+        );
+      }
+      if (guard.originRevision != null && work.revision > guard.originRevision) {
+        let confirmation = null;
+        try {
+          confirmation = JSON.parse(work.stateJson).contractConfirmation ?? null;
+        } catch {
+          confirmation = null;
+        }
+        const confirmed = contractConfirmationApplies({
+          confirmation,
+          projectId: input.projectId,
+          pilotId: input.pilotId,
+          contractId: fresh.id,
+          version: fresh.version,
+          fingerprint: fresh.fingerprint,
+          workId: guard.workId,
+          revision: work.revision,
+        });
+        if (!confirmed.ok) {
+          throw new StudioError("REQUIRES_REQUALIFICATION", confirmed.reason, { exposeMessage: true });
+        }
+      }
+    }
     const now = new Date();
     if (input.wasReady) {
       if (fresh.status !== "READY") {

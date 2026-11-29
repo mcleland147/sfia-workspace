@@ -1913,7 +1913,11 @@ export async function postUserMessageAndNora(
               assistantText: reply.content,
               qualification: reply.qualification,
               observedSources,
-              attemptPrepare: operation !== "discuss" && operation !== "consult" && operation !== "investigate",
+              attemptPrepare:
+                operation !== "discuss" &&
+                operation !== "consult" &&
+                operation !== "investigate" &&
+                production?.applicability !== "unchanged_applicable",
               sourceTurnCommandId: reserved.commandId,
               workId: turn.conductor.workId,
               workRevision: turn.conductor.revision,
@@ -1939,6 +1943,7 @@ export async function postUserMessageAndNora(
               stopConditions: production?.stopConditions ?? null,
               reversibilityLimits: production?.reversibilityLimits ?? null,
               applicability: production?.applicability ?? null,
+              contractId: production?.contractId ?? parameters?.contractId ?? null,
               gitNeed: production?.gitNeed ?? null,
             });
             preparedContract = bridge.prepared;

@@ -4,6 +4,7 @@ import {
   evaluateContractReadiness,
 } from "@/domains/execution/technical-contract";
 import { mandateCitesCurrentQualification } from "@/domains/execution/mandate-applicability";
+import { contractConfirmationApplies } from "@/domains/conversation/investigation-state";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 import {
   buildNoraFinalAnalysisBrief,
@@ -69,6 +70,38 @@ describe("ML5 P1 — contract readiness + Nora brief distinction", () => {
     expect(refused.ready).toBe(false);
     expect(refused.blockedReasons).toContain("CONTRACT_NOT_ESTABLISHED");
     expect(refused.blockedReasons).toContain("CRITERIA_ABSENT");
+  });
+
+  it("accepts only a confirmation of the exact current contract", () => {
+    const confirmation = {
+      result: "unchanged_applicable" as const,
+      projectId: "proj",
+      pilotId: "pilot",
+      contractId: "tctr_a",
+      contractKey: "rctr_a",
+      version: 2,
+      fingerprint: "fp-2",
+      workId: "cgw",
+      confirmationRevision: 8,
+      sourceRefs: ["D4:doc@drev"],
+      restrictionRefs: ["q1"],
+    };
+    const base = {
+      confirmation,
+      projectId: "proj",
+      pilotId: "pilot",
+      contractId: "tctr_a",
+      version: 2,
+      fingerprint: "fp-2",
+      workId: "cgw",
+      revision: 8,
+    };
+    expect(contractConfirmationApplies(base).ok).toBe(true);
+    expect(contractConfirmationApplies({ ...base, contractId: "tctr_b" }).ok).toBe(false);
+    expect(contractConfirmationApplies({ ...base, version: 1 }).ok).toBe(false);
+    expect(contractConfirmationApplies({ ...base, fingerprint: "fp-1" }).ok).toBe(false);
+    expect(contractConfirmationApplies({ ...base, revision: 9 }).ok).toBe(false);
+    expect(contractConfirmationApplies({ ...base, confirmation: null }).ok).toBe(false);
   });
 
   it("refuses an old mandate after the qualification revision changes", () => {

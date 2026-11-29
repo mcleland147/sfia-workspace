@@ -11,6 +11,7 @@ import type { TechnicalContractBody } from "@/domains/execution/types";
 import {
   createEmptyInvestigation,
   evaluateContractReadiness,
+  type ContractContentConfirmation,
   type InvestigationSourceRef,
   type InvestigationState,
 } from "./investigation-state";
@@ -289,6 +290,8 @@ export type NoraContractBridgeInput = {
   stopConditions?: string[] | null;
   reversibilityLimits?: string[] | null;
   applicability?: "unchanged_applicable" | "changed" | "insufficient" | null;
+  /** Existing version Nora asks to confirm. Studio verifies it; it creates nothing. */
+  contractId?: string | null;
   gitNeed?: "required" | "not_required" | "unknown" | null;
   interventionId?: string | null;
 };
@@ -307,6 +310,67 @@ export type NoraContractBridgeResult = {
   blockedReason: string | null;
   cursorRedispatch: false;
 };
+
+async function bindContractConfirmation(
+  input: NoraContractBridgeInput,
+  state: InvestigationState,
+): Promise<ContractContentConfirmation> {
+  const sourceRefs = state.sources
+    .filter((source) => source.coverage === "CONSULTED" || source.coverage === "VERIFIED")
+    .map((source) =>
+      source.versionOrSha ? `${source.kind}:${source.ref}@${source.versionOrSha}` : `${source.kind}:${source.ref}`,
+    );
+  const restrictionRefs = state.questions
+    .filter((question) => question.importance === "DETERMINANT")
+    .map((question) => question.id);
+  const refused = (result: ContractContentConfirmation["result"]): ContractContentConfirmation => ({
+    result,
+    projectId: input.projectId,
+    pilotId: input.pilotId,
+    contractId: "",
+    contractKey: "",
+    version: 0,
+    fingerprint: "",
+    workId: input.workId ?? "",
+    confirmationRevision: null,
+    sourceRefs,
+    restrictionRefs,
+  });
+  if (input.applicability !== "unchanged_applicable") return refused(input.applicability ?? "insufficient");
+  const { listTechnicalContracts } = await import("@/domains/execution/technical-contract");
+  const listed = await listTechnicalContracts({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    ...(input.contractKey ? { contractKey: input.contractKey } : {}),
+  });
+  const inPreparation = input.contractKey
+    ? listed
+    : listed.filter((row) => row.preparationId === input.preparationId);
+  const keys = [...new Set(inPreparation.map((row) => row.contractKey))];
+  if (keys.length !== 1) return refused("insufficient");
+  const versions = inPreparation.filter((row) => row.contractKey === keys[0]);
+  const current = versions.reduce((best, row) => (row.version > best.version ? row : best));
+  const examined = input.contractId
+    ? versions.find((row) => row.id === input.contractId) ?? null
+    : current;
+  if (!examined) return refused("insufficient");
+  if (examined.cognitiveWorkId && input.workId && examined.cognitiveWorkId !== input.workId) {
+    return refused("insufficient");
+  }
+  return {
+    result: "unchanged_applicable",
+    projectId: input.projectId,
+    pilotId: input.pilotId,
+    contractId: examined.id,
+    contractKey: examined.contractKey,
+    version: examined.version,
+    fingerprint: examined.fingerprint,
+    workId: input.workId ?? examined.cognitiveWorkId ?? "",
+    confirmationRevision: null,
+    sourceRefs,
+    restrictionRefs,
+  };
+}
 
 /**
  * Persist investigation progress and optionally prepare a DRAFT contract.
@@ -348,6 +412,8 @@ export async function bridgeNoraTurnToContractPreparation(
   const q = input.qualification;
   const merged: InvestigationState = {
     ...prior,
+    contractApplicability: null,
+    contractConfirmation: null,
     intentSummary:
       (q?.goal?.trim() || prior.intentSummary || input.userText).slice(0, 800),
     desiredOutcome:
@@ -382,7 +448,9 @@ export async function bridgeNoraTurnToContractPreparation(
   });
   evaluated.cognitiveWorkId = input.workId ?? evaluated.cognitiveWorkId ?? null;
   evaluated.cognitiveRevision = input.workRevision ?? evaluated.cognitiveRevision ?? null;
-  if (input.applicability) evaluated.contractApplicability = input.applicability;
+  if (input.applicability) {
+    evaluated.contractConfirmation = await bindContractConfirmation(input, evaluated);
+  }
   const persisted = await saveInvestigationSnapshot({
     pilotId: input.pilotId,
     preparationId: input.preparationId,
@@ -395,6 +463,12 @@ export async function bridgeNoraTurnToContractPreparation(
   // Do not re-save solely to rewrite cognitiveRevision inside state_json (would bump again).
   evaluated.cognitiveWorkId = persisted.workId;
   evaluated.cognitiveRevision = persisted.revision;
+  if (evaluated.contractConfirmation && evaluated.contractConfirmation.confirmationRevision == null) {
+    evaluated.contractConfirmation = {
+      ...evaluated.contractConfirmation,
+      confirmationRevision: persisted.revision,
+    };
+  }
 
   try {
     await appendActivityEvent({
@@ -422,7 +496,7 @@ export async function bridgeNoraTurnToContractPreparation(
 
   // C16: DRAFT may be prepared incomplete (inspectable). READY stays blocked elsewhere.
   // remainingWork is NOT acceptance criteria — never slice(0,8) into businessCriteria.
-  if (!input.attemptPrepare || !intentDetected) {
+  if (!input.attemptPrepare || !intentDetected || input.applicability === "unchanged_applicable") {
     return {
       intentDetected,
       correctiveIntent,
@@ -692,9 +766,10 @@ export async function bridgeNoraTurnToContractPreparation(
       cognitiveWorkId: evaluated.cognitiveWorkId ?? input.workId ?? null,
       cognitiveRevision: evaluated.cognitiveRevision ?? input.workRevision ?? null,
       continuityOperationId: input.turnCommandId,
-      interventionId: input.originContractId
-        ? null
-        : (input.interventionId ?? resolved.interventionId),
+      interventionId:
+        operation === "new_mission" || input.originContractId
+          ? null
+          : (input.interventionId ?? resolved.interventionId),
       correctsContractId: input.originContractId ?? null,
       originAttemptId: input.originAttemptId ?? null,
     });

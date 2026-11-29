@@ -1,5 +1,7 @@
 # SFIA Studio Next — Pré-analyse des écarts : cognition transverse de Nora et réalisation Cursor
 
+> **Régularisation finale du 29 novembre 2026.** READY relit la révision cognitive sous le verrou d'écriture. Après claim, la qualification comparée au mandat est celle relue, pas le snapshot d'avant la réservation. Un refus avant appel n'est pas une exécution.
+
 > **Consolidation du 29 novembre 2026.** READY refuse « Non établi », l'absence de critères et un besoin Git inconnu déclaré déterminant. Après claim, le mandat est relu avec la qualification courante avant tout appel fournisseur. La projection énumère les champs persistés, y compris Git lorsqu'il est renseigné.
 
 > **Cycle 2 — 29 novembre 2026.** La révision cognitive d'origine reste sur le contrat. La preuve de requalification est portée par `readinessJson` et doit correspondre au contenu et au travail. Un mandat antérieur à cette preuve ne redevient pas applicable. `originDossier` distingue absent, présent et qualifié. Une tentative AUTHORIZED historique sans envoi n'empêche plus la clôture de l'intervention.

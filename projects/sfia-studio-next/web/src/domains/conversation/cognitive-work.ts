@@ -337,7 +337,10 @@ export async function checkpointCognitiveWork(input: {
   objective?: string;
   expectedOutcome?: string;
 }): Promise<CognitiveWorkRow> {
-  const evaluated = evaluateContractReadiness(input.state);
+  const evaluated = stampContractConfirmation(
+    evaluateContractReadiness(input.state),
+    input.expectedRevision + 1,
+  );
   const nextRevision = input.expectedRevision + 1;
   const leaseUntil = new Date(cognitiveClock.nowMs() + COGNITIVE_LEASE_MS);
 
@@ -426,6 +429,15 @@ export async function checkpointCognitiveWork(input: {
   });
 
   return mapRow(result);
+}
+
+function stampContractConfirmation(state: InvestigationState, revision: number): InvestigationState {
+  const confirmation = state.contractConfirmation;
+  if (!confirmation || confirmation.confirmationRevision != null) return state;
+  return {
+    ...state,
+    contractConfirmation: { ...confirmation, confirmationRevision: revision },
+  };
 }
 
 /** Heartbeat lease while RUNNING — no revision bump. */

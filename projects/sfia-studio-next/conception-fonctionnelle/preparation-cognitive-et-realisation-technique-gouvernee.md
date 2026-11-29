@@ -1,5 +1,7 @@
 # SFIA Studio Next — Préparation cognitive transverse de Nora et réalisation technique gouvernée
 
+> **Régularisation finale du 29 novembre 2026.** Une confirmation ancienne ne requalifie pas une révision plus récente. Le mandat inspecté est relu après la réservation et avant l'appel. Une nouvelle mission ne reprend pas l'intervention existante.
+
 > **Consolidation du 29 novembre 2026.** L'enrichissement d'un contrat non exécuté conserve la mission complète. Les preuves, capacités et permissions nécessaires restent des besoins, distincts d'un droit accordé. READY et le mandat suivent le contenu exact.
 
 > **Cycle 2 — 29 novembre 2026.** La demande de finaliser un contrat pour construire un résultat produit la mission de construction. Les quatre engagements et les six volets viennent de cette mission. Studio ajoute l'identité, l'autorité et les limites réellement observables. READY exige la suffisance, les sources et le contenu ; il n'autorise pas Cursor.
