@@ -532,6 +532,7 @@ describe("realization continuity corrective", () => {
       preparationId: seeded.preparationId,
       contractKey: key,
       body: body("remplace le mandat"),
+      markReady: true,
       cognitiveWorkId: seeded.cognitiveWorkId,
       cognitiveRevision: seeded.cognitiveRevision,
     });
@@ -570,14 +571,66 @@ describe("realization continuity corrective", () => {
       .where(eq(technicalContracts.contractKey, key));
     expect(versions.map((row) => row.version).sort()).toEqual([1, 2]);
     expect(executed).toBeTruthy();
+    const currentVersion = (
+      await db
+        .select({ id: technicalContracts.id })
+        .from(technicalContracts)
+        .where(eq(technicalContracts.contractKey, key))
+        .orderBy(technicalContracts.version)
+    ).at(-1);
     await expect(
       prepareCursorExecution({
         pilotId: seeded.pilotId,
         projectId: seeded.projectId,
-        contractId: current.contractId,
+        contractId: currentVersion!.id,
         correlationKey: newId("corr"),
         workspaceKey: "default",
       }),
-    ).rejects.toBeInstanceOf(StudioError);
+    ).rejects.toThrow(/seconde réalisation/);
+  });
+
+  it("refuses a version whose transaction starts after the intervention is closed", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const key = newId("rctr");
+    const first = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: key,
+      body: body("avant clôture"),
+    });
+    let entered = false;
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    continuityTestHooks.beforeVersionLock = async () => {
+      entered = true;
+      await gate;
+    };
+    const pending = createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: key,
+      body: body("après clôture"),
+    });
+    for (let i = 0; i < 50 && !entered; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    expect(entered).toBe(true);
+    await closeRealizationIntervention({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      interventionId: first.interventionId!,
+      statement: "La mission est close",
+    });
+    release();
+    await expect(pending).rejects.toMatchObject({ code: "CONFLICT" });
+    const versions = await db
+      .select({ version: technicalContracts.version })
+      .from(technicalContracts)
+      .where(eq(technicalContracts.contractKey, key));
+    expect(versions.map((row) => row.version)).toEqual([1]);
   });
 });
