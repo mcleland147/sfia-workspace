@@ -10,6 +10,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ContractViewer, type ContractViewerModel } from "./ContractViewer";
 import { D6ConfirmLaunch } from "./D6ConfirmLaunch";
 import {
+  attemptActivityLabel,
+  attemptStatusLabel,
+  authorizationOutcome,
+  contractStatusLabel,
+  pilotRealizationMessage,
+  terminalLabel,
+} from "./realization-presentation";
+import {
   RealizationBilan,
   type BilanDossierStructured,
   type BilanTab,
@@ -29,6 +37,7 @@ type AttemptRow = {
     agentId?: string | null;
     runId?: string | null;
     limits?: string[];
+    restitutionHandoffId?: string | null;
   };
   plan: {
     contractId: string;
@@ -55,7 +64,14 @@ type ContractRow = {
     instructionText: string;
     risks: string[];
     exclusions: string[];
+    acceptance?: ContractViewerModel["acceptance"];
+    executor?: ContractViewerModel["executor"];
+    stopConditions?: string[];
+    reversibilityLimits?: string[];
+    gitScope?: ContractViewerModel["gitScope"];
   };
+  readiness?: { blockedReasons?: string[] } | null;
+  supersedesContractId?: string | null;
 };
 
 export function CursorRealizationSurface(props: {
@@ -89,7 +105,7 @@ export function CursorRealizationSurface(props: {
   const mode = props.mode ?? "execution";
   const [contracts, setContracts] = useState<ContractRow[]>([]);
   const [interventions, setInterventions] = useState<
-    Array<{ id: string; title: string; status: string }>
+    Array<{ id: string; title: string; objective?: string | null; status: string }>
   >([]);
   const [attempts, setAttempts] = useState<AttemptRow[]>([]);
   const [selectedContract, setSelectedContract] = useState<ContractRow | null>(null);
@@ -273,10 +289,12 @@ export function CursorRealizationSurface(props: {
         message?: string;
       };
       if (!res.ok) {
-        setStatus(j.message ?? j.error ?? "Qualification READY refusée");
+        setStatus(pilotRealizationMessage(j.message ?? j.error));
         return;
       }
-      setStatus(`Contrat ${contract.contractKey} → ${j.status ?? "READY"} (serveur)`);
+      setStatus(
+        "Le contrat est prêt à être réalisé. Vous pouvez le consulter avant de donner votre autorisation.",
+      );
       await reload();
     } finally {
       setBusy(false);
@@ -304,7 +322,7 @@ export function CursorRealizationSurface(props: {
         message?: string;
       };
       if (!res.ok || !j.attemptId) {
-        setStatus(j.message ?? j.error ?? "Préparation refusée");
+        setStatus(pilotRealizationMessage(j.message ?? j.error));
         return;
       }
       setPendingAttemptId(j.attemptId);
@@ -343,8 +361,10 @@ export function CursorRealizationSurface(props: {
         dispatch?: { status?: string; error?: string; message?: string };
       };
       if (!auth.ok) {
-        setStatus(aj.message ?? aj.error ?? "Autorisation refusée");
+        setStatus(pilotRealizationMessage(aj.message ?? aj.error));
         setConfirmOpen(false);
+        setPendingAttemptId(null);
+        await reload();
         return;
       }
       if (!aj.dispatch && aj.status === "AUTHORIZED") {
@@ -358,18 +378,52 @@ export function CursorRealizationSurface(props: {
           status?: string;
         };
         if (!disp.ok) {
-          setStatus(dj.message ?? dj.error ?? "Dispatch refusé après autorisation D6");
+          setStatus(pilotRealizationMessage(dj.message ?? dj.error));
         } else {
           setStatus(
-            `Dispatch accepté (${dj.status ?? "ok"}) — observations LIVE/SCRIPTED à réconcilier`,
+            authorizationOutcome({
+              simulated: true,
+              completed: dj.status === "COMPLETED",
+            }),
           );
         }
       } else {
         setStatus(
-          `Dispatch accepté (${aj.dispatch?.status ?? aj.status ?? "ok"}) — observations LIVE/SCRIPTED à réconcilier`,
+          authorizationOutcome({
+            simulated: true,
+            completed: (aj.dispatch?.status ?? aj.status) === "COMPLETED",
+          }),
         );
       }
       setConfirmOpen(false);
+      await reload();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function cancelConsultation() {
+    if (!pendingAttemptId) {
+      setConfirmOpen(false);
+      setStatus("La consultation est fermée. Aucune décision n'a été enregistrée.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await fetch(
+        `/api/projects/${props.projectId}/realization/attempts/${pendingAttemptId}/release`,
+        { method: "POST" },
+      );
+      const j = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+      setStatus(
+        res.ok
+          ? "La consultation est fermée. Aucune décision n'a été enregistrée."
+          : pilotRealizationMessage(j.message ?? j.error),
+      );
+      if (res.ok) {
+        setConfirmOpen(false);
+        setPendingAttemptId(null);
+      }
       await reload();
     } finally {
       setBusy(false);
@@ -380,7 +434,7 @@ export function CursorRealizationSurface(props: {
     if (!pendingAttemptId || !selectedContract) {
       setConfirmOpen(false);
       setPendingAttemptId(null);
-      setStatus("Confirmation Non — dialogue fermé sans acte");
+      setStatus("La consultation est fermée. Aucune décision n'a été enregistrée.");
       return;
     }
     setBusy(true);
@@ -406,11 +460,9 @@ export function CursorRealizationSurface(props: {
         refused?: boolean;
       };
       if (!auth.ok) {
-        setStatus(aj.message ?? aj.error ?? "Refus D6 non enregistré");
+        setStatus(pilotRealizationMessage(aj.message ?? aj.error));
       } else {
-        setStatus(
-          `Refus D6 enregistré (${aj.status ?? "CANCELLED"}) — décision ${aj.decisionId ?? "—"} — aucun dispatch`,
-        );
+        setStatus(authorizationOutcome({ refused: true }));
       }
       setConfirmOpen(false);
       setPendingAttemptId(null);
@@ -598,6 +650,16 @@ export function CursorRealizationSurface(props: {
     }
   }
 
+  const currentVersionByKey = new Map<string, number>();
+  for (const contract of contracts) {
+    currentVersionByKey.set(
+      contract.contractKey,
+      Math.max(currentVersionByKey.get(contract.contractKey) ?? 0, contract.version),
+    );
+  }
+  const selectedIsHistorical = selectedContract
+    ? selectedContract.version < (currentVersionByKey.get(selectedContract.contractKey) ?? selectedContract.version)
+    : false;
   const viewerModel: ContractViewerModel | null = selectedContract
     ? {
         contractId: selectedContract.id,
@@ -610,26 +672,24 @@ export function CursorRealizationSurface(props: {
         instructionText: selectedContract.body.instructionText,
         risks: selectedContract.body.risks,
         exclusions: selectedContract.body.exclusions,
+        acceptance: selectedContract.body.acceptance,
+        executor: selectedContract.body.executor,
+        stopConditions: selectedContract.body.stopConditions,
+        reversibilityLimits: selectedContract.body.reversibilityLimits,
+        gitScope: selectedContract.body.gitScope,
+        blockedReasons: selectedContract.readiness?.blockedReasons,
+        supersedesContractId: selectedContract.supersedesContractId,
         status: selectedContract.status,
+        historical: selectedIsHistorical,
       }
     : null;
-  const currentVersionByKey = new Map<string, number>();
-  for (const contract of contracts) {
-    currentVersionByKey.set(
-      contract.contractKey,
-      Math.max(currentVersionByKey.get(contract.contractKey) ?? 0, contract.version),
-    );
-  }
-  const selectedIsHistorical = selectedContract
-    ? selectedContract.version < (currentVersionByKey.get(selectedContract.contractKey) ?? selectedContract.version)
-    : false;
   const selectedExecutable =
     !!selectedContract && selectedContract.status === "READY" && !selectedIsHistorical;
   const interventionCount = new Set(
     contracts.map((contract) => contract.interventionId).filter((id): id is string => !!id),
   ).size;
   const logicalContractCount = new Set(contracts.map((contract) => contract.contractKey)).size;
-  const bilanCount = attempts.filter((attempt) => attempt.status === "COMPLETED").length;
+  const dossierCount = attempts.filter((attempt) => !!attempt.live.restitutionHandoffId).length;
   const interventionTitle = new Map(interventions.map((item) => [item.id, item.title]));
   const contractGroups = new Map<string, ContractRow[]>();
   for (const contract of contracts) {
@@ -651,7 +711,7 @@ export function CursorRealizationSurface(props: {
     return true;
   });
 
-  const focusAttempt = selectedAttempt ?? filteredAttempts[0] ?? null;
+  const focusAttempt = selectedAttempt;
 
   return (
     <div
@@ -689,14 +749,12 @@ export function CursorRealizationSurface(props: {
           fingerprint={selectedContract.fingerprint}
           qualificationRef={selectedContract.qualificationRef}
           title={selectedContract.body.title}
+          expectedResult={selectedContract.body.engagements.expectedResult}
+          simulated
           busy={busy}
           onYes={() => void confirmYes()}
           onNo={() => void confirmNo()}
-          onCancel={() => {
-            setConfirmOpen(false);
-            setPendingAttemptId(null);
-            setStatus("Dialogue D6 annulé — aucun acte");
-          }}
+          onCancel={() => void cancelConsultation()}
         />
       ) : null}
 
@@ -735,39 +793,70 @@ export function CursorRealizationSurface(props: {
               <ul className="fig-exec-cards">
                 {[...contractGroups.entries()].map(([interventionId, rows]) => (
                   <li key={`iv-${interventionId}`}>
-                    <p className="fig-exec-card-kicker" data-testid={`intervention-${interventionId}`}>
+                      <p className="fig-exec-card-kicker" data-testid={`intervention-${interventionId}`}>
                       {interventionId === "unattached"
                         ? "Contrats sans intervention identifiée"
-                        : interventionTitle.get(interventionId) || interventionId}
+                        : interventionTitle.get(interventionId) || "Intervention"}
                     </p>
+                    {interventionId !== "unattached" && interventions.find((item) => item.id === interventionId)?.objective ? (
+                      <p>{interventions.find((item) => item.id === interventionId)?.objective}</p>
+                    ) : null}
                     <ul className="fig-exec-cards">
-                      {rows.map((c) => {
-                  const selected = selectedContract?.id === c.id && !selectedAttempt;
-                  return (
-                    <li key={`c-${c.id}`}>
-                      <button
-                        type="button"
-                        className={
-                          selected ? "fig-exec-card is-selected" : "fig-exec-card"
-                        }
-                        data-testid={`contract-select-${c.id}`}
-                        disabled={busy}
-                        onClick={() => {
-                          setSelectedContract(c);
-                          setSelectedAttempt(null);
-                          setBilan(null);
-                          setInstructionExpanded(false);
-                        }}
-                      >
-                        <span className="fig-exec-card-kicker">
-                          CONTRAT · {c.status} · v{c.version}
-                        </span>
-                        <span className="fig-exec-card-title">{c.body.title}</span>
-                        <span className="fig-exec-card-meta">{c.contractKey}</span>
-                      </button>
-                    </li>
-                  );
-                })}
+                      {Object.entries(
+                        rows.reduce<Record<string, ContractRow[]>>((groups, contract) => {
+                          groups[contract.contractKey] = [
+                            ...(groups[contract.contractKey] ?? []),
+                            contract,
+                          ];
+                          return groups;
+                        }, {}),
+                      ).map(([contractKey, versions]) => {
+                        const ordered = [...versions].sort((a, b) => b.version - a.version);
+                        const current = ordered[0];
+                        return (
+                          <li key={contractKey}>
+                            <details open data-testid={`contract-key-${contractKey}`}>
+                              <summary>
+                                {current?.body.title || "Contrat"}
+                              </summary>
+                              <ul className="fig-exec-cards">
+                                {ordered.map((c) => {
+                                  const currentVersion = currentVersionByKey.get(c.contractKey) ?? c.version;
+                                  const historical = c.version < currentVersion;
+                                  const selected = selectedContract?.id === c.id && !selectedAttempt;
+                                  return (
+                                    <li key={`c-${c.id}`}>
+                                      <button
+                                        type="button"
+                                        className={
+                                          selected ? "fig-exec-card is-selected" : "fig-exec-card"
+                                        }
+                                        data-testid={`contract-select-${c.id}`}
+                                        data-historical={historical ? "1" : "0"}
+                                        disabled={busy}
+                                        onClick={() => {
+                                          setSelectedContract(c);
+                                          setSelectedAttempt(null);
+                                          setBilan(null);
+                                          setInstructionExpanded(false);
+                                        }}
+                                      >
+                                        <span className="fig-exec-card-kicker">
+                                          Version {c.version}
+                                          {historical ? " · historique" : " · actuelle"}
+                                          {" · "}
+                                          {contractStatusLabel(c.status)}
+                                        </span>
+                                        <span className="fig-exec-card-title">{c.body.title}</span>
+                                      </button>
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                            </details>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </li>
                 ))}
@@ -795,15 +884,17 @@ export function CursorRealizationSurface(props: {
                         }}
                       >
                         <span className="fig-exec-card-kicker">
-                          {a.attemptId.slice(0, 12)} · {a.status}
+                          {attemptStatusLabel(a.status)}
                         </span>
                         <span className="fig-exec-card-title">
-                          {a.live.lastActivitySummary ||
-                            `${a.plan.contractKey} v${a.plan.contractVersion}`}
+                          {attemptActivityLabel(
+                            a.live.lastActivitySummary,
+                            a.plan.contractVersion,
+                          )}
                         </span>
                         <span className="fig-exec-card-meta">
-                          {a.live.terminalStatus ?? "—"}
-                          {a.status === "AMBIGUOUS" ? " · à réconcilier" : ""}
+                          {terminalLabel(a.live.terminalStatus)}
+                          {a.status === "AMBIGUOUS" ? " · à confirmer" : ""}
                         </span>
                       </button>
                     </li>
@@ -840,12 +931,12 @@ export function CursorRealizationSurface(props: {
                       disabled={busy}
                       onClick={() => void qualifyReady(selectedContract)}
                     >
-                      Qualifier READY (serveur)
+                      Vérifier si le contrat est prêt
                     </button>
                   ) : null}
                   {selectedIsHistorical ? (
                     <p className="fig-travail-viewer-meta" data-testid="contract-historical">
-                      Version historique en lecture seule. Aucune exécution.
+                      Cette version est conservée. Elle ne peut plus être réalisée.
                     </p>
                   ) : null}
                   {selectedExecutable ? (
@@ -856,7 +947,7 @@ export function CursorRealizationSurface(props: {
                       disabled={busy}
                       onClick={() => void prepareFromContract(selectedContract)}
                     >
-                      Préparer exécution
+                      Préparer l&apos;autorisation
                     </button>
                   ) : null}
                 </div>
@@ -864,36 +955,24 @@ export function CursorRealizationSurface(props: {
             ) : focusAttempt ? (
               <>
                 <div className="fig-exec-detail-head">
-                  <p className="fig-cv-kicker">
-                    INTERVENTION&nbsp;&nbsp;{focusAttempt.attemptId.slice(0, 12).toUpperCase()}
-                  </p>
+                  <p className="fig-cv-kicker">Réalisation</p>
                   <span
                     className={
                       focusAttempt.status === "COMPLETED"
                         ? "fig-tag fig-tag-ok"
-                        : focusAttempt.status === "FAILED"
+                        : focusAttempt.status === "FAILED" || focusAttempt.status === "AMBIGUOUS"
                           ? "fig-tag fig-tag-warn"
-                          : focusAttempt.status === "AMBIGUOUS"
-                            ? "fig-tag fig-tag-warn"
-                            : "fig-tag"
+                          : "fig-tag"
                     }
                   >
-                    {focusAttempt.status === "AUTHORIZED"
-                      ? "À autoriser"
-                      : focusAttempt.status === "DISPATCHED"
-                        ? "En cours"
-                        : focusAttempt.status === "COMPLETED"
-                          ? "Terminée"
-                          : focusAttempt.status === "FAILED"
-                            ? "Échec"
-                            : focusAttempt.status === "AMBIGUOUS"
-                              ? "À réconcilier"
-                              : focusAttempt.status}
+                    {attemptStatusLabel(focusAttempt.status)}
                   </span>
                 </div>
                 <h3 className="fig-cv-title">
-                  {focusAttempt.live.lastActivitySummary ||
-                    `${focusAttempt.plan.contractKey} v${focusAttempt.plan.contractVersion}`}
+                  {attemptActivityLabel(
+                    focusAttempt.live.lastActivitySummary,
+                    focusAttempt.plan.contractVersion,
+                  )}
                 </h3>
                 <p className="fig-cv-meta">
                   Une intervention conserve un contrat, ses versions et ses tentatives.
@@ -915,22 +994,21 @@ export function CursorRealizationSurface(props: {
                   <div className="fig-exec-detail-card">
                     <p className="fig-exec-detail-card-label">VERSION</p>
                     <p className="fig-exec-detail-card-value">
-                      {focusAttempt.plan.contractKey} v{focusAttempt.plan.contractVersion}
+                      Version {focusAttempt.plan.contractVersion}
                     </p>
                   </div>
                 </div>
                 <section className="fig-exec-situation" data-testid="execution-situation">
                   <p className="fig-cv-kicker">SITUATION ACTUELLE</p>
                   <p className="fig-cv-meta">
-                    {focusAttempt.status === "DISPATCHED"
-                      ? "Réalisation LIVE en cours — observations Cursor SDK ci-dessous."
-                      : focusAttempt.status === "AUTHORIZED"
-                        ? "Contrat prêt : aucun run Cursor SDK lancé, aucune preuve de résultat."
+                    {attemptStatusLabel(focusAttempt.status)}.{" "}
+                    {focusAttempt.status === "COMPLETED"
+                      ? "Cet achèvement ne prouve pas que le résultat est conforme."
+                      : focusAttempt.status === "CANCELLED"
+                        ? "Aucune réalisation n'a été lancée."
                         : focusAttempt.status === "AMBIGUOUS"
-                          ? "État observé incertain — réconciliation requise avant conclusion."
-                          : focusAttempt.live.terminalStatus
-                            ? `Signal observé : ${focusAttempt.live.terminalStatus}.`
-                            : `Statut ${focusAttempt.status}.`}
+                          ? "Vérifiez l'avancement avant de décider de la suite."
+                          : "Aucune conformité n'est établie par cet état."}
                   </p>
                   <div className="fig-exec-filters">
                     <button
@@ -975,19 +1053,21 @@ export function CursorRealizationSurface(props: {
                 focusAttempt.live.lastActivitySummary ? (
                   <div className="fig-exec-live-panel" data-testid="ml5-live-panel">
                     <p className="fig-cv-kicker">
-                      CURSOR SDK&nbsp;&nbsp;/&nbsp;&nbsp;ACTIVITÉ OBSERVÉE
+                      Activité observée
                     </p>
                     <h4 className="fig-cv-title" style={{ fontSize: 16 }}>
-                      Faits runtime
+                      Ce qui a été constaté
                     </h4>
                     <p className="fig-cv-meta">
-                      STOP demandé ≠ arrêté · tests lancés ≠ tests PASS · changement local ≠
-                      publication distante
+                      Une demande d&apos;arrêt ne prouve pas l&apos;arrêt. Une activité observée ne prouve pas la conformité.
                     </p>
                     <ul className="fig-exec-live-events">
                       <li>
                         Dernière activité :{" "}
-                        {focusAttempt.live.lastActivitySummary ?? "aucune observation"}
+                        {attemptActivityLabel(
+                          focusAttempt.live.lastActivitySummary,
+                          focusAttempt.plan.contractVersion,
+                        )}
                       </li>
                       <li>
                         Agent : {focusAttempt.live.agentId ?? "non observé"} · Run :{" "}
@@ -1069,7 +1149,7 @@ export function CursorRealizationSurface(props: {
             <div className="fig-results-bilans-head">
               <h3>Bilans disponibles</h3>
               <span className="fig-results-bilans-count" data-testid="bilans-count">
-                {bilanCount} bilan{bilanCount === 1 ? "" : "s"}
+                {dossierCount} dossier{dossierCount === 1 ? "" : "s"} de réalisation
               </span>
             </div>
             <p className="fig-travail-viewer-meta">
@@ -1098,15 +1178,17 @@ export function CursorRealizationSurface(props: {
                         onClick={() => void openBilan(a)}
                       >
                         <span className="fig-results-bilan-kicker">
-                          {a.attemptId.slice(0, 12)} · {a.status}
+                          {attemptStatusLabel(a.status)}
                         </span>
                         <span className="fig-results-bilan-title">
-                          {a.live.lastActivitySummary ||
-                            `${a.plan.contractKey} v${a.plan.contractVersion}`}
+                          {attemptActivityLabel(
+                            a.live.lastActivitySummary,
+                            a.plan.contractVersion,
+                          )}
                         </span>
                         <span className="fig-results-bilan-meta">
-                          {a.live.terminalStatus ?? "—"}
-                          {a.status === "AMBIGUOUS" ? " · à réconcilier" : ""}
+                          {terminalLabel(a.live.terminalStatus)}
+                          {a.status === "AMBIGUOUS" ? " · à confirmer" : ""}
                         </span>
                       </button>
                     </li>

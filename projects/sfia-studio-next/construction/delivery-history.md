@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-11-29-ML5-REALIZATION-LANGUAGE-UX-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — finalisation UX et langage métier du cycle 3
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `de3f7d32070331891c999fc0179824966e0eccf3`
+- **commit**: `fix(next): complete realization experience and business language` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration.
+- **runtime**: DEV `127.0.0.1:3100`, build `0PA57cbSYK-39OIEIJBMm`. Cursor SCRIPTED par surcharge de processus. Racine `/tmp/sfia-next-contract-qualification-ws`. `.env.local` non modifié. RECETTE inchangée.
+- **scope**: arborescence intervention, contrat logique et version ; visionneuse des données canoniques ; reprise d'une préparation dont la qualification a changé, sans décision humaine fictive ; libellés métier du parcours
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée
+
 ## delivery_id: DELIV-2026-11-29-ML5-CONTRACT-INSPECTION-UX-DEV
 
 - **date_local**: 2026-11-29 (Europe/Paris)

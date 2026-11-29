@@ -44,7 +44,7 @@ const HERO: Record<
   execution: {
     kicker: "ESPACE PROJET  /  EXÉCUTION",
     title: "Exécution",
-    sub: "Retrouver contrats, tentatives et réalisations ; une intervention en cours conserve son suivi LIVE.",
+    sub: "Retrouver les interventions, les contrats et leurs versions.",
   },
   publication: {
     kicker: "ESPACE PROJET  /  RÉSULTATS & PREUVES",

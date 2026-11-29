@@ -7,6 +7,11 @@
  */
 
 import { useState } from "react";
+import {
+  blockedReasonLabel,
+  contractStatusLabel,
+  gitScopeLabel,
+} from "./realization-presentation";
 
 export type ContractViewerModel = {
   contractId: string;
@@ -14,8 +19,9 @@ export type ContractViewerModel = {
   version: number;
   fingerprint: string;
   title: string;
-  /** DRAFT | READY | … — D6 only when READY */
+  /** DRAFT | READY | … — authorization only when READY */
   status?: string;
+  historical?: boolean;
   /** Server reference of the qualification shown with this version. */
   qualificationRef?: string;
   engagements: {
@@ -35,19 +41,48 @@ export type ContractViewerModel = {
   instructionText: string;
   risks: string[];
   exclusions: string[];
+  acceptance?: { criteria: string[]; expectedProofs: string[] };
+  executor?: { capabilities: string[]; permissionsNeeded: string[] };
+  stopConditions?: string[];
+  reversibilityLimits?: string[];
+  gitScope?: {
+    required: boolean;
+    determinantUnknown?: boolean;
+    repositoryFullName?: string | null;
+  } | null;
+  blockedReasons?: string[];
+  supersedesContractId?: string | null;
 };
 
 const VOLET_META: Array<{
   key: keyof ContractViewerModel["volets"];
   label: string;
 }> = [
-  { key: "mission", label: "1 · Mission et résultats" },
-  { key: "perimeter", label: "2 · Périmètre et effets" },
-  { key: "capabilitiesAuthority", label: "3 · Cursor, outils et autorité" },
-  { key: "stopConditions", label: "4 · Limites, STOP et réversibilité" },
-  { key: "proofsSources", label: "5 · Tests, Git, handoff et preuves" },
-  { key: "integrity", label: "6 · Version et transmission exacte" },
+  { key: "mission", label: "1 · Mission et résultat attendu" },
+  { key: "perimeter", label: "2 · Périmètre et exclusions" },
+  { key: "capabilitiesAuthority", label: "3 · Outils, capacités et permissions" },
+  { key: "stopConditions", label: "4 · Conditions d'arrêt et limites" },
+  { key: "proofsSources", label: "5 · Critères, preuves et dépôt" },
+  { key: "integrity", label: "6 · Version et filiation" },
 ];
+
+function Lines(props: { title: string; items: string[] | undefined; empty: string; testId: string }) {
+  const items = (props.items ?? []).map((item) => item.trim()).filter(Boolean);
+  return (
+    <div data-testid={props.testId}>
+      <p className="fig-cv-engagement-label">{props.title}</p>
+      {items.length === 0 ? (
+        <p>{props.empty}</p>
+      ) : (
+        <ul>
+          {items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 export function ContractViewer(props: {
   contract: ContractViewerModel;
@@ -88,9 +123,19 @@ export function ContractViewer(props: {
         </h2>
         <p className="fig-cv-meta" data-testid="contract-viewer-identity">
           Version {c.version}
-          {c.status ? ` · ${c.status}` : ""} · {c.contractKey} · Cursor SDK ·
-          mandat distinct
+          {c.historical ? " · version conservée" : " · version actuelle"}
+          {c.status ? ` · ${contractStatusLabel(c.status)}` : ""}
         </p>
+        {c.blockedReasons && c.blockedReasons.length > 0 ? (
+          <div data-testid="contract-diagnostics">
+            <p>Ce contrat ne peut pas encore être réalisé.</p>
+            <ul>
+              {c.blockedReasons.map((reason) => (
+                <li key={reason}>{blockedReasonLabel(reason)}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </header>
 
       <section
@@ -148,17 +193,78 @@ export function ContractViewer(props: {
               </button>
               {open ? (
                 <div className="fig-cv-volet-body">
-                  <p>{body || "Contenu non renseigné."}</p>
-                  {v.key === "integrity" ? (
-                    <p className="fig-cv-meta">
-                      Empreinte : {c.fingerprint}
-                    </p>
+                  <p>{body || "Cette rubrique n'est pas encore établie."}</p>
+                  {v.key === "perimeter" ? (
+                    <Lines
+                      title="Exclusions"
+                      items={c.exclusions}
+                      empty="Aucune exclusion n'est indiquée."
+                      testId="contract-exclusions"
+                    />
                   ) : null}
-                  {v.key === "stopConditions" &&
-                  (c.risks.length > 0 || c.exclusions.length > 0) ? (
-                    <p className="fig-cv-meta" data-testid="contract-risks">
-                      Risques : {c.risks.join("; ") || "—"} · Exclusions :{" "}
-                      {c.exclusions.join("; ") || "—"}
+                  {v.key === "capabilitiesAuthority" ? (
+                    <>
+                      <Lines
+                        title="Capacités nécessaires"
+                        items={c.executor?.capabilities}
+                        empty="Aucune capacité nécessaire n'est indiquée."
+                        testId="contract-capabilities"
+                      />
+                      <Lines
+                        title="Permissions nécessaires"
+                        items={c.executor?.permissionsNeeded}
+                        empty="Aucune permission nécessaire n'est indiquée."
+                        testId="contract-permissions"
+                      />
+                      <p data-testid="contract-permissions-granted">
+                        Permissions accordées : non indiquées dans ce contrat.
+                      </p>
+                    </>
+                  ) : null}
+                  {v.key === "stopConditions" ? (
+                    <>
+                      <Lines
+                        title="Conditions d'arrêt"
+                        items={c.stopConditions}
+                        empty="Aucune condition d'arrêt n'est indiquée."
+                        testId="contract-stop"
+                      />
+                      <Lines
+                        title="Risques"
+                        items={c.risks}
+                        empty="Aucun risque n'est indiqué."
+                        testId="contract-risks"
+                      />
+                      <Lines
+                        title="Limites de réversibilité"
+                        items={c.reversibilityLimits}
+                        empty="Aucune limite de réversibilité n'est indiquée."
+                        testId="contract-reversibility"
+                      />
+                    </>
+                  ) : null}
+                  {v.key === "proofsSources" ? (
+                    <>
+                      <Lines
+                        title="Critères d'acceptation"
+                        items={c.acceptance?.criteria}
+                        empty="Aucun critère d'acceptation n'est indiqué."
+                        testId="contract-criteria"
+                      />
+                      <Lines
+                        title="Preuves attendues"
+                        items={c.acceptance?.expectedProofs}
+                        empty="Aucune preuve attendue n'est indiquée."
+                        testId="contract-proofs"
+                      />
+                      <p data-testid="contract-git">{gitScopeLabel(c.gitScope)}</p>
+                    </>
+                  ) : null}
+                  {v.key === "integrity" ? (
+                    <p data-testid="contract-filiation">
+                      {c.supersedesContractId
+                        ? "Cette version succède à une version précédente du même contrat."
+                        : "Cette version n'indique pas de version précédente."}
                     </p>
                   ) : null}
                 </div>
@@ -178,8 +284,7 @@ export function ContractViewer(props: {
           data-testid="contract-instruction-toggle"
           onClick={props.onToggleInstruction}
         >
-          INSTRUCTION EXACTE V{c.version}&nbsp;&nbsp;/&nbsp;&nbsp;LIRE LE TEXTE
-          INTÉGRAL →
+          Lire l&apos;instruction exacte de la version {c.version}
         </button>
         {props.instructionExpanded ? (
           <pre
@@ -190,8 +295,7 @@ export function ContractViewer(props: {
           </pre>
         ) : (
           <p data-testid="contract-instruction-preview" className="fig-cv-meta">
-            Aperçu non contractuel · consulter le texte complet avant
-            autorisation.
+            Aperçu. L&apos;instruction exacte reste le texte autorisé.
             {c.instructionText
               ? ` ${c.instructionText.slice(0, 160)}${
                   c.instructionText.length > 160 ? "…" : ""
@@ -202,9 +306,13 @@ export function ContractViewer(props: {
       </section>
 
       <footer className="fig-cv-footer">
-        <p className="fig-cv-meta">
-          Version v{c.version} · empreinte {c.fingerprint.slice(0, 16)}…
-        </p>
+        <details data-testid="contract-trace">
+          <summary>Détails de traçabilité</summary>
+          <p>Version {c.version}</p>
+          <p>Empreinte {c.fingerprint}</p>
+          {c.qualificationRef ? <p>Référence de qualification {c.qualificationRef}</p> : null}
+          <p>Identité {c.contractKey}</p>
+        </details>
         <div className="fig-cv-footer-actions">
           <button
             type="button"

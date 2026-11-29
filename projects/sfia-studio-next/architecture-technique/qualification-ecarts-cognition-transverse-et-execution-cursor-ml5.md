@@ -1,5 +1,7 @@
 # SFIA Studio Next — Pré-analyse des écarts : cognition transverse de Nora et réalisation Cursor
 
+> **Finalisation UX — 29 novembre 2026.** L'arborescence présente l'intervention, le contrat logique et la version. Une préparation dont la qualification a changé passe à `REQUIRES_REQUALIFICATION` sans décision humaine, puis une nouvelle préparation est possible. Les libellés du parcours sont métier. Les enums et les empreintes ne changent pas.
+
 > **Cycle 3 — 29 novembre 2026.** La préparation enregistre `qualificationRef`, empreinte de la qualification inspectée, dans le plan existant. L'autorisation compare cette référence à la qualification relue. Si elle a changé, aucun Oui n'est enregistré. Le claim et le recontrôle avant fournisseur font la même comparaison. Le navigateur transmet la référence affichée ; le serveur ne la prend pas pour une autorité.
 
 > **Régularisation finale du 29 novembre 2026.** READY relit la révision cognitive sous le verrou d'écriture. Après claim, la qualification comparée au mandat est celle relue, pas le snapshot d'avant la réservation. Un refus avant appel n'est pas une exécution.

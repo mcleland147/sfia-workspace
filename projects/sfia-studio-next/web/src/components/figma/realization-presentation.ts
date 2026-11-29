@@ -1,0 +1,123 @@
+/**
+ * Business wording for the realization journey.
+ * Presentation only: enums, persistence and authority stay unchanged.
+ */
+
+const CONTRACT_STATUS: Record<string, string> = {
+  DRAFT: "En préparation",
+  READY: "Prêt à réaliser",
+  NEEDS_REVISION: "À compléter",
+};
+
+const ATTEMPT_STATUS: Record<string, string> = {
+  PREPARED: "En attente de votre décision",
+  AUTHORIZED: "Autorisation donnée",
+  DISPATCHED: "Lancement demandé",
+  COMPLETED: "Réalisation terminée",
+  CANCELLED: "Réalisation refusée",
+  FAILED: "La réalisation n'a pas abouti",
+  AMBIGUOUS: "État à confirmer",
+  CONFLICT: "Une autre action a déjà été engagée",
+  REQUIRES_REQUALIFICATION: "Contrat à réexaminer",
+};
+
+const BLOCKED_REASON: Record<string, string> = {
+  DOCUMENT_INCOMPLETE: "Le contrat n'est pas encore complet.",
+  CONTRACT_NOT_ESTABLISHED: "La mission de réalisation n'est pas encore établie.",
+  CRITERIA_ABSENT: "Les critères d'acceptation ne sont pas encore établis.",
+  GIT_UNKNOWN: "Le besoin d'un dépôt n'est pas encore établi.",
+  SOURCES_INSUFFICIENT: "Les sources ne suffisent pas encore à préparer la réalisation.",
+};
+
+export function contractStatusLabel(status: string | null | undefined): string {
+  if (!status) return "État non indiqué";
+  return CONTRACT_STATUS[status] ?? "État à confirmer";
+}
+
+export function attemptStatusLabel(status: string | null | undefined): string {
+  if (!status) return "État non indiqué";
+  return ATTEMPT_STATUS[status] ?? "État à confirmer";
+}
+
+export function blockedReasonLabel(reason: string): string {
+  if (reason.startsWith("UNKNOWN_RESTRICTIONS:")) {
+    return "Une restriction déterminante n'est pas encore levée.";
+  }
+  return BLOCKED_REASON[reason] ?? "Un élément nécessaire n'est pas encore établi.";
+}
+
+export function gitScopeLabel(scope: {
+  required: boolean;
+  determinantUnknown?: boolean;
+  repositoryFullName?: string | null;
+} | null | undefined): string {
+  if (!scope) return "Le besoin d'un dépôt n'a pas été indiqué.";
+  if (scope.determinantUnknown) return "Le besoin d'un dépôt n'est pas encore établi.";
+  if (!scope.required) return "Aucun dépôt n'est requis pour cette réalisation.";
+  const name = scope.repositoryFullName?.trim();
+  return name
+    ? `Un dépôt est nécessaire : ${name}.`
+    : "Un dépôt est nécessaire. Son identité n'est pas encore précisée.";
+}
+
+/** Maps a known technical message to a sentence the Pilot can act on. */
+export function pilotRealizationMessage(raw: string | null | undefined): string {
+  const text = (raw ?? "").trim();
+  if (!text) {
+    return "Cette action n'a pas pu être menée. Consultez le contrat, puis recommencez si vous souhaitez décider.";
+  }
+  if (/qualification a changé|Qualification inspectée|nouvel examen|REQUIRES_REQUALIFICATION/i.test(text)) {
+    return "Le contrat doit être réexaminé. De nouveaux éléments ont été pris en compte depuis votre dernière consultation.";
+  }
+  if (/tentative préparatoire existe déjà/i.test(text)) {
+    return "Une décision est déjà en attente sur ce contrat. Terminez-la, ou fermez la consultation, avant d'en préparer une autre.";
+  }
+  if (/Version historique/i.test(text)) {
+    return "Cette version est conservée pour consultation. Elle ne peut plus être réalisée.";
+  }
+  if (/workspace|Racine workspace/i.test(text)) {
+    return "L'espace de travail nécessaire à cette réalisation n'est pas disponible pour le moment.";
+  }
+  if (/D\d|SDK|dispatch|fingerprint|correlationKey|PAYLOAD|READY/i.test(text)) {
+    return "Cette action n'a pas pu être menée. Consultez le contrat, puis recommencez si vous souhaitez décider.";
+  }
+  return text;
+}
+
+export function attemptActivityLabel(
+  summary: string | null | undefined,
+  version: number,
+): string {
+  if (!summary || /SCRIPTED|LIVE|fingerprint|rctr_|efx_/i.test(summary)) {
+    return `Version ${version}`;
+  }
+  return summary;
+}
+
+export function terminalLabel(status: string | null | undefined): string {
+  if (status === "finished") return "Terminée";
+  if (status === "error") return "Interrompue";
+  if (status === "cancelled") return "Annulée";
+  if (!status) return "En attente";
+  return "État à confirmer";
+}
+
+export function authorizationOutcome(input: {
+  refused?: boolean;
+  simulated?: boolean;
+  completed?: boolean;
+}): string {
+  if (input.refused) {
+    return "Vous avez refusé cette réalisation. Aucune action n'a été lancée.";
+  }
+  if (input.simulated && input.completed) {
+    return "La simulation de cette réalisation est terminée. Ce n'est pas une réalisation réelle.";
+  }
+  if (input.completed) {
+    return "La réalisation est terminée. Sa conformité n'est pas établie par ce seul achèvement.";
+  }
+  if (input.simulated) {
+    return "L'autorisation est enregistrée. La réalisation lancée est une simulation.";
+  }
+  return "Votre autorisation est enregistrée.";
+}

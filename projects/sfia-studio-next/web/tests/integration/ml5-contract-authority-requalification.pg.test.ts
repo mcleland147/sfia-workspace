@@ -18,6 +18,7 @@ import {
   authorizeCursorExecution,
   dispatchCursorExecution,
   prepareCursorExecution,
+  releasePreparedCursorAttempt,
 } from "@/domains/execution/cursor-attempt-service";
 import { getScriptedRun } from "@/domains/execution/cursor-sdk-adapter";
 import { qualificationInspectionRef } from "@/domains/execution/mandate-applicability";
@@ -562,8 +563,109 @@ describe("PostgreSQL contract confirmation, authority and attachment", () => {
     const row = (
       await db.select().from(effectAttempts).where(eq(effectAttempts.id, prepared.attemptId))
     )[0]!;
-    expect(row.status).toBe("PREPARED");
+    expect(row.status).toBe("REQUIRES_REQUALIFICATION");
     expect(row.decisionId).toBeNull();
     expect(getScriptedRun(prepared.attemptId)).toBeNull();
+    const current = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: contract.contractId,
+    });
+    const currentRef = qualificationInspectionRef({
+      contractId: current.id,
+      version: current.version,
+      fingerprint: current.fingerprint,
+      readiness: current.readiness,
+    });
+    const again = await prepareCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: contract.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+      inspectedQualificationRef: currentRef,
+    });
+    expect(again.status).toBe("PREPARED");
+    expect(again.attemptId).not.toBe(prepared.attemptId);
+    expect(getScriptedRun(again.attemptId)).toBeNull();
+  });
+
+  it("closes a consultation without a human refusal and allows a new preparation", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const contract = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: body("Fermer la consultation"),
+      markReady: true,
+      sourcesSufficient: true,
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const inspected = {
+      ready: true,
+      documentComplete: true,
+      sourcesSufficient: true,
+      unknownRestrictions: [],
+      blockedReasons: [],
+      cognitiveFiliation: {
+        originRevision: seeded.cognitiveRevision,
+        qualificationRevision: seeded.cognitiveRevision,
+        fingerprint: contract.fingerprint,
+        workId: seeded.cognitiveWorkId,
+      },
+    };
+    await db
+      .update(technicalContracts)
+      .set({ readinessJson: JSON.stringify(inspected) })
+      .where(eq(technicalContracts.id, contract.contractId));
+    const inspectedRef = qualificationInspectionRef({
+      contractId: contract.contractId,
+      version: contract.version,
+      fingerprint: contract.fingerprint,
+      readiness: inspected,
+    });
+    const prepared = await prepareCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: contract.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+      inspectedQualificationRef: inspectedRef,
+    });
+    const released = await releasePreparedCursorAttempt({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+    });
+    expect(released.status).toBe("REQUIRES_REQUALIFICATION");
+    expect(released.decisionId).toBeNull();
+    const row = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prepared.attemptId))
+    )[0]!;
+    expect(row.decisionId).toBeNull();
+    await expect(
+      authorizeCursorExecution({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        attemptId: prepared.attemptId,
+        statement: "Oui sur une consultation déjà fermée",
+        inspectedFingerprint: contract.fingerprint,
+        inspectedQualificationRef: inspectedRef,
+        confirmed: true,
+      }),
+    ).rejects.toThrow(/non autorisable/);
+    const again = await prepareCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: contract.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+      inspectedQualificationRef: inspectedRef,
+    });
+    expect(again.status).toBe("PREPARED");
+    expect(getScriptedRun(prepared.attemptId)).toBeNull();
+    expect(getScriptedRun(again.attemptId)).toBeNull();
   });
 });

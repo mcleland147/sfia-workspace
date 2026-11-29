@@ -36,6 +36,37 @@ function parseLive(resultJson: string | null | undefined): CursorLiveProjection 
   }
 }
 
+const PREPARED_RELEASED_WITHOUT_DECISION = "PREPARED_RELEASED_WITHOUT_DECISION";
+
+async function retirePreparedAttempt(
+  tx: Pick<typeof db, "update">,
+  row: { id: string; resultJson: string | null },
+  reason: "QUALIFICATION_CHANGED" | "CONSULTATION_CLOSED",
+) {
+  const live = parseLive(row.resultJson);
+  const limits = [...(live.limits ?? [])];
+  if (!limits.includes(PREPARED_RELEASED_WITHOUT_DECISION)) {
+    limits.push(PREPARED_RELEASED_WITHOUT_DECISION);
+  }
+  if (!limits.includes(reason)) limits.push(reason);
+  const updated = await tx
+    .update(effectAttempts)
+    .set({
+      status: "REQUIRES_REQUALIFICATION",
+      resultJson: JSON.stringify({ ...live, limits }),
+      updatedAt: new Date(),
+    })
+    .where(and(eq(effectAttempts.id, row.id), eq(effectAttempts.status, "PREPARED")))
+    .returning({ id: effectAttempts.id });
+  if (!updated[0]) {
+    throw new StudioError(
+      "CONFLICT",
+      "Cette préparation a déjà reçu une décision",
+      { exposeMessage: true },
+    );
+  }
+}
+
 function planFingerprintPayload(plan: CursorExecutionPlan): string {
   return JSON.stringify({
     kind: plan.kind,
@@ -466,7 +497,7 @@ export async function authorizeCursorExecution(input: {
   const { assertInterventionAllowsNewEffect, continuityTestHooks, lockRealization } =
     await import("./realization-continuity");
   if (continuityTestHooks.beforeAuthorityLock) await continuityTestHooks.beforeAuthorityLock();
-  return db.transaction(async (tx) => {
+  const outcome = await db.transaction(async (tx) => {
     await lockRealization(tx, input.projectId);
     const row = (
       await tx
@@ -494,11 +525,14 @@ export async function authorizeCursorExecution(input: {
         );
       }
       return {
-        attemptId: row.id,
-        status: "AUTHORIZED" as const,
-        decisionId: row.decisionId,
-        idempotent: true as const,
-        fingerprint: row.fingerprint,
+        obsolete: false as const,
+        result: {
+          attemptId: row.id,
+          status: "AUTHORIZED" as const,
+          decisionId: row.decisionId,
+          idempotent: true as const,
+          fingerprint: row.fingerprint,
+        },
       };
     }
     if (row.status !== "PREPARED") {
@@ -574,11 +608,8 @@ export async function authorizeCursorExecution(input: {
       readinessJson: contract.readinessJson,
     });
     if (planForLock.qualificationRef && planForLock.qualificationRef !== currentRef) {
-      throw new StudioError(
-        "REQUIRES_REQUALIFICATION",
-        "La qualification a changé depuis la préparation — nouvel examen requis",
-        { exposeMessage: true },
-      );
+      await retirePreparedAttempt(tx, row, "QUALIFICATION_CHANGED");
+      return { obsolete: true as const, attemptId: row.id };
     }
     if (
       input.inspectedQualificationRef &&
@@ -634,11 +665,84 @@ export async function authorizeCursorExecution(input: {
     }
 
     return {
+      obsolete: false as const,
+      result: {
+        attemptId: row.id,
+        status: "AUTHORIZED" as const,
+        decisionId,
+        idempotent: false as const,
+        fingerprint: row.fingerprint,
+      },
+    };
+  });
+  if (outcome.obsolete) {
+    throw new StudioError(
+      "REQUIRES_REQUALIFICATION",
+      "La qualification a changé depuis la préparation — nouvel examen requis",
+      { exposeMessage: true },
+    );
+  }
+  return outcome.result;
+}
+
+/**
+ * Closes a consultation that never became a human decision.
+ * The prepared attempt stays in history and cannot be authorized later.
+ */
+export async function releasePreparedCursorAttempt(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+}) {
+  const { lockRealization } = await import("./realization-continuity");
+  return db.transaction(async (tx) => {
+    await lockRealization(tx, input.projectId);
+    const row = (
+      await tx
+        .select()
+        .from(effectAttempts)
+        .where(
+          and(
+            eq(effectAttempts.id, input.attemptId),
+            eq(effectAttempts.projectId, input.projectId),
+            eq(effectAttempts.pilotId, input.pilotId),
+          ),
+        )
+        .limit(1)
+    )[0];
+    if (!row) throw new StudioError("NOT_FOUND", "Tentative introuvable");
+    if (row.kind !== "CURSOR_EXECUTION") {
+      throw new StudioError("INVALID_REQUEST", "Tentative non Cursor");
+    }
+    if (row.status === "REQUIRES_REQUALIFICATION" && !row.decisionId) {
+      return {
+        attemptId: row.id,
+        status: "REQUIRES_REQUALIFICATION" as const,
+        decisionId: null,
+        idempotent: true as const,
+      };
+    }
+    if (row.status !== "PREPARED" || row.decisionId) {
+      throw new StudioError(
+        "CONFLICT",
+        "Cette préparation a déjà reçu une décision",
+        { exposeMessage: true },
+      );
+    }
+    const live = parseLive(row.resultJson);
+    if (live.sendRequestedAt || live.runId || live.agentId) {
+      throw new StudioError(
+        "CONFLICT",
+        "Une réalisation a déjà été engagée",
+        { exposeMessage: true },
+      );
+    }
+    await retirePreparedAttempt(tx, row, "CONSULTATION_CLOSED");
+    return {
       attemptId: row.id,
-      status: "AUTHORIZED" as const,
-      decisionId,
+      status: "REQUIRES_REQUALIFICATION" as const,
+      decisionId: null,
       idempotent: false as const,
-      fingerprint: row.fingerprint,
     };
   });
 }

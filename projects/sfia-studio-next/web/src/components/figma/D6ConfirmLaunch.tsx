@@ -11,6 +11,8 @@ export function D6ConfirmLaunch(props: {
   fingerprint: string;
   qualificationRef?: string;
   title?: string;
+  expectedResult?: string;
+  simulated?: boolean;
   busy?: boolean;
   onYes: () => void;
   onNo: () => void;
@@ -25,30 +27,33 @@ export function D6ConfirmLaunch(props: {
       className="fig-d6-confirm"
     >
       <div className="fig-d6-confirm-card">
-        <p className="fig-kicker !mb-0">Autoriser l&apos;exécution dans Cursor</p>
-        <h3 id="d6-confirm-title">
-          Transmettre le contrat inspecté et lancer une tentative ?
-        </h3>
+        <h3 id="d6-confirm-title">Lancer cette réalisation ?</h3>
         <p data-testid="d6-confirm-scope">
-          Contrat{" "}
-          <strong>
-            {props.contractKey} v{props.version}
-          </strong>
-          {props.title ? ` — ${props.title}` : ""}. Aucun copier-coller : Studio
-          transmettra l&apos;instruction figée à Cursor SDK.
+          Vous autorisez Cursor à réaliser les travaux définis dans la version{" "}
+          {props.version}
+          {props.title ? ` du contrat « ${props.title} »` : " de ce contrat"}.
         </p>
-        <p className="fig-travail-viewer-meta" data-testid="d6-confirm-fingerprint">
-          Empreinte inspectée : {props.fingerprint.slice(0, 16)}…
-        </p>
-        {props.qualificationRef ? (
-          <p className="fig-travail-viewer-meta" data-testid="d6-confirm-qualification">
-            Qualification inspectée : {props.qualificationRef.slice(0, 16)}…
+        {props.expectedResult ? (
+          <p data-testid="d6-confirm-result">Résultat attendu : {props.expectedResult}</p>
+        ) : null}
+        {props.simulated ? (
+          <p data-testid="d6-confirm-simulated">
+            Cette qualification utilise une simulation. Ce n&apos;est pas une réalisation réelle.
           </p>
         ) : null}
-        <p className="fig-travail-viewer-meta">
-          Oui = HumanDecision D6 (mandat). Non = refus explicite, aucun dispatch.
-          {props.onCancel ? " Annuler = fermer sans acte." : ""}
-        </p>
+        <p>Oui autorise cette réalisation précise.</p>
+        <p>Non enregistre votre refus. Aucune réalisation n&apos;est lancée.</p>
+        {props.onCancel ? <p>Annuler ferme cette consultation, sans décision.</p> : null}
+        <details data-testid="d6-confirm-trace">
+          <summary>Détails de traçabilité</summary>
+          <p data-testid="d6-confirm-fingerprint">Empreinte {props.fingerprint}</p>
+          {props.qualificationRef ? (
+            <p data-testid="d6-confirm-qualification">
+              Référence de qualification {props.qualificationRef}
+            </p>
+          ) : null}
+          <p>{props.contractKey}</p>
+        </details>
         <div className="fig-d6-confirm-actions">
           {props.onCancel ? (
             <button

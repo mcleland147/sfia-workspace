@@ -10,6 +10,10 @@ import { TravailViewer, type TravailViewerResource } from "@/components/figma/Tr
 import { ContractViewer, type ContractViewerModel } from "@/components/figma/ContractViewer";
 import { D6ConfirmLaunch } from "@/components/figma/D6ConfirmLaunch";
 import {
+  authorizationOutcome,
+  pilotRealizationMessage,
+} from "@/components/figma/realization-presentation";
+import {
   mergeDraftWithDossierAttachment,
   type DossierComposerAttachment,
 } from "@/domains/conversation/dossier-composer-attachment";
@@ -1065,8 +1069,15 @@ export default function ProjectPage() {
                 instructionText: string;
                 risks: string[];
                 exclusions: string[];
+                acceptance?: ContractViewerModel["acceptance"];
+                executor?: ContractViewerModel["executor"];
+                stopConditions?: string[];
+                reversibilityLimits?: string[];
+                gitScope?: ContractViewerModel["gitScope"];
               }
             : never;
+          readiness?: { blockedReasons?: string[] } | null;
+          supersedesContractId?: string | null;
         }>;
       };
       const row = (j.contracts ?? []).find((c) => c.id === contractId);
@@ -1101,6 +1112,13 @@ export default function ProjectPage() {
         instructionText: row.body.instructionText,
         risks: row.body.risks ?? [],
         exclusions: row.body.exclusions ?? [],
+        acceptance: row.body.acceptance,
+        executor: row.body.executor,
+        stopConditions: row.body.stopConditions,
+        reversibilityLimits: row.body.reversibilityLimits,
+        gitScope: row.body.gitScope,
+        blockedReasons: row.readiness?.blockedReasons,
+        supersedesContractId: row.supersedesContractId,
       });
     } catch {
       setStatus("Impossible d'ouvrir le contrat dans Travail");
@@ -1132,7 +1150,7 @@ export default function ProjectPage() {
         message?: string;
       };
       if (!res.ok || !j.attemptId) {
-        setStatus(j.message ?? j.error ?? "Préparation refusée");
+        setStatus(pilotRealizationMessage(j.message ?? j.error));
         return;
       }
       setTravailD6AttemptId(j.attemptId);
@@ -1165,14 +1183,15 @@ export default function ProjectPage() {
         dispatch?: { status?: string; message?: string; error?: string };
       };
       if (!auth.ok) {
-        setStatus(aj.message ?? aj.error ?? "Autorisation refusée");
+        setStatus(pilotRealizationMessage(aj.message ?? aj.error));
         setTravailD6AttemptId(null);
         return;
       }
       setStatus(
-        aj.dispatch?.status
-          ? `D6 Oui (Travail) — décision ${aj.decisionId ?? "—"} — ${aj.dispatch.status}`
-          : `D6 Oui (Travail) — décision ${aj.decisionId ?? "—"}`,
+        authorizationOutcome({
+          simulated: true,
+          completed: aj.dispatch?.status === "COMPLETED",
+        }),
       );
       setTravailD6AttemptId(null);
       selectSurface("execution");
@@ -1209,8 +1228,8 @@ export default function ProjectPage() {
       };
       setStatus(
         auth.ok
-          ? `Refus D6 (Travail) ${aj.status ?? "CANCELLED"} — ${aj.decisionId ?? "—"} — aucun dispatch`
-          : aj.message ?? aj.error ?? "Refus D6 non enregistré",
+          ? authorizationOutcome({ refused: true })
+          : pilotRealizationMessage(aj.message ?? aj.error),
       );
       setTravailD6AttemptId(null);
     } finally {
@@ -4094,12 +4113,21 @@ export default function ProjectPage() {
             fingerprint={contractViewer.fingerprint}
             qualificationRef={contractViewer.qualificationRef}
             title={contractViewer.title}
+            expectedResult={contractViewer.engagements.expectedResult}
+            simulated
             busy={travailD6Busy}
             onYes={() => void confirmTravailD6Yes()}
             onNo={() => void confirmTravailD6No()}
             onCancel={() => {
+              const attemptId = travailD6AttemptId;
               setTravailD6AttemptId(null);
-              setStatus("Dialogue D6 annulé (Travail) — aucun acte");
+              setStatus("La consultation est fermée. Aucune décision n'a été enregistrée.");
+              if (attemptId) {
+                void fetch(
+                  `/api/projects/${params.projectId}/realization/attempts/${attemptId}/release`,
+                  { method: "POST" },
+                );
+              }
             }}
           />
         ) : null}
