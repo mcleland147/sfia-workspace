@@ -919,6 +919,7 @@ export function bindLiveStructuredOutputGuard(agent: {
     path: null,
     rule: null,
     detachedTitle: false,
+    detachedAssessment: false,
     sdkRedacted: false,
     recoveredLocallyValid: false,
   };
@@ -931,8 +932,12 @@ export function bindLiveStructuredOutputGuard(agent: {
     capture.path = inspection.path;
     capture.rule = inspection.rule;
     capture.detachedTitle = inspection.detachedTitle;
+    capture.detachedAssessment = inspection.detachedAssessment;
     let prepared = output;
-    if (inspection.jsonValid && inspection.detachedTitle) {
+    if (
+      inspection.jsonValid &&
+      (inspection.detachedTitle || inspection.detachedAssessment)
+    ) {
       try {
         const parsed = JSON.parse(output) as unknown;
         prepared = JSON.stringify(prepareLiveStructuredOutput(parsed).value);

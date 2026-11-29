@@ -483,23 +483,40 @@ export function detachUnusablePreparationTitle(raw: unknown): unknown {
 
 /**
  * Apply the existing title contract before Agents SDK validation.
- * A non-string suggestedPreparationTitle is dropped. The rest of the object
- * is left untouched. This is not a schema relaxation.
+ * A non-string suggestedPreparationTitle is dropped. A preparationAssessment
+ * that is null or outside the admitted enum is omitted, with its explanation.
+ * No label is invented. This is not a schema relaxation.
  */
 export function prepareLiveStructuredOutput(raw: unknown): {
   value: unknown;
   detachedTitle: boolean;
+  detachedAssessment: boolean;
 } {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-    return { value: raw, detachedTitle: false };
+    return { value: raw, detachedTitle: false, detachedAssessment: false };
   }
   const record = { ...(raw as Record<string, unknown>) };
+  let detachedTitle = false;
+  let detachedAssessment = false;
   const title = record.suggestedPreparationTitle;
   if (title !== undefined && typeof title !== "string") {
     delete record.suggestedPreparationTitle;
-    return { value: record, detachedTitle: true };
+    detachedTitle = true;
   }
-  return { value: raw, detachedTitle: false };
+  // The SDK strict schema requires this key and allows null. Studio's optional
+  // enum rejects null and any other non-member. Omit both; do not invent a label.
+  if (
+    "preparationAssessment" in record &&
+    !PreparationAssessmentSchema.safeParse(record.preparationAssessment).success
+  ) {
+    delete record.preparationAssessment;
+    delete record.preparationAssessmentExplanation;
+    detachedAssessment = true;
+  }
+  if (!detachedTitle && !detachedAssessment) {
+    return { value: raw, detachedTitle: false, detachedAssessment: false };
+  }
+  return { value: record, detachedTitle, detachedAssessment };
 }
 
 const STRUCTURED_PATH = /^[A-Za-z0-9_.\[\]]{1,160}$/;
@@ -511,6 +528,7 @@ export type StructuredOutputInspection = {
   path: string | null;
   rule: string | null;
   detachedTitle: boolean;
+  detachedAssessment: boolean;
 };
 
 /** Structural rejection only — never the model payload or issue message. */
@@ -525,6 +543,7 @@ export function inspectLiveStructuredOutput(text: string): StructuredOutputInspe
       path: null,
       rule: "json_parse",
       detachedTitle: false,
+      detachedAssessment: false,
     };
   }
   const prepared = prepareLiveStructuredOutput(parsed);
@@ -536,6 +555,7 @@ export function inspectLiveStructuredOutput(text: string): StructuredOutputInspe
       path: null,
       rule: null,
       detachedTitle: prepared.detachedTitle,
+      detachedAssessment: prepared.detachedAssessment,
     };
   }
   const issue = local.error.issues[0];
@@ -549,6 +569,7 @@ export function inspectLiveStructuredOutput(text: string): StructuredOutputInspe
     path,
     rule,
     detachedTitle: prepared.detachedTitle,
+    detachedAssessment: prepared.detachedAssessment,
   };
 }
 

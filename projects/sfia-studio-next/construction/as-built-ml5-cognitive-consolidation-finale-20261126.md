@@ -2,7 +2,7 @@
 
 Classe : **NO RELEASE** · Lane : **DEV** · Cutover RECETTE : **NON APPLIQUÉ**
 
-Complément 2026-11-29 — une qualification indisponible après échec technique n'ouvre pas de travail et n'en clôt aucun. Le travail déjà réclamé retrouve son état antérieur et son bail est libéré. L'activité terminale distingue le résultat inconnu, l'échec, l'interruption et la suspension d'une orientation terminée. Les ressources engagées après rattachement sont persistées par le checkpoint existant, cause TECHNICAL_FAILURE_RESOURCES, sans capitaliser la qualification invalide.
+Complément 2026-11-29 — une qualification indisponible après échec technique n'ouvre pas de travail et n'en clôt aucun. Le travail déjà réclamé retrouve son état antérieur et son bail est libéré. L'activité terminale distingue le résultat inconnu, l'échec, l'interruption et la suspension d'une orientation terminée. Les ressources engagées après rattachement sont persistées par le checkpoint existant, cause TECHNICAL_FAILURE_RESOURCES, sans capitaliser la qualification invalide. Une appréciation de préparation nulle ou hors enum, forme imposée par le schéma strict du SDK, est omise avant validation. Aucune valeur d'appréciation n'est inventée. Le reste de la qualification reste soumis au validateur canonique.
 
 ## Architecture consolidée (KEEP)
 

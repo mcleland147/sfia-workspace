@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-11-29-ML5-ASSESSMENT-NULL-BOUNDARY-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — omission d'une appréciation de préparation nulle ou hors enum
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `8b0dfb5cbd4b069d944d62146cc70793e3342355`
+- **commit**: `fix(studio-next): omit an unusable preparation assessment`
+- **schema_revision**: inchangé, `029`
+- **scope**: T08 ter, champ preparationAssessment, règle invalid_value ; le schéma strict du SDK exige null, Studio l'omet sans inventer de libellé
+- **classe**: NO RELEASE · version technique `0.0.0-dev` · LIVE NOT RUN · CI NOT RUN · RECETTE non déployée
+- **reserves**: la valeur exacte émise sur T08 ter reste rédigée ; anomalie 04 ouverte jusqu'à preuve utilisateur
+
 ## delivery_id: DELIV-2026-11-29-ML5-COGNITIVE-RESOURCE-CONTACT-DEV
 
 - **date_local**: 2026-11-29 (Europe/Paris)

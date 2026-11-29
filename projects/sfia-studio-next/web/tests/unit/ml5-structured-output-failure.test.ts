@@ -97,6 +97,55 @@ describe("structured output failure boundary", () => {
     expect(outcome.capture.sdkRedacted).toBe(false);
   });
 
+  it("keeps a qualification when the provider schema sends a null assessment", async () => {
+    const outcome = await runGuarded(
+      validBody({
+        preparationAssessment: null,
+        preparationAssessmentExplanation: "Appréciation non retenue.",
+      }),
+    );
+    expect(outcome.ok).toBe(true);
+    expect(outcome.capture.detachedAssessment).toBe(true);
+    expect(outcome.capture.recoveredLocallyValid).toBe(false);
+    const output = outcome.result?.finalOutput as {
+      preparationAssessment?: string;
+      preparationAssessmentExplanation?: string;
+      cognitiveWorkRelation?: string;
+    };
+    expect(output.preparationAssessment).toBeUndefined();
+    expect(output.preparationAssessmentExplanation).toBeUndefined();
+    expect(output.cognitiveWorkRelation).toBe("CONTINUE");
+  });
+
+  it("omits an assessment outside the enum without inventing a label", async () => {
+    const outcome = await runGuarded(
+      validBody({ preparationAssessment: "NOT_AN_ENUM" }),
+    );
+    expect(outcome.ok).toBe(true);
+    expect(outcome.capture.detachedAssessment).toBe(true);
+    const output = outcome.result?.finalOutput as { preparationAssessment?: string };
+    expect(output.preparationAssessment).toBeUndefined();
+  });
+
+  it("preserves an admitted preparation assessment", async () => {
+    const outcome = await runGuarded(
+      validBody({ preparationAssessment: "BASE_SUFFICIENTE" }),
+    );
+    expect(outcome.ok).toBe(true);
+    expect(outcome.capture.detachedAssessment).toBe(false);
+    const output = outcome.result?.finalOutput as { preparationAssessment?: string };
+    expect(output.preparationAssessment).toBe("BASE_SUFFICIENTE");
+  });
+
+  it("still rejects the turn when another field is invalid", async () => {
+    const outcome = await runGuarded(
+      validBody({ preparationAssessment: null, status: 4 }),
+    );
+    expect(outcome.ok).toBe(false);
+    expect(outcome.capture.path).toBe("status");
+    expect(outcome.capture.recoveredLocallyValid).toBe(false);
+  });
+
   it("does not let a non-string preparation title fail the qualification", async () => {
     const outcome = await runGuarded(
       validBody({ suggestedPreparationTitle: 12 }),
