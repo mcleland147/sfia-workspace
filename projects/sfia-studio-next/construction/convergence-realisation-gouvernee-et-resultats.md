@@ -5,15 +5,16 @@
 | Champ | Valeur |
 |---|---|
 | Date | 29 novembre 2026 |
-| Version | v0.2 |
+| Version | v0.3 |
 | Nature | Cadrage opérationnel de convergence et trajectoire de construction |
-| Statut | DOCUMENTED / CANDIDATE — étapes 1 et 2 de conception du lot 1 validées en contenu par Morris |
+| Statut | DOCUMENTED / CANDIDATE — étapes 1 à 3 de conception du lot 1 validées en contenu par Morris |
 | Jalon | R5 — ML5 — Livraison 2 |
 | Autorité | Morris |
 | Main observé | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
 | Candidat produit inspecté | `61976b98be2dfdfb92e9639e2fb10c51caa3276f` |
 | Base documentaire initiale | `e2a17b566fd3920ef8b2af75db652bbf3f7e1efe` |
 | Base de consolidation v0.2 | `198dfadbd840b24facaa2e2feb0ead044c520c41` — branche `docs/next-openai-studio-convergence-20261126` |
+| Base de consolidation v0.3 | `58a7a1903f5bc472ef95fb2d84c7db7e59cf82ff` — même branche documentaire |
 | Environnement local | NON OBSERVÉ |
 | Versioning produit | NO RELEASE — STABLE NOT AVAILABLE — NOT ADOPTED |
 
@@ -21,7 +22,9 @@ Ce document consolide les orientations exprimées par Morris le 29 novembre 2026
 
 Il constitue une proposition de convergence opérationnelle. Il ne remplace pas les contrats fonctionnels, architecturaux ou d'acceptation existants et ne vaut pas GO de construction.
 
-**Consolidation v0.2 — 29 novembre 2026.** Morris valide explicitement les étapes 1 (modèle fonctionnel et cycle de vie) et 2 (alimentation du contrat), ainsi que le principe de transmission intégrale à Cursor, et autorise leur intégration documentaire directe sur Git. La consolidation est limitée au présent fichier, sur sa branche documentaire candidate ; aucun autre document, code, migration, PR, merge ou gate technique n'est autorisé. Les étapes 3 à 5 restent à valider. La simplicité des règles, la fiabilité et la continuité projet priment sur la sophistication.
+**Consolidation v0.2 — 29 novembre 2026.** Morris valide explicitement les étapes 1 (modèle fonctionnel et cycle de vie) et 2 (alimentation du contrat), ainsi que le principe de transmission intégrale à Cursor, et autorise leur intégration documentaire directe sur Git. La consolidation est limitée au présent fichier, sur sa branche documentaire candidate ; aucun autre document, code, migration, PR, merge ou gate technique n'est autorisé. À cette date de consolidation v0.2, les étapes 3 à 5 restaient à valider. La simplicité des règles, la fiabilité et la continuité projet priment sur la sophistication.
+
+**Consolidation v0.3 — 29 novembre 2026.** Après présentation de l'étape 3 et publication de v0.2, Morris donne son GO pour la validation et la consolidation documentaire de l'étape 3 (contrat intégral), sous le même mandat borné au présent fichier. Les étapes 4 et 5 restent à valider. Le format physique de transmission, le modèle de persistance et les mécanismes détaillés restent à instruire ; aucun GO technique.
 
 ---
 
@@ -146,11 +149,11 @@ Les cinq étapes ci-dessous constituent des axes de conception d'un même lot, n
 |---|---|---|
 | 1 | Modèle fonctionnel, intervention et cycle de vie | VALIDATED IN CONTENT — Morris |
 | 2 | Alimentation du contrat et responsabilités | VALIDATED IN CONTENT — Morris |
-| 3 | Consolidation et préparation du contrat intégral | Proposition présentée, validation distincte attendue |
+| 3 | Consolidation et préparation du contrat intégral | VALIDATED IN CONTENT — Morris |
 | 4 | Visionneuse et continuité UX | À concevoir |
 | 5 | Convergence technique et qualification | À instruire |
 
-La transmission intégrale du contrat (quatre engagements, six volets et instruction) est un principe explicitement validé dès l'étape 2 ; le format de transmission et les modalités détaillées de l'étape 3 ne le sont pas encore.
+La transmission intégrale du contrat (quatre engagements, six volets et instruction) est un principe explicitement validé dès l'étape 2 ; les principes de consolidation et de préparation de l'étape 3 sont désormais validés en contenu. Le format physique de transmission et les mécanismes techniques détaillés restent à instruire.
 
 ### 4.1.2. Intervention : continuité légère du domaine Exécution
 
@@ -236,9 +239,22 @@ Les informations projet, cycle, intervention, documents, décisions, dépôt, r�
 - La qualification métier de Nora et les contrôles opposables de Studio sont complémentaires. La présence de texte dans les champs, une capacité configurée ou une déclaration du modèle ne prouvent ni suffisance, ni permission, ni HumanDecision. READY reste distinct d'une autorisation et relève de la qualification serveur existante.
 - La synthèse métier, les volets et l'instruction intégrale ne doivent pas se contredire. Une restriction applicable ne peut être contournée par une consigne de réalisation.
 
-### 4.5. Qualité de l'instruction technique
+### 4.5. Consolidation et préparation du contrat intégral (étape 3)
 
-L'instruction constitue la partie opérationnelle du contrat destinée à guider la réalisation de Cursor.
+Le processus cible réutilise le conducteur cognitif transverse et le domaine Exécution existants, sans nouveau moteur, agent de contrôle systématique ni nombre fixe d'appels fournisseur :
+
+| Étape fonctionnelle | Responsable | Résultat |
+|---|---|---|
+| Comprendre et investiguer | Nora | Besoin de réalisation et sources déterminantes qualifiés |
+| Produire | Nora | Contenu métier et technique spécifique, critères, preuves, instruction |
+| Consolider | Studio | Données applicatives fiables, identité et rattachement, contenu canonique versionné |
+| Qualifier et soumettre | Studio | Contrat inspectable ; READY uniquement si les préconditions applicables sont satisfaites |
+
+Ces étapes sont des responsabilités fonctionnelles, non des services ou appels distincts obligatoires. La qualification sémantique fait partie du travail Nora ; les contrôles opposables restent chez leurs propriétaires Studio. Trois dimensions complémentaires sont nécessaires : suffisance métier (Nora), cohérence des sections (Nora et contrôles Studio), faisabilité applicative et autorité (Studio, décision D6 du Pilote distincte). Une capacité indispensable indisponible, une restriction inconnue déterminante ou une contradiction bloquante empêche READY ou le lancement selon la précondition concernée. Git et autres outils sont conditionnels à la mission. READY ne vaut jamais autorisation.
+
+#### 4.5.1. Instruction de réalisation
+
+L'instruction constitue la partie opérationnelle du contrat destinée à guider la réalisation de Cursor, sans se substituer aux quatre engagements ni aux six volets. Elle apporte la profondeur opérationnelle nécessaire, sans répéter systématiquement les informations déjà présentes dans le contrat intégral. Nora définit le résultat, les travaux, contraintes et vérifications ; Cursor conserve son jugement d'ingénierie dans les limites autorisées.
 
 Elle doit préciser, lorsque pertinent :
 
@@ -259,6 +275,12 @@ La profondeur de l'instruction est proportionnée à la complexité réelle du t
 Aucun plafond fonctionnel arbitraire ni troncature silencieuse ne doit dégrader son intégrité. Les limites techniques réelles doivent être gérées et rendues explicites.
 
 Les engagements et volets synthétiques doivent rester cohérents avec l'instruction intégrale.
+
+#### 4.5.2. Intégrité et préparation de la transmission
+
+Studio conserve le contenu exact de la version inspectable et autorisée. La chaîne inspection → HumanDecision → transmission doit conserver la même référence contractuelle ; aucune régénération, reformulation cognitive, troncature silencieuse ou création d'un second contrat au dispatch. La transmission intégrale (§5.2) est préparée par assemblage déterministe à partir de la version persistée. Les métadonnées propres à la tentative peuvent être ajoutées autour du contrat, sans modifier son contenu ni étendre l'autorité. Une contradiction ou une précondition devenue invalide bloque l'envoi jusqu'à requalification.
+
+Les mécanismes existants d'empreinte SHA-256 du contrat et de l'instruction constituent le point de départ ; la correspondance avec le contenu effectivement envoyé doit être vérifiable. Une empreinte locale ne prouve ni réception fournisseur ni conformité de réalisation. Le format textuel structuré (Markdown par exemple), sa sérialisation canonique, les limites SDK et les modalités précises de preuve de transmission restent des choix techniques à instruire. Le lot 1 fixe le contrat et son intégrité ; le lot 2 réalise et qualifie le raccordement SDK complet.
 
 ### 4.6. Cycle de vie du contrat
 
@@ -381,7 +403,7 @@ L'adaptateur SDK appelle ensuite `agent.send(input.instructionText, ...)`.
 
 Le contrat canonique complet n'est donc pas transmis comme tel par ce chemin observé.
 
-La convergence doit instruire un format de transmission complet, fiable, compatible avec le SDK et vérifiable, sans constituer un second contrat divergent.
+La convergence doit instruire un format de transmission complet, fiable, compatible avec le SDK et vérifiable, sans constituer un second contrat divergent. Le principe d'assemblage déterministe du contrat autorisé, sans régénération cognitive au moment du lancement, est validé en contenu (§4.5.2) ; le format concret et le raccordement SDK restent à qualifier.
 
 L'intégrité du contrat, celle de l'instruction et celle du contenu effectivement transmis doivent pouvoir être confrontées.
 
@@ -845,7 +867,7 @@ Orientations exprimées par Morris :
 - Transmettre à Cursor le contrat complet, avec l'instruction comme périmètre opérationnel.
 - Spécialiser les travaux de réalisation confiés à Cursor.
 
-Le présent lotissement et les modalités détaillées constituent la proposition de convergence. Les étapes 1 et 2 du lot 1 sont validées en contenu par Morris le 29 novembre 2026 et consolidées en v0.2 (§4.1.1) ; les étapes 3 à 5, la représentation physique, les mécanismes détaillés de reprise et les preuves restent à instruire. Cette validation fonctionnelle ne vaut ni validation technique globale ni modification des sources propriétaires hors mandat.
+Le présent lotissement et les modalités détaillées constituent la proposition de convergence. Les étapes 1 à 3 du lot 1 sont validées en contenu par Morris le 29 novembre 2026 et consolidées en v0.2 puis v0.3 (§4.1.1) ; les étapes 4 et 5, la représentation physique, les mécanismes détaillés de reprise et les preuves restent à instruire. Cette validation fonctionnelle ne vaut ni validation technique globale ni modification des sources propriétaires hors mandat.
 
 Les éventuels changements structurants de modèle de données, d'autorité, de persistance ou d'architecture restent soumis à arbitrage.
 
