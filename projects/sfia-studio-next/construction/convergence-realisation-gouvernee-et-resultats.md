@@ -5,9 +5,9 @@
 | Champ | Valeur |
 |---|---|
 | Date | 29 novembre 2026 |
-| Version | v0.3 |
+| Version | v0.4 |
 | Nature | Cadrage opérationnel de convergence et trajectoire de construction |
-| Statut | DOCUMENTED / CANDIDATE — étapes 1 à 3 de conception du lot 1 validées en contenu par Morris |
+| Statut | DOCUMENTED / CANDIDATE — étapes 1 à 4 de conception du lot 1 validées en contenu par Morris |
 | Jalon | R5 — ML5 — Livraison 2 |
 | Autorité | Morris |
 | Main observé | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
@@ -15,6 +15,7 @@
 | Base documentaire initiale | `e2a17b566fd3920ef8b2af75db652bbf3f7e1efe` |
 | Base de consolidation v0.2 | `198dfadbd840b24facaa2e2feb0ead044c520c41` — branche `docs/next-openai-studio-convergence-20261126` |
 | Base de consolidation v0.3 | `58a7a1903f5bc472ef95fb2d84c7db7e59cf82ff` — même branche documentaire |
+| Base de consolidation v0.4 | `bd5420ef65dbc4bf53421f16fa6d9df2a2158dd7` — même branche documentaire |
 | Environnement local | NON OBSERVÉ |
 | Versioning produit | NO RELEASE — STABLE NOT AVAILABLE — NOT ADOPTED |
 
@@ -24,7 +25,7 @@ Il constitue une proposition de convergence opérationnelle. Il ne remplace pas 
 
 **Consolidation v0.2 — 29 novembre 2026.** Morris valide explicitement les étapes 1 (modèle fonctionnel et cycle de vie) et 2 (alimentation du contrat), ainsi que le principe de transmission intégrale à Cursor, et autorise leur intégration documentaire directe sur Git. La consolidation est limitée au présent fichier, sur sa branche documentaire candidate ; aucun autre document, code, migration, PR, merge ou gate technique n'est autorisé. À cette date de consolidation v0.2, les étapes 3 à 5 restaient à valider. La simplicité des règles, la fiabilité et la continuité projet priment sur la sophistication.
 
-**Consolidation v0.3 — 29 novembre 2026.** Après présentation de l'étape 3 et publication de v0.2, Morris donne son GO pour la validation et la consolidation documentaire de l'étape 3 (contrat intégral), sous le même mandat borné au présent fichier. Les étapes 4 et 5 restent à valider. Le format physique de transmission, le modèle de persistance et les mécanismes détaillés restent à instruire ; aucun GO technique.
+**Consolidation v0.3 — 29 novembre 2026.** Après présentation de l'étape 3 et publication de v0.2, Morris donne son GO pour la validation et la consolidation documentaire de l'étape 3 (contrat intégral), sous le même mandat borné au présent fichier. À la consolidation v0.3, les étapes 4 et 5 restaient à valider. Le format physique de transmission, le modèle de persistance et les mécanismes détaillés restent à instruire ; aucun GO technique.
 
 ---
 
@@ -150,7 +151,7 @@ Les cinq étapes ci-dessous constituent des axes de conception d'un même lot, n
 | 1 | Modèle fonctionnel, intervention et cycle de vie | VALIDATED IN CONTENT — Morris |
 | 2 | Alimentation du contrat et responsabilités | VALIDATED IN CONTENT — Morris |
 | 3 | Consolidation et préparation du contrat intégral | VALIDATED IN CONTENT — Morris |
-| 4 | Visionneuse et continuité UX | À concevoir |
+| 4 | Visionneuse et continuité UX | VALIDATED IN CONTENT — Morris ; maquettes page 12 actualisées et acceptées comme cible de conception |
 | 5 | Convergence technique et qualification | À instruire |
 
 La transmission intégrale du contrat (quatre engagements, six volets et instruction) est un principe explicitement validé dès l'étape 2 ; les principes de consolidation et de préparation de l'étape 3 sont désormais validés en contenu. Le format physique de transmission et les mécanismes techniques détaillés restent à instruire.
@@ -329,7 +330,28 @@ La visionneuse doit permettre au Pilote de comprendre :
 
 L'interface doit donner accès à la version courante, aux versions antérieures et aux évolutions significatives.
 
-L'amélioration visuelle est intégrée à la correction fonctionnelle. Les maquettes existantes restent la référence à réexaminer avant toute évolution de structure.
+L'amélioration visuelle est intégrée à la correction fonctionnelle. Morris autorise la reprise directe de la page 12 Figma, puis valide l'étape 4 après restitution des modifications et demande sa consolidation Git (29/11/2026). Cette validation porte sur la cible de conception, non sur la conformité runtime ni sur un audit exhaustif du prototype.
+
+**Principes UX validés :**
+
+- Conserver la visionneuse partagée, l'ouverture 50/50 depuis Travail, les quatre engagements, les six volets dépliables, l'instruction intégrale et la confirmation explicite Oui/Non. Pas de nouvelle surface d'administration.
+- Exécution présente une arborescence à profondeur fixe intervention → contrat → version. Compteurs et états correspondent aux objets affichés ; tentatives et bilans réellement disponibles sont accessibles par leur référence exacte, jamais fabriqués pour les versions non exécutées.
+- Le sélecteur de versions distingue courante DRAFT, courante READY, historique en lecture seule et version effectivement exécutée. Une inspection ou une autorisation ne change pas silencieusement de version. Les blocages de qualification sont séparés du contenu contractuel, expliqués au Pilote et permettent une reprise avec Nora.
+- Travail → Exécution conserve projet, intervention, contrat et version exacts ; Exécution → Résultats conserve la tentative ; Résultats → Travail transmet le dossier et sa version, le contrat d'origine et l'intervention, sans nouveau run ni autorisation implicite. Les résultats restent attachés à la version exécutée, même si d'autres contrats suivent.
+- La présentation du contrat dans toutes les surfaces rappelle que les quatre engagements, les six volets et l'instruction sont intégralement destinés à Cursor. La confirmation porte sur cette version du contrat, pas sur la seule instruction.
+
+**Référence visuelle :** [page 12 — ML5 Exécution & Résultats](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1209-2). 13 frames existantes actualisées sur 14, identifiants conservés, deux états complémentaires ajoutés sur la même page ; 12.10 (sas Nora) et autres pages non modifiés. Données Horizon illustratives, aucun effet réel.
+
+| Frames | Cible visuelle |
+|---|---|
+| [12.01](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1210-233), [12.02](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1211-117), [12.03](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1211-676) | Préparation contextualisée, inspection V2, confirmation du contrat intégral |
+| [12.04](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1211-277), [12.05](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1211-424), [12.14](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1250-815) | Arborescence, inspection du contrat et instruction exacte |
+| [12.06](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1212-383), [12.07](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1212-510) | Suivi et réconciliation avec références de tentative |
+| [12.08](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1212-637), [12.11](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1239-613), [12.12](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1239-680), [12.13](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1245-757) | Liste des seuls dossiers disponibles, regroupés par intervention, quatre onglets préservés |
+| [12.09](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1212-774) | Reprise Nora avec contexte exact |
+| [12.15](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1517-1173), [12.16](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1517-1255) | Historique V1 non exécutée, brouillon V1 bloqué (état antérieur illustratif) ; aucun bouton Exécuter |
+
+**Réserves et frontières :** captures Figma contrôlées et principaux liens de versions raccordés, sans audit exhaustif des interactions. Le sélecteur complet, les volets dépliables et la navigation exacte restent à implémenter et tester. Les illustrations de suivi LIVE, de restitution et de retour Nora fixent les interfaces des lots 2 à 4, sans transférer toute leur construction au lot 1. Le contrat visuel propriétaire, l'index géométrique applicable et les sources fonctionnelles/architecturales devront être synchronisés dans le lot de construction sous mandat adapté ; aucune modification de ces fichiers ici.
 
 ### 4.8. Travaux techniques à instruire
 
@@ -355,7 +377,9 @@ La correction doit porter sur l'identité, le contenu canonique, la filiation, l
 - Les versions non exécutées ne produisent pas de bilan fictif ; les résultats restent reliés à la tentative et à la version exécutée.
 - La version inspectée est celle qui pourra être autorisée.
 - Une discussion sans demande de préparation ne crée pas de contrat parasite.
-- Les versions antérieures restent consultables.
+- Les versions antérieures restent consultables en lecture seule ; les états courants DRAFT et READY et leurs diagnostics sont distincts.
+- La navigation Travail ↔ Exécution conserve la référence exacte du contrat et de sa version ; les projections de rattachement ne créent pas de bilans fictifs. Les références vers résultats et reprise Nora sont préservées pour les lots suivants.
+- Les comportements UX du lot 1 sont vérifiés en navigateur sur les frames applicables de la page 12, dont 12.15 et 12.16, avec captures runtime et non-régression.
 - Une information déterminante absente empêche un READY injustifié.
 - Les contrôles d'autorité existants ne régressent pas.
 
@@ -758,7 +782,7 @@ Les travaux UX sont associés aux responsabilités de chaque lot.
 
 Les écrans ne doivent pas compenser artificiellement une incohérence du modèle métier.
 
-Les changements structurants de présentation sont instruits à partir des maquettes Figma existantes avant implémentation.
+Les changements structurants de présentation sont instruits à partir des maquettes Figma existantes avant implémentation. La page 12 actualisée et validée comme cible de conception est référencée au §4.7 ; les preuves BROWSER et l'audit des interactions restent distincts de cette validation.
 
 Les captures runtime sont nécessaires à une qualification UX forte.
 
@@ -867,7 +891,7 @@ Orientations exprimées par Morris :
 - Transmettre à Cursor le contrat complet, avec l'instruction comme périmètre opérationnel.
 - Spécialiser les travaux de réalisation confiés à Cursor.
 
-Le présent lotissement et les modalités détaillées constituent la proposition de convergence. Les étapes 1 à 3 du lot 1 sont validées en contenu par Morris le 29 novembre 2026 et consolidées en v0.2 puis v0.3 (§4.1.1) ; les étapes 4 et 5, la représentation physique, les mécanismes détaillés de reprise et les preuves restent à instruire. Cette validation fonctionnelle ne vaut ni validation technique globale ni modification des sources propriétaires hors mandat.
+Le présent lotissement et les modalités détaillées constituent la proposition de convergence. Les étapes 1 à 4 du lot 1 sont validées en contenu par Morris le 29 novembre 2026 et consolidées en v0.2, v0.3 puis v0.4 (§4.1.1 et §4.7) ; l'étape 5, la représentation physique, les mécanismes détaillés de reprise et les preuves restent à instruire. Cette validation fonctionnelle ne vaut ni validation technique globale ni modification des sources propriétaires hors mandat.
 
 Les éventuels changements structurants de modèle de données, d'autorité, de persistance ou d'architecture restent soumis à arbitrage.
 
