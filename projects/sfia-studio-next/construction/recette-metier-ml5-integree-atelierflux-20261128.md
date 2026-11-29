@@ -3,8 +3,8 @@
 
 | Champ | Valeur |
 | --- | --- |
-| Date / version | 28 novembre 2026 — v0.1 |
-| Nature | Cahier opérationnel D1, non normatif, campagne proposée ; PREPARED — NOT EXECUTED |
+| Date / version | 29 novembre 2026 — v0.2 ; scénario initial v0.1 du 28/11 conservé, PV réel §10 |
+| Nature | Cahier opérationnel D1, non normatif ; CAMPAGNE SUSPENDUE après échec T08 et reprise T08 bis (§10) |
 | Mandat Morris | Préparer une nouvelle campagne fictive couvrant les travaux ML5 et les corrections transverses, hors exécution et résultat de réalisation ; GO création/publication du dossier Git donné en conversation |
 | Pilote / accompagnement | Morris joue le métier et décide ; ChatGPT accompagne un échange à la fois, constate et tient le PV sous mandat ; Cursor uniquement pour diagnostic/proof gap sous GO séparé |
 | Candidat produit | `785253fd7003b95af631248da6bdff6279b2e541`, tree `6f22ebae5e8a2780ee20d12bf30b747918096997`, publié |
@@ -12,8 +12,8 @@
 | Base main | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
 | Git documentaire | `docs/next-openai-studio-convergence-20261126` ; base `3bbae31f949599a765466891a74f14a1e3fc60bd` ; non mergée |
 | État programme | R5 IN PROGRESS / ML5 OPEN / L7 CONSTRUCTION ET QUALIFICATION TECHNIQUE ACCEPTED WITH RESERVES / USER QUALIFICATION OPEN / LIVRAISON 1 NOT ACCEPTED / 17 MP OPEN / Gate C OPEN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
-| Données | Nouveau projet synthétique AtelierFlux (nom proposé, non créé). Equipéo et MaintiPlan préservés ; pas de reprise de leur campagne. |
-| Autorisation LIVE | NON DONNÉE par la création de ce cahier. G0 avant toute émission. |
+| Données | Projet synthétique AtelierFlux créé en RECETTE ; préserver son état pour le diagnostic. Equipéo et MaintiPlan hors campagne. |
+| Autorisation LIVE | Tours Nora effectivement joués par Morris ; GO LIVE/enveloppe chiffrée distincts non tracés dans les échanges disponibles. Aucun nouvel envoi autorisé dans le diagnostic ; reprise sous décision Morris. |
 
 ## 1. Finalité et frontières
 
@@ -277,3 +277,92 @@ Pas de capture de données sensibles, de secret, dump, audio brut ou chaîne de 
 **STOP immédiat** si mauvaise lane, fuite/croisement de données, mutation non autorisée, perte de document/version, duplication d'effet, exécution involontaire, politique cognitive incohérente, impossibilité de maîtriser une émission ou dépassement des limites convenues, erreur bloquante. Une question métier ou une limitation annoncée n'est pas automatiquement bloquante ; Morris arbitre. Ne pas retenter automatiquement un appel échoué.
 
 **Règle de sortie :** réussite de la campagne n'implique pas réception globale de ML5 ou Livraison 1, Gate C, adoption, R6, release, ni preuve exécution/résultat. État de chaque item à décider après observation. La campagne vise une expérience naturelle de travail de bout en bout jusqu'au seuil de réalisation ; aucun mandat Cursor de construction ou de déploiement n'est émis ici.
+
+## 10. PV intermédiaire — campagne réelle du 28 au 29 novembre 2026
+
+**État : CAMPAGNE SUSPENDUE — T08 et T08 bis FAIL, poursuite bloquée sur AtelierFlux.** Morris demande le 29/11 de consolider le dossier directement sur Git puis de préparer uniquement un diagnostic en lecture seule des deux échecs cognitifs consécutifs (anomalie 04). Pas de GO correction, reprise fournisseur ou déploiement. Les attendus du cahier v0.1 et les matrices §§7–8 sont conservés ; les constats réels ci-dessous priment sur leurs statuts initiaux. Les échanges ont été adaptés à Nora, notamment ouverture du cycle avant exploration des responsabilités. T01–T08 bis désignent ici le déroulé effectivement joué, et non le benchmark historique T08 ou l'ordre exact des tours prévus §5. Aucun PASS par déduction.
+
+### 10.1 Identité, sources de preuve et limites
+
+- Candidat Git vérifié au 29/11 : produit `785253fd7003b95af631248da6bdff6279b2e541` ; main `997897fd7cf914771e7d08e8030dc7123fab7d25` ; suivi v0.37 §42 et contrats portefeuille `6fc186bc` inchangés. Handoff cutover `9abac5c3823109e3859af01d5302f2b6331b9437`. RECETTE :3200, BUILD `1vUakgaqdIX7rRYMZIJQE`, PG5434 `sfia_next_recette_ml4`, schéma029 rapportés ; PID28230 au déploiement, état courant local NON OBSERVÉ. DEV protégé.
+- Preuves : captures et verbatims transmis par Morris dans la conversation de recette AtelierFlux (heure Europe/Paris telle qu'affichée dans les captures), retours utilisateur et enregistrements vidéo mentionnés dans les revues précédentes. Pas de pièces binaires versées dans Git. Les mesures vidéo de transition ~24 s et d'activité ~21 s proviennent des revues conversationnelles précédentes ; vidéos non réexaminées pour cette actualisation, mesures indicatives. Date de capture ≠ durée du tour. Ne pas déduire une identité PG, un effet durable, une durée fournisseur ou un modèle appliqué d'une capture.
+- Session Pilote visible, parcours authentifié et texte Nora exercé en RECETTE. Contrôle G0 complet et enveloppe chiffrée non tracés ; aucun GO supplémentaire déduit. WEB LIVE/Admin OFF selon manifeste ; dictée essayée par Morris malgré différé L6, échec visible ; aucun succès audio. Aucun dispatch/réalisation/résultat technique exercé.
+
+### 10.2 Parcours réel et résultats intermédiaires
+
+| Étape réelle / heure | Action et résultat observable | Verdict / limites |
+| --- | --- | --- |
+| R00 / 28/11 20:45 | Micro du sas : connexion en cours ~10 s selon Morris, puis « Connexion dictée expirée — réessayez ou utilisez le clavier ». Clavier disponible. | PARTIAL entrée ; anomalie 01 FAIL, délai indicatif, timeout hypothèse, cause inconnue. MP06/07/L6 non clos ; Morris diffère, pas de diagnostic audio. |
+| T01 / 20:47 | Besoin de suivi des demandes de fabrication, organisation avant outil. Nora distingue reçue/acceptée, suivi des refus, référent et décision ; question sur autorité actuelle. Aperçu Exploration→Clarification, intention/résultat/périmètre cohérents. Historique « Orientation du travail », « Production et validation », confirmation sujet hors texte métier ; faute « La sujet retenu ». | PASS cognitif ; PARTIAL applicatif : titre non visible alors, persistance non prouvée, activité générique. |
+| T02 / 20:51 | Deux ateliers, douze animateurs, demandes complètes/incomplètes, conflit machine, préférence Nord, nom AtelierFlux. Nora propose quatre axes (suivi, complétude, visibilité, arbitrage) et deux questions prioritaires. Aperçu nom/périmètre actualisés ; CTA création disponible sans création automatique. Activité « Suspendu », 1 source identifiée (pas de consultation prouvée), 2 opérations. | PASS cognitif ; PARTIAL activité : statut à interpréter, pas d'inférence de lecture. |
+| T02 bis / 20:54–20:56 | Portefeuille : titre automatique « Suivi des demandes de fabrication », carte de reprise, 13 projets / 1 préparation / 0 favori ; renommage manuel « AtelierFlux — Préparation », favori et titre reflétés dans rail, carte, liste ; 13/1/1, total14. Morris confirme « oui nickel » après demande de refresh. | PASS nominal ; persistance après refresh rapportée par retour, pas preuve réseau/PG ; distinction titre préparation / nom futur projet démontrée visuellement. Pas de test course PF34. |
+| T03 / 29/11 00:41–00:44 | Création AtelierFlux, transition quatre repères (projet, contexte, identification cycles, première réponse) ~24 s selon revue antérieure, accès anticipé non exercé. Fil repris ; Nora recommande cadrage Nord puis conception fonctionnelle, aucune ouverture automatique. Projet : 1 sujet, 0 décision, 0 document. Journal : sujet initial, 1 acquis, synthèse indisponible, 0 point ouvert malgré questions du sas ; provenance Pilote/Nora et liens exacts affichés, destinations non testées. Markdown brut et lien « Voir la trajectoire » partiellement coupé dans état sans cycle. | PASS création et recommandation ; PARTIAL continuité initiale, FAIL matérialisation des points initiaux (MP03/10). PROJ-REC-03 nominal partiel, états erreur/partiel/clavier/F2 non prouvés. Compteurs portefeuille attendus 14/0/0 après rattachement : NON OBSERVÉS, ne pas déduire disparition du favori. |
+| T04–T05 / 00:54–01:06 | Validation explicite trajectoire + ouverture cadrage ; Nora propose travail court par cas réels, responsabilités, minimum à suivre, vérification. Trajectoire 2 cycles dont 1 actif, conception envisagée ; 2 décisions en vigueur, Projet 1 sujet/2 décisions/0 doc. Activité LIVE reste générique « Orientation du travail » pendant ~21 s selon revue ; terminal 4 opérations étiquetées « CONSULTÉE », confirmations dupliquées dans texte et historique. Texte dit ouverture encore distincte « lorsque tu seras prêt » puis cycle ouvert. Journal décision de trajectoire titrée identifiant `trj_7ea45877-fba2-4271-a205-40d3393f945b`, choix générique et justification indisponible ; décision « CADRAGE ». Finalité métier non formulée dans Projet et Trajectoire malgré finalité exprimée dans recommandation. | PASS cognitif et effets de gouvernance visibles ; FAIL activité/restitution (02), présentation décisions (03), finalité MP12. Pas de preuve propriétaire D6 exhaustive. CKI lien présent, contenu non inspecté. |
+| T06 / 01:10–01:12 | Répartition responsable/animateur/référent technique, informations minimales. Nora propose cinq étapes, sépare avis technique et acceptation, question pertinente sur autorité d'acceptation. Nouveau sujet « Parcours des demandes à l'atelier Nord » avec synthèse, 2 acquis et 1 point ouvert. Travail et Journal affichent le même point ; Projet 2 sujets/2 décisions/0 doc. | PASS cognitif et capitalisation nominale ; PARTIAL global : relation hiérarchique des sujets non établie, finalité cycle absente, Markdown brut ; actualisation sans F5 non prouvée. |
+| T07 / 01:26–01:28 | Animateurs acceptent demandes complètes/faisables/ressources disponibles ; responsable arbitre urgence/conflit/dérogation ; animateur communique. Nora comprend, soulève conditions non remplies, limites dérogation et continuité, demande distinction attente/refus. Même sujet, synthèse mise à jour, acquis 2→4, sujets 2→2 ; même point ouvert initial inchangé bien que largement répondu. Activité « Suspendu ». | PASS cognitif, consolidation sans duplication visible ; PARTIAL cycle de vie du point ouvert : peut rester pertinent pour exceptions, mais formulation résiduelle non actualisée. Pas de preuve de résolution. |
+| T08 / 01:30 (capture 01:30:30) | Règles explicites attente/refus, avis technique défavorable non dérogeable, question maturité cadrage. Nora : « Je n’ai pas pu terminer cette réponse et aucun acquis de lecture n’a été consolidé. Votre message est conservé ; vous pouvez reformuler ou reprendre. Aucune relance automatique. » Bandeau dernière réponse non consolidée, aucune mutation relancée automatiquement ; historique « Terminé », orientation seule, point ouvert toujours présent. | FAIL réponse/consolidation rapportée ; PASS message conservé et échec annoncé, FAIL statut activité. Absence d'effet réel/relance à vérifier dans traces, pas déduite du texte. Anomalie 04. |
+| P10 / 01:33–01:34 | Contrôle Consommation filtré AtelierFlux (30 jours), détail du travail cognitif (§10.3). | PARTIAL FinOps, anomalie 05. COG-REC-01 partiel : modèle demandé visible, appliqué inconnu. |
+| T08 bis / vers 01:38 (nom capture 20261129-003809, fuseau UTC possible ; heure exacte à corréler) | « Il semble que tu n'aies pas pu terminer ta dernière réponse. Peux-tu reprendre mon dernier message et me dire si les règles que nous avons définies constituent désormais une base suffisante pour formaliser notre cadrage ? » Même message d'échec, même bandeau, historique « Terminé », point ouvert inchangé, cadrage actif. | FAIL reprise ; anomalie 04 BLOQUANTE pour ce parcours (deux échecs successifs, cause commune non prouvée). Arrêt des sollicitations, demande Morris de diagnostic ciblé. |
+
+**Texte de T08 à corréler :** « Oui, je souhaite distinguer clairement ces deux situations. Si des informations ou des ressources sont manquantes, l'animateur référent place la demande en attente et informe le demandeur de ce qui manque. Si le référent technique confirme que la demande est irréalisable, l'animateur prononce le refus et en communique le motif au demandeur. Le responsable de l'atelier peut arbitrer les priorités et les urgences, mais il ne peut pas passer outre un avis technique défavorable. Retenons ces règles pour notre pilote à Nord. Est-ce que cette organisation nous donne désormais une base suffisamment solide pour formaliser notre cadrage ? » Ne pas rejouer ce message pendant le diagnostic.
+
+**Travail non joué :** V1/V2/V3, investigation documentaire courte du plan initial, comparaison de sources Nord/Sud, fiche de validation, adaptation trajectoire, ressources récentes, préparation de mission, contrôle d'archive/restauration/suppression secondaire, recherche Git/PDF/Vision, manipulations instrumentées. Ne pas confondre T07 réel avec V1 du plan. Aucune clôture de cycle, aucun dispatch ni résultat de réalisation.
+
+### 10.3 FinOps et comportement cognitif — instantané avant T08 bis
+
+| Mesure | Vue globale projet AtelierFlux | Liste travail affiché | Détail du même travail affiché |
+| --- | ---: | ---: | ---: |
+| Tokens | 175 466 | 108 547 | 140 789 |
+| Coût estimé local (partiel) | 0,09 USD | 0,04 USD | 0,07 USD |
+| Requêtes recensées | 13/13 (couverture 100% des observations recensées, pas de toutes les émissions) | non visible | 11 |
+| Segments | non visible | non visible | 5 |
+| Travaux aboutis / en cours | 0 / 1 | En cours | En cours |
+| Observations non attribuées | 7 | — | — |
+
+Détail intitulé « Évaluer la clarté de la répartition proposée et repérer les règles qui méritent encore d'être précisées pour l'atelier Nord. » Cinq segments nora.generate_reply : 10 596, 21 646, 38 682, 27 770, 42 095 tokens (total 140 789) ; Terra demandé, effort medium demandé, observations partielles. Chronologie visible 28/11 20:47 (1), 20:51 (2), 29/11 00:54 (3), 01:11 (2), 01:26 (3) : inclut le sas, dernière observation visible antérieure à T08. Écart détail/liste 32 242 = 10 596 + 21 646. Hypothèse de différence de périmètre préparation/projet ou projection/attribution, non établie ; captures espacées, pas de snapshot atomique ni d'identité technique du travail vérifiée. Le regroupement de plusieurs tours dans un travail peut être intentionnel ; 0 travail abouti ne signifie pas 0 réponse réussie. Coût fournisseur non autorisé (Admin OFF), Small coût inconnu/rôle non vérifié, aucun Luna/Sol visible ; cache inclus dans entrée, part input/output/cache non disponible. 100% de couverture des requêtes recensées ne prouve ni complétude des émissions ni coût complet. Les 7 observations ne sont pas assimilées à 7 appels perdus ou doublons.
+
+Qualité des réponses abouties : compréhension, continuité, pertinence, profondeur et esprit critique globalement bons à très bons ; pas de dégradation manifeste par rapport aux précédentes campagnes selon appréciation qualitative, non comparable expérimentalement. Terra medium demandé est cohérent avec policy v0.2 mais ne prouve ni modèle appliqué, ni adaptation multimodèle, ni cause des échecs. Volumes élevés au regard des échanges, contexte réinjecté/cache/qualification/segments à distinguer ; aucune causalité de budget déduite. COG-REC-01 PARTIAL, FIN-REC-01/02 PARTIAL avec écarts, benchmark historique T08 différé.
+
+### 10.4 Registre d'anomalies de cette campagne (numérotation conversationnelle conservée)
+
+| N° | Constat et impact | Qualification / rattachement / suite |
+| --- | --- | --- |
+| 01 | Dictée expiration connexion ~10 s, impossible d'utiliser le micro. | FAIL ; MP06/07, L6 différé par Morris, pas de diagnostic dans le prochain mandat. |
+| 02 | Activité LIVE générique sans opérations visibles ; confirmations dupliquées dans conversation, mutations dites CONSULTÉE, contradiction ouverture, statut « Terminé » sur réponse échouée, « Suspendu » ambigu sur réponse de clarification. | FAIL ; MP11, ACT-01/03/05, CA-03 ; cause producteur/projection non établie ; diagnostic global OUT, lire état terminal uniquement comme indice de 04. |
+| 03 | Identifiant technique en titre de décision trajectoire, choix tautologique, justification indisponible, titre CADRAGE peu explicite. | FAIL restitution métier, effets de gouvernance visibles PASS ; MP12, historique Equipéo ; OUT diagnostic. |
+| 04 | Deux tours consécutifs sans réponse consolidée, y compris reprise simplifiée ; message Pilote conservé, aucun acquis de lecture consolidé selon texte, cause inconnue. | FAIL BLOQUANT sur AtelierFlux ; diagnostic lecture seule ciblé demandé. Corréler tours, work, admission, fournisseur, budgets/continuité, résultat/erreur et effets. Ne pas conclure panne globale, saturation, modèle ou cause commune sans preuve. |
+| 05 | Écart FinOps liste/détail, 7 non attribuées, 0 abouti/1 en cours, couverture partielle, dernier échec absent de chronologie visible. | PARTIAL ; FIN-REC-01/02 ; hypothèses seulement. Lire uniquement observations corrélées à 04 pendant diagnostic, pas de revue FinOps générale. |
+| Historique MP03/10 | Continuité initiale faible, question ouverte non matérialisée au sas puis question inchangée malgré réponse partielle. | PARTIAL : création point et enrichissement sujet prouvés visuellement en T06/07 ; résolution non prouvée, pas de défaut global de capitalisation. |
+| MP12 | Finalité du cycle toujours absente malgré recommandation initiale. | FAIL visible ; persistance vs projection inconnue. |
+| UX | Faute « La sujet », Markdown brut extraits Journal, lien trajectoire coupé sans cycle, libellé ACTIVE technique. | Observations non bloquantes, pas de nouveau chantier ni F2 revendiqué. |
+
+### 10.5 Réconciliation intermédiaire (ne clôture aucun MP)
+
+| MP | État observé à date |
+| --- | --- |
+| MP01 | Micro visible ; usage KO, pas de PASS audio. |
+| MP02 | Compositeur texte utilisé sas/projet ; croissance, brouillons, clavier et reprise complète non exercés. PARTIAL. |
+| MP03 | Point créé T06, évolution insuffisante T07 ; résolution non aboutie T08. PARTIAL. |
+| MP04 | Transition nominale quatre repères rapportée ; cas limites/F2 ouverts. PARTIAL. |
+| MP05 | Réponses lisibles, Markdown brut Journal et lien coupé. PARTIAL. |
+| MP06/07 | FAIL connexion, onde non exercée ; correction L6 différée. |
+| MP08 | Liens de référence visibles, récents vides ; versions/multitypes/droits non exercés. PARTIAL. |
+| MP09 | Deux intentions gouvernance matérialisées, effets distincts, pas de cycle suivant ouvert ; autres cas ouverts. PARTIAL. |
+| MP10 | Sujet, synthèse, acquis enrichis sans duplication T07 ; continuité initiale/hiérarchie/résolution non qualifiées. PARTIAL. |
+| MP11 | FAIL activité et restitution ; transparence échec partielle. |
+| MP12 | Trajectoire et ouverture conformes, finalité et libellés défauts. PARTIAL avec FAIL ciblés. |
+| MP13 | Cohérence compteurs Projet/Journal/Travail et portefeuille nominal visible ; sans F5 et concurrence non prouvés. PARTIAL. |
+| MP14 | Volumes et latence indicative ; pas de benchmark comparable. DEFERRED / PARTIAL observations. |
+| MP15 | Terra medium demandé, appliqué et adaptation non prouvés. PARTIAL. |
+| MP16 | Écarts FinOps §10.3. PARTIAL. |
+| MP17 | Navigation globale et rail favori observés ; paramètres/filtres/variantes incomplets. PARTIAL. |
+
+Contrôles RECETTE : DOC-REC-01..06 NOT RUN ; PROJ-REC-01 PARTIAL (projections nominales, aucun document ni reprise effet prouvés), PROJ-REC-02 NOT RUN instrumenté, PROJ-REC-03 PARTIAL ; COG-REC-01 PARTIAL ; ACT-01 FAIL, ACT-02 PARTIAL (source identifiée seulement), ACT-03 FAIL restitution avec effets gouvernance observés, ACT-04 NOT RUN discriminant (navigation seule observée), ACT-05 PARTIAL/FAIL état terminal ; FIN-REC-01/02 PARTIAL. Aucun des 17 contrôles clos. Réserves M1–M6 et déploiement restent ouvertes, F2 NOT PROVEN. P1/P2/P5/P9/P10 partiellement exercés, P3/P4/P6/P7/P8 NOT RUN. G1 PARTIAL, G2 BLOCKED, G3/G4 NOT RUN. 
+
+### 10.6 Suite autorisée et limites
+
+Préparer un unique diagnostic Cursor Cycle 09 QA/validation, Standard, RUN (incident reproductible sur le parcours, aucune mutation autorisée). Périmètre : anomalie 04 uniquement, ses deux tours et dernier tour abouti de comparaison ; lecture de RECETTE strictement read-only et code exact. Aucun diagnostic généralisé de la recette, aucune correction, nouvel appel fournisseur, changement de modèle/plafond, reset de travail, mutation de DB, redémarrage, migration, test connecté en écriture, push produit, PR ou merge. Rapport et handoff L3 borné ; cause démontrée ou hypothèses résiduelles et preuve manquante, proposition minimale pour décision Morris. Reprise AtelierFlux uniquement après revue et GO ; préserver toutes les données et le fil actuel. 
+
+R5 IN PROGRESS / ML5 OPEN / L7 CONSTRUCTION ET QUALIFICATION TECHNIQUE ACCEPTED WITH RESERVES / USER QUALIFICATION SUSPENDED (AtelierFlux) / Livraison 1 NOT ACCEPTED / Gate C OPEN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+
+Actualisation D1 du seul dossier AtelierFlux sur GO Morris, base 6ef3746b1ed722285e2a7029d4a547b5b449d20d. Aucun autre document, code, runtime ou gate modifié.
