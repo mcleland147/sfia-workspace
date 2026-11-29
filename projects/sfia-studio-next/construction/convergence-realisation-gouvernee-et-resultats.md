@@ -5,9 +5,9 @@
 | Champ | Valeur |
 |---|---|
 | Date | 29 novembre 2026 |
-| Version | v0.4 |
+| Version | v0.5 |
 | Nature | Cadrage opérationnel de convergence et trajectoire de construction |
-| Statut | DOCUMENTED / CANDIDATE — étapes 1 à 4 de conception du lot 1 validées en contenu par Morris |
+| Statut | DOCUMENTED / CANDIDATE — étapes 1 à 5 de conception du lot 1 validées en contenu par Morris ; construction non engagée |
 | Jalon | R5 — ML5 — Livraison 2 |
 | Autorité | Morris |
 | Main observé | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
@@ -16,6 +16,7 @@
 | Base de consolidation v0.2 | `198dfadbd840b24facaa2e2feb0ead044c520c41` — branche `docs/next-openai-studio-convergence-20261126` |
 | Base de consolidation v0.3 | `58a7a1903f5bc472ef95fb2d84c7db7e59cf82ff` — même branche documentaire |
 | Base de consolidation v0.4 | `bd5420ef65dbc4bf53421f16fa6d9df2a2158dd7` — même branche documentaire |
+| Base de consolidation v0.5 | `4846e511b22989071ec37edf512fb85cfc1376e2` — même branche documentaire |
 | Environnement local | NON OBSERVÉ |
 | Versioning produit | NO RELEASE — STABLE NOT AVAILABLE — NOT ADOPTED |
 
@@ -152,7 +153,7 @@ Les cinq étapes ci-dessous constituent des axes de conception d'un même lot, n
 | 2 | Alimentation du contrat et responsabilités | VALIDATED IN CONTENT — Morris |
 | 3 | Consolidation et préparation du contrat intégral | VALIDATED IN CONTENT — Morris |
 | 4 | Visionneuse et continuité UX | VALIDATED IN CONTENT — Morris ; maquettes page 12 actualisées et acceptées comme cible de conception |
-| 5 | Convergence technique et qualification | À instruire |
+| 5 | Convergence technique et qualification | VALIDATED IN CONTENT — Morris ; découpage en trois cycles et publication DEV bornée à appliquer dans les contrats Cursor |
 
 La transmission intégrale du contrat (quatre engagements, six volets et instruction) est un principe explicitement validé dès l'étape 2 ; les principes de consolidation et de préparation de l'étape 3 sont désormais validés en contenu. Le format physique de transmission et les mécanismes techniques détaillés restent à instruire.
 
@@ -162,7 +163,7 @@ La transmission intégrale du contrat (quatre engagements, six volets et instruc
 - L'intervention est créée au besoin lors de la première préparation contractuelle d'une finalité nouvelle, sans objet parasite lors d'une simple discussion. Le Pilote conserve la maîtrise de sa clôture ; un échec Cursor ou la clôture d'un contrat ne clôture pas automatiquement l'intervention.
 - Studio conserve le rattachement déjà établi dans le contexte du travail. Une reprise depuis un contrat ou un dossier de résultats transmet ses identités propriétaires ; Nora ne doit pas reclassifier systématiquement le travail.
 - En l'absence de rattachement établi, Nora qualifie sémantiquement la demande à partir du contexte et des références accessibles : intervention existante, nouvelle finalité ou ambiguïté. Studio vérifie les identités, le projet et les droits, puis conserve le rattachement ; en cas d'ambiguïté déterminante, clarification auprès du Pilote. Aucun routage lexical ni rattachement inventé.
-- Exécution présente un regroupement dépliable intervention → contrats → historique de versions, avec accès aux tentatives et bilans réellement disponibles. Les versions non exécutées ne créent ni tentative ni bilan fictif. Cette orientation fonctionnelle ne valide pas une nouvelle maquette Figma.
+- Exécution présente un regroupement dépliable intervention → contrats → historique de versions, avec accès aux tentatives et bilans réellement disponibles. Les versions non exécutées ne créent ni tentative ni bilan fictif. La cible visuelle correspondante a été validée à l'étape 4 (§4.7).
 - Le parallèle avec la hiérarchie du Journal porte sur la lisibilité et la continuité, pas sur la fusion des responsabilités : le Journal organise la connaissance, Exécution la réalisation. Les références utiles entre domaines sont privilégiées sans copie ni vérité concurrente.
 
 **Sobriété :** pas de sous-interventions récursives, de moteur d'orchestration ou de classification dédié, de nouvelle autorité, d'administration dédiée, de calcul complexe d'avancement ni de fusion automatique des interventions. L'intervention est une extension fonctionnelle légère d'Exécution. Une structure persistante dédiée et un lien vers les contrats sont une option à instruire, pas une décision de table ou de migration. La continuité cognitive, l'idempotence, l'isolation, la concurrence et les données historiques restent à qualifier.
@@ -315,7 +316,7 @@ Un contrat historique ne doit pas être écrasé par une nouvelle version.
 
 Après clôture du cycle de réalisation gouvernée, le contrat reste historique, quel que soit le résultat de Cursor. Le cycle est correctement terminé lorsque la réalisation et sa restitution (dossier, qualification, avis Nora) ont été traitées selon les exigences applicables ; une restitution incomplète doit rester explicite, sans faux succès. Une nouvelle mission corrective, même si elle poursuit exactement le même objectif métier, prend la forme d'un nouveau contrat dans la même intervention. Elle se fonde sur les écarts, preuves et acquis vérifiés, sans rejouer inutilement les travaux conformes. Un nouvel objectif métier indépendant ouvre une nouvelle intervention.
 
-**Réserve à instruire :** reprise et réconciliation d'une tentative existante ne signifient pas nouvelle exécution. La possibilité d'une nouvelle tentative à contenu identique avant clôture doit être réconciliée avec la règle du §21.2 de `conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md` (nouveau contrat et nouvel Exécuter pour une nouvelle tentative). Aucun changement de cette règle ni retry automatique n'est décidé ici. Préserver l'autorité D6 et la réconciliation D7, notamment en cas d'ACK perdu.
+**Règle de reprise retenue à l'étape 5 :** conserver le §21.2 de `conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md` : nouveau contrat et nouvel acte Exécuter pour toute nouvelle tentative réelle. Une reprise d'observation, une reconnexion, un redémarrage ou une réconciliation (dont ACK perdu) concernent la même tentative ; aucun redispatch aveugle. Une réalisation réellement nouvelle après échec, refus ou fin de run suit le contrat applicable et, si une précédente tentative doit être remplacée, un nouveau contrat contextualisé et une nouvelle autorisation. La révision d'un brouillon refusé avant tout effet demeure possible selon §4.6 ; ne pas assimiler une trace de refus à une réalisation exécutée. Ne jamais réouvrir un contrat clôturé pour une nouvelle mission. Préserver D6/D7 et l'historique ; réconcilier toute ambiguïté avant nouvel effet.
 
 ### 4.7. Inspection et UX
 
@@ -367,6 +368,19 @@ Points d'entrée déjà identifiés :
 
 La correction doit porter sur l'identité, le contenu canonique, la filiation, l'idempotence et la cohérence de l'ensemble.
 
+#### 4.8.1. Orientation technique et traitement des réserves
+
+Morris valide la convergence technique et la qualification présentées le 29/11/2026, demande une subdivision en deux ou trois lots de construction et délègue à ChatGPT la préparation du traitement des réserves. La subdivision en trois cycles séquentiels (§9.2.1) est retenue par ChatGPT au titre de ce mandat. Les solutions ci-dessous sont la cible de travail, non un schéma physique ou une migration déjà approuvés/exécutés. Cursor doit confirmer la faisabilité sur DEV et STOP pour tout pivot structurant, incompatibilité ou risque non couvert.
+
+- **Persistance :** extension légère du propriétaire D7, dans PostgreSQL existant, avec identité stable d'intervention, projet, titre/objectif, état de clôture et trace de la décision Pilote ; rattachement contractuel stable à travers les versions. Conserver `technical_contracts`, `contractKey`, `id`, `version`, `supersedesContractId`, empreintes, filiation cognitive et liens tentatives/résultats. Option préférée : structure minimale d'intervention et référence sur le modèle existant ; pas de second moteur, nouvelle base ou table de versions parallèle. Filiation d'un contrat correctif vers le dossier/version d'origine par référence fiable, sans copie des résultats. Aucune présomption de nom physique, SQL ni migration exécutée.
+- **Création/versionnement :** supprimer le fallback d'identité temporelle du chemin de continuité Nora ; résoudre côté propriétaire une création explicite, une révision du contrat existant ou une absence de changement. Pour tout changement du contenu canonique inspectable, nouvelle version immuable et prédécesseur exact ; à contenu égal, même version. Pas de contrat parasite, version sur simple consultation, ni rattachement déduit du titre. Utiliser l'index unique existant `(projectId, contractKey, version)` et une transaction/concurrence contrôlée couvrant le rattachement, l'identité et la version ; un rejeu identique est idempotent, un conflit est explicite et ne produit pas de version incohérente. Les références du navigateur/modèle ne constituent pas une autorité : vérifier projet, propriétaire et rattachement.
+- **Historique/migration :** préserver les identités, versions, empreintes, mandats, tentatives et preuves historiques. Inspecter le schéma et les données DEV avant migration additive ; privilégier un rattachement historique non qualifié explicite lorsque la preuve de regroupement manque, sans rapprochement sémantique rétroactif ni réécriture. Une référence nullable pour l'historique est une option transitoire, jamais un droit de créer de nouveaux contrats sans intervention. Contrôle de complétude, restauration et trajectoire de traitement à documenter ; aucun reset ni migration RECETTE/STABLE. Une migration destructrice ou rupture non couverte déclenche STOP et arbitrage Morris.
+- **Requalification cognitive :** distinguer la révision cognitive d'origine du contenu immuable et la preuve de qualification courante. Une évolution cognitive sans changement canonique ne crée pas de version ; une requalification positive et tracée peut confirmer le même contenu, sans réécrire sa provenance ni élargir/réactiver une autorisation ancienne. Vérifier travail exact, projet, source/version, restrictions, capacité, actualité et empreinte ; en cas de divergence déterminante, bloquer READY/effet et demander clarification ou nouvelle version et autorisation. Préserver les contrôles de `technical-contract-server-ready.ts` et `mandate-applicability.ts`, notamment après claim ; pas de relâchement du contrôle de révision sans preuve équivalente. Stockage de la qualification courante à instruire par réutilisation des mécanismes existants ; aucune duplication d'autorité.
+- **Contrat intégral :** Nora produit les données spécifiques de réalisation via D3 ; D7 assemble, qualifie et conserve la version canonique. Éliminer les diagnostics `DRAFT_INCOMPLETE` injectés dans les exclusions/critères métier. Préparer une projection déterministe intégrale et vérifiable des quatre engagements, six volets, instruction et autres données contractuelles autorisées ; métadonnées de tentative distinctes, secrets exclus. Le raccordement SDK complet et la preuve de réception relèvent du lot 2, pas d'un LIVE anticipé.
+- **Autorité :** même contrôle de version courante et d'applicabilité au serveur sur préparation, READY, autorisation et dispatch ; une version historique n'est pas exécutable par un appel API direct. Le cycle 1 doit préserver les garde-fous existants avant d'exposer de nouvelles versions. En cas de conflit, aucune mutation d'effet, aucun double dispatch. Le Pilote clôture l'intervention selon les mécanismes d'autorité existants, sans nouveau moteur.
+
+**Blast radius :** D3/D6/D7 forts ; D1/D2/D4/D5 indirects (isolation, projet, sources, décisions) ; D8/D9 interfaces à préserver. Pas de refonte transverse. ENV-01 et versioning produit applicables à chaque cycle : DEV isolé, `NO RELEASE` motivé (incréments DEV non promus, aucune STABLE disponible), traçabilité source/build/schéma et delivery-history. L'état local, les données PG, l'exécution des tests et la réalité des contrôles restent NON OBSERVÉS par ChatGPT ; preuves Cursor exigées.
+
 ### 4.9. Critères de sortie
 
 - Un besoin réel est investigué sur plusieurs sources et échanges.
@@ -383,7 +397,7 @@ La correction doit porter sur l'identité, le contenu canonique, la filiation, l
 - Une information déterminante absente empêche un READY injustifié.
 - Les contrôles d'autorité existants ne régressent pas.
 
-Référentiel : CA-01, CA-04, CA-09, CA-10, T-01 à T-03 et exigences associées du registre ML5.
+Référentiel : CA-01, CA-03, CA-04, CA-09, CA-10, T-01 à T-03, T-12 pour l'isolation et exigences associées du registre ML5 (99 IDs, Q/PF applicables). Rejouer les protections existantes D6/D7 dont refus, perte ACK, concurrence et réconciliation sans nouvelle exécution ; pas de PASS global par inférence. La qualification intégrée du lot 1 utilise un projet isolé, une demande réelle Nora, plusieurs échanges/sources, intervention et V1 puis V2, discussion sans création, navigation/relecture historique, READY et refus sans effet. Tester le nouveau contrat correctif sur contexte de résultat identifié sans créer de faux bilan ; la chaîne corrective LIVE de bout en bout relève des lots 2 à 4. Tests UNIT/PG/API, BROWSER et Nora LIVE séparés ; SDK SCRIPTED pour les protections. F2 sur frames applicables avec contrat visuel et captures runtime, conformément à CA-09 ; F2 intégral reste le gate de recette UX, non un gate bloquant artificiel d'un incrément fonctionnel indépendant. Les preuves SDK LIVE de transmission/réception intégrale sont attendues au lot 2.
 
 ---
 
@@ -750,6 +764,18 @@ Elle n'entraîne pas automatiquement une publication, une promotion ou un nouvea
 
 Le nombre exact de cycles Cursor à l'intérieur d'un lot dépend de la capacité, du risque et des résultats de la revue. Aucun découpage artificiel n'est imposé.
 
+### 9.2.1. Subdivision du lot 1 — trois cycles de construction séquentiels
+
+Les cinq axes de conception ne sont pas cinq cycles de construction. Morris demande un découpage plus fin de l'exécution ; ChatGPT retient trois cycles cohérents, chacun code + tests + documentation + preuves, sur une même trajectoire DEV et une même qualification finale. Pas de branches concurrentes ni de parallélisme sur D3/D6/D7. Les intitulés ci-dessous désignent des résultats de travaux, pas des noms permanents du code.
+
+| Cycle | IN / résultat de sortie | OUT / dépendance et preuve |
+|---|---|---|
+| 1 — Identité, persistance et continuité | Socle D7, identité intervention/contrat/version, rattachement, filiation, API et compatibilité, migration additive DEV si qualifiée, raccordement minimal des écritures existantes pour ne pas créer d'objets incohérents ; contrôle serveur de l'historique et intégrité des mandats | Pas de refonte de production Nora ni de l'UX complète, pas d'effet Cursor LIVE. UNIT/PG/API : V1/V2, contenu inchangé, concurrence/rejeu, isolation, historique intact, refus de version obsolète et protections D6/D7. Publier puis revoir le socle avant cycle 2. |
+| 2 — Production Nora, consolidation et qualification | Réutiliser le socle qualifié : résolution sémantique des rattachements non connus, continuité cognitive, alimentation spécifique du contrat, diagnostics séparés, READY positif, requalification à contenu inchangé, projection intégrale et intégrité déterministe | Pas de nouveau conducteur, allocation/FinOps globale, SDK LIVE ni collecte D8. UNIT/PG/API et Nora LIVE borné : besoin réel, sources, révisions et contenu métier, aucune création parasite, autorité et absence de régénération, requalification sans double effet. Publier puis revoir avant cycle 3. |
+| 3 — UX, navigation et qualification intégrée | Visionneuse partagée, arborescence et historique, blocages, navigation exacte, références résultats réellement disponibles ; pages Figma §4.7 applicables ; scénario intégré du §4.9 et non-régression | Pas de nouvelle surface, refonte du suivi LIVE, D8 ou retour cognitif complet. BROWSER, contrat visuel Figma, captures, isolation et contrôles intégrés ; CA/T/Q/PF impactés réconciliés. Revue et décision Morris de sortie du lot 1 avant lot 2. |
+
+Chaque cycle part du HEAD DEV publié et relu du précédent, sans merger silencieusement la branche documentaire. Si l'état local diverge, STOP ou régularisation explicitement autorisée. Un seul intégrateur Cursor ; ChatGPT revoit, Morris décide du passage suivant. Les profils SFIA sont qualifiés dans chaque contrat (Standard par défaut ; Critical soumis à justification/validation pour risque de migration, intégrité, autorité ou sécurité). Un cycle peut être BLOCKED/PARTIAL sans prétendre au résultat du lot ; correction ciblée selon revue et gate.
+
 ### 9.3. Contrat de construction Cursor
 
 Avant chaque réalisation technique :
@@ -762,6 +788,18 @@ Avant chaque réalisation technique :
 - Qualifier le cycle et le profil SFIA v2.6.
 - Préparer le prompt à partir du template officiel Git.
 - Définir les preuves et le Review Handoff attendus.
+
+#### 9.3.1. Publication DEV de revue — mandat Morris du 29 novembre 2026
+
+Morris demande que chacun des prochains contrats de construction du lot 1 prescrive un commit et un push du code DEV modifié afin que ChatGPT puisse lire le runtime source complet à un SHA distant, en complément du Review Pack. Publication de revue uniquement : aucune PR, aucun lancement CI distant, aucun merge, aucune promotion. Les tests locaux applicables restent obligatoires ; `CI NOT RUN — BY MANDATE` n'est pas `CI PASS`. Il ne s'agit pas de publier la base DEV, ses données, secrets, `.env`, volumes, artefacts locaux ou un environnement hébergé.
+
+Branche produit de référence observée : `sfia/next-ml5-integrated-delivery-20261123@61976b98be2dfdfb92e9639e2fb10c51caa3276f`, distincte de `main` et de la branche documentaire. Réutilisation de cette branche privilégiée, sous contrôle du worktree/local HEAD/base et de la liste de fichiers dans chaque contrat ; pas de branche supplémentaire ou force-push implicite. Chaque contrat instancié depuis le template v2.6 doit expliciter la portée du push projet autorisé par Morris, la branche/ref, les chemins autorisés et les STOP ; le présent GO de conception n'est pas un lancement immédiat de Cursor.
+
+**Précheck CI observé à ce SHA :** les trois workflows `.github/workflows/{interv360-ci,sfia-studio-ci,sfia-studio-next-ci}.yml` déclenchent sur push `main` et sur pull_request (Studio/Next vers main). Aucun PR ouverte sur la branche produit et aucun run Actions recensé sur cette branche au contrôle distant du 29/11. Le push FF sur cette branche sans PR ne doit donc pas déclencher ces workflows. Recontrôler au moment du push les triggers à la ref réellement publiée, PR ouvertes et règles/automatisations accessibles. Si CI ou autre effet non autorisé peut être déclenché, STOP avant push ; aucune modification des workflows/protections, aucun contournement par `[skip ci]`, aucun dispatch manuel CI. Vérifier après publication les runs/checks associés au SHA, déclarer toute divergence ou information inaccessible. L'observation Git ne garantit pas les intégrations externes non accessibles.
+
+**Séquence :** contrôles locaux et revue du diff/staged, absence de secrets et fichiers hors mandat, commit borné, push FF vers la branche DEV autorisée, vérification distante du SHA/arbre/diff et absence de lancement CI observé ; rapport avec base/HEAD, tree, tests, preuves, réserves et fichiers exacts. Si push impossible ou conflit/dérive : STOP et rapport honnête, pas de force-push, rebase ou merge non autorisé. ChatGPT relit le code distant au SHA et confronte le rapport aux tests et aux sources propriétaires ; un commit/push ne vaut ni comportement prouvé, ni réception, ni adoption.
+
+**Review Handoff distinct :** appliquer intégralement SFIA v2.6, Review Pack mono-cycle Light/Full proportionné, `.tmp-sfia-review/chatgpt-review.md` réinitialisé ; `required / publish-in-cycle`, publication canonique mono-fichier sur `sfia/review-handoff` → `sfia-review-handoff/latest-chatgpt-review.md` via publisher officiel si disponible, commit/push FF L3 et relecture distante, retour branche de travail. Référencer dans le pack le SHA DEV publié ; aucune confusion entre push projet et handoff. Exception `local-only` uniquement selon template. Pas de nouvelle méthode ni template parallèle. Vérifier également l'absence de trigger CI sur la branche handoff avant publication.
 
 Ce document n'est pas un prompt Cursor et ne remplace pas le processus externe SFIA v2.6.
 
@@ -891,7 +929,7 @@ Orientations exprimées par Morris :
 - Transmettre à Cursor le contrat complet, avec l'instruction comme périmètre opérationnel.
 - Spécialiser les travaux de réalisation confiés à Cursor.
 
-Le présent lotissement et les modalités détaillées constituent la proposition de convergence. Les étapes 1 à 4 du lot 1 sont validées en contenu par Morris le 29 novembre 2026 et consolidées en v0.2, v0.3 puis v0.4 (§4.1.1 et §4.7) ; l'étape 5, la représentation physique, les mécanismes détaillés de reprise et les preuves restent à instruire. Cette validation fonctionnelle ne vaut ni validation technique globale ni modification des sources propriétaires hors mandat.
+Le présent lotissement et les modalités détaillées constituent la convergence de conception candidate. Les étapes 1 à 5 du lot 1 sont validées en contenu par Morris le 29 novembre 2026 et consolidées en v0.2 à v0.5 (§4.1.1, §4.7, §4.8 et §9). La v0.5 trace l'accord sur la convergence technique, la demande de subdivision en deux ou trois cycles, le choix de trois cycles séquentiels par ChatGPT sous mandat, le maintien de la règle de reprise du §21.2 et la publication DEV de revue sans PR/CI. Morris autorise la consolidation de ce seul document et délègue la préparation du traitement des réserves. Le schéma physique, la migration réelle, les preuves d'intégrité et de requalification restent à confirmer en DEV sous contrat ; les arbitrages structurants hors cible validée restent réservés à Morris. Cette validation ne vaut ni qualification de construction complète ni modification des sources propriétaires hors mandat. Prochaine action : pré-check final et préparation du premier contrat Cursor, sans lancer le cycle avant GO adapté.
 
 Les éventuels changements structurants de modèle de données, d'autorité, de persistance ou d'architecture restent soumis à arbitrage.
 
