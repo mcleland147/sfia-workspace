@@ -1,5 +1,7 @@
 # SFIA Studio Next — ML5 : conception intégrée du conducteur cognitif et de la production Nora
 
+> **Raccordement minimal du 29 novembre 2026.** Le pont Nora ne fabrique plus de clé de contrat à partir de l'horloge. Il poursuit la clé déjà portée par la préparation, crée une clé stable pour une finalité nouvelle, ou bloque si plusieurs contrats existent sans référence explicite. Le cycle 2 reste propriétaire de la qualification sémantique des nouvelles demandes.
+
 | Champ | Valeur |
 |---|---|
 | Date | 24 novembre 2026 |

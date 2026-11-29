@@ -2,12 +2,15 @@ import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { projects, technicalContracts } from "@/db/schema";
 import { StudioError } from "@/lib/http-errors";
-import { newId } from "@/lib/ids";
 import type { TechnicalContractBody } from "./types";
 import {
   instructionFingerprint,
   technicalContractFingerprint,
 } from "./technical-contract-fingerprint";
+import {
+  assertCurrentContractVersion,
+  persistRealizationContractVersion,
+} from "./realization-continuity";
 
 export {
   instructionFingerprint,
@@ -109,6 +112,16 @@ export async function createTechnicalContract(input: {
   sourcesSufficient?: boolean;
   cognitiveWorkId?: string | null;
   cognitiveRevision?: number | null;
+  /** Server-owned replay key. The same operation returns the same version. */
+  continuityOperationId?: string | null;
+  /** Exact predecessor the caller believes is current. Stale ids conflict. */
+  basedOnContractId?: string | null;
+  interventionId?: string | null;
+  interventionTitle?: string | null;
+  interventionObjective?: string | null;
+  /** Distinct contract being corrected. Not a version successor. */
+  correctsContractId?: string | null;
+  originAttemptId?: string | null;
 }) {
   await assertProject(input.pilotId, input.projectId);
   assertContractBodyComplete(input.body);
@@ -118,8 +131,7 @@ export async function createTechnicalContract(input: {
     sourcesSufficient: input.sourcesSufficient,
   });
   // Explicit markReady required for READY — syntax alone never promotes.
-  const status =
-    input.markReady === true && readiness.ready ? "READY" : "DRAFT";
+  const status = input.markReady === true && readiness.ready ? "READY" : "DRAFT";
   if (input.markReady === true && !readiness.ready) {
     throw new StudioError(
       "REQUIRES_REQUALIFICATION",
@@ -129,71 +141,27 @@ export async function createTechnicalContract(input: {
   }
 
   const fingerprint = technicalContractFingerprint(input.body);
-  const instructionFp = instructionFingerprint(input.body.instructionText);
-
-  const latest = (
-    await db
-      .select({ version: technicalContracts.version })
-      .from(technicalContracts)
-      .where(
-        and(
-          eq(technicalContracts.projectId, input.projectId),
-          eq(technicalContracts.contractKey, input.contractKey),
-        ),
-      )
-      .orderBy(desc(technicalContracts.version))
-      .limit(1)
-  )[0];
-  const version = (latest?.version ?? 0) + 1;
-  const id = newId("tctr");
-  const now = new Date();
-  await db.insert(technicalContracts).values({
-    id,
-    projectId: input.projectId,
+  const stored = await persistRealizationContractVersion({
     pilotId: input.pilotId,
-    preparationId: input.preparationId ?? null,
+    projectId: input.projectId,
+    preparationId: input.preparationId,
     contractKey: input.contractKey,
-    version,
+    body: input.body,
     fingerprint,
     status,
-    title: input.body.title,
-    engagementsJson: JSON.stringify(input.body.engagements),
-    voletsJson: JSON.stringify(input.body.volets),
-    instructionText: input.body.instructionText,
-    risksJson: JSON.stringify(input.body.risks),
-    exclusionsJson: JSON.stringify(input.body.exclusions),
-    acceptanceJson: JSON.stringify(input.body.acceptance),
-    executorJson: JSON.stringify(input.body.executor),
-    stopConditionsJson: JSON.stringify(input.body.stopConditions),
-    reversibilityLimitsJson: JSON.stringify(input.body.reversibilityLimits ?? []),
-    gitScopeJson: input.body.gitScope ? JSON.stringify(input.body.gitScope) : null,
-    readinessJson: JSON.stringify({
-      ...readiness,
-      cognitiveFiliation: {
-        workId: input.cognitiveWorkId ?? null,
-        revision: input.cognitiveRevision ?? null,
-        preparationId: input.preparationId ?? null,
-      },
-    }),
-    sourceTurnCommandId: input.sourceTurnCommandId ?? null,
-    supersedesContractId: input.supersedesContractId ?? null,
-    cognitiveWorkId: input.cognitiveWorkId ?? null,
-    cognitiveRevision: input.cognitiveRevision ?? null,
-    createdAt: now,
-    updatedAt: now,
-  });
-
-  return {
-    contractId: id,
-    contractKey: input.contractKey,
-    version,
-    fingerprint,
-    instructionFingerprint: instructionFp,
-    status: status as "READY" | "DRAFT",
     readiness,
-    cognitiveWorkId: input.cognitiveWorkId ?? null,
-    cognitiveRevision: input.cognitiveRevision ?? null,
-  };
+    sourceTurnCommandId: input.sourceTurnCommandId,
+    cognitiveWorkId: input.cognitiveWorkId,
+    cognitiveRevision: input.cognitiveRevision,
+    continuityOperationId: input.continuityOperationId,
+    basedOnContractId: input.basedOnContractId ?? input.supersedesContractId,
+    interventionId: input.interventionId,
+    interventionTitle: input.interventionTitle,
+    interventionObjective: input.interventionObjective,
+    correctsContractId: input.correctsContractId,
+    originAttemptId: input.originAttemptId,
+  });
+  return { ...stored, readiness: stored.readiness ?? readiness };
 }
 
 /** Promote DRAFT → READY after D3/D6 sufficiency re-check. */
@@ -226,6 +194,11 @@ export async function markTechnicalContractReady(input: {
       { exposeMessage: true },
     );
   }
+  await assertCurrentContractVersion({
+    projectId: input.projectId,
+    contractKey: row.contractKey,
+    version: row.version,
+  });
   await db
     .update(technicalContracts)
     .set({
@@ -323,6 +296,11 @@ function rowToContract(row: typeof technicalContracts.$inferSelect) {
     preparationId: row.preparationId,
     cognitiveWorkId: row.cognitiveWorkId ?? null,
     cognitiveRevision: row.cognitiveRevision ?? null,
+    interventionId: row.interventionId ?? null,
+    interventionAttachment: row.interventionId ? "QUALIFIED" : "UNQUALIFIED_HISTORICAL",
+    supersedesContractId: row.supersedesContractId ?? null,
+    correctsContractId: row.correctsContractId ?? null,
+    originAttemptId: row.originAttemptId ?? null,
     body,
     readiness,
     createdAt: row.createdAt.toISOString(),

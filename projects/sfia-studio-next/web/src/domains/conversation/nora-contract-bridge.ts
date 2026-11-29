@@ -215,6 +215,9 @@ export type NoraContractBridgeInput = {
   attemptPrepare?: boolean;
   contractKey?: string;
   sourceTurnCommandId?: string | null;
+  /** Verified origin of a distinct corrective contract. Not inferred from prose. */
+  originContractId?: string | null;
+  originAttemptId?: string | null;
   /** C17 — exact cognitive work filiation (server-resolved). */
   workId?: string | null;
   workRevision?: number | null;
@@ -411,9 +414,55 @@ export async function bridgeNoraTurnToContractPreparation(
         : []),
     ];
   }
-  const key =
-    input.contractKey ??
-    `nora-${input.preparationId.slice(-8)}-${Date.now().toString(36)}`;
+  const { resolvePreparationContractKey } = await import(
+    "@/domains/execution/realization-continuity"
+  );
+  let resolved: Awaited<ReturnType<typeof resolvePreparationContractKey>>;
+  try {
+    resolved = await resolvePreparationContractKey({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      preparationId: input.preparationId,
+      contractKey: input.contractKey,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Rattachement refusé";
+    return {
+      intentDetected,
+      correctiveIntent,
+      investigation: evaluated,
+      prepared: null,
+      blockedReason: message,
+      cursorRedispatch: false,
+    };
+  }
+  if (resolved.ambiguous && !input.originContractId) {
+    return {
+      intentDetected,
+      correctiveIntent,
+      investigation: evaluated,
+      prepared: null,
+      blockedReason:
+        "Rattachement contractuel ambigu — aucune création. Précisez le contrat à poursuivre.",
+      cursorRedispatch: false,
+    };
+  }
+  if (correctiveIntent && input.originContractId) {
+    /* A distinct corrective contract is created below from the verified origin. */
+  } else if (correctiveIntent && !resolved.contractKey) {
+    return {
+      intentDetected,
+      correctiveIntent,
+      investigation: evaluated,
+      prepared: null,
+      blockedReason:
+        "Contrat correctif sans référence d'origine ni contrat courant — rattachement non inventé",
+      cursorRedispatch: false,
+    };
+  }
+  const key = input.originContractId
+    ? `rctr_${input.originContractId}`
+    : (resolved.contractKey ?? `rctr_${input.preparationId}`);
 
   try {
     await appendActivityEvent({
@@ -441,6 +490,10 @@ export async function bridgeNoraTurnToContractPreparation(
       investigationOverride: evaluated,
       cognitiveWorkId: evaluated.cognitiveWorkId ?? input.workId ?? null,
       cognitiveRevision: evaluated.cognitiveRevision ?? input.workRevision ?? null,
+      continuityOperationId: input.turnCommandId,
+      interventionId: input.originContractId ? null : resolved.interventionId,
+      correctsContractId: input.originContractId ?? null,
+      originAttemptId: input.originAttemptId ?? null,
     });
     try {
       await appendActivityEvent({

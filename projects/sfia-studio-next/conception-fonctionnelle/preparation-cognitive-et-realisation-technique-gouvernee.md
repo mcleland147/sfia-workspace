@@ -1,5 +1,7 @@
 # SFIA Studio Next — Préparation cognitive transverse de Nora et réalisation technique gouvernée
 
+> **Comportement introduit le 29 novembre 2026, cycle 1.** La première préparation contractuelle d'une finalité nouvelle crée une intervention et un contrat V1. Une modification du contenu canonique crée la version suivante dans la même intervention et référence la version précédente. Le même contenu, la même opération rejouée ou une simple consultation ne créent rien. Un contrat correctif est un nouveau contrat dans l'intervention d'origine, uniquement si l'origine est vérifiée. Un rattachement ambigu bloque sans contrat parasite. Ce document de conception n'est pas réécrit.
+
 ## Contrat fonctionnel consolidé — trajectoire ML5
 
 | Champ | Valeur |

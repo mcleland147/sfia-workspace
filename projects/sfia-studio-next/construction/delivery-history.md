@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-11-29-ML5-REALIZATION-CONTRACT-CONTINUITY-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — identité d'intervention, continuité et versionnement des contrats de réalisation
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `61976b98be2dfdfb92e9639e2fb10c51caa3276f`
+- **commit**: `feat(next): establish realization intervention and contract continuity` — SHA exact consigné dans le Review Pack après publication
+- **schema_revision**: migration additive `030_realization_interventions` ; la constante runtime `schemaRevision` reste `028_pilot_portfolio_organization`
+- **scope**: cycle 1 du lot 1, livraison 2. Intervention durable, rattachement des nouvelles versions, rejeu par opération, conflit sur prédécesseur obsolète, contrat correctif distinct, interdiction d'autoriser une version historique. Les 68 contrats DEV existants restent sans intervention inventée.
+- **classe**: NO RELEASE · version technique `0.0.0-dev` · LIVE NOT RUN · CI NOT RUN — BY MANDATE · RECETTE non déployée
+- **reserves**: production contractuelle Nora du cycle 2 non engagée ; requalification cognitive à contenu inchangé non élargie ; constante de schéma runtime non alignée sur 030
+
 ## delivery_id: DELIV-2026-11-29-ML5-ASSESSMENT-NULL-BOUNDARY-DEV
 
 - **date_local**: 2026-11-29 (Europe/Paris)

@@ -227,6 +227,15 @@ export async function assessTechnicalContractMandateApplicability(input: {
   if (recomputed !== row.fingerprint) {
     return { ok: false, reason: "Empreinte ≠ représentation persistée" };
   }
+  const { contractVersionIsCurrent } = await import("./realization-continuity");
+  const current = await contractVersionIsCurrent({
+    projectId: input.projectId,
+    contractKey: row.contractKey,
+    version: row.version,
+  });
+  if (!current) {
+    return { ok: false, reason: "Version historique — mandat non applicable" };
+  }
   const workId = row.cognitiveWorkId ?? null;
   const boundRevision = row.cognitiveRevision;
   if (!workId || boundRevision == null) {

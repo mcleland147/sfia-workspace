@@ -1,5 +1,7 @@
 # SFIA Studio Next — Pré-analyse des écarts : cognition transverse de Nora et réalisation Cursor
 
+> **Écart traité le 29 novembre 2026, cycle 1.** Le modèle `technical_contracts` est conservé. L'identité logique reste `contractKey`, l'identité de version reste `id`. `supersedesContractId` ne porte que la succession de versions. La filiation corrective utilise `corrects_contract_id` et, si elle est vérifiée, `origin_attempt_id`. Aucune empreinte historique n'est recalculée.
+
 ## Base d'investigation architecture et UX — ML5
 
 > **Lecture prioritaire :** axes A, B et C consolidés aux **§15–17** ; **§18 axe D** : Cursor SDK local, états LIVE sobres, branche Git de travail, handoff de fin de tentative et revue globale Nora. **§18.12 précise la convergence du 23/11 et prime sur toute suggestion historique de revue intermédiaire.** Aucune implémentation ni preuve runtime/REAL, aucun GO construction, PR, merge ou ADOPTED.

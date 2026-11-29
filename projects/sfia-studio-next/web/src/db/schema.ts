@@ -919,7 +919,30 @@ export const observedGitFacts = pgTable(
   ],
 );
 
-/** D7 — canonical technical contract versions (ML5). Distinct from Nora replyDraft. */
+/** D7 — durable realization objective. Several contracts may belong to one intervention. */
+export const realizationInterventions = pgTable(
+  "realization_interventions",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id),
+    ownerPilotId: text("owner_pilot_id")
+      .notNull()
+      .references(() => pilots.id),
+    title: text("title").notNull(),
+    objective: text("objective").notNull(),
+    status: text("status").notNull().default("OPEN"),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    closedByPilotId: text("closed_by_pilot_id").references(() => pilots.id),
+    closureNote: text("closure_note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("realization_interventions_project_idx").on(t.projectId)],
+);
+
+/** D7 — canonical technical contract versions. Distinct from Nora replyDraft. */
 export const technicalContracts = pgTable(
   "technical_contracts",
   {
@@ -952,6 +975,10 @@ export const technicalContracts = pgTable(
     /** C17 — filiation to exact cognitive work (additive). */
     cognitiveWorkId: text("cognitive_work_id"),
     cognitiveRevision: integer("cognitive_revision"),
+    interventionId: text("intervention_id").references(() => realizationInterventions.id),
+    continuityOperationId: text("continuity_operation_id"),
+    correctsContractId: text("corrects_contract_id"),
+    originAttemptId: text("origin_attempt_id").references(() => effectAttempts.id),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -964,6 +991,10 @@ export const technicalContracts = pgTable(
     index("technical_contracts_project_idx").on(t.projectId),
     index("technical_contracts_fingerprint_idx").on(t.fingerprint),
     index("technical_contracts_cognitive_work_idx").on(t.cognitiveWorkId),
+    index("technical_contracts_intervention_idx").on(t.interventionId),
+    uniqueIndex("technical_contracts_continuity_operation_uidx")
+      .on(t.projectId, t.continuityOperationId)
+      .where(sql`${t.continuityOperationId} IS NOT NULL`),
   ],
 );
 

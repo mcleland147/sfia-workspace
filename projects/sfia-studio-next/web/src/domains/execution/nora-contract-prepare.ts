@@ -29,6 +29,11 @@ export type NoraContractPrepareInput = {
   investigationOverride?: InvestigationState | null;
   cognitiveWorkId?: string | null;
   cognitiveRevision?: number | null;
+  continuityOperationId?: string | null;
+  basedOnContractId?: string | null;
+  interventionId?: string | null;
+  correctsContractId?: string | null;
+  originAttemptId?: string | null;
 };
 
 /**
@@ -102,6 +107,11 @@ export async function prepareTechnicalContractFromNora(
       input.cognitiveWorkId ?? evaluated.cognitiveWorkId ?? null,
     cognitiveRevision:
       input.cognitiveRevision ?? evaluated.cognitiveRevision ?? null,
+    continuityOperationId: input.continuityOperationId,
+    basedOnContractId: input.basedOnContractId,
+    interventionId: input.interventionId,
+    correctsContractId: input.correctsContractId,
+    originAttemptId: input.originAttemptId,
   });
 
   return {
