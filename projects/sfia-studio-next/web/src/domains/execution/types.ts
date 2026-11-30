@@ -160,6 +160,74 @@ export type CursorLiveProjection = {
   observationSuspensionReason?: string | null;
   limits?: string[];
   claim?: unknown;
+  /** Adapter return, frozen at receipt. Never replaced by a workspace file or a Git handoff. */
+  sdkOriginalReport?: SdkOriginalReport | null;
+  /** C4 collection. Distinct from D8 qualification and from Nora's avis. */
+  restitutionCollectionMode?: "C4" | null;
+  tripleRestitution?: TripleRestitution | null;
+};
+
+/** One availability vocabulary for the three restitution objects. */
+export type RestitutionAvailability =
+  | "expected"
+  | "not_received"
+  | "received"
+  | "format_incomplete"
+  | "not_observed"
+  | "accessible"
+  | "inaccessible"
+  | "publication_declared"
+  | "publication_observed"
+  | "incoherent"
+  | "rejected"
+  | "collecting";
+
+export type SdkOriginalReport = {
+  originalText: string | null;
+  contentFingerprint: string;
+  receivedAt: string;
+  provenance: "SDK";
+  mode: "SCRIPTED" | "LIVE";
+  attemptId: string;
+  agentId?: string | null;
+  runId?: string | null;
+  formatExpected: "sfia.cursor.sdk-report/v1";
+  parseStatus: "valid" | "not_json" | "incomplete" | "rejected" | "too_large";
+  parseErrors: string[];
+  secretRestricted?: boolean;
+};
+
+export type RestitutionObjectState = {
+  availability: RestitutionAvailability;
+  provenance: string;
+  reason?: string | null;
+  contentFingerprint?: string | null;
+  receivedAt?: string | null;
+  commitSha?: string | null;
+  blobSha?: string | null;
+  path?: string | null;
+  repository?: string | null;
+  observedAt?: string | null;
+  mode?: "SCRIPTED" | "LIVE" | null;
+  bounded?: boolean;
+};
+
+export type TripleRestitution = {
+  collectedAt?: string | null;
+  sdk: RestitutionObjectState;
+  handoff: RestitutionObjectState;
+  productions: RestitutionObjectState;
+  manifestAvailability?: RestitutionAvailability | null;
+  manifestReason?: string | null;
+  /** First Git markdown actually read. Not replaced on a later refresh. */
+  handoffMarkdown?: string | null;
+  manifestText?: string | null;
+  productionRefs?: Array<{
+    path: string;
+    commitSha: string | null;
+    availability: RestitutionAvailability;
+    reason?: string | null;
+  }>;
 };
 
 export type PublicationStep = "CREATE_BRANCH" | "PUBLISH_FILE" | "OPEN_PR";

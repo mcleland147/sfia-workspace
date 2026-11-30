@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-11-30-ML5-C4-TRIPLE-RESTITUTION
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — C4, triple restitution et consultation
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `a33f9d4e70eaff026e951b1bd24c3f79cd1b6df3`
+- **commit**: `feat(next): collect the three Cursor restitutions without a new send` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. Cursor et GitHub SCRIPTED. RECETTE inchangée.
+- **scope**: rapport SDK original, Review Handoff Git, productions au workSha, reprise de collecte sans dispatch, sans D8 ni Nora
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée
+
 ## delivery_id: DELIV-2026-11-29-ML5-REALIZATION-LANGUAGE-UX-DEV
 
 - **date_local**: 2026-11-29 (Europe/Paris)

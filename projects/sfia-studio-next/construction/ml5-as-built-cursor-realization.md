@@ -219,3 +219,7 @@ Le superviseur démarre après un dispatch SCRIPTED non terminal. Il observe le 
 
 L'issue d'un STOP est décidée sur la ligne verrouillée. Une fin naturelle ou un échec déjà établi n'est pas remplacé. `observationFreshAt` est posé après une observation réussie et l'état redevient courant après une indisponibilité. Les faits de transmission, de prise en charge, d'activité, de blocage déclaré, de fin et d'échec sont enregistrés quand ils existent. Les observations répétitives sont bornées. Les transitions déterminantes ne sont pas retirées pour respecter le plafond de 40. `attemptSituation` n'a plus qu'un propriétaire.
 
+## C4 — triple restitution
+
+Le retour de l'adaptateur est figé dans `sdkOriginalReport` avant les lectures Git. Un secret détecté retire le texte consultable et conserve l'empreinte. Le JSON v1 est validé strictement. Une prose n'est pas analysée pour en extraire des références. Le Review Handoff est lu au commit déclaré, dans le dépôt autorisé, et n'est pas remplacé ensuite. Les productions sont observées au `workSha`, même si la branche a avancé. La comparaison Git est bornée et sans hunks. La collecte automatique ne qualifie pas D8 et n'appelle pas Nora.
+

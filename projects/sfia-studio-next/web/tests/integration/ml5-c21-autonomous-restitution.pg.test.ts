@@ -206,6 +206,24 @@ describe("C21 autonomous restitution (SCRIPTED / PostgreSQL)", () => {
       attemptId: prep.attemptId,
     });
     expect(dispatched.status).toBe("COMPLETED");
+    const qualBeforeHistorical = (
+      await db
+        .select()
+        .from(realizationQualifications)
+        .where(eq(realizationQualifications.attemptId, prep.attemptId))
+        .limit(1)
+    )[0];
+    expect(qualBeforeHistorical).toBeFalsy();
+
+    const { runAutonomousRestitutionAfterTerminal } = await import(
+      "@/domains/execution/cursor-autonomous-restitution"
+    );
+    await runAutonomousRestitutionAfterTerminal({
+      pilotId: seed.pilotId,
+      projectId: seed.projectId,
+      attemptId: prep.attemptId,
+      attachNoraCognitive: false,
+    });
 
     const handoff = (
       await db
@@ -269,10 +287,18 @@ describe("C21 autonomous restitution (SCRIPTED / PostgreSQL)", () => {
     const { runAutonomousRestitutionAfterTerminal } = await import(
       "@/domains/execution/cursor-autonomous-restitution"
     );
+    const first = await runAutonomousRestitutionAfterTerminal({
+      pilotId: seed.pilotId,
+      projectId: seed.projectId,
+      attemptId: prep.attemptId,
+      attachNoraCognitive: false,
+    });
+    expect(first.ran).toBe(true);
     const again = await runAutonomousRestitutionAfterTerminal({
       pilotId: seed.pilotId,
       projectId: seed.projectId,
       attemptId: prep.attemptId,
+      attachNoraCognitive: false,
     });
     expect(again.ran).toBe(false);
 

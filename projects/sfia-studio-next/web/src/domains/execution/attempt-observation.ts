@@ -3,7 +3,7 @@
  * A tick, a heartbeat, or an unqualified delta is not a business activity.
  */
 
-import type { CursorLiveProjection } from "./types";
+import type { CursorLiveProjection, RestitutionObjectState, TripleRestitution } from "./types";
 
 export type AttemptObservation = {
   key: string;
@@ -98,7 +98,48 @@ export function mergeAttemptProjection(
     restitutionHandoffId: patch.restitutionHandoffId ?? previous.restitutionHandoffId,
     restitutionQualificationId:
       patch.restitutionQualificationId ?? previous.restitutionQualificationId,
+    restitutionCollectionMode:
+      patch.restitutionCollectionMode ?? previous.restitutionCollectionMode,
+    sdkOriginalReport: previous.sdkOriginalReport ?? patch.sdkOriginalReport,
+    tripleRestitution: mergeTripleRestitution(previous.tripleRestitution, patch.tripleRestitution),
     observations: boundObservations(observations),
+  };
+}
+
+const STRONG_AVAILABILITY = new Set([
+  "received",
+  "accessible",
+  "publication_observed",
+  "rejected",
+  "incoherent",
+  "format_incomplete",
+]);
+
+function mergeObjectState(
+  previous: RestitutionObjectState,
+  patch: RestitutionObjectState,
+): RestitutionObjectState {
+  if (STRONG_AVAILABILITY.has(previous.availability) && !STRONG_AVAILABILITY.has(patch.availability)) {
+    return previous;
+  }
+  return { ...previous, ...patch };
+}
+
+function mergeTripleRestitution(
+  previous: TripleRestitution | null | undefined,
+  patch: TripleRestitution | null | undefined,
+): TripleRestitution | null | undefined {
+  if (!patch) return previous;
+  if (!previous) return patch;
+  return {
+    ...previous,
+    ...patch,
+    sdk: mergeObjectState(previous.sdk, patch.sdk),
+    handoff: mergeObjectState(previous.handoff, patch.handoff),
+    productions: mergeObjectState(previous.productions, patch.productions),
+    handoffMarkdown: previous.handoffMarkdown ?? patch.handoffMarkdown,
+    manifestText: previous.manifestText ?? patch.manifestText,
+    productionRefs: previous.productionRefs?.length ? previous.productionRefs : patch.productionRefs,
   };
 }
 

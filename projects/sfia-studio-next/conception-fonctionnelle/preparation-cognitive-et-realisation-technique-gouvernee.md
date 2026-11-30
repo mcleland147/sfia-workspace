@@ -803,3 +803,9 @@ Le Pilote inspecte le contrat, confirme Oui, et Studio transmet ce contrat. Le t
 **Constat de construction du 30 novembre 2026, sur la branche produit.**
 
 Le Pilote retrouve la tentative après avoir quitté l'écran. Studio continue d'observer sans le navigateur. L'état affiché distingue l'autorisation, la transmission, la prise en charge, l'indisponibilité de l'observation, l'arrêt demandé et l'arrêt confirmé. Une fin de run n'est pas une conformité. Une demande d'arrêt est enregistrée avant l'appel, et elle n'efface pas les faits déjà acquis. Réconcilier ne renvoie pas le contrat. Si l'arrêt est enregistré avant que l'appel fournisseur soit engagé, cet appel n'a pas lieu. Une observation réussie rafraîchit la date de dernière observation. Une fin déjà observée n'est pas réécrite par un arrêt tardif.
+
+## 19.12. Complément C4 — trois restitutions consultables
+
+**Constat de construction du 30 novembre 2026, sur la branche produit.**
+
+Après une fin, un arrêt confirmé ou un échec établi, Studio conserve le retour SDK original et son empreinte. Il lit le Review Handoff et les productions au commit indiqué, dans le dépôt autorisé, sans prendre le contenu courant d'une branche. Un objet manquant ne fait pas disparaître les autres. Actualiser la collecte relit les pièces manquantes. Elle ne renvoie pas le contrat, ne publie pas et ne déclenche ni qualification D8 ni avis Nora. Trois objets disponibles ne signifient pas que la réalisation est conforme.

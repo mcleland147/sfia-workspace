@@ -683,6 +683,14 @@ class ScriptedGitHubProvider implements GitHubProvider {
     const sha = /^[0-9a-f]{40}$/i.test(ref)
       ? ref.toLowerCase()
       : (s.branches[ref.replace(/^refs\/heads\//, "")] ?? s.branches.main ?? "a".repeat(40));
+    if (/^[0-9a-f]{40}$/i.test(ref)) {
+      const knownBranch = Object.values(s.branches).some((value) => value.toLowerCase() === sha);
+      const knownRef = Object.values(s.refs).some((value) => String(value).toLowerCase() === sha);
+      const knownFile = Object.keys(s.files).some((key) => key.toLowerCase().endsWith(`@${sha}`));
+      if (!knownBranch && !knownRef && !knownFile) {
+        throw Object.assign(new Error("COMMIT_NOT_FOUND"), { code: "NOT_FOUND" });
+      }
+    }
     const paths = Object.keys(s.files);
     const files = paths.slice(0, 40).map((filename) => ({
       filename,
@@ -827,6 +835,24 @@ export function scriptedSetPrMarker(
 }
 
 /** Test helper: seed distinct file content in a specific repo. */
+/** Test fixture: several files at one immutable commit. Does not count as a product mutation. */
+export function scriptedPutTree(
+  pilotId: string,
+  fullName: string,
+  branch: string,
+  files: Record<string, string>,
+) {
+  const s = repoStore(pilotId, fullName);
+  const current = s.branches[branch] ?? s.branches.main;
+  const commitSha = sha(`${current}:${JSON.stringify(files)}`);
+  s.branches[branch] = commitSha;
+  s.refs[`refs/heads/${branch}`] = commitSha;
+  for (const [path, content] of Object.entries(files)) {
+    s.files[`${path}@${commitSha}`] = content;
+  }
+  return commitSha;
+}
+
 export function scriptedPutFile(
   pilotId: string,
   fullName: string,

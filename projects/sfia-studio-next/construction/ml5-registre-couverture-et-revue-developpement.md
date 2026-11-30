@@ -661,3 +661,18 @@ Les statuts C3-02, C3-03, C3-04, C3-07 et C3-11 ci-dessus sont ceux du correctif
 | B03 | TENU | transaction `FOR UPDATE` | fin naturelle concurrente, observation tardive, snapshot tardif | — | — |
 | B04 | TENU | observations de transmission, prise en charge, activité, fin ; `observationFreshAt` | fraîcheur rétablie ; faits déterminants conservés | Blocage seulement s'il est déclaré par la fixture. | — |
 | B05 | TENU | superviseur réel et adaptateur SCRIPTED | 801 ticks, backoff, récupération, fin | Horloge contrôlée, pas 40 minutes murales. | — |
+
+## 15. C4 — triple restitution, 30 novembre 2026
+
+Les 99 exigences ML5 ne sont pas requalifiées. T-07 et T-08 ne deviennent pas un dossier D8. A4.14 est un raccordement disponible, sans qualification nouvelle.
+
+| Exigence | Statut | Propriétaire | Preuve | Réserve | Sortie |
+|---|---|---|---|---|---|
+| C4-01 à C4-04 | TENU | `restitution-format`, `sdkOriginalReport` | JSON v1, prose refusée, empreinte, secret non exposé | Le SDK LIVE n'a pas produit de JSON natif. | C5 |
+| C4-05 à C4-08 | TENU | `collectTripleRestitution`, lectures D9 | handoff au commit, productions au workSha, dépôt non autorisé refusé | Comparaison sans hunks. Run scripté non restauré après perte du processus. | C5 |
+| C4-09 à C4-13 | TENU | états indépendants, claim et fusion verrouillée | partiel, reprise, owner expiré, REAL refusé | Pas de nouvelle table. Unicité du handoff conservée. | — |
+| C4-14 | TENU | fin observée appelle la collecte seule | aucune qualification après dispatch C4 | Le pipeline D8 historique reste explicite. | Lot 3 |
+| C4-15 | PARTIEL | trois lignes sur la surface existante | libellés et rapport original | Comparaison graphique en RECETTE. | RECETTE |
+| C4-16 | TENU | chaîne SCRIPTED C1–C4 | Oui, transmission, fin, trois objets | Préconditions C3 et C5 inchangées. Pas de GO C5. | C5 |
+| A4.1 à A4.13 | TENU pour la réception SCRIPTED | mêmes propriétaires | tests C4 | Pas une preuve REAL. | C5 |
+| A4.14 | RACCORDÉ | fonction historique conservée, non déclenchée | C21 explicite sans avis LIVE | Qualification D8 et analyse Nora non construites ici. | Lots 3 et 4 |

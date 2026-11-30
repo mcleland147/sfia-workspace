@@ -28,6 +28,7 @@ import {
   qualifyCursorRealization,
   type CriterionEvaluation,
 } from "@/domains/proofs/cursor-qualify";
+import { mergeAttemptProjection } from "./attempt-observation";
 import { readConfinedWorkspaceFile } from "@/domains/proofs/d8-path-confine";
 import {
   staticEvaluateContentAgainstCriterion,
@@ -652,20 +653,6 @@ async function observeLocalGitFactsForAttempt(
   }
 }
 
-function sqlRestitutionClaimable() {
-  return sql`(
-    ${effectAttempts.resultJson}::jsonb->>'restitutionPipelineStatus' IS NULL
-    OR ${effectAttempts.resultJson}::jsonb->>'restitutionPipelineStatus' IN ('IDLE', 'PARTIAL', 'FAILED')
-    OR (
-      ${effectAttempts.resultJson}::jsonb->>'restitutionPipelineStatus' IN ('COLLECTING', 'QUALIFYING', 'NORA')
-      AND (
-        NULLIF(${effectAttempts.resultJson}::jsonb->>'restitutionLeaseExpiresAt', '') IS NULL
-        OR (${effectAttempts.resultJson}::jsonb->>'restitutionLeaseExpiresAt')::timestamptz <= now()
-      )
-    )
-  )`;
-}
-
 /** Exported for C24 fencing proofs — reclaim after lease expiry. */
 export async function claimRestitutionPipelineAtomic(input: {
   attemptId: string;
@@ -693,46 +680,50 @@ export async function claimRestitutionPipelineAtomic(input: {
   const ownerToken = mintOwnerToken();
   const startedAt = new Date().toISOString();
   const leaseExpiresAt = new Date(Date.now() + RESTITUTION_LEASE_MS).toISOString();
-  const prevVersion = prev.restitutionVersion ?? 0;
-  const nextVersion = prevVersion + 1;
-  const next: LiveWithRestitution = {
-    ...prev,
-    restitutionPipelineStatus: "COLLECTING",
-    restitutionOwnerToken: ownerToken,
-    restitutionStartedAt: startedAt,
-    restitutionLeaseExpiresAt: leaseExpiresAt,
-    restitutionVersion: nextVersion,
-  };
-
-  // CAS on restitutionVersion — concurrent claimants: at most one wins.
-  const updated = await db
-    .update(effectAttempts)
-    .set({
-      resultJson: JSON.stringify(next),
-      updatedAt: new Date(),
-    })
-    .where(
-      and(
-        eq(effectAttempts.id, input.attemptId),
-        sqlRestitutionClaimable(),
-        sql`COALESCE((${effectAttempts.resultJson}::jsonb->>'restitutionVersion')::int, 0) = ${prevVersion}`,
-      ),
-    )
-    .returning({ id: effectAttempts.id, resultJson: effectAttempts.resultJson });
-
-  if (!updated[0]) {
-    return {
-      claimed: false,
-      live: parseLive(current.resultJson),
-      ownerToken: null,
-      version: null,
+  return db.transaction(async (tx) => {
+    const locked = (
+      await tx
+        .select({ resultJson: effectAttempts.resultJson })
+        .from(effectAttempts)
+        .where(eq(effectAttempts.id, input.attemptId))
+        .for("update")
+        .limit(1)
+    )[0];
+    if (!locked) return { claimed: false, live: {}, ownerToken: null, version: null };
+    const prev = parseLive(locked.resultJson);
+    const status = prev.restitutionPipelineStatus;
+    const leaseOpen =
+      Boolean(prev.restitutionLeaseExpiresAt) &&
+      new Date(prev.restitutionLeaseExpiresAt as string).getTime() > Date.now();
+    const busy =
+      (status === "COLLECTING" || status === "QUALIFYING" || status === "NORA") && leaseOpen;
+    if (status === "COMPLETE" || busy) {
+      return { claimed: false, live: prev, ownerToken: null, version: null };
+    }
+    const prevVersion = prev.restitutionVersion ?? 0;
+    const nextVersion = prevVersion + 1;
+    const next = {
+      ...mergeAttemptProjection(prev, {
+        restitutionPipelineStatus: "COLLECTING",
+      }),
+      restitutionOwnerToken: ownerToken,
+      restitutionStartedAt: startedAt,
+      restitutionLeaseExpiresAt: leaseExpiresAt,
+      restitutionVersion: nextVersion,
     };
-  }
-  const live = parseLive(updated[0].resultJson);
-  if (live.restitutionOwnerToken !== ownerToken) {
-    return { claimed: false, live, ownerToken: null, version: null };
-  }
-  return { claimed: true, live, ownerToken, version: nextVersion };
+    const updated = await tx
+      .update(effectAttempts)
+      .set({ resultJson: JSON.stringify(next), updatedAt: new Date() })
+      .where(
+        and(
+          eq(effectAttempts.id, input.attemptId),
+          sql`COALESCE((${effectAttempts.resultJson}::jsonb->>'restitutionVersion')::int, 0) = ${prevVersion}`,
+        ),
+      )
+      .returning({ id: effectAttempts.id, resultJson: effectAttempts.resultJson });
+    if (!updated[0]) return { claimed: false, live: prev, ownerToken: null, version: null };
+    return { claimed: true, live: parseLive(updated[0].resultJson), ownerToken, version: nextVersion };
+  });
 }
 
 /** Exported for C24 fencing proofs — expired owner must not renew via write. */
@@ -742,35 +733,47 @@ export async function persistPipelineOwned(input: {
   expectedVersion: number;
   live: LiveWithRestitution;
 }): Promise<boolean> {
-  const payload: LiveWithRestitution = {
-    ...input.live,
-    restitutionOwnerToken: input.ownerToken,
-    restitutionVersion: input.expectedVersion,
-    restitutionLeaseExpiresAt: new Date(
-      Date.now() + RESTITUTION_LEASE_MS,
-    ).toISOString(),
-  };
-  // C24 — owner + version + lease required and still valid.
-  // Absent lease does NOT establish authority (refuse NULL / empty).
-  const updated = await db
-    .update(effectAttempts)
-    .set({
-      resultJson: JSON.stringify(payload),
-      updatedAt: new Date(),
-    })
-    .where(
-      and(
-        eq(effectAttempts.id, input.attemptId),
-        sql`${effectAttempts.resultJson}::jsonb->>'restitutionOwnerToken' = ${input.ownerToken}`,
-        sql`COALESCE((${effectAttempts.resultJson}::jsonb->>'restitutionVersion')::int, 0) = ${input.expectedVersion}`,
-        sql`(
-          NULLIF(${effectAttempts.resultJson}::jsonb->>'restitutionLeaseExpiresAt', '') IS NOT NULL
-          AND (${effectAttempts.resultJson}::jsonb->>'restitutionLeaseExpiresAt')::timestamptz > now()
-        )`,
-      ),
-    )
-    .returning({ id: effectAttempts.id });
-  return Boolean(updated[0]);
+  const leaseExpiresAt = new Date(Date.now() + RESTITUTION_LEASE_MS).toISOString();
+  return db.transaction(async (tx) => {
+    const locked = (
+      await tx
+        .select({ resultJson: effectAttempts.resultJson })
+        .from(effectAttempts)
+        .where(eq(effectAttempts.id, input.attemptId))
+        .for("update")
+        .limit(1)
+    )[0];
+    if (!locked) return false;
+    const fresh = parseLive(locked.resultJson);
+    const leaseOpen =
+      Boolean(fresh.restitutionLeaseExpiresAt) &&
+      new Date(fresh.restitutionLeaseExpiresAt as string).getTime() > Date.now();
+    if (
+      fresh.restitutionOwnerToken !== input.ownerToken ||
+      (fresh.restitutionVersion ?? 0) !== input.expectedVersion ||
+      !leaseOpen
+    ) {
+      return false;
+    }
+    const payload = {
+      ...mergeAttemptProjection(fresh, input.live),
+      restitutionOwnerToken: input.ownerToken,
+      restitutionVersion: input.expectedVersion,
+      restitutionLeaseExpiresAt: leaseExpiresAt,
+    };
+    const updated = await tx
+      .update(effectAttempts)
+      .set({ resultJson: JSON.stringify(payload), updatedAt: new Date() })
+      .where(
+        and(
+          eq(effectAttempts.id, input.attemptId),
+          sql`${effectAttempts.resultJson}::jsonb->>'restitutionOwnerToken' = ${input.ownerToken}`,
+          sql`COALESCE((${effectAttempts.resultJson}::jsonb->>'restitutionVersion')::int, 0) = ${input.expectedVersion}`,
+        ),
+      )
+      .returning({ id: effectAttempts.id });
+    return Boolean(updated[0]);
+  });
 }
 
 /**
@@ -1635,17 +1638,12 @@ export async function resumeIncompleteRestitutions(): Promise<{
       continue;
     }
     if (
-      st === "COLLECTING" ||
       st === "QUALIFYING" ||
       st === "NORA" ||
-      st === "PARTIAL" ||
-      st === "FAILED" ||
-      st == null ||
-      st === "IDLE" ||
-      live.reportStatus === "EXPECTED"
+      live.restitutionQualificationId
     ) {
       try {
-        // Boot resume: collect/qualify without LIVE Nora storms (criteria+avis).
+        // Historical dossiers already in qualification stay on that explicit path.
         const r = await runAutonomousRestitutionAfterTerminal({
           pilotId: row.pilotId,
           projectId: row.projectId,
@@ -1664,6 +1662,21 @@ export async function resumeIncompleteRestitutions(): Promise<{
         }
       } catch {
         /* boot resume must not crash */
+      }
+    } else {
+      try {
+        const { collectTripleRestitution } = await import("./triple-restitution");
+        const collected = await collectTripleRestitution({
+          pilotId: row.pilotId,
+          projectId: row.projectId,
+          attemptId: row.id,
+        });
+        if (collected.ran) {
+          resumed += 1;
+          attemptIds.push(row.id);
+        }
+      } catch {
+        /* collection resume must not crash or qualify */
       }
     }
   }

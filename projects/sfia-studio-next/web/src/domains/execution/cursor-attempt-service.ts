@@ -14,6 +14,7 @@ import {
 import { isClaimActive, readClaim } from "./claim-lease";
 import { continuityTestHooks } from "./realization-continuity";
 import { mergeAttemptProjection, type AttemptObservation } from "./attempt-observation";
+import { sdkOriginalFromAdapterText } from "./triple-restitution";
 import { instructionFingerprint, transmissionFingerprint } from "./technical-contract-fingerprint";
 import { projectCursorTransmission, projectIntegralContract, technicalContractFromRow } from "./technical-contract";
 import { resolveCursorWorkspace } from "./workspace-resolver";
@@ -1306,6 +1307,13 @@ export async function dispatchCursorExecution(input: {
     throw e;
   }
 
+  const sdkOriginal = sdkOriginalFromAdapterText({
+    text: dispatched.resultText,
+    attemptId: row.id,
+    mode: "SCRIPTED",
+    agentId: dispatched.agentId,
+    runId: dispatched.runId,
+  });
   const nextLive: CursorLiveProjection = {
     sendRequestedAt: dispatched.sendRequestedAt ?? sendRequestedAt,
     ackReceivedAt: dispatched.ackReceivedAt,
@@ -1315,7 +1323,8 @@ export async function dispatchCursorExecution(input: {
     lastActivitySummary: dispatched.lastActivitySummary,
     terminalStatus: dispatched.terminalStatus,
     reportStatus: "EXPECTED",
-    reportMarkdown: dispatched.resultText ?? null,
+    reportMarkdown: sdkOriginal?.secretRestricted ? null : dispatched.resultText ?? null,
+    sdkOriginalReport: sdkOriginal,
     transmissionText,
     transmissionFingerprint: transmissionFp,
     limits: dispatched.limits,
@@ -1394,18 +1403,14 @@ export async function dispatchCursorExecution(input: {
   // C21 — if send already terminal (SCRIPTED finish / LIVE wait), collect autonomously.
   if (terminal) {
     try {
-      const { runAutonomousRestitutionAfterTerminal } = await import(
-        "./cursor-autonomous-restitution"
-      );
-      await runAutonomousRestitutionAfterTerminal({
+      const { collectTripleRestitution } = await import("./triple-restitution");
+      await collectTripleRestitution({
         pilotId: input.pilotId,
         projectId: input.projectId,
         attemptId: row.id,
-        attachNoraCognitive:
-          (process.env.SFIA_AUTONOMOUS_NORA_AVIS || "").trim() === "1",
       });
     } catch {
-      /* restitution must not fail dispatch ACK path */
+      /* collection must not fail the observed terminal */
     }
   }
 
@@ -1581,6 +1586,18 @@ export async function requestStopCursorExecution(input: {
       .where(eq(effectAttempts.id, row.id));
     return { status: nextStatus, live: next, confirmed, natural: false };
   });
+  if (stored.confirmed) {
+    try {
+      const { collectTripleRestitution } = await import("./triple-restitution");
+      await collectTripleRestitution({
+        pilotId: input.pilotId,
+        projectId: input.projectId,
+        attemptId: row.id,
+      });
+    } catch {
+      /* collection must not hide the confirmed stop */
+    }
+  }
   if (stored.natural) {
     return {
       attemptId: row.id,
@@ -1723,6 +1740,15 @@ export async function reconcileCursorExecution(input: {
           resultJson: JSON.stringify({
             ...nextLive,
             reportMarkdown: advanced.resultText,
+            sdkOriginalReport:
+              nextLive.sdkOriginalReport ??
+              sdkOriginalFromAdapterText({
+                text: advanced.resultText,
+                attemptId: row.id,
+                mode: "SCRIPTED",
+                agentId: nextLive.agentId,
+                runId: nextLive.runId,
+              }),
           }),
           status: "COMPLETED",
           release: true,
@@ -1733,24 +1759,29 @@ export async function reconcileCursorExecution(input: {
           {
             ...nextLive,
             reportMarkdown: advanced.resultText,
+            sdkOriginalReport:
+              nextLive.sdkOriginalReport ??
+              sdkOriginalFromAdapterText({
+                text: advanced.resultText,
+                attemptId: row.id,
+                mode: "SCRIPTED",
+                agentId: nextLive.agentId,
+                runId: nextLive.runId,
+              }),
           },
           { status: "COMPLETED" },
         );
       }
       // C21 — autonomous restitution (handoff→D8→Nora) without manual intermediate POSTs.
       try {
-        const { runAutonomousRestitutionAfterTerminal } = await import(
-          "./cursor-autonomous-restitution"
-        );
-        await runAutonomousRestitutionAfterTerminal({
+        const { collectTripleRestitution } = await import("./triple-restitution");
+        await collectTripleRestitution({
           pilotId: input.pilotId,
           projectId: input.projectId,
           attemptId: row.id,
-          attachNoraCognitive:
-            (process.env.SFIA_AUTONOMOUS_NORA_AVIS || "").trim() === "1",
         });
       } catch {
-        /* restitution must not break reconcile; supervisor will retry */
+        /* collection must not break reconcile */
       }
       return {
         attemptId: row.id,
@@ -1832,18 +1863,14 @@ export async function reconcileCursorExecution(input: {
       }
       // C21 — autonomous restitution after LIVE terminal.
       try {
-        const { runAutonomousRestitutionAfterTerminal } = await import(
-          "./cursor-autonomous-restitution"
-        );
-        await runAutonomousRestitutionAfterTerminal({
+        const { collectTripleRestitution } = await import("./triple-restitution");
+        await collectTripleRestitution({
           pilotId: input.pilotId,
           projectId: input.projectId,
           attemptId: row.id,
-          attachNoraCognitive:
-            (process.env.SFIA_AUTONOMOUS_NORA_AVIS || "").trim() === "1",
         });
       } catch {
-        /* restitution must not break reconcile */
+        /* collection must not break reconcile */
       }
       return {
         attemptId: row.id,

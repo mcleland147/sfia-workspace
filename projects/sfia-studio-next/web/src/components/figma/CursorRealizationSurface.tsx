@@ -56,6 +56,35 @@ type AttemptRow = {
       observedAt?: string;
       mode?: string;
     }>;
+    sdkOriginalReport?: {
+      originalText?: string | null;
+      contentFingerprint?: string;
+      receivedAt?: string;
+      parseStatus?: string;
+      parseErrors?: string[];
+      secretRestricted?: boolean;
+      mode?: string;
+    } | null;
+    tripleRestitution?: {
+      sdk: { availability: string; reason?: string | null; provenance?: string };
+      handoff: {
+        availability: string;
+        reason?: string | null;
+        commitSha?: string | null;
+        path?: string | null;
+        repository?: string | null;
+        provenance?: string;
+      };
+      productions: {
+        availability: string;
+        reason?: string | null;
+        commitSha?: string | null;
+        repository?: string | null;
+        bounded?: boolean;
+        provenance?: string;
+      };
+      handoffMarkdown?: string | null;
+    } | null;
   };
   plan: {
     contractId: string;
@@ -94,6 +123,24 @@ type ContractRow = {
   supersedesContractId?: string | null;
   createdAt?: string;
 };
+
+function restitutionAvailabilityLabel(value: string | undefined): string {
+  const labels: Record<string, string> = {
+    expected: "attendu",
+    not_received: "non reçu",
+    received: "reçu",
+    format_incomplete: "format incomplet",
+    not_observed: "non observé",
+    accessible: "accessible",
+    inaccessible: "inaccessible",
+    publication_declared: "publication déclarée",
+    publication_observed: "publication distante observée",
+    incoherent: "incohérent",
+    rejected: "rejeté",
+    collecting: "collecte en cours",
+  };
+  return labels[value ?? ""] ?? "non reçu";
+}
 
 export function CursorRealizationSurface(props: {
   projectId: string;
@@ -586,6 +633,19 @@ export function CursorRealizationSurface(props: {
       await fetch(`/api/projects/${props.projectId}/realization/attempts/${attemptId}/stop`, {
         method: "POST",
       });
+      await reload();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function refreshCollection(attemptId: string) {
+    setBusy(true);
+    try {
+      await fetch(
+        `/api/projects/${props.projectId}/realization/attempts/${attemptId}/restitution`,
+        { method: "POST" },
+      );
       await reload();
     } finally {
       setBusy(false);
@@ -1390,6 +1450,30 @@ export function CursorRealizationSurface(props: {
                           {item.mode ? ` · ${item.mode}` : ""}
                         </li>
                       ))}
+                      <li data-testid="restitution-sdk">
+                        Rapport SDK · {restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.sdk.availability)}
+                        {focusAttempt.live.tripleRestitution?.sdk.reason
+                          ? ` · ${focusAttempt.live.tripleRestitution.sdk.reason}`
+                          : ""}
+                      </li>
+                      <li data-testid="restitution-handoff">
+                        Review Handoff Git · {restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.handoff.availability)}
+                        {focusAttempt.live.tripleRestitution?.handoff.commitSha
+                          ? ` · ${focusAttempt.live.tripleRestitution.handoff.commitSha.slice(0, 12)}`
+                          : ""}
+                        {focusAttempt.live.tripleRestitution?.handoff.path
+                          ? ` · ${focusAttempt.live.tripleRestitution.handoff.path}`
+                          : ""}
+                      </li>
+                      <li data-testid="restitution-productions">
+                        Productions Git · {restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.productions.availability)}
+                        {focusAttempt.live.tripleRestitution?.productions.commitSha
+                          ? ` · ${focusAttempt.live.tripleRestitution.productions.commitSha.slice(0, 12)}`
+                          : ""}
+                        {focusAttempt.live.tripleRestitution?.productions.bounded
+                          ? " · comparaison bornée"
+                          : ""}
+                      </li>
                       <li>
                         Dernière activité :{" "}
                         {attemptActivityLabel(
@@ -1405,6 +1489,26 @@ export function CursorRealizationSurface(props: {
                         <li key={l}>{l}</li>
                       ))}
                     </ul>
+                    {focusAttempt.live.sdkOriginalReport?.originalText ? (
+                      <details data-testid="sdk-original-report">
+                        <summary>Rapport SDK original</summary>
+                        <pre>{focusAttempt.live.sdkOriginalReport.originalText}</pre>
+                      </details>
+                    ) : null}
+                    {focusAttempt.live.tripleRestitution?.handoffMarkdown ? (
+                      <details data-testid="git-handoff-report">
+                        <summary>Review Handoff lu au commit</summary>
+                        <pre>{focusAttempt.live.tripleRestitution.handoffMarkdown}</pre>
+                      </details>
+                    ) : null}
+                    <button
+                      type="button"
+                      className="btn secondary"
+                      data-testid={`attempt-refresh-collection-${focusAttempt.attemptId}`}
+                      onClick={() => void refreshCollection(focusAttempt.attemptId)}
+                    >
+                      Actualiser la collecte
+                    </button>
                   </div>
                 ) : (
                   <section className="fig-exec-situation" data-testid="execution-tentatives">

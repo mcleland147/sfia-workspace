@@ -249,6 +249,7 @@ export function __resetScriptedCursorRunsForTests(): void {
   scriptedRuns.clear();
   scriptedTransmissions.clear();
   scriptedObserveFaultsLeft = null;
+  scriptedResultFactory = null;
 }
 
 function scriptedHoldCount(): number {
@@ -357,6 +358,20 @@ export function advanceScriptedRunToFinished(attemptId: string): {
   };
 }
 
+type ScriptedResultFactory = (input: {
+  attemptId: string;
+  instructionFingerprint: string;
+  runId: string;
+  agentId: string;
+}) => string;
+
+let scriptedResultFactory: ScriptedResultFactory | null = null;
+
+/** Test fixture. The product path keeps buildScriptedReport when this is unset. */
+export function __setScriptedResultFactoryForTests(next: ScriptedResultFactory | null): void {
+  scriptedResultFactory = next;
+}
+
 function buildScriptedReport(
   attemptId: string,
   instructionFingerprint: string,
@@ -424,13 +439,23 @@ export async function dispatchCursorRun(
     }
     const agentId = `scripted-agent-${input.attemptId}`;
     const runId = `scripted-run-${input.attemptId}`;
-    const resultText = buildScriptedReport(input.attemptId, input.instructionFingerprint);
+    const resultText = scriptedResultFactory
+      ? scriptedResultFactory({
+          attemptId: input.attemptId,
+          instructionFingerprint: input.instructionFingerprint,
+          runId,
+          agentId,
+        })
+      : buildScriptedReport(input.attemptId, input.instructionFingerprint);
+    const terminalOverride = (process.env.SFIA_CURSOR_SCRIPTED_TERMINAL || "").trim();
+    const scriptedTerminal =
+      terminalOverride === "error" || terminalOverride === "cancelled" ? terminalOverride : "finished";
     const phased =
       isScriptedPhasedMode() || input.waitForTerminal === false;
     scriptedRuns.set(input.idempotencyKey, {
       agentId,
       runId,
-      status: phased ? "running" : "finished",
+      status: phased ? "running" : scriptedTerminal,
       instructionFingerprint: input.instructionFingerprint,
       resultText,
       observationsLeft: phased ? scriptedHoldCount() : 0,
@@ -467,8 +492,8 @@ export async function dispatchCursorRun(
       runObservedAt: sendRequestedAt,
       agentId,
       runId,
-      terminalStatus: "finished",
-      lastActivitySummary: "SCRIPTED_FINISHED",
+        terminalStatus: scriptedTerminal,
+        lastActivitySummary: scriptedTerminal === "finished" ? "SCRIPTED_FINISHED" : "SCRIPTED_TERMINAL",
       resultText,
       limits: ["SCRIPTED_MODE", "NO_REAL_SIDE_EFFECT"],
     };
