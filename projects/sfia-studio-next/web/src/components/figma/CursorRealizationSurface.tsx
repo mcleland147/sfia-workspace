@@ -977,8 +977,8 @@ export function CursorRealizationSurface(props: {
             productionsReason: triple?.productions.reason,
             interpretation: triple?.interpretation?.conformance === "normalized" ? "variante normalisée" : null,
             reportReceivedAt: followedAttempt.live.sdkOriginalReport?.receivedAt ?? null,
-            handoffCollectedAt: triple?.handoff.observedAt ?? triple?.collectedAt ?? null,
-            productionsObservedAt: triple?.collectedAt ?? null,
+            handoffCollectedAt: triple?.handoff.observedAt ?? null,
+            productionsObservedAt: null,
           }}
           observations={observations}
           restitutions={[

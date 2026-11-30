@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
-import { observedDuration, projectRealizationFollowup, realizationDuration } from "@/components/figma/realization-followup";
+import { observedDuration, projectFollowupEvents, projectRealizationFollowup, realizationDuration } from "@/components/figma/realization-followup";
 import { validateSdkReportText, readHandoffIdentity } from "@/domains/execution/restitution-format";
 import { VALID_SDK_REPORT_EXAMPLE } from "@/domains/execution/restitution-format";
 
@@ -66,6 +66,12 @@ describe("realization follow-up projection", () => {
     expect(observedDuration(null, "2026-11-30T17:10:00Z")).toBeNull();
     expect(observedDuration("2026-11-30T17:00:00Z", "2026-11-30T17:05:00Z")).toBe("5 min");
     expect(realizationDuration({ runObservedAt: "2026-11-30T17:00:00Z" })).toBeNull();
+    const events = projectFollowupEvents({
+      status: "COMPLETED",
+      terminalStatus: "finished",
+      observations: [{ kind: "failure", summary: "Ancien refus", observedAt: "2026-11-30T16:00:00Z" }],
+    });
+    expect(events.some((item) => item.summary.startsWith("Fin du run"))).toBe(true);
   });
 });
 

@@ -305,14 +305,21 @@ export function projectFollowupEvents(input: FollowupSource): FollowupEvent[] {
     source: item.source ?? "Studio",
     summary: item.summary,
   }));
-  const hasEnd = (input.observations ?? []).some((item) => item.kind === "natural_end" || item.kind === "failure");
-  if ((input.terminalStatus === "finished" || input.terminalStatus === "error") && !hasEnd) {
+  const hasNaturalEnd = (input.observations ?? []).some((item) => item.kind === "natural_end");
+  const finishedNow = input.terminalStatus === "finished" || input.status === "COMPLETED";
+  if (finishedNow && !hasNaturalEnd) {
     events.push({
       at: input.terminalObservedAt ?? null,
       source: "Studio",
       summary: input.terminalObservedAt
         ? "Fin du run enregistrée."
         : "Fin du run enregistrée. Son instant exact n'est pas horodaté.",
+    });
+  } else if (input.terminalStatus === "error" && !(input.observations ?? []).some((item) => item.kind === "failure")) {
+    events.push({
+      at: input.terminalObservedAt ?? null,
+      source: "Studio",
+      summary: "Échec du run enregistré. Son instant exact n'est pas horodaté.",
     });
   }
   if (input.reportReceivedAt) {
