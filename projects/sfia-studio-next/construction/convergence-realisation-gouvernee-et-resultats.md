@@ -5,9 +5,9 @@
 | Champ | Valeur |
 |---|---|
 | Date | 30 novembre 2026 (conception initiale : 29 novembre) |
-| Version | v0.6 |
+| Version | v0.7 |
 | Nature | Cadrage opérationnel de convergence et trajectoire de construction |
-| Statut | DOCUMENTED / CANDIDATE — lot 1 construit en DEV avec réserves, convergence UX validée par Morris ; lot 2 ouvert en conception, GO de construction distinct requis |
+| Statut | DOCUMENTED / CANDIDATE — lot 1 construit en DEV avec réserves, UX validée ; lot 2 axes 1–3 validés en contenu par Morris, axes 4–5 à instruire, GO de construction distinct requis |
 | Jalon | R5 — ML5 — Livraison 2 |
 | Autorité | Morris |
 | Main observé | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
@@ -18,6 +18,7 @@
 | Base de consolidation v0.4 | `bd5420ef65dbc4bf53421f16fa6d9df2a2158dd7` — même branche documentaire |
 | Base de consolidation v0.5 | `4846e511b22989071ec37edf512fb85cfc1376e2` — même branche documentaire |
 | Base de consolidation v0.6 | `7e59f3271b40cc17f84d455d4ff49849f11d6773` — même branche documentaire |
+| Base de consolidation v0.7 | `022e7a50bc29a70634e3a20e955e206efbd2318b` — même branche documentaire |
 | Environnement local | NON OBSERVÉ |
 | Versioning produit | NO RELEASE — STABLE NOT AVAILABLE — NOT ADOPTED |
 
@@ -32,6 +33,8 @@ Il constitue une proposition de convergence opérationnelle. Il ne remplace pas 
 ---
 
 **Consolidation v0.6 — 30 novembre 2026.** Morris valide le rendu DEV final du lot 1 et autorise le passage à la conception du lot 2. Il confirme que l'administration de Cursor lui appartient (configuration, MCP, authentification, accès et droits Git, modèles et outillage). Studio automatise les échanges et gouverne la réalisation ; il ne devient pas un administrateur de Cursor. Morris valide les quatre axes de conception du lot 2 (§5.9) et autorise explicitement la mise à jour de ce document et du suivi ML5 sur la branche documentaire existante. Cette consolidation D2 en contenu validé ne vaut ni acceptation intégrale du lot 1, ni GO de construction lot 2, ni effet LIVE, ni modification du runtime, ni PR, merge, CI ou promotion.
+
+**Consolidation v0.7 — 30 novembre 2026.** Morris valide les arbitrages détaillés des axes 1 (transmission), 2 (lancement) et 3 (supervision), demande un cinquième axe dédié à la convergence UX/UI des tentatives et précise que Cursor remonte tout blocage constaté, sans catalogue limitatif. Morris autorise la consolidation directe de ces contenus et du suivi ML5 sur la même branche documentaire. Les axes 4 et 5 restent à instruire ; aucun GO de construction, publication produit, LIVE, PR, CI, merge ou promotion.
 
 ## 1. Contexte et justification
 
@@ -550,8 +553,78 @@ Référentiel : CA-04 à CA-06, CA-09, CA-10, T-02 à T-06, T-08 et exigences as
 | 2 — Lancement | Après décision applicable, déclencher automatiquement Cursor sur la tentative exacte ; mode, identité, workspace et autorité applicative cohérents ; aucun copier-coller ni nouvel acte implicite. |
 | 3 — Supervision | Restituer les observations SDK réellement disponibles, suivre sans navigateur, distinguer demande/ACK/activité/terminal, gérer STOP, état inconnu et réconciliation sans renvoi aveugle. |
 | 4 — Fin de réalisation | Récupérer automatiquement le retour technique et le rapport disponible, liés à la tentative/version exacte ; fournir la frontière exploitable par la collecte et qualification du lot 3. |
+| 5 — Convergence UX/UI des tentatives | Concevoir les écrans et interactions de suivi après lancement à partir des états et observations réellement disponibles ; préserver les fondations UX du lot 1, inspecter les frames 12.06/12.07 et appliquer F2. Axe demandé par Morris ; conception détaillée à instruire. |
 
-Ces axes sont validés en orientation, pas quatre cycles imposés ni une spécification technique exhaustive. Le nombre de cycles dépend des risques et dépendances. Les propriétaires existants D6/D7 et l'adaptateur SDK sont à capitaliser ; format de transmission, cycle de vie SDK 1.4.2 (version lockfile au candidat de sortie), confinement effectif, concurrence et frontières de restitution restent à instruire. Administration Cursor hors périmètre. Qualification déterministe puis LIVE sous GO spécifique ; aucun GO de build ou LIVE donné par cette consolidation. Lot 3 reste propriétaire du dossier et de D8/D9 ; lot 4 reste propriétaire du retour cognitif.
+Ces cinq axes sont validés en orientation, pas cinq cycles imposés ni une spécification technique exhaustive. Les arbitrages détaillés des axes 1–3 sont validés en contenu ci-dessous ; axes 4–5 à instruire. Le nombre de cycles dépend des risques et dépendances. Les propriétaires existants D6/D7 et l'adaptateur SDK sont à capitaliser ; format de transmission, cycle de vie SDK 1.4.2 (version lockfile au candidat de sortie), confinement effectif, concurrence et frontières de restitution restent à instruire. Administration Cursor hors périmètre. Qualification déterministe puis LIVE sous GO spécifique ; aucun GO de build ou LIVE donné par cette consolidation. Lot 3 reste propriétaire du dossier et de D8/D9 ; lot 4 reste propriétaire du retour cognitif.
+
+---
+
+### 5.10. Axe 1 — Transmission contractuelle intégrale (VALIDATED BY MORRIS, 30/11)
+
+| ID | Arbitrage validé |
+|---|---|
+| A1.1 | Conserver le contrat canonique existant et ses identités ; aucun second contrat. |
+| A1.2 | Capitaliser sur `projectIntegralContract()`, compléter la projection pour couvrir l'intégralité des champs autorisés et la corrélation. |
+| A1.3 | Markdown déterministe transmis directement au SDK ; faisabilité et limites SDK 1.4.2 à qualifier. |
+| A1.4 | Aucune régénération cognitive après autorisation. |
+| A1.5 | Aucun fichier intermédiaire obligatoire. |
+| A1.6 | Empreinte de transmission distincte des empreintes contractuelle et instruction, sur les octets réellement remis à l'adaptateur ; une empreinte calculée ne prouve pas la réception. |
+| A1.7 | Corréler projet/intervention/contrat/version/qualification/autorisation/tentative et retour ; métadonnées techniques déterministes, aucune mission ajoutée après Oui. |
+| A1.8 | Privilégier la persistance existante ; conserver ou pouvoir restituer exactement le contenu transmis, y compris si la projection évolue. Pas de nouvelle table décidée. |
+| A1.9 | Aucune troncature silencieuse ; blocage explicite si une limite de taille ou contradiction empêche la transmission. |
+| A1.10 | Aucun geste supplémentaire après autorisation. |
+
+Le raccordement doit vérifier le corps canonique et les empreintes au point d'effet après claim : la lecture fraîche de qualification ne suffit pas si le contenu envoyé provient d'une lecture antérieure non vérifiée. Le serveur est propriétaire du contenu ; aucun texte choisi par le navigateur. Les engagements, six volets, instruction exacte, restrictions, risques, critères, preuves, mandat Git et restitution attendue sont transmis sans altération de sens. Les secrets étrangers au contrat sont exclus ; les contenus sensibles sont qualifiés avant autorisation, pas omis silencieusement.
+
+**Règle transverse validée :** Cursor signale tout blocage, anomalie ou restriction constatés affectant la réalisation, quelle qu'en soit la nature (Git, MCP, accès, environnement, fonctionnel, technique, fournisseur, etc. : exemples non exhaustifs). Il peut résoudre une difficulté dans son mandat, jamais contourner une restriction ou étendre ses droits. Studio conserve et restitue ce qui est observé, distingue ses propres erreurs de celles de Cursor et les difficultés résolues des blocages persistants. Le Pilote intervient si nécessaire, Nora analyse les conséquences lors du retour prévu. Cette règle traverse transmission, lancement, supervision, retour et UX ; aucun catalogue fermé ni moteur d'administration.
+
+### 5.11. Axe 2 — Lancement automatique Cursor (VALIDATED BY MORRIS, 30/11)
+
+| ID | Arbitrage validé |
+|---|---|
+| A2.1 | Conserver le sas Oui/Non ; fermeture sans décision, Non sans envoi. |
+| A2.2 | Après Oui applicable, déclenchement automatique sans manipulation supplémentaire. |
+| A2.3 | Serveur Studio seul propriétaire du lancement ; navigateur transmet la décision et consulte, pas de rattrapage de lancement dépendant de l'UI. |
+| A2.4 | Réutiliser D6/D7, claim, lease, fencing et contrôles d'applicabilité ; deux entrées Exécuter, même autorité. |
+| A2.5 | Conserver Cursor SDK local ; compatibilité avec l'environnement configuré à prouver. |
+| A2.6 | Pas de couche d'administration Cursor ; réconcilier le préflight MCP historique sans neutraliser les protections applicatives. |
+| A2.7 | Mode autorisé = mode transmis = mode effectif = mode restitué ; divergence bloquante, aucun fallback silencieux. |
+| A2.8 | Unicité de tentative et d'envoi sous mandat, identités exactes conservées. |
+| A2.9 | Remonter tout blocage ; distinguer erreur Studio et retour Cursor. |
+| A2.10 | Aucun renvoi aveugle après effet possible ; reprise avant envoi seulement si absence d'effet établie et mandat toujours applicable. |
+| A2.11 | Présenter automatiquement la tentative après lancement, sans annoncer un succès non observé. |
+| A2.12 | Poursuite indépendante du navigateur. |
+
+Au candidat `50247ab2`, la route authorize appelle déjà dispatch côté serveur mais l'UI conserve un rattrapage AUTHORIZED et un fallback dispatch. L'adaptateur résout encore son mode indépendamment et l'UI a des chemins `simulated: true`. La convergence doit traiter ces écarts, l'autorité au point d'effet et la reprise sûre des autorisations sans envoi. Workspace côté serveur, limites d'isolation SDK à qualifier ; administration des accès et capacités par le Pilote. Aucun nouveau worker, bus, base ou architecture cloud décidé. Fermeture navigateur distincte de perte du processus hébergeant le SDK.
+
+### 5.12. Axe 3 — Supervision de la réalisation (VALIDATED BY MORRIS, 30/11)
+
+| ID | Arbitrage validé |
+|---|---|
+| A3.1 | Observation portée par le serveur ; navigateur lecteur de la projection et initiateur des actes explicites du Pilote. |
+| A3.2 | Réutiliser le superviseur D7 existant, aucun second moteur. |
+| A3.3 | Trois niveaux : situation métier, activité significative, traçabilité technique consultable. |
+| A3.4 | Historique chronologique des événements significatifs, provenance et horodatages ; pas un second Journal projet. |
+| A3.5 | Aucun événement, progression, pourcentage ou état fictif ; données disponibles du SDK uniquement. |
+| A3.6 | Remontée générique des blocages (cf. §5.10), résolution et intervention attendue seulement si établies. |
+| A3.7 | Distinguer état de réalisation et fraîcheur/qualité d'observation ; perte de communication ≠ arrêt. |
+| A3.8 | STOP demandé persisté avant appel SDK, arrêt confirmé uniquement sur observation ; gérer fin naturelle concurrente. |
+| A3.9 | Aucun rollback automatique après STOP ; conserver les effets partiels et historique. |
+| A3.10 | Réconciliation de la tentative existante, sans nouvel envoi. |
+| A3.11 | Supprimer l'arrêt silencieux de l'observation après 40 minutes ; limites, backoff et indisponibilité explicites. |
+| A3.12 | Une seule source d'état pour Travail et Exécution. |
+| A3.13 | Aucune sollicitation cognitive systématique par événement ; analyse globale au lot 4. |
+
+États de présentation candidats (pas nouveaux enums décidés) : autorisée, transmission en cours, prise en charge observée, en cours, attente/blocage observé, état à confirmer, STOP demandé, arrêt confirmé, fin naturelle, échec établi. Fin ≠ conformité. Distinction mode réel/simulation. Historique utile et minimisé, pas de secrets ni logs bruts inutiles ; provenance SDK/Studio et données non fiables traitées comme observations, non comme autorité.
+
+Constats statiques à `50247ab2` : superviseur in-process 3 s / 800 ticks (~40 min), arrêt sur AMBIGUOUS, activité principalement `SDK_DELTA` et états techniques, réconciliation navigateur et serveur concurrentes, écritures STOP/réconciliation susceptibles d'écraser des observations. Qualifier persistance, concurrence, ordre des observations, reprise, perte ACK, timeout, arrêt confirmé, récupération SDK après interruption et isolation inter-projets. Un état incertain n'est pas un terminal établi ; ne pas relancer pour combler une observation manquante. Les capacités exactes SDK 1.4.2, la survie à la perte de processus et la stratégie de persistance restent à prouver ; aucun pivot technique décidé.
+
+### 5.13. Axes restant à instruire
+
+- Axe 4 : fin de réalisation et retour technique automatique ; distinguer terminal, rapport reçu et qualification ultérieure. Aucun arbitrage détaillé encore validé.
+- Axe 5 : convergence UX/UI des tentatives (demande Morris validée en périmètre) ; partir des frames 12.06 / 12.07, des états réellement disponibles, du shell et de la géométrie bornée validés au lot 1. Aucun changement Figma ni contrat visuel détaillé arrêté à ce stade.
+
+Consolider la conception restante avant contrat Cursor intégré ; lotissement par frontières/risques réels. Préserver les réserves du lot 1, les gates ENV-01 et le GO spécifique LIVE.
 
 ---
 
@@ -960,7 +1033,7 @@ Le présent lotissement et les modalités détaillées constituent la convergenc
 
 Les éventuels changements structurants de modèle de données, d'autorité, de persistance ou d'architecture restent soumis à arbitrage.
 
-**Actualisation v0.6 :** le statut de sortie du lot 1 et le GO de passage en conception lot 2 sont tracés au §9.2.2. Les quatre axes et la frontière d'administration sont validés en orientation (§5.4, §5.7, §5.9). La prochaine action est la conception détaillée du lot 2, suivie d'un contrat Cursor et d'un GO de construction distinct ; les mandats de publication DEV du lot 1 ne sont pas automatiquement étendus au lot 2.
+**Actualisation v0.7 :** sortie UX lot 1 (§9.2.2), frontière d'administration (§5.4, §5.7), cinq axes (§5.9), axes 1–3 validés en contenu (§5.10–5.12). Prochaine action : axe 4 puis axe 5, consolidation de la conception avant contrat Cursor et GO de construction distinct. Les mandats de publication DEV du lot 1 ne sont pas automatiquement étendus au lot 2.
 
 Aucun nouveau GO technique, nouveau dispatch, PR, merge, changement de doctrine, passage R6, release, STABLE ou ADOPTED n'est prononcé.
 
