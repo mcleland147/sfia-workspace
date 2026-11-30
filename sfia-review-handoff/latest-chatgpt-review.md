@@ -1,143 +1,202 @@
-# Review Pack FULL — Cycle 3, dernier raccordement Travail
+# Review Pack FULL — Cycle 3, qualification finale
 
 Verdict : NOT READY
 
-Le produit publié reste 5254c2f07288a73c2028c7dc9cc1d082539fcd1e. Il n'est pas republié. Aucune PR, aucune CI distante, aucune fusion. Le lot 2 n'est pas ouvert. La convergence graphique d'Exécution n'est pas rouverte : 12.04, 12.05 et 12.14 gardent les mêmes empreintes.
+Le produit publié reste 5254c2f07288a73c2028c7dc9cc1d082539fcd1e, parent de3f7d32070331891c999fc0179824966e0eccf3, tree e224a4a4b79ef76b975555f7ffe449462d3cd74a. Il n'est pas republié. Aucune PR, aucune CI distante, aucune fusion, aucune promotion. Le lot 2 n'est pas ouvert.
 
-DEV sert le build KYQ5zceQu0xb_Z9fgiynw sur 127.0.0.1:3100, en SCRIPTED, racine isolée /tmp/sfia-next-contract-qualification-ws. Le build précédent RaOgPmbhk6GJipWGsRzcQ ne contenait pas le raccordement. .env.local n'a pas été modifié et contient toujours LIVE : seul le processus lancé avec env -i impose SCRIPTED. RECETTE sur le port 3200 n'a pas été touchée. Aucune migration. Aucun appel Nora LIVE.
+Le candidat local est conservé. Le diff intégral depuis 5254c2f0 et les trois scripts sont en fin de document. Le handoff d'entrée était 1b0c0142eb75377f528cd6f977c733dd79a599fa, blob 1f1f7ce2d551ada5e44c0932cdb993406ffd7e64.
 
-Le handoff précédent 09215161126bf2552a98a87e8cf7371095bd7a31, blob 70301961afe283d00e447f2a242b634597a566b4, décrivait l'état d'avant ce raccordement. Ce pack le remplace et couvre tout le candidat local depuis 5254c2f0, y compris ce raccordement. Le diff intégral et les deux scripts sont en fin de document.
+## Git
 
-## Diagnostic
+Dépôt mcleland147/sfia-workspace. Branche sfia/next-ml5-integrated-delivery-20261123, alignée sur origin au SHA ci-dessus. main 997897fd7cf914771e7d08e8030dc7123fab7d25. Branche documentaire 04c3f57915ff4feda9bbb6fad58ba0d9b1b7c765, non mergée. Aucun fichier staged. Dix-neuf fichiers suivis modifiés, 950 insertions, 174 suppressions. Scripts et preuves non suivis. git diff --check passe. Trois PR ouvertes existent sur d'autres branches. Aucune ne porte ce candidat.
 
-Cas B. La référence n'était pas persistée dans la projection de conversation au moment de la production. Ce n'est pas une référence existante non restituée, ni une fixture historique insuffisante, ni une limite du script.
+## Environnement
 
-Le lien propriétaire existe déjà : technical_contracts.source_turn_command_id. Les quatre contrats de la campagne proj_94c48d63-7490-43a1-aa5d-0b516820eda5 le portent.
+DEV 127.0.0.1:3100, build 72x9rFGh6SMRrkFn3-TjY, lancé avec SFIA_CURSOR_EFFECT_MODE=SCRIPTED et SFIA_CURSOR_WORKSPACE_ROOT=/tmp/sfia-next-contract-qualification-ws. .env.local n'a pas été modifié et contient toujours LIVE. RECETTE reste le processus 68594 sur 127.0.0.1:3200. PostgreSQL 5433 et 5434 écoutent. Schéma 031. Version technique 0.0.0-dev, classe NO RELEASE, STABLE NOT AVAILABLE. Le plan de la préparation fermée efx_901d124c est SCRIPTED.
 
-- tctr_8d9ab023-c144-40f2-a64f-34fdaa21c550, version 1, tour tcmd_9def33e0
-- tctr_172e5fec-dd50-40e6-92d3-460f8987313a, version 2, tour tcmd_44d2946c
-- tctr_77e28a05-4712-469e-b44c-e3d58a3a2a7c, version 1, tour tcmd_da664129
-- tctr_16b0007e-3fe1-43ab-9968-e59445b1d383, version 1, tour tcmd_f0a889a4
+## Décision Morris sur la composition
 
-La réponse immédiate preparedContract ouvre déjà la visionneuse. Le schéma resourceReferences accepté depuis Nora reste document, git ou external. Aucun kind contract n'y est ajouté. Le raccordement est une projection de lecture : attachProducedContractReferences retient uniquement le contrat dont sourceTurnCommandId est celui du tour. Une version ultérieure reste sur son propre tour. La même identité est écrite dans la projection du nouveau tour au moment du commit. Le JSON historique n'est pas réécrit. Aucune similarité textuelle n'est utilisée.
+La composition runtime est conservée. La page 12 a été corrigée dans Figma par ChatGPT. Cursor n'a pas écrit dans Figma. Ce n'est pas une dérogation F2. F2 reste l'objectif 0 CSS px et le maximum 2 CSS px.
 
-## Continuité constatée
+Géométrie relue le 30 novembre, frames 12.02 1211:117, 12.03 1211:676, 12.15 1517:1173, 12.16 1517:1255, coordonnées absolues dans la frame 1680×970 :
 
-Après reconstruction, la conversation historique rend quatre liens, chacun avec l'identifiant du contrat.
+- Conversation 284,231,668×614.
+- Visionneuse 974,96,668×858.
+- Écart 22.
+- Compositeur 284,869,668×84.
 
-La version courante tctr_172e5fec s'ouvre depuis Travail. Fermeture, actualisation, puis réouverture du même lien rendent le même data-contract-id. reopenedSameContract est vrai.
+Les exports PNG du 29 novembre de ces quatre frames restent une trace. Ils ne sont plus la référence.
 
-La version 1 tctr_8d9ab023 s'ouvre depuis son propre lien. Le pied affiche Lecture seule et le bouton Exécuter est absent. Elle n'est pas remplacée par la version 2.
+## Huit états
 
-Le brouillon courant tctr_77e28a05 s'ouvre depuis son lien. Le pied affiche Non exécutable et le bouton Exécuter est absent. data-contract-id confirme cet identifiant.
+Captures Playwright 1680×970, DPR 1, polices chargées. Dossier projects/sfia-studio-next/construction/evidence/realization-contract-ux/runtime/calibrated/.
 
-La campagne historique conserve ses deux tentatives d'origine, efx_68dee19e CANCELLED et efx_a08fff73 COMPLETED. Aucune tentative nouvelle n'y a été créée. proj_3f49152b et proj_6ec6ddcc n'ont pas été modifiés.
+| État | Preuve |
+| --- | --- |
+| 12.01 | 12.01-travail.png, 2b2faddbe04f7288bb0734fa9f6efcec31690503326703b5e16ddb990751bd5f, quatre références exactes |
+| 12.02 | 12.02-viewer.png, 30ffe48023dc263ec61ff149fcbbdac5e1b3f67e0f64aa57c20731f6818cf585, version 2 tctr_172e5fec, même contrat après actualisation |
+| 12.03 | 12.03-travail.png, 598931d817cc0dac097d16eea51bc1a9838c886a53d498b1900842d250ce2099 |
+| 12.04 | 12.04-execution.png, f23be17ea32df88232ff857d0c478c45ec73fed65d3d86fa8759902ae38c8a26, cinq rectangles à 0 |
+| 12.05 | 12.05-inspection.png, d838fd121a464c1a3229125b56b75a6e0789ab1c341ad87014bad9acc6812600, mandat 596 et détail 744 à 0 |
+| 12.14 | 12.14-instruction.png, e540b54130f1880152a17fbbc86ea3ca1abc774cfe37230fb70f9123e6cca009, lecteur haut de 445 |
+| 12.15 | 12.15-travail-historical.png, 978ea63fa8487f0fe973d6ea522ce04e8bb2d31070647a75082d5c51fdb82ccd, tctr_8d9ab023, Lecture seule |
+| 12.16 | 12.16-travail-blocked.png, a6c3ca442d80fa088cc7d900e01323f796dd17baeb37c7b49113ef4c5c538fbc, tctr_77e28a05, Non exécutable |
 
-## Trois preuves distinctes
+Runtime du partage contrat : conversation 284,231,668×614 ; visionneuse 974,96,668×858 ; écart 22. Écart 0 sur ces trois rectangles. Compositeur 284,870,668×84 : 1 CSS px sous le natif y 869. Dans la borne de 2, pas à l'objectif 0.
 
-Preuve navigateur avec fixture. Le sas 12.03 est ouvert depuis Travail sur proj_62e2e92c-f57a-498b-a36c-6f4be9cf0523, contrat tctr_19033e86-5362-409c-bfdf-89bf27c3a901. Le lien vient de la projection du tour source de ce contrat. Deux préparations, efx_2216aa56 et efx_a16b6fbf, ont été fermées par Annuler. Les deux sont REQUIRES_REQUALIFICATION, decisionId null. Aucun envoi.
+La carte du sas mesure 595,237,490×496. Le natif corrigé est 595,370,490×230. L'origine horizontale et la largeur coïncident. La hauteur suit le résultat attendu, la mention de simulation et Annuler. Cet écart n'est pas déclaré conforme.
 
-Preuve de persistance des références. Les quatre liens de la campagne désignent les quatre lignes technical_contracts de ce projet. Le test unitaire attache la version 2 au tour qui l'a produite et laisse la version 1 sur son tour.
+Le clic sur une référence documentaire de la campagne n'a pas ouvert la visionneuse documentaire. La surface est restée en composition normale : conversation 965×614 et colonne 368×858. Le partage du contrat n'a pas été étendu à cette surface.
 
-Preuve Nora LIVE historique. Elle reste celle de de3f7d32, sur la campagne ci-dessus. La projection ajoutée ne la réémet pas. La fixture n'est pas une production cognitive LIVE.
+## Provenance UNCHANGED
 
-## États Figma
+applyPersistedContractProvenance lit la ligne persistée. Le lien n'est écrit que si sourceTurnCommandId est le tour de la projection, pour le même projet et le même Pilote. Un contrat rendu à l'identique reste sur son tour d'origine. La version de la ligne est conservée. Le JSON historique n'est pas réécrit. Le schéma Nora n'accepte toujours pas kind contract.
 
-Toutes les images sont des PNG Playwright 1680×970, deviceScaleFactor 1, sans redimensionnement. Dossier : projects/sfia-studio-next/construction/evidence/realization-contract-ux/runtime/calibrated/. Le dossier projects/construction/ à la racine du worktree est un reste de chemin et n'est pas une preuve.
+Tests ajoutés : UNCHANGED ne rattache pas le tour courant ; la relecture rattache la version 1 à son tour et ne la remplace pas par la version 2 ; une seconde application ne duplique pas ; un autre projet est refusé.
 
-| État | Résultat | Preuve |
-| --- | --- | --- |
-| 12.01 Préparation | Conversation prête, quatre liens de contrat visibles | 12.01-travail.png, 2b2faddbe04f7288bb0734fa9f6efcec31690503326703b5e16ddb990751bd5f |
-| 12.02 Visionneuse 50/50 | Version 2 ouverte depuis Travail, même contrat après actualisation | 12.02-viewer.png, 30ffe48023dc263ec61ff149fcbbdac5e1b3f67e0f64aa57c20731f6818cf585 |
-| 12.03 Sas | Sas depuis Travail, simulation annoncée, Annuler, Non, Oui | 12.03-travail.png, 598931d817cc0dac097d16eea51bc1a9838c886a53d498b1900842d250ce2099 |
-| 12.04 Exécution | Cinq rectangles extérieurs à 0 CSS px, empreinte inchangée | 12.04-execution.png, f23be17ea32df88232ff857d0c478c45ec73fed65d3d86fa8759902ae38c8a26 |
-| 12.05 Inspection | Mandat 596 et panneau 744 à 0 CSS px, empreinte inchangée | 12.05-inspection.png, d838fd121a464c1a3229125b56b75a6e0789ab1c341ad87014bad9acc6812600 |
-| 12.14 Instruction | Lecteur haut de 445, empreinte inchangée | 12.14-instruction.png, e540b54130f1880152a17fbbc86ea3ca1abc774cfe37230fb70f9123e6cca009 |
-| 12.15 Historique | Depuis Travail, version 1, Lecture seule, 0 Exécuter | 12.15-travail-historical.png, 978ea63fa8487f0fe973d6ea522ce04e8bb2d31070647a75082d5c51fdb82ccd |
-| 12.16 Bloqué | Depuis Travail, brouillon courant, Non exécutable, 0 Exécuter | 12.16-travail-blocked.png, a6c3ca442d80fa088cc7d900e01323f796dd17baeb37c7b49113ef4c5c538fbc |
+## Tour Nora LIVE
 
-12.15 depuis Exécution reste 12.15-execution-historical.png, 25c722e3da72b60f892363a7c98b4dbffb33421b5a969eaf5980f9971ea997c1. 12.16 depuis Exécution reste 12.16-blocked.png, f82977f3a1568a98f74dd1b97c767d6dca1728dc2b6a2df233cc55bb1fedd85d. Le sas de la fixture d'autorité reste 12.03-authorization.png.
+Un seul tour utilisateur. Fixture proj_5df7937b-744f-4a7c-90d1-364e7ce0c140, contrat tctr_7cf7c447-cf52-493e-b1c1-82c85b81e05e, version 1, empreinte 8cc18f2016ee5d4c00a3dbca24665f9aaab0037c2152ac68ac288dc9fc2fa5bb, travail cgw_fa8d757b-75b1-440f-8a54-14996b10d06a. La campagne historique, proj_0c650c93 et le contrat déjà réalisé n'ont pas été utilisés. Le client a nommé le travail propriétaire du contrat. Il n'a pas dicté la conclusion.
 
-## Manifeste natif
+HTTP 200 en 37048 ms. Modèle demandé gpt-6.1-terra. Modèle appliqué UNVERIFIED. Quatre appels fournisseur tarifés, coût estimé 0,02786505 USD, 11757+13454+14199+15446 jetons d'entrée et 162+83+1197+646 jetons de sortie. webCalls 0. Aucun effet Git. Aucun dispatch.
 
-Fichier itgvCulInEnFY6DvgIegvP, page 1209:2. Cadre 1680×970. Aucune écriture Figma.
+Nora a conclu : « Conclusion : examen insuffisant. » Elle a relu SpecFixCP v1, n'a pas confirmé que le contenu exact restait applicable, et n'a pas conclu qu'il devait changer. La confirmation structurée est result insufficient, contractId vide, confirmationRevision 8. La révision du travail est passée de 3 à 8. Le contrat est resté version 1, même empreinte, READY, cognitiveRevision 3.
 
-| Frame | Nœud | Géométrie retenue |
-| --- | --- | --- |
-| 12.01 | 1210:233 | rail 246 ; conversation et contexte sous le bandeau, hauteur 688 |
-| 12.02 | 1211:117 | deux panneaux y 166, hauteur 688, conversation 666, visionneuse 674, écart 18 |
-| 12.03 | 1211:676 | même partage, sas Oui / Non |
-| 12.04 | 1211:277 | rail 0,0,246,970 ; bandeau 246,0,1434,70 ; liste 284,236,553,688 ; détail 855,236,787,688 |
-| 12.05 | 1211:424 | mandat 284,236,596,688 ; contrat 898,236,744,688 ; écart 18 |
-| 12.14 | 1250:815 | même partage que 12.05 ; liste de clauses haute de 445 |
-| 12.15 | 1517:1173 | Travail 50/50, Exécuter absent, Lecture seule |
-| 12.16 | 1517:1255 | Travail 50/50, Exécuter absent, Non exécutable |
+Aucun second tour n'a été lancé. Q2 n'existe pas. Le Oui du sas Q1 n'a pas été cliqué, parce qu'il n'y avait pas de qualification nouvelle à lui opposer. La préparation Q1 efx_901d124c a été fermée sans décision : REQUIRES_REQUALIFICATION, decisionId null, mode SCRIPTED.
 
-## Mesures et comparaison
-
-12.04, identique à la reprise précédente, cinq rectangles à 0 CSS px :
-
-- studio-rail 0,0,246,970
-- project-space-header 246,0,1434,70
-- execution-split 284,236,1358,688
-- realization-attempts 284,236,553,688
-- execution-detail 855,236,787,688
-
-Internes de 12.04, mesurés, sans cote Figma plus fine : titre 284,121, 33 px, graisse 700, interligne 40 ; filtre 305,300,252×42, 12 px ; carte 305,378,411×62 ; situation 876,454,745×129 ; Consulter 891,514,179×42, graisse 600.
-
-12.05 : mandat 284,236,596,688 ; détail 898,236,744,688 ; écart 18. Visionneuse interne 919,261,702×646, contenu du panneau. Engagements 940,387,660×238. Volets 940,665,660×235.
-
-12.14 : instruction 940,387,660×520 ; lecteur 953,420,634×445, overflow auto. Engagements et volets masqués. Le texte lisible dit « Document de référence — titre indisponible ». Le texte canonique reste dans le détail.
-
-12.02 depuis Travail, styles calculés :
-
-- conversation 284,231,668×614, 16 px, graisse 400, interligne 24, overflow hidden
-- visionneuse 974,96,668×858, 16 px, graisse 400, interligne 24, overflow auto
-- écart horizontal 974 − (284 + 668) = 22
-- titre 995,140,626×75, 20 px, graisse 600, interligne 25
-- engagements 995,247,626×238
-- volets 995,525,626×235
-
-Comparaison au cadre 1211:117. Largeurs 668 et 668, écart 22. Le cadre natif porte 666 et 674, écart 18. L'origine verticale diffère : la conversation commence à 231 et la visionneuse à 96, parce que le bandeau d'identité du stage Travail partagé occupe le haut et que la visionneuse s'aligne sur ce stage. Le cadre natif place les deux panneaux à y 166, hauteur 688. Cet écart dépasse 2 CSS px. Il n'est pas déclaré conforme. Le stage Travail est partagé avec les documents ; il n'a pas été réécrit.
-
-12.15 et 12.16 depuis Travail reprennent ce même partage. Leur différence prouvée est le contrat ouvert et le pied : Lecture seule pour la version conservée, Non exécutable pour le brouillon courant.
-
-Le shell Projet porte data-realization-layout vide. Exécution et Publication portent la disposition de réalisation. Le défilement du stage est auto.
-
-## Autorité
-
-Fixture proj_0c650c93-e450-4585-a55d-4bf117f5ef56, contrat tctr_29ed1d5d-623b-4015-8279-5859eab8a259. Tout est SCRIPTED. Détail : authority-browser.json.
-
-- Fermeture sans décision : efx_52f525a6, HTTP 200, REQUIRES_REQUALIFICATION, decisionId null. Seconde libération idempotente. Message : « La consultation est fermée. Aucune décision n'a été enregistrée. »
-- Non : efx_2a50e23c CANCELLED, décision dec_dbcca1d6, refused true, aucun envoi. Message : « Vous avez refusé cette réalisation. Aucune action n'a été lancée. »
-- Empreinte volontairement fausse sur efx_f319f18a : HTTP 409, « Empreinte inspectée ≠ tentative — relire le contrat ». Preuve négative utile. Elle ne change pas la qualification.
-- Oui ensuite, même tentative, empreinte courante : efx_f319f18a COMPLETED, décision dec_a85f796b, un envoi SCRIPTED, limites SCRIPTED_MODE et NO_REAL_SIDE_EFFECT. Exécuter disparaît. Aucun second envoi.
-
-La libération d'une tentative déjà décidée répond HTTP 409, « Cette préparation a déjà reçu une décision ». Ce clic n'a pas été rejoué sur la tentative terminée.
-
-## Q1 vers Q2 — GO Nora LIVE demandé
-
-Le scénario demandé n'est pas remplaçable par l'empreinte fausse. La référence d'inspection hache l'identifiant du contrat, sa version, son empreinte, le travail, la révision d'origine et la révision de qualification. POST /ready recopie la révision courante du travail cognitif. Si cette révision n'a pas avancé, l'empreinte d'inspection ne change pas. La révision avance dans le tour cognitif Nora, cognitive-work.ts, nextRevision = revision + 1. Aucune route publique n'expose cette avance. Créer un projet déclenche Nora. Écrire la base pour fabriquer la révision est exclu. Modifier dans le navigateur la référence envoyée est exclu.
-
-Opérations déjà faites : préparation, fermeture, refus, empreinte fausse, puis un Oui sur la qualification inchangée. La tentative complétée l'a été sous la qualification d'origine.
-
-GO demandé, minimal : un seul tour Nora LIVE sur une fixture isolée, hors campagne historique, hors proj_0c650c93 déjà terminée, et de préférence hors proj_62e2e92c dont les deux consultations ont été fermées pour conserver la preuve 12.03. Le tour doit faire avancer la révision du travail lié à un contrat READY dont la révision égale déjà celle du travail. Ensuite POST /ready sur le même corps, pendant que le sas Q1 reste ouvert. Le Oui du navigateur doit alors être refusé, le message métier affiché, puis la réinspection, une nouvelle préparation, une nouvelle décision et un seul envoi SCRIPTED. Ce GO n'est pas exercé dans ce pack.
+La recapture visuelle a ajouté une fermeture sans décision sur la fixture de sas déjà utilisée : efx_28483c8e, REQUIRES_REQUALIFICATION, decisionId null. Les tentatives de proj_94c48d63 et proj_0c650c93 sont inchangées.
 
 ## Tests
 
-Rejoués après le raccordement : ensemble05-turn-projection 13, realization-presentation 4, ml5-nora-contract-bridge 8. Total 25 PASS. Le test ajouté attache seulement le contrat produit par le tour.
-
-Les 40 PASS rapportés avant ce raccordement n'ont pas été rejoués après la modification de service.ts. Ils ne sont pas présentés comme une validation de ce raccordement. Aucun test PostgreSQL ne couvre listTurnProjections.
+Une seule exécution : 7 fichiers, 64 PASS. Projection 16, présentation 4, pont 8, soit 28 tests unitaires, dont les 25 précédents et 3 tests de provenance. PostgreSQL : continuité corrective 16, autorité 6, dispatch 9, continuité de contrat 5, soit 36. Le build Next a vérifié les types. git diff --check passe.
 
 ## Sortie
 
-Les critères de publication produit ne sont pas tenus. Il reste l'écart vertical du partage Travail, au-delà de 2 CSS px, et le scénario Q1 vers Q2. Le produit reste local, non publié.
+Les critères de publication ne sont pas tenus. Il manque le passage navigateur Q1 vers Q2 : refus du Oui obsolète, réinspection, nouvelle décision et envoi SCRIPTED unique. Nora a librement conclu que l'examen était insuffisant. Le produit reste local.
 
 ## Delta local intégral depuis 5254c2f0
 
-Treize fichiers suivis, 733 insertions, 173 suppressions. Le diff ci-dessous est le candidat complet, pas la seule dernière reprise. Les espaces de fin de ligne éventuellement présents dans le diff ont été retirés pour la publication du handoff.
+Les espaces de fin de ligne du diff ont été retirés pour la publication du handoff.
 
 ```diff
+diff --git a/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md b/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md
+index 829b627f..7345f3ca 100644
+--- a/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md
++++ b/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md
+@@ -1624,3 +1624,11 @@ La page 12 Figma de Studio Next (`itgvCulInEnFY6DvgIegvP`) constitue une **sourc
+ - **Gates de transposition** : extraction source Figma L0/L1/L2, oracle PNG natif/empreinte, navigation et défilement contractuels, puis assertions de conformité et captures BROWSER sur le produit effectivement construit.
+
+ **État : DOCUMENTED CANDIDATE / PREPARATION UX VALIDATED IN CONTENT / NO PRODUCT CODE / NO ADOPTED / GATE C OPEN.**
++
++## 18.14.10. Qualification du 30 novembre 2026 — composition et provenance
++
++Morris conserve la composition runtime de Travail. Les frames 12.02, 12.03, 12.15 et 12.16 de la page 12 ont été corrigées dans Figma par ChatGPT. Cursor ne les a pas réécrites. La référence native est conversation 284,231,668×614 et visionneuse 974,96,668×858, écart 22.
++
++La projection d'un tour n'ajoute une référence de contrat que si la ligne persistée a ce tour comme `sourceTurnCommandId`, pour le même projet et le même Pilote. Un retour UNCHANGED ne crée pas de lien de production sur le tour courant. Le JSON historique n'est pas réécrit.
++
++Le tour Nora LIVE unique du 30 novembre, fixture `proj_5df7937b-744f-4a7c-90d1-364e7ce0c140`, a conclu « examen insuffisant ». Le contrat, sa version et son empreinte sont restés inchangés. Aucune qualification Q2 n'a été établie. Aucun second tour n'a été lancé. Le produit n'est pas publié.
+diff --git a/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md b/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md
+index 3af5e2b7..49e2a984 100644
+--- a/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md
++++ b/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md
+@@ -308,6 +308,7 @@ Un changement matériel de cible, portée, risque ou instruction invalide l'auto
+ - Visionneuse du contrat à droite, **en 50/50 horizontal réel**.
+ - Nora reste utilisable pendant la préparation et la lecture.
+ - Le modèle visuel de référence est la convergence UX Next, notamment Travail, Documents et Exécution ; **wireframe v0.4 retenu comme base D0** dans le brainstorming, sans modification Figma.
++- Décision Morris du 30 novembre 2026 : la visionneuse contractuelle hérite de la composition de Travail déjà définie à la page 5. La page 12 a été corrigée dans Figma pour cette composition. Le runtime n'aligne pas verticalement les deux panneaux. La visionneuse commence plus haut que la conversation.
+
+ ## 8.2. Entrée conversationnelle
+
+diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
+index 6527adb4..00d7726b 100644
+--- a/projects/sfia-studio-next/construction/delivery-history.md
++++ b/projects/sfia-studio-next/construction/delivery-history.md
+@@ -5935,3 +5935,15 @@ Cette synchronisation ne modifie ni code ni RECETTE/STABLE, ne clôt pas les ré
+ - **Statut** : DEV CANDIDATE — NOT ACCEPTED — NOT ADOPTED
+ - **Complément** : relectures coordonnées par génération et identité courante, erreur de relecture séparée d'un effet déjà confirmé, fenêtre SAS06 alignée sur la frame 1022:164 (702×823, état de chargement du contexte). Le SHA de ce complément est reporté dans le Review Pack.
+
++## DELIV-2026-11-30-ML5-CYCLE3-UX-AUTHORITY
++
++- **Date** : 2026-11-30
++- **Cycle** : 08 Delivery / Critical · lot 1 · cycle 3
++- **Base** : `5254c2f07288a73c2028c7dc9cc1d082539fcd1e`
++- **Publication** : non effectuée. La qualification Q1 vers Q2 n'est pas tenue.
++- **Nature** : raccordement de la référence contractuelle au tour producteur, conservation de la composition Travail décidée par Morris, un tour Nora LIVE borné.
++- **Schéma** : 031 inchangé · aucune migration
++- **Build DEV** : `72x9rFGh6SMRrkFn3-TjY` · 127.0.0.1:3100 · SCRIPTED
++- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
++- **Statut** : LOCAL — NOT READY — NOT ACCEPTED — NOT ADOPTED
++
+diff --git a/projects/sfia-studio-next/construction/evidence/realization-contract-ux/comparaison-runtime.md b/projects/sfia-studio-next/construction/evidence/realization-contract-ux/comparaison-runtime.md
+index ecdc6e08..2116e38e 100644
+--- a/projects/sfia-studio-next/construction/evidence/realization-contract-ux/comparaison-runtime.md
++++ b/projects/sfia-studio-next/construction/evidence/realization-contract-ux/comparaison-runtime.md
+@@ -29,4 +29,21 @@ Les libellés Figma techniques (READY, D6, SDK, empreinte en lecture principale)
+
+ Le sas d'autorisation, l'inspection 50/50 depuis Travail, le contrat bloqué seul et l'instruction développée n'ont pas de PNG distinct sur ce build. L'ouverture de l'instruction n'a pas changé l'image visible. Le sas n'a pas été rouvert sur le contrat déjà réalisé, pour ne pas créer une seconde réalisation.
+
+-La borne F2 de 2 CSS px sur les rectangles stables de la frame entière n'est pas établie.
++La borne F2 de 2 CSS px sur les rectangles stables de la frame entière n'est pas établie par les captures de ce premier rapport. Le rapport du 30 novembre 2026, ci-dessous, remplace la référence de qualification des frames de Travail.
++
++## 30 novembre 2026 — composition conservée
++
++Build `72x9rFGh6SMRrkFn3-TjY`. Playwright 1680×970, DPR 1, polices chargées. La géométrie native est celle relue dans Figma après la correction de ChatGPT.
++
++| Rectangle | Natif | Runtime | Écart |
++|---|---|---|---|
++| Conversation | 284,231,668×614 | 284,231,668×614 | 0 |
++| Visionneuse | 974,96,668×858 | 974,96,668×858 | 0 |
++| Écart horizontal | 22 | 22 | 0 |
++| Compositeur | 284,869,668×84 | 284,870,668×84 | 1 CSS px en y |
++
++Le compositeur est dans la borne maximale de 2 CSS px. Il n'est pas à l'objectif 0.
++
++La carte du sas mesure x 595, y 237, largeur 490, hauteur 496. La frame corrigée place la carte à y 370 et hauteur 230. La largeur et l'origine horizontale coïncident. La hauteur suit les phrases métier du produit : résultat attendu, simulation, Annuler. Cet écart est identifié. Il n'est pas présenté comme une conformité.
++
++12.04, 12.05 et 12.14 conservent les rectangles d'Exécution déjà tenus à 0 CSS px sur le même build. Le stage documentaire, après un clic sur une référence de document qui n'a pas ouvert la visionneuse, reste la composition normale : conversation 284,231,965×614 et colonne 1274,96,368×858. Le partage 50/50 du contrat n'a pas été appliqué à cette surface.
+diff --git a/projects/sfia-studio-next/construction/evidence/realization-contract-ux/contrat-visuel.md b/projects/sfia-studio-next/construction/evidence/realization-contract-ux/contrat-visuel.md
+index 2285be72..3bc2c80e 100644
+--- a/projects/sfia-studio-next/construction/evidence/realization-contract-ux/contrat-visuel.md
++++ b/projects/sfia-studio-next/construction/evidence/realization-contract-ux/contrat-visuel.md
+@@ -37,3 +37,20 @@ Empreintes SHA-256 des PNG 1680 × 970, dossier `construction/evidence/realizati
+ - 12.16 `66f69214be9fb76137bc6058d7682ac0429560f8287c721a4a60b95ed5030e37`
+
+ Les frames 12.06 à 12.13 restent dans l'inventaire Figma. Leurs captures de comparaison appartiennent aux lots de supervision et de résultats.
++
++## Actualisation du 30 novembre 2026
++
++Morris a décidé de conserver la composition runtime de Travail. La page 12 contenait une erreur de conception. ChatGPT a corrigé les frames dans Figma. Cursor n'a pas modifié Figma. Cette correction n'est pas une dérogation F2 : F2 reste 0 CSS px, avec un maximum de 2 CSS px sur les rectangles stables contractés.
++
++Les exports PNG du 29 novembre de 12.02, 12.03, 12.15 et 12.16 sont conservés comme trace. Ils ne sont plus la référence de qualification.
++
++Géométrie relue le 30 novembre par le MCP Figma, coordonnées absolues dans la frame 1680×970. Les quatre frames partagent le même stage :
++
++- Conversation : x 284, y 231, largeur 668, hauteur 614.
++- Visionneuse : x 974, y 96, largeur 668, hauteur 858.
++- Écart horizontal : 22 CSS px.
++- Compositeur : x 284, y 869, largeur 668, hauteur 84.
++
++Source de composition : page 5 `700:38`, visionneuse document `701:363`, visionneuse Git `701:406`. Frames corrigées : 12.02 `1211:117`, 12.03 `1211:676`, 12.15 `1517:1173`, 12.16 `1517:1255`.
++
++12.15 masque Exécuter et affiche « Lecture seule ». 12.16 masque Exécuter et affiche « Non exécutable ». Le sas 12.03 est une carte x 595, y 370, largeur 490, hauteur 230, avec Non et Oui.
+diff --git a/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md b/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md
+index 9094edfa..2ef784d8 100644
+--- a/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md
++++ b/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md
+@@ -594,3 +594,13 @@ Addendum **append-only** ; n’altère pas les cycles ni verdicts antérieurs du
+ | PDF | Choix technique **`pdfjs-dist@4.x`** retenu pour extraction serveur + rendu visionneuse (`ml5-pdf-capability-choice-20261126.md`) ; compatibilité D4 future sous réserve bytes+provenance (`ml5-pdf-d4-compatibility-20261126.md`) ; **aucun** nouvel import path D4 dans ce lot |
+ | Politique cognitive | **v0.2** rendue explicite en construction (succession documentée de v0.1 provisoire) ; admission Terra catalogue WEB alignée `gpt-6.1-terra` — **sans** activation WEB LIVE |
+ | WEB | Outils **progressifs** HTML session + dossier gate **`ml5-web-gate-public-dossier-20261126.md`** ; **WEB LIVE=0** ; G-WEB-PUBLIC prêt pour **décision Morris** ; campagne LIVE bornée **proposée, non exécutée** |
++
++## 11. Addendum — cycle 3, 30 novembre 2026
++
++Addendum append-only. Le lot 1 n'est pas accepté. Le produit reste à `5254c2f0` tant que la qualification Q1 vers Q2 n'est pas tenue.
++
++| Sujet | Observation |
++|---|---|
++| Composition | Décision Morris : conserver le runtime. Page 12 corrigée dans Figma. Conversation 668×614 à y 231, visionneuse 668×858 à y 96, écart 22. Compositeur runtime y 870, natif y 869. |
++| Provenance | UNCHANGED ne rattache pas le contrat au tour courant. Test de projection ajouté. |
++| Nora LIVE | Un tour, fixture isolée, conclusion insuffisante, contrat inchangé, sas Q1 fermé sans décision. Pas de Q2. |
 diff --git a/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx b/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
 index f9b5c0cc..df298dd6 100644
 --- a/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
@@ -1349,7 +1408,7 @@ index 453e4119..d267dbcd 100644
    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
  }
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/service.ts b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-index 0d267acb..7114d1fc 100644
+index 0d267acb..e233f034 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/service.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
 @@ -9,6 +9,7 @@ import {
@@ -1360,15 +1419,16 @@ index 0d267acb..7114d1fc 100644
    knowledgeAcquis,
    knowledgeOpenPoints,
    messages,
-@@ -191,6 +192,7 @@ import {
+@@ -191,6 +192,8 @@ import {
  } from "./intent-conduction";
  import { draftProjectionFromQualification } from "@/domains/preparation/projection";
  import {
++  applyPersistedContractProvenance,
 +  attachProducedContractReferences,
    buildTurnProjection,
    extractTurnProjectionFromResultJson,
    type TurnProjection,
-@@ -669,7 +671,22 @@ export async function listTurnProjections(pilotId: string, preparationId: string
+@@ -669,7 +672,22 @@ export async function listTurnProjections(pilotId: string, preparationId: string
        ...(knowledgeEffects ? { knowledgeEffects } : {}),
      });
    }
@@ -1392,34 +1452,77 @@ index 0d267acb..7114d1fc 100644
  }
 
  /** Qualification decision before extract/D4 — metadata only, never blocks D4. */
-@@ -5300,6 +5317,19 @@ export async function postUserMessageAndNora(
+@@ -5300,6 +5318,34 @@ export async function postUserMessageAndNora(
      }),
    };
 
-+  if (preparedContract?.contractId && resultPayload.turnProjection) {
-+    const [withContract] = attachProducedContractReferences([resultPayload.turnProjection], [
-+      {
-+        id: preparedContract.contractId,
-+        version: preparedContract.version,
-+        title: "",
-+        sourceTurnCommandId:
-+          resultPayload.turnProjection.turnCommandId ?? reserved.commandId,
-+      },
-+    ]);
-+    if (withContract) resultPayload.turnProjection = withContract;
++  if (preparedContract?.contractId && resultPayload.turnProjection && ctx.project) {
++    const persisted = (
++      await db
++        .select({
++          id: technicalContracts.id,
++          version: technicalContracts.version,
++          title: technicalContracts.title,
++          sourceTurnCommandId: technicalContracts.sourceTurnCommandId,
++          projectId: technicalContracts.projectId,
++          pilotId: technicalContracts.pilotId,
++        })
++        .from(technicalContracts)
++        .where(
++          and(
++            eq(technicalContracts.id, preparedContract.contractId),
++            eq(technicalContracts.projectId, ctx.project.id),
++            eq(technicalContracts.pilotId, pilotId),
++          ),
++        )
++        .limit(1)
++    )[0];
++    resultPayload.turnProjection = applyPersistedContractProvenance(
++      resultPayload.turnProjection,
++      persisted ?? null,
++      { projectId: ctx.project.id, pilotId },
++    );
 +  }
 +
    if (turnRaceHooks.beforeTerminalCommit) {
      await turnRaceHooks.beforeTerminalCommit();
    }
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts b/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts
-index a8af8deb..c0a70122 100644
+index a8af8deb..c1dca417 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts
-@@ -190,6 +190,49 @@ export function parseTurnProjection(raw: unknown): TurnProjection | null {
+@@ -190,6 +190,77 @@ export function parseTurnProjection(raw: unknown): TurnProjection | null {
    };
  }
 
++export type PersistedContractProvenance = {
++  id: string;
++  version: number;
++  title: string;
++  sourceTurnCommandId: string | null;
++  projectId: string;
++  pilotId: string;
++};
++
++/**
++ * Commit-time decision for one persisted contract row.
++ * The row's source turn is the only production link. An UNCHANGED return keeps
++ * the earlier turn: this projection does not gain a contract reference.
++ * A different version is a different row and is never substituted here.
++ */
++export function applyPersistedContractProvenance<T extends TurnProjection>(
++  projection: T,
++  contract: PersistedContractProvenance | null,
++  scope: { projectId: string; pilotId: string },
++): T {
++  if (!contract) return projection;
++  if (contract.projectId !== scope.projectId || contract.pilotId !== scope.pilotId) {
++    return projection;
++  }
++  const [next] = attachProducedContractReferences([projection], [contract]);
++  return next ?? projection;
++}
++
 +/**
 + * Expose a contract the turn already produced.
 + * Identity comes only from the persisted contract row and its source turn.
@@ -1467,17 +1570,18 @@ index a8af8deb..c0a70122 100644
    resultJson: string | null | undefined,
  ): TurnProjection | null {
 diff --git a/projects/sfia-studio-next/web/tests/unit/ensemble05-turn-projection.test.ts b/projects/sfia-studio-next/web/tests/unit/ensemble05-turn-projection.test.ts
-index 1c38cb32..72be6dcd 100644
+index 1c38cb32..879770e0 100644
 --- a/projects/sfia-studio-next/web/tests/unit/ensemble05-turn-projection.test.ts
 +++ b/projects/sfia-studio-next/web/tests/unit/ensemble05-turn-projection.test.ts
-@@ -1,5 +1,6 @@
+@@ -1,5 +1,7 @@
  import { describe, expect, it } from "vitest";
  import {
++  applyPersistedContractProvenance,
 +  attachProducedContractReferences,
    buildTurnProjection,
    parseTurnProjection,
    resolveActionableProjections,
-@@ -127,6 +128,40 @@ describe("ensemble05 turn projection (M1 / P1-A)", () => {
+@@ -127,6 +129,146 @@ describe("ensemble05 turn projection (M1 / P1-A)", () => {
      expect(parseTurnProjection(built)?.choices[0]?.label).toBe("Go");
      expect(parseTurnProjection({ schemaVersion: "other" })).toBeNull();
    });
@@ -1514,6 +1618,112 @@ index 1c38cb32..72be6dcd 100644
 +    ]);
 +    expect(attached[1]?.references.map((reference) => reference.resourceId)).toEqual(["contract-v1"]);
 +    expect(attached[1]?.references[0]?.label).toContain("version 1");
++  });
++
++  it("does not attach an UNCHANGED contract to the current turn", () => {
++    const current = buildTurnProjection({
++      messageId: "m-now",
++      turnCommandId: "turn-now",
++      status: "COMPLETE",
++      finalized: true,
++    });
++    const unchanged = applyPersistedContractProvenance(
++      current,
++      {
++        id: "contract-v1",
++        version: 1,
++        title: "Page locale",
++        sourceTurnCommandId: "turn-origin",
++        projectId: "proj-a",
++        pilotId: "pilot-a",
++      },
++      { projectId: "proj-a", pilotId: "pilot-a" },
++    );
++    expect(unchanged.references.filter((reference) => reference.kind === "contract")).toEqual([]);
++    const origin = buildTurnProjection({
++      messageId: "m-origin",
++      turnCommandId: "turn-origin",
++      status: "COMPLETE",
++      finalized: true,
++    });
++    const reloaded = attachProducedContractReferences([origin, unchanged], [
++      {
++        id: "contract-v1",
++        version: 1,
++        title: "Page locale",
++        sourceTurnCommandId: "turn-origin",
++      },
++      {
++        id: "contract-v2",
++        version: 2,
++        title: "Page locale reprise",
++        sourceTurnCommandId: "turn-v2",
++      },
++    ]);
++    expect(reloaded[0]?.references.map((reference) => reference.resourceId)).toEqual(["contract-v1"]);
++    expect(reloaded[0]?.references[0]?.label).toContain("version 1");
++    expect(reloaded[1]?.references.filter((reference) => reference.kind === "contract")).toEqual([]);
++  });
++
++  it("attaches the persisted version when this turn produced it", () => {
++    const current = buildTurnProjection({
++      messageId: "m-now",
++      turnCommandId: "turn-now",
++      status: "COMPLETE",
++      finalized: true,
++    });
++    const produced = applyPersistedContractProvenance(
++      current,
++      {
++        id: "contract-v1",
++        version: 1,
++        title: "Page locale",
++        sourceTurnCommandId: "turn-now",
++        projectId: "proj-a",
++        pilotId: "pilot-a",
++      },
++      { projectId: "proj-a", pilotId: "pilot-a" },
++    );
++    const again = applyPersistedContractProvenance(
++      produced,
++      {
++        id: "contract-v1",
++        version: 1,
++        title: "Page locale",
++        sourceTurnCommandId: "turn-now",
++        projectId: "proj-a",
++        pilotId: "pilot-a",
++      },
++      { projectId: "proj-a", pilotId: "pilot-a" },
++    );
++    expect(again.references.filter((reference) => reference.kind === "contract")).toEqual([
++      expect.objectContaining({
++        resourceId: "contract-v1",
++        label: "Page locale · version 1",
++      }),
++    ]);
++  });
++
++  it("refuses a contract from another project or pilot", () => {
++    const current = buildTurnProjection({
++      messageId: "m-now",
++      turnCommandId: "turn-now",
++      status: "COMPLETE",
++      finalized: true,
++    });
++    const foreign = applyPersistedContractProvenance(
++      current,
++      {
++        id: "contract-v1",
++        version: 1,
++        title: "Page locale",
++        sourceTurnCommandId: "turn-now",
++        projectId: "proj-b",
++        pilotId: "pilot-a",
++      },
++      { projectId: "proj-a", pilotId: "pilot-a" },
++    );
++    expect(foreign.references).toEqual([]);
 +  });
  });
 
@@ -1831,6 +2041,7 @@ async function main() {
     shots[shots.length - 1].boxes = await boxes([
       "[data-testid=nora-conversation-panel]",
       "[data-testid=contract-viewer]",
+      "[data-testid=nora-composer-stack]",
       "[data-testid=contract-viewer-title]",
       "[data-testid=contract-engagements]",
       "[data-testid=contract-volets]",
@@ -2084,6 +2295,293 @@ async function main() {
   fs.writeFileSync(path.join(OUT, "authority-browser.json"), JSON.stringify(proof, null, 2));
   console.log(JSON.stringify(proof, null, 2));
   await browser.close();
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
+```
+
+## Script intégral — web/scripts/page12-q1-q2-browser.mjs
+
+```javascript
+/**
+ * One bounded Nora LIVE turn, then the browser Q1 to Q2 authority path.
+ * The historical campaign, proj_0c650c93 and proj_62e2e92c are not used.
+ * Cursor stays on the SCRIPTED server. This script does not rewrite qualifications.
+ */
+import { chromium } from "@playwright/test";
+import { createRequire } from "node:module";
+import { config } from "dotenv";
+import fs from "node:fs";
+import path from "node:path";
+
+const BASE = process.env.SFIA_CAPTURE_BASE ?? "http://127.0.0.1:3100";
+const PROJECT = "proj_5df7937b-744f-4a7c-90d1-364e7ce0c140";
+const CONTRACT = "tctr_7cf7c447-cf52-493e-b1c1-82c85b81e05e";
+const WORK = "cgw_fa8d757b-75b1-440f-8a54-14996b10d06a";
+const PREP = "prep_b1622bf2-439a-4a0d-b37f-7fc762b8b874";
+const OUT = path.resolve(
+  process.cwd(),
+  "../construction/evidence/realization-contract-ux/runtime/calibrated",
+);
+const MESSAGE = [
+  "Réexamine l'applicabilité du contrat déjà persisté",
+  "« Un contrat technique Cursor DRAFT comportant une instruction structurée d'au moins 500 caractères et au moins neuf critères d'acceptation, sans dispatch. »,",
+  "version 1, identifiant tctr_7cf7c447-cf52-493e-b1c1-82c85b81e05e.",
+  "Ne change pas sa mission ni son contenu.",
+  "Ne crée pas une nouvelle version, un nouveau contrat, une nouvelle intervention, une réalisation, un effet Git, ni une recherche externe.",
+  "Conclus librement : le contrat reste applicable tel quel, il doit changer, ou l'examen est insuffisant.",
+  "Enregistre cette conclusion dans la production structurée du contrat.",
+].join(" ");
+
+config({ path: ".env.local", quiet: true });
+const require = createRequire(new URL("./package.json", import.meta.url));
+const postgres = require("postgres");
+
+async function readState(sql) {
+  const [contract] = await sql`
+    select id, version, status, fingerprint, cognitive_revision, cognitive_work_id, readiness_json
+    from technical_contracts where id = ${CONTRACT}
+  `;
+  const versions = await sql`
+    select id, version, fingerprint, status
+    from technical_contracts
+    where project_id = ${PROJECT}
+    order by version
+  `;
+  const [work] = await sql`
+    select id, revision, status, resources_json, state_json
+    from cognitive_works where id = ${WORK}
+  `;
+  const attempts = await sql`
+    select id, status, decision_id, plan_json, result_json, created_at
+    from effect_attempts
+    where project_id = ${PROJECT} and kind = 'CURSOR_EXECUTION'
+    order by created_at
+  `;
+  const usage = await sql`
+    select model_requested, model_applied, operation, input_tokens, output_tokens,
+           total_tokens, duration_ms, estimated_cost_usd, provider_requests, created_at
+    from provider_usage_observations
+    where cognitive_work_id = ${WORK}
+    order by created_at
+  `;
+  const state = JSON.parse(work?.state_json || "{}");
+  const confirmation = state.contractConfirmation ?? null;
+  return {
+    contract: contract
+      ? {
+          id: contract.id,
+          version: contract.version,
+          status: contract.status,
+          fingerprint: contract.fingerprint,
+          cognitiveRevision: contract.cognitive_revision,
+          cognitiveWorkId: contract.cognitive_work_id,
+        }
+      : null,
+    versions: versions.map((row) => ({
+      id: row.id,
+      version: row.version,
+      fingerprint: row.fingerprint,
+      status: row.status,
+    })),
+    work: work
+      ? {
+          id: work.id,
+          revision: work.revision,
+          status: work.status,
+          resources: JSON.parse(work.resources_json || "{}"),
+        }
+      : null,
+    confirmation,
+    attempts: attempts.map((row) => {
+      const plan = JSON.parse(row.plan_json || "{}");
+      const result = JSON.parse(row.result_json || "{}");
+      return {
+        id: row.id,
+        status: row.status,
+        decisionId: row.decision_id,
+        mode: plan.effectProviderMode ?? null,
+        contractId: plan.contractId ?? null,
+        qualificationRef: plan.qualificationRef ?? null,
+        dispatchStatus: result.status ?? result.dispatch?.status ?? null,
+      };
+    }),
+    usage: usage.map((row) => ({
+      modelRequested: row.model_requested,
+      modelApplied: row.model_applied,
+      operation: row.operation,
+      inputTokens: row.input_tokens,
+      outputTokens: row.output_tokens,
+      totalTokens: row.total_tokens,
+      durationMs: row.duration_ms,
+      estimatedCostUsd: row.estimated_cost_usd,
+      providerRequests: row.provider_requests,
+      createdAt: row.created_at,
+    })),
+  };
+}
+
+async function main() {
+  fs.mkdirSync(OUT, { recursive: true });
+  const sql = postgres(process.env.DATABASE_URL, { max: 1 });
+  const proof = { projectId: PROJECT, contractId: CONTRACT, workId: WORK, steps: [] };
+  const before = await readState(sql);
+  proof.before = before;
+  const browser = await chromium.launch({ headless: true });
+  const q1 = await browser.newContext({
+    viewport: { width: 1680, height: 970 },
+    deviceScaleFactor: 1,
+    baseURL: BASE,
+  });
+  const page = await q1.newPage();
+  const session = await page.request.post("/api/dev/auto-session", { data: {} });
+  if (!session.ok()) throw new Error(`auto-session ${session.status()}`);
+
+  async function releaseIfOpen() {
+    if (await page.getByTestId("d6-confirm-launch").isVisible().catch(() => false)) {
+      await page.getByTestId("d6-confirm-cancel").click();
+      await page.getByTestId("d6-confirm-launch").waitFor({ state: "hidden", timeout: 15_000 });
+    }
+  }
+
+  try {
+    await page.goto(`/projects/${PROJECT}?surface=travail`, { waitUntil: "domcontentloaded" });
+    await page.locator('[data-project-load-state="ready"]').waitFor({ timeout: 30_000 });
+    await page.locator(`[data-ref-id="${CONTRACT}"]`).first().click();
+    await page.locator(`[data-testid=contract-viewer][data-contract-id="${CONTRACT}"]`).waitFor({ timeout: 15_000 });
+    const identity = await page.getByTestId("contract-viewer").evaluate((node) => ({
+      contractId: node.getAttribute("data-contract-id"),
+      fingerprint: node.getAttribute("data-fingerprint"),
+      identity: node.querySelector("[data-testid=contract-viewer-identity]")?.textContent?.trim() ?? "",
+    }));
+    proof.steps.push({ name: "inspection", identity, persisted: before.contract });
+    await page.getByTestId("contract-request-execute").click();
+    await page.getByTestId("d6-confirm-launch").waitFor({ timeout: 15_000 });
+    const q1Ref = await page.getByTestId("d6-confirm-qualification").evaluate((node) =>
+      (node.textContent ?? "").replace("Référence de qualification", "").trim(),
+    );
+    const modalBox = await page.getByTestId("d6-confirm-launch").evaluate((node) => {
+      const card = node.querySelector(".fig-d6-confirm-card");
+      const target = card ?? node;
+      const rect = target.getBoundingClientRect();
+      return { x: Math.round(rect.x), y: Math.round(rect.y), w: Math.round(rect.width), h: Math.round(rect.height) };
+    });
+    proof.steps.push({ name: "q1-sas-open", qualificationText: q1Ref, modalBox });
+    await page.screenshot({ path: path.join(OUT, "q1-sas-open.png"), fullPage: false });
+
+    const live = await browser.newContext({ baseURL: BASE });
+    const livePage = await live.newPage();
+    const liveSession = await livePage.request.post("/api/dev/auto-session", { data: {} });
+    if (!liveSession.ok()) throw new Error(`live session ${liveSession.status()}`);
+    const started = Date.now();
+    const response = await livePage.request.post(`/api/preparations/${PREP}/messages`, {
+      data: {
+        content: MESSAGE,
+        cognitiveWorkId: WORK,
+        clientTurnKey: `q2-reexam-${Date.now()}`,
+      },
+      timeout: 600_000,
+    });
+    const body = await response.json().catch(() => ({}));
+    proof.steps.push({
+      name: "nora-live-turn",
+      http: response.status(),
+      durationMs: Date.now() - started,
+      preparedContract: body.preparedContract ?? null,
+      status: body.status ?? body.turnStatus ?? null,
+      message: typeof body.message === "string" ? body.message.slice(0, 500) : null,
+      error: body.error ?? null,
+    });
+    await live.close();
+    const afterTurn = await readState(sql);
+    proof.afterTurn = {
+      contract: afterTurn.contract,
+      versions: afterTurn.versions,
+      work: afterTurn.work,
+      confirmation: afterTurn.confirmation,
+      usage: afterTurn.usage.filter((row) => new Date(row.createdAt).getTime() >= started - 1000),
+    };
+    const sameContract =
+      afterTurn.versions.length === before.versions.length &&
+      afterTurn.contract?.fingerprint === before.contract?.fingerprint &&
+      afterTurn.contract?.version === before.contract?.version;
+    const confirmed =
+      afterTurn.confirmation?.result === "unchanged_applicable" &&
+      afterTurn.confirmation?.contractId === CONTRACT &&
+      afterTurn.confirmation?.version === before.contract?.version &&
+      afterTurn.confirmation?.fingerprint === before.contract?.fingerprint &&
+      afterTurn.work?.revision > before.work?.revision;
+    if (!response.ok() || !sameContract || !confirmed) {
+      proof.stopped = "Confirmation absente ou contrat modifié. Aucun second tour LIVE.";
+      await releaseIfOpen();
+      return;
+    }
+    const ready = await page.request.post(
+      `/api/projects/${PROJECT}/realization/contracts/${CONTRACT}/ready`,
+      { data: {} },
+    );
+    const readyBody = await ready.json().catch(() => ({}));
+    const listed = await page.request.get(`/api/projects/${PROJECT}/realization/contracts`);
+    const listedBody = await listed.json();
+    const current = (listedBody.contracts ?? []).find((row) => row.id === CONTRACT);
+    proof.steps.push({
+      name: "q2-ready",
+      http: ready.status(),
+      body: readyBody,
+      qualificationRef: current?.qualificationRef ?? null,
+      version: current?.version ?? null,
+      fingerprint: current?.fingerprint ?? null,
+    });
+    if (!ready.ok() || !current?.qualificationRef || current.qualificationRef === q1Ref) {
+      proof.stopped = "Q2 n'est pas une qualification distincte. Le Oui Q1 n'est pas envoyé.";
+      await releaseIfOpen();
+      return;
+    }
+    await page.getByTestId("d6-confirm-yes").click();
+    await page.getByTestId("thread-nora-status").waitFor({ timeout: 20_000 });
+    const refused = (await page.getByTestId("thread-nora-status").innerText()).trim();
+    const afterRefusal = await readState(sql);
+    const q1Attempt = afterRefusal.attempts.find((row) => !before.attempts.some((prior) => prior.id === row.id));
+    proof.steps.push({
+      name: "q1-yes-refused",
+      message: refused,
+      newAttempt: q1Attempt ?? null,
+    });
+    await page.screenshot({ path: path.join(OUT, "q1-yes-refused.png"), fullPage: false });
+    if (q1Attempt?.status === "AUTHORIZED" || q1Attempt?.status === "COMPLETED" || q1Attempt?.status === "DISPATCHED") {
+      proof.stopped = "Q1 a produit une autorisation. Q2 n'est pas lancé.";
+      return;
+    }
+    await page.getByTestId("contract-viewer-close").click();
+    await page.locator(`[data-ref-id="${CONTRACT}"]`).first().click();
+    await page.locator(`[data-testid=contract-viewer][data-contract-id="${CONTRACT}"]`).waitFor();
+    await page.getByTestId("contract-request-execute").click();
+    await page.getByTestId("d6-confirm-launch").waitFor({ timeout: 15_000 });
+    const q2Text = await page.getByTestId("d6-confirm-qualification").evaluate((node) =>
+      (node.textContent ?? "").replace("Référence de qualification", "").trim(),
+    );
+    proof.steps.push({ name: "q2-sas", qualificationText: q2Text });
+    await page.getByTestId("d6-confirm-yes").click();
+    await page.getByTestId("thread-nora-status").waitFor({ timeout: 20_000 });
+    const accepted = (await page.getByTestId("thread-nora-status").innerText()).trim();
+    const finalState = await readState(sql);
+    const created = finalState.attempts.filter((row) => !before.attempts.some((prior) => prior.id === row.id));
+    proof.steps.push({ name: "q2-yes", message: accepted, attempts: created });
+    proof.final = {
+      contract: finalState.contract,
+      versions: finalState.versions,
+      attempts: created,
+    };
+    await page.screenshot({ path: path.join(OUT, "q2-decision.png"), fullPage: false });
+  } finally {
+    fs.writeFileSync(path.join(OUT, "q1-q2-authority.json"), JSON.stringify(proof, null, 2));
+    console.log(JSON.stringify(proof, null, 2));
+    await sql.end();
+    await browser.close();
+  }
 }
 
 main().catch((error) => {
