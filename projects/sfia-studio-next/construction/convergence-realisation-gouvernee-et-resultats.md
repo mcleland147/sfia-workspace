@@ -5,9 +5,9 @@
 | Champ | Valeur |
 |---|---|
 | Date | 30 novembre 2026 (conception initiale : 29 novembre) |
-| Version | v0.8 |
+| Version | v0.9 |
 | Nature | Cadrage opérationnel de convergence et trajectoire de construction |
-| Statut | DOCUMENTED / CANDIDATE — lot 1 construit en DEV avec réserves, UX validée ; lot 2 axes 1–4 validés en contenu par Morris, axe 5 à instruire ; raccordements lot 1 à intégrer au lot 2, GO de construction distinct requis |
+| Statut | DOCUMENTED / CANDIDATE — lot 1 construit en DEV avec réserves, UX validée ; lot 2 axes 1–5 validés en contenu par Morris, maquettes Figma validées ; organisation technique et GO de construction distinct à qualifier |
 | Jalon | R5 — ML5 — Livraison 2 |
 | Autorité | Morris |
 | Main observé | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
@@ -20,6 +20,7 @@
 | Base de consolidation v0.6 | `7e59f3271b40cc17f84d455d4ff49849f11d6773` — même branche documentaire |
 | Base de consolidation v0.7 | `022e7a50bc29a70634e3a20e955e206efbd2318b` — même branche documentaire |
 | Base de consolidation v0.8 | `e0b0d0e5f0ab66abe9a6ace1a54a8cc3e760d560` — même branche documentaire |
+| Base de consolidation v0.9 | `7f244a5c837065d99b4f456ddb7ee037dcd9ac5a` — même branche documentaire |
 | Environnement local | NON OBSERVÉ |
 | Versioning produit | NO RELEASE — STABLE NOT AVAILABLE — NOT ADOPTED |
 
@@ -38,6 +39,8 @@ Il constitue une proposition de convergence opérationnelle. Il ne remplace pas 
 **Consolidation v0.7 — 30 novembre 2026.** Morris valide les arbitrages détaillés des axes 1 (transmission), 2 (lancement) et 3 (supervision), demande un cinquième axe dédié à la convergence UX/UI des tentatives et précise que Cursor remonte tout blocage constaté, sans catalogue limitatif. Morris autorise la consolidation directe de ces contenus et du suivi ML5 sur la même branche documentaire. Les axes 4 et 5 restent à instruire ; aucun GO de construction, publication produit, LIVE, PR, CI, merge ou promotion.
 
 **Consolidation v0.8 — 30 novembre 2026.** Morris valide l'axe 4 révisé : chaque réalisation Cursor doit restituer trois éléments complémentaires (rapport synthétique via SDK, Review Handoff détaillé et preuves sur Git, productions versionnables publiées sur Git), accessibles à Studio sans copier-coller. Nora analyse ensuite l'ensemble des artefacts et restitue une synthèse au Pilote au lot 4. Morris autorise la consolidation Git et demande la vérification des impacts sur le contrat produit au lot 1 et les lots suivants. Les mécanismes détaillés ci-dessous constituent des exigences de convergence et des propositions techniques à qualifier, non une nouvelle preuve de fonctionnement. Axe 5 restant à instruire. Aucun GO build, LIVE, publication produit, PR, CI, merge ou promotion.
+
+**Consolidation v0.9 — 30 novembre 2026.** Morris valide les 17 maquettes natives candidates de l'axe 5 et autorise leur consolidation dans la conception et le suivi ML5 sur la même branche documentaire. Les cinq axes du lot 2 sont ainsi validés en contenu et référence visuelle ; les choix techniques encore ouverts, l'organisation des travaux Cursor et leurs preuves restent à qualifier. Aucun GO build, publication produit, LIVE, PR, CI, merge ou promotion. Voir §5.15.
 
 ## 1. Contexte et justification
 
@@ -361,6 +364,8 @@ L'amélioration visuelle est intégrée à la correction fonctionnelle. Morris a
 | [12.09](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1212-774) | Reprise Nora avec contexte exact |
 | [12.15](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1517-1173), [12.16](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1517-1255) | Historique V1 non exécutée, brouillon V1 bloqué (état antérieur illustratif) ; aucun bouton Exécuter |
 
+**Actualisation v0.9 :** le tableau ci-dessus reste la référence historique de conception. Pour les surfaces touchées par le lot 2, les variantes validées §5.15 priment ; les écrans Résultats & preuves et Retour Nora sont conservés pour les lots 3/4.
+
 **Réserves et frontières :** captures Figma contrôlées et principaux liens de versions raccordés, sans audit exhaustif des interactions. Le sélecteur complet, les volets dépliables et la navigation exacte restent à implémenter et tester. Les illustrations de suivi LIVE, de restitution et de retour Nora fixent les interfaces des lots 2 à 4, sans transférer toute leur construction au lot 1. Le contrat visuel propriétaire, l'index géométrique applicable et les sources fonctionnelles/architecturales devront être synchronisés dans le lot de construction sous mandat adapté ; aucune modification de ces fichiers ici.
 
 ### 4.8. Travaux techniques à instruire
@@ -556,9 +561,9 @@ Référentiel : CA-04 à CA-06, CA-09, CA-10, T-02 à T-06, T-08 et exigences as
 | 2 — Lancement | Après décision applicable, déclencher automatiquement Cursor sur la tentative exacte ; mode, identité, workspace et autorité applicative cohérents ; aucun copier-coller ni nouvel acte implicite. |
 | 3 — Supervision | Restituer les observations SDK réellement disponibles, suivre sans navigateur, distinguer demande/ACK/activité/terminal, gérer STOP, état inconnu et réconciliation sans renvoi aveugle. |
 | 4 — Fin de réalisation | Récupérer automatiquement rapport SDK, Review Handoff Git et productions Git, corrélés à la tentative/version exacte ; préparer la collecte/qualification du lot 3. |
-| 5 — Convergence UX/UI des tentatives | Concevoir les écrans et interactions de suivi après lancement à partir des états et observations réellement disponibles ; préserver les fondations UX du lot 1, inspecter les frames 12.06/12.07 et appliquer F2. Axe demandé par Morris ; conception détaillée à instruire. |
+| 5 — Convergence UX/UI des tentatives | 17 variantes Figma validées par Morris (§5.15) : inspection avant Oui, navigation, supervision, triple restitution et lecture SDK ; préserver les fondations lot 1, appliquer F2. |
 
-Ces cinq axes sont validés en orientation, pas cinq cycles imposés ni une spécification technique exhaustive. Les arbitrages détaillés des axes 1–4 sont validés en contenu ci-dessous ; axe 5 à instruire. Le nombre de cycles dépend des risques et dépendances. Les propriétaires existants D6/D7 et l'adaptateur SDK sont à capitaliser ; format de transmission, cycle de vie SDK 1.4.2 (version lockfile au candidat de sortie), confinement effectif, concurrence et frontières de restitution restent à instruire. Administration Cursor hors périmètre. Qualification déterministe puis LIVE sous GO spécifique ; aucun GO de build ou LIVE donné par cette consolidation. Lot 3 reste propriétaire du dossier et de D8/D9 ; lot 4 reste propriétaire du retour cognitif.
+Ces cinq axes sont validés en orientation, pas cinq cycles imposés ni une spécification technique exhaustive. Les arbitrages détaillés des axes 1–5 sont validés en contenu ci-dessous ; référence visuelle axe 5 validée, construction et preuve distinctes. Le nombre de cycles dépend des risques et dépendances. Les propriétaires existants D6/D7 et l'adaptateur SDK sont à capitaliser ; format de transmission, cycle de vie SDK 1.4.2 (version lockfile au candidat de sortie), confinement effectif, concurrence et frontières de restitution restent à instruire. Administration Cursor hors périmètre. Qualification déterministe puis LIVE sous GO spécifique ; aucun GO de build ou LIVE donné par cette consolidation. Lot 3 reste propriétaire du dossier et de D8/D9 ; lot 4 reste propriétaire du retour cognitif.
 
 ---
 
@@ -682,11 +687,42 @@ Revue statique du candidat `50247ab226ec7c9eb894cbc2dee89409e6cd251b` (pas de te
 
 **Preuves de raccordement attendues** : contrat Nora neuf montrant les trois obligations et destination autorisée ; cas mission code et mission externe/sans modification de code ; destination absente/refusée, ancien contrat incomplet, version révisée et requalification ; contenu intégral exact au SDK ; retour synthétique SDK distinct du handoff et des productions ; références immuables relues, trois disponibilités indépendantes et collecte partielle/reprise sans redispatch, refus d'identité ou cible erronée ; tests déterministes et navigateur, LIVE/REAL seulement sous GO spécifique. Lot 3/4 approfondissent preuves et analyse. Aucun résultat de test induit.
 
-### 5.15. Axe restant à instruire
+### 5.15. Axe 5 — Convergence UX/UI des tentatives (VALIDATED BY MORRIS, 30/11)
 
-- Axe 5 : convergence UX/UI des tentatives ; partir des frames 12.06 / 12.07, états réellement disponibles, trois disponibilités de restitution, consultations et blocages, shell et géométrie bornée validés au lot 1. Aucun changement Figma ni contrat visuel détaillé arrêté à ce stade.
+Morris valide les maquettes présentées lors de la revue. Référence native : [page 12 — ML5 Exécution & Résultats](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1209-2), fichier `itgvCulInEnFY6DvgIegvP`. Les 17 frames ont été créées comme variantes candidates, les originales sont préservées. Les IDs et dimensions ont été relus dans Figma après validation. Le suffixe CANDIDAT L2 identifie la série, pas un refus de la validation de contenu. Aucun changement Figma supplémentaire lors de cette consolidation.
 
-Consolider la conception restante avant contrat Cursor intégré ; lotissement par frontières/risques réels. Préserver les réserves du lot 1, les gates ENV-01 et le GO spécifique LIVE.
+| Frame validée en contenu | Responsabilité / état illustré |
+|---|---|
+| [12.02c](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1553-1141) | Travail : visionneuse enrichie des trois obligations et destination avant Exécuter |
+| [12.04c](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1553-1223) | Arborescence dépliée, contrat sélectionné et restitution prévue |
+| [12.04d](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1553-1302) | Arborescence repliée, même situation |
+| [12.04e](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1558-2248) | Tentative sélectionnée : état, trois disponibilités, accès au suivi |
+| [12.05c](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1553-1360) | Mandat, destination, trois obligations avant actions ; quatre engagements et six volets préservés |
+| [12.14c](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1553-1433) | Instruction intégrale, publication et restitution explicites |
+| [12.16c](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1558-2331) | DRAFT : destination Git manquante, aucun Exécuter |
+| [12.06a](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1554-1533) | Oui enregistré, transmission en cours, prise en charge non observée |
+| [12.06b](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1554-1605) | Réalisation active observée, historique significatif et STOP |
+| [12.06c](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1554-1677) | Blocage constaté par Cursor, exemple Git non limitatif |
+| [12.06d](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1554-1749) | STOP demandé, arrêt non confirmé |
+| [12.07c](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1554-1821) | Observation incertaine, réconciliation sans renvoi |
+| [12.17](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1554-1893) | Fin observée, 3/3 disponibles, conformité à qualifier |
+| [12.18](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1554-1965) | Fin observée, restitution partielle et reprise de collecte |
+| [12.19](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1554-2037) | Arrêt confirmé, effets et retours partiels conservés |
+| [12.20](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1554-2109) | Échec terminal observé, restitution disponible conservée |
+| [12.21](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1556-2190) | Rapport SDK original en lecture seule, contexte de tentative et accès Git |
+
+#### 5.15.1. Invariants de conception et contrat d'implémentation
+
+- Conserver shell et composants partagés, arborescence Journal (intervention → contrat → version → tentative), références et sélection exactes, filtres, quatre engagements/six volets, lecture intégrale et sas Oui/Non existant. Ne pas modifier rétroactivement les contrats ni présenter des actions de lancement sur une version non applicable. Les nouvelles obligations sont inspectables avant Oui depuis Travail et Exécution. Le cas DRAFT explique les causes effectivement constatées, sans texte contradictoire entre fil et visionneuse.
+- Exécution permet de sélectionner une tentative et d'ouvrir son suivi. Une seule surface de supervision avec variantes selon les observations ; pas neuf pages, moteurs ni modèles d'état concurrents. Travail et Exécution lisent la même projection persistée. Après Oui, afficher immédiatement la tentative, distinguer autorisation, transmission, prise en charge et activité.
+- Panneau gauche : mission, état, mode réel, durée seulement si calculable, dernière observation, situation/blocage, mandat et corrélation, navigation vers contrat/Travail. Panneau droit : historique significatif horodaté et sourcé, trois lignes de restitution indépendantes (rapport SDK, Review Handoff Git, productions Git), accès contextuels, traçabilité technique et actions applicables. Aucune progression inventée, aucune source déclarative présentée comme vérification indépendante.
+- Distinguer état terminal, fraîcheur de l'observation, disponibilité des retours et conformité D8/D9. STOP demandé n'est pas arrêt confirmé ; pas de second STOP actif si déjà demandé ; fin naturelle concurrente respectée. Réconciliation/actualisation de collecte sans relance. Un accès n'est actif que si la référence applicable est réellement disponible et autorisée. Le rapport SDK original est consultable en lecture seule, sans le transformer en synthèse Nora ; la structure illustrative ne doit pas réécrire le texte reçu.
+- Reprendre géométrie des maquettes natives 1680 × 970 : rail 246, contenu principal x284 y236, largeur 1358 ; panneaux candidats de suivi 607/733, écart 18, hauteur de référence 718 (bas y954, marge 16). Contrat 596/744 ; arborescence 553/787. Hauteur adaptative bornée au viewport comme Travail, défilements internes indépendants, pas de 718 px figés ni croissance du shell selon le contenu. Visionneuse Travail 668/668, écart 22. Conserver comportement responsive, clavier, focus et retour ; extraire contrat visuel F2 des frames exactes avant implémentation et comparer les captures runtime aux références, y compris 1680×970, 1680×1200 et 1280×900. Réutiliser variables et composants existants ; les textes illustratifs ne constituent pas une règle de nommage technique.
+- Pas de fonction d'administration Cursor. Blocage Git représenté à titre d'exemple ; tout blocage constaté est restituable. Les références Git doivent pointer sur dépôt/commit/chemin exacts, pas simplement la tête mobile d'une branche. Les pages Résultats & preuves et Retour Nora restent au périmètre des lots 3 et 4.
+
+**Limites de la preuve visuelle :** les maquettes sont natives et statiques ; captures inspectées pendant la conception, géométrie de référence relue, aucune interaction prototype ou runtime démontrée. Le texte du brouillon 12.16c conserve des mentions historiques de critères à préciser dans le fil alors que le bloc ajouté illustre une destination Git absente : aligner les causes sur l'état canonique à la construction, sans reprendre ce texte statique comme règle métier. Le détail de traçabilité et la navigation vers les pièces Git restent à raccorder aux capacités effectives, sans supposer de nouveaux écrans. Les exemples LIVE, SHAs, durées et rapports Horizon sont fictifs. La capacité SDK et la persistance restent à qualifier ; un Figma validé n'est pas une preuve F2 runtime.
+
+**Sortie conception :** axes 1–5 VALIDATED IN CONTENT BY MORRIS ; lot 2 reste OPEN, préparation de construction. Organisation des travaux Cursor à arbitrer selon dépendances réelles et SFIA v2.6. Préserver les réserves du lot 1, les gates ENV-01 et le GO spécifique LIVE ; aucun mandat de publication produit induit.
 
 ---
 
@@ -1097,7 +1133,7 @@ Le présent lotissement et les modalités détaillées constituent la convergenc
 
 Les éventuels changements structurants de modèle de données, d'autorité, de persistance ou d'architecture restent soumis à arbitrage.
 
-**Actualisation v0.8 :** sortie UX lot 1 (§9.2.2), frontière d'administration (§5.4, §5.7), cinq axes (§5.9), axes 1–4 validés en contenu (§5.10–5.13), impacts lot 1 et raccordements lot 2 (§5.14). Prochaine action : axe 5, consolidation de la conception avant contrat Cursor et GO de construction distinct. Les mandats de publication DEV du lot 1 ne sont pas automatiquement étendus au lot 2.
+**Actualisation v0.9 :** sortie UX lot 1 (§9.2.2), frontière d'administration (§5.4, §5.7), cinq axes (§5.9), axes 1–4 validés (§5.10–5.13), impacts lot 1 (§5.14), axe 5 et 17 références Figma validées (§5.15). Prochaine action : arbitrer l'organisation des travaux Cursor et qualifier les choix techniques ouverts avant contrat et GO de construction distinct. Les mandats de publication DEV du lot 1 ne sont pas automatiquement étendus au lot 2.
 
 Aucun nouveau GO technique, nouveau dispatch, PR, merge, changement de doctrine, passage R6, release, STABLE ou ADOPTED n'est prononcé.
 
