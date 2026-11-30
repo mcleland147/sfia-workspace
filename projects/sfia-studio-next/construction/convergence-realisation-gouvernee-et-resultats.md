@@ -5,9 +5,9 @@
 | Champ | Valeur |
 |---|---|
 | Date | 30 novembre 2026 (conception initiale : 29 novembre) |
-| Version | v0.7 |
+| Version | v0.8 |
 | Nature | Cadrage opérationnel de convergence et trajectoire de construction |
-| Statut | DOCUMENTED / CANDIDATE — lot 1 construit en DEV avec réserves, UX validée ; lot 2 axes 1–3 validés en contenu par Morris, axes 4–5 à instruire, GO de construction distinct requis |
+| Statut | DOCUMENTED / CANDIDATE — lot 1 construit en DEV avec réserves, UX validée ; lot 2 axes 1–4 validés en contenu par Morris, axe 5 à instruire ; raccordements lot 1 à intégrer au lot 2, GO de construction distinct requis |
 | Jalon | R5 — ML5 — Livraison 2 |
 | Autorité | Morris |
 | Main observé | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
@@ -19,6 +19,7 @@
 | Base de consolidation v0.5 | `4846e511b22989071ec37edf512fb85cfc1376e2` — même branche documentaire |
 | Base de consolidation v0.6 | `7e59f3271b40cc17f84d455d4ff49849f11d6773` — même branche documentaire |
 | Base de consolidation v0.7 | `022e7a50bc29a70634e3a20e955e206efbd2318b` — même branche documentaire |
+| Base de consolidation v0.8 | `e0b0d0e5f0ab66abe9a6ace1a54a8cc3e760d560` — même branche documentaire |
 | Environnement local | NON OBSERVÉ |
 | Versioning produit | NO RELEASE — STABLE NOT AVAILABLE — NOT ADOPTED |
 
@@ -35,6 +36,8 @@ Il constitue une proposition de convergence opérationnelle. Il ne remplace pas 
 **Consolidation v0.6 — 30 novembre 2026.** Morris valide le rendu DEV final du lot 1 et autorise le passage à la conception du lot 2. Il confirme que l'administration de Cursor lui appartient (configuration, MCP, authentification, accès et droits Git, modèles et outillage). Studio automatise les échanges et gouverne la réalisation ; il ne devient pas un administrateur de Cursor. Morris valide les quatre axes de conception du lot 2 (§5.9) et autorise explicitement la mise à jour de ce document et du suivi ML5 sur la branche documentaire existante. Cette consolidation D2 en contenu validé ne vaut ni acceptation intégrale du lot 1, ni GO de construction lot 2, ni effet LIVE, ni modification du runtime, ni PR, merge, CI ou promotion.
 
 **Consolidation v0.7 — 30 novembre 2026.** Morris valide les arbitrages détaillés des axes 1 (transmission), 2 (lancement) et 3 (supervision), demande un cinquième axe dédié à la convergence UX/UI des tentatives et précise que Cursor remonte tout blocage constaté, sans catalogue limitatif. Morris autorise la consolidation directe de ces contenus et du suivi ML5 sur la même branche documentaire. Les axes 4 et 5 restent à instruire ; aucun GO de construction, publication produit, LIVE, PR, CI, merge ou promotion.
+
+**Consolidation v0.8 — 30 novembre 2026.** Morris valide l'axe 4 révisé : chaque réalisation Cursor doit restituer trois éléments complémentaires (rapport synthétique via SDK, Review Handoff détaillé et preuves sur Git, productions versionnables publiées sur Git), accessibles à Studio sans copier-coller. Nora analyse ensuite l'ensemble des artefacts et restitue une synthèse au Pilote au lot 4. Morris autorise la consolidation Git et demande la vérification des impacts sur le contrat produit au lot 1 et les lots suivants. Les mécanismes détaillés ci-dessous constituent des exigences de convergence et des propositions techniques à qualifier, non une nouvelle preuve de fonctionnement. Axe 5 restant à instruire. Aucun GO build, LIVE, publication produit, PR, CI, merge ou promotion.
 
 ## 1. Contexte et justification
 
@@ -243,7 +246,7 @@ Les informations projet, cycle, intervention, documents, décisions, dépôt, r�
 
 - Nora distingue les travaux à réaliser des résultats attendus et produit des exclusions, contraintes, risques, critères d'acceptation et preuves propres à la mission. Studio apporte les identités, références, configuration, limites effectives et contrôles d'autorité ; il ne substitue pas des champs génériques à la compréhension métier.
 - La production mobilise le conducteur cognitif transverse existant, sans agent ni appel fournisseur dédié à chaque rubrique. Les contenus sont consolidés ensemble ; les informations déjà détenues par Studio ne sont pas régénérées par Nora.
-- La préparation est proportionnée à la complexité réelle : une mission simple peut donner un contrat court. Une rubrique non applicable (par exemple Git) est distinguée d'une information manquante ou inconnue. Une information déterminante absente ou contradictoire empêche READY ; un détail non déterminant peut rester une réserve explicite.
+- La préparation est proportionnée à la complexité réelle : une mission simple peut donner un contrat court. Une rubrique métier non applicable (par exemple une modification de code) est distinguée d'une information manquante ou inconnue ; la restitution Git systématique demeure requise pour une réalisation Cursor (§5.13). Une information déterminante absente ou contradictoire empêche READY ; un détail non déterminant peut rester une réserve explicite.
 - La qualification métier de Nora et les contrôles opposables de Studio sont complémentaires. La présence de texte dans les champs, une capacité configurée ou une déclaration du modèle ne prouvent ni suffisance, ni permission, ni HumanDecision. READY reste distinct d'une autorisation et relève de la qualification serveur existante.
 - La synthèse métier, les volets et l'instruction intégrale ne doivent pas se contredire. Une restriction applicable ne peut être contournée par une consigne de réalisation.
 
@@ -258,7 +261,7 @@ Le processus cible réutilise le conducteur cognitif transverse et le domaine Ex
 | Consolider | Studio | Données applicatives fiables, identité et rattachement, contenu canonique versionné |
 | Qualifier et soumettre | Studio | Contrat inspectable ; READY uniquement si les préconditions applicables sont satisfaites |
 
-Ces étapes sont des responsabilités fonctionnelles, non des services ou appels distincts obligatoires. La qualification sémantique fait partie du travail Nora ; les contrôles opposables restent chez leurs propriétaires Studio. Trois dimensions complémentaires sont nécessaires : suffisance métier (Nora), cohérence des sections (Nora et contrôles Studio), faisabilité applicative et autorité (Studio, décision D6 du Pilote distincte). Une capacité indispensable indisponible, une restriction inconnue déterminante ou une contradiction bloquante empêche READY ou le lancement selon la précondition concernée. Git et autres outils sont conditionnels à la mission. READY ne vaut jamais autorisation.
+Ces étapes sont des responsabilités fonctionnelles, non des services ou appels distincts obligatoires. La qualification sémantique fait partie du travail Nora ; les contrôles opposables restent chez leurs propriétaires Studio. Trois dimensions complémentaires sont nécessaires : suffisance métier (Nora), cohérence des sections (Nora et contrôles Studio), faisabilité applicative et autorité (Studio, décision D6 du Pilote distincte). Une capacité indispensable indisponible, une restriction inconnue déterminante ou une contradiction bloquante empêche READY ou le lancement selon la précondition concernée. Les outils métier sont conditionnels à la mission ; la publication Git des productions versionnables et du Review Handoff est une obligation de restitution pour toute réalisation Cursor (§5.13). READY ne vaut jamais autorisation.
 
 #### 4.5.1. Instruction de réalisation
 
@@ -275,7 +278,7 @@ Elle doit préciser, lorsque pertinent :
 7. Les règles de sécurité et d'autorité.
 8. Les dépendances et préconditions.
 9. Les vérifications et critères d'acceptation.
-10. Les livrables, rapports et preuves attendus.
+10. Les livrables, rapports et preuves attendus : les trois obligations de restitution (§5.13), leurs contenus minimaux et destinations autorisées, les preuves propres à la mission et les conditions de publication.
 11. Les conditions de reprise, d'erreur et d'arrêt.
 
 La profondeur de l'instruction est proportionnée à la complexité réelle du travail.
@@ -518,9 +521,9 @@ L'option A validée le 23 novembre demeure la référence :
 - Studio contrôle l'autorité et vérifie indépendamment les faits Git accessibles.
 - Aucun publisher de code concurrent n'est créé dans Studio.
 
-Les missions sans Git ne doivent pas être forcées dans un parcours de publication.
+**Arbitrage Morris du 30/11, v0.8 :** toute réalisation Cursor prévoit la publication des productions versionnables et du Review Handoff sur Git accessible à Studio, en complément du rapport SDK. Une mission peut ne nécessiter aucune modification du dépôt métier ; ne pas fabriquer de changement/commit de code, publier le dossier de restitution et les preuves/références pertinentes dans la destination autorisée. Les artefacts externes natifs (Figma, etc.) restent dans leur outil, leurs références exactes et preuves sont publiées ; pièces sensibles/volumineuses uniquement par référence sécurisée autorisée ou indisponibilité déclarée. Pas de publication de secrets, données privées ou binaires inadaptés. L'absence de destination autorisée ou accessible est un blocage de préparation/collecte selon le cas, pas un droit de créer un dépôt ou de publier hors mandat.
 
-Le mandat Git doit être effectivement renseigné et opposable lorsque nécessaire. L'initialisation actuelle de `gitScope` à `null` dans le bridge doit être instruite dans ce contexte.
+Le mandat Git de restitution doit être effectivement renseigné et opposable avant autorisation. Sur le candidat final du lot 1, le bridge produit `required`, `not_required` ou `determinantUnknown` mais ne renseigne pas dépôt, branche et base : voir §5.14. Séparer le besoin de modifier un dépôt métier de l'obligation de restituer sur Git. Aucun droit Git supplémentaire n'est inféré des déclarations Nora.
 
 **Frontière d'administration validée le 30 novembre 2026 :** les droits techniques et l'accès aux dépôts dans Cursor, la configuration, l'authentification et la disponibilité des MCP (dont Figma) sont administrés et vérifiés par le Pilote hors Studio. Les besoins de la mission restent exprimés dans le contrat ; Cursor utilise les capacités de son environnement et remonte les blocages observés. Aucun inventaire MCP, contrôle supplémentaire de disponibilité/authentification/invocabilité MCP, attribution de droits Git Cursor, gestion de credentials ou interface d'administration Cursor n'est à construire dans Studio. Le raccordement du contrôle MCP historique sera instruit dans le lot 2, sans le traiter comme une nouvelle autorité ni neutraliser silencieusement les protections applicatives.
 
@@ -538,7 +541,7 @@ La réserve AtelierFlux relative aux effets Git non conformes au mandat doit êt
 - Reconnexion et réconciliation sans relance injustifiée.
 - STOP qualifié selon les faits observés.
 - Git et MCP mobilisés par Cursor dans le périmètre autorisé, environnement administré par le Pilote ; blocages et limites restitués sans inventer une disponibilité ni une permission.
-- Retour technique de la tentative et rapport disponible transmis automatiquement à Studio, sans copier-coller ; collecte probante et qualification approfondie au lot 3.
+- Retour technique automatique des trois éléments : rapport SDK, Review Handoff Git, productions Git accessibles ; contrôles de disponibilité et corrélation distincts, collecte probante et qualification approfondie au lot 3.
 - Préparation, exécution et résultat clairement séparés.
 
 Référentiel : CA-04 à CA-06, CA-09, CA-10, T-02 à T-06, T-08 et exigences associées.
@@ -552,10 +555,10 @@ Référentiel : CA-04 à CA-06, CA-09, CA-10, T-02 à T-06, T-08 et exigences as
 | 1 — Transmission | Transmettre le contrat intégral exact, déterministement, sans régénération ni second contrat ; confronter les empreintes contrat/instruction/transmission et préserver la corrélation. |
 | 2 — Lancement | Après décision applicable, déclencher automatiquement Cursor sur la tentative exacte ; mode, identité, workspace et autorité applicative cohérents ; aucun copier-coller ni nouvel acte implicite. |
 | 3 — Supervision | Restituer les observations SDK réellement disponibles, suivre sans navigateur, distinguer demande/ACK/activité/terminal, gérer STOP, état inconnu et réconciliation sans renvoi aveugle. |
-| 4 — Fin de réalisation | Récupérer automatiquement le retour technique et le rapport disponible, liés à la tentative/version exacte ; fournir la frontière exploitable par la collecte et qualification du lot 3. |
+| 4 — Fin de réalisation | Récupérer automatiquement rapport SDK, Review Handoff Git et productions Git, corrélés à la tentative/version exacte ; préparer la collecte/qualification du lot 3. |
 | 5 — Convergence UX/UI des tentatives | Concevoir les écrans et interactions de suivi après lancement à partir des états et observations réellement disponibles ; préserver les fondations UX du lot 1, inspecter les frames 12.06/12.07 et appliquer F2. Axe demandé par Morris ; conception détaillée à instruire. |
 
-Ces cinq axes sont validés en orientation, pas cinq cycles imposés ni une spécification technique exhaustive. Les arbitrages détaillés des axes 1–3 sont validés en contenu ci-dessous ; axes 4–5 à instruire. Le nombre de cycles dépend des risques et dépendances. Les propriétaires existants D6/D7 et l'adaptateur SDK sont à capitaliser ; format de transmission, cycle de vie SDK 1.4.2 (version lockfile au candidat de sortie), confinement effectif, concurrence et frontières de restitution restent à instruire. Administration Cursor hors périmètre. Qualification déterministe puis LIVE sous GO spécifique ; aucun GO de build ou LIVE donné par cette consolidation. Lot 3 reste propriétaire du dossier et de D8/D9 ; lot 4 reste propriétaire du retour cognitif.
+Ces cinq axes sont validés en orientation, pas cinq cycles imposés ni une spécification technique exhaustive. Les arbitrages détaillés des axes 1–4 sont validés en contenu ci-dessous ; axe 5 à instruire. Le nombre de cycles dépend des risques et dépendances. Les propriétaires existants D6/D7 et l'adaptateur SDK sont à capitaliser ; format de transmission, cycle de vie SDK 1.4.2 (version lockfile au candidat de sortie), confinement effectif, concurrence et frontières de restitution restent à instruire. Administration Cursor hors périmètre. Qualification déterministe puis LIVE sous GO spécifique ; aucun GO de build ou LIVE donné par cette consolidation. Lot 3 reste propriétaire du dossier et de D8/D9 ; lot 4 reste propriétaire du retour cognitif.
 
 ---
 
@@ -619,10 +622,69 @@ Au candidat `50247ab2`, la route authorize appelle déjà dispatch côté serveu
 
 Constats statiques à `50247ab2` : superviseur in-process 3 s / 800 ticks (~40 min), arrêt sur AMBIGUOUS, activité principalement `SDK_DELTA` et états techniques, réconciliation navigateur et serveur concurrentes, écritures STOP/réconciliation susceptibles d'écraser des observations. Qualifier persistance, concurrence, ordre des observations, reprise, perte ACK, timeout, arrêt confirmé, récupération SDK après interruption et isolation inter-projets. Un état incertain n'est pas un terminal établi ; ne pas relancer pour combler une observation manquante. Les capacités exactes SDK 1.4.2, la survie à la perte de processus et la stratégie de persistance restent à prouver ; aucun pivot technique décidé.
 
-### 5.13. Axes restant à instruire
+### 5.13. Axe 4 — Fin de réalisation et triple restitution (VALIDATED BY MORRIS, 30/11)
 
-- Axe 4 : fin de réalisation et retour technique automatique ; distinguer terminal, rapport reçu et qualification ultérieure. Aucun arbitrage détaillé encore validé.
-- Axe 5 : convergence UX/UI des tentatives (demande Morris validée en périmètre) ; partir des frames 12.06 / 12.07, des états réellement disponibles, du shell et de la géométrie bornée validés au lot 1. Aucun changement Figma ni contrat visuel détaillé arrêté à ce stade.
+| ID | Arbitrage validé |
+|---|---|
+| A4.1 | Rapport synthétique transmis directement via SDK. |
+| A4.2 | Review Handoff détaillé et preuves publiés sur Git. |
+| A4.3 | Productions versionnables publiées sur Git, accessibles à Studio. |
+| A4.4 | Trois obligations inscrites dans le contrat avant Oui. |
+| A4.5 | Références Git immuables et vérifiables ; branche seule insuffisante. |
+| A4.6 | Cursor publie sous mandat Option A ; Studio vérifie, pas de publisher concurrent. |
+| A4.7 | Récupération automatique par Studio, aucun copier-coller nominal. |
+| A4.8 | Corrélation exacte projet/intervention/contrat/version/empreinte/tentative et identités SDK observées. |
+| A4.9 | Disponibilité/intégrité des trois éléments contrôlées séparément. |
+| A4.10 | Blocages, limites et résultats partiels conservés. |
+| A4.11 | Reprise de collecte sans nouvelle exécution. |
+| A4.12 | Historique des restitutions conservé, pas d'écrasement silencieux. |
+| A4.13 | Consultation des trois éléments depuis Studio, sous droits applicables. |
+| A4.14 | Raccordement automatique à D8/D9 lot 3 puis analyse globale Nora lot 4. |
+
+#### 5.13.1. Contrat de restitution : contenu attendu et demande adressée à Cursor
+
+Les trois objets sont complémentaires, jamais des alternatives. La couverture minimale ci-dessous formalise la demande validée ; le format physique, les chemins et le schéma restent à qualifier. Les rubriques et preuves métier sont proportionnées à la mission ; indiquer non applicable, manquant ou inaccessible avec motif, sans inventer des preuves.
+
+| Objet | Contenu attendu de Cursor | Réception Studio |
+|---|---|---|
+| Rapport SDK (synthèse) | Identités de corrélation, bilan réalisé/non réalisé, verdict déclaré, tests et résultats résumés, blocages résolus/persistants, réserves, état de publication, dépôt/branche/base SHA/work SHA, référence immuable du Review Handoff et des pièces pertinentes | Conserver le retour original et sa provenance SDK, empreinte et date de réception ; ne pas le remplacer par le fichier détaillé. |
+| Review Handoff produit sur Git | Mission/contrat/version/tentative, sources consultées, travaux détaillés, inventaire créations/modifications/déplacements/suppressions, contenu créé ou refs exactes accessibles, diff/sections modifiées, commandes et résultats de tests, captures originales avec contexte, pièces et références externes, écarts/risques/dette/exit, verdict déclaré et limites ; manifeste exploitable pour la collecte | Récupérer par dépôt/commit/chemin, vérifier accès et corrélation, conserver provenance/empreinte ; dossier immuable par tentative/version, pas de latest global. |
+| Productions Git | Fichiers versionnables créés/modifiés/supprimés, code/doc/tests/scripts et livrables utiles, branche autorisée, base et SHA de travail publiés ; pour effets externes, références natives et preuves au handoff ; sans changement de code, état distant existant et dossier de restitution, pas de commit artificiel | Observer indépendamment le distant, refs/SHA/arbre/diff/contenus accessibles ; distinguer local/non publié/distant non vérifié/distant vérifié. |
+
+**Séquence nominale demandée à Cursor dans le contrat intégral** : réaliser et vérifier dans le périmètre autorisé ; publier les productions versionnables sur la branche prévue ; produire/publier le Review Handoff avec manifeste et preuves autorisées ; relire le distant ; retourner la synthèse via SDK avec les références exactes et réserves. Distinction `workSha` (état des productions) et `handoffCommitSha` (commit contenant le dossier) pour éviter l'auto-référence circulaire ; peuvent coïncider si la construction le permet sans référence impossible. Aucun PR, merge, force-push, changement de cible ou permission implicite. Ne pas imposer un nombre de commits. Si blocage ou STOP, restituer ce qui est disponible et signaler précisément les éléments manquants, sans élargir le mandat.
+
+**Responsabilité d'alimentation :** Nora produit le contenu métier, les résultats attendus et les preuves propres à la mission. Studio apporte les obligations de restitution communes déterministes, la destination Git et les références fiables issues du projet/mandat, puis les intègre au contrat canonique inspectable et à son empreinte avant READY/Oui. Les identités techniques de tentative sont ajoutées déterministement à l'enveloppe au lancement sans nouvelle mission. Pas de prompt parallèle, pas de nouvel appel Nora au dispatch, pas de consigne cachée après autorisation. Les modalités de demande sont portées par la projection intégrale et la section existante des preuves/instruction ; le choix de représentation persistée reste à qualifier. Une obligation absente ou une destination non établie bloque READY/autorisation selon la précondition. La règle commune n'est pas laissée à la seule discrétion du modèle.
+
+**Organisation candidate** : privilégier la branche distante de travail autorisée, avec dossier de restitution propre à chaque tentative et références immuables. La destination exacte pour missions sans modification de dépôt métier et la gestion des pièces sensibles/volumineuses restent à instruire sous autorité du Pilote ; ne pas créer un dépôt ou une branche hors mandat. Le Review Handoff du produit n'est pas le Review Handoff externe SFIA v2.6 (`sfia/review-handoff/latest-chatgpt-review.md`) ; celui-ci reste exclusivement le mécanisme de revue ChatGPT–Cursor de construction de Next (§9.3.1).
+
+#### 5.13.2. Réception, qualification et frontières
+
+Le lot 2 établit le retour SDK original et la disponibilité/corrélation des références Git et du handoff ; la récupération automatique ne dépend pas du navigateur. Les trois états sont distincts du terminal Cursor. Rapport absent, publication inaccessible, pièce manquante, identité incohérente, secret détecté ou contradiction : état explicite, conservation des éléments sûrs, aucune conformité déduite, aucune relance de réalisation pour fabriquer un retour. Reprendre uniquement la collecte, conserver les versions/empreintes et traiter les données Cursor/Git comme non fiables, jamais comme autorité d'action.
+
+Le lot 3 approfondit la collecte des artefacts et contrôle D8/D9 : couverture du handoff, accès exact aux créations/diffs, Git observé, preuves/tests, critères et écarts ; dossier exploitable même partiel. Le lot 4 fait conduire à Nora une analyse globale des trois objets et des pièces déterminantes effectivement consultées, du contrat et des vérifications D8/D9, puis restitue synthèse, avis, limites et recommandations au Pilote. Pas de revue cognitive par événement ; pas de faux succès si les trois éléments sont accessibles mais non conformes. Ces lots restent à construire ; absence de réception complète ne doit pas empêcher un bilan partiel honnête.
+
+### 5.14. Analyse d'impact rétroactive lot 1 et raccordements lot 2
+
+Revue statique du candidat `50247ab226ec7c9eb894cbc2dee89409e6cd251b` (pas de tests rejoués ni SDK LIVE).
+
+| Propriétaire existant / constat | Raccordement nécessaire dans le lot 2 |
+|---|---|
+| `cursor-contract-production-tool.ts` : `expectedProofs` facultatif, `gitNeed` required/not_required/unknown ; `service.ts` transmet au bridge | Adapter la production Nora pour distinguer effets métier et restitution obligatoire ; compléter preuve métier et couverture commune sans nouvel agent ni appel systématique. |
+| `nora-contract-bridge.ts` : `gitScope` ne contient que required ou determinantUnknown ; instruction mentionne mandat Git distinct | Résoudre dépôt/branche/base SHA/opérations et destination de remise depuis les références fiables Studio et l'autorité ; exprimer la publication dans le contrat avant Oui, ne pas inventer ni étendre des droits. |
+| `TechnicalContractBody` : acceptance.criteria/expectedProofs, executor, gitScope existants ; pas de triple restitution garantie | Capitaliser sur ces propriétaires, définir représentation canonique et versionnée des obligations communes ; pas de second contrat ni migration arrêtée. |
+| `evaluateContractReadiness()` : bloque GIT_UNKNOWN mais pas explicitement une destination Git incomplète ni la triple restitution | Contrôler complétude/cohérence des obligations, destination et restrictions avant autorisation ; READY historique ne vaut pas applicabilité nouvelle. |
+| `technical-contract-fingerprint.ts` : empreinte inclut acceptance, executor, gitScope et instruction ; `projectIntegralContract()` projette preuve et Git mais sans opérations/obligations systématiques | Préserver empreinte de chaque version historique ; couvrir tout nouveau contenu matériel, projection déterministe exhaustive, relecture au point d'effet. |
+| `ContractViewer.tsx` : critères, preuves et gitScope affichés dans volets existants | Rendre visibles la destination et les trois obligations avant Oui via composants existants, sans refonte du lot 1 ; axe 5 pour suivi après lancement. |
+| `cursor-authority.ts`, plan D7 et Option A | Lier les opérations/cibles de publication autorisées à la décision et tentative ; contrôler faits Git indépendamment, aucun nouveau droit par configuration Cursor seule. |
+| `cursor-autonomous-restitution.ts` : rapport workspace prioritaire, SDK fallback ; pipeline collecte/D8/Nora ; `cursor-handoff.ts` et provenance existants | Distinguer rapport SDK, handoff Git et productions comme trois objets ; conserver la provenance et les propriétaires existants, réutiliser lecture confinée pour pièces autorisées, pas de remplacement d'une source par une autre. |
+
+**Non-régression lot 1 :** conserver quatre engagements, six volets, instruction exacte, identités, versions et arborescence/sas validés. Ne modifier ni recalculer les empreintes des contrats historiques ; si une version existante ne contient pas les nouvelles conditions matérielles de restitution, produire une révision explicite et la faire inspecter/autoriser avant effet (aucun ajout post-Oui ni réécriture rétroactive). Préserver tentatives/résultats existants et réserves Q1→Q2. Les correctifs d'alimentation, readiness et inspection sont des dépendances du macro-lot 2, pas un nouveau cycle de finition lot 1 par défaut. Qualifier blast radius D3/D6/D7/D8/D9/API/persistance/UX/sécurité et tests. Contrats et architecture fonctionnelle existants à synchroniser dans le lot de construction sous mandat adapté ; notamment anciennes règles « sans Git » et préflight MCP. Aucun choix de schéma/worker/dépôt/branche physique arrêté par cette analyse.
+
+**Preuves de raccordement attendues** : contrat Nora neuf montrant les trois obligations et destination autorisée ; cas mission code et mission externe/sans modification de code ; destination absente/refusée, ancien contrat incomplet, version révisée et requalification ; contenu intégral exact au SDK ; retour synthétique SDK distinct du handoff et des productions ; références immuables relues, trois disponibilités indépendantes et collecte partielle/reprise sans redispatch, refus d'identité ou cible erronée ; tests déterministes et navigateur, LIVE/REAL seulement sous GO spécifique. Lot 3/4 approfondissent preuves et analyse. Aucun résultat de test induit.
+
+### 5.15. Axe restant à instruire
+
+- Axe 5 : convergence UX/UI des tentatives ; partir des frames 12.06 / 12.07, états réellement disponibles, trois disponibilités de restitution, consultations et blocages, shell et géométrie bornée validés au lot 1. Aucun changement Figma ni contrat visuel détaillé arrêté à ce stade.
 
 Consolider la conception restante avant contrat Cursor intégré ; lotissement par frontières/risques réels. Préserver les réserves du lot 1, les gates ENV-01 et le GO spécifique LIVE.
 
@@ -638,7 +700,9 @@ Consolider la conception restante avant contrat Cursor intégré ; lotissement p
 
 | Information | Producteur ou propriétaire |
 |---|---|
-| Rapport de réalisation | Cursor |
+| Rapport de réalisation synthétique SDK | Cursor |
+| Review Handoff détaillé et preuves Git | Cursor |
+| Productions versionnables distantes | Cursor |
 | Fichiers et livrables déclarés | Cursor |
 | Tests annoncés et sorties disponibles | Cursor |
 | Rapport effectivement collecté | Studio |
@@ -715,7 +779,7 @@ Les compteurs, listes, statuts et liens sont dérivés des objets propriétaires
 - Distinction claire entre déclaration, observation et preuve.
 - Écarts significatifs identifiés.
 - Verdict positif ou négatif étayé selon les éléments disponibles.
-- Mission locale sans Git correctement traitée.
+- Mission sans modification du dépôt métier correctement traitée, dossier de restitution Git publié sans commit de code artificiel.
 - Requalification sans perte d'historique ni redispatch.
 - Absence de faux PASS en cas de preuve insuffisante.
 
@@ -738,7 +802,7 @@ Studio fournit les identités, références, états, verdicts et accès aux piè
 Nora mobilise ses capacités cognitives pour consulter et confronter :
 
 - Le contrat et l'instruction autorisés.
-- Le rapport Cursor.
+- Le rapport synthétique Cursor reçu via SDK, le Review Handoff détaillé sur Git, les productions Git et leurs références exactes.
 - Les livrables et preuves accessibles.
 - Les critères initiaux.
 - Le dossier de qualification D8.
@@ -821,7 +885,7 @@ Référentiel : CA-08, CA-09, CA-10, T-09, T-10 et exigences associées.
 | Autorisation | Explique le mandat | Enregistre HumanDecision | — | Autorise ou refuse |
 | Dispatch | — | Transmet le contrat exact | Prend en charge | — |
 | Réalisation | — | Supervise et conserve les observations | Exécute | Peut demander STOP |
-| Restitution | — | Collecte les éléments | Produit le rapport | Consulte |
+| Restitution | — | Reçoit rapport SDK, récupère handoff et productions Git | Publie productions et handoff, émet synthèse SDK | Consulte |
 | Qualification | Peut contribuer selon les capacités prévues | D8/D9 confrontent preuves et critères | Fournit les éléments disponibles | Consulte |
 | Analyse finale | Interprète et recommande | Donne accès au dossier exact | — | Arbitre |
 | Continuité | Capitalise et prépare la suite | Maintient les objets propriétaires et la filiation des contrats dans l'intervention | — | Décide de la suite ou de la clôture |
@@ -1033,7 +1097,7 @@ Le présent lotissement et les modalités détaillées constituent la convergenc
 
 Les éventuels changements structurants de modèle de données, d'autorité, de persistance ou d'architecture restent soumis à arbitrage.
 
-**Actualisation v0.7 :** sortie UX lot 1 (§9.2.2), frontière d'administration (§5.4, §5.7), cinq axes (§5.9), axes 1–3 validés en contenu (§5.10–5.12). Prochaine action : axe 4 puis axe 5, consolidation de la conception avant contrat Cursor et GO de construction distinct. Les mandats de publication DEV du lot 1 ne sont pas automatiquement étendus au lot 2.
+**Actualisation v0.8 :** sortie UX lot 1 (§9.2.2), frontière d'administration (§5.4, §5.7), cinq axes (§5.9), axes 1–4 validés en contenu (§5.10–5.13), impacts lot 1 et raccordements lot 2 (§5.14). Prochaine action : axe 5, consolidation de la conception avant contrat Cursor et GO de construction distinct. Les mandats de publication DEV du lot 1 ne sont pas automatiquement étendus au lot 2.
 
 Aucun nouveau GO technique, nouveau dispatch, PR, merge, changement de doctrine, passage R6, release, STABLE ou ADOPTED n'est prononcé.
 
