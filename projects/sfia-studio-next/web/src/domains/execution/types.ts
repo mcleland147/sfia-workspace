@@ -102,6 +102,18 @@ export type CursorExecutionPlan = {
   mcpRequired: string[];
   /** Qualification inspected at prepare. Authorize must still match this reference. */
   qualificationRef?: string;
+  /**
+   * Frozen only when prepare passed the C5 qualification gate.
+   * Absent on every historical or SCRIPTED plan. A later mode change cannot invent it.
+   */
+  qualificationGate?: {
+    repository: string;
+    projectId: string;
+    contractId: string;
+    contractFingerprint: string;
+    workspaceCwd: string;
+    cursorIdentity: string;
+  };
 };
 
 /**
@@ -155,7 +167,7 @@ export type CursorLiveProjection = {
     observedAt: string;
     occurredAt?: string | null;
     summary: string;
-    mode: "SCRIPTED" | "LIVE";
+    mode: "SCRIPTED" | "LIVE" | "SUBSTITUTE";
   }>;
   observationState?: "current" | "unavailable" | "suspended" | null;
   observationFreshAt?: string | null;
@@ -165,7 +177,7 @@ export type CursorLiveProjection = {
   /** Adapter return, frozen at receipt. Never replaced by a workspace file or a Git handoff. */
   sdkOriginalReport?: SdkOriginalReport | null;
   /** C4 collection. Distinct from D8 qualification and from Nora's avis. */
-  restitutionCollectionMode?: "C4" | null;
+  restitutionCollectionMode?: "C4" | "C5" | "C5_SUBSTITUTE" | null;
   tripleRestitution?: TripleRestitution | null;
 };
 

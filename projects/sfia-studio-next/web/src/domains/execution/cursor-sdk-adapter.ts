@@ -50,10 +50,36 @@ export type CursorDispatchInput = {
    * SCRIPTED still completes immediately. Full wait remains available for workers.
    */
   waitForTerminal?: boolean;
+  /** Set only by the service after the qualification gate and the Pilot's Oui both pass. */
+  realEffectAuthorized?: boolean;
 };
+
+export type LiveSdkBoundary = {
+  send: (input: {
+    payload: string;
+    idempotencyKey: string;
+    workspaceCwd: string;
+    modelId: string;
+  }) => Promise<{
+    agentId: string;
+    runId: string;
+    terminalStatus: "finished" | "error" | "cancelled" | null;
+    resultText: string | null;
+  }>;
+  cancel?: (input: { runId: string }) => Promise<{ status: string }>;
+  observe?: (input: { runId: string }) => Promise<{ status: string; resultText: string | null }>;
+};
+
+let liveSdkBoundary: LiveSdkBoundary | null = null;
+
+/** Test substitution at the provider boundary. It never proves a real SDK call. */
+export function __setLiveSdkBoundaryForTests(boundary: LiveSdkBoundary | null): void {
+  liveSdkBoundary = boundary;
+}
 
 export type CursorDispatchResult = {
   mode: CursorAdapterMode;
+  provenance: "SCRIPTED" | "SUBSTITUTE" | "SDK";
   sendRequestedAt: string;
   ackReceivedAt: string | null;
   runObservedAt: string | null;
@@ -129,14 +155,37 @@ export async function observeLiveCursorRun(input: {
   agentId: string | null;
   workspaceCwd: string;
   waitMs?: number;
+  realEffectAuthorized?: boolean;
 }): Promise<CursorObserveResult> {
-  if (resolveCursorAdapterMode() !== "SCRIPTED") {
+  const resolved = resolveCursorAdapterMode();
+  if (resolved !== "SCRIPTED" && input.realEffectAuthorized !== true) {
     return {
       terminalStatus: null,
       lastActivitySummary: null,
       resultText: null,
       limits: ["CURSOR_LIVE_OBSERVATION_FORBIDDEN", "OBSERVE_NO_RESEND"],
     };
+  }
+  if (resolved === "LIVE" && input.realEffectAuthorized === true) {
+    if (liveSdkBoundary?.observe) {
+      const observed = await liveSdkBoundary.observe({ runId: input.runId });
+      const status = observed.status.toLowerCase();
+      const terminal = status === "finished" || status === "error" || status === "cancelled" ? status : null;
+      return {
+        terminalStatus: terminal,
+        lastActivitySummary: "LIVE_PATH_SUBSTITUTED",
+        resultText: observed.resultText,
+        limits: ["LIVE_PATH_SUBSTITUTED", "NOT_A_PROVIDER_PROOF", "OBSERVE_NO_RESEND"],
+      };
+    }
+    if ((process.env.SFIA_C5_QUALIFICATION_SDK || "").trim() !== "sdk") {
+      return {
+        terminalStatus: null,
+        lastActivitySummary: null,
+        resultText: null,
+        limits: ["LIVE_SDK_NOT_ARMED", "OBSERVE_NO_RESEND"],
+      };
+    }
   }
   const limits: string[] = ["LIVE_SDK", "OBSERVE_NO_RESEND"];
   try {
@@ -267,6 +316,7 @@ export function __resetScriptedCursorRunsForTests(): void {
   scriptedTransmissions.clear();
   scriptedObserveFaultsLeft = null;
   scriptedResultFactory = null;
+  liveSdkBoundary = null;
 }
 
 function scriptedHoldCount(): number {
@@ -487,7 +537,9 @@ export async function dispatchCursorRun(
 ): Promise<CursorDispatchResult> {
   const sendRequestedAt = new Date().toISOString();
   const resolved = resolveCursorAdapterMode();
-  if (mode !== "SCRIPTED" || resolved !== "SCRIPTED") {
+  const scripted = mode === "SCRIPTED" && resolved === "SCRIPTED";
+  const authorizedLive = input.realEffectAuthorized === true && mode === "LIVE" && resolved === "LIVE";
+  if (!scripted && !authorizedLive) {
     throw new Error(
       "CURSOR_LIVE_DISPATCH_FORBIDDEN — effet LIVE non autorisé, aucun appel fournisseur",
     );
@@ -515,6 +567,7 @@ export async function dispatchCursorRun(
         agentId: existing.agentId,
         runId: existing.runId,
         terminalStatus: existing.status === "running" ? null : existing.status,
+        provenance: "SCRIPTED",
         lastActivitySummary: "SCRIPTED_IDEMPOTENT_REPLAY",
         resultText: existing.status === "finished" ? existing.resultText : null,
         limits: ["SCRIPTED_MODE", "IDEMPOTENT_REPLAY"],
@@ -567,6 +620,7 @@ export async function dispatchCursorRun(
         agentId,
         runId,
         terminalStatus: null,
+        provenance: "SCRIPTED",
         lastActivitySummary: "SCRIPTED_OBSERVATION_RUNNING",
         resultText: null,
         limits: [
@@ -585,18 +639,42 @@ export async function dispatchCursorRun(
       agentId,
       runId,
         terminalStatus: scriptedTerminal,
+        provenance: "SCRIPTED",
         lastActivitySummary: scriptedTerminal === "finished" ? "SCRIPTED_FINISHED" : "SCRIPTED_TERMINAL",
       resultText,
       limits: ["SCRIPTED_MODE", "NO_REAL_SIDE_EFFECT"],
     };
   }
 
-  // Integral transmission is built. LIVE effect remains unauthorized.
-  throw new Error(
-    "CURSOR_LIVE_DISPATCH_FORBIDDEN — effet LIVE non autorisé, aucun appel fournisseur",
-  );
+  if (input.stopAlreadyRequested) {
+    throw new Error("STOP_OPPOSED — aucun appel fournisseur");
+  }
+  if (liveSdkBoundary) {
+    const sent = await liveSdkBoundary.send({
+      payload,
+      idempotencyKey: input.idempotencyKey,
+      workspaceCwd: input.workspaceCwd,
+      modelId: resolveCursorModelId(input.modelId),
+    });
+    return {
+      mode: "LIVE",
+      provenance: "SUBSTITUTE",
+      sendRequestedAt,
+      ackReceivedAt: sendRequestedAt,
+      runObservedAt: sendRequestedAt,
+      agentId: sent.agentId,
+      runId: sent.runId,
+      terminalStatus: sent.terminalStatus,
+      lastActivitySummary: "LIVE_PATH_SUBSTITUTED",
+      resultText: sent.resultText,
+      limits: ["LIVE_PATH_SUBSTITUTED", "NOT_A_PROVIDER_PROOF", "NO_REAL_SIDE_EFFECT"],
+    };
+  }
+  if ((process.env.SFIA_C5_QUALIFICATION_SDK || "").trim() !== "sdk") {
+    throw new Error("LIVE_SDK_NOT_ARMED — aucun appel fournisseur");
+  }
 
-  // LIVE path — dynamic import so unit tests without entitlement still load.
+  // Armed SDK path. Reached only after the qualification gate. Tests substitute the boundary above.
   const keyResolved = await resolveCursorApiKey();
   if (!keyResolved.apiKey) {
     throw new Error(
@@ -648,6 +726,7 @@ export async function dispatchCursorRun(
       agentId: agent.agentId,
       runId: run.id ?? null,
       terminalStatus: null,
+      provenance: "SDK",
       lastActivitySummary: lastActivitySummary ?? "SDK_ACK_ACCEPTED_NOT_TERMINAL",
       resultText: null,
       limits: [
@@ -677,6 +756,7 @@ export async function dispatchCursorRun(
     agentId: agent.agentId,
     runId: run.id ?? null,
     terminalStatus: terminal,
+    provenance: "SDK",
     lastActivitySummary: lastActivitySummary ?? `SDK_${String(waited.status).toUpperCase()}`,
     resultText: waitedResult,
     limits: [
@@ -695,10 +775,53 @@ export async function stopCursorRun(input: {
   runId: string | null;
   workspaceCwd: string;
   mode?: CursorAdapterMode;
+  realEffectAuthorized?: boolean;
 }): Promise<CursorStopResult> {
   const mode = input.mode ?? resolveCursorAdapterMode();
   const stopRequestedAt = new Date().toISOString();
   if (mode !== "SCRIPTED" || resolveCursorAdapterMode() !== "SCRIPTED") {
+    if (input.realEffectAuthorized === true && mode === "LIVE" && resolveCursorAdapterMode() === "LIVE" && input.runId) {
+      if (liveSdkBoundary?.cancel) {
+        const cancelled = await liveSdkBoundary.cancel({ runId: input.runId });
+        const confirmed = cancelled.status.toLowerCase() === "cancelled";
+        return {
+          stopRequestedAt,
+          stopObservedAt: confirmed ? new Date().toISOString() : null,
+          terminalStatus: confirmed ? "cancelled" : "unknown",
+          limits: ["LIVE_PATH_SUBSTITUTED", "CANCEL_IS_NOT_CONFIRMATION", "CANCEL_IS_NOT_ROLLBACK"],
+        };
+      }
+      if ((process.env.SFIA_C5_QUALIFICATION_SDK || "").trim() !== "sdk") {
+        return {
+          stopRequestedAt,
+          stopObservedAt: null,
+          terminalStatus: "unknown",
+          limits: ["LIVE_SDK_NOT_ARMED", "STOP_REQUEST_PERSISTED", "CANCEL_IS_NOT_ROLLBACK"],
+        };
+      }
+      const keyResolved = await resolveCursorApiKey();
+      if (!keyResolved.apiKey) {
+        return {
+          stopRequestedAt,
+          stopObservedAt: null,
+          terminalStatus: "unknown",
+          limits: ["CURSOR_SDK_UNAVAILABLE", "STOP_REQUEST_PERSISTED", "CANCEL_IS_NOT_ROLLBACK"],
+        };
+      }
+      const { Agent } = await import("@cursor/sdk");
+      const run = await Agent.getRun(input.runId, {
+        runtime: "local",
+        cwd: input.workspaceCwd,
+        ...({ apiKey: keyResolved.apiKey } as Record<string, unknown>),
+      } as { runtime?: "local"; cwd?: string });
+      if (typeof run?.cancel === "function") await run.cancel();
+      return {
+        stopRequestedAt,
+        stopObservedAt: null,
+        terminalStatus: "unknown",
+        limits: ["LIVE_SDK", "CANCEL_REQUESTED_NOT_CONFIRMED", "CANCEL_IS_NOT_ROLLBACK"],
+      };
+    }
     return {
       stopRequestedAt,
       stopObservedAt: null,

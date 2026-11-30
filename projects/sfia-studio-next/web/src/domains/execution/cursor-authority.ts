@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { governanceRestrictions, humanDecisions } from "@/db/schema";
@@ -105,4 +106,86 @@ export async function assertCurrentCursorAuthority(
   }
 
   return { decisionId: decision.id };
+}
+
+/** Morris designated this repository as the only C5 qualification sandbox. */
+export const C5_QUALIFICATION_REPOSITORY = "mcleland147/chantiers360";
+
+export type QualificationGateRecord = {
+  repository: string;
+  projectId: string;
+  contractId: string;
+  contractFingerprint: string;
+  workspaceCwd: string;
+  cursorIdentity: string;
+};
+
+/**
+ * One qualification gate over the existing authority facts.
+ * No single environment variable opens it. A Morris GO does not replace the Pilot's Oui,
+ * which remains assertCurrentCursorAuthority. Historical plans have no frozen record.
+ */
+export function evaluateRealQualificationGate(input: {
+  env?: NodeJS.ProcessEnv;
+  projectId: string;
+  repositoryFullName: string | null;
+  workspaceCwd: string;
+  restitutionFormatText: string | null;
+  contractId: string;
+  contractFingerprint: string;
+  frozen: QualificationGateRecord | null;
+  requireFrozen: boolean;
+  stopRequested?: boolean;
+}): { allowed: boolean; reasons: string[]; freeze: QualificationGateRecord | null } {
+  const env = input.env ?? process.env;
+  const reasons: string[] = [];
+  const lane = (env.STUDIO_LANE || "").trim();
+  const gateRepository = (env.SFIA_C5_QUALIFICATION_GATE || "").trim();
+  const gateProjectId = (env.SFIA_C5_QUALIFICATION_PROJECT_ID || "").trim();
+  const cursorIdentity = (env.SFIA_C5_CURSOR_IDENTITY || "").trim();
+  const workspace = (env.SFIA_C5_QUALIFICATION_WORKSPACE || "").trim();
+  if (lane !== "DEV") reasons.push("LANE_NOT_DEV");
+  if (gateRepository !== C5_QUALIFICATION_REPOSITORY) reasons.push("QUALIFICATION_GATE_CLOSED");
+  if (!gateProjectId || gateProjectId !== input.projectId) reasons.push("QUALIFICATION_PROJECT_MISMATCH");
+  if (!cursorIdentity) reasons.push("CURSOR_IDENTITY_UNQUALIFIED");
+  if (input.repositoryFullName !== C5_QUALIFICATION_REPOSITORY) reasons.push("REPOSITORY_NOT_SANDBOX");
+  if (!input.restitutionFormatText?.trim()) reasons.push("RESTITUTION_FORMAT_NOT_FROZEN");
+  let workspaceReal: string | null = null;
+  if (!workspace) reasons.push("WORKSPACE_NOT_QUALIFIED");
+  else {
+    try {
+      workspaceReal = realpathSync(workspace);
+    } catch {
+      workspaceReal = null;
+    }
+    if (!workspaceReal || workspaceReal !== input.workspaceCwd) reasons.push("WORKSPACE_NOT_QUALIFIED");
+  }
+  if (input.stopRequested) reasons.push("STOP_OPPOSED");
+  const freeze: QualificationGateRecord | null =
+    reasons.length === 0 && cursorIdentity && workspaceReal
+      ? {
+          repository: C5_QUALIFICATION_REPOSITORY,
+          projectId: input.projectId,
+          contractId: input.contractId,
+          contractFingerprint: input.contractFingerprint,
+          workspaceCwd: workspaceReal,
+          cursorIdentity,
+        }
+      : null;
+  if (input.requireFrozen) {
+    const frozen = input.frozen;
+    if (!frozen) reasons.push("QUALIFICATION_GATE_NOT_FROZEN");
+    else if (
+      !freeze ||
+      frozen.repository !== freeze.repository ||
+      frozen.projectId !== freeze.projectId ||
+      frozen.contractId !== freeze.contractId ||
+      frozen.contractFingerprint !== freeze.contractFingerprint ||
+      frozen.workspaceCwd !== freeze.workspaceCwd ||
+      frozen.cursorIdentity !== freeze.cursorIdentity
+    ) {
+      reasons.push("QUALIFICATION_GATE_DIVERGED");
+    }
+  }
+  return { allowed: reasons.length === 0, reasons, freeze };
 }

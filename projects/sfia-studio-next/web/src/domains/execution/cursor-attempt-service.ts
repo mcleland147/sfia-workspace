@@ -4,7 +4,7 @@ import { effectAttempts, projects, technicalContracts } from "@/db/schema";
 import { insertHumanDecision } from "@/domains/decisions/service";
 import { StudioError } from "@/lib/http-errors";
 import { newId } from "@/lib/ids";
-import { assertCurrentCursorAuthority } from "./cursor-authority";
+import { assertCurrentCursorAuthority, evaluateRealQualificationGate } from "./cursor-authority";
 import { claimCursorAttempt, persistCursorOwnedResult, priorSendMayHaveOccurred } from "./cursor-claim";
 import {
   dispatchCursorRun,
@@ -220,13 +220,6 @@ export async function prepareCursorExecution(input: {
       { exposeMessage: true },
     );
   }
-  if (resolveCursorAdapterMode() === "LIVE") {
-    throw new StudioError(
-      "INVALID_REQUEST",
-      "Préparation Cursor LIVE refusée jusqu'à la transmission intégrale du contrat.",
-      { exposeMessage: true },
-    );
-  }
   // C19: READY historique ≠ applicabilité actuelle au point d'effet.
   const { assertTechnicalContractMandateApplicable } = await import(
     "./mandate-applicability"
@@ -309,6 +302,25 @@ export async function prepareCursorExecution(input: {
       );
     }
   }
+  const liveGate = mode === "LIVE"
+    ? evaluateRealQualificationGate({
+        projectId: input.projectId,
+        repositoryFullName: gitScope?.repositoryFullName ?? null,
+        workspaceCwd: workspace.workspaceCwd,
+        restitutionFormatText: restitutionBody.acceptance?.commonObligations?.restitutionFormatText ?? null,
+        contractId: contract.id,
+        contractFingerprint: contract.fingerprint,
+        frozen: null,
+        requireFrozen: false,
+      })
+    : null;
+  if (mode === "LIVE" && !liveGate?.allowed) {
+    throw new StudioError(
+      "INVALID_REQUEST",
+      `Qualification réelle fermée : ${(liveGate?.reasons ?? ["QUALIFICATION_GATE_CLOSED"]).join(", ")}. Aucun appel fournisseur.`,
+      { exposeMessage: true },
+    );
+  }
   const modelId = (process.env.SFIA_CURSOR_MODEL_ID || "").trim() || undefined;
   const { qualificationInspectionRef } = await import("./mandate-applicability");
   const qualificationRef = qualificationInspectionRef({
@@ -337,6 +349,7 @@ export async function prepareCursorExecution(input: {
     workspaceCwd: workspace.workspaceCwd,
     workspaceKey: workspace.workspaceKey,
     effectProviderMode: mode,
+    ...(liveGate?.freeze ? { qualificationGate: liveGate.freeze } : {}),
     ...(modelId ? { modelId } : {}),
     gitScope,
     mcpRequired,
@@ -937,13 +950,23 @@ export async function dispatchCursorExecution(input: {
 
   const plan = JSON.parse(row.planJson) as CursorExecutionPlan;
   const resolvedMode = resolveCursorAdapterMode();
-  const { cursorLiveDispatchBlocked } = await import("./cursor-sdk-adapter");
-  if (cursorLiveDispatchBlocked(plan.effectProviderMode, resolvedMode)) {
-    throw new StudioError(
-      "INVALID_REQUEST",
-      "Mode divergent ou LIVE — aucun envoi fournisseur.",
-      { exposeMessage: true },
-    );
+  if (plan.effectProviderMode === "LIVE" || resolvedMode === "LIVE") {
+    if (plan.effectProviderMode !== "LIVE" || resolvedMode !== "LIVE") {
+      throw new StudioError("INVALID_REQUEST", "Mode divergent — aucun envoi fournisseur.", { exposeMessage: true });
+    }
+    const gate = await realQualificationDecision({
+      projectId: input.projectId,
+      plan,
+      stopRequested: Boolean(live.stopRequestedAt),
+      requireFrozen: true,
+    });
+    if (!gate.allowed) {
+      throw new StudioError(
+        "INVALID_REQUEST",
+        `Qualification réelle fermée : ${gate.reasons.join(", ")}. Aucun appel fournisseur.`,
+        { exposeMessage: true },
+      );
+    }
   }
   if (plan.contractFingerprint !== row.fingerprint) {
     throw new StudioError("REQUIRES_REQUALIFICATION", "Plan ≠ fingerprint tentative");
@@ -1110,6 +1133,7 @@ export async function dispatchCursorExecution(input: {
   }
   let transmissionText = "";
   let transmissionFp = "";
+  let realEffectAuthorized = false;
   try {
     const freshContract = (
       await db.select().from(technicalContracts).where(eq(technicalContracts.id, plan.contractId)).limit(1)
@@ -1174,12 +1198,24 @@ export async function dispatchCursorExecution(input: {
       );
     }
     const resolvedAfterClaim = resolveCursorAdapterMode();
-    if (cursorLiveDispatchBlocked(plan.effectProviderMode, resolvedAfterClaim)) {
-      throw new StudioError(
-        "INVALID_REQUEST",
-        "Mode divergent ou LIVE après le claim — aucun envoi",
-        { exposeMessage: true },
-      );
+    if (plan.effectProviderMode === "LIVE" || resolvedAfterClaim === "LIVE") {
+      if (plan.effectProviderMode !== "LIVE" || resolvedAfterClaim !== "LIVE") {
+        throw new StudioError("INVALID_REQUEST", "Mode divergent après le claim — aucun envoi", { exposeMessage: true });
+      }
+      const gate = await realQualificationDecision({
+        projectId: input.projectId,
+        plan,
+        stopRequested: Boolean(parseLive(freshAttempt?.resultJson).stopRequestedAt),
+        requireFrozen: true,
+      });
+      if (!gate.allowed) {
+        throw new StudioError(
+          "INVALID_REQUEST",
+          `Qualification réelle fermée après le claim : ${gate.reasons.join(", ")}. Aucun appel fournisseur.`,
+          { exposeMessage: true },
+        );
+      }
+      realEffectAuthorized = true;
     }
     const markdown = projectIntegralContract({
       contractId: freshContract.id,
@@ -1289,6 +1325,7 @@ export async function dispatchCursorExecution(input: {
       transmissionText,
       transmissionFingerprint: transmissionFp,
       stopAlreadyRequested: Boolean(pendingStopAt),
+      realEffectAuthorized,
       onRunIdentified: async () => {
         if (continuityTestHooks.duringProviderHandling) {
           await continuityTestHooks.duringProviderHandling();
@@ -1561,7 +1598,8 @@ export async function requestStopCursorExecution(input: {
     };
   }
   const resolvedMode = resolveCursorAdapterMode();
-  if (plan.effectProviderMode !== "SCRIPTED" || resolvedMode !== "SCRIPTED") {
+  const liveStop = plan.effectProviderMode === "LIVE" && resolvedMode === "LIVE";
+  if (!liveStop && (plan.effectProviderMode !== "SCRIPTED" || resolvedMode !== "SCRIPTED")) {
     return {
       attemptId: row.id,
       status: row.status,
@@ -1571,12 +1609,31 @@ export async function requestStopCursorExecution(input: {
       stopObserved: false,
     };
   }
+  if (liveStop) {
+    const gate = await realQualificationDecision({
+      projectId: input.projectId,
+      plan,
+      stopRequested: false,
+      requireFrozen: true,
+    });
+    if (!gate.allowed) {
+      return {
+        attemptId: row.id,
+        status: row.status,
+        live,
+        limits: ["CURSOR_LIVE_STOP_FORBIDDEN", "STOP_REQUEST_PERSISTED_BEFORE_CALL"],
+        stopRequested: true as const,
+        stopObserved: false,
+      };
+    }
+  }
   const stop = await stopCursorRun({
     attemptId: row.id,
     agentId: live.agentId ?? null,
     runId: live.runId ?? null,
     workspaceCwd: plan.workspaceCwd,
-    mode: "SCRIPTED",
+    mode: liveStop ? "LIVE" : "SCRIPTED",
+    realEffectAuthorized: liveStop,
   });
   if (continuityTestHooks.beforeStopOutcomeWrite) {
     await continuityTestHooks.beforeStopOutcomeWrite();
@@ -1860,7 +1917,22 @@ export async function reconcileCursorExecution(input: {
     }
   }
 
-  if (row.status === "DISPATCHED" && plan.effectProviderMode !== "SCRIPTED") {
+  if (row.status === "DISPATCHED" && plan.effectProviderMode === "LIVE") {
+    const gate = await realQualificationDecision({
+      projectId: input.projectId,
+      plan,
+      stopRequested: false,
+      requireFrozen: true,
+    });
+    if (!gate.allowed || resolveCursorAdapterMode() !== "LIVE") {
+      return {
+        attemptId: row.id,
+        status: row.status,
+        live,
+        limits: [...limits, "CURSOR_LIVE_OBSERVATION_FORBIDDEN", "OBSERVE_NO_RESEND"],
+      };
+    }
+  } else if (row.status === "DISPATCHED" && plan.effectProviderMode !== "SCRIPTED") {
     return {
       attemptId: row.id,
       status: row.status,
@@ -1884,6 +1956,7 @@ export async function reconcileCursorExecution(input: {
       runId: live.runId,
       agentId: live.agentId ?? null,
       workspaceCwd: plan.workspaceCwd,
+      realEffectAuthorized: true,
     });
     const nextLive: CursorLiveProjection = {
       ...live,
@@ -2085,6 +2158,53 @@ export async function resumeAuthorizedAttemptsWithoutEffect(): Promise<{ resumed
     }
   }
   return { resumed, skipped };
+}
+
+async function realQualificationDecision(input: {
+  projectId: string;
+  plan: CursorExecutionPlan;
+  stopRequested: boolean;
+  requireFrozen: boolean;
+}) {
+  const contract = (
+    await db
+      .select({ acceptanceJson: technicalContracts.acceptanceJson })
+      .from(technicalContracts)
+      .where(eq(technicalContracts.id, input.plan.contractId))
+      .limit(1)
+  )[0];
+  const acceptance = JSON.parse(contract?.acceptanceJson || "{}") as {
+    commonObligations?: { restitutionFormatText?: string | null };
+  };
+  return evaluateRealQualificationGate({
+    projectId: input.projectId,
+    repositoryFullName: input.plan.gitScope?.repositoryFullName ?? null,
+    workspaceCwd: input.plan.workspaceCwd,
+    restitutionFormatText: acceptance.commonObligations?.restitutionFormatText ?? null,
+    contractId: input.plan.contractId,
+    contractFingerprint: input.plan.contractFingerprint,
+    frozen: input.plan.qualificationGate ?? null,
+    requireFrozen: input.requireFrozen,
+    stopRequested: input.stopRequested,
+  });
+}
+
+export async function realQualificationAllows(
+  plan: CursorExecutionPlan,
+  projectId: string,
+  stopRequested: boolean,
+): Promise<boolean> {
+  return (await realQualificationDecision({ projectId, plan, stopRequested, requireFrozen: true })).allowed;
+}
+
+/** HTTP projection. Internal callers keep the unfiltered service result. */
+export async function presentCursorResultForPilot<T extends { live: CursorLiveProjection; scriptedReportMarkdown?: string | null }>(
+  pilotId: string,
+  projectId: string,
+  result: T,
+) {
+  const secured = await presentLiveForConsultation(pilotId, projectId, result.live, true);
+  return { ...result, live: secured, scriptedReportMarkdown: undefined };
 }
 
 async function presentLiveForConsultation(

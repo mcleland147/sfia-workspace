@@ -73,7 +73,7 @@ export function classifyManifestHonesty(manifest: HandoffManifest): {
  * A text over the limit is refused whole. It is not truncated.
  */
 export const SENSITIVE_CONTENT_PATTERN =
-  /BEGIN PRIVATE KEY|\bsk-[A-Za-z0-9]{20,}\b|(?:api[_-]?key|secret|password)\s*[:=]\s*\S+/i;
+  /BEGIN PRIVATE KEY|\bsk-[A-Za-z0-9]{20,}\b|["']?(?:api[_-]?key|secret|password|access[_-]?token)["']?\s*[:=]\s*["']?[^\s"',}]{6,}/i;
 
 export const SENSITIVE_DETECTION_LIMIT = "REGEX_IS_NOT_EXHAUSTIVE_SECRET_DETECTION";
 

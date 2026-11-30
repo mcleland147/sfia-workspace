@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { dispatchCursorRun } from "@/domains/execution/cursor-sdk-adapter";
 import { buildCursorGitMandateFromScope } from "@/domains/execution/cursor-git-option-a";
 import { evaluateContractReadiness, projectIntegralContract } from "@/domains/execution/technical-contract";
-import { restitutionFormatMarkdown } from "@/domains/execution/restitution-format";
+import { inspectedRestitutionFormat, restitutionFormatMarkdown } from "@/domains/execution/restitution-format";
 import { technicalContractFingerprint } from "@/domains/execution/technical-contract-fingerprint";
 import {
   applyCommonRestitution,
@@ -246,7 +246,8 @@ describe("C1 restitution obligations", () => {
       interventionId: null,
       body: enriched,
     });
-    expect(projected).toContain(frozen);
+    expect(projected).toContain(inspectedRestitutionFormat(frozen));
+    expect(inspectedRestitutionFormat(null)).toContain("non figé");
     const historical = {
       ...enriched,
       acceptance: {

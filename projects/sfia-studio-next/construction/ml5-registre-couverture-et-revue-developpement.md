@@ -709,3 +709,13 @@ Les sections 15 et 16 ne sont pas réécrites. Cette section corrige les écarts
 | P06 à P09 | REAL PROOF REQUIRED | chemins existants encore refusés | cartographie, SDK 1.4.2 inspecté | Aucune preuve LIVE | GO Morris distinct |
 
 Les réserves C2 et C3 restent ouvertes pour le mode réel. Les réserves du lot 1 restent ouvertes. Les 99 exigences ne sont pas requalifiées.
+
+## 18. Gate C5 — bac à sable désigné, effet non autorisé, 30 novembre 2026
+
+| Point | Statut | Preuve | Limite |
+|---|---|---|---|
+| R01 réponses HTTP | SCRIPTED PROVEN | POST /stop après révocation, secret JSON absent | La détection reste non exhaustive |
+| R02 format inspecté | SCRIPTED PROVEN | `inspectedRestitutionFormat` aligné sur le contrat transmis | Un contrat ancien exige une révision |
+| Gate fermé | SCRIPTED PROVEN | préparation LIVE refusée, tentative ancienne non réveillée, un seul envoi substitué | La substitution n'est pas un appel SDK |
+| Chemin armé | IMPLEMENTED | `Agent.create` et `Run.cancel` restent derrière `SFIA_C5_QUALIFICATION_SDK=sdk` | Non exécuté |
+| Identité et confinement | BLOCKING GAP | e-mail du magasin local observé, droits GitHub non observés, `main` non protégée | Aucun effet réel |

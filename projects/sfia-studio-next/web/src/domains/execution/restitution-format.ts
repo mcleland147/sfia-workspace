@@ -80,6 +80,15 @@ export const RESTITUTION_HANDOFF_HEADINGS = [
   "Référence du manifeste",
 ] as const;
 
+/** The format the Pilot inspects. A missing snapshot is the real historical state, not the current format. */
+export function inspectedRestitutionFormat(text: string | null | undefined): string {
+  const frozen = text?.trim();
+  if (!frozen) {
+    return "Format de restitution : non figé sur cette version. Une révision est requise avant un nouvel effet.";
+  }
+  return frozen;
+}
+
 export function restitutionFormatMarkdown(): string {
   const nullable = [
     "repository",

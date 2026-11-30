@@ -1664,3 +1664,7 @@ Le mandat Git de restitution n'est plus nul seulement parce que la branche et le
 ## 18.14.16. C5 phase 1 — chemin réel maintenu fermé
 
 `dispatchCursorRun` refuse LIVE avant le contrôle d'empreinte. `collectTripleRestitution` refuse un fournisseur GitHub REAL avant lecture. L'observation et le STOP réels restent refusés. Le SDK 1.4.2, inspecté localement, expose `Agent.send`, `Run.cancel`, `Run.status` et `idempotencyKey` optionnelle. Aucune garantie d'idempotence ni aucun plafond de message n'y sont documentés. Aucune variable d'environnement ne lève ces refus. Un futur effet réel exige un dépôt de qualification isolé, une identité Cursor aux droits observés et un GO distinct.
+
+## 18.14.17. Gate C5 fermé sur Chantiers360
+
+Le refus temporaire est remplacé par `evaluateRealQualificationGate`. Le chemin `Agent.create`, `Agent.send`, `Agent.getRun` et `Run.cancel` est compilé derrière ce gate et derrière `SFIA_C5_QUALIFICATION_SDK=sdk`. Les tests passent par une substitution de frontière qui ne charge pas le SDK. `main` du bac à sable n'est pas protégée. L'identité du magasin local ne prouve pas les droits GitHub. Le runtime DEV ne porte pas les variables du gate.

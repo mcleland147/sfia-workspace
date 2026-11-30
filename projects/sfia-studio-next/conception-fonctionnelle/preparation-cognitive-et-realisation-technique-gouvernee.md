@@ -821,3 +821,9 @@ Studio transmet le contrat intégral autorisé. L'instruction seule ne le rempla
 **Constat de construction du 30 novembre 2026, sur la branche produit.**
 
 Le Pilote voit l'inaccessibilité actuelle sans perte de l'historique. Un document incomplet reste consultable et n'est pas présenté comme un handoff corrélé. Le format inspecté est celui qui sera transmis. Une demande d'arrêt survenue pendant la prise en charge reste enregistrée. Ces conditions préparent la qualification réelle. Elles ne l'autorisent pas. La mission, le dépôt isolé et l'identité Cursor restent à valider par Morris.
+
+## 19.15. Gate de qualification Chantiers360
+
+**Constat de construction du 30 novembre 2026, sur la branche produit.**
+
+Morris a désigné `mcleland147/chantiers360` comme bac à sable. Le premier effet réel exigera un contrat neuf, le Oui du Pilote, ce dépôt, un workspace dédié et une identité Cursor dont les droits auront été observés. Le GO de qualification ne remplace pas le Oui. Aucune mission n'est exécutée dans ce constat.

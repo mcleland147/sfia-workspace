@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-11-30-ML5-C5-LIVE-GATE-PREPARATION
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — raccordement du chemin réel, gate fermé, aucun effet LIVE
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `7febd238ac93df115e8bc9ec8ba797626ef174f6`
+- **commit**: `fix(next): bind the live path to a closed qualification gate` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. Cursor et GitHub SCRIPTED. Gate réel fermé. RECETTE inchangée.
+- **scope**: réponses HTTP sécurisées, format inspecté figé, chemin LIVE raccordé derrière un gate conjoint, bac à sable Chantiers360 observé sans mutation
+- **reserves**: droits GitHub de l'identité Cursor non observés. `main` n'est pas protégée. Le confinement de l'agent n'est pas démontré. Aucun GO LIVE consommé.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-11-30-ML5-C5-PHASE1-PRELIVE-GATE
 
 - **date_local**: 2026-11-30 (Europe/Paris)

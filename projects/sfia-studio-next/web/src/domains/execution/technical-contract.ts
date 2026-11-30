@@ -9,6 +9,7 @@ import {
 } from "./technical-contract-fingerprint";
 import { persistRealizationContractVersion } from "./realization-continuity";
 import { restitutionBlockedReasons } from "./restitution-obligations";
+import { inspectedRestitutionFormat } from "./restitution-format";
 
 export {
   instructionFingerprint,
@@ -127,9 +128,7 @@ export function projectIntegralContract(input: {
           `- ${input.body.acceptance.commonObligations.sdkReport}`,
           `- ${input.body.acceptance.commonObligations.reviewHandoff}`,
           `- ${input.body.acceptance.commonObligations.gitProductions}`,
-          input.body.acceptance.commonObligations.restitutionFormatText?.trim()
-            ? input.body.acceptance.commonObligations.restitutionFormatText
-            : "Format de restitution : non figé sur cette version. Une révision est requise avant un nouvel effet.",
+          inspectedRestitutionFormat(input.body.acceptance.commonObligations.restitutionFormatText),
         ]
       : ["- Aucune obligation commune n'est enregistrée sur cette version."]),
     "",

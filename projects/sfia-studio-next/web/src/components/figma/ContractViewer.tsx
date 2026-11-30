@@ -8,7 +8,7 @@
 
 import { useState } from "react";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
-import { restitutionFormatMarkdown } from "@/domains/execution/restitution-format";
+import { inspectedRestitutionFormat } from "@/domains/execution/restitution-format";
 import {
   blockedReasonLabel,
   contractStatusLabel,
@@ -51,6 +51,7 @@ export type ContractViewerModel = {
       sdkReport: string;
       reviewHandoff: string;
       gitProductions: string;
+      restitutionFormatText?: string | null;
     };
   };
   executor?: { capabilities: string[]; permissionsNeeded: string[] };
@@ -317,7 +318,9 @@ export function ContractViewer(props: {
                         testId="contract-restitution"
                       />
                       {c.acceptance?.commonObligations ? (
-                        <p data-testid="contract-restitution-format">{restitutionFormatMarkdown()}</p>
+                        <p data-testid="contract-restitution-format">
+                          {inspectedRestitutionFormat(c.acceptance.commonObligations.restitutionFormatText)}
+                        </p>
                       ) : null}
                       <p data-testid="contract-git">{gitScopeLabel(c.gitScope)}</p>
                       <p data-testid="contract-git-ops">

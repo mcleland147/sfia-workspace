@@ -269,7 +269,15 @@ export async function collectTripleRestitution(input: {
   const live = JSON.parse(row.resultJson || "{}") as CursorLiveProjection;
   if (!establishedTerminal(row.status, live)) return { ...refused, reason: "NOT_TERMINAL" };
   const plan = JSON.parse(row.planJson) as CursorExecutionPlan;
-  if (plan.effectProviderMode !== "SCRIPTED" || resolveConfiguredEffectProviderMode() !== "SCRIPTED") {
+  if (plan.effectProviderMode === "LIVE") {
+    const { realQualificationAllows } = await import("./cursor-attempt-service");
+    const githubMode = resolveConfiguredEffectProviderMode();
+    const allowed = await realQualificationAllows(plan, input.projectId, Boolean(live.stopRequestedAt));
+    const repository = plan.gitScope?.repositoryFullName ?? null;
+    if (!allowed || (githubMode === "REAL" && repository !== "mcleland147/chantiers360") || (githubMode !== "SCRIPTED" && githubMode !== "REAL")) {
+      return { ...refused, reason: "CURSOR_OR_GITHUB_REAL_FORBIDDEN" };
+    }
+  } else if (plan.effectProviderMode !== "SCRIPTED" || resolveConfiguredEffectProviderMode() !== "SCRIPTED") {
     return { ...refused, reason: "CURSOR_OR_GITHUB_REAL_FORBIDDEN" };
   }
 
@@ -302,7 +310,7 @@ export async function collectTripleRestitution(input: {
     sdkOriginalFromAdapterText({
       text: fresh.reportMarkdown,
       attemptId: row.id,
-      mode: "SCRIPTED",
+      mode: (fresh.limits ?? []).includes("LIVE_SDK") ? "LIVE" : "SCRIPTED",
       agentId: fresh.agentId,
       runId: fresh.runId,
     });
@@ -650,7 +658,12 @@ export async function collectTripleRestitution(input: {
     expectedVersion: claim.version,
     patch: {
       sdkOriginalReport: original,
-      restitutionCollectionMode: "C4",
+      restitutionCollectionMode:
+        plan.effectProviderMode !== "LIVE"
+          ? "C4"
+          : resolveConfiguredEffectProviderMode() === "REAL"
+            ? "C5"
+            : "C5_SUBSTITUTE",
       restitutionPipelineStatus: "PARTIAL",
       tripleRestitution: triple,
     },

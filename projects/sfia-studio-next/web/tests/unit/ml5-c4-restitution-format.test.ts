@@ -58,6 +58,13 @@ describe("restitution format v1", () => {
     expect(frozen?.originalText).toBeNull();
     expect(frozen?.contentFingerprint).toMatch(/^[0-9a-f]{64}$/);
     expect(JSON.stringify(frozen)).not.toContain("super-secret-value");
+    const quoted = sdkOriginalFromAdapterText({
+      text: '{"api_key":"quoted-secret-value"}',
+      attemptId: "att_example",
+      mode: "SCRIPTED",
+    });
+    expect(quoted?.secretRestricted).toBe(true);
+    expect(JSON.stringify(quoted)).not.toContain("quoted-secret-value");
   });
 
   it("reports a missing handoff heading without inventing it", () => {

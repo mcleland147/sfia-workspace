@@ -145,6 +145,16 @@ function emptyRepo(fullName: string): RepoState {
   };
 }
 
+export function scriptedRegisterInstallationRepo(
+  pilotId: string,
+  repo: { id: string; owner: string; name: string; fullName: string; defaultBranch: string },
+): void {
+  const catalog = catalogFor(pilotId);
+  if (!catalog.installationRepos.some((item) => item.fullName === repo.fullName)) {
+    catalog.installationRepos.push(repo);
+  }
+}
+
 function catalogFor(pilotId: string): PilotCatalog {
   let c = catalogs().get(pilotId);
   if (!c) {

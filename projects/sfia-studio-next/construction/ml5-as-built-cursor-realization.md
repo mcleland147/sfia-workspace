@@ -253,3 +253,9 @@ C5 LIVE/REAL n'est pas autorisé. Les permissions Cursor, le confinement et l'id
 
 `onRunIdentified` relit le STOP persisté quand l'identité du run est connue, avant le choix du terminal scripté. Un terminal déjà `finished` ou `error` n'est pas écrasé. Aucune annulation fournisseur n'est fabriquée. Les refus LIVE et REAL restent en place.
 
+## Gate C5 — 30 novembre 2026
+
+`evaluateRealQualificationGate` exige conjointement la voie DEV, le dépôt `mcleland147/chantiers360`, le projet exact, une identité nommée, le workspace dédié, un format figé et un enregistrement gelé à la préparation. Le Oui du Pilote reste `assertCurrentCursorAuthority`. Une variable de mode ne suffit pas. Une tentative SCRIPTED ne devient pas réelle si le mode change ensuite.
+
+`/stop` et `/reconcile` passent par `presentCursorResultForPilot`. Le viewer affiche `inspectedRestitutionFormat`, le même texte que le contrat transmis. Le chemin `Agent.create` / `Agent.send` n'est atteint que si le gate est ouvert et que `SFIA_C5_QUALIFICATION_SDK=sdk`. Sans cet armement, aucun appel fournisseur n'est fait. Le runtime de revue ne pose aucune de ces variables.
+
