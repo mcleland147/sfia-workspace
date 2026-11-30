@@ -48,7 +48,14 @@ type AttemptRow = {
     stopObservedAt?: string | null;
     sendRequestedAt?: string | null;
     observationState?: string | null;
-    observations?: Array<{ key: string; summary: string; source: string }>;
+    observationFreshAt?: string | null;
+    observations?: Array<{
+      key: string;
+      summary: string;
+      source: string;
+      observedAt?: string;
+      mode?: string;
+    }>;
   };
   plan: {
     contractId: string;
@@ -1367,8 +1374,21 @@ export function CursorRealizationSurface(props: {
                       })}
                     </p>
                     <ul className="fig-exec-live-events">
+                      {focusAttempt.live.observationState ? (
+                        <li>
+                          Observation : {focusAttempt.live.observationState}
+                          {focusAttempt.live.observationFreshAt
+                            ? ` · dernière réussie ${focusAttempt.live.observationFreshAt}`
+                            : ""}
+                        </li>
+                      ) : null}
                       {(focusAttempt.live.observations ?? []).slice(-6).map((item) => (
-                        <li key={item.key}>{item.summary}</li>
+                        <li key={item.key}>
+                          {item.summary}
+                          {item.source ? ` · ${item.source}` : ""}
+                          {item.observedAt ? ` · ${item.observedAt}` : ""}
+                          {item.mode ? ` · ${item.mode}` : ""}
+                        </li>
                       ))}
                       <li>
                         Dernière activité :{" "}

@@ -180,4 +180,4 @@ T-03 est qualifié pour le contrat intégral remis à l'adaptateur SCRIPTED. Il 
 
 ## 9. Fait C3 du 30 novembre 2026
 
-T-04, T-05 et T-06 sont exercés en SCRIPTED pour la supervision, le STOP et la réconciliation sans nouvel envoi. Ils ne sont pas REAL PROVEN. CA-05, CA-09 et CA-10 couvrent ce parcours de contrôle. La collecte C4 et la qualification LIVE C5 restent hors cycle. La conformité ML5 n'est pas déclarée.
+T-04, T-05 et T-06 sont exercés en SCRIPTED pour la supervision, le STOP et la réconciliation sans nouvel envoi. Le correctif prouve le démarrage du superviseur, plus de 800 ticks, le backoff, la fraîcheur rétablie, le STOP avant l'appel et la fin naturelle concurrente. Ils ne sont pas REAL PROVEN. CA-05, CA-09 et CA-10 couvrent ce parcours de contrôle. La collecte C4 et la qualification LIVE C5 restent hors cycle. La conformité ML5 n'est pas déclarée.

@@ -211,3 +211,11 @@ La demande STOP est écrite avant l'appel. Un second STOP ne rappelle pas le fou
 
 Les faits significatifs sont ajoutés à la projection de la tentative, avec une clé de déduplication, une provenance et un horodatage d'observation. Un tick n'est pas une activité métier. La liste des contrats expose l'applicabilité courante du dépôt. Le statut READY historique ne suffit pas.
 
+## Correctif C3 — raccordements B01 à B05
+
+Le superviseur démarre après un dispatch SCRIPTED non terminal. Il observe le run scripté sans le terminer à chaque tick lorsqu'une retenue de qualification est posée. Une fin observée arrête la surveillance. Une tentative AMBIGUOUS SCRIPTED non terminale est reprise en observation, sans nouvel envoi.
+
+`commitProviderCall` verrouille la tentative immédiatement avant l'appel. Si `stopRequestedAt` est déjà là et qu'aucun effet n'est observable, l'adaptateur n'est pas appelé. La reprise d'une autorisation arrêtée ne renvoie pas. Un `sendRequestedAt` posé par le claim puis retiré quand le mandat est refusé avant l'appel ne reste pas comme preuve d'envoi.
+
+L'issue d'un STOP est décidée sur la ligne verrouillée. Une fin naturelle ou un échec déjà établi n'est pas remplacé. `observationFreshAt` est posé après une observation réussie et l'état redevient courant après une indisponibilité. Les faits de transmission, de prise en charge, d'activité, de blocage déclaré, de fin et d'échec sont enregistrés quand ils existent. Les observations répétitives sont bornées. Les transitions déterminantes ne sont pas retirées pour respecter le plafond de 40. `attemptSituation` n'a plus qu'un propriétaire.
+

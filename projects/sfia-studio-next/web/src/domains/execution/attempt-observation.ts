@@ -27,6 +27,30 @@ export type AttemptObservation = {
 
 const MAX_OBSERVATIONS = 40;
 
+const DETERMINANT_KINDS = new Set<string>([
+  "transmission",
+  "takeover",
+  "blockage",
+  "stop_requested",
+  "stop_unconfirmed",
+  "stop_confirmed",
+  "natural_end",
+  "failure",
+]);
+
+/**
+ * Repetitive observations are bounded. Determinant transitions stay, even past 40.
+ * The oldest repetitive facts are dropped first. Nothing determinant is removed to make room.
+ */
+export function boundObservations<T extends { key: string; kind: string }>(items: T[]): T[] {
+  const determinant = items.filter((item) => DETERMINANT_KINDS.has(item.kind));
+  const repetitive = items.filter((item) => !DETERMINANT_KINDS.has(item.kind));
+  const room = Math.max(0, MAX_OBSERVATIONS - determinant.length);
+  const keptRepetitive = new Set(repetitive.slice(-room).map((item) => item.key));
+  const keptDeterminant = new Set(determinant.map((item) => item.key));
+  return items.filter((item) => keptDeterminant.has(item.key) || keptRepetitive.has(item.key));
+}
+
 export function supervisorKeepsWatching(input: {
   elapsedMs: number;
   realizationTerminal: boolean;
@@ -48,14 +72,33 @@ export function mergeAttemptProjection(
     seen.add(item.key);
     observations.push(item);
   }
-  const trimmed = observations.slice(-MAX_OBSERVATIONS);
+  const establishedTerminal =
+    previous.terminalStatus === "finished" ||
+    previous.terminalStatus === "cancelled" ||
+    previous.terminalStatus === "error"
+      ? previous.terminalStatus
+      : patch.terminalStatus ?? previous.terminalStatus;
+  const observationState =
+    establishedTerminal && patch.observationState === "unavailable"
+      ? previous.observationState
+      : patch.observationState ?? previous.observationState;
   return {
     ...previous,
     ...patch,
+    terminalStatus: establishedTerminal,
+    observationState,
     transmissionText: patch.transmissionText ?? previous.transmissionText,
     transmissionFingerprint: patch.transmissionFingerprint ?? previous.transmissionFingerprint,
     stopRequestedAt: patch.stopRequestedAt ?? previous.stopRequestedAt,
-    observations: trimmed,
+    sendRequestedAt:
+      patch.sendRequestedAt === null ? undefined : patch.sendRequestedAt ?? previous.sendRequestedAt,
+    reportMarkdown: patch.reportMarkdown ?? previous.reportMarkdown,
+    reportStatus: patch.reportStatus ?? previous.reportStatus,
+    restitutionPipelineStatus: patch.restitutionPipelineStatus ?? previous.restitutionPipelineStatus,
+    restitutionHandoffId: patch.restitutionHandoffId ?? previous.restitutionHandoffId,
+    restitutionQualificationId:
+      patch.restitutionQualificationId ?? previous.restitutionQualificationId,
+    observations: boundObservations(observations),
   };
 }
 

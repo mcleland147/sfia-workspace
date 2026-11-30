@@ -7,7 +7,7 @@
  * Process restart: call resumeDispatchedLiveSupervisors() (observation only).
  */
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { effectAttempts } from "@/db/schema";
 import type { CursorExecutionPlan, CursorLiveProjection } from "./types";
@@ -59,8 +59,20 @@ function isTerminalStatus(status: string, live: CursorLiveProjection): boolean {
   return t === "finished" || t === "error" || t === "cancelled";
 }
 
+let supervisorClock: (() => number) | null = null;
+
+export function __setCursorSupervisorClockForTests(clock: (() => number) | null): void {
+  supervisorClock = clock;
+}
+
 function nowMs(): number {
-  return Date.now();
+  return supervisorClock ? supervisorClock() : Date.now();
+}
+
+export async function __tickCursorLiveSupervisorForTests(attemptId: string): Promise<void> {
+  const entry = store().get(attemptId);
+  if (!entry || entry.stopped) return;
+  await tickOnce(entry);
 }
 
 async function tickOnce(entry: SupervisorEntry): Promise<void> {
@@ -236,8 +248,8 @@ export async function resumeDispatchedLiveSupervisors(): Promise<{
     .from(effectAttempts)
     .where(
       and(
-        eq(effectAttempts.status, "DISPATCHED"),
         eq(effectAttempts.kind, "CURSOR_EXECUTION"),
+        sql`${effectAttempts.status} in ('DISPATCHED', 'AMBIGUOUS')`,
       ),
     );
 

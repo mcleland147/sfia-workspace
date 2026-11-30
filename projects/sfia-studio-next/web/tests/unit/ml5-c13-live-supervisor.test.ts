@@ -70,4 +70,34 @@ describe("ML5 C13 cursor live supervisor registry", () => {
     ]);
     mod.stopCursorLiveSupervisor("efx_b");
   });
+
+  it("keeps the real supervisor past 800 ticks until an observed end", async () => {
+    let calls = 0;
+    vi.doMock("@/domains/execution/cursor-attempt-service", () => ({
+      reconcileCursorExecution: vi.fn(async () => {
+        calls += 1;
+        if (calls > 801) {
+          return { status: "COMPLETED", live: { terminalStatus: "finished", runId: "run_long" } };
+        }
+        return { status: "DISPATCHED", live: { terminalStatus: null, runId: "run_long" } };
+      }),
+    }));
+    const mod = await import("@/domains/execution/cursor-live-supervisor");
+    let now = 0;
+    mod.__setCursorSupervisorClockForTests(() => now);
+    mod.ensureCursorLiveSupervisor({
+      pilotId: "p1",
+      projectId: "proj1",
+      attemptId: "efx_long",
+    });
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    while ((mod.getCursorLiveSupervisor("efx_long")?.stopped ?? true) === false && calls <= 801) {
+      now += 3000;
+      await mod.__tickCursorLiveSupervisorForTests("efx_long");
+    }
+    expect(calls).toBeGreaterThan(800);
+    expect(mod.getCursorLiveSupervisor("efx_long")?.stopped).toBe(true);
+    expect(mod.getCursorLiveSupervisor("efx_long")?.stopReason).toBe("TERMINAL");
+    mod.__setCursorSupervisorClockForTests(null);
+  });
 });

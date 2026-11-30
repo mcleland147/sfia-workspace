@@ -234,8 +234,10 @@ const scriptedRuns = new Map<
     status: "running" | "finished" | "error" | "cancelled";
     instructionFingerprint: string;
     resultText: string;
+    observationsLeft: number;
   }
 >();
+let scriptedObserveFaultsLeft: number | null = null;
 
 const scriptedTransmissions = new Map<string, string>();
 
@@ -246,11 +248,82 @@ export function readScriptedTransmission(attemptId: string): string | null {
 export function __resetScriptedCursorRunsForTests(): void {
   scriptedRuns.clear();
   scriptedTransmissions.clear();
+  scriptedObserveFaultsLeft = null;
+}
+
+function scriptedHoldCount(): number {
+  const raw = Number(process.env.SFIA_CURSOR_SCRIPTED_HOLD_OBSERVATIONS || "0");
+  return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
+}
+
+function consumeScriptedObserveFault(): boolean {
+  if (scriptedObserveFaultsLeft === null) {
+    const raw = Number(process.env.SFIA_CURSOR_SCRIPTED_OBSERVE_FAULTS || "0");
+    scriptedObserveFaultsLeft = Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
+  }
+  if (scriptedObserveFaultsLeft <= 0) return false;
+  scriptedObserveFaultsLeft -= 1;
+  return true;
+}
+
+export type ScriptedObservation = {
+  agentId: string;
+  runId: string;
+  status: "running" | "finished" | "error" | "cancelled";
+  resultText: string | null;
+  lastActivitySummary: string;
+  declaredBlockage: string | null;
+};
+
+/** Observe one scripted run. A hold keeps it running. The first observation does not finish it when a hold is set. */
+export function observeScriptedRun(attemptId: string): ScriptedObservation | null {
+  const existing = scriptedRuns.get(attemptId);
+  if (!existing) return null;
+  if (consumeScriptedObserveFault()) {
+    throw new Error("SCRIPTED_OBSERVE_UNAVAILABLE");
+  }
+  if (existing.status !== "running") {
+    return {
+      agentId: existing.agentId,
+      runId: existing.runId,
+      status: existing.status,
+      resultText: existing.resultText,
+      lastActivitySummary:
+        existing.status === "finished" ? "SCRIPTED_ALREADY_FINISHED" : `SCRIPTED_${existing.status.toUpperCase()}`,
+      declaredBlockage: null,
+    };
+  }
+  if (existing.observationsLeft > 0) {
+    existing.observationsLeft -= 1;
+    const declared = (process.env.SFIA_CURSOR_SCRIPTED_BLOCKAGE || "").trim();
+    return {
+      agentId: existing.agentId,
+      runId: existing.runId,
+      status: "running",
+      resultText: null,
+      lastActivitySummary: "SCRIPTED_OBSERVATION_RUNNING",
+      declaredBlockage: declared || null,
+    };
+  }
+  existing.status = "finished";
+  return {
+    agentId: existing.agentId,
+    runId: existing.runId,
+    status: "finished",
+    resultText: existing.resultText,
+    lastActivitySummary: "SCRIPTED_OBSERVATION_FINISHED",
+    declaredBlockage: null,
+  };
 }
 
 /** When true, SCRIPTED returns DISPATCHED/RUNNING first; reconcile advances to finished. */
 export function isScriptedPhasedMode(env: NodeJS.ProcessEnv = process.env): boolean {
   return (env.SFIA_CURSOR_SCRIPTED_PHASED || "").trim() === "1";
+}
+
+export function __setScriptedObservationsLeftForTests(attemptId: string, left: number): void {
+  const existing = scriptedRuns.get(attemptId);
+  if (existing) existing.observationsLeft = left;
 }
 
 export function getScriptedRun(attemptId: string) {
@@ -360,6 +433,7 @@ export async function dispatchCursorRun(
       status: phased ? "running" : "finished",
       instructionFingerprint: input.instructionFingerprint,
       resultText,
+      observationsLeft: phased ? scriptedHoldCount() : 0,
     });
     // C12 T-04 — same DROP_ACK fault as LIVE (deterministic SCRIPTED path).
     if ((process.env.SFIA_CURSOR_FAULT_AFTER_SEND || "").trim().toUpperCase() === "DROP_ACK") {

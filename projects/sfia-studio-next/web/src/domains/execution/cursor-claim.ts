@@ -81,7 +81,12 @@ export async function claimCursorAttempt(
     if (!current || current.status !== fromStatus || current.kind !== "CURSOR_EXECUTION") return null;
     await lockRealization(tx, current.projectId);
     const row = (
-      await tx.select().from(effectAttempts).where(eq(effectAttempts.id, attemptId)).limit(1)
+      await tx
+        .select()
+        .from(effectAttempts)
+        .where(eq(effectAttempts.id, attemptId))
+        .for("update")
+        .limit(1)
     )[0];
     if (!row || row.status !== fromStatus) return null;
     let plan: { contractId?: string; contractKey?: string } = {};
@@ -126,6 +131,8 @@ export async function claimCursorAttempt(
       if (error instanceof StudioError) return null;
       throw error;
     }
+    const prevLive = parseProjection(row.resultJson);
+    if (prevLive.stopRequestedAt && !effectAlreadyObservable(prevLive)) return null;
     const prev = readClaim(row.resultJson);
   if (fromStatus === "AMBIGUOUS") {
     if (isClaimActive(prev, now.getTime())) return null;
@@ -166,6 +173,7 @@ export async function claimCursorAttempt(
           eq(effectAttempts.id, attemptId),
           eq(effectAttempts.status, fromStatus),
           eq(effectAttempts.kind, "CURSOR_EXECUTION"),
+          sql`NULLIF(${effectAttempts.resultJson}::jsonb->>'stopRequestedAt', '') IS NULL`,
         );
     const claimed = await tx
       .update(effectAttempts)
@@ -229,6 +237,10 @@ export async function persistCursorOwnedResult(input: {
       );
     }
   });
+}
+
+function effectAlreadyObservable(live: CursorLiveProjection): boolean {
+  return Boolean(live.providerInvokedAt || live.ackReceivedAt || live.runObservedAt || live.agentId || live.runId);
 }
 
 function parseProjection(resultJson: string | null | undefined): CursorLiveProjection {

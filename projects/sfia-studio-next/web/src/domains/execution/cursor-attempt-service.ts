@@ -53,13 +53,18 @@ async function mergeLockedProjection(
         .limit(1)
     )[0];
     if (!row) return null;
+    const current = parseLive(row.resultJson);
+    const established =
+      current.terminalStatus === "finished" ||
+      current.terminalStatus === "cancelled" ||
+      current.terminalStatus === "error";
     if (
       options?.skipIfTerminal &&
-      (row.status === "COMPLETED" || row.status === "FAILED")
+      (row.status === "COMPLETED" || row.status === "FAILED" || established)
     ) {
-      return { status: row.status, live: parseLive(row.resultJson) };
+      return { status: row.status, live: current };
     }
-    const live = mergeAttemptProjection(parseLive(row.resultJson), patch);
+    const live = mergeAttemptProjection(current, patch);
     const status = options?.status ?? row.status;
     await tx
       .update(effectAttempts)
@@ -70,6 +75,45 @@ async function mergeLockedProjection(
       })
       .where(eq(effectAttempts.id, attemptId));
     return { status, live };
+  });
+}
+
+function effectAlreadyObservable(live: CursorLiveProjection): boolean {
+  return Boolean(
+    live.providerInvokedAt || live.ackReceivedAt || live.runObservedAt || live.agentId || live.runId,
+  );
+}
+
+/** Lock the attempt and allow the provider call only when STOP has not won and no effect is already observable. */
+async function commitProviderCall(attemptId: string): Promise<"call" | "stopped" | "already"> {
+  return db.transaction(async (tx) => {
+    const row = (
+      await tx
+        .select()
+        .from(effectAttempts)
+        .where(eq(effectAttempts.id, attemptId))
+        .for("update")
+        .limit(1)
+    )[0];
+    if (!row) return "stopped";
+    const live = parseLive(row.resultJson);
+    if (effectAlreadyObservable(live)) return "already";
+    if (live.stopRequestedAt) {
+      const next = mergeAttemptProjection(live, {
+        limits: [...(live.limits ?? []), "STOP_WON_BEFORE_PROVIDER"],
+      });
+      await tx
+        .update(effectAttempts)
+        .set({ resultJson: JSON.stringify(next), updatedAt: new Date() })
+        .where(eq(effectAttempts.id, attemptId));
+      return "stopped";
+    }
+    const next = mergeAttemptProjection(live, { providerInvokedAt: new Date().toISOString() });
+    await tx
+      .update(effectAttempts)
+      .set({ resultJson: JSON.stringify(next), updatedAt: new Date() })
+      .where(eq(effectAttempts.id, attemptId));
+    return "call";
   });
 }
 
@@ -1001,6 +1045,25 @@ export async function dispatchCursorExecution(input: {
       );
     }
   }
+  const stopBeforeClaim = await db.transaction(async (tx) => {
+    const locked = (
+      await tx
+        .select()
+        .from(effectAttempts)
+        .where(eq(effectAttempts.id, row.id))
+        .for("update")
+        .limit(1)
+    )[0];
+    const liveNow = parseLive(locked?.resultJson);
+    return Boolean(liveNow.stopRequestedAt) && !effectAlreadyObservable(liveNow);
+  });
+  if (stopBeforeClaim) {
+    throw new StudioError(
+      "CONFLICT",
+      "STOP enregistré avant l'envoi — aucun appel fournisseur",
+      { exposeMessage: true },
+    );
+  }
   // P0: claim + sendRequestedAt in one durable write BEFORE any external SDK call.
   // Crash between this point and SDK ⇒ priorSendMayHaveOccurred ⇒ no blind redispatch.
   const claimed = await claimCursorAttempt(row.id, fromStatus, { stampSendIntent: true });
@@ -1012,6 +1075,13 @@ export async function dispatchCursorExecution(input: {
       throw new StudioError("CONFLICT", "Claim concurrent — un seul dispatch", {
         exposeMessage: true,
       });
+    }
+    if (parseLive(again?.resultJson).stopRequestedAt) {
+      throw new StudioError(
+        "CONFLICT",
+        "STOP enregistré avant l'envoi — aucun appel fournisseur",
+        { exposeMessage: true },
+      );
     }
     const { priorSendMayHaveOccurred } = await import("./cursor-claim");
     if (fromStatus === "AMBIGUOUS" && priorSendMayHaveOccurred(again?.resultJson)) {
@@ -1139,6 +1209,16 @@ export async function dispatchCursorExecution(input: {
           transmissionText,
           transmissionFingerprint: transmissionFp,
           sendRequestedAt,
+          observations: [
+            {
+              key: `transmission:${transmissionFp}`,
+              kind: "transmission",
+              source: "STUDIO",
+              observedAt: new Date().toISOString(),
+              summary: "Le contrat intégral est persisté avant l'appel.",
+              mode: "SCRIPTED",
+            },
+          ],
         }),
       ),
       status: "DISPATCHED",
@@ -1147,6 +1227,7 @@ export async function dispatchCursorExecution(input: {
   } catch (mandateErr) {
     const failLive: CursorLiveProjection = {
       terminalStatus: "error",
+      sendRequestedAt: null,
       limits: [
         "MANDATE_OBSOLETE_AFTER_CLAIM",
         String((mandateErr as Error)?.message ?? "mandate").slice(0, 160),
@@ -1160,6 +1241,26 @@ export async function dispatchCursorExecution(input: {
       release: true,
     });
     throw mandateErr;
+  }
+
+  if (continuityTestHooks.beforeProviderCall) {
+    await continuityTestHooks.beforeProviderCall();
+  }
+  const gate = await commitProviderCall(row.id);
+  if (gate !== "call") {
+    const current = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, row.id)).limit(1)
+    )[0];
+    const currentLive = parseLive(current?.resultJson);
+    return {
+      attemptId: row.id,
+      status: (current?.status ?? "DISPATCHED") as "DISPATCHED",
+      idempotent: false as const,
+      live: currentLive,
+      scriptedReportMarkdown: null,
+      limits: currentLive.limits ?? ["STOP_WON_BEFORE_PROVIDER"],
+      claimToken,
+    };
   }
 
   let dispatched;
@@ -1218,6 +1319,46 @@ export async function dispatchCursorExecution(input: {
     transmissionText,
     transmissionFingerprint: transmissionFp,
     limits: dispatched.limits,
+    observationState: "current" as const,
+    observationFreshAt: dispatched.runObservedAt ?? new Date().toISOString(),
+    observations: [
+      ...(dispatched.runId
+        ? [
+            {
+              key: `takeover:${dispatched.runId}`,
+              kind: "takeover",
+              source: "SDK" as const,
+              observedAt: dispatched.runObservedAt ?? new Date().toISOString(),
+              summary: "La prise en charge du run est observée.",
+              mode: "SCRIPTED" as const,
+            },
+          ]
+        : []),
+      ...(dispatched.terminalStatus === "finished"
+        ? [
+            {
+              key: `natural-end:${row.id}`,
+              kind: "natural_end",
+              source: "SDK" as const,
+              observedAt: new Date().toISOString(),
+              summary: "La fin du run est observée. Les restitutions ne sont pas déclarées reçues.",
+              mode: "SCRIPTED" as const,
+            },
+          ]
+        : []),
+      ...(dispatched.terminalStatus === "error"
+        ? [
+            {
+              key: `failure:${row.id}`,
+              kind: "failure",
+              source: "SDK" as const,
+              observedAt: new Date().toISOString(),
+              summary: "Un échec du run est observé. Les effets partiels sont conservés.",
+              mode: "SCRIPTED" as const,
+            },
+          ]
+        : []),
+    ],
   };
 
   const terminal =
@@ -1235,11 +1376,7 @@ export async function dispatchCursorExecution(input: {
 
   // C13 — durable observation independent of browser/HTTP when LIVE ACK returns early.
   // Observation only (reconcile); never a second send.
-  if (
-    !terminal &&
-    plan.effectProviderMode === "LIVE" &&
-    nextLive.runId
-  ) {
+  if (!terminal && plan.effectProviderMode === "SCRIPTED" && resolveCursorAdapterMode() === "SCRIPTED") {
     try {
       const { ensureCursorLiveSupervisor } = await import(
         "./cursor-live-supervisor"
@@ -1379,72 +1516,88 @@ export async function requestStopCursorExecution(input: {
     workspaceCwd: plan.workspaceCwd,
     mode: "SCRIPTED",
   });
-  const fresh = (
-    await db.select().from(effectAttempts).where(eq(effectAttempts.id, row.id)).limit(1)
-  )[0];
-  const freshLive = parseLive(fresh?.resultJson);
-  if (freshLive.terminalStatus === "finished") {
+  if (continuityTestHooks.beforeStopOutcomeWrite) {
+    await continuityTestHooks.beforeStopOutcomeWrite();
+  }
+  const confirmed = Boolean(stop.stopObservedAt && stop.terminalStatus === "cancelled");
+  const stored = await db.transaction(async (tx) => {
+    const locked = (
+      await tx
+        .select()
+        .from(effectAttempts)
+        .where(eq(effectAttempts.id, row.id))
+        .for("update")
+        .limit(1)
+    )[0];
+    const current = parseLive(locked?.resultJson);
+    const established =
+      current.terminalStatus === "finished" ||
+      current.terminalStatus === "cancelled" ||
+      current.terminalStatus === "error" ||
+      locked?.status === "COMPLETED" ||
+      locked?.status === "FAILED";
+    if (established && current.terminalStatus !== "cancelled") {
+      return { status: locked?.status ?? row.status, live: current, confirmed: false, natural: true };
+    }
+    const next = mergeAttemptProjection(current, {
+      stopRequestedAt: current.stopRequestedAt ?? requestedAt,
+      stopObservedAt: confirmed ? stop.stopObservedAt : current.stopObservedAt,
+      terminalStatus: confirmed ? "cancelled" : current.terminalStatus ?? "unknown",
+      limits: [
+        ...(current.limits ?? []),
+        ...stop.limits,
+        confirmed ? "STOP_OBSERVED" : "STOP_REQUESTED_NOT_CONFIRMED",
+      ],
+      observations: confirmed
+        ? [
+            {
+              key: `stop-confirmed:${row.id}`,
+              kind: "stop_confirmed",
+              source: "STUDIO",
+              observedAt: stop.stopObservedAt ?? requestedAt,
+              summary: "L'arrêt est observé dans le mode de qualification. Les effets partiels sont conservés.",
+              mode: "SCRIPTED",
+            },
+          ]
+        : [
+            {
+              key: `stop-unconfirmed:${row.id}`,
+              kind: "stop_unconfirmed",
+              source: "STUDIO",
+              observedAt: requestedAt,
+              summary: "La demande d'arrêt est enregistrée. L'arrêt n'est pas confirmé.",
+              mode: "SCRIPTED",
+            },
+          ],
+    });
+    const nextStatus = confirmed ? "COMPLETED" : locked?.status ?? row.status;
+    await tx
+      .update(effectAttempts)
+      .set({
+        resultJson: JSON.stringify(next),
+        status: nextStatus,
+        updatedAt: new Date(),
+      })
+      .where(eq(effectAttempts.id, row.id));
+    return { status: nextStatus, live: next, confirmed, natural: false };
+  });
+  if (stored.natural) {
     return {
       attemptId: row.id,
-      status: fresh?.status ?? row.status,
-      live: freshLive,
-      limits: [...(freshLive.limits ?? []), "NATURAL_END_WINS"],
+      status: stored.status,
+      live: stored.live,
+      limits: [...(stored.live.limits ?? []), "NATURAL_END_WINS"],
       stopRequested: true as const,
       stopObserved: false,
     };
   }
-  const confirmed = Boolean(stop.stopObservedAt && stop.terminalStatus === "cancelled");
-  const nextLive = mergeAttemptProjection(freshLive, {
-    stopRequestedAt: freshLive.stopRequestedAt ?? requestedAt,
-    stopObservedAt: confirmed ? stop.stopObservedAt : freshLive.stopObservedAt,
-    terminalStatus: confirmed ? "cancelled" : freshLive.terminalStatus ?? "unknown",
-    limits: [
-      ...(freshLive.limits ?? []),
-      ...stop.limits,
-      confirmed ? "STOP_OBSERVED" : "STOP_REQUESTED_NOT_CONFIRMED",
-    ],
-    observations: confirmed
-      ? [
-          {
-            key: `stop-confirmed:${row.id}`,
-            kind: "stop_confirmed",
-            source: "STUDIO",
-            observedAt: stop.stopObservedAt ?? requestedAt,
-            summary: "L'arrêt est observé dans le mode de qualification. Les effets partiels sont conservés.",
-            mode: "SCRIPTED",
-          },
-        ]
-      : [
-          {
-            key: `stop-unconfirmed:${row.id}`,
-            kind: "stop_unconfirmed",
-            source: "STUDIO",
-            observedAt: requestedAt,
-            summary: "La demande d'arrêt est enregistrée. L'arrêt n'est pas confirmé.",
-            mode: "SCRIPTED",
-          },
-        ],
-  });
-  const nextStatus = confirmed ? "COMPLETED" : fresh?.status ?? row.status;
-  const stored = await mergeLockedProjection(
-    row.id,
-    {
-      stopRequestedAt: nextLive.stopRequestedAt,
-      stopObservedAt: nextLive.stopObservedAt,
-      terminalStatus: nextLive.terminalStatus,
-      limits: nextLive.limits,
-      observations: nextLive.observations,
-    },
-    { status: nextStatus },
-  );
-  const storedLive = stored?.live ?? nextLive;
   return {
     attemptId: row.id,
-    status: stored?.status ?? nextStatus,
-    live: storedLive,
-    limits: storedLive.limits ?? [],
+    status: stored.status,
+    live: stored.live,
+    limits: stored.live.limits ?? [],
     stopRequested: true as const,
-    stopObserved: confirmed,
+    stopObserved: stored.confirmed,
   };
 }
 
@@ -1481,35 +1634,62 @@ export async function reconcileCursorExecution(input: {
   const limits = [...(live.limits ?? [])];
   const plan = JSON.parse(row.planJson) as CursorExecutionPlan;
 
-  // Re-attach durable observer only for LIVE DISPATCHED with known run handle.
+  // SCRIPTED observation of the same run. A hold leaves it running. No second send.
   if (
-    row.status === "DISPATCHED" &&
-    plan.effectProviderMode === "LIVE" &&
-    live.runId
-  ) {
-    try {
-      const { ensureCursorLiveSupervisor } = await import(
-        "./cursor-live-supervisor"
-      );
-      ensureCursorLiveSupervisor({
-        pilotId: input.pilotId,
-        projectId: input.projectId,
-        attemptId: input.attemptId,
-      });
-    } catch {
-      /* ensure must not block reconcile */
-    }
-  }
-
-  // SCRIPTED phased: advance in-memory run → COMPLETED without a second send.
-  if (
-    row.status === "DISPATCHED" &&
+    (row.status === "DISPATCHED" || row.status === "AMBIGUOUS") &&
     plan.effectProviderMode === "SCRIPTED" &&
     !live.terminalStatus
   ) {
-    const { advanceScriptedRunToFinished } = await import("./cursor-sdk-adapter");
-    const advanced = advanceScriptedRunToFinished(row.id);
-    if (advanced) {
+    const { observeScriptedRun } = await import("./cursor-sdk-adapter");
+    const advanced = observeScriptedRun(row.id);
+    if (advanced && advanced.status === "running") {
+      const observedAt = new Date().toISOString();
+      const running = await mergeLockedProjection(row.id, {
+        agentId: advanced.agentId,
+        runId: advanced.runId,
+        lastActivitySummary: advanced.lastActivitySummary,
+        observationState: "current",
+        observationFreshAt: observedAt,
+        observationSuspensionReason: null,
+        observations: [
+          {
+            key: `takeover:${advanced.runId}`,
+            kind: "takeover",
+            source: "SDK",
+            observedAt,
+            summary: "La prise en charge du run est observée.",
+            mode: "SCRIPTED",
+          },
+          {
+            key: `activity:${advanced.lastActivitySummary}`,
+            kind: "activity",
+            source: "SDK",
+            observedAt,
+            summary: "Le run est toujours en cours.",
+            mode: "SCRIPTED",
+          },
+          ...(advanced.declaredBlockage
+            ? [
+                {
+                  key: `blockage:${advanced.declaredBlockage}`,
+                  kind: "blockage",
+                  source: "SDK" as const,
+                  observedAt,
+                  summary: `Blocage déclaré par la qualification : ${advanced.declaredBlockage}.`,
+                  mode: "SCRIPTED" as const,
+                },
+              ]
+            : []),
+        ],
+      });
+      return {
+        attemptId: row.id,
+        status: running?.status ?? row.status,
+        live: running?.live ?? live,
+        limits,
+      };
+    }
+    if (advanced && advanced.status === "finished") {
       const nextLive: CursorLiveProjection = {
         ...live,
         agentId: advanced.agentId,
@@ -1522,6 +1702,18 @@ export async function reconcileCursorExecution(input: {
           "SCRIPTED_MODE",
           "SCRIPTED_PHASED_RECONCILED",
           "NO_REAL_SIDE_EFFECT",
+        ],
+        observationState: "current",
+        observationFreshAt: new Date().toISOString(),
+        observations: [
+          {
+            key: `natural-end:${row.id}`,
+            kind: "natural_end",
+            source: "SDK",
+            observedAt: new Date().toISOString(),
+            summary: "La fin du run est observée. Les restitutions ne sont pas déclarées reçues.",
+            mode: "SCRIPTED",
+          },
         ],
       };
       if (claim && isClaimActive(claim)) {
@@ -1758,7 +1950,8 @@ export async function resumeAuthorizedAttemptsWithoutEffect(): Promise<{ resumed
   let resumed = 0;
   let skipped = 0;
   for (const row of rows) {
-    if (priorSendMayHaveOccurred(row.resultJson) || !row.decisionId) {
+    const live = parseLive(row.resultJson);
+    if (live.stopRequestedAt || priorSendMayHaveOccurred(row.resultJson) || !row.decisionId) {
       skipped += 1;
       continue;
     }

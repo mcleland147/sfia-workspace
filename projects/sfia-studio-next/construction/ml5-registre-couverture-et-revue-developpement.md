@@ -635,17 +635,29 @@ Addendum append-only. Les 99 lignes conservent leur statut publié. C3 ne décla
 | Exigence | Statut | Propriétaire | Preuve | Réserve | Sortie |
 |---|---|---|---|---|---|
 | C3-01 | OBSERVÉ | SDK 1.4.2 | `Agent.getRun`, `run.cancel`, `run.status` | Aucun appel LIVE. | C5 |
-| C3-02 | TENU | `cursor-live-supervisor` | le navigateur ne poste plus reconcile | Le superviseur est en processus. | — |
-| C3-03 | TENU | `supervisorKeepsWatching` | horloge 50 min, pas d'arrêt | Pas d'attente réelle de 40 min. | — |
-| C3-04 | TENU | `mergeAttemptProjection` | déduplication et conservation | Rétention bornée aux 40 derniers faits. | — |
+| C3-02 | TENU | `ensureCursorLiveSupervisor` après dispatch SCRIPTED | `ml5-attempt-supervision.pg.test.ts` | Le superviseur est dans le processus. LIVE n'est pas observé. | C5 |
+| C3-03 | TENU | `__tickCursorLiveSupervisorForTests` | 801 ticks réels, puis fin observée | Pas d'attente murale de 40 minutes. | — |
+| C3-04 | TENU | `boundObservations` | faits déterminants conservés au-delà de 40 répétitions | Les répétitions anciennes sont écartées. | — |
 | C3-05 | TENU | `attemptSituation` | libellés issus des faits | Pas de conformité D8. | C4 |
 | C3-06 | PARTIEL | faits d'observation | pas de regex métier | Pas de catalogue spécialisé de blocages. | C4 si un fait nouveau l'exige |
-| C3-07 | TENU | `requestStopCursorExecution` | persistance avant appel, second STOP sans rappel | Confirmation LIVE non prouvée. | C5 |
+| C3-07 | TENU | `commitProviderCall` | STOP avant claim et avant l'appel : zéro transmission | Confirmation LIVE non prouvée. | C5 |
 | C3-08 | TENU | `mergeLockedProjection`, `persistCursorOwnedResult` | `ml5-attempt-supervision.pg.test.ts` | Un snapshot tardif ne retire pas le payload ni le STOP. | — |
 | C3-09 | TENU | reconcile | pas de second envoi, LIVE refusé | Run non identifié reste explicite. | C5 |
 | C3-10 | TENU | persistance avant `dispatchCursorRun` | empreinte durable | Pas de garantie fournisseur exactly-once. | C5 |
-| C3-11 | TENU | `resumeAuthorizedAttemptsWithoutEffect` | même tentative, SCRIPTED seulement | Un run mémoire perdu n'est pas restauré. | C5 |
+| C3-11 | TENU | `resumeAuthorizedAttemptsWithoutEffect` | une autorisation arrêtée n'est pas renvoyée | Un run mémoire perdu n'est pas restauré. | C5 |
 | C3-12 | TENU | `currentApplicability` | liste des contrats | — | — |
 | C3-13 | TENU | surface d'exécution | situation et historique | Comparaison graphique reportée. | RECETTE |
 | C3-14 | HORS CYCLE | restitutions existantes | non requalifiées | C4 non autorisé. | GO distinct |
 | C3-15 | TENU | garde LIVE sur observation et STOP | tests de refus | Écriture Cursor, confinement, taille, idempotence réelle. | C5 |
+
+## 14. Correctif C3 — B01 à B05, 30 novembre 2026
+
+Les statuts C3-02, C3-03, C3-04, C3-07 et C3-11 ci-dessus sont ceux du correctif. Le premier candidat `a421d2fd` laissait le superviseur conditionné au mode LIVE, le STOP non opposable à la reprise, et la durée prouvée seulement par une fonction pure.
+
+| Exigence | Statut | Propriétaire | Preuve | Réserve | Sortie |
+|---|---|---|---|---|---|
+| B01 | TENU | démarrage SCRIPTED de `ensureCursorLiveSupervisor` | superviseur actif, même tentative, fin observée qui l'arrête | Pas de second superviseur. | — |
+| B02 | TENU | `commitProviderCall` | zéro appel si STOP avant le verrou d'envoi ; reprise sans envoi | Pas de garantie exactly-once fournisseur. | C5 |
+| B03 | TENU | transaction `FOR UPDATE` | fin naturelle concurrente, observation tardive, snapshot tardif | — | — |
+| B04 | TENU | observations de transmission, prise en charge, activité, fin ; `observationFreshAt` | fraîcheur rétablie ; faits déterminants conservés | Blocage seulement s'il est déclaré par la fixture. | — |
+| B05 | TENU | superviseur réel et adaptateur SCRIPTED | 801 ticks, backoff, récupération, fin | Horloge contrôlée, pas 40 minutes murales. | — |

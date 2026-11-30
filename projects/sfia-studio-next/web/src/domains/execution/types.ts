@@ -144,6 +144,8 @@ export type CursorLiveProjection = {
   /** Exact payload handed to the adapter, and its UTF-8 fingerprint. */
   transmissionText?: string | null;
   transmissionFingerprint?: string | null;
+  /** Set under the row lock immediately before the provider call. Absent means the call has not been committed. */
+  providerInvokedAt?: string | null;
   observations?: Array<{
     key: string;
     kind: string;

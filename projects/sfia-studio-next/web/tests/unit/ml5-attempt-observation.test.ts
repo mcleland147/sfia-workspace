@@ -1,11 +1,34 @@
 import { describe, expect, it } from "vitest";
 import {
+  boundObservations,
   mergeAttemptProjection,
   supervisorKeepsWatching,
 } from "@/domains/execution/attempt-observation";
 import { stopCursorRun, __resetScriptedCursorRunsForTests } from "@/domains/execution/cursor-sdk-adapter";
 
 describe("attempt observation", () => {
+  it("keeps determinant facts when repetitive observations pass forty", () => {
+    const repetitive = Array.from({ length: 45 }, (_, index) => ({
+      key: `activity:${index}`,
+      kind: "activity",
+      source: "SDK" as const,
+      observedAt: "2026-11-30T10:00:00.000Z",
+      summary: `tick ${index}`,
+      mode: "SCRIPTED" as const,
+    }));
+    const determinant = {
+      key: "stop-requested:efx",
+      kind: "stop_requested" as const,
+      source: "STUDIO" as const,
+      observedAt: "2026-11-30T10:00:00.000Z",
+      summary: "Arrêt demandé",
+      mode: "SCRIPTED" as const,
+    };
+    const bounded = boundObservations([...repetitive, determinant]);
+    expect(bounded.some((item) => item.key === determinant.key)).toBe(true);
+    expect(bounded.filter((item) => item.kind === "activity").length).toBeLessThanOrEqual(39);
+  });
+
   it("keeps watching past the historical forty minutes when the run is not terminal", () => {
     expect(
       supervisorKeepsWatching({ elapsedMs: 50 * 60 * 1000, realizationTerminal: false }),

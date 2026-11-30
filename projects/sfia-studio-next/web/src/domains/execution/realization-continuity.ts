@@ -64,6 +64,8 @@ export const continuityTestHooks: {
   beforePrepareLock: null | (() => Promise<void>);
   beforeAuthorityLock: null | (() => Promise<void>);
   afterClaimBeforeRecheck: null | (() => Promise<void>);
+  beforeProviderCall: null | (() => Promise<void>);
+  beforeStopOutcomeWrite: null | (() => Promise<void>);
 } = {
   beforeReadyLock: null,
   beforeVersionLock: null,
@@ -71,6 +73,8 @@ export const continuityTestHooks: {
   beforePrepareLock: null,
   beforeAuthorityLock: null,
   afterClaimBeforeRecheck: null,
+  beforeProviderCall: null,
+  beforeStopOutcomeWrite: null,
 };
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
