@@ -40,7 +40,7 @@ Construction C2, tests DEV SCRIPTED, commit et push sur la branche produit, runt
 
 ## Sources
 
-SFIA v2.6 déjà établie sur main. Conception v0.11 blob 0549277bc3404acfc8b500e3fd7211d74a6c0562 et suivi ML5 blob d3a6d75453ad12a14690da43d9caaf1006368363, lus comme sources, non modifiés. Propriétaires produit à c21c54b9. SDK installé @cursor/sdk 1.4.2. Frame Figma 12.06a non retranscrite : la comparaison graphique exhaustive est reportée en RECETTE intégrée.
+SFIA v2.6 déjà établie sur main. Conception v0.11 blob 0549277bc3404acfc8b500e3fd7211d74a6c0562 et suivi ML5 blob d3a6d75453ad12a14690da43d9caaf1006368363 identifiés, non modifiés, non poussés. La construction suit le mandat C2 et les propriétaires produit à c21c54b9. SDK installé @cursor/sdk 1.4.2. Frame Figma 12.06a non retranscrite : la comparaison graphique exhaustive est reportée en RECETTE intégrée.
 
 ## Qualification SDK 1.4.2
 
