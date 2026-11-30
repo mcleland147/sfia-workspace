@@ -1,0 +1,98 @@
+import { describe, expect, it } from "vitest";
+import { observedDuration, projectRealizationFollowup } from "@/components/figma/realization-followup";
+import { validateSdkReportText, readHandoffIdentity } from "@/domains/execution/restitution-format";
+import { VALID_SDK_REPORT_EXAMPLE } from "@/domains/execution/restitution-format";
+
+const base = {
+  status: "DISPATCHED",
+  mode: "LIVE",
+  sdkAvailability: "not_received",
+  handoffAvailability: "not_received",
+  productionsAvailability: "not_observed",
+};
+
+describe("realization follow-up projection", () => {
+  it("keeps transmission distinct from observed handling", () => {
+    expect(projectRealizationFollowup({ ...base, sendRequestedAt: "2026-11-30T17:00:00Z" }).kind).toBe("launch");
+    expect(projectRealizationFollowup({ ...base, runId: "run-1", ackReceivedAt: "2026-11-30T17:01:00Z" }).kind).toBe("running");
+  });
+
+  it("projects stop, confirmation, blockage, failure and the two finished forms", () => {
+    expect(projectRealizationFollowup({ ...base, runId: "run-1", stopRequestedAt: "t" }).kind).toBe("stop_requested");
+    expect(projectRealizationFollowup({ ...base, status: "AMBIGUOUS", observationState: "unavailable" }).kind).toBe("confirm");
+    expect(projectRealizationFollowup({
+      ...base,
+      runId: "run-1",
+      observations: [{ summary: "Blocage constaté sur la publication" }],
+    }).kind).toBe("blocked");
+    expect(projectRealizationFollowup({ ...base, status: "FAILED", terminalStatus: "error" }).kind).toBe("failed");
+    expect(projectRealizationFollowup({
+      ...base,
+      status: "COMPLETED",
+      terminalStatus: "finished",
+      sdkAvailability: "received",
+      handoffAvailability: "accessible",
+      productionsAvailability: "publication_observed",
+      interpretation: "variante normalisée",
+    }).kind).toBe("finished_available");
+    expect(projectRealizationFollowup({
+      ...base,
+      status: "COMPLETED",
+      terminalStatus: "finished",
+      sdkAvailability: "received",
+      handoffAvailability: "not_received",
+      productionsAvailability: "publication_observed",
+    }).kind).toBe("finished_partial");
+    expect(projectRealizationFollowup({
+      ...base,
+      terminalStatus: "cancelled",
+      stopRequestedAt: "t",
+      stopObservedAt: "t2",
+    }).kind).toBe("stopped");
+    expect(projectRealizationFollowup({ ...base, status: "AMBIGUOUS", preEffectResume: true }).kind).toBe("pre_effect");
+  });
+
+  it("does not invent a duration", () => {
+    expect(observedDuration(null, "2026-11-30T17:10:00Z")).toBeNull();
+    expect(observedDuration("2026-11-30T17:00:00Z", "2026-11-30T17:05:00Z")).toBe("5 min");
+  });
+});
+
+describe("restitution reserves", () => {
+  it("treats a Markdown envelope as normalized even when the inner object is native", () => {
+    const wrapped = validateSdkReportText(`Synthèse\n\n\`\`\`json\n${JSON.stringify(VALID_SDK_REPORT_EXAMPLE)}\n\`\`\``);
+    expect(wrapped.ok).toBe(true);
+    if (wrapped.ok) {
+      expect(wrapped.conformance).toBe("normalized");
+      expect(wrapped.normalizedFields).toContain("envelope");
+    }
+  });
+
+  it("rejects a duplicated contradictory JSON key and accepts identical fenced copies", () => {
+    const duplicated = `{"format":"sfia.cursor.sdk-report","format":"other","version":"v1"}`;
+    const rejected = validateSdkReportText(duplicated);
+    expect(rejected.ok).toBe(false);
+    if (!rejected.ok) expect(rejected.errors).toContain("DUPLICATE_JSON_KEY");
+    const body = JSON.stringify(VALID_SDK_REPORT_EXAMPLE);
+    const same = validateSdkReportText(`\`\`\`json\n${body}\n\`\`\`\n\`\`\`json\n${body}\n\`\`\``);
+    expect(same.ok).toBe(true);
+  });
+
+  it("keeps an sdkRunId that merely contains the word absent", () => {
+    const markdown = [
+      "## Identification",
+      "",
+      "sdkRunId: run-absent-1",
+      "projectId: prj_example",
+    ].join("\n");
+    expect(readHandoffIdentity(markdown)?.identity.sdkRunId).toBe("run-absent-1");
+    const missing = [
+      "## Identification",
+      "",
+      "| sdkRunId | *(non fourni par Studio — absent)* |",
+      "| projectId | `prj_example` |",
+    ].join("\n");
+    expect(readHandoffIdentity(missing)?.identity.sdkRunId).toBeUndefined();
+    expect(readHandoffIdentity(missing)?.identity.projectId).toBe("prj_example");
+  });
+});

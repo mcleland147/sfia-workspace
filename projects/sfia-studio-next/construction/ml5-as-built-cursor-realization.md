@@ -291,5 +291,9 @@ Le manifeste v1 est cherché au `workSha`. S'il est absent de ce commit immuable
 
 Sans dépôt identifié, la consultation dit que la collecte n'est pas faite. Un dépôt reconnu absent des sources courantes reste inaccessible. Un accès retiré n'est annoncé que dans ce dernier cas.
 
-`commitProviderCall` peut encore retourner `call` sur une reprise pré-effet déjà consommée, avant le contrôle transactionnel de STOP et sans nouvelle génération de claim. Cette dette n'est pas rouverte ici. Elle doit être soldée avant l'acceptation du lot 2.
+`commitProviderCall` vérifie désormais, dans la même transaction, que le claim attendu est toujours détenu et qu'aucun STOP n'est enregistré, y compris sur une reprise pré-effet. La reprise ne réécrit pas `providerInvokedAt`. Un claim libéré ou un STOP arrivé avant l'appel ferme l'engagement.
+
+## Suivi de la réalisation — 30 novembre 2026
+
+Une seule surface remplace le registre lorsque le Pilote ouvre le suivi. Elle projette la situation depuis la décision, la transmission, la prise en charge, le STOP, l'observation et les trois restitutions. Les neuf présentations ne sont pas neuf pages ni neuf états persistés. Le rapport original s'affiche dans cette surface, distinct de son interprétation. Revenir au registre, au contrat, à Travail ou aux résultats ne crée ni décision ni run.
 

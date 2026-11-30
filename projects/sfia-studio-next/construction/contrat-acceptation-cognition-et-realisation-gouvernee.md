@@ -208,4 +208,8 @@ CA-04, CA-05, CA-09 et CA-10 couvrent, sur données isolées, le refus avant eff
 
 ## 16. Fait de collecte des restitutions du 30 novembre 2026
 
-Le rapport original d'une tentative terminée peut être réinterprété. Cette réinterprétation ne modifie ni le texte, ni l'empreinte, ni le statut historique. Elle ne crée pas d'agent et n'envoie rien. Une référence Git concordante et autorisée peut être lue même si la forme du rapport n'est pas native. Une identité contradictoire ou un autre dépôt ne sont pas suivis. La présence de trois objets ne vaut pas leur conformité ni une qualification métier. La dette de `commitProviderCall` sur la reprise pré-effet reste ouverte avant l'acceptation du lot 2. La conformité ML5 n'est pas déclarée.
+Le rapport original d'une tentative terminée peut être réinterprété. Cette réinterprétation ne modifie ni le texte, ni l'empreinte, ni le statut historique. Elle ne crée pas d'agent et n'envoie rien. Une référence Git concordante et autorisée peut être lue même si la forme du rapport n'est pas native. Une identité contradictoire ou un autre dépôt ne sont pas suivis. La présence de trois objets ne vaut pas leur conformité ni une qualification métier. La barrière transactionnelle de `commitProviderCall` couvre maintenant le claim détenu et le STOP, y compris la reprise pré-effet. La conformité ML5 n'est pas déclarée.
+
+## 17. Fait de suivi du 30 novembre 2026
+
+Le Pilote dispose d'une vue de suivi pour la tentative exacte. Elle distingue transmission, prise en charge, blocage, STOP, confirmation, fin avec restitutions disponibles, fin partielle, arrêt et échec. Le rapport original reste lisible. Aucune de ces consultations ne qualifie D8 ni n'appelle Nora. La revue visuelle Morris et la recette RECETTE restent ouvertes. La conformité ML5 n'est pas déclarée.

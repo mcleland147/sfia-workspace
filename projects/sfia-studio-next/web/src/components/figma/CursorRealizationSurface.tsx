@@ -8,6 +8,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ContractViewer, type ContractViewerModel } from "./ContractViewer";
+import { RealizationFollowup } from "./RealizationFollowup";
+import type { FollowupAction } from "./realization-followup";
 import { D6ConfirmLaunch } from "./D6ConfirmLaunch";
 import {
   attemptActivityLabel,
@@ -214,6 +216,8 @@ export function CursorRealizationSurface(props: {
   const [pendingOrigin, setPendingOrigin] = useState<"fresh" | "resume" | null>(null);
   const [pendingMode, setPendingMode] = useState<string | null>(null);
   const [selectedAttempt, setSelectedAttempt] = useState<AttemptRow | null>(null);
+  const [followedAttemptId, setFollowedAttemptId] = useState<string | null>(null);
+  const [followReport, setFollowReport] = useState(false);
   const [contractOpen, setContractOpen] = useState<Record<string, boolean>>({});
   const [interventionOpen, setInterventionOpen] = useState<Record<string, boolean>>({});
   const [versionOpen, setVersionOpen] = useState<Record<string, boolean>>({});
@@ -326,13 +330,17 @@ export function CursorRealizationSurface(props: {
     } else {
       setSelectedAttempt(hit);
       setSelectedContract(null);
+      if (params.get("suivi") === "1") setFollowedAttemptId(id);
     }
   }, [mode, attempts]);
 
   /** Consultation only. The server supervisor owns observation. */
   useEffect(() => {
     const open = attempts.some(
-      (attempt) => attempt.status === "DISPATCHED" || attempt.status === "AUTHORIZED",
+      (attempt) =>
+        attempt.status === "DISPATCHED" ||
+        attempt.status === "AUTHORIZED" ||
+        attempt.status === "AMBIGUOUS",
     );
     if (!open) return;
     const id = window.setInterval(() => {
@@ -501,6 +509,15 @@ export function CursorRealizationSurface(props: {
       setConfirmOpen(false);
       setPendingOrigin(null);
       setPendingMode(null);
+      setFollowedAttemptId(pendingAttemptId);
+      setFollowReport(false);
+      if (typeof window !== "undefined") {
+        const url = new URL(window.location.href);
+        url.searchParams.set("surface", "execution");
+        url.searchParams.set("attempt", pendingAttemptId);
+        url.searchParams.set("suivi", "1");
+        window.history.replaceState(null, "", url);
+      }
       await reload();
     } finally {
       setBusy(false);
@@ -855,7 +872,126 @@ export function CursorRealizationSurface(props: {
 
   const filteredAttempts = attempts;
 
-  const focusAttempt = selectedAttempt;
+  const focusAttempt = selectedAttempt
+    ? attempts.find((attempt) => attempt.attemptId === selectedAttempt.attemptId) ?? selectedAttempt
+    : null;
+  const followedAttempt = followedAttemptId
+    ? attempts.find((attempt) => attempt.attemptId === followedAttemptId) ?? null
+    : null;
+
+  if (mode === "execution" && followedAttempt) {
+    const contract = contracts.find((item) => item.id === followedAttempt.plan.contractId) ?? null;
+    const triple = followedAttempt.live.tripleRestitution;
+    const observations = followedAttempt.live.observations ?? [];
+    const repository =
+      triple?.productions.repository ??
+      triple?.handoff.repository ??
+      contract?.body.gitScope?.repositoryFullName ??
+      null;
+    return (
+      <div className="fig-cursor-realization" data-testid="cursor-realization-surface" data-mode={mode}>
+        <RealizationFollowup
+          projectName={props.projectName ?? "Projet"}
+          interventionTitle={contract?.interventionId ? interventionTitle.get(contract.interventionId) ?? null : null}
+          contractTitle={contract?.body.title ?? followedAttempt.plan.contractKey}
+          contractKey={followedAttempt.plan.contractKey}
+          contractVersion={followedAttempt.plan.contractVersion}
+          modeLabel={
+            followedAttempt.plan.effectProviderMode === "SCRIPTED"
+              ? "Mode de qualification"
+              : followedAttempt.plan.effectProviderMode === "LIVE"
+                ? "Cursor SDK · LIVE"
+                : "Mode non établi"
+          }
+          repository={repository}
+          branch={null}
+          workSha={triple?.productions.commitSha ?? null}
+          handoffSha={triple?.handoff.commitSha ?? null}
+          source={{
+            status: followedAttempt.status,
+            mode: followedAttempt.plan.effectProviderMode ?? null,
+            runId: followedAttempt.live.runId,
+            agentId: followedAttempt.live.agentId,
+            sendRequestedAt: followedAttempt.live.sendRequestedAt,
+            ackReceivedAt: followedAttempt.live.ackReceivedAt,
+            stopRequestedAt: followedAttempt.live.stopRequestedAt,
+            stopObservedAt: followedAttempt.live.stopObservedAt,
+            terminalStatus: followedAttempt.live.terminalStatus,
+            observationState: followedAttempt.live.observationState,
+            limits: followedAttempt.live.limits,
+            observations,
+            preEffectResume: preEffectResumeOpen(followedAttempt),
+            sdkAvailability: triple?.sdk.availability,
+            handoffAvailability: triple?.handoff.availability,
+            productionsAvailability: triple?.productions.availability,
+            sdkReason: triple?.sdk.reason,
+            handoffReason: triple?.handoff.reason,
+            productionsReason: triple?.productions.reason,
+            interpretation: triple?.interpretation?.conformance === "normalized" ? "variante normalisée" : null,
+          }}
+          observations={observations}
+          restitutions={[
+            {
+              label: "Rapport SDK",
+              availability: restitutionAvailabilityLabel(triple?.sdk.availability),
+              detail: triple?.sdk.reason ?? null,
+            },
+            {
+              label: "Review Handoff Git",
+              availability: restitutionAvailabilityLabel(triple?.handoff.availability),
+              detail: triple?.handoff.path ?? null,
+            },
+            {
+              label: "Productions Git",
+              availability: restitutionAvailabilityLabel(triple?.productions.availability),
+              detail: triple?.productions.commitSha ? triple.productions.commitSha.slice(0, 12) : null,
+            },
+          ]}
+          reportText={followedAttempt.live.sdkOriginalReport?.originalText ?? null}
+          reportReceivedAt={followedAttempt.live.sdkOriginalReport?.receivedAt ?? null}
+          reportFingerprint={followedAttempt.live.sdkOriginalReport?.contentFingerprint ?? null}
+          interpretation={triple?.interpretation?.conformance === "normalized" ? "variante normalisée" : null}
+          startedAt={followedAttempt.live.sendRequestedAt ?? null}
+          endedAt={followedAttempt.live.terminalStatus ? followedAttempt.updatedAt : null}
+          technical={{
+            attemptId: followedAttempt.attemptId,
+            agentId: followedAttempt.live.agentId ?? null,
+            runId: followedAttempt.live.runId ?? null,
+            fingerprint: followedAttempt.live.sdkOriginalReport?.contentFingerprint ?? null,
+          }}
+          busy={busy}
+          showReport={followReport}
+          onShowReport={setFollowReport}
+          onAction={(action: FollowupAction) => {
+            if (action === "stop") void requestStop(followedAttempt.attemptId);
+            if (action === "reconcile") void reconcileAttempt(followedAttempt.attemptId);
+            if (action === "refresh") void refreshCollection(followedAttempt.attemptId);
+            if (action === "resume") void resumeRealization(followedAttempt.attemptId);
+          }}
+          onContract={() => {
+            setFollowedAttemptId(null);
+            setFollowReport(false);
+            if (contract) setSelectedContract(contract);
+            setSelectedAttempt(followedAttempt);
+            setInspection(true);
+          }}
+          onWork={() => {
+            window.location.assign(`/projects/${props.projectId}?surface=travail`);
+          }}
+          onRegistry={() => {
+            setFollowedAttemptId(null);
+            setFollowReport(false);
+            setSelectedAttempt(followedAttempt);
+          }}
+          onResults={() => {
+            window.location.assign(
+              `/projects/${props.projectId}?surface=publication&attempt=${followedAttempt.attemptId}`,
+            );
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div
@@ -1578,6 +1714,17 @@ export function CursorRealizationSurface(props: {
                         preEffectRefusal: focusAttempt.live.preEffectRefusal,
                       })}
                     </p>
+                    <button
+                      type="button"
+                      className="btn"
+                      data-testid="open-realization-followup"
+                      onClick={() => {
+                        setFollowedAttemptId(focusAttempt.attemptId);
+                        setFollowReport(false);
+                      }}
+                    >
+                      Ouvrir le suivi de la tentative
+                    </button>
                     {preEffectResumeOpen(focusAttempt) ? (
                       <button
                         type="button"

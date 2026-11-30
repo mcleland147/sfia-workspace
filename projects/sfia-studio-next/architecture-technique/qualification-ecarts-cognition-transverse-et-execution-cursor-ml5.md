@@ -1691,4 +1691,8 @@ L'arbitrage Morris du 30 novembre 2026 maintient le risque de périmètre des cr
 
 La lecture du manifeste commence au `workSha`. Le repli vers `handoffCommitSha` ne s'applique qu'à une absence sur ce commit. Les empreintes portent sur les octets lus. La collecte n'appelle ni `Agent.create` ni `Agent.send`.
 
-Réserve distincte, non soldée : sur le chemin de reprise pré-effet, `commitProviderCall` retourne `call` avant le contrôle transactionnel de STOP et sans barrière de génération de claim. Elle doit être traitée avant l'acceptation du lot 2. Ce correctif de collecte ne rouvre pas le dispatch.
+## 18.14.22. Suivi et barrière de reprise
+
+`projectRealizationFollowup` dérive une présentation unique. Le composant de suivi ne stocke pas d'état métier. La sélection d'une tentative relit la projection courante de la liste actualisée.
+
+`commitProviderCall` refuse l'appel si le claim attendu n'est plus détenu ou si un STOP est déjà persisté. Cette vérification précède la reprise pré-effet. Le dispatch n'est pas rouvert pour la tentative réelle.

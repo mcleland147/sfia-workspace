@@ -101,7 +101,10 @@ function effectAlreadyObservable(live: CursorLiveProjection): boolean {
 }
 
 /** Lock the attempt and allow the provider call only when STOP has not won and no effect is already observable. */
-async function commitProviderCall(attemptId: string): Promise<"call" | "stopped" | "already"> {
+async function commitProviderCall(
+  attemptId: string,
+  expectedClaimToken: string,
+): Promise<"call" | "stopped" | "already"> {
   return db.transaction(async (tx) => {
     const row = (
       await tx
@@ -120,8 +123,11 @@ async function commitProviderCall(attemptId: string): Promise<"call" | "stopped"
       !live.runId &&
       !live.ackReceivedAt &&
       !live.runObservedAt;
-    if (effectAlreadyObservable(live) && !qualifiedResume) return "already";
-    if (qualifiedResume) return "call";
+    const claim = live.claim && typeof live.claim === "object"
+      ? live.claim as { claimToken?: string; releasedAt?: string | null }
+      : null;
+    const claimHeld = claim?.claimToken === expectedClaimToken && !claim?.releasedAt;
+    if (!claimHeld) return "stopped";
     if (live.stopRequestedAt) {
       const next = mergeAttemptProjection(live, {
         limits: [...(live.limits ?? []), "STOP_WON_BEFORE_PROVIDER"],
@@ -132,6 +138,8 @@ async function commitProviderCall(attemptId: string): Promise<"call" | "stopped"
         .where(eq(effectAttempts.id, attemptId));
       return "stopped";
     }
+    if (qualifiedResume) return "call";
+    if (effectAlreadyObservable(live)) return "already";
     const next = mergeAttemptProjection(live, { providerInvokedAt: new Date().toISOString() });
     await tx
       .update(effectAttempts)
@@ -1402,7 +1410,7 @@ export async function dispatchCursorExecution(input: {
   if (continuityTestHooks.beforeProviderCall) {
     await continuityTestHooks.beforeProviderCall();
   }
-  const gate = await commitProviderCall(row.id);
+  const gate = await commitProviderCall(row.id, claimToken);
   if (gate !== "call") {
     const current = (
       await db.select().from(effectAttempts).where(eq(effectAttempts.id, row.id)).limit(1)

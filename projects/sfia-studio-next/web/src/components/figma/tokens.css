@@ -7493,6 +7493,49 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   border-top: 1px solid #272e49;
 }
 
+.fig-followup-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.fig-followup-head h2 {
+  margin: 4px 0;
+  font-size: 32px;
+  line-height: 40px;
+}
+.fig-followup {
+  display: grid;
+  grid-template-columns: minmax(280px, 607fr) minmax(320px, 733fr);
+  gap: 18px;
+  align-items: start;
+}
+.fig-followup-badge {
+  display: inline-block;
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #243044;
+  color: #f3f5ff;
+  font-size: 13px;
+}
+.fig-followup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.fig-followup-report {
+  max-height: min(52vh, 520px);
+  overflow: auto;
+  padding: 12px;
+  border-radius: 10px;
+  background: #121a28;
+}
+@media (max-width: 1100px) {
+  .fig-followup { grid-template-columns: 1fr; }
+}
+
 .fig-cursor-realization {
   display: flex;
   flex-direction: column;

@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-11-30-ML5-REALIZATION-UX
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — convergence du parcours de suivi d'une réalisation
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `5c7b48f864bf5ed63322d507278b360e10f55321`
+- **commit**: `feat(next): converge the governed realization journey` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. Aucun nouvel engagement SDK. RECETTE inchangée.
+- **scope**: une vue de suivi unique projette les neuf situations depuis les faits persistés. Le Oui ouvre cette vue sur la tentative exacte. Le registre y donne accès. Le rapport original reste consultable. La reprise pré-effet respecte le STOP et le claim avant l'appel fournisseur.
+- **reserves**: la revue visuelle Morris sur DEV reste à faire. La comparaison graphique F2 n'est pas déclarée. Le lot 2 n'est pas clos. LOT 3 et LOT 4 ne sont pas ouverts.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-11-30-ML5-C5-RESTITUTION-RECOVERY
 
 - **date_local**: 2026-11-30 (Europe/Paris)

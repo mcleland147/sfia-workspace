@@ -77,7 +77,10 @@ describe("restitution format v1", () => {
     const body = JSON.stringify({ ...VALID_SDK_REPORT_EXAMPLE, schema: undefined });
     const wrapped = validateSdkReportText(`Synthèse\n\n\`\`\`json\n${JSON.stringify(VALID_SDK_REPORT_EXAMPLE)}\n\`\`\``);
     expect(wrapped.ok).toBe(true);
-    if (wrapped.ok) expect(wrapped.conformance).toBe("native");
+    if (wrapped.ok) {
+      expect(wrapped.conformance).toBe("normalized");
+      expect(wrapped.normalizedFields).toContain("envelope");
+    }
     const other = JSON.stringify({ ...VALID_SDK_REPORT_EXAMPLE, summary: "autre" });
     const ambiguous = validateSdkReportText(`\`\`\`json\n${body}\n\`\`\`\n\`\`\`json\n${other}\n\`\`\``);
     expect(ambiguous.ok).toBe(false);

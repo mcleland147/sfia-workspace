@@ -302,29 +302,131 @@ function isReportRecord(value: unknown): value is Record<string, unknown> {
   return record.format === "sfia.cursor.sdk-report" || record.schema === "sfia.cursor.sdk-report";
 }
 
-function extractReportRecord(text: string): { record: Record<string, unknown> | null; kind: FormatIssueKind; errors: string[] } {
+function rootDuplicateKeys(json: string): string[] {
+  const source = json.trim();
+  if (!source.startsWith("{")) return [];
+  const duplicates: string[] = [];
+  const seen = new Set<string>();
+  let index = 1;
+  const skipSpace = () => {
+    while (index < source.length && /\s/.test(source[index] ?? "")) index += 1;
+  };
+  const readString = () => {
+    index += 1;
+    let value = "";
+    while (index < source.length) {
+      const char = source[index] ?? "";
+      if (char === "\\") {
+        index += 2;
+        continue;
+      }
+      if (char === "\"") {
+        index += 1;
+        return value;
+      }
+      value += char;
+      index += 1;
+    }
+    return value;
+  };
+  const skipValue = () => {
+    skipSpace();
+    const char = source[index];
+    if (char === "\"") {
+      readString();
+      return;
+    }
+    if (char === "{" || char === "[") {
+      const close = char === "{" ? "}" : "]";
+      let depth = 0;
+      let inString = false;
+      while (index < source.length) {
+        const current = source[index] ?? "";
+        if (inString) {
+          if (current === "\\") index += 2;
+          else {
+            if (current === "\"") inString = false;
+            index += 1;
+          }
+          continue;
+        }
+        if (current === "\"") {
+          inString = true;
+          index += 1;
+          continue;
+        }
+        if (current === char) depth += 1;
+        if (current === close) {
+          depth -= 1;
+          if (depth === 0) {
+            index += 1;
+            return;
+          }
+        }
+        index += 1;
+      }
+      return;
+    }
+    while (index < source.length && source[index] !== "," && source[index] !== "}") index += 1;
+  };
+  while (index < source.length) {
+    skipSpace();
+    if (source[index] === "}") break;
+    if (source[index] !== "\"") break;
+    const key = readString();
+    skipSpace();
+    if (source[index] !== ":") break;
+    index += 1;
+    if (seen.has(key)) duplicates.push(key);
+    seen.add(key);
+    skipValue();
+    skipSpace();
+    if (source[index] === ",") {
+      index += 1;
+      continue;
+    }
+    break;
+  }
+  return duplicates;
+}
+
+function extractReportRecord(text: string): {
+  record: Record<string, unknown> | null;
+  kind: FormatIssueKind;
+  errors: string[];
+  enveloped: boolean;
+} {
   const trimmed = text.trim();
   if (trimmed.startsWith("{")) {
+    if (rootDuplicateKeys(trimmed).length > 0) {
+      return { record: null, kind: "rejected", errors: ["DUPLICATE_JSON_KEY"], enveloped: false };
+    }
     try {
       const parsed = JSON.parse(trimmed);
       const record = asRecord(parsed);
-      if (!record) return { record: null, kind: "not_object", errors: ["SDK_REPORT_NOT_OBJECT"] };
-      return { record, kind: "incomplete", errors: [] };
+      if (!record) return { record: null, kind: "not_object", errors: ["SDK_REPORT_NOT_OBJECT"], enveloped: false };
+      return { record, kind: "incomplete", errors: [], enveloped: false };
     } catch {
-      return { record: null, kind: "not_json", errors: ["SDK_REPORT_NOT_JSON"] };
+      return { record: null, kind: "not_json", errors: ["SDK_REPORT_NOT_JSON"], enveloped: false };
     }
   }
   const fenced = fencedJsonObjects(text);
+  const pattern = /```(?:json)?\s*\n([\s\S]*?)```/g;
+  for (const match of text.matchAll(pattern)) {
+    if (rootDuplicateKeys(match[1] ?? "").length > 0) {
+      return { record: null, kind: "rejected", errors: ["DUPLICATE_JSON_KEY"], enveloped: true };
+    }
+  }
   const reports = fenced.objects.filter(isReportRecord);
   if (reports.length > 1) {
     const serialized = reports.map((item) => JSON.stringify(item));
     if (new Set(serialized).size > 1) {
-      return { record: null, kind: "rejected", errors: ["AMBIGUOUS_SDK_REPORT"] };
+      return { record: null, kind: "rejected", errors: ["AMBIGUOUS_SDK_REPORT"], enveloped: true };
     }
   }
-  if (reports.length === 1) return { record: reports[0] ?? null, kind: "incomplete", errors: [] };
-  if (fenced.malformed > 0) return { record: null, kind: "not_json", errors: ["SDK_REPORT_NOT_JSON"] };
-  return { record: null, kind: "not_json", errors: ["SDK_REPORT_NOT_JSON"] };
+  if (reports.length >= 1) return { record: reports[0] ?? null, kind: "incomplete", errors: [], enveloped: true };
+  if (fenced.malformed > 0) return { record: null, kind: "not_json", errors: ["SDK_REPORT_NOT_JSON"], enveloped: true };
+  return { record: null, kind: "not_json", errors: ["SDK_REPORT_NOT_JSON"], enveloped: false };
 }
 
 function utf8Size(text: string): number {
@@ -344,6 +446,7 @@ export function validateSdkReportText(text: string): FormatValidation<SdkReportV
   }
   const normalizedFields: string[] = [];
   if (!discriminant.native) normalizedFields.push("format");
+  if (extracted.enveloped) normalizedFields.push("envelope");
   const errors: string[] = [];
   const requiredStrings = [
     "projectId",
@@ -577,10 +680,10 @@ export type HandoffIdentityRead = {
   duplicateKeys: string[];
 };
 
-function declaredAbsence(value: string): boolean {
-  const text = value.replace(/^[`*_\s]+|[`*_\s]+$/g, "").trim();
-  if (!text) return true;
-  return /absent|non fourni|non transmis|non renseign/i.test(text);
+function declaredSdkAbsence(value: string): boolean {
+  const text = value.replace(/[`*_]/g, "").trim().toLowerCase();
+  if (!text || text === "absent" || text === "non fourni" || text === "non transmis") return true;
+  return /^\(?\s*non fourni\b/.test(text) || /^\(?\s*non transmis\b/.test(text);
 }
 
 function rememberIdentity(
@@ -590,7 +693,7 @@ function rememberIdentity(
   raw: string,
 ): void {
   const value = raw.trim().replace(/^`+|`+$/g, "");
-  if (declaredAbsence(value)) return;
+  if (key === "sdkRunId" && declaredSdkAbsence(value)) return;
   if (found[key] !== undefined && found[key] !== value) duplicateKeys.push(key);
   else if (found[key] === undefined) found[key] = value;
 }

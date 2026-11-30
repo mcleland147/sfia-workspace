@@ -569,7 +569,7 @@ export async function collectTripleRestitution(input: {
             if (handoffInsert) handoffInsert.manifest = manifest.value;
             productionRefs = [];
             for (const entry of manifest.value.entries) {
-              if (entry.path === parsed.manifestPath && !entry.commit) {
+              if (entry.path === parsed.manifestPath && !entry.commit && entry.absenceReason) {
                 productionRefs.push({
                   path: entry.path,
                   commitSha: null,
