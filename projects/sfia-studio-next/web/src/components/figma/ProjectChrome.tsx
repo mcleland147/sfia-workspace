@@ -67,14 +67,18 @@ export function ProjectChrome(props: {
   documentHero?: { kicker: string; title: string; sub: string } | null;
   /** Travail states 08.07 / 08.08 — overrides default Travail hero. */
   travailHero?: { kicker: string; title: string; sub: string } | null;
+  /** Exécution inspection — frame 12.05 header, restored when inspection closes. */
+  executionHero?: { kicker: string; title: string; sub: string } | null;
   children: React.ReactNode;
 }) {
   const loadState = props.loadState ?? "ready";
   const hero =
     props.surface === "document" && props.documentHero
       ? props.documentHero
-      : props.surface === "travail" && props.travailHero
-        ? props.travailHero
+      :     props.surface === "travail" && props.travailHero
+      ? props.travailHero
+      : props.surface === "execution" && props.executionHero
+        ? props.executionHero
         : HERO[props.surface];
   const surfaceLabel = PROJECT_SURFACE_LABELS[props.surface];
   const displayName = props.projectName?.trim() || "Projet";

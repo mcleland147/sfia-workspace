@@ -12,10 +12,12 @@ import { D6ConfirmLaunch } from "./D6ConfirmLaunch";
 import {
   attemptActivityLabel,
   attemptStatusLabel,
+  attemptTone,
   authorizationOutcome,
   contractStatusLabel,
   currentVersionsByKey,
   interventionStatusLabel,
+  logicalContractHead,
   pilotRealizationMessage,
   terminalLabel,
 } from "./realization-presentation";
@@ -97,6 +99,7 @@ export function CursorRealizationSurface(props: {
     pieces?: string[] | null;
   }) => void;
   /** MP-08 — after a successful pilot consultation of attempt/bilan (no mutation). */
+  onInspectionChange?: (inspecting: boolean) => void;
   onPilotConsulted?: (item: {
     kind: "execution" | "result" | "bilan" | "proof";
     attemptId: string;
@@ -120,6 +123,12 @@ export function CursorRealizationSurface(props: {
   const [selectedAttempt, setSelectedAttempt] = useState<AttemptRow | null>(null);
   const [contractOpen, setContractOpen] = useState<Record<string, boolean>>({});
   const [interventionOpen, setInterventionOpen] = useState<Record<string, boolean>>({});
+  const [versionOpen, setVersionOpen] = useState<Record<string, boolean>>({});
+  const notifyInspection = props.onInspectionChange;
+  const setInspection = (next: boolean) => {
+    setInspecting(next);
+    notifyInspection?.(next);
+  };
   const [bilan, setBilan] = useState<{
     verdict: string;
     rubrics: D8Rubric[];
@@ -178,7 +187,7 @@ export function CursorRealizationSurface(props: {
     if (!hit) return;
     setSelectedContract(hit);
     setSelectedAttempt(null);
-    setInspecting(true);
+    setInspection(true);
   }, [props.focusContractId, contracts]);
 
   useEffect(() => {
@@ -808,39 +817,38 @@ export function CursorRealizationSurface(props: {
                 </div>
                 <h3 className="fig-cv-title">{selectedContract.body.title}</h3>
                 <p className="fig-cv-meta">{contractStatusLabel(selectedContract.status)}</p>
-                <section className="fig-exec-situation" data-testid="execution-mandate-scope">
-                  <p className="fig-cv-kicker">MANDAT ET PORTÉE</p>
-                  <p className="fig-cv-meta">
+                <section className="fig-mandate-card" data-testid="execution-mandate-scope">
+                  <h4>Mandat et portée</h4>
+                  <p>
                     {props.projectName?.trim() || "Projet"} · version {selectedContract.version}.
                     L&apos;autorisation porte sur cette version exacte.
                   </p>
-                  {(selectedContract.body.exclusions ?? []).length > 0 ? (
-                    <ul>
-                      {selectedContract.body.exclusions.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="fig-cv-meta">Aucune limite supplémentaire n&apos;est inscrite sur cette version.</p>
-                  )}
-                </section>
-                <section className="fig-exec-situation" data-testid="execution-mandate-controls">
-                  <p className="fig-cv-kicker">CONTRÔLES PRÉALABLES</p>
-                  <p className="fig-cv-meta">Version du contrat identifiée.</p>
-                  <p className="fig-cv-meta">
-                    {(selectedContract.body.stopConditions ?? []).length > 0 ||
-                    (selectedContract.body.exclusions ?? []).length > 0
-                      ? "Limites et conditions d'arrêt présentes dans le contrat."
-                      : "Limites et conditions d'arrêt non renseignées."}
-                  </p>
-                  <p className="fig-cv-meta">
-                    Les droits requis ne sont pas des droits déjà accordés. Ils sont revérifiés au déclenchement.
+                  <p>
+                    {(selectedContract.body.exclusions ?? []).length > 0 ||
+                    (selectedContract.body.stopConditions ?? []).length > 0
+                      ? "Des limites sont inscrites dans le contrat. Leur texte complet reste dans la visionneuse."
+                      : "Aucune limite supplémentaire n'est inscrite sur cette version."}
                   </p>
                 </section>
-                <section className="fig-exec-situation" data-testid="execution-mandate-attempts">
-                  <p className="fig-cv-kicker">TENTATIVES</p>
+                <section className="fig-mandate-card" data-testid="execution-mandate-controls">
+                  <h4>Contrôles préalables</h4>
+                  <p className="fig-preflight-line"><strong>Version</strong><span>Identifiée</span></p>
+                  <p className="fig-preflight-line">
+                    <strong>Limites</strong>
+                    <span>
+                      {(selectedContract.body.stopConditions ?? []).length > 0 ||
+                      (selectedContract.body.exclusions ?? []).length > 0
+                        ? "Présentes, à relire"
+                        : "Non renseignées"}
+                    </span>
+                  </p>
+                  <p className="fig-preflight-line"><strong>Droits</strong><span>Non accordés — revus au déclenchement</span></p>
+                  <p className="fig-preflight-line"><strong>Transmission</strong><span>Non établie</span></p>
+                </section>
+                <section className="fig-mandate-card" data-testid="execution-mandate-attempts">
+                  <h4>Tentatives</h4>
                   {attempts.filter((attempt) => attempt.plan.contractId === selectedContract.id).length === 0 ? (
-                    <p className="fig-cv-meta">Aucune tentative. Aucun effet n&apos;a été déclaré.</p>
+                    <p>Aucune tentative. Aucun effet n&apos;a été déclaré.</p>
                   ) : (
                     <ul>
                       {attempts
@@ -854,12 +862,24 @@ export function CursorRealizationSurface(props: {
                         ))}
                     </ul>
                   )}
-                  <p className="fig-cv-meta">Une nouvelle réalisation reste un acte explicite.</p>
+                  <p>Une nouvelle réalisation reste un acte explicite. Un état terminal ne prouve pas la conformité.</p>
                 </section>
                 <div className="fig-exec-filters">
-                  <button type="button" className="btn secondary" data-testid="execution-back-to-interventions" onClick={() => setInspecting(false)}>
+                  <button type="button" className="btn secondary" data-testid="execution-back-to-interventions" onClick={() => setInspection(false)}>
                     Retour aux interventions
                   </button>
+                  {!selectedIsHistorical &&
+                  (selectedContract.status === "DRAFT" || selectedContract.status === "NEEDS_REVISION") ? (
+                    <button
+                      type="button"
+                      className="btn secondary"
+                      data-testid={`contract-ready-${selectedContract.id}`}
+                      disabled={busy}
+                      onClick={() => void qualifyReady(selectedContract)}
+                    >
+                      Vérifier si le contrat est prêt
+                    </button>
+                  ) : null}
                   {selectedExecutable ? (
                     <button
                       type="button"
@@ -931,18 +951,19 @@ export function CursorRealizationSurface(props: {
                     return true;
                   });
                   if (visibleRows.length === 0) return null;
-                  const contractCount = new Set(visibleRows.map((contract) => contract.contractKey)).size;
+                  const contractCount = new Set(rows.map((contract) => contract.contractKey)).size;
+                  const visibleContractCount = new Set(visibleRows.map((contract) => contract.contractKey)).size;
                   const intervention = interventions.find((item) => item.id === interventionId);
-                  const branchSelected = visibleRows.some((contract) => contract.id === selectedContract?.id);
+                  const branchSelected = rows.some((contract) => contract.id === selectedContract?.id);
                   const bilanCount = attempts.filter(
                     (attempt) =>
                       visibleRows.some((contract) => contract.id === attempt.plan.contractId) &&
                       attempt.live.restitutionHandoffId,
                   ).length;
                   return (
-                  <li key={`iv-${interventionId}`}>
+                  <li key={`iv-${interventionId}`} className="fig-tree-item">
                     <details
-                      open={interventionOpen[interventionId] ?? branchSelected}
+                      open={interventionOpen[interventionId] === true}
                       className="fig-exec-intervention"
                       data-testid={`intervention-${interventionId}`}
                       onToggle={(event) => {
@@ -952,23 +973,27 @@ export function CursorRealizationSurface(props: {
                         );
                       }}
                     >
-                      <summary className={branchSelected ? "fig-tree-row is-branch" : "fig-tree-row"}>
+                      <summary className={branchSelected ? "fig-tree-row fig-tree-row-intervention is-context" : "fig-tree-row fig-tree-row-intervention"}>
                         <span className="fig-tree-chevron" aria-hidden="true" />
-                        <span>
-                          <span className="fig-tree-title">
+                        <span className="fig-tree-body">
+                          <span className="fig-tree-title" title={intervention?.title || undefined}>
                             {interventionId === "unattached"
                               ? "Contrats sans intervention identifiée"
                               : intervention?.title || "Intervention"}
                           </span>
-                          <span className="fig-tree-meta">
-                            {intervention ? interventionStatusLabel(intervention.status) : "Rattachement non identifié"}
-                            {bilanCount > 0
-                              ? ` · ${bilanCount} bilan${bilanCount === 1 ? "" : "s"}`
-                              : ""}
+                          <span className="fig-tree-meta-line">
+                            <span className="fig-tree-meta">
+                              {intervention ? interventionStatusLabel(intervention.status) : "Rattachement non identifié"}
+                              {bilanCount > 0
+                                ? ` · ${bilanCount} bilan${bilanCount === 1 ? "" : "s"}`
+                                : ""}
+                            </span>
+                            <span className="fig-tree-count">
+                              {visibleContractCount === contractCount
+                                ? `${contractCount} CONTRAT${contractCount === 1 ? "" : "S"}`
+                                : `${visibleContractCount} affiché${visibleContractCount === 1 ? "" : "s"} · ${contractCount}`}
+                            </span>
                           </span>
-                        </span>
-                        <span className="fig-tree-count">
-                          {contractCount} CONTRAT{contractCount === 1 ? "" : "S"}
                         </span>
                       </summary>
                     <ul className="fig-tree-branch">
@@ -982,11 +1007,15 @@ export function CursorRealizationSurface(props: {
                         }, {}),
                       ).map(([contractKey, versions]) => {
                         const ordered = [...versions].sort((a, b) => b.version - a.version);
-                        const current = ordered[0];
-                        const opened = ordered.some((c) => c.id === selectedContract?.id);
-                        const detailsOpen = contractOpen[contractKey] ?? opened;
+                        const head = logicalContractHead(
+                          rows.filter((contract) => contract.contractKey === contractKey),
+                          versions,
+                        );
+                        const current = head.current ?? ordered[0];
+                        const opened = versions.some((c) => c.id === selectedContract?.id);
+                        const detailsOpen = contractOpen[contractKey] === true;
                         return (
-                          <li key={contractKey}>
+                          <li key={contractKey} className="fig-tree-item">
                             <details
                               open={detailsOpen}
                               className={opened ? "fig-exec-contract is-current" : "fig-exec-contract"}
@@ -998,17 +1027,22 @@ export function CursorRealizationSurface(props: {
                                 );
                               }}
                             >
-                              <summary className={opened ? "fig-tree-row fig-tree-row-contract is-branch" : "fig-tree-row fig-tree-row-contract"}>
+                              <summary className="fig-tree-row fig-tree-row-contract">
                               <span className="fig-tree-chevron" aria-hidden="true" />
-                              <span>
+                              <span className="fig-tree-body">
                               <span className="fig-tree-title" title={current?.body.title || "Contrat"}>
                                 {current?.body.title || "Contrat"}
                               </span>
+                              <span className="fig-tree-meta-line">
                               <span className="fig-tree-meta">
-                                {ordered.length} version{ordered.length === 1 ? "" : "s"}
-                              </span>
+                                {head.visibleCount === head.totalCount
+                                  ? `${head.totalCount} version${head.totalCount === 1 ? "" : "s"}`
+                                  : `${head.visibleCount} affichée${head.visibleCount === 1 ? "" : "s"} · ${head.totalCount}`}
+                                {head.currentVisible ? "" : " · version courante masquée"}
                               </span>
                               <span className="fig-tree-status">{contractStatusLabel(current?.status)}</span>
+                              </span>
+                              </span>
                               </summary>
                               <ul className="fig-tree-branch">
                                 {ordered.map((c) => {
@@ -1018,45 +1052,68 @@ export function CursorRealizationSurface(props: {
                                   const linked = filteredAttempts.filter(
                                     (attempt) => attempt.plan.contractId === c.id,
                                   );
+                                  const attemptsOpen = versionOpen[c.id] !== false;
+                                  const tone = (status: string) => `is-${attemptTone(status)}`;
                                   return (
-                                    <li key={`c-${c.id}`}>
-                                      <button
-                                        type="button"
+                                    <li key={`c-${c.id}`} className="fig-tree-item">
+                                      <div
                                         className={
                                           selected
                                             ? "fig-tree-row fig-tree-row-version is-selected"
                                             : "fig-tree-row fig-tree-row-version"
                                         }
-                                        data-testid={`contract-select-${c.id}`}
-                                        data-historical={historical ? "1" : "0"}
-                                        disabled={busy}
-                                        title={c.body.title}
-                                        onClick={() => {
-                                          setSelectedContract(c);
-                                          setSelectedAttempt(null);
-                                          setInspecting(false);
-                                          setBilan(null);
-                                          setInstructionExpanded(false);
-                                        }}
                                       >
-                                        <span
-                                          className={
-                                            linked.length > 0
-                                              ? "fig-tree-chevron is-open"
-                                              : "fig-tree-chevron is-empty"
+                                        <button
+                                          type="button"
+                                          className="fig-tree-chevron-btn"
+                                          aria-expanded={linked.length > 0 ? attemptsOpen : undefined}
+                                          aria-label={attemptsOpen ? "Replier les tentatives" : "Déplier les tentatives"}
+                                          data-testid={`version-toggle-${c.id}`}
+                                          disabled={linked.length === 0}
+                                          onClick={() =>
+                                            setVersionOpen((prev) => ({
+                                              ...prev,
+                                              [c.id]: prev[c.id] === false,
+                                            }))
                                           }
-                                          aria-hidden="true"
-                                        />
-                                        <span className="fig-tree-title">
-                                          Version {c.version}
-                                          {historical ? " · historique" : " · actuelle"}
-                                        </span>
+                                        >
+                                          <span
+                                            className={
+                                              linked.length === 0
+                                                ? "fig-tree-chevron is-empty"
+                                                : attemptsOpen
+                                                  ? "fig-tree-chevron is-open"
+                                                  : "fig-tree-chevron"
+                                            }
+                                            aria-hidden="true"
+                                          />
+                                        </button>
+                                        <button
+                                          type="button"
+                                          className="fig-tree-select"
+                                          data-testid={`contract-select-${c.id}`}
+                                          data-historical={historical ? "1" : "0"}
+                                          disabled={busy}
+                                          title={c.body.title}
+                                          onClick={() => {
+                                            setSelectedContract(c);
+                                            setSelectedAttempt(null);
+                                            setInspection(false);
+                                            setBilan(null);
+                                            setInstructionExpanded(false);
+                                          }}
+                                        >
+                                          <span className="fig-tree-title">
+                                            Version {c.version}
+                                            {historical ? " · historique" : " · actuelle"}
+                                          </span>
+                                        </button>
                                         <span className="fig-tree-status">{contractStatusLabel(c.status)}</span>
-                                      </button>
-                                      {linked.length > 0 ? (
+                                      </div>
+                                      {linked.length > 0 && attemptsOpen ? (
                                         <ul className="fig-tree-branch">
                                           {linked.map((attempt) => (
-                                            <li key={attempt.attemptId}>
+                                            <li key={attempt.attemptId} className="fig-tree-item">
                                               <button
                                                 type="button"
                                                 className={
@@ -1065,25 +1122,20 @@ export function CursorRealizationSurface(props: {
                                                     : "fig-tree-row fig-tree-row-attempt"
                                                 }
                                                 data-testid={`attempt-row-${attempt.attemptId}`}
+                                                data-attempt-tone={attemptTone(attempt.status)}
                                                 onClick={() => {
                                                   setSelectedAttempt(attempt);
                                                   setSelectedContract(c);
-                                                  setInspecting(false);
+                                                  setInspection(false);
                                                 }}
                                               >
-                                                <span className="fig-tree-bullet" aria-hidden="true">•</span>
+                                                <span className={`fig-tree-bullet ${tone(attempt.status)}`} aria-hidden="true">•</span>
                                                 <span className="fig-tree-title">
                                                   {attempt.plan.effectProviderMode === "SCRIPTED"
                                                     ? "Simulation"
                                                     : "Réalisation"}
                                                 </span>
-                                                <span
-                                                  className={
-                                                    attempt.status === "COMPLETED"
-                                                      ? "fig-tree-status is-done"
-                                                      : "fig-tree-status"
-                                                  }
-                                                >
+                                                <span className={`fig-tree-status ${tone(attempt.status)}`}>
                                                   {attemptStatusLabel(attempt.status)}
                                                 </span>
                                               </button>
@@ -1113,26 +1165,11 @@ export function CursorRealizationSurface(props: {
           <section className="fig-exec-detail-panel" data-testid="execution-detail">
             {viewerModel && selectedContract && inspecting ? (
               <>
-                <div className="fig-exec-detail-head">
-                  {!selectedIsHistorical &&
-                  (selectedContract.status === "DRAFT" ||
-                    selectedContract.status === "NEEDS_REVISION") ? (
-                    <button
-                      type="button"
-                      className="btn secondary"
-                      data-testid={`contract-ready-${selectedContract.id}`}
-                      disabled={busy}
-                      onClick={() => void qualifyReady(selectedContract)}
-                    >
-                      Vérifier si le contrat est prêt
-                    </button>
-                  ) : null}
-                </div>
                 <ContractViewer
                   contract={viewerModel}
                   instructionExpanded={instructionExpanded}
                   onToggleInstruction={() => setInstructionExpanded((v) => !v)}
-                  onClose={() => setInspecting(false)}
+                  onClose={() => setInspection(false)}
                   onRequestExecute={
                     selectedExecutable
                       ? () => void prepareFromContract(selectedContract)
@@ -1211,7 +1248,7 @@ export function CursorRealizationSurface(props: {
                       className="btn"
                       data-testid="contract-consult"
                       onClick={() => {
-                        setInspecting(true);
+                        setInspection(true);
                         setInstructionExpanded(false);
                       }}
                     >

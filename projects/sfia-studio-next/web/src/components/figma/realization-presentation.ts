@@ -34,6 +34,33 @@ const INTERVENTION_STATUS: Record<string, string> = {
   CLOSED: "Close",
 };
 
+export function attemptTone(
+  status: string | null | undefined,
+): "done" | "refused" | "waiting" | "engaged" | "confirm" {
+  if (status === "COMPLETED") return "done";
+  if (status === "CANCELLED") return "refused";
+  if (status === "PREPARED" || status === "REQUIRES_REQUALIFICATION") return "waiting";
+  if (status === "AUTHORIZED" || status === "DISPATCHED") return "engaged";
+  return "confirm";
+}
+
+export function logicalContractHead<
+  T extends { version: number; status: string; body: { title: string } },
+>(all: T[], visible: T[]): {
+  current: T | undefined;
+  currentVisible: boolean;
+  visibleCount: number;
+  totalCount: number;
+} {
+  const current = [...all].sort((a, b) => b.version - a.version)[0];
+  return {
+    current,
+    currentVisible: !!current && visible.some((item) => item.version === current.version),
+    visibleCount: visible.length,
+    totalCount: all.length,
+  };
+}
+
 export function interventionStatusLabel(status: string | null | undefined): string {
   if (!status) return "État non indiqué";
   return INTERVENTION_STATUS[status] ?? "État à confirmer";

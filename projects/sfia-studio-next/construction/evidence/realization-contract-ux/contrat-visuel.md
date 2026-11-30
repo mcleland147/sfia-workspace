@@ -54,3 +54,22 @@ Géométrie relue le 30 novembre par le MCP Figma, coordonnées absolues dans la
 Source de composition : page 5 `700:38`, visionneuse document `701:363`, visionneuse Git `701:406`. Frames corrigées : 12.02 `1211:117`, 12.03 `1211:676`, 12.15 `1517:1173`, 12.16 `1517:1255`.
 
 12.15 masque Exécuter et affiche « Lecture seule ». 12.16 masque Exécuter et affiche « Non exécutable ». Le sas 12.03 est une carte x 595, y 370, largeur 490, hauteur 230, avec Non et Oui.
+
+## Hiérarchie interne — remédiation du 30 novembre 2026
+
+Source relue sur les frames natives, sans modification Figma. Arborescence 12.04 `1544:1148`, repli 12.04b `1544:1231`, consultation 12.05 `1211:424`. Les abscisses ci-dessous sont relatives à l'arbre, pas à la frame entière.
+
+| Niveau | Retrait | Typographie | Sélection |
+|---|---|---|---|
+| Intervention | titre vers x 64 | 18 px, semibold, interligne 24 | fond `#242c4b` si la sélection est dans la branche, sans barre |
+| Contrat | +36 px, titre vers x 100 | 14 px, medium, interligne 20 | aucun fond de sélection |
+| Version | +36 px, titre vers x 134 | 13 px, medium, interligne 19 | fond `#242c4b` et barre 3 px `#7477ed` seulement si cette version est l'objet sélectionné |
+| Tentative | +36 px, titre vers x 170 | 13 px compact | même traitement, seulement si la tentative est sélectionnée |
+
+Le compteur d'intervention est sur la ligne de métadonnées, en 11 px `#7477ed`. Il ne réserve pas une colonne sur toute la hauteur du titre. Les statuts de contrat, de version et de tentative sont sur la même ligne que leur métadonnée. Les guides sont `#2b3850` : un segment vertical qui s'arrête au dernier enfant, et un trait horizontal de rattachement. Le repli 12.04b ne montre que les interventions. Le contexte de sélection reste visible sans rouvrir la branche.
+
+Une tentative refusée n'utilise pas le vert de la réalisation terminée. Refus `#f0a8a8`, attente `#d7c07a`, réalisation engagée `#9eb6e8`, terminée `#6cdbba`, état à confirmer `#e0a36c`. Terminée ne signifie pas conforme.
+
+Le panneau 12.05 est composé de l'identification, du titre, du statut, puis des cartes Mandat et portée, Contrôles préalables et Tentatives. Les contrôles sont des lignes distinctes. La transmission intégrale vers Cursor est déclarée non établie. Les six volets de la visionneuse partagée portent les intitulés de la frame : Mission et résultats ; Périmètre et effets ; Exécuteur, capacités et autorité ; Limites, arrêt et réversibilité ; Vérifications, preuves et sources ; Identité, version et intégrité.
+
+L'en-tête d'inspection est « ESPACE PROJET / CONTRAT D'EXÉCUTION », titre « Contrat d'exécution ». Le retour aux interventions rétablit l'en-tête Exécution. Les largeurs contractées restent liste 553, détail 787, mandat 596, consultation 744, écart 18. La hauteur reste adaptative.

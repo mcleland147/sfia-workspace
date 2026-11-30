@@ -40,7 +40,7 @@
         "x": 284,
         "y": 236,
         "w": 1358,
-        "h": 730,
+        "h": 708,
         "fontSize": "16px",
         "color": "rgb(243, 245, 255)",
         "background": "rgba(0, 0, 0, 0)",
@@ -51,7 +51,7 @@
         "x": 284,
         "y": 236,
         "w": 553,
-        "h": 730,
+        "h": 708,
         "fontSize": "16px",
         "color": "rgb(243, 245, 255)",
         "background": "rgb(21, 29, 44)",
@@ -62,7 +62,7 @@
         "x": 855,
         "y": 236,
         "w": 787,
-        "h": 730,
+        "h": 708,
         "fontSize": "16px",
         "color": "rgb(243, 245, 255)",
         "background": "rgb(21, 29, 44)",
@@ -70,10 +70,10 @@
       },
       {
         "selector": ".fig-exec-contract",
-        "x": 306,
+        "x": 341,
         "y": 438,
-        "w": 510,
-        "h": 76,
+        "w": 475,
+        "h": 56,
         "fontSize": "16px",
         "color": "rgb(243, 245, 255)",
         "background": "rgba(0, 0, 0, 0)",
@@ -128,8 +128,8 @@
       "png": {
         "width": 1680,
         "height": 970,
-        "bytes": 169304,
-        "sha256": "106cd5df993efeaf00428918b6122965bf2b1173be6671120366c4209439bb64"
+        "bytes": 168645,
+        "sha256": "87b2a924e7a9c4d70b9933a204ba384527a5cceba0d8b6caf3515642c7f6210c"
       },
       "probe": {
         "innerWidth": 1680,
@@ -144,8 +144,8 @@
       "png": {
         "width": 1680,
         "height": 970,
-        "bytes": 163326,
-        "sha256": "163947dec29a612b1fa28f39188d65e7f56307cad83b07e30b1bdefbde9f0d35"
+        "bytes": 205605,
+        "sha256": "65ce8457004a7ae8f9304b8681d5cc202d4ea3b429c7a099cf128ac1288670a6"
       },
       "probe": {
         "innerWidth": 1680,
@@ -153,6 +153,149 @@
         "devicePixelRatio": 1,
         "visualScale": 1,
         "scrollY": 0
+      },
+      "indents": {
+        "intervention": 343,
+        "contract": 379,
+        "version": 415,
+        "attempt": 451
+      },
+      "styles": {
+        "branch": {
+          "x": 323,
+          "y": 438,
+          "w": 493,
+          "h": 56,
+          "margin": "0px 0px 0px 18px",
+          "padding": "0px 0px 0px 18px",
+          "display": "block",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "borderLeft": "0px solid rgb(229, 231, 235)",
+          "boxShadow": "none"
+        },
+        "item": {
+          "x": 305,
+          "y": 354,
+          "w": 511,
+          "h": 84,
+          "margin": "0px",
+          "padding": "0px",
+          "display": "block",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "borderLeft": "0px solid rgb(229, 231, 235)",
+          "boxShadow": "none"
+        },
+        "intervention": {
+          "x": 305,
+          "y": 354,
+          "w": 511,
+          "h": 84,
+          "margin": "0px",
+          "padding": "8px 12px 8px 8px",
+          "display": "grid",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "borderLeft": "0px none rgb(243, 245, 255)",
+          "boxShadow": "none"
+        },
+        "contract": {
+          "x": 341,
+          "y": 438,
+          "w": 475,
+          "h": 56,
+          "margin": "0px",
+          "padding": "8px 12px 8px 8px",
+          "display": "grid",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "borderLeft": "0px none rgb(243, 245, 255)",
+          "boxShadow": "none"
+        },
+        "version": {
+          "x": 377,
+          "y": 744,
+          "w": 439,
+          "h": 38,
+          "margin": "0px",
+          "padding": "8px 12px 8px 8px",
+          "display": "grid",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "background": "rgb(36, 44, 75)",
+          "borderLeft": "0px none rgb(243, 245, 255)",
+          "boxShadow": "rgb(116, 119, 237) 3px 0px 0px 0px inset"
+        },
+        "attempt": {
+          "x": 413,
+          "y": 782,
+          "w": 403,
+          "h": 36,
+          "margin": "0px",
+          "padding": "8px 12px 8px 8px",
+          "display": "grid",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "borderLeft": "0px none rgb(243, 245, 255)",
+          "boxShadow": "none"
+        },
+        "refusedBullet": {
+          "x": 421,
+          "y": 790,
+          "w": 22,
+          "h": 20,
+          "margin": "0px",
+          "padding": "0px",
+          "display": "block",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "lineHeight": "19.5px",
+          "color": "rgb(240, 168, 168)",
+          "background": "rgba(0, 0, 0, 0)",
+          "borderLeft": "0px solid rgb(229, 231, 235)",
+          "boxShadow": "none"
+        },
+        "doneBullet": {
+          "x": 421,
+          "y": 826,
+          "w": 22,
+          "h": 20,
+          "margin": "0px",
+          "padding": "0px",
+          "display": "block",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "lineHeight": "19.5px",
+          "color": "rgb(108, 219, 186)",
+          "background": "rgba(0, 0, 0, 0)",
+          "borderLeft": "0px solid rgb(229, 231, 235)",
+          "boxShadow": "none"
+        }
+      },
+      "filter": {
+        "parentStatus": "En préparation",
+        "parentMeta": "1 version",
+        "readyVisible": false,
+        "historicalVisible": true,
+        "executeCount": 0
       },
       "boxes": [
         {
@@ -218,9 +361,9 @@
         {
           "selector": "[data-testid=execution-situation]",
           "x": 876,
-          "y": 450,
+          "y": 517,
           "w": 745,
-          "h": 131,
+          "h": 129,
           "fontSize": "16px",
           "fontWeight": "400",
           "lineHeight": "24px",
@@ -229,10 +372,10 @@
         },
         {
           "selector": ".fig-exec-contract",
-          "x": 306,
+          "x": 341,
           "y": 438,
-          "w": 510,
-          "h": 111,
+          "w": 475,
+          "h": 56,
           "fontSize": "16px",
           "fontWeight": "400",
           "lineHeight": "24px",
@@ -266,9 +409,9 @@
         {
           "selector": "[data-testid=contract-consult]",
           "x": 891,
-          "y": 510,
+          "y": 577,
           "w": 179,
-          "h": 44,
+          "h": 42,
           "fontSize": "16px",
           "fontWeight": "600",
           "lineHeight": "24px",
@@ -278,12 +421,54 @@
       ]
     },
     {
+      "name": "12.04-version-collapsed",
+      "png": {
+        "width": 1680,
+        "height": 970,
+        "bytes": 200066,
+        "sha256": "4b7a826331c652999674f5a4c8b3cbf2040688b89900ec593b30abeb0613d2a9"
+      },
+      "probe": {
+        "innerWidth": 1680,
+        "innerHeight": 970,
+        "devicePixelRatio": 1,
+        "visualScale": 1,
+        "scrollY": 0
+      }
+    },
+    {
+      "name": "12.04-viewport-1200",
+      "png": {
+        "width": 1680,
+        "height": 1200,
+        "bytes": 207619,
+        "sha256": "f9f39dcf596491d7e8a9adf5d31f14cd2944dbb1205ec0063bf97a821bb77bc7"
+      },
+      "split": {
+        "h": 938,
+        "w": 1358
+      }
+    },
+    {
+      "name": "12.04-viewport-narrow",
+      "png": {
+        "width": 1280,
+        "height": 900,
+        "bytes": 202116,
+        "sha256": "fae85195197117031c7328939f6002c88bbfbb3e73148a6b6e005af75b060093"
+      },
+      "split": {
+        "h": 770,
+        "w": 958
+      }
+    },
+    {
       "name": "12.05-inspection",
       "png": {
         "width": 1680,
         "height": 970,
-        "bytes": 208193,
-        "sha256": "9dc389548f7a17a6a5ad7be5f6b9ffac79e6ad245a51fcc4818710df93e8cf2a"
+        "bytes": 240290,
+        "sha256": "d686b7b9d29f28263a66ce8571c0bf1ab095e0995253cfd20513aacc1e9282a8"
       },
       "probe": {
         "innerWidth": 1680,
@@ -292,13 +477,16 @@
         "visualScale": 1,
         "scrollY": 0
       },
+      "contractId": "tctr_172e5fec-dd50-40e6-92d3-460f8987313a",
+      "executeButtons": 0,
+      "heading": "Contrat d'exécution",
       "boxes": [
         {
           "selector": "[data-testid=execution-mandate]",
           "x": 284,
           "y": 236,
           "w": 596,
-          "h": 905,
+          "h": 978,
           "fontSize": "16px",
           "fontWeight": "400",
           "lineHeight": "24px",
@@ -310,7 +498,7 @@
           "x": 898,
           "y": 236,
           "w": 744,
-          "h": 905,
+          "h": 978,
           "fontSize": "16px",
           "fontWeight": "400",
           "lineHeight": "24px",
@@ -320,9 +508,9 @@
         {
           "selector": "[data-testid=contract-viewer]",
           "x": 919,
-          "y": 305,
+          "y": 257,
           "w": 702,
-          "h": 863,
+          "h": 936,
           "fontSize": "16px",
           "fontWeight": "400",
           "lineHeight": "24px",
@@ -332,9 +520,9 @@
         {
           "selector": "[data-testid=contract-engagements]",
           "x": 940,
-          "y": 433,
+          "y": 473,
           "w": 660,
-          "h": 205,
+          "h": 238,
           "fontSize": "16px",
           "fontWeight": "400",
           "lineHeight": "24px",
@@ -344,7 +532,7 @@
         {
           "selector": "[data-testid=contract-volets]",
           "x": 940,
-          "y": 678,
+          "y": 751,
           "w": 660,
           "h": 235,
           "fontSize": "16px",
@@ -360,8 +548,8 @@
       "png": {
         "width": 1680,
         "height": 970,
-        "bytes": 231755,
-        "sha256": "7451b90aa907a7969679b966b9ed8b16cba832cbec406ea739961db56e19ee93"
+        "bytes": 255934,
+        "sha256": "48e633c2c534bf57270d7da7f136c6fe2c78c13b00f3e268a1fb8570a1b397eb"
       },
       "probe": {
         "innerWidth": 1680,
@@ -374,7 +562,7 @@
         {
           "selector": "[data-testid=contract-instruction]",
           "x": 940,
-          "y": 433,
+          "y": 324,
           "w": 660,
           "h": 520,
           "fontSize": "16px",
@@ -386,7 +574,7 @@
         {
           "selector": "[data-testid=contract-instruction-full]",
           "x": 953,
-          "y": 466,
+          "y": 357,
           "w": 634,
           "h": 445,
           "fontSize": "16px",
@@ -398,12 +586,16 @@
       ]
     },
     {
+      "name": "attempt-situation",
+      "text": "Réalisation refusée. Aucune réalisation n'a été lancée."
+    },
+    {
       "name": "12.15-execution-historical",
       "png": {
         "width": 1680,
         "height": 970,
-        "bytes": 228875,
-        "sha256": "d87dcca463ac198c9817fce3efc3e12a5d0f77a66c8af2730cbbf789a53fa92e"
+        "bytes": 237035,
+        "sha256": "8a5d772f751d69caf587b2c93a636f361daca50700e21dfd4d1cc08ea601b708"
       },
       "probe": {
         "innerWidth": 1680,
@@ -421,8 +613,8 @@
       "png": {
         "width": 1680,
         "height": 970,
-        "bytes": 208193,
-        "sha256": "9dc389548f7a17a6a5ad7be5f6b9ffac79e6ad245a51fcc4818710df93e8cf2a"
+        "bytes": 213153,
+        "sha256": "2f41950fec85829b2eacecdcc187a31ceff1b94a8d84599c8864715f6b700a29"
       },
       "probe": {
         "innerWidth": 1680,
@@ -475,8 +667,8 @@
       "png": {
         "width": 1680,
         "height": 970,
-        "bytes": 271021,
-        "sha256": "30ffe48023dc263ec61ff149fcbbdac5e1b3f67e0f64aa57c20731f6818cf585"
+        "bytes": 270978,
+        "sha256": "0df94430ff335e09d902f05ff07c51a8415a1d76a3756b725549f1ddff4b0c69"
       },
       "probe": {
         "innerWidth": 1680,
@@ -567,8 +759,8 @@
       "png": {
         "width": 1680,
         "height": 970,
-        "bytes": 261471,
-        "sha256": "978ea63fa8487f0fe973d6ea522ce04e8bb2d31070647a75082d5c51fdb82ccd"
+        "bytes": 261379,
+        "sha256": "47cdcbf27e462c048deffeb398747fabb0d5b5b8db1d37d1d2d9baecd076b8ed"
       },
       "probe": {
         "innerWidth": 1680,
@@ -586,8 +778,8 @@
       "png": {
         "width": 1680,
         "height": 970,
-        "bytes": 258229,
-        "sha256": "a6c3ca442d80fa088cc7d900e01323f796dd17baeb37c7b49113ef4c5c538fbc"
+        "bytes": 258143,
+        "sha256": "e6ac11f068cca3187f3af1f3e16810bd2e18c1a4313661ace437a24326dab1b9"
       },
       "probe": {
         "innerWidth": 1680,
@@ -605,8 +797,8 @@
       "png": {
         "width": 1680,
         "height": 970,
-        "bytes": 261133,
-        "sha256": "a369853fefe7696cd7f455509841da99af91ada5fd9f62358972386093aca2da"
+        "bytes": 261494,
+        "sha256": "4d522fc2a25684da1f59759d218aef250cae1eaf81381e9c48c6859237689a9f"
       },
       "probe": {
         "innerWidth": 1680,

@@ -146,13 +146,83 @@ async function main() {
     await openBranches.nth(index).click();
   }
   await shot("12.04b-collapsed");
-  const firstIntervention = page.locator("[data-testid^=intervention-] > summary").first();
-  await firstIntervention.click();
-  await page.locator(".fig-exec-contract").first().waitFor({ timeout: 15_000 });
-  const firstContract = page.locator(".fig-exec-contract > summary").first();
-  await firstContract.click();
-  await page.locator(".fig-tree-row-version").first().click();
+  const listedEarly = await page.request.get(`/api/projects/${PROJECT}/realization/contracts`);
+  const earlyBody = await listedEarly.json();
+  const readyEarly = (earlyBody.contracts ?? []).find((contract) => contract.status === "READY");
+  const versionTarget = readyEarly
+    ? page.getByTestId(`contract-select-${readyEarly.id}`)
+    : page.locator(".fig-tree-row-version").first();
+  if (!(await versionTarget.isVisible().catch(() => false))) {
+    await versionTarget.locator("xpath=ancestor::details[contains(@class,'fig-exec-intervention')]").locator("> summary").click();
+    await versionTarget.locator("xpath=ancestor::details[contains(@class,'fig-exec-contract')]").locator("summary").click();
+  }
+  await versionTarget.click();
+  await page.locator(".fig-tree-row-attempt").first().waitFor({ timeout: 10_000 }).catch(() => undefined);
   await shot("12.04-execution");
+  shots[shots.length - 1].indents = await page.evaluate(() => {
+    const x = (selector) => {
+      const el = document.querySelector(selector);
+      return el ? Math.round(el.getBoundingClientRect().x) : null;
+    };
+    return {
+      intervention: x(".fig-tree-row-intervention .fig-tree-title"),
+      contract: x(".fig-tree-row-contract .fig-tree-title"),
+      version: x(".fig-tree-row-version .fig-tree-title"),
+      attempt: x(".fig-tree-row-attempt .fig-tree-title"),
+    };
+  });
+  shots[shots.length - 1].styles = await page.evaluate(() => {
+    const pick = (selector) => {
+      const el = document.querySelector(selector);
+      if (!el) return null;
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return {
+        x: Math.round(r.x),
+        y: Math.round(r.y),
+        w: Math.round(r.width),
+        h: Math.round(r.height),
+        margin: s.margin,
+        padding: s.padding,
+        display: s.display,
+        fontSize: s.fontSize,
+        fontWeight: s.fontWeight,
+        lineHeight: s.lineHeight,
+        color: s.color,
+        background: s.backgroundColor,
+        borderLeft: `${s.borderLeftWidth} ${s.borderLeftStyle} ${s.borderLeftColor}`,
+        boxShadow: s.boxShadow,
+      };
+    };
+    return {
+      branch: pick("ul.fig-tree-branch"),
+      item: pick("li.fig-tree-item"),
+      intervention: pick(".fig-tree-row-intervention"),
+      contract: pick(".fig-tree-row-contract"),
+      version: pick(".fig-tree-row-version.is-selected"),
+      attempt: pick(".fig-tree-row-attempt"),
+      refusedBullet: pick("[data-attempt-tone=refused] .fig-tree-bullet"),
+      doneBullet: pick("[data-attempt-tone=done] .fig-tree-bullet"),
+    };
+  });
+  if (readyEarly) {
+    await page.getByTestId("execution-status-filter").selectOption("draft");
+    const filter = await page.evaluate((readyId) => {
+      const status = document.querySelector(".fig-tree-row-contract .fig-tree-status")?.textContent ?? "";
+      const meta = document.querySelector(".fig-tree-row-contract .fig-tree-meta")?.textContent ?? "";
+      const ready = document.querySelector(`[data-testid="contract-select-${readyId}"]`);
+      const historical = document.querySelector("[data-historical='1']");
+      return {
+        parentStatus: status.trim(),
+        parentMeta: meta.replace(/\s+/g, " ").trim(),
+        readyVisible: Boolean(ready && ready.getClientRects().length),
+        historicalVisible: Boolean(historical && historical.getClientRects().length),
+        executeCount: document.querySelectorAll("[data-testid=contract-request-execute]").length,
+      };
+    }, readyEarly.id);
+    shots[shots.length - 1].filter = filter;
+    await page.getByTestId("execution-status-filter").selectOption("all");
+  }
   shots[shots.length - 1].boxes = await boxes([
     "[data-testid=studio-rail]",
     "[data-testid=project-space-header]",
@@ -165,12 +235,52 @@ async function main() {
     "[data-testid=project-surface-title]",
     "[data-testid=contract-consult]",
   ]);
+  const versionToggle = page.locator("details[open] [data-testid^=version-toggle-]:not([disabled])").first();
+  if (await versionToggle.isVisible().catch(() => false)) {
+    await versionToggle.click();
+    await page.locator("[data-testid^=attempt-row-]").first().waitFor({ state: "hidden", timeout: 5_000 }).catch(() => {});
+    await shot("12.04-version-collapsed");
+    await versionToggle.click();
+    await page.locator("[data-testid^=attempt-row-]").first().waitFor({ timeout: 5_000 });
+  }
+  for (const viewport of [
+    { name: "12.04-viewport-1200", width: 1680, height: 1200 },
+    { name: "12.04-viewport-narrow", width: 1280, height: 900 },
+  ]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const file = path.join(OUT, `${viewport.name}.png`);
+    await page.screenshot({ path: file, fullPage: false, animations: "disabled" });
+    const size = pngSize(file);
+    const hash = createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+    const split = await page.locator("[data-testid=execution-split]").evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      return { h: Math.round(rect.height), w: Math.round(rect.width) };
+    });
+    shots.push({ name: viewport.name, png: { ...size, sha256: hash }, split });
+  }
+  await page.setViewportSize({ width: 1680, height: 970 });
+  const listed = await page.request.get(`/api/projects/${PROJECT}/realization/contracts`);
+  const listedBody = await listed.json();
+  const readyContract = (listedBody.contracts ?? []).find((contract) => contract.status === "READY");
+  if (readyContract) {
+    const readySelect = page.getByTestId(`contract-select-${readyContract.id}`);
+    if (!(await readySelect.isVisible().catch(() => false))) {
+      await readySelect.locator("xpath=ancestor::details[contains(@class,'fig-exec-intervention')]").locator("> summary").click();
+      await readySelect.locator("xpath=ancestor::details[contains(@class,'fig-exec-contract')]").locator("summary").click();
+    }
+    await readySelect.click();
+  }
   const consult = page.getByTestId("contract-consult");
   if (await consult.isVisible().catch(() => false)) {
     await consult.click();
     await page.getByTestId("contract-viewer").waitFor({ timeout: 10_000 });
     await page.getByTestId("execution-mandate").waitFor({ timeout: 10_000 });
+    await page.getByRole("heading", { name: "Contrat d'exécution" }).waitFor({ timeout: 10_000 });
     await shot("12.05-inspection");
+    shots[shots.length - 1].contractId = readyContract?.id ?? null;
+    shots[shots.length - 1].executeButtons = await page.getByTestId("contract-request-execute").count();
+    shots[shots.length - 1].heading = await page.getByTestId("project-surface-title").innerText();
     shots[shots.length - 1].boxes = await boxes([
       "[data-testid=execution-mandate]",
       "[data-testid=execution-detail]",
@@ -196,7 +306,7 @@ async function main() {
     await attempt.click();
     await page.locator("[data-situation=attempt]").waitFor({ timeout: 5_000 });
     const attemptText = await page.locator("[data-situation=attempt] .fig-cv-meta").innerText();
-    await attempt.locator("xpath=ancestor::li[2]/button").click();
+    await attempt.locator("xpath=ancestor::li[contains(@class,'fig-tree-item')][2]").locator("[data-testid^=contract-select-]").click();
     await page.locator("[data-situation=contract]").waitFor({ timeout: 5_000 });
     shots.push({ name: "attempt-situation", text: attemptText });
   }

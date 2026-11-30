@@ -57,3 +57,32 @@ Le titre d'intervention est en 18 px. Le compteur est distinct. La branche qui c
 Une référence documentaire valide du fil, « Besoin du prototype local », ouvre la visionneuse D4 existante à 974,96,668×858. Aucun partage documentaire nouveau n'a été ajouté.
 
 12.04, 12.05 et 12.14 conservent les rectangles d'Exécution déjà tenus à 0 CSS px sur le même build. Le stage documentaire, après un clic sur une référence de document qui n'a pas ouvert la visionneuse, reste la composition normale : conversation 284,231,965×614 et colonne 1274,96,368×858. Le partage 50/50 du contrat n'a pas été appliqué à cette surface.
+
+## 30 novembre 2026 — remédiation de la hiérarchie
+
+Build servi `gKVLspt-u15WzQipMJ_03`, 127.0.0.1:3100, Playwright 1680×970, DPR 1, polices chargées. Le build précédent `PTZG014MB6NHFen9nYJGL` a servi de mesure avant correction.
+
+Avant correction, les titres d'intervention, de contrat et de version étaient à x 343, 344 et 345. La branche calculée avait marge 0, padding 0 et `display: flex`. Les règles génériques `.fig-cursor-realization ul` et `li` annulaient le retrait.
+
+Après correction, la même branche calcule `display: block`, marge gauche 18 px et padding gauche 18 px. Les titres sont à x 343, 379, 415 et 451. Les écarts sont 36, 36 et 36 CSS px, soit le retrait contracté de la frame. La version sélectionnée a le fond `rgb(36, 44, 75)` et la barre interne `rgb(116, 119, 237)`. La ligne de contrat mesurée n'a pas ce fond. La puce d'une tentative refusée est `rgb(240, 168, 168)`. La puce d'une réalisation terminée reste `rgb(108, 219, 186)`.
+
+Le repli d'une version masque ses tentatives et conserve la version historique voisine. Le filtre « En préparation » sur le contrat `rctr_cgw_ed1bea13` laisse le parent au statut « Prêt à réaliser », avec le texte « 1 affichée · 2 · version courante masquée ». La seule version visible est « Version 1 · historique ». Aucun Exécuter n'apparaît.
+
+Les largeurs à 1680×970 restent liste 553, détail 787, écart 18, mandat 596. À 1680×1200 le partage mesure 1358×938. À 1280×900 il mesure 958×770. La hauteur 688 n'est pas revenue.
+
+| Région | Figma | Runtime | Delta | Verdict |
+|---|---|---|---|---|
+| Largeurs 12.04 | 553 / 787 / écart 18 | 553 / 787 / écart 18 | 0 | tenu |
+| Retraits de titres | +36 px par niveau | 343, 379, 415, 451 | 36 px par niveau | tenu |
+| Sélection | contexte sur l'intervention, barre sur l'objet | fond seulement sur l'intervention ouverte qui contient la sélection ; barre sur la version | 0 de rôle | tenu |
+| Repli 12.04b | interventions fermées | deux interventions fermées, contexte conservé | 0 | tenu |
+| Chevron de version | replie les tentatives | tentatives absentes après repli | 0 | tenu |
+| Tentative refusée | pas le signal de succès | `#f0a8a8`, distinct du vert | 0 | tenu |
+| Mandat 12.05 | cartes et lignes de contrôle | trois cartes, quatre lignes, transmission non établie | composition tenue | tenu |
+| En-tête d'inspection | Contrat d'exécution | kicker et titre lus sur la capture | 0 | tenu |
+| Sas 12.03 | 595,370,490×230 | 595,370,490×230 | 0 | tenu |
+| Travail 12.02 | conversation 284,231,668×614 ; visionneuse 974,96,668×858 ; compositeur 284,869 | 284,231,668×614 ; 974,96,668×858 ; 284,870 | 1 CSS px en y, déjà connu | tenu |
+
+Les titres métier longs occupent plusieurs lignes. Ils ne sont pas comparés à la largeur d'un titre court de maquette. Le titre canonique reste dans l'attribut `title` et dans le texte affiché. Aucun titre court n'a été persisté.
+
+La version READY `tctr_172e5fec` a déjà une tentative terminée. Exécuter n'est donc pas proposé. Ce n'est pas un oubli de bouton : la condition d'éligibilité existante est conservée. Le brouillon `tctr_16b0007e` est un autre état, « Non exécutable », sans Exécuter. L'historique `tctr_8d9ab023` reste « Lecture seule ».

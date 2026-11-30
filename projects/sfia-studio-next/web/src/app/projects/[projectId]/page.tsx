@@ -331,6 +331,7 @@ export default function ProjectPage() {
     attemptIds: string[];
   }>({ ready: false, repositoryIds: [], attemptIds: [] });
   const [surface, setSurface] = useState<Surface>(() => parseSurface(searchParams.get("surface")) ?? "travail");
+  const [executionInspecting, setExecutionInspecting] = useState(false);
   const [draft, setDraft] = useState("");
   /** Figma 12.09 — durable retirable D8 dossier ref (survives draft edits). */
   const [dossierAttachment, setDossierAttachment] =
@@ -3703,6 +3704,15 @@ export default function ProjectPage() {
       travailLayout={travailLayout}
       documentHero={documentHero}
       travailHero={travailHero}
+      executionHero={
+        surface === "execution" && executionInspecting
+          ? {
+              kicker: "ESPACE PROJET  /  CONTRAT D'EXÉCUTION",
+              title: "Contrat d'exécution",
+              sub: "Une version inspectable et son instruction. La transmission intégrale vers Cursor n'est pas encore établie.",
+            }
+          : null
+      }
     >
       <PersonalSpaceOpenSignal
         spaceType="project"
@@ -4319,6 +4329,7 @@ export default function ProjectPage() {
             projectName={projectName}
             mode="execution"
             focusContractId={executionContractId}
+            onInspectionChange={setExecutionInspecting}
             onDiscussWithNora={(att) => {
               setDossierAttachment(att);
               // Keep composer free for the Pilote's next ask — dossier is a chip (12.09).

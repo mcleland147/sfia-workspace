@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   attemptStatusLabel,
   contractStatusLabel,
+  attemptTone,
   currentVersionsByKey,
   interventionStatusLabel,
+  logicalContractHead,
   pilotRealizationMessage,
   presentPilotProse,
 } from "@/components/figma/realization-presentation";
@@ -51,5 +53,23 @@ describe("realization presentation", () => {
     expect(interventionStatusLabel("OPEN")).toBe("Ouverte");
     expect(interventionStatusLabel("CLOSED")).toBe("Close");
     expect(interventionStatusLabel("INTERNAL")).toBe("État à confirmer");
+  });
+
+  it("does not present a filtered historical version as the current contract", () => {
+    const head = logicalContractHead(
+      [
+        { version: 2, status: "READY", body: { title: "Version courante" } },
+        { version: 1, status: "DRAFT", body: { title: "Version conservée" } },
+      ],
+      [{ version: 1, status: "DRAFT", body: { title: "Version conservée" } }],
+    );
+    expect(head.current?.status).toBe("READY");
+    expect(head.current?.body.title).toBe("Version courante");
+    expect(head.currentVisible).toBe(false);
+    expect(head.totalCount).toBe(2);
+    expect(head.visibleCount).toBe(1);
+    expect(attemptTone("CANCELLED")).toBe("refused");
+    expect(attemptTone("COMPLETED")).toBe("done");
+    expect(attemptTone("CANCELLED")).not.toBe("done");
   });
 });

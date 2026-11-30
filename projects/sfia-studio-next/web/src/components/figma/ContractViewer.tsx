@@ -60,12 +60,12 @@ const VOLET_META: Array<{
   key: keyof ContractViewerModel["volets"];
   label: string;
 }> = [
-  { key: "mission", label: "1 · Mission et résultat attendu" },
-  { key: "perimeter", label: "2 · Périmètre et exclusions" },
-  { key: "capabilitiesAuthority", label: "3 · Outils, capacités et permissions" },
-  { key: "stopConditions", label: "4 · Conditions d'arrêt et limites" },
-  { key: "proofsSources", label: "5 · Critères, preuves et dépôt" },
-  { key: "integrity", label: "6 · Version et filiation" },
+  { key: "mission", label: "1 · Mission et résultats" },
+  { key: "perimeter", label: "2 · Périmètre et effets" },
+  { key: "capabilitiesAuthority", label: "3 · Exécuteur, capacités et autorité" },
+  { key: "stopConditions", label: "4 · Limites, arrêt et réversibilité" },
+  { key: "proofsSources", label: "5 · Vérifications, preuves et sources" },
+  { key: "integrity", label: "6 · Identité, version et intégrité" },
 ];
 
 function Lines(props: { title: string; items: string[] | undefined; empty: string; testId: string }) {
@@ -153,7 +153,7 @@ export function ContractViewer(props: {
       </header>
 
       {props.transmissionNote ? (
-        <p className="fig-cv-meta" data-testid="contract-transmission-note">
+        <p className="fig-cv-meta fig-cv-transmission" data-testid="contract-transmission-note">
           {props.transmissionNote}
         </p>
       ) : null}

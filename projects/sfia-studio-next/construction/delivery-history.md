@@ -5958,3 +5958,14 @@ Cette synchronisation ne modifie ni code ni RECETTE/STABLE, ne clôt pas les ré
 - **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
 - **Statut** : SHA consigné dans le Review Pack · NOT ACCEPTED · lot 2 non engagé — NOT ADOPTED
 
+## DELIV-2026-11-30-ML5-CYCLE3-EXECUTION-UX-REMEDIATION
+
+- **Date** : 2026-11-30
+- **Cycle** : 08 Delivery / Standard · lot 1 · correctif UX
+- **Base** : `36f0ec15a53d1267d294ea384e60b181b10c7a14`
+- **Nature** : retraits réels de l'arborescence, sélection limitée à l'objet choisi, repli des tentatives, mandat composé en cartes, en-tête de consultation, signal distinct d'une tentative refusée. La version courante affichée par un contrat est calculée sur toutes ses versions, pas sur le seul sous-ensemble filtré.
+- **Schéma** : 031 inchangé · aucune migration
+- **Build DEV** : `gKVLspt-u15WzQipMJ_03` · 127.0.0.1:3100 · SCRIPTED
+- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
+- **Statut** : SHA consigné dans le Review Pack · LOT 1 NOT ACCEPTED · LOT 2 NOT STARTED — NOT ADOPTED
+
