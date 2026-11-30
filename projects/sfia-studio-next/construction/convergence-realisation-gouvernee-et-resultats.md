@@ -4,19 +4,20 @@
 
 | Champ | Valeur |
 |---|---|
-| Date | 29 novembre 2026 |
-| Version | v0.5 |
+| Date | 30 novembre 2026 (conception initiale : 29 novembre) |
+| Version | v0.6 |
 | Nature | Cadrage opérationnel de convergence et trajectoire de construction |
-| Statut | DOCUMENTED / CANDIDATE — étapes 1 à 5 de conception du lot 1 validées en contenu par Morris ; construction non engagée |
+| Statut | DOCUMENTED / CANDIDATE — lot 1 construit en DEV avec réserves, convergence UX validée par Morris ; lot 2 ouvert en conception, GO de construction distinct requis |
 | Jalon | R5 — ML5 — Livraison 2 |
 | Autorité | Morris |
 | Main observé | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
-| Candidat produit inspecté | `61976b98be2dfdfb92e9639e2fb10c51caa3276f` |
+| Candidat produit inspecté | `61976b98be2dfdfb92e9639e2fb10c51caa3276f` (cadrage initial) ; `50247ab226ec7c9eb894cbc2dee89409e6cd251b` (sortie DEV lot 1) |
 | Base documentaire initiale | `e2a17b566fd3920ef8b2af75db652bbf3f7e1efe` |
 | Base de consolidation v0.2 | `198dfadbd840b24facaa2e2feb0ead044c520c41` — branche `docs/next-openai-studio-convergence-20261126` |
 | Base de consolidation v0.3 | `58a7a1903f5bc472ef95fb2d84c7db7e59cf82ff` — même branche documentaire |
 | Base de consolidation v0.4 | `bd5420ef65dbc4bf53421f16fa6d9df2a2158dd7` — même branche documentaire |
 | Base de consolidation v0.5 | `4846e511b22989071ec37edf512fb85cfc1376e2` — même branche documentaire |
+| Base de consolidation v0.6 | `7e59f3271b40cc17f84d455d4ff49849f11d6773` — même branche documentaire |
 | Environnement local | NON OBSERVÉ |
 | Versioning produit | NO RELEASE — STABLE NOT AVAILABLE — NOT ADOPTED |
 
@@ -29,6 +30,8 @@ Il constitue une proposition de convergence opérationnelle. Il ne remplace pas 
 **Consolidation v0.3 — 29 novembre 2026.** Après présentation de l'étape 3 et publication de v0.2, Morris donne son GO pour la validation et la consolidation documentaire de l'étape 3 (contrat intégral), sous le même mandat borné au présent fichier. À la consolidation v0.3, les étapes 4 et 5 restaient à valider. Le format physique de transmission, le modèle de persistance et les mécanismes détaillés restent à instruire ; aucun GO technique.
 
 ---
+
+**Consolidation v0.6 — 30 novembre 2026.** Morris valide le rendu DEV final du lot 1 et autorise le passage à la conception du lot 2. Il confirme que l'administration de Cursor lui appartient (configuration, MCP, authentification, accès et droits Git, modèles et outillage). Studio automatise les échanges et gouverne la réalisation ; il ne devient pas un administrateur de Cursor. Morris valide les quatre axes de conception du lot 2 (§5.9) et autorise explicitement la mise à jour de ce document et du suivi ML5 sur la branche documentaire existante. Cette consolidation D2 en contenu validé ne vaut ni acceptation intégrale du lot 1, ni GO de construction lot 2, ni effet LIVE, ni modification du runtime, ni PR, merge, CI ou promotion.
 
 ## 1. Contexte et justification
 
@@ -451,8 +454,10 @@ L'intégrité du contrat, celle de l'instruction et celle du contenu effectiveme
 |---|---|
 | Nora | Prépare et explique la mission ; aucune exécution technique autonome |
 | Studio | Vérifie l'autorité, prépare la tentative, transmet le contrat, conserve et réconcilie les observations |
-| Cursor | Exécute les travaux autorisés, gère ses actions techniques et produit ses retours |
-| Pilote | Autorise la réalisation, demande éventuellement STOP et arbitre les changements de portée |
+| Cursor | Exécute les travaux autorisés en mobilisant son environnement configuré, gère ses actions techniques, signale les blocages et produit ses retours |
+| Pilote | Autorise la réalisation, demande éventuellement STOP, arbitre les changements de portée et administre Cursor hors Studio (installation, configuration, MCP, authentification, accès Git, modèles et outils) |
+
+**Arbitrage Morris du 30 novembre :** la cible est de supprimer les copier-coller entre le contrat Studio et Cursor, puis entre le rapport Cursor et Studio, sans automatiser l'administration de Cursor. Le Pilote conserve la responsabilité de la disponibilité et de la configuration de son environnement Cursor. Studio ne doit pas introduire de manipulations manuelles supplémentaires dans le parcours nominal d'exécution ou de retour.
 
 Une même tentative doit conserver son identité pendant les différentes phases d'exécution.
 
@@ -514,7 +519,9 @@ Les missions sans Git ne doivent pas être forcées dans un parcours de publicat
 
 Le mandat Git doit être effectivement renseigné et opposable lorsque nécessaire. L'initialisation actuelle de `gitScope` à `null` dans le bridge doit être instruite dans ce contexte.
 
-Les droits techniques, le confinement du workspace et les MCP nécessaires doivent être vérifiés avant les effets concernés.
+**Frontière d'administration validée le 30 novembre 2026 :** les droits techniques et l'accès aux dépôts dans Cursor, la configuration, l'authentification et la disponibilité des MCP (dont Figma) sont administrés et vérifiés par le Pilote hors Studio. Les besoins de la mission restent exprimés dans le contrat ; Cursor utilise les capacités de son environnement et remonte les blocages observés. Aucun inventaire MCP, contrôle supplémentaire de disponibilité/authentification/invocabilité MCP, attribution de droits Git Cursor, gestion de credentials ou interface d'administration Cursor n'est à construire dans Studio. Le raccordement du contrôle MCP historique sera instruit dans le lot 2, sans le traiter comme une nouvelle autorité ni neutraliser silencieusement les protections applicatives.
+
+Studio conserve ses propres contrôles : décision D6 applicable, identité/version/empreinte, qualification, mode autorisé et effectif, unicité de tentative, périmètre du mandat et limites du workspace relevant de sa frontière d'exécution. Un cwd n'est pas à lui seul un confinement opposable ; les garanties et limites réelles du SDK doivent être qualifiées avant LIVE, sans prétendre administrer l'outil. Les faits Git accessibles restent vérifiés indépendamment par Studio/D9 dans le périmètre applicable, distinctement des droits accordés à Cursor par le Pilote.
 
 La réserve AtelierFlux relative aux effets Git non conformes au mandat doit être examinée pour déterminer son impact sur cette capacité. Elle ne permet pas de présumer une cause commune entre publication documentaire Studio et réalisation Cursor.
 
@@ -527,10 +534,24 @@ La réserve AtelierFlux relative aux effets Git non conformes au mandat doit êt
 - Supervision intelligible et cohérente entre les surfaces.
 - Reconnexion et réconciliation sans relance injustifiée.
 - STOP qualifié selon les faits observés.
-- Git et MCP exercés uniquement selon le périmètre applicable.
+- Git et MCP mobilisés par Cursor dans le périmètre autorisé, environnement administré par le Pilote ; blocages et limites restitués sans inventer une disponibilité ni une permission.
+- Retour technique de la tentative et rapport disponible transmis automatiquement à Studio, sans copier-coller ; collecte probante et qualification approfondie au lot 3.
 - Préparation, exécution et résultat clairement séparés.
 
 Référentiel : CA-04 à CA-06, CA-09, CA-10, T-02 à T-06, T-08 et exigences associées.
+
+---
+
+### 5.9. Axes de conception détaillée — arbitrage Morris du 30 novembre
+
+| Axe | Question de conception et résultat attendu |
+|---|---|
+| 1 — Transmission | Transmettre le contrat intégral exact, déterministement, sans régénération ni second contrat ; confronter les empreintes contrat/instruction/transmission et préserver la corrélation. |
+| 2 — Lancement | Après décision applicable, déclencher automatiquement Cursor sur la tentative exacte ; mode, identité, workspace et autorité applicative cohérents ; aucun copier-coller ni nouvel acte implicite. |
+| 3 — Supervision | Restituer les observations SDK réellement disponibles, suivre sans navigateur, distinguer demande/ACK/activité/terminal, gérer STOP, état inconnu et réconciliation sans renvoi aveugle. |
+| 4 — Fin de réalisation | Récupérer automatiquement le retour technique et le rapport disponible, liés à la tentative/version exacte ; fournir la frontière exploitable par la collecte et qualification du lot 3. |
+
+Ces axes sont validés en orientation, pas quatre cycles imposés ni une spécification technique exhaustive. Le nombre de cycles dépend des risques et dépendances. Les propriétaires existants D6/D7 et l'adaptateur SDK sont à capitaliser ; format de transmission, cycle de vie SDK 1.4.2 (version lockfile au candidat de sortie), confinement effectif, concurrence et frontières de restitution restent à instruire. Administration Cursor hors périmètre. Qualification déterministe puis LIVE sous GO spécifique ; aucun GO de build ou LIVE donné par cette consolidation. Lot 3 reste propriétaire du dossier et de D8/D9 ; lot 4 reste propriétaire du retour cognitif.
 
 ---
 
@@ -776,6 +797,12 @@ Les cinq axes de conception ne sont pas cinq cycles de construction. Morris dema
 
 Chaque cycle part du HEAD DEV publié et relu du précédent, sans merger silencieusement la branche documentaire. Si l'état local diverge, STOP ou régularisation explicitement autorisée. Un seul intégrateur Cursor ; ChatGPT revoit, Morris décide du passage suivant. Les profils SFIA sont qualifiés dans chaque contrat (Standard par défaut ; Critical soumis à justification/validation pour risque de migration, intégrité, autorité ou sécurité). Un cycle peut être BLOCKED/PARTIAL sans prétendre au résultat du lot ; correction ciblée selon revue et gate.
 
+### 9.2.2. Checkpoint de sortie DEV du lot 1 — 30 novembre 2026
+
+Les trois cycles du lot 1 ont été construits sur la branche `sfia/next-ml5-integrated-delivery-20261123`. La convergence UX du cycle 3, après compléments de correction et de finition, est validée par Morris après inspection DEV. Candidat final `50247ab226ec7c9eb894cbc2dee89409e6cd251b`, tree `a32bb6b36ea3d9b1a58c84699ad5e6095cd83862`, [handoff `c054dd63`](https://github.com/mcleland147/sfia-workspace/blob/c054dd634da9e391ca5a36c929d788c7a25622c3/sfia-review-handoff/latest-chatgpt-review.md). 66 tests PASS rapportés (30 unitaires, 36 PG), aucun run CI distant, aucune PR, aucune promotion. La revue ChatGPT a vérifié le code et les références distantes, pas rejoué les tests ni observé directement les processus locaux. Morris valide la convergence UX, clôt les travaux du cycle 3 et donne GO de passage au lot 2 en conception ; lot 1 construit en DEV avec réserves, acceptation intégrale non prononcée. Voir [suivi ML5](suivi-realisation-gouvernee-et-resultats-ml5.md) pour le checkpoint et les preuves.
+
+Réserves non clôturées : requalification cognitive positive `unchanged_applicable` sur même contrat, parcours navigateur intégré Q1→Q2, campagne métier neuve. Les deux premières relèvent de la qualification intégrée d'autorité/cognition, la troisième de la recette intégrée après les quatre lots ; nouveau GO spécifique si preuve LIVE nécessaire. Conserver la réserve formelle de traçabilité du manifeste JSON dans le pack, sans micro-cycle dédié. Les réserves transverses et le gate de recette restent ouverts. Aucun lot 2 construit ni preuve LIVE nouvelle.
+
 ### 9.3. Contrat de construction Cursor
 
 Avant chaque réalisation technique :
@@ -914,7 +941,7 @@ Les références suivantes demeurent applicables selon leur statut et leur versi
 
 Décision du 23 novembre 2026 relative à Git direct Cursor et à la session DEV : référence candidate `b411e3276e987e93627348de266e0b383419eab9`.
 
-Les analyses statiques reposent sur le candidat produit `61976b98be2dfdfb92e9639e2fb10c51caa3276f`.
+Les analyses statiques initiales reposent sur le candidat produit `61976b98be2dfdfb92e9639e2fb10c51caa3276f`. Le checkpoint v0.6 et l'analyse préparatoire du lot 2 s'appuient sur `50247ab226ec7c9eb894cbc2dee89409e6cd251b` ; le chemin d'envoi de l'instruction seule (§5.3) a été reconfirmé à ce SHA.
 
 Les constats de recette historiques conservent leur provenance et leurs limites.
 
@@ -933,6 +960,8 @@ Le présent lotissement et les modalités détaillées constituent la convergenc
 
 Les éventuels changements structurants de modèle de données, d'autorité, de persistance ou d'architecture restent soumis à arbitrage.
 
-Aucun GO technique, nouveau dispatch, PR, merge, changement de doctrine, passage R6, release, STABLE ou ADOPTED n'est prononcé.
+**Actualisation v0.6 :** le statut de sortie du lot 1 et le GO de passage en conception lot 2 sont tracés au §9.2.2. Les quatre axes et la frontière d'administration sont validés en orientation (§5.4, §5.7, §5.9). La prochaine action est la conception détaillée du lot 2, suivie d'un contrat Cursor et d'un GO de construction distinct ; les mandats de publication DEV du lot 1 ne sont pas automatiquement étendus au lot 2.
+
+Aucun nouveau GO technique, nouveau dispatch, PR, merge, changement de doctrine, passage R6, release, STABLE ou ADOPTED n'est prononcé.
 
 **État : R5 IN PROGRESS — ML5 OPEN — LIVRAISON 2 CONVERGENCE CANDIDATE — NOT ADOPTED.**
