@@ -302,12 +302,24 @@ function isReportRecord(value: unknown): value is Record<string, unknown> {
   return record.format === "sfia.cursor.sdk-report" || record.schema === "sfia.cursor.sdk-report";
 }
 
+const CRITICAL_JSON_KEYS = new Set([
+  "attemptId",
+  "sdkRunId",
+  "projectId",
+  "contractId",
+  "contractFingerprint",
+  "repository",
+  "interventionId",
+  "format",
+  "schema",
+  "version",
+]);
+
 function rootDuplicateKeys(json: string): string[] {
   const source = json.trim();
   if (!source.startsWith("{")) return [];
   const duplicates: string[] = [];
-  const seen = new Set<string>();
-  let index = 1;
+  let index = 0;
   const skipSpace = () => {
     while (index < source.length && /\s/.test(source[index] ?? "")) index += 1;
   };
@@ -317,6 +329,15 @@ function rootDuplicateKeys(json: string): string[] {
     while (index < source.length) {
       const char = source[index] ?? "";
       if (char === "\\") {
+        const next = source[index + 1] ?? "";
+        if (next === "u") {
+          const hex = source.slice(index + 2, index + 6);
+          value += Number.isNaN(Number.parseInt(hex, 16)) ? next : String.fromCharCode(Number.parseInt(hex, 16));
+          index += 6;
+          continue;
+        }
+        const decoded: Record<string, string> = { n: "\n", r: "\r", t: "\t", b: "\b", f: "\f", "\"": "\"", "\\": "\\", "/": "/" };
+        value += decoded[next] ?? next;
         index += 2;
         continue;
       }
@@ -329,64 +350,64 @@ function rootDuplicateKeys(json: string): string[] {
     }
     return value;
   };
-  const skipValue = () => {
-    skipSpace();
-    const char = source[index];
-    if (char === "\"") {
-      readString();
-      return;
-    }
-    if (char === "{" || char === "[") {
-      const close = char === "{" ? "}" : "]";
-      let depth = 0;
-      let inString = false;
-      while (index < source.length) {
-        const current = source[index] ?? "";
-        if (inString) {
-          if (current === "\\") index += 2;
-          else {
-            if (current === "\"") inString = false;
-            index += 1;
-          }
-          continue;
-        }
-        if (current === "\"") {
-          inString = true;
-          index += 1;
-          continue;
-        }
-        if (current === char) depth += 1;
-        if (current === close) {
-          depth -= 1;
-          if (depth === 0) {
-            index += 1;
-            return;
-          }
-        }
+  const scanObject = (criticalOnly: boolean) => {
+    const seen = new Set<string>();
+    index += 1;
+    while (index < source.length) {
+      skipSpace();
+      if (source[index] === "}") {
         index += 1;
+        return;
+      }
+      if (source[index] !== "\"") return;
+      const key = readString();
+      skipSpace();
+      if (source[index] !== ":") return;
+      index += 1;
+      if (seen.has(key) && (!criticalOnly || CRITICAL_JSON_KEYS.has(key))) duplicates.push(key);
+      seen.add(key);
+      skipSpace();
+      if (source[index] === "{") scanObject(true);
+      else if (source[index] === "[") scanArray();
+      else if (source[index] === "\"") readString();
+      else while (index < source.length && source[index] !== "," && source[index] !== "}" && source[index] !== "]") index += 1;
+      skipSpace();
+      if (source[index] === ",") {
+        index += 1;
+        continue;
+      }
+      if (source[index] === "}") {
+        index += 1;
+        return;
       }
       return;
     }
-    while (index < source.length && source[index] !== "," && source[index] !== "}") index += 1;
   };
-  while (index < source.length) {
-    skipSpace();
-    if (source[index] === "}") break;
-    if (source[index] !== "\"") break;
-    const key = readString();
-    skipSpace();
-    if (source[index] !== ":") break;
+  const scanArray = () => {
     index += 1;
-    if (seen.has(key)) duplicates.push(key);
-    seen.add(key);
-    skipValue();
-    skipSpace();
-    if (source[index] === ",") {
-      index += 1;
-      continue;
+    while (index < source.length) {
+      skipSpace();
+      if (source[index] === "]") {
+        index += 1;
+        return;
+      }
+      if (source[index] === "{") scanObject(true);
+      else if (source[index] === "[") scanArray();
+      else if (source[index] === "\"") readString();
+      else while (index < source.length && source[index] !== "," && source[index] !== "]") index += 1;
+      skipSpace();
+      if (source[index] === ",") {
+        index += 1;
+        continue;
+      }
+      if (source[index] === "]") {
+        index += 1;
+        return;
+      }
+      return;
     }
-    break;
-  }
+  };
+  if (source[index] === "{") scanObject(false);
   return duplicates;
 }
 
@@ -675,9 +696,12 @@ const HANDOFF_IDENTITY_KEYS = [
 
 export type HandoffIdentity = Partial<Record<(typeof HANDOFF_IDENTITY_KEYS)[number], string>>;
 
+export type SdkRunDisposition = "present" | "absent_declared" | "omitted";
+
 export type HandoffIdentityRead = {
   identity: HandoffIdentity;
   duplicateKeys: string[];
+  sdkRunDisposition: SdkRunDisposition;
 };
 
 function declaredSdkAbsence(value: string): boolean {
@@ -691,11 +715,17 @@ function rememberIdentity(
   duplicateKeys: string[],
   key: keyof HandoffIdentity,
   raw: string,
+  disposition: { sdkRun: SdkRunDisposition },
 ): void {
   const value = raw.trim().replace(/^`+|`+$/g, "");
-  if (key === "sdkRunId" && declaredSdkAbsence(value)) return;
+  if (key === "sdkRunId" && declaredSdkAbsence(value)) {
+    if (found.sdkRunId) duplicateKeys.push("sdkRunId");
+    else if (disposition.sdkRun === "omitted") disposition.sdkRun = "absent_declared";
+    return;
+  }
   if (found[key] !== undefined && found[key] !== value) duplicateKeys.push(key);
   else if (found[key] === undefined) found[key] = value;
+  if (key === "sdkRunId" && found.sdkRunId) disposition.sdkRun = "present";
 }
 
 /** Exact `key: value` lines or one Identification table. A repeated key with another value is a duplicate. */
@@ -704,21 +734,22 @@ export function readHandoffIdentity(markdown: string): HandoffIdentityRead | nul
   if (!section) return null;
   const found: HandoffIdentity = {};
   const duplicateKeys: string[] = [];
+  const disposition = { sdkRun: "omitted" as SdkRunDisposition };
   const keys = HANDOFF_IDENTITY_KEYS.join("|");
   for (const line of section.split("\n")) {
     const match = new RegExp(`^(${keys}): (\\S.*)$`).exec(line.trim());
     if (match) {
-      rememberIdentity(found, duplicateKeys, match[1] as keyof HandoffIdentity, match[2] ?? "");
+      rememberIdentity(found, duplicateKeys, match[1] as keyof HandoffIdentity, match[2] ?? "", disposition);
       continue;
     }
     if (!line.trim().startsWith("|")) continue;
     const cells = line.split("|").map((cell) => cell.trim()).filter((cell) => cell.length > 0);
     if (cells.length < 2 || /^[-: ]+$/.test(cells[0] ?? "")) continue;
     if (!new RegExp(`^(${keys})$`).test(cells[0] ?? "")) continue;
-    rememberIdentity(found, duplicateKeys, cells[0] as keyof HandoffIdentity, cells[1] ?? "");
+    rememberIdentity(found, duplicateKeys, cells[0] as keyof HandoffIdentity, cells[1] ?? "", disposition);
   }
-  if (Object.keys(found).length === 0) return null;
-  return { identity: found, duplicateKeys };
+  if (Object.keys(found).length === 0 && disposition.sdkRun === "omitted") return null;
+  return { identity: found, duplicateKeys, sdkRunDisposition: disposition.sdkRun };
 }
 
 export function parseHandoffIdentity(markdown: string): HandoffIdentity | null {

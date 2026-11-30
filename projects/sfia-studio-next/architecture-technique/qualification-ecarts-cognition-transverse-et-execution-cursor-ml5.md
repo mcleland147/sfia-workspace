@@ -1696,3 +1696,5 @@ La lecture du manifeste commence au `workSha`. Le repli vers `handoffCommitSha` 
 `projectRealizationFollowup` dérive une présentation unique. Le composant de suivi ne stocke pas d'état métier. La sélection d'une tentative relit la projection courante de la liste actualisée.
 
 `commitProviderCall` refuse l'appel si le claim attendu n'est plus détenu ou si un STOP est déjà persisté. Cette vérification précède la reprise pré-effet. Le dispatch n'est pas rouvert pour la tentative réelle.
+
+La correction du 30 novembre ajoute le bail actif et la génération du claim à ce même point. Une omission de `sdkRunId` n'est plus traitée comme une absence déclarée. Le contrôle de dépôt du manifeste précède les références particulières.

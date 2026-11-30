@@ -22,6 +22,13 @@ export type FollowupObservation = {
   source?: string | null;
   observedAt?: string | null;
   mode?: string | null;
+  kind?: string | null;
+};
+
+export type FollowupEvent = {
+  at: string | null;
+  source: string;
+  summary: string;
 };
 
 export type FollowupSource = {
@@ -29,9 +36,11 @@ export type FollowupSource = {
   mode?: string | null;
   runId?: string | null;
   agentId?: string | null;
+  authorized?: boolean | null;
   sendRequestedAt?: string | null;
   ackReceivedAt?: string | null;
   runObservedAt?: string | null;
+  terminalObservedAt?: string | null;
   stopRequestedAt?: string | null;
   stopObservedAt?: string | null;
   terminalStatus?: string | null;
@@ -46,31 +55,75 @@ export type FollowupSource = {
   handoffReason?: string | null;
   productionsReason?: string | null;
   interpretation?: string | null;
+  reportReceivedAt?: string | null;
+  handoffCollectedAt?: string | null;
+  productionsObservedAt?: string | null;
 };
 
 export type RealizationFollowupView = {
   kind: FollowupKind;
   badge: string;
+  title: string;
+  description: string;
   headline: string;
   situation: string;
   reminder: string;
   action: FollowupAction | null;
   availableCount: number;
   reserves: string[];
+  tone: "done" | "warn" | "neutral";
 };
 
 const AVAILABLE = new Set(["received", "accessible", "publication_observed", "format_incomplete"]);
+const BLOCK_TEXT = /blocage constat|blocage déclaré/i;
 
 function available(value: string | null | undefined): boolean {
   return AVAILABLE.has(value ?? "");
 }
 
-function blocked(input: FollowupSource): boolean {
-  return (input.observations ?? []).some((item) => /blocage constat/i.test(item.summary));
+function isBlockage(item: FollowupObservation): boolean {
+  return item.kind === "blockage" || BLOCK_TEXT.test(item.summary);
+}
+
+function currentBlockage(input: FollowupSource): boolean {
+  const observations = input.observations ?? [];
+  let last = -1;
+  observations.forEach((item, index) => {
+    if (isBlockage(item)) last = index;
+  });
+  if (last < 0) return false;
+  const later = observations.slice(last + 1);
+  const movedOn = later.some((item) =>
+    item.kind === "natural_end" ||
+    item.kind === "stop_confirmed" ||
+    item.kind === "failure" ||
+    item.kind === "activity" ||
+    item.kind === "takeover",
+  );
+  return !movedOn;
 }
 
 function finished(input: FollowupSource): boolean {
   return input.terminalStatus === "finished" || input.status === "COMPLETED";
+}
+
+function authorized(input: FollowupSource): boolean {
+  if (input.authorized === false) return false;
+  return (
+    input.authorized === true ||
+    input.status === "AUTHORIZED" ||
+    input.status === "DISPATCHED" ||
+    input.status === "AMBIGUOUS" ||
+    Boolean(input.sendRequestedAt)
+  );
+}
+
+function view(
+  partial: Omit<RealizationFollowupView, "availableCount" | "reserves">,
+  availableCount: number,
+  reserves: string[],
+): RealizationFollowupView {
+  return { ...partial, availableCount, reserves };
 }
 
 export function projectRealizationFollowup(input: FollowupSource): RealizationFollowupView {
@@ -82,69 +135,76 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
     .filter((item): item is string => Boolean(item));
 
   if (input.preEffectResume) {
-    return {
+    return view({
       kind: "pre_effect",
       badge: "Non démarrée",
+      title: "Lancement de la réalisation",
+      description: "L'autorisation reste enregistrée. Aucun agent n'a été créé.",
       headline: "La réalisation n'a pas démarré",
       situation: "L'autorisation reste enregistrée. Aucun agent n'a été créé.",
       reminder: "Reprendre cette tentative n'ouvre pas une seconde réalisation.",
       action: "resume",
-      availableCount,
-      reserves,
-    };
+      tone: "warn",
+    }, availableCount, reserves);
   }
   if (input.stopObservedAt && input.terminalStatus === "cancelled") {
-    return {
+    return view({
       kind: "stopped",
       badge: "Arrêtée",
+      title: "Réalisation arrêtée",
+      description: "L'arrêt est confirmé. Les restitutions déjà reçues restent consultables.",
       headline: "Arrêt confirmé",
       situation: "L'arrêt est observé. Les effets déjà produits restent.",
-      reminder: "Un arrêt confirmé n'est pas un refus de mandat.",
+      reminder: "Un arrêt confirmé se distingue d'un refus de mandat.",
       action: "refresh",
-      availableCount,
-      reserves,
-    };
+      tone: "warn",
+    }, availableCount, reserves);
   }
   if (input.terminalStatus === "error" || input.status === "FAILED") {
-    return {
+    return view({
       kind: "failed",
       badge: "En échec",
+      title: "Réalisation en échec",
+      description: "Une erreur terminale est enregistrée. Elle ne relance rien.",
       headline: "Échec établi",
       situation: "Une erreur terminale est enregistrée. Elle ne relance rien.",
       reminder: "Les restitutions disponibles restent consultables.",
       action: sdk ? "report" : "refresh",
-      availableCount,
-      reserves,
-    };
+      tone: "warn",
+    }, availableCount, reserves);
   }
   if (finished(input)) {
     const complete = availableCount === 3;
-    return {
+    return view({
       kind: complete ? "finished_available" : "finished_partial",
-      badge: complete ? "Terminée" : "Terminée · retour partiel",
+      badge: complete ? "Terminée" : "Retour partiel",
+      title: complete ? "Réalisation terminée" : "Réalisation terminée",
+      description: complete
+        ? "La fin est observée et les trois éléments sont accessibles. La conformité reste à qualifier."
+        : "La fin est observée. Une ou plusieurs restitutions manquent encore.",
       headline: complete ? "Retour technique disponible" : "Retour incomplet",
       situation: complete
-        ? "La fin du run est observée. Les trois restitutions sont disponibles."
-        : "La fin du run est observée. Une ou plusieurs restitutions manquent encore.",
+        ? "Le run est terminé. Les trois restitutions sont disponibles."
+        : "Le run est terminé. Une ou plusieurs restitutions manquent encore.",
       reminder: complete
         ? "Disponible ne signifie pas conforme. La qualification du résultat reste hors de cette vue."
-        : "Actualiser la collecte relit la même tentative. Cela ne crée pas de run.",
+        : "Actualiser la collecte relit la même tentative.",
       action: complete ? "report" : "refresh",
-      availableCount,
-      reserves,
-    };
+      tone: complete ? "done" : "warn",
+    }, availableCount, reserves);
   }
   if (input.stopRequestedAt && !input.stopObservedAt) {
-    return {
+    return view({
       kind: "stop_requested",
-      badge: "STOP demandé",
+      badge: "Arrêt demandé",
+      title: "Arrêt demandé",
+      description: "La demande est enregistrée. L'arrêt n'est pas encore confirmé.",
       headline: "Arrêt demandé",
       situation: "La demande est enregistrée. L'arrêt n'est pas encore confirmé.",
       reminder: "Une seconde demande n'est pas proposée tant que la première n'est pas observée.",
       action: null,
-      availableCount,
-      reserves,
-    };
+      tone: "warn",
+    }, availableCount, reserves);
   }
   if (
     input.observationState === "unavailable" ||
@@ -152,56 +212,74 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
     input.status === "AMBIGUOUS" ||
     input.terminalStatus === "unknown"
   ) {
-    return {
+    return view({
       kind: "confirm",
       badge: "À confirmer",
+      title: "État à confirmer",
+      description: "L'observation est insuffisante. Cela n'établit ni la fin ni l'échec.",
       headline: "État à confirmer",
       situation: "L'observation est insuffisante. Cela n'établit ni la fin ni l'échec.",
       reminder: "Réconcilier interroge la même tentative.",
       action: "reconcile",
-      availableCount,
-      reserves,
-    };
+      tone: "warn",
+    }, availableCount, reserves);
   }
-  if (blocked(input)) {
-    return {
+  if (currentBlockage(input)) {
+    return view({
       kind: "blocked",
       badge: "Bloquée",
+      title: "Réalisation bloquée",
+      description: "Un blocage actuel est observé. La tentative n'est pas terminée.",
       headline: "Blocage constaté",
-      situation: "Un blocage est observé. La tentative n'est pas terminée.",
-      reminder: "Le blocage n'est pas une fin de run.",
+      situation: "Un blocage actuel est observé. La tentative n'est pas terminée.",
+      reminder: "Un blocage ancien, suivi d'une activité plus récente, ne maintient pas cet état.",
       action: "stop",
-      availableCount,
-      reserves,
-    };
+      tone: "warn",
+    }, availableCount, reserves);
   }
   if (input.runId || input.ackReceivedAt || input.runObservedAt) {
-    return {
+    return view({
       kind: "running",
       badge: "En cours",
+      title: "Réalisation en cours",
+      description: "La prise en charge est observée. Le suivi est indépendant du navigateur.",
       headline: "Prise en charge observée",
-      situation:
-        input.mode === "SCRIPTED"
-          ? "La prise en charge est observée dans le mode de qualification."
-          : "La prise en charge est observée.",
+      situation: input.mode === "SCRIPTED"
+        ? "La prise en charge est observée dans le mode de qualification."
+        : "La prise en charge est observée.",
       reminder: "Une activité observée n'est pas une preuve de conformité.",
       action: "stop",
-      availableCount,
-      reserves,
-    };
+      tone: "done",
+    }, availableCount, reserves);
   }
-  return {
+  if (!authorized(input)) {
+    return view({
+      kind: "launch",
+      badge: "Préparée",
+      title: "Lancement de la réalisation",
+      description: "La tentative est préparée. L'autorisation n'est pas établie.",
+      headline: "Tentative préparée",
+      situation: "Aucune transmission n'est engagée.",
+      reminder: "Une consultation ne constitue pas une autorisation.",
+      action: null,
+      tone: "neutral",
+    }, availableCount, reserves);
+  }
+  return view({
     kind: "launch",
-    badge: input.sendRequestedAt ? "Transmission en cours" : "Autorisée",
+    badge: input.sendRequestedAt ? "Transmission" : "Autorisée",
+    title: "Lancement de la réalisation",
+    description: input.sendRequestedAt
+      ? "Le contrat est transmis. La prise en charge n'est pas encore observée."
+      : "L'autorisation est enregistrée. La transmission n'est pas encore établie.",
     headline: input.sendRequestedAt ? "Transmission demandée" : "Autorisation enregistrée",
     situation: input.sendRequestedAt
       ? "Le contrat est transmis. La prise en charge n'est pas encore observée."
       : "L'autorisation est enregistrée. La transmission n'est pas encore établie.",
     reminder: "La transmission n'est pas la prise en charge.",
     action: "stop",
-    availableCount,
-    reserves,
-  };
+    tone: "neutral",
+  }, availableCount, reserves);
 }
 
 export function observedDuration(start: string | null | undefined, end: string | null | undefined): string | null {
@@ -212,4 +290,52 @@ export function observedDuration(start: string | null | undefined, end: string |
   const minutes = Math.round((to - from) / 60000);
   if (minutes < 1) return "moins d'une minute";
   return `${minutes} min`;
+}
+
+/** Duration of the observed run. A later collection must not move the end. */
+export function realizationDuration(input: FollowupSource): string | null {
+  const start = input.runObservedAt ?? input.ackReceivedAt ?? null;
+  const end = input.terminalObservedAt ?? input.stopObservedAt ?? null;
+  return observedDuration(start, end);
+}
+
+export function projectFollowupEvents(input: FollowupSource): FollowupEvent[] {
+  const events: FollowupEvent[] = (input.observations ?? []).map((item) => ({
+    at: item.observedAt ?? null,
+    source: item.source ?? "Studio",
+    summary: item.summary,
+  }));
+  const hasEnd = (input.observations ?? []).some((item) => item.kind === "natural_end" || item.kind === "failure");
+  if ((input.terminalStatus === "finished" || input.terminalStatus === "error") && !hasEnd) {
+    events.push({
+      at: input.terminalObservedAt ?? null,
+      source: "Studio",
+      summary: input.terminalObservedAt
+        ? "Fin du run enregistrée."
+        : "Fin du run enregistrée. Son instant exact n'est pas horodaté.",
+    });
+  }
+  if (input.reportReceivedAt) {
+    events.push({ at: input.reportReceivedAt, source: "SDK", summary: "Rapport original reçu." });
+  }
+  if (input.handoffCollectedAt) {
+    events.push({ at: input.handoffCollectedAt, source: "Git", summary: "Review Handoff collecté." });
+  }
+  if (input.productionsObservedAt) {
+    events.push({ at: input.productionsObservedAt, source: "Git", summary: "Productions Git observées." });
+  }
+  return events;
+}
+
+export function formatFollowupTime(value: string | null): string {
+  if (!value) return "instant non établi";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "instant non établi";
+  return new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
 }

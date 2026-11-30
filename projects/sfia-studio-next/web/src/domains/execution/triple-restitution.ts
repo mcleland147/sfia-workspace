@@ -91,8 +91,11 @@ function assessHandoffIdentity(
   );
   if (expected.interventionId && !identity.interventionId) missing.push("interventionId");
   if (missing.length > 0) return { kind: "incomplete", reason: "HANDOFF_IDENTITY_INCOMPLETE" };
-  if (expected.runId && !identity.sdkRunId) {
+  if (expected.runId && read.sdkRunDisposition === "absent_declared") {
     return { kind: "coherent", reason: "SDK_RUN_DECLARED_ABSENT" };
+  }
+  if (expected.runId && !identity.sdkRunId) {
+    return { kind: "incomplete", reason: "SDK_RUN_OMITTED" };
   }
   return { kind: "coherent", reason: null };
 }
@@ -569,6 +572,15 @@ export async function collectTripleRestitution(input: {
             if (handoffInsert) handoffInsert.manifest = manifest.value;
             productionRefs = [];
             for (const entry of manifest.value.entries) {
+              if (entry.repository && entry.repository !== repository) {
+                productionRefs.push({
+                  path: entry.path ?? entry.nativeRef ?? "",
+                  commitSha: entry.commit,
+                  availability: "rejected",
+                  reason: "OTHER_REPOSITORY",
+                });
+                continue;
+              }
               if (entry.path === parsed.manifestPath && !entry.commit && entry.absenceReason) {
                 productionRefs.push({
                   path: entry.path,

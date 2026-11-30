@@ -339,6 +339,7 @@ export default function ProjectPage() {
   const [surface, setSurface] = useState<Surface>(() => parseSurface(searchParams.get("surface")) ?? "travail");
   const [executionInspecting, setExecutionInspecting] = useState(false);
   const [executionInstruction, setExecutionInstruction] = useState(false);
+  const [executionFollowHero, setExecutionFollowHero] = useState<{ kicker: string; title: string; sub: string } | null>(null);
   const [draft, setDraft] = useState("");
   /** Figma 12.09 — durable retirable D8 dossier ref (survives draft edits). */
   const [dossierAttachment, setDossierAttachment] =
@@ -1236,10 +1237,11 @@ export default function ProjectPage() {
           mode: travailD6Mode,
         }),
       );
+      const openedAttemptId = travailD6AttemptId;
       setTravailD6AttemptId(null);
       setTravailD6Origin(null);
       setTravailD6Mode(null);
-      selectSurface("execution");
+      openRealizationFollowup(openedAttemptId);
     } finally {
       setTravailD6Busy(false);
     }
@@ -1535,6 +1537,17 @@ export default function ProjectPage() {
     setOriginOpen(false);
     setDocHistory([]);
     setDocHistoryLoading(false);
+  }
+
+  function openRealizationFollowup(attemptId: string) {
+    surfaceNavGenRef.current += 1;
+    pendingSurfaceRef.current = "execution";
+    noteProjectSurfaceNavIntent(params.projectId, "execution");
+    setSurface("execution");
+    const href = buildSurfaceUrl("execution", null, attemptId);
+    const url = new URL(href, "http://127.0.0.1");
+    url.searchParams.set("suivi", "1");
+    router.push(`${url.pathname}${url.search}`, { scroll: false });
   }
 
   function selectSurface(next: Surface) {
@@ -3755,7 +3768,7 @@ export default function ProjectPage() {
                 title: "Contrat d'exécution",
                 sub: "Une version inspectable et son instruction. La transmission intégrale vers Cursor n'est pas encore établie.",
               }
-            : null
+            : executionFollowHero
       }
     >
       <PersonalSpaceOpenSignal
@@ -4426,6 +4439,14 @@ export default function ProjectPage() {
             focusContractId={executionContractId}
             onInspectionChange={setExecutionInspecting}
             onInstructionChange={setExecutionInstruction}
+            followupAttemptId={searchParams.get("surface") === "execution" && searchParams.get("suivi") === "1" ? searchParams.get("attempt") : null}
+            onFollowupNavigation={(attemptId, open) => {
+              const href = buildSurfaceUrl("execution", null, attemptId);
+              const url = new URL(href, "http://127.0.0.1");
+              if (open) url.searchParams.set("suivi", "1");
+              router.replace(`${url.pathname}${url.search}`, { scroll: false });
+            }}
+            onSurfaceHero={setExecutionFollowHero}
             onDiscussWithNora={(att) => {
               setDossierAttachment(att);
               // Keep composer free for the Pilote's next ask — dossier is a chip (12.09).

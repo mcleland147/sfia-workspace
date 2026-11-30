@@ -853,3 +853,5 @@ Le fait interne « le contrat intégral est persisté avant l'appel » est un fa
 Le rapport reçu de Cursor reste consultable tel quel. Studio peut l'interpréter ensuite sans le remplacer. Une variante de format, une liste structurée ou une URL du dépôt autorisé sont des écarts de représentation, pas une conformité native et pas une preuve métier.
 
 Le Review Handoff, la note et le manifeste sont lus aux commits annoncés. Une pièce lisible et autorisée reste consultable même si une autre pièce est incomplète. Trois objets présents ne sont pas présentés comme trois restitutions conformes. Le suivi dédié est livré sur la branche produit. Après le Oui, la tentative exacte s'ouvre dans cette vue. Le registre Exécution y mène aussi. Les neuf situations sont des projections des faits déjà persistés. La revue visuelle sur DEV reste celle de Morris.
+
+La correction suivante aligne l'en-tête, le registre et les trois consultations sur les maquettes lues. Elle ne déclare pas la conformité visuelle.

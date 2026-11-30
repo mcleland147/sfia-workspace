@@ -104,6 +104,7 @@ function effectAlreadyObservable(live: CursorLiveProjection): boolean {
 async function commitProviderCall(
   attemptId: string,
   expectedClaimToken: string,
+  expectedGeneration: number,
 ): Promise<"call" | "stopped" | "already"> {
   return db.transaction(async (tx) => {
     const row = (
@@ -123,10 +124,10 @@ async function commitProviderCall(
       !live.runId &&
       !live.ackReceivedAt &&
       !live.runObservedAt;
-    const claim = live.claim && typeof live.claim === "object"
-      ? live.claim as { claimToken?: string; releasedAt?: string | null }
-      : null;
-    const claimHeld = claim?.claimToken === expectedClaimToken && !claim?.releasedAt;
+    const claim = readClaim(row.resultJson);
+    const claimHeld = claim?.claimToken === expectedClaimToken
+      && claim.generation === expectedGeneration
+      && isClaimActive(claim);
     if (!claimHeld) return "stopped";
     if (live.stopRequestedAt) {
       const next = mergeAttemptProjection(live, {
@@ -1410,7 +1411,10 @@ export async function dispatchCursorExecution(input: {
   if (continuityTestHooks.beforeProviderCall) {
     await continuityTestHooks.beforeProviderCall();
   }
-  const gate = await commitProviderCall(row.id, claimToken);
+  const heldClaim = readClaim(
+    (await db.select().from(effectAttempts).where(eq(effectAttempts.id, row.id)).limit(1))[0]?.resultJson,
+  );
+  const gate = await commitProviderCall(row.id, claimToken, heldClaim?.generation ?? -1);
   if (gate !== "call") {
     const current = (
       await db.select().from(effectAttempts).where(eq(effectAttempts.id, row.id)).limit(1)

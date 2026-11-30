@@ -758,3 +758,5 @@ Morris a accepté, pour la qualification bornée de Chantiers360, que le compte 
 | Consultation sans faux retrait | DETERMINISTIC PROVEN | collecte absente distincte d'un accès retiré | La revue visuelle Morris reste ouverte |
 | Neuf situations de suivi | DETERMINISTIC PROVEN | projection pure des faits persistés | Pas une comparaison graphique F2 |
 | Barrière STOP de reprise | DETERMINISTIC PROVEN | claim détenu et STOP avant l'appel | La tentative réelle n'est pas relancée |
+| Bail et génération du claim | DETERMINISTIC PROVEN | `isClaimActive` et génération au point d'engagement | La tentative réelle n'est pas relancée |
+| Parcours de suivi corrigé | DETERMINISTIC PROVEN plus navigateur terminal | en-tête unique, registre synthétique, trois consultations | Revue visuelle Morris ouverte |

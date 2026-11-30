@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-11-30-ML5-REALIZATION-UX-CORRECTION
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — correction de la convergence du parcours de réalisation
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `d9449d0d4a075a599fa7de9d51237a7943dc8190`
+- **commit**: `fix(next): complete realization journey UX convergence` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. Aucun nouvel engagement SDK. RECETTE inchangée.
+- **scope**: un seul en-tête contextuel. Le registre résume la tentative et ouvre le suivi. Le suivi aligne les panneaux, structure la chronologie, sépare les trois restitutions et calcule la durée sur les horodatages du run. Le Oui depuis Travail ouvre la tentative exacte. Le claim vérifie le bail et la génération avant l'appel fournisseur.
+- **reserves**: la revue visuelle Morris reste à faire. Huit états restent couverts de façon déterministe. La durée n'est affichée que si la fin du run est horodatée. Le lot 2 n'est pas clos. LOT 3 et LOT 4 ne sont pas ouverts.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-11-30-ML5-REALIZATION-UX
 
 - **date_local**: 2026-11-30 (Europe/Paris)

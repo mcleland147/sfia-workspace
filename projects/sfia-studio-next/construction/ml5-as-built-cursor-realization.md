@@ -297,3 +297,7 @@ Sans dépôt identifié, la consultation dit que la collecte n'est pas faite. Un
 
 Une seule surface remplace le registre lorsque le Pilote ouvre le suivi. Elle projette la situation depuis la décision, la transmission, la prise en charge, le STOP, l'observation et les trois restitutions. Les neuf présentations ne sont pas neuf pages ni neuf états persistés. Le rapport original s'affiche dans cette surface, distinct de son interprétation. Revenir au registre, au contrat, à Travail ou aux résultats ne crée ni décision ni run.
 
+## Correction du parcours — 30 novembre 2026
+
+L'en-tête de la surface Exécution devient celui de la situation suivie. Le registre conserve l'arborescence et une synthèse, puis ouvre le même suivi. Le Oui depuis Travail pose `suivi=1` sur la tentative autorisée. Quitter le suivi retire ce paramètre. La durée utilise la prise en charge et l'horodatage terminal, pas `updatedAt`. Un blocage n'est actuel que s'il n'est pas suivi d'une activité, d'une prise en charge ou d'une fin. Les trois restitutions ont chacune leur consultation. `commitProviderCall` exige en plus un bail actif et la génération du claim détenu. Une clé JSON identique échappée, ou une clé d'identité dupliquée dans un objet imbriqué, est refusée. L'absence motivée de `sdkRunId` reste distincte de son omission.
+

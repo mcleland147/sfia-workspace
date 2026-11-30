@@ -213,3 +213,7 @@ Le rapport original d'une tentative terminée peut être réinterprété. Cette 
 ## 17. Fait de suivi du 30 novembre 2026
 
 Le Pilote dispose d'une vue de suivi pour la tentative exacte. Elle distingue transmission, prise en charge, blocage, STOP, confirmation, fin avec restitutions disponibles, fin partielle, arrêt et échec. Le rapport original reste lisible. Aucune de ces consultations ne qualifie D8 ni n'appelle Nora. La revue visuelle Morris et la recette RECETTE restent ouvertes. La conformité ML5 n'est pas déclarée.
+
+## 18. Correction du parcours du 30 novembre 2026
+
+Le suivi corrige l'en-tête unique, le registre synthétique, la chronologie, les actions séparées des trois restitutions et la durée bornée au run. Le Oui depuis Travail ouvre la même tentative. Le bail et la génération du claim sont vérifiés au point d'engagement. La revue visuelle Morris reste ouverte. La conformité ML5 n'est pas déclarée.

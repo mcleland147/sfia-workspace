@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { observedDuration, projectRealizationFollowup } from "@/components/figma/realization-followup";
+import { createHash } from "node:crypto";
+import { observedDuration, projectRealizationFollowup, realizationDuration } from "@/components/figma/realization-followup";
 import { validateSdkReportText, readHandoffIdentity } from "@/domains/execution/restitution-format";
 import { VALID_SDK_REPORT_EXAMPLE } from "@/domains/execution/restitution-format";
 
@@ -23,8 +24,17 @@ describe("realization follow-up projection", () => {
     expect(projectRealizationFollowup({
       ...base,
       runId: "run-1",
-      observations: [{ summary: "Blocage constaté sur la publication" }],
+      observations: [{ kind: "blockage", summary: "Blocage déclaré par la qualification : publication" }],
     }).kind).toBe("blocked");
+    expect(projectRealizationFollowup({
+      ...base,
+      runId: "run-1",
+      observations: [
+        { kind: "blockage", summary: "Blocage déclaré par la qualification : publication" },
+        { kind: "activity", summary: "Le run est toujours en cours." },
+      ],
+    }).kind).toBe("running");
+    expect(projectRealizationFollowup({ ...base, status: "PREPARED" }).action).toBeNull();
     expect(projectRealizationFollowup({ ...base, status: "FAILED", terminalStatus: "error" }).kind).toBe("failed");
     expect(projectRealizationFollowup({
       ...base,
@@ -55,6 +65,7 @@ describe("realization follow-up projection", () => {
   it("does not invent a duration", () => {
     expect(observedDuration(null, "2026-11-30T17:10:00Z")).toBeNull();
     expect(observedDuration("2026-11-30T17:00:00Z", "2026-11-30T17:05:00Z")).toBe("5 min");
+    expect(realizationDuration({ runObservedAt: "2026-11-30T17:00:00Z" })).toBeNull();
   });
 });
 
@@ -94,5 +105,22 @@ describe("restitution reserves", () => {
     ].join("\n");
     expect(readHandoffIdentity(missing)?.identity.sdkRunId).toBeUndefined();
     expect(readHandoffIdentity(missing)?.identity.projectId).toBe("prj_example");
+    expect(readHandoffIdentity(missing)?.sdkRunDisposition).toBe("absent_declared");
+  });
+
+  it("rejects an escaped duplicate identity and keeps the original octets", () => {
+    const escaped = "{\"sdkRunId\":\"run-1\",\"sdkRun\\u0049d\":\"run-2\"}";
+    const rejected = validateSdkReportText(escaped);
+    expect(rejected.ok).toBe(false);
+    if (!rejected.ok) expect(rejected.errors).toContain("DUPLICATE_JSON_KEY");
+    const nested = "{\"meta\":{\"attemptId\":\"a\",\"attemptId\":\"b\"}}";
+    const nestedRejected = validateSdkReportText(nested);
+    expect(nestedRejected.ok).toBe(false);
+    if (!nestedRejected.ok) expect(nestedRejected.errors).toContain("DUPLICATE_JSON_KEY");
+    const original = `Synthèse\n\n\`\`\`json\n${JSON.stringify(VALID_SDK_REPORT_EXAMPLE)}\n\`\`\``;
+    const before = createHash("sha256").update(original, "utf8").digest("hex");
+    validateSdkReportText(original);
+    expect(createHash("sha256").update(original, "utf8").digest("hex")).toBe(before);
+    expect(Buffer.byteLength(original, "utf8")).not.toBe(original.length);
   });
 });
