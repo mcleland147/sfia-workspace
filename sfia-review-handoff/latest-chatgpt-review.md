@@ -1,6 +1,6 @@
 # Review Pack — C3 — Supervision et contrôle de la tentative
 
-- Date : 2026-11-30 12:19 CET
+- Date : 2026-11-30 12:23 CET
 - Cycle : 08 Delivery projet
 - Profil : Critical
 - Typologie : INC
@@ -25,12 +25,14 @@ Entrée :
 
 Sortie :
 
-- HEAD : e94cf1fa5d2ee716db31da4a0421f7c93db34458
-- Tree : b3cc729fddbe45abd650f295842570ff6efc5635
+- HEAD : a421d2fd44cf6167f7fc4732915ea31ee26a7f40
+- Parent intermédiaire : e94cf1fa5d2ee716db31da4a0421f7c93db34458
+- Tree : a2f17986f2cead2e83ddf551f42e910cb94a2037
 - Distant vérifié sur la branche produit
-- Avance : c18bb350..e94cf1fa, fast-forward
+- Avance : c18bb350..a421d2fd, fast-forward
 - Aucune PR ouverte
 - CI NOT RUN — BY MANDATE
+- Le handoff intermédiaire 746b3674 est remplacé par ce pack.
 
 ## GO Morris
 
@@ -38,7 +40,7 @@ Construction C3, tests DEV SCRIPTED, commit et push, runtime DEV, Review Handoff
 
 ## Sources
 
-SFIA v2.6 sur main. Conception v0.12 blob fc1588fbe4b70afa36521cf45ef0f3f6dc420990 et suivi ML5 blob 8179cf192032f78bfa7aec64344b7195c7ce7a33 identifiés sur la branche documentaire, non modifiés. Propriétaires produit à c18bb350. SDK installé @cursor/sdk 1.4.2. Frames 12.04e, 12.06b, 12.06c, 12.06d et 12.07c non retranscrites : la comparaison graphique exhaustive est reportée en RECETTE intégrée.
+SFIA v2.6 sur main. Conception v0.12 blob fc1588fbe4b70afa36521cf45ef0f3f6dc420990 et suivi ML5 blob 8179cf192032f78bfa7aec64344b7195c7ce7a33 identifiés sur la branche documentaire, non lus section par section et non modifiés. Propriétaires produit à c18bb350. SDK installé @cursor/sdk 1.4.2. Frames 12.04e, 12.06b, 12.06c, 12.06d et 12.07c non retranscrites : la comparaison graphique exhaustive est reportée en RECETTE intégrée.
 
 ## Qualification SDK 1.4.2
 
@@ -50,16 +52,17 @@ Le superviseur existant observe les tentatives SCRIPTED non terminales. Il ne s'
 
 Le payload intégral et transmissionFingerprint sont écrits avant l'appel à l'adaptateur. Une tentative AUTHORIZED SCRIPTED, avec décision Oui et sans effet possible, peut être reprise au démarrage : même tentative, mêmes contrôles. Une tentative LIVE historique n'est pas contactée. Un run SCRIPTED tenu seulement en mémoire n'est pas restauré après perte du processus.
 
-La demande STOP est persistée avant l'appel. Un second STOP ne rappelle pas le fournisseur. Une fin déjà observée n'est pas écrasée. Sans run en cours, l'arrêt n'est pas confirmé. mergeAttemptProjection conserve le payload, l'empreinte, le STOP et l'historique.
+La demande STOP est persistée sous verrou avant l'appel. Un second STOP concurrent ne rappelle pas le fournisseur. Une fin déjà observée n'est pas écrasée. Sans run en cours, l'arrêt n'est pas confirmé. persistCursorOwnedResult fusionne le snapshot entrant avec la ligne verrouillée : un snapshot tardif ne retire ni le payload, ni le STOP, ni un terminal déjà établi.
 
 La liste des contrats expose currentApplicability. Travail et Exécution ne proposent pas une nouvelle réalisation lorsque cette applicabilité est fausse. La situation affichée vient des faits, pas d'un exemple de maquette.
 
 ## Preuves
 
 - tests/unit/ml5-attempt-observation.test.ts : poursuite au-delà de 50 minutes simulées, fusion qui conserve payload et STOP, STOP non confirmé sans run, STOP LIVE refusé.
+- tests/integration/ml5-attempt-supervision.pg.test.ts : deux STOP et une observation d'indisponibilité en parallèle sur la même ligne PostgreSQL. Le payload et stopRequestedAt restent. Un snapshot tardif est refusé ou fusionné sans les retirer.
 - Rejoués et verts : transmission intégrale, destination C1, dispatch PostgreSQL, autorité, fencing, continuité, C21, superviseur C13, invariants, C9, C12.
-- TypeScript : aucun diagnostic nouveau hors les 16 déjà connus.
-- Build Next réussi. Build DEV : QzpV31ehNfXJu3Ci5iPXr. URL : http://127.0.0.1:3100. RECETTE 3200, processus 68594, inchangée.
+- TypeScript : aucun diagnostic nouveau dans les fichiers C3. Les 16 diagnostics hors périmètre restent.
+- Build Next réussi. Build DEV : JAhfpaWu7U3Zu_CZMEE2i. URL : http://127.0.0.1:3100. RECETTE 3200, processus 68594, inchangée.
 - Schéma 031 inchangé. SDK 1.4.2 inchangé.
 
 ## Réserves
@@ -72,6 +75,7 @@ La liste des contrats expose currentApplicability. Travail et Exécution ne prop
 - Les 16 diagnostics TypeScript hors périmètre et les réserves du lot 1 restent ouverts.
 - T-05 et T-06 ne sont pas REAL PROVEN.
 - C4 et C5 ne sont pas autorisés.
+- Les sections 5.10 à 5.16 et le suivi 7.6 de la branche documentaire n'ont pas été relus dans ce cycle. Les faits à y reporter sont ceux de ce pack.
 
 ## Verdict du pack
 
@@ -79,7 +83,7 @@ C3 — CURSOR SUPERVISION AND ATTEMPT CONTROL IMPLEMENTED — DEV READY FOR CRIT
 
 C1 ACCEPTED IN DEV WITH DOCUMENTED RESERVES. C2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES. C4 NON AUTORISÉ. C5 NON AUTORISÉ. LOT 1 NOT ACCEPTED. LOT 2 IN PROGRESS. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
-## Diff c18bb350..e94cf1fa
+## Diff c18bb350..a421d2fd
 
 ```diff
 diff --git a/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md b/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md
@@ -158,7 +162,7 @@ index ab49773f..eaec0083 100644
 +Les faits significatifs sont ajoutés à la projection de la tentative, avec une clé de déduplication, une provenance et un horodatage d'observation. Un tick n'est pas une activité métier. La liste des contrats expose l'applicabilité courante du dépôt. Le statut READY historique ne suffit pas.
 +
 diff --git a/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md b/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md
-index 0b5794ca..1c8ea66f 100644
+index 0b5794ca..f7934458 100644
 --- a/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md
 +++ b/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md
 @@ -627,3 +627,25 @@ Addendum append-only. Les 99 lignes du registre conservent leur statut publié,
@@ -179,7 +183,7 @@ index 0b5794ca..1c8ea66f 100644
 +| C3-05 | TENU | `attemptSituation` | libellés issus des faits | Pas de conformité D8. | C4 |
 +| C3-06 | PARTIEL | faits d'observation | pas de regex métier | Pas de catalogue spécialisé de blocages. | C4 si un fait nouveau l'exige |
 +| C3-07 | TENU | `requestStopCursorExecution` | persistance avant appel, second STOP sans rappel | Confirmation LIVE non prouvée. | C5 |
-+| C3-08 | TENU | merge + claim | observation tardive ne retire pas le STOP | — | — |
++| C3-08 | TENU | `mergeLockedProjection`, `persistCursorOwnedResult` | `ml5-attempt-supervision.pg.test.ts` | Un snapshot tardif ne retire pas le payload ni le STOP. | — |
 +| C3-09 | TENU | reconcile | pas de second envoi, LIVE refusé | Run non identifié reste explicite. | C5 |
 +| C3-10 | TENU | persistance avant `dispatchCursorRun` | empreinte durable | Pas de garantie fournisseur exactly-once. | C5 |
 +| C3-11 | TENU | `resumeAuthorizedAttemptsWithoutEffect` | même tentative, SCRIPTED seulement | Un run mémoire perdu n'est pas restauré. | C5 |
@@ -409,7 +413,7 @@ index f931963c..e3985f5e 100644
    return ATTEMPT_STATUS[status] ?? "État à confirmer";
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts b/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts
 new file mode 100644
-index 00000000..0944b15c
+index 00000000..d1ea8795
 --- /dev/null
 +++ b/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts
 @@ -0,0 +1,102 @@
@@ -452,9 +456,9 @@ index 00000000..0944b15c
 +
 +export function mergeAttemptProjection(
 +  previous: CursorLiveProjection,
-+  patch: CursorLiveProjection & { observations?: AttemptObservation[] },
-+): CursorLiveProjection & { observations?: AttemptObservation[] } {
-+  const prior = (previous as { observations?: AttemptObservation[] }).observations ?? [];
++  patch: Partial<CursorLiveProjection>,
++): CursorLiveProjection {
++  const prior = previous.observations ?? [];
 +  const incoming = patch.observations ?? [];
 +  const seen = new Set(prior.map((item) => item.key));
 +  const observations = [...prior];
@@ -516,7 +520,7 @@ index 00000000..0944b15c
 +  return "La situation est celle des faits déjà enregistrés.";
 +}
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
-index abf988c2..67a3b707 100644
+index abf988c2..e383dc6a 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
 +++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
 @@ -5,7 +5,7 @@ import { insertHumanDecision } from "@/domains/decisions/service";
@@ -536,7 +540,49 @@ index abf988c2..67a3b707 100644
  import { instructionFingerprint, transmissionFingerprint } from "./technical-contract-fingerprint";
  import { projectCursorTransmission, projectIntegralContract, technicalContractFromRow } from "./technical-contract";
  import { resolveCursorWorkspace } from "./workspace-resolver";
-@@ -1094,6 +1095,20 @@ export async function dispatchCursorExecution(input: {
+@@ -37,6 +38,41 @@ function parseLive(resultJson: string | null | undefined): CursorLiveProjection
+   }
+ }
+
++async function mergeLockedProjection(
++  attemptId: string,
++  patch: Partial<CursorLiveProjection>,
++  options?: { status?: string; skipIfTerminal?: boolean },
++): Promise<{ status: string; live: CursorLiveProjection } | null> {
++  return db.transaction(async (tx) => {
++    const row = (
++      await tx
++        .select()
++        .from(effectAttempts)
++        .where(eq(effectAttempts.id, attemptId))
++        .for("update")
++        .limit(1)
++    )[0];
++    if (!row) return null;
++    if (
++      options?.skipIfTerminal &&
++      (row.status === "COMPLETED" || row.status === "FAILED")
++    ) {
++      return { status: row.status, live: parseLive(row.resultJson) };
++    }
++    const live = mergeAttemptProjection(parseLive(row.resultJson), patch);
++    const status = options?.status ?? row.status;
++    await tx
++      .update(effectAttempts)
++      .set({
++        resultJson: JSON.stringify(live),
++        status,
++        updatedAt: new Date(),
++      })
++      .where(eq(effectAttempts.id, attemptId));
++    return { status, live };
++  });
++}
++
+ const PREPARED_RELEASED_WITHOUT_DECISION = "PREPARED_RELEASED_WITHOUT_DECISION";
+
+ async function retirePreparedAttempt(
+@@ -1094,6 +1130,20 @@ export async function dispatchCursorExecution(input: {
        qualificationRef: plan.qualificationRef ?? null,
      });
      transmissionFp = transmissionFingerprint(transmissionText);
@@ -557,57 +603,77 @@ index abf988c2..67a3b707 100644
    } catch (mandateErr) {
      const failLive: CursorLiveProjection = {
        terminalStatus: "error",
-@@ -1254,41 +1269,112 @@ export async function requestStopCursorExecution(input: {
+@@ -1252,58 +1302,149 @@ export async function requestStopCursorExecution(input: {
+       .limit(1)
+   )[0];
    if (!row) throw new StudioError("NOT_FOUND", "Tentative introuvable");
-   const live = parseLive(row.resultJson);
-   const plan = JSON.parse(row.planJson) as CursorExecutionPlan;
-+  if (live.terminalStatus === "finished" || live.terminalStatus === "cancelled") {
+-  const live = parseLive(row.resultJson);
+-  const plan = JSON.parse(row.planJson) as CursorExecutionPlan;
++  const requestedAt = new Date().toISOString();
++  const decision = await db.transaction(async (tx) => {
++    const locked = (
++      await tx
++        .select()
++        .from(effectAttempts)
++        .where(eq(effectAttempts.id, row.id))
++        .for("update")
++        .limit(1)
++    )[0];
++    if (!locked) throw new StudioError("NOT_FOUND", "Tentative introuvable");
++    const current = parseLive(locked.resultJson);
++    const currentPlan = JSON.parse(locked.planJson) as CursorExecutionPlan;
++    if (current.terminalStatus === "finished" || current.terminalStatus === "cancelled") {
++      return { kind: "end" as const, status: locked.status, live: current, plan: currentPlan };
++    }
++    if (current.stopRequestedAt) {
++      return { kind: "already" as const, status: locked.status, live: current, plan: currentPlan };
++    }
++    const requested: AttemptObservation = {
++      key: `stop-requested:${locked.id}`,
++      kind: "stop_requested",
++      source: "STUDIO",
++      observedAt: requestedAt,
++      summary: "Le Pilote a demandé l'arrêt de cette tentative.",
++      mode: currentPlan.effectProviderMode,
++    };
++    const persisted = mergeAttemptProjection(current, {
++      stopRequestedAt: requestedAt,
++      observations: [requested],
++    });
++    await tx
++      .update(effectAttempts)
++      .set({ resultJson: JSON.stringify(persisted), updatedAt: new Date() })
++      .where(eq(effectAttempts.id, locked.id));
++    return { kind: "call" as const, status: locked.status, live: persisted, plan: currentPlan };
++  });
++  const live = decision.live;
++  const plan = decision.plan;
++  if (decision.kind === "end") {
 +    return {
 +      attemptId: row.id,
-+      status: row.status,
++      status: decision.status,
 +      live,
 +      limits: [...(live.limits ?? []), "STOP_DOES_NOT_OVERRIDE_OBSERVED_END"],
 +      stopRequested: true as const,
 +      stopObserved: live.terminalStatus === "cancelled",
 +    };
 +  }
-+  if (live.stopRequestedAt) {
++  if (decision.kind === "already") {
 +    return {
 +      attemptId: row.id,
-+      status: row.status,
++      status: decision.status,
 +      live,
 +      limits: [...(live.limits ?? []), "STOP_ALREADY_REQUESTED"],
 +      stopRequested: true as const,
 +      stopObserved: Boolean(live.stopObservedAt),
 +    };
 +  }
-+  const requestedAt = new Date().toISOString();
-+  const requested: AttemptObservation = {
-+    key: `stop-requested:${row.id}`,
-+    kind: "stop_requested",
-+    source: "STUDIO",
-+    observedAt: requestedAt,
-+    summary: "Le Pilote a demandé l'arrêt de cette tentative.",
-+    mode: plan.effectProviderMode,
-+  };
-+  await db
-+    .update(effectAttempts)
-+    .set({
-+      resultJson: JSON.stringify(
-+        mergeAttemptProjection(live, {
-+          stopRequestedAt: requestedAt,
-+          observations: [requested],
-+        }),
-+      ),
-+      updatedAt: new Date(),
-+    })
-+    .where(eq(effectAttempts.id, row.id));
 +  const resolvedMode = resolveCursorAdapterMode();
 +  if (plan.effectProviderMode !== "SCRIPTED" || resolvedMode !== "SCRIPTED") {
 +    return {
 +      attemptId: row.id,
 +      status: row.status,
-+      live: mergeAttemptProjection(live, { stopRequestedAt: requestedAt, observations: [requested] }),
++      live,
 +      limits: ["CURSOR_LIVE_STOP_FORBIDDEN", "STOP_REQUEST_PERSISTED_BEFORE_CALL"],
 +      stopRequested: true as const,
 +      stopObserved: false,
@@ -670,6 +736,14 @@ index abf988c2..67a3b707 100644
 -      "STOP_UNCERTAIN_AFTER_POSSIBLE_EFFECT — conserver DISPATCHED, pas de succès inventé",
 -    ];
 -  }
+-  await db
+-    .update(effectAttempts)
+-    .set({
+-      resultJson: JSON.stringify(nextLive),
+-      status: nextStatus,
+-      updatedAt: new Date(),
+-    })
+-    .where(eq(effectAttempts.id, row.id));
 +    observations: confirmed
 +      ? [
 +          {
@@ -693,19 +767,59 @@ index abf988c2..67a3b707 100644
 +        ],
 +  });
 +  const nextStatus = confirmed ? "COMPLETED" : fresh?.status ?? row.status;
-   await db
-     .update(effectAttempts)
-     .set({
-@@ -1303,7 +1389,7 @@ export async function requestStopCursorExecution(input: {
-     live: nextLive,
-     limits: nextLive.limits ?? [],
++  const stored = await mergeLockedProjection(
++    row.id,
++    {
++      stopRequestedAt: nextLive.stopRequestedAt,
++      stopObservedAt: nextLive.stopObservedAt,
++      terminalStatus: nextLive.terminalStatus,
++      limits: nextLive.limits,
++      observations: nextLive.observations,
++    },
++    { status: nextStatus },
++  );
++  const storedLive = stored?.live ?? nextLive;
+   return {
+     attemptId: row.id,
+-    status: nextStatus,
+-    live: nextLive,
+-    limits: nextLive.limits ?? [],
++    status: stored?.status ?? nextStatus,
++    live: storedLive,
++    limits: storedLive.limits ?? [],
      stopRequested: true as const,
 -    stopObserved: Boolean(stop.stopObservedAt),
 +    stopObserved: confirmed,
    };
  }
 
-@@ -1432,6 +1518,15 @@ export async function reconcileCursorExecution(input: {
+@@ -1395,17 +1536,14 @@ export async function reconcileCursorExecution(input: {
+           release: true,
+         });
+       } else {
+-        await db
+-          .update(effectAttempts)
+-          .set({
+-            status: "COMPLETED",
+-            resultJson: JSON.stringify({
+-              ...nextLive,
+-              reportMarkdown: advanced.resultText,
+-            }),
+-            updatedAt: new Date(),
+-          })
+-          .where(eq(effectAttempts.id, row.id));
++        await mergeLockedProjection(
++          row.id,
++          {
++            ...nextLive,
++            reportMarkdown: advanced.resultText,
++          },
++          { status: "COMPLETED" },
++        );
+       }
+       // C21 — autonomous restitution (handoff→D8→Nora) without manual intermediate POSTs.
+       try {
+@@ -1432,6 +1570,15 @@ export async function reconcileCursorExecution(input: {
      }
    }
 
@@ -721,7 +835,7 @@ index abf988c2..67a3b707 100644
    // LIVE: observe existing run — never a second send.
    // "unknown" from a prior failed observe is NOT terminal — re-observe.
    const liveNeedsObserve =
-@@ -1560,6 +1655,88 @@ export async function reconcileCursorExecution(input: {
+@@ -1560,6 +1707,86 @@ export async function reconcileCursorExecution(input: {
    return { attemptId: row.id, status: row.status, live, limits };
  }
 
@@ -745,28 +859,26 @@ index abf988c2..67a3b707 100644
 +      .limit(1)
 +  )[0];
 +  if (!row || row.status === "COMPLETED" || row.status === "FAILED") return;
-+  const live = parseLive(row.resultJson);
 +  const plan = JSON.parse(row.planJson) as CursorExecutionPlan;
 +  const observedAt = new Date().toISOString();
-+  const next = mergeAttemptProjection(live, {
-+    observationState: "unavailable",
-+    observationFreshAt: live.observationFreshAt ?? null,
-+    observationSuspensionReason: input.reason,
-+    observations: [
-+      {
-+        key: `gap:${observedAt.slice(0, 16)}`,
-+        kind: "observation_gap",
-+        source: "STUDIO",
-+        observedAt,
-+        summary: "L'observation n'a pas abouti. La tentative n'est pas déclarée terminée.",
-+        mode: plan.effectProviderMode === "LIVE" ? "LIVE" : "SCRIPTED",
-+      },
-+    ],
-+  });
-+  await db
-+    .update(effectAttempts)
-+    .set({ resultJson: JSON.stringify(next), updatedAt: new Date() })
-+    .where(eq(effectAttempts.id, row.id));
++  await mergeLockedProjection(
++    row.id,
++    {
++      observationState: "unavailable",
++      observationSuspensionReason: input.reason,
++      observations: [
++        {
++          key: `gap:${observedAt.slice(0, 16)}`,
++          kind: "observation_gap",
++          source: "STUDIO",
++          observedAt,
++          summary: "L'observation n'a pas abouti. La tentative n'est pas déclarée terminée.",
++          mode: plan.effectProviderMode === "LIVE" ? "LIVE" : "SCRIPTED",
++        },
++      ],
++    },
++    { skipIfTerminal: true },
++  );
 +}
 +
 +export async function resumeAuthorizedAttemptsWithoutEffect(): Promise<{ resumed: number; skipped: number }> {
@@ -810,6 +922,110 @@ index abf988c2..67a3b707 100644
  export async function getCursorAttempt(input: {
    pilotId: string;
    projectId: string;
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-claim.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-claim.ts
+index 3b9791e8..76a21698 100644
+--- a/projects/sfia-studio-next/web/src/domains/execution/cursor-claim.ts
++++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-claim.ts
+@@ -15,6 +15,8 @@ import {
+   writeClaimInto,
+   type EffectClaim,
+ } from "./claim-lease";
++import { mergeAttemptProjection } from "./attempt-observation";
++import type { CursorLiveProjection } from "./types";
+
+ function sqlClaimInactive() {
+   return sql`(
+@@ -181,37 +183,58 @@ export async function persistCursorOwnedResult(input: {
+   status: "DISPATCHED" | "COMPLETED" | "AMBIGUOUS" | "FAILED";
+   release?: boolean;
+ }): Promise<void> {
+-  const fresh = (
+-    await db.select().from(effectAttempts).where(eq(effectAttempts.id, input.attemptId)).limit(1)
+-  )[0];
+-  if (!fresh || fresh.status !== "DISPATCHED") {
+-    throw new StudioError("CONFLICT", "DISPATCHED perdu — écriture refusée");
+-  }
+-  const claim = readClaim(fresh.resultJson);
+-  if (!claim || claim.claimToken !== input.claimToken || claim.releasedAt) {
+-    throw new StudioError("CONFLICT", "Claim fence invalide — écriture refusée");
+-  }
+-  const nextClaim = input.release ? releaseClaim(extendClaim(claim)) : extendClaim(claim);
+-  const nextJson = writeClaimInto(input.resultJson, nextClaim);
+-  const updated = await db
+-    .update(effectAttempts)
+-    .set({
+-      status: input.status,
+-      resultJson: nextJson,
+-      updatedAt: new Date(),
+-    })
+-    .where(
+-      and(
+-        eq(effectAttempts.id, input.attemptId),
+-        eq(effectAttempts.status, "DISPATCHED"),
+-        sqlCursorClaimTokenEquals(input.claimToken),
+-      ),
+-    )
+-    .returning({ id: effectAttempts.id });
+-  if (!updated[0]) {
+-    throw new StudioError(
+-      "CONFLICT",
+-      "Progression refusée — claimToken non propriétaire (fencing SQL)",
+-    );
++  await db.transaction(async (tx) => {
++    const fresh = (
++      await tx
++        .select()
++        .from(effectAttempts)
++        .where(eq(effectAttempts.id, input.attemptId))
++        .for("update")
++        .limit(1)
++    )[0];
++    if (!fresh || fresh.status !== "DISPATCHED") {
++      throw new StudioError("CONFLICT", "DISPATCHED perdu — écriture refusée");
++    }
++    const claim = readClaim(fresh.resultJson);
++    if (!claim || claim.claimToken !== input.claimToken || claim.releasedAt) {
++      throw new StudioError("CONFLICT", "Claim fence invalide — écriture refusée");
++    }
++    const previous = parseProjection(fresh.resultJson);
++    const incoming = parseProjection(input.resultJson);
++    let merged = mergeAttemptProjection(previous, incoming);
++    if (previous.terminalStatus === "finished" || previous.terminalStatus === "cancelled") {
++      merged = { ...merged, terminalStatus: previous.terminalStatus };
++    }
++    const nextClaim = input.release ? releaseClaim(extendClaim(claim)) : extendClaim(claim);
++    const nextJson = writeClaimInto(JSON.stringify(merged), nextClaim);
++    const updated = await tx
++      .update(effectAttempts)
++      .set({
++        status: input.status,
++        resultJson: nextJson,
++        updatedAt: new Date(),
++      })
++      .where(
++        and(
++          eq(effectAttempts.id, input.attemptId),
++          eq(effectAttempts.status, "DISPATCHED"),
++          sqlCursorClaimTokenEquals(input.claimToken),
++        ),
++      )
++      .returning({ id: effectAttempts.id });
++    if (!updated[0]) {
++      throw new StudioError(
++        "CONFLICT",
++        "Progression refusée — claimToken non propriétaire (fencing SQL)",
++      );
++    }
++  });
++}
++
++function parseProjection(resultJson: string | null | undefined): CursorLiveProjection {
++  try {
++    return JSON.parse(resultJson || "{}") as CursorLiveProjection;
++  } catch {
++    return {};
+   }
+ }
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-live-supervisor.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-live-supervisor.ts
 index 3a1b10f8..ef031323 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/cursor-live-supervisor.ts
@@ -1039,6 +1255,207 @@ index 7f04fe8f..5f9a3123 100644
    limits?: string[];
    claim?: unknown;
  };
+diff --git a/projects/sfia-studio-next/web/tests/integration/ml5-attempt-supervision.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/ml5-attempt-supervision.pg.test.ts
+new file mode 100644
+index 00000000..96d7666b
+--- /dev/null
++++ b/projects/sfia-studio-next/web/tests/integration/ml5-attempt-supervision.pg.test.ts
+@@ -0,0 +1,195 @@
++/**
++ * C3 — STOP, observation and a late claim write share one PostgreSQL row.
++ * SCRIPTED only. No provider call beyond the scripted adapter.
++ */
++import { afterEach, beforeAll, describe, expect, it } from "vitest";
++import { config } from "dotenv";
++config({ path: ".env.local" });
++
++import { mkdtempSync } from "fs";
++import { tmpdir } from "os";
++import { join } from "path";
++import { eq } from "drizzle-orm";
++import { db } from "@/db/client";
++import { effectAttempts } from "@/db/schema";
++import {
++  authorizeCursorExecution,
++  dispatchCursorExecution,
++  noteObservationUnavailable,
++  prepareCursorExecution,
++  requestStopCursorExecution,
++} from "@/domains/execution/cursor-attempt-service";
++import { persistCursorOwnedResult } from "@/domains/execution/cursor-claim";
++import { readClaim } from "@/domains/execution/claim-lease";
++import { createTechnicalContract } from "@/domains/execution/technical-contract";
++import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
++import { __resetScriptedCursorRunsForTests } from "@/domains/execution/cursor-sdk-adapter";
++import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
++import { newId } from "@/lib/ids";
++import { StudioError } from "@/lib/http-errors";
++import type { TechnicalContractBody } from "@/domains/execution/types";
++
++function body(): TechnicalContractBody {
++  return withScriptedRestitution({
++    title: "Supervision",
++    engagements: {
++      willDo: "observer",
++      willNotDo: "renvoyer",
++      expectedResult: "même tentative",
++      pilotControl: "STOP",
++    },
++    volets: {
++      mission: "c3",
++      perimeter: "sandbox",
++      capabilitiesAuthority: "scripted",
++      stopConditions: "STOP",
++      proofsSources: "handoff",
++      integrity: "fp",
++    },
++    instructionText: "scripted supervision",
++    risks: [],
++    exclusions: [],
++    acceptance: { criteria: ["stop conservé"], expectedProofs: ["handoff"] },
++    executor: { kind: "CURSOR_SDK_LOCAL", capabilities: [], permissionsNeeded: [] },
++    stopConditions: ["STOP"],
++    reversibilityLimits: ["no rollback"],
++    gitScope: null,
++  });
++}
++
++describe("PostgreSQL attempt supervision", () => {
++  beforeAll(() => {
++    if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required");
++    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
++    process.env.SFIA_CURSOR_WORKSPACE_ROOT = mkdtempSync(join(tmpdir(), "sfia-c3-sup-"));
++    process.env.SFIA_AUTONOMOUS_NORA_AVIS = "0";
++  });
++
++  afterEach(() => {
++    delete process.env.SFIA_CURSOR_SCRIPTED_PHASED;
++    __resetScriptedCursorRunsForTests();
++  });
++
++  it("keeps the payload and the STOP when observation and a second STOP run together", async () => {
++    process.env.SFIA_CURSOR_SCRIPTED_PHASED = "1";
++    const seeded = await seedPilotProjectWithCognitiveFiliation();
++    const contract = await createTechnicalContract({
++      pilotId: seeded.pilotId,
++      projectId: seeded.projectId,
++      preparationId: seeded.preparationId,
++      contractKey: "c3-stop",
++      body: body(),
++      markReady: true,
++      sourcesSufficient: true,
++      cognitiveWorkId: seeded.cognitiveWorkId,
++      cognitiveRevision: seeded.cognitiveRevision,
++    });
++    const prepared = await prepareCursorExecution({
++      pilotId: seeded.pilotId,
++      projectId: seeded.projectId,
++      contractId: contract.contractId,
++      correlationKey: newId("corr"),
++      workspaceKey: "default",
++    });
++    await authorizeCursorExecution({
++      pilotId: seeded.pilotId,
++      projectId: seeded.projectId,
++      attemptId: prepared.attemptId,
++      statement: "Oui",
++      inspectedFingerprint: contract.fingerprint,
++      confirmed: true,
++    });
++    await dispatchCursorExecution({
++      pilotId: seeded.pilotId,
++      projectId: seeded.projectId,
++      attemptId: prepared.attemptId,
++    });
++
++    const before = (
++      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prepared.attemptId)).limit(1)
++    )[0];
++    const beforeLive = JSON.parse(before?.resultJson || "{}") as {
++      transmissionFingerprint?: string;
++      transmissionText?: string;
++    };
++    expect(before?.status).toBe("DISPATCHED");
++    expect(beforeLive.transmissionFingerprint).toBeTruthy();
++    expect(beforeLive.transmissionText).toContain(contract.fingerprint);
++
++    const [first, second] = await Promise.all([
++      requestStopCursorExecution({
++        pilotId: seeded.pilotId,
++        projectId: seeded.projectId,
++        attemptId: prepared.attemptId,
++      }),
++      requestStopCursorExecution({
++        pilotId: seeded.pilotId,
++        projectId: seeded.projectId,
++        attemptId: prepared.attemptId,
++      }),
++      noteObservationUnavailable({
++        pilotId: seeded.pilotId,
++        projectId: seeded.projectId,
++        attemptId: prepared.attemptId,
++        reason: "OBSERVATION_UNAVAILABLE",
++      }),
++    ]);
++
++    const after = (
++      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prepared.attemptId)).limit(1)
++    )[0];
++    const live = JSON.parse(after?.resultJson || "{}") as {
++      transmissionFingerprint?: string;
++      transmissionText?: string;
++      stopRequestedAt?: string;
++      terminalStatus?: string;
++      observations?: Array<{ key: string }>;
++    };
++    expect(after?.id).toBe(prepared.attemptId);
++    expect(live.transmissionFingerprint).toBe(beforeLive.transmissionFingerprint);
++    expect(live.transmissionText).toBe(beforeLive.transmissionText);
++    expect(live.stopRequestedAt).toBeTruthy();
++    expect(live.observations?.some((item) => item.key === `stop-requested:${prepared.attemptId}`)).toBe(true);
++    const outcomes = [first.limits.join(" "), second.limits.join(" ")].join(" | ");
++    expect(outcomes).toMatch(/STOP_ALREADY_REQUESTED|STOP_OBSERVED|STOP_REQUESTED_NOT_CONFIRMED/);
++
++    const claim = readClaim(after?.resultJson);
++    if (after?.status === "DISPATCHED" && claim && !claim.releasedAt) {
++      await persistCursorOwnedResult({
++        attemptId: prepared.attemptId,
++        claimToken: claim.claimToken,
++        resultJson: JSON.stringify({ terminalStatus: "finished", limits: ["LATE_SNAPSHOT"] }),
++        status: "COMPLETED",
++        release: true,
++      });
++      const late = (
++        await db.select().from(effectAttempts).where(eq(effectAttempts.id, prepared.attemptId)).limit(1)
++      )[0];
++      const lateLive = JSON.parse(late?.resultJson || "{}") as {
++        transmissionFingerprint?: string;
++        stopRequestedAt?: string;
++        terminalStatus?: string;
++      };
++      expect(lateLive.transmissionFingerprint).toBe(beforeLive.transmissionFingerprint);
++      expect(lateLive.stopRequestedAt).toBe(live.stopRequestedAt);
++      if (live.terminalStatus === "cancelled" || live.terminalStatus === "finished") {
++        expect(lateLive.terminalStatus).toBe(live.terminalStatus);
++      }
++    } else {
++      await expect(
++        persistCursorOwnedResult({
++          attemptId: prepared.attemptId,
++          claimToken: claim?.claimToken ?? "absent",
++          resultJson: JSON.stringify({ terminalStatus: "finished", limits: ["LATE_SNAPSHOT"] }),
++          status: "COMPLETED",
++          release: true,
++        }),
++      ).rejects.toBeInstanceOf(StudioError);
++      const late = (
++        await db.select().from(effectAttempts).where(eq(effectAttempts.id, prepared.attemptId)).limit(1)
++      )[0];
++      const lateLive = JSON.parse(late?.resultJson || "{}") as { stopRequestedAt?: string };
++      expect(lateLive.stopRequestedAt).toBe(live.stopRequestedAt);
++    }
++  });
++});
 diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-attempt-observation.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-attempt-observation.test.ts
 new file mode 100644
 index 00000000..1271417e
