@@ -1,1769 +1,1171 @@
-# Review Pack — C1 finalisation corrective
+# Review Pack — C2 — Transmission intégrale et lancement automatique
 
-- Date : 30 novembre 2026, 11:31 Europe/Paris
-- GO Morris : accordé pour la reprise corrective, l'intégration DEV et la publication sur la branche produit
-- Cycle : 8 Delivery / Critical / INC
-- Projet : projects/sfia-studio-next/
-- Branche : sfia/next-ml5-integrated-delivery-20261123
-- HEAD initial : 69f36cb4ae0b2acf5d66feb461d1a6c106342dab
-- Tree initial : 4b777cb65251f6c0c29fc50688053f1da6f3eab8
-- HEAD final : c21c54b9efee2844f0a97282f2d9bd151c7e6719
-- Tree final : 8dcb2756e73445272f9f4d3217ea3e1199f9b3b5
-- origin/main : 997897fd7cf914771e7d08e8030dc7123fab7d25
-- Branche documentaire non modifiée : docs/next-openai-studio-convergence-20261126 @ 078510876986d1cbacc65f3656a909d5f6f5fbc7
-- Handoff d'entrée : 6421154d65920ae6e85e3170d875d445d3a0d863 blob 19eed690ffe15fb6b431f5a07808cd2245b2220f
-- Diff de revue : 69f36cb4..c21c54b9
-- Aucune PR ouverte observée sur la branche produit avant le push
-- CI : les workflows observés se déclenchent sur push ou pull request vers main. Ce push ne vise pas main. CI NOT RUN — BY MANDATE.
+- Date : 2026-11-30 12:00 CET
+- Cycle : 08 Delivery projet
+- Profil : Critical
+- Typologie : INC
+- Gouvernance : D3
+- Environnement : DEV SCRIPTED
+- Review Pack : FULL
+- Review Handoff : required / publish-in-cycle
 
-## Verdict
+## Git Truth
 
-C1 — DEV READY FOR CRITICAL REVIEW WITH DOCUMENTED RESERVES
+Entrée locale vérifiée, identique au distant :
 
-La capacité C1 est construite sur le candidat publié. Les tests bloquants de destination, d'autorité et de non-régression exécutés sont verts. Le runtime DEV sert ce build. La comparaison graphique exhaustive et seize erreurs TypeScript hors périmètre restent des réserves, pas des écarts d'autorité.
-
-C2 NON AUTORISÉ. LOT 1 NOT ACCEPTED. LOT 2 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
-
-## Arbitrages Morris du 30 novembre
-
-- La destination de restitution est le dépôt Git autorisé rattaché au projet.
-- Studio n'impose pas la branche, le SHA de base, le dossier ni le chemin du Review Handoff.
-- Cursor choisit ces modalités dans le dépôt autorisé, après l'autorisation du Pilote. Ce choix n'est pas exécuté dans C1.
-- Une restriction déterminante propre à la mission reste opposable.
-- Les trois restitutions ont un format v1 explicite, injecté par Studio.
-- Le volet 5 est le propriétaire visuel. Les cartes séparées sont retirées.
-- La comparaison graphique exhaustive Figma/runtime est reportée à la RECETTE intégrée.
-- Publication DEV et handoff externe sont demandés dans ce cycle.
-
-## Git et environnement
-
+- Dépôt : mcleland147/sfia-workspace
 - Worktree : /Users/morris/Projects/sfia-wt-next-ml5-20261123
-- Remote : https://github.com/mcleland147/sfia-workspace.git
-- Push vérifié : c21c54b9efee2844f0a97282f2d9bd151c7e6719 sur sfia/next-ml5-integrated-delivery-20261123
-- DEV : http://127.0.0.1:3100 processus 90462 build RCVlX5COxoDR7taIqA3Gf mode SCRIPTED
-- RECETTE : 127.0.0.1:3200 processus 68594 inchangée, source 61976b98, build jPuqiNPLoh9eKUdBF_ttz
-- PostgreSQL : 5433 DEV, 5434 RECETTE, schéma 031, aucune migration
-- Version : 0.0.0-dev, NO RELEASE
+- Branche : sfia/next-ml5-integrated-delivery-20261123
+- HEAD d'entrée : c21c54b9efee2844f0a97282f2d9bd151c7e6719
+- Tree d'entrée : 8dcb2756e73445272f9f4d3217ea3e1199f9b3b5
+- origin/main : 997897fd7cf914771e7d08e8030dc7123fab7d25
+- Branche documentaire non modifiée : docs/next-openai-studio-convergence-20261126 à 717ea1f10b7aa7187d1badfdde2cd68e70f32e15
+- Handoff d'entrée : 11a80de22b620051fca15e5d6ecab68c0947e5b6
+- Blob d'entrée : 83e7de309a99d302d35238d8885509ca956a78b1
 
-## Traitement B01 à B08
+Sortie :
 
-| Écart | Statut | Preuve | Réserve / sortie |
-|---|---|---|---|
-| B01 Destination | Traité | resolveAuthorizedRestitutionDestination ; test nominal PostgreSQL | Le SHA de restitution n'est plus une condition de READY, par arbitrage |
-| B02 Autorité | Traité | restitutionAuthorityGap ; détachement et révocation refusent le nouvel effet | Dépôt d'un autre projet couvert par l'absence de rattachement |
-| B03 Incertitudes | Traité | determinantUnknown conservé ; gitEffect read, mutate ou none | Aucune |
-| B04 Branche | Traité et simplifié | Aucune branche imposée ; main reste contradictoire si elle est déclarée | Le choix de branche appartient à Cursor en C2 |
-| B05 Option A | Traité dans la limite C1 | Opérations autorisables sans exécution ; pas de mutation artificielle | Le raccord au point d'effet est C2 |
-| B06 Applicabilité | Traité | READY, préparation, autorisation, dispatch ; contrat protégé et effet autorisé puis révoqué | Les routes HTTP délèguent à ces fonctions. Aucun second contrôle n'y est ajouté |
-| B07 UX | Partiel par arbitrage | Volet 5, cartes retirées, build et serveur | Comparaison graphique exhaustive reportée en RECETTE. Pas de contournement de session |
-| B08 Documentation | Traité pour la branche produit | Conception, architecture, as-built, registre, acceptation, delivery | Branche documentaire non poussée. Sections à synchroniser indiquées plus bas |
+- HEAD : c18bb350a18596dbc6764b7dc376f02970b393f2
+- Tree : 05cbfecc9cd53313d636eb7cf37c136186b242ed
+- Distant vérifié : c18bb350a18596dbc6764b7dc376f02970b393f2
+- Avance : c21c54b9..c18bb350, fast-forward
+- Aucune PR ouverte
+- CI NOT RUN — BY MANDATE. Les workflows ne partent que sur pull_request vers main ou push vers main.
 
-## Matrice C1-01 à C1-20
+Les fichiers temporaires historiques restent non suivis et hors commit.
 
-| Exigence | Statut | Fichiers | Preuve | Réserve / propriétaire / sortie |
-|---|---|---|---|---|
-| C1-01 Trois obligations canoniques | Traité | restitution-obligations.ts | test unitaire | Aucune |
-| C1-02 Critères et preuves Nora conservés | Traité | applyCommonRestitution | test unitaire et PostgreSQL | Aucune |
-| C1-03 Dépôt autorisé comme destination | Traité | resolveAuthorizedRestitutionDestination | trois missions READY | Aucune |
-| C1-04 Branche, SHA et chemin non exigés | Traité | restitutionBlockedReasons | contrat READY avec ces champs nuls | Choix Cursor en C2 |
-| C1-05 Restriction déterminante opposable | Traité | branche main, SHA abc123, chemin dangereux | tests unitaire et PostgreSQL | Aucune |
-| C1-06 Besoin Git inconnu conservé | Traité | gitScopeFromNora | test unitaire GIT_UNKNOWN | Aucune |
-| C1-07 Lecture distincte de la mutation | Traité | gitEffect | audit businessMutation false | Aucune |
-| C1-08 Opérations autorisables non exécutées | Traité | publicationOps | aucun createBranch produit | Exécution en C2 |
-| C1-09 Pas de second moteur Git | Traité | resource-service existant | revue du diff | Aucune |
-| C1-10 Contrôle rejoué avant effet | Traité | server-ready, prepare, authorize, dispatch | test de révocation | Aucune |
-| C1-11 Détachement et révocation | Traité | restitutionAuthorityGap | PostgreSQL | Aucune |
-| C1-12 Historique non réécrit | Traité | empreinte sans clés nouvelles | test d'empreinte | Les lignes historiques restent en base |
-| C1-13 LIVE refusé | Traité | cursorLiveDispatchBlocked | test adaptateur | Aucun appel SDK LIVE |
-| C1-14 Format v1 | Traité | COMMON_RESTITUTION_OBLIGATIONS | formatVersion v1 persisté | Parsing et collecte en C4 |
-| C1-15 Volet 5 propriétaire | Traité | ContractViewer | structure du composant | Pixels Figma non comparés |
-| C1-16 Cartes séparées retirées | Traité | ContractViewer | section retirée du diff | Aucune |
-| C1-17 Trois familles de mission | Traité | ml5-c1-restitution-destination.pg.test.ts | mutation, audit, externe | Aucune |
-| C1-18 Empreinte | Traité | technicalContractFingerprint | changement de destination change l'empreinte | Empreinte de transmission = C2 |
-| C1-19 Schéma inchangé | Traité | aucune migration | revue du diff | 031 |
-| C1-20 Transmission hors cycle | Hors C1 | dette assumée | l'instruction seule resterait transmise | Exit C2. T-03 partiel |
+## GO Morris
 
-## Réconciliation des 99 exigences
+Construction C2, tests DEV SCRIPTED, commit et push sur la branche produit, runtime DEV, Review Handoff externe. Aucun GO Cursor LIVE, Nora LIVE, C3, C4 ou C5.
 
-C1 ne déclare pas la conformité ML5. Une exigence non citée comme touchée conserve le statut du registre et reste hors de ce cycle.
+## Sources
 
-| ID | Statut registre | Rapport à C1 | Réserve / sortie |
-|---|---|---|---|
-| A01 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| A02 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| A03 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| A04 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| A05 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| A06 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| A07 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| A08 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| A09 | PARTIEL | C1 conserve le blocage d'une restriction inconnue. Hors clôture. | Propriétaire du registre. Pas de clôture ML5. |
-| A10 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| A11 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| A12 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| B01 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| B02 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| B03 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| B04 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| B05 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| B06 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| B07 | PARTIEL→C22 | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| B08 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| B09 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| C01 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| C02 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| C03 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| C04 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| C05 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| C06 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| C07 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| C08 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| D01 | PARTIEL | C1 : préparation Nora résout le dépôt autorisé. Investigation LIVE non prouvée. | Propriétaire du registre. Pas de clôture ML5. |
-| D02 | PARTIEL | C1 : READY refuse dépôt absent, contradictoire, branche protégée, SHA invalide. | Propriétaire du registre. Pas de clôture ML5. |
-| D03 | PARTIEL | C1 : format v1 entre dans l'empreinte des contrats neufs. Historique non réécrit. | Propriétaire du registre. Pas de clôture ML5. |
-| D04 | PARTIEL | Quatre engagements conservés. | Propriétaire du registre. Pas de clôture ML5. |
-| D05 | PARTIEL | Volet 5 porte les trois restitutions et le dépôt. Comparaison Figma reportée. | Propriétaire du registre. Pas de clôture ML5. |
-| D06 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| D07 | PARTIEL | Empreinte inspectée. Transmission intégrale absente : T-03 partiel, exit C2. | Propriétaire du registre. Pas de clôture ML5. |
-| D08 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| D09 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| D10 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| D11 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| D12 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| E01 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| E02 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| E03 | PARTIEL | Préparation d'effet refusée si le dépôt n'est plus autorisé. | Propriétaire du registre. Pas de clôture ML5. |
-| E04 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| E05 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| E06 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| E07 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| E08 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| E09 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| E10 | PARTIEL→C19 | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| E11 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| E12 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| E13 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| E14 | PARTIEL | Restitution Git distincte de la mutation. Git non requis hors réalisation Cursor. | Propriétaire du registre. Pas de clôture ML5. |
-| E15 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| F01 | PARTIEL | Lisibilité du dépôt vérifiée. Branche et SHA ne sont plus une précondition générale. | Propriétaire du registre. Pas de clôture ML5. |
-| F02 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| F03 | PARTIEL | Opérations autorisables bornées. Elles ne sont pas exécutées dans C1. | Propriétaire du registre. Pas de clôture ML5. |
-| F04 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| F05 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| F06 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| F07 | PARTIEL | Pull request, merge et force-push exclus du périmètre autorisable. | Propriétaire du registre. Pas de clôture ML5. |
-| F08 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| F09 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| G01 | PARTIEL | Le contrat demande le handoff. Aucun dossier physique imposé. Collecte = C4. | Propriétaire du registre. Pas de clôture ML5. |
-| G02 | PARTIEL | Le format v1 demande ces identités. Elles ne sont pas collectées ici. | Propriétaire du registre. Pas de clôture ML5. |
-| G03 | PARTIEL | Le format v1 demande ces rubriques. Aucun rapport de réalisation n'est produit. | Propriétaire du registre. Pas de clôture ML5. |
-| G04 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| G05 | EC | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| G06 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| G07 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| G08 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| G09 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| G10 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| G11 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| G12 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| G13 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| G14 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| G15 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| H01 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| H02 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| H03 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| H04 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| H05 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| H06 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| H07 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| H08 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| I01 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| I02 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| I03 | PARTIEL | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| I04 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| I05 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| I06 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| I07 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| I08 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| I09 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| I10 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
-| I11 | NV | Hors C1. Statut registre conservé. | Propriétaire du registre. Pas de clôture ML5. |
+SFIA v2.6 déjà établie sur main. Conception v0.11 blob 0549277bc3404acfc8b500e3fd7211d74a6c0562 et suivi ML5 blob d3a6d75453ad12a14690da43d9caaf1006368363, lus comme sources, non modifiés. Propriétaires produit à c21c54b9. SDK installé @cursor/sdk 1.4.2. Frame Figma 12.06a non retranscrite : la comparaison graphique exhaustive est reportée en RECETTE intégrée.
 
-Exigences lues dans le registre : 99.
+## Qualification SDK 1.4.2
 
-## Contrats de restitution v1
+Paquet installé, version 1.4.2, types dans dist/esm. Agent.create, Agent.resume et Agent.prompt existent. Agent.send accepte une chaîne ou un message structuré, un idempotencyKey optionnel, et retourne une promesse de Run. Le README installé documente des limites de fs et le résumé de contexte. Il ne documente pas de plafond d'octets du message ni une garantie d'idempotence. Aucun appel LIVE. Le double envoi SCRIPTED ne prouve pas l'idempotence du fournisseur. Les identifiants scripted-agent et scripted-run sont qualifiés SCRIPTED.
 
-Les textes exacts sont COMMON_RESTITUTION_OBLIGATIONS dans restitution-obligations.ts, version v1. Ils demandent le rapport SDK structuré, le Review Handoff en dix-huit rubriques et le manifeste de collecte. Le SDK n'est pas déclaré capable de garantir ce schéma. Le retour original doit être conservé. La collecte est C4.
+## Résultat construit
+
+Après Oui, la route authorize appelle dispatchCursorExecution dans la même requête. Le navigateur ne poste plus /dispatch et ne reprend plus une tentative AUTHORIZED au montage. Le payload est construit après le claim depuis la ligne fraîche. Il contient la projection Markdown du contrat, le format technique v1, et l'enveloppe de tentative. transmissionFingerprint est le SHA-256 des octets UTF-8 de cette chaîne. Il est stocké à côté du texte dans resultJson. L'adaptateur SCRIPTED enregistre la chaîne reçue. Un test PostgreSQL lit cette chaîne pour une mission de modification et une mission d'audit. Une révocation après le claim n'appelle pas l'adaptateur. Seul SCRIPTED/SCRIPTED passe. LIVE et les divergences lèvent CURSOR_LIVE_DISPATCH_FORBIDDEN avant l'import du SDK. Le mandat de restitution existe sans branche ni SHA imposés. main et master restent refusés. Aucune écriture Git métier.
+
+## Preuves
+
+- tests/unit/ml5-integral-transmission.test.ts : 5 tests, empreinte, projection, mandat sans branche, quatre modes, présentation.
+- tests/integration/ml5-c1-restitution-destination.pg.test.ts : 5 tests, dont la capture du payload et la révocation après claim.
+- Rejoués et verts : obligations, option A, readiness, invariants, anti-duplicat, dispatch PostgreSQL, autorité, continuité, C21, C24 fencing, C9, C12.
+- TypeScript : les 16 diagnostics hors périmètre sont inchangés. Aucun diagnostic nouveau dans les fichiers C2.
+- Build Next : réussi. Build DEV : jGfSfGRBPcE1rXPZqFyUF. URL : http://127.0.0.1:3100. Processus 3265. Login HTTP 200. RECETTE 3200, processus 68594, inchangée.
+- Schéma 031 inchangé. Dépendance SDK inchangée.
 
 ## Réserves
 
-- Comparaison graphique exhaustive Figma/runtime : propriétaire Morris, sortie à la RECETTE intégrée. Frames restantes utiles : 12.02c 1553:1141, 12.05c 1553:1360, 12.14c 1553:1433, 12.16c 1558:2331. 12.04c et 12.04d sont retirées des contrôles. 12.06a est hors C1. Non conforme n'est pas déclaré : la comparaison n'a pas été faite.
-- TypeScript : seize erreurs préexistantes, aucune dans les fichiers de ce diff, aucune introduite ou aggravée par C1. Le build Next et le runtime passent. Acceptation demandée à Morris. Fichiers : ml3-composer-dictation-integrated.pg.test.ts, ml5-documentary-autonomy.pg.test.ts, ml5-web-query-authority.pg.test.ts, ml3-composer-dictation-session.test.ts, ml5-activity-hierarchy.test.ts, ml5-http-attempt-finops-correlation.test.ts, ml5-pdf-extract.test.ts, ml5-provider-sdk-agents-tool-loop.integration.test.ts, ml5-provider-sdk-frontier.integration.test.ts. Sortie : un cycle qui possède ces modules, pas un durcissement transverse dans C1.
-- Réserves lot 1 non levées : requalification cognitive positive, parcours navigateur Q1 vers Q2, campagne métier neuve, traçabilité du manifeste, unicité d'autorité.
-- T-03 partiel jusqu'à C2.
+- Réception SDK LIVE non prouvée. T-05 et T-06 non qualifiés. C3, C4 et C5 non autorisés.
+- Aucun plafond de taille SDK documenté : un payload incompatible ne peut pas être refusé sur une limite qui n'est pas écrite.
+- La permission d'écriture Cursor n'est pas déduite d'une lecture GitHub Studio.
+- Une consigne de workspace n'est pas un confinement. Écart de réalisme avant C5.
+- Comparaison graphique Figma/runtime reportée à la RECETTE intégrée.
+- Les 16 diagnostics TypeScript hors C2 restent une réserve.
+- Les réserves du lot 1 restent ouvertes.
+- Fermer le navigateur après l'enregistrement du Oui n'arrête pas la requête serveur déjà engagée. La perte du processus serveur avant l'envoi laisse la tentative AUTHORIZED. Aucun worker nouveau n'a été ajouté.
 
-## Synchronisation documentaire à faire sous mandat distinct
+## Verdict du pack
 
-Ne pas pousser docs/next-openai-studio-convergence-20261126 dans ce cycle. Sections à aligner plus tard sur l'arbitrage du 30 novembre :
+C2 — INTEGRAL CONTRACT TRANSMISSION AND AUTOMATIC LAUNCH IMPLEMENTED — DEV READY FOR CRITICAL REVIEW WITH DOCUMENTED RESERVES.
 
-- suivi-realisation-gouvernee-et-resultats-ml5.md, passage qui exige encore branch, base, chemins et six frames pour C1, et qui propose le profil Standard.
-- conception v0.10 §§5.13, 5.14, 5.15 et 5.16 : destination réduite au dépôt autorisé, choix technique de Cursor, format v1, volet 5, report de la comparaison graphique, frames 12.04c et 12.04d retirées.
+C1 ACCEPTED IN DEV WITH DOCUMENTED RESERVES. C3 NON AUTORISÉ. LOT 1 NOT ACCEPTED. LOT 2 IN PROGRESS. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
-## Tests exécutés
+## Exemple non sensible
 
-- ml5-restitution-obligations, readiness, technical-contract, nora-contract-bridge, cursor-git-option-a, realization-presentation : verts
-- ml5-c1-restitution-destination.pg.test.ts : 3 verts, dont mutation, audit, mission externe, absence, détachement, branche protégée, autorisation puis révocation
-- dispatch, autorité, continuité, C21, C22, C24, invariants et anti-duplicat : verts
-- next build : réussi, identifiant RCVlX5COxoDR7taIqA3Gf
-- git diff --check : propre avant commit
-- TypeScript intégral : non vert, seize erreurs hors C1
+Cet exemple est produit par projectIntegralContract et projectCursorTransmission, les mêmes fonctions que le chemin d'envoi. Le test PostgreSQL prouve que l'adaptateur SCRIPTED reçoit le texte construit par ces fonctions et que son empreinte égale celle persistée. Les identités ci-dessous sont fictives.
 
-## Fichier créé
+# Mission de qualification
 
-Le contenu intégral suit.
+- Contrat : tctr_exemple
+- Clé : k_exemple
+- Version : 1
+- Intervention : int_exemple
+- Corrige : aucune
+- Tentative d'origine : aucune
+- Empreinte : empreinte-contrat-exemple
+- État : READY
 
-```
-/**
- * C1 corrective — nominal Nora production resolves the Git SHA at the provider boundary.
- * The contract body does not receive a prebuilt destination.
- */
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
-import { config } from "dotenv";
-config({ path: ".env.local" });
+## Engagements
 
-import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
-import { qualifyTechnicalContractReadyServerSide } from "@/domains/execution/technical-contract-server-ready";
-import {
-  authorizeCursorExecution,
-  dispatchCursorExecution,
-  prepareCursorExecution,
-} from "@/domains/execution/cursor-attempt-service";
-import { getTechnicalContract } from "@/domains/execution/technical-contract";
-import { resolveGitHubProvider } from "@/domains/integrations/github-provider";
-import {
-  completeGitHubAuthorization,
-  disconnectIntegration,
-  startGitHubAuthorization,
-} from "@/domains/integrations/authorization-service";
-import { attachRepositoryToProject, detachProjectLink } from "@/domains/integrations/project-link-service";
-import { listGitRefs, listProjectGitSources } from "@/domains/integrations/resource-service";
-import { resetScriptedStore } from "@/domains/integrations/scripted-github-provider";
-import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
-import { newId } from "@/lib/ids";
+Ce qui sera fait : Lire le module
+Ce qui ne sera pas fait : Ne pas le modifier
+Résultat attendu : Une note
+Contrôle du Pilote : Le Pilote décide
 
-async function attachedProject() {
-  resetScriptedStore();
-  const seeded = await seedPilotProjectWithCognitiveFiliation("c1-destination");
-  const sessionId = newId("sid");
-  const started = await startGitHubAuthorization(seeded.pilotId, "/settings/integrations", sessionId);
-  const status = await completeGitHubAuthorization({
-    pilotId: seeded.pilotId,
-    state: started.state,
-    studioSessionId: sessionId,
-  });
-  const repo = status.repositories[0]!;
-  await attachRepositoryToProject(seeded.pilotId, seeded.projectId, repo.id);
-  const listed = await listGitRefs({
-    pilotId: seeded.pilotId,
-    projectId: seeded.projectId,
-    repositoryId: repo.id,
-    refPrefix: repo.defaultBranch ?? "main",
-  });
-  const base = listed.refs.find((ref) => ref.name === (repo.defaultBranch ?? "main"));
-  if (!base?.sha) throw new Error("scripted base SHA missing");
-  await resolveGitHubProvider().createBranch(
-    seeded.pilotId,
-    repo.fullName,
-    "qualif/restitution",
-    base.sha,
-  );
-  return { seeded, repo, baseSha: base.sha.toLowerCase() };
-}
+## Volets
 
-async function produce(
-  attached: Awaited<ReturnType<typeof attachedProject>>,
-  git: {
-    gitNeed: "required" | "not_required";
-    gitEffect: "read" | "mutate" | "none";
-    mission: string;
-    proof: string;
-  },
-) {
-  const { seeded, repo } = attached;
-  const produced = await bridgeNoraTurnToContractPreparation({
-    pilotId: seeded.pilotId,
-    projectId: seeded.projectId,
-    preparationId: seeded.preparationId,
-    conversationId: newId("conv"),
-    turnCommandId: newId("tcmd"),
-    userText: git.mission,
-    workId: seeded.cognitiveWorkId,
-    workRevision: seeded.cognitiveRevision,
-    qualification: {
-      status: "READY",
-      intents: [],
-      goal: git.mission,
-      desiredOutcome: "Un résultat vérifiable",
-      replyDraft: "",
-    } as never,
-    observedSources: [{ kind: "GIT", ref: "acme/docs-projet@main", coverage: "CONSULTED" }],
-    productionInstruction: `${git.mission}. Instruction technique assez longue pour le contrat.`,
-    acceptanceCriteria: ["le critère Nora reste présent"],
-    expectedProofs: [git.proof],
-    mission: git.mission,
-    willDo: git.mission,
-    expectedResult: "Un résultat vérifiable",
-    attemptPrepare: true,
-    realizationOperation: "first",
-    gitNeed: git.gitNeed,
-    gitEffect: git.gitEffect,
-    repositoryFullName: repo.fullName,
-  });
-  expect(produced.prepared?.contractId).toBeTruthy();
-  const contract = await getTechnicalContract({
-    pilotId: seeded.pilotId,
-    projectId: seeded.projectId,
-    contractId: produced.prepared!.contractId,
-  });
-  return { seeded, contract };
-}
+Mission : Auditer
+Périmètre : Le module local
+Capacités et autorité : Lecture
+STOP : STOP si le dépôt change
+Preuves et sources : Note de lecture
+Intégrité : Version inspectée
 
-describe("C1 nominal restitution destination", () => {
-  beforeAll(() => {
-    if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) throw new Error("e2e only");
-    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
-    process.env.STUDIO_GITHUB_PROVIDER = "scripted";
-    process.env.SFIA_CURSOR_WORKSPACE_ROOT = mkdtempSync(join(tmpdir(), "sfia-c1-ws-"));
-  });
+## Instruction
 
-  it("reaches READY for a mutation, an audit and an external mission from the provider SHA", async () => {
-    for (const git of [
-      { gitNeed: "required" as const, gitEffect: "mutate" as const, mission: "Modifier le module local", proof: "diff du module" },
-      { gitNeed: "required" as const, gitEffect: "read" as const, mission: "Auditer le module sans le modifier", proof: "note de lecture" },
-      { gitNeed: "not_required" as const, gitEffect: "none" as const, mission: "Concevoir hors du dépôt", proof: "référence native de l'outil" },
-    ]) {
-      const attached = await attachedProject();
-      const { seeded, contract } = await produce(attached, git);
-      expect(contract.body.acceptance.criteria).toContain("le critère Nora reste présent");
-      expect(contract.body.acceptance.expectedProofs).toContain(git.proof);
-      expect(contract.body.acceptance.commonObligations?.sdkReport).toMatch(/Rapport SDK/);
-      expect(contract.body.acceptance.commonObligations?.reviewHandoff).toMatch(/Review Handoff/);
-      expect(contract.body.acceptance.commonObligations?.gitProductions).toMatch(/Productions Git/);
-      expect(contract.body.gitScope?.repositoryFullName).toBe(attached.repo.fullName);
-      expect(contract.body.gitScope?.workBranch).toBeNull();
-      expect(contract.body.gitScope?.baseSha).toBeNull();
-      expect(contract.body.gitScope?.restitutionFolderRule).toBeNull();
-      expect(contract.body.gitScope?.publicationOps).toEqual(["create_branch", "commit", "push"]);
-      expect(contract.body.gitScope?.businessMutation).toBe(git.gitEffect === "mutate");
-      expect(contract.body.acceptance.commonObligations?.formatVersion).toBe("v1");
-      const ready = await qualifyTechnicalContractReadyServerSide({
-        pilotId: seeded.pilotId,
-        projectId: seeded.projectId,
-        contractId: contract.id,
-        preparationId: seeded.preparationId,
-      });
-      expect(ready.status).toBe("READY");
-    }
-  });
+Auditer le module local.
+Ne rien modifier.
 
-  it("stays DRAFT without an attached repository and refuses a detached one", async () => {
-    const seeded = await seedPilotProjectWithCognitiveFiliation("c1-absent");
-    const missing = await bridgeNoraTurnToContractPreparation({
-      pilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      preparationId: seeded.preparationId,
-      conversationId: newId("conv"),
-      turnCommandId: newId("tcmd"),
-      userText: "Préparer sans dépôt",
-      workId: seeded.cognitiveWorkId,
-      workRevision: seeded.cognitiveRevision,
-      qualification: {
-        status: "READY",
-        intents: [],
-        goal: "Préparer sans dépôt",
-        desiredOutcome: "Un constat",
-        replyDraft: "",
-      } as never,
-      observedSources: [{ kind: "GIT", ref: "acme/docs-projet@main", coverage: "CONSULTED" }],
-      productionInstruction: "Préparer sans dépôt. Instruction technique assez longue pour le contrat.",
-      acceptanceCriteria: ["le critère Nora reste présent"],
-      mission: "Préparer sans dépôt",
-      willDo: "Préparer sans dépôt",
-      expectedResult: "Un constat",
-      attemptPrepare: true,
-      realizationOperation: "first",
-      gitNeed: "not_required",
-      gitEffect: "none",
-    });
-    const draft = await getTechnicalContract({
-      pilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      contractId: missing.prepared!.contractId,
-    });
-    expect(draft.status).toBe("DRAFT");
-    expect(draft.body.gitScope?.baseSha).toBeNull();
-    await expect(
-      qualifyTechnicalContractReadyServerSide({
-        pilotId: seeded.pilotId,
-        projectId: seeded.projectId,
-        contractId: draft.id,
-        preparationId: seeded.preparationId,
-      }),
-    ).rejects.toThrow(/GIT_DESTINATION_ABSENT/);
+## Critères
 
-    const attached = await attachedProject();
-    const { seeded: readySeed, contract } = await produce(attached, {
-      gitNeed: "required",
-      gitEffect: "read",
-      mission: "Auditer puis détacher",
-      proof: "note de lecture",
-    });
-    await qualifyTechnicalContractReadyServerSide({
-      pilotId: readySeed.pilotId,
-      projectId: readySeed.projectId,
-      contractId: contract.id,
-      preparationId: readySeed.preparationId,
-    });
-    const sources = await listProjectGitSources(readySeed.pilotId, readySeed.projectId);
-    await detachProjectLink(readySeed.pilotId, readySeed.projectId, sources[0]!.linkId);
-    await expect(
-      prepareCursorExecution({
-        pilotId: readySeed.pilotId,
-        projectId: readySeed.projectId,
-        contractId: contract.id,
-        correlationKey: newId("corr"),
-        workspaceKey: "default",
-      }),
-    ).rejects.toThrow(/GIT_NOT_AUTHORIZED/);
-  });
+- la note existe
 
-  it("refuses a protected branch, a revoked integration, and a new effect after authorization", async () => {
-    const attached = await attachedProject();
-    const blocked = await bridgeNoraTurnToContractPreparation({
-      pilotId: attached.seeded.pilotId,
-      projectId: attached.seeded.projectId,
-      preparationId: attached.seeded.preparationId,
-      conversationId: newId("conv"),
-      turnCommandId: newId("tcmd"),
-      userText: "Modifier sur main",
-      workId: attached.seeded.cognitiveWorkId,
-      workRevision: attached.seeded.cognitiveRevision,
-      qualification: {
-        status: "READY",
-        intents: [],
-        goal: "Modifier sur main",
-        desiredOutcome: "Un résultat vérifiable",
-        replyDraft: "",
-      } as never,
-      observedSources: [{ kind: "GIT", ref: "acme/docs-projet@main", coverage: "CONSULTED" }],
-      productionInstruction: "Modifier sur main. Instruction technique assez longue pour le contrat.",
-      acceptanceCriteria: ["le critère Nora reste présent"],
-      mission: "Modifier sur main",
-      willDo: "Modifier sur main",
-      expectedResult: "Un résultat vérifiable",
-      attemptPrepare: true,
-      realizationOperation: "first",
-      gitNeed: "required",
-      gitEffect: "mutate",
-      workBranch: "main",
-      repositoryFullName: attached.repo.fullName,
-    });
-    const protectedContract = await getTechnicalContract({
-      pilotId: attached.seeded.pilotId,
-      projectId: attached.seeded.projectId,
-      contractId: blocked.prepared!.contractId,
-    });
-    await expect(
-      qualifyTechnicalContractReadyServerSide({
-        pilotId: attached.seeded.pilotId,
-        projectId: attached.seeded.projectId,
-        contractId: protectedContract.id,
-        preparationId: attached.seeded.preparationId,
-      }),
-    ).rejects.toThrow(/GIT_DESTINATION_CONTRADICTORY/);
+## Preuves attendues
 
-    const revokedAttachment = await attachedProject();
-    const { seeded, contract } = await produce(revokedAttachment, {
-      gitNeed: "required",
-      gitEffect: "read",
-      mission: "Auditer puis révoquer",
-      proof: "note de lecture",
-    });
-    await qualifyTechnicalContractReadyServerSide({
-      pilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      contractId: contract.id,
-      preparationId: seeded.preparationId,
-    });
-    const ready = await getTechnicalContract({
-      pilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      contractId: contract.id,
-    });
-    const prepared = await prepareCursorExecution({
-      pilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      contractId: contract.id,
-      correlationKey: newId("corr"),
-      workspaceKey: "default",
-    });
-    await authorizeCursorExecution({
-      pilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      attemptId: prepared.attemptId,
-      statement: "Oui, cette version",
-      inspectedFingerprint: ready.fingerprint,
-      confirmed: true,
-      inspectedQualificationRef: prepared.plan.qualificationRef ?? null,
-    });
-    await disconnectIntegration(seeded.pilotId);
-    await expect(
-      dispatchCursorExecution({
-        pilotId: seeded.pilotId,
-        projectId: seeded.projectId,
-        attemptId: prepared.attemptId,
-      }),
-    ).rejects.toThrow(/GIT_NOT_AUTHORIZED/);
-  });
-});
-```
+- note de lecture
 
-## Diff 69f36cb4..c21c54b9
+## Obligations de restitution
+
+- Rapport SDK
+- Review Handoff
+- Productions Git
+Format technique v1 demandé à Cursor. Le SDK ne garantit pas une sortie JSON native. Conserver le retour original.
+Rapport SDK : {"format":"sfia.cursor.sdk-report","version":"v1","required":["projectId","interventionId","contractId","contractVersion","contractFingerprint","attemptId","summary","done","notDone","declaredVerdict","expectedResult","testsRun","testsFailed","testsNotRun","blockers","reserves","limits","repository","branchUsed","workSha","handoffCommitSha","handoffPath","manifestPath","absences"],"optional":["sdkRunId","baseRef","baseSha"]}
+Manifeste : {"format":"sfia.cursor.collection-manifest","version":"v1","entry":["kind","role","attemptId","repository","branch","commit","path","nativeRef","availability","contentFingerprint","absenceReason"]}
+Review Handoff : Identification ; Objectif et périmètre autorisé ; Sources consultées ; Travaux réalisés ; Travaux non réalisés ; Inventaire des fichiers ; Contenus ou références immuables ; Diffs et sections modifiées ; Commandes et vérifications ; Tests ; Preuves ; Productions externes ; Écarts ; Blocages, réserves et risques ; Dette et condition de sortie ; Informations Git ; Verdict déclaré et limites ; Référence du manifeste.
+workSha et handoffCommitSha restent distincts. Le manifeste ne cite pas le SHA du commit qui le contient.
+
+## Exclusions
+
+- aucune écriture
+
+## Risques
+
+- lecture incomplète
+
+## Exécuteur
+
+Type : CURSOR_SDK_LOCAL
+- Capacité nécessaire : lire
+- Permission nécessaire : dépôt autorisé
+
+## STOP
+
+- STOP si le dépôt change
+
+## Réversibilité
+
+- pas de rollback automatique
+
+## Git
+
+Git requis : non
+Dépôt autorisé : acme/docs-projet
+Opérations autorisables : create_branch, commit, push
+Modification du dépôt métier : non
+Restriction de référence : aucune
+Restriction de branche : aucune — Cursor la choisit
+Restriction de SHA : aucune
+Restriction de chemin : aucune — Cursor l'organise
+
+## Lancement
+
+- Tentative : efx_exemple
+- Pilote : plt_exemple
+- Projet : prj_exemple
+- Mode : SCRIPTED
+- Workspace : /tmp/workspace-qualification
+- Décision : hdec_exemple
+- Qualification : qual_exemple
+
+Ces métadonnées identifient la tentative. Elles ne modifient pas la mission.
+CONTRACT_FP eff92690baf82fdfd32bcc408a61bdc19166886e33ec8af9fe67fa4f1f0d3964
+INSTRUCTION_FP b61d9450834daca8888c6a745a8eec414050e1e54fbe9798a496f8a7f8bc5175
+TRANSMISSION_FP 61e0532d41ffb16d842b06741a2ced02d11a1fb0f9af7d3e32ffd8059c5202ae
+
+## Diff c21c54b9..c18bb350
 
 ```diff
 diff --git a/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md b/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md
-index 7345f3ca..7af91fb4 100644
+index 7af91fb4..44e32007 100644
 --- a/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md
 +++ b/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md
-@@ -1632,3 +1632,7 @@ Morris conserve la composition runtime de Travail. Les frames 12.02, 12.03, 12.1
- La projection d'un tour n'ajoute une référence de contrat que si la ligne persistée a ce tour comme `sourceTurnCommandId`, pour le même projet et le même Pilote. Un retour UNCHANGED ne crée pas de lien de production sur le tour courant. Le JSON historique n'est pas réécrit.
+@@ -1636,3 +1636,11 @@ Le tour Nora LIVE unique du 30 novembre, fixture `proj_5df7937b-744f-4a7c-90d1-3
+ ## 18.14.11. Correction C1 — destination résolue, transmission non construite
 
- Le tour Nora LIVE unique du 30 novembre, fixture `proj_5df7937b-744f-4a7c-90d1-364e7ce0c140`, a conclu « examen insuffisant ». Le contrat, sa version et son empreinte sont restés inchangés. Aucune qualification Q2 n'a été établie. Aucun second tour n'a été lancé. Le produit n'est pas publié.
+ `resolveAuthorizedRestitutionDestination` est le seul propriétaire de la destination pour la préparation Nora et la création manuelle. Il confirme le dépôt autorisé et sa lisibilité. Il n'inscrit ni branche, ni SHA, ni chemin, sauf restriction déterminante déclarée. `restitutionAuthorityGap` est rejoué à READY, à la préparation, à l'autorisation et au dispatch. L'absence de `repositoryId` sur un contrat historique ne réécrit pas la ligne. Le format de restitution v1 est écrit dans `acceptance.commonObligations`. La transmission intégrale et son empreinte restent hors de ce cycle. La comparaison graphique exhaustive est une réserve de RECETTE, pas une preuve de conformité.
 +
-+## 18.14.11. Correction C1 — destination résolue, transmission non construite
++## 18.14.12. C2 — octets transmis et lancement dans la requête d'autorisation
 +
-+`resolveAuthorizedRestitutionDestination` est le seul propriétaire de la destination pour la préparation Nora et la création manuelle. Il confirme le dépôt autorisé et sa lisibilité. Il n'inscrit ni branche, ni SHA, ni chemin, sauf restriction déterminante déclarée. `restitutionAuthorityGap` est rejoué à READY, à la préparation, à l'autorisation et au dispatch. L'absence de `repositoryId` sur un contrat historique ne réécrit pas la ligne. Le format de restitution v1 est écrit dans `acceptance.commonObligations`. La transmission intégrale et son empreinte restent hors de ce cycle. La comparaison graphique exhaustive est une réserve de RECETTE, pas une preuve de conformité.
++Le payload est construit après le claim, depuis la ligne fraîche du contrat. `projectIntegralContract` inclut la référence de base et le format technique v1 demandé. `projectCursorTransmission` ajoute l'enveloppe de tentative. `transmissionFingerprint` est le SHA-256 des octets UTF-8 de ce payload. L'adaptateur SCRIPTED enregistre la chaîne reçue. Le test lit cette chaîne, pas une seconde projection.
++
++`dispatchCursorRun` refuse tout mode autre que SCRIPTED/SCRIPTED avant l'import du SDK. Le SDK 1.4.2 expose `Agent.create`, `Agent.send(message, { idempotencyKey })` et `Agent.resume`. Aucun plafond de taille du message n'est documenté dans le paquet installé. Aucune idempotence réelle n'est déduite du double envoi SCRIPTED. Aucun appel LIVE n'a été effectué.
++
++Le mandat Git de restitution n'est plus nul seulement parce que la branche et le SHA sont absents. Le préflight d'une branche n'est exécuté que lorsqu'une branche est imposée. La comparaison graphique reste une réserve de RECETTE.
 diff --git a/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md b/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md
-index 49e2a984..09b0e67d 100644
+index 09b0e67d..ee9443ac 100644
 --- a/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md
 +++ b/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md
-@@ -785,3 +785,9 @@ La préparation fonctionnelle est suffisamment cadrée pour une revue de clôtur
- - **Transposition UX** : source Figma validée ≠ implémentation. Extraction L0/L1/L2, composants, assets, états, scroll, navigation et capture-source hashée avant le code concerné ; comparaison BROWSER/runtime et preuves après construction sous gate distinct.
+@@ -791,3 +791,9 @@ La préparation fonctionnelle est suffisamment cadrée pour une revue de clôtur
+ **Constat de construction du 30 novembre 2026, sur la branche produit.** Il n'ouvre pas la branche documentaire et ne remplace pas la conception v0.10.
 
- **Verdict de conception : ALIGNEMENT DOCUMENTÉ — NOT IMPLEMENTED / NOT BEHAVIOR PROVEN / GATE C OPEN.**
+ Une réalisation Cursor emporte trois obligations de restitution au format v1 : le rapport SDK, le Review Handoff Markdown et les productions Git avec leur manifeste. La destination est le dépôt autorisé rattaché au projet. Studio n'impose ni branche, ni SHA, ni chemin. Cursor les choisit dans ce dépôt, sans élargir la mission. Une restriction déterminante propre à la mission reste opposable. La restitution ne transforme pas une lecture ou une mission externe en modification du dépôt. Un besoin Git encore indéterminé bloque le contrat prêt. Le volet 5 porte ces exigences. Les exemples des frames restent fictifs. La transmission intégrale vers le SDK n'est pas établie par ce complément. La comparaison graphique exhaustive est reportée à la RECETTE intégrée.
 +
-+## 19.9. Complément C1 — restitution Git distincte de la mutation métier
++## 19.10. Complément C2 — le Oui transmet le contrat inspecté
 +
-+**Constat de construction du 30 novembre 2026, sur la branche produit.** Il n'ouvre pas la branche documentaire et ne remplace pas la conception v0.10.
++**Constat de construction du 30 novembre 2026, sur la branche produit.** Il n'ouvre pas la branche documentaire.
 +
-+Une réalisation Cursor emporte trois obligations de restitution au format v1 : le rapport SDK, le Review Handoff Markdown et les productions Git avec leur manifeste. La destination est le dépôt autorisé rattaché au projet. Studio n'impose ni branche, ni SHA, ni chemin. Cursor les choisit dans ce dépôt, sans élargir la mission. Une restriction déterminante propre à la mission reste opposable. La restitution ne transforme pas une lecture ou une mission externe en modification du dépôt. Un besoin Git encore indéterminé bloque le contrat prêt. Le volet 5 porte ces exigences. Les exemples des frames restent fictifs. La transmission intégrale vers le SDK n'est pas établie par ce complément. La comparaison graphique exhaustive est reportée à la RECETTE intégrée.
++Le Pilote inspecte le contrat, confirme Oui, et Studio transmet ce contrat. Le texte transmis ajoute seulement l'identité de la tentative, le mode, le workspace et la décision. Ces métadonnées ne changent pas la mission. Le navigateur n'est pas propriétaire du lancement : fermer la page après l'enregistrement du Oui ne crée pas un second envoi et n'annule pas l'autorisation. Un échec de transmission laisse l'autorisation enregistrée et ne présente pas une prise en charge Cursor. Le mode de qualification n'est pas une exécution réelle. Un contrat incomplet ou dont le dépôt n'est plus applicable n'est pas proposé à l'exécution, dans Travail comme dans Exécution. Le serveur reste le contrôle opposable.
 diff --git a/projects/sfia-studio-next/construction/contrat-acceptation-cognition-et-realisation-gouvernee.md b/projects/sfia-studio-next/construction/contrat-acceptation-cognition-et-realisation-gouvernee.md
-index 0ab7aab5..db56a055 100644
+index db56a055..ee58e30a 100644
 --- a/projects/sfia-studio-next/construction/contrat-acceptation-cognition-et-realisation-gouvernee.md
 +++ b/projects/sfia-studio-next/construction/contrat-acceptation-cognition-et-realisation-gouvernee.md
-@@ -169,3 +169,7 @@ Pour chaque exigence : **source R1/R2/ML5 → test Q/PF/ T-xx → composant/flux
- Verdicts applicables : `ML5 PARTIAL — GOVERNED GAPS`, `ML5 INTEGRATED — QUALIFICATION IN PROGRESS`, `ML5 QUALIFIED FOR MORRIS REVIEW — WITH RESERVES`, `ML5 ACCEPTED BY MORRIS — SCOPE AND RESERVES EXPLICIT`.
+@@ -173,3 +173,7 @@ Verdicts applicables : `ML5 PARTIAL — GOVERNED GAPS`, `ML5 INTEGRATED — QUAL
+ ## 7. Fait C1 du 30 novembre 2026
 
- **État de création :** `CONFORMITY REVIEW DOCUMENTED / ACCEPTANCE CONTRACT CANDIDATE / NOT MERGED / NOT BEHAVIOR PROVEN / NOT ADOPTED`. Ce document ne donne aucun GO de push projet, PR/merge, recette, LIVE/REAL mutatif ou promotion.
+ La restitution Git d'une réalisation Cursor vise le dépôt autorisé du projet. Elle n'impose pas la branche, le SHA ni le chemin. Elle ne rend pas Git obligatoire pour créer un projet ou pour le travail cognitif de Nora. Le format v1 des trois restitutions est une exigence du contrat, pas une collecte. T-03 reste partiel jusqu'à C2. La conformité ML5 n'est pas déclarée.
 +
-+## 7. Fait C1 du 30 novembre 2026
++## 8. Fait C2 du 30 novembre 2026
 +
-+La restitution Git d'une réalisation Cursor vise le dépôt autorisé du projet. Elle n'impose pas la branche, le SHA ni le chemin. Elle ne rend pas Git obligatoire pour créer un projet ou pour le travail cognitif de Nora. Le format v1 des trois restitutions est une exigence du contrat, pas une collecte. T-03 reste partiel jusqu'à C2. La conformité ML5 n'est pas déclarée.
++T-03 est qualifié pour le contrat intégral remis à l'adaptateur SCRIPTED. Il n'est pas qualifié pour une réception SDK LIVE. T-05 et T-06 ne sont pas qualifiés. CA-04, CA-05, CA-06, CA-09 et CA-10 sont couverts pour le parcours SCRIPTED de transmission et de lancement, avec les réserves de supervision, de collecte et de LIVE. La conformité ML5 n'est pas déclarée.
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 60b1a41f..d1407e67 100644
+index d1407e67..5f072df2 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -5991,3 +5991,15 @@ Cette synchronisation ne modifie ni code ni RECETTE/STABLE, ne clôt pas les ré
- - **Réserve** : le SHA de base n'est pas observé dans ce cycle. Un contrat Nora dont le dépôt est rattaché reste DRAFT tant que ce SHA n'est pas établi. Les six frames Figma C1 ne sont pas encore comparées au runtime.
- - **Statut** : SHA consigné dans le Review Pack · C2 NON AUTORISÉ · LOT 1 NOT ACCEPTED — NOT ADOPTED
+@@ -6003,3 +6003,14 @@ Cette synchronisation ne modifie ni code ni RECETTE/STABLE, ne clôt pas les ré
+ - **Réserve** : comparaison graphique exhaustive Figma/runtime reportée à la RECETTE intégrée, propriétaire Morris, sortie lors de cette recette. La transmission intégrale reste C2.
+ - **Statut** : correction locale · C2 NON AUTORISÉ · LOT 1 NOT ACCEPTED — NOT ADOPTED
 
-+## DELIV-2026-11-30-ML5-C1-RESTITUTION-DESTINATION
++## DELIV-2026-11-30-ML5-C2-INTEGRAL-TRANSMISSION
 +
 +- **Date** : 2026-11-30
-+- **Cycle** : 08 Delivery / Critical · lot 2 · C1 finalisation corrective
-+- **Base** : `69f36cb4ae0b2acf5d66feb461d1a6c106342dab`
-+- **Nature** : la destination de restitution est le dépôt autorisé rattaché au projet. Branche, SHA et chemin ne sont plus exigés pour READY. Les trois restitutions portent le format v1 et s'inspectent dans le volet 5. Une restriction déterminante reste opposable. Un nouvel effet est refusé si le dépôt n'est plus autorisé. Le dispatch LIVE reste refusé.
-+- **Schéma** : 031 inchangé · aucune migration
-+- **Build DEV** : `RCVlX5COxoDR7taIqA3Gf` · 127.0.0.1:3100 · SCRIPTED
++- **Cycle** : 08 Delivery / Critical · lot 2 · C2
++- **Base** : `c21c54b9efee2844f0a97282f2d9bd151c7e6719`
++- **Nature** : après Oui, le serveur transmet le contrat intégral à l'adaptateur SCRIPTED et lance la tentative dans la même requête. Le navigateur ne possède plus le lancement. Trois empreintes distinctes. Le mandat de restitution existe sans branche imposée. LIVE reste refusé.
++- **Schéma** : 031 inchangé · aucune migration · SDK 1.4.2 inchangé
 +- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
-+- **Réserve** : comparaison graphique exhaustive Figma/runtime reportée à la RECETTE intégrée, propriétaire Morris, sortie lors de cette recette. La transmission intégrale reste C2.
-+- **Statut** : correction locale · C2 NON AUTORISÉ · LOT 1 NOT ACCEPTED — NOT ADOPTED
++- **Réserve** : réception SDK LIVE non prouvée. Collecte et supervision hors cycle. Comparaison graphique exhaustive reportée à la RECETTE intégrée. Seize diagnostics TypeScript hors périmètre inchangés.
++- **Statut** : SHA et build consignés dans le Review Pack · C3 NON AUTORISÉ · LOT 1 NOT ACCEPTED · LOT 2 IN PROGRESS · NOT ADOPTED
 +
 diff --git a/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md b/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md
-index 47eb0e09..758a9c99 100644
+index 758a9c99..ab49773f 100644
 --- a/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md
 +++ b/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md
-@@ -179,5 +179,13 @@ Conformité globale : **0 VÉRIFIÉ** — preuves BROWSER/F2/LIVE/REAL absentes.
+@@ -189,3 +189,15 @@ Le besoin Git inconnu reste inconnu. `required` ne signifie plus que le dépôt
 
- Les trois obligations communes sont écrites par Studio dans `acceptance.commonObligations`. La destination de restitution est portée par `gitScope`. Aucune table nouvelle. Un contrat historique sans ces champs conserve son empreinte. Un tel contrat, même encore marqué READY, ne peut plus préparer d'effet. Le dispatch Cursor LIVE est refusé avant l'appel fournisseur. L'instruction seule reste ce qui serait transmis : cette transmission intégrale est C2, non construit ici.
+ Les trois obligations portent le format v1 : rapport SDK, Review Handoff Markdown et productions Git avec manifeste. Elles sont inspectables dans le volet 5. Les cartes séparées ont été retirées. La comparaison graphique exhaustive Figma/runtime est reportée à la RECETTE intégrée, sur décision de Morris. La transmission intégrale vers le SDK reste C2.
 
--Limite : le SHA de base n'est pas lu sur le dépôt distant. Tant qu'il manque, la qualification reste DRAFT avec la cause `GIT_DESTINATION_ABSENT`. Le dépôt, la branche de restitution `sfia/restitution` et la règle de dossier sont néanmoins inscrits lorsqu'un seul dépôt rattaché est résolu.
-+Limite du premier passage : le SHA de base n'était pas lu sur le dépôt. Cette limite est corrigée dans le même cycle.
++## C2 — transmission intégrale et lancement serveur (2026-11-30)
 +
-+## C1 — correction de destination (2026-11-30)
++Après Oui, la route d'autorisation déclenche le dispatch dans la même requête. Le navigateur ne rappelle plus `/dispatch` et ne reprend plus une tentative AUTHORIZED à l'ouverture. Le payload remis à l'adaptateur est `projectCursorTransmission` du contrat frais relu après le claim : projection Markdown du contrat, format technique v1, enveloppe de corrélation. `transmissionFingerprint` porte sur ces octets UTF-8. Il est distinct de l'empreinte du contrat et de celle de l'instruction. Le texte et l'empreinte sont conservés dans `resultJson`.
 +
-+`resolveAuthorizedRestitutionDestination` est le propriétaire unique, appelé par la préparation Nora et par la création manuelle. La destination exigée pour READY est le dépôt autorisé rattaché au projet : intégration connectée, dépôt actif, rattachement présent, lecture possible. Aucune branche, aucun SHA et aucun chemin de restitution ne sont imposés. Cursor les choisit dans ce dépôt après l'autorisation du Pilote. Une branche protégée, un SHA invalide ou un chemin dangereux déclarés comme restriction de la mission restent opposables.
++Le contrôle de restitution et le mode sont rejoués après le claim, avant l'appel. Une révocation à cet instant n'appelle pas l'adaptateur et marque l'échec sans simuler un démarrage. Seul le couple plan SCRIPTED / mode résolu SCRIPTED passe. LIVE et toute divergence lèvent `CURSOR_LIVE_DISPATCH_FORBIDDEN` avant l'import du SDK. Le chemin LIVE inatteignable enverrait le même payload, pas l'instruction seule.
 +
-+Le besoin Git inconnu reste inconnu. `required` ne signifie plus que le dépôt métier est modifié. Les opérations `create_branch`, `commit` et `push` sont autorisables et ne sont pas exécutées d'office. Le contrôle est rejoué à READY, à la préparation, à l'autorisation et au dispatch. Un dépôt détaché ou une intégration révoquée refuse le nouvel effet. Les effets déjà terminés ne sont pas annulés.
++`buildCursorGitMandateFromScope` produit un mandat de restitution quand le dépôt et les opérations autorisables sont établis, même sans branche ni SHA. Une branche `main` ou `master`, ou une branche imposée égale à la référence, reste refusée. Aucune écriture Git métier n'est exécutée.
 +
-+Les trois obligations portent le format v1 : rapport SDK, Review Handoff Markdown et productions Git avec manifeste. Elles sont inspectables dans le volet 5. Les cartes séparées ont été retirées. La comparaison graphique exhaustive Figma/runtime est reportée à la RECETTE intégrée, sur décision de Morris. La transmission intégrale vers le SDK reste C2.
-
++Le SDK installé est `@cursor/sdk` 1.4.2. `Agent.send` accepte une chaîne et un `idempotencyKey` optionnel, et retourne une promesse de `Run`. `Agent.resume` existe. Le README installé ne documente pas de plafond d'octets du message ni une garantie d'idempotence. Aucun appel LIVE n'a été fait. Les identifiants `scripted-agent-*` et `scripted-run-*` sont qualifiés SCRIPTED.
++
++La collecte des trois restitutions, la supervision longue et la qualification LIVE restent hors de ce cycle.
++
 diff --git a/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md b/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md
-index 2ef784d8..5b756a40 100644
+index 5b756a40..0b5794ca 100644
 --- a/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md
 +++ b/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md
-@@ -168,7 +168,7 @@ Les colonnes `État`/`Preuve et revue` sont **éditables à chaque revue signifi
- | ☐ | `E11` | Retrouver durablement interventions, contrats, versions, événements et tentatives, y compris hors cycle. | PARTIEL | Tables durables ; UI historique 12.04 non câblée |
- | ☐ | `E12` | Vérifier seulement les MCP indispensables à la mission : chargement, authentification, invocabilité et permissions réelles. | NV | mcpRequired listé dans plan ; vérification LIVE non faite |
- | ☐ | `E13` | Ne pas construire un gestionnaire MCP/approbations dans Studio, ni désactiver globalement les protections pour rendre un test vert. | PARTIEL | Aucun admin MCP ajouté |
--| ☐ | `E14` | Ne pas forcer Git/MCP sur une mission qui n'en a pas besoin ; production et DEV utilisent le même sens du contrat avec environnements distincts. | PARTIEL | gitScope/mcp optionnels sur plan |
-+| ☐ | `E14` | Ne pas forcer Git/MCP sur une mission qui n'en a pas besoin ; production et DEV utilisent le même sens du contrat avec environnements distincts. | PARTIEL | C1 : la restitution Git est obligatoire pour une réalisation Cursor, y compris sans mutation du dépôt métier. La mutation métier et MCP restent non forcés. Git n'est pas un prérequis de toute activité Studio. |
- | ☐ | `E15` | Isoler concurrents, projets, workspaces, identités SDK, secrets et rapports ; aucun croisement de tentative. | PARTIEL | P0-02 + refus racines dans arbres produit ; client cwd refusé ; LIVE isolation OS NOT PROVEN |
+@@ -143,7 +143,7 @@ Les colonnes `État`/`Preuve et revue` sont **éditables à chaque revue signifi
+ | ☐ | `D04` | Afficher les quatre engagements : ce qui sera fait, non fait, résultat attendu, contrôle du Pilote. | PARTIEL | `ContractViewer` ; BROWSER Figma F2 manquant |
+ | ☐ | `D05` | Rendre inspectables les six volets R2 D7 : mission, périmètre, capacités/autorité, STOP, preuves/sources, intégrité. | PARTIEL | `ContractViewer` volets ; F2 manquant |
+ | ☐ | `D06` | Afficher l'instruction technique complète en lecture défilante, sans troncature ni substitution des champs de réponse Nora. | PARTIEL | Stockage full `instruction_text` + UI expand ; F2 12.14 manquant |
+-| ☐ | `D07` | Garantir identité de version/empreinte entre texte inspecté, texte autorisé et octets effectivement transmis au SDK. | PARTIEL | Fingerprint + authorize inspect match + dispatch recheck ; LIVE SDK non prouvé |
++| ☐ | `D07` | Garantir identité de version/empreinte entre texte inspecté, texte autorisé et octets effectivement transmis au SDK. | PARTIEL | C2 : payload intégral capturé à la frontière SCRIPTED, trois empreintes distinctes ; réception SDK LIVE non prouvée |
+ | ☐ | `D08` | Requalifier un changement matériel d'instruction, périmètre, cible, risque, droit ou version avant lancement. | PARTIEL | `isMaterialContractChange` + requalification au dispatch |
+ | ☐ | `D09` | Implémenter la visionneuse Travail 50/50 avec fil Nora utilisable, carte de contrat et navigation vers Exécution. | NV | — |
+ | ☐ | `D10` | Exécuter uniquement après acte explicite Exécuter et confirmation générique Oui/Non ; Non sans effet. | PARTIEL | `confirmed:true` requis API + dialog `d6-confirm-launch` dans `CursorRealizationSurface` ; BROWSER F2 non prouvé |
+@@ -374,7 +374,7 @@ Mouvement : **B09 NOT_IMPL → IMPLEMENTED** (agent isolé LIVE + open fetch + p
+ |---|---|---|
+ | T-01 | Investigation + contrat Nora | PARTIAL |
+ | T-02 | Refus Pilote sans effet | PARTIAL (Exécution Non) |
+-| T-03 | Autorisation contrat exact | PARTIAL |
++| T-03 | Autorisation contrat exact | PARTIAL — C2 prouve le payload SCRIPTED, pas la réception LIVE |
+ | T-04 | ACK perdu sans second envoi | PG PASS |
+ | T-05 | Mission longue navigateur fermé | NOT PROVEN |
+ | T-06 | STOP effets partiels | PARTIAL |
+@@ -604,3 +604,26 @@ Addendum append-only. Le lot 1 n'est pas accepté. Le produit reste à `5254c2f0
+ | Composition | Décision Morris : conserver le runtime. Page 12 corrigée dans Figma. Conversation 668×614 à y 231, visionneuse 668×858 à y 96, écart 22. Compositeur runtime y 870, natif y 869. |
+ | Provenance | UNCHANGED ne rattache pas le contrat au tour courant. Test de projection ajouté. |
+ | Nora LIVE | Un tour, fixture isolée, conclusion insuffisante, contrat inchangé, sas Q1 fermé sans décision. Pas de Q2. |
++
++## 12. Addendum — C2, 30 novembre 2026
++
++Addendum append-only. Les 99 lignes du registre conservent leur statut publié, sauf `D07` et `T-03`, mis à jour dans ce cycle. Aucune exigence n'est retirée. Les réserves du lot 1 restent ouvertes.
++
++| Exigence | Statut | Propriétaire | Preuve | Réserve | Sortie |
++|---|---|---|---|---|---|
++| C2-01 | OBSERVÉ | `@cursor/sdk` 1.4.2 | types `Agent.send`, `idempotencyKey`, `Agent.resume` | Aucun plafond d'octets documenté. Aucun appel LIVE. | C5 |
++| C2-02 | TENU EN SCRIPTED | `projectIntegralContract` | test unitaire de projection | Le schéma n'est pas une sortie native du SDK. | C4 pour la collecte |
++| C2-03 | TENU COMME EXIGENCE | `restitution-format.ts` | exemples dans la projection | Parseur non construit. | C4 |
++| C2-04 | TENU | enveloppe de `projectCursorTransmission` | payload capturé | Identifiants SDK LIVE absents. Les identifiants scripted sont qualifiés. | C5 |
++| C2-05 | TENU | `transmissionFingerprint` | déterminisme, Unicode, saut de ligne | — | — |
++| C2-06 | TENU | `readScriptedTransmission` | PostgreSQL, mutation et audit | Réception LIVE non prouvée. | C5 |
++| C2-07 | TENU | relecture après claim | révocation après claim, aucun appel | — | — |
++| C2-08 | TENU | `buildCursorGitMandateFromScope` | mandat sans branche | Permission d'écriture Cursor non prouvée. | C5 |
++| C2-09 | CONSERVÉ | `workspace-resolver` | refus des chemins client | Le texte n'est pas un confinement. | C5 |
++| C2-10 | TENU | `dispatchCursorRun` | quatre combinaisons de mode | LIVE interdit. | C5 |
++| C2-11 | TENU | route authorize | le navigateur ne rappelle plus dispatch | Perte du processus serveur avant envoi reste AUTHORIZED. | C3 observe |
++| C2-12 | TENU | claim, lease, replay | second dispatch idempotent, ACK perdu déjà couvert | Pas de réconciliation avancée. | C3 |
++| C2-13 | CONSERVÉ | sas Oui/Non | refus et fermeture existants | — | — |
++| C2-14 | TENU | `contractLaunchBlocked` et contrôle serveur | obligations ou dépôt absents | — | — |
++| C2-15 | TENU | `authorizationOutcome` | états distincts, plus de `simulated: true` | Comparaison graphique reportée. | RECETTE |
++| C2-16 | HORS CYCLE | interfaces existantes conservées | non requalifiées | C3, C4, C5 non autorisés. | GO distinct |
+diff --git a/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx b/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
+index 145fc7c6..9bd89334 100644
+--- a/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
++++ b/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
+@@ -11,6 +11,7 @@ import { ContractViewer, type ContractViewerModel } from "@/components/figma/Con
+ import { D6ConfirmLaunch } from "@/components/figma/D6ConfirmLaunch";
+ import {
+   authorizationOutcome,
++  contractLaunchBlocked,
+   pilotRealizationMessage,
+ } from "@/components/figma/realization-presentation";
+ import {
+@@ -1137,6 +1138,7 @@ export default function ProjectPage() {
 
- ### F. Git de travail et continuité des réalisations
-@@ -303,7 +303,7 @@ Les colonnes `État`/`Preuve et revue` sont **éditables à chaque revue signifi
- | `E11` | PARTIAL | D7/UX | attempts list execution | Historique Figma 12.04/05 non équivalent |
- | `E12` | PARTIAL | D7 | mcp-capability-check + prepare gate | Cycle 7 — check conditionnel ; inventaire déclaratif ; MCP REAL gated |
- | `E13` | IMPLEMENTED | D7 | pas d'admin MCP Studio | Exigence négative respectée |
--| `E14` | PARTIAL | D7 | gitScope/mcp optionnels | — |
-+| `E14` | PARTIAL | D7 | restitution Git distincte de la mutation métier | C1 — `resolveAuthorizedRestitutionDestination` |
- | `E15` | PARTIAL | D7 | workspace-resolver root | Isolation OS/Pilotes non prouvée |
- | `F01` | PARTIAL | D7/D9 | observeWorkspaceGitFacts + preflight | CP-01 C7 — observations indépendantes ; GitHub REAL NON |
- | `F02` | PARTIAL | D7/D9 | cursor-git-option-a harness | Workspace isolé test ; OS multi-Pilote ouvert |
-diff --git a/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/contracts/route.ts b/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/contracts/route.ts
-index 3d9e401c..1afb0f42 100644
---- a/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/contracts/route.ts
-+++ b/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/contracts/route.ts
-@@ -5,8 +5,10 @@ import {
-   listTechnicalContracts,
- } from "@/domains/execution/technical-contract";
- import { prepareTechnicalContractFromNora } from "@/domains/execution/nora-contract-prepare";
--import { applyCommonRestitution } from "@/domains/execution/restitution-obligations";
--import { listProjectGitLinks } from "@/domains/integrations/project-link-service";
-+import {
-+  applyCommonRestitution,
-+  resolveAuthorizedRestitutionDestination,
-+} from "@/domains/execution/restitution-obligations";
- import type { TechnicalContractBody } from "@/domains/execution/types";
- import { requireStudioSession } from "@/domains/identity/session";
- import { studioErrorResponse } from "@/lib/http-errors";
-@@ -78,24 +80,12 @@ export async function POST(req: Request, ctx: { params: Promise<{ projectId: str
-
-     // Manual/API create: always DRAFT. READY only via server-side /ready route (CF-02).
-     // Obligations are rewritten canonically. A client text cannot add or remove them.
--    const links = await listProjectGitLinks(session.pilotId, projectId);
--    const proposed = body.body.gitScope?.repositoryFullName?.trim() || null;
--    const usable = links.filter((link) => link.fullName.trim() && link.defaultBranch?.trim());
--    const matched = proposed ? usable.filter((link) => link.fullName === proposed) : usable;
--    const normalized = applyCommonRestitution(
--      body.body,
--      matched.length === 1
--        ? {
--            repositoryFullName: matched[0].fullName,
--            baseRef: matched[0].defaultBranch!.trim(),
--            baseSha: null,
--            workBranch: "sfia/restitution",
--            businessMutation: body.body.gitScope?.required === true,
--            contradictory: false,
--          }
--        : null,
--      body.contractKey,
--    );
-+    const destination = await resolveAuthorizedRestitutionDestination({
-+      pilotId: session.pilotId,
-+      projectId,
-+      body: body.body,
-+    });
-+    const normalized = applyCommonRestitution(body.body, destination, body.contractKey);
-     const result = await createTechnicalContract({
-       pilotId: session.pilotId,
-       projectId,
+   async function prepareTravailD6() {
+     if (!contractViewer || contractViewer.status !== "READY" || contractViewer.historical) return;
++    if (contractLaunchBlocked(contractViewer)) return;
+     setTravailD6Busy(true);
+     setStatus("");
+     try {
+@@ -1190,6 +1192,7 @@ export default function ProjectPage() {
+         error?: string;
+         message?: string;
+         decisionId?: string;
++        status?: string;
+         dispatch?: { status?: string; message?: string; error?: string };
+       };
+       if (!auth.ok) {
+@@ -1199,8 +1202,9 @@ export default function ProjectPage() {
+       }
+       setStatus(
+         authorizationOutcome({
+-          simulated: true,
+-          completed: aj.dispatch?.status === "COMPLETED",
++          dispatchStatus: aj.dispatch?.status ?? null,
++          attemptStatus: aj.status,
++          mode: "SCRIPTED",
+         }),
+       );
+       setTravailD6AttemptId(null);
+@@ -3808,7 +3812,9 @@ export default function ProjectPage() {
+                   selectSurface("execution");
+                 }}
+                 onRequestExecute={
+-                  contractViewer.status === "READY" && !contractViewer.historical
++                  contractViewer.status === "READY" &&
++                  !contractViewer.historical &&
++                  !contractLaunchBlocked(contractViewer)
+                     ? () => void prepareTravailD6()
+                     : undefined
+                 }
 diff --git a/projects/sfia-studio-next/web/src/components/figma/ContractViewer.tsx b/projects/sfia-studio-next/web/src/components/figma/ContractViewer.tsx
-index 51d00708..2fc02315 100644
+index 2fc02315..3758a953 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/ContractViewer.tsx
 +++ b/projects/sfia-studio-next/web/src/components/figma/ContractViewer.tsx
-@@ -298,24 +298,28 @@ export function ContractViewer(props: {
-                         testId="contract-proofs"
-                       />
-                       <Lines
--                        title="Obligations de restitution"
--                        items={
--                          c.acceptance?.commonObligations
--                            ? [
--                                c.acceptance.commonObligations.sdkReport,
--                                c.acceptance.commonObligations.reviewHandoff,
--                                c.acceptance.commonObligations.gitProductions,
--                              ]
--                            : []
--                        }
--                        empty="Les obligations de restitution ne sont pas au contrat. Reprenez-le avec Nora."
-+                        title="Rapport SDK"
-+                        items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.sdkReport] : []}
-+                        empty="Le rapport SDK n'est pas au contrat."
-+                        testId="contract-restitution-sdk"
-+                      />
-+                      <Lines
-+                        title="Review Handoff"
-+                        items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.reviewHandoff] : []}
-+                        empty="Le Review Handoff n'est pas au contrat."
-+                        testId="contract-restitution-handoff"
-+                      />
-+                      <Lines
-+                        title="Productions Git"
-+                        items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.gitProductions] : []}
-+                        empty="Les productions Git ne sont pas au contrat."
+@@ -8,6 +8,7 @@
+
+ import { useState } from "react";
+ import { SafeMarkdown } from "@/components/SafeMarkdown";
++import { restitutionFormatMarkdown } from "@/domains/execution/restitution-format";
+ import {
+   blockedReasonLabel,
+   contractStatusLabel,
+@@ -315,6 +316,9 @@ export function ContractViewer(props: {
+                         empty="Les productions Git ne sont pas au contrat."
                          testId="contract-restitution"
                        />
++                      {c.acceptance?.commonObligations ? (
++                        <p data-testid="contract-restitution-format">{restitutionFormatMarkdown()}</p>
++                      ) : null}
                        <p data-testid="contract-git">{gitScopeLabel(c.gitScope)}</p>
                        <p data-testid="contract-git-ops">
                          {c.gitScope?.publicationOps?.length
--                          ? `Opérations prévues : ${c.gitScope.publicationOps.join(", ")}. Pull request, merge et force-push sont exclus.`
--                          : "Aucune opération de publication n'est encore établie."}
-+                          ? `Opérations autorisables : ${c.gitScope.publicationOps.join(", ")}. Elles ne sont pas exécutées d'office. Pull request, merge et force-push sont exclus.`
-+                          : "Aucune opération de publication n'est encore autorisable."}
-                       </p>
-                     </>
+diff --git a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
+index 20a0d485..15d85822 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
++++ b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
+@@ -14,6 +14,7 @@ import {
+   attemptStatusLabel,
+   attemptTone,
+   authorizationOutcome,
++  contractLaunchBlocked,
+   contractStatusLabel,
+   currentVersionsByKey,
+   interventionStatusLabel,
+@@ -159,9 +160,6 @@ export function CursorRealizationSurface(props: {
+     handoffId: string;
+     expectedUpdatedAt: string | null;
+   } | null>(null);
+-  /** One-shot resume of AUTHORIZED orphans — avoid dispatch hammer loops. */
+-  const resumedAuthorizedRef = useRef<Set<string>>(new Set());
+-
+   const reload = useCallback(async () => {
+     const [cRes, aRes, iRes] = await Promise.all([
+       fetch(`/api/projects/${props.projectId}/realization/contracts`),
+@@ -240,37 +238,6 @@ export function CursorRealizationSurface(props: {
+     }
+   }, [mode, attempts]);
+
+-  /** C24 — resume AUTHORIZED Cursor attempts left after D6 Oui without dispatch (nav/crash). */
+-  useEffect(() => {
+-    const orphaned = attempts.filter(
+-      (a) =>
+-        a.status === "AUTHORIZED" &&
+-        Boolean(a.decisionId) &&
+-        !resumedAuthorizedRef.current.has(a.attemptId),
+-    );
+-    if (orphaned.length === 0) return;
+-    let cancelled = false;
+-    const resume = async () => {
+-      for (const a of orphaned.slice(0, 2)) {
+-        if (cancelled) return;
+-        resumedAuthorizedRef.current.add(a.attemptId);
+-        try {
+-          await fetch(
+-            `/api/projects/${props.projectId}/realization/attempts/${a.attemptId}/dispatch`,
+-            { method: "POST" },
+-          );
+-        } catch {
+-          /* one-shot; Pilote can re-open surface */
+-        }
+-      }
+-      if (!cancelled) await reload();
+-    };
+-    void resume();
+-    return () => {
+-      cancelled = true;
+-    };
+-  }, [attempts, props.projectId, reload]);
+-
+   /** E05 — poll DISPATCHED attempts beyond ACK; reconcile is observational, not a second dispatch. */
+   useEffect(() => {
+     const dispatched = attempts.filter(
+@@ -411,36 +378,14 @@ export function CursorRealizationSurface(props: {
+         await reload();
+         return;
+       }
+-      if (!aj.dispatch && aj.status === "AUTHORIZED") {
+-        const disp = await fetch(
+-          `/api/projects/${props.projectId}/realization/attempts/${pendingAttemptId}/dispatch`,
+-          { method: "POST", keepalive: true },
+-        );
+-        const dj = (await disp.json().catch(() => ({}))) as {
+-          error?: string;
+-          message?: string;
+-          status?: string;
+-        };
+-        if (!disp.ok) {
+-          showPilot(dj.message ?? dj.error);
+-        } else {
+-          setStatusExact("");
+-          setStatus(
+-            authorizationOutcome({
+-              simulated: true,
+-              completed: dj.status === "COMPLETED",
+-            }),
+-          );
+-        }
+-      } else {
+-        setStatusExact("");
+-        setStatus(
+-          authorizationOutcome({
+-            simulated: true,
+-            completed: (aj.dispatch?.status ?? aj.status) === "COMPLETED",
+-          }),
+-        );
+-      }
++      setStatusExact("");
++      setStatus(
++        authorizationOutcome({
++          dispatchStatus: aj.dispatch?.status ?? null,
++          attemptStatus: aj.status ?? null,
++          mode: "SCRIPTED",
++        }),
++      );
+       setConfirmOpen(false);
+       await reload();
+     } finally {
+@@ -723,10 +668,12 @@ export function CursorRealizationSurface(props: {
+         historical: selectedIsHistorical,
+       }
+     : null;
++  const launchBlock = selectedContract ? contractLaunchBlocked(selectedContract.body) : null;
+   const selectedExecutable =
+     !!selectedContract &&
+     selectedContract.status === "READY" &&
+     !selectedIsHistorical &&
++    !launchBlock &&
+     !attempts.some(
+       (attempt) =>
+         attempt.plan.contractId === selectedContract.id &&
+@@ -862,7 +809,7 @@ export function CursorRealizationSurface(props: {
+                         .filter((attempt) => attempt.plan.contractId === selectedContract.id)
+                         .map((attempt) => (
+                           <li key={attempt.attemptId}>
+-                            {attempt.plan.effectProviderMode === "SCRIPTED" ? "Simulation" : "Réalisation"}
++                            {attempt.plan.effectProviderMode === "SCRIPTED" ? "Qualification" : "Réalisation"}
+                             {" · "}
+                             {attemptStatusLabel(attempt.status)}
+                           </li>
+@@ -887,6 +834,9 @@ export function CursorRealizationSurface(props: {
+                       Vérifier si le contrat est prêt
+                     </button>
                    ) : null}
++                  {launchBlock && selectedContract?.status === "READY" && !selectedIsHistorical ? (
++                    <p data-testid="execution-not-applicable">{launchBlock}</p>
++                  ) : null}
+                   {selectedExecutable ? (
+                     <button
+                       type="button"
+@@ -1140,7 +1090,7 @@ export function CursorRealizationSurface(props: {
+                                                 <span className={`fig-tree-bullet ${tone(attempt.status)}`} aria-hidden="true">•</span>
+                                                 <span className="fig-tree-title">
+                                                   {attempt.plan.effectProviderMode === "SCRIPTED"
+-                                                    ? "Simulation"
++                                                    ? "Qualification"
+                                                     : "Réalisation"}
+                                                 </span>
+                                                 <span className={`fig-tree-status ${tone(attempt.status)}`}>
+@@ -1290,7 +1240,7 @@ export function CursorRealizationSurface(props: {
+                         .filter((attempt) => attempt.plan.contractId === selectedContract.id)
+                         .map((attempt) => (
+                           <li key={attempt.attemptId}>
+-                            {attempt.plan.effectProviderMode === "SCRIPTED" ? "Simulation" : "Réalisation"}
++                            {attempt.plan.effectProviderMode === "SCRIPTED" ? "Qualification" : "Réalisation"}
+                             {" · "}
+                             {attemptStatusLabel(attempt.status)}
+                           </li>
+@@ -1432,7 +1382,7 @@ export function CursorRealizationSurface(props: {
+                   <section className="fig-exec-situation" data-testid="execution-tentatives">
+                     <p className="fig-cv-kicker">TENTATIVES TECHNIQUES</p>
+                     <p className="fig-cv-meta">
+-                      {focusAttempt.plan.effectProviderMode === "SCRIPTED" ? "Simulation" : "Réalisation"}
++                      {focusAttempt.plan.effectProviderMode === "SCRIPTED" ? "Qualification" : "Réalisation"}
+                       {" · "}
+                       {attemptStatusLabel(focusAttempt.status)}
+                     </p>
 diff --git a/projects/sfia-studio-next/web/src/components/figma/realization-presentation.ts b/projects/sfia-studio-next/web/src/components/figma/realization-presentation.ts
-index fa2051f2..8177d38e 100644
+index 8177d38e..f931963c 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/realization-presentation.ts
 +++ b/projects/sfia-studio-next/web/src/components/figma/realization-presentation.ts
-@@ -30,6 +30,11 @@ const BLOCKED_REASON: Record<string, string> = {
-   COMMON_OBLIGATIONS_ABSENT: "Les obligations de restitution ne sont pas au contrat. Reprenez-le avec Nora.",
-   GIT_DESTINATION_ABSENT: "La destination Git de restitution n'est pas établie.",
-   GIT_DESTINATION_CONTRADICTORY: "La destination Git est contradictoire.",
-+  GIT_EFFECT_UNKNOWN: "Le besoin Git est établi, mais la mission ne dit pas s'il s'agit d'une lecture ou d'une modification.",
-+  GIT_NOT_AUTHORIZED: "Le dépôt n'est plus rattaché, actif ou lisible pour ce projet.",
-+  GIT_BASE_SHA_INVALID: "La référence de base n'a pas de SHA qualifié.",
-+  GIT_BASE_UNRESOLVED: "La référence de base ne se résout plus.",
-+  GIT_FOLDER_RULE_INVALID: "La règle de dossier de restitution n'est pas sûre.",
- };
-
- const INTERVENTION_STATUS: Record<string, string> = {
-@@ -106,20 +111,14 @@ export function gitScopeLabel(scope: {
-   restitutionFolderRule?: string | null;
-   businessMutation?: boolean;
- } | null | undefined): string {
--  if (!scope) return "Le besoin d'un dépôt n'a pas été indiqué.";
--  if (scope.determinantUnknown) return "Le besoin d'un dépôt n'est pas encore établi.";
--  if ("restitutionFolderRule" in scope && scope.restitutionFolderRule) {
--    const name = scope.repositoryFullName?.trim();
--    const mutation = "businessMutation" in scope && scope.businessMutation;
--    return name
--      ? `Restitution Git : ${name}. ${mutation ? "La mission modifie aussi le dépôt." : "La mission ne modifie pas le dépôt métier."} Dossier : ${scope.restitutionFolderRule}.`
--      : "La restitution Git est exigée. Le dépôt de destination n'est pas encore établi.";
--  }
--  if (!scope.required) return "Aucun dépôt n'est requis pour cette réalisation.";
-+  if (!scope) return "La destination Git n'est pas au contrat.";
-+  if (scope.determinantUnknown) return "Le besoin Git de la mission n'est pas encore établi.";
-   const name = scope.repositoryFullName?.trim();
--  return name
--    ? `Un dépôt est nécessaire : ${name}.`
--    : "Un dépôt est nécessaire. Son identité n'est pas encore précisée.";
-+  if (!name) return "Le dépôt autorisé rattaché au projet n'est pas établi.";
-+  const mutation = "businessMutation" in scope && scope.businessMutation;
-+  return mutation
-+    ? `Dépôt autorisé : ${name}. La mission modifie ce dépôt. Cursor choisit la branche et les chemins dans ce dépôt.`
-+    : `Dépôt autorisé : ${name}. La mission ne modifie pas ce dépôt. La restitution est publiée dans ce dépôt.`;
+@@ -183,22 +183,59 @@ export function terminalLabel(status: string | null | undefined): string {
+   return "État à confirmer";
  }
 
- /** Maps a known technical message to a sentence the Pilot can act on. */
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cursor-contract-production-tool.ts b/projects/sfia-studio-next/web/src/domains/conversation/cursor-contract-production-tool.ts
-index 99616b3f..42e2e335 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/cursor-contract-production-tool.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/cursor-contract-production-tool.ts
-@@ -45,6 +45,11 @@ export const CursorContractProductionArgsSchema = z.object({
-    */
-   applicability: z.enum(["unchanged_applicable", "changed", "insufficient"]).optional(),
-   gitNeed: z.enum(["required", "not_required", "unknown"]).optional(),
-+  /** Structured effect. Studio does not infer it from the mission wording. */
-+  gitEffect: z.enum(["read", "mutate", "none"]).optional(),
-+  repositoryFullName: z.string().min(3).max(200).optional(),
-+  baseRef: z.string().min(1).max(200).optional(),
-+  workBranch: z.string().min(1).max(200).optional(),
-   realizationOperation: RealizationOperationSchema.optional(),
-   /** References Studio must verify. They are not creation authority. */
-   contractKey: z.string().min(3).max(120).optional(),
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-contract-bridge.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-contract-bridge.ts
-index 7a79ad01..b4955ddd 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/nora-contract-bridge.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/nora-contract-bridge.ts
-@@ -93,6 +93,36 @@ export function detectsCorrectiveDraftIntent(text: string): boolean {
-   return false;
- }
-
-+function gitScopeFromNora(input: {
-+  gitNeed: "required" | "not_required" | "unknown";
-+  gitEffect: "read" | "mutate" | "none" | null;
-+  repositoryFullName: string | null;
-+  baseRef: string | null;
-+  workBranch: string | null;
-+}): TechnicalContractBody["gitScope"] {
-+  const stated = {
-+    ...(input.repositoryFullName ? { repositoryFullName: input.repositoryFullName } : {}),
-+    ...(input.baseRef ? { baseRef: input.baseRef } : {}),
-+    ...(input.workBranch ? { workBranch: input.workBranch } : {}),
-+  };
-+  if (input.gitNeed === "unknown") {
-+    return { required: false, determinantUnknown: true, ...stated };
++export function contractLaunchBlocked(body: {
++  acceptance?: {
++    commonObligations?: {
++      sdkReport?: string;
++      reviewHandoff?: string;
++      gitProductions?: string;
++    } | null;
++  } | null;
++  gitScope?: {
++    repositoryFullName?: string | null;
++    determinantUnknown?: boolean;
++    contradictory?: boolean;
++    authorityGap?: string | null;
++  } | null;
++} | null | undefined): string | null {
++  const obligations = body?.acceptance?.commonObligations;
++  if (!obligations?.sdkReport || !obligations.reviewHandoff || !obligations.gitProductions) {
++    return "Les obligations de restitution de cette version ne sont pas applicables.";
 +  }
-+  if (input.gitNeed === "not_required") {
-+    return { required: false, determinantUnknown: false, gitEffect: "none", businessMutation: false, ...stated };
++  const git = body?.gitScope;
++  if (!git?.repositoryFullName || git.determinantUnknown || git.contradictory || git.authorityGap) {
++    return "Le mandat Git de cette version n'est plus applicable.";
 +  }
-+  if (input.gitEffect === "read" || input.gitEffect === "mutate") {
-+    return {
-+      required: true,
-+      determinantUnknown: false,
-+      gitEffect: input.gitEffect,
-+      businessMutation: input.gitEffect === "mutate",
-+      ...stated,
-+    };
-+  }
-+  return { required: true, determinantUnknown: false, ...stated };
++  return null;
 +}
 +
- export function draftBodyFromInvestigation(
-   inv: InvestigationState,
-   opts?: {
-@@ -115,6 +145,10 @@ export function draftBodyFromInvestigation(
-     stopConditions?: string[] | null;
-     reversibilityLimits?: string[] | null;
-     gitNeed?: "required" | "not_required" | "unknown" | null;
-+    gitEffect?: "read" | "mutate" | "none" | null;
-+    repositoryFullName?: string | null;
-+    baseRef?: string | null;
-+    workBranch?: string | null;
-   },
- ): TechnicalContractBody {
-   const title =
-@@ -230,14 +264,13 @@ export function draftBodyFromInvestigation(
-       "Pas de rollback automatique des effets Cursor",
-       ...missionReversibility,
-     ],
--    gitScope:
--      gitNeed === "required"
--        ? { required: true }
--        : gitNeed === "not_required"
--          ? { required: false }
--          : gitNeed === "unknown"
--            ? { required: false, determinantUnknown: true }
--            : null,
-+    gitScope: gitScopeFromNora({
-+      gitNeed,
-+      gitEffect: opts?.gitEffect ?? null,
-+      repositoryFullName: opts?.repositoryFullName ?? null,
-+      baseRef: opts?.baseRef ?? null,
-+      workBranch: opts?.workBranch ?? null,
-+    }),
-   };
+ export function authorizationOutcome(input: {
+   refused?: boolean;
+-  simulated?: boolean;
+-  completed?: boolean;
++  dispatchStatus?: string | null;
++  attemptStatus?: string | null;
++  mode?: string | null;
+ }): string {
+   if (input.refused) {
+     return "Vous avez refusé cette réalisation. Aucune action n'a été lancée.";
+   }
+-  if (input.simulated && input.completed) {
+-    return "La simulation de cette réalisation est terminée. Ce n'est pas une réalisation réelle.";
++  const status = input.dispatchStatus ?? input.attemptStatus ?? "";
++  if (status === "FAILED") {
++    return "Votre autorisation est enregistrée. La transmission n'a pas abouti. Aucune prise en charge n'est établie.";
++  }
++  if (status === "AMBIGUOUS") {
++    return "Votre autorisation est enregistrée. L'état de la transmission est incertain. Aucun nouvel envoi n'est lancé.";
++  }
++  if (status === "COMPLETED" && input.mode === "SCRIPTED") {
++    return "La transmission a été remise au mode de qualification. La prise en charge Cursor réelle n'est pas observée.";
++  }
++  if (status === "COMPLETED") {
++    return "La transmission est terminée. Sa conformité n'est pas établie par ce seul achèvement.";
+   }
+-  if (input.completed) {
+-    return "La réalisation est terminée. Sa conformité n'est pas établie par ce seul achèvement.";
++  if (status === "DISPATCHED") {
++    return "La transmission a été demandée. La prise en charge n'est pas encore observée.";
+   }
+-  if (input.simulated) {
+-    return "L'autorisation est enregistrée. La réalisation lancée est une simulation.";
++  if (status === "AUTHORIZED") {
++    return "Votre autorisation est enregistrée. La transmission n'est pas encore établie.";
+   }
+   return "Votre autorisation est enregistrée.";
  }
-
-@@ -293,6 +326,10 @@ export type NoraContractBridgeInput = {
-   /** Existing version Nora asks to confirm. Studio verifies it; it creates nothing. */
-   contractId?: string | null;
-   gitNeed?: "required" | "not_required" | "unknown" | null;
-+  gitEffect?: "read" | "mutate" | "none" | null;
-+  repositoryFullName?: string | null;
-+  baseRef?: string | null;
-+  workBranch?: string | null;
-   interventionId?: string | null;
- };
-
-@@ -541,6 +578,10 @@ export async function bridgeNoraTurnToContractPreparation(
-     stopConditions: input.stopConditions,
-     reversibilityLimits: input.reversibilityLimits,
-     gitNeed: input.gitNeed,
-+    gitEffect: input.gitEffect,
-+    repositoryFullName: input.repositoryFullName,
-+    baseRef: input.baseRef,
-+    workBranch: input.workBranch,
-   });
-   const { resolvePreparationContractKey } = await import(
-     "@/domains/execution/realization-continuity"
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/service.ts b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-index e233f034..0483d8c6 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-@@ -1963,6 +1963,10 @@ export async function postUserMessageAndNora(
-               applicability: production?.applicability ?? null,
-               contractId: production?.contractId ?? parameters?.contractId ?? null,
-               gitNeed: production?.gitNeed ?? null,
-+              gitEffect: production?.gitEffect ?? null,
-+              repositoryFullName: production?.repositoryFullName ?? null,
-+              baseRef: production?.baseRef ?? null,
-+              workBranch: production?.workBranch ?? null,
-             });
-             preparedContract = bridge.prepared;
-             if (!preparedContract) {
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
-index 1d89398c..c2e3aa50 100644
+index c2e3aa50..abf988c2 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
 +++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
-@@ -118,15 +118,21 @@ export async function prepareCursorExecution(input: {
-       { exposeMessage: true },
-     );
-   }
--  const { restitutionBlockedReasons } = await import("./restitution-obligations");
--  const restitutionGaps = restitutionBlockedReasons({
-+  const { restitutionBlockedReasons, restitutionAuthorityGap } = await import("./restitution-obligations");
-+  const restitutionBody = {
-     acceptance: JSON.parse(contract.acceptanceJson || "{}"),
-     gitScope: contract.gitScopeJson ? JSON.parse(contract.gitScopeJson) : null,
--  } as import("./types").TechnicalContractBody);
--  if (restitutionGaps.length > 0) {
-+  } as import("./types").TechnicalContractBody;
-+  const restitutionGaps = restitutionBlockedReasons(restitutionBody);
-+  const authorityGap = await restitutionAuthorityGap({
-+    pilotId: input.pilotId,
-+    projectId: input.projectId,
-+    body: restitutionBody,
-+  });
-+  if (restitutionGaps.length > 0 || authorityGap) {
+@@ -13,7 +13,8 @@ import {
+ } from "./cursor-sdk-adapter";
+ import { isClaimActive, readClaim } from "./claim-lease";
+ import { continuityTestHooks } from "./realization-continuity";
+-import { instructionFingerprint } from "./technical-contract-fingerprint";
++import { instructionFingerprint, transmissionFingerprint } from "./technical-contract-fingerprint";
++import { projectCursorTransmission, projectIntegralContract, technicalContractFromRow } from "./technical-contract";
+ import { resolveCursorWorkspace } from "./workspace-resolver";
+ import type { CursorExecutionPlan, CursorLiveProjection } from "./types";
+
+@@ -857,7 +858,7 @@ export async function dispatchCursorExecution(input: {
+   if (cursorLiveDispatchBlocked(plan.effectProviderMode, resolvedMode)) {
      throw new StudioError(
-       "REQUIRES_REQUALIFICATION",
--      `Ce contrat ne peut plus produire d'effet : ${restitutionGaps.join(", ")}. Reprenez-le avec Nora.`,
-+      `Ce contrat ne peut plus produire d'effet : ${[...restitutionGaps, authorityGap].filter(Boolean).join(", ")}. Reprenez-le avec Nora.`,
+       "INVALID_REQUEST",
+-      "Dispatch Cursor LIVE refusé jusqu'à la transmission intégrale du contrat.",
++      "Mode divergent ou LIVE — aucun envoi fournisseur.",
        { exposeMessage: true },
      );
    }
-@@ -161,7 +167,7 @@ export async function prepareCursorExecution(input: {
-     ? (JSON.parse(contract.gitScopeJson) as CursorExecutionPlan["gitScope"])
-     : null;
-   // DÉC-ML5-GIT Option A — CP-01 independent Git observations (never contract SHA echo).
--  if (gitScope?.required) {
-+  if (gitScope?.businessMutation && gitScope.workBranch) {
-     const {
-       buildCursorGitMandateFromScope,
-       observeWorkspaceGitFacts,
-@@ -601,6 +607,26 @@ export async function authorizeCursorExecution(input: {
-     if (contract.fingerprint !== row.fingerprint) {
-       throw new StudioError("REQUIRES_REQUALIFICATION", "Contrat divergé depuis prepare");
+@@ -998,6 +999,8 @@ export async function dispatchCursorExecution(input: {
+   if (continuityTestHooks.afterClaimBeforeRecheck) {
+     await continuityTestHooks.afterClaimBeforeRecheck();
+   }
++  let transmissionText = "";
++  let transmissionFp = "";
+   try {
+     const freshContract = (
+       await db.select().from(technicalContracts).where(eq(technicalContracts.id, plan.contractId)).limit(1)
+@@ -1038,6 +1041,59 @@ export async function dispatchCursorExecution(input: {
+         { exposeMessage: true },
+       );
      }
-+    const { restitutionBlockedReasons, restitutionAuthorityGap } = await import("./restitution-obligations");
-+    const restitutionBody = {
-+      acceptance: JSON.parse(contract.acceptanceJson || "{}"),
-+      gitScope: contract.gitScopeJson ? JSON.parse(contract.gitScopeJson) : null,
-+    } as import("./types").TechnicalContractBody;
-+    const restitutionGaps = [
-+      ...restitutionBlockedReasons(restitutionBody),
-+      await restitutionAuthorityGap({
-+        pilotId: input.pilotId,
-+        projectId: input.projectId,
-+        body: restitutionBody,
-+      }),
-+    ].filter(Boolean);
-+    if (restitutionGaps.length > 0) {
++    if (freshContract.fingerprint !== plan.contractFingerprint || freshContract.status !== "READY") {
 +      throw new StudioError(
 +        "REQUIRES_REQUALIFICATION",
-+        `Autorisation refusée : ${restitutionGaps.join(", ")}. Reprenez le contrat avec Nora.`,
++        "Le contrat applicable a changé après le claim — aucun envoi",
 +        { exposeMessage: true },
 +      );
 +    }
-     await assertInterventionAllowsNewEffect(tx, {
-       interventionId: contract.interventionId,
-       projectId: input.projectId,
-@@ -862,6 +888,26 @@ export async function dispatchCursorExecution(input: {
-       .limit(1)
-   )[0];
-   if (!contract) throw new StudioError("NOT_FOUND", "Contrat disparu");
-+  const { restitutionBlockedReasons, restitutionAuthorityGap } = await import("./restitution-obligations");
-+  const dispatchBody = {
-+    acceptance: JSON.parse(contract.acceptanceJson || "{}"),
-+    gitScope: contract.gitScopeJson ? JSON.parse(contract.gitScopeJson) : null,
-+  } as import("./types").TechnicalContractBody;
-+  const dispatchGaps = [
-+    ...restitutionBlockedReasons(dispatchBody),
-+    await restitutionAuthorityGap({
++    const freshBody = technicalContractFromRow(freshContract).body;
++    const postClaimGaps = [
++      ...restitutionBlockedReasons(freshBody),
++      await restitutionAuthorityGap({
++        pilotId: input.pilotId,
++        projectId: input.projectId,
++        body: freshBody,
++      }),
++    ].filter(Boolean);
++    if (postClaimGaps.length > 0) {
++      throw new StudioError(
++        "REQUIRES_REQUALIFICATION",
++        `Autorité de restitution révoquée après le claim : ${postClaimGaps.join(", ")}. Aucun appel fournisseur.`,
++        { exposeMessage: true },
++      );
++    }
++    const resolvedAfterClaim = resolveCursorAdapterMode();
++    if (cursorLiveDispatchBlocked(plan.effectProviderMode, resolvedAfterClaim)) {
++      throw new StudioError(
++        "INVALID_REQUEST",
++        "Mode divergent ou LIVE après le claim — aucun envoi",
++        { exposeMessage: true },
++      );
++    }
++    const markdown = projectIntegralContract({
++      contractId: freshContract.id,
++      contractKey: freshContract.contractKey,
++      version: freshContract.version,
++      fingerprint: freshContract.fingerprint,
++      status: freshContract.status,
++      interventionId: freshContract.interventionId,
++      correctsContractId: freshContract.correctsContractId,
++      originAttemptId: freshContract.originAttemptId,
++      body: freshBody,
++    });
++    transmissionText = projectCursorTransmission({
++      contractMarkdown: markdown,
++      attemptId: row.id,
 +      pilotId: input.pilotId,
 +      projectId: input.projectId,
-+      body: dispatchBody,
-+    }),
-+  ].filter(Boolean);
-+  if (dispatchGaps.length > 0) {
-+    throw new StudioError(
-+      "REQUIRES_REQUALIFICATION",
-+      `Dispatch refusé : ${dispatchGaps.join(", ")}. Aucun appel fournisseur.`,
-+      { exposeMessage: true },
-+    );
-+  }
-   if (contract.fingerprint !== row.fingerprint || contract.status !== "READY") {
-     throw new StudioError(
-       "REQUIRES_REQUALIFICATION",
++      mode: plan.effectProviderMode,
++      workspaceCwd: plan.workspaceCwd,
++      decisionId: freshAttempt?.decisionId ?? row.decisionId,
++      qualificationRef: plan.qualificationRef ?? null,
++    });
++    transmissionFp = transmissionFingerprint(transmissionText);
+   } catch (mandateErr) {
+     const failLive: CursorLiveProjection = {
+       terminalStatus: "error",
+@@ -1067,6 +1123,7 @@ export async function dispatchCursorExecution(input: {
+     dispatched = await dispatchCursorRun({
+       attemptId: row.id,
+       instructionText: contract.instructionText,
++      transmissionText,
+       instructionFingerprint: plan.instructionFingerprint,
+       workspaceCwd: plan.workspaceCwd,
+       idempotencyKey: row.id,
+@@ -1078,12 +1135,14 @@ export async function dispatchCursorExecution(input: {
+        */
+       waitForTerminal:
+         liveWait || (plan.effectProviderMode === "SCRIPTED" && !scriptedPhased),
+-    });
++    }, plan.effectProviderMode === "LIVE" ? "LIVE" : "SCRIPTED");
+   } catch (e) {
+     const failLive: CursorLiveProjection = {
+       ...live,
+       sendRequestedAt,
+       terminalStatus: "unknown",
++      transmissionText,
++      transmissionFingerprint: transmissionFp,
+       limits: ["DISPATCH_SEND_FAILED", String((e as Error)?.message ?? "error").slice(0, 120)],
+     };
+     await persistCursorOwnedResult({
+@@ -1106,6 +1165,8 @@ export async function dispatchCursorExecution(input: {
+     terminalStatus: dispatched.terminalStatus,
+     reportStatus: "EXPECTED",
+     reportMarkdown: dispatched.resultText ?? null,
++    transmissionText,
++    transmissionFingerprint: transmissionFp,
+     limits: dispatched.limits,
+   };
+
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-git-option-a.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-git-option-a.ts
-index 58363526..daa1897e 100644
+index daa1897e..6f25e6d5 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/cursor-git-option-a.ts
 +++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-git-option-a.ts
-@@ -112,25 +112,33 @@ export function buildCursorGitMandateFromScope(
-     baseRef?: string | null;
-     workBranch?: string | null;
-     baseSha?: string | null;
-+    restitutionFolderRule?: string | null;
-+    publicationOps?: Array<"create_branch" | "commit" | "push">;
-+    businessMutation?: boolean;
-   } | null | undefined,
-   opts?: { allowPullRequest?: boolean; allowMerge?: boolean },
- ): CursorGitMandate | null {
--  if (!gitScope?.required) return null;
--  const repositoryFullName = (gitScope.repositoryFullName ?? "").trim();
--  const baseRef = (gitScope.baseRef ?? "").trim();
--  const workBranch = (gitScope.workBranch ?? "").trim();
-+  const repositoryFullName = (gitScope?.repositoryFullName ?? "").trim();
-+  const baseRef = (gitScope?.baseRef ?? "").trim();
-+  const workBranch = (gitScope?.workBranch ?? "").trim();
-+  const restitution = Boolean(gitScope?.restitutionFolderRule?.trim());
-+  if (!gitScope || (!gitScope.required && !restitution)) return null;
-   if (!repositoryFullName || !baseRef || !workBranch) return null;
--  if (workBranch === "main" || workBranch === "master") {
--    return null;
--  }
-+  if (workBranch === "main" || workBranch === "master") return null;
-+  const declared = (gitScope.publicationOps ?? []).filter(
-+    (op): op is "create_branch" | "commit" | "push" =>
-+      op === "create_branch" || op === "commit" || op === "push",
-+  );
-+  const allowedOps: Array<"create_branch" | "commit" | "push"> =
-+    declared.length > 0 ? declared : ["commit", "push", "create_branch"];
+@@ -13,8 +13,8 @@ import { join } from "node:path";
+
+ export type CursorGitMandate = {
+   repositoryFullName: string;
+-  baseRef: string;
+-  workBranch: string;
++  baseRef: string | null;
++  workBranch: string | null;
+   baseSha: string | null;
+   allowedOps: Array<"commit" | "push" | "create_branch">;
+   /** PR/merge require distinct mandate — never implied by develop/push. */
+@@ -121,10 +121,11 @@ export function buildCursorGitMandateFromScope(
+   const repositoryFullName = (gitScope?.repositoryFullName ?? "").trim();
+   const baseRef = (gitScope?.baseRef ?? "").trim();
+   const workBranch = (gitScope?.workBranch ?? "").trim();
+-  const restitution = Boolean(gitScope?.restitutionFolderRule?.trim());
++  const restitution = Boolean(gitScope?.publicationOps?.length || gitScope?.restitutionFolderRule?.trim());
+   if (!gitScope || (!gitScope.required && !restitution)) return null;
+-  if (!repositoryFullName || !baseRef || !workBranch) return null;
++  if (!repositoryFullName) return null;
+   if (workBranch === "main" || workBranch === "master") return null;
++  if (baseRef && workBranch && workBranch === baseRef) return null;
+   const declared = (gitScope.publicationOps ?? []).filter(
+     (op): op is "create_branch" | "commit" | "push" =>
+       op === "create_branch" || op === "commit" || op === "push",
+@@ -133,8 +134,8 @@ export function buildCursorGitMandateFromScope(
+     declared.length > 0 ? declared : ["commit", "push", "create_branch"];
    return {
      repositoryFullName,
-     baseRef,
-     workBranch,
+-    baseRef,
+-    workBranch,
++    workBranch: workBranch || null,
++    baseRef: baseRef || null,
      baseSha: gitScope.baseSha?.trim() || null,
--    allowedOps: ["commit", "push", "create_branch"],
--    allowPullRequest: Boolean(opts?.allowPullRequest),
--    allowMerge: Boolean(opts?.allowMerge),
-+    allowedOps,
-+    allowPullRequest: gitScope.publicationOps ? false : Boolean(opts?.allowPullRequest),
-+    allowMerge: gitScope.publicationOps ? false : Boolean(opts?.allowMerge),
-   };
- }
+     allowedOps,
+     allowPullRequest: gitScope.publicationOps ? false : Boolean(opts?.allowPullRequest),
+@@ -284,6 +285,18 @@ export function preflightCursorGitOptionA(input: {
+   if (m.allowMerge || m.allowPullRequest) {
+     limits.push("PR_OR_MERGE_REQUIRES_DISTINCT_MANDATE_FLAG");
+   }
++  if (!m.baseRef || !m.workBranch) {
++    return {
++      ok: true,
++      mandate: m,
++      workspacePath: input.workspacePath,
++      remoteUrl: null,
++      observedBaseSha: null,
++      observedLocalHead: null,
++      observedBranch: null,
++      limits: [...limits, "NO_IMPOSED_BRANCH"],
++    };
++  }
 
+   // CP-01: self-confirming call pattern (contract SHA as observed, workspaceExists:true forced)
+   // without independent observations → refuse.
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts
-index b9d224db..eab6a80f 100644
+index eab6a80f..b62a6227 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts
 +++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts
-@@ -295,6 +295,10 @@ function buildScriptedReport(
- }
+@@ -19,8 +19,10 @@ export type CursorAdapterMode = "SCRIPTED" | "LIVE";
 
- /** C1 guard. True when a provider call would be LIVE or the modes disagree. */
-+function sdkResultText(value: unknown): string | null {
-+  return typeof value === "string" ? value : null;
+ export type CursorDispatchInput = {
+   attemptId: string;
+-  /** Exact authorized instruction bytes. */
++  /** Exact authorized instruction bytes. Kept for correlation. The sent payload is transmissionText. */
+   instructionText: string;
++  /** Exact contract bytes handed to the provider boundary. */
++  transmissionText?: string;
+   instructionFingerprint: string;
+   workspaceCwd: string;
+   /** SDK idempotency — must equal attemptId to prevent blind retry. */
+@@ -227,8 +229,15 @@ const scriptedRuns = new Map<
+   }
+ >();
+
++const scriptedTransmissions = new Map<string, string>();
++
++export function readScriptedTransmission(attemptId: string): string | null {
++  return scriptedTransmissions.get(attemptId) ?? null;
 +}
 +
- export function cursorLiveDispatchBlocked(planMode: string, resolvedMode: string): boolean {
-   return planMode === "LIVE" || resolvedMode === "LIVE" || planMode !== resolvedMode;
- }
-@@ -385,8 +389,12 @@ export async function dispatchCursorRun(
-   }
-   const modelId = resolveCursorModelId(input.modelId);
-   const { Agent } = await import("@cursor/sdk");
-+  const apiKey = keyResolved.apiKey ?? undefined;
-+  if (!apiKey) {
-+    throw new Error("CURSOR_SDK_UNAVAILABLE — clé absente après résolution");
-+  }
-   const agent = await Agent.create({
--    apiKey: keyResolved.apiKey,
-+    apiKey,
-     model: { id: modelId },
-     local: { cwd: input.workspaceCwd },
-   });
-@@ -444,6 +452,7 @@ export async function dispatchCursorRun(
-     waited.status === "cancelled"
-       ? waited.status
-       : "unknown";
-+  const waitedResult = sdkResultText(waited.result);
-   return {
-     mode,
-     sendRequestedAt,
-@@ -453,7 +462,7 @@ export async function dispatchCursorRun(
-     runId: run.id ?? null,
-     terminalStatus: terminal,
-     lastActivitySummary: lastActivitySummary ?? `SDK_${String(waited.status).toUpperCase()}`,
--    resultText: typeof waited.result === "string" ? waited.result : null,
-+    resultText: waitedResult,
-     limits: [
-       "LIVE_SDK",
-       `API_KEY_SOURCE_${keyResolved.source}`,
-diff --git a/projects/sfia-studio-next/web/src/domains/execution/nora-contract-prepare.ts b/projects/sfia-studio-next/web/src/domains/execution/nora-contract-prepare.ts
-index 069afde6..9124cdee 100644
---- a/projects/sfia-studio-next/web/src/domains/execution/nora-contract-prepare.ts
-+++ b/projects/sfia-studio-next/web/src/domains/execution/nora-contract-prepare.ts
-@@ -4,8 +4,10 @@
-  */
-
- import { StudioError } from "@/lib/http-errors";
--import { listProjectGitLinks } from "@/domains/integrations/project-link-service";
--import { applyCommonRestitution, type RestitutionDestination } from "./restitution-obligations";
-+import {
-+  applyCommonRestitution,
-+  resolveAuthorizedRestitutionDestination,
-+} from "./restitution-obligations";
- import {
-   loadInvestigationSnapshot,
-   saveInvestigationSnapshot,
-@@ -88,30 +90,11 @@ export async function prepareTechnicalContractFromNora(
-       : []),
-   ];
-
--  const links = await listProjectGitLinks(input.pilotId, input.projectId);
--  const proposed = input.body.gitScope?.repositoryFullName?.trim() || null;
--  const usable = links.filter((link) => link.fullName.trim() && link.defaultBranch?.trim());
--  const matched = proposed ? usable.filter((link) => link.fullName === proposed) : usable;
--  const destination: RestitutionDestination | null =
--    matched.length === 1
--      ? {
--          repositoryFullName: matched[0].fullName,
--          baseRef: matched[0].defaultBranch!.trim(),
--          baseSha: null,
--          workBranch: "sfia/restitution",
--          businessMutation: input.body.gitScope?.required === true,
--          contradictory: false,
--        }
--      : usable.length > 1
--        ? {
--            repositoryFullName: proposed ?? "",
--            baseRef: "",
--            baseSha: null,
--            workBranch: "sfia/restitution",
--            businessMutation: input.body.gitScope?.required === true,
--            contradictory: true,
--          }
--        : null;
-+  const destination = await resolveAuthorizedRestitutionDestination({
-+    pilotId: input.pilotId,
-+    projectId: input.projectId,
-+    body: input.body,
-+  });
-   const body = applyCommonRestitution(input.body, destination, input.contractKey);
-   const docReadiness = evaluateContractReadiness({
-     body,
-diff --git a/projects/sfia-studio-next/web/src/domains/execution/restitution-obligations.ts b/projects/sfia-studio-next/web/src/domains/execution/restitution-obligations.ts
-index 9d367f24..ffb9b3bd 100644
---- a/projects/sfia-studio-next/web/src/domains/execution/restitution-obligations.ts
-+++ b/projects/sfia-studio-next/web/src/domains/execution/restitution-obligations.ts
-@@ -1,3 +1,4 @@
-+import { listGitRefs, listProjectGitSources } from "@/domains/integrations/resource-service";
- import type { TechnicalContractBody } from "./types";
-
- /**
-@@ -5,28 +6,45 @@ import type { TechnicalContractBody } from "./types";
-  * Studio writes these texts. Nora's criteria and proofs stay beside them.
-  * A client-supplied paraphrase is not accepted as the obligation.
-  */
-+/** Version of the canonical restitution texts. Historical contracts omit it. */
-+export const RESTITUTION_FORMAT_VERSION = "v1";
-+
- export const COMMON_RESTITUTION_OBLIGATIONS = {
-   sdkReport:
--    "Rapport SDK : synthèse avec les identités de corrélation, le réalisé et le non réalisé, le verdict déclaré, les tests et leurs résultats, les blocages et les réserves, l'état des publications, le dépôt, la branche, le SHA de base et le SHA de travail, ainsi que la référence immuable du Review Handoff et les pièces déterminantes.",
-+    "Rapport SDK v1, dans la réponse finale, en conservant le retour original. Le SDK ne garantit pas ce schéma : Cursor le produit s'il le peut. Identification : projet, intervention, contrat, version, empreinte, tentative et références SDK. Les identités de tentative viennent de Studio au lancement. Résultat : résumé, réalisé, non réalisé, verdict déclaré, résultat attendu atteint, partiel ou non atteint. Vérifications : tests exécutés, résultats, échecs, tests non exécutés et motifs. Blocages résolus et persistants, écarts, réserves, limites des preuves. Publication : dépôt, branche utilisée, référence et SHA de base observés s'ils s'appliquent, SHA de travail, état réel. Références : commit et chemin du Review Handoff, commit et chemin du manifeste, productions immuables, pièces déterminantes, absences avec motif. Ne pas inventer un test, une preuve ou une publication.",
-   reviewHandoff:
--    "Review Handoff produit sur Git : mission, contrat, version et tentative, sources consultées, travaux détaillés, inventaire des créations, modifications, suppressions et déplacements, contenus ou références exactes, diffs et sections modifiées, commandes, tests et résultats, captures et pièces, écarts, risques, dette et condition de sortie, verdict déclaré et limites, manifeste exploitable pour une collecte ultérieure.",
-+    "Review Handoff produit v1, en Markdown, proportionné à la mission. Rubriques : identification ; objectif et périmètre autorisé ; sources consultées ; travaux réalisés ; travaux non réalisés ; créations, modifications, déplacements et suppressions ; contenus ou références immuables ; diffs et sections modifiées ; commandes et vérifications ; tests, résultats, échecs et scénarios non exécutés ; preuves, captures originales et journaux ; productions externes et références natives ; écarts ; blocages, réserves et risques ; dette et condition de sortie ; informations Git et publications ; verdict déclaré et limites ; référence du manifeste. Une rubrique non applicable, absente ou incomplète est indiquée. Un résumé seul ne suffit pas. Ne pas inventer un test, une preuve ou une publication.",
-   gitProductions:
--    "Productions Git : publier les productions versionnables sur la destination autorisée. Pour un outil externe, conserver l'artefact natif dans son outil et publier sa référence exacte et ses preuves. Cette publication ne remplace ni le rapport SDK ni le Review Handoff.",
-+    "Productions Git v1 : publier sur le dépôt autorisé rattaché au projet les productions versionnables dans leur format natif, y compris le code, la documentation, les tests, les scripts et les autres livrables utiles. Un artefact externe reste dans son outil ; publier sa référence exacte et ses preuves, sans le dupliquer. Cursor choisit la branche et les chemins dans ce dépôt, sans autre distant, sans push sur une branche protégée ou par défaut non autorisée, sans pull request, merge, force-push ni suppression de branche. La création de branche, le commit et le push sont autorisables et ne sont pas exécutés d'office. Aucun commit de code artificiel si la mission ne modifie pas le dépôt. Distinguer le SHA de travail et le SHA du handoff. Le manifeste JSON identifie chaque élément par sa nature, son rôle, la tentative, le dépôt et la branche s'il est sur Git, le commit et le chemin, ou la référence native, sa disponibilité, son empreinte lorsqu'elle s'applique, et le motif d'absence. Le rapport SDK porte la référence du manifeste. Ne pas référencer le SHA du commit qui contient le manifeste lui-même.",
- } as const;
-
-+export type PublicationOp = "create_branch" | "commit" | "push";
-+
- export type RestitutionDestination = {
-   repositoryFullName: string;
-+  repositoryId?: string | null;
-   baseRef: string;
-   baseSha: string | null;
--  workBranch: string;
--  businessMutation: boolean;
-+  workBranch: string | null;
-+  publicationOps: PublicationOp[];
-   contradictory: boolean;
-+  authorityGap?: "disconnected" | "detached" | "revoked" | "unreadable" | null;
- };
-
--const RESTITUTION_BRANCH = "sfia/restitution";
-+const SHA40 = /^[0-9a-f]{40}$/i;
-+
-+export function qualifiedCommitSha(value: string | null | undefined): string | null {
-+  const text = value?.trim().toLowerCase() ?? "";
-+  return SHA40.test(text) ? text : null;
-+}
-
--export function restitutionFolderRule(contractKey: string): string {
--  return `restitution/${contractKey}/<attemptId>`;
-+export function safeWorkBranch(value: string | null | undefined): string | null {
-+  const text = value?.trim() ?? "";
-+  if (!text || text === "main" || text === "master") return null;
-+  if (text.includes("..") || text.startsWith("/") || text.includes("//") || text.endsWith("/")) {
-+    return null;
-+  }
-+  return /^[A-Za-z0-9][A-Za-z0-9._/-]{0,120}$/.test(text) ? text : null;
+ export function __resetScriptedCursorRunsForTests(): void {
+   scriptedRuns.clear();
++  scriptedTransmissions.clear();
  }
 
- export function obligationsMatchCanonical(
-@@ -34,6 +52,7 @@ export function obligationsMatchCanonical(
- ): boolean {
-   if (!obligations) return false;
-   return (
-+    obligations.formatVersion === RESTITUTION_FORMAT_VERSION &&
-     obligations.sdkReport === COMMON_RESTITUTION_OBLIGATIONS.sdkReport &&
-     obligations.reviewHandoff === COMMON_RESTITUTION_OBLIGATIONS.reviewHandoff &&
-     obligations.gitProductions === COMMON_RESTITUTION_OBLIGATIONS.gitProductions
-@@ -48,33 +67,45 @@ export function obligationsMatchCanonical(
- export function applyCommonRestitution(
-   body: TechnicalContractBody,
-   destination: RestitutionDestination | null,
--  contractKey: string,
-+  _contractKey: string,
- ): TechnicalContractBody {
--  const businessMutation = body.gitScope?.required === true;
--  const proposed = body.gitScope?.repositoryFullName?.trim() || null;
-+  const prior = body.gitScope;
-+  const proposed = prior?.repositoryFullName?.trim() || null;
-   const contradicts =
-     Boolean(destination?.contradictory) ||
--    Boolean(proposed && destination && proposed !== destination.repositoryFullName);
-+    Boolean(proposed && destination?.repositoryFullName && proposed !== destination.repositoryFullName);
-   const established = destination && !contradicts ? destination : null;
-+  const gitEffect = prior?.gitEffect;
-+  const businessMutation = gitEffect === "mutate" || prior?.businessMutation === true;
-+  const statedSha = prior?.baseSha?.trim() || null;
-+  const statedFolder = prior?.restitutionFolderRule?.trim() || null;
-+  const authorized = Boolean(established?.repositoryFullName) && !established?.authorityGap;
-+  const scope: NonNullable<TechnicalContractBody["gitScope"]> = {
-+    required: prior?.required === true,
-+    determinantUnknown: prior?.determinantUnknown === true,
-+    repositoryFullName: established?.repositoryFullName || null,
-+    baseRef: prior?.baseRef?.trim() || null,
-+    baseSha: statedSha,
-+    workBranch: safeWorkBranch(prior?.workBranch),
-+    restitutionFolderRule: statedFolder,
-+    publicationOps: authorized ? ["create_branch", "commit", "push"] : [],
-+    businessMutation,
-+    contradictory: contradicts || Boolean(prior?.workBranch?.trim() && !safeWorkBranch(prior.workBranch)),
-+  };
-+  if (gitEffect) scope.gitEffect = gitEffect;
-+  if (established?.repositoryId) scope.repositoryId = established.repositoryId;
-+  if (destination?.authorityGap) scope.authorityGap = destination.authorityGap;
-   return {
-     ...body,
-     acceptance: {
-       criteria: [...body.acceptance.criteria],
-       expectedProofs: [...body.acceptance.expectedProofs],
--      commonObligations: { ...COMMON_RESTITUTION_OBLIGATIONS },
--    },
--    gitScope: {
--      required: businessMutation,
--      determinantUnknown: false,
--      repositoryFullName: established?.repositoryFullName ?? null,
--      baseRef: established?.baseRef ?? null,
--      baseSha: established?.baseSha ?? null,
--      workBranch: established ? RESTITUTION_BRANCH : null,
--      restitutionFolderRule: restitutionFolderRule(contractKey),
--      publicationOps: ["create_branch", "commit", "push"],
--      businessMutation,
--      contradictory: contradicts,
-+      commonObligations: {
-+        formatVersion: RESTITUTION_FORMAT_VERSION,
-+        ...COMMON_RESTITUTION_OBLIGATIONS,
-+      },
-     },
-+    gitScope: scope,
-   };
- }
-
-@@ -85,21 +116,116 @@ export function restitutionBlockedReasons(body: TechnicalContractBody): string[]
-   }
-   const git = body.gitScope;
-   const repo = git?.repositoryFullName?.trim() ?? "";
--  const baseRef = git?.baseRef?.trim() ?? "";
-   const workBranch = git?.workBranch?.trim() ?? "";
-   const baseSha = git?.baseSha?.trim() ?? "";
-   const folder = git?.restitutionFolderRule?.trim() ?? "";
--  if (!repo || !baseRef || !workBranch || !baseSha || !folder) {
--    reasons.push("GIT_DESTINATION_ABSENT");
-+  if (!repo) reasons.push("GIT_DESTINATION_ABSENT");
-+  if (baseSha && !qualifiedCommitSha(baseSha)) reasons.push("GIT_BASE_SHA_INVALID");
-+  if (folder && (folder.includes("..") || folder.startsWith("/") || folder.includes("//"))) {
-+    reasons.push("GIT_FOLDER_RULE_INVALID");
-   }
-   if (workBranch === "main" || workBranch === "master" || git?.contradictory) {
-     reasons.push("GIT_DESTINATION_CONTRADICTORY");
-   }
-+  if (git?.required === true && git.gitEffect !== "read" && git.gitEffect !== "mutate") {
-+    reasons.push("GIT_EFFECT_UNKNOWN");
-+  }
-+  if (git?.authorityGap) reasons.push("GIT_NOT_AUTHORIZED");
-   const ops = git?.publicationOps ?? [];
-   if (ops.some((op) => op !== "create_branch" && op !== "commit" && op !== "push")) {
-     reasons.push("GIT_DESTINATION_CONTRADICTORY");
-   }
--  return reasons;
-+  if (repo && (!ops.includes("commit") || !ops.includes("push"))) reasons.push("GIT_DESTINATION_ABSENT");
-+  return [...new Set(reasons)];
-+}
-+
-+/**
-+ * One resolution for the Nora path and the manual API.
-+ * The SHA comes from listGitRefs. An empty string or a short token is not a SHA.
-+ * No branch is created here.
-+ */
-+export async function resolveAuthorizedRestitutionDestination(input: {
-+  pilotId: string;
-+  projectId: string;
-+  body: TechnicalContractBody;
-+}): Promise<RestitutionDestination | null> {
-+  const sources = await listProjectGitSources(input.pilotId, input.projectId);
-+  const proposed = input.body.gitScope?.repositoryFullName?.trim() || null;
-+  const matched = proposed ? sources.filter((source) => source.fullName === proposed) : sources;
-+  if (matched.length !== 1) {
-+    const knownMismatch = Boolean(proposed) && sources.length > 0 && matched.length === 0;
-+    if (matched.length === 0 && !knownMismatch) return null;
-+    return {
-+      repositoryFullName: "",
-+      baseRef: "",
-+      baseSha: null,
-+      workBranch: null,
-+      publicationOps: [],
-+      contradictory: true,
-+    };
-+  }
-+  const source = matched[0]!;
-+  const declared = input.body.gitScope?.workBranch?.trim() || null;
-+  try {
-+    await listGitRefs({
-+      pilotId: input.pilotId,
-+      projectId: input.projectId,
-+      repositoryId: source.repositoryId,
-+    });
-+  } catch {
-+    return {
-+      repositoryFullName: source.fullName,
-+      repositoryId: source.repositoryId,
-+      baseRef: "",
-+      baseSha: null,
-+      workBranch: null,
-+      publicationOps: [],
-+      contradictory: false,
-+      authorityGap: "unreadable",
-+    };
-+  }
-+  return {
-+    repositoryFullName: source.fullName,
-+    repositoryId: source.repositoryId,
-+    baseRef: "",
-+    baseSha: null,
-+    workBranch: safeWorkBranch(declared),
-+    publicationOps: ["create_branch", "commit", "push"],
-+    contradictory: Boolean(declared && !safeWorkBranch(declared)),
-+  };
-+}
-+
-+/** Re-read the attachment and the base SHA. No repositoryId means there is nothing current to revoke. */
-+export async function restitutionAuthorityGap(input: {
-+  pilotId: string;
-+  projectId: string;
-+  body: TechnicalContractBody;
-+}): Promise<string | null> {
-+  const scope = input.body.gitScope;
-+  if (!scope?.repositoryId) return null;
-+  let sources: Awaited<ReturnType<typeof listProjectGitSources>>;
-+  try {
-+    sources = await listProjectGitSources(input.pilotId, input.projectId);
-+  } catch {
-+    return "GIT_NOT_AUTHORIZED";
-+  }
-+  const source = sources.find((item) => item.repositoryId === scope.repositoryId);
-+  if (!source || source.fullName !== scope.repositoryFullName) return "GIT_NOT_AUTHORIZED";
-+  try {
-+    const listed = await listGitRefs({
-+      pilotId: input.pilotId,
-+      projectId: input.projectId,
-+      repositoryId: source.repositoryId,
-+    });
-+    const requiredSha = qualifiedCommitSha(scope.baseSha);
-+    if (requiredSha && !listed.incompleteCoverage) {
-+      const seen = listed.refs.some((ref) => qualifiedCommitSha(ref.sha) === requiredSha);
-+      if (!seen) return "GIT_BASE_UNRESOLVED";
-+    }
-+  } catch {
-+    return "GIT_NOT_AUTHORIZED";
-+  }
-+  return null;
- }
-
- /** Explicit destination for SCRIPTED regression contracts. Not a product default. */
-@@ -111,10 +237,10 @@ export function withScriptedRestitution(
-     body,
-     {
-       repositoryFullName: "local-bare/scripted-restitution",
--      baseRef: "main",
--      baseSha: "0000000000000000000000000000000000000001",
--      workBranch: RESTITUTION_BRANCH,
--      businessMutation: body.gitScope?.required === true,
-+      baseRef: "",
-+      baseSha: null,
-+      workBranch: null,
-+      publicationOps: ["create_branch", "commit", "push"],
-       contradictory: false,
-     },
-     contractKey,
-diff --git a/projects/sfia-studio-next/web/src/domains/execution/technical-contract-server-ready.ts b/projects/sfia-studio-next/web/src/domains/execution/technical-contract-server-ready.ts
-index b3f63f20..5addd937 100644
---- a/projects/sfia-studio-next/web/src/domains/execution/technical-contract-server-ready.ts
-+++ b/projects/sfia-studio-next/web/src/domains/execution/technical-contract-server-ready.ts
-@@ -176,6 +176,19 @@ export async function qualifyTechnicalContractReadyServerSide(input: {
-       { exposeMessage: true },
-     );
-   }
-+  const { restitutionAuthorityGap } = await import("./restitution-obligations");
-+  const authorityGap = await restitutionAuthorityGap({
-+    pilotId: input.pilotId,
-+    projectId: input.projectId,
-+    body: row.body,
-+  });
-+  if (authorityGap) {
-+    throw new StudioError(
-+      "REQUIRES_REQUALIFICATION",
-+      `Promotion READY refusée: ${authorityGap}`,
-+      { exposeMessage: true },
+ /** When true, SCRIPTED returns DISPATCHED/RUNNING first; reconcile advances to finished. */
+@@ -308,7 +317,15 @@ export async function dispatchCursorRun(
+   mode = resolveCursorAdapterMode(),
+ ): Promise<CursorDispatchResult> {
+   const sendRequestedAt = new Date().toISOString();
++  const resolved = resolveCursorAdapterMode();
++  if (mode !== "SCRIPTED" || resolved !== "SCRIPTED") {
++    throw new Error(
++      "CURSOR_LIVE_DISPATCH_FORBIDDEN — effet LIVE non autorisé, aucun appel fournisseur",
 +    );
 +  }
++  const payload = input.transmissionText ?? input.instructionText;
+   if (mode === "SCRIPTED") {
++    scriptedTransmissions.set(input.attemptId, payload);
+     const existing = scriptedRuns.get(input.idempotencyKey);
+     if (existing) {
+       return {
+@@ -375,9 +392,9 @@ export async function dispatchCursorRun(
+     };
+   }
 
-   const recomputed = technicalContractFingerprint(row.body);
-   if (recomputed !== row.fingerprint) {
+-  // C1 — integral transmission does not exist yet. No LIVE provider call.
++  // Integral transmission is built. LIVE effect remains unauthorized.
+   throw new Error(
+-    "CURSOR_LIVE_DISPATCH_FORBIDDEN — transmission intégrale absente, aucun appel fournisseur",
++    "CURSOR_LIVE_DISPATCH_FORBIDDEN — effet LIVE non autorisé, aucun appel fournisseur",
+   );
+
+   // LIVE path — dynamic import so unit tests without entitlement still load.
+@@ -401,7 +418,7 @@ export async function dispatchCursorRun(
+   let ackReceivedAt: string | null = null;
+   let runObservedAt: string | null = null;
+   let lastActivitySummary: string | null = null;
+-  const run = await agent.send(input.instructionText, {
++  const run = await agent.send(payload, {
+     idempotencyKey: input.idempotencyKey,
+     onDelta: () => {
+       if (!runObservedAt) runObservedAt = new Date().toISOString();
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/restitution-format.ts b/projects/sfia-studio-next/web/src/domains/execution/restitution-format.ts
+new file mode 100644
+index 00000000..f4d62440
+--- /dev/null
++++ b/projects/sfia-studio-next/web/src/domains/execution/restitution-format.ts
+@@ -0,0 +1,86 @@
++/**
++ * Technical shape requested with the v1 restitution obligations.
++ * The SDK is not shown to guarantee a native JSON response.
++ * Parsing and collection belong to a later cycle.
++ */
++
++export const RESTITUTION_SDK_REPORT_SHAPE = {
++  format: "sfia.cursor.sdk-report",
++  version: "v1",
++  required: [
++    "projectId",
++    "interventionId",
++    "contractId",
++    "contractVersion",
++    "contractFingerprint",
++    "attemptId",
++    "summary",
++    "done",
++    "notDone",
++    "declaredVerdict",
++    "expectedResult",
++    "testsRun",
++    "testsFailed",
++    "testsNotRun",
++    "blockers",
++    "reserves",
++    "limits",
++    "repository",
++    "branchUsed",
++    "workSha",
++    "handoffCommitSha",
++    "handoffPath",
++    "manifestPath",
++    "absences",
++  ],
++  optional: ["sdkRunId", "baseRef", "baseSha"],
++} as const;
++
++export const RESTITUTION_MANIFEST_SHAPE = {
++  format: "sfia.cursor.collection-manifest",
++  version: "v1",
++  entry: [
++    "kind",
++    "role",
++    "attemptId",
++    "repository",
++    "branch",
++    "commit",
++    "path",
++    "nativeRef",
++    "availability",
++    "contentFingerprint",
++    "absenceReason",
++  ],
++} as const;
++
++export const RESTITUTION_HANDOFF_HEADINGS = [
++  "Identification",
++  "Objectif et périmètre autorisé",
++  "Sources consultées",
++  "Travaux réalisés",
++  "Travaux non réalisés",
++  "Inventaire des fichiers",
++  "Contenus ou références immuables",
++  "Diffs et sections modifiées",
++  "Commandes et vérifications",
++  "Tests",
++  "Preuves",
++  "Productions externes",
++  "Écarts",
++  "Blocages, réserves et risques",
++  "Dette et condition de sortie",
++  "Informations Git",
++  "Verdict déclaré et limites",
++  "Référence du manifeste",
++] as const;
++
++export function restitutionFormatMarkdown(): string {
++  return [
++    "Format technique v1 demandé à Cursor. Le SDK ne garantit pas une sortie JSON native. Conserver le retour original.",
++    `Rapport SDK : ${JSON.stringify(RESTITUTION_SDK_REPORT_SHAPE)}`,
++    `Manifeste : ${JSON.stringify(RESTITUTION_MANIFEST_SHAPE)}`,
++    `Review Handoff : ${RESTITUTION_HANDOFF_HEADINGS.join(" ; ")}.`,
++    "workSha et handoffCommitSha restent distincts. Le manifeste ne cite pas le SHA du commit qui le contient.",
++  ].join("\n");
++}
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/technical-contract-fingerprint.ts b/projects/sfia-studio-next/web/src/domains/execution/technical-contract-fingerprint.ts
+index 2e7cfaa3..19e6413e 100644
+--- a/projects/sfia-studio-next/web/src/domains/execution/technical-contract-fingerprint.ts
++++ b/projects/sfia-studio-next/web/src/domains/execution/technical-contract-fingerprint.ts
+@@ -9,6 +9,11 @@ export function instructionFingerprint(instructionText: string): string {
+   return createHash("sha256").update(instructionText, "utf8").digest("hex");
+ }
+
++/** Hash of the exact UTF-8 payload handed to the adapter. */
++export function transmissionFingerprint(payload: string): string {
++  return createHash("sha256").update(Buffer.from(payload, "utf8")).digest("hex");
++}
++
+ /** Fingerprint of the exact inspectable/authorized/transmitted contract bytes. */
+ export function technicalContractFingerprint(body: TechnicalContractBody): string {
+   return createHash("sha256")
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/technical-contract.ts b/projects/sfia-studio-next/web/src/domains/execution/technical-contract.ts
-index 1fed0bbd..e9248a6f 100644
+index e9248a6f..ccd37e89 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/technical-contract.ts
 +++ b/projects/sfia-studio-next/web/src/domains/execution/technical-contract.ts
-@@ -71,14 +71,12 @@ export function projectIntegralContract(input: {
-   const gitLines = git
-     ? [
-         `Git requis : ${git.determinantUnknown ? "inconnu" : git.required ? "oui" : "non"}`,
--        `Dépôt : ${git.repositoryFullName ?? "non établi"}`,
--        `Référence de base : ${git.baseRef ?? "non établie"}`,
--        `Branche : ${git.workBranch ?? "non établie"}`,
--        `SHA de base : ${git.baseSha ?? "non établi"}`,
--        `Branche de restitution : ${git.workBranch ?? "non établie"}`,
--        `Dossier de restitution : ${git.restitutionFolderRule ?? "non établi"}`,
--        `Opérations : ${(git.publicationOps ?? []).join(", ") || "non établies"}`,
-+        `Dépôt autorisé : ${git.repositoryFullName ?? "non établi"}`,
-+        `Opérations autorisables : ${(git.publicationOps ?? []).join(", ") || "non établies"}`,
+@@ -9,6 +9,7 @@ import {
+ } from "./technical-contract-fingerprint";
+ import { persistRealizationContractVersion } from "./realization-continuity";
+ import { restitutionBlockedReasons } from "./restitution-obligations";
++import { restitutionFormatMarkdown } from "./restitution-format";
+
+ export {
+   instructionFingerprint,
+@@ -74,6 +75,7 @@ export function projectIntegralContract(input: {
+         `Dépôt autorisé : ${git.repositoryFullName ?? "non établi"}`,
+         `Opérations autorisables : ${(git.publicationOps ?? []).join(", ") || "non établies"}`,
          `Modification du dépôt métier : ${git.businessMutation ? "oui" : "non"}`,
-+        `Restriction de branche : ${git.workBranch ?? "aucune — Cursor la choisit"}`,
-+        `Restriction de SHA : ${git.baseSha ?? "aucune"}`,
-+        `Restriction de chemin : ${git.restitutionFolderRule ?? "aucune — Cursor l'organise"}`,
-       ]
-     : ["Git : besoin non établi"];
-   const lines = [
++        `Restriction de référence : ${git.baseRef ?? "aucune"}`,
+         `Restriction de branche : ${git.workBranch ?? "aucune — Cursor la choisit"}`,
+         `Restriction de SHA : ${git.baseSha ?? "aucune"}`,
+         `Restriction de chemin : ${git.restitutionFolderRule ?? "aucune — Cursor l'organise"}`,
+@@ -126,6 +128,7 @@ export function projectIntegralContract(input: {
+           `- ${input.body.acceptance.commonObligations.sdkReport}`,
+           `- ${input.body.acceptance.commonObligations.reviewHandoff}`,
+           `- ${input.body.acceptance.commonObligations.gitProductions}`,
++          restitutionFormatMarkdown(),
+         ]
+       : ["- Aucune obligation commune n'est enregistrée sur cette version."]),
+     "",
+@@ -158,6 +161,34 @@ export function projectIntegralContract(input: {
+   return lines.join("\n");
+ }
+
++/** Exact bytes handed to the adapter. The fingerprint is stored beside them, not inside them. */
++export function projectCursorTransmission(input: {
++  contractMarkdown: string;
++  attemptId: string;
++  pilotId: string;
++  projectId: string;
++  mode: string;
++  workspaceCwd: string;
++  decisionId: string | null;
++  qualificationRef: string | null;
++}): string {
++  return [
++    input.contractMarkdown,
++    "",
++    "## Lancement",
++    "",
++    `- Tentative : ${input.attemptId}`,
++    `- Pilote : ${input.pilotId}`,
++    `- Projet : ${input.projectId}`,
++    `- Mode : ${input.mode}`,
++    `- Workspace : ${input.workspaceCwd}`,
++    `- Décision : ${input.decisionId ?? "non enregistrée"}`,
++    `- Qualification : ${input.qualificationRef ?? "non citée"}`,
++    "",
++    "Ces métadonnées identifient la tentative. Elles ne modifient pas la mission.",
++  ].join("\n");
++}
++
+ export function evaluateContractReadiness(input: {
+   body: TechnicalContractBody;
+   unknownRestrictions?: string[];
+@@ -343,7 +374,7 @@ export async function getTechnicalContract(input: {
+       .limit(1)
+   )[0];
+   if (!row) throw new StudioError("NOT_FOUND", "Contrat technique introuvable");
+-  return rowToContract(row);
++  return technicalContractFromRow(row);
+ }
+
+ export async function listTechnicalContracts(input: {
+@@ -365,10 +396,10 @@ export async function listTechnicalContracts(input: {
+       ),
+     )
+     .orderBy(desc(technicalContracts.createdAt));
+-  return rows.map(rowToContract);
++  return rows.map(technicalContractFromRow);
+ }
+
+-function rowToContract(row: typeof technicalContracts.$inferSelect) {
++export function technicalContractFromRow(row: typeof technicalContracts.$inferSelect) {
+   const body: TechnicalContractBody = {
+     title: row.title,
+     engagements: JSON.parse(row.engagementsJson) as TechnicalContractBody["engagements"],
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/types.ts b/projects/sfia-studio-next/web/src/domains/execution/types.ts
-index 07e6d605..f12d9358 100644
+index f12d9358..7f04fe8f 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/types.ts
 +++ b/projects/sfia-studio-next/web/src/domains/execution/types.ts
-@@ -45,6 +45,7 @@ export type TechnicalContractBody = {
-      * into a historical fingerprint.
-      */
-     commonObligations?: {
-+      formatVersion?: string;
-       sdkReport: string;
-       reviewHandoff: string;
-       gitProductions: string;
-@@ -65,13 +66,19 @@ export type TechnicalContractBody = {
-     baseRef?: string | null;
-     workBranch?: string | null;
-     baseSha?: string | null;
--    /** Canonical per-attempt folder rule. The attempt id is bound in C2. */
-+    /** Optional path restriction stated for the mission. Not a universal folder. */
-     restitutionFolderRule?: string | null;
-     publicationOps?: Array<"create_branch" | "commit" | "push">;
--    /** True when the mission itself modifies the business repository. */
-+    /** True only when Nora stated that the mission modifies the business repository. */
-     businessMutation?: boolean;
-+    /** Structured effect stated by Nora. Absent means the effect is not established. */
-+    gitEffect?: "read" | "mutate" | "none";
-+    /** Repository row verified by Studio. Absent on historical and fixture contracts. */
-+    repositoryId?: string | null;
-     /** Nora proposed a repository that does not match the attached one. */
-     contradictory?: boolean;
-+    /** Set only when the current attachment or integration no longer authorizes the destination. */
-+    authorityGap?: "disconnected" | "detached" | "revoked" | "unreadable" | null;
-   } | null;
+@@ -141,6 +141,9 @@ export type CursorLiveProjection = {
+   restitutionCompletedAt?: string | null;
+   /** Runtime-collected report text when present on the attempt. */
+   reportMarkdown?: string | null;
++  /** Exact payload handed to the adapter, and its UTF-8 fingerprint. */
++  transmissionText?: string | null;
++  transmissionFingerprint?: string | null;
+   limits?: string[];
+   claim?: unknown;
  };
-
 diff --git a/projects/sfia-studio-next/web/tests/integration/ml5-c1-restitution-destination.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/ml5-c1-restitution-destination.pg.test.ts
-new file mode 100644
-index 00000000..4286d3f7
---- /dev/null
+index 4286d3f7..0d922d4b 100644
+--- a/projects/sfia-studio-next/web/tests/integration/ml5-c1-restitution-destination.pg.test.ts
 +++ b/projects/sfia-studio-next/web/tests/integration/ml5-c1-restitution-destination.pg.test.ts
-@@ -0,0 +1,306 @@
-+/**
-+ * C1 corrective — nominal Nora production resolves the Git SHA at the provider boundary.
-+ * The contract body does not receive a prebuilt destination.
-+ */
-+import { mkdtempSync } from "node:fs";
-+import { tmpdir } from "node:os";
-+import { join } from "node:path";
-+import { beforeAll, describe, expect, it } from "vitest";
-+import { config } from "dotenv";
-+config({ path: ".env.local" });
+@@ -16,6 +16,9 @@ import {
+   dispatchCursorExecution,
+   prepareCursorExecution,
+ } from "@/domains/execution/cursor-attempt-service";
++import { readScriptedTransmission } from "@/domains/execution/cursor-sdk-adapter";
++import { continuityTestHooks } from "@/domains/execution/realization-continuity";
++import { transmissionFingerprint } from "@/domains/execution/technical-contract-fingerprint";
+ import { getTechnicalContract } from "@/domains/execution/technical-contract";
+ import { resolveGitHubProvider } from "@/domains/integrations/github-provider";
+ import {
+@@ -303,4 +306,116 @@ describe("C1 nominal restitution destination", () => {
+       }),
+     ).rejects.toThrow(/GIT_NOT_AUTHORIZED/);
+   });
 +
-+import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
-+import { qualifyTechnicalContractReadyServerSide } from "@/domains/execution/technical-contract-server-ready";
-+import {
-+  authorizeCursorExecution,
-+  dispatchCursorExecution,
-+  prepareCursorExecution,
-+} from "@/domains/execution/cursor-attempt-service";
-+import { getTechnicalContract } from "@/domains/execution/technical-contract";
-+import { resolveGitHubProvider } from "@/domains/integrations/github-provider";
-+import {
-+  completeGitHubAuthorization,
-+  disconnectIntegration,
-+  startGitHubAuthorization,
-+} from "@/domains/integrations/authorization-service";
-+import { attachRepositoryToProject, detachProjectLink } from "@/domains/integrations/project-link-service";
-+import { listGitRefs, listProjectGitSources } from "@/domains/integrations/resource-service";
-+import { resetScriptedStore } from "@/domains/integrations/scripted-github-provider";
-+import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
-+import { newId } from "@/lib/ids";
-+
-+async function attachedProject() {
-+  resetScriptedStore();
-+  const seeded = await seedPilotProjectWithCognitiveFiliation("c1-destination");
-+  const sessionId = newId("sid");
-+  const started = await startGitHubAuthorization(seeded.pilotId, "/settings/integrations", sessionId);
-+  const status = await completeGitHubAuthorization({
-+    pilotId: seeded.pilotId,
-+    state: started.state,
-+    studioSessionId: sessionId,
-+  });
-+  const repo = status.repositories[0]!;
-+  await attachRepositoryToProject(seeded.pilotId, seeded.projectId, repo.id);
-+  const listed = await listGitRefs({
-+    pilotId: seeded.pilotId,
-+    projectId: seeded.projectId,
-+    repositoryId: repo.id,
-+    refPrefix: repo.defaultBranch ?? "main",
-+  });
-+  const base = listed.refs.find((ref) => ref.name === (repo.defaultBranch ?? "main"));
-+  if (!base?.sha) throw new Error("scripted base SHA missing");
-+  await resolveGitHubProvider().createBranch(
-+    seeded.pilotId,
-+    repo.fullName,
-+    "qualif/restitution",
-+    base.sha,
-+  );
-+  return { seeded, repo, baseSha: base.sha.toLowerCase() };
-+}
-+
-+async function produce(
-+  attached: Awaited<ReturnType<typeof attachedProject>>,
-+  git: {
-+    gitNeed: "required" | "not_required";
-+    gitEffect: "read" | "mutate" | "none";
-+    mission: string;
-+    proof: string;
-+  },
-+) {
-+  const { seeded, repo } = attached;
-+  const produced = await bridgeNoraTurnToContractPreparation({
-+    pilotId: seeded.pilotId,
-+    projectId: seeded.projectId,
-+    preparationId: seeded.preparationId,
-+    conversationId: newId("conv"),
-+    turnCommandId: newId("tcmd"),
-+    userText: git.mission,
-+    workId: seeded.cognitiveWorkId,
-+    workRevision: seeded.cognitiveRevision,
-+    qualification: {
-+      status: "READY",
-+      intents: [],
-+      goal: git.mission,
-+      desiredOutcome: "Un résultat vérifiable",
-+      replyDraft: "",
-+    } as never,
-+    observedSources: [{ kind: "GIT", ref: "acme/docs-projet@main", coverage: "CONSULTED" }],
-+    productionInstruction: `${git.mission}. Instruction technique assez longue pour le contrat.`,
-+    acceptanceCriteria: ["le critère Nora reste présent"],
-+    expectedProofs: [git.proof],
-+    mission: git.mission,
-+    willDo: git.mission,
-+    expectedResult: "Un résultat vérifiable",
-+    attemptPrepare: true,
-+    realizationOperation: "first",
-+    gitNeed: git.gitNeed,
-+    gitEffect: git.gitEffect,
-+    repositoryFullName: repo.fullName,
-+  });
-+  expect(produced.prepared?.contractId).toBeTruthy();
-+  const contract = await getTechnicalContract({
-+    pilotId: seeded.pilotId,
-+    projectId: seeded.projectId,
-+    contractId: produced.prepared!.contractId,
-+  });
-+  return { seeded, contract };
-+}
-+
-+describe("C1 nominal restitution destination", () => {
-+  beforeAll(() => {
-+    if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) throw new Error("e2e only");
-+    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
-+    process.env.STUDIO_GITHUB_PROVIDER = "scripted";
-+    process.env.SFIA_CURSOR_WORKSPACE_ROOT = mkdtempSync(join(tmpdir(), "sfia-c1-ws-"));
-+  });
-+
-+  it("reaches READY for a mutation, an audit and an external mission from the provider SHA", async () => {
++  it("hands the integral contract to the scripted adapter for a mutation and an audit", async () => {
 +    for (const git of [
-+      { gitNeed: "required" as const, gitEffect: "mutate" as const, mission: "Modifier le module local", proof: "diff du module" },
-+      { gitNeed: "required" as const, gitEffect: "read" as const, mission: "Auditer le module sans le modifier", proof: "note de lecture" },
-+      { gitNeed: "not_required" as const, gitEffect: "none" as const, mission: "Concevoir hors du dépôt", proof: "référence native de l'outil" },
++      { gitNeed: "required" as const, gitEffect: "mutate" as const, mission: "Modifier et restituer", proof: "diff du module" },
++      { gitNeed: "required" as const, gitEffect: "read" as const, mission: "Auditer et restituer", proof: "note de lecture" },
 +    ]) {
 +      const attached = await attachedProject();
 +      const { seeded, contract } = await produce(attached, git);
-+      expect(contract.body.acceptance.criteria).toContain("le critère Nora reste présent");
-+      expect(contract.body.acceptance.expectedProofs).toContain(git.proof);
-+      expect(contract.body.acceptance.commonObligations?.sdkReport).toMatch(/Rapport SDK/);
-+      expect(contract.body.acceptance.commonObligations?.reviewHandoff).toMatch(/Review Handoff/);
-+      expect(contract.body.acceptance.commonObligations?.gitProductions).toMatch(/Productions Git/);
-+      expect(contract.body.gitScope?.repositoryFullName).toBe(attached.repo.fullName);
-+      expect(contract.body.gitScope?.workBranch).toBeNull();
-+      expect(contract.body.gitScope?.baseSha).toBeNull();
-+      expect(contract.body.gitScope?.restitutionFolderRule).toBeNull();
-+      expect(contract.body.gitScope?.publicationOps).toEqual(["create_branch", "commit", "push"]);
-+      expect(contract.body.gitScope?.businessMutation).toBe(git.gitEffect === "mutate");
-+      expect(contract.body.acceptance.commonObligations?.formatVersion).toBe("v1");
-+      const ready = await qualifyTechnicalContractReadyServerSide({
++      await qualifyTechnicalContractReadyServerSide({
 +        pilotId: seeded.pilotId,
 +        projectId: seeded.projectId,
 +        contractId: contract.id,
 +        preparationId: seeded.preparationId,
 +      });
-+      expect(ready.status).toBe("READY");
-+    }
-+  });
-+
-+  it("stays DRAFT without an attached repository and refuses a detached one", async () => {
-+    const seeded = await seedPilotProjectWithCognitiveFiliation("c1-absent");
-+    const missing = await bridgeNoraTurnToContractPreparation({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      preparationId: seeded.preparationId,
-+      conversationId: newId("conv"),
-+      turnCommandId: newId("tcmd"),
-+      userText: "Préparer sans dépôt",
-+      workId: seeded.cognitiveWorkId,
-+      workRevision: seeded.cognitiveRevision,
-+      qualification: {
-+        status: "READY",
-+        intents: [],
-+        goal: "Préparer sans dépôt",
-+        desiredOutcome: "Un constat",
-+        replyDraft: "",
-+      } as never,
-+      observedSources: [{ kind: "GIT", ref: "acme/docs-projet@main", coverage: "CONSULTED" }],
-+      productionInstruction: "Préparer sans dépôt. Instruction technique assez longue pour le contrat.",
-+      acceptanceCriteria: ["le critère Nora reste présent"],
-+      mission: "Préparer sans dépôt",
-+      willDo: "Préparer sans dépôt",
-+      expectedResult: "Un constat",
-+      attemptPrepare: true,
-+      realizationOperation: "first",
-+      gitNeed: "not_required",
-+      gitEffect: "none",
-+    });
-+    const draft = await getTechnicalContract({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      contractId: missing.prepared!.contractId,
-+    });
-+    expect(draft.status).toBe("DRAFT");
-+    expect(draft.body.gitScope?.baseSha).toBeNull();
-+    await expect(
-+      qualifyTechnicalContractReadyServerSide({
++      const ready = await getTechnicalContract({
 +        pilotId: seeded.pilotId,
 +        projectId: seeded.projectId,
-+        contractId: draft.id,
-+        preparationId: seeded.preparationId,
-+      }),
-+    ).rejects.toThrow(/GIT_DESTINATION_ABSENT/);
-+
-+    const attached = await attachedProject();
-+    const { seeded: readySeed, contract } = await produce(attached, {
-+      gitNeed: "required",
-+      gitEffect: "read",
-+      mission: "Auditer puis détacher",
-+      proof: "note de lecture",
-+    });
-+    await qualifyTechnicalContractReadyServerSide({
-+      pilotId: readySeed.pilotId,
-+      projectId: readySeed.projectId,
-+      contractId: contract.id,
-+      preparationId: readySeed.preparationId,
-+    });
-+    const sources = await listProjectGitSources(readySeed.pilotId, readySeed.projectId);
-+    await detachProjectLink(readySeed.pilotId, readySeed.projectId, sources[0]!.linkId);
-+    await expect(
-+      prepareCursorExecution({
-+        pilotId: readySeed.pilotId,
-+        projectId: readySeed.projectId,
++        contractId: contract.id,
++      });
++      const prepared = await prepareCursorExecution({
++        pilotId: seeded.pilotId,
++        projectId: seeded.projectId,
 +        contractId: contract.id,
 +        correlationKey: newId("corr"),
 +        workspaceKey: "default",
-+      }),
-+    ).rejects.toThrow(/GIT_NOT_AUTHORIZED/);
++      });
++      await authorizeCursorExecution({
++        pilotId: seeded.pilotId,
++        projectId: seeded.projectId,
++        attemptId: prepared.attemptId,
++        statement: "Oui, cette version",
++        inspectedFingerprint: ready.fingerprint,
++        confirmed: true,
++        inspectedQualificationRef: prepared.plan.qualificationRef ?? null,
++      });
++      const dispatched = await dispatchCursorExecution({
++        pilotId: seeded.pilotId,
++        projectId: seeded.projectId,
++        attemptId: prepared.attemptId,
++      });
++      const payload = readScriptedTransmission(prepared.attemptId);
++      expect(payload).toBeTruthy();
++      expect(payload).toContain(ready.fingerprint);
++      expect(payload).toContain(ready.body.acceptance.commonObligations?.sdkReport);
++      expect(payload).toContain(attached.repo.fullName);
++      expect(payload).toContain("sfia.cursor.sdk-report");
++      expect(payload).toContain(`Tentative : ${prepared.attemptId}`);
++      expect(payload).toContain("Mode : SCRIPTED");
++      expect(dispatched.live.transmissionFingerprint).toBe(transmissionFingerprint(payload!));
++      expect(dispatched.live.transmissionFingerprint).not.toBe(ready.fingerprint);
++      expect(dispatched.live.transmissionText).toBe(payload);
++      const replay = await dispatchCursorExecution({
++        pilotId: seeded.pilotId,
++        projectId: seeded.projectId,
++        attemptId: prepared.attemptId,
++      });
++      expect(replay.idempotent).toBe(true);
++      expect(readScriptedTransmission(prepared.attemptId)).toBe(payload);
++    }
 +  });
 +
-+  it("refuses a protected branch, a revoked integration, and a new effect after authorization", async () => {
++  it("does not call the adapter when the repository is revoked after the claim", async () => {
 +    const attached = await attachedProject();
-+    const blocked = await bridgeNoraTurnToContractPreparation({
-+      pilotId: attached.seeded.pilotId,
-+      projectId: attached.seeded.projectId,
-+      preparationId: attached.seeded.preparationId,
-+      conversationId: newId("conv"),
-+      turnCommandId: newId("tcmd"),
-+      userText: "Modifier sur main",
-+      workId: attached.seeded.cognitiveWorkId,
-+      workRevision: attached.seeded.cognitiveRevision,
-+      qualification: {
-+        status: "READY",
-+        intents: [],
-+        goal: "Modifier sur main",
-+        desiredOutcome: "Un résultat vérifiable",
-+        replyDraft: "",
-+      } as never,
-+      observedSources: [{ kind: "GIT", ref: "acme/docs-projet@main", coverage: "CONSULTED" }],
-+      productionInstruction: "Modifier sur main. Instruction technique assez longue pour le contrat.",
-+      acceptanceCriteria: ["le critère Nora reste présent"],
-+      mission: "Modifier sur main",
-+      willDo: "Modifier sur main",
-+      expectedResult: "Un résultat vérifiable",
-+      attemptPrepare: true,
-+      realizationOperation: "first",
-+      gitNeed: "required",
-+      gitEffect: "mutate",
-+      workBranch: "main",
-+      repositoryFullName: attached.repo.fullName,
-+    });
-+    const protectedContract = await getTechnicalContract({
-+      pilotId: attached.seeded.pilotId,
-+      projectId: attached.seeded.projectId,
-+      contractId: blocked.prepared!.contractId,
-+    });
-+    await expect(
-+      qualifyTechnicalContractReadyServerSide({
-+        pilotId: attached.seeded.pilotId,
-+        projectId: attached.seeded.projectId,
-+        contractId: protectedContract.id,
-+        preparationId: attached.seeded.preparationId,
-+      }),
-+    ).rejects.toThrow(/GIT_DESTINATION_CONTRADICTORY/);
-+
-+    const revokedAttachment = await attachedProject();
-+    const { seeded, contract } = await produce(revokedAttachment, {
++    const { seeded, contract } = await produce(attached, {
 +      gitNeed: "required",
 +      gitEffect: "read",
-+      mission: "Auditer puis révoquer",
++      mission: "Auditer puis révoquer après claim",
 +      proof: "note de lecture",
 +    });
 +    await qualifyTechnicalContractReadyServerSide({
@@ -1793,206 +1195,231 @@ index 00000000..4286d3f7
 +      confirmed: true,
 +      inspectedQualificationRef: prepared.plan.qualificationRef ?? null,
 +    });
-+    await disconnectIntegration(seeded.pilotId);
-+    await expect(
-+      dispatchCursorExecution({
-+        pilotId: seeded.pilotId,
-+        projectId: seeded.projectId,
-+        attemptId: prepared.attemptId,
-+      }),
-+    ).rejects.toThrow(/GIT_NOT_AUTHORIZED/);
-+  });
-+});
-diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-nora-contract-bridge.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-nora-contract-bridge.test.ts
-index f88214f0..d844ee82 100644
---- a/projects/sfia-studio-next/web/tests/unit/ml5-nora-contract-bridge.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/ml5-nora-contract-bridge.test.ts
-@@ -103,7 +103,12 @@ describe("ML5 CA-01 Nora contract bridge helpers", () => {
-     expect(body.engagements.expectedResult).toBe("Un écran affiche les situations");
-     expect(body.exclusions).toEqual(["Pas d'accès au réseau"]);
-     expect(body.acceptance.criteria).toEqual([]);
--    expect(body.gitScope).toEqual({ required: false });
-+    expect(body.gitScope).toEqual({
-+      required: false,
-+      determinantUnknown: false,
-+      gitEffect: "none",
-+      businessMutation: false,
-+    });
-   });
-
-   it("uses the realization mission rather than Nora's preparation objective", () => {
-diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-restitution-obligations.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-restitution-obligations.test.ts
-index 66a87c4d..db950600 100644
---- a/projects/sfia-studio-next/web/tests/unit/ml5-restitution-obligations.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/ml5-restitution-obligations.test.ts
-@@ -1,5 +1,6 @@
- import { describe, expect, it } from "vitest";
- import { dispatchCursorRun } from "@/domains/execution/cursor-sdk-adapter";
-+import { buildCursorGitMandateFromScope } from "@/domains/execution/cursor-git-option-a";
- import { evaluateContractReadiness } from "@/domains/execution/technical-contract";
- import { technicalContractFingerprint } from "@/domains/execution/technical-contract-fingerprint";
- import {
-@@ -46,31 +47,79 @@ describe("C1 restitution obligations", () => {
-     const enriched = applyCommonRestitution(noraBody(), null, "rctr_audit");
-     expect(enriched.acceptance.criteria).toEqual(["le constat cite le fichier lu"]);
-     expect(enriched.acceptance.expectedProofs).toEqual(["note Nora: capture de l'écran d'audit"]);
--    expect(enriched.acceptance.commonObligations).toEqual(COMMON_RESTITUTION_OBLIGATIONS);
-+    expect(enriched.acceptance.commonObligations).toEqual({
-+      formatVersion: "v1",
-+      ...COMMON_RESTITUTION_OBLIGATIONS,
-+    });
-     expect(enriched.gitScope?.businessMutation).toBe(false);
--    expect(enriched.gitScope?.restitutionFolderRule).toBe("restitution/rctr_audit/<attemptId>");
-+    expect(enriched.gitScope?.restitutionFolderRule).toBeNull();
-+    expect(enriched.gitScope?.workBranch).toBeNull();
-     expect(enriched.gitScope?.required).toBe(false);
-   });
-
-   it("keeps a code mission as a business mutation and a complete destination ready", () => {
-     const source = noraBody();
--    source.gitScope = { required: true, repositoryFullName: "equipe/produit" };
-+    source.gitScope = {
-+      required: true,
-+      gitEffect: "mutate",
-+      repositoryFullName: "equipe/produit",
-+      workBranch: "qualif/restitution",
++    continuityTestHooks.afterClaimBeforeRecheck = async () => {
++      await disconnectIntegration(seeded.pilotId);
 +    };
-     const enriched = applyCommonRestitution(
-       source,
-       {
-         repositoryFullName: "equipe/produit",
-         baseRef: "main",
--        baseSha: "abc123",
--        workBranch: "sfia/restitution",
--        businessMutation: true,
-+        baseSha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-+        workBranch: "qualif/restitution",
-+        publicationOps: ["commit", "push"],
-         contradictory: false,
-       },
-       "rctr_code",
-     );
-     expect(enriched.gitScope?.businessMutation).toBe(true);
-     expect(enriched.gitScope?.required).toBe(true);
--    expect(enriched.gitScope?.workBranch).toBe("sfia/restitution");
-+    expect(enriched.gitScope?.determinantUnknown).toBe(false);
-+    expect(enriched.gitScope?.workBranch).toBe("qualif/restitution");
-+    expect(enriched.gitScope?.baseSha).toBeNull();
-+    expect(enriched.gitScope?.publicationOps).toEqual(["create_branch", "commit", "push"]);
-     expect(restitutionBlockedReasons(enriched)).toEqual([]);
-+    const restricted = noraBody();
-+    restricted.gitScope = {
-+      required: true,
-+      gitEffect: "mutate",
-+      repositoryFullName: "equipe/produit",
-+      baseSha: "abc123",
-+    };
-+    const fakeSha = applyCommonRestitution(
-+      restricted,
-+      {
-+        repositoryFullName: "equipe/produit",
-+        baseRef: "",
-+        baseSha: null,
-+        workBranch: null,
-+        publicationOps: ["create_branch", "commit", "push"],
-+        contradictory: false,
-+      },
-+      "rctr_code",
-+    );
-+    expect(restitutionBlockedReasons(fakeSha)).toContain("GIT_BASE_SHA_INVALID");
-+    const open = noraBody();
-+    open.gitScope = { required: true, gitEffect: "mutate", repositoryFullName: "equipe/produit" };
-+    const withoutBranch = applyCommonRestitution(
-+      open,
-+      {
-+        repositoryFullName: "equipe/produit",
-+        baseRef: "",
-+        baseSha: null,
-+        workBranch: null,
-+        publicationOps: ["create_branch", "commit", "push"],
-+        contradictory: false,
-+      },
-+      "rctr_code",
-+    );
-+    expect(withoutBranch.gitScope?.workBranch).toBeNull();
-+    expect(restitutionBlockedReasons(withoutBranch)).toEqual([]);
-   });
-
-   it("refuses a missing destination and a contradictory proposal", () => {
-@@ -85,9 +134,9 @@ describe("C1 restitution obligations", () => {
-       {
-         repositoryFullName: "equipe/produit",
-         baseRef: "main",
--        baseSha: "abc123",
--        workBranch: "sfia/restitution",
--        businessMutation: false,
-+        baseSha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-+        workBranch: "qualif/restitution",
-+        publicationOps: ["commit", "push"],
-         contradictory: false,
-       },
-       "rctr_audit",
-@@ -96,6 +145,28 @@ describe("C1 restitution obligations", () => {
-     expect(conflict.gitScope?.repositoryFullName).toBeNull();
-   });
-
-+  it("keeps an unknown Git need unknown", () => {
-+    const source = noraBody();
-+    source.gitScope = { required: false, determinantUnknown: true };
-+    const enriched = applyCommonRestitution(
-+      source,
-+      {
-+        repositoryFullName: "equipe/produit",
-+        baseRef: "main",
-+        baseSha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-+        workBranch: "qualif/restitution",
-+        publicationOps: ["commit", "push"],
-+        contradictory: false,
-+      },
-+      "rctr_audit",
-+    );
-+    expect(enriched.gitScope?.determinantUnknown).toBe(true);
-+    expect(enriched.gitScope?.businessMutation).toBe(false);
-+    expect(evaluateContractReadiness({ body: enriched, sourcesSufficient: true }).blockedReasons).toContain(
-+      "GIT_UNKNOWN",
-+    );
++    try {
++      await expect(
++        dispatchCursorExecution({
++          pilotId: seeded.pilotId,
++          projectId: seeded.projectId,
++          attemptId: prepared.attemptId,
++        }),
++      ).rejects.toThrow(/GIT_NOT_AUTHORIZED/);
++      expect(readScriptedTransmission(prepared.attemptId)).toBeNull();
++    } finally {
++      continuityTestHooks.afterClaimBeforeRecheck = null;
++    }
 +  });
-+
-   it("does not accept a client paraphrase as the obligation", () => {
-     const enriched = withScriptedRestitution(noraBody());
-     enriched.acceptance.commonObligations = {
-@@ -105,6 +176,33 @@ describe("C1 restitution obligations", () => {
-     expect(restitutionBlockedReasons(enriched)).toContain("COMMON_OBLIGATIONS_ABSENT");
+ });
+diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-c12-ack-drop-fault.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-c12-ack-drop-fault.test.ts
+index fdcd0156..deee0062 100644
+--- a/projects/sfia-studio-next/web/tests/unit/ml5-c12-ack-drop-fault.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/ml5-c12-ack-drop-fault.test.ts
+@@ -12,6 +12,7 @@ describe("ML5 C12 T-04 DROP_ACK fault injection (SCRIPTED)", () => {
    });
 
-+  it("builds a restitution mandate for an audit that does not mutate the repository", () => {
-+    const source = noraBody();
-+    source.gitScope = {
-+      required: true,
-+      gitEffect: "read",
-+      baseRef: "main",
-+      workBranch: "qualif/restitution",
-+    };
-+    const enriched = applyCommonRestitution(
-+      source,
-+      {
-+        repositoryFullName: "equipe/produit",
-+        baseRef: "main",
-+        baseSha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-+        workBranch: "qualif/restitution",
-+        publicationOps: ["commit", "push"],
-+        contradictory: false,
-+      },
-+      "rctr_audit",
-+    );
-+    const mandate = buildCursorGitMandateFromScope(enriched.gitScope);
-+    expect(mandate?.allowedOps).toEqual(["create_branch", "commit", "push"]);
-+    expect(mandate?.allowPullRequest).toBe(false);
-+    expect(mandate?.allowMerge).toBe(false);
-+    expect(enriched.gitScope?.businessMutation).toBe(false);
-+  });
-+
-   it("refuses a LIVE provider call before any SDK send", async () => {
+   it("throws DROP_ACK after scripted send intent materialized in memory", async () => {
++    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
+     process.env.SFIA_CURSOR_FAULT_AFTER_SEND = "DROP_ACK";
      await expect(
        dispatchCursorRun(
+diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-c9-d6-refuse-phased.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-c9-d6-refuse-phased.test.ts
+index 937ab0e5..0511df39 100644
+--- a/projects/sfia-studio-next/web/tests/unit/ml5-c9-d6-refuse-phased.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/ml5-c9-d6-refuse-phased.test.ts
+@@ -21,6 +21,7 @@ describe("ML5 C9 SCRIPTED phased + D6 refuse helpers", () => {
+   });
+
+   it("SCRIPTED phased returns RUNNING observation without terminal", async () => {
++    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
+     process.env.SFIA_CURSOR_SCRIPTED_PHASED = "1";
+     const d = await dispatchCursorRun(
+       {
+@@ -42,6 +43,7 @@ describe("ML5 C9 SCRIPTED phased + D6 refuse helpers", () => {
+   });
+
+   it("SCRIPTED non-phased still finishes immediately", async () => {
++    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
+     const d = await dispatchCursorRun(
+       {
+         attemptId: "efx_test_immediate",
+diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-cursor-attempt-invariants.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-cursor-attempt-invariants.test.ts
+index 84647af8..14a21f0b 100644
+--- a/projects/sfia-studio-next/web/tests/unit/ml5-cursor-attempt-invariants.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/ml5-cursor-attempt-invariants.test.ts
+@@ -18,6 +18,8 @@ describe("ML5 E — Cursor SDK adapter invariants (SCRIPTED)", () => {
+   });
+
+   it("idempotent replay does not create a second scripted run identity", async () => {
++    const previous = process.env.SFIA_CURSOR_EFFECT_MODE;
++    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
+     __resetScriptedCursorRunsForTests();
+     const input = {
+       attemptId: "efx_test_1",
+@@ -31,6 +33,7 @@ describe("ML5 E — Cursor SDK adapter invariants (SCRIPTED)", () => {
+     expect(a.agentId).toBe(b.agentId);
+     expect(a.runId).toBe(b.runId);
+     expect(b.limits).toContain("IDEMPOTENT_REPLAY");
++    process.env.SFIA_CURSOR_EFFECT_MODE = previous;
+   });
+
+   it("STOP requested documents cancel ≠ rollback", async () => {
+diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-integral-transmission.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-integral-transmission.test.ts
+new file mode 100644
+index 00000000..e60644aa
+--- /dev/null
++++ b/projects/sfia-studio-next/web/tests/unit/ml5-integral-transmission.test.ts
+@@ -0,0 +1,151 @@
++import { afterEach, describe, expect, it } from "vitest";
++import { buildCursorGitMandateFromScope } from "@/domains/execution/cursor-git-option-a";
++import {
++  dispatchCursorRun,
++  readScriptedTransmission,
++  __resetScriptedCursorRunsForTests,
++} from "@/domains/execution/cursor-sdk-adapter";
++import { transmissionFingerprint } from "@/domains/execution/technical-contract-fingerprint";
++import {
++  projectCursorTransmission,
++  projectIntegralContract,
++} from "@/domains/execution/technical-contract";
++import {
++  authorizationOutcome,
++  contractLaunchBlocked,
++} from "@/components/figma/realization-presentation";
++import type { TechnicalContractBody } from "@/domains/execution/types";
++
++const previousMode = process.env.SFIA_CURSOR_EFFECT_MODE;
++
++afterEach(() => {
++  process.env.SFIA_CURSOR_EFFECT_MODE = previousMode;
++  __resetScriptedCursorRunsForTests();
++});
++
++function body(): TechnicalContractBody {
++  return {
++    title: "Mission",
++    engagements: {
++      willDo: "Mission",
++      willNotDo: "Hors périmètre",
++      expectedResult: "Résultat",
++      pilotControl: "Le Pilote décide",
++    },
++    volets: {
++      mission: "Mission",
++      perimeter: "Périmètre",
++      capabilitiesAuthority: "Lecture",
++      stopConditions: "STOP",
++      proofsSources: "Preuves",
++      integrity: "Intégrité",
++    },
++    instructionText: "Instruction exacte\nligne 2 — café",
++    risks: ["risque"],
++    exclusions: ["exclusion"],
++    acceptance: {
++      criteria: ["critère"],
++      expectedProofs: ["preuve"],
++      commonObligations: {
++        formatVersion: "v1",
++        sdkReport: "Rapport SDK",
++        reviewHandoff: "Review Handoff",
++        gitProductions: "Productions Git",
++      },
++    },
++    executor: { kind: "CURSOR_SDK_LOCAL", capabilities: ["lire"], permissionsNeeded: ["dépôt"] },
++    stopConditions: ["STOP"],
++    reversibilityLimits: ["pas de rollback"],
++    gitScope: {
++      required: false,
++      repositoryFullName: "acme/docs-projet",
++      baseRef: "main",
++      workBranch: null,
++      baseSha: null,
++      publicationOps: ["create_branch", "commit", "push"],
++      businessMutation: false,
++    },
++  };
++}
++
++describe("integral transmission", () => {
++  it("hashes the exact UTF-8 payload and changes when those bytes change", () => {
++    const payload = "contrat\nligne — café";
++    expect(transmissionFingerprint(payload)).toBe(transmissionFingerprint(payload));
++    expect(transmissionFingerprint(payload)).not.toBe(transmissionFingerprint(`${payload}\n`));
++    expect(transmissionFingerprint(payload)).not.toBe(transmissionFingerprint(payload.replace("é", "e")));
++    expect(transmissionFingerprint(payload)).toHaveLength(64);
++  });
++
++  it("keeps the base reference and the restitution shape in the projected contract", () => {
++    const markdown = projectIntegralContract({
++      contractId: "tctr_1",
++      contractKey: "k",
++      version: 1,
++      fingerprint: "abc",
++      status: "READY",
++      interventionId: null,
++      body: body(),
++    });
++    expect(markdown).toContain("Restriction de référence : main");
++    expect(markdown).toContain("sfia.cursor.sdk-report");
++    expect(markdown).toContain("sfia.cursor.collection-manifest");
++    expect(markdown).toContain("Informations Git");
++    const sent = projectCursorTransmission({
++      contractMarkdown: markdown,
++      attemptId: "efx_1",
++      pilotId: "plt_1",
++      projectId: "prj_1",
++      mode: "SCRIPTED",
++      workspaceCwd: "/tmp/ws",
++      decisionId: "hdec_1",
++      qualificationRef: "qual_1",
++    });
++    expect(sent.startsWith(markdown)).toBe(true);
++    expect(sent).toContain("Ces métadonnées identifient la tentative");
++    expect(transmissionFingerprint(sent)).not.toBe(transmissionFingerprint(markdown));
++  });
++
++  it("builds a restitution mandate when the contract imposes no branch", () => {
++    const mandate = buildCursorGitMandateFromScope(body().gitScope);
++    expect(mandate?.repositoryFullName).toBe("acme/docs-projet");
++    expect(mandate?.workBranch).toBeNull();
++    expect(mandate?.baseRef).toBe("main");
++    expect(mandate?.allowedOps).toEqual(["create_branch", "commit", "push"]);
++    expect(mandate?.allowPullRequest).toBe(false);
++  });
++
++  it("accepts only a SCRIPTED plan resolved as SCRIPTED", async () => {
++    const input = {
++      attemptId: "efx_mode",
++      instructionText: "instruction seule",
++      transmissionText: "contrat intégral\nα",
++      instructionFingerprint: "fp",
++      workspaceCwd: "/tmp/unused",
++      idempotencyKey: "efx_mode",
++    };
++    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
++    await expect(dispatchCursorRun(input, "LIVE")).rejects.toThrow(/CURSOR_LIVE_DISPATCH_FORBIDDEN/);
++    expect(readScriptedTransmission("efx_mode")).toBeNull();
++    process.env.SFIA_CURSOR_EFFECT_MODE = "LIVE";
++    await expect(dispatchCursorRun(input, "SCRIPTED")).rejects.toThrow(/CURSOR_LIVE_DISPATCH_FORBIDDEN/);
++    await expect(dispatchCursorRun(input, "LIVE")).rejects.toThrow(/CURSOR_LIVE_DISPATCH_FORBIDDEN/);
++    expect(readScriptedTransmission("efx_mode")).toBeNull();
++    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
++    const accepted = await dispatchCursorRun(
++      { ...input, attemptId: "efx_ok", idempotencyKey: "efx_ok" },
++      "SCRIPTED",
++    );
++    expect(accepted.mode).toBe("SCRIPTED");
++    expect(readScriptedTransmission("efx_ok")).toBe("contrat intégral\nα");
++  });
++
++  it("does not present an incomplete contract as executable", () => {
++    expect(contractLaunchBlocked({ acceptance: { commonObligations: null }, gitScope: null })).toMatch(/obligations/);
++    expect(
++      authorizationOutcome({ dispatchStatus: "FAILED", attemptStatus: "AUTHORIZED", mode: "SCRIPTED" }),
++    ).toMatch(/n'a pas abouti/);
++    expect(authorizationOutcome({ dispatchStatus: "COMPLETED", mode: "SCRIPTED" })).toMatch(/qualification/);
++    expect(authorizationOutcome({ dispatchStatus: "AMBIGUOUS" })).toMatch(/incertain/);
++  });
++});
 ```
