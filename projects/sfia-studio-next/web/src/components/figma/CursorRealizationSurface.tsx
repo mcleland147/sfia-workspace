@@ -23,6 +23,7 @@ import {
   interventionStatusLabel,
   logicalContractHead,
   pilotRealizationMessage,
+  preEffectResumeOpen,
   resumablePreparedAttempt,
   terminalLabel,
 } from "./realization-presentation";
@@ -50,6 +51,13 @@ type AttemptRow = {
     stopRequestedAt?: string | null;
     stopObservedAt?: string | null;
     sendRequestedAt?: string | null;
+    ackReceivedAt?: string | null;
+    preEffectRefusal?: {
+      phase?: string;
+      code?: string;
+      effectEstablished?: boolean;
+      resumeOpen?: boolean;
+    } | null;
     observationState?: string | null;
     observationFreshAt?: string | null;
     observations?: Array<{
@@ -324,6 +332,26 @@ export function CursorRealizationSurface(props: {
     }, 3000);
     return () => window.clearInterval(id);
   }, [attempts, reload]);
+
+  async function resumeRealization(attemptId: string) {
+    setBusy(true);
+    setStatus("");
+    try {
+      const res = await fetch(
+        `/api/projects/${props.projectId}/realization/attempts/${attemptId}/dispatch`,
+        { method: "POST" },
+      );
+      const j = (await res.json().catch(() => ({}))) as { error?: string; message?: string; status?: string };
+      setStatus(
+        res.ok
+          ? "La reprise a été demandée. La prise en charge n'est pas encore observée."
+          : j.message ?? j.error ?? "Reprise refusée",
+      );
+      await reload();
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function reconcileAttempt(attemptId: string) {
     setBusy(true);
@@ -1316,8 +1344,15 @@ export function CursorRealizationSurface(props: {
                         ["COMPLETED", "AUTHORIZED", "DISPATCHED"].includes(attempt.status),
                       );
                       const waiting = linked.some((attempt) => attempt.status === "PREPARED");
+                      const resumable = linked.find((attempt) => preEffectResumeOpen(attempt));
                       if (selectedIsHistorical) {
                         return "Cette version est conservée. Elle ne peut plus être réalisée.";
+                      }
+                      if (resumable) {
+                        return attemptSituation({
+                          status: resumable.status,
+                          preEffectRefusal: resumable.live.preEffectRefusal,
+                        });
                       }
                       if (waiting) return "Une décision est en attente sur cette version.";
                       if (refused && realized) {
@@ -1358,6 +1393,24 @@ export function CursorRealizationSurface(props: {
                         Reprendre la décision
                       </button>
                     ) : null}
+                    {(() => {
+                      const resumable = attempts.find(
+                        (attempt) =>
+                          attempt.plan.contractId === selectedContract.id && preEffectResumeOpen(attempt),
+                      );
+                      if (!resumable) return null;
+                      return (
+                        <button
+                          type="button"
+                          className="btn"
+                          data-testid="execution-resume-realization"
+                          disabled={busy}
+                          onClick={() => void resumeRealization(resumable.attemptId)}
+                        >
+                          Reprendre la réalisation
+                        </button>
+                      );
+                    })()}
                     {!selectedIsHistorical &&
                     (selectedContract.status === "DRAFT" ||
                       selectedContract.status === "NEEDS_REVISION") ? (
@@ -1514,8 +1567,20 @@ export function CursorRealizationSurface(props: {
                         runId: focusAttempt.live.runId,
                         sendRequestedAt: focusAttempt.live.sendRequestedAt,
                         observationState: focusAttempt.live.observationState,
+                        preEffectRefusal: focusAttempt.live.preEffectRefusal,
                       })}
                     </p>
+                    {preEffectResumeOpen(focusAttempt) ? (
+                      <button
+                        type="button"
+                        className="btn"
+                        data-testid="execution-resume-realization"
+                        disabled={busy}
+                        onClick={() => void resumeRealization(focusAttempt.attemptId)}
+                      >
+                        Reprendre la réalisation
+                      </button>
+                    ) : null}
                     <ul className="fig-exec-live-events">
                       {focusAttempt.live.observationState ? (
                         <li>

@@ -835,3 +835,13 @@ Le 30 novembre 2026, Morris accepte le caractère sacrifiable du contenu de ce d
 **Constat de construction du 30 novembre 2026, sur la branche produit.**
 
 Un contrat prêt sans tentative se prépare, puis s'autorise. Un contrat prêt qui a déjà une tentative préparée, sans décision et sans effet engagé, propose de reprendre cette décision. Le Pilote retrouve la même tentative après actualisation, navigation ou reconnexion. Fermer la consultation n'enregistre pas de décision et ne retire pas cette tentative. Un refus explicite n'envoie rien. Une autorisation utilise la tentative persistée et ne crée pas une seconde réalisation.
+
+## 19.17. Reprise d'une réalisation qui n'a pas démarré
+
+**Constat de construction du 30 novembre 2026, sur la branche produit.**
+
+Lorsque Studio établit qu'un refus d'authentification ou de configuration est survenu avant toute création d'agent et avant tout envoi, la réalisation n'a pas démarré. Le contrat, la décision, la tentative et l'historique du premier échec restent. Après rétablissement, le Pilote peut choisir « Reprendre la réalisation ». Cette action n'est pas une nouvelle décision de mandat. Actualiser la page, réconcilier ou naviguer ne la déclenche pas.
+
+Un agent créé, un envoi engagé, un accusé perdu ou une erreur non qualifiée restent incertains. Studio observe alors la même tentative et n'envoie rien de nouveau. Un run déjà identifié est suivi, pas recommencé. Un arrêt, une révocation, un contrat obsolète ou une empreinte divergente ferment tout nouvel engagement.
+
+Le fait interne « le contrat intégral est persisté avant l'appel » est un fait Studio. Il ne prouve ni une substitution de test ni une prise en charge Cursor. Les événements déjà enregistrés ne sont pas réécrits.

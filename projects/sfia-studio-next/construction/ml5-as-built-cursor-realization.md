@@ -271,3 +271,15 @@ Le gate exige en plus le contrat nommé par `SFIA_C5_QUALIFICATION_CONTRACT_ID` 
 
 Une tentative PREPARED sans décision et sans effet déjà engagé se reprend depuis les tentatives persistées. Travail et Exécution ouvrent le dialogue Oui/Non existant sur cet `attemptId`, sans appeler `/prepare`. Une correspondance ambiguë, une autre version ou une empreinte différente ne sont pas choisies. Fermer le dialogue ne libère que la préparation ouverte dans la consultation en cours. Le refus de seconde préparation et le dispatch unique après Oui restent ceux du service.
 
+## Reprise après refus pré-effet — 30 novembre 2026
+
+`CursorPhaseError` distingue un refus d'authentification ou de configuration avant `Agent.create`, un échec pendant `agent.send`, et une exception non qualifiée. Seul le premier cas, sans agent ni run, ouvre `preEffectRefusal`. Le texte `Invalid User API Key` ne suffit pas. Un 401 après création d'agent reste un effet possible.
+
+`claimPreEffectResume` consomme une seule fois cette qualification. Il conserve `sendRequestedAt`, `providerInvokedAt` et les observations antérieures. `claimCursorAttempt` continue de refuser une tentative AMBIGUOUS dont l'envoi a pu avoir lieu. L'expiration d'un claim, l'absence de `runId` ou une déclaration du navigateur n'ouvrent pas la reprise.
+
+La tentative historique `efx_33074063-69f2-4a12-bbbe-f31074948a46` n'a pas de phase SDK enregistrée. `/reconcile` peut la qualifier seulement si le magasin local de son workspace existe, contient zéro agent, zéro run et zéro événement, et si ses limites portent déjà `DISPATCH_SEND_FAILED` et le texte exact du refus. Un magasin absent n'est pas un magasin vide. Les événements déjà persistés, y compris celui marqué SUBSTITUTE, restent.
+
+La persistance du contrat avant l'appel est désormais un fait `STUDIO`, quel que soit le mode prévu. Une substitution de frontière de test reste `SUBSTITUTE`. Elle n'est pas une observation fournisseur.
+
+Morris a déjà accepté le périmètre GitHub du compte machine pour cette qualification bornée. Ce constat ne le requalifie pas et n'ajoute pas de confinement.
+

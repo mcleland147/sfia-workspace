@@ -201,3 +201,7 @@ Le bac à sable désigné est `mcleland147/chantiers360`. Le chemin réel est ra
 ## 14. Fait de continuité d'autorisation du 30 novembre 2026
 
 Une tentative déjà préparée peut recevoir le Oui ou le Non du Pilote sans seconde préparation. Fermer la consultation ne crée pas de décision et ne retire pas cette tentative. Ce fait ne qualifie pas l'effet réel. La conformité ML5 n'est pas déclarée.
+
+## 15. Fait de reprise pré-effet du 30 novembre 2026
+
+CA-04, CA-05, CA-09 et CA-10 couvrent, sur données isolées, le refus avant effet, la reprise explicite unique, le refus d'un 401 pendant l'envoi, la perte d'ACK, l'erreur non qualifiée, le run déjà identifié et l'autorité invalide. Le critère historique qui bloquait toute transition AMBIGUOUS vers DISPATCHED est conservé pour un effet possible. Il ne s'applique plus à un refus de démarrage qualifié par le serveur. Le confinement général n'est pas prouvé : Morris en a accepté la réserve pour cette qualification bornée. La conformité ML5 n'est pas déclarée.

@@ -17,6 +17,7 @@ import {
 } from "./claim-lease";
 import { mergeAttemptProjection } from "./attempt-observation";
 import type { CursorLiveProjection } from "./types";
+import type { PreEffectRefusal } from "./cursor-pre-effect";
 
 function sqlClaimInactive() {
   return sql`(
@@ -182,6 +183,99 @@ export async function claimCursorAttempt(
       .returning({ id: effectAttempts.id });
     return claimed[0] ? { claim, sendRequestedAt } : null;
   });
+}
+
+/**
+ * One explicit resume of an attempt whose non-effect is already qualified.
+ * Does not clear historical timestamps. Does not reclaim an ordinary AMBIGUOUS row.
+ * Concurrent callers: the resumeOpen flag is consumed in the same UPDATE.
+ */
+export async function claimPreEffectResume(
+  attemptId: string,
+): Promise<{ claim: EffectClaim; sendRequestedAt: string | null } | null> {
+  const now = new Date();
+  const { lockRealization } = await import("./realization-continuity");
+  return db.transaction(async (tx) => {
+    const current = (
+      await tx.select().from(effectAttempts).where(eq(effectAttempts.id, attemptId)).limit(1)
+    )[0];
+    if (!current || current.status !== "AMBIGUOUS" || current.kind !== "CURSOR_EXECUTION") return null;
+    await lockRealization(tx, current.projectId);
+    const row = (
+      await tx
+        .select()
+        .from(effectAttempts)
+        .where(eq(effectAttempts.id, attemptId))
+        .for("update")
+        .limit(1)
+    )[0];
+    if (!row || row.status !== "AMBIGUOUS") return null;
+    const live = parseProjection(row.resultJson);
+    const refusal = live.preEffectRefusal;
+    if (!refusalEligible(refusal, live)) return null;
+    const prev = readClaim(row.resultJson);
+    if (isClaimActive(prev, now.getTime())) return null;
+    const claim = mintClaim(prev, now);
+    const consumed: PreEffectRefusal = {
+      ...refusal,
+      resumeOpen: false,
+      resumeConsumedAt: now.toISOString(),
+    };
+    const next = mergeAttemptProjection(live, {
+      preEffectRefusal: consumed,
+      observations: [
+        {
+          key: `resume-claim:${claim.claimToken}`,
+          kind: "resume",
+          source: "STUDIO",
+          observedAt: now.toISOString(),
+          summary: `Reprise explicite réservée. Génération de claim ${claim.generation}. Les horodatages du premier échec sont conservés.`,
+          mode: "STUDIO",
+        },
+      ],
+    });
+    const nextJson = writeClaimInto(JSON.stringify(next), claim);
+    const claimed = await tx
+      .update(effectAttempts)
+      .set({ status: "DISPATCHED", resultJson: nextJson, updatedAt: now })
+      .where(
+        and(
+          eq(effectAttempts.id, attemptId),
+          eq(effectAttempts.status, "AMBIGUOUS"),
+          eq(effectAttempts.kind, "CURSOR_EXECUTION"),
+          sqlClaimInactive(),
+          sql`${effectAttempts.resultJson}::jsonb->'preEffectRefusal'->>'effectEstablished' = 'false'`,
+          sql`${effectAttempts.resultJson}::jsonb->'preEffectRefusal'->>'resumeOpen' = 'true'`,
+          sql`${effectAttempts.resultJson}::jsonb->'preEffectRefusal'->>'phase' = 'before_agent'`,
+          sql`${effectAttempts.resultJson}::jsonb->'preEffectRefusal'->>'source' in ('SDK_PHASE', 'HISTORICAL_STORE_CORRELATION')`,
+          sql`NULLIF(${effectAttempts.resultJson}::jsonb->>'ackReceivedAt', '') IS NULL`,
+          sql`NULLIF(${effectAttempts.resultJson}::jsonb->>'runObservedAt', '') IS NULL`,
+          sql`NULLIF(${effectAttempts.resultJson}::jsonb->>'agentId', '') IS NULL`,
+          sql`NULLIF(${effectAttempts.resultJson}::jsonb->>'runId', '') IS NULL`,
+          sql`NULLIF(${effectAttempts.resultJson}::jsonb->>'stopRequestedAt', '') IS NULL`,
+        ),
+      )
+      .returning({ id: effectAttempts.id });
+    return claimed[0] ? { claim, sendRequestedAt: live.sendRequestedAt ?? null } : null;
+  });
+}
+
+function refusalEligible(
+  refusal: PreEffectRefusal | null | undefined,
+  live: CursorLiveProjection,
+): refusal is PreEffectRefusal {
+  return Boolean(
+    refusal &&
+      refusal.effectEstablished === false &&
+      refusal.resumeOpen === true &&
+      refusal.phase === "before_agent" &&
+      (refusal.source === "SDK_PHASE" || refusal.source === "HISTORICAL_STORE_CORRELATION") &&
+      !live.agentId &&
+      !live.runId &&
+      !live.ackReceivedAt &&
+      !live.runObservedAt &&
+      !live.stopRequestedAt,
+  );
 }
 
 export async function persistCursorOwnedResult(input: {

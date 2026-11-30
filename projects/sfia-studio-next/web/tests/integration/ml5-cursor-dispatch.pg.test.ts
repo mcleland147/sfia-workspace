@@ -18,11 +18,13 @@ import {
   prepareCursorExecution,
   reconcileCursorExecution,
 } from "@/domains/execution/cursor-attempt-service";
-import { claimCursorAttempt, persistCursorOwnedResult } from "@/domains/execution/cursor-claim";
+import { claimCursorAttempt, claimPreEffectResume, persistCursorOwnedResult } from "@/domains/execution/cursor-claim";
 import { createTechnicalContract } from "@/domains/execution/technical-contract";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
-import { __resetScriptedCursorRunsForTests } from "@/domains/execution/cursor-sdk-adapter";
+import { __resetScriptedCursorRunsForTests, __setLocalSdkStoreReaderForTests } from "@/domains/execution/cursor-sdk-adapter";
+import { projectCursorTransmission, projectIntegralContract, technicalContractFromRow } from "@/domains/execution/technical-contract";
+import { transmissionFingerprint } from "@/domains/execution/technical-contract-fingerprint";
 import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
 import { newId } from "@/lib/ids";
 import { StudioError } from "@/lib/http-errors";
@@ -102,6 +104,7 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
 
   afterEach(() => {
     __resetScriptedCursorRunsForTests();
+    __setLocalSdkStoreReaderForTests(null);
   });
 
   it("declares the expected schema revision and this database has that relation", async () => {
@@ -449,5 +452,316 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
       })
       .where(eq(effectAttempts.id, prep.attemptId));
     expect(await claimCursorAttempt(prep.attemptId, "AMBIGUOUS")).toBeNull();
+  });
+
+  it("does not reclaim an ambiguous attempt that only carries the authentication text", async () => {
+    const s = await seed();
+    const c = await readyContract(s, "c-text-only");
+    const prep = await prepareCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      contractId: c.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    await authorizeCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      attemptId: prep.attemptId,
+      statement: "mandate",
+      inspectedFingerprint: c.fingerprint,
+      confirmed: true,
+    });
+    const row = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prep.attemptId)).limit(1)
+    )[0]!;
+    const live = JSON.parse(row.resultJson || "{}") as Record<string, unknown>;
+    await db
+      .update(effectAttempts)
+      .set({
+        status: "AMBIGUOUS",
+        resultJson: JSON.stringify({
+          ...live,
+          sendRequestedAt: new Date().toISOString(),
+          limits: ["DISPATCH_SEND_FAILED", "Invalid User API Key"],
+          terminalStatus: "unknown",
+        }),
+        updatedAt: new Date(),
+      })
+      .where(eq(effectAttempts.id, prep.attemptId));
+    expect(await claimPreEffectResume(prep.attemptId)).toBeNull();
+    const reconciled = await reconcileCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      attemptId: prep.attemptId,
+    });
+    expect(reconciled.live.preEffectRefusal ?? null).toBeNull();
+    expect(reconciled.status).toBe("AMBIGUOUS");
+  });
+
+  it("resumes one qualified pre-effect attempt and refuses the concurrent claim", async () => {
+    const s = await seed();
+    const c = await readyContract(s, "c-pre-effect-resume");
+    const prep = await prepareCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      contractId: c.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    await authorizeCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      attemptId: prep.attemptId,
+      statement: "mandate",
+      inspectedFingerprint: c.fingerprint,
+      confirmed: true,
+    });
+    const before = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prep.attemptId)).limit(1)
+    )[0]!;
+    const contract = (
+      await db.select().from(technicalContracts).where(eq(technicalContracts.id, c.contractId)).limit(1)
+    )[0]!;
+    const plan = JSON.parse(before.planJson) as {
+      effectProviderMode: string;
+      workspaceCwd: string;
+      qualificationRef?: string | null;
+    };
+    const fingerprint = transmissionFingerprint(
+      projectCursorTransmission({
+        contractMarkdown: projectIntegralContract({
+          contractId: contract.id,
+          contractKey: contract.contractKey,
+          version: contract.version,
+          fingerprint: contract.fingerprint,
+          status: contract.status,
+          interventionId: contract.interventionId,
+          correctsContractId: contract.correctsContractId,
+          originAttemptId: contract.originAttemptId,
+          body: technicalContractFromRow(contract).body,
+        }),
+        attemptId: prep.attemptId,
+        pilotId: s.pilotId,
+        projectId: s.projectId,
+        mode: plan.effectProviderMode,
+        workspaceCwd: plan.workspaceCwd,
+        decisionId: before.decisionId,
+        qualificationRef: plan.qualificationRef ?? null,
+      }),
+    );
+    const originalSend = "2026-11-30T16:57:02.255Z";
+    await db
+      .update(effectAttempts)
+      .set({
+        status: "AMBIGUOUS",
+        resultJson: JSON.stringify({
+          sendRequestedAt: originalSend,
+          providerInvokedAt: "2026-11-30T16:57:03.541Z",
+          transmissionFingerprint: fingerprint,
+          terminalStatus: "error",
+          limits: ["DISPATCH_SEND_FAILED", "Invalid User API Key"],
+          preEffectRefusal: {
+            phase: "before_agent",
+            code: "AUTHENTICATION_REJECTED",
+            source: "SDK_PHASE",
+            effectEstablished: false,
+            resumeOpen: true,
+            qualifiedAt: "2026-11-30T17:00:00.000Z",
+            evidence: ["SDK_PHASE"],
+            resumeConsumedAt: null,
+          },
+          observations: [
+            {
+              key: "historical-failure",
+              kind: "failure",
+              source: "STUDIO",
+              observedAt: "2026-11-30T16:57:04.277Z",
+              summary: "Premier refus conservé",
+              mode: "STUDIO",
+            },
+          ],
+        }),
+        updatedAt: new Date(),
+      })
+      .where(eq(effectAttempts.id, prep.attemptId));
+
+    const [first, second] = await Promise.all([
+      claimPreEffectResume(prep.attemptId),
+      claimPreEffectResume(prep.attemptId),
+    ]);
+    const winners = [first, second].filter(Boolean);
+    expect(winners).toHaveLength(1);
+    expect(winners[0]?.sendRequestedAt).toBe(originalSend);
+
+    const claimed = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prep.attemptId)).limit(1)
+    )[0]!;
+    expect(claimed.status).toBe("DISPATCHED");
+    expect(claimed.decisionId).toBe(before.decisionId);
+    const claimedLive = JSON.parse(claimed.resultJson) as {
+      sendRequestedAt: string;
+      providerInvokedAt: string;
+      preEffectRefusal: { resumeOpen: boolean };
+      observations: Array<{ key: string }>;
+    };
+    expect(claimedLive.sendRequestedAt).toBe(originalSend);
+    expect(claimedLive.providerInvokedAt).toBe("2026-11-30T16:57:03.541Z");
+    expect(claimedLive.preEffectRefusal.resumeOpen).toBe(false);
+    expect(claimedLive.observations.some((item) => item.key === "historical-failure")).toBe(true);
+  });
+
+  it("dispatches a qualified resume once and keeps the original decision", async () => {
+    const s = await seed();
+    const c = await readyContract(s, "c-resume-dispatch");
+    const prep = await prepareCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      contractId: c.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    const authorized = await authorizeCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      attemptId: prep.attemptId,
+      statement: "mandate",
+      inspectedFingerprint: c.fingerprint,
+      confirmed: true,
+    });
+    const before = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prep.attemptId)).limit(1)
+    )[0]!;
+    const contract = (
+      await db.select().from(technicalContracts).where(eq(technicalContracts.id, c.contractId)).limit(1)
+    )[0]!;
+    const plan = JSON.parse(before.planJson) as {
+      effectProviderMode: string;
+      workspaceCwd: string;
+      qualificationRef?: string | null;
+    };
+    const fingerprint = transmissionFingerprint(
+      projectCursorTransmission({
+        contractMarkdown: projectIntegralContract({
+          contractId: contract.id,
+          contractKey: contract.contractKey,
+          version: contract.version,
+          fingerprint: contract.fingerprint,
+          status: contract.status,
+          interventionId: contract.interventionId,
+          correctsContractId: contract.correctsContractId,
+          originAttemptId: contract.originAttemptId,
+          body: technicalContractFromRow(contract).body,
+        }),
+        attemptId: prep.attemptId,
+        pilotId: s.pilotId,
+        projectId: s.projectId,
+        mode: plan.effectProviderMode,
+        workspaceCwd: plan.workspaceCwd,
+        decisionId: before.decisionId,
+        qualificationRef: plan.qualificationRef ?? null,
+      }),
+    );
+    await db
+      .update(effectAttempts)
+      .set({
+        status: "AMBIGUOUS",
+        resultJson: JSON.stringify({
+          sendRequestedAt: "2026-11-30T16:57:02.255Z",
+          providerInvokedAt: "2026-11-30T16:57:03.541Z",
+          transmissionFingerprint: fingerprint,
+          terminalStatus: "error",
+          preEffectRefusal: {
+            phase: "before_agent",
+            code: "CONFIGURATION_INVALID",
+            source: "SDK_PHASE",
+            effectEstablished: false,
+            resumeOpen: true,
+            qualifiedAt: "2026-11-30T17:00:00.000Z",
+            evidence: ["SDK_PHASE"],
+            resumeConsumedAt: null,
+          },
+        }),
+        updatedAt: new Date(),
+      })
+      .where(eq(effectAttempts.id, prep.attemptId));
+    const resumed = await dispatchCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      attemptId: prep.attemptId,
+    });
+    expect(resumed.status).toBe("COMPLETED");
+    const after = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prep.attemptId)).limit(1)
+    )[0]!;
+    expect(after.decisionId).toBe(authorized.decisionId);
+    expect(JSON.parse(after.resultJson).sendRequestedAt).toBe("2026-11-30T16:57:02.255Z");
+    const again = await dispatchCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      attemptId: prep.attemptId,
+    });
+    expect(again.status).toBe("COMPLETED");
+    expect("idempotent" in again && again.idempotent).toBe(true);
+  });
+
+  it("records a historical correlation only when the empty store is observed", async () => {
+    const s = await seed();
+    const c = await readyContract(s, "c-historical");
+    const prep = await prepareCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      contractId: c.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    await authorizeCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      attemptId: prep.attemptId,
+      statement: "mandate",
+      inspectedFingerprint: c.fingerprint,
+      confirmed: true,
+    });
+    const row = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prep.attemptId)).limit(1)
+    )[0]!;
+    const live = JSON.parse(row.resultJson || "{}") as Record<string, unknown>;
+    await db
+      .update(effectAttempts)
+      .set({
+        status: "AMBIGUOUS",
+        resultJson: JSON.stringify({
+          ...live,
+          sendRequestedAt: "2026-11-30T16:57:02.255Z",
+          providerInvokedAt: "2026-11-30T16:57:03.541Z",
+          terminalStatus: "unknown",
+          limits: ["DISPATCH_SEND_FAILED", "Invalid User API Key"],
+          observations: [
+            {
+              key: "old-substitute",
+              kind: "transmission",
+              source: "STUDIO",
+              observedAt: "2026-11-30T16:57:03.527Z",
+              summary: "Le contrat intégral est persisté avant l'appel.",
+              mode: "SUBSTITUTE",
+            },
+          ],
+        }),
+        updatedAt: new Date(),
+      })
+      .where(eq(effectAttempts.id, prep.attemptId));
+    __setLocalSdkStoreReaderForTests(async () => ({ exists: true, agents: 0, runs: 0, events: 0 }));
+    const reconciled = await reconcileCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      attemptId: prep.attemptId,
+    });
+    expect(reconciled.status).toBe("AMBIGUOUS");
+    expect(reconciled.live.preEffectRefusal?.source).toBe("HISTORICAL_STORE_CORRELATION");
+    expect(reconciled.live.preEffectRefusal?.resumeOpen).toBe(true);
+    expect(reconciled.live.sendRequestedAt).toBe("2026-11-30T16:57:02.255Z");
+    expect(reconciled.live.observations?.some((item) => item.mode === "SUBSTITUTE")).toBe(true);
+    expect(reconciled.live.agentId ?? null).toBeNull();
   });
 });

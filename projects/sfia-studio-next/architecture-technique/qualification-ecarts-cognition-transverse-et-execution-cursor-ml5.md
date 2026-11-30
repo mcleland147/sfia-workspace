@@ -1676,3 +1676,11 @@ Le superviseur existant démarre après un ACK non terminal. Le STOP relu à l'i
 ## 18.14.19. Reprise de la décision préparée
 
 `resumablePreparedAttempt` ne retient qu'une tentative PREPARED du contrat, de la version et de l'empreinte affichés, sans décision ni effet engagé. Le dialogue existant appelle `/authorize`. `/prepare` n'est pas rappelé. `/release` ne s'applique qu'à une préparation ouverte dans la consultation courante. Les refus `PREPARATORY` et `QUALIFICATION_ATTEMPT_ALREADY_BOUND` restent en place.
+
+## 18.14.20. Reprise pré-effet
+
+Le chemin armé qualifie la phase atteinte. `AuthenticationError` ou `ConfigurationError` avant la création locale de l'agent produit un refus de démarrage. La même erreur après un agent ou pendant `agent.send` ne l'est pas. `commitProviderCall` laisse passer uniquement une reprise déjà consommée, sans agent, run, accusé ni observation de run, et sans réécrire `providerInvokedAt`.
+
+`/reconcile` qualifie la tentative historique seulement par le magasin local existant et vide, corrélé aux deux limites déjà persistées. Aucune phase SDK n'est inventée. La lecture du magasin est en lecture seule. Un échec de lecture n'est pas une preuve de non-effet.
+
+L'arbitrage Morris du 30 novembre 2026 maintient le risque de périmètre des credentials GitHub comme réserve acceptée pour cette qualification bornée. Les critères historiques qui exigeaient un confinement général avant tout effet ne sont plus un STOP de ce cycle. Ils ne deviennent pas une preuve de confinement.

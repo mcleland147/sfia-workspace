@@ -247,6 +247,31 @@ function effectMayHaveStarted(attempt: DecisionAttempt): boolean {
  * One persisted PREPARED attempt can be authorized again after reload.
  * Zero or several matches stay unresolved: the Pilot must not inherit another contract.
  */
+export function preEffectResumeOpen(attempt: {
+  status: string;
+  live?: {
+    agentId?: string | null;
+    runId?: string | null;
+    preEffectRefusal?: {
+      effectEstablished?: boolean;
+      resumeOpen?: boolean;
+      phase?: string;
+      source?: string;
+    } | null;
+  } | null;
+}): boolean {
+  const refusal = attempt.live?.preEffectRefusal;
+  return (
+    attempt.status === "AMBIGUOUS" &&
+    refusal?.effectEstablished === false &&
+    refusal?.resumeOpen === true &&
+    refusal?.phase === "before_agent" &&
+    (refusal?.source === "SDK_PHASE" || refusal?.source === "HISTORICAL_STORE_CORRELATION") &&
+    !attempt.live?.agentId &&
+    !attempt.live?.runId
+  );
+}
+
 export function resumablePreparedAttempt(
   attempts: DecisionAttempt[],
   contract: DecisionContractIdentity,

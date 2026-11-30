@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-11-30-ML5-C5-PRE-EFFECT-RECOVERY
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — reprise après refus pré-effet, puis réarmement de la même qualification
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `77c2841c2a0e4755cdbdd413a2d8818aa7b18938`
+- **commit**: `fix(next): resume a realization refused before any provider effect` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. RECETTE inchangée.
+- **scope**: un refus attesté avant création d'agent peut être repris explicitement sur la même tentative. Un effet possible, un run identifié ou une autorité invalide ne sont pas renvoyés. La persistance interne du contrat est un fait Studio. L'événement historique déjà marqué SUBSTITUTE n'est pas réécrit.
+- **reserves**: la reprise réelle reste l'acte du Pilote. L'idempotence après perte d'ACK, l'annulation réelle et la reprise après crash ne sont pas requalifiées. Le périmètre GitHub accepté par Morris demeure.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-11-30-ML5-C5-AUTHORIZATION-CONTINUITY
 
 - **date_local**: 2026-11-30 (Europe/Paris)

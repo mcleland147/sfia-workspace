@@ -740,3 +740,16 @@ Morris accepte que l'absence de protection des branches de Chantiers360 ne soit 
 | Reprise PREPARED | DETERMINISTIC PROVEN | une tentative unique, même identité après rechargement, ambiguïté refusée | Le Oui réel reste un acte du Pilote |
 | Fermeture sans décision | DETERMINISTIC PROVEN | la reprise ne libère pas la tentative | `/release` reste actif pour une préparation fraîche |
 | Message de transmission | DETERMINISTIC PROVEN | le mode LIVE n'est plus annoncé comme une qualification scriptée | La prise en charge n'est pas déclarée avant observation |
+
+## 21. Reprise pré-effet — 30 novembre 2026
+
+Morris a accepté, pour la qualification bornée de Chantiers360, que le compte machine reste plus large que ce dépôt. Cette acceptation retire le STOP de confinement général sur ce cycle. Elle ne prouve pas le confinement et ne modifie ni les droits ni les credentials.
+
+| Point | Statut | Preuve | Limite |
+|---|---|---|---|
+| Refus avant agent | DETERMINISTIC PROVEN | phase `before_agent`, reprise ouverte, historique conservé | Le texte seul ne qualifie pas |
+| 401 pendant l'envoi | DETERMINISTIC PROVEN | effet possible, aucun renvoi | Pas une idempotence fournisseur |
+| Reprise unique | DETERMINISTIC PROVEN | un claim gagnant, horodatages conservés, second appel sans nouvel envoi | La reprise réelle reste un clic du Pilote |
+| Cas historique | MÉCANISME BORNÉ | magasin existant et vide, deux limites exigées, événement SUBSTITUTE conservé | La réconciliation du runtime reste à observer |
+| Provenance interne | DETERMINISTIC PROVEN | persistance avant appel en mode `STUDIO` | Les événements déjà persistés ne sont pas réécrits |
+| Confinement général | RÉSERVE ACCEPTÉE | arbitrage Morris v0.15 | Non requalifié, non démontré |

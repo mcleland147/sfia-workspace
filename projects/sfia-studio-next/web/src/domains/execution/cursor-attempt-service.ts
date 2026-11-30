@@ -5,13 +5,16 @@ import { insertHumanDecision } from "@/domains/decisions/service";
 import { StudioError } from "@/lib/http-errors";
 import { newId } from "@/lib/ids";
 import { assertCurrentCursorAuthority, evaluateRealQualificationGate } from "./cursor-authority";
-import { claimCursorAttempt, persistCursorOwnedResult, priorSendMayHaveOccurred } from "./cursor-claim";
+import { claimCursorAttempt, claimPreEffectResume, persistCursorOwnedResult, priorSendMayHaveOccurred } from "./cursor-claim";
 import {
+  assertLiveCursorIdentityReady,
   dispatchCursorRun,
+  readLocalSdkStoreObservation,
   readObservedCursorIdentity,
   resolveCursorAdapterMode,
   stopCursorRun,
 } from "./cursor-sdk-adapter";
+import { historicalPreEffectCorrelation, startupRefusalFromPhase } from "./cursor-pre-effect";
 import { isClaimActive, readClaim } from "./claim-lease";
 import { continuityTestHooks } from "./realization-continuity";
 import { mergeAttemptProjection, type AttemptObservation } from "./attempt-observation";
@@ -110,7 +113,15 @@ async function commitProviderCall(attemptId: string): Promise<"call" | "stopped"
     )[0];
     if (!row) return "stopped";
     const live = parseLive(row.resultJson);
-    if (effectAlreadyObservable(live)) return "already";
+    const qualifiedResume =
+      live.preEffectRefusal?.effectEstablished === false &&
+      live.preEffectRefusal.resumeOpen === false &&
+      !live.agentId &&
+      !live.runId &&
+      !live.ackReceivedAt &&
+      !live.runObservedAt;
+    if (effectAlreadyObservable(live) && !qualifiedResume) return "already";
+    if (qualifiedResume) return "call";
     if (live.stopRequestedAt) {
       const next = mergeAttemptProjection(live, {
         limits: [...(live.limits ?? []), "STOP_WON_BEFORE_PROVIDER"],
@@ -1099,7 +1110,22 @@ export async function dispatchCursorExecution(input: {
   }
 
   const fromStatus = row.status as "AUTHORIZED" | "AMBIGUOUS";
-  if (fromStatus === "AMBIGUOUS") {
+  const refusal = live.preEffectRefusal;
+  const resumeEligible =
+    fromStatus === "AMBIGUOUS" &&
+    refusal?.effectEstablished === false &&
+    refusal.resumeOpen === true &&
+    refusal.phase === "before_agent" &&
+    (refusal.source === "SDK_PHASE" || refusal.source === "HISTORICAL_STORE_CORRELATION") &&
+    !live.agentId &&
+    !live.runId &&
+    !live.ackReceivedAt &&
+    !live.runObservedAt &&
+    !live.stopRequestedAt;
+  if (fromStatus === "AMBIGUOUS" && live.stopRequestedAt) {
+    throw new StudioError("CONFLICT", "STOP enregistré — aucun nouvel engagement", { exposeMessage: true });
+  }
+  if (fromStatus === "AMBIGUOUS" && !resumeEligible) {
     const { priorSendMayHaveOccurred } = await import("./cursor-claim");
     if (priorSendMayHaveOccurred(row.resultJson)) {
       throw new StudioError(
@@ -1130,7 +1156,59 @@ export async function dispatchCursorExecution(input: {
   }
   // P0: claim + sendRequestedAt in one durable write BEFORE any external SDK call.
   // Crash between this point and SDK ⇒ priorSendMayHaveOccurred ⇒ no blind redispatch.
-  const claimed = await claimCursorAttempt(row.id, fromStatus, { stampSendIntent: true });
+  // A qualified pre-effect resume consumes its own one-shot claim and keeps the historical timestamps.
+  let claimed: { claim: { claimToken: string }; sendRequestedAt: string | null } | null;
+  if (resumeEligible) {
+    if (!live.transmissionFingerprint) {
+      throw new StudioError(
+        "REQUIRES_REQUALIFICATION",
+        "Empreinte de transmission historique absente — aucun envoi",
+        { exposeMessage: true },
+      );
+    }
+    const markdown = projectIntegralContract({
+      contractId: contract.id,
+      contractKey: contract.contractKey,
+      version: contract.version,
+      fingerprint: contract.fingerprint,
+      status: contract.status,
+      interventionId: contract.interventionId,
+      correctsContractId: contract.correctsContractId,
+      originAttemptId: contract.originAttemptId,
+      body: technicalContractFromRow(contract).body,
+    });
+    const resumedText = projectCursorTransmission({
+      contractMarkdown: markdown,
+      attemptId: row.id,
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      mode: plan.effectProviderMode,
+      workspaceCwd: plan.workspaceCwd,
+      decisionId: row.decisionId,
+      qualificationRef: plan.qualificationRef ?? null,
+    });
+    if (transmissionFingerprint(resumedText) !== live.transmissionFingerprint) {
+      throw new StudioError(
+        "REQUIRES_REQUALIFICATION",
+        "La transmission historique ne correspond plus au contrat — aucun envoi",
+        { exposeMessage: true },
+      );
+    }
+    if (plan.effectProviderMode === "LIVE") {
+      try {
+        await assertLiveCursorIdentityReady();
+      } catch (authError) {
+        throw new StudioError(
+          "INVALID_REQUEST",
+          `Authentification Cursor non rétablie — aucun envoi. ${String((authError as Error)?.message ?? "").slice(0, 160)}`,
+          { exposeMessage: true },
+        );
+      }
+    }
+    claimed = await claimPreEffectResume(row.id);
+  } else {
+    claimed = await claimCursorAttempt(row.id, fromStatus, { stampSendIntent: true });
+  }
   if (!claimed) {
     const again = (
       await db.select().from(effectAttempts).where(eq(effectAttempts.id, row.id)).limit(1)
@@ -1294,7 +1372,7 @@ export async function dispatchCursorExecution(input: {
               source: "STUDIO",
               observedAt: new Date().toISOString(),
               summary: "Le contrat intégral est persisté avant l'appel.",
-              mode: plan.effectProviderMode === "LIVE" ? "SUBSTITUTE" : "SCRIPTED",
+              mode: "STUDIO",
             },
           ],
         }),
@@ -1405,13 +1483,33 @@ export async function dispatchCursorExecution(input: {
         liveWait || (plan.effectProviderMode === "SCRIPTED" && !scriptedPhased),
     }, plan.effectProviderMode === "LIVE" ? "LIVE" : "SCRIPTED");
   } catch (e) {
+    const refusal = startupRefusalFromPhase(e);
+    const phase = e instanceof Error && "agentId" in e ? (e as { agentId?: string | null; runId?: string | null }) : null;
     const failLive: CursorLiveProjection = {
       ...live,
       sendRequestedAt,
-      terminalStatus: "unknown",
+      terminalStatus: refusal ? "error" : "unknown",
       transmissionText,
       transmissionFingerprint: transmissionFp,
+      agentId: phase?.agentId ?? live.agentId ?? null,
+      runId: phase?.runId ?? live.runId ?? null,
+      preEffectRefusal: refusal,
       limits: ["DISPATCH_SEND_FAILED", String((e as Error)?.message ?? "error").slice(0, 120)],
+      observations: refusal
+        ? [
+            {
+              key: `startup-refused:${refusal.qualifiedAt}`,
+              kind: "failure",
+              source: "STUDIO",
+              observedAt: refusal.qualifiedAt,
+              summary:
+                refusal.code === "AUTHENTICATION_REJECTED"
+                  ? "La réalisation n'a pas démarré. L'authentification a été refusée avant la création d'un agent."
+                  : "La réalisation n'a pas démarré. La configuration a été refusée avant la création d'un agent.",
+              mode: "STUDIO",
+            },
+          ]
+        : [],
     };
     await persistCursorOwnedResult({
       attemptId: row.id,
@@ -1432,7 +1530,7 @@ export async function dispatchCursorExecution(input: {
     runId: dispatched.runId,
   });
   const nextLive: CursorLiveProjection = {
-    sendRequestedAt: dispatched.sendRequestedAt ?? sendRequestedAt,
+    sendRequestedAt: sendRequestedAt ?? dispatched.sendRequestedAt,
     ackReceivedAt: dispatched.ackReceivedAt,
     runObservedAt: dispatched.runObservedAt,
     agentId: dispatched.agentId,
@@ -1805,6 +1903,53 @@ export async function reconcileCursorExecution(input: {
   const claim = readClaim(row.resultJson);
   const limits = [...(live.limits ?? [])];
   const plan = JSON.parse(row.planJson) as CursorExecutionPlan;
+
+  if (
+    row.status === "AMBIGUOUS" &&
+    !live.preEffectRefusal &&
+    !live.agentId &&
+    !live.runId &&
+    !live.ackReceivedAt &&
+    !live.runObservedAt &&
+    !live.stopRequestedAt
+  ) {
+    const { observeScriptedRun } = await import("./cursor-sdk-adapter");
+    const scriptedStillRunning = observeScriptedRun(row.id);
+    if (!scriptedStillRunning) {
+      const store = await readLocalSdkStoreObservation(plan.workspaceCwd);
+      const correlated = historicalPreEffectCorrelation({
+        limits: live.limits,
+        agentId: live.agentId,
+        runId: live.runId,
+        ackReceivedAt: live.ackReceivedAt,
+        runObservedAt: live.runObservedAt,
+        stopRequestedAt: live.stopRequestedAt,
+        store,
+      });
+      if (correlated) {
+        const qualified = await mergeLockedProjection(row.id, {
+          preEffectRefusal: correlated,
+          observations: [
+            {
+              key: `historical-pre-effect:${row.id}`,
+              kind: "failure",
+              source: "STUDIO",
+              observedAt: correlated.qualifiedAt,
+              summary:
+                "Réconciliation historique : le magasin local existe et ne contient aucun agent, run ou événement. Le refus d'authentification est corrélé à cette tentative. Les événements déjà enregistrés ne sont pas réécrits.",
+              mode: "STUDIO",
+            },
+          ],
+        });
+        return {
+          attemptId: row.id,
+          status: qualified?.status ?? row.status,
+          live: qualified?.live ?? { ...live, preEffectRefusal: correlated },
+          limits,
+        };
+      }
+    }
+  }
 
   // SCRIPTED observation of the same run. A hold leaves it running. No second send.
   if (

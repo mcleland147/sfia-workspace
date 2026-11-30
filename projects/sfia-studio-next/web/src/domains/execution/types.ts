@@ -162,6 +162,20 @@ export type CursorLiveProjection = {
   transmissionFingerprint?: string | null;
   /** Set under the row lock immediately before the provider call. Absent means the call has not been committed. */
   providerInvokedAt?: string | null;
+  /**
+   * Server qualification that the provider rejected the start before any agent or send.
+   * Absent means the refusal is not established. A message alone never creates this object.
+   */
+  preEffectRefusal?: {
+    phase: "before_agent";
+    code: "AUTHENTICATION_REJECTED" | "CONFIGURATION_INVALID";
+    source: "SDK_PHASE" | "HISTORICAL_STORE_CORRELATION";
+    effectEstablished: false;
+    resumeOpen: boolean;
+    qualifiedAt: string;
+    evidence: string[];
+    resumeConsumedAt?: string | null;
+  } | null;
   observations?: Array<{
     key: string;
     kind: string;
@@ -169,7 +183,7 @@ export type CursorLiveProjection = {
     observedAt: string;
     occurredAt?: string | null;
     summary: string;
-    mode: "SCRIPTED" | "LIVE" | "SUBSTITUTE";
+    mode: "SCRIPTED" | "LIVE" | "SUBSTITUTE" | "STUDIO";
   }>;
   observationState?: "current" | "unavailable" | "suspended" | null;
   observationFreshAt?: string | null;

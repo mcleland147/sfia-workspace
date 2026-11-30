@@ -17,12 +17,13 @@ export type AttemptObservation = {
     | "stop_unconfirmed"
     | "stop_confirmed"
     | "natural_end"
-    | "failure";
+    | "failure"
+    | "resume";
   source: "STUDIO" | "SDK" | "CURSOR_DECLARATION";
   observedAt: string;
   occurredAt?: string | null;
   summary: string;
-  mode: "SCRIPTED" | "LIVE";
+  mode: "SCRIPTED" | "LIVE" | "STUDIO";
 };
 
 const MAX_OBSERVATIONS = 40;
@@ -36,6 +37,7 @@ const DETERMINANT_KINDS = new Set<string>([
   "stop_confirmed",
   "natural_end",
   "failure",
+  "resume",
 ]);
 
 /**
@@ -73,10 +75,13 @@ export function mergeAttemptProjection(
     seen.add(item.key);
     observations.push(item);
   }
+  const startupRefusal =
+    previous.terminalStatus === "error" && previous.preEffectRefusal?.effectEstablished === false;
   const establishedTerminal =
-    previous.terminalStatus === "finished" ||
-    previous.terminalStatus === "cancelled" ||
-    previous.terminalStatus === "error"
+    !startupRefusal &&
+    (previous.terminalStatus === "finished" ||
+      previous.terminalStatus === "cancelled" ||
+      previous.terminalStatus === "error")
       ? previous.terminalStatus
       : patch.terminalStatus ?? previous.terminalStatus;
   const observationState =
@@ -187,7 +192,13 @@ export function attemptSituation(input: {
   runId?: string | null;
   sendRequestedAt?: string | null;
   observationState?: string | null;
+  preEffectRefusal?: { resumeOpen?: boolean; code?: string | null } | null;
 }): string {
+  if (input.preEffectRefusal?.resumeOpen) {
+    return input.preEffectRefusal.code === "AUTHENTICATION_REJECTED"
+      ? "La réalisation n'a pas démarré. L'authentification auprès de Cursor a été refusée. Votre autorisation reste enregistrée."
+      : "La réalisation n'a pas démarré. Votre autorisation reste enregistrée.";
+  }
   if (input.stopObservedAt && input.terminalStatus === "cancelled") {
     return "L'arrêt est confirmé pour cette tentative. Les effets déjà produits sont conservés.";
   }

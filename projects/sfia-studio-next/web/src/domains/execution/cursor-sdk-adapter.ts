@@ -14,9 +14,10 @@
  */
 
 import { createHash } from "crypto";
-import { readFileSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { homedir } from "os";
 import { join } from "path";
+import { CursorPhaseError, phaseErrorForDispatchFailure } from "./cursor-pre-effect";
 import { scriptedPutTree } from "@/domains/integrations/scripted-github-provider";
 import { RESTITUTION_HANDOFF_HEADINGS } from "./restitution-format";
 import type { CursorLiveProjection } from "./types";
@@ -75,6 +76,77 @@ export type LiveSdkBoundary = {
 
 let liveSdkBoundary: LiveSdkBoundary | null = null;
 let cursorIdentityReader: (() => string | null) | null = null;
+
+let cursorAuthProbe: (() => Promise<{ ok: boolean }>) | null = null;
+
+/** Test seam. Production calls Cursor.me and never returns the key. */
+export function __setCursorAuthProbeForTests(probe: (() => Promise<{ ok: boolean }>) | null): void {
+  cursorAuthProbe = probe;
+}
+
+/** Identity check without creating or sending an agent. */
+export async function assertLiveCursorIdentityReady(): Promise<void> {
+  if (cursorAuthProbe) {
+    const result = await cursorAuthProbe();
+    if (!result.ok) {
+      throw new Error("CURSOR_AUTH_NOT_READY — authentification refusée, aucun envoi");
+    }
+    return;
+  }
+  const { Cursor } = await import("@cursor/sdk");
+  const status = await Cursor.auth.status();
+  if (status.status !== "logged-in") {
+    throw new Error("CURSOR_AUTH_NOT_READY — authentification absente, aucun envoi");
+  }
+  await Cursor.me();
+}
+
+export type LocalSdkStoreObservation = {
+  exists: boolean;
+  agents: number;
+  runs: number;
+  events: number;
+};
+
+let localSdkStoreReader: ((workspaceCwd: string) => Promise<LocalSdkStoreObservation | null>) | null = null;
+
+export function __setLocalSdkStoreReaderForTests(
+  reader: ((workspaceCwd: string) => Promise<LocalSdkStoreObservation | null>) | null,
+): void {
+  localSdkStoreReader = reader;
+}
+
+/** Read-only counts. A missing or unreadable store is not treated as an empty store. */
+export async function readLocalSdkStoreObservation(
+  workspaceCwd: string,
+): Promise<LocalSdkStoreObservation | null> {
+  if (localSdkStoreReader) return localSdkStoreReader(workspaceCwd);
+  try {
+    const { getDefaultSdkStateRoot } = await import("@cursor/sdk");
+    const dbPath = join(getDefaultSdkStateRoot(workspaceCwd), "index.db");
+    if (!existsSync(dbPath)) return null;
+    // Built-in Node reader. The installed @types/node does not declare this module.
+    // @ts-expect-error node:sqlite is provided by the Node runtime, not by the type package.
+    const { DatabaseSync } = (await import("node:sqlite")) as {
+      DatabaseSync: new (path: string, options: { readOnly: boolean }) => {
+        prepare: (sql: string) => { get: () => { n?: number } | undefined };
+        close: () => void;
+      };
+    };
+    const store = new DatabaseSync(dbPath, { readOnly: true });
+    try {
+      const count = (table: string) => {
+        const row = store.prepare(`select count(*) as n from ${table}`).get() as { n: number } | undefined;
+        return Number(row?.n ?? 0);
+      };
+      return { exists: true, agents: count("agents"), runs: count("runs"), events: count("run_events") };
+    } finally {
+      store.close();
+    }
+  } catch {
+    return null;
+  }
+}
 
 /** Test seam. Production reads the local SDK store email and never the key. */
 export function __setCursorIdentityReaderForTests(reader: (() => string | null) | null): void {
@@ -710,27 +782,41 @@ export async function dispatchCursorRun(
     };
   }
   if ((process.env.SFIA_C5_QUALIFICATION_SDK || "").trim() !== "sdk") {
-    throw new Error("LIVE_SDK_NOT_ARMED — aucun appel fournisseur");
+    throw phaseErrorForDispatchFailure({
+      error: new Error("LIVE_SDK_NOT_ARMED — aucun appel fournisseur"),
+      agentId: null,
+      runId: null,
+    });
   }
 
   // Armed SDK path. Reached only after the qualification gate. Tests substitute the boundary above.
   const keyResolved = await resolveCursorApiKey();
   if (!keyResolved.apiKey) {
-    throw new Error(
-      "CURSOR_SDK_UNAVAILABLE — ni CURSOR_API_KEY ni FileCredentialStore",
-    );
+    throw phaseErrorForDispatchFailure({
+      error: new Error("CURSOR_SDK_UNAVAILABLE — ni CURSOR_API_KEY ni FileCredentialStore"),
+      agentId: null,
+      runId: null,
+    });
   }
   const modelId = resolveCursorModelId(input.modelId);
   const { Agent } = await import("@cursor/sdk");
   const apiKey = keyResolved.apiKey ?? undefined;
   if (!apiKey) {
-    throw new Error("CURSOR_SDK_UNAVAILABLE — clé absente après résolution");
+    throw phaseErrorForDispatchFailure({
+      error: new Error("CURSOR_SDK_UNAVAILABLE — clé absente après résolution"),
+      agentId: null,
+      runId: null,
+    });
   }
+  let createdAgentId: string | null = null;
+  let createdRunId: string | null = null;
+  try {
   const agent = await Agent.create({
     apiKey,
     model: { id: modelId },
     local: { cwd: input.workspaceCwd },
   });
+  createdAgentId = agent.agentId;
   let ackReceivedAt: string | null = null;
   let runObservedAt: string | null = null;
   let lastActivitySummary: string | null = null;
@@ -741,6 +827,7 @@ export async function dispatchCursorRun(
       lastActivitySummary = "SDK_DELTA";
     },
   });
+  createdRunId = run.id ?? null;
   /**
    * C12 / T-04 — deterministic fault injection AFTER SDK send accepted.
    * DROP_ACK: throw before Studio persists agentId/runId → AMBIGUOUS + priorSend.
@@ -833,6 +920,14 @@ export async function dispatchCursorRun(
       "WAIT_COMPLETED_IN_ADAPTER",
     ],
   };
+  } catch (error) {
+    if (error instanceof CursorPhaseError) throw error;
+    throw phaseErrorForDispatchFailure({
+      error,
+      agentId: createdAgentId,
+      runId: createdRunId,
+    });
+  }
 }
 
 export async function stopCursorRun(input: {
