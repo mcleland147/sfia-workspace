@@ -5,13 +5,13 @@
 | Champ | Valeur |
 |---|---|
 | Date | 30 novembre 2026 (conception initiale : 29 novembre) |
-| Version | v0.14 |
+| Version | v0.15 |
 | Nature | Cadrage opérationnel de convergence et trajectoire de construction |
-| Statut | DOCUMENTED / CANDIDATE — C1–C4 ACCEPTED IN DEV WITH DOCUMENTED RESERVES (GO de poursuite Morris le 30/11, interprétation explicite ChatGPT pour C4) ; C5 phase 1 revue, préparation phase 2 autorisée sans effet ; GO LIVE distinct requis ; lot 1 NOT ACCEPTED, lot 2 IN PROGRESS |
+| Statut | DOCUMENTED / CANDIDATE — C1–C4 ACCEPTED IN DEV WITH DOCUMENTED RESERVES ; C5 LIVE PATH IMPLEMENTED, AUTHORIZATION CONTINUITY RESTORED, SDK AUTHENTICATION RESTORED — PRODUCT RECOVERY GAP CONFIRMED ; GO correctif et reprise bornée accordés, non exécutés ; lot 1 NOT ACCEPTED, lot 2 IN PROGRESS |
 | Jalon | R5 — ML5 — Livraison 2 |
 | Autorité | Morris |
 | Main observé | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
-| Candidat produit inspecté | `61976b98be2dfdfb92e9639e2fb10c51caa3276f` (cadrage initial) ; `50247ab226ec7c9eb894cbc2dee89409e6cd251b` (sortie DEV lot 1) ; `c21c54b9efee2844f0a97282f2d9bd151c7e6719` (C1 accepté avec réserves) ; `c18bb350a18596dbc6764b7dc376f02970b393f2` (C2 accepté avec réserves) ; `a33f9d4e70eaff026e951b1bd24c3f79cd1b6df3` (C3 accepté avec réserves) ; `7febd238ac93df115e8bc9ec8ba797626ef174f6` (finalisation C4 / C5 phase 1 revue avec conditions résiduelles) |
+| Candidat produit inspecté | `61976b98be2dfdfb92e9639e2fb10c51caa3276f` (cadrage initial) ; `50247ab226ec7c9eb894cbc2dee89409e6cd251b` (sortie DEV lot 1) ; `c21c54b9efee2844f0a97282f2d9bd151c7e6719` (C1 accepté avec réserves) ; `c18bb350a18596dbc6764b7dc376f02970b393f2` (C2 accepté avec réserves) ; `a33f9d4e70eaff026e951b1bd24c3f79cd1b6df3` (C3 accepté avec réserves) ; `7febd238ac93df115e8bc9ec8ba797626ef174f6` (finalisation C4 / C5 phase 1 revue avec conditions résiduelles) ; `77c2841c2a0e4755cdbdd413a2d8818aa7b18938` (continuité d'autorisation, candidat courant) |
 | Base documentaire initiale | `e2a17b566fd3920ef8b2af75db652bbf3f7e1efe` |
 | Base de consolidation v0.2 | `198dfadbd840b24facaa2e2feb0ead044c520c41` — branche `docs/next-openai-studio-convergence-20261126` |
 | Base de consolidation v0.3 | `58a7a1903f5bc472ef95fb2d84c7db7e59cf82ff` — même branche documentaire |
@@ -26,6 +26,7 @@
 | Base de consolidation v0.12 | `717ea1f10b7aa7187d1badfdde2cd68e70f32e15` — même branche documentaire |
 | Base de consolidation v0.13 | `9d08db3c5f3ab3d3adce1260704816fe88ddcd88` — même branche documentaire |
 | Base de consolidation v0.14 | `f9223c898d2726ac9c218fff4082a24f0005be36` — même branche documentaire |
+| Base de consolidation v0.15 | `e5dbdca36f89b42e51c13647076af041dd817df2` — même branche documentaire |
 | Environnement local | NON OBSERVÉ |
 | Versioning produit | NO RELEASE — STABLE NOT AVAILABLE — NOT ADOPTED |
 
@@ -543,6 +544,8 @@ Le mandat Git de restitution doit être effectivement renseigné et opposable av
 
 Studio conserve ses propres contrôles : décision D6 applicable, identité/version/empreinte, qualification, mode autorisé et effectif, unicité de tentative, périmètre du mandat et limites du workspace relevant de sa frontière d'exécution. Un cwd n'est pas à lui seul un confinement opposable ; les garanties et limites réelles du SDK doivent être qualifiées avant LIVE, sans prétendre administrer l'outil. Les faits Git accessibles restent vérifiés indépendamment par Studio/D9 dans le périmètre applicable, distinctement des droits accordés à Cursor par le Pilote.
 
+**Actualisation v0.15 — décision Morris du 30/11 :** Studio contrôle son mandat et ses propres frontières, pas l'ensemble des droits techniques dont Cursor dispose déjà. Le Pilote conserve la responsabilité des credentials, permissions GitHub et capacités natives Cursor. L'accès à plusieurs dépôts, l'absence de token dédié et l'absence de confinement additionnel Studio ne sont pas, en eux-mêmes, des STOP. Chantiers360 est sacrifiable ; aucune protection de branche supplémentaire exigée pour C5. Le contrat courant reste borné à ce dépôt et à ses opérations autorisées ; les autres dépôts ne sont pas autorisés. Détecter/remonter les écarts observables sans revendiquer une garantie de confinement inexistante. Ne pas généraliser cette acceptation de risque à l'exécution indépendante de code par Studio/D8 ni à un autre périmètre d'effet.
+
 La réserve AtelierFlux relative aux effets Git non conformes au mandat doit être examinée pour déterminer son impact sur cette capacité. Elle ne permet pas de présumer une cause commune entre publication documentaire Studio et réalisation Cursor.
 
 ### 5.8. Critères de sortie
@@ -751,7 +754,7 @@ Morris a validé les 17 maquettes initiales. Référence native : [page 12 — M
 | C2 — Transmission et lancement automatique | Contrat intégral, empreinte transmission, route serveur, mandat dépôt seul, mode et claim : implémentés en SCRIPTED ; accepté DEV avec réserves sur `c18bb350`. | Durabilité/reprise et présentation actuelle à C3 ; schéma restitution précis à C4 ; garde-fous et preuve LIVE à C5. | Critical (appliqué) |
 | C3 — Supervision et contrôle de la tentative | Superviseur, historique, fraîcheur, STOP avant envoi, reprise et 801 ticks SCRIPTED ; accepté DEV avec réserves sur `a33f9d4e`. | STOP différé, observation unknown et rétention résiduelle à corriger avant tout effet C5 ; qualification graphique en RECETTE. | Critical (appliqué) |
 | C4 — Triple restitution et consultation | Trois objets distincts, format figé serveur, lecture Git SCRIPTED, corrélation, reprise et consultation ; candidat `7febd238` après finalisation C4 et phase 1 C5. Accepté DEV avec réserves au titre du GO de poursuite. | Contrôle d'accès sur toutes réponses API et visionneuse du format figé à solder avant LIVE ; qualification graphique en RECETTE. Pas de D8/D9 approfondi ni Nora. | Critical (appliqué) |
-| C5 — Qualification intégrée LIVE/REAL | Phase 1 revue avec conditions résiduelles. Préparation de phase 2 sur bac à sable `mcleland147/chantiers360` choisi par Morris. Mission neuve documentaire minimale proposée, SDK effectif et Git REAL sous mandat borné, supervision et triple récupération consultable. | Préparation et contrôles sans effet ; STOP avant premier effet jusqu'au GO REAL spécifique de Morris, identité et périmètre démontrés. Pas de RECETTE, de promotion ni D8 global. | Critical |
+| C5 — Qualification intégrée LIVE/REAL | Raccordements réels construits ; GO REAL spécifique accordé sur Chantiers360, contrat et tentative gelés ; Oui enregistré après correctif de continuité. Authentification SDK expirée refusée, renouvelée ; tentative AMBIGUOUS sans agent/run observé. | Correctif générique de reprise pré-effet et provenance, GO Morris accordé ; préservation mandat et historique, reprise explicite après réconciliation. Puis preuve réelle nominale et triple restitution. Pas de RECETTE, de promotion ni D8 global. | Critical (appliqué) |
 
 Les profils sont des propositions acceptées pour l'organisation, à requalifier au regard du blast radius réel et à valider selon SFIA v2.6, notamment si C1/C4 touchent l'autorité, la sécurité ou la persistance de manière structurante. Qualification INC / delivery projet à confirmer par cycle. Aucun profil Critical ni GO technique n'est déduit du seul GO documentaire.
 
@@ -775,7 +778,34 @@ C1–C4 : DEV / SCRIPTED, aucun nouvel effet LIVE, aucun test de publication ré
 - Code, tests, preuves et mise à jour des références fonctionnelles/architecturales dans le même cycle ; contrat visuel F2 extrait avant modification UX ; captures/smoke DEV si réalisables, qualification graphique exhaustive en RECETTE selon arbitrage Morris v0.11. Vérifier non-régression des cycles acquis et tenir le suivi ML5 à jour dans le périmètre autorisé.
 - Pour chaque cycle produisant un rapport, appliquer SFIA v2.6 : Review Pack mono-cycle Light/Full proportionné, contenu complet des créations/modifications exploitable, handoff externe required / publish-in-cycle, commit/push FF L3 et relecture distante (§9.3.1). Full privilégié pour les cycles substantiels, à qualifier. Ne pas confondre ce handoff externe avec le Review Handoff produit généré lors d'une réalisation Studio.
 - Publication DEV de revue obligatoire pour chaque cycle de code sous mandat Morris borné : commit/push FF sur branche produit autorisée, vérification distante, build et runtime DEV servis depuis le SHA exact ; pré-check triggers/PR, tests locaux, aucun CI distant volontaire, PR, merge, force-push ou promotion. Handoff externe obligatoire même en cas de STOP (diff local exact si non publié), sauf exception technique documentée. C5 exige en plus un GO LIVE et une destination métier isolée du dépôt de construction.
-- Prochaine action : préparer la phase 2 C5 sur `mcleland147/chantiers360`, choix Morris du 30/11 ; solder les deux raccordements de revue et qualifier le chemin LIVE existant sous garde fermée, contrôles read-only autorisés sur le bac à sable. Gate humain distinct avant tout effet LIVE ; aucun GO lot 3/4, RECETTE, promotion ou adoption. Préserver les 99 exigences ML5, critères CA/T/Q/PF et réserves lot 1.
+- Prochaine action : correctif de reprise pré-effet au §5.17, puis qualification réelle de la même tentative sous GO Morris borné et reprise explicite du Pilote. Aucun GO lot 3/4, RECETTE, promotion ou adoption. Préserver les 99 exigences ML5, critères CA/T/Q/PF et réserves lot 1.
+
+---
+
+### 5.17. Continuité du mandat, refus pré-effet et qualification C5 — v0.15 (30/11)
+
+**Statut :** arbitrages Morris validés en contenu ; correctif de reprise autorisé, non implémenté à ce checkpoint. La conception générale des axes 1–5 et les critères de sortie C5 restent inchangés. Cette section prévaut sur les conditions historiques C5 de v0.14 relatives au confinement, au GO réel et au prochain travail.
+
+**Continuité d'autorisation déjà construite :** un contrat READY applicable sans tentative se prépare ; une tentative PREPARED unique correspondant à la version et à l'empreinte inspectées, sans décision ni effet, permet de reprendre le dialogue existant sans nouvelle préparation. Une fermeture de la consultation reprise ne libère pas la tentative ; la libération d'une préparation nouvelle et le Non explicite restent distincts. Le Oui déclenche côté serveur. Exécution démontrée dans le navigateur par Cursor ; Travail raccordé mais pas démontré sur ce projet synthétique. Candidat `77c2841c`.
+
+**Reprise après refus pré-effet — GO Morris du 30/11, extension d'application de A2.8–A2.10 :**
+
+| Situation | Comportement attendu |
+|---|---|
+| Refus d'authentification/configuration attesté avant création d'agent et avant envoi | Conserver contrat, décision et tentative ; présenter un échec de démarrage et rendre une reprise explicite possible après rétablissement et recontrôle de l'autorité. |
+| Agent créé ou appel send engagé, ACK perdu, crash à une frontière ou effet indéterminé | Conserver l'état incertain et les preuves ; observer/réconcilier la même tentative ; aucun renvoi aveugle. |
+| Run identifié | Reprendre observation/collecte sur ce run ; jamais recréer une réalisation pour compenser. |
+| STOP, mandat révoqué, contrat obsolète, identité ou empreinte divergente | Aucun nouvel engagement ; conserver les faits et remonter le motif. |
+
+Distinguer intention durable, franchissement de la barrière Studio, création effective de l'agent, engagement de send, ACK, run observé et terminal. Un horodatage interne n'est pas une acceptation fournisseur. Conserver les traces historiques (y compris les horodatages et l'échec), la corrélation et le fencing ; toute reprise est conditionnée à une preuve positive et contextualisée de non-effet, une autorisation toujours applicable, une action explicite du Pilote et une réservation atomique. Ni chaîne de message isolée, ni absence d'identifiant ou de commit, ni expiration de lease ne suffisent. Aucun retry automatique, reset SQL, suppression de la décision, second contrat ou seconde tentative. Ne pas ajouter de moteur d'autorité ni de couche de gestion de credentials. Les API natives peuvent servir à vérifier/rétablir l'identité ; la responsabilité du compte reste au Pilote.
+
+**Cas historique C5 :** le diagnostic fournisseur et le store SDK local vide corroborent un refus 401 pendant la sélection du modèle dans `Agent.create` avant création d'agent et avant `agent.send` (SDK 1.4.2). Pas de liste cloud indépendante ; le chemin qualifié est local. Le nouvel état de reprise doit être établi par un mécanisme serveur auditable, corrélé à cette tentative et aux preuves, sans convertir rétroactivement tous les AMBIGUOUS sur la base de leur texte d'erreur. Si une preuve exploitable ou un mécanisme de reprise sûr manque, maintenir UNKNOWN et soumettre le point précis à Morris. Le GO couvre le correctif et une reprise bornée de cette même réalisation, non un deuxième effet métier ni une nouvelle tentative.
+
+**Provenance :** un événement interne STUDIO de persistance du contrat ne doit pas être labellisé SUBSTITUTE simplement parce que le plan est LIVE ; distinguer mode prévu/effectif, fait Studio, frontière SDK et observation fournisseur. Ne pas maquiller une substitution ou un refus en prise en charge réelle.
+
+**Réserve UX exprimée par Morris après inspection réelle :** volet 5 trop dense, mélange critères métier, obligations de restitution et détails machine (schémas JSON, champs, cardinalités, empreintes, limites). À revoir après la preuve nominale, pas dans le correctif de reprise. Proposition ChatGPT à instruire : synthèse orientée Pilote, critères/contrôles/sources pertinents, trois obligations de restitution lisibles, détails techniques consultables à la demande ; conserver l'intégralité du contrat canonique et du payload figé, revoir aussi les redondances et obligations communes. Les captures montrent en outre des libellés historiques de transmission, exclusions annoncées mais non renseignées dans leur rubrique et lisibilité des contenus longs insuffisante. Ne pas rétro-modifier le contrat V1 autorisé, ne pas qualifier cette proposition UX comme design validé ; qualification graphique intégrée en RECETTE.
+
+**Sortie attendue :** reprise et preuve réelle sur la même tentative ; transmission intégrale, run observé, supervision, publication et trois restitutions consultables. Aucun D8 approfondi, avis Nora LIVE ou passage lot 3 automatique. Voir suivi §7.9 pour identités, preuves et chronologie.
 
 ---
 
@@ -1088,7 +1118,7 @@ Les captures runtime sont nécessaires à une qualification UX forte.
 | Continuité des travaux cognitifs | Dépendance directe des lots 1 et 4 |
 | Journal et projections | Non-régression et raccordements utiles à la réalisation |
 | Autorité Git AtelierFlux | Diagnostic et qualification avant réutilisation d'un chemin mutatif concerné |
-| Confinement Cursor | Précondition des effets techniques concernés |
+| Confinement Cursor | Limite réelle à documenter ; pas de couche additionnelle d'administration ni de confinement Cursor imposée par Studio (arbitrage v0.15). Les propres frontières et mandats Studio restent opposables. |
 | Vérification indépendante D8 | Ne pas activer sans garanties suffisantes |
 | WEB LIVE | Réserve conservée ; aucune activation implicite |
 | Dictée et administration | Hors périmètre immédiat de Livraison 2 |
@@ -1197,5 +1227,7 @@ Aucun nouveau GO technique, nouveau dispatch, PR, merge, changement de doctrine,
 **Actualisation v0.13 :** Morris accepte C3 DEV avec les réserves identifiées par la Critical Review ChatGPT, candidat `a33f9d4e`, handoff `b67ca10f`. GO de consolidation des deux documents existants et GO C4 DEV SCRIPTED, publication DEV et handoff externe ; aucun C4 exécuté à cette date, aucun GO C5, LIVE, RECETTE, PR, merge ou adoption. Profil Critical proposé pour C4 (intégrité et frontières de confiance) ; suivi §7.7 prévaut sur les checkpoints antérieurs.
 
 **Actualisation v0.14 :** le GO de poursuite Morris est interprété explicitement par ChatGPT comme acceptation C4 DEV avec réserves et consolidation des deux documents existants, et préparation de C5 phase 2 ; Morris désigne expressément `mcleland147/chantiers360` comme bac à sable. Références produit `7febd238`, handoff `f6c0110a`. Le dépôt est public, main non signalée protégée, rulesets retournés vides, détail protection inaccessible (403), CI sur main/master/develop et PR vers ces branches ; aucun droit effectif Cursor ni confinement démontré. Mission, identité, durée/coût et protections restent à borner au gate réel. Pas de GO LIVE implicite, aucun effet métier autorisé à ce stade. Suivi §7.8 prévaut.
+
+**Actualisation v0.15 :** Morris confirme Chantiers360 sacrifiable, accepte les credentials existants et la frontière d'administration (§5.17), donne GO REAL pour la tentative exacte puis GO correctif de continuité. Après Oui du Pilote, le SDK réel refuse la clé expirée ; authentification rétablie, reprise produit bloquée. GO Morris actuel pour consolidation des deux documents, correctif générique de reprise et poursuite bornée ; aucune reprise effectuée. Les mentions de gate non ouvert et de confinement obligatoire des checkpoints antérieurs sont historiques. Suivi §7.9 prévaut. Aucun GO lot 3, RECETTE, PR, merge ou adoption.
 
 **État : R5 IN PROGRESS — ML5 OPEN — LIVRAISON 2 CONVERGENCE CANDIDATE — NOT ADOPTED.**

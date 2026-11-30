@@ -5,12 +5,12 @@
 | Date du checkpoint | 30 novembre 2026 |
 | Nature | Suivi opérationnel vivant, non normatif, D1 |
 | Périmètre | R5 / ML5 / Livraison 2 — les quatre lots de convergence Exécution / Résultats / Retour Nora |
-| Etat courant | Lot 1 NOT ACCEPTED ; lot 2 IN PROGRESS ; C1–C4 acceptés DEV avec réserves ; C5 phase 1 revue, candidat 7febd238 ; préparation phase 2 autorisée sans effet, bac à sable chantiers360 choisi ; GO LIVE distinct requis ; GO Nora LIVE antérieur consommé |
+| Etat courant | Lot 1 NOT ACCEPTED ; lot 2 IN PROGRESS ; C1–C4 acceptés DEV avec réserves ; C5 candidat 77c2841c, Oui enregistré, SDK authentification rétablie, tentative AMBIGUOUS sans agent/run observé ; GO correctif/reprise bornée accordé, non exécuté ; GO Nora LIVE antérieur consommé |
 | Autorité | Morris décide ; ChatGPT prépare/revoit ; Cursor construit et qualifie |
-| Statut | DOCUMENTED — candidat documentaire non mergé ; C1–C4 ACCEPTED IN DEV WITH DOCUMENTED RESERVES ; C5 phase 1 REVIEWED WITH RESIDUAL GATE CONDITIONS ; C5 LIVE NOT READY |
-| Base documentaire | Conception v0.14 dans le même commit documentaire ; historique v0.13 `f9223c898d2726ac9c218fff4082a24f0005be36` ; historique v0.12 `9d08db3c5f3ab3d3adce1260704816fe88ddcd88` ; historique v0.11 `717ea1f10b7aa7187d1badfdde2cd68e70f32e15` ; historique v0.10 `b65e92d8956981b9981da42e3948c4b19478fb0f` ; historique v0.9 `d83863b9e9c811c101696d4b12bd3fb755f3a059`, v0.8 `90e99438e5a8a2a1bebd66d55c8f4cc0033caf9f`, v0.7 `8f160c10a3dcb8f4f76ed5898792011dd9021c7a`, v0.6 `541c3185de840ac05a1b9392ebc018f9be287875`, v0.5 `04c3f57915ff4feda9bbb6fad58ba0d9b1b7c765` |
+| Statut | DOCUMENTED — candidat documentaire non mergé ; C1–C4 ACCEPTED IN DEV WITH DOCUMENTED RESERVES ; C5 SDK AUTHENTICATION RESTORED — PRODUCT RECOVERY GAP CONFIRMED ; LIVE/REAL intégré non prouvé |
+| Base documentaire | Conception v0.15 dans le même commit documentaire ; historique v0.14 `e5dbdca36f89b42e51c13647076af041dd817df2` ; historique v0.13 `f9223c898d2726ac9c218fff4082a24f0005be36` ; historique v0.12 `9d08db3c5f3ab3d3adce1260704816fe88ddcd88` ; historique v0.11 `717ea1f10b7aa7187d1badfdde2cd68e70f32e15` ; historique v0.10 `b65e92d8956981b9981da42e3948c4b19478fb0f` ; historique v0.9 `d83863b9e9c811c101696d4b12bd3fb755f3a059`, v0.8 `90e99438e5a8a2a1bebd66d55c8f4cc0033caf9f`, v0.7 `8f160c10a3dcb8f4f76ed5898792011dd9021c7a`, v0.6 `541c3185de840ac05a1b9392ebc018f9be287875`, v0.5 `04c3f57915ff4feda9bbb6fad58ba0d9b1b7c765` |
 
-Ce suivi consolide la trajectoire validée, les preuves historiques et l'état courant depuis le premier cycle du lot 1 de Livraison 2. Il ne remplace ni la [conception v0.13](convergence-realisation-gouvernee-et-resultats.md), ni la Roadmap, ni le contrat d'acceptation, ni le registre des 99 exigences ML5. Les travaux antérieurs de Livraison 1 et les cycles historiques ML5 sont des dépendances, pas un périmètre déclaré requalifié ici. Ce document ne constitue pas un prompt Cursor, une nouvelle doctrine ou un GO technique.
+Ce suivi consolide la trajectoire validée, les preuves historiques et l'état courant depuis le premier cycle du lot 1 de Livraison 2. Il ne remplace ni la [conception v0.15](convergence-realisation-gouvernee-et-resultats.md), ni la Roadmap, ni le contrat d'acceptation, ni le registre des 99 exigences ML5. Les travaux antérieurs de Livraison 1 et les cycles historiques ML5 sont des dépendances, pas un périmètre déclaré requalifié ici. Ce document ne constitue pas un prompt Cursor, une nouvelle doctrine ou un GO technique.
 
 ## 1. Lecture immédiate — checkpoint
 
@@ -19,13 +19,13 @@ Ce suivi consolide la trajectoire validée, les preuves historiques et l'état c
 | Lot 1 — Contrat et continuité, cycle 1 | Socle publié et revu ; passage au cycle 2 autorisé | Préserver intégrité, filiation, concurrence et historique |
 | Lot 1 — cycle 2 | Production Nora publiée ; revue favorable avec réserves reportées | Préserver qualification positive et intégrité du contrat |
 | Lot 1 — cycle 3 | UX DEV VALIDATED BY MORRIS ; candidat publié `50247ab2` ; construction terminée avec réserves | Qualification cognitive positive, Q1→Q2 et campagne neuve reportées à qualification intégrée ; pas d'acceptation intégrale |
-| Lot 2 — Exécution et supervision | IN PROGRESS — C1–C4 acceptés DEV avec réserves ; 5 cycles maintenus | C5 phase 1 revue ; phase 2 en préparation, STOP avant GO LIVE spécifique |
+| Lot 2 — Exécution et supervision | IN PROGRESS — C1–C4 acceptés DEV avec réserves ; C5 en qualification réelle | Correctif de reprise pré-effet, réconciliation et reprise explicite de la même tentative sous GO borné ; triple restitution réelle à prouver |
 | Lot 3 — Résultats et preuves | NON ENGAGÉ dans cette convergence ; socle historique partiel | Dossier de résultat, collecte et qualification D8/D9 |
 | Lot 4 — Retour Nora et continuité | NON ENGAGÉ dans cette convergence ; socle historique partiel | Analyse cognitive finale et poursuite contextualisée |
 | Qualification intégrée Livraison 2 | NOT RUN de bout en bout sur la cible | Rejeu métier réel après raccordement des quatre lots |
 | ML5 global / R6 | R5 IN PROGRESS / ML5 OPEN / LIVRAISON 1 NOT ACCEPTED / R6 NOT STARTED | Gates distincts ; NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
 
-**Checkpoint prioritaire :** lire §7.8 (C4, C5 phase 1 et préparation du gate réel), §7.7 (C3), §7.6 (C2), §7.5 (C1) et §6.7 (lot 1). Les checkpoints précédents sont historiques. Le GO Nora LIVE du 30/11 est consommé ; aucun second tour autorisé.
+**Checkpoint prioritaire :** lire §7.9 (C5, incidents réels et GO reprise), §7.8 (C4/C5 phase 1), §7.7 (C3), §7.6 (C2), §7.5 (C1) et §6.7 (lot 1). Les checkpoints précédents sont historiques. Le GO Nora LIVE du 30/11 est consommé ; aucun second tour autorisé.
 
 Le candidat local n'est pas le SHA produit distant. Les statuts « publié », « implémenté », « couverture vérifiée », « comportement prouvé », « accepté » et « ADOPTED » ne sont pas interchangeables.
 
@@ -36,8 +36,9 @@ Le candidat local n'est pas le SHA produit distant. Les statuts « publié », �
 | Dépôt | mcleland147/sfia-workspace |
 | Main et base commune | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
 | Branche produit DEV | `sfia/next-ml5-integrated-delivery-20261123` |
-| HEAD produit distant | `7febd238ac93df115e8bc9ec8ba797626ef174f6` ; tree `0c0a707456bbc576c8f85990ebf57f0efbae5844` |
-| Conception v0.14 | même commit documentaire que le présent suivi (base f9223c89) |
+| HEAD produit distant | `77c2841c2a0e4755cdbdd413a2d8818aa7b18938` ; tree `9074f3e6018c44c8f4a716ac871e935a4c3c31d9` |
+| Conception v0.15 | même commit documentaire que le présent suivi (base e5dbdca3) |
+| Conception v0.14 (historique) | `e5dbdca36f89b42e51c13647076af041dd817df2` |
 | Conception v0.13 (historique) | `f9223c898d2726ac9c218fff4082a24f0005be36` |
 | Conception v0.12 (historique) | `9d08db3c5f3ab3d3adce1260704816fe88ddcd88` |
 | Conception v0.11 (historique) | `717ea1f10b7aa7187d1badfdde2cd68e70f32e15` |
@@ -49,14 +50,15 @@ Le candidat local n'est pas le SHA produit distant. Les statuts « publié », �
 | Handoff C4 initial | `15c37f75eda87a427f8f8f36541be516c0334170` ; blob `9279172717f34da4fb972f719bc83c4b664fee5e` |
 | Handoff C4 finalisation | `8b3936b9543b0992a69f447834e6f2d8ce716595` ; blob `57ab4105799c43b95081da27bbc903e2692eb640` |
 | Handoff C5 phase 1 | `f6c0110ad56f626f836a1dca28acebe4556ae003` ; blob `4038d53d0d29047eb3935a375eb8e4f0563200e2` |
+| Handoff courant — diagnostic authentification | `e370ed15d0e572f20455e1e94b005d98eeeaac99` ; blob `1190b71154efc994bc47d79c6dc27a43e6d29f95` |
 | Worktree rapporté | /Users/morris/Projects/sfia-wt-next-ml5-20261123 ; état réel NON OBSERVÉ par ChatGPT |
 | Etat local | NON OBSERVÉ ; vérifier HEAD, base, staged, untracked et worktree au prochain contrat |
-| DEV servi selon rapport | 127.0.0.1:3100 ; PID 58464 ; build bYMrRReHm7YlYs15MZrgL ; diagnostic boot Cursor/GitHub SCRIPTED ; candidat 7febd238 |
+| DEV servi selon rapport | 127.0.0.1:3100 ; PID 11110 ; build tkoHIOS5mCuJWq9L5AwTu ; candidat 77c2841c ; Cursor LIVE / GitHub REAL / Nora SCRIPTED ; tentative AMBIGUOUS, aucun nouveau dispatch autorisé pendant correction |
 | DB DEV / tests | port 5433, sfia_next_dev / sfia_next_e2e ; schéma 031 |
 | RECETTE | port 3200 / PG 5434 ; PID 68594, commit 61976b98be2d, build jPuqiNPLoh9eKUdBF_ttz rapportés inchangés ; identité effective NON OBSERVÉE par ChatGPT |
 | Versioning | 0.0.0-dev ; NO RELEASE ; STABLE NOT AVAILABLE |
 
-Le serveur DEV utilise les surcharges temporaires `SFIA_CURSOR_EFFECT_MODE=SCRIPTED` et `SFIA_CURSOR_WORKSPACE_ROOT=/tmp/sfia-next-contract-qualification-ws`. Le fichier .env.local contient toujours LIVE et l'ancienne racine absente. Ne pas redémarrer sans les surcharges, ni recréer l'ancienne racine, ni réactiver LIVE implicitement. Vérifier mode effectif, plans persistés et absence de reprise de tentatives LIVE. RECETTE/STABLE protégées. Ne pas confondre le mode de Nora avec le mode d'effet Cursor.
+**Runtime courant rapporté :** DEV est armé en LIVE/REAL pour la seule tentative C5 ; désarmer les nouveaux effets avant correction et tests, conserver les données, puis réarmer exclusivement selon le GO de reprise. Les anciennes surcharges SCRIPTED, ancienne racine et indications .env.local des checkpoints précédents sont historiques ; vérifier la configuration effective, ne pas réveiller les tentatives historiques. RECETTE/STABLE protégées. Ne pas confondre Nora et Cursor.
 
 [Produit C1 au SHA observé](https://github.com/mcleland147/sfia-workspace/tree/c21c54b9efee2844f0a97282f2d9bd151c7e6719/projects/sfia-studio-next) · [Handoff C1](https://github.com/mcleland147/sfia-workspace/blob/11a80de22b620051fca15e5d6ecab68c0947e5b6/sfia-review-handoff/latest-chatgpt-review.md) · [Handoff final lot 1](https://github.com/mcleland147/sfia-workspace/blob/c054dd634da9e391ca5a36c929d788c7a25622c3/sfia-review-handoff/latest-chatgpt-review.md)
 
@@ -307,7 +309,7 @@ Morris valide le découpage en cinq cycles et demande consolidation des deux doc
 | C2 — Transmission et lancement automatique | ACCEPTÉ DEV AVEC RÉSERVES | `c18bb350` ; projection/empreinte exactes SCRIPTED, route serveur, autorité après claim, mandat dépôt seul, mode ; réserves §7.6. Critical. |
 | C3 — Supervision et contrôle de la tentative | ACCEPTÉ DEV AVEC RÉSERVES | `a33f9d4e` ; superviseur, STOP avant engagement, historique/fraîcheur et 801 ticks SCRIPTED ; réserves §7.7. Critical. |
 | C4 — Triple restitution et consultation | ACCEPTÉ DEV AVEC RÉSERVES | `7febd238` ; trois objets, format figé serveur, reprise, accès et corrélation renforcés ; deux raccordements §7.8 obligatoires avant LIVE. Critical. |
-| C5 — Qualification intégrée LIVE/REAL | PHASE 1 REVIEWED WITH RESIDUAL GATE CONDITIONS / PHASE 2 PRÉPARATION SANS EFFET | Bac à sable `mcleland147/chantiers360` choisi ; GO réel distinct, contrôles d'identité et confinement non observés ; Critical. |
+| C5 — Qualification intégrée LIVE/REAL | SDK AUTHENTICATION RESTORED — PRODUCT RECOVERY GAP CONFIRMED | Correctif pré-effet autorisé puis reprise explicite de la même tentative ; preuve intégrée encore absente ; Critical. |
 
 Un seul cycle actif, pas de parallélisation par défaut, revue ChatGPT puis décision Morris avant la suite. Exigences numérotées et matrice de couverture (statut, fichiers/symboles, preuves/tests, réserve/exit) dans chaque rapport ; aucune omission silencieuse, aucun READY si bloquant non traité. Code, UX applicable, tests, documentation propriétaire et preuves dans chaque cycle. Les profils et le routage final sont qualifiés au contrat, pas un GO Critical anticipé. C1–C4 DEV SCRIPTED ; C5 uniquement sous mandat LIVE et publication métier spécifique. Préserver la recette figée, aucune promotion. Pas de nouveau cycle de conception ni de micro-cycle documentaire par défaut.
 
@@ -317,7 +319,7 @@ Un seul cycle actif, pas de parallélisation par défaut, revue ChatGPT puis dé
 
 **Pré-check lot 2 impératif :** lire code réel du candidat final lot 1, notamment dispatch/SDK adapter, contrat canonique et projection, contrôles D6/D7 et workspace, supervision/reconciliation, preuves historiques, as-built, architecture et UX applicable. Confirmer l'écart décrit au §5.3 (envoi de l'instruction seule via agent.send) au SHA réellement courant. Instruire le format concret SDK, sans présumer une API ou fonctionnalité disponible ; vérifier les sources SDK applicables. Qualifier le blast radius (API, persistance, sécurité, autorité, UX, tests), les modes, coûts et frontières. Ne pas réutiliser par inertie l'ancien Studio.
 
-**Gate préalable aux effets LIVE :** sécuriser la divergence possible entre effectProviderMode enregistré et mode résolu par environnement au dispatch ; confinement de la frontière Studio et limites SDK ; environnement Cursor administré par le Pilote (pas de contrôle MCP supplémentaire dans Studio) ; Git limité et diagnostic AtelierFlux ; GO spécifique de Morris pour la qualification Cursor LIVE, lane DEV, fixture isolée et effets bornés. Ne pas réactiver l'ancienne racine ou LIVE automatiquement. La preuve Q1→Q2 du lot 1 ne vaut pas preuve SDK LIVE.
+**Gate préalable aux effets LIVE :** voir §7.9 pour le GO exact et l'arbitrage Morris sur les credentials. Préserver mode effectif, mandat, contrat, empreintes, tentative unique, STOP et isolation ENV-01 ; aucune activation globale ni nouveau run historique. La preuve Q1→Q2 du lot 1 ne vaut pas preuve SDK LIVE. Les anciens critères de confinement Cursor ne sont plus un STOP à eux seuls.
 
 **OUT :** qualification indépendante complète D8, analyse finale Nora, capitalisation transverse (lots 3/4) ; pas de refonte cognitive générale, pas de promotion. Référentiel CA-04 à CA-06, CA-09/10, T-02 à T-06, T-08, Q/PF applicables. Lot à préparer en macro-lot cohérent code/UX/tests/docs ; découpage en cycles uniquement si frontière/risque/gate réel, à proposer après pré-check, pas imposé ici. Entrée en conception autorisée par Morris le 30/11 après sortie UX lot 1 ; GO de préparation ≠ GO de construction ni LIVE.
 
@@ -385,7 +387,7 @@ Un seul cycle actif, pas de parallélisation par défaut, revue ChatGPT puis dé
 
 **Suite unique C4 :** conserver le retour SDK original et son empreinte ; préciser la validation des formats v1 sans mutation historique ; récupérer séparément Review Handoff et productions Git par références immuables et droits applicables, conserver états/versions et éléments partiels, reprise de collecte sans nouvel envoi. Réutiliser les propriétaires historiques de restitution, sans déclencher le pipeline D8/D9/Nora dans la nouvelle collecte ; qualification approfondie lot 3, analyse Nora lot 4. Frames 12.17–12.21. Intégration SCRIPTED C1–C4, publication Git DEV, runtime exact et handoff externe même si STOP. C5 sous revue et GO distinct après préconditions techniques. Ce checkpoint prévaut sur les états précédents.
 
-### 7.8. Checkpoint courant — C4, C5 phase 1, choix du bac à sable et préparation phase 2 (30/11)
+### 7.8. Checkpoint historique — C4, C5 phase 1, choix du bac à sable et préparation phase 2 (30/11)
 
 **Décision Morris :** `chantiers360` est le dépôt dédié de qualification, bac à sable. Son GO de poursuite, en réponse aux trois décisions proposées, est interprété par ChatGPT comme acceptation C4 DEV avec réserves et mandat de consolidation des deux documents déjà utilisés ; préparation de la phase 2 sans effet. Cette interprétation ne vaut ni GO LIVE spécifique, ni autorisation de mutation des paramètres GitHub, ni acceptation C5. Aucun GO lot 3/4, RECETTE, PR, merge ou promotion.
 
@@ -407,6 +409,45 @@ Un seul cycle actif, pas de parallélisation par défaut, revue ChatGPT puis dé
 **Bac à sable observé par ChatGPT :** `mcleland147/chantiers360`, id GitHub 1275908888, public, main `8c398c494dd918272aab5b2653777c6c21d2e76e`. Liste branches : aucune signalée protégée ; rulesets retournés vides ; lecture détail protection main refusée 403 (droits du connecteur, pas identité Cursor). PR existantes à préserver. `.github/workflows/ci.yml` : push main/master/develop et PR vers ces branches ; `docker-publish.yml` : manuel et tags v*.*.*. Aucune mutation bac à sable par ChatGPT. Les contrôles effectifs Cursor restent non observés.
 
 **Mission proposée, non autorisée en LIVE :** document Markdown synthétique minimal, Review Handoff et manifeste, une tentative, branche nouvelle non protégée choisie par Cursor, pas de mutation du code existant ni de main/master/develop, aucun tag/PR/merge/force-push/workflow volontaire. Dépôt public : aucune donnée métier, secret, contenu interne ou identifiant réel non nécessaire ; projet de qualification synthétique. Borne proposée 15 minutes et taille 8 000 caractères (pas une limite SDK), coût à borner avant GO. L'identité Cursor et les paramètres précis restent à confirmer. Préparer, publier le candidat DEV et les preuves, puis STOP humain avant tout effet réel ; le Oui du Pilote sur un contrat neuf reste distinct du GO de qualification. Lot 2 non accepté ; lot 3 après décision distincte.
+
+### 7.9. Checkpoint courant — C5, qualification réelle et reprise après refus SDK (30/11)
+
+**Décisions Morris :** Chantiers360 est sacrifiable (modification/suppression/reconstruction de contenu acceptées), absence de protection de branche non bloquante ; conserver les credentials GitHub existants, sans token fine-grained ni administration/confinement supplémentaire Studio. Accès à plusieurs dépôts inhérent à Cursor, pas un STOP par principe. Le mandat de qualification reste limité au dépôt choisi, à la mission et aux opérations contractuelles ; aucun autre dépôt ni secret. Le Pilote administre son environnement ; Studio gouverne sa demande et ses propres effets. GO REAL explicite pour la tentative ci-dessous, distinct du Oui du Pilote ; GO correctif continuité, puis GO diagnostic sans renvoi ; nouveau GO du 30/11 pour consolidation des deux documents existants et correctif de reprise + tests + publication DEV + reprise explicite bornée sur la même tentative. Aucun GO lot 3/4, RECETTE, PR, merge ou adoption.
+
+| Etape depuis §7.8 | Candidat produit / handoff canonique (SHA abrégés, liens immuables ci-dessous) | Résultat et niveau de preuve |
+|---|---|---|
+| Raccordement chemin LIVE | `abc7b8dc` / `c16f6ca6` | R01 réponses stop/reconcile sécurisées, R02 format figé inspecté ; gate fermé, SDK LIVE raccordé sous garde, 106 tests rapportés avant dernière ligne ; revue relève supervision LIVE, STOP différé, collecte après STOP, provenance et unicité à compléter. |
+| Finalisation raccordements | `e7fb0c3c` / `69d96cb6` | R01–R05 raccordés ; 78 tests / 14 fichiers rapportés sur candidat final ; auth SDK non exercée, scope GitHub accepté ensuite par Morris. ChatGPT : LIVE PATH IMPLEMENTED — OPERATIONAL GATE PENDING. |
+| Préparation exacte | `e7fb0c3c` / `e42d0be2` | Projet synthétique, contrat V1 READY et tentative PREPARED gelée ; gate fermé, aucun Oui/effet ; revue READY FOR BOUNDED REAL GO puis GO Morris. |
+| Activation DEV LIVE | `e7fb0c3c` / `c60604c2` | Runtime LIVE/REAL, aucun effet ; bouton Oui inaccessible pour PREPARED persistée, cause confirmée dans UI et serveur. |
+| Correctif continuité | `77c2841c` / `73e94442` | 11 fichiers +372/−13, diff intégral concordant ; 38 tests ciblés rapportés, 16 diagnostics TS historiques, lint/build OK. Reprise même tentative, dialogue Oui/Non et fermeture sans effet prouvés en Exécution selon Cursor ; Travail raccordé non prouvé navigateur. Revue PASS, GO REAL conservé. |
+| Oui puis refus SDK réel | `77c2841c` / `e370ed15` | Captures Pilote : état à confirmer, DISPATCH_SEND_FAILED / Invalid User API Key, aucun agent/run ou restitution observé. HumanDecision enregistrée, payload persisté. Authentification expirée confirmée par diagnostic ; fournisseur 401 avant création locale d'agent/send selon SDK 1.4.2 et store local vide. Même compte reconnecté, Cursor.me réussi. Tentative AMBIGUOUS, pas de réconciliation de non-effet supportée. |
+| Suite autorisée, non exécutée | conception v0.15 §5.17 | Correctif générique de reprise après refus pré-effet, preuves historiques corrélées, provenance interne, tests, publication DEV et reprise explicite sur même mandat ; STOP si effet incertain ou contrat non applicable. |
+
+**Références immuables :** [raccordements initiaux](https://github.com/mcleland147/sfia-workspace/blob/c16f6ca6dfc02be683efff128b90b3f7bd682b23/sfia-review-handoff/latest-chatgpt-review.md) · [finalisation](https://github.com/mcleland147/sfia-workspace/blob/69d96cb68cc057eaaea5b687c63f162b27f6858f/sfia-review-handoff/latest-chatgpt-review.md) · [préparation](https://github.com/mcleland147/sfia-workspace/blob/e42d0be2e2dbe717e95f0da958cecaac3ffdabad/sfia-review-handoff/latest-chatgpt-review.md) · [blocage Oui](https://github.com/mcleland147/sfia-workspace/blob/c60604c248c35f4a9a02faf8a9074006ae62d493/sfia-review-handoff/latest-chatgpt-review.md) · [correctif Oui](https://github.com/mcleland147/sfia-workspace/blob/73e9444290580ce93b8dd6187cf7ed46ed5cdddc/sfia-review-handoff/latest-chatgpt-review.md) · [diagnostic courant](https://github.com/mcleland147/sfia-workspace/blob/e370ed15d0e572f20455e1e94b005d98eeeaac99/sfia-review-handoff/latest-chatgpt-review.md).
+
+**Identités de reprise (rapport Cursor, non observées en DB par ChatGPT) :**
+
+- Projet `proj_31db2993-dbff-47fb-9f8e-0dc02ac64035` ; contrat `tctr_a2196875-7488-49d6-afb3-479224197300` V1 READY ; empreinte `ec8eb2dc5ad7966dfae66dce4537d482d80289028b879ccd576a70309d389ec0` ; qualification `e5543f404e7b38b3222764829c997d50e66bcefe5354c8d31aff62cf76d31774`.
+- Tentative unique `efx_33074063-69f2-4a12-bbbe-f31074948a46` AMBIGUOUS ; décision `dec_62ec7328-94c9-4122-adc4-4f54a603b99d` applicable, 16:57:00.918Z ; transmission `6fa354f098f68f815daa211cf9ec34256e46823f3b29bbf111539c4efc3a5cac`.
+- Claim génération 1 et sendRequestedAt 16:57:02.255Z ; persistance 16:57:03.527Z ; providerInvokedAt 16:57:03.541Z (barrière interne, non acceptation SDK) ; claim libéré 16:57:04.277Z. Aucun ACK, agentId, runId ni runObservedAt ; terminal unknown.
+- SDK 1.4.2 local, modèle composer-2.5 ; ancienne clé expirée à 05:09 UTC, 401 reproduit par Cursor.me ; renouvellement via Cursor.auth.login même compte et Cursor.me réussi, expiration rapportée 28/02/2027. Aucun appel de réalisation pendant diagnostic ; aucune liste cloud indépendante, store local 0 agent / 0 run / 0 événement. Ni message seul ni absence d'identifiant ne prouvent un non-effet.
+- Dépôt `mcleland147/chantiers360` main `8c398c494dd918272aab5b2653777c6c21d2e76e` ; branche de préparation locale qualification/c5-holding ; mission Markdown synthétique + 3 restitutions, create_branch/commit/push, choix branche et chemins par Cursor, 15 minutes borne d'observation et non plafond financier. Aucune publication métier rapportée ; main vérifié inchangé, pas preuve exhaustive de toutes les refs.
+
+**Git courant observé :** produit `77c2841c2a0e4755cdbdd413a2d8818aa7b18938` tree `9074f3e6018c44c8f4a716ac871e935a4c3c31d9`, main `997897fd7cf914771e7d08e8030dc7123fab7d25`, dernier handoff `e370ed15d0e572f20455e1e94b005d98eeeaac99` blob `1190b71154efc994bc47d79c6dc27a43e6d29f95`, mono-fichier parent `73e94442`. Aucun changement produit depuis 77c2841c, aucune PR ouverte, pas de CI volontaire. DEV rapporté 3100 PID 11110 build tkoHIOS5mCuJWq9L5AwTu, LIVE/REAL ; RECETTE rapportée 3200 PID 68594 source 61976b98, inchangée ; schéma 031 et version 0.0.0-dev. Tests, processus et DB locaux non rejoués/non observés par ChatGPT.
+
+| Réserve / écart | Propriétaire et exit |
+|---|---|
+| Reprise après refus pré-effet | C5 : adaptateur, service, claim/fencing, projection, UI ; mécanisme serveur auditable de non-effet, pas de reset ni nouveau contrat/decision/tentative ; reprise explicite et un seul engagement possible. |
+| Provenance STUDIO — SUBSTITUTE | C5 : distinguer fait interne et frontière effectivement exercée ; ne pas présenter le plan LIVE comme prise en charge. |
+| UX volet 5 et autres constats captures | Après preuve nominale, revue de contenu et présentation (critères utiles, trois restitutions, détails techniques à la demande), exclusions/rubriques et libellés obsolètes, lisibilité ; pas de modification du contrat gelé ; proposition à valider et qualification intégrée RECETTE. |
+| Droits Cursor / confinement | Risque accepté par Morris ; pas de nouveau dispositif ; documenter limites et écarts observables, conserver mandat strict. |
+| Authentification SDK, coût, durée | Auth native restaurée rapportée ; vérifier sans effet avant reprise ; aucune gestion de credentials Studio ni plafond inventé. |
+| ACK perdu, annulation réelle, crash, limites SDK | Non prouvés en réel ; aucun renvoi automatique ; réserves conservées après succès nominal éventuel. |
+| Travail, Figma/runtime global, 16 TS historiques, lot 1 et T07/08/09 | Réserves conservées ; Travail à démontrer ; qualification RECETTE intégrée ; pas de requalification des 99 exigences ML5 par inférence. |
+| Documents propriétaires produit plus anciens | Synchroniser les sections courantes affectées dans le correctif et à la sortie du lot ; ne pas modifier la Roadmap/SEF/décisions hors mandat. |
+
+**Prochaine action :** correctif C5 sur candidat courant, tests isolés, publication DEV et handoff FULL, réconciliation de l'incident puis reprise explicite par le Pilote, sous le GO actuel et mandat inchangé. STOP avant un nouvel engagement si preuve de non-effet insuffisante, STOP déjà posé, autorité divergente ou nouvelle tentative requise. Lot 2 non accepté ; C5 non qualifié de bout en bout ; lot 3 et 4 non engagés.
 
 ## 8. Lot 3 — Résultats, preuves et qualification (à engager après lot 2)
 
@@ -462,7 +503,7 @@ Le résultat technique, la conformité du livrable et l'atteinte de l'objectif m
 
 ## 11. Mode de maintien de ce suivi
 
-A chaque reprise : vérifier les quatre refs, lire SEF, Roadmap main et candidate, décisions applicables, conception v0.11, handoff canonique et code au SHA exact ; corréler candidat local/HEAD/build. Local inaccessible = NON OBSERVÉ. Ajouter un checkpoint factuel (date, lot/cycle, produit/handoff, résultats, niveaux de preuve, réserves/propriétaire/exit, décisions Morris, prochaine action) ; ne pas écraser les preuves historiques. Ne pas multiplier les documents ou cycles de recopie.
+A chaque reprise : vérifier les quatre refs, lire SEF, Roadmap main et candidate, décisions applicables, conception courante, handoff canonique et code au SHA exact ; corréler candidat local/HEAD/build. Local inaccessible = NON OBSERVÉ. Ajouter un checkpoint factuel (date, lot/cycle, produit/handoff, résultats, niveaux de preuve, réserves/propriétaire/exit, décisions Morris, prochaine action) ; ne pas écraser les preuves historiques. Ne pas multiplier les documents ou cycles de recopie.
 
 Pour Cursor : guide de routage Git §4.3.0b + template v2.6 §2.0.H et §5, profil Standard par défaut/Critical justifié ; ENV-01 et product versioning ; Review Pack mono-cycle Light/Full, réinitialisé, créations intégrales et modifications exactes ; handoff required/publish-in-cycle, mono-fichier FF, relecture distante et retour branche. Le rapport d'un STOP doit exposer le delta local exact. L3 handoff n'est pas un push produit. Les GO de publication produit de lot 1 restent bornés à sa branche et à ses conditions, sans PR/CI distante/merge ; lot 2 nécessite un mandat distinct. ChatGPT revoit, Morris décide.
 
@@ -491,4 +532,6 @@ Pour Cursor : guide de routage Git §4.3.0b + template v2.6 §2.0.H et §5, prof
 
 **Consolidation v0.14 — 30/11 :** choix explicite Morris du bac à sable Chantiers360 et GO de poursuite ; interprétation ChatGPT de l'acceptation C4 avec réserves et du mandat documentaire borné aux deux documents existants, base `f9223c89`.
 
-**Prochaine action :** préparation C5 phase 2, sans effet, voir §7.8 ; gate Morris distinct avant tout LIVE, aucune promotion.
+**Consolidation v0.15 — 30/11 :** GO explicite Morris pour consolider les deux documents existants depuis `e5dbdca3` et préparer le correctif de reprise. Mandat documentaire borné à la branche `docs/next-openai-studio-convergence-20261126`, aucun autre fichier, code, main, branche produit, handoff, PR, CI, merge ou promotion.
+
+**Prochaine action :** voir §7.9 et conception v0.15 §5.17 ; correctif de reprise pré-effet puis poursuite bornée de C5, sans nouveau chantier général.
