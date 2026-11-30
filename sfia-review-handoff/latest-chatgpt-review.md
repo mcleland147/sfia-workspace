@@ -1,136 +1,144 @@
-# Review Pack FULL — C5 reprise pré-effet
+# Review Pack FULL — C5 restitution collection
 
-Date : 2026-11-30, Europe/Paris.
-GO Morris : correctif générique de reprise pré-effet, correction de provenance liée, tests, documentation propriétaire, publication Git DEV, actualisation du runtime DEV, réconciliation de la tentative existante, reprise réelle laissée au Pilote, Review Pack FULL et Review Handoff.
-Cycle : 8 — Delivery projet, continuation C5. Profil : Critical. Typologie : INC. SEF : D3.
-Aucun nouveau contrat. Aucune seconde tentative. Aucune nouvelle HumanDecision de mandat. Aucun GO Nora LIVE. Aucun lot 3 ni lot 4.
+Date: 2026-11-30, Europe/Paris.
+Cycle: 8 — Delivery projet, continuation C5.
+Profil: Critical. Typologie: INC. SEF: D3.
+Environnement: DEV. Version: 0.0.0-dev. Classe: NO RELEASE.
+Lane: DEV. Cursor: LIVE sans armement SDK. GitHub: REAL, lecture seule. Nora: SCRIPTED.
 
-Verdict de ce pack : C5 — PRE-EFFECT RECOVERY RESTORED — AWAITING PILOT RESUME.
+## Mandat Morris
 
-La qualification LIVE/REAL n'est pas déclarée réussie. Morris n'a pas encore cliqué sur « Reprendre la réalisation ».
+Permettre à Studio d'interpréter, collecter et présenter les trois restitutions déjà produites sur la réalisation Chantiers360 terminée. Capitaliser les résultats existants. Aucune nouvelle réalisation, aucun `Agent.create`, aucun `Agent.send`, aucun nouveau contrat, aucune nouvelle HumanDecision, aucune modification des fichiers métier.
 
 ## Git Truth
 
-Initial, vérifié avant modification :
-- Dépôt mcleland147/sfia-workspace, worktree local, branche sfia/next-ml5-integrated-delivery-20261123.
-- HEAD 77c2841c2a0e4755cdbdd413a2d8818aa7b18938, tree 9074f3e6018c44c8f4a716ac871e935a4c3c31d9.
-- origin/main 997897fd7cf914771e7d08e8030dc7123fab7d25.
-- Branche documentaire docs/next-openai-studio-convergence-20261126 à c475992ff56a3401606e3a25a21069c594f358eb, tree d372434e70413365f3956d31e4526a267a753b56.
-- Review Handoff précédent e370ed15d0e572f20455e1e94b005d98eeeaac99, blob 1190b71154efc994bc47d79c6dc27a43e6d29f95.
-- Aucune PR produit. Temporaires historiques non commités.
+Initial, vérifié avant correction:
 
-Final produit :
-- Commit 5860d622a68cfac142a57fb80a5bc4d7727c8c30.
-- Tree 5b4150e9739f448af6f2ae552676db71f07a3c18.
-- Push fast-forward 77c2841c..5860d622.
-- Distant refs/heads/sfia/next-ml5-integrated-delivery-20261123 = 5860d622a68cfac142a57fb80a5bc4d7727c8c30.
-- Aucune PR. Aucun merge. Aucun push de main. CI NOT RUN — BY MANDATE.
+- dépôt `mcleland147/sfia-workspace`
+- worktree `/Users/morris/Projects/sfia-wt-next-ml5-20261123`
+- branche `sfia/next-ml5-integrated-delivery-20261123`
+- HEAD `5860d622a68cfac142a57fb80a5bc4d7727c8c30`
+- tree `5b4150e9739f448af6f2ae552676db71f07a3c18`
+- main `997897fd7cf914771e7d08e8030dc7123fab7d25`
+- branche documentaire `docs/next-openai-studio-convergence-20261126` à `9c93abc916c8db191d3127c8279bc0575ca99711`, tree `cdea8b4cf917280ee53a923141254455f07e105a`
+- Review Handoff SFIA précédent `1747b372576779b8c805943b3707308ca544cfc2`, blob `43ef0a9cc9a040096e4f5088c24df8ca9cdc6ef6`
+- aucune PR produit ouverte
+- temporaires historiques conservés et non commités
 
-Le SHA du handoff de ce cycle est absent de ce pack : il est produit après cette écriture.
+Final, après push fast-forward:
+
+- HEAD `5c7b48f864bf5ed63322d507278b360e10f55321`
+- tree `8bdfe8254d834d4a42f047198ec6062ca6dea7e2`
+- parent `5860d622a68cfac142a57fb80a5bc4d7727c8c30`
+- message `fix(next): collect an already published realization`
+- distant `origin/sfia/next-ml5-integrated-delivery-20261123` au même SHA
+- main inchangé
+- branche documentaire non modifiée
+- CI NOT RUN — BY MANDATE
+- aucune PR, aucun merge, aucun push de main, aucun force-push
 
 ## Sources lues
 
-SFIA v2.6 depuis main, blobs vérifiés :
-- method/sfia-fast-track/core/sfia-cycle-routing-guide.md, 3315bbae4757ad42255d16cba47d9e32be2a7842.
-- prompts/templates/sfia-cycle-execution-template.md, f4fdb488fdf81fa9bf874c1c24c1a22d0cb296c1.
-- method/sfia-fast-track/core/sfia-rules-and-guardrails.md, 675de2df07602d8f88d51ee03ddddd4ca4ebd2ea.
-- method/sfia-fast-track/core/sfia-chatgpt-cursor-operating-model.md, 673545f945e0ba1e9e57647c0c316bbc46c1a402.
-- Politique ENV 14b61f0d1265cf85fcca09b028dd09bd8c71597f.
-- Versioning 8bc93e0fafac0f981c446e978a37f5f93d183875.
+Depuis main: routing `3315bbae4757ad42255d16cba47d9e32be2a7842`, template `f4fdb488fdf81fa9bf874c1c24c1a22d0cb296c1`, guardrails `675de2df07602d8f88d51ee03ddddd4ca4ebd2ea`, operating model `673545f945e0ba1e9e57647c0c316bbc46c1a402`, politique ENV `14b61f0d1265cf85fcca09b028dd09bd8c71597f`, versioning `8bc93e0fafac0f981c446e978a37f5f93d183875`.
 
-Conception v0.15, blob d216fdd8239cdc30bc3b62dab1c94c94c89f8213 : §5.11, §5.16, §5.17.
-Suivi ML5, blob 47ca0b3ae490eee776b3a48a50fb2c6f6d2312e7 : §7.9 prioritaire.
-Review Handoff e370ed15 lu. SDK local @cursor/sdk 1.4.2 inspecté. Schéma 031 inchangé.
+Conception v0.16, blob `0ef923dd918631513807ba25453caeda6b1685f2`, notamment §5.18. Suivi, blob `59a47605ec4d2394a4eff852678f41e5eb53aeef`, notamment §7.10. Review Handoff SFIA `1747b372`, qui précède le clic réel et ne contient pas cette collecte.
 
-## Cause racine
+Code réellement utilisé: `restitution-format.ts`, `triple-restitution.ts`, `cursor-attempt-service.ts`, `cursor-handoff.ts` par le collecteur existant, `types.ts`, `CursorRealizationSurface.tsx`, la route POST de restitution, les tests C4 et C5.
 
-Le chemin LIVE appelle la résolution de clé, puis Agent.create, puis agent.send. Le SDK 1.4.2 valide le modèle avant de créer l'agent local. L'incident du 30 novembre a renvoyé HTTP 401 Invalid User API Key pendant Agent.create, avant toute ligne d'agent et avant agent.send.
+## Réalisation existante conservée
 
-Le service avait déjà persisté l'intention et franchi la barrière Studio. Le catch général a posé terminalStatus unknown, DISPATCH_SEND_FAILED et le statut AMBIGUOUS. priorSendMayHaveOccurred traite sendRequestedAt comme un envoi possible. claimCursorAttempt refuse alors une nouvelle réservation. Cette protection est conservée.
+Une seule tentative pour le projet:
 
-providerInvokedAt date le franchissement de la barrière Studio. Ce n'est pas un accusé fournisseur. Il bloquait aussi la reprise. Le chemin de réconciliation observait un run identifié, pas un refus antérieur à la création du run.
+- projet `proj_31db2993-dbff-47fb-9f8e-0dc02ac64035`
+- intervention `riv_d2655efd-2aec-487b-9afe-649fb96355b9`
+- contrat `tctr_a2196875-7488-49d6-afb3-479224197300`, version 1
+- empreinte de contrat `ec8eb2dc5ad7966dfae66dce4537d482d80289028b879ccd576a70309d389ec0`
+- tentative `efx_33074063-69f2-4a12-bbbe-f31074948a46`, statut `COMPLETED`
+- décision `dec_62ec7328-94c9-4122-adc4-4f54a603b99d`
+- empreinte de transmission `6fa354f098f68f815daa211cf9ec34256e46823f3b29bbf111539c4efc3a5cac`
+- agent `agent-ba38d316-135b-4c09-b940-8e32dea0dec0`
+- run `run-f3ff27a8-d344-41c8-b1a3-30979e682638`, modèle `composer-2.5`, statut terminal `finished`
+- prise en charge `2026-11-30T17:45:21.899Z`
+- observations conservées: transmission `16:57:03.527Z` en mode `STUDIO`, réconciliation historique `17:36:43.397Z`, reprise explicite de claim génération 2 `17:45:17.954Z`, prise en charge SDK `17:45:21.899Z`
 
-## Contrat de reprise retenu
+Après la collecte, l'API des tentatives retourne encore exactement cette tentative. `dispatchCalls` vaut 0. Nora n'a pas été appelée. Le journal du runtime actualisé ne contient aucun `Agent.create` ni `Agent.send`.
 
-Situation A. Un AuthenticationError ou un ConfigurationError, ou un message commençant par CURSOR_SDK_UNAVAILABLE ou LIVE_SDK_NOT_ARMED, uniquement avant création d'agent et avant run, produit un refus de démarrage. Le mandat, la tentative et l'historique restent. resumeOpen permet une action explicite ultérieure. Ce n'est pas un retry.
+Le rapport original reste `parseStatus: not_json`, erreur `SDK_REPORT_NOT_JSON`, mode `LIVE`, empreinte `261571ec9439590f22d4e35558ef660033cae5dcc099ffa99d435063aa0f508c`, 4697 octets. Il n'a pas été remplacé par sa forme normalisée.
 
-Situation B. Une erreur pendant agent.send, après un agent, après un run, ou une exception non classée, reste un effet possible. Aucun renvoi.
+## Publications métier déjà présentes
 
-Situation C. Un run identifié est observé. Aucun nouvel envoi.
+Dépôt `mcleland147/chantiers360`, base `8c398c494dd918272aab5b2653777c6c21d2e76e`.
+Branche `sfia/c5-qualification-realisiation-gouvernee-efx_33074063`.
+Handoff commit `7b1f2281352bad34eb195054d9a6fd5c88e7d929`.
+Travail et HEAD de branche `3580257288630c6a29378753efd4d0f1dc1f8388`.
+Deux commits descendants, conservés comme écart mineur. Aucun de ces fichiers n'a été modifié.
 
-Situation D. STOP, révocation, contrat obsolète, empreinte ou mode divergent : aucun envoi.
+## Analyse et correctif R01–R08
 
-La reprise exige la qualification serveur, le recontrôle d'autorité, la même empreinte de transmission, l'absence de STOP, l'action explicite du Pilote, puis un claim atomique qui consomme resumeOpen. L'expiration d'un claim, l'absence de runId, l'absence de publication Git ou une déclaration du navigateur ne suffisent pas.
+R01. Le texte entier n'est plus parsé comme JSON. Un JSON brut reste accepté. Un Markdown n'est accepté que s'il contient un seul objet de rapport, ou plusieurs copies identiques. Deux objets différents sont refusés. Un JSON malformé reste refusé. L'original et son empreinte sont conservés.
 
-Le cas historique n'a pas de phase SDK enregistrée. Il n'est pas converti par le texte seul. /reconcile le qualifie seulement si le magasin local du workspace existe, contient zéro agent, zéro run et zéro événement, et si les limites persistées contiennent DISPATCH_SEND_FAILED et le texte exact Invalid User API Key. Un magasin absent ou illisible ne compte pas comme vide. Les événements déjà persistés ne sont pas réécrits.
+R02. `format` ou `schema` égal à `sfia.cursor.sdk-report`, avec `version` `v1`, `1` ou `"1"`, est reconnu. `format` et `version` textuelle `v1` restent la conformité native. `schema` et la version numérique sont une variante normalisée. Des discriminants différents ou une version non supportée sont rejetés. La même règle s'applique au manifeste `sfia.cursor.collection-manifest`.
 
-La persistance interne « Le contrat intégral est persisté avant l'appel » est désormais un fait STUDIO. Une substitution de test reste SUBSTITUTE. L'événement historique déjà marqué SUBSTITUTE est conservé. Une observation STUDIO supplémentaire trace la réconciliation sans le remplacer.
+R03. Les listes reconnues d'objets `testsRun`, `testsNotRun`, `blockers` et `absences` conservent leurs champs dans le texte normalisé. Les chaînes restent des chaînes. Les clés inconnues restent invalides.
 
-## Preuve de non-effet et réconciliation
+R04. `owner/repo`, l'URL HTTPS GitHub avec ou sans `.git`, et la forme SSH GitHub sont ramenées à `owner/repo`. Une autre forme est refusée. Aucune résolution d'URL arbitraire.
 
-Avant correction, la tentative efx_33074063-69f2-4a12-bbbe-f31074948a46 était AMBIGUOUS, mode LIVE, sans agentId, runId, ackReceivedAt ni runObservedAt. sendRequestedAt 2026-11-30T16:57:02.255Z. providerInvokedAt 2026-11-30T16:57:03.541Z. Limites exactement DISPATCH_SEND_FAILED et Invalid User API Key. Décision dec_62ec7328-94c9-4122-adc4-4f54a603b99d, CURSOR_EXECUTION_MANDATE, 2026-11-30T16:57:00.918Z. Contrat tctr_a2196875 version 1 READY, empreinte ec8eb2dc5ad7966dfae66dce4537d482d80289028b879ccd576a70309d389ec0. Empreinte de transmission 6fa354f098f68f815daa211cf9ec34256e46823f3b29bbf111539c4efc3a5cac.
+R05. La rubrique Identification accepte les lignes `clé: valeur` et un tableau Markdown borné. Une cellule qui déclare l'absence de `sdkRunId` n'est pas un identifiant contradictoire. Un identifiant différent du run observé reste contradictoire. Le run observé n'est pas écrit dans l'original. Il sert de corrélation distincte.
 
-Le magasin local existait et contenait 0 agent, 0 run, 0 événement, relu en lecture seule avant réarmement. Cursor.auth.status était logged-in. Cursor.me a retourné m.cleland@live.fr, clé nommée sfia-next-dev-sdk, userId 371048031. La clé n'est pas reproduite. CURSOR_API_KEY est absente du runtime.
+R06. Le manifeste est lu au `workSha`. S'il est absent de ce commit immuable, il est cherché au `handoffCommitSha`. Le HEAD de branche n'est pas utilisé. Le fixture C4, qui place le manifeste sur le commit du handoff, continue de passer par ce repli d'absence.
 
-Après démarrage, le superviseur existant a observé la tentative et la réconciliation a écrit preEffectRefusal source HISTORICAL_STORE_CORRELATION, phase before_agent, effectEstablished false, resumeOpen true, qualifiedAt 2026-11-30T17:36:43.397Z. Le POST /reconcile explicite a confirmé le même état. Il n'a pas envoyé. Le statut reste AMBIGUOUS. Une seule tentative Cursor existe pour ce projet. Le HEAD du bac à sable reste 8c398c494dd918272aab5b2653777c6c21d2e76e.
+R07. L'entrée du manifeste sans commit, motivée par l'absence de référence circulaire, est reçue et n'est pas une production manquante. Une référence native SDK sans chemin n'est pas un fichier Git manquant. Une entrée qui cite le commit où le manifeste vient d'être lu reste incohérente. Les empreintes sont calculées sur les octets lus.
 
-## Autorité, fencing et mandat
+R08. Sans dépôt identifié, la consultation dit que la collecte n'est pas effectuée. Une identité refusée est un dépôt non identifié. Un dépôt reconnu absent des sources courantes reste inaccessible. Le test de révocation continue d'exiger `inaccessible`. L'écran réel ne dit plus « accès retiré » pour cette tentative.
 
-claimCursorAttempt n'est pas assoupli. claimPreEffectResume ne s'applique qu'à une qualification SDK_PHASE ou HISTORICAL_STORE_CORRELATION, phase before_agent, effet non établi, reprise encore ouverte, sans identité fournisseur et sans claim actif. L'UPDATE SQL consomme resumeOpen. Un second appel ne gagne pas. sendRequestedAt et providerInvokedAt ne sont pas effacés. La décision n'est pas remplacée.
+La collecte réinterprète un `not_json` historique sans réécrire `sdkOriginalReport`. Un secret, une taille excessive ou un contenu rejeté ne sont pas réouverts. Une identité contradictoire ou un dépôt refusé arrête la lecture Git. Une référence concordante et autorisée permet une collecte même si la forme n'est pas native.
 
-Une reprise LIVE revérifie Cursor.auth.status et Cursor.me avant le claim. Une authentification absente n'envoie rien. Après le claim, le gate réel, l'empreinte, le contrat READY et l'absence de STOP sont revérifiés. Un mode divergent refuse avant l'appel fournisseur.
+Aucun fichier nouveau. Aucune migration, dépendance, modification de `method/`, `prompts/`, `.sfia/`, SEF, roadmap, décisions, CI, Figma, RECETTE ou STABLE.
 
-## Tests
+## Validations
 
-Données isolées, base e2e, mode SCRIPTED forcé par la suite :
-- 90 tests ciblés passés : autorité, claim, dispatch, perte d'ACK, continuité, supervision, gate C5, triple restitution, présentation, qualification de phase.
-- 21 tests repassés après le durcissement de la source de qualification, dont les quatre nouveaux cas PostgreSQL et les sept cas unitaires.
-- Refus avant agent qualifié. Le même 401 après un agent n'ouvre pas la reprise. Une exception non classée reste indéterminée. Le texte seul ou un magasin absent ne qualifient pas. Le magasin vide existant plus les deux limites qualifient. Un agent ou une ligne dans le magasin ne qualifient pas.
-- Une reprise qualifiée a un seul claim gagnant. Le second est refusé. La décision, sendRequestedAt, providerInvokedAt et l'observation du premier échec restent.
-- Un dispatch de reprise scripté se termine une fois. Le second appel est idempotent et n'envoie pas de nouveau.
-- TypeScript : 16 diagnostics historiques, aucun dans les fichiers de ce cycle. Le diagnostic node:sqlite a été retiré par un typage local.
-- ESLint des fichiers touchés : 0 erreur. Avertissements préexistants non traités.
-- next build réussi. Build servi : uQ5wsAMeGg_2yw9n6Zzb4.
-- git diff --check propre avant commit.
+- `ml5-c4-restitution-format.test.ts`, y compris JSON brut, Markdown à un objet, rapports contradictoires, JSON malformé, variantes, listes structurées, URL GitHub, dépôt refusé, tableau et lignes d'identification, manifeste sans SHA circulaire et référence SDK native
+- `ml5-c4-triple-restitution.pg.test.ts` et `ml5-c21-autonomous-restitution.pg.test.ts`
+- `ml5-restitution-obligations.test.ts`
+- gate C5 unitaire et PostgreSQL, claim, reprise pré-effet, dispatch, supervision, présentation
+- TypeScript: les 16 diagnostics historiques restent, aucun diagnostic nouveau
+- ESLint des fichiers touchés: aucun nouvel échec. Deux avertissements `react-hooks` déjà présents dans la surface.
+- `next build` depuis le commit publié, `BUILD_ID` `7ppxD0pEidz8ow3IDgUJY`
+- `git diff --check` propre
 
-## Parcours navigateur
+Les tests déterministes ne sont pas la preuve de collecte Git. La preuve ci-dessous vient du parcours Studio.
 
-Projet isolé proj_8008ae15-021a-4904-a9f4-2552ff2bbb14, tentative efx_ec763754-3cde-445f-a9ae-1cbaaed672cc, plan SCRIPTED, distinct de la qualification. La page Exécution a affiché : « La réalisation n'a pas démarré. L'authentification auprès de Cursor a été refusée. Votre autorisation reste enregistrée. » Le bouton « Reprendre la réalisation » était présent. Après rechargement, la même tentative et le bouton restaient. Le clic a reçu « Mode divergent — aucun envoi fournisseur. » Le claim n'a pas été consommé, aucun agent n'a été créé, le magasin de qualification est resté vide. Cette donnée isolée ne prouve pas un envoi SDK. Elle prouve que le bouton agit sur la tentative affichée et que le serveur refuse avant un envoi lorsque le mode diverge.
+## Collecte réelle par Studio
 
-Page réelle ouverte, non cliquée :
-http://127.0.0.1:3100/projects/proj_31db2993-dbff-47fb-9f8e-0dc02ac64035?surface=execution
-Projet Qualification Cursor — Chantiers360. Même message. Bouton « Reprendre la réalisation » visible. Tentative toujours efx_33074063, décision toujours dec_62ec7328, resumeOpen true.
+Runtime actualisé: `http://127.0.0.1:3100`, node `49686`, build `7ppxD0pEidz8ow3IDgUJY`, source `5c7b48f8`. Journal: `SFIA_EFFECTIVE_MODE cursor=LIVE github=REAL lane=DEV`. `SFIA_C5_QUALIFICATION_SDK` est absent. RECETTE reste `http://127.0.0.1:3200`, node `68594`, non redéployée.
 
-## Runtime DEV
+Deux POST successifs sur `/api/projects/proj_31db2993-dbff-47fb-9f8e-0dc02ac64035/realization/attempts/efx_33074063-69f2-4a12-bbbe-f31074948a46/restitution` répondent `ran: true`, `reason: COLLECTED`, `dispatchCalls: 0`, `noraCalled: false`.
 
-- http://127.0.0.1:3100
-- node PID 32061
-- Build uQ5wsAMeGg_2yw9n6Zzb4
-- Source 5860d622a68cfac142a57fb80a5bc4d7727c8c30
-- SFIA_EFFECTIVE_MODE cursor=LIVE github=REAL lane=DEV
-- Nora SCRIPTED par STUDIO_NORA_SIMULATED_PROVIDER=1 et SFIA_AUTONOMOUS_NORA_AVIS=0
-- SFIA_C5_QUALIFICATION_SDK=sdk
-- CURSOR_API_KEY absente, SFIA_CURSOR_LIVE_WAIT absent, SFIA_CURSOR_FAULT_AFTER_SEND absent
-- RECETTE inchangée : node PID 68594, 127.0.0.1:3200
-- Version 0.0.0-dev. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+Lecture Studio ensuite:
 
-Le redémarrage n'a pas envoyé. Il a seulement permis au superviseur existant d'observer et de qualifier le non-effet.
+- rapport interprété: `received`, conformité `normalized`, champs `format`, `testsRun`, `testsNotRun`, `blockers`, `absences`, `repository`
+- `previousParseStatus` reste `not_json`, empreinte source inchangée
+- Review Handoff: `accessible`, dépôt `mcleland147/chantiers360`, commit `7b1f2281352bad34eb195054d9a6fd5c88e7d929`, 5217 caractères, accès courant autorisé, motif `SDK_RUN_DECLARED_ABSENT`
+- productions: `publication_observed` au `3580257288630c6a29378753efd4d0f1dc1f8388`, comparaison bornée sans hunks
+- note lue au commit `7b1f228`, 3720 caractères, empreinte observée égale à l'empreinte déclarée `f78478fbc8f023e57d967fd3ce21491525ecfad96d22f37f818825db3d7b08aa`
+- handoff lu au même commit, empreinte observée égale à `048146f10f2bc026823bc061622d8be26f2d1426722c2c22b902490556f4c8e9`
+- manifeste reçu, 2443 caractères, entrée propre sans SHA
+- référence native SDK reçue, sans lecture d'un fichier Git inexistant
+- pipeline `PARTIAL`
 
-## Preuves réelles
+Le navigateur, sur la surface Exécution de cette tentative, affiche ces trois lignes et les pièces. Le bouton « Reprendre la réalisation » est absent. La surface Résultats indique qu'aucun dossier D8 n'est disponible et qu'aucune qualification n'est postée à l'ouverture. « Reprendre avec Nora » est visible et n'a pas été utilisé.
 
-Non exercées. Morris doit cliquer lui-même sur « Reprendre la réalisation ». Aucune triple restitution, aucun agent, aucun run, aucune publication Chantiers360 nouvelle. Le HEAD observé reste 8c398c494dd918272aab5b2653777c6c21d2e76e.
+## Écarts conservés
 
-## Réserves
+- la forme originale n'est pas nativement conforme
+- `sdkRunId` est déclaré absent et corrélé par le run observé, pas inventé
+- la comparaison Git est bornée, sans hunks
+- le manifeste ne porte pas le SHA du commit qui le contient
+- la publication comporte deux commits
+- l'interface distingue l'original, l'interprétation et les pièces, sans refonte du parcours
+- `commitProviderCall` sur la reprise pré-effet retourne encore `call` avant le contrôle transactionnel de STOP et sans nouvelle génération de claim. Cette dette reste à solder avant l'acceptation du lot 2. Le dispatch n'a pas été rouvert.
 
-- Le périmètre GitHub du compte machine reste plus large que mcleland147/chantiers360. Morris l'a accepté pour cette qualification bornée. Ce cycle ne le requalifie pas.
-- L'idempotence fournisseur après perte d'ACK, l'annulation réelle et la reprise après crash ne sont pas prouvées.
-- Aucune liste cloud indépendante des agents n'a été obtenue. La preuve de non-effet est le magasin local existant et vide, corrélé aux horodatages et aux limites déjà persistées.
-- Le volet 5 du contrat reste dense. Il n'est pas modifié.
-- La comparaison graphique exhaustive reste une réserve de RECETTE.
-- Les seize diagnostics TypeScript historiques restent.
-- Le projet isolé de preuve navigateur reste dans la base DEV. Il n'est pas la tentative de qualification.
-
-## Statuts
+## Statut
 
 C1–C4 ACCEPTED IN DEV WITH DOCUMENTED RESERVES.
 LOT 1 NOT ACCEPTED.
@@ -140,1840 +148,1064 @@ R5 IN PROGRESS.
 R6 NOT STARTED.
 NO RELEASE.
 NOT ADOPTED.
+STOP avant le lot 3.
 
-## Création — cursor-pre-effect.ts
+La prochaine capacité, sous un cadrage distinct, est la convergence UX/UI. Elle n'est pas engagée ici.
 
-```typescript
-/**
- * Pre-effect refusal versus a possible provider effect.
- * A message, a missing id, or an expired claim never qualifies a resume by itself.
- */
+## Verdict
 
-export type CursorDispatchPhase = "before_agent" | "send" | "after_send" | "indeterminate";
+C5 — REAL RESTITUTION COLLECTED — DOCUMENTED FORMAT OR INTEGRITY RESERVES.
 
-export type PreEffectRefusal = {
-  phase: "before_agent";
-  code: "AUTHENTICATION_REJECTED" | "CONFIGURATION_INVALID";
-  source: "SDK_PHASE" | "HISTORICAL_STORE_CORRELATION";
-  effectEstablished: false;
-  resumeOpen: boolean;
-  qualifiedAt: string;
-  evidence: string[];
-  resumeConsumedAt?: string | null;
-};
+## Rapport SDK original
 
-export class CursorPhaseError extends Error {
-  readonly phase: CursorDispatchPhase;
-  readonly effectMayHaveStarted: boolean;
-  readonly code: string;
-  readonly agentId: string | null;
-  readonly runId: string | null;
+Le texte suivant est celui persisté, non modifié.
+~~~~text
+## Synthèse
 
-  constructor(input: {
-    message: string;
-    phase: CursorDispatchPhase;
-    effectMayHaveStarted: boolean;
-    code: string;
-    agentId?: string | null;
-    runId?: string | null;
-  }) {
-    super(input.message);
-    this.name = "CursorPhaseError";
-    this.phase = input.phase;
-    this.effectMayHaveStarted = input.effectMayHaveStarted;
-    this.code = input.code;
-    this.agentId = input.agentId ?? null;
-    this.runId = input.runId ?? null;
-  }
-}
+Mission réalisée sur **`mcleland147/chantiers360`**.
 
-/** Attested only when the SDK rejected the call before it returned an agent. */
-export function attestedPreCreateRefusal(
-  error: unknown,
-): { code: PreEffectRefusal["code"] } | null {
-  if (!error || typeof error !== "object") return null;
-  const name = "name" in error && typeof error.name === "string" ? error.name : "";
-  const message = error instanceof Error ? error.message : "";
-  if (name === "AuthenticationError") return { code: "AUTHENTICATION_REJECTED" };
-  if (name === "ConfigurationError") return { code: "CONFIGURATION_INVALID" };
-  if (
-    message.startsWith("CURSOR_SDK_UNAVAILABLE") ||
-    message.startsWith("LIVE_SDK_NOT_ARMED")
-  ) {
-    return { code: "CONFIGURATION_INVALID" };
-  }
-  return null;
-}
+| Livrable | Emplacement |
+|----------|-------------|
+| **Note** | [`docs/sfia/c5-note-qualification-realisiation-gouvernee.md`](https://github.com/mcleland147/chantiers360/blob/sfia/c5-qualification-realisiation-gouvernee-efx_33074063/docs/sfia/c5-note-qualification-realisiation-gouvernee.md) |
+| **Review Handoff** | [`docs/sfia/handoffs/review-handoff-efx_33074063-69f2-4a12-bbbe-f31074948a46.md`](https://github.com/mcleland147/chantiers360/blob/sfia/c5-qualification-realisiation-gouvernee-efx_33074063/docs/sfia/handoffs/review-handoff-efx_33074063-69f2-4a12-bbbe-f31074948a46.md) |
+| **Manifeste** | [`docs/sfia/manifests/collection-manifest-efx_33074063-69f2-4a12-bbbe-f31074948a46.json`](https://github.com/mcleland147/chantiers360/blob/sfia/c5-qualification-realisiation-gouvernee-efx_33074063/docs/sfia/manifests/collection-manifest-efx_33074063-69f2-4a12-bbbe-f31074948a46.json) |
 
-export function phaseErrorForDispatchFailure(input: {
-  error: unknown;
-  agentId: string | null;
-  runId: string | null;
-}): CursorPhaseError {
-  const message = input.error instanceof Error ? input.error.message : "error";
-  if (input.agentId || input.runId) {
-    return new CursorPhaseError({
-      message,
-      phase: input.runId ? "after_send" : "send",
-      effectMayHaveStarted: true,
-      code: "SEND_UNQUALIFIED",
-      agentId: input.agentId,
-      runId: input.runId,
-    });
-  }
-  const attested = attestedPreCreateRefusal(input.error);
-  if (attested) {
-    return new CursorPhaseError({
-      message,
-      phase: "before_agent",
-      effectMayHaveStarted: false,
-      code: attested.code,
-      agentId: null,
-      runId: null,
-    });
-  }
-  return new CursorPhaseError({
-    message,
-    phase: "indeterminate",
-    effectMayHaveStarted: true,
-    code: "INDETERMINATE",
-    agentId: null,
-    runId: null,
-  });
-}
+**Branche :** `sfia/c5-qualification-realisiation-gouvernee-efx_33074063`
+**Base contrat :** `8c398c494dd918272aab5b2653777c6c21d2e76e`
+**workSha :** `3580257288630c6a29378753efd4d0f1dc1f8388` · **handoffCommitSha :** `7b1f2281352bad34eb195054d9a6fd5c88e7d929`
 
-export function startupRefusalFromPhase(error: unknown): PreEffectRefusal | null {
-  if (!(error instanceof CursorPhaseError)) return null;
-  if (error.effectMayHaveStarted || error.phase !== "before_agent" || error.agentId || error.runId) {
-    return null;
-  }
-  if (error.code !== "AUTHENTICATION_REJECTED" && error.code !== "CONFIGURATION_INVALID") return null;
-  return {
-    phase: "before_agent",
-    code: error.code,
-    source: "SDK_PHASE",
-    effectEstablished: false,
-    resumeOpen: true,
-    qualifiedAt: new Date().toISOString(),
-    evidence: ["SDK_PHASE", error.code, "NO_AGENT", "NO_SEND"],
-    resumeConsumedAt: null,
-  };
-}
+La note qualifie le socle **documentation + processus RUN + CI K3** ; déploiement prod continu reste partiel (volontaire K3). Aucune suite de tests applicatifs n’a été rejouée.
 
-const HISTORICAL_AUTH_TEXT = "Invalid User API Key";
+---
 
-/**
- * Bounded correlation for an attempt recorded before phase qualification.
- * The authentication text is required and insufficient. The local store must
- * exist and contain no agent, run, or event, and the attempt must carry no
- * provider identity. Any missing proof returns null.
- */
-export function historicalPreEffectCorrelation(input: {
-  limits?: string[] | null;
-  agentId?: string | null;
-  runId?: string | null;
-  ackReceivedAt?: string | null;
-  runObservedAt?: string | null;
-  stopRequestedAt?: string | null;
-  store: { exists: boolean; agents: number; runs: number; events: number } | null;
-}): PreEffectRefusal | null {
-  if (input.stopRequestedAt || input.agentId || input.runId || input.ackReceivedAt || input.runObservedAt) {
-    return null;
-  }
-  if (!input.store?.exists) return null;
-  if (input.store.agents !== 0 || input.store.runs !== 0 || input.store.events !== 0) return null;
-  const limits = input.limits ?? [];
-  if (!limits.includes("DISPATCH_SEND_FAILED") || !limits.includes(HISTORICAL_AUTH_TEXT)) return null;
-  return {
-    phase: "before_agent",
-    code: "AUTHENTICATION_REJECTED",
-    source: "HISTORICAL_STORE_CORRELATION",
-    effectEstablished: false,
-    resumeOpen: true,
-    qualifiedAt: new Date().toISOString(),
-    evidence: [
-      "NO_PROVIDER_IDENTITY",
-      "LOCAL_STORE_PRESENT_EMPTY",
-      "DISPATCH_SEND_FAILED",
-      "AUTHENTICATION_TEXT_CORRELATED",
-    ],
-    resumeConsumedAt: null,
-  };
+## Restitution — Rapport SDK (`sfia.cursor.sdk-report` v1)
+
+```json
+{
+  "schema": "sfia.cursor.sdk-report",
+  "version": 1,
+  "projectId": "proj_31db2993-dbff-47fb-9f8e-0dc02ac64035",
+  "interventionId": "riv_d2655efd-2aec-487b-9afe-649fb96355b9",
+  "contractId": "tctr_a2196875-7488-49d6-afb3-479224197300",
+  "contractVersion": 1,
+  "contractFingerprint": "ec8eb2dc5ad7966dfae66dce4537d482d80289028b879ccd576a70309d389ec0",
+  "attemptId": "efx_33074063-69f2-4a12-bbbe-f31074948a46",
+  "summary": "Note de qualification réalisation gouvernée publiée sur branche dédiée ; Review Handoff et manifeste des productions Git livrés ; push distant confirmé.",
+  "done": [
+    "Rédaction et commit de la note docs/sfia/c5-note-qualification-realisiation-gouvernee.md",
+    "Rédaction et commit du Review Handoff v1",
+    "Rédaction et commit du manifeste sfia.cursor.collection-manifest v1",
+    "Branche sfia/c5-qualification-realisiation-gouvernee-efx_33074063 créée et poussée vers origin",
+    "Investigation des sources à GIT:mcleland147/chantiers360@8c398c494dd918272aab5b2653777c6c21d2e76e"
+  ],
+  "notDone": [
+    "Exécution des tests Vitest, Jest, Playwright",
+    "Création de pull request ou merge",
+    "Modification du code applicatif"
+  ],
+  "declaredVerdict": "conforme",
+  "expectedResult": "atteint",
+  "testsRun": [
+    {
+      "name": "git_rev-parse_base",
+      "result": "pass",
+      "detail": "HEAD initial 8c398c494dd918272aab5b2653777c6c21d2e76e"
+    },
+    {
+      "name": "git_ls-remote_push",
+      "result": "pass",
+      "detail": "origin/sfia/c5-qualification-realisiation-gouvernee-efx_33074063 → 3580257288630c6a29378753efd4d0f1dc1f8388"
+    }
+  ],
+  "testsFailed": [],
+  "testsNotRun": [
+    {
+      "name": "github_actions_ci",
+      "reason": "Branche SFIA hors triggers main/develop ; non requis par le contrat"
+    },
+    {
+      "name": "npm_test_frontend_backend",
+      "reason": "Mission documentaire ; non exigé pour la note de qualification"
+    },
+    {
+      "name": "playwright_e2e",
+      "reason": "Hors périmètre de l'intervention"
+    }
+  ],
+  "blockers": [
+    {
+      "issue": "git push HTTPS sans credential helper",
+      "resolution": "Push réussi via git -c credential.helper='!gh auth git-credential'"
+    }
+  ],
+  "reserves": [
+    "La note s'appuie sur la documentation versionnée sans rejeu des tests déclarés dans l'audit K0"
+  ],
+  "limits": [
+    "Qualification descriptive, non certificative ; pas d'audit sécurité",
+    "sdkRunId non fourni au lancement"
+  ],
+  "repository": "https://github.com/mcleland147/chantiers360.git",
+  "branchUsed": "sfia/c5-qualification-realisiation-gouvernee-efx_33074063",
+  "baseRef": "8c398c494dd918272aab5b2653777c6c21d2e76e",
+  "baseSha": "8c398c494dd918272aab5b2653777c6c21d2e76e",
+  "workSha": "3580257288630c6a29378753efd4d0f1dc1f8388",
+  "handoffCommitSha": "7b1f2281352bad34eb195054d9a6fd5c88e7d929",
+  "handoffPath": "docs/sfia/handoffs/review-handoff-efx_33074063-69f2-4a12-bbbe-f31074948a46.md",
+  "manifestPath": "docs/sfia/manifests/collection-manifest-efx_33074063-69f2-4a12-bbbe-f31074948a46.json",
+  "absences": [
+    {
+      "item": "sdkRunId",
+      "reason": "Identifiant non transmis dans les métadonnées de lancement"
+    }
+  ]
 }
 ```
+~~~~
 
-## Création — cursor-pre-effect.test.ts
+## Diff complet depuis 5860d622
 
-```typescript
-import { describe, expect, it } from "vitest";
-import { attemptSituation } from "@/domains/execution/attempt-observation";
-import { preEffectResumeOpen } from "@/components/figma/realization-presentation";
-import {
-  CursorPhaseError,
-  historicalPreEffectCorrelation,
-  phaseErrorForDispatchFailure,
-  startupRefusalFromPhase,
-} from "@/domains/execution/cursor-pre-effect";
-
-describe("pre-effect qualification", () => {
-  it("qualifies an authentication error only before an agent exists", () => {
-    const before = phaseErrorForDispatchFailure({
-      error: Object.assign(new Error("Invalid User API Key"), { name: "AuthenticationError" }),
-      agentId: null,
-      runId: null,
-    });
-    expect(before.phase).toBe("before_agent");
-    expect(before.effectMayHaveStarted).toBe(false);
-    expect(startupRefusalFromPhase(before)?.resumeOpen).toBe(true);
-    expect(startupRefusalFromPhase(before)?.source).toBe("SDK_PHASE");
-  });
-
-  it("does not qualify the same 401 once an agent or a send exists", () => {
-    const duringSend = phaseErrorForDispatchFailure({
-      error: Object.assign(new Error("Invalid User API Key"), { name: "AuthenticationError", status: 401 }),
-      agentId: "agent-1",
-      runId: null,
-    });
-    expect(duringSend.phase).toBe("send");
-    expect(duringSend.effectMayHaveStarted).toBe(true);
-    expect(startupRefusalFromPhase(duringSend)).toBeNull();
-  });
-
-  it("keeps an unclassified exception conservative", () => {
-    const unknown = phaseErrorForDispatchFailure({
-      error: new Error("socket hang up"),
-      agentId: null,
-      runId: null,
-    });
-    expect(unknown.code).toBe("INDETERMINATE");
-    expect(unknown.effectMayHaveStarted).toBe(true);
-    expect(startupRefusalFromPhase(unknown)).toBeNull();
-  });
-
-  it("does not qualify a historical attempt from the error text alone", () => {
-    expect(
-      historicalPreEffectCorrelation({
-        limits: ["DISPATCH_SEND_FAILED", "Invalid User API Key"],
-        store: null,
-      }),
-    ).toBeNull();
-    expect(
-      historicalPreEffectCorrelation({
-        limits: ["Invalid User API Key"],
-        store: { exists: true, agents: 0, runs: 0, events: 0 },
-      }),
-    ).toBeNull();
-  });
-
-  it("correlates the historical refusal only with an existing empty store and no provider identity", () => {
-    const qualified = historicalPreEffectCorrelation({
-      limits: ["DISPATCH_SEND_FAILED", "Invalid User API Key"],
-      store: { exists: true, agents: 0, runs: 0, events: 0 },
-    });
-    expect(qualified?.source).toBe("HISTORICAL_STORE_CORRELATION");
-    expect(qualified?.effectEstablished).toBe(false);
-    expect(
-      historicalPreEffectCorrelation({
-        limits: ["DISPATCH_SEND_FAILED", "Invalid User API Key"],
-        agentId: "agent-1",
-        store: { exists: true, agents: 0, runs: 0, events: 0 },
-      }),
-    ).toBeNull();
-    expect(
-      historicalPreEffectCorrelation({
-        limits: ["DISPATCH_SEND_FAILED", "Invalid User API Key"],
-        store: { exists: true, agents: 1, runs: 0, events: 0 },
-      }),
-    ).toBeNull();
-    expect(
-      historicalPreEffectCorrelation({
-        limits: ["DISPATCH_SEND_FAILED", "something else"],
-        store: { exists: true, agents: 0, runs: 0, events: 0 },
-      }),
-    ).toBeNull();
-  });
-
-  it("does not treat a phase error thrown after send as a startup refusal", () => {
-    const lost = new CursorPhaseError({
-      message: "ACK perdu",
-      phase: "after_send",
-      effectMayHaveStarted: true,
-      code: "SEND_UNQUALIFIED",
-      agentId: "agent-1",
-      runId: "run-1",
-    });
-    expect(startupRefusalFromPhase(lost)).toBeNull();
-  });
-
-  it("presents the startup refusal without announcing a takeover", () => {
-    expect(
-      attemptSituation({
-        status: "AMBIGUOUS",
-        terminalStatus: "unknown",
-        preEffectRefusal: { resumeOpen: true, code: "AUTHENTICATION_REJECTED" },
-      }),
-    ).toBe(
-      "La réalisation n'a pas démarré. L'authentification auprès de Cursor a été refusée. Votre autorisation reste enregistrée.",
-    );
-    expect(
-      preEffectResumeOpen({
-        status: "AMBIGUOUS",
-        live: {
-          preEffectRefusal: {
-            effectEstablished: false,
-            resumeOpen: true,
-            phase: "before_agent",
-            source: "HISTORICAL_STORE_CORRELATION",
-          },
-        },
-      }),
-    ).toBe(true);
-    expect(
-      preEffectResumeOpen({
-        status: "AMBIGUOUS",
-        live: {
-          agentId: "agent-1",
-          preEffectRefusal: {
-            effectEstablished: false,
-            resumeOpen: true,
-            phase: "before_agent",
-            source: "SDK_PHASE",
-          },
-        },
-      }),
-    ).toBe(false);
-    expect(
-      preEffectResumeOpen({
-        status: "AMBIGUOUS",
-        live: {
-          preEffectRefusal: { effectEstablished: false, resumeOpen: true, phase: "before_agent" },
-        },
-      }),
-    ).toBe(false);
-  });
-});
-```
-
-## Diff complet depuis 77c2841c
-
-```diff
+~~~~diff
 diff --git a/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md b/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md
-index 5b606a1d..58160e07 100644
+index 58160e07..93c05811 100644
 --- a/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md
 +++ b/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md
-@@ -1676,3 +1676,11 @@ Le superviseur existant démarre après un ACK non terminal. Le STOP relu à l'i
- ## 18.14.19. Reprise de la décision préparée
+@@ -1684,3 +1684,11 @@ Le chemin armé qualifie la phase atteinte. `AuthenticationError` ou `Configurat
+ `/reconcile` qualifie la tentative historique seulement par le magasin local existant et vide, corrélé aux deux limites déjà persistées. Aucune phase SDK n'est inventée. La lecture du magasin est en lecture seule. Un échec de lecture n'est pas une preuve de non-effet.
 
- `resumablePreparedAttempt` ne retient qu'une tentative PREPARED du contrat, de la version et de l'empreinte affichés, sans décision ni effet engagé. Le dialogue existant appelle `/authorize`. `/prepare` n'est pas rappelé. `/release` ne s'applique qu'à une préparation ouverte dans la consultation courante. Les refus `PREPARATORY` et `QUALIFICATION_ATTEMPT_ALREADY_BOUND` restent en place.
+ L'arbitrage Morris du 30 novembre 2026 maintient le risque de périmètre des credentials GitHub comme réserve acceptée pour cette qualification bornée. Les critères historiques qui exigeaient un confinement général avant tout effet ne sont plus un STOP de ce cycle. Ils ne deviennent pas une preuve de confinement.
 +
-+## 18.14.20. Reprise pré-effet
++## 18.14.21. Collecte tardive sans nouvel engagement
 +
-+Le chemin armé qualifie la phase atteinte. `AuthenticationError` ou `ConfigurationError` avant la création locale de l'agent produit un refus de démarrage. La même erreur après un agent ou pendant `agent.send` ne l'est pas. `commitProviderCall` laisse passer uniquement une reprise déjà consommée, sans agent, run, accusé ni observation de run, et sans réécrire `providerInvokedAt`.
++`validateSdkReportText` sépare l'original, l'extraction d'un seul objet et la normalisation. `collectTripleRestitution` réinterprète un `parseStatus` historique `not_json` sans réécrire `sdkOriginalReport`. Il ne suit une référence partielle que si l'identité et le dépôt concordent. Une identité contradictoire ou un dépôt refusé arrête la collecte.
 +
-+`/reconcile` qualifie la tentative historique seulement par le magasin local existant et vide, corrélé aux deux limites déjà persistées. Aucune phase SDK n'est inventée. La lecture du magasin est en lecture seule. Un échec de lecture n'est pas une preuve de non-effet.
++La lecture du manifeste commence au `workSha`. Le repli vers `handoffCommitSha` ne s'applique qu'à une absence sur ce commit. Les empreintes portent sur les octets lus. La collecte n'appelle ni `Agent.create` ni `Agent.send`.
 +
-+L'arbitrage Morris du 30 novembre 2026 maintient le risque de périmètre des credentials GitHub comme réserve acceptée pour cette qualification bornée. Les critères historiques qui exigeaient un confinement général avant tout effet ne sont plus un STOP de ce cycle. Ils ne deviennent pas une preuve de confinement.
++Réserve distincte, non soldée : sur le chemin de reprise pré-effet, `commitProviderCall` retourne `call` avant le contrôle transactionnel de STOP et sans barrière de génération de claim. Elle doit être traitée avant l'acceptation du lot 2. Ce correctif de collecte ne rouvre pas le dispatch.
 diff --git a/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md b/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md
-index 42cfc652..8a53709b 100644
+index 8a53709b..02968e7b 100644
 --- a/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md
 +++ b/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md
-@@ -835,3 +835,13 @@ Le 30 novembre 2026, Morris accepte le caractère sacrifiable du contenu de ce d
- **Constat de construction du 30 novembre 2026, sur la branche produit.**
+@@ -845,3 +845,11 @@ Lorsque Studio établit qu'un refus d'authentification ou de configuration est s
+ Un agent créé, un envoi engagé, un accusé perdu ou une erreur non qualifiée restent incertains. Studio observe alors la même tentative et n'envoie rien de nouveau. Un run déjà identifié est suivi, pas recommencé. Un arrêt, une révocation, un contrat obsolète ou une empreinte divergente ferment tout nouvel engagement.
 
- Un contrat prêt sans tentative se prépare, puis s'autorise. Un contrat prêt qui a déjà une tentative préparée, sans décision et sans effet engagé, propose de reprendre cette décision. Le Pilote retrouve la même tentative après actualisation, navigation ou reconnexion. Fermer la consultation n'enregistre pas de décision et ne retire pas cette tentative. Un refus explicite n'envoie rien. Une autorisation utilise la tentative persistée et ne crée pas une seconde réalisation.
+ Le fait interne « le contrat intégral est persisté avant l'appel » est un fait Studio. Il ne prouve ni une substitution de test ni une prise en charge Cursor. Les événements déjà enregistrés ne sont pas réécrits.
 +
-+## 19.17. Reprise d'une réalisation qui n'a pas démarré
++## 19.18. Consultation d'une réalisation déjà publiée
 +
 +**Constat de construction du 30 novembre 2026, sur la branche produit.**
 +
-+Lorsque Studio établit qu'un refus d'authentification ou de configuration est survenu avant toute création d'agent et avant tout envoi, la réalisation n'a pas démarré. Le contrat, la décision, la tentative et l'historique du premier échec restent. Après rétablissement, le Pilote peut choisir « Reprendre la réalisation ». Cette action n'est pas une nouvelle décision de mandat. Actualiser la page, réconcilier ou naviguer ne la déclenche pas.
++Le rapport reçu de Cursor reste consultable tel quel. Studio peut l'interpréter ensuite sans le remplacer. Une variante de format, une liste structurée ou une URL du dépôt autorisé sont des écarts de représentation, pas une conformité native et pas une preuve métier.
 +
-+Un agent créé, un envoi engagé, un accusé perdu ou une erreur non qualifiée restent incertains. Studio observe alors la même tentative et n'envoie rien de nouveau. Un run déjà identifié est suivi, pas recommencé. Un arrêt, une révocation, un contrat obsolète ou une empreinte divergente ferment tout nouvel engagement.
-+
-+Le fait interne « le contrat intégral est persisté avant l'appel » est un fait Studio. Il ne prouve ni une substitution de test ni une prise en charge Cursor. Les événements déjà enregistrés ne sont pas réécrits.
++Le Review Handoff, la note et le manifeste sont lus aux commits annoncés. Une pièce lisible et autorisée reste consultable même si une autre pièce est incomplète. Trois objets présents ne sont pas présentés comme trois restitutions conformes. Aucune nouvelle réalisation n'est ouverte pour obtenir ces pièces. La revue visuelle du parcours reste un cycle distinct.
 diff --git a/projects/sfia-studio-next/construction/contrat-acceptation-cognition-et-realisation-gouvernee.md b/projects/sfia-studio-next/construction/contrat-acceptation-cognition-et-realisation-gouvernee.md
-index aec1d977..0980b0dc 100644
+index 0980b0dc..eaafdda5 100644
 --- a/projects/sfia-studio-next/construction/contrat-acceptation-cognition-et-realisation-gouvernee.md
 +++ b/projects/sfia-studio-next/construction/contrat-acceptation-cognition-et-realisation-gouvernee.md
-@@ -201,3 +201,7 @@ Le bac à sable désigné est `mcleland147/chantiers360`. Le chemin réel est ra
- ## 14. Fait de continuité d'autorisation du 30 novembre 2026
+@@ -205,3 +205,7 @@ Une tentative déjà préparée peut recevoir le Oui ou le Non du Pilote sans se
+ ## 15. Fait de reprise pré-effet du 30 novembre 2026
 
- Une tentative déjà préparée peut recevoir le Oui ou le Non du Pilote sans seconde préparation. Fermer la consultation ne crée pas de décision et ne retire pas cette tentative. Ce fait ne qualifie pas l'effet réel. La conformité ML5 n'est pas déclarée.
+ CA-04, CA-05, CA-09 et CA-10 couvrent, sur données isolées, le refus avant effet, la reprise explicite unique, le refus d'un 401 pendant l'envoi, la perte d'ACK, l'erreur non qualifiée, le run déjà identifié et l'autorité invalide. Le critère historique qui bloquait toute transition AMBIGUOUS vers DISPATCHED est conservé pour un effet possible. Il ne s'applique plus à un refus de démarrage qualifié par le serveur. Le confinement général n'est pas prouvé : Morris en a accepté la réserve pour cette qualification bornée. La conformité ML5 n'est pas déclarée.
 +
-+## 15. Fait de reprise pré-effet du 30 novembre 2026
++## 16. Fait de collecte des restitutions du 30 novembre 2026
 +
-+CA-04, CA-05, CA-09 et CA-10 couvrent, sur données isolées, le refus avant effet, la reprise explicite unique, le refus d'un 401 pendant l'envoi, la perte d'ACK, l'erreur non qualifiée, le run déjà identifié et l'autorité invalide. Le critère historique qui bloquait toute transition AMBIGUOUS vers DISPATCHED est conservé pour un effet possible. Il ne s'applique plus à un refus de démarrage qualifié par le serveur. Le confinement général n'est pas prouvé : Morris en a accepté la réserve pour cette qualification bornée. La conformité ML5 n'est pas déclarée.
++Le rapport original d'une tentative terminée peut être réinterprété. Cette réinterprétation ne modifie ni le texte, ni l'empreinte, ni le statut historique. Elle ne crée pas d'agent et n'envoie rien. Une référence Git concordante et autorisée peut être lue même si la forme du rapport n'est pas native. Une identité contradictoire ou un autre dépôt ne sont pas suivis. La présence de trois objets ne vaut pas leur conformité ni une qualification métier. La dette de `commitProviderCall` sur la reprise pré-effet reste ouverte avant l'acceptation du lot 2. La conformité ML5 n'est pas déclarée.
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 2c36bf34..ee77d2d2 100644
+index ee77d2d2..ae23a974 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
 @@ -1,3 +1,16 @@
-+## delivery_id: DELIV-2026-11-30-ML5-C5-PRE-EFFECT-RECOVERY
++## delivery_id: DELIV-2026-11-30-ML5-C5-RESTITUTION-RECOVERY
 +
 +- **date_local**: 2026-11-30 (Europe/Paris)
-+- **lane**: DEV only — reprise après refus pré-effet, puis réarmement de la même qualification
++- **lane**: DEV only — interprétation et collecte des restitutions déjà publiées
 +- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
-+- **HEAD_base**: `77c2841c2a0e4755cdbdd413a2d8818aa7b18938`
-+- **commit**: `fix(next): resume a realization refused before any provider effect` — SHA exact consigné dans le Review Pack
++- **HEAD_base**: `5860d622a68cfac142a57fb80a5bc4d7727c8c30`
++- **commit**: `fix(next): collect an already published realization` — SHA exact consigné dans le Review Pack
 +- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
-+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. RECETTE inchangée.
-+- **scope**: un refus attesté avant création d'agent peut être repris explicitement sur la même tentative. Un effet possible, un run identifié ou une autorité invalide ne sont pas renvoyés. La persistance interne du contrat est un fait Studio. L'événement historique déjà marqué SUBSTITUTE n'est pas réécrit.
-+- **reserves**: la reprise réelle reste l'acte du Pilote. L'idempotence après perte d'ACK, l'annulation réelle et la reprise après crash ne sont pas requalifiées. Le périmètre GitHub accepté par Morris demeure.
++- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. GitHub REAL en lecture. Aucun nouvel engagement SDK. RECETTE inchangée.
++- **scope**: le rapport original reste immuable. Une interprétation accepte le JSON v1 natif, le Markdown à un seul bloc, les variantes `schema`/`version`, les listes structurées et l'URL GitHub du dépôt autorisé. Le manifeste est lu au SHA de travail, puis au commit du handoff seulement s'il y est absent. La collecte ne crée ni agent ni envoi.
++- **reserves**: `commitProviderCall` sur la reprise pré-effet n'a pas retrouvé sa barrière transactionnelle. Cette dette reste à solder avant l'acceptation du lot 2. La convergence UX/UI est un cycle distinct. Le lot 2 n'est pas clos.
 +- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
 +
- ## delivery_id: DELIV-2026-11-30-ML5-C5-AUTHORIZATION-CONTINUITY
+ ## delivery_id: DELIV-2026-11-30-ML5-C5-PRE-EFFECT-RECOVERY
 
  - **date_local**: 2026-11-30 (Europe/Paris)
 diff --git a/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md b/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md
-index 24bb64a0..b7c5d4f5 100644
+index b7c5d4f5..548459ed 100644
 --- a/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md
 +++ b/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md
-@@ -271,3 +271,15 @@ Le gate exige en plus le contrat nommé par `SFIA_C5_QUALIFICATION_CONTRACT_ID`
+@@ -283,3 +283,13 @@ La persistance du contrat avant l'appel est désormais un fait `STUDIO`, quel qu
 
- Une tentative PREPARED sans décision et sans effet déjà engagé se reprend depuis les tentatives persistées. Travail et Exécution ouvrent le dialogue Oui/Non existant sur cet `attemptId`, sans appeler `/prepare`. Une correspondance ambiguë, une autre version ou une empreinte différente ne sont pas choisies. Fermer le dialogue ne libère que la préparation ouverte dans la consultation en cours. Le refus de seconde préparation et le dispatch unique après Oui restent ceux du service.
+ Morris a déjà accepté le périmètre GitHub du compte machine pour cette qualification bornée. Ce constat ne le requalifie pas et n'ajoute pas de confinement.
 
-+## Reprise après refus pré-effet — 30 novembre 2026
++## Restitution d'une réalisation déjà terminée — 30 novembre 2026
 +
-+`CursorPhaseError` distingue un refus d'authentification ou de configuration avant `Agent.create`, un échec pendant `agent.send`, et une exception non qualifiée. Seul le premier cas, sans agent ni run, ouvre `preEffectRefusal`. Le texte `Invalid User API Key` ne suffit pas. Un 401 après création d'agent reste un effet possible.
++Le texte SDK original, son empreinte et son `parseStatus` historique restent. Une nouvelle collecte relit ce texte sans appeler le SDK. Elle accepte un JSON `sfia.cursor.sdk-report` v1, ou un Markdown qui contient un seul objet de ce rapport. `schema` avec la version numérique `1` est une variante normalisée, pas une conformité native. Deux objets différents sont refusés. Les listes reconnues `testsRun`, `testsNotRun`, `blockers` et `absences` conservent leurs champs. Une URL GitHub du dépôt autorisé devient `owner/repo`.
 +
-+`claimPreEffectResume` consomme une seule fois cette qualification. Il conserve `sendRequestedAt`, `providerInvokedAt` et les observations antérieures. `claimCursorAttempt` continue de refuser une tentative AMBIGUOUS dont l'envoi a pu avoir lieu. L'expiration d'un claim, l'absence de `runId` ou une déclaration du navigateur n'ouvrent pas la reprise.
++Le manifeste v1 est cherché au `workSha`. S'il est absent de ce commit immuable, il est cherché au `handoffCommitSha`, jamais sur le HEAD de branche. L'entrée du manifeste sans commit n'est pas une production manquante. Une référence native SDK sans chemin n'est pas un fichier Git. L'absence déclarée de `sdkRunId` reste un écart visible ; un identifiant différent reste contradictoire. Le run observé par le SDK sert de corrélation distincte.
 +
-+La tentative historique `efx_33074063-69f2-4a12-bbbe-f31074948a46` n'a pas de phase SDK enregistrée. `/reconcile` peut la qualifier seulement si le magasin local de son workspace existe, contient zéro agent, zéro run et zéro événement, et si ses limites portent déjà `DISPATCH_SEND_FAILED` et le texte exact du refus. Un magasin absent n'est pas un magasin vide. Les événements déjà persistés, y compris celui marqué SUBSTITUTE, restent.
++Sans dépôt identifié, la consultation dit que la collecte n'est pas faite. Un dépôt reconnu absent des sources courantes reste inaccessible. Un accès retiré n'est annoncé que dans ce dernier cas.
 +
-+La persistance du contrat avant l'appel est désormais un fait `STUDIO`, quel que soit le mode prévu. Une substitution de frontière de test reste `SUBSTITUTE`. Elle n'est pas une observation fournisseur.
-+
-+Morris a déjà accepté le périmètre GitHub du compte machine pour cette qualification bornée. Ce constat ne le requalifie pas et n'ajoute pas de confinement.
++`commitProviderCall` peut encore retourner `call` sur une reprise pré-effet déjà consommée, avant le contrôle transactionnel de STOP et sans nouvelle génération de claim. Cette dette n'est pas rouverte ici. Elle doit être soldée avant l'acceptation du lot 2.
 +
 diff --git a/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md b/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md
-index 0b8b3389..bade4ecf 100644
+index bade4ecf..a60174a5 100644
 --- a/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md
 +++ b/projects/sfia-studio-next/construction/ml5-registre-couverture-et-revue-developpement.md
-@@ -740,3 +740,16 @@ Morris accepte que l'absence de protection des branches de Chantiers360 ne soit
- | Reprise PREPARED | DETERMINISTIC PROVEN | une tentative unique, même identité après rechargement, ambiguïté refusée | Le Oui réel reste un acte du Pilote |
- | Fermeture sans décision | DETERMINISTIC PROVEN | la reprise ne libère pas la tentative | `/release` reste actif pour une préparation fraîche |
- | Message de transmission | DETERMINISTIC PROVEN | le mode LIVE n'est plus annoncé comme une qualification scriptée | La prise en charge n'est pas déclarée avant observation |
-+
-+## 21. Reprise pré-effet — 30 novembre 2026
-+
-+Morris a accepté, pour la qualification bornée de Chantiers360, que le compte machine reste plus large que ce dépôt. Cette acceptation retire le STOP de confinement général sur ce cycle. Elle ne prouve pas le confinement et ne modifie ni les droits ni les credentials.
-+
-+| Point | Statut | Preuve | Limite |
-+|---|---|---|---|
-+| Refus avant agent | DETERMINISTIC PROVEN | phase `before_agent`, reprise ouverte, historique conservé | Le texte seul ne qualifie pas |
-+| 401 pendant l'envoi | DETERMINISTIC PROVEN | effet possible, aucun renvoi | Pas une idempotence fournisseur |
-+| Reprise unique | DETERMINISTIC PROVEN | un claim gagnant, horodatages conservés, second appel sans nouvel envoi | La reprise réelle reste un clic du Pilote |
-+| Cas historique | MÉCANISME BORNÉ | magasin existant et vide, deux limites exigées, événement SUBSTITUTE conservé | La réconciliation du runtime reste à observer |
-+| Provenance interne | DETERMINISTIC PROVEN | persistance avant appel en mode `STUDIO` | Les événements déjà persistés ne sont pas réécrits |
-+| Confinement général | RÉSERVE ACCEPTÉE | arbitrage Morris v0.15 | Non requalifié, non démontré |
+@@ -753,3 +753,6 @@ Morris a accepté, pour la qualification bornée de Chantiers360, que le compte
+ | Cas historique | MÉCANISME BORNÉ | magasin existant et vide, deux limites exigées, événement SUBSTITUTE conservé | La réconciliation du runtime reste à observer |
+ | Provenance interne | DETERMINISTIC PROVEN | persistance avant appel en mode `STUDIO` | Les événements déjà persistés ne sont pas réécrits |
+ | Confinement général | RÉSERVE ACCEPTÉE | arbitrage Morris v0.15 | Non requalifié, non démontré |
++| Interprétation du rapport réel | DETERMINISTIC PROVEN | JSON natif, Markdown à un objet, variantes, listes, URL, contradictions | La collecte Git réelle est une preuve distincte |
++| Manifeste à deux commits | DETERMINISTIC PROVEN | lecture au `workSha`, repli d'absence seulement | Le HEAD de branche n'est pas une référence |
++| Consultation sans faux retrait | DETERMINISTIC PROVEN | collecte absente distincte d'un accès retiré | La convergence UX reste hors cycle |
 diff --git a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
-index 97378757..f1c9db27 100644
+index f1c9db27..760481ce 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
 +++ b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
-@@ -23,6 +23,7 @@ import {
-   interventionStatusLabel,
-   logicalContractHead,
-   pilotRealizationMessage,
-+  preEffectResumeOpen,
-   resumablePreparedAttempt,
-   terminalLabel,
- } from "./realization-presentation";
-@@ -50,6 +51,13 @@ type AttemptRow = {
-     stopRequestedAt?: string | null;
-     stopObservedAt?: string | null;
-     sendRequestedAt?: string | null;
-+    ackReceivedAt?: string | null;
-+    preEffectRefusal?: {
-+      phase?: string;
-+      code?: string;
-+      effectEstablished?: boolean;
-+      resumeOpen?: boolean;
-+    } | null;
-     observationState?: string | null;
-     observationFreshAt?: string | null;
-     observations?: Array<{
-@@ -325,6 +333,26 @@ export function CursorRealizationSurface(props: {
-     return () => window.clearInterval(id);
-   }, [attempts, reload]);
-
-+  async function resumeRealization(attemptId: string) {
-+    setBusy(true);
-+    setStatus("");
-+    try {
-+      const res = await fetch(
-+        `/api/projects/${props.projectId}/realization/attempts/${attemptId}/dispatch`,
-+        { method: "POST" },
-+      );
-+      const j = (await res.json().catch(() => ({}))) as { error?: string; message?: string; status?: string };
-+      setStatus(
-+        res.ok
-+          ? "La reprise a été demandée. La prise en charge n'est pas encore observée."
-+          : j.message ?? j.error ?? "Reprise refusée",
-+      );
-+      await reload();
-+    } finally {
-+      setBusy(false);
-+    }
-+  }
-+
-   async function reconcileAttempt(attemptId: string) {
-     setBusy(true);
-     try {
-@@ -1316,9 +1344,16 @@ export function CursorRealizationSurface(props: {
-                         ["COMPLETED", "AUTHORIZED", "DISPATCHED"].includes(attempt.status),
-                       );
-                       const waiting = linked.some((attempt) => attempt.status === "PREPARED");
-+                      const resumable = linked.find((attempt) => preEffectResumeOpen(attempt));
-                       if (selectedIsHistorical) {
-                         return "Cette version est conservée. Elle ne peut plus être réalisée.";
-                       }
-+                      if (resumable) {
-+                        return attemptSituation({
-+                          status: resumable.status,
-+                          preEffectRefusal: resumable.live.preEffectRefusal,
-+                        });
-+                      }
-                       if (waiting) return "Une décision est en attente sur cette version.";
-                       if (refused && realized) {
-                         return "Un refus a été enregistré, puis une réalisation a été engagée. Le refus reste distinct.";
-@@ -1358,6 +1393,24 @@ export function CursorRealizationSurface(props: {
-                         Reprendre la décision
-                       </button>
-                     ) : null}
-+                    {(() => {
-+                      const resumable = attempts.find(
-+                        (attempt) =>
-+                          attempt.plan.contractId === selectedContract.id && preEffectResumeOpen(attempt),
-+                      );
-+                      if (!resumable) return null;
-+                      return (
-+                        <button
-+                          type="button"
-+                          className="btn"
-+                          data-testid="execution-resume-realization"
-+                          disabled={busy}
-+                          onClick={() => void resumeRealization(resumable.attemptId)}
-+                        >
-+                          Reprendre la réalisation
-+                        </button>
-+                      );
-+                    })()}
-                     {!selectedIsHistorical &&
-                     (selectedContract.status === "DRAFT" ||
-                       selectedContract.status === "NEEDS_REVISION") ? (
-@@ -1514,8 +1567,20 @@ export function CursorRealizationSurface(props: {
-                         runId: focusAttempt.live.runId,
-                         sendRequestedAt: focusAttempt.live.sendRequestedAt,
-                         observationState: focusAttempt.live.observationState,
-+                        preEffectRefusal: focusAttempt.live.preEffectRefusal,
-                       })}
-                     </p>
-+                    {preEffectResumeOpen(focusAttempt) ? (
-+                      <button
-+                        type="button"
-+                        className="btn"
-+                        data-testid="execution-resume-realization"
-+                        disabled={busy}
-+                        onClick={() => void resumeRealization(focusAttempt.attemptId)}
-+                      >
-+                        Reprendre la réalisation
-+                      </button>
-+                    ) : null}
-                     <ul className="fig-exec-live-events">
-                       {focusAttempt.live.observationState ? (
-                         <li>
-diff --git a/projects/sfia-studio-next/web/src/components/figma/realization-presentation.ts b/projects/sfia-studio-next/web/src/components/figma/realization-presentation.ts
-index e1b2d7ac..1b4ec375 100644
---- a/projects/sfia-studio-next/web/src/components/figma/realization-presentation.ts
-+++ b/projects/sfia-studio-next/web/src/components/figma/realization-presentation.ts
-@@ -247,6 +247,31 @@ function effectMayHaveStarted(attempt: DecisionAttempt): boolean {
-  * One persisted PREPARED attempt can be authorized again after reload.
-  * Zero or several matches stay unresolved: the Pilot must not inherit another contract.
-  */
-+export function preEffectResumeOpen(attempt: {
-+  status: string;
-+  live?: {
-+    agentId?: string | null;
-+    runId?: string | null;
-+    preEffectRefusal?: {
-+      effectEstablished?: boolean;
-+      resumeOpen?: boolean;
-+      phase?: string;
-+      source?: string;
-+    } | null;
-+  } | null;
-+}): boolean {
-+  const refusal = attempt.live?.preEffectRefusal;
-+  return (
-+    attempt.status === "AMBIGUOUS" &&
-+    refusal?.effectEstablished === false &&
-+    refusal?.resumeOpen === true &&
-+    refusal?.phase === "before_agent" &&
-+    (refusal?.source === "SDK_PHASE" || refusal?.source === "HISTORICAL_STORE_CORRELATION") &&
-+    !attempt.live?.agentId &&
-+    !attempt.live?.runId
-+  );
-+}
-+
- export function resumablePreparedAttempt(
-   attempts: DecisionAttempt[],
-   contract: DecisionContractIdentity,
-diff --git a/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts b/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts
-index 83cf859d..8b80a08d 100644
---- a/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts
-+++ b/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts
-@@ -17,12 +17,13 @@ export type AttemptObservation = {
-     | "stop_unconfirmed"
-     | "stop_confirmed"
-     | "natural_end"
--    | "failure";
-+    | "failure"
-+    | "resume";
-   source: "STUDIO" | "SDK" | "CURSOR_DECLARATION";
-   observedAt: string;
-   occurredAt?: string | null;
-   summary: string;
--  mode: "SCRIPTED" | "LIVE";
-+  mode: "SCRIPTED" | "LIVE" | "STUDIO";
+@@ -96,6 +96,7 @@ type AttemptRow = {
+         provenance?: string;
+       };
+       handoffMarkdown?: string | null;
++      interpretation?: { conformance?: string | null } | null;
+       productionRefs?: Array<{
+         path: string;
+         commitSha: string | null;
+@@ -144,6 +145,13 @@ type ContractRow = {
+   createdAt?: string;
  };
 
- const MAX_OBSERVATIONS = 40;
-@@ -36,6 +37,7 @@ const DETERMINANT_KINDS = new Set<string>([
-   "stop_confirmed",
-   "natural_end",
-   "failure",
-+  "resume",
- ]);
-
- /**
-@@ -73,10 +75,13 @@ export function mergeAttemptProjection(
-     seen.add(item.key);
-     observations.push(item);
-   }
-+  const startupRefusal =
-+    previous.terminalStatus === "error" && previous.preEffectRefusal?.effectEstablished === false;
-   const establishedTerminal =
--    previous.terminalStatus === "finished" ||
--    previous.terminalStatus === "cancelled" ||
--    previous.terminalStatus === "error"
-+    !startupRefusal &&
-+    (previous.terminalStatus === "finished" ||
-+      previous.terminalStatus === "cancelled" ||
-+      previous.terminalStatus === "error")
-       ? previous.terminalStatus
-       : patch.terminalStatus ?? previous.terminalStatus;
-   const observationState =
-@@ -187,7 +192,13 @@ export function attemptSituation(input: {
-   runId?: string | null;
-   sendRequestedAt?: string | null;
-   observationState?: string | null;
-+  preEffectRefusal?: { resumeOpen?: boolean; code?: string | null } | null;
- }): string {
-+  if (input.preEffectRefusal?.resumeOpen) {
-+    return input.preEffectRefusal.code === "AUTHENTICATION_REJECTED"
-+      ? "La réalisation n'a pas démarré. L'authentification auprès de Cursor a été refusée. Votre autorisation reste enregistrée."
-+      : "La réalisation n'a pas démarré. Votre autorisation reste enregistrée.";
-+  }
-   if (input.stopObservedAt && input.terminalStatus === "cancelled") {
-     return "L'arrêt est confirmé pour cette tentative. Les effets déjà produits sont conservés.";
-   }
++function restitutionAccessLabel(value: string | null | undefined): string {
++  if (value === "inaccessible") return "accès retiré";
++  if (value === "unidentified") return "dépôt non identifié";
++  if (value === "not_collected") return "collecte non effectuée";
++  return "";
++}
++
+ function restitutionAvailabilityLabel(value: string | undefined): string {
+   const labels: Record<string, string> = {
+     expected: "attendu",
+@@ -1600,6 +1608,9 @@ export function CursorRealizationSurface(props: {
+                       ))}
+                       <li data-testid="restitution-sdk">
+                         Rapport SDK · {restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.sdk.availability)}
++                        {focusAttempt.live.tripleRestitution?.interpretation?.conformance === "normalized"
++                          ? " · interprété"
++                          : ""}
+                         {focusAttempt.live.tripleRestitution?.sdk.reason
+                           ? ` · ${focusAttempt.live.tripleRestitution.sdk.reason}`
+                           : ""}
+@@ -1615,8 +1626,8 @@ export function CursorRealizationSurface(props: {
+                       </li>
+                       <li data-testid="restitution-productions">
+                         Productions Git · {restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.productions.availability)}
+-                        {focusAttempt.live.tripleRestitution?.productions.currentAccess === "inaccessible"
+-                          ? " · accès retiré"
++                        {restitutionAccessLabel(focusAttempt.live.tripleRestitution?.productions.currentAccess)
++                          ? ` · ${restitutionAccessLabel(focusAttempt.live.tripleRestitution?.productions.currentAccess)}`
+                           : ""}
+                         {focusAttempt.live.tripleRestitution?.productions.commitSha
+                           ? ` · ${focusAttempt.live.tripleRestitution.productions.commitSha.slice(0, 12)}`
+@@ -1628,7 +1639,9 @@ export function CursorRealizationSurface(props: {
+                           {(focusAttempt.live.tripleRestitution?.productionRefs ?? []).map((item) => (
+                             <li key={`${item.commitSha ?? "none"}:${item.path}`}>
+                               {item.path} · {restitutionAvailabilityLabel(item.availability)}
+-                              {item.currentAccess === "inaccessible" ? " · accès retiré" : ""}
++                              {restitutionAccessLabel(item.currentAccess)
++                                ? ` · ${restitutionAccessLabel(item.currentAccess)}`
++                                : ""}
+                               {item.reason ? ` · ${item.reason}` : ""}
+                               {item.content ? <pre>{item.content}</pre> : null}
+                             </li>
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
-index 61bb3382..492b546d 100644
+index 492b546d..3b2bc38d 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
 +++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
-@@ -5,13 +5,16 @@ import { insertHumanDecision } from "@/domains/decisions/service";
- import { StudioError } from "@/lib/http-errors";
- import { newId } from "@/lib/ids";
- import { assertCurrentCursorAuthority, evaluateRealQualificationGate } from "./cursor-authority";
--import { claimCursorAttempt, persistCursorOwnedResult, priorSendMayHaveOccurred } from "./cursor-claim";
-+import { claimCursorAttempt, claimPreEffectResume, persistCursorOwnedResult, priorSendMayHaveOccurred } from "./cursor-claim";
- import {
-+  assertLiveCursorIdentityReady,
-   dispatchCursorRun,
-+  readLocalSdkStoreObservation,
-   readObservedCursorIdentity,
-   resolveCursorAdapterMode,
-   stopCursorRun,
- } from "./cursor-sdk-adapter";
-+import { historicalPreEffectCorrelation, startupRefusalFromPhase } from "./cursor-pre-effect";
- import { isClaimActive, readClaim } from "./claim-lease";
+@@ -19,7 +19,7 @@ import { isClaimActive, readClaim } from "./claim-lease";
  import { continuityTestHooks } from "./realization-continuity";
  import { mergeAttemptProjection, type AttemptObservation } from "./attempt-observation";
-@@ -110,7 +113,15 @@ async function commitProviderCall(attemptId: string): Promise<"call" | "stopped"
-     )[0];
-     if (!row) return "stopped";
-     const live = parseLive(row.resultJson);
--    if (effectAlreadyObservable(live)) return "already";
-+    const qualifiedResume =
-+      live.preEffectRefusal?.effectEstablished === false &&
-+      live.preEffectRefusal.resumeOpen === false &&
-+      !live.agentId &&
-+      !live.runId &&
-+      !live.ackReceivedAt &&
-+      !live.runObservedAt;
-+    if (effectAlreadyObservable(live) && !qualifiedResume) return "already";
-+    if (qualifiedResume) return "call";
-     if (live.stopRequestedAt) {
-       const next = mergeAttemptProjection(live, {
-         limits: [...(live.limits ?? []), "STOP_WON_BEFORE_PROVIDER"],
-@@ -1099,7 +1110,22 @@ export async function dispatchCursorExecution(input: {
-   }
+ import { restrictIncomingContent } from "./handoff-integrity";
+-import { HANDOFF_MAX_BYTES, MANIFEST_MAX_BYTES, PRODUCTION_MAX_BYTES, SDK_REPORT_MAX_BYTES } from "./restitution-format";
++import { HANDOFF_MAX_BYTES, MANIFEST_MAX_BYTES, PRODUCTION_MAX_BYTES, SDK_REPORT_MAX_BYTES, canonicalGitHubRepository } from "./restitution-format";
+ import { sdkOriginalFromAdapterText } from "./triple-restitution";
+ import { instructionFingerprint, transmissionFingerprint } from "./technical-contract-fingerprint";
+ import { projectCursorTransmission, projectIntegralContract, technicalContractFromRow } from "./technical-contract";
+@@ -2429,22 +2429,25 @@ async function presentLiveForConsultation(
+     manifestText:
+       guardedManifest && !guardedManifest.restricted && !guardedManifest.tooLarge ? guardedManifest.text : null,
+   };
+-  const repository = visibleTriple.handoff.repository ?? visibleTriple.productions.repository ?? null;
++  const declared = visibleTriple.handoff.repository ?? visibleTriple.productions.repository ?? null;
++  const canonical = canonicalGitHubRepository(declared);
++  const repository = canonical.canonical;
+   const { listProjectGitSources, readGitFile } = await import("@/domains/integrations/resource-service");
+   const sources = repository ? await listProjectGitSources(pilotId, projectId) : [];
+   const source = sources.find((item) => item.fullName === repository);
+   if (!source) {
++    const currentAccess = !declared ? "not_collected" as const : !repository ? "unidentified" as const : "inaccessible" as const;
+     return {
+       ...base,
+       tripleRestitution: {
+         ...visibleTriple,
+         handoffMarkdown: null,
+         manifestText: null,
+-        handoff: { ...triple.handoff, currentAccess: "inaccessible" },
+-        productions: { ...triple.productions, currentAccess: "inaccessible" },
++        handoff: { ...triple.handoff, currentAccess },
++        productions: { ...triple.productions, currentAccess },
+         productionRefs: (visibleTriple.productionRefs ?? []).map((item) => ({
+           ...item,
+-          currentAccess: "inaccessible" as const,
++          currentAccess,
+           content: null,
+         })),
+       },
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/restitution-format.ts b/projects/sfia-studio-next/web/src/domains/execution/restitution-format.ts
+index 5c3894cf..fa636dbb 100644
+--- a/projects/sfia-studio-next/web/src/domains/execution/restitution-format.ts
++++ b/projects/sfia-studio-next/web/src/domains/execution/restitution-format.ts
+@@ -175,9 +175,11 @@ export type ManifestV1 = {
+   entries: ManifestEntryV1[];
+ };
 
-   const fromStatus = row.status as "AUTHORIZED" | "AMBIGUOUS";
--  if (fromStatus === "AMBIGUOUS") {
-+  const refusal = live.preEffectRefusal;
-+  const resumeEligible =
-+    fromStatus === "AMBIGUOUS" &&
-+    refusal?.effectEstablished === false &&
-+    refusal.resumeOpen === true &&
-+    refusal.phase === "before_agent" &&
-+    (refusal.source === "SDK_PHASE" || refusal.source === "HISTORICAL_STORE_CORRELATION") &&
-+    !live.agentId &&
-+    !live.runId &&
-+    !live.ackReceivedAt &&
-+    !live.runObservedAt &&
-+    !live.stopRequestedAt;
-+  if (fromStatus === "AMBIGUOUS" && live.stopRequestedAt) {
-+    throw new StudioError("CONFLICT", "STOP enregistré — aucun nouvel engagement", { exposeMessage: true });
-+  }
-+  if (fromStatus === "AMBIGUOUS" && !resumeEligible) {
-     const { priorSendMayHaveOccurred } = await import("./cursor-claim");
-     if (priorSendMayHaveOccurred(row.resultJson)) {
-       throw new StudioError(
-@@ -1130,7 +1156,59 @@ export async function dispatchCursorExecution(input: {
-   }
-   // P0: claim + sendRequestedAt in one durable write BEFORE any external SDK call.
-   // Crash between this point and SDK ⇒ priorSendMayHaveOccurred ⇒ no blind redispatch.
--  const claimed = await claimCursorAttempt(row.id, fromStatus, { stampSendIntent: true });
-+  // A qualified pre-effect resume consumes its own one-shot claim and keeps the historical timestamps.
-+  let claimed: { claim: { claimToken: string }; sendRequestedAt: string | null } | null;
-+  if (resumeEligible) {
-+    if (!live.transmissionFingerprint) {
-+      throw new StudioError(
-+        "REQUIRES_REQUALIFICATION",
-+        "Empreinte de transmission historique absente — aucun envoi",
-+        { exposeMessage: true },
-+      );
-+    }
-+    const markdown = projectIntegralContract({
-+      contractId: contract.id,
-+      contractKey: contract.contractKey,
-+      version: contract.version,
-+      fingerprint: contract.fingerprint,
-+      status: contract.status,
-+      interventionId: contract.interventionId,
-+      correctsContractId: contract.correctsContractId,
-+      originAttemptId: contract.originAttemptId,
-+      body: technicalContractFromRow(contract).body,
-+    });
-+    const resumedText = projectCursorTransmission({
-+      contractMarkdown: markdown,
-+      attemptId: row.id,
-+      pilotId: input.pilotId,
-+      projectId: input.projectId,
-+      mode: plan.effectProviderMode,
-+      workspaceCwd: plan.workspaceCwd,
-+      decisionId: row.decisionId,
-+      qualificationRef: plan.qualificationRef ?? null,
-+    });
-+    if (transmissionFingerprint(resumedText) !== live.transmissionFingerprint) {
-+      throw new StudioError(
-+        "REQUIRES_REQUALIFICATION",
-+        "La transmission historique ne correspond plus au contrat — aucun envoi",
-+        { exposeMessage: true },
-+      );
-+    }
-+    if (plan.effectProviderMode === "LIVE") {
-+      try {
-+        await assertLiveCursorIdentityReady();
-+      } catch (authError) {
-+        throw new StudioError(
-+          "INVALID_REQUEST",
-+          `Authentification Cursor non rétablie — aucun envoi. ${String((authError as Error)?.message ?? "").slice(0, 160)}`,
-+          { exposeMessage: true },
-+        );
-+      }
-+    }
-+    claimed = await claimPreEffectResume(row.id);
-+  } else {
-+    claimed = await claimCursorAttempt(row.id, fromStatus, { stampSendIntent: true });
-+  }
-   if (!claimed) {
-     const again = (
-       await db.select().from(effectAttempts).where(eq(effectAttempts.id, row.id)).limit(1)
-@@ -1294,7 +1372,7 @@ export async function dispatchCursorExecution(input: {
-               source: "STUDIO",
-               observedAt: new Date().toISOString(),
-               summary: "Le contrat intégral est persisté avant l'appel.",
--              mode: plan.effectProviderMode === "LIVE" ? "SUBSTITUTE" : "SCRIPTED",
-+              mode: "STUDIO",
-             },
-           ],
-         }),
-@@ -1405,13 +1483,33 @@ export async function dispatchCursorExecution(input: {
-         liveWait || (plan.effectProviderMode === "SCRIPTED" && !scriptedPhased),
-     }, plan.effectProviderMode === "LIVE" ? "LIVE" : "SCRIPTED");
-   } catch (e) {
-+    const refusal = startupRefusalFromPhase(e);
-+    const phase = e instanceof Error && "agentId" in e ? (e as { agentId?: string | null; runId?: string | null }) : null;
-     const failLive: CursorLiveProjection = {
-       ...live,
-       sendRequestedAt,
--      terminalStatus: "unknown",
-+      terminalStatus: refusal ? "error" : "unknown",
-       transmissionText,
-       transmissionFingerprint: transmissionFp,
-+      agentId: phase?.agentId ?? live.agentId ?? null,
-+      runId: phase?.runId ?? live.runId ?? null,
-+      preEffectRefusal: refusal,
-       limits: ["DISPATCH_SEND_FAILED", String((e as Error)?.message ?? "error").slice(0, 120)],
-+      observations: refusal
-+        ? [
-+            {
-+              key: `startup-refused:${refusal.qualifiedAt}`,
-+              kind: "failure",
-+              source: "STUDIO",
-+              observedAt: refusal.qualifiedAt,
-+              summary:
-+                refusal.code === "AUTHENTICATION_REJECTED"
-+                  ? "La réalisation n'a pas démarré. L'authentification a été refusée avant la création d'un agent."
-+                  : "La réalisation n'a pas démarré. La configuration a été refusée avant la création d'un agent.",
-+              mode: "STUDIO",
-+            },
-+          ]
-+        : [],
-     };
-     await persistCursorOwnedResult({
-       attemptId: row.id,
-@@ -1432,7 +1530,7 @@ export async function dispatchCursorExecution(input: {
-     runId: dispatched.runId,
-   });
-   const nextLive: CursorLiveProjection = {
--    sendRequestedAt: dispatched.sendRequestedAt ?? sendRequestedAt,
-+    sendRequestedAt: sendRequestedAt ?? dispatched.sendRequestedAt,
-     ackReceivedAt: dispatched.ackReceivedAt,
-     runObservedAt: dispatched.runObservedAt,
-     agentId: dispatched.agentId,
-@@ -1806,6 +1904,53 @@ export async function reconcileCursorExecution(input: {
-   const limits = [...(live.limits ?? [])];
-   const plan = JSON.parse(row.planJson) as CursorExecutionPlan;
-
-+  if (
-+    row.status === "AMBIGUOUS" &&
-+    !live.preEffectRefusal &&
-+    !live.agentId &&
-+    !live.runId &&
-+    !live.ackReceivedAt &&
-+    !live.runObservedAt &&
-+    !live.stopRequestedAt
-+  ) {
-+    const { observeScriptedRun } = await import("./cursor-sdk-adapter");
-+    const scriptedStillRunning = observeScriptedRun(row.id);
-+    if (!scriptedStillRunning) {
-+      const store = await readLocalSdkStoreObservation(plan.workspaceCwd);
-+      const correlated = historicalPreEffectCorrelation({
-+        limits: live.limits,
-+        agentId: live.agentId,
-+        runId: live.runId,
-+        ackReceivedAt: live.ackReceivedAt,
-+        runObservedAt: live.runObservedAt,
-+        stopRequestedAt: live.stopRequestedAt,
-+        store,
-+      });
-+      if (correlated) {
-+        const qualified = await mergeLockedProjection(row.id, {
-+          preEffectRefusal: correlated,
-+          observations: [
-+            {
-+              key: `historical-pre-effect:${row.id}`,
-+              kind: "failure",
-+              source: "STUDIO",
-+              observedAt: correlated.qualifiedAt,
-+              summary:
-+                "Réconciliation historique : le magasin local existe et ne contient aucun agent, run ou événement. Le refus d'authentification est corrélé à cette tentative. Les événements déjà enregistrés ne sont pas réécrits.",
-+              mode: "STUDIO",
-+            },
-+          ],
-+        });
-+        return {
-+          attemptId: row.id,
-+          status: qualified?.status ?? row.status,
-+          live: qualified?.live ?? { ...live, preEffectRefusal: correlated },
-+          limits,
-+        };
-+      }
-+    }
-+  }
++export type FormatConformance = "native" | "normalized";
 +
-   // SCRIPTED observation of the same run. A hold leaves it running. No second send.
-   if (
-     (row.status === "DISPATCHED" || row.status === "AMBIGUOUS") &&
-diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-claim.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-claim.ts
-index e80e79bf..c09a6f53 100644
---- a/projects/sfia-studio-next/web/src/domains/execution/cursor-claim.ts
-+++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-claim.ts
-@@ -17,6 +17,7 @@ import {
- } from "./claim-lease";
- import { mergeAttemptProjection } from "./attempt-observation";
- import type { CursorLiveProjection } from "./types";
-+import type { PreEffectRefusal } from "./cursor-pre-effect";
+ export type FormatValidation<T> =
+-  | { ok: true; value: T }
+-  | { ok: false; kind: FormatIssueKind; errors: string[] };
++  | { ok: true; value: T; conformance: FormatConformance; normalizedFields: string[] }
++  | { ok: false; kind: FormatIssueKind; errors: string[]; partial: T | null };
 
- function sqlClaimInactive() {
-   return sql`(
-@@ -184,6 +185,99 @@ export async function claimCursorAttempt(
-   });
+ const SHA40 = /^[0-9a-f]{40}$/i;
+
+@@ -192,9 +194,137 @@ function presentNullable(record: Record<string, unknown>, key: string): string |
+   return typeof record[key] === "string" ? record[key] : undefined;
  }
 
-+/**
-+ * One explicit resume of an attempt whose non-effect is already qualified.
-+ * Does not clear historical timestamps. Does not reclaim an ordinary AMBIGUOUS row.
-+ * Concurrent callers: the resumeOpen flag is consumed in the same UPDATE.
-+ */
-+export async function claimPreEffectResume(
-+  attemptId: string,
-+): Promise<{ claim: EffectClaim; sendRequestedAt: string | null } | null> {
-+  const now = new Date();
-+  const { lockRealization } = await import("./realization-continuity");
-+  return db.transaction(async (tx) => {
-+    const current = (
-+      await tx.select().from(effectAttempts).where(eq(effectAttempts.id, attemptId)).limit(1)
-+    )[0];
-+    if (!current || current.status !== "AMBIGUOUS" || current.kind !== "CURSOR_EXECUTION") return null;
-+    await lockRealization(tx, current.projectId);
-+    const row = (
-+      await tx
-+        .select()
-+        .from(effectAttempts)
-+        .where(eq(effectAttempts.id, attemptId))
-+        .for("update")
-+        .limit(1)
-+    )[0];
-+    if (!row || row.status !== "AMBIGUOUS") return null;
-+    const live = parseProjection(row.resultJson);
-+    const refusal = live.preEffectRefusal;
-+    if (!refusalEligible(refusal, live)) return null;
-+    const prev = readClaim(row.resultJson);
-+    if (isClaimActive(prev, now.getTime())) return null;
-+    const claim = mintClaim(prev, now);
-+    const consumed: PreEffectRefusal = {
-+      ...refusal,
-+      resumeOpen: false,
-+      resumeConsumedAt: now.toISOString(),
-+    };
-+    const next = mergeAttemptProjection(live, {
-+      preEffectRefusal: consumed,
-+      observations: [
-+        {
-+          key: `resume-claim:${claim.claimToken}`,
-+          kind: "resume",
-+          source: "STUDIO",
-+          observedAt: now.toISOString(),
-+          summary: `Reprise explicite réservée. Génération de claim ${claim.generation}. Les horodatages du premier échec sont conservés.`,
-+          mode: "STUDIO",
-+        },
-+      ],
-+    });
-+    const nextJson = writeClaimInto(JSON.stringify(next), claim);
-+    const claimed = await tx
-+      .update(effectAttempts)
-+      .set({ status: "DISPATCHED", resultJson: nextJson, updatedAt: now })
-+      .where(
-+        and(
-+          eq(effectAttempts.id, attemptId),
-+          eq(effectAttempts.status, "AMBIGUOUS"),
-+          eq(effectAttempts.kind, "CURSOR_EXECUTION"),
-+          sqlClaimInactive(),
-+          sql`${effectAttempts.resultJson}::jsonb->'preEffectRefusal'->>'effectEstablished' = 'false'`,
-+          sql`${effectAttempts.resultJson}::jsonb->'preEffectRefusal'->>'resumeOpen' = 'true'`,
-+          sql`${effectAttempts.resultJson}::jsonb->'preEffectRefusal'->>'phase' = 'before_agent'`,
-+          sql`${effectAttempts.resultJson}::jsonb->'preEffectRefusal'->>'source' in ('SDK_PHASE', 'HISTORICAL_STORE_CORRELATION')`,
-+          sql`NULLIF(${effectAttempts.resultJson}::jsonb->>'ackReceivedAt', '') IS NULL`,
-+          sql`NULLIF(${effectAttempts.resultJson}::jsonb->>'runObservedAt', '') IS NULL`,
-+          sql`NULLIF(${effectAttempts.resultJson}::jsonb->>'agentId', '') IS NULL`,
-+          sql`NULLIF(${effectAttempts.resultJson}::jsonb->>'runId', '') IS NULL`,
-+          sql`NULLIF(${effectAttempts.resultJson}::jsonb->>'stopRequestedAt', '') IS NULL`,
-+        ),
-+      )
-+      .returning({ id: effectAttempts.id });
-+    return claimed[0] ? { claim, sendRequestedAt: live.sendRequestedAt ?? null } : null;
-+  });
-+}
-+
-+function refusalEligible(
-+  refusal: PreEffectRefusal | null | undefined,
-+  live: CursorLiveProjection,
-+): refusal is PreEffectRefusal {
-+  return Boolean(
-+    refusal &&
-+      refusal.effectEstablished === false &&
-+      refusal.resumeOpen === true &&
-+      refusal.phase === "before_agent" &&
-+      (refusal.source === "SDK_PHASE" || refusal.source === "HISTORICAL_STORE_CORRELATION") &&
-+      !live.agentId &&
-+      !live.runId &&
-+      !live.ackReceivedAt &&
-+      !live.runObservedAt &&
-+      !live.stopRequestedAt,
-+  );
-+}
-+
- export async function persistCursorOwnedResult(input: {
-   attemptId: string;
-   claimToken: string;
-diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-pre-effect.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-pre-effect.ts
-new file mode 100644
-index 00000000..24d3d149
---- /dev/null
-+++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-pre-effect.ts
-@@ -0,0 +1,156 @@
-+/**
-+ * Pre-effect refusal versus a possible provider effect.
-+ * A message, a missing id, or an expired claim never qualifies a resume by itself.
-+ */
-+
-+export type CursorDispatchPhase = "before_agent" | "send" | "after_send" | "indeterminate";
-+
-+export type PreEffectRefusal = {
-+  phase: "before_agent";
-+  code: "AUTHENTICATION_REJECTED" | "CONFIGURATION_INVALID";
-+  source: "SDK_PHASE" | "HISTORICAL_STORE_CORRELATION";
-+  effectEstablished: false;
-+  resumeOpen: boolean;
-+  qualifiedAt: string;
-+  evidence: string[];
-+  resumeConsumedAt?: string | null;
+-function stringList(value: unknown): string[] | undefined {
+-  if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) return undefined;
+-  return value;
++const STRUCTURED_LIST_FIELDS: Record<string, string[]> = {
++  testsRun: ["name", "result", "detail"],
++  testsNotRun: ["name", "reason"],
++  blockers: ["issue", "resolution"],
++  absences: ["item", "reason"],
 +};
 +
-+export class CursorPhaseError extends Error {
-+  readonly phase: CursorDispatchPhase;
-+  readonly effectMayHaveStarted: boolean;
-+  readonly code: string;
-+  readonly agentId: string | null;
-+  readonly runId: string | null;
-+
-+  constructor(input: {
-+    message: string;
-+    phase: CursorDispatchPhase;
-+    effectMayHaveStarted: boolean;
-+    code: string;
-+    agentId?: string | null;
-+    runId?: string | null;
-+  }) {
-+    super(input.message);
-+    this.name = "CursorPhaseError";
-+    this.phase = input.phase;
-+    this.effectMayHaveStarted = input.effectMayHaveStarted;
-+    this.code = input.code;
-+    this.agentId = input.agentId ?? null;
-+    this.runId = input.runId ?? null;
-+  }
-+}
-+
-+/** Attested only when the SDK rejected the call before it returned an agent. */
-+export function attestedPreCreateRefusal(
-+  error: unknown,
-+): { code: PreEffectRefusal["code"] } | null {
-+  if (!error || typeof error !== "object") return null;
-+  const name = "name" in error && typeof error.name === "string" ? error.name : "";
-+  const message = error instanceof Error ? error.message : "";
-+  if (name === "AuthenticationError") return { code: "AUTHENTICATION_REJECTED" };
-+  if (name === "ConfigurationError") return { code: "CONFIGURATION_INVALID" };
-+  if (
-+    message.startsWith("CURSOR_SDK_UNAVAILABLE") ||
-+    message.startsWith("LIVE_SDK_NOT_ARMED")
-+  ) {
-+    return { code: "CONFIGURATION_INVALID" };
-+  }
++function scalarText(value: unknown): string | null {
++  if (typeof value === "string") return value;
++  if (typeof value === "number" || typeof value === "boolean") return String(value);
 +  return null;
 +}
 +
-+export function phaseErrorForDispatchFailure(input: {
-+  error: unknown;
-+  agentId: string | null;
-+  runId: string | null;
-+}): CursorPhaseError {
-+  const message = input.error instanceof Error ? input.error.message : "error";
-+  if (input.agentId || input.runId) {
-+    return new CursorPhaseError({
-+      message,
-+      phase: input.runId ? "after_send" : "send",
-+      effectMayHaveStarted: true,
-+      code: "SEND_UNQUALIFIED",
-+      agentId: input.agentId,
-+      runId: input.runId,
-+    });
++function structuredItem(value: unknown, fields: string[]): string | undefined {
++  if (typeof value === "string") return value;
++  const record = asRecord(value);
++  if (!record) return undefined;
++  const parts: string[] = [];
++  for (const field of fields) {
++    if (!Object.prototype.hasOwnProperty.call(record, field)) continue;
++    const text = scalarText(record[field]);
++    if (text === null) return undefined;
++    parts.push(`${field}=${text}`);
 +  }
-+  const attested = attestedPreCreateRefusal(input.error);
-+  if (attested) {
-+    return new CursorPhaseError({
-+      message,
-+      phase: "before_agent",
-+      effectMayHaveStarted: false,
-+      code: attested.code,
-+      agentId: null,
-+      runId: null,
-+    });
-+  }
-+  return new CursorPhaseError({
-+    message,
-+    phase: "indeterminate",
-+    effectMayHaveStarted: true,
-+    code: "INDETERMINATE",
-+    agentId: null,
-+    runId: null,
-+  });
++  const extras = Object.keys(record).filter((key) => !fields.includes(key));
++  if (extras.length > 0 || parts.length === 0) return undefined;
++  return parts.join("; ");
 +}
 +
-+export function startupRefusalFromPhase(error: unknown): PreEffectRefusal | null {
-+  if (!(error instanceof CursorPhaseError)) return null;
-+  if (error.effectMayHaveStarted || error.phase !== "before_agent" || error.agentId || error.runId) {
-+    return null;
-+  }
-+  if (error.code !== "AUTHENTICATION_REJECTED" && error.code !== "CONFIGURATION_INVALID") return null;
-+  return {
-+    phase: "before_agent",
-+    code: error.code,
-+    source: "SDK_PHASE",
-+    effectEstablished: false,
-+    resumeOpen: true,
-+    qualifiedAt: new Date().toISOString(),
-+    evidence: ["SDK_PHASE", error.code, "NO_AGENT", "NO_SEND"],
-+    resumeConsumedAt: null,
-+  };
-+}
-+
-+const HISTORICAL_AUTH_TEXT = "Invalid User API Key";
-+
-+/**
-+ * Bounded correlation for an attempt recorded before phase qualification.
-+ * The authentication text is required and insufficient. The local store must
-+ * exist and contain no agent, run, or event, and the attempt must carry no
-+ * provider identity. Any missing proof returns null.
-+ */
-+export function historicalPreEffectCorrelation(input: {
-+  limits?: string[] | null;
-+  agentId?: string | null;
-+  runId?: string | null;
-+  ackReceivedAt?: string | null;
-+  runObservedAt?: string | null;
-+  stopRequestedAt?: string | null;
-+  store: { exists: boolean; agents: number; runs: number; events: number } | null;
-+}): PreEffectRefusal | null {
-+  if (input.stopRequestedAt || input.agentId || input.runId || input.ackReceivedAt || input.runObservedAt) {
-+    return null;
-+  }
-+  if (!input.store?.exists) return null;
-+  if (input.store.agents !== 0 || input.store.runs !== 0 || input.store.events !== 0) return null;
-+  const limits = input.limits ?? [];
-+  if (!limits.includes("DISPATCH_SEND_FAILED") || !limits.includes(HISTORICAL_AUTH_TEXT)) return null;
-+  return {
-+    phase: "before_agent",
-+    code: "AUTHENTICATION_REJECTED",
-+    source: "HISTORICAL_STORE_CORRELATION",
-+    effectEstablished: false,
-+    resumeOpen: true,
-+    qualifiedAt: new Date().toISOString(),
-+    evidence: [
-+      "NO_PROVIDER_IDENTITY",
-+      "LOCAL_STORE_PRESENT_EMPTY",
-+      "DISPATCH_SEND_FAILED",
-+      "AUTHENTICATION_TEXT_CORRELATED",
-+    ],
-+    resumeConsumedAt: null,
-+  };
-+}
-diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts
-index d64fbc59..92badad9 100644
---- a/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts
-+++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts
-@@ -14,9 +14,10 @@
-  */
-
- import { createHash } from "crypto";
--import { readFileSync } from "fs";
-+import { existsSync, readFileSync } from "fs";
- import { homedir } from "os";
- import { join } from "path";
-+import { CursorPhaseError, phaseErrorForDispatchFailure } from "./cursor-pre-effect";
- import { scriptedPutTree } from "@/domains/integrations/scripted-github-provider";
- import { RESTITUTION_HANDOFF_HEADINGS } from "./restitution-format";
- import type { CursorLiveProjection } from "./types";
-@@ -76,6 +77,77 @@ export type LiveSdkBoundary = {
- let liveSdkBoundary: LiveSdkBoundary | null = null;
- let cursorIdentityReader: (() => string | null) | null = null;
-
-+let cursorAuthProbe: (() => Promise<{ ok: boolean }>) | null = null;
-+
-+/** Test seam. Production calls Cursor.me and never returns the key. */
-+export function __setCursorAuthProbeForTests(probe: (() => Promise<{ ok: boolean }>) | null): void {
-+  cursorAuthProbe = probe;
-+}
-+
-+/** Identity check without creating or sending an agent. */
-+export async function assertLiveCursorIdentityReady(): Promise<void> {
-+  if (cursorAuthProbe) {
-+    const result = await cursorAuthProbe();
-+    if (!result.ok) {
-+      throw new Error("CURSOR_AUTH_NOT_READY — authentification refusée, aucun envoi");
++function stringList(value: unknown, key: string): { values: string[]; normalized: boolean } | undefined {
++  if (!Array.isArray(value)) return undefined;
++  const fields = STRUCTURED_LIST_FIELDS[key];
++  const values: string[] = [];
++  let normalized = false;
++  for (const item of value) {
++    if (typeof item === "string") {
++      values.push(item);
++      continue;
 +    }
-+    return;
++    if (!fields) return undefined;
++    const text = structuredItem(item, fields);
++    if (!text) return undefined;
++    normalized = true;
++    values.push(text);
 +  }
-+  const { Cursor } = await import("@cursor/sdk");
-+  const status = await Cursor.auth.status();
-+  if (status.status !== "logged-in") {
-+    throw new Error("CURSOR_AUTH_NOT_READY — authentification absente, aucun envoi");
-+  }
-+  await Cursor.me();
++  return { values, normalized };
 +}
 +
-+export type LocalSdkStoreObservation = {
-+  exists: boolean;
-+  agents: number;
-+  runs: number;
-+  events: number;
-+};
++const GITHUB_REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 +
-+let localSdkStoreReader: ((workspaceCwd: string) => Promise<LocalSdkStoreObservation | null>) | null = null;
-+
-+export function __setLocalSdkStoreReaderForTests(
-+  reader: ((workspaceCwd: string) => Promise<LocalSdkStoreObservation | null>) | null,
-+): void {
-+  localSdkStoreReader = reader;
++/** Recognized GitHub identities only. Another host or an extra path is refused. */
++export function canonicalGitHubRepository(value: string | null | undefined): {
++  canonical: string | null;
++  normalized: boolean;
++  refused: boolean;
++} {
++  if (value == null || value.trim() === "") return { canonical: null, normalized: false, refused: false };
++  const trimmed = value.trim().replace(/^`+|`+$/g, "");
++  if (GITHUB_REPO.test(trimmed)) return { canonical: trimmed, normalized: false, refused: false };
++  const https = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?\/?$/.exec(trimmed);
++  if (https) return { canonical: `${https[1]}/${https[2]}`, normalized: true, refused: false };
++  const ssh = /^git@github\.com:([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?$/.exec(trimmed);
++  if (ssh) return { canonical: `${ssh[1]}/${ssh[2]}`, normalized: true, refused: false };
++  return { canonical: null, normalized: false, refused: true };
 +}
 +
-+/** Read-only counts. A missing or unreadable store is not treated as an empty store. */
-+export async function readLocalSdkStoreObservation(
-+  workspaceCwd: string,
-+): Promise<LocalSdkStoreObservation | null> {
-+  if (localSdkStoreReader) return localSdkStoreReader(workspaceCwd);
-+  try {
-+    const { getDefaultSdkStateRoot } = await import("@cursor/sdk");
-+    const dbPath = join(getDefaultSdkStateRoot(workspaceCwd), "index.db");
-+    if (!existsSync(dbPath)) return null;
-+    // Built-in Node reader. The installed @types/node does not declare this module.
-+    // @ts-expect-error node:sqlite is provided by the Node runtime, not by the type package.
-+    const { DatabaseSync } = (await import("node:sqlite")) as {
-+      DatabaseSync: new (path: string, options: { readOnly: boolean }) => {
-+        prepare: (sql: string) => { get: () => { n?: number } | undefined };
-+        close: () => void;
-+      };
-+    };
-+    const store = new DatabaseSync(dbPath, { readOnly: true });
++function reportDiscriminant(record: Record<string, unknown>, accepted: string): {
++  ok: boolean;
++  native: boolean;
++  errors: string[];
++} {
++  const format = record.format;
++  const schema = record.schema;
++  const formatOk = format === undefined || format === accepted;
++  const schemaOk = schema === undefined || schema === accepted;
++  if (typeof format === "string" && typeof schema === "string" && format !== schema) {
++    return { ok: false, native: false, errors: ["CONTRADICTORY_DISCRIMINANT"] };
++  }
++  if (!formatOk || !schemaOk || (format === undefined && schema === undefined)) {
++    return { ok: false, native: false, errors: ["SDK_REPORT_FORMAT_REJECTED"] };
++  }
++  const version = record.version;
++  if (version !== "v1" && version !== 1 && version !== "1") {
++    return { ok: false, native: false, errors: ["SDK_REPORT_VERSION_REJECTED"] };
++  }
++  return { ok: true, native: format === accepted && schema === undefined && version === "v1", errors: [] };
++}
++
++function fencedJsonObjects(text: string): { objects: unknown[]; malformed: number } {
++  const objects: unknown[] = [];
++  let malformed = 0;
++  const pattern = /```(?:json)?\s*\n([\s\S]*?)```/g;
++  for (const match of text.matchAll(pattern)) {
 +    try {
-+      const count = (table: string) => {
-+        const row = store.prepare(`select count(*) as n from ${table}`).get() as { n: number } | undefined;
-+        return Number(row?.n ?? 0);
-+      };
-+      return { exists: true, agents: count("agents"), runs: count("runs"), events: count("run_events") };
-+    } finally {
-+      store.close();
++      objects.push(JSON.parse(match[1] ?? ""));
++    } catch {
++      malformed += 1;
 +    }
-+  } catch {
-+    return null;
 +  }
++  return { objects, malformed };
 +}
 +
- /** Test seam. Production reads the local SDK store email and never the key. */
- export function __setCursorIdentityReaderForTests(reader: (() => string | null) | null): void {
-   cursorIdentityReader = reader;
-@@ -710,27 +782,41 @@ export async function dispatchCursorRun(
-     };
-   }
-   if ((process.env.SFIA_C5_QUALIFICATION_SDK || "").trim() !== "sdk") {
--    throw new Error("LIVE_SDK_NOT_ARMED — aucun appel fournisseur");
-+    throw phaseErrorForDispatchFailure({
-+      error: new Error("LIVE_SDK_NOT_ARMED — aucun appel fournisseur"),
-+      agentId: null,
-+      runId: null,
-+    });
-   }
-
-   // Armed SDK path. Reached only after the qualification gate. Tests substitute the boundary above.
-   const keyResolved = await resolveCursorApiKey();
-   if (!keyResolved.apiKey) {
--    throw new Error(
--      "CURSOR_SDK_UNAVAILABLE — ni CURSOR_API_KEY ni FileCredentialStore",
--    );
-+    throw phaseErrorForDispatchFailure({
-+      error: new Error("CURSOR_SDK_UNAVAILABLE — ni CURSOR_API_KEY ni FileCredentialStore"),
-+      agentId: null,
-+      runId: null,
-+    });
-   }
-   const modelId = resolveCursorModelId(input.modelId);
-   const { Agent } = await import("@cursor/sdk");
-   const apiKey = keyResolved.apiKey ?? undefined;
-   if (!apiKey) {
--    throw new Error("CURSOR_SDK_UNAVAILABLE — clé absente après résolution");
-+    throw phaseErrorForDispatchFailure({
-+      error: new Error("CURSOR_SDK_UNAVAILABLE — clé absente après résolution"),
-+      agentId: null,
-+      runId: null,
-+    });
-   }
-+  let createdAgentId: string | null = null;
-+  let createdRunId: string | null = null;
-+  try {
-   const agent = await Agent.create({
-     apiKey,
-     model: { id: modelId },
-     local: { cwd: input.workspaceCwd },
-   });
-+  createdAgentId = agent.agentId;
-   let ackReceivedAt: string | null = null;
-   let runObservedAt: string | null = null;
-   let lastActivitySummary: string | null = null;
-@@ -741,6 +827,7 @@ export async function dispatchCursorRun(
-       lastActivitySummary = "SDK_DELTA";
-     },
-   });
-+  createdRunId = run.id ?? null;
-   /**
-    * C12 / T-04 — deterministic fault injection AFTER SDK send accepted.
-    * DROP_ACK: throw before Studio persists agentId/runId → AMBIGUOUS + priorSend.
-@@ -833,6 +920,14 @@ export async function dispatchCursorRun(
-       "WAIT_COMPLETED_IN_ADAPTER",
-     ],
-   };
-+  } catch (error) {
-+    if (error instanceof CursorPhaseError) throw error;
-+    throw phaseErrorForDispatchFailure({
-+      error,
-+      agentId: createdAgentId,
-+      runId: createdRunId,
-+    });
++function isReportRecord(value: unknown): value is Record<string, unknown> {
++  const record = asRecord(value);
++  if (!record) return false;
++  return record.format === "sfia.cursor.sdk-report" || record.schema === "sfia.cursor.sdk-report";
++}
++
++function extractReportRecord(text: string): { record: Record<string, unknown> | null; kind: FormatIssueKind; errors: string[] } {
++  const trimmed = text.trim();
++  if (trimmed.startsWith("{")) {
++    try {
++      const parsed = JSON.parse(trimmed);
++      const record = asRecord(parsed);
++      if (!record) return { record: null, kind: "not_object", errors: ["SDK_REPORT_NOT_OBJECT"] };
++      return { record, kind: "incomplete", errors: [] };
++    } catch {
++      return { record: null, kind: "not_json", errors: ["SDK_REPORT_NOT_JSON"] };
++    }
 +  }
++  const fenced = fencedJsonObjects(text);
++  const reports = fenced.objects.filter(isReportRecord);
++  if (reports.length > 1) {
++    const serialized = reports.map((item) => JSON.stringify(item));
++    if (new Set(serialized).size > 1) {
++      return { record: null, kind: "rejected", errors: ["AMBIGUOUS_SDK_REPORT"] };
++    }
++  }
++  if (reports.length === 1) return { record: reports[0] ?? null, kind: "incomplete", errors: [] };
++  if (fenced.malformed > 0) return { record: null, kind: "not_json", errors: ["SDK_REPORT_NOT_JSON"] };
++  return { record: null, kind: "not_json", errors: ["SDK_REPORT_NOT_JSON"] };
  }
 
- export async function stopCursorRun(input: {
+ function utf8Size(text: string): number {
+@@ -203,19 +333,17 @@ function utf8Size(text: string): number {
+
+ export function validateSdkReportText(text: string): FormatValidation<SdkReportV1> {
+   if (utf8Size(text) > SDK_REPORT_MAX_BYTES) {
+-    return { ok: false, kind: "too_large", errors: ["SDK_REPORT_TOO_LARGE"] };
++    return { ok: false, kind: "too_large", errors: ["SDK_REPORT_TOO_LARGE"], partial: null };
+   }
+-  let parsed: unknown;
+-  try {
+-    parsed = JSON.parse(text);
+-  } catch {
+-    return { ok: false, kind: "not_json", errors: ["SDK_REPORT_NOT_JSON"] };
+-  }
+-  const record = asRecord(parsed);
+-  if (!record) return { ok: false, kind: "not_object", errors: ["SDK_REPORT_NOT_OBJECT"] };
+-  if (record.format !== "sfia.cursor.sdk-report" || record.version !== "v1") {
+-    return { ok: false, kind: "rejected", errors: ["SDK_REPORT_FORMAT_REJECTED"] };
++  const extracted = extractReportRecord(text);
++  if (!extracted.record) return { ok: false, kind: extracted.kind, errors: extracted.errors, partial: null };
++  const record = extracted.record;
++  const discriminant = reportDiscriminant(record, "sfia.cursor.sdk-report");
++  if (!discriminant.ok) {
++    return { ok: false, kind: "rejected", errors: discriminant.errors, partial: null };
+   }
++  const normalizedFields: string[] = [];
++  if (!discriminant.native) normalizedFields.push("format");
+   const errors: string[] = [];
+   const requiredStrings = [
+     "projectId",
+@@ -235,6 +363,7 @@ export function validateSdkReportText(text: string): FormatValidation<SdkReportV
+   if (record.interventionId != null && typeof record.interventionId !== "string") {
+     errors.push("INVALID_interventionId");
+   }
++  const lists: Record<string, string[]> = {};
+   for (const key of [
+     "done",
+     "notDone",
+@@ -246,7 +375,12 @@ export function validateSdkReportText(text: string): FormatValidation<SdkReportV
+     "limits",
+     "absences",
+   ] as const) {
+-    if (!stringList(record[key])) errors.push(`INVALID_${key}`);
++    const list = stringList(record[key], key);
++    if (!list) errors.push(`INVALID_${key}`);
++    else {
++      lists[key] = list.values;
++      if (list.normalized) normalizedFields.push(key);
++    }
+   }
+   for (const key of [
+     "repository",
+@@ -265,27 +399,67 @@ export function validateSdkReportText(text: string): FormatValidation<SdkReportV
+     const value = presentNullable(record, key);
+     if (value && !SHA40.test(value)) errors.push(`INVALID_${key}`);
+   }
+-  if (errors.length > 0) return { ok: false, kind: "incomplete", errors };
+-  return { ok: true, value: record as unknown as SdkReportV1 };
++  const repository = canonicalGitHubRepository(presentNullable(record, "repository"));
++  if (repository.refused) errors.push("INVALID_repository");
++  if (repository.normalized) normalizedFields.push("repository");
++  const value: SdkReportV1 = {
++    format: "sfia.cursor.sdk-report",
++    version: "v1",
++    projectId: String(record.projectId ?? ""),
++    interventionId: typeof record.interventionId === "string" ? record.interventionId : null,
++    contractId: String(record.contractId ?? ""),
++    contractVersion: typeof record.contractVersion === "number" ? record.contractVersion : 0,
++    contractFingerprint: String(record.contractFingerprint ?? ""),
++    attemptId: String(record.attemptId ?? ""),
++    summary: String(record.summary ?? ""),
++    done: lists.done ?? [],
++    notDone: lists.notDone ?? [],
++    declaredVerdict: String(record.declaredVerdict ?? ""),
++    expectedResult: String(record.expectedResult ?? ""),
++    testsRun: lists.testsRun ?? [],
++    testsFailed: lists.testsFailed ?? [],
++    testsNotRun: lists.testsNotRun ?? [],
++    blockers: lists.blockers ?? [],
++    reserves: lists.reserves ?? [],
++    limits: lists.limits ?? [],
++    repository: repository.canonical,
++    branchUsed: presentNullable(record, "branchUsed") ?? null,
++    workSha: presentNullable(record, "workSha") ?? null,
++    handoffCommitSha: presentNullable(record, "handoffCommitSha") ?? null,
++    handoffPath: presentNullable(record, "handoffPath") ?? null,
++    manifestPath: presentNullable(record, "manifestPath") ?? null,
++    absences: lists.absences ?? [],
++    sdkRunId: presentNullable(record, "sdkRunId") ?? null,
++    baseRef: presentNullable(record, "baseRef") ?? null,
++    baseSha: presentNullable(record, "baseSha") ?? null,
++  };
++  if (errors.length > 0) return { ok: false, kind: "incomplete", errors, partial: value };
++  return {
++    ok: true,
++    value,
++    conformance: normalizedFields.length > 0 ? "normalized" : "native",
++    normalizedFields,
++  };
+ }
+
+ export function validateManifestText(text: string): FormatValidation<ManifestV1> {
+   if (utf8Size(text) > MANIFEST_MAX_BYTES) {
+-    return { ok: false, kind: "too_large", errors: ["MANIFEST_TOO_LARGE"] };
++    return { ok: false, kind: "too_large", errors: ["MANIFEST_TOO_LARGE"], partial: null };
+   }
+   let parsed: unknown;
+   try {
+     parsed = JSON.parse(text);
+   } catch {
+-    return { ok: false, kind: "not_json", errors: ["MANIFEST_NOT_JSON"] };
++    return { ok: false, kind: "not_json", errors: ["MANIFEST_NOT_JSON"], partial: null };
+   }
+   const record = asRecord(parsed);
+-  if (!record) return { ok: false, kind: "not_object", errors: ["MANIFEST_NOT_OBJECT"] };
+-  if (record.format !== "sfia.cursor.collection-manifest" || record.version !== "v1") {
+-    return { ok: false, kind: "rejected", errors: ["MANIFEST_FORMAT_REJECTED"] };
++  if (!record) return { ok: false, kind: "not_object", errors: ["MANIFEST_NOT_OBJECT"], partial: null };
++  const discriminant = reportDiscriminant(record, "sfia.cursor.collection-manifest");
++  if (!discriminant.ok) {
++    return { ok: false, kind: "rejected", errors: ["MANIFEST_FORMAT_REJECTED"], partial: null };
+   }
+   if (!Array.isArray(record.entries)) {
+-    return { ok: false, kind: "incomplete", errors: ["MISSING_entries"] };
++    return { ok: false, kind: "incomplete", errors: ["MISSING_entries"], partial: null };
+   }
+   const entries: ManifestEntryV1[] = [];
+   const errors: string[] = [];
+@@ -311,6 +485,8 @@ export function validateManifestText(text: string): FormatValidation<ManifestV1>
+     for (const key of nullable) {
+       if (presentNullable(entry, key) === undefined) errors.push(`INVALID_${key}_${index}`);
+     }
++    const repository = canonicalGitHubRepository(presentNullable(entry, "repository"));
++    if (repository.refused) errors.push(`INVALID_repository_${index}`);
+     const commit = presentNullable(entry, "commit");
+     const path = presentNullable(entry, "path");
+     const nativeRef = presentNullable(entry, "nativeRef");
+@@ -322,7 +498,7 @@ export function validateManifestText(text: string): FormatValidation<ManifestV1>
+       kind,
+       role,
+       attemptId,
+-      repository: presentNullable(entry, "repository") ?? null,
++      repository: repository.canonical,
+       branch: presentNullable(entry, "branch") ?? null,
+       commit: commit ?? null,
+       path: path ?? null,
+@@ -332,10 +508,12 @@ export function validateManifestText(text: string): FormatValidation<ManifestV1>
+       absenceReason: presentNullable(entry, "absenceReason") ?? null,
+     });
+   });
+-  if (errors.length > 0) return { ok: false, kind: "incomplete", errors };
++  if (errors.length > 0) return { ok: false, kind: "incomplete", errors, partial: null };
+   return {
+     ok: true,
+     value: { format: "sfia.cursor.collection-manifest", version: "v1", entries },
++    conformance: discriminant.native ? "native" : "normalized",
++    normalizedFields: discriminant.native ? [] : ["format"],
+   };
+ }
+
+@@ -399,19 +577,42 @@ export type HandoffIdentityRead = {
+   duplicateKeys: string[];
+ };
+
+-/** Exact `key: value` lines inside Identification. A repeated key with another value is a duplicate. */
++function declaredAbsence(value: string): boolean {
++  const text = value.replace(/^[`*_\s]+|[`*_\s]+$/g, "").trim();
++  if (!text) return true;
++  return /absent|non fourni|non transmis|non renseign/i.test(text);
++}
++
++function rememberIdentity(
++  found: HandoffIdentity,
++  duplicateKeys: string[],
++  key: keyof HandoffIdentity,
++  raw: string,
++): void {
++  const value = raw.trim().replace(/^`+|`+$/g, "");
++  if (declaredAbsence(value)) return;
++  if (found[key] !== undefined && found[key] !== value) duplicateKeys.push(key);
++  else if (found[key] === undefined) found[key] = value;
++}
++
++/** Exact `key: value` lines or one Identification table. A repeated key with another value is a duplicate. */
+ export function readHandoffIdentity(markdown: string): HandoffIdentityRead | null {
+   const section = markdown.split(/^## /m).find((part) => part.startsWith("Identification"));
+   if (!section) return null;
+   const found: HandoffIdentity = {};
+   const duplicateKeys: string[] = [];
++  const keys = HANDOFF_IDENTITY_KEYS.join("|");
+   for (const line of section.split("\n")) {
+-    const match = new RegExp(`^(${HANDOFF_IDENTITY_KEYS.join("|")}): (\\S.*)$`).exec(line.trim());
+-    if (!match) continue;
+-    const key = match[1] as keyof HandoffIdentity;
+-    const value = match[2].trim();
+-    if (found[key] !== undefined && found[key] !== value) duplicateKeys.push(key);
+-    else if (found[key] === undefined) found[key] = value;
++    const match = new RegExp(`^(${keys}): (\\S.*)$`).exec(line.trim());
++    if (match) {
++      rememberIdentity(found, duplicateKeys, match[1] as keyof HandoffIdentity, match[2] ?? "");
++      continue;
++    }
++    if (!line.trim().startsWith("|")) continue;
++    const cells = line.split("|").map((cell) => cell.trim()).filter((cell) => cell.length > 0);
++    if (cells.length < 2 || /^[-: ]+$/.test(cells[0] ?? "")) continue;
++    if (!new RegExp(`^(${keys})$`).test(cells[0] ?? "")) continue;
++    rememberIdentity(found, duplicateKeys, cells[0] as keyof HandoffIdentity, cells[1] ?? "");
+   }
+   if (Object.keys(found).length === 0) return null;
+   return { identity: found, duplicateKeys };
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/triple-restitution.ts b/projects/sfia-studio-next/web/src/domains/execution/triple-restitution.ts
+index 8ba6d98b..3e5eba70 100644
+--- a/projects/sfia-studio-next/web/src/domains/execution/triple-restitution.ts
++++ b/projects/sfia-studio-next/web/src/domains/execution/triple-restitution.ts
+@@ -24,6 +24,7 @@ import {
+   HANDOFF_MAX_BYTES,
+   MANIFEST_MAX_BYTES,
+   SDK_REPORT_MAX_BYTES,
++  canonicalGitHubRepository,
+   handoffHeadingGaps,
+   readHandoffIdentity,
+   validateManifestText,
+@@ -78,15 +79,21 @@ function assessHandoffIdentity(
+   if (identity.sdkRunId && expected.runId && identity.sdkRunId !== expected.runId) {
+     return { kind: "contradictory", reason: "HANDOFF_SDK_MISMATCH" };
+   }
+-  if (identity.repository && expected.repository && identity.repository !== expected.repository) {
+-    return { kind: "contradictory", reason: "HANDOFF_REPOSITORY_MISMATCH" };
++  if (identity.repository && expected.repository) {
++    const declared = canonicalGitHubRepository(identity.repository);
++    const authorized = canonicalGitHubRepository(expected.repository);
++    if (declared.refused || !declared.canonical || declared.canonical !== authorized.canonical) {
++      return { kind: "contradictory", reason: "HANDOFF_REPOSITORY_MISMATCH" };
++    }
+   }
+   const missing = ["projectId", "contractId", "contractVersion", "contractFingerprint", "attemptId", "repository"].filter(
+     (key) => !identity[key as keyof typeof identity],
+   );
+   if (expected.interventionId && !identity.interventionId) missing.push("interventionId");
+-  if (expected.runId && !identity.sdkRunId) missing.push("sdkRunId");
+   if (missing.length > 0) return { kind: "incomplete", reason: "HANDOFF_IDENTITY_INCOMPLETE" };
++  if (expected.runId && !identity.sdkRunId) {
++    return { kind: "coherent", reason: "SDK_RUN_DECLARED_ABSENT" };
++  }
+   return { kind: "coherent", reason: null };
+ }
+
+@@ -187,8 +194,10 @@ function correlate(report: SdkReportV1, expected: {
+   if (expected.runId && report.sdkRunId && report.sdkRunId !== expected.runId) {
+     return "SDK_IDENTITY_MISMATCH";
+   }
+-  if (expected.repository && report.repository && report.repository !== expected.repository) {
+-    return "REPOSITORY_MISMATCH";
++  if (expected.repository && report.repository) {
++    const declared = canonicalGitHubRepository(report.repository);
++    const authorized = canonicalGitHubRepository(expected.repository);
++    if (declared.refused || declared.canonical !== authorized.canonical) return "REPOSITORY_MISMATCH";
+   }
+   return null;
+ }
+@@ -331,21 +340,26 @@ export async function collectTripleRestitution(input: {
+     reason: original ? null : "SDK_RESULT_ABSENT",
+   });
+   let parsed: SdkReportV1 | null = null;
++  let interpretation: TripleRestitution["interpretation"] = null;
+   if (!original) sdk = { ...sdk, availability: "not_received" };
+-  else if (original.secretRestricted || original.parseStatus === "rejected") {
+-    sdk = { ...sdk, availability: "rejected", reason: original.parseErrors[0] ?? "REJECTED" };
+-  } else if (original.parseStatus !== "valid" || !original.originalText) {
+-    sdk = {
+-      ...sdk,
+-      availability: "format_incomplete",
+-      reason: original.parseErrors[0] ?? original.parseStatus,
+-    };
++  else if (original.secretRestricted || original.parseStatus === "too_large" || !original.originalText) {
++    sdk = { ...sdk, availability: "rejected", reason: original.parseErrors[0] ?? original.parseStatus };
+   } else {
+     const validation = validateSdkReportText(original.originalText);
+-    if (!validation.ok) {
+-      sdk = { ...sdk, availability: "format_incomplete", reason: validation.errors[0] ?? "INCOMPLETE" };
++    const candidate = validation.ok ? validation.value : validation.partial;
++    const refsUsable = Boolean(
++      candidate?.attemptId &&
++        candidate.repository &&
++        (candidate.handoffCommitSha || candidate.workSha),
++    );
++    if (!candidate || (!validation.ok && (validation.kind !== "incomplete" || !refsUsable))) {
++      sdk = {
++        ...sdk,
++        availability: "format_incomplete",
++        reason: (validation.ok ? null : validation.errors[0]) ?? original.parseStatus,
++      };
+     } else {
+-      const mismatch = correlate(validation.value, {
++      const mismatch = correlate(candidate, {
+         attemptId: row.id,
+         projectId: row.projectId,
+         contractId: plan.contractId,
+@@ -356,7 +370,21 @@ export async function collectTripleRestitution(input: {
+         repository: plan.gitScope?.repositoryFullName ?? null,
+       });
+       if (mismatch) sdk = { ...sdk, availability: "incoherent", reason: mismatch };
+-      else parsed = validation.value;
++      else {
++        parsed = candidate;
++        interpretation = {
++          sourceFingerprint: original.contentFingerprint,
++          previousParseStatus: original.parseStatus,
++          conformance: validation.ok ? validation.conformance : "normalized",
++          normalizedFields: validation.ok ? validation.normalizedFields : validation.errors,
++          interpretedAt: new Date().toISOString(),
++        };
++        if (!validation.ok) {
++          sdk = { ...sdk, availability: "format_incomplete", reason: validation.errors[0] ?? "INCOMPLETE" };
++        } else if (validation.conformance === "normalized") {
++          sdk = { ...sdk, availability: "received", reason: `NORMALIZED:${validation.normalizedFields.join(",")}` };
++        }
++      }
+     }
+   }
+
+@@ -483,7 +511,7 @@ export async function collectTripleRestitution(input: {
+         manifestAvailability = prior.manifestAvailability ?? "received";
+         manifestReason = prior.manifestReason ?? null;
+         productionRefs = prior.productionRefs ?? [];
+-      } else if (!parsed.manifestPath || !parsed.handoffCommitSha) {
++      } else if (!parsed.manifestPath || (!parsed.workSha && !parsed.handoffCommitSha)) {
+         manifestAvailability = "not_received";
+         manifestReason = "MANIFEST_REF_ABSENT";
+       } else if (manifestPathReason) {
+@@ -493,13 +521,29 @@ export async function collectTripleRestitution(input: {
+         manifestAvailability = "incoherent";
+         manifestReason = "MANIFEST_CIRCULAR_REFERENCE";
+       } else {
+-        const manifestRead = await readExact({
++        let manifestCommit = parsed.workSha ?? parsed.handoffCommitSha;
++        let manifestRead = await readExact({
+           pilotId: input.pilotId,
+           projectId: input.projectId,
+           repositoryId: source.repositoryId,
+-          commitSha: parsed.handoffCommitSha,
++          commitSha: manifestCommit ?? "",
+           path: parsed.manifestPath,
+         });
++        if (
++          manifestRead.error &&
++          /NOT_FOUND|COMMIT_NOT_FOUND/i.test(manifestRead.error) &&
++          parsed.handoffCommitSha &&
++          parsed.handoffCommitSha !== manifestCommit
++        ) {
++          manifestCommit = parsed.handoffCommitSha;
++          manifestRead = await readExact({
++            pilotId: input.pilotId,
++            projectId: input.projectId,
++            repositoryId: source.repositoryId,
++            commitSha: parsed.handoffCommitSha,
++            path: parsed.manifestPath,
++          });
++        }
+         if (manifestRead.error) {
+           manifestAvailability = /NOT_FOUND|COMMIT_NOT_FOUND/i.test(manifestRead.error)
+             ? "not_observed"
+@@ -525,7 +569,16 @@ export async function collectTripleRestitution(input: {
+             if (handoffInsert) handoffInsert.manifest = manifest.value;
+             productionRefs = [];
+             for (const entry of manifest.value.entries) {
+-              if (entry.path === parsed.manifestPath && entry.commit === parsed.handoffCommitSha) {
++              if (entry.path === parsed.manifestPath && !entry.commit) {
++                productionRefs.push({
++                  path: entry.path,
++                  commitSha: null,
++                  availability: "received",
++                  reason: "MANIFEST_SELF_REFERENCE_WITHOUT_SHA",
++                });
++                continue;
++              }
++              if (entry.path === parsed.manifestPath && entry.commit === manifestCommit) {
+                 productionRefs.push({
+                   path: entry.path ?? "",
+                   commitSha: entry.commit,
+@@ -534,6 +587,15 @@ export async function collectTripleRestitution(input: {
+                 });
+                 continue;
+               }
++              if (entry.nativeRef && !entry.commit && !entry.path) {
++                productionRefs.push({
++                  path: entry.nativeRef,
++                  commitSha: null,
++                  availability: "received",
++                  reason: "SDK_NATIVE_REFERENCE",
++                });
++                continue;
++              }
+               if (entry.repository && entry.repository !== repository) {
+                 productionRefs.push({
+                   path: entry.path ?? entry.nativeRef ?? "",
+@@ -543,15 +605,6 @@ export async function collectTripleRestitution(input: {
+                 });
+                 continue;
+               }
+-              if (entry.nativeRef && !entry.commit) {
+-                productionRefs.push({
+-                  path: entry.nativeRef,
+-                  commitSha: null,
+-                  availability: "not_observed",
+-                  reason: "EXTERNAL_ARTEFACT_NOT_CONSULTED",
+-                });
+-                continue;
+-              }
+               const entryPathReason = unsafePath(entry.path);
+               if (!entry.commit || !entry.path || entryPathReason) {
+                 productionRefs.push({
+@@ -659,6 +712,7 @@ export async function collectTripleRestitution(input: {
+     manifestReason,
+     handoffMarkdown,
+     manifestText,
++    interpretation,
+     productionRefs,
+   };
+   const stored = await persistCollectionMerge({
+@@ -666,7 +720,6 @@ export async function collectTripleRestitution(input: {
+     ownerToken: claim.ownerToken,
+     expectedVersion: claim.version,
+     patch: {
+-      sdkOriginalReport: original,
+       restitutionCollectionMode:
+         plan.effectProviderMode !== "LIVE"
+           ? "C4"
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/types.ts b/projects/sfia-studio-next/web/src/domains/execution/types.ts
-index a20a5070..b9643f36 100644
+index b9643f36..867cc512 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/types.ts
 +++ b/projects/sfia-studio-next/web/src/domains/execution/types.ts
-@@ -162,6 +162,20 @@ export type CursorLiveProjection = {
-   transmissionFingerprint?: string | null;
-   /** Set under the row lock immediately before the provider call. Absent means the call has not been committed. */
-   providerInvokedAt?: string | null;
-+  /**
-+   * Server qualification that the provider rejected the start before any agent or send.
-+   * Absent means the refusal is not established. A message alone never creates this object.
-+   */
-+  preEffectRefusal?: {
-+    phase: "before_agent";
-+    code: "AUTHENTICATION_REJECTED" | "CONFIGURATION_INVALID";
-+    source: "SDK_PHASE" | "HISTORICAL_STORE_CORRELATION";
-+    effectEstablished: false;
-+    resumeOpen: boolean;
-+    qualifiedAt: string;
-+    evidence: string[];
-+    resumeConsumedAt?: string | null;
+@@ -243,7 +243,7 @@ export type RestitutionObjectState = {
+   /** First availability recorded. A later access check does not erase it. */
+   historicalAvailability?: RestitutionAvailability | null;
+   /** Computed at consultation. Absent on the persisted object. */
+-  currentAccess?: "authorized" | "inaccessible" | null;
++  currentAccess?: "authorized" | "inaccessible" | "unidentified" | "not_collected" | null;
+ };
+
+ export type TripleRestitution = {
+@@ -256,13 +256,20 @@ export type TripleRestitution = {
+   /** First Git markdown actually read. Not replaced on a later refresh. */
+   handoffMarkdown?: string | null;
+   manifestText?: string | null;
++  interpretation?: {
++    sourceFingerprint: string;
++    previousParseStatus: string;
++    conformance: "native" | "normalized";
++    normalizedFields: string[];
++    interpretedAt: string;
 +  } | null;
-   observations?: Array<{
-     key: string;
-     kind: string;
-@@ -169,7 +183,7 @@ export type CursorLiveProjection = {
-     observedAt: string;
-     occurredAt?: string | null;
-     summary: string;
--    mode: "SCRIPTED" | "LIVE" | "SUBSTITUTE";
-+    mode: "SCRIPTED" | "LIVE" | "SUBSTITUTE" | "STUDIO";
+   productionRefs?: Array<{
+     path: string;
+     commitSha: string | null;
+     availability: RestitutionAvailability;
+     reason?: string | null;
+     historicalAvailability?: RestitutionAvailability | null;
+-    currentAccess?: "authorized" | "inaccessible" | null;
++    currentAccess?: "authorized" | "inaccessible" | "unidentified" | "not_collected" | null;
+     content?: string | null;
    }>;
-   observationState?: "current" | "unavailable" | "suspended" | null;
-   observationFreshAt?: string | null;
-diff --git a/projects/sfia-studio-next/web/tests/integration/ml5-cursor-dispatch.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/ml5-cursor-dispatch.pg.test.ts
-index ea730929..b1f3bd10 100644
---- a/projects/sfia-studio-next/web/tests/integration/ml5-cursor-dispatch.pg.test.ts
-+++ b/projects/sfia-studio-next/web/tests/integration/ml5-cursor-dispatch.pg.test.ts
-@@ -18,11 +18,13 @@ import {
-   prepareCursorExecution,
-   reconcileCursorExecution,
- } from "@/domains/execution/cursor-attempt-service";
--import { claimCursorAttempt, persistCursorOwnedResult } from "@/domains/execution/cursor-claim";
-+import { claimCursorAttempt, claimPreEffectResume, persistCursorOwnedResult } from "@/domains/execution/cursor-claim";
- import { createTechnicalContract } from "@/domains/execution/technical-contract";
- import type { TechnicalContractBody } from "@/domains/execution/types";
- import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
--import { __resetScriptedCursorRunsForTests } from "@/domains/execution/cursor-sdk-adapter";
-+import { __resetScriptedCursorRunsForTests, __setLocalSdkStoreReaderForTests } from "@/domains/execution/cursor-sdk-adapter";
-+import { projectCursorTransmission, projectIntegralContract, technicalContractFromRow } from "@/domains/execution/technical-contract";
-+import { transmissionFingerprint } from "@/domains/execution/technical-contract-fingerprint";
- import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
- import { newId } from "@/lib/ids";
- import { StudioError } from "@/lib/http-errors";
-@@ -102,6 +104,7 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
-
-   afterEach(() => {
-     __resetScriptedCursorRunsForTests();
-+    __setLocalSdkStoreReaderForTests(null);
-   });
-
-   it("declares the expected schema revision and this database has that relation", async () => {
-@@ -450,4 +453,315 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
-       .where(eq(effectAttempts.id, prep.attemptId));
-     expect(await claimCursorAttempt(prep.attemptId, "AMBIGUOUS")).toBeNull();
+ };
+diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-c4-restitution-format.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-c4-restitution-format.test.ts
+index 6a6866c1..074f76ac 100644
+--- a/projects/sfia-studio-next/web/tests/unit/ml5-c4-restitution-format.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/ml5-c4-restitution-format.test.ts
+@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
+ import {
+   INVALID_SDK_REPORT_EXAMPLES,
+   VALID_SDK_REPORT_EXAMPLE,
++  canonicalGitHubRepository,
+   handoffHeadingGaps,
++  readHandoffIdentity,
+   validateManifestText,
+   validateSdkReportText,
+ } from "@/domains/execution/restitution-format";
+@@ -70,4 +72,111 @@ describe("restitution format v1", () => {
+   it("reports a missing handoff heading without inventing it", () => {
+     expect(handoffHeadingGaps("## Identification\n")).toContain("Objectif et périmètre autorisé");
    });
 +
-+  it("does not reclaim an ambiguous attempt that only carries the authentication text", async () => {
-+    const s = await seed();
-+    const c = await readyContract(s, "c-text-only");
-+    const prep = await prepareCursorExecution({
-+      pilotId: s.pilotId,
-+      projectId: s.projectId,
-+      contractId: c.contractId,
-+      correlationKey: newId("corr"),
-+      workspaceKey: "default",
-+    });
-+    await authorizeCursorExecution({
-+      pilotId: s.pilotId,
-+      projectId: s.projectId,
-+      attemptId: prep.attemptId,
-+      statement: "mandate",
-+      inspectedFingerprint: c.fingerprint,
-+      confirmed: true,
-+    });
-+    const row = (
-+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prep.attemptId)).limit(1)
-+    )[0]!;
-+    const live = JSON.parse(row.resultJson || "{}") as Record<string, unknown>;
-+    await db
-+      .update(effectAttempts)
-+      .set({
-+        status: "AMBIGUOUS",
-+        resultJson: JSON.stringify({
-+          ...live,
-+          sendRequestedAt: new Date().toISOString(),
-+          limits: ["DISPATCH_SEND_FAILED", "Invalid User API Key"],
-+          terminalStatus: "unknown",
-+        }),
-+        updatedAt: new Date(),
-+      })
-+      .where(eq(effectAttempts.id, prep.attemptId));
-+    expect(await claimPreEffectResume(prep.attemptId)).toBeNull();
-+    const reconciled = await reconcileCursorExecution({
-+      pilotId: s.pilotId,
-+      projectId: s.projectId,
-+      attemptId: prep.attemptId,
-+    });
-+    expect(reconciled.live.preEffectRefusal ?? null).toBeNull();
-+    expect(reconciled.status).toBe("AMBIGUOUS");
++  it("reads one JSON report inside Markdown and refuses two contradictory reports", () => {
++    const body = JSON.stringify({ ...VALID_SDK_REPORT_EXAMPLE, schema: undefined });
++    const wrapped = validateSdkReportText(`Synthèse\n\n\`\`\`json\n${JSON.stringify(VALID_SDK_REPORT_EXAMPLE)}\n\`\`\``);
++    expect(wrapped.ok).toBe(true);
++    if (wrapped.ok) expect(wrapped.conformance).toBe("native");
++    const other = JSON.stringify({ ...VALID_SDK_REPORT_EXAMPLE, summary: "autre" });
++    const ambiguous = validateSdkReportText(`\`\`\`json\n${body}\n\`\`\`\n\`\`\`json\n${other}\n\`\`\``);
++    expect(ambiguous.ok).toBe(false);
++    if (!ambiguous.ok) expect(ambiguous.errors).toContain("AMBIGUOUS_SDK_REPORT");
++    const malformed = validateSdkReportText("```json\n{not json}\n```");
++    expect(malformed.ok).toBe(false);
++    if (!malformed.ok) expect(malformed.kind).toBe("not_json");
 +  });
 +
-+  it("resumes one qualified pre-effect attempt and refuses the concurrent claim", async () => {
-+    const s = await seed();
-+    const c = await readyContract(s, "c-pre-effect-resume");
-+    const prep = await prepareCursorExecution({
-+      pilotId: s.pilotId,
-+      projectId: s.projectId,
-+      contractId: c.contractId,
-+      correlationKey: newId("corr"),
-+      workspaceKey: "default",
-+    });
-+    await authorizeCursorExecution({
-+      pilotId: s.pilotId,
-+      projectId: s.projectId,
-+      attemptId: prep.attemptId,
-+      statement: "mandate",
-+      inspectedFingerprint: c.fingerprint,
-+      confirmed: true,
-+    });
-+    const before = (
-+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prep.attemptId)).limit(1)
-+    )[0]!;
-+    const contract = (
-+      await db.select().from(technicalContracts).where(eq(technicalContracts.id, c.contractId)).limit(1)
-+    )[0]!;
-+    const plan = JSON.parse(before.planJson) as {
-+      effectProviderMode: string;
-+      workspaceCwd: string;
-+      qualificationRef?: string | null;
-+    };
-+    const fingerprint = transmissionFingerprint(
-+      projectCursorTransmission({
-+        contractMarkdown: projectIntegralContract({
-+          contractId: contract.id,
-+          contractKey: contract.contractKey,
-+          version: contract.version,
-+          fingerprint: contract.fingerprint,
-+          status: contract.status,
-+          interventionId: contract.interventionId,
-+          correctsContractId: contract.correctsContractId,
-+          originAttemptId: contract.originAttemptId,
-+          body: technicalContractFromRow(contract).body,
-+        }),
-+        attemptId: prep.attemptId,
-+        pilotId: s.pilotId,
-+        projectId: s.projectId,
-+        mode: plan.effectProviderMode,
-+        workspaceCwd: plan.workspaceCwd,
-+        decisionId: before.decisionId,
-+        qualificationRef: plan.qualificationRef ?? null,
-+      }),
-+    );
-+    const originalSend = "2026-11-30T16:57:02.255Z";
-+    await db
-+      .update(effectAttempts)
-+      .set({
-+        status: "AMBIGUOUS",
-+        resultJson: JSON.stringify({
-+          sendRequestedAt: originalSend,
-+          providerInvokedAt: "2026-11-30T16:57:03.541Z",
-+          transmissionFingerprint: fingerprint,
-+          terminalStatus: "error",
-+          limits: ["DISPATCH_SEND_FAILED", "Invalid User API Key"],
-+          preEffectRefusal: {
-+            phase: "before_agent",
-+            code: "AUTHENTICATION_REJECTED",
-+            source: "SDK_PHASE",
-+            effectEstablished: false,
-+            resumeOpen: true,
-+            qualifiedAt: "2026-11-30T17:00:00.000Z",
-+            evidence: ["SDK_PHASE"],
-+            resumeConsumedAt: null,
-+          },
-+          observations: [
-+            {
-+              key: "historical-failure",
-+              kind: "failure",
-+              source: "STUDIO",
-+              observedAt: "2026-11-30T16:57:04.277Z",
-+              summary: "Premier refus conservé",
-+              mode: "STUDIO",
-+            },
-+          ],
-+        }),
-+        updatedAt: new Date(),
-+      })
-+      .where(eq(effectAttempts.id, prep.attemptId));
-+
-+    const [first, second] = await Promise.all([
-+      claimPreEffectResume(prep.attemptId),
-+      claimPreEffectResume(prep.attemptId),
-+    ]);
-+    const winners = [first, second].filter(Boolean);
-+    expect(winners).toHaveLength(1);
-+    expect(winners[0]?.sendRequestedAt).toBe(originalSend);
-+
-+    const claimed = (
-+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prep.attemptId)).limit(1)
-+    )[0]!;
-+    expect(claimed.status).toBe("DISPATCHED");
-+    expect(claimed.decisionId).toBe(before.decisionId);
-+    const claimedLive = JSON.parse(claimed.resultJson) as {
-+      sendRequestedAt: string;
-+      providerInvokedAt: string;
-+      preEffectRefusal: { resumeOpen: boolean };
-+      observations: Array<{ key: string }>;
-+    };
-+    expect(claimedLive.sendRequestedAt).toBe(originalSend);
-+    expect(claimedLive.providerInvokedAt).toBe("2026-11-30T16:57:03.541Z");
-+    expect(claimedLive.preEffectRefusal.resumeOpen).toBe(false);
-+    expect(claimedLive.observations.some((item) => item.key === "historical-failure")).toBe(true);
++  it("normalizes schema, numeric version, structured lists and a GitHub URL", () => {
++    const report = validateSdkReportText(JSON.stringify({
++      ...VALID_SDK_REPORT_EXAMPLE,
++      format: undefined,
++      schema: "sfia.cursor.sdk-report",
++      version: 1,
++      repository: "https://github.com/acme/docs.git",
++      testsRun: [{ name: "git", result: "pass", detail: "ok" }],
++      testsNotRun: [{ name: "ci", reason: "hors périmètre" }],
++      blockers: [{ issue: "push", resolution: "gh" }],
++      absences: [{ item: "sdkRunId", reason: "non transmis" }],
++    }));
++    expect(report.ok).toBe(true);
++    if (report.ok) {
++      expect(report.conformance).toBe("normalized");
++      expect(report.value.repository).toBe("acme/docs");
++      expect(report.value.testsRun[0]).toContain("name=git");
++      expect(report.value.absences[0]).toContain("item=sdkRunId");
++    }
++    const conflict = validateSdkReportText(JSON.stringify({
++      ...VALID_SDK_REPORT_EXAMPLE,
++      schema: "other.schema",
++    }));
++    expect(conflict.ok).toBe(false);
++    const foreign = canonicalGitHubRepository("https://gitlab.com/acme/docs.git");
++    expect(foreign.refused).toBe(true);
 +  });
 +
-+  it("dispatches a qualified resume once and keeps the original decision", async () => {
-+    const s = await seed();
-+    const c = await readyContract(s, "c-resume-dispatch");
-+    const prep = await prepareCursorExecution({
-+      pilotId: s.pilotId,
-+      projectId: s.projectId,
-+      contractId: c.contractId,
-+      correlationKey: newId("corr"),
-+      workspaceKey: "default",
-+    });
-+    const authorized = await authorizeCursorExecution({
-+      pilotId: s.pilotId,
-+      projectId: s.projectId,
-+      attemptId: prep.attemptId,
-+      statement: "mandate",
-+      inspectedFingerprint: c.fingerprint,
-+      confirmed: true,
-+    });
-+    const before = (
-+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prep.attemptId)).limit(1)
-+    )[0]!;
-+    const contract = (
-+      await db.select().from(technicalContracts).where(eq(technicalContracts.id, c.contractId)).limit(1)
-+    )[0]!;
-+    const plan = JSON.parse(before.planJson) as {
-+      effectProviderMode: string;
-+      workspaceCwd: string;
-+      qualificationRef?: string | null;
-+    };
-+    const fingerprint = transmissionFingerprint(
-+      projectCursorTransmission({
-+        contractMarkdown: projectIntegralContract({
-+          contractId: contract.id,
-+          contractKey: contract.contractKey,
-+          version: contract.version,
-+          fingerprint: contract.fingerprint,
-+          status: contract.status,
-+          interventionId: contract.interventionId,
-+          correctsContractId: contract.correctsContractId,
-+          originAttemptId: contract.originAttemptId,
-+          body: technicalContractFromRow(contract).body,
-+        }),
-+        attemptId: prep.attemptId,
-+        pilotId: s.pilotId,
-+        projectId: s.projectId,
-+        mode: plan.effectProviderMode,
-+        workspaceCwd: plan.workspaceCwd,
-+        decisionId: before.decisionId,
-+        qualificationRef: plan.qualificationRef ?? null,
-+      }),
-+    );
-+    await db
-+      .update(effectAttempts)
-+      .set({
-+        status: "AMBIGUOUS",
-+        resultJson: JSON.stringify({
-+          sendRequestedAt: "2026-11-30T16:57:02.255Z",
-+          providerInvokedAt: "2026-11-30T16:57:03.541Z",
-+          transmissionFingerprint: fingerprint,
-+          terminalStatus: "error",
-+          preEffectRefusal: {
-+            phase: "before_agent",
-+            code: "CONFIGURATION_INVALID",
-+            source: "SDK_PHASE",
-+            effectEstablished: false,
-+            resumeOpen: true,
-+            qualifiedAt: "2026-11-30T17:00:00.000Z",
-+            evidence: ["SDK_PHASE"],
-+            resumeConsumedAt: null,
-+          },
-+        }),
-+        updatedAt: new Date(),
-+      })
-+      .where(eq(effectAttempts.id, prep.attemptId));
-+    const resumed = await dispatchCursorExecution({
-+      pilotId: s.pilotId,
-+      projectId: s.projectId,
-+      attemptId: prep.attemptId,
-+    });
-+    expect(resumed.status).toBe("COMPLETED");
-+    const after = (
-+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prep.attemptId)).limit(1)
-+    )[0]!;
-+    expect(after.decisionId).toBe(authorized.decisionId);
-+    expect(JSON.parse(after.resultJson).sendRequestedAt).toBe("2026-11-30T16:57:02.255Z");
-+    const again = await dispatchCursorExecution({
-+      pilotId: s.pilotId,
-+      projectId: s.projectId,
-+      attemptId: prep.attemptId,
-+    });
-+    expect(again.status).toBe("COMPLETED");
-+    expect("idempotent" in again && again.idempotent).toBe(true);
++  it("reads an identification table and treats a declared missing sdkRunId as absent", () => {
++    const markdown = [
++      "## Identification",
++      "",
++      "| Champ | Valeur |",
++      "|-------|--------|",
++      "| projectId | `prj_example` |",
++      "| attemptId | `att_example` |",
++      "| sdkRunId | *(non fourni — absent)* |",
++      "| repository | `https://github.com/acme/docs.git` |",
++      "",
++      "## Autre",
++    ].join("\n");
++    const read = readHandoffIdentity(markdown);
++    expect(read?.identity.projectId).toBe("prj_example");
++    expect(read?.identity.sdkRunId).toBeUndefined();
++    expect(read?.identity.repository).toContain("github.com");
++    const lines = readHandoffIdentity("## Identification\n\nprojectId: prj_example\nattemptId: att_example\n");
++    expect(lines?.identity.attemptId).toBe("att_example");
++    const duplicated = readHandoffIdentity("## Identification\n\nprojectId: a\nprojectId: b\n");
++    expect(duplicated?.duplicateKeys).toContain("projectId");
 +  });
 +
-+  it("records a historical correlation only when the empty store is observed", async () => {
-+    const s = await seed();
-+    const c = await readyContract(s, "c-historical");
-+    const prep = await prepareCursorExecution({
-+      pilotId: s.pilotId,
-+      projectId: s.projectId,
-+      contractId: c.contractId,
-+      correlationKey: newId("corr"),
-+      workspaceKey: "default",
-+    });
-+    await authorizeCursorExecution({
-+      pilotId: s.pilotId,
-+      projectId: s.projectId,
-+      attemptId: prep.attemptId,
-+      statement: "mandate",
-+      inspectedFingerprint: c.fingerprint,
-+      confirmed: true,
-+    });
-+    const row = (
-+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prep.attemptId)).limit(1)
-+    )[0]!;
-+    const live = JSON.parse(row.resultJson || "{}") as Record<string, unknown>;
-+    await db
-+      .update(effectAttempts)
-+      .set({
-+        status: "AMBIGUOUS",
-+        resultJson: JSON.stringify({
-+          ...live,
-+          sendRequestedAt: "2026-11-30T16:57:02.255Z",
-+          providerInvokedAt: "2026-11-30T16:57:03.541Z",
-+          terminalStatus: "unknown",
-+          limits: ["DISPATCH_SEND_FAILED", "Invalid User API Key"],
-+          observations: [
-+            {
-+              key: "old-substitute",
-+              kind: "transmission",
-+              source: "STUDIO",
-+              observedAt: "2026-11-30T16:57:03.527Z",
-+              summary: "Le contrat intégral est persisté avant l'appel.",
-+              mode: "SUBSTITUTE",
-+            },
-+          ],
-+        }),
-+        updatedAt: new Date(),
-+      })
-+      .where(eq(effectAttempts.id, prep.attemptId));
-+    __setLocalSdkStoreReaderForTests(async () => ({ exists: true, agents: 0, runs: 0, events: 0 }));
-+    const reconciled = await reconcileCursorExecution({
-+      pilotId: s.pilotId,
-+      projectId: s.projectId,
-+      attemptId: prep.attemptId,
-+    });
-+    expect(reconciled.status).toBe("AMBIGUOUS");
-+    expect(reconciled.live.preEffectRefusal?.source).toBe("HISTORICAL_STORE_CORRELATION");
-+    expect(reconciled.live.preEffectRefusal?.resumeOpen).toBe(true);
-+    expect(reconciled.live.sendRequestedAt).toBe("2026-11-30T16:57:02.255Z");
-+    expect(reconciled.live.observations?.some((item) => item.mode === "SUBSTITUTE")).toBe(true);
-+    expect(reconciled.live.agentId ?? null).toBeNull();
++  it("accepts a manifest variant and a self entry without its own commit", () => {
++    const manifest = validateManifestText(JSON.stringify({
++      schema: "sfia.cursor.collection-manifest",
++      version: 1,
++      entries: [
++        {
++          kind: "json",
++          role: "collection_manifest",
++          attemptId: "att_example",
++          repository: "https://github.com/acme/docs.git",
++          branch: "qualif",
++          commit: null,
++          path: "docs/manifest.json",
++          nativeRef: null,
++          availability: "published",
++          contentFingerprint: null,
++          absenceReason: "pas de référence circulaire",
++        },
++        {
++          kind: "json",
++          role: "sdk_report",
++          attemptId: "att_example",
++          repository: null,
++          branch: null,
++          commit: null,
++          path: null,
++          nativeRef: "sfia.cursor.sdk-report:v1:response",
++          availability: "available",
++          contentFingerprint: null,
++          absenceReason: null,
++        },
++      ],
++    }));
++    expect(manifest.ok).toBe(true);
++    if (manifest.ok) {
++      expect(manifest.conformance).toBe("normalized");
++      expect(manifest.value.entries[0]?.repository).toBe("acme/docs");
++      expect(manifest.value.entries[0]?.commit).toBeNull();
++      expect(manifest.value.entries[1]?.nativeRef).toContain("sdk-report");
++    }
 +  });
  });
-diff --git a/projects/sfia-studio-next/web/tests/unit/cursor-pre-effect.test.ts b/projects/sfia-studio-next/web/tests/unit/cursor-pre-effect.test.ts
-new file mode 100644
-index 00000000..8035c558
---- /dev/null
-+++ b/projects/sfia-studio-next/web/tests/unit/cursor-pre-effect.test.ts
-@@ -0,0 +1,147 @@
-+import { describe, expect, it } from "vitest";
-+import { attemptSituation } from "@/domains/execution/attempt-observation";
-+import { preEffectResumeOpen } from "@/components/figma/realization-presentation";
-+import {
-+  CursorPhaseError,
-+  historicalPreEffectCorrelation,
-+  phaseErrorForDispatchFailure,
-+  startupRefusalFromPhase,
-+} from "@/domains/execution/cursor-pre-effect";
-+
-+describe("pre-effect qualification", () => {
-+  it("qualifies an authentication error only before an agent exists", () => {
-+    const before = phaseErrorForDispatchFailure({
-+      error: Object.assign(new Error("Invalid User API Key"), { name: "AuthenticationError" }),
-+      agentId: null,
-+      runId: null,
-+    });
-+    expect(before.phase).toBe("before_agent");
-+    expect(before.effectMayHaveStarted).toBe(false);
-+    expect(startupRefusalFromPhase(before)?.resumeOpen).toBe(true);
-+    expect(startupRefusalFromPhase(before)?.source).toBe("SDK_PHASE");
-+  });
-+
-+  it("does not qualify the same 401 once an agent or a send exists", () => {
-+    const duringSend = phaseErrorForDispatchFailure({
-+      error: Object.assign(new Error("Invalid User API Key"), { name: "AuthenticationError", status: 401 }),
-+      agentId: "agent-1",
-+      runId: null,
-+    });
-+    expect(duringSend.phase).toBe("send");
-+    expect(duringSend.effectMayHaveStarted).toBe(true);
-+    expect(startupRefusalFromPhase(duringSend)).toBeNull();
-+  });
-+
-+  it("keeps an unclassified exception conservative", () => {
-+    const unknown = phaseErrorForDispatchFailure({
-+      error: new Error("socket hang up"),
-+      agentId: null,
-+      runId: null,
-+    });
-+    expect(unknown.code).toBe("INDETERMINATE");
-+    expect(unknown.effectMayHaveStarted).toBe(true);
-+    expect(startupRefusalFromPhase(unknown)).toBeNull();
-+  });
-+
-+  it("does not qualify a historical attempt from the error text alone", () => {
-+    expect(
-+      historicalPreEffectCorrelation({
-+        limits: ["DISPATCH_SEND_FAILED", "Invalid User API Key"],
-+        store: null,
-+      }),
-+    ).toBeNull();
-+    expect(
-+      historicalPreEffectCorrelation({
-+        limits: ["Invalid User API Key"],
-+        store: { exists: true, agents: 0, runs: 0, events: 0 },
-+      }),
-+    ).toBeNull();
-+  });
-+
-+  it("correlates the historical refusal only with an existing empty store and no provider identity", () => {
-+    const qualified = historicalPreEffectCorrelation({
-+      limits: ["DISPATCH_SEND_FAILED", "Invalid User API Key"],
-+      store: { exists: true, agents: 0, runs: 0, events: 0 },
-+    });
-+    expect(qualified?.source).toBe("HISTORICAL_STORE_CORRELATION");
-+    expect(qualified?.effectEstablished).toBe(false);
-+    expect(
-+      historicalPreEffectCorrelation({
-+        limits: ["DISPATCH_SEND_FAILED", "Invalid User API Key"],
-+        agentId: "agent-1",
-+        store: { exists: true, agents: 0, runs: 0, events: 0 },
-+      }),
-+    ).toBeNull();
-+    expect(
-+      historicalPreEffectCorrelation({
-+        limits: ["DISPATCH_SEND_FAILED", "Invalid User API Key"],
-+        store: { exists: true, agents: 1, runs: 0, events: 0 },
-+      }),
-+    ).toBeNull();
-+    expect(
-+      historicalPreEffectCorrelation({
-+        limits: ["DISPATCH_SEND_FAILED", "something else"],
-+        store: { exists: true, agents: 0, runs: 0, events: 0 },
-+      }),
-+    ).toBeNull();
-+  });
-+
-+  it("does not treat a phase error thrown after send as a startup refusal", () => {
-+    const lost = new CursorPhaseError({
-+      message: "ACK perdu",
-+      phase: "after_send",
-+      effectMayHaveStarted: true,
-+      code: "SEND_UNQUALIFIED",
-+      agentId: "agent-1",
-+      runId: "run-1",
-+    });
-+    expect(startupRefusalFromPhase(lost)).toBeNull();
-+  });
-+
-+  it("presents the startup refusal without announcing a takeover", () => {
-+    expect(
-+      attemptSituation({
-+        status: "AMBIGUOUS",
-+        terminalStatus: "unknown",
-+        preEffectRefusal: { resumeOpen: true, code: "AUTHENTICATION_REJECTED" },
-+      }),
-+    ).toBe(
-+      "La réalisation n'a pas démarré. L'authentification auprès de Cursor a été refusée. Votre autorisation reste enregistrée.",
-+    );
-+    expect(
-+      preEffectResumeOpen({
-+        status: "AMBIGUOUS",
-+        live: {
-+          preEffectRefusal: {
-+            effectEstablished: false,
-+            resumeOpen: true,
-+            phase: "before_agent",
-+            source: "HISTORICAL_STORE_CORRELATION",
-+          },
-+        },
-+      }),
-+    ).toBe(true);
-+    expect(
-+      preEffectResumeOpen({
-+        status: "AMBIGUOUS",
-+        live: {
-+          agentId: "agent-1",
-+          preEffectRefusal: {
-+            effectEstablished: false,
-+            resumeOpen: true,
-+            phase: "before_agent",
-+            source: "SDK_PHASE",
-+          },
-+        },
-+      }),
-+    ).toBe(false);
-+    expect(
-+      preEffectResumeOpen({
-+        status: "AMBIGUOUS",
-+        live: {
-+          preEffectRefusal: { effectEstablished: false, resumeOpen: true, phase: "before_agent" },
-+        },
-+      }),
-+    ).toBe(false);
-+  });
-+});
-```
+~~~~
