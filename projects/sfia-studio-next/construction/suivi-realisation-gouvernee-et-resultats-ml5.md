@@ -5,7 +5,7 @@
 | Date du checkpoint | 30 novembre 2026 |
 | Nature | Suivi opérationnel vivant, non normatif, D1 |
 | Périmètre | R5 / ML5 / Livraison 2 — les quatre lots de convergence Exécution / Résultats / Retour Nora |
-| Etat courant | Lot 1 cycle 3 en finalisation ; dernier verdict Cursor NOT READY |
+| Etat courant | Lot 1 cycle 3 en finalisation ; dernier verdict Cursor NOT READY (handoff d4a9b3d3) ; GO Nora LIVE consommé |
 | Autorité | Morris décide ; ChatGPT prépare/revoit ; Cursor construit et qualifie |
 | Statut | DOCUMENTED — candidat documentaire non mergé ; aucun nouveau gate consommé |
 | Base documentaire | `docs/next-openai-studio-convergence-20261126@04c3f57915ff4feda9bbb6fad58ba0d9b1b7c765` |
@@ -24,6 +24,8 @@ Ce suivi consolide la trajectoire validée, les preuves historiques et l'état c
 | Lot 4 — Retour Nora et continuité | NON ENGAGÉ dans cette convergence ; socle historique partiel | Analyse cognitive finale et poursuite contextualisée |
 | Qualification intégrée Livraison 2 | NOT RUN de bout en bout sur la cible | Rejeu métier réel après raccordement des quatre lots |
 | ML5 global / R6 | R5 IN PROGRESS / ML5 OPEN / LIVRAISON 1 NOT ACCEPTED / R6 NOT STARTED | Gates distincts ; NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
+
+**Checkpoint prioritaire :** le nouveau handoff d4a9b3d3 est arrivé pendant la publication de ce suivi. Lire §6.6 avant toute reprise ; il actualise les faits des §§1–2 et 6.5, conservés comme historique. Le GO Nora LIVE du 30/11 est consommé ; aucun second tour autorisé.
 
 Le candidat local n'est pas le SHA produit distant. Les statuts « publié », « implémenté », « couverture vérifiée », « comportement prouvé », « accepté » et « ADOPTED » ne sont pas interchangeables.
 
@@ -173,6 +175,26 @@ Géométrie corrigée pour 12.02/03/15/16 : conversation x284 y231 668×614 ; vi
 
 Mandat de construction et continuation déjà préparé dans le chat du 30/11. Ne pas générer une nouvelle série de cycles correctifs par réflexe ; revue du prochain rapport d'abord. Si un obstacle réel reste, expliciter cause, alternatives et arbitrage indispensable. Publication produit autorisée uniquement si les critères précédemment fixés sont tenus ; en cas de STOP, conserver delta local et handoff mono-fichier.
 
+### 6.6 Checkpoint ultérieur du 30/11 — dernier handoff reçu pendant publication
+
+[Handoff d4a9b3d3](https://github.com/mcleland147/sfia-workspace/blob/d4a9b3d3a183f49eb5bd22e1c9f66d62b1330a04/sfia-review-handoff/latest-chatgpt-review.md), blob `86c7ff7ede92b6e1381d1cda9d33a0364b023c77`. **NOT READY**, produit distant inchangé 5254c2f0. Delta local rapporté 19 fichiers suivis, +950/-174, trois scripts reproduits, scripts et preuves untracked, aucun staged. Build DEV rapporté `72x9rFGh6SMRrkFn3-TjY`, SCRIPTED, schéma 031, .env.local inchangé, RECETTE inchangée selon rapport. Le pack n'est pas une preuve d'état local observé directement.
+
+| Sujet | Dernière observation rapportée / limite |
+|---|---|
+| Provenance UNCHANGED | applyPersistedContractProvenance relit la ligne propriétaire, même projet/Pilote ; aucun rattachement fictif, version exacte et absence de doublon. Trois tests nouveaux, à relire dans le delta avant verdict indépendant. |
+| F2 composition Travail | Conversation, visionneuse et écart à 0 px selon mesures ; compositeur y870 vs y869, +1 CSS px dans la borne de 2. Le choix Morris de conservation runtime est respecté. |
+| Sas 12.03 | Natif 595,370,490×230 ; runtime 595,237,490×496 ; hauteur +266, y -133. Non conforme au rectangle stable ; ne pas masquer par le delta éditorial. Examiner composition du contenu, mention simulation et Annuler ; arbitrage si changement de cible nécessaire. |
+| Visionneuse documentaire | Clic sur référence documentaire n'a pas ouvert la visionneuse. Non-régression documentaire NON PROUVÉE, même si le layout contractuel n'a pas été étendu à la surface normale. |
+| Huit états | Captures calibrées rapportées ; empreintes reprises des preuves précédentes. Vérifier corrélation au candidat final, styles, internes et comparaisons régionales ; images non directement accessibles via hashes. |
+| Tests | 64 PASS rapportés en une exécution : 28 unitaires (16 projection, 4 présentation, 8 pont) + 36 PG (16 corrective, 6 autorité, 9 dispatch, 5 continuité). Build Next types vérifiés selon rapport ; git diff --check PASS. Ne pas additionner aux campagnes précédentes. |
+| GO Nora LIVE | CONSOMMÉ ; un seul tour, 4 appels fournisseur tarifés, coût estimé 0,02786505 USD, modèle demandé gpt-6.1-terra, modèle appliqué non vérifié, aucun Git/Web/dispatch. |
+| Q1→Q2 | NON PROUVÉ : Nora conclut « examen insuffisant », confirmation insufficient, contractId vide, révision 3→8 ; même contrat/version/empreinte, Q2 non établie. Q1 fermée sans décision ni envoi. Aucun second tour. |
+| Publication / lot 1 | NOT READY, delta local conservé, produit non publié ; acceptation non acquise ; lot 2 non engagé. |
+
+Fixture LIVE : proj_5df7937b-744f-4a7c-90d1-364e7ce0c140, tctr_7cf7c447-cf52-493e-b1c1-82c85b81e05e V1, empreinte 8cc18f2016ee5d4c00a3dbca24665f9aaab0037c2152ac68ac288dc9fc2fa5bb, travail cgw_fa8d757b-75b1-440f-8a54-14996b10d06a. Préparation efx_901d124c libérée sans HumanDecision. Ne pas présenter l'absence de Q2 comme un défaut d'autorité ni comme un PASS du scénario demandé ; Nora a respecté la liberté de conclure. Il reste à diagnostiquer la cause de l'examen insuffisant à partir des traces et du contexte réellement fourni, sans présumer une cause cognitive. Aucun nouveau tour LIVE sans nouveau GO. Examiner la possibilité de qualifier la transition navigateur via les services/fixtures déterministes autorisés, en conservant la distinction entre preuve déterministe et LIVE ; si une preuve LIVE positive demeure exigée, soumettre un arbitrage ciblé à Morris. Ne pas fabriquer confirmation/révision ni modifier la campagne historique.
+
+**Suite immédiate :** revue indépendante du dernier delta consolidé, diagnostic de l'examen insuffisant et du sas, non-régression documentaire réellement exercée, clôture des preuves F2 et autorité selon mandat ou arbitrage Morris. Les tâches S1 et S4 sont avancées selon rapport, pas une acceptation indépendante ; S3 est bloquée sur absence de Q2, GO consommé ; S2/S5/S6/S7/S8 restent ouvertes. Préparation conceptuelle lot 2 possible sans effet, mais aucun lancement avant gate lot 1. Ne pas répéter le GO précédent.
+
 ## 7. Lot 2 — Exécution et supervision (préparation suivante, aucun GO de build)
 
 Source propriétaire : conception v0.5 §5. Le socle historique D7/SDK existe (Pilotage 360 avait établi une communication LIVE et reçu un rapport, mais pas un résultat métier abouti). Le travail suivant est la convergence de cette capacité, pas une reconstruction complète.
@@ -262,4 +284,4 @@ Pour Cursor : guide de routage Git §4.3.0b + template v2.6 §2.0.H et §5, prof
 
 **Limites du checkpoint :** refs et handoffs distants consultés, historique complété par les revues et décisions conversationnelles du chantier ; tests et DB non rejoués par ChatGPT, worktree et serveur locaux non observés directement ; images locales non vérifiables par leurs seuls hashes. Les preuves historiques restent à leur candidat d'origine. Le GO du 30/11 n'est pas une preuve d'exécution. Le document est publié en D1 sur la branche documentaire existante sous GO explicite Morris du 30/11, création d'un seul fichier, sans modification de main, branche produit, Roadmap, SEF, décision, code, PR ou merge.
 
-**Prochaine action :** reprendre le rapport de finalisation du cycle 3 ; vérifier son handoff avant toute réponse ; préparer la conception/qualification d'entrée du lot 2, puis solliciter le GO de construction uniquement après gate lot 1.
+**Prochaine action :** revoir le dernier handoff d4a9b3d3 et les constats §6.6 avant tout nouveau mandat ; qualifier les options de sortie du cycle 3 sans répétition LIVE automatique. Préparer l'entrée du lot 2 sans lancer sa construction ; solliciter un GO distinct après gate lot 1.
