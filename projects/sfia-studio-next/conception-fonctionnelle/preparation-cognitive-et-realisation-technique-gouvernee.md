@@ -829,3 +829,9 @@ Le Pilote voit l'inaccessibilité actuelle sans perte de l'historique. Un docume
 Morris a désigné `mcleland147/chantiers360` comme bac à sable. Le premier effet réel exigera un contrat neuf, le Oui du Pilote, ce dépôt, un workspace dédié et une identité Cursor dont les droits auront été observés. Le GO de qualification ne remplace pas le Oui. Aucune mission n'est exécutée dans ce constat.
 
 Le 30 novembre 2026, Morris accepte le caractère sacrifiable du contenu de ce dépôt. L'absence de protection de branche n'est plus un STOP à elle seule. Le premier effet reste soumis à un GO distinct. L'identité GitHub utilisée pour publier doit être bornée à ce dépôt. Le compte machine observé ne l'est pas.
+
+## 19.16. Reprise d'une décision déjà préparée
+
+**Constat de construction du 30 novembre 2026, sur la branche produit.**
+
+Un contrat prêt sans tentative se prépare, puis s'autorise. Un contrat prêt qui a déjà une tentative préparée, sans décision et sans effet engagé, propose de reprendre cette décision. Le Pilote retrouve la même tentative après actualisation, navigation ou reconnexion. Fermer la consultation n'enregistre pas de décision et ne retire pas cette tentative. Un refus explicite n'envoie rien. Une autorisation utilise la tentative persistée et ne crée pas une seconde réalisation.

@@ -15,12 +15,15 @@ import {
   attemptStatusLabel,
   attemptTone,
   authorizationOutcome,
+  consultationDismissReleases,
   contractLaunchBlocked,
   contractStatusLabel,
+  contractTransmissionNote,
   currentVersionsByKey,
   interventionStatusLabel,
   logicalContractHead,
   pilotRealizationMessage,
+  resumablePreparedAttempt,
   terminalLabel,
 } from "./realization-presentation";
 import {
@@ -192,6 +195,8 @@ export function CursorRealizationSurface(props: {
   const [instructionExpanded, setInstructionExpanded] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pendingAttemptId, setPendingAttemptId] = useState<string | null>(null);
+  const [pendingOrigin, setPendingOrigin] = useState<"fresh" | "resume" | null>(null);
+  const [pendingMode, setPendingMode] = useState<string | null>(null);
   const [selectedAttempt, setSelectedAttempt] = useState<AttemptRow | null>(null);
   const [contractOpen, setContractOpen] = useState<Record<string, boolean>>({});
   const [interventionOpen, setInterventionOpen] = useState<Record<string, boolean>>({});
@@ -389,18 +394,29 @@ export function CursorRealizationSurface(props: {
         attemptId?: string;
         error?: string;
         message?: string;
+        plan?: { effectProviderMode?: string | null };
       };
       if (!res.ok || !j.attemptId) {
         showPilot(j.message ?? j.error);
         return;
       }
       setPendingAttemptId(j.attemptId);
+      setPendingOrigin("fresh");
+      setPendingMode(j.plan?.effectProviderMode ?? null);
       setSelectedContract(contract);
       setConfirmOpen(true);
       await reload();
     } finally {
       setBusy(false);
     }
+  }
+
+  function resumePreparedDecision(contract: ContractRow, attemptId: string, mode: string | null) {
+    setPendingAttemptId(attemptId);
+    setPendingOrigin("resume");
+    setPendingMode(mode);
+    setSelectedContract(contract);
+    setConfirmOpen(true);
   }
 
   async function confirmYes() {
@@ -433,6 +449,8 @@ export function CursorRealizationSurface(props: {
         showPilot(aj.message ?? aj.error);
         setConfirmOpen(false);
         setPendingAttemptId(null);
+        setPendingOrigin(null);
+        setPendingMode(null);
         await reload();
         return;
       }
@@ -441,10 +459,12 @@ export function CursorRealizationSurface(props: {
         authorizationOutcome({
           dispatchStatus: aj.dispatch?.status ?? null,
           attemptStatus: aj.status ?? null,
-          mode: "SCRIPTED",
+          mode: pendingMode,
         }),
       );
       setConfirmOpen(false);
+      setPendingOrigin(null);
+      setPendingMode(null);
       await reload();
     } finally {
       setBusy(false);
@@ -452,8 +472,11 @@ export function CursorRealizationSurface(props: {
   }
 
   async function cancelConsultation() {
-    if (!pendingAttemptId) {
+    if (!pendingAttemptId || !consultationDismissReleases(pendingOrigin)) {
       setConfirmOpen(false);
+      setPendingAttemptId(null);
+      setPendingOrigin(null);
+      setPendingMode(null);
       setStatus("La consultation est fermée. Aucune décision n'a été enregistrée.");
       return;
     }
@@ -471,6 +494,8 @@ export function CursorRealizationSurface(props: {
       if (res.ok) {
         setConfirmOpen(false);
         setPendingAttemptId(null);
+        setPendingOrigin(null);
+        setPendingMode(null);
       }
       await reload();
     } finally {
@@ -515,6 +540,8 @@ export function CursorRealizationSurface(props: {
       }
       setConfirmOpen(false);
       setPendingAttemptId(null);
+      setPendingOrigin(null);
+      setPendingMode(null);
       await reload();
     } finally {
       setBusy(false);
@@ -740,8 +767,16 @@ export function CursorRealizationSurface(props: {
       }
     : null;
   const launchBlock = selectedContract ? contractLaunchBlocked(selectedContract.body) : null;
+  const selectedResume = selectedContract
+    ? resumablePreparedAttempt(attempts, {
+        id: selectedContract.id,
+        version: selectedContract.version,
+        fingerprint: selectedContract.fingerprint,
+      })
+    : null;
   const selectedExecutable =
     !!selectedContract &&
+    !selectedResume &&
     selectedContract.status === "READY" &&
     !selectedIsHistorical &&
     !launchBlock &&
@@ -751,6 +786,20 @@ export function CursorRealizationSurface(props: {
         attempt.plan.contractId === selectedContract.id &&
         ["COMPLETED", "AUTHORIZED", "DISPATCHED", "PREPARED", "AMBIGUOUS"].includes(attempt.status),
     );
+  const resumeDecision =
+    selectedResume &&
+    selectedContract &&
+    selectedContract.status === "READY" &&
+    !selectedIsHistorical &&
+    !launchBlock &&
+    selectedContract.currentApplicability?.applicable !== false
+      ? () =>
+          resumePreparedDecision(
+            selectedContract,
+            selectedResume.attemptId,
+            selectedResume.plan.effectProviderMode ?? null,
+          )
+      : undefined;
   const interventionCount = new Set(
     contracts.map((contract) => contract.interventionId).filter((id): id is string => !!id),
   ).size;
@@ -918,6 +967,17 @@ export function CursorRealizationSurface(props: {
                       onClick={() => void prepareFromContract(selectedContract)}
                     >
                       Exécuter
+                    </button>
+                  ) : null}
+                  {resumeDecision ? (
+                    <button
+                      type="button"
+                      className="btn"
+                      data-testid="execution-resume-decision"
+                      disabled={busy}
+                      onClick={resumeDecision}
+                    >
+                      Reprendre la décision
                     </button>
                   ) : null}
                 </div>
@@ -1201,12 +1261,15 @@ export function CursorRealizationSurface(props: {
                   onToggleInstruction={() => setInstruction(!instructionExpanded)}
                   onClose={() => setInspection(false)}
                   onRequestExecute={
-                    selectedExecutable
-                      ? () => void prepareFromContract(selectedContract)
-                      : undefined
+                    resumeDecision
+                      ? resumeDecision
+                      : selectedExecutable
+                        ? () => void prepareFromContract(selectedContract)
+                        : undefined
                   }
-                  executeDisabled={busy || !selectedExecutable}
-                  transmissionNote="La transmission intégrale vers Cursor n'est pas encore établie. Le contrat inspecté reste la seule instruction."
+                  requestLabel={resumeDecision ? "Reprendre la décision" : "Exécuter"}
+                  executeDisabled={busy || (!selectedExecutable && !resumeDecision)}
+                  transmissionNote={contractTransmissionNote(Boolean(resumeDecision))}
                 />
               </>
             ) : selectedContract && !selectedAttempt ? (
@@ -1284,6 +1347,17 @@ export function CursorRealizationSurface(props: {
                     >
                       Consulter le contrat
                     </button>
+                    {resumeDecision ? (
+                      <button
+                        type="button"
+                        className="btn"
+                        data-testid="execution-resume-decision"
+                        disabled={busy}
+                        onClick={resumeDecision}
+                      >
+                        Reprendre la décision
+                      </button>
+                    ) : null}
                     {!selectedIsHistorical &&
                     (selectedContract.status === "DRAFT" ||
                       selectedContract.status === "NEEDS_REVISION") ? (

@@ -732,3 +732,11 @@ Morris accepte que l'absence de protection des branches de Chantiers360 ne soit 
 | R04 provenance | SCRIPTED PROVEN | observations `SUBSTITUTE`, rapport non étiqueté `LIVE_SDK` | Aucune fixture REAL |
 | R05 tentative unique | SCRIPTED PROVEN | autre projet refusé, seconde préparation refusée | Le gate reste fermé sur le runtime |
 | Publication GitHub | BLOCKING GAP | compte machine `mcleland147` non borné au bac à sable | Aucun effet réel |
+
+## 20. Continuité d'autorisation — 30 novembre 2026
+
+| Point | Statut | Preuve | Limite |
+|---|---|---|---|
+| Reprise PREPARED | DETERMINISTIC PROVEN | une tentative unique, même identité après rechargement, ambiguïté refusée | Le Oui réel reste un acte du Pilote |
+| Fermeture sans décision | DETERMINISTIC PROVEN | la reprise ne libère pas la tentative | `/release` reste actif pour une préparation fraîche |
+| Message de transmission | DETERMINISTIC PROVEN | le mode LIVE n'est plus annoncé comme une qualification scriptée | La prise en charge n'est pas déclarée avant observation |

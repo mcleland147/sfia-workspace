@@ -11,8 +11,13 @@ import { ContractViewer, type ContractViewerModel } from "@/components/figma/Con
 import { D6ConfirmLaunch } from "@/components/figma/D6ConfirmLaunch";
 import {
   authorizationOutcome,
+  consultationDismissReleases,
   contractLaunchBlocked,
+  contractTransmissionNote,
+  existingAttemptBlocksNewPreparation,
   pilotRealizationMessage,
+  resumablePreparedAttempt,
+  type DecisionAttempt,
 } from "@/components/figma/realization-presentation";
 import {
   mergeDraftWithDossierAttachment,
@@ -356,7 +361,26 @@ export default function ProjectPage() {
     Array<{ id: string; contractKey: string; version: number; title: string; status: string }>
   >([]);
   const [travailD6AttemptId, setTravailD6AttemptId] = useState<string | null>(null);
+  const [travailD6Origin, setTravailD6Origin] = useState<"fresh" | "resume" | null>(null);
+  const [travailD6Mode, setTravailD6Mode] = useState<string | null>(null);
   const [travailD6Busy, setTravailD6Busy] = useState(false);
+  const [contractAttempts, setContractAttempts] = useState<DecisionAttempt[]>([]);
+  useEffect(() => {
+    if (!contractViewer) {
+      setContractAttempts([]);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const res = await fetch(`/api/projects/${params.projectId}/realization/attempts`);
+      if (!res.ok || cancelled) return;
+      const body = (await res.json()) as { attempts?: DecisionAttempt[] };
+      if (!cancelled) setContractAttempts(body.attempts ?? []);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [contractViewer, params.projectId]);
   const [liveActivityEvents, setLiveActivityEvents] = useState<
     Array<{
       sequence: number;
@@ -1160,12 +1184,15 @@ export default function ProjectPage() {
         attemptId?: string;
         error?: string;
         message?: string;
+        plan?: { effectProviderMode?: string | null };
       };
       if (!res.ok || !j.attemptId) {
         setStatus(pilotRealizationMessage(j.message ?? j.error));
         return;
       }
       setTravailD6AttemptId(j.attemptId);
+      setTravailD6Origin("fresh");
+      setTravailD6Mode(j.plan?.effectProviderMode ?? null);
     } finally {
       setTravailD6Busy(false);
     }
@@ -1198,16 +1225,20 @@ export default function ProjectPage() {
       if (!auth.ok) {
         setStatus(pilotRealizationMessage(aj.message ?? aj.error));
         setTravailD6AttemptId(null);
+        setTravailD6Origin(null);
+        setTravailD6Mode(null);
         return;
       }
       setStatus(
         authorizationOutcome({
           dispatchStatus: aj.dispatch?.status ?? null,
           attemptStatus: aj.status,
-          mode: "SCRIPTED",
+          mode: travailD6Mode,
         }),
       );
       setTravailD6AttemptId(null);
+      setTravailD6Origin(null);
+      setTravailD6Mode(null);
       selectSurface("execution");
     } finally {
       setTravailD6Busy(false);
@@ -1246,6 +1277,8 @@ export default function ProjectPage() {
           : pilotRealizationMessage(aj.message ?? aj.error),
       );
       setTravailD6AttemptId(null);
+      setTravailD6Origin(null);
+      setTravailD6Mode(null);
     } finally {
       setTravailD6Busy(false);
     }
@@ -3806,6 +3839,8 @@ export default function ProjectPage() {
                   setContractViewer(null);
                   setContractInstructionExpanded(false);
                   setTravailD6AttemptId(null);
+                  setTravailD6Origin(null);
+                  setTravailD6Mode(null);
                 }}
                 onOpenInExecution={() => {
                   setExecutionContractId(contractViewer.contractId);
@@ -3814,10 +3849,52 @@ export default function ProjectPage() {
                 onRequestExecute={
                   contractViewer.status === "READY" &&
                   !contractViewer.historical &&
-                  !contractLaunchBlocked(contractViewer)
-                    ? () => void prepareTravailD6()
+                  !contractLaunchBlocked(contractViewer) &&
+                  (Boolean(
+                    resumablePreparedAttempt(contractAttempts, {
+                      id: contractViewer.contractId,
+                      version: contractViewer.version,
+                      fingerprint: contractViewer.fingerprint,
+                    }),
+                  ) ||
+                    !existingAttemptBlocksNewPreparation(
+                      contractAttempts,
+                      contractViewer.contractId,
+                    ))
+                    ? () => {
+                        const resume = resumablePreparedAttempt(contractAttempts, {
+                          id: contractViewer.contractId,
+                          version: contractViewer.version,
+                          fingerprint: contractViewer.fingerprint,
+                        });
+                        if (resume) {
+                          setTravailD6AttemptId(resume.attemptId);
+                          setTravailD6Origin("resume");
+                          setTravailD6Mode(resume.plan.effectProviderMode ?? null);
+                          return;
+                        }
+                        void prepareTravailD6();
+                      }
                     : undefined
                 }
+                requestLabel={
+                  resumablePreparedAttempt(contractAttempts, {
+                    id: contractViewer.contractId,
+                    version: contractViewer.version,
+                    fingerprint: contractViewer.fingerprint,
+                  })
+                    ? "Reprendre la décision"
+                    : "Exécuter"
+                }
+                transmissionNote={contractTransmissionNote(
+                  Boolean(
+                    resumablePreparedAttempt(contractAttempts, {
+                      id: contractViewer.contractId,
+                      version: contractViewer.version,
+                      fingerprint: contractViewer.fingerprint,
+                    }),
+                  ),
+                )}
                 executeDisabled={
                   travailD6Busy || contractViewer.status !== "READY"
                 }
@@ -4144,7 +4221,10 @@ export default function ProjectPage() {
             onNo={() => void confirmTravailD6No()}
             onCancel={() => {
               const attemptId = travailD6AttemptId;
-              if (!attemptId) {
+              if (!attemptId || !consultationDismissReleases(travailD6Origin)) {
+                setTravailD6AttemptId(null);
+                setTravailD6Origin(null);
+                setTravailD6Mode(null);
                 setStatus("La consultation est fermée. Aucune décision n'a été enregistrée.");
                 return;
               }
@@ -4162,6 +4242,8 @@ export default function ProjectPage() {
                   return;
                 }
                 setTravailD6AttemptId(null);
+                setTravailD6Origin(null);
+                setTravailD6Mode(null);
                 setStatus("La consultation est fermée. Aucune décision n'a été enregistrée.");
               })();
             }}

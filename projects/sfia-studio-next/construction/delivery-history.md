@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-11-30-ML5-C5-AUTHORIZATION-CONTINUITY
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — continuité d'autorisation, puis reprise du runtime de qualification
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `e7fb0c3c2d9bc56a91f29fc7d8fc9feeca3a897f`
+- **commit**: `fix(next): resume a prepared realization decision` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. RECETTE inchangée.
+- **scope**: une tentative PREPARED redevient décidable depuis Travail et Exécution, sans seconde préparation. La fermeture du dialogue ne libère pas cette tentative.
+- **reserves**: le Oui réel reste celui du Pilote. Idempotence d'ACK perdu, annulation réelle, reprise après crash et confinement général ne sont pas requalifiés.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-11-30-ML5-C5-INTEGRATED-GATE
 
 - **date_local**: 2026-11-30 (Europe/Paris)

@@ -1672,3 +1672,7 @@ Le refus temporaire est remplacé par `evaluateRealQualificationGate`. Le chemin
 ## 18.14.18. Supervision, STOP différé et tentative unique
 
 Le superviseur existant démarre après un ACK non terminal. Le STOP relu à l'identification du run peut demander `Run.cancel` sans déclarer l'arrêt confirmé. La collecte reste ouverte après cette demande. Le gate compare l'identité déclarée à l'e-mail du magasin SDK et gèle une seule tentative pour le contrat nommé. Le workspace préparé est `/private/tmp/sfia-c5-chantiers360-qualification`, remote `mcleland147/chantiers360`, HEAD `8c398c49`, branche locale `qualification/c5-holding`, sans push. Vider `credential.helper` dans ce clone ne retire ni `gh` ni les clés SSH du processus. Le compte `mcleland147` reste hors confinement.
+
+## 18.14.19. Reprise de la décision préparée
+
+`resumablePreparedAttempt` ne retient qu'une tentative PREPARED du contrat, de la version et de l'empreinte affichés, sans décision ni effet engagé. Le dialogue existant appelle `/authorize`. `/prepare` n'est pas rappelé. `/release` ne s'applique qu'à une préparation ouverte dans la consultation courante. Les refus `PREPARATORY` et `QUALIFICATION_ATTEMPT_ALREADY_BOUND` restent en place.

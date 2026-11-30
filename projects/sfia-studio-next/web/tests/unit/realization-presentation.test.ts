@@ -1,13 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
   attemptStatusLabel,
+  authorizationOutcome,
   contractStatusLabel,
   attemptTone,
+  consultationDismissReleases,
+  contractTransmissionNote,
   currentVersionsByKey,
+  existingAttemptBlocksNewPreparation,
   interventionStatusLabel,
   logicalContractHead,
   pilotRealizationMessage,
   presentPilotProse,
+  resumablePreparedAttempt,
+  type DecisionAttempt,
 } from "@/components/figma/realization-presentation";
 
 describe("realization presentation", () => {
@@ -71,5 +77,84 @@ describe("realization presentation", () => {
     expect(attemptTone("CANCELLED")).toBe("refused");
     expect(attemptTone("COMPLETED")).toBe("done");
     expect(attemptTone("CANCELLED")).not.toBe("done");
+  });
+});
+
+function attempt(partial: Partial<DecisionAttempt> & Pick<DecisionAttempt, "attemptId" | "status">): DecisionAttempt {
+  return {
+    fingerprint: "fp-current",
+    decisionId: null,
+    live: {},
+    plan: { contractId: "contract-1", contractVersion: 1, effectProviderMode: "LIVE" },
+    ...partial,
+  };
+}
+
+const contract = { id: "contract-1", version: 1, fingerprint: "fp-current" };
+
+describe("authorization continuity", () => {
+  it("keeps a fresh preparation when no attempt exists", () => {
+    expect(resumablePreparedAttempt([], contract)).toBeNull();
+    expect(existingAttemptBlocksNewPreparation([], contract.id)).toBe(false);
+  });
+
+  it("resumes the same prepared attempt after the list is loaded again", () => {
+    const prepared = attempt({ attemptId: "attempt-1", status: "PREPARED" });
+    expect(resumablePreparedAttempt([prepared], contract)?.attemptId).toBe("attempt-1");
+    expect(resumablePreparedAttempt([prepared], contract)?.attemptId).toBe(
+      resumablePreparedAttempt([prepared], contract)?.attemptId,
+    );
+  });
+
+  it("does not resume another contract, a divergent fingerprint, or an engaged attempt", () => {
+    const prepared = attempt({ attemptId: "attempt-1", status: "PREPARED" });
+    expect(resumablePreparedAttempt([prepared], { ...contract, id: "other" })).toBeNull();
+    expect(resumablePreparedAttempt([prepared], { ...contract, fingerprint: "other" })).toBeNull();
+    expect(resumablePreparedAttempt([prepared], { ...contract, version: 2 })).toBeNull();
+    expect(
+      resumablePreparedAttempt(
+        [attempt({ attemptId: "attempt-1", status: "PREPARED", decisionId: "decision-1" })],
+        contract,
+      ),
+    ).toBeNull();
+    expect(
+      resumablePreparedAttempt(
+        [attempt({ attemptId: "attempt-1", status: "PREPARED", live: { runId: "run-1" } })],
+        contract,
+      ),
+    ).toBeNull();
+    expect(
+      resumablePreparedAttempt(
+        [attempt({ attemptId: "attempt-1", status: "DISPATCHED" })],
+        contract,
+      ),
+    ).toBeNull();
+    expect(existingAttemptBlocksNewPreparation([prepared], contract.id)).toBe(true);
+  });
+
+  it("does not choose when two prepared attempts match", () => {
+    const attempts = [
+      attempt({ attemptId: "attempt-1", status: "PREPARED" }),
+      attempt({ attemptId: "attempt-2", status: "PREPARED" }),
+    ];
+    expect(resumablePreparedAttempt(attempts, contract)).toBeNull();
+  });
+
+  it("releases only a preparation opened in the current consultation", () => {
+    expect(consultationDismissReleases("fresh")).toBe(true);
+    expect(consultationDismissReleases("resume")).toBe(false);
+    expect(consultationDismissReleases(null)).toBe(false);
+  });
+
+  it("does not describe a live transmission as a scripted qualification", () => {
+    expect(
+      authorizationOutcome({ dispatchStatus: "DISPATCHED", attemptStatus: "DISPATCHED", mode: "LIVE" }),
+    ).toBe("La transmission a été demandée. La prise en charge n'est pas encore observée.");
+    expect(
+      authorizationOutcome({ dispatchStatus: "COMPLETED", attemptStatus: "COMPLETED", mode: "SCRIPTED" }),
+    ).toContain("qualification");
+    expect(authorizationOutcome({ refused: true })).toContain("Aucune action");
+    expect(contractTransmissionNote(true)).toContain("décision n'est pas encore donnée");
+    expect(contractTransmissionNote(false)).not.toContain("intégrale");
   });
 });

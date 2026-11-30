@@ -197,3 +197,7 @@ P01 à P05 sont prouvés en SCRIPTED. CA-04, CA-05, CA-06, CA-09 et CA-10 resten
 ## 13. Fait du gate C5 du 30 novembre 2026
 
 Le bac à sable désigné est `mcleland147/chantiers360`. Le chemin réel est raccordé et reste fermé. CA-04, CA-05, CA-06, CA-09 et CA-10 ne deviennent pas REAL PROVEN. Morris accepte ensuite que l'absence de protection de branche ne bloque pas à elle seule. Le blocage qui demeure est le périmètre GitHub du compte machine `mcleland147`, non borné à ce dépôt. La conformité ML5 n'est pas déclarée.
+
+## 14. Fait de continuité d'autorisation du 30 novembre 2026
+
+Une tentative déjà préparée peut recevoir le Oui ou le Non du Pilote sans seconde préparation. Fermer la consultation ne crée pas de décision et ne retire pas cette tentative. Ce fait ne qualifie pas l'effet réel. La conformité ML5 n'est pas déclarée.

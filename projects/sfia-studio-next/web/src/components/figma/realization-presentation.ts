@@ -211,6 +211,80 @@ export function contractLaunchBlocked(body: {
   return null;
 }
 
+export type DecisionAttempt = {
+  attemptId: string;
+  status: string;
+  fingerprint: string;
+  decisionId: string | null;
+  live?: {
+    runId?: string | null;
+    agentId?: string | null;
+    sendRequestedAt?: string | null;
+  } | null;
+  plan: {
+    contractId: string;
+    contractVersion: number;
+    effectProviderMode?: string | null;
+  };
+};
+
+export type DecisionContractIdentity = {
+  id: string;
+  version: number;
+  fingerprint: string;
+};
+
+function effectMayHaveStarted(attempt: DecisionAttempt): boolean {
+  return Boolean(
+    attempt.decisionId ||
+      attempt.live?.runId ||
+      attempt.live?.agentId ||
+      attempt.live?.sendRequestedAt,
+  );
+}
+
+/**
+ * One persisted PREPARED attempt can be authorized again after reload.
+ * Zero or several matches stay unresolved: the Pilot must not inherit another contract.
+ */
+export function resumablePreparedAttempt(
+  attempts: DecisionAttempt[],
+  contract: DecisionContractIdentity,
+): DecisionAttempt | null {
+  const matches = attempts.filter(
+    (attempt) =>
+      attempt.plan.contractId === contract.id &&
+      attempt.plan.contractVersion === contract.version &&
+      attempt.fingerprint === contract.fingerprint &&
+      attempt.status === "PREPARED" &&
+      !effectMayHaveStarted(attempt),
+  );
+  return matches.length === 1 ? matches[0] : null;
+}
+
+export function existingAttemptBlocksNewPreparation(
+  attempts: DecisionAttempt[],
+  contractId: string,
+): boolean {
+  return attempts.some(
+    (attempt) =>
+      attempt.plan.contractId === contractId &&
+      ["COMPLETED", "AUTHORIZED", "DISPATCHED", "PREPARED", "AMBIGUOUS"].includes(attempt.status),
+  );
+}
+
+/** Closing the dialog releases only a preparation opened in this consultation. */
+export function consultationDismissReleases(origin: "fresh" | "resume" | null): boolean {
+  return origin === "fresh";
+}
+
+export function contractTransmissionNote(decisionPending: boolean): string {
+  if (decisionPending) {
+    return "La décision n'est pas encore donnée. Le contrat inspecté reste la seule instruction.";
+  }
+  return "La transmission n'est pas encore demandée. Le contrat inspecté reste la seule instruction.";
+}
+
 export function authorizationOutcome(input: {
   refused?: boolean;
   dispatchStatus?: string | null;

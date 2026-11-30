@@ -114,6 +114,7 @@ export function ContractViewer(props: {
   onClose: () => void;
   onOpenInExecution?: () => void;
   onRequestExecute?: () => void;
+  requestLabel?: string;
   executeDisabled?: boolean;
   transmissionNote?: string;
 }) {
@@ -401,11 +402,15 @@ export function ContractViewer(props: {
             <button
               type="button"
               className="btn"
-              data-testid="contract-request-execute"
+              data-testid={
+                props.requestLabel === "Reprendre la décision"
+                  ? "contract-resume-decision"
+                  : "contract-request-execute"
+              }
               disabled={props.executeDisabled}
               onClick={props.onRequestExecute}
             >
-              Exécuter
+              {props.requestLabel ?? "Exécuter"}
             </button>
           ) : (
             <p className="fig-cv-footer-note" data-testid="contract-execution-availability">

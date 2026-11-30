@@ -267,3 +267,7 @@ Le STOP ferme un nouvel envoi. Il ne ferme pas l'observation, l'annulation du ru
 
 Le gate exige en plus le contrat nommé par `SFIA_C5_QUALIFICATION_CONTRACT_ID` et l'identité lue dans le magasin SDK, pas une chaîne non vide. La préparation gèle `attemptId`. Une autre tentative du même projet qui porterait déjà un gate est refusée. Le Oui du Pilote reste distinct.
 
+## Continuité d'autorisation — 30 novembre 2026
+
+Une tentative PREPARED sans décision et sans effet déjà engagé se reprend depuis les tentatives persistées. Travail et Exécution ouvrent le dialogue Oui/Non existant sur cet `attemptId`, sans appeler `/prepare`. Une correspondance ambiguë, une autre version ou une empreinte différente ne sont pas choisies. Fermer le dialogue ne libère que la préparation ouverte dans la consultation en cours. Le refus de seconde préparation et le dispatch unique après Oui restent ceux du service.
+
