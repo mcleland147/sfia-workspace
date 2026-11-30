@@ -5,9 +5,9 @@
 | Champ | Valeur |
 |---|---|
 | Date | 30 novembre 2026 (conception initiale : 29 novembre) |
-| Version | v0.9 |
+| Version | v0.10 |
 | Nature | Cadrage opérationnel de convergence et trajectoire de construction |
-| Statut | DOCUMENTED / CANDIDATE — lot 1 construit en DEV avec réserves, UX validée ; lot 2 axes 1–5 validés en contenu par Morris, maquettes Figma validées ; organisation technique et GO de construction distinct à qualifier |
+| Statut | DOCUMENTED / CANDIDATE — lot 1 construit en DEV avec réserves, UX validée ; lot 2 axes 1–5 et 17 maquettes validés ; séquencement en cinq cycles validé par Morris ; cycle 1 à préparer, GO de construction et publication produit distincts |
 | Jalon | R5 — ML5 — Livraison 2 |
 | Autorité | Morris |
 | Main observé | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
@@ -21,6 +21,7 @@
 | Base de consolidation v0.7 | `022e7a50bc29a70634e3a20e955e206efbd2318b` — même branche documentaire |
 | Base de consolidation v0.8 | `e0b0d0e5f0ab66abe9a6ace1a54a8cc3e760d560` — même branche documentaire |
 | Base de consolidation v0.9 | `7f244a5c837065d99b4f456ddb7ee037dcd9ac5a` — même branche documentaire |
+| Base de consolidation v0.10 | `5786e46ddd14eafcad8cb04c8ee41a633668fdb3` — même branche documentaire |
 | Environnement local | NON OBSERVÉ |
 | Versioning produit | NO RELEASE — STABLE NOT AVAILABLE — NOT ADOPTED |
 
@@ -41,6 +42,8 @@ Il constitue une proposition de convergence opérationnelle. Il ne remplace pas 
 **Consolidation v0.8 — 30 novembre 2026.** Morris valide l'axe 4 révisé : chaque réalisation Cursor doit restituer trois éléments complémentaires (rapport synthétique via SDK, Review Handoff détaillé et preuves sur Git, productions versionnables publiées sur Git), accessibles à Studio sans copier-coller. Nora analyse ensuite l'ensemble des artefacts et restitue une synthèse au Pilote au lot 4. Morris autorise la consolidation Git et demande la vérification des impacts sur le contrat produit au lot 1 et les lots suivants. Les mécanismes détaillés ci-dessous constituent des exigences de convergence et des propositions techniques à qualifier, non une nouvelle preuve de fonctionnement. Axe 5 restant à instruire. Aucun GO build, LIVE, publication produit, PR, CI, merge ou promotion.
 
 **Consolidation v0.9 — 30 novembre 2026.** Morris valide les 17 maquettes natives candidates de l'axe 5 et autorise leur consolidation dans la conception et le suivi ML5 sur la même branche documentaire. Les cinq axes du lot 2 sont ainsi validés en contenu et référence visuelle ; les choix techniques encore ouverts, l'organisation des travaux Cursor et leurs preuves restent à qualifier. Aucun GO build, publication produit, LIVE, PR, CI, merge ou promotion. Voir §5.15.
+
+**Consolidation v0.10 — 30 novembre 2026.** Morris valide l'organisation révisée du lot 2 en quatre cycles de construction séquentiels, puis un cinquième cycle de qualification LIVE/REAL en DEV. Cette décision répond aux livraisons partielles et omissions observées lors de contrats Cursor trop denses ou parallélisés. Le périmètre produit, les cinq axes et les 17 maquettes validées restent inchangés. Morris autorise la consolidation des deux documents existants sur la branche documentaire, puis une reprise dans un nouveau chat pour préparer le cycle 1. Aucun GO de construction, publication produit, LIVE, PR, CI, merge ou promotion n'est donné par ce mandat documentaire. Voir §5.16.
 
 ## 1. Contexte et justification
 
@@ -722,7 +725,45 @@ Morris valide les maquettes présentées lors de la revue. Référence native : 
 
 **Limites de la preuve visuelle :** les maquettes sont natives et statiques ; captures inspectées pendant la conception, géométrie de référence relue, aucune interaction prototype ou runtime démontrée. Le texte du brouillon 12.16c conserve des mentions historiques de critères à préciser dans le fil alors que le bloc ajouté illustre une destination Git absente : aligner les causes sur l'état canonique à la construction, sans reprendre ce texte statique comme règle métier. Le détail de traçabilité et la navigation vers les pièces Git restent à raccorder aux capacités effectives, sans supposer de nouveaux écrans. Les exemples LIVE, SHAs, durées et rapports Horizon sont fictifs. La capacité SDK et la persistance restent à qualifier ; un Figma validé n'est pas une preuve F2 runtime.
 
-**Sortie conception :** axes 1–5 VALIDATED IN CONTENT BY MORRIS ; lot 2 reste OPEN, préparation de construction. Organisation des travaux Cursor à arbitrer selon dépendances réelles et SFIA v2.6. Préserver les réserves du lot 1, les gates ENV-01 et le GO spécifique LIVE ; aucun mandat de publication produit induit.
+**Sortie conception :** axes 1–5 VALIDATED IN CONTENT BY MORRIS ; lot 2 reste OPEN, préparation de construction. Organisation séquentielle validée au §5.16. Préserver les réserves du lot 1, les gates ENV-01 et le GO spécifique LIVE ; aucun mandat de publication produit induit.
+
+---
+
+### 5.16. Organisation de la construction du lot 2 — VALIDATED BY MORRIS, 30/11
+
+**Décision :** conserver un seul résultat produit et contrat d'acceptation commun pour le lot 2, mais remplacer la proposition d'un cycle de construction dense par quatre cycles de construction séquentiels et un cycle distinct de qualification réelle. Aucun travail parallèle par défaut ; un seul cycle actif, revue indépendante et gate Morris entre chaque cycle. Justification SEF §§4.3–4.5 : frontières contractuelles et techniques, dépendances d'interface/persistance/autorité, risques de livraison partielle ou d'omission constatés par Morris, besoin de validation indépendante. Le découpage n'est pas dicté par le nombre d'axes ou de frames. Chaque cycle livre code, UX applicable, tests, documentation propriétaire et preuves de sa capacité ; pas de micro-cycle documentaire systématique.
+
+| Cycle / capacité | IN et résultat utilisateur | OUT / dépendance suivante | Profil proposé (à qualifier au contrat) |
+|---|---|---|---|
+| C1 — Contrat et obligations de restitution | Production Nora spécifique à la mission, obligations communes déterministes, destination et mandat Git, qualification READY, versions historiques, inspection des trois obligations avant Oui. Frames 12.02c, 12.04c/d, 12.05c, 12.14c, 12.16c. | Pas de nouveau dispatch SDK, supervision ou collecte. Stabilise le contrat canonique et sa projection pour C2. | Standard |
+| C2 — Transmission et lancement automatique | SDK 1.4.2 qualifié statiquement/avec essais sans effet, projection intégrale exacte, empreinte de transmission, contrôle D6 au point d'effet, serveur propriétaire du déclenchement, mode, claim/unicité, workspace, reprise sûre et présentation de la tentative. Frame 12.06a. | Pas d'historique détaillé ni triple collecte. Stabilise l'identité de tentative et les interfaces d'observation pour C3. | Critical |
+| C3 — Supervision et contrôle de la tentative | Superviseur existant, historique significatif, provenance/fraîcheur, blocages génériques, STOP demandé/observé, réconciliation sans envoi, concurrence, continuité sans navigateur et navigation. Frames 12.04e, 12.06b/c/d, 12.07c. | Pas de triple collecte complète. Raccorde le terminal et les observations à C4 ; aucune disponibilité fictive. | Critical |
+| C4 — Triple restitution et consultation | Rapport SDK original, Review Handoff Git et productions Git, corrélation exacte, lecture distante et disponibilité indépendantes, provenance, historique, retours partiels, reprise de collecte, accès et lecture seule. Frames 12.17–12.21 et raccordements supervision. Non-régression intégrée du lot 2. | Pas de qualification approfondie D8/D9 ni analyse Nora (lots 3/4). Chaîne déterministe prête à qualification réelle C5. | Standard |
+| C5 — Qualification intégrée LIVE/REAL | Mission neuve bornée en DEV, contrat inspecté et autorisé, SDK effectif, supervision, publication par Cursor sur dépôt/branche de qualification autorisés et triple récupération consultable ; revue des preuves et gate de sortie. | GO LIVE/effets Git distinct, pas de RECETTE, de promotion ni de campagne métier globale. Lot 3 après décision Morris de sortie. | Critical |
+
+Les profils sont des propositions acceptées pour l'organisation, à requalifier au regard du blast radius réel et à valider selon SFIA v2.6, notamment si C1/C4 touchent l'autorité, la sécurité ou la persistance de manière structurante. Qualification INC / delivery projet à confirmer par cycle. Aucun profil Critical ni GO technique n'est déduit du seul GO documentaire.
+
+#### 5.16.1. Critères de sortie et frontières de sécurité
+
+| Cycle | Preuves minimales de sortie à instancier dans le contrat |
+|---|---|
+| C1 | Contrat neuf avec les trois obligations et destination/mandat inspectables, empreinte et persistance cohérentes ; mission code et mission externe/sans modification du dépôt métier ; destination absente/incohérente, ancien contrat incomplet, révision/requalification, historique intact ; captures des six frames, non-régression Travail/Exécution. READY contractuel ne prouve pas l'aptitude du dispatch. |
+| C2 | Oui applicable → transmission déterministe intégrale observée au point adaptateur SCRIPTED ; empreintes/corrélation exactes, aucune troncature, refus/obsolescence/mismatch mode/double clic/concurrence sans effet, perte ACK sans renvoi aveugle ; état de lancement honnête et capture. |
+| C3 | Observation persistée et sourcée, même tentative retrouvée, fermeture navigateur, concurrence STOP/réconciliation, perte de communication et reprise, durée supérieure à limite historique ou comportement explicite, fin naturelle concurrente au STOP ; mêmes états entre surfaces, captures et contrôles négatifs. |
+| C4 | Trois sources indépendantes, références Git immuables, contrôle d'accès/identité, rapport SDK distinct, disponibilité complète/partielle, arrêt/échec, récupération tardive et reprise sans redispatch, consultation et captures ; intégration déterministe complète C1–C4. |
+| C5 | Preuve effective SDK LIVE et Git REAL sous mandat spécifique : publication des productions et du handoff, synthèse SDK originale, lecture indépendante des refs et accès dans Studio ; distinction des preuves déterministes/réelles, revue des limites et réserves, aucune assimilation à qualification D8 ou ADOPTED. |
+
+C1–C4 : DEV / SCRIPTED, aucun nouvel effet LIVE, aucun test de publication réelle métier sans mandat distinct. **Frontière transitoire à qualifier dans C1 :** les contrats enrichis ne doivent pas pouvoir être exécutés en LIVE par le chemin historique qui envoie seulement l'instruction. Préserver le sas et l'inspection, expliciter l'inapplicabilité opérationnelle ou le garde-fou nécessaire avant l'effet ; ne pas inventer une conformité de transmission. C2 lève cette limite technique seulement après preuve de son raccordement et dans le mode autorisé. Les protections existantes ne doivent pas être désactivées pour franchir un gate. Si un pivot de persistance, SDK, dépôt, architecture ou autorité est indispensable, STOP et arbitrage Morris. Ce garde-fou précise une dépendance de sécurité, pas une nouvelle architecture arrêtée.
+
+#### 5.16.2. Contrat Cursor et discipline de revue
+
+- Pour chaque cycle : renouveler le Next pre-check Git, qualifier le type/profil, base produit, fichiers IN/OUT, interfaces et responsabilités, tests, preuves, dette/exit, prochaine capacité et STOP ; lire le routing et template SFIA v2.6 réellement applicables. Un seul contrat complet, pas d'instructions concurrentes.
+- Cursor travaille séquentiellement, sans sous-agents parallèles par défaut. Toute exception est justifiée et soumise à arbitrage si elle modifie la frontière ou le risque. Aucun passage automatique au cycle suivant.
+- Matrice de couverture obligatoire : exigence numérotée → statut (traitée / partielle / non traitée / bloquée avec motif) → fichiers/symboles → tests et preuves → réserves/exit. Confronter la matrice au contenu réel des modifications ; synthèse seule insuffisante. Ne pas déclarer READY si un critère bloquant reste non traité.
+- Code, tests, preuves et mise à jour des références fonctionnelles/architecturales dans le même cycle ; contrat visuel F2 extrait avant modification UX et captures runtime comparées. Vérifier non-régression des cycles acquis et tenir le suivi ML5 à jour dans le périmètre autorisé.
+- Pour chaque cycle produisant un rapport, appliquer SFIA v2.6 : Review Pack mono-cycle Light/Full proportionné, contenu complet des créations/modifications exploitable, handoff externe required / publish-in-cycle, commit/push FF L3 et relecture distante (§9.3.1). Full privilégié pour les cycles substantiels, à qualifier. Ne pas confondre ce handoff externe avec le Review Handoff produit généré lors d'une réalisation Studio.
+- Publication DEV de revue souhaitée à chaque cycle pour lecture indépendante ChatGPT : reconduire la branche produit existante si compatible, sous mandat de commit/push explicite et borné par Morris pour le lot 2 ; le mandat lot 1 n'est pas transféré implicitement. Pré-check triggers/PR, tests locaux, aucun CI distant, PR, merge, force-push ou promotion. Relecture distante SHA/tree/diff/code et gate Morris avant la suite. C5 exige en plus un GO LIVE et une destination métier isolée du dépôt de construction.
+- Prochaine action : nouveau chat de reprise, préparation du seul contrat C1. Qualifier en priorité la destination Git de restitution, le modèle canonique et la compatibilité des versions ; choix physiques de branche/dossier, schéma et limites SDK non arrêtés. Préserver les 99 exigences ML5, critères CA/T/Q/PF et réserves lot 1, ENV-01 et versioning (NO RELEASE à ce stade).
 
 ---
 
@@ -1133,7 +1174,7 @@ Le présent lotissement et les modalités détaillées constituent la convergenc
 
 Les éventuels changements structurants de modèle de données, d'autorité, de persistance ou d'architecture restent soumis à arbitrage.
 
-**Actualisation v0.9 :** sortie UX lot 1 (§9.2.2), frontière d'administration (§5.4, §5.7), cinq axes (§5.9), axes 1–4 validés (§5.10–5.13), impacts lot 1 (§5.14), axe 5 et 17 références Figma validées (§5.15). Prochaine action : arbitrer l'organisation des travaux Cursor et qualifier les choix techniques ouverts avant contrat et GO de construction distinct. Les mandats de publication DEV du lot 1 ne sont pas automatiquement étendus au lot 2.
+**Actualisation v0.10 :** sortie UX lot 1 (§9.2.2), frontière d'administration (§5.4, §5.7), cinq axes (§5.9), axes 1–4 validés (§5.10–5.13), impacts lot 1 (§5.14), axe 5 et 17 références Figma validées (§5.15), organisation séquentielle en cinq cycles validée (§5.16). Prochaine action : nouveau chat, pré-check et préparation du seul contrat C1, qualification des choix ouverts et GO de construction distinct. Les mandats de publication DEV du lot 1 ne sont pas automatiquement étendus au lot 2.
 
 Aucun nouveau GO technique, nouveau dispatch, PR, merge, changement de doctrine, passage R6, release, STABLE ou ADOPTED n'est prononcé.
 
