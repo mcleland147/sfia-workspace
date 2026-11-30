@@ -73,3 +73,13 @@ Une tentative refusée n'utilise pas le vert de la réalisation terminée. Refus
 Le panneau 12.05 est composé de l'identification, du titre, du statut, puis des cartes Mandat et portée, Contrôles préalables et Tentatives. Les contrôles sont des lignes distinctes. La transmission intégrale vers Cursor est déclarée non établie. Les six volets de la visionneuse partagée portent les intitulés de la frame : Mission et résultats ; Périmètre et effets ; Exécuteur, capacités et autorité ; Limites, arrêt et réversibilité ; Vérifications, preuves et sources ; Identité, version et intégrité.
 
 L'en-tête d'inspection est « ESPACE PROJET / CONTRAT D'EXÉCUTION », titre « Contrat d'exécution ». Le retour aux interventions rétablit l'en-tête Exécution. Les largeurs contractées restent liste 553, détail 787, mandat 596, consultation 744, écart 18. La hauteur reste adaptative.
+
+## Délimitation — finition du 30 novembre 2026
+
+Morris demande que les deux panneaux d'Exécution restent délimités comme Travail. La référence mesurée à 1680×970 est le bas du compositeur et du stage Travail, à y 954, soit 16 CSS px sous le viewport de 970. Ce n'est pas une hauteur fixe de 688 px.
+
+Le stage d'Exécution ne défile pas. Le conteneur de la surface et le partage prennent l'espace restant après l'en-tête. Les deux panneaux partagent la même limite basse. Le contenu plus long défile dans le panneau, ou dans la visionneuse lorsqu'elle occupe le panneau de droite. L'ouverture de l'instruction ne déplace pas l'en-tête.
+
+La lecture intégrale porte l'en-tête « ESPACE PROJET / INSTRUCTION INTÉGRALE », titre « Instruction intégrale du contrat », sous-titre « Lecture de l'instruction exacte avant autorisation. » « Retour au contrat » referme cette lecture et rétablit « Contrat d'exécution » sur la même version.
+
+L'instruction mise en forme, dans sa portée propre, est à 16 px pour le titre principal, 14 px pour une section de second niveau, 13 px pour le corps, et 12 px pour le texte canonique monospace. Le moteur Markdown partagé n'est pas modifié. Les cartes de mandat sont séparées de 20 px, avec un padding interne de 22 px.

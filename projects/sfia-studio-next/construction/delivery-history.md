@@ -5969,3 +5969,14 @@ Cette synchronisation ne modifie ni code ni RECETTE/STABLE, ne clôt pas les ré
 - **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
 - **Statut** : SHA consigné dans le Review Pack · LOT 1 NOT ACCEPTED · LOT 2 NOT STARTED — NOT ADOPTED
 
+## DELIV-2026-11-30-ML5-CYCLE3-EXECUTION-UX-FINALIZATION
+
+- **Date** : 2026-11-30
+- **Cycle** : 08 Delivery / Standard · lot 1 · finition UX
+- **Base** : `891e7a5a47814e1bb6668b3f41202c36405d65c1`
+- **Nature** : panneaux d'Exécution bornés comme Travail, instruction contractuelle à l'échelle du Studio, cartes de mandat aérées, en-tête de lecture intégrale. L'arborescence validée n'est pas reprise.
+- **Schéma** : 031 inchangé · aucune migration
+- **Build DEV** : `MHsAhKIEKi6qKeVIKB1ap` · 127.0.0.1:3100 · SCRIPTED
+- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
+- **Statut** : SHA consigné dans le Review Pack · LOT 1 NOT ACCEPTED · LOT 2 NOT STARTED — NOT ADOPTED
+

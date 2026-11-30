@@ -332,6 +332,7 @@ export default function ProjectPage() {
   }>({ ready: false, repositoryIds: [], attemptIds: [] });
   const [surface, setSurface] = useState<Surface>(() => parseSurface(searchParams.get("surface")) ?? "travail");
   const [executionInspecting, setExecutionInspecting] = useState(false);
+  const [executionInstruction, setExecutionInstruction] = useState(false);
   const [draft, setDraft] = useState("");
   /** Figma 12.09 — durable retirable D8 dossier ref (survives draft edits). */
   const [dossierAttachment, setDossierAttachment] =
@@ -3705,13 +3706,19 @@ export default function ProjectPage() {
       documentHero={documentHero}
       travailHero={travailHero}
       executionHero={
-        surface === "execution" && executionInspecting
+        surface === "execution" && executionInstruction
           ? {
-              kicker: "ESPACE PROJET  /  CONTRAT D'EXÉCUTION",
-              title: "Contrat d'exécution",
-              sub: "Une version inspectable et son instruction. La transmission intégrale vers Cursor n'est pas encore établie.",
+              kicker: "ESPACE PROJET  /  INSTRUCTION INTÉGRALE",
+              title: "Instruction intégrale du contrat",
+              sub: "Lecture de l'instruction exacte avant autorisation.",
             }
-          : null
+          : surface === "execution" && executionInspecting
+            ? {
+                kicker: "ESPACE PROJET  /  CONTRAT D'EXÉCUTION",
+                title: "Contrat d'exécution",
+                sub: "Une version inspectable et son instruction. La transmission intégrale vers Cursor n'est pas encore établie.",
+              }
+            : null
       }
     >
       <PersonalSpaceOpenSignal
@@ -4330,6 +4337,7 @@ export default function ProjectPage() {
             mode="execution"
             focusContractId={executionContractId}
             onInspectionChange={setExecutionInspecting}
+            onInstructionChange={setExecutionInstruction}
             onDiscussWithNora={(att) => {
               setDossierAttachment(att);
               // Keep composer free for the Pilote's next ask — dossier is a chip (12.09).

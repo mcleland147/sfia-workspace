@@ -100,6 +100,7 @@ export function CursorRealizationSurface(props: {
   }) => void;
   /** MP-08 — after a successful pilot consultation of attempt/bilan (no mutation). */
   onInspectionChange?: (inspecting: boolean) => void;
+  onInstructionChange?: (reading: boolean) => void;
   onPilotConsulted?: (item: {
     kind: "execution" | "result" | "bilan" | "proof";
     attemptId: string;
@@ -125,9 +126,15 @@ export function CursorRealizationSurface(props: {
   const [interventionOpen, setInterventionOpen] = useState<Record<string, boolean>>({});
   const [versionOpen, setVersionOpen] = useState<Record<string, boolean>>({});
   const notifyInspection = props.onInspectionChange;
+  const notifyInstruction = props.onInstructionChange;
+  const setInstruction = (next: boolean) => {
+    setInstructionExpanded(next);
+    notifyInstruction?.(next);
+  };
   const setInspection = (next: boolean) => {
     setInspecting(next);
     notifyInspection?.(next);
+    if (!next) setInstruction(false);
   };
   const [bilan, setBilan] = useState<{
     verdict: string;
@@ -864,7 +871,7 @@ export function CursorRealizationSurface(props: {
                   )}
                   <p>Une nouvelle réalisation reste un acte explicite. Un état terminal ne prouve pas la conformité.</p>
                 </section>
-                <div className="fig-exec-filters">
+                <div className="fig-exec-mandate-actions">
                   <button type="button" className="btn secondary" data-testid="execution-back-to-interventions" onClick={() => setInspection(false)}>
                     Retour aux interventions
                   </button>
@@ -884,6 +891,7 @@ export function CursorRealizationSurface(props: {
                     <button
                       type="button"
                       className="btn"
+                      data-testid="execution-request-execute"
                       disabled={busy}
                       onClick={() => void prepareFromContract(selectedContract)}
                     >
@@ -1168,7 +1176,7 @@ export function CursorRealizationSurface(props: {
                 <ContractViewer
                   contract={viewerModel}
                   instructionExpanded={instructionExpanded}
-                  onToggleInstruction={() => setInstructionExpanded((v) => !v)}
+                  onToggleInstruction={() => setInstruction(!instructionExpanded)}
                   onClose={() => setInspection(false)}
                   onRequestExecute={
                     selectedExecutable

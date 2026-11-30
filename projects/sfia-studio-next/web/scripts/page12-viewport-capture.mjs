@@ -207,19 +207,18 @@ async function main() {
   });
   if (readyEarly) {
     await page.getByTestId("execution-status-filter").selectOption("draft");
-    const filter = await page.evaluate((readyId) => {
-      const status = document.querySelector(".fig-tree-row-contract .fig-tree-status")?.textContent ?? "";
-      const meta = document.querySelector(".fig-tree-row-contract .fig-tree-meta")?.textContent ?? "";
-      const ready = document.querySelector(`[data-testid="contract-select-${readyId}"]`);
-      const historical = document.querySelector("[data-historical='1']");
-      return {
-        parentStatus: status.trim(),
-        parentMeta: meta.replace(/\s+/g, " ").trim(),
-        readyVisible: Boolean(ready && ready.getClientRects().length),
-        historicalVisible: Boolean(historical && historical.getClientRects().length),
-        executeCount: document.querySelectorAll("[data-testid=contract-request-execute]").length,
-      };
-    }, readyEarly.id);
+    const parent = page.getByTestId(`contract-key-${readyEarly.contractKey}`);
+    if (!(await parent.locator("[data-historical='1']").isVisible().catch(() => false))) {
+      await parent.locator("summary").click();
+    }
+    const filter = {
+      contractKey: readyEarly.contractKey,
+      currentId: readyEarly.id,
+      parent: (await parent.locator("summary").innerText()).replace(/\s+/g, " ").trim(),
+      readyVisible: await page.getByTestId(`contract-select-${readyEarly.id}`).isVisible(),
+      historical: await parent.locator("[data-historical='1']").innerText(),
+      executeCount: await page.getByTestId("execution-request-execute").count(),
+    };
     shots[shots.length - 1].filter = filter;
     await page.getByTestId("execution-status-filter").selectOption("all");
   }
@@ -277,10 +276,19 @@ async function main() {
     await page.getByTestId("contract-viewer").waitFor({ timeout: 10_000 });
     await page.getByTestId("execution-mandate").waitFor({ timeout: 10_000 });
     await page.getByRole("heading", { name: "Contrat d'exécution" }).waitFor({ timeout: 10_000 });
-    await shot("12.05-inspection");
+    await shot("12.05-realized");
     shots[shots.length - 1].contractId = readyContract?.id ?? null;
-    shots[shots.length - 1].executeButtons = await page.getByTestId("contract-request-execute").count();
+    shots[shots.length - 1].executeButtons = await page.getByTestId("execution-request-execute").count();
     shots[shots.length - 1].heading = await page.getByTestId("project-surface-title").innerText();
+    shots[shots.length - 1].frames = await page.evaluate(() => {
+      const box = (selector) => {
+        const el = document.querySelector(selector);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { y: Math.round(r.y), h: Math.round(r.height), bottom: Math.round(r.bottom), client: el.clientHeight, scroll: el.scrollHeight };
+      };
+      return { stage: box("[data-testid=project-ml5-realization-stage]"), split: box("[data-testid=execution-split]"), mandate: box("[data-testid=execution-mandate]"), detail: box("[data-testid=execution-detail]") };
+    });
     shots[shots.length - 1].boxes = await boxes([
       "[data-testid=execution-mandate]",
       "[data-testid=execution-detail]",
@@ -292,11 +300,34 @@ async function main() {
     if (await toggle.isVisible().catch(() => false)) {
       await toggle.click();
       await page.locator(".fig-contract-viewer.is-instruction-open").waitFor({ timeout: 5_000 });
+      await page.getByRole("heading", { name: "Instruction intégrale du contrat" }).waitFor({ timeout: 10_000 });
+      await page.getByTestId("contract-instruction-canonical").locator("summary").click();
       await shot("12.14-instruction");
+      shots[shots.length - 1].heading = await page.getByTestId("project-surface-title").innerText();
+      shots[shots.length - 1].contractId = readyContract?.id ?? null;
+      shots[shots.length - 1].type = await page.evaluate(() => {
+        const md = document.querySelector(".fig-cv-instruction-read .safe-md");
+        const heading = md?.querySelector("h1, h2, h3");
+        const paragraph = md?.querySelector("p");
+        const canonical = document.querySelector(".fig-contract-instruction-full");
+        const read = (el) => el ? getComputedStyle(el).fontSize : null;
+        const title = document.querySelector("[data-testid=project-surface-title]");
+        return {
+          titleY: title ? Math.round(title.getBoundingClientRect().y) : null,
+          markdown: read(md),
+          section: read(heading),
+          paragraph: read(paragraph),
+          canonical: read(canonical),
+        };
+      });
       shots[shots.length - 1].boxes = await boxes([
         "[data-testid=contract-instruction]",
         "[data-testid=contract-instruction-full]",
       ]);
+      await page.getByRole("button", { name: "Retour au contrat" }).click();
+      await page.getByRole("heading", { name: "Contrat d'exécution" }).waitFor();
+      shots[shots.length - 1].returnedHeading = await page.getByTestId("project-surface-title").innerText();
+      shots[shots.length - 1].returnedContract = await page.getByTestId("contract-viewer").getAttribute("data-contract-id");
     }
   }
   await page.getByTestId("execution-back-to-interventions").click();
@@ -478,6 +509,32 @@ async function main() {
     status: contract.status,
     createdAt: contract.createdAt ?? null,
   }));
+  const eligibleProject = "proj_62e2e92c-f57a-498b-a36c-6f4be9cf0523";
+  const eligibleContract = "tctr_19033e86-5362-409c-bfdf-89bf27c3a901";
+  await readySurface(`/projects/${eligibleProject}?surface=execution`);
+  const eligibleSelect = page.getByTestId(`contract-select-${eligibleContract}`);
+  if (!(await eligibleSelect.isVisible().catch(() => false))) {
+    await eligibleSelect.locator("xpath=ancestor::details[contains(@class,'fig-exec-intervention')]").locator("> summary").click();
+    await eligibleSelect.locator("xpath=ancestor::details[contains(@class,'fig-exec-contract')]").locator("summary").click();
+  }
+  await eligibleSelect.click();
+  await page.getByTestId("contract-consult").click();
+  await page.getByTestId("execution-request-execute").waitFor();
+  await page.getByRole("heading", { name: "Contrat d'exécution" }).waitFor();
+  await shot("12.05-inspection");
+  shots[shots.length - 1].contractId = eligibleContract;
+  shots[shots.length - 1].executeButtons = await page.getByTestId("execution-request-execute").count();
+  shots[shots.length - 1].viewerExecuteButtons = await page.getByTestId("contract-request-execute").count();
+  shots[shots.length - 1].heading = await page.getByTestId("project-surface-title").innerText();
+  shots[shots.length - 1].frames = await page.evaluate(() => {
+    const box = (selector) => {
+      const el = document.querySelector(selector);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { y: Math.round(r.y), h: Math.round(r.height), bottom: Math.round(r.bottom), client: el.clientHeight, scroll: el.scrollHeight };
+    };
+    return { split: box("[data-testid=execution-split]"), mandate: box("[data-testid=execution-mandate]"), detail: box("[data-testid=execution-detail]"), titleY: Math.round(document.querySelector("[data-testid=project-surface-title]").getBoundingClientRect().y) };
+  });
   await readySurface(`/projects/${PROJECT}?surface=projet`);
   const shell = await page.locator("[data-testid=studio-shell-main]").getAttribute("data-realization-layout");
   shots.push({ name: "shell-projet", realizationLayout: shell });

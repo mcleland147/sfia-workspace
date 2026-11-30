@@ -7007,6 +7007,14 @@
   border-radius: 10px;
   background: #151d2c;
 }
+.fig-exec-detail-panel {
+  display: flex;
+  flex-direction: column;
+}
+.fig-exec-detail-panel > .fig-contract-viewer {
+  flex: 1 1 auto;
+  min-height: 0;
+}
 .fig-exec-contract {
   display: block;
   padding: 0;
@@ -7167,22 +7175,30 @@
 .fig-tree-status.is-confirm,
 .fig-tree-bullet.is-confirm { color: #e0a36c; }
 .fig-mandate-card {
-  margin: 12px 0;
-  padding: 18px;
+  margin: 20px 0 0;
+  padding: 22px 22px 18px;
   border: 1px solid #2b3850;
   border-radius: 10px;
   background: #1b2639;
 }
 .fig-mandate-card h4 {
-  margin: 0 0 10px;
+  margin: 0 0 14px;
   font-size: 15px;
   line-height: 19px;
   font-weight: 600;
   color: #f3f5ff;
 }
 .fig-mandate-card p,
-.fig-mandate-card li { margin: 0 0 8px; font-size: 13px; line-height: 18px; color: #a3b0c7; }
-.fig-preflight-line { display: flex; justify-content: space-between; gap: 12px; }
+.fig-mandate-card li { margin: 0 0 10px; font-size: 13px; line-height: 20px; color: #a3b0c7; }
+.fig-mandate-card p:last-child,
+.fig-mandate-card li:last-child { margin-bottom: 0; }
+.fig-preflight-line { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; }
+.fig-exec-mandate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
 .fig-preflight-line strong { color: #f3f5ff; font-weight: 500; }
 .fig-cv-transmission {
   margin: 8px 0 12px;
@@ -7240,9 +7256,40 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   font-size: 13px;
   line-height: 40px;
 }
-.fig-contract-viewer.is-instruction-open .fig-cv-instruction-read {
-  max-height: 445px;
-  overflow: auto;
+.fig-cv-instruction-read .safe-md {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.fig-cv-instruction-read .safe-md h1 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 0 0 8px;
+}
+.fig-cv-instruction-read .safe-md h2 {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 12px 0 6px;
+}
+.fig-cv-instruction-read .safe-md h3,
+.fig-cv-instruction-read .safe-md h4 {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 10px 0 4px;
+}
+.fig-cv-instruction-read .safe-md p,
+.fig-cv-instruction-read .safe-md li,
+.fig-cv-instruction-read .safe-md td,
+.fig-cv-instruction-read .safe-md th {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.fig-cv-instruction-read .safe-md pre,
+.fig-cv-instruction-read .safe-md code {
+  font-size: 12px;
+  line-height: 1.45;
 }
 .fig-exec-cards {
   list-style: none;

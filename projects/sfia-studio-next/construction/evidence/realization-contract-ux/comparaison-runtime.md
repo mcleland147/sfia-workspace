@@ -86,3 +86,13 @@ Les largeurs à 1680×970 restent liste 553, détail 787, écart 18, mandat 596.
 Les titres métier longs occupent plusieurs lignes. Ils ne sont pas comparés à la largeur d'un titre court de maquette. Le titre canonique reste dans l'attribut `title` et dans le texte affiché. Aucun titre court n'a été persisté.
 
 La version READY `tctr_172e5fec` a déjà une tentative terminée. Exécuter n'est donc pas proposé. Ce n'est pas un oubli de bouton : la condition d'éligibilité existante est conservée. Le brouillon `tctr_16b0007e` est un autre état, « Non exécutable », sans Exécuter. L'historique `tctr_8d9ab023` reste « Lecture seule ».
+
+## 30 novembre 2026 — délimitation et instruction
+
+Build servi `MHsAhKIEKi6qKeVIKB1ap`. Avant correction, l'inspection de `tctr_172e5fec` poussait le partage à une hauteur de 978 px et un bas à 1214. Le stage défilait. L'ouverture de l'instruction amenait le titre à y -28. Le corps Markdown mesurait 14 px et son titre 20 px.
+
+Après correction, à 1680×970, les deux panneaux s'arrêtent à y 954, comme le bas de Travail. Le titre reste à y 121, y compris pendant l'instruction. Le mandat défile en interne : client 716, contenu 890. La visionneuse défile seule : client 674, contenu 1008. Faire défiler la visionneuse laisse le mandat à scroll 0.
+
+À 1680×1200 le partage mesure 1358×948. À 1280×900 il mesure 958×648. Dans les deux cas, la marge basse reste 16 CSS px.
+
+L'instruction mise en forme mesure 16 px pour le premier titre, 13 px pour le paragraphe, 12 px pour le texte canonique. Le filtre ciblé sur `rctr_cgw_ed1bea13` donne le parent « Prêt à réaliser » et « version courante masquée », la ligne « Version 1 · historique », et aucun Exécuter. La version courante `tctr_172e5fec` est masquée. Le parcours éligible distinct est `tctr_19033e86` sur `proj_62e2e92c` : un bouton Exécuter dans le mandat, sans déclenchement. Le sas de ce même contrat reste 595,370,490×230 et se ferme par Échap.

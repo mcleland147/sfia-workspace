@@ -310,7 +310,9 @@ export function ContractViewer(props: {
           data-testid="contract-instruction-toggle"
           onClick={props.onToggleInstruction}
         >
-          Lire l&apos;instruction exacte de la version {c.version}
+          {props.instructionExpanded
+            ? "Retour au contrat"
+            : `Lire l'instruction exacte de la version ${c.version}`}
         </button>
         <div
           className={
