@@ -5,12 +5,12 @@
 | Date du checkpoint | 30 novembre 2026 |
 | Nature | Suivi opérationnel vivant, non normatif, D1 |
 | Périmètre | R5 / ML5 / Livraison 2 — les quatre lots de convergence Exécution / Résultats / Retour Nora |
-| Etat courant | Lot 1 cycle 3 en finalisation ; dernier verdict Cursor NOT READY (handoff d4a9b3d3) ; GO Nora LIVE consommé |
+| Etat courant | Lot 1 construit en DEV avec réserves, convergence UX validée par Morris ; lot 2 ouvert en conception ; GO Nora LIVE antérieur consommé |
 | Autorité | Morris décide ; ChatGPT prépare/revoit ; Cursor construit et qualifie |
-| Statut | DOCUMENTED — candidat documentaire non mergé ; aucun nouveau gate consommé |
-| Base documentaire | `docs/next-openai-studio-convergence-20261126@04c3f57915ff4feda9bbb6fad58ba0d9b1b7c765` |
+| Statut | DOCUMENTED — candidat documentaire non mergé ; sortie UX DEV autorisée par Morris, pas d'acceptation intégrale lot 1 ni GO de build lot 2 |
+| Base documentaire | Conception v0.6 `541c3185de840ac05a1b9392ebc018f9be287875` ; historique v0.5 `04c3f57915ff4feda9bbb6fad58ba0d9b1b7c765` |
 
-Ce suivi consolide la trajectoire validée, les preuves historiques et l'état courant depuis le premier cycle du lot 1 de Livraison 2. Il ne remplace ni la [conception v0.5](convergence-realisation-gouvernee-et-resultats.md), ni la Roadmap, ni le contrat d'acceptation, ni le registre des 99 exigences ML5. Les travaux antérieurs de Livraison 1 et les cycles historiques ML5 sont des dépendances, pas un périmètre déclaré requalifié ici. Ce document ne constitue pas un prompt Cursor, une nouvelle doctrine ou un GO technique.
+Ce suivi consolide la trajectoire validée, les preuves historiques et l'état courant depuis le premier cycle du lot 1 de Livraison 2. Il ne remplace ni la [conception v0.6](convergence-realisation-gouvernee-et-resultats.md), ni la Roadmap, ni le contrat d'acceptation, ni le registre des 99 exigences ML5. Les travaux antérieurs de Livraison 1 et les cycles historiques ML5 sont des dépendances, pas un périmètre déclaré requalifié ici. Ce document ne constitue pas un prompt Cursor, une nouvelle doctrine ou un GO technique.
 
 ## 1. Lecture immédiate — checkpoint
 
@@ -18,14 +18,14 @@ Ce suivi consolide la trajectoire validée, les preuves historiques et l'état c
 |---|---|---|
 | Lot 1 — Contrat et continuité, cycle 1 | Socle publié et revu ; passage au cycle 2 autorisé | Préserver intégrité, filiation, concurrence et historique |
 | Lot 1 — cycle 2 | Production Nora publiée ; revue favorable avec réserves reportées | Préserver qualification positive et intégrité du contrat |
-| Lot 1 — cycle 3 | PARTIAL / NOT READY ; code publié jusqu'à 5254c2f0, delta suivant local | Finaliser les preuves F2 et Q1→Q2, provenance UNCHANGED, retests, publication conditionnelle et revue |
-| Lot 2 — Exécution et supervision | NON ENGAGÉ dans cette convergence ; socle historique existant | Préparation du contrat après qualification du lot 1 ; GO Morris distinct avant construction |
+| Lot 1 — cycle 3 | UX DEV VALIDATED BY MORRIS ; candidat publié `50247ab2` ; construction terminée avec réserves | Qualification cognitive positive, Q1→Q2 et campagne neuve reportées à qualification intégrée ; pas d'acceptation intégrale |
+| Lot 2 — Exécution et supervision | OPEN — CONCEPTION ; quatre axes et frontière d'administration validés par Morris | Conception détaillée, pré-check et contrat de construction ; GO build et LIVE distincts |
 | Lot 3 — Résultats et preuves | NON ENGAGÉ dans cette convergence ; socle historique partiel | Dossier de résultat, collecte et qualification D8/D9 |
 | Lot 4 — Retour Nora et continuité | NON ENGAGÉ dans cette convergence ; socle historique partiel | Analyse cognitive finale et poursuite contextualisée |
 | Qualification intégrée Livraison 2 | NOT RUN de bout en bout sur la cible | Rejeu métier réel après raccordement des quatre lots |
 | ML5 global / R6 | R5 IN PROGRESS / ML5 OPEN / LIVRAISON 1 NOT ACCEPTED / R6 NOT STARTED | Gates distincts ; NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
 
-**Checkpoint prioritaire :** le nouveau handoff d4a9b3d3 est arrivé pendant la publication de ce suivi. Lire §6.6 avant toute reprise ; il actualise les faits des §§1–2 et 6.5, conservés comme historique. Le GO Nora LIVE du 30/11 est consommé ; aucun second tour autorisé.
+**Checkpoint prioritaire :** lire §6.7 (sortie DEV lot 1) et §7 (lot 2 ouvert en conception). Les checkpoints §6.1–6.6 sont historiques, dont d4a9b3d3. Le GO Nora LIVE du 30/11 est consommé ; aucun second tour autorisé.
 
 Le candidat local n'est pas le SHA produit distant. Les statuts « publié », « implémenté », « couverture vérifiée », « comportement prouvé », « accepté » et « ADOPTED » ne sont pas interchangeables.
 
@@ -36,19 +36,19 @@ Le candidat local n'est pas le SHA produit distant. Les statuts « publié », �
 | Dépôt | mcleland147/sfia-workspace |
 | Main et base commune | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
 | Branche produit DEV | `sfia/next-ml5-integrated-delivery-20261123` |
-| HEAD produit distant | `5254c2f07288a73c2028c7dc9cc1d082539fcd1e` ; tree `e224a4a4b79ef76b975555f7ffe449462d3cd74a` |
-| Conception v0.5 | `04c3f57915ff4feda9bbb6fad58ba0d9b1b7c765` ; blob `159ffa76e24bd0573e2f8a7328304bf11a40505b` |
-| Handoff du candidat local | `1b0c0142eb75377f528cd6f977c733dd79a599fa` ; blob `1f1f7ce2d551ada5e44c0932cdb993406ffd7e64` |
+| HEAD produit distant | `50247ab226ec7c9eb894cbc2dee89409e6cd251b` ; tree `a32bb6b36ea3d9b1a58c84699ad5e6095cd83862` |
+| Conception v0.6 | `541c3185de840ac05a1b9392ebc018f9be287875` ; blob `4fdea058fd18a163be444568e93b3588217cc3c5` |
+| Handoff final lot 1 | `c054dd634da9e391ca5a36c929d788c7a25622c3` ; blob `6e198d30fe3ae5a3ad23d9e9da5e842bb237a2da` |
 | Worktree rapporté | /Users/morris/Projects/sfia-wt-next-ml5-20261123 ; état réel NON OBSERVÉ par ChatGPT |
-| Delta local selon handoff | 13 fichiers suivis, +733/-173, deux scripts de qualification reproduits ; ne préjuge pas des fichiers untracked actuels |
-| DEV servi selon rapport | 127.0.0.1:3100 ; build KYQ5zceQu0xb_Z9fgiynw ; Cursor SCRIPTED |
+| Etat local | NON OBSERVÉ ; vérifier HEAD, base, staged, untracked et worktree au prochain contrat |
+| DEV servi selon rapport | 127.0.0.1:3100 ; build MHsAhKIEKi6qKeVIKB1ap ; Cursor SCRIPTED |
 | DB DEV / tests | port 5433, sfia_next_dev / sfia_next_e2e ; schéma 031 |
-| RECETTE | port 3200 / PG 5434 ; PID 68594 précédemment rapporté ; inchangée selon rapports de ce lot ; identité effective à vérifier localement |
+| RECETTE | port 3200 / PG 5434 ; PID 68594, commit 61976b98be2d, build jPuqiNPLoh9eKUdBF_ttz rapportés inchangés ; identité effective NON OBSERVÉE par ChatGPT |
 | Versioning | 0.0.0-dev ; NO RELEASE ; STABLE NOT AVAILABLE |
 
 Le serveur DEV utilise les surcharges temporaires `SFIA_CURSOR_EFFECT_MODE=SCRIPTED` et `SFIA_CURSOR_WORKSPACE_ROOT=/tmp/sfia-next-contract-qualification-ws`. Le fichier .env.local contient toujours LIVE et l'ancienne racine absente. Ne pas redémarrer sans les surcharges, ni recréer l'ancienne racine, ni réactiver LIVE implicitement. Vérifier mode effectif, plans persistés et absence de reprise de tentatives LIVE. RECETTE/STABLE protégées. Ne pas confondre le mode de Nora avec le mode d'effet Cursor.
 
-[Produit au SHA observé](https://github.com/mcleland147/sfia-workspace/tree/5254c2f07288a73c2028c7dc9cc1d082539fcd1e/projects/sfia-studio-next) · [Dernier handoff complet](https://github.com/mcleland147/sfia-workspace/blob/1b0c0142eb75377f528cd6f977c733dd79a599fa/sfia-review-handoff/latest-chatgpt-review.md)
+[Produit au SHA observé](https://github.com/mcleland147/sfia-workspace/tree/50247ab226ec7c9eb894cbc2dee89409e6cd251b/projects/sfia-studio-next) · [Handoff final lot 1](https://github.com/mcleland147/sfia-workspace/blob/c054dd634da9e391ca5a36c929d788c7a25622c3/sfia-review-handoff/latest-chatgpt-review.md)
 
 ## 3. Cible métier et invariants à préserver
 
@@ -195,9 +195,34 @@ Fixture LIVE : proj_5df7937b-744f-4a7c-90d1-364e7ce0c140, tctr_7cf7c447-cf52-493
 
 **Suite immédiate :** revue indépendante du dernier delta consolidé, diagnostic de l'examen insuffisant et du sas, non-régression documentaire réellement exercée, clôture des preuves F2 et autorité selon mandat ou arbitrage Morris. Les tâches S1 et S4 sont avancées selon rapport, pas une acceptation indépendante ; S3 est bloquée sur absence de Q2, GO consommé ; S2/S5/S6/S7/S8 restent ouvertes. Préparation conceptuelle lot 2 possible sans effet, mais aucun lancement avant gate lot 1. Ne pas répéter le GO précédent.
 
-## 7. Lot 2 — Exécution et supervision (préparation suivante, aucun GO de build)
+### 6.7. Checkpoint de sortie DEV — convergence UX validée, 30 novembre 2026
 
-Source propriétaire : conception v0.5 §5. Le socle historique D7/SDK existe (Pilotage 360 avait établi une communication LIVE et reçu un rapport, mais pas un résultat métier abouti). Le travail suivant est la convergence de cette capacité, pas une reconstruction complète.
+Les verdicts précédents et leurs écarts restent historiques (§6.1–6.6). La progression publiée des compléments du cycle 3 est :
+
+| Candidat produit | Handoff | Résultat et limites |
+|---|---|---|
+| `60c07d9c` | `44575da2` | Sas Oui/Non simplifié, 64 PASS rapportés ; écarts de dimensionnement et d'arborescence persistants. |
+| `36f0ec15` | `21293c8f` | Nouvelle arborescence inspirée Journal, 65 PASS rapportés ; inspection Morris non satisfaisante, retraits écrasés par CSS. |
+| `891e7a5a` | `0bda4eb4` | Retraits calculés de 36 px, filtrage et présentation corrigés, 66 PASS rapportés ; preuves READY/filtre et handoff à régulariser. |
+| `50247ab2` | `c054dd63` | Finitions : panneaux bornés comme Travail, typographie 16/13/12 px, cartes espacées de 20 px, navigation instruction, preuves et diffs régularisés. |
+
+Candidat final distant : `50247ab226ec7c9eb894cbc2dee89409e6cd251b`, parent `891e7a5a47814e1bb6668b3f41202c36405d65c1`, tree `a32bb6b36ea3d9b1a58c84699ad5e6095cd83862`. Handoff `c054dd634da9e391ca5a36c929d788c7a25622c3`, blob `6e198d30fe3ae5a3ad23d9e9da5e842bb237a2da`. 66 tests PASS rapportés (30 unitaires et 36 PG, non cumulés), build Next et diff check PASS rapportés. Pas de PR, CI NOT RUN — BY MANDATE, pas de migration, promotion ni nouvelle consommation LIVE. Publication et contenu Git revus par ChatGPT ; tests non rejoués, processus locaux non observés, PNG binaires non inspectés indépendamment. Morris a inspecté le DEV et confirmé le 30/11 : « De mon côté c'est ok, on peut passer au lot 2 ».
+
+Acquis : limite basse à y954 à 1680×970 (16 px de marge, comme Travail), défilement indépendant, arborescence préservée, sas 595,370,490×230 ; READY éligible distinct du READY déjà réalisé, filtre ciblé conservant la vraie version courante, ouverture documentaire observée sur une référence valide. Le handoff contient les deux diffs demandés ; réserve formelle : manifeste JSON non intégralement reproduit dans les annexes, consultable sur Git. Signal 141 du publisher après push, distant relu et vérifié. Voir contrat visuel et manifeste au SHA produit final.
+
+**Décision Morris :** convergence UX DEV validée, travaux du cycle 3 terminés ; lot 1 construit avec réserves, LOT 1 NOT ACCEPTED au sens de réception intégrale. Lot 2 OPEN — CONCEPTION. Aucun GO build, effet LIVE ou publication produit lot 2 par cette décision. Pas de RECETTE avant raccordement des quatre lots. Réserves :
+
+| Réserve | Propriétaire / critère de sortie |
+|---|---|
+| Requalification cognitive positive | Qualification intégrée d'autorité/cognition : `unchanged_applicable` sur le même contrat/version/empreinte, qualification applicable. Ne pas rejouer le tour consommé ; GO spécifique si LIVE nécessaire. |
+| Q1→Q2 navigateur | Qualification intégrée : Q2 réelle ou déterministe explicitement distinguée, Q1 obsolète refusée sans effet, Q2 applicable et identité conservée ; pas de faux PASS. |
+| Campagne métier neuve | RECETTE intégrée après lots 2–4 : demande neuve, chaîne complète, preuves réelles, projets historiques préservés. |
+| Traçabilité documentaire | Maintenir sources, refs et preuves dans le prochain travail utile, sans micro-cycle ; manifeste et diffs consultables. Roadmap candidate encore en retard, non modifiée par ce mandat. |
+| Actions Exécuter | Lot 2 : vérifier les deux entrées UI sur un mécanisme d'autorité unique, idempotent, pas de double effet. |
+
+## 7. Lot 2 — Exécution et supervision (ouvert en conception, aucun GO de build)
+
+Source propriétaire : conception v0.6 §5, notamment §§5.4, 5.7 et 5.9. Le socle historique D7/SDK existe (Pilotage 360 avait établi une communication LIVE et reçu un rapport, mais pas un résultat métier abouti). Le travail suivant est la convergence de cette capacité, pas une reconstruction complète.
 
 **Résultat utilisateur :** le Pilote lance la réalisation exacte qu'il a inspectée et suit son déroulement, même après fermeture du navigateur, sans effet double ni perte d'identité.
 
@@ -205,17 +230,19 @@ Source propriétaire : conception v0.5 §5. Le socle historique D7/SDK existe (P
 |---|---|---|
 | Transmission contractuelle intégrale | Enveloppe déterministe du contrat autorisé : projet/intervention/contrat/version, quatre engagements, six volets, instruction exacte, restrictions, critères, références et corrélation tentative ; instruction = portée opérationnelle | Vérifier intégrité corps/instruction/enveloppe effectivement reçue. Aucune régénération ; contradiction bloquante. SDK SCRIPTED puis LIVE sous GO |
 | Autorité et mode fournisseur | D6/D7 qualification exacte, claim/lease/fencing, un seul envoi ; mode du plan et adaptateur effectif opposables | Test mismatch après redémarrage/configuration ; aucun plan SCRIPTED ne doit provoquer un effet LIVE |
-| Capacités et confinement | Vérifier outils/MCP effectifs, permissions et workspace réellement isolé, sans confondre besoins déclarés et autorité accordée | Contrôles positifs/négatifs, aucune extension de privilèges implicite |
+| Frontière d'administration et workspace | MCP, credentials, droits Git Cursor et configuration vérifiés et administrés par le Pilote hors Studio ; besoins dans le contrat, blocages remontés par Cursor. Studio conserve les garanties applicatives et qualifie les limites réelles de confinement SDK | Pas d'inventaire ni de contrôle MCP supplémentaire, pas d'extension de privilèges implicite ; qualification de l'isolation de la frontière Studio avant LIVE |
 | Git | Option A validée selon conception §5.7 : Cursor réalise Git couvert par le mandat ; Studio vérifie les faits accessibles indépendamment. Qualifier gitScope actuellement incomplet/null et réserve AtelierFlux | Mission avec/sans Git ; contrôle branch/base/chemins/opérations ; pas de publisher de code concurrent ni Git imposé |
 | Supervision LIVE | Etats réellement observés SDK, agent/run, activité, erreur, attente, STOP demandé/confirmé, dernière observation | Aucun pourcentage ou activité fictive ; refresh/reconnexion sans redispatch, suivi intelligible depuis Exécution |
 | Résilience | Perte ACK, timeout, concurrence, redémarrage, lease/claim, état inconnu, STOP et effets partiels ; arrêt ≠ rollback | Réconciliation de même tentative ; pas de relance aveugle ; preuves UNIT/PG/API/BROWSER puis SDK LIVE borné |
-| UX et raccordements | Page 12 états supervision applicables, langage métier, shell partagé ; préparer le passage de la tentative terminale vers collecte | Contrat Figma natif et captures runtime ; références exactes et absence de dossier fictif |
+| UX et raccordements | Page 12 états supervision applicables, langage métier, shell partagé ; préparer le passage de la tentative terminale et du rapport disponible vers collecte | Contrat Figma natif et captures runtime ; références exactes et absence de dossier fictif |
+
+**Arbitrage Morris du 30 novembre :** objectif = supprimer les copier-coller aller/retour, pas administrer Cursor depuis Studio. Le Pilote configure Cursor, MCP, Git et outils ; Studio transmet et supervise, Cursor réalise et rapporte. Les quatre axes de conception validés sont 1) Transmission intégrale, 2) Lancement automatique sous autorité, 3) Supervision réelle et résilience, 4) Fin de réalisation et retour technique automatique vers lot 3. Ce sont des axes de conception, pas quatre cycles obligatoires. Pas de nouvelle couche d'administration. SDK local existant 1.4.2 à qualifier, sans changement de fournisseur décidé.
 
 **Pré-check lot 2 impératif :** lire code réel du candidat final lot 1, notamment dispatch/SDK adapter, contrat canonique et projection, contrôles D6/D7 et workspace, supervision/reconciliation, preuves historiques, as-built, architecture et UX applicable. Confirmer l'écart décrit au §5.3 (envoi de l'instruction seule via agent.send) au SHA réellement courant. Instruire le format concret SDK, sans présumer une API ou fonctionnalité disponible ; vérifier les sources SDK applicables. Qualifier le blast radius (API, persistance, sécurité, autorité, UX, tests), les modes, coûts et frontières. Ne pas réutiliser par inertie l'ancien Studio.
 
-**Gate préalable aux effets LIVE :** sécuriser la divergence possible entre effectProviderMode enregistré et mode résolu par environnement au dispatch ; confinement et capacités réelles ; Git limité et diagnostic AtelierFlux ; GO spécifique de Morris pour la qualification Cursor LIVE, lane DEV, fixture isolée et effets bornés. Ne pas réactiver l'ancienne racine ou LIVE automatiquement. La preuve Q1→Q2 du lot 1 ne vaut pas preuve SDK LIVE.
+**Gate préalable aux effets LIVE :** sécuriser la divergence possible entre effectProviderMode enregistré et mode résolu par environnement au dispatch ; confinement de la frontière Studio et limites SDK ; environnement Cursor administré par le Pilote (pas de contrôle MCP supplémentaire dans Studio) ; Git limité et diagnostic AtelierFlux ; GO spécifique de Morris pour la qualification Cursor LIVE, lane DEV, fixture isolée et effets bornés. Ne pas réactiver l'ancienne racine ou LIVE automatiquement. La preuve Q1→Q2 du lot 1 ne vaut pas preuve SDK LIVE.
 
-**OUT :** qualification indépendante complète D8, analyse finale Nora, capitalisation transverse (lots 3/4) ; pas de refonte cognitive générale, pas de promotion. Référentiel CA-04 à CA-06, CA-09/10, T-02 à T-06, T-08, Q/PF applicables. Lot à préparer en macro-lot cohérent code/UX/tests/docs ; découpage en cycles uniquement si frontière/risque/gate réel, à proposer après pré-check, pas imposé ici. Entrée conditionnée à la décision Morris de sortie lot 1 ; GO de préparation ≠ GO de construction.
+**OUT :** qualification indépendante complète D8, analyse finale Nora, capitalisation transverse (lots 3/4) ; pas de refonte cognitive générale, pas de promotion. Référentiel CA-04 à CA-06, CA-09/10, T-02 à T-06, T-08, Q/PF applicables. Lot à préparer en macro-lot cohérent code/UX/tests/docs ; découpage en cycles uniquement si frontière/risque/gate réel, à proposer après pré-check, pas imposé ici. Entrée en conception autorisée par Morris le 30/11 après sortie UX lot 1 ; GO de préparation ≠ GO de construction ni LIVE.
 
 ## 8. Lot 3 — Résultats, preuves et qualification (à engager après lot 2)
 
@@ -249,18 +276,18 @@ Critères : analyse Nora LIVE pertinente sur résultat complet et incomplet, lec
 
 ## 10. Qualification intégrée ML5 / Livraison 2 et réserves transverses
 
-Référentiel v0.5 §12 : 99 exigences ML5 et scénarios CA/T/Q/PF à réconcilier individuellement. Aucun taux global ou PASS des 99 IDs n'est déduit de ce document. Le registre propriétaire doit être actualisé sous mandat adapté (la copie documentaire présente des instantanés de versions et une divergence de disponibilité du registre sur la branche produit ; vérifier le fichier réellement propriétaire à chaque reprise).
+Référentiel v0.6 §12 : 99 exigences ML5 et scénarios CA/T/Q/PF à réconcilier individuellement. Aucun taux global ou PASS des 99 IDs n'est déduit de ce document. Le registre propriétaire doit être actualisé sous mandat adapté (la copie documentaire présente des instantanés de versions et une divergence de disponibilité du registre sur la branche produit ; vérifier le fichier réellement propriétaire à chaque reprise).
 
 Scénario directeur : projet fictif isolé inspiré de Pilotage 360, demande réelle Nora, plusieurs sources, V1/V2, discussion sans création, inspection/autorisation exacte, transmission et réalisation LIVE sous GO, suivi/reconnexion, collecte et qualification D8/D9, avis Nora, reprise contextualisée et correction filiée si pertinente. Préserver les projets historiques. Exercices négatifs : version/qualification obsolète, refus, double clic/perte ACK, fermeture/redémarrage, STOP effets partiels, source indisponible, rapport incomplet/contradictoire, preuve insuffisante, Git hors mandat, requalification sans redispatch, isolation inter-Pilotes/projets. Distinguer UNIT / PG / API / BROWSER / F2 / Nora LIVE / Cursor LIVE / REAL.
 
 | Réserve / dépendance | Propriétaire / sortie |
 |---|---|
-| Mismatch mode plan/adaptateur, workspace et droits effectifs | Lot 2, avant tout Cursor LIVE |
+| Mismatch mode plan/adaptateur, workspace et limites SDK | Lot 2, avant tout Cursor LIVE ; administration Cursor et droits MCP/Git sous responsabilité Pilote hors Studio |
 | Transmission complète, SDK et supervision | Lot 2 |
 | Git AtelierFlux, gitScope, tests D9 (92 autres tests non rejoués dans consolidation cycle 2) | Lot 2 pour les effets concernés, vérifier sans présumer cause commune |
 | D8 indépendant et confinement des vérifications | Lot 3 ; aucun faux PASS |
 | Avis Nora réel et capitalisation | Lot 4 |
-| F2 et UX globale | Gate recette UX conservé ; critères du cycle 3 maintenus par mandat ; toute dérogation Morris explicite |
+| F2 et UX globale | Convergence UX cycle 3 validée en DEV ; gate recette UX conservé, pas de F2 global PASS par inférence |
 | 16 diagnostics tsc historiques | Dette connue ; comparer avant/après, aucune régression nouvelle ; sortie transverse à arbitrer selon impact |
 | Allocation cognitive, FinOps, activité Nora, continuité D3 et Journal | Réserves transverses ; traiter blocage pertinent, pas de nouveau moteur ni ouverture générale |
 | WEB LIVE, dictée, administration | Hors périmètre immédiat, statuts précédents conservés |
@@ -271,7 +298,7 @@ Le résultat technique, la conformité du livrable et l'atteinte de l'objectif m
 
 ## 11. Mode de maintien de ce suivi
 
-A chaque reprise : vérifier les quatre refs, lire SEF, Roadmap main et candidate, décisions applicables, conception v0.5, handoff canonique et code au SHA exact ; corréler candidat local/HEAD/build. Local inaccessible = NON OBSERVÉ. Ajouter un checkpoint factuel (date, lot/cycle, produit/handoff, résultats, niveaux de preuve, réserves/propriétaire/exit, décisions Morris, prochaine action) ; ne pas écraser les preuves historiques. Ne pas multiplier les documents ou cycles de recopie.
+A chaque reprise : vérifier les quatre refs, lire SEF, Roadmap main et candidate, décisions applicables, conception v0.6, handoff canonique et code au SHA exact ; corréler candidat local/HEAD/build. Local inaccessible = NON OBSERVÉ. Ajouter un checkpoint factuel (date, lot/cycle, produit/handoff, résultats, niveaux de preuve, réserves/propriétaire/exit, décisions Morris, prochaine action) ; ne pas écraser les preuves historiques. Ne pas multiplier les documents ou cycles de recopie.
 
 Pour Cursor : guide de routage Git §4.3.0b + template v2.6 §2.0.H et §5, profil Standard par défaut/Critical justifié ; ENV-01 et product versioning ; Review Pack mono-cycle Light/Full, réinitialisé, créations intégrales et modifications exactes ; handoff required/publish-in-cycle, mono-fichier FF, relecture distante et retour branche. Le rapport d'un STOP doit exposer le delta local exact. L3 handoff n'est pas un push produit. Les GO de publication produit de lot 1 restent bornés à sa branche et à ses conditions, sans PR/CI distante/merge ; lot 2 nécessite un mandat distinct. ChatGPT revoit, Morris décide.
 
@@ -284,4 +311,6 @@ Pour Cursor : guide de routage Git §4.3.0b + template v2.6 §2.0.H et §5, prof
 
 **Limites du checkpoint :** refs et handoffs distants consultés, historique complété par les revues et décisions conversationnelles du chantier ; tests et DB non rejoués par ChatGPT, worktree et serveur locaux non observés directement ; images locales non vérifiables par leurs seuls hashes. Les preuves historiques restent à leur candidat d'origine. Le GO du 30/11 n'est pas une preuve d'exécution. Le document est publié en D1 sur la branche documentaire existante sous GO explicite Morris du 30/11, création d'un seul fichier, sans modification de main, branche produit, Roadmap, SEF, décision, code, PR ou merge.
 
-**Prochaine action :** revoir le dernier handoff d4a9b3d3 et les constats §6.6 avant tout nouveau mandat ; qualifier les options de sortie du cycle 3 sans répétition LIVE automatique. Préparer l'entrée du lot 2 sans lancer sa construction ; solliciter un GO distinct après gate lot 1.
+**Actualisation du mandat documentaire — 30/11 :** Morris autorise la consolidation directe de la conception v0.6 (D2 contenu validé) et du présent suivi (D1 factuel) sur `docs/next-openai-studio-convergence-20261126`, base initiale `7e59f327`, conception publiée à `541c3185`. Aucun autre fichier, code, main, branche produit, handoff, PR, CI, merge ou promotion dans ce mandat. Roadmap candidate reste un instantané antérieur ; le présent checkpoint prévaut pour ce suivi ML5, sa synchronisation nécessite un mandat adapté. Les statuts historiques sont conservés comme tels.
+
+**Prochaine action :** conception détaillée du lot 2 selon §7 et conception v0.6 §5.9, avant contrat Cursor et GO de construction distinct. Aucun nouveau LIVE ni effet technique.
