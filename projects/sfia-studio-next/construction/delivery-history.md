@@ -5980,3 +5980,14 @@ Cette synchronisation ne modifie ni code ni RECETTE/STABLE, ne clôt pas les ré
 - **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
 - **Statut** : SHA consigné dans le Review Pack · LOT 1 NOT ACCEPTED · LOT 2 NOT STARTED — NOT ADOPTED
 
+## DELIV-2026-11-30-ML5-C1-RESTITUTION-CONTRACT
+
+- **Date** : 2026-11-30
+- **Cycle** : 08 Delivery / Critical · lot 2 · C1 contrat et obligations de restitution
+- **Base** : `50247ab226ec7c9eb894cbc2dee89409e6cd251b`
+- **Nature** : trois obligations communes canoniques dans `acceptanceJson`, destination de restitution dans `gitScopeJson`, refus READY si l'une manque, aucun dispatch Cursor LIVE. La transmission intégrale reste C2.
+- **Schéma** : 031 inchangé · aucune migration
+- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
+- **Réserve** : le SHA de base n'est pas observé dans ce cycle. Un contrat Nora dont le dépôt est rattaché reste DRAFT tant que ce SHA n'est pas établi. Les six frames Figma C1 ne sont pas encore comparées au runtime.
+- **Statut** : SHA consigné dans le Review Pack · C2 NON AUTORISÉ · LOT 1 NOT ACCEPTED — NOT ADOPTED
+

@@ -26,9 +26,10 @@ import { __resetScriptedCursorRunsForTests } from "@/domains/execution/cursor-sd
 import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
 import { newId } from "@/lib/ids";
 import type { TechnicalContractBody } from "@/domains/execution/types";
+import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
 
 function body(): TechnicalContractBody {
-  return {
+  return withScriptedRestitution({
     title: "C24 nora resume",
     engagements: {
       willDo: "resume avis",
@@ -56,7 +57,7 @@ function body(): TechnicalContractBody {
     stopConditions: ["STOP"],
     reversibilityLimits: ["no rollback"],
     gitScope: null,
-  };
+  });
 }
 
 describe("C24 cognitive avis resume from technical COMPLETE", () => {

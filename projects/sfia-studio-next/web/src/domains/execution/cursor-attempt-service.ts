@@ -118,6 +118,25 @@ export async function prepareCursorExecution(input: {
       { exposeMessage: true },
     );
   }
+  const { restitutionBlockedReasons } = await import("./restitution-obligations");
+  const restitutionGaps = restitutionBlockedReasons({
+    acceptance: JSON.parse(contract.acceptanceJson || "{}"),
+    gitScope: contract.gitScopeJson ? JSON.parse(contract.gitScopeJson) : null,
+  } as import("./types").TechnicalContractBody);
+  if (restitutionGaps.length > 0) {
+    throw new StudioError(
+      "REQUIRES_REQUALIFICATION",
+      `Ce contrat ne peut plus produire d'effet : ${restitutionGaps.join(", ")}. Reprenez-le avec Nora.`,
+      { exposeMessage: true },
+    );
+  }
+  if (resolveCursorAdapterMode() === "LIVE") {
+    throw new StudioError(
+      "INVALID_REQUEST",
+      "Préparation Cursor LIVE refusée jusqu'à la transmission intégrale du contrat.",
+      { exposeMessage: true },
+    );
+  }
   // C19: READY historique ≠ applicabilité actuelle au point d'effet.
   const { assertTechnicalContractMandateApplicable } = await import(
     "./mandate-applicability"
@@ -807,6 +826,15 @@ export async function dispatchCursorExecution(input: {
   });
 
   const plan = JSON.parse(row.planJson) as CursorExecutionPlan;
+  const resolvedMode = resolveCursorAdapterMode();
+  const { cursorLiveDispatchBlocked } = await import("./cursor-sdk-adapter");
+  if (cursorLiveDispatchBlocked(plan.effectProviderMode, resolvedMode)) {
+    throw new StudioError(
+      "INVALID_REQUEST",
+      "Dispatch Cursor LIVE refusé jusqu'à la transmission intégrale du contrat.",
+      { exposeMessage: true },
+    );
+  }
   if (plan.contractFingerprint !== row.fingerprint) {
     throw new StudioError("REQUIRES_REQUALIFICATION", "Plan ≠ fingerprint tentative");
   }

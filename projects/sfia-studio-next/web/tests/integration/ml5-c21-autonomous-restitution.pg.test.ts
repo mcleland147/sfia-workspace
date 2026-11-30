@@ -25,6 +25,7 @@ import {
 } from "@/domains/execution/cursor-attempt-service";
 import { createTechnicalContract } from "@/domains/execution/technical-contract";
 import type { TechnicalContractBody } from "@/domains/execution/types";
+import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
 import { __resetScriptedCursorRunsForTests } from "@/domains/execution/cursor-sdk-adapter";
 import {
   createEmptyInvestigation,
@@ -35,7 +36,7 @@ import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/se
 import { newId } from "@/lib/ids";
 
 function sampleBody(): TechnicalContractBody {
-  return {
+  return withScriptedRestitution({
     title: "C21 autonomous restitution",
     engagements: {
       willDo: "scripted finish + auto handoff",
@@ -66,7 +67,7 @@ function sampleBody(): TechnicalContractBody {
     stopConditions: ["STOP"],
     reversibilityLimits: ["no rollback"],
     gitScope: null,
-  };
+  });
 }
 
 async function seedWithCognitiveFiliation(label = `c21-${newId("nm").slice(-8)}`) {

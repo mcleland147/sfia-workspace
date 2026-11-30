@@ -39,6 +39,16 @@ export type TechnicalContractBody = {
   acceptance: {
     criteria: string[];
     expectedProofs: string[];
+    /**
+     * Studio-owned restitution obligations. Absent on historical contracts.
+     * Present values are part of the contract fingerprint. Never defaulted
+     * into a historical fingerprint.
+     */
+    commonObligations?: {
+      sdkReport: string;
+      reviewHandoff: string;
+      gitProductions: string;
+    };
   };
   executor: {
     kind: "CURSOR_SDK_LOCAL";
@@ -55,6 +65,13 @@ export type TechnicalContractBody = {
     baseRef?: string | null;
     workBranch?: string | null;
     baseSha?: string | null;
+    /** Canonical per-attempt folder rule. The attempt id is bound in C2. */
+    restitutionFolderRule?: string | null;
+    publicationOps?: Array<"create_branch" | "commit" | "push">;
+    /** True when the mission itself modifies the business repository. */
+    businessMutation?: boolean;
+    /** Nora proposed a repository that does not match the attached one. */
+    contradictory?: boolean;
   } | null;
 };
 

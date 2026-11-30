@@ -21,9 +21,10 @@ import { __resetScriptedCursorRunsForTests } from "@/domains/execution/cursor-sd
 import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
 import { newId } from "@/lib/ids";
 import type { TechnicalContractBody } from "@/domains/execution/types";
+import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
 
 function body(): TechnicalContractBody {
-  return {
+  return withScriptedRestitution({
     title: "C22 D8 contradiction",
     engagements: {
       willDo: "claim success",
@@ -54,7 +55,7 @@ function body(): TechnicalContractBody {
     stopConditions: ["STOP"],
     reversibilityLimits: ["no rollback"],
     gitScope: null,
-  };
+  });
 }
 
 describe("C22 D8 contradiction", () => {

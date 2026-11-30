@@ -175,3 +175,9 @@ Conformité globale : **0 VÉRIFIÉ** — preuves BROWSER/F2/LIVE/REAL absentes.
 | T3 | next build + next start :3100; RECETTE inchangée |
 | WEB LIVE | flag-gated; search DNS = provider-hosted KNOWN GAP; open LIVE = Studio DNS pin |
 
+## C1 — obligations de restitution (2026-11-30)
+
+Les trois obligations communes sont écrites par Studio dans `acceptance.commonObligations`. La destination de restitution est portée par `gitScope`. Aucune table nouvelle. Un contrat historique sans ces champs conserve son empreinte. Un tel contrat, même encore marqué READY, ne peut plus préparer d'effet. Le dispatch Cursor LIVE est refusé avant l'appel fournisseur. L'instruction seule reste ce qui serait transmis : cette transmission intégrale est C2, non construit ici.
+
+Limite : le SHA de base n'est pas lu sur le dépôt distant. Tant qu'il manque, la qualification reste DRAFT avec la cause `GIT_DESTINATION_ABSENT`. Le dépôt, la branche de restitution `sfia/restitution` et la règle de dossier sont néanmoins inscrits lorsqu'un seul dépôt rattaché est résolu.
+

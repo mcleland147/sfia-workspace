@@ -294,6 +294,11 @@ function buildScriptedReport(
   ].join("\n");
 }
 
+/** C1 guard. True when a provider call would be LIVE or the modes disagree. */
+export function cursorLiveDispatchBlocked(planMode: string, resolvedMode: string): boolean {
+  return planMode === "LIVE" || resolvedMode === "LIVE" || planMode !== resolvedMode;
+}
+
 export async function dispatchCursorRun(
   input: CursorDispatchInput,
   mode = resolveCursorAdapterMode(),
@@ -365,6 +370,11 @@ export async function dispatchCursorRun(
       limits: ["SCRIPTED_MODE", "NO_REAL_SIDE_EFFECT"],
     };
   }
+
+  // C1 — integral transmission does not exist yet. No LIVE provider call.
+  throw new Error(
+    "CURSOR_LIVE_DISPATCH_FORBIDDEN — transmission intégrale absente, aucun appel fournisseur",
+  );
 
   // LIVE path — dynamic import so unit tests without entitlement still load.
   const keyResolved = await resolveCursorApiKey();

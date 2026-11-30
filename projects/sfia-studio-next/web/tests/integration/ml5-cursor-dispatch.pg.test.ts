@@ -11,7 +11,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { effectAttempts, schemaRevision } from "@/db/schema";
+import { effectAttempts, schemaRevision, technicalContracts } from "@/db/schema";
 import {
   authorizeCursorExecution,
   dispatchCursorExecution,
@@ -21,6 +21,7 @@ import {
 import { claimCursorAttempt, persistCursorOwnedResult } from "@/domains/execution/cursor-claim";
 import { createTechnicalContract } from "@/domains/execution/technical-contract";
 import type { TechnicalContractBody } from "@/domains/execution/types";
+import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
 import { __resetScriptedCursorRunsForTests } from "@/domains/execution/cursor-sdk-adapter";
 import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
 import { newId } from "@/lib/ids";
@@ -28,7 +29,7 @@ import { StudioError } from "@/lib/http-errors";
 import { readClaim, writeClaimInto, mintClaim } from "@/domains/execution/claim-lease";
 
 function sampleBody(): TechnicalContractBody {
-  return {
+  return withScriptedRestitution({
     title: "PG concurrent",
     engagements: {
       willDo: "noop",
@@ -56,7 +57,7 @@ function sampleBody(): TechnicalContractBody {
     stopConditions: ["STOP"],
     reversibilityLimits: ["no rollback"],
     gitScope: null,
-  };
+  });
 }
 
 async function seed(label = `ml5-${newId("nm").slice(-8)}`) {
@@ -131,6 +132,48 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
     });
     expect(got.body.reversibilityLimits).toEqual(["no rollback"]);
     expect(got.fingerprint).toBe(ready.fingerprint);
+  });
+
+  it("refuses a new effect on a historical READY contract that has no restitution", async () => {
+    const s = await seed();
+    const historical = sampleBody();
+    delete historical.acceptance.commonObligations;
+    historical.gitScope = null;
+    await expect(
+      createTechnicalContract({
+        pilotId: s.pilotId,
+        projectId: s.projectId,
+        preparationId: s.preparationId,
+        contractKey: "c-historical-ready",
+        body: historical,
+        markReady: true,
+        sourcesSufficient: true,
+        cognitiveWorkId: s.cognitiveWorkId,
+        cognitiveRevision: s.cognitiveRevision,
+      }),
+    ).rejects.toBeInstanceOf(StudioError);
+    const draft = await createTechnicalContract({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      preparationId: s.preparationId,
+      contractKey: "c-historical-kept",
+      body: historical,
+      markReady: false,
+      sourcesSufficient: true,
+    });
+    await db
+      .update(technicalContracts)
+      .set({ status: "READY" })
+      .where(eq(technicalContracts.id, draft.contractId));
+    await expect(
+      prepareCursorExecution({
+        pilotId: s.pilotId,
+        projectId: s.projectId,
+        contractId: draft.contractId,
+        correlationKey: newId("corr"),
+        workspaceKey: "default",
+      }),
+    ).rejects.toThrow(/COMMON_OBLIGATIONS_ABSENT/);
   });
 
   it("concurrent dispatch: at most one send wins claim", async () => {

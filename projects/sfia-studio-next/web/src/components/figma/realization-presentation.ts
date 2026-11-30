@@ -27,6 +27,9 @@ const BLOCKED_REASON: Record<string, string> = {
   CRITERIA_ABSENT: "Les critères d'acceptation ne sont pas encore établis.",
   GIT_UNKNOWN: "Le besoin d'un dépôt n'est pas encore établi.",
   SOURCES_INSUFFICIENT: "Les sources ne suffisent pas encore à préparer la réalisation.",
+  COMMON_OBLIGATIONS_ABSENT: "Les obligations de restitution ne sont pas au contrat. Reprenez-le avec Nora.",
+  GIT_DESTINATION_ABSENT: "La destination Git de restitution n'est pas établie.",
+  GIT_DESTINATION_CONTRADICTORY: "La destination Git est contradictoire.",
 };
 
 const INTERVENTION_STATUS: Record<string, string> = {
@@ -100,9 +103,18 @@ export function gitScopeLabel(scope: {
   required: boolean;
   determinantUnknown?: boolean;
   repositoryFullName?: string | null;
+  restitutionFolderRule?: string | null;
+  businessMutation?: boolean;
 } | null | undefined): string {
   if (!scope) return "Le besoin d'un dépôt n'a pas été indiqué.";
   if (scope.determinantUnknown) return "Le besoin d'un dépôt n'est pas encore établi.";
+  if ("restitutionFolderRule" in scope && scope.restitutionFolderRule) {
+    const name = scope.repositoryFullName?.trim();
+    const mutation = "businessMutation" in scope && scope.businessMutation;
+    return name
+      ? `Restitution Git : ${name}. ${mutation ? "La mission modifie aussi le dépôt." : "La mission ne modifie pas le dépôt métier."} Dossier : ${scope.restitutionFolderRule}.`
+      : "La restitution Git est exigée. Le dépôt de destination n'est pas encore établi.";
+  }
   if (!scope.required) return "Aucun dépôt n'est requis pour cette réalisation.";
   const name = scope.repositoryFullName?.trim();
   return name

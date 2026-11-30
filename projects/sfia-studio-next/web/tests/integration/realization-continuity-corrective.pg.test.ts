@@ -22,6 +22,7 @@ import {
 import { qualifyTechnicalContractReadyServerSide } from "@/domains/execution/technical-contract-server-ready";
 import { createTechnicalContract, getTechnicalContract } from "@/domains/execution/technical-contract";
 import type { TechnicalContractBody } from "@/domains/execution/types";
+import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
 import { __resetScriptedCursorRunsForTests } from "@/domains/execution/cursor-sdk-adapter";
 import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
 import { newId } from "@/lib/ids";
@@ -36,7 +37,7 @@ import { POST as postReady } from "@/app/api/projects/[projectId]/realization/co
 import { POST as postClose } from "@/app/api/projects/[projectId]/realization/interventions/[interventionId]/route";
 
 function body(instruction: string, title = "Réalisation"): TechnicalContractBody {
-  return {
+  return withScriptedRestitution({
     title,
     engagements: { willDo: "qualifier", willNotDo: "effet", expectedResult: "version", pilotControl: "D6" },
     volets: { mission: "continuité", perimeter: "sandbox", capabilitiesAuthority: "scripted", stopConditions: "STOP", proofsSources: "empreinte", integrity: "fingerprint" },
@@ -48,7 +49,7 @@ function body(instruction: string, title = "Réalisation"): TechnicalContractBod
     stopConditions: ["STOP"],
     reversibilityLimits: ["pas de rollback automatique"],
     gitScope: null,
-  };
+  });
 }
 
 async function executedAttempt(input: {

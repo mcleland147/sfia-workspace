@@ -4,6 +4,8 @@
  */
 
 import { StudioError } from "@/lib/http-errors";
+import { listProjectGitLinks } from "@/domains/integrations/project-link-service";
+import { applyCommonRestitution, type RestitutionDestination } from "./restitution-obligations";
 import {
   loadInvestigationSnapshot,
   saveInvestigationSnapshot,
@@ -86,8 +88,33 @@ export async function prepareTechnicalContractFromNora(
       : []),
   ];
 
+  const links = await listProjectGitLinks(input.pilotId, input.projectId);
+  const proposed = input.body.gitScope?.repositoryFullName?.trim() || null;
+  const usable = links.filter((link) => link.fullName.trim() && link.defaultBranch?.trim());
+  const matched = proposed ? usable.filter((link) => link.fullName === proposed) : usable;
+  const destination: RestitutionDestination | null =
+    matched.length === 1
+      ? {
+          repositoryFullName: matched[0].fullName,
+          baseRef: matched[0].defaultBranch!.trim(),
+          baseSha: null,
+          workBranch: "sfia/restitution",
+          businessMutation: input.body.gitScope?.required === true,
+          contradictory: false,
+        }
+      : usable.length > 1
+        ? {
+            repositoryFullName: proposed ?? "",
+            baseRef: "",
+            baseSha: null,
+            workBranch: "sfia/restitution",
+            businessMutation: input.body.gitScope?.required === true,
+            contradictory: true,
+          }
+        : null;
+  const body = applyCommonRestitution(input.body, destination, input.contractKey);
   const docReadiness = evaluateContractReadiness({
-    body: input.body,
+    body,
     unknownRestrictions: unknownFromInvestigation,
     // Sources judged from investigation, never from client boolean.
     sourcesSufficient: evaluated.contractReady && evaluated.sufficiency === "SUFFICIENT",
@@ -98,7 +125,7 @@ export async function prepareTechnicalContractFromNora(
     projectId: input.projectId,
     preparationId: input.preparationId,
     contractKey: input.contractKey,
-    body: input.body,
+    body,
     sourceTurnCommandId: input.sourceTurnCommandId,
     markReady: false, // always DRAFT from Nora prepare — READY is a separate server act
     unknownRestrictions: unknownFromInvestigation,

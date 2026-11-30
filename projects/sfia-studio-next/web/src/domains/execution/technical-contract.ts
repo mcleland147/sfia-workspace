@@ -8,6 +8,7 @@ import {
   technicalContractFingerprint,
 } from "./technical-contract-fingerprint";
 import { persistRealizationContractVersion } from "./realization-continuity";
+import { restitutionBlockedReasons } from "./restitution-obligations";
 
 export {
   instructionFingerprint,
@@ -74,6 +75,10 @@ export function projectIntegralContract(input: {
         `Référence de base : ${git.baseRef ?? "non établie"}`,
         `Branche : ${git.workBranch ?? "non établie"}`,
         `SHA de base : ${git.baseSha ?? "non établi"}`,
+        `Branche de restitution : ${git.workBranch ?? "non établie"}`,
+        `Dossier de restitution : ${git.restitutionFolderRule ?? "non établi"}`,
+        `Opérations : ${(git.publicationOps ?? []).join(", ") || "non établies"}`,
+        `Modification du dépôt métier : ${git.businessMutation ? "oui" : "non"}`,
       ]
     : ["Git : besoin non établi"];
   const lines = [
@@ -115,6 +120,16 @@ export function projectIntegralContract(input: {
     "## Preuves attendues",
     "",
     ...input.body.acceptance.expectedProofs.map((item) => `- ${item}`),
+    "",
+    "## Obligations de restitution",
+    "",
+    ...(input.body.acceptance.commonObligations
+      ? [
+          `- ${input.body.acceptance.commonObligations.sdkReport}`,
+          `- ${input.body.acceptance.commonObligations.reviewHandoff}`,
+          `- ${input.body.acceptance.commonObligations.gitProductions}`,
+        ]
+      : ["- Aucune obligation commune n'est enregistrée sur cette version."]),
     "",
     "## Exclusions",
     "",
@@ -178,6 +193,7 @@ export function evaluateContractReadiness(input: {
   }
   if (input.body.gitScope?.determinantUnknown) blockedReasons.push("GIT_UNKNOWN");
   if (!sourcesSufficient) blockedReasons.push("SOURCES_INSUFFICIENT");
+  blockedReasons.push(...restitutionBlockedReasons(input.body));
   if (unknownRestrictions.length > 0) {
     blockedReasons.push(`UNKNOWN_RESTRICTIONS:${unknownRestrictions.join(",")}`);
   }

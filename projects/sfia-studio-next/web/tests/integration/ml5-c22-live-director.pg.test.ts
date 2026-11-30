@@ -28,11 +28,12 @@ import { resolveCursorApiKey } from "@/domains/execution/cursor-sdk-adapter";
 import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
 import { newId } from "@/lib/ids";
 import type { TechnicalContractBody } from "@/domains/execution/types";
+import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
 
 const LIVE = (process.env.SFIA_CURSOR_EFFECT_MODE || "").toUpperCase() === "LIVE";
 
 function missionBody(wsHint: string): TechnicalContractBody {
-  return {
+  return withScriptedRestitution({
     title: "C22 LIVE add(a,b) isolé",
     engagements: {
       willDo: "Créer src/add.ts exportant add(a:number,b:number)=>a+b et un test exit capture",
@@ -73,7 +74,7 @@ function missionBody(wsHint: string): TechnicalContractBody {
     stopConditions: ["STOP"],
     reversibilityLimits: ["pas de rollback auto"],
     gitScope: null,
-  };
+  });
 }
 
 describe("C22 DEV LIVE director (bounded)", () => {

@@ -21,13 +21,14 @@ import {
   markTechnicalContractReady,
 } from "@/domains/execution/technical-contract";
 import type { TechnicalContractBody } from "@/domains/execution/types";
+import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
 import { __resetScriptedCursorRunsForTests } from "@/domains/execution/cursor-sdk-adapter";
 import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
 import { newId } from "@/lib/ids";
 import { StudioError } from "@/lib/http-errors";
 
 function body(instruction: string, title = "Réalisation"): TechnicalContractBody {
-  return {
+  return withScriptedRestitution({
     title,
     engagements: {
       willDo: "qualifier le socle",
@@ -51,7 +52,7 @@ function body(instruction: string, title = "Réalisation"): TechnicalContractBod
     stopConditions: ["STOP"],
     reversibilityLimits: ["pas de rollback automatique"],
     gitScope: null,
-  };
+  });
 }
 
 describe("realization contract continuity", () => {

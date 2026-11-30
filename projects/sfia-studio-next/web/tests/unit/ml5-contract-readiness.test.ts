@@ -6,6 +6,7 @@ import {
 import { mandateCitesCurrentQualification } from "@/domains/execution/mandate-applicability";
 import { contractConfirmationApplies } from "@/domains/conversation/investigation-state";
 import type { TechnicalContractBody } from "@/domains/execution/types";
+import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
 import {
   buildNoraFinalAnalysisBrief,
   classifyAttachedNoraPayload,
@@ -57,8 +58,18 @@ describe("ML5 P1 — contract readiness + Nora brief distinction", () => {
     expect(r.blockedReasons.some((b) => b.includes("UNKNOWN_RESTRICTIONS"))).toBe(true);
   });
 
-  it("ready only when document complete and no unknowns", () => {
+  it("refuses READY when the common obligations or the Git destination are absent", () => {
     const r = evaluateContractReadiness({ body: sampleBody(), sourcesSufficient: true });
+    expect(r.ready).toBe(false);
+    expect(r.blockedReasons).toContain("COMMON_OBLIGATIONS_ABSENT");
+    expect(r.blockedReasons).toContain("GIT_DESTINATION_ABSENT");
+  });
+
+  it("ready only when document, obligations and destination are established", () => {
+    const r = evaluateContractReadiness({
+      body: withScriptedRestitution(sampleBody()),
+      sourcesSufficient: true,
+    });
     expect(r.ready).toBe(true);
   });
 

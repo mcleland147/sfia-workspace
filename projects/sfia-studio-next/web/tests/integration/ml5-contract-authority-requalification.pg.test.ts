@@ -30,11 +30,12 @@ import {
 } from "@/domains/execution/technical-contract";
 import { qualifyTechnicalContractReadyServerSide } from "@/domains/execution/technical-contract-server-ready";
 import type { TechnicalContractBody } from "@/domains/execution/types";
+import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
 import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
 import { newId } from "@/lib/ids";
 
 function body(mission: string): TechnicalContractBody {
-  return {
+  return withScriptedRestitution({
     title: mission,
     engagements: {
       willDo: mission,
@@ -62,7 +63,7 @@ function body(mission: string): TechnicalContractBody {
     stopConditions: ["STOP si une donnée client apparaît"],
     reversibilityLimits: ["suppression des fichiers locaux"],
     gitScope: { required: false },
-  };
+  });
 }
 
 async function turn(

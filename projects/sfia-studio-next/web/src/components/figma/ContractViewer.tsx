@@ -43,7 +43,15 @@ export type ContractViewerModel = {
   instructionText: string;
   risks: string[];
   exclusions: string[];
-  acceptance?: { criteria: string[]; expectedProofs: string[] };
+  acceptance?: {
+    criteria: string[];
+    expectedProofs: string[];
+    commonObligations?: {
+      sdkReport: string;
+      reviewHandoff: string;
+      gitProductions: string;
+    };
+  };
   executor?: { capabilities: string[]; permissionsNeeded: string[] };
   stopConditions?: string[];
   reversibilityLimits?: string[];
@@ -51,6 +59,12 @@ export type ContractViewerModel = {
     required: boolean;
     determinantUnknown?: boolean;
     repositoryFullName?: string | null;
+    baseRef?: string | null;
+    workBranch?: string | null;
+    baseSha?: string | null;
+    restitutionFolderRule?: string | null;
+    publicationOps?: string[];
+    businessMutation?: boolean;
   } | null;
   blockedReasons?: string[];
   supersedesContractId?: string | null;
@@ -283,7 +297,26 @@ export function ContractViewer(props: {
                         empty="Aucune preuve attendue n'est indiquée."
                         testId="contract-proofs"
                       />
+                      <Lines
+                        title="Obligations de restitution"
+                        items={
+                          c.acceptance?.commonObligations
+                            ? [
+                                c.acceptance.commonObligations.sdkReport,
+                                c.acceptance.commonObligations.reviewHandoff,
+                                c.acceptance.commonObligations.gitProductions,
+                              ]
+                            : []
+                        }
+                        empty="Les obligations de restitution ne sont pas au contrat. Reprenez-le avec Nora."
+                        testId="contract-restitution"
+                      />
                       <p data-testid="contract-git">{gitScopeLabel(c.gitScope)}</p>
+                      <p data-testid="contract-git-ops">
+                        {c.gitScope?.publicationOps?.length
+                          ? `Opérations prévues : ${c.gitScope.publicationOps.join(", ")}. Pull request, merge et force-push sont exclus.`
+                          : "Aucune opération de publication n'est encore établie."}
+                      </p>
                     </>
                   ) : null}
                   {v.key === "integrity" ? (
