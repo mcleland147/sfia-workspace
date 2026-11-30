@@ -694,3 +694,18 @@ Les lignes de la section 15 décrivent le candidat `8f2560b9`, refusé ensuite. 
 | Rétention room 0 | TENU | `boundObservations` | répétitions retirées, faits déterminants conservés | Pas un nouveau système de rétention. | — |
 | Mandat Git | LIMITE NOMMÉE | précontrôle | dépôt autorisé, mutation non autorisée | Branches, droits Cursor, confinement non observés. | Arbitrage avant C5 |
 | A4.1 à A4.14 | inchangés dans leur qualification globale | mêmes propriétaires | réception SCRIPTED seulement | A4.14 n'est pas un dossier D8. | Lots 3 et 4 pour A4.14 |
+
+## 17. C5 phase 1 — préparation pré-LIVE, 30 novembre 2026
+
+Les sections 15 et 16 ne sont pas réécrites. Cette section corrige les écarts que la revue a maintenus ouverts sur le candidat `6eb19a52`.
+
+| Point | Statut | Propriétaire | Preuve | Limite | Sortie |
+|---|---|---|---|---|---|
+| P01 accès commun | SCRIPTED PROVEN | `repositoryReadCurrentlyAllowed`, `getRealizationHandoff` | GET handoff après détachement | Pas une nouvelle politique d'accès | Avant tout effet réel |
+| P02 contenus | SCRIPTED PROVEN | `restrictIncomingContent` sur consultation | manifeste secret, production sensible | Détection non exhaustive | Avant tout effet réel |
+| P03 corrélation | SCRIPTED PROVEN | `assessHandoffIdentity` | identité incomplète, identité dupliquée, autre dépôt, empreinte divergente | Aucune qualification D8 | Avant tout effet réel |
+| P04 format | SCRIPTED PROVEN | `restitutionFormatText`, empreinte obligatoire | format courant changé, empreinte absente | Contrat ancien non réécrit | Révision avant nouvel effet |
+| P05 STOP | SCRIPTED PROVEN | `onRunIdentified` | STOP pendant la prise en charge | Pas d'annulation fournisseur | Contrôle réel en phase 2 |
+| P06 à P09 | REAL PROOF REQUIRED | chemins existants encore refusés | cartographie, SDK 1.4.2 inspecté | Aucune preuve LIVE | GO Morris distinct |
+
+Les réserves C2 et C3 restent ouvertes pour le mode réel. Les réserves du lot 1 restent ouvertes. Les 99 exigences ne sont pas requalifiées.

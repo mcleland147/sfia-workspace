@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { dispatchCursorRun } from "@/domains/execution/cursor-sdk-adapter";
 import { buildCursorGitMandateFromScope } from "@/domains/execution/cursor-git-option-a";
-import { evaluateContractReadiness } from "@/domains/execution/technical-contract";
+import { evaluateContractReadiness, projectIntegralContract } from "@/domains/execution/technical-contract";
+import { restitutionFormatMarkdown } from "@/domains/execution/restitution-format";
 import { technicalContractFingerprint } from "@/domains/execution/technical-contract-fingerprint";
 import {
   applyCommonRestitution,
@@ -50,6 +51,7 @@ describe("C1 restitution obligations", () => {
     expect(enriched.acceptance.commonObligations).toEqual({
       formatVersion: "v1",
       ...COMMON_RESTITUTION_OBLIGATIONS,
+      restitutionFormatText: restitutionFormatMarkdown(),
     });
     expect(enriched.gitScope?.businessMutation).toBe(false);
     expect(enriched.gitScope?.restitutionFolderRule).toBeNull();
@@ -229,5 +231,46 @@ describe("C1 restitution obligations", () => {
     moved.gitScope = { ...moved.gitScope!, repositoryFullName: "local-bare/autre" };
     expect(technicalContractFingerprint(moved)).not.toBe(technicalContractFingerprint(enriched));
     expect(technicalContractFingerprint(enriched)).toBe(technicalContractFingerprint(withScriptedRestitution(noraBody())));
+  });
+
+  it("keeps the inspected format frozen when the current format function would differ", () => {
+    const enriched = applyCommonRestitution(noraBody(), null, "rctr_audit");
+    const frozen = enriched.acceptance.commonObligations?.restitutionFormatText ?? "";
+    expect(frozen).toBe(restitutionFormatMarkdown());
+    const projected = projectIntegralContract({
+      contractId: "ctr_format",
+      contractKey: "rctr_audit",
+      version: 1,
+      fingerprint: "fp",
+      status: "READY",
+      interventionId: null,
+      body: enriched,
+    });
+    expect(projected).toContain(frozen);
+    const historical = {
+      ...enriched,
+      acceptance: {
+        ...enriched.acceptance,
+        commonObligations: {
+          formatVersion: enriched.acceptance.commonObligations!.formatVersion,
+          sdkReport: enriched.acceptance.commonObligations!.sdkReport,
+          reviewHandoff: enriched.acceptance.commonObligations!.reviewHandoff,
+          gitProductions: enriched.acceptance.commonObligations!.gitProductions,
+        },
+      },
+    };
+    const historicalProjection = projectIntegralContract({
+      contractId: "ctr_format",
+      contractKey: "rctr_audit",
+      version: 1,
+      fingerprint: "fp",
+      status: "READY",
+      interventionId: null,
+      body: historical,
+    });
+    expect(historicalProjection).toContain("non figé");
+    expect(historicalProjection).not.toContain("Champs obligatoires");
+    expect(restitutionBlockedReasons(historical)).toContain("RESTITUTION_FORMAT_NOT_FROZEN");
+    expect(technicalContractFingerprint(enriched)).not.toBe(technicalContractFingerprint(historical));
   });
 });

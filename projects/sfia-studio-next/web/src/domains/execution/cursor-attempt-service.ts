@@ -14,6 +14,8 @@ import {
 import { isClaimActive, readClaim } from "./claim-lease";
 import { continuityTestHooks } from "./realization-continuity";
 import { mergeAttemptProjection, type AttemptObservation } from "./attempt-observation";
+import { restrictIncomingContent } from "./handoff-integrity";
+import { HANDOFF_MAX_BYTES, MANIFEST_MAX_BYTES, PRODUCTION_MAX_BYTES, SDK_REPORT_MAX_BYTES } from "./restitution-format";
 import { sdkOriginalFromAdapterText } from "./triple-restitution";
 import { instructionFingerprint, transmissionFingerprint } from "./technical-contract-fingerprint";
 import { projectCursorTransmission, projectIntegralContract, technicalContractFromRow } from "./technical-contract";
@@ -1287,6 +1289,21 @@ export async function dispatchCursorExecution(input: {
       transmissionText,
       transmissionFingerprint: transmissionFp,
       stopAlreadyRequested: Boolean(pendingStopAt),
+      onRunIdentified: async () => {
+        if (continuityTestHooks.duringProviderHandling) {
+          await continuityTestHooks.duringProviderHandling();
+        }
+        const fresh = (
+          await db.select().from(effectAttempts).where(eq(effectAttempts.id, row.id)).limit(1)
+        )[0];
+        const freshLive = parseLive(fresh?.resultJson);
+        if (freshLive.terminalStatus === "finished" || freshLive.terminalStatus === "error") return "continue";
+        if (freshLive.stopRequestedAt) {
+          pendingStopAt = freshLive.stopRequestedAt;
+          return "stop";
+        }
+        return "continue";
+      },
       instructionFingerprint: plan.instructionFingerprint,
       workspaceCwd: plan.workspaceCwd,
       idempotencyKey: row.id,
@@ -1882,10 +1899,23 @@ export async function reconcileCursorExecution(input: {
       nextLive.terminalStatus === "error" ||
       nextLive.terminalStatus === "cancelled";
     if (terminal) {
+      const observedOriginal = observed.resultText
+        ? sdkOriginalFromAdapterText({
+            text: observed.resultText,
+            attemptId: row.id,
+            mode: "LIVE",
+            agentId: nextLive.agentId,
+            runId: nextLive.runId,
+          })
+        : null;
+      const observedReport =
+        observedOriginal?.secretRestricted || observedOriginal?.parseStatus === "too_large"
+          ? null
+          : observed.resultText ?? null;
       const payload = {
         ...nextLive,
         ...(observed.resultText
-          ? { reportMarkdown: observed.resultText }
+          ? { reportMarkdown: observedReport, sdkOriginalReport: observedOriginal }
           : {}),
       };
       if (claim && isClaimActive(claim)) {
@@ -1927,7 +1957,7 @@ export async function reconcileCursorExecution(input: {
         status: "COMPLETED" as const,
         live: nextLive,
         limits: nextLive.limits ?? [],
-        scriptedReportMarkdown: observed.resultText,
+        scriptedReportMarkdown: observedReport,
       };
     }
     // Non-terminal observation — persist activity, stay DISPATCHED.
@@ -2063,11 +2093,30 @@ async function presentLiveForConsultation(
   live: CursorLiveProjection,
   includeContent: boolean,
 ): Promise<CursorLiveProjection> {
-  const secret = live.sdkOriginalReport?.secretRestricted || live.sdkOriginalReport?.parseStatus === "too_large";
-  const base = secret ? { ...live, reportMarkdown: null } : live;
+  const guardedReport = live.reportMarkdown
+    ? restrictIncomingContent(live.reportMarkdown, SDK_REPORT_MAX_BYTES)
+    : null;
+  const base = {
+    ...live,
+    reportMarkdown:
+      guardedReport && !guardedReport.restricted && !guardedReport.tooLarge ? guardedReport.text : null,
+  };
   const triple = base.tripleRestitution;
   if (!triple) return base;
-  const repository = triple.handoff.repository ?? triple.productions.repository ?? null;
+  const guardedHandoff = triple.handoffMarkdown
+    ? restrictIncomingContent(triple.handoffMarkdown, HANDOFF_MAX_BYTES)
+    : null;
+  const guardedManifest = triple.manifestText
+    ? restrictIncomingContent(triple.manifestText, MANIFEST_MAX_BYTES)
+    : null;
+  const visibleTriple = {
+    ...triple,
+    handoffMarkdown:
+      guardedHandoff && !guardedHandoff.restricted && !guardedHandoff.tooLarge ? guardedHandoff.text : null,
+    manifestText:
+      guardedManifest && !guardedManifest.restricted && !guardedManifest.tooLarge ? guardedManifest.text : null,
+  };
+  const repository = visibleTriple.handoff.repository ?? visibleTriple.productions.repository ?? null;
   const { listProjectGitSources, readGitFile } = await import("@/domains/integrations/resource-service");
   const sources = repository ? await listProjectGitSources(pilotId, projectId) : [];
   const source = sources.find((item) => item.fullName === repository);
@@ -2075,12 +2124,12 @@ async function presentLiveForConsultation(
     return {
       ...base,
       tripleRestitution: {
-        ...triple,
+        ...visibleTriple,
         handoffMarkdown: null,
         manifestText: null,
         handoff: { ...triple.handoff, currentAccess: "inaccessible" },
         productions: { ...triple.productions, currentAccess: "inaccessible" },
-        productionRefs: (triple.productionRefs ?? []).map((item) => ({
+        productionRefs: (visibleTriple.productionRefs ?? []).map((item) => ({
           ...item,
           currentAccess: "inaccessible" as const,
           content: null,
@@ -2089,7 +2138,7 @@ async function presentLiveForConsultation(
     };
   }
   const productionRefs = [];
-  for (const item of (triple.productionRefs ?? []).slice(0, 12)) {
+  for (const item of (visibleTriple.productionRefs ?? []).slice(0, 12)) {
     if (!includeContent || !item.commitSha || !item.path || item.availability !== "accessible") {
       productionRefs.push({ ...item, currentAccess: "authorized" as const, content: null });
       continue;
@@ -2102,7 +2151,13 @@ async function presentLiveForConsultation(
         path: item.path,
         ref: item.commitSha,
       });
-      productionRefs.push({ ...item, currentAccess: "authorized" as const, content: file.content });
+      const guardedFile = restrictIncomingContent(file.content, PRODUCTION_MAX_BYTES);
+      productionRefs.push({
+        ...item,
+        currentAccess: "authorized" as const,
+        content: guardedFile.restricted || guardedFile.tooLarge ? null : guardedFile.text,
+        reason: guardedFile.restricted || guardedFile.tooLarge ? guardedFile.reason : item.reason,
+      });
     } catch {
       productionRefs.push({
         ...item,
@@ -2115,8 +2170,8 @@ async function presentLiveForConsultation(
   return {
     ...base,
     tripleRestitution: {
-      ...triple,
-      handoff: { ...triple.handoff, currentAccess: "authorized" },
+      ...visibleTriple,
+      handoff: { ...visibleTriple.handoff, currentAccess: "authorized" },
       productions: { ...triple.productions, currentAccess: "authorized" },
       productionRefs,
     },

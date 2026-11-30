@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-11-30-ML5-C5-PHASE1-PRELIVE-GATE
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — préparation technique C5 phase 1, sans effet LIVE
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `6eb19a5255d18641a29b440b8678be07e07e8ac1`
+- **commit**: `fix(next): close pre-live access, correlation and stop gaps` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. Cursor et GitHub SCRIPTED par surcharge de processus. RECETTE inchangée.
+- **scope**: accès commun à la restitution Git, protection des contenus persistés, corrélation stricte, format figé par contrat, empreinte de transmission obligatoire, STOP pendant la prise en charge SCRIPTED, cartographie du chemin réel encore fermé
+- **reserves**: droits Cursor, protection des branches, confinement, idempotence réelle et plafond de message non prouvés. C5 phase 2 non autorisée. Lot 1 non accepté.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-11-30-ML5-C4-PRELIVE-SAFEGUARDS
 
 - **date_local**: 2026-11-30 (Europe/Paris)

@@ -7,6 +7,15 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME === "edge") return;
   try {
+    const { resolveCursorAdapterMode } = await import("@/domains/execution/cursor-sdk-adapter");
+    const { resolveConfiguredEffectProviderMode } = await import("@/domains/integrations/github-provider");
+    console.info(
+      `SFIA_EFFECTIVE_MODE cursor=${resolveCursorAdapterMode()} github=${resolveConfiguredEffectProviderMode()} lane=${process.env.STUDIO_LANE ?? "unset"}`,
+    );
+  } catch {
+    /* diagnostic must not crash boot */
+  }
+  try {
     const { ensureLiveSupervisorsResumedOnce } = await import(
       "@/domains/execution/cursor-live-supervisor"
     );

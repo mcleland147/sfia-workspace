@@ -29,6 +29,8 @@ export type CursorDispatchInput = {
   transmissionFingerprint?: string;
   /** Persisted STOP already requested when the run identity appears. */
   stopAlreadyRequested?: boolean;
+  /** Called once the scripted run identity exists and before its terminal status is chosen. */
+  onRunIdentified?: (identity: { agentId: string; runId: string }) => Promise<"continue" | "stop">;
   scriptedRestitution?: {
     pilotId: string;
     projectId: string;
@@ -494,11 +496,12 @@ export async function dispatchCursorRun(
   if (!payload) {
     throw new Error("INTEGRAL_TRANSMISSION_REQUIRED — l'instruction seule n'est pas le contrat");
   }
-  if (input.transmissionFingerprint) {
-    const actual = createHash("sha256").update(payload, "utf8").digest("hex");
-    if (actual !== input.transmissionFingerprint) {
-      throw new Error("TRANSMISSION_FINGERPRINT_DIVERGED");
-    }
+  if (!input.transmissionFingerprint) {
+    throw new Error("TRANSMISSION_FINGERPRINT_REQUIRED — l'empreinte de transmission est obligatoire");
+  }
+  const actualFingerprint = createHash("sha256").update(payload, "utf8").digest("hex");
+  if (actualFingerprint !== input.transmissionFingerprint) {
+    throw new Error("TRANSMISSION_FINGERPRINT_DIVERGED");
   }
   if (mode === "SCRIPTED") {
     scriptedTransmissions.set(input.attemptId, payload);
@@ -527,14 +530,20 @@ export async function dispatchCursorRun(
           agentId,
         })
       : buildScriptedReport(input, runId);
+    const handling = input.onRunIdentified ? await input.onRunIdentified({ agentId, runId }) : "continue";
     const terminalOverride = (process.env.SFIA_CURSOR_SCRIPTED_TERMINAL || "").trim();
+    const providerFailure = terminalOverride === "error";
     const scriptedTerminal =
-      input.stopAlreadyRequested
+      input.stopAlreadyRequested || (handling === "stop" && !providerFailure)
         ? "cancelled"
         : terminalOverride === "error" || terminalOverride === "cancelled"
           ? terminalOverride
           : "finished";
-    const phased = !input.stopAlreadyRequested && (isScriptedPhasedMode() || input.waitForTerminal === false);
+    const phased =
+      !input.stopAlreadyRequested &&
+      handling !== "stop" &&
+      !providerFailure &&
+      (isScriptedPhasedMode() || input.waitForTerminal === false);
     scriptedRuns.set(input.idempotencyKey, {
       agentId,
       runId,

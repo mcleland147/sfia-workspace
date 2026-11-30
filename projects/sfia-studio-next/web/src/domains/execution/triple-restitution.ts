@@ -25,7 +25,7 @@ import {
   MANIFEST_MAX_BYTES,
   SDK_REPORT_MAX_BYTES,
   handoffHeadingGaps,
-  parseHandoffIdentity,
+  readHandoffIdentity,
   validateManifestText,
   validateSdkReportText,
   type ManifestV1,
@@ -40,8 +40,8 @@ import type {
   TripleRestitution,
 } from "./types";
 
-function handoffIdentityMismatch(
-  identity: ReturnType<typeof parseHandoffIdentity>,
+function assessHandoffIdentity(
+  markdown: string,
   expected: {
     attemptId: string;
     projectId: string;
@@ -52,31 +52,50 @@ function handoffIdentityMismatch(
     runId: string | null;
     repository: string | null;
   },
-): string | null {
-  if (!identity) return null;
-  if (identity.attemptId && identity.attemptId !== expected.attemptId) return "HANDOFF_ATTEMPT_MISMATCH";
-  if (identity.projectId && identity.projectId !== expected.projectId) return "HANDOFF_PROJECT_MISMATCH";
-  if (identity.contractId && identity.contractId !== expected.contractId) return "HANDOFF_CONTRACT_MISMATCH";
+): { kind: "absent" | "incomplete" | "contradictory" | "coherent"; reason: string | null } {
+  const read = readHandoffIdentity(markdown);
+  if (!read) return { kind: "absent", reason: "HANDOFF_IDENTITY_ABSENT" };
+  if (read.duplicateKeys.length > 0) return { kind: "contradictory", reason: "HANDOFF_IDENTITY_DUPLICATED" };
+  const identity = read.identity;
+  if (identity.attemptId && identity.attemptId !== expected.attemptId) {
+    return { kind: "contradictory", reason: "HANDOFF_ATTEMPT_MISMATCH" };
+  }
+  if (identity.projectId && identity.projectId !== expected.projectId) {
+    return { kind: "contradictory", reason: "HANDOFF_PROJECT_MISMATCH" };
+  }
+  if (identity.contractId && identity.contractId !== expected.contractId) {
+    return { kind: "contradictory", reason: "HANDOFF_CONTRACT_MISMATCH" };
+  }
   if (identity.contractVersion && identity.contractVersion !== String(expected.contractVersion)) {
-    return "HANDOFF_VERSION_MISMATCH";
+    return { kind: "contradictory", reason: "HANDOFF_VERSION_MISMATCH" };
   }
   if (identity.contractFingerprint && identity.contractFingerprint !== expected.contractFingerprint) {
-    return "HANDOFF_FINGERPRINT_MISMATCH";
+    return { kind: "contradictory", reason: "HANDOFF_FINGERPRINT_MISMATCH" };
   }
-  if (expected.interventionId && identity.interventionId && identity.interventionId !== expected.interventionId) {
-    return "HANDOFF_INTERVENTION_MISMATCH";
+  if (identity.interventionId && expected.interventionId && identity.interventionId !== expected.interventionId) {
+    return { kind: "contradictory", reason: "HANDOFF_INTERVENTION_MISMATCH" };
   }
-  if (expected.runId && identity.sdkRunId && identity.sdkRunId !== expected.runId) return "HANDOFF_SDK_MISMATCH";
-  if (expected.repository && identity.repository && identity.repository !== expected.repository) {
-    return "HANDOFF_REPOSITORY_MISMATCH";
+  if (identity.sdkRunId && expected.runId && identity.sdkRunId !== expected.runId) {
+    return { kind: "contradictory", reason: "HANDOFF_SDK_MISMATCH" };
   }
-  const required = ["projectId", "contractId", "contractVersion", "contractFingerprint", "attemptId", "repository"] as const;
-  if (required.some((key) => identity[key] && identity[key] !== undefined)) return null;
-  return null;
+  if (identity.repository && expected.repository && identity.repository !== expected.repository) {
+    return { kind: "contradictory", reason: "HANDOFF_REPOSITORY_MISMATCH" };
+  }
+  const missing = ["projectId", "contractId", "contractVersion", "contractFingerprint", "attemptId", "repository"].filter(
+    (key) => !identity[key as keyof typeof identity],
+  );
+  if (expected.interventionId && !identity.interventionId) missing.push("interventionId");
+  if (expected.runId && !identity.sdkRunId) missing.push("sdkRunId");
+  if (missing.length > 0) return { kind: "incomplete", reason: "HANDOFF_IDENTITY_INCOMPLETE" };
+  return { kind: "coherent", reason: null };
 }
 
-export const tripleRestitutionTestHooks: { beforeGitRead: (() => Promise<void> | void) | null } = {
+export const tripleRestitutionTestHooks: {
+  beforeGitRead: (() => Promise<void> | void) | null;
+  failPieceReads: number;
+} = {
   beforeGitRead: null,
+  failPieceReads: 0,
 };
 
 function fingerprint(text: string): string {
@@ -396,8 +415,7 @@ export async function collectTripleRestitution(input: {
               reason: guarded.reason,
             });
           } else {
-          const identity = parseHandoffIdentity(guarded.text);
-          const identityMismatch = handoffIdentityMismatch(identity, {
+          const assessment = assessHandoffIdentity(guarded.text, {
             attemptId: row.id,
             projectId: row.projectId,
             contractId: plan.contractId,
@@ -407,20 +425,21 @@ export async function collectTripleRestitution(input: {
             runId: fresh.runId ?? null,
             repository,
           });
-          if (identityMismatch) {
+          if (assessment.kind === "contradictory") {
             handoff = state("incoherent", "GIT", {
               mode: "SCRIPTED",
               repository,
               commitSha: parsed.handoffCommitSha,
               path: parsed.handoffPath,
               contentFingerprint: guarded.fingerprint,
-              reason: identityMismatch,
+              reason: assessment.reason,
               observedAt: new Date().toISOString(),
             });
           } else {
           const gaps = handoffHeadingGaps(guarded.text);
+          const incomplete = assessment.kind !== "coherent" || gaps.length > 0;
           handoffMarkdown = guarded.text;
-          handoff = state(!identity || gaps.length > 0 ? "format_incomplete" : "accessible", "GIT", {
+          handoff = state(incomplete ? "format_incomplete" : "accessible", "GIT", {
             mode: "SCRIPTED",
             repository,
             commitSha: parsed.handoffCommitSha,
@@ -428,12 +447,12 @@ export async function collectTripleRestitution(input: {
             path: parsed.handoffPath,
             contentFingerprint: guarded.fingerprint,
             observedAt: new Date().toISOString(),
-            reason: !identity ? "HANDOFF_IDENTITY_ABSENT" : gaps.length ? `MISSING_${gaps[0]}` : null,
+            reason: assessment.reason ?? (gaps.length ? `MISSING_${gaps[0]}` : null),
           });
           handoffInsert = {
             markdown: guarded.text,
             manifest: null,
-            status: !identity || gaps.length > 0 ? "INCOMPLETE" : "RECEIVED",
+            status: incomplete ? "INCOMPLETE" : "RECEIVED",
           };
           }
           }
@@ -523,6 +542,16 @@ export async function collectTripleRestitution(input: {
                   commitSha: entry.commit,
                   availability: "rejected",
                   reason: entryPathReason ?? "UNADDRESSABLE",
+                });
+                continue;
+              }
+              if (tripleRestitutionTestHooks.failPieceReads > 0) {
+                tripleRestitutionTestHooks.failPieceReads -= 1;
+                productionRefs.push({
+                  path: entry.path,
+                  commitSha: entry.commit,
+                  availability: "inaccessible",
+                  reason: "READ_FAILED",
                 });
                 continue;
               }

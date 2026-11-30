@@ -20,6 +20,7 @@ describe("ML5 C12 T-04 DROP_ACK fault injection (SCRIPTED)", () => {
           attemptId: "efx_c12_ack",
           instructionText: "touch x",
           transmissionText: "contrat intégral de qualification",
+          transmissionFingerprint: "86dfedd6751f4e49701710c206bfc609daf7b27255f49cfaf2be6f6b89c426d9",
           instructionFingerprint: "fp",
           workspaceCwd: "/tmp",
           idempotencyKey: "efx_c12_ack",

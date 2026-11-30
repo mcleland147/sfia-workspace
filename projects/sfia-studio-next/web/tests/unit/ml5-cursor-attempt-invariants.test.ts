@@ -25,6 +25,7 @@ describe("ML5 E — Cursor SDK adapter invariants (SCRIPTED)", () => {
       attemptId: "efx_test_1",
       instructionText: "do thing",
       transmissionText: "contrat intégral de qualification",
+      transmissionFingerprint: "86dfedd6751f4e49701710c206bfc609daf7b27255f49cfaf2be6f6b89c426d9",
       instructionFingerprint: "fp1",
       workspaceCwd: "/tmp",
       idempotencyKey: "efx_test_1",

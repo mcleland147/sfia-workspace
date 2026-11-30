@@ -1,13 +1,16 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { effectAttempts, realizationHandoffs } from "@/db/schema";
+import { listProjectGitSources } from "@/domains/integrations/resource-service";
 import { StudioError } from "@/lib/http-errors";
 import { newId } from "@/lib/ids";
 import {
   handoffIntegrityHash,
   inventoryComplete,
+  restrictIncomingContent,
   type HandoffManifest,
 } from "./handoff-integrity";
+import { HANDOFF_MAX_BYTES, MANIFEST_MAX_BYTES } from "./restitution-format";
 import type { CursorExecutionPlan, CursorLiveProjection } from "./types";
 
 export type { HandoffManifest } from "./handoff-integrity";
@@ -271,6 +274,20 @@ export async function ingestRealizationHandoff(input: {
   };
 }
 
+export async function repositoryReadCurrentlyAllowed(input: {
+  pilotId: string;
+  projectId: string;
+  repositoryFullName: string | null;
+}): Promise<boolean> {
+  if (!input.repositoryFullName) return false;
+  try {
+    const sources = await listProjectGitSources(input.pilotId, input.projectId);
+    return sources.some((item) => item.fullName === input.repositoryFullName);
+  } catch {
+    return false;
+  }
+}
+
 export async function getRealizationHandoff(input: {
   pilotId: string;
   projectId: string;
@@ -296,8 +313,50 @@ export async function getRealizationHandoff(input: {
       limits: ["REPORT_MISSING"],
     };
   }
+  const attempt = (
+    await db
+      .select()
+      .from(effectAttempts)
+      .where(
+        and(
+          eq(effectAttempts.id, input.attemptId),
+          eq(effectAttempts.projectId, input.projectId),
+          eq(effectAttempts.pilotId, input.pilotId),
+        ),
+      )
+      .limit(1)
+  )[0];
+  let repository: string | null = null;
+  try {
+    const plan = JSON.parse(attempt?.planJson || "{}") as CursorExecutionPlan;
+    const live = JSON.parse(attempt?.resultJson || "{}") as CursorLiveProjection;
+    repository =
+      plan.gitScope?.repositoryFullName ??
+      live.tripleRestitution?.handoff.repository ??
+      live.tripleRestitution?.productions.repository ??
+      null;
+  } catch {
+    repository = null;
+  }
+  const allowed = await repositoryReadCurrentlyAllowed({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    repositoryFullName: repository,
+  });
+  const report = allowed ? restrictIncomingContent(row.reportMarkdown ?? "", HANDOFF_MAX_BYTES) : null;
+  const manifestRaw = allowed ? restrictIncomingContent(row.manifestJson || "{}", MANIFEST_MAX_BYTES) : null;
+  const reportExposed = report && !report.restricted && !report.tooLarge ? report.text : null;
+  let manifest = {} as HandoffManifest;
+  if (manifestRaw && !manifestRaw.restricted && !manifestRaw.tooLarge && manifestRaw.text) {
+    try {
+      manifest = JSON.parse(manifestRaw.text) as HandoffManifest;
+    } catch {
+      manifest = {} as HandoffManifest;
+    }
+  }
   return {
     status: row.status,
+    currentAccess: allowed && reportExposed ? "authorized" : "inaccessible",
     handoff: {
       id: row.id,
       attemptId: row.attemptId,
@@ -305,12 +364,18 @@ export async function getRealizationHandoff(input: {
       contractVersion: row.contractVersion,
       contractFingerprint: row.contractFingerprint,
       status: row.status,
-      reportMarkdown: row.reportMarkdown,
-      manifest: JSON.parse(row.manifestJson || "{}") as HandoffManifest,
+      reportMarkdown: reportExposed,
+      manifest,
       integrityHash: row.integrityHash,
+      contentFingerprint: report?.fingerprint ?? null,
       limits: JSON.parse(row.limitsJson || "[]") as string[],
       createdAt: row.createdAt.toISOString(),
     },
-    limits: JSON.parse(row.limitsJson || "[]") as string[],
+    limits: [
+      ...(JSON.parse(row.limitsJson || "[]") as string[]),
+      ...(allowed ? [] : ["ACCESS_NOT_CURRENT"]),
+      ...(report?.restricted ? ["SECRET_RESTRICTED"] : []),
+      ...(report?.tooLarge ? ["CONTENT_TOO_LARGE"] : []),
+    ],
   };
 }

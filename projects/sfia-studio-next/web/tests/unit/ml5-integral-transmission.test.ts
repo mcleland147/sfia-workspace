@@ -5,6 +5,7 @@ import {
   readScriptedTransmission,
   __resetScriptedCursorRunsForTests,
 } from "@/domains/execution/cursor-sdk-adapter";
+import { restitutionFormatMarkdown } from "@/domains/execution/restitution-format";
 import { transmissionFingerprint } from "@/domains/execution/technical-contract-fingerprint";
 import {
   projectCursorTransmission,
@@ -51,6 +52,7 @@ function body(): TechnicalContractBody {
         sdkReport: "Rapport SDK",
         reviewHandoff: "Review Handoff",
         gitProductions: "Productions Git",
+        restitutionFormatText: restitutionFormatMarkdown(),
       },
     },
     executor: { kind: "CURSOR_SDK_LOCAL", capabilities: ["lire"], permissionsNeeded: ["dépôt"] },
@@ -133,7 +135,12 @@ describe("integral transmission", () => {
     expect(readScriptedTransmission("efx_mode")).toBeNull();
     process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
     const accepted = await dispatchCursorRun(
-      { ...input, attemptId: "efx_ok", idempotencyKey: "efx_ok" },
+      {
+        ...input,
+        attemptId: "efx_ok",
+        idempotencyKey: "efx_ok",
+        transmissionFingerprint: "d3c831f60adadb53b98c025bfcb43b83ad5b65c7a1d5844d7bee6ef7ab533741",
+      },
       "SCRIPTED",
     );
     expect(accepted.mode).toBe("SCRIPTED");
@@ -155,6 +162,12 @@ describe("integral transmission", () => {
         "SCRIPTED",
       ),
     ).rejects.toThrow(/TRANSMISSION_FINGERPRINT_DIVERGED/);
+    await expect(
+      dispatchCursorRun(
+        { ...input, attemptId: "efx_nofp", idempotencyKey: "efx_nofp" },
+        "SCRIPTED",
+      ),
+    ).rejects.toThrow(/TRANSMISSION_FINGERPRINT_REQUIRED/);
   });
 
   it("does not present an incomplete contract as executable", () => {

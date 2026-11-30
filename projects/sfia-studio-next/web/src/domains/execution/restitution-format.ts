@@ -7,6 +7,7 @@
 export const SDK_REPORT_MAX_BYTES = 256_000;
 export const MANIFEST_MAX_BYTES = 256_000;
 export const HANDOFF_MAX_BYTES = 512_000;
+export const PRODUCTION_MAX_BYTES = 256_000;
 
 export const RESTITUTION_SDK_REPORT_SHAPE = {
   format: "sfia.cursor.sdk-report",
@@ -384,17 +385,29 @@ const HANDOFF_IDENTITY_KEYS = [
 
 export type HandoffIdentity = Partial<Record<(typeof HANDOFF_IDENTITY_KEYS)[number], string>>;
 
-/** Exact `key: value` lines inside Identification. No prose search. */
-export function parseHandoffIdentity(markdown: string): HandoffIdentity | null {
+export type HandoffIdentityRead = {
+  identity: HandoffIdentity;
+  duplicateKeys: string[];
+};
+
+/** Exact `key: value` lines inside Identification. A repeated key with another value is a duplicate. */
+export function readHandoffIdentity(markdown: string): HandoffIdentityRead | null {
   const section = markdown.split(/^## /m).find((part) => part.startsWith("Identification"));
   if (!section) return null;
   const found: HandoffIdentity = {};
+  const duplicateKeys: string[] = [];
   for (const line of section.split("\n")) {
-    const match = /^(projectId|interventionId|contractId|contractVersion|contractFingerprint|attemptId|sdkRunId|repository): (\S.*)$/.exec(
-      line.trim(),
-    );
+    const match = new RegExp(`^(${HANDOFF_IDENTITY_KEYS.join("|")}): (\\S.*)$`).exec(line.trim());
     if (!match) continue;
-    found[match[1] as keyof HandoffIdentity] = match[2].trim();
+    const key = match[1] as keyof HandoffIdentity;
+    const value = match[2].trim();
+    if (found[key] !== undefined && found[key] !== value) duplicateKeys.push(key);
+    else if (found[key] === undefined) found[key] = value;
   }
-  return Object.keys(found).length > 0 ? found : null;
+  if (Object.keys(found).length === 0) return null;
+  return { identity: found, duplicateKeys };
+}
+
+export function parseHandoffIdentity(markdown: string): HandoffIdentity | null {
+  return readHandoffIdentity(markdown)?.identity ?? null;
 }

@@ -1,4 +1,5 @@
 import { listGitRefs, listProjectGitSources } from "@/domains/integrations/resource-service";
+import { restitutionFormatMarkdown } from "./restitution-format";
 import type { TechnicalContractBody } from "./types";
 
 /**
@@ -103,6 +104,7 @@ export function applyCommonRestitution(
       commonObligations: {
         formatVersion: RESTITUTION_FORMAT_VERSION,
         ...COMMON_RESTITUTION_OBLIGATIONS,
+        restitutionFormatText: restitutionFormatMarkdown(),
       },
     },
     gitScope: scope,
@@ -113,6 +115,8 @@ export function restitutionBlockedReasons(body: TechnicalContractBody): string[]
   const reasons: string[] = [];
   if (!obligationsMatchCanonical(body.acceptance.commonObligations)) {
     reasons.push("COMMON_OBLIGATIONS_ABSENT");
+  } else if (!body.acceptance.commonObligations?.restitutionFormatText?.trim()) {
+    reasons.push("RESTITUTION_FORMAT_NOT_FROZEN");
   }
   const git = body.gitScope;
   const repo = git?.repositoryFullName?.trim() ?? "";

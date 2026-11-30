@@ -49,6 +49,8 @@ export type TechnicalContractBody = {
       sdkReport: string;
       reviewHandoff: string;
       gitProductions: string;
+      /** Format text frozen for this version. Absent means a revision is required before a new effect. */
+      restitutionFormatText?: string;
     };
   };
   executor: {

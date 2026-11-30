@@ -2,6 +2,7 @@
  * C4 — three restitution objects, SCRIPTED Cursor and SCRIPTED Git.
  * Collection does not dispatch again and does not qualify D8 or call Nora.
  */
+import { createHash } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -17,9 +18,11 @@ import { continuityTestHooks } from "@/domains/execution/realization-continuity"
 import {
   authorizeCursorExecution,
   dispatchCursorExecution,
+  getCursorAttempt,
   prepareCursorExecution,
   requestStopCursorExecution,
 } from "@/domains/execution/cursor-attempt-service";
+import { getRealizationHandoff } from "@/domains/execution/cursor-handoff";
 import {
   __resetScriptedCursorRunsForTests,
   __setScriptedResultFactoryForTests,
@@ -225,6 +228,8 @@ describe("C4 triple restitution", () => {
     delete process.env.SFIA_CURSOR_SCRIPTED_PHASED;
     continuityTestHooks.beforeProviderCall = null;
     continuityTestHooks.afterProviderEngagement = null;
+    continuityTestHooks.duringProviderHandling = null;
+    tripleRestitutionTestHooks.failPieceReads = 0;
   });
 
   it("applies a persisted STOP when the run identity appears", async () => {
@@ -606,5 +611,485 @@ describe("C4 triple restitution", () => {
       .from(realizationQualifications)
       .where(eq(realizationQualifications.attemptId, ready.attemptId));
     expect(quals).toHaveLength(0);
+  });
+
+  function manifestEntry(
+    attemptId: string,
+    repository: string,
+    commit: string,
+    path: string,
+    contentFingerprint: string | null,
+  ) {
+    return {
+      kind: "file",
+      role: "production",
+      attemptId,
+      repository,
+      branch: "qualif/c4",
+      commit,
+      path,
+      nativeRef: null,
+      availability: "declared",
+      contentFingerprint,
+      absenceReason: null,
+    };
+  }
+
+  it("rejects a secret manifest without storing it", async () => {
+    const attached = await attachedProject();
+    const ready = await readyContract(attached);
+    const handoffSha = scriptedPutTree(ready.seeded.pilotId, attached.repo.fullName, "qualif/c4", {
+      "docs/handoff.md": handoffMarkdown(handoffIdentity(ready, attached.repo.fullName)),
+      "docs/manifest.json": "api_key=supersecretvalue",
+    });
+    __setScriptedResultFactoryForTests(({ attemptId, runId }) =>
+      JSON.stringify({
+        format: "sfia.cursor.sdk-report",
+        version: "v1",
+        projectId: ready.seeded.projectId,
+        interventionId: ready.contract.interventionId,
+        contractId: ready.contract.id,
+        contractVersion: ready.contract.version,
+        contractFingerprint: ready.contract.fingerprint,
+        attemptId,
+        summary: "Note publiée.",
+        done: [],
+        notDone: [],
+        declaredVerdict: "terminé",
+        expectedResult: "note",
+        testsRun: [],
+        testsFailed: [],
+        testsNotRun: [],
+        blockers: [],
+        reserves: [],
+        limits: [],
+        repository: attached.repo.fullName,
+        branchUsed: "qualif/c4",
+        workSha: handoffSha,
+        handoffCommitSha: handoffSha,
+        handoffPath: "docs/handoff.md",
+        manifestPath: "docs/manifest.json",
+        absences: [],
+        sdkRunId: runId,
+      }),
+    );
+    await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    const live = JSON.parse(
+      (await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1))[0]!.resultJson,
+    ) as CursorLiveProjection;
+    expect(live.tripleRestitution?.manifestAvailability).toBe("rejected");
+    expect(live.tripleRestitution?.manifestReason).toBe("SECRET_RESTRICTED");
+    expect(live.tripleRestitution?.manifestText ?? null).toBeNull();
+    expect(JSON.stringify(live)).not.toContain("supersecretvalue");
+  });
+
+  it("does not read a manifest entry from another repository", async () => {
+    const attached = await attachedProject();
+    const ready = await readyContract(attached);
+    const note = "note du dépôt autorisé";
+    const workSha = scriptedPutTree(ready.seeded.pilotId, attached.repo.fullName, "qualif/c4", {
+      "docs/note.md": note,
+    });
+    const handoffSha = scriptedPutTree(ready.seeded.pilotId, attached.repo.fullName, "qualif/c4", {
+      "docs/handoff.md": handoffMarkdown(handoffIdentity(ready, attached.repo.fullName)),
+      "docs/manifest.json": JSON.stringify({
+        format: "sfia.cursor.collection-manifest",
+        version: "v1",
+        entries: [manifestEntry(ready.attemptId, "autre/depot", workSha, "docs/note.md", null)],
+      }),
+    });
+    __setScriptedResultFactoryForTests(({ attemptId, runId }) =>
+      JSON.stringify({
+        format: "sfia.cursor.sdk-report",
+        version: "v1",
+        projectId: ready.seeded.projectId,
+        interventionId: ready.contract.interventionId,
+        contractId: ready.contract.id,
+        contractVersion: ready.contract.version,
+        contractFingerprint: ready.contract.fingerprint,
+        attemptId,
+        summary: "Note publiée.",
+        done: ["docs/note.md"],
+        notDone: [],
+        declaredVerdict: "terminé",
+        expectedResult: "note",
+        testsRun: [],
+        testsFailed: [],
+        testsNotRun: [],
+        blockers: [],
+        reserves: [],
+        limits: [],
+        repository: attached.repo.fullName,
+        branchUsed: "qualif/c4",
+        workSha,
+        handoffCommitSha: handoffSha,
+        handoffPath: "docs/handoff.md",
+        manifestPath: "docs/manifest.json",
+        absences: [],
+        sdkRunId: runId,
+      }),
+    );
+    await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    const live = JSON.parse(
+      (await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1))[0]!.resultJson,
+    ) as CursorLiveProjection;
+    expect(live.tripleRestitution?.productionRefs?.[0]?.reason).toBe("OTHER_REPOSITORY");
+    expect(live.tripleRestitution?.productionRefs?.[0]?.availability).toBe("rejected");
+  });
+
+  it("rejects a piece whose fingerprint does not match the received bytes", async () => {
+    const attached = await attachedProject();
+    const ready = await readyContract(attached);
+    const workSha = scriptedPutTree(ready.seeded.pilotId, attached.repo.fullName, "qualif/c4", {
+      "docs/note.md": "note scripted",
+    });
+    const handoffSha = scriptedPutTree(ready.seeded.pilotId, attached.repo.fullName, "qualif/c4", {
+      "docs/handoff.md": handoffMarkdown(handoffIdentity(ready, attached.repo.fullName)),
+      "docs/manifest.json": JSON.stringify({
+        format: "sfia.cursor.collection-manifest",
+        version: "v1",
+        entries: [manifestEntry(ready.attemptId, attached.repo.fullName, workSha, "docs/note.md", "0".repeat(64))],
+      }),
+    });
+    __setScriptedResultFactoryForTests(({ attemptId, runId }) =>
+      JSON.stringify({
+        format: "sfia.cursor.sdk-report",
+        version: "v1",
+        projectId: ready.seeded.projectId,
+        interventionId: ready.contract.interventionId,
+        contractId: ready.contract.id,
+        contractVersion: ready.contract.version,
+        contractFingerprint: ready.contract.fingerprint,
+        attemptId,
+        summary: "Note publiée.",
+        done: ["docs/note.md"],
+        notDone: [],
+        declaredVerdict: "terminé",
+        expectedResult: "note",
+        testsRun: [],
+        testsFailed: [],
+        testsNotRun: [],
+        blockers: [],
+        reserves: [],
+        limits: [],
+        repository: attached.repo.fullName,
+        branchUsed: "qualif/c4",
+        workSha,
+        handoffCommitSha: handoffSha,
+        handoffPath: "docs/handoff.md",
+        manifestPath: "docs/manifest.json",
+        absences: [],
+        sdkRunId: runId,
+      }),
+    );
+    await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    const live = JSON.parse(
+      (await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1))[0]!.resultJson,
+    ) as CursorLiveProjection;
+    expect(live.tripleRestitution?.productionRefs?.[0]?.reason).toBe("PIECE_FINGERPRINT_MISMATCH");
+    expect(live.tripleRestitution?.productionRefs?.[0]?.availability).toBe("incoherent");
+  });
+
+  it("withholds the handoff after revocation and keeps the stored row", async () => {
+    const attached = await attachedProject();
+    const { ready } = await dispatchedNominal(attached);
+    await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    const before = await getRealizationHandoff({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    expect(before.handoff?.reportMarkdown).toContain("Identification");
+    await detachProjectLink(ready.seeded.pilotId, ready.seeded.projectId, attached.linkId);
+    const after = await getRealizationHandoff({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    expect(after.currentAccess).toBe("inaccessible");
+    expect(after.handoff?.reportMarkdown).toBeNull();
+    expect(after.handoff?.integrityHash).toBe(before.handoff?.integrityHash);
+    const stored = (
+      await db.select().from(realizationHandoffs).where(eq(realizationHandoffs.attemptId, ready.attemptId))
+    )[0]!;
+    expect(stored.reportMarkdown).toContain("Identification");
+    const consulted = await getCursorAttempt({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    expect(consulted.live.tripleRestitution?.handoffMarkdown ?? null).toBeNull();
+    expect(consulted.live.sdkOriginalReport?.originalText).toContain(ready.attemptId);
+  });
+
+  it("reads a previously inaccessible piece on the next collection", async () => {
+    const attached = await attachedProject();
+    const { ready, workSha } = await dispatchedNominal(attached);
+    const noteFingerprint = createHash("sha256").update("note scripted", "utf8").digest("hex");
+    const handoffSha = scriptedPutTree(ready.seeded.pilotId, attached.repo.fullName, "qualif/c4", {
+      "docs/handoff.md": handoffMarkdown(handoffIdentity(ready, attached.repo.fullName)),
+      "docs/manifest.json": JSON.stringify({
+        format: "sfia.cursor.collection-manifest",
+        version: "v1",
+        entries: [manifestEntry(ready.attemptId, attached.repo.fullName, workSha, "docs/note.md", noteFingerprint)],
+      }),
+    });
+    __setScriptedResultFactoryForTests(({ attemptId, runId }) =>
+      JSON.stringify({
+        format: "sfia.cursor.sdk-report",
+        version: "v1",
+        projectId: ready.seeded.projectId,
+        interventionId: ready.contract.interventionId,
+        contractId: ready.contract.id,
+        contractVersion: ready.contract.version,
+        contractFingerprint: ready.contract.fingerprint,
+        attemptId,
+        summary: "Note publiée.",
+        done: ["docs/note.md"],
+        notDone: [],
+        declaredVerdict: "terminé",
+        expectedResult: "note",
+        testsRun: [],
+        testsFailed: [],
+        testsNotRun: [],
+        blockers: [],
+        reserves: [],
+        limits: [],
+        repository: attached.repo.fullName,
+        branchUsed: "qualif/c4",
+        workSha,
+        handoffCommitSha: handoffSha,
+        handoffPath: "docs/handoff.md",
+        manifestPath: "docs/manifest.json",
+        absences: [],
+        sdkRunId: runId,
+      }),
+    );
+    tripleRestitutionTestHooks.failPieceReads = 1;
+    await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    const first = JSON.parse(
+      (await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1))[0]!.resultJson,
+    ) as CursorLiveProjection;
+    expect(first.tripleRestitution?.productionRefs?.some((item) => item.availability === "inaccessible")).toBe(true);
+    const callsBefore = getScriptedMutationCounts();
+    const second = await collectTripleRestitution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    expect(second.dispatchCalls).toBe(0);
+    expect(getScriptedMutationCounts()).toEqual(callsBefore);
+    const live = JSON.parse(
+      (await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1))[0]!.resultJson,
+    ) as CursorLiveProjection;
+    expect(live.tripleRestitution?.productionRefs?.some((item) => item.path === "docs/note.md" && item.availability === "accessible")).toBe(true);
+  });
+
+  it("keeps an incomplete identity consultable and refuses a duplicated identity", async () => {
+    const attached = await attachedProject();
+    const ready = await readyContract(attached);
+    const identity = handoffIdentity(ready, attached.repo.fullName);
+    delete identity.projectId;
+    const handoffSha = scriptedPutTree(ready.seeded.pilotId, attached.repo.fullName, "qualif/c4", {
+      "docs/handoff.md": handoffMarkdown(identity),
+      "docs/manifest.json": JSON.stringify({ format: "sfia.cursor.collection-manifest", version: "v1", entries: [] }),
+    });
+    __setScriptedResultFactoryForTests(({ attemptId, runId }) =>
+      JSON.stringify({
+        format: "sfia.cursor.sdk-report",
+        version: "v1",
+        projectId: ready.seeded.projectId,
+        interventionId: ready.contract.interventionId,
+        contractId: ready.contract.id,
+        contractVersion: ready.contract.version,
+        contractFingerprint: ready.contract.fingerprint,
+        attemptId,
+        summary: "Note publiée.",
+        done: [],
+        notDone: [],
+        declaredVerdict: "terminé",
+        expectedResult: "note",
+        testsRun: [],
+        testsFailed: [],
+        testsNotRun: [],
+        blockers: [],
+        reserves: [],
+        limits: [],
+        repository: attached.repo.fullName,
+        branchUsed: "qualif/c4",
+        workSha: handoffSha,
+        handoffCommitSha: handoffSha,
+        handoffPath: "docs/handoff.md",
+        manifestPath: "docs/manifest.json",
+        absences: [],
+        sdkRunId: runId,
+      }),
+    );
+    await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    const incomplete = JSON.parse(
+      (await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1))[0]!.resultJson,
+    ) as CursorLiveProjection;
+    expect(incomplete.tripleRestitution?.handoff.availability).toBe("format_incomplete");
+    expect(incomplete.tripleRestitution?.handoff.reason).toBe("HANDOFF_IDENTITY_INCOMPLETE");
+    expect(incomplete.tripleRestitution?.handoffMarkdown).toContain("contractId:");
+
+    const otherAttached = await attachedProject();
+    const other = await readyContract(otherAttached);
+    const duplicated = handoffMarkdown(handoffIdentity(other, otherAttached.repo.fullName)).replace(
+      `projectId: ${other.seeded.projectId}`,
+      `projectId: autre-projet\nprojectId: ${other.seeded.projectId}`,
+    );
+    const duplicatedSha = scriptedPutTree(other.seeded.pilotId, otherAttached.repo.fullName, "qualif/c4", {
+      "docs/handoff.md": duplicated,
+      "docs/manifest.json": JSON.stringify({ format: "sfia.cursor.collection-manifest", version: "v1", entries: [] }),
+    });
+    __setScriptedResultFactoryForTests(({ attemptId, runId }) =>
+      JSON.stringify({
+        format: "sfia.cursor.sdk-report",
+        version: "v1",
+        projectId: other.seeded.projectId,
+        interventionId: other.contract.interventionId,
+        contractId: other.contract.id,
+        contractVersion: other.contract.version,
+        contractFingerprint: other.contract.fingerprint,
+        attemptId,
+        summary: "Note publiée.",
+        done: [],
+        notDone: [],
+        declaredVerdict: "terminé",
+        expectedResult: "note",
+        testsRun: [],
+        testsFailed: [],
+        testsNotRun: [],
+        blockers: [],
+        reserves: [],
+        limits: [],
+        repository: otherAttached.repo.fullName,
+        branchUsed: "qualif/c4",
+        workSha: duplicatedSha,
+        handoffCommitSha: duplicatedSha,
+        handoffPath: "docs/handoff.md",
+        manifestPath: "docs/manifest.json",
+        absences: [],
+        sdkRunId: runId,
+      }),
+    );
+    await dispatchCursorExecution({
+      pilotId: other.seeded.pilotId,
+      projectId: other.seeded.projectId,
+      attemptId: other.attemptId,
+    });
+    const contradicted = JSON.parse(
+      (await db.select().from(effectAttempts).where(eq(effectAttempts.id, other.attemptId)).limit(1))[0]!.resultJson,
+    ) as CursorLiveProjection;
+    expect(contradicted.tripleRestitution?.handoff.availability).toBe("incoherent");
+    expect(contradicted.tripleRestitution?.handoff.reason).toBe("HANDOFF_IDENTITY_DUPLICATED");
+    expect(contradicted.tripleRestitution?.handoffMarkdown ?? null).toBeNull();
+  });
+
+  it("applies a STOP that arrives while the run identity is being handled", async () => {
+    const attached = await attachedProject();
+    const ready = await readyContract(attached);
+    continuityTestHooks.duringProviderHandling = async () => {
+      await requestStopCursorExecution({
+        pilotId: ready.seeded.pilotId,
+        projectId: ready.seeded.projectId,
+        attemptId: ready.attemptId,
+      });
+    };
+    const dispatched = await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    expect(dispatched.live.terminalStatus).toBe("cancelled");
+    expect(dispatched.live.stopObservedAt).toBeTruthy();
+    const rows = await db.select().from(effectAttempts).where(eq(effectAttempts.projectId, ready.seeded.projectId));
+    expect(rows.filter((row) => row.kind === "CURSOR_EXECUTION")).toHaveLength(1);
+  });
+
+  it("does not return a sensitive production to the pilot", async () => {
+    const attached = await attachedProject();
+    const ready = await readyContract(attached);
+    const workSha = scriptedPutTree(ready.seeded.pilotId, attached.repo.fullName, "qualif/c4", {
+      "docs/note.md": "api_key=supersecretvalue",
+    });
+    const handoffSha = scriptedPutTree(ready.seeded.pilotId, attached.repo.fullName, "qualif/c4", {
+      "docs/handoff.md": handoffMarkdown(handoffIdentity(ready, attached.repo.fullName)),
+      "docs/manifest.json": JSON.stringify({
+        format: "sfia.cursor.collection-manifest",
+        version: "v1",
+        entries: [manifestEntry(ready.attemptId, attached.repo.fullName, workSha, "docs/note.md", createHash("sha256").update("api_key=supersecretvalue", "utf8").digest("hex"))],
+      }),
+    });
+    __setScriptedResultFactoryForTests(({ attemptId, runId }) =>
+      JSON.stringify({
+        format: "sfia.cursor.sdk-report",
+        version: "v1",
+        projectId: ready.seeded.projectId,
+        interventionId: ready.contract.interventionId,
+        contractId: ready.contract.id,
+        contractVersion: ready.contract.version,
+        contractFingerprint: ready.contract.fingerprint,
+        attemptId,
+        summary: "Note publiée.",
+        done: ["docs/note.md"],
+        notDone: [],
+        declaredVerdict: "terminé",
+        expectedResult: "note",
+        testsRun: [],
+        testsFailed: [],
+        testsNotRun: [],
+        blockers: [],
+        reserves: [],
+        limits: [],
+        repository: attached.repo.fullName,
+        branchUsed: "qualif/c4",
+        workSha,
+        handoffCommitSha: handoffSha,
+        handoffPath: "docs/handoff.md",
+        manifestPath: "docs/manifest.json",
+        absences: [],
+        sdkRunId: runId,
+      }),
+    );
+    await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    const consulted = await getCursorAttempt({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    const piece = consulted.live.tripleRestitution?.productionRefs?.find((item) => item.path === "docs/note.md");
+    expect(piece?.content ?? null).toBeNull();
+    expect(piece?.reason).toBe("SECRET_RESTRICTED");
+    expect(JSON.stringify(consulted)).not.toContain("supersecretvalue");
   });
 });

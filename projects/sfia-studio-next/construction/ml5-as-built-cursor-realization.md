@@ -241,3 +241,15 @@ Le format demandé et le validateur partagent les mêmes formes. Un champ obliga
 
 C5 LIVE/REAL n'est pas autorisé. Les permissions Cursor, le confinement et l'idempotence réelle restent à prouver hors SCRIPTED.
 
+## Préparation C5 phase 1 — 30 novembre 2026
+
+`repositoryReadCurrentlyAllowed` est le contrôle commun de consultation. `getRealizationHandoff` ne rend plus le rapport et le manifeste sans droit Git courant. Après révocation, la ligne, son empreinte et le fait de réception restent. Le texte est masqué.
+
+`presentLiveForConsultation` repasse le rapport, le handoff, le manifeste et les productions déjà lus par `restrictIncomingContent`. Un secret ou un contenu trop grand n'est ni exposé ni tronqué. La détection reste l'expression régulière existante.
+
+`assessHandoffIdentity` distingue une identité absente, incomplète, contradictoire ou dupliquée, et cohérente. Une identité partielle n'est pas une corrélation. Le document incomplet peut rester consultable avec le statut incomplet.
+
+`applyCommonRestitution` fige `restitutionFormatText` dans le corps. `projectIntegralContract` projette ce texte, pas le format courant. Un corps sans texte figé exige une révision avant un nouvel effet. `dispatchCursorRun` exige `transmissionFingerprint` égal au SHA-256 du payload.
+
+`onRunIdentified` relit le STOP persisté quand l'identité du run est connue, avant le choix du terminal scripté. Un terminal déjà `finished` ou `error` n'est pas écrasé. Aucune annulation fournisseur n'est fabriquée. Les refus LIVE et REAL restent en place.
+

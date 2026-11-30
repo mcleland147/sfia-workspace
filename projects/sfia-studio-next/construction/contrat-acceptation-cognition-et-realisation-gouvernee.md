@@ -189,3 +189,7 @@ CA-06, CA-09 et CA-10 couvrent la réception SCRIPTED des trois objets, leurs di
 ## 11. Fait de finalisation C4 du 30 novembre 2026
 
 Le candidat `8f2560b9` ne suffit pas. La finalisation rend le payload intégral obligatoire, rattache le STOP persisté à l'apparition du run, borne la rétention nulle, relit les droits à chaque consultation et corrèle le handoff par identités explicites. CA-04, CA-05, CA-06, CA-09 et CA-10 restent couverts en SCRIPTED. T-05 et T-06 ne sont pas REAL PROVEN. T-07, T-08 et T-09 ne sont pas qualifiés. La protection des branches, les droits d'écriture Cursor, le confinement et l'idempotence réelle restent des contrôles sans effet. C5 n'est pas autorisé. La conformité ML5 n'est pas déclarée.
+
+## 12. Fait C5 phase 1 du 30 novembre 2026
+
+P01 à P05 sont prouvés en SCRIPTED. CA-04, CA-05, CA-06, CA-09 et CA-10 restent couverts sans devenir REAL PROVEN. T-05 et T-06 ne sont pas qualifiés sur un fournisseur réel. T-07, T-08 et T-09 ne sont pas qualifiés. P06 à P09 identifient les contrôles encore requis : identité Cursor, droits effectifs, branches protégées, dépôt isolé, workspace, absence de donnée métier, arrêt et préservation des effets partiels. C5 phase 2 n'est pas autorisée. La conformité ML5 n'est pas déclarée.

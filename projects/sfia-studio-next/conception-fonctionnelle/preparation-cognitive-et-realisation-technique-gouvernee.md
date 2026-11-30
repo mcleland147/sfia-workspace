@@ -815,3 +815,9 @@ Après une fin, un arrêt confirmé ou un échec établi, Studio conserve le ret
 **Constat de construction du 30 novembre 2026, sur la branche produit.**
 
 Studio transmet le contrat intégral autorisé. L'instruction seule ne le remplace pas. Un arrêt demandé après l'engagement reste opposable quand l'identité du run apparaît. Il ne lance pas une seconde réalisation. Une observation incertaine reste incertaine. Le Pilote consulte le rapport original, le Review Handoff et les productions tant que les droits courants l'autorisent. Une révocation retire l'accès nouveau sans effacer le fait historique de réception. Une pièce absente peut devenir consultable à l'actualisation suivante. Cette actualisation ne produit aucun nouvel effet. La conformité métier reste hors de ce constat.
+
+## 19.14. Préparation du premier effet réel
+
+**Constat de construction du 30 novembre 2026, sur la branche produit.**
+
+Le Pilote voit l'inaccessibilité actuelle sans perte de l'historique. Un document incomplet reste consultable et n'est pas présenté comme un handoff corrélé. Le format inspecté est celui qui sera transmis. Une demande d'arrêt survenue pendant la prise en charge reste enregistrée. Ces conditions préparent la qualification réelle. Elles ne l'autorisent pas. La mission, le dépôt isolé et l'identité Cursor restent à valider par Morris.
