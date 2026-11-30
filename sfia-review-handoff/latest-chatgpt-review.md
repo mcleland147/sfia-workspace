@@ -184,7 +184,7 @@ CA-06, CA-09 et CA-10 couvrent la réception SCRIPTED, les disponibilités sépa
 
 - STOP après engagement d'envoi et avant observation du run.
 - Réconciliation des états `unknown` non terminaux.
-- Rétention `slice(0)` lorsque aucune place ne reste.
+- Rétention `slice(-0)` lorsque aucune place ne reste.
 - Run SCRIPTED tenu en mémoire, non restauré après perte du processus.
 - Mandat Git opposable, protections de branches, droits d'écriture Cursor, confinement, idempotence réelle, limites de taille SDK, suppression du repli à l'instruction seule.
 - Comparaison Git bornée, sans hunks.
