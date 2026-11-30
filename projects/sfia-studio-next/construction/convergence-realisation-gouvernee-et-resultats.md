@@ -5,13 +5,13 @@
 | Champ | Valeur |
 |---|---|
 | Date | 30 novembre 2026 (conception initiale : 29 novembre) |
-| Version | v0.13 |
+| Version | v0.14 |
 | Nature | Cadrage opérationnel de convergence et trajectoire de construction |
-| Statut | DOCUMENTED / CANDIDATE — C1, C2 et C3 ACCEPTED IN DEV WITH DOCUMENTED RESERVES par Morris le 30/11 ; C4 autorisé DEV SCRIPTED ; lot 1 NOT ACCEPTED, lot 2 IN PROGRESS ; C5 sous gate distinct |
+| Statut | DOCUMENTED / CANDIDATE — C1–C4 ACCEPTED IN DEV WITH DOCUMENTED RESERVES (GO de poursuite Morris le 30/11, interprétation explicite ChatGPT pour C4) ; C5 phase 1 revue, préparation phase 2 autorisée sans effet ; GO LIVE distinct requis ; lot 1 NOT ACCEPTED, lot 2 IN PROGRESS |
 | Jalon | R5 — ML5 — Livraison 2 |
 | Autorité | Morris |
 | Main observé | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
-| Candidat produit inspecté | `61976b98be2dfdfb92e9639e2fb10c51caa3276f` (cadrage initial) ; `50247ab226ec7c9eb894cbc2dee89409e6cd251b` (sortie DEV lot 1) ; `c21c54b9efee2844f0a97282f2d9bd151c7e6719` (C1 accepté avec réserves) ; `c18bb350a18596dbc6764b7dc376f02970b393f2` (C2 accepté avec réserves) ; `a33f9d4e70eaff026e951b1bd24c3f79cd1b6df3` (C3 accepté avec réserves) |
+| Candidat produit inspecté | `61976b98be2dfdfb92e9639e2fb10c51caa3276f` (cadrage initial) ; `50247ab226ec7c9eb894cbc2dee89409e6cd251b` (sortie DEV lot 1) ; `c21c54b9efee2844f0a97282f2d9bd151c7e6719` (C1 accepté avec réserves) ; `c18bb350a18596dbc6764b7dc376f02970b393f2` (C2 accepté avec réserves) ; `a33f9d4e70eaff026e951b1bd24c3f79cd1b6df3` (C3 accepté avec réserves) ; `7febd238ac93df115e8bc9ec8ba797626ef174f6` (finalisation C4 / C5 phase 1 revue avec conditions résiduelles) |
 | Base documentaire initiale | `e2a17b566fd3920ef8b2af75db652bbf3f7e1efe` |
 | Base de consolidation v0.2 | `198dfadbd840b24facaa2e2feb0ead044c520c41` — branche `docs/next-openai-studio-convergence-20261126` |
 | Base de consolidation v0.3 | `58a7a1903f5bc472ef95fb2d84c7db7e59cf82ff` — même branche documentaire |
@@ -25,6 +25,7 @@
 | Base de consolidation v0.11 | `078510876986d1cbacc65f3656a909d5f6f5fbc7` — même branche documentaire |
 | Base de consolidation v0.12 | `717ea1f10b7aa7187d1badfdde2cd68e70f32e15` — même branche documentaire |
 | Base de consolidation v0.13 | `9d08db3c5f3ab3d3adce1260704816fe88ddcd88` — même branche documentaire |
+| Base de consolidation v0.14 | `f9223c898d2726ac9c218fff4082a24f0005be36` — même branche documentaire |
 | Environnement local | NON OBSERVÉ |
 | Versioning produit | NO RELEASE — STABLE NOT AVAILABLE — NOT ADOPTED |
 
@@ -749,8 +750,8 @@ Morris a validé les 17 maquettes initiales. Référence native : [page 12 — M
 | C1 — Contrat et obligations de restitution | Contrat neuf, obligations communes v1, dépôt autorisé, restrictions métier, READY, historique et volet 5. Frames 12.02c, 12.05c, 12.14c, 12.16c ; arborescence 12.04/12.04b. C1 accepté DEV avec réserves sur `c21c54b9`. | Pas de nouveau dispatch SDK, supervision ou collecte. Raccordements résiduels à C2 et qualification graphique en RECETTE. | Critical (appliqué) |
 | C2 — Transmission et lancement automatique | Contrat intégral, empreinte transmission, route serveur, mandat dépôt seul, mode et claim : implémentés en SCRIPTED ; accepté DEV avec réserves sur `c18bb350`. | Durabilité/reprise et présentation actuelle à C3 ; schéma restitution précis à C4 ; garde-fous et preuve LIVE à C5. | Critical (appliqué) |
 | C3 — Supervision et contrôle de la tentative | Superviseur, historique, fraîcheur, STOP avant envoi, reprise et 801 ticks SCRIPTED ; accepté DEV avec réserves sur `a33f9d4e`. | STOP différé, observation unknown et rétention résiduelle à corriger avant tout effet C5 ; qualification graphique en RECETTE. | Critical (appliqué) |
-| C4 — Triple restitution et consultation | Rapport SDK original, Review Handoff Git et productions Git, corrélation exacte, lecture distante et disponibilité indépendantes, provenance, historique, retours partiels, reprise collecte et consultation. Formats JSON précis compatibles v1 ; frames 12.17–12.21. GO Morris DEV SCRIPTED. Non-régression C1–C3. | Pas de qualification approfondie D8/D9 ni analyse Nora (lots 3/4) ; aucune publication métier réelle. | Critical proposé en raison des frontières de confiance, des références distantes, de l'intégrité et de la reprise concurrente |
-| C5 — Qualification intégrée LIVE/REAL | Mission neuve bornée en DEV, contrat inspecté et autorisé, SDK effectif, supervision, publication par Cursor sur dépôt/branche de qualification autorisés et triple récupération consultable ; revue des preuves et gate de sortie. | GO LIVE/effets Git distinct, pas de RECETTE, de promotion ni de campagne métier globale. Lot 3 après décision Morris de sortie. | Critical |
+| C4 — Triple restitution et consultation | Trois objets distincts, format figé serveur, lecture Git SCRIPTED, corrélation, reprise et consultation ; candidat `7febd238` après finalisation C4 et phase 1 C5. Accepté DEV avec réserves au titre du GO de poursuite. | Contrôle d'accès sur toutes réponses API et visionneuse du format figé à solder avant LIVE ; qualification graphique en RECETTE. Pas de D8/D9 approfondi ni Nora. | Critical (appliqué) |
+| C5 — Qualification intégrée LIVE/REAL | Phase 1 revue avec conditions résiduelles. Préparation de phase 2 sur bac à sable `mcleland147/chantiers360` choisi par Morris. Mission neuve documentaire minimale proposée, SDK effectif et Git REAL sous mandat borné, supervision et triple récupération consultable. | Préparation et contrôles sans effet ; STOP avant premier effet jusqu'au GO REAL spécifique de Morris, identité et périmètre démontrés. Pas de RECETTE, de promotion ni D8 global. | Critical |
 
 Les profils sont des propositions acceptées pour l'organisation, à requalifier au regard du blast radius réel et à valider selon SFIA v2.6, notamment si C1/C4 touchent l'autorité, la sécurité ou la persistance de manière structurante. Qualification INC / delivery projet à confirmer par cycle. Aucun profil Critical ni GO technique n'est déduit du seul GO documentaire.
 
@@ -774,7 +775,7 @@ C1–C4 : DEV / SCRIPTED, aucun nouvel effet LIVE, aucun test de publication ré
 - Code, tests, preuves et mise à jour des références fonctionnelles/architecturales dans le même cycle ; contrat visuel F2 extrait avant modification UX ; captures/smoke DEV si réalisables, qualification graphique exhaustive en RECETTE selon arbitrage Morris v0.11. Vérifier non-régression des cycles acquis et tenir le suivi ML5 à jour dans le périmètre autorisé.
 - Pour chaque cycle produisant un rapport, appliquer SFIA v2.6 : Review Pack mono-cycle Light/Full proportionné, contenu complet des créations/modifications exploitable, handoff externe required / publish-in-cycle, commit/push FF L3 et relecture distante (§9.3.1). Full privilégié pour les cycles substantiels, à qualifier. Ne pas confondre ce handoff externe avec le Review Handoff produit généré lors d'une réalisation Studio.
 - Publication DEV de revue obligatoire pour chaque cycle de code sous mandat Morris borné : commit/push FF sur branche produit autorisée, vérification distante, build et runtime DEV servis depuis le SHA exact ; pré-check triggers/PR, tests locaux, aucun CI distant volontaire, PR, merge, force-push ou promotion. Handoff externe obligatoire même en cas de STOP (diff local exact si non publié), sauf exception technique documentée. C5 exige en plus un GO LIVE et une destination métier isolée du dépôt de construction.
-- Prochaine action : C4 uniquement, GO Morris le 30/11 ; pré-check Git/SFIA v2.6, préserver C1–C3 et réserves, traiter triple restitution, formats, lecture distante SCRIPTED, corrélation et consultation ; C5 après revue et GO distinct et levée des préconditions de sécurité. Préserver les 99 exigences ML5, critères CA/T/Q/PF, ENV-01 et versioning (NO RELEASE).
+- Prochaine action : préparer la phase 2 C5 sur `mcleland147/chantiers360`, choix Morris du 30/11 ; solder les deux raccordements de revue et qualifier le chemin LIVE existant sous garde fermée, contrôles read-only autorisés sur le bac à sable. Gate humain distinct avant tout effet LIVE ; aucun GO lot 3/4, RECETTE, promotion ou adoption. Préserver les 99 exigences ML5, critères CA/T/Q/PF et réserves lot 1.
 
 ---
 
@@ -1194,5 +1195,7 @@ Aucun nouveau GO technique, nouveau dispatch, PR, merge, changement de doctrine,
 **Actualisation v0.12 :** Morris accepte C2 DEV avec les réserves identifiées par la Critical Review ChatGPT, candidat `c18bb350`, handoff `6da9d923`. GO de consolidation bornée des deux documents existants et GO C3 Critical DEV SCRIPTED, publication produit DEV et handoff externe ; aucun C3 exécuté à cette date, aucun GO C4/C5, LIVE, RECETTE, PR, merge ou adoption. Les checkpoints antérieurs restent historiques ; suivi §7.6 prévaut.
 
 **Actualisation v0.13 :** Morris accepte C3 DEV avec les réserves identifiées par la Critical Review ChatGPT, candidat `a33f9d4e`, handoff `b67ca10f`. GO de consolidation des deux documents existants et GO C4 DEV SCRIPTED, publication DEV et handoff externe ; aucun C4 exécuté à cette date, aucun GO C5, LIVE, RECETTE, PR, merge ou adoption. Profil Critical proposé pour C4 (intégrité et frontières de confiance) ; suivi §7.7 prévaut sur les checkpoints antérieurs.
+
+**Actualisation v0.14 :** le GO de poursuite Morris est interprété explicitement par ChatGPT comme acceptation C4 DEV avec réserves et consolidation des deux documents existants, et préparation de C5 phase 2 ; Morris désigne expressément `mcleland147/chantiers360` comme bac à sable. Références produit `7febd238`, handoff `f6c0110a`. Le dépôt est public, main non signalée protégée, rulesets retournés vides, détail protection inaccessible (403), CI sur main/master/develop et PR vers ces branches ; aucun droit effectif Cursor ni confinement démontré. Mission, identité, durée/coût et protections restent à borner au gate réel. Pas de GO LIVE implicite, aucun effet métier autorisé à ce stade. Suivi §7.8 prévaut.
 
 **État : R5 IN PROGRESS — ML5 OPEN — LIVRAISON 2 CONVERGENCE CANDIDATE — NOT ADOPTED.**
