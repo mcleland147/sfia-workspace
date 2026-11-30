@@ -5,10 +5,10 @@
 | Date du checkpoint | 30 novembre 2026 |
 | Nature | Suivi opérationnel vivant, non normatif, D1 |
 | Périmètre | R5 / ML5 / Livraison 2 — les quatre lots de convergence Exécution / Résultats / Retour Nora |
-| Etat courant | Lot 1 construit en DEV avec réserves, NOT ACCEPTED ; lot 2 en construction, C1 accepté DEV avec réserves sur c21c54b9 ; C2 autorisé en DEV SCRIPTED ; C3–C5 non autorisés ; GO Nora LIVE antérieur consommé |
+| Etat courant | Lot 1 NOT ACCEPTED ; lot 2 IN PROGRESS ; C1 et C2 acceptés DEV avec réserves, candidat c18bb350 ; C3 autorisé DEV SCRIPTED ; C4/C5 non autorisés ; GO Nora LIVE antérieur consommé |
 | Autorité | Morris décide ; ChatGPT prépare/revoit ; Cursor construit et qualifie |
-| Statut | DOCUMENTED — candidat documentaire non mergé ; C1 ACCEPTED IN DEV WITH DOCUMENTED RESERVES ; C2 GO, pas de construction C2 observée |
-| Base documentaire | Conception v0.11 dans le même commit documentaire ; historique v0.10 `b65e92d8956981b9981da42e3948c4b19478fb0f` ; historique v0.9 `d83863b9e9c811c101696d4b12bd3fb755f3a059`, v0.8 `90e99438e5a8a2a1bebd66d55c8f4cc0033caf9f`, v0.7 `8f160c10a3dcb8f4f76ed5898792011dd9021c7a`, v0.6 `541c3185de840ac05a1b9392ebc018f9be287875`, v0.5 `04c3f57915ff4feda9bbb6fad58ba0d9b1b7c765` |
+| Statut | DOCUMENTED — candidat documentaire non mergé ; C1/C2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES ; C3 GO, aucune construction C3 observée |
+| Base documentaire | Conception v0.12 dans le même commit documentaire ; historique v0.11 `717ea1f10b7aa7187d1badfdde2cd68e70f32e15` ; historique v0.10 `b65e92d8956981b9981da42e3948c4b19478fb0f` ; historique v0.9 `d83863b9e9c811c101696d4b12bd3fb755f3a059`, v0.8 `90e99438e5a8a2a1bebd66d55c8f4cc0033caf9f`, v0.7 `8f160c10a3dcb8f4f76ed5898792011dd9021c7a`, v0.6 `541c3185de840ac05a1b9392ebc018f9be287875`, v0.5 `04c3f57915ff4feda9bbb6fad58ba0d9b1b7c765` |
 
 Ce suivi consolide la trajectoire validée, les preuves historiques et l'état courant depuis le premier cycle du lot 1 de Livraison 2. Il ne remplace ni la [conception v0.11](convergence-realisation-gouvernee-et-resultats.md), ni la Roadmap, ni le contrat d'acceptation, ni le registre des 99 exigences ML5. Les travaux antérieurs de Livraison 1 et les cycles historiques ML5 sont des dépendances, pas un périmètre déclaré requalifié ici. Ce document ne constitue pas un prompt Cursor, une nouvelle doctrine ou un GO technique.
 
@@ -25,7 +25,7 @@ Ce suivi consolide la trajectoire validée, les preuves historiques et l'état c
 | Qualification intégrée Livraison 2 | NOT RUN de bout en bout sur la cible | Rejeu métier réel après raccordement des quatre lots |
 | ML5 global / R6 | R5 IN PROGRESS / ML5 OPEN / LIVRAISON 1 NOT ACCEPTED / R6 NOT STARTED | Gates distincts ; NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
 
-**Checkpoint prioritaire :** lire §7.5 (acceptation C1, GO C2) et §6.7 (sortie DEV lot 1). Les checkpoints précédents sont historiques. Le GO Nora LIVE du 30/11 est consommé ; aucun second tour autorisé.
+**Checkpoint prioritaire :** lire §7.6 (acceptation C2, GO C3), §7.5 (C1) et §6.7 (lot 1). Les checkpoints précédents sont historiques. Le GO Nora LIVE du 30/11 est consommé ; aucun second tour autorisé.
 
 Le candidat local n'est pas le SHA produit distant. Les statuts « publié », « implémenté », « couverture vérifiée », « comportement prouvé », « accepté » et « ADOPTED » ne sont pas interchangeables.
 
@@ -36,14 +36,16 @@ Le candidat local n'est pas le SHA produit distant. Les statuts « publié », �
 | Dépôt | mcleland147/sfia-workspace |
 | Main et base commune | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
 | Branche produit DEV | `sfia/next-ml5-integrated-delivery-20261123` |
-| HEAD produit distant | `c21c54b9efee2844f0a97282f2d9bd151c7e6719` ; tree `8dcb2756e73445272f9f4d3217ea3e1199f9b3b5` |
-| Conception v0.11 | même commit documentaire que le présent suivi (base 07851087) |
+| HEAD produit distant | `c18bb350a18596dbc6764b7dc376f02970b393f2` ; tree `05cbfecc9cd53313d636eb7cf37c136186b242ed` |
+| Conception v0.12 | même commit documentaire que le présent suivi (base 717ea1f1) |
+| Conception v0.11 (historique) | `717ea1f10b7aa7187d1badfdde2cd68e70f32e15` |
 | Conception v0.10 (historique) | `b65e92d8956981b9981da42e3948c4b19478fb0f` ; blob `407d4004e4bbae86d7643122b81914ecc7b789ff` |
 | Handoff final lot 1 | `c054dd634da9e391ca5a36c929d788c7a25622c3` ; blob `6e198d30fe3ae5a3ad23d9e9da5e842bb237a2da` |
 | Handoff C1 | `11a80de22b620051fca15e5d6ecab68c0947e5b6` ; blob `83e7de309a99d302d35238d8885509ca956a78b1` |
+| Handoff C2 | `6da9d923aeb6448ab03747f8431f7319d9ea50c4` ; blob `28faa4ec846b8b545e2e84fa59ca7ada761bc6f0` |
 | Worktree rapporté | /Users/morris/Projects/sfia-wt-next-ml5-20261123 ; état réel NON OBSERVÉ par ChatGPT |
 | Etat local | NON OBSERVÉ ; vérifier HEAD, base, staged, untracked et worktree au prochain contrat |
-| DEV servi selon rapport | 127.0.0.1:3100 ; PID 90462 ; build RCVlX5COxoDR7taIqA3Gf ; Cursor SCRIPTED ; candidat c21c54b9 |
+| DEV servi selon rapport | 127.0.0.1:3100 ; PID 3265 ; build jGfSfGRBPcE1rXPZqFyUF ; Cursor SCRIPTED ; candidat c18bb350 |
 | DB DEV / tests | port 5433, sfia_next_dev / sfia_next_e2e ; schéma 031 |
 | RECETTE | port 3200 / PG 5434 ; PID 68594, commit 61976b98be2d, build jPuqiNPLoh9eKUdBF_ttz rapportés inchangés ; identité effective NON OBSERVÉE par ChatGPT |
 | Versioning | 0.0.0-dev ; NO RELEASE ; STABLE NOT AVAILABLE |
@@ -296,8 +298,8 @@ Morris valide le découpage en cinq cycles et demande consolidation des deux doc
 | Cycle lot 2 | Etat | Résultat et gate |
 |---|---|---|
 | C1 — Contrat et obligations de restitution | ACCEPTÉ DEV AVEC RÉSERVES | `c21c54b9` ; dépôt autorisé, format v1, volet 5 ; historique, autorité et garde LIVE. Critical. Quatre frames à qualifier en RECETTE. |
-| C2 — Transmission et lancement automatique | GO MORRIS — NON EXÉCUTÉ | Contrat intégral exact au SDK SCRIPTED, format précis restitution, autorité après claim, mandat dépôt seul, mode, unicité, workspace, déclenchement serveur ; 12.06a ; Critical. |
-| C3 — Supervision et contrôle de la tentative | NON ENGAGÉ | Historique, blocages, STOP, réconciliation sans relance, même tentative, résilience et UX ; 12.04e/12.06b–d/12.07c ; Critical proposé. |
+| C2 — Transmission et lancement automatique | ACCEPTÉ DEV AVEC RÉSERVES | `c18bb350` ; projection/empreinte exactes SCRIPTED, route serveur, autorité après claim, mandat dépôt seul, mode ; réserves §7.6. Critical. |
+| C3 — Supervision et contrôle de la tentative | GO MORRIS — NON EXÉCUTÉ | Historique, blocages, STOP, réconciliation sans relance, résilience, même tentative, durabilité transmission, reprise AUTHORIZED sans effet, applicabilité actuelle et UX ; 12.04e/12.06b–d/12.07c ; Critical. |
 | C4 — Triple restitution et consultation | NON ENGAGÉ | Trois objets séparés, corrélation et lecture Git, retours partiels, reprise collecte, consultation et états de sortie 12.17–12.21, qualification déterministe intégrée ; Standard proposé. |
 | C5 — Qualification intégrée LIVE/REAL | NON ENGAGÉ / GO DISTINCT REQUIS | Mission bornée en DEV, SDK effectif et publications métier réelles sur destination autorisée, triple réception, preuves et gate de sortie lot 2 ; Critical proposé. |
 
@@ -331,6 +333,29 @@ Un seul cycle actif, pas de parallélisation par défaut, revue ChatGPT puis dé
 | Réserves lot 1 (unchanged_applicable, Q1→Q2, campagne neuve, manifeste, unicité d'autorité) | Maintenues ; intégrer les contrôles d'autorité concernés à C2, reste RECETTE intégrée. |
 
 **Suite unique : C2.** Pré-check Git, SFIA v2.6, SDK 1.4.2 réellement installé, contrat/projection/empreintes, autorité D6/D7 et déclenchement serveur. Pas de nouveau geste navigateur après Oui ; mode SCRIPTED explicite, aucun envoi LIVE ; claim durable, reprise sans renvoi aveugle, état de transmission distinct de prise en charge, tentative exacte 12.06a. Livraison code/tests/docs, commit/push DEV FF, runtime actualisé et Review Handoff externe obligatoire même si STOP. Comparaison graphique approfondie reportée en RECETTE. C3 après revue et GO distinct. Les anciens checkpoints et leurs preuves restent historiques ; le présent §7.5 prévaut pour l'état courant.
+
+### 7.6. Checkpoint courant — acceptation C2 et GO C3, 30/11
+
+**Décision Morris :** C2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES ; GO explicite de consolidation des deux documents existants sur la branche documentaire (D2 contenu/D1 suivi), et de construction C3 Critical DEV SCRIPTED, commit/push et runtime DEV, handoff externe. Pas de GO C4, C5, LIVE, RECETTE, PR, merge ou promotion.
+
+**Git observé :** main `997897fd`, produit `c18bb350a18596dbc6764b7dc376f02970b393f2`, parent `c21c54b9`, tree `05cbfecc9cd53313d636eb7cf37c136186b242ed` ; handoff `6da9d923aeb6448ab03747f8431f7319d9ea50c4`, blob `28faa4ec846b8b545e2e84fa59ca7ada761bc6f0` ; 22 fichiers +646/−97, diff intégral concordant (créations en diff), aucune PR ouverte. DEV rapporté 3100 PID 3265 build `jGfSfGRBPcE1rXPZqFyUF` SCRIPTED, schéma 031 ; RECETTE rapportée inchangée 3200 PID 68594. Etat local NON OBSERVÉ. CI NOT RUN — BY MANDATE.
+
+**Acquis C2 :** projection Markdown intégrale et enveloppe technique, trois empreintes, capture de la chaîne réellement reçue par adaptateur SCRIPTED pour mutation et audit ; révocation après claim sans appel adaptateur ; route authorize déclenche côté serveur, rattrapages navigateur supprimés ; mandat dépôt seul, LIVE interdit. Format v1 clés et 18 rubriques, sans garantie JSON native. Tests rapportés verts (unitaire C2 et PostgreSQL, régressions) et build réussi ; non rejoués par ChatGPT. T-03 partiellement qualifié à la frontière SCRIPTED, réception LIVE non prouvée.
+
+| Réserve | Propriétaire / sortie |
+|---|---|
+| Texte/empreinte persistés après retour adaptateur | C3 : persister avant point d'envoi, conserver en reprise/STOP/réconciliation, aucune réécriture historique. |
+| AUTHORIZED orpheline après perte processus ; ACK perdu | C3 : reprise serveur de la même tentative uniquement si absence d'effet établie ; après effet possible observation/réconciliation sans envoi ; limites explicites. |
+| Applicabilité dynamique et présentation tentative | C3 : projection commune serveur Travail/Exécution, retrait action si mandat devenu inapplicable, mode/état observés. |
+| T-05 durée et T-06 STOP | C3 : observation persistée, concurrence, provenance, distinction demande/confirmation/fin naturelle, durée >40 min ou limite explicite. |
+| Format exact JSON (types, cardinalités, validation, exemples) | C4 : compléter avant collecte et préserver versionnement/contrat inspecté ; original SDK conservé. |
+| Mandat Git, préflight sans branche/base, protection autres que main/master ; fallback instruction seule | Avant C5 : opposabilité des restrictions, droits Cursor, refus payload incomplet et aucun effet LIVE tant que non prouvé. |
+| SDK LIVE, idempotence réelle, limite de taille, confinement workspace | Avant/pendant C5 sous GO spécifique et effets bornés ; limites non documentées explicites. |
+| Figma/runtime | RECETTE intégrée selon arbitrage Morris. |
+| 16 diagnostics TypeScript hors scope | Dette maintenue ; comparatif détaillé avant/après non fourni ; aucune régression nouvelle, sortie transverse selon impact. |
+| Réserves lot 1 | Maintenues. |
+
+**Suite unique C3 :** réutiliser superviseur D7, adapter les observations SDK existantes, historique significatif et horodaté, état/fraîcheur distincts, STOP persisté avant appel, fin naturelle concurrente, aucune invention de progression, aucune relance aveugle. Frames 12.04e, 12.06b/c/d, 12.07c. Durabilité et reprise C2 intégrées au même cycle. Pas de pivot de persistance, worker ou moteur concurrent sans arbitrage. Publication Git DEV, runtime exact et handoff externe même si STOP. C4 sous revue et GO distinct. Ce checkpoint prévaut sur les états précédents.
 
 ## 8. Lot 3 — Résultats, preuves et qualification (à engager après lot 2)
 
@@ -409,4 +434,6 @@ Pour Cursor : guide de routage Git §4.3.0b + template v2.6 §2.0.H et §5, prof
 
 **Consolidation v0.11 — 30/11 :** GO explicite Morris pour les deux documents existants sur `docs/next-openai-studio-convergence-20261126`, base `07851087` ; C1 accepté DEV avec réserves, dépôt seul/volet 5/format v1 et qualification graphique reportée. Aucun autre fichier ni branche dans ce mandat documentaire.
 
-**Prochaine action :** C2 autorisé en DEV SCRIPTED sous contrat SFIA v2.6 Critical, après pré-check ; aucun LIVE, C3–C5 ou promotion. Voir §7.5.
+**Consolidation v0.12 — 30/11 :** Morris autorise les deux mêmes documents, base `717ea1f1`, pour tracer l'acceptation C2 avec réserves et GO C3. Aucun autre fichier ni branche dans ce mandat.
+
+**Prochaine action :** C3 autorisé DEV SCRIPTED Critical après pré-check ; aucun LIVE, C4/C5 ou promotion. Voir §7.6.

@@ -5,13 +5,13 @@
 | Champ | Valeur |
 |---|---|
 | Date | 30 novembre 2026 (conception initiale : 29 novembre) |
-| Version | v0.11 |
+| Version | v0.12 |
 | Nature | Cadrage opérationnel de convergence et trajectoire de construction |
-| Statut | DOCUMENTED / CANDIDATE — C1 ACCEPTED IN DEV WITH DOCUMENTED RESERVES par Morris le 30/11 ; C2 autorisé en DEV SCRIPTED ; lot 1 NOT ACCEPTED, lot 2 IN PROGRESS ; C3–C5 sous gates distincts |
+| Statut | DOCUMENTED / CANDIDATE — C1 et C2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES par Morris le 30/11 ; C3 autorisé DEV SCRIPTED ; lot 1 NOT ACCEPTED, lot 2 IN PROGRESS ; C4/C5 sous gates distincts |
 | Jalon | R5 — ML5 — Livraison 2 |
 | Autorité | Morris |
 | Main observé | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
-| Candidat produit inspecté | `61976b98be2dfdfb92e9639e2fb10c51caa3276f` (cadrage initial) ; `50247ab226ec7c9eb894cbc2dee89409e6cd251b` (sortie DEV lot 1) ; `c21c54b9efee2844f0a97282f2d9bd151c7e6719` (C1 accepté avec réserves) |
+| Candidat produit inspecté | `61976b98be2dfdfb92e9639e2fb10c51caa3276f` (cadrage initial) ; `50247ab226ec7c9eb894cbc2dee89409e6cd251b` (sortie DEV lot 1) ; `c21c54b9efee2844f0a97282f2d9bd151c7e6719` (C1 accepté avec réserves) ; `c18bb350a18596dbc6764b7dc376f02970b393f2` (C2 accepté avec réserves) |
 | Base documentaire initiale | `e2a17b566fd3920ef8b2af75db652bbf3f7e1efe` |
 | Base de consolidation v0.2 | `198dfadbd840b24facaa2e2feb0ead044c520c41` — branche `docs/next-openai-studio-convergence-20261126` |
 | Base de consolidation v0.3 | `58a7a1903f5bc472ef95fb2d84c7db7e59cf82ff` — même branche documentaire |
@@ -23,6 +23,7 @@
 | Base de consolidation v0.9 | `7f244a5c837065d99b4f456ddb7ee037dcd9ac5a` — même branche documentaire |
 | Base de consolidation v0.10 | `5786e46ddd14eafcad8cb04c8ee41a633668fdb3` — même branche documentaire |
 | Base de consolidation v0.11 | `078510876986d1cbacc65f3656a909d5f6f5fbc7` — même branche documentaire |
+| Base de consolidation v0.12 | `717ea1f10b7aa7187d1badfdde2cd68e70f32e15` — même branche documentaire |
 | Environnement local | NON OBSERVÉ |
 | Versioning produit | NO RELEASE — STABLE NOT AVAILABLE — NOT ADOPTED |
 
@@ -611,6 +612,8 @@ Le raccordement doit vérifier le corps canonique et les empreintes au point d'e
 
 Au candidat `50247ab2`, la route authorize appelle déjà dispatch côté serveur mais l'UI conserve un rattrapage AUTHORIZED et un fallback dispatch. L'adaptateur résout encore son mode indépendamment et l'UI a des chemins `simulated: true`. La convergence doit traiter ces écarts, l'autorité au point d'effet et la reprise sûre des autorisations sans envoi. Workspace côté serveur, limites d'isolation SDK à qualifier ; administration des accès et capacités par le Pilote. Aucun nouveau worker, bus, base ou architecture cloud décidé. Fermeture navigateur distincte de perte du processus hébergeant le SDK.
 
+**Etat C2 au 30/11 (v0.12) :** `c18bb350` ; projection intégrale et empreinte de transmission observables à la frontière SCRIPTED, route authorize propriétaire du déclenchement, fallback navigateur retiré, recontrôles après claim et mode LIVE interdit. C2 accepté avec réserves par Morris. Le payload et son empreinte sont aujourd'hui persistés après retour adaptateur : sécuriser leur durabilité avant envoi en C3, sans réécriture historique. Reprise des AUTHORIZED sans effet et réconciliation des envois possibles distinctes ; jamais de renvoi aveugle. Format v1 : clés décrites mais types/cardinalités/règles et exemples de validation restent à stabiliser en C4, sans modifier silencieusement le contrat inspecté. Avant C5 : supprimer le fallback instruction seule, qualifier les restrictions Git même sans branche imposée, protections de branche, droits Cursor, confinement et limites SDK ; aucune preuve LIVE induite.
+
 ### 5.12. Axe 3 — Supervision de la réalisation (VALIDATED BY MORRIS, 30/11)
 
 | ID | Arbitrage validé |
@@ -741,8 +744,8 @@ Morris a validé les 17 maquettes initiales. Référence native : [page 12 — M
 | Cycle / capacité | IN et résultat utilisateur | OUT / dépendance suivante | Profil proposé (à qualifier au contrat) |
 |---|---|---|---|
 | C1 — Contrat et obligations de restitution | Contrat neuf, obligations communes v1, dépôt autorisé, restrictions métier, READY, historique et volet 5. Frames 12.02c, 12.05c, 12.14c, 12.16c ; arborescence 12.04/12.04b. C1 accepté DEV avec réserves sur `c21c54b9`. | Pas de nouveau dispatch SDK, supervision ou collecte. Raccordements résiduels à C2 et qualification graphique en RECETTE. | Critical (appliqué) |
-| C2 — Transmission et lancement automatique | SDK 1.4.2 à qualifier, projection exacte et empreinte de transmission, format précis de restitution v1, mandat dépôt seul/contrôle des restrictions au point d'effet, serveur propriétaire du déclenchement, mode, claim/unicité, workspace, reprise sûre et présentation de la tentative (12.06a). GO Morris DEV SCRIPTED. | Pas de LIVE, historique détaillé ni triple collecte. Stabilise l'identité de tentative et les interfaces d'observation pour C3. | Critical |
-| C3 — Supervision et contrôle de la tentative | Superviseur existant, historique significatif, provenance/fraîcheur, blocages génériques, STOP demandé/observé, réconciliation sans envoi, concurrence, continuité sans navigateur et navigation. Frames 12.04e, 12.06b/c/d, 12.07c. | Pas de triple collecte complète. Raccorde le terminal et les observations à C4 ; aucune disponibilité fictive. | Critical |
+| C2 — Transmission et lancement automatique | Contrat intégral, empreinte transmission, route serveur, mandat dépôt seul, mode et claim : implémentés en SCRIPTED ; accepté DEV avec réserves sur `c18bb350`. | Durabilité/reprise et présentation actuelle à C3 ; schéma restitution précis à C4 ; garde-fous et preuve LIVE à C5. | Critical (appliqué) |
+| C3 — Supervision et contrôle de la tentative | Superviseur existant, historique significatif persisté, provenance/fraîcheur, blocages, STOP demandé/observé, réconciliation sans envoi, concurrence, continuité sans navigateur et navigation ; durabilité payload/empreinte avant effet, reprise sûre des AUTHORIZED sans envoi, projection d'applicabilité dynamique. Frames 12.04e, 12.06b/c/d, 12.07c. GO Morris DEV SCRIPTED. | Pas de triple collecte complète ; terminal et observations à C4 ; aucune disponibilité fictive ; aucune nouvelle architecture décidée. | Critical |
 | C4 — Triple restitution et consultation | Rapport SDK original, Review Handoff Git et productions Git, corrélation exacte, lecture distante et disponibilité indépendantes, provenance, historique, retours partiels, reprise de collecte, accès et lecture seule. Frames 12.17–12.21 et raccordements supervision. Non-régression intégrée du lot 2. | Pas de qualification approfondie D8/D9 ni analyse Nora (lots 3/4). Chaîne déterministe prête à qualification réelle C5. | Standard |
 | C5 — Qualification intégrée LIVE/REAL | Mission neuve bornée en DEV, contrat inspecté et autorisé, SDK effectif, supervision, publication par Cursor sur dépôt/branche de qualification autorisés et triple récupération consultable ; revue des preuves et gate de sortie. | GO LIVE/effets Git distinct, pas de RECETTE, de promotion ni de campagne métier globale. Lot 3 après décision Morris de sortie. | Critical |
 
@@ -754,7 +757,7 @@ Les profils sont des propositions acceptées pour l'organisation, à requalifier
 |---|---|
 | C1 | Contrat neuf avec obligations v1 et dépôt inspectables, empreinte/persistance, trois familles de mission, destination absente/refusée, ancien contrat incomplet, historique intact. Accepté DEV avec réserves ; quatre frames C1 à qualifier en RECETTE, non-régression Travail/Exécution. READY contractuel ne prouve pas l'aptitude du dispatch. |
 | C2 | Oui applicable → transmission déterministe intégrale observée à la frontière SCRIPTED ; empreintes/corrélation exactes, schémas de restitution versionnés, restrictions/autorité revérifiées après claim, mandat dépôt seul, aucune troncature, refus/obsolescence/mismatch/double clic/concurrence sans effet, perte ACK sans renvoi aveugle ; état de lancement honnête, smoke DEV si possible et qualification graphique approfondie en RECETTE. |
-| C3 | Observation persistée et sourcée, même tentative retrouvée, fermeture navigateur, concurrence STOP/réconciliation, perte de communication et reprise, durée supérieure à limite historique ou comportement explicite, fin naturelle concurrente au STOP ; mêmes états entre surfaces, captures et contrôles négatifs. |
+| C3 | Observation persistée et sourcée, payload/empreinte durables avant envoi, même tentative retrouvée, reprise serveur des autorisations sans effet seulement si absence d'envoi établie, aucun renvoi après effet possible, fermeture navigateur, concurrence STOP/réconciliation, perte de communication et reprise, durée supérieure à limite historique ou comportement explicite, fin naturelle concurrente au STOP ; mêmes états entre surfaces, applicabilité actuelle, smoke DEV si possible, comparaison graphique approfondie en RECETTE. |
 | C4 | Trois sources indépendantes, références Git immuables, contrôle d'accès/identité, rapport SDK distinct, disponibilité complète/partielle, arrêt/échec, récupération tardive et reprise sans redispatch, consultation et captures ; intégration déterministe complète C1–C4. |
 | C5 | Preuve effective SDK LIVE et Git REAL sous mandat spécifique : publication des productions et du handoff, synthèse SDK originale, lecture indépendante des refs et accès dans Studio ; distinction des preuves déterministes/réelles, revue des limites et réserves, aucune assimilation à qualification D8 ou ADOPTED. |
 
@@ -768,7 +771,7 @@ C1–C4 : DEV / SCRIPTED, aucun nouvel effet LIVE, aucun test de publication ré
 - Code, tests, preuves et mise à jour des références fonctionnelles/architecturales dans le même cycle ; contrat visuel F2 extrait avant modification UX ; captures/smoke DEV si réalisables, qualification graphique exhaustive en RECETTE selon arbitrage Morris v0.11. Vérifier non-régression des cycles acquis et tenir le suivi ML5 à jour dans le périmètre autorisé.
 - Pour chaque cycle produisant un rapport, appliquer SFIA v2.6 : Review Pack mono-cycle Light/Full proportionné, contenu complet des créations/modifications exploitable, handoff externe required / publish-in-cycle, commit/push FF L3 et relecture distante (§9.3.1). Full privilégié pour les cycles substantiels, à qualifier. Ne pas confondre ce handoff externe avec le Review Handoff produit généré lors d'une réalisation Studio.
 - Publication DEV de revue obligatoire pour chaque cycle de code sous mandat Morris borné : commit/push FF sur branche produit autorisée, vérification distante, build et runtime DEV servis depuis le SHA exact ; pré-check triggers/PR, tests locaux, aucun CI distant volontaire, PR, merge, force-push ou promotion. Handoff externe obligatoire même en cas de STOP (diff local exact si non publié), sauf exception technique documentée. C5 exige en plus un GO LIVE et une destination métier isolée du dépôt de construction.
-- Prochaine action : C2 uniquement, GO Morris obtenu le 30/11 ; pré-check Git/SFIA v2.6, préserver C1 et ses réserves, traiter les raccordements d'autorité, format précis, projection et lancement SCRIPTED. C3 sous revue et GO distinct. Préserver les 99 exigences ML5, critères CA/T/Q/PF et réserves lot 1, ENV-01 et versioning (NO RELEASE).
+- Prochaine action : C3 uniquement, GO Morris obtenu le 30/11 ; pré-check Git/SFIA v2.6, préserver C1/C2 et leurs réserves, traiter supervision/STOP/durabilité/reprise/applicabilité en SCRIPTED. C4 et C5 sous revue et GO distinct. Préserver les 99 exigences ML5, critères CA/T/Q/PF et réserves lot 1, ENV-01 et versioning (NO RELEASE).
 
 ---
 
@@ -1184,5 +1187,7 @@ Les éventuels changements structurants de modèle de données, d'autorité, de 
 Aucun nouveau GO technique, nouveau dispatch, PR, merge, changement de doctrine, passage R6, release, STABLE ou ADOPTED n'est prononcé.
 
 **Actualisation v0.11 :** C1 accepté DEV avec réserves, candidat `c21c54b9`, handoff `11a80de2`. GO C2 Critical DEV SCRIPTED et publication de revue accordés ; aucune exécution C2 constatée. Les mentions de GO non accordé ou de C1 à préparer dans les consolidations précédentes sont historiques. Voir suivi §7.5.
+
+**Actualisation v0.12 :** Morris accepte C2 DEV avec les réserves identifiées par la Critical Review ChatGPT, candidat `c18bb350`, handoff `6da9d923`. GO de consolidation bornée des deux documents existants et GO C3 Critical DEV SCRIPTED, publication produit DEV et handoff externe ; aucun C3 exécuté à cette date, aucun GO C4/C5, LIVE, RECETTE, PR, merge ou adoption. Les checkpoints antérieurs restent historiques ; suivi §7.6 prévaut.
 
 **État : R5 IN PROGRESS — ML5 OPEN — LIVRAISON 2 CONVERGENCE CANDIDATE — NOT ADOPTED.**
