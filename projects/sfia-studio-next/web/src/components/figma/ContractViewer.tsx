@@ -8,6 +8,7 @@
 
 import { useState } from "react";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
+import { restitutionFormatMarkdown } from "@/domains/execution/restitution-format";
 import {
   blockedReasonLabel,
   contractStatusLabel,
@@ -315,6 +316,9 @@ export function ContractViewer(props: {
                         empty="Les productions Git ne sont pas au contrat."
                         testId="contract-restitution"
                       />
+                      {c.acceptance?.commonObligations ? (
+                        <p data-testid="contract-restitution-format">{restitutionFormatMarkdown()}</p>
+                      ) : null}
                       <p data-testid="contract-git">{gitScopeLabel(c.gitScope)}</p>
                       <p data-testid="contract-git-ops">
                         {c.gitScope?.publicationOps?.length

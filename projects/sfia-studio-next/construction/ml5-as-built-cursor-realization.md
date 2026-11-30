@@ -189,3 +189,15 @@ Le besoin Git inconnu reste inconnu. `required` ne signifie plus que le dépôt 
 
 Les trois obligations portent le format v1 : rapport SDK, Review Handoff Markdown et productions Git avec manifeste. Elles sont inspectables dans le volet 5. Les cartes séparées ont été retirées. La comparaison graphique exhaustive Figma/runtime est reportée à la RECETTE intégrée, sur décision de Morris. La transmission intégrale vers le SDK reste C2.
 
+## C2 — transmission intégrale et lancement serveur (2026-11-30)
+
+Après Oui, la route d'autorisation déclenche le dispatch dans la même requête. Le navigateur ne rappelle plus `/dispatch` et ne reprend plus une tentative AUTHORIZED à l'ouverture. Le payload remis à l'adaptateur est `projectCursorTransmission` du contrat frais relu après le claim : projection Markdown du contrat, format technique v1, enveloppe de corrélation. `transmissionFingerprint` porte sur ces octets UTF-8. Il est distinct de l'empreinte du contrat et de celle de l'instruction. Le texte et l'empreinte sont conservés dans `resultJson`.
+
+Le contrôle de restitution et le mode sont rejoués après le claim, avant l'appel. Une révocation à cet instant n'appelle pas l'adaptateur et marque l'échec sans simuler un démarrage. Seul le couple plan SCRIPTED / mode résolu SCRIPTED passe. LIVE et toute divergence lèvent `CURSOR_LIVE_DISPATCH_FORBIDDEN` avant l'import du SDK. Le chemin LIVE inatteignable enverrait le même payload, pas l'instruction seule.
+
+`buildCursorGitMandateFromScope` produit un mandat de restitution quand le dépôt et les opérations autorisables sont établis, même sans branche ni SHA. Une branche `main` ou `master`, ou une branche imposée égale à la référence, reste refusée. Aucune écriture Git métier n'est exécutée.
+
+Le SDK installé est `@cursor/sdk` 1.4.2. `Agent.send` accepte une chaîne et un `idempotencyKey` optionnel, et retourne une promesse de `Run`. `Agent.resume` existe. Le README installé ne documente pas de plafond d'octets du message ni une garantie d'idempotence. Aucun appel LIVE n'a été fait. Les identifiants `scripted-agent-*` et `scripted-run-*` sont qualifiés SCRIPTED.
+
+La collecte des trois restitutions, la supervision longue et la qualification LIVE restent hors de ce cycle.
+

@@ -1636,3 +1636,11 @@ Le tour Nora LIVE unique du 30 novembre, fixture `proj_5df7937b-744f-4a7c-90d1-3
 ## 18.14.11. Correction C1 — destination résolue, transmission non construite
 
 `resolveAuthorizedRestitutionDestination` est le seul propriétaire de la destination pour la préparation Nora et la création manuelle. Il confirme le dépôt autorisé et sa lisibilité. Il n'inscrit ni branche, ni SHA, ni chemin, sauf restriction déterminante déclarée. `restitutionAuthorityGap` est rejoué à READY, à la préparation, à l'autorisation et au dispatch. L'absence de `repositoryId` sur un contrat historique ne réécrit pas la ligne. Le format de restitution v1 est écrit dans `acceptance.commonObligations`. La transmission intégrale et son empreinte restent hors de ce cycle. La comparaison graphique exhaustive est une réserve de RECETTE, pas une preuve de conformité.
+
+## 18.14.12. C2 — octets transmis et lancement dans la requête d'autorisation
+
+Le payload est construit après le claim, depuis la ligne fraîche du contrat. `projectIntegralContract` inclut la référence de base et le format technique v1 demandé. `projectCursorTransmission` ajoute l'enveloppe de tentative. `transmissionFingerprint` est le SHA-256 des octets UTF-8 de ce payload. L'adaptateur SCRIPTED enregistre la chaîne reçue. Le test lit cette chaîne, pas une seconde projection.
+
+`dispatchCursorRun` refuse tout mode autre que SCRIPTED/SCRIPTED avant l'import du SDK. Le SDK 1.4.2 expose `Agent.create`, `Agent.send(message, { idempotencyKey })` et `Agent.resume`. Aucun plafond de taille du message n'est documenté dans le paquet installé. Aucune idempotence réelle n'est déduite du double envoi SCRIPTED. Aucun appel LIVE n'a été effectué.
+
+Le mandat Git de restitution n'est plus nul seulement parce que la branche et le SHA sont absents. Le préflight d'une branche n'est exécuté que lorsqu'une branche est imposée. La comparaison graphique reste une réserve de RECETTE.

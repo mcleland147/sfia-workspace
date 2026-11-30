@@ -173,3 +173,7 @@ Verdicts applicables : `ML5 PARTIAL — GOVERNED GAPS`, `ML5 INTEGRATED — QUAL
 ## 7. Fait C1 du 30 novembre 2026
 
 La restitution Git d'une réalisation Cursor vise le dépôt autorisé du projet. Elle n'impose pas la branche, le SHA ni le chemin. Elle ne rend pas Git obligatoire pour créer un projet ou pour le travail cognitif de Nora. Le format v1 des trois restitutions est une exigence du contrat, pas une collecte. T-03 reste partiel jusqu'à C2. La conformité ML5 n'est pas déclarée.
+
+## 8. Fait C2 du 30 novembre 2026
+
+T-03 est qualifié pour le contrat intégral remis à l'adaptateur SCRIPTED. Il n'est pas qualifié pour une réception SDK LIVE. T-05 et T-06 ne sont pas qualifiés. CA-04, CA-05, CA-06, CA-09 et CA-10 sont couverts pour le parcours SCRIPTED de transmission et de lancement, avec les réserves de supervision, de collecte et de LIVE. La conformité ML5 n'est pas déclarée.

@@ -16,6 +16,9 @@ import {
   dispatchCursorExecution,
   prepareCursorExecution,
 } from "@/domains/execution/cursor-attempt-service";
+import { readScriptedTransmission } from "@/domains/execution/cursor-sdk-adapter";
+import { continuityTestHooks } from "@/domains/execution/realization-continuity";
+import { transmissionFingerprint } from "@/domains/execution/technical-contract-fingerprint";
 import { getTechnicalContract } from "@/domains/execution/technical-contract";
 import { resolveGitHubProvider } from "@/domains/integrations/github-provider";
 import {
@@ -302,5 +305,117 @@ describe("C1 nominal restitution destination", () => {
         attemptId: prepared.attemptId,
       }),
     ).rejects.toThrow(/GIT_NOT_AUTHORIZED/);
+  });
+
+  it("hands the integral contract to the scripted adapter for a mutation and an audit", async () => {
+    for (const git of [
+      { gitNeed: "required" as const, gitEffect: "mutate" as const, mission: "Modifier et restituer", proof: "diff du module" },
+      { gitNeed: "required" as const, gitEffect: "read" as const, mission: "Auditer et restituer", proof: "note de lecture" },
+    ]) {
+      const attached = await attachedProject();
+      const { seeded, contract } = await produce(attached, git);
+      await qualifyTechnicalContractReadyServerSide({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        contractId: contract.id,
+        preparationId: seeded.preparationId,
+      });
+      const ready = await getTechnicalContract({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        contractId: contract.id,
+      });
+      const prepared = await prepareCursorExecution({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        contractId: contract.id,
+        correlationKey: newId("corr"),
+        workspaceKey: "default",
+      });
+      await authorizeCursorExecution({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        attemptId: prepared.attemptId,
+        statement: "Oui, cette version",
+        inspectedFingerprint: ready.fingerprint,
+        confirmed: true,
+        inspectedQualificationRef: prepared.plan.qualificationRef ?? null,
+      });
+      const dispatched = await dispatchCursorExecution({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        attemptId: prepared.attemptId,
+      });
+      const payload = readScriptedTransmission(prepared.attemptId);
+      expect(payload).toBeTruthy();
+      expect(payload).toContain(ready.fingerprint);
+      expect(payload).toContain(ready.body.acceptance.commonObligations?.sdkReport);
+      expect(payload).toContain(attached.repo.fullName);
+      expect(payload).toContain("sfia.cursor.sdk-report");
+      expect(payload).toContain(`Tentative : ${prepared.attemptId}`);
+      expect(payload).toContain("Mode : SCRIPTED");
+      expect(dispatched.live.transmissionFingerprint).toBe(transmissionFingerprint(payload!));
+      expect(dispatched.live.transmissionFingerprint).not.toBe(ready.fingerprint);
+      expect(dispatched.live.transmissionText).toBe(payload);
+      const replay = await dispatchCursorExecution({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        attemptId: prepared.attemptId,
+      });
+      expect(replay.idempotent).toBe(true);
+      expect(readScriptedTransmission(prepared.attemptId)).toBe(payload);
+    }
+  });
+
+  it("does not call the adapter when the repository is revoked after the claim", async () => {
+    const attached = await attachedProject();
+    const { seeded, contract } = await produce(attached, {
+      gitNeed: "required",
+      gitEffect: "read",
+      mission: "Auditer puis révoquer après claim",
+      proof: "note de lecture",
+    });
+    await qualifyTechnicalContractReadyServerSide({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: contract.id,
+      preparationId: seeded.preparationId,
+    });
+    const ready = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: contract.id,
+    });
+    const prepared = await prepareCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: contract.id,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    await authorizeCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+      statement: "Oui, cette version",
+      inspectedFingerprint: ready.fingerprint,
+      confirmed: true,
+      inspectedQualificationRef: prepared.plan.qualificationRef ?? null,
+    });
+    continuityTestHooks.afterClaimBeforeRecheck = async () => {
+      await disconnectIntegration(seeded.pilotId);
+    };
+    try {
+      await expect(
+        dispatchCursorExecution({
+          pilotId: seeded.pilotId,
+          projectId: seeded.projectId,
+          attemptId: prepared.attemptId,
+        }),
+      ).rejects.toThrow(/GIT_NOT_AUTHORIZED/);
+      expect(readScriptedTransmission(prepared.attemptId)).toBeNull();
+    } finally {
+      continuityTestHooks.afterClaimBeforeRecheck = null;
+    }
   });
 });

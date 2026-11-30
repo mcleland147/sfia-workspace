@@ -791,3 +791,9 @@ La préparation fonctionnelle est suffisamment cadrée pour une revue de clôtur
 **Constat de construction du 30 novembre 2026, sur la branche produit.** Il n'ouvre pas la branche documentaire et ne remplace pas la conception v0.10.
 
 Une réalisation Cursor emporte trois obligations de restitution au format v1 : le rapport SDK, le Review Handoff Markdown et les productions Git avec leur manifeste. La destination est le dépôt autorisé rattaché au projet. Studio n'impose ni branche, ni SHA, ni chemin. Cursor les choisit dans ce dépôt, sans élargir la mission. Une restriction déterminante propre à la mission reste opposable. La restitution ne transforme pas une lecture ou une mission externe en modification du dépôt. Un besoin Git encore indéterminé bloque le contrat prêt. Le volet 5 porte ces exigences. Les exemples des frames restent fictifs. La transmission intégrale vers le SDK n'est pas établie par ce complément. La comparaison graphique exhaustive est reportée à la RECETTE intégrée.
+
+## 19.10. Complément C2 — le Oui transmet le contrat inspecté
+
+**Constat de construction du 30 novembre 2026, sur la branche produit.** Il n'ouvre pas la branche documentaire.
+
+Le Pilote inspecte le contrat, confirme Oui, et Studio transmet ce contrat. Le texte transmis ajoute seulement l'identité de la tentative, le mode, le workspace et la décision. Ces métadonnées ne changent pas la mission. Le navigateur n'est pas propriétaire du lancement : fermer la page après l'enregistrement du Oui ne crée pas un second envoi et n'annule pas l'autorisation. Un échec de transmission laisse l'autorisation enregistrée et ne présente pas une prise en charge Cursor. Le mode de qualification n'est pas une exécution réelle. Un contrat incomplet ou dont le dépôt n'est plus applicable n'est pas proposé à l'exécution, dans Travail comme dans Exécution. Le serveur reste le contrôle opposable.

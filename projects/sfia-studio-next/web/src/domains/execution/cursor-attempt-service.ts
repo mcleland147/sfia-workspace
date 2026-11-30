@@ -13,7 +13,8 @@ import {
 } from "./cursor-sdk-adapter";
 import { isClaimActive, readClaim } from "./claim-lease";
 import { continuityTestHooks } from "./realization-continuity";
-import { instructionFingerprint } from "./technical-contract-fingerprint";
+import { instructionFingerprint, transmissionFingerprint } from "./technical-contract-fingerprint";
+import { projectCursorTransmission, projectIntegralContract, technicalContractFromRow } from "./technical-contract";
 import { resolveCursorWorkspace } from "./workspace-resolver";
 import type { CursorExecutionPlan, CursorLiveProjection } from "./types";
 
@@ -857,7 +858,7 @@ export async function dispatchCursorExecution(input: {
   if (cursorLiveDispatchBlocked(plan.effectProviderMode, resolvedMode)) {
     throw new StudioError(
       "INVALID_REQUEST",
-      "Dispatch Cursor LIVE refusé jusqu'à la transmission intégrale du contrat.",
+      "Mode divergent ou LIVE — aucun envoi fournisseur.",
       { exposeMessage: true },
     );
   }
@@ -998,6 +999,8 @@ export async function dispatchCursorExecution(input: {
   if (continuityTestHooks.afterClaimBeforeRecheck) {
     await continuityTestHooks.afterClaimBeforeRecheck();
   }
+  let transmissionText = "";
+  let transmissionFp = "";
   try {
     const freshContract = (
       await db.select().from(technicalContracts).where(eq(technicalContracts.id, plan.contractId)).limit(1)
@@ -1038,6 +1041,59 @@ export async function dispatchCursorExecution(input: {
         { exposeMessage: true },
       );
     }
+    if (freshContract.fingerprint !== plan.contractFingerprint || freshContract.status !== "READY") {
+      throw new StudioError(
+        "REQUIRES_REQUALIFICATION",
+        "Le contrat applicable a changé après le claim — aucun envoi",
+        { exposeMessage: true },
+      );
+    }
+    const freshBody = technicalContractFromRow(freshContract).body;
+    const postClaimGaps = [
+      ...restitutionBlockedReasons(freshBody),
+      await restitutionAuthorityGap({
+        pilotId: input.pilotId,
+        projectId: input.projectId,
+        body: freshBody,
+      }),
+    ].filter(Boolean);
+    if (postClaimGaps.length > 0) {
+      throw new StudioError(
+        "REQUIRES_REQUALIFICATION",
+        `Autorité de restitution révoquée après le claim : ${postClaimGaps.join(", ")}. Aucun appel fournisseur.`,
+        { exposeMessage: true },
+      );
+    }
+    const resolvedAfterClaim = resolveCursorAdapterMode();
+    if (cursorLiveDispatchBlocked(plan.effectProviderMode, resolvedAfterClaim)) {
+      throw new StudioError(
+        "INVALID_REQUEST",
+        "Mode divergent ou LIVE après le claim — aucun envoi",
+        { exposeMessage: true },
+      );
+    }
+    const markdown = projectIntegralContract({
+      contractId: freshContract.id,
+      contractKey: freshContract.contractKey,
+      version: freshContract.version,
+      fingerprint: freshContract.fingerprint,
+      status: freshContract.status,
+      interventionId: freshContract.interventionId,
+      correctsContractId: freshContract.correctsContractId,
+      originAttemptId: freshContract.originAttemptId,
+      body: freshBody,
+    });
+    transmissionText = projectCursorTransmission({
+      contractMarkdown: markdown,
+      attemptId: row.id,
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      mode: plan.effectProviderMode,
+      workspaceCwd: plan.workspaceCwd,
+      decisionId: freshAttempt?.decisionId ?? row.decisionId,
+      qualificationRef: plan.qualificationRef ?? null,
+    });
+    transmissionFp = transmissionFingerprint(transmissionText);
   } catch (mandateErr) {
     const failLive: CursorLiveProjection = {
       terminalStatus: "error",
@@ -1067,6 +1123,7 @@ export async function dispatchCursorExecution(input: {
     dispatched = await dispatchCursorRun({
       attemptId: row.id,
       instructionText: contract.instructionText,
+      transmissionText,
       instructionFingerprint: plan.instructionFingerprint,
       workspaceCwd: plan.workspaceCwd,
       idempotencyKey: row.id,
@@ -1078,12 +1135,14 @@ export async function dispatchCursorExecution(input: {
        */
       waitForTerminal:
         liveWait || (plan.effectProviderMode === "SCRIPTED" && !scriptedPhased),
-    });
+    }, plan.effectProviderMode === "LIVE" ? "LIVE" : "SCRIPTED");
   } catch (e) {
     const failLive: CursorLiveProjection = {
       ...live,
       sendRequestedAt,
       terminalStatus: "unknown",
+      transmissionText,
+      transmissionFingerprint: transmissionFp,
       limits: ["DISPATCH_SEND_FAILED", String((e as Error)?.message ?? "error").slice(0, 120)],
     };
     await persistCursorOwnedResult({
@@ -1106,6 +1165,8 @@ export async function dispatchCursorExecution(input: {
     terminalStatus: dispatched.terminalStatus,
     reportStatus: "EXPECTED",
     reportMarkdown: dispatched.resultText ?? null,
+    transmissionText,
+    transmissionFingerprint: transmissionFp,
     limits: dispatched.limits,
   };
 

@@ -183,22 +183,59 @@ export function terminalLabel(status: string | null | undefined): string {
   return "État à confirmer";
 }
 
+export function contractLaunchBlocked(body: {
+  acceptance?: {
+    commonObligations?: {
+      sdkReport?: string;
+      reviewHandoff?: string;
+      gitProductions?: string;
+    } | null;
+  } | null;
+  gitScope?: {
+    repositoryFullName?: string | null;
+    determinantUnknown?: boolean;
+    contradictory?: boolean;
+    authorityGap?: string | null;
+  } | null;
+} | null | undefined): string | null {
+  const obligations = body?.acceptance?.commonObligations;
+  if (!obligations?.sdkReport || !obligations.reviewHandoff || !obligations.gitProductions) {
+    return "Les obligations de restitution de cette version ne sont pas applicables.";
+  }
+  const git = body?.gitScope;
+  if (!git?.repositoryFullName || git.determinantUnknown || git.contradictory || git.authorityGap) {
+    return "Le mandat Git de cette version n'est plus applicable.";
+  }
+  return null;
+}
+
 export function authorizationOutcome(input: {
   refused?: boolean;
-  simulated?: boolean;
-  completed?: boolean;
+  dispatchStatus?: string | null;
+  attemptStatus?: string | null;
+  mode?: string | null;
 }): string {
   if (input.refused) {
     return "Vous avez refusé cette réalisation. Aucune action n'a été lancée.";
   }
-  if (input.simulated && input.completed) {
-    return "La simulation de cette réalisation est terminée. Ce n'est pas une réalisation réelle.";
+  const status = input.dispatchStatus ?? input.attemptStatus ?? "";
+  if (status === "FAILED") {
+    return "Votre autorisation est enregistrée. La transmission n'a pas abouti. Aucune prise en charge n'est établie.";
   }
-  if (input.completed) {
-    return "La réalisation est terminée. Sa conformité n'est pas établie par ce seul achèvement.";
+  if (status === "AMBIGUOUS") {
+    return "Votre autorisation est enregistrée. L'état de la transmission est incertain. Aucun nouvel envoi n'est lancé.";
   }
-  if (input.simulated) {
-    return "L'autorisation est enregistrée. La réalisation lancée est une simulation.";
+  if (status === "COMPLETED" && input.mode === "SCRIPTED") {
+    return "La transmission a été remise au mode de qualification. La prise en charge Cursor réelle n'est pas observée.";
+  }
+  if (status === "COMPLETED") {
+    return "La transmission est terminée. Sa conformité n'est pas établie par ce seul achèvement.";
+  }
+  if (status === "DISPATCHED") {
+    return "La transmission a été demandée. La prise en charge n'est pas encore observée.";
+  }
+  if (status === "AUTHORIZED") {
+    return "Votre autorisation est enregistrée. La transmission n'est pas encore établie.";
   }
   return "Votre autorisation est enregistrée.";
 }

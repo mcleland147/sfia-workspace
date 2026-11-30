@@ -6003,3 +6003,14 @@ Cette synchronisation ne modifie ni code ni RECETTE/STABLE, ne clôt pas les ré
 - **Réserve** : comparaison graphique exhaustive Figma/runtime reportée à la RECETTE intégrée, propriétaire Morris, sortie lors de cette recette. La transmission intégrale reste C2.
 - **Statut** : correction locale · C2 NON AUTORISÉ · LOT 1 NOT ACCEPTED — NOT ADOPTED
 
+## DELIV-2026-11-30-ML5-C2-INTEGRAL-TRANSMISSION
+
+- **Date** : 2026-11-30
+- **Cycle** : 08 Delivery / Critical · lot 2 · C2
+- **Base** : `c21c54b9efee2844f0a97282f2d9bd151c7e6719`
+- **Nature** : après Oui, le serveur transmet le contrat intégral à l'adaptateur SCRIPTED et lance la tentative dans la même requête. Le navigateur ne possède plus le lancement. Trois empreintes distinctes. Le mandat de restitution existe sans branche imposée. LIVE reste refusé.
+- **Schéma** : 031 inchangé · aucune migration · SDK 1.4.2 inchangé
+- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
+- **Réserve** : réception SDK LIVE non prouvée. Collecte et supervision hors cycle. Comparaison graphique exhaustive reportée à la RECETTE intégrée. Seize diagnostics TypeScript hors périmètre inchangés.
+- **Statut** : SHA et build consignés dans le Review Pack · C3 NON AUTORISÉ · LOT 1 NOT ACCEPTED · LOT 2 IN PROGRESS · NOT ADOPTED
+

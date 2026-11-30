@@ -13,8 +13,8 @@ import { join } from "node:path";
 
 export type CursorGitMandate = {
   repositoryFullName: string;
-  baseRef: string;
-  workBranch: string;
+  baseRef: string | null;
+  workBranch: string | null;
   baseSha: string | null;
   allowedOps: Array<"commit" | "push" | "create_branch">;
   /** PR/merge require distinct mandate — never implied by develop/push. */
@@ -121,10 +121,11 @@ export function buildCursorGitMandateFromScope(
   const repositoryFullName = (gitScope?.repositoryFullName ?? "").trim();
   const baseRef = (gitScope?.baseRef ?? "").trim();
   const workBranch = (gitScope?.workBranch ?? "").trim();
-  const restitution = Boolean(gitScope?.restitutionFolderRule?.trim());
+  const restitution = Boolean(gitScope?.publicationOps?.length || gitScope?.restitutionFolderRule?.trim());
   if (!gitScope || (!gitScope.required && !restitution)) return null;
-  if (!repositoryFullName || !baseRef || !workBranch) return null;
+  if (!repositoryFullName) return null;
   if (workBranch === "main" || workBranch === "master") return null;
+  if (baseRef && workBranch && workBranch === baseRef) return null;
   const declared = (gitScope.publicationOps ?? []).filter(
     (op): op is "create_branch" | "commit" | "push" =>
       op === "create_branch" || op === "commit" || op === "push",
@@ -133,8 +134,8 @@ export function buildCursorGitMandateFromScope(
     declared.length > 0 ? declared : ["commit", "push", "create_branch"];
   return {
     repositoryFullName,
-    baseRef,
-    workBranch,
+    workBranch: workBranch || null,
+    baseRef: baseRef || null,
     baseSha: gitScope.baseSha?.trim() || null,
     allowedOps,
     allowPullRequest: gitScope.publicationOps ? false : Boolean(opts?.allowPullRequest),
@@ -283,6 +284,18 @@ export function preflightCursorGitOptionA(input: {
   }
   if (m.allowMerge || m.allowPullRequest) {
     limits.push("PR_OR_MERGE_REQUIRES_DISTINCT_MANDATE_FLAG");
+  }
+  if (!m.baseRef || !m.workBranch) {
+    return {
+      ok: true,
+      mandate: m,
+      workspacePath: input.workspacePath,
+      remoteUrl: null,
+      observedBaseSha: null,
+      observedLocalHead: null,
+      observedBranch: null,
+      limits: [...limits, "NO_IMPOSED_BRANCH"],
+    };
   }
 
   // CP-01: self-confirming call pattern (contract SHA as observed, workspaceExists:true forced)

@@ -14,6 +14,7 @@ import {
   attemptStatusLabel,
   attemptTone,
   authorizationOutcome,
+  contractLaunchBlocked,
   contractStatusLabel,
   currentVersionsByKey,
   interventionStatusLabel,
@@ -159,9 +160,6 @@ export function CursorRealizationSurface(props: {
     handoffId: string;
     expectedUpdatedAt: string | null;
   } | null>(null);
-  /** One-shot resume of AUTHORIZED orphans — avoid dispatch hammer loops. */
-  const resumedAuthorizedRef = useRef<Set<string>>(new Set());
-
   const reload = useCallback(async () => {
     const [cRes, aRes, iRes] = await Promise.all([
       fetch(`/api/projects/${props.projectId}/realization/contracts`),
@@ -239,37 +237,6 @@ export function CursorRealizationSurface(props: {
       setSelectedContract(null);
     }
   }, [mode, attempts]);
-
-  /** C24 — resume AUTHORIZED Cursor attempts left after D6 Oui without dispatch (nav/crash). */
-  useEffect(() => {
-    const orphaned = attempts.filter(
-      (a) =>
-        a.status === "AUTHORIZED" &&
-        Boolean(a.decisionId) &&
-        !resumedAuthorizedRef.current.has(a.attemptId),
-    );
-    if (orphaned.length === 0) return;
-    let cancelled = false;
-    const resume = async () => {
-      for (const a of orphaned.slice(0, 2)) {
-        if (cancelled) return;
-        resumedAuthorizedRef.current.add(a.attemptId);
-        try {
-          await fetch(
-            `/api/projects/${props.projectId}/realization/attempts/${a.attemptId}/dispatch`,
-            { method: "POST" },
-          );
-        } catch {
-          /* one-shot; Pilote can re-open surface */
-        }
-      }
-      if (!cancelled) await reload();
-    };
-    void resume();
-    return () => {
-      cancelled = true;
-    };
-  }, [attempts, props.projectId, reload]);
 
   /** E05 — poll DISPATCHED attempts beyond ACK; reconcile is observational, not a second dispatch. */
   useEffect(() => {
@@ -411,36 +378,14 @@ export function CursorRealizationSurface(props: {
         await reload();
         return;
       }
-      if (!aj.dispatch && aj.status === "AUTHORIZED") {
-        const disp = await fetch(
-          `/api/projects/${props.projectId}/realization/attempts/${pendingAttemptId}/dispatch`,
-          { method: "POST", keepalive: true },
-        );
-        const dj = (await disp.json().catch(() => ({}))) as {
-          error?: string;
-          message?: string;
-          status?: string;
-        };
-        if (!disp.ok) {
-          showPilot(dj.message ?? dj.error);
-        } else {
-          setStatusExact("");
-          setStatus(
-            authorizationOutcome({
-              simulated: true,
-              completed: dj.status === "COMPLETED",
-            }),
-          );
-        }
-      } else {
-        setStatusExact("");
-        setStatus(
-          authorizationOutcome({
-            simulated: true,
-            completed: (aj.dispatch?.status ?? aj.status) === "COMPLETED",
-          }),
-        );
-      }
+      setStatusExact("");
+      setStatus(
+        authorizationOutcome({
+          dispatchStatus: aj.dispatch?.status ?? null,
+          attemptStatus: aj.status ?? null,
+          mode: "SCRIPTED",
+        }),
+      );
       setConfirmOpen(false);
       await reload();
     } finally {
@@ -723,10 +668,12 @@ export function CursorRealizationSurface(props: {
         historical: selectedIsHistorical,
       }
     : null;
+  const launchBlock = selectedContract ? contractLaunchBlocked(selectedContract.body) : null;
   const selectedExecutable =
     !!selectedContract &&
     selectedContract.status === "READY" &&
     !selectedIsHistorical &&
+    !launchBlock &&
     !attempts.some(
       (attempt) =>
         attempt.plan.contractId === selectedContract.id &&
@@ -862,7 +809,7 @@ export function CursorRealizationSurface(props: {
                         .filter((attempt) => attempt.plan.contractId === selectedContract.id)
                         .map((attempt) => (
                           <li key={attempt.attemptId}>
-                            {attempt.plan.effectProviderMode === "SCRIPTED" ? "Simulation" : "Réalisation"}
+                            {attempt.plan.effectProviderMode === "SCRIPTED" ? "Qualification" : "Réalisation"}
                             {" · "}
                             {attemptStatusLabel(attempt.status)}
                           </li>
@@ -886,6 +833,9 @@ export function CursorRealizationSurface(props: {
                     >
                       Vérifier si le contrat est prêt
                     </button>
+                  ) : null}
+                  {launchBlock && selectedContract?.status === "READY" && !selectedIsHistorical ? (
+                    <p data-testid="execution-not-applicable">{launchBlock}</p>
                   ) : null}
                   {selectedExecutable ? (
                     <button
@@ -1140,7 +1090,7 @@ export function CursorRealizationSurface(props: {
                                                 <span className={`fig-tree-bullet ${tone(attempt.status)}`} aria-hidden="true">•</span>
                                                 <span className="fig-tree-title">
                                                   {attempt.plan.effectProviderMode === "SCRIPTED"
-                                                    ? "Simulation"
+                                                    ? "Qualification"
                                                     : "Réalisation"}
                                                 </span>
                                                 <span className={`fig-tree-status ${tone(attempt.status)}`}>
@@ -1290,7 +1240,7 @@ export function CursorRealizationSurface(props: {
                         .filter((attempt) => attempt.plan.contractId === selectedContract.id)
                         .map((attempt) => (
                           <li key={attempt.attemptId}>
-                            {attempt.plan.effectProviderMode === "SCRIPTED" ? "Simulation" : "Réalisation"}
+                            {attempt.plan.effectProviderMode === "SCRIPTED" ? "Qualification" : "Réalisation"}
                             {" · "}
                             {attemptStatusLabel(attempt.status)}
                           </li>
@@ -1432,7 +1382,7 @@ export function CursorRealizationSurface(props: {
                   <section className="fig-exec-situation" data-testid="execution-tentatives">
                     <p className="fig-cv-kicker">TENTATIVES TECHNIQUES</p>
                     <p className="fig-cv-meta">
-                      {focusAttempt.plan.effectProviderMode === "SCRIPTED" ? "Simulation" : "Réalisation"}
+                      {focusAttempt.plan.effectProviderMode === "SCRIPTED" ? "Qualification" : "Réalisation"}
                       {" · "}
                       {attemptStatusLabel(focusAttempt.status)}
                     </p>

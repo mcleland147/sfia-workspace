@@ -11,6 +11,7 @@ import { ContractViewer, type ContractViewerModel } from "@/components/figma/Con
 import { D6ConfirmLaunch } from "@/components/figma/D6ConfirmLaunch";
 import {
   authorizationOutcome,
+  contractLaunchBlocked,
   pilotRealizationMessage,
 } from "@/components/figma/realization-presentation";
 import {
@@ -1137,6 +1138,7 @@ export default function ProjectPage() {
 
   async function prepareTravailD6() {
     if (!contractViewer || contractViewer.status !== "READY" || contractViewer.historical) return;
+    if (contractLaunchBlocked(contractViewer)) return;
     setTravailD6Busy(true);
     setStatus("");
     try {
@@ -1190,6 +1192,7 @@ export default function ProjectPage() {
         error?: string;
         message?: string;
         decisionId?: string;
+        status?: string;
         dispatch?: { status?: string; message?: string; error?: string };
       };
       if (!auth.ok) {
@@ -1199,8 +1202,9 @@ export default function ProjectPage() {
       }
       setStatus(
         authorizationOutcome({
-          simulated: true,
-          completed: aj.dispatch?.status === "COMPLETED",
+          dispatchStatus: aj.dispatch?.status ?? null,
+          attemptStatus: aj.status,
+          mode: "SCRIPTED",
         }),
       );
       setTravailD6AttemptId(null);
@@ -3808,7 +3812,9 @@ export default function ProjectPage() {
                   selectSurface("execution");
                 }}
                 onRequestExecute={
-                  contractViewer.status === "READY" && !contractViewer.historical
+                  contractViewer.status === "READY" &&
+                  !contractViewer.historical &&
+                  !contractLaunchBlocked(contractViewer)
                     ? () => void prepareTravailD6()
                     : undefined
                 }

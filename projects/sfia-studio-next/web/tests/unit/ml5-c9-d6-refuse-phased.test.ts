@@ -21,6 +21,7 @@ describe("ML5 C9 SCRIPTED phased + D6 refuse helpers", () => {
   });
 
   it("SCRIPTED phased returns RUNNING observation without terminal", async () => {
+    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
     process.env.SFIA_CURSOR_SCRIPTED_PHASED = "1";
     const d = await dispatchCursorRun(
       {
@@ -42,6 +43,7 @@ describe("ML5 C9 SCRIPTED phased + D6 refuse helpers", () => {
   });
 
   it("SCRIPTED non-phased still finishes immediately", async () => {
+    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
     const d = await dispatchCursorRun(
       {
         attemptId: "efx_test_immediate",

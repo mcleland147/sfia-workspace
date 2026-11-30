@@ -12,6 +12,7 @@ describe("ML5 C12 T-04 DROP_ACK fault injection (SCRIPTED)", () => {
   });
 
   it("throws DROP_ACK after scripted send intent materialized in memory", async () => {
+    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
     process.env.SFIA_CURSOR_FAULT_AFTER_SEND = "DROP_ACK";
     await expect(
       dispatchCursorRun(

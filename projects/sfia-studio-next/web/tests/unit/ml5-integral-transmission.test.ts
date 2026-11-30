@@ -1,0 +1,151 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { buildCursorGitMandateFromScope } from "@/domains/execution/cursor-git-option-a";
+import {
+  dispatchCursorRun,
+  readScriptedTransmission,
+  __resetScriptedCursorRunsForTests,
+} from "@/domains/execution/cursor-sdk-adapter";
+import { transmissionFingerprint } from "@/domains/execution/technical-contract-fingerprint";
+import {
+  projectCursorTransmission,
+  projectIntegralContract,
+} from "@/domains/execution/technical-contract";
+import {
+  authorizationOutcome,
+  contractLaunchBlocked,
+} from "@/components/figma/realization-presentation";
+import type { TechnicalContractBody } from "@/domains/execution/types";
+
+const previousMode = process.env.SFIA_CURSOR_EFFECT_MODE;
+
+afterEach(() => {
+  process.env.SFIA_CURSOR_EFFECT_MODE = previousMode;
+  __resetScriptedCursorRunsForTests();
+});
+
+function body(): TechnicalContractBody {
+  return {
+    title: "Mission",
+    engagements: {
+      willDo: "Mission",
+      willNotDo: "Hors périmètre",
+      expectedResult: "Résultat",
+      pilotControl: "Le Pilote décide",
+    },
+    volets: {
+      mission: "Mission",
+      perimeter: "Périmètre",
+      capabilitiesAuthority: "Lecture",
+      stopConditions: "STOP",
+      proofsSources: "Preuves",
+      integrity: "Intégrité",
+    },
+    instructionText: "Instruction exacte\nligne 2 — café",
+    risks: ["risque"],
+    exclusions: ["exclusion"],
+    acceptance: {
+      criteria: ["critère"],
+      expectedProofs: ["preuve"],
+      commonObligations: {
+        formatVersion: "v1",
+        sdkReport: "Rapport SDK",
+        reviewHandoff: "Review Handoff",
+        gitProductions: "Productions Git",
+      },
+    },
+    executor: { kind: "CURSOR_SDK_LOCAL", capabilities: ["lire"], permissionsNeeded: ["dépôt"] },
+    stopConditions: ["STOP"],
+    reversibilityLimits: ["pas de rollback"],
+    gitScope: {
+      required: false,
+      repositoryFullName: "acme/docs-projet",
+      baseRef: "main",
+      workBranch: null,
+      baseSha: null,
+      publicationOps: ["create_branch", "commit", "push"],
+      businessMutation: false,
+    },
+  };
+}
+
+describe("integral transmission", () => {
+  it("hashes the exact UTF-8 payload and changes when those bytes change", () => {
+    const payload = "contrat\nligne — café";
+    expect(transmissionFingerprint(payload)).toBe(transmissionFingerprint(payload));
+    expect(transmissionFingerprint(payload)).not.toBe(transmissionFingerprint(`${payload}\n`));
+    expect(transmissionFingerprint(payload)).not.toBe(transmissionFingerprint(payload.replace("é", "e")));
+    expect(transmissionFingerprint(payload)).toHaveLength(64);
+  });
+
+  it("keeps the base reference and the restitution shape in the projected contract", () => {
+    const markdown = projectIntegralContract({
+      contractId: "tctr_1",
+      contractKey: "k",
+      version: 1,
+      fingerprint: "abc",
+      status: "READY",
+      interventionId: null,
+      body: body(),
+    });
+    expect(markdown).toContain("Restriction de référence : main");
+    expect(markdown).toContain("sfia.cursor.sdk-report");
+    expect(markdown).toContain("sfia.cursor.collection-manifest");
+    expect(markdown).toContain("Informations Git");
+    const sent = projectCursorTransmission({
+      contractMarkdown: markdown,
+      attemptId: "efx_1",
+      pilotId: "plt_1",
+      projectId: "prj_1",
+      mode: "SCRIPTED",
+      workspaceCwd: "/tmp/ws",
+      decisionId: "hdec_1",
+      qualificationRef: "qual_1",
+    });
+    expect(sent.startsWith(markdown)).toBe(true);
+    expect(sent).toContain("Ces métadonnées identifient la tentative");
+    expect(transmissionFingerprint(sent)).not.toBe(transmissionFingerprint(markdown));
+  });
+
+  it("builds a restitution mandate when the contract imposes no branch", () => {
+    const mandate = buildCursorGitMandateFromScope(body().gitScope);
+    expect(mandate?.repositoryFullName).toBe("acme/docs-projet");
+    expect(mandate?.workBranch).toBeNull();
+    expect(mandate?.baseRef).toBe("main");
+    expect(mandate?.allowedOps).toEqual(["create_branch", "commit", "push"]);
+    expect(mandate?.allowPullRequest).toBe(false);
+  });
+
+  it("accepts only a SCRIPTED plan resolved as SCRIPTED", async () => {
+    const input = {
+      attemptId: "efx_mode",
+      instructionText: "instruction seule",
+      transmissionText: "contrat intégral\nα",
+      instructionFingerprint: "fp",
+      workspaceCwd: "/tmp/unused",
+      idempotencyKey: "efx_mode",
+    };
+    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
+    await expect(dispatchCursorRun(input, "LIVE")).rejects.toThrow(/CURSOR_LIVE_DISPATCH_FORBIDDEN/);
+    expect(readScriptedTransmission("efx_mode")).toBeNull();
+    process.env.SFIA_CURSOR_EFFECT_MODE = "LIVE";
+    await expect(dispatchCursorRun(input, "SCRIPTED")).rejects.toThrow(/CURSOR_LIVE_DISPATCH_FORBIDDEN/);
+    await expect(dispatchCursorRun(input, "LIVE")).rejects.toThrow(/CURSOR_LIVE_DISPATCH_FORBIDDEN/);
+    expect(readScriptedTransmission("efx_mode")).toBeNull();
+    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
+    const accepted = await dispatchCursorRun(
+      { ...input, attemptId: "efx_ok", idempotencyKey: "efx_ok" },
+      "SCRIPTED",
+    );
+    expect(accepted.mode).toBe("SCRIPTED");
+    expect(readScriptedTransmission("efx_ok")).toBe("contrat intégral\nα");
+  });
+
+  it("does not present an incomplete contract as executable", () => {
+    expect(contractLaunchBlocked({ acceptance: { commonObligations: null }, gitScope: null })).toMatch(/obligations/);
+    expect(
+      authorizationOutcome({ dispatchStatus: "FAILED", attemptStatus: "AUTHORIZED", mode: "SCRIPTED" }),
+    ).toMatch(/n'a pas abouti/);
+    expect(authorizationOutcome({ dispatchStatus: "COMPLETED", mode: "SCRIPTED" })).toMatch(/qualification/);
+    expect(authorizationOutcome({ dispatchStatus: "AMBIGUOUS" })).toMatch(/incertain/);
+  });
+});

@@ -143,7 +143,7 @@ Les colonnes `État`/`Preuve et revue` sont **éditables à chaque revue signifi
 | ☐ | `D04` | Afficher les quatre engagements : ce qui sera fait, non fait, résultat attendu, contrôle du Pilote. | PARTIEL | `ContractViewer` ; BROWSER Figma F2 manquant |
 | ☐ | `D05` | Rendre inspectables les six volets R2 D7 : mission, périmètre, capacités/autorité, STOP, preuves/sources, intégrité. | PARTIEL | `ContractViewer` volets ; F2 manquant |
 | ☐ | `D06` | Afficher l'instruction technique complète en lecture défilante, sans troncature ni substitution des champs de réponse Nora. | PARTIEL | Stockage full `instruction_text` + UI expand ; F2 12.14 manquant |
-| ☐ | `D07` | Garantir identité de version/empreinte entre texte inspecté, texte autorisé et octets effectivement transmis au SDK. | PARTIEL | Fingerprint + authorize inspect match + dispatch recheck ; LIVE SDK non prouvé |
+| ☐ | `D07` | Garantir identité de version/empreinte entre texte inspecté, texte autorisé et octets effectivement transmis au SDK. | PARTIEL | C2 : payload intégral capturé à la frontière SCRIPTED, trois empreintes distinctes ; réception SDK LIVE non prouvée |
 | ☐ | `D08` | Requalifier un changement matériel d'instruction, périmètre, cible, risque, droit ou version avant lancement. | PARTIEL | `isMaterialContractChange` + requalification au dispatch |
 | ☐ | `D09` | Implémenter la visionneuse Travail 50/50 avec fil Nora utilisable, carte de contrat et navigation vers Exécution. | NV | — |
 | ☐ | `D10` | Exécuter uniquement après acte explicite Exécuter et confirmation générique Oui/Non ; Non sans effet. | PARTIEL | `confirmed:true` requis API + dialog `d6-confirm-launch` dans `CursorRealizationSurface` ; BROWSER F2 non prouvé |
@@ -374,7 +374,7 @@ Mouvement : **B09 NOT_IMPL → IMPLEMENTED** (agent isolé LIVE + open fetch + p
 |---|---|---|
 | T-01 | Investigation + contrat Nora | PARTIAL |
 | T-02 | Refus Pilote sans effet | PARTIAL (Exécution Non) |
-| T-03 | Autorisation contrat exact | PARTIAL |
+| T-03 | Autorisation contrat exact | PARTIAL — C2 prouve le payload SCRIPTED, pas la réception LIVE |
 | T-04 | ACK perdu sans second envoi | PG PASS |
 | T-05 | Mission longue navigateur fermé | NOT PROVEN |
 | T-06 | STOP effets partiels | PARTIAL |
@@ -604,3 +604,26 @@ Addendum append-only. Le lot 1 n'est pas accepté. Le produit reste à `5254c2f0
 | Composition | Décision Morris : conserver le runtime. Page 12 corrigée dans Figma. Conversation 668×614 à y 231, visionneuse 668×858 à y 96, écart 22. Compositeur runtime y 870, natif y 869. |
 | Provenance | UNCHANGED ne rattache pas le contrat au tour courant. Test de projection ajouté. |
 | Nora LIVE | Un tour, fixture isolée, conclusion insuffisante, contrat inchangé, sas Q1 fermé sans décision. Pas de Q2. |
+
+## 12. Addendum — C2, 30 novembre 2026
+
+Addendum append-only. Les 99 lignes du registre conservent leur statut publié, sauf `D07` et `T-03`, mis à jour dans ce cycle. Aucune exigence n'est retirée. Les réserves du lot 1 restent ouvertes.
+
+| Exigence | Statut | Propriétaire | Preuve | Réserve | Sortie |
+|---|---|---|---|---|---|
+| C2-01 | OBSERVÉ | `@cursor/sdk` 1.4.2 | types `Agent.send`, `idempotencyKey`, `Agent.resume` | Aucun plafond d'octets documenté. Aucun appel LIVE. | C5 |
+| C2-02 | TENU EN SCRIPTED | `projectIntegralContract` | test unitaire de projection | Le schéma n'est pas une sortie native du SDK. | C4 pour la collecte |
+| C2-03 | TENU COMME EXIGENCE | `restitution-format.ts` | exemples dans la projection | Parseur non construit. | C4 |
+| C2-04 | TENU | enveloppe de `projectCursorTransmission` | payload capturé | Identifiants SDK LIVE absents. Les identifiants scripted sont qualifiés. | C5 |
+| C2-05 | TENU | `transmissionFingerprint` | déterminisme, Unicode, saut de ligne | — | — |
+| C2-06 | TENU | `readScriptedTransmission` | PostgreSQL, mutation et audit | Réception LIVE non prouvée. | C5 |
+| C2-07 | TENU | relecture après claim | révocation après claim, aucun appel | — | — |
+| C2-08 | TENU | `buildCursorGitMandateFromScope` | mandat sans branche | Permission d'écriture Cursor non prouvée. | C5 |
+| C2-09 | CONSERVÉ | `workspace-resolver` | refus des chemins client | Le texte n'est pas un confinement. | C5 |
+| C2-10 | TENU | `dispatchCursorRun` | quatre combinaisons de mode | LIVE interdit. | C5 |
+| C2-11 | TENU | route authorize | le navigateur ne rappelle plus dispatch | Perte du processus serveur avant envoi reste AUTHORIZED. | C3 observe |
+| C2-12 | TENU | claim, lease, replay | second dispatch idempotent, ACK perdu déjà couvert | Pas de réconciliation avancée. | C3 |
+| C2-13 | CONSERVÉ | sas Oui/Non | refus et fermeture existants | — | — |
+| C2-14 | TENU | `contractLaunchBlocked` et contrôle serveur | obligations ou dépôt absents | — | — |
+| C2-15 | TENU | `authorizationOutcome` | états distincts, plus de `simulated: true` | Comparaison graphique reportée. | RECETTE |
+| C2-16 | HORS CYCLE | interfaces existantes conservées | non requalifiées | C3, C4, C5 non autorisés. | GO distinct |

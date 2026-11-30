@@ -9,6 +9,7 @@ import {
 } from "./technical-contract-fingerprint";
 import { persistRealizationContractVersion } from "./realization-continuity";
 import { restitutionBlockedReasons } from "./restitution-obligations";
+import { restitutionFormatMarkdown } from "./restitution-format";
 
 export {
   instructionFingerprint,
@@ -74,6 +75,7 @@ export function projectIntegralContract(input: {
         `Dépôt autorisé : ${git.repositoryFullName ?? "non établi"}`,
         `Opérations autorisables : ${(git.publicationOps ?? []).join(", ") || "non établies"}`,
         `Modification du dépôt métier : ${git.businessMutation ? "oui" : "non"}`,
+        `Restriction de référence : ${git.baseRef ?? "aucune"}`,
         `Restriction de branche : ${git.workBranch ?? "aucune — Cursor la choisit"}`,
         `Restriction de SHA : ${git.baseSha ?? "aucune"}`,
         `Restriction de chemin : ${git.restitutionFolderRule ?? "aucune — Cursor l'organise"}`,
@@ -126,6 +128,7 @@ export function projectIntegralContract(input: {
           `- ${input.body.acceptance.commonObligations.sdkReport}`,
           `- ${input.body.acceptance.commonObligations.reviewHandoff}`,
           `- ${input.body.acceptance.commonObligations.gitProductions}`,
+          restitutionFormatMarkdown(),
         ]
       : ["- Aucune obligation commune n'est enregistrée sur cette version."]),
     "",
@@ -156,6 +159,34 @@ export function projectIntegralContract(input: {
     ...gitLines,
   ];
   return lines.join("\n");
+}
+
+/** Exact bytes handed to the adapter. The fingerprint is stored beside them, not inside them. */
+export function projectCursorTransmission(input: {
+  contractMarkdown: string;
+  attemptId: string;
+  pilotId: string;
+  projectId: string;
+  mode: string;
+  workspaceCwd: string;
+  decisionId: string | null;
+  qualificationRef: string | null;
+}): string {
+  return [
+    input.contractMarkdown,
+    "",
+    "## Lancement",
+    "",
+    `- Tentative : ${input.attemptId}`,
+    `- Pilote : ${input.pilotId}`,
+    `- Projet : ${input.projectId}`,
+    `- Mode : ${input.mode}`,
+    `- Workspace : ${input.workspaceCwd}`,
+    `- Décision : ${input.decisionId ?? "non enregistrée"}`,
+    `- Qualification : ${input.qualificationRef ?? "non citée"}`,
+    "",
+    "Ces métadonnées identifient la tentative. Elles ne modifient pas la mission.",
+  ].join("\n");
 }
 
 export function evaluateContractReadiness(input: {
@@ -343,7 +374,7 @@ export async function getTechnicalContract(input: {
       .limit(1)
   )[0];
   if (!row) throw new StudioError("NOT_FOUND", "Contrat technique introuvable");
-  return rowToContract(row);
+  return technicalContractFromRow(row);
 }
 
 export async function listTechnicalContracts(input: {
@@ -365,10 +396,10 @@ export async function listTechnicalContracts(input: {
       ),
     )
     .orderBy(desc(technicalContracts.createdAt));
-  return rows.map(rowToContract);
+  return rows.map(technicalContractFromRow);
 }
 
-function rowToContract(row: typeof technicalContracts.$inferSelect) {
+export function technicalContractFromRow(row: typeof technicalContracts.$inferSelect) {
   const body: TechnicalContractBody = {
     title: row.title,
     engagements: JSON.parse(row.engagementsJson) as TechnicalContractBody["engagements"],

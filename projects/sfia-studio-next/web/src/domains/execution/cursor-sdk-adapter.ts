@@ -19,8 +19,10 @@ export type CursorAdapterMode = "SCRIPTED" | "LIVE";
 
 export type CursorDispatchInput = {
   attemptId: string;
-  /** Exact authorized instruction bytes. */
+  /** Exact authorized instruction bytes. Kept for correlation. The sent payload is transmissionText. */
   instructionText: string;
+  /** Exact contract bytes handed to the provider boundary. */
+  transmissionText?: string;
   instructionFingerprint: string;
   workspaceCwd: string;
   /** SDK idempotency — must equal attemptId to prevent blind retry. */
@@ -227,8 +229,15 @@ const scriptedRuns = new Map<
   }
 >();
 
+const scriptedTransmissions = new Map<string, string>();
+
+export function readScriptedTransmission(attemptId: string): string | null {
+  return scriptedTransmissions.get(attemptId) ?? null;
+}
+
 export function __resetScriptedCursorRunsForTests(): void {
   scriptedRuns.clear();
+  scriptedTransmissions.clear();
 }
 
 /** When true, SCRIPTED returns DISPATCHED/RUNNING first; reconcile advances to finished. */
@@ -308,7 +317,15 @@ export async function dispatchCursorRun(
   mode = resolveCursorAdapterMode(),
 ): Promise<CursorDispatchResult> {
   const sendRequestedAt = new Date().toISOString();
+  const resolved = resolveCursorAdapterMode();
+  if (mode !== "SCRIPTED" || resolved !== "SCRIPTED") {
+    throw new Error(
+      "CURSOR_LIVE_DISPATCH_FORBIDDEN — effet LIVE non autorisé, aucun appel fournisseur",
+    );
+  }
+  const payload = input.transmissionText ?? input.instructionText;
   if (mode === "SCRIPTED") {
+    scriptedTransmissions.set(input.attemptId, payload);
     const existing = scriptedRuns.get(input.idempotencyKey);
     if (existing) {
       return {
@@ -375,9 +392,9 @@ export async function dispatchCursorRun(
     };
   }
 
-  // C1 — integral transmission does not exist yet. No LIVE provider call.
+  // Integral transmission is built. LIVE effect remains unauthorized.
   throw new Error(
-    "CURSOR_LIVE_DISPATCH_FORBIDDEN — transmission intégrale absente, aucun appel fournisseur",
+    "CURSOR_LIVE_DISPATCH_FORBIDDEN — effet LIVE non autorisé, aucun appel fournisseur",
   );
 
   // LIVE path — dynamic import so unit tests without entitlement still load.
@@ -401,7 +418,7 @@ export async function dispatchCursorRun(
   let ackReceivedAt: string | null = null;
   let runObservedAt: string | null = null;
   let lastActivitySummary: string | null = null;
-  const run = await agent.send(input.instructionText, {
+  const run = await agent.send(payload, {
     idempotencyKey: input.idempotencyKey,
     onDelta: () => {
       if (!runObservedAt) runObservedAt = new Date().toISOString();

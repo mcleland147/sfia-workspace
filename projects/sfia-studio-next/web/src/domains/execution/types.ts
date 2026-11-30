@@ -141,6 +141,9 @@ export type CursorLiveProjection = {
   restitutionCompletedAt?: string | null;
   /** Runtime-collected report text when present on the attempt. */
   reportMarkdown?: string | null;
+  /** Exact payload handed to the adapter, and its UTF-8 fingerprint. */
+  transmissionText?: string | null;
+  transmissionFingerprint?: string | null;
   limits?: string[];
   claim?: unknown;
 };

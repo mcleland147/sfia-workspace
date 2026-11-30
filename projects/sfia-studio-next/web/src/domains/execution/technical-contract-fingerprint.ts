@@ -9,6 +9,11 @@ export function instructionFingerprint(instructionText: string): string {
   return createHash("sha256").update(instructionText, "utf8").digest("hex");
 }
 
+/** Hash of the exact UTF-8 payload handed to the adapter. */
+export function transmissionFingerprint(payload: string): string {
+  return createHash("sha256").update(Buffer.from(payload, "utf8")).digest("hex");
+}
+
 /** Fingerprint of the exact inspectable/authorized/transmitted contract bytes. */
 export function technicalContractFingerprint(body: TechnicalContractBody): string {
   return createHash("sha256")

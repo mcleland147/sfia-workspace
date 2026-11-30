@@ -18,6 +18,8 @@ describe("ML5 E — Cursor SDK adapter invariants (SCRIPTED)", () => {
   });
 
   it("idempotent replay does not create a second scripted run identity", async () => {
+    const previous = process.env.SFIA_CURSOR_EFFECT_MODE;
+    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
     __resetScriptedCursorRunsForTests();
     const input = {
       attemptId: "efx_test_1",
@@ -31,6 +33,7 @@ describe("ML5 E — Cursor SDK adapter invariants (SCRIPTED)", () => {
     expect(a.agentId).toBe(b.agentId);
     expect(a.runId).toBe(b.runId);
     expect(b.limits).toContain("IDEMPOTENT_REPLAY");
+    process.env.SFIA_CURSOR_EFFECT_MODE = previous;
   });
 
   it("STOP requested documents cancel ≠ rollback", async () => {
