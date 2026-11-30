@@ -308,6 +308,7 @@ Un changement matériel de cible, portée, risque ou instruction invalide l'auto
 - Visionneuse du contrat à droite, **en 50/50 horizontal réel**.
 - Nora reste utilisable pendant la préparation et la lecture.
 - Le modèle visuel de référence est la convergence UX Next, notamment Travail, Documents et Exécution ; **wireframe v0.4 retenu comme base D0** dans le brainstorming, sans modification Figma.
+- Décision Morris du 30 novembre 2026 : la visionneuse contractuelle hérite de la composition de Travail déjà définie à la page 5. La page 12 a été corrigée dans Figma pour cette composition. Le runtime n'aligne pas verticalement les deux panneaux. La visionneuse commence plus haut que la conversation.
 
 ## 8.2. Entrée conversationnelle
 

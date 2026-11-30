@@ -100,10 +100,6 @@ export default function Ml5Page12VisualHarnessPage() {
             onOpenInExecution={() => undefined}
           />
           <D6ConfirmLaunch
-            contractKey={fixture.contract.contractKey}
-            version={fixture.contract.version}
-            fingerprint={fixture.contract.fingerprint}
-            title={fixture.contract.title}
             onYes={() => undefined}
             onNo={() => undefined}
             onCancel={() => undefined}

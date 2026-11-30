@@ -37,3 +37,20 @@ Empreintes SHA-256 des PNG 1680 × 970, dossier `construction/evidence/realizati
 - 12.16 `66f69214be9fb76137bc6058d7682ac0429560f8287c721a4a60b95ed5030e37`
 
 Les frames 12.06 à 12.13 restent dans l'inventaire Figma. Leurs captures de comparaison appartiennent aux lots de supervision et de résultats.
+
+## Actualisation du 30 novembre 2026
+
+Morris a décidé de conserver la composition runtime de Travail. La page 12 contenait une erreur de conception. ChatGPT a corrigé les frames dans Figma. Cursor n'a pas modifié Figma. Cette correction n'est pas une dérogation F2 : F2 reste 0 CSS px, avec un maximum de 2 CSS px sur les rectangles stables contractés.
+
+Les exports PNG du 29 novembre de 12.02, 12.03, 12.15 et 12.16 sont conservés comme trace. Ils ne sont plus la référence de qualification.
+
+Géométrie relue le 30 novembre par le MCP Figma, coordonnées absolues dans la frame 1680×970. Les quatre frames partagent le même stage :
+
+- Conversation : x 284, y 231, largeur 668, hauteur 614.
+- Visionneuse : x 974, y 96, largeur 668, hauteur 858.
+- Écart horizontal : 22 CSS px.
+- Compositeur : x 284, y 869, largeur 668, hauteur 84.
+
+Source de composition : page 5 `700:38`, visionneuse document `701:363`, visionneuse Git `701:406`. Frames corrigées : 12.02 `1211:117`, 12.03 `1211:676`, 12.15 `1517:1173`, 12.16 `1517:1255`.
+
+12.15 masque Exécuter et affiche « Lecture seule ». 12.16 masque Exécuter et affiche « Non exécutable ». Le sas 12.03 est une carte x 595, y 370, largeur 490, hauteur 230, avec Non et Oui.

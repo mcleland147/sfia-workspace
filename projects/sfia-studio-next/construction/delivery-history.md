@@ -5935,3 +5935,15 @@ Cette synchronisation ne modifie ni code ni RECETTE/STABLE, ne clôt pas les ré
 - **Statut** : DEV CANDIDATE — NOT ACCEPTED — NOT ADOPTED
 - **Complément** : relectures coordonnées par génération et identité courante, erreur de relecture séparée d'un effet déjà confirmé, fenêtre SAS06 alignée sur la frame 1022:164 (702×823, état de chargement du contexte). Le SHA de ce complément est reporté dans le Review Pack.
 
+## DELIV-2026-11-30-ML5-CYCLE3-UX-AUTHORITY
+
+- **Date** : 2026-11-30
+- **Cycle** : 08 Delivery / Critical · lot 1 · cycle 3
+- **Base** : `5254c2f07288a73c2028c7dc9cc1d082539fcd1e`
+- **Publication** : cet incrément UX. La requalification cognitive positive et le parcours navigateur Q1 vers Q2 sont reportés en RECETTE.
+- **Nature** : raccordement de la référence contractuelle au tour producteur, conservation de la composition Travail décidée par Morris, un tour Nora LIVE borné.
+- **Schéma** : 031 inchangé · aucune migration
+- **Build DEV** : `FHLSCMTmqujqGfoxMYYwb` · 127.0.0.1:3100 · SCRIPTED
+- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
+- **Statut** : LOCAL — NOT READY — NOT ACCEPTED — NOT ADOPTED
+

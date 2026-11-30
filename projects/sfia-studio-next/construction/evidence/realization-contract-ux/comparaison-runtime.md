@@ -29,4 +29,21 @@ Les libellés Figma techniques (READY, D6, SDK, empreinte en lecture principale)
 
 Le sas d'autorisation, l'inspection 50/50 depuis Travail, le contrat bloqué seul et l'instruction développée n'ont pas de PNG distinct sur ce build. L'ouverture de l'instruction n'a pas changé l'image visible. Le sas n'a pas été rouvert sur le contrat déjà réalisé, pour ne pas créer une seconde réalisation.
 
-La borne F2 de 2 CSS px sur les rectangles stables de la frame entière n'est pas établie.
+La borne F2 de 2 CSS px sur les rectangles stables de la frame entière n'est pas établie par les captures de ce premier rapport. Le rapport du 30 novembre 2026, ci-dessous, remplace la référence de qualification des frames de Travail.
+
+## 30 novembre 2026 — composition conservée
+
+Build `72x9rFGh6SMRrkFn3-TjY`. Playwright 1680×970, DPR 1, polices chargées. La géométrie native est celle relue dans Figma après la correction de ChatGPT.
+
+| Rectangle | Natif | Runtime | Écart |
+|---|---|---|---|
+| Conversation | 284,231,668×614 | 284,231,668×614 | 0 |
+| Visionneuse | 974,96,668×858 | 974,96,668×858 | 0 |
+| Écart horizontal | 22 | 22 | 0 |
+| Compositeur | 284,869,668×84 | 284,870,668×84 | 1 CSS px en y |
+
+Le compositeur est dans la borne maximale de 2 CSS px. Il n'est pas à l'objectif 0.
+
+La carte du sas, après la simplification demandée par Morris, mesure 595,370,490×230. La frame 12.03 porte la même carte. Écart 0 CSS px. Elle contient seulement « Lancer cette réalisation ? », Non et Oui. Échap ferme la consultation sans décision humaine. La mention de simulation reste dans le message qui suit une décision, hors de la pop-up.
+
+12.04, 12.05 et 12.14 conservent les rectangles d'Exécution déjà tenus à 0 CSS px sur le même build. Le stage documentaire, après un clic sur une référence de document qui n'a pas ouvert la visionneuse, reste la composition normale : conversation 284,231,965×614 et colonne 1274,96,368×858. Le partage 50/50 du contrat n'a pas été appliqué à cette surface.

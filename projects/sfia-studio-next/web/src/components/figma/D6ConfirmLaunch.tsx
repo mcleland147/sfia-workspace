@@ -1,71 +1,56 @@
 "use client";
 
-/**
- * ML5 C10 — HumanDecision D6 confirmation overlay (Oui / Non).
- * Shared by Travail 50/50 and Exécution. Reading ≠ authorizing.
- */
+import { useEffect, useRef } from "react";
 
+/**
+ * Confirmation partagée Travail / Exécution.
+ * La pop-up ne porte que la question et les deux réponses.
+ * Échap ou le fond ferment la consultation sans décision humaine.
+ * Les identités du contrat restent dans la requête d'autorisation, pas ici.
+ */
 export function D6ConfirmLaunch(props: {
-  contractKey: string;
-  version: number;
-  fingerprint: string;
-  qualificationRef?: string;
-  title?: string;
-  expectedResult?: string;
-  simulated?: boolean;
   busy?: boolean;
   onYes: () => void;
   onNo: () => void;
   onCancel?: () => void;
 }) {
+  const onCancelRef = useRef(props.onCancel);
+  onCancelRef.current = props.onCancel;
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialogRef.current?.querySelector<HTMLButtonElement>("[data-testid=d6-confirm-no]")?.focus();
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== "Escape" || props.busy) return;
+      event.preventDefault();
+      onCancelRef.current?.();
+    }
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      previous?.focus();
+    };
+  }, [props.busy]);
+
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="d6-confirm-title"
       data-testid="d6-confirm-launch"
       className="fig-d6-confirm"
+      onClick={() => {
+        if (!props.busy) onCancelRef.current?.();
+      }}
     >
-      <div className="fig-d6-confirm-card">
+      <div
+        className="fig-d6-confirm-card"
+        onClick={(event) => event.stopPropagation()}
+      >
         <h3 id="d6-confirm-title">Lancer cette réalisation ?</h3>
-        <p data-testid="d6-confirm-scope">
-          Vous autorisez Cursor à réaliser les travaux définis dans la version{" "}
-          {props.version}
-          {props.title ? ` du contrat « ${props.title} »` : " de ce contrat"}.
-        </p>
-        {props.expectedResult ? (
-          <p data-testid="d6-confirm-result">Résultat attendu : {props.expectedResult}</p>
-        ) : null}
-        {props.simulated ? (
-          <p data-testid="d6-confirm-simulated">
-            Cette qualification utilise une simulation. Ce n&apos;est pas une réalisation réelle.
-          </p>
-        ) : null}
-        <p>Oui autorise cette réalisation précise.</p>
-        <p>Non enregistre votre refus. Aucune réalisation n&apos;est lancée.</p>
-        {props.onCancel ? <p>Annuler ferme cette consultation, sans décision.</p> : null}
-        <details data-testid="d6-confirm-trace">
-          <summary>Détails de traçabilité</summary>
-          <p data-testid="d6-confirm-fingerprint">Empreinte {props.fingerprint}</p>
-          {props.qualificationRef ? (
-            <p data-testid="d6-confirm-qualification">
-              Référence de qualification {props.qualificationRef}
-            </p>
-          ) : null}
-          <p>{props.contractKey}</p>
-        </details>
         <div className="fig-d6-confirm-actions">
-          {props.onCancel ? (
-            <button
-              type="button"
-              className="btn secondary"
-              data-testid="d6-confirm-cancel"
-              disabled={props.busy}
-              onClick={props.onCancel}
-            >
-              Annuler
-            </button>
-          ) : null}
           <button
             type="button"
             className="btn secondary"

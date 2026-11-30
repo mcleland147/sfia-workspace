@@ -257,7 +257,7 @@ test("Director — investigation → R1 → bilan → continuity → R2", async 
   }
 
   await prepareUntilD6();
-  const fp = await page.getByTestId("d6-confirm-fingerprint").textContent();
+  const fp = await page.getByTestId("contract-viewer").getAttribute("data-fingerprint");
   report.r1Fingerprint = fp;
   await page.getByTestId("d6-confirm-yes").click();
   // Wait for authorize+dispatch to finish BEFORE any page.goto (nav aborts in-flight fetch).

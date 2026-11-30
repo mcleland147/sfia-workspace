@@ -7,10 +7,12 @@
  */
 
 import { useState } from "react";
+import { SafeMarkdown } from "@/components/SafeMarkdown";
 import {
   blockedReasonLabel,
   contractStatusLabel,
   gitScopeLabel,
+  presentPilotProse,
 } from "./realization-presentation";
 
 export type ContractViewerModel = {
@@ -75,9 +77,14 @@ function Lines(props: { title: string; items: string[] | undefined; empty: strin
         <p>{props.empty}</p>
       ) : (
         <ul>
-          {items.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
+          {items.map((item) => {
+            const shown = presentPilotProse(item);
+            return (
+              <li key={item} title={shown === item ? undefined : item}>
+                {shown}
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>
@@ -89,7 +96,7 @@ export function ContractViewer(props: {
   instructionExpanded: boolean;
   onToggleInstruction: () => void;
   onClose: () => void;
-  onOpenInExecution: () => void;
+  onOpenInExecution?: () => void;
   onRequestExecute?: () => void;
   executeDisabled?: boolean;
 }) {
@@ -98,7 +105,11 @@ export function ContractViewer(props: {
 
   return (
     <div
-      className="fig-contract-viewer fig-contract-viewer--page12"
+      className={
+        props.instructionExpanded
+          ? "fig-contract-viewer fig-contract-viewer--page12 is-instruction-open"
+          : "fig-contract-viewer fig-contract-viewer--page12"
+      }
       data-testid="contract-viewer"
       data-contract-id={c.contractId}
       data-fingerprint={c.fingerprint}
@@ -109,14 +120,16 @@ export function ContractViewer(props: {
           <p className="fig-cv-kicker">
             VISIONNEUSE&nbsp;&nbsp;/&nbsp;&nbsp;CONTRAT V{c.version}
           </p>
-          <button
-            type="button"
-            className="fig-cv-link"
-            data-testid="contract-open-execution"
-            onClick={props.onOpenInExecution}
-          >
-            Ouvrir dans Exécution ↗
-          </button>
+          {props.onOpenInExecution ? (
+            <button
+              type="button"
+              className="fig-cv-link"
+              data-testid="contract-open-execution"
+              onClick={props.onOpenInExecution}
+            >
+              Ouvrir dans Exécution ↗
+            </button>
+          ) : null}
         </div>
         <h2 className="fig-cv-title" data-testid="contract-viewer-title">
           {c.title}
@@ -193,7 +206,13 @@ export function ContractViewer(props: {
               </button>
               {open ? (
                 <div className="fig-cv-volet-body">
-                  <p>{body || "Cette rubrique n'est pas encore établie."}</p>
+                  <p>{presentPilotProse(body) || "Cette rubrique n'est pas encore établie."}</p>
+                  {body && presentPilotProse(body) !== body ? (
+                    <details data-testid={`contract-volet-exact-${v.key}`}>
+                      <summary>Texte exact de la rubrique</summary>
+                      <p>{body}</p>
+                    </details>
+                  ) : null}
                   {v.key === "perimeter" ? (
                     <Lines
                       title="Exclusions"
@@ -286,23 +305,26 @@ export function ContractViewer(props: {
         >
           Lire l&apos;instruction exacte de la version {c.version}
         </button>
+        <div
+          className={
+            props.instructionExpanded
+              ? "fig-cv-instruction-read"
+              : "fig-cv-instruction-read is-collapsed"
+          }
+          data-testid={
+            props.instructionExpanded
+              ? "contract-instruction-full"
+              : "contract-instruction-preview"
+          }
+        >
+          <SafeMarkdown content={presentPilotProse(c.instructionText) || "Instruction non établie."} />
+        </div>
         {props.instructionExpanded ? (
-          <pre
-            className="fig-contract-instruction-full"
-            data-testid="contract-instruction-full"
-          >
-            {c.instructionText}
-          </pre>
-        ) : (
-          <p data-testid="contract-instruction-preview" className="fig-cv-meta">
-            Aperçu. L&apos;instruction exacte reste le texte autorisé.
-            {c.instructionText
-              ? ` ${c.instructionText.slice(0, 160)}${
-                  c.instructionText.length > 160 ? "…" : ""
-                }`
-              : ""}
-          </p>
-        )}
+          <details data-testid="contract-instruction-canonical">
+            <summary>Texte canonique exact</summary>
+            <pre className="fig-contract-instruction-full">{c.instructionText}</pre>
+          </details>
+        ) : null}
       </section>
 
       <footer className="fig-cv-footer">
@@ -332,7 +354,11 @@ export function ContractViewer(props: {
             >
               Exécuter
             </button>
-          ) : null}
+          ) : (
+            <p className="fig-cv-footer-note" data-testid="contract-execution-availability">
+              {c.historical || c.status === "READY" ? "Lecture seule" : "Non exécutable"}
+            </p>
+          )}
         </div>
       </footer>
     </div>

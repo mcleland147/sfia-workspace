@@ -594,3 +594,13 @@ Addendum **append-only** ; n’altère pas les cycles ni verdicts antérieurs du
 | PDF | Choix technique **`pdfjs-dist@4.x`** retenu pour extraction serveur + rendu visionneuse (`ml5-pdf-capability-choice-20261126.md`) ; compatibilité D4 future sous réserve bytes+provenance (`ml5-pdf-d4-compatibility-20261126.md`) ; **aucun** nouvel import path D4 dans ce lot |
 | Politique cognitive | **v0.2** rendue explicite en construction (succession documentée de v0.1 provisoire) ; admission Terra catalogue WEB alignée `gpt-6.1-terra` — **sans** activation WEB LIVE |
 | WEB | Outils **progressifs** HTML session + dossier gate **`ml5-web-gate-public-dossier-20261126.md`** ; **WEB LIVE=0** ; G-WEB-PUBLIC prêt pour **décision Morris** ; campagne LIVE bornée **proposée, non exécutée** |
+
+## 11. Addendum — cycle 3, 30 novembre 2026
+
+Addendum append-only. Le lot 1 n'est pas accepté. Le produit reste à `5254c2f0` tant que la qualification Q1 vers Q2 n'est pas tenue.
+
+| Sujet | Observation |
+|---|---|
+| Composition | Décision Morris : conserver le runtime. Page 12 corrigée dans Figma. Conversation 668×614 à y 231, visionneuse 668×858 à y 96, écart 22. Compositeur runtime y 870, natif y 869. |
+| Provenance | UNCHANGED ne rattache pas le contrat au tour courant. Test de projection ajouté. |
+| Nora LIVE | Un tour, fixture isolée, conclusion insuffisante, contrat inchangé, sas Q1 fermé sans décision. Pas de Q2. |

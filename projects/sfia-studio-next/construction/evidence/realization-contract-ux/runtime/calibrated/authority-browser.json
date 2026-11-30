@@ -1,0 +1,82 @@
+{
+  "projectId": "proj_0c650c93-e450-4585-a55d-4bf117f5ef56",
+  "contractId": "tctr_29ed1d5d-623b-4015-8279-5859eab8a259",
+  "steps": [
+    {
+      "name": "sas-open",
+      "status": ""
+    },
+    {
+      "name": "close-without-decision",
+      "attemptId": "efx_52f525a6-218e-4004-b1e9-59ab276012c7",
+      "http": 200,
+      "body": {
+        "attemptId": "efx_52f525a6-218e-4004-b1e9-59ab276012c7",
+        "status": "REQUIRES_REQUALIFICATION",
+        "decisionId": null,
+        "idempotent": false
+      }
+    },
+    {
+      "name": "release-failure-presented",
+      "status": "La consultation est fermée. Aucune décision n'a été enregistrée.",
+      "modalStillOpen": false
+    },
+    {
+      "name": "refusal",
+      "status": "Vous avez refusé cette réalisation. Aucune action n'a été lancée.",
+      "authorizePosts": 2
+    },
+    {
+      "name": "obsolete-qualification",
+      "attemptId": "efx_f319f18a-be10-4caa-8bf9-56847dcdc733",
+      "http": 409,
+      "body": {
+        "error": "REQUIRES_REQUALIFICATION",
+        "errorCategory": "REQUIRES_REQUALIFICATION",
+        "message": "Empreinte inspectée ≠ tentative — relire le contrat"
+      }
+    },
+    {
+      "name": "yes-after-obsolete",
+      "status": "La simulation de cette réalisation est terminée. Ce n'est pas une réalisation réelle.",
+      "newDispatch": 0
+    },
+    {
+      "name": "new-decision",
+      "skipped": true,
+      "reason": "Exécuter absent après la qualification obsolète"
+    }
+  ],
+  "attempts": [
+    {
+      "attemptId": "efx_f319f18a-be10-4caa-8bf9-56847dcdc733",
+      "status": "COMPLETED",
+      "mode": "SCRIPTED"
+    },
+    {
+      "attemptId": "efx_52f525a6-218e-4004-b1e9-59ab276012c7",
+      "status": "REQUIRES_REQUALIFICATION",
+      "mode": "SCRIPTED"
+    },
+    {
+      "attemptId": "efx_2a50e23c-85b4-4883-88d8-5879c4250c8a",
+      "status": "CANCELLED",
+      "mode": "SCRIPTED"
+    }
+  ],
+  "posts": [
+    "/api/projects/proj_0c650c93-e450-4585-a55d-4bf117f5ef56/realization/attempts/prepare",
+    "RES 200 /api/projects/proj_0c650c93-e450-4585-a55d-4bf117f5ef56/realization/attempts/prepare {\"attemptId\":\"efx_52f525a6-218e-4004-b1e9-59ab276012c7\",\"status\":\"PREPARED\",\"idempotent\":false,\"fingerprint\":\"8295f93e1c1836443fe12db9e6db8c7b5ba22ec79beb82054933871c52d6dd8f\",\"plan\":{\"kind\":\"CURSOR_EXECUTION\",\"contractId\":\"tctr_29ed1d5d-623b-4015-8279-5859eab8a259\",\"contractKey\":\"nora-11179852-mwutkmxh\",\"contractVersion\":1,\"contractFingerprint\":\"8295f93e1c1836443fe12db9e6db8c7b5ba22ec79beb82054933871c52d6dd8f\",\"instructionFingerprint\":\"49a390cb6a8b3a86fa5a4a32f8011e83b9d70815b3c3e742167a7822282",
+    "/api/projects/proj_0c650c93-e450-4585-a55d-4bf117f5ef56/realization/attempts/efx_52f525a6-218e-4004-b1e9-59ab276012c7/release",
+    "RES 200 /api/projects/proj_0c650c93-e450-4585-a55d-4bf117f5ef56/realization/attempts/efx_52f525a6-218e-4004-b1e9-59ab276012c7/release {\"attemptId\":\"efx_52f525a6-218e-4004-b1e9-59ab276012c7\",\"status\":\"REQUIRES_REQUALIFICATION\",\"decisionId\":null,\"idempotent\":true}",
+    "/api/projects/proj_0c650c93-e450-4585-a55d-4bf117f5ef56/realization/attempts/prepare",
+    "RES 200 /api/projects/proj_0c650c93-e450-4585-a55d-4bf117f5ef56/realization/attempts/prepare {\"attemptId\":\"efx_2a50e23c-85b4-4883-88d8-5879c4250c8a\",\"status\":\"PREPARED\",\"idempotent\":false,\"fingerprint\":\"8295f93e1c1836443fe12db9e6db8c7b5ba22ec79beb82054933871c52d6dd8f\",\"plan\":{\"kind\":\"CURSOR_EXECUTION\",\"contractId\":\"tctr_29ed1d5d-623b-4015-8279-5859eab8a259\",\"contractKey\":\"nora-11179852-mwutkmxh\",\"contractVersion\":1,\"contractFingerprint\":\"8295f93e1c1836443fe12db9e6db8c7b5ba22ec79beb82054933871c52d6dd8f\",\"instructionFingerprint\":\"49a390cb6a8b3a86fa5a4a32f8011e83b9d70815b3c3e742167a7822282",
+    "/api/projects/proj_0c650c93-e450-4585-a55d-4bf117f5ef56/realization/attempts/efx_2a50e23c-85b4-4883-88d8-5879c4250c8a/authorize",
+    "RES 200 /api/projects/proj_0c650c93-e450-4585-a55d-4bf117f5ef56/realization/attempts/efx_2a50e23c-85b4-4883-88d8-5879c4250c8a/authorize {\"attemptId\":\"efx_2a50e23c-85b4-4883-88d8-5879c4250c8a\",\"status\":\"CANCELLED\",\"decisionId\":\"dec_dbcca1d6-f9a9-4a80-8df2-c9609288bcad\",\"idempotent\":false,\"fingerprint\":\"8295f93e1c1836443fe12db9e6db8c7b5ba22ec79beb82054933871c52d6dd8f\",\"refused\":true}",
+    "/api/projects/proj_0c650c93-e450-4585-a55d-4bf117f5ef56/realization/attempts/prepare",
+    "RES 200 /api/projects/proj_0c650c93-e450-4585-a55d-4bf117f5ef56/realization/attempts/prepare {\"attemptId\":\"efx_f319f18a-be10-4caa-8bf9-56847dcdc733\",\"status\":\"PREPARED\",\"idempotent\":false,\"fingerprint\":\"8295f93e1c1836443fe12db9e6db8c7b5ba22ec79beb82054933871c52d6dd8f\",\"plan\":{\"kind\":\"CURSOR_EXECUTION\",\"contractId\":\"tctr_29ed1d5d-623b-4015-8279-5859eab8a259\",\"contractKey\":\"nora-11179852-mwutkmxh\",\"contractVersion\":1,\"contractFingerprint\":\"8295f93e1c1836443fe12db9e6db8c7b5ba22ec79beb82054933871c52d6dd8f\",\"instructionFingerprint\":\"49a390cb6a8b3a86fa5a4a32f8011e83b9d70815b3c3e742167a7822282",
+    "/api/projects/proj_0c650c93-e450-4585-a55d-4bf117f5ef56/realization/attempts/efx_f319f18a-be10-4caa-8bf9-56847dcdc733/authorize",
+    "RES 200 /api/projects/proj_0c650c93-e450-4585-a55d-4bf117f5ef56/realization/attempts/efx_f319f18a-be10-4caa-8bf9-56847dcdc733/authorize {\"attemptId\":\"efx_f319f18a-be10-4caa-8bf9-56847dcdc733\",\"status\":\"COMPLETED\",\"decisionId\":\"dec_a85f796b-0e85-4139-8755-b4781bc091fb\",\"idempotent\":false,\"fingerprint\":\"8295f93e1c1836443fe12db9e6db8c7b5ba22ec79beb82054933871c52d6dd8f\",\"dispatch\":{\"status\":\"COMPLETED\",\"idempotent\":false,\"limits\":[\"SCRIPTED_MODE\",\"NO_REAL_SIDE_EFFECT\"]}}"
+  ]
+}

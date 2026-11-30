@@ -1,0 +1,80 @@
+{
+  "metrics": {
+    "innerWidth": 1680,
+    "innerHeight": 970,
+    "devicePixelRatio": 1,
+    "visualViewport": {
+      "width": 1680,
+      "height": 970,
+      "scale": 1
+    },
+    "scrollX": 0,
+    "scrollY": 0,
+    "fonts": "loaded",
+    "headerCoversSplit": false,
+    "regions": [
+      {
+        "selector": "[data-testid=studio-rail]",
+        "x": 0,
+        "y": 0,
+        "w": 246,
+        "h": 970,
+        "fontSize": "16px",
+        "color": "rgb(243, 245, 255)",
+        "background": "rgb(12, 16, 26)",
+        "overflow": "hidden"
+      },
+      {
+        "selector": "[data-testid=project-space-header]",
+        "x": 246,
+        "y": 0,
+        "w": 1434,
+        "h": 70,
+        "fontSize": "16px",
+        "color": "rgb(243, 245, 255)",
+        "background": "rgb(10, 14, 24)",
+        "overflow": "visible"
+      },
+      {
+        "selector": "[data-testid=execution-split]",
+        "x": 284,
+        "y": 236,
+        "w": 1358,
+        "h": 688,
+        "fontSize": "16px",
+        "color": "rgb(243, 245, 255)",
+        "background": "rgba(0, 0, 0, 0)",
+        "overflow": "visible"
+      },
+      {
+        "selector": "[data-testid=realization-attempts]",
+        "x": 284,
+        "y": 236,
+        "w": 553,
+        "h": 688,
+        "fontSize": "16px",
+        "color": "rgb(243, 245, 255)",
+        "background": "rgb(21, 29, 44)",
+        "overflow": "auto"
+      },
+      {
+        "selector": "[data-testid=execution-detail]",
+        "x": 855,
+        "y": 236,
+        "w": 787,
+        "h": 688,
+        "fontSize": "16px",
+        "color": "rgb(243, 245, 255)",
+        "background": "rgb(21, 29, 44)",
+        "overflow": "auto"
+      }
+    ]
+  },
+  "png": {
+    "width": 1680,
+    "height": 970,
+    "bytes": 166908,
+    "sha256": "e895454dc12be99062060eeeb43cd2a3a511a2ddb1442cee1c0993d62d603c7f",
+    "file": "/Users/morris/Projects/sfia-wt-next-ml5-20261123/projects/sfia-studio-next/construction/evidence/realization-contract-ux/runtime/calibrated/12.04-chain-proof.png"
+  }
+}

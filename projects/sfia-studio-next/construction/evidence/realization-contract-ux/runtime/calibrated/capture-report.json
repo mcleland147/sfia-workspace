@@ -1,0 +1,597 @@
+{
+  "metrics": {
+    "innerWidth": 1680,
+    "innerHeight": 970,
+    "devicePixelRatio": 1,
+    "visualViewport": {
+      "width": 1680,
+      "height": 970,
+      "scale": 1
+    },
+    "scrollX": 0,
+    "scrollY": 0,
+    "fonts": "loaded",
+    "headerCoversSplit": false,
+    "regions": [
+      {
+        "selector": "[data-testid=studio-rail]",
+        "x": 0,
+        "y": 0,
+        "w": 246,
+        "h": 970,
+        "fontSize": "16px",
+        "color": "rgb(243, 245, 255)",
+        "background": "rgb(12, 16, 26)",
+        "overflow": "hidden"
+      },
+      {
+        "selector": "[data-testid=project-space-header]",
+        "x": 246,
+        "y": 0,
+        "w": 1434,
+        "h": 70,
+        "fontSize": "16px",
+        "color": "rgb(243, 245, 255)",
+        "background": "rgb(10, 14, 24)",
+        "overflow": "visible"
+      },
+      {
+        "selector": "[data-testid=execution-split]",
+        "x": 284,
+        "y": 236,
+        "w": 1358,
+        "h": 688,
+        "fontSize": "16px",
+        "color": "rgb(243, 245, 255)",
+        "background": "rgba(0, 0, 0, 0)",
+        "overflow": "visible"
+      },
+      {
+        "selector": "[data-testid=realization-attempts]",
+        "x": 284,
+        "y": 236,
+        "w": 553,
+        "h": 688,
+        "fontSize": "16px",
+        "color": "rgb(243, 245, 255)",
+        "background": "rgb(21, 29, 44)",
+        "overflow": "auto"
+      },
+      {
+        "selector": "[data-testid=execution-detail]",
+        "x": 855,
+        "y": 236,
+        "w": 787,
+        "h": 688,
+        "fontSize": "16px",
+        "color": "rgb(243, 245, 255)",
+        "background": "rgb(21, 29, 44)",
+        "overflow": "auto"
+      }
+    ]
+  },
+  "contracts": [
+    {
+      "id": "tctr_16b0007e-3fe1-43ab-9968-e59445b1d383",
+      "contractKey": "rctr_tcmd_f0a889a4-f365-4c49-b627-688edece8fdf",
+      "version": 1,
+      "status": "DRAFT",
+      "createdAt": "2026-11-29T18:32:38.422Z"
+    },
+    {
+      "id": "tctr_77e28a05-4712-469e-b44c-e3d58a3a2a7c",
+      "contractKey": "rctr_tcmd_da664129-b87c-4d1b-8c15-b3a68ed530df",
+      "version": 1,
+      "status": "DRAFT",
+      "createdAt": "2026-11-29T18:32:09.775Z"
+    },
+    {
+      "id": "tctr_172e5fec-dd50-40e6-92d3-460f8987313a",
+      "contractKey": "rctr_cgw_ed1bea13-ca4f-4afb-b2b9-1b29a30442f2",
+      "version": 2,
+      "status": "READY",
+      "createdAt": "2026-11-29T18:30:47.611Z"
+    },
+    {
+      "id": "tctr_8d9ab023-c144-40f2-a64f-34fdaa21c550",
+      "contractKey": "rctr_cgw_ed1bea13-ca4f-4afb-b2b9-1b29a30442f2",
+      "version": 1,
+      "status": "DRAFT",
+      "createdAt": "2026-11-29T18:29:28.680Z"
+    }
+  ],
+  "shots": [
+    {
+      "name": "12.04-execution",
+      "png": {
+        "width": 1680,
+        "height": 970,
+        "bytes": 79801,
+        "sha256": "eb5650493dbd3dc9c2d5fb1ec9c969dcf625a587e53ab07a36cc5e80057d9d72"
+      },
+      "probe": {
+        "innerWidth": 1680,
+        "innerHeight": 970,
+        "devicePixelRatio": 1,
+        "visualScale": 1,
+        "scrollY": 0
+      },
+      "boxes": [
+        {
+          "selector": "[data-testid=studio-rail]",
+          "x": 0,
+          "y": 0,
+          "w": 246,
+          "h": 970,
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "hidden"
+        },
+        {
+          "selector": "[data-testid=project-space-header]",
+          "x": 246,
+          "y": 0,
+          "w": 1434,
+          "h": 70,
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "visible"
+        },
+        {
+          "selector": "[data-testid=execution-split]",
+          "x": 284,
+          "y": 236,
+          "w": 1358,
+          "h": 688,
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "visible"
+        },
+        {
+          "selector": "[data-testid=realization-attempts]",
+          "x": 284,
+          "y": 236,
+          "w": 553,
+          "h": 688,
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "auto"
+        },
+        {
+          "selector": "[data-testid=execution-detail]",
+          "x": 855,
+          "y": 236,
+          "w": 787,
+          "h": 688,
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "auto"
+        },
+        {
+          "selector": "[data-testid=execution-situation]",
+          "x": 876,
+          "y": 454,
+          "w": 745,
+          "h": 129,
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "visible"
+        },
+        {
+          "selector": ".fig-exec-contract",
+          "x": 305,
+          "y": 378,
+          "w": 411,
+          "h": 62,
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "visible"
+        },
+        {
+          "selector": ".fig-exec-filter-select",
+          "x": 305,
+          "y": 300,
+          "w": 252,
+          "h": 42,
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "normal",
+          "color": "rgb(163, 176, 199)",
+          "overflow": "clip"
+        },
+        {
+          "selector": "[data-testid=project-surface-title]",
+          "x": 284,
+          "y": 121,
+          "w": 146,
+          "h": 40,
+          "fontSize": "33px",
+          "fontWeight": "700",
+          "lineHeight": "40px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "visible"
+        },
+        {
+          "selector": "[data-testid=contract-consult]",
+          "x": 891,
+          "y": 514,
+          "w": 179,
+          "h": 42,
+          "fontSize": "16px",
+          "fontWeight": "600",
+          "lineHeight": "24px",
+          "color": "rgb(255, 255, 255)",
+          "overflow": "visible"
+        }
+      ]
+    },
+    {
+      "name": "12.05-inspection",
+      "png": {
+        "width": 1680,
+        "height": 970,
+        "bytes": 196379,
+        "sha256": "d838fd121a464c1a3229125b56b75a6e0789ab1c341ad87014bad9acc6812600"
+      },
+      "probe": {
+        "innerWidth": 1680,
+        "innerHeight": 970,
+        "devicePixelRatio": 1,
+        "visualScale": 1,
+        "scrollY": 0
+      },
+      "boxes": [
+        {
+          "selector": "[data-testid=execution-mandate]",
+          "x": 284,
+          "y": 236,
+          "w": 596,
+          "h": 688,
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "auto"
+        },
+        {
+          "selector": "[data-testid=execution-detail]",
+          "x": 898,
+          "y": 236,
+          "w": 744,
+          "h": 688,
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "auto"
+        },
+        {
+          "selector": "[data-testid=contract-viewer]",
+          "x": 919,
+          "y": 261,
+          "w": 702,
+          "h": 646,
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "auto"
+        },
+        {
+          "selector": "[data-testid=contract-engagements]",
+          "x": 940,
+          "y": 387,
+          "w": 660,
+          "h": 238,
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "visible"
+        },
+        {
+          "selector": "[data-testid=contract-volets]",
+          "x": 940,
+          "y": 665,
+          "w": 660,
+          "h": 235,
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "visible"
+        }
+      ]
+    },
+    {
+      "name": "12.14-instruction",
+      "png": {
+        "width": 1680,
+        "height": 970,
+        "bytes": 217125,
+        "sha256": "e540b54130f1880152a17fbbc86ea3ca1abc774cfe37230fb70f9123e6cca009"
+      },
+      "probe": {
+        "innerWidth": 1680,
+        "innerHeight": 970,
+        "devicePixelRatio": 1,
+        "visualScale": 1,
+        "scrollY": 0
+      },
+      "boxes": [
+        {
+          "selector": "[data-testid=contract-instruction]",
+          "x": 940,
+          "y": 387,
+          "w": 660,
+          "h": 520,
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "visible"
+        },
+        {
+          "selector": "[data-testid=contract-instruction-full]",
+          "x": 953,
+          "y": 420,
+          "w": 634,
+          "h": 445,
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "auto"
+        }
+      ]
+    },
+    {
+      "name": "attempt-situation",
+      "text": "Réalisation refusée. Aucune réalisation n'a été lancée."
+    },
+    {
+      "name": "12.15-execution-historical",
+      "png": {
+        "width": 1680,
+        "height": 970,
+        "bytes": 191465,
+        "sha256": "25c722e3da72b60f892363a7c98b4dbffb33421b5a969eaf5980f9971ea997c1"
+      },
+      "probe": {
+        "innerWidth": 1680,
+        "innerHeight": 970,
+        "devicePixelRatio": 1,
+        "visualScale": 1,
+        "scrollY": 0
+      },
+      "situation": "Cette version est conservée. Elle ne peut plus être réalisée.",
+      "availability": "Lecture seule",
+      "executeCount": 0
+    },
+    {
+      "name": "12.16-blocked",
+      "png": {
+        "width": 1680,
+        "height": 970,
+        "bytes": 177347,
+        "sha256": "f82977f3a1568a98f74dd1b97c767d6dca1728dc2b6a2df233cc55bb1fedd85d"
+      },
+      "probe": {
+        "innerWidth": 1680,
+        "innerHeight": 970,
+        "devicePixelRatio": 1,
+        "visualScale": 1,
+        "scrollY": 0
+      },
+      "executeButtons": 0,
+      "availability": "Non exécutable",
+      "contractId": "tctr_16b0007e-3fe1-43ab-9968-e59445b1d383"
+    },
+    {
+      "name": "12.01-travail",
+      "png": {
+        "width": 1680,
+        "height": 970,
+        "bytes": 186363,
+        "sha256": "2b2faddbe04f7288bb0734fa9f6efcec31690503326703b5e16ddb990751bd5f"
+      },
+      "probe": {
+        "innerWidth": 1680,
+        "innerHeight": 970,
+        "devicePixelRatio": 1,
+        "visualScale": 1,
+        "scrollY": 0
+      },
+      "loadingLeft": 0,
+      "contractReferences": [
+        {
+          "id": "tctr_8d9ab023-c144-40f2-a64f-34fdaa21c550",
+          "label": "Consulter · Une page de prototype local, vérifiable hors ligne par le Pilote, illustrant les trois états de situations et la dépendance bloquante lorsqu'elle existe. · version 1"
+        },
+        {
+          "id": "tctr_172e5fec-dd50-40e6-92d3-460f8987313a",
+          "label": "Consulter · Une page de prototype local montrant aussi la reprise d’une situation précédemment bloquée lorsque sa dépendance est résolue. · version 2"
+        },
+        {
+          "id": "tctr_77e28a05-4712-469e-b44c-e3d58a3a2a7c",
+          "label": "Consulter · Une légende locale des quatre états, distincte de la page du prototype. · version 1"
+        },
+        {
+          "id": "tctr_16b0007e-3fe1-43ab-9968-e59445b1d383",
+          "label": "Consulter · Un pense-bête local indépendant du prototype de situations. · version 1"
+        }
+      ]
+    },
+    {
+      "name": "12.02-viewer",
+      "png": {
+        "width": 1680,
+        "height": 970,
+        "bytes": 271021,
+        "sha256": "30ffe48023dc263ec61ff149fcbbdac5e1b3f67e0f64aa57c20731f6818cf585"
+      },
+      "probe": {
+        "innerWidth": 1680,
+        "innerHeight": 970,
+        "devicePixelRatio": 1,
+        "visualScale": 1,
+        "scrollY": 0
+      },
+      "boxes": [
+        {
+          "selector": "[data-testid=nora-conversation-panel]",
+          "x": 284,
+          "y": 231,
+          "w": 668,
+          "h": 614,
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "hidden"
+        },
+        {
+          "selector": "[data-testid=contract-viewer]",
+          "x": 974,
+          "y": 96,
+          "w": 668,
+          "h": 858,
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "auto"
+        },
+        {
+          "selector": "[data-testid=nora-composer-stack]",
+          "x": 284,
+          "y": 870,
+          "w": 668,
+          "h": 84,
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "hidden auto"
+        },
+        {
+          "selector": "[data-testid=contract-viewer-title]",
+          "x": 995,
+          "y": 140,
+          "w": 626,
+          "h": 75,
+          "fontSize": "20px",
+          "fontWeight": "600",
+          "lineHeight": "25px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "visible"
+        },
+        {
+          "selector": "[data-testid=contract-engagements]",
+          "x": 995,
+          "y": 247,
+          "w": 626,
+          "h": 238,
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "visible"
+        },
+        {
+          "selector": "[data-testid=contract-volets]",
+          "x": 995,
+          "y": 525,
+          "w": 626,
+          "h": 235,
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "color": "rgb(243, 245, 255)",
+          "overflow": "visible"
+        }
+      ],
+      "contractId": "tctr_172e5fec-dd50-40e6-92d3-460f8987313a",
+      "reopenedSameContract": true
+    },
+    {
+      "name": "12.15-travail-historical",
+      "png": {
+        "width": 1680,
+        "height": 970,
+        "bytes": 261471,
+        "sha256": "978ea63fa8487f0fe973d6ea522ce04e8bb2d31070647a75082d5c51fdb82ccd"
+      },
+      "probe": {
+        "innerWidth": 1680,
+        "innerHeight": 970,
+        "devicePixelRatio": 1,
+        "visualScale": 1,
+        "scrollY": 0
+      },
+      "availability": "Lecture seule",
+      "executeButtons": 0,
+      "contractId": "tctr_8d9ab023-c144-40f2-a64f-34fdaa21c550"
+    },
+    {
+      "name": "12.16-travail-blocked",
+      "png": {
+        "width": 1680,
+        "height": 970,
+        "bytes": 258229,
+        "sha256": "a6c3ca442d80fa088cc7d900e01323f796dd17baeb37c7b49113ef4c5c538fbc"
+      },
+      "probe": {
+        "innerWidth": 1680,
+        "innerHeight": 970,
+        "devicePixelRatio": 1,
+        "visualScale": 1,
+        "scrollY": 0
+      },
+      "availability": "Non exécutable",
+      "executeButtons": 0,
+      "contractId": "tctr_77e28a05-4712-469e-b44c-e3d58a3a2a7c"
+    },
+    {
+      "name": "12.03-travail",
+      "png": {
+        "width": 1680,
+        "height": 970,
+        "bytes": 261133,
+        "sha256": "a369853fefe7696cd7f455509841da99af91ada5fd9f62358972386093aca2da"
+      },
+      "probe": {
+        "innerWidth": 1680,
+        "innerHeight": 970,
+        "devicePixelRatio": 1,
+        "visualScale": 1,
+        "scrollY": 0
+      },
+      "contractId": "tctr_19033e86-5362-409c-bfdf-89bf27c3a901",
+      "modalBox": {
+        "x": 595,
+        "y": 370,
+        "w": 490,
+        "h": 230
+      }
+    },
+    {
+      "name": "shell-projet",
+      "realizationLayout": null
+    }
+  ]
+}

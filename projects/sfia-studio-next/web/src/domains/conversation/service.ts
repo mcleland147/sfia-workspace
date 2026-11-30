@@ -9,6 +9,7 @@ import {
   documents,
   effectAttempts,
   humanDecisions,
+  technicalContracts,
   knowledgeAcquis,
   knowledgeOpenPoints,
   messages,
@@ -191,6 +192,8 @@ import {
 } from "./intent-conduction";
 import { draftProjectionFromQualification } from "@/domains/preparation/projection";
 import {
+  applyPersistedContractProvenance,
+  attachProducedContractReferences,
   buildTurnProjection,
   extractTurnProjectionFromResultJson,
   type TurnProjection,
@@ -669,7 +672,22 @@ export async function listTurnProjections(pilotId: string, preparationId: string
       ...(knowledgeEffects ? { knowledgeEffects } : {}),
     });
   }
-  return out;
+  if (!ctx.project) return out;
+  const produced = await db
+    .select({
+      id: technicalContracts.id,
+      version: technicalContracts.version,
+      title: technicalContracts.title,
+      sourceTurnCommandId: technicalContracts.sourceTurnCommandId,
+    })
+    .from(technicalContracts)
+    .where(
+      and(
+        eq(technicalContracts.projectId, ctx.project.id),
+        eq(technicalContracts.pilotId, pilotId),
+      ),
+    );
+  return attachProducedContractReferences(out, produced);
 }
 
 /** Qualification decision before extract/D4 — metadata only, never blocks D4. */
@@ -5299,6 +5317,34 @@ export async function postUserMessageAndNora(
       visualComposition: qualification.visualComposition,
     }),
   };
+
+  if (preparedContract?.contractId && resultPayload.turnProjection && ctx.project) {
+    const persisted = (
+      await db
+        .select({
+          id: technicalContracts.id,
+          version: technicalContracts.version,
+          title: technicalContracts.title,
+          sourceTurnCommandId: technicalContracts.sourceTurnCommandId,
+          projectId: technicalContracts.projectId,
+          pilotId: technicalContracts.pilotId,
+        })
+        .from(technicalContracts)
+        .where(
+          and(
+            eq(technicalContracts.id, preparedContract.contractId),
+            eq(technicalContracts.projectId, ctx.project.id),
+            eq(technicalContracts.pilotId, pilotId),
+          ),
+        )
+        .limit(1)
+    )[0];
+    resultPayload.turnProjection = applyPersistedContractProvenance(
+      resultPayload.turnProjection,
+      persisted ?? null,
+      { projectId: ctx.project.id, pilotId },
+    );
+  }
 
   if (turnRaceHooks.beforeTerminalCommit) {
     await turnRaceHooks.beforeTerminalCommit();

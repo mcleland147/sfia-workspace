@@ -1,0 +1,252 @@
+{
+  "projectId": "proj_5df7937b-744f-4a7c-90d1-364e7ce0c140",
+  "contractId": "tctr_7cf7c447-cf52-493e-b1c1-82c85b81e05e",
+  "workId": "cgw_fa8d757b-75b1-440f-8a54-14996b10d06a",
+  "steps": [
+    {
+      "name": "inspection",
+      "identity": {
+        "contractId": "tctr_7cf7c447-cf52-493e-b1c1-82c85b81e05e",
+        "fingerprint": "8cc18f2016ee5d4c00a3dbca24665f9aaab0037c2152ac68ac288dc9fc2fa5bb",
+        "identity": "Version 1 · version actuelle · Prêt à réaliser"
+      },
+      "persisted": {
+        "id": "tctr_7cf7c447-cf52-493e-b1c1-82c85b81e05e",
+        "version": 1,
+        "status": "READY",
+        "fingerprint": "8cc18f2016ee5d4c00a3dbca24665f9aaab0037c2152ac68ac288dc9fc2fa5bb",
+        "cognitiveRevision": 3,
+        "cognitiveWorkId": "cgw_fa8d757b-75b1-440f-8a54-14996b10d06a"
+      }
+    },
+    {
+      "name": "q1-sas-open",
+      "qualificationText": "017f81ca8c8fb7e7795b53994dc9a301c1ef81465389715aae2ca1756a88f437",
+      "modalBox": {
+        "x": 595,
+        "y": 237,
+        "w": 490,
+        "h": 496
+      }
+    },
+    {
+      "name": "nora-live-turn",
+      "http": 200,
+      "durationMs": 37048,
+      "preparedContract": null,
+      "status": "COMPLETE",
+      "message": null,
+      "error": null
+    }
+  ],
+  "before": {
+    "contract": {
+      "id": "tctr_7cf7c447-cf52-493e-b1c1-82c85b81e05e",
+      "version": 1,
+      "status": "READY",
+      "fingerprint": "8cc18f2016ee5d4c00a3dbca24665f9aaab0037c2152ac68ac288dc9fc2fa5bb",
+      "cognitiveRevision": 3,
+      "cognitiveWorkId": "cgw_fa8d757b-75b1-440f-8a54-14996b10d06a"
+    },
+    "versions": [
+      {
+        "id": "tctr_7cf7c447-cf52-493e-b1c1-82c85b81e05e",
+        "version": 1,
+        "fingerprint": "8cc18f2016ee5d4c00a3dbca24665f9aaab0037c2152ac68ac288dc9fc2fa5bb",
+        "status": "READY"
+      }
+    ],
+    "work": {
+      "id": "cgw_fa8d757b-75b1-440f-8a54-14996b10d06a",
+      "revision": 3,
+      "status": "COMPLETE",
+      "resources": {
+        "segmentCalls": 1,
+        "inputTokens": null,
+        "outputTokens": null,
+        "cacheTokens": null,
+        "reasoningTokens": null,
+        "estimatedCostUsd": null,
+        "modelRequested": "gpt-6.1-sol",
+        "modelApplied": "UNVERIFIED",
+        "effortRequested": "medium",
+        "effortApplied": "UNVERIFIED",
+        "webCalls": 0,
+        "durationMs": 45380,
+        "limits": [
+          "USAGE_TOKENS_UNKNOWN"
+        ]
+      }
+    },
+    "confirmation": null,
+    "attempts": [
+      {
+        "id": "efx_0237b061-1b11-4ca2-b106-0b2a9d071504",
+        "status": "CANCELLED",
+        "decisionId": "dec_109e58fa-fecd-4bc0-be20-f5144dbcd8e7",
+        "mode": "LIVE",
+        "contractId": "tctr_7cf7c447-cf52-493e-b1c1-82c85b81e05e",
+        "qualificationRef": null,
+        "dispatchStatus": null
+      }
+    ],
+    "usage": []
+  },
+  "afterTurn": {
+    "contract": {
+      "id": "tctr_7cf7c447-cf52-493e-b1c1-82c85b81e05e",
+      "version": 1,
+      "status": "READY",
+      "fingerprint": "8cc18f2016ee5d4c00a3dbca24665f9aaab0037c2152ac68ac288dc9fc2fa5bb",
+      "cognitiveRevision": 3,
+      "cognitiveWorkId": "cgw_fa8d757b-75b1-440f-8a54-14996b10d06a"
+    },
+    "versions": [
+      {
+        "id": "tctr_7cf7c447-cf52-493e-b1c1-82c85b81e05e",
+        "version": 1,
+        "fingerprint": "8cc18f2016ee5d4c00a3dbca24665f9aaab0037c2152ac68ac288dc9fc2fa5bb",
+        "status": "READY"
+      }
+    ],
+    "work": {
+      "id": "cgw_fa8d757b-75b1-440f-8a54-14996b10d06a",
+      "revision": 8,
+      "status": "COMPLETE",
+      "resources": {
+        "segmentCalls": 2,
+        "inputTokens": 54856,
+        "outputTokens": 2088,
+        "cacheTokens": 39401,
+        "reasoningTokens": 376,
+        "estimatedCostUsd": null,
+        "modelRequested": "gpt-6.1-terra",
+        "modelApplied": "UNVERIFIED",
+        "effortRequested": "medium",
+        "effortApplied": "UNVERIFIED",
+        "webCalls": 0,
+        "durationMs": 82252,
+        "limits": [
+          "USAGE_TOKENS_UNKNOWN",
+          "CACHED_INPUT_TOKENS:39401",
+          "PROVIDER_REQUESTS:4",
+          "USAGE_PROVENANCE:AGENTS_SDK_RUN_STATE"
+        ]
+      }
+    },
+    "confirmation": {
+      "result": "insufficient",
+      "projectId": "proj_5df7937b-744f-4a7c-90d1-364e7ce0c140",
+      "pilotId": "pilot_b8d7e5a2-8075-4050-ab97-3969b29235d9",
+      "contractId": "",
+      "contractKey": "",
+      "version": 0,
+      "fingerprint": "",
+      "workId": "cgw_fa8d757b-75b1-440f-8a54-14996b10d06a",
+      "confirmationRevision": 8,
+      "sourceRefs": [
+        "D4:document:doc_7a4f2924-0107-45e1-8f4f-dd78d8068065/revision:drev_10f73490-5b00-4874-85ab-b7937e018f58@v1"
+      ],
+      "restrictionRefs": []
+    },
+    "usage": [
+      {
+        "modelRequested": "gpt-6.1-terra",
+        "modelApplied": "UNVERIFIED",
+        "operation": "nora.generate_reply",
+        "inputTokens": "11757",
+        "outputTokens": "162",
+        "totalTokens": "11919",
+        "durationMs": null,
+        "estimatedCostUsd": "0.0125670000",
+        "providerRequests": 1,
+        "createdAt": "2026-11-30T03:39:11.253Z"
+      },
+      {
+        "modelRequested": "gpt-6.1-terra",
+        "modelApplied": "UNVERIFIED",
+        "operation": "nora.generate_reply",
+        "inputTokens": "13454",
+        "outputTokens": "83",
+        "totalTokens": "13537",
+        "durationMs": null,
+        "estimatedCostUsd": "0.0027027000",
+        "providerRequests": 1,
+        "createdAt": "2026-11-30T03:39:11.281Z"
+      },
+      {
+        "modelRequested": "gpt-6.1-terra",
+        "modelApplied": "UNVERIFIED",
+        "operation": "nora.generate_reply",
+        "inputTokens": "14199",
+        "outputTokens": "1197",
+        "totalTokens": "15396",
+        "durationMs": null,
+        "estimatedCostUsd": "0.0074055500",
+        "providerRequests": 1,
+        "createdAt": "2026-11-30T03:39:11.284Z"
+      },
+      {
+        "modelRequested": "gpt-6.1-terra",
+        "modelApplied": "UNVERIFIED",
+        "operation": "nora.generate_reply",
+        "inputTokens": "15446",
+        "outputTokens": "646",
+        "totalTokens": "16092",
+        "durationMs": null,
+        "estimatedCostUsd": "0.0051898000",
+        "providerRequests": 1,
+        "createdAt": "2026-11-30T03:39:11.287Z"
+      },
+      {
+        "modelRequested": "gpt-6.1-terra",
+        "modelApplied": "UNVERIFIED",
+        "operation": "nora.generate_reply",
+        "inputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "durationMs": null,
+        "estimatedCostUsd": null,
+        "providerRequests": null,
+        "createdAt": "2026-11-30T03:39:11.292Z"
+      },
+      {
+        "modelRequested": "gpt-6.1-terra",
+        "modelApplied": "UNVERIFIED",
+        "operation": "nora.generate_reply",
+        "inputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "durationMs": null,
+        "estimatedCostUsd": null,
+        "providerRequests": null,
+        "createdAt": "2026-11-30T03:39:11.294Z"
+      },
+      {
+        "modelRequested": "gpt-6.1-terra",
+        "modelApplied": "UNVERIFIED",
+        "operation": "nora.generate_reply",
+        "inputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "durationMs": null,
+        "estimatedCostUsd": null,
+        "providerRequests": null,
+        "createdAt": "2026-11-30T03:39:11.296Z"
+      },
+      {
+        "modelRequested": "gpt-6.1-terra",
+        "modelApplied": "UNVERIFIED",
+        "operation": "nora.generate_reply",
+        "inputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "durationMs": null,
+        "estimatedCostUsd": null,
+        "providerRequests": null,
+        "createdAt": "2026-11-30T03:39:11.297Z"
+      }
+    ]
+  },
+  "stopped": "Confirmation absente ou contrat modifié. Aucun second tour LIVE."
+}

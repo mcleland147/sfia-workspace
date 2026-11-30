@@ -1080,7 +1080,8 @@ export default function ProjectPage() {
           supersedesContractId?: string | null;
         }>;
       };
-      const row = (j.contracts ?? []).find((c) => c.id === contractId);
+      const siblings = j.contracts ?? [];
+      const row = siblings.find((c) => c.id === contractId);
       if (!row) {
         setStatus("Contrat introuvable pour la visionneuse Travail");
         return;
@@ -1105,6 +1106,13 @@ export default function ProjectPage() {
         version: row.version,
         fingerprint: row.fingerprint,
         status: row.status,
+        historical:
+          row.version <
+          Math.max(
+            ...siblings
+              .filter((item) => item.contractKey === row.contractKey)
+              .map((item) => item.version),
+          ),
         qualificationRef: row.qualificationRef,
         title: row.body.title,
         engagements: row.body.engagements,
@@ -1126,7 +1134,7 @@ export default function ProjectPage() {
   }
 
   async function prepareTravailD6() {
-    if (!contractViewer || contractViewer.status !== "READY") return;
+    if (!contractViewer || contractViewer.status !== "READY" || contractViewer.historical) return;
     setTravailD6Busy(true);
     setStatus("");
     try {
@@ -3783,7 +3791,7 @@ export default function ProjectPage() {
                   selectSurface("execution");
                 }}
                 onRequestExecute={
-                  contractViewer.status === "READY"
+                  contractViewer.status === "READY" && !contractViewer.historical
                     ? () => void prepareTravailD6()
                     : undefined
                 }
@@ -4108,26 +4116,31 @@ export default function ProjectPage() {
         />
         {travailD6AttemptId && contractViewer ? (
           <D6ConfirmLaunch
-            contractKey={contractViewer.contractKey}
-            version={contractViewer.version}
-            fingerprint={contractViewer.fingerprint}
-            qualificationRef={contractViewer.qualificationRef}
-            title={contractViewer.title}
-            expectedResult={contractViewer.engagements.expectedResult}
-            simulated
             busy={travailD6Busy}
             onYes={() => void confirmTravailD6Yes()}
             onNo={() => void confirmTravailD6No()}
             onCancel={() => {
               const attemptId = travailD6AttemptId;
-              setTravailD6AttemptId(null);
-              setStatus("La consultation est fermée. Aucune décision n'a été enregistrée.");
-              if (attemptId) {
-                void fetch(
+              if (!attemptId) {
+                setStatus("La consultation est fermée. Aucune décision n'a été enregistrée.");
+                return;
+              }
+              void (async () => {
+                const response = await fetch(
                   `/api/projects/${params.projectId}/realization/attempts/${attemptId}/release`,
                   { method: "POST" },
                 );
-              }
+                if (!response.ok) {
+                  const body = (await response.json().catch(() => ({}))) as {
+                    message?: string;
+                    error?: string;
+                  };
+                  setStatus(pilotRealizationMessage(body.message ?? body.error));
+                  return;
+                }
+                setTravailD6AttemptId(null);
+                setStatus("La consultation est fermée. Aucune décision n'a été enregistrée.");
+              })();
             }}
           />
         ) : null}

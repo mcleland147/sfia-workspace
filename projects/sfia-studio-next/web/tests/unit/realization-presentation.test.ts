@@ -3,6 +3,7 @@ import {
   attemptStatusLabel,
   contractStatusLabel,
   pilotRealizationMessage,
+  presentPilotProse,
 } from "@/components/figma/realization-presentation";
 
 describe("realization presentation", () => {
@@ -20,5 +21,21 @@ describe("realization presentation", () => {
     );
     expect(message).toContain("réexaminé");
     expect(message).not.toMatch(/D6|SDK|dispatch|fingerprint/);
+  });
+
+  it("does not return an unknown technical message as the main sentence", () => {
+    const message = pilotRealizationMessage("cursor_agent_timeout_efx_unknown");
+    expect(message).not.toContain("efx_unknown");
+    expect(message).toContain("détails de diagnostic");
+  });
+
+  it("translates known limitation fragments without dropping the sentence", () => {
+    const shown = presentPilotProse("STOP demandé. claim fence invalid. Pas de rollback automatique des effets Cursor.");
+    expect(shown).not.toMatch(/claim fence invalid/i);
+    expect(shown).toContain("réalisation autorisée");
+    expect(shown).toContain("ne seront pas automatiquement annulées");
+    expect(presentPilotProse("D4:document:doc_1/revision:drev_2")).toBe(
+      "Document de référence — titre indisponible",
+    );
   });
 });

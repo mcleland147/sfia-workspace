@@ -81,7 +81,27 @@ export function pilotRealizationMessage(raw: string | null | undefined): string 
   if (/D\d|SDK|dispatch|fingerprint|correlationKey|PAYLOAD|READY/i.test(text)) {
     return "Cette action n'a pas pu être menée. Consultez le contrat, puis recommencez si vous souhaitez décider.";
   }
-  return text;
+  return "Cette action n'a pas pu être menée. Le motif exact reste dans les détails de diagnostic.";
+}
+
+/** Known technical fragments the Pilot must still be able to understand. */
+export function presentPilotProse(raw: string | null | undefined): string {
+  const text = (raw ?? "").trim();
+  if (!text) return "";
+  return text
+    .replace(
+      /claim fence invalid/gi,
+      "Studio ne peut plus garantir que cette action correspond à la réalisation autorisée. La réalisation doit être arrêtée.",
+    )
+    .replace(
+      /\bAMBIGUOUS\b/g,
+      "L'état de la réalisation ne peut pas encore être confirmé. Une vérification est nécessaire.",
+    )
+    .replace(
+      /pas de rollback automatique[^.]*/gi,
+      "Les modifications réalisées ne seront pas automatiquement annulées",
+    )
+    .replace(/D4:document:\S+/g, "Document de référence — titre indisponible");
 }
 
 export function attemptActivityLabel(

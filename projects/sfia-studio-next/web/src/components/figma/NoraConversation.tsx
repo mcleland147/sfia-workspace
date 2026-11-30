@@ -330,6 +330,7 @@ export function NoraConversation(props: {
                           className="fig-nora-ref-link"
                           data-testid="nora-ref-link"
                           data-ref-kind={r.kind}
+                          data-ref-id={r.resourceId ?? ""}
                           onClick={() => props.onReference?.(r)}
                         >
                           Consulter · {r.label}
