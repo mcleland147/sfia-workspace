@@ -670,7 +670,7 @@ Les 99 exigences ML5 ne sont pas requalifiées. T-07 et T-08 ne deviennent pas u
 |---|---|---|---|---|---|
 | C4-01 à C4-04 | TENU | `restitution-format`, `sdkOriginalReport` | JSON v1, prose refusée, empreinte, secret non exposé | Le SDK LIVE n'a pas produit de JSON natif. | C5 |
 | C4-05 à C4-08 | TENU | `collectTripleRestitution`, lectures D9 | handoff au commit, productions au workSha, dépôt non autorisé refusé | Comparaison sans hunks. Run scripté non restauré après perte du processus. | C5 |
-| C4-09 à C4-13 | TENU | états indépendants, claim et fusion verrouillée | partiel, reprise, owner expiré, REAL refusé | Pas de nouvelle table. Unicité du handoff conservée. | — |
+| C4-09 à C4-13 | TENU | états indépendants, claim et fusion verrouillée | partiel, reprise, deux collectes, owner expiré, révocation, REAL refusé | Pas de nouvelle table. Unicité du handoff conservée. | — |
 | C4-14 | TENU | fin observée appelle la collecte seule | aucune qualification après dispatch C4 | Le pipeline D8 historique reste explicite. | Lot 3 |
 | C4-15 | PARTIEL | trois lignes sur la surface existante | libellés et rapport original | Comparaison graphique en RECETTE. | RECETTE |
 | C4-16 | TENU | chaîne SCRIPTED C1–C4 | Oui, transmission, fin, trois objets | Préconditions C3 et C5 inchangées. Pas de GO C5. | C5 |

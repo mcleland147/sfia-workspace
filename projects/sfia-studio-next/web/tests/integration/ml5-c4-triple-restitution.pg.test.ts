@@ -35,7 +35,10 @@ import {
   completeGitHubAuthorization,
   startGitHubAuthorization,
 } from "@/domains/integrations/authorization-service";
-import { attachRepositoryToProject } from "@/domains/integrations/project-link-service";
+import {
+  attachRepositoryToProject,
+  detachProjectLink,
+} from "@/domains/integrations/project-link-service";
 import { listGitRefs } from "@/domains/integrations/resource-service";
 import {
   getScriptedMutationCounts,
@@ -61,7 +64,7 @@ async function attachedProject() {
     studioSessionId: sessionId,
   });
   const repo = status.repositories[0]!;
-  await attachRepositoryToProject(seeded.pilotId, seeded.projectId, repo.id);
+  const attached = await attachRepositoryToProject(seeded.pilotId, seeded.projectId, repo.id);
   const listed = await listGitRefs({
     pilotId: seeded.pilotId,
     projectId: seeded.projectId,
@@ -70,7 +73,7 @@ async function attachedProject() {
   });
   const base = listed.refs.find((ref) => ref.name === (repo.defaultBranch ?? "main"));
   if (!base?.sha) throw new Error("scripted base missing");
-  return { seeded, repo, baseSha: base.sha.toLowerCase() };
+  return { seeded, repo, baseSha: base.sha.toLowerCase(), linkId: attached.linkId };
 }
 
 async function readyContract(attached: Awaited<ReturnType<typeof attachedProject>>) {
@@ -131,6 +134,54 @@ async function readyContract(attached: Awaited<ReturnType<typeof attachedProject
     confirmed: true,
   });
   return { seeded, contract, attemptId: prepared.attemptId };
+}
+
+async function dispatchedNominal(attached: Awaited<ReturnType<typeof attachedProject>>) {
+  const ready = await readyContract(attached);
+  const workSha = scriptedPutTree(ready.seeded.pilotId, attached.repo.fullName, "qualif/c4", {
+    "docs/note.md": "note scripted",
+  });
+  const handoffSha = scriptedPutTree(ready.seeded.pilotId, attached.repo.fullName, "qualif/c4", {
+    "docs/handoff.md": handoffMarkdown(),
+    "docs/manifest.json": JSON.stringify({
+      format: "sfia.cursor.collection-manifest",
+      version: "v1",
+      entries: [],
+    }),
+  });
+  __setScriptedResultFactoryForTests(({ attemptId, runId }) =>
+    JSON.stringify({
+      format: "sfia.cursor.sdk-report",
+      version: "v1",
+      projectId: ready.seeded.projectId,
+      interventionId: ready.contract.interventionId,
+      contractId: ready.contract.id,
+      contractVersion: ready.contract.version,
+      contractFingerprint: ready.contract.fingerprint,
+      attemptId,
+      summary: "Note publiée.",
+      done: ["docs/note.md"],
+      notDone: [],
+      declaredVerdict: "terminé",
+      expectedResult: "note",
+      testsRun: [],
+      testsFailed: [],
+      testsNotRun: [],
+      blockers: [],
+      reserves: [],
+      limits: [],
+      repository: attached.repo.fullName,
+      branchUsed: "qualif/c4",
+      workSha,
+      handoffCommitSha: handoffSha,
+      handoffPath: "docs/handoff.md",
+      manifestPath: "docs/manifest.json",
+      absences: [],
+      sdkRunId: runId,
+      baseSha: attached.baseSha,
+    }),
+  );
+  return { ready, workSha, handoffSha };
 }
 
 describe("C4 triple restitution", () => {
@@ -403,5 +454,87 @@ describe("C4 triple restitution", () => {
     process.env.STUDIO_GITHUB_PROVIDER = "scripted";
     expect(blocked.reason).toBe("CURSOR_OR_GITHUB_REAL_FORBIDDEN");
     expect(blocked.dispatchCalls).toBe(0);
+  });
+
+  it("keeps the acquired report when two collections overlap", async () => {
+    const attached = await attachedProject();
+    const { ready } = await dispatchedNominal(attached);
+    await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    let release!: () => void;
+    let entered!: () => void;
+    const enteredGate = new Promise<void>((resolve) => {
+      entered = resolve;
+    });
+    const releaseGate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    tripleRestitutionTestHooks.beforeGitRead = () => {
+      entered();
+      return releaseGate;
+    };
+    const first = collectTripleRestitution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    await enteredGate;
+    const second = await collectTripleRestitution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    release();
+    const winner = await first;
+    expect(winner.ran).toBe(true);
+    expect(winner.dispatchCalls).toBe(0);
+    expect(second.reason).toBe("COLLECTION_CLAIM_HELD");
+    expect(second.dispatchCalls).toBe(0);
+    expect(second.noraCalled).toBe(false);
+    const live = JSON.parse(
+      (await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1))[0]!
+        .resultJson,
+    ) as CursorLiveProjection;
+    expect(live.sdkOriginalReport?.originalText).toContain(ready.attemptId);
+    expect(live.tripleRestitution?.handoff.availability).toBe("accessible");
+    const handoffs = await db
+      .select()
+      .from(realizationHandoffs)
+      .where(eq(realizationHandoffs.attemptId, ready.attemptId));
+    expect(handoffs).toHaveLength(1);
+    const quals = await db
+      .select()
+      .from(realizationQualifications)
+      .where(eq(realizationQualifications.attemptId, ready.attemptId));
+    expect(quals).toHaveLength(0);
+  });
+
+  it("keeps the SDK report when the repository is detached during collection", async () => {
+    const attached = await attachedProject();
+    const { ready } = await dispatchedNominal(attached);
+    tripleRestitutionTestHooks.beforeGitRead = async () => {
+      await detachProjectLink(ready.seeded.pilotId, ready.seeded.projectId, attached.linkId);
+    };
+    const dispatched = await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    expect(dispatched.status).toBe("COMPLETED");
+    const live = JSON.parse(
+      (await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1))[0]!
+        .resultJson,
+    ) as CursorLiveProjection;
+    expect(live.sdkOriginalReport?.originalText).toContain(ready.attemptId);
+    expect(live.tripleRestitution?.handoff.availability).toBe("inaccessible");
+    expect(live.tripleRestitution?.handoffMarkdown ?? null).toBeNull();
+    const quals = await db
+      .select()
+      .from(realizationQualifications)
+      .where(eq(realizationQualifications.attemptId, ready.attemptId));
+    expect(quals).toHaveLength(0);
   });
 });
