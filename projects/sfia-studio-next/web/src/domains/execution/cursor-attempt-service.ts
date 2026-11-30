@@ -19,7 +19,7 @@ import { isClaimActive, readClaim } from "./claim-lease";
 import { continuityTestHooks } from "./realization-continuity";
 import { mergeAttemptProjection, type AttemptObservation } from "./attempt-observation";
 import { restrictIncomingContent } from "./handoff-integrity";
-import { HANDOFF_MAX_BYTES, MANIFEST_MAX_BYTES, PRODUCTION_MAX_BYTES, SDK_REPORT_MAX_BYTES } from "./restitution-format";
+import { HANDOFF_MAX_BYTES, MANIFEST_MAX_BYTES, PRODUCTION_MAX_BYTES, SDK_REPORT_MAX_BYTES, canonicalGitHubRepository } from "./restitution-format";
 import { sdkOriginalFromAdapterText } from "./triple-restitution";
 import { instructionFingerprint, transmissionFingerprint } from "./technical-contract-fingerprint";
 import { projectCursorTransmission, projectIntegralContract, technicalContractFromRow } from "./technical-contract";
@@ -2429,22 +2429,25 @@ async function presentLiveForConsultation(
     manifestText:
       guardedManifest && !guardedManifest.restricted && !guardedManifest.tooLarge ? guardedManifest.text : null,
   };
-  const repository = visibleTriple.handoff.repository ?? visibleTriple.productions.repository ?? null;
+  const declared = visibleTriple.handoff.repository ?? visibleTriple.productions.repository ?? null;
+  const canonical = canonicalGitHubRepository(declared);
+  const repository = canonical.canonical;
   const { listProjectGitSources, readGitFile } = await import("@/domains/integrations/resource-service");
   const sources = repository ? await listProjectGitSources(pilotId, projectId) : [];
   const source = sources.find((item) => item.fullName === repository);
   if (!source) {
+    const currentAccess = !declared ? "not_collected" as const : !repository ? "unidentified" as const : "inaccessible" as const;
     return {
       ...base,
       tripleRestitution: {
         ...visibleTriple,
         handoffMarkdown: null,
         manifestText: null,
-        handoff: { ...triple.handoff, currentAccess: "inaccessible" },
-        productions: { ...triple.productions, currentAccess: "inaccessible" },
+        handoff: { ...triple.handoff, currentAccess },
+        productions: { ...triple.productions, currentAccess },
         productionRefs: (visibleTriple.productionRefs ?? []).map((item) => ({
           ...item,
-          currentAccess: "inaccessible" as const,
+          currentAccess,
           content: null,
         })),
       },

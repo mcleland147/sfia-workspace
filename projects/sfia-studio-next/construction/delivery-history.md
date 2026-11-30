@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-11-30-ML5-C5-RESTITUTION-RECOVERY
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — interprétation et collecte des restitutions déjà publiées
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `5860d622a68cfac142a57fb80a5bc4d7727c8c30`
+- **commit**: `fix(next): collect an already published realization` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. GitHub REAL en lecture. Aucun nouvel engagement SDK. RECETTE inchangée.
+- **scope**: le rapport original reste immuable. Une interprétation accepte le JSON v1 natif, le Markdown à un seul bloc, les variantes `schema`/`version`, les listes structurées et l'URL GitHub du dépôt autorisé. Le manifeste est lu au SHA de travail, puis au commit du handoff seulement s'il y est absent. La collecte ne crée ni agent ni envoi.
+- **reserves**: `commitProviderCall` sur la reprise pré-effet n'a pas retrouvé sa barrière transactionnelle. Cette dette reste à solder avant l'acceptation du lot 2. La convergence UX/UI est un cycle distinct. Le lot 2 n'est pas clos.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-11-30-ML5-C5-PRE-EFFECT-RECOVERY
 
 - **date_local**: 2026-11-30 (Europe/Paris)

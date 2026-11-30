@@ -1684,3 +1684,11 @@ Le chemin armé qualifie la phase atteinte. `AuthenticationError` ou `Configurat
 `/reconcile` qualifie la tentative historique seulement par le magasin local existant et vide, corrélé aux deux limites déjà persistées. Aucune phase SDK n'est inventée. La lecture du magasin est en lecture seule. Un échec de lecture n'est pas une preuve de non-effet.
 
 L'arbitrage Morris du 30 novembre 2026 maintient le risque de périmètre des credentials GitHub comme réserve acceptée pour cette qualification bornée. Les critères historiques qui exigeaient un confinement général avant tout effet ne sont plus un STOP de ce cycle. Ils ne deviennent pas une preuve de confinement.
+
+## 18.14.21. Collecte tardive sans nouvel engagement
+
+`validateSdkReportText` sépare l'original, l'extraction d'un seul objet et la normalisation. `collectTripleRestitution` réinterprète un `parseStatus` historique `not_json` sans réécrire `sdkOriginalReport`. Il ne suit une référence partielle que si l'identité et le dépôt concordent. Une identité contradictoire ou un dépôt refusé arrête la collecte.
+
+La lecture du manifeste commence au `workSha`. Le repli vers `handoffCommitSha` ne s'applique qu'à une absence sur ce commit. Les empreintes portent sur les octets lus. La collecte n'appelle ni `Agent.create` ni `Agent.send`.
+
+Réserve distincte, non soldée : sur le chemin de reprise pré-effet, `commitProviderCall` retourne `call` avant le contrôle transactionnel de STOP et sans barrière de génération de claim. Elle doit être traitée avant l'acceptation du lot 2. Ce correctif de collecte ne rouvre pas le dispatch.

@@ -283,3 +283,13 @@ La persistance du contrat avant l'appel est désormais un fait `STUDIO`, quel qu
 
 Morris a déjà accepté le périmètre GitHub du compte machine pour cette qualification bornée. Ce constat ne le requalifie pas et n'ajoute pas de confinement.
 
+## Restitution d'une réalisation déjà terminée — 30 novembre 2026
+
+Le texte SDK original, son empreinte et son `parseStatus` historique restent. Une nouvelle collecte relit ce texte sans appeler le SDK. Elle accepte un JSON `sfia.cursor.sdk-report` v1, ou un Markdown qui contient un seul objet de ce rapport. `schema` avec la version numérique `1` est une variante normalisée, pas une conformité native. Deux objets différents sont refusés. Les listes reconnues `testsRun`, `testsNotRun`, `blockers` et `absences` conservent leurs champs. Une URL GitHub du dépôt autorisé devient `owner/repo`.
+
+Le manifeste v1 est cherché au `workSha`. S'il est absent de ce commit immuable, il est cherché au `handoffCommitSha`, jamais sur le HEAD de branche. L'entrée du manifeste sans commit n'est pas une production manquante. Une référence native SDK sans chemin n'est pas un fichier Git. L'absence déclarée de `sdkRunId` reste un écart visible ; un identifiant différent reste contradictoire. Le run observé par le SDK sert de corrélation distincte.
+
+Sans dépôt identifié, la consultation dit que la collecte n'est pas faite. Un dépôt reconnu absent des sources courantes reste inaccessible. Un accès retiré n'est annoncé que dans ce dernier cas.
+
+`commitProviderCall` peut encore retourner `call` sur une reprise pré-effet déjà consommée, avant le contrôle transactionnel de STOP et sans nouvelle génération de claim. Cette dette n'est pas rouverte ici. Elle doit être soldée avant l'acceptation du lot 2.
+

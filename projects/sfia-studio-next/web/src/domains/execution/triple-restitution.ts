@@ -24,6 +24,7 @@ import {
   HANDOFF_MAX_BYTES,
   MANIFEST_MAX_BYTES,
   SDK_REPORT_MAX_BYTES,
+  canonicalGitHubRepository,
   handoffHeadingGaps,
   readHandoffIdentity,
   validateManifestText,
@@ -78,15 +79,21 @@ function assessHandoffIdentity(
   if (identity.sdkRunId && expected.runId && identity.sdkRunId !== expected.runId) {
     return { kind: "contradictory", reason: "HANDOFF_SDK_MISMATCH" };
   }
-  if (identity.repository && expected.repository && identity.repository !== expected.repository) {
-    return { kind: "contradictory", reason: "HANDOFF_REPOSITORY_MISMATCH" };
+  if (identity.repository && expected.repository) {
+    const declared = canonicalGitHubRepository(identity.repository);
+    const authorized = canonicalGitHubRepository(expected.repository);
+    if (declared.refused || !declared.canonical || declared.canonical !== authorized.canonical) {
+      return { kind: "contradictory", reason: "HANDOFF_REPOSITORY_MISMATCH" };
+    }
   }
   const missing = ["projectId", "contractId", "contractVersion", "contractFingerprint", "attemptId", "repository"].filter(
     (key) => !identity[key as keyof typeof identity],
   );
   if (expected.interventionId && !identity.interventionId) missing.push("interventionId");
-  if (expected.runId && !identity.sdkRunId) missing.push("sdkRunId");
   if (missing.length > 0) return { kind: "incomplete", reason: "HANDOFF_IDENTITY_INCOMPLETE" };
+  if (expected.runId && !identity.sdkRunId) {
+    return { kind: "coherent", reason: "SDK_RUN_DECLARED_ABSENT" };
+  }
   return { kind: "coherent", reason: null };
 }
 
@@ -187,8 +194,10 @@ function correlate(report: SdkReportV1, expected: {
   if (expected.runId && report.sdkRunId && report.sdkRunId !== expected.runId) {
     return "SDK_IDENTITY_MISMATCH";
   }
-  if (expected.repository && report.repository && report.repository !== expected.repository) {
-    return "REPOSITORY_MISMATCH";
+  if (expected.repository && report.repository) {
+    const declared = canonicalGitHubRepository(report.repository);
+    const authorized = canonicalGitHubRepository(expected.repository);
+    if (declared.refused || declared.canonical !== authorized.canonical) return "REPOSITORY_MISMATCH";
   }
   return null;
 }
@@ -331,21 +340,26 @@ export async function collectTripleRestitution(input: {
     reason: original ? null : "SDK_RESULT_ABSENT",
   });
   let parsed: SdkReportV1 | null = null;
+  let interpretation: TripleRestitution["interpretation"] = null;
   if (!original) sdk = { ...sdk, availability: "not_received" };
-  else if (original.secretRestricted || original.parseStatus === "rejected") {
-    sdk = { ...sdk, availability: "rejected", reason: original.parseErrors[0] ?? "REJECTED" };
-  } else if (original.parseStatus !== "valid" || !original.originalText) {
-    sdk = {
-      ...sdk,
-      availability: "format_incomplete",
-      reason: original.parseErrors[0] ?? original.parseStatus,
-    };
+  else if (original.secretRestricted || original.parseStatus === "too_large" || !original.originalText) {
+    sdk = { ...sdk, availability: "rejected", reason: original.parseErrors[0] ?? original.parseStatus };
   } else {
     const validation = validateSdkReportText(original.originalText);
-    if (!validation.ok) {
-      sdk = { ...sdk, availability: "format_incomplete", reason: validation.errors[0] ?? "INCOMPLETE" };
+    const candidate = validation.ok ? validation.value : validation.partial;
+    const refsUsable = Boolean(
+      candidate?.attemptId &&
+        candidate.repository &&
+        (candidate.handoffCommitSha || candidate.workSha),
+    );
+    if (!candidate || (!validation.ok && (validation.kind !== "incomplete" || !refsUsable))) {
+      sdk = {
+        ...sdk,
+        availability: "format_incomplete",
+        reason: (validation.ok ? null : validation.errors[0]) ?? original.parseStatus,
+      };
     } else {
-      const mismatch = correlate(validation.value, {
+      const mismatch = correlate(candidate, {
         attemptId: row.id,
         projectId: row.projectId,
         contractId: plan.contractId,
@@ -356,7 +370,21 @@ export async function collectTripleRestitution(input: {
         repository: plan.gitScope?.repositoryFullName ?? null,
       });
       if (mismatch) sdk = { ...sdk, availability: "incoherent", reason: mismatch };
-      else parsed = validation.value;
+      else {
+        parsed = candidate;
+        interpretation = {
+          sourceFingerprint: original.contentFingerprint,
+          previousParseStatus: original.parseStatus,
+          conformance: validation.ok ? validation.conformance : "normalized",
+          normalizedFields: validation.ok ? validation.normalizedFields : validation.errors,
+          interpretedAt: new Date().toISOString(),
+        };
+        if (!validation.ok) {
+          sdk = { ...sdk, availability: "format_incomplete", reason: validation.errors[0] ?? "INCOMPLETE" };
+        } else if (validation.conformance === "normalized") {
+          sdk = { ...sdk, availability: "received", reason: `NORMALIZED:${validation.normalizedFields.join(",")}` };
+        }
+      }
     }
   }
 
@@ -483,7 +511,7 @@ export async function collectTripleRestitution(input: {
         manifestAvailability = prior.manifestAvailability ?? "received";
         manifestReason = prior.manifestReason ?? null;
         productionRefs = prior.productionRefs ?? [];
-      } else if (!parsed.manifestPath || !parsed.handoffCommitSha) {
+      } else if (!parsed.manifestPath || (!parsed.workSha && !parsed.handoffCommitSha)) {
         manifestAvailability = "not_received";
         manifestReason = "MANIFEST_REF_ABSENT";
       } else if (manifestPathReason) {
@@ -493,13 +521,29 @@ export async function collectTripleRestitution(input: {
         manifestAvailability = "incoherent";
         manifestReason = "MANIFEST_CIRCULAR_REFERENCE";
       } else {
-        const manifestRead = await readExact({
+        let manifestCommit = parsed.workSha ?? parsed.handoffCommitSha;
+        let manifestRead = await readExact({
           pilotId: input.pilotId,
           projectId: input.projectId,
           repositoryId: source.repositoryId,
-          commitSha: parsed.handoffCommitSha,
+          commitSha: manifestCommit ?? "",
           path: parsed.manifestPath,
         });
+        if (
+          manifestRead.error &&
+          /NOT_FOUND|COMMIT_NOT_FOUND/i.test(manifestRead.error) &&
+          parsed.handoffCommitSha &&
+          parsed.handoffCommitSha !== manifestCommit
+        ) {
+          manifestCommit = parsed.handoffCommitSha;
+          manifestRead = await readExact({
+            pilotId: input.pilotId,
+            projectId: input.projectId,
+            repositoryId: source.repositoryId,
+            commitSha: parsed.handoffCommitSha,
+            path: parsed.manifestPath,
+          });
+        }
         if (manifestRead.error) {
           manifestAvailability = /NOT_FOUND|COMMIT_NOT_FOUND/i.test(manifestRead.error)
             ? "not_observed"
@@ -525,12 +569,30 @@ export async function collectTripleRestitution(input: {
             if (handoffInsert) handoffInsert.manifest = manifest.value;
             productionRefs = [];
             for (const entry of manifest.value.entries) {
-              if (entry.path === parsed.manifestPath && entry.commit === parsed.handoffCommitSha) {
+              if (entry.path === parsed.manifestPath && !entry.commit) {
+                productionRefs.push({
+                  path: entry.path,
+                  commitSha: null,
+                  availability: "received",
+                  reason: "MANIFEST_SELF_REFERENCE_WITHOUT_SHA",
+                });
+                continue;
+              }
+              if (entry.path === parsed.manifestPath && entry.commit === manifestCommit) {
                 productionRefs.push({
                   path: entry.path ?? "",
                   commitSha: entry.commit,
                   availability: "incoherent",
                   reason: "MANIFEST_SELF_REFERENCE",
+                });
+                continue;
+              }
+              if (entry.nativeRef && !entry.commit && !entry.path) {
+                productionRefs.push({
+                  path: entry.nativeRef,
+                  commitSha: null,
+                  availability: "received",
+                  reason: "SDK_NATIVE_REFERENCE",
                 });
                 continue;
               }
@@ -540,15 +602,6 @@ export async function collectTripleRestitution(input: {
                   commitSha: entry.commit,
                   availability: "rejected",
                   reason: "OTHER_REPOSITORY",
-                });
-                continue;
-              }
-              if (entry.nativeRef && !entry.commit) {
-                productionRefs.push({
-                  path: entry.nativeRef,
-                  commitSha: null,
-                  availability: "not_observed",
-                  reason: "EXTERNAL_ARTEFACT_NOT_CONSULTED",
                 });
                 continue;
               }
@@ -659,6 +712,7 @@ export async function collectTripleRestitution(input: {
     manifestReason,
     handoffMarkdown,
     manifestText,
+    interpretation,
     productionRefs,
   };
   const stored = await persistCollectionMerge({
@@ -666,7 +720,6 @@ export async function collectTripleRestitution(input: {
     ownerToken: claim.ownerToken,
     expectedVersion: claim.version,
     patch: {
-      sdkOriginalReport: original,
       restitutionCollectionMode:
         plan.effectProviderMode !== "LIVE"
           ? "C4"

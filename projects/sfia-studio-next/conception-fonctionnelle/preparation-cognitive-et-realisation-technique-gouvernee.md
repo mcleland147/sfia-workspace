@@ -845,3 +845,11 @@ Lorsque Studio établit qu'un refus d'authentification ou de configuration est s
 Un agent créé, un envoi engagé, un accusé perdu ou une erreur non qualifiée restent incertains. Studio observe alors la même tentative et n'envoie rien de nouveau. Un run déjà identifié est suivi, pas recommencé. Un arrêt, une révocation, un contrat obsolète ou une empreinte divergente ferment tout nouvel engagement.
 
 Le fait interne « le contrat intégral est persisté avant l'appel » est un fait Studio. Il ne prouve ni une substitution de test ni une prise en charge Cursor. Les événements déjà enregistrés ne sont pas réécrits.
+
+## 19.18. Consultation d'une réalisation déjà publiée
+
+**Constat de construction du 30 novembre 2026, sur la branche produit.**
+
+Le rapport reçu de Cursor reste consultable tel quel. Studio peut l'interpréter ensuite sans le remplacer. Une variante de format, une liste structurée ou une URL du dépôt autorisé sont des écarts de représentation, pas une conformité native et pas une preuve métier.
+
+Le Review Handoff, la note et le manifeste sont lus aux commits annoncés. Une pièce lisible et autorisée reste consultable même si une autre pièce est incomplète. Trois objets présents ne sont pas présentés comme trois restitutions conformes. Aucune nouvelle réalisation n'est ouverte pour obtenir ces pièces. La revue visuelle du parcours reste un cycle distinct.

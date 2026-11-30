@@ -753,3 +753,6 @@ Morris a accepté, pour la qualification bornée de Chantiers360, que le compte 
 | Cas historique | MÉCANISME BORNÉ | magasin existant et vide, deux limites exigées, événement SUBSTITUTE conservé | La réconciliation du runtime reste à observer |
 | Provenance interne | DETERMINISTIC PROVEN | persistance avant appel en mode `STUDIO` | Les événements déjà persistés ne sont pas réécrits |
 | Confinement général | RÉSERVE ACCEPTÉE | arbitrage Morris v0.15 | Non requalifié, non démontré |
+| Interprétation du rapport réel | DETERMINISTIC PROVEN | JSON natif, Markdown à un objet, variantes, listes, URL, contradictions | La collecte Git réelle est une preuve distincte |
+| Manifeste à deux commits | DETERMINISTIC PROVEN | lecture au `workSha`, repli d'absence seulement | Le HEAD de branche n'est pas une référence |
+| Consultation sans faux retrait | DETERMINISTIC PROVEN | collecte absente distincte d'un accès retiré | La convergence UX reste hors cycle |

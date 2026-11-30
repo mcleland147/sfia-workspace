@@ -96,6 +96,7 @@ type AttemptRow = {
         provenance?: string;
       };
       handoffMarkdown?: string | null;
+      interpretation?: { conformance?: string | null } | null;
       productionRefs?: Array<{
         path: string;
         commitSha: string | null;
@@ -143,6 +144,13 @@ type ContractRow = {
   supersedesContractId?: string | null;
   createdAt?: string;
 };
+
+function restitutionAccessLabel(value: string | null | undefined): string {
+  if (value === "inaccessible") return "accès retiré";
+  if (value === "unidentified") return "dépôt non identifié";
+  if (value === "not_collected") return "collecte non effectuée";
+  return "";
+}
 
 function restitutionAvailabilityLabel(value: string | undefined): string {
   const labels: Record<string, string> = {
@@ -1600,6 +1608,9 @@ export function CursorRealizationSurface(props: {
                       ))}
                       <li data-testid="restitution-sdk">
                         Rapport SDK · {restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.sdk.availability)}
+                        {focusAttempt.live.tripleRestitution?.interpretation?.conformance === "normalized"
+                          ? " · interprété"
+                          : ""}
                         {focusAttempt.live.tripleRestitution?.sdk.reason
                           ? ` · ${focusAttempt.live.tripleRestitution.sdk.reason}`
                           : ""}
@@ -1615,8 +1626,8 @@ export function CursorRealizationSurface(props: {
                       </li>
                       <li data-testid="restitution-productions">
                         Productions Git · {restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.productions.availability)}
-                        {focusAttempt.live.tripleRestitution?.productions.currentAccess === "inaccessible"
-                          ? " · accès retiré"
+                        {restitutionAccessLabel(focusAttempt.live.tripleRestitution?.productions.currentAccess)
+                          ? ` · ${restitutionAccessLabel(focusAttempt.live.tripleRestitution?.productions.currentAccess)}`
                           : ""}
                         {focusAttempt.live.tripleRestitution?.productions.commitSha
                           ? ` · ${focusAttempt.live.tripleRestitution.productions.commitSha.slice(0, 12)}`
@@ -1628,7 +1639,9 @@ export function CursorRealizationSurface(props: {
                           {(focusAttempt.live.tripleRestitution?.productionRefs ?? []).map((item) => (
                             <li key={`${item.commitSha ?? "none"}:${item.path}`}>
                               {item.path} · {restitutionAvailabilityLabel(item.availability)}
-                              {item.currentAccess === "inaccessible" ? " · accès retiré" : ""}
+                              {restitutionAccessLabel(item.currentAccess)
+                                ? ` · ${restitutionAccessLabel(item.currentAccess)}`
+                                : ""}
                               {item.reason ? ` · ${item.reason}` : ""}
                               {item.content ? <pre>{item.content}</pre> : null}
                             </li>

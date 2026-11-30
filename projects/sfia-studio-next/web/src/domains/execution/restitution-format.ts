@@ -175,9 +175,11 @@ export type ManifestV1 = {
   entries: ManifestEntryV1[];
 };
 
+export type FormatConformance = "native" | "normalized";
+
 export type FormatValidation<T> =
-  | { ok: true; value: T }
-  | { ok: false; kind: FormatIssueKind; errors: string[] };
+  | { ok: true; value: T; conformance: FormatConformance; normalizedFields: string[] }
+  | { ok: false; kind: FormatIssueKind; errors: string[]; partial: T | null };
 
 const SHA40 = /^[0-9a-f]{40}$/i;
 
@@ -192,9 +194,137 @@ function presentNullable(record: Record<string, unknown>, key: string): string |
   return typeof record[key] === "string" ? record[key] : undefined;
 }
 
-function stringList(value: unknown): string[] | undefined {
-  if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) return undefined;
-  return value;
+const STRUCTURED_LIST_FIELDS: Record<string, string[]> = {
+  testsRun: ["name", "result", "detail"],
+  testsNotRun: ["name", "reason"],
+  blockers: ["issue", "resolution"],
+  absences: ["item", "reason"],
+};
+
+function scalarText(value: unknown): string | null {
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  return null;
+}
+
+function structuredItem(value: unknown, fields: string[]): string | undefined {
+  if (typeof value === "string") return value;
+  const record = asRecord(value);
+  if (!record) return undefined;
+  const parts: string[] = [];
+  for (const field of fields) {
+    if (!Object.prototype.hasOwnProperty.call(record, field)) continue;
+    const text = scalarText(record[field]);
+    if (text === null) return undefined;
+    parts.push(`${field}=${text}`);
+  }
+  const extras = Object.keys(record).filter((key) => !fields.includes(key));
+  if (extras.length > 0 || parts.length === 0) return undefined;
+  return parts.join("; ");
+}
+
+function stringList(value: unknown, key: string): { values: string[]; normalized: boolean } | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const fields = STRUCTURED_LIST_FIELDS[key];
+  const values: string[] = [];
+  let normalized = false;
+  for (const item of value) {
+    if (typeof item === "string") {
+      values.push(item);
+      continue;
+    }
+    if (!fields) return undefined;
+    const text = structuredItem(item, fields);
+    if (!text) return undefined;
+    normalized = true;
+    values.push(text);
+  }
+  return { values, normalized };
+}
+
+const GITHUB_REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+
+/** Recognized GitHub identities only. Another host or an extra path is refused. */
+export function canonicalGitHubRepository(value: string | null | undefined): {
+  canonical: string | null;
+  normalized: boolean;
+  refused: boolean;
+} {
+  if (value == null || value.trim() === "") return { canonical: null, normalized: false, refused: false };
+  const trimmed = value.trim().replace(/^`+|`+$/g, "");
+  if (GITHUB_REPO.test(trimmed)) return { canonical: trimmed, normalized: false, refused: false };
+  const https = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?\/?$/.exec(trimmed);
+  if (https) return { canonical: `${https[1]}/${https[2]}`, normalized: true, refused: false };
+  const ssh = /^git@github\.com:([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?$/.exec(trimmed);
+  if (ssh) return { canonical: `${ssh[1]}/${ssh[2]}`, normalized: true, refused: false };
+  return { canonical: null, normalized: false, refused: true };
+}
+
+function reportDiscriminant(record: Record<string, unknown>, accepted: string): {
+  ok: boolean;
+  native: boolean;
+  errors: string[];
+} {
+  const format = record.format;
+  const schema = record.schema;
+  const formatOk = format === undefined || format === accepted;
+  const schemaOk = schema === undefined || schema === accepted;
+  if (typeof format === "string" && typeof schema === "string" && format !== schema) {
+    return { ok: false, native: false, errors: ["CONTRADICTORY_DISCRIMINANT"] };
+  }
+  if (!formatOk || !schemaOk || (format === undefined && schema === undefined)) {
+    return { ok: false, native: false, errors: ["SDK_REPORT_FORMAT_REJECTED"] };
+  }
+  const version = record.version;
+  if (version !== "v1" && version !== 1 && version !== "1") {
+    return { ok: false, native: false, errors: ["SDK_REPORT_VERSION_REJECTED"] };
+  }
+  return { ok: true, native: format === accepted && schema === undefined && version === "v1", errors: [] };
+}
+
+function fencedJsonObjects(text: string): { objects: unknown[]; malformed: number } {
+  const objects: unknown[] = [];
+  let malformed = 0;
+  const pattern = /```(?:json)?\s*\n([\s\S]*?)```/g;
+  for (const match of text.matchAll(pattern)) {
+    try {
+      objects.push(JSON.parse(match[1] ?? ""));
+    } catch {
+      malformed += 1;
+    }
+  }
+  return { objects, malformed };
+}
+
+function isReportRecord(value: unknown): value is Record<string, unknown> {
+  const record = asRecord(value);
+  if (!record) return false;
+  return record.format === "sfia.cursor.sdk-report" || record.schema === "sfia.cursor.sdk-report";
+}
+
+function extractReportRecord(text: string): { record: Record<string, unknown> | null; kind: FormatIssueKind; errors: string[] } {
+  const trimmed = text.trim();
+  if (trimmed.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      const record = asRecord(parsed);
+      if (!record) return { record: null, kind: "not_object", errors: ["SDK_REPORT_NOT_OBJECT"] };
+      return { record, kind: "incomplete", errors: [] };
+    } catch {
+      return { record: null, kind: "not_json", errors: ["SDK_REPORT_NOT_JSON"] };
+    }
+  }
+  const fenced = fencedJsonObjects(text);
+  const reports = fenced.objects.filter(isReportRecord);
+  if (reports.length > 1) {
+    const serialized = reports.map((item) => JSON.stringify(item));
+    if (new Set(serialized).size > 1) {
+      return { record: null, kind: "rejected", errors: ["AMBIGUOUS_SDK_REPORT"] };
+    }
+  }
+  if (reports.length === 1) return { record: reports[0] ?? null, kind: "incomplete", errors: [] };
+  if (fenced.malformed > 0) return { record: null, kind: "not_json", errors: ["SDK_REPORT_NOT_JSON"] };
+  return { record: null, kind: "not_json", errors: ["SDK_REPORT_NOT_JSON"] };
 }
 
 function utf8Size(text: string): number {
@@ -203,19 +333,17 @@ function utf8Size(text: string): number {
 
 export function validateSdkReportText(text: string): FormatValidation<SdkReportV1> {
   if (utf8Size(text) > SDK_REPORT_MAX_BYTES) {
-    return { ok: false, kind: "too_large", errors: ["SDK_REPORT_TOO_LARGE"] };
+    return { ok: false, kind: "too_large", errors: ["SDK_REPORT_TOO_LARGE"], partial: null };
   }
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(text);
-  } catch {
-    return { ok: false, kind: "not_json", errors: ["SDK_REPORT_NOT_JSON"] };
+  const extracted = extractReportRecord(text);
+  if (!extracted.record) return { ok: false, kind: extracted.kind, errors: extracted.errors, partial: null };
+  const record = extracted.record;
+  const discriminant = reportDiscriminant(record, "sfia.cursor.sdk-report");
+  if (!discriminant.ok) {
+    return { ok: false, kind: "rejected", errors: discriminant.errors, partial: null };
   }
-  const record = asRecord(parsed);
-  if (!record) return { ok: false, kind: "not_object", errors: ["SDK_REPORT_NOT_OBJECT"] };
-  if (record.format !== "sfia.cursor.sdk-report" || record.version !== "v1") {
-    return { ok: false, kind: "rejected", errors: ["SDK_REPORT_FORMAT_REJECTED"] };
-  }
+  const normalizedFields: string[] = [];
+  if (!discriminant.native) normalizedFields.push("format");
   const errors: string[] = [];
   const requiredStrings = [
     "projectId",
@@ -235,6 +363,7 @@ export function validateSdkReportText(text: string): FormatValidation<SdkReportV
   if (record.interventionId != null && typeof record.interventionId !== "string") {
     errors.push("INVALID_interventionId");
   }
+  const lists: Record<string, string[]> = {};
   for (const key of [
     "done",
     "notDone",
@@ -246,7 +375,12 @@ export function validateSdkReportText(text: string): FormatValidation<SdkReportV
     "limits",
     "absences",
   ] as const) {
-    if (!stringList(record[key])) errors.push(`INVALID_${key}`);
+    const list = stringList(record[key], key);
+    if (!list) errors.push(`INVALID_${key}`);
+    else {
+      lists[key] = list.values;
+      if (list.normalized) normalizedFields.push(key);
+    }
   }
   for (const key of [
     "repository",
@@ -265,27 +399,67 @@ export function validateSdkReportText(text: string): FormatValidation<SdkReportV
     const value = presentNullable(record, key);
     if (value && !SHA40.test(value)) errors.push(`INVALID_${key}`);
   }
-  if (errors.length > 0) return { ok: false, kind: "incomplete", errors };
-  return { ok: true, value: record as unknown as SdkReportV1 };
+  const repository = canonicalGitHubRepository(presentNullable(record, "repository"));
+  if (repository.refused) errors.push("INVALID_repository");
+  if (repository.normalized) normalizedFields.push("repository");
+  const value: SdkReportV1 = {
+    format: "sfia.cursor.sdk-report",
+    version: "v1",
+    projectId: String(record.projectId ?? ""),
+    interventionId: typeof record.interventionId === "string" ? record.interventionId : null,
+    contractId: String(record.contractId ?? ""),
+    contractVersion: typeof record.contractVersion === "number" ? record.contractVersion : 0,
+    contractFingerprint: String(record.contractFingerprint ?? ""),
+    attemptId: String(record.attemptId ?? ""),
+    summary: String(record.summary ?? ""),
+    done: lists.done ?? [],
+    notDone: lists.notDone ?? [],
+    declaredVerdict: String(record.declaredVerdict ?? ""),
+    expectedResult: String(record.expectedResult ?? ""),
+    testsRun: lists.testsRun ?? [],
+    testsFailed: lists.testsFailed ?? [],
+    testsNotRun: lists.testsNotRun ?? [],
+    blockers: lists.blockers ?? [],
+    reserves: lists.reserves ?? [],
+    limits: lists.limits ?? [],
+    repository: repository.canonical,
+    branchUsed: presentNullable(record, "branchUsed") ?? null,
+    workSha: presentNullable(record, "workSha") ?? null,
+    handoffCommitSha: presentNullable(record, "handoffCommitSha") ?? null,
+    handoffPath: presentNullable(record, "handoffPath") ?? null,
+    manifestPath: presentNullable(record, "manifestPath") ?? null,
+    absences: lists.absences ?? [],
+    sdkRunId: presentNullable(record, "sdkRunId") ?? null,
+    baseRef: presentNullable(record, "baseRef") ?? null,
+    baseSha: presentNullable(record, "baseSha") ?? null,
+  };
+  if (errors.length > 0) return { ok: false, kind: "incomplete", errors, partial: value };
+  return {
+    ok: true,
+    value,
+    conformance: normalizedFields.length > 0 ? "normalized" : "native",
+    normalizedFields,
+  };
 }
 
 export function validateManifestText(text: string): FormatValidation<ManifestV1> {
   if (utf8Size(text) > MANIFEST_MAX_BYTES) {
-    return { ok: false, kind: "too_large", errors: ["MANIFEST_TOO_LARGE"] };
+    return { ok: false, kind: "too_large", errors: ["MANIFEST_TOO_LARGE"], partial: null };
   }
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
   } catch {
-    return { ok: false, kind: "not_json", errors: ["MANIFEST_NOT_JSON"] };
+    return { ok: false, kind: "not_json", errors: ["MANIFEST_NOT_JSON"], partial: null };
   }
   const record = asRecord(parsed);
-  if (!record) return { ok: false, kind: "not_object", errors: ["MANIFEST_NOT_OBJECT"] };
-  if (record.format !== "sfia.cursor.collection-manifest" || record.version !== "v1") {
-    return { ok: false, kind: "rejected", errors: ["MANIFEST_FORMAT_REJECTED"] };
+  if (!record) return { ok: false, kind: "not_object", errors: ["MANIFEST_NOT_OBJECT"], partial: null };
+  const discriminant = reportDiscriminant(record, "sfia.cursor.collection-manifest");
+  if (!discriminant.ok) {
+    return { ok: false, kind: "rejected", errors: ["MANIFEST_FORMAT_REJECTED"], partial: null };
   }
   if (!Array.isArray(record.entries)) {
-    return { ok: false, kind: "incomplete", errors: ["MISSING_entries"] };
+    return { ok: false, kind: "incomplete", errors: ["MISSING_entries"], partial: null };
   }
   const entries: ManifestEntryV1[] = [];
   const errors: string[] = [];
@@ -311,6 +485,8 @@ export function validateManifestText(text: string): FormatValidation<ManifestV1>
     for (const key of nullable) {
       if (presentNullable(entry, key) === undefined) errors.push(`INVALID_${key}_${index}`);
     }
+    const repository = canonicalGitHubRepository(presentNullable(entry, "repository"));
+    if (repository.refused) errors.push(`INVALID_repository_${index}`);
     const commit = presentNullable(entry, "commit");
     const path = presentNullable(entry, "path");
     const nativeRef = presentNullable(entry, "nativeRef");
@@ -322,7 +498,7 @@ export function validateManifestText(text: string): FormatValidation<ManifestV1>
       kind,
       role,
       attemptId,
-      repository: presentNullable(entry, "repository") ?? null,
+      repository: repository.canonical,
       branch: presentNullable(entry, "branch") ?? null,
       commit: commit ?? null,
       path: path ?? null,
@@ -332,10 +508,12 @@ export function validateManifestText(text: string): FormatValidation<ManifestV1>
       absenceReason: presentNullable(entry, "absenceReason") ?? null,
     });
   });
-  if (errors.length > 0) return { ok: false, kind: "incomplete", errors };
+  if (errors.length > 0) return { ok: false, kind: "incomplete", errors, partial: null };
   return {
     ok: true,
     value: { format: "sfia.cursor.collection-manifest", version: "v1", entries },
+    conformance: discriminant.native ? "native" : "normalized",
+    normalizedFields: discriminant.native ? [] : ["format"],
   };
 }
 
@@ -399,19 +577,42 @@ export type HandoffIdentityRead = {
   duplicateKeys: string[];
 };
 
-/** Exact `key: value` lines inside Identification. A repeated key with another value is a duplicate. */
+function declaredAbsence(value: string): boolean {
+  const text = value.replace(/^[`*_\s]+|[`*_\s]+$/g, "").trim();
+  if (!text) return true;
+  return /absent|non fourni|non transmis|non renseign/i.test(text);
+}
+
+function rememberIdentity(
+  found: HandoffIdentity,
+  duplicateKeys: string[],
+  key: keyof HandoffIdentity,
+  raw: string,
+): void {
+  const value = raw.trim().replace(/^`+|`+$/g, "");
+  if (declaredAbsence(value)) return;
+  if (found[key] !== undefined && found[key] !== value) duplicateKeys.push(key);
+  else if (found[key] === undefined) found[key] = value;
+}
+
+/** Exact `key: value` lines or one Identification table. A repeated key with another value is a duplicate. */
 export function readHandoffIdentity(markdown: string): HandoffIdentityRead | null {
   const section = markdown.split(/^## /m).find((part) => part.startsWith("Identification"));
   if (!section) return null;
   const found: HandoffIdentity = {};
   const duplicateKeys: string[] = [];
+  const keys = HANDOFF_IDENTITY_KEYS.join("|");
   for (const line of section.split("\n")) {
-    const match = new RegExp(`^(${HANDOFF_IDENTITY_KEYS.join("|")}): (\\S.*)$`).exec(line.trim());
-    if (!match) continue;
-    const key = match[1] as keyof HandoffIdentity;
-    const value = match[2].trim();
-    if (found[key] !== undefined && found[key] !== value) duplicateKeys.push(key);
-    else if (found[key] === undefined) found[key] = value;
+    const match = new RegExp(`^(${keys}): (\\S.*)$`).exec(line.trim());
+    if (match) {
+      rememberIdentity(found, duplicateKeys, match[1] as keyof HandoffIdentity, match[2] ?? "");
+      continue;
+    }
+    if (!line.trim().startsWith("|")) continue;
+    const cells = line.split("|").map((cell) => cell.trim()).filter((cell) => cell.length > 0);
+    if (cells.length < 2 || /^[-: ]+$/.test(cells[0] ?? "")) continue;
+    if (!new RegExp(`^(${keys})$`).test(cells[0] ?? "")) continue;
+    rememberIdentity(found, duplicateKeys, cells[0] as keyof HandoffIdentity, cells[1] ?? "");
   }
   if (Object.keys(found).length === 0) return null;
   return { identity: found, duplicateKeys };

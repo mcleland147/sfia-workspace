@@ -243,7 +243,7 @@ export type RestitutionObjectState = {
   /** First availability recorded. A later access check does not erase it. */
   historicalAvailability?: RestitutionAvailability | null;
   /** Computed at consultation. Absent on the persisted object. */
-  currentAccess?: "authorized" | "inaccessible" | null;
+  currentAccess?: "authorized" | "inaccessible" | "unidentified" | "not_collected" | null;
 };
 
 export type TripleRestitution = {
@@ -256,13 +256,20 @@ export type TripleRestitution = {
   /** First Git markdown actually read. Not replaced on a later refresh. */
   handoffMarkdown?: string | null;
   manifestText?: string | null;
+  interpretation?: {
+    sourceFingerprint: string;
+    previousParseStatus: string;
+    conformance: "native" | "normalized";
+    normalizedFields: string[];
+    interpretedAt: string;
+  } | null;
   productionRefs?: Array<{
     path: string;
     commitSha: string | null;
     availability: RestitutionAvailability;
     reason?: string | null;
     historicalAvailability?: RestitutionAvailability | null;
-    currentAccess?: "authorized" | "inaccessible" | null;
+    currentAccess?: "authorized" | "inaccessible" | "unidentified" | "not_collected" | null;
     content?: string | null;
   }>;
 };
