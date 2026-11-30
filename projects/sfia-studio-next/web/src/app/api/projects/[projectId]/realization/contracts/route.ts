@@ -8,6 +8,8 @@ import { prepareTechnicalContractFromNora } from "@/domains/execution/nora-contr
 import {
   applyCommonRestitution,
   resolveAuthorizedRestitutionDestination,
+  restitutionAuthorityGap,
+  restitutionBlockedReasons,
 } from "@/domains/execution/restitution-obligations";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 import { requireStudioSession } from "@/domains/identity/session";
@@ -24,17 +26,31 @@ export async function GET(req: Request, ctx: { params: Promise<{ projectId: stri
       projectId,
       contractKey,
     });
-    return NextResponse.json({
-      contracts: items.map((item) => ({
-        ...item,
-        qualificationRef: qualificationInspectionRef({
-          contractId: item.id,
-          version: item.version,
-          fingerprint: item.fingerprint,
-          readiness: item.readiness,
-        }),
-      })),
-    });
+    const contracts = await Promise.all(
+      items.map(async (item) => {
+        const blocked = restitutionBlockedReasons(item.body);
+        const gap = await restitutionAuthorityGap({
+          pilotId: session.pilotId,
+          projectId,
+          body: item.body,
+        });
+        const reason = gap ?? blocked[0] ?? null;
+        return {
+          ...item,
+          qualificationRef: qualificationInspectionRef({
+            contractId: item.id,
+            version: item.version,
+            fingerprint: item.fingerprint,
+            readiness: item.readiness,
+          }),
+          currentApplicability: {
+            applicable: item.status === "READY" && !reason,
+            reason,
+          },
+        };
+      }),
+    );
+    return NextResponse.json({ contracts });
   } catch (e) {
     const mapped = studioErrorResponse(e);
     return NextResponse.json(mapped.body, { status: mapped.status });

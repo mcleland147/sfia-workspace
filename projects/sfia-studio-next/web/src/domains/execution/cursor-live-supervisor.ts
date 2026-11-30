@@ -25,6 +25,8 @@ export type LiveSupervisorHandle = {
 type SupervisorEntry = LiveSupervisorHandle & {
   timer: ReturnType<typeof setInterval> | null;
   runningTick: boolean;
+  consecutiveFailures: number;
+  resumeAtMs: number;
 };
 
 type SupervisorGlobal = {
@@ -33,7 +35,7 @@ type SupervisorGlobal = {
 };
 
 const TICK_MS = 3_000;
-const MAX_TICKS = 800; // ~40 min at 3s
+const MAX_BACKOFF_MS = 30_000;
 
 function store(): Map<string, SupervisorEntry> {
   const g = globalThis as unknown as SupervisorGlobal;
@@ -52,15 +54,18 @@ function parseLive(resultJson: string | null | undefined): CursorLiveProjection 
 }
 
 function isTerminalStatus(status: string, live: CursorLiveProjection): boolean {
-  if (status === "COMPLETED" || status === "FAILED" || status === "AMBIGUOUS") {
-    return true;
-  }
+  if (status === "COMPLETED" || status === "FAILED") return true;
   const t = live.terminalStatus;
   return t === "finished" || t === "error" || t === "cancelled";
 }
 
+function nowMs(): number {
+  return Date.now();
+}
+
 async function tickOnce(entry: SupervisorEntry): Promise<void> {
   if (entry.stopped || entry.runningTick) return;
+  if (nowMs() < entry.resumeAtMs) return;
   entry.runningTick = true;
   entry.ticks += 1;
   try {
@@ -70,21 +75,26 @@ async function tickOnce(entry: SupervisorEntry): Promise<void> {
       projectId: entry.projectId,
       attemptId: entry.attemptId,
     });
-    if (
-      isTerminalStatus(result.status, result.live) ||
-      entry.ticks >= MAX_TICKS
-    ) {
-      stopCursorLiveSupervisor(
-        entry.attemptId,
-        entry.ticks >= MAX_TICKS ? "MAX_TICKS" : "TERMINAL",
-      );
+    entry.consecutiveFailures = 0;
+    entry.resumeAtMs = 0;
+    if (isTerminalStatus(result.status, result.live)) {
+      stopCursorLiveSupervisor(entry.attemptId, "TERMINAL");
     }
-  } catch (e) {
-    // Provider errors: keep supervising; annotate via reconcile path when possible.
-    if (entry.ticks >= MAX_TICKS) {
-      stopCursorLiveSupervisor(entry.attemptId, "MAX_TICKS_AFTER_ERROR");
+  } catch {
+    entry.consecutiveFailures += 1;
+    const delay = Math.min(MAX_BACKOFF_MS, TICK_MS * 2 ** Math.min(entry.consecutiveFailures, 4));
+    entry.resumeAtMs = nowMs() + delay;
+    try {
+      const { noteObservationUnavailable } = await import("./cursor-attempt-service");
+      await noteObservationUnavailable({
+        pilotId: entry.pilotId,
+        projectId: entry.projectId,
+        attemptId: entry.attemptId,
+        reason: "OBSERVATION_UNAVAILABLE",
+      });
+    } catch {
+      /* a gap note must not stop the watch */
     }
-    void e;
   } finally {
     entry.runningTick = false;
   }
@@ -126,6 +136,8 @@ export function ensureCursorLiveSupervisor(input: {
     stopped: false,
     timer: null,
     runningTick: false,
+    consecutiveFailures: 0,
+    resumeAtMs: 0,
   };
   map.set(input.attemptId, entry);
 
@@ -240,13 +252,12 @@ export async function resumeDispatchedLiveSupervisors(): Promise<{
       skipped += 1;
       continue;
     }
-    if (plan.effectProviderMode !== "LIVE") {
+    const live = parseLive(row.resultJson);
+    if (plan.effectProviderMode !== "SCRIPTED") {
       skipped += 1;
       continue;
     }
-    const live = parseLive(row.resultJson);
-    if (!live.runId) {
-      // ACK lost / no handle — leave AMBIGUOUS path to reconcile; do not supervise blindly.
+    if (isTerminalStatus(row.status, live)) {
       skipped += 1;
       continue;
     }
@@ -272,6 +283,8 @@ export async function ensureLiveSupervisorsResumedOnce(): Promise<void> {
   g.__sfiaCursorLiveSupervisorResumeOnce = true;
   try {
     await resumeDispatchedLiveSupervisors();
+    const { resumeAuthorizedAttemptsWithoutEffect } = await import("./cursor-attempt-service");
+    await resumeAuthorizedAttemptsWithoutEffect();
   } catch {
     // Boot resume must not crash request path.
     g.__sfiaCursorLiveSupervisorResumeOnce = false;

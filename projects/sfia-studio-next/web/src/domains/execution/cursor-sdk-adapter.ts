@@ -113,6 +113,14 @@ export async function observeLiveCursorRun(input: {
   workspaceCwd: string;
   waitMs?: number;
 }): Promise<CursorObserveResult> {
+  if (resolveCursorAdapterMode() !== "SCRIPTED") {
+    return {
+      terminalStatus: null,
+      lastActivitySummary: null,
+      resultText: null,
+      limits: ["CURSOR_LIVE_OBSERVATION_FORBIDDEN", "OBSERVE_NO_RESEND"],
+    };
+  }
   const limits: string[] = ["LIVE_SDK", "OBSERVE_NO_RESEND"];
   try {
     const keyResolved = await resolveCursorApiKey();
@@ -499,51 +507,36 @@ export async function stopCursorRun(input: {
 }): Promise<CursorStopResult> {
   const mode = input.mode ?? resolveCursorAdapterMode();
   const stopRequestedAt = new Date().toISOString();
-  if (mode === "SCRIPTED") {
-    const existing = scriptedRuns.get(input.attemptId);
-    if (existing && existing.status === "running") {
-      existing.status = "cancelled";
-    }
-    return {
-      stopRequestedAt,
-      stopObservedAt: new Date().toISOString(),
-      terminalStatus: "cancelled",
-      limits: ["SCRIPTED_MODE", "CANCEL_IS_NOT_ROLLBACK"],
-    };
-  }
-  // LIVE: best-effort cancel via run handle if recoverable; otherwise UNKNOWN.
-  if (!input.runId || !input.agentId) {
+  if (mode !== "SCRIPTED" || resolveCursorAdapterMode() !== "SCRIPTED") {
     return {
       stopRequestedAt,
       stopObservedAt: null,
       terminalStatus: "unknown",
-      limits: ["STOP_REQUESTED_WITHOUT_RUN_HANDLE", "CANCEL_IS_NOT_ROLLBACK"],
+      limits: ["CURSOR_LIVE_STOP_FORBIDDEN", "CANCEL_IS_NOT_ROLLBACK"],
     };
   }
-  try {
-    const keyResolved = await resolveCursorApiKey();
-    const { Agent } = await import("@cursor/sdk");
-    const run = await Agent.getRun(input.runId, {
-      runtime: "local",
-      cwd: input.workspaceCwd,
-      ...(keyResolved.apiKey ? { apiKey: keyResolved.apiKey } : {}),
-    });
-    if (run && typeof run.cancel === "function") {
-      await run.cancel();
-      return {
-        stopRequestedAt,
-        stopObservedAt: new Date().toISOString(),
-        terminalStatus: "cancelled",
-        limits: ["LIVE_CANCEL_OBSERVED", "CANCEL_IS_NOT_ROLLBACK"],
-      };
-    }
-  } catch {
-    // fall through
+  const existing = scriptedRuns.get(input.attemptId);
+  if (existing?.status === "running") {
+    existing.status = "cancelled";
+    return {
+      stopRequestedAt,
+      stopObservedAt: new Date().toISOString(),
+      terminalStatus: "cancelled",
+      limits: ["SCRIPTED_MODE", "CANCEL_IS_NOT_ROLLBACK", "STOP_CONFIRMED_SCRIPTED"],
+    };
+  }
+  if (existing?.status === "finished") {
+    return {
+      stopRequestedAt,
+      stopObservedAt: null,
+      terminalStatus: "finished",
+      limits: ["SCRIPTED_MODE", "NATURAL_END_ALREADY_OBSERVED", "CANCEL_IS_NOT_ROLLBACK"],
+    };
   }
   return {
     stopRequestedAt,
     stopObservedAt: null,
     terminalStatus: "unknown",
-    limits: ["STOP_REQUESTED_OBSERVATION_UNCERTAIN", "CANCEL_IS_NOT_ROLLBACK"],
+    limits: ["SCRIPTED_MODE", "STOP_NOT_CONFIRMED_NO_RUN", "CANCEL_IS_NOT_ROLLBACK"],
   };
 }

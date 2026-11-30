@@ -144,6 +144,18 @@ export type CursorLiveProjection = {
   /** Exact payload handed to the adapter, and its UTF-8 fingerprint. */
   transmissionText?: string | null;
   transmissionFingerprint?: string | null;
+  observations?: Array<{
+    key: string;
+    kind: string;
+    source: "STUDIO" | "SDK" | "CURSOR_DECLARATION";
+    observedAt: string;
+    occurredAt?: string | null;
+    summary: string;
+    mode: "SCRIPTED" | "LIVE";
+  }>;
+  observationState?: "current" | "unavailable" | "suspended" | null;
+  observationFreshAt?: string | null;
+  observationSuspensionReason?: string | null;
   limits?: string[];
   claim?: unknown;
 };

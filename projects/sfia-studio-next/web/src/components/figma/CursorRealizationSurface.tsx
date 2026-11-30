@@ -11,6 +11,7 @@ import { ContractViewer, type ContractViewerModel } from "./ContractViewer";
 import { D6ConfirmLaunch } from "./D6ConfirmLaunch";
 import {
   attemptActivityLabel,
+  attemptSituation,
   attemptStatusLabel,
   attemptTone,
   authorizationOutcome,
@@ -43,6 +44,11 @@ type AttemptRow = {
     runId?: string | null;
     limits?: string[];
     restitutionHandoffId?: string | null;
+    stopRequestedAt?: string | null;
+    stopObservedAt?: string | null;
+    sendRequestedAt?: string | null;
+    observationState?: string | null;
+    observations?: Array<{ key: string; summary: string; source: string }>;
   };
   plan: {
     contractId: string;
@@ -77,6 +83,7 @@ type ContractRow = {
     gitScope?: ContractViewerModel["gitScope"];
   };
   readiness?: { blockedReasons?: string[] } | null;
+  currentApplicability?: { applicable: boolean; reason: string | null } | null;
   supersedesContractId?: string | null;
   createdAt?: string;
 };
@@ -238,29 +245,17 @@ export function CursorRealizationSurface(props: {
     }
   }, [mode, attempts]);
 
-  /** E05 — poll DISPATCHED attempts beyond ACK; reconcile is observational, not a second dispatch. */
+  /** Consultation only. The server supervisor owns observation. */
   useEffect(() => {
-    const dispatched = attempts.filter(
-      (a) => a.status === "DISPATCHED" && !a.live.terminalStatus,
+    const open = attempts.some(
+      (attempt) => attempt.status === "DISPATCHED" || attempt.status === "AUTHORIZED",
     );
-    if (dispatched.length === 0) return;
-    let ticks = 0;
+    if (!open) return;
     const id = window.setInterval(() => {
-      ticks += 1;
       void reload();
-      if (ticks % 5 === 0) {
-        for (const a of dispatched.slice(0, 3)) {
-          void fetch(
-            `/api/projects/${props.projectId}/realization/attempts/${a.attemptId}/reconcile`,
-            { method: "POST" },
-          ).catch(() => {
-            /* observational */
-          });
-        }
-      }
     }, 3000);
     return () => window.clearInterval(id);
-  }, [attempts, props.projectId, reload]);
+  }, [attempts, reload]);
 
   async function reconcileAttempt(attemptId: string) {
     setBusy(true);
@@ -674,6 +669,7 @@ export function CursorRealizationSurface(props: {
     selectedContract.status === "READY" &&
     !selectedIsHistorical &&
     !launchBlock &&
+    selectedContract.currentApplicability?.applicable !== false &&
     !attempts.some(
       (attempt) =>
         attempt.plan.contractId === selectedContract.id &&
@@ -1358,10 +1354,22 @@ export function CursorRealizationSurface(props: {
                     <h4 className="fig-cv-title" style={{ fontSize: 16 }}>
                       Ce qui a été constaté
                     </h4>
-                    <p className="fig-cv-meta">
-                      Une demande d&apos;arrêt ne prouve pas l&apos;arrêt. Une activité observée ne prouve pas la conformité.
+                    <p className="fig-cv-meta" data-testid="attempt-situation">
+                      {attemptSituation({
+                        status: focusAttempt.status,
+                        mode: focusAttempt.plan.effectProviderMode,
+                        stopRequestedAt: focusAttempt.live.stopRequestedAt,
+                        stopObservedAt: focusAttempt.live.stopObservedAt,
+                        terminalStatus: focusAttempt.live.terminalStatus,
+                        runId: focusAttempt.live.runId,
+                        sendRequestedAt: focusAttempt.live.sendRequestedAt,
+                        observationState: focusAttempt.live.observationState,
+                      })}
                     </p>
                     <ul className="fig-exec-live-events">
+                      {(focusAttempt.live.observations ?? []).slice(-6).map((item) => (
+                        <li key={item.key}>{item.summary}</li>
+                      ))}
                       <li>
                         Dernière activité :{" "}
                         {attemptActivityLabel(
@@ -1389,9 +1397,7 @@ export function CursorRealizationSurface(props: {
                   </section>
                 )}
                 <div className="fig-exec-filters" style={{ marginTop: 12 }}>
-                  {focusAttempt.status === "COMPLETED" ||
-                  focusAttempt.status === "FAILED" ||
-                  focusAttempt.status === "AMBIGUOUS" ? (
+                  {focusAttempt.status === "COMPLETED" || focusAttempt.status === "FAILED" ? (
                     <button
                       type="button"
                       className="btn secondary"

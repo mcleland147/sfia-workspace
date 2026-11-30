@@ -6014,3 +6014,14 @@ Cette synchronisation ne modifie ni code ni RECETTE/STABLE, ne clôt pas les ré
 - **Réserve** : réception SDK LIVE non prouvée. Collecte et supervision hors cycle. Comparaison graphique exhaustive reportée à la RECETTE intégrée. Seize diagnostics TypeScript hors périmètre inchangés.
 - **Statut** : SHA et build consignés dans le Review Pack · C3 NON AUTORISÉ · LOT 1 NOT ACCEPTED · LOT 2 IN PROGRESS · NOT ADOPTED
 
+## DELIV-2026-11-30-ML5-C3-SUPERVISION
+
+- **Date** : 2026-11-30
+- **Cycle** : 08 Delivery / Critical · lot 2 · C3
+- **Base** : `c18bb350a18596dbc6764b7dc376f02970b393f2`
+- **Nature** : Studio observe la même tentative sans le navigateur, persiste le payload avant l'envoi, enregistre le STOP avant l'appel, et ne déclare ni fin ni arrêt sans observation. LIVE reste refusé.
+- **Schéma** : 031 inchangé · aucune migration · SDK 1.4.2 inchangé
+- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
+- **Réserve** : observation SDK LIVE non prouvée. Run SCRIPTED non restauré après perte du processus. Collecte C4 et qualification C5 hors cycle. Comparaison graphique reportée à la RECETTE intégrée. Seize diagnostics TypeScript hors périmètre inchangés.
+- **Statut** : SHA et build consignés dans le Review Pack · C4 NON AUTORISÉ · C5 NON AUTORISÉ · LOT 1 NOT ACCEPTED · LOT 2 IN PROGRESS · NOT ADOPTED
+

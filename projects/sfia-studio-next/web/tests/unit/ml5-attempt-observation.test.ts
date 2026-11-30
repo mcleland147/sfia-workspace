@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import {
+  mergeAttemptProjection,
+  supervisorKeepsWatching,
+} from "@/domains/execution/attempt-observation";
+import { stopCursorRun, __resetScriptedCursorRunsForTests } from "@/domains/execution/cursor-sdk-adapter";
+
+describe("attempt observation", () => {
+  it("keeps watching past the historical forty minutes when the run is not terminal", () => {
+    expect(
+      supervisorKeepsWatching({ elapsedMs: 50 * 60 * 1000, realizationTerminal: false }),
+    ).toBe(true);
+    expect(
+      supervisorKeepsWatching({ elapsedMs: 50 * 60 * 1000, realizationTerminal: true }),
+    ).toBe(false);
+  });
+
+  it("does not let a late observation erase the payload or a stop request", () => {
+    const merged = mergeAttemptProjection(
+      {
+        transmissionText: "contrat intégral",
+        transmissionFingerprint: "abc",
+        stopRequestedAt: "2026-11-30T10:00:00.000Z",
+        observations: [
+          {
+            key: "stop-requested:efx",
+            kind: "stop_requested",
+            source: "STUDIO",
+            observedAt: "2026-11-30T10:00:00.000Z",
+            summary: "Arrêt demandé",
+            mode: "SCRIPTED",
+          },
+        ],
+      },
+      {
+        lastActivitySummary: "observation tardive",
+        observations: [
+          {
+            key: "activity:1",
+            kind: "activity",
+            source: "SDK",
+            observedAt: "2026-11-30T10:01:00.000Z",
+            summary: "Run encore ouvert",
+            mode: "SCRIPTED",
+          },
+        ],
+      },
+    );
+    expect(merged.transmissionText).toBe("contrat intégral");
+    expect(merged.transmissionFingerprint).toBe("abc");
+    expect(merged.stopRequestedAt).toBe("2026-11-30T10:00:00.000Z");
+    expect(merged.observations?.map((item) => item.key)).toEqual([
+      "stop-requested:efx",
+      "activity:1",
+    ]);
+  });
+
+  it("does not confirm a stop when no scripted run exists, and refuses LIVE", async () => {
+    const previous = process.env.SFIA_CURSOR_EFFECT_MODE;
+    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
+    __resetScriptedCursorRunsForTests();
+    const absent = await stopCursorRun({
+      attemptId: "efx_absent",
+      agentId: null,
+      runId: null,
+      workspaceCwd: "/tmp",
+      mode: "SCRIPTED",
+    });
+    expect(absent.stopObservedAt).toBeNull();
+    expect(absent.limits).toContain("STOP_NOT_CONFIRMED_NO_RUN");
+    process.env.SFIA_CURSOR_EFFECT_MODE = "LIVE";
+    try {
+      const live = await stopCursorRun({
+        attemptId: "efx_live",
+        agentId: "agent",
+        runId: "run",
+        workspaceCwd: "/tmp",
+        mode: "LIVE",
+      });
+      expect(live.stopObservedAt).toBeNull();
+      expect(live.limits).toContain("CURSOR_LIVE_STOP_FORBIDDEN");
+    } finally {
+      process.env.SFIA_CURSOR_EFFECT_MODE = previous;
+    }
+  });
+});

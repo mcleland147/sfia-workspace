@@ -5,7 +5,7 @@ import { insertHumanDecision } from "@/domains/decisions/service";
 import { StudioError } from "@/lib/http-errors";
 import { newId } from "@/lib/ids";
 import { assertCurrentCursorAuthority } from "./cursor-authority";
-import { claimCursorAttempt, persistCursorOwnedResult } from "./cursor-claim";
+import { claimCursorAttempt, persistCursorOwnedResult, priorSendMayHaveOccurred } from "./cursor-claim";
 import {
   dispatchCursorRun,
   resolveCursorAdapterMode,
@@ -13,6 +13,7 @@ import {
 } from "./cursor-sdk-adapter";
 import { isClaimActive, readClaim } from "./claim-lease";
 import { continuityTestHooks } from "./realization-continuity";
+import { mergeAttemptProjection, type AttemptObservation } from "./attempt-observation";
 import { instructionFingerprint, transmissionFingerprint } from "./technical-contract-fingerprint";
 import { projectCursorTransmission, projectIntegralContract, technicalContractFromRow } from "./technical-contract";
 import { resolveCursorWorkspace } from "./workspace-resolver";
@@ -1094,6 +1095,20 @@ export async function dispatchCursorExecution(input: {
       qualificationRef: plan.qualificationRef ?? null,
     });
     transmissionFp = transmissionFingerprint(transmissionText);
+    const freshLive = parseLive(freshAttempt?.resultJson);
+    await persistCursorOwnedResult({
+      attemptId: row.id,
+      claimToken,
+      resultJson: JSON.stringify(
+        mergeAttemptProjection(freshLive, {
+          transmissionText,
+          transmissionFingerprint: transmissionFp,
+          sendRequestedAt,
+        }),
+      ),
+      status: "DISPATCHED",
+      release: false,
+    });
   } catch (mandateErr) {
     const failLive: CursorLiveProjection = {
       terminalStatus: "error",
@@ -1254,41 +1269,112 @@ export async function requestStopCursorExecution(input: {
   if (!row) throw new StudioError("NOT_FOUND", "Tentative introuvable");
   const live = parseLive(row.resultJson);
   const plan = JSON.parse(row.planJson) as CursorExecutionPlan;
+  if (live.terminalStatus === "finished" || live.terminalStatus === "cancelled") {
+    return {
+      attemptId: row.id,
+      status: row.status,
+      live,
+      limits: [...(live.limits ?? []), "STOP_DOES_NOT_OVERRIDE_OBSERVED_END"],
+      stopRequested: true as const,
+      stopObserved: live.terminalStatus === "cancelled",
+    };
+  }
+  if (live.stopRequestedAt) {
+    return {
+      attemptId: row.id,
+      status: row.status,
+      live,
+      limits: [...(live.limits ?? []), "STOP_ALREADY_REQUESTED"],
+      stopRequested: true as const,
+      stopObserved: Boolean(live.stopObservedAt),
+    };
+  }
+  const requestedAt = new Date().toISOString();
+  const requested: AttemptObservation = {
+    key: `stop-requested:${row.id}`,
+    kind: "stop_requested",
+    source: "STUDIO",
+    observedAt: requestedAt,
+    summary: "Le Pilote a demandé l'arrêt de cette tentative.",
+    mode: plan.effectProviderMode,
+  };
+  await db
+    .update(effectAttempts)
+    .set({
+      resultJson: JSON.stringify(
+        mergeAttemptProjection(live, {
+          stopRequestedAt: requestedAt,
+          observations: [requested],
+        }),
+      ),
+      updatedAt: new Date(),
+    })
+    .where(eq(effectAttempts.id, row.id));
+  const resolvedMode = resolveCursorAdapterMode();
+  if (plan.effectProviderMode !== "SCRIPTED" || resolvedMode !== "SCRIPTED") {
+    return {
+      attemptId: row.id,
+      status: row.status,
+      live: mergeAttemptProjection(live, { stopRequestedAt: requestedAt, observations: [requested] }),
+      limits: ["CURSOR_LIVE_STOP_FORBIDDEN", "STOP_REQUEST_PERSISTED_BEFORE_CALL"],
+      stopRequested: true as const,
+      stopObserved: false,
+    };
+  }
   const stop = await stopCursorRun({
     attemptId: row.id,
     agentId: live.agentId ?? null,
     runId: live.runId ?? null,
     workspaceCwd: plan.workspaceCwd,
-    mode: plan.effectProviderMode,
+    mode: "SCRIPTED",
   });
-  const nextLive: CursorLiveProjection = {
-    ...live,
-    stopRequestedAt: stop.stopRequestedAt,
-    stopObservedAt: stop.stopObservedAt,
-    terminalStatus: stop.stopObservedAt
-      ? stop.terminalStatus ?? live.terminalStatus
-      : live.terminalStatus ?? "unknown",
-    limits: [
-      ...(live.limits ?? []),
-      ...stop.limits,
-      stop.stopObservedAt ? "STOP_OBSERVED" : "STOP_REQUESTED_NOT_CONFIRMED",
-    ],
-  };
-  // STOP requested ≠ STOP observed. If uncertain after possible effect → keep
-  // DISPATCHED/AMBIGUOUS; never invent cancelled without observation.
-  let nextStatus = row.status;
-  if (stop.stopObservedAt && stop.terminalStatus === "cancelled") {
-    nextStatus = "COMPLETED";
-  } else if (
-    !stop.stopObservedAt &&
-    (live.agentId || live.runId || live.sendRequestedAt) &&
-    row.status === "DISPATCHED"
-  ) {
-    nextLive.limits = [
-      ...(nextLive.limits ?? []),
-      "STOP_UNCERTAIN_AFTER_POSSIBLE_EFFECT — conserver DISPATCHED, pas de succès inventé",
-    ];
+  const fresh = (
+    await db.select().from(effectAttempts).where(eq(effectAttempts.id, row.id)).limit(1)
+  )[0];
+  const freshLive = parseLive(fresh?.resultJson);
+  if (freshLive.terminalStatus === "finished") {
+    return {
+      attemptId: row.id,
+      status: fresh?.status ?? row.status,
+      live: freshLive,
+      limits: [...(freshLive.limits ?? []), "NATURAL_END_WINS"],
+      stopRequested: true as const,
+      stopObserved: false,
+    };
   }
+  const confirmed = Boolean(stop.stopObservedAt && stop.terminalStatus === "cancelled");
+  const nextLive = mergeAttemptProjection(freshLive, {
+    stopRequestedAt: freshLive.stopRequestedAt ?? requestedAt,
+    stopObservedAt: confirmed ? stop.stopObservedAt : freshLive.stopObservedAt,
+    terminalStatus: confirmed ? "cancelled" : freshLive.terminalStatus ?? "unknown",
+    limits: [
+      ...(freshLive.limits ?? []),
+      ...stop.limits,
+      confirmed ? "STOP_OBSERVED" : "STOP_REQUESTED_NOT_CONFIRMED",
+    ],
+    observations: confirmed
+      ? [
+          {
+            key: `stop-confirmed:${row.id}`,
+            kind: "stop_confirmed",
+            source: "STUDIO",
+            observedAt: stop.stopObservedAt ?? requestedAt,
+            summary: "L'arrêt est observé dans le mode de qualification. Les effets partiels sont conservés.",
+            mode: "SCRIPTED",
+          },
+        ]
+      : [
+          {
+            key: `stop-unconfirmed:${row.id}`,
+            kind: "stop_unconfirmed",
+            source: "STUDIO",
+            observedAt: requestedAt,
+            summary: "La demande d'arrêt est enregistrée. L'arrêt n'est pas confirmé.",
+            mode: "SCRIPTED",
+          },
+        ],
+  });
+  const nextStatus = confirmed ? "COMPLETED" : fresh?.status ?? row.status;
   await db
     .update(effectAttempts)
     .set({
@@ -1303,7 +1389,7 @@ export async function requestStopCursorExecution(input: {
     live: nextLive,
     limits: nextLive.limits ?? [],
     stopRequested: true as const,
-    stopObserved: Boolean(stop.stopObservedAt),
+    stopObserved: confirmed,
   };
 }
 
@@ -1432,6 +1518,15 @@ export async function reconcileCursorExecution(input: {
     }
   }
 
+  if (row.status === "DISPATCHED" && plan.effectProviderMode !== "SCRIPTED") {
+    return {
+      attemptId: row.id,
+      status: row.status,
+      live,
+      limits: [...limits, "CURSOR_LIVE_OBSERVATION_FORBIDDEN", "OBSERVE_NO_RESEND"],
+    };
+  }
+
   // LIVE: observe existing run — never a second send.
   // "unknown" from a prior failed observe is NOT terminal — re-observe.
   const liveNeedsObserve =
@@ -1558,6 +1653,88 @@ export async function reconcileCursorExecution(input: {
   }
 
   return { attemptId: row.id, status: row.status, live, limits };
+}
+
+export async function noteObservationUnavailable(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+  reason: string;
+}) {
+  const row = (
+    await db
+      .select()
+      .from(effectAttempts)
+      .where(
+        and(
+          eq(effectAttempts.id, input.attemptId),
+          eq(effectAttempts.projectId, input.projectId),
+          eq(effectAttempts.pilotId, input.pilotId),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (!row || row.status === "COMPLETED" || row.status === "FAILED") return;
+  const live = parseLive(row.resultJson);
+  const plan = JSON.parse(row.planJson) as CursorExecutionPlan;
+  const observedAt = new Date().toISOString();
+  const next = mergeAttemptProjection(live, {
+    observationState: "unavailable",
+    observationFreshAt: live.observationFreshAt ?? null,
+    observationSuspensionReason: input.reason,
+    observations: [
+      {
+        key: `gap:${observedAt.slice(0, 16)}`,
+        kind: "observation_gap",
+        source: "STUDIO",
+        observedAt,
+        summary: "L'observation n'a pas abouti. La tentative n'est pas déclarée terminée.",
+        mode: plan.effectProviderMode === "LIVE" ? "LIVE" : "SCRIPTED",
+      },
+    ],
+  });
+  await db
+    .update(effectAttempts)
+    .set({ resultJson: JSON.stringify(next), updatedAt: new Date() })
+    .where(eq(effectAttempts.id, row.id));
+}
+
+export async function resumeAuthorizedAttemptsWithoutEffect(): Promise<{ resumed: number; skipped: number }> {
+  if (resolveCursorAdapterMode() !== "SCRIPTED") return { resumed: 0, skipped: 0 };
+  const rows = await db
+    .select()
+    .from(effectAttempts)
+    .where(and(eq(effectAttempts.status, "AUTHORIZED"), eq(effectAttempts.kind, "CURSOR_EXECUTION")));
+  let resumed = 0;
+  let skipped = 0;
+  for (const row of rows) {
+    if (priorSendMayHaveOccurred(row.resultJson) || !row.decisionId) {
+      skipped += 1;
+      continue;
+    }
+    let plan: CursorExecutionPlan;
+    try {
+      plan = JSON.parse(row.planJson) as CursorExecutionPlan;
+    } catch {
+      skipped += 1;
+      continue;
+    }
+    if (plan.effectProviderMode !== "SCRIPTED") {
+      skipped += 1;
+      continue;
+    }
+    try {
+      await dispatchCursorExecution({
+        pilotId: row.pilotId,
+        projectId: row.projectId,
+        attemptId: row.id,
+      });
+      resumed += 1;
+    } catch {
+      skipped += 1;
+    }
+  }
+  return { resumed, skipped };
 }
 
 export async function getCursorAttempt(input: {

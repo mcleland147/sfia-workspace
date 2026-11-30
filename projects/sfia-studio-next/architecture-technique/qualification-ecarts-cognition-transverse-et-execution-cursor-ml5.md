@@ -1644,3 +1644,7 @@ Le payload est construit après le claim, depuis la ligne fraîche du contrat. `
 `dispatchCursorRun` refuse tout mode autre que SCRIPTED/SCRIPTED avant l'import du SDK. Le SDK 1.4.2 expose `Agent.create`, `Agent.send(message, { idempotencyKey })` et `Agent.resume`. Aucun plafond de taille du message n'est documenté dans le paquet installé. Aucune idempotence réelle n'est déduite du double envoi SCRIPTED. Aucun appel LIVE n'a été effectué.
 
 Le mandat Git de restitution n'est plus nul seulement parce que la branche et le SHA sont absents. Le préflight d'une branche n'est exécuté que lorsqu'une branche est imposée. La comparaison graphique reste une réserve de RECETTE.
+
+## 18.14.13. C3 — observation durable sans second envoi
+
+`cursor-live-supervisor` reste le seul observateur. `MAX_TICKS` n'interrompt plus la surveillance. Le backoff espace les tentatives après une erreur, sans déclarer la réalisation terminée. `mergeAttemptProjection` conserve le payload, l'empreinte, la demande STOP et l'historique lorsqu'une écriture plus tardive arrive. `stopCursorRun` et `observeLiveCursorRun` refusent le mode LIVE avant tout import utile du SDK. Le SDK 1.4.2 expose `Agent.getRun`, `run.status`, `run.cancel` et `run.stream`. Aucun de ces appels n'a été exécuté en LIVE. Un run SCRIPTED tenu en mémoire n'est pas restauré après la perte du processus.

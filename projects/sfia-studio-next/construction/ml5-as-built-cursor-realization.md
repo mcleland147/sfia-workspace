@@ -201,3 +201,13 @@ Le SDK installé est `@cursor/sdk` 1.4.2. `Agent.send` accepte une chaîne et un
 
 La collecte des trois restitutions, la supervision longue et la qualification LIVE restent hors de ce cycle.
 
+## C3 — supervision de la même tentative (2026-11-30)
+
+Le superviseur existant observe sans nouvel envoi. Il ne s'arrête plus au bout de 800 ticks. Une réalisation non terminale reste surveillée. Une erreur d'observation est enregistrée comme indisponibilité, pas comme une fin. Le navigateur consulte l'état. Il ne poste plus `/reconcile` de lui-même. L'action Réconcilier reste explicite.
+
+Le texte transmis et `transmissionFingerprint` sont persistés avant l'appel à l'adaptateur. Une tentative AUTHORIZED SCRIPTED sans effet possible peut être reprise au démarrage, la même tentative, après les contrôles déjà opposables. Une tentative LIVE historique n'est pas contactée.
+
+La demande STOP est écrite avant l'appel. Un second STOP ne rappelle pas le fournisseur. Une fin déjà observée n'est pas écrasée. Sans run SCRIPTED en cours, l'arrêt n'est pas déclaré confirmé. L'appel LIVE d'observation et de STOP est refusé.
+
+Les faits significatifs sont ajoutés à la projection de la tentative, avec une clé de déduplication, une provenance et un horodatage d'observation. Un tick n'est pas une activité métier. La liste des contrats expose l'applicabilité courante du dépôt. Le statut READY historique ne suffit pas.
+

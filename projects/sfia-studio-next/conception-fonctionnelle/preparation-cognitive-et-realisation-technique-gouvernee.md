@@ -797,3 +797,9 @@ Une réalisation Cursor emporte trois obligations de restitution au format v1 : 
 **Constat de construction du 30 novembre 2026, sur la branche produit.** Il n'ouvre pas la branche documentaire.
 
 Le Pilote inspecte le contrat, confirme Oui, et Studio transmet ce contrat. Le texte transmis ajoute seulement l'identité de la tentative, le mode, le workspace et la décision. Ces métadonnées ne changent pas la mission. Le navigateur n'est pas propriétaire du lancement : fermer la page après l'enregistrement du Oui ne crée pas un second envoi et n'annule pas l'autorisation. Un échec de transmission laisse l'autorisation enregistrée et ne présente pas une prise en charge Cursor. Le mode de qualification n'est pas une exécution réelle. Un contrat incomplet ou dont le dépôt n'est plus applicable n'est pas proposé à l'exécution, dans Travail comme dans Exécution. Le serveur reste le contrôle opposable.
+
+## 19.11. Complément C3 — suivre la même tentative
+
+**Constat de construction du 30 novembre 2026, sur la branche produit.**
+
+Le Pilote retrouve la tentative après avoir quitté l'écran. Studio continue d'observer sans le navigateur. L'état affiché distingue l'autorisation, la transmission, la prise en charge, l'indisponibilité de l'observation, l'arrêt demandé et l'arrêt confirmé. Une fin de run n'est pas une conformité. Une demande d'arrêt est enregistrée avant l'appel, et elle n'efface pas les faits déjà acquis. Réconcilier ne renvoie pas le contrat.

@@ -627,3 +627,25 @@ Addendum append-only. Les 99 lignes du registre conservent leur statut publié, 
 | C2-14 | TENU | `contractLaunchBlocked` et contrôle serveur | obligations ou dépôt absents | — | — |
 | C2-15 | TENU | `authorizationOutcome` | états distincts, plus de `simulated: true` | Comparaison graphique reportée. | RECETTE |
 | C2-16 | HORS CYCLE | interfaces existantes conservées | non requalifiées | C3, C4, C5 non autorisés. | GO distinct |
+
+## 13. Addendum — C3, 30 novembre 2026
+
+Addendum append-only. Les 99 lignes conservent leur statut publié. C3 ne déclare pas la conformité ML5. Les réserves du lot 1 restent ouvertes.
+
+| Exigence | Statut | Propriétaire | Preuve | Réserve | Sortie |
+|---|---|---|---|---|---|
+| C3-01 | OBSERVÉ | SDK 1.4.2 | `Agent.getRun`, `run.cancel`, `run.status` | Aucun appel LIVE. | C5 |
+| C3-02 | TENU | `cursor-live-supervisor` | le navigateur ne poste plus reconcile | Le superviseur est en processus. | — |
+| C3-03 | TENU | `supervisorKeepsWatching` | horloge 50 min, pas d'arrêt | Pas d'attente réelle de 40 min. | — |
+| C3-04 | TENU | `mergeAttemptProjection` | déduplication et conservation | Rétention bornée aux 40 derniers faits. | — |
+| C3-05 | TENU | `attemptSituation` | libellés issus des faits | Pas de conformité D8. | C4 |
+| C3-06 | PARTIEL | faits d'observation | pas de regex métier | Pas de catalogue spécialisé de blocages. | C4 si un fait nouveau l'exige |
+| C3-07 | TENU | `requestStopCursorExecution` | persistance avant appel, second STOP sans rappel | Confirmation LIVE non prouvée. | C5 |
+| C3-08 | TENU | merge + claim | observation tardive ne retire pas le STOP | — | — |
+| C3-09 | TENU | reconcile | pas de second envoi, LIVE refusé | Run non identifié reste explicite. | C5 |
+| C3-10 | TENU | persistance avant `dispatchCursorRun` | empreinte durable | Pas de garantie fournisseur exactly-once. | C5 |
+| C3-11 | TENU | `resumeAuthorizedAttemptsWithoutEffect` | même tentative, SCRIPTED seulement | Un run mémoire perdu n'est pas restauré. | C5 |
+| C3-12 | TENU | `currentApplicability` | liste des contrats | — | — |
+| C3-13 | TENU | surface d'exécution | situation et historique | Comparaison graphique reportée. | RECETTE |
+| C3-14 | HORS CYCLE | restitutions existantes | non requalifiées | C4 non autorisé. | GO distinct |
+| C3-15 | TENU | garde LIVE sur observation et STOP | tests de refus | Écriture Cursor, confinement, taille, idempotence réelle. | C5 |

@@ -177,3 +177,7 @@ La restitution Git d'une réalisation Cursor vise le dépôt autorisé du projet
 ## 8. Fait C2 du 30 novembre 2026
 
 T-03 est qualifié pour le contrat intégral remis à l'adaptateur SCRIPTED. Il n'est pas qualifié pour une réception SDK LIVE. T-05 et T-06 ne sont pas qualifiés. CA-04, CA-05, CA-06, CA-09 et CA-10 sont couverts pour le parcours SCRIPTED de transmission et de lancement, avec les réserves de supervision, de collecte et de LIVE. La conformité ML5 n'est pas déclarée.
+
+## 9. Fait C3 du 30 novembre 2026
+
+T-04, T-05 et T-06 sont exercés en SCRIPTED pour la supervision, le STOP et la réconciliation sans nouvel envoi. Ils ne sont pas REAL PROVEN. CA-05, CA-09 et CA-10 couvrent ce parcours de contrôle. La collecte C4 et la qualification LIVE C5 restent hors cycle. La conformité ML5 n'est pas déclarée.

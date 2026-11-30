@@ -92,6 +92,48 @@ export function contractStatusLabel(status: string | null | undefined): string {
   return CONTRACT_STATUS[status] ?? "État à confirmer";
 }
 
+export function attemptSituation(input: {
+  status?: string | null;
+  mode?: string | null;
+  stopRequestedAt?: string | null;
+  stopObservedAt?: string | null;
+  terminalStatus?: string | null;
+  runId?: string | null;
+  sendRequestedAt?: string | null;
+  observationState?: string | null;
+}): string {
+  if (input.stopObservedAt && input.terminalStatus === "cancelled") {
+    return "L'arrêt est confirmé pour cette tentative. Les effets déjà produits sont conservés.";
+  }
+  if (input.stopRequestedAt && !input.stopObservedAt) {
+    return "L'arrêt est demandé. Sa confirmation n'est pas encore observée.";
+  }
+  if (input.observationState === "unavailable" || input.observationState === "suspended") {
+    return "L'observation est indisponible. Cela n'établit ni la fin ni l'absence d'effet.";
+  }
+  if (input.status === "AMBIGUOUS" || input.terminalStatus === "unknown") {
+    return "L'état est à confirmer. Aucun nouvel envoi n'est lancé.";
+  }
+  if (input.terminalStatus === "finished" || input.status === "COMPLETED") {
+    return "La fin du run est observée. Elle ne prouve ni la réception des restitutions ni la conformité.";
+  }
+  if (input.terminalStatus === "error" || input.status === "FAILED") {
+    return "Un échec est établi. Les effets partiels restent conservés.";
+  }
+  if (input.runId) {
+    return input.mode === "SCRIPTED"
+      ? "La prise en charge est observée dans le mode de qualification. Ce n'est pas une exécution Cursor réelle."
+      : "La prise en charge est observée.";
+  }
+  if (input.sendRequestedAt) {
+    return "La transmission a été demandée. La prise en charge n'est pas encore observée.";
+  }
+  if (input.status === "AUTHORIZED") {
+    return "L'autorisation est enregistrée. La transmission n'est pas encore établie.";
+  }
+  return "La situation est celle des faits déjà enregistrés.";
+}
+
 export function attemptStatusLabel(status: string | null | undefined): string {
   if (!status) return "État non indiqué";
   return ATTEMPT_STATUS[status] ?? "État à confirmer";
