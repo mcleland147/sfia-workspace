@@ -37,9 +37,9 @@ export function supervisorKeepsWatching(input: {
 
 export function mergeAttemptProjection(
   previous: CursorLiveProjection,
-  patch: CursorLiveProjection & { observations?: AttemptObservation[] },
-): CursorLiveProjection & { observations?: AttemptObservation[] } {
-  const prior = (previous as { observations?: AttemptObservation[] }).observations ?? [];
+  patch: Partial<CursorLiveProjection>,
+): CursorLiveProjection {
+  const prior = previous.observations ?? [];
   const incoming = patch.observations ?? [];
   const seen = new Set(prior.map((item) => item.key));
   const observations = [...prior];

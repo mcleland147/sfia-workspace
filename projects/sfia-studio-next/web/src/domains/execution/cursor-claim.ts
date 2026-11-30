@@ -15,6 +15,8 @@ import {
   writeClaimInto,
   type EffectClaim,
 } from "./claim-lease";
+import { mergeAttemptProjection } from "./attempt-observation";
+import type { CursorLiveProjection } from "./types";
 
 function sqlClaimInactive() {
   return sql`(
@@ -181,37 +183,58 @@ export async function persistCursorOwnedResult(input: {
   status: "DISPATCHED" | "COMPLETED" | "AMBIGUOUS" | "FAILED";
   release?: boolean;
 }): Promise<void> {
-  const fresh = (
-    await db.select().from(effectAttempts).where(eq(effectAttempts.id, input.attemptId)).limit(1)
-  )[0];
-  if (!fresh || fresh.status !== "DISPATCHED") {
-    throw new StudioError("CONFLICT", "DISPATCHED perdu — écriture refusée");
-  }
-  const claim = readClaim(fresh.resultJson);
-  if (!claim || claim.claimToken !== input.claimToken || claim.releasedAt) {
-    throw new StudioError("CONFLICT", "Claim fence invalide — écriture refusée");
-  }
-  const nextClaim = input.release ? releaseClaim(extendClaim(claim)) : extendClaim(claim);
-  const nextJson = writeClaimInto(input.resultJson, nextClaim);
-  const updated = await db
-    .update(effectAttempts)
-    .set({
-      status: input.status,
-      resultJson: nextJson,
-      updatedAt: new Date(),
-    })
-    .where(
-      and(
-        eq(effectAttempts.id, input.attemptId),
-        eq(effectAttempts.status, "DISPATCHED"),
-        sqlCursorClaimTokenEquals(input.claimToken),
-      ),
-    )
-    .returning({ id: effectAttempts.id });
-  if (!updated[0]) {
-    throw new StudioError(
-      "CONFLICT",
-      "Progression refusée — claimToken non propriétaire (fencing SQL)",
-    );
+  await db.transaction(async (tx) => {
+    const fresh = (
+      await tx
+        .select()
+        .from(effectAttempts)
+        .where(eq(effectAttempts.id, input.attemptId))
+        .for("update")
+        .limit(1)
+    )[0];
+    if (!fresh || fresh.status !== "DISPATCHED") {
+      throw new StudioError("CONFLICT", "DISPATCHED perdu — écriture refusée");
+    }
+    const claim = readClaim(fresh.resultJson);
+    if (!claim || claim.claimToken !== input.claimToken || claim.releasedAt) {
+      throw new StudioError("CONFLICT", "Claim fence invalide — écriture refusée");
+    }
+    const previous = parseProjection(fresh.resultJson);
+    const incoming = parseProjection(input.resultJson);
+    let merged = mergeAttemptProjection(previous, incoming);
+    if (previous.terminalStatus === "finished" || previous.terminalStatus === "cancelled") {
+      merged = { ...merged, terminalStatus: previous.terminalStatus };
+    }
+    const nextClaim = input.release ? releaseClaim(extendClaim(claim)) : extendClaim(claim);
+    const nextJson = writeClaimInto(JSON.stringify(merged), nextClaim);
+    const updated = await tx
+      .update(effectAttempts)
+      .set({
+        status: input.status,
+        resultJson: nextJson,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(effectAttempts.id, input.attemptId),
+          eq(effectAttempts.status, "DISPATCHED"),
+          sqlCursorClaimTokenEquals(input.claimToken),
+        ),
+      )
+      .returning({ id: effectAttempts.id });
+    if (!updated[0]) {
+      throw new StudioError(
+        "CONFLICT",
+        "Progression refusée — claimToken non propriétaire (fencing SQL)",
+      );
+    }
+  });
+}
+
+function parseProjection(resultJson: string | null | undefined): CursorLiveProjection {
+  try {
+    return JSON.parse(resultJson || "{}") as CursorLiveProjection;
+  } catch {
+    return {};
   }
 }

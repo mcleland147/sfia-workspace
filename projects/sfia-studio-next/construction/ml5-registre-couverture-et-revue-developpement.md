@@ -641,7 +641,7 @@ Addendum append-only. Les 99 lignes conservent leur statut publié. C3 ne décla
 | C3-05 | TENU | `attemptSituation` | libellés issus des faits | Pas de conformité D8. | C4 |
 | C3-06 | PARTIEL | faits d'observation | pas de regex métier | Pas de catalogue spécialisé de blocages. | C4 si un fait nouveau l'exige |
 | C3-07 | TENU | `requestStopCursorExecution` | persistance avant appel, second STOP sans rappel | Confirmation LIVE non prouvée. | C5 |
-| C3-08 | TENU | merge + claim | observation tardive ne retire pas le STOP | — | — |
+| C3-08 | TENU | `mergeLockedProjection`, `persistCursorOwnedResult` | `ml5-attempt-supervision.pg.test.ts` | Un snapshot tardif ne retire pas le payload ni le STOP. | — |
 | C3-09 | TENU | reconcile | pas de second envoi, LIVE refusé | Run non identifié reste explicite. | C5 |
 | C3-10 | TENU | persistance avant `dispatchCursorRun` | empreinte durable | Pas de garantie fournisseur exactly-once. | C5 |
 | C3-11 | TENU | `resumeAuthorizedAttemptsWithoutEffect` | même tentative, SCRIPTED seulement | Un run mémoire perdu n'est pas restauré. | C5 |
