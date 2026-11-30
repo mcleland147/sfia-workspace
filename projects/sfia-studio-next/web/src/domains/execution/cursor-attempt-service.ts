@@ -1265,21 +1265,44 @@ export async function dispatchCursorExecution(input: {
   }
 
   let dispatched;
+  let pendingStopAt: string | null = null;
   try {
+    if (continuityTestHooks.afterProviderEngagement) {
+      await continuityTestHooks.afterProviderEngagement();
+    }
     const { isScriptedPhasedMode } = await import("./cursor-sdk-adapter");
     const scriptedPhased =
       plan.effectProviderMode === "SCRIPTED" && isScriptedPhasedMode();
     const liveWait =
       plan.effectProviderMode === "LIVE" &&
       (process.env.SFIA_CURSOR_LIVE_WAIT || "").trim() === "1";
+    const engaged = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, row.id)).limit(1)
+    )[0];
+    const engagedLive = parseLive(engaged?.resultJson);
+    pendingStopAt = engagedLive.stopRequestedAt ?? null;
     dispatched = await dispatchCursorRun({
       attemptId: row.id,
       instructionText: contract.instructionText,
       transmissionText,
+      transmissionFingerprint: transmissionFp,
+      stopAlreadyRequested: Boolean(pendingStopAt),
       instructionFingerprint: plan.instructionFingerprint,
       workspaceCwd: plan.workspaceCwd,
       idempotencyKey: row.id,
       modelId: plan.modelId,
+      scriptedRestitution:
+        plan.effectProviderMode === "SCRIPTED"
+          ? {
+              pilotId: input.pilotId,
+              projectId: input.projectId,
+              repositoryFullName: plan.gitScope?.repositoryFullName ?? null,
+              contractId: plan.contractId,
+              contractVersion: plan.contractVersion,
+              contractFingerprint: plan.contractFingerprint,
+              interventionId: contract.interventionId ?? null,
+            }
+          : null,
       /**
        * LIVE default: return after ACK — reconcile observes terminal without resend.
        * SFIA_CURSOR_LIVE_WAIT=1: block until terminal (DEV worker-style, C11).
@@ -1323,8 +1346,10 @@ export async function dispatchCursorExecution(input: {
     lastActivitySummary: dispatched.lastActivitySummary,
     terminalStatus: dispatched.terminalStatus,
     reportStatus: "EXPECTED",
-    reportMarkdown: sdkOriginal?.secretRestricted ? null : dispatched.resultText ?? null,
+    reportMarkdown: sdkOriginal?.secretRestricted || sdkOriginal?.parseStatus === "too_large" ? null : dispatched.resultText ?? null,
     sdkOriginalReport: sdkOriginal,
+    stopRequestedAt: pendingStopAt,
+    stopObservedAt: dispatched.terminalStatus === "cancelled" ? dispatched.runObservedAt : undefined,
     transmissionText,
     transmissionFingerprint: transmissionFp,
     limits: dispatched.limits,
@@ -1351,6 +1376,18 @@ export async function dispatchCursorExecution(input: {
               source: "SDK" as const,
               observedAt: new Date().toISOString(),
               summary: "La fin du run est observée. Les restitutions ne sont pas déclarées reçues.",
+              mode: "SCRIPTED" as const,
+            },
+          ]
+        : []),
+      ...(dispatched.terminalStatus === "cancelled"
+        ? [
+            {
+              key: `stop-confirmed:${row.id}`,
+              kind: "stop_confirmed" as const,
+              source: "STUDIO" as const,
+              observedAt: new Date().toISOString(),
+              summary: "La demande d'arrêt déjà enregistrée est appliquée à l'apparition du run.",
               mode: "SCRIPTED" as const,
             },
           ]
@@ -1419,7 +1456,10 @@ export async function dispatchCursorExecution(input: {
     status: terminal ? ("COMPLETED" as const) : ("DISPATCHED" as const),
     idempotent: false as const,
     live: nextLive,
-    scriptedReportMarkdown: dispatched.resultText,
+        scriptedReportMarkdown:
+          sdkOriginal?.secretRestricted || sdkOriginal?.parseStatus === "too_large"
+            ? null
+            : dispatched.resultText,
     limits: dispatched.limits,
     claimToken,
   };
@@ -1655,10 +1695,23 @@ export async function reconcileCursorExecution(input: {
   if (
     (row.status === "DISPATCHED" || row.status === "AMBIGUOUS") &&
     plan.effectProviderMode === "SCRIPTED" &&
-    !live.terminalStatus
+    (!live.terminalStatus || live.terminalStatus === "unknown")
   ) {
     const { observeScriptedRun } = await import("./cursor-sdk-adapter");
     const advanced = observeScriptedRun(row.id);
+    if (!advanced) {
+      const unavailable = await mergeLockedProjection(row.id, {
+        terminalStatus: live.terminalStatus === "unknown" ? "unknown" : live.terminalStatus,
+        observationState: "unavailable",
+        limits: [...limits, "SCRIPTED_RUN_NOT_IN_MEMORY", "NO_SECOND_SEND"],
+      });
+      return {
+        attemptId: row.id,
+        status: unavailable?.status ?? row.status,
+        live: unavailable?.live ?? live,
+        limits: [...limits, "SCRIPTED_RUN_NOT_IN_MEMORY", "NO_SECOND_SEND"],
+      };
+    }
     if (advanced && advanced.status === "running") {
       const observedAt = new Date().toISOString();
       const running = await mergeLockedProjection(row.id, {
@@ -1733,22 +1786,27 @@ export async function reconcileCursorExecution(input: {
           },
         ],
       };
+      const phasedOriginal =
+        nextLive.sdkOriginalReport ??
+        sdkOriginalFromAdapterText({
+          text: advanced.resultText,
+          attemptId: row.id,
+          mode: "SCRIPTED",
+          agentId: nextLive.agentId,
+          runId: nextLive.runId,
+        });
+      const phasedReport =
+        phasedOriginal?.secretRestricted || phasedOriginal?.parseStatus === "too_large"
+          ? null
+          : advanced.resultText;
       if (claim && isClaimActive(claim)) {
         await persistCursorOwnedResult({
           attemptId: row.id,
           claimToken: claim.claimToken,
           resultJson: JSON.stringify({
             ...nextLive,
-            reportMarkdown: advanced.resultText,
-            sdkOriginalReport:
-              nextLive.sdkOriginalReport ??
-              sdkOriginalFromAdapterText({
-                text: advanced.resultText,
-                attemptId: row.id,
-                mode: "SCRIPTED",
-                agentId: nextLive.agentId,
-                runId: nextLive.runId,
-              }),
+            reportMarkdown: phasedReport,
+            sdkOriginalReport: phasedOriginal,
           }),
           status: "COMPLETED",
           release: true,
@@ -1758,16 +1816,8 @@ export async function reconcileCursorExecution(input: {
           row.id,
           {
             ...nextLive,
-            reportMarkdown: advanced.resultText,
-            sdkOriginalReport:
-              nextLive.sdkOriginalReport ??
-              sdkOriginalFromAdapterText({
-                text: advanced.resultText,
-                attemptId: row.id,
-                mode: "SCRIPTED",
-                agentId: nextLive.agentId,
-                runId: nextLive.runId,
-              }),
+            reportMarkdown: phasedReport,
+            sdkOriginalReport: phasedOriginal,
           },
           { status: "COMPLETED" },
         );
@@ -1788,7 +1838,7 @@ export async function reconcileCursorExecution(input: {
         status: "COMPLETED" as const,
         live: nextLive,
         limits: nextLive.limits ?? [],
-        scriptedReportMarkdown: advanced.resultText,
+        scriptedReportMarkdown: phasedReport,
       };
     }
   }
@@ -2007,6 +2057,72 @@ export async function resumeAuthorizedAttemptsWithoutEffect(): Promise<{ resumed
   return { resumed, skipped };
 }
 
+async function presentLiveForConsultation(
+  pilotId: string,
+  projectId: string,
+  live: CursorLiveProjection,
+  includeContent: boolean,
+): Promise<CursorLiveProjection> {
+  const secret = live.sdkOriginalReport?.secretRestricted || live.sdkOriginalReport?.parseStatus === "too_large";
+  const base = secret ? { ...live, reportMarkdown: null } : live;
+  const triple = base.tripleRestitution;
+  if (!triple) return base;
+  const repository = triple.handoff.repository ?? triple.productions.repository ?? null;
+  const { listProjectGitSources, readGitFile } = await import("@/domains/integrations/resource-service");
+  const sources = repository ? await listProjectGitSources(pilotId, projectId) : [];
+  const source = sources.find((item) => item.fullName === repository);
+  if (!source) {
+    return {
+      ...base,
+      tripleRestitution: {
+        ...triple,
+        handoffMarkdown: null,
+        manifestText: null,
+        handoff: { ...triple.handoff, currentAccess: "inaccessible" },
+        productions: { ...triple.productions, currentAccess: "inaccessible" },
+        productionRefs: (triple.productionRefs ?? []).map((item) => ({
+          ...item,
+          currentAccess: "inaccessible" as const,
+          content: null,
+        })),
+      },
+    };
+  }
+  const productionRefs = [];
+  for (const item of (triple.productionRefs ?? []).slice(0, 12)) {
+    if (!includeContent || !item.commitSha || !item.path || item.availability !== "accessible") {
+      productionRefs.push({ ...item, currentAccess: "authorized" as const, content: null });
+      continue;
+    }
+    try {
+      const file = await readGitFile({
+        pilotId,
+        projectId,
+        repositoryId: source.repositoryId,
+        path: item.path,
+        ref: item.commitSha,
+      });
+      productionRefs.push({ ...item, currentAccess: "authorized" as const, content: file.content });
+    } catch {
+      productionRefs.push({
+        ...item,
+        currentAccess: "inaccessible" as const,
+        content: null,
+        reason: "ACCESS_NOT_CURRENT",
+      });
+    }
+  }
+  return {
+    ...base,
+    tripleRestitution: {
+      ...triple,
+      handoff: { ...triple.handoff, currentAccess: "authorized" },
+      productions: { ...triple.productions, currentAccess: "authorized" },
+      productionRefs,
+    },
+  };
+}
+
 export async function getCursorAttempt(input: {
   pilotId: string;
   projectId: string;
@@ -2026,6 +2142,12 @@ export async function getCursorAttempt(input: {
       .limit(1)
   )[0];
   if (!row) throw new StudioError("NOT_FOUND", "Tentative introuvable");
+  const live = await presentLiveForConsultation(
+    input.pilotId,
+    input.projectId,
+    parseLive(row.resultJson),
+    true,
+  );
   return {
     attemptId: row.id,
     kind: row.kind,
@@ -2034,7 +2156,7 @@ export async function getCursorAttempt(input: {
     decisionId: row.decisionId,
     correlationKey: row.correlationKey,
     plan: JSON.parse(row.planJson) as CursorExecutionPlan,
-    live: parseLive(row.resultJson),
+    live,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -2055,15 +2177,15 @@ export async function listCursorAttempts(input: {
         eq(effectAttempts.kind, "CURSOR_EXECUTION"),
       ),
     );
-  return rows.map((row) => ({
+  return Promise.all(rows.map(async (row) => ({
     attemptId: row.id,
     status: row.status,
     fingerprint: row.fingerprint,
     correlationKey: row.correlationKey,
     decisionId: row.decisionId,
     plan: JSON.parse(row.planJson) as CursorExecutionPlan,
-    live: parseLive(row.resultJson),
+    live: await presentLiveForConsultation(input.pilotId, input.projectId, parseLive(row.resultJson), false),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
-  }));
+  })));
 }

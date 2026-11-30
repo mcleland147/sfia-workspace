@@ -27,6 +27,7 @@ describe("ML5 C9 SCRIPTED phased + D6 refuse helpers", () => {
       {
         attemptId: "efx_test_phased",
         instructionText: "noop",
+        transmissionText: "contrat intégral de qualification",
         instructionFingerprint: "fp",
         workspaceCwd: "/tmp",
         idempotencyKey: "efx_test_phased",
@@ -48,6 +49,7 @@ describe("ML5 C9 SCRIPTED phased + D6 refuse helpers", () => {
       {
         attemptId: "efx_test_immediate",
         instructionText: "noop",
+        transmissionText: "contrat intégral de qualification",
         instructionFingerprint: "fp",
         workspaceCwd: "/tmp",
         idempotencyKey: "efx_test_immediate",

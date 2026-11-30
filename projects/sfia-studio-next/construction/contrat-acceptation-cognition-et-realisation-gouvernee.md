@@ -185,3 +185,7 @@ T-04, T-05 et T-06 sont exercés en SCRIPTED pour la supervision, le STOP et la 
 ## 10. Fait C4 du 30 novembre 2026
 
 CA-06, CA-09 et CA-10 couvrent la réception SCRIPTED des trois objets, leurs disponibilités séparées et la reprise de collecte sans nouvel envoi. T-07 et T-08 ne sont pas qualifiés comme dossier D8 : la collecte ne certifie pas les déclarations. T-09 reste hors cycle. Les réserves C3 avant tout effet C5 sont inchangées. La conformité ML5 n'est pas déclarée.
+
+## 11. Fait de finalisation C4 du 30 novembre 2026
+
+Le candidat `8f2560b9` ne suffit pas. La finalisation rend le payload intégral obligatoire, rattache le STOP persisté à l'apparition du run, borne la rétention nulle, relit les droits à chaque consultation et corrèle le handoff par identités explicites. CA-04, CA-05, CA-06, CA-09 et CA-10 restent couverts en SCRIPTED. T-05 et T-06 ne sont pas REAL PROVEN. T-07, T-08 et T-09 ne sont pas qualifiés. La protection des branches, les droits d'écriture Cursor, le confinement et l'idempotence réelle restent des contrôles sans effet. C5 n'est pas autorisé. La conformité ML5 n'est pas déclarée.

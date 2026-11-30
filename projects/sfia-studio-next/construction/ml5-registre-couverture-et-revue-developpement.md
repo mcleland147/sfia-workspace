@@ -676,3 +676,21 @@ Les 99 exigences ML5 ne sont pas requalifiées. T-07 et T-08 ne deviennent pas u
 | C4-16 | TENU | chaîne SCRIPTED C1–C4 | Oui, transmission, fin, trois objets | Préconditions C3 et C5 inchangées. Pas de GO C5. | C5 |
 | A4.1 à A4.13 | TENU pour la réception SCRIPTED | mêmes propriétaires | tests C4 | Pas une preuve REAL. | C5 |
 | A4.14 | RACCORDÉ | fonction historique conservée, non déclenchée | C21 explicite sans avis LIVE | Qualification D8 et analyse Nora non construites ici. | Lots 3 et 4 |
+
+## 16. Finalisation C4 — statuts corrigés, 30 novembre 2026
+
+Les lignes de la section 15 décrivent le candidat `8f2560b9`, refusé ensuite. Elles ne sont pas réécrites. Les statuts ci-dessous les corrigent pour le candidat de finalisation.
+
+| Écart | Statut | Propriétaire | Preuve | Réserve | Sortie |
+|---|---|---|---|---|---|
+| B01 secret et taille | TENU EN SCRIPTED | `restrictIncomingContent` | rapport, handoff, manifeste, API | La détection n'est pas exhaustive. | C5 contrôle sans effet |
+| B02 révocation | TENU EN SCRIPTED | `presentLiveForConsultation` | droits relus, contenu masqué, objet reçu conservé | Pas une nouvelle politique d'accès. | C5 |
+| B03 corrélation | TENU EN SCRIPTED | identité ligne à ligne, empreinte du manifeste persisté | autre dépôt refusé, empreinte de pièce | Un commit accessible n'est pas une publication. | C5 |
+| B04 reprise | TENU EN SCRIPTED | fusion par identité de pièce | pièce devenue accessible, référence acquise conservée | Pas de redispatch. | C5 |
+| B05 format | TENU POUR UN CONTRAT NEUF | formes communes | absent distinct de null, 18 rubriques | Un contrat ancien n'est pas réécrit. | Versionnement existant |
+| B06 consultation | PARTIEL | surface existante et lectures D9 | dépôt, commit, chemin, accès, contenu autorisé | Comparaison graphique en RECETTE. Pas d'explorateur Git. | RECETTE |
+| STOP différé C3 | TENU EN SCRIPTED | engagement puis apparition du run | un seul lancement, arrêt observé | Le STOP LIVE reste refusé. | C5 |
+| Observation unknown | TENU EN SCRIPTED | réconciliation | état conservé, aucun run recréé | Mémoire scriptée non restaurée. | C5 |
+| Rétention room 0 | TENU | `boundObservations` | répétitions retirées, faits déterminants conservés | Pas un nouveau système de rétention. | — |
+| Mandat Git | LIMITE NOMMÉE | précontrôle | dépôt autorisé, mutation non autorisée | Branches, droits Cursor, confinement non observés. | Arbitrage avant C5 |
+| A4.1 à A4.14 | inchangés dans leur qualification globale | mêmes propriétaires | réception SCRIPTED seulement | A4.14 n'est pas un dossier D8. | Lots 3 et 4 pour A4.14 |

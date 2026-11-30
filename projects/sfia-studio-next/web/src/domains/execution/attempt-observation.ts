@@ -46,7 +46,8 @@ export function boundObservations<T extends { key: string; kind: string }>(items
   const determinant = items.filter((item) => DETERMINANT_KINDS.has(item.kind));
   const repetitive = items.filter((item) => !DETERMINANT_KINDS.has(item.kind));
   const room = Math.max(0, MAX_OBSERVATIONS - determinant.length);
-  const keptRepetitive = new Set(repetitive.slice(-room).map((item) => item.key));
+  const boundedRepetitive = room === 0 ? [] : repetitive.slice(-room);
+  const keptRepetitive = new Set(boundedRepetitive.map((item) => item.key));
   const keptDeterminant = new Set(determinant.map((item) => item.key));
   return items.filter((item) => keptDeterminant.has(item.key) || keptRepetitive.has(item.key));
 }
@@ -119,10 +120,44 @@ function mergeObjectState(
   previous: RestitutionObjectState,
   patch: RestitutionObjectState,
 ): RestitutionObjectState {
-  if (STRONG_AVAILABILITY.has(previous.availability) && !STRONG_AVAILABILITY.has(patch.availability)) {
-    return previous;
+  const contentFrozen =
+    STRONG_AVAILABILITY.has(previous.availability) && !STRONG_AVAILABILITY.has(patch.availability);
+  return {
+    ...previous,
+    ...patch,
+    availability: patch.availability,
+    historicalAvailability: previous.historicalAvailability ?? previous.availability,
+    contentFingerprint: contentFrozen
+      ? previous.contentFingerprint ?? patch.contentFingerprint
+      : patch.contentFingerprint ?? previous.contentFingerprint,
+    reason: patch.reason ?? previous.reason,
+  };
+}
+
+function mergeProductionRefs(
+  previous: TripleRestitution["productionRefs"],
+  patch: TripleRestitution["productionRefs"],
+) {
+  const keyOf = (item: { commitSha: string | null; path: string }) =>
+    `${item.commitSha ?? ""}:${item.path}`;
+  const merged = new Map((previous ?? []).map((item) => [keyOf(item), item]));
+  for (const item of patch ?? []) {
+    const prior = merged.get(keyOf(item));
+    if (!prior) {
+      merged.set(keyOf(item), item);
+      continue;
+    }
+    const acquired = prior.availability === "accessible" || prior.availability === "publication_observed";
+    if (acquired && (item.availability === "not_observed" || item.availability === "not_received")) {
+      continue;
+    }
+    merged.set(keyOf(item), {
+      ...prior,
+      ...item,
+      historicalAvailability: prior.historicalAvailability ?? prior.availability,
+    });
   }
-  return { ...previous, ...patch };
+  return [...merged.values()];
 }
 
 function mergeTripleRestitution(
@@ -139,7 +174,7 @@ function mergeTripleRestitution(
     productions: mergeObjectState(previous.productions, patch.productions),
     handoffMarkdown: previous.handoffMarkdown ?? patch.handoffMarkdown,
     manifestText: previous.manifestText ?? patch.manifestText,
-    productionRefs: previous.productionRefs?.length ? previous.productionRefs : patch.productionRefs,
+    productionRefs: mergeProductionRefs(previous.productionRefs, patch.productionRefs),
   };
 }
 

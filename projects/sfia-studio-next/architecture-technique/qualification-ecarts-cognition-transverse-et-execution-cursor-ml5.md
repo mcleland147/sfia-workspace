@@ -1652,3 +1652,11 @@ Le mandat Git de restitution n'est plus nul seulement parce que la branche et le
 ## 18.14.14. C4 — collecte des trois objets sans qualification
 
 `collectTripleRestitution` est le raccordement de collecte du propriétaire existant. Il fige le texte retourné par l'adaptateur, valide le JSON v1 sans extraire d'identité d'un texte libre, puis lit le handoff et les productions par `readGitCommit`, `readGitFile` et `compareGitRefs`. La comparaison reste bornée et sans hunks. Le dépôt doit être celui du contrat et rester rattaché. Un fournisseur GitHub REAL est refusé avant lecture. Le claim et l'écriture repartent de la ligne verrouillée. Le pipeline historique D8/Nora reste appelable explicitement. Il n'est plus déclenché par la fin observée ni par la reprise d'une collecte C4.
+
+## 18.14.15. Finalisation C4 — gardes avant C5
+
+`dispatchCursorRun` exige `transmissionText` non vide en SCRIPTED. `transmissionFingerprint`, s'il est fourni, doit égaler SHA-256 de ce payload. Le mode LIVE est refusé avant ce contrôle. `preflightCursorGitOptionA` peut rester `ok` sans branche imposée, avec `mutationAuthorized: false` et les limites `BRANCH_PROTECTION_NOT_OBSERVED`, `CURSOR_WRITE_RIGHTS_NOT_OBSERVED`, `WORKSPACE_CONFINEMENT_NOT_PROVEN`. Aucun `ls-remote` nouveau n'est ajouté.
+
+`restrictIncomingContent` centralise le refus d'un secret ou d'un contenu au-dessus des plafonds. Le texte brut n'est ni tronqué ni renvoyé. `presentLiveForConsultation` relit `listProjectGitSources` et `readGitFile` à chaque lecture. `parseHandoffIdentity` ne corrèle que des lignes exactes. L'empreinte insérée dans `realization_handoffs` porte sur le JSON de manifeste réellement stocké. Les lignes anciennes ne sont pas réécrites.
+
+`afterProviderEngagement` permet de prouver un STOP après `commitProviderCall` et avant la création du run. Le run scripté est alors créé annulé. La réconciliation SCRIPTED accepte `unknown`. Un run absent de la mémoire ne produit pas de restauration. `boundObservations` retire les répétitions quand la place restante est zéro. La fusion des productions se fait par `commitSha:path`. Le rapport scripté gouverné dépose ses objets dans le fournisseur en mémoire. Ce dépôt n'est pas une publication distante.

@@ -13,10 +13,12 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { effectAttempts, realizationHandoffs, realizationQualifications } from "@/db/schema";
 import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
+import { continuityTestHooks } from "@/domains/execution/realization-continuity";
 import {
   authorizeCursorExecution,
   dispatchCursorExecution,
   prepareCursorExecution,
+  requestStopCursorExecution,
 } from "@/domains/execution/cursor-attempt-service";
 import {
   __resetScriptedCursorRunsForTests,
@@ -49,8 +51,31 @@ import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-fil
 import { newId } from "@/lib/ids";
 import type { CursorLiveProjection } from "@/domains/execution/types";
 
-function handoffMarkdown(): string {
-  return RESTITUTION_HANDOFF_HEADINGS.map((heading) => `## ${heading}\n\nFait scripted.`).join("\n");
+function handoffIdentity(
+  ready: { seeded: { projectId: string }; contract: { id: string; version: number; fingerprint: string; interventionId: string | null }; attemptId: string },
+  repository: string,
+): Record<string, string> {
+  const identity: Record<string, string> = {
+    projectId: ready.seeded.projectId,
+    contractId: ready.contract.id,
+    contractVersion: String(ready.contract.version),
+    contractFingerprint: ready.contract.fingerprint,
+    attemptId: ready.attemptId,
+    sdkRunId: `scripted-run-${ready.attemptId}`,
+    repository,
+  };
+  if (ready.contract.interventionId) identity.interventionId = ready.contract.interventionId;
+  return identity;
+}
+
+function handoffMarkdown(identity?: Record<string, string>): string {
+  return RESTITUTION_HANDOFF_HEADINGS.map((heading) => {
+    if (heading === "Identification" && identity) {
+      const lines = Object.entries(identity).map(([key, value]) => `${key}: ${value}`).join("\n");
+      return `## ${heading}\n\n${lines}`;
+    }
+    return `## ${heading}\n\nFait scripted.`;
+  }).join("\n");
 }
 
 async function attachedProject() {
@@ -142,7 +167,7 @@ async function dispatchedNominal(attached: Awaited<ReturnType<typeof attachedPro
     "docs/note.md": "note scripted",
   });
   const handoffSha = scriptedPutTree(ready.seeded.pilotId, attached.repo.fullName, "qualif/c4", {
-    "docs/handoff.md": handoffMarkdown(),
+    "docs/handoff.md": handoffMarkdown(handoffIdentity(ready, attached.repo.fullName)),
     "docs/manifest.json": JSON.stringify({
       format: "sfia.cursor.collection-manifest",
       version: "v1",
@@ -198,6 +223,50 @@ describe("C4 triple restitution", () => {
     tripleRestitutionTestHooks.beforeGitRead = null;
     delete process.env.SFIA_CURSOR_SCRIPTED_TERMINAL;
     delete process.env.SFIA_CURSOR_SCRIPTED_PHASED;
+    continuityTestHooks.beforeProviderCall = null;
+    continuityTestHooks.afterProviderEngagement = null;
+  });
+
+  it("applies a persisted STOP when the run identity appears", async () => {
+    const attached = await attachedProject();
+    const ready = await readyContract(attached);
+    continuityTestHooks.afterProviderEngagement = async () => {
+      await requestStopCursorExecution({
+        pilotId: ready.seeded.pilotId,
+        projectId: ready.seeded.projectId,
+        attemptId: ready.attemptId,
+      });
+    };
+    const dispatched = await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    expect(dispatched.status).toBe("COMPLETED");
+    expect(dispatched.live.terminalStatus).toBe("cancelled");
+    expect(dispatched.live.stopObservedAt).toBeTruthy();
+    const rows = await db.select().from(effectAttempts).where(eq(effectAttempts.projectId, ready.seeded.projectId));
+    expect(rows.filter((row) => row.kind === "CURSOR_EXECUTION")).toHaveLength(1);
+  });
+
+  it("collects the governed scripted report without a test factory", async () => {
+    const attached = await attachedProject();
+    const ready = await readyContract(attached);
+    const dispatched = await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    expect(dispatched.status).toBe("COMPLETED");
+    const live = JSON.parse(
+      (await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1))[0]!
+        .resultJson,
+    ) as CursorLiveProjection;
+    expect(live.sdkOriginalReport?.parseStatus).toBe("valid");
+    expect(live.tripleRestitution?.sdk.availability).toBe("received");
+    expect(live.tripleRestitution?.handoff.availability).toBe("accessible");
+    expect(live.tripleRestitution?.productions.availability).toBe("publication_observed");
+    expect(live.tripleRestitution?.manifestAvailability).toBe("received");
   });
 
   it("collects the three objects after Oui without D8, Nora or a second send", async () => {
@@ -207,7 +276,7 @@ describe("C4 triple restitution", () => {
       "docs/note.md": "note scripted",
     });
     const handoffSha = scriptedPutTree(ready.seeded.pilotId, attached.repo.fullName, "qualif/c4", {
-      "docs/handoff.md": handoffMarkdown(),
+      "docs/handoff.md": handoffMarkdown(handoffIdentity(ready, attached.repo.fullName)),
       "docs/manifest.json": JSON.stringify({
         format: "sfia.cursor.collection-manifest",
         version: "v1",
@@ -362,6 +431,7 @@ describe("C4 triple restitution", () => {
   it("does not read Git from a non-JSON or mismatched report", async () => {
     const attached = await attachedProject();
     const ready = await readyContract(attached);
+    __setScriptedResultFactoryForTests(() => "Rapport libre, sans JSON.");
     await dispatchCursorExecution({
       pilotId: ready.seeded.pilotId,
       projectId: ready.seeded.projectId,

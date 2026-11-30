@@ -210,6 +210,10 @@ export type RestitutionObjectState = {
   observedAt?: string | null;
   mode?: "SCRIPTED" | "LIVE" | null;
   bounded?: boolean;
+  /** First availability recorded. A later access check does not erase it. */
+  historicalAvailability?: RestitutionAvailability | null;
+  /** Computed at consultation. Absent on the persisted object. */
+  currentAccess?: "authorized" | "inaccessible" | null;
 };
 
 export type TripleRestitution = {
@@ -227,6 +231,9 @@ export type TripleRestitution = {
     commitSha: string | null;
     availability: RestitutionAvailability;
     reason?: string | null;
+    historicalAvailability?: RestitutionAvailability | null;
+    currentAccess?: "authorized" | "inaccessible" | null;
+    content?: string | null;
   }>;
 };
 

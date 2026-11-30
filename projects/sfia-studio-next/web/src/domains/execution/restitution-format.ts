@@ -80,12 +80,29 @@ export const RESTITUTION_HANDOFF_HEADINGS = [
 ] as const;
 
 export function restitutionFormatMarkdown(): string {
+  const nullable = [
+    "repository",
+    "branchUsed",
+    "workSha",
+    "handoffCommitSha",
+    "handoffPath",
+    "manifestPath",
+  ];
   return [
     "Format technique v1 demandé à Cursor. Le SDK ne garantit pas une sortie JSON native. Conserver le retour original.",
-    `Rapport SDK : ${JSON.stringify(RESTITUTION_SDK_REPORT_SHAPE)}`,
-    `Manifeste : ${JSON.stringify(RESTITUTION_MANIFEST_SHAPE)}`,
-    `Review Handoff : ${RESTITUTION_HANDOFF_HEADINGS.join(" ; ")}.`,
+    "Un champ obligatoire absent n'est pas une valeur nulle. Une valeur nulle n'est acceptée que pour les références Git explicitement vides.",
+    `Rapport SDK JSON ${RESTITUTION_SDK_REPORT_SHAPE.format} ${RESTITUTION_SDK_REPORT_SHAPE.version}.`,
+    `Champs obligatoires : ${RESTITUTION_SDK_REPORT_SHAPE.required.join(", ")}.`,
+    `Champs optionnels : ${RESTITUTION_SDK_REPORT_SHAPE.optional.join(", ")}.`,
+    `Références Git présentes et nullables : ${nullable.join(", ")}.`,
+    "Listes : done, notDone, testsRun, testsFailed, testsNotRun, blockers, reserves, limits, absences. Cardinalité zéro ou plus.",
+    "Identités du rapport : projectId, interventionId, contractId, contractVersion, contractFingerprint, attemptId, sdkRunId, repository.",
+    `Manifeste JSON ${RESTITUTION_MANIFEST_SHAPE.format} ${RESTITUTION_MANIFEST_SHAPE.version}. Chaque entrée porte : ${RESTITUTION_MANIFEST_SHAPE.entry.join(", ")}.`,
+    "La disponibilité déclarée d'une entrée n'est pas une observation Studio.",
+    `Review Handoff Markdown. Rubriques : ${RESTITUTION_HANDOFF_HEADINGS.join(" ; ")}.`,
+    "La rubrique Identification porte des lignes exactes projectId, interventionId, contractId, contractVersion, contractFingerprint, attemptId, sdkRunId et repository.",
     "workSha et handoffCommitSha restent distincts. Le manifeste ne cite pas le SHA du commit qui le contient.",
+    `Limites : rapport ${SDK_REPORT_MAX_BYTES} octets, manifeste ${MANIFEST_MAX_BYTES} octets, handoff ${HANDOFF_MAX_BYTES} octets. Un dépassement refuse le texte, il ne le tronque pas.`,
   ].join("\n");
 }
 
@@ -159,9 +176,10 @@ function asRecord(value: unknown): Record<string, unknown> | null {
   return value as Record<string, unknown>;
 }
 
-function stringOrNull(value: unknown): string | null | undefined {
-  if (value == null) return null;
-  return typeof value === "string" ? value : undefined;
+function presentNullable(record: Record<string, unknown>, key: string): string | null | undefined {
+  if (!Object.prototype.hasOwnProperty.call(record, key)) return undefined;
+  if (record[key] === null) return null;
+  return typeof record[key] === "string" ? record[key] : undefined;
 }
 
 function stringList(value: unknown): string[] | undefined {
@@ -228,13 +246,13 @@ export function validateSdkReportText(text: string): FormatValidation<SdkReportV
     "handoffPath",
     "manifestPath",
   ] as const) {
-    if (stringOrNull(record[key]) === undefined) errors.push(`INVALID_${key}`);
+    if (presentNullable(record, key) === undefined) errors.push(`INVALID_${key}`);
   }
   for (const key of ["sdkRunId", "baseRef", "baseSha"] as const) {
-    if (record[key] !== undefined && stringOrNull(record[key]) === undefined) errors.push(`INVALID_${key}`);
+    if (record[key] !== undefined && presentNullable(record, key) === undefined) errors.push(`INVALID_${key}`);
   }
   for (const key of ["workSha", "handoffCommitSha", "baseSha"] as const) {
-    const value = stringOrNull(record[key]);
+    const value = presentNullable(record, key);
     if (value && !SHA40.test(value)) errors.push(`INVALID_${key}`);
   }
   if (errors.length > 0) return { ok: false, kind: "incomplete", errors };
@@ -281,12 +299,12 @@ export function validateManifestText(text: string): FormatValidation<ManifestV1>
     }
     const nullable = ["repository", "branch", "commit", "path", "nativeRef", "contentFingerprint", "absenceReason"] as const;
     for (const key of nullable) {
-      if (stringOrNull(entry[key]) === undefined) errors.push(`INVALID_${key}_${index}`);
+      if (presentNullable(entry, key) === undefined) errors.push(`INVALID_${key}_${index}`);
     }
-    const commit = stringOrNull(entry.commit);
-    const path = stringOrNull(entry.path);
-    const nativeRef = stringOrNull(entry.nativeRef);
-    if (!(commit && path) && !nativeRef && !stringOrNull(entry.absenceReason)) {
+    const commit = presentNullable(entry, "commit");
+    const path = presentNullable(entry, "path");
+    const nativeRef = presentNullable(entry, "nativeRef");
+    if (!(commit && path) && !nativeRef && !presentNullable(entry, "absenceReason")) {
       errors.push(`UNADDRESSABLE_entry_${index}`);
     }
     if (commit && !SHA40.test(commit)) errors.push(`INVALID_commit_${index}`);
@@ -294,14 +312,14 @@ export function validateManifestText(text: string): FormatValidation<ManifestV1>
       kind,
       role,
       attemptId,
-      repository: stringOrNull(entry.repository) ?? null,
-      branch: stringOrNull(entry.branch) ?? null,
+      repository: presentNullable(entry, "repository") ?? null,
+      branch: presentNullable(entry, "branch") ?? null,
       commit: commit ?? null,
       path: path ?? null,
       nativeRef: nativeRef ?? null,
       availability,
-      contentFingerprint: stringOrNull(entry.contentFingerprint) ?? null,
-      absenceReason: stringOrNull(entry.absenceReason) ?? null,
+      contentFingerprint: presentNullable(entry, "contentFingerprint") ?? null,
+      absenceReason: presentNullable(entry, "absenceReason") ?? null,
     });
   });
   if (errors.length > 0) return { ok: false, kind: "incomplete", errors };
@@ -352,3 +370,31 @@ export const INVALID_SDK_REPORT_EXAMPLES = {
   wrongFormat: JSON.stringify({ ...VALID_SDK_REPORT_EXAMPLE, format: "other" }),
   missingAttempt: JSON.stringify({ ...VALID_SDK_REPORT_EXAMPLE, attemptId: "" }),
 };
+
+const HANDOFF_IDENTITY_KEYS = [
+  "projectId",
+  "interventionId",
+  "contractId",
+  "contractVersion",
+  "contractFingerprint",
+  "attemptId",
+  "sdkRunId",
+  "repository",
+] as const;
+
+export type HandoffIdentity = Partial<Record<(typeof HANDOFF_IDENTITY_KEYS)[number], string>>;
+
+/** Exact `key: value` lines inside Identification. No prose search. */
+export function parseHandoffIdentity(markdown: string): HandoffIdentity | null {
+  const section = markdown.split(/^## /m).find((part) => part.startsWith("Identification"));
+  if (!section) return null;
+  const found: HandoffIdentity = {};
+  for (const line of section.split("\n")) {
+    const match = /^(projectId|interventionId|contractId|contractVersion|contractFingerprint|attemptId|sdkRunId|repository): (\S.*)$/.exec(
+      line.trim(),
+    );
+    if (!match) continue;
+    found[match[1] as keyof HandoffIdentity] = match[2].trim();
+  }
+  return Object.keys(found).length > 0 ? found : null;
+}

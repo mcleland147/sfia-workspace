@@ -7,6 +7,15 @@ import {
 import { stopCursorRun, __resetScriptedCursorRunsForTests } from "@/domains/execution/cursor-sdk-adapter";
 
 describe("attempt observation", () => {
+  it("drops every repetitive observation when the determinant facts already fill the bound", () => {
+    const determinant = Array.from({ length: 40 }, (_, index) => ({
+      key: `transmission:${index}`,
+      kind: "transmission",
+    }));
+    const kept = boundObservations([...determinant, { key: "activity:late", kind: "activity" }]);
+    expect(kept).toHaveLength(40);
+    expect(kept.some((item) => item.key === "activity:late")).toBe(false);
+  });
   it("keeps determinant facts when repetitive observations pass forty", () => {
     const repetitive = Array.from({ length: 45 }, (_, index) => ({
       key: `activity:${index}`,

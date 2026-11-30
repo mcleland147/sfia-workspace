@@ -65,6 +65,7 @@ export const continuityTestHooks: {
   beforeAuthorityLock: null | (() => Promise<void>);
   afterClaimBeforeRecheck: null | (() => Promise<void>);
   beforeProviderCall: null | (() => Promise<void>);
+  afterProviderEngagement: null | (() => Promise<void>);
   beforeStopOutcomeWrite: null | (() => Promise<void>);
 } = {
   beforeReadyLock: null,
@@ -74,6 +75,7 @@ export const continuityTestHooks: {
   beforeAuthorityLock: null,
   afterClaimBeforeRecheck: null,
   beforeProviderCall: null,
+  afterProviderEngagement: null,
   beforeStopOutcomeWrite: null,
 };
 

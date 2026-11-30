@@ -81,9 +81,18 @@ type AttemptRow = {
         commitSha?: string | null;
         repository?: string | null;
         bounded?: boolean;
+        currentAccess?: string | null;
         provenance?: string;
       };
       handoffMarkdown?: string | null;
+      productionRefs?: Array<{
+        path: string;
+        commitSha: string | null;
+        availability: string;
+        reason?: string | null;
+        currentAccess?: string | null;
+        content?: string | null;
+      }>;
     } | null;
   };
   plan: {
@@ -1467,12 +1476,25 @@ export function CursorRealizationSurface(props: {
                       </li>
                       <li data-testid="restitution-productions">
                         Productions Git · {restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.productions.availability)}
+                        {focusAttempt.live.tripleRestitution?.productions.currentAccess === "inaccessible"
+                          ? " · accès retiré"
+                          : ""}
                         {focusAttempt.live.tripleRestitution?.productions.commitSha
                           ? ` · ${focusAttempt.live.tripleRestitution.productions.commitSha.slice(0, 12)}`
                           : ""}
                         {focusAttempt.live.tripleRestitution?.productions.bounded
                           ? " · comparaison bornée"
                           : ""}
+                        <ul>
+                          {(focusAttempt.live.tripleRestitution?.productionRefs ?? []).map((item) => (
+                            <li key={`${item.commitSha ?? "none"}:${item.path}`}>
+                              {item.path} · {restitutionAvailabilityLabel(item.availability)}
+                              {item.currentAccess === "inaccessible" ? " · accès retiré" : ""}
+                              {item.reason ? ` · ${item.reason}` : ""}
+                              {item.content ? <pre>{item.content}</pre> : null}
+                            </li>
+                          ))}
+                        </ul>
                       </li>
                       <li>
                         Dernière activité :{" "}

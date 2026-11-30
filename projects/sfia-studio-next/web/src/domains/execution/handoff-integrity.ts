@@ -67,6 +67,48 @@ export function classifyManifestHonesty(manifest: HandoffManifest): {
   };
 }
 
+/**
+ * Detection is a bounded pattern, not an exhaustive secret scan.
+ * A match removes the consultable text and keeps the fingerprint.
+ * A text over the limit is refused whole. It is not truncated.
+ */
+export const SENSITIVE_CONTENT_PATTERN =
+  /BEGIN PRIVATE KEY|\bsk-[A-Za-z0-9]{20,}\b|(?:api[_-]?key|secret|password)\s*[:=]\s*\S+/i;
+
+export const SENSITIVE_DETECTION_LIMIT = "REGEX_IS_NOT_EXHAUSTIVE_SECRET_DETECTION";
+
+export function restrictIncomingContent(
+  text: string,
+  maxBytes: number,
+): {
+  text: string | null;
+  fingerprint: string;
+  restricted: boolean;
+  tooLarge: boolean;
+  reason: string | null;
+} {
+  const fingerprint = createHash("sha256").update(text, "utf8").digest("hex");
+  if (SENSITIVE_CONTENT_PATTERN.test(text)) {
+    return {
+      text: null,
+      fingerprint,
+      restricted: true,
+      tooLarge: false,
+      reason: "SECRET_RESTRICTED",
+    };
+  }
+  if (Buffer.byteLength(text, "utf8") > maxBytes) {
+    return {
+      text: null,
+      fingerprint,
+      restricted: false,
+      tooLarge: true,
+      reason: "CONTENT_TOO_LARGE",
+    };
+  }
+  return { text, fingerprint, restricted: false, tooLarge: false, reason: null };
+}
+
 export function handoffIntegrityHash(input: {
   attemptId: string;
   contractFingerprint: string;

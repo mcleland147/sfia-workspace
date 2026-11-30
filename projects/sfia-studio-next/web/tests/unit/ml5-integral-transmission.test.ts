@@ -138,6 +138,23 @@ describe("integral transmission", () => {
     );
     expect(accepted.mode).toBe("SCRIPTED");
     expect(readScriptedTransmission("efx_ok")).toBe("contrat intégral\nα");
+    await expect(
+      dispatchCursorRun(
+        { ...input, transmissionText: undefined, attemptId: "efx_missing", idempotencyKey: "efx_missing" },
+        "SCRIPTED",
+      ),
+    ).rejects.toThrow(/INTEGRAL_TRANSMISSION_REQUIRED/);
+    await expect(
+      dispatchCursorRun(
+        {
+          ...input,
+          attemptId: "efx_fp",
+          idempotencyKey: "efx_fp",
+          transmissionFingerprint: "0".repeat(64),
+        },
+        "SCRIPTED",
+      ),
+    ).rejects.toThrow(/TRANSMISSION_FINGERPRINT_DIVERGED/);
   });
 
   it("does not present an incomplete contract as executable", () => {

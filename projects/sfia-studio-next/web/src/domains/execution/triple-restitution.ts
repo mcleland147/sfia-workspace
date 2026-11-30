@@ -19,10 +19,13 @@ import {
 } from "@/domains/integrations/resource-service";
 import { mergeAttemptProjection } from "./attempt-observation";
 import { claimRestitutionPipelineAtomic } from "./cursor-autonomous-restitution";
-import { handoffIntegrityHash } from "./handoff-integrity";
+import { handoffIntegrityHash, restrictIncomingContent } from "./handoff-integrity";
 import {
   HANDOFF_MAX_BYTES,
+  MANIFEST_MAX_BYTES,
+  SDK_REPORT_MAX_BYTES,
   handoffHeadingGaps,
+  parseHandoffIdentity,
   validateManifestText,
   validateSdkReportText,
   type ManifestV1,
@@ -37,8 +40,40 @@ import type {
   TripleRestitution,
 } from "./types";
 
-const SECRET_RE =
-  /BEGIN PRIVATE KEY|\bsk-[A-Za-z0-9]{20,}\b|(?:api[_-]?key|secret|password)\s*[:=]\s*\S+/i;
+function handoffIdentityMismatch(
+  identity: ReturnType<typeof parseHandoffIdentity>,
+  expected: {
+    attemptId: string;
+    projectId: string;
+    contractId: string;
+    contractVersion: number;
+    contractFingerprint: string;
+    interventionId: string | null;
+    runId: string | null;
+    repository: string | null;
+  },
+): string | null {
+  if (!identity) return null;
+  if (identity.attemptId && identity.attemptId !== expected.attemptId) return "HANDOFF_ATTEMPT_MISMATCH";
+  if (identity.projectId && identity.projectId !== expected.projectId) return "HANDOFF_PROJECT_MISMATCH";
+  if (identity.contractId && identity.contractId !== expected.contractId) return "HANDOFF_CONTRACT_MISMATCH";
+  if (identity.contractVersion && identity.contractVersion !== String(expected.contractVersion)) {
+    return "HANDOFF_VERSION_MISMATCH";
+  }
+  if (identity.contractFingerprint && identity.contractFingerprint !== expected.contractFingerprint) {
+    return "HANDOFF_FINGERPRINT_MISMATCH";
+  }
+  if (expected.interventionId && identity.interventionId && identity.interventionId !== expected.interventionId) {
+    return "HANDOFF_INTERVENTION_MISMATCH";
+  }
+  if (expected.runId && identity.sdkRunId && identity.sdkRunId !== expected.runId) return "HANDOFF_SDK_MISMATCH";
+  if (expected.repository && identity.repository && identity.repository !== expected.repository) {
+    return "HANDOFF_REPOSITORY_MISMATCH";
+  }
+  const required = ["projectId", "contractId", "contractVersion", "contractFingerprint", "attemptId", "repository"] as const;
+  if (required.some((key) => identity[key] && identity[key] !== undefined)) return null;
+  return null;
+}
 
 export const tripleRestitutionTestHooks: { beforeGitRead: (() => Promise<void> | void) | null } = {
   beforeGitRead: null,
@@ -66,9 +101,9 @@ export function sdkOriginalFromAdapterText(input: {
 }): SdkOriginalReport | null {
   if (!input.text || !input.text.trim()) return null;
   const receivedAt = input.receivedAt ?? new Date().toISOString();
-  const contentFingerprint = fingerprint(input.text);
+  const restricted = restrictIncomingContent(input.text, SDK_REPORT_MAX_BYTES);
   const base = {
-    contentFingerprint,
+    contentFingerprint: restricted.fingerprint,
     receivedAt,
     provenance: "SDK" as const,
     mode: input.mode,
@@ -77,19 +112,19 @@ export function sdkOriginalFromAdapterText(input: {
     runId: input.runId ?? null,
     formatExpected: "sfia.cursor.sdk-report/v1" as const,
   };
-  if (SECRET_RE.test(input.text)) {
+  if (restricted.restricted || restricted.tooLarge || !restricted.text) {
     return {
       ...base,
       originalText: null,
-      secretRestricted: true,
-      parseStatus: "rejected",
-      parseErrors: ["SECRET_RESTRICTED"],
+      secretRestricted: restricted.restricted,
+      parseStatus: restricted.tooLarge ? "too_large" : "rejected",
+      parseErrors: [restricted.reason ?? "REJECTED"],
     };
   }
-  const parsed = validateSdkReportText(input.text);
+  const parsed = validateSdkReportText(restricted.text);
   return {
     ...base,
-    originalText: input.text,
+    originalText: restricted.text,
     parseStatus: parsed.ok
       ? "valid"
       : parsed.kind === "too_large"
@@ -349,39 +384,65 @@ export async function collectTripleRestitution(input: {
             reason: missing ? "PUBLICATION_DECLARED_NOT_OBSERVED" : read.error,
             observedAt: new Date().toISOString(),
           });
-        } else if (SECRET_RE.test(read.content)) {
-          handoff = state("rejected", "GIT", {
-            mode: "SCRIPTED",
-            repository,
-            commitSha: parsed.handoffCommitSha,
-            path: parsed.handoffPath,
-            contentFingerprint: fingerprint(read.content),
-            reason: "SECRET_RESTRICTED",
-          });
         } else {
-          const gaps = handoffHeadingGaps(read.content);
-          const tooLarge = new TextEncoder().encode(read.content).length > HANDOFF_MAX_BYTES;
-          handoffMarkdown = read.content;
-          handoff = state(tooLarge || gaps.length > 0 ? "format_incomplete" : "accessible", "GIT", {
+          const guarded = restrictIncomingContent(read.content, HANDOFF_MAX_BYTES);
+          if (guarded.restricted || guarded.tooLarge || !guarded.text) {
+            handoff = state("rejected", "GIT", {
+              mode: "SCRIPTED",
+              repository,
+              commitSha: parsed.handoffCommitSha,
+              path: parsed.handoffPath,
+              contentFingerprint: guarded.fingerprint,
+              reason: guarded.reason,
+            });
+          } else {
+          const identity = parseHandoffIdentity(guarded.text);
+          const identityMismatch = handoffIdentityMismatch(identity, {
+            attemptId: row.id,
+            projectId: row.projectId,
+            contractId: plan.contractId,
+            contractVersion: plan.contractVersion,
+            contractFingerprint: plan.contractFingerprint,
+            interventionId: contract?.interventionId ?? null,
+            runId: fresh.runId ?? null,
+            repository,
+          });
+          if (identityMismatch) {
+            handoff = state("incoherent", "GIT", {
+              mode: "SCRIPTED",
+              repository,
+              commitSha: parsed.handoffCommitSha,
+              path: parsed.handoffPath,
+              contentFingerprint: guarded.fingerprint,
+              reason: identityMismatch,
+              observedAt: new Date().toISOString(),
+            });
+          } else {
+          const gaps = handoffHeadingGaps(guarded.text);
+          handoffMarkdown = guarded.text;
+          handoff = state(!identity || gaps.length > 0 ? "format_incomplete" : "accessible", "GIT", {
             mode: "SCRIPTED",
             repository,
             commitSha: parsed.handoffCommitSha,
             blobSha: read.blobSha,
             path: parsed.handoffPath,
-            contentFingerprint: fingerprint(read.content),
+            contentFingerprint: guarded.fingerprint,
             observedAt: new Date().toISOString(),
-            reason: tooLarge ? "HANDOFF_TOO_LARGE" : gaps.length ? `MISSING_${gaps[0]}` : null,
+            reason: !identity ? "HANDOFF_IDENTITY_ABSENT" : gaps.length ? `MISSING_${gaps[0]}` : null,
           });
           handoffInsert = {
-            markdown: read.content,
+            markdown: guarded.text,
             manifest: null,
-            status: gaps.length > 0 ? "INCOMPLETE" : "RECEIVED",
+            status: !identity || gaps.length > 0 ? "INCOMPLETE" : "RECEIVED",
           };
+          }
+          }
         }
       }
 
       const manifestPathReason = unsafePath(parsed.manifestPath);
-      if (prior?.manifestText) {
+      if (prior?.manifestText && !(prior.productionRefs ?? []).some((item) =>
+        item.availability === "inaccessible" || item.availability === "not_observed" || item.availability === "not_received")) {
         manifestText = prior.manifestText;
         manifestAvailability = prior.manifestAvailability ?? "received";
         manifestReason = prior.manifestReason ?? null;
@@ -409,8 +470,13 @@ export async function collectTripleRestitution(input: {
             : "inaccessible";
           manifestReason = manifestRead.error;
         } else {
-          manifestText = manifestRead.content;
-          const manifest = validateManifestText(manifestRead.content);
+          const guardedManifest = restrictIncomingContent(manifestRead.content, MANIFEST_MAX_BYTES);
+          if (guardedManifest.restricted || guardedManifest.tooLarge || !guardedManifest.text) {
+            manifestAvailability = "rejected";
+            manifestReason = guardedManifest.reason;
+          } else {
+          manifestText = prior?.manifestText ?? guardedManifest.text;
+          const manifest = validateManifestText(prior?.manifestText ?? guardedManifest.text);
           if (!manifest.ok) {
             manifestAvailability = "format_incomplete";
             manifestReason = manifest.errors[0] ?? "MANIFEST_INCOMPLETE";
@@ -429,6 +495,15 @@ export async function collectTripleRestitution(input: {
                   commitSha: entry.commit,
                   availability: "incoherent",
                   reason: "MANIFEST_SELF_REFERENCE",
+                });
+                continue;
+              }
+              if (entry.repository && entry.repository !== repository) {
+                productionRefs.push({
+                  path: entry.path ?? entry.nativeRef ?? "",
+                  commitSha: entry.commit,
+                  availability: "rejected",
+                  reason: "OTHER_REPOSITORY",
                 });
                 continue;
               }
@@ -458,13 +533,17 @@ export async function collectTripleRestitution(input: {
                 commitSha: entry.commit,
                 path: entry.path,
               });
+              const pieceFingerprint = piece.content ? fingerprint(piece.content) : null;
+              const fingerprintMismatch =
+                Boolean(entry.contentFingerprint) && pieceFingerprint !== entry.contentFingerprint;
               productionRefs.push({
                 path: entry.path,
                 commitSha: entry.commit,
-                availability: piece.error ? "inaccessible" : "accessible",
-                reason: piece.error,
+                availability: piece.error ? "inaccessible" : fingerprintMismatch ? "incoherent" : "accessible",
+                reason: piece.error ?? (fingerprintMismatch ? "PIECE_FINGERPRINT_MISMATCH" : null),
               });
             }
+          }
           }
         }
       }
@@ -633,6 +712,7 @@ export async function persistCollectionMerge(input: {
       )[0];
       if (!existing) {
         const now = new Date();
+        const manifestJson = JSON.stringify(input.handoffInsert.manifest ?? { entries: [] });
         await tx.insert(realizationHandoffs).values({
           id: newId("rhf"),
           attemptId: input.attemptId,
@@ -643,12 +723,12 @@ export async function persistCollectionMerge(input: {
           contractFingerprint: input.handoffInsert.contractFingerprint,
           status: input.handoffInsert.status,
           reportMarkdown: input.handoffInsert.markdown,
-          manifestJson: JSON.stringify(input.handoffInsert.manifest ?? { entries: [] }),
+          manifestJson,
           integrityHash: handoffIntegrityHash({
             attemptId: input.attemptId,
             contractFingerprint: input.handoffInsert.contractFingerprint,
             reportMarkdown: input.handoffInsert.markdown,
-            manifest: {},
+            manifest: JSON.parse(manifestJson) as import("./handoff-integrity").HandoffManifest,
           }),
           sourceKind: "SCRIPTED",
           limitsJson: JSON.stringify(["C4_GIT_HANDOFF", "NOT_A_D8_QUALIFICATION"]),

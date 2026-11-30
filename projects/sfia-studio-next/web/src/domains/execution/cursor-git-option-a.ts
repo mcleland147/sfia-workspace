@@ -71,6 +71,8 @@ export type CursorGitPreflightResult =
       observedBaseSha: string | null;
       observedLocalHead: string | null;
       observedBranch: string | null;
+      /** Repository mandate is not a push authorization. */
+      mutationAuthorized: false;
       limits: string[];
     }
   | {
@@ -285,6 +287,12 @@ export function preflightCursorGitOptionA(input: {
   if (m.allowMerge || m.allowPullRequest) {
     limits.push("PR_OR_MERGE_REQUIRES_DISTINCT_MANDATE_FLAG");
   }
+  const unverified = [
+    "REPOSITORY_MANDATE_IS_NOT_PUSH_AUTHORIZATION",
+    "BRANCH_PROTECTION_NOT_OBSERVED",
+    "CURSOR_WRITE_RIGHTS_NOT_OBSERVED",
+    "WORKSPACE_CONFINEMENT_NOT_PROVEN",
+  ];
   if (!m.baseRef || !m.workBranch) {
     return {
       ok: true,
@@ -294,7 +302,8 @@ export function preflightCursorGitOptionA(input: {
       observedBaseSha: null,
       observedLocalHead: null,
       observedBranch: null,
-      limits: [...limits, "NO_IMPOSED_BRANCH"],
+      mutationAuthorized: false,
+      limits: [...limits, "NO_IMPOSED_BRANCH", ...unverified],
     };
   }
 
@@ -408,7 +417,14 @@ export function preflightCursorGitOptionA(input: {
     observedBaseSha: obs.observedRemoteBaseSha,
     observedLocalHead: obs.localHeadSha,
     observedBranch: obs.currentBranch,
-    limits,
+    mutationAuthorized: false,
+    limits: [
+      ...limits,
+      "REPOSITORY_MANDATE_IS_NOT_PUSH_AUTHORIZATION",
+      "BRANCH_PROTECTION_NOT_OBSERVED",
+      "CURSOR_WRITE_RIGHTS_NOT_OBSERVED",
+      "WORKSPACE_CONFINEMENT_NOT_PROVEN",
+    ],
   };
 }
 

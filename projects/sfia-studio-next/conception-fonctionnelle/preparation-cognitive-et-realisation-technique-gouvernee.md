@@ -809,3 +809,9 @@ Le Pilote retrouve la tentative après avoir quitté l'écran. Studio continue d
 **Constat de construction du 30 novembre 2026, sur la branche produit.**
 
 Après une fin, un arrêt confirmé ou un échec établi, Studio conserve le retour SDK original et son empreinte. Il lit le Review Handoff et les productions au commit indiqué, dans le dépôt autorisé, sans prendre le contenu courant d'une branche. Un objet manquant ne fait pas disparaître les autres. Actualiser la collecte relit les pièces manquantes. Elle ne renvoie pas le contrat, ne publie pas et ne déclenche ni qualification D8 ni avis Nora. Trois objets disponibles ne signifient pas que la réalisation est conforme.
+
+## 19.13. Complément de finalisation — droits courants et arrêt opposable
+
+**Constat de construction du 30 novembre 2026, sur la branche produit.**
+
+Studio transmet le contrat intégral autorisé. L'instruction seule ne le remplace pas. Un arrêt demandé après l'engagement reste opposable quand l'identité du run apparaît. Il ne lance pas une seconde réalisation. Une observation incertaine reste incertaine. Le Pilote consulte le rapport original, le Review Handoff et les productions tant que les droits courants l'autorisent. Une révocation retire l'accès nouveau sans effacer le fait historique de réception. Une pièce absente peut devenir consultable à l'actualisation suivante. Cette actualisation ne produit aucun nouvel effet. La conformité métier reste hors de ce constat.

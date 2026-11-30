@@ -13,6 +13,9 @@
  * - missing report ≠ no work done
  */
 
+import { createHash } from "crypto";
+import { scriptedPutTree } from "@/domains/integrations/scripted-github-provider";
+import { RESTITUTION_HANDOFF_HEADINGS } from "./restitution-format";
 import type { CursorLiveProjection } from "./types";
 
 export type CursorAdapterMode = "SCRIPTED" | "LIVE";
@@ -21,8 +24,20 @@ export type CursorDispatchInput = {
   attemptId: string;
   /** Exact authorized instruction bytes. Kept for correlation. The sent payload is transmissionText. */
   instructionText: string;
-  /** Exact contract bytes handed to the provider boundary. */
+  /** Exact contract bytes handed to the provider boundary. Instruction text is not a substitute. */
   transmissionText?: string;
+  transmissionFingerprint?: string;
+  /** Persisted STOP already requested when the run identity appears. */
+  stopAlreadyRequested?: boolean;
+  scriptedRestitution?: {
+    pilotId: string;
+    projectId: string;
+    repositoryFullName: string | null;
+    contractId: string;
+    contractVersion: number;
+    contractFingerprint: string;
+    interventionId: string | null;
+  } | null;
   instructionFingerprint: string;
   workspaceCwd: string;
   /** SDK idempotency — must equal attemptId to prevent blind retry. */
@@ -372,31 +387,87 @@ export function __setScriptedResultFactoryForTests(next: ScriptedResultFactory |
   scriptedResultFactory = next;
 }
 
-function buildScriptedReport(
-  attemptId: string,
-  instructionFingerprint: string,
-  contractFingerprint?: string,
-): string {
-  return [
-    `# Rapport de réalisation (SCRIPTED)`,
-    ``,
-    `attemptId: ${attemptId}`,
-    `instructionFingerprint: ${instructionFingerprint}`,
-    `contractFingerprint: ${contractFingerprint ?? instructionFingerprint}`,
-    ``,
-    `## Inventaire`,
-    `filesCreated: scripted-proof/${attemptId}.txt`,
-    `filesModified: (aucune)`,
-    `- inventaire: aucune modification réelle (mode scripted)`,
-    ``,
-    `## Tests`,
-    `testsDeclared: (aucune)`,
-    `- Non exécutés (SCRIPTED) — aucune capture`,
-    ``,
-    `## Réserves`,
-    `- Preuve LIVE SDK non produite`,
-    `- RAPPORT_SCRIPTED — acquisition adapter, pas RUNTIME LIVE`,
+function buildScriptedReport(input: CursorDispatchInput, runId: string): string {
+  const context = input.scriptedRestitution;
+  if (!context?.repositoryFullName) {
+    return JSON.stringify({
+      format: "sfia.cursor.sdk-report",
+      version: "v1",
+      attemptId: input.attemptId,
+      summary: "Retour SCRIPTED sans dépôt de restitution.",
+      limits: ["SCRIPTED_REPOSITORY_ABSENT", "NOT_A_LIVE_SDK_RESULT"],
+    });
+  }
+  const branch = "scripted/restitution";
+  const workSha = scriptedPutTree(context.pilotId, context.repositoryFullName, branch, {
+    "docs/note.md": "note scripted de qualification",
+  });
+  const identity = [
+    `projectId: ${context.projectId}`,
+    `interventionId: ${context.interventionId ?? ""}`,
+    `contractId: ${context.contractId}`,
+    `contractVersion: ${context.contractVersion}`,
+    `contractFingerprint: ${context.contractFingerprint}`,
+    `attemptId: ${input.attemptId}`,
+    `sdkRunId: ${runId}`,
+    `repository: ${context.repositoryFullName}`,
   ].join("\n");
+  const handoff = RESTITUTION_HANDOFF_HEADINGS.map((heading) =>
+    heading === "Identification"
+      ? `## Identification\n\n${identity}`
+      : `## ${heading}\n\nFait scripted.`,
+  ).join("\n");
+  const handoffSha = scriptedPutTree(context.pilotId, context.repositoryFullName, branch, {
+    "docs/handoff.md": handoff,
+    "docs/manifest.json": JSON.stringify({
+      format: "sfia.cursor.collection-manifest",
+      version: "v1",
+      entries: [
+        {
+          kind: "production",
+          role: "note",
+          attemptId: input.attemptId,
+          repository: context.repositoryFullName,
+          branch,
+          commit: workSha,
+          path: "docs/note.md",
+          nativeRef: null,
+          availability: "declared",
+          contentFingerprint: null,
+          absenceReason: null,
+        },
+      ],
+    }),
+  });
+  return JSON.stringify({
+    format: "sfia.cursor.sdk-report",
+    version: "v1",
+    projectId: context.projectId,
+    interventionId: context.interventionId,
+    contractId: context.contractId,
+    contractVersion: context.contractVersion,
+    contractFingerprint: context.contractFingerprint,
+    attemptId: input.attemptId,
+    summary: "Restitution SCRIPTED du parcours gouverné.",
+    done: ["docs/note.md"],
+    notDone: [],
+    declaredVerdict: "terminé",
+    expectedResult: "note",
+    testsRun: [],
+    testsFailed: [],
+    testsNotRun: ["LIVE"],
+    blockers: [],
+    reserves: ["SCRIPTED"],
+    limits: ["NOT_A_LIVE_SDK_RESULT", "SCRIPTED_PUBLICATION"],
+    repository: context.repositoryFullName,
+    branchUsed: branch,
+    workSha,
+    handoffCommitSha: handoffSha,
+    handoffPath: "docs/handoff.md",
+    manifestPath: "docs/manifest.json",
+    absences: [],
+    sdkRunId: runId,
+  });
 }
 
 /** C1 guard. True when a provider call would be LIVE or the modes disagree. */
@@ -419,7 +490,16 @@ export async function dispatchCursorRun(
       "CURSOR_LIVE_DISPATCH_FORBIDDEN — effet LIVE non autorisé, aucun appel fournisseur",
     );
   }
-  const payload = input.transmissionText ?? input.instructionText;
+  const payload = input.transmissionText?.trim() ? input.transmissionText : "";
+  if (!payload) {
+    throw new Error("INTEGRAL_TRANSMISSION_REQUIRED — l'instruction seule n'est pas le contrat");
+  }
+  if (input.transmissionFingerprint) {
+    const actual = createHash("sha256").update(payload, "utf8").digest("hex");
+    if (actual !== input.transmissionFingerprint) {
+      throw new Error("TRANSMISSION_FINGERPRINT_DIVERGED");
+    }
+  }
   if (mode === "SCRIPTED") {
     scriptedTransmissions.set(input.attemptId, payload);
     const existing = scriptedRuns.get(input.idempotencyKey);
@@ -446,12 +526,15 @@ export async function dispatchCursorRun(
           runId,
           agentId,
         })
-      : buildScriptedReport(input.attemptId, input.instructionFingerprint);
+      : buildScriptedReport(input, runId);
     const terminalOverride = (process.env.SFIA_CURSOR_SCRIPTED_TERMINAL || "").trim();
     const scriptedTerminal =
-      terminalOverride === "error" || terminalOverride === "cancelled" ? terminalOverride : "finished";
-    const phased =
-      isScriptedPhasedMode() || input.waitForTerminal === false;
+      input.stopAlreadyRequested
+        ? "cancelled"
+        : terminalOverride === "error" || terminalOverride === "cancelled"
+          ? terminalOverride
+          : "finished";
+    const phased = !input.stopAlreadyRequested && (isScriptedPhasedMode() || input.waitForTerminal === false);
     scriptedRuns.set(input.idempotencyKey, {
       agentId,
       runId,

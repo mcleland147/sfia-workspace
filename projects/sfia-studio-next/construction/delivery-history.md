@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-11-30-ML5-C4-PRELIVE-SAFEGUARDS
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — finalisation technique intégrée C4 et préconditions C5, sans effet LIVE
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `8f2560b9b2f1d6105c163d28c07e245e1e6a5117`
+- **commit**: `fix(next): close restitution safety and pre-live safeguards` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. Cursor et GitHub SCRIPTED par surcharge de processus. RECETTE inchangée.
+- **scope**: transmission intégrale obligatoire, mandat Git sans autorisation de mutation, restriction des contenus sensibles, consultation sous les droits courants, corrélation d'identité, STOP différé, observation unknown, rétention room zéro, reprise de collecte, format commun, consultation des productions, rapport SCRIPTED gouverné
+- **reserves**: protection des branches, droits d'écriture Cursor, confinement et idempotence réelle non prouvés. C5 LIVE/REAL non autorisé. Lot 1 non accepté.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-11-30-ML5-C4-TRIPLE-RESTITUTION
 
 - **date_local**: 2026-11-30 (Europe/Paris)

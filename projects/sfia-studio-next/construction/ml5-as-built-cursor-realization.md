@@ -223,3 +223,21 @@ L'issue d'un STOP est décidée sur la ligne verrouillée. Une fin naturelle ou 
 
 Le retour de l'adaptateur est figé dans `sdkOriginalReport` avant les lectures Git. Un secret détecté retire le texte consultable et conserve l'empreinte. Le JSON v1 est validé strictement. Une prose n'est pas analysée pour en extraire des références. Le Review Handoff est lu au commit déclaré, dans le dépôt autorisé, et n'est pas remplacé ensuite. Les productions sont observées au `workSha`, même si la branche a avancé. La comparaison Git est bornée et sans hunks. La collecte automatique ne qualifie pas D8 et n'appelle pas Nora.
 
+## Finalisation C4 — sécurité, STOP et consultation (2026-11-30)
+
+Le parcours gouverné n'envoie plus l'instruction à la place du contrat intégral. Un payload absent bloque l'envoi. Une empreinte de transmission fournie et divergente bloque aussi. L'instruction reste une donnée historique.
+
+Le précontrôle Git sans branche imposée reste acceptable pour READY. Il déclare `mutationAuthorized: false`. La protection des branches, les droits d'écriture Cursor et le confinement du workspace ne sont pas observés. Ils ne sont pas déclarés prouvés.
+
+`restrictIncomingContent` retire un contenu secret ou trop grand avant persistance et avant restitution au navigateur. Il ne tronque pas le rapport. La détection repose sur une expression régulière et n'est pas exhaustive. Le manifeste et le rapport phasé passent par le même contrôle. Une consultation relit les droits Git courants. Une révocation masque le handoff, le manifeste et le contenu des productions sans réécrire l'objet reçu.
+
+L'identité du handoff est lue sur des lignes `clé: valeur`. Une identité contradictoire n'est pas stockée comme le dossier corrélé. Une entrée de manifeste d'un autre dépôt n'est pas lue dans le dépôt courant. L'empreinte d'intégrité du handoff porte sur le manifeste réellement inséré. Les empreintes anciennes ne sont pas réécrites.
+
+Un STOP persisté après l'engagement et avant l'identité du run est appliqué à l'apparition du run scripté. Aucun second lancement n'est fait. Un état `unknown` reste observable. Si le run scripté n'est plus en mémoire, l'état reste indisponible et aucun run n'est recréé. Une rétention de zéro retire les observations répétitives.
+
+Une collecte ultérieure relit les références encore inaccessibles, non observées ou non reçues. Une référence déjà acquise n'est pas remplacée par une absence. Le manifeste reçu n'est pas réécrit.
+
+Le format demandé et le validateur partagent les mêmes formes. Un champ obligatoire absent n'est pas traité comme null. Les contrats déjà stockés ne sont pas réécrits. Le rapport scripté gouverné est un JSON v1 et dépose le handoff, le manifeste et la note dans le fournisseur scripté, sur la branche `scripted/restitution`. Cette branche est un choix de l'adaptateur de qualification, pas une branche imposée au produit. Aucune publication distante réelle n'est fabriquée.
+
+C5 LIVE/REAL n'est pas autorisé. Les permissions Cursor, le confinement et l'idempotence réelle restent à prouver hors SCRIPTED.
+
