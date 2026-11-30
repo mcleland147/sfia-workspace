@@ -29,6 +29,29 @@ const BLOCKED_REASON: Record<string, string> = {
   SOURCES_INSUFFICIENT: "Les sources ne suffisent pas encore à préparer la réalisation.",
 };
 
+const INTERVENTION_STATUS: Record<string, string> = {
+  OPEN: "Ouverte",
+  CLOSED: "Close",
+};
+
+export function interventionStatusLabel(status: string | null | undefined): string {
+  if (!status) return "État non indiqué";
+  return INTERVENTION_STATUS[status] ?? "État à confirmer";
+}
+
+export function currentVersionsByKey(
+  contracts: Array<{ contractKey: string; version: number }>,
+): Map<string, number> {
+  const versions = new Map<string, number>();
+  for (const contract of contracts) {
+    versions.set(
+      contract.contractKey,
+      Math.max(versions.get(contract.contractKey) ?? 0, contract.version),
+    );
+  }
+  return versions;
+}
+
 export function contractStatusLabel(status: string | null | undefined): string {
   if (!status) return "État non indiqué";
   return CONTRACT_STATUS[status] ?? "État à confirmer";

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   attemptStatusLabel,
   contractStatusLabel,
+  currentVersionsByKey,
+  interventionStatusLabel,
   pilotRealizationMessage,
   presentPilotProse,
 } from "@/components/figma/realization-presentation";
@@ -37,5 +39,17 @@ describe("realization presentation", () => {
     expect(presentPilotProse("D4:document:doc_1/revision:drev_2")).toBe(
       "Document de référence — titre indisponible",
     );
+  });
+
+  it("keeps the current version when a filter hides it", () => {
+    const versions = currentVersionsByKey([
+      { contractKey: "same", version: 1 },
+      { contractKey: "same", version: 2 },
+    ]);
+    expect(versions.get("same")).toBe(2);
+    expect(1 < (versions.get("same") ?? 0)).toBe(true);
+    expect(interventionStatusLabel("OPEN")).toBe("Ouverte");
+    expect(interventionStatusLabel("CLOSED")).toBe("Close");
+    expect(interventionStatusLabel("INTERNAL")).toBe("État à confirmer");
   });
 });

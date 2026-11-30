@@ -5945,5 +5945,16 @@ Cette synchronisation ne modifie ni code ni RECETTE/STABLE, ne clôt pas les ré
 - **Schéma** : 031 inchangé · aucune migration
 - **Build DEV** : `FHLSCMTmqujqGfoxMYYwb` · 127.0.0.1:3100 · SCRIPTED
 - **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
-- **Statut** : LOCAL — NOT READY — NOT ACCEPTED — NOT ADOPTED
+- **Statut** : publié ensuite à `60c07d9c33176e6b59e9d80c2d27cf0d71b79279` · READY WITH RESERVES — RECETTE PENDING · NOT ACCEPTED — NOT ADOPTED
+
+## DELIV-2026-11-30-ML5-CYCLE3-EXECUTION-TREE
+
+- **Date** : 2026-11-30
+- **Cycle** : 08 Delivery / Standard · lot 1 · complément UX
+- **Base** : `60c07d9c33176e6b59e9d80c2d27cf0d71b79279`
+- **Nature** : arborescence Exécution inspirée du Journal, hauteur des panneaux adaptée au contenu, mandat et situation complétés avec les données réelles.
+- **Schéma** : 031 inchangé · aucune migration
+- **Build DEV** : `PTZG014MB6NHFen9nYJGL` · 127.0.0.1:3100 · SCRIPTED
+- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
+- **Statut** : SHA consigné dans le Review Pack · NOT ACCEPTED · lot 2 non engagé — NOT ADOPTED
 

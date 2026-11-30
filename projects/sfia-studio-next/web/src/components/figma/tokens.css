@@ -7001,7 +7001,6 @@
 .fig-exec-list-panel,
 .fig-exec-detail-panel {
   min-width: 0;
-  max-height: min(688px, calc(100vh - 220px));
   overflow: auto;
   padding: 20px;
   border: 1px solid #2b3850;
@@ -7009,15 +7008,13 @@
   background: #151d2c;
 }
 .fig-exec-contract {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid #2b3850;
-  background: #1b2639;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
-.fig-exec-contract.is-current { background: #242c4b; }
+.fig-exec-contract.is-current { background: transparent; }
 .fig-exec-versions {
   list-style: none;
   margin: 4px 0 0;
@@ -7095,6 +7092,67 @@
   padding: 0 12px;
   font-size: 12px;
 }
+.fig-exec-cards > li + li {
+  border-top: 1px solid #2b3850;
+  margin-top: 8px;
+  padding-top: 8px;
+}
+.fig-tree-branch {
+  list-style: none;
+  margin: 4px 0 0 22px;
+  padding: 0 0 0 18px;
+  border-left: 1px solid #2b3850;
+}
+.fig-tree-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  width: 100%;
+  min-height: 62px;
+  padding: 8px 12px 8px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fig-tree-row-contract { min-height: 52px; }
+.fig-tree-row-version,
+.fig-tree-row-attempt { min-height: 34px; align-items: center; }
+.fig-tree-row-attempt { min-height: 29px; }
+.fig-tree-row.is-branch,
+.fig-tree-row.is-selected { background: #242c4b; }
+.fig-tree-row.is-selected { box-shadow: inset 3px 0 0 #7477ed; }
+.fig-tree-chevron {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #a3b0c7;
+}
+.fig-tree-chevron::before { content: "▸"; }
+details[open] > .fig-tree-row .fig-tree-chevron::before,
+details[open] > summary.fig-tree-row .fig-tree-chevron::before,
+.fig-tree-chevron.is-open::before { content: "▾"; }
+.fig-tree-chevron.is-empty::before { content: ""; }
+.fig-tree-title {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #f3f5ff;
+  overflow-wrap: anywhere;
+}
+.fig-tree-row-contract .fig-tree-title { font-size: 14px; font-weight: 500; line-height: 20px; }
+.fig-tree-row-version .fig-tree-title,
+.fig-tree-row-attempt .fig-tree-title { font-size: 13px; font-weight: 500; line-height: 19px; }
+.fig-tree-meta { display: block; margin-top: 2px; font-size: 12px; line-height: 18px; color: #a3b0c7; }
+.fig-tree-count,
+.fig-tree-status { font-size: 11px; font-weight: 600; line-height: 18px; color: #a3b0c7; }
+.fig-tree-count { color: #7477ed; }
+.fig-tree-status.is-done { color: #6cdbba; }
+.fig-tree-bullet { color: #6cdbba; font-size: 13px; }
 .fig-exec-intervention > summary,
 .fig-exec-contract > summary {
   cursor: pointer;

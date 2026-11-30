@@ -38,7 +38,7 @@ async function main() {
   }
   await page.goto(`/projects/${PROJECT}?surface=execution`, { waitUntil: "domcontentloaded" });
   await page.getByTestId("execution-split").waitFor({ timeout: 30_000 });
-  await page.locator(".fig-exec-contract").first().waitFor({ timeout: 15_000 });
+  await page.locator("[data-testid^=intervention-]").first().waitFor({ timeout: 15_000 });
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => window.scrollTo(0, 0));
   const metrics = await page.evaluate(() => {
@@ -140,6 +140,18 @@ async function main() {
     await page.evaluate(() => document.fonts.ready);
   }
 
+  const openBranches = page.locator("details[open] > summary");
+  const openCount = await openBranches.count();
+  for (let index = openCount - 1; index >= 0; index -= 1) {
+    await openBranches.nth(index).click();
+  }
+  await shot("12.04b-collapsed");
+  const firstIntervention = page.locator("[data-testid^=intervention-] > summary").first();
+  await firstIntervention.click();
+  await page.locator(".fig-exec-contract").first().waitFor({ timeout: 15_000 });
+  const firstContract = page.locator(".fig-exec-contract > summary").first();
+  await firstContract.click();
+  await page.locator(".fig-tree-row-version").first().click();
   await shot("12.04-execution");
   shots[shots.length - 1].boxes = await boxes([
     "[data-testid=studio-rail]",
@@ -191,6 +203,8 @@ async function main() {
   const historicalButton = page.locator("[data-historical='1']").first();
   if (await historicalButton.count()) {
     if (!(await historicalButton.isVisible().catch(() => false))) {
+      const intervention = historicalButton.locator("xpath=ancestor::details[contains(@class,'fig-exec-intervention')]");
+      await intervention.locator("> summary").click();
       await historicalButton
         .locator("xpath=ancestor::details[contains(@class,'fig-exec-contract')]")
         .locator("summary")
@@ -228,6 +242,9 @@ async function main() {
   async function revealVersion(contractId) {
     const select = page.getByTestId(`contract-select-${contractId}`);
     if (!(await select.isVisible().catch(() => false))) {
+      const intervention = select.locator("xpath=ancestor::details[contains(@class,'fig-exec-intervention')]");
+      const interventionSummary = intervention.locator("> summary");
+      if (await interventionSummary.isVisible().catch(() => false)) await interventionSummary.click();
       const card = select.locator("xpath=ancestor::details[contains(@class,'fig-exec-contract')]");
       await card.locator("summary").click();
       await select.waitFor({ state: "visible", timeout: 5_000 });

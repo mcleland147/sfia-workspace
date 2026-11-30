@@ -258,7 +258,7 @@ html.studio-shell-lock body {
   width: 100%;
 }
 
-/* Page 12 — bandeau flush with the rail, panels at the native 688px. */
+/* Page 12 — bandeau flush with the rail. Panel height follows the content. */
 .studio-shell-main[data-realization-layout="1"] {
   padding: 0;
   display: flex;
@@ -319,12 +319,15 @@ html.studio-shell-lock body {
   line-height: 16px;
 }
 .studio-shell-main[data-realization-layout="1"] .fig-exec-split {
-  height: 688px;
+  flex: 1 0 auto;
+  height: auto;
+  min-height: calc(100vh - 262px);
 }
 .studio-shell-main[data-realization-layout="1"] .fig-exec-list-panel,
 .studio-shell-main[data-realization-layout="1"] .fig-exec-detail-panel {
-  height: 688px;
-  max-height: 688px;
+  height: auto;
+  min-height: 100%;
+  max-height: none;
 }
 .studio-shell-main[data-realization-layout="1"] .fig-exec-split.is-inspection {
   grid-template-columns: minmax(280px, 596fr) minmax(0, 744fr);

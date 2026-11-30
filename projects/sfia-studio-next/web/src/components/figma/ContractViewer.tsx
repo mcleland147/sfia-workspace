@@ -99,6 +99,7 @@ export function ContractViewer(props: {
   onOpenInExecution?: () => void;
   onRequestExecute?: () => void;
   executeDisabled?: boolean;
+  transmissionNote?: string;
 }) {
   const c = props.contract;
   const [openVolet, setOpenVolet] = useState<string | null>(null);
@@ -150,6 +151,12 @@ export function ContractViewer(props: {
           </div>
         ) : null}
       </header>
+
+      {props.transmissionNote ? (
+        <p className="fig-cv-meta" data-testid="contract-transmission-note">
+          {props.transmissionNote}
+        </p>
+      ) : null}
 
       <section
         data-testid="contract-engagements"

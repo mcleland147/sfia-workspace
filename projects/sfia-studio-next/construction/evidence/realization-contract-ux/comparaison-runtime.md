@@ -46,4 +46,14 @@ Le compositeur est dans la borne maximale de 2 CSS px. Il n'est pas à l'objecti
 
 La carte du sas, après la simplification demandée par Morris, mesure 595,370,490×230. La frame 12.03 porte la même carte. Écart 0 CSS px. Elle contient seulement « Lancer cette réalisation ? », Non et Oui. Échap ferme la consultation sans décision humaine. La mention de simulation reste dans le message qui suit une décision, hors de la pop-up.
 
+## Complément du 30 novembre — arborescence
+
+Morris a validé les frames 12.04 `1211:277` / arborescence `1544:1148` et 12.04b `1542:1007` / arborescence `1544:1231`. Les anciennes captures de 12.04 ne sont plus l'oracle de l'arbre.
+
+Les largeurs restent contractées : liste 553, détail 787, écart 18 ; en consultation, mandat 596 et détail 744. À 1680×970, origine x 284 et y 236. La hauteur n'est plus fixée à 688. Elle suit le contenu, avec un plancher qui occupe l'espace restant. À 1680×1200, le partage mesure 1358×938. Ce n'est pas une dérogation générale de F2 : les rectangles horizontaux stables restent à l'objectif 0. La hauteur est une zone adaptative.
+
+Le titre d'intervention est en 18 px. Le compteur est distinct. La branche qui contient la sélection et l'objet sélectionné ne portent pas le même trait : le second a la barre violette. Les guides sont les filets du groupe. Les identifiants INT-01 et EX-008 de la maquette ne sont pas persistés.
+
+Une référence documentaire valide du fil, « Besoin du prototype local », ouvre la visionneuse D4 existante à 974,96,668×858. Aucun partage documentaire nouveau n'a été ajouté.
+
 12.04, 12.05 et 12.14 conservent les rectangles d'Exécution déjà tenus à 0 CSS px sur le même build. Le stage documentaire, après un clic sur une référence de document qui n'a pas ouvert la visionneuse, reste la composition normale : conversation 284,231,965×614 et colonne 1274,96,368×858. Le partage 50/50 du contrat n'a pas été appliqué à cette surface.
