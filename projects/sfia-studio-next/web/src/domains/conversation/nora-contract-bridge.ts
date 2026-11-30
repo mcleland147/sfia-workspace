@@ -93,6 +93,36 @@ export function detectsCorrectiveDraftIntent(text: string): boolean {
   return false;
 }
 
+function gitScopeFromNora(input: {
+  gitNeed: "required" | "not_required" | "unknown";
+  gitEffect: "read" | "mutate" | "none" | null;
+  repositoryFullName: string | null;
+  baseRef: string | null;
+  workBranch: string | null;
+}): TechnicalContractBody["gitScope"] {
+  const stated = {
+    ...(input.repositoryFullName ? { repositoryFullName: input.repositoryFullName } : {}),
+    ...(input.baseRef ? { baseRef: input.baseRef } : {}),
+    ...(input.workBranch ? { workBranch: input.workBranch } : {}),
+  };
+  if (input.gitNeed === "unknown") {
+    return { required: false, determinantUnknown: true, ...stated };
+  }
+  if (input.gitNeed === "not_required") {
+    return { required: false, determinantUnknown: false, gitEffect: "none", businessMutation: false, ...stated };
+  }
+  if (input.gitEffect === "read" || input.gitEffect === "mutate") {
+    return {
+      required: true,
+      determinantUnknown: false,
+      gitEffect: input.gitEffect,
+      businessMutation: input.gitEffect === "mutate",
+      ...stated,
+    };
+  }
+  return { required: true, determinantUnknown: false, ...stated };
+}
+
 export function draftBodyFromInvestigation(
   inv: InvestigationState,
   opts?: {
@@ -115,6 +145,10 @@ export function draftBodyFromInvestigation(
     stopConditions?: string[] | null;
     reversibilityLimits?: string[] | null;
     gitNeed?: "required" | "not_required" | "unknown" | null;
+    gitEffect?: "read" | "mutate" | "none" | null;
+    repositoryFullName?: string | null;
+    baseRef?: string | null;
+    workBranch?: string | null;
   },
 ): TechnicalContractBody {
   const title =
@@ -230,14 +264,13 @@ export function draftBodyFromInvestigation(
       "Pas de rollback automatique des effets Cursor",
       ...missionReversibility,
     ],
-    gitScope:
-      gitNeed === "required"
-        ? { required: true }
-        : gitNeed === "not_required"
-          ? { required: false }
-          : gitNeed === "unknown"
-            ? { required: false, determinantUnknown: true }
-            : null,
+    gitScope: gitScopeFromNora({
+      gitNeed,
+      gitEffect: opts?.gitEffect ?? null,
+      repositoryFullName: opts?.repositoryFullName ?? null,
+      baseRef: opts?.baseRef ?? null,
+      workBranch: opts?.workBranch ?? null,
+    }),
   };
 }
 
@@ -293,6 +326,10 @@ export type NoraContractBridgeInput = {
   /** Existing version Nora asks to confirm. Studio verifies it; it creates nothing. */
   contractId?: string | null;
   gitNeed?: "required" | "not_required" | "unknown" | null;
+  gitEffect?: "read" | "mutate" | "none" | null;
+  repositoryFullName?: string | null;
+  baseRef?: string | null;
+  workBranch?: string | null;
   interventionId?: string | null;
 };
 
@@ -541,6 +578,10 @@ export async function bridgeNoraTurnToContractPreparation(
     stopConditions: input.stopConditions,
     reversibilityLimits: input.reversibilityLimits,
     gitNeed: input.gitNeed,
+    gitEffect: input.gitEffect,
+    repositoryFullName: input.repositoryFullName,
+    baseRef: input.baseRef,
+    workBranch: input.workBranch,
   });
   const { resolvePreparationContractKey } = await import(
     "@/domains/execution/realization-continuity"

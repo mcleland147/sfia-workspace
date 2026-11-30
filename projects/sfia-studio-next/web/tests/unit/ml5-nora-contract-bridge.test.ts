@@ -103,7 +103,12 @@ describe("ML5 CA-01 Nora contract bridge helpers", () => {
     expect(body.engagements.expectedResult).toBe("Un écran affiche les situations");
     expect(body.exclusions).toEqual(["Pas d'accès au réseau"]);
     expect(body.acceptance.criteria).toEqual([]);
-    expect(body.gitScope).toEqual({ required: false });
+    expect(body.gitScope).toEqual({
+      required: false,
+      determinantUnknown: false,
+      gitEffect: "none",
+      businessMutation: false,
+    });
   });
 
   it("uses the realization mission rather than Nora's preparation objective", () => {

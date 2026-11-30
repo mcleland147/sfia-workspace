@@ -4,8 +4,10 @@
  */
 
 import { StudioError } from "@/lib/http-errors";
-import { listProjectGitLinks } from "@/domains/integrations/project-link-service";
-import { applyCommonRestitution, type RestitutionDestination } from "./restitution-obligations";
+import {
+  applyCommonRestitution,
+  resolveAuthorizedRestitutionDestination,
+} from "./restitution-obligations";
 import {
   loadInvestigationSnapshot,
   saveInvestigationSnapshot,
@@ -88,30 +90,11 @@ export async function prepareTechnicalContractFromNora(
       : []),
   ];
 
-  const links = await listProjectGitLinks(input.pilotId, input.projectId);
-  const proposed = input.body.gitScope?.repositoryFullName?.trim() || null;
-  const usable = links.filter((link) => link.fullName.trim() && link.defaultBranch?.trim());
-  const matched = proposed ? usable.filter((link) => link.fullName === proposed) : usable;
-  const destination: RestitutionDestination | null =
-    matched.length === 1
-      ? {
-          repositoryFullName: matched[0].fullName,
-          baseRef: matched[0].defaultBranch!.trim(),
-          baseSha: null,
-          workBranch: "sfia/restitution",
-          businessMutation: input.body.gitScope?.required === true,
-          contradictory: false,
-        }
-      : usable.length > 1
-        ? {
-            repositoryFullName: proposed ?? "",
-            baseRef: "",
-            baseSha: null,
-            workBranch: "sfia/restitution",
-            businessMutation: input.body.gitScope?.required === true,
-            contradictory: true,
-          }
-        : null;
+  const destination = await resolveAuthorizedRestitutionDestination({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    body: input.body,
+  });
   const body = applyCommonRestitution(input.body, destination, input.contractKey);
   const docReadiness = evaluateContractReadiness({
     body,

@@ -169,3 +169,7 @@ Pour chaque exigence : **source R1/R2/ML5 → test Q/PF/ T-xx → composant/flux
 Verdicts applicables : `ML5 PARTIAL — GOVERNED GAPS`, `ML5 INTEGRATED — QUALIFICATION IN PROGRESS`, `ML5 QUALIFIED FOR MORRIS REVIEW — WITH RESERVES`, `ML5 ACCEPTED BY MORRIS — SCOPE AND RESERVES EXPLICIT`.
 
 **État de création :** `CONFORMITY REVIEW DOCUMENTED / ACCEPTANCE CONTRACT CANDIDATE / NOT MERGED / NOT BEHAVIOR PROVEN / NOT ADOPTED`. Ce document ne donne aucun GO de push projet, PR/merge, recette, LIVE/REAL mutatif ou promotion.
+
+## 7. Fait C1 du 30 novembre 2026
+
+La restitution Git d'une réalisation Cursor vise le dépôt autorisé du projet. Elle n'impose pas la branche, le SHA ni le chemin. Elle ne rend pas Git obligatoire pour créer un projet ou pour le travail cognitif de Nora. Le format v1 des trois restitutions est une exigence du contrat, pas une collecte. T-03 reste partiel jusqu'à C2. La conformité ML5 n'est pas déclarée.

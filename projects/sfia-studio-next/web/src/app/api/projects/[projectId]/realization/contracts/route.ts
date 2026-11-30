@@ -5,8 +5,10 @@ import {
   listTechnicalContracts,
 } from "@/domains/execution/technical-contract";
 import { prepareTechnicalContractFromNora } from "@/domains/execution/nora-contract-prepare";
-import { applyCommonRestitution } from "@/domains/execution/restitution-obligations";
-import { listProjectGitLinks } from "@/domains/integrations/project-link-service";
+import {
+  applyCommonRestitution,
+  resolveAuthorizedRestitutionDestination,
+} from "@/domains/execution/restitution-obligations";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 import { requireStudioSession } from "@/domains/identity/session";
 import { studioErrorResponse } from "@/lib/http-errors";
@@ -78,24 +80,12 @@ export async function POST(req: Request, ctx: { params: Promise<{ projectId: str
 
     // Manual/API create: always DRAFT. READY only via server-side /ready route (CF-02).
     // Obligations are rewritten canonically. A client text cannot add or remove them.
-    const links = await listProjectGitLinks(session.pilotId, projectId);
-    const proposed = body.body.gitScope?.repositoryFullName?.trim() || null;
-    const usable = links.filter((link) => link.fullName.trim() && link.defaultBranch?.trim());
-    const matched = proposed ? usable.filter((link) => link.fullName === proposed) : usable;
-    const normalized = applyCommonRestitution(
-      body.body,
-      matched.length === 1
-        ? {
-            repositoryFullName: matched[0].fullName,
-            baseRef: matched[0].defaultBranch!.trim(),
-            baseSha: null,
-            workBranch: "sfia/restitution",
-            businessMutation: body.body.gitScope?.required === true,
-            contradictory: false,
-          }
-        : null,
-      body.contractKey,
-    );
+    const destination = await resolveAuthorizedRestitutionDestination({
+      pilotId: session.pilotId,
+      projectId,
+      body: body.body,
+    });
+    const normalized = applyCommonRestitution(body.body, destination, body.contractKey);
     const result = await createTechnicalContract({
       pilotId: session.pilotId,
       projectId,

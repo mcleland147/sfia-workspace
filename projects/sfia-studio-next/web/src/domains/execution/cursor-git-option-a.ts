@@ -112,25 +112,33 @@ export function buildCursorGitMandateFromScope(
     baseRef?: string | null;
     workBranch?: string | null;
     baseSha?: string | null;
+    restitutionFolderRule?: string | null;
+    publicationOps?: Array<"create_branch" | "commit" | "push">;
+    businessMutation?: boolean;
   } | null | undefined,
   opts?: { allowPullRequest?: boolean; allowMerge?: boolean },
 ): CursorGitMandate | null {
-  if (!gitScope?.required) return null;
-  const repositoryFullName = (gitScope.repositoryFullName ?? "").trim();
-  const baseRef = (gitScope.baseRef ?? "").trim();
-  const workBranch = (gitScope.workBranch ?? "").trim();
+  const repositoryFullName = (gitScope?.repositoryFullName ?? "").trim();
+  const baseRef = (gitScope?.baseRef ?? "").trim();
+  const workBranch = (gitScope?.workBranch ?? "").trim();
+  const restitution = Boolean(gitScope?.restitutionFolderRule?.trim());
+  if (!gitScope || (!gitScope.required && !restitution)) return null;
   if (!repositoryFullName || !baseRef || !workBranch) return null;
-  if (workBranch === "main" || workBranch === "master") {
-    return null;
-  }
+  if (workBranch === "main" || workBranch === "master") return null;
+  const declared = (gitScope.publicationOps ?? []).filter(
+    (op): op is "create_branch" | "commit" | "push" =>
+      op === "create_branch" || op === "commit" || op === "push",
+  );
+  const allowedOps: Array<"create_branch" | "commit" | "push"> =
+    declared.length > 0 ? declared : ["commit", "push", "create_branch"];
   return {
     repositoryFullName,
     baseRef,
     workBranch,
     baseSha: gitScope.baseSha?.trim() || null,
-    allowedOps: ["commit", "push", "create_branch"],
-    allowPullRequest: Boolean(opts?.allowPullRequest),
-    allowMerge: Boolean(opts?.allowMerge),
+    allowedOps,
+    allowPullRequest: gitScope.publicationOps ? false : Boolean(opts?.allowPullRequest),
+    allowMerge: gitScope.publicationOps ? false : Boolean(opts?.allowMerge),
   };
 }
 

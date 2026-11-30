@@ -168,7 +168,7 @@ Les colonnes `État`/`Preuve et revue` sont **éditables à chaque revue signifi
 | ☐ | `E11` | Retrouver durablement interventions, contrats, versions, événements et tentatives, y compris hors cycle. | PARTIEL | Tables durables ; UI historique 12.04 non câblée |
 | ☐ | `E12` | Vérifier seulement les MCP indispensables à la mission : chargement, authentification, invocabilité et permissions réelles. | NV | mcpRequired listé dans plan ; vérification LIVE non faite |
 | ☐ | `E13` | Ne pas construire un gestionnaire MCP/approbations dans Studio, ni désactiver globalement les protections pour rendre un test vert. | PARTIEL | Aucun admin MCP ajouté |
-| ☐ | `E14` | Ne pas forcer Git/MCP sur une mission qui n'en a pas besoin ; production et DEV utilisent le même sens du contrat avec environnements distincts. | PARTIEL | gitScope/mcp optionnels sur plan |
+| ☐ | `E14` | Ne pas forcer Git/MCP sur une mission qui n'en a pas besoin ; production et DEV utilisent le même sens du contrat avec environnements distincts. | PARTIEL | C1 : la restitution Git est obligatoire pour une réalisation Cursor, y compris sans mutation du dépôt métier. La mutation métier et MCP restent non forcés. Git n'est pas un prérequis de toute activité Studio. |
 | ☐ | `E15` | Isoler concurrents, projets, workspaces, identités SDK, secrets et rapports ; aucun croisement de tentative. | PARTIEL | P0-02 + refus racines dans arbres produit ; client cwd refusé ; LIVE isolation OS NOT PROVEN |
 
 ### F. Git de travail et continuité des réalisations
@@ -303,7 +303,7 @@ Les colonnes `État`/`Preuve et revue` sont **éditables à chaque revue signifi
 | `E11` | PARTIAL | D7/UX | attempts list execution | Historique Figma 12.04/05 non équivalent |
 | `E12` | PARTIAL | D7 | mcp-capability-check + prepare gate | Cycle 7 — check conditionnel ; inventaire déclaratif ; MCP REAL gated |
 | `E13` | IMPLEMENTED | D7 | pas d'admin MCP Studio | Exigence négative respectée |
-| `E14` | PARTIAL | D7 | gitScope/mcp optionnels | — |
+| `E14` | PARTIAL | D7 | restitution Git distincte de la mutation métier | C1 — `resolveAuthorizedRestitutionDestination` |
 | `E15` | PARTIAL | D7 | workspace-resolver root | Isolation OS/Pilotes non prouvée |
 | `F01` | PARTIAL | D7/D9 | observeWorkspaceGitFacts + preflight | CP-01 C7 — observations indépendantes ; GitHub REAL NON |
 | `F02` | PARTIAL | D7/D9 | cursor-git-option-a harness | Workspace isolé test ; OS multi-Pilote ouvert |

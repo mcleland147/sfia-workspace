@@ -30,6 +30,11 @@ const BLOCKED_REASON: Record<string, string> = {
   COMMON_OBLIGATIONS_ABSENT: "Les obligations de restitution ne sont pas au contrat. Reprenez-le avec Nora.",
   GIT_DESTINATION_ABSENT: "La destination Git de restitution n'est pas établie.",
   GIT_DESTINATION_CONTRADICTORY: "La destination Git est contradictoire.",
+  GIT_EFFECT_UNKNOWN: "Le besoin Git est établi, mais la mission ne dit pas s'il s'agit d'une lecture ou d'une modification.",
+  GIT_NOT_AUTHORIZED: "Le dépôt n'est plus rattaché, actif ou lisible pour ce projet.",
+  GIT_BASE_SHA_INVALID: "La référence de base n'a pas de SHA qualifié.",
+  GIT_BASE_UNRESOLVED: "La référence de base ne se résout plus.",
+  GIT_FOLDER_RULE_INVALID: "La règle de dossier de restitution n'est pas sûre.",
 };
 
 const INTERVENTION_STATUS: Record<string, string> = {
@@ -106,20 +111,14 @@ export function gitScopeLabel(scope: {
   restitutionFolderRule?: string | null;
   businessMutation?: boolean;
 } | null | undefined): string {
-  if (!scope) return "Le besoin d'un dépôt n'a pas été indiqué.";
-  if (scope.determinantUnknown) return "Le besoin d'un dépôt n'est pas encore établi.";
-  if ("restitutionFolderRule" in scope && scope.restitutionFolderRule) {
-    const name = scope.repositoryFullName?.trim();
-    const mutation = "businessMutation" in scope && scope.businessMutation;
-    return name
-      ? `Restitution Git : ${name}. ${mutation ? "La mission modifie aussi le dépôt." : "La mission ne modifie pas le dépôt métier."} Dossier : ${scope.restitutionFolderRule}.`
-      : "La restitution Git est exigée. Le dépôt de destination n'est pas encore établi.";
-  }
-  if (!scope.required) return "Aucun dépôt n'est requis pour cette réalisation.";
+  if (!scope) return "La destination Git n'est pas au contrat.";
+  if (scope.determinantUnknown) return "Le besoin Git de la mission n'est pas encore établi.";
   const name = scope.repositoryFullName?.trim();
-  return name
-    ? `Un dépôt est nécessaire : ${name}.`
-    : "Un dépôt est nécessaire. Son identité n'est pas encore précisée.";
+  if (!name) return "Le dépôt autorisé rattaché au projet n'est pas établi.";
+  const mutation = "businessMutation" in scope && scope.businessMutation;
+  return mutation
+    ? `Dépôt autorisé : ${name}. La mission modifie ce dépôt. Cursor choisit la branche et les chemins dans ce dépôt.`
+    : `Dépôt autorisé : ${name}. La mission ne modifie pas ce dépôt. La restitution est publiée dans ce dépôt.`;
 }
 
 /** Maps a known technical message to a sentence the Pilot can act on. */

@@ -71,14 +71,12 @@ export function projectIntegralContract(input: {
   const gitLines = git
     ? [
         `Git requis : ${git.determinantUnknown ? "inconnu" : git.required ? "oui" : "non"}`,
-        `Dépôt : ${git.repositoryFullName ?? "non établi"}`,
-        `Référence de base : ${git.baseRef ?? "non établie"}`,
-        `Branche : ${git.workBranch ?? "non établie"}`,
-        `SHA de base : ${git.baseSha ?? "non établi"}`,
-        `Branche de restitution : ${git.workBranch ?? "non établie"}`,
-        `Dossier de restitution : ${git.restitutionFolderRule ?? "non établi"}`,
-        `Opérations : ${(git.publicationOps ?? []).join(", ") || "non établies"}`,
+        `Dépôt autorisé : ${git.repositoryFullName ?? "non établi"}`,
+        `Opérations autorisables : ${(git.publicationOps ?? []).join(", ") || "non établies"}`,
         `Modification du dépôt métier : ${git.businessMutation ? "oui" : "non"}`,
+        `Restriction de branche : ${git.workBranch ?? "aucune — Cursor la choisit"}`,
+        `Restriction de SHA : ${git.baseSha ?? "aucune"}`,
+        `Restriction de chemin : ${git.restitutionFolderRule ?? "aucune — Cursor l'organise"}`,
       ]
     : ["Git : besoin non établi"];
   const lines = [

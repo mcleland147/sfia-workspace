@@ -295,6 +295,10 @@ function buildScriptedReport(
 }
 
 /** C1 guard. True when a provider call would be LIVE or the modes disagree. */
+function sdkResultText(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
 export function cursorLiveDispatchBlocked(planMode: string, resolvedMode: string): boolean {
   return planMode === "LIVE" || resolvedMode === "LIVE" || planMode !== resolvedMode;
 }
@@ -385,8 +389,12 @@ export async function dispatchCursorRun(
   }
   const modelId = resolveCursorModelId(input.modelId);
   const { Agent } = await import("@cursor/sdk");
+  const apiKey = keyResolved.apiKey ?? undefined;
+  if (!apiKey) {
+    throw new Error("CURSOR_SDK_UNAVAILABLE — clé absente après résolution");
+  }
   const agent = await Agent.create({
-    apiKey: keyResolved.apiKey,
+    apiKey,
     model: { id: modelId },
     local: { cwd: input.workspaceCwd },
   });
@@ -444,6 +452,7 @@ export async function dispatchCursorRun(
     waited.status === "cancelled"
       ? waited.status
       : "unknown";
+  const waitedResult = sdkResultText(waited.result);
   return {
     mode,
     sendRequestedAt,
@@ -453,7 +462,7 @@ export async function dispatchCursorRun(
     runId: run.id ?? null,
     terminalStatus: terminal,
     lastActivitySummary: lastActivitySummary ?? `SDK_${String(waited.status).toUpperCase()}`,
-    resultText: typeof waited.result === "string" ? waited.result : null,
+    resultText: waitedResult,
     limits: [
       "LIVE_SDK",
       `API_KEY_SOURCE_${keyResolved.source}`,

@@ -298,24 +298,28 @@ export function ContractViewer(props: {
                         testId="contract-proofs"
                       />
                       <Lines
-                        title="Obligations de restitution"
-                        items={
-                          c.acceptance?.commonObligations
-                            ? [
-                                c.acceptance.commonObligations.sdkReport,
-                                c.acceptance.commonObligations.reviewHandoff,
-                                c.acceptance.commonObligations.gitProductions,
-                              ]
-                            : []
-                        }
-                        empty="Les obligations de restitution ne sont pas au contrat. Reprenez-le avec Nora."
+                        title="Rapport SDK"
+                        items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.sdkReport] : []}
+                        empty="Le rapport SDK n'est pas au contrat."
+                        testId="contract-restitution-sdk"
+                      />
+                      <Lines
+                        title="Review Handoff"
+                        items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.reviewHandoff] : []}
+                        empty="Le Review Handoff n'est pas au contrat."
+                        testId="contract-restitution-handoff"
+                      />
+                      <Lines
+                        title="Productions Git"
+                        items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.gitProductions] : []}
+                        empty="Les productions Git ne sont pas au contrat."
                         testId="contract-restitution"
                       />
                       <p data-testid="contract-git">{gitScopeLabel(c.gitScope)}</p>
                       <p data-testid="contract-git-ops">
                         {c.gitScope?.publicationOps?.length
-                          ? `Opérations prévues : ${c.gitScope.publicationOps.join(", ")}. Pull request, merge et force-push sont exclus.`
-                          : "Aucune opération de publication n'est encore établie."}
+                          ? `Opérations autorisables : ${c.gitScope.publicationOps.join(", ")}. Elles ne sont pas exécutées d'office. Pull request, merge et force-push sont exclus.`
+                          : "Aucune opération de publication n'est encore autorisable."}
                       </p>
                     </>
                   ) : null}

@@ -5991,3 +5991,15 @@ Cette synchronisation ne modifie ni code ni RECETTE/STABLE, ne clôt pas les ré
 - **Réserve** : le SHA de base n'est pas observé dans ce cycle. Un contrat Nora dont le dépôt est rattaché reste DRAFT tant que ce SHA n'est pas établi. Les six frames Figma C1 ne sont pas encore comparées au runtime.
 - **Statut** : SHA consigné dans le Review Pack · C2 NON AUTORISÉ · LOT 1 NOT ACCEPTED — NOT ADOPTED
 
+## DELIV-2026-11-30-ML5-C1-RESTITUTION-DESTINATION
+
+- **Date** : 2026-11-30
+- **Cycle** : 08 Delivery / Critical · lot 2 · C1 finalisation corrective
+- **Base** : `69f36cb4ae0b2acf5d66feb461d1a6c106342dab`
+- **Nature** : la destination de restitution est le dépôt autorisé rattaché au projet. Branche, SHA et chemin ne sont plus exigés pour READY. Les trois restitutions portent le format v1 et s'inspectent dans le volet 5. Une restriction déterminante reste opposable. Un nouvel effet est refusé si le dépôt n'est plus autorisé. Le dispatch LIVE reste refusé.
+- **Schéma** : 031 inchangé · aucune migration
+- **Build DEV** : `RCVlX5COxoDR7taIqA3Gf` · 127.0.0.1:3100 · SCRIPTED
+- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
+- **Réserve** : comparaison graphique exhaustive Figma/runtime reportée à la RECETTE intégrée, propriétaire Morris, sortie lors de cette recette. La transmission intégrale reste C2.
+- **Statut** : correction locale · C2 NON AUTORISÉ · LOT 1 NOT ACCEPTED — NOT ADOPTED
+

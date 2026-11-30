@@ -45,6 +45,7 @@ export type TechnicalContractBody = {
      * into a historical fingerprint.
      */
     commonObligations?: {
+      formatVersion?: string;
       sdkReport: string;
       reviewHandoff: string;
       gitProductions: string;
@@ -65,13 +66,19 @@ export type TechnicalContractBody = {
     baseRef?: string | null;
     workBranch?: string | null;
     baseSha?: string | null;
-    /** Canonical per-attempt folder rule. The attempt id is bound in C2. */
+    /** Optional path restriction stated for the mission. Not a universal folder. */
     restitutionFolderRule?: string | null;
     publicationOps?: Array<"create_branch" | "commit" | "push">;
-    /** True when the mission itself modifies the business repository. */
+    /** True only when Nora stated that the mission modifies the business repository. */
     businessMutation?: boolean;
+    /** Structured effect stated by Nora. Absent means the effect is not established. */
+    gitEffect?: "read" | "mutate" | "none";
+    /** Repository row verified by Studio. Absent on historical and fixture contracts. */
+    repositoryId?: string | null;
     /** Nora proposed a repository that does not match the attached one. */
     contradictory?: boolean;
+    /** Set only when the current attachment or integration no longer authorizes the destination. */
+    authorityGap?: "disconnected" | "detached" | "revoked" | "unreadable" | null;
   } | null;
 };
 

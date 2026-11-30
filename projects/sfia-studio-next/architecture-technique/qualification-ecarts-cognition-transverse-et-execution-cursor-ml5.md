@@ -1632,3 +1632,7 @@ Morris conserve la composition runtime de Travail. Les frames 12.02, 12.03, 12.1
 La projection d'un tour n'ajoute une référence de contrat que si la ligne persistée a ce tour comme `sourceTurnCommandId`, pour le même projet et le même Pilote. Un retour UNCHANGED ne crée pas de lien de production sur le tour courant. Le JSON historique n'est pas réécrit.
 
 Le tour Nora LIVE unique du 30 novembre, fixture `proj_5df7937b-744f-4a7c-90d1-364e7ce0c140`, a conclu « examen insuffisant ». Le contrat, sa version et son empreinte sont restés inchangés. Aucune qualification Q2 n'a été établie. Aucun second tour n'a été lancé. Le produit n'est pas publié.
+
+## 18.14.11. Correction C1 — destination résolue, transmission non construite
+
+`resolveAuthorizedRestitutionDestination` est le seul propriétaire de la destination pour la préparation Nora et la création manuelle. Il confirme le dépôt autorisé et sa lisibilité. Il n'inscrit ni branche, ni SHA, ni chemin, sauf restriction déterminante déclarée. `restitutionAuthorityGap` est rejoué à READY, à la préparation, à l'autorisation et au dispatch. L'absence de `repositoryId` sur un contrat historique ne réécrit pas la ligne. Le format de restitution v1 est écrit dans `acceptance.commonObligations`. La transmission intégrale et son empreinte restent hors de ce cycle. La comparaison graphique exhaustive est une réserve de RECETTE, pas une preuve de conformité.

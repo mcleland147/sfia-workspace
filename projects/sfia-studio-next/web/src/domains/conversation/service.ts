@@ -1963,6 +1963,10 @@ export async function postUserMessageAndNora(
               applicability: production?.applicability ?? null,
               contractId: production?.contractId ?? parameters?.contractId ?? null,
               gitNeed: production?.gitNeed ?? null,
+              gitEffect: production?.gitEffect ?? null,
+              repositoryFullName: production?.repositoryFullName ?? null,
+              baseRef: production?.baseRef ?? null,
+              workBranch: production?.workBranch ?? null,
             });
             preparedContract = bridge.prepared;
             if (!preparedContract) {

@@ -45,6 +45,11 @@ export const CursorContractProductionArgsSchema = z.object({
    */
   applicability: z.enum(["unchanged_applicable", "changed", "insufficient"]).optional(),
   gitNeed: z.enum(["required", "not_required", "unknown"]).optional(),
+  /** Structured effect. Studio does not infer it from the mission wording. */
+  gitEffect: z.enum(["read", "mutate", "none"]).optional(),
+  repositoryFullName: z.string().min(3).max(200).optional(),
+  baseRef: z.string().min(1).max(200).optional(),
+  workBranch: z.string().min(1).max(200).optional(),
   realizationOperation: RealizationOperationSchema.optional(),
   /** References Studio must verify. They are not creation authority. */
   contractKey: z.string().min(3).max(120).optional(),

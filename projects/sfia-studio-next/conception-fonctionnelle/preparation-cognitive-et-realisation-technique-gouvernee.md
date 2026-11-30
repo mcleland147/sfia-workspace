@@ -785,3 +785,9 @@ La préparation fonctionnelle est suffisamment cadrée pour une revue de clôtur
 - **Transposition UX** : source Figma validée ≠ implémentation. Extraction L0/L1/L2, composants, assets, états, scroll, navigation et capture-source hashée avant le code concerné ; comparaison BROWSER/runtime et preuves après construction sous gate distinct.
 
 **Verdict de conception : ALIGNEMENT DOCUMENTÉ — NOT IMPLEMENTED / NOT BEHAVIOR PROVEN / GATE C OPEN.**
+
+## 19.9. Complément C1 — restitution Git distincte de la mutation métier
+
+**Constat de construction du 30 novembre 2026, sur la branche produit.** Il n'ouvre pas la branche documentaire et ne remplace pas la conception v0.10.
+
+Une réalisation Cursor emporte trois obligations de restitution au format v1 : le rapport SDK, le Review Handoff Markdown et les productions Git avec leur manifeste. La destination est le dépôt autorisé rattaché au projet. Studio n'impose ni branche, ni SHA, ni chemin. Cursor les choisit dans ce dépôt, sans élargir la mission. Une restriction déterminante propre à la mission reste opposable. La restitution ne transforme pas une lecture ou une mission externe en modification du dépôt. Un besoin Git encore indéterminé bloque le contrat prêt. Le volet 5 porte ces exigences. Les exemples des frames restent fictifs. La transmission intégrale vers le SDK n'est pas établie par ce complément. La comparaison graphique exhaustive est reportée à la RECETTE intégrée.

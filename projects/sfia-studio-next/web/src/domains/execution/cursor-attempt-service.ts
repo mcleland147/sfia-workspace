@@ -118,15 +118,21 @@ export async function prepareCursorExecution(input: {
       { exposeMessage: true },
     );
   }
-  const { restitutionBlockedReasons } = await import("./restitution-obligations");
-  const restitutionGaps = restitutionBlockedReasons({
+  const { restitutionBlockedReasons, restitutionAuthorityGap } = await import("./restitution-obligations");
+  const restitutionBody = {
     acceptance: JSON.parse(contract.acceptanceJson || "{}"),
     gitScope: contract.gitScopeJson ? JSON.parse(contract.gitScopeJson) : null,
-  } as import("./types").TechnicalContractBody);
-  if (restitutionGaps.length > 0) {
+  } as import("./types").TechnicalContractBody;
+  const restitutionGaps = restitutionBlockedReasons(restitutionBody);
+  const authorityGap = await restitutionAuthorityGap({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    body: restitutionBody,
+  });
+  if (restitutionGaps.length > 0 || authorityGap) {
     throw new StudioError(
       "REQUIRES_REQUALIFICATION",
-      `Ce contrat ne peut plus produire d'effet : ${restitutionGaps.join(", ")}. Reprenez-le avec Nora.`,
+      `Ce contrat ne peut plus produire d'effet : ${[...restitutionGaps, authorityGap].filter(Boolean).join(", ")}. Reprenez-le avec Nora.`,
       { exposeMessage: true },
     );
   }
@@ -161,7 +167,7 @@ export async function prepareCursorExecution(input: {
     ? (JSON.parse(contract.gitScopeJson) as CursorExecutionPlan["gitScope"])
     : null;
   // DÉC-ML5-GIT Option A — CP-01 independent Git observations (never contract SHA echo).
-  if (gitScope?.required) {
+  if (gitScope?.businessMutation && gitScope.workBranch) {
     const {
       buildCursorGitMandateFromScope,
       observeWorkspaceGitFacts,
@@ -601,6 +607,26 @@ export async function authorizeCursorExecution(input: {
     if (contract.fingerprint !== row.fingerprint) {
       throw new StudioError("REQUIRES_REQUALIFICATION", "Contrat divergé depuis prepare");
     }
+    const { restitutionBlockedReasons, restitutionAuthorityGap } = await import("./restitution-obligations");
+    const restitutionBody = {
+      acceptance: JSON.parse(contract.acceptanceJson || "{}"),
+      gitScope: contract.gitScopeJson ? JSON.parse(contract.gitScopeJson) : null,
+    } as import("./types").TechnicalContractBody;
+    const restitutionGaps = [
+      ...restitutionBlockedReasons(restitutionBody),
+      await restitutionAuthorityGap({
+        pilotId: input.pilotId,
+        projectId: input.projectId,
+        body: restitutionBody,
+      }),
+    ].filter(Boolean);
+    if (restitutionGaps.length > 0) {
+      throw new StudioError(
+        "REQUIRES_REQUALIFICATION",
+        `Autorisation refusée : ${restitutionGaps.join(", ")}. Reprenez le contrat avec Nora.`,
+        { exposeMessage: true },
+      );
+    }
     await assertInterventionAllowsNewEffect(tx, {
       interventionId: contract.interventionId,
       projectId: input.projectId,
@@ -862,6 +888,26 @@ export async function dispatchCursorExecution(input: {
       .limit(1)
   )[0];
   if (!contract) throw new StudioError("NOT_FOUND", "Contrat disparu");
+  const { restitutionBlockedReasons, restitutionAuthorityGap } = await import("./restitution-obligations");
+  const dispatchBody = {
+    acceptance: JSON.parse(contract.acceptanceJson || "{}"),
+    gitScope: contract.gitScopeJson ? JSON.parse(contract.gitScopeJson) : null,
+  } as import("./types").TechnicalContractBody;
+  const dispatchGaps = [
+    ...restitutionBlockedReasons(dispatchBody),
+    await restitutionAuthorityGap({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      body: dispatchBody,
+    }),
+  ].filter(Boolean);
+  if (dispatchGaps.length > 0) {
+    throw new StudioError(
+      "REQUIRES_REQUALIFICATION",
+      `Dispatch refusé : ${dispatchGaps.join(", ")}. Aucun appel fournisseur.`,
+      { exposeMessage: true },
+    );
+  }
   if (contract.fingerprint !== row.fingerprint || contract.status !== "READY") {
     throw new StudioError(
       "REQUIRES_REQUALIFICATION",

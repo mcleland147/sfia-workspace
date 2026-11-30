@@ -179,5 +179,13 @@ Conformité globale : **0 VÉRIFIÉ** — preuves BROWSER/F2/LIVE/REAL absentes.
 
 Les trois obligations communes sont écrites par Studio dans `acceptance.commonObligations`. La destination de restitution est portée par `gitScope`. Aucune table nouvelle. Un contrat historique sans ces champs conserve son empreinte. Un tel contrat, même encore marqué READY, ne peut plus préparer d'effet. Le dispatch Cursor LIVE est refusé avant l'appel fournisseur. L'instruction seule reste ce qui serait transmis : cette transmission intégrale est C2, non construit ici.
 
-Limite : le SHA de base n'est pas lu sur le dépôt distant. Tant qu'il manque, la qualification reste DRAFT avec la cause `GIT_DESTINATION_ABSENT`. Le dépôt, la branche de restitution `sfia/restitution` et la règle de dossier sont néanmoins inscrits lorsqu'un seul dépôt rattaché est résolu.
+Limite du premier passage : le SHA de base n'était pas lu sur le dépôt. Cette limite est corrigée dans le même cycle.
+
+## C1 — correction de destination (2026-11-30)
+
+`resolveAuthorizedRestitutionDestination` est le propriétaire unique, appelé par la préparation Nora et par la création manuelle. La destination exigée pour READY est le dépôt autorisé rattaché au projet : intégration connectée, dépôt actif, rattachement présent, lecture possible. Aucune branche, aucun SHA et aucun chemin de restitution ne sont imposés. Cursor les choisit dans ce dépôt après l'autorisation du Pilote. Une branche protégée, un SHA invalide ou un chemin dangereux déclarés comme restriction de la mission restent opposables.
+
+Le besoin Git inconnu reste inconnu. `required` ne signifie plus que le dépôt métier est modifié. Les opérations `create_branch`, `commit` et `push` sont autorisables et ne sont pas exécutées d'office. Le contrôle est rejoué à READY, à la préparation, à l'autorisation et au dispatch. Un dépôt détaché ou une intégration révoquée refuse le nouvel effet. Les effets déjà terminés ne sont pas annulés.
+
+Les trois obligations portent le format v1 : rapport SDK, Review Handoff Markdown et productions Git avec manifeste. Elles sont inspectables dans le volet 5. Les cartes séparées ont été retirées. La comparaison graphique exhaustive Figma/runtime est reportée à la RECETTE intégrée, sur décision de Morris. La transmission intégrale vers le SDK reste C2.
 
