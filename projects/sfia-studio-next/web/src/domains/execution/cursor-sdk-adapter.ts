@@ -14,6 +14,9 @@
  */
 
 import { createHash } from "crypto";
+import { readFileSync } from "fs";
+import { homedir } from "os";
+import { join } from "path";
 import { scriptedPutTree } from "@/domains/integrations/scripted-github-provider";
 import { RESTITUTION_HANDOFF_HEADINGS } from "./restitution-format";
 import type { CursorLiveProjection } from "./types";
@@ -71,6 +74,25 @@ export type LiveSdkBoundary = {
 };
 
 let liveSdkBoundary: LiveSdkBoundary | null = null;
+let cursorIdentityReader: (() => string | null) | null = null;
+
+/** Test seam. Production reads the local SDK store email and never the key. */
+export function __setCursorIdentityReaderForTests(reader: (() => string | null) | null): void {
+  cursorIdentityReader = reader;
+}
+
+export function readObservedCursorIdentity(): string | null {
+  if (cursorIdentityReader) return cursorIdentityReader();
+  try {
+    const parsed = JSON.parse(
+      readFileSync(join(homedir(), ".cursor", "sdk", "auth.json"), "utf8"),
+    ) as { email?: unknown };
+    const email = typeof parsed.email === "string" ? parsed.email.trim() : "";
+    return email || null;
+  } catch {
+    return null;
+  }
+}
 
 /** Test substitution at the provider boundary. It never proves a real SDK call. */
 export function __setLiveSdkBoundaryForTests(boundary: LiveSdkBoundary | null): void {
@@ -317,6 +339,7 @@ export function __resetScriptedCursorRunsForTests(): void {
   scriptedObserveFaultsLeft = null;
   scriptedResultFactory = null;
   liveSdkBoundary = null;
+  cursorIdentityReader = null;
 }
 
 function scriptedHoldCount(): number {
@@ -656,6 +679,22 @@ export async function dispatchCursorRun(
       workspaceCwd: input.workspaceCwd,
       modelId: resolveCursorModelId(input.modelId),
     });
+    let terminalStatus = sent.terminalStatus;
+    const limits = ["LIVE_PATH_SUBSTITUTED", "NOT_A_PROVIDER_PROOF", "NO_REAL_SIDE_EFFECT"];
+    const naturalEnd = terminalStatus === "finished" || terminalStatus === "error";
+    if (!naturalEnd && sent.runId && input.onRunIdentified) {
+      const handling = await input.onRunIdentified({ agentId: sent.agentId, runId: sent.runId });
+      if (handling === "stop") {
+        limits.push("DEFERRED_STOP_APPLIED", "CANCEL_IS_NOT_CONFIRMATION", "CANCEL_IS_NOT_ROLLBACK");
+        if (liveSdkBoundary.cancel) {
+          const cancelled = await liveSdkBoundary.cancel({ runId: sent.runId });
+          if (cancelled.status.toLowerCase() === "cancelled") terminalStatus = "cancelled";
+          else limits.push("CANCEL_REQUESTED_NOT_CONFIRMED");
+        } else {
+          limits.push("CANCEL_REQUESTED_NOT_CONFIRMED");
+        }
+      }
+    }
     return {
       mode: "LIVE",
       provenance: "SUBSTITUTE",
@@ -664,10 +703,10 @@ export async function dispatchCursorRun(
       runObservedAt: sendRequestedAt,
       agentId: sent.agentId,
       runId: sent.runId,
-      terminalStatus: sent.terminalStatus,
+      terminalStatus,
       lastActivitySummary: "LIVE_PATH_SUBSTITUTED",
       resultText: sent.resultText,
-      limits: ["LIVE_PATH_SUBSTITUTED", "NOT_A_PROVIDER_PROOF", "NO_REAL_SIDE_EFFECT"],
+      limits,
     };
   }
   if ((process.env.SFIA_C5_QUALIFICATION_SDK || "").trim() !== "sdk") {
@@ -715,6 +754,33 @@ export async function dispatchCursorRun(
   }
   ackReceivedAt = new Date().toISOString();
   if (!runObservedAt) runObservedAt = ackReceivedAt;
+  const identifiedRunId = run.id ?? null;
+  if (identifiedRunId && input.onRunIdentified) {
+    const handling = await input.onRunIdentified({ agentId: agent.agentId, runId: identifiedRunId });
+    if (handling === "stop") {
+      if (typeof run.cancel === "function") await run.cancel();
+      return {
+        mode,
+        sendRequestedAt,
+        ackReceivedAt,
+        runObservedAt,
+        agentId: agent.agentId,
+        runId: identifiedRunId,
+        terminalStatus: null,
+        provenance: "SDK",
+        lastActivitySummary: lastActivitySummary ?? "SDK_CANCEL_REQUESTED_NOT_CONFIRMED",
+        resultText: null,
+        limits: [
+          "LIVE_SDK",
+          `API_KEY_SOURCE_${keyResolved.source}`,
+          `MODEL_${modelId}`,
+          "DEFERRED_STOP_APPLIED",
+          "CANCEL_REQUESTED_NOT_CONFIRMED",
+          "CANCEL_IS_NOT_ROLLBACK",
+        ],
+      };
+    }
+  }
 
   const waitForTerminal = input.waitForTerminal === true;
   if (!waitForTerminal) {

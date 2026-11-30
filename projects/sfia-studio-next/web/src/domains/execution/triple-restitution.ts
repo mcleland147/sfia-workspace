@@ -113,7 +113,7 @@ function state(
 export function sdkOriginalFromAdapterText(input: {
   text: string | null | undefined;
   attemptId: string;
-  mode: "SCRIPTED" | "LIVE";
+  mode: "SCRIPTED" | "LIVE" | "SUBSTITUTE";
   agentId?: string | null;
   runId?: string | null;
   receivedAt?: string;
@@ -272,7 +272,7 @@ export async function collectTripleRestitution(input: {
   if (plan.effectProviderMode === "LIVE") {
     const { realQualificationAllows } = await import("./cursor-attempt-service");
     const githubMode = resolveConfiguredEffectProviderMode();
-    const allowed = await realQualificationAllows(plan, input.projectId, Boolean(live.stopRequestedAt));
+    const allowed = await realQualificationAllows(plan, input.projectId, false, row.id);
     const repository = plan.gitScope?.repositoryFullName ?? null;
     if (!allowed || (githubMode === "REAL" && repository !== "mcleland147/chantiers360") || (githubMode !== "SCRIPTED" && githubMode !== "REAL")) {
       return { ...refused, reason: "CURSOR_OR_GITHUB_REAL_FORBIDDEN" };
@@ -280,6 +280,15 @@ export async function collectTripleRestitution(input: {
   } else if (plan.effectProviderMode !== "SCRIPTED" || resolveConfiguredEffectProviderMode() !== "SCRIPTED") {
     return { ...refused, reason: "CURSOR_OR_GITHUB_REAL_FORBIDDEN" };
   }
+  const githubMode = resolveConfiguredEffectProviderMode();
+  const liveLimits = live.limits ?? [];
+  const sdkMode: "SCRIPTED" | "LIVE" | "SUBSTITUTE" = liveLimits.includes("LIVE_SDK")
+    ? "LIVE"
+    : plan.effectProviderMode === "LIVE" || liveLimits.includes("LIVE_PATH_SUBSTITUTED")
+      ? "SUBSTITUTE"
+      : "SCRIPTED";
+  const gitMode: "SCRIPTED" | "SUBSTITUTE" | "REAL" =
+    githubMode === "REAL" ? "REAL" : plan.effectProviderMode === "LIVE" ? "SUBSTITUTE" : "SCRIPTED";
 
   const claim = await claimRestitutionPipelineAtomic({ attemptId: row.id });
   if (!claim.claimed || !claim.ownerToken || claim.version == null) {
@@ -310,7 +319,7 @@ export async function collectTripleRestitution(input: {
     sdkOriginalFromAdapterText({
       text: fresh.reportMarkdown,
       attemptId: row.id,
-      mode: (fresh.limits ?? []).includes("LIVE_SDK") ? "LIVE" : "SCRIPTED",
+      mode: sdkMode,
       agentId: fresh.agentId,
       runId: fresh.runId,
     });
@@ -318,7 +327,7 @@ export async function collectTripleRestitution(input: {
   let sdk = state(original ? "received" : "not_received", "SDK", {
     contentFingerprint: original?.contentFingerprint ?? null,
     receivedAt: original?.receivedAt ?? null,
-    mode: "SCRIPTED",
+    mode: sdkMode,
     reason: original ? null : "SDK_RESULT_ABSENT",
   });
   let parsed: SdkReportV1 | null = null;
@@ -352,8 +361,8 @@ export async function collectTripleRestitution(input: {
   }
 
   const prior = fresh.tripleRestitution;
-  let handoff = prior?.handoff ?? state("not_received", "GIT", { mode: "SCRIPTED" });
-  let productions = prior?.productions ?? state("not_observed", "GIT", { mode: "SCRIPTED", bounded: true });
+  let handoff = prior?.handoff ?? state("not_received", "GIT", { mode: gitMode });
+  let productions = prior?.productions ?? state("not_observed", "GIT", { mode: gitMode, bounded: true });
   let manifestAvailability: RestitutionAvailability = prior?.manifestAvailability ?? "not_received";
   let manifestReason = prior?.manifestReason ?? null;
   let handoffMarkdown = prior?.handoffMarkdown ?? null;
@@ -373,12 +382,12 @@ export async function collectTripleRestitution(input: {
     const source = sources.find((item) => item.fullName === repository);
     if (!repository || !source) {
       handoff = state("rejected", "GIT", {
-        mode: "SCRIPTED",
+        mode: gitMode,
         repository,
         reason: "REPOSITORY_NOT_AUTHORIZED",
       });
       productions = state("rejected", "GIT", {
-        mode: "SCRIPTED",
+        mode: gitMode,
         repository,
         reason: "REPOSITORY_NOT_AUTHORIZED",
         bounded: true,
@@ -390,9 +399,9 @@ export async function collectTripleRestitution(input: {
         handoff = prior.handoff;
         handoffMarkdown = prior.handoffMarkdown;
       } else if (!parsed.handoffCommitSha || !parsed.handoffPath) {
-        handoff = state("not_received", "GIT", { mode: "SCRIPTED", repository, reason: "HANDOFF_REF_ABSENT" });
+        handoff = state("not_received", "GIT", { mode: gitMode, repository, reason: "HANDOFF_REF_ABSENT" });
       } else if (pathReason) {
-        handoff = state("rejected", "GIT", { mode: "SCRIPTED", repository, reason: pathReason });
+        handoff = state("rejected", "GIT", { mode: gitMode, repository, reason: pathReason });
       } else {
         const read = await readExact({
           pilotId: input.pilotId,
@@ -404,7 +413,7 @@ export async function collectTripleRestitution(input: {
         if (read.error) {
           const missing = /NOT_FOUND|COMMIT_NOT_FOUND|introuvable/i.test(read.error);
           handoff = state(missing ? "not_observed" : "inaccessible", "GIT", {
-            mode: "SCRIPTED",
+            mode: gitMode,
             repository,
             commitSha: parsed.handoffCommitSha,
             path: parsed.handoffPath,
@@ -415,7 +424,7 @@ export async function collectTripleRestitution(input: {
           const guarded = restrictIncomingContent(read.content, HANDOFF_MAX_BYTES);
           if (guarded.restricted || guarded.tooLarge || !guarded.text) {
             handoff = state("rejected", "GIT", {
-              mode: "SCRIPTED",
+              mode: gitMode,
               repository,
               commitSha: parsed.handoffCommitSha,
               path: parsed.handoffPath,
@@ -435,7 +444,7 @@ export async function collectTripleRestitution(input: {
           });
           if (assessment.kind === "contradictory") {
             handoff = state("incoherent", "GIT", {
-              mode: "SCRIPTED",
+              mode: gitMode,
               repository,
               commitSha: parsed.handoffCommitSha,
               path: parsed.handoffPath,
@@ -448,7 +457,7 @@ export async function collectTripleRestitution(input: {
           const incomplete = assessment.kind !== "coherent" || gaps.length > 0;
           handoffMarkdown = guarded.text;
           handoff = state(incomplete ? "format_incomplete" : "accessible", "GIT", {
-            mode: "SCRIPTED",
+            mode: gitMode,
             repository,
             commitSha: parsed.handoffCommitSha,
             blobSha: read.blobSha,
@@ -592,7 +601,7 @@ export async function collectTripleRestitution(input: {
         productions = prior.productions;
       } else if (!parsed.workSha) {
         productions = state("not_received", "GIT", {
-          mode: "SCRIPTED",
+          mode: gitMode,
           repository,
           bounded: true,
           reason: parsed.absences[0] ?? "WORK_SHA_ABSENT",
@@ -620,7 +629,7 @@ export async function collectTripleRestitution(input: {
               : "not_observed",
             "GIT",
             {
-              mode: "SCRIPTED",
+              mode: gitMode,
               repository,
               commitSha: parsed.workSha,
               observedAt: new Date().toISOString(),
@@ -630,7 +639,7 @@ export async function collectTripleRestitution(input: {
           );
         } catch {
           productions = state("publication_declared", "GIT", {
-            mode: "SCRIPTED",
+            mode: gitMode,
             repository,
             commitSha: parsed.workSha,
             bounded: true,
@@ -678,6 +687,7 @@ export async function collectTripleRestitution(input: {
             markdown: handoffInsert.markdown,
             status: handoffInsert.status,
             manifest: handoffInsert.manifest,
+            sourceKind: gitMode === "REAL" ? "GITHUB_REAL" : gitMode === "SUBSTITUTE" ? "SUBSTITUTE" : "SCRIPTED",
           }
         : null,
   });
@@ -704,6 +714,7 @@ export async function persistCollectionMerge(input: {
     markdown: string;
     status: "RECEIVED" | "INCOMPLETE" | "REJECTED";
     manifest: ManifestV1 | null;
+    sourceKind?: "SCRIPTED" | "SUBSTITUTE" | "GITHUB_REAL";
   } | null;
 }): Promise<boolean> {
   const leaseExpiresAt = new Date(Date.now() + 120_000).toISOString();
@@ -772,7 +783,7 @@ export async function persistCollectionMerge(input: {
             reportMarkdown: input.handoffInsert.markdown,
             manifest: JSON.parse(manifestJson) as import("./handoff-integrity").HandoffManifest,
           }),
-          sourceKind: "SCRIPTED",
+          sourceKind: input.handoffInsert.sourceKind ?? "SCRIPTED",
           limitsJson: JSON.stringify(["C4_GIT_HANDOFF", "NOT_A_D8_QUALIFICATION"]),
           createdAt: now,
           updatedAt: now,

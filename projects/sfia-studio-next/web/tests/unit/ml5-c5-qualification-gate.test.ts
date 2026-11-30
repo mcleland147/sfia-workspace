@@ -148,6 +148,43 @@ describe("C5 qualification gate", () => {
     expect(sent.runId).toBe("run-qual");
   });
 
+  it("applies a stop recorded during the substituted send without calling it a confirmed stop", async () => {
+    process.env.SFIA_CURSOR_EFFECT_MODE = "LIVE";
+    let sends = 0;
+    let cancels = 0;
+    __setLiveSdkBoundaryForTests({
+      send: async () => {
+        sends += 1;
+        return { agentId: "agent-stop", runId: "run-stop", terminalStatus: null, resultText: null };
+      },
+      cancel: async () => {
+        cancels += 1;
+        return { status: "running" };
+      },
+    });
+    const sent = await dispatchCursorRun(
+      {
+        attemptId: "att_stop",
+        instructionText: "instruction seule",
+        transmissionText: payload,
+        transmissionFingerprint: fingerprint,
+        instructionFingerprint: "fp",
+        workspaceCwd: "/tmp/unused",
+        idempotencyKey: "att_stop",
+        realEffectAuthorized: true,
+        onRunIdentified: async () => "stop",
+      },
+      "LIVE",
+    );
+    expect(sends).toBe(1);
+    expect(cancels).toBe(1);
+    expect(sent.agentId).toBe("agent-stop");
+    expect(sent.runId).toBe("run-stop");
+    expect(sent.terminalStatus).toBeNull();
+    expect(sent.limits).toContain("CANCEL_REQUESTED_NOT_CONFIRMED");
+    expect(sent.provenance).toBe("SUBSTITUTE");
+  });
+
   it("refuses an authorized live send when the SDK is not armed and no substitute is installed", async () => {
     process.env.SFIA_CURSOR_EFFECT_MODE = "LIVE";
     delete process.env.SFIA_C5_QUALIFICATION_SDK;

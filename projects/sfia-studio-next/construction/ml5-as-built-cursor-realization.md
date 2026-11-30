@@ -259,3 +259,11 @@ C5 LIVE/REAL n'est pas autorisé. Les permissions Cursor, le confinement et l'id
 
 `/stop` et `/reconcile` passent par `presentCursorResultForPilot`. Le viewer affiche `inspectedRestitutionFormat`, le même texte que le contrat transmis. Le chemin `Agent.create` / `Agent.send` n'est atteint que si le gate est ouvert et que `SFIA_C5_QUALIFICATION_SDK=sdk`. Sans cet armement, aucun appel fournisseur n'est fait. Le runtime de revue ne pose aucune de ces variables.
 
+## Raccordements du 30 novembre 2026, avant GO réel
+
+Un ACK non terminal, scripté ou réel, démarre le superviseur existant. `SFIA_CURSOR_LIVE_WAIT` n'est pas le mécanisme de supervision. `onRunIdentified` est appelé sur la substitution et sur le chemin SDK dès que le run est identifié. `Run.cancel` peut être demandé ; son retour n'est pas une confirmation. Une fin `finished` ou `error` n'est pas écrasée.
+
+Le STOP ferme un nouvel envoi. Il ne ferme pas l'observation, l'annulation du run déjà identifié, ni la collecte. La provenance distingue `SCRIPTED`, `SUBSTITUTE`, `LIVE_SDK` et `GITHUB_REAL`. Une substitution n'est pas marquée réelle.
+
+Le gate exige en plus le contrat nommé par `SFIA_C5_QUALIFICATION_CONTRACT_ID` et l'identité lue dans le magasin SDK, pas une chaîne non vide. La préparation gèle `attemptId`. Une autre tentative du même projet qui porterait déjà un gate est refusée. Le Oui du Pilote reste distinct.
+

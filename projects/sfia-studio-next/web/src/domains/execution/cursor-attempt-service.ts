@@ -8,6 +8,7 @@ import { assertCurrentCursorAuthority, evaluateRealQualificationGate } from "./c
 import { claimCursorAttempt, persistCursorOwnedResult, priorSendMayHaveOccurred } from "./cursor-claim";
 import {
   dispatchCursorRun,
+  readObservedCursorIdentity,
   resolveCursorAdapterMode,
   stopCursorRun,
 } from "./cursor-sdk-adapter";
@@ -31,6 +32,15 @@ async function assertProject(pilotId: string, projectId: string) {
       .limit(1)
   )[0];
   if (!p) throw new StudioError("NOT_FOUND", "Projet introuvable");
+}
+
+function effectObservationMode(
+  planMode: "SCRIPTED" | "LIVE",
+  limits: string[] | undefined,
+): "SCRIPTED" | "LIVE" | "SUBSTITUTE" {
+  if (limits?.includes("LIVE_SDK")) return "LIVE";
+  if (planMode === "LIVE" || limits?.includes("LIVE_PATH_SUBSTITUTED")) return "SUBSTITUTE";
+  return "SCRIPTED";
 }
 
 function parseLive(resultJson: string | null | undefined): CursorLiveProjection {
@@ -310,6 +320,7 @@ export async function prepareCursorExecution(input: {
         restitutionFormatText: restitutionBody.acceptance?.commonObligations?.restitutionFormatText ?? null,
         contractId: contract.id,
         contractFingerprint: contract.fingerprint,
+        observedCursorIdentity: readObservedCursorIdentity(),
         frozen: null,
         requireFrozen: false,
       })
@@ -471,6 +482,32 @@ export async function prepareCursorExecution(input: {
       );
     }
     const attemptId = newId("efx");
+    if (mode === "LIVE" && plan.qualificationGate) {
+      const siblings = await tx
+        .select({ planJson: effectAttempts.planJson })
+        .from(effectAttempts)
+        .where(
+          and(
+            eq(effectAttempts.projectId, input.projectId),
+            eq(effectAttempts.kind, "CURSOR_EXECUTION"),
+          ),
+        );
+      for (const sibling of siblings) {
+        try {
+          const siblingPlan = JSON.parse(sibling.planJson) as CursorExecutionPlan;
+          if (siblingPlan.qualificationGate) {
+            throw new StudioError(
+              "CONFLICT",
+              "QUALIFICATION_ATTEMPT_ALREADY_BOUND — un seul engagement pour ce projet",
+              { exposeMessage: true },
+            );
+          }
+        } catch (error) {
+          if (error instanceof StudioError) throw error;
+        }
+      }
+      plan.qualificationGate = { ...plan.qualificationGate, attemptId };
+    }
     const now = new Date();
     await tx.insert(effectAttempts).values({
       id: attemptId,
@@ -957,6 +994,7 @@ export async function dispatchCursorExecution(input: {
     const gate = await realQualificationDecision({
       projectId: input.projectId,
       plan,
+      attemptId: row.id,
       stopRequested: Boolean(live.stopRequestedAt),
       requireFrozen: true,
     });
@@ -1205,6 +1243,7 @@ export async function dispatchCursorExecution(input: {
       const gate = await realQualificationDecision({
         projectId: input.projectId,
         plan,
+        attemptId: row.id,
         stopRequested: Boolean(parseLive(freshAttempt?.resultJson).stopRequestedAt),
         requireFrozen: true,
       });
@@ -1255,7 +1294,7 @@ export async function dispatchCursorExecution(input: {
               source: "STUDIO",
               observedAt: new Date().toISOString(),
               summary: "Le contrat intégral est persisté avant l'appel.",
-              mode: "SCRIPTED",
+              mode: plan.effectProviderMode === "LIVE" ? "SUBSTITUTE" : "SCRIPTED",
             },
           ],
         }),
@@ -1384,10 +1423,11 @@ export async function dispatchCursorExecution(input: {
     throw e;
   }
 
+  const observedMode = effectObservationMode(plan.effectProviderMode, dispatched.limits);
   const sdkOriginal = sdkOriginalFromAdapterText({
     text: dispatched.resultText,
     attemptId: row.id,
-    mode: "SCRIPTED",
+    mode: observedMode,
     agentId: dispatched.agentId,
     runId: dispatched.runId,
   });
@@ -1418,7 +1458,7 @@ export async function dispatchCursorExecution(input: {
               source: "SDK" as const,
               observedAt: dispatched.runObservedAt ?? new Date().toISOString(),
               summary: "La prise en charge du run est observée.",
-              mode: "SCRIPTED" as const,
+              mode: observedMode,
             },
           ]
         : []),
@@ -1430,7 +1470,7 @@ export async function dispatchCursorExecution(input: {
               source: "SDK" as const,
               observedAt: new Date().toISOString(),
               summary: "La fin du run est observée. Les restitutions ne sont pas déclarées reçues.",
-              mode: "SCRIPTED" as const,
+              mode: observedMode,
             },
           ]
         : []),
@@ -1442,7 +1482,7 @@ export async function dispatchCursorExecution(input: {
               source: "STUDIO" as const,
               observedAt: new Date().toISOString(),
               summary: "La demande d'arrêt déjà enregistrée est appliquée à l'apparition du run.",
-              mode: "SCRIPTED" as const,
+              mode: observedMode,
             },
           ]
         : []),
@@ -1454,7 +1494,7 @@ export async function dispatchCursorExecution(input: {
               source: "SDK" as const,
               observedAt: new Date().toISOString(),
               summary: "Un échec du run est observé. Les effets partiels sont conservés.",
-              mode: "SCRIPTED" as const,
+              mode: observedMode,
             },
           ]
         : []),
@@ -1476,7 +1516,7 @@ export async function dispatchCursorExecution(input: {
 
   // C13 — durable observation independent of browser/HTTP when LIVE ACK returns early.
   // Observation only (reconcile); never a second send.
-  if (!terminal && plan.effectProviderMode === "SCRIPTED" && resolveCursorAdapterMode() === "SCRIPTED") {
+  if (!terminal && plan.effectProviderMode === resolveCursorAdapterMode()) {
     try {
       const { ensureCursorLiveSupervisor } = await import(
         "./cursor-live-supervisor"
@@ -1613,6 +1653,7 @@ export async function requestStopCursorExecution(input: {
     const gate = await realQualificationDecision({
       projectId: input.projectId,
       plan,
+      attemptId: row.id,
       stopRequested: false,
       requireFrozen: true,
     });
@@ -1675,7 +1716,7 @@ export async function requestStopCursorExecution(input: {
               source: "STUDIO",
               observedAt: stop.stopObservedAt ?? requestedAt,
               summary: "L'arrêt est observé dans le mode de qualification. Les effets partiels sont conservés.",
-              mode: "SCRIPTED",
+              mode: effectObservationMode(plan.effectProviderMode, stop.limits),
             },
           ]
         : [
@@ -1685,7 +1726,7 @@ export async function requestStopCursorExecution(input: {
               source: "STUDIO",
               observedAt: requestedAt,
               summary: "La demande d'arrêt est enregistrée. L'arrêt n'est pas confirmé.",
-              mode: "SCRIPTED",
+              mode: effectObservationMode(plan.effectProviderMode, stop.limits),
             },
           ],
     });
@@ -1921,6 +1962,7 @@ export async function reconcileCursorExecution(input: {
     const gate = await realQualificationDecision({
       projectId: input.projectId,
       plan,
+      attemptId: row.id,
       stopRequested: false,
       requireFrozen: true,
     });
@@ -1976,7 +2018,7 @@ export async function reconcileCursorExecution(input: {
         ? sdkOriginalFromAdapterText({
             text: observed.resultText,
             attemptId: row.id,
-            mode: "LIVE",
+            mode: effectObservationMode(plan.effectProviderMode, observed.limits),
             agentId: nextLive.agentId,
             runId: nextLive.runId,
           })
@@ -2163,6 +2205,7 @@ export async function resumeAuthorizedAttemptsWithoutEffect(): Promise<{ resumed
 async function realQualificationDecision(input: {
   projectId: string;
   plan: CursorExecutionPlan;
+  attemptId: string;
   stopRequested: boolean;
   requireFrozen: boolean;
 }) {
@@ -2183,6 +2226,8 @@ async function realQualificationDecision(input: {
     restitutionFormatText: acceptance.commonObligations?.restitutionFormatText ?? null,
     contractId: input.plan.contractId,
     contractFingerprint: input.plan.contractFingerprint,
+    attemptId: input.attemptId,
+    observedCursorIdentity: readObservedCursorIdentity(),
     frozen: input.plan.qualificationGate ?? null,
     requireFrozen: input.requireFrozen,
     stopRequested: input.stopRequested,
@@ -2193,8 +2238,11 @@ export async function realQualificationAllows(
   plan: CursorExecutionPlan,
   projectId: string,
   stopRequested: boolean,
+  attemptId: string,
 ): Promise<boolean> {
-  return (await realQualificationDecision({ projectId, plan, stopRequested, requireFrozen: true })).allowed;
+  return (
+    await realQualificationDecision({ projectId, plan, attemptId, stopRequested, requireFrozen: true })
+  ).allowed;
 }
 
 /** HTTP projection. Internal callers keep the unfiltered service result. */

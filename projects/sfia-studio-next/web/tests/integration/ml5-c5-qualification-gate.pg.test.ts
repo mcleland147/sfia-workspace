@@ -16,11 +16,17 @@ import {
   authorizeCursorExecution,
   dispatchCursorExecution,
   prepareCursorExecution,
+  reconcileCursorExecution,
 } from "@/domains/execution/cursor-attempt-service";
 import {
   __resetScriptedCursorRunsForTests,
+  __setCursorIdentityReaderForTests,
   __setLiveSdkBoundaryForTests,
 } from "@/domains/execution/cursor-sdk-adapter";
+import {
+  getCursorLiveSupervisor,
+  stopCursorLiveSupervisor,
+} from "@/domains/execution/cursor-live-supervisor";
 import { getTechnicalContract } from "@/domains/execution/technical-contract";
 import { qualifyTechnicalContractReadyServerSide } from "@/domains/execution/technical-contract-server-ready";
 import { resolveCursorWorkspace } from "@/domains/execution/workspace-resolver";
@@ -42,6 +48,8 @@ const saved = {
   project: process.env.SFIA_C5_QUALIFICATION_PROJECT_ID,
   identity: process.env.SFIA_C5_CURSOR_IDENTITY,
   workspace: process.env.SFIA_C5_QUALIFICATION_WORKSPACE,
+  contract: process.env.SFIA_C5_QUALIFICATION_CONTRACT_ID,
+  attempt: process.env.SFIA_C5_QUALIFICATION_ATTEMPT_ID,
   sdk: process.env.SFIA_C5_QUALIFICATION_SDK,
 };
 
@@ -56,6 +64,8 @@ function restoreEnv() {
   write("SFIA_C5_QUALIFICATION_PROJECT_ID", saved.project);
   write("SFIA_C5_CURSOR_IDENTITY", saved.identity);
   write("SFIA_C5_QUALIFICATION_WORKSPACE", saved.workspace);
+  write("SFIA_C5_QUALIFICATION_CONTRACT_ID", saved.contract);
+  write("SFIA_C5_QUALIFICATION_ATTEMPT_ID", saved.attempt);
   write("SFIA_C5_QUALIFICATION_SDK", saved.sdk);
 }
 
@@ -153,14 +163,17 @@ describe("C5 qualification gate", () => {
     return { seeded, repo, contract, workspace, linkId: attached.linkId };
   }
 
-  function openGate(projectId: string, workspaceCwd: string) {
+  function openGate(projectId: string, workspaceCwd: string, contractId: string) {
     process.env.SFIA_CURSOR_EFFECT_MODE = "LIVE";
     process.env.STUDIO_LANE = "DEV";
     process.env.SFIA_C5_QUALIFICATION_GATE = "mcleland147/chantiers360";
     process.env.SFIA_C5_QUALIFICATION_PROJECT_ID = projectId;
+    process.env.SFIA_C5_QUALIFICATION_CONTRACT_ID = contractId;
     process.env.SFIA_C5_CURSOR_IDENTITY = "cursor-qualification";
     process.env.SFIA_C5_QUALIFICATION_WORKSPACE = workspaceCwd;
+    delete process.env.SFIA_C5_QUALIFICATION_ATTEMPT_ID;
     delete process.env.SFIA_C5_QUALIFICATION_SDK;
+    __setCursorIdentityReaderForTests(() => "cursor-qualification");
   }
 
   it("refuses a live preparation while the gate is closed", async () => {
@@ -180,7 +193,7 @@ describe("C5 qualification gate", () => {
 
   it("sends the integral contract once through the substitute when the gate is open", async () => {
     const ready = await qualificationProject();
-    openGate(ready.seeded.projectId, ready.workspace.workspaceCwd);
+    openGate(ready.seeded.projectId, ready.workspace.workspaceCwd, ready.contract.id);
     const prepared = await prepareCursorExecution({
       pilotId: ready.seeded.pilotId,
       projectId: ready.seeded.projectId,
@@ -242,7 +255,7 @@ describe("C5 qualification gate", () => {
       inspectedFingerprint: ready.contract.fingerprint,
       confirmed: true,
     });
-    openGate(ready.seeded.projectId, ready.workspace.workspaceCwd);
+    openGate(ready.seeded.projectId, ready.workspace.workspaceCwd, ready.contract.id);
     let calls = 0;
     __setLiveSdkBoundaryForTests({
       send: async () => {
@@ -258,6 +271,111 @@ describe("C5 qualification gate", () => {
       }),
     ).rejects.toThrow(/Qualification réelle fermée|Mode divergent/);
     expect(calls).toBe(0);
+  });
+
+  it("supervises the same non-terminal attempt and collects after an observed stop", async () => {
+    const ready = await qualificationProject();
+    openGate(ready.seeded.projectId, ready.workspace.workspaceCwd, ready.contract.id);
+    const prepared = await prepareCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      contractId: ready.contract.id,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    await authorizeCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: prepared.attemptId,
+      statement: "Oui",
+      inspectedFingerprint: ready.contract.fingerprint,
+      confirmed: true,
+    });
+    let sends = 0;
+    let observedRun = "";
+    __setLiveSdkBoundaryForTests({
+      send: async () => {
+        sends += 1;
+        const current = (
+          await db.select().from(effectAttempts).where(eq(effectAttempts.id, prepared.attemptId)).limit(1)
+        )[0]!;
+        const live = JSON.parse(current.resultJson || "{}");
+        live.stopRequestedAt = new Date().toISOString();
+        await db
+          .update(effectAttempts)
+          .set({ resultJson: JSON.stringify(live) })
+          .where(eq(effectAttempts.id, prepared.attemptId));
+        return { agentId: "agent-live", runId: "run-live", terminalStatus: null, resultText: null };
+      },
+      cancel: async () => ({ status: "running" }),
+      observe: async (input) => {
+        observedRun = input.runId;
+        return { status: "cancelled", resultText: null };
+      },
+    });
+    const dispatched = await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: prepared.attemptId,
+    });
+    expect(sends).toBe(1);
+    expect(dispatched.live.runId).toBe("run-live");
+    expect(dispatched.live.terminalStatus).not.toBe("cancelled");
+    expect(dispatched.limits).toContain("CANCEL_REQUESTED_NOT_CONFIRMED");
+    expect(dispatched.live.observations?.some((item) => item.mode === "SUBSTITUTE")).toBe(true);
+    expect(dispatched.live.observations?.every((item) => item.mode !== "SCRIPTED")).toBe(true);
+    expect(getCursorLiveSupervisor(prepared.attemptId)?.stopped).toBe(false);
+    const reconciled = await reconcileCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: prepared.attemptId,
+    });
+    expect(observedRun).toBe("run-live");
+    expect(reconciled.live.terminalStatus).toBe("cancelled");
+    expect(sends).toBe(1);
+    const stored = JSON.parse(
+      (await db.select().from(effectAttempts).where(eq(effectAttempts.id, prepared.attemptId)).limit(1))[0]!
+        .resultJson,
+    );
+    expect(JSON.stringify(stored.limits ?? [])).not.toContain("CURSOR_OR_GITHUB_REAL_FORBIDDEN");
+    expect(stored.tripleRestitution?.sdk?.mode).not.toBe("LIVE");
+    stopCursorLiveSupervisor(prepared.attemptId, "TEST");
+  });
+
+  it("refuses another project and a second qualified attempt", async () => {
+    const ready = await qualificationProject();
+    openGate(ready.seeded.projectId, ready.workspace.workspaceCwd, ready.contract.id);
+    await prepareCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      contractId: ready.contract.id,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    process.env.SFIA_C5_QUALIFICATION_PROJECT_ID = "prj_other";
+    await expect(
+      prepareCursorExecution({
+        pilotId: ready.seeded.pilotId,
+        projectId: ready.seeded.projectId,
+        contractId: ready.contract.id,
+        correlationKey: newId("corr"),
+        workspaceKey: "default",
+      }),
+    ).rejects.toThrow(/QUALIFICATION_PROJECT_MISMATCH/);
+    process.env.SFIA_C5_QUALIFICATION_PROJECT_ID = ready.seeded.projectId;
+    await db
+      .update(effectAttempts)
+      .set({ status: "CANCELLED" })
+      .where(eq(effectAttempts.projectId, ready.seeded.projectId));
+    await expect(
+      prepareCursorExecution({
+        pilotId: ready.seeded.pilotId,
+        projectId: ready.seeded.projectId,
+        contractId: ready.contract.id,
+        correlationKey: newId("corr"),
+        workspaceKey: "default",
+      }),
+    ).rejects.toThrow(/QUALIFICATION_ATTEMPT_ALREADY_BOUND/);
   });
 
   it("hides a JSON secret from the stop response after revocation", async () => {

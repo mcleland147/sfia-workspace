@@ -719,3 +719,16 @@ Les réserves C2 et C3 restent ouvertes pour le mode réel. Les réserves du lot
 | Gate fermé | SCRIPTED PROVEN | préparation LIVE refusée, tentative ancienne non réveillée, un seul envoi substitué | La substitution n'est pas un appel SDK |
 | Chemin armé | IMPLEMENTED | `Agent.create` et `Run.cancel` restent derrière `SFIA_C5_QUALIFICATION_SDK=sdk` | Non exécuté |
 | Identité et confinement | BLOCKING GAP | e-mail du magasin local observé, droits GitHub non observés, `main` non protégée | Aucun effet réel |
+
+## 19. Raccordements intégrés avant le GO réel — 30 novembre 2026
+
+Morris accepte que l'absence de protection des branches de Chantiers360 ne soit pas, à elle seule, un STOP. Le dépôt reste le seul bac à sable autorisé.
+
+| Point | Statut | Preuve | Limite |
+|---|---|---|---|
+| R01 supervision | SCRIPTED PROVEN | ACK non terminal, superviseur démarré, même run observé, un seul envoi | Substitution, pas un run SDK |
+| R02 STOP différé | SCRIPTED PROVEN | demande pendant l'envoi, `Run.cancel` substitué, statut non confirmé | Le chemin armé n'a pas été exécuté |
+| R03 collecte après STOP | SCRIPTED PROVEN | arrêt observé ensuite, collecte non refusée | Pas une annulation réelle |
+| R04 provenance | SCRIPTED PROVEN | observations `SUBSTITUTE`, rapport non étiqueté `LIVE_SDK` | Aucune fixture REAL |
+| R05 tentative unique | SCRIPTED PROVEN | autre projet refusé, seconde préparation refusée | Le gate reste fermé sur le runtime |
+| Publication GitHub | BLOCKING GAP | compte machine `mcleland147` non borné au bac à sable | Aucun effet réel |

@@ -113,6 +113,8 @@ export type CursorExecutionPlan = {
     contractFingerprint: string;
     workspaceCwd: string;
     cursorIdentity: string;
+    /** The only attempt this qualification GO may engage. */
+    attemptId: string;
   };
 };
 
@@ -201,7 +203,7 @@ export type SdkOriginalReport = {
   contentFingerprint: string;
   receivedAt: string;
   provenance: "SDK";
-  mode: "SCRIPTED" | "LIVE";
+  mode: "SCRIPTED" | "LIVE" | "SUBSTITUTE";
   attemptId: string;
   agentId?: string | null;
   runId?: string | null;
@@ -222,7 +224,7 @@ export type RestitutionObjectState = {
   path?: string | null;
   repository?: string | null;
   observedAt?: string | null;
-  mode?: "SCRIPTED" | "LIVE" | null;
+  mode?: "SCRIPTED" | "LIVE" | "SUBSTITUTE" | "REAL" | null;
   bounded?: boolean;
   /** First availability recorded. A later access check does not erase it. */
   historicalAvailability?: RestitutionAvailability | null;

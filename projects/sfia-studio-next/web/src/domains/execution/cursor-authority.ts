@@ -118,6 +118,7 @@ export type QualificationGateRecord = {
   contractFingerprint: string;
   workspaceCwd: string;
   cursorIdentity: string;
+  attemptId: string;
 };
 
 /**
@@ -133,6 +134,9 @@ export function evaluateRealQualificationGate(input: {
   restitutionFormatText: string | null;
   contractId: string;
   contractFingerprint: string;
+  attemptId?: string;
+  /** Identity read from the credential store. A non-empty environment value is not this proof. */
+  observedCursorIdentity?: string | null;
   frozen: QualificationGateRecord | null;
   requireFrozen: boolean;
   stopRequested?: boolean;
@@ -142,12 +146,19 @@ export function evaluateRealQualificationGate(input: {
   const lane = (env.STUDIO_LANE || "").trim();
   const gateRepository = (env.SFIA_C5_QUALIFICATION_GATE || "").trim();
   const gateProjectId = (env.SFIA_C5_QUALIFICATION_PROJECT_ID || "").trim();
+  const gateContractId = (env.SFIA_C5_QUALIFICATION_CONTRACT_ID || "").trim();
+  const gateAttemptId = (env.SFIA_C5_QUALIFICATION_ATTEMPT_ID || "").trim();
   const cursorIdentity = (env.SFIA_C5_CURSOR_IDENTITY || "").trim();
+  const observedIdentity = (input.observedCursorIdentity || "").trim();
   const workspace = (env.SFIA_C5_QUALIFICATION_WORKSPACE || "").trim();
+  const attemptId = (input.attemptId || "").trim();
   if (lane !== "DEV") reasons.push("LANE_NOT_DEV");
   if (gateRepository !== C5_QUALIFICATION_REPOSITORY) reasons.push("QUALIFICATION_GATE_CLOSED");
   if (!gateProjectId || gateProjectId !== input.projectId) reasons.push("QUALIFICATION_PROJECT_MISMATCH");
-  if (!cursorIdentity) reasons.push("CURSOR_IDENTITY_UNQUALIFIED");
+  if (!gateContractId || gateContractId !== input.contractId) reasons.push("QUALIFICATION_CONTRACT_MISMATCH");
+  if (!observedIdentity) reasons.push("CURSOR_IDENTITY_UNOBSERVED");
+  if (!cursorIdentity || cursorIdentity !== observedIdentity) reasons.push("CURSOR_IDENTITY_UNQUALIFIED");
+  if (gateAttemptId && gateAttemptId !== attemptId) reasons.push("QUALIFICATION_ATTEMPT_MISMATCH");
   if (input.repositoryFullName !== C5_QUALIFICATION_REPOSITORY) reasons.push("REPOSITORY_NOT_SANDBOX");
   if (!input.restitutionFormatText?.trim()) reasons.push("RESTITUTION_FORMAT_NOT_FROZEN");
   let workspaceReal: string | null = null;
@@ -170,6 +181,7 @@ export function evaluateRealQualificationGate(input: {
           contractFingerprint: input.contractFingerprint,
           workspaceCwd: workspaceReal,
           cursorIdentity,
+          attemptId,
         }
       : null;
   if (input.requireFrozen) {
@@ -182,7 +194,8 @@ export function evaluateRealQualificationGate(input: {
       frozen.contractId !== freeze.contractId ||
       frozen.contractFingerprint !== freeze.contractFingerprint ||
       frozen.workspaceCwd !== freeze.workspaceCwd ||
-      frozen.cursorIdentity !== freeze.cursorIdentity
+      frozen.cursorIdentity !== freeze.cursorIdentity ||
+      frozen.attemptId !== freeze.attemptId
     ) {
       reasons.push("QUALIFICATION_GATE_DIVERGED");
     }

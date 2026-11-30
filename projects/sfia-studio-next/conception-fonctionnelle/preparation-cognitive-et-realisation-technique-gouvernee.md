@@ -827,3 +827,5 @@ Le Pilote voit l'inaccessibilité actuelle sans perte de l'historique. Un docume
 **Constat de construction du 30 novembre 2026, sur la branche produit.**
 
 Morris a désigné `mcleland147/chantiers360` comme bac à sable. Le premier effet réel exigera un contrat neuf, le Oui du Pilote, ce dépôt, un workspace dédié et une identité Cursor dont les droits auront été observés. Le GO de qualification ne remplace pas le Oui. Aucune mission n'est exécutée dans ce constat.
+
+Le 30 novembre 2026, Morris accepte le caractère sacrifiable du contenu de ce dépôt. L'absence de protection de branche n'est plus un STOP à elle seule. Le premier effet reste soumis à un GO distinct. L'identité GitHub utilisée pour publier doit être bornée à ce dépôt. Le compte machine observé ne l'est pas.

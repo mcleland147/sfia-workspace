@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-11-30-ML5-C5-INTEGRATED-GATE
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — raccordements R01 à R05, aucun effet LIVE
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `abc7b8dc5e98813bd7c518fc8b4b3b06dd76549e`
+- **commit**: `fix(next): supervise and bound the closed live qualification path` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. Cursor et GitHub SCRIPTED. Gate réel fermé. RECETTE inchangée.
+- **scope**: superviseur après ACK non terminal, STOP différé sur le run identifié, collecte après STOP, provenance distincte, une seule tentative gelée
+- **reserves**: l'identité GitHub de publication de l'agent n'est pas bornée à Chantiers360. Le compte machine `mcleland147` reste plus large. Aucun GO LIVE consommé. Morris a accepté l'absence de protection de branche ; ce n'est pas le motif de blocage.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-11-30-ML5-C5-LIVE-GATE-PREPARATION
 
 - **date_local**: 2026-11-30 (Europe/Paris)

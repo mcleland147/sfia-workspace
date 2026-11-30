@@ -267,7 +267,7 @@ export async function resumeDispatchedLiveSupervisors(): Promise<{
     const live = parseLive(row.resultJson);
     if (plan.effectProviderMode === "LIVE") {
       const { realQualificationAllows } = await import("./cursor-attempt-service");
-      if (!(await realQualificationAllows(plan, row.projectId, Boolean(live.stopRequestedAt)))) {
+      if (!(await realQualificationAllows(plan, row.projectId, false, row.id))) {
         skipped += 1;
         continue;
       }

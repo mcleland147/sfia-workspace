@@ -1668,3 +1668,7 @@ Le mandat Git de restitution n'est plus nul seulement parce que la branche et le
 ## 18.14.17. Gate C5 fermé sur Chantiers360
 
 Le refus temporaire est remplacé par `evaluateRealQualificationGate`. Le chemin `Agent.create`, `Agent.send`, `Agent.getRun` et `Run.cancel` est compilé derrière ce gate et derrière `SFIA_C5_QUALIFICATION_SDK=sdk`. Les tests passent par une substitution de frontière qui ne charge pas le SDK. `main` du bac à sable n'est pas protégée. L'identité du magasin local ne prouve pas les droits GitHub. Le runtime DEV ne porte pas les variables du gate.
+
+## 18.14.18. Supervision, STOP différé et tentative unique
+
+Le superviseur existant démarre après un ACK non terminal. Le STOP relu à l'identification du run peut demander `Run.cancel` sans déclarer l'arrêt confirmé. La collecte reste ouverte après cette demande. Le gate compare l'identité déclarée à l'e-mail du magasin SDK et gèle une seule tentative pour le contrat nommé. Le workspace préparé est `/private/tmp/sfia-c5-chantiers360-qualification`, remote `mcleland147/chantiers360`, HEAD `8c398c49`, branche locale `qualification/c5-holding`, sans push. Vider `credential.helper` dans ce clone ne retire ni `gh` ni les clés SSH du processus. Le compte `mcleland147` reste hors confinement.
