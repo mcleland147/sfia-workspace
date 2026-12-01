@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-01-ML5-L3-C2A-STUDIO-QUALIFICATION
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — C2A, consolidation et qualification Studio
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `d0ccb66e7ca782538b5bbba9e650bf71b9cd85f4`
+- **commit**: `feat(next): unify realization evidence and Studio qualification`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: dossier commun aux trois restitutions, lecteurs de preuves soumis au droit courant, qualification initiale et post-collecte sur les mêmes règles, requalification compare-and-set, historique de l'avis. C2B non implémenté.
+- **reserves**: pertinence cognitive Nora, révocation réelle chez le fournisseur, comparaison Git bornée. CI non exécutée. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-01-ML5-L3-C2-QUALIFICATION-ANALYSIS
 
 - **date_local**: 2026-12-01 (Europe/Paris)

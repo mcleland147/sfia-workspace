@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { effectAttempts, realizationQualifications } from "@/db/schema";
 import { getCursorAttempt } from "@/domains/execution/cursor-attempt-service";
-import { getRealizationHandoff } from "@/domains/execution/cursor-handoff";
 import { getTechnicalContract } from "@/domains/execution/technical-contract";
 import type { HandoffManifest } from "@/domains/execution/handoff-integrity";
 import {
@@ -21,6 +20,12 @@ import {
 } from "@/domains/proofs/proof-ref-verify";
 import { listEvidenceCapturesForAttempt } from "@/domains/proofs/evidence-captures";
 import { assessRealizationDossier } from "@/domains/execution/realization-dossier";
+import {
+  commitStudioRequalification,
+  presentStoredQualification,
+  qualifyFromStudioFeed,
+  resolveStudioRestitutionAccess,
+} from "@/domains/proofs/studio-qualification";
 import { requireStudioSession } from "@/domains/identity/session";
 import { newId } from "@/lib/ids";
 import { studioErrorResponse, StudioError } from "@/lib/http-errors";
@@ -124,13 +129,13 @@ export async function GET(
         )
         .limit(1)
     )[0];
-    const handoffView = await getRealizationHandoff({
+    const access = await resolveStudioRestitutionAccess({
       pilotId: session.pilotId,
       projectId,
       attemptId,
     });
-    const contentAllowed = handoffView.currentAccess === "authorized";
-    const manifest = contentAllowed ? handoffView.handoff?.manifest ?? null : null;
+    const contentAllowed = access.contentAuthorized;
+    const manifest = access.handoff?.manifest ?? null;
     let interventionId: string | null = null;
     try {
       interventionId = (
@@ -152,18 +157,18 @@ export async function GET(
       interventionId,
       qualificationPresent: Boolean(row),
       noraAnalysisPresent: Boolean(row?.noraAnalysisMarkdown),
-      handoffIntegrityHash: contentAllowed ? handoffView.handoff?.integrityHash ?? null : null,
+      handoffIntegrityHash: access.handoff?.integrityHash ?? null,
       manifest,
       live: attempt.live,
     });
     const dossier = consultationDossier({
       attemptId,
       assessed,
-      handoff: handoffView.handoff
+      handoff: access.handoff
         ? {
-            id: handoffView.handoff.id,
-            status: handoffView.handoff.status,
-            integrityHash: contentAllowed ? handoffView.handoff.integrityHash : null,
+            id: access.handoff.id,
+            status: access.handoff.status,
+            integrityHash: access.handoff.integrityHash,
           }
         : undefined,
       manifest,
@@ -173,24 +178,27 @@ export async function GET(
     if (!row) {
       return NextResponse.json({ status: "MISSING", qualification: null, dossier });
     }
-    const markdown = row.noraAnalysisMarkdown;
-    let history: unknown[] = [];
-    try {
-      history = JSON.parse(row.historyJson || "[]") as unknown[];
-    } catch {
-      history = [];
-    }
+    const presented = presentStoredQualification({
+      rubricsJson: row.rubricsJson,
+      noraAnalysisMarkdown: row.noraAnalysisMarkdown,
+      historyJson: row.historyJson,
+      limitsJson: row.limitsJson,
+      contentAuthorized: contentAllowed,
+    });
     return NextResponse.json({
       status: row.status,
       qualification: {
         id: row.id,
         verdict: row.verdict,
-        rubrics: JSON.parse(row.rubricsJson || "{}"),
-        noraAnalysisMarkdown: markdown,
-        noraAnalysisKind: classifyAttachedNoraPayload(markdown),
+        rubrics: presented.rubrics,
+        noraAnalysisMarkdown: presented.noraAnalysisMarkdown,
+        noraAnalysisKind: classifyAttachedNoraPayload(
+          contentAllowed ? row.noraAnalysisMarkdown : null,
+        ),
         noraAnalysisAt: row.noraAnalysisAt?.toISOString() ?? null,
-        limits: JSON.parse(row.limitsJson || "[]"),
-        history,
+        limits: presented.limits,
+        history: presented.history,
+        contentAccess: presented.contentAccess,
         updatedAt: row.updatedAt?.toISOString() ?? null,
         dossier,
       },
@@ -225,21 +233,20 @@ export async function POST(
       projectId,
       attemptId,
     });
-    const handoffView = await getRealizationHandoff({
+    const access = await resolveStudioRestitutionAccess({
       pilotId: session.pilotId,
       projectId,
       attemptId,
     });
-    const readableHandoff = handoffView.currentAccess === "authorized" ? handoffView.handoff : null;
-    const handoff = handoffView.handoff
+    const handoff = access.handoff
       ? {
-          id: handoffView.handoff.id,
-          status: handoffView.handoff.status,
-          integrityHash: handoffView.handoff.integrityHash,
-          reportMarkdown: readableHandoff?.reportMarkdown ?? null,
+          id: access.handoff.id,
+          status: access.handoff.status,
+          integrityHash: access.handoff.integrityHash,
+          reportMarkdown: access.handoff.reportMarkdown,
         }
       : undefined;
-    const manifest = readableHandoff?.manifest ?? null;
+    const manifest = access.handoff?.manifest ?? null;
     const assessed = assessRealizationDossier({
       attemptId,
       status: attempt.status,
@@ -248,7 +255,7 @@ export async function POST(
       contractFingerprint: attempt.plan.contractFingerprint,
       live: attempt.live,
       manifest,
-      handoffIntegrityHash: readableHandoff?.integrityHash ?? null,
+      handoffIntegrityHash: access.handoff?.integrityHash ?? null,
     });
     const studioFacts = [
       `contrat ${attempt.plan.contractId} version ${attempt.plan.contractVersion}`,
@@ -308,7 +315,7 @@ export async function POST(
 
     /** CP-03 — build qualification from currently observed dossier (handoff + captures). */
     function evaluateQualificationOnly() {
-      return qualifyCursorRealization({
+      return qualifyFromStudioFeed({
         contractFingerprint: attempt.fingerprint,
         acceptanceCriteria,
         expectedProofs,
@@ -317,7 +324,11 @@ export async function POST(
         manifest,
         terminalStatus: attempt.live.terminalStatus ?? null,
         sourceContradiction: assessed.contradictions.length > 0,
-      });
+        dossierVersion: assessed.dossierVersion,
+        workSha: assessed.workSha,
+        handoffSha: assessed.handoffSha,
+        contentAuthorized: access.contentAuthorized,
+      }).qualification;
     }
 
     /**
@@ -511,79 +522,21 @@ export async function POST(
           { exposeMessage: true },
         );
       }
-      // G15 + CP-03 — lock first, then evaluate from observed dossier, then write.
-      const txResult = await db.transaction(async (tx) => {
-        await tx.execute(
-          sql`select id from realization_qualifications where id = ${existing.id} for update`,
-        );
-        const locked = (
-          await tx
-            .select()
-            .from(realizationQualifications)
-            .where(eq(realizationQualifications.id, existing.id))
-            .limit(1)
-        )[0];
-        if (!locked) throw new StudioError("NOT_FOUND", "Qualification introuvable");
-        if (
-          body.expectedUpdatedAt &&
-          locked.updatedAt.toISOString() !== body.expectedUpdatedAt
-        ) {
-          throw new StudioError(
-            "CONFLICT",
-            "REQUALIFY_VERSION_CONFLICT — relire puis réessayer",
-            { exposeMessage: true },
-          );
-        }
-        // Re-evaluate qualification inside TX after lock (Nora call stays outside TX).
-        const q = evaluateQualificationOnly();
-        let history: unknown[] = [];
-        try {
-          history = JSON.parse(locked.historyJson || "[]") as unknown[];
-        } catch {
-          history = [];
-        }
-        if (!Array.isArray(history)) history = [];
-        const previousVerdict = locked.verdict;
-        history.push({
-          at: locked.updatedAt.toISOString(),
-          verdict: locked.verdict,
-          rubrics: JSON.parse(locked.rubricsJson || "{}"),
-          limits: JSON.parse(locked.limitsJson || "[]"),
-          noraAnalysisKind: classifyAttachedNoraPayload(locked.noraAnalysisMarkdown),
-          authorPilotId: locked.pilotId,
-          supersededAt: now.toISOString(),
-          requalifyReason: reason,
-          newProofRef: proofCheck.candidate.ref,
-          proofKind: proofCheck.candidate.kind,
-          handoffId: handoff?.id ?? locked.handoffId,
-        });
-        // Persist rubrics/verdict first; Nora markdown filled after TX.
-        await tx
-          .update(realizationQualifications)
-          .set({
-            handoffId: handoff?.id ?? locked.handoffId,
-            status: "REQUALIFIED",
-            rubricsJson: JSON.stringify(q.rubrics),
-            verdict: q.verdict,
-            limitsJson: JSON.stringify([
-              ...q.limits,
-              `REQUALIFIED_AT:${now.toISOString()}`,
-              `PREVIOUS_VERDICT:${previousVerdict}`,
-              `PROOF_VERIFIED:${proofCheck.candidate.kind}`,
-              `NEW_PROOF_REF:${proofCheck.candidate.ref}`,
-            ]),
-            historyJson: JSON.stringify(history),
-            updatedAt: now,
-          })
-          .where(eq(realizationQualifications.id, locked.id));
-        return {
-          previousVerdict,
-          history,
-          qualificationId: locked.id,
-          q,
-        };
+      const q = evaluateQualificationOnly();
+      const snapshotRef = q.limits.find((item) => item.startsWith("STUDIO_SNAPSHOT:"))?.slice(16) ?? "";
+      const txResult = await commitStudioRequalification({
+        qualificationId: existing.id,
+        expectedUpdatedAt: body.expectedUpdatedAt,
+        reason,
+        proofKind: proofCheck.candidate.kind,
+        proofRef: proofCheck.candidate.ref,
+        result: q,
+        handoffId: handoff?.id ?? null,
+        handoffIntegrityHash: handoff?.integrityHash ?? null,
+        snapshotRef,
+        now,
       });
-      const attached = await attachNoraAnalysisMarkdown(txResult.q);
+      const attached = await attachNoraAnalysisMarkdown(q);
       let attachedMarkdown = attached.finalMarkdown;
       if (attached.finalMarkdown) {
         const written = await db
@@ -617,16 +570,16 @@ export async function POST(
         qualificationId: txResult.qualificationId,
         requalified: true,
         previousVerdict: txResult.previousVerdict,
-        verdict: txResult.q.verdict,
-        rubrics: txResult.q.rubrics,
+        verdict: q.verdict,
+        rubrics: q.rubrics,
         limits: attached.limits,
         history: txResult.history,
         noraAnalysisMarkdown: attachedMarkdown,
         noraAnalysisKind: attachedMarkdown ? attached.noraKind : "UNAVAILABLE",
-        testsPass: txResult.q.testsPass,
-        conformityProven: txResult.q.conformityProven,
-        morrisAcceptance: txResult.q.morrisAcceptance,
-        adopted: txResult.q.adopted,
+        testsPass: q.testsPass,
+        conformityProven: q.conformityProven,
+        morrisAcceptance: q.morrisAcceptance,
+        adopted: q.adopted,
         proofVerified: proofCheck.candidate,
         cursorRedispatch: false,
       });

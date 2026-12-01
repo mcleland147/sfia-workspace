@@ -120,4 +120,38 @@ describe("ML5 G — D8 cursor qualification", () => {
     expect(q.conformityProven).toBe(false);
     expect(q.verdict).not.toBe("CONFORMING");
   });
+
+  it("keeps a declared test declared when no captured proof exists", () => {
+    const q = qualifyCursorRealization({
+      contractFingerprint: "fp-declared",
+      acceptanceCriteria: ["les tests passent"],
+      handoffStatus: "RECEIVED",
+      reportMarkdown: "les tests passent\nPASS",
+      manifest: { testsDeclared: ["unit"], testsCaptured: [] },
+      terminalStatus: "finished",
+    });
+    expect(q.criteria[0]?.status).toBe("declared");
+    expect(q.testsPass).toBe(false);
+    expect(q.conformityProven).toBe(false);
+  });
+
+  it("marks a contradicted criterion as not satisfied", () => {
+    const q = qualifyCursorRealization({
+      contractFingerprint: "fp-gap",
+      acceptanceCriteria: ["le fichier contient la fonction demandée"],
+      handoffStatus: "RECEIVED",
+      reportMarkdown: "# Rapport",
+      manifest: { filesObserved: ["src/widget.ts"] },
+      criterionEvidence: {
+        "le fichier contient la fonction demandée": {
+          refs: ["src/widget.ts"],
+          verified: false,
+          contradicted: true,
+        },
+      },
+      terminalStatus: "finished",
+    });
+    expect(q.criteria[0]?.status).toBe("not_satisfied");
+    expect(q.verdict).toBe("NON_CONFORMING");
+  });
 });

@@ -1911,16 +1911,25 @@ export async function dispatchCursorExecution(input: {
 
   // C21 — if send already terminal (SCRIPTED finish / LIVE wait), collect autonomously.
   if (terminal) {
-    try {
-      const { collectTripleRestitution } = await import("./triple-restitution");
-      await collectTripleRestitution({
-        pilotId: input.pilotId,
-        projectId: input.projectId,
-        attemptId: row.id,
-      });
-    } catch {
-      /* collection must not fail the observed terminal */
-    }
+      try {
+        const { collectTripleRestitution } = await import("./triple-restitution");
+        await collectTripleRestitution({
+          pilotId: input.pilotId,
+          projectId: input.projectId,
+          attemptId: row.id,
+        });
+        const { runAutonomousRestitutionAfterTerminal } = await import(
+          "./cursor-autonomous-restitution"
+        );
+        await runAutonomousRestitutionAfterTerminal({
+          pilotId: input.pilotId,
+          projectId: input.projectId,
+          attemptId: row.id,
+          attachNoraCognitive: false,
+        });
+      } catch {
+        /* collection must not fail the observed terminal */
+      }
   }
 
   return {
@@ -2126,6 +2135,15 @@ export async function requestStopCursorExecution(input: {
         pilotId: input.pilotId,
         projectId: input.projectId,
         attemptId: row.id,
+      });
+      const { runAutonomousRestitutionAfterTerminal } = await import(
+        "./cursor-autonomous-restitution"
+      );
+      await runAutonomousRestitutionAfterTerminal({
+        pilotId: input.pilotId,
+        projectId: input.projectId,
+        attemptId: row.id,
+        attachNoraCognitive: false,
       });
     } catch {
       /* collection must not hide the confirmed stop */
@@ -2370,6 +2388,15 @@ export async function reconcileCursorExecution(input: {
           projectId: input.projectId,
           attemptId: row.id,
         });
+        const { runAutonomousRestitutionAfterTerminal } = await import(
+          "./cursor-autonomous-restitution"
+        );
+        await runAutonomousRestitutionAfterTerminal({
+          pilotId: input.pilotId,
+          projectId: input.projectId,
+          attemptId: row.id,
+          attachNoraCognitive: false,
+        });
       } catch {
         /* collection must not break reconcile */
       }
@@ -2488,6 +2515,15 @@ export async function reconcileCursorExecution(input: {
           pilotId: input.pilotId,
           projectId: input.projectId,
           attemptId: row.id,
+        });
+        const { runAutonomousRestitutionAfterTerminal } = await import(
+          "./cursor-autonomous-restitution"
+        );
+        await runAutonomousRestitutionAfterTerminal({
+          pilotId: input.pilotId,
+          projectId: input.projectId,
+          attemptId: row.id,
+          attachNoraCognitive: false,
         });
       } catch {
         /* collection must not break reconcile */

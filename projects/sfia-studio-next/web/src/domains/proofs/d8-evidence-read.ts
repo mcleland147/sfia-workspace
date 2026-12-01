@@ -7,7 +7,7 @@
 import { createHash } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { effectAttempts, realizationHandoffs } from "@/db/schema";
+import { effectAttempts } from "@/db/schema";
 import type { CursorExecutionPlan } from "@/domains/execution/types";
 import type { ToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import { recordToolSource } from "@/domains/conversation/tool-source-journal";
@@ -20,6 +20,7 @@ import {
   readConfinedWorkspaceFile,
   type ConfineDenyReason,
 } from "./d8-path-confine";
+import { resolveStudioRestitutionAccess, studioRepositoryGate } from "./studio-qualification";
 
 const MAX_TEXT_CHARS = 24_000;
 
@@ -141,13 +142,7 @@ export async function listRealizationEvidence(scope: D8EvidenceScope) {
     charge(scope, out);
     return out;
   }
-  const handoff = (
-    await db
-      .select()
-      .from(realizationHandoffs)
-      .where(eq(realizationHandoffs.attemptId, scope.attemptId))
-      .limit(1)
-  )[0];
+  const access = await resolveStudioRestitutionAccess(scope);
   const captures = listEvidenceCapturesForAttempt(scope.attemptId).filter(
     (c) => c.pilotId === scope.pilotId && c.projectId === scope.projectId,
   );
@@ -160,11 +155,16 @@ export async function listRealizationEvidence(scope: D8EvidenceScope) {
   const pieces = [
     {
       kind: "HANDOFF_REPORT",
-      id: handoff?.id ?? null,
-      status: handoff?.status ?? "MISSING",
-      integrityHash: handoff?.integrityHash ?? null,
-      reportChars: handoff?.reportMarkdown?.length ?? 0,
-      coverage: handoff ? ("FOUND" as const) : ("NOT_FOUND" as const),
+      id: access.handoff?.id ?? null,
+      status: access.reason === "ACCESS_NOT_CURRENT" ? "RESTRICTED" : access.handoff?.status ?? "MISSING",
+      integrityHash: access.contentAuthorized ? access.handoff?.integrityHash ?? null : null,
+      reportChars: access.contentAuthorized ? access.handoff?.reportMarkdown?.length ?? 0 : null,
+      coverage:
+        access.reason === "ACCESS_NOT_CURRENT"
+          ? ("DENIED" as const)
+          : access.handoff
+            ? ("FOUND" as const)
+            : ("NOT_FOUND" as const),
     },
     ...captures.map((c) => ({
       kind: "EVIDENCE_CAPTURE",
@@ -231,13 +231,24 @@ export async function readRealizationHandoffReport(scope: D8EvidenceScope) {
     charge(scope, out);
     return out;
   }
-  const handoff = (
-    await db
-      .select()
-      .from(realizationHandoffs)
-      .where(eq(realizationHandoffs.attemptId, scope.attemptId))
-      .limit(1)
-  )[0];
+  const access = await resolveStudioRestitutionAccess(scope);
+  if (access.reason === "ACCESS_NOT_CURRENT") {
+    const out = {
+      coverage: "DENIED" as const,
+      reason: "ACCESS_NOT_CURRENT",
+      handoffId: access.handoff?.id ?? null,
+      content: null,
+    };
+    journalD8(scope, {
+      tool: "read_realization_handoff_report",
+      ref: access.handoff?.id ?? scope.attemptId,
+      coverage: "DENIED",
+      notes: "current repository access refused",
+    });
+    charge(scope, out);
+    return out;
+  }
+  const handoff = access.handoff;
   if (!handoff?.reportMarkdown?.trim()) {
     const out = {
       coverage: "NOT_FOUND" as const,
@@ -339,6 +350,29 @@ export async function readAttemptWorkspaceFile(
     });
     charge(scope, out);
     return out;
+  }
+  const repository = plan.gitScope?.repositoryFullName ?? null;
+  if (repository) {
+    const gate = await studioRepositoryGate({
+      pilotId: scope.pilotId,
+      projectId: scope.projectId,
+      repositoryFullName: repository,
+    });
+    if (gate === "not_current") {
+      const out = {
+        coverage: "DENIED" as const,
+        reason: "ACCESS_NOT_CURRENT",
+        content: null,
+      };
+      journalD8(scope, {
+        tool: "read_attempt_workspace_file",
+        ref: relativePath || "(empty)",
+        coverage: "DENIED",
+        notes: "current repository access refused",
+      });
+      charge(scope, out);
+      return out;
+    }
   }
   if (!plan.workspaceCwd?.trim()) {
     const out = {

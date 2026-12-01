@@ -1,4 +1,8 @@
 
+## Qualification Studio — C2A, 1er décembre 2026
+
+Morris a scindé le cycle 2 : C2A consolide et qualifie côté Studio, C2B portera l'analyse Nora. Le parcours qui suit une collecte terminale et la qualification explicite appellent le même calcul. Un dépôt déjà rattaché puis détaché ou révoqué ne laisse plus lire le rapport, ni par la route, ni par l'outil de preuve. Un nom de dépôt jamais rattaché ne bloque pas une preuve locale. Une requalification vérifie l'empreinte de la pièce sous verrou et conserve l'avis précédent dans l'historique. Le verdict Studio ne dépend pas d'un appel Nora.
+
 ## Qualification et analyse — 1er décembre 2026
 
 Le dossier lu par la qualification passe par les lecteurs qui appliquent les droits courants. Une restitution de format incomplet, un simple identifiant de handoff ou une référence reçue ne rendent pas le dossier disponible au sens d'une restitution exploitable. Le SHA de travail observé est repris depuis la restitution de production. Une divergence entre fichiers déclarés et fichiers observés reste visible et empêche un verdict de conformité. Une analyse Nora produite pour un snapshot n'est pas attachée si ce snapshot a déjà été remplacé. Une réponse de substitution n'est pas présentée comme un avis LIVE.

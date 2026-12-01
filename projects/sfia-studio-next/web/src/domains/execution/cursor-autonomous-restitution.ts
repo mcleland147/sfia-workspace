@@ -25,9 +25,10 @@ import {
   buildDeterministicDossierSynthesis,
   buildNoraCognitiveAnalysisPrompt,
   classifyAttachedNoraPayload,
-  qualifyCursorRealization,
   type CriterionEvaluation,
 } from "@/domains/proofs/cursor-qualify";
+import { qualifyFromStudioFeed, resolveStudioRestitutionAccess } from "@/domains/proofs/studio-qualification";
+import { assessRealizationDossier } from "./realization-dossier";
 import { mergeAttemptProjection } from "./attempt-observation";
 import { readConfinedWorkspaceFile } from "@/domains/proofs/d8-path-confine";
 import {
@@ -1060,8 +1061,10 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
     criterionEvidence: evidence.criterionEvidence,
     assessments: cogAssessments.assessments,
   });
-  evidence.criterionEvidence = applied.criterionEvidence as typeof evidence.criterionEvidence;
   limits.push(...cogAssessments.limits, ...applied.limits);
+  if (cogAssessments.assessments.some((item) => item.judgment === "CONTRADICTS")) {
+    limits.push("COGNITIVE_CONTRADICTION_RECORDED_NON_CERTIFYING");
+  }
 
   let handoff = (
     await db
@@ -1216,23 +1219,48 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
   }
 
   const gitRequired = Boolean(plan.gitScope?.required);
-  const q = qualifyCursorRealization({
+  const dossierVersion = (live.restitutionDossierVersion ?? 0) + 1;
+  const access = await resolveStudioRestitutionAccess({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    attemptId: row.id,
+  });
+  const assessed = assessRealizationDossier({
+    attemptId: row.id,
+    status: row.status,
+    contractId: plan.contractId,
+    contractVersion: plan.contractVersion,
+    contractFingerprint: plan.contractFingerprint,
+    qualificationPresent: Boolean(existingQual),
+    noraAnalysisPresent: Boolean(existingQual?.noraAnalysisMarkdown),
+    handoffIntegrityHash: access.handoff?.integrityHash ?? null,
+    manifest: access.contentAuthorized ? manifest : null,
+    live,
+  });
+  const q = qualifyFromStudioFeed({
     contractFingerprint: plan.contractFingerprint,
     acceptanceCriteria,
     expectedProofs,
     handoffStatus: handoff?.status ?? null,
-    reportMarkdown: (handoff?.reportMarkdown ?? reportMarkdown) || null,
-    manifest,
+    reportMarkdown: access.contentAuthorized
+      ? (handoff?.reportMarkdown ?? reportMarkdown) || null
+      : null,
+    manifest: access.contentAuthorized ? manifest : null,
     terminalStatus: live.terminalStatus ?? null,
-    // C22/C23 — product path builds evidence; never inject verified from campaign.
-    criterionEvidence: evidence.criterionEvidence,
+    criterionEvidence: access.contentAuthorized ? evidence.criterionEvidence : undefined,
     gitFacts,
     gitFactsVerified,
     gitRequired,
-  });
+    sourceContradiction:
+      assessed.contradictions.length > 0 ||
+      limits.includes("COGNITIVE_CONTRADICTION_RECORDED_NON_CERTIFYING"),
+    dossierVersion,
+    workSha: assessed.workSha,
+    handoffSha: assessed.handoffSha,
+    contentAuthorized: access.contentAuthorized,
+  }).qualification;
 
   let qualificationId = existingQual?.id ?? null;
-  const dossierVersion = (live.restitutionDossierVersion ?? 0) + 1;
   if (!existingQual) {
     // C24 — atomic CAS + D8 insert in one transaction.
     const id = newId("rqual");
@@ -1490,6 +1518,7 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
           and(
             eq(realizationQualifications.id, qualificationId!),
             sql`${realizationQualifications.noraAnalysisMarkdown} IS NULL`,
+            eq(realizationQualifications.updatedAt, existingQual.updatedAt),
           ),
         )
         .returning({ id: realizationQualifications.id });

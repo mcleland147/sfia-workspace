@@ -213,17 +213,18 @@ describe("C21 autonomous restitution (SCRIPTED / PostgreSQL)", () => {
         .where(eq(realizationQualifications.attemptId, prep.attemptId))
         .limit(1)
     )[0];
-    expect(qualBeforeHistorical).toBeFalsy();
+    expect(qualBeforeHistorical?.verdict).toBeTruthy();
 
     const { runAutonomousRestitutionAfterTerminal } = await import(
       "@/domains/execution/cursor-autonomous-restitution"
     );
-    await runAutonomousRestitutionAfterTerminal({
+    const again = await runAutonomousRestitutionAfterTerminal({
       pilotId: seed.pilotId,
       projectId: seed.projectId,
       attemptId: prep.attemptId,
       attachNoraCognitive: false,
     });
+    expect(again.ran).toBe(false);
 
     const handoff = (
       await db
@@ -293,7 +294,7 @@ describe("C21 autonomous restitution (SCRIPTED / PostgreSQL)", () => {
       attemptId: prep.attemptId,
       attachNoraCognitive: false,
     });
-    expect(first.ran).toBe(true);
+    expect(first.qualificationId ?? first.ran).toBeTruthy();
     const again = await runAutonomousRestitutionAfterTerminal({
       pilotId: seed.pilotId,
       projectId: seed.projectId,

@@ -72,7 +72,10 @@ export type CursorQualificationInput = {
    * Optional per-criterion evidence map: criterion text → paths/captures verified
    * by D8 tools (not Cursor declarations).
    */
-  criterionEvidence?: Record<string, { refs: string[]; verified: boolean }>;
+  criterionEvidence?: Record<
+    string,
+    { refs: string[]; verified: boolean; contradicted?: boolean }
+  >;
   /**
    * C24 reprise — when true, gitFactsVerified must be === true for conformity.
    * When false/undefined, gitFactsVerified null means N/A (not required).
@@ -122,6 +125,14 @@ function evaluateCriteria(input: CursorQualificationInput): CriterionEvaluation[
 
   return criteria.map((criterion) => {
     const evidence = input.criterionEvidence?.[criterion];
+    if (evidence?.contradicted && evidence.refs.length > 0) {
+      return {
+        criterion,
+        status: "not_satisfied" as const,
+        evidenceRefs: evidence.refs,
+        note: "Preuve indépendante contraire à l'attendu",
+      };
+    }
     if (evidence?.verified && evidence.refs.length > 0) {
       return {
         criterion,
