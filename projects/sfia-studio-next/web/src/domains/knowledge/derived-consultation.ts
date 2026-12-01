@@ -4,8 +4,12 @@
  */
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { effectAttempts, knowledgeAcquis } from "@/db/schema";
+import { conversationTurnCommands, effectAttempts, knowledgeAcquis } from "@/db/schema";
 import { resolveStudioRestitutionAccess } from "@/domains/proofs/studio-qualification";
+
+/** Shown when a reply depends on a source that can no longer be segmented safely. */
+export const WITHHELD_DERIVED_RESPONSE =
+  "Réponse retirée : elle dépend d'une source dont l'accès courant ne permet plus la restitution.";
 
 function realizationAttemptId(provenanceJson: string): string | null {
   try {
@@ -108,6 +112,75 @@ export function scrubRestrictedValue<T>(value: T, hidden: string[]): T {
     return out as T;
   }
   return value;
+}
+
+export function attemptIdFromRealizationSelection(selection: string | null | undefined): string | null {
+  if (!selection?.startsWith("dossier:")) return null;
+  const attemptId = selection.slice("dossier:".length).split(":")[0]?.trim() ?? "";
+  return attemptId.startsWith("efx_") ? attemptId : null;
+}
+
+function selectionFromResult(resultJson: string | null | undefined): string | null {
+  if (!resultJson) return null;
+  try {
+    const parsed = JSON.parse(resultJson) as { realizationSelection?: unknown };
+    return typeof parsed.realizationSelection === "string" ? parsed.realizationSelection : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A bound realization whose current right is refused. Unbound turns stay independent. */
+export async function dependentSelectionRestricted(
+  pilotId: string,
+  resultJson: string | null | undefined,
+): Promise<boolean> {
+  const attemptId = attemptIdFromRealizationSelection(selectionFromResult(resultJson));
+  if (!attemptId) return false;
+  return !(await attemptStillConsultable(pilotId, attemptId));
+}
+
+/**
+ * Assistant replies of turns bound to a realization that is no longer consultable.
+ * The whole reply is masked: a paraphrase cannot be separated safely from its source.
+ */
+export async function withheldAssistantMessageIds(
+  pilotId: string,
+  conversationId: string,
+): Promise<Set<string>> {
+  const turns = await db
+    .select({
+      assistantMessageId: conversationTurnCommands.assistantMessageId,
+      resultJson: conversationTurnCommands.resultJson,
+    })
+    .from(conversationTurnCommands)
+    .where(eq(conversationTurnCommands.conversationId, conversationId));
+  const verdict = new Map<string, boolean>();
+  const masked = new Set<string>();
+  for (const turn of turns) {
+    const attemptId = attemptIdFromRealizationSelection(selectionFromResult(turn.resultJson));
+    if (!attemptId || !turn.assistantMessageId) continue;
+    let allowed = verdict.get(attemptId);
+    if (allowed === undefined) {
+      allowed = await attemptStillConsultable(pilotId, attemptId);
+      verdict.set(attemptId, allowed);
+    }
+    if (!allowed) masked.add(turn.assistantMessageId);
+  }
+  return masked;
+}
+
+/** Read projection of a turn whose source can no longer be restituted. Storage is unchanged. */
+export function maskDependentTurn<T>(value: T): T {
+  if (!value || typeof value !== "object") return value;
+  return {
+    ...(value as Record<string, unknown>),
+    capitalisation: [],
+    capitalisationAttempted: [],
+    knowledgeEffects: undefined,
+    turnProjection: null,
+    derivedConsultation: "withheld",
+  } as T;
 }
 
 export function redactRestrictedText(text: string, hidden: string[]): string {

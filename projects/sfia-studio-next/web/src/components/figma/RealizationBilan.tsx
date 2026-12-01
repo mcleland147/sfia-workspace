@@ -108,10 +108,28 @@ const EVALUATION_LABEL: Record<string, string> = {
   unknown: "Non établi",
 };
 
+type HeldHistory = {
+  at?: string | null;
+  verdict?: string | null;
+  requalifyReason?: string | null;
+  snapshotRef?: string | null;
+  rubrics?: D8Rubric[] | null;
+};
+
+function businessVerdict(raw: string, fallback: string): string {
+  const text = raw.trim();
+  if (!text || text === "UNKNOWN") return fallback;
+  if (text === "PARTIAL") return "Qualification partielle. La conformité n'est pas établie.";
+  if (text === "PASS") return "Qualification établie sur les preuves détenues.";
+  if (text === "FAIL" || text === "FAILED") return "La qualification constate un écart.";
+  return text;
+}
+
 function CriteriaAndHistory(props: {
   evaluations: NonNullable<D8Rubric["evaluations"]>;
-  history: Array<{ at?: string | null; verdict?: string | null; requalifyReason?: string | null }>;
+  history: HeldHistory[];
 }) {
+  const [open, setOpen] = useState<number | null>(null);
   return (
     <div data-testid="bilan-criteria-history">
       <h3 className="fig-proof-card-rubrique">CRITÈRES DU CONTRAT</h3>
@@ -150,9 +168,22 @@ function CriteriaAndHistory(props: {
           props.history.map((entry, index) => (
             <div key={`${entry.at ?? "historique"}-${index}`} className="fig-bilan-table-row">
               <span>{entry.at ?? "date non établie"}</span>
-              <span>{entry.verdict ?? "verdict non établi"}</span>
-              <span>{entry.requalifyReason ?? "requalification"}</span>
-              <span>snapshot précédent conservé</span>
+              <span>{businessVerdict(entry.verdict ?? "", "verdict non établi")}</span>
+              <span>{entry.snapshotRef ? `Snapshot ${entry.snapshotRef}` : "snapshot non conservé"}</span>
+              <span>
+                {entry.rubrics?.length ? (
+                  <button
+                    type="button"
+                    className="fig-cv-link"
+                    data-testid={`bilan-history-${index}`}
+                    onClick={() => setOpen(open === index ? null : index)}
+                  >
+                    {open === index ? "Fermer la version" : "Consulter cette version"}
+                  </button>
+                ) : (
+                  "Version non conservée"
+                )}
+              </span>
             </div>
           ))
         ) : (
@@ -164,6 +195,19 @@ function CriteriaAndHistory(props: {
           </div>
         )}
       </div>
+      {open != null && props.history[open]?.rubrics?.length ? (
+        <article className="fig-proof-card" data-testid="bilan-history-reading">
+          <p className="fig-proof-card-rubrique">VERSION HISTORIQUE</p>
+          <p className="fig-proof-card-fact">
+            Snapshot {props.history[open]?.snapshotRef ?? "non conservé"}. Cette lecture ne relance aucune qualification.
+          </p>
+          {props.history[open]?.rubrics?.map((rubric) => (
+            <p key={rubric.key} className="fig-proof-card-fact">
+              {rubric.title} — {rubric.content}
+            </p>
+          ))}
+        </article>
+      ) : null}
     </div>
   );
 }
@@ -224,7 +268,8 @@ export function RealizationBilan(props: {
   activeTab: BilanTab;
   onTabChange: (tab: BilanTab) => void;
   onDiscussWithNora?: () => void;
-  history?: Array<{ at?: string | null; verdict?: string | null; requalifyReason?: string | null }>;
+  history?: HeldHistory[];
+  heldHandoff?: string | null;
   initialSynthesisVariant?: "bilan" | "criteres";
   identity?: {
     interventionLabel?: string | null;
@@ -270,10 +315,10 @@ export function RealizationBilan(props: {
       ? "Synthèse Studio"
       : analysis.provenance === "INCOMPLETE"
         ? "Analyse incomplète"
-        : analysis.provenance === "UNAVAILABLE"
+        : analysis.provenance === "UNAVAILABLE" || !analysis.summary?.trim()
           ? "Non produite"
           : analysis.opinion === "reserved"
-        ? "Disponible · avec réserves"
+        ? "Analyse disponible, avec réserves"
         : analysis.opinion === "favorable"
           ? "Avis favorable"
           : `${OPINION_LABEL[analysis.opinion]}${analysis.provenance === "NORA_SUBSTITUTE" ? " · substitution" : ""}`
@@ -480,7 +525,7 @@ export function RealizationBilan(props: {
               testId="bilan-rubric-verdict"
               rubrique="CONCLUSION ET SUITE"
               facts={[
-                rubricText(byKey, "verdict", d8Label),
+                businessVerdict(rubricText(byKey, "verdict", d8Label), d8Label),
                 ...(analysis?.recommendations.length
                   ? analysis.recommendations
                   : [
@@ -634,6 +679,14 @@ export function RealizationBilan(props: {
                 `Intégrité : ${d?.integrityHash ?? "non établie"}`,
               ]}
             />
+            {props.heldHandoff ? (
+              <article className="fig-proof-card" data-testid="bilan-held-handoff">
+                <p className="fig-proof-card-rubrique">HANDOFF DÉTENU</p>
+                <pre className="fig-followup-raw">{props.heldHandoff}</pre>
+              </article>
+            ) : (
+              <p className="fig-cv-meta">Le handoff n&apos;est pas détenu dans cette consultation. Aucun lien n&apos;est proposé.</p>
+            )}
             <ProofCard
               rubrique="PRODUCTIONS GIT"
               facts={[
@@ -725,7 +778,7 @@ export function RealizationBilan(props: {
               IMPACT PROJET / QUALIFICATION D8
             </p>
             <p className="fig-bilan-nora-body">
-              {rubricText(byKey, "verdict", `Verdict : ${props.verdict || "UNKNOWN"}`)}
+              {businessVerdict(rubricText(byKey, "verdict", d8Label), d8Label)}
             </p>
             {props.onDiscussWithNora ? (
               <button

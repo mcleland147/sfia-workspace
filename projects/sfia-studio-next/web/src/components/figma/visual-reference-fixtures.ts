@@ -205,10 +205,10 @@ export function resultsReferencePreview(frame: string, incomplete: boolean): Res
   const tab: BilanTab =
     frame === "12.11" ? "livrables" : frame === "12.12" ? "git" : frame === "12.13" ? "ecarts" : "synthese";
   const attempts = [
-    exampleAttempt("res-007", "ex-007", "EX-007", 2, "Qualification partielle · avis réservé"),
-    exampleAttempt("res-006", "ex-006", "EX-006", 1, "Avis favorable"),
-    exampleAttempt("res-005", "ex-005", "EX-005", 1, "Résultat partiel"),
-    exampleAttempt("res-003", "ex-003", "EX-003", 1, "Avis favorable"),
+    exampleAttempt("res-007", "ex-007", "EX-007", 2, "Exécution terminée · analyse disponible"),
+    exampleAttempt("res-006", "ex-006", "EX-006", 1, "Exécution terminée · analyse disponible"),
+    exampleAttempt("res-005", "ex-005", "EX-005", 1, "Exécution terminée · qualification partielle"),
+    exampleAttempt("res-003", "ex-003", "EX-003", 1, "Exécution terminée · analyse disponible"),
   ];
   const contracts = [
     exampleContract("ex-007", "EX-007", 2, "int-01", "Contrôler les erreurs de validation"),
@@ -248,6 +248,7 @@ export function resultsReferencePreview(frame: string, incomplete: boolean): Res
             testsCapturedState: "unknown",
           },
           history: [],
+          heldHandoff: null,
         }
       : {
           verdict: "PARTIAL",
@@ -268,6 +269,23 @@ export function resultsReferencePreview(frame: string, incomplete: boolean): Res
             },
           ],
           limits: ["STUDIO_SNAPSHOT:exemple"],
+          heldHandoff: "Review Handoff d'exemple. Les tests déclarés ne sont pas une preuve capturée.",
+          history: [
+            {
+              at: "2026-11-30T09:00:00.000Z",
+              verdict: "PARTIAL",
+              requalifyReason: "preuves complémentaires",
+              snapshotRef: "exemple-v1",
+              rubrics: [
+                {
+                  key: "evaluation",
+                  title: "Évaluation précédente",
+                  content: "Version V1 conservée : les traces de tests étaient absentes.",
+                  coverage: "PARTIAL",
+                },
+              ],
+            },
+          ],
           noraAnalysisKind: "NORA_COGNITIVE",
           analysis: {
             opinion: "reserved",
@@ -326,7 +344,6 @@ export function resultsReferencePreview(frame: string, incomplete: boolean): Res
               { reference: "src/validation/rules.ts", operation: "created", source: "git", observation: "observed", proofLevel: "held", limit: null },
             ],
           },
-          history: [{ at: "2026-12-01T08:40:00.000Z", verdict: "PARTIAL", requalifyReason: "preuves incomplètes" }],
         },
   };
 }

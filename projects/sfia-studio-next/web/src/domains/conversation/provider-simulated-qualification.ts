@@ -55,6 +55,7 @@ export const SIM_PROMPTS = {
   S11: "Compare deux options simples pour un pilote, avec avantages et limites.",
   S12: "SIM_INVALID_SCHEMA_PROBE",
   C3: "Prépare la suite pour corriger les écarts identifiés dans le bilan joint.",
+  C4S: "Reformule le constat du bilan joint sans recopier son énoncé.",
 } as const;
 
 const SCENARIOS: Record<string, NoraTurnQualification> = {
@@ -450,6 +451,13 @@ const SCENARIOS: Record<string, NoraTurnQualification> = {
         },
       ],
     },
+  }),
+
+  [SIM_PROMPTS.C4S]: base({
+    goal: "Reformuler un constat déjà détenu",
+    replyDraft:
+      "Le constat du dossier joint se confirme par la pièce capturée, sans que je reprenne son libellé.",
+    intents: [],
   }),
 
   [SIM_PROMPTS.C3]: base({

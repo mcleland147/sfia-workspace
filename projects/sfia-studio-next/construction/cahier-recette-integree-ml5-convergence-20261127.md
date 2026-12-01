@@ -216,6 +216,10 @@ Manifeste détaillé : [`ml5-recette-cutover-manifest-20261127.md`](./ml5-recett
 Preuves cutover : `…/web/.sfia-evidence/recette-cutover-20261127/` (gitignored).  
 Preuves activation : `…-recette-build-e8e6e06961fa/…/web/.sfia-evidence/recette-op-activation-20261127/` (gitignored).
 
+## 14. Finalisation C4 — 1er décembre 2026
+
+S1 montre qu'une reformulation liée à un dossier révoqué n'est plus lisible, alors que le message stocké, le message indépendant et la connaissance indépendante restent. Les captures finales sont dans `.tmp-sfia-review/c4-visual-final`, build visuel `S3VsJWX-2MRP-kQZ1MiZ0`. Elles ne sont pas une qualification RECETTE.
+
 ## 13. Résultats et preuves — preuves différées, 1er décembre 2026
 
 La convergence du 1er décembre aligne les sept surfaces sur les composants produit. Les rectangles stables du registre et du dossier sont mesurés à 0 CSS px sur le harness isolé, à 1680×970, DPR 1, en Inter. Elle ne qualifie pas un dossier métier réel ni un avis Nora LIVE. Aucun verdict de ce cahier n'est modifié.

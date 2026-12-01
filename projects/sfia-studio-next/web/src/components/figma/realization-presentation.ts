@@ -99,6 +99,24 @@ export function attemptStatusLabel(status: string | null | undefined): string {
   return ATTEMPT_STATUS[status] ?? "État à confirmer";
 }
 
+/** Register line. An observed finish is not a conformity verdict. */
+export function registerActivityLabel(
+  summary: string | null | undefined,
+  status: string | null | undefined,
+): string {
+  const text = (summary ?? "").trim();
+  const observed = text.match(/^SDK_OBSERVED_([A-Za-z0-9_]+)$/);
+  if (observed) {
+    const kind = observed[1].toLowerCase();
+    if (kind === "finished" || kind === "completed") return "Exécution observée comme terminée";
+    if (kind === "failed") return "Exécution observée comme non aboutie";
+    if (kind === "stopped" || kind === "cancelled") return "Exécution observée comme arrêtée";
+    return "Exécution observée";
+  }
+  if (!text || text.length > 80 || /[A-Z]{2,}_/.test(text)) return attemptStatusLabel(status);
+  return text;
+}
+
 export function blockedReasonLabel(reason: string): string {
   if (reason.startsWith("UNKNOWN_RESTRICTIONS:")) {
     return "Une restriction déterminante n'est pas encore levée.";

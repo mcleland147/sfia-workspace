@@ -17,6 +17,7 @@ import {
   effectAttempts,
   humanDecisions,
   knowledgeAcquis,
+  messages,
   realizationHandoffs,
   realizationQualifications,
   technicalContracts,
@@ -937,5 +938,91 @@ describe("C3 finalisation on the product path", () => {
       .from(knowledgeAcquis)
       .where(eq(knowledgeAcquis.preparationId, seeded.preparationId));
     expect(after.some((row) => row.statement.includes("version un") || row.statement.includes("version deux"))).toBe(false);
+  }, 90_000);
+
+  it("S1 hides a reformulated reply after the source is revoked", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("c4-s1");
+    const criterion =
+      "le critère source exact ne doit pas être recopié dans la reformulation du tour";
+    const paraphrase =
+      "Le constat du dossier joint se confirme par la pièce capturée, sans que je reprenne son libellé.";
+    const origin = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: contractBody("Instruction de la source autorisée"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const qualified = qualifyCursorRealization({
+      contractFingerprint: origin.fingerprint,
+      acceptanceCriteria: [criterion],
+      handoffStatus: "RECEIVED",
+      reportMarkdown: "Rapport qui ne contient pas la reformulation.",
+      manifest: { filesCreated: ["src/reprise.ts"], testsDeclared: ["reprise"], testsCaptured: ["reprise"] },
+      criterionEvidence: { [criterion]: { refs: ["proof:capture-exacte"], verified: true } },
+    });
+    const attempt = await executed({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: origin.contractId,
+      contractKey: origin.contractKey,
+      version: origin.version,
+      fingerprint: origin.fingerprint,
+      rubricsJson: JSON.stringify(qualified.rubrics),
+    });
+    await capitalizeAcquis(seeded.pilotId, seeded.preparationId, {
+      statement: "Connaissance indépendante du pilote, hors dossier.",
+      kind: "HYPOTHESIS",
+      provenance: { sourceKind: "pilot", sourceId: seeded.pilotId, epistemic: "hypothesized" },
+    });
+    const contractsBefore = await db
+      .select({ id: technicalContracts.id })
+      .from(technicalContracts)
+      .where(eq(technicalContracts.projectId, seeded.projectId));
+    const sent = await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key: `s1-${attempt.attemptId}`,
+      attemptId: attempt.attemptId,
+      snapshot: "snap-origin",
+      qualificationId: attempt.qualificationId,
+      content: SIM_PROMPTS.C4S,
+    });
+    expect(sent.status).toBe(200);
+    const independent = await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key: `s1-independent-${attempt.attemptId}`,
+      content: SIM_PROMPTS.S1,
+    });
+    expect(independent.status).toBe(200);
+    const before = await listMessages(seeded.pilotId, seeded.preparationId);
+    expect(before.map((message) => message.content).join("\n")).toContain(paraphrase);
+    await db.delete(realizationHandoffs).where(eq(realizationHandoffs.attemptId, attempt.attemptId));
+    const listed = await listMessages(seeded.pilotId, seeded.preparationId);
+    const visible = listed.map((message) => message.content).join("\n");
+    expect(visible).not.toContain(paraphrase);
+    expect(visible).not.toContain(criterion);
+    expect(visible).toContain("déploiement progressif");
+    const stored = await db.select({ content: messages.content }).from(messages);
+    expect(stored.some((row) => row.content.includes(paraphrase))).toBe(true);
+    const replay = await lookup(seeded.pilotId, seeded.preparationId, `s1-${attempt.attemptId}`);
+    expect(JSON.stringify(await replay.json())).not.toContain(paraphrase);
+    const context = await selectRelevantKnowledgeContext(
+      seeded.pilotId,
+      seeded.preparationId,
+      "que retenir",
+      { projectId: seeded.projectId },
+    );
+    expect(context.snippets.join("\n")).not.toContain(paraphrase);
+    expect(context.snippets.join("\n")).not.toContain(criterion);
+    expect(context.snippets.join("\n")).toContain("Connaissance indépendante du pilote");
+    const contractsAfter = await db
+      .select({ id: technicalContracts.id })
+      .from(technicalContracts)
+      .where(eq(technicalContracts.projectId, seeded.projectId));
+    expect(contractsAfter).toHaveLength(contractsBefore.length);
   }, 90_000);
 });

@@ -6,6 +6,7 @@ import { ProjectChrome } from "./ProjectChrome";
 import { RealizationFollowup, type FollowupProduction } from "./RealizationFollowup";
 import { projectRealizationFollowup, type FollowupAction } from "./realization-followup";
 import { NoraConversation } from "./NoraConversation";
+import { RealizationContextPanel } from "./RealizationContextPanel";
 import { CursorRealizationSurface } from "./CursorRealizationSurface";
 import {
   finishedReferenceIdentity,
@@ -61,7 +62,18 @@ export function VisualReferenceFrame(props: {
   const resultsFrame = ["12.08", "12.08b", "12.11", "12.12", "12.13"].includes(frame);
   if (frame === "12.09") {
     return (
-      <ProjectChrome projectId="visual-reference" projectName={identity.projectName} surface="travail" loadState="ready">
+      <ProjectChrome
+        projectId="visual-reference"
+        projectName={identity.projectName}
+        surface="travail"
+        loadState="ready"
+        travailLayout="split"
+        travailHero={{
+          kicker: "ESPACE PROJET  /  REPRENDRE AVEC NORA",
+          title: "Reprendre avec Nora",
+          sub: "Depuis un bilan, revenir au fil avec une référence jointe au message, sans déclenchement automatique.",
+        }}
+      >
         <NoraConversation
           messages={[
             { id: "m1", role: "assistant", content: "Le bilan joint est un exemple. Je ne lance ni analyse ni réalisation.", status: "complete" },
@@ -71,8 +83,28 @@ export function VisualReferenceFrame(props: {
           onDraft={setDraft}
           onSend={ignore}
           embeddedInStage
-          dossierAttachment={{ attemptId: "res-007", contractId: "ex-007", dossierVersion: 1, verdictD8: "Qualification partielle" }}
+          layoutMode="split"
+          dossierAttachment={{
+            attemptId: "res-007",
+            contractId: "EX-007",
+            dossierVersion: 1,
+            verdictD8: "Qualification partielle",
+          }}
           onRemoveDossierAttachment={ignore}
+          aside={
+            <RealizationContextPanel
+              projectName={identity.projectName}
+              attachment={{
+                attemptId: "res-007",
+                contractId: "EX-007",
+                contractVersion: 2,
+                interventionId: "INT-01 · Fiabiliser les validations",
+                dossierVersion: 1,
+                verdictD8: "Qualification partielle",
+                availability: "authorized",
+              }}
+            />
+          }
         />
       </ProjectChrome>
     );

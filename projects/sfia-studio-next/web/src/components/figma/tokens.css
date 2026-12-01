@@ -6997,9 +6997,8 @@
 }
 .fig-bilan-table-row span {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 .fig-bilan-table-row.is-empty { color: #a3b0c7; }
 
@@ -7995,19 +7994,22 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
 }
 .fig-results-bilan-card.is-selected {
   background: #242c4b;
+  border-color: #7477ed;
 }
 .fig-results-bilan-kicker {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   color: #7477ed;
 }
 .fig-results-bilan-title {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.3;
   color: #f3f5ff;
 }
 .fig-results-bilan-meta {
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 1.35;
   color: #a3b0c7;
 }
 
@@ -8041,12 +8043,23 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   -webkit-box-orient: vertical;
 }
 
-.fig-bilan-tabs {
+.fig-bilan-tabs:not(.fig-bilan-tabs--spread) {
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
   border-bottom: 1px solid #2b3850;
   padding-bottom: 6px;
+}
+.fig-bilan-tabs--spread {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.fig-bilan-tabs--spread .fig-bilan-tab {
+  text-align: center;
+  padding: 8px 4px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
 }
 .fig-bilan-tabs .btn,
 .fig-bilan-tabs .btn.secondary {

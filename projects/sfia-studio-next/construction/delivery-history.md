@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-12-01-ML5-L3-C4-FINALIZATION
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — finalisation de la convergence fonctionnelle et UX
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `f7b7d5ce02a037be3962e5e0b976f2ac3b9e9ae7`
+- **commit**: `fix(next): complete realization workspace UX convergence`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: une réponse liée à un dossier dont l'accès est révoqué est masquée entièrement, y compris si elle reformule la source. Le registre traduit les jetons d'exécution. Les onglets occupent la largeur du dossier. L'historique conservé se consulte sans requalification. Le handoff détenu s'affiche sans lien fictif. Le retour Nora du harness reprend le panneau de contexte produit.
+- **mesures**: viewport 1680×970, DPR 1, Inter. Rail 246, liste 437×688, dossier 903×688, écart 18, delta 0 CSS px. Onglets en grille sur 859 px. Contexte 12.09 présent. Build visuel `.next-e2e` `S3VsJWX-2MRP-kQZ1MiZ0`. Rollback du runtime `64Dkn-5GRdiXEMwlr1atx` conservé.
+- **reserves**: pas de conformité pixel globale. DM Sans des maquettes non repris. Nora LIVE non appelée. CI NOT RUN — BY MANDATE. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-01-ML5-L3-C4-UX-CONVERGENCE
 
 - **date_local**: 2026-12-01 (Europe/Paris)

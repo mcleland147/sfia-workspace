@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   attemptStatusLabel,
+  registerActivityLabel,
   authorizationOutcome,
   contractStatusLabel,
   attemptTone,
@@ -22,6 +23,10 @@ describe("realization presentation", () => {
     expect(contractStatusLabel("READY")).toBe("Prêt à réaliser");
     expect(attemptStatusLabel("PREPARED")).toBe("En attente de votre décision");
     expect(attemptStatusLabel("REQUIRES_REQUALIFICATION")).toBe("Contrat à réexaminer");
+    expect(registerActivityLabel("SDK_OBSERVED_FINISHED", "COMPLETED")).toBe(
+      "Exécution observée comme terminée",
+    );
+    expect(registerActivityLabel("SDK_OBSERVED_FINISHED", "COMPLETED")).not.toMatch(/conforme|réservé/i);
     expect(contractStatusLabel("DRAFT")).not.toBe("DRAFT");
   });
 

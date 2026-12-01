@@ -16,6 +16,7 @@ import {
   attemptActivityLabel,
   attemptSituation,
   attemptStatusLabel,
+  registerActivityLabel,
   attemptTone,
   authorizationOutcome,
   consultationDismissReleases,
@@ -43,12 +44,20 @@ function displayedSnapshot(limits: string[] | undefined): string | null {
 }
 
 function qualificationHistory(
-  history: Array<{ at?: unknown; verdict?: unknown; requalifyReason?: unknown }> | undefined,
-): Array<{ at?: string | null; verdict?: string | null; requalifyReason?: string | null }> {
+  history: Array<{
+    at?: unknown;
+    verdict?: unknown;
+    requalifyReason?: unknown;
+    snapshotRef?: unknown;
+    rubrics?: unknown;
+  }> | undefined,
+) {
   return (history ?? []).map((entry) => ({
     at: typeof entry.at === "string" ? entry.at : null,
     verdict: typeof entry.verdict === "string" ? entry.verdict : null,
     requalifyReason: typeof entry.requalifyReason === "string" ? entry.requalifyReason : null,
+    snapshotRef: typeof entry.snapshotRef === "string" ? entry.snapshotRef : null,
+    rubrics: Array.isArray(entry.rubrics) ? (entry.rubrics as D8Rubric[]) : null,
   }));
 }
 import { assessRealizationDossier, dossierIsListed } from "@/domains/execution/realization-dossier";
@@ -219,7 +228,14 @@ export type ResultsReferencePreview = {
     dossier?: BilanDossierStructured | null;
     qualificationId?: string | null;
     snapshotRef?: string | null;
-    history?: Array<{ at?: string | null; verdict?: string | null; requalifyReason?: string | null }>;
+    history?: Array<{
+      at?: string | null;
+      verdict?: string | null;
+      requalifyReason?: string | null;
+      snapshotRef?: string | null;
+      rubrics?: D8Rubric[] | null;
+    }>;
+    heldHandoff?: string | null;
   };
 };
 
@@ -330,7 +346,14 @@ export function CursorRealizationSurface(props: {
     dossier?: BilanDossierStructured | null;
     qualificationId?: string | null;
     snapshotRef?: string | null;
-    history?: Array<{ at?: string | null; verdict?: string | null; requalifyReason?: string | null }>;
+    history?: Array<{
+      at?: string | null;
+      verdict?: string | null;
+      requalifyReason?: string | null;
+      snapshotRef?: string | null;
+      rubrics?: D8Rubric[] | null;
+    }>;
+    heldHandoff?: string | null;
   } | null>(props.referencePreview?.bilan ?? null);
   const [bilanTab, setBilanTab] = useState<BilanTab>(props.referencePreview?.tab ?? "synthese");
   const [status, setStatus] = useState("");
@@ -808,6 +831,7 @@ export function CursorRealizationSurface(props: {
           qualificationId: j.qualification.id ?? null,
           snapshotRef: displayedSnapshot(j.qualification.limits),
           history: qualificationHistory(j.qualification.history),
+          heldHandoff: handoff?.reportMarkdown ?? null,
         });
         setPendingRequalify({
           attemptId: attempt.attemptId,
@@ -830,6 +854,7 @@ export function CursorRealizationSurface(props: {
         qualificationId: j.qualification!.id ?? null,
         snapshotRef: displayedSnapshot(j.qualification!.limits),
         history: qualificationHistory(j.qualification!.history),
+        heldHandoff: handoff?.reportMarkdown ?? null,
       });
       props.onPilotConsulted?.({
         kind: mode === "results" ? "bilan" : "result",
@@ -2121,9 +2146,7 @@ export function CursorRealizationSurface(props: {
                                 )}
                             </span>
                             <span className="fig-results-bilan-meta">
-                              {a.live.lastActivitySummary && a.live.lastActivitySummary.length <= 80
-                                ? a.live.lastActivitySummary
-                                : attemptStatusLabel(a.status)}
+                              {registerActivityLabel(a.live.lastActivitySummary, a.status)}
                             </span>
                           </button>
                         </li>
@@ -2168,6 +2191,7 @@ export function CursorRealizationSurface(props: {
                   });
                 }}
                 history={bilan.history}
+                heldHandoff={bilan.heldHandoff}
                 initialSynthesisVariant={props.referencePreview?.variant}
                 identity={{
                   interventionLabel: focusIntervention,

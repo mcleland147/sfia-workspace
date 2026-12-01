@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ProjectChrome } from "@/components/figma/ProjectChrome";
 import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
 import { NoraConversation } from "@/components/figma/NoraConversation";
+import { RealizationContextPanel } from "@/components/figma/RealizationContextPanel";
 import { CursorRealizationSurface } from "@/components/figma/CursorRealizationSurface";
 import { TravailViewer, type TravailViewerResource } from "@/components/figma/TravailViewer";
 import { ContractViewer, type ContractViewerModel } from "@/components/figma/ContractViewer";
@@ -4010,79 +4011,7 @@ export default function ProjectPage() {
                 }
               />
             ) : dossierAttachment?.attemptId ? (
-              <div
-                className="fig-inspector fig-dossier-context-panel"
-                data-testid="dossier-context-panel"
-                data-figma-frame="12.09"
-              >
-                <p className="fig-kicker">CONTEXTE JOINT</p>
-                <h2 className="fig-inspector-title">Bilan sélectionné</h2>
-                <p className="fig-travail-viewer-meta">
-                  Bilan, manifeste et références vérifiables accessibles selon les droits.
-                </p>
-                <div className="fig-inspector-rule" aria-hidden />
-                <div className="fig-dossier-context-stack">
-                  <div className="fig-inspector-card">
-                    <p className="fig-inspector-card-title">PROJET</p>
-                    <p className="fig-inspector-card-body">{projectName ?? "Projet"}</p>
-                  </div>
-                  <div className="fig-inspector-card">
-                    <p className="fig-inspector-card-title">BILAN</p>
-                    <p className="fig-inspector-card-body">
-                      {dossierAttachment.attemptId}
-                      {dossierAttachment.verdictD8
-                        ? ` · ${dossierAttachment.verdictD8}`
-                        : ""}
-                    </p>
-                  </div>
-                  <div className="fig-inspector-card">
-                    <p className="fig-inspector-card-title">INTERVENTION</p>
-                    <p className="fig-inspector-card-body">
-                      {dossierAttachment.interventionId ?? "Non établie pour ce contrat"}
-                    </p>
-                  </div>
-                  <div className="fig-inspector-card">
-                    <p className="fig-inspector-card-title">CONTRAT</p>
-                    <p className="fig-inspector-card-body">
-                      {dossierAttachment.contractId ?? "—"}
-                      {dossierAttachment.contractVersion != null
-                        ? ` · version ${dossierAttachment.contractVersion}`
-                        : ""}
-                    </p>
-                  </div>
-                  <div className="fig-inspector-card">
-                    <p className="fig-inspector-card-title">DOSSIER</p>
-                    <p className="fig-inspector-card-body">
-                      {dossierAttachment.dossierVersion != null
-                        ? `version ${dossierAttachment.dossierVersion}`
-                        : "version non établie"}
-                      {dossierAttachment.availability
-                        ? ` · ${
-                            dossierAttachment.availability === "authorized"
-                              ? "disponible"
-                              : dossierAttachment.availability === "requalified"
-                                ? "version sélectionnée obsolète"
-                                : dossierAttachment.availability === "restricted"
-                                  ? "inaccessible"
-                                  : dossierAttachment.availability === "unavailable"
-                                    ? "contenu non disponible"
-                                    : dossierAttachment.availability
-                          }`
-                        : ""}
-                    </p>
-                  </div>
-                </div>
-                <div className="fig-inspector-card" style={{ marginTop: 12 }}>
-                  <p className="fig-inspector-card-title">Toujours sous contrôle du Pilote</p>
-                  <p className="fig-inspector-card-body">
-                    Ce retour n&apos;autorise ni nouveau run ni publication Git ; toute suite
-                    requiert un mandat D6.
-                  </p>
-                </div>
-                <p className="fig-travail-viewer-meta" style={{ marginTop: 12 }}>
-                  Source liée : Résultats &amp; preuves / lecture seule
-                </p>
-              </div>
+              <RealizationContextPanel projectName={projectName} attachment={dossierAttachment} />
             ) : (
             <div className="fig-inspector" data-testid="travail-aside-inspector">
               <p className="fig-kicker">Contexte projet</p>

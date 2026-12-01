@@ -1,4 +1,8 @@
 
+## Résultats et preuves — finalisation C4, 1er décembre 2026
+
+Une réponse de Nora liée à une réalisation n'est plus restituée par correspondance littérale. Si le tour est lié à une tentative dont l'accès courant est refusé, la réponse entière est masquée, le stockage reste, et un message ou une connaissance sans ce lien restent visibles. Le registre n'affiche plus un jeton `SDK_OBSERVED_*` : une fin observée n'est pas une conformité. Les quatre onglets se répartissent sur la largeur du dossier. Une version historique n'est consultable que si ses rubriques ont été conservées, et cette lecture ne relance rien. Un handoff absent ne reçoit pas de lien. Le panneau de contexte du retour Nora est le même composant dans la page et dans le harness.
+
 ## Résultats et preuves — convergence C4, 1er décembre 2026
 
 Les bilans consultables sont regroupés par intervention. Le détail reprend l'identité réelle du contrat, trois états distincts (exécution, conformité, analyse Nora) et quatre onglets. Les critères et l'historique restent une variante de la synthèse. Une déclaration n'est pas présentée comme une preuve. Un dossier incomplet dit ce qui n'est pas établi. Le retour vers Nora joint le bilan et le retire sans envoyer de message. Le suivi conserve l'accès au bilan lorsqu'un résultat existe. Le rail reste à 246 CSS px et la police produit reste Inter. Les protections de provenance, de consultation et de snapshot du cycle précédent ne sont pas reprises.
