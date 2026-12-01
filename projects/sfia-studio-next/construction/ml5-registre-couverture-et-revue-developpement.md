@@ -1,3 +1,4 @@
+| 2026-12-01 | Calque visuel 12.17 / 12.04e / 12.21 | Overlay et Pixel Diff locaux | Revue Morris ouverte |
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
 > **Régularisation finale du 29 novembre 2026.** La confirmation opposable désigne le contrat exact et la révision qui l'a produite. Le contrôle après claim relit cette qualification. Une mission indépendante reçoit une intervention nouvelle. NO RELEASE. NOT ADOPTED.

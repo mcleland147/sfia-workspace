@@ -1,3 +1,7 @@
+
+## Calque visuel — 1er décembre 2026
+
+La composition interne suit les hauteurs et grilles natives de 12.17, 12.04e et 12.21. Cette expérimentation n'adopte pas un nouveau protocole de fidélité.
 # SFIA Studio Next — Préparation cognitive transverse de Nora et réalisation technique gouvernée
 
 > **Régularisation finale du 29 novembre 2026.** Une confirmation ancienne ne requalifie pas une révision plus récente. Le mandat inspecté est relu après la réservation et avant l'appel. Une nouvelle mission ne reprend pas l'intervention existante.

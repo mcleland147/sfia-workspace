@@ -79,6 +79,13 @@ function accessLabel(item: FollowupRestitution): string {
   return item.availability;
 }
 
+function statusTone(item: FollowupRestitution): "ready" | "partial" | "missing" {
+  if (item.currentAccess === "inaccessible" || item.currentAccess === "unidentified" || item.currentAccess === "not_collected") return "missing";
+  if (["non reçu", "inaccessible", "rejeté", "non observé"].includes(item.availability)) return "missing";
+  if (["format incomplet", "publication déclarée", "collecte en cours", "attendu", "incohérent"].includes(item.availability)) return "partial";
+  return "ready";
+}
+
 function shortRef(value: string | null, empty: string): string {
   if (!value) return empty;
   return value.length > 12 ? value.slice(0, 12) : value;
@@ -100,7 +107,7 @@ export function RealizationFollowup(props: Props) {
     <section className="fig-followup-screen" data-testid="realization-followup" data-followup-kind={view.kind}>
       <div className="fig-followup">
         <article className="fig-followup-panel" data-testid="followup-identity">
-          <p className="fig-followup-kicker">Version {props.contractVersion}</p>
+          <p className="fig-followup-kicker">{props.interventionTitle ?? "Intervention"} / {shortRef(props.contractKey, "contrat")} / Version {props.contractVersion} / {shortRef(props.technical.attemptId, "tentative")}</p>
           <h3 className="fig-followup-mission">{props.contractTitle}</h3>
           <p className="fig-followup-badge-row">
             <span className="fig-followup-badge" data-tone={view.tone} data-testid="followup-badge">{view.badge}</span>
@@ -121,14 +128,15 @@ export function RealizationFollowup(props: Props) {
           </section>
           <p className="fig-followup-kicker">Mandat et corrélation</p>
           <section className="fig-followup-card">
-            <p className="fig-followup-mandate-title">{props.projectName}{props.interventionTitle ? `  /  ${props.interventionTitle}` : ""}</p>
-            <p>{props.contractTitle} · version {props.contractVersion}</p>
-            <p className="fig-followup-meta">{repositoryLine} · {props.branch ?? "branche non établie"} · base {shortRef(props.baseSha, "non établie")}</p>
+            <p className="fig-followup-mandate-title">{props.projectName}</p>
+            <p>Version {props.contractVersion} · tentative {shortRef(props.technical.attemptId, "non établie")}</p>
+            <p className="fig-followup-meta">{repositoryLine}</p>
+            <p className="fig-followup-meta">{props.branch ?? "branche non établie"} · base {shortRef(props.baseSha, "non établie")}</p>
             <p className="fig-followup-limit">{props.source.limits?.length ? "Restrictions enregistrées, détail dans la traçabilité" : "Limites de publication non établies"}</p>
           </section>
           <section className="fig-followup-card" data-testid="followup-reminder">
             <h4>À retenir</h4>
-            <p>{view.reminder}{props.interpretation ? ` ${props.interpretation}.` : ""}</p>
+            <p>{view.reminder}</p>
           </section>
           <div className="fig-followup-actions">
             <button type="button" className="fig-followup-button" onClick={props.onContract}>Voir le contrat</button>
@@ -136,10 +144,10 @@ export function RealizationFollowup(props: Props) {
           </div>
           <button type="button" className="fig-followup-quiet" data-testid="followup-back-registry" onClick={props.onRegistry}>Retour au registre</button>
         </article>
-        <article className="fig-followup-panel">
+        <article className="fig-followup-panel is-split">
           {props.panel === "report" ? (
-            <div data-testid="followup-report">
-              <p className="fig-followup-kicker">Rapport SDK · {props.contractKey} · version {props.contractVersion}</p>
+            <div className="fig-followup-stack" data-testid="followup-report">
+              <p className="fig-followup-kicker">Rapport SDK / {shortRef(props.contractKey, "contrat")} / Version {props.contractVersion}</p>
               <h3 className="fig-followup-mission">Rapport original</h3>
               <p className="fig-followup-observed">
                 {props.reportReceivedAt ? `Reçu à ${formatFollowupTime(props.reportReceivedAt)}` : "Date de réception non établie"}
@@ -160,7 +168,7 @@ export function RealizationFollowup(props: Props) {
             </div>
           ) : null}
           {props.panel === "handoff" ? (
-            <div data-testid="followup-handoff">
+            <div className="fig-followup-stack" data-testid="followup-handoff">
               <p className="fig-followup-kicker">Review Handoff · commit immuable</p>
               <h3 className="fig-followup-mission">Review Handoff</h3>
               <p className="fig-followup-meta">Commit {props.handoffSha ?? "non établi"}</p>
@@ -171,7 +179,7 @@ export function RealizationFollowup(props: Props) {
             </div>
           ) : null}
           {props.panel === "productions" ? (
-            <div data-testid="followup-productions">
+            <div className="fig-followup-stack" data-testid="followup-productions">
               <p className="fig-followup-kicker">Productions · commit immuable</p>
               <h3 className="fig-followup-mission">Productions Git</h3>
               <p className="fig-followup-meta">Référence de travail {props.workSha ?? "non observée"}</p>
@@ -204,7 +212,7 @@ export function RealizationFollowup(props: Props) {
             </div>
           ) : null}
           {props.panel === "activity" ? (
-            <div>
+            <div className="fig-followup-stack">
               <p className="fig-followup-kicker">Tentative / observations Cursor</p>
               <h3 className="fig-followup-mission">Activité de la réalisation</h3>
               <p className="fig-followup-meta">Derniers événements significatifs · provenance explicite</p>
@@ -227,7 +235,7 @@ export function RealizationFollowup(props: Props) {
                       <span>{item.description}</span>
                     </span>
                     <span className="fig-followup-restitution-access">
-                      <span data-testid={`followup-restitution-${item.key}`}>{accessLabel(item)}</span>
+                      <span data-testid={`followup-restitution-${item.key}`} data-tone={statusTone(item)}>{accessLabel(item)}</span>
                       <button
                         type="button"
                         className="fig-followup-quiet"
@@ -240,6 +248,7 @@ export function RealizationFollowup(props: Props) {
                   </li>
                 ))}
               </ul>
+              <div className="fig-followup-dock">
               <div className="fig-followup-trace-row">
                 <details data-testid="followup-trace">
                   <summary>Traçabilité technique</summary>
@@ -274,7 +283,8 @@ export function RealizationFollowup(props: Props) {
                 <button type="button" className="fig-followup-button" data-testid="followup-action-refresh" disabled={props.busy} onClick={() => props.onAction("refresh")}>Actualiser la collecte</button>
                 <button type="button" className="fig-followup-button" data-testid="followup-results" onClick={props.onResults}>Voir les résultats</button>
               </div>
-              <p className="fig-followup-observed">{view.availableCount}/3 disponibles. La conformité reste à qualifier.</p>
+              <p className="fig-followup-observed">{view.availableCount}/3 disponibles.</p>
+              </div>
             </div>
           ) : null}
         </article>

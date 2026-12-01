@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-12-01-ML5-REALIZATION-OVERLAY
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — convergence visuelle par calque
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `9d1bfe4cdfa7d7bff9d6670bf750b26376705fd1`
+- **commit**: `fix(next): complete overlay-verified realization UI` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031`. Aucune migration. SDK 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`. RECETTE inchangée.
+- **scope**: activité bornée à 191 px avec scroll interne, restitutions alignées, commandes hors du flux défilant, couleurs d'état, registre en quatre blocs, lecture Markdown bornée au rapport.
+- **reserves**: Pixel Diff entre maquette fictive et données réelles. Revue Morris ouverte. CR-C5-05 hors verrou de claim non restructuré. Lot 2 non clos.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-01-ML5-REALIZATION-FIGMA-TRANSPOSITION
 
 - **date_local**: 2026-12-01 (Europe/Paris)

@@ -1,3 +1,7 @@
+
+## Calque visuel — 1er décembre 2026
+
+La lecture d'une production est annulée si la tentative ou le projet change avant la réponse. Le verrou de claim reste le point de linéarisation du jeton, de la génération, du bail et de STOP. L'autorisation et le contrat restent contrôlés plus tôt dans le dispatch.
 # SFIA Studio Next — Pré-analyse des écarts : cognition transverse de Nora et réalisation Cursor
 
 > **Finalisation UX — 29 novembre 2026.** L'arborescence présente l'intervention, le contrat logique et la version. Une préparation dont la qualification a changé passe à `REQUIRES_REQUALIFICATION` sans décision humaine, puis une nouvelle préparation est possible. Les libellés du parcours sont métier. Les enums et les empreintes ne changent pas.

@@ -1,3 +1,7 @@
+
+## 20. Calque visuel
+
+VIS-01 à VIS-15 sont traités sur la surface existante. La comparaison pixel porte sur des contenus réels, distincts des textes fictifs des maquettes. La revue Morris reste ouverte.
 # SFIA Studio Next — Contrat d'acceptation intégré : cognition et réalisation gouvernée
 
 > **Document de construction candidat approuvé pour publication documentaire par Morris le 23/11/2026 — NON NORMATIF / NOT MERGED / NOT ADOPTED.** Il assemble des oracles de qualification, sans créer de nouvelles règles R2, d'autorités ni de gates autonomes. Une réception ML5 exige une décision Morris distincte.

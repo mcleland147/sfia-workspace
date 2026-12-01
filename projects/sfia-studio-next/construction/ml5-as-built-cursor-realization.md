@@ -1,3 +1,7 @@
+
+## Calque visuel — 1er décembre 2026
+
+Le conteneur d'activité est fixé à 191 px et défile en interne. Les trois restitutions partagent une colonne d'état. Les commandes restent dans une zone distincte. Le vert n'est plus appliqué à tous les états. Le lot 2 n'est pas clos.
 # ML5 as-built — Cursor realization (2026-11-23)
 
 | Champ | Valeur |

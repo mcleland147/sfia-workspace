@@ -239,6 +239,7 @@ export function CursorRealizationSurface(props: {
   const [followPanel, setFollowPanel] = useState<"activity" | "report" | "handoff" | "productions">("activity");
   const [productionReading, setProductionReading] = useState<string | null>(null);
   const dismissedFollowupRef = useRef<string | null>(null);
+  const productionReadToken = useRef(0);
   const [contractOpen, setContractOpen] = useState<Record<string, boolean>>({});
   const [interventionOpen, setInterventionOpen] = useState<Record<string, boolean>>({});
   const [versionOpen, setVersionOpen] = useState<Record<string, boolean>>({});
@@ -894,6 +895,17 @@ export function CursorRealizationSurface(props: {
   const followedAttempt = followedAttemptId
     ? attempts.find((attempt) => attempt.attemptId === followedAttemptId) ?? null
     : null;
+  const focusContract = focusAttempt
+    ? contracts.find((item) => item.id === focusAttempt.plan.contractId) ?? null
+    : null;
+  const focusIntervention = focusContract?.interventionId
+    ? interventionTitle.get(focusContract.interventionId) ?? null
+    : null;
+
+  useEffect(() => {
+    productionReadToken.current += 1;
+    setProductionReading(null);
+  }, [followedAttemptId, props.projectId]);
 
   useEffect(() => {
     const id = followupAttemptId;
@@ -1050,18 +1062,24 @@ export function CursorRealizationSurface(props: {
           onPanel={setFollowPanel}
           onReadProduction={(item: FollowupProduction) => {
             void (async () => {
-              if (!item.commitSha) return;
+              if (!item.commitSha || item.currentAccess !== "authorized") return;
+              const token = productionReadToken.current + 1;
+              productionReadToken.current = token;
+              const attemptId = followedAttempt.attemptId;
+              const projectId = props.projectId;
               setProductionReading("Lecture du fichier au commit immuable.");
-              const linksResponse = await fetch(`/api/projects/${props.projectId}/git/links`);
+              const linksResponse = await fetch(`/api/projects/${projectId}/git/links`);
               const linksBody = await linksResponse.json().catch(() => ({})) as { links?: Array<{ repositoryId?: string; fullName?: string }> };
+              if (productionReadToken.current !== token) return;
               const link = (linksBody.links ?? []).find((candidate) => candidate.fullName === repository);
               if (!linksResponse.ok || !link?.repositoryId) {
                 setProductionReading(`Référence conservée : ${item.path} @ ${item.commitSha}. Aucun dépôt lié ne permet la lecture.`);
                 return;
               }
               const query = new URLSearchParams({ repositoryId: link.repositoryId, path: item.path, ref: item.commitSha });
-              const fileResponse = await fetch(`/api/projects/${props.projectId}/git/file?${query.toString()}`);
-              const fileBody = await fileResponse.json().catch(() => ({})) as { content?: string; message?: string };
+              const fileResponse = await fetch(`/api/projects/${projectId}/git/file?${query.toString()}`);
+              const fileBody = await fileResponse.json().catch(() => ({})) as { content?: string };
+              if (productionReadToken.current !== token || followedAttemptId !== attemptId) return;
               setProductionReading(fileResponse.ok && fileBody.content ? fileBody.content : `Lecture refusée pour ${item.path} @ ${item.commitSha}.`);
             })();
           }}
@@ -1702,7 +1720,7 @@ export function CursorRealizationSurface(props: {
               </>
             ) : focusAttempt ? (
               <>
-                <p className="fig-followup-kicker">Version {focusAttempt.plan.contractVersion}</p>
+                <p className="fig-followup-kicker">{focusIntervention ?? "Intervention"} / {focusAttempt.plan.contractKey.slice(0, 12)} / Version {focusAttempt.plan.contractVersion} / {focusAttempt.attemptId.slice(0, 12)}</p>
                 <h3 className="fig-followup-mission">
                   {contracts.find((item) => item.id === focusAttempt.plan.contractId)?.body.title ?? focusAttempt.plan.contractKey}
                 </h3>
@@ -1804,35 +1822,24 @@ export function CursorRealizationSurface(props: {
                         Reprendre la réalisation
                       </button>
                     ) : null}
-                    <ul className="fig-followup-files">
+                    <ul className="fig-followup-restitutions">
                       <li data-testid="restitution-sdk">
-                        Rapport SDK · {restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.sdk.availability)}
-                        {restitutionAccessLabel(focusAttempt.live.tripleRestitution?.sdk.currentAccess) ? ` · ${restitutionAccessLabel(focusAttempt.live.tripleRestitution?.sdk.currentAccess)}` : ""}
+                        <span className="fig-followup-restitution-copy"><strong>Rapport SDK</strong><span>Synthèse originale</span></span>
+                        <span className="fig-followup-restitution-access"><span data-tone={focusAttempt.live.tripleRestitution?.sdk.availability === "received" ? "ready" : "partial"}>{restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.sdk.availability)}</span></span>
                       </li>
                       <li data-testid="restitution-handoff">
-                        Review Handoff Git · {restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.handoff.availability)}
-                        {focusAttempt.live.tripleRestitution?.handoff.commitSha
-                          ? ` · ${focusAttempt.live.tripleRestitution.handoff.commitSha.slice(0, 12)}`
-                          : ""}
-                        {restitutionAccessLabel(focusAttempt.live.tripleRestitution?.handoff.currentAccess) ? ` · ${restitutionAccessLabel(focusAttempt.live.tripleRestitution?.handoff.currentAccess)}` : ""}
+                        <span className="fig-followup-restitution-copy"><strong>Review Handoff Git</strong><span>{focusAttempt.live.tripleRestitution?.handoff.commitSha?.slice(0, 12) ?? "Référence non établie"}</span></span>
+                        <span className="fig-followup-restitution-access"><span data-tone={focusAttempt.live.tripleRestitution?.handoff.currentAccess === "authorized" ? "ready" : "missing"}>{restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.handoff.availability)}</span></span>
                       </li>
                       <li data-testid="restitution-productions">
-                        Productions Git · {restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.productions.availability)}
-                        {focusAttempt.live.tripleRestitution?.productions.commitSha
-                          ? ` · ${focusAttempt.live.tripleRestitution.productions.commitSha.slice(0, 12)}`
-                          : ""}
-                        {restitutionAccessLabel(focusAttempt.live.tripleRestitution?.productions.currentAccess) ? ` · ${restitutionAccessLabel(focusAttempt.live.tripleRestitution?.productions.currentAccess)}` : ""}
+                        <span className="fig-followup-restitution-copy"><strong>Productions Git</strong><span>{focusAttempt.live.tripleRestitution?.productions.commitSha?.slice(0, 12) ?? "Référence non observée"}</span></span>
+                        <span className="fig-followup-restitution-access"><span data-tone={focusAttempt.live.tripleRestitution?.productions.currentAccess === "authorized" ? "ready" : "missing"}>{restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.productions.availability)}</span></span>
                       </li>
                     </ul>
-                    <section className="fig-followup-card">
+                    <section className="fig-followup-card" data-testid="authorized-publication">
                       <h4>Publication autorisée</h4>
-                      <p>
-                        {contracts.find((item) => item.id === focusAttempt.plan.contractId)?.body.gitScope?.repositoryFullName ?? "Dépôt non établi"}
-                        {" · "}
-                        {contracts.find((item) => item.id === focusAttempt.plan.contractId)?.body.gitScope?.workBranch ?? "branche non établie"}
-                        {" · base "}
-                        {contracts.find((item) => item.id === focusAttempt.plan.contractId)?.body.gitScope?.baseSha?.slice(0, 12) ?? "non établie"}
-                      </p>
+                      <p>Mandat · {focusContract?.body.gitScope?.repositoryFullName ?? "dépôt non établi"} · {focusContract?.body.gitScope?.workBranch ?? "branche non établie"} · base {focusContract?.body.gitScope?.baseSha?.slice(0, 12) ?? "non établie"}</p>
+                      <p className="fig-followup-meta">Publication observée · {focusAttempt.live.tripleRestitution?.productions.commitSha?.slice(0, 12) ?? "non observée"}</p>
                     </section>
                     <button
                       type="button"
