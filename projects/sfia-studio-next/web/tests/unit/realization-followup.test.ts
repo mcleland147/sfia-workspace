@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
-import { observedDuration, projectFollowupEvents, projectRealizationFollowup, realizationDuration } from "@/components/figma/realization-followup";
+import { observedDuration, projectFollowupEvents, projectRealizationFollowup, realizationDuration, terminalBound } from "@/components/figma/realization-followup";
 import { validateSdkReportText, readHandoffIdentity } from "@/domains/execution/restitution-format";
 import { VALID_SDK_REPORT_EXAMPLE } from "@/domains/execution/restitution-format";
 
@@ -72,6 +72,14 @@ describe("realization follow-up projection", () => {
       observations: [{ kind: "failure", summary: "Ancien refus", observedAt: "2026-11-30T16:00:00Z" }],
     });
     expect(events.some((item) => item.summary.startsWith("Fin du run"))).toBe(true);
+    expect(terminalBound({
+      status: "COMPLETED",
+      terminalStatus: "finished",
+      observations: [
+        { kind: "failure", summary: "Ancien refus", observedAt: "2026-11-30T17:36:00Z" },
+        { kind: "takeover", summary: "Prise en charge", observedAt: "2026-11-30T17:45:00Z" },
+      ],
+    })).toBeNull();
   });
 });
 

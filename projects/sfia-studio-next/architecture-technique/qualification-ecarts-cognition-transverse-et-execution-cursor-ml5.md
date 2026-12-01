@@ -1698,3 +1698,6 @@ La lecture du manifeste commence au `workSha`. Le repli vers `handoffCommitSha` 
 `commitProviderCall` refuse l'appel si le claim attendu n'est plus détenu ou si un STOP est déjà persisté. Cette vérification précède la reprise pré-effet. Le dispatch n'est pas rouvert pour la tentative réelle.
 
 La correction du 30 novembre ajoute le bail actif et la génération du claim à ce même point. Une omission de `sdkRunId` n'est plus traitée comme une absence déclarée. Le contrôle de dépôt du manifeste précède les références particulières.
+
+
+La transposition du 1er décembre calcule une seule projection pour l'en-tête et le panneau. L'horodatage terminal ignore un échec antérieur à la reprise lorsqu'aucune fin naturelle n'est observée.

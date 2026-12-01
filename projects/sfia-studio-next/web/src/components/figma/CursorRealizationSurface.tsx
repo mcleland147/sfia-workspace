@@ -9,7 +9,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ContractViewer, type ContractViewerModel } from "./ContractViewer";
 import { RealizationFollowup } from "./RealizationFollowup";
-import { projectRealizationFollowup, type FollowupAction } from "./realization-followup";
+import { projectRealizationFollowup, terminalBound, type FollowupAction } from "./realization-followup";
+import type { FollowupProduction } from "./RealizationFollowup";
 import { D6ConfirmLaunch } from "./D6ConfirmLaunch";
 import {
   attemptActivityLabel,
@@ -236,6 +237,7 @@ export function CursorRealizationSurface(props: {
   const [selectedAttempt, setSelectedAttempt] = useState<AttemptRow | null>(null);
   const [followedAttemptId, setFollowedAttemptId] = useState<string | null>(null);
   const [followPanel, setFollowPanel] = useState<"activity" | "report" | "handoff" | "productions">("activity");
+  const [productionReading, setProductionReading] = useState<string | null>(null);
   const dismissedFollowupRef = useRef<string | null>(null);
   const [contractOpen, setContractOpen] = useState<Record<string, boolean>>({});
   const [interventionOpen, setInterventionOpen] = useState<Record<string, boolean>>({});
@@ -904,6 +906,8 @@ export function CursorRealizationSurface(props: {
       onSurfaceHero?.(null);
       return;
     }
+    const heroTriple = followedAttempt.live.tripleRestitution;
+    const heroObservations = followedAttempt.live.observations ?? [];
     const projected = projectRealizationFollowup({
       status: followedAttempt.status,
       terminalStatus: followedAttempt.live.terminalStatus,
@@ -913,6 +917,15 @@ export function CursorRealizationSurface(props: {
       sendRequestedAt: followedAttempt.live.sendRequestedAt,
       observationState: followedAttempt.live.observationState,
       preEffectResume: preEffectResumeOpen(followedAttempt),
+      sdkAvailability: heroTriple?.sdk.availability,
+      handoffAvailability: heroTriple?.handoff.availability,
+      productionsAvailability: heroTriple?.productions.availability,
+      observations: heroObservations,
+      terminalObservedAt: terminalBound({
+        observations: heroObservations,
+        terminalStatus: followedAttempt.live.terminalStatus,
+        status: followedAttempt.status,
+      }),
     });
     onSurfaceHero?.({
       kicker: "ESPACE PROJET / SUIVI DE LA RÉALISATION",
@@ -961,7 +974,7 @@ export function CursorRealizationSurface(props: {
             sendRequestedAt: followedAttempt.live.sendRequestedAt,
             ackReceivedAt: followedAttempt.live.ackReceivedAt,
             runObservedAt: followedAttempt.live.runObservedAt,
-            terminalObservedAt: observations.find((item) => item.kind === "natural_end" || item.kind === "failure" || item.kind === "stop_confirmed")?.observedAt ?? null,
+            terminalObservedAt: terminalBound({ observations, terminalStatus: followedAttempt.live.terminalStatus, status: followedAttempt.status }),
             stopRequestedAt: followedAttempt.live.stopRequestedAt,
             stopObservedAt: followedAttempt.live.stopObservedAt,
             terminalStatus: followedAttempt.live.terminalStatus,
@@ -989,7 +1002,7 @@ export function CursorRealizationSurface(props: {
               availability: restitutionAvailabilityLabel(triple?.sdk.availability),
               detail: triple?.sdk.reason ?? null,
               currentAccess: triple?.sdk.currentAccess,
-              consultable: Boolean(followedAttempt.live.sdkOriginalReport?.originalText) && triple?.sdk.currentAccess !== "inaccessible",
+              consultable: Boolean(followedAttempt.live.sdkOriginalReport?.originalText) && triple?.sdk.currentAccess === "authorized",
             },
             {
               key: "handoff",
@@ -998,7 +1011,7 @@ export function CursorRealizationSurface(props: {
               availability: restitutionAvailabilityLabel(triple?.handoff.availability),
               detail: triple?.handoff.path ?? null,
               currentAccess: triple?.handoff.currentAccess,
-              consultable: Boolean(triple?.handoffMarkdown) && triple?.handoff.currentAccess !== "inaccessible",
+              consultable: Boolean(triple?.handoffMarkdown) && triple?.handoff.currentAccess === "authorized",
             },
             {
               key: "productions",
@@ -1007,14 +1020,20 @@ export function CursorRealizationSurface(props: {
               availability: restitutionAvailabilityLabel(triple?.productions.availability),
               detail: triple?.productions.commitSha ? triple.productions.commitSha.slice(0, 12) : null,
               currentAccess: triple?.productions.currentAccess === "authorized" || triple?.productions.currentAccess === "inaccessible" || triple?.productions.currentAccess === "unidentified" || triple?.productions.currentAccess === "not_collected" ? triple.productions.currentAccess : null,
-              consultable: Boolean(triple?.productions.commitSha) && triple?.productions.currentAccess !== "inaccessible",
+              consultable: Boolean(triple?.productions.commitSha) && triple?.productions.currentAccess === "authorized",
             },
           ]}
           reportText={followedAttempt.live.sdkOriginalReport?.originalText ?? null}
           reportReceivedAt={followedAttempt.live.sdkOriginalReport?.receivedAt ?? null}
           reportFingerprint={followedAttempt.live.sdkOriginalReport?.contentFingerprint ?? null}
           handoffText={triple?.handoffMarkdown ?? null}
-          productionLines={(triple?.productionRefs ?? []).map((item) => `${item.path} · ${item.commitSha ?? "sans commit"} · ${restitutionAvailabilityLabel(item.availability)}`)}
+          productions={(triple?.productionRefs ?? []).map((item) => ({
+            path: item.path,
+            commitSha: item.commitSha,
+            availability: restitutionAvailabilityLabel(item.availability),
+            reason: item.reason ?? null,
+            currentAccess: item.currentAccess === "authorized" || item.currentAccess === "inaccessible" || item.currentAccess === "unidentified" || item.currentAccess === "not_collected" ? item.currentAccess : null,
+          }))}
           interpretation={triple?.interpretation?.conformance === "normalized" ? "variante normalisée" : null}
           technical={{
             attemptId: followedAttempt.attemptId,
@@ -1027,7 +1046,25 @@ export function CursorRealizationSurface(props: {
           }}
           busy={busy}
           panel={followPanel}
+          productionReading={productionReading}
           onPanel={setFollowPanel}
+          onReadProduction={(item: FollowupProduction) => {
+            void (async () => {
+              if (!item.commitSha) return;
+              setProductionReading("Lecture du fichier au commit immuable.");
+              const linksResponse = await fetch(`/api/projects/${props.projectId}/git/links`);
+              const linksBody = await linksResponse.json().catch(() => ({})) as { links?: Array<{ repositoryId?: string; fullName?: string }> };
+              const link = (linksBody.links ?? []).find((candidate) => candidate.fullName === repository);
+              if (!linksResponse.ok || !link?.repositoryId) {
+                setProductionReading(`Référence conservée : ${item.path} @ ${item.commitSha}. Aucun dépôt lié ne permet la lecture.`);
+                return;
+              }
+              const query = new URLSearchParams({ repositoryId: link.repositoryId, path: item.path, ref: item.commitSha });
+              const fileResponse = await fetch(`/api/projects/${props.projectId}/git/file?${query.toString()}`);
+              const fileBody = await fileResponse.json().catch(() => ({})) as { content?: string; message?: string };
+              setProductionReading(fileResponse.ok && fileBody.content ? fileBody.content : `Lecture refusée pour ${item.path} @ ${item.commitSha}.`);
+            })();
+          }}
           onAction={(action: FollowupAction) => {
             if (action === "stop") void requestStop(followedAttempt.attemptId);
             if (action === "reconcile") void reconcileAttempt(followedAttempt.attemptId);
@@ -1044,7 +1081,7 @@ export function CursorRealizationSurface(props: {
             setInspection(true);
           }}
           onWork={() => {
-            window.location.assign(`/projects/${props.projectId}?surface=travail`);
+            window.location.assign(`/projects/${props.projectId}?surface=travail&attempt=${followedAttempt.attemptId}`);
           }}
           onRegistry={() => {
             dismissedFollowupRef.current = followedAttempt.attemptId;
@@ -1665,47 +1702,14 @@ export function CursorRealizationSurface(props: {
               </>
             ) : focusAttempt ? (
               <>
-                <div className="fig-exec-detail-head">
-                  <p className="fig-cv-kicker">Réalisation</p>
-                  <span
-                    className={
-                      focusAttempt.status === "COMPLETED"
-                        ? "fig-tag fig-tag-ok"
-                        : focusAttempt.status === "FAILED" || focusAttempt.status === "AMBIGUOUS"
-                          ? "fig-tag fig-tag-warn"
-                          : "fig-tag"
-                    }
-                  >
-                    {attemptStatusLabel(focusAttempt.status)}
-                  </span>
-                </div>
-                <h3 className="fig-cv-title">
+                <p className="fig-followup-kicker">Version {focusAttempt.plan.contractVersion}</p>
+                <h3 className="fig-followup-mission">
                   {contracts.find((item) => item.id === focusAttempt.plan.contractId)?.body.title ?? focusAttempt.plan.contractKey}
                 </h3>
-                <p className="fig-cv-meta">
-                  Une intervention conserve un contrat, ses versions et ses tentatives.
-                  {focusAttempt.status === "AMBIGUOUS"
-                    ? " · état à réconcilier (UNKNOWN ≠ échec certain)"
-                    : ""}
+                <p className="fig-followup-observed">
+                  {attemptStatusLabel(focusAttempt.status)}
+                  {focusAttempt.plan.effectProviderMode ? ` · ${focusAttempt.plan.effectProviderMode}` : ""}
                 </p>
-                <div className="fig-exec-detail-grid fig-exec-detail-grid--3">
-                  <div className="fig-exec-detail-card">
-                    <p className="fig-exec-detail-card-label">PROJET</p>
-                    <p className="fig-exec-detail-card-value">
-                      {props.projectName?.trim() || props.projectId}
-                    </p>
-                  </div>
-                  <div className="fig-exec-detail-card">
-                    <p className="fig-exec-detail-card-label">CONTRAT</p>
-                    <p className="fig-exec-detail-card-value">{focusAttempt.plan.contractKey}</p>
-                  </div>
-                  <div className="fig-exec-detail-card">
-                    <p className="fig-exec-detail-card-label">VERSION</p>
-                    <p className="fig-exec-detail-card-value">
-                      Version {focusAttempt.plan.contractVersion}
-                    </p>
-                  </div>
-                </div>
                 <section className="fig-exec-situation" data-testid="execution-situation" data-situation="attempt">
                   <p className="fig-cv-kicker">SITUATION ACTUELLE</p>
                   <p className="fig-cv-meta">
@@ -1775,12 +1779,7 @@ export function CursorRealizationSurface(props: {
                 focusAttempt.status === "AMBIGUOUS" ||
                 focusAttempt.live.lastActivitySummary ? (
                   <div className="fig-exec-live-panel" data-testid="ml5-live-panel">
-                    <p className="fig-cv-kicker">
-                      Activité observée
-                    </p>
-                    <h4 className="fig-cv-title" style={{ fontSize: 16 }}>
-                      Ce qui a été constaté
-                    </h4>
+                    <p className="fig-followup-kicker">Restitution de la tentative</p>
                     <p className="fig-cv-meta" data-testid="attempt-situation">
                       {attemptSituation({
                         status: focusAttempt.status,
@@ -1805,7 +1804,7 @@ export function CursorRealizationSurface(props: {
                         Reprendre la réalisation
                       </button>
                     ) : null}
-                    <ul className="fig-exec-live-events">
+                    <ul className="fig-followup-files">
                       <li data-testid="restitution-sdk">
                         Rapport SDK · {restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.sdk.availability)}
                         {restitutionAccessLabel(focusAttempt.live.tripleRestitution?.sdk.currentAccess) ? ` · ${restitutionAccessLabel(focusAttempt.live.tripleRestitution?.sdk.currentAccess)}` : ""}
@@ -1825,6 +1824,16 @@ export function CursorRealizationSurface(props: {
                         {restitutionAccessLabel(focusAttempt.live.tripleRestitution?.productions.currentAccess) ? ` · ${restitutionAccessLabel(focusAttempt.live.tripleRestitution?.productions.currentAccess)}` : ""}
                       </li>
                     </ul>
+                    <section className="fig-followup-card">
+                      <h4>Publication autorisée</h4>
+                      <p>
+                        {contracts.find((item) => item.id === focusAttempt.plan.contractId)?.body.gitScope?.repositoryFullName ?? "Dépôt non établi"}
+                        {" · "}
+                        {contracts.find((item) => item.id === focusAttempt.plan.contractId)?.body.gitScope?.workBranch ?? "branche non établie"}
+                        {" · base "}
+                        {contracts.find((item) => item.id === focusAttempt.plan.contractId)?.body.gitScope?.baseSha?.slice(0, 12) ?? "non établie"}
+                      </p>
+                    </section>
                     <button
                       type="button"
                       className="btn secondary"

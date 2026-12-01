@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-12-01-ML5-REALIZATION-FIGMA-TRANSPOSITION
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — transposition mesurée du parcours de réalisation
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `f8ea24d5f77965c0dcb8c9e244265b69a7a46776`
+- **commit**: `fix(next): complete measured realization UX convergence` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. Aucun nouvel engagement SDK. RECETTE inchangée.
+- **scope**: la composition de 12.17 est transposée sur la surface unique. L'en-tête et le panneau partagent la même projection. La fin du run n'utilise plus un échec antérieur à la reprise. Le registre, le rapport et les productions suivent les frames 12.04e et 12.21.
+- **reserves**: la revue visuelle Morris reste à faire. La comparaison F2 est bornée aux rectangles mesurés. Le lot 2 n'est pas clos. LOT 3 et LOT 4 ne sont pas ouverts.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-11-30-ML5-REALIZATION-UX-CORRECTION
 
 - **date_local**: 2026-11-30 (Europe/Paris)

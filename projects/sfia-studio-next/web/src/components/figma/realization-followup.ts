@@ -178,7 +178,7 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
     return view({
       kind: complete ? "finished_available" : "finished_partial",
       badge: complete ? "Terminée" : "Retour partiel",
-      title: complete ? "Réalisation terminée" : "Réalisation terminée",
+      title: complete ? "Réalisation terminée" : "Réalisation terminée avec retour partiel",
       description: complete
         ? "La fin est observée et les trois éléments sont accessibles. La conformité reste à qualifier."
         : "La fin est observée. Une ou plusieurs restitutions manquent encore.",
@@ -290,6 +290,28 @@ export function observedDuration(start: string | null | undefined, end: string |
   const minutes = Math.round((to - from) / 60000);
   if (minutes < 1) return "moins d'une minute";
   return `${minutes} min`;
+}
+
+/**
+ * Timestamp of the terminal fact of the observed run.
+ * A refusal or failure recorded before a later takeover is not that end.
+ */
+export function terminalBound(input: Pick<FollowupSource, "observations" | "terminalStatus" | "status">): string | null {
+  const observations = input.observations ?? [];
+  let resumeAt = -1;
+  observations.forEach((item, index) => {
+    if (item.kind === "takeover" || item.kind === "resume") resumeAt = index;
+  });
+  const scoped = observations.slice(resumeAt + 1);
+  const finishedNow = input.terminalStatus === "finished" || input.status === "COMPLETED";
+  if (finishedNow) return scoped.find((item) => item.kind === "natural_end")?.observedAt ?? null;
+  if (input.terminalStatus === "error" || input.status === "FAILED") {
+    return [...scoped].reverse().find((item) => item.kind === "failure")?.observedAt ?? null;
+  }
+  if (input.terminalStatus === "cancelled") {
+    return scoped.find((item) => item.kind === "stop_confirmed")?.observedAt ?? null;
+  }
+  return null;
 }
 
 /** Duration of the observed run. A later collection must not move the end. */

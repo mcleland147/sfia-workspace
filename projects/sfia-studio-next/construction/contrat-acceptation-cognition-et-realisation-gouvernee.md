@@ -217,3 +217,8 @@ Le Pilote dispose d'une vue de suivi pour la tentative exacte. Elle distingue tr
 ## 18. Correction du parcours du 30 novembre 2026
 
 Le suivi corrige l'en-tête unique, le registre synthétique, la chronologie, les actions séparées des trois restitutions et la durée bornée au run. Le Oui depuis Travail ouvre la même tentative. Le bail et la génération du claim sont vérifiés au point d'engagement. La revue visuelle Morris reste ouverte. La conformité ML5 n'est pas déclarée.
+
+
+## 19. Transposition mesurée du 1er décembre 2026
+
+La composition du suivi, du registre et du rapport est contrôlée contre les frames natives. La revue visuelle Morris reste ouverte. La conformité ML5 n'est pas déclarée.

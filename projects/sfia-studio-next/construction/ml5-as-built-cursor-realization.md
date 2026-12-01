@@ -301,3 +301,7 @@ Une seule surface remplace le registre lorsque le Pilote ouvre le suivi. Elle pr
 
 L'en-tête de la surface Exécution devient celui de la situation suivie. Le registre conserve l'arborescence et une synthèse, puis ouvre le même suivi. Le Oui depuis Travail pose `suivi=1` sur la tentative autorisée. Quitter le suivi retire ce paramètre. La durée utilise la prise en charge et l'horodatage terminal, pas `updatedAt`. Un blocage n'est actuel que s'il n'est pas suivi d'une activité, d'une prise en charge ou d'une fin. Les trois restitutions ont chacune leur consultation. `commitProviderCall` exige en plus un bail actif et la génération du claim détenu. Une clé JSON identique échappée, ou une clé d'identité dupliquée dans un objet imbriqué, est refusée. L'absence motivée de `sdkRunId` reste distincte de son omission.
 
+## Transposition mesurée — 1er décembre 2026
+
+La même projection alimente l'en-tête et le panneau. Le titre de mission, le badge, la situation, le mandat et le rappel suivent la hiérarchie de la frame terminée. L'activité est un conteneur à trois colonnes. Chaque restitution sépare le libellé et la description, de l'état et de l'action. La fin affichée ignore un échec survenu avant une reprise ultérieure lorsque aucun horodatage de fin naturelle n'existe. Le registre ne reprend plus les trois cartes Projet, Contrat et Version. Les productions distinguent les fichiers Git, le manifeste et la référence native SDK. La lecture d'un fichier utilise le dépôt lié et le commit collecté.
+
