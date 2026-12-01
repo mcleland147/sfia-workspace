@@ -49,14 +49,16 @@ Les empreintes complètes sont dans measures.json du même dossier. Les cartes F
 
 ## Oracle B
 
-Mêmes composants, mêmes projections, mêmes styles. Le harness porte des données Horizon explicitement fictives et ne les écrit pas en base. Le dossier incomplet affiche les absences sans inventer de pièces. Le retour Nora joint un bilan retirable et n'envoie rien. Le registre groupe les bilans par intervention et compte les objets réellement listés. Les identifiants, SHA et empreintes utiles restent visibles. Les libellés internes D8 ont été retirés de la vue Pilote lorsqu'ils n'étaient pas l'information utile.
-La lecture d'un dossier métier réel de Chantiers360 n'a pas été faite dans ce cycle : aucune mutation, aucun message, aucun dispatch, aucun appel Nora LIVE.
+Mêmes composants, mêmes projections, mêmes styles. Le harness porte des données Horizon explicitement fictives et ne les écrit pas en base. Le dossier incomplet affiche les absences sans inventer de pièces. Le retour Nora joint un bilan retirable et n'envoie rien.
+Lecture du DEV publié, projet proj_31db2993-dbff-47fb-9f8e-0dc02ac64035, surface publication, sans mutation. Un bilan est détenu : contrat rctr_cgw_f6016c5a-f67a-4e5d-8468-e276a97642b6, version V1, titre Note publiée et trois restitutions. Le dossier ouvert affiche BILAN EFX_33074063, l'état Dossier en cours ou absent, l'exécution Réalisation terminée, la conformité Non disponible et l'analyse Nora Non disponible. Aucune pièce, aucun écart et aucun avis ne sont inventés. Le bouton Reprendre avec Nora n'a pas été actionné. Aucun message, aucun dispatch, aucun appel Nora LIVE.
+Réserve de présentation : la carte du registre affiche encore le jeton interne SDK_OBSERVED_FINISHED. Les identifiants de contrat et de tentative restent visibles.
 
 ## Réserves
 
 - Pas de comparaison pixel globale. La conformité visuelle prouvée porte sur les rectangles stables mesurés.
 - Les cartes de preuve Figma sont en DM Sans. Le runtime est en Inter, par décision de conservation.
 - Nora LIVE non appelée. La pertinence cognitive n'est pas prouvée.
+- Le registre réel affiche le jeton SDK_OBSERVED_FINISHED. Le libellé métier de cet état reste à reprendre en C5.
 - Quatre échecs historiques de ml5-c4-triple-restitution.pg.test.ts ne sont pas dans ce diff et restent pour C5.
 - CI NOT RUN — BY MANDATE.
 - Classe NO RELEASE. Version 0.0.0-dev. Schéma 031 inchangé. STABLE NOT AVAILABLE. NOT ADOPTED. C5 non ouvert.
