@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-12-01-ML5-VISUAL-REFERENCE
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — qualification visuelle reproductible
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `fc9867dd0e9d813f35683d4fe940fe6238be9ce3`
+- **commit**: `fix(next): establish reproducible visual reference convergence` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031`. Aucune migration. SDK 1.4.2 inchangé.
+- **runtime**: le dispositif écoute `127.0.0.1:3110` uniquement lorsque `STUDIO_VISUAL_REFERENCE=1` et que la lane n'est pas RECETTE. Il utilise un build `.next-e2e`, une base fermée et aucun credential fournisseur. DEV Morris reste `127.0.0.1:3100`. RECETTE inchangée.
+- **scope**: la frame 12.17 est rendue par `RealizationFollowup` et `ProjectChrome` avec une fixture synthétique dont les textes sortent de la projection produit. Les panneaux, l'activité 191 px et les trois groupes de statut sont mesurés à 2 CSS px près. 12.04e et 12.21 ne sont pas généralisés dans ce cycle.
+- **reserves**: shell partagé non modifié. Actions produit supplémentaires conservées. CR-C5-05 ouverte. Lot 2 non clos.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-01-ML5-REALIZATION-OVERLAY
 
 - **date_local**: 2026-12-01 (Europe/Paris)

@@ -31,6 +31,7 @@ export type FollowupProduction = {
 
 type Props = {
   projectName: string;
+  interventionCode?: string | null;
   interventionTitle: string | null;
   contractTitle: string;
   contractKey: string;
@@ -96,6 +97,14 @@ export function RealizationFollowup(props: Props) {
   const duration = realizationDuration(props.source);
   const events = projectFollowupEvents(props.source);
   const notable = [...events].reverse().find((item) => item.summary.startsWith("Fin du run") || item.summary.startsWith("Échec du run")) ?? events.at(-1) ?? null;
+  const attemptRef = shortRef(props.technical.attemptId, "1");
+  const contractRef = shortRef(props.contractKey, "contrat");
+  const visibleLimits = (props.source.limits ?? []).map((item) => item.trim()).filter(Boolean);
+  const limitLine = visibleLimits.length === 0
+    ? "Limites de publication non établies"
+    : visibleLimits.every((item) => item.length <= 80)
+      ? visibleLimits.join(" · ")
+      : "Restrictions enregistrées, détail dans la traçabilité";
   const sameRepository = props.authorizedRepository && props.repository && props.authorizedRepository === props.repository;
   const repositoryLine = sameRepository
     ? props.repository
@@ -107,14 +116,14 @@ export function RealizationFollowup(props: Props) {
     <section className="fig-followup-screen" data-testid="realization-followup" data-followup-kind={view.kind}>
       <div className="fig-followup">
         <article className="fig-followup-panel" data-testid="followup-identity">
-          <p className="fig-followup-kicker">{props.interventionTitle ?? "Intervention"} / {shortRef(props.contractKey, "contrat")} / Version {props.contractVersion} / {shortRef(props.technical.attemptId, "tentative")}</p>
+          <p className="fig-followup-kicker">{props.interventionCode ?? props.interventionTitle ?? "Intervention"} / {contractRef} / V{props.contractVersion} · Tentative {attemptRef}</p>
           <h3 className="fig-followup-mission">{props.contractTitle}</h3>
           <p className="fig-followup-badge-row">
             <span className="fig-followup-badge" data-tone={view.tone} data-testid="followup-badge">{view.badge}</span>
           </p>
           <p className="fig-followup-meta">
             {props.modeLabel}
-            {duration ? `  /  Durée : ${duration}` : "  /  Durée non établie"}
+            {duration ? `   /   Durée : ${duration}` : "   /   Durée non établie"}
           </p>
           <div className="fig-followup-rule" />
           <section className="fig-followup-card" data-testid="followup-situation">
@@ -122,17 +131,18 @@ export function RealizationFollowup(props: Props) {
             <p>{view.situation}</p>
             {notable ? (
               <p className="fig-followup-observed">
-                {notable.source} · {formatFollowupTime(notable.at)}
+                {view.kind === "finished_available" || view.kind === "finished_partial"
+                  ? `Fin observée ${notable.source} · ${formatFollowupTime(notable.at)}`
+                  : `${notable.summary} · ${formatFollowupTime(notable.at)}`}
               </p>
             ) : null}
           </section>
           <p className="fig-followup-kicker">Mandat et corrélation</p>
           <section className="fig-followup-card">
-            <p className="fig-followup-mandate-title">{props.projectName}</p>
-            <p>Version {props.contractVersion} · tentative {shortRef(props.technical.attemptId, "non établie")}</p>
-            <p className="fig-followup-meta">{repositoryLine}</p>
-            <p className="fig-followup-meta">{props.branch ?? "branche non établie"} · base {shortRef(props.baseSha, "non établie")}</p>
-            <p className="fig-followup-limit">{props.source.limits?.length ? "Restrictions enregistrées, détail dans la traçabilité" : "Limites de publication non établies"}</p>
+            <p className="fig-followup-mandate-title">{props.projectName}{props.interventionTitle ? ` / ${props.interventionTitle}` : ""}</p>
+            <p>Contrat {contractRef} · V{props.contractVersion} · Tentative #{attemptRef}</p>
+            <p className="fig-followup-meta">{repositoryLine} · {props.branch ?? "branche non établie"} · base {shortRef(props.baseSha, "non établie")}</p>
+            <p className="fig-followup-limit">{limitLine}</p>
           </section>
           <section className="fig-followup-card" data-testid="followup-reminder">
             <h4>À retenir</h4>
@@ -213,7 +223,7 @@ export function RealizationFollowup(props: Props) {
           ) : null}
           {props.panel === "activity" ? (
             <div className="fig-followup-stack">
-              <p className="fig-followup-kicker">Tentative / observations Cursor</p>
+              <p className="fig-followup-kicker">Tentative {attemptRef} / observations Cursor</p>
               <h3 className="fig-followup-mission">Activité de la réalisation</h3>
               <p className="fig-followup-meta">Derniers événements significatifs · provenance explicite</p>
               <div className="fig-followup-activity" data-testid="followup-events">
@@ -283,7 +293,7 @@ export function RealizationFollowup(props: Props) {
                 <button type="button" className="fig-followup-button" data-testid="followup-action-refresh" disabled={props.busy} onClick={() => props.onAction("refresh")}>Actualiser la collecte</button>
                 <button type="button" className="fig-followup-button" data-testid="followup-results" onClick={props.onResults}>Voir les résultats</button>
               </div>
-              <p className="fig-followup-observed">{view.availableCount}/3 disponibles.</p>
+              <p className="fig-followup-observed">{view.reminder}</p>
               </div>
             </div>
           ) : null}

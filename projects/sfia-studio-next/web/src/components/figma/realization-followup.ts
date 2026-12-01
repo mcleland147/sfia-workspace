@@ -184,10 +184,10 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
         : "La fin est observée. Une ou plusieurs restitutions manquent encore.",
       headline: complete ? "Retour technique disponible" : "Retour incomplet",
       situation: complete
-        ? "Le run est terminé. Les trois restitutions sont disponibles."
+        ? "Le run est terminé. Studio a reçu la synthèse SDK et retrouvé les deux références Git."
         : "Le run est terminé. Une ou plusieurs restitutions manquent encore.",
       reminder: complete
-        ? "Disponible ne signifie pas conforme. La qualification du résultat reste hors de cette vue."
+        ? "3/3 disponibles · qualification D8/D9 au lot 3."
         : "Actualiser la collecte relit la même tentative.",
       action: complete ? "report" : "refresh",
       tone: complete ? "done" : "warn",
@@ -287,9 +287,11 @@ export function observedDuration(start: string | null | undefined, end: string |
   const from = Date.parse(start);
   const to = Date.parse(end);
   if (!Number.isFinite(from) || !Number.isFinite(to) || to < from) return null;
-  const minutes = Math.round((to - from) / 60000);
-  if (minutes < 1) return "moins d'une minute";
-  return `${minutes} min`;
+  const totalSeconds = Math.round((to - from) / 1000);
+  if (totalSeconds < 60) return "moins d'une minute";
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return seconds === 0 ? `${minutes} min` : `${minutes} min ${seconds} s`;
 }
 
 /**
@@ -362,9 +364,9 @@ export function formatFollowupTime(value: string | null): string {
   if (Number.isNaN(date.getTime())) return "instant non établi";
   return new Intl.DateTimeFormat("fr-FR", {
     timeZone: "Europe/Paris",
-    day: "2-digit",
-    month: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
   }).format(date);
 }
