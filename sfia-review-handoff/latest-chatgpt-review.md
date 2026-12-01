@@ -1,487 +1,504 @@
 # SFIA v2.6 — Review Pack FULL
 
 Date : 1er décembre 2026
-GO : Morris explicite, transposition exhaustive L2
+GO : Morris explicite D1 et D2
 Cycle : 8 — Delivery
 Profil : Critical
 Branche produit : `sfia/next-ml5-integrated-delivery-20261123`
 
 ## 1. Verdict
 
-VISUAL REFERENCE ISOLATION VERIFIED.
+LOCAL TYPOGRAPHY FOUNDATION — VERIFIED.
+
+SHARED VISUAL FOUNDATION — PARTIAL.
 
 FIGMA TO RUNTIME PARTIAL — DELIVERY REQUIRED.
 
-La géométrie interne mesurée de 12.17 est corrigée pour les cartes, le badge et les boutons. La police Inter n'est pas chargée, donc l'encre des textes identiques reste plus étroite que Figma. Le shell partagé n'est pas modifié. 12.04e, 12.21 et les neuf variantes ne sont pas généralisés.
-
-COMPONENT-LEVEL VISUAL CONVERGENCE PARTIAL — MORRIS DEV VISUAL REVIEW PENDING.
+Publication produit : NON EFFECTUÉE. Les gates G3, G4, G5, G6 et G7 ne sont pas satisfaits. Le runtime DEV nominal reste le candidat `0e9179b7`.
 
 ## 2. Git Truth
 
-Dépôt `mcleland147/sfia-workspace`.
 Workspace `/Users/morris/Projects/sfia-wt-next-ml5-20261123`.
-Base `5fc99e378e3723be84c28820f88fb8a960a74211`.
-HEAD publié `0e9179b7a26c6ecda6a2b252ccd250a6c8db9178`.
+HEAD initial et distant `0e9179b7a26c6ecda6a2b252ccd250a6c8db9178`.
 Tree `b974fc1c6613f2dac35c8fd3498db7adb57fcebe`.
-`origin/sfia/next-ml5-integrated-delivery-20261123` vérifié au même SHA.
 `origin/main` `997897fd7cf914771e7d08e8030dc7123fab7d25`.
-Index propre. Les temporaires historiques restent non suivis.
+Documentation `9c93abc916c8db191d3127c8279bc0575ca99711`.
+Handoff initial `ff3d177d0a376d0cb91c365864d7c11162e71d2b`, blob `dc729503b4ec99ba72a2effc6017ae8ecc3ebb8c`.
+Aucun staged. Les temporaires historiques restent non suivis. Les corrections de ce cycle sont locales et non publiées.
 
 ## 3. Sources lues
 
-Le cycle s'appuie sur le contrat d'exécution, le handoff `f64795fc`, l'archive précédente et le code des propriétaires modifiés. Les documents de méthode et de gouvernance cités par le contrat n'ont pas été relus intégralement pendant cette reprise. Cette limite est une réserve documentaire. Aucune doctrine n'est créée.
+Contrat du cycle, template §9.1, `layout.tsx`, `globals.css`, `StudioShell`, `studio-shell.css`, `studio-rail.ts`, `ProjectChrome`, les tokens du bandeau, le handoff précédent, et l'extraction Figma du nœud `1554:1893`, du bandeau `1554:1896` et du rail `1554:1894`. Les documents de gouvernance et de méthode cités n'ont pas été relus intégralement. Réserve documentaire.
 
-## 4. Isolation du harness
+## 4. Baseline
 
-La route s'ouvre uniquement si `STUDIO_VISUAL_REFERENCE=1`, `STUDIO_E2E=1` et `STUDIO_LANE=DEV`. DEV nominal, flag absent ou faux, E2E absent, RECETTE, STABLE, lane inconnue et lane absente restent fermés. La page répond 404 hors de ce trio.
+Avant Inter, le titre « Réalisation terminée » était rendu par `.SF NS`, largeur d'encre 314 px. `document.fonts` était vide. Capture `runtime-reference-before.png`, 1680 × 970.
 
-`instrumentation.ts` retourne avant la reprise des superviseurs et des restitutions quand la porte est ouverte. Le journal de qualification a affiché `SFIA_VISUAL_REFERENCE boot resume skipped` et `cursor=SCRIPTED github=SCRIPTED lane=DEV`.
+## 5. D1 — Inter
 
-`resolveCursorApiKey` retourne `NONE` avant la variable d'environnement et avant `~/.cursor/sdk/auth.json` quand la même porte est ouverte. La base de qualification est `postgresql://visual:visual@127.0.0.1:1/none`. Elle ne joint ni 5433 ni 5434.
+Version : Inter 4.1, tag `v4.1`, publiée le 16 novembre 2024.
+Source : `https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip`.
+SHA-256 de l'archive : `9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e`.
+Licence : SIL Open Font License 1.1. Fichier `projects/sfia-studio-next/web/src/fonts/inter/OFL.txt`, SHA-256 `262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a`.
+Fichiers retenus, format WOFF2 variable, latin couvrant le français :
 
-Commande, après un build `.next-e2e` produit avec les trois drapeaux :
+- `InterVariable.woff2`, 352 240 octets, SHA-256 `693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3`.
+- `InterVariable-Italic.woff2`, 387 976 octets, SHA-256 `e564f652916db6c139570fefb9524a77c4d48f30c92928de9db19b6b5c7a262a`.
 
-`projects/sfia-studio-next/web/scripts/visual-reference-start.sh`
+La version exacte embarquée par Figma n'est pas exposée. Inter 4.1 est la distribution officielle figée, pas une preuve d'identité binaire avec Figma.
 
-Le script doit être lancé avec `PATH` disponible. Un `env -i` sans `PATH` ne trouve pas `node`.
+Chargement : `next/font/local` dans `src/app/layout.tsx`, classe sur `html` et `body`. Aucune nouvelle dépendance NPM. Aucun téléchargement au build ni à l'exécution. `--font-sans` consomme `--font-inter`.
 
-## 5. CR-VIS-01 et CR-VIS-02
+Preuve navigateur sur le titre : `CSS.getPlatformFontsForNode` retourne `Inter Variable`, `isCustomFont: true`, PostScript `InterVariable_opsz200000_wght2BC0000`. Les ressources servies sont deux fichiers locaux `/_next/static/media/*.woff2`. Les graisses 400, 500, 600 et 700 répondent à `document.fonts.check`. L'italique est disponible et non synthétisé tant qu'aucun texte italique n'est affiché.
 
-CR-VIS-01 est corrigé par l'autorisation positive. CR-VIS-02 est corrigé par le build distinct, l'écoute loopback, les credentials vidés, le fournisseur scripté, la base fermée et l'absence de reprise au démarrage. Le processus de qualification a été arrêté en fin de cycle. Le port 3110 est libre.
+Après Inter, l'encre de « Réalisation terminée » mesure 312 px, contre 328 px relevés sur le raster Figma. Aucun letter-spacing n'a été ajouté pour compenser.
 
-## 6. Contrat 12.17
+## 6. D2 — Shell
 
-Frame `1554:1893`, fichier `itgvCulInEnFY6DvgIegvP`, 1680 × 970.
-PNG natif conservé : `.tmp-sfia-review/visual-comparison/12.17/figma-reference.png`.
-SHA-256 `df9e2958766d63aedcc7fa55ed01af080acb97e97aa3ab0dc6a57a7f296c2da5`.
+Référence projet lue : rail 246 × 970, fond `#0c101a`, item actif fond `#292e5d`, hauteur 42, rayon 8, texte 13 semibold `#f3f5ff`. Bandeau 1434 × 70, fond `#0b101b`, texte 12 medium `#a3b0c7` à gauche, badge texte 11 semibold `#7477ed` à droite.
 
-Le présent cycle n'a pas refait une extraction MCP complète de tous les descendants. Les rectangles utilisés sont ceux déjà extraits pour ce même nœud et reconfirmés par mesure DOM. Cette limite empêche de déclarer le contrat L2 exhaustif clos.
+Mesures après correction, viewport 1680 × 970 :
 
-## 7. Mesures DOM finales
+- Bandeau x 246, y 0, 1434 × 70.
+- Fil d'Ariane x 284, y 26, largeur 239. Cible x 285, y 27,5, largeur 239.
+- Badge x 1535, y 26, 107 × 17, couleur `rgb(116, 119, 237)`, graisse 600. Cible x 1534, y 28,5, largeur 107.
+- Item Exécution 213 × 42, fond `rgb(41, 46, 93)`, texte `rgb(243, 245, 255)`, graisse 600.
 
-Viewport 1680 × 970, DPR 1.
+Les largeurs F1 déjà codées restent 246 pour les quatre variantes. Les valeurs historiques 240 et 244 ne sont pas réimposées : le code courant les a déjà unifiées sur le rail projet et le contrat interdit d'appliquer une ancienne variante à une surface évoluée. Personnel, conversation et inspection n'ont pas été recapturés. G3 n'est donc pas passé.
 
-- Situation : x 308, y 430, 559 × 130.
-- Mandat : x 308, y 607, 559 × 120. Le haut natif est 603, delta 4 px.
-- À retenir : x 308, y 738, 559 × 91.
-- Badge : x 308, y 347, 96 × 28.
-- Boutons gauches : x 308, y 854, 170 × 40. Le haut natif est 854.
-- Activité : x 934, y 341, 683 × 191. Le x natif est 933.
-- Groupes de statut : x 1439, largeur 163. Le x natif est 1438.
+Les libellés produit « Documents Nora » et « Sources Git » sont conservés. Les libellés Figma « Documents » et « Dépôts Git » restent un écart nommé.
 
-Les couleurs calculées correspondent aux tokens Figma : fond `#0b101b`, panneaux `#151d2c`, cartes `#1b2639`, badge `#17382f`, restriction `#e6ba76`. Les écarts relevés sur les PNG précédents sont des observations de raster.
+## 7. 12.17
 
-## 8. Typographie
+L'inventaire natif du nœud `1554:1893` a été relu. Il ne constitue pas une matrice de styles calculés pour chaque descendant. Le mandat reste à y 607 contre une cible 604. Le titre produit reste « Réalisation terminée », alors que le bandeau de contenu Figma dit « Suivi de la réalisation ». Les actions produit supplémentaires sont conservées. 12.04e, 12.21 et les neuf états ne sont pas généralisés.
 
-`document.fonts` ne prouve pas le chargement d'Inter. Aucun `@font-face` et aucun fichier Inter ne sont présents. La largeur mesurée de « Réalisation terminée » suit la police système, 314 px, contre 328 px d'encre visible dans Figma. Embarquer Inter est une nouvelle dépendance et un impact sur tout le produit.
+## 8. Gates
 
-MORRIS DECISION REQUIRED pour le fichier de police.
+- G0 isolation : PASS. Porte positive inchangée, déplacée vers `src/lib/visual-reference-gate.ts`. Le port 3110 est arrêté. DEV nominal répond toujours 404 sur la route de qualification.
+- G1 contrat L2 exhaustif : FAIL. Géométrie relue, styles complets non produits pour chaque descendant.
+- G2 police : PASS.
+- G3 shell : FAIL. Variante projet mesurée, trois variantes non recapturées.
+- G4 fidélité 12.17 : FAIL.
+- G5 généralisation : NOT RUN.
+- G6 non-régression des surfaces : NOT RUN.
+- G7 Chantiers360 sur ce candidat : NOT RUN. Le runtime nominal n'a pas été remplacé.
+- G8 preuves et tests : PARTIEL. 13 tests unitaires PASS. TypeScript : 16 diagnostics, les mêmes fichiers historiques, aucun nouveau. CI NOT RUN — BY MANDATE.
 
-## 9. Shell
+## 9. Runtime maintenu
 
-Le rail, le fil d'Ariane, le badge Espace projet, la navigation et les libellés partagés ne sont pas modifiés. Leur convergence demanderait un arbitrage transversal. Les régions restent ouvertes dans le verdict.
+DEV `http://127.0.0.1:3100`, PID 49579, BUILD_ID `CCrcE3Sl4m02Imvn9e54K`, source `0e9179b7`, mode `cursor=LIVE github=REAL lane=DEV`.
+RECETTE PID 68594 sur `http://127.0.0.1:3200`, source `61976b98`.
+Les travaux locaux ne sont pas dans ce runtime.
 
-## 10. CR-VIS-03
+## 10. Archive
 
-Une fin affichée « Fin observée » vient d'une observation `natural_end` ou d'un instant terminal corrélé. Le dernier événement ne sert plus de repli. Si l'instant est inconnu, le texte le dit.
+`.tmp-sfia-review/visual-comparison.zip`, 485 364 octets, SHA-256 `a4d6524f32772f93aa5ebbde72d919276048101f0f2858f20db8ae37c21876ac`. Elle contient uniquement les captures de ce cycle : avant Inter, après Inter, et après le shell. Elle ne contient pas les preuves des cycles précédents. L'ancien dossier est dans `.tmp-sfia-review/history/visual-comparison-0e9179b7`.
 
-« Accessibles » et « 3/3 disponibles » ne sont produits que lorsque `currentAccessAuthorized` est vrai. Ce drapeau n'est vrai que si l'accès courant du rapport, du handoff et des productions vaut exactement `authorized`. La fixture Horizon porte ce drapeau. Les données réelles sans accès courant établi ne l'affichent pas.
+## 11. Fichiers créés
 
-## 11. Gate 1
+`src/lib/visual-reference-gate.ts` :
 
-FAIL pour le périmètre complet. Les rectangles internes principaux sont dans la borne de 2 px, sauf le mandat à 4 px. L'encre typographique et le shell restent divergents. Un rectangle externe conforme ne fait pas passer ce gate.
+```ts
+/**
+ * Positive gate for the visual qualification process.
+ * A URL parameter is not a boundary. Every other configuration stays closed,
+ * including RECETTE, STABLE, an empty lane, and DEV without the E2E build.
+ */
+export function visualReferenceAllowed(env: Record<string, string | undefined>): boolean {
+  return env["STUDIO_VISUAL_REFERENCE"] === "1"
+    && env["STUDIO_E2E"] === "1"
+    && env["STUDIO_LANE"] === "DEV";
+}
+```
 
-## 12. Généralisation
+`tests/unit/local-inter-font.test.ts` :
 
-NOT RUN. 12.04e, 12.21 et les variantes 12.06a à 12.20 ne sont pas traités.
+```ts
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { describe, expect, it } from "vitest";
 
-## 13. Chantiers360
+const root = new URL("../../src/fonts/inter/", import.meta.url);
 
-Consultation réelle sur DEV, sans nouveau run et sans clic de reprise.
+function sha(name: string): string {
+  return createHash("sha256").update(readFileSync(new URL(name, root))).digest("hex");
+}
 
-Projet `proj_31db2993-dbff-47fb-9f8e-0dc02ac64035`.
-Tentative `efx_33074063-69f2-4a12-bbbe-f31074948a46`.
+describe("local Inter", () => {
+  it("matches the official Inter 4.1 variable files and the SIL license", () => {
+    expect(sha("InterVariable.woff2")).toBe(
+      "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3",
+    );
+    expect(sha("InterVariable-Italic.woff2")).toBe(
+      "e564f652916db6c139570fefb9524a77c4d48f30c92928de9db19b6b5c7a262a",
+    );
+    const license = readFileSync(new URL("OFL.txt", root), "utf8");
+    expect(license).toContain("SIL OPEN FONT LICENSE Version 1.1");
+    expect(license).toContain("Copyright (c) 2016 The Inter Project Authors");
+  });
+});
+```
 
-Textes observés :
+Licence intégrale `OFL.txt` :
 
-- « La fin est observée. Les trois restitutions sont collectées. Leur accès courant n'est pas établi. »
-- « Fin observée. Son instant exact n'est pas établi. »
-- « 3/3 collectées · l'accès courant se vérifie sur chaque ligne. »
-- Dépôt `mcleland147/chantiers360`.
-- Handoff affiché par le préfixe `7b1f2281352b`.
-- Travail affiché par le préfixe `358025728863`.
+```text
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
 
-Les données historiques ne sont pas modifiées. Cette consultation est une adaptation, pas un oracle pixel.
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
 
-## 14. Runtime
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
 
-DEV `http://127.0.0.1:3100`.
-PID 49579.
-BUILD_ID `CCrcE3Sl4m02Imvn9e54K`.
-Source `0e9179b7a26c6ecda6a2b252ccd250a6c8db9178`.
-Tree `b974fc1c6613f2dac35c8fd3498db7adb57fcebe`.
-Mode `cursor=LIVE github=REAL lane=DEV`.
-Schéma 031. SDK 1.4.2. Version `0.0.0-dev`.
-La route `/projects/visual-reference` répond 404 sur ce runtime.
-RECETTE reste PID 68594 sur `127.0.0.1:3200`, source `61976b98`.
-Le port 3110 est libre.
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
 
-## 15. Preuves
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
 
-Capture finale 1680 × 970 :
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
 
-- runtime `fa5e193f4319e80b0c7cdca7a9d363eb1e3d27c9c7d89df7153ff089096c5e8b`
-- overlay `f87fe0b7f9083b700edd364bc7cb0ea1de6eb6d6d8d8cb710bf486b1f915d7bd`
-- pixel diff `577af8df0f42b818b79df3fafc1e62741fa419e05c819b42453361d28f60a855`
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
 
-Pixel Diff, seuil 18, sans translation : 124 198 pixels, 7,6214 %. La baseline ChatGPT du candidat précédent était 126 309 pixels, 7,7509 %. La baisse ne constitue pas une note F2. L'archive historique reste `.tmp-sfia-review/history/visual-comparison-5fc99e37.zip`, SHA-256 `27614f916855deff887ee8849c0c017bdf3946a33ae09c7979c99a0eeb65e3b3`.
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
 
-## 16. Tests
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
 
-`vitest` sur `visual-reference-access.test.ts` et `realization-followup.test.ts` : 2 fichiers, 12 tests, PASS. Les cas couvrent la porte fermée, la porte ouverte et le refus de dire « accessibles » sans accès courant. La suite API et PostgreSQL n'est pas rejouée : les services d'autorité et le schéma ne sont pas modifiés. Les seize diagnostics TypeScript historiques ne sont pas recomptés dans cette reprise. ESLint et le build Next du bundle nominal sont passés par le build de publication. CI NOT RUN — BY MANDATE.
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
 
-## 17. Fake / Real
+PERMISSION AND CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
 
-La fixture Horizon est DETERMINISTIC / BROWSER. Les callbacks du harness n'ont pas d'effet. Chantiers360 est une consultation de données historiques persistées. Aucune nouvelle preuve LIVE/REAL n'est produite. Le résultat n'est pas READY FOR REAL et n'est pas ADOPTED.
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
 
-## 18. Diff publié
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
 
-SHA-256 du diff exact `git diff 5fc99e37..0e9179b7` : `6cf6d75b75ea64c4ac21a3bad4bc4674e6e6b186a32c178088dfa8a93c00e873`.
-11 fichiers, 111 insertions, 24 suppressions.
-Les six lignes de contexte vides du diff sont écrites `[blank-context]` aux lignes 20, 135, 278, 289, 298, 304 du bloc.
-Les remplacer par un espace seul restitue le diff exact et le même SHA-256.
-Le script créé est inclus intégralement dans ce diff. Aucun secret n'est inclus.
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+```
+
+## 12. Diff des fichiers modifiés
+
+SHA-256 du diff exact non publié : `d66eacac7381551c52a53cd25ff362781931f555730ce37357697acc4ae0d325`.
+Les lignes de contexte vides sont écrites `[blank-context]` aux lignes 15, 28, 48, 75, 95, 105, 126, 167, 171, 180, 199, 203, 210, 248.
+Un espace seul à ces lignes restitue le diff et le SHA-256.
+Les deux WOFF2 ne sont pas inclus dans ce bloc. Leurs empreintes sont en section 5.
 
 ```diff
-diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index c9d7faad..addee6dd 100644
---- a/projects/sfia-studio-next/construction/delivery-history.md
-+++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,3 +1,16 @@
-+## delivery_id: DELIV-2026-12-01-ML5-COMPONENT-LEVEL
-+
-+- **date_local**: 2026-12-01 (Europe/Paris)
-+- **lane**: DEV only — transposition des composants de 12.17
-+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
-+- **HEAD_base**: `5fc99e378e3723be84c28820f88fb8a960a74211`
-+- **commit**: SHA exact consigné dans le Review Pack
-+- **schema_revision**: inchangé, `031`. Aucune migration. SDK 1.4.2 inchangé.
-+- **runtime**: qualification sur `127.0.0.1:3110` uniquement avec `STUDIO_VISUAL_REFERENCE=1`, `STUDIO_E2E=1` et `STUDIO_LANE=DEV`. Le démarrage ne reprend pas les superviseurs LIVE et ne lit pas le magasin de credentials Cursor. DEV nominal reste `127.0.0.1:3100`. RECETTE inchangée.
-+- **scope**: badge, cartes Situation, Mandat et À retenir, restriction orange, boutons alignés à gauche, observation de fin limitée au fait terminal, accès courant distingué de la collecte. La police Inter n'est pas chargée : le navigateur retombe sur la police système. Le shell partagé n'est pas modifié.
-+- **reserves**: fidélité 12.17 partielle. 12.04e, 12.21 et les variantes ne sont pas généralisés. CR-C5-05 ouverte. Lot 2 non clos. Décision Morris requise pour embarquer le fichier Inter.
-+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
-+
- ## delivery_id: DELIV-2026-12-01-ML5-VISUAL-REFERENCE
+diff --git a/projects/sfia-studio-next/web/src/app/globals.css b/projects/sfia-studio-next/web/src/app/globals.css
+index f2ea2f24..3bd8f239 100644
+--- a/projects/sfia-studio-next/web/src/app/globals.css
++++ b/projects/sfia-studio-next/web/src/app/globals.css
+@@ -21,9 +21,8 @@
+   --bad: #e35d6a;
+   --msg-nora: #151d2c;
+   --msg-pilot: #1b2639;
+-  /* Prefer Inter if installed; never fetch Google fonts at build time (CI-stable). */
+-  --font-inter: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+-  --font-sans: var(--font-inter);
++  /* --font-inter is defined by the local next/font class on html. */
++  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+ }
 [blank-context]
- - **date_local**: 2026-12-01 (Europe/Paris)
-diff --git a/projects/sfia-studio-next/web/scripts/visual-reference-start.sh b/projects/sfia-studio-next/web/scripts/visual-reference-start.sh
-new file mode 100755
-index 00000000..a7fd54b2
---- /dev/null
-+++ b/projects/sfia-studio-next/web/scripts/visual-reference-start.sh
-@@ -0,0 +1,19 @@
-+#!/bin/sh
-+# Isolated visual qualification. Loopback only. No provider credentials.
-+# Next.js does not override variables already present, including empty ones,
-+# so the real .env.local values cannot replace these blanks.
-+set -eu
-+cd "$(dirname "$0")/.."
-+export STUDIO_VISUAL_REFERENCE=1
-+export STUDIO_E2E=1
-+export STUDIO_LANE=DEV
-+export STUDIO_PORT=3110
-+export STUDIO_DEV_BIND=127.0.0.1
-+export SFIA_CURSOR_EFFECT_MODE=SCRIPTED
-+export STUDIO_GITHUB_PROVIDER=fake
-+export STUDIO_NORA_SIMULATED_PROVIDER=1
-+export CURSOR_API_KEY=
-+export GITHUB_TOKEN=
-+export GH_TOKEN=
-+export DATABASE_URL="postgresql://visual:visual@127.0.0.1:1/none"
-+exec npx next start -H 127.0.0.1 -p 3110
-diff --git a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
-index 4c7691d1..27f5ff60 100644
---- a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
-@@ -932,6 +932,7 @@ export function CursorRealizationSurface(props: {
-       sdkAvailability: heroTriple?.sdk.availability,
-       handoffAvailability: heroTriple?.handoff.availability,
-       productionsAvailability: heroTriple?.productions.availability,
-+      currentAccessAuthorized: heroTriple?.sdk.currentAccess === "authorized" && heroTriple.handoff.currentAccess === "authorized" && heroTriple.productions.currentAccess === "authorized",
-       observations: heroObservations,
-       terminalObservedAt: terminalBound({
-         observations: heroObservations,
-@@ -997,6 +998,7 @@ export function CursorRealizationSurface(props: {
-             sdkAvailability: triple?.sdk.availability,
-             handoffAvailability: triple?.handoff.availability,
-             productionsAvailability: triple?.productions.availability,
-+            currentAccessAuthorized: triple?.sdk.currentAccess === "authorized" && triple.handoff.currentAccess === "authorized" && triple.productions.currentAccess === "authorized",
-             sdkReason: triple?.sdk.reason,
-             handoffReason: triple?.handoff.reason,
-             productionsReason: triple?.productions.reason,
-diff --git a/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx b/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx
-index d2d33bd7..3c77f77d 100644
---- a/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx
-@@ -96,7 +96,15 @@ export function RealizationFollowup(props: Props) {
-   const view = projectRealizationFollowup(props.source);
-   const duration = realizationDuration(props.source);
-   const events = projectFollowupEvents(props.source);
--  const notable = [...events].reverse().find((item) => item.summary.startsWith("Fin du run") || item.summary.startsWith("Échec du run")) ?? events.at(-1) ?? null;
-+  const terminalObservation = [...(props.source.observations ?? [])].reverse().find((item) => item.kind === "natural_end") ?? null;
-+  const finishedView = view.kind === "finished_available" || view.kind === "finished_partial";
-+  const observedLine = finishedView
-+    ? terminalObservation
-+      ? `Fin observée ${terminalObservation.source ?? "SDK"} · ${formatFollowupTime(terminalObservation.observedAt ?? null)}`
-+      : props.source.terminalObservedAt
-+        ? `Fin observée · ${formatFollowupTime(props.source.terminalObservedAt)}`
-+        : "Fin observée. Son instant exact n'est pas établi."
-+    : null;
-   const attemptRef = shortRef(props.technical.attemptId, "1");
-   const contractRef = shortRef(props.contractKey, "contrat");
-   const visibleLimits = (props.source.limits ?? []).map((item) => item.trim()).filter(Boolean);
-@@ -129,23 +137,17 @@ export function RealizationFollowup(props: Props) {
-           <section className="fig-followup-card" data-testid="followup-situation">
-             <h4>{view.headline}</h4>
-             <p>{view.situation}</p>
--            {notable ? (
--              <p className="fig-followup-observed">
--                {view.kind === "finished_available" || view.kind === "finished_partial"
--                  ? `Fin observée ${notable.source} · ${formatFollowupTime(notable.at)}`
--                  : `${notable.summary} · ${formatFollowupTime(notable.at)}`}
--              </p>
--            ) : null}
-+            {observedLine ? <p className="fig-followup-observed">{observedLine}</p> : null}
-           </section>
-           <p className="fig-followup-kicker">Mandat et corrélation</p>
--          <section className="fig-followup-card">
-+          <section className="fig-followup-card fig-followup-mandate">
-             <p className="fig-followup-mandate-title">{props.projectName}{props.interventionTitle ? ` / ${props.interventionTitle}` : ""}</p>
--            <p>Contrat {contractRef} · V{props.contractVersion} · Tentative #{attemptRef}</p>
-+            <p className="fig-followup-mandate-contract">Contrat {contractRef} · V{props.contractVersion} · Tentative #{attemptRef}</p>
-             <p className="fig-followup-meta">{repositoryLine} · {props.branch ?? "branche non établie"} · base {shortRef(props.baseSha, "non établie")}</p>
-             <p className="fig-followup-limit">{limitLine}</p>
-           </section>
-           <section className="fig-followup-card" data-testid="followup-reminder">
--            <h4>À retenir</h4>
-+            <h4 className="fig-followup-note-title">À retenir</h4>
-             <p>{view.reminder}</p>
-           </section>
-           <div className="fig-followup-actions">
-@@ -276,6 +278,7 @@ export function RealizationFollowup(props: Props) {
-                     <div><dt>Réserves</dt><dd>{view.reserves.join(" · ") || "aucune réserve enregistrée"}</dd></div>
-                   </dl>
-                 </details>
-+                <p className="fig-followup-meta">Agent, run, empreintes et événements bruts utiles</p>
-               </div>
-               <div className="fig-followup-actions">
-                 {view.action === "stop" ? (
-diff --git a/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts b/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts
-index 3375467d..55538bad 100644
---- a/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts
-+++ b/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts
-@@ -58,6 +58,8 @@ export type FollowupSource = {
-   reportReceivedAt?: string | null;
-   handoffCollectedAt?: string | null;
-   productionsObservedAt?: string | null;
-+  /** True only when each restitution's current access is authorized. */
-+  currentAccessAuthorized?: boolean | null;
+ html, body {
+diff --git a/projects/sfia-studio-next/web/src/app/layout.tsx b/projects/sfia-studio-next/web/src/app/layout.tsx
+index e33aaa90..91e893a9 100644
+--- a/projects/sfia-studio-next/web/src/app/layout.tsx
++++ b/projects/sfia-studio-next/web/src/app/layout.tsx
+@@ -1,23 +1,34 @@
+ import type { Metadata } from "next";
++import localFont from "next/font/local";
+ import { Suspense } from "react";
+ import "./globals.css";
+ import "../components/figma/tokens.css";
+ import { StudioShell } from "@/components/shell/StudioShell";
+[blank-context]
++/**
++ * Inter 4.1 variable, rsms/inter release v4.1, SIL OFL 1.1.
++ * Files live in src/fonts/inter. The build does not download a font.
++ */
++const inter = localFont({
++  src: [
++    { path: "../fonts/inter/InterVariable.woff2", weight: "100 900", style: "normal" },
++    { path: "../fonts/inter/InterVariable-Italic.woff2", weight: "100 900", style: "italic" },
++  ],
++  variable: "--font-inter",
++  display: "swap",
++  adjustFontFallback: false,
++  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
++});
++
+ export const metadata: Metadata = {
+   title: "SFIA Studio",
+   description: "SFIA Studio Next — accès, sas et continuité",
  };
 [blank-context]
- export type RealizationFollowupView = {
-@@ -180,14 +182,18 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
-       badge: complete ? "Terminée" : "Retour partiel",
-       title: complete ? "Réalisation terminée" : "Réalisation terminée avec retour partiel",
-       description: complete
--        ? "La fin est observée et les trois éléments sont accessibles. La conformité reste à qualifier."
-+        ? input.currentAccessAuthorized === true
-+          ? "La fin est observée et les trois éléments sont accessibles. La conformité reste à qualifier."
-+          : "La fin est observée. Les trois restitutions sont collectées. Leur accès courant n'est pas établi."
-         : "La fin est observée. Une ou plusieurs restitutions manquent encore.",
-       headline: complete ? "Retour technique disponible" : "Retour incomplet",
-       situation: complete
-         ? "Le run est terminé. Studio a reçu la synthèse SDK et retrouvé les deux références Git."
-         : "Le run est terminé. Une ou plusieurs restitutions manquent encore.",
-       reminder: complete
--        ? "3/3 disponibles · qualification D8/D9 au lot 3."
-+        ? input.currentAccessAuthorized === true
-+          ? "3/3 disponibles · qualification D8/D9 au lot 3."
-+          : "3/3 collectées · l'accès courant se vérifie sur chaque ligne."
-         : "Actualiser la collecte relit la même tentative.",
-       action: complete ? "report" : "refresh",
-       tone: complete ? "done" : "warn",
+-/**
+- * No next/font/google: CI runners intermittently fail Google font downloads
+- * (webpack null deref / turbopack "exactly one entry"). Stack in globals.css
+- * still prefers Inter when present, then system UI.
+- */
+ export default function RootLayout({ children }: { children: React.ReactNode }) {
+   return (
+-    <html lang="fr">
+-      <body>
++    <html lang="fr" className={inter.variable}>
++      <body className={inter.className}>
+         <Suspense
+           fallback={
+             <div className="min-h-screen flex">
+diff --git a/projects/sfia-studio-next/web/src/components/figma/ProjectChrome.tsx b/projects/sfia-studio-next/web/src/components/figma/ProjectChrome.tsx
+index d3abc7ca..6ea4d0ff 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/ProjectChrome.tsx
++++ b/projects/sfia-studio-next/web/src/components/figma/ProjectChrome.tsx
+@@ -139,7 +139,7 @@ export function ProjectChrome(props: {
+             {surfaceLabel}
+           </span>
+           <span className="project-space-badge" data-testid="project-espace-badge">
+-            ESPACE PROJET
++            ESPACE PROJET&nbsp;&nbsp;&nbsp;●
+           </span>
+         </div>
+[blank-context]
 diff --git a/projects/sfia-studio-next/web/src/components/figma/tokens.css b/projects/sfia-studio-next/web/src/components/figma/tokens.css
-index feb8a1cd..26f6b127 100644
+index 26f6b127..8b9a7404 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/tokens.css
 +++ b/projects/sfia-studio-next/web/src/components/figma/tokens.css
-@@ -7601,6 +7601,17 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
-   font-size: 17px;
-   font-weight: 600;
- }
-+.fig-followup-mandate-title { font-size: 14px; }
-+.fig-followup-note-title { font-size: 14px; }
-+.fig-followup-card p.fig-followup-mandate-contract { color: #f3f5ff; font-size: 13px; margin-top: 6px; }
-+.fig-followup-card p.fig-followup-limit { color: #e6ba76; font-size: 11px; margin-top: 6px; }
-+.fig-followup-card .fig-followup-meta { margin-top: 6px; }
-+.fig-followup-mandate p.fig-followup-mandate-contract,
-+.fig-followup-mandate .fig-followup-meta,
-+.fig-followup-mandate p.fig-followup-limit { margin-top: 2px; }
-+[data-testid="followup-reminder"] { min-height: 91px; box-sizing: border-box; }
-+[data-testid="followup-situation"] { min-height: 130px; display: flex; flex-direction: column; box-sizing: border-box; }
-+[data-testid="followup-situation"] .fig-followup-observed { margin-top: auto; }
- .fig-followup-card p { margin: 8px 0 0; color: #a3b0c7; font-size: 13px; }
- .fig-followup-observed { margin: 12px 0 0; color: #6cdbba; font-size: 11px; font-weight: 500; }
- .fig-followup-limit { margin: 8px 0 0; color: #e6ba76; font-size: 11px; }
-@@ -7659,6 +7670,10 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
-   padding: 0;
- }
- .fig-followup-restitution-access .fig-followup-quiet { text-align: left; }
-+.fig-followup-panel:not(.is-split) .fig-followup-mission { line-height: 22px; }
-+.fig-followup-panel:not(.is-split) .fig-followup-badge-row { margin-top: 40px; }
-+.fig-followup-panel:not(.is-split) .fig-followup-rule { margin: 12px 0 16px; }
-+.fig-followup-panel:not(.is-split) .fig-followup-actions { margin-top: 25px; }
- .fig-followup-panel:not(.is-split) .fig-followup-button { width: 170px; }
- .fig-followup-panel.is-split .fig-followup-button-accent { width: 238px; }
- .fig-followup-dock { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 12px; }
-@@ -7674,7 +7689,8 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
-   color: #f3f5ff;
-   font-size: 13px;
-   font-weight: 600;
--  padding: 0 14px;
-+  padding: 0 11px;
-+  text-align: left;
- }
- .fig-followup-button-accent { color: #7477ed; }
- .fig-followup-trace-row { margin-top: 16px; }
-@@ -7713,6 +7729,9 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
- .fig-followup-badge {
-   display: inline-flex;
+@@ -2780,9 +2780,10 @@
+   flex-shrink: 0;
+   box-sizing: border-box;
+   display: flex;
++  flex-direction: row;
    align-items: center;
-+  justify-content: flex-start;
-+  box-sizing: border-box;
-+  min-width: 96px;
-   height: 28px;
-   padding: 0 10px;
-   border-radius: 8px;
+-  background: #0a0e18;
+-  border-bottom: 1px solid #273148;
++  background: #0b101b;
++  border-bottom: 1px solid #2b3850;
+   position: sticky;
+   top: 0;
+   z-index: 3;
+@@ -2862,20 +2863,25 @@
+    (Page 10). Shorter copy still occupies the contracted description box. */
+[blank-context]
+ .project-space-breadcrumb {
+-  min-height: 28px;
++  width: 100%;
++  min-height: 15px;
++  justify-content: space-between;
++  font-size: 12px;
++  font-weight: 500;
++  color: #a3b0c7;
+ }
+[blank-context]
+ .project-space-badge {
+   flex-shrink: 0;
+-  font-size: 0.65rem;
++  font-size: 11px;
+   font-weight: 600;
+-  letter-spacing: 0.08em;
+-  text-transform: uppercase;
+-  color: var(--fig-accent-soft);
+-  border: 1px solid var(--fig-line);
+-  border-radius: 999px;
+-  padding: 0.2rem 0.55rem;
+-  background: rgba(101, 111, 225, 0.12);
++  letter-spacing: 0;
++  text-transform: none;
++  color: #7477ed;
++  border: 0;
++  border-radius: 0;
++  padding: 0;
++  background: transparent;
+ }
+[blank-context]
+ .project-space-kicker {
 diff --git a/projects/sfia-studio-next/web/src/components/figma/visual-reference-access.ts b/projects/sfia-studio-next/web/src/components/figma/visual-reference-access.ts
-index 3456dc4b..f35b7eaa 100644
+index f35b7eaa..b5ea3f46 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/visual-reference-access.ts
 +++ b/projects/sfia-studio-next/web/src/components/figma/visual-reference-access.ts
-@@ -1,8 +1,10 @@
- /**
-- * Qualification gate for the visual reference route.
-- * A URL parameter is not a boundary. The route exists in the build and
-- * answers 404 unless this process was started for qualification.
-+ * Positive gate for the visual qualification process.
-+ * A URL parameter is not a boundary. Every other configuration stays closed,
-+ * including RECETTE, STABLE, an empty lane, and DEV without the E2E build.
-  */
- export function visualReferenceAllowed(env: Record<string, string | undefined>): boolean {
--  return env["STUDIO_VISUAL_REFERENCE"] === "1" && env["STUDIO_LANE"] !== "RECETTE";
-+  return env["STUDIO_VISUAL_REFERENCE"] === "1"
-+    && env["STUDIO_E2E"] === "1"
-+    && env["STUDIO_LANE"] === "DEV";
+@@ -1,10 +1 @@
+-/**
+- * Positive gate for the visual qualification process.
+- * A URL parameter is not a boundary. Every other configuration stays closed,
+- * including RECETTE, STABLE, an empty lane, and DEV without the E2E build.
+- */
+-export function visualReferenceAllowed(env: Record<string, string | undefined>): boolean {
+-  return env["STUDIO_VISUAL_REFERENCE"] === "1"
+-    && env["STUDIO_E2E"] === "1"
+-    && env["STUDIO_LANE"] === "DEV";
+-}
++export { visualReferenceAllowed } from "@/lib/visual-reference-gate";
+diff --git a/projects/sfia-studio-next/web/src/components/shell/studio-shell.css b/projects/sfia-studio-next/web/src/components/shell/studio-shell.css
+index 6c8ba398..6aa219e2 100644
+--- a/projects/sfia-studio-next/web/src/components/shell/studio-shell.css
++++ b/projects/sfia-studio-next/web/src/components/shell/studio-shell.css
+@@ -539,15 +539,15 @@ html.studio-shell-lock body {
+ .studio-rail-nav-item {
+   display: flex;
+   align-items: center;
+-  gap: 11px;
+-  border-radius: 9px;
+-  padding: 0.45rem 0.875rem;
++  gap: 9px;
++  border-radius: 8px;
++  padding: 0 12px 0 13px;
+   min-height: 42px;
+-  color: #94a2bb;
++  color: #a3b0c7;
+   text-decoration: none;
+   font-size: 13px;
+   font-weight: 500;
+-  border: 1px solid transparent;
++  border: 0;
  }
-diff --git a/projects/sfia-studio-next/web/src/components/figma/visual-reference-fixtures.ts b/projects/sfia-studio-next/web/src/components/figma/visual-reference-fixtures.ts
-index 95727533..6518c021 100644
---- a/projects/sfia-studio-next/web/src/components/figma/visual-reference-fixtures.ts
-+++ b/projects/sfia-studio-next/web/src/components/figma/visual-reference-fixtures.ts
-@@ -23,6 +23,7 @@ export function finishedReferenceSource(): FollowupSource {
-     handoffAvailability: "accessible",
-     productionsAvailability: "publication_observed",
-     limits: ["Publication bornée · aucune PR ni merge"],
-+    currentAccessAuthorized: true,
-     observations: [
-       {
-         observedAt: "2026-12-01T08:52:30.000Z",
+[blank-context]
+ .studio-rail-nav-item:hover {
+@@ -556,9 +556,8 @@ html.studio-shell-lock body {
+ }
+[blank-context]
+ .studio-rail-nav-item.is-active {
+-  background: var(--fig-accent-bg, #242c4b);
+-  border-color: var(--fig-line, transparent);
+-  color: var(--fig-ink, #f3f5ff);
++  background: #292e5d;
++  color: #f3f5ff;
+   font-weight: 600;
+ }
+[blank-context]
+@@ -579,14 +578,14 @@ html.studio-shell-lock body {
+ .studio-rail-direct-link {
+   display: flex;
+   align-items: center;
+-  gap: 11px;
+-  padding: 0.4rem 0.5rem;
++  gap: 9px;
++  padding: 0 12px 0 13px;
+   border-radius: 8px;
+-  color: #94a2bb;
+-  font-size: 12px;
++  color: #a3b0c7;
++  font-size: 13px;
+   font-weight: 500;
+   text-decoration: none;
+-  min-height: 34px;
++  min-height: 42px;
+ }
+[blank-context]
+ .studio-rail-direct-link:hover {
+@@ -595,7 +594,9 @@ html.studio-shell-lock body {
+ }
+[blank-context]
+ .studio-rail-direct-link.is-active {
+-  color: #afa5ff;
++  background: #292e5d;
++  color: #f3f5ff;
++  font-weight: 600;
+ }
+[blank-context]
+ .studio-rail-direct-link .studio-rail-nav-glyph {
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts
-index 92badad9..9de29df0 100644
+index 9de29df0..8b3597c4 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts
 +++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts
-@@ -207,6 +207,8 @@ export function resolveCursorAdapterMode(
+@@ -207,7 +207,7 @@ export function resolveCursorAdapterMode(
  export async function resolveCursorApiKey(
    env: NodeJS.ProcessEnv = process.env,
  ): Promise<{ apiKey: string | null; source: "ENV" | "FILE_CREDENTIAL_STORE" | "NONE" }> {
-+  const { visualReferenceAllowed } = await import("@/components/figma/visual-reference-access");
-+  if (visualReferenceAllowed(env)) return { apiKey: null, source: "NONE" };
+-  const { visualReferenceAllowed } = await import("@/components/figma/visual-reference-access");
++  const { visualReferenceAllowed } = await import("@/lib/visual-reference-gate");
+   if (visualReferenceAllowed(env)) return { apiKey: null, source: "NONE" };
    const fromEnv = (env.CURSOR_API_KEY || "").trim();
    if (fromEnv) return { apiKey: fromEnv, source: "ENV" };
-   try {
 diff --git a/projects/sfia-studio-next/web/src/instrumentation.ts b/projects/sfia-studio-next/web/src/instrumentation.ts
-index 86f72b95..427d3687 100644
+index 427d3687..ef1c46f6 100644
 --- a/projects/sfia-studio-next/web/src/instrumentation.ts
 +++ b/projects/sfia-studio-next/web/src/instrumentation.ts
-@@ -15,6 +15,11 @@ export async function register() {
+@@ -15,7 +15,7 @@ export async function register() {
    } catch {
      /* diagnostic must not crash boot */
    }
-+  const { visualReferenceAllowed } = await import("@/components/figma/visual-reference-access");
-+  if (visualReferenceAllowed(process.env)) {
-+    console.info("SFIA_VISUAL_REFERENCE boot resume skipped");
-+    return;
-+  }
-   try {
-     const { ensureLiveSupervisorsResumedOnce } = await import(
-       "@/domains/execution/cursor-live-supervisor"
+-  const { visualReferenceAllowed } = await import("@/components/figma/visual-reference-access");
++  const { visualReferenceAllowed } = await import("@/lib/visual-reference-gate");
+   if (visualReferenceAllowed(process.env)) {
+     console.info("SFIA_VISUAL_REFERENCE boot resume skipped");
+     return;
 diff --git a/projects/sfia-studio-next/web/tests/unit/visual-reference-access.test.ts b/projects/sfia-studio-next/web/tests/unit/visual-reference-access.test.ts
-index ef0ea643..06ffedf7 100644
+index 06ffedf7..df1573e5 100644
 --- a/projects/sfia-studio-next/web/tests/unit/visual-reference-access.test.ts
 +++ b/projects/sfia-studio-next/web/tests/unit/visual-reference-access.test.ts
-@@ -3,25 +3,40 @@ import { projectRealizationFollowup, realizationDuration } from "@/components/fi
- import { visualReferenceAllowed } from "@/components/figma/visual-reference-access";
+@@ -1,6 +1,6 @@
+ import { describe, expect, it } from "vitest";
+ import { projectRealizationFollowup, realizationDuration } from "@/components/figma/realization-followup";
+-import { visualReferenceAllowed } from "@/components/figma/visual-reference-access";
++import { visualReferenceAllowed } from "@/lib/visual-reference-gate";
  import { finishedReferenceSource } from "@/components/figma/visual-reference-fixtures";
 [blank-context]
-+const open = { STUDIO_VISUAL_REFERENCE: "1", STUDIO_E2E: "1", STUDIO_LANE: "DEV" };
-+
- describe("visual reference isolation", () => {
--  it("stays closed without the qualification flag", () => {
-+  it("stays closed on nominal DEV", () => {
-     expect(visualReferenceAllowed({ STUDIO_LANE: "DEV" })).toBe(false);
--    expect(visualReferenceAllowed({ STUDIO_VISUAL_REFERENCE: "0", STUDIO_LANE: "DEV" })).toBe(false);
-+    expect(visualReferenceAllowed({ STUDIO_VISUAL_REFERENCE: "0", STUDIO_E2E: "1", STUDIO_LANE: "DEV" })).toBe(false);
-+    expect(visualReferenceAllowed({ STUDIO_VISUAL_REFERENCE: "1", STUDIO_LANE: "DEV" })).toBe(false);
-   });
-[blank-context]
--  it("stays closed on RECETTE even if the flag is present", () => {
--    expect(visualReferenceAllowed({ STUDIO_VISUAL_REFERENCE: "1", STUDIO_LANE: "RECETTE" })).toBe(false);
-+  it("stays closed on RECETTE, STABLE, an unknown lane and a missing lane", () => {
-+    expect(visualReferenceAllowed({ ...open, STUDIO_LANE: "RECETTE" })).toBe(false);
-+    expect(visualReferenceAllowed({ ...open, STUDIO_LANE: "STABLE" })).toBe(false);
-+    expect(visualReferenceAllowed({ ...open, STUDIO_LANE: "QUAL" })).toBe(false);
-+    expect(visualReferenceAllowed({ STUDIO_VISUAL_REFERENCE: "1", STUDIO_E2E: "1" })).toBe(false);
-   });
-[blank-context]
--  it("opens only for an explicit qualification process", () => {
--    expect(visualReferenceAllowed({ STUDIO_VISUAL_REFERENCE: "1", STUDIO_LANE: "DEV" })).toBe(true);
-+  it("opens only for the explicit DEV qualification build", () => {
-+    expect(visualReferenceAllowed(open)).toBe(true);
-   });
-[blank-context]
-   it("projects the finished reference through the product function", () => {
-     const view = projectRealizationFollowup(finishedReferenceSource());
-     expect(view.kind).toBe("finished_available");
-     expect(view.title).toBe("Réalisation terminée");
-+    expect(view.description).toContain("accessibles");
-     expect(view.situation).toContain("synthèse SDK");
-     expect(realizationDuration(finishedReferenceSource())).toBe("12 min 42 s");
-   });
-+
-+  it("does not call collected restitutions accessible when current access is absent", () => {
-+    const source = finishedReferenceSource();
-+    source.currentAccessAuthorized = false;
-+    const view = projectRealizationFollowup(source);
-+    expect(view.description).not.toContain("accessibles");
-+    expect(view.reminder).not.toContain("disponibles");
-+  });
- });
+ const open = { STUDIO_VISUAL_REFERENCE: "1", STUDIO_E2E: "1", STUDIO_LANE: "DEV" };
 ```
 
-## 19. Réserves
+## 13. Décisions
 
-CR-C5-05 reste ouverte. Le lot 2 n'est pas accepté. ML5 et R5 restent ouverts. R6 n'est pas commencé. NO RELEASE. NOT ADOPTED. La préparation RECETTE n'est pas acquise.
+Aucune publication. CR-C5-05 reste ouverte. LOT 2 IN PROGRESS. NO RELEASE. NOT ADOPTED.
 
-Décisions Morris attendues : embarquer le fichier Inter, et autoriser ou refuser une correction transversale du shell. Aucune de ces deux décisions n'est prise par ce cycle.
+## 14. Instruction ChatGPT
 
-## 20. Instruction ChatGPT
-
-Avant de répondre à Morris, lire sur Git la branche `sfia/review-handoff`, fichier `sfia-review-handoff/latest-chatgpt-review.md`. Vérifier le SHA, le blob et l'identité avec ce pack. Comparer `0e9179b7` à `5fc99e37`. Examiner l'isolation, la garde de démarrage, le code partagé, les mesures et la consultation Chantiers360. Ne pas conclure à une fidélité graphique à partir des hashes. Les images restent locales tant que Morris ne transmet pas l'archive.
+Avant de répondre à Morris, lire `sfia/review-handoff` et `sfia-review-handoff/latest-chatgpt-review.md`. Vérifier le SHA et le blob. Le candidat produit publié reste `0e9179b7` : le comparer aux travaux locaux décrits ici, sans les traiter comme publiés. Ne pas conclure à une fidélité graphique à partir des hashes. Les images sont locales.
