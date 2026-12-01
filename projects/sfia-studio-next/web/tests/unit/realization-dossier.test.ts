@@ -118,6 +118,66 @@ describe("realization dossier", () => {
     expect(dossier.terminalStatus).toBe("error");
   });
 
+  it("uses held git and sdk facts without treating them as verified", () => {
+    const dossier = assessRealizationDossier({
+      attemptId: "efx_facts",
+      status: "COMPLETED",
+      manifest: { filesCreated: ["declared.ts"], filesObserved: [] },
+      live: {
+        terminalStatus: "finished",
+        sdkOriginalReport: {
+          contentFingerprint: "sha",
+          originalText: JSON.stringify({
+            format: "sfia.cursor.sdk-report",
+            version: "v1",
+            projectId: "p",
+            contractId: "c",
+            contractFingerprint: "fp",
+            contractVersion: 1,
+            attemptId: "efx_facts",
+            summary: "s",
+            declaredVerdict: "partial",
+            expectedResult: "e",
+            done: [],
+            notDone: [],
+            testsRun: ["declared-only"],
+            testsFailed: [],
+            testsNotRun: [],
+            blockers: [],
+            reserves: [],
+            limits: [],
+            absences: [],
+            repository: null,
+            branchUsed: null,
+            workSha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            handoffCommitSha: null,
+            handoffPath: null,
+            manifestPath: null,
+          }),
+        },
+        tripleRestitution: {
+          ...held,
+          productionRefs: [
+            {
+              path: "observed.ts",
+              commitSha: "3580257288630c6a29378753efd4d0f1dc1f8388",
+              availability: "publication_observed",
+            },
+          ],
+        },
+      },
+    });
+    expect(dossier.filesCreated.items).toEqual(["declared.ts"]);
+    const git = dossier.facts.find((fact) => fact.reference === "observed.ts");
+    expect(git?.source).toBe("git");
+    expect(git?.proofLevel).toBe("held");
+    const sdk = dossier.facts.find((fact) => fact.reference === "declared-only");
+    expect(sdk?.source).toBe("sdk");
+    expect(sdk?.observation).toBe("declared");
+    expect(sdk?.proofLevel).not.toBe("verified");
+    expect(dossier.contradictions.join(" ")).toMatch(/SDK/);
+  });
+
   it("does not merge two attempts", () => {
     const first = assessRealizationDossier({ attemptId: "efx_1", status: "COMPLETED", contractId: "tctr_1", contractVersion: 1, handoffIntegrityHash: "hash", live: { terminalStatus: "finished", sdkOriginalReport: { contentFingerprint: "sha", originalText: "rapport" }, tripleRestitution: held } });
     const second = assessRealizationDossier({ attemptId: "efx_2", status: "COMPLETED", contractId: "tctr_1", contractVersion: 2, live: { terminalStatus: "finished" } });

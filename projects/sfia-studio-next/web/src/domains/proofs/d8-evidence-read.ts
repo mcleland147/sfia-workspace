@@ -20,7 +20,7 @@ import {
   readConfinedWorkspaceFile,
   type ConfineDenyReason,
 } from "./d8-path-confine";
-import { resolveStudioRestitutionAccess, studioRepositoryGate } from "./studio-qualification";
+import { resolveStudioRestitutionAccess } from "./studio-qualification";
 
 const MAX_TEXT_CHARS = 24_000;
 
@@ -156,11 +156,14 @@ export async function listRealizationEvidence(scope: D8EvidenceScope) {
     {
       kind: "HANDOFF_REPORT",
       id: access.handoff?.id ?? null,
-      status: access.reason === "ACCESS_NOT_CURRENT" ? "RESTRICTED" : access.handoff?.status ?? "MISSING",
+      status:
+        access.reason === "ACCESS_NOT_CURRENT" || access.reason === "ORIGIN_UNDETERMINED"
+          ? "RESTRICTED"
+          : access.handoff?.status ?? "MISSING",
       integrityHash: access.contentAuthorized ? access.handoff?.integrityHash ?? null : null,
       reportChars: access.contentAuthorized ? access.handoff?.reportMarkdown?.length ?? 0 : null,
       coverage:
-        access.reason === "ACCESS_NOT_CURRENT"
+        access.reason === "ACCESS_NOT_CURRENT" || access.reason === "ORIGIN_UNDETERMINED"
           ? ("DENIED" as const)
           : access.handoff
             ? ("FOUND" as const)
@@ -232,10 +235,10 @@ export async function readRealizationHandoffReport(scope: D8EvidenceScope) {
     return out;
   }
   const access = await resolveStudioRestitutionAccess(scope);
-  if (access.reason === "ACCESS_NOT_CURRENT") {
+  if (access.reason === "ACCESS_NOT_CURRENT" || access.reason === "ORIGIN_UNDETERMINED") {
     const out = {
       coverage: "DENIED" as const,
-      reason: "ACCESS_NOT_CURRENT",
+      reason: access.reason,
       handoffId: access.handoff?.id ?? null,
       content: null,
     };
@@ -351,28 +354,21 @@ export async function readAttemptWorkspaceFile(
     charge(scope, out);
     return out;
   }
-  const repository = plan.gitScope?.repositoryFullName ?? null;
-  if (repository) {
-    const gate = await studioRepositoryGate({
-      pilotId: scope.pilotId,
-      projectId: scope.projectId,
-      repositoryFullName: repository,
+  const access = await resolveStudioRestitutionAccess(scope);
+  if (access.reason === "ACCESS_NOT_CURRENT" || access.reason === "ORIGIN_UNDETERMINED") {
+    const out = {
+      coverage: "DENIED" as const,
+      reason: access.reason,
+      content: null,
+    };
+    journalD8(scope, {
+      tool: "read_attempt_workspace_file",
+      ref: relativePath || "(empty)",
+      coverage: "DENIED",
+      notes: "current repository access refused",
     });
-    if (gate === "not_current") {
-      const out = {
-        coverage: "DENIED" as const,
-        reason: "ACCESS_NOT_CURRENT",
-        content: null,
-      };
-      journalD8(scope, {
-        tool: "read_attempt_workspace_file",
-        ref: relativePath || "(empty)",
-        coverage: "DENIED",
-        notes: "current repository access refused",
-      });
-      charge(scope, out);
-      return out;
-    }
+    charge(scope, out);
+    return out;
   }
   if (!plan.workspaceCwd?.trim()) {
     const out = {

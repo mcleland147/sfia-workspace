@@ -1,3 +1,5 @@
+import { validateSdkReportText } from "./restitution-format";
+
 type Access = string | null;
 
 type DossierLive = {
@@ -15,7 +17,11 @@ type DossierLive = {
       bounded?: boolean | null;
       currentAccess?: Access;
     } | null;
-    productionRefs?: Array<{ availability?: string | null; commitSha?: string | null }> | null;
+    productionRefs?: Array<{
+      availability?: string | null;
+      commitSha?: string | null;
+      path?: string | null;
+    }> | null;
   } | null;
 };
 
@@ -27,6 +33,15 @@ export type FactState = "listed" | "empty" | "unknown" | "not_applicable";
 export type FactList<T> = {
   state: FactState;
   items: T[];
+};
+
+export type DossierFact = {
+  reference: string;
+  operation: "created" | "modified" | "deleted" | "moved" | "referenced";
+  source: "manifest" | "sdk" | "git";
+  observation: "declared" | "observed" | "unknown";
+  proofLevel: "declared" | "held" | "verified";
+  limit: string | null;
 };
 
 export type RestitutionReading = {
@@ -67,6 +82,7 @@ export type RealizationDossier = {
   gaps: FactList<string>;
   contradictions: string[];
   limits: string[];
+  facts: DossierFact[];
 };
 
 const DETAINED = new Set(["received", "accessible", "publication_observed", "publication_declared", "format_incomplete"]);
@@ -93,6 +109,7 @@ export function assessRealizationDossier(input: {
   qualificationPresent?: boolean;
   noraAnalysisPresent?: boolean;
   handoffIntegrityHash?: string | null;
+  contentAuthorized?: boolean;
   manifest?: {
     filesCreated?: string[];
     filesModified?: string[];
@@ -153,7 +170,81 @@ export function assessRealizationDossier(input: {
   const knownManifest = input.manifest != null;
   const declared = factList(input.manifest?.filesDeclared, knownManifest);
   const observed = factList(input.manifest?.filesObserved, knownManifest);
+  const contentAuthorized = input.contentAuthorized !== false;
   const contradictions: string[] = [];
+  const extraLimits: string[] = [];
+  const facts: DossierFact[] = [];
+  const observedPaths = new Set(observed.state === "listed" ? observed.items : []);
+  const addManifest = (
+    paths: string[] | undefined,
+    operation: DossierFact["operation"],
+  ) => {
+    for (const reference of paths ?? []) {
+      const seen = observedPaths.has(reference);
+      facts.push({
+        reference,
+        operation,
+        source: "manifest",
+        observation: seen ? "observed" : "declared",
+        proofLevel: seen ? "held" : "declared",
+        limit: seen ? null : "DECLARED_NOT_OBSERVED",
+      });
+    }
+  };
+  if (knownManifest) {
+    addManifest(input.manifest?.filesCreated, "created");
+    addManifest(input.manifest?.filesModified, "modified");
+    addManifest(input.manifest?.filesDeleted, "deleted");
+    for (const item of input.manifest?.filesMoved ?? []) {
+      const reference = typeof item === "string" ? item : `${item.from} → ${item.to}`;
+      facts.push({
+        reference,
+        operation: "moved",
+        source: "manifest",
+        observation: "declared",
+        proofLevel: "declared",
+        limit: "DECLARED_NOT_OBSERVED",
+      });
+    }
+  }
+  if (contentAuthorized && input.live.sdkOriginalReport?.originalText) {
+    const parsed = validateSdkReportText(input.live.sdkOriginalReport.originalText);
+    const value = parsed.ok ? parsed.value : "partial" in parsed ? parsed.partial : null;
+    if (!value) extraLimits.push("SDK_STRUCTURE_NOT_ESTABLISHED");
+    else {
+      if (!parsed.ok) extraLimits.push("SDK_STRUCTURE_INCOMPLETE");
+      for (const reference of value.testsRun) {
+        facts.push({
+          reference,
+          operation: "referenced",
+          source: "sdk",
+          observation: "declared",
+          proofLevel: "declared",
+          limit: "DECLARED_NOT_VERIFIED",
+        });
+      }
+      if (value.workSha && workSha && value.workSha !== workSha) {
+        contradictions.push("Le SHA annoncé par le rapport SDK diffère de la production Git détenue.");
+      }
+    }
+  }
+  const productionRefs = contentAuthorized ? input.live.tripleRestitution?.productionRefs ?? null : null;
+  if (productionRefs && productionRefs.length > 0) {
+    for (const ref of productionRefs) {
+      if (!ref.path) continue;
+      const seen = ref.availability === "publication_observed" || ref.availability === "accessible";
+      facts.push({
+        reference: ref.path,
+        operation: "referenced",
+        source: "git",
+        observation: seen ? "observed" : "unknown",
+        proofLevel: "held",
+        limit: triple?.productions?.bounded ? "GIT_COMPARISON_BOUNDED" : null,
+      });
+    }
+  } else if (contentAuthorized && productionDetained) {
+    extraLimits.push("GIT_FILE_INVENTORY_NOT_HELD");
+  }
   if (declared.state === "listed" && observed.state === "listed") {
     const declaredSet = new Set(declared.items);
     const observedSet = new Set(observed.items);
@@ -244,7 +335,9 @@ export function assessRealizationDossier(input: {
       ...(triple?.productions?.bounded ? ["GIT_COMPARISON_BOUNDED"] : []),
       ...(triple?.sdk?.availability === "format_incomplete" ? ["SDK_FORMAT_INCOMPLETE"] : []),
       ...contradictions.map(() => "DECLARED_OBSERVED_DIVERGENCE"),
+      ...extraLimits,
     ],
+    facts,
   };
 }
 

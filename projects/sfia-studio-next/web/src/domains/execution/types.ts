@@ -195,6 +195,32 @@ export type CursorLiveProjection = {
   /** C4 collection. Distinct from D8 qualification and from Nora's avis. */
   restitutionCollectionMode?: "C4" | "C5" | "C5_SUBSTITUTE" | null;
   tripleRestitution?: TripleRestitution | null;
+  /**
+   * Observations used by Studio qualification. A later requalification reads this
+   * snapshot instead of scanning a workspace that may have changed.
+   */
+  studioQualificationObservations?: {
+    retained: boolean;
+    criterionEvidence?: Record<string, { refs: string[]; verified: boolean; contradicted?: boolean }>;
+    gitFacts?: Array<{ path: string; sha?: string | null }>;
+    gitFactsVerified?: boolean | null;
+    gitRequired?: boolean;
+    sourceContradiction?: boolean;
+    manifest?: {
+      filesCreated?: string[];
+      filesModified?: string[];
+      filesDeleted?: string[];
+      filesMoved?: Array<{ from: string; to: string }>;
+      filesObserved?: string[];
+      filesConsulted?: Array<{ path: string; sha256?: string }>;
+      testsDeclared?: string[];
+      testsExecuted?: string[];
+      testsCaptured?: string[];
+      sourcesConsulted?: string[];
+      gaps?: string[];
+      git?: { branch?: string | null; baseSha?: string | null; tipSha?: string | null };
+    } | null;
+  } | null;
 };
 
 /** One availability vocabulary for the three restitution objects. */

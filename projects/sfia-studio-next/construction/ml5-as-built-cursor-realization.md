@@ -1,7 +1,7 @@
 
 ## Qualification Studio — C2A, 1er décembre 2026
 
-Morris a scindé le cycle 2 : C2A consolide et qualifie côté Studio, C2B portera l'analyse Nora. Le parcours qui suit une collecte terminale et la qualification explicite appellent le même calcul. Un dépôt déjà rattaché puis détaché ou révoqué ne laisse plus lire le rapport, ni par la route, ni par l'outil de preuve. Un nom de dépôt jamais rattaché ne bloque pas une preuve locale. Une requalification vérifie l'empreinte de la pièce sous verrou et conserve l'avis précédent dans l'historique. Le verdict Studio ne dépend pas d'un appel Nora.
+Morris a scindé le cycle 2 : C2A consolide et qualifie côté Studio, C2B portera l'analyse Nora. Le parcours qui suit une collecte terminale et la qualification explicite utilisent les observations retenues au moment de la collecte, y compris les preuves par critère et les faits Git. Un dépôt détaché, révoqué ou déclaré sans rattachement ne laisse plus lire son contenu. Une preuve locale reste lisible lorsque le mandat scripté et le dépôt déclaré coïncident. Une requalification archive l'avis et le snapshot précédents, retire l'avis de la qualification courante, et refuse une écriture si les observations ont changé. Le verdict Studio ne dépend pas d'un appel Nora.
 
 ## Qualification et analyse — 1er décembre 2026
 

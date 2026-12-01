@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-01-ML5-L3-C2A-FINALIZATION
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — finalisation ciblée C2A
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `116c7d5a447c4459810899d75d6d182b1448f78a`
+- **commit**: `fix(next): finalize qualification inputs and snapshot integrity`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: entrées communes retenues, avis historique séparé de l'avis courant, refus des origines indéterminées, faits SDK/Git distincts du manifeste, empreinte des observations sous verrou.
+- **reserves**: révocation réelle chez le fournisseur, comparaison Git exhaustive, analyse Nora. CI non exécutée. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-01-ML5-L3-C2A-STUDIO-QUALIFICATION
 
 - **date_local**: 2026-12-01 (Europe/Paris)

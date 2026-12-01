@@ -21,6 +21,8 @@ import { newId } from "@/lib/ids";
 import { readRealizationHandoffReport } from "@/domains/proofs/d8-evidence-read";
 import {
   commitStudioRequalification,
+  observationFingerprint,
+  presentStoredQualification,
   qualifyFromStudioFeed,
 } from "@/domains/proofs/studio-qualification";
 import { StudioError } from "@/lib/http-errors";
@@ -134,7 +136,7 @@ describe.skipIf(!hasDb)("Studio qualification rights (PostgreSQL)", () => {
       rubricsJson: JSON.stringify([{ key: "resume", content: "secret report body" }]),
       verdict: "PARTIAL",
       noraAnalysisMarkdown: "avis historique secret",
-      limitsJson: "[]",
+      limitsJson: JSON.stringify(["STUDIO_SNAPSHOT:v1snap"]),
       historyJson: "[]",
       createdAt: now,
       updatedAt: now,
@@ -189,9 +191,15 @@ describe.skipIf(!hasDb)("Studio qualification rights (PostgreSQL)", () => {
       contentAuthorized: true,
       dossierVersion: 2,
     });
+    const fingerprint = observationFingerprint({
+      handoffIntegrityHash: "hash-rights",
+      observations: null,
+    });
     const first = await commitStudioRequalification({
       qualificationId: qualId,
+      observedUpdatedAt: row.updatedAt.toISOString(),
       expectedUpdatedAt: row.updatedAt.toISOString(),
+      inputFingerprint: fingerprint,
       reason: "nouvelle preuve isolée",
       proofKind: "capture",
       proofRef: "cap-1",
@@ -205,7 +213,9 @@ describe.skipIf(!hasDb)("Studio qualification rights (PostgreSQL)", () => {
     await expect(
       commitStudioRequalification({
         qualificationId: qualId,
+        observedUpdatedAt: row.updatedAt.toISOString(),
         expectedUpdatedAt: row.updatedAt.toISOString(),
+        inputFingerprint: fingerprint,
         reason: "écriture obsolète",
         proofKind: "capture",
         proofRef: "cap-stale",
@@ -219,10 +229,54 @@ describe.skipIf(!hasDb)("Studio qualification rights (PostgreSQL)", () => {
     const stored = (
       await db.select().from(realizationQualifications).where(eq(realizationQualifications.id, qualId)).limit(1)
     )[0]!;
-    const history = JSON.parse(stored.historyJson) as Array<{ verdict: string; noraAnalysisMarkdown: string }>;
+    const history = JSON.parse(stored.historyJson) as Array<{
+      verdict: string;
+      noraAnalysisMarkdown: string;
+      snapshotRef: string | null;
+    }>;
     expect(history).toHaveLength(1);
     expect(history[0]?.verdict).toBe("PARTIAL");
     expect(history[0]?.noraAnalysisMarkdown).toBe("avis historique secret");
+    expect(history[0]?.snapshotRef).toBe("v1snap");
+    expect(stored.noraAnalysisMarkdown).toBeNull();
     expect(stored.verdict).toBe(next.qualification.verdict);
+    expect(stored.limitsJson).toContain(next.snapshotRef);
+    const presented = presentStoredQualification({
+      rubricsJson: stored.rubricsJson,
+      noraAnalysisMarkdown: stored.noraAnalysisMarkdown,
+      historyJson: stored.historyJson,
+      limitsJson: stored.limitsJson,
+      contentAuthorized: true,
+    });
+    expect(presented.noraAnalysisMarkdown).toBeNull();
+    expect((presented.history[0] as { snapshotRef?: string }).snapshotRef).toBe("v1snap");
+    await db
+      .update(effectAttempts)
+      .set({
+        resultJson: JSON.stringify({
+          terminalStatus: "finished",
+          studioQualificationObservations: {
+            retained: true,
+            criterionEvidence: { critère: { refs: ["b.ts"], verified: true } },
+            gitRequired: false,
+          },
+        }),
+      })
+      .where(eq(effectAttempts.id, attemptId));
+    await expect(
+      commitStudioRequalification({
+        qualificationId: qualId,
+        observedUpdatedAt: stored.updatedAt.toISOString(),
+        inputFingerprint: fingerprint,
+        reason: "preuve déterminante changée",
+        proofKind: "capture",
+        proofRef: "cap-changed",
+        result: next.qualification,
+        handoffId,
+        handoffIntegrityHash: "hash-rights",
+        snapshotRef: next.snapshotRef,
+        now: new Date(),
+      }),
+    ).rejects.toBeInstanceOf(StudioError);
   });
 });

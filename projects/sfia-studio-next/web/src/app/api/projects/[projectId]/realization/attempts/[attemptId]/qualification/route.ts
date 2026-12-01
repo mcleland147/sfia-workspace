@@ -22,9 +22,11 @@ import { listEvidenceCapturesForAttempt } from "@/domains/proofs/evidence-captur
 import { assessRealizationDossier } from "@/domains/execution/realization-dossier";
 import {
   commitStudioRequalification,
+  observationFingerprint,
   presentStoredQualification,
   qualifyFromStudioFeed,
   resolveStudioRestitutionAccess,
+  studioFeedFromSources,
 } from "@/domains/proofs/studio-qualification";
 import { requireStudioSession } from "@/domains/identity/session";
 import { newId } from "@/lib/ids";
@@ -39,6 +41,7 @@ function assessDossierForRow(input: {
   qualificationPresent: boolean;
   noraAnalysisPresent: boolean;
   handoffIntegrityHash?: string | null;
+  contentAuthorized?: boolean;
   manifest: HandoffManifest | null;
   live: Parameters<typeof assessRealizationDossier>[0]["live"];
 }) {
@@ -101,6 +104,7 @@ function consultationDossier(input: {
     testsDeclaredState: input.assessed.testsDeclared.state,
     testsCapturedState: input.assessed.testsCaptured.state,
     limits: input.assessed.limits,
+    facts: input.assessed.facts,
   };
 }
 
@@ -158,6 +162,7 @@ export async function GET(
       qualificationPresent: Boolean(row),
       noraAnalysisPresent: Boolean(row?.noraAnalysisMarkdown),
       handoffIntegrityHash: access.handoff?.integrityHash ?? null,
+      contentAuthorized: contentAllowed,
       manifest,
       live: attempt.live,
     });
@@ -195,7 +200,7 @@ export async function GET(
         noraAnalysisKind: classifyAttachedNoraPayload(
           contentAllowed ? row.noraAnalysisMarkdown : null,
         ),
-        noraAnalysisAt: row.noraAnalysisAt?.toISOString() ?? null,
+        noraAnalysisAt: contentAllowed ? row.noraAnalysisAt?.toISOString() ?? null : null,
         limits: presented.limits,
         history: presented.history,
         contentAccess: presented.contentAccess,
@@ -315,20 +320,26 @@ export async function POST(
 
     /** CP-03 — build qualification from currently observed dossier (handoff + captures). */
     function evaluateQualificationOnly() {
-      return qualifyFromStudioFeed({
-        contractFingerprint: attempt.fingerprint,
-        acceptanceCriteria,
-        expectedProofs,
-        handoffStatus: handoff?.status ?? null,
-        reportMarkdown: handoff?.reportMarkdown ?? null,
-        manifest,
-        terminalStatus: attempt.live.terminalStatus ?? null,
-        sourceContradiction: assessed.contradictions.length > 0,
-        dossierVersion: assessed.dossierVersion,
-        workSha: assessed.workSha,
-        handoffSha: assessed.handoffSha,
-        contentAuthorized: access.contentAuthorized,
-      }).qualification;
+      const observations = attempt.live.studioQualificationObservations ?? null;
+      return qualifyFromStudioFeed(
+        studioFeedFromSources({
+          contractFingerprint: attempt.fingerprint,
+          acceptanceCriteria,
+          expectedProofs,
+          handoffStatus: handoff?.status ?? null,
+          reportMarkdown: handoff?.reportMarkdown ?? null,
+          handoffManifest: manifest,
+          observations,
+          planGitRequired: Boolean(attempt.plan.gitScope?.required),
+          terminalStatus: attempt.live.terminalStatus ?? null,
+          dossierContradiction: assessed.contradictions.length > 0,
+          dossierVersion: assessed.dossierVersion,
+          workSha: assessed.workSha,
+          handoffSha: assessed.handoffSha,
+          handoffIntegrityHash: handoff?.integrityHash ?? null,
+          contentAuthorized: access.contentAuthorized,
+        }),
+      );
     }
 
     /**
@@ -482,12 +493,6 @@ export async function POST(
       return { finalMarkdown: null, noraKind: "UNAVAILABLE", limits };
     }
 
-    async function evaluateFromObserved() {
-      const q = evaluateQualificationOnly();
-      const attached = await attachNoraAnalysisMarkdown(q);
-      return { q, ...attached };
-    }
-
     if (existing && requalify) {
       const reason = (body.reason ?? "").trim().slice(0, 500);
       const newProofRef = (body.newProofRef ?? "").trim().slice(0, 200);
@@ -522,11 +527,17 @@ export async function POST(
           { exposeMessage: true },
         );
       }
-      const q = evaluateQualificationOnly();
-      const snapshotRef = q.limits.find((item) => item.startsWith("STUDIO_SNAPSHOT:"))?.slice(16) ?? "";
+      const evaluated = evaluateQualificationOnly();
+      const q = evaluated.qualification;
+      const snapshotRef = evaluated.snapshotRef;
       const txResult = await commitStudioRequalification({
         qualificationId: existing.id,
+        observedUpdatedAt: existing.updatedAt.toISOString(),
         expectedUpdatedAt: body.expectedUpdatedAt,
+        inputFingerprint: observationFingerprint({
+          handoffIntegrityHash: handoff?.integrityHash ?? null,
+          observations: attempt.live.studioQualificationObservations ?? null,
+        }),
         reason,
         proofKind: proofCheck.candidate.kind,
         proofRef: proofCheck.candidate.ref,
@@ -566,16 +577,24 @@ export async function POST(
           attached.limits.push("STALE_ANALYSIS_NOT_ATTACHED");
         }
       }
+      const presented = presentStoredQualification({
+        rubricsJson: JSON.stringify(q.rubrics),
+        noraAnalysisMarkdown: attachedMarkdown,
+        historyJson: JSON.stringify(txResult.history),
+        limitsJson: JSON.stringify(attached.limits),
+        contentAuthorized: access.contentAuthorized,
+      });
       return NextResponse.json({
         qualificationId: txResult.qualificationId,
         requalified: true,
         previousVerdict: txResult.previousVerdict,
         verdict: q.verdict,
-        rubrics: q.rubrics,
-        limits: attached.limits,
-        history: txResult.history,
-        noraAnalysisMarkdown: attachedMarkdown,
-        noraAnalysisKind: attachedMarkdown ? attached.noraKind : "UNAVAILABLE",
+        rubrics: presented.rubrics,
+        limits: presented.limits,
+        history: presented.history,
+        noraAnalysisMarkdown: presented.noraAnalysisMarkdown,
+        noraAnalysisKind: presented.noraAnalysisMarkdown ? attached.noraKind : "UNAVAILABLE",
+        contentAccess: presented.contentAccess,
         testsPass: q.testsPass,
         conformityProven: q.conformityProven,
         morrisAcceptance: q.morrisAcceptance,
@@ -585,7 +604,12 @@ export async function POST(
       });
     }
 
-    const { q, finalMarkdown, noraKind, limits } = await evaluateFromObserved();
+    const evaluated = evaluateQualificationOnly();
+    const attached = await attachNoraAnalysisMarkdown(evaluated.qualification);
+    const q = evaluated.qualification;
+    const finalMarkdown = attached.finalMarkdown;
+    const noraKind = attached.noraKind;
+    const limits = attached.limits;
 
     const id = newId("rqual");
     await db.insert(realizationQualifications).values({
@@ -604,14 +628,23 @@ export async function POST(
       createdAt: now,
       updatedAt: now,
     });
+    const presented = presentStoredQualification({
+      rubricsJson: JSON.stringify(q.rubrics),
+      noraAnalysisMarkdown: finalMarkdown,
+      historyJson: "[]",
+      limitsJson: JSON.stringify(limits),
+      contentAuthorized: access.contentAuthorized,
+    });
     return NextResponse.json({
       qualificationId: id,
       requalified: false,
       verdict: q.verdict,
-      rubrics: q.rubrics,
-      limits,
-      noraAnalysisMarkdown: finalMarkdown,
-      noraAnalysisKind: noraKind,
+      rubrics: presented.rubrics,
+      limits: presented.limits,
+      history: presented.history,
+      noraAnalysisMarkdown: presented.noraAnalysisMarkdown,
+      noraAnalysisKind: presented.noraAnalysisMarkdown ? noraKind : "UNAVAILABLE",
+      contentAccess: presented.contentAccess,
       testsPass: q.testsPass,
       conformityProven: q.conformityProven,
       morrisAcceptance: q.morrisAcceptance,

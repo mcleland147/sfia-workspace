@@ -27,7 +27,12 @@ import {
   classifyAttachedNoraPayload,
   type CriterionEvaluation,
 } from "@/domains/proofs/cursor-qualify";
-import { qualifyFromStudioFeed, resolveStudioRestitutionAccess } from "@/domains/proofs/studio-qualification";
+import {
+  qualifyFromStudioFeed,
+  resolveStudioRestitutionAccess,
+  studioFeedFromSources,
+  type StudioRetainedObservations,
+} from "@/domains/proofs/studio-qualification";
 import { assessRealizationDossier } from "./realization-dossier";
 import { mergeAttemptProjection } from "./attempt-observation";
 import { readConfinedWorkspaceFile } from "@/domains/proofs/d8-path-confine";
@@ -1005,13 +1010,23 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
     }
   }
 
-  const evidence = await buildVerifiedEvidenceFromWorkspace({
-    workspaceCwd: plan.workspaceCwd,
-    reportMarkdown: reportMarkdown || "",
-    acceptanceCriteria,
-    attemptId: row.id,
-    contractFingerprint: plan.contractFingerprint,
-  });
+  const retainedBefore =
+    live.studioQualificationObservations?.retained === true
+      ? live.studioQualificationObservations
+      : null;
+  const evidence = retainedBefore
+    ? {
+        manifest: retainedBefore.manifest ?? {},
+        criterionEvidence: retainedBefore.criterionEvidence ?? {},
+        limits: ["OBSERVATIONS_REUSED"],
+      }
+    : await buildVerifiedEvidenceFromWorkspace({
+        workspaceCwd: plan.workspaceCwd,
+        reportMarkdown: reportMarkdown || "",
+        acceptanceCriteria,
+        attemptId: row.id,
+        contractFingerprint: plan.contractFingerprint,
+      });
   limits.push(...evidence.limits);
 
   // C24 reprise — LIVE Nora cognitive criterion assessment is nominal;
@@ -1021,6 +1036,7 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
     criterionEvidence: evidence.criterionEvidence,
   });
   const wantCriteriaLive =
+    !retainedBefore &&
     input.attachNoraCognitive !== false &&
     (process.env.SFIA_D8_COGNITIVE_CRITERIA_LIVE || "1").trim() !== "0" &&
     (process.env.SFIA_AUTONOMOUS_NORA_AVIS || "1").trim() !== "0";
@@ -1198,9 +1214,9 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
 
   // C23 D9 — when Git is required by the contract, observe independently or refuse
   // conformity. Missions without gitScope stay N/A (gitFactsVerified=null).
-  let gitFactsVerified: boolean | null = null;
-  let gitFacts: Array<{ path: string; sha?: string | null }> | undefined;
-  if (plan.gitScope?.required) {
+  let gitFactsVerified: boolean | null = retainedBefore?.gitFactsVerified ?? null;
+  let gitFacts: Array<{ path: string; sha?: string | null }> | undefined = retainedBefore?.gitFacts;
+  if (!retainedBefore && plan.gitScope?.required) {
     const observed = await observeLocalGitFactsForAttempt(plan.workspaceCwd);
     gitFacts = observed.facts;
     gitFactsVerified = observed.verified;
@@ -1237,28 +1253,39 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
     manifest: access.contentAuthorized ? manifest : null,
     live,
   });
-  const q = qualifyFromStudioFeed({
-    contractFingerprint: plan.contractFingerprint,
-    acceptanceCriteria,
-    expectedProofs,
-    handoffStatus: handoff?.status ?? null,
-    reportMarkdown: access.contentAuthorized
-      ? (handoff?.reportMarkdown ?? reportMarkdown) || null
-      : null,
-    manifest: access.contentAuthorized ? manifest : null,
-    terminalStatus: live.terminalStatus ?? null,
-    criterionEvidence: access.contentAuthorized ? evidence.criterionEvidence : undefined,
-    gitFacts,
-    gitFactsVerified,
-    gitRequired,
-    sourceContradiction:
-      assessed.contradictions.length > 0 ||
-      limits.includes("COGNITIVE_CONTRADICTION_RECORDED_NON_CERTIFYING"),
-    dossierVersion,
-    workSha: assessed.workSha,
-    handoffSha: assessed.handoffSha,
-    contentAuthorized: access.contentAuthorized,
-  }).qualification;
+  if (!retainedBefore) {
+    const observations: StudioRetainedObservations = {
+      retained: true,
+      criterionEvidence: evidence.criterionEvidence,
+      gitFacts,
+      gitFactsVerified,
+      gitRequired,
+      sourceContradiction:
+        assessed.contradictions.length > 0 ||
+        limits.includes("COGNITIVE_CONTRADICTION_RECORDED_NON_CERTIFYING"),
+      manifest,
+    };
+    live = { ...live, studioQualificationObservations: observations };
+  }
+  const q = qualifyFromStudioFeed(
+    studioFeedFromSources({
+      contractFingerprint: plan.contractFingerprint,
+      acceptanceCriteria,
+      expectedProofs,
+      handoffStatus: handoff?.status ?? null,
+      reportMarkdown: (handoff?.reportMarkdown ?? reportMarkdown) || null,
+      handoffManifest: manifest,
+      observations: live.studioQualificationObservations ?? null,
+      planGitRequired: gitRequired,
+      terminalStatus: live.terminalStatus ?? null,
+      dossierContradiction: assessed.contradictions.length > 0,
+      dossierVersion,
+      workSha: assessed.workSha,
+      handoffSha: assessed.handoffSha,
+      handoffIntegrityHash: access.handoff?.integrityHash ?? null,
+      contentAuthorized: access.contentAuthorized,
+    }),
+  ).qualification;
 
   let qualificationId = existingQual?.id ?? null;
   if (!existingQual) {

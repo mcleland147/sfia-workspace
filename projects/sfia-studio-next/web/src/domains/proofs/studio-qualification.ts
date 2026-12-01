@@ -31,7 +31,7 @@ import {
 
 export type StudioRestitutionAccess = {
   contentAuthorized: boolean;
-  reason: "MISSING" | "AUTHORIZED" | "LOCAL_NO_REMOTE" | "ACCESS_NOT_CURRENT";
+  reason: "MISSING" | "AUTHORIZED" | "LOCAL_PROVENANCE" | "ORIGIN_UNDETERMINED" | "ACCESS_NOT_CURRENT";
   repositoryDeclared: boolean;
   handoff: {
     id: string;
@@ -84,6 +84,16 @@ export async function studioRepositoryGate(input: {
       row.authStatus === "CONNECTED",
   );
   return current ? "authorized" : "not_current";
+}
+
+/** A local restitution is allowed only when the mandate and the stored source agree. */
+export function localProvenanceEstablished(input: {
+  effectProviderMode: string | null;
+  repository: string | null;
+  mandatedRepository: string | null;
+}): boolean {
+  if (input.effectProviderMode !== "SCRIPTED") return false;
+  return (input.repository ?? null) === (input.mandatedRepository ?? null);
 }
 
 export async function resolveStudioRestitutionAccess(input: {
@@ -143,6 +153,25 @@ export async function resolveStudioRestitutionAccess(input: {
       },
     };
   }
+  const local = localProvenanceEstablished({
+    effectProviderMode: plan?.effectProviderMode ?? null,
+    repository,
+    mandatedRepository: plan?.gitScope?.repositoryFullName ?? null,
+  });
+  if (!local) {
+    return {
+      contentAuthorized: false,
+      reason: "ORIGIN_UNDETERMINED",
+      repositoryDeclared: Boolean(repository),
+      handoff: {
+        id: view.handoff.id,
+        status: view.handoff.status,
+        integrityHash: null,
+        reportMarkdown: null,
+        manifest: null,
+      },
+    };
+  }
   const row = (
     await db
       .select()
@@ -172,8 +201,8 @@ export async function resolveStudioRestitutionAccess(input: {
   }
   return {
     contentAuthorized: true,
-    reason: "LOCAL_NO_REMOTE",
-    repositoryDeclared: false,
+    reason: "LOCAL_PROVENANCE",
+    repositoryDeclared: Boolean(repository),
     handoff: {
       id: view.handoff.id,
       status: view.handoff.status,
@@ -200,8 +229,90 @@ export type StudioQualificationFeed = {
   dossierVersion?: number | null;
   workSha?: string | null;
   handoffSha?: string | null;
+  handoffIntegrityHash?: string | null;
+  observationsRetained?: boolean;
   contentAuthorized: boolean;
 };
+
+export type StudioRetainedObservations = {
+  retained: boolean;
+  criterionEvidence?: CursorQualificationInput["criterionEvidence"];
+  gitFacts?: CursorQualificationInput["gitFacts"];
+  gitFactsVerified?: boolean | null;
+  gitRequired?: boolean;
+  sourceContradiction?: boolean;
+  manifest?: CursorQualificationInput["manifest"] | null;
+};
+
+export function observationFingerprint(input: {
+  handoffIntegrityHash: string | null;
+  observations: StudioRetainedObservations | null;
+}): string {
+  return createHash("sha256")
+    .update(
+      JSON.stringify({
+        handoffIntegrityHash: input.handoffIntegrityHash,
+        retained: Boolean(input.observations?.retained),
+        criterionEvidence: input.observations?.criterionEvidence ?? null,
+        gitFacts: input.observations?.gitFacts ?? null,
+        gitFactsVerified: input.observations?.gitFactsVerified ?? null,
+        gitRequired: Boolean(input.observations?.gitRequired),
+        sourceContradiction: Boolean(input.observations?.sourceContradiction),
+        manifest: input.observations?.manifest ?? null,
+      }),
+    )
+    .digest("hex");
+}
+
+/** One input assembly for the automatic path and the explicit path. */
+export function studioFeedFromSources(input: {
+  contractFingerprint: string;
+  acceptanceCriteria?: string[];
+  expectedProofs?: string[];
+  handoffStatus: string | null;
+  reportMarkdown: string | null;
+  handoffManifest: CursorQualificationInput["manifest"] | null;
+  observations: StudioRetainedObservations | null;
+  planGitRequired: boolean;
+  terminalStatus?: string | null;
+  dossierContradiction?: boolean;
+  dossierVersion?: number | null;
+  workSha?: string | null;
+  handoffSha?: string | null;
+  handoffIntegrityHash?: string | null;
+  contentAuthorized: boolean;
+}): StudioQualificationFeed {
+  const retained = input.observations?.retained === true;
+  const gitRequired = retained ? Boolean(input.observations?.gitRequired) : input.planGitRequired;
+  return {
+    contractFingerprint: input.contractFingerprint,
+    acceptanceCriteria: input.acceptanceCriteria,
+    expectedProofs: input.expectedProofs,
+    handoffStatus: input.handoffStatus,
+    reportMarkdown: input.contentAuthorized ? input.reportMarkdown : null,
+    manifest: input.contentAuthorized
+      ? retained
+        ? input.observations?.manifest ?? null
+        : input.handoffManifest
+      : null,
+    terminalStatus: input.terminalStatus,
+    criterionEvidence:
+      input.contentAuthorized && retained ? input.observations?.criterionEvidence : undefined,
+    gitFacts: input.contentAuthorized && retained ? input.observations?.gitFacts : undefined,
+    gitFactsVerified:
+      input.contentAuthorized && retained ? input.observations?.gitFactsVerified ?? null : null,
+    gitRequired,
+    sourceContradiction: retained
+      ? Boolean(input.observations?.sourceContradiction) || Boolean(input.dossierContradiction)
+      : Boolean(input.dossierContradiction),
+    dossierVersion: input.dossierVersion,
+    workSha: input.workSha,
+    handoffSha: input.handoffSha,
+    handoffIntegrityHash: input.handoffIntegrityHash,
+    observationsRetained: retained,
+    contentAuthorized: input.contentAuthorized,
+  };
+}
 
 export function qualifyFromStudioFeed(feed: StudioQualificationFeed): {
   qualification: CursorQualificationResult;
@@ -217,9 +328,30 @@ export function qualifyFromStudioFeed(feed: StudioQualificationFeed): {
         workSha: feed.workSha ?? null,
         handoffSha: feed.handoffSha ?? null,
         handoffStatus: feed.handoffStatus,
+        handoffIntegrityHash: feed.handoffIntegrityHash ?? null,
+        reportSha256: report ? createHash("sha256").update(report).digest("hex") : null,
         contentAuthorized: feed.contentAuthorized,
+        observationsRetained: Boolean(feed.observationsRetained),
         sourceContradiction: Boolean(feed.sourceContradiction),
         criteria: feed.acceptanceCriteria ?? [],
+        expectedProofs: feed.expectedProofs ?? [],
+        criterionEvidence: feed.contentAuthorized ? feed.criterionEvidence ?? null : null,
+        gitFacts: feed.contentAuthorized ? feed.gitFacts ?? null : null,
+        gitFactsVerified: feed.gitFactsVerified ?? null,
+        gitRequired: Boolean(feed.gitRequired),
+        manifest: manifest
+          ? {
+              filesCreated: manifest.filesCreated ?? [],
+              filesModified: manifest.filesModified ?? [],
+              filesDeleted: manifest.filesDeleted ?? [],
+              filesMoved: manifest.filesMoved ?? [],
+              filesObserved: manifest.filesObserved ?? [],
+              testsDeclared: manifest.testsDeclared ?? [],
+              testsCaptured: manifest.testsCaptured ?? [],
+              gaps: manifest.gaps ?? [],
+              git: manifest.git ?? null,
+            }
+          : null,
       }),
     )
     .digest("hex");
@@ -241,6 +373,7 @@ export function qualifyFromStudioFeed(feed: StudioQualificationFeed): {
     `STUDIO_SNAPSHOT:${snapshotRef}`,
     `DOSSIER_VERSION:${feed.dossierVersion ?? "none"}`,
     `CONTRACT_FINGERPRINT:${feed.contractFingerprint}`,
+    feed.observationsRetained ? "OBSERVATIONS_RETAINED" : "OBSERVATIONS_NOT_RETAINED",
     feed.contentAuthorized ? "CONTENT_AUTHORIZED" : "CONTENT_RESTRICTED_CURRENT_ACCESS",
   );
   return { qualification, snapshotRef };
@@ -325,9 +458,24 @@ export function presentStoredQualification(input: {
   };
 }
 
+function snapshotRecordedOn(limitsJson: string): string | null {
+  try {
+    const limits = JSON.parse(limitsJson || "[]") as unknown;
+    if (!Array.isArray(limits)) return null;
+    const found = limits.find(
+      (item) => typeof item === "string" && item.startsWith("STUDIO_SNAPSHOT:"),
+    );
+    return typeof found === "string" ? found.slice("STUDIO_SNAPSHOT:".length) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function commitStudioRequalification(input: {
   qualificationId: string;
+  observedUpdatedAt: string;
   expectedUpdatedAt?: string | null;
+  inputFingerprint: string;
   reason: string;
   proofKind: string;
   proofRef: string;
@@ -349,25 +497,53 @@ export async function commitStudioRequalification(input: {
         .limit(1)
     )[0];
     if (!locked) throw new StudioError("NOT_FOUND", "Qualification introuvable");
-    if (
-      input.expectedUpdatedAt &&
-      locked.updatedAt.toISOString() !== input.expectedUpdatedAt
-    ) {
+    if (locked.updatedAt.toISOString() !== input.observedUpdatedAt) {
       throw new StudioError("CONFLICT", "REQUALIFY_VERSION_CONFLICT — relire puis réessayer", {
         exposeMessage: true,
       });
     }
-    if (input.handoffId) {
-      const current = (
-        await tx
-          .select({ integrityHash: realizationHandoffs.integrityHash })
-          .from(realizationHandoffs)
-          .where(eq(realizationHandoffs.id, input.handoffId))
-          .limit(1)
-      )[0];
-      if ((current?.integrityHash ?? null) !== (input.handoffIntegrityHash ?? null)) {
-        throw new StudioError("CONFLICT", "QUALIFICATION_INPUT_CHANGED", { exposeMessage: true });
-      }
+    if (input.expectedUpdatedAt && input.expectedUpdatedAt !== input.observedUpdatedAt) {
+      throw new StudioError("CONFLICT", "REQUALIFY_VERSION_CONFLICT — relire puis réessayer", {
+        exposeMessage: true,
+      });
+    }
+    const currentHandoff = input.handoffId
+      ? (
+          await tx
+            .select({ integrityHash: realizationHandoffs.integrityHash })
+            .from(realizationHandoffs)
+            .where(eq(realizationHandoffs.id, input.handoffId))
+            .limit(1)
+        )[0]
+      : null;
+    if (
+      input.handoffId &&
+      (currentHandoff?.integrityHash ?? null) !== (input.handoffIntegrityHash ?? null)
+    ) {
+      throw new StudioError("CONFLICT", "QUALIFICATION_INPUT_CHANGED", { exposeMessage: true });
+    }
+    const attemptRow = (
+      await tx
+        .select({ resultJson: effectAttempts.resultJson })
+        .from(effectAttempts)
+        .where(eq(effectAttempts.id, locked.attemptId))
+        .limit(1)
+    )[0];
+    let retained: StudioRetainedObservations | null = null;
+    try {
+      const live = JSON.parse(attemptRow?.resultJson || "{}") as {
+        studioQualificationObservations?: StudioRetainedObservations;
+      };
+      retained = live.studioQualificationObservations ?? null;
+    } catch {
+      retained = null;
+    }
+    const currentFingerprint = observationFingerprint({
+      handoffIntegrityHash: currentHandoff?.integrityHash ?? null,
+      observations: retained,
+    });
+    if (currentFingerprint !== input.inputFingerprint) {
+      throw new StudioError("CONFLICT", "QUALIFICATION_INPUT_CHANGED", { exposeMessage: true });
     }
     let history: unknown[] = [];
     try {
@@ -383,7 +559,7 @@ export async function commitStudioRequalification(input: {
       limits: JSON.parse(locked.limitsJson || "[]"),
       noraAnalysisMarkdown: locked.noraAnalysisMarkdown,
       noraAnalysisAt: locked.noraAnalysisAt?.toISOString() ?? null,
-      snapshotRef: input.snapshotRef,
+      snapshotRef: snapshotRecordedOn(locked.limitsJson),
       supersededAt: input.now.toISOString(),
       requalifyReason: input.reason,
       newProofRef: input.proofRef,
@@ -397,6 +573,8 @@ export async function commitStudioRequalification(input: {
         status: "REQUALIFIED",
         rubricsJson: JSON.stringify(input.result.rubrics),
         verdict: input.result.verdict,
+        noraAnalysisMarkdown: null,
+        noraAnalysisAt: null,
         limitsJson: JSON.stringify([
           ...input.result.limits,
           `REQUALIFIED_AT:${input.now.toISOString()}`,
