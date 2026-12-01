@@ -46,6 +46,11 @@ export type FollowupSource = {
   stopObservedAt?: string | null;
   terminalStatus?: string | null;
   observationState?: string | null;
+  /** Observation codes. They are never mandate restrictions. */
+  operationalDiagnostics?: string[] | null;
+  /** Texts already stored on the contract. Absent means none was stated. */
+  mandateRestrictions?: string[] | null;
+  /** @deprecated Operational diagnostics kept for existing callers. Not a mandate. */
   limits?: string[] | null;
   observations?: FollowupObservation[] | null;
   preEffectResume?: boolean;
@@ -330,21 +335,35 @@ export function realizationDuration(input: FollowupSource): string | null {
   return observedDuration(start, end);
 }
 
-/** Machine codes recorded during observation. They are not mandate restrictions. */
-export function isOperationalDiagnostic(value: string): boolean {
-  const trimmed = value.trim();
-  if (!trimmed) return false;
-  const head = trimmed.split(/[:\s—–-]/)[0] ?? trimmed;
-  if (/^[A-Z][A-Z0-9_]{2,}$/.test(head)) return true;
-  const token = trimmed.split(/\s/)[0] ?? trimmed;
-  return /^[A-Z][A-Z0-9]+(?:_[A-Za-z0-9.-]+)+$/.test(token);
+/** Contract texts already persisted. Observation codes are not accepted here. */
+export function mandateRestrictionsFromContract(body: {
+  stopConditions?: string[] | null;
+  reversibilityLimits?: string[] | null;
+  gitScope?: { restitutionFolderRule?: string | null } | null;
+} | null | undefined): string[] {
+  if (!body) return [];
+  const folder = body.gitScope?.restitutionFolderRule?.trim();
+  return [
+    ...(body.stopConditions ?? []),
+    ...(body.reversibilityLimits ?? []),
+    ...(folder ? [folder] : []),
+  ].map((item) => item.trim()).filter(Boolean);
 }
 
-/** Pilot-facing mandate limits. Operational diagnostics stay in the technical trace. */
-export function mandateRestrictionLine(limits: string[] | null | undefined): string {
-  const business = (limits ?? []).map((item) => item.trim()).filter((item) => item && !isOperationalDiagnostic(item));
+/** Pilot-facing mandate line. The list is selected by provenance, not by spelling. */
+export function mandateRestrictionLine(restrictions: string[] | null | undefined): string {
+  const business = (restrictions ?? []).map((item) => item.trim()).filter(Boolean);
   if (business.length === 0) return "Aucune restriction de mandat distincte des diagnostics opérationnels.";
   return business.join(" · ");
+}
+
+export function operationalDiagnosticsOf(input: Pick<FollowupSource, "operationalDiagnostics" | "limits">): string[] {
+  return (input.operationalDiagnostics ?? input.limits ?? []).map((item) => item.trim()).filter(Boolean);
+}
+
+/** Collection rereads the same attempt. It is not a launch, a stop, or a reconciliation. */
+export function followupCollects(kind: FollowupKind): boolean {
+  return kind === "finished_available" || kind === "finished_partial" || kind === "stopped" || kind === "failed";
 }
 
 export function significantFollowupEvent(event: FollowupEvent): boolean {

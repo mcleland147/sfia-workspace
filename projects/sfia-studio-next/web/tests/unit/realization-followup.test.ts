@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
-import { isOperationalDiagnostic, mandateRestrictionLine, observedDuration, projectFollowupEvents, projectRealizationFollowup, realizationDuration, terminalBound } from "@/components/figma/realization-followup";
+import { followupCollects, mandateRestrictionLine, mandateRestrictionsFromContract, observedDuration, projectFollowupEvents, projectRealizationFollowup, realizationDuration, terminalBound } from "@/components/figma/realization-followup";
 import { validateSdkReportText, readHandoffIdentity } from "@/domains/execution/restitution-format";
 import { VALID_SDK_REPORT_EXAMPLE } from "@/domains/execution/restitution-format";
 
@@ -13,6 +13,27 @@ const base = {
 };
 
 describe("realization follow-up projection", () => {
+  it("keeps the nine supervision states and their applicable actions", () => {
+    const cases: Array<{ kind: string; action: string | null; input: Parameters<typeof projectRealizationFollowup>[0] }> = [
+      { kind: "launch", action: "stop", input: { ...base, sendRequestedAt: "t" } },
+      { kind: "running", action: "stop", input: { ...base, runId: "run-1" } },
+      { kind: "blocked", action: "stop", input: { ...base, runId: "run-1", observations: [{ kind: "blockage", summary: "blocage constaté" }] } },
+      { kind: "stop_requested", action: null, input: { ...base, runId: "run-1", stopRequestedAt: "t" } },
+      { kind: "confirm", action: "reconcile", input: { ...base, status: "AMBIGUOUS", observationState: "unavailable" } },
+      { kind: "finished_available", action: "report", input: { ...base, status: "COMPLETED", terminalStatus: "finished", sdkAvailability: "received", handoffAvailability: "accessible", productionsAvailability: "publication_observed", currentAccessAuthorized: true } },
+      { kind: "finished_partial", action: "refresh", input: { ...base, status: "COMPLETED", terminalStatus: "finished", sdkAvailability: "received" } },
+      { kind: "stopped", action: "refresh", input: { ...base, stopObservedAt: "t2", terminalStatus: "cancelled" } },
+      { kind: "failed", action: "refresh", input: { ...base, status: "FAILED", terminalStatus: "error" } },
+    ];
+    for (const item of cases) {
+      const view = projectRealizationFollowup(item.input);
+      expect(view.kind).toBe(item.kind);
+      expect(view.action).toBe(item.action);
+    }
+    expect(projectRealizationFollowup(cases[3].input).headline).toBe("Arrêt demandé");
+    expect(projectRealizationFollowup(cases[5].input).description).toContain("conformité reste à qualifier");
+  });
+
   it("keeps transmission distinct from observed handling", () => {
     expect(projectRealizationFollowup({ ...base, sendRequestedAt: "2026-11-30T17:00:00Z" }).kind).toBe("launch");
     expect(projectRealizationFollowup({ ...base, runId: "run-1", ackReceivedAt: "2026-11-30T17:01:00Z" }).kind).toBe("running");
@@ -73,12 +94,14 @@ describe("realization follow-up projection", () => {
     });
     expect(events[0]?.summary.startsWith("Fin du run")).toBe(true);
     expect(events.at(-1)?.summary).toBe("Ancien refus");
-    expect(mandateRestrictionLine(["LIVE_SDK", "DISPATCH_ACCEPTED_WITHOUT_WAIT", "Publication bornée"])).toBe("Publication bornée");
-    expect(mandateRestrictionLine(["LIVE_SDK"])).toBe("Aucune restriction de mandat distincte des diagnostics opérationnels.");
-    expect(isOperationalDiagnostic("OBSERVE_NO_API_KEY — rester DISPATCHED")).toBe(true);
-    expect(isOperationalDiagnostic("MODEL_composer-2.5")).toBe(true);
-    expect(isOperationalDiagnostic("WAIT_FAILED:Cannot wait on a detached running run")).toBe(true);
-    expect(mandateRestrictionLine(["LIVE_SDK", "MODEL_composer-2.5", "WAIT_FAILED:Cannot wait on a detached running run", "LAST_STATUS_running"])).toBe("Aucune restriction de mandat distincte des diagnostics opérationnels.");
+    expect(mandateRestrictionsFromContract({
+      stopConditions: ["Aucune publication au-delà du dépôt autorisé"],
+      reversibilityLimits: ["LIVE_SDK"],
+    })).toEqual(["Aucune publication au-delà du dépôt autorisé", "LIVE_SDK"]);
+    expect(mandateRestrictionLine(mandateRestrictionsFromContract({ stopConditions: ["Aucune publication au-delà du dépôt autorisé"] }))).toBe("Aucune publication au-delà du dépôt autorisé");
+    expect(mandateRestrictionLine([])).toBe("Aucune restriction de mandat distincte des diagnostics opérationnels.");
+    expect(followupCollects("running")).toBe(false);
+    expect(followupCollects("finished_partial")).toBe(true);
     const led = projectFollowupEvents({
       status: "COMPLETED",
       terminalStatus: "finished",

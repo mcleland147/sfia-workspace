@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-12-01-ML5-REALIZATION-JOURNEY
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — parcours de réalisation du lot 2
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `cc9cc9205338a26d98ce76115986834043a0cb08`
+- **commit**: `fix(next): complete realization followup experience` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031`. Aucune migration. SDK 1.4.2 inchangé.
+- **runtime**: qualification isolée sur `127.0.0.1:3110`, build `.next-e2e`, base fermée, mode scripté. DEV actualisé ensuite sur `127.0.0.1:3100`. RECETTE inchangée.
+- **scope**: une surface de suivi pour les neuf états, restrictions de mandat lues sur le contrat, diagnostics d'observation conservés dans la trace, accès Suivi depuis le registre, rapport en lecture seule. 12.17 conservée.
+- **reserves**: revue visuelle Morris ouverte. CR-C5-05 ouverte. Lot 2 non clos. ux004 hors surface. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-01-ML5-REALIZATION-FOLLOWUP
 
 - **date_local**: 2026-12-01 (Europe/Paris)

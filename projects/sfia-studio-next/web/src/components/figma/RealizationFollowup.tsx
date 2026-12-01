@@ -2,8 +2,10 @@
 
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import {
+  followupCollects,
   formatFollowupTime,
   mandateRestrictionLine,
+  operationalDiagnosticsOf,
   projectFollowupEvents,
   projectRealizationFollowup,
   realizationDuration,
@@ -109,7 +111,10 @@ export function RealizationFollowup(props: Props) {
     : null;
   const attemptRef = shortRef(props.technical.attemptId, "1");
   const contractRef = shortRef(props.contractKey, "contrat");
-  const limitLine = mandateRestrictionLine(props.source.limits);
+  const limitLine = mandateRestrictionLine(props.source.mandateRestrictions);
+  const diagnostics = operationalDiagnosticsOf(props.source);
+  const handoffItem = props.restitutions.find((item) => item.key === "handoff");
+  const productionItem = props.restitutions.find((item) => item.key === "productions");
   const sameRepository = props.authorizedRepository && props.repository && props.authorizedRepository === props.repository;
   const repositoryLine = sameRepository
     ? props.repository
@@ -175,8 +180,8 @@ export function RealizationFollowup(props: Props) {
                 <summary>Texte original brut</summary>
                 <pre className="fig-followup-raw">{props.reportText ?? ""}</pre>
               </details>
-              <button type="button" className="fig-followup-quiet" onClick={() => props.onPanel("handoff")}>Ouvrir le Review Handoff Git</button>
-              <button type="button" className="fig-followup-quiet" onClick={() => props.onPanel("productions")}>Consulter les productions</button>
+              <button type="button" className="fig-followup-quiet" disabled={!handoffItem?.consultable} onClick={() => props.onPanel("handoff")}>Ouvrir le Review Handoff Git</button>
+              <button type="button" className="fig-followup-quiet" disabled={!productionItem?.consultable} onClick={() => props.onPanel("productions")}>Consulter les productions</button>
               <button type="button" className="fig-followup-button" data-testid="followup-report-back" onClick={() => props.onPanel("activity")}>Retour à la tentative</button>
             </div>
           ) : null}
@@ -275,7 +280,8 @@ export function RealizationFollowup(props: Props) {
                     <div><dt>Empreinte du rapport</dt><dd><code>{props.technical.fingerprint ?? "non établie"}</code></dd></div>
                     <div><dt>Commit du handoff</dt><dd><code>{props.handoffSha ?? "non établi"}</code></dd></div>
                     <div><dt>Référence du contrat</dt><dd><code>{props.contractKey}</code></dd></div>
-                    <div><dt>Limites</dt><dd>{props.source.limits?.join(" · ") || "non établies"}</dd></div>
+                    <div><dt>Restrictions de mandat</dt><dd>{limitLine}</dd></div>
+                    <div><dt>Diagnostics opérationnels</dt><dd>{diagnostics.join(" · ") || "aucun"}</dd></div>
                     <div><dt>Réserves</dt><dd>{view.reserves.join(" · ") || "aucune réserve enregistrée"}</dd></div>
                   </dl>
                 </details>
@@ -296,7 +302,9 @@ export function RealizationFollowup(props: Props) {
                 ) : null}
               </div>
               <div className="fig-followup-actions fig-followup-actions-secondary">
-                <button type="button" className="fig-followup-button" data-testid="followup-action-refresh" disabled={props.busy} onClick={() => props.onAction("refresh")}>Actualiser la collecte</button>
+                {followupCollects(view.kind) ? (
+                  <button type="button" className="fig-followup-button" data-testid="followup-action-refresh" disabled={props.busy} onClick={() => props.onAction("refresh")}>Actualiser la collecte</button>
+                ) : null}
                 <button type="button" className="fig-followup-button" data-testid="followup-results" onClick={props.onResults}>Voir les résultats</button>
               </div>
               <p className="fig-followup-observed">{view.reminder}</p>

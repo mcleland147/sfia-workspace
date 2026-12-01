@@ -7175,6 +7175,7 @@
 .fig-tree-row-contract { min-height: 52px; }
 .fig-tree-row-version,
 .fig-tree-row-attempt { min-height: 34px; align-items: center; }
+.fig-tree-attempt-aside { display: flex; align-items: center; gap: 10px; }
 .fig-tree-row-attempt { min-height: 29px; }
 .fig-tree-row.is-context,
 .fig-tree-row.is-selected { background: #242c4b; }

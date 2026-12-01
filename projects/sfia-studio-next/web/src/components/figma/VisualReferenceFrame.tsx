@@ -8,7 +8,7 @@ import { projectRealizationFollowup, type FollowupAction } from "./realization-f
 import {
   finishedReferenceIdentity,
   finishedReferenceRestitutions,
-  finishedReferenceSource,
+  referenceSource,
 } from "./visual-reference-fixtures";
 
 /**
@@ -16,7 +16,12 @@ import {
  * Callbacks record nothing and call nothing.
  */
 export function VisualReferenceFrame() {
-  const source = finishedReferenceSource();
+  const [state, setState] = useState("finished_available");
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("state");
+    if (requested) setState(requested);
+  }, []);
+  const source = referenceSource(state);
   const view = projectRealizationFollowup(source);
   const identity = finishedReferenceIdentity;
   const { setInfo } = useProjectSpace();
@@ -63,7 +68,7 @@ export function VisualReferenceFrame() {
         source={source}
         observations={source.observations ?? []}
         restitutions={finishedReferenceRestitutions()}
-        reportText={null}
+        reportText={"# Rapport original\n\nTexte illustratif du harness. Le rapport produit reste le texte reçu du SDK, en lecture seule."}
         reportReceivedAt={null}
         reportFingerprint={null}
         handoffText={null}

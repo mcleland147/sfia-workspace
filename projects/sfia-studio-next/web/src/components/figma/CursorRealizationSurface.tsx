@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ContractViewer, type ContractViewerModel } from "./ContractViewer";
 import { RealizationFollowup } from "./RealizationFollowup";
-import { projectRealizationFollowup, terminalBound, type FollowupAction } from "./realization-followup";
+import { mandateRestrictionsFromContract, projectRealizationFollowup, terminalBound, type FollowupAction } from "./realization-followup";
 import type { FollowupProduction } from "./RealizationFollowup";
 import { D6ConfirmLaunch } from "./D6ConfirmLaunch";
 import {
@@ -992,6 +992,8 @@ export function CursorRealizationSurface(props: {
             stopObservedAt: followedAttempt.live.stopObservedAt,
             terminalStatus: followedAttempt.live.terminalStatus,
             observationState: followedAttempt.live.observationState,
+            operationalDiagnostics: followedAttempt.live.limits,
+            mandateRestrictions: mandateRestrictionsFromContract(contract?.body),
             limits: followedAttempt.live.limits,
             observations,
             preEffectResume: preEffectResumeOpen(followedAttempt),
@@ -1497,37 +1499,59 @@ export function CursorRealizationSurface(props: {
                                             {historical ? " · historique" : " · actuelle"}
                                           </span>
                                         </button>
-                                        <span className="fig-tree-status">{contractStatusLabel(c.status)}</span>
+                                        <span className="fig-tree-status" title="Statut de la version du contrat, distinct des tentatives">{contractStatusLabel(c.status)}</span>
                                       </div>
                                       {linked.length > 0 && attemptsOpen ? (
                                         <ul className="fig-tree-branch">
                                           {linked.map((attempt) => (
                                             <li key={attempt.attemptId} className="fig-tree-item">
-                                              <button
-                                                type="button"
+                                              <div
                                                 className={
                                                   selectedAttempt?.attemptId === attempt.attemptId
                                                     ? "fig-tree-row fig-tree-row-attempt is-selected"
                                                     : "fig-tree-row fig-tree-row-attempt"
                                                 }
-                                                data-testid={`attempt-row-${attempt.attemptId}`}
                                                 data-attempt-tone={attemptTone(attempt.status)}
-                                                onClick={() => {
-                                                  setSelectedAttempt(attempt);
-                                                  setSelectedContract(c);
-                                                  setInspection(false);
-                                                }}
                                               >
                                                 <span className={`fig-tree-bullet ${tone(attempt.status)}`} aria-hidden="true">•</span>
-                                                <span className="fig-tree-title">
-                                                  {attempt.plan.effectProviderMode === "SCRIPTED"
-                                                    ? "Qualification"
-                                                    : "Réalisation"}
+                                                <button
+                                                  type="button"
+                                                  className="fig-tree-select"
+                                                  data-testid={`attempt-row-${attempt.attemptId}`}
+                                                  onClick={() => {
+                                                    setSelectedAttempt(attempt);
+                                                    setSelectedContract(c);
+                                                    setInspection(false);
+                                                  }}
+                                                >
+                                                  <span className="fig-tree-title">
+                                                    {attempt.plan.effectProviderMode === "SCRIPTED"
+                                                      ? "Qualification"
+                                                      : "Réalisation"}
+                                                  </span>
+                                                </button>
+                                                <span className="fig-tree-attempt-aside">
+                                                  <span className={`fig-tree-status ${tone(attempt.status)}`} title="Statut de la tentative">
+                                                    {attemptStatusLabel(attempt.status)}
+                                                  </span>
+                                                  <button
+                                                    type="button"
+                                                    className="fig-followup-quiet"
+                                                    data-testid={`attempt-follow-${attempt.attemptId}`}
+                                                    onClick={() => {
+                                                      dismissedFollowupRef.current = null;
+                                                      setSelectedAttempt(attempt);
+                                                      setSelectedContract(c);
+                                                      setInspection(false);
+                                                      setFollowedAttemptId(attempt.attemptId);
+                                                      setFollowPanel("activity");
+                                                      onFollowupNavigation?.(attempt.attemptId, true);
+                                                    }}
+                                                  >
+                                                    Suivi
+                                                  </button>
                                                 </span>
-                                                <span className={`fig-tree-status ${tone(attempt.status)}`}>
-                                                  {attemptStatusLabel(attempt.status)}
-                                                </span>
-                                              </button>
+                                              </div>
                                             </li>
                                           ))}
                                         </ul>
