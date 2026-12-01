@@ -1,1118 +1,985 @@
-# Review Pack FULL — LOT 3 / C1 — consolidation du dossier de réalisation
+# Review Pack FULL — LOT 3 / C2 — qualification et analyse cognitive
 
-Date: 2026-12-01, Europe/Paris.
-Cycle: 8 — Delivery / implémentation. Profil: Critical. Typologie: EVOL.
-Macro-lot: R5 / ML5 / Livraison 2 / Lot 3 / Cycle 1.
-Delivery: DELIV-2026-12-01-ML5-L3-C1-REALIZATION-DOSSIER.
-Classe: NO RELEASE. Version technique: 0.0.0-dev. Schéma: 031. Aucune migration.
+Date: 2026-12-01 15:53 Europe/Paris.
+Cycle: 8 Delivery / implémentation. Profil: Critical. EVOL.
+Delivery: DELIV-2026-12-01-ML5-L3-C2-QUALIFICATION-ANALYSIS.
+Classe: NO RELEASE. Version 0.0.0-dev. Schéma 031. Aucune migration.
 
 ## Git Truth
 
-Dépôt: mcleland147/sfia-workspace.
-Worktree: /Users/morris/Projects/sfia-wt-next-ml5-20261123.
-Branche: sfia/next-ml5-integrated-delivery-20261123.
-HEAD initial: 519a9bfcb39ebf90cdb4d55b6bd9446da1485957.
-HEAD final: cc8a429b04c8934249a7bb979bad9890f16f0ad2.
-Parents, du plus récent: fcbfd9aba271a961802f8f38a0ef1e155283cff8, 89e3efe19c23cef412d84f200de3de4737fcc6d2, 519a9bfcb39ebf90cdb4d55b6bd9446da1485957.
-Tree: 779a35a622ce7b847bb7386b7d747d4ffae0e73f.
-Arbre web: 70adf440fc2ee8da2d95df6c5137963e7514076c.
-origin/main: 997897fd7cf914771e7d08e8030dc7123fab7d25. Base commune inchangée.
-Branche documentaire consultée en lecture seule, non mergée: 5bedc99a1fbdc9ed4af04ce377686ad4dd12bf92.
-Publication: fast-forward, trois commits, aucun force-push, aucune PR, aucun merge.
-Diff publié SHA-256: cdf37544725538e292982408ee4dc3ec1356b831a0cce1c3a0400a8fdc0427c7.
-URL du commit: https://github.com/mcleland147/sfia-workspace/commit/cc8a429b04c8934249a7bb979bad9890f16f0ad2
-URL de l'arbre: https://github.com/mcleland147/sfia-workspace/tree/cc8a429b04c8934249a7bb979bad9890f16f0ad2
-URL du diff: https://github.com/mcleland147/sfia-workspace/compare/519a9bfcb39ebf90cdb4d55b6bd9446da1485957...cc8a429b04c8934249a7bb979bad9890f16f0ad2
+Dépôt mcleland147/sfia-workspace.
+Worktree /Users/morris/Projects/sfia-wt-next-ml5-20261123.
+Branche sfia/next-ml5-integrated-delivery-20261123.
+HEAD initial cc8a429b04c8934249a7bb979bad9890f16f0ad2.
+HEAD final d0ccb66e7ca782538b5bbba9e650bf71b9cd85f4.
+Parent 60c6da8a7faa8c481ce1955402ef440b1015f225.
+Tree f1bf884ab42e5b62484b608d84130330e1d8aac5.
+Arbre web a6b5a68f713126fd32e590af0ed038b48403353c.
+origin/main 997897fd7cf914771e7d08e8030dc7123fab7d25.
+Branche documentaire lue, non mergée: 5bedc99a1fbdc9ed4af04ce377686ad4dd12bf92.
+Diff publié SHA-256 45ebfb3faac664a3b62f75fec358e4d80cf8272356e435f1dc5657f2a0783cba.
+Commit https://github.com/mcleland147/sfia-workspace/commit/d0ccb66e7ca782538b5bbba9e650bf71b9cd85f4
+Arbre https://github.com/mcleland147/sfia-workspace/tree/d0ccb66e7ca782538b5bbba9e650bf71b9cd85f4
+Diff https://github.com/mcleland147/sfia-workspace/compare/cc8a429b04c8934249a7bb979bad9890f16f0ad2...d0ccb66e7ca782538b5bbba9e650bf71b9cd85f4
 
-Index produit propre. Non suivis historiques exclus: .tmp-sfia-review/, projects/construction/, projects/sfia-studio-next/web/.tmp-sfia-review/.
+Index produit propre. Non suivis historiques exclus.
 
-## Runtime DEV
+## Sources réellement lues
 
-URL: http://127.0.0.1:3100
-SHA servi: cc8a429b04c8934249a7bb979bad9890f16f0ad2
-Build: SnUrGdSh18XXn7xz1e5bs
-Lane: DEV. cursor=LIVE. github=REAL.
-PostgreSQL DEV: 127.0.0.1:5433, schéma 031.
-RECETTE: http://127.0.0.1:3200, PID 68594, non modifiée.
-Build précédent conservé: /Users/morris/Projects/sfia-dev-runtime-rollback-Uh1xxEcDJs0Nl0-XCJodB
-Retour plus ancien: /Users/morris/Projects/sfia-dev-runtime-rollback-unUn6lgkB
-Démarrage: les reprises automatiques n'envoient pas de dispatch en mode LIVE. Les deux tentatives AMBIGUOUS sont SCRIPTED et seulement observées. La tentative AUTHORIZED est LIVE et ignorée par la reprise scriptée. Aucun nouveau dispatch, aucune analyse Nora, aucune écriture du dépôt Chantiers360.
+- Conception v0.19, blob 1896938ba4fa64d7330f558983f8d39e167805c6, sections 5.21, 6.1 à 6.8, 7.1 à 7.7, 9.2.3, 9.3 et le début du §10. Conséquence: quatre onglets, faits Studio distincts de l'avis Nora, pas de second moteur, pas de migration, qualification sans faux PASS, continuité C3 non implémentée.
+- Suivi, blob 516d1bb24af85b27993079dedaa70d36dea1adb2, §7.13 et §8.1. Conséquence: les cinq cycles restent séquentiels et les réserves du lot 2 restent ouvertes.
+- Code propriétaire au SHA d'entrée: realization-dossier, qualification route, getRealizationHandoff, qualifyCursorRealization, reprise autonome.
+- Non relues dans ce cycle: template v2.6 intégral, SEF, doctrine 30/33/34/35/37, registre des 99 exigences. Elles ne sont pas déclarées lues.
 
-## Contrat du dossier
+## Runtime
 
-Pas de nouvelle table. Le dossier est une projection de la tentative, des trois restitutions et, s'il existe, du manifeste déjà stocké.
+URL http://127.0.0.1:3100
+SHA servi d0ccb66e7ca782538b5bbba9e650bf71b9cd85f4
+Build eH26wTKm8Z_6l8OLpJvsj
+Lane DEV, Cursor LIVE, GitHub REAL, schéma 031.
+Démarrage: SFIA_BOOT_DEFER_NORA=0 et SFIA_AUTONOMOUS_NORA_AVIS=0, clé fournisseur Nora non chargée dans le processus. Aucune analyse différée au boot.
+RECETTE http://127.0.0.1:3200 PID 68594 inchangée.
+Rollback du build précédent: /Users/morris/Projects/sfia-dev-runtime-rollback-SnUrGdSh18XXn7xz1e5bs
 
-Disponibilité:
-- none: tentative non établie, y compris PREPARED, AUTHORIZED, AMBIGUOUS sans terminal.
-- forming: collecte ou qualification en cours, sans terminal établi.
-- partial: tentative COMPLETED ou FAILED, ou terminal finished, error ou cancelled, sans les trois restitutions tenues.
-- available: terminal établi et les trois restitutions tenues.
+## Corrections C1
 
-Une qualification D8 absente reste absente. L'analyse Nora absente reste non produite. Un tableau dont la source n'est pas connue est "unknown", pas un zéro.
+CR-C1-01. Le SHA de travail vient de la restitution de production, pas seulement de l'ancien manifeste. Les fichiers déclarés et observés restent séparés. Preuve: GET Chantiers360 workSha 3580257288630c6a29378753efd4d0f1dc1f8388 et handoffSha 7b1f2281352bad34eb195054d9a6fd5c88e7d929. Statut corrigé pour ces références. Limite: la comparaison Git reste bornée.
 
-## Consultation observée
+CR-C1-02. Le GET et le POST passent par getCursorAttempt et getRealizationHandoff. Le manifeste et le rapport ne sont projetés que si l'accès courant est authorized. Statut corrigé sur le chemin de qualification. Limite: la révocation réelle pendant un parcours complet reste différée.
 
-Projet proj_31db2993-dbff-47fb-9f8e-0dc02ac64035.
-Tentative efx_33074063-69f2-4a12-bbbe-f31074948a46.
-GET qualification: status MISSING, qualification null.
-Dossier: availability available, qualificationState pending, noraAnalysis not_produced, filesCreatedState unknown.
-Rapport SDK: empreinte 261571ec9439590f22d4e35558ef660033cae5dcc099ffa99d435063aa0f508c.
-Handoff: 7b1f2281352bad34eb195054d9a6fd5c88e7d929.
-Productions: publication_observed, comparaison bornée.
+CR-C1-03. format_incomplete, un identifiant de handoff seul et une référence seulement reçue ne rendent pas une restitution exploitable. Le dossier peut rester partiel. Preuve unitaire. Statut corrigé.
 
-Surface Résultats et preuves, lecture seule:
-- compteur: 1 dossier de réalisation;
-- une seule carte, la réalisation terminée;
-- ouverture: qualification en attente, analyse finale non produite;
-- créés et modifiés: non établi;
-- handoff affiché: 7b1f2281352bad34eb195054d9a6fd5c88e7d929;
-- quatre onglets conservés.
-La capture d'écran est locale et n'est pas publiée. Elle ne constitue pas une pièce accessible à ChatGPT.
+CR-C1-04. Le dossier expose contrat, version 1, empreinte ec8eb2dc5ad7966dfae66dce4537d482d80289028b879ccd576a70309d389ec0 et intervention riv_d2655efd-2aec-487b-9afe-649fb96355b9. L'attachement Nora après requalification ne s'écrit que si updatedAt est encore celui du snapshot. Statut corrigé pour l'identité et le refus d'attachement obsolète.
 
-Le SHA de travail du manifeste n'est pas renseigné dans l'objet git du manifeste lu. La carte affiche donc "non établi" pour ce SHA. Le commit du handoff est, lui, affiché.
+CR-C1-05. Les sections v0.19 citées ont été lues avant les modifications de ce cycle. Statut corrigé pour ces sections.
+
+## Qualification et Nora
+
+qualifyCursorRealization refuse la conformité lorsqu'une contradiction déclaré/observé est fournie. Un critère n'est pas satisfait par la seule présence du texte. Nora reçoit les faits Studio dans le prompt et ne doit pas les régénérer. Une réponse de fixture est marquée ANALYSE DE SUBSTITUTION, pas un avis LIVE. Une synthèse déterministe reste attribuée à Studio. Aucune qualification n'a été écrite sur le dossier historique Chantiers360: le GET reste MISSING, qualification en attente, analyse non produite.
+
+Le chemin HTTP cognitif de substitution n'a pas été exécuté dans ce cycle. La pertinence LIVE n'est pas prouvée.
 
 ## Tests
 
-Commande: npx vitest run tests/unit/realization-dossier.test.ts tests/unit/realization-presentation.test.ts tests/unit/realization-followup.test.ts
-Résultat: 3 fichiers, 27 tests, 27 PASS, 0 FAIL, 0 SKIPPED.
-Niveau: DETERMINISTIC PROVEN sur le prédicat et la non-régression des présentations rejouées.
-TypeScript: 16 diagnostics historiques, aucun dans les fichiers de ce cycle.
-Build Next.js 15.5.29: compilé. Les avertissements lint du build sont historiques, dont restitutionAccessLabel inutilisé déjà présent.
-CI: CI NOT RUN — BY MANDATE.
+npx vitest run tests/unit/realization-dossier.test.ts tests/unit/ml5-cursor-qualify.test.ts tests/unit/realization-presentation.test.ts tests/unit/realization-followup.test.ts tests/unit/ml5-nora-contract-bridge.test.ts
+5 fichiers, 42 PASS, 0 FAIL.
+npx vitest run tests/integration/ml5-qualification-requalify.pg.test.ts
+1 PASS.
+TypeScript: 16 diagnostics historiques, aucun nouveau après correction du type de consultation.
+Build Next.js compilé.
+CI NOT RUN — BY MANDATE.
 
 ## Preuves différées
 
-| ID | Capacité | Résultat attendu | Preuve obtenue | Preuve restante | Motif | Impact C2 | Cible | Responsable | Clôture |
-|---|---|---|---|---|---|---|---|---|---|
-| C1-F | Inventaires contradictoires | Déclaré et observé restent distincts | Prédicat empty/unknown | Parcours métier complet | Mieux qualifié avec les pièces réelles du Pilote | Aucun: le contrat distingue déjà les états | RECETTE | Morris | NOT RUN — DEFERRED TO RECETTE |
-| C1-G | Révocation et confinement | Aucun accès hors propriétaire | GET filtré par pilote, projet et tentative | Révocation réelle pendant consultation | Interaction réelle | Aucun si le lecteur existant reste le seul accès | RECETTE | Morris | NOT RUN — DEFERRED TO RECETTE |
-| C1-H | Concurrence de collecte | Claim obsolète refusé | Mécanisme de lot 2 non modifié | Deux collectes simultanées rejouées | Le cycle ne modifie pas le claim | Aucun: C2 ne dépend pas d'un nouveau claim | C2 si le claim est touché, sinon non requis | Cursor | NOT RUN — mécanisme existant non rejoué |
-| C1-J visuel | F2 | Finition graphique | Consultation fonctionnelle DEV | Qualification visuelle globale | Réservée au cycle 4 | Aucun pour le contrat de données | C4 | Morris | NOT RUN — DEFERRED TO C4 |
+| ID | Attendu | Obtenu | Restant | Motif | Impact C3 | Cible | Clôture |
+|---|---|---|---|---|---|---|---|
+| C2-I LIVE | Avis Nora sur pièces réelles | Chemin et garde de snapshot | Appel cognitif réel | GO LIVE non donné | C3 ne doit pas traiter un avis comme prouvé | RECETTE | NOT RUN — DEFERRED TO RECETTE |
+| C2-C révocation parcours | Contenu retiré après révocation réelle | Lecteur canonique sur GET/POST | Parcours utilisateur complet | Mieux qualifié avec le fournisseur | Le lecteur existe | RECETTE | NOT RUN — DEFERRED TO RECETTE |
+| C2-L course réelle | Deux requalifications simultanées | Garde updatedAt | Deux sessions concurrentes | Le sleep n'est pas une preuve | La garde est dans le code | C5 ou RECETTE | NOT RUN — DEFERRED TO RECETTE |
+| F2 | Finition graphique | Consultation fonctionnelle | Cycle 4 | Réservé | Aucun sur le contrat | C4 | NOT RUN — DEFERRED TO C4 |
 
-## Réserves
+## Contrat C3
 
-- Qualification D8 et analyse Nora non implémentées, volontairement.
-- Pipeline historique PARTIAL conservé.
-- Comparaison Git bornée.
-- Format SDK normalisé historique.
-- ux004 hors surface.
-- Dette TypeScript: 16 diagnostics.
-- CI non exécutée.
-- Le SHA de travail n'est pas recopié sur la carte lorsque le manifeste ne le porte pas.
-- Aucune campagne LIVE nouvelle.
+Le consommateur peut résoudre, côté serveur, la tentative, le contrat, sa version, son empreinte, l'intervention, le SHA de travail, le SHA de handoff et l'état d'analyse. C3 n'est pas implémenté. Aucune capitalisation, aucun journal, aucune décision.
 
-## Verdict du pack
+## Verdict
 
-REVIEW PACK FULL. Mono-cycle: oui. Réinitialisé: oui. Stub: non. Créations complètes: oui. Diff utile: oui. Synthesis only: non.
+LOT 3 / C2 — READY WITH DOCUMENTED RESERVES
 
-LOT 3 / C1 — READY WITH DOCUMENTED RESERVES
+REVIEW PACK FULL. Mono-cycle: oui. Réinitialisé: oui. Créations nouvelles: non, les modules existants sont étendus. Diff utile: oui. Synthesis only: non.
 
-## Fichier créé — realization-dossier.ts
-
-```ts
-type DossierLive = {
-  terminalStatus?: string | null;
-  restitutionPipelineStatus?: string | null;
-  restitutionHandoffId?: string | null;
-  sdkOriginalReport?: { contentFingerprint?: string | null } | null;
-  tripleRestitution?: {
-    sdk?: { availability?: string | null; contentFingerprint?: string | null } | null;
-    handoff?: { availability?: string | null; commitSha?: string | null } | null;
-    productions?: { availability?: string | null; bounded?: boolean | null } | null;
-    productionRefs?: Array<{ availability?: string | null }> | null;
-  } | null;
-  providerInvokedAt?: string | null;
-};
-
-/** Consultable realization dossier. Distinct from a D8 qualification and from Nora's avis. */
-export type RealizationDossierAvailability = "none" | "forming" | "partial" | "available";
-
-export type FactState = "listed" | "empty" | "unknown" | "not_applicable";
-
-export type FactList<T> = {
-  state: FactState;
-  items: T[];
-};
-
-export type RealizationDossier = {
-  attemptId: string;
-  availability: RealizationDossierAvailability;
-  contractId: string | null;
-  contractVersion: number | null;
-  contractFingerprint: string | null;
-  interventionId: string | null;
-  terminalStatus: string | null;
-  pipelineStatus: string | null;
-  qualification: "present" | "pending";
-  noraAnalysis: "present" | "not_produced";
-  restitutions: {
-    sdk: { availability: string; fingerprint: string | null };
-    handoff: { availability: string; commitSha: string | null };
-    productions: { availability: string; bounded: boolean };
-  };
-  filesCreated: FactList<string>;
-  filesModified: FactList<string>;
-  filesDeleted: FactList<string>;
-  filesMoved: FactList<string>;
-  testsDeclared: FactList<string>;
-  testsCaptured: FactList<string>;
-  gaps: FactList<string>;
-  limits: string[];
-};
-
-const HELD = new Set(["received", "accessible", "publication_observed", "format_incomplete"]);
-const ESTABLISHED_TERMINAL = new Set(["finished", "error", "cancelled"]);
-
-function factList<T>(value: T[] | null | undefined, known: boolean): FactList<T> {
-  if (!known || value == null) return { state: "unknown", items: [] };
-  if (value.length === 0) return { state: "empty", items: [] };
-  return { state: "listed", items: value };
-}
-
-function held(availability: string | null | undefined): boolean {
-  return HELD.has(availability ?? "");
-}
-
-export function assessRealizationDossier(input: {
-  attemptId: string;
-  status: string;
-  contractId?: string | null;
-  contractVersion?: number | null;
-  contractFingerprint?: string | null;
-  interventionId?: string | null;
-  qualificationPresent?: boolean;
-  noraAnalysisPresent?: boolean;
-  manifest?: {
-    filesCreated?: string[];
-    filesModified?: string[];
-    filesDeleted?: string[];
-    filesMoved?: Array<string | { from: string; to: string }>;
-    testsDeclared?: string[];
-    testsCaptured?: string[];
-    gaps?: string[];
-  } | null;
-  live: DossierLive;
-}): RealizationDossier {
-  const triple = input.live.tripleRestitution ?? null;
-  const terminal = input.live.terminalStatus ?? null;
-  const established =
-    ESTABLISHED_TERMINAL.has(terminal ?? "") ||
-    input.status === "COMPLETED" ||
-    input.status === "FAILED";
-  const sdkHeld =
-    held(triple?.sdk?.availability) || Boolean(input.live.sdkOriginalReport?.contentFingerprint);
-  const handoffHeld = held(triple?.handoff?.availability) || Boolean(input.live.restitutionHandoffId);
-  const productionsHeld =
-    held(triple?.productions?.availability) ||
-    (triple?.productionRefs ?? []).some((item) => held(item.availability));
-  const heldCount = [sdkHeld, handoffHeld, productionsHeld].filter(Boolean).length;
-  const forming =
-    !established &&
-    (input.live.restitutionPipelineStatus === "COLLECTING" ||
-      input.live.restitutionPipelineStatus === "QUALIFYING");
-  let availability: RealizationDossierAvailability = "none";
-  if (forming) availability = "forming";
-  else if (established && heldCount === 3) availability = "available";
-  else if (established) availability = "partial";
-  const knownManifest = input.manifest != null;
-  return {
-    attemptId: input.attemptId,
-    availability,
-    contractId: input.contractId ?? null,
-    contractVersion: input.contractVersion ?? null,
-    contractFingerprint: input.contractFingerprint ?? null,
-    interventionId: input.interventionId ?? null,
-    terminalStatus: terminal,
-    pipelineStatus: input.live.restitutionPipelineStatus ?? null,
-    qualification: input.qualificationPresent ? "present" : "pending",
-    noraAnalysis: input.noraAnalysisPresent ? "present" : "not_produced",
-    restitutions: {
-      sdk: {
-        availability: triple?.sdk?.availability ?? (sdkHeld ? "received" : "not_received"),
-        fingerprint: input.live.sdkOriginalReport?.contentFingerprint ?? triple?.sdk?.contentFingerprint ?? null,
-      },
-      handoff: {
-        availability: triple?.handoff?.availability ?? (handoffHeld ? "received" : "not_received"),
-        commitSha: triple?.handoff?.commitSha ?? null,
-      },
-      productions: {
-        availability: triple?.productions?.availability ?? (productionsHeld ? "accessible" : "not_observed"),
-        bounded: triple?.productions?.bounded === true,
-      },
-    },
-    filesCreated: factList(input.manifest?.filesCreated, knownManifest),
-    filesModified: factList(input.manifest?.filesModified, knownManifest),
-    filesDeleted: factList(input.manifest?.filesDeleted, knownManifest),
-    filesMoved: factList(
-      input.manifest?.filesMoved?.map((item) =>
-        typeof item === "string" ? item : `${item.from} → ${item.to}`,
-      ),
-      knownManifest,
-    ),
-    testsDeclared: factList(input.manifest?.testsDeclared, knownManifest),
-    testsCaptured: factList(input.manifest?.testsCaptured, knownManifest),
-    gaps: factList(input.manifest?.gaps, knownManifest),
-    limits: [
-      "QUALIFICATION_D8_NOT_THIS_CYCLE",
-      "NORA_ANALYSIS_NOT_THIS_CYCLE",
-      ...(triple?.productions?.bounded ? ["GIT_COMPARISON_BOUNDED"] : []),
-    ],
-  };
-}
-
-export function dossierIsListed(availability: RealizationDossierAvailability): boolean {
-  return availability !== "none";
-}
-```
-
-## Fichier créé — realization-dossier.test.ts
-
-```ts
-import { describe, expect, it } from "vitest";
-import { assessRealizationDossier, dossierIsListed } from "../../src/domains/execution/realization-dossier";
-
-const held = {
-  sdk: { availability: "received" },
-  handoff: { availability: "accessible", commitSha: "abc" },
-  productions: { availability: "accessible", bounded: true },
-};
-
-describe("realization dossier", () => {
-  it("does not invent a dossier for a prepared attempt", () => {
-    const dossier = assessRealizationDossier({
-      attemptId: "efx_prepared",
-      status: "PREPARED",
-      contractId: "tctr_a",
-      live: {},
-    });
-    expect(dossier.availability).toBe("none");
-    expect(dossierIsListed(dossier.availability)).toBe(false);
-    expect(dossier.qualification).toBe("pending");
-    expect(dossier.filesCreated.state).toBe("unknown");
-  });
-
-  it("keeps a partial dossier when the report exists and the handoff does not", () => {
-    const dossier = assessRealizationDossier({
-      attemptId: "efx_partial",
-      status: "COMPLETED",
-      contractId: "tctr_a",
-      contractVersion: 1,
-      live: {
-        terminalStatus: "finished",
-        sdkOriginalReport: { contentFingerprint: "sha" },
-        tripleRestitution: {
-          sdk: { availability: "received", contentFingerprint: "sha" },
-          handoff: { availability: "not_received" },
-          productions: { availability: "inaccessible" },
-        },
-      },
-    });
-    expect(dossier.availability).toBe("partial");
-    expect(dossier.restitutions.sdk.availability).toBe("received");
-    expect(dossier.restitutions.handoff.availability).toBe("not_received");
-    expect(dossier.qualification).toBe("pending");
-    expect(dossier.noraAnalysis).toBe("not_produced");
-  });
-
-  it("lists an available dossier from three held restitutions without a qualification", () => {
-    const dossier = assessRealizationDossier({
-      attemptId: "efx_full",
-      status: "COMPLETED",
-      contractId: "tctr_b",
-      contractVersion: 2,
-      contractFingerprint: "fp",
-      live: { terminalStatus: "finished", tripleRestitution: held },
-      manifest: { filesCreated: ["a.ts"], filesModified: [], testsDeclared: ["vitest"], testsCaptured: [] },
-    });
-    expect(dossier.availability).toBe("available");
-    expect(dossier.filesCreated).toEqual({ state: "listed", items: ["a.ts"] });
-    expect(dossier.filesModified.state).toBe("empty");
-    expect(dossier.testsCaptured.state).toBe("empty");
-    expect(dossier.qualification).toBe("pending");
-  });
-
-  it("does not treat an ambiguous run as a finished or failed dossier", () => {
-    const dossier = assessRealizationDossier({
-      attemptId: "efx_ambiguous",
-      status: "AMBIGUOUS",
-      live: {},
-    });
-    expect(dossier.availability).toBe("none");
-  });
-
-  it("keeps a failed established attempt consultable from the pieces received", () => {
-    const dossier = assessRealizationDossier({
-      attemptId: "efx_failed",
-      status: "FAILED",
-      live: { terminalStatus: "error", tripleRestitution: { sdk: { availability: "received" }, handoff: { availability: "not_received" }, productions: { availability: "not_observed" } } },
-    });
-    expect(dossier.availability).toBe("partial");
-    expect(dossier.terminalStatus).toBe("error");
-  });
-
-  it("does not merge two attempts", () => {
-    const first = assessRealizationDossier({ attemptId: "efx_1", status: "COMPLETED", contractId: "tctr_1", contractVersion: 1, live: { terminalStatus: "finished", tripleRestitution: held } });
-    const second = assessRealizationDossier({ attemptId: "efx_2", status: "COMPLETED", contractId: "tctr_1", contractVersion: 2, live: { terminalStatus: "finished" } });
-    expect(first.attemptId).not.toBe(second.attemptId);
-    expect(first.contractVersion).toBe(1);
-    expect(second.contractVersion).toBe(2);
-    expect(second.availability).toBe("partial");
-  });
-});
-```
-
-## Diff publié 519a9bfc..cc8a429b
+## Diff publié cc8a429b..d0ccb66e
 
 ```diff
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 0b1d6a11..9733b592 100644
+index 9733b592..1956417b 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,3 +1,23 @@
-+## delivery_id: DELIV-2026-12-01-ML5-L3-C1-REALIZATION-DOSSIER
+@@ -1,3 +1,15 @@
++## delivery_id: DELIV-2026-12-01-ML5-L3-C2-QUALIFICATION-ANALYSIS
 +
 +- **date_local**: 2026-12-01 (Europe/Paris)
-+- **lane**: DEV only — cycle 1, consolidation du dossier de réalisation
++- **lane**: DEV only — cycle 2, qualification et analyse cognitive
 +- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
-+- **HEAD_base**: `519a9bfcb39ebf90cdb4d55b6bd9446da1485957`
-+- **commit**: `feat(next): consolidate realization dossier and evidence access`. Le SHA résultant est consigné dans le handoff, pas dans ce journal.
-+- **schema_revision**: inchangé, `031`. Aucune migration. Aucune nouvelle table.
-+- **runtime**: le runtime DEV est actualisé après publication. La corrélation SHA/build figure dans le handoff.
-+- **scope**: projection du dossier sur les restitutions existantes, sans qualification D8 fictive. Liste, compteur et consultation partagent la même disponibilité.
-+- **reserves**: qualification D8 et analyse Nora restent au cycle 2. Comparaison Git bornée. CI non exécutée. NO RELEASE.
++- **HEAD_base**: `cc8a429b04c8934249a7bb979bad9890f16f0ad2`
++- **commit**: `feat(next): qualify realization evidence and contextualize Nora analysis`. Le SHA résultant est consigné dans le handoff.
++- **schema_revision**: inchangé, `031`. Aucune migration.
++- **scope**: corrections CR-C1-01 à CR-C1-04, qualification sur le dossier autorisé, contradiction bloquante, attachement Nora refusé s'il ne correspond plus au snapshot, substitution cognitive distincte d'un avis LIVE.
++- **reserves**: pertinence cognitive LIVE non prouvée. Comparaison Git bornée. CI non exécutée. NO RELEASE.
 +- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
 +
-+## delivery_id: DELIV-2026-12-01-ML5-LOT2-PUBLISHED
-+
-+- **date_local**: 2026-12-01 (Europe/Paris)
-+- **lane**: DEV
-+- **constat**: le candidat `519a9bfcb39ebf90cdb4d55b6bd9446da1485957` a été publié et accepté en DEV avec les réserves documentées du lot 2. Les preuves historiques ci-dessous ne sont pas réécrites.
-+- **classe**: NO RELEASE
-+
- ## delivery_id: DELIV-2026-12-01-ML5-LOT2-AUTHORITY
+ ## delivery_id: DELIV-2026-12-01-ML5-L3-C1-REALIZATION-DOSSIER
 [blank-context]
  - **date_local**: 2026-12-01 (Europe/Paris)
 diff --git a/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md b/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md
-index a64028b2..99c97925 100644
+index 99c97925..9563fd6d 100644
 --- a/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md
 +++ b/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md
 @@ -1,4 +1,8 @@
 [blank-context]
-+## Dossier de réalisation — 1er décembre 2026
++## Qualification et analyse — 1er décembre 2026
 +
-+Le dossier consultable est une projection des restitutions déjà conservées. Une tentative préparée ou seulement autorisée n'apparaît pas comme bilan. Une tentative terminée, arrêtée ou échouée dont l'état est établi reste consultable même si la qualification D8 et l'analyse Nora sont absentes. Un inventaire absent n'est pas affiché comme un zéro constaté. Aucune nouvelle table. Le cycle 2 n'est pas implémenté.
++Le dossier lu par la qualification passe par les lecteurs qui appliquent les droits courants. Une restitution de format incomplet, un simple identifiant de handoff ou une référence reçue ne rendent pas le dossier disponible au sens d'une restitution exploitable. Le SHA de travail observé est repris depuis la restitution de production. Une divergence entre fichiers déclarés et fichiers observés reste visible et empêche un verdict de conformité. Une analyse Nora produite pour un snapshot n'est pas attachée si ce snapshot a déjà été remplacé. Une réponse de substitution n'est pas présentée comme un avis LIVE.
 +
- ## Calque visuel — 1er décembre 2026
+ ## Dossier de réalisation — 1er décembre 2026
 [blank-context]
- Le conteneur d'activité est fixé à 191 px et défile en interne. Les trois restitutions partagent une colonne d'état. Les commandes restent dans une zone distincte. Le vert n'est plus appliqué à tous les états. Le lot 2 n'est pas clos.
+ Le dossier consultable est une projection des restitutions déjà conservées. Une tentative préparée ou seulement autorisée n'apparaît pas comme bilan. Une tentative terminée, arrêtée ou échouée dont l'état est établi reste consultable même si la qualification D8 et l'analyse Nora sont absentes. Un inventaire absent n'est pas affiché comme un zéro constaté. Aucune nouvelle table. Le cycle 2 n'est pas implémenté.
 diff --git a/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/attempts/[attemptId]/qualification/route.ts b/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/attempts/[attemptId]/qualification/route.ts
-index be7f8f82..42a872e5 100644
+index 42a872e5..a5a92d01 100644
 --- a/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/attempts/[attemptId]/qualification/route.ts
 +++ b/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/realization/attempts/[attemptId]/qualification/route.ts
-@@ -19,9 +19,93 @@ import {
-   verifyNewProofRef,
- } from "@/domains/proofs/proof-ref-verify";
- import { listEvidenceCapturesForAttempt } from "@/domains/proofs/evidence-captures";
-+import { assessRealizationDossier } from "@/domains/execution/realization-dossier";
+@@ -1,8 +1,9 @@
+ import { NextResponse } from "next/server";
+ import { and, eq, sql } from "drizzle-orm";
+ import { db } from "@/db/client";
+-import { effectAttempts, realizationHandoffs, realizationQualifications } from "@/db/schema";
++import { effectAttempts, realizationQualifications } from "@/db/schema";
+ import { getCursorAttempt } from "@/domains/execution/cursor-attempt-service";
++import { getRealizationHandoff } from "@/domains/execution/cursor-handoff";
+ import { getTechnicalContract } from "@/domains/execution/technical-contract";
+ import type { HandoffManifest } from "@/domains/execution/handoff-integrity";
+ import {
+@@ -23,39 +24,20 @@ import { assessRealizationDossier } from "@/domains/execution/realization-dossie
  import { requireStudioSession } from "@/domains/identity/session";
  import { newId } from "@/lib/ids";
  import { studioErrorResponse, StudioError } from "@/lib/http-errors";
-+import type { CursorLiveProjection } from "@/domains/execution/types";
-+
-+function assessDossierForRow(
-+  attemptId: string,
-+  row: { status: string; planJson: string; resultJson: string } | undefined,
-+  qualificationPresent: boolean,
-+  noraAnalysisPresent: boolean,
-+  manifest: HandoffManifest | null,
-+) {
-+  let live: CursorLiveProjection = {};
-+  let plan: { contractId?: string; contractVersion?: number; contractFingerprint?: string; interventionId?: string } = {};
-+  try {
-+    live = JSON.parse(row?.resultJson || "{}") as CursorLiveProjection;
-+  } catch {
-+    live = {};
-+  }
-+  try {
-+    plan = JSON.parse(row?.planJson || "{}") as typeof plan;
-+  } catch {
-+    plan = {};
-+  }
-+  return assessRealizationDossier({
-+    attemptId,
-+    status: row?.status ?? "UNKNOWN",
-+    contractId: plan.contractId ?? null,
-+    contractVersion: plan.contractVersion ?? null,
-+    contractFingerprint: plan.contractFingerprint ?? null,
-+    interventionId: plan.interventionId ?? null,
-+    qualificationPresent,
-+    noraAnalysisPresent,
-+    manifest,
-+    live,
-+  });
-+}
-+
-+function consultationDossier(input: {
-+  attemptId: string;
-+  assessed: ReturnType<typeof assessDossierForRow>;
-+  handoff: { id: string; status: string; integrityHash: string | null } | undefined;
-+  manifest: HandoffManifest | null;
-+  live: Record<string, unknown>;
-+  planContractId: string | null;
-+}) {
-+  const listed = (state: string, items: string[] | undefined) =>
-+    state === "unknown" ? undefined : items ?? [];
-+  return {
-+    attemptId: input.attemptId,
-+    contractId: input.planContractId,
-+    handoffId: input.handoff?.id ?? null,
-+    handoffStatus: input.handoff?.status ?? "MISSING",
-+    dossierVersion:
-+      typeof input.live.restitutionDossierVersion === "number" ? input.live.restitutionDossierVersion : null,
-+    integrityHash: input.handoff?.integrityHash ?? null,
-+    filesCreated: listed(input.assessed.filesCreated.state, input.manifest?.filesCreated),
-+    filesModified: listed(input.assessed.filesModified.state, input.manifest?.filesModified),
-+    filesObserved: input.manifest?.filesObserved,
-+    filesConsulted: input.manifest?.filesConsulted,
-+    testsDeclared: listed(input.assessed.testsDeclared.state, input.manifest?.testsDeclared),
-+    testsCaptured: listed(input.assessed.testsCaptured.state, input.manifest?.testsCaptured),
-+    gaps: listed(input.assessed.gaps.state, input.manifest?.gaps),
-+    sourcesConsulted: input.manifest?.sourcesConsulted,
-+    git: input.manifest?.git
-+      ? {
-+          branch: input.manifest.git.branch ?? null,
-+          baseRef: input.manifest.git.baseSha ?? null,
-+          tipSha: input.manifest.git.tipSha ?? null,
-+          remoteSha: null,
-+        }
-+      : null,
-+    terminalStatus: typeof input.live.terminalStatus === "string" ? input.live.terminalStatus : null,
-+    pipelineStatus:
-+      typeof input.live.restitutionPipelineStatus === "string" ? input.live.restitutionPipelineStatus : null,
-+    availability: input.assessed.availability,
-+    qualificationState: input.assessed.qualification,
-+    noraAnalysis: input.assessed.noraAnalysis,
-+    restitutions: input.assessed.restitutions,
-+    filesCreatedState: input.assessed.filesCreated.state,
-+    filesModifiedState: input.assessed.filesModified.state,
-+    testsDeclaredState: input.assessed.testsDeclared.state,
-+    testsCapturedState: input.assessed.testsCaptured.state,
-+    limits: input.assessed.limits,
-+  };
-+}
-[blank-context]
- export async function GET(
-   _req: Request,
-@@ -48,36 +132,45 @@ export async function GET(
-         )
-         .limit(1)
-     )[0];
--    if (!row) return NextResponse.json({ status: "MISSING", qualification: null });
--    const markdown = row.noraAnalysisMarkdown;
--    let history: unknown[] = [];
--    try {
--      history = JSON.parse(row.historyJson || "[]") as unknown[];
--    } catch {
--      history = [];
--    }
-+    const attemptRow = (
-+      await db
-+        .select()
-+        .from(effectAttempts)
-+        .where(
-+          and(
-+            eq(effectAttempts.id, attemptId),
-+            eq(effectAttempts.projectId, projectId),
-+            eq(effectAttempts.pilotId, session.pilotId),
-+          ),
-+        )
-+        .limit(1)
-+    )[0];
-     const handoff = (
-       await db
-         .select()
-         .from(realizationHandoffs)
--        .where(eq(realizationHandoffs.attemptId, attemptId))
-+        .where(
-+          and(
-+            eq(realizationHandoffs.attemptId, attemptId),
-+            eq(realizationHandoffs.projectId, projectId),
-+            eq(realizationHandoffs.pilotId, session.pilotId),
-+          ),
-+        )
-         .limit(1)
-     )[0];
-     let manifest: HandoffManifest | null = null;
-     try {
--      manifest = handoff
--        ? (JSON.parse(handoff.manifestJson || "{}") as HandoffManifest)
--        : null;
-+      manifest = handoff ? (JSON.parse(handoff.manifestJson || "{}") as HandoffManifest) : null;
-     } catch {
-       manifest = null;
-     }
--    const attemptRow = (
--      await db
--        .select()
--        .from(effectAttempts)
--        .where(eq(effectAttempts.id, attemptId))
--        .limit(1)
--    )[0];
-+    const assessed = assessDossierForRow(
-+      attemptId,
-+      attemptRow,
-+      Boolean(row),
-+      Boolean(row?.noraAnalysisMarkdown),
-+      manifest,
-+    );
-     let live: Record<string, unknown> = {};
-     let planContractId: string | null = null;
-     try {
-@@ -86,17 +179,28 @@ export async function GET(
-       live = {};
-     }
-     try {
--      const plan = JSON.parse(attemptRow?.planJson || "{}") as {
--        contractId?: string;
--      };
--      planContractId = plan.contractId ?? null;
-+      planContractId = (JSON.parse(attemptRow?.planJson || "{}") as { contractId?: string }).contractId ?? null;
-     } catch {
-       planContractId = null;
-     }
--    const dossierVersion =
--      typeof live.restitutionDossierVersion === "number"
--        ? live.restitutionDossierVersion
--        : null;
-+    const dossier = consultationDossier({
-+      attemptId,
-+      assessed,
-+      handoff,
-+      manifest,
-+      live,
-+      planContractId,
-+    });
-+    if (!row) {
-+      return NextResponse.json({ status: "MISSING", qualification: null, dossier });
-+    }
-+    const markdown = row.noraAnalysisMarkdown;
-+    let history: unknown[] = [];
-+    try {
-+      history = JSON.parse(row.historyJson || "[]") as unknown[];
-+    } catch {
-+      history = [];
-+    }
-     return NextResponse.json({
-       status: row.status,
-       qualification: {
-@@ -109,30 +213,7 @@ export async function GET(
-         limits: JSON.parse(row.limitsJson || "[]"),
-         history,
-         updatedAt: row.updatedAt?.toISOString() ?? null,
--        // C23 — structured dossier projection for Figma 12.08–12.13 (honest MISSING/N/A).
--        dossier: {
--          attemptId,
--          contractId: planContractId,
--          handoffId: handoff?.id ?? null,
--          handoffStatus: handoff?.status ?? "MISSING",
--          dossierVersion,
--          integrityHash: handoff?.integrityHash ?? null,
--          filesCreated: manifest?.filesCreated ?? [],
--          filesModified: manifest?.filesModified ?? [],
--          filesObserved: manifest?.filesObserved ?? [],
--          filesConsulted: manifest?.filesConsulted ?? [],
--          testsDeclared: manifest?.testsDeclared ?? [],
--          testsCaptured: manifest?.testsCaptured ?? [],
--          gaps: manifest?.gaps ?? [],
--          sourcesConsulted: manifest?.sourcesConsulted ?? [],
--          git: manifest?.git ?? null,
--          terminalStatus:
--            typeof live.terminalStatus === "string" ? live.terminalStatus : null,
--          pipelineStatus:
--            typeof live.restitutionPipelineStatus === "string"
--              ? live.restitutionPipelineStatus
--              : null,
--        },
-+        dossier,
-       },
-     });
-   } catch (e) {
-diff --git a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
-index 9a3617ed..151c9410 100644
---- a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
-@@ -36,6 +36,7 @@ import {
-   type BilanTab,
- } from "./RealizationBilan";
- import type { D8Rubric } from "@/domains/proofs/cursor-qualify";
-+import { assessRealizationDossier, dossierIsListed } from "@/domains/execution/realization-dossier";
-[blank-context]
- type AttemptRow = {
-   attemptId: string;
-@@ -51,6 +52,7 @@ type AttemptRow = {
-     runId?: string | null;
-     limits?: string[];
-     restitutionHandoffId?: string | null;
-+    restitutionPipelineStatus?: string | null;
-     stopRequestedAt?: string | null;
-     stopObservedAt?: string | null;
-     sendRequestedAt?: string | null;
-@@ -185,6 +187,16 @@ function restitutionAvailabilityLabel(value: string | undefined): string {
-   return labels[value ?? ""] ?? "non reçu";
- }
-[blank-context]
-+function dossierAvailability(attempt: AttemptRow) {
-+  return assessRealizationDossier({
-+    attemptId: attempt.attemptId,
-+    status: attempt.status,
-+    contractId: attempt.plan.contractId,
-+    contractVersion: attempt.plan.contractVersion,
-+    live: attempt.live,
-+  }).availability;
-+}
-+
- export function CursorRealizationSurface(props: {
-   projectId: string;
-   projectName?: string | null;
-@@ -649,6 +661,7 @@ export function CursorRealizationSurface(props: {
-       );
-       const j = (await res.json().catch(() => ({}))) as {
-         status?: string;
-+        dossier?: BilanDossierStructured | null;
-         qualification?: {
-           id?: string;
-           verdict: string;
-@@ -670,6 +683,26 @@ export function CursorRealizationSurface(props: {
-         handoffReceived &&
-         resumeMissing(j.qualification?.rubrics);
-[blank-context]
-+      const readableDossier = j.dossier ?? j.qualification?.dossier ?? null;
-+      if (
-+        needsFirstCreate &&
-+        readableDossier &&
-+        (readableDossier.availability === "partial" ||
-+          readableDossier.availability === "available" ||
-+          readableDossier.availability === "forming")
-+      ) {
-+        setBilan({
-+          verdict: "Qualification en attente",
-+          rubrics: [],
-+          limits: ["QUALIFICATION_NOT_RUN"],
-+          noraAnalysisMarkdown: null,
-+          noraAnalysisKind: null,
-+          dossier: readableDossier,
-+        });
-+        setPendingRequalify(null);
-+        setStatus("Dossier consultable. La qualification D8 et l'analyse Nora ne sont pas produites dans cette lecture.");
-+        return;
-+      }
-       if (needsFirstCreate) {
-         // If handoff is already RECEIVED, allow explicit qualify CTA; otherwise
-         // keep selected attempt visible and surface honest in-progress status.
-@@ -874,7 +907,8 @@ export function CursorRealizationSurface(props: {
-     contracts.map((contract) => contract.interventionId).filter((id): id is string => !!id),
-   ).size;
-   const logicalContractCount = new Set(contracts.map((contract) => contract.contractKey)).size;
--  const dossierCount = attempts.filter((attempt) => !!attempt.live.restitutionHandoffId).length;
-+  const listedDossiers = attempts.filter((attempt) => dossierIsListed(dossierAvailability(attempt)));
-+  const dossierCount = listedDossiers.length;
-   const interventionTitle = new Map(interventions.map((item) => [item.id, item.title]));
-   const contractGroups = new Map<string, ContractRow[]>();
-   for (const contract of contracts) {
-@@ -1349,7 +1383,7 @@ export function CursorRealizationSurface(props: {
-                   const bilanCount = attempts.filter(
-                     (attempt) =>
-                       visibleRows.some((contract) => contract.id === attempt.plan.contractId) &&
--                      attempt.live.restitutionHandoffId,
-+                      dossierIsListed(dossierAvailability(attempt)),
-                   ).length;
-                   return (
-                   <li key={`iv-${interventionId}`} className="fig-tree-item">
-@@ -1967,11 +2001,11 @@ export function CursorRealizationSurface(props: {
-             <p className="fig-travail-viewer-meta">
-               Bilans et preuves qualifiées par intervention
-             </p>
--            {attempts.length === 0 ? (
--              <p className="muted">Aucune tentative Cursor pour ce projet.</p>
-+            {listedDossiers.length === 0 ? (
-+              <p className="muted">Aucun dossier de réalisation pour ce projet.</p>
-             ) : (
-               <ul className="fig-results-bilans-ul">
--                {attempts.map((a) => {
-+                {listedDossiers.map((a) => {
-                   const selected = selectedAttempt?.attemptId === a.attemptId;
-                   return (
-                     <li
-diff --git a/projects/sfia-studio-next/web/src/components/figma/RealizationBilan.tsx b/projects/sfia-studio-next/web/src/components/figma/RealizationBilan.tsx
-index 67ebf75e..dd4c70db 100644
---- a/projects/sfia-studio-next/web/src/components/figma/RealizationBilan.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/RealizationBilan.tsx
-@@ -39,12 +39,31 @@ export type BilanDossierStructured = {
-     baseRef?: string | null;
-     remoteSha?: string | null;
-   } | null;
-+  restitutions?: {
-+    sdk?: { availability?: string; fingerprint?: string | null };
-+    handoff?: { availability?: string; commitSha?: string | null };
-+    productions?: { availability?: string; bounded?: boolean };
-+  };
-   terminalStatus?: string | null;
-   pipelineStatus?: string | null;
-+  availability?: "none" | "forming" | "partial" | "available";
-+  qualificationState?: "present" | "pending";
-+  noraAnalysis?: "present" | "not_produced";
-+  filesCreatedState?: "listed" | "empty" | "unknown" | "not_applicable";
-+  filesModifiedState?: "listed" | "empty" | "unknown" | "not_applicable";
-+  testsDeclaredState?: "listed" | "empty" | "unknown" | "not_applicable";
-+  testsCapturedState?: "listed" | "empty" | "unknown" | "not_applicable";
- };
-[blank-context]
--function listOrMissing(items: string[] | undefined, emptyLabel = "MISSING"): string {
--  if (!items || items.length === 0) return emptyLabel;
-+function listOrMissing(
-+  items: string[] | undefined,
-+  emptyLabel = "non établi",
-+  state?: "listed" | "empty" | "unknown" | "not_applicable",
-+): string {
-+  if (state === "empty") return "aucun élément constaté";
-+  if (state === "not_applicable") return "non applicable";
-+  if (state === "unknown" || !items) return "non établi";
-+  if (items.length === 0) return emptyLabel;
-   return items.join(", ");
- }
-[blank-context]
-@@ -112,12 +131,16 @@ export function RealizationBilan(props: {
-       ? "Conformité démontrée"
-       : props.verdict === "PARTIAL"
-         ? "Preuves incomplètes"
--        : props.verdict || "UNKNOWN";
-+        : props.verdict === "Qualification en attente"
-+      ? "Qualification en attente"
-+      : props.verdict || "UNKNOWN";
-   const noraLabel =
-     props.noraAnalysisKind === "NORA_COGNITIVE"
-       ? "Réservé · consultatif"
-       : props.noraAnalysisKind === "DETERMINISTIC_SYNTHESIS"
-         ? "Synthèse déterministe (≠ Nora LIVE)"
-+        : d?.noraAnalysis === "not_produced"
-+        ? "Non produite"
-         : "Analyse absente";
-[blank-context]
-   const noraBody =
-@@ -201,7 +224,7 @@ export function RealizationBilan(props: {
-               facts={[
-                 rubricText(byKey, "prevu", "Attendu : non renseigné"),
-                 rubricText(byKey, "realise", "Réalisé déclaré : MISSING"),
--                `Créés ${listOrMissing(d?.filesCreated, "0")} · Modifiés ${listOrMissing(d?.filesModified, "0")}`,
-+                `Créés ${listOrMissing(d?.filesCreated, "non établi", d?.filesCreatedState)} · Modifiés ${listOrMissing(d?.filesModified, "non établi", d?.filesModifiedState)}`,
-                 `Portée : ${d?.contractId ?? "contrat UNKNOWN"}`,
-               ]}
-             />
-@@ -209,8 +232,8 @@ export function RealizationBilan(props: {
-               testId="bilan-rubric-evaluation"
-               rubrique="TESTS ET VALIDATIONS"
-               facts={[
--                `Déclarés : ${listOrMissing(d?.testsDeclared)}`,
--                `Capturés : ${listOrMissing(d?.testsCaptured)}`,
-+                `Déclarés : ${listOrMissing(d?.testsDeclared, "non établi", d?.testsDeclaredState)}`,
-+                `Capturés : ${listOrMissing(d?.testsCaptured, "non établi", d?.testsCapturedState)}`,
-                 rubricText(
-                   byKey,
-                   "evaluation",
-@@ -224,7 +247,8 @@ export function RealizationBilan(props: {
-               rubrique="GIT ET CONTINUITÉ"
-               facts={[
-                 `Branche / base : ${d?.git?.branch ?? "N/A"} / ${d?.git?.baseRef ?? "N/A"}`,
--                `SHA local déclaré : ${d?.git?.tipSha ?? "N/A"}`,
-+                `SHA de travail : ${d?.git?.tipSha ?? "non établi"}`,
-+                `Handoff : ${d?.restitutions?.handoff?.commitSha ?? "non établi"}`,
-                 `SHA distant vérifié : ${d?.git?.remoteSha ?? "non constaté"}`,
-                 "Aucun PR, merge ni promotion induits",
-               ]}
-@@ -357,10 +381,14 @@ export function RealizationBilan(props: {
-               })}
-               {!d?.testsDeclared?.length ? (
-                 <div className="fig-bilan-table-row is-empty">
--                  <span>Aucun test déclaré</span>
-+                  <span>
-+                    {d?.testsDeclaredState === "empty"
-+                      ? "Aucun test déclaré"
-+                      : "Inventaire des tests non établi"}
-+                  </span>
-                   <span>—</span>
-                   <span>—</span>
--                  <span>UNKNOWN</span>
-+                  <span>{d?.testsDeclaredState === "empty" ? "constaté" : "non établi"}</span>
-                 </div>
-               ) : null}
-             </div>
-@@ -395,9 +423,9 @@ export function RealizationBilan(props: {
-             <ProofCard
-               rubrique="TESTS ET LOGS"
-               facts={[
--                `Déclarés : ${listOrMissing(d?.testsDeclared)}`,
--                `Capturés : ${listOrMissing(d?.testsCaptured)}`,
--                rubricText(byKey, "sources", "Sources : MISSING"),
-+                `Déclarés : ${listOrMissing(d?.testsDeclared, "non établi", d?.testsDeclaredState)}`,
-+                `Capturés : ${listOrMissing(d?.testsCaptured, "non établi", d?.testsCapturedState)}`,
-+                rubricText(byKey, "sources", "Sources : non établies"),
-                 "Logs : accessibles selon droits",
-               ]}
-             />
-diff --git a/projects/sfia-studio-next/web/src/domains/execution/realization-dossier.ts b/projects/sfia-studio-next/web/src/domains/execution/realization-dossier.ts
-new file mode 100644
-index 00000000..0d58fbfe
---- /dev/null
-+++ b/projects/sfia-studio-next/web/src/domains/execution/realization-dossier.ts
-@@ -0,0 +1,153 @@
-+type DossierLive = {
-+  terminalStatus?: string | null;
-+  restitutionPipelineStatus?: string | null;
-+  restitutionHandoffId?: string | null;
-+  sdkOriginalReport?: { contentFingerprint?: string | null } | null;
-+  tripleRestitution?: {
-+    sdk?: { availability?: string | null; contentFingerprint?: string | null } | null;
-+    handoff?: { availability?: string | null; commitSha?: string | null } | null;
-+    productions?: { availability?: string | null; bounded?: boolean | null } | null;
-+    productionRefs?: Array<{ availability?: string | null }> | null;
-+  } | null;
-+  providerInvokedAt?: string | null;
-+};
-+
-+/** Consultable realization dossier. Distinct from a D8 qualification and from Nora's avis. */
-+export type RealizationDossierAvailability = "none" | "forming" | "partial" | "available";
-+
-+export type FactState = "listed" | "empty" | "unknown" | "not_applicable";
-+
-+export type FactList<T> = {
-+  state: FactState;
-+  items: T[];
-+};
-+
-+export type RealizationDossier = {
-+  attemptId: string;
-+  availability: RealizationDossierAvailability;
-+  contractId: string | null;
-+  contractVersion: number | null;
-+  contractFingerprint: string | null;
-+  interventionId: string | null;
-+  terminalStatus: string | null;
-+  pipelineStatus: string | null;
-+  qualification: "present" | "pending";
-+  noraAnalysis: "present" | "not_produced";
-+  restitutions: {
-+    sdk: { availability: string; fingerprint: string | null };
-+    handoff: { availability: string; commitSha: string | null };
-+    productions: { availability: string; bounded: boolean };
-+  };
-+  filesCreated: FactList<string>;
-+  filesModified: FactList<string>;
-+  filesDeleted: FactList<string>;
-+  filesMoved: FactList<string>;
-+  testsDeclared: FactList<string>;
-+  testsCaptured: FactList<string>;
-+  gaps: FactList<string>;
-+  limits: string[];
-+};
-+
-+const HELD = new Set(["received", "accessible", "publication_observed", "format_incomplete"]);
-+const ESTABLISHED_TERMINAL = new Set(["finished", "error", "cancelled"]);
-+
-+function factList<T>(value: T[] | null | undefined, known: boolean): FactList<T> {
-+  if (!known || value == null) return { state: "unknown", items: [] };
-+  if (value.length === 0) return { state: "empty", items: [] };
-+  return { state: "listed", items: value };
-+}
-+
-+function held(availability: string | null | undefined): boolean {
-+  return HELD.has(availability ?? "");
-+}
-+
-+export function assessRealizationDossier(input: {
+-import type { CursorLiveProjection } from "@/domains/execution/types";
+-
+-function assessDossierForRow(
+-  attemptId: string,
+-  row: { status: string; planJson: string; resultJson: string } | undefined,
+-  qualificationPresent: boolean,
+-  noraAnalysisPresent: boolean,
+-  manifest: HandoffManifest | null,
+-) {
+-  let live: CursorLiveProjection = {};
+-  let plan: { contractId?: string; contractVersion?: number; contractFingerprint?: string; interventionId?: string } = {};
+-  try {
+-    live = JSON.parse(row?.resultJson || "{}") as CursorLiveProjection;
+-  } catch {
+-    live = {};
+-  }
+-  try {
+-    plan = JSON.parse(row?.planJson || "{}") as typeof plan;
+-  } catch {
+-    plan = {};
+-  }
+-  return assessRealizationDossier({
+-    attemptId,
+-    status: row?.status ?? "UNKNOWN",
+-    contractId: plan.contractId ?? null,
+-    contractVersion: plan.contractVersion ?? null,
+-    contractFingerprint: plan.contractFingerprint ?? null,
+-    interventionId: plan.interventionId ?? null,
+-    qualificationPresent,
+-    noraAnalysisPresent,
+-    manifest,
+-    live,
+-  });
++function assessDossierForRow(input: {
 +  attemptId: string;
 +  status: string;
 +  contractId?: string | null;
 +  contractVersion?: number | null;
 +  contractFingerprint?: string | null;
 +  interventionId?: string | null;
-+  qualificationPresent?: boolean;
-+  noraAnalysisPresent?: boolean;
-+  manifest?: {
-+    filesCreated?: string[];
-+    filesModified?: string[];
-+    filesDeleted?: string[];
-+    filesMoved?: Array<string | { from: string; to: string }>;
-+    testsDeclared?: string[];
-+    testsCaptured?: string[];
-+    gaps?: string[];
-+  } | null;
-+  live: DossierLive;
-+}): RealizationDossier {
-+  const triple = input.live.tripleRestitution ?? null;
-+  const terminal = input.live.terminalStatus ?? null;
-+  const established =
-+    ESTABLISHED_TERMINAL.has(terminal ?? "") ||
-+    input.status === "COMPLETED" ||
-+    input.status === "FAILED";
-+  const sdkHeld =
-+    held(triple?.sdk?.availability) || Boolean(input.live.sdkOriginalReport?.contentFingerprint);
-+  const handoffHeld = held(triple?.handoff?.availability) || Boolean(input.live.restitutionHandoffId);
-+  const productionsHeld =
-+    held(triple?.productions?.availability) ||
-+    (triple?.productionRefs ?? []).some((item) => held(item.availability));
-+  const heldCount = [sdkHeld, handoffHeld, productionsHeld].filter(Boolean).length;
-+  const forming =
-+    !established &&
-+    (input.live.restitutionPipelineStatus === "COLLECTING" ||
-+      input.live.restitutionPipelineStatus === "QUALIFYING");
-+  let availability: RealizationDossierAvailability = "none";
-+  if (forming) availability = "forming";
-+  else if (established && heldCount === 3) availability = "available";
-+  else if (established) availability = "partial";
-+  const knownManifest = input.manifest != null;
-+  return {
-+    attemptId: input.attemptId,
-+    availability,
-+    contractId: input.contractId ?? null,
-+    contractVersion: input.contractVersion ?? null,
-+    contractFingerprint: input.contractFingerprint ?? null,
-+    interventionId: input.interventionId ?? null,
-+    terminalStatus: terminal,
-+    pipelineStatus: input.live.restitutionPipelineStatus ?? null,
-+    qualification: input.qualificationPresent ? "present" : "pending",
-+    noraAnalysis: input.noraAnalysisPresent ? "present" : "not_produced",
-+    restitutions: {
-+      sdk: {
-+        availability: triple?.sdk?.availability ?? (sdkHeld ? "received" : "not_received"),
-+        fingerprint: input.live.sdkOriginalReport?.contentFingerprint ?? triple?.sdk?.contentFingerprint ?? null,
-+      },
-+      handoff: {
-+        availability: triple?.handoff?.availability ?? (handoffHeld ? "received" : "not_received"),
-+        commitSha: triple?.handoff?.commitSha ?? null,
-+      },
-+      productions: {
-+        availability: triple?.productions?.availability ?? (productionsHeld ? "accessible" : "not_observed"),
-+        bounded: triple?.productions?.bounded === true,
-+      },
-+    },
-+    filesCreated: factList(input.manifest?.filesCreated, knownManifest),
-+    filesModified: factList(input.manifest?.filesModified, knownManifest),
-+    filesDeleted: factList(input.manifest?.filesDeleted, knownManifest),
-+    filesMoved: factList(
-+      input.manifest?.filesMoved?.map((item) =>
-+        typeof item === "string" ? item : `${item.from} → ${item.to}`,
-+      ),
-+      knownManifest,
-+    ),
-+    testsDeclared: factList(input.manifest?.testsDeclared, knownManifest),
-+    testsCaptured: factList(input.manifest?.testsCaptured, knownManifest),
-+    gaps: factList(input.manifest?.gaps, knownManifest),
-+    limits: [
-+      "QUALIFICATION_D8_NOT_THIS_CYCLE",
-+      "NORA_ANALYSIS_NOT_THIS_CYCLE",
-+      ...(triple?.productions?.bounded ? ["GIT_COMPARISON_BOUNDED"] : []),
-+    ],
-+  };
-+}
++  qualificationPresent: boolean;
++  noraAnalysisPresent: boolean;
++  handoffIntegrityHash?: string | null;
++  manifest: HandoffManifest | null;
++  live: Parameters<typeof assessRealizationDossier>[0]["live"];
++}) {
++  return assessRealizationDossier(input);
+ }
+[blank-context]
+ function consultationDossier(input: {
+@@ -70,7 +52,10 @@ function consultationDossier(input: {
+     state === "unknown" ? undefined : items ?? [];
+   return {
+     attemptId: input.attemptId,
+-    contractId: input.planContractId,
++    contractId: input.assessed.contractId ?? input.planContractId,
++    contractVersion: input.assessed.contractVersion,
++    contractFingerprint: input.assessed.contractFingerprint,
++    interventionId: input.assessed.interventionId,
+     handoffId: input.handoff?.id ?? null,
+     handoffStatus: input.handoff?.status ?? "MISSING",
+     dossierVersion:
+@@ -88,7 +73,7 @@ function consultationDossier(input: {
+       ? {
+           branch: input.manifest.git.branch ?? null,
+           baseRef: input.manifest.git.baseSha ?? null,
+-          tipSha: input.manifest.git.tipSha ?? null,
++          tipSha: input.assessed.workSha ?? input.manifest.git.tipSha ?? null,
+           remoteSha: null,
+         }
+       : null,
+@@ -99,6 +84,13 @@ function consultationDossier(input: {
+     qualificationState: input.assessed.qualification,
+     noraAnalysis: input.assessed.noraAnalysis,
+     restitutions: input.assessed.restitutions,
++    workSha: input.assessed.workSha,
++    handoffSha: input.assessed.handoffSha,
++    contradictions: input.assessed.contradictions,
++    filesDeleted: listed(input.assessed.filesDeleted.state, input.manifest?.filesDeleted),
++    filesDeletedState: input.assessed.filesDeleted.state,
++    filesMoved: listed(input.assessed.filesMoved.state, input.assessed.filesMoved.items),
++    filesMovedState: input.assessed.filesMoved.state,
+     filesCreatedState: input.assessed.filesCreated.state,
+     filesModifiedState: input.assessed.filesModified.state,
+     testsDeclaredState: input.assessed.testsDeclared.state,
+@@ -114,7 +106,7 @@ export async function GET(
+   try {
+     const session = await requireStudioSession();
+     const { projectId, attemptId } = await ctx.params;
+-    await getCursorAttempt({
++    const attempt = await getCursorAttempt({
+       pilotId: session.pilotId,
+       projectId,
+       attemptId,
+@@ -132,64 +124,51 @@ export async function GET(
+         )
+         .limit(1)
+     )[0];
+-    const attemptRow = (
+-      await db
+-        .select()
+-        .from(effectAttempts)
+-        .where(
+-          and(
+-            eq(effectAttempts.id, attemptId),
+-            eq(effectAttempts.projectId, projectId),
+-            eq(effectAttempts.pilotId, session.pilotId),
+-          ),
+-        )
+-        .limit(1)
+-    )[0];
+-    const handoff = (
+-      await db
+-        .select()
+-        .from(realizationHandoffs)
+-        .where(
+-          and(
+-            eq(realizationHandoffs.attemptId, attemptId),
+-            eq(realizationHandoffs.projectId, projectId),
+-            eq(realizationHandoffs.pilotId, session.pilotId),
+-          ),
+-        )
+-        .limit(1)
+-    )[0];
+-    let manifest: HandoffManifest | null = null;
++    const handoffView = await getRealizationHandoff({
++      pilotId: session.pilotId,
++      projectId,
++      attemptId,
++    });
++    const contentAllowed = handoffView.currentAccess === "authorized";
++    const manifest = contentAllowed ? handoffView.handoff?.manifest ?? null : null;
++    let interventionId: string | null = null;
+     try {
+-      manifest = handoff ? (JSON.parse(handoff.manifestJson || "{}") as HandoffManifest) : null;
++      interventionId = (
++        await getTechnicalContract({
++          pilotId: session.pilotId,
++          projectId,
++          contractId: attempt.plan.contractId,
++        })
++      ).interventionId;
+     } catch {
+-      manifest = null;
++      interventionId = null;
+     }
+-    const assessed = assessDossierForRow(
++    const assessed = assessDossierForRow({
+       attemptId,
+-      attemptRow,
+-      Boolean(row),
+-      Boolean(row?.noraAnalysisMarkdown),
++      status: attempt.status,
++      contractId: attempt.plan.contractId,
++      contractVersion: attempt.plan.contractVersion,
++      contractFingerprint: attempt.plan.contractFingerprint,
++      interventionId,
++      qualificationPresent: Boolean(row),
++      noraAnalysisPresent: Boolean(row?.noraAnalysisMarkdown),
++      handoffIntegrityHash: contentAllowed ? handoffView.handoff?.integrityHash ?? null : null,
+       manifest,
+-    );
+-    let live: Record<string, unknown> = {};
+-    let planContractId: string | null = null;
+-    try {
+-      live = JSON.parse(attemptRow?.resultJson || "{}") as Record<string, unknown>;
+-    } catch {
+-      live = {};
+-    }
+-    try {
+-      planContractId = (JSON.parse(attemptRow?.planJson || "{}") as { contractId?: string }).contractId ?? null;
+-    } catch {
+-      planContractId = null;
+-    }
++      live: attempt.live,
++    });
+     const dossier = consultationDossier({
+       attemptId,
+       assessed,
+-      handoff,
++      handoff: handoffView.handoff
++        ? {
++            id: handoffView.handoff.id,
++            status: handoffView.handoff.status,
++            integrityHash: contentAllowed ? handoffView.handoff.integrityHash : null,
++          }
++        : undefined,
+       manifest,
+-      live,
+-      planContractId,
++      live: attempt.live as unknown as Record<string, unknown>,
++      planContractId: attempt.plan.contractId,
+     });
+     if (!row) {
+       return NextResponse.json({ status: "MISSING", qualification: null, dossier });
+@@ -246,16 +225,38 @@ export async function POST(
+       projectId,
+       attemptId,
+     });
+-    const handoff = (
+-      await db
+-        .select()
+-        .from(realizationHandoffs)
+-        .where(eq(realizationHandoffs.attemptId, attemptId))
+-        .limit(1)
+-    )[0];
+-    const manifest = handoff
+-      ? (JSON.parse(handoff.manifestJson || "{}") as HandoffManifest)
+-      : null;
++    const handoffView = await getRealizationHandoff({
++      pilotId: session.pilotId,
++      projectId,
++      attemptId,
++    });
++    const readableHandoff = handoffView.currentAccess === "authorized" ? handoffView.handoff : null;
++    const handoff = handoffView.handoff
++      ? {
++          id: handoffView.handoff.id,
++          status: handoffView.handoff.status,
++          integrityHash: handoffView.handoff.integrityHash,
++          reportMarkdown: readableHandoff?.reportMarkdown ?? null,
++        }
++      : undefined;
++    const manifest = readableHandoff?.manifest ?? null;
++    const assessed = assessRealizationDossier({
++      attemptId,
++      status: attempt.status,
++      contractId: attempt.plan.contractId,
++      contractVersion: attempt.plan.contractVersion,
++      contractFingerprint: attempt.plan.contractFingerprint,
++      live: attempt.live,
++      manifest,
++      handoffIntegrityHash: readableHandoff?.integrityHash ?? null,
++    });
++    const studioFacts = [
++      `contrat ${attempt.plan.contractId} version ${attempt.plan.contractVersion}`,
++      `empreinte ${attempt.plan.contractFingerprint}`,
++      `workSha ${assessed.workSha ?? "non établi"}`,
++      `handoffSha ${assessed.handoffSha ?? "non établi"}`,
++      ...assessed.contradictions,
++    ];
+[blank-context]
+     let contractTitle: string | null = null;
+     let acceptanceCriteria: string[] = [];
+@@ -315,6 +316,7 @@ export async function POST(
+         reportMarkdown: handoff?.reportMarkdown ?? null,
+         manifest,
+         terminalStatus: attempt.live.terminalStatus ?? null,
++        sourceContradiction: assessed.contradictions.length > 0,
+       });
+     }
+[blank-context]
+@@ -337,6 +339,7 @@ export async function POST(
+             contractTitle,
+             attemptId,
+             sourcesAccessible: manifest?.sourcesConsulted,
++            studioFacts,
+           }),
+           "",
+           "OUTILS D8 OBLIGATOIRES pour cette analyse:",
+@@ -390,6 +393,16 @@ export async function POST(
+                 ],
+               });
+           const raw = (reply.content ?? "").trim();
++          if (
++            (reply.mode === "deterministic-fixture" || reply.mode === "provider-simulated") &&
++            raw.length > 0
++          ) {
++            return {
++              finalMarkdown: `[ANALYSE DE SUBSTITUTION — pas un avis Nora LIVE]\n\n${raw}`,
++              noraKind: "NORA_SUBSTITUTE" as const,
++              limits: [...limits, `NORA_SUBSTITUTE_${reply.mode}`, "NORA_LIVE_NOT_RUN"],
++            };
++          }
+           const prefixed = raw.includes("ANALYSE COGNITIVE NORA (D3)")
+             ? raw
+             : `[ANALYSE COGNITIVE NORA (D3)]\n\n${raw}`;
+@@ -571,8 +584,9 @@ export async function POST(
+         };
+       });
+       const attached = await attachNoraAnalysisMarkdown(txResult.q);
++      let attachedMarkdown = attached.finalMarkdown;
+       if (attached.finalMarkdown) {
+-        await db
++        const written = await db
+           .update(realizationQualifications)
+           .set({
+             noraAnalysisMarkdown: attached.finalMarkdown,
+@@ -583,10 +597,21 @@ export async function POST(
+               `PREVIOUS_VERDICT:${txResult.previousVerdict}`,
+               `PROOF_VERIFIED:${proofCheck.candidate.kind}`,
+               `NEW_PROOF_REF:${proofCheck.candidate.ref}`,
++              `SNAPSHOT:${now.toISOString()}`,
+             ]),
+             updatedAt: new Date(),
+           })
+-          .where(eq(realizationQualifications.id, txResult.qualificationId));
++          .where(
++            and(
++              eq(realizationQualifications.id, txResult.qualificationId),
++              eq(realizationQualifications.updatedAt, now),
++            ),
++          )
++          .returning({ id: realizationQualifications.id });
++        if (written.length === 0) {
++          attachedMarkdown = null;
++          attached.limits.push("STALE_ANALYSIS_NOT_ATTACHED");
++        }
+       }
+       return NextResponse.json({
+         qualificationId: txResult.qualificationId,
+@@ -596,8 +621,8 @@ export async function POST(
+         rubrics: txResult.q.rubrics,
+         limits: attached.limits,
+         history: txResult.history,
+-        noraAnalysisMarkdown: attached.finalMarkdown,
+-        noraAnalysisKind: attached.noraKind,
++        noraAnalysisMarkdown: attachedMarkdown,
++        noraAnalysisKind: attachedMarkdown ? attached.noraKind : "UNAVAILABLE",
+         testsPass: txResult.q.testsPass,
+         conformityProven: txResult.q.conformityProven,
+         morrisAcceptance: txResult.q.morrisAcceptance,
+diff --git a/projects/sfia-studio-next/web/src/components/figma/RealizationBilan.tsx b/projects/sfia-studio-next/web/src/components/figma/RealizationBilan.tsx
+index dd4c70db..d5ed12fd 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/RealizationBilan.tsx
++++ b/projects/sfia-studio-next/web/src/components/figma/RealizationBilan.tsx
+@@ -46,6 +46,11 @@ export type BilanDossierStructured = {
+   };
+   terminalStatus?: string | null;
+   pipelineStatus?: string | null;
++  workSha?: string | null;
++  handoffSha?: string | null;
++  contradictions?: string[];
++  contractVersion?: number | null;
++  contractFingerprint?: string | null;
+   availability?: "none" | "forming" | "partial" | "available";
+   qualificationState?: "present" | "pending";
+   noraAnalysis?: "present" | "not_produced";
+@@ -139,7 +144,9 @@ export function RealizationBilan(props: {
+       ? "Réservé · consultatif"
+       : props.noraAnalysisKind === "DETERMINISTIC_SYNTHESIS"
+         ? "Synthèse déterministe (≠ Nora LIVE)"
+-        : d?.noraAnalysis === "not_produced"
++        : props.noraAnalysisKind === "NORA_SUBSTITUTE"
++        ? "Substitution, pas un avis LIVE"
++      : d?.noraAnalysis === "not_produced"
+         ? "Non produite"
+         : "Analyse absente";
+[blank-context]
+@@ -247,8 +254,8 @@ export function RealizationBilan(props: {
+               rubrique="GIT ET CONTINUITÉ"
+               facts={[
+                 `Branche / base : ${d?.git?.branch ?? "N/A"} / ${d?.git?.baseRef ?? "N/A"}`,
+-                `SHA de travail : ${d?.git?.tipSha ?? "non établi"}`,
+-                `Handoff : ${d?.restitutions?.handoff?.commitSha ?? "non établi"}`,
++                `SHA de travail : ${d?.workSha ?? d?.git?.tipSha ?? "non établi"}`,
++                `Handoff : ${d?.handoffSha ?? d?.restitutions?.handoff?.commitSha ?? "non établi"}`,
+                 `SHA distant vérifié : ${d?.git?.remoteSha ?? "non constaté"}`,
+                 "Aucun PR, merge ni promotion induits",
+               ]}
+@@ -445,10 +452,24 @@ export function RealizationBilan(props: {
+       {props.activeTab === "ecarts" ? (
+         <div data-testid="bilan-structured" data-tab="ecarts">
+           <div className="fig-proof-grid" data-testid="bilan-structured-ecarts">
++            {(d?.contradictions ?? []).map((item, i) => (
++              <ProofCard
++                key={`contradiction-${i}`}
++                rubrique="CONTRADICTION"
++                facts={[
++                  "Attendu : déclaration et observation concordantes",
++                  `Constaté : ${item}`,
++                  "Impact : conformité non conclue",
++                  "Suite : confronter les deux sources, sans choisir l'une en silence",
++                ]}
++              />
++            ))}
+             {(d?.gaps && d.gaps.length > 0
+               ? d.gaps
++              : d?.contradictions?.length
++                ? []
+               : [
+-                  "Aucun écart inventorié — état UNKNOWN (≠ absence d'écart démontrée)",
++                  "Aucun écart inventorié — information non établie, pas une absence démontrée",
+                 ]
+             ).map((g, i) => (
+               <ProofCard
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/realization-dossier.ts b/projects/sfia-studio-next/web/src/domains/execution/realization-dossier.ts
+index 0d58fbfe..a3205ff2 100644
+--- a/projects/sfia-studio-next/web/src/domains/execution/realization-dossier.ts
++++ b/projects/sfia-studio-next/web/src/domains/execution/realization-dossier.ts
+@@ -1,15 +1,22 @@
++type Access = string | null;
 +
-+export function dossierIsListed(availability: RealizationDossierAvailability): boolean {
-+  return availability !== "none";
-+}
-diff --git a/projects/sfia-studio-next/web/tests/unit/realization-dossier.test.ts b/projects/sfia-studio-next/web/tests/unit/realization-dossier.test.ts
-new file mode 100644
-index 00000000..cf68c558
---- /dev/null
-+++ b/projects/sfia-studio-next/web/tests/unit/realization-dossier.test.ts
-@@ -0,0 +1,91 @@
-+import { describe, expect, it } from "vitest";
-+import { assessRealizationDossier, dossierIsListed } from "../../src/domains/execution/realization-dossier";
-+
-+const held = {
-+  sdk: { availability: "received" },
-+  handoff: { availability: "accessible", commitSha: "abc" },
-+  productions: { availability: "accessible", bounded: true },
+ type DossierLive = {
+   terminalStatus?: string | null;
+   restitutionPipelineStatus?: string | null;
++  restitutionDossierVersion?: number | null;
+   restitutionHandoffId?: string | null;
+-  sdkOriginalReport?: { contentFingerprint?: string | null } | null;
++  sdkOriginalReport?: { contentFingerprint?: string | null; originalText?: string | null } | null;
+   tripleRestitution?: {
+-    sdk?: { availability?: string | null; contentFingerprint?: string | null } | null;
+-    handoff?: { availability?: string | null; commitSha?: string | null } | null;
+-    productions?: { availability?: string | null; bounded?: boolean | null } | null;
+-    productionRefs?: Array<{ availability?: string | null }> | null;
++    sdk?: { availability?: string | null; contentFingerprint?: string | null; currentAccess?: Access } | null;
++    handoff?: { availability?: string | null; commitSha?: string | null; currentAccess?: Access } | null;
++    productions?: {
++      availability?: string | null;
++      commitSha?: string | null;
++      bounded?: boolean | null;
++      currentAccess?: Access;
++    } | null;
++    productionRefs?: Array<{ availability?: string | null; commitSha?: string | null }> | null;
+   } | null;
+-  providerInvokedAt?: string | null;
+ };
+[blank-context]
+ /** Consultable realization dossier. Distinct from a D8 qualification and from Nora's avis. */
+@@ -22,6 +29,14 @@ export type FactList<T> = {
+   items: T[];
+ };
+[blank-context]
++export type RestitutionReading = {
++  availability: string;
++  detained: boolean;
++  usable: boolean;
++  integrity: "verified" | "unverified" | "absent";
++  currentAccess: Access;
 +};
 +
-+describe("realization dossier", () => {
-+  it("does not invent a dossier for a prepared attempt", () => {
-+    const dossier = assessRealizationDossier({
-+      attemptId: "efx_prepared",
-+      status: "PREPARED",
-+      contractId: "tctr_a",
-+      live: {},
-+    });
-+    expect(dossier.availability).toBe("none");
-+    expect(dossierIsListed(dossier.availability)).toBe(false);
-+    expect(dossier.qualification).toBe("pending");
-+    expect(dossier.filesCreated.state).toBe("unknown");
+ export type RealizationDossier = {
+   attemptId: string;
+   availability: RealizationDossierAvailability;
+@@ -29,26 +44,33 @@ export type RealizationDossier = {
+   contractVersion: number | null;
+   contractFingerprint: string | null;
+   interventionId: string | null;
++  dossierVersion: number | null;
+   terminalStatus: string | null;
+   pipelineStatus: string | null;
+   qualification: "present" | "pending";
+   noraAnalysis: "present" | "not_produced";
++  workSha: string | null;
++  handoffSha: string | null;
+   restitutions: {
+-    sdk: { availability: string; fingerprint: string | null };
+-    handoff: { availability: string; commitSha: string | null };
+-    productions: { availability: string; bounded: boolean };
++    sdk: RestitutionReading & { fingerprint: string | null };
++    handoff: RestitutionReading & { commitSha: string | null };
++    productions: RestitutionReading & { bounded: boolean; commitSha: string | null };
+   };
+   filesCreated: FactList<string>;
+   filesModified: FactList<string>;
+   filesDeleted: FactList<string>;
+   filesMoved: FactList<string>;
++  filesDeclared: FactList<string>;
++  filesObserved: FactList<string>;
+   testsDeclared: FactList<string>;
+   testsCaptured: FactList<string>;
+   gaps: FactList<string>;
++  contradictions: string[];
+   limits: string[];
+ };
+[blank-context]
+-const HELD = new Set(["received", "accessible", "publication_observed", "format_incomplete"]);
++const DETAINED = new Set(["received", "accessible", "publication_observed", "publication_declared", "format_incomplete"]);
++const USABLE = new Set(["received", "accessible", "publication_observed"]);
+ const ESTABLISHED_TERMINAL = new Set(["finished", "error", "cancelled"]);
+[blank-context]
+ function factList<T>(value: T[] | null | undefined, known: boolean): FactList<T> {
+@@ -57,8 +79,8 @@ function factList<T>(value: T[] | null | undefined, known: boolean): FactList<T>
+   return { state: "listed", items: value };
+ }
+[blank-context]
+-function held(availability: string | null | undefined): boolean {
+-  return HELD.has(availability ?? "");
++function accessBlocks(access: Access | undefined): boolean {
++  return access === "inaccessible" || access === "unidentified" || access === "not_collected";
+ }
+[blank-context]
+ export function assessRealizationDossier(input: {
+@@ -70,14 +92,18 @@ export function assessRealizationDossier(input: {
+   interventionId?: string | null;
+   qualificationPresent?: boolean;
+   noraAnalysisPresent?: boolean;
++  handoffIntegrityHash?: string | null;
+   manifest?: {
+     filesCreated?: string[];
+     filesModified?: string[];
+     filesDeleted?: string[];
++    filesDeclared?: string[];
++    filesObserved?: string[];
+     filesMoved?: Array<string | { from: string; to: string }>;
+     testsDeclared?: string[];
+     testsCaptured?: string[];
+     gaps?: string[];
++    git?: { tipSha?: string | null; baseSha?: string | null };
+   } | null;
+   live: DossierLive;
+ }): RealizationDossier {
+@@ -87,22 +113,71 @@ export function assessRealizationDossier(input: {
+     ESTABLISHED_TERMINAL.has(terminal ?? "") ||
+     input.status === "COMPLETED" ||
+     input.status === "FAILED";
+-  const sdkHeld =
+-    held(triple?.sdk?.availability) || Boolean(input.live.sdkOriginalReport?.contentFingerprint);
+-  const handoffHeld = held(triple?.handoff?.availability) || Boolean(input.live.restitutionHandoffId);
+-  const productionsHeld =
+-    held(triple?.productions?.availability) ||
+-    (triple?.productionRefs ?? []).some((item) => held(item.availability));
+-  const heldCount = [sdkHeld, handoffHeld, productionsHeld].filter(Boolean).length;
++  const fingerprint =
++    input.live.sdkOriginalReport?.contentFingerprint ?? triple?.sdk?.contentFingerprint ?? null;
++  const sdkAccess = triple?.sdk?.currentAccess ?? null;
++  const handoffAccess = triple?.handoff?.currentAccess ?? null;
++  const productionAccess = triple?.productions?.currentAccess ?? null;
++  const sdkDetained = DETAINED.has(triple?.sdk?.availability ?? "") || Boolean(fingerprint);
++  const handoffDetained =
++    DETAINED.has(triple?.handoff?.availability ?? "") || Boolean(input.live.restitutionHandoffId);
++  const productionDetained =
++    DETAINED.has(triple?.productions?.availability ?? "") ||
++    (triple?.productionRefs ?? []).some((item) => DETAINED.has(item.availability ?? ""));
++  const sdkUsable =
++    USABLE.has(triple?.sdk?.availability ?? "") &&
++    Boolean(fingerprint) &&
++    Boolean(input.live.sdkOriginalReport?.originalText || sdkAccess === "authorized") &&
++    !accessBlocks(sdkAccess);
++  const handoffUsable =
++    USABLE.has(triple?.handoff?.availability ?? "") &&
++    Boolean(input.handoffIntegrityHash) &&
++    !accessBlocks(handoffAccess);
++  const workSha =
++    triple?.productions?.commitSha ??
++    input.manifest?.git?.tipSha ??
++    (triple?.productionRefs ?? []).find((item) => item.commitSha)?.commitSha ??
++    null;
++  const productionUsable =
++    (triple?.productions?.availability === "publication_observed" ||
++      (triple?.productions?.availability === "accessible" && Boolean(workSha))) &&
++    !accessBlocks(productionAccess);
+   const forming =
+     !established &&
+     (input.live.restitutionPipelineStatus === "COLLECTING" ||
+       input.live.restitutionPipelineStatus === "QUALIFYING");
+   let availability: RealizationDossierAvailability = "none";
+   if (forming) availability = "forming";
+-  else if (established && heldCount === 3) availability = "available";
++  else if (established && sdkUsable && handoffUsable && productionUsable) availability = "available";
+   else if (established) availability = "partial";
+   const knownManifest = input.manifest != null;
++  const declared = factList(input.manifest?.filesDeclared, knownManifest);
++  const observed = factList(input.manifest?.filesObserved, knownManifest);
++  const contradictions: string[] = [];
++  if (declared.state === "listed" && observed.state === "listed") {
++    const declaredSet = new Set(declared.items);
++    const observedSet = new Set(observed.items);
++    const onlyDeclared = declared.items.filter((item) => !observedSet.has(item));
++    const onlyObserved = observed.items.filter((item) => !declaredSet.has(item));
++    if (onlyDeclared.length || onlyObserved.length) {
++      contradictions.push(
++        `Déclaré ${declared.items.length}, observé ${observed.items.length}.`,
++      );
++    }
++  }
++  const reading = (
++    availabilityValue: string,
++    detained: boolean,
++    usable: boolean,
++    integrity: RestitutionReading["integrity"],
++    currentAccess: Access,
++  ): RestitutionReading => ({
++    availability: availabilityValue,
++    detained,
++    usable,
++    integrity,
++    currentAccess,
 +  });
+   return {
+     attemptId: input.attemptId,
+     availability,
+@@ -110,22 +185,44 @@ export function assessRealizationDossier(input: {
+     contractVersion: input.contractVersion ?? null,
+     contractFingerprint: input.contractFingerprint ?? null,
+     interventionId: input.interventionId ?? null,
++    dossierVersion: input.live.restitutionDossierVersion ?? null,
+     terminalStatus: terminal,
+     pipelineStatus: input.live.restitutionPipelineStatus ?? null,
+     qualification: input.qualificationPresent ? "present" : "pending",
+     noraAnalysis: input.noraAnalysisPresent ? "present" : "not_produced",
++    workSha,
++    handoffSha: triple?.handoff?.commitSha ?? null,
+     restitutions: {
+       sdk: {
+-        availability: triple?.sdk?.availability ?? (sdkHeld ? "received" : "not_received"),
+-        fingerprint: input.live.sdkOriginalReport?.contentFingerprint ?? triple?.sdk?.contentFingerprint ?? null,
++        ...reading(
++          triple?.sdk?.availability ?? (sdkDetained ? "received" : "not_received"),
++          sdkDetained,
++          sdkUsable,
++          fingerprint ? "unverified" : "absent",
++          sdkAccess,
++        ),
++        fingerprint,
+       },
+       handoff: {
+-        availability: triple?.handoff?.availability ?? (handoffHeld ? "received" : "not_received"),
++        ...reading(
++          triple?.handoff?.availability ?? (handoffDetained ? "received" : "not_received"),
++          handoffDetained,
++          handoffUsable,
++          input.handoffIntegrityHash ? "verified" : "absent",
++          handoffAccess,
++        ),
+         commitSha: triple?.handoff?.commitSha ?? null,
+       },
+       productions: {
+-        availability: triple?.productions?.availability ?? (productionsHeld ? "accessible" : "not_observed"),
++        ...reading(
++          triple?.productions?.availability ?? (productionDetained ? "received" : "not_observed"),
++          productionDetained,
++          productionUsable,
++          productionUsable ? "unverified" : "absent",
++          productionAccess,
++        ),
+         bounded: triple?.productions?.bounded === true,
++        commitSha: workSha,
+       },
+     },
+     filesCreated: factList(input.manifest?.filesCreated, knownManifest),
+@@ -137,13 +234,16 @@ export function assessRealizationDossier(input: {
+       ),
+       knownManifest,
+     ),
++    filesDeclared: declared,
++    filesObserved: observed,
+     testsDeclared: factList(input.manifest?.testsDeclared, knownManifest),
+     testsCaptured: factList(input.manifest?.testsCaptured, knownManifest),
+     gaps: factList(input.manifest?.gaps, knownManifest),
++    contradictions,
+     limits: [
+-      "QUALIFICATION_D8_NOT_THIS_CYCLE",
+-      "NORA_ANALYSIS_NOT_THIS_CYCLE",
+       ...(triple?.productions?.bounded ? ["GIT_COMPARISON_BOUNDED"] : []),
++      ...(triple?.sdk?.availability === "format_incomplete" ? ["SDK_FORMAT_INCOMPLETE"] : []),
++      ...contradictions.map(() => "DECLARED_OBSERVED_DIVERGENCE"),
+     ],
+   };
+ }
+diff --git a/projects/sfia-studio-next/web/src/domains/proofs/cursor-qualify.ts b/projects/sfia-studio-next/web/src/domains/proofs/cursor-qualify.ts
+index 0d425250..171b054b 100644
+--- a/projects/sfia-studio-next/web/src/domains/proofs/cursor-qualify.ts
++++ b/projects/sfia-studio-next/web/src/domains/proofs/cursor-qualify.ts
+@@ -78,6 +78,8 @@ export type CursorQualificationInput = {
+    * When false/undefined, gitFactsVerified null means N/A (not required).
+    */
+   gitRequired?: boolean;
++  /** Declared inventory and observed inventory diverge. Blocks a positive conformity verdict. */
++  sourceContradiction?: boolean;
+ };
+[blank-context]
+ export type CursorQualificationResult = {
+@@ -267,12 +269,16 @@ export function qualifyCursorRealization(
+   const gitOkForConformity = gitRequired
+     ? input.gitFactsVerified === true
+     : input.gitFactsVerified !== false;
++  if (input.sourceContradiction) {
++    limits.push("DECLARED_OBSERVED_DIVERGENCE — conformité non conclue");
++  }
+   const conformityProven =
+     handoffOk &&
+     hasReport &&
+     testsPass &&
+     allCriteriaSatisfied &&
+     gitOkForConformity &&
++    !input.sourceContradiction &&
+     !(manifest.gaps ?? []).length;
+[blank-context]
+   const rubrics: D8Rubric[] = [
+@@ -362,6 +368,8 @@ export function qualifyCursorRealization(
+     input.gitFactsVerified === false
+   ) {
+     verdict = "NON_CONFORMING";
++  } else if (input.sourceContradiction) {
++    verdict = "PARTIAL";
+   } else if (conformityProven && noCriterionFailed) {
+     verdict = "CONFORMING";
+     limits.push("CONFORMITY_PROVEN — critères satisfaits avec preuves vérifiées");
+@@ -413,12 +421,14 @@ export type NoraAnalysisKind =
+   | "TECHNICAL_BRIEF"
+   | "DETERMINISTIC_SYNTHESIS"
+   | "NORA_COGNITIVE"
++  | "NORA_SUBSTITUTE"
+   | "UNAVAILABLE";
+[blank-context]
+ export function classifyAttachedNoraPayload(markdown: string | null | undefined): NoraAnalysisKind {
+   if (!markdown?.trim()) return "UNAVAILABLE";
+   if (markdown.includes("BRIEF TECHNIQUE DÉTERMINISTE")) return "TECHNICAL_BRIEF";
+   if (markdown.includes("SYNTHÈSE DÉTERMINISTE CONSULTATIVE")) return "DETERMINISTIC_SYNTHESIS";
++  if (markdown.includes("ANALYSE DE SUBSTITUTION")) return "NORA_SUBSTITUTE";
+   if (markdown.includes("ANALYSE COGNITIVE NORA (D3)")) return "NORA_COGNITIVE";
+   // Legacy mislabel from cycle 3 — treat as deterministic synthesis, not Nora cognitive.
+   if (markdown.includes("ANALYSE COGNITIVE NORA — consultative")) {
+@@ -500,6 +510,8 @@ export function buildNoraCognitiveAnalysisPrompt(input: {
+   contractTitle?: string | null;
+   attemptId: string;
+   sourcesAccessible?: string[];
++  /** Facts owned by Studio. Nora must not regenerate them. */
++  studioFacts?: string[];
+ }): string {
+   const syn = buildDeterministicDossierSynthesis({
+     ...input,
+@@ -509,8 +521,11 @@ export function buildNoraCognitiveAnalysisPrompt(input: {
+     "Analyse cognitive finale unique pour la tentative suivante.",
+     "Lis le dossier D8 ci-dessous. Produis un avis sourcé, consultatif, sans HumanDecision.",
+     "Si le dossier est incomplet, dis-le explicitement. Ne fabrique pas de conformité.",
++    "Ne réécris pas les SHA, compteurs et états fournis par Studio.",
++    "Une déclaration PASS n'est pas une preuve vérifiée.",
+     "Préfixe ta réponse par: [ANALYSE COGNITIVE NORA (D3)]",
+     "",
++    ...(input.studioFacts?.length ? ["Faits Studio:", ...input.studioFacts.map((fact) => `- ${fact}`), ""] : []),
+     syn,
+   ].join("\n");
+ }
+diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-cursor-qualify.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-cursor-qualify.test.ts
+index 01b79bbf..26bcbaa0 100644
+--- a/projects/sfia-studio-next/web/tests/unit/ml5-cursor-qualify.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/ml5-cursor-qualify.test.ts
+@@ -95,4 +95,29 @@ describe("ML5 G — D8 cursor qualification", () => {
+     expect(q.adopted).toBe(false);
+     expect(q.morrisAcceptance).toBe(false);
+   });
 +
-+  it("keeps a partial dossier when the report exists and the handoff does not", () => {
-+    const dossier = assessRealizationDossier({
-+      attemptId: "efx_partial",
-+      status: "COMPLETED",
-+      contractId: "tctr_a",
-+      contractVersion: 1,
++  it("does not conclude conformity when declared and observed inventories diverge", () => {
++    const q = qualifyCursorRealization({
++      contractFingerprint: "fp-ok",
++      acceptanceCriteria: ["fonction add(a,b) retourne a+b"],
++      handoffStatus: "RECEIVED",
++      reportMarkdown: "# Rapport\nPASS",
++      manifest: {
++        filesCreated: ["src/add.ts"],
++        filesObserved: ["src/add.ts"],
++        testsDeclared: ["add.test.ts"],
++        testsExecuted: ["add.test.ts"],
++        testsCaptured: ["add.test.ts:stdout"],
++        gaps: [],
++      },
++      criterionEvidence: {
++        "fonction add(a,b) retourne a+b": { refs: ["src/add.ts"], verified: true },
++      },
++      gitFactsVerified: true,
++      sourceContradiction: true,
++      terminalStatus: "finished",
++    });
++    expect(q.conformityProven).toBe(false);
++    expect(q.verdict).not.toBe("CONFORMING");
++  });
+ });
+diff --git a/projects/sfia-studio-next/web/tests/unit/realization-dossier.test.ts b/projects/sfia-studio-next/web/tests/unit/realization-dossier.test.ts
+index cf68c558..7722e929 100644
+--- a/projects/sfia-studio-next/web/tests/unit/realization-dossier.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/realization-dossier.test.ts
+@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
+ import { assessRealizationDossier, dossierIsListed } from "../../src/domains/execution/realization-dossier";
+[blank-context]
+ const held = {
+-  sdk: { availability: "received" },
+-  handoff: { availability: "accessible", commitSha: "abc" },
+-  productions: { availability: "accessible", bounded: true },
++  sdk: { availability: "received", contentFingerprint: "sha", currentAccess: "authorized" as const },
++  handoff: { availability: "accessible", commitSha: "abc", currentAccess: "authorized" as const },
++  productions: { availability: "accessible", commitSha: "3580257288630c6a", bounded: true, currentAccess: "authorized" as const },
+ };
+[blank-context]
+ describe("realization dossier", () => {
+@@ -51,7 +51,12 @@ describe("realization dossier", () => {
+       contractId: "tctr_b",
+       contractVersion: 2,
+       contractFingerprint: "fp",
+-      live: { terminalStatus: "finished", tripleRestitution: held },
++      handoffIntegrityHash: "hash",
 +      live: {
 +        terminalStatus: "finished",
-+        sdkOriginalReport: { contentFingerprint: "sha" },
++        sdkOriginalReport: { contentFingerprint: "sha", originalText: "rapport" },
++        tripleRestitution: held,
++      },
+       manifest: { filesCreated: ["a.ts"], filesModified: [], testsDeclared: ["vitest"], testsCaptured: [] },
+     });
+     expect(dossier.availability).toBe("available");
+@@ -59,6 +64,39 @@ describe("realization dossier", () => {
+     expect(dossier.filesModified.state).toBe("empty");
+     expect(dossier.testsCaptured.state).toBe("empty");
+     expect(dossier.qualification).toBe("pending");
++    expect(dossier.workSha).toBe("3580257288630c6a");
++  });
++
++  it("does not treat an incomplete report or a bare handoff id as a usable restitution", () => {
++    const dossier = assessRealizationDossier({
++      attemptId: "efx_incomplete",
++      status: "COMPLETED",
++      live: {
++        terminalStatus: "finished",
++        restitutionHandoffId: "rhf_only",
 +        tripleRestitution: {
-+          sdk: { availability: "received", contentFingerprint: "sha" },
++          sdk: { availability: "format_incomplete" },
 +          handoff: { availability: "not_received" },
-+          productions: { availability: "inaccessible" },
++          productions: { availability: "received" },
 +        },
 +      },
 +    });
 +    expect(dossier.availability).toBe("partial");
-+    expect(dossier.restitutions.sdk.availability).toBe("received");
-+    expect(dossier.restitutions.handoff.availability).toBe("not_received");
-+    expect(dossier.qualification).toBe("pending");
-+    expect(dossier.noraAnalysis).toBe("not_produced");
++    expect(dossier.restitutions.sdk.usable).toBe(false);
++    expect(dossier.restitutions.handoff.usable).toBe(false);
++    expect(dossier.restitutions.productions.usable).toBe(false);
 +  });
 +
-+  it("lists an available dossier from three held restitutions without a qualification", () => {
++  it("keeps a declared inventory distinct from a divergent observation", () => {
 +    const dossier = assessRealizationDossier({
-+      attemptId: "efx_full",
++      attemptId: "efx_conflict",
 +      status: "COMPLETED",
-+      contractId: "tctr_b",
-+      contractVersion: 2,
-+      contractFingerprint: "fp",
-+      live: { terminalStatus: "finished", tripleRestitution: held },
-+      manifest: { filesCreated: ["a.ts"], filesModified: [], testsDeclared: ["vitest"], testsCaptured: [] },
++      live: { terminalStatus: "finished" },
++      manifest: { filesDeclared: ["a.ts", "b.ts"], filesObserved: ["a.ts", "c.ts"] },
 +    });
-+    expect(dossier.availability).toBe("available");
-+    expect(dossier.filesCreated).toEqual({ state: "listed", items: ["a.ts"] });
-+    expect(dossier.filesModified.state).toBe("empty");
-+    expect(dossier.testsCaptured.state).toBe("empty");
-+    expect(dossier.qualification).toBe("pending");
-+  });
-+
-+  it("does not treat an ambiguous run as a finished or failed dossier", () => {
-+    const dossier = assessRealizationDossier({
-+      attemptId: "efx_ambiguous",
-+      status: "AMBIGUOUS",
-+      live: {},
-+    });
-+    expect(dossier.availability).toBe("none");
-+  });
-+
-+  it("keeps a failed established attempt consultable from the pieces received", () => {
-+    const dossier = assessRealizationDossier({
-+      attemptId: "efx_failed",
-+      status: "FAILED",
-+      live: { terminalStatus: "error", tripleRestitution: { sdk: { availability: "received" }, handoff: { availability: "not_received" }, productions: { availability: "not_observed" } } },
-+    });
-+    expect(dossier.availability).toBe("partial");
-+    expect(dossier.terminalStatus).toBe("error");
-+  });
-+
-+  it("does not merge two attempts", () => {
-+    const first = assessRealizationDossier({ attemptId: "efx_1", status: "COMPLETED", contractId: "tctr_1", contractVersion: 1, live: { terminalStatus: "finished", tripleRestitution: held } });
-+    const second = assessRealizationDossier({ attemptId: "efx_2", status: "COMPLETED", contractId: "tctr_1", contractVersion: 2, live: { terminalStatus: "finished" } });
-+    expect(first.attemptId).not.toBe(second.attemptId);
-+    expect(first.contractVersion).toBe(1);
-+    expect(second.contractVersion).toBe(2);
-+    expect(second.availability).toBe("partial");
-+  });
-+});
++    expect(dossier.contradictions.length).toBe(1);
++    expect(dossier.filesDeclared.state).toBe("listed");
++    expect(dossier.filesObserved.items).toEqual(["a.ts", "c.ts"]);
+   });
+[blank-context]
+   it("does not treat an ambiguous run as a finished or failed dossier", () => {
+@@ -81,7 +119,7 @@ describe("realization dossier", () => {
+   });
+[blank-context]
+   it("does not merge two attempts", () => {
+-    const first = assessRealizationDossier({ attemptId: "efx_1", status: "COMPLETED", contractId: "tctr_1", contractVersion: 1, live: { terminalStatus: "finished", tripleRestitution: held } });
++    const first = assessRealizationDossier({ attemptId: "efx_1", status: "COMPLETED", contractId: "tctr_1", contractVersion: 1, handoffIntegrityHash: "hash", live: { terminalStatus: "finished", sdkOriginalReport: { contentFingerprint: "sha", originalText: "rapport" }, tripleRestitution: held } });
+     const second = assessRealizationDossier({ attemptId: "efx_2", status: "COMPLETED", contractId: "tctr_1", contractVersion: 2, live: { terminalStatus: "finished" } });
+     expect(first.attemptId).not.toBe(second.attemptId);
+     expect(first.contractVersion).toBe(1);
 ```
