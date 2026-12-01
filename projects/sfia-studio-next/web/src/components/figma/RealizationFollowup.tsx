@@ -3,9 +3,11 @@
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import {
   formatFollowupTime,
+  mandateRestrictionLine,
   projectFollowupEvents,
   projectRealizationFollowup,
   realizationDuration,
+  significantFollowupEvent,
   type FollowupAction,
   type FollowupObservation,
   type FollowupSource,
@@ -107,12 +109,7 @@ export function RealizationFollowup(props: Props) {
     : null;
   const attemptRef = shortRef(props.technical.attemptId, "1");
   const contractRef = shortRef(props.contractKey, "contrat");
-  const visibleLimits = (props.source.limits ?? []).map((item) => item.trim()).filter(Boolean);
-  const limitLine = visibleLimits.length === 0
-    ? "Limites de publication non établies"
-    : visibleLimits.every((item) => item.length <= 80)
-      ? visibleLimits.join(" · ")
-      : "Restrictions enregistrées, détail dans la traçabilité";
+  const limitLine = mandateRestrictionLine(props.source.limits);
   const sameRepository = props.authorizedRepository && props.repository && props.authorizedRepository === props.repository;
   const repositoryLine = sameRepository
     ? props.repository
@@ -124,6 +121,7 @@ export function RealizationFollowup(props: Props) {
     <section className="fig-followup-screen" data-testid="realization-followup" data-followup-kind={view.kind}>
       <div className="fig-followup">
         <article className="fig-followup-panel" data-testid="followup-identity">
+          <div className="fig-followup-identity-body">
           <p className="fig-followup-kicker">{props.interventionCode ?? props.interventionTitle ?? "Intervention"} / {contractRef} / V{props.contractVersion} · Tentative {attemptRef}</p>
           <h3 className="fig-followup-mission">{props.contractTitle}</h3>
           <p className="fig-followup-badge-row">
@@ -150,11 +148,14 @@ export function RealizationFollowup(props: Props) {
             <h4 className="fig-followup-note-title">À retenir</h4>
             <p>{view.reminder}</p>
           </section>
-          <div className="fig-followup-actions">
-            <button type="button" className="fig-followup-button" onClick={props.onContract}>Voir le contrat</button>
-            <button type="button" className="fig-followup-button" onClick={props.onWork}>Retour au travail</button>
           </div>
-          <button type="button" className="fig-followup-quiet" data-testid="followup-back-registry" onClick={props.onRegistry}>Retour au registre</button>
+          <div className="fig-followup-identity-foot">
+            <div className="fig-followup-actions">
+              <button type="button" className="fig-followup-button" onClick={props.onContract}>Voir le contrat</button>
+              <button type="button" className="fig-followup-button" onClick={props.onWork}>Retour au travail</button>
+            </div>
+            <button type="button" className="fig-followup-quiet" data-testid="followup-back-registry" onClick={props.onRegistry}>Retour au registre</button>
+          </div>
         </article>
         <article className="fig-followup-panel is-split">
           {props.panel === "report" ? (
@@ -230,7 +231,7 @@ export function RealizationFollowup(props: Props) {
               <p className="fig-followup-meta">Derniers événements significatifs · provenance explicite</p>
               <div className="fig-followup-activity" data-testid="followup-events">
                 {events.length === 0 ? <p>Aucune observation enregistrée.</p> : events.map((event, index) => (
-                  <p className="fig-followup-event" key={`${event.at ?? "none"}-${index}`}>
+                  <p className="fig-followup-event" data-significant={significantFollowupEvent(event) ? "true" : undefined} key={`${event.at ?? "none"}-${index}`}>
                     <span>{formatFollowupTime(event.at)}</span>
                     <span>{event.source}</span>
                     <span>{event.summary}</span>
@@ -280,7 +281,7 @@ export function RealizationFollowup(props: Props) {
                 </details>
                 <p className="fig-followup-meta">Agent, run, empreintes et événements bruts utiles</p>
               </div>
-              <div className="fig-followup-actions">
+              <div className="fig-followup-actions fig-followup-actions-primary">
                 {view.action === "stop" ? (
                   <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-stop" disabled={props.busy} onClick={() => props.onAction("stop")}>Demander STOP</button>
                 ) : null}
@@ -293,6 +294,8 @@ export function RealizationFollowup(props: Props) {
                 {view.action === "report" ? (
                   <button type="button" className="fig-followup-button fig-followup-button-accent" onClick={() => props.onPanel("report")}>Consulter le rapport</button>
                 ) : null}
+              </div>
+              <div className="fig-followup-actions fig-followup-actions-secondary">
                 <button type="button" className="fig-followup-button" data-testid="followup-action-refresh" disabled={props.busy} onClick={() => props.onAction("refresh")}>Actualiser la collecte</button>
                 <button type="button" className="fig-followup-button" data-testid="followup-results" onClick={props.onResults}>Voir les résultats</button>
               </div>

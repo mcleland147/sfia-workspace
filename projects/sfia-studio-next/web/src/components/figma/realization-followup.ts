@@ -29,6 +29,7 @@ export type FollowupEvent = {
   at: string | null;
   source: string;
   summary: string;
+  significant?: boolean;
 };
 
 export type FollowupSource = {
@@ -329,11 +330,29 @@ export function realizationDuration(input: FollowupSource): string | null {
   return observedDuration(start, end);
 }
 
+/** Machine codes recorded during observation. They are not mandate restrictions. */
+export function isOperationalDiagnostic(value: string): boolean {
+  const head = value.split(/\s+[—–-]\s+/)[0]?.trim() ?? value.trim();
+  return /^[A-Z][A-Z0-9_]{2,}$/.test(head);
+}
+
+/** Pilot-facing mandate limits. Operational diagnostics stay in the technical trace. */
+export function mandateRestrictionLine(limits: string[] | null | undefined): string {
+  const business = (limits ?? []).map((item) => item.trim()).filter((item) => item && !isOperationalDiagnostic(item));
+  if (business.length === 0) return "Aucune restriction de mandat distincte des diagnostics opérationnels.";
+  return business.join(" · ");
+}
+
+export function significantFollowupEvent(event: FollowupEvent): boolean {
+  return event.significant === true || /^(Fin du run|Échec du run|Rapport original reçu|Review Handoff collecté|Productions Git observées)/.test(event.summary);
+}
+
 export function projectFollowupEvents(input: FollowupSource): FollowupEvent[] {
   const events: FollowupEvent[] = (input.observations ?? []).map((item) => ({
     at: item.observedAt ?? null,
     source: item.source ?? "Studio",
     summary: item.summary,
+    significant: item.kind === "natural_end",
   }));
   const hasNaturalEnd = (input.observations ?? []).some((item) => item.kind === "natural_end");
   const finishedNow = input.terminalStatus === "finished" || input.status === "COMPLETED";
@@ -361,7 +380,9 @@ export function projectFollowupEvents(input: FollowupSource): FollowupEvent[] {
   if (input.productionsObservedAt) {
     events.push({ at: input.productionsObservedAt, source: "Git", summary: "Productions Git observées." });
   }
-  return events;
+  const lead = events.filter(significantFollowupEvent);
+  const history = events.filter((event) => !significantFollowupEvent(event));
+  return [...lead, ...history];
 }
 
 export function formatFollowupTime(value: string | null): string {

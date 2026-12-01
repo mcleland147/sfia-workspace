@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
-import { observedDuration, projectFollowupEvents, projectRealizationFollowup, realizationDuration, terminalBound } from "@/components/figma/realization-followup";
+import { isOperationalDiagnostic, mandateRestrictionLine, observedDuration, projectFollowupEvents, projectRealizationFollowup, realizationDuration, terminalBound } from "@/components/figma/realization-followup";
 import { validateSdkReportText, readHandoffIdentity } from "@/domains/execution/restitution-format";
 import { VALID_SDK_REPORT_EXAMPLE } from "@/domains/execution/restitution-format";
 
@@ -71,7 +71,21 @@ describe("realization follow-up projection", () => {
       terminalStatus: "finished",
       observations: [{ kind: "failure", summary: "Ancien refus", observedAt: "2026-11-30T16:00:00Z" }],
     });
-    expect(events.some((item) => item.summary.startsWith("Fin du run"))).toBe(true);
+    expect(events[0]?.summary.startsWith("Fin du run")).toBe(true);
+    expect(events.at(-1)?.summary).toBe("Ancien refus");
+    expect(mandateRestrictionLine(["LIVE_SDK", "DISPATCH_ACCEPTED_WITHOUT_WAIT", "Publication bornée"])).toBe("Publication bornée");
+    expect(mandateRestrictionLine(["LIVE_SDK"])).toBe("Aucune restriction de mandat distincte des diagnostics opérationnels.");
+    expect(isOperationalDiagnostic("OBSERVE_NO_API_KEY — rester DISPATCHED")).toBe(true);
+    const led = projectFollowupEvents({
+      status: "COMPLETED",
+      terminalStatus: "finished",
+      observations: [
+        { kind: "activity", summary: "Envoi accepté", observedAt: "2026-11-30T17:00:00Z" },
+        { kind: "natural_end", summary: "Fin observée. Son instant exact n'est pas établi.", observedAt: "2026-11-30T17:12:00Z" },
+      ],
+    });
+    expect(led[0]?.summary.startsWith("Fin observée")).toBe(true);
+    expect(led.at(-1)?.summary).toBe("Envoi accepté");
     expect(terminalBound({
       status: "COMPLETED",
       terminalStatus: "finished",

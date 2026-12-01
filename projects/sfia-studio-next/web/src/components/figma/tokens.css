@@ -7656,9 +7656,10 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   border-top: 1px solid #2b3850;
 }
 .fig-followup-restitution-access {
-  width: auto;
-  min-width: 0;
-  justify-self: stretch;
+  width: 163px;
+  min-width: 163px;
+  max-width: 163px;
+  justify-self: end;
   align-items: flex-start;
 }
 .fig-followup-restitution-copy,
@@ -7681,13 +7682,22 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
 .fig-followup-panel:not(.is-split) .fig-followup-mission { line-height: 22px; }
 .fig-followup-panel:not(.is-split) .fig-followup-badge-row { margin-top: 40px; }
 .fig-followup-panel:not(.is-split) .fig-followup-rule { margin: 12px 0 16px; }
-.fig-followup-panel:not(.is-split) .fig-followup-actions { margin-top: 25px; }
+.fig-followup-panel:not(.is-split) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.fig-followup-identity-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.fig-followup-identity-foot { flex: 0 0 auto; padding-top: 16px; }
+.fig-followup-identity-foot .fig-followup-actions { margin-top: 0; }
+.fig-followup-identity-foot .fig-followup-quiet { display: block; margin-top: 12px; }
 .fig-followup-panel:not(.is-split) .fig-followup-button { width: 170px; }
 .fig-followup-panel.is-split .fig-followup-button-accent { width: 238px; }
-.fig-followup-dock { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 12px; }
+.fig-followup-dock { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 8px; }
 .fig-followup-dock .fig-followup-trace-row { grid-column: 1; grid-row: 1; }
-.fig-followup-dock .fig-followup-actions { grid-column: 2; grid-row: 1; flex-direction: column; align-items: flex-end; }
-.fig-followup-dock .fig-followup-observed { grid-column: 1 / -1; }
+.fig-followup-dock .fig-followup-actions-primary { grid-column: 2; grid-row: 1; margin-top: 0; flex-direction: row; justify-content: flex-end; }
+.fig-followup-dock .fig-followup-actions-secondary { grid-column: 1 / -1; grid-row: 2; margin-top: 0; flex-direction: row; justify-content: flex-end; }
+.fig-followup-dock .fig-followup-observed { grid-column: 1 / -1; grid-row: 3; }
 .fig-followup-quiet:disabled { color: #7787a4; }
 .fig-followup-button {
   height: 40px;
@@ -7756,6 +7766,8 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
 @media (max-width: 1100px) {
   .fig-followup { grid-template-columns: 1fr; height: auto; }
   .fig-followup-panel.is-split { overflow: auto; }
+  .fig-followup-panel:not(.is-split) { overflow: visible; }
+  .fig-followup-identity-body { min-height: auto; overflow: visible; }
 }
 @media (max-height: 860px) {
   .fig-followup-activity { flex-basis: 140px; height: 140px; }

@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-12-01-ML5-REALIZATION-FOLLOWUP
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — finalisation de l'écran 12.17
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `63ee33fcca1349894501edb82e57fe359b163a58`
+- **commit**: `fix(next): finalize realization followup experience` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031`. Aucune migration. SDK 1.4.2 inchangé.
+- **runtime**: qualification isolée sur `127.0.0.1:3110`, build `.next-e2e`, base fermée, mode scripté. DEV actualisé ensuite sur `127.0.0.1:3100`. RECETTE inchangée.
+- **scope**: hiérarchie du panneau gauche, restriction de mandat distinguée des diagnostics, activité menée par la fin observée, colonne de statut fixe, actions basses recomposées, retour au registre maintenu visible. Shell, rail et police inchangés.
+- **reserves**: revue visuelle Morris ouverte. Les huit autres états ne sont pas requalifiés. CR-C5-05 ouverte. Lot 2 non clos. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-01-ML5-SHARED-VISUAL-FOUNDATIONS
 
 - **date_local**: 2026-12-01 (Europe/Paris)
