@@ -5,9 +5,9 @@
 | Champ | Valeur |
 |---|---|
 | Date | 1er décembre 2026 (conception initiale : 29 novembre) |
-| Version | v0.19 |
+| Version | v0.20 — consolidation factuelle / orientations UX déjà exprimées |
 | Nature | Cadrage opérationnel de convergence et trajectoire de construction |
-| Statut | DOCUMENTED / CANDIDATE — LOT 1 NOT ACCEPTED ; LOT 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES ; LOT 3 OPEN — CONCEPTION / FIGMA CANDIDATE, BUILD NOT STARTED ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED |
+| Statut | DOCUMENTED / CANDIDATE — LOT 1 NOT ACCEPTED ; LOT 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES ; LOT 3 OPEN — C1–C3 IMPLEMENTED, C4 DELIVERED / LAST TARGETED FINALIZATION IN PROGRESS, FINAL ACCEPTANCE PENDING ; INTEGRATED QUALIFICATION NOT STARTED / STRATEGY TO ARBITRATE ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED |
 | Jalon | R5 — ML5 — Livraison 2 |
 | Autorité | Morris |
 | Main observé | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
@@ -31,6 +31,8 @@
 | Base de consolidation v0.17 | `9c93abc916c8db191d3127c8279bc0575ca99711` — même branche documentaire |
 | Base de consolidation v0.18 | `ee20402aff8504f6b6e15024534842e2a485530d` — même branche documentaire |
 | Base de consolidation v0.19 | `7356ee5c044169edf2d45f3bd7742aa82f7d9f21` — même branche documentaire |
+| Base de consolidation v0.20 | `5bedc99a1fbdc9ed4af04ce377686ad4dd12bf92` — même branche documentaire |
+| Dernier candidat produit distant observé | `28dbc7b6251936b4bf393667037f2d50746c8ab0` ; handoff `594f992323785f3e9c3c645555c57bfe215ae659` ; dernier C4 en cours, local NON OBSERVÉ |
 | Environnement local | NON OBSERVÉ |
 | Versioning produit | NO RELEASE — STABLE NOT AVAILABLE — NOT ADOPTED |
 
@@ -1212,6 +1214,33 @@ Réserves non clôturées : requalification cognitive positive `unchanged_applic
 
 IN : tout le périmètre des anciens lots 3/4, sans diminution, raccordements ciblés lots 1–2. OUT : refonte générale intervention/contrat, deuxième moteur D8/D3/D7, administration Cursor, changement d'architecture/persistance non arbitré, effet LIVE non autorisé, RECETTE/PR/merge/release/adoption. Un intégrateur, branche produit existante, interfaces communes stabilisées avant parallélisme. C1/C2 profil Critical proposé (intégrité/preuves) ; C3 selon blast radius, C4 Standard par défaut, C5 selon risque réel. Profils à confirmer au contrat. Nombre de cycles ajustable uniquement par frontière/risque/dépendance/gate réel, pas de micro-cycle documentaire ni lot 4 autonome. Chaque cycle code/tests/docs/preuves, publication DEV et handoff sous mandat explicite, revue ChatGPT puis gate Morris. Préserver réserves lots 1–2. La réception des maquettes et de la conception précède le GO C1 ; aucune construction autorisée ici. Qualification intégrée DEV C5 distincte de RECETTE approfondie, puis gates d'intégration/adoption.
 
+### 9.2.4. Actualisation de construction du lot 3 — checkpoint v0.20 (01/12/2026)
+
+**Nature :** consolidation factuelle des travaux et des orientations déjà exprimées par Morris, pas de nouveau choix d'architecture, de doctrine ou d'autorité. Le séquencement §9.2.3 est conservé comme contrat d'origine ; C2 a été scindé en C2A (qualification Studio) puis C2B (analyse cognitive Nora), avec finalisations ciblées pour les écarts réels. C1–C3 sont construits sur le candidat produit ; C4 est livré et fait l'objet d'un dernier delivery ergonomique sous GO explicite. Aucun lot 3 accepté globalement. La qualification intégrée (C5 dans la trajectoire v0.19) n'est pas ouverte : Morris souhaite redéfinir son approche après la réception C4. Aucun changement de trajectoire normative n'est décidé ici.
+
+**Raccordements effectivement construits, à préserver :**
+
+| Capacité | Contrat de conception et état de construction |
+|---|---|
+| C1 — Dossier | Une projection de réalisation à partir du contrat exact et des trois restitutions, consultable indépendamment de la qualification et de Nora ; liste, compteur et ouverture selon disponibilité réelle. Pas de faux bilan. |
+| C2A — Studio | Qualification sur faits SDK/Git/contrat, critères et provenance ; entrées communes, snapshot, historique et CAS ; aucune certification sur une seule déclaration. |
+| C2B — Nora | Conducteur existant commun à la restitution autonome et au POST de qualification ; lecture des pièces autorisées, dont production Git à commit exact ; analyse structurée rattachée au snapshot. Avis consultatif, aucune réception humaine ou conformité automatique. |
+| C3 — Continuité | Attachement structuré retirable, identités serveur, tour durable, lecteurs D8 contextualisés, connaissances selon preuves, correction filiée dans l'intervention existante. Ne pas redispatcher ni reprendre l'autorisation précédente. |
+| C4 — UX | Quatre onglets et variante Critères/historique ; registre par intervention, composants partagés, contexte Travail complet. Les sept références §6.8/§7.7 restent la cible ; Figma v0.19 validé en conception, pas de conformité pixel globale. |
+
+Les revues successives, SHA et réserves sont conservées dans le [suivi §8.2–8.4](suivi-realisation-gouvernee-et-resultats-ml5.md). Le dernier candidat publié observé est [`28dbc7b6`](https://github.com/mcleland147/sfia-workspace/commit/28dbc7b6251936b4bf393667037f2d50746c8ab0) (handoff [`594f9923`](https://github.com/mcleland147/sfia-workspace/blob/594f992323785f3e9c3c645555c57bfe215ae659/sfia-review-handoff/latest-chatgpt-review.md)). Les contrôles déterministes rapportés, le code relu et les captures examinées ne démontrent pas la pertinence cognitive LIVE ou la qualification intégrée globale.
+
+**Arbitrage UX de Morris et dernier contrat C4 en cours (01/12).** Après examen des captures, Morris considère le rendu global suffisamment cohérent avec les maquettes, souhaite arrêter les retouches purement marginales mais demande de terminer les réserves significatives avant la qualification :
+
+- UX-05 : exploiter la hauteur utile des espaces Travail, Exécution et Résultats & preuves ; prendre le comportement d'Exécution comme référence, panneaux adaptatifs, limite basse cohérente (cible contractuelle 16 CSS px sur desktop), scroll et compositeur préservés. Les anciens rectangles de 688 px de Résultats ne sont pas une hauteur fixe à conserver ; écart intentionnel à tracer, pas de faux F2.
+- UX-06 : registre de bilans regroupés par intervention dépliable/repliable, séparateur horizontal sous le descriptif, hiérarchie et indentation, compteurs et sélection exacte ; réutiliser le principe de navigation d'Exécution, préserver les dossiers historiques sans intervention identifiée.
+- UX-07 : terminer l'accès aux pièces effectivement détenues depuis Livrables/tests et Git & pièces (SDK original, handoff métier, productions au commit exact et traces disponibles), via les propriétaires/visionneuses existants ; droits courants et retour au bilan, aucune collecte ni requalification induite. Historique limité au contenu réellement conservé.
+- SEC-01 : éprouver les dépendances indirectes de réponses Nora (tour ultérieur sans nouvel attachement mais alimenté par réponse/acquis antérieur), et corriger si exposition confirmée. Réutiliser la provenance et les métadonnées existantes ; masquage conservateur du contenu dépendant, conservation en stockage, droits courants au point de lecture/effet ; aucune nouvelle politique ou persistance structurante.
+
+Contrat : `DELIV-2026-12-01-ML5-L3-C4-WORKSPACE-ERGONOMICS`, Delivery Critical (risque confidentialité/droits), DEV seulement, publication source exacte + build + rollback + handoff FULL, preuves ciblées des interactions et hauteurs sur plusieurs viewports, sept compositions de non-régression. Méthode Figma–Cursor v1.2 : deux oracles, propriétés natives ciblées, mêmes composants produit, aucune modification des masters ni refonte des fondations. Inter 4.1 et rail 246 CSS px ; différence DM Sans/Inter explicitée. Captures binaires locales, archive à remettre pour revue indépendante. Le GO et le prompt transmis ne sont pas une preuve d'exécution ou de résultat. Candidat local et état du cycle en cours NON OBSERVÉS par ChatGPT ; recontrôler les refs lors de la reprise.
+
+**Sortie attendue :** réception C4 par Morris après revue indépendante de ces quatre axes et des preuves ; les quatre échecs de triple restitution non requalifiés, réserves lots 1–2, diagnostics TS historiques, CI, pertinence Nora LIVE et qualification métier/REAL/résilience restent ouverts selon leurs gates. Ne pas reporter un défaut de sécurité confirmé ou une action obligatoire manquante comme une simple preuve LIVE. Le périmètre et la séquence de la qualification intégrée seront arbitrés ensuite, sans lancement automatique de C5, R6 ou RECETTE.
+
 ### 9.3. Contrat de construction Cursor
 
 Avant chaque réalisation technique :
@@ -1397,4 +1426,6 @@ Aucun nouveau GO technique, nouveau dispatch, PR, merge, changement de doctrine,
 
 **Actualisation v0.19 :** Morris accepte le lot 2 DEV avec réserves et valide les orientations de regroupement 3/4, restitution métier, ordre des cinq cycles (continuité avant convergence UX), adaptations Figma et intégration des deux documents existants sur la branche documentaire. Sept frames candidates réalisées et inspectées. §§5.21, 6.7–6.8, 7.7, 9.2.3 et suivi §7.13/8.1 priment sur les anciens checkpoints. Revue commune avant GO de construction. Aucun effet technique, aucune promotion.
 
-**État : LOT 1 NOT ACCEPTED ; LOT 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES ; LOT 3 OPEN — CONCEPTION / FIGMA CANDIDATE, BUILD NOT STARTED ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED.**
+**Actualisation v0.20 — 01/12/2026 :** Morris demande la consolidation des deux documents existants et la préparation de la reprise dans un nouveau chat pendant l'exécution Cursor du dernier contrat C4. Mandat Git borné à ces deux fichiers sur `docs/next-openai-studio-convergence-20261126`, base `5bedc99a1fbdc9ed4af04ce377686ad4dd12bf92`. §9.2.4 et suivi §§8.2–8.4 priment pour l'état courant ; les checkpoints précédents sont historiques. Consolidation non normative, aucune écriture produit, main, handoff, Figma, gouvernance, PR, merge, CI volontaire ou promotion ; aucune nouvelle acceptation ni stratégie de qualification décidée.
+
+**État : LOT 1 NOT ACCEPTED ; LOT 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES ; LOT 3 OPEN — C1–C3 IMPLEMENTED, C4 DELIVERED / LAST TARGETED FINALIZATION IN PROGRESS, FINAL ACCEPTANCE PENDING ; INTEGRATED QUALIFICATION NOT STARTED / STRATEGY TO ARBITRATE ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED.**
