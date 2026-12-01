@@ -17,6 +17,13 @@ import {
 // db still used by getConversationId / listMessages
 import { newId } from "@/lib/ids";
 import { runNoraCognitiveTurn } from "./run-nora-cognitive-turn";
+import { parseStructuredDossierComposerAttachment } from "./dossier-composer-attachment";
+import {
+  capitalizeResolvedRealization,
+  continuityContextSnippets,
+  resolveRealizationContinuityContext,
+  type RealizationContinuityContext,
+} from "./realization-continuity-context";
 import {
   applyPreparationProjection,
   getPreparationContext,
@@ -1387,6 +1394,12 @@ export async function postUserMessageAndNora(
     /** C17 — continue an explicit cognitive work when the Pilote resumes. */
     cognitiveWorkId?: string | null;
     forceNewCognitiveWork?: boolean;
+    /** C3 — selection of a realization. Server re-resolves every identity. */
+    realizationAttachment?: {
+      attemptId?: string | null;
+      observedSnapshotRef?: string | null;
+      observedQualificationId?: string | null;
+    } | null;
   },
 ): Promise<TurnResult> {
   const requestId = opts?.requestId ?? newRequestId();
@@ -1434,10 +1447,31 @@ export async function postUserMessageAndNora(
     carriedMission = null;
   }
 
-  const clientTurnKey =
+  let continuity: RealizationContinuityContext | null = null;
+  const hintedAttempt =
+    opts?.realizationAttachment?.attemptId?.trim() ||
+    parseStructuredDossierComposerAttachment(content)?.attemptId ||
+    null;
+  if (hintedAttempt && ctx.project?.id) {
+    continuity = await resolveRealizationContinuityContext({
+      pilotId,
+      projectId: ctx.project.id,
+      attemptId: hintedAttempt,
+      observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
+      observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
+    });
+  }
+  const clientTurnKeyBase =
     opts?.clientTurnKey?.trim() ||
     opts?.correlationKey?.trim() ||
     `turn-${newId("auto")}`;
+  const dossierSuffix =
+    continuity && continuity.status !== "denied"
+      ? `|dossier:${continuity.attemptId}:${opts?.realizationAttachment?.observedSnapshotRef?.trim() || continuity.snapshotRef || "current"}`
+      : "";
+  const clientTurnKey = dossierSuffix && !clientTurnKeyBase.includes(dossierSuffix)
+    ? `${clientTurnKeyBase}${dossierSuffix}`
+    : clientTurnKeyBase;
 
   const reserved = await reserveTurnCommand({
     conversationId: ctx.conversation.id,
@@ -1576,10 +1610,13 @@ export async function postUserMessageAndNora(
   let conversationalHumanDecisionCreated = false;
 
   const existing = await listMessages(pilotId, preparationId);
-  const contextSnippets = existing
-    .filter((m) => m.status === "COMPLETE" && m.id !== reserved.userMessageId)
-    .slice(-6)
-    .map((m) => `${m.role}: ${m.content.slice(0, 200)}`);
+  const contextSnippets = [
+    ...existing
+      .filter((m) => m.status === "COMPLETE" && m.id !== reserved.userMessageId)
+      .slice(-6)
+      .map((m) => `${m.role}: ${m.content.slice(0, 200)}`),
+    ...(continuity ? continuityContextSnippets(continuity) : []),
+  ];
 
   // F4: pre-Nora context ONLY feeds generation. Post-qual preferred ids are resume hints,
   // never claimed as having nourished the reply already produced.
@@ -1920,6 +1957,10 @@ export async function postUserMessageAndNora(
               production?.realizationOperation ??
               parameters?.realizationOperation ??
               null;
+            const corrective =
+              operation === "corrective" || semanticWantsCorrectiveDraft(reply.qualification);
+            const continuityUsable = continuity?.status === "authorized" || continuity?.status === "unavailable";
+            const filiated = Boolean(continuityUsable && corrective);
             const bridge = await bridgeNoraTurnToContractPreparation({
               pilotId,
               projectId: ctx.project.id,
@@ -1932,6 +1973,7 @@ export async function postUserMessageAndNora(
               qualification: reply.qualification,
               observedSources,
               attemptPrepare:
+                (!corrective || filiated) &&
                 operation !== "discuss" &&
                 operation !== "consult" &&
                 operation !== "investigate" &&
@@ -1940,13 +1982,16 @@ export async function postUserMessageAndNora(
               workId: turn.conductor.workId,
               workRevision: turn.conductor.revision,
               investigationOverride: turn.conductor.investigation,
-              productionInstruction: structuredInstruction || null,
+              productionInstruction:
+                filiated && continuity
+                  ? `Résultat d'origine ${continuity.attemptId}, contrat ${continuity.contractId ?? "absent"} version ${continuity.contractVersion ?? "absente"}, snapshot ${continuity.snapshotRef ?? "absent"}.\n${structuredInstruction || ""}`.trim()
+                  : structuredInstruction || null,
               acceptanceCriteria: structuredCriteria,
-              realizationOperation: operation,
+              realizationOperation: filiated ? "corrective" : corrective ? null : operation,
               contractKey: production?.contractKey ?? parameters?.contractKey ?? null,
-              originContractId: production?.originContractId ?? parameters?.originContractId ?? null,
-              originAttemptId: production?.originAttemptId ?? parameters?.originAttemptId ?? null,
-              interventionId: production?.interventionId ?? parameters?.interventionId ?? null,
+              originContractId: filiated && continuity ? continuity.contractId : null,
+              originAttemptId: filiated && continuity ? continuity.attemptId : null,
+              interventionId: filiated && continuity ? continuity.interventionId : null,
               willDo: production?.willDo ?? null,
               willNotDo: production?.willNotDo ?? null,
               expectedResult: production?.expectedResult ?? null,
@@ -2019,6 +2064,18 @@ export async function postUserMessageAndNora(
             });
           } catch {
             /* observational */
+          }
+        }
+        if (continuity?.status === "authorized" || continuity?.status === "unavailable") {
+          try {
+            await capitalizeResolvedRealization({
+              pilotId,
+              preparationId,
+              context: continuity,
+              turnFence: { commandId: reserved.commandId, ownerToken: reserved.ownerToken },
+            });
+          } catch {
+            /* a capitalization refusal does not invent a decision or block the reply */
           }
         }
       }

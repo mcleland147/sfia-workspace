@@ -408,6 +408,26 @@ describe("realization analysis finalization", () => {
       attemptId,
     });
     expect(kept.reason).toBe("NORA_OPINION_ALREADY_ATTACHED");
+    const stamped = (
+      await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, attemptId)).limit(1)
+    )[0]!;
+    const noted = JSON.parse(stamped.limitsJson) as string[];
+    noted.push("PILOT_NOTE");
+    const notedAt = new Date();
+    await db
+      .update(realizationQualifications)
+      .set({ limitsJson: JSON.stringify(noted), updatedAt: notedAt })
+      .where(eq(realizationQualifications.id, stamped.id));
+    await runAutonomousRestitutionAfterTerminal({
+      pilotId: attached.seeded.pilotId,
+      projectId: attached.seeded.projectId,
+      attemptId,
+    });
+    const preserved = (
+      await db.select().from(realizationQualifications).where(eq(realizationQualifications.id, stamped.id)).limit(1)
+    )[0]!;
+    expect(preserved.limitsJson).toContain("PILOT_NOTE");
+    expect(preserved.updatedAt.toISOString()).toBe(notedAt.toISOString());
     const still = parseRealizationAnalysis(
       (await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, attemptId)).limit(1))[0]!
         .limitsJson,
@@ -433,6 +453,13 @@ describe("realization analysis finalization", () => {
     expect(continuity?.contentAccess).toBe("restricted");
     expect(continuity?.analysis).toBeNull();
     expect(continuity?.attemptId).toBe(attemptId);
+    const reread = await analyzePersistedRealization({
+      pilotId: attached.seeded.pilotId,
+      projectId: attached.seeded.projectId,
+      attemptId,
+    });
+    expect(reread.analysis).toBeNull();
+    expect(reread.attached).toBe(false);
     const stored = (
       await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, attemptId)).limit(1)
     )[0]!;

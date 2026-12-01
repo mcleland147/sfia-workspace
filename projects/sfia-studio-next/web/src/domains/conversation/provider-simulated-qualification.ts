@@ -54,6 +54,7 @@ export const SIM_PROMPTS = {
   S10: "Montre-moi un graphique des coûts et gains attendus pour ce projet.",
   S11: "Compare deux options simples pour un pilote, avec avantages et limites.",
   S12: "SIM_INVALID_SCHEMA_PROBE",
+  C3: "Prépare la suite pour corriger les écarts identifiés dans le bilan joint.",
 } as const;
 
 const SCENARIOS: Record<string, NoraTurnQualification> = {
@@ -449,6 +450,36 @@ const SCENARIOS: Record<string, NoraTurnQualification> = {
         },
       ],
     },
+  }),
+
+  [SIM_PROMPTS.C3]: base({
+    goal: "Préparer une suite corrective à partir du bilan joint",
+    replyDraft:
+      "Je prépare un contrat correctif à partir du bilan joint. Ce brouillon n'autorise aucune exécution.",
+    productionInstruction:
+      "Corriger les écarts signalés dans le bilan joint, en conservant les acquis vérifiés.",
+    acceptanceCriteria: [
+      "Les écarts signalés du bilan d'origine sont traités",
+      "Les acquis vérifiés restent hors du périmètre correctif",
+    ],
+    intents: [
+      {
+        id: "sim-c3",
+        capabilityId: "d7.prepare_cursor_contract",
+        mode: "PREPARE",
+        summary: "Préparer un contrat correctif",
+        parameters: {
+          correctiveDraft: "true",
+          realizationOperation: "corrective",
+          productionInstruction:
+            "Corriger les écarts signalés dans le bilan joint, en conservant les acquis vérifiés.",
+          acceptanceCriteria: ["Les écarts signalés du bilan d'origine sont traités"],
+        },
+        constraints: ["NO_EFFECT", "PROVIDER_SIMULATED"],
+        dependsOn: [],
+        sourceEvidence: [],
+      },
+    ],
   }),
 };
 

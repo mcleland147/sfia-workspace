@@ -1492,26 +1492,6 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
         .returning({ id: effectAttempts.id });
       if (!cas[0]) return { wrote: false as const, reason: "OWNERSHIP" as const };
       if (analysisAttached) {
-        const current = (
-          await tx
-            .select({ limitsJson: realizationQualifications.limitsJson })
-            .from(realizationQualifications)
-            .where(eq(realizationQualifications.id, qualificationId!))
-            .limit(1)
-        )[0];
-        const kept = (() => {
-          try {
-            const parsed = JSON.parse(current?.limitsJson || "[]") as unknown;
-            return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
-          } catch {
-            return [];
-          }
-        })();
-        if (!kept.some((item) => item.includes("AUTONOMOUS"))) kept.push("AUTONOMOUS_REALIZATION_ANALYSIS");
-        await tx
-          .update(realizationQualifications)
-          .set({ limitsJson: JSON.stringify(kept), updatedAt: noraAt })
-          .where(eq(realizationQualifications.id, qualificationId!));
         return { wrote: true as const, reason: "OK" as const };
       }
       const avis = await tx

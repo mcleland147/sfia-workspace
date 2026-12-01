@@ -532,12 +532,17 @@ export async function POST(
           .where(eq(realizationQualifications.id, txResult.qualificationId))
           .limit(1)
       )[0];
+      const accessAfterRequalify = await resolveStudioRestitutionAccess({
+        pilotId: session.pilotId,
+        projectId,
+        attemptId,
+      });
       const presented = presentStoredQualification({
         rubricsJson: storedAfterRequalify?.rubricsJson ?? JSON.stringify(q.rubrics),
         noraAnalysisMarkdown: storedAfterRequalify?.noraAnalysisMarkdown ?? attachedMarkdown,
         historyJson: storedAfterRequalify?.historyJson ?? JSON.stringify(txResult.history),
         limitsJson: storedAfterRequalify?.limitsJson ?? JSON.stringify(attached.limits),
-        contentAuthorized: access.contentAuthorized,
+        contentAuthorized: accessAfterRequalify.contentAuthorized,
       });
       return NextResponse.json({
         qualificationId: txResult.qualificationId,
@@ -597,12 +602,17 @@ export async function POST(
         .where(eq(realizationQualifications.id, id))
         .limit(1)
     )[0];
+    const accessAfterInsert = await resolveStudioRestitutionAccess({
+      pilotId: session.pilotId,
+      projectId,
+      attemptId,
+    });
     const presented = presentStoredQualification({
       rubricsJson: storedAfterInsert?.rubricsJson ?? JSON.stringify(q.rubrics),
       noraAnalysisMarkdown: storedAfterInsert?.noraAnalysisMarkdown ?? finalMarkdown,
       historyJson: storedAfterInsert?.historyJson ?? "[]",
       limitsJson: storedAfterInsert?.limitsJson ?? JSON.stringify(limits),
-      contentAuthorized: access.contentAuthorized,
+      contentAuthorized: accessAfterInsert.contentAuthorized,
     });
     return NextResponse.json({
       qualificationId: id,

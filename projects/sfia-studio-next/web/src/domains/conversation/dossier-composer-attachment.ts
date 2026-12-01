@@ -9,6 +9,11 @@ import type { DeterminingQuestion } from "./investigation-state";
 export type DossierComposerAttachment = {
   attemptId: string;
   contractId?: string | null;
+  contractVersion?: number | string | null;
+  interventionId?: string | null;
+  qualificationId?: string | null;
+  snapshotRef?: string | null;
+  availability?: string | null;
   handoffId?: string | null;
   dossierVersion?: number | string | null;
   verdictD8?: string | null;

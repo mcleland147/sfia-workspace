@@ -491,14 +491,6 @@ export async function analyzePersistedRealization(input: {
   if (!snapshotRef) {
     return { attached: false, reason: "SNAPSHOT_ABSENT", analysis: null, mode: null };
   }
-  const current = parseRealizationAnalysis(row.limitsJson);
-  if (
-    current &&
-    (current.provenance === "NORA_COGNITIVE" || current.provenance === "NORA_SUBSTITUTE") &&
-    current.snapshotRef === snapshotRef
-  ) {
-    return { attached: false, reason: "NORA_OPINION_ALREADY_ATTACHED", analysis: current, mode: current.mode };
-  }
   const access = await resolveStudioRestitutionAccess({
     pilotId: input.pilotId,
     projectId: input.projectId,
@@ -506,6 +498,14 @@ export async function analyzePersistedRealization(input: {
   });
   if (!access.contentAuthorized) {
     return { attached: false, reason: access.reason, analysis: null, mode: null };
+  }
+  const current = parseRealizationAnalysis(row.limitsJson);
+  if (
+    current &&
+    (current.provenance === "NORA_COGNITIVE" || current.provenance === "NORA_SUBSTITUTE") &&
+    current.snapshotRef === snapshotRef
+  ) {
+    return { attached: false, reason: "NORA_OPINION_ALREADY_ATTACHED", analysis: current, mode: current.mode };
   }
   const attempt = (
     await db
@@ -582,6 +582,14 @@ export async function analyzePersistedRealization(input: {
       analysis: interpreted.analysis,
       mode: reply.mode,
     };
+  }
+  const accessNow = await resolveStudioRestitutionAccess({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    attemptId: input.attemptId,
+  });
+  if (!accessNow.contentAuthorized) {
+    return { attached: false, reason: accessNow.reason, analysis: null, mode: reply.mode };
   }
   const attached = await attachValidatedRealizationAnalysis({
     qualificationId: row.id,

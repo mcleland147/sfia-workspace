@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-12-01-ML5-L3-C3-PROJECT-CONTINUITY
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — retour Nora et continuité du projet
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `b905021dd136591a64d5025ab64b8e980eb1fa53`
+- **commit**: `feat(next): continue projects from qualified realization results`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: contrôle d'accès avant restitution d'un avis déjà enregistré, suppression de l'écriture de qualification redondante, résolution serveur du dossier sélectionné, tour unique, capitalisation dans les acquis existants, contrat correctif filié.
+- **reserves**: pertinence cognitive LIVE, conversation métier longue, qualification métier de la capitalisation, finition graphique. CI non exécutée. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+- **handoff_c2b_regularise**: `dc9325beec56cde4f8af810db88c3f44429343a1`. Cette publication complète le contenu du pack. Elle n'accepte pas C2B.
+
 ## delivery_id: DELIV-2026-12-01-ML5-L3-C2B-FINALIZATION
 
 - **date_local**: 2026-12-01 (Europe/Paris)

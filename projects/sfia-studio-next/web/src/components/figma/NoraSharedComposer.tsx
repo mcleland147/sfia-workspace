@@ -23,6 +23,7 @@ export type NoraSharedComposerProps = {
   dossierAttachment?: {
     attemptId: string;
     contractId?: string | null;
+    contractVersion?: number | string | null;
     dossierVersion?: number | string | null;
     verdictD8?: string | null;
   } | null;
@@ -182,8 +183,11 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
             <p className="fig-dossier-attachment-label">Dossier D8 joint</p>
             <p className="fig-dossier-attachment-meta">
               {props.dossierAttachment.attemptId}
+              {props.dossierAttachment.contractVersion != null
+                ? ` · contrat v${props.dossierAttachment.contractVersion}`
+                : ""}
               {props.dossierAttachment.dossierVersion != null
-                ? ` · v${props.dossierAttachment.dossierVersion}`
+                ? ` · dossier v${props.dossierAttachment.dossierVersion}`
                 : ""}
               {props.dossierAttachment.verdictD8 ? ` · ${props.dossierAttachment.verdictD8}` : ""}
             </p>

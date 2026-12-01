@@ -216,6 +216,15 @@ Manifeste détaillé : [`ml5-recette-cutover-manifest-20261127.md`](./ml5-recett
 Preuves cutover : `…/web/.sfia-evidence/recette-cutover-20261127/` (gitignored).  
 Preuves activation : `…-recette-build-e8e6e06961fa/…/web/.sfia-evidence/recette-op-activation-20261127/` (gitignored).
 
+## 12. Continuité de projet — preuves différées, 1er décembre 2026
+
+La continuité construite le 1er décembre raccorde le dossier résolu au tour existant, aux acquis et au contrat correctif. Elle ne qualifie pas la pertinence d'une conversation Nora LIVE ni l'utilité métier d'une capitalisation sur un projet réel. Aucun verdict de ce cahier n'est modifié.
+
+| Scénario | Résultat attendu | Preuve obtenue | Motif | Impact | Responsable | Cible | Clôture |
+|---|---|---|---|---|---|---|---|
+| Conversation métier longue à partir d'un bilan réel | Nora poursuit sans faire recopier les pièces et distingue l'avis de la qualification | Tour isolé et substitution | Pas de consommation LIVE | La finition et la qualification intégrée restent C4 et C5 | Morris | RECETTE | GO distinct |
+| Capitalisation jugée utile par le métier | Les acquis retenus correspondent au jugement du Pilote | Statuts et provenance seulement | Le jugement métier n'est pas automatisable | Aucune promotion d'acquis | Morris | RECETTE | GO distinct |
+
 ## 11. Preuves différées après l'analyse Nora — 1er décembre 2026
 
 Le raccordement du 1er décembre rend les productions collectées consultables au commit exact, fait passer les deux parcours par le même propriétaire, et empêche le démarrage DEV de retraiter les dossiers historiques. Il ne prouve pas la pertinence d'un avis Nora LIVE ni une révocation réelle chez le fournisseur.

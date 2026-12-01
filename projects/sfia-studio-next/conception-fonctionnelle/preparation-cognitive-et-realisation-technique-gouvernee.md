@@ -1,4 +1,8 @@
 
+## Retour dans le projet — 1er décembre 2026
+
+Le retour vers Nora ouvre la conversation déjà ouverte pour le projet. Le Pilote peut retirer la référence avant l'envoi. La suite corrective est un nouveau contrat de la même intervention. Elle ne reprend ni l'autorisation ni l'exécution précédentes. Une recommandation reste une recommandation.
+
 ## Engagement fournisseur — 1er décembre 2026
 
 Les contrôles d'autorité sont opposables au moment où l'appel fournisseur est décidé. Le verrou de réalisation sérialise cet instant avec une restriction nouvelle. Le dépôt local, le travail cognitif et les dépendances déterminantes sont relus dans cette même transaction. Un refus avant effet clôt le claim et ne compte pas comme une réalisation exécutée. La transaction ne reste pas ouverte pendant l'appel. Un accusé perdu ou un effet déjà possible ne produit pas un second envoi. La consultation d'un rapport suit la même condition que sa ligne de restitution.

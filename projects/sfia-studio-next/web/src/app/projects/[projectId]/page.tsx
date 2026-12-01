@@ -20,7 +20,6 @@ import {
   type DecisionAttempt,
 } from "@/components/figma/realization-presentation";
 import {
-  mergeDraftWithDossierAttachment,
   type DossierComposerAttachment,
 } from "@/domains/conversation/dossier-composer-attachment";
 import {
@@ -344,6 +343,45 @@ export default function ProjectPage() {
   /** Figma 12.09 — durable retirable D8 dossier ref (survives draft edits). */
   const [dossierAttachment, setDossierAttachment] =
     useState<DossierComposerAttachment | null>(null);
+  useEffect(() => {
+    const attemptId = dossierAttachment?.attemptId;
+    if (!attemptId) return;
+    const snapshot = dossierAttachment?.snapshotRef ?? "";
+    let cancelled = false;
+    const query = snapshot ? `?snapshot=${encodeURIComponent(snapshot)}` : "";
+    void fetch(
+      `/api/projects/${params.projectId}/realization/attempts/${encodeURIComponent(attemptId)}/continuity${query}`,
+    )
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body: {
+        status?: string;
+        interventionId?: string | null;
+        contractId?: string | null;
+        contractVersion?: number | null;
+        qualificationId?: string | null;
+        dossierVersion?: number | null;
+        snapshotRef?: string | null;
+      } | null) => {
+        if (cancelled || !body || body.status === "denied") return;
+        setDossierAttachment((current) => {
+          if (!current || current.attemptId !== attemptId) return current;
+          return {
+            ...current,
+            interventionId: body.interventionId ?? null,
+            contractId: body.contractId ?? current.contractId ?? null,
+            contractVersion: body.contractVersion ?? null,
+            qualificationId: body.qualificationId ?? null,
+            dossierVersion: body.dossierVersion ?? current.dossierVersion ?? null,
+            snapshotRef: body.snapshotRef ?? current.snapshotRef ?? null,
+            availability: body.status ?? null,
+          };
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [dossierAttachment?.attemptId, dossierAttachment?.snapshotRef, params.projectId]);
   const [busy, setBusy] = useState(false);
   const [pilotId, setPilotId] = useState<string | null>(null);
   const [turnProjections, setTurnProjections] = useState<TurnProjection[]>([]);
@@ -3034,7 +3072,7 @@ export default function ProjectPage() {
   ) {
     // C24 / 12.09 — dossier chip travels with the turn even if draft was replaced.
     const raw = (overrideText ?? draft).trim();
-    const text = mergeDraftWithDossierAttachment(raw, dossierAttachment).trim();
+    const text = raw;
     if (!text || !preparationId) return;
     const turnGen = ++documentTurnGenRef.current;
     const focusDocumentAtSend = documentFocusRef.current?.documentId ?? null;
@@ -3061,9 +3099,13 @@ export default function ProjectPage() {
     setLiveActivityEvents([]);
     setLiveActivityHeadline("Nora prépare une réponse…");
     // Same content reuses the same turn key until a terminal result clears it.
-    if (!messageTurnKeyRef.current || messageTurnKeyRef.current.content !== text) {
+    const attachmentIdentity = dossierAttachment?.attemptId
+      ? `|dossier:${dossierAttachment.attemptId}:${dossierAttachment.snapshotRef ?? "current"}`
+      : "";
+    const turnIdentity = `${text}${attachmentIdentity}`;
+    if (!messageTurnKeyRef.current || messageTurnKeyRef.current.content !== turnIdentity) {
       messageTurnKeyRef.current = {
-        content: text,
+        content: turnIdentity,
         key:
           typeof crypto !== "undefined" && "randomUUID" in crypto
             ? `turn-${crypto.randomUUID()}`
@@ -3184,6 +3226,15 @@ export default function ProjectPage() {
           content: text,
           clientTurnKey,
           unresolvedPendingClientTurnKey: pendingBefore?.clientTurnKey,
+          ...(dossierAttachment?.attemptId
+            ? {
+                realizationAttachment: {
+                  attemptId: dossierAttachment.attemptId,
+                  observedSnapshotRef: dossierAttachment.snapshotRef ?? null,
+                  observedQualificationId: dossierAttachment.qualificationId ?? null,
+                },
+              }
+            : {}),
           ...(documentFocusRef.current
             ? { documentFocus: documentFocusRef.current }
             : {}),
@@ -3981,14 +4032,37 @@ export default function ProjectPage() {
                   </div>
                   <div className="fig-inspector-card">
                     <p className="fig-inspector-card-title">INTERVENTION</p>
-                    <p className="fig-inspector-card-body">{dossierAttachment.attemptId}</p>
+                    <p className="fig-inspector-card-body">
+                      {dossierAttachment.interventionId ?? "Non établie pour ce contrat"}
+                    </p>
                   </div>
                   <div className="fig-inspector-card">
                     <p className="fig-inspector-card-title">CONTRAT</p>
                     <p className="fig-inspector-card-body">
                       {dossierAttachment.contractId ?? "—"}
+                      {dossierAttachment.contractVersion != null
+                        ? ` · version ${dossierAttachment.contractVersion}`
+                        : ""}
+                    </p>
+                  </div>
+                  <div className="fig-inspector-card">
+                    <p className="fig-inspector-card-title">DOSSIER</p>
+                    <p className="fig-inspector-card-body">
                       {dossierAttachment.dossierVersion != null
-                        ? ` · v${dossierAttachment.dossierVersion}`
+                        ? `version ${dossierAttachment.dossierVersion}`
+                        : "version non établie"}
+                      {dossierAttachment.availability
+                        ? ` · ${
+                            dossierAttachment.availability === "authorized"
+                              ? "disponible"
+                              : dossierAttachment.availability === "requalified"
+                                ? "version sélectionnée obsolète"
+                                : dossierAttachment.availability === "restricted"
+                                  ? "inaccessible"
+                                  : dossierAttachment.availability === "unavailable"
+                                    ? "contenu non disponible"
+                                    : dossierAttachment.availability
+                          }`
                         : ""}
                     </p>
                   </div>
