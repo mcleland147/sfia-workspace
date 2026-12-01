@@ -58,6 +58,48 @@ function assessDossierForRow(
   });
 }
 
+function consultationDossier(input: {
+  attemptId: string;
+  assessed: ReturnType<typeof assessDossierForRow>;
+  handoff: { id: string; status: string; integrityHash: string | null } | undefined;
+  manifest: HandoffManifest | null;
+  live: Record<string, unknown>;
+  planContractId: string | null;
+}) {
+  const listed = (state: string, items: string[] | undefined) =>
+    state === "unknown" ? undefined : items ?? [];
+  return {
+    attemptId: input.attemptId,
+    contractId: input.planContractId,
+    handoffId: input.handoff?.id ?? null,
+    handoffStatus: input.handoff?.status ?? "MISSING",
+    dossierVersion:
+      typeof input.live.restitutionDossierVersion === "number" ? input.live.restitutionDossierVersion : null,
+    integrityHash: input.handoff?.integrityHash ?? null,
+    filesCreated: listed(input.assessed.filesCreated.state, input.manifest?.filesCreated),
+    filesModified: listed(input.assessed.filesModified.state, input.manifest?.filesModified),
+    filesObserved: input.manifest?.filesObserved,
+    filesConsulted: input.manifest?.filesConsulted,
+    testsDeclared: listed(input.assessed.testsDeclared.state, input.manifest?.testsDeclared),
+    testsCaptured: listed(input.assessed.testsCaptured.state, input.manifest?.testsCaptured),
+    gaps: listed(input.assessed.gaps.state, input.manifest?.gaps),
+    sourcesConsulted: input.manifest?.sourcesConsulted,
+    git: input.manifest?.git ?? null,
+    terminalStatus: typeof input.live.terminalStatus === "string" ? input.live.terminalStatus : null,
+    pipelineStatus:
+      typeof input.live.restitutionPipelineStatus === "string" ? input.live.restitutionPipelineStatus : null,
+    availability: input.assessed.availability,
+    qualificationState: input.assessed.qualification,
+    noraAnalysis: input.assessed.noraAnalysis,
+    restitutions: input.assessed.restitutions,
+    filesCreatedState: input.assessed.filesCreated.state,
+    filesModifiedState: input.assessed.filesModified.state,
+    testsDeclaredState: input.assessed.testsDeclared.state,
+    testsCapturedState: input.assessed.testsCaptured.state,
+    limits: input.assessed.limits,
+  };
+}
+
 export async function GET(
   _req: Request,
   ctx: { params: Promise<{ projectId: string; attemptId: string }> },
@@ -122,16 +164,6 @@ export async function GET(
       Boolean(row?.noraAnalysisMarkdown),
       manifest,
     );
-    if (!row) {
-      return NextResponse.json({ status: "MISSING", qualification: null, dossier: assessed });
-    }
-    const markdown = row.noraAnalysisMarkdown;
-    let history: unknown[] = [];
-    try {
-      history = JSON.parse(row.historyJson || "[]") as unknown[];
-    } catch {
-      history = [];
-    }
     let live: Record<string, unknown> = {};
     let planContractId: string | null = null;
     try {
@@ -140,17 +172,28 @@ export async function GET(
       live = {};
     }
     try {
-      const plan = JSON.parse(attemptRow?.planJson || "{}") as {
-        contractId?: string;
-      };
-      planContractId = plan.contractId ?? null;
+      planContractId = (JSON.parse(attemptRow?.planJson || "{}") as { contractId?: string }).contractId ?? null;
     } catch {
       planContractId = null;
     }
-    const dossierVersion =
-      typeof live.restitutionDossierVersion === "number"
-        ? live.restitutionDossierVersion
-        : null;
+    const dossier = consultationDossier({
+      attemptId,
+      assessed,
+      handoff,
+      manifest,
+      live,
+      planContractId,
+    });
+    if (!row) {
+      return NextResponse.json({ status: "MISSING", qualification: null, dossier });
+    }
+    const markdown = row.noraAnalysisMarkdown;
+    let history: unknown[] = [];
+    try {
+      history = JSON.parse(row.historyJson || "[]") as unknown[];
+    } catch {
+      history = [];
+    }
     return NextResponse.json({
       status: row.status,
       qualification: {
@@ -163,39 +206,7 @@ export async function GET(
         limits: JSON.parse(row.limitsJson || "[]"),
         history,
         updatedAt: row.updatedAt?.toISOString() ?? null,
-        // C23 — structured dossier projection for Figma 12.08–12.13 (honest MISSING/N/A).
-        dossier: {
-          attemptId,
-          contractId: planContractId,
-          handoffId: handoff?.id ?? null,
-          handoffStatus: handoff?.status ?? "MISSING",
-          dossierVersion,
-          integrityHash: handoff?.integrityHash ?? null,
-          filesCreated: manifest?.filesCreated ?? [],
-          filesModified: manifest?.filesModified ?? [],
-          filesObserved: manifest?.filesObserved ?? [],
-          filesConsulted: manifest?.filesConsulted ?? [],
-          testsDeclared: manifest?.testsDeclared ?? [],
-          testsCaptured: manifest?.testsCaptured ?? [],
-          gaps: manifest?.gaps ?? [],
-          sourcesConsulted: manifest?.sourcesConsulted ?? [],
-          git: manifest?.git ?? null,
-          terminalStatus:
-            typeof live.terminalStatus === "string" ? live.terminalStatus : null,
-          pipelineStatus:
-            typeof live.restitutionPipelineStatus === "string"
-              ? live.restitutionPipelineStatus
-              : null,
-          availability: assessed.availability,
-          qualificationState: assessed.qualification,
-          noraAnalysis: assessed.noraAnalysis,
-          restitutions: assessed.restitutions,
-          filesCreatedState: assessed.filesCreated.state,
-          filesModifiedState: assessed.filesModified.state,
-          testsDeclaredState: assessed.testsDeclared.state,
-          testsCapturedState: assessed.testsCaptured.state,
-          limits: assessed.limits,
-        },
+        dossier,
       },
     });
   } catch (e) {
