@@ -448,7 +448,7 @@ describe("realization analysis finalization", () => {
     live.restitutionPipelineStatus = "PARTIAL";
     await db
       .update(effectAttempts)
-      .set({ resultJson: JSON.stringify(live), updatedAt: before.updatedAt })
+      .set({ status: "AMBIGUOUS", resultJson: JSON.stringify(live), updatedAt: before.updatedAt })
       .where(eq(effectAttempts.id, attemptId));
     process.env.STUDIO_LANE = "DEV";
     delete process.env.SFIA_DEV_STARTUP_HOLD;

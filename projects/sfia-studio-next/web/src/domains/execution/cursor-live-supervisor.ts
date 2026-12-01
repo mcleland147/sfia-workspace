@@ -279,6 +279,11 @@ export async function resumeDispatchedLiveSupervisors(): Promise<{
       skipped += 1;
       continue;
     }
+    const { devHistoricalStartupHeld } = await import("./cursor-autonomous-restitution");
+    if (devHistoricalStartupHeld() && row.status !== "DISPATCHED") {
+      skipped += 1;
+      continue;
+    }
     const r = ensureCursorLiveSupervisor({
       pilotId: row.pilotId,
       projectId: row.projectId,
