@@ -41,7 +41,7 @@ import {
 } from "@/domains/knowledge/service";
 import {
   dependentSelectionRestricted,
-  directAttemptIdFromStoredTurn,
+  attemptIdsIntroducedByStoredTurn,
   maskDependentTurn,
   mergeMobilizedAttemptIds,
   redactRestrictedText,
@@ -1695,7 +1695,7 @@ export async function postUserMessageAndNora(
   const contextAssistantIds = new Set(
     contextMessages.filter((message) => message.role === "assistant").map((message) => message.id),
   );
-  const priorDirectAttemptIds: string[] = [];
+  const priorAttemptIds: string[] = [];
   if (contextAssistantIds.size > 0) {
     const priorTurns = await db
       .select({
@@ -1706,13 +1706,14 @@ export async function postUserMessageAndNora(
       .where(eq(conversationTurnCommands.conversationId, ctx.conversation.id));
     for (const turn of priorTurns) {
       if (!turn.assistantMessageId || !contextAssistantIds.has(turn.assistantMessageId)) continue;
-      const attemptId = directAttemptIdFromStoredTurn(turn.resultJson);
-      if (attemptId) priorDirectAttemptIds.push(attemptId);
+      const visible = contextMessages.find((message) => message.id === turn.assistantMessageId);
+      if (!visible || visible.content === WITHHELD_DERIVED_RESPONSE) continue;
+      priorAttemptIds.push(...attemptIdsIntroducedByStoredTurn(turn.resultJson));
     }
   }
   const mobilizedAttemptIds = mergeMobilizedAttemptIds({
     directSelection: selectionBinding,
-    priorDirectAttemptIds,
+    priorAttemptIds,
     knowledgeAttemptIds: knowledgeForNora.mobilizedRealizationAttemptIds,
   });
   let knowledgeResumeHints: Awaited<ReturnType<typeof selectRelevantKnowledgeContext>> | null =

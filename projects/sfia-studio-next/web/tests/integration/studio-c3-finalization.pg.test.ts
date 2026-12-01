@@ -1151,4 +1151,109 @@ describe("C3 finalisation on the product path", () => {
     expect(context.snippets.join("\n")).not.toContain("Acquis dérivé de la réalisation");
     expect(context.snippets.join("\n")).toContain("Connaissance indépendante du pilote");
   }, 120_000);
+
+  it("R02 keeps a transitive dependency after the source turn leaves the window", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("c4-r02");
+    const direct =
+      "Le constat du dossier joint se confirme par la pièce capturée, sans que je reprenne son libellé.";
+    const derived =
+      "La suite s'appuie sur le constat déjà établi pour le dossier, sans nouvelle pièce jointe.";
+    const filler = "Étape intermédiaire qui s'appuie sur la réponse dérivée déjà présente.";
+    const conclusion =
+      "La conclusion reprend la réponse dérivée après la sortie du dossier d'origine.";
+    const independent =
+      "Ce message traite d'un sujet indépendant et n'utilise aucun dossier de réalisation.";
+    const origin = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: contractBody("Instruction de la source transitive"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const qualified = qualifyCursorRealization({
+      contractFingerprint: origin.fingerprint,
+      acceptanceCriteria: ["critère de la chaîne transitive"],
+      handoffStatus: "RECEIVED",
+      reportMarkdown: "Rapport de la chaîne transitive.",
+      manifest: { filesCreated: ["src/chaine.ts"], testsDeclared: ["chaine"], testsCaptured: ["chaine"] },
+      criterionEvidence: { "critère de la chaîne transitive": { refs: ["proof:chaine"], verified: true } },
+    });
+    const attempt = await executed({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: origin.contractId,
+      contractKey: origin.contractKey,
+      version: origin.version,
+      fingerprint: origin.fingerprint,
+      rubricsJson: JSON.stringify(qualified.rubrics),
+    });
+    const base = {
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+    };
+    expect((await send({
+      ...base,
+      key: `r02-a-${attempt.attemptId}`,
+      attemptId: attempt.attemptId,
+      snapshot: "snap-origin",
+      qualificationId: attempt.qualificationId,
+      content: SIM_PROMPTS.C4S,
+    })).status).toBe(200);
+    expect((await send({ ...base, key: `r02-b-${attempt.attemptId}`, content: SIM_PROMPTS.C4I })).status).toBe(200);
+    expect((await send({ ...base, key: `r02-f1-${attempt.attemptId}`, content: SIM_PROMPTS.C4F })).status).toBe(200);
+    expect((await send({ ...base, key: `r02-f2-${attempt.attemptId}`, content: SIM_PROMPTS.C4F })).status).toBe(200);
+    const acquired = await db
+      .select({ id: knowledgeAcquis.id, provenanceJson: knowledgeAcquis.provenanceJson })
+      .from(knowledgeAcquis)
+      .where(eq(knowledgeAcquis.preparationId, seeded.preparationId));
+    for (const row of acquired) {
+      if (row.provenanceJson.includes(attempt.attemptId)) {
+        await db.delete(knowledgeAcquis).where(eq(knowledgeAcquis.id, row.id));
+      }
+    }
+    const knowledge = await selectRelevantKnowledgeContext(
+      seeded.pilotId,
+      seeded.preparationId,
+      SIM_PROMPTS.C4C,
+      { projectId: seeded.projectId },
+    );
+    expect(knowledge.mobilizedRealizationAttemptIds).not.toContain(attempt.attemptId);
+    expect((await send({ ...base, key: `r02-c-${attempt.attemptId}`, content: SIM_PROMPTS.C4C })).status).toBe(200);
+    const transmitted = (continuityConductorObservation.lines ?? []).join("\n");
+    expect(transmitted).not.toContain(direct);
+    expect(transmitted).toContain(derived);
+    const [stored] = await db
+      .select({ resultJson: conversationTurnCommands.resultJson })
+      .from(conversationTurnCommands)
+      .where(eq(conversationTurnCommands.clientTurnKey, `r02-c-${attempt.attemptId}`));
+    const parsed = JSON.parse(stored?.resultJson ?? "{}") as {
+      mobilizedAttemptIds?: string[];
+      realizationSelection?: string | null;
+    };
+    expect(parsed.mobilizedAttemptIds).toContain(attempt.attemptId);
+    expect(parsed.realizationSelection ?? "").not.toContain(attempt.attemptId);
+    const preserved = await db.select({ content: messages.content }).from(messages);
+    expect(preserved.some((row) => row.content.includes(conclusion))).toBe(true);
+    await db.delete(realizationHandoffs).where(eq(realizationHandoffs.attemptId, attempt.attemptId));
+    const visible = (await listMessages(seeded.pilotId, seeded.preparationId)).map((message) => message.content).join("\n");
+    expect(visible).not.toContain(direct);
+    expect(visible).not.toContain(derived);
+    expect(visible).not.toContain(filler);
+    expect(visible).not.toContain(conclusion);
+    const replay = await lookup(seeded.pilotId, seeded.preparationId, `r02-c-${attempt.attemptId}`);
+    expect(JSON.stringify(await replay.json())).not.toContain(conclusion);
+    const separate = await openOrCreatePreparation(seeded.pilotId);
+    expect((await send({
+      pilotId: seeded.pilotId,
+      preparationId: separate.id,
+      key: `r02-n-${attempt.attemptId}`,
+      content: SIM_PROMPTS.C4N,
+    })).status).toBe(200);
+    const separateVisible = (await listMessages(seeded.pilotId, separate.id)).map((message) => message.content).join("\n");
+    expect(separateVisible).toContain(independent);
+    expect((continuityConductorObservation.lines ?? []).join("\n")).not.toContain(conclusion);
+    expect((continuityConductorObservation.lines ?? []).join("\n")).not.toContain(direct);
+  }, 180_000);
 });

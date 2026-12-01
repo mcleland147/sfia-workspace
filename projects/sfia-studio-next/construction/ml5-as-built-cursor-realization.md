@@ -1,4 +1,12 @@
 
+## Consultation et registre — correction C4, 2 décembre 2026
+
+Une production lue appartient à une tentative, un dépôt, un chemin et un commit. Le corps n'est affiché que si cette identité est encore la consultation active et si le fichier reste autorisé. Changer de bilan, de tentative ou de projet invalide la lecture en cours. Une réponse réseau tardive est ignorée. Le même lecteur sert le suivi d'exécution et le bilan.
+
+Une réponse antérieure réellement présente dans la fenêtre du conducteur transmet son rattachement direct et les dépendances déjà enregistrées dans `mobilizedAttemptIds`. Le nouveau tour les conserve. Une réponse déjà masquée, dont le texte protégé n'est plus transmis, ne les réintroduit pas. Un tour ancien sans ce champ ne reçoit pas de filiation inventée. Une autre préparation du même projet, qui n'a pas reçu la source, reste visible. Le stockage n'est pas effacé.
+
+La règle générale des listes annule le padding du registre. Le sélecteur corrigé place les cartes au début du nom de l'intervention, après le chevron. Les cartes sœurs partagent cette origine et prennent la largeur restante. Le dépliage, la sélection et la hauteur utile ne sont pas repris.
+
 ## Espaces projet — ergonomie C4, 1er décembre 2026
 
 Les panneaux de Résultats & preuves occupent la hauteur restante de l'espace, avec la marge basse de 16 CSS px déjà utilisée par Exécution. Un bandeau d'état réduit cette hauteur au lieu d'ajouter une seconde marge. Le registre reprend le dépliage par intervention : le bilan sélectionné ouvre son groupe, le repli ne change pas la sélection, et un dossier non disponible n'est pas listé. Depuis Livrables et Git, le rapport SDK, le handoff et les productions détenus s'ouvrent dans le bilan. Une production est lue au commit enregistré. Une pièce absente ou retirée n'a pas de lien. Un tour sans pièce jointe reste dépendant si son contexte contenait une réponse liée à une réalisation ou si un acquis sélectionné porte cette provenance. Le contenu est masqué à la consultation. Une autre conversation du projet, qui n'a pas reçu cette source, reste visible. Le stockage n'est pas effacé.

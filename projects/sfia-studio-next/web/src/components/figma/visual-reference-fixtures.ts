@@ -230,14 +230,27 @@ export function resultsReferencePreview(frame: string, incomplete: boolean): Res
           tripleRestitution: attempt.live.tripleRestitution
             ? {
                 ...attempt.live.tripleRestitution,
+                productions: {
+                  ...attempt.live.tripleRestitution.productions,
+                  repository: "horizon/exemple",
+                  commitSha: attempt.attemptId === "res-006" ? "ab12cd34ef56" : "9a7c2d1e4b80",
+                },
                 handoffMarkdown: "Review Handoff d'exemple, détenu pour la consultation.",
                 productionRefs: [
                   {
-                    path: "horizon/app/validation.ts",
-                    commitSha: "9a7c2d1e4b80",
+                    path: attempt.attemptId === "res-006" ? "horizon/app/legacy.ts" : "horizon/app/validation.ts",
+                    commitSha: attempt.attemptId === "res-006" ? "ab12cd34ef56" : "9a7c2d1e4b80",
                     availability: "publication_observed",
                     currentAccess: "authorized",
                   },
+                  ...(attempt.attemptId === "res-007"
+                    ? [{
+                        path: "horizon/app/second.ts",
+                        commitSha: "9a7c2d1e4b80",
+                        availability: "publication_observed",
+                        currentAccess: "authorized" as const,
+                      }]
+                    : []),
                 ],
               }
             : attempt.live.tripleRestitution,

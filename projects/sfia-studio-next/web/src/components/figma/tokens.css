@@ -7976,13 +7976,19 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   gap: 6px;
   margin-top: 6px;
 }
-.fig-results-bilans-ul {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0 0 0 28px;
-  display: flex;
-  flex-direction: column;
+.fig-cursor-realization ul.fig-results-bilans-ul {
+  margin: 0;
+  /* Figma 1601:2255 paddingLeft 14, measured from an intervention frame whose text starts on the chevron.
+     The runtime name starts after the 22px chevron column: summary padding 8 + column 22 + gap 8. */
+  padding: 0 0 0 38px;
   gap: 6px;
+}
+.fig-cursor-realization ul.fig-results-bilans-ul > li {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  gap: 0;
 }
 .fig-results-piece-list {
   list-style: none;

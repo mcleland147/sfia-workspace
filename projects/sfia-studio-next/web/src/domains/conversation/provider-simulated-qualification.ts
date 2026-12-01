@@ -59,6 +59,8 @@ export const SIM_PROMPTS = {
   C4I: "Poursuis à partir du constat déjà établi, sans nouvelle pièce.",
   C4K: "Reprends l'acquis dérivé du dossier, sans pièce jointe nouvelle.",
   C4N: "Décris uniquement un sujet indépendant de tout dossier de réalisation.",
+  C4F: "Ajoute une étape neutre de continuité, sans nouvelle pièce.",
+  C4C: "Conclus à partir de la dernière réponse dérivée, sans rattacher de dossier.",
 } as const;
 
 const SCENARIOS: Record<string, NoraTurnQualification> = {
@@ -481,6 +483,18 @@ const SCENARIOS: Record<string, NoraTurnQualification> = {
     goal: "Rester indépendant du dossier",
     replyDraft:
       "Ce message traite d'un sujet indépendant et n'utilise aucun dossier de réalisation.",
+    intents: [],
+  }),
+
+  [SIM_PROMPTS.C4F]: base({
+    goal: "Poursuivre la chaîne sans nouvelle pièce",
+    replyDraft: "Étape intermédiaire qui s'appuie sur la réponse dérivée déjà présente.",
+    intents: [],
+  }),
+
+  [SIM_PROMPTS.C4C]: base({
+    goal: "Conclure depuis la réponse dérivée",
+    replyDraft: "La conclusion reprend la réponse dérivée après la sortie du dossier d'origine.",
     intents: [],
   }),
 

@@ -1,3 +1,4 @@
+| 2026-12-02 | Correction finale C4 | Identité de lecture Git, dépendance transitive conservée, cartes de bilan sous le nom de l'intervention | Revue Morris du delivery correctif |
 | 2026-12-01 | Ergonomie des espaces projet | Hauteur utile alignée sur l'exécution, registre dépliable, consultation des pièces détenues, dépendance indirecte masquée | Revue Morris de la finalisation UX |
 | 2026-12-01 | Finalisation convergence UX | Masquage d'une reformulation, registre métier, onglets répartis, historique consultable, contexte Nora partagé | Revue Morris de la finalisation C4 |
 | 2026-12-01 | Convergence résultats et preuves | Sept références v0.19, registre par intervention, critères en variante, retour Nora retirable, rectangles stables à 0 CSS px | Revue Morris de C4 |

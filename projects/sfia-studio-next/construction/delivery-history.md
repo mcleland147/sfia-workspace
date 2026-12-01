@@ -1,3 +1,17 @@
+## delivery_id: DELIV-2026-12-02-ML5-L3-C4-FINAL-CORRECTION
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV only — identité des lectures Git, dépendances transitives, indentation du registre
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `c1be74692d3056d666984875edc70210cf8f5acb`
+- **commit**: `fix(next): finalize realization evidence confidentiality and registry hierarchy`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: une lecture de production reste attachée au projet, à la tentative, au dépôt, au chemin et au commit. Une réponse tardive ou un changement de bilan ne réaffiche pas le corps précédent. Une réponse qui a reçu une réponse déjà dépendante conserve ces identifiants, y compris après la sortie du tour d'origine de la fenêtre. Les cartes de bilan commencent au niveau du nom de l'intervention.
+- **preuves**: 12 tests, provider_contacted NO. Corps simulé `CORPS-VALIDATION` au commit `9a7c2d1e4b80`. Bilan suivant `res-006` au commit `ab12cd34ef56`. Carte alignée sur le titre, delta 0 CSS px. Build visuel `.next-e2e` `El55w0bUG_Roe020mEZMT`.
+- **reserves**: Nora LIVE non appelée. Corps GitHub réel non ouvert. Les tours historiques sans `mobilizedAttemptIds` ne reçoivent pas de filiation reconstruite. CI NOT RUN — BY MANDATE. NO RELEASE.
+- **rollback**: conserver le runtime `blJO5cMXqVEPS3HLDeQkI` avant remplacement. Rollbacks antérieurs inchangés.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-01-ML5-L3-C4-WORKSPACE-ERGONOMICS
 
 - **date_local**: 2026-12-01 (Europe/Paris)

@@ -143,9 +143,22 @@ function storedMobilizedAttemptIds(resultJson: string | null | undefined): strin
   }
 }
 
-/** Direct dossier binding only. Inherited context does not propagate through this read. */
+/** Direct dossier binding of one stored turn. It does not, by itself, read the mobilized list. */
 export function directAttemptIdFromStoredTurn(resultJson: string | null | undefined): string | null {
   return attemptIdFromRealizationSelection(selectionFromResult(resultJson));
+}
+
+/**
+ * Dependencies recorded for a turn that was actually introduced into a later context.
+ * A historical turn without mobilizedAttemptIds contributes only its direct binding.
+ * No lineage is reconstructed beyond the stored metadata.
+ */
+export function attemptIdsIntroducedByStoredTurn(resultJson: string | null | undefined): string[] {
+  const ids = new Set<string>();
+  const direct = directAttemptIdFromStoredTurn(resultJson);
+  if (direct) ids.add(direct);
+  for (const id of storedMobilizedAttemptIds(resultJson)) ids.add(id);
+  return [...ids];
 }
 
 export function attemptIdFromAcquisProvenance(provenanceJson: string): string | null {
@@ -155,13 +168,13 @@ export function attemptIdFromAcquisProvenance(provenanceJson: string): string | 
 /** Sources actually introduced into this turn: its attachment, the bound replies in its context, and the acquis it selected. */
 export function mergeMobilizedAttemptIds(input: {
   directSelection: string | null | undefined;
-  priorDirectAttemptIds: string[];
+  priorAttemptIds: string[];
   knowledgeAttemptIds: string[];
 }): string[] {
   const ids = new Set<string>();
   const direct = attemptIdFromRealizationSelection(input.directSelection);
   if (direct) ids.add(direct);
-  for (const id of [...input.priorDirectAttemptIds, ...input.knowledgeAttemptIds]) {
+  for (const id of [...input.priorAttemptIds, ...input.knowledgeAttemptIds]) {
     if (id.startsWith("efx_")) ids.add(id);
   }
   return [...ids];

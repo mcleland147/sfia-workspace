@@ -37,6 +37,7 @@ import {
   type BilanTab,
   type HeldPieceFile,
   type HeldPieces,
+  type HeldProductionReading,
 } from "./RealizationBilan";
 import type { D8Rubric } from "@/domains/proofs/cursor-qualify";
 
@@ -399,7 +400,7 @@ export function CursorRealizationSurface(props: {
   );
   const [followedAttemptId, setFollowedAttemptId] = useState<string | null>(null);
   const [followPanel, setFollowPanel] = useState<"activity" | "report" | "handoff" | "productions">("activity");
-  const [productionReading, setProductionReading] = useState<string | null>(null);
+  const [productionReading, setProductionReading] = useState<HeldProductionReading | null>(null);
   const dismissedFollowupRef = useRef<string | null>(null);
   const productionReadToken = useRef(0);
   const [contractOpen, setContractOpen] = useState<Record<string, boolean>>({});
@@ -548,35 +549,57 @@ export function CursorRealizationSurface(props: {
     item: HeldPieceFile,
   ) => {
     void (async () => {
-      if (!item.commitSha || item.currentAccess !== "authorized") return;
       const token = productionReadToken.current + 1;
       productionReadToken.current = token;
-      setProductionReading("Lecture du fichier au commit immuable.");
-      const linksResponse = await fetch(`/api/projects/${props.projectId}/git/links`);
-      const linksBody = await linksResponse.json().catch(() => ({})) as {
-        links?: Array<{ repositoryId?: string; fullName?: string }>;
+      const identity = {
+        projectId: props.projectId,
+        attemptId,
+        repository,
+        path: item.path,
+        commitSha: item.commitSha ?? "",
       };
-      if (productionReadToken.current !== token) return;
-      const link = (linksBody.links ?? []).find((candidate) => candidate.fullName === repository);
-      if (!linksResponse.ok || !link?.repositoryId) {
-        setProductionReading(`Référence conservée : ${item.path} @ ${item.commitSha}. Aucun dépôt lié ne permet la lecture.`);
+      const publish = (status: HeldProductionReading["status"], content: string) => {
+        if (productionReadToken.current !== token || !identity.commitSha) return;
+        setProductionReading({ ...identity, commitSha: identity.commitSha, status, content });
+      };
+      if (!item.commitSha || item.currentAccess !== "authorized") {
+        setProductionReading(null);
         return;
       }
-      const query = new URLSearchParams({
-        repositoryId: link.repositoryId,
-        path: item.path,
-        ref: item.commitSha,
-      });
-      const fileResponse = await fetch(`/api/projects/${props.projectId}/git/file?${query.toString()}`);
-      const fileBody = await fileResponse.json().catch(() => ({})) as { content?: string };
-      if (productionReadToken.current !== token) return;
-      setProductionReading(
-        fileResponse.ok && fileBody.content
-          ? fileBody.content
-          : `Lecture refusée pour ${item.path} @ ${item.commitSha}.`,
-      );
+      publish("reading", "Lecture du fichier au commit immuable.");
+      try {
+        const linksResponse = await fetch(`/api/projects/${props.projectId}/git/links`);
+        const linksBody = await linksResponse.json().catch(() => ({})) as {
+          links?: Array<{ repositoryId?: string; fullName?: string }>;
+        };
+        if (productionReadToken.current !== token) return;
+        const link = (linksBody.links ?? []).find((candidate) => candidate.fullName === repository);
+        if (!linksResponse.ok || !link?.repositoryId) {
+          publish("absent", `Référence conservée : ${item.path} @ ${item.commitSha}. Aucun dépôt lié ne permet la lecture.`);
+          return;
+        }
+        const query = new URLSearchParams({
+          repositoryId: link.repositoryId,
+          path: item.path,
+          ref: item.commitSha,
+        });
+        const fileResponse = await fetch(`/api/projects/${props.projectId}/git/file?${query.toString()}`);
+        const fileBody = await fileResponse.json().catch(() => ({})) as { content?: string };
+        if (productionReadToken.current !== token) return;
+        if (fileResponse.ok && fileBody.content) publish("content", fileBody.content);
+        else if (fileResponse.status === 403 || fileResponse.status === 404) {
+          publish("refused", `Lecture refusée pour ${item.path} @ ${item.commitSha}.`);
+        } else publish("error", `Lecture indisponible pour ${item.path} @ ${item.commitSha}.`);
+      } catch {
+        publish("error", `Lecture indisponible pour ${item.path} @ ${item.commitSha}.`);
+      }
     })();
   }, [props.projectId]);
+
+  useEffect(() => {
+    productionReadToken.current += 1;
+    setProductionReading(null);
+  }, [props.projectId, selectedAttempt?.attemptId, followedAttemptId]);
 
   /** Consultation only. The server supervisor owns observation. */
   useEffect(() => {
@@ -855,7 +878,13 @@ export function CursorRealizationSurface(props: {
       setBilan(
         attempt.attemptId === props.referencePreview.selectedAttemptId
           ? props.referencePreview.bilan
-          : null,
+          : {
+              verdict: "PARTIAL",
+              rubrics: [],
+              limits: [],
+              history: [],
+              heldHandoff: null,
+            },
       );
       return;
     }
@@ -1327,7 +1356,13 @@ export function CursorRealizationSurface(props: {
           }}
           busy={busy}
           panel={followPanel}
-          productionReading={productionReading}
+          productionReading={
+            productionReading &&
+            productionReading.projectId === props.projectId &&
+            productionReading.attemptId === followedAttempt.attemptId
+              ? productionReading.content
+              : null
+          }
           onPanel={setFollowPanel}
           onReadProduction={(item: FollowupProduction) => {
             readHeldProduction(followedAttempt.attemptId, repository, item);

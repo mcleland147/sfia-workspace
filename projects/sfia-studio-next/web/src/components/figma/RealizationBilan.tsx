@@ -45,6 +45,34 @@ export type HeldPiece = {
 
 export type HeldPieces = Record<HeldPieceKey, HeldPiece>;
 
+export type HeldProductionReading = {
+  projectId: string;
+  attemptId: string;
+  repository: string | null;
+  path: string;
+  commitSha: string;
+  status: "reading" | "content" | "absent" | "refused" | "error";
+  content: string;
+};
+
+/** The memorized body is shown only for the file still authorized on this attempt. */
+export function heldProductionVisible(
+  attemptId: string,
+  piece: {
+    consultable: boolean;
+    files?: Array<{ path: string; commitSha: string | null; currentAccess?: string | null }>;
+  },
+  reading: Pick<HeldProductionReading, "attemptId" | "path" | "commitSha"> | null,
+): boolean {
+  if (!piece.consultable || !reading || reading.attemptId !== attemptId) return false;
+  return (piece.files ?? []).some(
+    (file) =>
+      file.path === reading.path &&
+      file.commitSha === reading.commitSha &&
+      file.currentAccess === "authorized",
+  );
+}
+
 export type BilanDossierStructured = {
   attemptId: string;
   contractId?: string | null;
@@ -237,8 +265,9 @@ function CriteriaAndHistory(props: {
 }
 
 function PieceConsultations(props: {
+  attemptId: string;
   pieces: HeldPieces;
-  productionReading?: string | null;
+  productionReading?: HeldProductionReading | null;
   onReadProduction?: (file: HeldPieceFile) => void;
 }) {
   const [open, setOpen] = useState<HeldPieceKey | null>(null);
@@ -267,8 +296,17 @@ function PieceConsultations(props: {
             ))}
           </ul>
         ) : null}
-        {piece.key === "productions" && props.productionReading ? (
-          <pre className="fig-followup-raw" data-testid="bilan-production-reading">{props.productionReading}</pre>
+        {piece.key === "productions" && heldProductionVisible(props.attemptId, piece, props.productionReading ?? null) && props.productionReading ? (
+          <pre
+            className="fig-followup-raw"
+            data-testid="bilan-production-reading"
+            data-reading-status={props.productionReading.status}
+            data-reading-attempt={props.productionReading.attemptId}
+            data-reading-path={props.productionReading.path}
+            data-reading-commit={props.productionReading.commitSha}
+          >
+            {props.productionReading.content}
+          </pre>
         ) : null}
         {!piece.consultable ? <p className="fig-cv-meta">{piece.reason}</p> : null}
         <button type="button" className="fig-cv-link" data-testid="bilan-piece-back" onClick={() => setOpen(null)}>
@@ -359,7 +397,7 @@ export function RealizationBilan(props: {
   history?: HeldHistory[];
   heldHandoff?: string | null;
   pieces?: HeldPieces | null;
-  productionReading?: string | null;
+  productionReading?: HeldProductionReading | null;
   onReadProduction?: (file: HeldPieceFile) => void;
   initialSynthesisVariant?: "bilan" | "criteres";
   identity?: {
@@ -751,7 +789,8 @@ export function RealizationBilan(props: {
             </p>
             {props.pieces ? (
               <PieceConsultations
-                key={props.activeTab}
+                key={`${props.attemptId}-${props.activeTab}`}
+                attemptId={props.attemptId}
                 pieces={props.pieces}
                 productionReading={props.productionReading}
                 onReadProduction={props.onReadProduction}
@@ -783,7 +822,8 @@ export function RealizationBilan(props: {
             />
             {props.pieces ? (
               <PieceConsultations
-                key={props.activeTab}
+                key={`${props.attemptId}-${props.activeTab}`}
+                attemptId={props.attemptId}
                 pieces={props.pieces}
                 productionReading={props.productionReading}
                 onReadProduction={props.onReadProduction}
