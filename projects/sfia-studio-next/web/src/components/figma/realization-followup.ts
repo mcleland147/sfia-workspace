@@ -332,8 +332,12 @@ export function realizationDuration(input: FollowupSource): string | null {
 
 /** Machine codes recorded during observation. They are not mandate restrictions. */
 export function isOperationalDiagnostic(value: string): boolean {
-  const head = value.split(/\s+[—–-]\s+/)[0]?.trim() ?? value.trim();
-  return /^[A-Z][A-Z0-9_]{2,}$/.test(head);
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  const head = trimmed.split(/[:\s—–-]/)[0] ?? trimmed;
+  if (/^[A-Z][A-Z0-9_]{2,}$/.test(head)) return true;
+  const token = trimmed.split(/\s/)[0] ?? trimmed;
+  return /^[A-Z][A-Z0-9]+(?:_[A-Za-z0-9.-]+)+$/.test(token);
 }
 
 /** Pilot-facing mandate limits. Operational diagnostics stay in the technical trace. */

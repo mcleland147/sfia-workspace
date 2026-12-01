@@ -76,6 +76,9 @@ describe("realization follow-up projection", () => {
     expect(mandateRestrictionLine(["LIVE_SDK", "DISPATCH_ACCEPTED_WITHOUT_WAIT", "Publication bornée"])).toBe("Publication bornée");
     expect(mandateRestrictionLine(["LIVE_SDK"])).toBe("Aucune restriction de mandat distincte des diagnostics opérationnels.");
     expect(isOperationalDiagnostic("OBSERVE_NO_API_KEY — rester DISPATCHED")).toBe(true);
+    expect(isOperationalDiagnostic("MODEL_composer-2.5")).toBe(true);
+    expect(isOperationalDiagnostic("WAIT_FAILED:Cannot wait on a detached running run")).toBe(true);
+    expect(mandateRestrictionLine(["LIVE_SDK", "MODEL_composer-2.5", "WAIT_FAILED:Cannot wait on a detached running run", "LAST_STATUS_running"])).toBe("Aucune restriction de mandat distincte des diagnostics opérationnels.");
     const led = projectFollowupEvents({
       status: "COMPLETED",
       terminalStatus: "finished",
