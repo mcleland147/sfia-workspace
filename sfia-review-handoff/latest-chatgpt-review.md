@@ -1,539 +1,159 @@
-# Review Pack — qualification visuelle reproductible
+# SFIA v2.6 — Review Pack FULL
 
 Date : 1er décembre 2026
-GO : Morris explicite
+GO : Morris explicite, transposition exhaustive L2
 Cycle : 8 — Delivery
 Profil : Critical
-Candidat publié : 5fc99e378e3723be84c28820f88fb8a960a74211
-Base : fc9867dd0e9d813f35683d4fe940fe6238be9ce3
+Branche produit : `sfia/next-ml5-integrated-delivery-20261123`
 
-## 1. Git
+## 1. Verdict
 
-Branche `sfia/next-ml5-integrated-delivery-20261123`.
-Push fast-forward vérifié : `fc9867dd..5fc99e37`.
-HEAD local et `origin` identiques : `5fc99e378e3723be84c28820f88fb8a960a74211`.
+VISUAL REFERENCE ISOLATION VERIFIED.
 
-## 2. Dispositif
+FIGMA TO RUNTIME PARTIAL — DELIVERY REQUIRED.
 
-Option retenue : point d'entrée minimal, pas une deuxième application.
+La géométrie interne mesurée de 12.17 est corrigée pour les cartes, le badge et les boutons. La police Inter n'est pas chargée, donc l'encre des textes identiques reste plus étroite que Figma. Le shell partagé n'est pas modifié. 12.04e, 12.21 et les neuf variantes ne sont pas généralisés.
 
-`/projects/visual-reference` rend `ProjectChrome` et `RealizationFollowup`.
-La page répond 404 sauf si `STUDIO_VISUAL_REFERENCE=1` et `STUDIO_LANE` n'est pas `RECETTE`.
-Le serveur de qualification est distinct : port `127.0.0.1:3110`, build `.next-e2e`, base `127.0.0.1:1`, credentials fournisseur vidés, mode scripted.
+COMPONENT-LEVEL VISUAL CONVERGENCE PARTIAL — MORRIS DEV VISUAL REVIEW PENDING.
 
-Commande de démarrage, depuis `projects/sfia-studio-next/web` :
+## 2. Git Truth
 
-`STUDIO_E2E=1 STUDIO_VISUAL_REFERENCE=1 STUDIO_LANE=DEV npx next start -H 127.0.0.1 -p 3110`
+Dépôt `mcleland147/sfia-workspace`.
+Workspace `/Users/morris/Projects/sfia-wt-next-ml5-20261123`.
+Base `5fc99e378e3723be84c28820f88fb8a960a74211`.
+HEAD publié `0e9179b7a26c6ecda6a2b252ccd250a6c8db9178`.
+Tree `b974fc1c6613f2dac35c8fd3498db7adb57fcebe`.
+`origin/sfia/next-ml5-integrated-delivery-20261123` vérifié au même SHA.
+`origin/main` `997897fd7cf914771e7d08e8030dc7123fab7d25`.
+Index propre. Les temporaires historiques restent non suivis.
 
-URL : `http://127.0.0.1:3110/projects/visual-reference?surface=execution`
+## 3. Sources lues
 
-## 3. Gate 1
+Le cycle s'appuie sur le contrat d'exécution, le handoff `f64795fc`, l'archive précédente et le code des propriétaires modifiés. Les documents de méthode et de gouvernance cités par le contrat n'ont pas été relus intégralement pendant cette reprise. Cette limite est une réserve documentaire. Aucune doctrine n'est créée.
 
-Verdict : VISUAL REFERENCE HARNESS — COMPARABILITY PROVEN.
+## 4. Isolation du harness
 
-Le composant produit projette les textes de la frame 1554:1893.
-Deux captures 1680×970, DPR 1, sont identiques.
-Aucun appel métier. Les callbacks ne font rien.
+La route s'ouvre uniquement si `STUDIO_VISUAL_REFERENCE=1`, `STUDIO_E2E=1` et `STUDIO_LANE=DEV`. DEV nominal, flag absent ou faux, E2E absent, RECETTE, STABLE, lane inconnue et lane absente restent fermés. La page répond 404 hors de ce trio.
 
-## 4. Gate 2 — 12.17
+`instrumentation.ts` retourne avant la reprise des superviseurs et des restitutions quand la porte est ouverte. Le journal de qualification a affiché `SFIA_VISUAL_REFERENCE boot resume skipped` et `cursor=SCRIPTED github=SCRIPTED lane=DEV`.
 
-Rectangles mesurés après correction, écart maximal 1 CSS px :
+`resolveCursorApiKey` retourne `NONE` avant la variable d'environnement et avant `~/.cursor/sdk/auth.json` quand la même porte est ouverte. La base de qualification est `postgresql://visual:visual@127.0.0.1:1/none`. Elle ne joint ni 5433 ni 5434.
 
-- panneau gauche 284,236 607×718
-- panneau droit 909,236 733×718
-- activité 934,341 683×191
-- trois groupes de statut x 1439, largeur 163, natif 1438
+Commande, après un build `.next-e2e` produit avec les trois drapeaux :
 
-Pixel Diff, seuil 18 par canal, sans translation : 8,0827 % avant, 7,7509 % après.
-Ce pourcentage n'est pas un score de fidélité.
+`projects/sfia-studio-next/web/scripts/visual-reference-start.sh`
 
-Régions ouvertes : libellés du rail, pastille ESPACE PROJET, actions produit absentes de la maquette, lignes de maquette non reproduites.
+Le script doit être lancé avec `PATH` disponible. Un `env -i` sans `PATH` ne trouve pas `node`.
 
-Verdict borné : FIGMA TO RUNTIME ALIGNED — READY pour ces rectangles de 12.17.
+## 5. CR-VIS-01 et CR-VIS-02
 
-## 5. Non généralisé
+CR-VIS-01 est corrigé par l'autorisation positive. CR-VIS-02 est corrigé par le build distinct, l'écoute loopback, les credentials vidés, le fournisseur scripté, la base fermée et l'absence de reprise au démarrage. Le processus de qualification a été arrêté en fin de cycle. Le port 3110 est libre.
 
-12.04e et 12.21 n'ont pas reçu de fixture ni de capture dans ce cycle.
-Les neuf variantes et les viewports autres que 1680×970 n'ont pas été recapturés.
-Chantiers360 n'a pas été reconsulté après ce commit. Le runtime DEV 3100 n'est pas encore reconstruit au moment de la rédaction de cette section.
+## 6. Contrat 12.17
 
-## 6. Réserves
+Frame `1554:1893`, fichier `itgvCulInEnFY6DvgIegvP`, 1680 × 970.
+PNG natif conservé : `.tmp-sfia-review/visual-comparison/12.17/figma-reference.png`.
+SHA-256 `df9e2958766d63aedcc7fa55ed01af080acb97e97aa3ab0dc6a57a7f296c2da5`.
 
-CR-C5-05 reste ouverte. Le lot 2 n'est pas clos.
-LOT 1 NOT ACCEPTED. LOT 2 IN PROGRESS. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED.
-NO RELEASE. NOT ADOPTED. RECETTE non acquise.
+Le présent cycle n'a pas refait une extraction MCP complète de tous les descendants. Les rectangles utilisés sont ceux déjà extraits pour ce même nœud et reconfirmés par mesure DOM. Cette limite empêche de déclarer le contrat L2 exhaustif clos.
 
-## 7. Diff publié
+## 7. Mesures DOM finales
 
-diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 9a52448a..c9d7faad 100644
---- a/projects/sfia-studio-next/construction/delivery-history.md
-+++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,3 +1,16 @@
-+## delivery_id: DELIV-2026-12-01-ML5-VISUAL-REFERENCE
-+
-+- **date_local**: 2026-12-01 (Europe/Paris)
-+- **lane**: DEV only — qualification visuelle reproductible
-+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
-+- **HEAD_base**: `fc9867dd0e9d813f35683d4fe940fe6238be9ce3`
-+- **commit**: `fix(next): establish reproducible visual reference convergence` — SHA exact consigné dans le Review Pack
-+- **schema_revision**: inchangé, `031`. Aucune migration. SDK 1.4.2 inchangé.
-+- **runtime**: le dispositif écoute `127.0.0.1:3110` uniquement lorsque `STUDIO_VISUAL_REFERENCE=1` et que la lane n'est pas RECETTE. Il utilise un build `.next-e2e`, une base fermée et aucun credential fournisseur. DEV Morris reste `127.0.0.1:3100`. RECETTE inchangée.
-+- **scope**: la frame 12.17 est rendue par `RealizationFollowup` et `ProjectChrome` avec une fixture synthétique dont les textes sortent de la projection produit. Les panneaux, l'activité 191 px et les trois groupes de statut sont mesurés à 2 CSS px près. 12.04e et 12.21 ne sont pas généralisés dans ce cycle.
-+- **reserves**: shell partagé non modifié. Actions produit supplémentaires conservées. CR-C5-05 ouverte. Lot 2 non clos.
-+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
-+
- ## delivery_id: DELIV-2026-12-01-ML5-REALIZATION-OVERLAY
+Viewport 1680 × 970, DPR 1.
 
- - **date_local**: 2026-12-01 (Europe/Paris)
-diff --git a/projects/sfia-studio-next/web/src/app/projects/visual-reference/page.tsx b/projects/sfia-studio-next/web/src/app/projects/visual-reference/page.tsx
-new file mode 100644
-index 00000000..0c2a361c
---- /dev/null
-+++ b/projects/sfia-studio-next/web/src/app/projects/visual-reference/page.tsx
-@@ -0,0 +1,9 @@
-+import { notFound } from "next/navigation";
-+import { VisualReferenceFrame } from "@/components/figma/VisualReferenceFrame";
-+import { visualReferenceAllowed } from "@/components/figma/visual-reference-access";
-+
-+export default function VisualReferencePage() {
-+  const env = process.env;
-+  if (!visualReferenceAllowed(env)) notFound();
-+  return <VisualReferenceFrame />;
-+}
-diff --git a/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx b/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx
-index 5503d87b..d2d33bd7 100644
---- a/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx
-@@ -31,6 +31,7 @@ export type FollowupProduction = {
+- Situation : x 308, y 430, 559 × 130.
+- Mandat : x 308, y 607, 559 × 120. Le haut natif est 603, delta 4 px.
+- À retenir : x 308, y 738, 559 × 91.
+- Badge : x 308, y 347, 96 × 28.
+- Boutons gauches : x 308, y 854, 170 × 40. Le haut natif est 854.
+- Activité : x 934, y 341, 683 × 191. Le x natif est 933.
+- Groupes de statut : x 1439, largeur 163. Le x natif est 1438.
 
- type Props = {
-   projectName: string;
-+  interventionCode?: string | null;
-   interventionTitle: string | null;
-   contractTitle: string;
-   contractKey: string;
-@@ -96,6 +97,14 @@ export function RealizationFollowup(props: Props) {
-   const duration = realizationDuration(props.source);
-   const events = projectFollowupEvents(props.source);
-   const notable = [...events].reverse().find((item) => item.summary.startsWith("Fin du run") || item.summary.startsWith("Échec du run")) ?? events.at(-1) ?? null;
-+  const attemptRef = shortRef(props.technical.attemptId, "1");
-+  const contractRef = shortRef(props.contractKey, "contrat");
-+  const visibleLimits = (props.source.limits ?? []).map((item) => item.trim()).filter(Boolean);
-+  const limitLine = visibleLimits.length === 0
-+    ? "Limites de publication non établies"
-+    : visibleLimits.every((item) => item.length <= 80)
-+      ? visibleLimits.join(" · ")
-+      : "Restrictions enregistrées, détail dans la traçabilité";
-   const sameRepository = props.authorizedRepository && props.repository && props.authorizedRepository === props.repository;
-   const repositoryLine = sameRepository
-     ? props.repository
-@@ -107,14 +116,14 @@ export function RealizationFollowup(props: Props) {
-     <section className="fig-followup-screen" data-testid="realization-followup" data-followup-kind={view.kind}>
-       <div className="fig-followup">
-         <article className="fig-followup-panel" data-testid="followup-identity">
--          <p className="fig-followup-kicker">{props.interventionTitle ?? "Intervention"} / {shortRef(props.contractKey, "contrat")} / Version {props.contractVersion} / {shortRef(props.technical.attemptId, "tentative")}</p>
-+          <p className="fig-followup-kicker">{props.interventionCode ?? props.interventionTitle ?? "Intervention"} / {contractRef} / V{props.contractVersion} · Tentative {attemptRef}</p>
-           <h3 className="fig-followup-mission">{props.contractTitle}</h3>
-           <p className="fig-followup-badge-row">
-             <span className="fig-followup-badge" data-tone={view.tone} data-testid="followup-badge">{view.badge}</span>
-           </p>
-           <p className="fig-followup-meta">
-             {props.modeLabel}
--            {duration ? `  /  Durée : ${duration}` : "  /  Durée non établie"}
-+            {duration ? `   /   Durée : ${duration}` : "   /   Durée non établie"}
-           </p>
-           <div className="fig-followup-rule" />
-           <section className="fig-followup-card" data-testid="followup-situation">
-@@ -122,17 +131,18 @@ export function RealizationFollowup(props: Props) {
-             <p>{view.situation}</p>
-             {notable ? (
-               <p className="fig-followup-observed">
--                {notable.source} · {formatFollowupTime(notable.at)}
-+                {view.kind === "finished_available" || view.kind === "finished_partial"
-+                  ? `Fin observée ${notable.source} · ${formatFollowupTime(notable.at)}`
-+                  : `${notable.summary} · ${formatFollowupTime(notable.at)}`}
-               </p>
-             ) : null}
-           </section>
-           <p className="fig-followup-kicker">Mandat et corrélation</p>
-           <section className="fig-followup-card">
--            <p className="fig-followup-mandate-title">{props.projectName}</p>
--            <p>Version {props.contractVersion} · tentative {shortRef(props.technical.attemptId, "non établie")}</p>
--            <p className="fig-followup-meta">{repositoryLine}</p>
--            <p className="fig-followup-meta">{props.branch ?? "branche non établie"} · base {shortRef(props.baseSha, "non établie")}</p>
--            <p className="fig-followup-limit">{props.source.limits?.length ? "Restrictions enregistrées, détail dans la traçabilité" : "Limites de publication non établies"}</p>
-+            <p className="fig-followup-mandate-title">{props.projectName}{props.interventionTitle ? ` / ${props.interventionTitle}` : ""}</p>
-+            <p>Contrat {contractRef} · V{props.contractVersion} · Tentative #{attemptRef}</p>
-+            <p className="fig-followup-meta">{repositoryLine} · {props.branch ?? "branche non établie"} · base {shortRef(props.baseSha, "non établie")}</p>
-+            <p className="fig-followup-limit">{limitLine}</p>
-           </section>
-           <section className="fig-followup-card" data-testid="followup-reminder">
-             <h4>À retenir</h4>
-@@ -213,7 +223,7 @@ export function RealizationFollowup(props: Props) {
-           ) : null}
-           {props.panel === "activity" ? (
-             <div className="fig-followup-stack">
--              <p className="fig-followup-kicker">Tentative / observations Cursor</p>
-+              <p className="fig-followup-kicker">Tentative {attemptRef} / observations Cursor</p>
-               <h3 className="fig-followup-mission">Activité de la réalisation</h3>
-               <p className="fig-followup-meta">Derniers événements significatifs · provenance explicite</p>
-               <div className="fig-followup-activity" data-testid="followup-events">
-@@ -283,7 +293,7 @@ export function RealizationFollowup(props: Props) {
-                 <button type="button" className="fig-followup-button" data-testid="followup-action-refresh" disabled={props.busy} onClick={() => props.onAction("refresh")}>Actualiser la collecte</button>
-                 <button type="button" className="fig-followup-button" data-testid="followup-results" onClick={props.onResults}>Voir les résultats</button>
-               </div>
--              <p className="fig-followup-observed">{view.availableCount}/3 disponibles.</p>
-+              <p className="fig-followup-observed">{view.reminder}</p>
-               </div>
-             </div>
-           ) : null}
-diff --git a/projects/sfia-studio-next/web/src/components/figma/VisualReferenceFrame.tsx b/projects/sfia-studio-next/web/src/components/figma/VisualReferenceFrame.tsx
-new file mode 100644
-index 00000000..8c198cec
---- /dev/null
-+++ b/projects/sfia-studio-next/web/src/components/figma/VisualReferenceFrame.tsx
-@@ -0,0 +1,94 @@
-+"use client";
-+
-+import { useEffect, useState } from "react";
-+import { useProjectSpace } from "@/components/shell/ProjectSpaceContext";
-+import { ProjectChrome } from "./ProjectChrome";
-+import { RealizationFollowup, type FollowupProduction } from "./RealizationFollowup";
-+import { projectRealizationFollowup, type FollowupAction } from "./realization-followup";
-+import {
-+  finishedReferenceIdentity,
-+  finishedReferenceRestitutions,
-+  finishedReferenceSource,
-+} from "./visual-reference-fixtures";
-+
-+/**
-+ * Renders the product shell and the product follow-up.
-+ * Callbacks record nothing and call nothing.
-+ */
-+export function VisualReferenceFrame() {
-+  const source = finishedReferenceSource();
-+  const view = projectRealizationFollowup(source);
-+  const identity = finishedReferenceIdentity;
-+  const { setInfo } = useProjectSpace();
-+  useEffect(() => {
-+    setInfo({
-+      projectId: "visual-reference",
-+      projectName: identity.projectName,
-+      subtitle: "Espace projet actif",
-+      available: true,
-+      blockNavigation: false,
-+    });
-+    return () => setInfo(null);
-+  }, [identity.projectName, setInfo]);
-+  const [panel, setPanel] = useState<"activity" | "report" | "handoff" | "productions">("activity");
-+  const ignore = () => undefined;
-+  const ignoreAction = (_action: FollowupAction) => undefined;
-+  const ignoreProduction = (_item: FollowupProduction) => undefined;
-+  return (
-+    <ProjectChrome
-+      projectId="visual-reference"
-+      projectName={identity.projectName}
-+      surface="execution"
-+      loadState="ready"
-+      executionHero={{
-+        kicker: "ESPACE PROJET / SUIVI DE LA RÉALISATION",
-+        title: view.title,
-+        sub: view.description,
-+      }}
-+    >
-+      <RealizationFollowup
-+        projectName={identity.projectName}
-+        interventionCode={identity.interventionCode}
-+        interventionTitle={identity.interventionTitle}
-+        contractTitle={identity.contractTitle}
-+        contractKey={identity.contractKey}
-+        contractVersion={identity.contractVersion}
-+        modeLabel={identity.modeLabel}
-+        repository={identity.repository}
-+        authorizedRepository={identity.authorizedRepository}
-+        branch={identity.branch}
-+        baseSha={identity.baseSha}
-+        workSha={null}
-+        handoffSha={null}
-+        source={source}
-+        observations={source.observations ?? []}
-+        restitutions={finishedReferenceRestitutions()}
-+        reportText={null}
-+        reportReceivedAt={null}
-+        reportFingerprint={null}
-+        handoffText={null}
-+        productions={[]}
-+        interpretation={null}
-+        technical={{
-+          attemptId: identity.attemptId,
-+          agentId: null,
-+          runId: null,
-+          decisionId: null,
-+          contractFingerprint: null,
-+          transmissionFingerprint: null,
-+          fingerprint: null,
-+        }}
-+        busy={false}
-+        panel={panel}
-+        productionReading={null}
-+        onPanel={setPanel}
-+        onReadProduction={ignoreProduction}
-+        onAction={ignoreAction}
-+        onContract={ignore}
-+        onWork={ignore}
-+        onRegistry={ignore}
-+        onResults={ignore}
-+      />
-+    </ProjectChrome>
-+  );
-+}
-diff --git a/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts b/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts
-index f85a1aea..3375467d 100644
---- a/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts
-+++ b/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts
-@@ -184,10 +184,10 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
-         : "La fin est observée. Une ou plusieurs restitutions manquent encore.",
-       headline: complete ? "Retour technique disponible" : "Retour incomplet",
-       situation: complete
--        ? "Le run est terminé. Les trois restitutions sont disponibles."
-+        ? "Le run est terminé. Studio a reçu la synthèse SDK et retrouvé les deux références Git."
-         : "Le run est terminé. Une ou plusieurs restitutions manquent encore.",
-       reminder: complete
--        ? "Disponible ne signifie pas conforme. La qualification du résultat reste hors de cette vue."
-+        ? "3/3 disponibles · qualification D8/D9 au lot 3."
-         : "Actualiser la collecte relit la même tentative.",
-       action: complete ? "report" : "refresh",
-       tone: complete ? "done" : "warn",
-@@ -287,9 +287,11 @@ export function observedDuration(start: string | null | undefined, end: string |
-   const from = Date.parse(start);
-   const to = Date.parse(end);
-   if (!Number.isFinite(from) || !Number.isFinite(to) || to < from) return null;
--  const minutes = Math.round((to - from) / 60000);
--  if (minutes < 1) return "moins d'une minute";
--  return `${minutes} min`;
-+  const totalSeconds = Math.round((to - from) / 1000);
-+  if (totalSeconds < 60) return "moins d'une minute";
-+  const minutes = Math.floor(totalSeconds / 60);
-+  const seconds = totalSeconds % 60;
-+  return seconds === 0 ? `${minutes} min` : `${minutes} min ${seconds} s`;
- }
+Les couleurs calculées correspondent aux tokens Figma : fond `#0b101b`, panneaux `#151d2c`, cartes `#1b2639`, badge `#17382f`, restriction `#e6ba76`. Les écarts relevés sur les PNG précédents sont des observations de raster.
 
- /**
-@@ -362,9 +364,9 @@ export function formatFollowupTime(value: string | null): string {
-   if (Number.isNaN(date.getTime())) return "instant non établi";
-   return new Intl.DateTimeFormat("fr-FR", {
-     timeZone: "Europe/Paris",
--    day: "2-digit",
--    month: "2-digit",
-     hour: "2-digit",
-     minute: "2-digit",
-+    second: "2-digit",
-+    hourCycle: "h23",
-   }).format(date);
- }
-diff --git a/projects/sfia-studio-next/web/src/components/figma/tokens.css b/projects/sfia-studio-next/web/src/components/figma/tokens.css
-index bf27cc51..feb8a1cd 100644
---- a/projects/sfia-studio-next/web/src/components/figma/tokens.css
-+++ b/projects/sfia-studio-next/web/src/components/figma/tokens.css
-@@ -7543,7 +7543,11 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
-   display: flex;
-   flex-direction: column;
-   overflow: hidden;
-+  padding: 23px 24px;
- }
-+.fig-followup-panel.is-split .fig-followup-mission { line-height: 22px; }
-+.fig-followup-panel.is-split .fig-followup-meta { margin-top: 6px; line-height: 16px; }
-+.fig-followup-panel.is-split .fig-followup-activity { margin-top: 12px; }
- .fig-followup-stack {
-   display: flex;
-   flex-direction: column;
-@@ -7629,20 +7633,20 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
-   grid-template-columns: minmax(0, 1fr) 163px;
-   gap: 12px;
-   min-height: 62px;
--  padding: 9px 0 0;
-+  padding: 9px 15px 0 0;
-   border-top: 1px solid #2b3850;
- }
- .fig-followup-restitution-access {
--  width: 163px;
-+  width: auto;
-   min-width: 0;
--  justify-self: end;
--  align-items: flex-end;
-+  justify-self: stretch;
-+  align-items: flex-start;
- }
- .fig-followup-restitution-copy,
- .fig-followup-restitution-access { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
- .fig-followup-restitution-copy strong { color: #f3f5ff; font-size: 14px; font-weight: 600; }
- .fig-followup-restitution-copy span { color: #a3b0c7; font-size: 12px; }
--.fig-followup-restitution-access > span { color: #a3b0c7; font-size: 12px; font-weight: 600; text-align: right; }
-+.fig-followup-restitution-access > span { color: #a3b0c7; font-size: 12px; font-weight: 600; text-align: left; }
- .fig-followup-restitution-access > span[data-tone="ready"] { color: #6cdbba; }
- .fig-followup-restitution-access > span[data-tone="partial"] { color: #e6ba76; }
- .fig-followup-restitution-access > span[data-tone="missing"] { color: #7787a4; }
-@@ -7654,7 +7658,13 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
-   text-align: left;
-   padding: 0;
- }
--.fig-followup-restitution-access .fig-followup-quiet { text-align: right; }
-+.fig-followup-restitution-access .fig-followup-quiet { text-align: left; }
-+.fig-followup-panel:not(.is-split) .fig-followup-button { width: 170px; }
-+.fig-followup-panel.is-split .fig-followup-button-accent { width: 238px; }
-+.fig-followup-dock { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 12px; }
-+.fig-followup-dock .fig-followup-trace-row { grid-column: 1; grid-row: 1; }
-+.fig-followup-dock .fig-followup-actions { grid-column: 2; grid-row: 1; flex-direction: column; align-items: flex-end; }
-+.fig-followup-dock .fig-followup-observed { grid-column: 1 / -1; }
- .fig-followup-quiet:disabled { color: #7787a4; }
- .fig-followup-button {
-   height: 40px;
-diff --git a/projects/sfia-studio-next/web/src/components/figma/visual-reference-access.ts b/projects/sfia-studio-next/web/src/components/figma/visual-reference-access.ts
-new file mode 100644
-index 00000000..3456dc4b
---- /dev/null
-+++ b/projects/sfia-studio-next/web/src/components/figma/visual-reference-access.ts
-@@ -0,0 +1,8 @@
-+/**
-+ * Qualification gate for the visual reference route.
-+ * A URL parameter is not a boundary. The route exists in the build and
-+ * answers 404 unless this process was started for qualification.
-+ */
-+export function visualReferenceAllowed(env: Record<string, string | undefined>): boolean {
-+  return env["STUDIO_VISUAL_REFERENCE"] === "1" && env["STUDIO_LANE"] !== "RECETTE";
-+}
-diff --git a/projects/sfia-studio-next/web/src/components/figma/visual-reference-fixtures.ts b/projects/sfia-studio-next/web/src/components/figma/visual-reference-fixtures.ts
-new file mode 100644
-index 00000000..95727533
---- /dev/null
-+++ b/projects/sfia-studio-next/web/src/components/figma/visual-reference-fixtures.ts
-@@ -0,0 +1,94 @@
-+import type { FollowupSource } from "./realization-followup";
-+import type { FollowupRestitution } from "./RealizationFollowup";
-+
-+/**
-+ * Synthetic 12.17 reference. Identifiers, clock and event order are fixed.
-+ * The strings are the ones the product projection and labels already render.
-+ * No persisted Chantiers360 fact is copied here.
-+ */
-+export const VISUAL_REFERENCE_FRAME = "12.17";
-+
-+const START = "2026-12-01T08:42:02.000Z";
-+const END = "2026-12-01T08:54:44.000Z";
-+
-+export function finishedReferenceSource(): FollowupSource {
-+  return {
-+    status: "COMPLETED",
-+    mode: "LIVE",
-+    authorized: true,
-+    runObservedAt: START,
-+    terminalObservedAt: END,
-+    terminalStatus: "finished",
-+    sdkAvailability: "received",
-+    handoffAvailability: "accessible",
-+    productionsAvailability: "publication_observed",
-+    limits: ["Publication bornée · aucune PR ni merge"],
-+    observations: [
-+      {
-+        observedAt: "2026-12-01T08:52:30.000Z",
-+        source: "Git",
-+        kind: "activity",
-+        summary: "Productions publiées · workSha vérifié",
-+      },
-+      {
-+        observedAt: "2026-12-01T08:53:55.000Z",
-+        source: "Git",
-+        kind: "activity",
-+        summary: "Review Handoff accessible",
-+      },
-+      {
-+        observedAt: END,
-+        source: "SDK",
-+        kind: "natural_end",
-+        summary: "Fin observée · rapport reçu",
-+      },
-+    ],
-+  };
-+}
-+
-+export function finishedReferenceRestitutions(): FollowupRestitution[] {
-+  return [
-+    {
-+      key: "report",
-+      label: "Rapport SDK",
-+      description: "Synthèse originale · verdict déclaré",
-+      availability: "Reçu",
-+      detail: null,
-+      currentAccess: "authorized",
-+      consultable: true,
-+    },
-+    {
-+      key: "handoff",
-+      label: "Review Handoff Git",
-+      description: "Dossier de tentative · commit immuable (exemple)",
-+      availability: "Accessible",
-+      detail: null,
-+      currentAccess: "authorized",
-+      consultable: true,
-+    },
-+    {
-+      key: "productions",
-+      label: "Productions Git",
-+      description: "horizon/app · workSha observé (exemple)",
-+      availability: "Publié",
-+      detail: null,
-+      currentAccess: "authorized",
-+      consultable: true,
-+    },
-+  ];
-+}
-+
-+export const finishedReferenceIdentity = {
-+  projectName: "Projet Horizon",
-+  interventionCode: "INT-01",
-+  interventionTitle: "Construction",
-+  contractTitle: "Corriger les anomalies du dernier delivery",
-+  contractKey: "EX-008",
-+  contractVersion: 2,
-+  modeLabel: "Cursor SDK local · LIVE (exemple)",
-+  repository: "horizon/app",
-+  authorizedRepository: "horizon/app",
-+  branch: "qual/ex-008-v2",
-+  baseSha: "9a7c2d1",
-+  attemptId: "1",
-+};
-diff --git a/projects/sfia-studio-next/web/tests/unit/visual-reference-access.test.ts b/projects/sfia-studio-next/web/tests/unit/visual-reference-access.test.ts
-new file mode 100644
-index 00000000..ef0ea643
---- /dev/null
-+++ b/projects/sfia-studio-next/web/tests/unit/visual-reference-access.test.ts
-@@ -0,0 +1,27 @@
-+import { describe, expect, it } from "vitest";
-+import { projectRealizationFollowup, realizationDuration } from "@/components/figma/realization-followup";
-+import { visualReferenceAllowed } from "@/components/figma/visual-reference-access";
-+import { finishedReferenceSource } from "@/components/figma/visual-reference-fixtures";
-+
-+describe("visual reference isolation", () => {
-+  it("stays closed without the qualification flag", () => {
-+    expect(visualReferenceAllowed({ STUDIO_LANE: "DEV" })).toBe(false);
-+    expect(visualReferenceAllowed({ STUDIO_VISUAL_REFERENCE: "0", STUDIO_LANE: "DEV" })).toBe(false);
-+  });
-+
-+  it("stays closed on RECETTE even if the flag is present", () => {
-+    expect(visualReferenceAllowed({ STUDIO_VISUAL_REFERENCE: "1", STUDIO_LANE: "RECETTE" })).toBe(false);
-+  });
-+
-+  it("opens only for an explicit qualification process", () => {
-+    expect(visualReferenceAllowed({ STUDIO_VISUAL_REFERENCE: "1", STUDIO_LANE: "DEV" })).toBe(true);
-+  });
-+
-+  it("projects the finished reference through the product function", () => {
-+    const view = projectRealizationFollowup(finishedReferenceSource());
-+    expect(view.kind).toBe("finished_available");
-+    expect(view.title).toBe("Réalisation terminée");
-+    expect(view.situation).toContain("synthèse SDK");
-+    expect(realizationDuration(finishedReferenceSource())).toBe("12 min 42 s");
-+  });
-+});
-\n
+## 8. Typographie
+
+`document.fonts` ne prouve pas le chargement d'Inter. Aucun `@font-face` et aucun fichier Inter ne sont présents. La largeur mesurée de « Réalisation terminée » suit la police système, 314 px, contre 328 px d'encre visible dans Figma. Embarquer Inter est une nouvelle dépendance et un impact sur tout le produit.
+
+MORRIS DECISION REQUIRED pour le fichier de police.
+
+## 9. Shell
+
+Le rail, le fil d'Ariane, le badge Espace projet, la navigation et les libellés partagés ne sont pas modifiés. Leur convergence demanderait un arbitrage transversal. Les régions restent ouvertes dans le verdict.
+
+## 10. CR-VIS-03
+
+Une fin affichée « Fin observée » vient d'une observation `natural_end` ou d'un instant terminal corrélé. Le dernier événement ne sert plus de repli. Si l'instant est inconnu, le texte le dit.
+
+« Accessibles » et « 3/3 disponibles » ne sont produits que lorsque `currentAccessAuthorized` est vrai. Ce drapeau n'est vrai que si l'accès courant du rapport, du handoff et des productions vaut exactement `authorized`. La fixture Horizon porte ce drapeau. Les données réelles sans accès courant établi ne l'affichent pas.
+
+## 11. Gate 1
+
+FAIL pour le périmètre complet. Les rectangles internes principaux sont dans la borne de 2 px, sauf le mandat à 4 px. L'encre typographique et le shell restent divergents. Un rectangle externe conforme ne fait pas passer ce gate.
+
+## 12. Généralisation
+
+NOT RUN. 12.04e, 12.21 et les variantes 12.06a à 12.20 ne sont pas traités.
+
+## 13. Chantiers360
+
+Consultation réelle sur DEV, sans nouveau run et sans clic de reprise.
+
+Projet `proj_31db2993-dbff-47fb-9f8e-0dc02ac64035`.
+Tentative `efx_33074063-69f2-4a12-bbbe-f31074948a46`.
+
+Textes observés :
+
+- « La fin est observée. Les trois restitutions sont collectées. Leur accès courant n'est pas établi. »
+- « Fin observée. Son instant exact n'est pas établi. »
+- « 3/3 collectées · l'accès courant se vérifie sur chaque ligne. »
+- Dépôt `mcleland147/chantiers360`.
+- Handoff affiché par le préfixe `7b1f2281352b`.
+- Travail affiché par le préfixe `358025728863`.
+
+Les données historiques ne sont pas modifiées. Cette consultation est une adaptation, pas un oracle pixel.
+
+## 14. Runtime
+
+DEV `http://127.0.0.1:3100`.
+PID 49579.
+BUILD_ID `CCrcE3Sl4m02Imvn9e54K`.
+Source `0e9179b7a26c6ecda6a2b252ccd250a6c8db9178`.
+Tree `b974fc1c6613f2dac35c8fd3498db7adb57fcebe`.
+Mode `cursor=LIVE github=REAL lane=DEV`.
+Schéma 031. SDK 1.4.2. Version `0.0.0-dev`.
+La route `/projects/visual-reference` répond 404 sur ce runtime.
+RECETTE reste PID 68594 sur `127.0.0.1:3200`, source `61976b98`.
+Le port 3110 est libre.
+
+## 15. Preuves
+
+Capture finale 1680 × 970 :
+
+- runtime `fa5e193f4319e80b0c7cdca7a9d363eb1e3d27c9c7d89df7153ff089096c5e8b`
+- overlay `f87fe0b7f9083b700edd364bc7cb0ea1de6eb6d6d8d8cb710bf486b1f915d7bd`
+- pixel diff `577af8df0f42b818b79df3fafc1e62741fa419e05c819b42453361d28f60a855`
+
+Pixel Diff, seuil 18, sans translation : 124 198 pixels, 7,6214 %. La baseline ChatGPT du candidat précédent était 126 309 pixels, 7,7509 %. La baisse ne constitue pas une note F2. L'archive historique reste `.tmp-sfia-review/history/visual-comparison-5fc99e37.zip`, SHA-256 `27614f916855deff887ee8849c0c017bdf3946a33ae09c7979c99a0eeb65e3b3`.
+
+## 16. Tests
+
+`vitest` sur `visual-reference-access.test.ts` et `realization-followup.test.ts` : 2 fichiers, 12 tests, PASS. Les cas couvrent la porte fermée, la porte ouverte et le refus de dire « accessibles » sans accès courant. La suite API et PostgreSQL n'est pas rejouée : les services d'autorité et le schéma ne sont pas modifiés. Les seize diagnostics TypeScript historiques ne sont pas recomptés dans cette reprise. ESLint et le build Next du bundle nominal sont passés par le build de publication. CI NOT RUN — BY MANDATE.
+
+## 17. Fake / Real
+
+La fixture Horizon est DETERMINISTIC / BROWSER. Les callbacks du harness n'ont pas d'effet. Chantiers360 est une consultation de données historiques persistées. Aucune nouvelle preuve LIVE/REAL n'est produite. Le résultat n'est pas READY FOR REAL et n'est pas ADOPTED.
+
+## 18. Diff publié
+
+Le diff intégral `git diff 5fc99e37..0e9179b7` couvre 11 fichiers, 111 insertions et 24 suppressions. Les propriétaires sont l'historique de livraison, le script de qualification, la surface, le suivi, la projection, les tokens, la porte, la fixture, l'adaptateur de clé, l'instrumentation et le test d'accès. Aucun secret n'est inclus. Les credentials du script sont des variables vides.
+
+## 19. Réserves
+
+CR-C5-05 reste ouverte. Le lot 2 n'est pas accepté. ML5 et R5 restent ouverts. R6 n'est pas commencé. NO RELEASE. NOT ADOPTED. La préparation RECETTE n'est pas acquise.
+
+Décisions Morris attendues : embarquer le fichier Inter, et autoriser ou refuser une correction transversale du shell. Aucune de ces deux décisions n'est prise par ce cycle.
+
+## 20. Instruction ChatGPT
+
+Avant de répondre à Morris, lire sur Git la branche `sfia/review-handoff`, fichier `sfia-review-handoff/latest-chatgpt-review.md`. Vérifier le SHA, le blob et l'identité avec ce pack. Comparer `0e9179b7` à `5fc99e37`. Examiner l'isolation, la garde de démarrage, le code partagé, les mesures et la consultation Chantiers360. Ne pas conclure à une fidélité graphique à partir des hashes. Les images restent locales tant que Morris ne transmet pas l'archive.
