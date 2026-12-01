@@ -932,6 +932,7 @@ export function CursorRealizationSurface(props: {
       sdkAvailability: heroTriple?.sdk.availability,
       handoffAvailability: heroTriple?.handoff.availability,
       productionsAvailability: heroTriple?.productions.availability,
+      currentAccessAuthorized: heroTriple?.sdk.currentAccess === "authorized" && heroTriple.handoff.currentAccess === "authorized" && heroTriple.productions.currentAccess === "authorized",
       observations: heroObservations,
       terminalObservedAt: terminalBound({
         observations: heroObservations,
@@ -997,6 +998,7 @@ export function CursorRealizationSurface(props: {
             sdkAvailability: triple?.sdk.availability,
             handoffAvailability: triple?.handoff.availability,
             productionsAvailability: triple?.productions.availability,
+            currentAccessAuthorized: triple?.sdk.currentAccess === "authorized" && triple.handoff.currentAccess === "authorized" && triple.productions.currentAccess === "authorized",
             sdkReason: triple?.sdk.reason,
             handoffReason: triple?.handoff.reason,
             productionsReason: triple?.productions.reason,

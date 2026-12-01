@@ -15,6 +15,11 @@ export async function register() {
   } catch {
     /* diagnostic must not crash boot */
   }
+  const { visualReferenceAllowed } = await import("@/components/figma/visual-reference-access");
+  if (visualReferenceAllowed(process.env)) {
+    console.info("SFIA_VISUAL_REFERENCE boot resume skipped");
+    return;
+  }
   try {
     const { ensureLiveSupervisorsResumedOnce } = await import(
       "@/domains/execution/cursor-live-supervisor"

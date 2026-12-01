@@ -58,6 +58,8 @@ export type FollowupSource = {
   reportReceivedAt?: string | null;
   handoffCollectedAt?: string | null;
   productionsObservedAt?: string | null;
+  /** True only when each restitution's current access is authorized. */
+  currentAccessAuthorized?: boolean | null;
 };
 
 export type RealizationFollowupView = {
@@ -180,14 +182,18 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
       badge: complete ? "Terminée" : "Retour partiel",
       title: complete ? "Réalisation terminée" : "Réalisation terminée avec retour partiel",
       description: complete
-        ? "La fin est observée et les trois éléments sont accessibles. La conformité reste à qualifier."
+        ? input.currentAccessAuthorized === true
+          ? "La fin est observée et les trois éléments sont accessibles. La conformité reste à qualifier."
+          : "La fin est observée. Les trois restitutions sont collectées. Leur accès courant n'est pas établi."
         : "La fin est observée. Une ou plusieurs restitutions manquent encore.",
       headline: complete ? "Retour technique disponible" : "Retour incomplet",
       situation: complete
         ? "Le run est terminé. Studio a reçu la synthèse SDK et retrouvé les deux références Git."
         : "Le run est terminé. Une ou plusieurs restitutions manquent encore.",
       reminder: complete
-        ? "3/3 disponibles · qualification D8/D9 au lot 3."
+        ? input.currentAccessAuthorized === true
+          ? "3/3 disponibles · qualification D8/D9 au lot 3."
+          : "3/3 collectées · l'accès courant se vérifie sur chaque ligne."
         : "Actualiser la collecte relit la même tentative.",
       action: complete ? "report" : "refresh",
       tone: complete ? "done" : "warn",

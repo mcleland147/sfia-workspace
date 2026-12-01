@@ -7601,6 +7601,17 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   font-size: 17px;
   font-weight: 600;
 }
+.fig-followup-mandate-title { font-size: 14px; }
+.fig-followup-note-title { font-size: 14px; }
+.fig-followup-card p.fig-followup-mandate-contract { color: #f3f5ff; font-size: 13px; margin-top: 6px; }
+.fig-followup-card p.fig-followup-limit { color: #e6ba76; font-size: 11px; margin-top: 6px; }
+.fig-followup-card .fig-followup-meta { margin-top: 6px; }
+.fig-followup-mandate p.fig-followup-mandate-contract,
+.fig-followup-mandate .fig-followup-meta,
+.fig-followup-mandate p.fig-followup-limit { margin-top: 2px; }
+[data-testid="followup-reminder"] { min-height: 91px; box-sizing: border-box; }
+[data-testid="followup-situation"] { min-height: 130px; display: flex; flex-direction: column; box-sizing: border-box; }
+[data-testid="followup-situation"] .fig-followup-observed { margin-top: auto; }
 .fig-followup-card p { margin: 8px 0 0; color: #a3b0c7; font-size: 13px; }
 .fig-followup-observed { margin: 12px 0 0; color: #6cdbba; font-size: 11px; font-weight: 500; }
 .fig-followup-limit { margin: 8px 0 0; color: #e6ba76; font-size: 11px; }
@@ -7659,6 +7670,10 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   padding: 0;
 }
 .fig-followup-restitution-access .fig-followup-quiet { text-align: left; }
+.fig-followup-panel:not(.is-split) .fig-followup-mission { line-height: 22px; }
+.fig-followup-panel:not(.is-split) .fig-followup-badge-row { margin-top: 40px; }
+.fig-followup-panel:not(.is-split) .fig-followup-rule { margin: 12px 0 16px; }
+.fig-followup-panel:not(.is-split) .fig-followup-actions { margin-top: 25px; }
 .fig-followup-panel:not(.is-split) .fig-followup-button { width: 170px; }
 .fig-followup-panel.is-split .fig-followup-button-accent { width: 238px; }
 .fig-followup-dock { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 12px; }
@@ -7674,7 +7689,8 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   color: #f3f5ff;
   font-size: 13px;
   font-weight: 600;
-  padding: 0 14px;
+  padding: 0 11px;
+  text-align: left;
 }
 .fig-followup-button-accent { color: #7477ed; }
 .fig-followup-trace-row { margin-top: 16px; }
@@ -7713,6 +7729,9 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
 .fig-followup-badge {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  min-width: 96px;
   height: 28px;
   padding: 0 10px;
   border-radius: 8px;

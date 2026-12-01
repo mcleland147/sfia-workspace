@@ -96,7 +96,15 @@ export function RealizationFollowup(props: Props) {
   const view = projectRealizationFollowup(props.source);
   const duration = realizationDuration(props.source);
   const events = projectFollowupEvents(props.source);
-  const notable = [...events].reverse().find((item) => item.summary.startsWith("Fin du run") || item.summary.startsWith("Échec du run")) ?? events.at(-1) ?? null;
+  const terminalObservation = [...(props.source.observations ?? [])].reverse().find((item) => item.kind === "natural_end") ?? null;
+  const finishedView = view.kind === "finished_available" || view.kind === "finished_partial";
+  const observedLine = finishedView
+    ? terminalObservation
+      ? `Fin observée ${terminalObservation.source ?? "SDK"} · ${formatFollowupTime(terminalObservation.observedAt ?? null)}`
+      : props.source.terminalObservedAt
+        ? `Fin observée · ${formatFollowupTime(props.source.terminalObservedAt)}`
+        : "Fin observée. Son instant exact n'est pas établi."
+    : null;
   const attemptRef = shortRef(props.technical.attemptId, "1");
   const contractRef = shortRef(props.contractKey, "contrat");
   const visibleLimits = (props.source.limits ?? []).map((item) => item.trim()).filter(Boolean);
@@ -129,23 +137,17 @@ export function RealizationFollowup(props: Props) {
           <section className="fig-followup-card" data-testid="followup-situation">
             <h4>{view.headline}</h4>
             <p>{view.situation}</p>
-            {notable ? (
-              <p className="fig-followup-observed">
-                {view.kind === "finished_available" || view.kind === "finished_partial"
-                  ? `Fin observée ${notable.source} · ${formatFollowupTime(notable.at)}`
-                  : `${notable.summary} · ${formatFollowupTime(notable.at)}`}
-              </p>
-            ) : null}
+            {observedLine ? <p className="fig-followup-observed">{observedLine}</p> : null}
           </section>
           <p className="fig-followup-kicker">Mandat et corrélation</p>
-          <section className="fig-followup-card">
+          <section className="fig-followup-card fig-followup-mandate">
             <p className="fig-followup-mandate-title">{props.projectName}{props.interventionTitle ? ` / ${props.interventionTitle}` : ""}</p>
-            <p>Contrat {contractRef} · V{props.contractVersion} · Tentative #{attemptRef}</p>
+            <p className="fig-followup-mandate-contract">Contrat {contractRef} · V{props.contractVersion} · Tentative #{attemptRef}</p>
             <p className="fig-followup-meta">{repositoryLine} · {props.branch ?? "branche non établie"} · base {shortRef(props.baseSha, "non établie")}</p>
             <p className="fig-followup-limit">{limitLine}</p>
           </section>
           <section className="fig-followup-card" data-testid="followup-reminder">
-            <h4>À retenir</h4>
+            <h4 className="fig-followup-note-title">À retenir</h4>
             <p>{view.reminder}</p>
           </section>
           <div className="fig-followup-actions">
@@ -276,6 +278,7 @@ export function RealizationFollowup(props: Props) {
                     <div><dt>Réserves</dt><dd>{view.reserves.join(" · ") || "aucune réserve enregistrée"}</dd></div>
                   </dl>
                 </details>
+                <p className="fig-followup-meta">Agent, run, empreintes et événements bruts utiles</p>
               </div>
               <div className="fig-followup-actions">
                 {view.action === "stop" ? (

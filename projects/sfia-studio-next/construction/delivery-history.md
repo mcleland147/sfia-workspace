@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-12-01-ML5-COMPONENT-LEVEL
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — transposition des composants de 12.17
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `5fc99e378e3723be84c28820f88fb8a960a74211`
+- **commit**: SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031`. Aucune migration. SDK 1.4.2 inchangé.
+- **runtime**: qualification sur `127.0.0.1:3110` uniquement avec `STUDIO_VISUAL_REFERENCE=1`, `STUDIO_E2E=1` et `STUDIO_LANE=DEV`. Le démarrage ne reprend pas les superviseurs LIVE et ne lit pas le magasin de credentials Cursor. DEV nominal reste `127.0.0.1:3100`. RECETTE inchangée.
+- **scope**: badge, cartes Situation, Mandat et À retenir, restriction orange, boutons alignés à gauche, observation de fin limitée au fait terminal, accès courant distingué de la collecte. La police Inter n'est pas chargée : le navigateur retombe sur la police système. Le shell partagé n'est pas modifié.
+- **reserves**: fidélité 12.17 partielle. 12.04e, 12.21 et les variantes ne sont pas généralisés. CR-C5-05 ouverte. Lot 2 non clos. Décision Morris requise pour embarquer le fichier Inter.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-01-ML5-VISUAL-REFERENCE
 
 - **date_local**: 2026-12-01 (Europe/Paris)

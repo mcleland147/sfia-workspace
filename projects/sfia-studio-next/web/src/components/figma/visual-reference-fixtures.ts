@@ -23,6 +23,7 @@ export function finishedReferenceSource(): FollowupSource {
     handoffAvailability: "accessible",
     productionsAvailability: "publication_observed",
     limits: ["Publication bornée · aucune PR ni merge"],
+    currentAccessAuthorized: true,
     observations: [
       {
         observedAt: "2026-12-01T08:52:30.000Z",
