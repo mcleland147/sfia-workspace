@@ -27,8 +27,8 @@ function inlineFormat(text: string): string {
   s = s.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, "<em>$1</em>");
   s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label, href) => {
     const h = safeHref(String(href));
-    if (!h) return escapeHtml(String(label));
-    return `<a href="${escapeHtml(h)}" rel="noopener noreferrer" target="_blank">${escapeHtml(String(label))}</a>`;
+    if (!h) return String(label);
+    return `<a href="${escapeHtml(h)}" rel="noopener noreferrer" target="_blank">${String(label)}</a>`;
   });
   return s;
 }
