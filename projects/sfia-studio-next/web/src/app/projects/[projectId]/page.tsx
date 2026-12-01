@@ -370,9 +370,9 @@ export default function ProjectPage() {
             interventionId: body.interventionId ?? null,
             contractId: body.contractId ?? current.contractId ?? null,
             contractVersion: body.contractVersion ?? null,
-            qualificationId: body.qualificationId ?? null,
+            qualificationId: current.qualificationId ?? body.qualificationId ?? null,
             dossierVersion: body.dossierVersion ?? current.dossierVersion ?? null,
-            snapshotRef: body.snapshotRef ?? current.snapshotRef ?? null,
+            snapshotRef: current.snapshotRef || body.snapshotRef || null,
             availability: body.status ?? null,
           };
         });

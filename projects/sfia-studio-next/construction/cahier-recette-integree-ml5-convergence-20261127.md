@@ -218,7 +218,7 @@ Preuves activation : `…-recette-build-e8e6e06961fa/…/web/.sfia-evidence/rece
 
 ## 12. Continuité de projet — preuves différées, 1er décembre 2026
 
-La continuité construite le 1er décembre raccorde le dossier résolu au tour existant, aux acquis et au contrat correctif. Elle ne qualifie pas la pertinence d'une conversation Nora LIVE ni l'utilité métier d'une capitalisation sur un projet réel. Aucun verdict de ce cahier n'est modifié.
+La continuité construite le 1er décembre raccorde le dossier résolu au tour existant, aux acquis et au contrat correctif. La finalisation du même jour conserve la clé de tour, le snapshot sélectionné, les lecteurs du dossier et la distinction entre fait, déclaration, écart, preuve insuffisante et recommandation. Elle ne qualifie pas la pertinence d'une conversation Nora LIVE ni l'utilité métier d'une capitalisation sur un projet réel. Aucun verdict de ce cahier n'est modifié.
 
 | Scénario | Résultat attendu | Preuve obtenue | Motif | Impact | Responsable | Cible | Clôture |
 |---|---|---|---|---|---|---|---|

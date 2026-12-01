@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-01-ML5-L3-C3-FINALIZATION
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — finalisation de la continuité de projet
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `e6207efee7a243bc12fa471e44824c6ce00ad909`
+- **commit**: `fix(next): complete evidence-backed project continuity`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: identité canonique du tour, snapshot et droits relus avant mutation, lecteurs du dossier raccordés au tour, capitalisation d'un acquis corroboré avec provenance.
+- **reserves**: pertinence cognitive LIVE, choix d'outil par Nora LIVE, conversation métier longue, qualification métier des acquis, révocation réelle chez le fournisseur, finition graphique. Quatre échecs de triple restitution non rejoués et non impactés. CI non exécutée. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-01-ML5-L3-C3-PROJECT-CONTINUITY
 
 - **date_local**: 2026-12-01 (Europe/Paris)

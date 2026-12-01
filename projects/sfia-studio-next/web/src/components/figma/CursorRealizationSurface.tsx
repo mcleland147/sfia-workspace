@@ -37,6 +37,11 @@ import {
   type BilanTab,
 } from "./RealizationBilan";
 import type { D8Rubric } from "@/domains/proofs/cursor-qualify";
+
+function displayedSnapshot(limits: string[] | undefined): string | null {
+  const found = (limits ?? []).find((item) => item.startsWith("STUDIO_SNAPSHOT:"));
+  return found ? found.slice("STUDIO_SNAPSHOT:".length) : null;
+}
 import { assessRealizationDossier, dossierIsListed } from "@/domains/execution/realization-dossier";
 
 type AttemptRow = {
@@ -215,6 +220,8 @@ export function CursorRealizationSurface(props: {
     noraKind?: string | null;
     fingerprint?: string | null;
     pieces?: string[] | null;
+    snapshotRef?: string | null;
+    qualificationId?: string | null;
   }) => void;
   /** MP-08 — after a successful pilot consultation of attempt/bilan (no mutation). */
   onInspectionChange?: (inspecting: boolean) => void;
@@ -275,6 +282,8 @@ export function CursorRealizationSurface(props: {
     noraAnalysisKind?: string | null;
     analysis?: RealizationAnalysisView | null;
     dossier?: BilanDossierStructured | null;
+    qualificationId?: string | null;
+    snapshotRef?: string | null;
   } | null>(null);
   const [bilanTab, setBilanTab] = useState<BilanTab>("synthese");
   const [status, setStatus] = useState("");
@@ -738,6 +747,8 @@ export function CursorRealizationSurface(props: {
           noraAnalysisKind: j.qualification.noraAnalysisKind,
           analysis: j.qualification.analysis ?? null,
           dossier: j.qualification.dossier ?? null,
+          qualificationId: j.qualification.id ?? null,
+          snapshotRef: displayedSnapshot(j.qualification.limits),
         });
         setPendingRequalify({
           attemptId: attempt.attemptId,
@@ -757,6 +768,8 @@ export function CursorRealizationSurface(props: {
         noraAnalysisKind: j.qualification!.noraAnalysisKind,
         analysis: j.qualification!.analysis ?? null,
         dossier: j.qualification!.dossier ?? null,
+        qualificationId: j.qualification!.id ?? null,
+        snapshotRef: displayedSnapshot(j.qualification!.limits),
       });
       props.onPilotConsulted?.({
         kind: mode === "results" ? "bilan" : "result",
@@ -2077,6 +2090,8 @@ export function CursorRealizationSurface(props: {
                     pieces: d?.filesConsulted?.length
                       ? d.filesConsulted.map((f) => f.path)
                       : null,
+                    snapshotRef: bilan.snapshotRef ?? null,
+                    qualificationId: bilan.qualificationId ?? null,
                   });
                 }}
               />

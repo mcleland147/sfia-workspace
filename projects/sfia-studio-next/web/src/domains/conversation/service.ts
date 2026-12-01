@@ -19,8 +19,12 @@ import { newId } from "@/lib/ids";
 import { runNoraCognitiveTurn } from "./run-nora-cognitive-turn";
 import { parseStructuredDossierComposerAttachment } from "./dossier-composer-attachment";
 import {
+  authorizedReaderLines,
   capitalizeResolvedRealization,
   continuityContextSnippets,
+  continuityConductorObservation,
+  continuityMutationHook,
+  realizationSelectionBinding,
   resolveRealizationContinuityContext,
   type RealizationContinuityContext,
 } from "./realization-continuity-context";
@@ -888,6 +892,8 @@ export type TurnResult = {
    * Additive in result_json; never an authority grant.
    */
   turnProjection?: TurnProjection | null;
+  /** Exact dossier selection of this turn. Replay must not replace it with a later snapshot. */
+  realizationSelection?: string | null;
 };
 
 /**
@@ -1461,23 +1467,26 @@ export async function postUserMessageAndNora(
       observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
     });
   }
-  const clientTurnKeyBase =
+  const clientTurnKey =
     opts?.clientTurnKey?.trim() ||
     opts?.correlationKey?.trim() ||
     `turn-${newId("auto")}`;
-  const dossierSuffix =
-    continuity && continuity.status !== "denied"
-      ? `|dossier:${continuity.attemptId}:${opts?.realizationAttachment?.observedSnapshotRef?.trim() || continuity.snapshotRef || "current"}`
-      : "";
-  const clientTurnKey = dossierSuffix && !clientTurnKeyBase.includes(dossierSuffix)
-    ? `${clientTurnKeyBase}${dossierSuffix}`
-    : clientTurnKeyBase;
+  const selectionBinding = realizationSelectionBinding(
+    hintedAttempt
+      ? {
+          attemptId: hintedAttempt,
+          observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
+          observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
+        }
+      : null,
+  );
 
   const reserved = await reserveTurnCommand({
     conversationId: ctx.conversation.id,
     ownerPilotId: pilotId,
     clientTurnKey,
     content,
+    binding: selectionBinding || undefined,
   });
 
   if (reserved.kind === "replay") {
@@ -1610,13 +1619,32 @@ export async function postUserMessageAndNora(
   let conversationalHumanDecisionCreated = false;
 
   const existing = await listMessages(pilotId, preparationId);
+  if (hintedAttempt && ctx.project?.id) {
+    continuity = await resolveRealizationContinuityContext({
+      pilotId,
+      projectId: ctx.project.id,
+      attemptId: hintedAttempt,
+      observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
+      observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
+    });
+  }
+  const readerLines =
+    continuity?.status === "authorized" && ctx.project?.id
+      ? await authorizedReaderLines({
+          pilotId,
+          projectId: ctx.project.id,
+          attemptId: continuity.attemptId,
+        })
+      : [];
   const contextSnippets = [
     ...existing
       .filter((m) => m.status === "COMPLETE" && m.id !== reserved.userMessageId)
       .slice(-6)
       .map((m) => `${m.role}: ${m.content.slice(0, 200)}`),
     ...(continuity ? continuityContextSnippets(continuity) : []),
+    ...readerLines,
   ];
+  continuityConductorObservation.lines = contextSnippets;
 
   // F4: pre-Nora context ONLY feeds generation. Post-qual preferred ids are resume hints,
   // never claimed as having nourished the reply already produced.
@@ -1792,6 +1820,7 @@ export async function postUserMessageAndNora(
             preparationId,
             operationId: reserved.operationId,
             projectId: ctx.project?.id,
+            attemptId: continuity?.status === "authorized" ? continuity.attemptId : undefined,
             activityContext: {
               conversationId: reserved.conversationId,
               turnCommandId: reserved.commandId,
@@ -1944,6 +1973,16 @@ export async function postUserMessageAndNora(
                 : [];
           // RB-16: contract N/A is not LIMITED — only emit prepare diagnostics when
           // a contract was actually requested (wantsPrepare). No parasite DRAFT.
+          if (continuityMutationHook.beforeEffect) await continuityMutationHook.beforeEffect();
+          if (hintedAttempt && ctx.project?.id) {
+            continuity = await resolveRealizationContinuityContext({
+              pilotId,
+              projectId: ctx.project.id,
+              attemptId: hintedAttempt,
+              observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
+              observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
+            });
+          }
           if (wantsPrepare) {
             const observedSources = Array.isArray(reply.observedToolSources)
               ? reply.observedToolSources
@@ -1959,7 +1998,7 @@ export async function postUserMessageAndNora(
               null;
             const corrective =
               operation === "corrective" || semanticWantsCorrectiveDraft(reply.qualification);
-            const continuityUsable = continuity?.status === "authorized" || continuity?.status === "unavailable";
+            const continuityUsable = continuity?.status === "authorized";
             const filiated = Boolean(continuityUsable && corrective);
             const bridge = await bridgeNoraTurnToContractPreparation({
               pilotId,
@@ -2066,7 +2105,7 @@ export async function postUserMessageAndNora(
             /* observational */
           }
         }
-        if (continuity?.status === "authorized" || continuity?.status === "unavailable") {
+        if (continuity?.status === "authorized") {
           try {
             await capitalizeResolvedRealization({
               pilotId,
@@ -5377,6 +5416,7 @@ export async function postUserMessageAndNora(
       documentSave,
       visualComposition: qualification.visualComposition,
     }),
+    realizationSelection: selectionBinding || null,
   };
 
   if (preparedContract?.contractId && resultPayload.turnProjection && ctx.project) {

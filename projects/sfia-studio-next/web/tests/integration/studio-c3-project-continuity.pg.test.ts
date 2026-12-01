@@ -268,7 +268,7 @@ describe("project continuity from a realization", () => {
       fingerprint: origin.fingerprint,
     });
     const other = await postUserMessageAndNora(seeded.pilotId, seeded.preparationId, prompt, {
-      clientTurnKey: turnKey,
+      clientTurnKey: `c3-other-${second.attemptId}`,
       realizationAttachment: { attemptId: second.attemptId, observedSnapshotRef: "snap-origin" },
     });
     expect(other.idempotentReplay).not.toBe(true);

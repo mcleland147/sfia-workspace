@@ -133,8 +133,10 @@ export const turnRaceHooks: {
   insideTerminalTxAfterInsert?: (tx: FenceTx) => Promise<void>;
 } = {};
 
-export function turnFingerprint(content: string): string {
-  return fingerprintRequest(["v1", content.trim()]);
+export function turnFingerprint(content: string, binding?: string): string {
+  const parts = ["v1", content.trim()];
+  if (binding) parts.push(binding);
+  return fingerprintRequest(parts);
 }
 
 function newOwnerToken(): string {
@@ -347,8 +349,10 @@ export async function reserveTurnCommand(args: {
   ownerPilotId: string;
   clientTurnKey: string;
   content: string;
+  /** Structured selection. It participates in the fingerprint and is stored for replay. */
+  binding?: string;
 }): Promise<ReservedTurn | ReplayedTurn> {
-  const fp = turnFingerprint(args.content);
+  const fp = turnFingerprint(args.content, args.binding);
   const clientTurnKey = args.clientTurnKey.trim();
   if (!clientTurnKey) {
     throw new StudioError("INVALID_REQUEST", "clientTurnKey requis");
@@ -532,6 +536,7 @@ export async function reserveTurnCommand(args: {
       ordinalUser,
       ordinalAssistant,
       userMessageId,
+      resultJson: args.binding ? JSON.stringify({ realizationSelection: args.binding }) : null,
       updatedAt: new Date(turnClock.nowMs()),
     });
 

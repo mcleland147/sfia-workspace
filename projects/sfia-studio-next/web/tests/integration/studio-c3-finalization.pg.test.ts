@@ -1,0 +1,724 @@
+/**
+ * C3 finalisation — the real message route, the by-key reader,
+ * the selected snapshot, the conductor context and the capitalization owner.
+ * The provider boundary is simulated. No Nora LIVE call.
+ */
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/domains/identity/session", () => ({
+  requireStudioSession: vi.fn(),
+}));
+
+import { and, eq } from "drizzle-orm";
+import { db } from "@/db/client";
+import {
+  conversationTurnCommands,
+  documents,
+  effectAttempts,
+  humanDecisions,
+  knowledgeAcquis,
+  realizationHandoffs,
+  realizationQualifications,
+  technicalContracts,
+} from "@/db/schema";
+import { POST as postMessage } from "@/app/api/preparations/[preparationId]/messages/route";
+import { GET as getTurnByKey } from "@/app/api/preparations/[preparationId]/turns/by-key/[clientTurnKey]/route";
+import { requireStudioSession } from "@/domains/identity/session";
+import { SIM_PROMPTS } from "@/domains/conversation/provider-simulated-qualification";
+import {
+  continuityConductorObservation,
+  continuityMutationHook,
+} from "@/domains/conversation/realization-continuity-context";
+import { createTechnicalContract } from "@/domains/execution/technical-contract";
+import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
+import type { TechnicalContractBody } from "@/domains/execution/types";
+import { analysisStorageLine, type RealizationAnalysis } from "@/domains/proofs/realization-analysis";
+import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
+import { newId } from "@/lib/ids";
+
+function contractBody(instruction: string): TechnicalContractBody {
+  return withScriptedRestitution({
+    title: "Réalisation",
+    engagements: { willDo: "qualifier", willNotDo: "effet", expectedResult: "version", pilotControl: "D6" },
+    volets: {
+      mission: "continuité",
+      perimeter: "sandbox",
+      capabilitiesAuthority: "scripted",
+      stopConditions: "STOP",
+      proofsSources: "empreinte",
+      integrity: "fingerprint",
+    },
+    instructionText: instruction,
+    risks: [],
+    exclusions: [],
+    acceptance: { criteria: ["stable"], expectedProofs: ["empreinte"] },
+    executor: { kind: "CURSOR_SDK_LOCAL", capabilities: [], permissionsNeeded: [] },
+    stopConditions: ["STOP"],
+    reversibilityLimits: ["pas de rollback automatique"],
+    gitScope: null,
+  });
+}
+
+async function executed(input: {
+  pilotId: string;
+  projectId: string;
+  contractId: string;
+  contractKey: string;
+  version: number;
+  fingerprint: string;
+  snapshot?: string;
+  analysis?: RealizationAnalysis | null;
+  rubricsJson?: string;
+}) {
+  const id = newId("efx");
+  const snapshot = input.snapshot ?? "snap-origin";
+  await db.insert(effectAttempts).values({
+    id,
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    kind: "CURSOR_EXECUTION",
+    status: "COMPLETED",
+    correlationKey: newId("corr"),
+    fingerprint: input.fingerprint,
+    planJson: JSON.stringify({
+      kind: "CURSOR_EXECUTION",
+      effectProviderMode: "SCRIPTED",
+      contractId: input.contractId,
+      contractKey: input.contractKey,
+      contractVersion: input.version,
+      contractFingerprint: input.fingerprint,
+    }),
+    resultJson: JSON.stringify({
+      sendRequestedAt: "2026-11-29T00:00:00.000Z",
+      reportStatus: "DONE",
+      restitutionDossierVersion: 1,
+    }),
+  });
+  const qualificationId = newId("rqual");
+  const limits = [`STUDIO_SNAPSHOT:${snapshot}`];
+  if (input.analysis) limits.push(analysisStorageLine(input.analysis));
+  await db.insert(realizationQualifications).values({
+    id: qualificationId,
+    attemptId: id,
+    projectId: input.projectId,
+    pilotId: input.pilotId,
+    status: "RECORDED",
+    rubricsJson: input.rubricsJson ?? "[]",
+    verdict: "PARTIAL",
+    limitsJson: JSON.stringify(limits),
+    historyJson: "[]",
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
+  await db.insert(realizationHandoffs).values({
+    id: newId("rho"),
+    attemptId: id,
+    projectId: input.projectId,
+    pilotId: input.pilotId,
+    contractId: input.contractId,
+    contractVersion: input.version,
+    contractFingerprint: input.fingerprint,
+    status: "RECORDED",
+    reportMarkdown: "Rapport scripté de la tentative.",
+    manifestJson: "{}",
+  });
+  return { attemptId: id, qualificationId };
+}
+
+function analysisFor(input: {
+  attemptId: string;
+  qualificationId: string;
+  fingerprint: string;
+  snapshot?: string;
+  works?: string[];
+}): RealizationAnalysis {
+  return {
+    version: 1,
+    snapshotRef: input.snapshot ?? "snap-origin",
+    qualificationId: input.qualificationId,
+    attemptId: input.attemptId,
+    contractFingerprint: input.fingerprint,
+    opinion: "reserved",
+    objective: "Lire le bilan",
+    summary: "Un écart est établi. Un déclaratif ne devient pas un acquis.",
+    works: input.works ?? ["Le rapport Cursor affirme une couverture complète."],
+    appreciation: "Avis consultatif.",
+    criteriaLimits: [],
+    gaps: [
+      {
+        title: "Écart observé",
+        nature: "anomaly",
+        criterion: null,
+        finding: "Le comportement observé ne correspond pas au critère.",
+        refs: ["proof:snap-origin"],
+        impact: "La suite doit corriger cet écart.",
+        severity: "significant",
+        recommendation: "Préparer un contrat correctif.",
+        status: "open",
+      },
+      {
+        title: "Preuve insuffisante",
+        nature: "insufficient_proof",
+        criterion: null,
+        finding: "La déclaration Cursor n'est pas une preuve suffisante.",
+        refs: [],
+        impact: "",
+        severity: "minor",
+        recommendation: "",
+        status: "open",
+      },
+    ],
+    impacts: [],
+    recommendations: ["Préparer la correction sans réutiliser l'autorisation."],
+    consultedRefs: [],
+    accessLimits: [],
+    provenance: "NORA_SUBSTITUTE",
+    mode: "substitute",
+  };
+}
+
+async function send(input: {
+  pilotId: string;
+  preparationId: string;
+  key: string;
+  attemptId?: string;
+  snapshot?: string | null;
+  qualificationId?: string | null;
+  content?: string;
+}) {
+  vi.mocked(requireStudioSession).mockResolvedValue({
+    pilotId: input.pilotId,
+    sessionId: "c3-final",
+    authMode: "dev",
+  } as never);
+  return postMessage(
+    new Request("http://127.0.0.1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        content: input.content ?? SIM_PROMPTS.C3,
+        clientTurnKey: input.key,
+        realizationAttachment: input.attemptId
+          ? {
+              attemptId: input.attemptId,
+              observedSnapshotRef: input.snapshot ?? null,
+              observedQualificationId: input.qualificationId ?? null,
+            }
+          : null,
+      }),
+    }),
+    { params: Promise.resolve({ preparationId: input.preparationId }) },
+  );
+}
+
+async function lookup(pilotId: string, preparationId: string, key: string) {
+  vi.mocked(requireStudioSession).mockResolvedValue({
+    pilotId,
+    sessionId: "c3-final",
+    authMode: "dev",
+  } as never);
+  return getTurnByKey(new Request("http://127.0.0.1/turns"), {
+    params: Promise.resolve({ preparationId, clientTurnKey: key }),
+  });
+}
+
+describe("C3 finalisation on the product path", () => {
+  beforeAll(() => {
+    if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) throw new Error("e2e only");
+    process.env.STUDIO_LANE = "DEV";
+    process.env.STUDIO_NORA_SIMULATED_PROVIDER = "1";
+    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
+    delete process.env.OPENAI_API_KEY;
+    delete process.env.SFIA_REALIZATION_ANALYSIS_LIVE;
+  });
+
+  afterEach(() => {
+    continuityMutationHook.beforeEffect = null;
+    continuityConductorObservation.lines = null;
+  });
+
+  it("T1 keeps the browser key through the message route and the by-key reader", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("c3-t1");
+    const origin = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: contractBody("Origine durable"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const attempt = await executed({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: origin.contractId,
+      contractKey: origin.contractKey,
+      version: origin.version,
+      fingerprint: origin.fingerprint,
+    });
+    const key = `t1-${attempt.attemptId}`;
+    const first = await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key,
+      attemptId: attempt.attemptId,
+      snapshot: "snap-origin",
+      qualificationId: attempt.qualificationId,
+    });
+    expect(first.status).toBe(200);
+    const found = await lookup(seeded.pilotId, seeded.preparationId, key);
+    const foundBody = (await found.json()) as { found: boolean; status: string };
+    expect(found.status).toBe(200);
+    expect(foundBody.found).toBe(true);
+    expect(foundBody.status).toBe("COMPLETE");
+
+    const replay = await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key,
+      attemptId: attempt.attemptId,
+      snapshot: "snap-origin",
+      qualificationId: attempt.qualificationId,
+    });
+    const replayBody = (await replay.json()) as { idempotentReplay?: boolean };
+    expect(replay.status).toBe(200);
+    expect(replayBody.idempotentReplay).toBe(true);
+    const contracts = await db
+      .select()
+      .from(technicalContracts)
+      .where(eq(technicalContracts.originAttemptId, attempt.attemptId));
+    expect(contracts).toHaveLength(1);
+
+    const divergent = await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key,
+      attemptId: attempt.attemptId,
+      snapshot: "snap-other",
+      qualificationId: attempt.qualificationId,
+    });
+    const divergentBody = (await divergent.json()) as { error?: string };
+    expect(divergent.status).toBe(409);
+    expect(divergentBody.error).toBe("PAYLOAD_MISMATCH");
+
+    const second = await executed({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: origin.contractId,
+      contractKey: origin.contractKey,
+      version: origin.version,
+      fingerprint: origin.fingerprint,
+      snapshot: "snap-second",
+    });
+    const secondKey = `t1-b-${second.attemptId}`;
+    const other = await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key: secondKey,
+      attemptId: second.attemptId,
+      snapshot: "snap-second",
+      qualificationId: second.qualificationId,
+    });
+    expect(other.status).toBe(200);
+    const secondFound = await lookup(seeded.pilotId, seeded.preparationId, secondKey);
+    expect(secondFound.status).toBe(200);
+    const stillFirst = await lookup(seeded.pilotId, seeded.preparationId, key);
+    expect(stillFirst.status).toBe(200);
+
+    await db
+      .update(realizationQualifications)
+      .set({ limitsJson: JSON.stringify(["STUDIO_SNAPSHOT:snap-v2"]) })
+      .where(eq(realizationQualifications.id, attempt.qualificationId));
+    const stored = (
+      await db
+        .select({ resultJson: conversationTurnCommands.resultJson, clientTurnKey: conversationTurnCommands.clientTurnKey })
+        .from(conversationTurnCommands)
+        .where(eq(conversationTurnCommands.clientTurnKey, key))
+    )[0];
+    expect(stored?.clientTurnKey).toBe(key);
+    expect(stored?.resultJson ?? "").toContain("snap-origin");
+    expect(stored?.resultJson ?? "").not.toContain("snap-v2");
+    const resumed = await lookup(seeded.pilotId, seeded.preparationId, key);
+    expect(resumed.status).toBe(200);
+  }, 60_000);
+
+  it("T2 keeps the selected snapshot and rechecks the right before a mutation", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("c3-t2");
+    const origin = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: contractBody("Origine droits"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const attempt = await executed({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: origin.contractId,
+      contractKey: origin.contractKey,
+      version: origin.version,
+      fingerprint: origin.fingerprint,
+      analysis: null,
+    });
+    await db
+      .update(realizationQualifications)
+      .set({
+        limitsJson: JSON.stringify([
+          "STUDIO_SNAPSHOT:snap-v2",
+          analysisStorageLine({
+            ...analysisFor({
+              attemptId: attempt.attemptId,
+              qualificationId: attempt.qualificationId,
+              fingerprint: origin.fingerprint,
+              snapshot: "snap-v2",
+            }),
+            summary: "SECRET_V2 ne doit pas remplacer la sélection.",
+          }),
+        ]),
+      })
+      .where(eq(realizationQualifications.id, attempt.qualificationId));
+    const substituted = await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key: `t2-v1-${attempt.attemptId}`,
+      attemptId: attempt.attemptId,
+      snapshot: "snap-origin",
+      qualificationId: attempt.qualificationId,
+    });
+    expect(substituted.status).toBe(200);
+    expect(continuityConductorObservation.lines?.join("\n") ?? "").not.toContain("SECRET_V2");
+    expect(continuityConductorObservation.lines?.join("\n") ?? "").toContain("snap-origin");
+    const noContract = await db
+      .select()
+      .from(technicalContracts)
+      .where(eq(technicalContracts.originAttemptId, attempt.attemptId));
+    expect(noContract).toHaveLength(0);
+
+    const live = await executed({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: origin.contractId,
+      contractKey: origin.contractKey,
+      version: origin.version,
+      fingerprint: origin.fingerprint,
+      analysis: analysisFor({
+        attemptId: "pending",
+        qualificationId: "pending",
+        fingerprint: origin.fingerprint,
+      }),
+    });
+    const liveAnalysis = analysisFor({
+      attemptId: live.attemptId,
+      qualificationId: live.qualificationId,
+      fingerprint: origin.fingerprint,
+    });
+    await db
+      .update(realizationQualifications)
+      .set({ limitsJson: JSON.stringify(["STUDIO_SNAPSHOT:snap-origin", analysisStorageLine(liveAnalysis)]) })
+      .where(eq(realizationQualifications.id, live.qualificationId));
+    continuityMutationHook.beforeEffect = async () => {
+      await db.delete(realizationHandoffs).where(eq(realizationHandoffs.attemptId, live.attemptId));
+    };
+    const revoked = await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key: `t2-revoke-${live.attemptId}`,
+      attemptId: live.attemptId,
+      snapshot: "snap-origin",
+      qualificationId: live.qualificationId,
+    });
+    expect(revoked.status).toBe(200);
+    const revokedContracts = await db
+      .select()
+      .from(technicalContracts)
+      .where(eq(technicalContracts.originAttemptId, live.attemptId));
+    expect(revokedContracts).toHaveLength(0);
+    const revokedKnowledge = await db
+      .select()
+      .from(knowledgeAcquis)
+      .where(eq(knowledgeAcquis.preparationId, seeded.preparationId));
+    expect(revokedKnowledge).toHaveLength(0);
+    continuityMutationHook.beforeEffect = null;
+
+    const falsified = await executed({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: origin.contractId,
+      contractKey: origin.contractKey,
+      version: origin.version,
+      fingerprint: origin.fingerprint,
+    });
+    const forged = await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key: `t2-fake-${falsified.attemptId}`,
+      attemptId: falsified.attemptId,
+      snapshot: "snap-origin",
+      qualificationId: "rqual_falsifie",
+    });
+    expect(forged.status).toBe(200);
+    const forgedContracts = await db
+      .select()
+      .from(technicalContracts)
+      .where(eq(technicalContracts.originAttemptId, falsified.attemptId));
+    expect(forgedContracts).toHaveLength(0);
+
+    const other = await seedPilotProjectWithCognitiveFiliation("c3-t2-other");
+    const foreign = await send({
+      pilotId: other.pilotId,
+      preparationId: other.preparationId,
+      key: `t2-foreign-${attempt.attemptId}`,
+      attemptId: attempt.attemptId,
+      snapshot: "snap-origin",
+    });
+    expect(foreign.status).toBe(200);
+    expect(continuityConductorObservation.lines?.join("\n") ?? "").toContain("refusée");
+    const foreignContracts = await db
+      .select()
+      .from(technicalContracts)
+      .where(eq(technicalContracts.projectId, other.projectId));
+    expect(foreignContracts).toHaveLength(0);
+
+    const bare = await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key: `t2-bare-${attempt.attemptId}`,
+    });
+    expect(bare.status).toBe(200);
+    const stillOrigin = (
+      await db.select().from(technicalContracts).where(eq(technicalContracts.id, origin.contractId)).limit(1)
+    )[0];
+    expect(stillOrigin?.fingerprint).toBe(origin.fingerprint);
+
+    const missing = await executed({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: origin.contractId,
+      contractKey: origin.contractKey,
+      version: origin.version,
+      fingerprint: origin.fingerprint,
+    });
+    await db.delete(realizationHandoffs).where(eq(realizationHandoffs.attemptId, missing.attemptId));
+    const unavailable = await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key: `t2-missing-${missing.attemptId}`,
+      attemptId: missing.attemptId,
+      snapshot: "snap-origin",
+      qualificationId: missing.qualificationId,
+    });
+    expect(unavailable.status).toBe(200);
+    const unavailableLines = continuityConductorObservation.lines?.join("\n") ?? "";
+    expect(unavailableLines).toContain("n'est pas disponible");
+    expect(unavailableLines).not.toContain("Instruction:");
+    const unavailableContracts = await db
+      .select()
+      .from(technicalContracts)
+      .where(eq(technicalContracts.originAttemptId, missing.attemptId));
+    expect(unavailableContracts).toHaveLength(0);
+  }, 90_000);
+
+  it("T3 gives the conductor the consulted dossier and does not start a new analysis", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("c3-t3");
+    const origin = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: contractBody("Instruction propre au contrat consulté"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const qualificationsBefore = await db
+      .select({ id: realizationQualifications.id })
+      .from(realizationQualifications)
+      .where(eq(realizationQualifications.projectId, seeded.projectId));
+    const attempt = await executed({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: origin.contractId,
+      contractKey: origin.contractKey,
+      version: origin.version,
+      fingerprint: origin.fingerprint,
+    });
+    const full = analysisFor({
+      attemptId: attempt.attemptId,
+      qualificationId: attempt.qualificationId,
+      fingerprint: origin.fingerprint,
+    });
+    await db
+      .update(realizationQualifications)
+      .set({ limitsJson: JSON.stringify(["STUDIO_SNAPSHOT:snap-origin", analysisStorageLine(full)]) })
+      .where(eq(realizationQualifications.id, attempt.qualificationId));
+    const sent = await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key: `t3-${attempt.attemptId}`,
+      attemptId: attempt.attemptId,
+      snapshot: "snap-origin",
+      qualificationId: attempt.qualificationId,
+    });
+    expect(sent.status).toBe(200);
+    const lines = continuityConductorObservation.lines?.join("\n") ?? "";
+    expect(lines).toContain("Instruction: Instruction propre au contrat consulté");
+    expect(lines).toContain("Qualification consultée : PARTIAL");
+    expect(lines).toContain("Passation consultée.");
+    expect(lines).toContain("Écart anomaly");
+    expect(lines).not.toContain(SIM_PROMPTS.C3);
+    const without = await executed({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: origin.contractId,
+      contractKey: origin.contractKey,
+      version: origin.version,
+      fingerprint: origin.fingerprint,
+    });
+    const noAnalysis = await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key: `t3-no-analysis-${without.attemptId}`,
+      attemptId: without.attemptId,
+      snapshot: "snap-origin",
+      qualificationId: without.qualificationId,
+    });
+    expect(noAnalysis.status).toBe(200);
+    const noAnalysisLines = continuityConductorObservation.lines?.join("\n") ?? "";
+    expect(noAnalysisLines).toContain("Analyse Nora absente");
+    expect(noAnalysisLines).toContain("Instruction: Instruction propre au contrat consulté");
+    const partial = await executed({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: origin.contractId,
+      contractKey: origin.contractKey,
+      version: origin.version,
+      fingerprint: origin.fingerprint,
+    });
+    await db.delete(realizationHandoffs).where(eq(realizationHandoffs.attemptId, partial.attemptId));
+    await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key: `t3-partial-${partial.attemptId}`,
+      attemptId: partial.attemptId,
+      snapshot: "snap-origin",
+    });
+    expect(continuityConductorObservation.lines?.join("\n") ?? "").not.toContain("Instruction:");
+    const qualificationsAfter = await db
+      .select({ id: realizationQualifications.id })
+      .from(realizationQualifications)
+      .where(eq(realizationQualifications.projectId, seeded.projectId));
+    expect(qualificationsAfter).toHaveLength(qualificationsBefore.length + 3);
+    const dispatched = await db
+      .select()
+      .from(effectAttempts)
+      .where(and(eq(effectAttempts.projectId, seeded.projectId), eq(effectAttempts.status, "DISPATCHED")));
+    expect(dispatched).toHaveLength(0);
+  }, 90_000);
+
+  it("T4 capitalizes a corroborated acquisition and refuses a duplicate or a revoked source", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("c3-t4");
+    const origin = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: contractBody("Origine acquis"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const decisionsBefore = await db.select().from(humanDecisions).where(eq(humanDecisions.projectId, seeded.projectId));
+    const documentsBefore = await db.select().from(documents).where(eq(documents.preparationId, seeded.preparationId));
+    const attempt = await executed({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: origin.contractId,
+      contractKey: origin.contractKey,
+      version: origin.version,
+      fingerprint: origin.fingerprint,
+      rubricsJson: JSON.stringify([
+        { key: "evaluation", content: "satisfied: le critère de reprise est atteint\nnot_satisfied: le périmètre annoncé n'est pas tenu" },
+      ]),
+    });
+    const reading = analysisFor({
+      attemptId: attempt.attemptId,
+      qualificationId: attempt.qualificationId,
+      fingerprint: origin.fingerprint,
+    });
+    await db
+      .update(realizationQualifications)
+      .set({ limitsJson: JSON.stringify(["STUDIO_SNAPSHOT:snap-origin", analysisStorageLine(reading)]) })
+      .where(eq(realizationQualifications.id, attempt.qualificationId));
+    const sent = await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key: `t4-${attempt.attemptId}`,
+      attemptId: attempt.attemptId,
+      snapshot: "snap-origin",
+      qualificationId: attempt.qualificationId,
+    });
+    expect(sent.status).toBe(200);
+    const knowledge = await db.select().from(knowledgeAcquis).where(eq(knowledgeAcquis.preparationId, seeded.preparationId));
+    const fact = knowledge.find((row) => row.kind === "FACT" && row.statement.includes("critère de reprise"));
+    expect(fact?.statement).toContain(attempt.attemptId);
+    expect(fact?.provenanceJson ?? "").toContain(attempt.qualificationId);
+    expect(fact?.provenanceJson ?? "").toContain("snap-origin");
+    expect(knowledge.some((row) => row.kind === "HYPOTHESIS" && row.statement.includes("Déclaration non vérifiée"))).toBe(true);
+    expect(knowledge.some((row) => row.kind === "FACT" && row.statement.includes("Écart établi"))).toBe(true);
+    expect(knowledge.some((row) => row.kind === "LIMIT" && row.statement.includes("Preuve insuffisante"))).toBe(true);
+    expect(knowledge.some((row) => row.kind === "RECOMMENDATION")).toBe(true);
+    expect(knowledge.some((row) => row.kind === "FACT" && row.statement.includes("affirme une couverture"))).toBe(false);
+
+    const replay = await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key: `t4-${attempt.attemptId}`,
+      attemptId: attempt.attemptId,
+      snapshot: "snap-origin",
+      qualificationId: attempt.qualificationId,
+    });
+    expect((await replay.json() as { idempotentReplay?: boolean }).idempotentReplay).toBe(true);
+    const again = await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key: `t4-again-${attempt.attemptId}`,
+      attemptId: attempt.attemptId,
+      snapshot: "snap-origin",
+      qualificationId: attempt.qualificationId,
+    });
+    expect(again.status).toBe(200);
+    const knowledgeAfter = await db.select().from(knowledgeAcquis).where(eq(knowledgeAcquis.preparationId, seeded.preparationId));
+    expect(knowledgeAfter).toHaveLength(knowledge.length);
+
+    const revoked = await executed({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: origin.contractId,
+      contractKey: origin.contractKey,
+      version: origin.version,
+      fingerprint: origin.fingerprint,
+      rubricsJson: JSON.stringify([{ key: "evaluation", content: "satisfied: acquis qui ne doit pas être écrit" }]),
+    });
+    continuityMutationHook.beforeEffect = async () => {
+      await db.delete(realizationHandoffs).where(eq(realizationHandoffs.attemptId, revoked.attemptId));
+    };
+    await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key: `t4-revoked-${revoked.attemptId}`,
+      attemptId: revoked.attemptId,
+      snapshot: "snap-origin",
+      qualificationId: revoked.qualificationId,
+    });
+    const knowledgeRevoked = await db.select().from(knowledgeAcquis).where(eq(knowledgeAcquis.preparationId, seeded.preparationId));
+    expect(knowledgeRevoked.some((row) => row.statement.includes("ne doit pas être écrit"))).toBe(false);
+    const decisionsAfter = await db.select().from(humanDecisions).where(eq(humanDecisions.projectId, seeded.projectId));
+    expect(decisionsAfter).toHaveLength(decisionsBefore.length);
+    const documentsAfter = await db.select().from(documents).where(eq(documents.preparationId, seeded.preparationId));
+    expect(documentsAfter).toHaveLength(documentsBefore.length);
+    const originAfter = (
+      await db.select().from(technicalContracts).where(eq(technicalContracts.id, origin.contractId)).limit(1)
+    )[0];
+    expect(originAfter?.fingerprint).toBe(origin.fingerprint);
+  }, 90_000);
+});
