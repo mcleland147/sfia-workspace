@@ -41,10 +41,24 @@ export type BilanDossierStructured = {
   } | null;
   terminalStatus?: string | null;
   pipelineStatus?: string | null;
+  availability?: "none" | "forming" | "partial" | "available";
+  qualificationState?: "present" | "pending";
+  noraAnalysis?: "present" | "not_produced";
+  filesCreatedState?: "listed" | "empty" | "unknown" | "not_applicable";
+  filesModifiedState?: "listed" | "empty" | "unknown" | "not_applicable";
+  testsDeclaredState?: "listed" | "empty" | "unknown" | "not_applicable";
+  testsCapturedState?: "listed" | "empty" | "unknown" | "not_applicable";
 };
 
-function listOrMissing(items: string[] | undefined, emptyLabel = "MISSING"): string {
-  if (!items || items.length === 0) return emptyLabel;
+function listOrMissing(
+  items: string[] | undefined,
+  emptyLabel = "non établi",
+  state?: "listed" | "empty" | "unknown" | "not_applicable",
+): string {
+  if (state === "empty") return "aucun élément constaté";
+  if (state === "not_applicable") return "non applicable";
+  if (state === "unknown" || !items) return "non établi";
+  if (items.length === 0) return emptyLabel;
   return items.join(", ");
 }
 
@@ -112,12 +126,16 @@ export function RealizationBilan(props: {
       ? "Conformité démontrée"
       : props.verdict === "PARTIAL"
         ? "Preuves incomplètes"
-        : props.verdict || "UNKNOWN";
+        : props.verdict === "Qualification en attente"
+      ? "Qualification en attente"
+      : props.verdict || "UNKNOWN";
   const noraLabel =
     props.noraAnalysisKind === "NORA_COGNITIVE"
       ? "Réservé · consultatif"
       : props.noraAnalysisKind === "DETERMINISTIC_SYNTHESIS"
         ? "Synthèse déterministe (≠ Nora LIVE)"
+        : d?.noraAnalysis === "not_produced"
+        ? "Non produite"
         : "Analyse absente";
 
   const noraBody =
@@ -201,7 +219,7 @@ export function RealizationBilan(props: {
               facts={[
                 rubricText(byKey, "prevu", "Attendu : non renseigné"),
                 rubricText(byKey, "realise", "Réalisé déclaré : MISSING"),
-                `Créés ${listOrMissing(d?.filesCreated, "0")} · Modifiés ${listOrMissing(d?.filesModified, "0")}`,
+                `Créés ${listOrMissing(d?.filesCreated, "non établi", d?.filesCreatedState)} · Modifiés ${listOrMissing(d?.filesModified, "non établi", d?.filesModifiedState)}`,
                 `Portée : ${d?.contractId ?? "contrat UNKNOWN"}`,
               ]}
             />
@@ -209,8 +227,8 @@ export function RealizationBilan(props: {
               testId="bilan-rubric-evaluation"
               rubrique="TESTS ET VALIDATIONS"
               facts={[
-                `Déclarés : ${listOrMissing(d?.testsDeclared)}`,
-                `Capturés : ${listOrMissing(d?.testsCaptured)}`,
+                `Déclarés : ${listOrMissing(d?.testsDeclared, "non établi", d?.testsDeclaredState)}`,
+                `Capturés : ${listOrMissing(d?.testsCaptured, "non établi", d?.testsCapturedState)}`,
                 rubricText(
                   byKey,
                   "evaluation",
@@ -357,10 +375,14 @@ export function RealizationBilan(props: {
               })}
               {!d?.testsDeclared?.length ? (
                 <div className="fig-bilan-table-row is-empty">
-                  <span>Aucun test déclaré</span>
+                  <span>
+                    {d?.testsDeclaredState === "empty"
+                      ? "Aucun test déclaré"
+                      : "Inventaire des tests non établi"}
+                  </span>
                   <span>—</span>
                   <span>—</span>
-                  <span>UNKNOWN</span>
+                  <span>{d?.testsDeclaredState === "empty" ? "constaté" : "non établi"}</span>
                 </div>
               ) : null}
             </div>
@@ -395,9 +417,9 @@ export function RealizationBilan(props: {
             <ProofCard
               rubrique="TESTS ET LOGS"
               facts={[
-                `Déclarés : ${listOrMissing(d?.testsDeclared)}`,
-                `Capturés : ${listOrMissing(d?.testsCaptured)}`,
-                rubricText(byKey, "sources", "Sources : MISSING"),
+                `Déclarés : ${listOrMissing(d?.testsDeclared, "non établi", d?.testsDeclaredState)}`,
+                `Capturés : ${listOrMissing(d?.testsCaptured, "non établi", d?.testsCapturedState)}`,
+                rubricText(byKey, "sources", "Sources : non établies"),
                 "Logs : accessibles selon droits",
               ]}
             />

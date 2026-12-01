@@ -1,4 +1,8 @@
 
+## Dossier de réalisation — 1er décembre 2026
+
+Le dossier consultable est une projection des restitutions déjà conservées. Une tentative préparée ou seulement autorisée n'apparaît pas comme bilan. Une tentative terminée, arrêtée ou échouée dont l'état est établi reste consultable même si la qualification D8 et l'analyse Nora sont absentes. Un inventaire absent n'est pas affiché comme un zéro constaté. Aucune nouvelle table. Le cycle 2 n'est pas implémenté.
+
 ## Calque visuel — 1er décembre 2026
 
 Le conteneur d'activité est fixé à 191 px et défile en interne. Les trois restitutions partagent une colonne d'état. Les commandes restent dans une zone distincte. Le vert n'est plus appliqué à tous les états. Le lot 2 n'est pas clos.

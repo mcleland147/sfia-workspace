@@ -19,9 +19,44 @@ import {
   verifyNewProofRef,
 } from "@/domains/proofs/proof-ref-verify";
 import { listEvidenceCapturesForAttempt } from "@/domains/proofs/evidence-captures";
+import { assessRealizationDossier } from "@/domains/execution/realization-dossier";
 import { requireStudioSession } from "@/domains/identity/session";
 import { newId } from "@/lib/ids";
 import { studioErrorResponse, StudioError } from "@/lib/http-errors";
+import type { CursorLiveProjection } from "@/domains/execution/types";
+
+function assessDossierForRow(
+  attemptId: string,
+  row: { status: string; planJson: string; resultJson: string } | undefined,
+  qualificationPresent: boolean,
+  noraAnalysisPresent: boolean,
+  manifest: HandoffManifest | null,
+) {
+  let live: CursorLiveProjection = {};
+  let plan: { contractId?: string; contractVersion?: number; contractFingerprint?: string; interventionId?: string } = {};
+  try {
+    live = JSON.parse(row?.resultJson || "{}") as CursorLiveProjection;
+  } catch {
+    live = {};
+  }
+  try {
+    plan = JSON.parse(row?.planJson || "{}") as typeof plan;
+  } catch {
+    plan = {};
+  }
+  return assessRealizationDossier({
+    attemptId,
+    status: row?.status ?? "UNKNOWN",
+    contractId: plan.contractId ?? null,
+    contractVersion: plan.contractVersion ?? null,
+    contractFingerprint: plan.contractFingerprint ?? null,
+    interventionId: plan.interventionId ?? null,
+    qualificationPresent,
+    noraAnalysisPresent,
+    manifest,
+    live,
+  });
+}
 
 export async function GET(
   _req: Request,
@@ -48,7 +83,48 @@ export async function GET(
         )
         .limit(1)
     )[0];
-    if (!row) return NextResponse.json({ status: "MISSING", qualification: null });
+    const attemptRow = (
+      await db
+        .select()
+        .from(effectAttempts)
+        .where(
+          and(
+            eq(effectAttempts.id, attemptId),
+            eq(effectAttempts.projectId, projectId),
+            eq(effectAttempts.pilotId, session.pilotId),
+          ),
+        )
+        .limit(1)
+    )[0];
+    const handoff = (
+      await db
+        .select()
+        .from(realizationHandoffs)
+        .where(
+          and(
+            eq(realizationHandoffs.attemptId, attemptId),
+            eq(realizationHandoffs.projectId, projectId),
+            eq(realizationHandoffs.pilotId, session.pilotId),
+          ),
+        )
+        .limit(1)
+    )[0];
+    let manifest: HandoffManifest | null = null;
+    try {
+      manifest = handoff ? (JSON.parse(handoff.manifestJson || "{}") as HandoffManifest) : null;
+    } catch {
+      manifest = null;
+    }
+    const assessed = assessDossierForRow(
+      attemptId,
+      attemptRow,
+      Boolean(row),
+      Boolean(row?.noraAnalysisMarkdown),
+      manifest,
+    );
+    if (!row) {
+      return NextResponse.json({ status: "MISSING", qualification: null, dossier: assessed });
+    }
     const markdown = row.noraAnalysisMarkdown;
     let history: unknown[] = [];
     try {
@@ -56,28 +132,6 @@ export async function GET(
     } catch {
       history = [];
     }
-    const handoff = (
-      await db
-        .select()
-        .from(realizationHandoffs)
-        .where(eq(realizationHandoffs.attemptId, attemptId))
-        .limit(1)
-    )[0];
-    let manifest: HandoffManifest | null = null;
-    try {
-      manifest = handoff
-        ? (JSON.parse(handoff.manifestJson || "{}") as HandoffManifest)
-        : null;
-    } catch {
-      manifest = null;
-    }
-    const attemptRow = (
-      await db
-        .select()
-        .from(effectAttempts)
-        .where(eq(effectAttempts.id, attemptId))
-        .limit(1)
-    )[0];
     let live: Record<string, unknown> = {};
     let planContractId: string | null = null;
     try {
@@ -132,6 +186,15 @@ export async function GET(
             typeof live.restitutionPipelineStatus === "string"
               ? live.restitutionPipelineStatus
               : null,
+          availability: assessed.availability,
+          qualificationState: assessed.qualification,
+          noraAnalysis: assessed.noraAnalysis,
+          restitutions: assessed.restitutions,
+          filesCreatedState: assessed.filesCreated.state,
+          filesModifiedState: assessed.filesModified.state,
+          testsDeclaredState: assessed.testsDeclared.state,
+          testsCapturedState: assessed.testsCaptured.state,
+          limits: assessed.limits,
         },
       },
     });

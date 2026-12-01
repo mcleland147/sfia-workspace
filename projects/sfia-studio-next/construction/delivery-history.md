@@ -1,3 +1,23 @@
+## delivery_id: DELIV-2026-12-01-ML5-L3-C1-REALIZATION-DOSSIER
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — cycle 1, consolidation du dossier de réalisation
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `519a9bfcb39ebf90cdb4d55b6bd9446da1485957`
+- **commit**: `feat(next): consolidate realization dossier and evidence access`. Le SHA résultant est consigné dans le handoff, pas dans ce journal.
+- **schema_revision**: inchangé, `031`. Aucune migration. Aucune nouvelle table.
+- **runtime**: le runtime DEV est actualisé après publication. La corrélation SHA/build figure dans le handoff.
+- **scope**: projection du dossier sur les restitutions existantes, sans qualification D8 fictive. Liste, compteur et consultation partagent la même disponibilité.
+- **reserves**: qualification D8 et analyse Nora restent au cycle 2. Comparaison Git bornée. CI non exécutée. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-LOT2-PUBLISHED
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV
+- **constat**: le candidat `519a9bfcb39ebf90cdb4d55b6bd9446da1485957` a été publié et accepté en DEV avec les réserves documentées du lot 2. Les preuves historiques ci-dessous ne sont pas réécrites.
+- **classe**: NO RELEASE
+
 ## delivery_id: DELIV-2026-12-01-ML5-LOT2-AUTHORITY
 
 - **date_local**: 2026-12-01 (Europe/Paris)

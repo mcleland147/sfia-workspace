@@ -36,6 +36,7 @@ import {
   type BilanTab,
 } from "./RealizationBilan";
 import type { D8Rubric } from "@/domains/proofs/cursor-qualify";
+import { assessRealizationDossier, dossierIsListed } from "@/domains/execution/realization-dossier";
 
 type AttemptRow = {
   attemptId: string;
@@ -51,6 +52,7 @@ type AttemptRow = {
     runId?: string | null;
     limits?: string[];
     restitutionHandoffId?: string | null;
+    restitutionPipelineStatus?: string | null;
     stopRequestedAt?: string | null;
     stopObservedAt?: string | null;
     sendRequestedAt?: string | null;
@@ -183,6 +185,16 @@ function restitutionAvailabilityLabel(value: string | undefined): string {
     collecting: "collecte en cours",
   };
   return labels[value ?? ""] ?? "non reçu";
+}
+
+function dossierAvailability(attempt: AttemptRow) {
+  return assessRealizationDossier({
+    attemptId: attempt.attemptId,
+    status: attempt.status,
+    contractId: attempt.plan.contractId,
+    contractVersion: attempt.plan.contractVersion,
+    live: attempt.live,
+  }).availability;
 }
 
 export function CursorRealizationSurface(props: {
@@ -649,6 +661,7 @@ export function CursorRealizationSurface(props: {
       );
       const j = (await res.json().catch(() => ({}))) as {
         status?: string;
+        dossier?: BilanDossierStructured | null;
         qualification?: {
           id?: string;
           verdict: string;
@@ -670,6 +683,26 @@ export function CursorRealizationSurface(props: {
         handoffReceived &&
         resumeMissing(j.qualification?.rubrics);
 
+      const readableDossier = j.dossier ?? j.qualification?.dossier ?? null;
+      if (
+        needsFirstCreate &&
+        readableDossier &&
+        (readableDossier.availability === "partial" ||
+          readableDossier.availability === "available" ||
+          readableDossier.availability === "forming")
+      ) {
+        setBilan({
+          verdict: "Qualification en attente",
+          rubrics: [],
+          limits: ["QUALIFICATION_NOT_RUN"],
+          noraAnalysisMarkdown: null,
+          noraAnalysisKind: null,
+          dossier: readableDossier,
+        });
+        setPendingRequalify(null);
+        setStatus("Dossier consultable. La qualification D8 et l'analyse Nora ne sont pas produites dans cette lecture.");
+        return;
+      }
       if (needsFirstCreate) {
         // If handoff is already RECEIVED, allow explicit qualify CTA; otherwise
         // keep selected attempt visible and surface honest in-progress status.
@@ -874,7 +907,8 @@ export function CursorRealizationSurface(props: {
     contracts.map((contract) => contract.interventionId).filter((id): id is string => !!id),
   ).size;
   const logicalContractCount = new Set(contracts.map((contract) => contract.contractKey)).size;
-  const dossierCount = attempts.filter((attempt) => !!attempt.live.restitutionHandoffId).length;
+  const listedDossiers = attempts.filter((attempt) => dossierIsListed(dossierAvailability(attempt)));
+  const dossierCount = listedDossiers.length;
   const interventionTitle = new Map(interventions.map((item) => [item.id, item.title]));
   const contractGroups = new Map<string, ContractRow[]>();
   for (const contract of contracts) {
@@ -1349,7 +1383,7 @@ export function CursorRealizationSurface(props: {
                   const bilanCount = attempts.filter(
                     (attempt) =>
                       visibleRows.some((contract) => contract.id === attempt.plan.contractId) &&
-                      attempt.live.restitutionHandoffId,
+                      dossierIsListed(dossierAvailability(attempt)),
                   ).length;
                   return (
                   <li key={`iv-${interventionId}`} className="fig-tree-item">
@@ -1967,11 +2001,11 @@ export function CursorRealizationSurface(props: {
             <p className="fig-travail-viewer-meta">
               Bilans et preuves qualifiées par intervention
             </p>
-            {attempts.length === 0 ? (
-              <p className="muted">Aucune tentative Cursor pour ce projet.</p>
+            {listedDossiers.length === 0 ? (
+              <p className="muted">Aucun dossier de réalisation pour ce projet.</p>
             ) : (
               <ul className="fig-results-bilans-ul">
-                {attempts.map((a) => {
+                {listedDossiers.map((a) => {
                   const selected = selectedAttempt?.attemptId === a.attemptId;
                   return (
                     <li
