@@ -2780,9 +2780,10 @@
   flex-shrink: 0;
   box-sizing: border-box;
   display: flex;
+  flex-direction: row;
   align-items: center;
-  background: #0a0e18;
-  border-bottom: 1px solid #273148;
+  background: #0b101b;
+  border-bottom: 1px solid #2b3850;
   position: sticky;
   top: 0;
   z-index: 3;
@@ -2862,20 +2863,27 @@
    (Page 10). Shorter copy still occupies the contracted description box. */
 
 .project-space-breadcrumb {
-  min-height: 28px;
+  width: 100%;
+  min-height: 15px;
+  justify-content: space-between;
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 500;
+  color: #a3b0c7;
 }
 
 .project-space-badge {
   flex-shrink: 0;
-  font-size: 0.65rem;
+  font-size: 11px;
+  line-height: 13px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--fig-accent-soft);
-  border: 1px solid var(--fig-line);
-  border-radius: 999px;
-  padding: 0.2rem 0.55rem;
-  background: rgba(101, 111, 225, 0.12);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #7477ed;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
 }
 
 .project-space-kicker {

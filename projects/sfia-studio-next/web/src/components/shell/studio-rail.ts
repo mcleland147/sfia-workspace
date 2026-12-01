@@ -1,5 +1,7 @@
 /**
- * F1 Navigation rail variants — values from G2 railEvidence (VERIFY PASS).
+ * Shared navigation rail. Desktop width is 246 CSS px for all four variants.
+ * Morris D3, 2026-12-01, replaces the earlier F1 widths of 240 and 244.
+ * Variant selection, responsive behavior and the other properties stay distinct.
  * Discriminant fills are intentional: personnel ≠ projet.
  *
  * Variant selection follows proven frame ↔ route ↔ state mapping (G2),
@@ -62,7 +64,7 @@ export const STUDIO_RAIL_VARIANTS: Record<StudioRailVariant, StudioRailTokens> =
   },
   conversation: {
     variant: "conversation",
-    // Ensemble 04 — project desktop rail fixed at 246 (Figma 652:*)
+    // Desktop width 246: Morris D3, 2026-12-01. Figma 652:* and 12.17 rail 1554:1894.
     widthPx: 246,
     fill: "#0C101A",
     paddingTop: 22,

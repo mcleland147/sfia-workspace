@@ -21,9 +21,8 @@
   --bad: #e35d6a;
   --msg-nora: #151d2c;
   --msg-pilot: #1b2639;
-  /* Prefer Inter if installed; never fetch Google fonts at build time (CI-stable). */
-  --font-inter: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-sans: var(--font-inter);
+  /* --font-inter is defined by the local next/font class on html. */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 html, body {

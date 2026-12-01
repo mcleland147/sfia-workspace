@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { projectRealizationFollowup, realizationDuration } from "@/components/figma/realization-followup";
-import { visualReferenceAllowed } from "@/components/figma/visual-reference-access";
+import { visualReferenceAllowed } from "@/lib/visual-reference-gate";
 import { finishedReferenceSource } from "@/components/figma/visual-reference-fixtures";
 
 const open = { STUDIO_VISUAL_REFERENCE: "1", STUDIO_E2E: "1", STUDIO_LANE: "DEV" };

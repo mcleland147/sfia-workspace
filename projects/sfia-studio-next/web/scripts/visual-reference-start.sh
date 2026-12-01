@@ -1,5 +1,8 @@
 #!/bin/sh
 # Isolated visual qualification. Loopback only. No provider credentials.
+# Capture at a real 1680x970 viewport, DPR 1. Then run
+# scripts/visual-capture-check.ts on the PNG. Emulating that size inside a
+# narrower webview makes Page.captureScreenshot duplicate the left columns.
 # Next.js does not override variables already present, including empty ones,
 # so the real .env.local values cannot replace these blanks.
 set -eu

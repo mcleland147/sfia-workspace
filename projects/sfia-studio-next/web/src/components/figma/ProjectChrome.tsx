@@ -139,7 +139,7 @@ export function ProjectChrome(props: {
             {surfaceLabel}
           </span>
           <span className="project-space-badge" data-testid="project-espace-badge">
-            ESPACE PROJET
+            ESPACE PROJET&nbsp;&nbsp;&nbsp;●
           </span>
         </div>
 

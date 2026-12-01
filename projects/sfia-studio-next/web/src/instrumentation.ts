@@ -15,7 +15,7 @@ export async function register() {
   } catch {
     /* diagnostic must not crash boot */
   }
-  const { visualReferenceAllowed } = await import("@/components/figma/visual-reference-access");
+  const { visualReferenceAllowed } = await import("@/lib/visual-reference-gate");
   if (visualReferenceAllowed(process.env)) {
     console.info("SFIA_VISUAL_REFERENCE boot resume skipped");
     return;

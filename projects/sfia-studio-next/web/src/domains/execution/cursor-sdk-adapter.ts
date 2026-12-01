@@ -207,7 +207,7 @@ export function resolveCursorAdapterMode(
 export async function resolveCursorApiKey(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<{ apiKey: string | null; source: "ENV" | "FILE_CREDENTIAL_STORE" | "NONE" }> {
-  const { visualReferenceAllowed } = await import("@/components/figma/visual-reference-access");
+  const { visualReferenceAllowed } = await import("@/lib/visual-reference-gate");
   if (visualReferenceAllowed(env)) return { apiKey: null, source: "NONE" };
   const fromEnv = (env.CURSOR_API_KEY || "").trim();
   if (fromEnv) return { apiKey: fromEnv, source: "ENV" };

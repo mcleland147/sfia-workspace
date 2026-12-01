@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-12-01-ML5-SHARED-VISUAL-FOUNDATIONS
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — fondations graphiques partagées
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `0e9179b7a26c6ecda6a2b252ccd250a6c8db9178`
+- **commit**: `fix(next): stabilize shared visual foundations` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031`. Aucune migration. SDK 1.4.2 inchangé.
+- **runtime**: qualification isolée sur `127.0.0.1:3110`, build `.next-e2e`, base fermée. DEV actualisé ensuite sur `127.0.0.1:3100` depuis ce commit. RECETTE inchangée.
+- **scope**: Inter 4.1 locale, shell partagé, largeur desktop 246 CSS px des quatre variantes (décision Morris D3), contrôle de duplication des captures. Les cartes de 12.17, 12.04e et 12.21 restent hors de ce delivery.
+- **reserves**: fidélité interne de 12.17 ouverte pour le cycle B. CR-C5-05 ouverte. Lot 2 non clos. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-01-ML5-COMPONENT-LEVEL
 
 - **date_local**: 2026-12-01 (Europe/Paris)
