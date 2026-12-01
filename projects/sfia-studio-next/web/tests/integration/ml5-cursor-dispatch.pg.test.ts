@@ -22,7 +22,9 @@ import { claimCursorAttempt, claimPreEffectResume, persistCursorOwnedResult } fr
 import { createTechnicalContract } from "@/domains/execution/technical-contract";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
-import { __resetScriptedCursorRunsForTests, __setLocalSdkStoreReaderForTests } from "@/domains/execution/cursor-sdk-adapter";
+import { __resetScriptedCursorRunsForTests, __setLocalSdkStoreReaderForTests, readScriptedAdapterInvocations, readScriptedDispatchCount, readScriptedIdempotentReplayCount } from "@/domains/execution/cursor-sdk-adapter";
+import { continuityTestHooks } from "@/domains/execution/realization-continuity";
+import { insertRestriction, markDecisionState } from "@/domains/decisions/service";
 import { projectCursorTransmission, projectIntegralContract, technicalContractFromRow } from "@/domains/execution/technical-contract";
 import { transmissionFingerprint } from "@/domains/execution/technical-contract-fingerprint";
 import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
@@ -103,6 +105,11 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
   });
 
   afterEach(() => {
+    continuityTestHooks.beforeProviderCall = null;
+    continuityTestHooks.duringEngagementLock = null;
+    continuityTestHooks.afterAuthorityHeld = null;
+    continuityTestHooks.engagementClock = null;
+    continuityTestHooks.afterProviderEngagement = null;
     __resetScriptedCursorRunsForTests();
     __setLocalSdkStoreReaderForTests(null);
   });
@@ -691,6 +698,7 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
       attemptId: prep.attemptId,
     });
     expect(resumed.status).toBe("COMPLETED");
+    expect(readScriptedDispatchCount()).toBe(1);
     const after = (
       await db.select().from(effectAttempts).where(eq(effectAttempts.id, prep.attemptId)).limit(1)
     )[0]!;
@@ -763,5 +771,459 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
     expect(reconciled.live.sendRequestedAt).toBe("2026-11-30T16:57:02.255Z");
     expect(reconciled.live.observations?.some((item) => item.mode === "SUBSTITUTE")).toBe(true);
     expect(reconciled.live.agentId ?? null).toBeNull();
+    expect(readScriptedDispatchCount()).toBe(0);
+  });
+
+  async function authorizedAttempt(key: string) {
+    const s = await seed();
+    const c = await readyContract(s, key);
+    const prep = await prepareCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      contractId: c.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    const authorized = await authorizeCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      attemptId: prep.attemptId,
+      statement: "mandate",
+      inspectedFingerprint: c.fingerprint,
+      confirmed: true,
+    });
+    return { s, c, prep, authorized };
+  }
+
+  it("engages one scripted provider call for an authorized dispatch", async () => {
+    const { s, prep } = await authorizedAttempt("c-one-call");
+    const result = await dispatchCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      attemptId: prep.attemptId,
+    });
+    expect(result.status).toBe("COMPLETED");
+    expect(readScriptedDispatchCount()).toBe(1);
+    expect(readScriptedAdapterInvocations()).toBe(1);
+  });
+
+  it("keeps a single provider call when two dispatches compete", async () => {
+    const { s, prep } = await authorizedAttempt("c-two-claims");
+    const [first, second] = await Promise.allSettled([
+      dispatchCursorExecution({ pilotId: s.pilotId, projectId: s.projectId, attemptId: prep.attemptId }),
+      dispatchCursorExecution({ pilotId: s.pilotId, projectId: s.projectId, attemptId: prep.attemptId }),
+    ]);
+    const fulfilled = [first, second].filter((item) => item.status === "fulfilled");
+    expect(fulfilled.length).toBeGreaterThan(0);
+    expect(readScriptedDispatchCount()).toBe(1);
+    expect(readScriptedAdapterInvocations()).toBe(1);
+  });
+
+  it("does not call the provider when the decision is revoked in the engagement window", async () => {
+    const { s, prep, authorized } = await authorizedAttempt("c-revoke-window");
+    continuityTestHooks.beforeProviderCall = async () => {
+      await db.transaction(async (tx) => {
+        await markDecisionState(tx, authorized.decisionId, "REVOKED");
+      });
+    };
+    const result = await dispatchCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      attemptId: prep.attemptId,
+    });
+    expect(readScriptedAdapterInvocations()).toBe(0);
+    expect(result.limits?.join(" ")).toContain("AUTHORITY_REFUSED_BEFORE_PROVIDER");
+    const stored = (await db.select().from(effectAttempts).where(eq(effectAttempts.id, prep.attemptId)).limit(1))[0]!;
+    expect(stored.status).toBe("REQUIRES_REQUALIFICATION");
+    expect(stored.decisionId).toBe(authorized.decisionId);
+    expect(JSON.parse(stored.resultJson).claim.releasedAt).toBeTruthy();
+    expect(JSON.parse(stored.resultJson).providerInvokedAt ?? null).toBeNull();
+  });
+
+  it("does not call the provider when a restriction commits in the engagement window", async () => {
+    const { s, prep, authorized } = await authorizedAttempt("c-restriction-window");
+    continuityTestHooks.beforeProviderCall = async () => {
+      await db.transaction(async (tx) => {
+        await insertRestriction(tx, {
+          projectId: s.projectId,
+          targetKind: "CURSOR",
+          targetRef: "*",
+          originDecisionId: authorized.decisionId,
+        });
+      });
+    };
+    const result = await dispatchCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      attemptId: prep.attemptId,
+    });
+    expect(readScriptedAdapterInvocations()).toBe(0);
+    expect(result.limits?.join(" ")).toContain("AUTHORITY_REFUSED_BEFORE_PROVIDER");
+  });
+
+  it("does not call the provider when the contract is no longer ready", async () => {
+    const { s, c, prep } = await authorizedAttempt("c-contract-window");
+    continuityTestHooks.beforeProviderCall = async () => {
+      await db.update(technicalContracts).set({ status: "DRAFT" }).where(eq(technicalContracts.id, c.contractId));
+    };
+    const result = await dispatchCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      attemptId: prep.attemptId,
+    });
+    expect(readScriptedAdapterInvocations()).toBe(0);
+    expect(result.limits?.join(" ")).toContain("AUTHORITY_REFUSED_BEFORE_PROVIDER");
+  });
+
+  it("does not call the provider when the claim expires, is released, or changes generation", async () => {
+    for (const mutation of ["expired", "released", "generation"] as const) {
+      __resetScriptedCursorRunsForTests();
+      const { s, prep } = await authorizedAttempt(`c-claim-${mutation}`);
+      continuityTestHooks.beforeProviderCall = async () => {
+        const row = (await db.select().from(effectAttempts).where(eq(effectAttempts.id, prep.attemptId)).limit(1))[0]!;
+        const live = JSON.parse(row.resultJson || "{}") as { claim?: { leaseExpiresAt?: string; releasedAt?: string | null; generation?: number } };
+        if (!live.claim) throw new Error("claim missing");
+        if (mutation === "expired") live.claim.leaseExpiresAt = new Date(Date.now() - 1000).toISOString();
+        if (mutation === "released") live.claim.releasedAt = new Date().toISOString();
+        if (mutation === "generation") live.claim.generation = (live.claim.generation ?? 0) + 1;
+        await db.update(effectAttempts).set({ resultJson: JSON.stringify(live), updatedAt: new Date() }).where(eq(effectAttempts.id, prep.attemptId));
+      };
+      await dispatchCursorExecution({
+        pilotId: s.pilotId,
+        projectId: s.projectId,
+        attemptId: prep.attemptId,
+      });
+      expect(readScriptedAdapterInvocations()).toBe(0);
+      continuityTestHooks.beforeProviderCall = null;
+    }
+  });
+
+  it("does not send again when an acknowledgement was already possible", async () => {
+    const { s, prep } = await authorizedAttempt("c-lost-ack");
+    const row = (await db.select().from(effectAttempts).where(eq(effectAttempts.id, prep.attemptId)).limit(1))[0]!;
+    const live = JSON.parse(row.resultJson || "{}") as Record<string, unknown>;
+    await db.update(effectAttempts).set({
+      resultJson: JSON.stringify({ ...live, ackReceivedAt: "2026-11-30T16:57:03.541Z", providerInvokedAt: "2026-11-30T16:57:03.541Z" }),
+      updatedAt: new Date(),
+    }).where(eq(effectAttempts.id, prep.attemptId));
+    await dispatchCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      attemptId: prep.attemptId,
+    });
+    expect(readScriptedAdapterInvocations()).toBe(0);
+  });
+
+  async function attachRepository(s: { pilotId: string; projectId: string }, permissions = { contents: "write" }) {
+    const { integrationAuthorizations, authorizedRepositories, projectGitLinks } = await import("@/db/schema");
+    const authorizationId = newId("iauth");
+    const repositoryId = newId("arepo");
+    const now = new Date();
+    await db.insert(integrationAuthorizations).values({
+      id: authorizationId,
+      pilotId: s.pilotId,
+      provider: "github",
+      status: "CONNECTED",
+      metadataJson: "{}",
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.insert(authorizedRepositories).values({
+      id: repositoryId,
+      pilotId: s.pilotId,
+      authorizationId,
+      owner: "local-bare",
+      name: "scripted-restitution",
+      fullName: "local-bare/scripted-restitution",
+      status: "ACTIVE",
+      permissionsJson: JSON.stringify(permissions),
+      syncedAt: now,
+      createdAt: now,
+    });
+    await db.insert(projectGitLinks).values({
+      id: newId("pgl"),
+      projectId: s.projectId,
+      pilotId: s.pilotId,
+      repositoryId,
+      status: "ATTACHED",
+      attachedAt: now,
+      createdAt: now,
+    });
+    return { authorizationId, repositoryId };
+  }
+
+  it("does not call the provider when the repository is detached, disconnected, or loses write", async () => {
+    const previous = process.env.STUDIO_GITHUB_PROVIDER;
+    process.env.STUDIO_GITHUB_PROVIDER = "scripted";
+    try {
+      for (const mutation of ["detach", "disconnect", "rights"] as const) {
+        __resetScriptedCursorRunsForTests();
+        const s = await seed();
+        const attached = await attachRepository(s);
+        const body = sampleBody();
+        body.gitScope = {
+          ...(body.gitScope ?? { required: true }),
+          repositoryId: attached.repositoryId,
+          repositoryFullName: "local-bare/scripted-restitution",
+          gitEffect: "mutate",
+        };
+        const c = await readyContract(s, `c-git-${mutation}`, body);
+        const prep = await prepareCursorExecution({
+          pilotId: s.pilotId,
+          projectId: s.projectId,
+          contractId: c.contractId,
+          correlationKey: newId("corr"),
+          workspaceKey: "default",
+        });
+        await authorizeCursorExecution({
+          pilotId: s.pilotId,
+          projectId: s.projectId,
+          attemptId: prep.attemptId,
+          statement: "mandate",
+          inspectedFingerprint: c.fingerprint,
+          confirmed: true,
+        });
+        continuityTestHooks.beforeProviderCall = async () => {
+          if (mutation === "detach") {
+            const { projectGitLinks } = await import("@/db/schema");
+            const { eq } = await import("drizzle-orm");
+            await db.update(projectGitLinks).set({ status: "DETACHED", detachedAt: new Date() }).where(eq(projectGitLinks.repositoryId, attached.repositoryId));
+          }
+          if (mutation === "disconnect") {
+            const { disconnectIntegration } = await import("@/domains/integrations/authorization-service");
+            await disconnectIntegration(s.pilotId);
+          }
+          if (mutation === "rights") {
+            const { authorizedRepositories } = await import("@/db/schema");
+            const { eq } = await import("drizzle-orm");
+            await db.update(authorizedRepositories).set({ permissionsJson: JSON.stringify({ contents: "none" }) }).where(eq(authorizedRepositories.id, attached.repositoryId));
+          }
+        };
+        const result = await dispatchCursorExecution({
+          pilotId: s.pilotId,
+          projectId: s.projectId,
+          attemptId: prep.attemptId,
+        });
+        expect(readScriptedAdapterInvocations()).toBe(0);
+        expect(result.limits?.join(" ")).toContain("AUTHORITY_REFUSED_BEFORE_PROVIDER");
+        continuityTestHooks.beforeProviderCall = null;
+      }
+    } finally {
+      if (previous === undefined) delete process.env.STUDIO_GITHUB_PROVIDER;
+      else process.env.STUDIO_GITHUB_PROVIDER = previous;
+    }
+  });
+
+  it("does not call the provider when the cognitive revision or a D4 dependency changes", async () => {
+    const { s, prep } = await authorizedAttempt("c-cognitive-revision");
+    const { cognitiveWorks } = await import("@/db/schema");
+    continuityTestHooks.beforeProviderCall = async () => {
+      await db.update(cognitiveWorks).set({ revision: 99 }).where(eq(cognitiveWorks.id, s.cognitiveWorkId));
+    };
+    const revised = await dispatchCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      attemptId: prep.attemptId,
+    });
+    expect(readScriptedAdapterInvocations()).toBe(0);
+    expect(revised.limits?.join(" ")).toContain("AUTHORITY_REFUSED_BEFORE_PROVIDER");
+
+    __resetScriptedCursorRunsForTests();
+    continuityTestHooks.beforeProviderCall = null;
+    const second = await authorizedAttempt("c-d4-revision");
+    const { documents, documentRevisions } = await import("@/db/schema");
+    const documentId = newId("doc");
+    const oldRevision = newId("drev");
+    const newRevision = newId("drev");
+    await db.insert(documents).values({
+      id: documentId,
+      preparationId: second.s.preparationId,
+      projectId: second.s.projectId,
+      ownerPilotId: second.s.pilotId,
+      title: "Pièce",
+    });
+    await db.insert(documentRevisions).values([
+      { id: oldRevision, documentId, revisionNumber: 1, contentMarkdown: "v1", status: "AVAILABLE", provenanceJson: "{}" },
+      { id: newRevision, documentId, revisionNumber: 2, contentMarkdown: "v2", status: "AVAILABLE", provenanceJson: "{}" },
+    ]);
+    const work = (await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, second.s.cognitiveWorkId)).limit(1))[0]!;
+    const state = JSON.parse(work.stateJson || "{}") as { sources?: unknown[] };
+    state.sources = [...(state.sources ?? []), { kind: "D4", ref: `${documentId}@${oldRevision}`, versionOrSha: oldRevision, coverage: "CONSULTED" }];
+    continuityTestHooks.beforeProviderCall = async () => {
+      await db.update(cognitiveWorks).set({ stateJson: JSON.stringify(state) }).where(eq(cognitiveWorks.id, second.s.cognitiveWorkId));
+    };
+    const obsolete = await dispatchCursorExecution({
+      pilotId: second.s.pilotId,
+      projectId: second.s.projectId,
+      attemptId: second.prep.attemptId,
+    });
+    expect(readScriptedAdapterInvocations()).toBe(0);
+    expect(obsolete.limits?.join(" ")).toContain("AUTHORITY_REFUSED_BEFORE_PROVIDER");
+  });
+
+  async function applicableD4(key: string) {
+    const s = await seed();
+    const { savePreparationDocument } = await import("@/domains/document/service");
+    const created = await savePreparationDocument(
+      s.pilotId,
+      s.preparationId,
+      "Pièce déterminante",
+      "version une",
+      undefined,
+      { correlationKey: newId("corr") },
+    );
+    expect(created.status).toBe("AVAILABLE");
+    if (created.status !== "AVAILABLE") throw new Error("D4 V1 unavailable");
+    const { cognitiveWorks } = await import("@/db/schema");
+    const work = (await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, s.cognitiveWorkId)).limit(1))[0]!;
+    const state = JSON.parse(work.stateJson || "{}") as { sources?: unknown[] };
+    state.sources = [
+      ...(state.sources ?? []),
+      { kind: "D4", ref: `${created.documentId}@${created.revisionId}`, versionOrSha: created.revisionId, coverage: "CONSULTED" },
+    ];
+    await db.update(cognitiveWorks).set({ stateJson: JSON.stringify(state) }).where(eq(cognitiveWorks.id, s.cognitiveWorkId));
+    const c = await readyContract(s, key);
+    const prep = await prepareCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      contractId: c.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    const authorized = await authorizeCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      attemptId: prep.attemptId,
+      statement: "mandate",
+      inspectedFingerprint: c.fingerprint,
+      confirmed: true,
+    });
+    return { s, prep, authorized, documentId: created.documentId, revisionId: created.revisionId };
+  }
+
+  async function documentWriteIsWaiting(): Promise<boolean> {
+    const { sql } = await import("drizzle-orm");
+    for (let attempt = 0; attempt < 50; attempt += 1) {
+      const found = await db.execute(sql`
+        select pid
+        from pg_stat_activity
+        where wait_event_type = 'Lock'
+          and query ilike '%from documents%'
+          and pid <> pg_backend_pid()
+      `);
+      const rows = Array.isArray(found) ? found : (found as { rows?: unknown[] }).rows ?? [];
+      if (rows.length > 0) return true;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    return false;
+  }
+
+  it("refuses when the real document owner publishes a newer revision before engagement", async () => {
+    const linked = await applicableD4("c-d4-before");
+    const { reviseDocument } = await import("@/domains/document/service");
+    continuityTestHooks.beforeProviderCall = async () => {
+      const next = await reviseDocument(linked.s.pilotId, linked.s.preparationId, {
+        documentId: linked.documentId,
+        baseRevisionId: linked.revisionId,
+        contentMarkdown: "version deux",
+        correlationKey: newId("corr"),
+      });
+      expect(next.status).toBe("AVAILABLE");
+    };
+    const result = await dispatchCursorExecution({
+      pilotId: linked.s.pilotId,
+      projectId: linked.s.projectId,
+      attemptId: linked.prep.attemptId,
+    });
+    expect(readScriptedAdapterInvocations()).toBe(0);
+    expect(readScriptedDispatchCount()).toBe(0);
+    expect(readScriptedIdempotentReplayCount()).toBe(0);
+    expect(result.limits?.join(" ")).toContain("AUTHORITY_REFUSED_BEFORE_PROVIDER");
+    const stored = (await db.select().from(effectAttempts).where(eq(effectAttempts.id, linked.prep.attemptId)).limit(1))[0]!;
+    expect(stored.status).toBe("REQUIRES_REQUALIFICATION");
+    expect(stored.decisionId).toBe(linked.authorized.decisionId);
+    expect(JSON.parse(stored.resultJson).claim.releasedAt).toBeTruthy();
+    const { documentRevisions } = await import("@/db/schema");
+    const revisions = await db.select().from(documentRevisions).where(eq(documentRevisions.documentId, linked.documentId));
+    expect(revisions.map((row) => row.revisionNumber).sort()).toEqual([1, 2]);
+    expect(revisions.every((row) => row.status === "AVAILABLE")).toBe(true);
+  });
+
+  it("keeps the engagement when the real document owner waits on the same row", async () => {
+    const linked = await applicableD4("c-d4-during");
+    const { reviseDocument } = await import("@/domains/document/service");
+    let waiting = false;
+    let revisionWrite: Promise<{ status: string; revisionNumber?: number }> = Promise.resolve({ status: "PENDING" });
+    continuityTestHooks.afterAuthorityHeld = async () => {
+      revisionWrite = reviseDocument(linked.s.pilotId, linked.s.preparationId, {
+        documentId: linked.documentId,
+        baseRevisionId: linked.revisionId,
+        contentMarkdown: "version deux après engagement",
+        correlationKey: newId("corr"),
+      }) as Promise<{ status: string; revisionNumber?: number }>;
+      waiting = await documentWriteIsWaiting();
+    };
+    await dispatchCursorExecution({
+      pilotId: linked.s.pilotId,
+      projectId: linked.s.projectId,
+      attemptId: linked.prep.attemptId,
+    });
+    const saved = await revisionWrite;
+    expect(waiting).toBe(true);
+    expect(saved.status).toBe("AVAILABLE");
+    expect(saved.revisionNumber).toBe(2);
+    expect(readScriptedAdapterInvocations()).toBe(1);
+    expect(readScriptedDispatchCount()).toBe(1);
+    expect(readScriptedIdempotentReplayCount()).toBe(0);
+  });
+
+  it("keeps the locked decision when the cognitive revision changes during the check", async () => {
+    const { s, prep } = await authorizedAttempt("c-revision-during-lock");
+    const { cognitiveWorks } = await import("@/db/schema");
+    let pending: Promise<unknown> = Promise.resolve();
+    continuityTestHooks.duringEngagementLock = async () => {
+      pending = db.update(cognitiveWorks).set({ revision: 99 }).where(eq(cognitiveWorks.id, s.cognitiveWorkId));
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    };
+    await dispatchCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      attemptId: prep.attemptId,
+    });
+    await pending;
+    expect(readScriptedAdapterInvocations()).toBe(1);
+    expect(readScriptedDispatchCount()).toBe(1);
+    const work = (await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, s.cognitiveWorkId)).limit(1))[0]!;
+    expect(work.revision).toBe(99);
+  });
+
+  it("refuses when the lease clock passes during the engagement checks", async () => {
+    const { s, prep } = await authorizedAttempt("c-lease-clock");
+    continuityTestHooks.engagementClock = () => Date.now() + 120_000;
+    const result = await dispatchCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      attemptId: prep.attemptId,
+    });
+    expect(readScriptedAdapterInvocations()).toBe(0);
+    expect(result.limits?.join(" ")).toContain("CLAIM_LEASE_EXPIRED_BEFORE_PROVIDER");
+    const stored = (await db.select().from(effectAttempts).where(eq(effectAttempts.id, prep.attemptId)).limit(1))[0]!;
+    expect(JSON.parse(stored.resultJson).claim.releasedAt).toBeTruthy();
+  });
+
+  it("still performs the decided call when authority changes after the engagement stamp", async () => {
+    const { s, prep, authorized } = await authorizedAttempt("c-after-stamp");
+    continuityTestHooks.afterProviderEngagement = async () => {
+      await db.transaction(async (tx) => {
+        await markDecisionState(tx, authorized.decisionId, "REVOKED");
+      });
+    };
+    await dispatchCursorExecution({
+      pilotId: s.pilotId,
+      projectId: s.projectId,
+      attemptId: prep.attemptId,
+    });
+    expect(readScriptedAdapterInvocations()).toBe(1);
+    expect(readScriptedDispatchCount()).toBe(1);
   });
 });

@@ -358,10 +358,12 @@ export async function getTechnicalContract(input: {
   pilotId: string;
   projectId: string;
   contractId: string;
+  reader?: Pick<typeof db, "select">;
 }) {
-  await assertProject(input.pilotId, input.projectId);
+  const reader = input.reader ?? db;
+  if (!input.reader) await assertProject(input.pilotId, input.projectId);
   const row = (
-    await db
+    await reader
       .select()
       .from(technicalContracts)
       .where(

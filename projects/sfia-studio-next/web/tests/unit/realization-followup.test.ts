@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { followupCollects, mandateRestrictionLine, mandateRestrictionsFromContract, observedDuration, projectFollowupEvents, projectRealizationFollowup, realizationDuration, terminalBound } from "@/components/figma/realization-followup";
+import { referenceRestitutions, referenceSource } from "@/components/figma/visual-reference-fixtures";
 import { validateSdkReportText, readHandoffIdentity } from "@/domains/execution/restitution-format";
 import { VALID_SDK_REPORT_EXAMPLE } from "@/domains/execution/restitution-format";
 
@@ -176,5 +177,28 @@ describe("restitution reserves", () => {
     validateSdkReportText(original);
     expect(createHash("sha256").update(original, "utf8").digest("hex")).toBe(before);
     expect(Buffer.byteLength(original, "utf8")).not.toBe(original.length);
+  });
+});
+
+describe("reference fixtures follow the simulated state", () => {
+  const states = ["12.06a", "12.06b", "12.06c", "12.06d", "12.07c", "12.17", "12.18", "12.19", "12.20"];
+
+  it("gives each state restitutions that match its situation", () => {
+    for (const state of states) {
+      const source = referenceSource(state);
+      const rows = referenceRestitutions(state);
+      const view = projectRealizationFollowup(source);
+      const consultable = rows.filter((item) => item.consultable).map((item) => item.key);
+      if (view.kind === "launch" || view.kind === "running" || view.kind === "blocked" || view.kind === "stop_requested" || view.kind === "confirm") {
+        expect(consultable).toEqual([]);
+        expect(rows.every((item) => item.currentAccess === "not_collected")).toBe(true);
+      }
+      if (view.kind === "finished_available") {
+        expect(consultable).toEqual(["report", "handoff", "productions"]);
+      }
+      if (view.kind === "finished_partial" || view.kind === "stopped" || view.kind === "failed") {
+        expect(consultable).toEqual(["report"]);
+      }
+    }
   });
 });

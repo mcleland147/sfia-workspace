@@ -288,9 +288,11 @@ export async function openOrResumeCognitiveWork(input: {
 export async function getCognitiveWork(input: {
   pilotId: string;
   workId: string;
+  reader?: Pick<typeof db, "select">;
 }): Promise<CognitiveWorkRow> {
+  const reader = input.reader ?? db;
   const row = (
-    await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, input.workId)).limit(1)
+    await reader.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, input.workId)).limit(1)
   )[0];
   if (!row) throw new StudioError("NOT_FOUND", "Travail cognitif introuvable");
   if (row.ownerPilotId !== input.pilotId) {

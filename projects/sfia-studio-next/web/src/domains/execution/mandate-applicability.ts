@@ -89,6 +89,7 @@ export type MandateApplicability = {
 async function assessDeterminingD4Dependencies(input: {
   pilotId: string;
   preparationId: string;
+  reader?: Pick<typeof db, "select">;
   sources: Array<{
     kind: string;
     ref: string;
@@ -96,6 +97,7 @@ async function assessDeterminingD4Dependencies(input: {
     coverage: string;
   }>;
 }): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const reader = input.reader ?? db;
   const determining = input.sources.filter(
     (s) =>
       s.kind === "D4" &&
@@ -147,7 +149,7 @@ async function assessDeterminingD4Dependencies(input: {
 
     if (revisionId && !documentId) {
       const rev = (
-        await db
+        await reader
           .select()
           .from(documentRevisions)
           .where(eq(documentRevisions.id, revisionId))
@@ -175,8 +177,15 @@ async function assessDeterminingD4Dependencies(input: {
       return { ok: false, reason: "Document D4 indéterminable — mandat non applicable" };
     }
 
+    if (input.reader) {
+      await input.reader
+        .select({ id: documents.id })
+        .from(documents)
+        .where(eq(documents.id, documentId))
+        .for("update");
+    }
     const owned = (
-      await db
+      await reader
         .select()
         .from(documents)
         .where(
@@ -193,7 +202,7 @@ async function assessDeterminingD4Dependencies(input: {
     }
 
     const latest = (
-      await db
+      await reader
         .select()
         .from(documentRevisions)
         .where(
@@ -227,7 +236,7 @@ async function assessDeterminingD4Dependencies(input: {
         src.versionOrSha === String(latest.revisionNumber);
       if (!boundStill && revisionId) {
         const bound = (
-          await db
+          await reader
             .select()
             .from(documentRevisions)
             .where(eq(documentRevisions.id, revisionId))
@@ -265,11 +274,13 @@ export async function assessTechnicalContractMandateApplicability(input: {
   projectId: string;
   contractId: string;
   preparationId?: string | null;
+  reader?: Pick<typeof db, "select">;
 }): Promise<MandateApplicability> {
   const row = await getTechnicalContract({
     pilotId: input.pilotId,
     projectId: input.projectId,
     contractId: input.contractId,
+    reader: input.reader,
   });
   if (row.status !== "READY") {
     return { ok: false, reason: `Contrat non READY (${row.status})` };
@@ -283,6 +294,7 @@ export async function assessTechnicalContractMandateApplicability(input: {
     projectId: input.projectId,
     contractKey: row.contractKey,
     version: row.version,
+    reader: input.reader,
   });
   if (!current) {
     return { ok: false, reason: "Version historique — mandat non applicable" };
@@ -295,6 +307,7 @@ export async function assessTechnicalContractMandateApplicability(input: {
   const work = await getCognitiveWork({
     pilotId: input.pilotId,
     workId,
+    reader: input.reader,
   });
   if (work.projectId && work.projectId !== input.projectId) {
     return { ok: false, reason: "Travail cognitif hors projet du contrat" };
@@ -333,6 +346,7 @@ export async function assessTechnicalContractMandateApplicability(input: {
     preparationId,
     intentFallback: row.body.title,
     workId,
+    reader: input.reader,
   });
   if (!snap) {
     return { ok: false, reason: "Investigation absente ou ambiguë" };
@@ -377,6 +391,7 @@ export async function assessTechnicalContractMandateApplicability(input: {
   const d4 = await assessDeterminingD4Dependencies({
     pilotId: input.pilotId,
     preparationId,
+    reader: input.reader,
     sources: inv.sources,
   });
   if (!d4.ok) return d4;
@@ -430,6 +445,7 @@ export async function assertTechnicalContractMandateApplicable(input: {
   projectId: string;
   contractId: string;
   preparationId?: string | null;
+  reader?: Pick<typeof db, "select">;
 }): Promise<Extract<MandateApplicability, { ok: true }>> {
   const assessed = await assessTechnicalContractMandateApplicability(input);
   if (!assessed.ok) {

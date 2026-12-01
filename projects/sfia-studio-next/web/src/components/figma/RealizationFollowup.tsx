@@ -113,6 +113,7 @@ export function RealizationFollowup(props: Props) {
   const contractRef = shortRef(props.contractKey, "contrat");
   const limitLine = mandateRestrictionLine(props.source.mandateRestrictions);
   const diagnostics = operationalDiagnosticsOf(props.source);
+  const reportItem = props.restitutions.find((item) => item.key === "report");
   const handoffItem = props.restitutions.find((item) => item.key === "handoff");
   const productionItem = props.restitutions.find((item) => item.key === "productions");
   const sameRepository = props.authorizedRepository && props.repository && props.authorizedRepository === props.repository;
@@ -174,11 +175,11 @@ export function RealizationFollowup(props: Props) {
               {props.interpretation ? <p className="fig-followup-limit">Réserve de format : {props.interpretation}. Le texte ci-dessous reste le texte reçu.</p> : null}
               {props.reportFingerprint ? <p className="fig-followup-meta">Empreinte {props.reportFingerprint}</p> : null}
               <div className="fig-followup-reader">
-                {props.reportText ? <SafeMarkdown content={props.reportText} /> : <p>Le rapport original est indisponible.</p>}
+                {reportItem?.consultable && props.reportText ? <SafeMarkdown content={props.reportText} /> : <p>Le rapport original reste non consultable.</p>}
               </div>
               <details>
                 <summary>Texte original brut</summary>
-                <pre className="fig-followup-raw">{props.reportText ?? ""}</pre>
+                <pre className="fig-followup-raw">{reportItem?.consultable ? props.reportText ?? "" : ""}</pre>
               </details>
               <button type="button" className="fig-followup-quiet" disabled={!handoffItem?.consultable} onClick={() => props.onPanel("handoff")}>Ouvrir le Review Handoff Git</button>
               <button type="button" className="fig-followup-quiet" disabled={!productionItem?.consultable} onClick={() => props.onPanel("productions")}>Consulter les productions</button>
@@ -191,7 +192,7 @@ export function RealizationFollowup(props: Props) {
               <h3 className="fig-followup-mission">Review Handoff</h3>
               <p className="fig-followup-meta">Commit {props.handoffSha ?? "non établi"}</p>
               <div className="fig-followup-reader">
-                {props.handoffText ? <SafeMarkdown content={props.handoffText} /> : <p>Le handoff collecté est indisponible.</p>}
+                {handoffItem?.consultable && props.handoffText ? <SafeMarkdown content={props.handoffText} /> : <p>Le handoff reste non consultable.</p>}
               </div>
               <button type="button" className="fig-followup-button" onClick={() => props.onPanel("activity")}>Retour à la tentative</button>
             </div>
@@ -298,7 +299,7 @@ export function RealizationFollowup(props: Props) {
                   <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-resume" disabled={props.busy} onClick={() => props.onAction("resume")}>Reprendre la réalisation</button>
                 ) : null}
                 {view.action === "report" ? (
-                  <button type="button" className="fig-followup-button fig-followup-button-accent" onClick={() => props.onPanel("report")}>Consulter le rapport</button>
+                  <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-report" disabled={props.busy || !reportItem?.consultable} onClick={() => { if (reportItem?.consultable) props.onPanel("report"); }}>Consulter le rapport</button>
                 ) : null}
               </div>
               <div className="fig-followup-actions fig-followup-actions-secondary">

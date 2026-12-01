@@ -7,7 +7,7 @@ import { RealizationFollowup, type FollowupProduction } from "./RealizationFollo
 import { projectRealizationFollowup, type FollowupAction } from "./realization-followup";
 import {
   finishedReferenceIdentity,
-  finishedReferenceRestitutions,
+  referenceRestitutions,
   referenceSource,
 } from "./visual-reference-fixtures";
 
@@ -17,11 +17,16 @@ import {
  */
 export function VisualReferenceFrame() {
   const [state, setState] = useState("finished_available");
+  const [volume, setVolume] = useState(false);
   useEffect(() => {
-    const requested = new URLSearchParams(window.location.search).get("state");
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("state");
     if (requested) setState(requested);
+    if (params.get("volume") === "1") setVolume(true);
   }, []);
   const source = referenceSource(state);
+  const restitutions = referenceRestitutions(state);
+  const reportConsultable = restitutions.some((item) => item.key === "report" && item.consultable);
   const view = projectRealizationFollowup(source);
   const identity = finishedReferenceIdentity;
   const { setInfo } = useProjectSpace();
@@ -67,8 +72,8 @@ export function VisualReferenceFrame() {
         handoffSha={null}
         source={source}
         observations={source.observations ?? []}
-        restitutions={finishedReferenceRestitutions()}
-        reportText={"# Rapport original\n\nTexte illustratif du harness. Le rapport produit reste le texte reçu du SDK, en lecture seule."}
+        restitutions={restitutions}
+        reportText={reportConsultable ? (volume ? `# Rapport original\n\n${"Paragraphe de qualification, sans donnée métier. ".repeat(120)}` : "# Rapport original\n\nTexte illustratif du harness. Le rapport produit reste le texte reçu du SDK, en lecture seule.") : null}
         reportReceivedAt={null}
         reportFingerprint={null}
         handoffText={null}

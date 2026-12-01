@@ -23,7 +23,7 @@ import {
 import { persistCursorOwnedResult } from "@/domains/execution/cursor-claim";
 import { readClaim } from "@/domains/execution/claim-lease";
 import { continuityTestHooks } from "@/domains/execution/realization-continuity";
-import { readScriptedTransmission, __setScriptedObservationsLeftForTests } from "@/domains/execution/cursor-sdk-adapter";
+import { readScriptedDispatchCount, readScriptedTransmission, __setScriptedObservationsLeftForTests } from "@/domains/execution/cursor-sdk-adapter";
 import {
   __setCursorSupervisorClockForTests,
   __tickCursorLiveSupervisorForTests,
@@ -288,6 +288,7 @@ describe("PostgreSQL attempt supervision", () => {
     release();
     const result = await pending;
     expect(readScriptedTransmission(prepared.attemptId)).toBeNull();
+    expect(readScriptedDispatchCount()).toBe(0);
     expect(result.live.stopRequestedAt).toBeTruthy();
     expect(result.limits?.join(" ")).toContain("STOP_WON_BEFORE_PROVIDER");
   });

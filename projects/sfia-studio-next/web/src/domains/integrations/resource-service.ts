@@ -84,6 +84,88 @@ async function gateRead(pilotId: string, projectId: string, repositoryId: string
   return repo;
 }
 
+type GitReader = Pick<typeof db, "select">;
+
+/**
+ * Local Git facts used by listProjectGitSources and gateRead.
+ * No network. The caller holds the authorization row, then the repository row.
+ */
+export async function readLocalGitEngagement(
+  reader: GitReader,
+  input: {
+    pilotId: string;
+    projectId: string;
+    repositoryId: string;
+    repositoryFullName: string;
+    needsWrite: boolean;
+  },
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const project = (
+    await reader
+      .select({ id: projects.id })
+      .from(projects)
+      .where(and(eq(projects.id, input.projectId), eq(projects.ownerPilotId, input.pilotId)))
+      .limit(1)
+  )[0];
+  if (!project) return { ok: false, reason: "Projet hors du Pilote" };
+  const repo = (
+    await reader
+      .select()
+      .from(authorizedRepositories)
+      .where(
+        and(
+          eq(authorizedRepositories.id, input.repositoryId),
+          eq(authorizedRepositories.pilotId, input.pilotId),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (!repo || repo.status !== "ACTIVE" || repo.fullName !== input.repositoryFullName) {
+    return { ok: false, reason: "Dépôt inactif ou identité différente" };
+  }
+  const link = (
+    await reader
+      .select({ id: projectGitLinks.id })
+      .from(projectGitLinks)
+      .where(
+        and(
+          eq(projectGitLinks.projectId, input.projectId),
+          eq(projectGitLinks.repositoryId, input.repositoryId),
+          eq(projectGitLinks.status, "ATTACHED"),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (!link) return { ok: false, reason: "Dépôt non rattaché" };
+  const auth = (
+    await reader
+      .select({ id: integrationAuthorizations.id })
+      .from(integrationAuthorizations)
+      .where(
+        and(
+          eq(integrationAuthorizations.id, repo.authorizationId),
+          eq(integrationAuthorizations.pilotId, input.pilotId),
+          eq(integrationAuthorizations.status, "CONNECTED"),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (!auth) return { ok: false, reason: "Intégration non connectée" };
+  let contents = "unknown";
+  try {
+    const parsed = JSON.parse(repo.permissionsJson || "{}") as { contents?: unknown };
+    contents = String(parsed.contents ?? "unknown").trim().toLowerCase();
+  } catch {
+    contents = "unknown";
+  }
+  const canRead = contents === "read" || contents === "write" || contents === "admin";
+  const canWrite = contents === "write" || contents === "admin";
+  if (input.needsWrite ? !canWrite : !canRead) {
+    return { ok: false, reason: "Droits locaux insuffisants pour le mandat" };
+  }
+  return { ok: true };
+}
+
 export async function listProjectGitSources(
   pilotId: string,
   projectId: string,

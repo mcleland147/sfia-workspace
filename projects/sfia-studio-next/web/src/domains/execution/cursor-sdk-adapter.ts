@@ -402,14 +402,35 @@ const scriptedRuns = new Map<
 let scriptedObserveFaultsLeft: number | null = null;
 
 const scriptedTransmissions = new Map<string, string>();
+let scriptedAdapterInvocations = 0;
+let scriptedDispatchCount = 0;
+let scriptedIdempotentReplays = 0;
 
 export function readScriptedTransmission(attemptId: string): string | null {
   return scriptedTransmissions.get(attemptId) ?? null;
 }
 
+/** Every entry into the provider adapter, including a refusal inside the adapter. */
+export function readScriptedAdapterInvocations(): number {
+  return scriptedAdapterInvocations;
+}
+
+/** New scripted runs. An idempotent replay does not increment it. */
+export function readScriptedDispatchCount(): number {
+  return scriptedDispatchCount;
+}
+
+/** Adapter entries that found an existing scripted run and did not create one. */
+export function readScriptedIdempotentReplayCount(): number {
+  return scriptedIdempotentReplays;
+}
+
 export function __resetScriptedCursorRunsForTests(): void {
   scriptedRuns.clear();
   scriptedTransmissions.clear();
+  scriptedAdapterInvocations = 0;
+  scriptedDispatchCount = 0;
+  scriptedIdempotentReplays = 0;
   scriptedObserveFaultsLeft = null;
   scriptedResultFactory = null;
   liveSdkBoundary = null;
@@ -632,6 +653,7 @@ export async function dispatchCursorRun(
   input: CursorDispatchInput,
   mode = resolveCursorAdapterMode(),
 ): Promise<CursorDispatchResult> {
+  scriptedAdapterInvocations += 1;
   const sendRequestedAt = new Date().toISOString();
   const resolved = resolveCursorAdapterMode();
   const scripted = mode === "SCRIPTED" && resolved === "SCRIPTED";
@@ -656,6 +678,7 @@ export async function dispatchCursorRun(
     scriptedTransmissions.set(input.attemptId, payload);
     const existing = scriptedRuns.get(input.idempotencyKey);
     if (existing) {
+      scriptedIdempotentReplays += 1;
       return {
         mode,
         sendRequestedAt,
@@ -670,6 +693,7 @@ export async function dispatchCursorRun(
         limits: ["SCRIPTED_MODE", "IDEMPOTENT_REPLAY"],
       };
     }
+    scriptedDispatchCount += 1;
     const agentId = `scripted-agent-${input.attemptId}`;
     const runId = `scripted-run-${input.attemptId}`;
     const resultText = scriptedResultFactory

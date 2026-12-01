@@ -20,15 +20,18 @@ export type CurrentCursorAuthorityContext = {
  * Point-of-effect authority for Cursor execution.
  * Reuses D6 HumanDecision + governanceRestrictions — no second engine.
  */
+type AuthorityReader = Pick<typeof db, "select">;
+
 export async function assertCurrentCursorAuthority(
   ctx: CurrentCursorAuthorityContext,
+  reader: AuthorityReader = db,
 ): Promise<{ decisionId: string }> {
   if (!ctx.decisionId) {
     throw new StudioError("ACCESS_DENIED", "Mandat D6 Cursor absent");
   }
 
   const decision = (
-    await db
+    await reader
       .select()
       .from(humanDecisions)
       .where(eq(humanDecisions.id, ctx.decisionId))
@@ -67,7 +70,7 @@ export async function assertCurrentCursorAuthority(
     );
   }
 
-  const restrictionRows = await db
+  const restrictionRows = await reader
     .select()
     .from(governanceRestrictions)
     .where(

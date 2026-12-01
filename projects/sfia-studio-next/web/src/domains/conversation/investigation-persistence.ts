@@ -200,12 +200,14 @@ export async function loadInvestigationSnapshot(input: {
   preparationId: string;
   intentFallback?: string;
   workId?: string | null;
+  reader?: Pick<typeof db, "select">;
 }): Promise<InvestigationState | null> {
   // Prefer dedicated cognitive work.
   if (input.workId) {
     const work = await getCognitiveWork({
       pilotId: input.pilotId,
       workId: input.workId,
+      reader: input.reader,
     });
     return resumeInvestigation(
       work.state,

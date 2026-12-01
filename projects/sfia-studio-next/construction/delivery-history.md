@@ -1,3 +1,29 @@
+## delivery_id: DELIV-2026-12-01-ML5-LOT2-AUTHORITY
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — finalisation CR-C5-05, candidat local
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `cb21d99305d398a19487d3af53bb83ec62efabf4`
+- **commit**: `fix(next): enforce realization authority and complete qualification`. Le SHA résultant est consigné dans le handoff de ce delivery, pas dans ce journal.
+- **schema_revision**: inchangé, `031`. Aucune migration. SDK 1.4.2 inchangé.
+- **runtime**: PostgreSQL de test et provider Cursor SCRIPTED. DEV `127.0.0.1:3100` et RECETTE `127.0.0.1:3200` non touchés.
+- **scope**: CR-C5-05a dépôt local, CR-C5-05b mandat et révisions sous la transaction, y compris l'ordre concurrent avec `reviseDocument`, CR-C5-05c claim clos sur refus, CR-C5-05d trois compteurs. Les travaux UX des cycles A, B et C et le candidat d'entrée restent inclus.
+- **reserves**: atomicité PostgreSQL/SDK non promise. SHA Git distant hors transaction. Publication DEV en attente d'un GO Morris. DETERMINISTIC PROVEN n'est pas READY FOR REAL. Lot 2 ouvert. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-LOT2-QUALIFICATION
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — qualification technique du lot 2
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `cb21d99305d398a19487d3af53bb83ec62efabf4`
+- **commit**: non publié. Message préparé : `fix(next): enforce realization authority and complete qualification`. Le GO de ce cycle couvre la préparation, pas le push produit.
+- **schema_revision**: inchangé, `031`. Aucune migration. SDK 1.4.2 inchangé.
+- **runtime**: qualification isolée sur `127.0.0.1:3110`, build `.next-e2e`, base fermée, provider scripté. Publication DEV seulement si le GO de commit est satisfait. RECETTE inchangée.
+- **scope**: relecture d'autorité sous le verrou de réalisation au point d'engagement, fixtures de restitution alignées sur les neuf états, consultation du rapport liée à la même condition que la ligne. 12.17 et les fondations conservées.
+- **reserves**: atomicité PostgreSQL/SDK non promise. Résolution distante d'un SHA Git hors transaction. Qualification LIVE/REAL non reprise. Lot 2 ouvert jusqu'à la décision Morris. ux004 hors surface. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-01-ML5-REALIZATION-JOURNEY
 
 - **date_local**: 2026-12-01 (Europe/Paris)

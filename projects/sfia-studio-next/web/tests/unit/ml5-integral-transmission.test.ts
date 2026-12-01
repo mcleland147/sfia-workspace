@@ -2,6 +2,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { buildCursorGitMandateFromScope } from "@/domains/execution/cursor-git-option-a";
 import {
   dispatchCursorRun,
+  readScriptedAdapterInvocations,
+  readScriptedDispatchCount,
+  readScriptedIdempotentReplayCount,
   readScriptedTransmission,
   __resetScriptedCursorRunsForTests,
 } from "@/domains/execution/cursor-sdk-adapter";
@@ -168,6 +171,25 @@ describe("integral transmission", () => {
         "SCRIPTED",
       ),
     ).rejects.toThrow(/TRANSMISSION_FINGERPRINT_REQUIRED/);
+  });
+
+  it("counts adapter entries, new scripted runs, and idempotent replays separately", async () => {
+    __resetScriptedCursorRunsForTests();
+    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
+    const input = {
+      attemptId: "efx_count",
+      instructionText: "instruction seule",
+      transmissionText: "contrat intégral\nα",
+      instructionFingerprint: "fp",
+      transmissionFingerprint: "d3c831f60adadb53b98c025bfcb43b83ad5b65c7a1d5844d7bee6ef7ab533741",
+      workspaceCwd: "/tmp/unused",
+      idempotencyKey: "efx_count",
+    };
+    await dispatchCursorRun(input, "SCRIPTED");
+    await dispatchCursorRun(input, "SCRIPTED");
+    expect(readScriptedAdapterInvocations()).toBe(2);
+    expect(readScriptedDispatchCount()).toBe(1);
+    expect(readScriptedIdempotentReplayCount()).toBe(1);
   });
 
   it("does not present an incomplete contract as executable", () => {

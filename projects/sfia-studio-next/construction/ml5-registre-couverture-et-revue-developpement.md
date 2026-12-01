@@ -1,3 +1,6 @@
+| 2026-12-01 | CR-C5-05b D4 | Ordre concurrent avec reviseDocument, avant et pendant l'engagement | Publication du candidat DEV |
+| 2026-12-01 | CR-C5-05a–d | Autorité Git locale, mandat sous la même transaction, refus pré-effet clos, trois compteurs | Candidat inclus dans le même commit |
+| 2026-12-01 | Lot 2 qualification technique | Autorité au point d'engagement, fixtures des neuf états, consultation du rapport | Revue Morris de sortie ouverte |
 | 2026-12-01 | Calque visuel 12.17 / 12.04e / 12.21 | Overlay et Pixel Diff locaux | Revue Morris ouverte |
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 

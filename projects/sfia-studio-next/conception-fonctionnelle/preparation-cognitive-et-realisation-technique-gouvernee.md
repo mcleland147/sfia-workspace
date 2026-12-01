@@ -1,4 +1,8 @@
 
+## Engagement fournisseur — 1er décembre 2026
+
+Les contrôles d'autorité sont opposables au moment où l'appel fournisseur est décidé. Le verrou de réalisation sérialise cet instant avec une restriction nouvelle. Le dépôt local, le travail cognitif et les dépendances déterminantes sont relus dans cette même transaction. Un refus avant effet clôt le claim et ne compte pas comme une réalisation exécutée. La transaction ne reste pas ouverte pendant l'appel. Un accusé perdu ou un effet déjà possible ne produit pas un second envoi. La consultation d'un rapport suit la même condition que sa ligne de restitution.
+
 ## Calque visuel — 1er décembre 2026
 
 La composition interne suit les hauteurs et grilles natives de 12.17, 12.04e et 12.21. Cette expérimentation n'adopte pas un nouveau protocole de fidélité.

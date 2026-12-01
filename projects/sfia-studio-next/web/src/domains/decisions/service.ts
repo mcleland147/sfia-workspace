@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { governanceRestrictions, humanDecisions, projects } from "@/db/schema";
 import type { DbTx } from "@/domains/pilotage/command-runner";
@@ -62,6 +62,10 @@ export async function insertRestriction(
     originDecisionId: string;
   },
 ): Promise<string> {
+  // Same advisory key as lockRealization. A new restriction waits for an
+  // engagement that already holds it, and the engagement sees a restriction
+  // that committed first. Locking existing rows cannot block this insert.
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`${input.projectId}:realization`}))`);
   const id = newId("grs");
   await tx.insert(governanceRestrictions).values({
     id,

@@ -65,6 +65,12 @@ export const continuityTestHooks: {
   beforeAuthorityLock: null | (() => Promise<void>);
   afterClaimBeforeRecheck: null | (() => Promise<void>);
   beforeProviderCall: null | (() => Promise<void>);
+  /** Runs inside the engagement transaction, after its locks and before the decision. */
+  duringEngagementLock: null | (() => Promise<void>);
+  /** Runs after the authority decision, while the engagement transaction still holds its locks. */
+  afterAuthorityHeld: null | (() => Promise<void>);
+  /** Test clock used only for the final lease check. Production leaves it unset. */
+  engagementClock: null | (() => number);
   afterProviderEngagement: null | (() => Promise<void>);
   duringProviderHandling: null | (() => Promise<void>);
   beforeStopOutcomeWrite: null | (() => Promise<void>);
@@ -76,6 +82,9 @@ export const continuityTestHooks: {
   beforeAuthorityLock: null,
   afterClaimBeforeRecheck: null,
   beforeProviderCall: null,
+  duringEngagementLock: null,
+  afterAuthorityHeld: null,
+  engagementClock: null,
   afterProviderEngagement: null,
   duringProviderHandling: null,
   beforeStopOutcomeWrite: null,
@@ -567,8 +576,9 @@ export async function contractVersionIsCurrent(input: {
   projectId: string;
   contractKey: string;
   version: number;
+  reader?: Pick<typeof db, "select">;
 }) {
-  const current = await latestVersion(db, input.projectId, input.contractKey);
+  const current = await latestVersion(input.reader ?? db, input.projectId, input.contractKey);
   return current != null && current === input.version;
 }
 
