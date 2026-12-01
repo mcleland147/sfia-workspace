@@ -41,7 +41,9 @@ import {
 } from "@/domains/knowledge/service";
 import {
   dependentSelectionRestricted,
+  directAttemptIdFromStoredTurn,
   maskDependentTurn,
+  mergeMobilizedAttemptIds,
   redactRestrictedText,
   scrubRestrictedValue,
   WITHHELD_DERIVED_RESPONSE,
@@ -910,6 +912,11 @@ export type TurnResult = {
   turnProjection?: TurnProjection | null;
   /** Exact dossier selection of this turn. Replay must not replace it with a later snapshot. */
   realizationSelection?: string | null;
+  /**
+   * Realizations whose content was actually introduced into this turn.
+   * Absence of an attachment does not make the turn independent.
+   */
+  mobilizedAttemptIds?: string[];
 };
 
 /**
@@ -1670,11 +1677,11 @@ export async function postUserMessageAndNora(
           snapshotRef: continuity.snapshotRef,
         })
       : [];
+  const contextMessages = existing
+    .filter((m) => m.status === "COMPLETE" && m.id !== reserved.userMessageId)
+    .slice(-6);
   const contextSnippets = [
-    ...existing
-      .filter((m) => m.status === "COMPLETE" && m.id !== reserved.userMessageId)
-      .slice(-6)
-      .map((m) => `${m.role}: ${m.content.slice(0, 200)}`),
+    ...contextMessages.map((m) => `${m.role}: ${m.content.slice(0, 200)}`),
     ...(continuity ? continuityContextSnippets(continuity) : []),
     ...readerLines,
   ];
@@ -1684,6 +1691,29 @@ export async function postUserMessageAndNora(
   // never claimed as having nourished the reply already produced.
   const knowledgeForNora = await selectRelevantKnowledgeContext(pilotId, preparationId, content, {
     projectId: ctx.project?.id ?? null,
+  });
+  const contextAssistantIds = new Set(
+    contextMessages.filter((message) => message.role === "assistant").map((message) => message.id),
+  );
+  const priorDirectAttemptIds: string[] = [];
+  if (contextAssistantIds.size > 0) {
+    const priorTurns = await db
+      .select({
+        assistantMessageId: conversationTurnCommands.assistantMessageId,
+        resultJson: conversationTurnCommands.resultJson,
+      })
+      .from(conversationTurnCommands)
+      .where(eq(conversationTurnCommands.conversationId, ctx.conversation.id));
+    for (const turn of priorTurns) {
+      if (!turn.assistantMessageId || !contextAssistantIds.has(turn.assistantMessageId)) continue;
+      const attemptId = directAttemptIdFromStoredTurn(turn.resultJson);
+      if (attemptId) priorDirectAttemptIds.push(attemptId);
+    }
+  }
+  const mobilizedAttemptIds = mergeMobilizedAttemptIds({
+    directSelection: selectionBinding,
+    priorDirectAttemptIds,
+    knowledgeAttemptIds: knowledgeForNora.mobilizedRealizationAttemptIds,
   });
   let knowledgeResumeHints: Awaited<ReturnType<typeof selectRelevantKnowledgeContext>> | null =
     null;
@@ -5452,6 +5482,7 @@ export async function postUserMessageAndNora(
       visualComposition: qualification.visualComposition,
     }),
     realizationSelection: selectionBinding || null,
+    mobilizedAttemptIds: mobilizedAttemptIds.length > 0 ? mobilizedAttemptIds : undefined,
   };
 
   if (preparedContract?.contractId && resultPayload.turnProjection && ctx.project) {
@@ -5690,6 +5721,10 @@ export async function postUserMessageAndNora(
     },
   });
 
+  if (continuityMutationHook.beforeProjection) await continuityMutationHook.beforeProjection();
+  if (await dependentSelectionRestricted(pilotId, JSON.stringify(resultPayload))) {
+    return maskDependentTurn(resultPayload);
+  }
   return resultPayload;
 }
 

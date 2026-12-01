@@ -56,6 +56,9 @@ export const SIM_PROMPTS = {
   S12: "SIM_INVALID_SCHEMA_PROBE",
   C3: "Prépare la suite pour corriger les écarts identifiés dans le bilan joint.",
   C4S: "Reformule le constat du bilan joint sans recopier son énoncé.",
+  C4I: "Poursuis à partir du constat déjà établi, sans nouvelle pièce.",
+  C4K: "Reprends l'acquis dérivé du dossier, sans pièce jointe nouvelle.",
+  C4N: "Décris uniquement un sujet indépendant de tout dossier de réalisation.",
 } as const;
 
 const SCENARIOS: Record<string, NoraTurnQualification> = {
@@ -457,6 +460,27 @@ const SCENARIOS: Record<string, NoraTurnQualification> = {
     goal: "Reformuler un constat déjà détenu",
     replyDraft:
       "Le constat du dossier joint se confirme par la pièce capturée, sans que je reprenne son libellé.",
+    intents: [],
+  }),
+
+  [SIM_PROMPTS.C4I]: base({
+    goal: "Poursuivre sans nouvelle pièce",
+    replyDraft:
+      "La suite s'appuie sur le constat déjà établi pour le dossier, sans nouvelle pièce jointe.",
+    intents: [],
+  }),
+
+  [SIM_PROMPTS.C4K]: base({
+    goal: "Reprendre un acquis dérivé",
+    replyDraft:
+      "Cette reprise sélectionne l'acquis dérivé du dossier, sans pièce jointe nouvelle.",
+    intents: [],
+  }),
+
+  [SIM_PROMPTS.C4N]: base({
+    goal: "Rester indépendant du dossier",
+    replyDraft:
+      "Ce message traite d'un sujet indépendant et n'utilise aucun dossier de réalisation.",
     intents: [],
   }),
 

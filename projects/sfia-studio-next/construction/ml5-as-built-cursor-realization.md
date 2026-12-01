@@ -1,4 +1,8 @@
 
+## Espaces projet — ergonomie C4, 1er décembre 2026
+
+Les panneaux de Résultats & preuves occupent la hauteur restante de l'espace, avec la marge basse de 16 CSS px déjà utilisée par Exécution. Un bandeau d'état réduit cette hauteur au lieu d'ajouter une seconde marge. Le registre reprend le dépliage par intervention : le bilan sélectionné ouvre son groupe, le repli ne change pas la sélection, et un dossier non disponible n'est pas listé. Depuis Livrables et Git, le rapport SDK, le handoff et les productions détenus s'ouvrent dans le bilan. Une production est lue au commit enregistré. Une pièce absente ou retirée n'a pas de lien. Un tour sans pièce jointe reste dépendant si son contexte contenait une réponse liée à une réalisation ou si un acquis sélectionné porte cette provenance. Le contenu est masqué à la consultation. Une autre conversation du projet, qui n'a pas reçu cette source, reste visible. Le stockage n'est pas effacé.
+
 ## Résultats et preuves — finalisation C4, 1er décembre 2026
 
 Une réponse de Nora liée à une réalisation n'est plus restituée par correspondance littérale. Si le tour est lié à une tentative dont l'accès courant est refusé, la réponse entière est masquée, le stockage reste, et un message ou une connaissance sans ce lien restent visibles. Le registre n'affiche plus un jeton `SDK_OBSERVED_*` : une fin observée n'est pas une conformité. Les quatre onglets se répartissent sur la largeur du dossier. Une version historique n'est consultable que si ses rubriques ont été conservées, et cette lecture ne relance rien. Un handoff absent ne reçoit pas de lien. Le panneau de contexte du retour Nora est le même composant dans la page et dans le harness.

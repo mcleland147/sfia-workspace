@@ -7958,6 +7958,12 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   font-size: 12px;
   color: #a3b0c7;
 }
+.fig-results-list-rule {
+  height: 1px;
+  margin: 14px 0 12px;
+  border: 0;
+  background: #2b3850;
+}
 .fig-results-intervention-title {
   margin: 0;
   font-size: 12px;
@@ -7972,12 +7978,34 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
 }
 .fig-results-bilans-ul {
   list-style: none;
-  margin: 0;
-  padding: 0 0 0 14px;
+  margin: 4px 0 0;
+  padding: 0 0 0 28px;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
+.fig-results-piece-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fig-results-piece {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid #2b3850;
+  border-radius: 10px;
+  background: #1b2639;
+}
+.fig-results-piece strong { color: #f3f5ff; font-size: 13px; }
+.fig-results-piece span { color: #a3b0c7; font-size: 12px; }
+.fig-results-piece-reading { margin-top: 12px; }
 .fig-results-bilan-card {
   display: flex;
   flex-direction: column;

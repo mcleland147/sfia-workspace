@@ -1,3 +1,4 @@
+| 2026-12-01 | Ergonomie des espaces projet | Hauteur utile alignée sur l'exécution, registre dépliable, consultation des pièces détenues, dépendance indirecte masquée | Revue Morris de la finalisation UX |
 | 2026-12-01 | Finalisation convergence UX | Masquage d'une reformulation, registre métier, onglets répartis, historique consultable, contexte Nora partagé | Revue Morris de la finalisation C4 |
 | 2026-12-01 | Convergence résultats et preuves | Sept références v0.19, registre par intervention, critères en variante, retour Nora retirable, rectangles stables à 0 CSS px | Revue Morris de C4 |
 | 2026-12-01 | Finalisation continuité de projet | Identité de tour stable, snapshot sélectionné relu au point d'effet, lecteurs du dossier sur le tour, acquis étayé sans faux fait | Revue Morris avant C4 |

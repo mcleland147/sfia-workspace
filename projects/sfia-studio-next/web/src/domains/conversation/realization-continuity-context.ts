@@ -23,9 +23,11 @@ import { resolveStudioRestitutionAccess } from "@/domains/proofs/studio-qualific
 export const continuityMutationHook: {
   beforeEffect: (() => Promise<void>) | null;
   beforeRead: (() => Promise<void>) | null;
+  beforeProjection: (() => Promise<void>) | null;
 } = {
   beforeEffect: null,
   beforeRead: null,
+  beforeProjection: null,
 };
 
 /** Lines actually handed to the conductor for the latest resolved turn. Not a store. */

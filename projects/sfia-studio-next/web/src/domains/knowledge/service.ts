@@ -14,7 +14,10 @@ import {
   assertTurnFenceInTx,
   type TurnOwnershipFence,
 } from "@/domains/conversation/turn-command";
-import { filterAcquisForConsultation } from "@/domains/knowledge/derived-consultation";
+import {
+  attemptIdFromAcquisProvenance,
+  filterAcquisForConsultation,
+} from "@/domains/knowledge/derived-consultation";
 export type Provenance = {
   sourceKind: "message" | "document" | "revision" | "pilot" | "nora";
   sourceId?: string;
@@ -1106,6 +1109,13 @@ export async function selectRelevantKnowledgeContext(
       reactivatedOpenPoints: reactivatedOpenPointIds.length,
     },
     selectedAcquisIds: pickedAcquis.map((a) => a.id),
+    mobilizedRealizationAttemptIds: [
+      ...new Set(
+        pickedAcquis
+          .map((row) => attemptIdFromAcquisProvenance(row.provenanceJson))
+          .filter((id): id is string => Boolean(id)),
+      ),
+    ],
     selectedOpenPointIds: [
       ...reactivatedOpenPointIds,
       ...pickedOpen.map((a) => a.id).filter((id) => !reactivatedOpenPointIds.includes(id)),

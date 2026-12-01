@@ -209,17 +209,52 @@ export function resultsReferencePreview(frame: string, incomplete: boolean): Res
     exampleAttempt("res-006", "ex-006", "EX-006", 1, "Exécution terminée · analyse disponible"),
     exampleAttempt("res-005", "ex-005", "EX-005", 1, "Exécution terminée · qualification partielle"),
     exampleAttempt("res-003", "ex-003", "EX-003", 1, "Exécution terminée · analyse disponible"),
+    exampleAttempt("res-hist", "ex-hist", "EX-HIST", 1, "Exécution terminée · rattachement non identifié"),
+    {
+      ...exampleAttempt("res-absent", "ex-absent", "EX-ABS", 1, "Préparation"),
+      status: "PREPARED",
+      live: { lastActivitySummary: "Préparation" },
+    },
   ];
+  const heldAttempts = incomplete
+    ? attempts
+    : attempts.map((attempt) => ({
+        ...attempt,
+        live: {
+          ...attempt.live,
+          sdkOriginalReport: {
+            originalText: "Rapport SDK d'exemple. Cette synthèse ne vaut pas conformité.",
+            contentFingerprint: "fp-sdk-exemple",
+            receivedAt: END,
+          },
+          tripleRestitution: attempt.live.tripleRestitution
+            ? {
+                ...attempt.live.tripleRestitution,
+                handoffMarkdown: "Review Handoff d'exemple, détenu pour la consultation.",
+                productionRefs: [
+                  {
+                    path: "horizon/app/validation.ts",
+                    commitSha: "9a7c2d1e4b80",
+                    availability: "publication_observed",
+                    currentAccess: "authorized",
+                  },
+                ],
+              }
+            : attempt.live.tripleRestitution,
+        },
+      }));
   const contracts = [
     exampleContract("ex-007", "EX-007", 2, "int-01", "Contrôler les erreurs de validation"),
     exampleContract("ex-006", "EX-006", 1, "int-01", "Compléter les tests de régression"),
     exampleContract("ex-005", "EX-005", 1, "int-02", "Examiner la migration de données"),
     exampleContract("ex-003", "EX-003", 1, "int-03", "Actualiser les contrats API"),
+    exampleContract("ex-hist", "EX-HIST", 1, "", "Historique sans intervention"),
+    exampleContract("ex-absent", "EX-ABS", 1, "int-01", "Dossier non disponible"),
   ];
   return {
     tab,
     variant: frame === "12.08b" ? "criteres" : "bilan",
-    attempts,
+    attempts: heldAttempts,
     contracts,
     interventions: [
       { id: "int-01", title: "INT-01 · Fiabiliser les validations", status: "active" },

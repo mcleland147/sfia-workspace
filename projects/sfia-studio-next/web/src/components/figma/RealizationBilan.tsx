@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SafeMarkdown } from "@/components/SafeMarkdown";
 
 /**
  * ML5 — Bilan (frames 12.08 / 12.08b / 12.11 / 12.12 / 12.13).
@@ -20,6 +21,29 @@ export const BILAN_TAB_LABELS = {
 } as const;
 
 export type BilanTab = keyof typeof BILAN_TAB_LABELS;
+
+export type HeldPieceKey = "report" | "handoff" | "productions";
+
+export type HeldPieceFile = {
+  path: string;
+  commitSha: string | null;
+  availability: string;
+  currentAccess?: "authorized" | "inaccessible" | "unidentified" | "not_collected" | null;
+};
+
+export type HeldPiece = {
+  key: HeldPieceKey;
+  label: string;
+  identity: string;
+  availability: string;
+  consultable: boolean;
+  reason: string;
+  text: string | null;
+  commitSha?: string | null;
+  files?: HeldPieceFile[];
+};
+
+export type HeldPieces = Record<HeldPieceKey, HeldPiece>;
 
 export type BilanDossierStructured = {
   attemptId: string;
@@ -212,6 +236,70 @@ function CriteriaAndHistory(props: {
   );
 }
 
+function PieceConsultations(props: {
+  pieces: HeldPieces;
+  productionReading?: string | null;
+  onReadProduction?: (file: HeldPieceFile) => void;
+}) {
+  const [open, setOpen] = useState<HeldPieceKey | null>(null);
+  const piece = open ? props.pieces[open] : null;
+  if (piece) {
+    const files = (piece.files ?? []).filter((file) => file.currentAccess === "authorized" && file.commitSha);
+    return (
+      <article className="fig-proof-card fig-results-piece-reading" data-testid={`bilan-piece-${piece.key}`}>
+        <p className="fig-proof-card-rubrique">{piece.label}</p>
+        <p className="fig-cv-meta">{piece.identity} · {piece.availability}</p>
+        {piece.consultable && piece.text ? (
+          <div className="fig-followup-reader">
+            <SafeMarkdown content={piece.text} />
+          </div>
+        ) : null}
+        {piece.key === "productions" ? (
+          <ul className="fig-followup-files">
+            {files.length === 0 ? <li>Aucun fichier Git produit identifié à ce commit.</li> : files.map((file) => (
+              <li key={`${file.path}-${file.commitSha}`}>
+                <span>{file.path}</span>
+                <span>{file.commitSha}</span>
+                <button type="button" className="fig-followup-quiet" data-testid={`bilan-read-production-${file.path}`} onClick={() => props.onReadProduction?.(file)}>
+                  Consulter
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {piece.key === "productions" && props.productionReading ? (
+          <pre className="fig-followup-raw" data-testid="bilan-production-reading">{props.productionReading}</pre>
+        ) : null}
+        {!piece.consultable ? <p className="fig-cv-meta">{piece.reason}</p> : null}
+        <button type="button" className="fig-cv-link" data-testid="bilan-piece-back" onClick={() => setOpen(null)}>
+          Retour au bilan
+        </button>
+      </article>
+    );
+  }
+  return (
+    <ul className="fig-results-piece-list" data-testid="bilan-pieces">
+      {(Object.keys(props.pieces) as HeldPieceKey[]).map((key) => {
+        const item = props.pieces[key];
+        return (
+          <li key={key} className="fig-results-piece" data-testid={`bilan-piece-row-${key}`}>
+            <strong>{item.label}</strong>
+            <span>{item.identity}</span>
+            <span>{item.availability}</span>
+            {item.consultable ? (
+              <button type="button" className="fig-cv-link" data-testid={`bilan-consult-${key}`} onClick={() => setOpen(key)}>
+                Consulter
+              </button>
+            ) : (
+              <span data-testid={`bilan-piece-absent-${key}`}>{item.reason}</span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function rubricText(
   byKey: Map<string, D8Rubric>,
   key: D8Rubric["key"],
@@ -270,6 +358,9 @@ export function RealizationBilan(props: {
   onDiscussWithNora?: () => void;
   history?: HeldHistory[];
   heldHandoff?: string | null;
+  pieces?: HeldPieces | null;
+  productionReading?: string | null;
+  onReadProduction?: (file: HeldPieceFile) => void;
   initialSynthesisVariant?: "bilan" | "criteres";
   identity?: {
     interventionLabel?: string | null;
@@ -655,6 +746,17 @@ export function RealizationBilan(props: {
             <p className="fig-cv-meta" data-testid="bilan-rubric-evaluation">
               {rubricText(byKey, "evaluation", "Évaluation : non étayée.")}
             </p>
+            <p className="fig-cv-meta">
+              Une trace n&apos;est consultable que si elle est détenue. Un test seulement déclaré ne reçoit pas de lien.
+            </p>
+            {props.pieces ? (
+              <PieceConsultations
+                key={props.activeTab}
+                pieces={props.pieces}
+                productionReading={props.productionReading}
+                onReadProduction={props.onReadProduction}
+              />
+            ) : null}
           </section>
         </div>
       ) : null}
@@ -679,7 +781,14 @@ export function RealizationBilan(props: {
                 `Intégrité : ${d?.integrityHash ?? "non établie"}`,
               ]}
             />
-            {props.heldHandoff ? (
+            {props.pieces ? (
+              <PieceConsultations
+                key={props.activeTab}
+                pieces={props.pieces}
+                productionReading={props.productionReading}
+                onReadProduction={props.onReadProduction}
+              />
+            ) : props.heldHandoff ? (
               <article className="fig-proof-card" data-testid="bilan-held-handoff">
                 <p className="fig-proof-card-rubrique">HANDOFF DÉTENU</p>
                 <pre className="fig-followup-raw">{props.heldHandoff}</pre>

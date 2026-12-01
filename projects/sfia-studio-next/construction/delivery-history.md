@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-12-01-ML5-L3-C4-WORKSPACE-ERGONOMICS
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — hauteur utile, registre dépliable, consultation des pièces, dépendances indirectes
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `28dbc7b6251936b4bf393667037f2d50746c8ab0`
+- **commit**: `fix(next): complete workspace ergonomics and evidence access`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: les panneaux de résultats prennent la hauteur disponible, avec la même marge basse de 16 CSS px que l'exécution. Le registre des bilans se déplie par intervention. Les pièces détenues se consultent par les lecteurs existants, au commit enregistré. Une réponse qui a reçu une source de réalisation dans son contexte ou dans un acquis sélectionné est masquée après révocation.
+- **mesures**: viewport 1680×970, 1680×1200 et 1280×900. Marge basse des résultats 16 CSS px, hauteur 718 / 948 / 648. Exécution de référence, marge 16, hauteur 718. Build visuel `.next-e2e` `MQQwPq3wElHqK--m_iqHm`.
+- **reserves**: la hauteur 688 px des maquettes n'est plus la cible. Pas de conformité pixel globale. Nora LIVE non appelée. CI NOT RUN — BY MANDATE. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-01-ML5-L3-C4-FINALIZATION
 
 - **date_local**: 2026-12-01 (Europe/Paris)

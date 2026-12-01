@@ -35,6 +35,8 @@ import {
   type RealizationAnalysisView,
   type BilanDossierStructured,
   type BilanTab,
+  type HeldPieceFile,
+  type HeldPieces,
 } from "./RealizationBilan";
 import type { D8Rubric } from "@/domains/proofs/cursor-qualify";
 
@@ -239,6 +241,84 @@ export type ResultsReferencePreview = {
   };
 };
 
+function heldPiecesForAttempt(attempt: AttemptRow, heldHandoff: string | null): HeldPieces {
+  const triple = attempt.live.tripleRestitution;
+  const reportText = attempt.live.sdkOriginalReport?.originalText?.trim() || null;
+  const reportAccess = triple?.sdk.currentAccess ?? null;
+  const reportBlocked =
+    reportAccess === "inaccessible" || reportAccess === "unidentified" || reportAccess === "not_collected";
+  const reportConsultable = Boolean(reportText) && !reportBlocked;
+  const handoffText = (triple?.handoffMarkdown ?? heldHandoff)?.trim() || null;
+  const handoffAccess = triple?.handoff.currentAccess ?? null;
+  const handoffConsultable = Boolean(handoffText) && handoffAccess === "authorized";
+  const commitSha = triple?.productions.commitSha ?? null;
+  const productionAccess = triple?.productions.currentAccess ?? null;
+  const productionConsultable = Boolean(commitSha) && productionAccess === "authorized";
+  const files = (triple?.productionRefs ?? []).filter(
+    (item) =>
+      item.reason !== "SDK_NATIVE_REFERENCE" &&
+      item.reason !== "MANIFEST_SELF_REFERENCE" &&
+      item.reason !== "MANIFEST_SELF_REFERENCE_WITHOUT_SHA",
+  );
+  return {
+    report: {
+      key: "report",
+      label: "Rapport SDK original",
+      identity: attempt.live.sdkOriginalReport?.contentFingerprint
+        ? `Empreinte ${attempt.live.sdkOriginalReport.contentFingerprint}`
+        : "Empreinte non établie",
+      availability: restitutionAvailabilityLabel(triple?.sdk.availability),
+      consultable: reportConsultable,
+      reason: reportConsultable
+        ? ""
+        : reportAccess === "inaccessible"
+          ? "Accès retiré. La pièce n'est pas restituée."
+          : "Rapport non détenu. Aucun lien n'est proposé.",
+      text: reportConsultable ? reportText : null,
+    },
+    handoff: {
+      key: "handoff",
+      label: "Review Handoff métier",
+      identity: triple?.handoff.commitSha ? `Commit ${triple.handoff.commitSha}` : "Commit non établi",
+      availability: restitutionAvailabilityLabel(triple?.handoff.availability),
+      consultable: handoffConsultable,
+      reason: handoffConsultable
+        ? ""
+        : handoffAccess === "inaccessible"
+          ? "Accès retiré. La pièce n'est pas restituée."
+          : "Handoff non détenu. Aucun lien n'est proposé.",
+      text: handoffConsultable ? handoffText : null,
+      commitSha: triple?.handoff.commitSha ?? null,
+    },
+    productions: {
+      key: "productions",
+      label: "Productions Git",
+      identity: commitSha ? `Commit ${commitSha}` : "Commit de réalisation non établi",
+      availability: restitutionAvailabilityLabel(triple?.productions.availability),
+      consultable: productionConsultable,
+      reason: productionConsultable
+        ? ""
+        : productionAccess === "inaccessible"
+          ? "Accès retiré. La pièce n'est pas restituée."
+          : "Production non détenue au commit de réalisation. La branche courante n'est pas lue à sa place.",
+      text: null,
+      commitSha,
+      files: files.map((item) => ({
+        path: item.path,
+        commitSha: item.commitSha,
+        availability: restitutionAvailabilityLabel(item.availability),
+        currentAccess:
+          item.currentAccess === "authorized" ||
+          item.currentAccess === "inaccessible" ||
+          item.currentAccess === "unidentified" ||
+          item.currentAccess === "not_collected"
+            ? item.currentAccess
+            : null,
+      })),
+    },
+  };
+}
+
 function dossierGroups(attempts: AttemptRow[], contracts: ContractRow[]) {
   const groups = new Map<string, AttemptRow[]>();
   for (const attempt of attempts) {
@@ -324,6 +404,8 @@ export function CursorRealizationSurface(props: {
   const productionReadToken = useRef(0);
   const [contractOpen, setContractOpen] = useState<Record<string, boolean>>({});
   const [interventionOpen, setInterventionOpen] = useState<Record<string, boolean>>({});
+  const [resultsOpen, setResultsOpen] = useState<Record<string, boolean>>({});
+  const openedResultsIntervention = useRef<string | null>(null);
   const [versionOpen, setVersionOpen] = useState<Record<string, boolean>>({});
   const notifyInspection = props.onInspectionChange;
   const notifyInstruction = props.onInstructionChange;
@@ -449,6 +531,52 @@ export function CursorRealizationSurface(props: {
       if (params.get("suivi") === "1" && dismissedFollowupRef.current !== id) setFollowedAttemptId(id);
     }
   }, [mode, attempts]);
+
+  useEffect(() => {
+    if (mode !== "results" || !selectedAttempt) return;
+    const contract = contracts.find((item) => item.id === selectedAttempt.plan.contractId);
+    const key = contract?.interventionId || "unattached";
+    const mark = `${selectedAttempt.attemptId}:${key}`;
+    if (openedResultsIntervention.current === mark) return;
+    openedResultsIntervention.current = mark;
+    setResultsOpen((prev) => ({ ...prev, [key]: true }));
+  }, [mode, selectedAttempt, contracts]);
+
+  const readHeldProduction = useCallback((
+    attemptId: string,
+    repository: string | null,
+    item: HeldPieceFile,
+  ) => {
+    void (async () => {
+      if (!item.commitSha || item.currentAccess !== "authorized") return;
+      const token = productionReadToken.current + 1;
+      productionReadToken.current = token;
+      setProductionReading("Lecture du fichier au commit immuable.");
+      const linksResponse = await fetch(`/api/projects/${props.projectId}/git/links`);
+      const linksBody = await linksResponse.json().catch(() => ({})) as {
+        links?: Array<{ repositoryId?: string; fullName?: string }>;
+      };
+      if (productionReadToken.current !== token) return;
+      const link = (linksBody.links ?? []).find((candidate) => candidate.fullName === repository);
+      if (!linksResponse.ok || !link?.repositoryId) {
+        setProductionReading(`Référence conservée : ${item.path} @ ${item.commitSha}. Aucun dépôt lié ne permet la lecture.`);
+        return;
+      }
+      const query = new URLSearchParams({
+        repositoryId: link.repositoryId,
+        path: item.path,
+        ref: item.commitSha,
+      });
+      const fileResponse = await fetch(`/api/projects/${props.projectId}/git/file?${query.toString()}`);
+      const fileBody = await fileResponse.json().catch(() => ({})) as { content?: string };
+      if (productionReadToken.current !== token) return;
+      setProductionReading(
+        fileResponse.ok && fileBody.content
+          ? fileBody.content
+          : `Lecture refusée pour ${item.path} @ ${item.commitSha}.`,
+      );
+    })();
+  }, [props.projectId]);
 
   /** Consultation only. The server supervisor owns observation. */
   useEffect(() => {
@@ -1202,27 +1330,7 @@ export function CursorRealizationSurface(props: {
           productionReading={productionReading}
           onPanel={setFollowPanel}
           onReadProduction={(item: FollowupProduction) => {
-            void (async () => {
-              if (!item.commitSha || item.currentAccess !== "authorized") return;
-              const token = productionReadToken.current + 1;
-              productionReadToken.current = token;
-              const attemptId = followedAttempt.attemptId;
-              const projectId = props.projectId;
-              setProductionReading("Lecture du fichier au commit immuable.");
-              const linksResponse = await fetch(`/api/projects/${projectId}/git/links`);
-              const linksBody = await linksResponse.json().catch(() => ({})) as { links?: Array<{ repositoryId?: string; fullName?: string }> };
-              if (productionReadToken.current !== token) return;
-              const link = (linksBody.links ?? []).find((candidate) => candidate.fullName === repository);
-              if (!linksResponse.ok || !link?.repositoryId) {
-                setProductionReading(`Référence conservée : ${item.path} @ ${item.commitSha}. Aucun dépôt lié ne permet la lecture.`);
-                return;
-              }
-              const query = new URLSearchParams({ repositoryId: link.repositoryId, path: item.path, ref: item.commitSha });
-              const fileResponse = await fetch(`/api/projects/${projectId}/git/file?${query.toString()}`);
-              const fileBody = await fileResponse.json().catch(() => ({})) as { content?: string };
-              if (productionReadToken.current !== token || followedAttemptId !== attemptId) return;
-              setProductionReading(fileResponse.ok && fileBody.content ? fileBody.content : `Lecture refusée pour ${item.path} @ ${item.commitSha}.`);
-            })();
+            readHeldProduction(followedAttempt.attemptId, repository, item);
           }}
           onAction={(action: FollowupAction) => {
             if (action === "stop") void requestStop(followedAttempt.attemptId);
@@ -2104,16 +2212,38 @@ export function CursorRealizationSurface(props: {
             <p className="fig-results-list-sub">
               Dossiers disponibles, regroupés par intervention
             </p>
+            <hr className="fig-results-list-rule" />
             {listedDossiers.length === 0 ? (
               <p className="muted">Aucun bilan pour ce projet.</p>
             ) : (
               [...dossierGroups(listedDossiers, contracts).entries()].map(([interventionId, rows]) => (
-                <section key={interventionId} className="fig-results-intervention" data-testid={`results-intervention-${interventionId}`}>
-                  <p className="fig-results-intervention-title">
-                    {interventionId === "unattached"
-                      ? "Sans intervention identifiée"
-                      : interventionTitle.get(interventionId) || "Intervention"}
-                  </p>
+                <details
+                  key={interventionId}
+                  className="fig-exec-intervention fig-results-intervention"
+                  data-testid={`results-intervention-${interventionId}`}
+                  open={resultsOpen[interventionId] === true}
+                  onToggle={(event) => {
+                    const next = event.currentTarget.open;
+                    setResultsOpen((prev) =>
+                      prev[interventionId] === next ? prev : { ...prev, [interventionId]: next },
+                    );
+                  }}
+                >
+                  <summary className="fig-tree-row fig-tree-row-intervention">
+                    <span className="fig-tree-chevron" aria-hidden="true" />
+                    <span className="fig-tree-body">
+                      <span className="fig-tree-meta-line">
+                        <span className="fig-tree-title">
+                          {interventionId === "unattached"
+                            ? "Sans intervention identifiée"
+                            : interventionTitle.get(interventionId) || "Intervention"}
+                        </span>
+                        <span className="fig-tree-count">
+                          {rows.length} bilan{rows.length === 1 ? "" : "s"}
+                        </span>
+                      </span>
+                    </span>
+                  </summary>
                   <ul className="fig-results-bilans-ul">
                     {rows.map((a) => {
                       const selected = selectedAttempt?.attemptId === a.attemptId;
@@ -2153,7 +2283,7 @@ export function CursorRealizationSurface(props: {
                       );
                     })}
                   </ul>
-                </section>
+                </details>
               ))
             )}
             <p className="fig-travail-viewer-meta">
@@ -2192,6 +2322,16 @@ export function CursorRealizationSurface(props: {
                 }}
                 history={bilan.history}
                 heldHandoff={bilan.heldHandoff}
+                pieces={heldPiecesForAttempt(selectedAttempt, bilan.heldHandoff ?? null)}
+                productionReading={productionReading}
+                onReadProduction={(file) => {
+                  const repository =
+                    selectedAttempt.live.tripleRestitution?.productions.repository ??
+                    selectedAttempt.live.tripleRestitution?.handoff.repository ??
+                    focusContract?.body.gitScope?.repositoryFullName ??
+                    null;
+                  readHeldProduction(selectedAttempt.attemptId, repository, file);
+                }}
                 initialSynthesisVariant={props.referencePreview?.variant}
                 identity={{
                   interventionLabel: focusIntervention,

@@ -130,14 +130,62 @@ function selectionFromResult(resultJson: string | null | undefined): string | nu
   }
 }
 
-/** A bound realization whose current right is refused. Unbound turns stay independent. */
+function storedMobilizedAttemptIds(resultJson: string | null | undefined): string[] {
+  if (!resultJson) return [];
+  try {
+    const parsed = JSON.parse(resultJson) as { mobilizedAttemptIds?: unknown };
+    if (!Array.isArray(parsed.mobilizedAttemptIds)) return [];
+    return parsed.mobilizedAttemptIds.filter(
+      (id): id is string => typeof id === "string" && id.startsWith("efx_"),
+    );
+  } catch {
+    return [];
+  }
+}
+
+/** Direct dossier binding only. Inherited context does not propagate through this read. */
+export function directAttemptIdFromStoredTurn(resultJson: string | null | undefined): string | null {
+  return attemptIdFromRealizationSelection(selectionFromResult(resultJson));
+}
+
+export function attemptIdFromAcquisProvenance(provenanceJson: string): string | null {
+  return realizationAttemptId(provenanceJson);
+}
+
+/** Sources actually introduced into this turn: its attachment, the bound replies in its context, and the acquis it selected. */
+export function mergeMobilizedAttemptIds(input: {
+  directSelection: string | null | undefined;
+  priorDirectAttemptIds: string[];
+  knowledgeAttemptIds: string[];
+}): string[] {
+  const ids = new Set<string>();
+  const direct = attemptIdFromRealizationSelection(input.directSelection);
+  if (direct) ids.add(direct);
+  for (const id of [...input.priorDirectAttemptIds, ...input.knowledgeAttemptIds]) {
+    if (id.startsWith("efx_")) ids.add(id);
+  }
+  return [...ids];
+}
+
+function attemptIdsConsultedByTurn(resultJson: string | null | undefined): string[] {
+  const ids = new Set<string>();
+  const direct = directAttemptIdFromStoredTurn(resultJson);
+  if (direct) ids.add(direct);
+  for (const id of storedMobilizedAttemptIds(resultJson)) ids.add(id);
+  return [...ids];
+}
+
+/** A turn whose own binding or an actually introduced source is no longer consultable. */
 export async function dependentSelectionRestricted(
   pilotId: string,
   resultJson: string | null | undefined,
 ): Promise<boolean> {
-  const attemptId = attemptIdFromRealizationSelection(selectionFromResult(resultJson));
-  if (!attemptId) return false;
-  return !(await attemptStillConsultable(pilotId, attemptId));
+  const attemptIds = attemptIdsConsultedByTurn(resultJson);
+  if (attemptIds.length === 0) return false;
+  for (const attemptId of attemptIds) {
+    if (!(await attemptStillConsultable(pilotId, attemptId))) return true;
+  }
+  return false;
 }
 
 /**
@@ -158,14 +206,18 @@ export async function withheldAssistantMessageIds(
   const verdict = new Map<string, boolean>();
   const masked = new Set<string>();
   for (const turn of turns) {
-    const attemptId = attemptIdFromRealizationSelection(selectionFromResult(turn.resultJson));
-    if (!attemptId || !turn.assistantMessageId) continue;
-    let allowed = verdict.get(attemptId);
-    if (allowed === undefined) {
-      allowed = await attemptStillConsultable(pilotId, attemptId);
-      verdict.set(attemptId, allowed);
+    if (!turn.assistantMessageId) continue;
+    const attemptIds = attemptIdsConsultedByTurn(turn.resultJson);
+    let blocked = false;
+    for (const attemptId of attemptIds) {
+      let allowed = verdict.get(attemptId);
+      if (allowed === undefined) {
+        allowed = await attemptStillConsultable(pilotId, attemptId);
+        verdict.set(attemptId, allowed);
+      }
+      if (!allowed) blocked = true;
     }
-    if (!allowed) masked.add(turn.assistantMessageId);
+    if (blocked) masked.add(turn.assistantMessageId);
   }
   return masked;
 }

@@ -335,15 +335,15 @@ html.studio-shell-lock body {
   grid-template-rows: minmax(0, 1fr);
 }
 .studio-shell-main[data-realization-layout="1"] .fig-results-split {
-  flex: 0 0 688px;
-  height: 688px;
+  flex: 1 1 0%;
+  height: auto;
   min-height: 0;
   overflow: hidden;
   grid-template-rows: minmax(0, 1fr);
 }
 .studio-shell-main[data-realization-layout="1"] .fig-results-bilans-list,
 .studio-shell-main[data-realization-layout="1"] .fig-results-dossier {
-  height: 688px;
+  height: auto;
   min-height: 0;
   overflow: auto;
 }
