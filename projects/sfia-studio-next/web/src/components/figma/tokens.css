@@ -7077,6 +7077,13 @@
   margin: 12px 0;
   flex-wrap: wrap;
 }
+.fig-exec-situation .fig-exec-filters {
+  width: 100%;
+  min-width: 0;
+}
+.fig-exec-situation .fig-exec-filters .btn {
+  white-space: normal;
+}
 .fig-exec-filter {
   font-size: 11px;
   padding: 6px 10px;
