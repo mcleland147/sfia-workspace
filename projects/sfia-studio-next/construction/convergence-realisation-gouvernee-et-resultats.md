@@ -5,13 +5,13 @@
 | Champ | Valeur |
 |---|---|
 | Date | 1er décembre 2026 (conception initiale : 29 novembre) |
-| Version | v0.18 |
+| Version | v0.19 |
 | Nature | Cadrage opérationnel de convergence et trajectoire de construction |
-| Statut | DOCUMENTED / CANDIDATE — C1–C4 ACCEPTED IN DEV WITH DOCUMENTED RESERVES ; correctif de collecte C5 ACCEPTED IN DEV WITH RESERVES ; parcours UX/UI du cycle C publié, rendu observé accepté avec réserves pour poursuivre ; finalisation technique locale, CR-C5-05 PARTIAL ; NOT READY — AUTHORITY QUALIFICATION INCOMPLETE ; LOT 1 NOT ACCEPTED ; LOT 2 IN PROGRESS ; NO RELEASE ; NOT ADOPTED |
+| Statut | DOCUMENTED / CANDIDATE — LOT 1 NOT ACCEPTED ; LOT 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES ; LOT 3 OPEN — CONCEPTION / FIGMA CANDIDATE, BUILD NOT STARTED ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED |
 | Jalon | R5 — ML5 — Livraison 2 |
 | Autorité | Morris |
 | Main observé | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
-| Candidat produit inspecté | `61976b98be2dfdfb92e9639e2fb10c51caa3276f` (cadrage initial) ; `50247ab226ec7c9eb894cbc2dee89409e6cd251b` (sortie DEV lot 1) ; `c21c54b9efee2844f0a97282f2d9bd151c7e6719` (C1 accepté avec réserves) ; `c18bb350a18596dbc6764b7dc376f02970b393f2` (C2 accepté avec réserves) ; `a33f9d4e70eaff026e951b1bd24c3f79cd1b6df3` (C3 accepté avec réserves) ; `7febd238ac93df115e8bc9ec8ba797626ef174f6` (finalisation C4 / C5 phase 1 revue avec conditions résiduelles) ; `77c2841c2a0e4755cdbdd413a2d8818aa7b18938` (continuité d'autorisation) ; `5860d622a68cfac142a57fb80a5bc4d7727c8c30` (reprise pré-effet historique) ; `5c7b48f864bf5ed63322d507278b360e10f55321` (collecte C5) ; `63ee33fcca1349894501edb82e57fe359b163a58` (fondations A) ; `cc9cc9205338a26d98ce76115986834043a0cb08` (12.17, cycle B) ; `cb21d99305d398a19487d3af53bb83ec62efabf4` (cycle C publié, base du correctif local non commité) |
+| Candidat produit inspecté | `61976b98be2dfdfb92e9639e2fb10c51caa3276f` (cadrage initial) ; `50247ab226ec7c9eb894cbc2dee89409e6cd251b` (sortie DEV lot 1) ; `c21c54b9efee2844f0a97282f2d9bd151c7e6719` (C1 accepté avec réserves) ; `c18bb350a18596dbc6764b7dc376f02970b393f2` (C2 accepté avec réserves) ; `a33f9d4e70eaff026e951b1bd24c3f79cd1b6df3` (C3 accepté avec réserves) ; `7febd238ac93df115e8bc9ec8ba797626ef174f6` (finalisation C4 / C5 phase 1 revue avec conditions résiduelles) ; `77c2841c2a0e4755cdbdd413a2d8818aa7b18938` (continuité d'autorisation) ; `5860d622a68cfac142a57fb80a5bc4d7727c8c30` (reprise pré-effet historique) ; `5c7b48f864bf5ed63322d507278b360e10f55321` (collecte C5) ; `63ee33fcca1349894501edb82e57fe359b163a58` (fondations A) ; `cc9cc9205338a26d98ce76115986834043a0cb08` (12.17, cycle B) ; `cb21d99305d398a19487d3af53bb83ec62efabf4` (cycle C publié, base du correctif local non commité) ; `519a9bfcb39ebf90cdb4d55b6bd9446da1485957` (sortie lot 2 publiée et acceptée DEV avec réserves) |
 | Base documentaire initiale | `e2a17b566fd3920ef8b2af75db652bbf3f7e1efe` |
 | Base de consolidation v0.2 | `198dfadbd840b24facaa2e2feb0ead044c520c41` — branche `docs/next-openai-studio-convergence-20261126` |
 | Base de consolidation v0.3 | `58a7a1903f5bc472ef95fb2d84c7db7e59cf82ff` — même branche documentaire |
@@ -30,6 +30,7 @@
 | Base de consolidation v0.16 | `c475992ff56a3401606e3a25a21069c594f358eb` — même branche documentaire |
 | Base de consolidation v0.17 | `9c93abc916c8db191d3127c8279bc0575ca99711` — même branche documentaire |
 | Base de consolidation v0.18 | `ee20402aff8504f6b6e15024534842e2a485530d` — même branche documentaire |
+| Base de consolidation v0.19 | `7356ee5c044169edf2d45f3bd7742aa82f7d9f21` — même branche documentaire |
 | Environnement local | NON OBSERVÉ |
 | Versioning produit | NO RELEASE — STABLE NOT AVAILABLE — NOT ADOPTED |
 
@@ -424,7 +425,7 @@ Morris valide la convergence technique et la qualification présentées le 29/11
 - Une information déterminante absente empêche un READY injustifié.
 - Les contrôles d'autorité existants ne régressent pas.
 
-Référentiel : CA-01, CA-03, CA-04, CA-09, CA-10, T-01 à T-03, T-12 pour l'isolation et exigences associées du registre ML5 (99 IDs, Q/PF applicables). Rejouer les protections existantes D6/D7 dont refus, perte ACK, concurrence et réconciliation sans nouvelle exécution ; pas de PASS global par inférence. La qualification intégrée du lot 1 utilise un projet isolé, une demande réelle Nora, plusieurs échanges/sources, intervention et V1 puis V2, discussion sans création, navigation/relecture historique, READY et refus sans effet. Tester le nouveau contrat correctif sur contexte de résultat identifié sans créer de faux bilan ; la chaîne corrective LIVE de bout en bout relève des lots 2 à 4. Tests UNIT/PG/API, BROWSER et Nora LIVE séparés ; SDK SCRIPTED pour les protections. F2 sur frames applicables avec contrat visuel et captures runtime, conformément à CA-09 ; F2 intégral reste le gate de recette UX, non un gate bloquant artificiel d'un incrément fonctionnel indépendant. Les preuves SDK LIVE de transmission/réception intégrale sont attendues au lot 2.
+Référentiel : CA-01, CA-03, CA-04, CA-09, CA-10, T-01 à T-03, T-12 pour l'isolation et exigences associées du registre ML5 (99 IDs, Q/PF applicables). Rejouer les protections existantes D6/D7 dont refus, perte ACK, concurrence et réconciliation sans nouvelle exécution ; pas de PASS global par inférence. La qualification intégrée du lot 1 utilise un projet isolé, une demande réelle Nora, plusieurs échanges/sources, intervention et V1 puis V2, discussion sans création, navigation/relecture historique, READY et refus sans effet. Tester le nouveau contrat correctif sur contexte de résultat identifié sans créer de faux bilan ; la chaîne corrective LIVE de bout en bout relève des lots 2 et 3, avec gates réels distincts. Tests UNIT/PG/API, BROWSER et Nora LIVE séparés ; SDK SCRIPTED pour les protections. F2 sur frames applicables avec contrat visuel et captures runtime, conformément à CA-09 ; F2 intégral reste le gate de recette UX, non un gate bloquant artificiel d'un incrément fonctionnel indépendant. Les preuves SDK LIVE de transmission/réception intégrale sont attendues au lot 2.
 
 ---
 
@@ -578,7 +579,7 @@ Référentiel : CA-04 à CA-06, CA-09, CA-10, T-02 à T-06, T-08 et exigences as
 | 4 — Fin de réalisation | Récupérer automatiquement rapport SDK, Review Handoff Git et productions Git, corrélés à la tentative/version exacte ; préparer la collecte/qualification du lot 3. |
 | 5 — Convergence UX/UI des tentatives | 15 variantes candidates conservées après simplification v0.11 (§5.15), sur 17 initialement validées : inspection avant Oui, navigation, supervision, triple restitution et lecture SDK ; préserver les fondations lot 1, appliquer F2. |
 
-Ces cinq axes sont validés en orientation, pas cinq cycles imposés ni une spécification technique exhaustive. Les arbitrages détaillés des axes 1–5 sont validés en contenu ci-dessous ; référence visuelle axe 5 validée, construction et preuve distinctes. Le nombre de cycles dépend des risques et dépendances. Les propriétaires existants D6/D7 et l'adaptateur SDK sont à capitaliser ; format de transmission, cycle de vie SDK 1.4.2 (version lockfile au candidat de sortie), confinement effectif, concurrence et frontières de restitution restent à instruire. Administration Cursor hors périmètre. Qualification déterministe puis LIVE sous GO spécifique ; aucun GO de build ou LIVE donné par cette consolidation. Lot 3 reste propriétaire du dossier et de D8/D9 ; lot 4 reste propriétaire du retour cognitif.
+Ces cinq axes sont validés en orientation, pas cinq cycles imposés ni une spécification technique exhaustive. Les arbitrages détaillés des axes 1–5 sont validés en contenu ci-dessous ; référence visuelle axe 5 validée, construction et preuve distinctes. Le nombre de cycles dépend des risques et dépendances. Les propriétaires existants D6/D7 et l'adaptateur SDK sont à capitaliser ; format de transmission, cycle de vie SDK 1.4.2 (version lockfile au candidat de sortie), confinement effectif, concurrence et frontières de restitution restent à instruire. Administration Cursor hors périmètre. Qualification déterministe puis LIVE sous GO spécifique ; aucun GO de build ou LIVE donné par cette consolidation. Le lot 3 élargi couvre le dossier D8/D9 et le retour cognitif, sans fusion de propriétaires techniques.
 
 ---
 
@@ -687,7 +688,7 @@ Les trois objets sont complémentaires, jamais des alternatives. La couverture m
 
 Le lot 2 établit le retour SDK original et la disponibilité/corrélation des références Git et du handoff ; la récupération automatique ne dépend pas du navigateur. Les trois états sont distincts du terminal Cursor. Rapport absent, publication inaccessible, pièce manquante, identité incohérente, secret détecté ou contradiction : état explicite, conservation des éléments sûrs, aucune conformité déduite, aucune relance de réalisation pour fabriquer un retour. Reprendre uniquement la collecte, conserver les versions/empreintes et traiter les données Cursor/Git comme non fiables, jamais comme autorité d'action.
 
-Le lot 3 approfondit la collecte des artefacts et contrôle D8/D9 : couverture du handoff, accès exact aux créations/diffs, Git observé, preuves/tests, critères et écarts ; dossier exploitable même partiel. Le lot 4 fait conduire à Nora une analyse globale des trois objets et des pièces déterminantes effectivement consultées, du contrat et des vérifications D8/D9, puis restitue synthèse, avis, limites et recommandations au Pilote. Pas de revue cognitive par événement ; pas de faux succès si les trois éléments sont accessibles mais non conformes. Ces lots restent à construire ; absence de réception complète ne doit pas empêcher un bilan partiel honnête.
+Le lot 3 approfondit la collecte des artefacts et contrôle D8/D9 : couverture du handoff, accès exact aux créations/diffs, Git observé, preuves/tests, critères et écarts ; dossier exploitable même partiel. Le lot 3 élargi fait conduire à Nora une analyse globale des trois objets et des pièces déterminantes effectivement consultées, du contrat et des vérifications D8/D9, puis restitue synthèse, avis, limites et recommandations au Pilote. Pas de revue cognitive par événement ; pas de faux succès si les trois éléments sont accessibles mais non conformes. Ces lots restent à construire ; absence de réception complète ne doit pas empêcher un bilan partiel honnête.
 
 ### 5.14. Analyse d'impact rétroactive lot 1 et raccordements lot 2
 
@@ -880,7 +881,22 @@ Sources : [cycle C](https://github.com/mcleland147/sfia-workspace/commit/cb21d99
 
 ---
 
-## 6. Lot 3 — Résultats, preuves et qualification
+### 5.21. Sortie lot 2 — arbitrage Morris du 01/12/2026
+
+**LOT 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES.** Après la revue finale favorable avec réserves, Morris accepte le lot 2 en DEV, demande le rejeu approfondi en RECETTE intégrée et autorise la conception de la suite. Cette acceptation ne vaut pas qualification intégrée, LIVE supplémentaire, RECETTE, merge ni ADOPTED.
+
+- Produit distant : [519a9bfc](https://github.com/mcleland147/sfia-workspace/commit/519a9bfcb39ebf90cdb4d55b6bd9446da1485957), parent cb21d993, tree b22794f8e8db070fd22e9cd8c7c1d589e74f29fb, web tree 2401c7ca6562a32b81de2898a3220d4e9cbc6a15. 21 fichiers modifiés (+1053/-51) ; concordance du diff avec les changements du handoff vérifiée. Main inchangé.
+- [Handoff final](https://github.com/mcleland147/sfia-workspace/blob/9b1f5504e5ef9d7ddba68a9668aba9793fc8806c/sfia-review-handoff/latest-chatgpt-review.md), blob 6d71c192b50a0678826a7d8c3c4b84396627866f. CR-C5-05a–d qualifiées sur le périmètre déterministe : autorité Git locale, relecture D4 sous verrou et deux ordres concurrents, refus pré-effet/libération sûre du claim, comptage séparé invocations/nouveaux runs/replays. Spécificité PID de l'oracle D4 perfectible, non bloquante. CR-UX-C01/C02 publiées.
+- 69 tests PASS rapportés (28 dispatch, 5 supervision, 9 suivi, 6 transmission, 5 C1, 16 C4), 16 diagnostics TS historiques sans nouveau, build et diff check PASS rapportés ; CI NOT RUN BY MANDATE. Tests non rejoués indépendamment. DEV rapporté à 519a9bfc, build unUn6lgkB-FA-IrOLxbGY, port 3100, PID 74567 ; RECETTE port 3200 inchangée rapportée. Runtime local NON OBSERVÉ directement.
+- Conserver tentative, autorisation, contrat et pièces historiques Chantiers360 : efx_33074063-69f2-4a12-bbbe-f31074948a46, rapport 4697 octets SHA256 261571ec9439590f22d4e35558ef660033cae5dcc099ffa99d435063aa0f508c, handoff métier 7b1f2281352bad34eb195054d9a6fd5c88e7d929, work SHA 3580257288630c6a29378753efd4d0f1dc1f8388. Pas de nouvel envoi Cursor/Nora.
+- Réserves reprises : pipeline PARTIAL et rapport normalisé, comparaison Git bornée, preuve LIVE/REAL bornée, absence d'atomicité distribuée, résilience réelle à approfondir, F2 global et dernier rendu runtime non constatés indépendamment, ux004, CI différée, dette TS, lot 1 (Q1→Q2 et campagne neuve notamment). Écart documentaire delivery-history.md encore formulé en état local : régularisation dans le prochain delivery produit autorisé, pas de cycle de recopie.
+
+§5.20 est un checkpoint historique, remplacé par cette sortie pour l'état courant. Voir suivi §7.13.
+
+## 6. Lot 3 — Résultats, qualification et continuité projet (volet résultats et preuves)
+
+**Arbitrage v0.19 :** fusion intégrale des anciens lots 3 et 4. Les §6 et §7 constituent les deux volets fonctionnels du même lot ; les checkpoints antérieurs et mentions historiques de quatre lots restent historiques. Le séquencement §9.2.3 prévaut.
+
 
 ### 6.1. Résultat utilisateur
 
@@ -977,7 +993,56 @@ Référentiel : CA-07, CA-09, CA-10, T-07, T-08 et exigences associées.
 
 ---
 
-## 7. Lot 4 — Retour Nora et continuité projet
+### 6.7. Contrat de restitution métier — arbitrages Morris 01/12/2026
+
+Le lot 3 est élargi aux résultats, preuves, qualification ET continuité projet (ancien lot 4). Un seul lot, cinq cycles séquentiels, aucun cinquième onglet. Le Pilote veut une restitution métier compréhensible, non un écran de diagnostics développeur. La réponse est structurée selon le contenu utile, sans limitation arbitraire de longueur ni pavé Markdown brut.
+
+**Identité et propriétaires.** Intervention → contrat logique → version autorisée exacte → tentative → bilan D8. Une intervention peut regrouper plusieurs contrats/réalisations. Une qualification par tentative existe dans le code (realizationQualifications, attemptId unique ; historyJson conserve des snapshots). La requalification du même résultat ne crée ni contrat ni tentative ni dispatch. Version du contrat, version du bilan, révision de qualification et avis Nora lié au snapshot sont distincts. Consolider le mécanisme existant, sans inventer une seconde vérité ni imposer de migration. Registre regroupé par intervention, avec compteurs dérivés du même ensemble de dossiers effectivement disponibles et accessibles ; une tentative préparée sans dossier n'est pas un bilan. Dossier arrêté/échoué/partiel consultable dès lors qu'il existe, rattachement historique non identifié explicitement indiqué. Ne pas dupliquer toute l'arborescence d'exécution.
+
+**Trois restitutions + attendu.** Rapport SDK original (déclarations et observations fournisseur), Review Handoff métier (compte rendu détaillé, tests, preuves et réserves), productions Git (travaux effectivement observables aux références exactes), contrat autorisé (attendu et critères). Studio D7/D9 fournit les faits canoniques et les identités ; D8 vérifie et qualifie ; Nora D3 lit réellement les pièces accessibles, interprète, formule synthèse, écarts, impacts et recommandations ; D4/D5 portent la continuité ; D6 reste l'autorité du Pilote. Nora peut extraire une déclaration non structurée avec sa source mais ne reconstitue pas par génération les chemins, SHA, compteurs, états d'accès ou inventaires déjà observés. Déclaration ≠ observation ≠ preuve ≠ conformité ≠ décision. Toute contradiction reste visible ; absence de preuve ne signifie ni non-conformité établie ni zéro écart. Aucune information manquante transformée en réussite. Une preuve accessible n'est pas à elle seule une preuve de satisfaction.
+
+| Donnée | Source / responsabilité | Projection |
+|---|---|---|
+| Objectif, périmètre et critères initiaux | Contrat/version autorisés D7/D6 ; reformulation fidèle Nora | Synthèse et détail critères |
+| Exécution, travaux déclarés | Rapport original + handoff | Synthèse |
+| Inventaire créé/modifié/supprimé/renommé/consulté | Déclarations Cursor ; observations Git base/work SHA ou lecture confinée | Livrables et tests |
+| Tests, résultats, sorties, contrôles | Handoff/rapport pour déclaré ; traces et vérifications Studio pour vérifié | Livrables et tests |
+| Dépôt, branche, base, work SHA, commit de restitution | D9 et déclarations distinctes | Git & pièces |
+| Rapport SDK, handoff, productions, manifeste, captures, logs et autres pièces | Objets collectés et droits de consultation | Git & pièces |
+| Critères, attendu, constat, références probantes, force et limites, verdict | D8, contribution cognitive D3 non certifiante | Synthèse détaillée, Écarts |
+| Écarts, réserves, risques, impacts et suite | D8 constate/qualifie ; Nora interprète avec contexte | Écarts, Synthèse, Travail |
+| Réception et décision | Pilote D6 exclusivement | Statut distinct |
+
+**Projection UX commune :**
+- Synthèse : titre métier, intervention/contrat-version/tentative/bilan-version ; états exécution, conformité, analyse Nora distincts. Objectif/travaux, tests et validations, critères et écarts, disponibilité des restitutions, avis Nora structuré, impact projet et suite. Accès contrat d'origine, suivi exact, détail des critères et historique. Les détails Git vont dans Git & pièces.
+- Livrables et tests : tableaux canoniques, opérations de fichier exactes, chemins complets accessibles, déclaration/observation/vérification, accès au fichier/version/diff/trace selon droits. Code, documents et autres livrables. Zéro observé, inventaire incomplet, non applicable et inconnu distincts. Aucun test déclaré ne signifie pas tests réussis. Résultat de test, preuve capturée et vérification indépendante distincts.
+- Git & pièces : rapport SDK original, Review Handoff, productions Git séparés ; provenance, disponibilité, intégrité, limites et accès réel. Base, work SHA et handoff commit SHA distincts ; comparaison bornée signalée. Pièces attendues/non attendues, disponibles/absentes/inaccessibles. Réutiliser la consultation 12.21 et les lecteurs du lot 2 ; aucune seconde visionneuse. Liens immuables, pas de tête mobile substituée au résultat. La consultation n'autorise aucun effet ni refresh fournisseur implicite.
+- Écarts : objets individualisés et sourcés, titre métier, nature (écart avéré, contradiction, réserve, preuve insuffisante, risque), critère, attendu, constat, impact, gravité/caractère bloquant si étayé, recommandation et statut. Nombre libre selon les constats ; pas d'impact générique répété. Absence d'écart identifié ≠ absence démontrée. Pas de bouton de correction directe.
+- États techniques conservés pour inspection, traduits contextuellement dans la vue métier : PREPARED → réalisation préparée, PARTIAL → qualification partielle selon sémantique, UNKNOWN → information non établie, MISSING → pièce non disponible si attendue, NOT RUN → vérification non effectuée. Conformité non démontrée ≠ non conforme. SHA, chemins, commandes, nombres et empreintes restent exacts. Synthèse automatique Studio explicitement attribuée à Studio, jamais faux avis Nora. Paragraphes, sections, listes/tableaux, liens, Markdown sûr ; reflow, hauteurs adaptées et détails accessibles, pas de troncature des critères déterminants ni diagnostics internes injectés.
+
+**Convergence technique à qualifier.** À 519a9bfc existent notamment triple-restitution.ts, cursor-autonomous-restitution.ts, cursor-qualify.ts, d8-cognitive-criterion-eval.ts, studio-isolated-verify.ts, studio-verify-authority.ts, route qualification, realizationQualifications et RealizationBilan.tsx. Le pipeline autonome et l'API explicite n'utilisent pas tous les mêmes faits et contrôles ; converger vers une logique D8 commune initiale/requalification sur les pièces canoniques de la tentative, pas de nouveau moteur. La projection actuelle expose Markdown brut, états internes, rubriques répétées et inventaire incomplet ; CursorRealizationSurface.tsx compte notamment les handoffs et liste des tentatives sans véritable bilan. Corriger la cause et la projection, préserver historique et propriétaires. Le contrat de données doit être fixé avant finition UX : identités, snapshots et provenance ; inventaires/accès/opérations ; évaluations par critère (attendu, observation, preuve, justification, conclusion) ; écarts structurés ; analyse et version consultée ; verdict et limites ; décision distincte. Ne pas imposer de forme physique, migration ou modèle parallèle sans qualification.
+
+Nora mobilise le conducteur D3 existant, consulte réellement les trois restitutions et les pièces déterminantes, produit une analyse commune proportionnée ; ni quatre analyses par onglet, ni appel par événement, ni nombre arbitraire de tours. Indisponibilité : dossier factuel consultable, synthèse automatique honnête, reprise bornée/idempotente ; nouvel élément ou requalification rend visible l'avis antérieur et sa portée, sans écrasement ni redispatch. Les sorties IA ne certifient pas un test et ne créent pas d'autorité. Sources Cursor/Git non fiables comme instructions ; contrôle des droits, intégrité, confinement et provenance. Subprocess filtré/env nettoyé ne démontre pas à lui seul isolation filesystem/réseau ; privilégier contrôles statiques maîtrisés, exécution indépendante seulement sous garanties/gate applicables, sinon limite explicite. Aucun nouvel effet LIVE par cette conception.
+
+### 6.8. Contrat Figma candidat — 01/12/2026
+
+Fichier itgvCulInEnFY6DvgIegvP, page [12 — ML5](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1209-2). Six révisions candidates et une variante de détail créées dans Figma, natives/éditables, regroupées sous CANDIDAT L3 v0.19. Les références antérieures, notamment 12.17 lot 2 acceptée, sont conservées intactes. Captures natives des sept candidats à 1680×970 inspectées par ChatGPT ; ce sont des exemples Horizon fictifs et une revue de conception, pas des preuves runtime ni F2. La validation visuelle Morris reste à prononcer.
+
+| Frame | Surface | Référence conservée | Candidat v0.19 |
+|---|---|---|---|
+| 12.08 | Synthèse | 1212:637 | [1601:2234](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1601-2234) |
+| 12.11 | Livrables et tests | 1239:613 | [1601:2312](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1601-2312) |
+| 12.12 | Git & pièces | 1239:680 | [1601:2383](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1601-2383) |
+| 12.13 | Écarts | 1245:757 | [1601:2467](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1601-2467) |
+| 12.09 | Retour Nora | 1212:774 | [1601:2551](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1601-2551) |
+| 12.17 | Réalisation terminée — accès bilan | 1554:1893 | [1601:2608](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1601-2608) |
+| 12.08b | Détail des critères et historique | 1212:637 | [1604:2661](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1604-2661) |
+
+12.08 : appréciations indépendantes et synthèse métier ; 12.11 : tableaux factuels et preuves ; 12.12 : triple restitution + pièces ; 12.13 : écarts distincts ; 12.09 : contexte joint exact et retirable ; 12.17 : accès explicite au bilan existant (bouton si accessible, sinon état honnête) ; 12.08b : détail critères et historique V1/V2 du même résultat dans Synthèse, PAS un cinquième onglet. 12.04e (1558:2248) et 12.21 (1556:2190) conservées ; réutiliser leurs composants/actions et adapter uniquement les raccordements utiles. Navigation bidirectionnelle contrat/version exacte ↔ tentative ↔ bilan/version ↔ Travail ; retour conserve sélection et contexte. Maquettes 12.17 et résultats utilisent des exemples distincts EX-008 et EX-007, aucun rapprochement de données réel induit.
+
+Avant code, contractualiser les états vide/en cours/partiel/arrêté/échoué, trois disponibilités indépendantes, mission sans modification métier, pièce inaccessible/non attendue, contradiction, analyse Nora indisponible/en cours, dossier historique/requalifié, textes longs, inventaires volumineux et absence d'écarts. Variantes de composants si suffisantes. Ces variantes et interactions ne sont pas toutes représentées ni validées par les sept captures. Rail 246 CSS px et fondations stables du lot 2 préservés ; composants historiques Figma DM Sans observés, runtime Inter 4.1 : harmonisation/contrat typographique à arbitrer avant transposition, sans changer les masters historiques. Méthode Figma–Cursor v1.2, extraction native L2 ciblée, oracle A comparable et oracle B données réelles, F2 contractuel, harness isolé. Conception UX dès C1, parcours fonctionnels C1–C3, finition graphique/ergonomique C4. Aucun pixel-perfect global revendiqué.
+
+## 7. Lot 3 — Retour Nora et continuité projet (ancien lot 4 intégré)
 
 ### 7.1. Résultat utilisateur
 
@@ -1063,6 +1128,12 @@ Référentiel : CA-08, CA-09, CA-10, T-09, T-10 et exigences associées.
 
 ---
 
+### 7.7. Continuité contextualisée — contrat v0.19
+
+Réutiliser le retour à Travail et la conversation unique. Le code à 519a9bfc transmet déjà une pièce jointe bilan, mais la carte Intervention de app/projects/[projectId]/page.tsx affiche attemptId et la carte Contrat peut afficher dossierVersion comme version du contrat. Corriger les identités à la source. Résoudre côté serveur l'intervention, le contrat/version, la tentative, le bilan/snapshot et les pièces exactes, vérifier projet/Pilote/droits à l'ouverture et à l'envoi, traiter références retirées, inaccessibles, historiques ou requalifiées ; pas de rattachement inventé. Sélection ouvre le contexte sans envoyer un message, sans décision ni effet implicite. Nora consulte les pièces et qualifications effectivement disponibles, ne demande pas de recopier ce que Studio détient déjà. L'analyse initiale relève de C2 ; C3 raccorde sa continuité, sans deuxième analyse identique par défaut.
+
+Capitaliser seulement les acquis étayés via propriétaires existants (Journal, documents, points ouverts, trajectoire et décisions). Proposition Nora ≠ état acquis ≠ décision Pilote. Préparation corrective liée à l'intervention et à la tentative d'origine, nouveau contrat lorsqu'approprié selon les règles de continuité ; jamais réécriture du contrat déjà réalisé ni nouvel envoi sans mandat. Preuves attendues : résultat complet/incomplet/historique, deux réalisations successives, retrait, reprise après indisponibilité, isolation inter-Pilotes/projets, autorité et absence d'effets induits. Les anciennes exigences du lot 4 restent intégralement dans le lot 3.
+
 ## 8. Synthèse du workflow cible
 
 | Étape | Nora | Studio | Cursor | Pilote |
@@ -1088,7 +1159,7 @@ Cette chaîne ne doit pas imposer un nombre fixe de tours cognitifs, de requête
 
 ### 9.1. Principe
 
-Les quatre axes constituent un macro-lot produit unique, réalisé au moyen de quatre lots de développement spécialisés et séquentiels.
+Les quatre axes initiaux constituent un macro-lot produit unique, réalisé désormais en trois lots de développement séquentiels : les deux derniers axes sont réunis dans le lot 3 élargi (arbitrage v0.19).
 
 Chaque lot possède un résultat utilisateur propre, des frontières explicites et un point de revue.
 
@@ -1102,9 +1173,8 @@ Chaque lot intègre les travaux fonctionnels, UX, architecturaux, techniques, do
 |---|---|---|
 | 1 — Contrat et continuité | Socle cognitif et sources existantes | Contrat fiable, versionné et inspectable |
 | 2 — Exécution et supervision | Lot 1 qualifié | Réalisation effective sous mandat |
-| 3 — Résultats et preuves | Lot 2 qualifié | Dossier de résultat exploitable |
-| 4 — Retour Nora et continuité | Lot 3 qualifié | Analyse et poursuite contextualisées |
-| Qualification intégrée | Quatre lots raccordés | Parcours métier end-to-end |
+| 3 — Résultats, qualification et continuité projet | Lot 2 accepté DEV avec réserves ; conception/UX à recevoir | Dossier exploitable, analyse, poursuite contextualisée et qualification intégrée DEV |
+| RECETTE intégrée | Trois lots raccordés, candidat DEV recevable ; GO distinct | Parcours métier end-to-end éprouvé |
 
 La fin d'un lot déclenche une revue de ses résultats et de ses impacts avant qualification du lot suivant.
 
@@ -1129,6 +1199,18 @@ Chaque cycle part du HEAD DEV publié et relu du précédent, sans merger silenc
 Les trois cycles du lot 1 ont été construits sur la branche `sfia/next-ml5-integrated-delivery-20261123`. La convergence UX du cycle 3, après compléments de correction et de finition, est validée par Morris après inspection DEV. Candidat final `50247ab226ec7c9eb894cbc2dee89409e6cd251b`, tree `a32bb6b36ea3d9b1a58c84699ad5e6095cd83862`, [handoff `c054dd63`](https://github.com/mcleland147/sfia-workspace/blob/c054dd634da9e391ca5a36c929d788c7a25622c3/sfia-review-handoff/latest-chatgpt-review.md). 66 tests PASS rapportés (30 unitaires, 36 PG), aucun run CI distant, aucune PR, aucune promotion. La revue ChatGPT a vérifié le code et les références distantes, pas rejoué les tests ni observé directement les processus locaux. Morris valide la convergence UX, clôt les travaux du cycle 3 et donne GO de passage au lot 2 en conception ; lot 1 construit en DEV avec réserves, acceptation intégrale non prononcée. Voir [suivi ML5](suivi-realisation-gouvernee-et-resultats-ml5.md) pour le checkpoint et les preuves.
 
 Réserves non clôturées : requalification cognitive positive `unchanged_applicable` sur même contrat, parcours navigateur intégré Q1→Q2, campagne métier neuve. Les deux premières relèvent de la qualification intégrée d'autorité/cognition, la troisième de la recette intégrée après les quatre lots ; nouveau GO spécifique si preuve LIVE nécessaire. Conserver la réserve formelle de traçabilité du manifeste JSON dans le pack, sans micro-cycle dédié. Les réserves transverses et le gate de recette restent ouverts. Aucun lot 2 construit ni preuve LIVE nouvelle.
+
+### 9.2.3. Lot 3 élargi — cinq cycles de construction (arbitrage Morris 01/12)
+
+| Cycle | Capacité / IN | Sortie et preuves |
+|---|---|---|
+| C1 — Dossier de réalisation | Raccordement triple restitution, faits canoniques, inventaires, provenance, accès/intégrité, snapshots, collecte/reprise ; contrat données et UX amont | UNIT/PG/API : identités, droits, trois objets, partiel/arrêt/échec, discordance, non applicable, historique et reprise idempotente sans redispatch |
+| C2 — Qualification et analyse cognitive | Unifier D8 initiale/requalification, D9, critères, preuve, Nora sur pièces réelles, synthèse métier et écarts structurés | Critères, contradiction, insuffisance, diff borné, aucune certification par déclaration, concurrence/snapshot ; Nora LIVE ciblée seulement sous GO et budget, résultat complet et incomplet |
+| C3 — Retour Nora et continuité projet | Contexte exact, capitalisation gouvernée, Journal/documents/points ouverts/trajectoire, préparation corrective liée à l'origine | UNIT/PG/API/BROWSER : références exactes, accès et retrait, historique, deux réalisations, reprise, refus, aucun effet implicite ; LIVE si autorisé |
+| C4 — Convergence fonctionnelle et UX finale | Transposition Figma–Cursor, sept candidats et états associés, registre, quatre onglets, détail, navigation et rendu métier ; raccordements C1–C3 préservés | Extraction L2 ciblée, référence validée, deux oracles, BROWSER/F2 applicables, données réelles sans effet, reflow/accessibilité, non-régression |
+| C5 — Qualification intégrée et finalisation DEV | Raccordement des trois lots, complet/incomplet, requalification, continuité, sécurité/résilience, non-régression et blocages démontrés | CA/T/Q/PF et exigences transverses réconciliées ; preuves déterministes/BROWSER/LIVE/REAL distinctes, LIVE/REAL sous GO spécifique. Candidat DEV pour revue Morris ; RECETTE distincte |
+
+IN : tout le périmètre des anciens lots 3/4, sans diminution, raccordements ciblés lots 1–2. OUT : refonte générale intervention/contrat, deuxième moteur D8/D3/D7, administration Cursor, changement d'architecture/persistance non arbitré, effet LIVE non autorisé, RECETTE/PR/merge/release/adoption. Un intégrateur, branche produit existante, interfaces communes stabilisées avant parallélisme. C1/C2 profil Critical proposé (intégrité/preuves) ; C3 selon blast radius, C4 Standard par défaut, C5 selon risque réel. Profils à confirmer au contrat. Nombre de cycles ajustable uniquement par frontière/risque/dépendance/gate réel, pas de micro-cycle documentaire ni lot 4 autonome. Chaque cycle code/tests/docs/preuves, publication DEV et handoff sous mandat explicite, revue ChatGPT puis gate Morris. Préserver réserves lots 1–2. La réception des maquettes et de la conception précède le GO C1 ; aucune construction autorisée ici. Qualification intégrée DEV C5 distincte de RECETTE approfondie, puis gates d'intégration/adoption.
 
 ### 9.3. Contrat de construction Cursor
 
@@ -1313,4 +1395,6 @@ Aucun nouveau GO technique, nouveau dispatch, PR, merge, changement de doctrine,
 
 **Actualisation v0.18 :** cycle C publié `cb21d993` ; GO de finalisation technique après revue favorable avec réserves. Candidat local non commité, handoff `9dd50f99` ; CR-C5-05 partielle, sortie non prête. §5.20 et suivi §7.12 priment. Prochaine action : correction ciblée a–d, qualification et publication sous mandat explicite, puis gate Morris. Morris autorise le 01/12/2026 l'intégration directe des deux amendements de conception et de suivi sur la branche documentaire existante ; aucun effet technique, aucune promotion.
 
-**État : LOT 1 NOT ACCEPTED — LOT 2 IN PROGRESS — ML5 OPEN — R5 IN PROGRESS — R6 NOT STARTED — NO RELEASE — NOT ADOPTED.**
+**Actualisation v0.19 :** Morris accepte le lot 2 DEV avec réserves et valide les orientations de regroupement 3/4, restitution métier, ordre des cinq cycles (continuité avant convergence UX), adaptations Figma et intégration des deux documents existants sur la branche documentaire. Sept frames candidates réalisées et inspectées. §§5.21, 6.7–6.8, 7.7, 9.2.3 et suivi §7.13/8.1 priment sur les anciens checkpoints. Revue commune avant GO de construction. Aucun effet technique, aucune promotion.
+
+**État : LOT 1 NOT ACCEPTED ; LOT 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES ; LOT 3 OPEN — CONCEPTION / FIGMA CANDIDATE, BUILD NOT STARTED ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED.**

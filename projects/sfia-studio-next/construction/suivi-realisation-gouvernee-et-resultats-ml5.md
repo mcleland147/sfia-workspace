@@ -4,13 +4,13 @@
 |---|---|
 | Date du checkpoint | 1er décembre 2026 |
 | Nature | Suivi opérationnel vivant, non normatif, D1 |
-| Périmètre | R5 / ML5 / Livraison 2 — les quatre lots de convergence Exécution / Résultats / Retour Nora |
-| Etat courant | LOT 1 NOT ACCEPTED ; LOT 2 IN PROGRESS ; C1–C4 et correctif de collecte C5 acceptés DEV avec réserves ; 12.17 acceptée ; cycle C publié et rendu observé accepté avec réserves pour poursuite ; correctif final local non commité ; CR-C5-05 PARTIAL ; NOT READY — AUTHORITY QUALIFICATION INCOMPLETE. Aucun nouveau GO LIVE. |
+| Périmètre | R5 / ML5 / Livraison 2 — trois lots : préparation, réalisation, résultats/qualification/continuité projet |
+| Etat courant | LOT 1 NOT ACCEPTED ; LOT 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES ; LOT 3 OPEN — CONCEPTION / FIGMA CANDIDATE, BUILD NOT STARTED ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED |
 | Autorité | Morris décide ; ChatGPT prépare/revoit ; Cursor construit et qualifie |
-| Statut | DOCUMENTED — candidat documentaire non mergé ; restitution historique 3/3 collectée, pipeline PARTIAL ; qualification locale SCRIPTED rapportée, sortie non acceptée. |
-| Base documentaire | Conception v0.18 dans le même commit documentaire ; historique v0.17 `ee20402aff8504f6b6e15024534842e2a485530d` ; historique v0.16 `9c93abc916c8db191d3127c8279bc0575ca99711` ; historique v0.15 `c475992ff56a3401606e3a25a21069c594f358eb` ; historique v0.14 `e5dbdca36f89b42e51c13647076af041dd817df2` ; historique v0.13 `f9223c898d2726ac9c218fff4082a24f0005be36` ; historique v0.12 `9d08db3c5f3ab3d3adce1260704816fe88ddcd88` ; historique v0.11 `717ea1f10b7aa7187d1badfdde2cd68e70f32e15` ; historique v0.10 `b65e92d8956981b9981da42e3948c4b19478fb0f` ; historique v0.9 `d83863b9e9c811c101696d4b12bd3fb755f3a059`, v0.8 `90e99438e5a8a2a1bebd66d55c8f4cc0033caf9f`, v0.7 `8f160c10a3dcb8f4f76ed5898792011dd9021c7a`, v0.6 `541c3185de840ac05a1b9392ebc018f9be287875`, v0.5 `04c3f57915ff4feda9bbb6fad58ba0d9b1b7c765` |
+| Statut | DOCUMENTED — candidat documentaire non mergé ; lot 2 accepté DEV avec réserves ; Figma lot 3 candidat, revue Morris attendue |
+| Base documentaire | Conception v0.19 dans le même commit documentaire ; historique v0.18 `7356ee5c044169edf2d45f3bd7742aa82f7d9f21` ; historique v0.17 `ee20402aff8504f6b6e15024534842e2a485530d` ; historique v0.16 `9c93abc916c8db191d3127c8279bc0575ca99711` ; historique v0.15 `c475992ff56a3401606e3a25a21069c594f358eb` ; historique v0.14 `e5dbdca36f89b42e51c13647076af041dd817df2` ; historique v0.13 `f9223c898d2726ac9c218fff4082a24f0005be36` ; historique v0.12 `9d08db3c5f3ab3d3adce1260704816fe88ddcd88` ; historique v0.11 `717ea1f10b7aa7187d1badfdde2cd68e70f32e15` ; historique v0.10 `b65e92d8956981b9981da42e3948c4b19478fb0f` ; historique v0.9 `d83863b9e9c811c101696d4b12bd3fb755f3a059`, v0.8 `90e99438e5a8a2a1bebd66d55c8f4cc0033caf9f`, v0.7 `8f160c10a3dcb8f4f76ed5898792011dd9021c7a`, v0.6 `541c3185de840ac05a1b9392ebc018f9be287875`, v0.5 `04c3f57915ff4feda9bbb6fad58ba0d9b1b7c765` |
 
-Ce suivi consolide la trajectoire validée, les preuves historiques et l'état courant depuis le premier cycle du lot 1 de Livraison 2. Il ne remplace ni la [conception v0.18](convergence-realisation-gouvernee-et-resultats.md), ni la Roadmap, ni le contrat d'acceptation, ni le registre des 99 exigences ML5. Les travaux antérieurs de Livraison 1 et les cycles historiques ML5 sont des dépendances, pas un périmètre déclaré requalifié ici. Ce document ne constitue pas un prompt Cursor, une nouvelle doctrine ou un GO technique.
+Ce suivi consolide la trajectoire validée, les preuves historiques et l'état courant depuis le premier cycle du lot 1 de Livraison 2. Il ne remplace ni la [conception v0.19](convergence-realisation-gouvernee-et-resultats.md), ni la Roadmap, ni le contrat d'acceptation, ni le registre des 99 exigences ML5. Les travaux antérieurs de Livraison 1 et les cycles historiques ML5 sont des dépendances, pas un périmètre déclaré requalifié ici. Ce document ne constitue pas un prompt Cursor, une nouvelle doctrine ou un GO technique.
 
 ## 1. Lecture immédiate — checkpoint
 
@@ -19,13 +19,13 @@ Ce suivi consolide la trajectoire validée, les preuves historiques et l'état c
 | Lot 1 — Contrat et continuité, cycle 1 | Socle publié et revu ; passage au cycle 2 autorisé | Préserver intégrité, filiation, concurrence et historique |
 | Lot 1 — cycle 2 | Production Nora publiée ; revue favorable avec réserves reportées | Préserver qualification positive et intégrité du contrat |
 | Lot 1 — cycle 3 | UX DEV VALIDATED BY MORRIS ; candidat publié `50247ab2` ; construction terminée avec réserves | Qualification cognitive positive, Q1→Q2 et campagne neuve reportées à qualification intégrée ; pas d'acceptation intégrale |
-| Lot 2 — Exécution et supervision | IN PROGRESS — C1–C4 et correctif C5 acceptés DEV avec réserves ; cycle C publié ; finalisation locale revue avec écarts CR-C5-05a–d | Correction ciblée puis publication DEV sous GO et revue de sortie ; RECETTE sous mandat distinct |
-| Lot 3 — Résultats et preuves | NON ENGAGÉ dans cette convergence ; socle historique partiel | Dossier de résultat, collecte et qualification D8/D9 |
-| Lot 4 — Retour Nora et continuité | NON ENGAGÉ dans cette convergence ; socle historique partiel | Analyse cognitive finale et poursuite contextualisée |
-| Qualification intégrée Livraison 2 | NOT RUN de bout en bout sur la cible | Rejeu métier réel après raccordement des quatre lots |
+| Lot 2 — Exécution et supervision | ACCEPTED IN DEV WITH DOCUMENTED RESERVES | Rejeu approfondi RECETTE intégrée ; réserves préservées |
+| Lot 3 — Résultats, qualification et continuité projet | CONCEPTION OPEN ; FIGMA CANDIDATE ; BUILD NOT STARTED | Revue conception + Figma, puis GO C1 distinct |
+| Ancien lot 4 — Retour Nora et continuité | INTÉGRÉ au lot 3 | Exigences conservées dans C2/C3 ; aucun lot autonome |
+| Qualification intégrée Livraison 2 | NOT RUN de bout en bout sur la cible | C5 DEV puis RECETTE distincte des trois lots |
 | ML5 global / R6 | R5 IN PROGRESS / ML5 OPEN / LIVRAISON 1 NOT ACCEPTED / R6 NOT STARTED | Gates distincts ; NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
 
-**Checkpoint prioritaire :** lire §7.12 (cycle C publié, qualification locale et écarts d'autorité), puis §7.11 (C5 collecté, 12.17 acceptée), puis §7.10 (preuve réelle C5, restitution et UX/UI), §7.9 (incidents et reprise), §7.8 (C4/C5 phase 1), §7.7 (C3), §7.6 (C2), §7.5 (C1) et §6.7 (lot 1). Checkpoints précédents historiques. GO Nora LIVE antérieur consommé ; aucun second tour autorisé.
+**Checkpoint prioritaire :** §7.13 (sortie lot 2), §8.1 (lot 3 élargi, maquettes et trajectoire), conception v0.19. Checkpoints précédents historiques. Aucun GO LIVE ou de construction lot 3.
 
 Le candidat local n'est pas le SHA produit distant. Les statuts « publié », « implémenté », « couverture vérifiée », « comportement prouvé », « accepté » et « ADOPTED » ne sont pas interchangeables.
 
@@ -36,12 +36,12 @@ Le candidat local n'est pas le SHA produit distant. Les statuts « publié », �
 | Dépôt | mcleland147/sfia-workspace |
 | Main et base commune | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
 | Branche produit DEV | `sfia/next-ml5-integrated-delivery-20261123` |
-| HEAD produit distant | `cb21d99305d398a19487d3af53bb83ec62efabf4` ; tree `6e7f67f8e7ae5d66fdecc0e12142bae93747cbf5` (rapport Cursor) |
+| HEAD produit distant | `519a9bfcb39ebf90cdb4d55b6bd9446da1485957` ; tree b22794f8e8db070fd22e9cd8c7c1d589e74f29fb (vérifié) |
 | Cycle B (historique) | `cc9cc9205338a26d98ce76115986834043a0cb08` ; tree `0f968eb01130721b6f149350de96b3bbd46d3b70` (rapport Cursor) |
-| Candidat local | 14 fichiers non indexés, +502/−41 ; aucun nouveau fichier ; patch SHA-256 déclaré `474bad8af8e696cd39792aa62a7fdb5495a5c648d088d4695f96feb7c20d8285` ; NON OBSERVÉ directement par ChatGPT |
+| Candidat local | NON OBSERVÉ ; candidat final publié à 519a9bfc, aucun état local déduit |
 | Base cycle B | `63ee33fcca1349894501edb82e57fe359b163a58` |
-| Branche documentaire | `docs/next-openai-studio-convergence-20261126` ; base `ee20402aff8504f6b6e15024534842e2a485530d` |
-| Conception v0.18 | même commit documentaire que le présent suivi (base ee20402) |
+| Branche documentaire | `docs/next-openai-studio-convergence-20261126` ; base v0.19 `7356ee5c044169edf2d45f3bd7742aa82f7d9f21` |
+| Conception v0.19 | Même commit que le présent suivi ; v0.18 historique `7356ee5c044169edf2d45f3bd7742aa82f7d9f21` |
 | Conception v0.17 (historique) | `ee20402aff8504f6b6e15024534842e2a485530d` |
 | Conception v0.16 (historique) | `9c93abc916c8db191d3127c8279bc0575ca99711` |
 | Conception v0.15 (historique) | `c475992ff56a3401606e3a25a21069c594f358eb` |
@@ -63,16 +63,16 @@ Le candidat local n'est pas le SHA produit distant. Les statuts « publié », �
 | Handoff fondations A | `b2ec041bffe544690ad5892cde51b446e0537c95` ; blob `c4ba5d51e6d9d3fea404aeb8c630f9f64d2e172d` |
 | Handoff B (historique) | `b1533ecf77d887c320e0eaa31d5873d55570b8cd` ; blob `d302f0b0e09af246a15b0e83add632dfd62d428c` |
 | Handoff cycle C | `a174a7df7ab1347b113b044b7bf88d357a267357` ; blob `ebe1fcb4bc7bad6a0bb10c93f49aef3cba82321e` |
-| Handoff courant — finalisation locale | `9dd50f99262820e6b8a92021ece58091b540b090` ; blob `b2eac358de2fe8b5164db7583f1ebcd6329527ab` |
+| Handoff courant — sortie lot 2 | `9b1f5504e5ef9d7ddba68a9668aba9793fc8806c` ; blob 6d71c192b50a0678826a7d8c3c4b84396627866f (vérifiés) |
 | Worktree rapporté | /Users/morris/Projects/sfia-wt-next-ml5-20261123 ; état réel NON OBSERVÉ par ChatGPT |
 | Etat local | NON OBSERVÉ ; vérifier HEAD, base, staged, untracked et worktree au prochain contrat |
-| DEV servi selon rapport | 127.0.0.1:3100 ; PID 20764 ; build `lWbzC2_NZjm0N90URjlcP` ; source `cb21d993` ; Cursor LIVE / GitHub REAL / lane DEV ; ne contient pas les corrections locales |
+| DEV servi selon rapport | 519a9bfc ; build unUn6lgkB-FA-IrOLxbGY ; port 3100 PID 74567 ; état local NON OBSERVÉ directement |
 | Qualification | port 3110 arrêté selon rapport ; build `0LOQqTYXwPrq-a6UqlXHd`, SCRIPTED, base fermée pour harness ; aucun nouveau run LIVE |
 | DB DEV / tests | port 5433, sfia_next_dev / sfia_next_e2e ; schéma 031 ; SDK 1.4.2 |
 | RECETTE | port 3200 / PG 5434 ; PID 68594, commit 61976b98be2d, build jPuqiNPLoh9eKUdBF_ttz rapportés inchangés ; identité effective NON OBSERVÉE par ChatGPT |
 | Versioning | 0.0.0-dev ; NO RELEASE ; STABLE NOT AVAILABLE |
 
-**Runtime courant rapporté :** cycle C `cb21d993` servi sur DEV ; candidat de finalisation non commité et non servi. Aucun droit à nouvelle réalisation déduit ; vérifier localement SHA/build, lanes et état de l'autorité. RECETTE/STABLE protégées. Ne pas confondre Nora et Cursor.
+**Runtime courant rapporté :** DEV 519a9bfc ; RECETTE inchangée selon Cursor. Aucun nouveau run ni déploiement par cette consolidation.
 
 [Produit C1 au SHA observé](https://github.com/mcleland147/sfia-workspace/tree/c21c54b9efee2844f0a97282f2d9bd151c7e6719/projects/sfia-studio-next) · [Handoff C1](https://github.com/mcleland147/sfia-workspace/blob/11a80de22b620051fca15e5d6ecab68c0947e5b6/sfia-review-handoff/latest-chatgpt-review.md) · [Handoff final lot 1](https://github.com/mcleland147/sfia-workspace/blob/c054dd634da9e391ca5a36c929d788c7a25622c3/sfia-review-handoff/latest-chatgpt-review.md)
 
@@ -246,7 +246,7 @@ Acquis : limite basse à y954 à 1680×970 (16 px de marge, comme Travail), déf
 | Traçabilité documentaire | Maintenir sources, refs et preuves dans le prochain travail utile, sans micro-cycle ; manifeste et diffs consultables. Roadmap candidate encore en retard, non modifiée par ce mandat. |
 | Actions Exécuter | Lot 2 : vérifier les deux entrées UI sur un mécanisme d'autorité unique, idempotent, pas de double effet. |
 
-## 7. Lot 2 — Exécution et supervision (ouvert en conception, aucun GO de build)
+## 7. Lot 2 — Exécution et supervision (historique de construction ; sortie §7.13)
 
 Source propriétaire : conception v0.10 §5, notamment §§5.4, 5.7 et 5.9–5.16. Le socle historique D7/SDK existe (Pilotage 360 avait établi une communication LIVE et reçu un rapport, mais pas un résultat métier abouti). Le travail suivant est la convergence de cette capacité, pas une reconstruction complète.
 
@@ -543,7 +543,13 @@ La note est descriptive (documentation, processus RUN, CI K3), pas une recette o
 
 ---
 
-## 8. Lot 3 — Résultats, preuves et qualification (à engager après lot 2)
+### 7.13. Checkpoint courant — lot 2 accepté DEV, lot 3 élargi en conception (01/12/2026)
+
+Morris accepte la sortie du lot 2 avec les réserves identifiées et reporte le rejeu approfondi en RECETTE intégrée. GO conception du lot 3 ; aucun GO technique. Produit [519a9bfc](https://github.com/mcleland147/sfia-workspace/commit/519a9bfcb39ebf90cdb4d55b6bd9446da1485957), parent cb21d993 ; tree b22794f8e8db070fd22e9cd8c7c1d589e74f29fb. [Handoff final](https://github.com/mcleland147/sfia-workspace/blob/9b1f5504e5ef9d7ddba68a9668aba9793fc8806c/sfia-review-handoff/latest-chatgpt-review.md) vérifié, blob 6d71c192b50a0678826a7d8c3c4b84396627866f. Diff 21 fichiers +1053/-51, concordance des modifications contrôlée. CR-C5-05a–d favorables dans le périmètre déterministe ; CR-UX-C01/C02 publiées. 69 tests PASS rapportés, 16 diagnostics TS historiques sans nouveau, build/diff check PASS rapportés ; CI NOT RUN BY MANDATE. DEV 519a9bfc/build unUn6lgkB-FA-IrOLxbGY/3100/PID 74567 rapporté, RECETTE 3200 préservée rapportée ; état local NON OBSERVÉ directement. Aucun nouvel effet.
+
+Réserves et exit : pipeline historique PARTIAL/rapport normalisé/diff Git borné ; preuve LIVE/REAL, résilience et F2 à rééprouver dans qualification intégrée et RECETTE ; oracle D4 PID perfectible non bloquant ; ux004, 16 TS et CI différée ; réserves lot 1 Q1→Q2 et nouvelle campagne. Historique Chantiers360 et triple restitution préservés. delivery-history.md à régulariser dans prochain delivery produit autorisé. Conception §5.21 fait foi pour le détail ; §7.12 et précédents historiques. Main Roadmap reste son instantané antérieur : pas de mandat de gouvernance.
+
+## 8. Lot 3 — Résultats, qualification et continuité projet (conception ouverte)
 
 Source v0.5 §6. Résultat utilisateur : dossier de réalisation exploitable même si tentative arrêtée, échouée ou incomplète.
 
@@ -558,7 +564,34 @@ Source v0.5 §6. Résultat utilisateur : dossier de réalisation exploitable mê
 
 Critères : verdict étayé (y compris négatif/incomplet), écart et force probatoire explicites, aucun faux PASS, collecte et restitution consultables. CA-07/09/10, T-07/08 et Q/PF applicables. Dépendance lot 2 qualifié. Aucun GO ici.
 
-## 9. Lot 4 — Retour Nora et continuité projet (après lot 3)
+### 8.1. Arbitrages et travaux de conception du lot 3 élargi (01/12/2026)
+
+Morris valide la fusion des anciens lots 3/4 et l'ordre des cinq cycles, puis les orientations de restitution métier et adaptations des écrans Figma ; GO explicite pour réaliser les maquettes et mettre à jour directement les deux documents sur la branche existante. Revue conjointe exigée avant démarrage des travaux. Aucune construction lot 3 engagée.
+
+| Cycle | État | Résultat et dépendance |
+|---|---|---|
+| C1 — Consolidation du dossier de réalisation | NOT STARTED | Triple restitution et inventaires factuels, identités/snapshots, intégrité, accès/reprise ; contrat de données et UX en amont |
+| C2 — Qualification et analyse cognitive | NOT STARTED | D8/D9 unifiés, critères/preuves, analyse Nora réelle, synthèse et écarts structurés ; requalification sans nouveau run |
+| C3 — Retour Nora et continuité projet | NOT STARTED | Contexte exact, capitalisation gouvernée et suite corrective ; aucun effet implicite |
+| C4 — Convergence fonctionnelle et UX | NOT STARTED | Transposition Figma–Cursor finale après stabilisation C1–C3 ; deux oracles, BROWSER/F2 |
+| C5 — Qualification intégrée et finalisation DEV | NOT STARTED | Trois lots raccordés, non-régressions, résilience, preuves distinctes ; réception DEV, RECETTE sous GO ultérieur |
+
+**Contrats à préserver :** quatre onglets, registre réel regroupé par intervention, contrat/version/tentative/bilan exacts, requalification et historique, triple restitution distincte + attendu autorisé. Studio fournit les faits et qualifie ; Nora analyse et recommande, Pilote décide. Pas de langage technique interne dans la vue métier, mais données factuelles intactes. Pas de second moteur, de nouvelle architecture/persistance décidée, ni d'effet induit par la consultation. Contrat détaillé conception §§6.7–6.8, 7.7 et 9.2.3. Écarts constatés : liste/compteur de bilans, Markdown brut, inventaires et gaps, chemins D8 divergents et identités du contexte de retour ; à traiter dans les cycles concernés avec tests et preuves, sans rouvrir gratuitement les lots précédents.
+
+**Figma — réalisé, candidat en attente de revue Morris.** Page 12, fichier itgvCulInEnFY6DvgIegvP ; références historiques préservées, sept rendus natifs inspectés.
+| Frame | Surface | Référence conservée | Candidat v0.19 |
+|---|---|---|---|
+| 12.08 | Synthèse | 1212:637 | [1601:2234](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1601-2234) |
+| 12.11 | Livrables et tests | 1239:613 | [1601:2312](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1601-2312) |
+| 12.12 | Git & pièces | 1239:680 | [1601:2383](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1601-2383) |
+| 12.13 | Écarts | 1245:757 | [1601:2467](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1601-2467) |
+| 12.09 | Retour Nora | 1212:774 | [1601:2551](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1601-2551) |
+| 12.17 | Réalisation terminée — accès bilan | 1554:1893 | [1601:2608](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1601-2608) |
+| 12.08b | Détail des critères et historique | 1212:637 | [1604:2661](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1604-2661) |
+
+12.04e et 12.21 conservées. Variante 12.08b de Synthèse (pas de cinquième onglet). Maquettes fictives, actions dessinées, pas de preuve runtime. Typographie historique DM Sans vs Inter 4.1 du runtime à harmoniser avant transposition, rail 246 CSS px préservé. Variantes d'états et interactions à contractualiser dès conception, contrôle final en C4. Deux oracles Figma–Cursor v1.2. Revue commune, puis contrat C1 issu du template SFIA v2.6 après pré-check Git/code/décisions et GO explicite. Chaque cycle code/tests/documentation/preuves, publication et handoff sous mandat. Ancien lot 4 intégré sans perte de périmètre ; RECETTE et adoption restent distinctes.
+
+## 9. Lot 3 — Volet Retour Nora et continuité projet (ancien lot 4 intégré)
 
 Source v0.5 §7. Résultat utilisateur : retour dans Travail contextualisé par le résultat exact, sans recopier manuellement les informations déjà détenues.
 
@@ -585,7 +618,7 @@ Scénario directeur : projet fictif isolé inspiré de Pilotage 360, demande ré
 | Transmission complète, SDK et supervision | Lot 2 |
 | Git AtelierFlux, gitScope, tests D9 (92 autres tests non rejoués dans consolidation cycle 2) | Lot 2 pour les effets concernés, vérifier sans présumer cause commune |
 | D8 indépendant et confinement des vérifications | Lot 3 ; aucun faux PASS |
-| Avis Nora réel et capitalisation | Lot 4 |
+| Avis Nora réel et capitalisation | Lot 3 C2/C3 |
 | F2 et UX globale | 12.17 MORRIS DEV VISUAL ACCEPTED ; cycle C publié, revue favorable avec réserves ; neuf états ouverts sur harness local selon rapport, dernier cycle non inspecté visuellement par ChatGPT ; qualification RECETTE conservée ; F2 global NOT PROVEN. |
 | CR-C5-05 | PARTIAL — a/b bloquants, c à corriger, d preuve à renforcer ; §7.12 et conception §5.20 ; avant acceptation lot 2 et préparation RECETTE. |
 | Filtrage restrictions/diagnostics | Corrigé au cycle C ; provenance structurée et restrictions conservées. |
@@ -637,6 +670,8 @@ Pour Cursor : guide de routage Git §4.3.0b + template v2.6 §2.0.H et §5, prof
 
 **Actualisation du mandat documentaire — 01/12/2026 :** Morris valide l'intégration directe des amendements conception v0.18 (D2) et suivi §7.12 (D1) dans les deux fichiers existants, sur `docs/next-openai-studio-convergence-20261126`, base `ee20402aff8504f6b6e15024534842e2a485530d`, sans modification de main, branche produit, gouvernance, code ou runtime.
 
-**Prochaine action :** §7.12 et conception v0.18 §5.20 ; préserver le patch local, corriger CR-C5-05a–d sous contrat et GO applicables, qualification et publication DEV bornée puis revue de sortie Morris. Aucun redispatch. Les checkpoints antérieurs restent historiques.
+**Consolidation v0.19 — 01/12/2026 :** GO Morris pour adaptation Figma et intégration directe des deux documents existants depuis `7356ee5c044169edf2d45f3bd7742aa82f7d9f21` sur la branche documentaire. Aucun autre fichier, code, PR, merge, CI volontaire, promotion ou GO technique.
 
-**Statuts finaux : LOT 1 NOT ACCEPTED · LOT 2 IN PROGRESS · ML5 OPEN · R5 IN PROGRESS · R6 NOT STARTED · NO RELEASE · NOT ADOPTED.**
+**Prochaine action :** revue des sept maquettes candidates et des documents v0.19, puis qualification et préparation C1 sous GO distinct. Préserver le produit publié, les preuves et les réserves. Aucun redispatch.
+
+**Statuts finaux : LOT 1 NOT ACCEPTED ; LOT 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES ; LOT 3 OPEN — CONCEPTION / FIGMA CANDIDATE, BUILD NOT STARTED ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED.**
