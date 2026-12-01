@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { effectAttempts, realizationHandoffs, realizationQualifications } from "@/db/schema";
+import { effectAttempts, realizationQualifications } from "@/db/schema";
 import { getCursorAttempt } from "@/domains/execution/cursor-attempt-service";
 import { getRealizationHandoff } from "@/domains/execution/cursor-handoff";
 import { getTechnicalContract } from "@/domains/execution/technical-contract";
