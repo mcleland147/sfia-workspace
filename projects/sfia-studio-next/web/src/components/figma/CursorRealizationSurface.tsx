@@ -1734,9 +1734,25 @@ export function CursorRealizationSurface(props: {
                         .filter((attempt) => attempt.plan.contractId === selectedContract.id)
                         .map((attempt) => (
                           <li key={attempt.attemptId}>
-                            {attempt.plan.effectProviderMode === "SCRIPTED" ? "Qualification" : "Réalisation"}
-                            {" · "}
-                            {attemptStatusLabel(attempt.status)}
+                            <button
+                              type="button"
+                              className="fig-tree-select"
+                              data-testid={`attempt-detail-follow-${attempt.attemptId}`}
+                              onClick={() => {
+                                dismissedFollowupRef.current = null;
+                                setSelectedAttempt(attempt);
+                                setSelectedContract(selectedContract);
+                                setInspection(false);
+                                setFollowedAttemptId(attempt.attemptId);
+                                setFollowPanel("activity");
+                                onFollowupNavigation?.(attempt.attemptId, true);
+                              }}
+                            >
+                              {attempt.plan.effectProviderMode === "SCRIPTED" ? "Qualification" : "Réalisation"}
+                              {" · "}
+                              {attemptStatusLabel(attempt.status)}
+                              {" · Suivi"}
+                            </button>
                           </li>
                         ))}
                     </ul>
