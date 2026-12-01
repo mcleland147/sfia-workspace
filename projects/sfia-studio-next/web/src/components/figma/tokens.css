@@ -7632,6 +7632,12 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   padding: 9px 0 0;
   border-top: 1px solid #2b3850;
 }
+.fig-followup-restitution-access {
+  width: 163px;
+  min-width: 0;
+  justify-self: end;
+  align-items: flex-end;
+}
 .fig-followup-restitution-copy,
 .fig-followup-restitution-access { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fig-followup-restitution-copy strong { color: #f3f5ff; font-size: 14px; font-weight: 600; }
