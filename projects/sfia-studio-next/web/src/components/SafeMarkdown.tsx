@@ -21,6 +21,7 @@ function safeHref(href: string): string | null {
 
 function inlineFormat(text: string): string {
   let s = escapeHtml(text);
+  s = s.replace(/&lt;code&gt;([\s\S]*?)&lt;\/code&gt;/g, "<code>$1</code>");
   s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, "<em>$1</em>");
