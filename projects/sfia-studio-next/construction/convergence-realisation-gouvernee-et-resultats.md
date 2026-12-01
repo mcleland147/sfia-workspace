@@ -639,7 +639,7 @@ Au candidat `50247ab2`, la route authorize appelle déjà dispatch côté serveu
 | A3.10 | Réconciliation de la tentative existante, sans nouvel envoi. |
 | A3.11 | Supprimer l'arrêt silencieux de l'observation après 40 minutes ; limites, backoff et indisponibilité explicites. |
 | A3.12 | Une seule source d'état pour Travail et Exécution. |
-| A3.13 | Aucune sollicitation cognitive systématique par événement ; analyse globale au lot 4. |
+| A3.13 | Aucune sollicitation cognitive systématique par événement ; analyse globale au lot 3 C2 (ancien lot 4 intégré). |
 
 États de présentation candidats (pas nouveaux enums décidés) : autorisée, transmission en cours, prise en charge observée, en cours, attente/blocage observé, état à confirmer, STOP demandé, arrêt confirmé, fin naturelle, échec établi. Fin ≠ conformité. Distinction mode réel/simulation. Historique utile et minimisé, pas de secrets ni logs bruts inutiles ; provenance SDK/Studio et données non fiables traitées comme observations, non comme autorité.
 
@@ -664,7 +664,7 @@ Constats statiques à `50247ab2` : superviseur in-process 3 s / 800 ticks (~40 m
 | A4.11 | Reprise de collecte sans nouvelle exécution. |
 | A4.12 | Historique des restitutions conservé, pas d'écrasement silencieux. |
 | A4.13 | Consultation des trois éléments depuis Studio, sous droits applicables. |
-| A4.14 | Raccordement automatique à D8/D9 lot 3 puis analyse globale Nora lot 4. |
+| A4.14 | Raccordement à D8/D9 lot 3 puis analyse globale Nora C2, continuité C3. |
 
 #### 5.13.1. Contrat de restitution : contenu attendu et demande adressée à Cursor
 
@@ -1256,7 +1256,7 @@ Les travaux UX sont associés aux responsabilités de chaque lot.
 
 Les écrans ne doivent pas compenser artificiellement une incohérence du modèle métier.
 
-Les changements structurants de présentation sont instruits à partir des maquettes Figma existantes avant implémentation. La page 12 actualisée et validée comme cible de conception est référencée au §5.15 ; les preuves BROWSER et l'audit des interactions restent distincts de cette validation.
+Les changements structurants de présentation sont instruits à partir des maquettes Figma existantes avant implémentation. La page 12 validée pour le lot 2 est référencée au §5.15. Les révisions candidates du lot 3 sont référencées au §6.8, en attente de revue Morris ; preuves BROWSER et audit des interactions distincts.
 
 La référence 12.17 acceptée en DEV sert de base commune pour les autres états ; appliquer la [méthodologie Figma–Cursor v1.2](../ux-ui/methodologie-contrat-figma-cursor.md), validée en contenu par Morris. Les gates F2, de comportement et de RECETTE restent distincts de la revue visuelle DEV. Le cycle C est publié et la revue est favorable sur le périmètre observé ; les neuf états ont été ouverts selon le rapport de qualification isolée du candidat local non commité. F2 global NOT PROVEN ; voir §5.20.
 
@@ -1270,7 +1270,7 @@ Les captures runtime sont nécessaires à une qualification UX forte.
 |---|---|
 | Allocation cognitive Luna/Terra/Sol | Réserve transverse à approfondir ; contrôler l'impact sur la qualité et l'efficience des contrats et analyses |
 | Activité cognitive | Améliorer l'intelligibilité pour les travaux concernés ; ne pas créer d'activité fictive |
-| Continuité des travaux cognitifs | Dépendance directe des lots 1 et 4 |
+| Continuité des travaux cognitifs | Dépendance directe du lot 1 et du lot 3 élargi C2/C3 |
 | Journal et projections | Non-régression et raccordements utiles à la réalisation |
 | Autorité Git AtelierFlux | Diagnostic et qualification avant réutilisation d'un chemin mutatif concerné |
 | Confinement Cursor | Limite réelle à documenter ; pas de couche additionnelle d'administration ni de confinement Cursor imposée par Studio (arbitrage v0.15). Les propres frontières et mandats Studio restent opposables. |
@@ -1278,8 +1278,8 @@ Les captures runtime sont nécessaires à une qualification UX forte.
 | WEB LIVE | Réserve conservée ; aucune activation implicite |
 | Dictée et administration | Hors périmètre immédiat de Livraison 2 |
 | F2 et qualification UX globale | 12.17 acceptée en DEV ; cycle C publié, revue favorable avec réserves ; neuf états ouverts sur harness local selon rapport, captures du dernier cycle non inspectées ; F2 global NOT PROVEN. |
-| CR-C5-05 — autorité/reprise pré-effet | PARTIAL ; a/b bloquants, c à corriger, d preuve à renforcer ; conditions §5.20 avant acceptation du lot 2 et préparation RECETTE. |
-| Séparation restrictions métier/diagnostics | Filtrage corrigé au cycle C ; sources structurées, restrictions préservées. Les autres réserves d'autorité restent ouvertes. |
+| CR-C5-05 — autorité/reprise pré-effet | Qualifiée sur périmètre déterministe et acceptée DEV avec réserves (§5.21) ; rejeu intégré/RECETTE et limites de preuve conservés. |
+| Séparation restrictions métier/diagnostics | Filtrage corrigé au cycle C ; sources structurées, restrictions préservées. Réserves résiduelles et preuves intégrées selon §5.21. |
 
 Les réserves précédentes ne sont pas automatiquement clôturées par la progression de Livraison 2.
 
@@ -1291,7 +1291,7 @@ Les autres réserves conservent leur trajectoire, leur statut et leurs critères
 
 ## 12. Qualification intégrée de Livraison 2
 
-**Actualisation v0.18 :** distinguer les tests PostgreSQL avec provider SCRIPTED, les captures du harness isolé, la consultation historique de Chantiers360, les preuves LIVE/REAL antérieures et la future qualification intégrée. Aucun nouveau run ni campagne de recette autorisés par cette consolidation. Les preuves et réserves du candidat local sont détaillées au §5.20 et dans le suivi §7.12.
+**Actualisation v0.19 :** distinguer tests PostgreSQL SCRIPTED, captures du harness isolé, consultation historique Chantiers360, preuves LIVE/REAL antérieures, qualification intégrée DEV C5 du lot 3 et RECETTE approfondie distincte. Aucun nouveau run ni campagne de recette autorisés par cette consolidation. État de sortie DEV lot 2 et réserves : §5.21 et suivi §7.13 ; §5.20 et §7.12 restent historiques.
 
 Le scénario directeur doit être un véritable travail métier réalisé avec Nora et Cursor.
 

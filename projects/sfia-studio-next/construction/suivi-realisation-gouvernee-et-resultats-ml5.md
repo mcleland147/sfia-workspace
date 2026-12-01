@@ -620,11 +620,11 @@ Scénario directeur : projet fictif isolé inspiré de Pilotage 360, demande ré
 | D8 indépendant et confinement des vérifications | Lot 3 ; aucun faux PASS |
 | Avis Nora réel et capitalisation | Lot 3 C2/C3 |
 | F2 et UX globale | 12.17 MORRIS DEV VISUAL ACCEPTED ; cycle C publié, revue favorable avec réserves ; neuf états ouverts sur harness local selon rapport, dernier cycle non inspecté visuellement par ChatGPT ; qualification RECETTE conservée ; F2 global NOT PROVEN. |
-| CR-C5-05 | PARTIAL — a/b bloquants, c à corriger, d preuve à renforcer ; §7.12 et conception §5.20 ; avant acceptation lot 2 et préparation RECETTE. |
+| CR-C5-05 | Qualifiée sur périmètre déterministe, lot 2 accepté DEV avec réserves ; §7.13 et conception §5.21 ; rejeu intégré/RECETTE et limites de preuve conservés. |
 | Filtrage restrictions/diagnostics | Corrigé au cycle C ; provenance structurée et restrictions conservées. |
-| CR-UX-C01/C02 | Corrigées localement, revue code favorable ; consultation post-publication du candidat exact et preuves selon §7.12. |
+| CR-UX-C01/C02 | Corrections publiées à 519a9bfc ; revue code favorable, preuves runtime intégrées à compléter selon §7.13. |
 | ux004 et preuves non concluantes | Cycle C / qualification intégrée selon impact ; exercer les parcours réels concernés. |
-| Handoff B incomplet | Prochain delivery : régulariser les modifications exactes et produire un Review Pack complet. |
+| Handoff B incomplet | Limite historique conservée ; handoff final vérifié, concordance des changements avec le diff distant contrôlée §7.13. Pas de recopie rétroactive. |
 | 16 diagnostics tsc historiques | Dette connue ; comparer avant/après, aucune régression nouvelle ; sortie transverse à arbitrer selon impact |
 | Allocation cognitive, FinOps, activité Nora, continuité D3 et Journal | Réserves transverses ; traiter blocage pertinent, pas de nouveau moteur ni ouverture générale |
 | WEB LIVE, dictée, administration | Hors périmètre immédiat, statuts précédents conservés |
