@@ -20,6 +20,7 @@ import {
   projects,
 } from "@/db/schema";
 import type { Provenance } from "@/domains/knowledge/service";
+import { filterAcquisForConsultation } from "@/domains/knowledge/derived-consultation";
 import {
   assertHonestSynthesisInput,
   detectAcquisContradictions,
@@ -141,6 +142,7 @@ export async function listProjectKnowledge(pilotId: string, projectId: string) {
       ),
     )
     .orderBy(desc(knowledgeAcquis.createdAt));
+  const visibleAcquis = await filterAcquisForConsultation(pilotId, acquis);
 
   const openPoints = await db
     .select()
@@ -182,7 +184,7 @@ export async function listProjectKnowledge(pilotId: string, projectId: string) {
     }
   }
 
-  return { preparationIds: prepIds, subjects, acquis, openPoints, summariesBySubjectId };
+  return { preparationIds: prepIds, subjects, acquis: visibleAcquis, openPoints, summariesBySubjectId };
 }
 
 async function loadOwnedSubjectForProject(

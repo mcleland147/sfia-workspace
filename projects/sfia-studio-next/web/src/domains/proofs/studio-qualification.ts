@@ -552,9 +552,10 @@ export function presentStoredQualification(input: {
   return {
     contentAccess: "restricted" as const,
     rubrics: rubrics.map((rubric) => ({
-      ...rubric,
+      key: rubric.key,
+      title: rubric.title,
       content: "Contenu non consultable : l'autorisation courante ne couvre plus la pièce source.",
-      coverage: "UNKNOWN",
+      coverage: "UNKNOWN" as const,
     })),
     noraAnalysisMarkdown: null,
     history: history.map((entry) => ({

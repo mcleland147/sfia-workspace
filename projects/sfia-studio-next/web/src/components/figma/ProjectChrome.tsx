@@ -49,7 +49,7 @@ const HERO: Record<
   publication: {
     kicker: "ESPACE PROJET  /  RÉSULTATS & PREUVES",
     title: "Résultats & preuves",
-    sub: "Dossier de réalisation : fichiers, tests, Git, captures, manifeste et avis Nora, sans validation automatique.",
+    sub: "Comprendre les réalisations, consulter les preuves et préparer la suite avec Nora. Le Pilote décide.",
   },
 };
 

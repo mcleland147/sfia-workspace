@@ -139,6 +139,198 @@ export function referenceRestitutions(state: string | null | undefined): Followu
   ];
 }
 
+import type { ResultsReferencePreview } from "./CursorRealizationSurface";
+import type { BilanTab } from "./RealizationBilan";
+
+const EXAMPLE = "Exemple fictif";
+
+function exampleContract(
+  id: string,
+  key: string,
+  version: number,
+  interventionId: string,
+  title: string,
+): ResultsReferencePreview["contracts"][number] {
+  return {
+    id,
+    contractKey: key,
+    version,
+    fingerprint: `fp-${key}`,
+    status: "READY",
+    interventionId,
+    body: {
+      title,
+      engagements: [],
+      volets: {},
+      instructionText: EXAMPLE,
+      risks: [],
+      exclusions: [],
+    } as unknown as ResultsReferencePreview["contracts"][number]["body"],
+    createdAt: START,
+  };
+}
+
+function exampleAttempt(
+  attemptId: string,
+  contractId: string,
+  contractKey: string,
+  contractVersion: number,
+  summary: string,
+): ResultsReferencePreview["attempts"][number] {
+  return {
+    attemptId,
+    status: "COMPLETED",
+    fingerprint: `fp-${attemptId}`,
+    correlationKey: attemptId,
+    decisionId: null,
+    createdAt: START,
+    updatedAt: END,
+    plan: { contractId, contractKey, contractVersion },
+    live: {
+      terminalStatus: "finished",
+      lastActivitySummary: summary,
+      restitutionHandoffId: "handoff-exemple",
+      tripleRestitution: {
+        collectedAt: END,
+        sdk: { availability: "received", currentAccess: "authorized" },
+        handoff: { availability: "accessible", commitSha: "9a7c2d1e4b80", currentAccess: "authorized" },
+        productions: { availability: "publication_observed", commitSha: "9a7c2d1e4b80", bounded: true, currentAccess: "authorized" },
+      },
+    },
+  };
+}
+
+/** Horizon example for the isolated harness. Never a business fact. */
+export function resultsReferencePreview(frame: string, incomplete: boolean): ResultsReferencePreview {
+  const tab: BilanTab =
+    frame === "12.11" ? "livrables" : frame === "12.12" ? "git" : frame === "12.13" ? "ecarts" : "synthese";
+  const attempts = [
+    exampleAttempt("res-007", "ex-007", "EX-007", 2, "Qualification partielle · avis réservé"),
+    exampleAttempt("res-006", "ex-006", "EX-006", 1, "Avis favorable"),
+    exampleAttempt("res-005", "ex-005", "EX-005", 1, "Résultat partiel"),
+    exampleAttempt("res-003", "ex-003", "EX-003", 1, "Avis favorable"),
+  ];
+  const contracts = [
+    exampleContract("ex-007", "EX-007", 2, "int-01", "Contrôler les erreurs de validation"),
+    exampleContract("ex-006", "EX-006", 1, "int-01", "Compléter les tests de régression"),
+    exampleContract("ex-005", "EX-005", 1, "int-02", "Examiner la migration de données"),
+    exampleContract("ex-003", "EX-003", 1, "int-03", "Actualiser les contrats API"),
+  ];
+  return {
+    tab,
+    variant: frame === "12.08b" ? "criteres" : "bilan",
+    attempts,
+    contracts,
+    interventions: [
+      { id: "int-01", title: "INT-01 · Fiabiliser les validations", status: "active" },
+      { id: "int-02", title: "INT-02 · Sécuriser la migration", status: "active" },
+      { id: "int-03", title: "INT-03 · API et permissions", status: "active" },
+    ],
+    selectedAttemptId: "res-007",
+    bilan: incomplete
+      ? {
+          verdict: "PARTIAL",
+          rubrics: [],
+          limits: ["STUDIO_SNAPSHOT:exemple-incomplet"],
+          noraAnalysisKind: null,
+          analysis: null,
+          dossier: {
+            attemptId: "res-007",
+            contractId: "ex-007",
+            dossierVersion: 1,
+            availability: "partial",
+            qualificationState: "pending",
+            noraAnalysis: "not_produced",
+            terminalStatus: "finished",
+            filesCreatedState: "unknown",
+            filesModifiedState: "unknown",
+            testsDeclaredState: "unknown",
+            testsCapturedState: "unknown",
+          },
+          history: [],
+        }
+      : {
+          verdict: "PARTIAL",
+          rubrics: [
+            {
+              key: "evaluation",
+              title: "Évaluation",
+              content: "Deux contrôles déclarés, traces insuffisantes.",
+              coverage: "PARTIAL",
+              evaluations: [
+                {
+                  criterion: "Les erreurs de validation sont corrigées",
+                  status: "partial",
+                  evidenceRefs: ["proof:rapport"],
+                  note: "Déclaré par Cursor, non recoupé.",
+                },
+              ],
+            },
+          ],
+          limits: ["STUDIO_SNAPSHOT:exemple"],
+          noraAnalysisKind: "NORA_COGNITIVE",
+          analysis: {
+            opinion: "reserved",
+            provenance: "NORA_SUBSTITUTE",
+            objective: "Objectif : corriger les règles de validation",
+            summary: "Les travaux décrits répondent à l'objectif. Les preuves de tests et de publication restent à compléter.",
+            works: ["Cursor déclare les corrections et les tests associés."],
+            appreciation: "Réservé",
+            gaps: [
+              {
+                title: "É-01 · Preuves de test",
+                nature: "preuve absente",
+                criterion: "Les contrôles déclarés sont capturés",
+                finding: "Traces insuffisantes pour confirmer les résultats",
+                refs: [],
+                impact: "La conformité complète n'est pas démontrée.",
+                severity: "réserve",
+                recommendation: "Compléter les preuves avant de poursuivre.",
+                status: "ouvert",
+              },
+            ],
+            impacts: ["Les règles de validation restent à confirmer.", "Aucun jalon franchi automatiquement."],
+            recommendations: ["Compléter les preuves avant de poursuivre.", "Réception : décision du Pilote."],
+            consultedRefs: ["proof:rapport"],
+            accessLimits: [],
+          },
+          dossier: {
+            attemptId: "res-007",
+            contractId: "ex-007",
+            handoffId: "handoff-exemple",
+            handoffStatus: "accessible",
+            dossierVersion: 1,
+            integrityHash: "empreinte-exemple",
+            terminalStatus: "finished",
+            workSha: "9a7c2d1e4b80",
+            handoffSha: "9a7c2d1e4b80",
+            availability: "partial",
+            qualificationState: "present",
+            noraAnalysis: "present",
+            filesCreated: ["src/validation/rules.ts"],
+            filesModified: ["src/validation/form.ts", "src/validation/messages.ts"],
+            filesCreatedState: "listed",
+            filesModifiedState: "listed",
+            testsDeclared: ["validation.unit", "validation.browser"],
+            testsCaptured: ["validation.unit"],
+            testsDeclaredState: "listed",
+            testsCapturedState: "listed",
+            git: { branch: "qual/ex-007-v2", baseRef: "main", tipSha: "9a7c2d1e4b80", remoteSha: null },
+            restitutions: {
+              sdk: { availability: "reçu", fingerprint: "empreinte-exemple" },
+              handoff: { availability: "accessible", commitSha: "9a7c2d1e4b80" },
+              productions: { availability: "publication à confirmer", bounded: true },
+            },
+            facts: [
+              { reference: "src/validation/form.ts", operation: "modified", source: "sdk", observation: "declared", proofLevel: "declared", limit: null },
+              { reference: "src/validation/rules.ts", operation: "created", source: "git", observation: "observed", proofLevel: "held", limit: null },
+            ],
+          },
+          history: [{ at: "2026-12-01T08:40:00.000Z", verdict: "PARTIAL", requalifyReason: "preuves incomplètes" }],
+        },
+  };
+}
+
 export const finishedReferenceIdentity = {
   projectName: "Projet Horizon",
   interventionCode: "INT-01",

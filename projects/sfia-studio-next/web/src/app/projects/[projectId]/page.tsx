@@ -393,6 +393,11 @@ export default function ProjectPage() {
   const [contractViewer, setContractViewer] = useState<ContractViewerModel | null>(null);
   const [executionContractId, setExecutionContractId] = useState<string | null>(null);
   useEffect(() => {
+    if (searchParams.get("surface") !== "execution") return;
+    const contractId = searchParams.get("contract");
+    if (contractId) setExecutionContractId(contractId);
+  }, [searchParams]);
+  useEffect(() => {
     setExecutionContractId(null);
   }, [params.projectId]);
   const [contractInstructionExpanded, setContractInstructionExpanded] = useState(false);

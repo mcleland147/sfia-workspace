@@ -216,6 +216,15 @@ Manifeste détaillé : [`ml5-recette-cutover-manifest-20261127.md`](./ml5-recett
 Preuves cutover : `…/web/.sfia-evidence/recette-cutover-20261127/` (gitignored).  
 Preuves activation : `…-recette-build-e8e6e06961fa/…/web/.sfia-evidence/recette-op-activation-20261127/` (gitignored).
 
+## 13. Résultats et preuves — preuves différées, 1er décembre 2026
+
+La convergence du 1er décembre aligne les sept surfaces sur les composants produit. Les rectangles stables du registre et du dossier sont mesurés à 0 CSS px sur le harness isolé, à 1680×970, DPR 1, en Inter. Elle ne qualifie pas un dossier métier réel ni un avis Nora LIVE. Aucun verdict de ce cahier n'est modifié.
+
+| Scénario | Résultat attendu | Preuve obtenue | Motif | Impact | Responsable | Cible | Clôture |
+|---|---|---|---|---|---|---|---|
+| Lecture d'un bilan réel complet et d'un dossier incomplet | Le Pilote distingue déclaration, preuve, écart et absence | Harness Horizon et protections C3 | Le projet réel n'est pas modifié | La qualification intégrée reste C5 | Morris | RECETTE | GO distinct |
+| Retour contextualisé vers Nora | Le bilan est joint, retirable, et aucun message n'est envoyé seul | Composant produit sur le harness | Pas d'appel Nora LIVE | Aucune analyse nouvelle | Morris | RECETTE | GO distinct |
+
 ## 12. Continuité de projet — preuves différées, 1er décembre 2026
 
 La continuité construite le 1er décembre raccorde le dossier résolu au tour existant, aux acquis et au contrat correctif. La finalisation du même jour conserve la clé de tour, le snapshot sélectionné, les lecteurs du dossier et la distinction entre fait, déclaration, écart, preuve insuffisante et recommandation. Elle ne qualifie pas la pertinence d'une conversation Nora LIVE ni l'utilité métier d'une capitalisation sur un projet réel. Aucun verdict de ce cahier n'est modifié.

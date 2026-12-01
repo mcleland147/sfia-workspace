@@ -39,6 +39,11 @@ import {
   reconstituteConfirmedD4Effects,
   selectRelevantKnowledgeContext,
 } from "@/domains/knowledge/service";
+import {
+  redactRestrictedText,
+  scrubRestrictedValue,
+  withheldDerivedStatements,
+} from "@/domains/knowledge/derived-consultation";
 import { getDocumentRevision, listDocuments } from "@/domains/document/service";
 import {
   admitDocumentCommand,
@@ -495,14 +500,13 @@ export async function listMessages(pilotId: string, preparationId: string) {
     .where(eq(messages.conversationId, ctx.conversation.id))
     .orderBy(asc(messages.ordinal));
   // E07 — project technical mission dumps as métier text (no DB rewrite).
+  const hidden = await withheldDerivedStatements(pilotId, preparationId);
   return rows.map((m) => {
-    if (
-      m.role === "assistant" &&
-      isTechnicalMissionAssistantContent(m.content, m.generationId)
-    ) {
-      return { ...m, content: projectMetierMissionMessage(m.content) };
-    }
-    return m;
+    const projected =
+      m.role === "assistant" && isTechnicalMissionAssistantContent(m.content, m.generationId)
+        ? projectMetierMissionMessage(m.content)
+        : m.content;
+    return { ...m, content: redactRestrictedText(projected, hidden) };
   });
 }
 
@@ -615,20 +619,24 @@ export async function lookupDurableTurnByClientKey(
     fromJsonEffects: fromJsonKnowledgeEffects,
   });
 
-  return {
-    found: true,
-    turnCommandId: row.id,
-    status: row.status,
-    generationId: row.generationId,
-    operationId: row.operationId,
-    userMessageId: row.userMessageId,
-    assistantMessageId: row.assistantMessageId,
-    pilotageEffect: resolved.pilotageEffect,
-    pilotageEffects: resolved.pilotageEffects,
-    knowledgeEffects,
-    idempotentReplay: true,
-    noraMode: "durable-lookup",
-  };
+  const hidden = await withheldDerivedStatements(pilotId, preparationId);
+  return scrubRestrictedValue(
+    {
+      found: true,
+      turnCommandId: row.id,
+      status: row.status,
+      generationId: row.generationId,
+      operationId: row.operationId,
+      userMessageId: row.userMessageId,
+      assistantMessageId: row.assistantMessageId,
+      pilotageEffect: resolved.pilotageEffect,
+      pilotageEffects: resolved.pilotageEffects,
+      knowledgeEffects,
+      idempotentReplay: true as const,
+      noraMode: "durable-lookup" as const,
+    },
+    hidden,
+  );
 }
 
 /**
@@ -1490,6 +1498,7 @@ export async function postUserMessageAndNora(
   });
 
   if (reserved.kind === "replay") {
+    const hiddenDerived = await withheldDerivedStatements(pilotId, preparationId);
     emitObs({
       event_name: "d3.turn.replay",
       component: "d3.conversation",
@@ -1504,15 +1513,18 @@ export async function postUserMessageAndNora(
     if (reserved.resultJson && reserved.status === "COMPLETE") {
       try {
         const parsed = JSON.parse(reserved.resultJson) as TurnResult;
-        return {
-          ...parsed,
-          operationId: reserved.operationId,
-          requestId,
-          idempotentReplay: true,
-          // Preserve factual decision flag from the stored terminal payload.
-          humanDecisionCreated: Boolean(parsed.humanDecisionCreated),
-          reconciled: reserved.reconciled,
-        };
+        return scrubRestrictedValue(
+          {
+            ...parsed,
+            operationId: reserved.operationId,
+            requestId,
+            idempotentReplay: true,
+            // Preserve factual decision flag from the stored terminal payload.
+            humanDecisionCreated: Boolean(parsed.humanDecisionCreated),
+            reconciled: reserved.reconciled,
+          },
+          hiddenDerived,
+        );
       } catch {
         /* fall through */
       }
@@ -1562,7 +1574,30 @@ export async function postUserMessageAndNora(
         resultJson: reserved.resultJson,
         fromJsonEffects: replayKnowledgeEffects,
       });
-      return {
+      return scrubRestrictedValue(
+        {
+          operationId: reserved.operationId,
+          requestId,
+          status: reserved.status,
+          idempotentReplay: true,
+          generationId: reserved.generationId,
+          userMessageId: reserved.userMessageId,
+          assistantMessageId: reserved.assistantMessageId,
+          humanDecisionCreated: resolved.humanDecisionCreated,
+          pilotageEffect: resolved.pilotageEffect,
+          pilotageEffects: resolved.pilotageEffects,
+          reconciled: reserved.reconciled,
+          noraMode: "replay-terminal",
+          capitalisation: reconstituted.capitalisation,
+          capitalisationLimit: reconstituted.capitalisationLimit,
+          documentSave: reconstituted.documentSave,
+          knowledgeEffects,
+        },
+        hiddenDerived,
+      );
+    }
+    return scrubRestrictedValue(
+      {
         operationId: reserved.operationId,
         requestId,
         status: reserved.status,
@@ -1570,30 +1605,13 @@ export async function postUserMessageAndNora(
         generationId: reserved.generationId,
         userMessageId: reserved.userMessageId,
         assistantMessageId: reserved.assistantMessageId,
-        humanDecisionCreated: resolved.humanDecisionCreated,
-        pilotageEffect: resolved.pilotageEffect,
-        pilotageEffects: resolved.pilotageEffects,
+        humanDecisionCreated: false,
+        pilotageEffect: null,
         reconciled: reserved.reconciled,
-        noraMode: "replay-terminal",
-        capitalisation: reconstituted.capitalisation,
-        capitalisationLimit: reconstituted.capitalisationLimit,
-        documentSave: reconstituted.documentSave,
-        knowledgeEffects,
-      };
-    }
-    return {
-      operationId: reserved.operationId,
-      requestId,
-      status: reserved.status,
-      idempotentReplay: true,
-      generationId: reserved.generationId,
-      userMessageId: reserved.userMessageId,
-      assistantMessageId: reserved.assistantMessageId,
-      humanDecisionCreated: false,
-      pilotageEffect: null,
-      reconciled: reserved.reconciled,
-      noraMode: reserved.status === "COMPLETE" ? "deterministic-fixture" : "replay-terminal",
-    };
+        noraMode: reserved.status === "COMPLETE" ? "deterministic-fixture" : "replay-terminal",
+      },
+      hiddenDerived,
+    );
   }
 
   emitObs({
@@ -1627,6 +1645,16 @@ export async function postUserMessageAndNora(
       observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
       observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
     });
+    if (continuityMutationHook.beforeRead) {
+      await continuityMutationHook.beforeRead();
+      continuity = await resolveRealizationContinuityContext({
+        pilotId,
+        projectId: ctx.project.id,
+        attemptId: hintedAttempt,
+        observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
+        observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
+      });
+    }
   }
   const readerLines =
     continuity?.status === "authorized" && ctx.project?.id
@@ -1634,6 +1662,7 @@ export async function postUserMessageAndNora(
           pilotId,
           projectId: ctx.project.id,
           attemptId: continuity.attemptId,
+          snapshotRef: continuity.snapshotRef,
         })
       : [];
   const contextSnippets = [
@@ -1821,6 +1850,7 @@ export async function postUserMessageAndNora(
             operationId: reserved.operationId,
             projectId: ctx.project?.id,
             attemptId: continuity?.status === "authorized" ? continuity.attemptId : undefined,
+            snapshotRef: continuity?.status === "authorized" ? continuity.snapshotRef : undefined,
             activityContext: {
               conversationId: reserved.conversationId,
               turnCommandId: reserved.commandId,

@@ -23,6 +23,8 @@ export type D8Rubric = {
   title: string;
   content: string;
   coverage: "COMPLETE" | "PARTIAL" | "MISSING" | "UNKNOWN";
+  /** Owner evaluations. The presentation line never becomes a fact. */
+  evaluations?: CriterionEvaluation[];
 };
 
 export type CriterionEvaluationStatus =
@@ -328,6 +330,7 @@ export function qualifyCursorRealization(
         ),
       ].join("\n"),
       coverage: testsPass && allCriteriaSatisfied ? "COMPLETE" : testsCaptured > 0 ? "PARTIAL" : "MISSING",
+      evaluations: criterionEvals,
     },
     {
       key: "ecarts",

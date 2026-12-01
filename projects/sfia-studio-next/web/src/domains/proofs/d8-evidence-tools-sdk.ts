@@ -18,6 +18,7 @@ export type D8ToolBuildScope = {
   projectId: string;
   attemptId: string;
   budget: { remainingCalls: number; remainingChars: number };
+  snapshotRef?: string | null;
   /** C13 — shared tool-source journal for per-piece provenance. */
   sourceJournal?: D8EvidenceScope["sourceJournal"];
 };
@@ -30,6 +31,7 @@ export async function buildNoraD8EvidenceTools(scope: D8ToolBuildScope) {
     projectId: scope.projectId,
     attemptId: scope.attemptId,
     budget: scope.budget,
+    snapshotRef: scope.snapshotRef,
     sourceJournal: scope.sourceJournal,
   };
 

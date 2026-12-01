@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
+
 /**
- * ML5 — Bilan D8 (frames 12.08 / 12.11 / 12.12 / 12.13).
- * Composition Figma: 3 états distincts + onglets répartis + cartes thématiques.
- * Verdict D8 ≠ avis Nora ≠ décision D6.
+ * ML5 — Bilan (frames 12.08 / 12.08b / 12.11 / 12.12 / 12.13).
+ * Quatre onglets. Les critères et l'historique sont une variante de la synthèse.
+ * Verdict Studio ≠ avis Nora ≠ décision du Pilote.
  */
 
 import type { D8Rubric } from "@/domains/proofs/cursor-qualify";
@@ -94,6 +96,78 @@ function ProofCard(props: {
   );
 }
 
+const EVALUATION_LABEL: Record<string, string> = {
+  satisfied: "Satisfait",
+  not_satisfied: "Non satisfait",
+  accessible: "Accessible, non vérifié",
+  declared: "Déclaré",
+  observed: "Observé",
+  verified: "Vérifié",
+  evaluated: "Évalué",
+  partial: "Partiel",
+  unknown: "Non établi",
+};
+
+function CriteriaAndHistory(props: {
+  evaluations: NonNullable<D8Rubric["evaluations"]>;
+  history: Array<{ at?: string | null; verdict?: string | null; requalifyReason?: string | null }>;
+}) {
+  return (
+    <div data-testid="bilan-criteria-history">
+      <h3 className="fig-proof-card-rubrique">CRITÈRES DU CONTRAT</h3>
+      <div className="fig-bilan-table">
+        <div className="fig-bilan-table-head">
+          <span>Critère</span>
+          <span>Évaluation</span>
+          <span>Pièce</span>
+          <span>Justification</span>
+        </div>
+        {props.evaluations.length ? (
+          props.evaluations.map((item) => (
+            <div key={item.criterion} className="fig-bilan-table-row">
+              <span title={item.criterion}>{item.criterion}</span>
+              <span>{EVALUATION_LABEL[item.status] ?? item.status}</span>
+              <span title={item.evidenceRefs.join(", ") || "aucune"}>
+                {item.evidenceRefs.join(", ") || "aucune pièce vérifiée"}
+              </span>
+              <span>{item.note || "non établie"}</span>
+            </div>
+          ))
+        ) : (
+          <div className="fig-bilan-table-row is-empty">
+            <span>Aucun critère structuré</span>
+            <span>non établi</span>
+            <span>—</span>
+            <span>La ligne de présentation n&apos;est pas une preuve.</span>
+          </div>
+        )}
+      </div>
+      <h3 className="fig-proof-card-rubrique" style={{ marginTop: 16 }}>
+        HISTORIQUE DU RÉSULTAT
+      </h3>
+      <div className="fig-bilan-table">
+        {props.history.length ? (
+          props.history.map((entry, index) => (
+            <div key={`${entry.at ?? "historique"}-${index}`} className="fig-bilan-table-row">
+              <span>{entry.at ?? "date non établie"}</span>
+              <span>{entry.verdict ?? "verdict non établi"}</span>
+              <span>{entry.requalifyReason ?? "requalification"}</span>
+              <span>snapshot précédent conservé</span>
+            </div>
+          ))
+        ) : (
+          <div className="fig-bilan-table-row is-empty">
+            <span>Aucun historique de requalification</span>
+            <span>—</span>
+            <span>—</span>
+            <span>le résultat courant reste le seul enregistré</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function rubricText(
   byKey: Map<string, D8Rubric>,
   key: D8Rubric["key"],
@@ -150,7 +224,21 @@ export function RealizationBilan(props: {
   activeTab: BilanTab;
   onTabChange: (tab: BilanTab) => void;
   onDiscussWithNora?: () => void;
+  history?: Array<{ at?: string | null; verdict?: string | null; requalifyReason?: string | null }>;
+  initialSynthesisVariant?: "bilan" | "criteres";
+  identity?: {
+    interventionLabel?: string | null;
+    contractKey?: string | null;
+    contractVersion?: number | null;
+    contractTitle?: string | null;
+    attemptOrdinal?: string | null;
+  };
+  onOpenContract?: () => void;
+  onOpenFollowup?: () => void;
 }) {
+  const [synthesisVariant, setSynthesisVariant] = useState<"bilan" | "criteres">(
+    props.initialSynthesisVariant ?? "bilan",
+  );
   const byKey = new Map(props.rubrics.map((r) => [r.key, r]));
   const d = props.dossier;
   const verdictTone =
@@ -160,19 +248,22 @@ export function RealizationBilan(props: {
         ? "warn"
         : "warn";
 
-  const cursorLabel = d?.terminalStatus
-    ? `${d.terminalStatus} · déclaré`
-    : byKey.get("realise")?.coverage === "COMPLETE"
-      ? "Terminé · déclaré"
-      : "Résultat déclaré";
+  const cursorLabel =
+    d?.terminalStatus === "finished" || d?.terminalStatus === "completed"
+      ? "Terminée · retour Cursor"
+      : d?.terminalStatus
+        ? d.terminalStatus
+        : byKey.get("realise")?.coverage === "COMPLETE"
+          ? "Terminée · retour Cursor"
+          : "Résultat non établi";
   const d8Label =
     props.verdict === "PASS"
-      ? "Conformité démontrée"
+      ? "Qualification établie"
       : props.verdict === "PARTIAL"
-        ? "Preuves incomplètes"
+        ? "Qualification partielle"
         : props.verdict === "Qualification en attente"
-      ? "Qualification en attente"
-      : props.verdict || "UNKNOWN";
+          ? "Qualification en attente"
+          : props.verdict || "Non établie";
   const analysis = props.analysis;
   const noraLabel = analysis
     ? analysis.provenance === "STUDIO_SYNTHESIS"
@@ -181,7 +272,11 @@ export function RealizationBilan(props: {
         ? "Analyse incomplète"
         : analysis.provenance === "UNAVAILABLE"
           ? "Non produite"
-          : `${OPINION_LABEL[analysis.opinion]}${analysis.provenance === "NORA_SUBSTITUTE" ? " · substitution" : " · consultatif"}`
+          : analysis.opinion === "reserved"
+        ? "Disponible · avec réserves"
+        : analysis.opinion === "favorable"
+          ? "Avis favorable"
+          : `${OPINION_LABEL[analysis.opinion]}${analysis.provenance === "NORA_SUBSTITUTE" ? " · substitution" : ""}`
     : props.noraAnalysisKind === "DETERMINISTIC_SYNTHESIS"
       ? "Synthèse Studio"
       : props.noraAnalysisKind === "NORA_SUBSTITUTE"
@@ -207,16 +302,22 @@ export function RealizationBilan(props: {
     >
       <header className="fig-bilan-head">
         <p className="fig-cv-kicker">
-          BILAN {props.attemptId.slice(0, 14).toUpperCase()}
-          {d?.contractId ? `  /  ${(d.contractId || "").slice(0, 14).toUpperCase()}` : ""}
-          {d?.dossierVersion != null ? `  /  DOSSIER V${d.dossierVersion}` : ""}
+          {[
+            props.identity?.interventionLabel,
+            props.identity?.contractKey
+              ? `${props.identity.contractKey}${props.identity.contractVersion != null ? ` V${props.identity.contractVersion}` : ""}`
+              : null,
+            `TENTATIVE ${props.identity?.attemptOrdinal ?? "1"}`,
+            d?.dossierVersion != null ? `BILAN V${d.dossierVersion}` : null,
+          ]
+            .filter(Boolean)
+            .join("  /  ")}
         </p>
         <h2 className="fig-bilan-title">
-          Bilan global : prévu, réalisé, preuves et impact
+          {props.identity?.contractTitle || "Bilan de la réalisation"}
         </h2>
-        <p className="fig-cv-meta" data-testid="bilan-attempt-id">
+        <p className="sr-only" data-testid="bilan-attempt-id">
           Tentative {props.attemptId}
-          {d?.handoffStatus ? ` · handoff ${d.handoffStatus}` : ""}
         </p>
       </header>
 
@@ -225,14 +326,14 @@ export function RealizationBilan(props: {
           className="fig-bilan-appreciation"
           data-testid="bilan-appreciation-cursor"
         >
-          <p className="fig-bilan-appreciation-label">CURSOR</p>
+          <p className="fig-bilan-appreciation-label">EXÉCUTION</p>
           <p className={`fig-bilan-appreciation-status is-ok`}>{cursorLabel}</p>
         </article>
         <article
           className="fig-bilan-appreciation"
           data-testid="bilan-appreciation-d8"
         >
-          <p className="fig-bilan-appreciation-label">CONTRÔLE D8 / D9</p>
+          <p className="fig-bilan-appreciation-label">CONFORMITÉ</p>
           <p className={`fig-bilan-appreciation-status is-${verdictTone}`}>
             {d8Label}
           </p>
@@ -241,7 +342,7 @@ export function RealizationBilan(props: {
           className="fig-bilan-appreciation"
           data-testid="bilan-appreciation-nora"
         >
-          <p className="fig-bilan-appreciation-label">ANALYSE FINALE</p>
+          <p className="fig-bilan-appreciation-label">ANALYSE NORA</p>
           <p className={`fig-bilan-appreciation-status is-warn`}>{noraLabel}</p>
         </article>
       </div>
@@ -265,11 +366,18 @@ export function RealizationBilan(props: {
       </nav>
 
       {props.activeTab === "synthese" ? (
-        <div data-testid="bilan-structured" data-tab="synthese">
+        <div data-testid="bilan-structured" data-tab="synthese" data-variant={synthesisVariant}>
+          {synthesisVariant === "criteres" ? (
+            <CriteriaAndHistory
+              evaluations={byKey.get("evaluation")?.evaluations ?? []}
+              history={props.history ?? []}
+            />
+          ) : null}
+          {synthesisVariant === "bilan" ? (
           <div className="fig-proof-grid" data-testid="bilan-structured-synthese">
             <ProofCard
               testId="bilan-rubric-prevu"
-              rubrique="PRÉVU ET RÉALISÉ"
+              rubrique="OBJECTIF ET TRAVAUX RÉALISÉS"
               facts={[
                 analysis?.objective || rubricText(byKey, "prevu", "Attendu : non renseigné"),
                 analysis?.works.length
@@ -290,41 +398,41 @@ export function RealizationBilan(props: {
                   "evaluation",
                   "Évaluation : couverture non démontrée",
                 ),
-                "PASS de commande ≠ conformité du contrat",
+                "Une déclaration de test n'est pas une preuve capturée.",
               ]}
             />
             <ProofCard
               testId="bilan-rubric-sources"
-              rubrique="GIT ET CONTINUITÉ"
+              rubrique="CRITÈRES ET ÉCARTS"
               facts={[
-                `Branche / base : ${d?.git?.branch ?? "N/A"} / ${d?.git?.baseRef ?? "N/A"}`,
-                `SHA de travail : ${d?.workSha ?? d?.git?.tipSha ?? "non établi"}`,
-                `Handoff : ${d?.handoffSha ?? d?.restitutions?.handoff?.commitSha ?? "non établi"}`,
-                `SHA distant vérifié : ${d?.git?.remoteSha ?? "non constaté"}`,
-                "Aucun PR, merge ni promotion induits",
+                analysis?.gaps.length
+                  ? `${analysis.gaps.length} écart${analysis.gaps.length > 1 ? "s" : ""} structuré${analysis.gaps.length > 1 ? "s" : ""}`
+                  : "Aucun écart structuré",
+                analysis?.gaps[0]?.finding || rubricText(byKey, "ecarts", "Constat : non établi"),
+                analysis?.gaps[0]?.impact || "Impact : non établi",
+                "Le détail est dans l'onglet Écarts.",
               ]}
             />
             <ProofCard
               testId="bilan-rubric-resume"
-              rubrique="RAPPORT, MANIFESTE ET CAPTURES"
+              rubrique="RESTITUTIONS DISPONIBLES"
               facts={[
-                rubricText(byKey, "resume", "Résumé : MISSING"),
-                `Handoff : ${d?.handoffId ?? "MISSING"} (${d?.handoffStatus ?? "MISSING"})`,
-                `Intégrité : ${d?.integrityHash ?? "information non établie"}`,
-                analysis?.appreciation || "Appréciation : non établie",
+                `Rapport Cursor : ${d?.restitutions?.sdk?.availability ?? "non établi"}`,
+                `Review Handoff : ${d?.restitutions?.handoff?.availability ?? d?.handoffStatus ?? "non établi"}`,
+                `Productions Git : ${d?.restitutions?.productions?.availability ?? "non établie"}`,
+                d?.restitutions?.sdk?.fingerprint
+                  ? `Empreinte : ${d.restitutions.sdk.fingerprint}`
+                  : "Empreinte : non établie",
               ]}
             />
           </div>
+          ) : null}
           <section className="fig-bilan-nora-band" data-testid="bilan-nora-analysis">
             <p className="fig-bilan-nora-kicker">
-              AVIS DE NORA&nbsp;&nbsp;/&nbsp;&nbsp;
-              {props.noraAnalysisKind === "NORA_COGNITIVE"
-                ? "CONSULTATIF"
-                : props.noraAnalysisKind === "DETERMINISTIC_SYNTHESIS"
-                  ? "SYNTHÈSE DÉTERMINISTE (≠ NORA LIVE)"
-                  : "ABSENT"}
+              ANALYSE ET RECOMMANDATION NORA
             </p>
             <p className="fig-bilan-nora-body">{noraBody}</p>
+            <div className="fig-bilan-nora-actions">
             {props.onDiscussWithNora ? (
               <button
                 type="button"
@@ -335,7 +443,29 @@ export function RealizationBilan(props: {
                 En discuter avec Nora →
               </button>
             ) : null}
+            <button
+              type="button"
+              className="fig-cv-link"
+              data-testid="bilan-variant-criteres"
+              onClick={() =>
+                setSynthesisVariant((current) => (current === "criteres" ? "bilan" : "criteres"))
+              }
+            >
+              {synthesisVariant === "criteres" ? "Retour au bilan" : "Critères et historique"}
+            </button>
+            {props.onOpenContract ? (
+              <button type="button" className="fig-cv-link" data-testid="bilan-open-contract" onClick={props.onOpenContract}>
+                Voir le contrat
+              </button>
+            ) : null}
+            {props.onOpenFollowup ? (
+              <button type="button" className="fig-cv-link" data-testid="bilan-open-followup" onClick={props.onOpenFollowup}>
+                Suivre la réalisation
+              </button>
+            ) : null}
+            </div>
           </section>
+          {synthesisVariant === "bilan" ? (
           <div className="fig-proof-grid">
             <ProofCard
               testId="bilan-rubric-impact"
@@ -348,9 +478,9 @@ export function RealizationBilan(props: {
             />
             <ProofCard
               testId="bilan-rubric-verdict"
-              rubrique="VERDICT D8 ET SUITE"
+              rubrique="CONCLUSION ET SUITE"
               facts={[
-                rubricText(byKey, "verdict", `Verdict : ${props.verdict || "UNKNOWN"}`),
+                rubricText(byKey, "verdict", d8Label),
                 ...(analysis?.recommendations.length
                   ? analysis.recommendations
                   : [
@@ -363,6 +493,7 @@ export function RealizationBilan(props: {
               ]}
             />
           </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -477,7 +608,7 @@ export function RealizationBilan(props: {
               ) : null}
             </div>
             <p className="fig-cv-meta" data-testid="bilan-rubric-evaluation">
-              {rubricText(byKey, "evaluation", "Évaluation D8 : non étayée.")}
+              {rubricText(byKey, "evaluation", "Évaluation : non étayée.")}
             </p>
           </section>
         </div>

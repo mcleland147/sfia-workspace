@@ -42,6 +42,8 @@ export type D8EvidenceScope = {
   projectId: string;
   attemptId: string;
   budget: { remainingCalls: number; remainingChars: number };
+  /** Selected qualification snapshot. A later snapshot cannot replace it. */
+  snapshotRef?: string | null;
   /** C13 — per-tool provenance journal (not mere toolCallsObserved). */
   sourceJournal?: ToolSourceJournal | null;
 };
@@ -98,6 +100,54 @@ function charge(scope: D8EvidenceScope, payload: unknown): void {
 function trimText(text: string, max = MAX_TEXT_CHARS): { text: string; coverage: D8ReadCoverage } {
   if (text.length <= max) return { text, coverage: "CONSULTED" };
   return { text: text.slice(0, max), coverage: "PARTIAL" };
+}
+
+function recordedSnapshot(limitsJson: string | null): string {
+  try {
+    const limits = JSON.parse(limitsJson || "[]") as unknown[];
+    const found = Array.isArray(limits)
+      ? limits.find((item) => typeof item === "string" && item.startsWith("STUDIO_SNAPSHOT:"))
+      : null;
+    return typeof found === "string" ? found.slice("STUDIO_SNAPSHOT:".length) : "";
+  } catch {
+    return "";
+  }
+}
+
+/** The selected snapshot is the only readable one. A newer row is not a substitute. */
+async function refuseDivergentSnapshot(
+  scope: D8EvidenceScope,
+  tool: string,
+): Promise<{ coverage: "DENIED"; reason: "SNAPSHOT_DIVERGED"; content: null } | null> {
+  const selected = scope.snapshotRef?.trim() ?? "";
+  if (!selected) return null;
+  const row = (
+    await db
+      .select({ limitsJson: realizationQualifications.limitsJson })
+      .from(realizationQualifications)
+      .where(
+        and(
+          eq(realizationQualifications.attemptId, scope.attemptId),
+          eq(realizationQualifications.projectId, scope.projectId),
+          eq(realizationQualifications.pilotId, scope.pilotId),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (recordedSnapshot(row?.limitsJson ?? null) === selected) return null;
+  const out = {
+    coverage: "DENIED" as const,
+    reason: "SNAPSHOT_DIVERGED" as const,
+    content: null,
+  };
+  journalD8(scope, {
+    tool,
+    ref: scope.attemptId,
+    coverage: "DENIED",
+    notes: "selected snapshot refused",
+  });
+  charge(scope, out);
+  return out;
 }
 
 async function loadAttempt(scope: D8EvidenceScope) {
@@ -223,6 +273,8 @@ export async function readRealizationHandoffReport(scope: D8EvidenceScope) {
     };
   }
   scope.budget.remainingCalls -= 1;
+  const handoffSnapshot = await refuseDivergentSnapshot(scope, "read_realization_handoff_report");
+  if (handoffSnapshot) return handoffSnapshot;
   const attempt = await loadAttempt(scope);
   if (!attempt) {
     const out = {
@@ -325,6 +377,8 @@ export async function readAttemptWorkspaceFile(
     };
   }
   scope.budget.remainingCalls -= 1;
+  const workspaceSnapshot = await refuseDivergentSnapshot(scope, "read_attempt_workspace_file");
+  if (workspaceSnapshot) return workspaceSnapshot;
   const attempt = await loadAttempt(scope);
   if (!attempt) {
     const out = {
@@ -642,6 +696,8 @@ export async function readSdkOriginalReport(scope: D8EvidenceScope) {
     return { coverage: "DENIED" as const, reason: "D8_TOOL_BUDGET_EXHAUSTED", content: null };
   }
   scope.budget.remainingCalls -= 1;
+  const sdkSnapshot = await refuseDivergentSnapshot(scope, "read_sdk_original_report");
+  if (sdkSnapshot) return sdkSnapshot;
   const attempt = await loadAttempt(scope);
   if (!attempt) {
     const out = { coverage: "DENIED" as const, reason: "ATTEMPT_NOT_IN_SCOPE", content: null };
@@ -742,6 +798,8 @@ export async function readHeldProduction(scope: D8EvidenceScope, path: string) {
     return { coverage: "DENIED" as const, reason: "D8_TOOL_BUDGET_EXHAUSTED", content: null };
   }
   scope.budget.remainingCalls -= 1;
+  const productionSnapshot = await refuseDivergentSnapshot(scope, "read_held_production");
+  if (productionSnapshot) return productionSnapshot;
   const attempt = await loadAttempt(scope);
   if (!attempt) {
     const out = { coverage: "DENIED" as const, reason: "ATTEMPT_NOT_IN_SCOPE", content: null };
@@ -967,6 +1025,8 @@ export async function readAuthorizedContract(scope: D8EvidenceScope) {
     return { coverage: "DENIED" as const, reason: "D8_TOOL_BUDGET_EXHAUSTED", content: null };
   }
   scope.budget.remainingCalls -= 1;
+  const contractSnapshot = await refuseDivergentSnapshot(scope, "read_authorized_contract");
+  if (contractSnapshot) return contractSnapshot;
   const attempt = await loadAttempt(scope);
   if (!attempt) {
     const out = { coverage: "DENIED" as const, reason: "ATTEMPT_NOT_IN_SCOPE", content: null };
@@ -1058,6 +1118,8 @@ export async function readStudioQualification(scope: D8EvidenceScope) {
     return { coverage: "DENIED" as const, reason: "D8_TOOL_BUDGET_EXHAUSTED", content: null };
   }
   scope.budget.remainingCalls -= 1;
+  const qualificationSnapshot = await refuseDivergentSnapshot(scope, "read_studio_qualification");
+  if (qualificationSnapshot) return qualificationSnapshot;
   const access = await resolveStudioRestitutionAccess(scope);
   if (!access.contentAuthorized) {
     const out = { coverage: "DENIED" as const, reason: access.reason, content: null };

@@ -22,8 +22,14 @@ import {
   technicalContracts,
 } from "@/db/schema";
 import { POST as postMessage } from "@/app/api/preparations/[preparationId]/messages/route";
+import { GET as getKnowledge } from "@/app/api/preparations/[preparationId]/knowledge/route";
 import { GET as getTurnByKey } from "@/app/api/preparations/[preparationId]/turns/by-key/[clientTurnKey]/route";
+import { listMessages } from "@/domains/conversation/service";
 import { requireStudioSession } from "@/domains/identity/session";
+import { capitalizeAcquis, selectRelevantKnowledgeContext } from "@/domains/knowledge/service";
+import { listProjectKnowledge } from "@/domains/knowledge/journal";
+import { qualifyCursorRealization } from "@/domains/proofs/cursor-qualify";
+import { readAuthorizedContract } from "@/domains/proofs/d8-evidence-read";
 import { SIM_PROMPTS } from "@/domains/conversation/provider-simulated-qualification";
 import {
   continuityConductorObservation,
@@ -234,6 +240,7 @@ describe("C3 finalisation on the product path", () => {
 
   afterEach(() => {
     continuityMutationHook.beforeEffect = null;
+    continuityMutationHook.beforeRead = null;
     continuityConductorObservation.lines = null;
   });
 
@@ -637,7 +644,24 @@ describe("C3 finalisation on the product path", () => {
       version: origin.version,
       fingerprint: origin.fingerprint,
       rubricsJson: JSON.stringify([
-        { key: "evaluation", content: "satisfied: le critère de reprise est atteint\nnot_satisfied: le périmètre annoncé n'est pas tenu" },
+        {
+          key: "evaluation",
+          content: "satisfied: le critère de reprise est atteint\nnot_satisfied: le périmètre annoncé n'est pas tenu",
+          evaluations: [
+            {
+              criterion: "le critère de reprise est atteint",
+              status: "satisfied",
+              evidenceRefs: ["proof:reprise"],
+              note: "Preuve indépendante vérifiée",
+            },
+            {
+              criterion: "le périmètre annoncé n'est pas tenu",
+              status: "not_satisfied",
+              evidenceRefs: ["proof:perimetre"],
+              note: "Preuve indépendante contraire",
+            },
+          ],
+        },
       ]),
     });
     const reading = analysisFor({
@@ -661,10 +685,13 @@ describe("C3 finalisation on the product path", () => {
     const knowledge = await db.select().from(knowledgeAcquis).where(eq(knowledgeAcquis.preparationId, seeded.preparationId));
     const fact = knowledge.find((row) => row.kind === "FACT" && row.statement.includes("critère de reprise"));
     expect(fact?.statement).toContain(attempt.attemptId);
+    expect(fact?.statement).toContain("proof:reprise");
     expect(fact?.provenanceJson ?? "").toContain(attempt.qualificationId);
     expect(fact?.provenanceJson ?? "").toContain("snap-origin");
     expect(knowledge.some((row) => row.kind === "HYPOTHESIS" && row.statement.includes("Déclaration non vérifiée"))).toBe(true);
     expect(knowledge.some((row) => row.kind === "FACT" && row.statement.includes("Écart établi"))).toBe(true);
+    expect(knowledge.some((row) => row.kind === "FACT" && row.statement.includes("Écart observé"))).toBe(false);
+    expect(knowledge.some((row) => row.kind === "HYPOTHESIS" && row.statement.includes("Écart observé"))).toBe(true);
     expect(knowledge.some((row) => row.kind === "LIMIT" && row.statement.includes("Preuve insuffisante"))).toBe(true);
     expect(knowledge.some((row) => row.kind === "RECOMMENDATION")).toBe(true);
     expect(knowledge.some((row) => row.kind === "FACT" && row.statement.includes("affirme une couverture"))).toBe(false);
@@ -720,5 +747,195 @@ describe("C3 finalisation on the product path", () => {
       await db.select().from(technicalContracts).where(eq(technicalContracts.id, origin.contractId)).limit(1)
     )[0];
     expect(originAfter?.fingerprint).toBe(origin.fingerprint);
+  }, 90_000);
+
+  it("T5 keeps the full criterion and exact refs, then hides them after revocation", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("c3-t5");
+    const criterion =
+      "le critère de reprise intégral reste lisible au-delà de soixante caractères pour prouver l'absence de troncature";
+    const consulted = "une référence seulement consultée ne corrobore pas cet écart de critère";
+    const origin = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: contractBody("Instruction propre à la qualification réelle"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const qualified = qualifyCursorRealization({
+      contractFingerprint: origin.fingerprint,
+      acceptanceCriteria: [criterion, consulted],
+      handoffStatus: "RECEIVED",
+      reportMarkdown: "Rapport qui ne reprend pas les critères.",
+      manifest: { filesCreated: ["src/reprise.ts"], testsDeclared: ["reprise"], testsCaptured: ["reprise"] },
+      criterionEvidence: {
+        [criterion]: { refs: ["proof:capture-exacte"], verified: true },
+        [consulted]: { refs: ["proof:consulted-only"], verified: false },
+      },
+    });
+    const evaluation = qualified.rubrics.find((rubric) => rubric.key === "evaluation");
+    expect(evaluation?.evaluations?.find((item) => item.criterion === criterion)?.evidenceRefs).toEqual([
+      "proof:capture-exacte",
+    ]);
+    expect(evaluation?.content ?? "").not.toContain("absence de troncature");
+    const attempt = await executed({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: origin.contractId,
+      contractKey: origin.contractKey,
+      version: origin.version,
+      fingerprint: origin.fingerprint,
+      rubricsJson: JSON.stringify(qualified.rubrics),
+    });
+    const reading = analysisFor({
+      attemptId: attempt.attemptId,
+      qualificationId: attempt.qualificationId,
+      fingerprint: origin.fingerprint,
+    });
+    await db
+      .update(realizationQualifications)
+      .set({ limitsJson: JSON.stringify(["STUDIO_SNAPSHOT:snap-origin", analysisStorageLine(reading)]) })
+      .where(eq(realizationQualifications.id, attempt.qualificationId));
+    await capitalizeAcquis(seeded.pilotId, seeded.preparationId, {
+      statement: "Connaissance indépendante du pilote, hors dossier.",
+      kind: "HYPOTHESIS",
+      provenance: { sourceKind: "pilot", sourceId: seeded.pilotId, epistemic: "hypothesized" },
+    });
+    const sent = await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key: `t5-${attempt.attemptId}`,
+      attemptId: attempt.attemptId,
+      snapshot: "snap-origin",
+      qualificationId: attempt.qualificationId,
+    });
+    expect(sent.status).toBe(200);
+    const stored = await db
+      .select()
+      .from(knowledgeAcquis)
+      .where(eq(knowledgeAcquis.preparationId, seeded.preparationId));
+    const fact = stored.find((row) => row.kind === "FACT" && row.statement.includes(criterion));
+    expect(fact?.statement).toContain("proof:capture-exacte");
+    expect(fact?.statement).toContain("absence de troncature");
+    expect(stored.some((row) => row.kind === "FACT" && row.statement.includes(consulted))).toBe(false);
+    expect(stored.some((row) => row.kind === "FACT" && row.statement.includes("proof:consulted-only"))).toBe(false);
+    expect(stored.some((row) => row.kind === "FACT" && row.statement.includes("Écart observé"))).toBe(false);
+
+    await db.delete(realizationHandoffs).where(eq(realizationHandoffs.attemptId, attempt.attemptId));
+    vi.mocked(requireStudioSession).mockResolvedValue({
+      pilotId: seeded.pilotId,
+      sessionId: "c3-final",
+      authMode: "dev",
+    } as never);
+    const listed = await getKnowledge(new Request("http://127.0.0.1/knowledge"), {
+      params: Promise.resolve({ preparationId: seeded.preparationId }),
+    });
+    const listedBody = await listed.json();
+    expect(JSON.stringify(listedBody)).not.toContain(criterion);
+    expect(JSON.stringify(listedBody)).not.toContain("proof:capture-exacte");
+    expect(JSON.stringify(listedBody)).toContain("Connaissance indépendante du pilote");
+    const context = await selectRelevantKnowledgeContext(
+      seeded.pilotId,
+      seeded.preparationId,
+      "que retenir de cette réalisation",
+      { projectId: seeded.projectId },
+    );
+    expect(context.snippets.join("\n")).not.toContain(criterion);
+    const journal = await listProjectKnowledge(seeded.pilotId, seeded.projectId);
+    expect(JSON.stringify(journal.acquis)).not.toContain(criterion);
+    const replay = await lookup(seeded.pilotId, seeded.preparationId, `t5-${attempt.attemptId}`);
+    expect(JSON.stringify(await replay.json())).not.toContain(criterion);
+    const messages = await listMessages(seeded.pilotId, seeded.preparationId);
+    expect(messages.map((message) => message.content).join("\n")).not.toContain(criterion);
+    const stillStored = await db
+      .select()
+      .from(knowledgeAcquis)
+      .where(eq(knowledgeAcquis.preparationId, seeded.preparationId));
+    expect(stillStored.some((row) => row.statement.includes(criterion))).toBe(true);
+  }, 90_000);
+
+  it("T6 refuses a superseded snapshot during the read and does not mix the two dossiers", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("c3-t6");
+    const origin = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: contractBody("INSTRUCTION_V1_SECRETE"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const attempt = await executed({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: origin.contractId,
+      contractKey: origin.contractKey,
+      version: origin.version,
+      fingerprint: origin.fingerprint,
+      rubricsJson: JSON.stringify([
+        {
+          key: "evaluation",
+          content: "satisfied: critère de la version un",
+          evaluations: [
+            {
+              criterion: "critère de la version un qui ne doit pas être capitalisé après divergence",
+              status: "satisfied",
+              evidenceRefs: ["proof:version-un"],
+              note: "Preuve indépendante vérifiée",
+            },
+          ],
+        },
+      ]),
+    });
+    continuityMutationHook.beforeRead = async () => {
+      await db
+        .update(realizationQualifications)
+        .set({
+          limitsJson: JSON.stringify(["STUDIO_SNAPSHOT:snap-v2"]),
+          rubricsJson: JSON.stringify([
+            {
+              key: "evaluation",
+              evaluations: [
+                {
+                  criterion: "critère de la version deux qui ne doit pas remplacer la sélection",
+                  status: "satisfied",
+                  evidenceRefs: ["proof:version-deux"],
+                  note: "Preuve indépendante vérifiée",
+                },
+              ],
+            },
+          ]),
+        })
+        .where(eq(realizationQualifications.id, attempt.qualificationId));
+    };
+    const sent = await send({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      key: `t6-${attempt.attemptId}`,
+      attemptId: attempt.attemptId,
+      snapshot: "snap-origin",
+      qualificationId: attempt.qualificationId,
+    });
+    expect(sent.status).toBe(200);
+    const lines = continuityConductorObservation.lines?.join("\n") ?? "";
+    expect(lines).not.toContain("INSTRUCTION_V1_SECRETE");
+    expect(lines).not.toContain("version deux");
+    expect(lines).toContain("n'est plus le snapshot courant");
+    const refused = await readAuthorizedContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: attempt.attemptId,
+      snapshotRef: "snap-origin",
+      budget: { remainingCalls: 2, remainingChars: 4_000 },
+    });
+    expect(refused.coverage).toBe("DENIED");
+    expect("reason" in refused ? refused.reason : "").toBe("SNAPSHOT_DIVERGED");
+    expect(refused.content).toBeNull();
+    const after = await db
+      .select()
+      .from(knowledgeAcquis)
+      .where(eq(knowledgeAcquis.preparationId, seeded.preparationId));
+    expect(after.some((row) => row.statement.includes("version un") || row.statement.includes("version deux"))).toBe(false);
   }, 90_000);
 });

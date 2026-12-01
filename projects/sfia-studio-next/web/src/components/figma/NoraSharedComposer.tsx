@@ -180,7 +180,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
       {props.dossierAttachment?.attemptId ? (
         <div className="fig-dossier-attachment" data-testid="dossier-composer-attachment">
           <div className="fig-dossier-attachment-body">
-            <p className="fig-dossier-attachment-label">Dossier D8 joint</p>
+            <p className="fig-dossier-attachment-label">Bilan joint</p>
             <p className="fig-dossier-attachment-meta">
               {props.dossierAttachment.attemptId}
               {props.dossierAttachment.contractVersion != null
@@ -198,7 +198,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
             data-testid="dossier-composer-attachment-remove"
             disabled={composerLocked || props.busy}
             onClick={() => props.onRemoveDossierAttachment?.()}
-            aria-label="Retirer la référence du dossier D8"
+            aria-label="Retirer la référence du bilan"
           >
             Retirer
           </button>

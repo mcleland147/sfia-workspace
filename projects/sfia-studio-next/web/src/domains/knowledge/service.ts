@@ -14,6 +14,7 @@ import {
   assertTurnFenceInTx,
   type TurnOwnershipFence,
 } from "@/domains/conversation/turn-command";
+import { filterAcquisForConsultation } from "@/domains/knowledge/derived-consultation";
 export type Provenance = {
   sourceKind: "message" | "document" | "revision" | "pilot" | "nora";
   sourceId?: string;
@@ -979,6 +980,7 @@ export async function listKnowledge(pilotId: string, preparationId: string) {
       ),
     )
     .orderBy(desc(knowledgeAcquis.createdAt));
+  const visibleAcquis = await filterAcquisForConsultation(pilotId, acquis);
   const openPoints = await db
     .select()
     .from(knowledgeOpenPoints)
@@ -989,7 +991,7 @@ export async function listKnowledge(pilotId: string, preparationId: string) {
       ),
     )
     .orderBy(desc(knowledgeOpenPoints.createdAt));
-  return { subjects, acquis, openPoints };
+  return { subjects, acquis: visibleAcquis, openPoints };
 }
 
 /**

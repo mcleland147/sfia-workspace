@@ -13,6 +13,7 @@ import {
   knowledgeSubjects,
 } from "@/db/schema";
 import { getPreparationContext } from "@/domains/preparation/service";
+import { filterAcquisForConsultation } from "@/domains/knowledge/derived-consultation";
 import { emitObs } from "@/lib/observability";
 
 import type { ToolSourceJournal } from "./tool-source-journal";
@@ -170,19 +171,23 @@ export async function searchProjectResources(scope: D4ToolScope, input: SearchPr
             )
           : undefined,
       );
-      const rows = await db
-        .select({
-          id: knowledgeAcquis.id,
-          kind: knowledgeAcquis.kind,
-          statement: knowledgeAcquis.statement,
-          status: knowledgeAcquis.status,
-          subjectId: knowledgeAcquis.subjectId,
-        })
-        .from(knowledgeAcquis)
-        .where(where)
-        .orderBy(asc(knowledgeAcquis.id))
-        .offset(localOffset)
-        .limit(take);
+      const rows = await filterAcquisForConsultation(
+        scope.pilotId,
+        await db
+          .select({
+            id: knowledgeAcquis.id,
+            kind: knowledgeAcquis.kind,
+            statement: knowledgeAcquis.statement,
+            status: knowledgeAcquis.status,
+            subjectId: knowledgeAcquis.subjectId,
+            provenanceJson: knowledgeAcquis.provenanceJson,
+          })
+          .from(knowledgeAcquis)
+          .where(where)
+          .orderBy(asc(knowledgeAcquis.id))
+          .offset(localOffset)
+          .limit(take),
+      );
       for (const r of rows) {
         page.push({
           type: "acquis",

@@ -20,14 +20,22 @@ import {
 } from "@/domains/proofs/d8-evidence-read";
 import { resolveStudioRestitutionAccess } from "@/domains/proofs/studio-qualification";
 
-export const continuityMutationHook: { beforeEffect: (() => Promise<void>) | null } = {
+export const continuityMutationHook: {
+  beforeEffect: (() => Promise<void>) | null;
+  beforeRead: (() => Promise<void>) | null;
+} = {
   beforeEffect: null,
+  beforeRead: null,
 };
 
 /** Lines actually handed to the conductor for the latest resolved turn. Not a store. */
 export const continuityConductorObservation: { lines: string[] | null } = { lines: null };
 
-export type ContinuityCriterion = { status: "satisfied" | "not_satisfied"; text: string };
+export type ContinuityCriterion = {
+  status: "satisfied" | "not_satisfied";
+  text: string;
+  evidenceRefs: string[];
+};
 export type ContinuityGap = { nature: string; title: string; finding: string; refs: string[] };
 
 export type RealizationContinuityStatus =
@@ -196,6 +204,24 @@ function emptyReading(): {
   return { criteria: [], establishedGaps: [], declarations: [] };
 }
 
+type StoredEvaluation = {
+  criterion?: unknown;
+  status?: unknown;
+  evidenceRefs?: unknown;
+};
+
+function corroboratedCriterion(evaluation: StoredEvaluation): ContinuityCriterion | null {
+  const text = typeof evaluation.criterion === "string" ? evaluation.criterion.trim() : "";
+  const refs = Array.isArray(evaluation.evidenceRefs)
+    ? evaluation.evidenceRefs.filter((ref): ref is string => typeof ref === "string" && ref.trim().length > 0)
+    : [];
+  if (!text || refs.length === 0) return null;
+  if (evaluation.status === "satisfied" || evaluation.status === "not_satisfied") {
+    return { status: evaluation.status, text, evidenceRefs: refs };
+  }
+  return null;
+}
+
 async function structuredReading(
   input: { pilotId: string; projectId: string; attemptId: string },
   analysis: RealizationAnalysis | null,
@@ -214,17 +240,56 @@ async function structuredReading(
       .limit(1)
   )[0];
   const criteria: ContinuityCriterion[] = [];
+  let structured = false;
   try {
-    const rubrics = JSON.parse(row?.rubricsJson || "[]") as Array<{ key?: string; content?: string }>;
+    const rubrics = JSON.parse(row?.rubricsJson || "[]") as Array<{
+      key?: string;
+      evaluations?: StoredEvaluation[];
+    }>;
     const evaluation = rubrics.find((rubric) => rubric.key === "evaluation");
-    for (const line of (evaluation?.content ?? "").split("\n")) {
-      if (line.startsWith("satisfied: ")) criteria.push({ status: "satisfied", text: line.slice("satisfied: ".length) });
-      if (line.startsWith("not_satisfied: ")) {
-        criteria.push({ status: "not_satisfied", text: line.slice("not_satisfied: ".length) });
+    if (Array.isArray(evaluation?.evaluations)) {
+      structured = true;
+      for (const item of evaluation.evaluations) {
+        const criterion = corroboratedCriterion(item);
+        if (criterion) criteria.push(criterion);
       }
     }
   } catch {
-    /* a malformed rubric does not become a fact */
+    structured = false;
+  }
+  if (!structured) {
+    const attempt = (
+      await db
+        .select({ resultJson: effectAttempts.resultJson })
+        .from(effectAttempts)
+        .where(
+          and(
+            eq(effectAttempts.id, input.attemptId),
+            eq(effectAttempts.projectId, input.projectId),
+            eq(effectAttempts.pilotId, input.pilotId),
+          ),
+        )
+        .limit(1)
+    )[0];
+    try {
+      const live = JSON.parse(attempt?.resultJson || "{}") as {
+        studioQualificationObservations?: {
+          criterionEvidence?: Record<string, { refs?: unknown; verified?: unknown; contradicted?: unknown }>;
+        };
+      };
+      const evidence = live.studioQualificationObservations?.criterionEvidence ?? {};
+      for (const [criterion, item] of Object.entries(evidence)) {
+        const refs = Array.isArray(item?.refs) ? item.refs.filter((ref): ref is string => typeof ref === "string") : [];
+        if (refs.length === 0) continue;
+        if (item?.contradicted === true) {
+          criteria.push({ status: "not_satisfied", text: criterion, evidenceRefs: refs });
+        } else if (item?.verified === true) {
+          criteria.push({ status: "satisfied", text: criterion, evidenceRefs: refs });
+        }
+      }
+    } catch {
+      /* retained observations that cannot be read stay observations, not facts */
+    }
   }
   const establishedGaps: ContinuityGap[] = (analysis?.gaps ?? []).map((gap) => ({
     nature: gap.nature,
@@ -239,11 +304,13 @@ export async function authorizedReaderLines(input: {
   pilotId: string;
   projectId: string;
   attemptId: string;
+  snapshotRef?: string | null;
 }): Promise<string[]> {
   const scope = () => ({
     pilotId: input.pilotId,
     projectId: input.projectId,
     attemptId: input.attemptId,
+    snapshotRef: input.snapshotRef ?? null,
     budget: { remainingCalls: 4, remainingChars: 8_000 },
   });
   const [contract, qualification, handoff, sdk] = await Promise.all([
@@ -331,10 +398,11 @@ export function continuityContextSnippets(context: RealizationContinuityContext)
     lines.push("Analyse Nora absente. Poursuivre avec les faits accessibles et signaler cette limite. Ne pas inventer d'avis.");
   }
   for (const criterion of context.criteria) {
+    const proofs = criterion.evidenceRefs.join(", ");
     lines.push(
       criterion.status === "satisfied"
-        ? `Critère satisfait, acquis de cette tentative : ${criterion.text}`
-        : `Critère non satisfait, écart établi : ${criterion.text}`,
+        ? `Critère satisfait, acquis de cette tentative : ${criterion.text} (preuves : ${proofs})`
+        : `Critère non satisfait, écart établi : ${criterion.text} (preuves : ${proofs})`,
     );
   }
   for (const gap of context.establishedGaps) {
@@ -375,15 +443,16 @@ export async function capitalizeResolvedRealization(input: {
     });
   }
   for (const criterion of input.context.criteria) {
+    const proofs = criterion.evidenceRefs.join(", ");
     if (criterion.status === "satisfied") {
       items.push({
-        statement: `Acquis étayé de la tentative ${input.context.attemptId} : ${criterion.text}`,
+        statement: `Acquis étayé de la tentative ${input.context.attemptId} : ${criterion.text} (preuves : ${proofs})`,
         kind: "FACT",
         epistemic: "established",
       });
     } else {
       items.push({
-        statement: `Écart établi de la tentative ${input.context.attemptId} : ${criterion.text}`,
+        statement: `Écart établi de la tentative ${input.context.attemptId} : ${criterion.text} (preuves : ${proofs})`,
         kind: "FACT",
         epistemic: "established",
       });
@@ -391,15 +460,12 @@ export async function capitalizeResolvedRealization(input: {
   }
   for (const gap of input.context.establishedGaps) {
     const insufficient = gap.nature === "insufficient_proof" || gap.nature === "reserve" || gap.nature === "risk";
-    const corroborated = !insufficient && gap.refs.length > 0;
     items.push({
       statement: insufficient
         ? `Preuve insuffisante, non une non-conformité avérée : ${gap.title}`
-        : corroborated
-          ? `Écart établi de la tentative ${input.context.attemptId} : ${gap.title}`
-          : `Écart signalé, non corroboré : ${gap.title}`,
-      kind: insufficient ? "LIMIT" : corroborated ? "FACT" : "HYPOTHESIS",
-      epistemic: insufficient ? "limited" : corroborated ? "established" : "hypothesized",
+        : `Écart signalé, non corroboré : ${gap.title}`,
+      kind: insufficient ? "LIMIT" : "HYPOTHESIS",
+      epistemic: insufficient ? "limited" : "hypothesized",
     });
   }
   for (const declaration of input.context.declarations) {

@@ -1,3 +1,4 @@
+| 2026-12-01 | Convergence résultats et preuves | Sept références v0.19, registre par intervention, critères en variante, retour Nora retirable, rectangles stables à 0 CSS px | Revue Morris de C4 |
 | 2026-12-01 | Finalisation continuité de projet | Identité de tour stable, snapshot sélectionné relu au point d'effet, lecteurs du dossier sur le tour, acquis étayé sans faux fait | Revue Morris avant C4 |
 | 2026-12-01 | Continuité de projet | Résolution serveur du dossier, tour unique, capitalisation distincte, contrat correctif filié, accès relu avant restitution | Revue Morris avant C4 |
 | 2026-12-01 | Analyse de réalisation | Lecture au commit collecté, conducteur commun, sources exactes, continuité sous droit courant, démarrage DEV sans reprise historique | Revue Morris avant C3 |

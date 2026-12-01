@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-12-01-ML5-L3-C4-UX-CONVERGENCE
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — convergence fonctionnelle et UX des résultats
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `ce58bbdf506bc22e16f75829ad30d1cb4e705d57`
+- **commit**: `feat(next): converge realization results and continuity UX`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: les trois protections résiduelles C3 restent en place. Les sept références v0.19 partagent les composants produit. Le registre des bilans est groupé par intervention. La synthèse, les critères, les livrables, Git, les écarts, le retour Nora et le suivi utilisent les mêmes projections.
+- **mesures**: viewport 1680×970, DPR 1, Inter, rail 246, bandeau 1434×70, liste 437×688, dossier 903×688, écart 18. Écart mesuré 0 CSS px sur ces rectangles. Build visuel isolé `.next-e2e` `wcAqBmZ3HRN3o4dQJy0ny`. Le runtime DEV précédent `YYy1MGYLWHtuS_rb5-myr` est conservé jusqu'à la publication.
+- **reserves**: comparaison pixel régionale non globale, données Horizon limitées au harness, qualification métier des dossiers réels, Nora LIVE non appelée, CI non exécutée. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-01-ML5-L3-C3-FINALIZATION
 
 - **date_local**: 2026-12-01 (Europe/Paris)

@@ -75,6 +75,8 @@ export type NoraGenerateInput = {
     projectId?: string;
     /** C12 — when set, D8 evidence read tools are bound to this attempt. */
     attemptId?: string;
+    /** Selected snapshot. Readers refuse a later qualification of the same attempt. */
+    snapshotRef?: string | null;
     /** When set, each recorded tool source emits OBSERVED activity mid-turn (C01). */
     activityContext?: {
       conversationId: string;
@@ -1179,6 +1181,7 @@ async function runLiveWithToolsInner(
         pilotId: input.toolScope.pilotId,
         projectId: input.toolScope.projectId,
         attemptId: input.toolScope.attemptId,
+        snapshotRef: input.toolScope.snapshotRef,
         budget: sharedToolBudget,
         sourceJournal,
       });
@@ -2053,6 +2056,7 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
       pilotId: input.toolScope.pilotId,
       projectId: input.toolScope.projectId,
       attemptId: input.toolScope.attemptId,
+      snapshotRef: input.toolScope.snapshotRef,
       budget: { remainingCalls: 16, remainingChars: 200_000 },
       sourceJournal,
     });
