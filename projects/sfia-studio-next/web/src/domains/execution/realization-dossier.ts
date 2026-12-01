@@ -1,15 +1,22 @@
+type Access = string | null;
+
 type DossierLive = {
   terminalStatus?: string | null;
   restitutionPipelineStatus?: string | null;
+  restitutionDossierVersion?: number | null;
   restitutionHandoffId?: string | null;
-  sdkOriginalReport?: { contentFingerprint?: string | null } | null;
+  sdkOriginalReport?: { contentFingerprint?: string | null; originalText?: string | null } | null;
   tripleRestitution?: {
-    sdk?: { availability?: string | null; contentFingerprint?: string | null } | null;
-    handoff?: { availability?: string | null; commitSha?: string | null } | null;
-    productions?: { availability?: string | null; bounded?: boolean | null } | null;
-    productionRefs?: Array<{ availability?: string | null }> | null;
+    sdk?: { availability?: string | null; contentFingerprint?: string | null; currentAccess?: Access } | null;
+    handoff?: { availability?: string | null; commitSha?: string | null; currentAccess?: Access } | null;
+    productions?: {
+      availability?: string | null;
+      commitSha?: string | null;
+      bounded?: boolean | null;
+      currentAccess?: Access;
+    } | null;
+    productionRefs?: Array<{ availability?: string | null; commitSha?: string | null }> | null;
   } | null;
-  providerInvokedAt?: string | null;
 };
 
 /** Consultable realization dossier. Distinct from a D8 qualification and from Nora's avis. */
@@ -22,6 +29,14 @@ export type FactList<T> = {
   items: T[];
 };
 
+export type RestitutionReading = {
+  availability: string;
+  detained: boolean;
+  usable: boolean;
+  integrity: "verified" | "unverified" | "absent";
+  currentAccess: Access;
+};
+
 export type RealizationDossier = {
   attemptId: string;
   availability: RealizationDossierAvailability;
@@ -29,26 +44,33 @@ export type RealizationDossier = {
   contractVersion: number | null;
   contractFingerprint: string | null;
   interventionId: string | null;
+  dossierVersion: number | null;
   terminalStatus: string | null;
   pipelineStatus: string | null;
   qualification: "present" | "pending";
   noraAnalysis: "present" | "not_produced";
+  workSha: string | null;
+  handoffSha: string | null;
   restitutions: {
-    sdk: { availability: string; fingerprint: string | null };
-    handoff: { availability: string; commitSha: string | null };
-    productions: { availability: string; bounded: boolean };
+    sdk: RestitutionReading & { fingerprint: string | null };
+    handoff: RestitutionReading & { commitSha: string | null };
+    productions: RestitutionReading & { bounded: boolean; commitSha: string | null };
   };
   filesCreated: FactList<string>;
   filesModified: FactList<string>;
   filesDeleted: FactList<string>;
   filesMoved: FactList<string>;
+  filesDeclared: FactList<string>;
+  filesObserved: FactList<string>;
   testsDeclared: FactList<string>;
   testsCaptured: FactList<string>;
   gaps: FactList<string>;
+  contradictions: string[];
   limits: string[];
 };
 
-const HELD = new Set(["received", "accessible", "publication_observed", "format_incomplete"]);
+const DETAINED = new Set(["received", "accessible", "publication_observed", "publication_declared", "format_incomplete"]);
+const USABLE = new Set(["received", "accessible", "publication_observed"]);
 const ESTABLISHED_TERMINAL = new Set(["finished", "error", "cancelled"]);
 
 function factList<T>(value: T[] | null | undefined, known: boolean): FactList<T> {
@@ -57,8 +79,8 @@ function factList<T>(value: T[] | null | undefined, known: boolean): FactList<T>
   return { state: "listed", items: value };
 }
 
-function held(availability: string | null | undefined): boolean {
-  return HELD.has(availability ?? "");
+function accessBlocks(access: Access | undefined): boolean {
+  return access === "inaccessible" || access === "unidentified" || access === "not_collected";
 }
 
 export function assessRealizationDossier(input: {
@@ -70,14 +92,18 @@ export function assessRealizationDossier(input: {
   interventionId?: string | null;
   qualificationPresent?: boolean;
   noraAnalysisPresent?: boolean;
+  handoffIntegrityHash?: string | null;
   manifest?: {
     filesCreated?: string[];
     filesModified?: string[];
     filesDeleted?: string[];
+    filesDeclared?: string[];
+    filesObserved?: string[];
     filesMoved?: Array<string | { from: string; to: string }>;
     testsDeclared?: string[];
     testsCaptured?: string[];
     gaps?: string[];
+    git?: { tipSha?: string | null; baseSha?: string | null };
   } | null;
   live: DossierLive;
 }): RealizationDossier {
@@ -87,22 +113,71 @@ export function assessRealizationDossier(input: {
     ESTABLISHED_TERMINAL.has(terminal ?? "") ||
     input.status === "COMPLETED" ||
     input.status === "FAILED";
-  const sdkHeld =
-    held(triple?.sdk?.availability) || Boolean(input.live.sdkOriginalReport?.contentFingerprint);
-  const handoffHeld = held(triple?.handoff?.availability) || Boolean(input.live.restitutionHandoffId);
-  const productionsHeld =
-    held(triple?.productions?.availability) ||
-    (triple?.productionRefs ?? []).some((item) => held(item.availability));
-  const heldCount = [sdkHeld, handoffHeld, productionsHeld].filter(Boolean).length;
+  const fingerprint =
+    input.live.sdkOriginalReport?.contentFingerprint ?? triple?.sdk?.contentFingerprint ?? null;
+  const sdkAccess = triple?.sdk?.currentAccess ?? null;
+  const handoffAccess = triple?.handoff?.currentAccess ?? null;
+  const productionAccess = triple?.productions?.currentAccess ?? null;
+  const sdkDetained = DETAINED.has(triple?.sdk?.availability ?? "") || Boolean(fingerprint);
+  const handoffDetained =
+    DETAINED.has(triple?.handoff?.availability ?? "") || Boolean(input.live.restitutionHandoffId);
+  const productionDetained =
+    DETAINED.has(triple?.productions?.availability ?? "") ||
+    (triple?.productionRefs ?? []).some((item) => DETAINED.has(item.availability ?? ""));
+  const sdkUsable =
+    USABLE.has(triple?.sdk?.availability ?? "") &&
+    Boolean(fingerprint) &&
+    Boolean(input.live.sdkOriginalReport?.originalText || sdkAccess === "authorized") &&
+    !accessBlocks(sdkAccess);
+  const handoffUsable =
+    USABLE.has(triple?.handoff?.availability ?? "") &&
+    Boolean(input.handoffIntegrityHash) &&
+    !accessBlocks(handoffAccess);
+  const workSha =
+    triple?.productions?.commitSha ??
+    input.manifest?.git?.tipSha ??
+    (triple?.productionRefs ?? []).find((item) => item.commitSha)?.commitSha ??
+    null;
+  const productionUsable =
+    (triple?.productions?.availability === "publication_observed" ||
+      (triple?.productions?.availability === "accessible" && Boolean(workSha))) &&
+    !accessBlocks(productionAccess);
   const forming =
     !established &&
     (input.live.restitutionPipelineStatus === "COLLECTING" ||
       input.live.restitutionPipelineStatus === "QUALIFYING");
   let availability: RealizationDossierAvailability = "none";
   if (forming) availability = "forming";
-  else if (established && heldCount === 3) availability = "available";
+  else if (established && sdkUsable && handoffUsable && productionUsable) availability = "available";
   else if (established) availability = "partial";
   const knownManifest = input.manifest != null;
+  const declared = factList(input.manifest?.filesDeclared, knownManifest);
+  const observed = factList(input.manifest?.filesObserved, knownManifest);
+  const contradictions: string[] = [];
+  if (declared.state === "listed" && observed.state === "listed") {
+    const declaredSet = new Set(declared.items);
+    const observedSet = new Set(observed.items);
+    const onlyDeclared = declared.items.filter((item) => !observedSet.has(item));
+    const onlyObserved = observed.items.filter((item) => !declaredSet.has(item));
+    if (onlyDeclared.length || onlyObserved.length) {
+      contradictions.push(
+        `Déclaré ${declared.items.length}, observé ${observed.items.length}.`,
+      );
+    }
+  }
+  const reading = (
+    availabilityValue: string,
+    detained: boolean,
+    usable: boolean,
+    integrity: RestitutionReading["integrity"],
+    currentAccess: Access,
+  ): RestitutionReading => ({
+    availability: availabilityValue,
+    detained,
+    usable,
+    integrity,
+    currentAccess,
+  });
   return {
     attemptId: input.attemptId,
     availability,
@@ -110,22 +185,44 @@ export function assessRealizationDossier(input: {
     contractVersion: input.contractVersion ?? null,
     contractFingerprint: input.contractFingerprint ?? null,
     interventionId: input.interventionId ?? null,
+    dossierVersion: input.live.restitutionDossierVersion ?? null,
     terminalStatus: terminal,
     pipelineStatus: input.live.restitutionPipelineStatus ?? null,
     qualification: input.qualificationPresent ? "present" : "pending",
     noraAnalysis: input.noraAnalysisPresent ? "present" : "not_produced",
+    workSha,
+    handoffSha: triple?.handoff?.commitSha ?? null,
     restitutions: {
       sdk: {
-        availability: triple?.sdk?.availability ?? (sdkHeld ? "received" : "not_received"),
-        fingerprint: input.live.sdkOriginalReport?.contentFingerprint ?? triple?.sdk?.contentFingerprint ?? null,
+        ...reading(
+          triple?.sdk?.availability ?? (sdkDetained ? "received" : "not_received"),
+          sdkDetained,
+          sdkUsable,
+          fingerprint ? "unverified" : "absent",
+          sdkAccess,
+        ),
+        fingerprint,
       },
       handoff: {
-        availability: triple?.handoff?.availability ?? (handoffHeld ? "received" : "not_received"),
+        ...reading(
+          triple?.handoff?.availability ?? (handoffDetained ? "received" : "not_received"),
+          handoffDetained,
+          handoffUsable,
+          input.handoffIntegrityHash ? "verified" : "absent",
+          handoffAccess,
+        ),
         commitSha: triple?.handoff?.commitSha ?? null,
       },
       productions: {
-        availability: triple?.productions?.availability ?? (productionsHeld ? "accessible" : "not_observed"),
+        ...reading(
+          triple?.productions?.availability ?? (productionDetained ? "received" : "not_observed"),
+          productionDetained,
+          productionUsable,
+          productionUsable ? "unverified" : "absent",
+          productionAccess,
+        ),
         bounded: triple?.productions?.bounded === true,
+        commitSha: workSha,
       },
     },
     filesCreated: factList(input.manifest?.filesCreated, knownManifest),
@@ -137,13 +234,16 @@ export function assessRealizationDossier(input: {
       ),
       knownManifest,
     ),
+    filesDeclared: declared,
+    filesObserved: observed,
     testsDeclared: factList(input.manifest?.testsDeclared, knownManifest),
     testsCaptured: factList(input.manifest?.testsCaptured, knownManifest),
     gaps: factList(input.manifest?.gaps, knownManifest),
+    contradictions,
     limits: [
-      "QUALIFICATION_D8_NOT_THIS_CYCLE",
-      "NORA_ANALYSIS_NOT_THIS_CYCLE",
       ...(triple?.productions?.bounded ? ["GIT_COMPARISON_BOUNDED"] : []),
+      ...(triple?.sdk?.availability === "format_incomplete" ? ["SDK_FORMAT_INCOMPLETE"] : []),
+      ...contradictions.map(() => "DECLARED_OBSERVED_DIVERGENCE"),
     ],
   };
 }

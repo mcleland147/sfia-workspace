@@ -1,4 +1,8 @@
 
+## Qualification et analyse — 1er décembre 2026
+
+Le dossier lu par la qualification passe par les lecteurs qui appliquent les droits courants. Une restitution de format incomplet, un simple identifiant de handoff ou une référence reçue ne rendent pas le dossier disponible au sens d'une restitution exploitable. Le SHA de travail observé est repris depuis la restitution de production. Une divergence entre fichiers déclarés et fichiers observés reste visible et empêche un verdict de conformité. Une analyse Nora produite pour un snapshot n'est pas attachée si ce snapshot a déjà été remplacé. Une réponse de substitution n'est pas présentée comme un avis LIVE.
+
 ## Dossier de réalisation — 1er décembre 2026
 
 Le dossier consultable est une projection des restitutions déjà conservées. Une tentative préparée ou seulement autorisée n'apparaît pas comme bilan. Une tentative terminée, arrêtée ou échouée dont l'état est établi reste consultable même si la qualification D8 et l'analyse Nora sont absentes. Un inventaire absent n'est pas affiché comme un zéro constaté. Aucune nouvelle table. Le cycle 2 n'est pas implémenté.

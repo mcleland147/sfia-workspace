@@ -78,6 +78,8 @@ export type CursorQualificationInput = {
    * When false/undefined, gitFactsVerified null means N/A (not required).
    */
   gitRequired?: boolean;
+  /** Declared inventory and observed inventory diverge. Blocks a positive conformity verdict. */
+  sourceContradiction?: boolean;
 };
 
 export type CursorQualificationResult = {
@@ -267,12 +269,16 @@ export function qualifyCursorRealization(
   const gitOkForConformity = gitRequired
     ? input.gitFactsVerified === true
     : input.gitFactsVerified !== false;
+  if (input.sourceContradiction) {
+    limits.push("DECLARED_OBSERVED_DIVERGENCE — conformité non conclue");
+  }
   const conformityProven =
     handoffOk &&
     hasReport &&
     testsPass &&
     allCriteriaSatisfied &&
     gitOkForConformity &&
+    !input.sourceContradiction &&
     !(manifest.gaps ?? []).length;
 
   const rubrics: D8Rubric[] = [
@@ -362,6 +368,8 @@ export function qualifyCursorRealization(
     input.gitFactsVerified === false
   ) {
     verdict = "NON_CONFORMING";
+  } else if (input.sourceContradiction) {
+    verdict = "PARTIAL";
   } else if (conformityProven && noCriterionFailed) {
     verdict = "CONFORMING";
     limits.push("CONFORMITY_PROVEN — critères satisfaits avec preuves vérifiées");
@@ -413,12 +421,14 @@ export type NoraAnalysisKind =
   | "TECHNICAL_BRIEF"
   | "DETERMINISTIC_SYNTHESIS"
   | "NORA_COGNITIVE"
+  | "NORA_SUBSTITUTE"
   | "UNAVAILABLE";
 
 export function classifyAttachedNoraPayload(markdown: string | null | undefined): NoraAnalysisKind {
   if (!markdown?.trim()) return "UNAVAILABLE";
   if (markdown.includes("BRIEF TECHNIQUE DÉTERMINISTE")) return "TECHNICAL_BRIEF";
   if (markdown.includes("SYNTHÈSE DÉTERMINISTE CONSULTATIVE")) return "DETERMINISTIC_SYNTHESIS";
+  if (markdown.includes("ANALYSE DE SUBSTITUTION")) return "NORA_SUBSTITUTE";
   if (markdown.includes("ANALYSE COGNITIVE NORA (D3)")) return "NORA_COGNITIVE";
   // Legacy mislabel from cycle 3 — treat as deterministic synthesis, not Nora cognitive.
   if (markdown.includes("ANALYSE COGNITIVE NORA — consultative")) {
@@ -500,6 +510,8 @@ export function buildNoraCognitiveAnalysisPrompt(input: {
   contractTitle?: string | null;
   attemptId: string;
   sourcesAccessible?: string[];
+  /** Facts owned by Studio. Nora must not regenerate them. */
+  studioFacts?: string[];
 }): string {
   const syn = buildDeterministicDossierSynthesis({
     ...input,
@@ -509,8 +521,11 @@ export function buildNoraCognitiveAnalysisPrompt(input: {
     "Analyse cognitive finale unique pour la tentative suivante.",
     "Lis le dossier D8 ci-dessous. Produis un avis sourcé, consultatif, sans HumanDecision.",
     "Si le dossier est incomplet, dis-le explicitement. Ne fabrique pas de conformité.",
+    "Ne réécris pas les SHA, compteurs et états fournis par Studio.",
+    "Une déclaration PASS n'est pas une preuve vérifiée.",
     "Préfixe ta réponse par: [ANALYSE COGNITIVE NORA (D3)]",
     "",
+    ...(input.studioFacts?.length ? ["Faits Studio:", ...input.studioFacts.map((fact) => `- ${fact}`), ""] : []),
     syn,
   ].join("\n");
 }

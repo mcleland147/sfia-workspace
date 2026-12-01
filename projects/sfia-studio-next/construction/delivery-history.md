@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-01-ML5-L3-C2-QUALIFICATION-ANALYSIS
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — cycle 2, qualification et analyse cognitive
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `cc8a429b04c8934249a7bb979bad9890f16f0ad2`
+- **commit**: `feat(next): qualify realization evidence and contextualize Nora analysis`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: corrections CR-C1-01 à CR-C1-04, qualification sur le dossier autorisé, contradiction bloquante, attachement Nora refusé s'il ne correspond plus au snapshot, substitution cognitive distincte d'un avis LIVE.
+- **reserves**: pertinence cognitive LIVE non prouvée. Comparaison Git bornée. CI non exécutée. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-01-ML5-L3-C1-REALIZATION-DOSSIER
 
 - **date_local**: 2026-12-01 (Europe/Paris)

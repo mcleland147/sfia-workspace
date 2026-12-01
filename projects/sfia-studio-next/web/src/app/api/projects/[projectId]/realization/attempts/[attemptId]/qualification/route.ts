@@ -3,6 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { effectAttempts, realizationHandoffs, realizationQualifications } from "@/db/schema";
 import { getCursorAttempt } from "@/domains/execution/cursor-attempt-service";
+import { getRealizationHandoff } from "@/domains/execution/cursor-handoff";
 import { getTechnicalContract } from "@/domains/execution/technical-contract";
 import type { HandoffManifest } from "@/domains/execution/handoff-integrity";
 import {
@@ -23,39 +24,20 @@ import { assessRealizationDossier } from "@/domains/execution/realization-dossie
 import { requireStudioSession } from "@/domains/identity/session";
 import { newId } from "@/lib/ids";
 import { studioErrorResponse, StudioError } from "@/lib/http-errors";
-import type { CursorLiveProjection } from "@/domains/execution/types";
-
-function assessDossierForRow(
-  attemptId: string,
-  row: { status: string; planJson: string; resultJson: string } | undefined,
-  qualificationPresent: boolean,
-  noraAnalysisPresent: boolean,
-  manifest: HandoffManifest | null,
-) {
-  let live: CursorLiveProjection = {};
-  let plan: { contractId?: string; contractVersion?: number; contractFingerprint?: string; interventionId?: string } = {};
-  try {
-    live = JSON.parse(row?.resultJson || "{}") as CursorLiveProjection;
-  } catch {
-    live = {};
-  }
-  try {
-    plan = JSON.parse(row?.planJson || "{}") as typeof plan;
-  } catch {
-    plan = {};
-  }
-  return assessRealizationDossier({
-    attemptId,
-    status: row?.status ?? "UNKNOWN",
-    contractId: plan.contractId ?? null,
-    contractVersion: plan.contractVersion ?? null,
-    contractFingerprint: plan.contractFingerprint ?? null,
-    interventionId: plan.interventionId ?? null,
-    qualificationPresent,
-    noraAnalysisPresent,
-    manifest,
-    live,
-  });
+function assessDossierForRow(input: {
+  attemptId: string;
+  status: string;
+  contractId?: string | null;
+  contractVersion?: number | null;
+  contractFingerprint?: string | null;
+  interventionId?: string | null;
+  qualificationPresent: boolean;
+  noraAnalysisPresent: boolean;
+  handoffIntegrityHash?: string | null;
+  manifest: HandoffManifest | null;
+  live: Parameters<typeof assessRealizationDossier>[0]["live"];
+}) {
+  return assessRealizationDossier(input);
 }
 
 function consultationDossier(input: {
@@ -70,7 +52,10 @@ function consultationDossier(input: {
     state === "unknown" ? undefined : items ?? [];
   return {
     attemptId: input.attemptId,
-    contractId: input.planContractId,
+    contractId: input.assessed.contractId ?? input.planContractId,
+    contractVersion: input.assessed.contractVersion,
+    contractFingerprint: input.assessed.contractFingerprint,
+    interventionId: input.assessed.interventionId,
     handoffId: input.handoff?.id ?? null,
     handoffStatus: input.handoff?.status ?? "MISSING",
     dossierVersion:
@@ -88,7 +73,7 @@ function consultationDossier(input: {
       ? {
           branch: input.manifest.git.branch ?? null,
           baseRef: input.manifest.git.baseSha ?? null,
-          tipSha: input.manifest.git.tipSha ?? null,
+          tipSha: input.assessed.workSha ?? input.manifest.git.tipSha ?? null,
           remoteSha: null,
         }
       : null,
@@ -99,6 +84,13 @@ function consultationDossier(input: {
     qualificationState: input.assessed.qualification,
     noraAnalysis: input.assessed.noraAnalysis,
     restitutions: input.assessed.restitutions,
+    workSha: input.assessed.workSha,
+    handoffSha: input.assessed.handoffSha,
+    contradictions: input.assessed.contradictions,
+    filesDeleted: listed(input.assessed.filesDeleted.state, input.manifest?.filesDeleted),
+    filesDeletedState: input.assessed.filesDeleted.state,
+    filesMoved: listed(input.assessed.filesMoved.state, input.assessed.filesMoved.items),
+    filesMovedState: input.assessed.filesMoved.state,
     filesCreatedState: input.assessed.filesCreated.state,
     filesModifiedState: input.assessed.filesModified.state,
     testsDeclaredState: input.assessed.testsDeclared.state,
@@ -114,7 +106,7 @@ export async function GET(
   try {
     const session = await requireStudioSession();
     const { projectId, attemptId } = await ctx.params;
-    await getCursorAttempt({
+    const attempt = await getCursorAttempt({
       pilotId: session.pilotId,
       projectId,
       attemptId,
@@ -132,64 +124,51 @@ export async function GET(
         )
         .limit(1)
     )[0];
-    const attemptRow = (
-      await db
-        .select()
-        .from(effectAttempts)
-        .where(
-          and(
-            eq(effectAttempts.id, attemptId),
-            eq(effectAttempts.projectId, projectId),
-            eq(effectAttempts.pilotId, session.pilotId),
-          ),
-        )
-        .limit(1)
-    )[0];
-    const handoff = (
-      await db
-        .select()
-        .from(realizationHandoffs)
-        .where(
-          and(
-            eq(realizationHandoffs.attemptId, attemptId),
-            eq(realizationHandoffs.projectId, projectId),
-            eq(realizationHandoffs.pilotId, session.pilotId),
-          ),
-        )
-        .limit(1)
-    )[0];
-    let manifest: HandoffManifest | null = null;
-    try {
-      manifest = handoff ? (JSON.parse(handoff.manifestJson || "{}") as HandoffManifest) : null;
-    } catch {
-      manifest = null;
-    }
-    const assessed = assessDossierForRow(
+    const handoffView = await getRealizationHandoff({
+      pilotId: session.pilotId,
+      projectId,
       attemptId,
-      attemptRow,
-      Boolean(row),
-      Boolean(row?.noraAnalysisMarkdown),
+    });
+    const contentAllowed = handoffView.currentAccess === "authorized";
+    const manifest = contentAllowed ? handoffView.handoff?.manifest ?? null : null;
+    let interventionId: string | null = null;
+    try {
+      interventionId = (
+        await getTechnicalContract({
+          pilotId: session.pilotId,
+          projectId,
+          contractId: attempt.plan.contractId,
+        })
+      ).interventionId;
+    } catch {
+      interventionId = null;
+    }
+    const assessed = assessDossierForRow({
+      attemptId,
+      status: attempt.status,
+      contractId: attempt.plan.contractId,
+      contractVersion: attempt.plan.contractVersion,
+      contractFingerprint: attempt.plan.contractFingerprint,
+      interventionId,
+      qualificationPresent: Boolean(row),
+      noraAnalysisPresent: Boolean(row?.noraAnalysisMarkdown),
+      handoffIntegrityHash: contentAllowed ? handoffView.handoff?.integrityHash ?? null : null,
       manifest,
-    );
-    let live: Record<string, unknown> = {};
-    let planContractId: string | null = null;
-    try {
-      live = JSON.parse(attemptRow?.resultJson || "{}") as Record<string, unknown>;
-    } catch {
-      live = {};
-    }
-    try {
-      planContractId = (JSON.parse(attemptRow?.planJson || "{}") as { contractId?: string }).contractId ?? null;
-    } catch {
-      planContractId = null;
-    }
+      live: attempt.live,
+    });
     const dossier = consultationDossier({
       attemptId,
       assessed,
-      handoff,
+      handoff: handoffView.handoff
+        ? {
+            id: handoffView.handoff.id,
+            status: handoffView.handoff.status,
+            integrityHash: contentAllowed ? handoffView.handoff.integrityHash : null,
+          }
+        : undefined,
       manifest,
-      live,
-      planContractId,
+      live: attempt.live as unknown as Record<string, unknown>,
+      planContractId: attempt.plan.contractId,
     });
     if (!row) {
       return NextResponse.json({ status: "MISSING", qualification: null, dossier });
@@ -246,16 +225,38 @@ export async function POST(
       projectId,
       attemptId,
     });
-    const handoff = (
-      await db
-        .select()
-        .from(realizationHandoffs)
-        .where(eq(realizationHandoffs.attemptId, attemptId))
-        .limit(1)
-    )[0];
-    const manifest = handoff
-      ? (JSON.parse(handoff.manifestJson || "{}") as HandoffManifest)
-      : null;
+    const handoffView = await getRealizationHandoff({
+      pilotId: session.pilotId,
+      projectId,
+      attemptId,
+    });
+    const readableHandoff = handoffView.currentAccess === "authorized" ? handoffView.handoff : null;
+    const handoff = handoffView.handoff
+      ? {
+          id: handoffView.handoff.id,
+          status: handoffView.handoff.status,
+          integrityHash: handoffView.handoff.integrityHash,
+          reportMarkdown: readableHandoff?.reportMarkdown ?? null,
+        }
+      : undefined;
+    const manifest = readableHandoff?.manifest ?? null;
+    const assessed = assessRealizationDossier({
+      attemptId,
+      status: attempt.status,
+      contractId: attempt.plan.contractId,
+      contractVersion: attempt.plan.contractVersion,
+      contractFingerprint: attempt.plan.contractFingerprint,
+      live: attempt.live,
+      manifest,
+      handoffIntegrityHash: readableHandoff?.integrityHash ?? null,
+    });
+    const studioFacts = [
+      `contrat ${attempt.plan.contractId} version ${attempt.plan.contractVersion}`,
+      `empreinte ${attempt.plan.contractFingerprint}`,
+      `workSha ${assessed.workSha ?? "non établi"}`,
+      `handoffSha ${assessed.handoffSha ?? "non établi"}`,
+      ...assessed.contradictions,
+    ];
 
     let contractTitle: string | null = null;
     let acceptanceCriteria: string[] = [];
@@ -315,6 +316,7 @@ export async function POST(
         reportMarkdown: handoff?.reportMarkdown ?? null,
         manifest,
         terminalStatus: attempt.live.terminalStatus ?? null,
+        sourceContradiction: assessed.contradictions.length > 0,
       });
     }
 
@@ -337,6 +339,7 @@ export async function POST(
             contractTitle,
             attemptId,
             sourcesAccessible: manifest?.sourcesConsulted,
+            studioFacts,
           }),
           "",
           "OUTILS D8 OBLIGATOIRES pour cette analyse:",
@@ -390,6 +393,16 @@ export async function POST(
                 ],
               });
           const raw = (reply.content ?? "").trim();
+          if (
+            (reply.mode === "deterministic-fixture" || reply.mode === "provider-simulated") &&
+            raw.length > 0
+          ) {
+            return {
+              finalMarkdown: `[ANALYSE DE SUBSTITUTION — pas un avis Nora LIVE]\n\n${raw}`,
+              noraKind: "NORA_SUBSTITUTE" as const,
+              limits: [...limits, `NORA_SUBSTITUTE_${reply.mode}`, "NORA_LIVE_NOT_RUN"],
+            };
+          }
           const prefixed = raw.includes("ANALYSE COGNITIVE NORA (D3)")
             ? raw
             : `[ANALYSE COGNITIVE NORA (D3)]\n\n${raw}`;
@@ -571,8 +584,9 @@ export async function POST(
         };
       });
       const attached = await attachNoraAnalysisMarkdown(txResult.q);
+      let attachedMarkdown = attached.finalMarkdown;
       if (attached.finalMarkdown) {
-        await db
+        const written = await db
           .update(realizationQualifications)
           .set({
             noraAnalysisMarkdown: attached.finalMarkdown,
@@ -583,10 +597,21 @@ export async function POST(
               `PREVIOUS_VERDICT:${txResult.previousVerdict}`,
               `PROOF_VERIFIED:${proofCheck.candidate.kind}`,
               `NEW_PROOF_REF:${proofCheck.candidate.ref}`,
+              `SNAPSHOT:${now.toISOString()}`,
             ]),
             updatedAt: new Date(),
           })
-          .where(eq(realizationQualifications.id, txResult.qualificationId));
+          .where(
+            and(
+              eq(realizationQualifications.id, txResult.qualificationId),
+              eq(realizationQualifications.updatedAt, now),
+            ),
+          )
+          .returning({ id: realizationQualifications.id });
+        if (written.length === 0) {
+          attachedMarkdown = null;
+          attached.limits.push("STALE_ANALYSIS_NOT_ATTACHED");
+        }
       }
       return NextResponse.json({
         qualificationId: txResult.qualificationId,
@@ -596,8 +621,8 @@ export async function POST(
         rubrics: txResult.q.rubrics,
         limits: attached.limits,
         history: txResult.history,
-        noraAnalysisMarkdown: attached.finalMarkdown,
-        noraAnalysisKind: attached.noraKind,
+        noraAnalysisMarkdown: attachedMarkdown,
+        noraAnalysisKind: attachedMarkdown ? attached.noraKind : "UNAVAILABLE",
         testsPass: txResult.q.testsPass,
         conformityProven: txResult.q.conformityProven,
         morrisAcceptance: txResult.q.morrisAcceptance,

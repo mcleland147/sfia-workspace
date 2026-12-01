@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { assessRealizationDossier, dossierIsListed } from "../../src/domains/execution/realization-dossier";
 
 const held = {
-  sdk: { availability: "received" },
-  handoff: { availability: "accessible", commitSha: "abc" },
-  productions: { availability: "accessible", bounded: true },
+  sdk: { availability: "received", contentFingerprint: "sha", currentAccess: "authorized" as const },
+  handoff: { availability: "accessible", commitSha: "abc", currentAccess: "authorized" as const },
+  productions: { availability: "accessible", commitSha: "3580257288630c6a", bounded: true, currentAccess: "authorized" as const },
 };
 
 describe("realization dossier", () => {
@@ -51,7 +51,12 @@ describe("realization dossier", () => {
       contractId: "tctr_b",
       contractVersion: 2,
       contractFingerprint: "fp",
-      live: { terminalStatus: "finished", tripleRestitution: held },
+      handoffIntegrityHash: "hash",
+      live: {
+        terminalStatus: "finished",
+        sdkOriginalReport: { contentFingerprint: "sha", originalText: "rapport" },
+        tripleRestitution: held,
+      },
       manifest: { filesCreated: ["a.ts"], filesModified: [], testsDeclared: ["vitest"], testsCaptured: [] },
     });
     expect(dossier.availability).toBe("available");
@@ -59,6 +64,39 @@ describe("realization dossier", () => {
     expect(dossier.filesModified.state).toBe("empty");
     expect(dossier.testsCaptured.state).toBe("empty");
     expect(dossier.qualification).toBe("pending");
+    expect(dossier.workSha).toBe("3580257288630c6a");
+  });
+
+  it("does not treat an incomplete report or a bare handoff id as a usable restitution", () => {
+    const dossier = assessRealizationDossier({
+      attemptId: "efx_incomplete",
+      status: "COMPLETED",
+      live: {
+        terminalStatus: "finished",
+        restitutionHandoffId: "rhf_only",
+        tripleRestitution: {
+          sdk: { availability: "format_incomplete" },
+          handoff: { availability: "not_received" },
+          productions: { availability: "received" },
+        },
+      },
+    });
+    expect(dossier.availability).toBe("partial");
+    expect(dossier.restitutions.sdk.usable).toBe(false);
+    expect(dossier.restitutions.handoff.usable).toBe(false);
+    expect(dossier.restitutions.productions.usable).toBe(false);
+  });
+
+  it("keeps a declared inventory distinct from a divergent observation", () => {
+    const dossier = assessRealizationDossier({
+      attemptId: "efx_conflict",
+      status: "COMPLETED",
+      live: { terminalStatus: "finished" },
+      manifest: { filesDeclared: ["a.ts", "b.ts"], filesObserved: ["a.ts", "c.ts"] },
+    });
+    expect(dossier.contradictions.length).toBe(1);
+    expect(dossier.filesDeclared.state).toBe("listed");
+    expect(dossier.filesObserved.items).toEqual(["a.ts", "c.ts"]);
   });
 
   it("does not treat an ambiguous run as a finished or failed dossier", () => {
@@ -81,7 +119,7 @@ describe("realization dossier", () => {
   });
 
   it("does not merge two attempts", () => {
-    const first = assessRealizationDossier({ attemptId: "efx_1", status: "COMPLETED", contractId: "tctr_1", contractVersion: 1, live: { terminalStatus: "finished", tripleRestitution: held } });
+    const first = assessRealizationDossier({ attemptId: "efx_1", status: "COMPLETED", contractId: "tctr_1", contractVersion: 1, handoffIntegrityHash: "hash", live: { terminalStatus: "finished", sdkOriginalReport: { contentFingerprint: "sha", originalText: "rapport" }, tripleRestitution: held } });
     const second = assessRealizationDossier({ attemptId: "efx_2", status: "COMPLETED", contractId: "tctr_1", contractVersion: 2, live: { terminalStatus: "finished" } });
     expect(first.attemptId).not.toBe(second.attemptId);
     expect(first.contractVersion).toBe(1);

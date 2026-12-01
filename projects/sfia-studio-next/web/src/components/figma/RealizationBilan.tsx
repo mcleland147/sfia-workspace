@@ -46,6 +46,11 @@ export type BilanDossierStructured = {
   };
   terminalStatus?: string | null;
   pipelineStatus?: string | null;
+  workSha?: string | null;
+  handoffSha?: string | null;
+  contradictions?: string[];
+  contractVersion?: number | null;
+  contractFingerprint?: string | null;
   availability?: "none" | "forming" | "partial" | "available";
   qualificationState?: "present" | "pending";
   noraAnalysis?: "present" | "not_produced";
@@ -139,7 +144,9 @@ export function RealizationBilan(props: {
       ? "Réservé · consultatif"
       : props.noraAnalysisKind === "DETERMINISTIC_SYNTHESIS"
         ? "Synthèse déterministe (≠ Nora LIVE)"
-        : d?.noraAnalysis === "not_produced"
+        : props.noraAnalysisKind === "NORA_SUBSTITUTE"
+        ? "Substitution, pas un avis LIVE"
+      : d?.noraAnalysis === "not_produced"
         ? "Non produite"
         : "Analyse absente";
 
@@ -247,8 +254,8 @@ export function RealizationBilan(props: {
               rubrique="GIT ET CONTINUITÉ"
               facts={[
                 `Branche / base : ${d?.git?.branch ?? "N/A"} / ${d?.git?.baseRef ?? "N/A"}`,
-                `SHA de travail : ${d?.git?.tipSha ?? "non établi"}`,
-                `Handoff : ${d?.restitutions?.handoff?.commitSha ?? "non établi"}`,
+                `SHA de travail : ${d?.workSha ?? d?.git?.tipSha ?? "non établi"}`,
+                `Handoff : ${d?.handoffSha ?? d?.restitutions?.handoff?.commitSha ?? "non établi"}`,
                 `SHA distant vérifié : ${d?.git?.remoteSha ?? "non constaté"}`,
                 "Aucun PR, merge ni promotion induits",
               ]}
@@ -445,10 +452,24 @@ export function RealizationBilan(props: {
       {props.activeTab === "ecarts" ? (
         <div data-testid="bilan-structured" data-tab="ecarts">
           <div className="fig-proof-grid" data-testid="bilan-structured-ecarts">
+            {(d?.contradictions ?? []).map((item, i) => (
+              <ProofCard
+                key={`contradiction-${i}`}
+                rubrique="CONTRADICTION"
+                facts={[
+                  "Attendu : déclaration et observation concordantes",
+                  `Constaté : ${item}`,
+                  "Impact : conformité non conclue",
+                  "Suite : confronter les deux sources, sans choisir l'une en silence",
+                ]}
+              />
+            ))}
             {(d?.gaps && d.gaps.length > 0
               ? d.gaps
+              : d?.contradictions?.length
+                ? []
               : [
-                  "Aucun écart inventorié — état UNKNOWN (≠ absence d'écart démontrée)",
+                  "Aucun écart inventorié — information non établie, pas une absence démontrée",
                 ]
             ).map((g, i) => (
               <ProofCard

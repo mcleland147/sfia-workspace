@@ -95,4 +95,29 @@ describe("ML5 G — D8 cursor qualification", () => {
     expect(q.adopted).toBe(false);
     expect(q.morrisAcceptance).toBe(false);
   });
+
+  it("does not conclude conformity when declared and observed inventories diverge", () => {
+    const q = qualifyCursorRealization({
+      contractFingerprint: "fp-ok",
+      acceptanceCriteria: ["fonction add(a,b) retourne a+b"],
+      handoffStatus: "RECEIVED",
+      reportMarkdown: "# Rapport\nPASS",
+      manifest: {
+        filesCreated: ["src/add.ts"],
+        filesObserved: ["src/add.ts"],
+        testsDeclared: ["add.test.ts"],
+        testsExecuted: ["add.test.ts"],
+        testsCaptured: ["add.test.ts:stdout"],
+        gaps: [],
+      },
+      criterionEvidence: {
+        "fonction add(a,b) retourne a+b": { refs: ["src/add.ts"], verified: true },
+      },
+      gitFactsVerified: true,
+      sourceContradiction: true,
+      terminalStatus: "finished",
+    });
+    expect(q.conformityProven).toBe(false);
+    expect(q.verdict).not.toBe("CONFORMING");
+  });
 });
