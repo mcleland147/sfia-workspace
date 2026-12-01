@@ -1,100 +1,81 @@
 # SFIA v2.6 — Review Pack FULL
 
 Date : 1er décembre 2026
-GO : Morris explicite D1 et D2
-Cycle : 8 — Delivery
+GO : Morris explicite, cycle A uniquement
 Profil : Critical
-Branche produit : `sfia/next-ml5-integrated-delivery-20261123`
+Branche : `sfia/next-ml5-integrated-delivery-20261123`
 
 ## 1. Verdict
 
+VISUAL CAPTURE INTEGRITY VERIFIED.
+
 LOCAL TYPOGRAPHY FOUNDATION — VERIFIED.
 
-SHARED VISUAL FOUNDATION — PARTIAL.
+SHARED VISUAL FOUNDATION — NOT VERIFIED.
 
-FIGMA TO RUNTIME PARTIAL — DELIVERY REQUIRED.
+NOT READY — DELIVERY INCOMPLETE.
 
-Publication produit : NON EFFECTUÉE. Les gates G3, G4, G5, G6 et G7 ne sont pas satisfaits. Le runtime DEV nominal reste le candidat `0e9179b7`.
+Publication produit : NON EFFECTUÉE. Le runtime DEV reste `0e9179b7`.
 
-## 2. Git Truth
+## 2. Git
 
-Workspace `/Users/morris/Projects/sfia-wt-next-ml5-20261123`.
-HEAD initial et distant `0e9179b7a26c6ecda6a2b252ccd250a6c8db9178`.
+HEAD local et distant `0e9179b7a26c6ecda6a2b252ccd250a6c8db9178`.
 Tree `b974fc1c6613f2dac35c8fd3498db7adb57fcebe`.
-`origin/main` `997897fd7cf914771e7d08e8030dc7123fab7d25`.
-Documentation `9c93abc916c8db191d3127c8279bc0575ca99711`.
-Handoff initial `ff3d177d0a376d0cb91c365864d7c11162e71d2b`, blob `dc729503b4ec99ba72a2effc6017ae8ecc3ebb8c`.
-Aucun staged. Les temporaires historiques restent non suivis. Les corrections de ce cycle sont locales et non publiées.
+Main `997897fd7cf914771e7d08e8030dc7123fab7d25`.
+Handoff initial `047ff36bae5cb6c3cc53542c3b25b9a2ddd31632`, blob `74f02f2947b83cfc52f66fbd45411d2ac95959e1`.
+Les travaux D1/D2 locaux sont toujours non commités. Aucun staged. Les temporaires historiques sont préservés.
 
-## 3. Sources lues
+## 3. A0 — Intégrité des captures
 
-Contrat du cycle, template §9.1, `layout.tsx`, `globals.css`, `StudioShell`, `studio-shell.css`, `studio-rail.ts`, `ProjectChrome`, les tokens du bandeau, le handoff précédent, et l'extraction Figma du nœud `1554:1893`, du bandeau `1554:1896` et du rail `1554:1894`. Les documents de gouvernance et de méthode cités n'ont pas été relus intégralement. Réserve documentaire.
+Les trois PNG du cycle précédent, 1680 × 970, ont les colonnes 1157 à 1679 identiques aux colonnes 0 à 522. 507 310 pixels, 100 %. Elles sont archivées dans `.tmp-sfia-review/history/visual-comparison-d1d2-capture-defect` et ne servent pas de preuve finale.
 
-## 4. Baseline
+Cause : le webview Cursor mesurait 579 CSS px, soit 1158 px physiques à DPR 2. `Emulation.setDeviceMetricsOverride` annonçait 1680 × 970, et `Page.captureScreenshot` avec `fromSurface` produisait un PNG de cette taille dont la partie droite recopiait la gauche. Le DOM, au même moment, avait `innerWidth` 1680, `scrollWidth` 1680 et un seul rail. Ce n'est pas un second shell CSS.
 
-Avant Inter, le titre « Réalisation terminée » était rendu par `.SF NS`, largeur d'encre 314 px. `document.fonts` était vide. Capture `runtime-reference-before.png`, 1680 × 970.
+Correction : capturer dans un viewport réellement dimensionné à 1680 × 970 et DPR 1. Playwright et `Page.captureScreenshot` produisent alors la même image, 0 pixel différent. Deux captures successives de l'inspection ont le même SHA. La copie du rail sur 246 px à x 1157 est de 0,005 % sur cette image. Le script de lancement porte maintenant cette contrainte.
 
-## 5. D1 — Inter
+## 4. A1 — Inter
 
-Version : Inter 4.1, tag `v4.1`, publiée le 16 novembre 2024.
-Source : `https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip`.
-SHA-256 de l'archive : `9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e`.
-Licence : SIL Open Font License 1.1. Fichier `projects/sfia-studio-next/web/src/fonts/inter/OFL.txt`, SHA-256 `262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a`.
-Fichiers retenus, format WOFF2 variable, latin couvrant le français :
+Inter 4.1, tag `v4.1`, SIL OFL 1.1, chargement `next/font/local`.
+`InterVariable.woff2` SHA-256 `693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3`.
+`InterVariable-Italic.woff2` SHA-256 `e564f652916db6c139570fefb9524a77c4d48f30c92928de9db19b6b5c7a262a`.
+`OFL.txt` SHA-256 `262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a`.
+Les seules requêtes de police vont vers `127.0.0.1:3110`. Le titre est rendu par `Inter Variable`, PostScript `InterVariable_opsz200000_wght2BC0000`. La version embarquée par Figma reste non établie.
 
-- `InterVariable.woff2`, 352 240 octets, SHA-256 `693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3`.
-- `InterVariable-Italic.woff2`, 387 976 octets, SHA-256 `e564f652916db6c139570fefb9524a77c4d48f30c92928de9db19b6b5c7a262a`.
+## 5. A2 — Shell
 
-La version exacte embarquée par Figma n'est pas exposée. Inter 4.1 est la distribution officielle figée, pas une preuve d'identité binaire avec Figma.
+Mesures Playwright, 1680 × 970, DPR 1, une seule rail.
 
-Chargement : `next/font/local` dans `src/app/layout.tsx`, classe sur `html` et `body`. Aucune nouvelle dépendance NPM. Aucun téléchargement au build ni à l'exécution. `--font-sans` consomme `--font-inter`.
+Inspection, frame 12.17 :
 
-Preuve navigateur sur le titre : `CSS.getPlatformFontsForNode` retourne `Inter Variable`, `isCustomFont: true`, PostScript `InterVariable_opsz200000_wght2BC0000`. Les ressources servies sont deux fichiers locaux `/_next/static/media/*.woff2`. Les graisses 400, 500, 600 et 700 répondent à `document.fonts.check`. L'italique est disponible et non synthétisé tant qu'aucun texte italique n'est affiché.
+- Rail x 0, y 0, 246 × 970, fond `rgb(12, 16, 26)`.
+- Bandeau x 246, y 0, 1434 × 70, fond `rgb(11, 16, 27)`.
+- Fil d'Ariane x 284, y 27, 239 × 15. Cible native x 285, y 27,5, 239 × 15.
+- Badge x 1535, y 28, 107 × 13, 11 px, graisse 600, `#7477ed`. Cible x 1534, y 28,5, 107 × 13.
+- Item actif 213 × 42, fond `rgb(41, 46, 93)`, texte blanc, graisse 600, rayon 8. Cible de largeur 214.
 
-Après Inter, l'encre de « Réalisation terminée » mesure 312 px, contre 328 px relevés sur le raster Figma. Aucun letter-spacing n'a été ajouté pour compenser.
+Les quatre variantes du composant partagé mesurent 246 px : personnel sur `surface=journal`, conversation, projet et inspection. Les libellés « Documents Nora » et « Sources Git » sont conservés.
 
-## 6. D2 — Shell
+Contradiction : la décision F1 du 7 novembre 2026 fixe conversation à 240 et inspection à 244. Les frames ultérieures lues, notamment Travail `700:40` et le rail 12.17 `1554:1894`, mesurent 246. Le code avait déjà uniformisé les quatre variantes à 246 avant ce cycle. Rétablir 240 et 244 contredirait ces frames. Ce cycle ne choisit pas. MORRIS DECISION REQUIRED.
 
-Référence projet lue : rail 246 × 970, fond `#0c101a`, item actif fond `#292e5d`, hauteur 42, rayon 8, texte 13 semibold `#f3f5ff`. Bandeau 1434 × 70, fond `#0b101b`, texte 12 medium `#a3b0c7` à gauche, badge texte 11 semibold `#7477ed` à droite.
+## 6. Gates
 
-Mesures après correction, viewport 1680 × 970 :
+- A0 PASS. Preuve : deux captures identiques, sans duplication.
+- A1 PASS.
+- A2 FAIL. Les rectangles du bandeau 12.17 sont dans la borne de 2 px, mais les largeurs F1 240 et 244 ne sont pas rétablies.
+- A3 NOT RUN pour Chantiers360. Le harness n'ouvre pas la base métier, et le candidat n'est pas publié sur DEV. Les 13 tests unitaires de police, d'isolation et de projection sont PASS.
+- A4 PARTIEL. L'archive nouvelle est intègre. Elle ne contient pas de comparaison pixel des quatre variantes ni de capture Chantiers360 du nouveau candidat.
 
-- Bandeau x 246, y 0, 1434 × 70.
-- Fil d'Ariane x 284, y 26, largeur 239. Cible x 285, y 27,5, largeur 239.
-- Badge x 1535, y 26, 107 × 17, couleur `rgb(116, 119, 237)`, graisse 600. Cible x 1534, y 28,5, largeur 107.
-- Item Exécution 213 × 42, fond `rgb(41, 46, 93)`, texte `rgb(243, 245, 255)`, graisse 600.
-
-Les largeurs F1 déjà codées restent 246 pour les quatre variantes. Les valeurs historiques 240 et 244 ne sont pas réimposées : le code courant les a déjà unifiées sur le rail projet et le contrat interdit d'appliquer une ancienne variante à une surface évoluée. Personnel, conversation et inspection n'ont pas été recapturés. G3 n'est donc pas passé.
-
-Les libellés produit « Documents Nora » et « Sources Git » sont conservés. Les libellés Figma « Documents » et « Dépôts Git » restent un écart nommé.
-
-## 7. 12.17
-
-L'inventaire natif du nœud `1554:1893` a été relu. Il ne constitue pas une matrice de styles calculés pour chaque descendant. Le mandat reste à y 607 contre une cible 604. Le titre produit reste « Réalisation terminée », alors que le bandeau de contenu Figma dit « Suivi de la réalisation ». Les actions produit supplémentaires sont conservées. 12.04e, 12.21 et les neuf états ne sont pas généralisés.
-
-## 8. Gates
-
-- G0 isolation : PASS. Porte positive inchangée, déplacée vers `src/lib/visual-reference-gate.ts`. Le port 3110 est arrêté. DEV nominal répond toujours 404 sur la route de qualification.
-- G1 contrat L2 exhaustif : FAIL. Géométrie relue, styles complets non produits pour chaque descendant.
-- G2 police : PASS.
-- G3 shell : FAIL. Variante projet mesurée, trois variantes non recapturées.
-- G4 fidélité 12.17 : FAIL.
-- G5 généralisation : NOT RUN.
-- G6 non-régression des surfaces : NOT RUN.
-- G7 Chantiers360 sur ce candidat : NOT RUN. Le runtime nominal n'a pas été remplacé.
-- G8 preuves et tests : PARTIEL. 13 tests unitaires PASS. TypeScript : 16 diagnostics, les mêmes fichiers historiques, aucun nouveau. CI NOT RUN — BY MANDATE.
-
-## 9. Runtime maintenu
+## 7. Runtime maintenu
 
 DEV `http://127.0.0.1:3100`, PID 49579, BUILD_ID `CCrcE3Sl4m02Imvn9e54K`, source `0e9179b7`, mode `cursor=LIVE github=REAL lane=DEV`.
-RECETTE PID 68594 sur `http://127.0.0.1:3200`, source `61976b98`.
-Les travaux locaux ne sont pas dans ce runtime.
+RECETTE PID 68594, source `61976b98`.
+Le port 3110 est libre.
 
-## 10. Archive
+## 8. Archive
 
-`.tmp-sfia-review/visual-comparison.zip`, 485 364 octets, SHA-256 `a4d6524f32772f93aa5ebbde72d919276048101f0f2858f20db8ae37c21876ac`. Elle contient uniquement les captures de ce cycle : avant Inter, après Inter, et après le shell. Elle ne contient pas les preuves des cycles précédents. L'ancien dossier est dans `.tmp-sfia-review/history/visual-comparison-0e9179b7`.
+`.tmp-sfia-review/visual-comparison.zip` mesure 1398067 octets, SHA-256 `90bb00661bd6ef660bfa44ac5d283b0183a79cf36e147aeeeab228893942f9cc`. Elle contient les captures Playwright de ce cycle. L'archive défectueuse précédente n'y est pas mélangée.
 
-## 11. Fichiers créés
+## 9. Fichiers créés
 
 `src/lib/visual-reference-gate.ts` :
 
@@ -111,35 +92,7 @@ export function visualReferenceAllowed(env: Record<string, string | undefined>):
 }
 ```
 
-`tests/unit/local-inter-font.test.ts` :
-
-```ts
-import { readFileSync } from "node:fs";
-import { createHash } from "node:crypto";
-import { describe, expect, it } from "vitest";
-
-const root = new URL("../../src/fonts/inter/", import.meta.url);
-
-function sha(name: string): string {
-  return createHash("sha256").update(readFileSync(new URL(name, root))).digest("hex");
-}
-
-describe("local Inter", () => {
-  it("matches the official Inter 4.1 variable files and the SIL license", () => {
-    expect(sha("InterVariable.woff2")).toBe(
-      "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3",
-    );
-    expect(sha("InterVariable-Italic.woff2")).toBe(
-      "e564f652916db6c139570fefb9524a77c4d48f30c92928de9db19b6b5c7a262a",
-    );
-    const license = readFileSync(new URL("OFL.txt", root), "utf8");
-    expect(license).toContain("SIL OPEN FONT LICENSE Version 1.1");
-    expect(license).toContain("Copyright (c) 2016 The Inter Project Authors");
-  });
-});
-```
-
-Licence intégrale `OFL.txt` :
+Licence :
 
 ```text
 Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
@@ -236,14 +189,25 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
-## 12. Diff des fichiers modifiés
+## 10. Diff non publié depuis 0e9179b7
 
-SHA-256 du diff exact non publié : `d66eacac7381551c52a53cd25ff362781931f555730ce37357697acc4ae0d325`.
-Les lignes de contexte vides sont écrites `[blank-context]` aux lignes 15, 28, 48, 75, 95, 105, 126, 167, 171, 180, 199, 203, 210, 248.
-Un espace seul à ces lignes restitue le diff et le SHA-256.
-Les deux WOFF2 ne sont pas inclus dans ce bloc. Leurs empreintes sont en section 5.
+SHA-256 `8087f7bc7919d11de56f81b8437c9f7418f918020ddd2d8d731f3e8979ded02b`.
+Lignes de contexte vides écrites `[blank-context]` : 27, 40, 60, 87, 107, 118, 140, 181, 185, 194, 213, 217, 224, 262.
+Un espace seul à ces lignes restitue le diff.
 
 ```diff
+diff --git a/projects/sfia-studio-next/web/scripts/visual-reference-start.sh b/projects/sfia-studio-next/web/scripts/visual-reference-start.sh
+index a7fd54b2..06d12d5f 100755
+--- a/projects/sfia-studio-next/web/scripts/visual-reference-start.sh
++++ b/projects/sfia-studio-next/web/scripts/visual-reference-start.sh
+@@ -1,5 +1,7 @@
+ #!/bin/sh
+ # Isolated visual qualification. Loopback only. No provider credentials.
++# Capture at a real 1680x970 viewport. Emulating that size inside a
++# narrower webview makes Page.captureScreenshot duplicate the left columns.
+ # Next.js does not override variables already present, including empty ones,
+ # so the real .env.local values cannot replace these blanks.
+ set -eu
 diff --git a/projects/sfia-studio-next/web/src/app/globals.css b/projects/sfia-studio-next/web/src/app/globals.css
 index f2ea2f24..3bd8f239 100644
 --- a/projects/sfia-studio-next/web/src/app/globals.css
@@ -320,7 +284,7 @@ index d3abc7ca..6ea4d0ff 100644
          </div>
 [blank-context]
 diff --git a/projects/sfia-studio-next/web/src/components/figma/tokens.css b/projects/sfia-studio-next/web/src/components/figma/tokens.css
-index 26f6b127..8b9a7404 100644
+index 26f6b127..7240dc11 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/tokens.css
 +++ b/projects/sfia-studio-next/web/src/components/figma/tokens.css
 @@ -2780,9 +2780,10 @@
@@ -336,7 +300,7 @@ index 26f6b127..8b9a7404 100644
    position: sticky;
    top: 0;
    z-index: 3;
-@@ -2862,20 +2863,25 @@
+@@ -2862,20 +2863,27 @@
     (Page 10). Shorter copy still occupies the contracted description box. */
 [blank-context]
  .project-space-breadcrumb {
@@ -345,6 +309,7 @@ index 26f6b127..8b9a7404 100644
 +  min-height: 15px;
 +  justify-content: space-between;
 +  font-size: 12px;
++  line-height: 15px;
 +  font-weight: 500;
 +  color: #a3b0c7;
  }
@@ -353,6 +318,7 @@ index 26f6b127..8b9a7404 100644
    flex-shrink: 0;
 -  font-size: 0.65rem;
 +  font-size: 11px;
++  line-height: 13px;
    font-weight: 600;
 -  letter-spacing: 0.08em;
 -  text-transform: uppercase;
@@ -495,10 +461,6 @@ index 06ffedf7..df1573e5 100644
  const open = { STUDIO_VISUAL_REFERENCE: "1", STUDIO_E2E: "1", STUDIO_LANE: "DEV" };
 ```
 
-## 13. Décisions
+## 11. Instruction ChatGPT
 
-Aucune publication. CR-C5-05 reste ouverte. LOT 2 IN PROGRESS. NO RELEASE. NOT ADOPTED.
-
-## 14. Instruction ChatGPT
-
-Avant de répondre à Morris, lire `sfia/review-handoff` et `sfia-review-handoff/latest-chatgpt-review.md`. Vérifier le SHA et le blob. Le candidat produit publié reste `0e9179b7` : le comparer aux travaux locaux décrits ici, sans les traiter comme publiés. Ne pas conclure à une fidélité graphique à partir des hashes. Les images sont locales.
+Avant de répondre à Morris, lire `sfia/review-handoff` et `sfia-review-handoff/latest-chatgpt-review.md`. Le produit distant reste `0e9179b7`. Les corrections sont locales. Ne pas utiliser les trois PNG dupliqués comme preuve. Lorsque Morris transmet la nouvelle archive, vérifier que les captures n'ont plus la copie des colonnes 0 à 522.
