@@ -5,13 +5,13 @@
 | Champ | Valeur |
 |---|---|
 | Date | 1er décembre 2026 (conception initiale : 29 novembre) |
-| Version | v0.17 |
+| Version | v0.18 |
 | Nature | Cadrage opérationnel de convergence et trajectoire de construction |
-| Statut | DOCUMENTED / CANDIDATE — C1–C4 ACCEPTED IN DEV WITH DOCUMENTED RESERVES ; correctif de collecte C5 ACCEPTED IN DEV WITH RESERVES ; fondations graphiques publiées et 12.17 MORRIS DEV VISUAL ACCEPTED (capture Chantiers360, périmètre borné) ; LOT 1 NOT ACCEPTED ; LOT 2 IN PROGRESS ; cycle C à engager sous mandat distinct ; CR-C5-05 ouverte ; NO RELEASE ; NOT ADOPTED |
+| Statut | DOCUMENTED / CANDIDATE — C1–C4 ACCEPTED IN DEV WITH DOCUMENTED RESERVES ; correctif de collecte C5 ACCEPTED IN DEV WITH RESERVES ; parcours UX/UI du cycle C publié, rendu observé accepté avec réserves pour poursuivre ; finalisation technique locale, CR-C5-05 PARTIAL ; NOT READY — AUTHORITY QUALIFICATION INCOMPLETE ; LOT 1 NOT ACCEPTED ; LOT 2 IN PROGRESS ; NO RELEASE ; NOT ADOPTED |
 | Jalon | R5 — ML5 — Livraison 2 |
 | Autorité | Morris |
 | Main observé | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
-| Candidat produit inspecté | `61976b98be2dfdfb92e9639e2fb10c51caa3276f` (cadrage initial) ; `50247ab226ec7c9eb894cbc2dee89409e6cd251b` (sortie DEV lot 1) ; `c21c54b9efee2844f0a97282f2d9bd151c7e6719` (C1 accepté avec réserves) ; `c18bb350a18596dbc6764b7dc376f02970b393f2` (C2 accepté avec réserves) ; `a33f9d4e70eaff026e951b1bd24c3f79cd1b6df3` (C3 accepté avec réserves) ; `7febd238ac93df115e8bc9ec8ba797626ef174f6` (finalisation C4 / C5 phase 1 revue avec conditions résiduelles) ; `77c2841c2a0e4755cdbdd413a2d8818aa7b18938` (continuité d'autorisation) ; `5860d622a68cfac142a57fb80a5bc4d7727c8c30` (reprise pré-effet historique) ; `5c7b48f864bf5ed63322d507278b360e10f55321` (collecte C5) ; `63ee33fcca1349894501edb82e57fe359b163a58` (fondations A) ; `cc9cc9205338a26d98ce76115986834043a0cb08` (12.17, candidat courant) |
+| Candidat produit inspecté | `61976b98be2dfdfb92e9639e2fb10c51caa3276f` (cadrage initial) ; `50247ab226ec7c9eb894cbc2dee89409e6cd251b` (sortie DEV lot 1) ; `c21c54b9efee2844f0a97282f2d9bd151c7e6719` (C1 accepté avec réserves) ; `c18bb350a18596dbc6764b7dc376f02970b393f2` (C2 accepté avec réserves) ; `a33f9d4e70eaff026e951b1bd24c3f79cd1b6df3` (C3 accepté avec réserves) ; `7febd238ac93df115e8bc9ec8ba797626ef174f6` (finalisation C4 / C5 phase 1 revue avec conditions résiduelles) ; `77c2841c2a0e4755cdbdd413a2d8818aa7b18938` (continuité d'autorisation) ; `5860d622a68cfac142a57fb80a5bc4d7727c8c30` (reprise pré-effet historique) ; `5c7b48f864bf5ed63322d507278b360e10f55321` (collecte C5) ; `63ee33fcca1349894501edb82e57fe359b163a58` (fondations A) ; `cc9cc9205338a26d98ce76115986834043a0cb08` (12.17, cycle B) ; `cb21d99305d398a19487d3af53bb83ec62efabf4` (cycle C publié, base du correctif local non commité) |
 | Base documentaire initiale | `e2a17b566fd3920ef8b2af75db652bbf3f7e1efe` |
 | Base de consolidation v0.2 | `198dfadbd840b24facaa2e2feb0ead044c520c41` — branche `docs/next-openai-studio-convergence-20261126` |
 | Base de consolidation v0.3 | `58a7a1903f5bc472ef95fb2d84c7db7e59cf82ff` — même branche documentaire |
@@ -29,6 +29,7 @@
 | Base de consolidation v0.15 | `e5dbdca36f89b42e51c13647076af041dd817df2` — même branche documentaire |
 | Base de consolidation v0.16 | `c475992ff56a3401606e3a25a21069c594f358eb` — même branche documentaire |
 | Base de consolidation v0.17 | `9c93abc916c8db191d3127c8279bc0575ca99711` — même branche documentaire |
+| Base de consolidation v0.18 | `ee20402aff8504f6b6e15024534842e2a485530d` — même branche documentaire |
 | Environnement local | NON OBSERVÉ |
 | Versioning produit | NO RELEASE — STABLE NOT AVAILABLE — NOT ADOPTED |
 
@@ -856,6 +857,29 @@ La référence de conception demeure la page Figma 12, notamment 12.17 `1554:189
 
 ---
 
+### 5.20. Sortie de la réalisation gouvernée — qualification technique et autorité résiduelle (01/12/2026)
+
+**Parcours utilisateur :** le cycle C `cb21d993` a généralisé la présentation de l'exécution à partir de 12.17 et de la méthode Figma–Cursor v1.2. Le registre distingue la version et la tentative ; le suivi conserve une surface commune et une projection ; le rapport original demeure en lecture seule. La revue de l'archive C est favorable avec réserves. Morris donne GO de finalisation technique et fonctionnelle après cette revue ; l'acceptation du rendu observé reste bornée aux surfaces effectivement observées, sans conformité F2 globale ni recette des neuf états inférée. Ne pas rouvrir le chantier esthétique.
+
+**Constat as-built local :** le candidat non commité sur `cb21d993` (handoff `9dd50f99`, 14 fichiers, +502/−41) corrige les fixtures de restitution par état (CR-UX-C01), harmonise la consultation du rapport (CR-UX-C02) et étend `commitProviderCall` au contrôle d'autorité sous verrou de réalisation. Le point d'engagement local est une transaction courte avant `dispatchCursorRun`. Elle prend le verrou consultatif de réalisation, puis les verrous utiles sur la tentative, la décision, les restrictions, le contrat, l'intervention et les rattachements Git. Le moteur D6 existant est réutilisé. L'insertion de restriction est ordonnée par le verrou de réalisation. Le claim, STOP et les observations historiques restent déterminants. Aucun appel réseau fournisseur ne doit être placé sous transaction. Le contrôle de SHA Git distant reste hors transaction ; ne pas promettre d'atomicité distribuée.
+
+**Revue indépendante :** l'amélioration n'établit pas toutes les garanties du point d'engagement. Le candidat ne doit pas être présenté comme qualifié pour sortie du lot 2. Les points suivants sont des écarts de réalisation, non de nouvelles décisions d'architecture :
+
+| Écart | Constat | Condition de sortie proposée |
+|---|---|---|
+| CR-C5-05a — Autorité Git locale | Le contrôle relit le rattachement et le nom du dépôt mais ne reprend pas entièrement les contrôles d'autorisation courante de `listProjectGitSources` (projet/propriétaire, dépôt ACTIVE, intégration CONNECTED, droits applicables). | Réutiliser la sémantique du propriétaire Git et ordonner les mutations locales pertinentes avec l'engagement ; tester retrait, déconnexion et détachement avant effet. Ne pas confondre accès local et état distant GitHub. |
+| CR-C5-05b — Applicabilité courante | `assertCurrentCursorAuthority` reçoit `tx` ; `assertTechnicalContractMandateApplicable` et ses lectures cognitives, investigation et D4 utilisent encore `db`. Le verrou de réalisation seul ne démontre pas l'ordre de toutes les mutations déterminantes. | Utiliser un contexte de lecture cohérent et démontrer la sérialisation des écritures pertinentes, y compris révisions D4 nouvelles ; vérifier le bail au point effectif d'engagement, après les lectures/verrous. Tester les deux ordres concurrents ; pas de deuxième moteur ni transaction réseau. |
+| CR-C5-05c — Refus pré-effet | Le refus ajoute un diagnostic sans issue explicite de détention du claim ; une tentative DISPATCHED pourrait devenir UNKNOWN à tort. | Persister un refus connu sans effet, libérer le claim sous clôture sûre et conserver la décision/empreintes/observations ; appliquer les règles existantes de nouvelle autorisation ou reprise sans réactivation automatique. Ne pas convertir un effet incertain en refus certain. |
+| CR-C5-05d — Oracle de preuve | `readScriptedDispatchCount` compte les nouveaux runs après idempotence, non chaque invocation de l'adaptateur. | Distinguer invocations, nouveaux engagements et rejeux ; zéro invocation pour refus pré-effet, engagement nominal unique, absence de redispatch pour effet possible. |
+
+**Frontière de garantie :** l'objectif validé reste une autorité applicable au point d'engagement local, sans effet non autorisé ni redispatch aveugle. L'effet externe et son ACK ne sont pas atomiques avec PostgreSQL. Une révocation avant engagement doit bloquer ; après engagement, le traitement suit l'observation et le STOP existants. Un changement structurant de persistance, contrat public ou architecture nécessite un arbitrage Morris préalable.
+
+**Preuves et sortie :** 61 tests PASS et neuf états ouverts dans un navigateur isolé sont rapportés pour le correctif local. ChatGPT a vérifié le patch distant et les propriétaires de base, non le worktree, les tests ou les PNG de ce cycle. Les preuves SCRIPTED ne valent pas LIVE/REAL. Le registre 12.04e et la consultation historique Chantiers360 n'ont pas été réexercés sur ce candidat. CR-UX-C01/C02 restent favorables sur code, réception finale à contrôler sur candidat publié. Le prochain delivery est limité à CR-C5-05a–d et leurs preuves, à la non-régression impactée et à la consultation post-publication. Pas de requalification graphique générale. Commit, push produit et remplacement DEV uniquement sous GO explicite ; recette et lot 3 sous gates distincts. Aucune clôture de lot ni adoption anticipée.
+
+Sources : [cycle C](https://github.com/mcleland147/sfia-workspace/commit/cb21d99305d398a19487d3af53bb83ec62efabf4), [handoff C](https://github.com/mcleland147/sfia-workspace/blob/a174a7df7ab1347b113b044b7bf88d357a267357/sfia-review-handoff/latest-chatgpt-review.md), [handoff finalisation locale](https://github.com/mcleland147/sfia-workspace/blob/9dd50f99262820e6b8a92021ece58091b540b090/sfia-review-handoff/latest-chatgpt-review.md), revue ChatGPT et décisions Morris du 01/12/2026.
+
+---
+
 ## 6. Lot 3 — Résultats, preuves et qualification
 
 ### 6.1. Résultat utilisateur
@@ -1152,7 +1176,7 @@ Les écrans ne doivent pas compenser artificiellement une incohérence du modèl
 
 Les changements structurants de présentation sont instruits à partir des maquettes Figma existantes avant implémentation. La page 12 actualisée et validée comme cible de conception est référencée au §5.15 ; les preuves BROWSER et l'audit des interactions restent distincts de cette validation.
 
-La référence 12.17 acceptée en DEV sert de base commune pour les autres états ; appliquer la [méthodologie Figma–Cursor v1.2](../ux-ui/methodologie-contrat-figma-cursor.md), validée en contenu par Morris. Les gates F2, de comportement et de RECETTE restent distincts de la revue visuelle DEV.
+La référence 12.17 acceptée en DEV sert de base commune pour les autres états ; appliquer la [méthodologie Figma–Cursor v1.2](../ux-ui/methodologie-contrat-figma-cursor.md), validée en contenu par Morris. Les gates F2, de comportement et de RECETTE restent distincts de la revue visuelle DEV. Le cycle C est publié et la revue est favorable sur le périmètre observé ; les neuf états ont été ouverts selon le rapport de qualification isolée du candidat local non commité. F2 global NOT PROVEN ; voir §5.20.
 
 Les captures runtime sont nécessaires à une qualification UX forte.
 
@@ -1171,9 +1195,9 @@ Les captures runtime sont nécessaires à une qualification UX forte.
 | Vérification indépendante D8 | Ne pas activer sans garanties suffisantes |
 | WEB LIVE | Réserve conservée ; aucune activation implicite |
 | Dictée et administration | Hors périmètre immédiat de Livraison 2 |
-| F2 et qualification UX globale | Exigences conservées selon les gates existants ; 12.17 acceptée visuellement en DEV au périmètre observé ; autres états à qualifier ; F2 global NOT PROVEN. |
-| CR-C5-05 — autorité/reprise pré-effet | Bloquante avant acceptation du lot 2 et préparation RECETTE. |
-| Séparation restrictions métier/diagnostics | À traiter au cycle C ou avant l'effet concerné ; préserver les restrictions contractuelles. |
+| F2 et qualification UX globale | 12.17 acceptée en DEV ; cycle C publié, revue favorable avec réserves ; neuf états ouverts sur harness local selon rapport, captures du dernier cycle non inspectées ; F2 global NOT PROVEN. |
+| CR-C5-05 — autorité/reprise pré-effet | PARTIAL ; a/b bloquants, c à corriger, d preuve à renforcer ; conditions §5.20 avant acceptation du lot 2 et préparation RECETTE. |
+| Séparation restrictions métier/diagnostics | Filtrage corrigé au cycle C ; sources structurées, restrictions préservées. Les autres réserves d'autorité restent ouvertes. |
 
 Les réserves précédentes ne sont pas automatiquement clôturées par la progression de Livraison 2.
 
@@ -1184,6 +1208,8 @@ Les autres réserves conservent leur trajectoire, leur statut et leurs critères
 ---
 
 ## 12. Qualification intégrée de Livraison 2
+
+**Actualisation v0.18 :** distinguer les tests PostgreSQL avec provider SCRIPTED, les captures du harness isolé, la consultation historique de Chantiers360, les preuves LIVE/REAL antérieures et la future qualification intégrée. Aucun nouveau run ni campagne de recette autorisés par cette consolidation. Les preuves et réserves du candidat local sont détaillées au §5.20 et dans le suivi §7.12.
 
 Le scénario directeur doit être un véritable travail métier réalisé avec Nora et Cursor.
 
@@ -1285,4 +1311,6 @@ Aucun nouveau GO technique, nouveau dispatch, PR, merge, changement de doctrine,
 
 **Actualisation v0.17 :** correctif C5 accepté DEV avec réserves, fondations A publiées et rendu 12.17 accepté visuellement par Morris sur `cc9cc920`. La suite est le delivery des autres surfaces et états du lot 2, sous contrat et GO distincts ; suivi §7.11 prévaut pour l'état opérationnel. CR-C5-05 et qualification intégrée restent ouvertes. Aucun GO lot 3/4, LIVE, RECETTE, PR, merge ou adoption. Morris valide le contenu v0.17 et la méthode v1.2 le 01/12/2026, et autorise leur intégration documentaire avec le suivi sur la branche existante, limitée aux trois fichiers, sans effet runtime.
 
-**État : R5 IN PROGRESS — ML5 OPEN — LIVRAISON 2 CONVERGENCE CANDIDATE — NOT ADOPTED.**
+**Actualisation v0.18 :** cycle C publié `cb21d993` ; GO de finalisation technique après revue favorable avec réserves. Candidat local non commité, handoff `9dd50f99` ; CR-C5-05 partielle, sortie non prête. §5.20 et suivi §7.12 priment. Prochaine action : correction ciblée a–d, qualification et publication sous mandat explicite, puis gate Morris. Morris autorise le 01/12/2026 l'intégration directe des deux amendements de conception et de suivi sur la branche documentaire existante ; aucun effet technique, aucune promotion.
+
+**État : LOT 1 NOT ACCEPTED — LOT 2 IN PROGRESS — ML5 OPEN — R5 IN PROGRESS — R6 NOT STARTED — NO RELEASE — NOT ADOPTED.**
