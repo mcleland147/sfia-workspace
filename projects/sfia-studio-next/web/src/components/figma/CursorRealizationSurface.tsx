@@ -1002,7 +1002,7 @@ export function CursorRealizationSurface(props: {
               availability: restitutionAvailabilityLabel(triple?.sdk.availability),
               detail: triple?.sdk.reason ?? null,
               currentAccess: triple?.sdk.currentAccess,
-              consultable: Boolean(followedAttempt.live.sdkOriginalReport?.originalText) && triple?.sdk.currentAccess === "authorized",
+              consultable: Boolean(followedAttempt.live.sdkOriginalReport?.originalText) && triple?.sdk.currentAccess !== "inaccessible" && triple?.sdk.currentAccess !== "unidentified" && triple?.sdk.currentAccess !== "not_collected",
             },
             {
               key: "handoff",
