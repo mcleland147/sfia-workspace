@@ -39,6 +39,11 @@ export type BilanDossierStructured = {
     baseRef?: string | null;
     remoteSha?: string | null;
   } | null;
+  restitutions?: {
+    sdk?: { availability?: string; fingerprint?: string | null };
+    handoff?: { availability?: string; commitSha?: string | null };
+    productions?: { availability?: string; bounded?: boolean };
+  };
   terminalStatus?: string | null;
   pipelineStatus?: string | null;
   availability?: "none" | "forming" | "partial" | "available";
@@ -242,7 +247,8 @@ export function RealizationBilan(props: {
               rubrique="GIT ET CONTINUITÉ"
               facts={[
                 `Branche / base : ${d?.git?.branch ?? "N/A"} / ${d?.git?.baseRef ?? "N/A"}`,
-                `SHA local déclaré : ${d?.git?.tipSha ?? "N/A"}`,
+                `SHA de travail : ${d?.git?.tipSha ?? "non établi"}`,
+                `Handoff : ${d?.restitutions?.handoff?.commitSha ?? "non établi"}`,
                 `SHA distant vérifié : ${d?.git?.remoteSha ?? "non constaté"}`,
                 "Aucun PR, merge ni promotion induits",
               ]}

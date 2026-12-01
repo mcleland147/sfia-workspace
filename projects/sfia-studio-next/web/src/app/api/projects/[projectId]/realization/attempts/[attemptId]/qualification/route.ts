@@ -84,7 +84,14 @@ function consultationDossier(input: {
     testsCaptured: listed(input.assessed.testsCaptured.state, input.manifest?.testsCaptured),
     gaps: listed(input.assessed.gaps.state, input.manifest?.gaps),
     sourcesConsulted: input.manifest?.sourcesConsulted,
-    git: input.manifest?.git ?? null,
+    git: input.manifest?.git
+      ? {
+          branch: input.manifest.git.branch ?? null,
+          baseRef: input.manifest.git.baseSha ?? null,
+          tipSha: input.manifest.git.tipSha ?? null,
+          remoteSha: null,
+        }
+      : null,
     terminalStatus: typeof input.live.terminalStatus === "string" ? input.live.terminalStatus : null,
     pipelineStatus:
       typeof input.live.restitutionPipelineStatus === "string" ? input.live.restitutionPipelineStatus : null,
