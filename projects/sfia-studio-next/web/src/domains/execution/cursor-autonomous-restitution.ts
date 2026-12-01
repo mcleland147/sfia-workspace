@@ -33,6 +33,13 @@ import {
   studioFeedFromSources,
   type StudioRetainedObservations,
 } from "@/domains/proofs/studio-qualification";
+import {
+  analysisStorageLine,
+  interpretRealizationReply,
+  REALIZATION_ANALYSIS_TOOL_INSTRUCTION,
+  renderRealizationAnalysis,
+  snapshotFromLimits,
+} from "@/domains/proofs/realization-analysis";
 import { assessRealizationDossier } from "./realization-dossier";
 import { mergeAttemptProjection } from "./attempt-observation";
 import { readConfinedWorkspaceFile } from "@/domains/proofs/d8-path-confine";
@@ -1429,8 +1436,8 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
               userText: [
                 prompt,
                 "",
-                "OUTILS D8 OBLIGATOIRES: list_realization_evidence, read_realization_handoff_report, read_attempt_workspace_file.",
-                "Ne te fonde pas uniquement sur un extrait. Distingue CONSULTÉ / métadonnée / déclaration.",
+                REALIZATION_ANALYSIS_TOOL_INSTRUCTION,
+                "Répondre par un objet JSON structuré. Une pièce seulement listée n'est pas une source consultée.",
               ].join("\n"),
               contextSnippets: [
                 `attemptId=${row.id}`,
@@ -1460,14 +1467,26 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
             reply.status === "COMPLETE" &&
             raw.length > 0;
           if (liveOk) {
-            noraMarkdown = raw.includes("ANALYSE COGNITIVE NORA (D3)")
-              ? raw
-              : `[ANALYSE COGNITIVE NORA (D3)]\n\n${raw}`;
-            limits.push(
-              "NORA_COGNITIVE_AUTONOMOUS_CONDUCTOR",
-              `NORA_WORK:${reply.conductor?.workId ?? "unknown"}`,
-              `NORA_TOOLS:${reply.toolCallsObserved ?? 0}`,
-            );
+            const interpreted = interpretRealizationReply({
+              replyText: raw,
+              journal: reply.observedToolSources ?? [],
+              snapshotRef: snapshotFromLimits(q.limits),
+              qualificationId: qualificationId ?? "",
+              attemptId: row.id,
+              contractFingerprint: plan.contractFingerprint,
+              provenance: "NORA_COGNITIVE",
+            });
+            if (interpreted.status === "sourced" && interpreted.analysis) {
+              noraMarkdown = renderRealizationAnalysis(interpreted.analysis);
+              limits.push(
+                "NORA_COGNITIVE_AUTONOMOUS_CONDUCTOR",
+                analysisStorageLine(interpreted.analysis),
+                `NORA_WORK:${reply.conductor?.workId ?? "unknown"}`,
+                `NORA_TOOLS:${reply.toolCallsObserved ?? 0}`,
+              );
+            } else {
+              limits.push("ANALYSIS_NOT_SOURCED", "FALLBACK_DETERMINISTIC_SYNTHESIS");
+            }
           } else {
             limits.push(
               `NORA_COGNITIVE_UNAVAILABLE_${reply.mode}`,

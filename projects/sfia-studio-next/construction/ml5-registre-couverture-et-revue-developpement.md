@@ -766,3 +766,16 @@ Morris a accepté, pour la qualification bornée de Chantiers360, que le compte 
 | Parcours de suivi corrigé | DETERMINISTIC PROVEN plus navigateur terminal | en-tête unique, registre synthétique, trois consultations | Revue visuelle Morris ouverte |
 
 | Transposition mesurée du suivi | DETERMINISTIC PROVEN plus comparaison navigateur | une projection, chronologie après reprise, trois écrans confrontés | Revue visuelle Morris ouverte |
+
+## 21. Analyse Nora de la réalisation — 1er décembre 2026
+
+Les 99 exigences ne sont pas requalifiées. Cette section trace seulement le raccordement de l'analyse.
+
+| Point | Statut | Propriétaire | Preuve | Limite |
+|---|---|---|---|---|
+| Observations internes | BEHAVIOR PROVEN | `presentLiveForConsultation` | GET tentative et liste sans le snapshot interne | Les propriétaires serveur le conservent |
+| Preuve nouvelle | BEHAVIOR PROVEN | `integrateConsultedProof` | une production lue complète le critère ; une capture non lue ne l'améliore pas | Pas de nouvelle campagne Git |
+| Lecture des trois restitutions | BEHAVIOR PROVEN en substitution | outils D8 du conducteur existant | contrat, rapport SDK, handoff et production journalisés | Pas une pertinence Nora LIVE |
+| Avis et snapshot | BEHAVIOR PROVEN | `attachValidatedRealizationAnalysis` | référence inventée refusée, snapshot obsolète refusé, synthèse non substituée à l'avis | La variabilité du modèle reste en RECETTE |
+| Quatre onglets | BEHAVIOR PROVEN | `RealizationBilan` | même dossier, aucun appel au changement d'onglet | Finition graphique en C4 |
+| Continuité C3 | BEHAVIOR PROVEN pour la lecture | `loadRealizationAnalysisForContinuity` | identités et sources retrouvées | C3 n'est pas implémenté |

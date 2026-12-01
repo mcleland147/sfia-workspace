@@ -215,3 +215,11 @@ Manifeste détaillé : [`ml5-recette-cutover-manifest-20261127.md`](./ml5-recett
 
 Preuves cutover : `…/web/.sfia-evidence/recette-cutover-20261127/` (gitignored).  
 Preuves activation : `…-recette-build-e8e6e06961fa/…/web/.sfia-evidence/recette-op-activation-20261127/` (gitignored).
+
+## 11. Preuves différées après l'analyse Nora — 1er décembre 2026
+
+| Scénario | Résultat attendu | Preuve obtenue | Motif | Impact C3 | Responsable | Cible | Clôture |
+|---|---|---|---|---|---|---|---|
+| Pertinence d'un avis Nora sur une réalisation réelle | L'avis explique l'attendu, le réalisé et les écarts utiles au Pilote | Substitution déterministe seulement | Pas de consommation LIVE dans ce cycle | C3 peut lire l'avis persisté, pas juger sa pertinence réelle | Morris | RECETTE | GO distinct |
+| Réalisation incomplète réelle | L'avis reste réservé ou indéterminé sans inventer les pièces | Non exécuté | Même motif | La reprise reste possible | Morris | RECETTE | GO distinct |
+| Révocation réelle chez le fournisseur | Le contenu cesse d'être lisible | Détachement local seulement | Le fournisseur n'est pas appelé | Aucun | Morris | RECETTE | GO distinct |

@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-01-ML5-L3-C2B-NORA-ANALYSIS
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — analyse cognitive Nora et restitution métier
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `49b5c2f552b77294d8d9fb9ae636eaf9dacccf1d`
+- **commit**: `feat(next): analyze realization evidence with Nora`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: observations internes retirées de la consultation, preuve nouvelle intégrée seulement si elle est lue, outils de lecture du contrat, du rapport SDK, du handoff et des productions, avis structuré rattaché au snapshot, quatre onglets alimentés par le même dossier.
+- **reserves**: pertinence cognitive LIVE, analyse d'une réalisation métier réelle, révocation réelle chez le fournisseur, finition graphique. CI non exécutée. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-01-ML5-L3-C2A-FINALIZATION
 
 - **date_local**: 2026-12-01 (Europe/Paris)

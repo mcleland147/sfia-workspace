@@ -2728,8 +2728,9 @@ async function presentLiveForConsultation(
   const guardedReport = !reportDenied && live.reportMarkdown
     ? restrictIncomingContent(live.reportMarkdown, SDK_REPORT_MAX_BYTES)
     : null;
+  const { studioQualificationObservations: _internalObservations, ...consultable } = live;
   const base = {
-    ...live,
+    ...consultable,
     reportMarkdown:
       guardedReport && !guardedReport.restricted && !guardedReport.tooLarge ? guardedReport.text : null,
     sdkOriginalReport: live.sdkOriginalReport

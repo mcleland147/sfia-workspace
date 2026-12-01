@@ -28,6 +28,7 @@ import {
   type CursorQualificationInput,
   type CursorQualificationResult,
 } from "./cursor-qualify";
+import { staticEvaluateContentAgainstCriterion } from "./studio-isolated-verify";
 
 export type StudioRestitutionAccess = {
   contentAuthorized: boolean;
@@ -264,6 +265,99 @@ export function observationFingerprint(input: {
     .digest("hex");
 }
 
+export async function loadAttemptLiveRaw(
+  attemptId: string,
+  pilotId: string,
+  projectId: string,
+): Promise<CursorLiveProjection | null> {
+  const row = (
+    await db
+      .select({ resultJson: effectAttempts.resultJson })
+      .from(effectAttempts)
+      .where(
+        and(
+          eq(effectAttempts.id, attemptId),
+          eq(effectAttempts.pilotId, pilotId),
+          eq(effectAttempts.projectId, projectId),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (!row) return null;
+  try {
+    return JSON.parse(row.resultJson || "{}") as CursorLiveProjection;
+  } catch {
+    return {};
+  }
+}
+
+export async function loadRetainedObservations(
+  attemptId: string,
+  pilotId: string,
+  projectId: string,
+): Promise<StudioRetainedObservations | null> {
+  const live = await loadAttemptLiveRaw(attemptId, pilotId, projectId);
+  return live?.studioQualificationObservations ?? null;
+}
+
+/**
+ * A new proof changes the evaluated observations only when its content was read.
+ * A reference, a manifest entry or capture metadata does not count as consulted.
+ */
+export function integrateConsultedProof(input: {
+  observations: StudioRetainedObservations | null;
+  criteria: string[];
+  proofRef: string;
+  consultedText: string | null;
+}): { observations: StudioRetainedObservations; upgraded: boolean; limit: string } {
+  const base: StudioRetainedObservations = {
+    retained: true,
+    criterionEvidence: { ...(input.observations?.criterionEvidence ?? {}) },
+    gitFacts: input.observations?.gitFacts,
+    gitFactsVerified: input.observations?.gitFactsVerified,
+    gitRequired: input.observations?.gitRequired,
+    sourceContradiction: input.observations?.sourceContradiction,
+    manifest: input.observations?.manifest ?? null,
+  };
+  const evidence = { ...(base.criterionEvidence ?? {}) };
+  if (!input.consultedText?.trim()) {
+    const targets = Object.keys(evidence).length > 0 ? Object.keys(evidence) : input.criteria.slice(0, 1);
+    for (const criterion of targets) {
+      if (!criterion) continue;
+      const current = evidence[criterion];
+      if (current?.verified) continue;
+      evidence[criterion] = {
+        refs: [...new Set([...(current?.refs ?? []), input.proofRef])],
+        verified: false,
+        contradicted: current?.contradicted,
+      };
+    }
+    return {
+      observations: { ...base, criterionEvidence: evidence },
+      upgraded: false,
+      limit: "NEW_PROOF_NOT_CONSULTED",
+    };
+  }
+  let upgraded = false;
+  for (const criterion of input.criteria) {
+    const current = evidence[criterion];
+    if (current?.verified) continue;
+    const check = staticEvaluateContentAgainstCriterion(criterion, input.consultedText);
+    if (!check.ok) continue;
+    evidence[criterion] = {
+      refs: [...new Set([...(current?.refs ?? []), input.proofRef])],
+      verified: true,
+      contradicted: false,
+    };
+    upgraded = true;
+  }
+  return {
+    observations: { ...base, criterionEvidence: evidence },
+    upgraded,
+    limit: upgraded ? "NEW_PROOF_INTEGRATED" : "NEW_PROOF_CONSULTED_NOT_RELEVANT",
+  };
+}
+
 /** One input assembly for the automatic path and the explicit path. */
 export function studioFeedFromSources(input: {
   contractFingerprint: string;
@@ -429,7 +523,9 @@ export function presentStoredQualification(input: {
   } catch {
     history = [];
   }
-  const limits = JSON.parse(input.limitsJson || "[]") as string[];
+  const limits = (JSON.parse(input.limitsJson || "[]") as string[]).filter(
+    (item) => typeof item === "string" && !item.startsWith("REALIZATION_ANALYSIS:"),
+  );
   if (input.contentAuthorized) {
     return {
       contentAccess: "authorized" as const,
@@ -484,6 +580,7 @@ export async function commitStudioRequalification(input: {
   handoffIntegrityHash: string | null;
   snapshotRef: string;
   now: Date;
+  nextObservations?: StudioRetainedObservations | null;
 }) {
   return db.transaction(async (tx) => {
     await tx.execute(
@@ -544,6 +641,19 @@ export async function commitStudioRequalification(input: {
     });
     if (currentFingerprint !== input.inputFingerprint) {
       throw new StudioError("CONFLICT", "QUALIFICATION_INPUT_CHANGED", { exposeMessage: true });
+    }
+    if (input.nextObservations && attemptRow) {
+      let stored: Record<string, unknown> = {};
+      try {
+        stored = JSON.parse(attemptRow.resultJson || "{}") as Record<string, unknown>;
+      } catch {
+        stored = {};
+      }
+      stored.studioQualificationObservations = input.nextObservations;
+      await tx
+        .update(effectAttempts)
+        .set({ resultJson: JSON.stringify(stored) })
+        .where(eq(effectAttempts.id, locked.attemptId));
     }
     let history: unknown[] = [];
     try {

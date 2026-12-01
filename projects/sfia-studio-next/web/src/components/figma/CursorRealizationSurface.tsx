@@ -32,6 +32,7 @@ import {
 } from "./realization-presentation";
 import {
   RealizationBilan,
+  type RealizationAnalysisView,
   type BilanDossierStructured,
   type BilanTab,
 } from "./RealizationBilan";
@@ -272,6 +273,7 @@ export function CursorRealizationSurface(props: {
     limits: string[];
     noraAnalysisMarkdown?: string | null;
     noraAnalysisKind?: string | null;
+    analysis?: RealizationAnalysisView | null;
     dossier?: BilanDossierStructured | null;
   } | null>(null);
   const [bilanTab, setBilanTab] = useState<BilanTab>("synthese");
@@ -669,6 +671,7 @@ export function CursorRealizationSurface(props: {
           limits: string[];
           noraAnalysisMarkdown?: string | null;
           noraAnalysisKind?: string | null;
+          analysis?: RealizationAnalysisView | null;
           updatedAt?: string | null;
           dossier?: BilanDossierStructured | null;
         };
@@ -733,6 +736,7 @@ export function CursorRealizationSurface(props: {
           limits: j.qualification.limits,
           noraAnalysisMarkdown: j.qualification.noraAnalysisMarkdown,
           noraAnalysisKind: j.qualification.noraAnalysisKind,
+          analysis: j.qualification.analysis ?? null,
           dossier: j.qualification.dossier ?? null,
         });
         setPendingRequalify({
@@ -751,6 +755,7 @@ export function CursorRealizationSurface(props: {
         limits: j.qualification!.limits,
         noraAnalysisMarkdown: j.qualification!.noraAnalysisMarkdown,
         noraAnalysisKind: j.qualification!.noraAnalysisKind,
+        analysis: j.qualification!.analysis ?? null,
         dossier: j.qualification!.dossier ?? null,
       });
       props.onPilotConsulted?.({
@@ -2055,6 +2060,7 @@ export function CursorRealizationSurface(props: {
                 limits={bilan.limits}
                 noraAnalysisMarkdown={bilan.noraAnalysisMarkdown}
                 noraAnalysisKind={bilan.noraAnalysisKind}
+                analysis={bilan.analysis}
                 dossier={bilan.dossier}
                 activeTab={bilanTab}
                 onTabChange={setBilanTab}

@@ -7,8 +7,8 @@
 import { createHash } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { effectAttempts } from "@/db/schema";
-import type { CursorExecutionPlan } from "@/domains/execution/types";
+import { effectAttempts, realizationQualifications, technicalContracts } from "@/db/schema";
+import type { CursorExecutionPlan, CursorLiveProjection } from "@/domains/execution/types";
 import type { ToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import { recordToolSource } from "@/domains/conversation/tool-source-journal";
 import {
@@ -20,7 +20,11 @@ import {
   readConfinedWorkspaceFile,
   type ConfineDenyReason,
 } from "./d8-path-confine";
-import { resolveStudioRestitutionAccess } from "./studio-qualification";
+import {
+  localProvenanceEstablished,
+  resolveStudioRestitutionAccess,
+  studioRepositoryGate,
+} from "./studio-qualification";
 
 const MAX_TEXT_CHARS = 24_000;
 
@@ -185,6 +189,7 @@ export async function listRealizationEvidence(scope: D8EvidenceScope) {
       coverage: plan?.workspaceCwd ? ("FOUND" as const) : ("NOT_FOUND" as const),
       note: "Lecture fichier uniquement via read_attempt_workspace_file + chemin relatif",
     },
+    ...identifiedRestitutions(attempt.resultJson),
   ];
   const out = {
     coverage: "OPENED" as const,
@@ -370,6 +375,34 @@ export async function readAttemptWorkspaceFile(
     charge(scope, out);
     return out;
   }
+  if (access.reason === "MISSING") {
+    const repository = plan.gitScope?.repositoryFullName?.trim() || null;
+    const gate = await studioRepositoryGate({
+      pilotId: scope.pilotId,
+      projectId: scope.projectId,
+      repositoryFullName: repository,
+    });
+    const local = localProvenanceEstablished({
+      effectProviderMode: plan.effectProviderMode,
+      repository,
+      mandatedRepository: repository,
+    });
+    if (gate === "not_current" || (gate !== "authorized" && !local)) {
+      const out = {
+        coverage: "DENIED" as const,
+        reason: gate === "not_current" ? "ACCESS_NOT_CURRENT" : "ORIGIN_UNDETERMINED",
+        content: null,
+      };
+      journalD8(scope, {
+        tool: "read_attempt_workspace_file",
+        ref: relativePath || "(empty)",
+        coverage: "DENIED",
+        notes: "repository authority required even without a handoff",
+      });
+      charge(scope, out);
+      return out;
+    }
+  }
   if (!plan.workspaceCwd?.trim()) {
     const out = {
       coverage: "DENIED" as const,
@@ -551,6 +584,424 @@ export async function readEvidenceCaptureMeta(
     coverage: "DISCOVERED",
     versionOrSha: cap.contentSha256,
     notes: "metadata opened — binary content not consulted",
+  });
+  charge(scope, out);
+  return out;
+}
+
+function identifiedRestitutions(resultJson: string | null): Array<Record<string, unknown>> {
+  let live: CursorLiveProjection = {};
+  try {
+    live = JSON.parse(resultJson || "{}") as CursorLiveProjection;
+  } catch {
+    live = {};
+  }
+  const pieces: Array<Record<string, unknown>> = [
+    {
+      kind: "SDK_ORIGINAL_REPORT",
+      coverage: live.sdkOriginalReport?.originalText ? "FOUND" : "NOT_FOUND",
+      byteLength: live.sdkOriginalReport?.originalText?.length ?? 0,
+      note: "Identifié — le contenu n'est pas consulté par cette liste",
+    },
+    {
+      kind: "AUTHORIZED_CONTRACT",
+      coverage: "FOUND",
+      note: "Le contrat est celui de la tentative — identifiant non choisi par le modèle",
+    },
+  ];
+  for (const ref of live.tripleRestitution?.productionRefs ?? []) {
+    pieces.push({
+      kind: "GIT_PRODUCTION",
+      path: ref.path,
+      commitSha: ref.commitSha,
+      coverage: "FOUND",
+      contentHeld: typeof ref.content === "string" && ref.content.trim().length > 0,
+      note: "Identifié — le contenu n'est pas consulté par cette liste",
+    });
+  }
+  return pieces;
+}
+
+function parseAttemptLive(resultJson: string | null): CursorLiveProjection {
+  try {
+    return JSON.parse(resultJson || "{}") as CursorLiveProjection;
+  } catch {
+    return {};
+  }
+}
+
+/** Original SDK report of this attempt. The model cannot name another report. */
+export async function readSdkOriginalReport(scope: D8EvidenceScope) {
+  if (scope.budget.remainingCalls <= 0 || scope.budget.remainingChars <= 0) {
+    journalD8(scope, {
+      tool: "read_sdk_original_report",
+      ref: scope.attemptId,
+      coverage: "DENIED",
+      notes: "budget exhausted",
+    });
+    return { coverage: "DENIED" as const, reason: "D8_TOOL_BUDGET_EXHAUSTED", content: null };
+  }
+  scope.budget.remainingCalls -= 1;
+  const attempt = await loadAttempt(scope);
+  if (!attempt) {
+    const out = { coverage: "DENIED" as const, reason: "ATTEMPT_NOT_IN_SCOPE", content: null };
+    journalD8(scope, {
+      tool: "read_sdk_original_report",
+      ref: scope.attemptId,
+      coverage: "DENIED",
+      notes: "out of scope",
+    });
+    charge(scope, out);
+    return out;
+  }
+  const access = await resolveStudioRestitutionAccess(scope);
+  if (!access.contentAuthorized) {
+    const out = { coverage: "DENIED" as const, reason: access.reason, content: null };
+    journalD8(scope, {
+      tool: "read_sdk_original_report",
+      ref: scope.attemptId,
+      coverage: "DENIED",
+      notes: "repository authority refused",
+    });
+    charge(scope, out);
+    return out;
+  }
+  const live = parseAttemptLive(attempt.resultJson);
+  const sdkAccess = live.tripleRestitution?.sdk.currentAccess;
+  if (
+    sdkAccess === "inaccessible" ||
+    sdkAccess === "unidentified" ||
+    sdkAccess === "not_collected"
+  ) {
+    const out = { coverage: "DENIED" as const, reason: "SDK_ACCESS_REFUSED", content: null };
+    journalD8(scope, {
+      tool: "read_sdk_original_report",
+      ref: scope.attemptId,
+      coverage: "DENIED",
+      notes: "sdk consultation rule refused",
+    });
+    charge(scope, out);
+    return out;
+  }
+  const text = live.sdkOriginalReport?.originalText?.trim() ?? "";
+  if (!text) {
+    const out = { coverage: "NOT_FOUND" as const, reason: "SDK_REPORT_ABSENT", content: null };
+    journalD8(scope, {
+      tool: "read_sdk_original_report",
+      ref: scope.attemptId,
+      coverage: "NOT_FOUND",
+      notes: "absent",
+    });
+    charge(scope, out);
+    return out;
+  }
+  const trimmed = trimText(text);
+  const out = {
+    coverage: trimmed.coverage,
+    content: trimmed.text,
+    byteLength: text.length,
+    consulted: true,
+  };
+  journalD8(scope, {
+    tool: "read_sdk_original_report",
+    ref: scope.attemptId,
+    coverage: trimmed.coverage,
+    notes: trimmed.coverage === "PARTIAL" ? "content partial" : "content consulted",
+  });
+  charge(scope, out);
+  return out;
+}
+
+/**
+ * Production held on this attempt at its stored path and commit.
+ * A model-supplied repository, SHA or attempt cannot widen the scope.
+ */
+export async function readHeldProduction(scope: D8EvidenceScope, path: string) {
+  const relativePath = (path || "").trim();
+  if (
+    !relativePath ||
+    relativePath.startsWith("/") ||
+    relativePath.includes("..") ||
+    relativePath.includes("\0")
+  ) {
+    journalD8(scope, {
+      tool: "read_held_production",
+      ref: relativePath || "(empty)",
+      coverage: "DENIED",
+      notes: "path rejected",
+    });
+    return { coverage: "DENIED" as const, reason: "PATH_REJECTED", content: null };
+  }
+  if (scope.budget.remainingCalls <= 0 || scope.budget.remainingChars <= 0) {
+    journalD8(scope, {
+      tool: "read_held_production",
+      ref: relativePath,
+      coverage: "DENIED",
+      notes: "budget exhausted",
+    });
+    return { coverage: "DENIED" as const, reason: "D8_TOOL_BUDGET_EXHAUSTED", content: null };
+  }
+  scope.budget.remainingCalls -= 1;
+  const attempt = await loadAttempt(scope);
+  if (!attempt) {
+    const out = { coverage: "DENIED" as const, reason: "ATTEMPT_NOT_IN_SCOPE", content: null };
+    journalD8(scope, {
+      tool: "read_held_production",
+      ref: relativePath,
+      coverage: "DENIED",
+      notes: "out of scope",
+    });
+    charge(scope, out);
+    return out;
+  }
+  const access = await resolveStudioRestitutionAccess(scope);
+  if (!access.contentAuthorized) {
+    const out = { coverage: "DENIED" as const, reason: access.reason, content: null };
+    journalD8(scope, {
+      tool: "read_held_production",
+      ref: relativePath,
+      coverage: "DENIED",
+      notes: "repository authority refused",
+    });
+    charge(scope, out);
+    return out;
+  }
+  const live = parseAttemptLive(attempt.resultJson);
+  const held = (live.tripleRestitution?.productionRefs ?? []).find((ref) => ref.path === relativePath);
+  if (!held) {
+    const out = { coverage: "NOT_FOUND" as const, reason: "PRODUCTION_NOT_IN_ATTEMPT", content: null };
+    journalD8(scope, {
+      tool: "read_held_production",
+      ref: relativePath,
+      coverage: "NOT_FOUND",
+      notes: "not a production of this attempt",
+    });
+    charge(scope, out);
+    return out;
+  }
+  if (
+    held.currentAccess === "inaccessible" ||
+    held.currentAccess === "unidentified" ||
+    held.currentAccess === "not_collected"
+  ) {
+    const out = {
+      coverage: "DENIED" as const,
+      reason: "PRODUCTION_ACCESS_REFUSED",
+      commitSha: held.commitSha,
+      content: null,
+    };
+    journalD8(scope, {
+      tool: "read_held_production",
+      ref: relativePath,
+      coverage: "DENIED",
+      versionOrSha: held.commitSha,
+      notes: "production access refused",
+    });
+    charge(scope, out);
+    return out;
+  }
+  const text = typeof held.content === "string" ? held.content.trim() : "";
+  if (!text) {
+    const out = {
+      coverage: "FOUND" as const,
+      reason: "CONTENT_NOT_HELD",
+      commitSha: held.commitSha,
+      content: null,
+      consulted: false,
+    };
+    journalD8(scope, {
+      tool: "read_held_production",
+      ref: relativePath,
+      coverage: "FOUND",
+      versionOrSha: held.commitSha,
+      notes: "listed — content not consulted",
+    });
+    charge(scope, out);
+    return out;
+  }
+  const trimmed = trimText(text);
+  const out = {
+    coverage: trimmed.coverage,
+    commitSha: held.commitSha,
+    content: trimmed.text,
+    consulted: true,
+  };
+  journalD8(scope, {
+    tool: "read_held_production",
+    ref: relativePath,
+    coverage: trimmed.coverage,
+    versionOrSha: held.commitSha,
+    notes: trimmed.coverage === "PARTIAL" ? "content partial" : "content consulted",
+  });
+  charge(scope, out);
+  return out;
+}
+
+/** Contract stored on this attempt. The model cannot substitute another contract. */
+export async function readAuthorizedContract(scope: D8EvidenceScope) {
+  if (scope.budget.remainingCalls <= 0 || scope.budget.remainingChars <= 0) {
+    journalD8(scope, {
+      tool: "read_authorized_contract",
+      ref: scope.attemptId,
+      coverage: "DENIED",
+      notes: "budget exhausted",
+    });
+    return { coverage: "DENIED" as const, reason: "D8_TOOL_BUDGET_EXHAUSTED", content: null };
+  }
+  scope.budget.remainingCalls -= 1;
+  const attempt = await loadAttempt(scope);
+  if (!attempt) {
+    const out = { coverage: "DENIED" as const, reason: "ATTEMPT_NOT_IN_SCOPE", content: null };
+    journalD8(scope, {
+      tool: "read_authorized_contract",
+      ref: scope.attemptId,
+      coverage: "DENIED",
+    });
+    charge(scope, out);
+    return out;
+  }
+  let plan: CursorExecutionPlan | null = null;
+  try {
+    plan = JSON.parse(attempt.planJson) as CursorExecutionPlan;
+  } catch {
+    plan = null;
+  }
+  const contractId = plan?.contractId ?? "";
+  const row = contractId
+    ? (
+        await db
+          .select({
+            id: technicalContracts.id,
+            title: technicalContracts.title,
+            version: technicalContracts.version,
+            fingerprint: technicalContracts.fingerprint,
+            instructionText: technicalContracts.instructionText,
+            exclusionsJson: technicalContracts.exclusionsJson,
+            acceptanceJson: technicalContracts.acceptanceJson,
+          })
+          .from(technicalContracts)
+          .where(
+            and(
+              eq(technicalContracts.id, contractId),
+              eq(technicalContracts.projectId, scope.projectId),
+              eq(technicalContracts.pilotId, scope.pilotId),
+            ),
+          )
+          .limit(1)
+      )[0]
+    : null;
+  if (!row) {
+    const out = { coverage: "NOT_FOUND" as const, reason: "CONTRACT_NOT_IN_SCOPE", content: null };
+    journalD8(scope, {
+      tool: "read_authorized_contract",
+      ref: contractId || "absent",
+      coverage: "NOT_FOUND",
+    });
+    charge(scope, out);
+    return out;
+  }
+  const text = [
+    `Titre: ${row.title}`,
+    `Version: ${row.version}`,
+    `Empreinte: ${row.fingerprint}`,
+    `Instruction: ${row.instructionText}`,
+    `Exclusions: ${row.exclusionsJson}`,
+    `Acceptation: ${row.acceptanceJson}`,
+  ].join("\n");
+  const trimmed = trimText(text);
+  const out = {
+    coverage: trimmed.coverage,
+    contractId: row.id,
+    fingerprint: row.fingerprint,
+    version: row.version,
+    content: trimmed.text,
+    consulted: true,
+  };
+  journalD8(scope, {
+    tool: "read_authorized_contract",
+    ref: row.id,
+    coverage: trimmed.coverage,
+    versionOrSha: row.fingerprint,
+    notes: "content consulted",
+  });
+  charge(scope, out);
+  return out;
+}
+
+/** Current Studio qualification of this attempt. Facts stay Studio's. */
+export async function readStudioQualification(scope: D8EvidenceScope) {
+  if (scope.budget.remainingCalls <= 0 || scope.budget.remainingChars <= 0) {
+    journalD8(scope, {
+      tool: "read_studio_qualification",
+      ref: scope.attemptId,
+      coverage: "DENIED",
+      notes: "budget exhausted",
+    });
+    return { coverage: "DENIED" as const, reason: "D8_TOOL_BUDGET_EXHAUSTED", content: null };
+  }
+  scope.budget.remainingCalls -= 1;
+  const access = await resolveStudioRestitutionAccess(scope);
+  if (!access.contentAuthorized) {
+    const out = { coverage: "DENIED" as const, reason: access.reason, content: null };
+    journalD8(scope, {
+      tool: "read_studio_qualification",
+      ref: scope.attemptId,
+      coverage: "DENIED",
+      notes: "repository authority refused",
+    });
+    charge(scope, out);
+    return out;
+  }
+  const row = (
+    await db
+      .select({
+        id: realizationQualifications.id,
+        verdict: realizationQualifications.verdict,
+        limitsJson: realizationQualifications.limitsJson,
+      })
+      .from(realizationQualifications)
+      .where(
+        and(
+          eq(realizationQualifications.attemptId, scope.attemptId),
+          eq(realizationQualifications.projectId, scope.projectId),
+          eq(realizationQualifications.pilotId, scope.pilotId),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (!row) {
+    const out = { coverage: "NOT_FOUND" as const, reason: "QUALIFICATION_ABSENT", content: null };
+    journalD8(scope, {
+      tool: "read_studio_qualification",
+      ref: scope.attemptId,
+      coverage: "NOT_FOUND",
+    });
+    charge(scope, out);
+    return out;
+  }
+  const limits = (() => {
+    try {
+      const parsed = JSON.parse(row.limitsJson || "[]") as unknown;
+      return Array.isArray(parsed)
+        ? parsed.filter((item) => typeof item === "string" && !item.startsWith("REALIZATION_ANALYSIS:"))
+        : [];
+    } catch {
+      return [];
+    }
+  })();
+  const text = `Verdict Studio: ${row.verdict}\nLimites: ${limits.join(" | ")}`;
+  const out = {
+    coverage: "CONSULTED" as const,
+    qualificationId: row.id,
+    verdict: row.verdict,
+    content: text,
+    consulted: true,
+  };
+  journalD8(scope, {
+    tool: "read_studio_qualification",
+    ref: row.id,
+    coverage: "CONSULTED",
+    notes: "studio facts consulted — not a Nora opinion",
   });
   charge(scope, out);
   return out;

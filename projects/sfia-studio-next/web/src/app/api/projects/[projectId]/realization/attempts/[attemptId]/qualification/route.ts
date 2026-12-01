@@ -22,12 +22,23 @@ import { listEvidenceCapturesForAttempt } from "@/domains/proofs/evidence-captur
 import { assessRealizationDossier } from "@/domains/execution/realization-dossier";
 import {
   commitStudioRequalification,
+  integrateConsultedProof,
+  loadAttemptLiveRaw,
+  loadRetainedObservations,
   observationFingerprint,
   presentStoredQualification,
   qualifyFromStudioFeed,
   resolveStudioRestitutionAccess,
   studioFeedFromSources,
 } from "@/domains/proofs/studio-qualification";
+import {
+  analysisStorageLine,
+  interpretRealizationReply,
+  parseRealizationAnalysis,
+  REALIZATION_ANALYSIS_TOOL_INSTRUCTION,
+  renderRealizationAnalysis,
+  snapshotFromLimits,
+} from "@/domains/proofs/realization-analysis";
 import { requireStudioSession } from "@/domains/identity/session";
 import { newId } from "@/lib/ids";
 import { studioErrorResponse, StudioError } from "@/lib/http-errors";
@@ -197,9 +208,18 @@ export async function GET(
         verdict: row.verdict,
         rubrics: presented.rubrics,
         noraAnalysisMarkdown: presented.noraAnalysisMarkdown,
-        noraAnalysisKind: classifyAttachedNoraPayload(
-          contentAllowed ? row.noraAnalysisMarkdown : null,
-        ),
+        noraAnalysisKind: contentAllowed
+          ? parseRealizationAnalysis(row.limitsJson)?.provenance === "NORA_COGNITIVE"
+            ? "NORA_COGNITIVE"
+            : parseRealizationAnalysis(row.limitsJson)?.provenance === "NORA_SUBSTITUTE"
+              ? "NORA_SUBSTITUTE"
+              : parseRealizationAnalysis(row.limitsJson)?.provenance === "STUDIO_SYNTHESIS"
+                ? "DETERMINISTIC_SYNTHESIS"
+                : parseRealizationAnalysis(row.limitsJson)?.provenance === "INCOMPLETE"
+                  ? "UNAVAILABLE"
+                  : classifyAttachedNoraPayload(row.noraAnalysisMarkdown)
+          : "UNAVAILABLE",
+        analysis: contentAllowed ? parseRealizationAnalysis(row.limitsJson) : null,
         noraAnalysisAt: contentAllowed ? row.noraAnalysisAt?.toISOString() ?? null : null,
         limits: presented.limits,
         history: presented.history,
@@ -318,9 +338,16 @@ export async function POST(
 
     const now = new Date();
 
+    const retainedObservations = await loadRetainedObservations(
+      attemptId,
+      session.pilotId,
+      projectId,
+    );
+    let observationsForEvaluation = retainedObservations;
+
     /** CP-03 — build qualification from currently observed dossier (handoff + captures). */
     function evaluateQualificationOnly() {
-      const observations = attempt.live.studioQualificationObservations ?? null;
+      const observations = observationsForEvaluation;
       return qualifyFromStudioFeed(
         studioFeedFromSources({
           contractFingerprint: attempt.fingerprint,
@@ -364,12 +391,10 @@ export async function POST(
             studioFacts,
           }),
           "",
-          "OUTILS D8 OBLIGATOIRES pour cette analyse:",
-          "- list_realization_evidence",
-          "- read_realization_handoff_report (rapport intégral, pas un extrait fourni)",
-          "- read_attempt_workspace_file pour tout fichier témoin cité (chemin relatif)",
-          "Distingue explicitement: pièce CONSULTÉE vs métadonnée vs déclaration Cursor vs inaccessible.",
-          "N'affirme jamais avoir lu un fichier sans l'avoir ouvert via outil.",
+          REALIZATION_ANALYSIS_TOOL_INSTRUCTION,
+          "Répondre par un objet JSON : objective, summary, works, appreciation, opinion, gaps, impacts, recommendations, consultedRefs, accessLimits.",
+          "opinion = favorable | reserved | unfavorable | indeterminate.",
+          "Ne pas recopier le verdict Studio comme avis. Ne pas déclarer un test vérifié s'il est seulement annoncé.",
         ].join("\n");
         try {
           const reply = preparationId
@@ -425,17 +450,25 @@ export async function POST(
               limits: [...limits, `NORA_SUBSTITUTE_${reply.mode}`, "NORA_LIVE_NOT_RUN"],
             };
           }
-          const prefixed = raw.includes("ANALYSE COGNITIVE NORA (D3)")
-            ? raw
-            : `[ANALYSE COGNITIVE NORA (D3)]\n\n${raw}`;
           const liveOk =
             reply.mode === "openai-agents-sdk-live" &&
             reply.status === "COMPLETE" &&
             raw.length > 0;
           const toolsUsed = reply.toolCallsObserved ?? 0;
           if (liveOk) {
+            const interpreted = interpretRealizationReply({
+              replyText: raw,
+              journal: reply.observedToolSources ?? [],
+              snapshotRef: snapshotFromLimits(q.limits),
+              qualificationId: existing?.id ?? "pending",
+              attemptId,
+              contractFingerprint: attempt.fingerprint,
+              provenance: "NORA_COGNITIVE",
+            });
             limits.push(
-              "NORA_COGNITIVE — run D3 post-tentative",
+              interpreted.status === "sourced"
+                ? "NORA_COGNITIVE — run D3 post-tentative"
+                : "ANALYSIS_NOT_SOURCED",
               `NORA_MODE_${reply.mode}`,
               reply.modelApplied
                 ? `NORA_MODEL_${reply.modelApplied}`
@@ -445,11 +478,15 @@ export async function POST(
                 ? "NORA_D8_TOOLS_OBSERVED"
                 : "NORA_D8_TOOLS_NOT_OBSERVED — consultation originale non prouvée par toolCalls",
             );
-            return {
-              finalMarkdown: prefixed,
-              noraKind: "NORA_COGNITIVE",
-              limits,
-            };
+            if (interpreted.analysis && interpreted.status === "sourced") {
+              limits.push(analysisStorageLine(interpreted.analysis));
+              return {
+                finalMarkdown: renderRealizationAnalysis(interpreted.analysis),
+                noraKind: "NORA_COGNITIVE" as const,
+                limits,
+              };
+            }
+            limits.push("FALLBACK_DETERMINISTIC_SYNTHESIS");
           }
           limits.push(
             `NORA_COGNITIVE_UNAVAILABLE — mode=${reply.mode} status=${reply.status}`,
@@ -520,15 +557,39 @@ export async function POST(
         mode: requalifyMode,
         priorHandoffId: existing.handoffId,
       });
-      if (!proofCheck.ok) {
+      const rawLive = await loadAttemptLiveRaw(attemptId, session.pilotId, projectId);
+      const held = (rawLive?.tripleRestitution?.productionRefs ?? []).find(
+        (ref) => ref.path === newProofRef,
+      );
+      if (!proofCheck.ok && !(held && held.path === newProofRef)) {
         throw new StudioError(
           "INVALID_REQUEST",
           `requalify preuve non vérifiée: ${proofCheck.reason}`,
           { exposeMessage: true },
         );
       }
+      const proofKind = proofCheck.ok ? proofCheck.candidate.kind : "held_production";
+      const proofRef = proofCheck.ok ? proofCheck.candidate.ref : newProofRef;
+      let proofLimit: string | null = null;
+      if (requalifyMode === "new_proof") {
+        const consultedText =
+          proofKind === "capture" || !access.contentAuthorized
+            ? null
+            : typeof held?.content === "string" && held.content.trim()
+              ? held.content
+              : null;
+        const integrated = integrateConsultedProof({
+          observations: retainedObservations,
+          criteria: acceptanceCriteria,
+          proofRef,
+          consultedText,
+        });
+        observationsForEvaluation = integrated.observations;
+        proofLimit = integrated.limit;
+      }
       const evaluated = evaluateQualificationOnly();
       const q = evaluated.qualification;
+      if (proofLimit) q.limits.push(proofLimit);
       const snapshotRef = evaluated.snapshotRef;
       const txResult = await commitStudioRequalification({
         qualificationId: existing.id,
@@ -536,11 +597,12 @@ export async function POST(
         expectedUpdatedAt: body.expectedUpdatedAt,
         inputFingerprint: observationFingerprint({
           handoffIntegrityHash: handoff?.integrityHash ?? null,
-          observations: attempt.live.studioQualificationObservations ?? null,
+          observations: retainedObservations,
         }),
+        nextObservations: requalifyMode === "new_proof" ? observationsForEvaluation : null,
         reason,
-        proofKind: proofCheck.candidate.kind,
-        proofRef: proofCheck.candidate.ref,
+        proofKind,
+        proofRef,
         result: q,
         handoffId: handoff?.id ?? null,
         handoffIntegrityHash: handoff?.integrityHash ?? null,
@@ -559,8 +621,8 @@ export async function POST(
               ...attached.limits,
               `REQUALIFIED_AT:${now.toISOString()}`,
               `PREVIOUS_VERDICT:${txResult.previousVerdict}`,
-              `PROOF_VERIFIED:${proofCheck.candidate.kind}`,
-              `NEW_PROOF_REF:${proofCheck.candidate.ref}`,
+              `PROOF_VERIFIED:${proofKind}`,
+              `NEW_PROOF_REF:${proofRef}`,
               `SNAPSHOT:${now.toISOString()}`,
             ]),
             updatedAt: new Date(),
@@ -599,7 +661,7 @@ export async function POST(
         conformityProven: q.conformityProven,
         morrisAcceptance: q.morrisAcceptance,
         adopted: q.adopted,
-        proofVerified: proofCheck.candidate,
+        proofVerified: { ...proofCheck.candidate, kind: proofKind, ref: proofRef },
         cursorRedispatch: false,
       });
     }
