@@ -10,7 +10,7 @@ export async function register() {
     const { resolveCursorAdapterMode } = await import("@/domains/execution/cursor-sdk-adapter");
     const { resolveConfiguredEffectProviderMode } = await import("@/domains/integrations/github-provider");
     console.info(
-      `SFIA_EFFECTIVE_MODE cursor=${resolveCursorAdapterMode()} github=${resolveConfiguredEffectProviderMode()} lane=${process.env.STUDIO_LANE ?? "unset"}`,
+      `SFIA_EFFECTIVE_MODE cursor=${resolveCursorAdapterMode()} github=${resolveConfiguredEffectProviderMode()} lane=${process.env.STUDIO_LANE ?? "unset"} startupHold=${(process.env.SFIA_DEV_STARTUP_HOLD ?? "historical").trim() || "historical"}`,
     );
   } catch {
     /* diagnostic must not crash boot */
@@ -21,6 +21,12 @@ export async function register() {
     return;
   }
   try {
+    const { devHistoricalStartupHeld } = await import(
+      "@/domains/execution/cursor-autonomous-restitution"
+    );
+    console.info(
+      `SFIA_DEV_STARTUP_HOLD ${devHistoricalStartupHeld() ? "historical" : "off"}`,
+    );
     const { ensureLiveSupervisorsResumedOnce } = await import(
       "@/domains/execution/cursor-live-supervisor"
     );

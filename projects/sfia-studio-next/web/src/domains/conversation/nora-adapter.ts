@@ -1166,7 +1166,11 @@ async function runLiveWithToolsInner(
       (policy.toolAllowlist.includes("list_realization_evidence") ||
         policy.toolAllowlist.includes("read_realization_handoff_report") ||
         policy.toolAllowlist.includes("read_attempt_workspace_file") ||
-        policy.toolAllowlist.includes("read_evidence_capture_meta"))
+        policy.toolAllowlist.includes("read_evidence_capture_meta") ||
+        policy.toolAllowlist.includes("read_authorized_contract") ||
+        policy.toolAllowlist.includes("read_sdk_original_report") ||
+        policy.toolAllowlist.includes("read_held_production") ||
+        policy.toolAllowlist.includes("read_studio_qualification"))
     ) {
       const { buildNoraD8EvidenceTools } = await import(
         "@/domains/proofs/d8-evidence-tools-sdk"
@@ -1179,6 +1183,52 @@ async function runLiveWithToolsInner(
         sourceJournal,
       });
       tools = [...tools, ...d8Tools];
+    }
+    if (
+      input.toolScope?.operationId?.startsWith("d8-nora") &&
+      process.env.SFIA_REALIZATION_ANALYSIS_LIVE !== "1"
+    ) {
+      const { executeRealizationToolPlan } = await import("@/domains/proofs/realization-analysis");
+      const plan = await executeRealizationToolPlan({
+        tools: tools as Array<{
+          name?: string;
+          execute?: (args: Record<string, unknown>) => Promise<unknown>;
+        }>,
+        journal: sourceJournal,
+      });
+      const substituteAttempt = newAttemptId();
+      return {
+        generationId,
+        mode: "provider-simulated",
+        status: "COMPLETE",
+        streamingProvisional: false,
+        streamingAttempted: false,
+        streamingDelivered: false,
+        streamingNotes: "realization_analysis_substitute",
+        content: plan.content,
+        policy,
+        modelRequested: policy.modelRequested,
+        modelApplied: "provider-simulated",
+        effortRequested: policy.effortRequested,
+        effortApplied: policy.effortRequested,
+        attempts: [
+          {
+            attemptId: substituteAttempt,
+            kind: "non_stream",
+            outcome: "SUCCESS",
+            notes: "realization_analysis_substitute",
+            providerContacted: "NO",
+          },
+        ],
+        toolCallsObserved: plan.calls,
+        d4CharsReturned: 0,
+        observedToolSources: sourceJournal.entries.slice(),
+        qualification: {
+          ...unavailableQualification("REALIZATION_ANALYSIS_SUBSTITUTE"),
+          workDisposition: "COMPLETE",
+          investigationSufficiency: "SUFFICIENT",
+        },
+      };
     }
     // Hosted OpenAI webSearchTool remains detached — see public-web-search-frontier.
     if (policy.toolAllowlist.includes("consult_cognitive_guidance")) {
@@ -1989,6 +2039,69 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
       profile_type_detail: policy.profileType,
     },
   });
+
+  if (
+    input.toolScope?.operationId?.startsWith("d8-nora") &&
+    input.toolScope.projectId &&
+    input.toolScope.attemptId &&
+    process.env.SFIA_REALIZATION_ANALYSIS_LIVE !== "1"
+  ) {
+    const { createToolSourceJournal } = await import("./tool-source-journal");
+    const sourceJournal = createToolSourceJournal();
+    const { buildNoraD8EvidenceTools } = await import("@/domains/proofs/d8-evidence-tools-sdk");
+    const d8Tools = await buildNoraD8EvidenceTools({
+      pilotId: input.toolScope.pilotId,
+      projectId: input.toolScope.projectId,
+      attemptId: input.toolScope.attemptId,
+      budget: { remainingCalls: 16, remainingChars: 200_000 },
+      sourceJournal,
+    });
+    const { executeRealizationToolPlan } = await import("@/domains/proofs/realization-analysis");
+    const plan = await executeRealizationToolPlan({
+      tools: d8Tools as Array<{
+        name?: string;
+        execute?: (args: Record<string, unknown>) => Promise<unknown>;
+      }>,
+      journal: sourceJournal,
+    });
+    const substituteAttempt = newAttemptId();
+    return stampCkiDelivery(
+      {
+        generationId,
+        mode: "provider-simulated",
+        status: "COMPLETE",
+        streamingProvisional: false,
+        streamingAttempted: false,
+        streamingDelivered: false,
+        streamingNotes: "realization_analysis_substitute",
+        content: plan.content,
+        policy,
+        modelRequested: policy.modelRequested,
+        modelApplied: "provider-simulated",
+        effortRequested: policy.effortRequested,
+        effortApplied: policy.effortRequested,
+        attempts: [
+          {
+            attemptId: substituteAttempt,
+            kind: "non_stream",
+            outcome: "SUCCESS",
+            notes: "realization_analysis_substitute",
+            providerContacted: "NO",
+          },
+        ],
+        toolCallsObserved: plan.calls,
+        d4CharsReturned: 0,
+        observedToolSources: sourceJournal.entries.slice(),
+        qualification: {
+          ...unavailableQualification("REALIZATION_ANALYSIS_SUBSTITUTE"),
+          workDisposition: "COMPLETE",
+          investigationSufficiency: "SUFFICIENT",
+        },
+      },
+      input.ckiDelivery,
+      true,
+    );
+  }
 
   if (mustUseNoraFixture()) {
     return stampCkiDelivery(await fixtureReply(input, generationId, policy), input.ckiDelivery, true);

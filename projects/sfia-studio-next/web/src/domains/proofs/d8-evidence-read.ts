@@ -782,11 +782,14 @@ export async function readHeldProduction(scope: D8EvidenceScope, path: string) {
   if (
     held.currentAccess === "inaccessible" ||
     held.currentAccess === "unidentified" ||
-    held.currentAccess === "not_collected"
+    held.currentAccess === "not_collected" ||
+    held.availability === "rejected" ||
+    held.availability === "incoherent" ||
+    held.availability === "inaccessible"
   ) {
     const out = {
       coverage: "DENIED" as const,
-      reason: "PRODUCTION_ACCESS_REFUSED",
+      reason: "PRODUCTION_NOT_PROVABLE",
       commitSha: held.commitSha,
       content: null,
     };
@@ -795,17 +798,16 @@ export async function readHeldProduction(scope: D8EvidenceScope, path: string) {
       ref: relativePath,
       coverage: "DENIED",
       versionOrSha: held.commitSha,
-      notes: "production access refused",
+      notes: "production refused — stored content is not probative",
     });
     charge(scope, out);
     return out;
   }
-  const text = typeof held.content === "string" ? held.content.trim() : "";
-  if (!text) {
+  const commitSha = (held.commitSha ?? "").trim();
+  if (!commitSha) {
     const out = {
       coverage: "FOUND" as const,
-      reason: "CONTENT_NOT_HELD",
-      commitSha: held.commitSha,
+      reason: "COMMIT_NOT_IDENTIFIED",
       content: null,
       consulted: false,
     };
@@ -813,28 +815,144 @@ export async function readHeldProduction(scope: D8EvidenceScope, path: string) {
       tool: "read_held_production",
       ref: relativePath,
       coverage: "FOUND",
-      versionOrSha: held.commitSha,
-      notes: "listed — content not consulted",
+      notes: "reference identified — commit absent",
     });
     charge(scope, out);
     return out;
   }
-  const trimmed = trimText(text);
-  const out = {
-    coverage: trimmed.coverage,
-    commitSha: held.commitSha,
-    content: trimmed.text,
-    consulted: true,
-  };
-  journalD8(scope, {
-    tool: "read_held_production",
-    ref: relativePath,
-    coverage: trimmed.coverage,
-    versionOrSha: held.commitSha,
-    notes: trimmed.coverage === "PARTIAL" ? "content partial" : "content consulted",
-  });
-  charge(scope, out);
-  return out;
+  let plan: CursorExecutionPlan | null = null;
+  try {
+    plan = JSON.parse(attempt.planJson) as CursorExecutionPlan;
+  } catch {
+    plan = null;
+  }
+  const repository =
+    plan?.gitScope?.repositoryFullName?.trim() ||
+    live.tripleRestitution?.productions?.repository?.trim() ||
+    "";
+  if (!repository) {
+    const out = {
+      coverage: "FOUND" as const,
+      reason: "REPOSITORY_UNRESOLVED",
+      commitSha,
+      content: null,
+      consulted: false,
+    };
+    journalD8(scope, {
+      tool: "read_held_production",
+      ref: relativePath,
+      coverage: "FOUND",
+      versionOrSha: commitSha,
+      notes: "reference identified — repository unresolved",
+    });
+    charge(scope, out);
+    return out;
+  }
+  try {
+    const { listProjectGitSources, readGitCommit, readGitFile } = await import(
+      "@/domains/integrations/resource-service"
+    );
+    const sources = await listProjectGitSources(scope.pilotId, scope.projectId);
+    const source = sources.find((item) => item.fullName === repository);
+    if (!source) {
+      const out = {
+        coverage: "DENIED" as const,
+        reason: "REPOSITORY_NOT_ATTACHED",
+        commitSha,
+        content: null,
+      };
+      journalD8(scope, {
+        tool: "read_held_production",
+        ref: relativePath,
+        coverage: "DENIED",
+        versionOrSha: commitSha,
+        notes: "repository not attached",
+      });
+      charge(scope, out);
+      return out;
+    }
+    const commit = await readGitCommit({
+      pilotId: scope.pilotId,
+      projectId: scope.projectId,
+      repositoryId: source.repositoryId,
+      ref: commitSha,
+    });
+    if (commit.sha.toLowerCase() !== commitSha.toLowerCase()) {
+      const out = {
+        coverage: "DENIED" as const,
+        reason: "COMMIT_MISMATCH",
+        commitSha,
+        content: null,
+      };
+      journalD8(scope, {
+        tool: "read_held_production",
+        ref: relativePath,
+        coverage: "DENIED",
+        versionOrSha: commitSha,
+        notes: "exact commit refused",
+      });
+      charge(scope, out);
+      return out;
+    }
+    const file = await readGitFile({
+      pilotId: scope.pilotId,
+      projectId: scope.projectId,
+      repositoryId: source.repositoryId,
+      path: relativePath,
+      ref: commit.sha,
+    });
+    const text = typeof file.content === "string" ? file.content.trim() : "";
+    if (!text || file.contentKind === "too_large" || file.contentKind === "binary") {
+      const out = {
+        coverage: "PARTIAL" as const,
+        reason: text ? "CONTENT_PARTIAL" : "CONTENT_EMPTY",
+        commitSha: commit.sha,
+        content: text || null,
+        consulted: false,
+      };
+      journalD8(scope, {
+        tool: "read_held_production",
+        ref: relativePath,
+        coverage: "PARTIAL",
+        versionOrSha: commit.sha,
+        notes: "content partial — not consulted",
+      });
+      charge(scope, out);
+      return out;
+    }
+    const trimmed = trimText(text);
+    const out = {
+      coverage: trimmed.coverage,
+      commitSha: commit.sha,
+      content: trimmed.text,
+      consulted: trimmed.coverage === "CONSULTED",
+    };
+    journalD8(scope, {
+      tool: "read_held_production",
+      ref: relativePath,
+      coverage: trimmed.coverage,
+      versionOrSha: commit.sha,
+      notes: trimmed.coverage === "PARTIAL" ? "content partial" : "content consulted at exact commit",
+    });
+    charge(scope, out);
+    return out;
+  } catch {
+    const out = {
+      coverage: "DENIED" as const,
+      reason: "GIT_READ_REFUSED",
+      commitSha,
+      content: null,
+    };
+    journalD8(scope, {
+      tool: "read_held_production",
+      ref: relativePath,
+      coverage: "DENIED",
+      versionOrSha: commitSha,
+      notes: "exact read refused",
+    });
+    charge(scope, out);
+    return out;
+  }
 }
 
 /** Contract stored on this attempt. The model cannot substitute another contract. */

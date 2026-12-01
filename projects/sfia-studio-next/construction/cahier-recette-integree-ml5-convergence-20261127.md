@@ -218,6 +218,8 @@ Preuves activation : `…-recette-build-e8e6e06961fa/…/web/.sfia-evidence/rece
 
 ## 11. Preuves différées après l'analyse Nora — 1er décembre 2026
 
+Le raccordement du 1er décembre rend les productions collectées consultables au commit exact, fait passer les deux parcours par le même propriétaire, et empêche le démarrage DEV de retraiter les dossiers historiques. Il ne prouve pas la pertinence d'un avis Nora LIVE ni une révocation réelle chez le fournisseur.
+
 | Scénario | Résultat attendu | Preuve obtenue | Motif | Impact C3 | Responsable | Cible | Clôture |
 |---|---|---|---|---|---|---|---|
 | Pertinence d'un avis Nora sur une réalisation réelle | L'avis explique l'attendu, le réalisé et les écarts utiles au Pilote | Substitution déterministe seulement | Pas de consommation LIVE dans ce cycle | C3 peut lire l'avis persisté, pas juger sa pertinence réelle | Morris | RECETTE | GO distinct |

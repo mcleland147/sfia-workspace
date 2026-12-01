@@ -301,7 +301,7 @@ describe.skipIf(!hasDb)("C2B realization analysis", () => {
     expect(body.cursorRedispatch).toBe(false);
   });
 
-  it("integrates a consulted production into the qualification snapshot", async () => {
+  it("does not treat a stored production string as a consulted proof", async () => {
     const response = await POST(
       new Request("http://127.0.0.1/qualification", {
         method: "POST",
@@ -316,16 +316,15 @@ describe.skipIf(!hasDb)("C2B realization analysis", () => {
     );
     const body = await response.json();
     expect(response.status).toBe(200);
-    expect(body.verdict).toBe("CONFORMING");
-    expect(body.limits.join("\n")).toContain("NEW_PROOF_INTEGRATED");
+    expect(body.verdict).not.toBe("CONFORMING");
+    expect(body.limits.join("\n")).not.toContain("NEW_PROOF_INTEGRATED");
     const stored = (
       await db.select().from(effectAttempts).where(eq(effectAttempts.id, attemptId)).limit(1)
     )[0]!;
     const live = JSON.parse(stored.resultJson) as {
       studioQualificationObservations?: { criterionEvidence?: Record<string, { verified?: boolean; refs?: string[] }> };
     };
-    expect(live.studioQualificationObservations?.criterionEvidence?.[criterion]?.verified).toBe(true);
-    expect(live.studioQualificationObservations?.criterionEvidence?.[criterion]?.refs).toContain("src/widget.ts");
+    expect(live.studioQualificationObservations?.criterionEvidence?.[criterion]?.verified).not.toBe(true);
     const qualification = (
       await db.select().from(realizationQualifications).where(eq(realizationQualifications.id, qualId)).limit(1)
     )[0]!;
@@ -352,7 +351,7 @@ describe.skipIf(!hasDb)("C2B realization analysis", () => {
     expect(consulted.some((ref) => ref.includes("read_authorized_contract"))).toBe(true);
     expect(consulted.some((ref) => ref.includes("read_sdk_original_report"))).toBe(true);
     expect(consulted.some((ref) => ref.includes("read_realization_handoff_report"))).toBe(true);
-    expect(consulted.some((ref) => ref.includes("read_held_production"))).toBe(true);
+    expect(consulted.some((ref) => ref.includes("read_held_production"))).toBe(false);
     expect(probed.readings.sdk.content).toContain("annoncé PASS");
     expect(probed.readings.handoff.content).toContain("annoncé PASS");
     expect(probed.readings.contract.content).toContain("processWidget");

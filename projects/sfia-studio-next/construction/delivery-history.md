@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-01-ML5-L3-C2B-FINALIZATION
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — raccordement de l'analyse et démarrage protégé
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `13fe295374112d1e3b94a66e1f952fdb69806e9e`
+- **commit**: `fix(next): integrate realization analysis and secure startup`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: lecture Git au commit de collecte, conducteur commun aux deux parcours, validation exacte des sources, attachement protégé, lecture de continuité sous le droit courant, suspension de la reprise historique au démarrage DEV.
+- **reserves**: pertinence cognitive LIVE, réalisation métier réelle, révocation réelle chez le fournisseur, interactions longues, résilience fournisseur. CI non exécutée. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-01-ML5-L3-C2B-NORA-ANALYSIS
 
 - **date_local**: 2026-12-01 (Europe/Paris)

@@ -247,7 +247,7 @@ describe("C21 autonomous restitution (SCRIPTED / PostgreSQL)", () => {
     expect(qual).toBeTruthy();
     expect(qual!.verdict).toBeTruthy();
     expect(qual!.noraAnalysisMarkdown || "").toMatch(
-      /SYNTHÈSE DÉTERMINISTE|ANALYSE COGNITIVE NORA/,
+      /SYNTHÈSE DÉTERMINISTE|ANALYSE COGNITIVE NORA|Analyse de substitution|Avis consultatif Nora/,
     );
     expect(qual!.limitsJson).toMatch(/AUTONOMOUS/);
   });

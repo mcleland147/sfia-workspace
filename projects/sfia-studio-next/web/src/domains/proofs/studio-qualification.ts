@@ -339,11 +339,21 @@ export function integrateConsultedProof(input: {
     };
   }
   let upgraded = false;
+  let runtimeRefused = false;
   for (const criterion of input.criteria) {
     const current = evidence[criterion];
     if (current?.verified) continue;
     const check = staticEvaluateContentAgainstCriterion(criterion, input.consultedText);
     if (!check.ok) continue;
+    if (/runtime|exécut|execution|comportement observ/i.test(criterion)) {
+      runtimeRefused = true;
+      evidence[criterion] = {
+        refs: [...new Set([...(current?.refs ?? []), input.proofRef])],
+        verified: false,
+        contradicted: current?.contradicted,
+      };
+      continue;
+    }
     evidence[criterion] = {
       refs: [...new Set([...(current?.refs ?? []), input.proofRef])],
       verified: true,
@@ -354,7 +364,11 @@ export function integrateConsultedProof(input: {
   return {
     observations: { ...base, criterionEvidence: evidence },
     upgraded,
-    limit: upgraded ? "NEW_PROOF_INTEGRATED" : "NEW_PROOF_CONSULTED_NOT_RELEVANT",
+    limit: upgraded
+      ? "NEW_PROOF_INTEGRATED"
+      : runtimeRefused
+        ? "STATIC_CONTENT_IS_NOT_RUNTIME"
+        : "NEW_PROOF_CONSULTED_NOT_RELEVANT",
   };
 }
 

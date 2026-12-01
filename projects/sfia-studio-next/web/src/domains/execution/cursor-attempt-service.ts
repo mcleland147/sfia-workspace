@@ -2625,6 +2625,8 @@ export async function noteObservationUnavailable(input: {
 }
 
 export async function resumeAuthorizedAttemptsWithoutEffect(): Promise<{ resumed: number; skipped: number }> {
+  const { devHistoricalStartupHeld } = await import("./cursor-autonomous-restitution");
+  if (devHistoricalStartupHeld()) return { resumed: 0, skipped: 0 };
   if (resolveCursorAdapterMode() !== "SCRIPTED") return { resumed: 0, skipped: 0 };
   const rows = await db
     .select()

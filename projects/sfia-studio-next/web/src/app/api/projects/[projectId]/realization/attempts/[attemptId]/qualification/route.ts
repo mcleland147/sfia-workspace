@@ -7,18 +7,17 @@ import { getTechnicalContract } from "@/domains/execution/technical-contract";
 import type { HandoffManifest } from "@/domains/execution/handoff-integrity";
 import {
   buildDeterministicDossierSynthesis,
-  buildNoraCognitiveAnalysisPrompt,
   buildNoraFinalAnalysisBrief,
   classifyAttachedNoraPayload,
   qualifyCursorRealization,
 } from "@/domains/proofs/cursor-qualify";
-import { generateNoraReply } from "@/domains/conversation/nora-adapter";
-import { runNoraCognitiveTurn } from "@/domains/conversation/run-nora-cognitive-turn";
 import {
   collectManifestRefs,
   verifyNewProofRef,
 } from "@/domains/proofs/proof-ref-verify";
 import { listEvidenceCapturesForAttempt } from "@/domains/proofs/evidence-captures";
+import { readHeldProduction } from "@/domains/proofs/d8-evidence-read";
+import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import { assessRealizationDossier } from "@/domains/execution/realization-dossier";
 import {
   commitStudioRequalification,
@@ -32,12 +31,8 @@ import {
   studioFeedFromSources,
 } from "@/domains/proofs/studio-qualification";
 import {
-  analysisStorageLine,
-  interpretRealizationReply,
+  analyzePersistedRealization,
   parseRealizationAnalysis,
-  REALIZATION_ANALYSIS_TOOL_INSTRUCTION,
-  renderRealizationAnalysis,
-  snapshotFromLimits,
 } from "@/domains/proofs/realization-analysis";
 import { requireStudioSession } from "@/domains/identity/session";
 import { newId } from "@/lib/ids";
@@ -382,136 +377,10 @@ export async function POST(
       const limits: string[] = [...q.limits];
 
       if (body.attachNoraCognitive) {
-        const prompt = [
-          buildNoraCognitiveAnalysisPrompt({
-            qualification: q,
-            contractTitle,
-            attemptId,
-            sourcesAccessible: manifest?.sourcesConsulted,
-            studioFacts,
-          }),
-          "",
-          REALIZATION_ANALYSIS_TOOL_INSTRUCTION,
-          "Répondre par un objet JSON : objective, summary, works, appreciation, opinion, gaps, impacts, recommendations, consultedRefs, accessLimits.",
-          "opinion = favorable | reserved | unfavorable | indeterminate.",
-          "Ne pas recopier le verdict Studio comme avis. Ne pas déclarer un test vérifié s'il est seulement annoncé.",
-        ].join("\n");
-        try {
-          const reply = preparationId
-            ? await runNoraCognitiveTurn({
-                pilotId: session.pilotId,
-                preparationId,
-                projectId,
-                forceNewWork: true,
-                objective: `Qualification D8 attempt ${attemptId}`,
-                userText: prompt,
-                contextSnippets: [
-                  `attemptId=${attemptId}`,
-                  `contractTitle=${contractTitle ?? ""}`,
-                  `handoffStatus=${handoff?.status ?? "NONE"}`,
-                  `verdict=${q.verdict}`,
-                  `terminalStatus=${attempt.live.terminalStatus ?? "null"}`,
-                  `agentId=${attempt.live.agentId ?? "null"}`,
-                  `runId=${attempt.live.runId ?? "null"}`,
-                  `reportExcerptHint=${(handoff?.reportMarkdown ?? "").slice(0, 500)}`,
-                  `workspaceHint=${attempt.plan.workspaceCwd ?? ""}`,
-                ],
-                toolScope: {
-                  pilotId: session.pilotId,
-                  preparationId,
-                  operationId: `d8-nora-${attemptId}`,
-                  projectId,
-                  attemptId,
-                },
-                maxSegmentsThisInvocation: 2,
-              })
-            : await generateNoraReply({
-                userText: prompt,
-                contextSnippets: [
-                  `attemptId=${attemptId}`,
-                  `contractTitle=${contractTitle ?? ""}`,
-                  `handoffStatus=${handoff?.status ?? "NONE"}`,
-                  `verdict=${q.verdict}`,
-                  `terminalStatus=${attempt.live.terminalStatus ?? "null"}`,
-                  `agentId=${attempt.live.agentId ?? "null"}`,
-                  `runId=${attempt.live.runId ?? "null"}`,
-                  `reportExcerptHint=${(handoff?.reportMarkdown ?? "").slice(0, 500)}`,
-                  `workspaceHint=${attempt.plan.workspaceCwd ?? ""}`,
-                ],
-              });
-          const raw = (reply.content ?? "").trim();
-          if (
-            (reply.mode === "deterministic-fixture" || reply.mode === "provider-simulated") &&
-            raw.length > 0
-          ) {
-            return {
-              finalMarkdown: `[ANALYSE DE SUBSTITUTION — pas un avis Nora LIVE]\n\n${raw}`,
-              noraKind: "NORA_SUBSTITUTE" as const,
-              limits: [...limits, `NORA_SUBSTITUTE_${reply.mode}`, "NORA_LIVE_NOT_RUN"],
-            };
-          }
-          const liveOk =
-            reply.mode === "openai-agents-sdk-live" &&
-            reply.status === "COMPLETE" &&
-            raw.length > 0;
-          const toolsUsed = reply.toolCallsObserved ?? 0;
-          if (liveOk) {
-            const interpreted = interpretRealizationReply({
-              replyText: raw,
-              journal: reply.observedToolSources ?? [],
-              snapshotRef: snapshotFromLimits(q.limits),
-              qualificationId: existing?.id ?? "pending",
-              attemptId,
-              contractFingerprint: attempt.fingerprint,
-              provenance: "NORA_COGNITIVE",
-            });
-            limits.push(
-              interpreted.status === "sourced"
-                ? "NORA_COGNITIVE — run D3 post-tentative"
-                : "ANALYSIS_NOT_SOURCED",
-              `NORA_MODE_${reply.mode}`,
-              reply.modelApplied
-                ? `NORA_MODEL_${reply.modelApplied}`
-                : "NORA_MODEL_UNVERIFIED",
-              `NORA_TOOL_CALLS_${toolsUsed}`,
-              toolsUsed > 0
-                ? "NORA_D8_TOOLS_OBSERVED"
-                : "NORA_D8_TOOLS_NOT_OBSERVED — consultation originale non prouvée par toolCalls",
-            );
-            if (interpreted.analysis && interpreted.status === "sourced") {
-              limits.push(analysisStorageLine(interpreted.analysis));
-              return {
-                finalMarkdown: renderRealizationAnalysis(interpreted.analysis),
-                noraKind: "NORA_COGNITIVE" as const,
-                limits,
-              };
-            }
-            limits.push("FALLBACK_DETERMINISTIC_SYNTHESIS");
-          }
-          limits.push(
-            `NORA_COGNITIVE_UNAVAILABLE — mode=${reply.mode} status=${reply.status}`,
-            "FALLBACK_DETERMINISTIC_SYNTHESIS",
-          );
-        } catch (e) {
-          limits.push(
-            `NORA_COGNITIVE_ERROR:${String((e as Error)?.message ?? e).slice(0, 80)}`,
-            "FALLBACK_DETERMINISTIC_SYNTHESIS",
-          );
-        }
-        const syn = buildDeterministicDossierSynthesis({
-          qualification: q,
-          contractTitle,
-          attemptId,
-          sourcesAccessible: manifest?.sourcesConsulted,
-          dossierIncomplete,
-        });
         return {
-          finalMarkdown: syn,
-          noraKind: classifyAttachedNoraPayload(syn),
-          limits: [
-            ...limits,
-            "DETERMINISTIC_SYNTHESIS — pas un run cognitif Nora D3 ; CA-08 LIVE encore ouvert",
-          ],
+          finalMarkdown: null,
+          noraKind: "UNAVAILABLE" as const,
+          limits: [...limits, "REALIZATION_ANALYSIS_PENDING_CONDUCTOR"],
         };
       }
 
@@ -572,12 +441,22 @@ export async function POST(
       const proofRef = proofCheck.ok ? proofCheck.candidate.ref : newProofRef;
       let proofLimit: string | null = null;
       if (requalifyMode === "new_proof") {
-        const consultedText =
+        const productionRead =
           proofKind === "capture" || !access.contentAuthorized
             ? null
-            : typeof held?.content === "string" && held.content.trim()
-              ? held.content
-              : null;
+            : await readHeldProduction(
+                {
+                  pilotId: session.pilotId,
+                  projectId,
+                  attemptId,
+                  budget: { remainingCalls: 4, remainingChars: 100_000 },
+                  sourceJournal: createToolSourceJournal(),
+                },
+                proofRef,
+              );
+        const consultedText =
+          productionRead?.coverage === "CONSULTED" ? productionRead.content : null;
+        if (productionRead?.coverage === "PARTIAL") proofLimit = "PARTIAL_CONSULTATION";
         const integrated = integrateConsultedProof({
           observations: retainedObservations,
           criteria: acceptanceCriteria,
@@ -585,7 +464,7 @@ export async function POST(
           consultedText,
         });
         observationsForEvaluation = integrated.observations;
-        proofLimit = integrated.limit;
+        proofLimit = proofLimit ?? integrated.limit;
       }
       const evaluated = evaluateQualificationOnly();
       const q = evaluated.qualification;
@@ -639,11 +518,25 @@ export async function POST(
           attached.limits.push("STALE_ANALYSIS_NOT_ATTACHED");
         }
       }
+      if (body.attachNoraCognitive) {
+        await analyzePersistedRealization({
+          pilotId: session.pilotId,
+          projectId,
+          attemptId,
+        });
+      }
+      const storedAfterRequalify = (
+        await db
+          .select()
+          .from(realizationQualifications)
+          .where(eq(realizationQualifications.id, txResult.qualificationId))
+          .limit(1)
+      )[0];
       const presented = presentStoredQualification({
-        rubricsJson: JSON.stringify(q.rubrics),
-        noraAnalysisMarkdown: attachedMarkdown,
-        historyJson: JSON.stringify(txResult.history),
-        limitsJson: JSON.stringify(attached.limits),
+        rubricsJson: storedAfterRequalify?.rubricsJson ?? JSON.stringify(q.rubrics),
+        noraAnalysisMarkdown: storedAfterRequalify?.noraAnalysisMarkdown ?? attachedMarkdown,
+        historyJson: storedAfterRequalify?.historyJson ?? JSON.stringify(txResult.history),
+        limitsJson: storedAfterRequalify?.limitsJson ?? JSON.stringify(attached.limits),
         contentAuthorized: access.contentAuthorized,
       });
       return NextResponse.json({
@@ -690,11 +583,25 @@ export async function POST(
       createdAt: now,
       updatedAt: now,
     });
+    if (body.attachNoraCognitive) {
+      await analyzePersistedRealization({
+        pilotId: session.pilotId,
+        projectId,
+        attemptId,
+      });
+    }
+    const storedAfterInsert = (
+      await db
+        .select()
+        .from(realizationQualifications)
+        .where(eq(realizationQualifications.id, id))
+        .limit(1)
+    )[0];
     const presented = presentStoredQualification({
-      rubricsJson: JSON.stringify(q.rubrics),
-      noraAnalysisMarkdown: finalMarkdown,
-      historyJson: "[]",
-      limitsJson: JSON.stringify(limits),
+      rubricsJson: storedAfterInsert?.rubricsJson ?? JSON.stringify(q.rubrics),
+      noraAnalysisMarkdown: storedAfterInsert?.noraAnalysisMarkdown ?? finalMarkdown,
+      historyJson: storedAfterInsert?.historyJson ?? "[]",
+      limitsJson: storedAfterInsert?.limitsJson ?? JSON.stringify(limits),
       contentAuthorized: access.contentAuthorized,
     });
     return NextResponse.json({

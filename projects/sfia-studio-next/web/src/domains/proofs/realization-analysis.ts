@@ -5,7 +5,7 @@
  */
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { realizationQualifications } from "@/db/schema";
+import { effectAttempts, realizationQualifications, technicalContracts } from "@/db/schema";
 import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import { StudioError } from "@/lib/http-errors";
 import {
@@ -17,6 +17,7 @@ import {
   readStudioQualification,
   type D8EvidenceScope,
 } from "./d8-evidence-read";
+import { resolveStudioRestitutionAccess } from "./studio-qualification";
 
 export const REALIZATION_ANALYSIS_PREFIX = "REALIZATION_ANALYSIS:";
 
@@ -97,16 +98,24 @@ function consulted(entry: SourceJournalLike): boolean {
   return true;
 }
 
+function canonicalIdentity(ref: string): string {
+  const parts = ref.split(":");
+  if (parts.length >= 3 && parts[0] === "d8" && parts[1] === "tool") {
+    return parts.slice(2).join(":");
+  }
+  return ref;
+}
+
 function refEstablished(ref: string, journal: SourceJournalLike[]): SourceJournalLike | null {
   const needle = ref.trim();
   if (!needle) return null;
-  return (
-    journal.find(
-      (entry) =>
-        consulted(entry) &&
-        (entry.ref === needle || entry.ref.endsWith(`:${needle}`) || entry.ref.includes(needle)),
-    ) ?? null
-  );
+  const consultedEntries = journal.filter(consulted);
+  const exact = consultedEntries.filter((entry) => entry.ref === needle);
+  if (exact.length === 1) return exact[0] ?? null;
+  if (exact.length > 1) return null;
+  const byIdentity = consultedEntries.filter((entry) => canonicalIdentity(entry.ref) === needle);
+  if (byIdentity.length === 1) return byIdentity[0] ?? null;
+  return null;
 }
 
 function asStringList(value: unknown): string[] {
@@ -141,6 +150,14 @@ export function interpretRealizationReply(input: {
     return { status: "invalid", analysis: null, reason: "OPINION_INVALID" };
   }
   const consultedRefs = asStringList(parsed.consultedRefs);
+  const established = consultedRefs.filter((ref) => refEstablished(ref, input.journal));
+  if (established.length === 0) {
+    return {
+      status: "incomplete",
+      analysis: incomplete(input, ["NO_ESTABLISHED_CONSULTATION"]),
+      reason: "NO_ESTABLISHED_CONSULTATION",
+    };
+  }
   const missing = consultedRefs.filter((ref) => !refEstablished(ref, input.journal));
   const gaps = normalizeGaps(parsed.gaps);
   const gapRefs = gaps.flatMap((gap) => gap.refs);
@@ -330,6 +347,61 @@ export function parseRealizationAnalysis(limitsJson: string | null | undefined):
   }
 }
 
+type CallableTool = {
+  name?: string;
+  execute?: (args: Record<string, unknown>) => Promise<unknown>;
+  invoke?: (context: unknown, input: string) => Promise<unknown>;
+};
+
+/** Provider substitute: the same D8 tools the model receives, then a bounded reply. */
+export async function executeRealizationToolPlan(input: {
+  tools: CallableTool[];
+  journal: { entries: SourceJournalLike[] };
+}): Promise<{ content: string; calls: number }> {
+  let calls = 0;
+  const call = async (name: string, args: Record<string, unknown>) => {
+    const tool = input.tools.find((item) => item.name === name);
+    if (!tool) return null;
+    calls += 1;
+    if (tool.invoke) return tool.invoke({}, JSON.stringify(args));
+    if (tool.execute) return tool.execute(args);
+    calls -= 1;
+    return null;
+  };
+  const listed = (await call("list_realization_evidence", {})) as {
+    pieces?: Array<{ kind?: string; path?: string }>;
+  } | null;
+  await call("read_authorized_contract", {});
+  await call("read_sdk_original_report", {});
+  await call("read_realization_handoff_report", {});
+  await call("read_studio_qualification", {});
+  for (const piece of listed?.pieces ?? []) {
+    if (piece.kind === "GIT_PRODUCTION" && piece.path) {
+      await call("read_held_production", { path: piece.path });
+    }
+  }
+  const override = process.env.SFIA_REALIZATION_ANALYSIS_REPLY?.trim();
+  if (override) return { content: override, calls };
+  const consultedRefs = input.journal.entries.filter(consulted).map((entry) => entry.ref);
+  return {
+    calls,
+    content: JSON.stringify({
+      opinion: consultedRefs.length > 0 ? "reserved" : "indeterminate",
+      objective: "Analyse de la réalisation persistée",
+      summary:
+        consultedRefs.length > 0
+          ? "Pièces accessibles consultées. Cet avis ne certifie ni la conformité ni l'adoption."
+          : "Aucune consultation établie.",
+      consultedRefs,
+      works: [],
+      appreciation: "Avis consultatif, non certifiant.",
+      gaps: [],
+      impacts: [],
+      recommendations: [],
+    }),
+  };
+}
+
 export function snapshotFromLimits(limits: string[]): string {
   const found = limits.find((item) => item.startsWith("STUDIO_SNAPSHOT:"));
   return found ? found.slice("STUDIO_SNAPSHOT:".length) : "";
@@ -381,12 +453,165 @@ export async function conductRealizationAnalysis(input: {
   return { ...interpreted, readings };
 }
 
+export async function analyzePersistedRealization(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+}): Promise<{
+  attached: boolean;
+  reason: string;
+  analysis: RealizationAnalysis | null;
+  mode: string | null;
+}> {
+  const row = (
+    await db
+      .select()
+      .from(realizationQualifications)
+      .where(
+        and(
+          eq(realizationQualifications.attemptId, input.attemptId),
+          eq(realizationQualifications.projectId, input.projectId),
+          eq(realizationQualifications.pilotId, input.pilotId),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (!row || row.id === "pending") {
+    return { attached: false, reason: "QUALIFICATION_ABSENT", analysis: null, mode: null };
+  }
+  const limits = (() => {
+    try {
+      const parsed = JSON.parse(row.limitsJson || "[]") as unknown;
+      return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+    } catch {
+      return [];
+    }
+  })();
+  const snapshotRef = snapshotFromLimits(limits);
+  if (!snapshotRef) {
+    return { attached: false, reason: "SNAPSHOT_ABSENT", analysis: null, mode: null };
+  }
+  const current = parseRealizationAnalysis(row.limitsJson);
+  if (
+    current &&
+    (current.provenance === "NORA_COGNITIVE" || current.provenance === "NORA_SUBSTITUTE") &&
+    current.snapshotRef === snapshotRef
+  ) {
+    return { attached: false, reason: "NORA_OPINION_ALREADY_ATTACHED", analysis: current, mode: current.mode };
+  }
+  const access = await resolveStudioRestitutionAccess({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    attemptId: input.attemptId,
+  });
+  if (!access.contentAuthorized) {
+    return { attached: false, reason: access.reason, analysis: null, mode: null };
+  }
+  const attempt = (
+    await db
+      .select()
+      .from(effectAttempts)
+      .where(
+        and(
+          eq(effectAttempts.id, input.attemptId),
+          eq(effectAttempts.projectId, input.projectId),
+          eq(effectAttempts.pilotId, input.pilotId),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (!attempt) {
+    return { attached: false, reason: "ATTEMPT_NOT_IN_SCOPE", analysis: null, mode: null };
+  }
+  let plan: { contractFingerprint?: string; contractId?: string; preparationId?: string } | null = null;
+  try {
+    plan = JSON.parse(attempt.planJson) as { contractFingerprint?: string; contractId?: string; preparationId?: string };
+  } catch {
+    plan = null;
+  }
+  const contract = plan?.contractId
+    ? (
+        await db
+          .select({ preparationId: technicalContracts.preparationId, fingerprint: technicalContracts.fingerprint })
+          .from(technicalContracts)
+          .where(eq(technicalContracts.id, plan.contractId))
+          .limit(1)
+      )[0]
+    : null;
+  const preparationId = plan?.preparationId || contract?.preparationId || "";
+  const contractFingerprint = plan?.contractFingerprint || contract?.fingerprint || "";
+  if (!preparationId || !contractFingerprint) {
+    return { attached: false, reason: "ANALYSIS_CONTEXT_ABSENT", analysis: null, mode: null };
+  }
+  const { runNoraCognitiveTurn } = await import("@/domains/conversation/run-nora-cognitive-turn");
+  const reply = await runNoraCognitiveTurn({
+    pilotId: input.pilotId,
+    preparationId,
+    projectId: input.projectId,
+    forceNewWork: true,
+    objective: `Analyse de réalisation ${input.attemptId}`,
+    userText: [
+      REALIZATION_ANALYSIS_TOOL_INSTRUCTION,
+      "Répondre par un objet JSON. Une pièce seulement listée n'est pas une source consultée.",
+      "Ne revendiquer ni conformité, ni adoption, ni acceptation.",
+    ].join("\n"),
+    contextSnippets: [`attemptId=${input.attemptId}`, `snapshot=${snapshotRef}`],
+    toolScope: {
+      pilotId: input.pilotId,
+      preparationId,
+      operationId: `d8-nora-${input.attemptId}`,
+      projectId: input.projectId,
+      attemptId: input.attemptId,
+    },
+    maxSegmentsThisInvocation: 1,
+  });
+  const provenance = reply.mode === "openai-agents-sdk-live" ? "NORA_COGNITIVE" : "NORA_SUBSTITUTE";
+  const interpreted = interpretRealizationReply({
+    replyText: reply.content ?? "",
+    journal: reply.observedToolSources ?? [],
+    snapshotRef,
+    qualificationId: row.id,
+    attemptId: row.attemptId,
+    contractFingerprint,
+    provenance,
+  });
+  if (interpreted.status !== "sourced" || !interpreted.analysis) {
+    return {
+      attached: false,
+      reason: interpreted.reason,
+      analysis: interpreted.analysis,
+      mode: reply.mode,
+    };
+  }
+  const attached = await attachValidatedRealizationAnalysis({
+    qualificationId: row.id,
+    observedUpdatedAt: row.updatedAt.toISOString(),
+    snapshotRef,
+    analysis: interpreted.analysis,
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    attemptId: input.attemptId,
+  });
+  return {
+    attached: attached.attached,
+    reason: attached.reason,
+    analysis: interpreted.analysis,
+    mode: reply.mode,
+  };
+}
+
 export async function attachValidatedRealizationAnalysis(input: {
   qualificationId: string;
   observedUpdatedAt: string;
   snapshotRef: string;
   analysis: RealizationAnalysis;
+  pilotId?: string;
+  projectId?: string;
+  attemptId?: string;
 }) {
+  if (!input.qualificationId || input.qualificationId === "pending") {
+    throw new StudioError("CONFLICT", "QUALIFICATION_IDENTITY_ABSENT", { exposeMessage: true });
+  }
   if (input.analysis.snapshotRef !== input.snapshotRef) {
     throw new StudioError("CONFLICT", "STALE_ANALYSIS_NOT_ATTACHED", { exposeMessage: true });
   }
@@ -405,6 +630,18 @@ export async function attachValidatedRealizationAnalysis(input: {
         .limit(1)
     )[0];
     if (!locked) throw new StudioError("NOT_FOUND", "Qualification introuvable");
+    if (input.pilotId && locked.pilotId !== input.pilotId) {
+      throw new StudioError("CONFLICT", "STALE_ANALYSIS_NOT_ATTACHED", { exposeMessage: true });
+    }
+    if (input.projectId && locked.projectId !== input.projectId) {
+      throw new StudioError("CONFLICT", "STALE_ANALYSIS_NOT_ATTACHED", { exposeMessage: true });
+    }
+    if (input.attemptId && locked.attemptId !== input.attemptId) {
+      throw new StudioError("CONFLICT", "STALE_ANALYSIS_NOT_ATTACHED", { exposeMessage: true });
+    }
+    if (input.analysis.qualificationId !== locked.id || input.analysis.attemptId !== locked.attemptId) {
+      throw new StudioError("CONFLICT", "STALE_ANALYSIS_NOT_ATTACHED", { exposeMessage: true });
+    }
     if (locked.updatedAt.toISOString() !== input.observedUpdatedAt) {
       throw new StudioError("CONFLICT", "STALE_ANALYSIS_NOT_ATTACHED", { exposeMessage: true });
     }
@@ -424,7 +661,8 @@ export async function attachValidatedRealizationAnalysis(input: {
     if (
       current &&
       (current.provenance === "NORA_COGNITIVE" || current.provenance === "NORA_SUBSTITUTE") &&
-      (input.analysis.provenance === "STUDIO_SYNTHESIS" || input.analysis.provenance === "UNAVAILABLE")
+      input.analysis.provenance !== "NORA_COGNITIVE" &&
+      input.analysis.provenance !== "NORA_SUBSTITUTE"
     ) {
       return { attached: false, reason: "NORA_OPINION_PRESERVED" };
     }
@@ -471,7 +709,12 @@ export async function loadRealizationAnalysisForContinuity(input: {
       .limit(1)
   )[0];
   if (!row) return null;
-  const analysis = parseRealizationAnalysis(row.limitsJson);
+  const access = await resolveStudioRestitutionAccess({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    attemptId: input.attemptId,
+  });
+  const analysis = access.contentAuthorized ? parseRealizationAnalysis(row.limitsJson) : null;
   const limits = (() => {
     try {
       const parsed = JSON.parse(row.limitsJson || "[]") as unknown;
@@ -481,15 +724,22 @@ export async function loadRealizationAnalysisForContinuity(input: {
     }
   })();
   const snapshotRef = snapshotFromLimits(limits);
+  const stored = parseRealizationAnalysis(row.limitsJson);
+  const consumable =
+    access.contentAuthorized &&
+    analysis &&
+    analysis.snapshotRef === snapshotRef &&
+    analysis.attemptId === row.attemptId &&
+    analysis.qualificationId === row.id
+      ? analysis
+      : null;
   return {
     qualificationId: row.id,
     attemptId: row.attemptId,
     snapshotRef,
     verdict: row.verdict,
-    analysis:
-      analysis && analysis.snapshotRef === snapshotRef && analysis.attemptId === row.attemptId
-        ? analysis
-        : null,
-    historical: analysis && analysis.snapshotRef !== snapshotRef,
+    contentAccess: access.contentAuthorized ? "authorized" : "restricted",
+    analysis: consumable,
+    historical: Boolean(stored),
   };
 }

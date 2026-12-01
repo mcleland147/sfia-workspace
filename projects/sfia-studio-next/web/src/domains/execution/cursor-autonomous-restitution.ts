@@ -35,10 +35,9 @@ import {
 } from "@/domains/proofs/studio-qualification";
 import {
   analysisStorageLine,
-  interpretRealizationReply,
-  REALIZATION_ANALYSIS_TOOL_INSTRUCTION,
+  analyzePersistedRealization,
+  parseRealizationAnalysis,
   renderRealizationAnalysis,
-  snapshotFromLimits,
 } from "@/domains/proofs/realization-analysis";
 import { assessRealizationDossier } from "./realization-dossier";
 import { mergeAttemptProjection } from "./attempt-observation";
@@ -864,7 +863,10 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
         .where(eq(realizationQualifications.attemptId, row.id))
         .limit(1)
     )[0];
-    const hasAvis = Boolean(existingQual?.noraAnalysisMarkdown?.trim());
+    const storedOpinion = parseRealizationAnalysis(existingQual?.limitsJson);
+    const hasAvis =
+      storedOpinion?.provenance === "NORA_COGNITIVE" ||
+      storedOpinion?.provenance === "NORA_SUBSTITUTE";
     const noraKind = live.restitutionNoraKind ?? null;
     const wantNora =
       input.attachNoraCognitive !== false &&
@@ -1410,89 +1412,32 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
     (process.env.SFIA_AUTONOMOUS_NORA_AVIS || "1").trim() !== "0";
 
   let noraMarkdown: string | null = null;
-  if (existingQual && !existingQual.noraAnalysisMarkdown) {
+  let analysisAttached = false;
+  const opinionAlreadyAttached =
+    parseRealizationAnalysis(existingQual?.limitsJson)?.provenance === "NORA_COGNITIVE" ||
+    parseRealizationAnalysis(existingQual?.limitsJson)?.provenance === "NORA_SUBSTITUTE";
+  if (existingQual && !opinionAlreadyAttached) {
     if (wantCognitive) {
       try {
-        const { runNoraCognitiveTurn } = await import(
-          "@/domains/conversation/run-nora-cognitive-turn"
-        );
-        const prompt = buildNoraCognitiveAnalysisPrompt({
-          qualification: q,
-          contractTitle,
+        const conducted = await analyzePersistedRealization({
+          pilotId: input.pilotId,
+          projectId: input.projectId,
           attemptId: row.id,
-          sourcesAccessible: [
-            ...(manifest.sourcesConsulted ?? []),
-            ...(manifest.filesConsulted ?? []).map((f) => f.path),
-          ],
         });
-        const prepId = contract?.preparationId ?? null;
-        const reply = prepId
-          ? await runNoraCognitiveTurn({
-              pilotId: input.pilotId,
-              preparationId: prepId,
-              projectId: input.projectId,
-              forceNewWork: true,
-              objective: `Avis cognitif D8 attempt ${row.id} v${dossierVersion}`,
-              userText: [
-                prompt,
-                "",
-                REALIZATION_ANALYSIS_TOOL_INSTRUCTION,
-                "Répondre par un objet JSON structuré. Une pièce seulement listée n'est pas une source consultée.",
-              ].join("\n"),
-              contextSnippets: [
-                `attemptId=${row.id}`,
-                `dossierVersion=${dossierVersion}`,
-                `verdict=${q.verdict}`,
-                `handoffStatus=${handoff?.status ?? "NONE"}`,
-                `integrity=${handoff?.integrityHash ?? ""}`,
-                `workspace=${plan.workspaceCwd ?? ""}`,
-              ],
-              toolScope: {
-                pilotId: input.pilotId,
-                preparationId: prepId,
-                operationId: `d8-nora-auto-${row.id}-v${dossierVersion}`,
-                projectId: input.projectId,
-                attemptId: row.id,
-              },
-              maxSegmentsThisInvocation: 2,
-            })
-          : null;
-
-        if (!reply) {
-          limits.push("NORA_NO_PREPARATION_ID — fallback synthèse");
+        if (conducted.attached && conducted.analysis) {
+          analysisAttached = true;
+          noraMarkdown = renderRealizationAnalysis(conducted.analysis);
+          limits.push(
+            conducted.analysis.provenance === "NORA_COGNITIVE"
+              ? "NORA_COGNITIVE_AUTONOMOUS_CONDUCTOR"
+              : "NORA_AVIS_SUBSTITUTE",
+            analysisStorageLine(conducted.analysis),
+          );
         } else {
-          const raw = (reply.content ?? "").trim();
-          const liveOk =
-            reply.mode === "openai-agents-sdk-live" &&
-            reply.status === "COMPLETE" &&
-            raw.length > 0;
-          if (liveOk) {
-            const interpreted = interpretRealizationReply({
-              replyText: raw,
-              journal: reply.observedToolSources ?? [],
-              snapshotRef: snapshotFromLimits(q.limits),
-              qualificationId: qualificationId ?? "",
-              attemptId: row.id,
-              contractFingerprint: plan.contractFingerprint,
-              provenance: "NORA_COGNITIVE",
-            });
-            if (interpreted.status === "sourced" && interpreted.analysis) {
-              noraMarkdown = renderRealizationAnalysis(interpreted.analysis);
-              limits.push(
-                "NORA_COGNITIVE_AUTONOMOUS_CONDUCTOR",
-                analysisStorageLine(interpreted.analysis),
-                `NORA_WORK:${reply.conductor?.workId ?? "unknown"}`,
-                `NORA_TOOLS:${reply.toolCallsObserved ?? 0}`,
-              );
-            } else {
-              limits.push("ANALYSIS_NOT_SOURCED", "FALLBACK_DETERMINISTIC_SYNTHESIS");
-            }
-          } else {
-            limits.push(
-              `NORA_COGNITIVE_UNAVAILABLE_${reply.mode}`,
-              "FALLBACK_DETERMINISTIC_SYNTHESIS",
-            );
-          }
+          limits.push(
+            `ANALYSIS_NOT_ATTACHED:${conducted.reason}`,
+            "FALLBACK_DETERMINISTIC_SYNTHESIS",
+          );
         }
       } catch (e) {
         limits.push(
@@ -1546,6 +1491,29 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
         )
         .returning({ id: effectAttempts.id });
       if (!cas[0]) return { wrote: false as const, reason: "OWNERSHIP" as const };
+      if (analysisAttached) {
+        const current = (
+          await tx
+            .select({ limitsJson: realizationQualifications.limitsJson })
+            .from(realizationQualifications)
+            .where(eq(realizationQualifications.id, qualificationId!))
+            .limit(1)
+        )[0];
+        const kept = (() => {
+          try {
+            const parsed = JSON.parse(current?.limitsJson || "[]") as unknown;
+            return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+          } catch {
+            return [];
+          }
+        })();
+        if (!kept.some((item) => item.includes("AUTONOMOUS"))) kept.push("AUTONOMOUS_REALIZATION_ANALYSIS");
+        await tx
+          .update(realizationQualifications)
+          .set({ limitsJson: JSON.stringify(kept), updatedAt: noraAt })
+          .where(eq(realizationQualifications.id, qualificationId!));
+        return { wrote: true as const, reason: "OK" as const };
+      }
       const avis = await tx
         .update(realizationQualifications)
         .set({
@@ -1592,12 +1560,7 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
   }
 
   // C24 reprise — do not assimilate handoff+qual to cognitive COMPLETE.
-  const noraLive =
-    limits.includes("NORA_COGNITIVE_AUTONOMOUS_CONDUCTOR") ||
-    Boolean(
-      existingQual?.noraAnalysisMarkdown &&
-        /ANALYSE COGNITIVE NORA \(D3\)/.test(existingQual.noraAnalysisMarkdown),
-    );
+  const noraLive = limits.includes("NORA_COGNITIVE_AUTONOMOUS_CONDUCTOR");
   const noraDeterministicOnly = limits.some((l) =>
     /DETERMINISTIC_SYNTHESIS_AUTONOMOUS/.test(l),
   );
@@ -1677,11 +1640,22 @@ export function reportContentFingerprint(markdown: string): string {
  * Deferred: schedule cognitive attach for dossiers missing Nora avis — does not
  * block register(); does not redispatch Cursor.
  */
+/** Explicit, reversible hold for a DEV process start. Other lanes are unchanged. */
+export function devHistoricalStartupHeld(): boolean {
+  const lane = (process.env.STUDIO_LANE ?? "").trim().toUpperCase();
+  if (lane !== "DEV") return false;
+  const flag = (process.env.SFIA_DEV_STARTUP_HOLD ?? "historical").trim().toLowerCase();
+  return flag !== "off" && flag !== "0";
+}
+
 export async function resumeIncompleteRestitutions(): Promise<{
   resumed: number;
   attemptIds: string[];
   deferredNora: string[];
 }> {
+  if (devHistoricalStartupHeld()) {
+    return { resumed: 0, attemptIds: [], deferredNora: [] };
+  }
   const rows = await db
     .select({
       id: effectAttempts.id,
