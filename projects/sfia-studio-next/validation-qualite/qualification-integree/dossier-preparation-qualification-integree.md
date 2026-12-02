@@ -3,19 +3,58 @@
 | Champ | Valeur |
 |---|---|
 | Date | 2 décembre 2026 |
-| Version documentaire | v0.4 — consolidation post-merge et proposition de stratégie, non normative |
-| Statut | DOCUMENTED / CANDIDATE — STRATEGY TO ARBITRATE / QUALIFICATION EXECUTION NOT STARTED |
+| Version documentaire | v0.5 — préqualification réalisée et arbitrage de recentrage fonctionnel |
+| Statut | DOCUMENTED / TECHNICAL PREQUALIFICATION COMPLETE WITH RESERVES / FUNCTIONAL CAMPAIGN AUTHORIZED — NOT RUN |
 | Périmètre | ML1–ML5, ML4B/C/D, sortie R5 et préparation R6 ; Studio Next exclusivement |
 | Autorités | Morris décide ; ChatGPT analyse et prépare ; Cursor exécute les contrats autorisés |
-| Mandat | GO Morris du 02/12 : reprise de la trajectoire intégrée et consolidation directe de ce dossier dans Git. Contribution documentaire D1, stratégie candidate ; aucun nouveau gate, GO d'exécution ou modification produit. |
+| Mandat | GO Morris du 02/12 : capitaliser la préqualification, acter le recentrage fonctionnel, mettre à jour le cadrage et les documents associés, démarrer Intervenio en RECETTE. Aucun changement de code, d'autorité, de promotion ou de bascule. |
 | Branche documentaire / base | `docs/next-integrated-qualification` / `a7942d3ffb3374069dc6a2c6b813c68cf29c601b` |
 | Main observé | `a7942d3ffb3374069dc6a2c6b813c68cf29c601b` (PR #693 mergée) |
 | Produit ML5 observé | `a7942d3f` / arbre web `1d12ea55efeb59f5599e0473a39ed33ca1f7815e` |
-| Handoff courant observé | `569e9d470bf500efc661d0b364c24d09aab1b151` / blob `f9a78985cfd7dc6f1effb8fe62d72841552bd9cb` |
+| Handoff courant observé | `6bb2e45909796e7a30b898fc4441d506f800be03` / blob `8793df6b765ddfdf0ca7658f60fa2addc38d9b21` |
 | Environnement local | NON OBSERVÉ ; aucun test, navigateur ou runtime exécuté dans ce mandat documentaire |
 | Versioning | 0.0.0-dev / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
 
-## Checkpoint courant — 02/12/2026, reprise après PR #693
+## Checkpoint courant — 02/12/2026, préqualification terminée et démarrage de la recette fonctionnelle
+
+**Arbitrage Morris du 02/12/2026 — recette fonctionnelle nominale :** SFIA Studio est actuellement un outil interne utilisé par Morris et éventuellement un second utilisateur de confiance, chacun avec son compte et son environnement Studio, travaillant sur les mêmes projets/dépôts avec des droits Git équivalents et le même compte Cursor. Le besoin n'est ni un SaaS commercialisé ni un cloisonnement confidentiel entre ces deux personnes. Qualifier d'abord la valeur produit et le parcours utilisateur de bout en bout ; les scénarios de révocation, d'isolation avancée, de concurrence, de double dispatch, de perte d'ACK et de défaillance/reprise technique forcée, ainsi que l'industrialisation complémentaire, sont reportés à un besoin ultérieur et à la revue du backlog. Ce report ne ferme aucun écart et ne désactive aucune protection existante. Les comptes distincts, droits effectifs, contrats/autorisation du Pilote, secrets, intégrité, isolation des lanes et limites des effets externes restent applicables. Aucune nouvelle capacité de partage, modification de politique d'accès ou architecture n'est décidée.
+
+### Résultat de la préqualification technique (22:55 Europe/Paris)
+
+Source : [Review Handoff FULL](https://github.com/mcleland147/sfia-workspace/blob/6bb2e45909796e7a30b898fc4441d506f800be03/sfia-review-handoff/latest-chatgpt-review.md), commit mono-fichier vérifié, parent 569e9d47, blob 8793df6b765ddfdf0ca7658f60fa2addc38d9b21. Rapport et code revus par ChatGPT ; tests et identités locales rapportés par Cursor, non réexécutés par ChatGPT. Le handoff reste la preuve historique du cycle et n'est pas réécrit par la décision suivante.
+
+| Objet | Constat et limite |
+|---|---|
+| Baseline | main a7942d3f / web 1d12ea55, [CI Next post-merge SUCCESS](https://github.com/mcleland147/sfia-workspace/actions/runs/46967691578) ; branche documentaire 666abc8f au moment du cycle, aucun code modifié. |
+| Runtime | DEV :3100 PID 76900 / build F2GKiDdPSqTZ-XkS-yErF / 239 projets, 15 pilotes ; RECETTE :3200 PID 76712 / build 9Hkl2KTHJt0bSyDsjtCx3 / 32 projets, 170 pilotes ; schéma 031 et même source, données/processus inchangés rapportés. |
+| Isolation | PG synthétique :5436, conteneur existant conservé ; aucune suite sur :5433/:5434, aucun appel LIVE/REAL, aucune confirmation Oui. |
+| CI Vitest | 36/36 rapportés au total : premier passage 35/36, échec CI_SESSION_SECRET dû à l'environnement nettoyé ; seul test de session rejoué avec secret synthétique prévu, PASS. Ce n'est pas un run intégral vert du premier coup. |
+| Ressources cognitives | 39/39 unitaires rapportés, sans émission ; politique test distincte de LIVE. |
+| Suites NOT RUN | ml5-technical-contract.test.ts et cinq suites PG : ml5-contract-authority-requalification, ml5-cursor-dispatch, ml5-continuity-raccordement, ml5-cognitive-failure-continuity, ml5-c4-triple-restitution. Gate historique cible sfia_next_e2e sur :5433 incompatible avec la cible CI :5436 imposée au cycle ; aucun PASS ancien transposé au SHA courant. |
+| C4-R01 | CONFIRMED OPEN : module held-production-access non raccordé aux deux surfaces, corps mémorisé/retour tardif après changement de droits, instantané selectedAttempt périmé ; nouvelle lecture serveur soumise au gate. Deux tests du module PASS, pas de test de fermeture composant, aucune fuite reproduite. Sévérité technique initiale HIGH conservée, impact métier actuel faible au regard du modèle d'usage. |
+| Git local | Checkout main historique 4b1a0580 non déplacé ; 35 frontières shallow rapportées. Comparaison distante : a7942d3f est 1 737 commits en avance, zéro commit propre au SHA local, ancêtre commun 4b1a0580. Pas de divergence réelle des SHA ; maintenance non bloquante. |
+| Verdict du cycle | READY WITH RESERVES ; N01–N04 engageables sans réalisation externe, N05 préparation sans Oui, N06 NOT READY au périmètre technique alors demandé, lecture de production N07 bloquée par C4-R01 selon le contrat initial. N08 et variantes non exercées restent non prouvées. Toutes les étapes utilisateur NOT RUN. |
+
+### Décision postérieure au rapport — effet sur la campagne
+
+Morris arbitre explicitement, après explication de C4-R01 et des risques, une **recette fonctionnelle nominale** ; il ne demande pas le lot correctif/industrialisation préalable proposé par ChatGPT. Les blocages du rapport initial liés à la qualification approfondie sont levés **pour le parcours nominal dans le contexte autorisé**, pas en tant que verdict technique ni READY FOR REAL général. C4-R01/C4-R04 restent OPEN, non prérequis à la recette nominale. N06 reste non exécutée, autorisable seulement au moment utile sur un dépôt de test approuvé, contrat inspecté et autorisé, workspace et droits effectifs ; pas de GO REAL automatique. N07 nominale peut consulter les productions dont les droits sont effectivement établis après N06 ; pas de scénario de révocation forcé. N08 après N06/N07. N01–N04 autorisées en RECETTE avec créations, documents, décisions et appels cognitifs normaux ; pas de réalisation externe à ces étapes.
+
+| Réserve / sujet | Traitement décidé pour cette recette |
+|---|---|
+| C4-R01, C4-R04 | OPEN / DEFERRED ; pas de chantier préalable. Revoir au backlog si impact observé ou besoin futur. |
+| Double dispatch, ACK-loss, STOP, reprise forcée, permissions avancées | Preuves complémentaires différées ; protections actuelles conservées ; les incidents réels restent à traiter selon leur impact. |
+| Suites historiques et diagnostics TypeScript / quatre échecs triple restitution historiques | NOT RUN ou historique non requalifié ; pas de migration de harness ni campagne de réexécution préalable ; qualifier si anomalie nominale ou besoin ultérieur. |
+| Checkout local shallow | Maintenance différée ; sans reset ni déplacement forcé. |
+| Dictée MP06/MP07, WEB mixte/confidentialité/FinOps, cookies, allocation adaptative LIVE | Réserves existantes conservées ; pas de nouvelle qualification spécialisée obligatoire. |
+| ML5 L1/L2 et réceptions globales | Toujours ouvertes ; vérifier le service effectivement rendu pendant Intervenio, sans les solder par la préqualification. |
+
+Le [dossier de qualification](dossier-qualification-integree.md) porte désormais le mode opératoire nominal, les résultats attendus, la gestion des anomalies et la revue du backlog à la fin de la recette. Les variantes V01–V12 restent une réserve de couverture, non une liste obligatoire de tests. Les preuves existantes gardent leur portée et leurs limites.
+
+**Suite autorisée :** démarrer N01 en RECETTE sur la baseline a7942d3f après connexion et vérification de l'environnement. Les effets externes ultérieurs restent soumis au mandat applicable. Aucun nouveau cycle Cursor avant un besoin concret de correction/qualification. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / NOT ADOPTED.
+
+---
+
+## Checkpoint historique — 02/12/2026, reprise après PR #693
 
 **Verdict factuel : COMMON RECETTE ACCEPTED WITH RESERVES / PR #693 MERGED / POST-MERGE CI PASS / DEV AND RECETTE ALIGNED (rapport Cursor) / R5 IN PROGRESS / ML5 OPEN / QUALIFICATION INTÉGRÉE NOT STARTED / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.** Le GO de reprise et de consolidation documentaire ne vaut pas validation d'une stratégie détaillée ni lancement de qualification.
 
@@ -36,7 +75,7 @@ Source primaire : [Review Handoff post-merge](https://github.com/mcleland147/sfi
 
 **Réconciliation documentaire à poursuivre dans le même lot de préparation :** la Roadmap main et l'historique de livraison précèdent encore la réception/merge définitifs. Le registre ML5 est désormais lisible sur main (blob `aef3e28ddd0bf2028c8f0e48b30f0b9a42808163`) et consigne la décision Morris du 23/11 : clôture ML4 avec réserves, Gate C accepté avec réserves, GO construction ML5. Ce n'est pas un nouveau Gate C ; actualiser la Roadmap sous mandat adapté en conservant la provenance. Les contrats d'allocation/WEB réconciliés avant #693 sont intégrés ; actualiser seulement leurs mentions de candidat/non-mergé quand utile, pas leurs arbitrages. Aucun autre fichier n'est modifié dans ce commit.
 
-**Capacité suivante :** préparer une stratégie de qualification intégrée ML1–ML5 à partir des sept E2E R1 et des registres propriétaires, puis faire arbitrer les conditions de sortie R5 et le contrat de qualification. Ne pas rouvrir les chantiers dictée/WEB/Luna-first isolément. Voir §10 bis.
+**Capacité suivante à ce checkpoint historique :** préparer la stratégie de qualification intégrée ML1–ML5. Cette préparation est désormais réalisée ; voir le checkpoint courant v0.5 et le dossier de qualification.
 
 ---
 
@@ -333,7 +372,7 @@ Ces dimensions ne constituent pas huit lots. Une même campagne peut en couvrir 
 | L2 Lot 1 | NOT ACCEPTED | Qualification positive contractualisation, Q1→Q2, campagne neuve |
 | L2 Lot 2 | Réserves DEV | Résilience, ambiguïtés, réconciliation, normalisation SDK et collecte PARTIAL |
 | L2 Lot 3 | Réception ouverte | Analyse Nora, continuité réelle, droits et consultation |
-| C4-R01 | Écart connu | Contrôle commun identité/droits disponibles dans les deux espaces ; sortie avant validation de l'invariant |
+| C4-R01 | CONFIRMED OPEN ; reporté, non bloquant pour la recette nominale | Contrôle commun à raccorder aux deux espaces si traitement ultérieur ; aucun PASS de révocation déclaré. |
 | C4-R04 | UX non bloquant | Rapprocher titre et carte sans cycle dédié |
 | C4-R02 | Preuve déterministe | Historique sans métadonnées et variabilité LIVE non couverts |
 | Triple restitution | Quatre échecs rapportés | Reproduire et comparer à baseline ; antériorité non démontrée indépendamment |
@@ -373,9 +412,9 @@ Points à instruire, sans décision de stratégie anticipée. L'intégration com
 
 Aucune réponse normative n'est arrêtée. Ce support doit permettre une discussion progressive et une stratégie fondée sur les sources, non une nouvelle campagne automatique.
 
-## 10 bis. Proposition de stratégie intégrée — v0.4, à arbitrer
+## 10 bis. Proposition historique de stratégie intégrée — v0.4 (avant arbitrage de recentrage)
 
-**Statut : CANDIDATE — FOR MORRIS REVIEW.** Les choix ci-dessous constituent une proposition de travail, non un nouveau contrat normatif, un GO Cursor ou une campagne. Le GO du 02/12 valide la reprise et la consolidation documentaire, pas tous les seuils et scénarios proposés.
+**Statut historique : CANDIDATE — FOR MORRIS REVIEW.** Proposition conservée comme trace de préparation et référentiel de couverture. Le checkpoint courant v0.5 et le dossier de qualification v0.2 priment pour l'ordre des travaux, les conditions d'entrée, les reports et le traitement des anomalies. Les axes techniques et variantes ci-dessous ne sont plus des prérequis obligatoires à la campagne nominale.
 
 ### A. Résultat utilisateur et séparation R5 / R6
 

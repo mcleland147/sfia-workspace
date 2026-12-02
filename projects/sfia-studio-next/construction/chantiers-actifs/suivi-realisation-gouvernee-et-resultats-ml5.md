@@ -12,6 +12,12 @@
 
 Ce suivi consolide la trajectoire validée, les preuves historiques et l'état courant depuis le premier cycle du lot 1 de Livraison 2. Il ne remplace ni la [conception v0.21](convergence-realisation-gouvernee-et-resultats.md), ni la Roadmap, ni le contrat d'acceptation, ni le registre des 99 exigences ML5. Les travaux antérieurs de Livraison 1 et les cycles historiques ML5 sont des dépendances, pas un périmètre déclaré requalifié ici. Ce document ne constitue pas un prompt Cursor, une nouvelle doctrine ou un GO technique.
 
+## Addendum courant — préqualification et arbitrage métier du 02/12
+
+Le [handoff de préqualification](https://github.com/mcleland147/sfia-workspace/blob/6bb2e45909796e7a30b898fc4441d506f800be03/sfia-review-handoff/latest-chatgpt-review.md) confirme C4-R01 OPEN sur main a7942d3f : contrôle commun présent mais non raccordé aux deux surfaces, état de lecture mémorisé et projection périmée ; aucune fuite reproduite, aucun correctif. C4-R04 demeure non bloquant. Morris précise ensuite l'usage interne à un ou deux utilisateurs de confiance avec droits Git communs, compte Cursor commun et comptes Studio distincts. Il reporte la qualification approfondie de révocation, isolation, ACK-loss, double dispatch, STOP et reprise forcée, ainsi que les corrections et l'industrialisation non nécessaires au parcours nominal. La gravité technique historique et les conditions de fermeture restent tracées. Les mandats, droits et protections en place restent applicables.
+
+La recette Intervenio est autorisée sur le nominal N01–N08 selon les préconditions de chaque étape ; N06 sous mandat REAL spécifique au moment utile ; pas de lecture hors droits dans N07. Les résultats techniques historiques ne deviennent pas READY FOR REAL. Aucune réception finale L1/L2, clôture ML5 ou sortie R5 n'est acquise. [Dossier de qualification](../../validation-qualite/qualification-integree/dossier-qualification-integree.md) : notifier et référencer les anomalies, corriger les blocages réels selon décision, traiter le reste en backlog review en fin de recette.
+
 ## 1. Lecture immédiate — checkpoint
 
 | Lot / capacité | Etat | Prochaine preuve / décision |
@@ -665,7 +671,7 @@ Les publications produit et handoff ont été vérifiées indépendamment lors d
 
 | ID | Nature / gravité | État | Condition de sortie |
 |---|---|---|---|
-| C4-R01 | Fonctionnel / confidentialité, HIGH dans la revue initiale | PARTIAL PASS — OPEN | Un contrôle commun effectif dans Exécution et Résultats & preuves : identité projet/tentative/dépôt/chemin/commit, dernière projection de droits disponible, suppression du corps devenu non consultable, tests de changement de sélection et révocation. Pas de fuite reproduite lors de la revue. |
+| C4-R01 | Fonctionnel / confidentialité, HIGH dans la revue initiale | CONFIRMED OPEN — DEFERRED pour recette nominale (Morris, 02/12) | Un contrôle commun effectif dans Exécution et Résultats & preuves : identité projet/tentative/dépôt/chemin/commit, dernière projection de droits disponible, suppression du corps devenu non consultable, tests de changement de sélection et révocation. Pas de fuite reproduite. Condition de fermeture technique conservée, non prérequis à la recette nominale en contexte de droits communs/stables. |
 | C4-R02 | Confidentialité transitive | CLOSED AT DETERMINISTIC SCOPE | Préserver le test de chaîne longue, le replay, le stockage et l'indépendance des préparations ; réserves LIVE et historique distinctes. |
 | C4-R03 | UX — indentation | MORRIS VISUAL ACCEPTANCE | Acceptation de l'alignement horizontal confirmée par Morris le 02/12. Pas de nouvelle intervention hors régression démontrée. |
 | C4-R04 | UX — espacement vertical | OPEN — NON BLOQUANT | Réduire l'espace titre/carte conformément au contrat Figma ciblé. Préserver indentation, comportement et lisibilité ; cause à confirmer (hauteur minimale et espacements hérités). Aucun cycle autonome, décision Morris. |

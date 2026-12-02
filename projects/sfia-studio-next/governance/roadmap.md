@@ -1,6 +1,24 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 2 DÉCEMBRE 2026 : candidat commun ML5 publié, intégration en préparation
+## ÉTAT COURANT — 2 DÉCEMBRE 2026 : candidat commun intégré, préqualification terminée, recette fonctionnelle autorisée
+
+**Nature :** actualisation factuelle et arbitrage de priorité métier exprimé par Morris le 02/12, publication documentaire candidate. Aucun nouveau gate de clôture ou promotion.
+
+| Contrôle | État courant |
+|---|---|
+| Git | [PR #693 mergée](https://github.com/mcleland147/sfia-workspace/pull/693), main@a7942d3f, arbre web 1d12ea55 identique au candidat reçu ; [CI Next post-merge SUCCESS](https://github.com/mcleland147/sfia-workspace/actions/runs/46967691578), workflow historique non déclenché par filtre de chemins. |
+| Réception commune | Dictée et WEB ACCEPTED WITH RESERVES DEV/RECETTE ; Luna-first VALIDATED BY MORRIS ; allocation adaptative LIVE DEFERRED ; aucun nouveau release. |
+| Runtimes | DEV :3100 build F2GKiDdPSqTZ-XkS-yErF, RECETTE :3200 build 9Hkl2KTHJt0bSyDsjtCx3, source a7942d3f, PG 031, isolation rapportée intacte. |
+| Préqualification technique | COMPLETE WITH RESERVES ; [handoff](https://github.com/mcleland147/sfia-workspace/blob/6bb2e45909796e7a30b898fc4441d506f800be03/sfia-review-handoff/latest-chatgpt-review.md) ; 36/36 CI Vitest après reprise du test de session, 39/39 ressources cognitives rapportés ; six suites NOT RUN ; C4-R01 CONFIRMED OPEN, aucune fuite reproduite ; ancien checkout shallow non bloquant. |
+| Arbitrage Morris | Recette fonctionnelle nominale sur Intervenio, outil interne à un ou deux utilisateurs de confiance aux droits communs. Réserves C4-R01/R04, tests de défaillance/concurrence/révocation et industrialisation approfondie reportés ; protections et mandats applicables conservés. Gestion des anomalies selon impact concret, backlog review en fin de recette. |
+| Gates antérieurs | Clôture ML4 avec réserves, Gate C accepté avec réserves et GO construction ML5 du 23/11 consignés dans le registre ML5 sur main ; aucune nouvelle acceptation du fait de cette mise à jour. |
+| Trajectoire | R5 IN PROGRESS / ML5 OPEN / L1 et L2 réceptions globales restantes / FUNCTIONAL CAMPAIGN AUTHORIZED — USER NOT RUN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED. |
+
+**Capacité suivante :** démarrer Intervenio N01 en RECETTE, suivre N01–N08 naturellement, préserver les décisions humaines et les mandats avant les effets externes. Traiter les anomalies bloquantes réellement rencontrées, tracer les dégradations et risques reportés, arbitrer le backlog après recette. Aucun macro-lot de hardening préalable. [Dossier de préparation v0.5](../validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md) ; [dossier de qualification v0.2](../validation-qualite/qualification-integree/dossier-qualification-integree.md) ; [cadrage usage](../cadrage/vision-produit.md). Les réserves et preuves historiques ci-dessous restent conservées.
+
+---
+
+## CHECKPOINT HISTORIQUE — 2 DÉCEMBRE 2026 : candidat commun ML5 publié, intégration en préparation
 
 **Nature :** actualisation factuelle du bloc proposé dans le [Review Handoff](https://github.com/mcleland147/sfia-workspace/blob/f74e66b0417f3d01ee75263147d0487d0c723609/sfia-review-handoff/latest-chatgpt-review.md), sur mandat documentaire Morris du 02/12. Les instantanés antérieurs restent intacts. Aucun nouveau arbitrage Gate C, clôture ML5/R5/R6, promotion ou adoption.
 

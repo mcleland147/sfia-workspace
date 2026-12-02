@@ -12,6 +12,14 @@
 
 **État courant :** décision humaine de sortie du cadrage R1 le **2026-11-02**, [Decision Record](../governance/decisions/2026-11-02-r1-cadrage-formal-exit.md). Les mentions historiques « R1 IN PROGRESS » ou « exit candidate » dans les sections antérieures documentent l'état lors de leur rédaction ; elles **ne remplacent pas cette décision actuelle**. L'intégration Git sur `main` reste un événement distinct, à prouver après PR/merge.
 
+## Clarification du contexte d'usage — décision Morris du 02/12/2026
+
+**Arbitrage Morris du 02/12/2026 — recette fonctionnelle nominale :** SFIA Studio est actuellement un outil interne utilisé par Morris et éventuellement un second utilisateur de confiance, chacun avec son compte et son environnement Studio, travaillant sur les mêmes projets/dépôts avec des droits Git équivalents et le même compte Cursor. Le besoin n'est ni un SaaS commercialisé ni un cloisonnement confidentiel entre ces deux personnes. Qualifier d'abord la valeur produit et le parcours utilisateur de bout en bout ; les scénarios de révocation, d'isolation avancée, de concurrence, de double dispatch, de perte d'ACK et de défaillance/reprise technique forcée, ainsi que l'industrialisation complémentaire, sont reportés à un besoin ultérieur et à la revue du backlog. Ce report ne ferme aucun écart et ne désactive aucune protection existante. Les comptes distincts, droits effectifs, contrats/autorisation du Pilote, secrets, intégrité, isolation des lanes et limites des effets externes restent applicables. Aucune nouvelle capacité de partage, modification de politique d'accès ou architecture n'est décidée.
+
+**Conséquence sur la conception et la qualification :** privilégier la valeur cognitive, le pilotage, la production, la réalisation gouvernée et la continuité fonctionnelle dans cet usage partagé de confiance. Le besoin de cloisonnement SaaS, de gestion avancée d'habilitations et de scénarios de révocation forcés n'est pas un objectif prioritaire actuel. Ne pas extrapoler à d'autres utilisateurs, clients ou échelles d'usage. Si le besoin évolue, réexaminer les risques et les conditions de qualification. Cette précision ne réouvre pas R1, ne modifie pas les sept parcours E2E ni les neuf domaines et ne rend pas les protections actuelles facultatives ; aucun partage automatique de données ou de projets non prévu par le produit.
+
+Application au chantier R5 : [dossier de préparation](../validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md) et [dossier de qualification](../validation-qualite/qualification-integree/dossier-qualification-integree.md). Décision de contexte et de priorité métier, publiée sous mandat documentaire Morris du 02/12 ; intégration sur main distincte.
+
 ## 1. Vision produit validée — intention et résultat attendu
 
 **SFIA Studio est un environnement de pilotage conversationnel intelligent, centré sur la relation entre le Pilote et Nora.**

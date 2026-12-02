@@ -1,3 +1,13 @@
+## Complément post-merge : DELIV-2026-12-02-STUDIO-NEXT-COMMON-CANDIDATE
+
+- **date_local**: 2026-12-02 (Europe/Paris), merge à 21:49:57.
+- **réception**: Morris accepte le candidat RECETTE 96bf91fb avec réserves pour dictée, WEB et Luna-first et donne GO MERGE PR #693.
+- **Git**: PR #693 MERGED, main a7942d3ffb3374069dc6a2c6b813c68cf29c601b, parents 6042d4ff et d2a8325f, arbre web 1d12ea55efeb59f5599e0473a39ed33ca1f7815e identique au candidat reçu.
+- **CI**: pré-merge historique 46964407142 SUCCESS, Next 46964407152 SUCCESS ; [Next post-merge SUCCESS](https://github.com/mcleland147/sfia-workspace/actions/runs/46967691578), legacy NOT TRIGGERED par filtre de chemins. Aucun PASS legacy post-merge extrapolé.
+- **lanes**: DEV :3100 source a7942d3f build F2GKiDdPSqTZ-XkS-yErF, PG sfia_next_dev:5433 ; RECETTE :3200 source a7942d3f build 9Hkl2KTHJt0bSyDsjtCx3, PG sfia_next_recette_ml4:5434. Schéma 031 inchangé, aucune migration, builds antérieurs conservés. Identités et smoke rapportés dans le [handoff post-merge](https://github.com/mcleland147/sfia-workspace/blob/569e9d470bf500efc661d0b364c24d09aab1b151/sfia-review-handoff/latest-chatgpt-review.md), composer DEV observé, composer RECETTE non observé au smoke.
+- **préqualification**: checkpoint sans delivery à 22:55, [handoff](https://github.com/mcleland147/sfia-workspace/blob/6bb2e45909796e7a30b898fc4441d506f800be03/sfia-review-handoff/latest-chatgpt-review.md) : 36/36 CI Vitest après reprise d'un test de session, 39/39 ressources cognitives rapportés, six suites NOT RUN, C4-R01 CONFIRMED OPEN, lanes intactes. Morris décide ensuite la recette fonctionnelle nominale sans hardening préalable ; réserves différées, non closes. Voir les dossiers de qualification, aucun test utilisateur encore exécuté.
+- **classe**: NO RELEASE · 0.0.0-dev · STABLE NOT AVAILABLE · NOT ADOPTED. Aucun nouveau delivery créé par le checkpoint de préqualification.
+
 ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-COMMON-CANDIDATE
 
 - **date_local**: 2026-12-02 (Europe/Paris)
