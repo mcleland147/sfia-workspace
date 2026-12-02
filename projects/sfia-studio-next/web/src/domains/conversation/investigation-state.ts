@@ -198,7 +198,7 @@ export type InvestigationState = {
   authorizedExactWebQueryBindings?: Array<{ query: string; decisionId: string }>;
   /**
    * Nora-proposed public queries awaiting explicit Pilote authorization (Option B).
-   * Never grants egress alone — must match AUTHORIZE_PUBLIC_QUERY / exact marker.
+   * Historical field. Ordinary public search no longer requires an authorization act.
    */
   pendingPublicWebProposals?: string[];
   /** Public facts already registered for composition. */

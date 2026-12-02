@@ -35,7 +35,7 @@ import {
 } from "./nora-adapter";
 import { attributeConsumedProbeUsage } from "./usage-accounting";
 import { buildStudioContinuityFromWork } from "./provider-response-continuity";
-import { resolvePublicWebRegistry } from "./public-web-registry";
+import { extractPilotProvidedPublicUrls } from "./public-web-registry";
 import {
   composeInvestigationPartialRestitution,
   formatInvestigationContinuationContext,
@@ -1441,90 +1441,17 @@ export async function runNoraCognitiveTurn(
               .filter(Boolean)
               .join("\n");
 
-      // C24 — feed public WEB registry from prior state + catalog / generic pilot query.
-      // pilotText = this-turn Pilote only (P0: no objective/checkpoint URL authority).
-      const privateMarkers = [
-        input.pilotId,
-        input.preparationId,
-        input.projectId ?? "",
-        input.conversationId ?? "",
-        work.id,
-      ].filter((m) => m.trim().length >= 4);
-      // S5 — AUTHORIZE_PUBLIC_QUERY parse ≠ D6; bind exceptional auth via HumanDecision.
-      let d6BoundExactQueries: string[] = [];
+      // Public URLs typed by the Pilote this turn may be opened explicitly.
+      // Ordinary search does not consult a catalog or create a HumanDecision.
+      const webRegistry = {
+        topics: {} as Record<string, string>,
+        exactQueries: [] as string[],
+        facts: [] as string[],
+        limits: [] as string[],
+        pilotProvidedUrls: extractPilotProvidedPublicUrls(input.userText),
+      };
+      const pendingWebProposals: string[] = [];
       const d6BindingByQuery = new Map<string, string>();
-      try {
-        const {
-          evaluateWebPublicQueryAuthority,
-          reverifyWebPublicQueryAuthorityAtEgress,
-        } = await import("./web-public-query-authority");
-        const { isDedicatedAuthorizePublicQueryAct } = await import(
-          "./public-web-registry"
-        );
-        const projectIdForWeb = (input.projectId ?? "").trim();
-        for (const prior of work.state.authorizedExactWebQueryBindings ?? []) {
-          const q = prior.query.replace(/\s+/g, " ").trim();
-          const decisionId = prior.decisionId.trim();
-          if (!q || !decisionId || !projectIdForWeb) continue;
-          const auth = await reverifyWebPublicQueryAuthorityAtEgress({
-            query: q,
-            projectId: projectIdForWeb,
-            pilotId: input.pilotId,
-            policyVersion: policy.policyVersion,
-            decisionId,
-          });
-          if (auth.allowed) {
-            d6BoundExactQueries.push(auth.query);
-            d6BindingByQuery.set(auth.query.toLowerCase(), auth.decisionId);
-          }
-        }
-        if (isDedicatedAuthorizePublicQueryAct(input.userText) && projectIdForWeb) {
-          let auth = await evaluateWebPublicQueryAuthority({
-            pilotText: input.userText,
-            projectId: projectIdForWeb,
-            pilotId: input.pilotId,
-            policyVersion: policy.policyVersion,
-          });
-          if (!auth.allowed && auth.reasonCode === "DECISION_NOT_FOUND") {
-            const { bindDedicatedPublicQueryAct } = await import(
-              "./web-public-query-authority"
-            );
-            auth = await bindDedicatedPublicQueryAct({
-              pilotText: input.userText,
-              projectId: projectIdForWeb,
-              pilotId: input.pilotId,
-              policyVersion: policy.policyVersion,
-              sourceRef: `turn:${(input.turnCommandId ?? work.id).slice(0, 160)}`,
-            });
-          }
-          if (auth.allowed) {
-            d6BoundExactQueries.push(auth.query);
-            d6BindingByQuery.set(auth.query.toLowerCase(), auth.decisionId);
-          }
-        }
-        d6BoundExactQueries = [...new Set(d6BoundExactQueries)];
-      } catch {
-        /* authority lookup failure ⇒ no exceptional promotion */
-      }
-      const webRegistry = resolvePublicWebRegistry({
-        priorTopics: work.state.registeredPublicTopics,
-        priorExactQueries: work.state.authorizedExactWebQueries,
-        priorFacts: work.state.registeredPublicFacts,
-        pilotText: input.userText,
-        d6BoundExactQueries,
-        privateMarkers,
-        haystack: [
-          input.userText,
-          work.state.intentSummary ?? "",
-          work.objective ?? "",
-          input.objective ?? "",
-        ].join("\n"),
-      });
-
-      // Option B — mutable staging buffer shared with WEB tools (no egress).
-      const pendingWebProposals = [
-        ...(work.state.pendingPublicWebProposals ?? []),
-      ];
       let reply: NoraGenerateResult;
       // S2 — refused explicit proposal without compatible hold: do not silently emit
       // on an unrelated operational default as if cognitively admitted.

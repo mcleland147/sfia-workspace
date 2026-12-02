@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-PUBLIC-WEB-SIMPLE
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. Recherche publique active, sans enveloppe de campagne. RECETTE non modifiée.
+- **branch**: `fix/next-public-web-search`
+- **HEAD_base**: `6e4e2d785675726076befb92de2b481239943bd1`
+- **schema_revision**: inchangé, `031`.
+- **scope**: une recherche publique ordinaire n'a plus de catalogue, de référence de sujet, ni d'acte d'autorisation. Nora choisit la requête. Le serveur n'émet que cette requête, après retrait ou refus des secrets, identifiants et marqueurs privés. Le worker isolé, les lectures, les extraits et la restitution restent. Une frontière technique de segment ne déclare plus l'investigation suffisante.
+- **preuves**: tests de frontière, de confidentialité et de dictée PASS. La réception LIVE est laissée à Morris dans le DEV normal. Aucune nouvelle campagne.
+- **reserves**: les campagnes précédentes et leurs STOP restent historiques. Elles ne sont plus la règle produit. MP06 OPEN. MP07 OPEN. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-PUBLIC-WEB
 
 - **date_local**: 2026-12-02 (Europe/Paris)

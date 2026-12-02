@@ -91,6 +91,10 @@ Morris a confirmé la campagne `g-web-public-20261202-convergence` avec les mêm
 
 Le tour `op_8ae0bdc5-a2f4-4687-8bff-e70d72fecee8` a fait une qualification `analyse`, puis une investigation `gpt-6.1-terra` / effort medium. Statut final COMPLETE, 9 appels d'outils. Compteurs : HTTP 10/12, hosted mesuré 1, ouvertures 3, entrée 142 768, sortie mesurée 1 722, sortie réservée 100 000, non suspendue. La réponse indique Node.js 26.14.0 LTS, branche 26 Lithium, maintenance jusqu'à fin avril 2029. Les liens cliquables sont la page de téléchargement et l'annonce 26.13.0. La page de téléchargement affiche v26.14.0 LTS. L'annonce contient « through to the end of April 2029 ». Le journal conserve un extrait de ces deux lectures. Le hors catalogue n'est pas lancé : deux tentatives HTTP restent, ce qui ne couvre pas un second parcours. L'enveloppe est ensuite retirée. Morris confirme que la recherche publique reste active en DEV normal, sans cette enveloppe. G-WEB-MIXED reste fermé. Les deux STOP ci-dessus ne sont pas effacés.
 
+## Arbitrage du 02/12 — catalogue retiré
+
+Morris rejette le catalogue, les autorisations systématiques et les quotas de campagne comme fonctionnement produit. Nora formule elle-même la requête publique. Le serveur n'envoie que cette requête au worker isolé, et la refuse si elle contient un secret, un identifiant ou un marqueur privé. Aucune HumanDecision n'est créée pour une recherche publique ordinaire. Les campagnes de ce dossier restent des preuves historiques. Elles ne définissent plus la règle.
+
 ## Scénario LIVE public borné (préparé, NOT RUN)
 
 1. Corpus : pages de référence publiques (ex. MDN / docs OpenAI publiques).

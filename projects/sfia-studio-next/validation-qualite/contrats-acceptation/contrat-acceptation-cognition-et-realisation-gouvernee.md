@@ -153,7 +153,7 @@ Pas de double moteur d'autorité, effets ou Git ; pas de régression ML1–ML4 ;
 | BROWSER | Parcours UI réellement servi et observé | GitHub réel ou SDK LIVE |
 | FIGMA F2 | Conformité structurelle/visuelle aux états extraits | Autorité métier ou résultat technique |
 | SDK LIVE | Exécution et observations authentiques en confinement approuvé | GitHub REAL, résultat conforme ou adoption |
-| WEB LIVE | Recherche/lecture réelles sous protection efficace | Autorisation de mutation web |
+| WEB LIVE | Recherche/lecture réelles sous protection efficace. Depuis le 02/12/2026, une recherche publique ordinaire n'exige ni catalogue ni autorisation du Pilote. La confidentialité de la requête reste exigée. | Autorisation de mutation web |
 | GitHub/MCP REAL | Effet distant et contrôle de sa réalité, sous mandat | Réception D6, release ou ADOPTED |
 
 **Gates de revue (critères intégrés, pas nouvelle doctrine) :**

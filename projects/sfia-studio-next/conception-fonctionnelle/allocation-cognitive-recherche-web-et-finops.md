@@ -1,5 +1,7 @@
 # SFIA Studio Next — Allocation cognitive adaptative, recherche WEB sécurisée et FinOps
 
+> **Arbitrage Morris du 02/12/2026.** Une recherche publique ordinaire ne dépend plus d'un catalogue de requêtes, d'une référence de sujet, ni d'une autorisation humaine. Nora choisit quoi chercher, quelles pages lire et quand restituer. La seule contrainte maintenue est de ne pas transmettre de donnée confidentielle ou sensible au moteur. Les pages restent des informations, pas des instructions. Les droits D4, D6, D7, Git et Cursor ne sont pas assouplis. Les sections ci-dessous qui exigent un catalogue ou un acte préalable décrivent l'état antérieur à cet arbitrage.
+
 > **Suivi fonctionnel factuel 27/11 :** [PV MaintiPlan §5–6](../validation-qualite/recettes/recette-utilisateur-ml5-maintiplan-20261127.md) ; MP-14/15/16 ouverts. Nora reste qualitativement cohérente, Sol seul affiché pour les générations, efficacité et allocation réelle non démontrées. Morris demande analyse de la pertinence et de la latence sans sacrifier la qualité ; pas d'alternance systématique. 1,05 USD estimé T08, coût fournisseur indisponible (Admin OFF). Les critères fonctionnels validés ne changent pas. [Bilan convergence](../construction/as-built/convergence-openai-studio/bilan-integre-20261127.md).
 
 ## Contrat fonctionnel intégré — convergence transverse ML5

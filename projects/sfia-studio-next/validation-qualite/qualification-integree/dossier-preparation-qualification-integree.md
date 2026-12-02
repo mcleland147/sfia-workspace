@@ -27,6 +27,8 @@ Une seconde campagne, avec 120 000 tokens de sortie réservés et une sélection
 
 La correction qui conserve les extraits et réserve la restitution a ensuite été éprouvée. La campagne `g-web-public-20261202-convergence`, aux mêmes plafonds, a produit une réponse COMPLETE : Node.js 26.14.0 LTS, maintenance jusqu'à fin avril 2029, sources `https://nodejs.org/en/download/current/` et `https://nodejs.org/en/blog/release/v26.13.0`. Consommation : HTTP 10/12, une recherche hébergée mesurée, trois ouvertures, entrée 142 768, sortie mesurée 1 722. Le hors catalogue n'a pas été relancé, le reste d'enveloppe ne couvrant pas un second parcours. L'enveloppe est retirée. Morris confirme le maintien de la recherche publique en DEV normal. Ce n'est pas une réception ML5.
 
+Morris retire ensuite le catalogue, les autorisations systématiques et les quotas de campagne du fonctionnement ordinaire. Nora recherche librement un sujet public. Le serveur empêche l'envoi d'une donnée confidentielle. Les campagnes ci-dessus restent des preuves historiques, pas la règle produit.
+
 ## 1. Objet, posture et provenance
 
 La construction par macro-lot laisse place à la validation du produit dans son ensemble. Le service à démontrer : permettre au Pilote de conduire durablement un projet, de sa préparation à sa réalisation technique et à l'exploitation de ses résultats, avec une assistance cognitive pertinente, une gouvernance opposable et une continuité sûre.
@@ -111,7 +113,7 @@ Finalité : une assistance cognitive commune, pertinente, durable et observable 
 | Connaissance et continuité | Sujets, acquis, points ouverts, documents, décisions et réutilisation ; cohérence temporelle et reprise durable. |
 | FinOps | Usage local et estimation versionnée, attribution aux activités, corrélation des émissions/coûts, restitutions ; coût fournisseur certifié non établi, collecte Admin différée. |
 | Compositeur / dictée | Écoute, transcription, brouillon, envoi et expérience conversationnelle ; preuves déterministes distinctes d'une dictée réelle réussie. |
-| WEB | Le 02/12/2026, deux campagnes publiques bornées ont mesuré des recherches et des ouvertures nodejs.org. Aucune n'a livré la réponse sourcée. Le hors catalogue n'a pas été joué. Le DEV est WEB OFF. G-WEB-MIXED reste fermé. |
+| WEB | Les deux STOP du 02/12 et la réponse Node.js sourcée restent au dossier. Le fonctionnement ordinaire n'a plus de catalogue ni d'autorisation préalable. La recherche publique est active en DEV. G-WEB-MIXED reste fermé. |
 
 **Trajectoire à ne pas confondre :** le [bilan convergence du 27/11](../../construction/as-built/convergence-openai-studio/bilan-integre-20261127.md) décrit trois macro-lots internes : socle fournisseur natif/observabilité, cognition spécialisée/intelligence documentaire, convergence intégrée. Le [suivi correctif continuité/fiabilité](../../construction/chantiers-actifs/suivi-macro-lot-correctif-continuite-fiabilite-ml5.md) décrit ensuite cinq ensembles internes E1 continuité, E2 orchestration/reprise/allocation/FinOps, E3 convergence UX, E4 compositeur/dictée, E5 qualification. Ces désignations ne sont pas les macro-lots programme R5 ni les ensembles ML4D.
 
@@ -227,7 +229,7 @@ Ces dimensions ne constituent pas huit lots. Une même campagne peut en couvrir 
 | ML5 Livraison 1 | Réception globale absente | MaintiPlan 17 MP, Equipéo et 17 contrôles RECETTE ; rapprocher corrections et preuves, MP/contrôles restent ouverts au dernier checkpoint connu |
 | Cognition Nora | Preuves positives partielles | Qualité, pertinence des outils, contexte long, production/révision et analyse post-réalisation |
 | Intelligence documentaire | Couverture et qualité | Recherche hybride, actualisation des index, droits, provenance, erreurs et ambiguïtés |
-| WEB | Activation non acquise | 02/12/2026 : deux émissions stoppées avant la réponse sourcée, hors catalogue non joué, DEV revenu à WEB OFF |
+| WEB | Recherche ordinaire simplifiée | Les STOP historiques restent. Le catalogue et l'acte d'autorisation ne sont plus exigés. Réception LIVE de la forme simplifiée laissée à Morris. |
 | Dictée | LIVE FAILED / TOOLING GAP | L6 différé, MP06/07, qualification micro/transcription réelle |
 | FinOps | Corrélation/attribution | Mesure locale, projection, modèle/effort, consommation réelle et périmètre fournisseur |
 | L2 Lot 1 | NOT ACCEPTED | Qualification positive contractualisation, Q1→Q2, campagne neuve |
