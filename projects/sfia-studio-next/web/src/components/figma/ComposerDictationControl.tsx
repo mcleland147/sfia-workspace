@@ -10,16 +10,74 @@ import {
   finalizeEditedDictation,
   reconcileProviderUpdate,
 } from "@/domains/conversation/composer-dictation-reconcile";
-import {
-  DICTATION_FIELD_MIN_PX,
-  WAVE_BARS,
-  WAVE_FLOOR,
-  applyComposerFieldBox,
-  holdWaveLevel,
-  pushWaveSample,
-  timeDomainRms,
-  waveLevelFromRms,
-} from "@/domains/conversation/composer-dictation-types";
+
+export const COMPOSER_FIELD_MIN_PX = 24;
+export const DICTATION_FIELD_MIN_PX = 44;
+const COMPOSER_FIELD_MAX_VH = 0.36;
+const COMPOSER_FIELD_MAX_PX = 280;
+export const WAVE_FLOOR = 0.12;
+export const WAVE_BARS = 36;
+
+export function composerFieldBox(input: {
+  scrollHeight: number;
+  viewportHeight: number;
+  minPx?: number;
+}): { height: number; overflowY: "auto" | "hidden" } {
+  const min = input.minPx ?? COMPOSER_FIELD_MIN_PX;
+  const max = Math.min(input.viewportHeight * COMPOSER_FIELD_MAX_VH, COMPOSER_FIELD_MAX_PX);
+  const height = Math.min(Math.max(input.scrollHeight, min), max);
+  return { height, overflowY: input.scrollHeight > max ? "auto" : "hidden" };
+}
+
+/** Grow and shrink a textarea. Selection is restored outside an IME composition. */
+export function applyComposerFieldBox(
+  el: HTMLTextAreaElement | null,
+  minPx: number = COMPOSER_FIELD_MIN_PX,
+  preserveSelection = true,
+): void {
+  if (!el || typeof window === "undefined") return;
+  const start = el.selectionStart;
+  const end = el.selectionEnd;
+  const scroll = el.scrollTop;
+  const atEnd = start === el.value.length && end === el.value.length;
+  el.style.height = "auto";
+  const box = composerFieldBox({
+    scrollHeight: el.scrollHeight,
+    viewportHeight: window.innerHeight,
+    minPx,
+  });
+  el.style.height = `${box.height}px`;
+  el.style.overflowY = box.overflowY;
+  if (!preserveSelection || start == null || end == null) return;
+  el.setSelectionRange(start, end);
+  if (!atEnd) el.scrollTop = scroll;
+}
+
+export function timeDomainRms(samples: ArrayLike<number>): number {
+  const count = samples.length;
+  if (!count) return 0;
+  let sum = 0;
+  for (let i = 0; i < count; i += 1) {
+    const centered = ((samples[i] ?? 128) - 128) / 128;
+    sum += centered * centered;
+  }
+  return Math.sqrt(sum / count);
+}
+
+export function waveLevelFromRms(rms: number): number {
+  if (!Number.isFinite(rms) || rms <= 0) return WAVE_FLOOR;
+  return Math.max(WAVE_FLOOR, Math.min(1, rms * 4));
+}
+
+export function pushWaveSample(history: readonly number[], level: number): number[] {
+  const next = history.slice(1);
+  next.push(level);
+  return next;
+}
+
+export function holdWaveLevel(length: number, level: number): number[] {
+  return Array.from({ length }, () => level);
+}
 
 export type ComposerDictationControlProps = {
   projectId?: string;

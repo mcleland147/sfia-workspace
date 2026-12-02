@@ -7,11 +7,11 @@ import {
   type ChangeEvent,
   type KeyboardEvent,
 } from "react";
-import { ComposerDictationControl } from "@/components/figma/ComposerDictationControl";
 import {
   COMPOSER_FIELD_MIN_PX,
+  ComposerDictationControl,
   applyComposerFieldBox,
-} from "@/domains/conversation/composer-dictation-types";
+} from "@/components/figma/ComposerDictationControl";
 
 export type NoraSharedComposerProps = {
   draft: string;

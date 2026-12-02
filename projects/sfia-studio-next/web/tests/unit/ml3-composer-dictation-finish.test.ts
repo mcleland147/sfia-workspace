@@ -6,7 +6,7 @@ import {
   pushWaveSample,
   timeDomainRms,
   waveLevelFromRms,
-} from "@/domains/conversation/composer-dictation-types";
+} from "@/components/figma/ComposerDictationControl";
 
 describe("dictation field height", () => {
   it("grows with content and stays under the nominal composer cap", () => {
