@@ -1,7 +1,7 @@
-# Review Pack FULL — Studio Next — dictée, régularisation du même cycle
+# Review Pack FULL — Studio Next — dictée, essai LIVE borné
 
-Date du rapport : 2026-12-02, Europe/Paris.
-Cycle : 8 — Delivery / implémentation. Même cycle que le handoff cc6a9f9f. Régularisation avant GO LIVE.
+Date du rapport : 2026-12-02, 11:21 Europe/Paris.
+Cycle : 8 — Delivery / implémentation. Même cycle. GO LIVE borné exécuté, puis arrêté au premier défaut.
 Profil : Critical.
 Typologie : INC.
 Review pack : réécrit pour ce seul cycle. Niveau FULL.
@@ -511,32 +511,52 @@ index e8c89fda..d236f3c0 100644
    it("sends only the GA authorization header", () => {
 ```
 
-## 8. DICT-01 à DICT-10
+## 8. Essai LIVE borné
 
-DICT-01 à DICT-10 restent ceux du handoff précédent. Le microphone, l'onde physique et la transcription française fournisseur sont NOT RUN. MP06 et MP07 restent OPEN.
+GO Morris reçu pour le candidat dba50a0252e382df7128a5d0d95d422ad96f5ff4 et le build BaysvOY_WnQacjaMMERwP.
+Un seul processus : node 68853, `next start` sur 127.0.0.1:3101, sans redémarrage.
+SFIA_DICTATION_PROOF_ENVELOPE=bounded était posé avant le démarrage.
+Journal de boot : cursor=SCRIPTED, github=SCRIPTED, lane=DEV, startupHold=historical.
+Clé DEV : empreinte conforme à SFIA_OPENAI_EXPECTED_KEY_FP, absente de la liste interdite. Aucune clé d'une autre lane.
+Page ouverte : /dev/dictation-harness, projet proj_b95fa995-bd4f-48c1-b9e7-bbc3e8385aa8, Pilote A de test.
+Brouillon initial affiché : « Baseline harness — dictez pour mettre à jour ce texte. »
 
-## 9. Enveloppe proposée, non exécutée
+Défaut observé dans le navigateur intégré, avant tout POST de session. `getUserMedia` est appelé avant l'ouverture fournisseur. Il a levé `NotAllowedError`. Le texte affiché est : « Microphone refusé — utilisez le clavier pour continuer ». Le brouillon est resté identique.
 
-Candidat dba50a0252e382df7128a5d0d95d422ad96f5ff4, arbre 3c0d5df6722358e1d6f108ab38c5029ce950a05f.
-Build BaysvOY_WnQacjaMMERwP.
-DEV isolé 127.0.0.1:3101, avec SFIA_DICTATION_PROOF_ENVELOPE=bounded avant le processus.
-Une socket fournisseur, refus de la suivante, 60 secondes puis fermeture de socket, 1 440 000 octets, aucun retry, aucun envoi Nora.
-Phrase : « Je souhaite préparer un projet de gestion des interventions, avec une base PostgreSQL, un suivi des demandes et un tableau de bord. »
-Coût historique cité 0,0085 USD pour 30 secondes, non revérifié, pas un plafond facturé.
-GO LIVE explicite encore requis. Aucun fournisseur ouvert dans cette régularisation.
+Morris a ensuite indiqué que le navigateur système ne fonctionne pas non plus. Le DOM de ce navigateur n'a pas été capturé. Le serveur n'a ouvert aucune connexion distante : `lsof` sur le pid 68853 est resté à zéro connexion établie hors boucle locale. Le journal du serveur ne contient que le boot. Pas de `session.updated`, pas de PCM, pas d'erreur fournisseur. La garde externe, réarmée à 10:19:29Z, n'a pas vu de socket à arrêter.
+
+Aucun second essai fournisseur. Le processus 68853 a été arrêté après ce constat. Le port 3101 est libre. RECETTE reste le processus node 17887 sur 127.0.0.1:3200.
+
+## 9. DICT-01 à DICT-10
+
+| Oracle | Résultat de l'essai |
+|---|---|
+| DICT-01 | Le bouton micro était présent et actif. |
+| DICT-02 | session.updated NOT OBSERVED. |
+| DICT-03 | Capture NOT RUN. |
+| DICT-04 | Onde NOT RUN. |
+| DICT-05 | Transcription française NOT RUN. |
+| DICT-06 | Finalisation NOT RUN. |
+| DICT-07 | Le brouillon initial est resté affiché, non écrasé. |
+| DICT-08 | Annulation NOT RUN. Aucun envoi Nora. |
+| DICT-09 | Refus de microphone explicite dans le navigateur intégré. Ressource fournisseur non ouverte. |
+| DICT-10 | Harness seulement. Sas et Travail NOT RUN. |
+
+MP06 et MP07 restent OPEN.
 
 ## 10. Fake / Real
 
 Applicable : oui.
-Fixture et timer fictif pour la garde. Socket locale antérieure pour le cadrage.
+Le GO LIVE a été exécuté. La frontière fournisseur n'a pas été atteinte.
+Microphone physique NOT RUN jusqu'à une session.
 REAL BOUNDARY NOT PROVEN. END-TO-END REAL NOT PROVEN.
 DETERMINISTIC PROVEN n'est pas présenté comme READY FOR REAL.
 
 ## 11. Verdict
 
-READY FOR BOUNDED LIVE PROOF
+NOT READY — MICROPHONE REFUSED BEFORE PROVIDER OPEN
 
-La garde demandée est dans le produit et couverte par les tests. La dictée réelle reste en attente du GO LIVE.
+Le cadrage WebSocket et la garde d'enveloppe restent ceux des commits ade15645 et dba50a02. L'essai vivant s'est arrêté sur le refus du microphone, avant la socket OpenAI.
 
 R5 IN PROGRESS. ML5 OPEN. LIVRAISON 1 NOT ACCEPTED. QUALIFICATION INTÉGRÉE NOT STARTED. R6 NOT STARTED. NO RELEASE. NOT ADOPTED. STABLE NOT AVAILABLE.
 
@@ -545,28 +565,28 @@ R5 IN PROGRESS. ML5 OPEN. LIVRAISON 1 NOT ACCEPTED. QUALIFICATION INTÉGRÉE NOT
 required. publish-in-cycle. L3 borné.
 Branche sfia/review-handoff.
 Fichier sfia-review-handoff/latest-chatgpt-review.md.
-Remote avant cette republication : cc6a9f9fcec52695f43c6964f5ccc87c3f4cda12.
+Remote avant cette republication : ca3058171ee5b9d8a52c42b172b107c54444048d.
 Le SHA après publication est dans le rapport Cursor.
 
 ## 13. Champs §9.1
 
-1. Date : 2026-12-02 Europe/Paris.
-2. Git Truth : section 1.
-3. Fichiers lus : session, types, admission, buffer-util, tests, as-built, delivery-history, publisher.
-4. Actions : garde d'une ouverture, plafond PCM non contournable, arrêt de socket à 60 secondes, rebuild, tests.
-5. Créés : aucun. Modifiés : les quatre fichiers de dba50a02, après les six de ade15645.
-6. Diffs exacts : sections 6 et 7.
-7. Validations : 40 tests, build BaysvOY_WnQacjaMMERwP, chaîne WS_NO_BUFFER_UTIL présente dans le chunk 8331.
-8. Garde-fous : pas de fournisseur, pas de RECETTE, pas de push projet, pas de monkey patch.
-9. Review pack réinitialisé pour le cycle : oui, réécrit.
+1. Date : 2026-12-02, 11:21 Europe/Paris.
+2. Git Truth : section 1. HEAD inchangé, dba50a0252e382df7128a5d0d95d422ad96f5ff4.
+3. Fichiers lus : session, contrôle micro, journal du serveur, état du port.
+4. Actions : un serveur, page compositeur, constat du refus micro, arrêt du serveur. Aucun correctif nouveau.
+5. Créés : aucun. Modifiés dans ce volet : aucun fichier produit.
+6. Diffs exacts des correctifs du cycle : sections 6 et 7.
+7. Validations : essai LIVE interrompu avant le fournisseur. Tests unitaires antérieurs 40/40.
+8. Garde-fous : aucun appel fournisseur, RECETTE inchangée, pas de push projet, pas de retry.
+9. Review pack du cycle : complété.
 10. Mono-cycle : oui.
 11. Niveau : full.
 12. Complet : confirmé.
 13. Cycle courant seul : confirmé.
 14. Ouverture : best effort après publication.
-15. Réserves : micro et transcription LIVE NOT RUN. Identité du commit ade15645 différente de m.cleland@live.fr.
-16. Décision Morris : oui, GO LIVE explicite, après cette régularisation.
-17. Couverture : créés N/A, modifiés oui, diff exact oui, synthesis only no.
+15. Réserves : micro physique, onde, transcription et session.updated NOT RUN. MP06 OPEN. MP07 OPEN.
+16. Décision Morris : le GO LIVE a été consommé par cet essai arrêté. Aucun second essai n'est lancé.
+17. Couverture : créés N/A, modifiés oui pour le cycle, diff exact oui, synthesis only no.
 18. Handoff : required, publish-in-cycle, L3.
 19. Verdict handoff : attribué par le publisher.
 20. Fake/Real : section 10.
@@ -581,13 +601,13 @@ fichier : sfia-review-handoff/latest-chatgpt-review.md
 ChatGPT doit vérifier sa cohérence avec le rapport Cursor, notamment :
 - le cycle et le profil ;
 - la branche projet fix/next-composer-dictation ;
-- le HEAD initial 6042d4ff1ca8ac42f0f66f1486b0520f952fa548, le commit de cadrage ade156458be561e5352ceb3deaf867cecb462a9f et le HEAD final dba50a0252e382df7128a5d0d95d422ad96f5ff4 ;
-- la base main 6042d4ff1ca8ac42f0f66f1486b0520f952fa548 ;
-- les diffs exacts des sections 6 et 7 ;
-- les tests 40/40 et le build BaysvOY_WnQacjaMMERwP ;
-- la garde : une ouverture fournisseur, 1 440 000 octets, fermeture de socket à 60 secondes, aucun retry ;
-- l'absence de push projet et d'appel fournisseur ;
-- le verdict READY FOR BOUNDED LIVE PROOF ;
+- le HEAD dba50a0252e382df7128a5d0d95d422ad96f5ff4 et le build BaysvOY_WnQacjaMMERwP ;
+- le GO LIVE exécuté sur un seul processus, port 3101 ;
+- le refus `NotAllowedError` avant l'ouverture fournisseur ;
+- l'absence de session.updated, de PCM et de connexion distante ;
+- le brouillon initial conservé ;
+- l'absence de retry, de push projet et de modification RECETTE ;
+- le verdict NOT READY — MICROPHONE REFUSED BEFORE PROVIDER OPEN ;
 - le commit et la vérification distante du handoff.
 
 Après cette vérification, ChatGPT doit produire une synthèse globale du cycle à destination de Morris comprenant au minimum :
