@@ -5,9 +5,9 @@
 - **branch**: `fix/next-public-web-search`
 - **HEAD_base**: `3fe150b7a359cc23383809705e520a35b056f24b`
 - **schema_revision**: inchangé, `031`.
-- **scope**: l'acte d'autorisation est le message entier. Un seul sujet de catalogue déjà enregistré est recherché même si Nora le reformule. L'essai LIVE sur le projet fictif a mesuré une recherche et deux ouvertures, puis la campagne s'est suspendue sur la réservation de sortie.
-- **preuves**: tests d'autorité, de frontière et d'enveloppe. Campagne `g-web-public-20261202-proof` : HTTP 6/12, hosted mesuré 1, ouvertures 2/4, sortie mesurée 772, réservation 60 000, motif `CAMPAIGN_OUTPUT_TOKENS_EXHAUSTED`.
-- **reserves**: réponse Node.js non consolidée. Hors catalogue non exécuté. Fidélité de dictée non bloquante. `max_tool_calls` n'est pas un plafond facturé. MP06 OPEN. MP07 OPEN. NO RELEASE. NOT ADOPTED.
+- **scope**: l'acte d'autorisation est le message entier. Une recherche de catalogue n'a lieu que si Nora passe la référence enregistrée. Une reformulation ne remplace pas ce sujet et reste hors catalogue jusqu'à l'acte du Pilote.
+- **preuves**: 166 tests ciblés PASS, dont l'autorité, la frontière, l'enveloppe à 120 000 tokens de sortie et la non-régression du compositeur. Première campagne `g-web-public-20261202-proof` suspendue sur `CAMPAIGN_OUTPUT_TOKENS_EXHAUSTED` (HTTP 6/12, hosted mesuré 1, ouvertures 2/4, sortie mesurée 772, réservation 60 000). Seconde campagne `g-web-public-20261202-final-proof` : HTTP 12/12, hosted mesuré 2, ouvertures 3/4, entrée mesurée 174 259, sortie mesurée 1 542, réservation de sortie 120 000, motif `CAMPAIGN_HTTP_ATTEMPTS_EXHAUSTED`.
+- **reserves**: aucune réponse Node.js consolidée. Hors catalogue non exécuté. Les pages PARTIAL observées ne sont pas une version LTS vérifiée. Fidélité de dictée non bloquante. `max_tool_calls` n'est pas un plafond facturé. MP06 OPEN. MP07 OPEN. NO RELEASE. NOT ADOPTED.
 - **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
 
 ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-DICTATION-FINISH

@@ -71,6 +71,14 @@ La première demande Node.js LTS a demandé l'acte dédié, parce que la formula
 
 La campagne s'est ensuite suspendue : `CAMPAIGN_OUTPUT_TOKENS_EXHAUSTED`. La réservation de sortie a atteint 60 000, soit 10 000 par tentative sur 6 tentatives HTTP. La sortie mesurée était 772 tokens. La restitution finale est restée incomplète. Le scénario hors catalogue n'a pas été lancé. Les plafonds n'ont pas été relevés. La campagne est fermée. Le DEV repart avec la recherche WEB éteinte.
 
+## Sélection catalogue et seconde émission — STOP
+
+Morris a autorisé une nouvelle campagne, `g-web-public-20261202-final-proof`, avec la réservation de sortie portée à 120 000 tokens. Les autres plafonds restent ceux de l'option 2 : 12 tentatives HTTP, 3 recherches hébergées, 4 ouvertures, 500 000 tokens d'entrée, 100 000 / 10 000 par requête, 48 comptages, `max_tool_calls=1` sur la réponse du worker qui porte l'outil. Cette borne n'est pas un plafond facturé. Aucune horloge de campagne n'existe dans le moteur : l'essai a été surveillé pour ne pas dépasser dix minutes, et l'arrêt local n'annule pas une émission déjà engagée.
+
+Le repli qui remplaçait toute proposition par l'unique sujet du catalogue est retiré. Nora doit passer `publicTopicRef`. Une formulation différente est proposée au Pilote et ne sort pas du réseau.
+
+Sur le même projet fictif, la demande Node.js LTS a déclenché deux recherches hébergées mesurées (`num_requests` = 2) et trois ouvertures directes. L'activité a montré des lectures PARTIAL de `https://nodejs.org/en/download/current/`, `https://nodejs.org/en/about/previous-releases` et `https://nodejs.org/en/blog/release/v26.14.0`, plus des découvertes nodejs.org sans URL distincte. La réponse finale est restée UNKNOWN, sans version ni date de maintenance. La campagne s'est suspendue sur `CAMPAIGN_HTTP_ATTEMPTS_EXHAUSTED` : 12 tentatives HTTP réservées et commises, entrée mesurée 174 259, sortie mesurée 1 542, réservation de sortie 120 000. Le hors catalogue n'a pas été lancé. Les plafonds n'ont pas été relevés. Le DEV repart avec la recherche WEB éteinte.
+
 ## Scénario LIVE public borné (préparé, NOT RUN)
 
 1. Corpus : pages de référence publiques (ex. MDN / docs OpenAI publiques).

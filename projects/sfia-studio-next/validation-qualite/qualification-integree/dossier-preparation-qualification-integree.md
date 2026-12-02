@@ -23,6 +23,8 @@ La dictée est reçue le 02/12 sur `3fe150b7`, avec des réserves de confort et 
 
 Une émission bornée a ensuite eu lieu sur le projet fictif. Une recherche et deux pages nodejs.org ont été observées. La campagne s'est suspendue sur la réservation de tokens de sortie avant la réponse sourcée. Le hors catalogue n'a pas été exécuté. Le DEV est revenu à WEB OFF. G-WEB-MIXED reste fermé. La réception globale ML5 n'est pas prononcée.
 
+Une seconde campagne, avec 120 000 tokens de sortie réservés et une sélection explicite du sujet de catalogue, a mesuré deux recherches et trois ouvertures. Elle s'est arrêtée après 12 tentatives HTTP, avant une réponse sourcée. Le hors catalogue reste non exécuté. Le DEV est de nouveau WEB OFF.
+
 ## 1. Objet, posture et provenance
 
 La construction par macro-lot laisse place à la validation du produit dans son ensemble. Le service à démontrer : permettre au Pilote de conduire durablement un projet, de sa préparation à sa réalisation technique et à l'exploitation de ses résultats, avec une assistance cognitive pertinente, une gouvernance opposable et une continuité sûre.
@@ -107,7 +109,7 @@ Finalité : une assistance cognitive commune, pertinente, durable et observable 
 | Connaissance et continuité | Sujets, acquis, points ouverts, documents, décisions et réutilisation ; cohérence temporelle et reprise durable. |
 | FinOps | Usage local et estimation versionnée, attribution aux activités, corrélation des émissions/coûts, restitutions ; coût fournisseur certifié non établi, collecte Admin différée. |
 | Compositeur / dictée | Écoute, transcription, brouillon, envoi et expérience conversationnelle ; preuves déterministes distinctes d'une dictée réelle réussie. |
-| WEB | Le 02/12/2026, la dictée est reçue avec réserves non bloquantes. WEB LIVE reste OFF sur le DEV. Un sujet du catalogue peut être enregistré ; un sujet hors catalogue attend le message dédié, désormais rattaché à la décision humaine existante. Aucune recherche externe n'a été exécutée. |
+| WEB | Le 02/12/2026, deux campagnes publiques bornées ont mesuré des recherches et des ouvertures nodejs.org. Aucune n'a livré la réponse sourcée. Le hors catalogue n'a pas été joué. Le DEV est WEB OFF. G-WEB-MIXED reste fermé. |
 
 **Trajectoire à ne pas confondre :** le [bilan convergence du 27/11](../../construction/as-built/convergence-openai-studio/bilan-integre-20261127.md) décrit trois macro-lots internes : socle fournisseur natif/observabilité, cognition spécialisée/intelligence documentaire, convergence intégrée. Le [suivi correctif continuité/fiabilité](../../construction/chantiers-actifs/suivi-macro-lot-correctif-continuite-fiabilite-ml5.md) décrit ensuite cinq ensembles internes E1 continuité, E2 orchestration/reprise/allocation/FinOps, E3 convergence UX, E4 compositeur/dictée, E5 qualification. Ces désignations ne sont pas les macro-lots programme R5 ni les ensembles ML4D.
 
@@ -223,7 +225,7 @@ Ces dimensions ne constituent pas huit lots. Une même campagne peut en couvrir 
 | ML5 Livraison 1 | Réception globale absente | MaintiPlan 17 MP, Equipéo et 17 contrôles RECETTE ; rapprocher corrections et preuves, MP/contrôles restent ouverts au dernier checkpoint connu |
 | Cognition Nora | Preuves positives partielles | Qualité, pertinence des outils, contexte long, production/révision et analyse post-réalisation |
 | Intelligence documentaire | Couverture et qualité | Recherche hybride, actualisation des index, droits, provenance, erreurs et ambiguïtés |
-| WEB | Activation non acquise | 02/12/2026 : LIVE OFF, gate d'enveloppe non franchi, hors catalogue rattaché à la décision existante |
+| WEB | Activation non acquise | 02/12/2026 : deux émissions stoppées avant la réponse sourcée, hors catalogue non joué, DEV revenu à WEB OFF |
 | Dictée | LIVE FAILED / TOOLING GAP | L6 différé, MP06/07, qualification micro/transcription réelle |
 | FinOps | Corrélation/attribution | Mesure locale, projection, modèle/effort, consommation réelle et périmètre fournisseur |
 | L2 Lot 1 | NOT ACCEPTED | Qualification positive contractualisation, Q1→Q2, campagne neuve |
