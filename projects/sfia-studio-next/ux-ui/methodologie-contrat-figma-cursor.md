@@ -17,7 +17,7 @@ Ce guide **assemble la pratique** de références déjà présentes ; il ne les 
 2. [Décision Morris F1/F2](../governance/decisions/2026-11-07-convergence-ux-parcours-fondations-fidelite.md) — quatre variantes contextuelles du rail et fidélité géométrique mesurée.
 3. [Contrat R3 de transposition](contrat-transposition-figma-code.md) — comportement, composants et propriétés natives.
 4. [Protocole R3 de fidélité](protocole-fidelite-figma-runtime.md) — acquisition L0/L1/L2, mesure DOM, comparaisons et seuils.
-5. [Préflight G2/G3](../construction/convergence-ux-parcours-pilote-nora/protocole-preflight-source-figma.md) — source figée, manifeste, couverture, distinctions avant/après code.
+5. [Préflight G2/G3](../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/protocole-preflight-source-figma.md) — source figée, manifeste, couverture, distinctions avant/après code.
 6. [Template SFIA v2.6, §6.6](../../../prompts/templates/sfia-cycle-execution-template.md) — **seule** base pour instancier un contrat Cursor UX/Figma.
 7. [PV de recette Ensemble 07](https://github.com/mcleland147/sfia-workspace/blob/7c96bbed7b046b083f9b48b782ae9dcd730358d6/projects/sfia-studio-next/validation-qualite/ensemble-07-recette-utilisateur-20261121.md) et [diagnostic Figma Ensemble 07](https://github.com/mcleland147/sfia-workspace/blob/78824f1073a09210183ea70377459d2ce183899c/sfia-review-handoff/latest-chatgpt-review.md) — retour d'expérience, **pas** une preuve de fidélité des écrans.
 
@@ -337,7 +337,7 @@ Cette chaîne est une exigence de travail pour l'expérimentation. Son **efficac
 
 **Observations rapportées dans le Review Pack FULL :** profondeur 3 Auto Layout dans la frame 09.01 : 0 (page 09) → 19 (page 10) ; structure shell/espacements/instances plus directement extractible ; 11/11 états DEV exercés et 40/40 assertions géométriques critiques F2 PASS. Corrections visibles : repères de cycles, hiérarchie, rubriques Acquis/À clarifier, suite envisagée issue des données métier et cas 09.10 contrôlé par fixture HOLD déterministe.
 
-**Observation Morris post-déploiement :** le rendu Projet/Trajectoire/Étape envisagée est accepté le 21/11 après une unique correction résiduelle du ratio Acquis/À clarifier. Dernier correctif : largeurs runtime 639/645, gap 24, référents Figma 640/646, gap 24 ; F2 ≤2. [Review Pack L3 final](https://github.com/mcleland147/sfia-workspace/blob/b89ba35f83950c35cb572d1b13a675e3cce6d031/sfia-review-handoff/latest-chatgpt-review.md). [PV utilisateur](../validation-qualite/ensemble-07-recette-utilisateur-20261121.md).
+**Observation Morris post-déploiement :** le rendu Projet/Trajectoire/Étape envisagée est accepté le 21/11 après une unique correction résiduelle du ratio Acquis/À clarifier. Dernier correctif : largeurs runtime 639/645, gap 24, référents Figma 640/646, gap 24 ; F2 ≤2. [Review Pack L3 final](https://github.com/mcleland147/sfia-workspace/blob/b89ba35f83950c35cb572d1b13a675e3cce6d031/sfia-review-handoff/latest-chatgpt-review.md). [PV utilisateur](../validation-qualite/recettes/ensemble-07-recette-utilisateur-20261121.md).
 
 **Limites :** ces contrôles prouvent une **amélioration de la chaîne d'extraction + qualification** et l'acceptation du périmètre observé, pas l'indépendance de l'effet Auto Layout par rapport aux nouvelles assertions, ni l'exhaustivité visuelle de chaque pixel, ni Nora LIVE globale. SAS06 et Travail 05.17 sont hors onze frames, avec réserves propres. Les fixtures HOLD restent des preuves déterministes et doivent être isolées hors des environnements opérationnels.
 

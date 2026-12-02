@@ -305,7 +305,7 @@ La matrice QA du macro-lot conserve **une ligne par scénario comparatif utile**
 
 **Niveaux :** réponse ChatGPT de référence = artefact comparatif ; test simulé = DETERMINISTIC/FAKE ; comparaison avec Nora via vraie API et contexte connu = LIVE dans sa portée ; persistance ou navigateur revendiqués uniquement sur constat DB/BROWSER ; effets externes = REAL et contrôle d'autorité séparé. L'évaluation cognitive ne se substitue pas aux tests de sécurité, transactions, Figma et non-régression.
 
-**Instanciation ML2 candidate :** [Spécification technique — Produire et capitaliser avec Nora](ml2-production-et-capitalisation-nora/specification-technique.md) et [matrice R1–R5 / UX / QA / ChatGPT ↔ Nora](ml2-production-et-capitalisation-nora/matrice-tracabilite.md). Ces deux documents sont des **propositions D0**, non des contrats de construction déjà approuvés ; leur publication candidate ne vaut pas GO D3.
+**Instanciation ML2 candidate :** [Spécification technique — Produire et capitaliser avec Nora](historique-livraisons/ml2-production-et-capitalisation-nora/specification-technique.md) et [matrice R1–R5 / UX / QA / ChatGPT ↔ Nora](historique-livraisons/ml2-production-et-capitalisation-nora/matrice-tracabilite.md). Ces deux documents sont des **propositions D0**, non des contrats de construction déjà approuvés ; leur publication candidate ne vaut pas GO D3.
 
 **Intégration au processus existant :** préparer les cas à la qualification du lot, les exécuter durant le delivery/RECETTE, en débattre lors de la revue de sortie. **Pas de cycle, PR, moteur ou validation supplémentaire systématique.** ChatGPT recommande, Morris tranche ; les écarts acceptés restent tracés avec conditions de sortie. **ML2 : D0 de spécification en cours, aucun GO technique/PR/merge/STABLE/ADOPTED déduit de cet addendum.**
 
@@ -356,7 +356,7 @@ Pour chaque mission représentative, mettre en regard **(a) l'activité réellem
 
 ## 17. Stratégie R5 actée — ML2 cognition et observabilité avant RECETTE (Morris, 2026-11-05)
 
-**VALIDATED STRATEGY BY MORRIS / DOCUMENTED ON CANDIDATE BRANCH ; TECHNICAL IMPLEMENTATION NOT AUTHORIZED.** [Decision Record R5/ML2](../governance/decisions/2026-11-05-r5-ml2-cognition-observabilite-trajectory.md), [Roadmap R5](../governance/roadmap.md), [spécification ML2 §17](ml2-production-et-capitalisation-nora/specification-technique.md), [QA ML2 §10](ml2-production-et-capitalisation-nora/matrice-tracabilite.md) et [contrat transverse d'observabilité](../architecture-technique/contrat-observabilite-transverse.md). **Cette décision de séquencement remplace l'alternative encore ouverte au §15.3 et §16 pour le choix « intégrer avant RECETTE »**, pas leurs options techniques non arbitrées, ni les preuves historiques.
+**VALIDATED STRATEGY BY MORRIS / DOCUMENTED ON CANDIDATE BRANCH ; TECHNICAL IMPLEMENTATION NOT AUTHORIZED.** [Decision Record R5/ML2](../governance/decisions/2026-11-05-r5-ml2-cognition-observabilite-trajectory.md), [Roadmap R5](../governance/roadmap.md), [spécification ML2 §17](historique-livraisons/ml2-production-et-capitalisation-nora/specification-technique.md), [QA ML2 §10](historique-livraisons/ml2-production-et-capitalisation-nora/matrice-tracabilite.md) et [contrat transverse d'observabilité](../architecture-technique/contrat-observabilite-transverse.md). **Cette décision de séquencement remplace l'alternative encore ouverte au §15.3 et §16 pour le choix « intégrer avant RECETTE »**, pas leurs options techniques non arbitrées, ni les preuves historiques.
 
 ### 17.1. Résultat et lot de construction intégré
 
@@ -396,7 +396,7 @@ Les reports vers ML3 (cycles/trajectoire), ML4 (Git D9), ML5 (exécutions/preuve
 
 ## 18. Qualification architecturale approuvée en vision — D3 ↔ D4 pour ML2 (2026-11-05)
 
-> **VISION ACCEPTÉE MORRIS / D2 DOCUMENTAIRE SUR BRANCHE CANDIDATE ; CONSTRUCTION NON AUTORISÉE.** Cette qualification décline la stratégie C du §17, sans la remplacer, et prépare les interfaces de la construction intégrée avant RECETTE. [R4 §14](../architecture-technique/cadrage-r4.md), [ML2 §18](ml2-production-et-capitalisation-nora/specification-technique.md), [matrice ML2 §11](ml2-production-et-capitalisation-nora/matrice-tracabilite.md) et [Decision Record](../governance/decisions/2026-11-05-r5-ml2-cognition-observabilite-trajectory.md) font référence.
+> **VISION ACCEPTÉE MORRIS / D2 DOCUMENTAIRE SUR BRANCHE CANDIDATE ; CONSTRUCTION NON AUTORISÉE.** Cette qualification décline la stratégie C du §17, sans la remplacer, et prépare les interfaces de la construction intégrée avant RECETTE. [R4 §14](../architecture-technique/cadrage-r4.md), [ML2 §18](historique-livraisons/ml2-production-et-capitalisation-nora/specification-technique.md), [matrice ML2 §11](historique-livraisons/ml2-production-et-capitalisation-nora/matrice-tracabilite.md) et [Decision Record](../governance/decisions/2026-11-05-r5-ml2-cognition-observabilite-trajectory.md) font référence.
 
 **Résultat Pilote :** Nora sait répondre simplement sans enquête inutile ou conduire une mission exigeante en recherchant pendant son travail des ressources D4 réellement autorisées, puis restituer sources, contradictions, limites et éventuels effets vérifiés. L'architecture ne vise ni la copie des réponses ChatGPT ni une autonomie d'actes protégés.
 
@@ -437,7 +437,7 @@ Les reports vers ML3 (cycles/trajectoire), ML4 (Git D9), ML5 (exécutions/preuve
 
 ## 20. ML2 — intégration de la cognition et du diagnostic en un contrat technique (2026-11-05)
 
-> **D0 TECHNICAL CONSOLIDATION CANDIDATE — GO TO DESIGN BY MORRIS 2026-11-05 ; NO GO CURSOR / NO RECETTE / NO PR OR MERGE.** Le résultat, les interfaces et les risques détaillés résident dans [ML2 §20](ml2-production-et-capitalisation-nora/specification-technique.md), les preuves dans [matrice §13](ml2-production-et-capitalisation-nora/matrice-tracabilite.md). Cette section ne crée pas de macro-lot indépendant et ne révise ni R4 ni la décision de trajectoire C.
+> **D0 TECHNICAL CONSOLIDATION CANDIDATE — GO TO DESIGN BY MORRIS 2026-11-05 ; NO GO CURSOR / NO RECETTE / NO PR OR MERGE.** Le résultat, les interfaces et les risques détaillés résident dans [ML2 §20](historique-livraisons/ml2-production-et-capitalisation-nora/specification-technique.md), les preuves dans [matrice §13](historique-livraisons/ml2-production-et-capitalisation-nora/matrice-tracabilite.md). Cette section ne crée pas de macro-lot indépendant et ne révise ni R4 ni la décision de trajectoire C.
 
 **Outcome et suite :** rendre Nora réellement capable d'investigation complémentaire D4 et produire un diagnostic consultable sur les chemins actuellement implémentés, avant la RECETTE du même ML2. Successeur : ML3 cycles/trajectoire et domaines ultérieurs uniquement après verdict de ML2, sans inventer D5–D9.
 
@@ -456,7 +456,7 @@ Les reports vers ML3 (cycles/trajectoire), ML4 (Git D9), ML5 (exécutions/preuve
 
 ## 21. ML2 — cinq orientations qualifiées et discipline de calibration des budgets (2026-11-05)
 
-> **VALIDATED DESIGN DIRECTION BY MORRIS ON 2026-11-05 / DOC CANDIDATE, NO CODE OR GO CURSOR.** [Spécification propriétaire ML2 §21](ml2-production-et-capitalisation-nora/specification-technique.md), [matrice §14](ml2-production-et-capitalisation-nora/matrice-tracabilite.md). Cette section synchronise R5 sans créer une deuxième doctrine ni modifier la décision de trajectoire C.
+> **VALIDATED DESIGN DIRECTION BY MORRIS ON 2026-11-05 / DOC CANDIDATE, NO CODE OR GO CURSOR.** [Spécification propriétaire ML2 §21](historique-livraisons/ml2-production-et-capitalisation-nora/specification-technique.md), [matrice §14](historique-livraisons/ml2-production-et-capitalisation-nora/matrice-tracabilite.md). Cette section synchronise R5 sans créer une deuxième doctrine ni modifier la décision de trajectoire C.
 
 **Cinq orientations conjointement approuvées en conception :** (1) modèle principal `gpt-6.1-sol` et efforts `low/medium/high` selon qualification, sous vérification LIVE/entitlement ; (2) budgets bornés **de test uniquement**, recalibrage réel obligatoire ; (3) commande de tour D3 durable et idempotente dans PostgreSQL existant, migration sous mandat technique ; (4) diagnostic JSON expurgé/capturé durablement par lane, CLI read-only, sécurité DATA-01 et SDK ; (5) intégration technique depuis HEAD documentaire vérifié, PR unique `main` **sous GO spécifique**, traitement contrôlé des PR #655–#658.
 
@@ -473,7 +473,7 @@ Les reports vers ML3 (cycles/trajectoire), ML4 (Git D9), ML5 (exécutions/preuve
 
 **Référence :** [décision](../governance/decisions/2026-11-07-ml4-git-publication-ml5-cursor-trajectoire.md). **ML4 — Collaborer et publier avec Git** : GitHub seul connecteur réel, page « Paramètres → Intégrations », installation/autorisation à la carte, lecture/version/provenance pour Nora, révision D4, publication documentaire via D6/D7/D8/D9 avec branche/commit/PR et merge autorisé séparément. **ML5 — Faire réaliser et vérifier avec Cursor** : contrat technique, instruction exacte, identité/exécuteur Cursor, tentative, STOP/reprise et preuve D8, avec D9 si nécessaire ; aucun second moteur d'effets.
 
-**Pièces propriétaires :** [qualification](integration-git/qualification-impact-ml4-ml5.md), [contrat d'acceptation](integration-git/contrat-acceptation.md), [matrice](integration-git/matrice-acceptation.md), [brief Figma](integration-git/brief-ux-figma.md), [spécification technique candidate](integration-git/specification-technique.md). Tracer R1 E2E07, R2 41 RG/36 PF historiques et N-01..N-27, R3 171–205 et nouvelles surfaces, R4 ADR/QA, R5 code/tests/preuves lorsqu'ils existeront.
+**Pièces propriétaires :** [qualification](historique-livraisons/ml4-integration-git/qualification-impact-ml4-ml5.md), [contrat d'acceptation](historique-livraisons/ml4-integration-git/contrat-acceptation.md), [matrice](historique-livraisons/ml4-integration-git/matrice-acceptation.md), [brief Figma](historique-livraisons/ml4-integration-git/brief-ux-figma.md), [spécification technique candidate](historique-livraisons/ml4-integration-git/specification-technique.md). Tracer R1 E2E07, R2 41 RG/36 PF historiques et N-01..N-27, R3 171–205 et nouvelles surfaces, R4 ADR/QA, R5 code/tests/preuves lorsqu'ils existeront.
 
 **Gates :** synchronisation documentaire D2 → Figma et validation visuelle Morris → consolidation des contrats et test de faisabilité fournisseur → GO Cursor SFIA v2.6 → construction/tests/recette REAL → revue et acceptation Morris distinctes. **ML4 non implémenté / pas de GO build ; R6 non démarré ; aucune STABLE, release ou ADOPTED.** Les réserves ML1–ML3 ne sont pas effacées.
 
@@ -481,7 +481,7 @@ Les reports vers ML3 (cycles/trajectoire), ML4 (Git D9), ML5 (exécutions/preuve
 
 ## 22. Raccord de delivery — validation Figma ML4 et convergence UX du parcours existant (2026-11-07)
 
-La capacité **ML4 — Collaborer et publier avec Git** conserve ses frontières D6/D7/D8/D9 et son objectif de publication documentaire ; les [18 maquettes 218–235 et INDEX](../ux-ui/integration-git-ux-ml4.md) ont été **validés en conception Morris**. [Revue des gates](integration-git/revue-preparation-ml4.md).
+La capacité **ML4 — Collaborer et publier avec Git** conserve ses frontières D6/D7/D8/D9 et son objectif de publication documentaire ; les [18 maquettes 218–235 et INDEX](../ux-ui/integration-git-ux-ml4.md) ont été **validés en conception Morris**. [Revue des gates](historique-livraisons/ml4-integration-git/revue-preparation-ml4.md).
 
 **Séquence de construction approuvée** : (1) documentation R1–R5 intégrée et vérifiée sur Git ; (2) convergence UX du portefeuille, sas, projet, conversation Nora, documents, méthodes/cycles et décisions/journal issus de ML1–ML3, sous **contrat/GO technique distinct** et tests navigateur de non-régression ; (3) réalisation Git ML4 intégrée au shell et composants, après preuve fournisseur et GO Cursor ; (4) ML5 Cursor ; (5) R6. Aucun macro-lot numéroté supplémentaire ni découpage en micro-cycles n'est décidé automatiquement.
 
@@ -496,7 +496,7 @@ La capacité **ML4 — Collaborer et publier avec Git** conserve ses frontières
 
 **Arbitrages de portée validés :** [décision Morris A1/A2/A3](../governance/decisions/2026-11-07-convergence-ux-arbitrages.md). A1 = reprise ciblée des préparations non liées depuis le portefeuille ; A2 = révision documentaire accessible dans le projet par D4 existant ; A3 = pas de nouveau moteur de cartes/commandes mutantes Nora.
 
-**Sources propriétaires du candidat :** [qualification et matrice `CU-01..16`](convergence-ux-parcours-pilote-nora/qualification.md) ; [contrat `UXC-01..14`](convergence-ux-parcours-pilote-nora/contrat-acceptation.md) ; [audit R3 §19](../ux-ui/audit-couverture-ux-r3.md) ; [transposition R3 §8](../ux-ui/contrat-transposition-figma-code.md). Ces documents sont **DOCUMENTED / CANDIDATE**, non `VALIDATED SPEC` du contrat complet.
+**Sources propriétaires du candidat :** [qualification et matrice `CU-01..16`](historique-livraisons/convergence-ux-parcours-pilote-nora/qualification.md) ; [contrat `UXC-01..14`](historique-livraisons/convergence-ux-parcours-pilote-nora/contrat-acceptation.md) ; [audit R3 §19](../ux-ui/audit-couverture-ux-r3.md) ; [transposition R3 §8](../ux-ui/contrat-transposition-figma-code.md). Ces documents sont **DOCUMENTED / CANDIDATE**, non `VALIDATED SPEC` du contrat complet.
 
 **IN à préparer :** shell/nav commun, portefeuille/sas, continuité projet, fil Nora et rendu sûr, D4 documents/révisions/sujets, D5 trajectoire/CKI, D6 décisions/restrictions, états réels et reprise, responsivité, accessibilité. A1/A2 peuvent impliquer de **petits contrats de service/API** sous D1/D2/D4 : les qualifier comme fonctionnalité intégrée, et non comme retouche de style.
 
@@ -510,7 +510,7 @@ La capacité **ML4 — Collaborer et publier avec Git** conserve ses frontières
 
 ## 24. Contrat de fidélité Figma → navigateur pour la convergence UX (2026-11-07)
 
-**Sources :** [contrat d'acceptation candidat v0.3](convergence-ux-parcours-pilote-nora/contrat-acceptation.md), [protocole R3 complémentaire](../ux-ui/protocole-fidelite-figma-runtime.md), [L1 de 11 frames](../ux-ui/releves-geometriques-convergence-l1.json), [contrat R3 courant](../ux-ui/contrat-transposition-figma-code.md).
+**Sources :** [contrat d'acceptation candidat v0.3](historique-livraisons/convergence-ux-parcours-pilote-nora/contrat-acceptation.md), [protocole R3 complémentaire](../ux-ui/protocole-fidelite-figma-runtime.md), [L1 de 11 frames](../ux-ui/releves-geometriques-convergence-l1.json), [contrat R3 courant](../ux-ui/contrat-transposition-figma-code.md).
 
 Le futur lot de réalisation doit produire avant code un pack de mesures natives Figma **L0/L1/L2 ciblé** par composant/état et un oracle figé. La conformité est appréciée au navigateur sur le **même SHA**, avec fixtures, pixels de référence, métriques DOM, styles calculés, captures et diff régional. Les 14 `UXC` restent l'unique matrice d'acceptation de la convergence : **pas de système de tests parallèle**. Les écrans Figma 218–235 (ML4 Git) demeurent hors de ce résultat.
 
@@ -519,7 +519,7 @@ Le futur lot de réalisation doit produire avant code un pack de mesures natives
 ---
 
 ## 25. Gate de convergence UX — P1/P2/P3/F1/F2 validés, DIP non complet (2026-11-07)
-**Décision Morris :** [record de validation](../governance/decisions/2026-11-07-convergence-ux-parcours-fondations-fidelite.md) ; [contrat R5 v0.4](convergence-ux-parcours-pilote-nora/contrat-acceptation.md) ; [dossier de sécurisation](convergence-ux-parcours-pilote-nora/securisation-parcours-fidelite.md) ; [relevé natif L2 partiel](../ux-ui/releves-geometriques-convergence-l2-partiel.json).
+**Décision Morris :** [record de validation](../governance/decisions/2026-11-07-convergence-ux-parcours-fondations-fidelite.md) ; [contrat R5 v0.4](historique-livraisons/convergence-ux-parcours-pilote-nora/contrat-acceptation.md) ; [dossier de sécurisation](historique-livraisons/convergence-ux-parcours-pilote-nora/securisation-parcours-fidelite.md) ; [relevé natif L2 partiel](../ux-ui/releves-geometriques-convergence-l2-partiel.json).
 - **G1 VALIDATED SPEC** : reprise propriétaire de préparations OPEN/non liées (P1), révision protégée D4 dans projet (P2), shell contextuel/mobile (P3), variantes de rail (F1 : 246/246/240), seuil géométrique stable F2 (objectif 0, borne ≤2 CSS px).
 - **G2 PARTIAL/NOT READY** : 8 frames et 55 nœuds extraits partiellement ; tous les descendants utiles, styles/états, sources Figma exportées/hashées et calibration d'image manquent encore. Le pack doit être complet **avant le code des composants concernés**.
 - **G3 SPEC TECH NON PRÉPARÉE** : API D1/D2 de liste, D4 de révision, typage/erreurs, composants et responsive, tests/fixtures et intégrateur à contractualiser ensuite.
@@ -530,15 +530,15 @@ Le futur lot de réalisation doit produire avant code un pack de mesures natives
 
 **Décision Morris :** [quatrième variante de navigation F1](../governance/decisions/2026-11-07-convergence-ux-parcours-fondations-fidelite.md) validée : **personnel 246 / projet 246 / conversation 240 / inspection 244 CSS px**, même composant propriétaire et mêmes règles d'autorité D1–D6.
 
-**Source de vérification native :** frames 04/18/19, nœuds de rail `94:372`/`97:361`/`100:41`, padding 23/19/22/19, gap 11. Le rendu 19 (D8) ne devient pas une livraison de convergence. Les surfaces Figma 89/92 restent en variante projet 246 px. Revue [R3 §22](../ux-ui/audit-couverture-ux-r3.md) et [contrat d'acceptation v0.5](convergence-ux-parcours-pilote-nora/contrat-acceptation.md).
+**Source de vérification native :** frames 04/18/19, nœuds de rail `94:372`/`97:361`/`100:41`, padding 23/19/22/19, gap 11. Le rendu 19 (D8) ne devient pas une livraison de convergence. Les surfaces Figma 89/92 restent en variante projet 246 px. Revue [R3 §22](../ux-ui/audit-couverture-ux-r3.md) et [contrat d'acceptation v0.5](historique-livraisons/convergence-ux-parcours-pilote-nora/contrat-acceptation.md).
 
-**Préparation :** [dossier de pré-check G2/G3 candidat](convergence-ux-parcours-pilote-nora/preparation-technique-g2-g3.md) et [manifeste L2 partiel](../ux-ui/releves-geometriques-convergence-l2-partiel.json). **G1 VALIDATED SPEC**, **G2 PARTIAL** (descendants/styles manquants, source Figma non figée, seuil image à calibrer), **G3 CANDIDATE**, **G4 CURSOR NOT AUTHORIZED**, **G5 NOT RUN**. Une fusion documentaire n'autorise ni réalisation ML1–ML3, ni ML4 Git technique, ni STABLE/ADOPTED.
+**Préparation :** [dossier de pré-check G2/G3 candidat](historique-livraisons/convergence-ux-parcours-pilote-nora/preparation-technique-g2-g3.md) et [manifeste L2 partiel](../ux-ui/releves-geometriques-convergence-l2-partiel.json). **G1 VALIDATED SPEC**, **G2 PARTIAL** (descendants/styles manquants, source Figma non figée, seuil image à calibrer), **G3 CANDIDATE**, **G4 CURSOR NOT AUTHORIZED**, **G5 NOT RUN**. Une fusion documentaire n'autorise ni réalisation ML1–ML3, ni ML4 Git technique, ni STABLE/ADOPTED.
 
 ---
 
 ## 27. Convergence UX — préparation technique G2/G3 acceptée en orientation (2026-11-07)
 
-**Pièces intégrées :** [G2 — protocole de source Figma](convergence-ux-parcours-pilote-nora/protocole-preflight-source-figma.md), [G3 — contrat technique v1 candidat](convergence-ux-parcours-pilote-nora/contrat-technique-convergence-ux.md), [revue et réserves](convergence-ux-parcours-pilote-nora/revue-gates-g2-g3.md). Ces pièces détaillent un **seul résultat transversal** de convergence ML1–ML3 (code, tests, documentation), préalable à la réalisation ML4 Git.
+**Pièces intégrées :** [G2 — protocole de source Figma](historique-livraisons/convergence-ux-parcours-pilote-nora/protocole-preflight-source-figma.md), [G3 — contrat technique v1 candidat](historique-livraisons/convergence-ux-parcours-pilote-nora/contrat-technique-convergence-ux.md), [revue et réserves](historique-livraisons/convergence-ux-parcours-pilote-nora/revue-gates-g2-g3.md). Ces pièces détaillent un **seul résultat transversal** de convergence ML1–ML3 (code, tests, documentation), préalable à la réalisation ML4 Git.
 
 **Décision de statut :** G1 validé et direction G3 acceptée par Morris ; **G2-`Source PARTIAL / BLOCKING FOR UI CODE`** (descendants L2 complets, export PNG natif + SHA-256 source manquants), **G3-`CANDIDATE`** (périmètre A1, lien profond A2 et contrats d'exécution à verrouiller), G4-`NO BUILD GO`, G5-`NOT RUN`. Une acquisition G2 dans le cycle Cursor ne peut être qu'un préflight borné, vérifié et bloquant, jamais une permission d'inventer des mesures. G5 compare la première paire source/runtime après un premier rendu. Aucun statut `IMPLEMENTED`, `BEHAVIOR PROVEN` ou `ADOPTED` n'est induit par ces documents.
 
@@ -546,6 +546,6 @@ Le futur lot de réalisation doit produire avant code un pack de mesures natives
 
 ## 28. Convergence UX — clôture des modalités techniques A1/A2 (2026-11-07)
 
-**Validation Morris** : les derniers choix détaillés **A1/P1** et **A2/P2** sont approuvés et consolidés **sans second contrat normatif** dans [G3 v1.1 §7](convergence-ux-parcours-pilote-nora/contrat-technique-convergence-ux.md). A1 : portefeuille additif, 25 par page, keyset sur `(createdAt,id)`, count du même filtre propriétaire/OPEN/non-lié, reprise sans POST. A2 : route projet en inspection read-only avec query `surface=document&documentId`, édition explicite sur service D4 et contrôle de version/corrélation, 409 et UNKNOWN sans duplication.
+**Validation Morris** : les derniers choix détaillés **A1/P1** et **A2/P2** sont approuvés et consolidés **sans second contrat normatif** dans [G3 v1.1 §7](historique-livraisons/convergence-ux-parcours-pilote-nora/contrat-technique-convergence-ux.md). A1 : portefeuille additif, 25 par page, keyset sur `(createdAt,id)`, count du même filtre propriétaire/OPEN/non-lié, reprise sans POST. A2 : route projet en inspection read-only avec query `surface=document&documentId`, édition explicite sur service D4 et contrôle de version/corrélation, 409 et UNKNOWN sans duplication.
 
-**Gates** : G1 `VALIDATED SPEC` ; G3 **modalités A1/A2 `VALIDATED SPEC`**, contrat d'exécution SFIA/lanes/allowlist et intégrateur encore à qualifier ; **G2-SOURCE PARTIAL / STOP AVANT UI CODE** (L2 utile, PNG Figma natifs et SHA-256 non archivés) ; G4 **pas de GO technique Cursor**, G5 `NOT RUN`. La [procédure G2 précisée](convergence-ux-parcours-pilote-nora/protocole-preflight-source-figma.md) ne transforme pas des URL Figma temporaires en preuve, et la comparaison image/DOM n'est réalisée qu'après premier rendu dans G5. Aucun changement produit ML4/ML5, aucune release, STABLE ou ADOPTED.
+**Gates** : G1 `VALIDATED SPEC` ; G3 **modalités A1/A2 `VALIDATED SPEC`**, contrat d'exécution SFIA/lanes/allowlist et intégrateur encore à qualifier ; **G2-SOURCE PARTIAL / STOP AVANT UI CODE** (L2 utile, PNG Figma natifs et SHA-256 non archivés) ; G4 **pas de GO technique Cursor**, G5 `NOT RUN`. La [procédure G2 précisée](historique-livraisons/convergence-ux-parcours-pilote-nora/protocole-preflight-source-figma.md) ne transforme pas des URL Figma temporaires en preuve, et la comparaison image/DOM n'est réalisée qu'après premier rendu dans G5. Aucun changement produit ML4/ML5, aucune release, STABLE ou ADOPTED.

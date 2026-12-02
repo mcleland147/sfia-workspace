@@ -62,7 +62,7 @@ Le résultat attendu reste un produit conforme à la [vision R1](../../cadrage/v
 - **Vérité :** réponse Nora reconstruite à partir de résultats observés, et non d'une hypothèse de succès ; distinguer cognition, résultat applicatif et tâche globale.
 - **Cohérence UI :** ML4C n'introduit pas un design divergent sans contrat ; ML4D consolide toute la surface pertinente sans effacer la valeur fonctionnelle.
 - **Preuve :** différencier `DOCUMENTED / VALIDATED SPEC / IMPLEMENTED / COVERAGE VERIFIED / BEHAVIOR PROVEN / ADOPTED` ; critères mesurables et suites/exit des réserves.
-- **Dépendances :** [diagnostic CP1](../../construction/reconciliation-produit/README.md), [synthèse X-01..08](../../construction/reconciliation-produit/transversal/synthese-r1-e2e-gate-b.md), [qualification UX historique](../../construction/convergence-ux-parcours-pilote-nora/qualification.md) et [roadmap R5](../roadmap.md) servent de sources, non de référentiels concurrents.
+- **Dépendances :** [diagnostic CP1](../../construction/historique-livraisons/reconciliation-produit/README.md), [synthèse X-01..08](../../construction/historique-livraisons/reconciliation-produit/transversal/synthese-r1-e2e-gate-b.md), [qualification UX historique](../../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/qualification.md) et [roadmap R5](../roadmap.md) servent de sources, non de référentiels concurrents.
 
 ## 6. Autorité et limites du présent GO
 

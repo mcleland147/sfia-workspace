@@ -24,8 +24,8 @@
 - **G5 — Réception runtime :** **NOT RUN** ; preuves HTTP/PG/BROWSER/LIVE ciblées au SHA candidat, comparaison géométrique et visuelle puis revue Morris.
 
 ## Pièces et suite
-- [Dossier de sécurisation approuvé sur ses orientations](../../construction/convergence-ux-parcours-pilote-nora/securisation-parcours-fidelite.md).
-- [Contrat de réception du lot](../../construction/convergence-ux-parcours-pilote-nora/contrat-acceptation.md) et [qualification](../../construction/convergence-ux-parcours-pilote-nora/qualification.md).
+- [Dossier de sécurisation approuvé sur ses orientations](../../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/securisation-parcours-fidelite.md).
+- [Contrat de réception du lot](../../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/contrat-acceptation.md) et [qualification](../../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/qualification.md).
 - [R3 — contrat de transposition](../../ux-ui/contrat-transposition-figma-code.md), [protocole](../../ux-ui/protocole-fidelite-figma-runtime.md), [L1](../../ux-ui/releves-geometriques-convergence-l1.json), [L2 partiel](../../ux-ui/releves-geometriques-convergence-l2-partiel.json), [référence R5](../../construction/reference-delivery-r5.md).
 
 **Publication documentaire + merge approuvés par Morris.** La fusion valide la **traçabilité des décisions déjà prises**, pas la complétude L2 ni l'acceptation du fonctionnement de l'application.
@@ -40,4 +40,4 @@
 
 **Application :** ne pas forcer les écrans 04/18 à 246 px ; la compatibilité avec le composant unique s'obtient par la variante `inspection`, pas par la duplication des vues ou le changement des valeurs Figma. **F2** inchangé : cible 0 CSS px, borne ≤2 CSS px sur rectangles stables à conditions identiques, aucun débordement/troncature non voulu.
 
-**Gates inchangés :** G1 = `VALIDATED SPEC` y compris cette extension F1 ; **G2 partiel** (source Figma non figée, L2 non exhaustif, calibrage de diff image absent), G3 à préparer, G4 sans GO Cursor, G5 tests non exécutés. [Dossier G2/G3 candidat](../../construction/convergence-ux-parcours-pilote-nora/preparation-technique-g2-g3.md).
+**Gates inchangés :** G1 = `VALIDATED SPEC` y compris cette extension F1 ; **G2 partiel** (source Figma non figée, L2 non exhaustif, calibrage de diff image absent), G3 à préparer, G4 sans GO Cursor, G5 tests non exécutés. [Dossier G2/G3 candidat](../../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/preparation-technique-g2-g3.md).

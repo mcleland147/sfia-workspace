@@ -1550,7 +1550,7 @@ Ce document **ne remplace pas** la Roadmap, les Decision Records, les spécifica
 
 ## 14. R5/ML2 — Qualification d'architecture D3 ↔ D4 avant observabilité (2026-11-05)
 
-> **VISION D'ARCHITECTURE ACCEPTÉE PAR MORRIS EN CONVERSATION LE 2026-11-05 / CONTRIBUTION DOCUMENTAIRE D2 SUR BRANCHE CANDIDATE.** Cette section complète le raccord §13 ; elle ne réouvre ni R4, ni ADR R4-01..04, ni DATA-01 ou ENV-01. Les mécanismes exacts et leur exécution restent **TECHNICAL DESIGN CANDIDATE / NOT IMPLEMENTED / NO GO CURSOR**. Sources propriétaires : [ML2 §18](../construction/ml2-production-et-capitalisation-nora/specification-technique.md), [R5 §18](../construction/reference-delivery-r5.md), [matrice ML2 §11](../construction/ml2-production-et-capitalisation-nora/matrice-tracabilite.md) et [contrat d'observabilité transverse](contrat-observabilite-transverse.md).
+> **VISION D'ARCHITECTURE ACCEPTÉE PAR MORRIS EN CONVERSATION LE 2026-11-05 / CONTRIBUTION DOCUMENTAIRE D2 SUR BRANCHE CANDIDATE.** Cette section complète le raccord §13 ; elle ne réouvre ni R4, ni ADR R4-01..04, ni DATA-01 ou ENV-01. Les mécanismes exacts et leur exécution restent **TECHNICAL DESIGN CANDIDATE / NOT IMPLEMENTED / NO GO CURSOR**. Sources propriétaires : [ML2 §18](../construction/historique-livraisons/ml2-production-et-capitalisation-nora/specification-technique.md), [R5 §18](../construction/reference-delivery-r5.md), [matrice ML2 §11](../construction/historique-livraisons/ml2-production-et-capitalisation-nora/matrice-tracabilite.md) et [contrat d'observabilité transverse](contrat-observabilite-transverse.md).
 
 ### 14.1. Responsabilités et chemin de conduite
 

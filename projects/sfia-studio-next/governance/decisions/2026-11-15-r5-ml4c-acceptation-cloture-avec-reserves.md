@@ -38,9 +38,9 @@ L'intégration Git du produit est vérifiée. Le merge ne constitue pas une prom
 
 ### 3.1 Recette utilisateur
 
-Le [cahier UAT](../../construction/convergence-fonctionnelle/cahier-recette-utilisateur-ml4c.md) couvre 53 scénarios S01–S07.
+Le [cahier UAT](../../validation-qualite/qualification-integree/convergence-fonctionnelle/cahier-recette-utilisateur-ml4c.md) couvre 53 scénarios S01–S07.
 
-La consolidation du [journal UAT](../../construction/convergence-fonctionnelle/journal-recette-utilisateur-ml4c.md) distingue :
+La consolidation du [journal UAT](../../validation-qualite/qualification-integree/convergence-fonctionnelle/journal-recette-utilisateur-ml4c.md) distingue :
 
 - **12 scénarios PASS** sur la campagne manuelle Q4 du candidat `11f7077e` ;
 - **16 scénarios** disposant uniquement d'un PASS UAT historique sur un candidat antérieur ;

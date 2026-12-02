@@ -556,7 +556,7 @@ Ces cas détaillent les E2E primaires R1, **sans** inventer d’E2E supplémenta
 
 ## 10. Ensemble 07 — Projection séquentielle, publication et histoire des cycles (validation Morris 20/11/2026)
 
-**Statut de contenu : VALIDATED BY MORRIS — 2026-11-20.** Complément normatif D5 en prolongement des règles RG-TRJ-001..040, du [contrat fonctionnel/UX validé](../construction/convergence-ux-ui-globale/ensemble-07-projet-trajectoire-conception-fonctionnelle-contrat-ux.md) et du [dossier d'architecture fonctionnelle et technique validé](../construction/convergence-ux-ui-globale/ensemble-07-dossier-architecture-fonctionnelle-technique-candidat.md). **Publié sur branche candidate Git, sans incorporation implicite à main, sans GO de code, migration ni adoption.**
+**Statut de contenu : VALIDATED BY MORRIS — 2026-11-20.** Complément normatif D5 en prolongement des règles RG-TRJ-001..040, du [contrat fonctionnel/UX validé](../ux-ui/contrats-visuels/convergence-ux-ui-globale/ensemble-07-projet-trajectoire-conception-fonctionnelle-contrat-ux.md) et du [dossier d'architecture fonctionnelle et technique validé](../architecture-technique/parcours-projet/ensemble-07-dossier-architecture-fonctionnelle-technique-candidat.md). **Publié sur branche candidate Git, sans incorporation implicite à main, sans GO de code, migration ni adoption.**
 
 ### 10.1. Règles additionnelles D5 validées en contenu
 
