@@ -145,6 +145,16 @@ function emptyRepo(fullName: string): RepoState {
   };
 }
 
+export function scriptedRegisterInstallationRepo(
+  pilotId: string,
+  repo: { id: string; owner: string; name: string; fullName: string; defaultBranch: string },
+): void {
+  const catalog = catalogFor(pilotId);
+  if (!catalog.installationRepos.some((item) => item.fullName === repo.fullName)) {
+    catalog.installationRepos.push(repo);
+  }
+}
+
 function catalogFor(pilotId: string): PilotCatalog {
   let c = catalogs().get(pilotId);
   if (!c) {
@@ -378,6 +388,22 @@ class ScriptedGitHubProvider implements GitHubProvider {
         content: "",
         encoding: "binary",
         contentKind: "binary",
+      };
+    }
+    // PDF fixture: "PDF_BASE64:<base64>" or path ending in .pdf with raw base64 body.
+    if (content.startsWith("PDF_BASE64:") || /\.pdf$/i.test(path)) {
+      const b64 = content.startsWith("PDF_BASE64:")
+        ? content.slice("PDF_BASE64:".length)
+        : content;
+      const buf = Buffer.from(b64, "base64");
+      const blobSha = sha(`blob ${buf.byteLength}\0${buf.toString("binary")}`);
+      return {
+        path,
+        ref,
+        sha: blobSha,
+        content: b64,
+        encoding: "binary",
+        contentKind: "pdf",
       };
     }
     const blobSha = sha(`blob ${Buffer.byteLength(content, "utf8")}\0${content}`);
@@ -667,6 +693,14 @@ class ScriptedGitHubProvider implements GitHubProvider {
     const sha = /^[0-9a-f]{40}$/i.test(ref)
       ? ref.toLowerCase()
       : (s.branches[ref.replace(/^refs\/heads\//, "")] ?? s.branches.main ?? "a".repeat(40));
+    if (/^[0-9a-f]{40}$/i.test(ref)) {
+      const knownBranch = Object.values(s.branches).some((value) => value.toLowerCase() === sha);
+      const knownRef = Object.values(s.refs).some((value) => String(value).toLowerCase() === sha);
+      const knownFile = Object.keys(s.files).some((key) => key.toLowerCase().endsWith(`@${sha}`));
+      if (!knownBranch && !knownRef && !knownFile) {
+        throw Object.assign(new Error("COMMIT_NOT_FOUND"), { code: "NOT_FOUND" });
+      }
+    }
     const paths = Object.keys(s.files);
     const files = paths.slice(0, 40).map((filename) => ({
       filename,
@@ -811,6 +845,24 @@ export function scriptedSetPrMarker(
 }
 
 /** Test helper: seed distinct file content in a specific repo. */
+/** Test fixture: several files at one immutable commit. Does not count as a product mutation. */
+export function scriptedPutTree(
+  pilotId: string,
+  fullName: string,
+  branch: string,
+  files: Record<string, string>,
+) {
+  const s = repoStore(pilotId, fullName);
+  const current = s.branches[branch] ?? s.branches.main;
+  const commitSha = sha(`${current}:${JSON.stringify(files)}`);
+  s.branches[branch] = commitSha;
+  s.refs[`refs/heads/${branch}`] = commitSha;
+  for (const [path, content] of Object.entries(files)) {
+    s.files[`${path}@${commitSha}`] = content;
+  }
+  return commitSha;
+}
+
 export function scriptedPutFile(
   pilotId: string,
   fullName: string,

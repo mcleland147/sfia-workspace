@@ -1,10 +1,16 @@
 "use client";
 
 import type { InitialQualificationProjection } from "@/domains/pilotage/initial-qualification-types";
+import {
+  preparationAnnouncement,
+  preparationContinuityMarks,
+  type ContextLoadState,
+  type PrepMark,
+} from "@/lib/project-projection-sync";
 
 /**
  * Figma SAS06 (1022:164) — Création et qualification initiale.
- * Dimensions : 702×726 · assets SVG natifs sous /public/figma/sas06/ (download_assets MCP).
+ * Frame 1022:164, référence 702×823. Assets locaux identiques aux icônes de la frame.
  */
 const ASSET = {
   halo: "/figma/sas06/icone-halo.svg",
@@ -21,37 +27,74 @@ export function SasCreateProgressPopup(props: {
   visible: boolean;
   projectName: string;
   step: 1 | 2 | 3;
+  /** Real project-context read. Independent from qualification. */
+  contextLoad?: ContextLoadState;
+  /** RB-07/08 — when true, the title is the confirmation. Rows follow real marks. */
+  complete?: boolean;
   qualification: InitialQualificationProjection | null;
   onDismiss: () => void;
 }) {
   if (!props.visible) return null;
 
-  const steps = [
+  const iqStatus = props.qualification?.status ?? null;
+  const contextLoad = props.contextLoad ?? "loading";
+  const announcement = preparationAnnouncement({
+    context: contextLoad,
+    qualificationStatus: iqStatus,
+    dwellComplete: props.complete === true,
+    projectName: props.projectName,
+  });
+  const kicker = announcement.kicker;
+  const titleText = announcement.title;
+  const leadText = announcement.lead;
+  const outcome =
+    iqStatus === "PROPOSED" || iqStatus === "CLARIFICATION" || iqStatus === "FAILED"
+      ? iqStatus
+      : "RUNNING";
+
+  const marks = preparationContinuityMarks({
+    projectCreated: true,
+    context: contextLoad,
+    qualificationStatus: iqStatus,
+  });
+  const steps: Array<{
+    n: 1 | 2 | 3 | 4;
+    key: keyof typeof marks;
+    title: string;
+    detail: string;
+  }> = [
     {
-      n: 1 as const,
+      n: 1,
+      key: "project",
       title: "Projet créé",
-      detail: "Il reste accessible, même si vous quittez Studio.",
-      statusDone: "01  TERMINÉ",
-      statusCurrent: "01  EN COURS",
-      statusPending: "01  À VENIR",
+      detail: "Ton projet est enregistré et reste accessible.",
     },
     {
-      n: 2 as const,
+      n: 2,
+      key: "context",
+      title: "Chargement du contexte et de la continuité projet",
+      detail: "Récupération des sujets, acquis, points ouverts, documents et informations de pilotage.",
+    },
+    {
+      n: 3,
+      key: "cycles",
       title: "Identification des cycles pertinents",
-      detail: "Analyse des cycles pertinents et des références CKI.",
-      statusDone: "02  TERMINÉ",
-      statusCurrent: "02  EN COURS",
-      statusPending: "02  À VENIR",
+      detail: "Qualification initiale de la trajectoire et des références CKI.",
     },
     {
-      n: 3 as const,
+      n: 4,
+      key: "reply",
       title: "Première réponse de Nora",
-      detail: "Une proposition ou une clarification dans le fil du projet.",
-      statusDone: "03  TERMINÉ",
-      statusCurrent: "03  EN COURS",
-      statusPending: "03  À VENIR",
+      detail:
+        outcome === "CLARIFICATION"
+          ? "Clarification dans le fil — pas encore de proposition de trajectoire."
+          : outcome === "FAILED"
+            ? "La qualification n’a pas abouti ; tu peux reprendre dans le projet."
+            : outcome === "PROPOSED"
+              ? "Une proposition de trajectoire dans le fil du projet."
+              : "Une proposition ou une clarification dans le fil du projet.",
     },
-  ] as const;
+  ];
 
   return (
     <div
@@ -61,8 +104,8 @@ export function SasCreateProgressPopup(props: {
         // Figma desktop (1680×970): top = 124px when viewport fits card+chrome.
         // Short viewports (e.g. PW 1280×720): shrink top padding (floor 16px) so the
         // 702×726 card can scroll and "Accéder au projet" stays reachable.
-        // clamp(16px, 100vh − 726 − 24, 124px) → 124px @970h, 16px @720h.
-        padding: "clamp(16px, calc(100vh - 726px - 24px), 124px) 16px 24px",
+        // Four markers. Desktop padding shrinks when the card no longer fits 124px.
+        padding: "clamp(16px, calc((100vh - 823px) / 2), 240px) 16px 24px",
       }}
       role="dialog"
       aria-modal="true"
@@ -73,8 +116,8 @@ export function SasCreateProgressPopup(props: {
         className="relative overflow-y-auto"
         style={{
           width: 702,
-          // Contractual Figma card 702×726; maxHeight only engages when viewport is short.
-          height: 726,
+          // Morris 2026-11-28: fourth real context step. Height follows the added row.
+          height: 823,
           maxHeight: "calc(100vh - 40px)",
           maxWidth: "calc(100vw - 32px)",
           background: "#1b2639",
@@ -107,8 +150,12 @@ export function SasCreateProgressPopup(props: {
                 <img src={ASSET.analyse} alt="" width={30} height={30} />
               </span>
             </div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7477ed]">
-              PROJET CRÉÉ / TRAJECTOIRE EN PRÉPARATION
+            <p
+              className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7477ed]"
+              data-testid="sas-create-progress-kicker"
+              data-outcome={outcome}
+            >
+              {kicker}
             </p>
           </div>
           <span
@@ -122,15 +169,11 @@ export function SasCreateProgressPopup(props: {
         <div style={{ padding: "24px 35px 0" }}>
           <h2
             id="sas-create-progress-title"
-            className="text-[28px] font-semibold leading-tight"
+            className="text-[26px] font-semibold leading-tight"
           >
-            Projet créé. Nora prépare la suite.
+            {titleText}
           </h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-[#a3b0c7]">
-            {props.projectName
-              ? `Nora analyse l’intention de « ${props.projectName} » pour proposer une première trajectoire.`
-              : "Nora analyse votre intention pour proposer une première trajectoire."}
-          </p>
+          <p className="mt-3 text-[15px] leading-relaxed text-[#a3b0c7]">{leadText}</p>
         </div>
 
         <div className="mx-[35px] mt-6 h-px bg-[#2b3850]" />
@@ -142,16 +185,27 @@ export function SasCreateProgressPopup(props: {
           SUIVI DE LA PRÉPARATION
         </p>
 
-        <ol className="mt-4 flex flex-col gap-[11px]" style={{ padding: "0 35px" }}>
+        <ol
+          className="mt-4 flex flex-col gap-[11px]"
+          style={{ padding: "0 35px" }}
+          data-display-step={props.step}
+        >
           {steps.map((item) => {
-            const done = props.step > item.n;
-            const current = props.step === item.n;
-            const statusLabel = done
-              ? item.statusDone
-              : current
-                ? item.statusCurrent
-                : item.statusPending;
-            const statusColor = done ? "#6cdbba" : current ? "#7477ed" : "#7787a4";
+            const mark: PrepMark = marks[item.key];
+            const done = mark === "done";
+            const current = mark === "running";
+            const statusLabel =
+              mark === "done"
+                ? `${String(item.n).padStart(2, "0")}  TERMINÉ`
+                : mark === "running"
+                  ? `${String(item.n).padStart(2, "0")}  EN COURS`
+                  : mark === "failed"
+                    ? `${String(item.n).padStart(2, "0")}  REPRISE`
+                    : mark === "incomplete"
+                      ? `${String(item.n).padStart(2, "0")}  INCOMPLET`
+                      : `${String(item.n).padStart(2, "0")}  À VENIR`;
+            const statusColor =
+              mark === "done" ? "#6cdbba" : mark === "running" ? "#7477ed" : mark === "failed" ? "#e2a36b" : "#7787a4";
             const borderColor = current ? "#7477ed" : "#2b3850";
             const minH = current ? 104 : item.n === 1 ? 79 : 86;
 
@@ -166,6 +220,7 @@ export function SasCreateProgressPopup(props: {
                   padding: "15px 18px",
                 }}
                 data-testid={`sas-create-step-${item.n}`}
+                data-mark={mark}
                 data-current={current ? "1" : "0"}
               >
                 <div className="relative shrink-0" style={{ width: 35, height: 35, marginTop: 4 }} aria-hidden>
@@ -181,10 +236,21 @@ export function SasCreateProgressPopup(props: {
                   ) : current ? (
                     <>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={ASSET.focusHalo} alt="" width={35} height={35} />
+                      <img
+                        src={ASSET.focusHalo}
+                        alt=""
+                        width={35}
+                        height={35}
+                        className="fig-sas-progress-ring-spin"
+                        data-terminal={announcement.announceComplete ? "1" : "0"}
+                        aria-hidden
+                      />
                       <span className="absolute inset-0 flex items-center justify-center">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={ASSET.evaluation} alt="" width={19} height={19} />
+                      </span>
+                      <span className="sr-only">
+                        {current ? "Étape en cours" : null}
                       </span>
                     </>
                   ) : (
@@ -218,10 +284,23 @@ export function SasCreateProgressPopup(props: {
           className="mx-[35px] mt-4 flex gap-3 rounded-[10px] border border-[#2b3850] bg-[#151d2c] px-4 py-3"
           style={{ minHeight: 67 }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={ASSET.info} alt="" width={22} height={22} className="mt-0.5 shrink-0" />
+          {/* RB-09 — fixed square box so the info glyph stays circular under flex. */}
+          <span
+            className="mt-0.5 inline-flex shrink-0 items-center justify-center"
+            style={{ width: 22, height: 22, flex: "0 0 22px" }}
+            aria-hidden
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={ASSET.info}
+              alt=""
+              width={22}
+              height={22}
+              style={{ width: 22, height: 22, objectFit: "contain", display: "block" }}
+            />
+          </span>
           <p className="text-[12px] leading-relaxed text-[#a3b0c7]">
-            Vous pouvez quitter Studio : cette préparation sera retrouvée à votre retour.
+            Tu peux accéder au projet dès maintenant ou quitter Studio : la préparation sera retrouvée à ton retour.
           </p>
         </div>
 
@@ -232,16 +311,19 @@ export function SasCreateProgressPopup(props: {
         ) : null}
 
         <div
-          className="flex items-center justify-between gap-4"
-          style={{ padding: "22px 35px 28px" }}
+          className="flex flex-wrap items-center justify-between gap-4"
+          style={{ padding: "22px 35px 32px", position: "sticky", bottom: 0, background: "#1b2639" }}
+          data-testid="sas-create-progress-footer"
         >
-          <p className="text-[12px] text-[#7787a4]">Aucun cycle ne démarre sans votre accord.</p>
+          <p className="text-[12px] text-[#7787a4] min-w-0 flex-1">
+            Aucun cycle ne démarre sans ton accord.
+          </p>
           <button
             type="button"
-            className="btn primary"
+            className="btn primary shrink-0"
             onClick={props.onDismiss}
             data-testid="sas-create-progress-dismiss"
-            style={{ width: 190, minHeight: 40, borderRadius: 9 }}
+            style={{ width: 190, minHeight: 44, borderRadius: 9 }}
           >
             Accéder au projet
           </button>

@@ -12,7 +12,7 @@
 
 ## 1. Objet et portée de la décision
 
-Morris valide le **Gate B avec les réserves présentées en revue** : le diagnostic [ML4B/CP1](../../construction/reconciliation-produit/README.md) et sa [synthèse transverse](../../construction/reconciliation-produit/transversal/synthese-r1-e2e-gate-b.md) sont **acceptés comme base de convergence**. L'objectif documentaire de réconciliation de ML4B est considéré **clôturé avec réserves**.
+Morris valide le **Gate B avec les réserves présentées en revue** : le diagnostic [ML4B/CP1](../../construction/historique-livraisons/reconciliation-produit/README.md) et sa [synthèse transverse](../../construction/historique-livraisons/reconciliation-produit/transversal/synthese-r1-e2e-gate-b.md) sont **acceptés comme base de convergence**. L'objectif documentaire de réconciliation de ML4B est considéré **clôturé avec réserves**.
 
 Cette acceptation porte sur la suffisance du diagnostic pour préparer une convergence responsable. **Elle ne prouve pas les comportements de Studio Next et ne clôture pas la réception globale historique ML4.** Les 628 références RG/PF indexées, sept parcours E2E R1 et 43 étapes rapprochées ne sont ni 628 tests PASS ni sept parcours BEHAVIOR PROVEN. Les preuves historiques restent limitées à leurs SHAs, lanes et niveaux d'observation.
 
@@ -48,7 +48,7 @@ Les anciennes options A/B/C du diagnostic CP1 restent des **hypothèses analytiq
 
 ## 4. Suite autorisée et interdictions
 
-**Autorisé par cette décision :** finaliser le [contrat candidat CP2](../../construction/convergence-fonctionnelle/qualification-cp2.md) selon la **méthode en quatre temps** — qualification des écarts, diagnostic causal, convergence intégrée, preuves de parcours — et préparer les arbitrages de construction.
+**Autorisé par cette décision :** finaliser le [contrat candidat CP2](../../validation-qualite/qualification-integree/convergence-fonctionnelle/qualification-cp2.md) selon la **méthode en quatre temps** — qualification des écarts, diagnostic causal, convergence intégrée, preuves de parcours — et préparer les arbitrages de construction.
 
 **Non autorisé :** GO technique Cursor, code/DB/CI/Figma, publication Git REAL du produit, PR/merge de dépôt, Git `main`, convergence ML4D exécutée, ML5, STABLE, release ou `ADOPTED`. Les GO techniques, PR et merges restent séparés, à l'autorité de Morris.
 

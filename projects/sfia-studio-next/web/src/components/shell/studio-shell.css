@@ -14,19 +14,40 @@ html.studio-shell-lock body {
   min-width: 0;
 }
 
+.portfolio-rail-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin: 8px 8px 4px;
+  padding: 0 10px;
+  border: 1px solid #273248;
+  border-radius: 8px;
+  background: #151d2c;
+}
+.portfolio-rail-search input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #f2f4fc;
+  font-size: 13px;
+  outline: none;
+}
 .studio-shell-rail {
   flex-shrink: 0;
   height: 100%;
   max-height: 100dvh;
-  overflow-x: hidden;
-  overflow-y: auto;
+  /* Foot stays pinned; nav scrolls — avoids overlap at 1280×720 (E3 C-D). */
+  overflow: hidden;
   overscroll-behavior: contain;
 }
 
 .studio-shell-rail-inner {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
   gap: inherit;
 }
 
@@ -35,13 +56,106 @@ html.studio-shell-lock body {
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Keep last Accès directs items clear of pinned foot at 1280×720 (E5).
+     scroll-padding alone does not create scroll range — real padding required. */
+  padding-bottom: 4.5rem;
+  scroll-padding-bottom: 4.5rem;
 }
 
 .studio-shell-rail-foot {
-  margin-top: auto;
+  margin-top: 0;
   flex-shrink: 0;
   padding-top: 1rem;
   border-top: 1px solid var(--line);
+  background: inherit;
+  z-index: 1;
+}
+
+.studio-account-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.studio-rail-settings-wrap {
+  position: relative;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.studio-rail-settings-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid #2a3448;
+  background: #121826;
+  color: #b8c2d6;
+  cursor: pointer;
+}
+
+.studio-rail-settings-trigger:hover,
+.studio-rail-settings-trigger.is-open {
+  color: #f3f5ff;
+  border-color: #4b5678;
+}
+
+.studio-rail-settings-popover {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid #2a3448;
+  background: #0f1520;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  z-index: 20;
+}
+
+.studio-rail-settings-tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #1a2130;
+  border: 1px solid #2a3448;
+  font-size: 11px;
+  color: #d8def0;
+  pointer-events: none;
+}
+
+.studio-rail-settings-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid #252d3f;
+  color: #c5cce6;
+  text-decoration: none;
+  background: #121826;
+}
+
+.studio-rail-settings-icon:hover {
+  color: #f3f5ff;
+  border-color: #6570e1;
+}
+
+.studio-rail-settings-icon.is-active {
+  border-color: #6570e1;
+  background: rgba(101, 111, 225, 0.15);
+  color: #f3f5ff;
 }
 
 .studio-shell-column {
@@ -144,8 +258,150 @@ html.studio-shell-lock body {
   width: 100%;
 }
 
+/* Page 12 — bandeau flush with the rail. Panel height follows the content. */
+.studio-shell-main[data-realization-layout="1"] {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.studio-shell-main[data-realization-layout="1"] > .project-space-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+}
+.studio-shell-main[data-realization-layout="1"] .project-space-header--breadcrumb-only {
+  position: static;
+  flex: 0 0 70px;
+  height: 70px;
+  min-height: 70px;
+  padding: 0 38px;
+  box-sizing: border-box;
+}
+.studio-shell-main[data-realization-layout="1"] .project-ml5-realization-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+  padding: 30px 38px 16px;
+  gap: 18px;
+  box-sizing: border-box;
+}
+.studio-shell-main[data-realization-layout="1"] .project-space-hero {
+  flex: 0 0 118px;
+  height: 118px;
+  margin: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.studio-shell-main[data-realization-layout="1"] .project-space-hero .fig-kicker {
+  margin: 0;
+  font-size: 11px;
+  line-height: 13px;
+  font-weight: 600;
+}
+.studio-shell-main[data-realization-layout="1"] .project-space-hero .fig-hero-title {
+  font-size: 33px;
+  font-weight: 700;
+  line-height: 40px;
+  height: 40px;
+}
+.studio-shell-main[data-realization-layout="1"] .project-space-hero .fig-hero-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 16px;
+}
+.studio-shell-main[data-realization-layout="1"] [data-testid="execution-surface-ml5"],
+.studio-shell-main[data-realization-layout="1"] [data-testid="publication-surface-ml5"],
+.studio-shell-main[data-realization-layout="1"] .fig-cursor-realization {
+  flex: 1 1 0%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.studio-shell-main[data-realization-layout="1"] .fig-exec-split {
+  flex: 1 1 0%;
+  min-height: 0;
+  height: auto;
+  overflow: hidden;
+  grid-template-rows: minmax(0, 1fr);
+}
+.studio-shell-main[data-realization-layout="1"] .fig-results-split {
+  flex: 1 1 0%;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  grid-template-rows: minmax(0, 1fr);
+}
+.studio-shell-main[data-realization-layout="1"] .fig-results-bilans-list,
+.studio-shell-main[data-realization-layout="1"] .fig-results-dossier {
+  height: auto;
+  min-height: 0;
+  overflow: auto;
+}
+.studio-shell-main[data-realization-layout="1"] .fig-exec-list-panel,
+.studio-shell-main[data-realization-layout="1"] .fig-exec-detail-panel {
+  min-height: 0;
+  height: auto;
+  max-height: none;
+  overflow: auto;
+}
+@media (max-width: 1100px) {
+  .studio-shell-main[data-realization-layout="1"] .project-ml5-realization-stage {
+    overflow: auto;
+  }
+  .studio-shell-main[data-realization-layout="1"] .fig-exec-split,
+  .studio-shell-main[data-realization-layout="1"] .fig-results-split,
+  .studio-shell-main[data-realization-layout="1"] .fig-results-bilans-list,
+  .studio-shell-main[data-realization-layout="1"] .fig-results-dossier {
+    flex: 1 0 auto;
+    height: auto;
+    overflow: visible;
+    grid-template-rows: auto;
+  }
+}
+.studio-shell-main[data-realization-layout="1"] .fig-exec-split.is-inspection {
+  grid-template-columns: minmax(280px, 596fr) minmax(0, 744fr);
+}
+
 .studio-shell-main-mobile-pad {
   padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.studio-personal-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(6, 8, 14, 0.72);
+}
+.studio-personal-drawer-panel {
+  width: min(246px, 100%);
+  height: 100%;
+  background: #0d1220;
+  border-right: 1px solid #273248;
+  padding: 16px;
+  overflow: auto;
+}
+.studio-personal-drawer-panel a,
+.studio-personal-drawer-panel button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  color: #f2f4fc;
+  background: transparent;
+  border: 0;
+  min-height: 40px;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
 }
 
 .studio-shell-mobile-strip {
@@ -301,15 +557,15 @@ html.studio-shell-lock body {
 .studio-rail-nav-item {
   display: flex;
   align-items: center;
-  gap: 11px;
-  border-radius: 9px;
-  padding: 0.45rem 0.875rem;
+  gap: 9px;
+  border-radius: 8px;
+  padding: 0 12px 0 13px;
   min-height: 42px;
-  color: #94a2bb;
+  color: #a3b0c7;
   text-decoration: none;
   font-size: 13px;
   font-weight: 500;
-  border: 1px solid transparent;
+  border: 0;
 }
 
 .studio-rail-nav-item:hover {
@@ -318,9 +574,8 @@ html.studio-shell-lock body {
 }
 
 .studio-rail-nav-item.is-active {
-  background: var(--fig-accent-bg, #242c4b);
-  border-color: var(--fig-line, transparent);
-  color: var(--fig-ink, #f3f5ff);
+  background: #292e5d;
+  color: #f3f5ff;
   font-weight: 600;
 }
 
@@ -341,14 +596,14 @@ html.studio-shell-lock body {
 .studio-rail-direct-link {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 0.4rem 0.5rem;
+  gap: 9px;
+  padding: 0 12px 0 13px;
   border-radius: 8px;
-  color: #94a2bb;
-  font-size: 12px;
+  color: #a3b0c7;
+  font-size: 13px;
   font-weight: 500;
   text-decoration: none;
-  min-height: 34px;
+  min-height: 42px;
 }
 
 .studio-rail-direct-link:hover {
@@ -357,7 +612,9 @@ html.studio-shell-lock body {
 }
 
 .studio-rail-direct-link.is-active {
-  color: #afa5ff;
+  background: #292e5d;
+  color: #f3f5ff;
+  font-weight: 600;
 }
 
 .studio-rail-direct-link .studio-rail-nav-glyph {

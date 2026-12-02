@@ -1,5 +1,7 @@
 /**
- * F1 Navigation rail variants — values from G2 railEvidence (VERIFY PASS).
+ * Shared navigation rail. Desktop width is 246 CSS px for all four variants.
+ * Morris D3, 2026-12-01, replaces the earlier F1 widths of 240 and 244.
+ * Variant selection, responsive behavior and the other properties stay distinct.
  * Discriminant fills are intentional: personnel ≠ projet.
  *
  * Variant selection follows proven frame ↔ route ↔ state mapping (G2),
@@ -17,6 +19,7 @@ export type StudioSurface =
   | "journal"
   | "document"
   | "git"
+  | "execution"
   | "publication";
 
 export type StudioRailTokens = {
@@ -61,7 +64,7 @@ export const STUDIO_RAIL_VARIANTS: Record<StudioRailVariant, StudioRailTokens> =
   },
   conversation: {
     variant: "conversation",
-    // Ensemble 04 — project desktop rail fixed at 246 (Figma 652:*)
+    // Desktop width 246: Morris D3, 2026-12-01. Figma 652:* and 12.17 rail 1554:1894.
     widthPx: 246,
     fill: "#0C101A",
     paddingTop: 22,
@@ -93,6 +96,7 @@ export const PROJECT_SURFACES: StudioSurface[] = [
   "journal",
   "document",
   "git",
+  "execution",
   "publication",
 ];
 
@@ -104,7 +108,8 @@ export const PROJECT_SURFACE_LABELS: Record<StudioSurface, string> = {
   journal: "Journal",
   document: "Documents Nora",
   git: "Sources Git",
-  publication: "Résultats et preuves",
+  execution: "Exécution",
+  publication: "Résultats & preuves",
 };
 
 export function parseStudioSurface(raw: string | null | undefined): StudioSurface | null {
@@ -229,7 +234,14 @@ export function resolveRailVariant(input: {
   }
   if (path.startsWith("/projects/")) {
     const surface = parseStudioSurface(input.surface) ?? "travail";
-    if (surface === "document" || surface === "git" || surface === "publication") return "inspection";
+    if (
+      surface === "document" ||
+      surface === "git" ||
+      surface === "execution" ||
+      surface === "publication"
+    ) {
+      return "inspection";
+    }
     if (surface === "travail") return "conversation";
     if (surface === "journal") return "personnel";
     // projet overview + pilotage/trajectoire share the product rail fill
@@ -269,6 +281,7 @@ export function resolvePersonalBreadcrumb(
   if (path.startsWith("/dev/sas-visual/resume")) return "Préparation reprise";
   if (path.startsWith("/dev/sas-visual/")) return "Nouvelle préparation";
   if (path.startsWith("/settings/integrations")) return "Intégrations";
+  if (path.startsWith("/settings/consumption")) return "Consommation et coûts";
   if (path.startsWith("/settings")) return "Paramètres";
   return null;
 }

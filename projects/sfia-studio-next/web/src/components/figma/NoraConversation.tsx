@@ -14,6 +14,12 @@ import {
   compositionAnchorsChoices,
   compositionAnchorsReferences,
 } from "@/domains/conversation/visual-composition";
+import { NoraLiveActivity } from "@/components/figma/NoraLiveActivity";
+import {
+  buildActivityGroups,
+  interpretActivityHistoryPayload,
+} from "@/domains/conversation/activity-labels";
+import { NoraSharedComposer } from "@/components/figma/NoraSharedComposer";
 
 export type NoraMsg = {
   id: string;
@@ -52,6 +58,31 @@ export function NoraConversation(props: {
   /** E07 05.17 — bandeau qualification + lien Trajectoire. */
   qualificationBanner?: boolean;
   onOpenTrajectoire?: () => void;
+  /** C01/C05/C07 — mid-turn functional activity (polled), distinct from response streaming. */
+  liveActivityEvents?: Array<{
+    sequence: number;
+    nature: string;
+    status: string;
+    summary: string;
+    phase: string;
+    sourceRef?: string | null;
+    detail?: Record<string, unknown> | null;
+  }>;
+  liveActivityHeadline?: string;
+  /** Figma 12.09 — retirable D8 dossier reference (not free-text). */
+  dossierAttachment?: {
+    attemptId: string;
+    contractId?: string | null;
+    dossierVersion?: number | string | null;
+    verdictD8?: string | null;
+  } | null;
+  onRemoveDossierAttachment?: () => void;
+  /** ML3 — project id for dictation session admission. */
+  projectId?: string;
+  /** Base for on-demand history, e.g. `/api/projects/{id}/turns`. */
+  activityHistoryBase?: string;
+  /** ML3 — SFIA_COMPOSER_DICTATION mirrored from server (optional). */
+  dictationEnabled?: boolean;
 }) {
   const n = props.messages.length;
   const frame = n === 0 ? "161:216" : n <= 2 ? "161:288" : "94:214";
@@ -59,7 +90,6 @@ export function NoraConversation(props: {
     n === 0 ? "Première conversation" : n <= 2 ? "Reprise contextualisée" : "Fil long";
   const embedded = Boolean(props.embeddedInStage);
   const composerLocked = Boolean(props.composerLocked);
-  const sendDisabled = props.busy || !props.draft.trim() || composerLocked;
   const lastMessageId = n > 0 ? props.messages[n - 1]!.id : null;
   const { threadRef, onScroll, scrollToBottom, newBelow } = useNoraThreadScroll({
     messageCount: n,
@@ -68,24 +98,6 @@ export function NoraConversation(props: {
     forceStickToken: props.forceStickToken ?? 0,
     focusMessageId: props.focusMessageId,
   });
-
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-  const [imeComposing, setImeComposing] = useState(false);
-  const isMobile =
-    typeof window !== "undefined" &&
-    window.matchMedia &&
-    window.matchMedia("(max-width: 700px)").matches;
-
-  useEffect(() => {
-    const el = textareaRef.current;
-    if (!el) return;
-    el.style.height = "auto";
-    const max = Math.min(window.innerHeight * 0.36, 280);
-    const next = Math.min(Math.max(el.scrollHeight, 24), max);
-    el.style.height = `${next}px`;
-    el.style.overflowY = el.scrollHeight > max ? "auto" : "hidden";
-  }, [props.draft]);
-
   // Include message id order so Journal→Travail highlight rebinds after a same-length
   // setMessages remount (length-only deps lost data-journal-focus on replaced nodes).
   const messageIdsKey = props.messages.map((m) => m.id).join("\0");
@@ -183,7 +195,7 @@ export function NoraConversation(props: {
           onScroll={onScroll}
         >
           {n === 0 ? (
-            <div className="fig-msg fig-msg-nora text-sm" data-testid="nora-first-empty">
+            <div className="fig-msg fig-msg-nora" data-testid="nora-first-empty">
               <div className="fig-msg-meta">
                 <span className="fig-msg-avatar" aria-hidden>
                   N
@@ -263,7 +275,14 @@ export function NoraConversation(props: {
                 ) : (
                   <div className="fig-msg-body whitespace-pre-wrap">{m.content}</div>
                 )}
-                {proj?.activity && proj.activity.kind !== "wait" ? (
+                {proj?.turnCommandId && props.activityHistoryBase ? (
+                  <NoraTurnActivityHistory
+                    href={`${props.activityHistoryBase}/${encodeURIComponent(proj.turnCommandId)}/activity`}
+                    fallback={
+                      proj.activity && proj.activity.kind !== "wait" ? proj.activity.label : null
+                    }
+                  />
+                ) : proj?.activity && proj.activity.kind !== "wait" ? (
                   <details className="fig-nora-activity-history" data-testid="nora-activity-history">
                     <summary>Activité de cette réponse</summary>
                     <p>
@@ -311,6 +330,7 @@ export function NoraConversation(props: {
                           className="fig-nora-ref-link"
                           data-testid="nora-ref-link"
                           data-ref-kind={r.kind}
+                          data-ref-id={r.resourceId ?? ""}
                           onClick={() => props.onReference?.(r)}
                         >
                           Consulter · {r.label}
@@ -335,8 +355,7 @@ export function NoraConversation(props: {
                 Nora prépare sa réponse
               </p>
               <div className="space-y-2 text-sm text-[#a3b0c7]">
-                <p>✓ Sources et intention du projet consultées</p>
-                <p>○ Préparation de la première orientation de trajectoire…</p>
+                <p>Qualification initiale en cours. Aucune consultation n&apos;est encore attestée.</p>
               </div>
               {props.onOpenTrajectoire ? (
                 <button
@@ -350,7 +369,17 @@ export function NoraConversation(props: {
               ) : null}
             </div>
           ) : null}
-          {props.activity === "preparing" && !props.qualificationBanner ? (
+          {/* RB-14: single LIVE projection — NoraLiveActivity when events/headline exist;
+              legacy preparer only as fallback when no live card is shown. */}
+          {(props.activity === "preparing" || (props.liveActivityEvents?.length ?? 0) > 0) &&
+          (props.liveActivityHeadline || (props.liveActivityEvents?.length ?? 0) > 0) ? (
+            <NoraLiveActivity
+              events={props.liveActivityEvents ?? []}
+              headline={props.liveActivityHeadline}
+              active={props.activity === "preparing"}
+              figmaFrame="12.01"
+            />
+          ) : props.activity === "preparing" && !props.qualificationBanner ? (
             <div
               className="fig-nora-activity"
               role="status"
@@ -402,106 +431,20 @@ export function NoraConversation(props: {
             </button>
           </div>
         ) : null}
-        <div
-          className="fig-composer fig-travail-composer relative"
-          data-testid="nora-composer"
-          data-composer-locked={composerLocked ? "1" : "0"}
-          data-composer-expanded={props.draft.includes("\n") || props.draft.length > 80 ? "1" : "0"}
-        >
-          {composerLocked ? (
-            <div
-              className="fig-travail-composer-lock absolute inset-0 z-10 flex items-center gap-3 rounded-xl px-4"
-              style={{ background: "rgba(12, 16, 28, 0.72)" }}
-              data-testid="composer-lock-overlay"
-            >
-              <svg
-                className="shrink-0 text-[#7477ed]"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                aria-hidden
-              >
-                <rect x="5" y="11" width="14" height="10" rx="2" />
-                <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-              </svg>
-              <div className="min-w-0 flex-1 text-xs text-[#a3b0c7]">
-                <p className="font-semibold text-[#f3f5ff]" data-testid="composer-lock-title">
-                  Compositeur temporairement indisponible
-                </p>
-                <p data-testid="composer-lock-reason">
-                  {props.composerLockReason ||
-                    "Nora prépare la trajectoire — saisie et envoi désactivés jusqu'au résultat terminal."}
-                </p>
-              </div>
-              <button
-                type="button"
-                className="shrink-0 rounded border border-[#7477ed55] px-1.5 py-0.5 text-[#7477ed]"
-                title={
-                  props.composerLockReason ||
-                  "Compositeur temporairement indisponible pendant la qualification de trajectoire."
-                }
-                aria-label={
-                  props.composerLockReason ||
-                  "Compositeur temporairement indisponible pendant la qualification de trajectoire."
-                }
-                data-testid="composer-lock-info"
-              >
-                i
-              </button>
-            </div>
-          ) : null}
-          <div className="fig-travail-composer-row">
-            <span className="fig-travail-composer-plus" aria-hidden>
-              +
-            </span>
-            <textarea
-              ref={textareaRef}
-              className="fig-travail-composer-input"
-              value={props.draft}
-              onChange={(e) => props.onDraft(e.target.value)}
-              placeholder="Écrire à Nora dans ce projet…"
-              aria-label="Message à Nora"
-              data-testid="thread-draft"
-              rows={1}
-              readOnly={composerLocked}
-              disabled={composerLocked}
-              aria-disabled={composerLocked}
-              onCompositionStart={() => setImeComposing(true)}
-              onCompositionEnd={() => setImeComposing(false)}
-              onKeyDown={(e) => {
-                if (composerLocked) {
-                  e.preventDefault();
-                  return;
-                }
-                if (imeComposing || e.nativeEvent.isComposing) return;
-                // Mobile: Enter = newline; send via button only.
-                if (isMobile) return;
-                if (e.key === "Enter" && !e.shiftKey && !props.busy) {
-                  e.preventDefault();
-                  if (props.draft.trim()) props.onSend();
-                }
-              }}
-            />
-            <button
-              type="button"
-              className="fig-travail-composer-send"
-              disabled={sendDisabled}
-              onClick={props.onSend}
-              data-testid="thread-send"
-              aria-label="Envoyer"
-            >
-              <span aria-hidden>↑</span>
-            </button>
-          </div>
-          {props.status ? (
-            <p className="sr-only" data-testid="thread-nora-status" role="status">
-              {props.status}
-            </p>
-          ) : null}
-        </div>
+        <NoraSharedComposer
+          variant="travail"
+          draft={props.draft}
+          onDraft={props.onDraft}
+          busy={props.busy}
+          onSend={props.onSend}
+          projectId={props.projectId}
+          dictationEnabled={props.dictationEnabled}
+          composerLocked={composerLocked}
+          composerLockReason={props.composerLockReason}
+          dossierAttachment={props.dossierAttachment}
+          onRemoveDossierAttachment={props.onRemoveDossierAttachment}
+          status={props.status}
+        />
       </div>
 
       {props.aside ? (
@@ -510,5 +453,132 @@ export function NoraConversation(props: {
         </aside>
       ) : null}
     </div>
+  );
+}
+
+const ACTIVITY_STATE_LABEL: Record<string, string> = {
+  done: "Terminé",
+  current: "En cours",
+  pending: "En attente",
+  limited: "Limité",
+  failed: "Non abouti",
+};
+
+type HistoryEvent = {
+  sequence: number;
+  nature: string;
+  status: string;
+  summary: string;
+  phase: string;
+  sourceRef?: string | null;
+  detail?: Record<string, unknown> | null;
+};
+
+function NoraTurnActivityHistory(props: { href: string; fallback?: string | null }) {
+  const [events, setEvents] = useState<HistoryEvent[] | null>(null);
+  const [turnStatus, setTurnStatus] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [phase, setPhase] = useState<"idle" | "loading" | "ready" | "empty" | "error">("idle");
+  const [visible, setVisible] = useState(40);
+  const hrefRef = useRef(props.href);
+  hrefRef.current = props.href;
+
+  useEffect(() => {
+    setEvents(null);
+    setTurnStatus(null);
+    setError(null);
+    setPhase("idle");
+    setVisible(40);
+  }, [props.href]);
+
+  async function load() {
+    if (phase === "loading" || phase === "ready" || phase === "empty") return;
+    const requested = props.href;
+    setPhase("loading");
+    setError(null);
+    try {
+      const res = await fetch(requested);
+      if (hrefRef.current !== requested) return;
+      if (!res.ok) {
+        setPhase("error");
+        setError("Lecture de l'activité indisponible pour ce tour.");
+        return;
+      }
+      const body = (await res.json()) as unknown;
+      if (hrefRef.current !== requested) return;
+      const read = interpretActivityHistoryPayload(body);
+      if (read.kind === "invalid") {
+        setPhase("error");
+        setError("Lecture de l'activité indisponible — réponse inexploitable.");
+        return;
+      }
+      setTurnStatus(read.turnStatus);
+      if (read.kind === "empty") {
+        setEvents([]);
+        setPhase("empty");
+        return;
+      }
+      setEvents(read.events as HistoryEvent[]);
+      setPhase("ready");
+    } catch {
+      if (hrefRef.current !== requested) return;
+      setPhase("error");
+      setError("Lecture de l'activité indisponible pour ce tour.");
+    }
+  }
+
+  const groups =
+    phase === "ready" && events
+      ? buildActivityGroups(
+          events.map((ev) => ({
+            ...ev,
+            detail: ev.detail ?? undefined,
+          })),
+        )
+      : [];
+
+  return (
+    <details
+      className="fig-nora-activity-history"
+      data-testid="nora-activity-history"
+      onToggle={(event) => {
+        if ((event.currentTarget as HTMLDetailsElement).open) void load();
+      }}
+    >
+      <summary>Activité de cette réponse</summary>
+      {turnStatus ? <p>Issue du tour : {turnStatus}</p> : null}
+      {error ? (
+        <p>
+          {error}{" "}
+          <button type="button" onClick={() => void load()}>
+            Relire
+          </button>
+        </p>
+      ) : null}
+      {phase === "idle" && props.fallback ? <p>{props.fallback}</p> : null}
+      {phase === "empty" ? <p>Aucun événement durable pour ce tour.</p> : null}
+      {groups.map((group) => (
+        <div key={group.key} data-testid={`nora-activity-group-${group.key}`}>
+          <p>
+            {group.title} — {ACTIVITY_STATE_LABEL[group.state] ?? group.state}
+          </p>
+          {group.resultSummary ? <p>{group.resultSummary}</p> : null}
+          {group.details.length > 0 ? (
+            <ul>
+              {group.details.slice(0, visible).map((detail) => (
+                <li key={detail.key}>
+                  {detail.title} · {detail.coverage}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ))}
+      {groups.some((group) => group.details.length > visible) ? (
+        <button type="button" onClick={() => setVisible((count) => count + 40)}>
+          Afficher la suite
+        </button>
+      ) : null}
+    </details>
   );
 }

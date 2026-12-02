@@ -1,0 +1,316 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildActivityGroups,
+  buildActivitySteps,
+  compactActivitySummary,
+  formatSourceActivitySummary,
+  projectActivityLabel,
+  activityReadStillApplies,
+  interpretActivityHistoryPayload,
+  projectMissionHeadline,
+  resolveActivityDisplayHeadline,
+} from "@/domains/conversation/activity-labels";
+
+describe("activity-labels functional completion", () => {
+  it("contextualizes WEB discovery without claiming consultation", () => {
+    expect(
+      projectActivityLabel({
+        phase: "nora.source.web",
+        nature: "OBSERVED",
+        status: "RUNNING",
+        summary: "Source web découverte — Power Query",
+        detail: { kind: "WEB", coverage: "DISCOVERED", title: "Power Query" },
+      }),
+    ).toMatch(/découverte/i);
+    expect(
+      projectActivityLabel({
+        phase: "nora.source.web",
+        nature: "OBSERVED",
+        status: "RUNNING",
+        summary: "Source web découverte — Power Query",
+        detail: { kind: "WEB", coverage: "DISCOVERED", title: "Power Query" },
+      }),
+    ).not.toMatch(/consultée/i);
+  });
+
+  it("keeps distinct source identities instead of deduping by label", () => {
+    const steps = buildActivitySteps([
+      {
+        sequence: 1,
+        nature: "OBSERVED",
+        status: "COMPLETED",
+        phase: "nora.source.d4",
+        summary: "Document — Cadrage",
+        sourceRef: "doc_a",
+        detail: { kind: "D4", coverage: "CONSULTED", title: "Cadrage" },
+      },
+      {
+        sequence: 2,
+        nature: "OBSERVED",
+        status: "COMPLETED",
+        phase: "nora.source.d4",
+        summary: "Document — Conception",
+        sourceRef: "doc_b",
+        detail: { kind: "D4", coverage: "CONSULTED", title: "Conception" },
+      },
+    ]);
+    expect(steps).toHaveLength(2);
+    expect(steps.map((s) => s.sourceRef).sort()).toEqual(["doc_a", "doc_b"]);
+  });
+
+  it("does not rewrite earlier current steps to done when a new current appears", () => {
+    const steps = buildActivitySteps([
+      {
+        sequence: 1,
+        nature: "ANNOUNCED",
+        status: "RUNNING",
+        phase: "nora.objective",
+        summary: "Comparer cadrage et conception",
+        detail: { objective: "Comparer cadrage et conception" },
+      },
+      {
+        sequence: 2,
+        nature: "OBSERVED",
+        status: "RUNNING",
+        phase: "nora.source.git",
+        summary: "Consultation Git — README",
+        sourceRef: "README.md",
+        detail: { kind: "GIT", coverage: "DISCOVERED", title: "README" },
+      },
+    ]);
+    expect(steps.some((s) => s.state === "current")).toBe(true);
+    // DISCOVERED must not be treated as done success.
+    const git = steps.find((s) => s.sourceRef === "README.md");
+    expect(git?.state).not.toBe("done");
+  });
+
+  it("never projects DENIED as done success", () => {
+    const steps = buildActivitySteps([
+      {
+        sequence: 1,
+        nature: "OBSERVED",
+        status: "FAILED",
+        phase: "nora.source.web",
+        summary: "Consultation web limitée",
+        sourceRef: "https://example.com",
+        detail: { kind: "WEB", coverage: "DENIED", title: "example" },
+      },
+    ]);
+    expect(steps[0]!.state).toBe("failed");
+  });
+
+  it("compact headline stays métier", () => {
+    const { headline } = compactActivitySummary([
+      {
+        nature: "ANNOUNCED",
+        summary: "COMPLETE: doc_abc",
+        status: "RUNNING",
+        phase: "nora.generate",
+      },
+    ]);
+    expect(headline).not.toMatch(/ANNOUNCED:/);
+    expect(headline).not.toMatch(/^COMPLETE:/);
+  });
+
+  it("IT-01 — orientation group does not echo ANNOUNCED/COMPLETED blurbs", () => {
+    const events = [
+      {
+        sequence: 1,
+        nature: "ANNOUNCED",
+        status: "RUNNING",
+        phase: "nora.objective",
+        summary: "Orientation du travail à partir de la demande du Pilote",
+        detail: { objective: "Orientation du travail à partir de la demande du Pilote" },
+      },
+      {
+        sequence: 2,
+        nature: "OBSERVED",
+        status: "COMPLETED",
+        phase: "nora.source.d4",
+        summary: "Document consulté — StockTrack",
+        sourceRef: "document:doc_x",
+        detail: { kind: "D4", coverage: "CONSULTED", title: "StockTrack" },
+      },
+      {
+        sequence: 3,
+        nature: "COMPLETED",
+        status: "COMPLETED",
+        phase: "nora.objective",
+        summary: "Orientation du travail terminée",
+      },
+    ];
+    const groups = buildActivityGroups(events);
+    const understand = groups.find((g) => g.key === "understand");
+    expect(understand?.title).toBe("Orientation du travail");
+    expect(understand?.description).toBe("");
+    expect(understand?.details).toEqual([]);
+    expect(understand?.resultSummary).toBeNull();
+    const sources = groups.find((g) => g.key === "sources");
+    expect(sources?.resultSummary).toMatch(/consultée/i);
+    expect(projectMissionHeadline(events)).toBe("Orientation du travail");
+    expect(
+      resolveActivityDisplayHeadline({
+        active: true,
+        propsHeadline: "Document consulté — StockTrack",
+        events,
+        groupTitles: groups.map((g) => g.title),
+      }),
+    ).toBe("Orientation du travail");
+  });
+
+  it("projects compare_document_proposal with +/− line counters", () => {
+    expect(
+      formatSourceActivitySummary({
+        kind: "D4",
+        coverage: "COMPLETE",
+        title: "StockTrack — Conception fonctionnelle V1",
+        notes: "compare_document_proposal — added:2 removed:2 unchanged:46",
+      }),
+    ).toMatch(/Comparaison documentaire — \+2 lignes \/ −2 lignes/);
+    expect(
+      formatSourceActivitySummary({
+        kind: "D4",
+        coverage: "COMPLETE",
+        title: "StockTrack — Conception fonctionnelle V1",
+        notes: "compare_document_proposal — added:2 removed:2 unchanged:46",
+      }),
+    ).not.toMatch(/4 modifications/);
+  });
+
+  it("IT-01 — unique source vs multiple consultations counters", () => {
+    const events = [
+      {
+        sequence: 1,
+        nature: "OBSERVED" as const,
+        status: "COMPLETED",
+        phase: "nora.source.d4",
+        summary: "Document consulté — StockTrack",
+        sourceRef: "document:doc_x/revision:drev_1",
+        detail: { kind: "D4", coverage: "CONSULTED", title: "StockTrack" },
+      },
+      {
+        sequence: 2,
+        nature: "OBSERVED" as const,
+        status: "COMPLETED",
+        phase: "nora.source.d4",
+        summary: "Document consulté — StockTrack",
+        sourceRef: "document:doc_x/revision:drev_1",
+        detail: { kind: "D4", coverage: "CONSULTED", title: "StockTrack" },
+      },
+      {
+        sequence: 3,
+        nature: "OBSERVED" as const,
+        status: "COMPLETED",
+        phase: "nora.source.d4",
+        summary: "Comparaison documentaire — +2 lignes / −2 lignes — StockTrack",
+        sourceRef: "document:doc_x/revision:drev_1#compare",
+        detail: {
+          kind: "D4",
+          coverage: "COMPLETE",
+          title: "StockTrack",
+          notes: "compare_document_proposal — added:2 removed:2 unchanged:46",
+        },
+      },
+    ];
+    const groups = buildActivityGroups(events);
+    const sources = groups.find((g) => g.key === "sources");
+    expect(sources?.title).toBe("Consultation des sources");
+    expect(sources?.resultSummary).toMatch(/Comparaison documentaire/);
+    expect(sources?.resultSummary).toMatch(/\+2 lignes \/ −2 lignes/);
+    expect(sources?.resultSummary).toMatch(/1 source/);
+    expect(sources?.resultSummary).toMatch(/consultation/i);
+  });
+
+  it("IT-01 — idle headline drops redundant orientation", () => {
+    const events = [
+      {
+        sequence: 1,
+        nature: "COMPLETED" as const,
+        status: "COMPLETED",
+        phase: "nora.objective",
+        summary: "Orientation du travail terminée",
+      },
+    ];
+    const groups = buildActivityGroups(events);
+    expect(
+      resolveActivityDisplayHeadline({
+        active: false,
+        propsHeadline: "Orientation du travail terminée",
+        events,
+        groupTitles: groups.map((g) => g.title),
+      }),
+    ).toBeNull();
+  });
+
+  it("keeps a structured objective when the poller headline is an operation", () => {
+    const events = [
+      {
+        sequence: 1,
+        nature: "COMPLETED" as const,
+        status: "COMPLETED",
+        phase: "nora.objective",
+        summary: "Orientation du travail terminée",
+        detail: { objective: "Analyse des règles d'habilitation" },
+      },
+      {
+        sequence: 2,
+        nature: "OBSERVED" as const,
+        status: "COMPLETED",
+        phase: "nora.source.git",
+        summary: "Consultation Git — rules.ts",
+        sourceRef: "git:rules",
+        detail: { kind: "GIT", coverage: "CONSULTED", title: "rules.ts" },
+      },
+    ];
+    expect(
+      resolveActivityDisplayHeadline({
+        active: false,
+        propsHeadline: "Consultation Git — rules.ts",
+        events,
+        groupTitles: ["Analyse des règles d'habilitation"],
+      }),
+    ).toBe("Analyse des règles d'habilitation");
+  });
+
+  it("does not treat an invalid history payload as an empty history", () => {
+    expect(interpretActivityHistoryPayload(null).kind).toBe("invalid");
+    expect(interpretActivityHistoryPayload({ turnStatus: "COMPLETE" }).kind).toBe("invalid");
+    expect(interpretActivityHistoryPayload({ events: [], turnStatus: "COMPLETE" }).kind).toBe(
+      "empty",
+    );
+    expect(interpretActivityHistoryPayload({ events: [{ sequence: 1 }] }).kind).toBe("ready");
+  });
+
+  it("drops a late activity read when the turn or scope changed", () => {
+    expect(
+      activityReadStillApplies({
+        epochAtStart: 2,
+        epochNow: 2,
+        scopeAtStart: "proj_a",
+        scopeNow: "proj_a",
+        turnExpected: "turn_a",
+        turnReceived: "turn_a",
+      }),
+    ).toBe(true);
+    expect(
+      activityReadStillApplies({
+        epochAtStart: 2,
+        epochNow: 3,
+        scopeAtStart: "proj_a",
+        scopeNow: "proj_a",
+        turnExpected: "turn_a",
+        turnReceived: "turn_a",
+      }),
+    ).toBe(false);
+    expect(
+      activityReadStillApplies({
+        epochAtStart: 2,
+        epochNow: 2,
+        scopeAtStart: "proj_a",
+        scopeNow: "proj_b",
+        turnExpected: "turn_a",
+        turnReceived: "turn_a",
+      }),
+    ).toBe(false);
+  });
+});

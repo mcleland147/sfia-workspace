@@ -45,6 +45,7 @@ type QualExtras = Partial<
     | "desiredOutcome"
     | "initialScope"
     | "proposedProjectName"
+    | "suggestedPreparationTitle"
     | "clarifications"
     | "continueChoices"
     | "resourceReferences"
@@ -68,6 +69,7 @@ function dialogue(
     desiredOutcome: extras?.desiredOutcome ?? "",
     initialScope: extras?.initialScope ?? "",
     proposedProjectName: extras?.proposedProjectName ?? "",
+    suggestedPreparationTitle: extras?.suggestedPreparationTitle,
     intents: [
       {
         id: "i1",
@@ -108,6 +110,7 @@ function effect(
     desiredOutcome: extras?.desiredOutcome ?? "",
     initialScope: extras?.initialScope ?? "",
     proposedProjectName: extras?.proposedProjectName ?? "",
+    suggestedPreparationTitle: extras?.suggestedPreparationTitle,
     intents: intents.map((it, idx) => ({
       ...it,
       id: it.id ?? `i${idx + 1}`,
@@ -563,6 +566,41 @@ register(
       sourceEvidence: [],
     },
   ]),
+);
+
+/** MP-09 T05 — open cadrage then transition to functional design (dual D5 REQUEST_EFFECT). */
+register(
+  "Ouvre le cycle cadrage puis passe en conception fonctionnelle.",
+  effect(
+    "MP-09 open + transition",
+    "J'ouvre le cycle de cadrage puis nous passons en conception fonctionnelle.",
+    [
+      {
+        id: "i-open",
+        capabilityId: "d5.pilotage_command",
+        mode: "REQUEST_EFFECT",
+        summary: "OPEN_CYCLE",
+        parameters: { pilotageOperation: "OPEN_CYCLE", cycleType: "CADRAGE" },
+        constraints: [],
+        dependsOn: [],
+        sourceEvidence: [],
+      },
+      {
+        id: "i-trans",
+        capabilityId: "d5.pilotage_command",
+        mode: "REQUEST_EFFECT",
+        summary: "TRANSITION_CYCLE",
+        parameters: {
+          pilotageOperation: "TRANSITION_CYCLE",
+          cycleType: "CADRAGE",
+          toCycleType: "CONCEPTION_FONCTIONNELLE",
+        },
+        constraints: [],
+        dependsOn: ["i-open"],
+        sourceEvidence: [],
+      },
+    ],
+  ),
 );
 
 register(
@@ -2012,6 +2050,46 @@ register(
   },
 );
 
+/**
+ * Test lane only — second distinct revise body so V2→V3 can be exercised
+ * through the same orchestration as the first proposal. Not a product route.
+ */
+register(
+  "Je souhaite préciser le suivi entre les centres.",
+  {
+    ...effect(
+      "Réviser document — proposition V3",
+      "Je propose une formulation de suivi. Elle reste une proposition tant que tu n’as pas demandé la conservation.\n\n```sfia-document\n# Parcours de réservation et responsabilités\n\n## Suivi\n\nLe suivi V3 discriminant est assuré par le coordinateur.\n```\n",
+      [
+        {
+          capabilityId: "d4.revise_document",
+          mode: "REQUEST_EFFECT",
+          summary: "Préciser le suivi",
+          parameters: { sectionHint: "Suivi" },
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
+      {
+        continueChoices: [
+          {
+            id: "conserve",
+            label: "Conserver comme nouvelle version",
+            transmitText:
+              "Conserver comme nouvelle version la proposition documentaire préparée.",
+          },
+        ],
+      },
+    ),
+    documentProposal: {
+      title: "Parcours de réservation et responsabilités",
+      contentMarkdown:
+        "# Parcours de réservation et responsabilités\n\n## Suivi\n\nLe suivi V3 discriminant est assuré par le coordinateur.\n",
+    },
+  },
+);
+
 register(
   "Conserver comme nouvelle version la proposition documentaire préparée.",
   {
@@ -2221,9 +2299,18 @@ const COCKPIT_NAMED_RE =
 const E05_CITE_REVISION_RE =
   /^E05_CITE_REVISION documentId=(\S+) revisionId=(\S+)$/;
 
+/** Strip conductor continuation/restitution suffixes before exact scenario match. */
+function pilotUtteranceForFixtureLookup(userText: string): string {
+  const raw = userText ?? "";
+  const cut = raw.search(
+    /\n\s*\[(?:Continuation du même travail cognitif|Phase de restitution)\b/,
+  );
+  return normalizeUtterance(cut >= 0 ? raw.slice(0, cut) : raw);
+}
+
 export function fixtureSemanticQualify(userText: string): NoraTurnQualification {
   assertFixtureLane();
-  const text = normalizeUtterance(userText);
+  const text = pilotUtteranceForFixtureLookup(userText);
   if (!text) return unavailableQualification("EMPTY_USER_TEXT");
   const hit = SCENARIO_TABLE.get(text);
   if (hit) {
@@ -2276,6 +2363,25 @@ export function fixtureSemanticQualify(userText: string): NoraTurnQualification 
   const mergePr = text.match(MERGE_PR_FIXTURE_RE);
   if (mergePr?.[1]) {
     return mergePublicationQualification(Number(mergePr[1]));
+  }
+  if (text === "Je prépare la refonte des accès utilisateurs") {
+    return dialogue(
+      "Préparer la refonte des accès",
+      "Le sujet est suffisamment établi pour proposer un titre de préparation.",
+      ["FIXTURE_PREPARATION_TITLE"],
+      {
+        projectIntention: "Refondre la gestion des accès",
+        suggestedPreparationTitle: "Refonte des accès utilisateurs",
+      },
+    );
+  }
+  if (text === "Suggestion tardive de titre") {
+    return dialogue(
+      "Suggestion tardive",
+      "Cette suggestion arrive après un titre déjà retenu.",
+      ["FIXTURE_PREPARATION_TITLE_LATE"],
+      { suggestedPreparationTitle: "Titre tardif à ignorer" },
+    );
   }
   // Fail closed: unknown fixture text is dialogue-only, never a lexical invent of effects.
   return dialogue(

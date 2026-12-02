@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  applyPersistedContractProvenance,
+  attachProducedContractReferences,
   buildTurnProjection,
   parseTurnProjection,
   resolveActionableProjections,
@@ -126,6 +128,146 @@ describe("ensemble05 turn projection (M1 / P1-A)", () => {
     });
     expect(parseTurnProjection(built)?.choices[0]?.label).toBe("Go");
     expect(parseTurnProjection({ schemaVersion: "other" })).toBeNull();
+  });
+
+  it("attaches only the contract produced by that turn", () => {
+    const current = buildTurnProjection({
+      messageId: "m2",
+      turnCommandId: "turn-v2",
+      status: "COMPLETE",
+      finalized: true,
+    });
+    const historical = buildTurnProjection({
+      messageId: "m1",
+      turnCommandId: "turn-v1",
+      status: "COMPLETE",
+      finalized: true,
+    });
+    const attached = attachProducedContractReferences([current, historical], [
+      {
+        id: "contract-v1",
+        version: 1,
+        title: "Page locale",
+        sourceTurnCommandId: "turn-v1",
+      },
+      {
+        id: "contract-v2",
+        version: 2,
+        title: "Page locale",
+        sourceTurnCommandId: "turn-v2",
+      },
+    ]);
+    expect(attached[0]?.references).toEqual([
+      expect.objectContaining({ kind: "contract", resourceId: "contract-v2" }),
+    ]);
+    expect(attached[1]?.references.map((reference) => reference.resourceId)).toEqual(["contract-v1"]);
+    expect(attached[1]?.references[0]?.label).toContain("version 1");
+  });
+
+  it("does not attach an UNCHANGED contract to the current turn", () => {
+    const current = buildTurnProjection({
+      messageId: "m-now",
+      turnCommandId: "turn-now",
+      status: "COMPLETE",
+      finalized: true,
+    });
+    const unchanged = applyPersistedContractProvenance(
+      current,
+      {
+        id: "contract-v1",
+        version: 1,
+        title: "Page locale",
+        sourceTurnCommandId: "turn-origin",
+        projectId: "proj-a",
+        pilotId: "pilot-a",
+      },
+      { projectId: "proj-a", pilotId: "pilot-a" },
+    );
+    expect(unchanged.references.filter((reference) => reference.kind === "contract")).toEqual([]);
+    const origin = buildTurnProjection({
+      messageId: "m-origin",
+      turnCommandId: "turn-origin",
+      status: "COMPLETE",
+      finalized: true,
+    });
+    const reloaded = attachProducedContractReferences([origin, unchanged], [
+      {
+        id: "contract-v1",
+        version: 1,
+        title: "Page locale",
+        sourceTurnCommandId: "turn-origin",
+      },
+      {
+        id: "contract-v2",
+        version: 2,
+        title: "Page locale reprise",
+        sourceTurnCommandId: "turn-v2",
+      },
+    ]);
+    expect(reloaded[0]?.references.map((reference) => reference.resourceId)).toEqual(["contract-v1"]);
+    expect(reloaded[0]?.references[0]?.label).toContain("version 1");
+    expect(reloaded[1]?.references.filter((reference) => reference.kind === "contract")).toEqual([]);
+  });
+
+  it("attaches the persisted version when this turn produced it", () => {
+    const current = buildTurnProjection({
+      messageId: "m-now",
+      turnCommandId: "turn-now",
+      status: "COMPLETE",
+      finalized: true,
+    });
+    const produced = applyPersistedContractProvenance(
+      current,
+      {
+        id: "contract-v1",
+        version: 1,
+        title: "Page locale",
+        sourceTurnCommandId: "turn-now",
+        projectId: "proj-a",
+        pilotId: "pilot-a",
+      },
+      { projectId: "proj-a", pilotId: "pilot-a" },
+    );
+    const again = applyPersistedContractProvenance(
+      produced,
+      {
+        id: "contract-v1",
+        version: 1,
+        title: "Page locale",
+        sourceTurnCommandId: "turn-now",
+        projectId: "proj-a",
+        pilotId: "pilot-a",
+      },
+      { projectId: "proj-a", pilotId: "pilot-a" },
+    );
+    expect(again.references.filter((reference) => reference.kind === "contract")).toEqual([
+      expect.objectContaining({
+        resourceId: "contract-v1",
+        label: "Page locale · version 1",
+      }),
+    ]);
+  });
+
+  it("refuses a contract from another project or pilot", () => {
+    const current = buildTurnProjection({
+      messageId: "m-now",
+      turnCommandId: "turn-now",
+      status: "COMPLETE",
+      finalized: true,
+    });
+    const foreign = applyPersistedContractProvenance(
+      current,
+      {
+        id: "contract-v1",
+        version: 1,
+        title: "Page locale",
+        sourceTurnCommandId: "turn-now",
+        projectId: "proj-b",
+        pilotId: "pilot-a",
+      },
+      { projectId: "proj-a", pilotId: "pilot-a" },
+    );
+    expect(foreign.references).toEqual([]);
   });
 });
 

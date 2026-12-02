@@ -8,6 +8,9 @@ import {
   index,
   boolean,
   jsonb,
+  uuid,
+  bigint,
+  numeric,
 } from "drizzle-orm/pg-core";
 
 /** D1 — Studio pilot identity (internal stable id). */
@@ -92,6 +95,11 @@ export const preparations = pgTable(
     creationRevision: integer("creation_revision").notNull().default(1),
     previewName: text("preview_name").notNull().default(""),
     previewSummary: text("preview_summary").notNull().default(""),
+    title: text("title"),
+    titleSource: text("title_source").notNull().default("NONE"),
+    titleRevision: integer("title_revision").notNull().default(0),
+    titleSourceTurnId: text("title_source_turn_id"),
+    titleIntentionKey: text("title_intention_key"),
     /** D2 PreparationProjection v1 JSON snapshot — additive; null = legacy/partial. */
     projectionJson: jsonb("projection_json").$type<Record<string, unknown> | null>(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -108,6 +116,8 @@ export const projects = pgTable(
       .notNull()
       .references(() => pilots.id),
     name: text("name").notNull(),
+    nameRevision: integer("name_revision").notNull().default(0),
+    nameIntentionKey: text("name_intention_key"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("projects_owner_idx").on(t.ownerPilotId)],
@@ -859,7 +869,7 @@ export const effectAttempts = pgTable(
     projectId: text("project_id")
       .notNull()
       .references(() => projects.id),
-    kind: text("kind").notNull(), // GIT_PUBLICATION | GIT_MERGE
+    kind: text("kind").notNull(), // GIT_PUBLICATION | GIT_MERGE | CURSOR_EXECUTION
     status: text("status").notNull(),
     correlationKey: text("correlation_key").notNull(),
     fingerprint: text("fingerprint").notNull(),
@@ -909,4 +919,418 @@ export const observedGitFacts = pgTable(
   ],
 );
 
-export const schemaRevision = "012_auth_concurrency_safety";
+/** D7 — durable realization objective. Several contracts may belong to one intervention. */
+export const realizationInterventions = pgTable(
+  "realization_interventions",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id),
+    ownerPilotId: text("owner_pilot_id")
+      .notNull()
+      .references(() => pilots.id),
+    title: text("title").notNull(),
+    objective: text("objective").notNull(),
+    status: text("status").notNull().default("OPEN"),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    closedByPilotId: text("closed_by_pilot_id").references(() => pilots.id),
+    closureNote: text("closure_note"),
+    closureDecisionId: text("closure_decision_id").references(() => humanDecisions.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("realization_interventions_project_idx").on(t.projectId)],
+);
+
+/** D7 — canonical technical contract versions. Distinct from Nora replyDraft. */
+export const technicalContracts = pgTable(
+  "technical_contracts",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id),
+    pilotId: text("pilot_id")
+      .notNull()
+      .references(() => pilots.id),
+    preparationId: text("preparation_id").references(() => preparations.id),
+    contractKey: text("contract_key").notNull(),
+    version: integer("version").notNull(),
+    fingerprint: text("fingerprint").notNull(),
+    status: text("status").notNull(),
+    title: text("title").notNull().default(""),
+    engagementsJson: text("engagements_json").notNull().default("{}"),
+    voletsJson: text("volets_json").notNull().default("{}"),
+    instructionText: text("instruction_text").notNull(),
+    risksJson: text("risks_json").notNull().default("[]"),
+    exclusionsJson: text("exclusions_json").notNull().default("[]"),
+    acceptanceJson: text("acceptance_json").notNull().default("{}"),
+    executorJson: text("executor_json").notNull().default("{}"),
+    stopConditionsJson: text("stop_conditions_json").notNull().default("[]"),
+    reversibilityLimitsJson: text("reversibility_limits_json").notNull().default("[]"),
+    gitScopeJson: text("git_scope_json"),
+    sourceTurnCommandId: text("source_turn_command_id"),
+    supersedesContractId: text("supersedes_contract_id"),
+    readinessJson: text("readiness_json"),
+    /** C17 — filiation to exact cognitive work (additive). */
+    cognitiveWorkId: text("cognitive_work_id"),
+    cognitiveRevision: integer("cognitive_revision"),
+    interventionId: text("intervention_id").references(() => realizationInterventions.id),
+    continuityOperationId: text("continuity_operation_id"),
+    correctsContractId: text("corrects_contract_id"),
+    originAttemptId: text("origin_attempt_id").references(() => effectAttempts.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("technical_contracts_key_version_uidx").on(
+      t.projectId,
+      t.contractKey,
+      t.version,
+    ),
+    index("technical_contracts_project_idx").on(t.projectId),
+    index("technical_contracts_fingerprint_idx").on(t.fingerprint),
+    index("technical_contracts_cognitive_work_idx").on(t.cognitiveWorkId),
+    index("technical_contracts_intervention_idx").on(t.interventionId),
+    uniqueIndex("technical_contracts_continuity_operation_uidx")
+      .on(t.projectId, t.continuityOperationId)
+      .where(sql`${t.continuityOperationId} IS NOT NULL`),
+  ],
+);
+
+/**
+ * Result of one realization operation, including a replay that created no version.
+ * Historical operations without this row keep their contract version and are not backfilled.
+ */
+export const realizationContinuityOperations = pgTable(
+  "realization_continuity_operations",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id),
+    pilotId: text("pilot_id")
+      .notNull()
+      .references(() => pilots.id),
+    operationId: text("operation_id").notNull(),
+    contractId: text("contract_id")
+      .notNull()
+      .references(() => technicalContracts.id),
+    contractKey: text("contract_key").notNull(),
+    fingerprint: text("fingerprint").notNull(),
+    basedOnContractId: text("based_on_contract_id"),
+    correctsContractId: text("corrects_contract_id"),
+    originAttemptId: text("origin_attempt_id"),
+    interventionId: text("intervention_id"),
+    operationNature: text("operation_nature").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("realization_continuity_operations_uidx").on(t.projectId, t.operationId),
+  ],
+);
+
+/** D7 — realization handoff per Cursor attempt (immutable binding). */
+export const realizationHandoffs = pgTable(
+  "realization_handoffs",
+  {
+    id: text("id").primaryKey(),
+    attemptId: text("attempt_id")
+      .notNull()
+      .references(() => effectAttempts.id),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id),
+    pilotId: text("pilot_id")
+      .notNull()
+      .references(() => pilots.id),
+    contractId: text("contract_id")
+      .notNull()
+      .references(() => technicalContracts.id),
+    contractVersion: integer("contract_version").notNull(),
+    contractFingerprint: text("contract_fingerprint").notNull(),
+    status: text("status").notNull(),
+    reportMarkdown: text("report_markdown"),
+    manifestJson: text("manifest_json").notNull().default("{}"),
+    integrityHash: text("integrity_hash"),
+    sourceKind: text("source_kind").notNull().default("CURSOR"),
+    limitsJson: text("limits_json").notNull().default("[]"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("realization_handoffs_attempt_uidx").on(t.attemptId),
+    index("realization_handoffs_project_idx").on(t.projectId),
+    index("realization_handoffs_contract_idx").on(t.contractId),
+  ],
+);
+
+/** D8 — nine-rubric qualification snapshot per attempt. */
+export const realizationQualifications = pgTable(
+  "realization_qualifications",
+  {
+    id: text("id").primaryKey(),
+    attemptId: text("attempt_id")
+      .notNull()
+      .references(() => effectAttempts.id),
+    handoffId: text("handoff_id").references(() => realizationHandoffs.id),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id),
+    pilotId: text("pilot_id")
+      .notNull()
+      .references(() => pilots.id),
+    status: text("status").notNull(),
+    rubricsJson: text("rubrics_json").notNull().default("{}"),
+    verdict: text("verdict").notNull().default("INDETERMINATE"),
+    noraAnalysisMarkdown: text("nora_analysis_markdown"),
+    noraAnalysisAt: timestamp("nora_analysis_at", { withTimezone: true }),
+    limitsJson: text("limits_json").notNull().default("[]"),
+    /** G15 — append-only prior qualification snapshots (JSON array). */
+    historyJson: text("history_json").notNull().default("[]"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("realization_qualifications_attempt_uidx").on(t.attemptId),
+    index("realization_qualifications_project_idx").on(t.projectId),
+  ],
+);
+
+/** C1 — functional Nora activity events correlated to a turn (not authority). */
+export const noraActivityEvents = pgTable(
+  "nora_activity_events",
+  {
+    id: text("id").primaryKey(),
+    conversationId: text("conversation_id")
+      .notNull()
+      .references(() => conversations.id),
+    turnCommandId: text("turn_command_id")
+      .notNull()
+      .references(() => conversationTurnCommands.id),
+    ownerPilotId: text("owner_pilot_id")
+      .notNull()
+      .references(() => pilots.id),
+    generationId: text("generation_id"),
+    sequence: integer("sequence").notNull(),
+    phase: text("phase").notNull(),
+    nature: text("nature").notNull(),
+    status: text("status").notNull(),
+    summary: text("summary").notNull().default(""),
+    detailJson: text("detail_json").notNull().default("{}"),
+    sourceRef: text("source_ref"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("nora_activity_events_turn_seq_uidx").on(t.turnCommandId, t.sequence),
+    index("nora_activity_events_turn_idx").on(t.turnCommandId),
+    index("nora_activity_events_conv_idx").on(t.conversationId),
+  ],
+);
+
+/** D3 — cognitive work distinct from conversation turn commands (ML5 C15 Option C). */
+export const cognitiveWorks = pgTable(
+  "cognitive_works",
+  {
+    id: text("id").primaryKey(),
+    ownerPilotId: text("owner_pilot_id")
+      .notNull()
+      .references(() => pilots.id),
+    preparationId: text("preparation_id")
+      .notNull()
+      .references(() => preparations.id),
+    projectId: text("project_id").references(() => projects.id),
+    conversationId: text("conversation_id").references(() => conversations.id),
+    status: text("status").notNull(),
+    revision: integer("revision").notNull().default(1),
+    ownerToken: text("owner_token"),
+    leaseUntil: timestamp("lease_until", { withTimezone: true }),
+    objective: text("objective").notNull().default(""),
+    expectedOutcome: text("expected_outcome").notNull().default(""),
+    stateJson: text("state_json").notNull().default("{}"),
+    resourcesJson: text("resources_json").notNull().default("{}"),
+    productionJson: text("production_json").notNull().default("{}"),
+    interruptCause: text("interrupt_cause"),
+    parentWorkId: text("parent_work_id"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("cognitive_works_prep_idx").on(t.preparationId),
+    index("cognitive_works_pilot_status_idx").on(t.ownerPilotId, t.status),
+  ],
+);
+
+export const cognitiveWorkCheckpoints = pgTable(
+  "cognitive_work_checkpoints",
+  {
+    id: text("id").primaryKey(),
+    workId: text("work_id")
+      .notNull()
+      .references(() => cognitiveWorks.id),
+    revision: integer("revision").notNull(),
+    parentRevision: integer("parent_revision"),
+    cause: text("cause").notNull(),
+    turnCommandId: text("turn_command_id"),
+    generationId: text("generation_id"),
+    payloadJson: text("payload_json").notNull().default("{}"),
+    resourcesJson: text("resources_json").notNull().default("{}"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("cognitive_work_checkpoints_work_rev_uidx").on(t.workId, t.revision),
+    index("cognitive_work_checkpoints_work_idx").on(t.workId),
+  ],
+);
+
+/** E03 — durable FinOps provider usage observations (not cognitive_work operational rollup). */
+export const providerUsageObservations = pgTable(
+  "provider_usage_observations",
+  {
+    id: uuid("id").primaryKey(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lane: text("lane"),
+    scopeId: text("scope_id"),
+    ownerPilotId: text("owner_pilot_id").references(() => pilots.id),
+    projectId: text("project_id").references(() => projects.id),
+    preparationId: text("preparation_id").references(() => preparations.id),
+    conversationId: text("conversation_id").references(() => conversations.id),
+    turnId: text("turn_id").references(() => conversationTurnCommands.id),
+    cognitiveWorkId: text("cognitive_work_id").references(() => cognitiveWorks.id),
+    segmentIndex: integer("segment_index"),
+    generationId: text("generation_id"),
+    operation: text("operation"),
+    attemptId: text("attempt_id"),
+    modelRequested: text("model_requested"),
+    modelApplied: text("model_applied"),
+    effortRequested: text("effort_requested"),
+    effortApplied: text("effort_applied"),
+    inputTokens: bigint("input_tokens", { mode: "number" }),
+    cachedInputTokens: bigint("cached_input_tokens", { mode: "number" }),
+    outputTokens: bigint("output_tokens", { mode: "number" }),
+    reasoningTokens: bigint("reasoning_tokens", { mode: "number" }),
+    totalTokens: bigint("total_tokens", { mode: "number" }),
+    providerRequests: integer("provider_requests"),
+    durationMs: integer("duration_ms"),
+    tariffVersion: text("tariff_version").notNull(),
+    estimatedCostUsd: numeric("estimated_cost_usd", { precision: 20, scale: 10 }).$type<
+      string | null
+    >(),
+    costCoverage: text("cost_coverage").notNull(),
+    status: text("status").notNull(),
+    granularity: text("granularity").notNull(),
+    providerResponseId: text("provider_response_id"),
+    idempotencyKey: text("idempotency_key").notNull(),
+    errorCategory: text("error_category"),
+    limitsJson: jsonb("limits_json").$type<string[]>().notNull().default([]),
+  },
+  (t) => [
+    uniqueIndex("provider_usage_observations_idempotency_uidx").on(t.idempotencyKey),
+    index("provider_usage_observations_scope_created_idx").on(
+      t.lane,
+      t.scopeId,
+      t.createdAt,
+    ),
+    index("provider_usage_observations_cognitive_work_idx").on(t.cognitiveWorkId),
+    index("provider_usage_observations_project_created_idx").on(t.projectId, t.createdAt),
+  ],
+);
+
+/** ML1 — Admin Usage/Costs snapshots (reconciliation source; not attribution ledger). */
+export const providerAdminCollectionRuns = pgTable("provider_admin_collection_runs", {
+  collectionId: text("collection_id").primaryKey(),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+  status: text("status").notNull(),
+  pagesFetched: integer("pages_fetched").notNull().default(0),
+  path: text("path").notNull(),
+  organizationScope: text("organization_scope").notNull(),
+  limitsJson: jsonb("limits_json").$type<string[]>().notNull().default([]),
+  lastError: text("last_error"),
+  collectionProvenance: text("collection_provenance").notNull().default("UNKNOWN"),
+});
+
+export const providerAdminUsageSnapshots = pgTable(
+  "provider_admin_usage_snapshots",
+  {
+    id: uuid("id").primaryKey(),
+    collectedAt: timestamp("collected_at", { withTimezone: true }).notNull(),
+    collectionId: text("collection_id")
+      .notNull()
+      .references(() => providerAdminCollectionRuns.collectionId),
+    sourceEndpoint: text("source_endpoint").notNull(),
+    surfaceObject: text("surface_object").notNull(),
+    organizationScope: text("organization_scope").notNull(),
+    intervalStartUtc: timestamp("interval_start_utc", {
+      withTimezone: true,
+    }).notNull(),
+    intervalEndUtc: timestamp("interval_end_utc", { withTimezone: true }).notNull(),
+    granularity: text("granularity").notNull(),
+    projectId: text("project_id"),
+    apiKeyId: text("api_key_id"),
+    userId: text("user_id"),
+    model: text("model"),
+    lineItem: text("line_item"),
+    apiSource: text("api_source"),
+    inputTokens: bigint("input_tokens", { mode: "number" }),
+    outputTokens: bigint("output_tokens", { mode: "number" }),
+    inputCachedTokens: bigint("input_cached_tokens", { mode: "number" }),
+    numModelRequests: integer("num_model_requests"),
+    numRequests: integer("num_requests"),
+    amount: numeric("amount", { precision: 24, scale: 10 }).$type<string | null>(),
+    currency: text("currency"),
+    completeness: text("completeness").notNull(),
+    schemaVersion: text("schema_version").notNull().default("2"),
+    collectionProvenance: text("collection_provenance")
+      .notNull()
+      .default("UNKNOWN"),
+  },
+  (t) => [
+    index("provider_admin_usage_snapshots_org_interval_idx").on(
+      t.organizationScope,
+      t.intervalStartUtc,
+    ),
+    index("provider_admin_usage_snapshots_collection_idx").on(t.collectionId),
+    index("provider_admin_usage_snapshots_provenance_idx").on(
+      t.collectionProvenance,
+      t.organizationScope,
+    ),
+  ],
+);
+
+/** Personal portfolio preferences. Absent row means unset, not a stored default. */
+export const pilotPortfolioPreferences = pgTable("pilot_portfolio_preferences", {
+  ownerPilotId: text("owner_pilot_id")
+    .primaryKey()
+    .references(() => pilots.id),
+  view: text("view").notNull().default("list"),
+  sortMode: text("sort_mode"),
+  organizationVersion: integer("organization_version").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Personal organization of an existing project or preparation. Not a business entity. */
+export const pilotSpaceOrganization = pgTable(
+  "pilot_space_organization",
+  {
+    ownerPilotId: text("owner_pilot_id")
+      .notNull()
+      .references(() => pilots.id),
+    spaceType: text("space_type").notNull(),
+    spaceId: text("space_id").notNull(),
+    favorite: boolean("favorite").notNull().default(false),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    lastOpenedAt: timestamp("last_opened_at", { withTimezone: true }),
+    navigationKey: text("navigation_key"),
+    customPosition: integer("custom_position"),
+    rowVersion: integer("row_version").notNull().default(0),
+  },
+  (t) => [
+    uniqueIndex("pilot_space_organization_pk").on(t.ownerPilotId, t.spaceType, t.spaceId),
+    index("pilot_space_organization_owner_idx").on(t.ownerPilotId),
+  ],
+);
+
+/** Declarative expected revision. It does not observe a live database. */
+export const schemaRevision = "031_realization_continuity_operations";

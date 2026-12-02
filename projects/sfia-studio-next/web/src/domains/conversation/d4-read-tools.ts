@@ -13,7 +13,11 @@ import {
   knowledgeSubjects,
 } from "@/db/schema";
 import { getPreparationContext } from "@/domains/preparation/service";
+import { filterAcquisForConsultation } from "@/domains/knowledge/derived-consultation";
 import { emitObs } from "@/lib/observability";
+
+import type { ToolSourceJournal } from "./tool-source-journal";
+import { recordToolSource } from "./tool-source-journal";
 
 export type D4ToolScope = {
   pilotId: string;
@@ -22,6 +26,8 @@ export type D4ToolScope = {
   generationId: string;
   /** Remaining D4 tool call budget (mutated by callers). */
   budget: { remainingCalls: number; remainingChars: number };
+  /** Optional journal of sources actually returned this turn. */
+  sourceJournal?: ToolSourceJournal | null;
 };
 
 export type ToolCoverage = "COMPLETE" | "PARTIAL" | "EMPTY" | "DENIED" | "NOT_FOUND" | "STALE";
@@ -165,19 +171,23 @@ export async function searchProjectResources(scope: D4ToolScope, input: SearchPr
             )
           : undefined,
       );
-      const rows = await db
-        .select({
-          id: knowledgeAcquis.id,
-          kind: knowledgeAcquis.kind,
-          statement: knowledgeAcquis.statement,
-          status: knowledgeAcquis.status,
-          subjectId: knowledgeAcquis.subjectId,
-        })
-        .from(knowledgeAcquis)
-        .where(where)
-        .orderBy(asc(knowledgeAcquis.id))
-        .offset(localOffset)
-        .limit(take);
+      const rows = await filterAcquisForConsultation(
+        scope.pilotId,
+        await db
+          .select({
+            id: knowledgeAcquis.id,
+            kind: knowledgeAcquis.kind,
+            statement: knowledgeAcquis.statement,
+            status: knowledgeAcquis.status,
+            subjectId: knowledgeAcquis.subjectId,
+            provenanceJson: knowledgeAcquis.provenanceJson,
+          })
+          .from(knowledgeAcquis)
+          .where(where)
+          .orderBy(asc(knowledgeAcquis.id))
+          .offset(localOffset)
+          .limit(take),
+      );
       for (const r of rows) {
         page.push({
           type: "acquis",
@@ -323,6 +333,93 @@ export async function searchProjectResources(scope: D4ToolScope, input: SearchPr
     coverage = "PARTIAL";
   }
 
+  // ML2 hybrid supplement (flag OFF by default) — never replaces lexical page.
+  const semanticSupplement: Array<Record<string, unknown>> = [];
+  let derivedMeta: {
+    derivedUsed: boolean;
+    derivedSkippedReason: string | null;
+  } = { derivedUsed: false, derivedSkippedReason: "NOT_ATTEMPTED" };
+  if (q && page.length >= 0) {
+    try {
+      const {
+        derivedEmbeddingSearchEnabled,
+        hybridSearchProjectKnowledge,
+      } = await import("@/domains/knowledge/derived-embedding-service");
+      if (derivedEmbeddingSearchEnabled()) {
+        const projectId =
+          (
+            await db
+              .select({ projectId: documents.projectId })
+              .from(documents)
+              .where(eq(documents.preparationId, scope.preparationId))
+              .limit(1)
+          )[0]?.projectId ?? null;
+        // Prefer preparation→project link when documents empty.
+        let resolvedProjectId = projectId;
+        if (!resolvedProjectId) {
+          const { preparationProjectLinks } = await import("@/db/schema");
+          const link = (
+            await db
+              .select({ projectId: preparationProjectLinks.projectId })
+              .from(preparationProjectLinks)
+              .where(eq(preparationProjectLinks.preparationId, scope.preparationId))
+              .limit(1)
+          )[0];
+          resolvedProjectId = link?.projectId ?? null;
+        }
+        if (resolvedProjectId) {
+          const lexical = page.map((it) => ({
+            sourceId: String(it.id ?? ""),
+            title: typeof it.title === "string" ? it.title : undefined,
+            snippet: String(it.preview ?? it.title ?? it.id ?? "").slice(0, 280),
+            matchKind: String(it.type ?? "resource"),
+            channel: "lexical" as const,
+          }));
+          const hybrid = await hybridSearchProjectKnowledge({
+            pilotId: scope.pilotId,
+            projectId: resolvedProjectId,
+            query: q,
+            lexical,
+            limit: Math.min(limit, 12),
+          });
+          derivedMeta = {
+            derivedUsed: hybrid.derivedUsed,
+            derivedSkippedReason: hybrid.derivedSkippedReason,
+          };
+          const lexicalIds = new Set(page.map((it) => String(it.id ?? "")));
+          for (const h of hybrid.hits) {
+            if (lexicalIds.has(h.sourceId)) continue;
+            if (h.channel === "lexical") continue;
+            semanticSupplement.push({
+              type: h.matchKind,
+              id: h.sourceId,
+              preview: h.snippet,
+              resource_ref: `${h.matchKind}:${h.sourceId}`,
+              channel: h.channel,
+              score: h.score,
+              indexRef: h.indexRef,
+              versionLabel: h.versionLabel,
+              note: "Derived embedding hit — exact lexical title may be absent; verify before authority.",
+            });
+          }
+        } else {
+          derivedMeta = {
+            derivedUsed: false,
+            derivedSkippedReason: "PROJECT_UNRESOLVED",
+          };
+        }
+      } else {
+        derivedMeta = { derivedUsed: false, derivedSkippedReason: "FLAG_OFF" };
+      }
+    } catch (e) {
+      derivedMeta = {
+        derivedUsed: false,
+        derivedSkippedReason:
+          e instanceof Error ? e.message.slice(0, 120) : "HYBRID_ERROR",
+      };
+    }
+  }
+
   const payload = {
     status: "AVAILABLE" as const,
     coverage,
@@ -336,13 +433,34 @@ export async function searchProjectResources(scope: D4ToolScope, input: SearchPr
     offset,
     limit,
     items: page,
+    semanticSupplement,
+    derivedSearch: derivedMeta,
     authority: {
       pilotIdBound: true,
       preparationIdBound: true,
       modelChoseScope: false,
     },
     note: corpusNote,
-  };  // Charge full returned envelope against D4 char budget.
+  };
+  // Search lists titles — DISCOVERED until a body is read (never auto-CONSULTED).
+  for (const item of page) {
+    const ref =
+      typeof item.resource_ref === "string"
+        ? item.resource_ref
+        : typeof item.id === "string"
+          ? String(item.type ?? "resource") + ":" + item.id
+          : null;
+    if (ref) {
+      recordToolSource(scope.sourceJournal, {
+        kind: "D4",
+        ref,
+        title: typeof item.title === "string" ? item.title : undefined,
+        coverage: "DISCOVERED",
+        notes: "search_project_resources — metadata only",
+      });
+    }
+  }
+  // Charge full returned envelope against D4 char budget.
   let charsCharged = chargeBudget(scope, payload);
   if (scope.budget.remainingChars <= 0 && charsCharged > 0) {
     // Budget exhausted by this payload — shrink items honestly.
@@ -597,7 +715,136 @@ export async function readProjectDocumentRevision(
     },
   });
 
+  // Body actually returned → CONSULTED (or PARTIAL/STALE from tool coverage).
+  recordToolSource(scope.sourceJournal, {
+    kind: "D4",
+    ref: result.resource_ref,
+    title: owned.title,
+    versionOrSha: `v${rev.revisionNumber}`,
+    coverage: trimmed.coverage,
+    notes: "read_project_document_revision",
+  });
+
   return { ...result, charsCharged };
+}
+
+/**
+ * Objective line diff between an AVAILABLE base revision and Nora's proposal draft.
+ * Does not decide métier scope — returns factual added/removed samples only.
+ */
+export async function compareDocumentProposal(
+  scope: D4ToolScope,
+  input: {
+    documentId: string;
+    baseRevisionId: string;
+    proposalMarkdown: string;
+    maxSampleLines?: number;
+  },
+) {
+  if (scope.budget.remainingCalls <= 0 || scope.budget.remainingChars <= 0) {
+    return {
+      status: "DENIED" as const,
+      reason: "D4_TOOL_BUDGET_EXHAUSTED",
+      coverage: "DENIED" as ToolCoverage,
+      charsCharged: 0,
+    };
+  }
+  scope.budget.remainingCalls -= 1;
+  await assertScope(scope);
+
+  const owned = await db
+    .select({
+      id: documents.id,
+      title: documents.title,
+    })
+    .from(documents)
+    .where(
+      and(
+        eq(documents.id, input.documentId),
+        eq(documents.preparationId, scope.preparationId),
+        eq(documents.ownerPilotId, scope.pilotId),
+      ),
+    )
+    .limit(1)
+    .then((r) => r[0] ?? null);
+  if (!owned) {
+    return {
+      status: "NOT_FOUND" as const,
+      reason: "DOCUMENT_NOT_FOUND",
+      coverage: "NOT_FOUND" as ToolCoverage,
+      charsCharged: 0,
+    };
+  }
+  const rev = await db
+    .select({
+      id: documentRevisions.id,
+      revisionNumber: documentRevisions.revisionNumber,
+      status: documentRevisions.status,
+      contentMarkdown: documentRevisions.contentMarkdown,
+    })
+    .from(documentRevisions)
+    .where(
+      and(
+        eq(documentRevisions.id, input.baseRevisionId),
+        eq(documentRevisions.documentId, input.documentId),
+      ),
+    )
+    .limit(1)
+    .then((r) => r[0] ?? null);
+  if (!rev || rev.status !== "AVAILABLE") {
+    return {
+      status: "DENIED" as const,
+      reason: "BASE_REVISION_NOT_AVAILABLE",
+      coverage: "DENIED" as ToolCoverage,
+      charsCharged: 0,
+    };
+  }
+
+  const { diffMarkdown } = await import("@/domains/document/service");
+  const diff = diffMarkdown(rev.contentMarkdown, input.proposalMarkdown);
+  const sample = Math.min(Math.max(input.maxSampleLines ?? 24, 4), 60);
+  const payload = {
+    status: diff.degraded ? ("DEGRADED" as const) : ("AVAILABLE" as const),
+    reason: diff.degraded ? (diff.reason ?? "DIFF_BUDGET_EXCEEDED") : null,
+    documentId: owned.id,
+    title: owned.title,
+    baseRevisionId: rev.id,
+    baseRevisionNumber: rev.revisionNumber,
+    identical: !diff.degraded && diff.added.length === 0 && diff.removed.length === 0,
+    addedCount: diff.added.length,
+    removedCount: diff.removed.length,
+    unchangedCount: diff.unchangedCount,
+    addedSample: diff.added.slice(0, sample),
+    removedSample: diff.removed.slice(0, sample),
+    note: "Comparaison objective ligne à ligne — Nora interprète le sens métier ; Studio ne reconstruit pas le document.",
+  };
+  const charsCharged = chargeBudget(scope, payload);
+  const coverage = diff.degraded ? ("PARTIAL" as ToolCoverage) : ("COMPLETE" as ToolCoverage);
+  const changed = diff.added.length + diff.removed.length;
+  recordToolSource(scope.sourceJournal, {
+    kind: "D4",
+    ref: `document:${owned.id}/revision:${rev.id}#compare`,
+    title: owned.title,
+    versionOrSha: `v${rev.revisionNumber}`,
+    coverage,
+    notes: `compare_document_proposal — added:${diff.added.length} removed:${diff.removed.length} unchanged:${diff.unchangedCount}${diff.degraded ? " degraded" : ""}`,
+  });
+  emitObs({
+    event_name: "d4.tool.compare_document_proposal",
+    component: "d4.read_tools",
+    request_id: scope.operationId,
+    generation_id: scope.generationId,
+    outcome: diff.degraded ? "FAILED" : "SUCCESS",
+    meta: {
+      document_id: owned.id,
+      base_revision_id: rev.id,
+      added: diff.added.length,
+      removed: diff.removed.length,
+      changed,
+      degraded: Boolean(diff.degraded),
+    },
+  });
+  return { ...payload, charsCharged, coverage };
 }
 
 /** Build Agents SDK tool() definitions with server-closed-over scope. */
@@ -644,6 +891,25 @@ export async function buildNoraD4Tools(scope: D4ToolScope) {
           revisionId: args.revisionId ?? undefined,
           charOffset: args.charOffset ?? undefined,
           maxChars: args.maxChars ?? undefined,
+        });
+      },
+    }),
+    tool({
+      name: "compare_document_proposal",
+      description:
+        "Compare an AVAILABLE base document revision to your complete proposal markdown. Returns factual added/removed line samples. Does not rewrite the document. Use before presenting a revise candidate to verify expected changes and hors-scope.",
+      parameters: z.object({
+        documentId: z.string(),
+        baseRevisionId: z.string(),
+        proposalMarkdown: z.string().min(1),
+        maxSampleLines: z.number().int().min(4).max(60).nullable().optional(),
+      }),
+      execute: async (args) => {
+        return compareDocumentProposal(scope, {
+          documentId: args.documentId,
+          baseRevisionId: args.baseRevisionId,
+          proposalMarkdown: args.proposalMarkdown,
+          maxSampleLines: args.maxSampleLines ?? undefined,
         });
       },
     }),

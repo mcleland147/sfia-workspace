@@ -5,12 +5,13 @@
 | Référence | Objet | Statut |
 |---|---|---|
 | [Référence globale R5](reference-delivery-r5.md) | Organisation, sources, macro-lots, gates et traçabilité | Candidate v0.4 |
+| [Intégration continue](../exploitation/procedures/integration-continue.md) | Gate Next, base synthétique et qualification locale | Dispositif construit, qualification produit non acquise |
 | [Contrat commun de spécification](contrat-specification-macro-lot.md) | Structure documentaire applicable par capacité, sans template Cursor parallèle | Candidate v0.2 |
-| [Qualification ML1](ml1-entree-et-continuite/qualification.md) | Résultat utilisateur, IN/OUT et interfaces | Candidate v0.1 |
-| [Spécification technique ML1](ml1-entree-et-continuite/specification-technique.md) | Mécanismes, contrats et paquet de stack recommandé (non adopté) | Candidate v0.3 |
-| [Matrice ML1](ml1-entree-et-continuite/matrice-tracabilite.md) | R1/R2/R3/R4 et QA rattachés aux capacités | Candidate v0.3 |
-| [Inventaire R2 D1/D2](ml1-entree-et-continuite/inventaire-r2.csv) | 52 RG et 51 PF recensés | Inventaire de sources |
-| [Revue technique ML1](ml1-entree-et-continuite/revue-coherence-technique.md) | Corrections documentaires, arbitrages et réserves | Revue v0.1 |
+| [Qualification ML1](historique-livraisons/ml1-entree-et-continuite/qualification.md) | Résultat utilisateur, IN/OUT et interfaces | Candidate v0.1 |
+| [Spécification technique ML1](historique-livraisons/ml1-entree-et-continuite/specification-technique.md) | Mécanismes, contrats et paquet de stack recommandé (non adopté) | Candidate v0.3 |
+| [Matrice ML1](historique-livraisons/ml1-entree-et-continuite/matrice-tracabilite.md) | R1/R2/R3/R4 et QA rattachés aux capacités | Candidate v0.3 |
+| [Inventaire R2 D1/D2](historique-livraisons/ml1-entree-et-continuite/inventaire-r2.csv) | 52 RG et 51 PF recensés | Inventaire de sources |
+| [Revue technique ML1](historique-livraisons/ml1-entree-et-continuite/revue-coherence-technique.md) | Corrections documentaires, arbitrages et réserves | Revue v0.1 |
 
 **Sources d'autorité :** [SEF](../governance/SEF.md), [Roadmap](../governance/roadmap.md), [R2](../conception-fonctionnelle/README.md), [R3](../ux-ui/contrat-transposition-figma-code.md), [R4](../architecture-technique/cadrage-r4.md), [ENV-01](../governance/environnements-recette-et-promotions.md). La documentation candidate ne remplace pas ces sources.
 

@@ -20,6 +20,7 @@ import {
   projects,
 } from "@/db/schema";
 import type { Provenance } from "@/domains/knowledge/service";
+import { filterAcquisForConsultation } from "@/domains/knowledge/derived-consultation";
 import {
   assertHonestSynthesisInput,
   detectAcquisContradictions,
@@ -27,6 +28,7 @@ import {
   type ExtendedProvenance,
 } from "@/domains/knowledge/journal-cognition";
 import { extractSourcedMotivationFromMessage } from "@/domains/knowledge/journal-editorial";
+import { buildSupersededDecisionIds } from "@/domains/preparation/project-activity-projection";
 import { StudioError } from "@/lib/http-errors";
 import { newId } from "@/lib/ids";
 
@@ -140,6 +142,7 @@ export async function listProjectKnowledge(pilotId: string, projectId: string) {
       ),
     )
     .orderBy(desc(knowledgeAcquis.createdAt));
+  const visibleAcquis = await filterAcquisForConsultation(pilotId, acquis);
 
   const openPoints = await db
     .select()
@@ -181,7 +184,7 @@ export async function listProjectKnowledge(pilotId: string, projectId: string) {
     }
   }
 
-  return { preparationIds: prepIds, subjects, acquis, openPoints, summariesBySubjectId };
+  return { preparationIds: prepIds, subjects, acquis: visibleAcquis, openPoints, summariesBySubjectId };
 }
 
 async function loadOwnedSubjectForProject(
@@ -805,6 +808,7 @@ export async function reparentSubject(
   projectId: string,
   subjectId: string,
   newParentSubjectId: string | null,
+  turnFence?: import("@/domains/conversation/turn-command").TurnOwnershipFence,
 ) {
   const subject = await loadOwnedSubjectForProject(pilotId, projectId, subjectId);
   if (!subject) return { status: "FAILED" as const, reason: "NOT_FOUND" };
@@ -824,6 +828,11 @@ export async function reparentSubject(
 
   try {
     return await db.transaction(async (tx) => {
+      if (turnFence) {
+        const { assertTurnFenceInTx } = await import("@/domains/conversation/turn-command");
+        const owned = await assertTurnFenceInTx(tx as Tx, turnFence);
+        if (!owned) return { status: "FAILED" as const, reason: "TURN_OWNERSHIP_LOST" };
+      }
       await tx.execute(
         sql`select id from knowledge_subjects where id = ${subjectId} and owner_pilot_id = ${pilotId} for update`,
       );
@@ -873,7 +882,12 @@ export async function searchJournalSubjects(
   pilotId: string,
   projectId: string,
   query: string,
-  opts?: { openPointsOnly?: boolean; limit?: number },
+  opts?: {
+    openPointsOnly?: boolean;
+    limit?: number;
+    /** Optional query embedding for ML2 hybrid E (flag SFIA_DERIVED_EMBEDDING_SEARCH=1). */
+    queryVector?: number[] | null;
+  },
 ) {
   const q = query.trim().toLowerCase();
   const limit = opts?.limit ?? 24;
@@ -971,9 +985,70 @@ export async function searchJournalSubjects(
     }
   }
 
+  const lexicalResults = hits.slice(0, limit);
+
+  // ML2 E: hybrid via product service. Reuse precomputed queryVector — no second
+  // embed HTTP and no phantom FinOps (queryVector path skips emission).
+  if (opts?.queryVector && opts.queryVector.length > 0) {
+    const { hybridSearchProjectKnowledge } = await import(
+      "@/domains/knowledge/derived-embedding-service"
+    );
+    const lexical = lexicalResults.map((h) => ({
+      sourceId: h.subjectId,
+      title: h.title,
+      snippet: h.snippet,
+      matchKind: h.matchKind,
+      channel: "lexical" as const,
+    }));
+    const merged = await hybridSearchProjectKnowledge({
+      pilotId,
+      projectId,
+      query,
+      lexical,
+      limit,
+      openPointsOnly: opts.openPointsOnly,
+      queryVector: opts.queryVector,
+    });
+    return {
+      status: "AVAILABLE" as const,
+      results: merged.hits.flatMap((h) => {
+        const hitSubjectId =
+          (h as { subjectId?: string | null }).subjectId ?? null;
+        const sourceKind =
+          (h as { sourceKind?: string | null }).sourceKind ?? null;
+        const resolvedSubject =
+          hitSubjectId ??
+          (sourceKind === "subject" && byId.has(h.sourceId) ? h.sourceId : null);
+        if (!resolvedSubject) return [];
+        return [
+          {
+            subjectId: resolvedSubject,
+            sourceId: h.sourceId,
+            sourceKind,
+            openPointId:
+              (h as { openPointId?: string | null }).openPointId ?? undefined,
+            title: h.title ?? byId.get(resolvedSubject)?.title ?? resolvedSubject,
+            path: subjectPathTitles(resolvedSubject, byId),
+            matchKind: (h.matchKind as Hit["matchKind"]) ?? "acquis",
+            snippet: h.snippet,
+            channel: h.channel,
+            score: h.score,
+            indexRef: h.indexRef,
+            versionLabel: h.versionLabel ?? null,
+          },
+        ];
+      }),
+      coverage:
+        merged.hits.length === 0 ? ("NONE" as const) : ("PARTIAL" as const),
+      derivedUsed: merged.derivedUsed,
+      derivedSkippedReason: merged.derivedSkippedReason,
+      rightsRevalidated: merged.rightsRevalidated,
+    };
+  }
+
   return {
     status: "AVAILABLE" as const,
-    results: hits.slice(0, limit),
+    results: lexicalResults,
     coverage: hits.length === 0 ? ("NONE" as const) : ("PARTIAL" as const),
   };
 }
@@ -1064,9 +1139,10 @@ export async function getJournalProjection(pilotId: string, projectId: string) {
     .where(eq(humanDecisions.projectId, projectId))
     .orderBy(desc(humanDecisions.createdAt));
 
+  const supersededDecisionIds = buildSupersededDecisionIds(decisionRows);
   const supersededBy = new Map<string, string>();
   for (const d of decisionRows) {
-    if (d.supersedesDecisionId) {
+    if (d.state === "APPLICABLE" && d.supersedesDecisionId) {
       supersededBy.set(d.supersedesDecisionId, d.id);
     }
   }
@@ -1074,7 +1150,7 @@ export async function getJournalProjection(pilotId: string, projectId: string) {
   const decisions = [];
   for (const d of decisionRows) {
     const expl = await getCurrentDecisionExplanation(pilotId, projectId, d.id);
-    const applicable = d.state === "APPLICABLE" && !supersededBy.has(d.id);
+    const applicable = d.state === "APPLICABLE" && !supersededDecisionIds.has(d.id);
     const originSources: Array<{
       ownerKind: "decision";
       ownerId: string;

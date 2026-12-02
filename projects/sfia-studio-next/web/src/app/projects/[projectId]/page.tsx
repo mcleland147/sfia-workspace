@@ -3,8 +3,26 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ProjectChrome } from "@/components/figma/ProjectChrome";
+import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
 import { NoraConversation } from "@/components/figma/NoraConversation";
+import { RealizationContextPanel } from "@/components/figma/RealizationContextPanel";
+import { CursorRealizationSurface } from "@/components/figma/CursorRealizationSurface";
 import { TravailViewer, type TravailViewerResource } from "@/components/figma/TravailViewer";
+import { ContractViewer, type ContractViewerModel } from "@/components/figma/ContractViewer";
+import { D6ConfirmLaunch } from "@/components/figma/D6ConfirmLaunch";
+import {
+  authorizationOutcome,
+  consultationDismissReleases,
+  contractLaunchBlocked,
+  contractTransmissionNote,
+  existingAttemptBlocksNewPreparation,
+  pilotRealizationMessage,
+  resumablePreparedAttempt,
+  type DecisionAttempt,
+} from "@/components/figma/realization-presentation";
+import {
+  type DossierComposerAttachment,
+} from "@/domains/conversation/dossier-composer-attachment";
 import {
   ProjectJournal,
   type JournalContradiction,
@@ -27,12 +45,29 @@ import {
   DocumentCompareSurface,
   DocumentHistorySurface,
   DocumentReadSurface,
+  documentSelectionResolveIsCurrent,
+  documentTurnMayApply,
+  focusAfterAvailableConservation,
   formatPilotFacingProvenance,
+  pendingCandidateRestoreIsCurrent,
+  pendingCandidateRestoreOwnsContext,
+  resolveTravailDocumentPresentation,
   type DocumentComparePayload,
   type RevisionRow,
   revisionCurrencyLabel,
 } from "@/components/figma/DocumentSurfaces";
-import { shouldApplyDurableRefresh } from "@/lib/durable-refresh-guard";
+import {
+  openProjectionRead,
+  projectionReadApplies,
+} from "@/lib/durable-refresh-guard";
+import {
+  activityAfterProjectRead,
+  journalMayReplaceProjectKnowledge,
+  turnProjectionRefreshOutcome,
+  type ActivityFreshness,
+  type ActivitySnapshot,
+} from "@/lib/project-projection-sync";
+import { activityReadStillApplies } from "@/domains/conversation/activity-labels";
 import {
   conversationalClientCommandKey,
   mayClearComposerDraftOnReconcile,
@@ -68,6 +103,27 @@ import {
   resolveProjectLoadSurface,
   type StudioSurface,
 } from "@/components/shell/studio-rail";
+import {
+  filterProjectRecentItemsForExposure,
+  readProjectRecentItems,
+  recordProjectRecentItem,
+  type ProjectRecentItem,
+} from "@/lib/project-recent-items";
+import {
+  recentItemFromAttemptConsultation,
+  recentItemFromDocumentConsultation,
+  recentItemFromTurnReference,
+  recentItemGlyph,
+  recentItemMetaLabel,
+} from "@/lib/project-recent-consultation";
+import {
+  openPointShortTitle,
+  travailAsideOpenPoints,
+} from "@/domains/preparation/project-activity-projection";
+import {
+  CYCLE_TYPE_LABELS,
+  isCycleTypeLabelKey,
+} from "@/domains/pilotage/cycle-type-labels";
 
 type Msg = {
   id: string;
@@ -101,14 +157,7 @@ type Knowledge = {
   openPoints: Array<{ id: string; statement: string; status: string; subjectId: string | null }>;
 };
 
-type Surface =
-  | "travail"
-  | "projet"
-  | "pilotage"
-  | "journal"
-  | "document"
-  | "git"
-  | "publication";
+type Surface = StudioSurface;
 type DocUiState = "READING" | "EDITING" | "SAVING" | "CONFLICT" | "FAILED" | "UNKNOWN";
 type DocView = "library" | "read" | "history" | "compare";
 type HistoricalSourceConfirmation = {
@@ -215,6 +264,7 @@ const SURFACES: Surface[] = [
   "journal",
   "document",
   "git",
+  "execution",
   "publication",
 ];
 
@@ -280,8 +330,59 @@ export default function ProjectPage() {
   const [loadEpoch, setLoadEpoch] = useState(0);
   /** Observable end of project load + surface URL sync (e2e / anti-race proof). */
   const [projectLoadState, setProjectLoadState] = useState<"loading" | "ready">("loading");
+  /** Fail-closed allowlists for recent-item exposure (not localStorage authority). */
+  const [recentAccessLists, setRecentAccessLists] = useState<{
+    ready: boolean;
+    repositoryIds: string[];
+    attemptIds: string[];
+  }>({ ready: false, repositoryIds: [], attemptIds: [] });
   const [surface, setSurface] = useState<Surface>(() => parseSurface(searchParams.get("surface")) ?? "travail");
+  const [executionInspecting, setExecutionInspecting] = useState(false);
+  const [executionInstruction, setExecutionInstruction] = useState(false);
+  const [executionFollowHero, setExecutionFollowHero] = useState<{ kicker: string; title: string; sub: string } | null>(null);
   const [draft, setDraft] = useState("");
+  /** Figma 12.09 — durable retirable D8 dossier ref (survives draft edits). */
+  const [dossierAttachment, setDossierAttachment] =
+    useState<DossierComposerAttachment | null>(null);
+  useEffect(() => {
+    const attemptId = dossierAttachment?.attemptId;
+    if (!attemptId) return;
+    const snapshot = dossierAttachment?.snapshotRef ?? "";
+    let cancelled = false;
+    const query = snapshot ? `?snapshot=${encodeURIComponent(snapshot)}` : "";
+    void fetch(
+      `/api/projects/${params.projectId}/realization/attempts/${encodeURIComponent(attemptId)}/continuity${query}`,
+    )
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body: {
+        status?: string;
+        interventionId?: string | null;
+        contractId?: string | null;
+        contractVersion?: number | null;
+        qualificationId?: string | null;
+        dossierVersion?: number | null;
+        snapshotRef?: string | null;
+      } | null) => {
+        if (cancelled || !body || body.status === "denied") return;
+        setDossierAttachment((current) => {
+          if (!current || current.attemptId !== attemptId) return current;
+          return {
+            ...current,
+            interventionId: body.interventionId ?? null,
+            contractId: body.contractId ?? current.contractId ?? null,
+            contractVersion: body.contractVersion ?? null,
+            qualificationId: current.qualificationId ?? body.qualificationId ?? null,
+            dossierVersion: body.dossierVersion ?? current.dossierVersion ?? null,
+            snapshotRef: current.snapshotRef || body.snapshotRef || null,
+            availability: body.status ?? null,
+          };
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [dossierAttachment?.attemptId, dossierAttachment?.snapshotRef, params.projectId]);
   const [busy, setBusy] = useState(false);
   const [pilotId, setPilotId] = useState<string | null>(null);
   const [turnProjections, setTurnProjections] = useState<TurnProjection[]>([]);
@@ -289,6 +390,57 @@ export default function ProjectPage() {
   const [forceStickToken, setForceStickToken] = useState(0);
   const [viewer, setViewer] = useState<TravailViewerResource | null>(null);
   const [viewerEnlarged, setViewerEnlarged] = useState(false);
+  /** D09/H02 — technical contract in Travail 50/50; D6 Oui/Non depuis Travail lorsque READY. */
+  const [contractViewer, setContractViewer] = useState<ContractViewerModel | null>(null);
+  const [executionContractId, setExecutionContractId] = useState<string | null>(null);
+  useEffect(() => {
+    if (searchParams.get("surface") !== "execution") return;
+    const contractId = searchParams.get("contract");
+    if (contractId) setExecutionContractId(contractId);
+  }, [searchParams]);
+  useEffect(() => {
+    setExecutionContractId(null);
+  }, [params.projectId]);
+  const [contractInstructionExpanded, setContractInstructionExpanded] = useState(false);
+  const [readyContracts, setReadyContracts] = useState<
+    Array<{ id: string; contractKey: string; version: number; title: string; status: string }>
+  >([]);
+  const [travailD6AttemptId, setTravailD6AttemptId] = useState<string | null>(null);
+  const [travailD6Origin, setTravailD6Origin] = useState<"fresh" | "resume" | null>(null);
+  const [travailD6Mode, setTravailD6Mode] = useState<string | null>(null);
+  const [travailD6Busy, setTravailD6Busy] = useState(false);
+  const [contractAttempts, setContractAttempts] = useState<DecisionAttempt[]>([]);
+  useEffect(() => {
+    if (!contractViewer) {
+      setContractAttempts([]);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const res = await fetch(`/api/projects/${params.projectId}/realization/attempts`);
+      if (!res.ok || cancelled) return;
+      const body = (await res.json()) as { attempts?: DecisionAttempt[] };
+      if (!cancelled) setContractAttempts(body.attempts ?? []);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [contractViewer, params.projectId]);
+  const [liveActivityEvents, setLiveActivityEvents] = useState<
+    Array<{
+      sequence: number;
+      nature: string;
+      status: string;
+      summary: string;
+      phase: string;
+      sourceRef?: string | null;
+      detail?: Record<string, unknown> | null;
+    }>
+  >([]);
+  const [liveActivityHeadline, setLiveActivityHeadline] = useState("");
+  /** Optimistic true so mic is usable; capability may demote to false. */
+  const [dictationEnabled, setDictationEnabled] = useState(true);
+  const [recentItems, setRecentItems] = useState<ProjectRecentItem[]>([]);
   const [noraActivity, setNoraActivity] = useState<"idle" | "preparing" | "error">("idle");
   const [status, setStatus] = useState("");
   const [pilotageStatus, setPilotageStatus] = useState("");
@@ -301,6 +453,12 @@ export default function ProjectPage() {
     documentsInProgress: { count: number; examples: Array<{ id: string; title: string }> };
     openPointsCount: number;
   } | null>(null);
+  const [activityFreshness, setActivityFreshness] = useState<ActivityFreshness>("loading");
+  const projectActivityRef = useRef<ActivitySnapshot>(null);
+  const [journalContinuity, setJournalContinuity] = useState<"loading" | "ready" | "unavailable">(
+    "loading",
+  );
+  const journalReqRef = useRef(0);
   const [inspect, setInspect] = useState<Doc | null>(null);
   const [docUi, setDocUi] = useState<DocUiState>("READING");
   const [reviseDraft, setReviseDraft] = useState("");
@@ -324,21 +482,30 @@ export default function ProjectPage() {
   const [compareError, setCompareError] = useState<string | null>(null);
   const [originOpen, setOriginOpen] = useState(false);
   const [documentFocus, setDocumentFocus] = useState<DocumentFocus | null>(null);
-  /** R3 — proposal prepared under Documents focus, awaiting explicit conserve. */
-  const [pendingDocumentProposal, setPendingDocumentProposal] = useState(false);
+  /**
+   * Single coherent pending-candidate view (identity + markdown + revision hint).
+   * Never activate a Candidate badge without this object's contentMarkdown.
+   */
+  const [pendingProposal, setPendingProposal] = useState<{
+    candidateId: string;
+    contentSha256: string;
+    documentId: string;
+    title: string;
+    contentMarkdown: string;
+    sourceRevisionId?: string | null;
+    revisionNumberHint?: number | null;
+  } | null>(null);
   const [readingProvenanceJson, setReadingProvenanceJson] = useState<string | null>(null);
-  const [proposalCandidateMarkdown, setProposalCandidateMarkdown] = useState<string | null>(
-    null,
-  );
-  const [proposalCandidateRevisionHint, setProposalCandidateRevisionHint] = useState<
-    number | null
-  >(null);
   const [unresolvedPending, setUnresolvedPending] = useState<ThreadPendingTurn | null>(null);
   const draftVersionRef = useRef(0);
   const pilotIdRef = useRef<string | null>(null);
   const preparationIdRef = useRef<string | null>(null);
   const projectIdRef = useRef(params.projectId);
+  projectIdRef.current = params.projectId;
+  const projectionReadGenRef = useRef(0);
   const messageTurnKeyRef = useRef<{ content: string; key: string } | null>(null);
+  /** L1.5 — invalidate in-flight activity polls when a new send starts or ends. */
+  const activityPollEpochRef = useRef(0);
   const reviseCorrelationRef = useRef<string | null>(null);
   const reviseBaseIdRef = useRef<string | null>(null);
   const documentsRef = useRef<Doc[]>([]);
@@ -353,7 +520,15 @@ export default function ProjectPage() {
   const pendingDocumentOpenIdRef = useRef<string | null>(null);
   /** C1 — ignore stale async viewer responses after A→B / close / project change. */
   const viewerRequestSeqRef = useRef(0);
+  /** Increments at each send. A late response must not restore an older document focus. */
+  const documentTurnGenRef = useRef(0);
+  const lastAppliedTurnGenRef = useRef(0);
+  const viewerRef = useRef<TravailViewerResource | null>(null);
   const viewerOpenRef = useRef(false);
+  function commitViewer(next: TravailViewerResource | null) {
+    viewerRef.current = next;
+    setViewer(next);
+  }
   /** Invalidates in-flight Journal→Travail deep-links when the user navigates away. */
   const surfaceNavGenRef = useRef(0);
   const docViewRef = useRef<DocView>("library");
@@ -394,16 +569,122 @@ export default function ProjectPage() {
   }, [pilotId]);
 
   useEffect(() => {
+    if (!pilotId) {
+      setRecentItems([]);
+      return;
+    }
+    const stored = readProjectRecentItems(pilotId, params.projectId);
+    const docIds = new Set(documents.map((d) => d.document.id));
+    setRecentItems(
+      filterProjectRecentItemsForExposure(stored, {
+        loadReady: projectLoadState === "ready",
+        documentIds: docIds,
+        repositoryIds: new Set(recentAccessLists.repositoryIds),
+        attemptIds: new Set(recentAccessLists.attemptIds),
+        accessListsReady: recentAccessLists.ready,
+      }),
+    );
+  }, [
+    pilotId,
+    params.projectId,
+    documents,
+    projectLoadState,
+    recentAccessLists,
+  ]);
+
+  useEffect(() => {
+    if (projectLoadState !== "ready" || !params.projectId) {
+      setRecentAccessLists({ ready: false, repositoryIds: [], attemptIds: [] });
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      try {
+        const [linksRes, attemptsRes] = await Promise.all([
+          fetch(`/api/projects/${params.projectId}/git/links`),
+          fetch(`/api/projects/${params.projectId}/realization/attempts`),
+        ]);
+        const repoIds: string[] = [];
+        const attemptIds: string[] = [];
+        if (linksRes.ok) {
+          const lj = (await linksRes.json()) as {
+            links?: Array<{ repositoryId?: string }>;
+          };
+          for (const link of lj.links ?? []) {
+            const id = link.repositoryId?.trim();
+            if (id) repoIds.push(id);
+          }
+        }
+        if (attemptsRes.ok) {
+          const aj = (await attemptsRes.json()) as {
+            attempts?: Array<{ attemptId?: string }>;
+          };
+          for (const a of aj.attempts ?? []) {
+            const id = a.attemptId?.trim();
+            if (id) attemptIds.push(id);
+          }
+        }
+        if (!cancelled) {
+          // Lists ready even if empty — empty means no authorized exposure, not "allow all".
+          setRecentAccessLists({
+            ready: true,
+            repositoryIds: repoIds,
+            attemptIds,
+          });
+        }
+      } catch {
+        if (!cancelled) {
+          setRecentAccessLists({ ready: false, repositoryIds: [], attemptIds: [] });
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [projectLoadState, params.projectId]);
+
+  useEffect(() => {
+    if (surface !== "travail") return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch(
+          `/api/projects/${params.projectId}/dictation/capability`,
+        );
+        if (!res.ok) return;
+        const data = (await res.json()) as { ok?: boolean; enabled?: boolean };
+        if (!cancelled && data.ok) {
+          setDictationEnabled(data.enabled === true);
+        }
+      } catch {
+        /* capability probe is best-effort */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [params.projectId, surface]);
+
+  useEffect(() => {
     preparationIdRef.current = preparationId;
   }, [preparationId]);
 
   useEffect(() => {
-    if (surface !== "journal") return;
-    let cancelled = false;
-    void (async () => {
-      const res = await fetch(`/api/projects/${params.projectId}/journal`);
-      if (!res.ok || cancelled) return;
-      const body = (await res.json()) as {
+    if (surface !== "travail") return;
+    void refreshReadyContracts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refresh on surface entry
+  }, [surface, params.projectId]);
+
+  async function refreshJournalContinuity(projectId: string) {
+    const gen = ++journalReqRef.current;
+    try {
+    const res = await fetch(`/api/projects/${projectId}/journal`);
+    if (gen !== journalReqRef.current || projectIdRef.current !== projectId) return;
+    if (!res.ok) {
+      setJournalContinuity("unavailable");
+      return;
+    }
+    const body = (await res.json()) as {
         knowledge?: Knowledge;
         decisions?: Array<{
           id: string;
@@ -426,9 +707,11 @@ export default function ProjectPage() {
         sourceLinks?: JournalSourceLink[];
         contradictions?: JournalContradiction[];
       };
-      if (cancelled) return;
-      if (body.knowledge) setKnowledge(body.knowledge);
-      setJournalDecisions(
+    if (gen !== journalReqRef.current || projectIdRef.current !== projectId) return;
+    if (journalMayReplaceProjectKnowledge() && body.knowledge) {
+      setKnowledge(body.knowledge);
+    }
+    setJournalDecisions(
         (body.decisions ?? []).map((d) => ({
           id: d.id,
           kind: d.kind,
@@ -453,24 +736,37 @@ export default function ProjectPage() {
           sourcedMotivationExcerpt: d.sourcedMotivationExcerpt ?? null,
         })),
       );
-      setJournalRestrictions(body.restrictions ?? []);
-      setJournalSources(body.sourceLinks ?? []);
-      setJournalContradictions(body.contradictions ?? []);
-    })();
-    return () => {
-      cancelled = true;
-    };
-    // Refresh when entering Journal surface / project — not on every knowledge identity change
-    // (that cancelled in-flight loads and dropped sourceLinks intermittently).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [surface, params.projectId]);
+    setJournalRestrictions(body.restrictions ?? []);
+    setJournalSources(body.sourceLinks ?? []);
+    setJournalContradictions(body.contradictions ?? []);
+    setJournalContinuity("ready");
+    } catch {
+      if (gen !== journalReqRef.current || projectIdRef.current !== projectId) return;
+      setJournalContinuity("unavailable");
+    }
+  }
+
+  async function revalidateOwnedProjections(projectId?: string) {
+    const id = projectId ?? projectIdRef.current;
+    await refreshDurablePilotage({ projectId: id });
+    await refreshJournalContinuity(id);
+  }
+
+  useEffect(() => {
+    setJournalDecisions([]);
+    setJournalRestrictions([]);
+    setJournalSources([]);
+    setJournalContradictions([]);
+    setJournalContinuity("loading");
+    void refreshJournalContinuity(params.projectId);
+  }, [params.projectId]);
 
   useEffect(() => {
     projectIdRef.current = params.projectId;
     // Invalidate in-flight viewer fetches when project changes.
     viewerRequestSeqRef.current += 1;
     viewerOpenRef.current = false;
-    setViewer(null);
+    commitViewer(null);
     setViewerEnlarged(false);
   }, [params.projectId]);
 
@@ -493,8 +789,10 @@ export default function ProjectPage() {
   function closeViewer() {
     viewerRequestSeqRef.current += 1;
     viewerOpenRef.current = false;
-    setViewer(null);
+    commitViewer(null);
     setViewerEnlarged(false);
+    setContractViewer(null);
+    setContractInstructionExpanded(false);
   }
 
   function applyViewerIfCurrent(
@@ -505,7 +803,7 @@ export default function ProjectPage() {
     if (seq !== viewerRequestSeqRef.current) return;
     if (!viewerOpenRef.current) return;
     if (projectIdRef.current !== projectIdAtStart) return;
-    setViewer(next);
+    commitViewer(next);
     setViewerEnlarged(false);
   }
 
@@ -540,7 +838,10 @@ export default function ProjectPage() {
     versionSource: "exact" | "current";
     seq: number;
     projectIdAtStart: string;
+    revisionNumber?: number | null;
+    knownHeadRevisionId?: string | null;
   }) {
+    // Consultation is recorded only after a successful D4 read (available content).
     const prepId = preparationIdRef.current;
     if (!prepId) {
       applyViewerIfCurrent(
@@ -690,15 +991,20 @@ export default function ProjectPage() {
         j.status === "AVAILABLE" && typeof rev?.contentMarkdown === "string"
           ? rev.contentMarkdown
           : null;
+      const resolvedRevisionId = rev?.id ?? targetRevisionId;
+      const resolvedRevisionNumber = rev?.revisionNumber ?? null;
       applyViewerIfCurrent(
         input.seq,
         {
           kind: "document",
           documentId: input.documentId,
           title: j.document?.title ?? title,
-          revisionId: rev?.id ?? targetRevisionId,
-          revisionNumber: rev?.revisionNumber ?? null,
+          revisionId: resolvedRevisionId,
+          revisionNumber: resolvedRevisionNumber,
           versionSource: input.versionSource,
+          knownHeadRevisionId:
+            input.knownHeadRevisionId ??
+            (input.versionSource === "current" ? resolvedRevisionId : null),
           markdown,
           available: Boolean(markdown),
           unavailableReason: markdown
@@ -707,6 +1013,20 @@ export default function ProjectPage() {
         },
         input.projectIdAtStart,
       );
+      if (markdown) {
+        notePilotConsultation(
+          recentItemFromDocumentConsultation(
+            input.documentId,
+            j.document?.title ?? title,
+            resolvedRevisionNumber != null
+              ? `v${resolvedRevisionNumber}`
+              : resolvedRevisionId
+                ? `rev:${resolvedRevisionId.slice(0, 8)}`
+                : null,
+            resolvedRevisionId,
+          ),
+        );
+      }
     } catch {
       applyViewerIfCurrent(
         input.seq,
@@ -732,7 +1052,7 @@ export default function ProjectPage() {
     const seq = ++viewerRequestSeqRef.current;
     viewerOpenRef.current = true;
     // Placeholder while rights + current revision are revalidated.
-    setViewer({
+    commitViewer({
       kind: "document",
       documentId: doc.document.id,
       title: doc.document.title,
@@ -754,11 +1074,273 @@ export default function ProjectPage() {
     });
   }
 
+  function cycleTypeDisplay(raw: string | null | undefined): string {
+    if (!raw) return "";
+    if (isCycleTypeLabelKey(raw)) return CYCLE_TYPE_LABELS[raw];
+    return raw.replace(/_/g, " ").toLowerCase();
+  }
+
+  /** MP-08 — Pilote consultation only (not Nora self-read). */
+  function notePilotConsultation(
+    item: Omit<ProjectRecentItem, "consultedAtMs"> & { consultedAtMs?: number },
+  ) {
+    if (!pilotId) return;
+    setRecentItems(
+      recordProjectRecentItem({
+        pilotId,
+        projectId: params.projectId,
+        item,
+      }),
+    );
+  }
+
+  async function refreshReadyContracts() {
+    try {
+      const res = await fetch(`/api/projects/${params.projectId}/realization/contracts`);
+      const j = (await res.json().catch(() => ({}))) as {
+        contracts?: Array<{
+          id: string;
+          contractKey: string;
+          version: number;
+          status: string;
+          body?: { title?: string };
+        }>;
+      };
+      setReadyContracts(
+        (j.contracts ?? [])
+          .filter((c) => c.status === "READY")
+          .map((c) => ({
+            id: c.id,
+            contractKey: c.contractKey,
+            version: c.version,
+            title: c.body?.title ?? c.contractKey,
+            status: c.status,
+          })),
+      );
+    } catch {
+      /* non-blocking */
+    }
+  }
+
+  async function openContractViewer(contractId: string) {
+    try {
+      const res = await fetch(`/api/projects/${params.projectId}/realization/contracts`);
+      const j = (await res.json().catch(() => ({}))) as {
+        contracts?: Array<{
+          id: string;
+          contractKey: string;
+          version: number;
+          fingerprint: string;
+          status: string;
+          qualificationRef?: string;
+          body: ContractViewerModel["engagements"] extends infer _E
+            ? {
+                title: string;
+                engagements: ContractViewerModel["engagements"];
+                volets: ContractViewerModel["volets"];
+                instructionText: string;
+                risks: string[];
+                exclusions: string[];
+                acceptance?: ContractViewerModel["acceptance"];
+                executor?: ContractViewerModel["executor"];
+                stopConditions?: string[];
+                reversibilityLimits?: string[];
+                gitScope?: ContractViewerModel["gitScope"];
+              }
+            : never;
+          readiness?: { blockedReasons?: string[] } | null;
+          supersedesContractId?: string | null;
+        }>;
+      };
+      const siblings = j.contracts ?? [];
+      const row = siblings.find((c) => c.id === contractId);
+      if (!row) {
+        setStatus("Contrat introuvable pour la visionneuse Travail");
+        return;
+      }
+      commitViewer(null);
+      setViewerEnlarged(false);
+      setContractInstructionExpanded(false);
+      setReadyContracts(
+        (j.contracts ?? [])
+          .filter((c) => c.status === "READY")
+          .map((c) => ({
+            id: c.id,
+            contractKey: c.contractKey,
+            version: c.version,
+            title: c.body?.title ?? c.contractKey,
+            status: c.status,
+          })),
+      );
+      setContractViewer({
+        contractId: row.id,
+        contractKey: row.contractKey,
+        version: row.version,
+        fingerprint: row.fingerprint,
+        status: row.status,
+        historical:
+          row.version <
+          Math.max(
+            ...siblings
+              .filter((item) => item.contractKey === row.contractKey)
+              .map((item) => item.version),
+          ),
+        qualificationRef: row.qualificationRef,
+        title: row.body.title,
+        engagements: row.body.engagements,
+        volets: row.body.volets,
+        instructionText: row.body.instructionText,
+        risks: row.body.risks ?? [],
+        exclusions: row.body.exclusions ?? [],
+        acceptance: row.body.acceptance,
+        executor: row.body.executor,
+        stopConditions: row.body.stopConditions,
+        reversibilityLimits: row.body.reversibilityLimits,
+        gitScope: row.body.gitScope,
+        blockedReasons: row.readiness?.blockedReasons,
+        supersedesContractId: row.supersedesContractId,
+      });
+    } catch {
+      setStatus("Impossible d'ouvrir le contrat dans Travail");
+    }
+  }
+
+  async function prepareTravailD6() {
+    if (!contractViewer || contractViewer.status !== "READY" || contractViewer.historical) return;
+    if (contractLaunchBlocked(contractViewer)) return;
+    setTravailD6Busy(true);
+    setStatus("");
+    try {
+      const correlationKey = `ml5-travail-${contractViewer.contractId}-${Date.now()}`;
+      const res = await fetch(
+        `/api/projects/${params.projectId}/realization/attempts/prepare`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contractId: contractViewer.contractId,
+            correlationKey,
+            workspaceKey: "default",
+            inspectedQualificationRef: contractViewer.qualificationRef,
+          }),
+        },
+      );
+      const j = (await res.json().catch(() => ({}))) as {
+        attemptId?: string;
+        error?: string;
+        message?: string;
+        plan?: { effectProviderMode?: string | null };
+      };
+      if (!res.ok || !j.attemptId) {
+        setStatus(pilotRealizationMessage(j.message ?? j.error));
+        return;
+      }
+      setTravailD6AttemptId(j.attemptId);
+      setTravailD6Origin("fresh");
+      setTravailD6Mode(j.plan?.effectProviderMode ?? null);
+    } finally {
+      setTravailD6Busy(false);
+    }
+  }
+
+  async function confirmTravailD6Yes() {
+    if (!travailD6AttemptId || !contractViewer) return;
+    setTravailD6Busy(true);
+    try {
+      const auth = await fetch(
+        `/api/projects/${params.projectId}/realization/attempts/${travailD6AttemptId}/authorize`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            statement: "Je mandate l'exécution Cursor du contrat inspecté (Travail)",
+            inspectedFingerprint: contractViewer.fingerprint,
+            inspectedQualificationRef: contractViewer.qualificationRef,
+            confirmed: true,
+          }),
+        },
+      );
+      const aj = (await auth.json().catch(() => ({}))) as {
+        error?: string;
+        message?: string;
+        decisionId?: string;
+        status?: string;
+        dispatch?: { status?: string; message?: string; error?: string };
+      };
+      if (!auth.ok) {
+        setStatus(pilotRealizationMessage(aj.message ?? aj.error));
+        setTravailD6AttemptId(null);
+        setTravailD6Origin(null);
+        setTravailD6Mode(null);
+        return;
+      }
+      setStatus(
+        authorizationOutcome({
+          dispatchStatus: aj.dispatch?.status ?? null,
+          attemptStatus: aj.status,
+          mode: travailD6Mode,
+        }),
+      );
+      const openedAttemptId = travailD6AttemptId;
+      setTravailD6AttemptId(null);
+      setTravailD6Origin(null);
+      setTravailD6Mode(null);
+      openRealizationFollowup(openedAttemptId);
+    } finally {
+      setTravailD6Busy(false);
+    }
+  }
+
+  async function confirmTravailD6No() {
+    if (!travailD6AttemptId || !contractViewer) {
+      setTravailD6AttemptId(null);
+      return;
+    }
+    setTravailD6Busy(true);
+    try {
+      const auth = await fetch(
+        `/api/projects/${params.projectId}/realization/attempts/${travailD6AttemptId}/authorize`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            statement: "Refus explicite D6 depuis Travail — pas d'exécution Cursor",
+            inspectedFingerprint: contractViewer.fingerprint,
+            inspectedQualificationRef: contractViewer.qualificationRef,
+            confirmed: false,
+          }),
+        },
+      );
+      const aj = (await auth.json().catch(() => ({}))) as {
+        error?: string;
+        message?: string;
+        decisionId?: string;
+        status?: string;
+      };
+      setStatus(
+        auth.ok
+          ? authorizationOutcome({ refused: true })
+          : pilotRealizationMessage(aj.message ?? aj.error),
+      );
+      setTravailD6AttemptId(null);
+      setTravailD6Origin(null);
+      setTravailD6Mode(null);
+    } finally {
+      setTravailD6Busy(false);
+    }
+  }
+
   /** C1/Final A — exact revision or live current via D4; D9 Git via existing APIs. */
   async function openTravailReference(ref: TurnReference) {
     const projectIdAtStart = params.projectId;
     const seq = ++viewerRequestSeqRef.current;
     viewerOpenRef.current = true;
+
+    if (ref.kind === "contract" && ref.resourceId) {
+      viewerOpenRef.current = false;
+      await openContractViewer(ref.resourceId);
+      return;
+    }
 
     if (ref.kind === "document" && ref.resourceId) {
       const match = documents.find((d) => d.document.id === ref.resourceId);
@@ -802,8 +1384,14 @@ export default function ProjectPage() {
         const res = await fetch(`/api/projects/${params.projectId}/git/file?${q.toString()}`);
         const j = (await res.json().catch(() => ({}))) as {
           content?: string;
+          contentKind?: string;
           provenance?: { commitSha?: string | null; permalink?: string | null };
-          preview?: { available?: boolean; message?: string; title?: string };
+          preview?: {
+            available?: boolean;
+            message?: string;
+            title?: string;
+            renderer?: string;
+          };
           openUrl?: { href?: string | null };
           error?: string;
           errorCategory?: string;
@@ -849,6 +1437,11 @@ export default function ProjectPage() {
           );
         } else {
           const content = typeof j.content === "string" ? j.content : null;
+          const isPdf =
+            j.contentKind === "pdf" ||
+            j.preview?.renderer === "pdf" ||
+            /\.pdf$/i.test(ref.path);
+          const commitSha = prov?.commitSha ?? ref.commit ?? null;
           applyViewerIfCurrent(
             seq,
             {
@@ -856,8 +1449,11 @@ export default function ProjectPage() {
               title: ref.label,
               path: ref.path,
               ref: ref.ref,
-              commit: prov?.commitSha ?? ref.commit ?? null,
+              commit: commitSha,
               content,
+              contentKind: isPdf ? "pdf" : j.contentKind === "markdown" ? "markdown" : "text",
+              initialPage:
+                typeof ref.page === "number" && ref.page > 0 ? ref.page : null,
               available: Boolean(content),
               unavailableReason: content
                 ? undefined
@@ -866,6 +1462,13 @@ export default function ProjectPage() {
             },
             projectIdAtStart,
           );
+          if (content) {
+            const recentGit = recentItemFromTurnReference({
+              ...ref,
+              commit: commitSha ?? undefined,
+            });
+            if (recentGit) notePilotConsultation(recentGit);
+          }
         }
       } catch {
         applyViewerIfCurrent(
@@ -886,24 +1489,49 @@ export default function ProjectPage() {
       }
       return;
     }
+    // UAT-18 — external / web references are not Git sources.
+    const looksWeb =
+      ref.kind === "external" ||
+      (typeof ref.href === "string" && /^https?:\/\//i.test(ref.href));
     applyViewerIfCurrent(
       seq,
-      {
-        kind: "git",
-        title: ref.label,
-        content: null,
-        available: false,
-        unavailableReason: "Référence externe — ouvrir le lien si disponible.",
-        href: ref.href ?? null,
-      },
+      looksWeb
+        ? {
+            kind: "web",
+            title: ref.label || "Source web",
+            href: ref.href ?? null,
+            content: null,
+            available: false,
+            consulted: false,
+            unavailableReason:
+              "Source web — page non ouverte dans Studio. Utilisez le lien pour consulter la référence publique.",
+          }
+        : {
+            kind: "git",
+            title: ref.label,
+            content: null,
+            available: false,
+            unavailableReason: "Référence externe — ouvrir le lien si disponible.",
+            href: ref.href ?? null,
+          },
       projectIdAtStart,
     );
   }
 
-  function buildSurfaceUrl(next: Surface, documentId?: string | null) {
+  function buildSurfaceUrl(
+    next: Surface,
+    documentId?: string | null,
+    attemptId?: string | null,
+  ) {
     const q = new URLSearchParams();
     q.set("surface", next);
     if (next === "document" && documentId) q.set("documentId", documentId);
+    if (
+      (next === "execution" || next === "publication") &&
+      attemptId
+    ) {
+      q.set("attempt", attemptId);
+    }
     return `/projects/${params.projectId}?${q.toString()}`;
   }
 
@@ -912,10 +1540,27 @@ export default function ProjectPage() {
     next: Surface,
     documentId?: string | null,
     mode: "push" | "replace" = "push",
+    attemptId?: string | null,
   ) {
-    const href = buildSurfaceUrl(next, documentId);
+    const href = buildSurfaceUrl(next, documentId, attemptId);
     if (mode === "replace") router.replace(href, { scroll: false });
     else router.push(href, { scroll: false });
+  }
+
+  function openRealizationFocus(
+    next: "execution" | "publication",
+    attemptId?: string | null,
+    focus?: "result" | "bilan" | "proof" | null,
+  ) {
+    surfaceNavGenRef.current += 1;
+    pendingSurfaceRef.current = next;
+    noteProjectSurfaceNavIntent(params.projectId, next as StudioSurface);
+    setSurface(next);
+    const href = buildSurfaceUrl(next, null, attemptId ?? null);
+    const url = new URL(href, "http://127.0.0.1");
+    if (focus && attemptId) url.searchParams.set("focus", focus);
+    const nextHref = `${url.pathname}${url.search}`;
+    router.push(nextHref, { scroll: false });
   }
 
   function resetDocumentBibliothequeState() {
@@ -938,9 +1583,19 @@ export default function ProjectPage() {
     setDocHistoryLoading(false);
   }
 
+  function openRealizationFollowup(attemptId: string) {
+    surfaceNavGenRef.current += 1;
+    pendingSurfaceRef.current = "execution";
+    noteProjectSurfaceNavIntent(params.projectId, "execution");
+    setSurface("execution");
+    const href = buildSurfaceUrl("execution", null, attemptId);
+    const url = new URL(href, "http://127.0.0.1");
+    url.searchParams.set("suivi", "1");
+    router.push(`${url.pathname}${url.search}`, { scroll: false });
+  }
+
   function selectSurface(next: Surface) {
     surfaceNavGenRef.current += 1;
-    const navGen = surfaceNavGenRef.current;
     const projectIdAtNav = params.projectId;
     pendingSurfaceRef.current = next;
     noteProjectSurfaceNavIntent(params.projectId, next as StudioSurface);
@@ -963,9 +1618,12 @@ export default function ProjectPage() {
     }
     // E07 — revalidate durable pilotage on surface change (GET only, no métier mutation).
     // Stale-response guard lives inside refreshDurablePilotage (before setState).
-    void refreshDurablePilotage({ generation: navGen, projectId: projectIdAtNav }).catch(() => {
+    void refreshDurablePilotage({ projectId: projectIdAtNav }).catch(() => {
       /* best-effort — navigation must stay non-blocking */
     });
+    if (next === "journal") {
+      void refreshJournalContinuity(projectIdAtNav);
+    }
   }
 
   function headRevisionFromRows(rows: RevisionRow[]): RevisionRow | null {
@@ -1135,15 +1793,24 @@ export default function ProjectPage() {
   }) {
     const prepId = preparationIdRef.current;
     if (!prepId) return;
+    const projectIdAtStart = params.projectId;
+    const selectionSeq = ++viewerRequestSeqRef.current;
+    const viewerOpenAtStart = viewerOpenRef.current;
     const head = await resolveObservedHead(prepId, input.doc.document.id);
+    const selectionStillCurrent = documentSelectionResolveIsCurrent({
+      projectIdAtStart,
+      projectIdNow: projectIdRef.current,
+      requestSeqAtStart: selectionSeq,
+      requestSeqNow: viewerRequestSeqRef.current,
+      viewerClosedDuringResolve: viewerOpenAtStart && !viewerOpenRef.current,
+    });
+    if (!selectionStillCurrent) return;
     if (!head) {
       setStatusHint("Aucune révision courante AVAILABLE — reprise Nora impossible.");
       return;
     }
     const historical = input.sourceRevisionId !== head.id;
-    setPendingDocumentProposal(false);
-    setProposalCandidateMarkdown(null);
-    setProposalCandidateRevisionHint(null);
+    setPendingProposal(null);
     applyDocumentFocus({
       documentId: input.doc.document.id,
       sourceRevisionId: input.sourceRevisionId,
@@ -1159,11 +1826,10 @@ export default function ProjectPage() {
       pendingCandidateId: undefined,
       pendingCandidateContentSha256: undefined,
     });
-    const projectIdAtStart = params.projectId;
-    const seq = ++viewerRequestSeqRef.current;
+    const seq = selectionSeq;
     viewerOpenRef.current = true;
     selectSurface("travail");
-    setViewer({
+    commitViewer({
       kind: "document",
       documentId: input.doc.document.id,
       title: input.doc.document.title,
@@ -1185,6 +1851,7 @@ export default function ProjectPage() {
       titleHint: input.doc.document.title,
       revisionId: historical ? input.sourceRevisionId : null,
       versionSource: historical ? "exact" : "current",
+      knownHeadRevisionId: head.id,
       seq,
       projectIdAtStart,
     });
@@ -1297,62 +1964,80 @@ export default function ProjectPage() {
     }
   }
 
-  async function refreshDurablePilotage(opts?: { generation?: number; projectId?: string }) {
-    const request = {
-      generation: opts?.generation ?? surfaceNavGenRef.current,
-      projectId: opts?.projectId ?? params.projectId,
-    };
+  async function refreshDurablePilotage(opts?: { projectId?: string }) {
+    const projectId = opts?.projectId ?? projectIdRef.current;
+    const opened = openProjectionRead({
+      currentGeneration: projectionReadGenRef.current,
+      projectId,
+    });
+    projectionReadGenRef.current = opened.generation;
     const stillApplicable = () =>
-      shouldApplyDurableRefresh({
-        request,
-        currentGeneration: surfaceNavGenRef.current,
-        currentProjectId: params.projectId,
+      projectionReadApplies({
+        request: opened.request,
+        latestGeneration: projectionReadGenRef.current,
+        currentProjectId: projectIdRef.current,
       });
-
-    // Prefer full project GET so surfaces (Projet / Trajectoire / CKI) share one durable snapshot.
-    const projRes = await fetch(`/api/projects/${request.projectId}`);
-    // Guard BEFORE any React mutation — out-of-order GETs must not clobber newer state.
-    if (!stillApplicable()) return;
-
-    if (projRes.ok) {
-      const pj = (await projRes.json()) as {
-        pilotage?: PilotageProjection | null;
-        messages?: Msg[];
-      };
+    const markUnread = () => {
       if (!stillApplicable()) return;
-      if (pj.pilotage) {
-        setPilotageProjection(pj.pilotage);
-      }
-      if (Array.isArray(pj.messages)) {
-        setMessages(pj.messages);
-      }
-      const cycle = pj.pilotage?.cycle;
-      if (cycle?.status === "ACTIVE") {
-        setPilotageStatus((prev) =>
-          prev.includes("OPEN_CYCLE") || prev.includes("ACTIVE")
-            ? prev
-            : `cycle ${cycle.cycleType} ACTIVE (relecture durable)`,
-        );
-      }
-      return;
-    }
+      setActivityFreshness(
+        activityAfterProjectRead({
+          previous: projectActivityRef.current,
+          incoming: undefined,
+          httpOk: false,
+          snapshotPresent: false,
+        }).freshness,
+      );
+    };
 
-    // Fallback: dedicated pilotage route (same applicability gate)
-    const only = await fetch(`/api/projects/${request.projectId}/pilotage`);
-    if (!stillApplicable()) return;
-    if (only.ok) {
+    try {
+      const projRes = await fetch(`/api/projects/${projectId}`);
+      if (!stillApplicable()) return;
+      if (projRes.ok) {
+        const pj = (await projRes.json()) as {
+          pilotage?: PilotageProjection | null;
+          messages?: Msg[];
+          documents?: Doc[];
+          knowledge?: Knowledge | null;
+          activity?: ActivitySnapshot | null;
+        };
+        if (!stillApplicable()) return;
+        if (pj.pilotage) setPilotageProjection(pj.pilotage);
+        if (Array.isArray(pj.messages)) setMessages(pj.messages);
+        if (Array.isArray(pj.documents)) setDocuments(pj.documents);
+        if (pj.knowledge !== undefined) setKnowledge(pj.knowledge ?? null);
+        const hasActivity =
+          Object.prototype.hasOwnProperty.call(pj, "activity") && pj.activity != null;
+        const applied = activityAfterProjectRead({
+          previous: projectActivityRef.current,
+          incoming: hasActivity ? pj.activity : undefined,
+          httpOk: true,
+          snapshotPresent: hasActivity,
+        });
+        if (hasActivity) {
+          projectActivityRef.current = applied.activity;
+          setProjectActivity(applied.activity);
+        }
+        setActivityFreshness(applied.freshness);
+        const cycle = pj.pilotage?.cycle;
+        if (cycle?.status === "ACTIVE") {
+          setPilotageStatus((prev) =>
+            prev.includes("OPEN_CYCLE") || prev.includes("ACTIVE")
+              ? prev
+              : `cycle ${cycle.cycleType} ACTIVE (relecture durable)`,
+          );
+        }
+        return;
+      }
+      markUnread();
+      const only = await fetch(`/api/projects/${projectId}/pilotage`);
+      if (!stillApplicable()) return;
+      if (!only.ok) return;
       const pj = await only.json();
       if (!stillApplicable()) return;
       const pilotage = (pj.pilotage ?? pj) as PilotageProjection;
       setPilotageProjection(pilotage);
-      const cycle = pilotage?.cycle;
-      if (cycle?.status === "ACTIVE") {
-        setPilotageStatus((prev) =>
-          prev.includes("OPEN_CYCLE") || prev.includes("ACTIVE")
-            ? prev
-            : `cycle ${cycle.cycleType} ACTIVE (relecture durable)`,
-        );
-      }
+    } catch {
+      markUnread();
     }
   }
 
@@ -1434,14 +2119,36 @@ export default function ProjectPage() {
   }
 
   async function refreshProjectThreadSnapshot(): Promise<Msg[]> {
-    const proj = await fetch(`/api/projects/${params.projectId}`);
-    if (!proj.ok) return [];
-    const pj = await proj.json();
-    setDocuments(pj.documents ?? []);
-    setKnowledge(pj.knowledge ?? null);
-    const msgs = Array.isArray(pj.messages) ? (pj.messages as Msg[]) : [];
-    if (msgs.length) setMessages(msgs);
-    return msgs;
+    const projectId = projectIdRef.current;
+    const opened = openProjectionRead({
+      currentGeneration: projectionReadGenRef.current,
+      projectId,
+    });
+    projectionReadGenRef.current = opened.generation;
+    const still = () =>
+      projectionReadApplies({
+        request: opened.request,
+        latestGeneration: projectionReadGenRef.current,
+        currentProjectId: projectIdRef.current,
+      });
+    try {
+      const proj = await fetch(`/api/projects/${projectId}`);
+      if (!still() || !proj.ok) return [];
+      const pj = await proj.json();
+      if (!still()) return [];
+      setDocuments(pj.documents ?? []);
+      setKnowledge(pj.knowledge ?? null);
+      if (pj.activity) {
+        projectActivityRef.current = pj.activity;
+        setProjectActivity(pj.activity);
+        setActivityFreshness("ready");
+      }
+      const msgs = Array.isArray(pj.messages) ? (pj.messages as Msg[]) : [];
+      if (msgs.length) setMessages(msgs);
+      return msgs;
+    } catch {
+      return [];
+    }
   }
 
   async function tryClearOrphanPendingFromThread(
@@ -1459,7 +2166,7 @@ export default function ProjectPage() {
       pending,
       noraMode: "thread-orphan-recovery",
     });
-    await refreshDurablePilotage();
+    await revalidateOwnedProjections();
     return true;
   }
 
@@ -1501,7 +2208,7 @@ export default function ProjectPage() {
           setChoiceFrozen(true);
           setNoraActivity("error");
         }
-        await refreshDurablePilotage();
+        await revalidateOwnedProjections();
         return;
       }
 
@@ -1531,7 +2238,7 @@ export default function ProjectPage() {
           noraMode: body.noraMode,
         });
         await refreshProjectThreadSnapshot();
-        await refreshDurablePilotage();
+        await revalidateOwnedProjections();
         if (cleared || status.toUpperCase() === "RUNNING" || status.toUpperCase() === "ACCEPTED") {
           if (status.toUpperCase() === "RUNNING" || status.toUpperCase() === "ACCEPTED") {
             setNoraActivity("preparing");
@@ -1574,7 +2281,7 @@ export default function ProjectPage() {
           noraMode: String(j.noraMode ?? ""),
         });
         await refreshProjectThreadSnapshot();
-        await refreshDurablePilotage();
+        await revalidateOwnedProjections();
       } else {
         const cat = String(j.errorCategory ?? "");
         if (retry.status === 409 && cat.toUpperCase() === "TURN_IN_PROGRESS") {
@@ -1601,6 +2308,9 @@ export default function ProjectPage() {
   useEffect(() => {
     let cancelled = false;
     setProjectLoadState("loading");
+    projectActivityRef.current = null;
+    setProjectActivity(null);
+    setActivityFreshness("loading");
     setUnavailableKind(null);
     setProjectName(null);
     setStatusHint("Chargement…");
@@ -1614,6 +2324,7 @@ export default function ProjectPage() {
     });
 
     async function load() {
+      try {
       const res = await fetch(`/api/projects/${params.projectId}`);
       if (cancelled) return;
       if (res.status === 401) {
@@ -1636,6 +2347,7 @@ export default function ProjectPage() {
       }
       if (res.status === 404) {
         setUnavailableKind("not_found");
+        setActivityFreshness("unavailable");
         setStatusHint("");
         setProjectSpaceInfo({
           projectId: params.projectId,
@@ -1649,6 +2361,7 @@ export default function ProjectPage() {
       }
       if (!res.ok) {
         setUnavailableKind("temporary");
+        setActivityFreshness("unavailable");
         setStatusHint("");
         setProjectSpaceInfo({
           projectId: params.projectId,
@@ -1702,7 +2415,10 @@ export default function ProjectPage() {
       setKnowledge(j.knowledge ?? null);
       setPilotageProjection((j.pilotage as PilotageProjection) ?? null);
       setInitialQualification((j.initialQualification as InitialQualificationProjection) ?? null);
-      setProjectActivity(j.activity ?? null);
+      const loadedActivity = j.activity ?? null;
+      projectActivityRef.current = loadedActivity;
+      setProjectActivity(loadedActivity);
+      setActivityFreshness(loadedActivity ? "ready" : "unavailable");
       const nextPrepId = j.preparation?.id ?? null;
       setPreparationId(nextPrepId);
       preparationIdRef.current = nextPrepId;
@@ -1720,6 +2436,8 @@ export default function ProjectPage() {
             setDocumentFocus(restored);
             documentFocusRef.current = restored;
             if (restored.pendingCandidateId) {
+              const restoreSeq = ++viewerRequestSeqRef.current;
+              const projectIdAtRestore = params.projectId;
               void (async () => {
                 try {
                   const q = restored.pendingCandidateContentSha256
@@ -1741,10 +2459,24 @@ export default function ProjectPage() {
                     };
                   };
                   if (!cres.ok || cj.status !== "PENDING" || !cj.candidate?.contentMarkdown) {
-                    // SUPERSEDED / denied / missing — clear pending UI, keep focus identities for requalify.
-                    setPendingDocumentProposal(false);
-                    setProposalCandidateMarkdown(null);
-                    setProposalCandidateRevisionHint(null);
+                    // An older error must not clear a newer proposal or its status.
+                    if (
+                      !pendingCandidateRestoreOwnsContext({
+                        projectIdAtStart: projectIdAtRestore,
+                        projectIdNow: projectIdRef.current,
+                        documentId: restored.documentId,
+                        candidateId: restored.pendingCandidateId!,
+                        focusDocumentId: documentFocusRef.current?.documentId ?? null,
+                        focusCandidateId: documentFocusRef.current?.pendingCandidateId,
+                        requestSeqAtStart: restoreSeq,
+                        requestSeqNow: viewerRequestSeqRef.current,
+                      })
+                    ) {
+                      return;
+                    }
+                    setPendingProposal((prev) =>
+                      !prev || prev.candidateId === restored.pendingCandidateId ? null : prev,
+                    );
                     const curFocus = documentFocusRef.current;
                     if (
                       curFocus &&
@@ -1770,19 +2502,46 @@ export default function ProjectPage() {
                     return;
                   }
                   const headNum = restored.observedHeadRevisionNumber ?? null;
-                  setPendingDocumentProposal(true);
-                  setProposalCandidateMarkdown(cj.candidate.contentMarkdown);
-                  setProposalCandidateRevisionHint(headNum != null ? headNum + 1 : null);
+                  const md = cj.candidate.contentMarkdown ?? null;
+                  const stillCurrent = pendingCandidateRestoreIsCurrent({
+                    projectIdAtStart: projectIdAtRestore,
+                    projectIdNow: projectIdRef.current,
+                    documentId: restored.documentId,
+                    candidateId: restored.pendingCandidateId!,
+                    focusDocumentId: documentFocusRef.current?.documentId ?? null,
+                    focusCandidateId: documentFocusRef.current?.pendingCandidateId,
+                    requestSeqAtStart: restoreSeq,
+                    requestSeqNow: viewerRequestSeqRef.current,
+                    candidateDocumentId: cj.candidate.documentId ?? null,
+                    candidateMarkdown: md,
+                  });
+                  if (!stillCurrent) return;
+                  setPendingProposal({
+                    candidateId: restored.pendingCandidateId!,
+                    contentSha256: cj.candidate.contentSha256 ?? restored.pendingCandidateContentSha256 ?? "",
+                    documentId: restored.documentId,
+                    title: cj.candidate.title ?? "Document",
+                    contentMarkdown: md,
+                    sourceRevisionId: restored.sourceRevisionId,
+                    revisionNumberHint: headNum != null ? headNum + 1 : null,
+                  });
                   setStatusHint("Examiner une proposition de Nora");
-                  setViewer({
+                  viewerOpenRef.current = true;
+                  commitViewer({
                     kind: "document",
                     documentId: restored.documentId,
                     title: cj.candidate.title ?? "Document",
-                    revisionId: restored.sourceRevisionId,
-                    revisionNumber: headNum != null ? headNum + 1 : null,
-                    versionSource: "exact",
-                    markdown: cj.candidate.contentMarkdown,
-                    available: true,
+                    revisionId: null,
+                    revisionNumber: null,
+                    proposalCandidateId: restored.pendingCandidateId,
+                    knownHeadRevisionId: restored.observedHeadRevisionId,
+                    baseRevisionNumber: restored.sourceRevisionNumber ?? null,
+                    markdown: typeof md === "string" && md.length > 0 ? md : null,
+                    available: typeof md === "string" && md.length > 0,
+                    unavailableReason:
+                      typeof md === "string" && md.length > 0
+                        ? undefined
+                        : "Proposition indisponible — l'ancienne version n'est pas affichée à sa place.",
                   });
                   // Re-bind focus with server hash; never set conserveProposal.
                   applyDocumentFocus({
@@ -1791,8 +2550,23 @@ export default function ProjectPage() {
                     conserveProposal: false,
                   });
                 } catch {
-                  setPendingDocumentProposal(false);
-                  setProposalCandidateMarkdown(null);
+                  if (
+                    !pendingCandidateRestoreOwnsContext({
+                      projectIdAtStart: projectIdAtRestore,
+                      projectIdNow: projectIdRef.current,
+                      documentId: restored.documentId,
+                      candidateId: restored.pendingCandidateId!,
+                      focusDocumentId: documentFocusRef.current?.documentId ?? null,
+                      focusCandidateId: documentFocusRef.current?.pendingCandidateId,
+                      requestSeqAtStart: restoreSeq,
+                      requestSeqNow: viewerRequestSeqRef.current,
+                    })
+                  ) {
+                    return;
+                  }
+                  setPendingProposal((prev) =>
+                    !prev || prev.candidateId === restored.pendingCandidateId ? null : prev,
+                  );
                 }
               })();
             }
@@ -1904,17 +2678,26 @@ export default function ProjectPage() {
             documentSave?: { documentId?: string; status?: string } | null;
           };
           if (resume.recovered) {
+            const readGen = projectionReadGenRef.current;
             const refreshed = await fetch(`/api/projects/${params.projectId}`);
             if (refreshed.ok) {
               const rj = await refreshed.json();
-              if (cancelled) return;
-              setMessages(rj.messages ?? []);
-              setDocuments(rj.documents ?? []);
-              setKnowledge(rj.knowledge ?? null);
+              if (cancelled || projectIdRef.current !== params.projectId) return;
+              if (projectionReadGenRef.current === readGen) {
+                setMessages(rj.messages ?? []);
+                setDocuments(rj.documents ?? []);
+                setKnowledge(rj.knowledge ?? null);
+                if (rj.activity) {
+                  projectActivityRef.current = rj.activity;
+                  setProjectActivity(rj.activity);
+                  setActivityFreshness("ready");
+                }
+              }
               if (resume.documentSave?.documentId) {
                 setStatusHint("Fil durable · reprise de mission documentée");
               }
             }
+            await refreshJournalContinuity(params.projectId);
           }
         }
       } catch {
@@ -1923,6 +2706,13 @@ export default function ProjectPage() {
 
       // Mark ready only after surface sync from this load has been applied.
       if (!cancelled) setProjectLoadState("ready");
+      } catch {
+        if (cancelled || projectIdRef.current !== params.projectId) return;
+        setActivityFreshness("unavailable");
+        setJournalContinuity("unavailable");
+        setUnavailableKind("temporary");
+        setProjectLoadState("ready");
+      }
     }
     void load();
     return () => {
@@ -1975,15 +2765,28 @@ export default function ProjectPage() {
           setInitialQualification(body.initialQualification);
         }
       }
+      const readGen = projectionReadGenRef.current;
       const res = await fetch(`/api/projects/${params.projectId}`);
-      if (!res.ok || cancelled) return;
+      if (!res.ok || cancelled || projectIdRef.current !== params.projectId) return;
       const j = await res.json();
+      if (projectionReadGenRef.current !== readGen) return;
       setPilotageProjection((j.pilotage as PilotageProjection) ?? null);
       if (j.initialQualification) {
         missingQualificationAttemptsRef.current = 0;
         setInitialQualification(j.initialQualification as InitialQualificationProjection);
       }
       setMessages((j.messages ?? []) as Msg[]);
+      if (j.activity) {
+        projectActivityRef.current = j.activity;
+        setProjectActivity(j.activity);
+        setActivityFreshness("ready");
+      }
+      const qStatus = String(
+        (j.initialQualification as InitialQualificationProjection | null)?.status ?? "",
+      );
+      if (qStatus === "PROPOSED" || qStatus === "CLARIFICATION" || qStatus === "FAILED") {
+        await refreshJournalContinuity(params.projectId);
+      }
     };
     intervalId = window.setInterval(() => void tick(), 2000);
     void tick();
@@ -1998,7 +2801,6 @@ export default function ProjectPage() {
   // + generation bump so concurrent/stale project GETs cannot clobber a newer surface.
   useEffect(() => {
     surfaceNavGenRef.current += 1;
-    const navGen = surfaceNavGenRef.current;
     const projectIdAtNav = params.projectId;
     const qSurface = parseSurface(searchParams.get("surface"));
     const qDocId = searchParams.get("documentId");
@@ -2009,9 +2811,12 @@ export default function ProjectPage() {
     if (qSurface && peekProjectSurfaceNavIntent(params.projectId) === qSurface) {
       clearProjectSurfaceNavIntent(params.projectId, qSurface);
     }
-    void refreshDurablePilotage({ generation: navGen, projectId: projectIdAtNav }).catch(() => {
+    void refreshDurablePilotage({ projectId: projectIdAtNav }).catch(() => {
       /* best-effort — URL surface sync must stay non-blocking */
     });
+    if (qSurface === "journal") {
+      void refreshJournalContinuity(projectIdAtNav);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
@@ -2087,11 +2892,21 @@ export default function ProjectPage() {
           `${j.reason ?? "BASE_STALE"} — nouvelle base présentée ; brouillon conservé. Rebasage explicite requis.`,
         );
         // Refresh inspect (new base) but DO NOT overwrite reviseDraft.
+        const docReadGen = projectionReadGenRef.current;
         const proj = await fetch(`/api/projects/${params.projectId}`);
         if (proj.ok) {
           const pj = await proj.json();
           const docs = (pj.documents ?? []) as Doc[];
           setDocuments(docs);
+          if (
+            pj.activity &&
+            docReadGen === projectionReadGenRef.current &&
+            projectIdRef.current === params.projectId
+          ) {
+            projectActivityRef.current = pj.activity;
+            setProjectActivity(pj.activity);
+            setActivityFreshness("ready");
+          }
           const fresh = docs.find((d) => d.document.id === inspect.document.id);
           if (fresh) {
             setInspect(fresh);
@@ -2102,11 +2917,21 @@ export default function ProjectPage() {
       }
 
       if (resultStatus === "AVAILABLE") {
+        const docReadGen = projectionReadGenRef.current;
         const proj = await fetch(`/api/projects/${params.projectId}`);
         if (proj.ok) {
           const pj = await proj.json();
           const docs = (pj.documents ?? []) as Doc[];
           setDocuments(docs);
+          if (
+            pj.activity &&
+            docReadGen === projectionReadGenRef.current &&
+            projectIdRef.current === params.projectId
+          ) {
+            projectActivityRef.current = pj.activity;
+            setProjectActivity(pj.activity);
+            setActivityFreshness("ready");
+          }
           const fresh = docs.find((d) => d.document.id === inspect.document.id);
           if (fresh) {
             setInspect(fresh);
@@ -2128,11 +2953,21 @@ export default function ProjectPage() {
           correlationKey,
         );
         if (recon.found && recon.status === "AVAILABLE") {
+          const docReadGen = projectionReadGenRef.current;
           const proj = await fetch(`/api/projects/${params.projectId}`);
           if (proj.ok) {
             const pj = await proj.json();
             const docs = (pj.documents ?? []) as Doc[];
             setDocuments(docs);
+            if (
+              pj.activity &&
+              docReadGen === projectionReadGenRef.current &&
+              projectIdRef.current === params.projectId
+            ) {
+              projectActivityRef.current = pj.activity;
+              setProjectActivity(pj.activity);
+              setActivityFreshness("ready");
+            }
             const fresh = docs.find((d) => d.document.id === inspect.document.id);
             if (fresh) {
               setInspect(fresh);
@@ -2192,6 +3027,17 @@ export default function ProjectPage() {
   }
 
   function sendChoice(choice: TurnChoice, _messageId: string) {
+    // D — bind conserve flag on focus so server can skip cognitive regen.
+    if (
+      choice.transmitText ===
+        "Conserver comme nouvelle version la proposition documentaire préparée." &&
+      documentFocusRef.current?.pendingCandidateId
+    ) {
+      applyDocumentFocus({
+        ...documentFocusRef.current,
+        conserveProposal: true,
+      });
+    }
     void sendMessage(choice.transmitText, { fromChoice: true });
   }
 
@@ -2230,8 +3076,13 @@ export default function ProjectPage() {
     overrideText?: string,
     opts?: { fromChoice?: boolean },
   ) {
-    const text = (overrideText ?? draft).trim();
+    // C24 / 12.09 — dossier chip travels with the turn even if draft was replaced.
+    const raw = (overrideText ?? draft).trim();
+    const text = raw;
     if (!text || !preparationId) return;
+    const turnGen = ++documentTurnGenRef.current;
+    const focusDocumentAtSend = documentFocusRef.current?.documentId ?? null;
+    const viewerOpenAtSend = viewerOpenRef.current;
     const fromChoice = opts?.fromChoice === true;
     const sentVersion = fromChoice ? null : draftVersionRef.current;
     const pendingMeta: Pick<
@@ -2251,10 +3102,16 @@ export default function ProjectPage() {
     const pendingBefore = unresolvedPending ?? readPending();
     setBusy(true);
     setNoraActivity("preparing");
+    setLiveActivityEvents([]);
+    setLiveActivityHeadline("Nora prépare une réponse…");
     // Same content reuses the same turn key until a terminal result clears it.
-    if (!messageTurnKeyRef.current || messageTurnKeyRef.current.content !== text) {
+    const attachmentIdentity = dossierAttachment?.attemptId
+      ? `|dossier:${dossierAttachment.attemptId}:${dossierAttachment.snapshotRef ?? "current"}`
+      : "";
+    const turnIdentity = `${text}${attachmentIdentity}`;
+    if (!messageTurnKeyRef.current || messageTurnKeyRef.current.content !== turnIdentity) {
       messageTurnKeyRef.current = {
-        content: text,
+        content: turnIdentity,
         key:
           typeof crypto !== "undefined" && "randomUUID" in crypto
             ? `turn-${crypto.randomUUID()}`
@@ -2269,6 +3126,104 @@ export default function ProjectPage() {
       clientCommandKey,
       ...pendingMeta,
     });
+    // C01/C07 — poll durable turn + activity while POST awaits Nora (parallel read path).
+    let lastActivitySeq = 0;
+    let knownTurnCommandId: string | null = null;
+    // L1.5 — fence late polls from a previous turn after this send ends.
+    const pollEpoch = ++activityPollEpochRef.current;
+    const pollLiveActivity = async (opts?: { terminal?: boolean }) => {
+      const scopeId = params.projectId;
+      const still = (turnReceived: string | null) =>
+        activityReadStillApplies({
+          epochAtStart: pollEpoch,
+          epochNow: activityPollEpochRef.current,
+          scopeAtStart: scopeId,
+          scopeNow: params.projectId,
+          turnExpected: knownTurnCommandId,
+          turnReceived,
+        });
+      try {
+        if (!still(null)) return;
+        if (!knownTurnCommandId) {
+          const look = await fetch(
+            `/api/preparations/${preparationId}/turns/by-key/${encodeURIComponent(clientTurnKey)}`,
+          );
+          if (!still(null)) return;
+          if (look.ok) {
+            const lj = (await look.json()) as { turnCommandId?: string | null };
+            if (!still(null)) return;
+            if (lj.turnCommandId) knownTurnCommandId = lj.turnCommandId;
+          }
+        }
+        if (!knownTurnCommandId) return;
+        if (!still(null)) return;
+        const q =
+          opts?.terminal || lastActivitySeq <= 0 ? "" : `?afterSequence=${lastActivitySeq}`;
+        const act = await fetch(
+          `/api/projects/${params.projectId}/turns/${knownTurnCommandId}/activity${q}`,
+        );
+        if (!still(null)) return;
+        if (!act.ok) return;
+        const aj = (await act.json()) as {
+          events?: Array<{
+            sequence: number;
+            nature: string;
+            status: string;
+            summary: string;
+            phase: string;
+            sourceRef?: string | null;
+            detail?: Record<string, unknown> | null;
+          }>;
+          turnCommandId?: string;
+        };
+        if (!still(aj.turnCommandId ?? null)) return;
+        if (!Array.isArray(aj.events)) return;
+        if (opts?.terminal) {
+          setLiveActivityEvents(aj.events);
+          return;
+        }
+        const batch = aj.events;
+        if (batch.length === 0) return;
+        setLiveActivityEvents((prev) => {
+          const seen = new Set(prev.map((e) => e.sequence));
+          const merged = [...prev];
+          for (const ev of batch) {
+            if (!seen.has(ev.sequence)) merged.push(ev);
+          }
+          return merged;
+        });
+        const last = batch[batch.length - 1]!;
+        lastActivitySeq = Math.max(lastActivitySeq, last.sequence);
+      } catch {
+        /* observational poll — does not change the turn result */
+      }
+    };
+    const activityPollTimer = window.setInterval(() => {
+      void pollLiveActivity();
+    }, 800);
+    void pollLiveActivity();
+    // UAT-02 — pilot message joins the thread immediately (optimistic; server remains authority).
+    // L6.1 — identity is the turn key, never message text equality (duplicate texts OK).
+    const optimisticId = `local:${clientTurnKey}`;
+    setMessages((prev) => {
+      if (prev.some((m) => m.id === optimisticId)) {
+        return prev;
+      }
+      return [
+        ...prev,
+        {
+          id: optimisticId,
+          role: "user",
+          content: text,
+          status: "PENDING_LOCAL",
+          createdAt: new Date().toISOString(),
+        },
+      ];
+    });
+    if (!fromChoice) {
+      setDraft("");
+    }
+    let metierConfirmed = false;
     try {
       const res = await fetch(`/api/preparations/${preparationId}/messages`, {
         method: "POST",
@@ -2277,6 +3232,15 @@ export default function ProjectPage() {
           content: text,
           clientTurnKey,
           unresolvedPendingClientTurnKey: pendingBefore?.clientTurnKey,
+          ...(dossierAttachment?.attemptId
+            ? {
+                realizationAttachment: {
+                  attemptId: dossierAttachment.attemptId,
+                  observedSnapshotRef: dossierAttachment.snapshotRef ?? null,
+                  observedQualificationId: dossierAttachment.qualificationId ?? null,
+                },
+              }
+            : {}),
           ...(documentFocusRef.current
             ? { documentFocus: documentFocusRef.current }
             : {}),
@@ -2288,7 +3252,35 @@ export default function ProjectPage() {
       } catch {
         j = { errorCategory: "RESPONSE_PARSE_FAILED" };
       }
-      if (res.ok) {
+      if (res.ok && turnGen < lastAppliedTurnGenRef.current) {
+        // An older response arrived after a newer turn was painted.
+        // Leave the thread, owner results and document state as they are.
+      } else if (res.ok) {
+        lastAppliedTurnGenRef.current = turnGen;
+        const documentEffect = (effectDocumentId: string | null) =>
+          documentTurnMayApply({
+            turnGen,
+            latestTurnGen: documentTurnGenRef.current,
+            focusDocumentAtSend,
+            focusDocumentNow: documentFocusRef.current?.documentId ?? null,
+            viewerClosedByPilot: viewerOpenAtSend && !viewerOpenRef.current,
+            viewerDocumentId:
+              viewerRef.current?.kind === "document" ? viewerRef.current.documentId : null,
+            effectDocumentId,
+          });
+        const prepared = j.preparedContract as
+          | {
+              contractId: string;
+              contractKey: string;
+              version: number;
+              fingerprint: string;
+              status: string;
+            }
+          | null
+          | undefined;
+        if (prepared?.contractId) {
+          void openContractViewer(prepared.contractId);
+        }
         const serverKind = (j.nextTurnKind as ThreadTurnKind | undefined) ?? "INCERTAIN";
         const independent = serverKind === "DIALOGUE_INDEPENDANT";
         const effectBlocked = Boolean(j.pendingEffectBlocked);
@@ -2303,9 +3295,38 @@ export default function ProjectPage() {
         const preserveMetierPending =
           (independent || effectBlocked || distinctFromUnresolved) && Boolean(pendingBefore);
         setMessages((j.messages as Msg[]) ?? []);
-        setStatus(`Nora ${String(j.noraMode ?? "")} · ${String(j.status ?? "")}`);
+        setLiveActivityHeadline("");
+        {
+          const mode = String(j.noraMode ?? "").trim();
+          const st = String(j.status ?? "").trim();
+          setStatus(mode && st ? `${mode} · ${st}` : st || mode);
+        }
+        // RB-29 — clear revise/proposal status hint when this turn did not keep a doc focus mode.
+        {
+          const savePeek = j.documentSave as
+            | { status?: string; documentId?: string }
+            | null
+            | undefined;
+          const candPeek = j.pendingDocumentCandidate as { candidateId?: string } | null | undefined;
+          const keptDocMode = Boolean(candPeek?.candidateId || savePeek?.documentId);
+          if (!keptDocMode) {
+            setStatusHint((prev) =>
+              /réviser|proposition|examiner une proposition/i.test(prev)
+                ? projectName
+                  ? `Projet · ${projectName}`
+                  : "Projet"
+                : prev,
+            );
+          }
+        }
         const save = j.documentSave as
-          | { status?: string; reason?: string; documentId?: string; revisionNumber?: number }
+          | {
+              status?: string;
+              reason?: string;
+              documentId?: string;
+              revisionId?: string;
+              revisionNumber?: number;
+            }
           | null
           | undefined;
         const pendingCand = j.pendingDocumentCandidate as
@@ -2314,6 +3335,9 @@ export default function ProjectPage() {
               contentSha256?: string;
               contentMarkdown?: string;
               title?: string;
+              documentId?: string;
+              sourceRevisionId?: string;
+              observedHeadRevisionId?: string;
             }
           | null
           | undefined;
@@ -2327,7 +3351,11 @@ export default function ProjectPage() {
             }
           | null
           | undefined;
-        if (histAuth?.authorizationId && documentFocusRef.current) {
+        if (
+          histAuth?.authorizationId &&
+          documentFocusRef.current &&
+          documentEffect(histAuth.documentId ?? documentFocusRef.current.documentId).focus
+        ) {
           if (histAuth.choice === "USE_SOURCE") {
             applyDocumentFocus({
               ...documentFocusRef.current,
@@ -2358,80 +3386,149 @@ export default function ProjectPage() {
             }
           }
         }
-        if (save?.reason === "PROPOSAL_PENDING_CONSERVATION" && pendingCand?.candidateId) {
-          setPendingDocumentProposal(true);
-          setProposalCandidateMarkdown(pendingCand.contentMarkdown ?? null);
-          const headNum = documentFocusRef.current?.observedHeadRevisionNumber ?? null;
-          setProposalCandidateRevisionHint(headNum != null ? headNum + 1 : null);
-          if (documentFocusRef.current) {
-            applyDocumentFocus({
-              ...documentFocusRef.current,
-              conserveProposal: false,
-              pendingCandidateId: pendingCand.candidateId,
-              pendingCandidateContentSha256: pendingCand.contentSha256,
+        if (
+          save?.reason === "PROPOSAL_PENDING_CONSERVATION" &&
+          pendingCand?.candidateId &&
+          typeof pendingCand.contentMarkdown === "string" &&
+          pendingCand.contentMarkdown.length > 0
+        ) {
+          const docId = pendingCand.documentId || save.documentId || "";
+          const apply = documentEffect(docId);
+          if (!apply.focus && !apply.viewer) {
+            // The pilot moved to another document or a newer turn owns the selection.
+          } else {
+          const match = documentsRef.current.find((d) => d.document.id === docId);
+          const headNum = match?.latestRevision?.revisionNumber ?? null;
+          const title = pendingCand.title || match?.document.title || "Document";
+          const revisionHint = headNum != null ? headNum + 1 : null;
+          const focusForDoc =
+            documentFocusRef.current?.documentId === docId ? documentFocusRef.current : null;
+          const baseRevisionNumber = focusForDoc?.sourceRevisionNumber ?? headNum;
+          const knownHeadId =
+            pendingCand.observedHeadRevisionId ?? match?.latestRevision?.id ?? null;
+          if (apply.focus) {
+            setPendingProposal({
+              candidateId: pendingCand.candidateId,
+              contentSha256: pendingCand.contentSha256 || "",
+              documentId: docId,
+              title,
+              contentMarkdown: pendingCand.contentMarkdown,
+              sourceRevisionId: pendingCand.sourceRevisionId ?? focusForDoc?.sourceRevisionId ?? null,
+              revisionNumberHint: revisionHint,
+            });
+            if (focusForDoc) {
+              applyDocumentFocus({
+                ...focusForDoc,
+                conserveProposal: false,
+                pendingCandidateId: pendingCand.candidateId,
+                pendingCandidateContentSha256: pendingCand.contentSha256,
+              });
+            } else if (docId) {
+              const head = match?.latestRevision;
+              applyDocumentFocus({
+                documentId: docId,
+                sourceRevisionId: pendingCand.sourceRevisionId ?? head?.id ?? docId,
+                sourceRevisionNumber: head?.revisionNumber,
+                observedHeadRevisionId: pendingCand.observedHeadRevisionId ?? head?.id ?? docId,
+                observedHeadRevisionNumber: head?.revisionNumber,
+                conserveProposal: false,
+                pendingCandidateId: pendingCand.candidateId,
+                pendingCandidateContentSha256: pendingCand.contentSha256,
+              });
+            }
+            setStatusHint("Examiner une proposition de Nora");
+          }
+          if (apply.viewer && docId) {
+            viewerRequestSeqRef.current += 1;
+            viewerOpenRef.current = true;
+            commitViewer({
+              kind: "document",
+              documentId: docId,
+              title,
+              revisionId: null,
+              revisionNumber: null,
+              proposalCandidateId: pendingCand.candidateId,
+              knownHeadRevisionId: knownHeadId,
+              baseRevisionNumber: baseRevisionNumber ?? null,
+              markdown: pendingCand.contentMarkdown,
+              available: true,
             });
           }
-          // F5 — visionneuse shows exact candidate, not historical V2 rebadged.
-          if (viewer?.kind === "document" || documentFocusRef.current) {
-            const focus = documentFocusRef.current;
-            setViewer((prev) => {
-              if (!prev || prev.kind !== "document" || !focus) return prev;
-              return {
-                ...prev,
-                markdown: pendingCand.contentMarkdown ?? prev.markdown,
-                available: Boolean(pendingCand.contentMarkdown),
-                unavailableReason: undefined,
-                revisionNumber: headNum != null ? headNum + 1 : prev.revisionNumber,
-                versionSource: "exact",
-              };
+          }
+        } else if (
+          save?.reason === "PROPOSAL_PENDING_CONSERVATION" &&
+          pendingCand?.candidateId
+        ) {
+          const docId = pendingCand.documentId || save.documentId || "";
+          const apply = documentEffect(docId);
+          if (apply.viewer && docId) {
+            viewerRequestSeqRef.current += 1;
+            viewerOpenRef.current = true;
+            commitViewer({
+              kind: "document",
+              documentId: docId,
+              title: pendingCand.title || "Document",
+              revisionId: null,
+              revisionNumber: null,
+              proposalCandidateId: pendingCand.candidateId,
+              markdown: null,
+              available: false,
+              unavailableReason:
+                "Proposition indisponible — l'ancienne version n'est pas affichée à sa place.",
             });
+            setStatusHint("Proposition indisponible");
           }
-          setStatusHint("Examiner une proposition de Nora");
-        } else if (save?.status === "AVAILABLE") {
-          setPendingDocumentProposal(false);
-          setProposalCandidateMarkdown(null);
-          setProposalCandidateRevisionHint(null);
-          if (documentFocusRef.current) {
-            applyDocumentFocus({
-              ...documentFocusRef.current,
-              conserveProposal: false,
-              pendingCandidateId: undefined,
-              pendingCandidateContentSha256: undefined,
-              confirmedHistoricalSource: false,
-              historicalConfirmation: undefined,
-              historicalAuthorizationId: undefined,
+        } else if (save?.status === "AVAILABLE" && save.documentId) {
+          const apply = documentEffect(save.documentId);
+          if (!save.revisionId) {
+            if (apply.focus) {
+              setStatusHint("Conservation non confirmée — aucune révision identifiée.");
+            }
+          } else if (apply.focus) {
+            const conserved = focusAfterAvailableConservation(documentFocusRef.current, {
+              status: save.status,
+              documentId: save.documentId,
+              revisionId: save.revisionId,
+              revisionNumber: save.revisionNumber,
             });
+            if (conserved.rebased && conserved.focus) {
+              applyDocumentFocus(conserved.focus);
+            }
+            setPendingProposal((prev) =>
+              !prev || prev.documentId === save.documentId ? null : prev,
+            );
+            if (typeof save.revisionNumber === "number") {
+              setStatusHint(`Version v${save.revisionNumber} conservée.`);
+            }
           }
-          if (typeof save.revisionNumber === "number") {
-            setStatusHint(`Version v${save.revisionNumber} conservée.`);
-          }
-          // Refresh viewer to the newly conserved revision (no longer a pending proposal).
-          if (
-            viewer?.kind === "document" &&
-            typeof save.documentId === "string" &&
-            typeof (save as { revisionId?: string }).revisionId === "string"
-          ) {
-            const newRevId = (save as { revisionId: string }).revisionId;
+          if (apply.viewer && save.revisionId) {
+            const newRevId = save.revisionId;
             const newRevNum =
               typeof save.revisionNumber === "number" ? save.revisionNumber : null;
             const seq = ++viewerRequestSeqRef.current;
             const projectIdAtStart = params.projectId;
-            setViewer((prev) => {
-              if (!prev || prev.kind !== "document") return prev;
-              return {
-                ...prev,
+            const currentViewer = viewerRef.current;
+            const titleHint =
+              currentViewer?.kind === "document" ? currentViewer.title : "Document";
+            if (currentViewer?.kind === "document" && currentViewer.documentId === save.documentId) {
+              commitViewer({
+                ...currentViewer,
                 revisionId: newRevId,
                 revisionNumber: newRevNum,
                 versionSource: "current",
+                proposalCandidateId: null,
+                knownHeadRevisionId: newRevId,
+                baseRevisionNumber: null,
                 available: false,
                 unavailableReason: "Chargement de la version enregistrée…",
-              };
-            });
+              });
+            }
             void fetchDocumentViewerViaD4({
               documentId: save.documentId,
-              titleHint: viewer.title,
+              titleHint,
               revisionId: newRevId,
-              versionSource: "exact",
+              versionSource: "current",
+              knownHeadRevisionId: newRevId,
               seq,
               projectIdAtStart,
             });
@@ -2475,13 +3572,6 @@ export default function ProjectPage() {
             );
           }
         }
-        const proj = await fetch(`/api/projects/${params.projectId}`);
-        if (proj.ok) {
-          const pj = await proj.json();
-          setDocuments(pj.documents ?? []);
-          setKnowledge(pj.knowledge ?? null);
-        }
-        await refreshDurablePilotage();
         setNoraActivity(
           j.status === "UNKNOWN" || j.status === "FAILED" || j.status === "INTERRUPTED"
             ? "error"
@@ -2496,6 +3586,21 @@ export default function ProjectPage() {
           setChoiceFrozen(true);
         } else {
           setChoiceFrozen(false);
+        }
+        metierConfirmed = true;
+        try {
+          await revalidateOwnedProjections();
+        } catch {
+          if (
+            turnProjectionRefreshOutcome({ metierConfirmed: true, projectionFailed: true }) ===
+            "preserve-metier"
+          ) {
+            setActivityFreshness((prev) => (prev === "ready" ? "stale" : prev));
+            setJournalContinuity((prev) => (prev === "loading" ? "unavailable" : prev));
+            setStatus(
+              "Effet enregistré. La relecture du projet n’a pas abouti — vous pouvez relire sans relancer Nora.",
+            );
+          }
         }
       } else {
         // ACK lost / HTTP error — KEEP choices frozen (server may have applied).
@@ -2526,12 +3631,32 @@ export default function ProjectPage() {
         }
       }
     } catch {
-      // Network loss after click: fail closed — freeze until reconcile proves outcome.
-      setChoiceFrozen(true);
-      rememberPending(buildPending());
-      setNoraActivity("error");
-      setStatus("échec réseau — intention de tour conservée");
+      if (
+        metierConfirmed &&
+        turnProjectionRefreshOutcome({ metierConfirmed: true, projectionFailed: true }) ===
+          "preserve-metier"
+      ) {
+        setActivityFreshness((prev) => (prev === "ready" ? "stale" : prev));
+        setJournalContinuity((prev) => (prev === "loading" ? "unavailable" : prev));
+        setStatus(
+          "Effet enregistré. La relecture du projet n’a pas abouti — vous pouvez relire sans relancer Nora.",
+        );
+      } else {
+        // Network loss before a confirmed turn: fail closed.
+        setChoiceFrozen(true);
+        rememberPending(buildPending());
+        setNoraActivity("error");
+        setStatus("échec réseau — intention de tour conservée");
+      }
     } finally {
+      if (activityPollTimer != null) window.clearInterval(activityPollTimer);
+      await Promise.race([
+        pollLiveActivity({ terminal: true }),
+        new Promise((resolve) => window.setTimeout(resolve, 500)),
+      ]);
+      if (activityPollEpochRef.current === pollEpoch) {
+        activityPollEpochRef.current += 1;
+      }
       setBusy(false);
     }
   }
@@ -2567,7 +3692,12 @@ export default function ProjectPage() {
     );
   }
 
-  const travailLayout = viewer ? (viewerEnlarged ? "enlarged" : "split") : "normal";
+  const travailLayout =
+    contractViewer || viewer || dossierAttachment?.attemptId
+      ? viewerEnlarged && !contractViewer && !dossierAttachment?.attemptId
+        ? "enlarged"
+        : "split"
+      : "normal";
 
   const docListItems = documents.map((d) => ({
     document: { ...d.document, projectId: params.projectId },
@@ -2583,7 +3713,7 @@ export default function ProjectPage() {
   const readCurrency =
     readingRevisionNumber != null
       ? revisionCurrencyLabel(readingRevisionNumber, headRevisionNumber)
-      : "Courante";
+      : "Non vérifiée";
 
   const documentHero =
     surface !== "document"
@@ -2608,11 +3738,30 @@ export default function ProjectPage() {
                 sub: "Deux documents côte à côte, avec un résumé des différences en lecture seule.",
               };
 
-  const travailDocumentFocusBanner = pendingDocumentProposal
-    ? ("proposal" as const)
-    : viewer?.kind === "document" && viewer.versionSource === "exact"
-      ? ("historical" as const)
+  const viewerHead =
+    viewer?.kind === "document"
+      ? documents.find((d) => d.document.id === viewer.documentId)?.latestRevision ?? null
       : null;
+  const travailPresentation =
+    viewer?.kind === "document"
+      ? resolveTravailDocumentPresentation({
+          proposalActive: Boolean(
+            pendingProposal && pendingProposal.documentId === viewer.documentId,
+          ),
+          proposalCandidateId: pendingProposal?.candidateId ?? null,
+          viewerProposalCandidateId: viewer.proposalCandidateId ?? null,
+          proposalDocumentId: pendingProposal?.documentId ?? null,
+          viewerDocumentId: viewer.documentId,
+          proposalMarkdown: pendingProposal?.contentMarkdown ?? null,
+          viewerMarkdown: viewer.markdown,
+          revisionId: viewer.revisionId ?? null,
+          revisionNumber: viewer.revisionNumber ?? null,
+          headRevisionId: viewerHead?.id ?? null,
+          headRevisionNumber: viewerHead?.revisionNumber ?? null,
+          knownHeadRevisionId: viewer.knownHeadRevisionId ?? null,
+        })
+      : null;
+  const travailDocumentFocusBanner = travailPresentation?.banner ?? null;
 
   const qualificationLockActive =
     initialQualification?.status === "PENDING" ||
@@ -2622,30 +3771,36 @@ export default function ProjectPage() {
   const travailHero =
     surface !== "travail"
       ? null
-      : qualificationLockActive
+      : dossierAttachment?.attemptId
         ? {
-            kicker: "ESPACE PROJET  /  TRAVAIL AVEC NORA",
-            title: "Nora prépare votre trajectoire",
-            sub: "Le compositeur est temporairement indisponible pendant la qualification initiale.",
+            kicker: "ESPACE PROJET  /  REPRENDRE AVEC NORA",
+            title: "Reprendre avec Nora",
+            sub: "Depuis un bilan, revenir au fil avec une référence jointe au message, sans déclenchement automatique.",
           }
-        : pendingDocumentProposal
+        : qualificationLockActive
           ? {
               kicker: "ESPACE PROJET  /  TRAVAIL AVEC NORA",
-              title: "Examiner une proposition de Nora",
-              sub: "Le Pilote peut préciser sa demande ou demander la conservation d’une nouvelle version documentaire.",
+              title: "Nora prépare votre trajectoire",
+              sub: "Le compositeur est temporairement indisponible pendant la qualification initiale.",
             }
-          : documentFocus &&
-              documentFocus.sourceRevisionId !== documentFocus.observedHeadRevisionId
+          : pendingProposal
             ? {
                 kicker: "ESPACE PROJET  /  TRAVAIL AVEC NORA",
-                title: "Réviser une version historique avec Nora",
-                sub: "Nora vérifie la version courante avant de proposer une révision fondée sur une ancienne version.",
+                title: "Examiner une proposition de Nora",
+                sub: "Le Pilote peut préciser sa demande ou demander la conservation d’une nouvelle version documentaire.",
               }
-            : {
-                kicker: "ESPACE PROJET  /  TRAVAIL AVEC NORA",
-                title: "Conversation du projet",
-                sub: "Poursuivez le fil avec Nora — les décisions d’ouverture et de clôture restent les vôtres.",
-              };
+            : documentFocus &&
+                documentFocus.sourceRevisionId !== documentFocus.observedHeadRevisionId
+              ? {
+                  kicker: "ESPACE PROJET  /  TRAVAIL AVEC NORA",
+                  title: "Réviser une version historique avec Nora",
+                  sub: "Nora vérifie la version courante avant de proposer une révision fondée sur une ancienne version.",
+                }
+              : {
+                  kicker: "ESPACE PROJET  /  TRAVAIL AVEC NORA",
+                  title: "Conversation du projet",
+                  sub: "Poursuivez le fil avec Nora — les décisions d’ouverture et de clôture restent les vôtres.",
+                };
 
   return (
     <ProjectChrome
@@ -2657,7 +3812,27 @@ export default function ProjectPage() {
       travailLayout={travailLayout}
       documentHero={documentHero}
       travailHero={travailHero}
+      executionHero={
+        surface === "execution" && executionInstruction
+          ? {
+              kicker: "ESPACE PROJET  /  INSTRUCTION INTÉGRALE",
+              title: "Instruction intégrale du contrat",
+              sub: "Lecture de l'instruction exacte avant autorisation.",
+            }
+          : surface === "execution" && executionInspecting
+            ? {
+                kicker: "ESPACE PROJET  /  CONTRAT D'EXÉCUTION",
+                title: "Contrat d'exécution",
+                sub: "Une version inspectable et son instruction. La transmission intégrale vers Cursor n'est pas encore établie.",
+              }
+            : executionFollowHero
+      }
     >
+      <PersonalSpaceOpenSignal
+        spaceType="project"
+        spaceId={params.projectId}
+        admitted={projectLoadState === "ready"}
+      />
       {surface === "projet" ? (
         <ProjectOverview
           projectId={params.projectId}
@@ -2667,6 +3842,7 @@ export default function ProjectPage() {
           pilotage={pilotageProjection}
           initialQualification={initialQualification}
           activity={projectActivity}
+          activityFreshness={activityFreshness}
           onOpenTravail={() => selectSurface("travail")}
           onOpenTrajectoire={() => selectSurface("pilotage")}
         />
@@ -2685,6 +3861,8 @@ export default function ProjectPage() {
           onOpenTrajectoire={() => selectSurface("pilotage")}
           unresolvedPending={Boolean(unresolvedPending)}
           activity={noraActivity}
+          liveActivityEvents={liveActivityEvents}
+          liveActivityHeadline={liveActivityHeadline}
           status={[status, pilotageStatus].filter(Boolean).join(" · ") || undefined}
           projections={resolveActionableProjections({
             messages,
@@ -2708,6 +3886,11 @@ export default function ProjectPage() {
             setDraft(v);
             persistDraft(v);
           }}
+          projectId={params.projectId}
+          activityHistoryBase={`/api/projects/${params.projectId}/turns`}
+          dictationEnabled={dictationEnabled}
+          dossierAttachment={dossierAttachment}
+          onRemoveDossierAttachment={() => setDossierAttachment(null)}
           onSend={() => void sendMessage()}
           onReconcile={
             unresolvedPending
@@ -2715,11 +3898,104 @@ export default function ProjectPage() {
               : undefined
           }
           aside={
-            viewer ? (
+            contractViewer ? (
+              <ContractViewer
+                contract={contractViewer}
+                instructionExpanded={contractInstructionExpanded}
+                onToggleInstruction={() =>
+                  setContractInstructionExpanded((v) => !v)
+                }
+                onClose={() => {
+                  setContractViewer(null);
+                  setContractInstructionExpanded(false);
+                  setTravailD6AttemptId(null);
+                  setTravailD6Origin(null);
+                  setTravailD6Mode(null);
+                }}
+                onOpenInExecution={() => {
+                  setExecutionContractId(contractViewer.contractId);
+                  selectSurface("execution");
+                }}
+                onRequestExecute={
+                  contractViewer.status === "READY" &&
+                  !contractViewer.historical &&
+                  !contractLaunchBlocked(contractViewer) &&
+                  (Boolean(
+                    resumablePreparedAttempt(contractAttempts, {
+                      id: contractViewer.contractId,
+                      version: contractViewer.version,
+                      fingerprint: contractViewer.fingerprint,
+                    }),
+                  ) ||
+                    !existingAttemptBlocksNewPreparation(
+                      contractAttempts,
+                      contractViewer.contractId,
+                    ))
+                    ? () => {
+                        const resume = resumablePreparedAttempt(contractAttempts, {
+                          id: contractViewer.contractId,
+                          version: contractViewer.version,
+                          fingerprint: contractViewer.fingerprint,
+                        });
+                        if (resume) {
+                          setTravailD6AttemptId(resume.attemptId);
+                          setTravailD6Origin("resume");
+                          setTravailD6Mode(resume.plan.effectProviderMode ?? null);
+                          return;
+                        }
+                        void prepareTravailD6();
+                      }
+                    : undefined
+                }
+                requestLabel={
+                  resumablePreparedAttempt(contractAttempts, {
+                    id: contractViewer.contractId,
+                    version: contractViewer.version,
+                    fingerprint: contractViewer.fingerprint,
+                  })
+                    ? "Reprendre la décision"
+                    : "Exécuter"
+                }
+                transmissionNote={contractTransmissionNote(
+                  Boolean(
+                    resumablePreparedAttempt(contractAttempts, {
+                      id: contractViewer.contractId,
+                      version: contractViewer.version,
+                      fingerprint: contractViewer.fingerprint,
+                    }),
+                  ),
+                )}
+                executeDisabled={
+                  travailD6Busy || contractViewer.status !== "READY"
+                }
+              />
+            ) : viewer ? (
               <TravailViewer
                 resource={viewer}
                 enlarged={viewerEnlarged}
                 documentFocusBanner={travailDocumentFocusBanner}
+                documentCurrency={travailPresentation?.currency ?? null}
+                onRestoreProposal={
+                  pendingProposal
+                    ? () => {
+                        viewerRequestSeqRef.current += 1;
+                        viewerOpenRef.current = true;
+                        commitViewer({
+                          kind: "document",
+                          documentId: pendingProposal.documentId,
+                          title: pendingProposal.title,
+                          revisionId: null,
+                          revisionNumber: null,
+                          proposalCandidateId: pendingProposal.candidateId,
+                          knownHeadRevisionId:
+                            documentFocus?.observedHeadRevisionId ?? null,
+                          baseRevisionNumber: documentFocus?.sourceRevisionNumber ?? null,
+                          markdown: pendingProposal.contentMarkdown,
+                          available: true,
+                        });
+                      }
+                    : undefined
+                }
                 onEnlarge={() => setViewerEnlarged(true)}
                 onReduce={() => setViewerEnlarged(false)}
                 onClose={closeViewer}
@@ -2734,6 +4010,8 @@ export default function ProjectPage() {
                     : undefined
                 }
               />
+            ) : dossierAttachment?.attemptId ? (
+              <RealizationContextPanel projectName={projectName} attachment={dossierAttachment} />
             ) : (
             <div className="fig-inspector" data-testid="travail-aside-inspector">
               <p className="fig-kicker">Contexte projet</p>
@@ -2747,74 +4025,251 @@ export default function ProjectPage() {
                   ? "Contexte conservé"
                   : "Projet actif"}
               </span>
-              <div className="fig-inspector-rule" aria-hidden />
-              <p className="fig-inspector-section">Repères</p>
-              <div className="fig-inspector-card" data-testid="travail-aside-objets">
-                <p className="fig-inspector-card-title">Continuité</p>
+              {/* MP-08 / continuity §9 — identity, cycle, trajectory only. */}
+              <div
+                className="fig-inspector-card mt-3"
+                data-testid="travail-aside-cycle"
+              >
+                <p className="fig-inspector-card-title">Cycle et trajectoire</p>
                 <p className="fig-inspector-card-body">
-                  Fil de préparation et conversation consultables depuis Travail.
+                  {pilotageProjection?.cycle
+                    ? `Cycle actif : ${cycleTypeDisplay(String(pilotageProjection.cycle.cycleType))} · ${pilotageProjection.cycle.status}`
+                    : "Aucun cycle ouvert pour le moment."}
                 </p>
-              </div>
-              <div className="fig-inspector-card">
-                <p className="fig-inspector-card-title">Dossier du projet</p>
-                <p className="fig-inspector-card-body">
-                  {documents.length > 0
-                    ? `${documents.length} document${documents.length > 1 ? "s" : ""} Nora disponible${documents.length > 1 ? "s" : ""}.`
-                    : "Les objets et sources du projet restent distincts du dialogue."}
-                </p>
-                {documents.length > 0 ? (
-                  <div className="fig-inspector-links mt-2">
-                    {documents.map((d) => (
-                      <button
-                        key={d.document.id}
-                        type="button"
-                        className="fig-inspector-link"
-                        data-testid={`travail-consulter-${d.document.id}`}
-                        onClick={() => openTravailDocument(d)}
-                      >
-                        Consulter · {d.document.title}
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
-                <div className="fig-inspector-links">
-                  <button
-                    type="button"
-                    className="fig-inspector-link"
-                    onClick={() => selectSurface("git")}
-                  >
-                    Sources Git
-                  </button>
-                  <button
-                    type="button"
-                    className="fig-inspector-link"
-                    onClick={() => selectSurface("publication")}
-                  >
-                    Résultats et preuves
-                  </button>
-                </div>
-              </div>
-              <div className="fig-inspector-rule" aria-hidden />
-              <p className="fig-inspector-section">Points à clarifier</p>
-              <div data-testid="travail-aside-clarifier">
-                {(knowledge?.openPoints ?? [])
-                  .filter((o) => o.status === "OPEN")
-                  .slice(0, 5)
-                  .map((o) => (
-                    <p key={o.id} className="fig-inspector-card-body mb-2">
-                      {o.statement}
-                    </p>
-                  ))}
-                {(knowledge?.openPoints ?? []).filter((o) => o.status === "OPEN").length === 0 ? (
-                  <p className="fig-inspector-card-body">
-                    Seules les informations réellement connues seront affichées.
+                {pilotageProjection?.trajectory?.retained?.orientation?.trim() ? (
+                  <p className="fig-inspector-card-body mt-1">
+                    Parcours retenu :{" "}
+                    {pilotageProjection.trajectory.retained.orientation.slice(0, 180)}
+                  </p>
+                ) : pilotageProjection?.trajectory?.proposed?.orientation?.trim() ? (
+                  <p className="fig-inspector-card-body mt-1">
+                    Parcours envisagé :{" "}
+                    {pilotageProjection.trajectory.proposed.orientation.slice(0, 180)}
                   </p>
                 ) : null}
               </div>
+              <div className="fig-inspector-rule" aria-hidden />
+              <p className="fig-inspector-section">Repères</p>
+              <div className="fig-inspector-card" data-testid="travail-aside-recents">
+                <p className="fig-inspector-card-title">Éléments récents</p>
+                {recentItems.length === 0 ? (
+                  <p className="fig-inspector-card-body" data-testid="travail-aside-recents-empty">
+                    Aucun élément consulté récemment.
+                  </p>
+                ) : (
+                  <ul className="mt-1 space-y-1" data-testid="travail-aside-recents-list">
+                    {recentItems.map((item) => {
+                      const kindLabel =
+                        item.kind === "document_nora"
+                          ? "Document Nora"
+                          : item.kind === "file_git"
+                            ? "Fichier Git"
+                            : item.kind === "document_git"
+                              ? "Document Git"
+                              : item.kind === "execution"
+                                ? "Exécution"
+                                : item.kind === "result"
+                                  ? "Résultat"
+                                  : item.kind === "bilan"
+                                    ? "Bilan"
+                                    : item.kind === "proof"
+                                      ? "Preuve"
+                                      : item.kind;
+                      const kindGlyph = recentItemGlyph(item.kind);
+                      const meta = recentItemMetaLabel(item);
+                      return (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          className="fig-inspector-link fig-recent-item"
+                          data-testid={`travail-recent-${item.id}`}
+                          data-recent-kind={item.kind}
+                          onClick={() => {
+                            if (item.kind === "document_nora") {
+                              const documentId =
+                                item.documentId ??
+                                item.id.replace(/^doc:/, "").replace(/:rev:.*$/, "");
+                              if (!documentId) return;
+                              const projectIdAtStart = params.projectId;
+                              const seq = ++viewerRequestSeqRef.current;
+                              viewerOpenRef.current = true;
+                              commitViewer({
+                                kind: "document",
+                                documentId,
+                                title: item.title,
+                                revisionId: item.revisionId ?? null,
+                                revisionNumber: null,
+                                versionSource: item.revisionId ? "exact" : "current",
+                                markdown: null,
+                                available: false,
+                                unavailableReason: "Rechargement de la version consultée…",
+                              });
+                              setViewerEnlarged(false);
+                              selectSurface("travail");
+                              void fetchDocumentViewerViaD4({
+                                documentId,
+                                titleHint: item.title,
+                                revisionId: item.revisionId ?? null,
+                                versionSource: item.revisionId ? "exact" : "current",
+                                seq,
+                                projectIdAtStart,
+                              });
+                              return;
+                            }
+                            if (item.kind === "file_git" || item.kind === "document_git") {
+                              if (
+                                item.repositoryId &&
+                                item.path &&
+                                (item.commit || item.gitRef)
+                              ) {
+                                // Prefer immutable commit when recorded; mutable ref is not a version claim.
+                                const immutableRef = item.commit?.trim() || item.gitRef!;
+                                void openTravailReference({
+                                  kind: "git",
+                                  label: item.title,
+                                  repositoryId: item.repositoryId,
+                                  path: item.path,
+                                  ref: immutableRef,
+                                  commit: item.commit ?? undefined,
+                                });
+                              }
+                              return;
+                            }
+                            if (item.kind === "execution") {
+                              openRealizationFocus("execution", item.attemptId ?? null);
+                              return;
+                            }
+                            if (
+                              item.kind === "result" ||
+                              item.kind === "bilan" ||
+                              item.kind === "proof"
+                            ) {
+                              if (!item.attemptId) return;
+                              openRealizationFocus("publication", item.attemptId, item.kind);
+                            }
+                          }}
+                        >
+                          <span className="fig-recent-item-glyph" aria-hidden data-recent-glyph={item.kind}>
+                            {kindGlyph}
+                          </span>
+                          <span className="fig-recent-item-text">
+                            <span className="fig-recent-item-title">{item.title}</span>
+                            <span className="fig-recent-item-meta">
+                              {kindLabel}
+                              {meta ? ` · ${meta}` : ""}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+              <div className="fig-inspector-rule" aria-hidden />
+              <p className="fig-inspector-section">Points à clarifier</p>
+              <ul className="list-disc pl-4" data-testid="travail-aside-clarifier">
+                {travailAsideOpenPoints(knowledge?.openPoints ?? [], 5).map((o) => {
+                    const short =
+                      "shortTitle" in o && typeof o.shortTitle === "string"
+                        ? o.shortTitle
+                        : openPointShortTitle(o.statement);
+                    const subjectId =
+                      "subjectId" in o && typeof o.subjectId === "string" ? o.subjectId : null;
+                    return (
+                      <li key={o.id}>
+                      <button
+                        type="button"
+                        className="fig-inspector-link mb-2 block text-left"
+                        data-testid={`travail-open-point-${o.id}`}
+                        onClick={() => {
+                          setJournalNav({
+                            tab: "subjects",
+                            search: "",
+                            openPointsOnly: true,
+                            selectedSubjectId: subjectId,
+                            selectedOpenPointId: o.id,
+                            selectedDecisionId: null,
+                            layout: "full",
+                          });
+                          selectSurface("journal");
+                        }}
+                        title={o.statement}
+                      >
+                        {short}
+                      </button>
+                      </li>
+                    );
+                  })}
+              </ul>
+                {knowledge == null ? (
+                  <p className="fig-inspector-card-body">
+                    Points ouverts indisponibles.
+                  </p>
+                ) : knowledge.openPoints.filter((o) => o.status === "OPEN").length === 0 ? (
+                  <p className="fig-inspector-card-body">
+                    Aucun point ouvert pour le moment.
+                  </p>
+                ) : (
+                  <button
+                    type="button"
+                    className="fig-inspector-link mt-1"
+                    data-testid="travail-aside-all-open-points"
+                    onClick={() => {
+                      setJournalNav({
+                        tab: "subjects",
+                        search: "",
+                        openPointsOnly: true,
+                        selectedSubjectId: null,
+                        selectedOpenPointId: null,
+                        selectedDecisionId: null,
+                        layout: "full",
+                      });
+                      selectSurface("journal");
+                    }}
+                  >
+                    Voir tous les points ouverts
+                  </button>
+                )}
             </div>
             )
           }
         />
+        {travailD6AttemptId && contractViewer ? (
+          <D6ConfirmLaunch
+            busy={travailD6Busy}
+            onYes={() => void confirmTravailD6Yes()}
+            onNo={() => void confirmTravailD6No()}
+            onCancel={() => {
+              const attemptId = travailD6AttemptId;
+              if (!attemptId || !consultationDismissReleases(travailD6Origin)) {
+                setTravailD6AttemptId(null);
+                setTravailD6Origin(null);
+                setTravailD6Mode(null);
+                setStatus("La consultation est fermée. Aucune décision n'a été enregistrée.");
+                return;
+              }
+              void (async () => {
+                const response = await fetch(
+                  `/api/projects/${params.projectId}/realization/attempts/${attemptId}/release`,
+                  { method: "POST" },
+                );
+                if (!response.ok) {
+                  const body = (await response.json().catch(() => ({}))) as {
+                    message?: string;
+                    error?: string;
+                  };
+                  setStatus(pilotRealizationMessage(body.message ?? body.error));
+                  return;
+                }
+                setTravailD6AttemptId(null);
+                setTravailD6Origin(null);
+                setTravailD6Mode(null);
+                setStatus("La consultation est fermée. Aucune décision n'a été enregistrée.");
+              })();
+            }}
+          />
+        ) : null}
         </>
       ) : null}
 
@@ -2976,11 +4431,89 @@ export default function ProjectPage() {
         />
       ) : null}
 
-      {surface === "git" || surface === "publication" ? (
+      {surface === "git" ? (
         <GitRepositoriesSurface
           projectId={params.projectId}
           projectName={projectName}
         />
+      ) : null}
+
+      {surface === "execution" ? (
+        <div data-testid="execution-surface-ml5">
+          <CursorRealizationSurface
+            projectId={params.projectId}
+            projectName={projectName}
+            mode="execution"
+            focusContractId={executionContractId}
+            onInspectionChange={setExecutionInspecting}
+            onInstructionChange={setExecutionInstruction}
+            followupAttemptId={searchParams.get("surface") === "execution" && searchParams.get("suivi") === "1" ? searchParams.get("attempt") : null}
+            onFollowupNavigation={(attemptId, open) => {
+              const href = buildSurfaceUrl("execution", null, attemptId);
+              const url = new URL(href, "http://127.0.0.1");
+              if (open) url.searchParams.set("suivi", "1");
+              router.replace(`${url.pathname}${url.search}`, { scroll: false });
+            }}
+            onSurfaceHero={setExecutionFollowHero}
+            onDiscussWithNora={(att) => {
+              setDossierAttachment(att);
+              // Keep composer free for the Pilote's next ask — dossier is a chip (12.09).
+              selectSurface("travail");
+            }}
+            onPilotConsulted={(item) => {
+              const kind =
+                item.kind === "execution" ||
+                item.kind === "result" ||
+                item.kind === "bilan" ||
+                item.kind === "proof"
+                  ? item.kind
+                  : "execution";
+              notePilotConsultation(
+                recentItemFromAttemptConsultation({
+                  kind,
+                  attemptId: item.attemptId,
+                  title: item.title,
+                  refLabel: item.refLabel ?? null,
+                  resourceKey: item.resourceKey ?? null,
+                  resultId: item.resultId ?? null,
+                }),
+              );
+            }}
+          />
+        </div>
+      ) : null}
+
+      {surface === "publication" ? (
+        <div data-testid="publication-surface-ml5">
+          <CursorRealizationSurface
+            projectId={params.projectId}
+            projectName={projectName}
+            mode="results"
+            onDiscussWithNora={(att) => {
+              setDossierAttachment(att);
+              selectSurface("travail");
+            }}
+            onPilotConsulted={(item) => {
+              const kind =
+                item.kind === "execution" ||
+                item.kind === "result" ||
+                item.kind === "bilan" ||
+                item.kind === "proof"
+                  ? item.kind
+                  : "result";
+              notePilotConsultation(
+                recentItemFromAttemptConsultation({
+                  kind,
+                  attemptId: item.attemptId,
+                  title: item.title,
+                  refLabel: item.refLabel ?? null,
+                  resourceKey: item.resourceKey ?? null,
+                  resultId: item.resultId ?? null,
+                }),
+              );
+            }}
+          />
+        </div>
       ) : null}
 
       {surface === "journal" ? (
@@ -2995,6 +4528,11 @@ export default function ProjectPage() {
           }))}
           acquis={knowledge?.acquis ?? []}
           openPoints={knowledge?.openPoints ?? []}
+          continuityLoading={journalContinuity === "loading" || activityFreshness === "loading"}
+          continuityUnavailable={journalContinuity === "unavailable"}
+          onRetryContinuity={() => {
+            void refreshJournalContinuity(projectIdRef.current);
+          }}
           decisions={journalDecisions}
           restrictions={journalRestrictions}
           sourceLinks={journalSources}
@@ -3108,7 +4646,7 @@ export default function ProjectPage() {
               documents.find((d) => d.document.id === documentId)?.document.title ?? "Document";
             const seq = ++viewerRequestSeqRef.current;
             viewerOpenRef.current = true;
-            setViewer({
+            commitViewer({
               kind: "document",
               documentId,
               title: titleHint,

@@ -62,6 +62,11 @@ export const StudioCapabilityIdSchema = z.enum([
   "d7.dispatch_publication",
   /** Documentary merge of an existing Studio publication PR — distinct from publication. */
   "d7.merge_publication",
+  /**
+   * C14 — prepare a Cursor technical contract DRAFT from investigation (D7).
+   * Semantic only: mode PREPARE. Never lexical. Never implies D6 authorize / dispatch.
+   */
+  "d7.prepare_cursor_contract",
   "d9.git_integration",
 ]);
 export type StudioCapabilityId = z.infer<typeof StudioCapabilityIdSchema>;
@@ -131,6 +136,34 @@ export const QualifiedIntentItemSchema = z.object({
       restrictionTargetRefHint: z.string().max(120).optional(),
       /** Soft target ~500 ; raised 400→2000 (2026-11-19) decision rationale UNKNOWN. */
       notes: z.string().max(LIVE_PROSE_HARD_MAX).optional(),
+      /**
+       * C14 — when capabilityId=d7.prepare_cursor_contract, mark a corrective draft
+       * within an existing mandate (A04). Never implies Cursor dispatch.
+       * Enum string (not boolean) for Agents SDK JSON Schema compatibility.
+       */
+      correctiveDraft: z.enum(["true", "false"]).optional(),
+      /**
+       * Business operation for a realization contract. Studio verifies the
+       * references. A model value never creates a contract by itself.
+       */
+      realizationOperation: z
+        .enum([
+          "discuss",
+          "investigate",
+          "first",
+          "new_mission",
+          "same_intervention",
+          "revise",
+          "corrective",
+          "consult",
+          "ambiguous",
+        ])
+        .optional(),
+      contractKey: z.string().max(120).optional(),
+      contractId: z.string().max(120).optional(),
+      originContractId: z.string().max(120).optional(),
+      originAttemptId: z.string().max(120).optional(),
+      interventionId: z.string().max(120).optional(),
       /** Typed D4 continuity capitalisation (RG-KNOW-001) — owner still validates. */
       knowledgeKind: KnowledgeRecordKindSchema.optional(),
       /** Raised 500→5000 (2026-11-19): SUBJECT synthesis / rich ACQUIS were failing LIVE schema validation (CampusNova UNKNOWN). */
@@ -138,6 +171,15 @@ export const QualifiedIntentItemSchema = z.object({
       epistemic: KnowledgeEpistemicSchema.optional(),
       subjectTitle: z.string().max(120).optional(),
       subjectId: z.string().max(120).optional(),
+      /**
+       * Optional parent for SUBJECT hierarchy (sous-sujet).
+       * Accepted forms (Studio resolves, never invents ids):
+       * - existing subject id (subj_*) in the same preparation;
+       * - intent id of another SUBJECT proposal in the same qualification;
+       * - exact subjectTitle of a co-proposed or already ACTIVE parent.
+       * Same-turn parent+child is supported when both are proposed together.
+       */
+      parentSubjectId: z.string().max(120).optional(),
       /** Soft target ~240. */
       continuityReason: z.string().max(LIVE_PROSE_HARD_MAX).optional(),
       /** Prefer these existing resources when selecting D4 context (Nora-chosen). */
@@ -148,6 +190,43 @@ export const QualifiedIntentItemSchema = z.object({
       supersedesAcquisId: z.string().max(120).optional(),
       /** When an ACQUIS factually closes an open point, Nora may cite its id. */
       resolvesOpenPointId: z.string().max(120).optional(),
+      /**
+       * E1-REL-04 — short canonical open-point title (métier), distinct from detailed statement.
+       * Studio persists it; display must not re-derive via LLM.
+       */
+      openPointTitle: z.string().max(120).optional(),
+      /**
+       * E1-REL-01 — organization op on SUBJECT (uses existing D4 merge/split/reparent owners).
+       * MERGE: subjectId=target, mergeSourceSubjectId=source.
+       * SPLIT: subjectId=source, subjectTitle=new title; optional relevantAcquisIds/openPointIds.
+       * DETACH: subjectId existing → parent cleared (root).
+       */
+      subjectOrganization: z.enum(["MERGE", "SPLIT", "DETACH"]).optional(),
+      mergeSourceSubjectId: z.string().max(120).optional(),
+      /**
+       * E1-REL-05 — structured trajectory forecast steps for PROPOSE_TRAJECTORY.
+       * Durable qualification only — never invented from free body.
+       */
+      forecastSteps: z
+        .array(
+          z
+            .object({
+              order: z.number().int().min(1).max(24).optional(),
+              cycleType: z.string().max(64),
+              rationale: z.string().max(LIVE_PROSE_HARD_MAX).optional(),
+              certainty: z.enum(["QUALIFIED", "ENVISIONED", "HYPOTHESIS"]).optional(),
+            })
+            .strict(),
+        )
+        .max(12)
+        .optional(),
+      /**
+       * C18 — dedicated Cursor technical instruction on prepare_cursor_contract.
+       * Prefer this over top-level productionInstruction when emitting the intent.
+       */
+      productionInstruction: z.string().min(1).max(100_000).optional(),
+      /** C18 — specific acceptance criteria for prepare_cursor_contract (≠ remainingWork). */
+      acceptanceCriteria: z.array(z.string().min(1).max(LIVE_PROSE_HARD_MAX)).max(40).optional(),
     })
     .strict()
     .default({}),
@@ -165,6 +244,12 @@ export const DocumentProposalSchema = z
     /** Soft target ~400. */
     title: z.string().min(1).max(LIVE_PROSE_HARD_MAX),
     contentMarkdown: z.string().min(1).max(100_000),
+    /**
+     * C22 — semantic merge intent decided by Nora (server enforces integrity).
+     * APPEND = mid-work contribution; CORRECT = patch prior; SUPERSEDE = consolidated replacement.
+     * Never inferred from heading count or length alone.
+     */
+    mergeMode: z.enum(["APPEND", "CORRECT", "SUPERSEDE"]).optional(),
   })
   .strict();
 /** C-03 — designate a prior assistant proposal by message id (content resolved server-side). */
@@ -209,6 +294,16 @@ export const NoraTurnQualificationSchema = z.object({
    * Permet une correction de nom sans second acte d'effet concurrent (S05).
    */
   proposedProjectName: z.string().max(120).default(""),
+  /**
+   * Autonomous preparation title. Empty or absent means no suggestion.
+   * It is not the future official project name. An unusable value is ignored
+   * by the owner and must not invalidate the rest of the qualification.
+   */
+  /**
+   * Secondary enrichment. A plain string so the Agents SDK schema stays a ZodObject.
+   * A non-string is detached before parse; length is judged by the title owner, not here.
+   */
+  suggestedPreparationTitle: z.string().optional(),
   intents: z.array(QualifiedIntentItemSchema).max(12).default([]),
   /**
    * Questions encore ouvertes APRÈS ce tour.
@@ -272,6 +367,98 @@ export const NoraTurnQualificationSchema = z.object({
    * LIVE WRITE uses NoraTurnQualificationAgentSchema (canonical-v1 only — no empty `{}` schema).
    */
   visualComposition: VisualCompositionPersistedSchema.optional(),
+  /**
+   * C18 — cognitive work relation proposed by Nora (server validates identity/scope).
+   * CONTINUE = same work; INDEPENDENT = new work; CLARIFY = await pilot; MATERIAL_CHANGE = new objective.
+   */
+  cognitiveWorkRelation: z
+    .enum(["CONTINUE", "INDEPENDENT", "CLARIFY", "MATERIAL_CHANGE", "UNRELATED"])
+    .optional(),
+  /** Proposed cognitive work id when CONTINUE/CLARIFY — never authoritative alone. */
+  proposedCognitiveWorkId: z.string().min(1).max(128).optional(),
+  /**
+   * Disposition of the current cognitive objective after this segment.
+   * COMPLETE = objective done; AWAIT_PILOT = explicit wait; CONTINUE = more segments;
+   * SUSPEND = technical/honest pause. Independent of Cursor contract readiness.
+   */
+  workDisposition: z
+    .enum(["CONTINUE", "AWAIT_PILOT", "SUSPEND", "COMPLETE"])
+    .optional(),
+  /** Stable determining questions — ids must be stable across turns when reusing. */
+  determiningQuestions: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(64),
+        text: z.string().min(1).max(LIVE_PROSE_HARD_MAX),
+        status: z.enum(["OPEN", "ANSWERED", "BLOCKED", "DEFERRED"]),
+        importance: z.enum(["DETERMINANT", "USEFUL", "OPTIONAL"]),
+        answerSummary: z.string().max(LIVE_PROSE_HARD_MAX).optional(),
+        sourceRefs: z.array(z.string().max(200)).max(8).optional(),
+      }),
+    )
+    .max(16)
+    .optional(),
+  /** Versioned remaining work — not acceptance criteria. */
+  remainingWorkItems: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(64),
+        text: z.string().min(1).max(LIVE_PROSE_HARD_MAX),
+        status: z.enum(["OPEN", "RESOLVED", "REPLACED", "OBSOLETE", "BLOCKED"]),
+      }),
+    )
+    .max(24)
+    .optional(),
+  contradictions: z
+    .array(
+      z.object({
+        a: z.string().min(1).max(LIVE_PROSE_HARD_MAX),
+        b: z.string().min(1).max(LIVE_PROSE_HARD_MAX),
+        detail: z.string().min(1).max(LIVE_PROSE_HARD_MAX),
+      }),
+    )
+    .max(8)
+    .optional(),
+  restrictions: z.array(z.string().min(1).max(LIVE_PROSE_HARD_MAX)).max(12).optional(),
+  /**
+   * Dedicated technical instruction for Cursor contract — ≠ replyDraft.
+   * Ceiling matches D4 document body (long contracts). Omission = no instruction this turn.
+   */
+  productionInstruction: z.string().min(1).max(100_000).optional(),
+  /**
+   * Acceptance criteria as business production result — ≠ remainingWork.
+   * Soft ceiling for schema safety only (not a business rule of 8 or 12).
+   */
+  acceptanceCriteria: z.array(z.string().min(1).max(LIVE_PROSE_HARD_MAX)).max(40).optional(),
+  /** Semantic profile hint for adaptive policy — server may apply; never length-based. */
+  cognitiveProfileHint: z.enum(["simple", "analyse", "investigation"]).optional(),
+  /**
+   * Next-segment cognitive model proposal (Nora). Server admits via catalogue;
+   * omission = hold the last admitted model on this work.
+   */
+  proposedCognitiveModel: z
+    .enum(["gpt-6-luna", "gpt-6.1-terra", "gpt-6.2-sol"])
+    .optional(),
+  /**
+   * Next-segment provider effort proposal (Nora). Distinct from profile.
+   * Omission = hold the last admitted effort (or profile default on first segment).
+   */
+  proposedCognitiveEffort: z
+    .enum(["none", "low", "medium", "high", "xhigh", "max"])
+    .optional(),
+  /**
+   * Investigation breadth as determined by Nora (semantic) — never by keyword density.
+   * TARGETED = finite known set; EXHAUSTIVE = declared perimeter must be covered;
+   * OPEN = discover and deepen as needed.
+   */
+  investigationMode: z.enum(["TARGETED", "EXHAUSTIVE", "OPEN"]).optional(),
+  /**
+   * Sufficiency of the cognitive objective after this segment (Nora).
+   * Server uses this with workDisposition to decide continuation vs restitution.
+   */
+  investigationSufficiency: z
+    .enum(["SUFFICIENT", "INSUFFICIENT", "UNKNOWN"])
+    .optional(),
 });
 export type NoraTurnQualification = z.infer<typeof NoraTurnQualificationSchema>;
 
@@ -311,8 +498,105 @@ const PILOTAGE_CAPS = new Set<StudioCapabilityId>([
   "d6.human_decision",
 ]);
 
+/** A bad title suggestion must not fail an otherwise valid qualification. */
+export function detachUnusablePreparationTitle(raw: unknown): unknown {
+  return prepareLiveStructuredOutput(raw).value;
+}
+
+/**
+ * Apply the existing title contract before Agents SDK validation.
+ * A non-string suggestedPreparationTitle is dropped. A preparationAssessment
+ * that is null or outside the admitted enum is omitted, with its explanation.
+ * No label is invented. This is not a schema relaxation.
+ */
+export function prepareLiveStructuredOutput(raw: unknown): {
+  value: unknown;
+  detachedTitle: boolean;
+  detachedAssessment: boolean;
+} {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { value: raw, detachedTitle: false, detachedAssessment: false };
+  }
+  const record = { ...(raw as Record<string, unknown>) };
+  let detachedTitle = false;
+  let detachedAssessment = false;
+  const title = record.suggestedPreparationTitle;
+  if (title !== undefined && typeof title !== "string") {
+    delete record.suggestedPreparationTitle;
+    detachedTitle = true;
+  }
+  // The SDK strict schema requires this key and allows null. Studio's optional
+  // enum rejects null and any other non-member. Omit both; do not invent a label.
+  if (
+    "preparationAssessment" in record &&
+    !PreparationAssessmentSchema.safeParse(record.preparationAssessment).success
+  ) {
+    delete record.preparationAssessment;
+    delete record.preparationAssessmentExplanation;
+    detachedAssessment = true;
+  }
+  if (!detachedTitle && !detachedAssessment) {
+    return { value: raw, detachedTitle: false, detachedAssessment: false };
+  }
+  return { value: record, detachedTitle, detachedAssessment };
+}
+
+const STRUCTURED_PATH = /^[A-Za-z0-9_.\[\]]{1,160}$/;
+const STRUCTURED_RULE = /^[a-z0-9_]{1,40}$/;
+
+export type StructuredOutputInspection = {
+  jsonValid: boolean;
+  locallyValid: boolean;
+  path: string | null;
+  rule: string | null;
+  detachedTitle: boolean;
+  detachedAssessment: boolean;
+};
+
+/** Structural rejection only — never the model payload or issue message. */
+export function inspectLiveStructuredOutput(text: string): StructuredOutputInspection {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return {
+      jsonValid: false,
+      locallyValid: false,
+      path: null,
+      rule: "json_parse",
+      detachedTitle: false,
+      detachedAssessment: false,
+    };
+  }
+  const prepared = prepareLiveStructuredOutput(parsed);
+  const local = NoraTurnQualificationLiveOutputSchema.safeParse(prepared.value);
+  if (local.success) {
+    return {
+      jsonValid: true,
+      locallyValid: true,
+      path: null,
+      rule: null,
+      detachedTitle: prepared.detachedTitle,
+      detachedAssessment: prepared.detachedAssessment,
+    };
+  }
+  const issue = local.error.issues[0];
+  const joined = (issue?.path ?? []).map((part) => String(part)).join(".");
+  const path = joined && STRUCTURED_PATH.test(joined) ? joined : "(root)";
+  const code = issue?.code ?? "schema";
+  const rule = STRUCTURED_RULE.test(code) ? code : "schema";
+  return {
+    jsonValid: true,
+    locallyValid: false,
+    path,
+    rule,
+    detachedTitle: prepared.detachedTitle,
+    detachedAssessment: prepared.detachedAssessment,
+  };
+}
+
 export function validateNoraTurnQualification(raw: unknown): QualificationValidation {
-  const parsed = NoraTurnQualificationSchema.safeParse(raw);
+  const parsed = NoraTurnQualificationSchema.safeParse(detachUnusablePreparationTitle(raw));
   if (!parsed.success) {
     return { ok: false, reason: `SCHEMA_INVALID:${parsed.error.issues[0]?.message ?? "unknown"}` };
   }
@@ -415,9 +699,40 @@ export function unavailableQualification(reason: string, replyDraft = ""): NoraT
   };
 }
 
+/**
+ * Protected write intents only. Never widen to PREPARE — D6/D7/D9/publication
+ * must stay REQUEST_EFFECT-gated. Documentary PREPARE is handled separately.
+ */
 export function effectIntents(q: NoraTurnQualification): QualifiedIntentItem[] {
   if (q.status !== "QUALIFIED") return [];
   return q.intents.filter((i) => i.mode === "REQUEST_EFFECT");
+}
+
+const DOCUMENTARY_CAPS = new Set<StudioCapabilityId>([
+  "d4.create_document",
+  "d4.revise_document",
+]);
+
+/**
+ * D4 create/revise intents that Studio must materialize (write or inspectable
+ * candidate). PREPARE is included here so Nora can prepare a note/revision
+ * without the Pilote saying « Crée le document D4 » / REQUEST_EFFECT.
+ * Does NOT include D6/D7/D9 — those stay on effectIntents only.
+ */
+export function documentaryMaterializeIntents(
+  q: NoraTurnQualification,
+): QualifiedIntentItem[] {
+  if (q.status !== "QUALIFIED") return [];
+  return q.intents.filter(
+    (i) =>
+      DOCUMENTARY_CAPS.has(i.capabilityId) &&
+      (i.mode === "REQUEST_EFFECT" || i.mode === "PREPARE"),
+  );
+}
+
+/** True when effectConditionStatus=OPEN → inspection before conservation. */
+export function documentaryInspectionRequired(intent: QualifiedIntentItem): boolean {
+  return intent.parameters.effectConditionStatus === "OPEN";
 }
 
 export function wantsCapability(
@@ -477,7 +792,86 @@ export type DurablePilotageBinding = {
   restrictionKindHint?: string;
   restrictionTargetRefHint?: string;
   objective?: string;
+  /** Structured forecast from durable qualification (PROPOSE_TRAJECTORY). */
+  forecastSteps?: Array<{
+    order?: number;
+    cycleType: string;
+    rationale?: string;
+    certainty?: "QUALIFIED" | "ENVISIONED" | "HYPOTHESIS";
+  }>;
 };
+
+function pilotageBindingFromIntent(
+  intent: QualifiedIntentItem,
+): DurablePilotageBinding | { ambiguous: true; reason: string } {
+  const operation = intent.parameters.pilotageOperation;
+  if (!operation) {
+    return { ambiguous: true, reason: "SEMANTIC_PILOTAGE_OPERATION_MISSING" };
+  }
+  return {
+    schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+    intentId: intent.id,
+    capabilityId: intent.capabilityId as DurablePilotageBinding["capabilityId"],
+    operation,
+    cycleType: intent.parameters.cycleType,
+    toCycleType: intent.parameters.toCycleType,
+    methodRef: intent.parameters.methodRef,
+    methodVersion: intent.parameters.methodVersion,
+    decisionId: intent.parameters.decisionId,
+    objectRef: intent.parameters.objectRef,
+    statement: intent.parameters.statement,
+    restrictionKindHint: intent.parameters.restrictionKindHint,
+    restrictionTargetRefHint: intent.parameters.restrictionTargetRefHint,
+    objective: intent.summary,
+    forecastSteps: intent.parameters.forecastSteps,
+  };
+}
+
+/** Stable dependency order among pilotage REQUEST_EFFECT intents (dependsOn within subset). */
+export function orderPilotageEffectIntents(
+  q: NoraTurnQualification,
+  hits: QualifiedIntentItem[],
+): QualifiedIntentItem[] {
+  const subset = new Set(hits.map((h) => h.id));
+  const byId = new Map(q.intents.map((i) => [i.id, i] as const));
+  const visiting = new Set<string>();
+  const visited = new Set<string>();
+  const ordered: string[] = [];
+  const visit = (id: string) => {
+    if (!subset.has(id) || visited.has(id)) return;
+    if (visiting.has(id)) return;
+    visiting.add(id);
+    for (const dep of byId.get(id)?.dependsOn ?? []) {
+      if (subset.has(dep)) visit(dep);
+    }
+    visiting.delete(id);
+    visited.add(id);
+    ordered.push(id);
+  };
+  const stable = [...subset].sort();
+  for (const id of stable) visit(id);
+  return ordered.map((id) => hits.find((h) => h.id === id)!);
+}
+
+/**
+ * MP-09 — every admissible pilotage REQUEST_EFFECT intent on the turn, in dependsOn order.
+ * Never collapses to fail-closed AMBIGUOUS when multiple D5/D6 intents are present.
+ */
+export function listPilotageEffectBindings(q: NoraTurnQualification): Array<
+  DurablePilotageBinding | { ambiguous: true; reason: string; intentId: string }
+> {
+  if (q.status !== "QUALIFIED") return [];
+  const hits = effectIntents(q).filter((i) => PILOTAGE_CAPS.has(i.capabilityId));
+  if (hits.length === 0) return [];
+  const ordered = orderPilotageEffectIntents(q, hits);
+  return ordered.map((intent) => {
+    const binding = pilotageBindingFromIntent(intent);
+    if ("ambiguous" in binding) {
+      return { ...binding, intentId: intent.id };
+    }
+    return binding;
+  });
+}
 
 export function extractPilotageBinding(
   q: NoraTurnQualification,
@@ -506,27 +900,9 @@ export function extractPilotageBinding(
   if (hits.length > 1) {
     return { ambiguous: true, reason: "MULTIPLE_PILOTAGE_EFFECT_INTENTS" };
   }
-  const intent = hits[0]!;
-  const operation = intent.parameters.pilotageOperation;
-  if (!operation) {
-    return { ambiguous: true, reason: "SEMANTIC_PILOTAGE_OPERATION_MISSING" };
-  }
-  return {
-    schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
-    intentId: intent.id,
-    capabilityId: intent.capabilityId as DurablePilotageBinding["capabilityId"],
-    operation,
-    cycleType: intent.parameters.cycleType,
-    toCycleType: intent.parameters.toCycleType,
-    methodRef: intent.parameters.methodRef,
-    methodVersion: intent.parameters.methodVersion,
-    decisionId: intent.parameters.decisionId,
-    objectRef: intent.parameters.objectRef,
-    statement: intent.parameters.statement,
-    restrictionKindHint: intent.parameters.restrictionKindHint,
-    restrictionTargetRefHint: intent.parameters.restrictionTargetRefHint,
-    objective: intent.summary,
-  };
+  const binding = pilotageBindingFromIntent(hits[0]!);
+  if ("ambiguous" in binding) return binding;
+  return binding;
 }
 
 /** Match a requested operation against durable qualification (owner-side). */
@@ -557,11 +933,29 @@ export type SemanticStudioProjection = {
   proposedProjectName: string | null;
   wantsFollowOnDocument: boolean;
   pendingDocumentBrief: string | null;
-  documentAct: { kind: "NONE" } | { kind: "CREATE" } | {
-    kind: "REVISE";
-    documentHint: string | null;
-    sectionHint: string | null;
-  };
+  /**
+   * Documentary act projection. `mode` mirrors the Nora intent:
+   * - REQUEST_EFFECT → owner write path when authorized
+   * - PREPARE → materialize inspectable candidate (revise) or create when
+   *   deliverable is clearly requested without OPEN inspection gate
+   * Never sourced from D6/D7/D9 PREPARE.
+   */
+  documentAct:
+    | { kind: "NONE" }
+    | {
+        kind: "CREATE";
+        mode: "PREPARE" | "REQUEST_EFFECT";
+        inspectionRequired: boolean;
+        intentId: string;
+      }
+    | {
+        kind: "REVISE";
+        mode: "PREPARE" | "REQUEST_EFFECT";
+        inspectionRequired: boolean;
+        intentId: string;
+        documentHint: string | null;
+        sectionHint: string | null;
+      };
   publication: {
     wantsPublish: boolean;
     needsExplicitPath: boolean;
@@ -588,9 +982,23 @@ export type SemanticStudioProjection = {
 
 export function projectStudioEffects(q: NoraTurnQualification): SemanticStudioProjection {
   const effects = effectIntents(q);
+  // Documentary PREPARE|REQUEST_EFFECT — materialize path (not D6/D7/D9).
+  const documentary = documentaryMaterializeIntents(q);
   const createProject = effects.find((i) => i.capabilityId === "d2.create_project");
-  const createDoc = effects.find((i) => i.capabilityId === "d4.create_document");
-  const reviseDoc = effects.find((i) => i.capabilityId === "d4.revise_document");
+  // Prefer REQUEST_EFFECT over PREPARE when both present; revise over create.
+  const reviseDoc =
+    documentary.find(
+      (i) => i.capabilityId === "d4.revise_document" && i.mode === "REQUEST_EFFECT",
+    ) ??
+    documentary.find((i) => i.capabilityId === "d4.revise_document");
+  const createDoc =
+    documentary.find(
+      (i) => i.capabilityId === "d4.create_document" && i.mode === "REQUEST_EFFECT",
+    ) ??
+    documentary.find((i) => i.capabilityId === "d4.create_document");
+  // Follow-on create after project: only REQUEST_EFFECT create counts for gate
+  // (PREPARE create alone must not defer behind an unresolved D2).
+  const createDocEffect = effects.find((i) => i.capabilityId === "d4.create_document");
   const preparePub = effects.find((i) => i.capabilityId === "d7.prepare_publication");
   const dispatchPub = effects.find((i) => i.capabilityId === "d7.dispatch_publication");
   const gitPub = effects.find((i) => i.capabilityId === "d9.git_integration");
@@ -613,28 +1021,44 @@ export function projectStudioEffects(q: NoraTurnQualification): SemanticStudioPr
 
   const wantsFollowOnDocument = Boolean(
     wantsProjectCreate &&
-      createDoc &&
+      createDocEffect &&
       createProject &&
-      createDoc.dependsOn.includes(createProject.id),
+      createDocEffect.dependsOn.includes(createProject.id),
   );
 
   // Follow-on D4 after D2: defer immediate documentAct until Pilot create.
-  // Immediate CREATE/REVISE only when not gated by an unresolved project-create intent.
+  // Immediate CREATE/REVISE when PREPARE or REQUEST_EFFECT documentary intent.
   let documentAct: SemanticStudioProjection["documentAct"] = { kind: "NONE" };
   if (!wantsFollowOnDocument) {
     if (reviseDoc) {
+      const mode = reviseDoc.mode === "REQUEST_EFFECT" ? "REQUEST_EFFECT" : "PREPARE";
       documentAct = {
         kind: "REVISE",
+        mode,
+        inspectionRequired:
+          documentaryInspectionRequired(reviseDoc) || mode === "PREPARE",
+        intentId: reviseDoc.id,
         documentHint: reviseDoc.parameters.documentHint ?? null,
         sectionHint: reviseDoc.parameters.sectionHint ?? null,
       };
     } else if (createDoc) {
-      documentAct = { kind: "CREATE" };
+      const mode = createDoc.mode === "REQUEST_EFFECT" ? "REQUEST_EFFECT" : "PREPARE";
+      documentAct = {
+        kind: "CREATE",
+        mode,
+        inspectionRequired: documentaryInspectionRequired(createDoc),
+        intentId: createDoc.id,
+      };
     }
   }
 
   const pendingDocumentBrief = wantsFollowOnDocument
-    ? (createDoc?.summary || createDoc?.parameters.notes || createDoc?.parameters.documentHint || null)
+    ? (createDocEffect?.summary ||
+        createDocEffect?.parameters.notes ||
+        createDocEffect?.parameters.documentHint ||
+        createDoc?.summary ||
+        createDoc?.parameters.documentHint ||
+        null)
     : null;
 
   const path = publish?.parameters.publicationPath?.trim() || publish?.parameters.pathHint?.trim() || null;
@@ -724,10 +1148,15 @@ export type KnowledgeCapitalisationProposal = {
   epistemic: z.infer<typeof KnowledgeEpistemicSchema>;
   subjectTitle?: string;
   subjectId?: string;
+  parentSubjectId?: string;
   continuityReason?: string;
   supersedesAcquisId?: string;
   resolvesOpenPointId?: string;
   relevantAcquisIds?: string[];
+  relevantOpenPointIds?: string[];
+  openPointTitle?: string;
+  subjectOrganization?: "MERGE" | "SPLIT" | "DETACH";
+  mergeSourceSubjectId?: string;
 };
 
 /**
@@ -738,6 +1167,31 @@ export type KnowledgeCapitalisationProposal = {
  * Document/D6/Git REQUEST_EFFECT paths remain separate; this extractor never
  * loosens those capabilities.
  */
+/**
+ * Normalize legacy / acquis-kind aliases onto the D4 proposal enum.
+ * KnowledgeKind FACT|HYPOTHESIS|… is the *record* kind inside ACQUIS, not the proposal kind.
+ */
+export function normalizeKnowledgeRecordKind(
+  raw: string | undefined | null,
+): z.infer<typeof KnowledgeRecordKindSchema> | null {
+  if (!raw) return null;
+  const u = raw.trim().toUpperCase();
+  if (u === "ACQUIS" || u === "OPEN_POINT" || u === "SUBJECT") {
+    return u as z.infer<typeof KnowledgeRecordKindSchema>;
+  }
+  // Legacy / mistaken aliases for record_knowledge acquis proposals.
+  if (
+    u === "FACT" ||
+    u === "HYPOTHESIS" ||
+    u === "RECOMMENDATION" ||
+    u === "LIMIT" ||
+    u === "KNOWLEDGE"
+  ) {
+    return "ACQUIS";
+  }
+  return null;
+}
+
 export function extractKnowledgeProposals(
   q: NoraTurnQualification,
 ): KnowledgeCapitalisationProposal[] {
@@ -745,7 +1199,7 @@ export function extractKnowledgeProposals(
   const out: KnowledgeCapitalisationProposal[] = [];
   for (const intent of effectIntents(q)) {
     if (intent.capabilityId !== "d4.record_knowledge") continue;
-    const kind = intent.parameters.knowledgeKind;
+    const kind = normalizeKnowledgeRecordKind(intent.parameters.knowledgeKind);
     const statement = (intent.parameters.knowledgeStatement ?? intent.summary ?? "").trim();
     if (!kind || statement.length < 12) continue;
     out.push({
@@ -755,10 +1209,15 @@ export function extractKnowledgeProposals(
       epistemic: intent.parameters.epistemic ?? "hypothesized",
       subjectTitle: intent.parameters.subjectTitle?.trim() || undefined,
       subjectId: intent.parameters.subjectId?.trim() || undefined,
+      parentSubjectId: intent.parameters.parentSubjectId?.trim() || undefined,
       continuityReason: intent.parameters.continuityReason?.trim() || undefined,
       supersedesAcquisId: intent.parameters.supersedesAcquisId?.trim() || undefined,
       resolvesOpenPointId: intent.parameters.resolvesOpenPointId?.trim() || undefined,
       relevantAcquisIds: intent.parameters.relevantAcquisIds?.filter(Boolean),
+      relevantOpenPointIds: intent.parameters.relevantOpenPointIds?.filter(Boolean),
+      openPointTitle: intent.parameters.openPointTitle?.trim() || undefined,
+      subjectOrganization: intent.parameters.subjectOrganization,
+      mergeSourceSubjectId: intent.parameters.mergeSourceSubjectId?.trim() || undefined,
     });
   }
   return out;

@@ -1151,7 +1151,7 @@ Morris a prononcé **R3 CLOSED BY MORRIS — WITH CARRIED RESERVES** au niveau c
 
 ## Addendum UX R3 — 2026-11-07 : intégrations et publication documentaire
 
-**Références :** [décision](../governance/decisions/2026-11-07-ml4-git-publication-ml5-cursor-trajectoire.md) ; [brief Figma ML4](../construction/ml4-integration-git/brief-ux-figma.md). L'inventaire natif Figma lu le 2026-11-07 dans le fichier itgvCulInEnFY6DvgIegvP, page 94:49, a confirmé 223 frames et notamment **172/173** (rattachement), **184/185** (cible/PR/merge), **191** (retrait), **09/12** (accès/consultation). Aucune surface « Paramètres → Intégrations » n'a été identifiée parmi ces frames. La couverture §14 d'origine reste une **couverture de conception**, pas une preuve runtime.
+**Références :** [décision](../governance/decisions/2026-11-07-ml4-git-publication-ml5-cursor-trajectoire.md) ; [brief Figma ML4](../construction/historique-livraisons/ml4-integration-git/brief-ux-figma.md). L'inventaire natif Figma lu le 2026-11-07 dans le fichier itgvCulInEnFY6DvgIegvP, page 94:49, a confirmé 223 frames et notamment **172/173** (rattachement), **184/185** (cible/PR/merge), **191** (retrait), **09/12** (accès/consultation). Aucune surface « Paramètres → Intégrations » n'a été identifiée parmi ces frames. La couverture §14 d'origine reste une **couverture de conception**, pas une preuve runtime.
 
 **Conception Figma à réaliser :** entrée Paramètres, GitHub connecté/non connecté/installation ou autorisation manquante, consentement par compte/organisation, ajout de dépôts ultérieur, approbation admin en attente, retrait et révocation, suggestion après login avec « Plus tard », parcours contextuel Nora/projet et retour au bon fil. Relier document D4, diff inspecté, branche, commit, PR et merge distinct. Un accès GitHub ne signifie pas mandat Git. Ne pas afficher de futurs connecteurs comme activables.
 
@@ -1172,7 +1172,7 @@ Morris a prononcé **R3 CLOSED BY MORRIS — WITH CARRIED RESERVES** au niveau c
 
 **Statut :** `DOCUMENTED / CANDIDATE R5` — le présent addendum ne modifie pas la clôture en conception R3, la numérotation Figma ou les RG/PF R2. La [décision des arbitrages A1–A3](../governance/decisions/2026-11-07-convergence-ux-arbitrages.md) en valide le périmètre, **pas encore le contrat de recette complet**.
 
-La [qualification de convergence](../construction/convergence-ux-parcours-pilote-nora/qualification.md) confronte les **16 parcours `CU-01..16`** du runtime ML1–ML3 à leurs références R3 ; le [contrat candidat](../construction/convergence-ux-parcours-pilote-nora/contrat-acceptation.md) propose **14 contrôles `UXC-01..14`**. `CU` et `UXC` sont des identifiants R5 de traçabilité/recette, **pas** de nouvelles règles normatives R2, ni des validations de comportement.
+La [qualification de convergence](../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/qualification.md) confronte les **16 parcours `CU-01..16`** du runtime ML1–ML3 à leurs références R3 ; le [contrat candidat](../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/contrat-acceptation.md) propose **14 contrôles `UXC-01..14`**. `CU` et `UXC` sont des identifiants R5 de traçabilité/recette, **pas** de nouvelles règles normatives R2, ni des validations de comportement.
 
 | Parcours R5 | Références natives Figma R3 à conserver | Écart constaté / arbitrage |
 | --- | --- | --- |
@@ -1189,14 +1189,14 @@ La [qualification de convergence](../construction/convergence-ux-parcours-pilote
 
 ## 20. Raccord de fidélité mesurée R3 → R5 (2026-11-07)
 
-Pour la convergence du parcours Pilote–Nora (`CU-01..16`, `UXC-01..14`), appliquer le [protocole complémentaire de transposition](protocole-fidelite-figma-runtime.md) et ses [relevés L1 natifs partiels](releves-geometriques-convergence-l1.json). Le [contrat R5 v0.3 candidat](../construction/convergence-ux-parcours-pilote-nora/contrat-acceptation.md) renforce `UXC-13` (mesures DOM, computed styles, captures, comparaison localisée, contrôle du responsive et des états négatifs).
+Pour la convergence du parcours Pilote–Nora (`CU-01..16`, `UXC-01..14`), appliquer le [protocole complémentaire de transposition](protocole-fidelite-figma-runtime.md) et ses [relevés L1 natifs partiels](releves-geometriques-convergence-l1.json). Le [contrat R5 v0.3 candidat](../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/contrat-acceptation.md) renforce `UXC-13` (mesures DOM, computed styles, captures, comparaison localisée, contrôle du responsive et des états négatifs).
 
 **Niveaux de preuve :** L0 inventaire ; L1 composition ; L2 descendants réellement implémentables ; capture Figma + navigateur comme oracle visuel, avec source figée. **L1 seul n'est pas suffisant pour coder.** Le conflit du rail 240/246 px, l'absence de version immuable Figma et les tolérances visuelles restent ouverts ; ils ne sont ni résolus ni adoptés par la publication des sources.
 
 ---
 
 ## 21. Traçabilité post-arbitrage de convergence — G1 validé (2026-11-07)
-La [décision P1/P2/P3/F1/F2](../governance/decisions/2026-11-07-convergence-ux-parcours-fondations-fidelite.md) valide la **spécification de parcours et la politique de fidélité**, pas le comportement du runtime. Les anciennes validations R3 restent historiques. Références : [CU-01..16](../construction/convergence-ux-parcours-pilote-nora/qualification.md), [UXC-01..14 v0.4](../construction/convergence-ux-parcours-pilote-nora/contrat-acceptation.md), [protocole R3](protocole-fidelite-figma-runtime.md), [L2 PARTIAL](releves-geometriques-convergence-l2-partiel.json).
+La [décision P1/P2/P3/F1/F2](../governance/decisions/2026-11-07-convergence-ux-parcours-fondations-fidelite.md) valide la **spécification de parcours et la politique de fidélité**, pas le comportement du runtime. Les anciennes validations R3 restent historiques. Références : [CU-01..16](../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/qualification.md), [UXC-01..14 v0.4](../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/contrat-acceptation.md), [protocole R3](protocole-fidelite-figma-runtime.md), [L2 PARTIAL](releves-geometriques-convergence-l2-partiel.json).
 - **P1** rattache CU-02/03 à Figma 01/64/73/74 et UXC-02/11/12.
 - **P2** rattache CU-07/14 à Figma 04/18/89/92/205 et UXC-06/11/12.
 - **P3/F1** rattache CU-09/15 aux variantes personnel/projet/conversation + mobile 216/217 et UXC-03/13.
@@ -1213,4 +1213,4 @@ La [décision P1/P2/P3/F1/F2](../governance/decisions/2026-11-07-convergence-ux-
 | 18 `97:359` | `97:361`, 244 px | Révision document Nora |
 | 19 `100:39` | `100:41`, 244 px | Référence d'inspection D8 **hors périmètre d'implémentation** |
 
-Les trois rails ont les paddings 23/19/22/19 et un gap 11 px natifs. Cette décision n'étend **pas** l'IN fonctionnel à D8 et ne valide **pas** le contenu des descendants non relevés. [Protocole](protocole-fidelite-figma-runtime.md) · [contrat R5 v0.5](../construction/convergence-ux-parcours-pilote-nora/contrat-acceptation.md).
+Les trois rails ont les paddings 23/19/22/19 et un gap 11 px natifs. Cette décision n'étend **pas** l'IN fonctionnel à D8 et ne valide **pas** le contenu des descendants non relevés. [Protocole](protocole-fidelite-figma-runtime.md) · [contrat R5 v0.5](../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/contrat-acceptation.md).

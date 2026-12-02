@@ -13,8 +13,8 @@ const HERO: Record<
 > = {
   travail: {
     kicker: "ESPACE PROJET  /  TRAVAIL AVEC NORA",
-    title: "Réviser un document avec Nora",
-    sub: "Le chat reste à gauche ; le document sélectionné s’ouvre dans la visionneuse à droite.",
+    title: "Conversation du projet",
+    sub: "Poursuis le fil avec Nora — les décisions d’ouverture et de clôture restent les tiennes.",
   },
   projet: {
     kicker: "ESPACE PROJET / VUE D'ENSEMBLE",
@@ -41,10 +41,15 @@ const HERO: Record<
     title: "Dépôts Git",
     sub: "Parcourir un dépôt autorisé puis lire le fichier directement dans l’espace projet.",
   },
+  execution: {
+    kicker: "ESPACE PROJET  /  EXÉCUTION",
+    title: "Exécution",
+    sub: "Retrouver les interventions, les contrats et leurs versions.",
+  },
   publication: {
-    kicker: "ESPACE PROJET / DÉPÔTS GIT",
-    title: "Dépôts Git",
-    sub: "Parcourir un dépôt autorisé puis lire le fichier directement dans l’espace projet.",
+    kicker: "ESPACE PROJET  /  RÉSULTATS & PREUVES",
+    title: "Résultats & preuves",
+    sub: "Comprendre les réalisations, consulter les preuves et préparer la suite avec Nora. Le Pilote décide.",
   },
 };
 
@@ -62,14 +67,18 @@ export function ProjectChrome(props: {
   documentHero?: { kicker: string; title: string; sub: string } | null;
   /** Travail states 08.07 / 08.08 — overrides default Travail hero. */
   travailHero?: { kicker: string; title: string; sub: string } | null;
+  /** Exécution inspection — frame 12.05 header, restored when inspection closes. */
+  executionHero?: { kicker: string; title: string; sub: string } | null;
   children: React.ReactNode;
 }) {
   const loadState = props.loadState ?? "ready";
   const hero =
     props.surface === "document" && props.documentHero
       ? props.documentHero
-      : props.surface === "travail" && props.travailHero
-        ? props.travailHero
+      :     props.surface === "travail" && props.travailHero
+      ? props.travailHero
+      : props.surface === "execution" && props.executionHero
+        ? props.executionHero
         : HERO[props.surface];
   const surfaceLabel = PROJECT_SURFACE_LABELS[props.surface];
   const displayName = props.projectName?.trim() || "Projet";
@@ -78,9 +87,16 @@ export function ProjectChrome(props: {
   const isJournal = props.surface === "journal";
   /** Ensemble 07 — Projet / Trajectoire heroes live in ProjectOverview / TrajectoryBoard. */
   const isProjetOrTrajectoire = props.surface === "projet" || props.surface === "pilotage";
-  /** Ensemble 08 — Dépôts Git / Publications heroes live in GitRepositoriesSurface. */
-  const isGitSurface = props.surface === "git" || props.surface === "publication";
-  const breadcrumbOnly = isTravail || isJournal || isProjetOrTrajectoire || isGitSurface;
+  /** Ensemble 08 — Dépôts Git hero lives in GitRepositoriesSurface. */
+  const isGitSurface = props.surface === "git";
+  /** Exécution / Résultats page 12 — hero in stage (not duplicated in header). */
+  const isMl5Realization = props.surface === "execution" || props.surface === "publication";
+  const breadcrumbOnly =
+    isTravail ||
+    isJournal ||
+    isProjetOrTrajectoire ||
+    isGitSurface ||
+    isMl5Realization;
 
   const continuityBadge =
     isTravail && props.statusHint && !/^chargement/i.test(props.statusHint) ? (
@@ -123,7 +139,7 @@ export function ProjectChrome(props: {
             {surfaceLabel}
           </span>
           <span className="project-space-badge" data-testid="project-espace-badge">
-            ESPACE PROJET
+            ESPACE PROJET&nbsp;&nbsp;&nbsp;●
           </span>
         </div>
 
@@ -177,6 +193,11 @@ export function ProjectChrome(props: {
             data-testid="travail-intro-rule"
             aria-hidden
           />
+          {props.children}
+        </div>
+      ) : isMl5Realization ? (
+        <div className="project-ml5-realization-stage" data-testid="project-ml5-realization-stage">
+          {intro}
           {props.children}
         </div>
       ) : (

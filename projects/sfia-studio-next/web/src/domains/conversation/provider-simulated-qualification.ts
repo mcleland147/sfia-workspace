@@ -54,6 +54,13 @@ export const SIM_PROMPTS = {
   S10: "Montre-moi un graphique des coûts et gains attendus pour ce projet.",
   S11: "Compare deux options simples pour un pilote, avec avantages et limites.",
   S12: "SIM_INVALID_SCHEMA_PROBE",
+  C3: "Prépare la suite pour corriger les écarts identifiés dans le bilan joint.",
+  C4S: "Reformule le constat du bilan joint sans recopier son énoncé.",
+  C4I: "Poursuis à partir du constat déjà établi, sans nouvelle pièce.",
+  C4K: "Reprends l'acquis dérivé du dossier, sans pièce jointe nouvelle.",
+  C4N: "Décris uniquement un sujet indépendant de tout dossier de réalisation.",
+  C4F: "Ajoute une étape neutre de continuité, sans nouvelle pièce.",
+  C4C: "Conclus à partir de la dernière réponse dérivée, sans rattacher de dossier.",
 } as const;
 
 const SCENARIOS: Record<string, NoraTurnQualification> = {
@@ -449,6 +456,76 @@ const SCENARIOS: Record<string, NoraTurnQualification> = {
         },
       ],
     },
+  }),
+
+  [SIM_PROMPTS.C4S]: base({
+    goal: "Reformuler un constat déjà détenu",
+    replyDraft:
+      "Le constat du dossier joint se confirme par la pièce capturée, sans que je reprenne son libellé.",
+    intents: [],
+  }),
+
+  [SIM_PROMPTS.C4I]: base({
+    goal: "Poursuivre sans nouvelle pièce",
+    replyDraft:
+      "La suite s'appuie sur le constat déjà établi pour le dossier, sans nouvelle pièce jointe.",
+    intents: [],
+  }),
+
+  [SIM_PROMPTS.C4K]: base({
+    goal: "Reprendre un acquis dérivé",
+    replyDraft:
+      "Cette reprise sélectionne l'acquis dérivé du dossier, sans pièce jointe nouvelle.",
+    intents: [],
+  }),
+
+  [SIM_PROMPTS.C4N]: base({
+    goal: "Rester indépendant du dossier",
+    replyDraft:
+      "Ce message traite d'un sujet indépendant et n'utilise aucun dossier de réalisation.",
+    intents: [],
+  }),
+
+  [SIM_PROMPTS.C4F]: base({
+    goal: "Poursuivre la chaîne sans nouvelle pièce",
+    replyDraft: "Étape intermédiaire qui s'appuie sur la réponse dérivée déjà présente.",
+    intents: [],
+  }),
+
+  [SIM_PROMPTS.C4C]: base({
+    goal: "Conclure depuis la réponse dérivée",
+    replyDraft: "La conclusion reprend la réponse dérivée après la sortie du dossier d'origine.",
+    intents: [],
+  }),
+
+  [SIM_PROMPTS.C3]: base({
+    goal: "Préparer une suite corrective à partir du bilan joint",
+    replyDraft:
+      "Je prépare un contrat correctif à partir du bilan joint. Ce brouillon n'autorise aucune exécution.",
+    productionInstruction:
+      "Corriger les écarts signalés dans le bilan joint, en conservant les acquis vérifiés.",
+    acceptanceCriteria: [
+      "Les écarts signalés du bilan d'origine sont traités",
+      "Les acquis vérifiés restent hors du périmètre correctif",
+    ],
+    intents: [
+      {
+        id: "sim-c3",
+        capabilityId: "d7.prepare_cursor_contract",
+        mode: "PREPARE",
+        summary: "Préparer un contrat correctif",
+        parameters: {
+          correctiveDraft: "true",
+          realizationOperation: "corrective",
+          productionInstruction:
+            "Corriger les écarts signalés dans le bilan joint, en conservant les acquis vérifiés.",
+          acceptanceCriteria: ["Les écarts signalés du bilan d'origine sont traités"],
+        },
+        constraints: ["NO_EFFECT", "PROVIDER_SIMULATED"],
+        dependsOn: [],
+        sourceEvidence: [],
+      },
+    ],
   }),
 };
 

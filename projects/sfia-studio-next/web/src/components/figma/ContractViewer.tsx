@@ -1,0 +1,424 @@
+"use client";
+
+/**
+ * ML5 — Contrat technique inspectable (frames 12.02 / 12.03 / 12.14).
+ * Composition Figma: engagements 2×2 + six volets accordéon + instruction.
+ * Reading / expanding instruction never authorizes execution.
+ */
+
+import { useState } from "react";
+import { SafeMarkdown } from "@/components/SafeMarkdown";
+import { inspectedRestitutionFormat } from "@/domains/execution/restitution-format";
+import {
+  blockedReasonLabel,
+  contractStatusLabel,
+  gitScopeLabel,
+  presentPilotProse,
+} from "./realization-presentation";
+
+export type ContractViewerModel = {
+  contractId: string;
+  contractKey: string;
+  version: number;
+  fingerprint: string;
+  title: string;
+  /** DRAFT | READY | … — authorization only when READY */
+  status?: string;
+  historical?: boolean;
+  /** Server reference of the qualification shown with this version. */
+  qualificationRef?: string;
+  engagements: {
+    willDo: string;
+    willNotDo: string;
+    expectedResult: string;
+    pilotControl: string;
+  };
+  volets: {
+    mission: string;
+    perimeter: string;
+    capabilitiesAuthority: string;
+    stopConditions: string;
+    proofsSources: string;
+    integrity: string;
+  };
+  instructionText: string;
+  risks: string[];
+  exclusions: string[];
+  acceptance?: {
+    criteria: string[];
+    expectedProofs: string[];
+    commonObligations?: {
+      sdkReport: string;
+      reviewHandoff: string;
+      gitProductions: string;
+      restitutionFormatText?: string | null;
+    };
+  };
+  executor?: { capabilities: string[]; permissionsNeeded: string[] };
+  stopConditions?: string[];
+  reversibilityLimits?: string[];
+  gitScope?: {
+    required: boolean;
+    determinantUnknown?: boolean;
+    repositoryFullName?: string | null;
+    baseRef?: string | null;
+    workBranch?: string | null;
+    baseSha?: string | null;
+    restitutionFolderRule?: string | null;
+    publicationOps?: string[];
+    businessMutation?: boolean;
+  } | null;
+  blockedReasons?: string[];
+  supersedesContractId?: string | null;
+};
+
+const VOLET_META: Array<{
+  key: keyof ContractViewerModel["volets"];
+  label: string;
+}> = [
+  { key: "mission", label: "1 · Mission et résultats" },
+  { key: "perimeter", label: "2 · Périmètre et effets" },
+  { key: "capabilitiesAuthority", label: "3 · Exécuteur, capacités et autorité" },
+  { key: "stopConditions", label: "4 · Limites, arrêt et réversibilité" },
+  { key: "proofsSources", label: "5 · Vérifications, preuves et sources" },
+  { key: "integrity", label: "6 · Identité, version et intégrité" },
+];
+
+function Lines(props: { title: string; items: string[] | undefined; empty: string; testId: string }) {
+  const items = (props.items ?? []).map((item) => item.trim()).filter(Boolean);
+  return (
+    <div data-testid={props.testId}>
+      <p className="fig-cv-engagement-label">{props.title}</p>
+      {items.length === 0 ? (
+        <p>{props.empty}</p>
+      ) : (
+        <ul>
+          {items.map((item) => {
+            const shown = presentPilotProse(item);
+            return (
+              <li key={item} title={shown === item ? undefined : item}>
+                {shown}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function ContractViewer(props: {
+  contract: ContractViewerModel;
+  instructionExpanded: boolean;
+  onToggleInstruction: () => void;
+  onClose: () => void;
+  onOpenInExecution?: () => void;
+  onRequestExecute?: () => void;
+  requestLabel?: string;
+  executeDisabled?: boolean;
+  transmissionNote?: string;
+}) {
+  const c = props.contract;
+  const [openVolet, setOpenVolet] = useState<string | null>(null);
+
+  return (
+    <div
+      className={
+        props.instructionExpanded
+          ? "fig-contract-viewer fig-contract-viewer--page12 is-instruction-open"
+          : "fig-contract-viewer fig-contract-viewer--page12"
+      }
+      data-testid="contract-viewer"
+      data-contract-id={c.contractId}
+      data-fingerprint={c.fingerprint}
+      data-figma-frame="12.02"
+    >
+      <header className="fig-cv-head">
+        <div className="fig-cv-head-row">
+          <p className="fig-cv-kicker">
+            VISIONNEUSE&nbsp;&nbsp;/&nbsp;&nbsp;CONTRAT V{c.version}
+          </p>
+          {props.onOpenInExecution ? (
+            <button
+              type="button"
+              className="fig-cv-link"
+              data-testid="contract-open-execution"
+              onClick={props.onOpenInExecution}
+            >
+              Ouvrir dans Exécution ↗
+            </button>
+          ) : null}
+        </div>
+        <h2 className="fig-cv-title" data-testid="contract-viewer-title">
+          {c.title}
+        </h2>
+        <p className="fig-cv-meta" data-testid="contract-viewer-identity">
+          Version {c.version}
+          {c.historical ? " · version conservée" : " · version actuelle"}
+          {c.status ? ` · ${contractStatusLabel(c.status)}` : ""}
+        </p>
+        {c.blockedReasons && c.blockedReasons.length > 0 ? (
+          <div data-testid="contract-diagnostics">
+            <p>Ce contrat ne peut pas encore être réalisé.</p>
+            <ul>
+              {c.blockedReasons.map((reason) => (
+                <li key={reason}>{blockedReasonLabel(reason)}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </header>
+
+      {props.transmissionNote ? (
+        <p className="fig-cv-meta fig-cv-transmission" data-testid="contract-transmission-note">
+          {props.transmissionNote}
+        </p>
+      ) : null}
+
+      <section
+        data-testid="contract-engagements"
+        className="fig-cv-engagements"
+        aria-label="Engagements"
+      >
+        <article className="fig-cv-engagement-card">
+          <p className="fig-cv-engagement-label">Ce qui sera fait</p>
+          <p className="fig-cv-engagement-body">{c.engagements.willDo}</p>
+        </article>
+        <article className="fig-cv-engagement-card">
+          <p className="fig-cv-engagement-label">Ce qui ne sera pas fait</p>
+          <p className="fig-cv-engagement-body">{c.engagements.willNotDo}</p>
+        </article>
+        <article className="fig-cv-engagement-card">
+          <p className="fig-cv-engagement-label">Résultat attendu</p>
+          <p className="fig-cv-engagement-body">{c.engagements.expectedResult}</p>
+        </article>
+        <article className="fig-cv-engagement-card">
+          <p className="fig-cv-engagement-label">Contrôle du Pilote</p>
+          <p className="fig-cv-engagement-body">{c.engagements.pilotControl}</p>
+        </article>
+      </section>
+
+      <p className="fig-cv-section-label">INSPECTION DU CONTRAT</p>
+      <section
+        data-testid="contract-volets"
+        className="fig-cv-volets"
+        aria-label="Volets d'inspection"
+      >
+        {VOLET_META.map((v) => {
+          const open = openVolet === v.key;
+          const body = c.volets[v.key];
+          return (
+            <div
+              key={v.key}
+              className="fig-cv-volet"
+              data-testid={`contract-volet-${v.key}`}
+              data-open={open ? "1" : "0"}
+            >
+              <button
+                type="button"
+                className="fig-cv-volet-toggle"
+                aria-expanded={open}
+                onClick={() => setOpenVolet(open ? null : v.key)}
+              >
+                <span className="fig-cv-volet-title">
+                  <span aria-hidden>{open ? "▾" : "▸"}</span>
+                  &nbsp;&nbsp;{v.label}
+                </span>
+                <span className="fig-cv-volet-plus" aria-hidden>
+                  {open ? "−" : "+"}
+                </span>
+              </button>
+              {open ? (
+                <div className="fig-cv-volet-body">
+                  <p>{presentPilotProse(body) || "Cette rubrique n'est pas encore établie."}</p>
+                  {body && presentPilotProse(body) !== body ? (
+                    <details data-testid={`contract-volet-exact-${v.key}`}>
+                      <summary>Texte exact de la rubrique</summary>
+                      <p>{body}</p>
+                    </details>
+                  ) : null}
+                  {v.key === "perimeter" ? (
+                    <Lines
+                      title="Exclusions"
+                      items={c.exclusions}
+                      empty="Aucune exclusion n'est indiquée."
+                      testId="contract-exclusions"
+                    />
+                  ) : null}
+                  {v.key === "capabilitiesAuthority" ? (
+                    <>
+                      <Lines
+                        title="Capacités nécessaires"
+                        items={c.executor?.capabilities}
+                        empty="Aucune capacité nécessaire n'est indiquée."
+                        testId="contract-capabilities"
+                      />
+                      <Lines
+                        title="Permissions nécessaires"
+                        items={c.executor?.permissionsNeeded}
+                        empty="Aucune permission nécessaire n'est indiquée."
+                        testId="contract-permissions"
+                      />
+                      <p data-testid="contract-permissions-granted">
+                        Permissions accordées : non indiquées dans ce contrat.
+                      </p>
+                    </>
+                  ) : null}
+                  {v.key === "stopConditions" ? (
+                    <>
+                      <Lines
+                        title="Conditions d'arrêt"
+                        items={c.stopConditions}
+                        empty="Aucune condition d'arrêt n'est indiquée."
+                        testId="contract-stop"
+                      />
+                      <Lines
+                        title="Risques"
+                        items={c.risks}
+                        empty="Aucun risque n'est indiqué."
+                        testId="contract-risks"
+                      />
+                      <Lines
+                        title="Limites de réversibilité"
+                        items={c.reversibilityLimits}
+                        empty="Aucune limite de réversibilité n'est indiquée."
+                        testId="contract-reversibility"
+                      />
+                    </>
+                  ) : null}
+                  {v.key === "proofsSources" ? (
+                    <>
+                      <Lines
+                        title="Critères d'acceptation"
+                        items={c.acceptance?.criteria}
+                        empty="Aucun critère d'acceptation n'est indiqué."
+                        testId="contract-criteria"
+                      />
+                      <Lines
+                        title="Preuves attendues"
+                        items={c.acceptance?.expectedProofs}
+                        empty="Aucune preuve attendue n'est indiquée."
+                        testId="contract-proofs"
+                      />
+                      <Lines
+                        title="Rapport SDK"
+                        items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.sdkReport] : []}
+                        empty="Le rapport SDK n'est pas au contrat."
+                        testId="contract-restitution-sdk"
+                      />
+                      <Lines
+                        title="Review Handoff"
+                        items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.reviewHandoff] : []}
+                        empty="Le Review Handoff n'est pas au contrat."
+                        testId="contract-restitution-handoff"
+                      />
+                      <Lines
+                        title="Productions Git"
+                        items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.gitProductions] : []}
+                        empty="Les productions Git ne sont pas au contrat."
+                        testId="contract-restitution"
+                      />
+                      {c.acceptance?.commonObligations ? (
+                        <p data-testid="contract-restitution-format">
+                          {inspectedRestitutionFormat(c.acceptance.commonObligations.restitutionFormatText)}
+                        </p>
+                      ) : null}
+                      <p data-testid="contract-git">{gitScopeLabel(c.gitScope)}</p>
+                      <p data-testid="contract-git-ops">
+                        {c.gitScope?.publicationOps?.length
+                          ? `Opérations autorisables : ${c.gitScope.publicationOps.join(", ")}. Elles ne sont pas exécutées d'office. Pull request, merge et force-push sont exclus.`
+                          : "Aucune opération de publication n'est encore autorisable."}
+                      </p>
+                    </>
+                  ) : null}
+                  {v.key === "integrity" ? (
+                    <p data-testid="contract-filiation">
+                      {c.supersedesContractId
+                        ? "Cette version succède à une version précédente du même contrat."
+                        : "Cette version n'indique pas de version précédente."}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </section>
+
+      <section
+        data-testid="contract-instruction"
+        className="fig-cv-instruction"
+      >
+        <button
+          type="button"
+          className="fig-cv-instruction-link"
+          data-testid="contract-instruction-toggle"
+          onClick={props.onToggleInstruction}
+        >
+          {props.instructionExpanded
+            ? "Retour au contrat"
+            : `Lire l'instruction exacte de la version ${c.version}`}
+        </button>
+        <div
+          className={
+            props.instructionExpanded
+              ? "fig-cv-instruction-read"
+              : "fig-cv-instruction-read is-collapsed"
+          }
+          data-testid={
+            props.instructionExpanded
+              ? "contract-instruction-full"
+              : "contract-instruction-preview"
+          }
+        >
+          <SafeMarkdown content={presentPilotProse(c.instructionText) || "Instruction non établie."} />
+        </div>
+        {props.instructionExpanded ? (
+          <details data-testid="contract-instruction-canonical">
+            <summary>Texte canonique exact</summary>
+            <pre className="fig-contract-instruction-full">{c.instructionText}</pre>
+          </details>
+        ) : null}
+      </section>
+
+      <footer className="fig-cv-footer">
+        <details data-testid="contract-trace">
+          <summary>Détails de traçabilité</summary>
+          <p>Version {c.version}</p>
+          <p>Empreinte {c.fingerprint}</p>
+          {c.qualificationRef ? <p>Référence de qualification {c.qualificationRef}</p> : null}
+          <p>Identité {c.contractKey}</p>
+        </details>
+        <div className="fig-cv-footer-actions">
+          <button
+            type="button"
+            className="btn secondary"
+            data-testid="contract-viewer-close"
+            onClick={props.onClose}
+          >
+            Fermer
+          </button>
+          {props.onRequestExecute ? (
+            <button
+              type="button"
+              className="btn"
+              data-testid={
+                props.requestLabel === "Reprendre la décision"
+                  ? "contract-resume-decision"
+                  : "contract-request-execute"
+              }
+              disabled={props.executeDisabled}
+              onClick={props.onRequestExecute}
+            >
+              {props.requestLabel ?? "Exécuter"}
+            </button>
+          ) : (
+            <p className="fig-cv-footer-note" data-testid="contract-execution-availability">
+              {c.historical || c.status === "READY" ? "Lecture seule" : "Non exécutable"}
+            </p>
+          )}
+        </div>
+      </footer>
+    </div>
+  );
+}

@@ -177,6 +177,11 @@ export function stripNonAuthoritativeSpans(text: string): string {
     .replace(/'[^']*'/g, " ");
 }
 
+/** A revision may keep the canonical title. It may not replace it. */
+export function documentRevisionTitleAgrees(canonical: string, proposed: string): boolean {
+  return normalizeDocumentTitle(canonical) === normalizeDocumentTitle(proposed) && normalizeDocumentTitle(canonical).length > 0;
+}
+
 /** Normalize titles for non-destructive comparison. */
 export function normalizeDocumentTitle(title: string): string {
   return title
@@ -608,72 +613,6 @@ export function splitMarkdownSections(
 }
 
 /**
- * Leading top-level section index from an ATX heading text (no `#`).
- * Accepts: "2. Title", "Section 2 — Title", "2 — Title".
- * Rejects embedded numbers: "Source 2 — …", "3.2. Sub", list-like bodies (not headings).
- */
-export function leadingSectionNumber(heading: string): string | null {
-  const t = heading.trim();
-  const asSection = /^section\s+(\d+)\b/i.exec(t);
-  if (asSection) return asSection[1]!;
-  // "2. Title" — require whitespace after the first dotted integer (excludes "3.2. …").
-  const dotted = /^(\d+)\.\s+\S/.exec(t);
-  if (dotted) return dotted[1]!;
-  const dashed = /^(\d+)\s*[—–\-]\s+\S/.exec(t);
-  if (dashed) return dashed[1]!;
-  return null;
-}
-
-function parseSectionHint(hint: string): { number: string | null; titleTail: string | null } {
-  const h = hint.trim();
-  const withTail =
-    /^(?:section\s+)?(\d+)(?:\s*[.:—–\-]\s*|\s+)(.+)$/i.exec(h) ||
-    /^(?:section\s+)?(\d+)\s*$/i.exec(h);
-  if (withTail) {
-    return {
-      number: withTail[1]!,
-      titleTail: (withTail[2] ?? "").trim() || null,
-    };
-  }
-  return { number: null, titleTail: null };
-}
-
-/**
- * Resolve section spans for a Pilote/Nora hint.
- * Numeric hints ("2", "section 2") match only headings whose *leading* section
- * number is that index — never bare `\b2\b` inside "Source 2" / "3.2".
- */
-function matchSectionSpans(spans: SectionSpan[], hint: string): SectionSpan[] {
-  const h = hint.toLowerCase().trim();
-  if (!h) return [];
-
-  const exact = spans.filter((b) => b.heading.toLowerCase() === h);
-  if (exact.length === 1) return exact;
-
-  const parsed = parseSectionHint(hint);
-  if (parsed.number) {
-    const byNum = spans.filter((b) => leadingSectionNumber(b.heading) === parsed.number);
-    if (parsed.titleTail) {
-      const title = parsed.titleTail.toLowerCase();
-      const refined = byNum.filter((b) => {
-        const heading = b.heading.toLowerCase();
-        return heading.includes(title) || title.includes(heading);
-      });
-      if (refined.length > 0) return refined;
-    }
-    return byNum;
-  }
-
-  // Title-only hint: equality / inclusion — no digit-as-word shortcut.
-  return spans.filter(
-    (b) =>
-      b.heading.toLowerCase() === h ||
-      b.heading.toLowerCase().includes(h) ||
-      h.includes(b.heading.toLowerCase()),
-  );
-}
-
-/**
  * Contractual document proposal (B).
  *
  * Documentary content destined for D4 must appear in exactly one CommonMark
@@ -732,8 +671,7 @@ export const DOCUMENT_PROPOSAL_TAG = "sfia-document";
 
 /**
  * LEGACY fence sentinel when the body has no document-level `# H1`.
- * Not a contractual document title — section-scoped REVISE may ignore it
- * when comparing against the durable document title on the proposal.
+ * Not a contractual document title — read-path compatibility only.
  */
 export const LEGACY_UNTITLED_DOCUMENT_TITLE = "Document Nora";
 
@@ -820,20 +758,6 @@ function skipIllustrativeFence(
   return lines.length;
 }
 
-/**
- * Scan assistant Markdown for autonomous top-level `sfia-document` fences.
- *
- * First-level structure:
- * - conversational text (no fence);
- * - illustrative fences (any non-`sfia-document` open) — opaque until closed;
- * - autonomous contractual `sfia-document` fences — extractable proposals.
- *
- * Inside a contractual proposal, nested code fences are tracked with a stack so
- * an inner ```bash … ``` does not terminate the outer proposal.
- *
- * A `sfia-document` marker nested inside an illustrative fence is never an
- * autonomous proposal (isolation rule).
- */
 export function scanContractualDocumentFences(assistantText: string): {
   proposals: ScannedProposal[];
   contractualOpenCount: number;
@@ -1092,112 +1016,6 @@ export function extractContractualDocumentProposal(
   };
 }
 
-/**
- * Extract replacement body for a target section from Nora's proposal.
- * Refuses conversational dumps that are not a clear section body.
- */
-export function extractProposedSectionBody(
-  proposedMarkdown: string,
-  sectionHint: string,
-  baseHeading: string,
-): { ok: true; body: string } | { ok: false; reason: string } {
-  const spans = locateSections(proposedMarkdown);
-  const hits = matchSectionSpans(spans, sectionHint);
-  if (hits.length === 1) {
-    return { ok: true, body: proposedMarkdown.slice(hits[0]!.bodyStart, hits[0]!.end) };
-  }
-  if (hits.length > 1) {
-    return { ok: false, reason: "SECTION_AMBIGUOUS_IN_PROPOSAL" };
-  }
-  // No matching heading — refuse dumping the whole conversational reply into the section.
-  if (spans.length > 0 || /résultat applicatif d4|nora\s*\(/i.test(proposedMarkdown)) {
-    return { ok: false, reason: "SECTION_CONTENT_UNCLEAR_IN_PROPOSAL" };
-  }
-  // Bare body without headings — only accept if short and not a full conversation.
-  const trimmed = proposedMarkdown.trim();
-  if (!trimmed || trimmed.length > 20_000) {
-    return { ok: false, reason: "SECTION_CONTENT_UNCLEAR_IN_PROPOSAL" };
-  }
-  void baseHeading;
-  return { ok: true, body: `${trimmed}\n` };
-}
-
-/**
- * Splice Nora's section body into the base document at exact offsets.
- * Non-target bytes are preserved verbatim (spaces, blank lines, fences).
- * Corrective A: ensure a line break before the base suffix so the next ATX
- * heading remains at column 0 — without rewriting the suffix itself.
- */
-export function applyTargetedSectionRevision(
-  baseMarkdown: string,
-  proposedMarkdown: string,
-  sectionHint: string | null,
-): { ok: true; content: string } | { ok: false; reason: string } {
-  if (!sectionHint) {
-    // Full-document revise only when the proposal is clearly document markdown, not chat.
-    if (/résultat applicatif d4/i.test(proposedMarkdown)) {
-      return { ok: false, reason: "PROPOSAL_CONTAINS_APPLICATIVE_ACK" };
-    }
-    return { ok: true, content: proposedMarkdown };
-  }
-
-  const baseSpans = locateSections(baseMarkdown);
-  if (baseSpans.length === 0) {
-    return { ok: false, reason: "NO_SECTION_STRUCTURE" };
-  }
-  const hits = matchSectionSpans(baseSpans, sectionHint);
-  if (hits.length === 0) {
-    return { ok: false, reason: "SECTION_AMBIGUOUS_OR_MISSING_IN_BASE" };
-  }
-  if (hits.length > 1) {
-    return { ok: false, reason: "SECTION_AMBIGUOUS_OR_MISSING_IN_BASE" };
-  }
-  const target = hits[0]!;
-  const extracted = extractProposedSectionBody(proposedMarkdown, sectionHint, target.heading);
-  if (!extracted.ok) return extracted;
-
-  // A: body may omit a terminal newline; suffix must keep starting at a line boundary.
-  const body = extracted.body.endsWith("\n") ? extracted.body : `${extracted.body}\n`;
-
-  // Keep heading line + everything before bodyStart and everything after end byte-identical.
-  const content =
-    baseMarkdown.slice(0, target.bodyStart) + body + baseMarkdown.slice(target.end);
-  return { ok: true, content };
-}
-
-/**
- * Exact (non-normalized) check that bytes outside the target section are unchanged.
- */
-export function assertSectionScope(
-  baseMarkdown: string,
-  nextMarkdown: string,
-  sectionHint: string | null,
-): { ok: true } | { ok: false; reason: string } {
-  if (!sectionHint) return { ok: true };
-  const baseSpans = locateSections(baseMarkdown);
-  const nextSpans = locateSections(nextMarkdown);
-  const baseHits = matchSectionSpans(baseSpans, sectionHint);
-  const nextHits = matchSectionSpans(nextSpans, sectionHint);
-  if (baseHits.length !== 1) {
-    return { ok: false, reason: "SECTION_AMBIGUOUS_OR_MISSING_IN_BASE" };
-  }
-  if (nextHits.length !== 1) {
-    return { ok: false, reason: "SECTION_AMBIGUOUS_OR_MISSING_IN_NEXT" };
-  }
-  const b = baseHits[0]!;
-  const n = nextHits[0]!;
-  const basePrefix = baseMarkdown.slice(0, b.bodyStart);
-  const nextPrefix = nextMarkdown.slice(0, n.bodyStart);
-  if (basePrefix !== nextPrefix) {
-    return { ok: false, reason: "SECTION_SCOPE_PREFIX_CHANGED" };
-  }
-  const baseSuffix = baseMarkdown.slice(b.end);
-  const nextSuffix = nextMarkdown.slice(n.end);
-  if (baseSuffix !== nextSuffix) {
-    return { ok: false, reason: "SECTION_SCOPE_EXCEEDED" };
-  }
-  return { ok: true };
-}
 
 export type DocumentEffectSummary = {
   /** NONE = pre-effect (no D4 transaction attempted). */
@@ -1388,15 +1206,55 @@ export function formatDocumentEffectAck(effect: DocumentEffectSummary | null): s
         "",
         "La proposition précédente n'est plus valable — demande une nouvelle rédaction.",
       );
-    } else if (effect.reason === "CANDIDATE_HEAD_MOVED" || effect.reason === "HISTORICAL_HEAD_MOVED") {
+    } else     if (effect.reason === "CANDIDATE_HEAD_MOVED" || effect.reason === "HISTORICAL_HEAD_MOVED") {
       lines.push(
         "",
         "La version courante a changé — une nouvelle qualification est nécessaire.",
       );
+    } else if (
+      effect.reason === "SECTION_AMBIGUOUS_OR_MISSING_IN_BASE" ||
+      effect.reason === "SECTION_AMBIGUOUS_IN_PROPOSAL" ||
+      effect.reason === "SECTION_CONTENT_UNCLEAR_IN_PROPOSAL" ||
+      effect.reason === "SECTION_TARGET_OVERLAP" ||
+      effect.reason === "SECTION_AMBIGUOUS_OR_MISSING_IN_NEXT" ||
+      effect.reason === "SECTION_SCOPE_PREFIX_CHANGED" ||
+      effect.reason === "SECTION_SCOPE_EXCEEDED" ||
+      effect.reason === "NO_SECTION_STRUCTURE"
+    ) {
+      lines.push(
+        "",
+        "La révision ciblée n'a pas pu être appliquée : les sections à modifier sont ambiguës, introuvables ou hors périmètre.",
+        "Reformule les cibles (une ou plusieurs sections nommées) ou demande une révision du document entier.",
+      );
+    } else if (
+      effect.reason === "DOCUMENT_PROPOSAL_MISSING" ||
+      effect.reason === "DOCUMENT_PROPOSAL_EMPTY" ||
+      effect.reason === "DOCUMENT_PROPOSAL_AMBIGUOUS"
+    ) {
+      lines.push(
+        "",
+        "Aucune proposition documentaire exploitable n'a été produite sur ce tour.",
+      );
+    } else if (effect.reason === "NO_EXPLICIT_WRITE" || effect.reason === "SEMANTIC_NONE") {
+      lines.push(
+        "",
+        "Aucune écriture documentaire n'était demandée ou qualifiée sur ce tour.",
+      );
+    } else if (effect.reason === "QUALIFIED_BUT_NOT_APPLIED" || effect.reason === "MERGE_FAILED") {
+      lines.push(
+        "",
+        "L'intention documentaire a été comprise, mais la proposition n'a pas pu être appliquée.",
+      );
+    } else if (effect.reason) {
+      // RB-18/26 — never claim « non qualifiée » when a concrete downstream reason exists.
+      lines.push(
+        "",
+        "L'intention a pu être comprise, mais aucun enregistrement n'a été effectué — la proposition n'est pas devenue une version.",
+      );
     } else {
       lines.push(
         "",
-        "La demande n'a pas été qualifiée pour une écriture. La réponse Nora ci-dessus n'est pas un verdict d'enregistrement.",
+        "Aucun enregistrement documentaire n'a été effectué sur ce tour.",
       );
     }
     return lines.join("\n");

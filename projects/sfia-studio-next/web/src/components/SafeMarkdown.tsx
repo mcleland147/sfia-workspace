@@ -21,13 +21,14 @@ function safeHref(href: string): string | null {
 
 function inlineFormat(text: string): string {
   let s = escapeHtml(text);
+  s = s.replace(/&lt;code&gt;([\s\S]*?)&lt;\/code&gt;/g, "<code>$1</code>");
   s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, "<em>$1</em>");
   s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label, href) => {
     const h = safeHref(String(href));
-    if (!h) return escapeHtml(String(label));
-    return `<a href="${escapeHtml(h)}" rel="noopener noreferrer" target="_blank">${escapeHtml(String(label))}</a>`;
+    if (!h) return String(label);
+    return `<a href="${escapeHtml(h)}" rel="noopener noreferrer" target="_blank">${String(label)}</a>`;
   });
   return s;
 }
@@ -74,6 +75,31 @@ function renderMarkdown(md: string): string {
 
   while (i < lines.length) {
     const line = lines[i];
+    // UAT-13 — contractual document body belongs in the viewer, not raw in the thread.
+    const docFence = line.match(/^(`{3,}|~{3,})\s*sfia-document\b/i);
+    if (docFence && !inCode) {
+      flushList();
+      flushTable();
+      const fenceChar = docFence[1]![0]!;
+      const fenceLen = docFence[1]!.length;
+      i += 1;
+      while (i < lines.length) {
+        const close = lines[i]!.match(/^(`{3,}|~{3,})\s*$/);
+        if (
+          close &&
+          close[1]![0] === fenceChar &&
+          close[1]!.length >= fenceLen
+        ) {
+          i += 1;
+          break;
+        }
+        i += 1;
+      }
+      out.push(
+        `<p class="safe-md-doc-ref"><em>Document proposé — contenu intégral dans la visionneuse.</em></p>`,
+      );
+      continue;
+    }
     if (line.startsWith("```")) {
       flushList();
       flushTable();

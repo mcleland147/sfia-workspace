@@ -1,0 +1,672 @@
+/**
+ * Cycle 2 regularization — exact confirmation, post-claim recheck, independent mission.
+ * PostgreSQL e2e. SCRIPTED adapter only.
+ */
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { config } from "dotenv";
+config({ path: ".env.local" });
+
+import { mkdirSync, mkdtempSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
+import { eq, sql } from "drizzle-orm";
+import { db } from "@/db/client";
+import { cognitiveWorks, effectAttempts, technicalContracts } from "@/db/schema";
+import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
+import { loadInvestigationSnapshot } from "@/domains/conversation/investigation-persistence";
+import {
+  authorizeCursorExecution,
+  dispatchCursorExecution,
+  prepareCursorExecution,
+  releasePreparedCursorAttempt,
+} from "@/domains/execution/cursor-attempt-service";
+import { getScriptedRun } from "@/domains/execution/cursor-sdk-adapter";
+import { qualificationInspectionRef } from "@/domains/execution/mandate-applicability";
+import { continuityTestHooks } from "@/domains/execution/realization-continuity";
+import {
+  createTechnicalContract,
+  getTechnicalContract,
+  listTechnicalContracts,
+} from "@/domains/execution/technical-contract";
+import { qualifyTechnicalContractReadyServerSide } from "@/domains/execution/technical-contract-server-ready";
+import type { TechnicalContractBody } from "@/domains/execution/types";
+import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
+import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
+import { newId } from "@/lib/ids";
+
+function body(mission: string): TechnicalContractBody {
+  return withScriptedRestitution({
+    title: mission,
+    engagements: {
+      willDo: mission,
+      willNotDo: "Aucun effet externe",
+      expectedResult: "Résultat local vérifiable",
+      pilotControl: "Autorisation du Pilote",
+    },
+    volets: {
+      mission,
+      perimeter: "page locale",
+      capabilitiesAuthority: "édition locale",
+      stopConditions: "STOP si une donnée client apparaît",
+      proofsSources: "compte rendu local",
+      integrity: "empreinte du contrat",
+    },
+    instructionText: mission,
+    risks: ["donnée fictive incomplète"],
+    exclusions: ["réseau", "données client"],
+    acceptance: { criteria: ["la page s'ouvre hors ligne"], expectedProofs: ["compte rendu local"] },
+    executor: {
+      kind: "CURSOR_SDK_LOCAL",
+      capabilities: ["édition locale"],
+      permissionsNeeded: ["lecture des documents"],
+    },
+    stopConditions: ["STOP si une donnée client apparaît"],
+    reversibilityLimits: ["suppression des fichiers locaux"],
+    gitScope: { required: false },
+  });
+}
+
+async function turn(
+  seeded: Awaited<ReturnType<typeof seedPilotProjectWithCognitiveFiliation>>,
+  extra: Partial<Parameters<typeof bridgeNoraTurnToContractPreparation>[0]> = {},
+) {
+  return bridgeNoraTurnToContractPreparation({
+    pilotId: seeded.pilotId,
+    projectId: seeded.projectId,
+    preparationId: seeded.preparationId,
+    conversationId: newId("conv"),
+    turnCommandId: newId("tcmd"),
+    userText: "Préparer la réalisation locale",
+    workId: seeded.cognitiveWorkId,
+    workRevision: seeded.cognitiveRevision,
+    productionInstruction: "Construire une page locale autonome à partir des documents fictifs.",
+    acceptanceCriteria: ["la page s'ouvre hors ligne"],
+    mission: "Construire la page locale",
+    willDo: "Construire la page locale",
+    expectedResult: "Une page locale autonome",
+    attemptPrepare: true,
+    ...extra,
+  });
+}
+
+describe("PostgreSQL contract confirmation, authority and attachment", () => {
+  beforeAll(() => {
+    if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) throw new Error("e2e only");
+    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
+    const root = mkdtempSync(join(tmpdir(), "sfia-authority-"));
+    mkdirSync(root, { recursive: true });
+    process.env.SFIA_CURSOR_WORKSPACE_ROOT = root;
+  });
+
+  afterEach(() => {
+    continuityTestHooks.beforeReadyLock = null;
+    continuityTestHooks.afterClaimBeforeRecheck = null;
+  });
+
+  it("gives a new mission its own intervention when one contract already exists", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const first = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: body("Construire la page locale"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const created = await turn(seeded, { realizationOperation: "new_mission" });
+    expect(created.prepared?.contractKey).toBeTruthy();
+    expect(created.prepared?.contractKey).not.toBe(first.contractKey);
+    const rows = await listTechnicalContracts({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+    });
+    const mission = rows.find((row) => row.contractKey === created.prepared?.contractKey);
+    const unchanged = rows.find((row) => row.id === first.contractId);
+    expect(mission?.interventionId).toBeTruthy();
+    expect(mission?.interventionId).not.toBe(first.interventionId);
+    expect(unchanged?.version).toBe(first.version);
+    expect(unchanged?.fingerprint).toBe(first.fingerprint);
+
+    const same = await turn(seeded, {
+      realizationOperation: "same_intervention",
+      interventionId: first.interventionId,
+      mission: "Produire la légende locale",
+      willDo: "Produire la légende locale",
+    });
+    const legend = (
+      await listTechnicalContracts({ pilotId: seeded.pilotId, projectId: seeded.projectId })
+    ).find((row) => row.contractKey === same.prepared?.contractKey);
+    expect(legend?.interventionId).toBe(first.interventionId);
+    expect(legend?.contractKey).not.toBe(first.contractKey);
+    expect(legend?.contractKey).not.toBe(mission?.contractKey);
+
+    const replayTurn = newId("tcmd");
+    const replayed = await turn(seeded, {
+      turnCommandId: replayTurn,
+      realizationOperation: "same_intervention",
+      interventionId: first.interventionId,
+      mission: "Produire la légende locale",
+      willDo: "Produire la légende locale",
+    });
+    const again = await turn(seeded, {
+      turnCommandId: replayTurn,
+      realizationOperation: "same_intervention",
+      interventionId: first.interventionId,
+      mission: "Produire la légende locale",
+      willDo: "Produire la légende locale",
+    });
+    expect(again.prepared?.contractId).toBe(replayed.prepared?.contractId);
+
+    const revised = await turn(seeded, {
+      realizationOperation: "revise",
+      contractKey: first.contractKey,
+      mission: "Construire la page locale avec la reprise",
+      willDo: "Construire la page locale avec la reprise",
+    });
+    expect(revised.prepared?.contractKey).toBe(first.contractKey);
+    expect(revised.prepared?.version).toBe(first.version + 1);
+    const after = await listTechnicalContracts({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+    });
+    expect(after.find((row) => row.id === mission?.id)?.fingerprint).toBe(mission?.fingerprint);
+    expect(after.find((row) => row.id === legend?.id)?.fingerprint).toBe(legend?.fingerprint);
+
+    const ambiguous = await turn(seeded, { realizationOperation: "ambiguous" });
+    expect(ambiguous.prepared).toBeNull();
+    const other = await seedPilotProjectWithCognitiveFiliation("other");
+    const foreign = await turn(other, { contractKey: first.contractKey, realizationOperation: "revise" });
+    expect(foreign.prepared).toBeNull();
+  });
+
+  it("requires a confirmation of the exact contract before a later revision can be READY", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const draft = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: body("Construire la page locale"),
+      markReady: false,
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const inherited = await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, seeded.cognitiveWorkId));
+    const inheritedState = JSON.parse(inherited[0]!.stateJson);
+    inheritedState.contractApplicability = "unchanged_applicable";
+    await db
+      .update(cognitiveWorks)
+      .set({ revision: seeded.cognitiveRevision + 1, stateJson: JSON.stringify(inheritedState) })
+      .where(eq(cognitiveWorks.id, seeded.cognitiveWorkId));
+    await expect(
+      qualifyTechnicalContractReadyServerSide({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        contractId: draft.contractId,
+        preparationId: seeded.preparationId,
+      }),
+    ).rejects.toThrow(/confirmation/i);
+    const stillDraft = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: draft.contractId,
+    });
+    expect(stillDraft.status).toBe("DRAFT");
+    inheritedState.contractConfirmation = {
+      result: "unchanged_applicable",
+      projectId: seeded.projectId,
+      pilotId: seeded.pilotId,
+      contractId: "tctr_other",
+      contractKey: "rctr_other",
+      version: draft.version,
+      fingerprint: draft.fingerprint,
+      workId: seeded.cognitiveWorkId,
+      confirmationRevision: seeded.cognitiveRevision + 1,
+      sourceRefs: ["GIT:local@deadbeef"],
+      restrictionRefs: ["q1"],
+    };
+    await db
+      .update(cognitiveWorks)
+      .set({ stateJson: JSON.stringify(inheritedState) })
+      .where(eq(cognitiveWorks.id, seeded.cognitiveWorkId));
+    await expect(
+      qualifyTechnicalContractReadyServerSide({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        contractId: draft.contractId,
+        preparationId: seeded.preparationId,
+      }),
+    ).rejects.toThrow(/autre contrat/);
+
+    const confirmed = await turn(seeded, {
+      attemptPrepare: false,
+      realizationOperation: "consult",
+      applicability: "unchanged_applicable",
+      contractKey: draft.contractKey,
+    });
+    expect(confirmed.prepared).toBeNull();
+    const snap = await loadInvestigationSnapshot({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      workId: seeded.cognitiveWorkId,
+    });
+    expect(snap?.contractConfirmation?.contractId).toBe(draft.contractId);
+    expect(snap?.contractConfirmation?.fingerprint).toBe(draft.fingerprint);
+    expect(snap?.contractConfirmation?.confirmationRevision).toBeGreaterThan(seeded.cognitiveRevision);
+    const ready = await qualifyTechnicalContractReadyServerSide({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: draft.contractId,
+      preparationId: seeded.preparationId,
+    });
+    expect(ready.status).toBe("READY");
+    const stored = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: draft.contractId,
+    });
+    expect(stored.version).toBe(draft.version);
+    expect(stored.cognitiveRevision).toBe(seeded.cognitiveRevision);
+    expect(stored.fingerprint).toBe(draft.fingerprint);
+  });
+
+  it("refuses READY when a concurrent revision lands before the write", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const draft = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: body("Construire la page locale"),
+      markReady: false,
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    await turn(seeded, {
+      attemptPrepare: false,
+      realizationOperation: "consult",
+      applicability: "unchanged_applicable",
+      contractKey: draft.contractKey,
+    });
+    continuityTestHooks.beforeReadyLock = async () => {
+      await db
+        .update(cognitiveWorks)
+        .set({ revision: sql`${cognitiveWorks.revision} + 1` })
+        .where(eq(cognitiveWorks.id, seeded.cognitiveWorkId));
+    };
+    await expect(
+      qualifyTechnicalContractReadyServerSide({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        contractId: draft.contractId,
+        preparationId: seeded.preparationId,
+      }),
+    ).rejects.toThrow(/obsolète/);
+    const row = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: draft.contractId,
+    });
+    expect(row.status).toBe("DRAFT");
+  });
+
+  it("refuses a stale mandate before claim and after claim without calling the provider", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const contract = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: body("Construire la page locale"),
+      markReady: true,
+      sourcesSufficient: true,
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    await db
+      .update(technicalContracts)
+      .set({
+        readinessJson: JSON.stringify({
+          ready: true,
+          documentComplete: true,
+          sourcesSufficient: true,
+          unknownRestrictions: [],
+          blockedReasons: [],
+          cognitiveFiliation: {
+            originRevision: seeded.cognitiveRevision,
+            qualificationRevision: seeded.cognitiveRevision,
+            fingerprint: contract.fingerprint,
+            workId: seeded.cognitiveWorkId,
+          },
+        }),
+      })
+      .where(eq(technicalContracts.id, contract.contractId));
+    const prepared = await prepareCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: contract.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    await authorizeCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+      statement: "Oui, qualification courante",
+      inspectedFingerprint: contract.fingerprint,
+      confirmed: true,
+    });
+    await db
+      .update(technicalContracts)
+      .set({
+        readinessJson: JSON.stringify({
+          ready: true,
+          cognitiveFiliation: {
+            originRevision: seeded.cognitiveRevision,
+            qualificationRevision: seeded.cognitiveRevision + 4,
+            fingerprint: contract.fingerprint,
+            workId: seeded.cognitiveWorkId,
+          },
+        }),
+      })
+      .where(eq(technicalContracts.id, contract.contractId));
+    await expect(
+      dispatchCursorExecution({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        attemptId: prepared.attemptId,
+      }),
+    ).rejects.toThrow(/mandat/i);
+    const before = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prepared.attemptId))
+    )[0]!;
+    expect(before.status).toBe("AUTHORIZED");
+    expect(getScriptedRun(prepared.attemptId)).toBeNull();
+
+    const second = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: body("Construire le pense-bête local"),
+      markReady: true,
+      sourcesSufficient: true,
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    await db
+      .update(technicalContracts)
+      .set({
+        readinessJson: JSON.stringify({
+          ready: true,
+          cognitiveFiliation: {
+            originRevision: seeded.cognitiveRevision,
+            qualificationRevision: seeded.cognitiveRevision,
+            fingerprint: second.fingerprint,
+            workId: seeded.cognitiveWorkId,
+          },
+        }),
+      })
+      .where(eq(technicalContracts.id, second.contractId));
+    const reserved = await prepareCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: second.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    await authorizeCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: reserved.attemptId,
+      statement: "Oui, qualification inspectée",
+      inspectedFingerprint: second.fingerprint,
+      confirmed: true,
+    });
+    continuityTestHooks.afterClaimBeforeRecheck = async () => {
+      await db
+        .update(technicalContracts)
+        .set({
+          readinessJson: JSON.stringify({
+            ready: true,
+            cognitiveFiliation: {
+              originRevision: seeded.cognitiveRevision,
+              qualificationRevision: seeded.cognitiveRevision + 7,
+              fingerprint: second.fingerprint,
+              workId: seeded.cognitiveWorkId,
+            },
+          }),
+        })
+        .where(eq(technicalContracts.id, second.contractId));
+    };
+    await expect(
+      dispatchCursorExecution({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        attemptId: reserved.attemptId,
+      }),
+    ).rejects.toThrow(/requalification|mandat/i);
+    continuityTestHooks.afterClaimBeforeRecheck = null;
+    const failed = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, reserved.attemptId))
+    )[0]!;
+    expect(failed.status).toBe("FAILED");
+    expect(failed.resultJson).toContain("MANDATE_OBSOLETE_AFTER_CLAIM");
+    expect(failed.resultJson).not.toContain("sendRequestedAt");
+    expect(getScriptedRun(reserved.attemptId)).toBeNull();
+
+    const continued = await prepareCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: second.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    await authorizeCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: continued.attemptId,
+      statement: "Oui, nouvelle qualification",
+      inspectedFingerprint: second.fingerprint,
+      confirmed: true,
+    });
+    await dispatchCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: continued.attemptId,
+    });
+    expect(getScriptedRun(continued.attemptId)).not.toBeNull();
+    expect(getScriptedRun(reserved.attemptId)).toBeNull();
+    const historical = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, reserved.attemptId))
+    )[0]!;
+    expect(historical.status).toBe("FAILED");
+  });
+
+  it("refuses authorization when the qualification changed after inspection, without recording Oui", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const contract = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: body("Qualifier la page locale"),
+      markReady: true,
+      sourcesSufficient: true,
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const inspected = {
+      ready: true,
+      documentComplete: true,
+      sourcesSufficient: true,
+      unknownRestrictions: [],
+      blockedReasons: [],
+      cognitiveFiliation: {
+        originRevision: seeded.cognitiveRevision,
+        qualificationRevision: seeded.cognitiveRevision,
+        fingerprint: contract.fingerprint,
+        workId: seeded.cognitiveWorkId,
+      },
+    };
+    await db
+      .update(technicalContracts)
+      .set({ readinessJson: JSON.stringify(inspected) })
+      .where(eq(technicalContracts.id, contract.contractId));
+    const inspectedRef = qualificationInspectionRef({
+      contractId: contract.contractId,
+      version: contract.version,
+      fingerprint: contract.fingerprint,
+      readiness: inspected,
+    });
+    await expect(
+      prepareCursorExecution({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        contractId: contract.contractId,
+        correlationKey: newId("corr"),
+        workspaceKey: "default",
+        inspectedQualificationRef: "qualification-differente",
+      }),
+    ).rejects.toThrow(/Qualification inspectée/);
+    const prepared = await prepareCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: contract.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+      inspectedQualificationRef: inspectedRef,
+    });
+    await db
+      .update(technicalContracts)
+      .set({
+        readinessJson: JSON.stringify({
+          ...inspected,
+          cognitiveFiliation: {
+            ...inspected.cognitiveFiliation,
+            qualificationRevision: seeded.cognitiveRevision + 2,
+          },
+        }),
+      })
+      .where(eq(technicalContracts.id, contract.contractId));
+    await expect(
+      authorizeCursorExecution({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        attemptId: prepared.attemptId,
+        statement: "Oui sur une qualification qui n'est plus celle inspectée",
+        inspectedFingerprint: contract.fingerprint,
+        inspectedQualificationRef: inspectedRef,
+        confirmed: true,
+      }),
+    ).rejects.toThrow(/qualification a changé/);
+    const row = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prepared.attemptId))
+    )[0]!;
+    expect(row.status).toBe("REQUIRES_REQUALIFICATION");
+    expect(row.decisionId).toBeNull();
+    expect(getScriptedRun(prepared.attemptId)).toBeNull();
+    const current = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: contract.contractId,
+    });
+    const currentRef = qualificationInspectionRef({
+      contractId: current.id,
+      version: current.version,
+      fingerprint: current.fingerprint,
+      readiness: current.readiness,
+    });
+    const again = await prepareCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: contract.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+      inspectedQualificationRef: currentRef,
+    });
+    expect(again.status).toBe("PREPARED");
+    expect(again.attemptId).not.toBe(prepared.attemptId);
+    expect(getScriptedRun(again.attemptId)).toBeNull();
+  });
+
+  it("closes a consultation without a human refusal and allows a new preparation", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const contract = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: body("Fermer la consultation"),
+      markReady: true,
+      sourcesSufficient: true,
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const inspected = {
+      ready: true,
+      documentComplete: true,
+      sourcesSufficient: true,
+      unknownRestrictions: [],
+      blockedReasons: [],
+      cognitiveFiliation: {
+        originRevision: seeded.cognitiveRevision,
+        qualificationRevision: seeded.cognitiveRevision,
+        fingerprint: contract.fingerprint,
+        workId: seeded.cognitiveWorkId,
+      },
+    };
+    await db
+      .update(technicalContracts)
+      .set({ readinessJson: JSON.stringify(inspected) })
+      .where(eq(technicalContracts.id, contract.contractId));
+    const inspectedRef = qualificationInspectionRef({
+      contractId: contract.contractId,
+      version: contract.version,
+      fingerprint: contract.fingerprint,
+      readiness: inspected,
+    });
+    const prepared = await prepareCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: contract.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+      inspectedQualificationRef: inspectedRef,
+    });
+    const released = await releasePreparedCursorAttempt({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+    });
+    expect(released.status).toBe("REQUIRES_REQUALIFICATION");
+    expect(released.decisionId).toBeNull();
+    const row = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prepared.attemptId))
+    )[0]!;
+    expect(row.decisionId).toBeNull();
+    await expect(
+      authorizeCursorExecution({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        attemptId: prepared.attemptId,
+        statement: "Oui sur une consultation déjà fermée",
+        inspectedFingerprint: contract.fingerprint,
+        inspectedQualificationRef: inspectedRef,
+        confirmed: true,
+      }),
+    ).rejects.toThrow(/non autorisable/);
+    const again = await prepareCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: contract.contractId,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+      inspectedQualificationRef: inspectedRef,
+    });
+    expect(again.status).toBe("PREPARED");
+    expect(getScriptedRun(prepared.attemptId)).toBeNull();
+    expect(getScriptedRun(again.attemptId)).toBeNull();
+  });
+});

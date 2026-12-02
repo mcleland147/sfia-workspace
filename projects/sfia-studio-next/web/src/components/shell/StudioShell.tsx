@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   runOpenPreparation,
@@ -20,10 +20,12 @@ import {
   resolvePersonalBreadcrumb,
   resolveRailVariant,
 } from "./studio-rail";
+import {
+  PersonalRailSettingsMenu,
+  SETTINGS_INTEGRATIONS_HREF,
+} from "./PersonalRailSettingsMenu";
 import "./studio-shell.css";
-
-/** Existing real account destination — integrations settings (no invented account hub). */
-const ACCOUNT_HREF = "/settings/integrations";
+import { PersonalRailFavorites, PersonalRailSearch } from "@/components/portfolio/PersonalRailFavorites";
 
 /** Figma 652:* rail glyphs — decorative, paired with visible labels. */
 function railNavGlyph(key: string): string {
@@ -77,11 +79,48 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
   const inProductSpace = Boolean(projectId || preparationId);
   const personalSpace = !inProductSpace;
   const portfolioActive = pathname.startsWith("/portfolio") || pathname === "/";
-  const accountActive = pathname.startsWith("/settings");
+  const accountActive =
+    pathname.startsWith("/settings/integrations") ||
+    pathname.startsWith("/settings/consumption");
   const breadcrumb = resolvePersonalBreadcrumb(pathname, searchParams);
   const onSasVisual = pathname.startsWith("/dev/sas-visual/");
   const onSasPreparation = Boolean(preparationId) || onSasVisual;
   const [openingPrep, setOpeningPrep] = useState(false);
+  const [personalNavOpen, setPersonalNavOpen] = useState(false);
+  const personalDrawerRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!personalNavOpen) return;
+    const root = personalDrawerRef.current;
+    const previous = document.activeElement as HTMLElement | null;
+    const focusable = () =>
+      root
+        ? [...root.querySelectorAll<HTMLElement>("button, a, input, select, textarea")].filter((item) => !item.hasAttribute("disabled"))
+        : [];
+    focusable()[0]?.focus();
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setPersonalNavOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      previous?.focus();
+    };
+  }, [personalNavOpen]);
   const [prepNotice, setPrepNotice] = useState("");
   const activeProjectName = projectSpaceReady ? projectSpace?.projectName ?? null : null;
   const activeProjectSubtitle = projectSpaceReady ? projectSpace?.subtitle ?? null : null;
@@ -151,13 +190,32 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-[11px] shrink-0">
             <span
               aria-hidden
-              className="inline-flex h-10 w-10 items-center justify-center rounded-[12px] text-[22px] font-bold leading-none"
-              style={{ background: "#656fe1", color: "#f4f6fc" }}
+              className="inline-flex items-center justify-center shrink-0"
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 8,
+                padding: 8,
+                background: "#292e5d",
+                color: "#f3f5ff",
+                fontSize: 18,
+                fontWeight: 700,
+                lineHeight: 1,
+              }}
+              data-testid="sfia-logo-mark"
             >
               S
             </span>
             <div className="min-w-0">
-              <div className="text-[19px] font-semibold tracking-tight studio-title leading-[27px]">
+              <div
+                className="studio-title"
+                style={{
+                  fontSize: 17,
+                  fontWeight: 600,
+                  lineHeight: "normal",
+                  color: "#f3f5ff",
+                }}
+              >
                 SFIA Studio
               </div>
               {personalSpace ? (
@@ -166,6 +224,7 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
+          {personalSpace && !projectId ? <PersonalRailSearch /> : null}
           <div className="studio-rail-rule shrink-0" aria-hidden />
 
           {projectId ? (
@@ -304,22 +363,7 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
                 {prepNotice}
               </p>
             ) : null}
-
-            {personalSpace ? (
-              <div className="mt-2">
-                <div className="studio-rail-section mb-1">Accès</div>
-                <Link
-                  href={ACCOUNT_HREF}
-                  className={`studio-rail-nav-item ${
-                    pathname.startsWith("/settings/integrations") ? "is-active" : ""
-                  }`}
-                  aria-current={pathname.startsWith("/settings/integrations") ? "page" : undefined}
-                  data-testid="nav-integrations"
-                >
-                  <span>Intégrations</span>
-                </Link>
-              </div>
-            ) : null}
+            {personalSpace && !projectId ? <PersonalRailFavorites /> : null}
 
             {projectId && projectSpaceReady ? (
               <div className="mt-1 space-y-0.5" data-testid="rail-acces-directs">
@@ -352,30 +396,39 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
                   <span>Sources Git</span>
                 </Link>
                 <Link
+                  href={`/projects/${projectId}?surface=execution`}
+                  className={`studio-rail-direct-link ${
+                    surface === "execution" ? "is-active" : ""
+                  }`}
+                  data-testid="nav-execution"
+                  onClick={() => noteProjectSurfaceNavIntent(projectId, "execution")}
+                  title="Exécution Cursor gouvernée — interventions, LIVE, instruction"
+                >
+                  <span aria-hidden className="studio-rail-nav-glyph">
+                    ▷
+                  </span>
+                  <span>Exécution</span>
+                </Link>
+                <Link
                   href={`/projects/${projectId}?surface=publication`}
                   className={`studio-rail-direct-link ${
                     surface === "publication" ? "is-active" : ""
                   }`}
                   data-testid="nav-resultats"
                   onClick={() => noteProjectSurfaceNavIntent(projectId, "publication")}
-                  title="Publication Git existante (préparation / autorisation / dispatch) — libellé Figma provisoire"
+                  title="Résultats & preuves D8 — SYNTHÈSE / LIVRABLES ET TESTS / GIT & PIÈCES / ÉCARTS"
                 >
                   <span aria-hidden className="studio-rail-nav-glyph">
                     ▦
                   </span>
-                  <span>Résultats et preuves</span>
+                  <span>Résultats & preuves</span>
                 </Link>
               </div>
             ) : null}
           </nav>
 
           <div className="studio-shell-rail-foot" data-testid="studio-rail-account">
-            <Link
-              href={ACCOUNT_HREF}
-              className="studio-account-link"
-              data-testid="nav-account"
-              aria-label="Compte — Intégrations"
-            >
+            <div className="studio-account-row">
               <span
                 aria-hidden
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold shrink-0"
@@ -383,14 +436,13 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
               >
                 P
               </span>
-              <div className="text-xs min-w-0">
+              <div className="text-xs min-w-0 flex-1">
                 <div className="font-semibold text-[14px]">Pilote</div>
                 <div className="muted">{inProductSpace ? "Connecté" : "Espace personnel"}</div>
               </div>
-              <span aria-hidden className="muted ml-auto text-lg leading-none">
-                ⌄
-              </span>
-            </Link>
+              {/* ML5 MP-17 — settings foot on every authenticated rail variant */}
+              <PersonalRailSettingsMenu pathname={pathname} />
+            </div>
           </div>
         </div>
       </aside>
@@ -402,6 +454,9 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
             data-testid="studio-shell-topbar"
           >
             <div className="flex items-center gap-3 min-w-0 md:hidden">
+              <button type="button" className="md:hidden" data-testid="personal-nav-open" aria-expanded={personalNavOpen} aria-controls="personal-nav-drawer" onClick={() => setPersonalNavOpen(true)}>
+                Menu
+              </button>
               <span
                 aria-hidden
                 className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-[8px] text-sm font-bold"
@@ -424,11 +479,10 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
                 PROJET NON CRÉÉ
               </span>
             ) : (
-              <Link
-                href={ACCOUNT_HREF}
+              <div
                 className="studio-account-link shrink-0"
                 data-testid="nav-account-top"
-                aria-label="Compte — Intégrations"
+                aria-label="Pilote"
               >
                 <span
                   aria-hidden
@@ -438,7 +492,7 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
                   P
                 </span>
                 <span className="hidden sm:inline text-[13px] text-[var(--muted)]">Pilote</span>
-              </Link>
+              </div>
             )}
           </header>
         ) : (
@@ -506,10 +560,27 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
               ? "1"
               : undefined
           }
+          data-realization-layout={
+            projectId &&
+            !projectSpaceBlocked &&
+            ["execution", "publication"].includes(parseStudioSurface(surface) ?? "")
+              ? "1"
+              : undefined
+          }
         >
           {children}
         </main>
 
+        {personalSpace && personalNavOpen ? (
+          <div className="studio-personal-drawer md:hidden" onClick={() => setPersonalNavOpen(false)}>
+            <div ref={personalDrawerRef} id="personal-nav-drawer" className="studio-personal-drawer-panel" role="dialog" aria-modal="true" aria-label="Navigation personnelle" onClick={(event) => event.stopPropagation()}>
+              <button type="button" onClick={() => setPersonalNavOpen(false)}>Fermer</button>
+              <Link href="/portfolio" onClick={() => setPersonalNavOpen(false)}>Portefeuille</Link>
+              <button type="button" disabled={openingPrep} onClick={() => void handleOpenPreparation()}>Nouveau projet</button>
+              <PersonalRailFavorites />
+            </div>
+          </div>
+        ) : null}
         {personalSpace ? (
           <nav
             className="studio-shell-bottom-nav md:hidden"
@@ -540,7 +611,7 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
               {openingPrep ? "…" : "Créer"}
             </button>
             <Link
-              href={ACCOUNT_HREF}
+              href={SETTINGS_INTEGRATIONS_HREF}
               className={accountActive ? "is-active" : ""}
               aria-current={accountActive ? "page" : undefined}
               data-testid="mobile-nav-account"

@@ -1,7 +1,2107 @@
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-CI-ACCEPTANCE
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: construction CI isolée. RECETTE non modifiée. DEV non relancé.
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `d265611b19508401df2f53b9808bb6dc04ba4c82`
+- **commit**: aucun commit produit.
+- **schema_revision**: inchangé, `031`.
+- **scope**: session Better Auth signée dans le test, parcours navigateur authentifié, publication documentaire substituée, continuité sans second envoi, oracle Nora `COMPLETE`, confirmation C4-R01. Pas de CI distante.
+- **preuves**: copie isolée, `npm ci` 508 paquets, TypeScript CI 0 erreur, scan secret pass, migrations 31, évolution 029 vers le schéma courant, Vitest 36/36, Playwright 2/2, build opérateur `DLs9abZnsJOcVhTkY-dAz` inchangé. Durée 64 s. Empreinte `7809d5d3209d3140c7dce59e6eb2bee43bdfb40f`, arbre `96775fbff819f3f0efc4b92f855373a4eb343be9`. CI GitHub non exécutée.
+- **reserves**: confinement réseau non revendiqué. C4-R04 OPEN. Livraison 1 NOT ACCEPTED. Lot 1 NOT ACCEPTED. Lot 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES. Lot 3 FINAL ACCEPTANCE PENDING. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-CI-FINALIZATION
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: construction CI isolée. RECETTE non modifiée. DEV non relancé.
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `d265611b19508401df2f53b9808bb6dc04ba4c82`
+- **commit**: aucun commit produit.
+- **schema_revision**: inchangé, `031`.
+- **scope**: blocages du gate, du runtime PostgreSQL et du scan ; tour Nora substitué par le conducteur ; contrôle commun C4-R01. Pas de session navigateur signée. Pas de CI distante.
+- **preuves**: copie isolée, `npm ci` 508 paquets, TypeScript CI 0 erreur, Vitest 33/33, Playwright 1/1, migrations 31, évolution 029 vers le schéma courant, build opérateur `DLs9abZnsJOcVhTkY-dAz` inchangé. Durée 62 s. Empreinte `8856078bd659cc754fac33937ded564bae5a470e`, arbre `3e6fd0fa8722a1ac2a75c196e01fa03c938df044`. CI GitHub non exécutée.
+- **reserves**: session Better Auth navigateur non établie. C4-R04 OPEN. Livraison 1 NOT ACCEPTED. Lot 1 NOT ACCEPTED. Lot 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES. Lot 3 FINAL ACCEPTANCE PENDING. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-CONTINUOUS-INTEGRATION-COMPLETION
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: construction CI isolée. RECETTE non modifiée. DEV non relancé.
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `d265611b19508401df2f53b9808bb6dc04ba4c82`
+- **commit**: aucun commit produit. Le dispositif reste local.
+- **schema_revision**: inchangé, `031`. Aucune migration nouvelle.
+- **scope**: finalisation du socle CI. Détection et gate testés, build isolé, identité PostgreSQL, non-émission, parcours de connaissance, document, cognition, Git scripté et réalisation scriptée.
+- **preuves**: copie isolée, `npm ci` 508 paquets, TypeScript CI 0 erreur, Vitest 31/31, build production, Playwright 1/1, migrations 31, évolution 029 vers le schéma courant, build opérateur `DLs9abZnsJOcVhTkY-dAz` inchangé. Durée murale de la qualification finale : 89 s. Empreinte synthétique `ae834d253da0c241d0d7fb73e313dee28c00d253`, arbre `ce257cd751a29397f48624d38fd4eb60e852cdbe`. CI GitHub non exécutée. Couverture fonctionnelle partielle : pas de tour Nora de bout en bout, pas de session navigateur authentifiée, C4-R01 ouvert.
+- **reserves**: C4-R01 OPEN. C4-R04 OPEN. Livraison 1 NOT ACCEPTED. Lot 1 NOT ACCEPTED. Lot 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES. Lot 3 FINAL ACCEPTANCE PENDING. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-CONTINUOUS-INTEGRATION
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: construction locale isolée. RECETTE non modifiée. DEV non relancé.
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `d265611b19508401df2f53b9808bb6dc04ba4c82`
+- **commit**: aucun commit produit dans ce cycle. Le dispositif reste local jusqu'au GO de publication.
+- **schema_revision**: inchangé, `031`. Aucune migration nouvelle. Le dispositif applique les migrations existantes sur une base synthétique.
+- **scope**: socle d'intégration continue neuf, conçu depuis le produit actuel. Workflow Next remplacé. Contrôles de compilation, de données, de frontières et de parcours. Les tests historiques ne sont pas collectés et ne sont pas supprimés.
+- **preuves**: qualification locale. CI GitHub non exécutée.
+- **reserves**: C4-R01 OPEN. C4-R04 OPEN. Livraison 1 NOT ACCEPTED. Lot 1 NOT ACCEPTED. Lot 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES. Lot 3 FINAL ACCEPTANCE PENDING. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-02-ML5-L3-C4-FINAL-CORRECTION
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV only — identité des lectures Git, dépendances transitives, indentation du registre
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `c1be74692d3056d666984875edc70210cf8f5acb`
+- **commit**: `fix(next): finalize realization evidence confidentiality and registry hierarchy`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: une lecture de production reste attachée au projet, à la tentative, au dépôt, au chemin et au commit. Une réponse tardive ou un changement de bilan ne réaffiche pas le corps précédent. Une réponse qui a reçu une réponse déjà dépendante conserve ces identifiants, y compris après la sortie du tour d'origine de la fenêtre. Les cartes de bilan commencent au niveau du nom de l'intervention.
+- **preuves**: 12 tests, provider_contacted NO. Corps simulé `CORPS-VALIDATION` au commit `9a7c2d1e4b80`. Bilan suivant `res-006` au commit `ab12cd34ef56`. Carte alignée sur le titre, delta 0 CSS px. Build visuel `.next-e2e` `El55w0bUG_Roe020mEZMT`.
+- **reserves**: Nora LIVE non appelée. Corps GitHub réel non ouvert. Les tours historiques sans `mobilizedAttemptIds` ne reçoivent pas de filiation reconstruite. CI NOT RUN — BY MANDATE. NO RELEASE.
+- **rollback**: conserver le runtime `blJO5cMXqVEPS3HLDeQkI` avant remplacement. Rollbacks antérieurs inchangés.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-L3-C4-WORKSPACE-ERGONOMICS
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — hauteur utile, registre dépliable, consultation des pièces, dépendances indirectes
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `28dbc7b6251936b4bf393667037f2d50746c8ab0`
+- **commit**: `fix(next): complete workspace ergonomics and evidence access`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: les panneaux de résultats prennent la hauteur disponible, avec la même marge basse de 16 CSS px que l'exécution. Le registre des bilans se déplie par intervention. Les pièces détenues se consultent par les lecteurs existants, au commit enregistré. Une réponse qui a reçu une source de réalisation dans son contexte ou dans un acquis sélectionné est masquée après révocation.
+- **mesures**: viewport 1680×970, 1680×1200 et 1280×900. Marge basse des résultats 16 CSS px, hauteur 718 / 948 / 648. Exécution de référence, marge 16, hauteur 718. Build visuel `.next-e2e` `MQQwPq3wElHqK--m_iqHm`.
+- **reserves**: la hauteur 688 px des maquettes n'est plus la cible. Pas de conformité pixel globale. Nora LIVE non appelée. CI NOT RUN — BY MANDATE. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-L3-C4-FINALIZATION
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — finalisation de la convergence fonctionnelle et UX
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `f7b7d5ce02a037be3962e5e0b976f2ac3b9e9ae7`
+- **commit**: `fix(next): complete realization workspace UX convergence`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: une réponse liée à un dossier dont l'accès est révoqué est masquée entièrement, y compris si elle reformule la source. Le registre traduit les jetons d'exécution. Les onglets occupent la largeur du dossier. L'historique conservé se consulte sans requalification. Le handoff détenu s'affiche sans lien fictif. Le retour Nora du harness reprend le panneau de contexte produit.
+- **mesures**: viewport 1680×970, DPR 1, Inter. Rail 246, liste 437×688, dossier 903×688, écart 18, delta 0 CSS px. Onglets en grille sur 859 px. Contexte 12.09 présent. Build visuel `.next-e2e` `S3VsJWX-2MRP-kQZ1MiZ0`. Rollback du runtime `64Dkn-5GRdiXEMwlr1atx` conservé.
+- **reserves**: pas de conformité pixel globale. DM Sans des maquettes non repris. Nora LIVE non appelée. CI NOT RUN — BY MANDATE. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-L3-C4-UX-CONVERGENCE
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — convergence fonctionnelle et UX des résultats
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `ce58bbdf506bc22e16f75829ad30d1cb4e705d57`
+- **commit**: `feat(next): converge realization results and continuity UX`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: les trois protections résiduelles C3 restent en place. Les sept références v0.19 partagent les composants produit. Le registre des bilans est groupé par intervention. La synthèse, les critères, les livrables, Git, les écarts, le retour Nora et le suivi utilisent les mêmes projections.
+- **mesures**: viewport 1680×970, DPR 1, Inter, rail 246, bandeau 1434×70, liste 437×688, dossier 903×688, écart 18. Écart mesuré 0 CSS px sur ces rectangles. Build visuel isolé `.next-e2e` `wcAqBmZ3HRN3o4dQJy0ny`. Le runtime DEV précédent `YYy1MGYLWHtuS_rb5-myr` est conservé jusqu'à la publication.
+- **reserves**: comparaison pixel régionale non globale, données Horizon limitées au harness, qualification métier des dossiers réels, Nora LIVE non appelée, CI non exécutée. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-L3-C3-FINALIZATION
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — finalisation de la continuité de projet
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `e6207efee7a243bc12fa471e44824c6ce00ad909`
+- **commit**: `fix(next): complete evidence-backed project continuity`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: identité canonique du tour, snapshot et droits relus avant mutation, lecteurs du dossier raccordés au tour, capitalisation d'un acquis corroboré avec provenance.
+- **reserves**: pertinence cognitive LIVE, choix d'outil par Nora LIVE, conversation métier longue, qualification métier des acquis, révocation réelle chez le fournisseur, finition graphique. Quatre échecs de triple restitution non rejoués et non impactés. CI non exécutée. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-L3-C3-PROJECT-CONTINUITY
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — retour Nora et continuité du projet
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `b905021dd136591a64d5025ab64b8e980eb1fa53`
+- **commit**: `feat(next): continue projects from qualified realization results`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: contrôle d'accès avant restitution d'un avis déjà enregistré, suppression de l'écriture de qualification redondante, résolution serveur du dossier sélectionné, tour unique, capitalisation dans les acquis existants, contrat correctif filié.
+- **reserves**: pertinence cognitive LIVE, conversation métier longue, qualification métier de la capitalisation, finition graphique. CI non exécutée. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+- **handoff_c2b_regularise**: `dc9325beec56cde4f8af810db88c3f44429343a1`. Cette publication complète le contenu du pack. Elle n'accepte pas C2B.
+
+## delivery_id: DELIV-2026-12-01-ML5-L3-C2B-FINALIZATION
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — raccordement de l'analyse et démarrage protégé
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `13fe295374112d1e3b94a66e1f952fdb69806e9e`
+- **commit**: `fix(next): integrate realization analysis and secure startup`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: lecture Git au commit de collecte, conducteur commun aux deux parcours, validation exacte des sources, attachement protégé, lecture de continuité sous le droit courant, suspension de la reprise historique au démarrage DEV.
+- **reserves**: pertinence cognitive LIVE, réalisation métier réelle, révocation réelle chez le fournisseur, interactions longues, résilience fournisseur. CI non exécutée. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-L3-C2B-NORA-ANALYSIS
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — analyse cognitive Nora et restitution métier
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `49b5c2f552b77294d8d9fb9ae636eaf9dacccf1d`
+- **commit**: `feat(next): analyze realization evidence with Nora`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: observations internes retirées de la consultation, preuve nouvelle intégrée seulement si elle est lue, outils de lecture du contrat, du rapport SDK, du handoff et des productions, avis structuré rattaché au snapshot, quatre onglets alimentés par le même dossier.
+- **reserves**: pertinence cognitive LIVE, analyse d'une réalisation métier réelle, révocation réelle chez le fournisseur, finition graphique. CI non exécutée. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-L3-C2A-FINALIZATION
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — finalisation ciblée C2A
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `116c7d5a447c4459810899d75d6d182b1448f78a`
+- **commit**: `fix(next): finalize qualification inputs and snapshot integrity`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: entrées communes retenues, avis historique séparé de l'avis courant, refus des origines indéterminées, faits SDK/Git distincts du manifeste, empreinte des observations sous verrou.
+- **reserves**: révocation réelle chez le fournisseur, comparaison Git exhaustive, analyse Nora. CI non exécutée. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-L3-C2A-STUDIO-QUALIFICATION
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — C2A, consolidation et qualification Studio
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `d0ccb66e7ca782538b5bbba9e650bf71b9cd85f4`
+- **commit**: `feat(next): unify realization evidence and Studio qualification`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: dossier commun aux trois restitutions, lecteurs de preuves soumis au droit courant, qualification initiale et post-collecte sur les mêmes règles, requalification compare-and-set, historique de l'avis. C2B non implémenté.
+- **reserves**: pertinence cognitive Nora, révocation réelle chez le fournisseur, comparaison Git bornée. CI non exécutée. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-L3-C2-QUALIFICATION-ANALYSIS
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — cycle 2, qualification et analyse cognitive
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `cc8a429b04c8934249a7bb979bad9890f16f0ad2`
+- **commit**: `feat(next): qualify realization evidence and contextualize Nora analysis`. Le SHA résultant est consigné dans le handoff.
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: corrections CR-C1-01 à CR-C1-04, qualification sur le dossier autorisé, contradiction bloquante, attachement Nora refusé s'il ne correspond plus au snapshot, substitution cognitive distincte d'un avis LIVE.
+- **reserves**: pertinence cognitive LIVE non prouvée. Comparaison Git bornée. CI non exécutée. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-L3-C1-REALIZATION-DOSSIER
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — cycle 1, consolidation du dossier de réalisation
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `519a9bfcb39ebf90cdb4d55b6bd9446da1485957`
+- **commit**: `feat(next): consolidate realization dossier and evidence access`. Le SHA résultant est consigné dans le handoff, pas dans ce journal.
+- **schema_revision**: inchangé, `031`. Aucune migration. Aucune nouvelle table.
+- **runtime**: le runtime DEV est actualisé après publication. La corrélation SHA/build figure dans le handoff.
+- **scope**: projection du dossier sur les restitutions existantes, sans qualification D8 fictive. Liste, compteur et consultation partagent la même disponibilité.
+- **reserves**: qualification D8 et analyse Nora restent au cycle 2. Comparaison Git bornée. CI non exécutée. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-LOT2-PUBLISHED
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV
+- **constat**: le candidat `519a9bfcb39ebf90cdb4d55b6bd9446da1485957` a été publié et accepté en DEV avec les réserves documentées du lot 2. Les preuves historiques ci-dessous ne sont pas réécrites.
+- **classe**: NO RELEASE
+
+## delivery_id: DELIV-2026-12-01-ML5-LOT2-AUTHORITY
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — finalisation CR-C5-05, candidat local
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `cb21d99305d398a19487d3af53bb83ec62efabf4`
+- **commit**: `fix(next): enforce realization authority and complete qualification`. Le SHA résultant est consigné dans le handoff de ce delivery, pas dans ce journal.
+- **schema_revision**: inchangé, `031`. Aucune migration. SDK 1.4.2 inchangé.
+- **runtime**: PostgreSQL de test et provider Cursor SCRIPTED. DEV `127.0.0.1:3100` et RECETTE `127.0.0.1:3200` non touchés.
+- **scope**: CR-C5-05a dépôt local, CR-C5-05b mandat et révisions sous la transaction, y compris l'ordre concurrent avec `reviseDocument`, CR-C5-05c claim clos sur refus, CR-C5-05d trois compteurs. Les travaux UX des cycles A, B et C et le candidat d'entrée restent inclus.
+- **reserves**: atomicité PostgreSQL/SDK non promise. SHA Git distant hors transaction. Publication DEV en attente d'un GO Morris. DETERMINISTIC PROVEN n'est pas READY FOR REAL. Lot 2 ouvert. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-LOT2-QUALIFICATION
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — qualification technique du lot 2
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `cb21d99305d398a19487d3af53bb83ec62efabf4`
+- **commit**: non publié. Message préparé : `fix(next): enforce realization authority and complete qualification`. Le GO de ce cycle couvre la préparation, pas le push produit.
+- **schema_revision**: inchangé, `031`. Aucune migration. SDK 1.4.2 inchangé.
+- **runtime**: qualification isolée sur `127.0.0.1:3110`, build `.next-e2e`, base fermée, provider scripté. Publication DEV seulement si le GO de commit est satisfait. RECETTE inchangée.
+- **scope**: relecture d'autorité sous le verrou de réalisation au point d'engagement, fixtures de restitution alignées sur les neuf états, consultation du rapport liée à la même condition que la ligne. 12.17 et les fondations conservées.
+- **reserves**: atomicité PostgreSQL/SDK non promise. Résolution distante d'un SHA Git hors transaction. Qualification LIVE/REAL non reprise. Lot 2 ouvert jusqu'à la décision Morris. ux004 hors surface. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-REALIZATION-JOURNEY
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — parcours de réalisation du lot 2
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `cc9cc9205338a26d98ce76115986834043a0cb08`
+- **commit**: `fix(next): complete realization followup experience` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031`. Aucune migration. SDK 1.4.2 inchangé.
+- **runtime**: qualification isolée sur `127.0.0.1:3110`, build `.next-e2e`, base fermée, mode scripté. DEV actualisé ensuite sur `127.0.0.1:3100`. RECETTE inchangée.
+- **scope**: une surface de suivi pour les neuf états, restrictions de mandat lues sur le contrat, diagnostics d'observation conservés dans la trace, accès Suivi depuis le registre, rapport en lecture seule. 12.17 conservée.
+- **reserves**: revue visuelle Morris ouverte. CR-C5-05 ouverte. Lot 2 non clos. ux004 hors surface. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-REALIZATION-FOLLOWUP
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — finalisation de l'écran 12.17
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `63ee33fcca1349894501edb82e57fe359b163a58`
+- **commit**: `fix(next): finalize realization followup experience` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031`. Aucune migration. SDK 1.4.2 inchangé.
+- **runtime**: qualification isolée sur `127.0.0.1:3110`, build `.next-e2e`, base fermée, mode scripté. DEV actualisé ensuite sur `127.0.0.1:3100`. RECETTE inchangée.
+- **scope**: hiérarchie du panneau gauche, restriction de mandat distinguée des diagnostics, activité menée par la fin observée, colonne de statut fixe, actions basses recomposées, retour au registre maintenu visible. Shell, rail et police inchangés.
+- **reserves**: revue visuelle Morris ouverte. Les huit autres états ne sont pas requalifiés. CR-C5-05 ouverte. Lot 2 non clos. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-SHARED-VISUAL-FOUNDATIONS
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — fondations graphiques partagées
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `0e9179b7a26c6ecda6a2b252ccd250a6c8db9178`
+- **commit**: `fix(next): stabilize shared visual foundations` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031`. Aucune migration. SDK 1.4.2 inchangé.
+- **runtime**: qualification isolée sur `127.0.0.1:3110`, build `.next-e2e`, base fermée. DEV actualisé ensuite sur `127.0.0.1:3100` depuis ce commit. RECETTE inchangée.
+- **scope**: Inter 4.1 locale, shell partagé, largeur desktop 246 CSS px des quatre variantes (décision Morris D3), contrôle de duplication des captures. Les cartes de 12.17, 12.04e et 12.21 restent hors de ce delivery.
+- **reserves**: fidélité interne de 12.17 ouverte pour le cycle B. CR-C5-05 ouverte. Lot 2 non clos. NO RELEASE.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-COMPONENT-LEVEL
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — transposition des composants de 12.17
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `5fc99e378e3723be84c28820f88fb8a960a74211`
+- **commit**: SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031`. Aucune migration. SDK 1.4.2 inchangé.
+- **runtime**: qualification sur `127.0.0.1:3110` uniquement avec `STUDIO_VISUAL_REFERENCE=1`, `STUDIO_E2E=1` et `STUDIO_LANE=DEV`. Le démarrage ne reprend pas les superviseurs LIVE et ne lit pas le magasin de credentials Cursor. DEV nominal reste `127.0.0.1:3100`. RECETTE inchangée.
+- **scope**: badge, cartes Situation, Mandat et À retenir, restriction orange, boutons alignés à gauche, observation de fin limitée au fait terminal, accès courant distingué de la collecte. La police Inter n'est pas chargée : le navigateur retombe sur la police système. Le shell partagé n'est pas modifié.
+- **reserves**: fidélité 12.17 partielle. 12.04e, 12.21 et les variantes ne sont pas généralisés. CR-C5-05 ouverte. Lot 2 non clos. Décision Morris requise pour embarquer le fichier Inter.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-VISUAL-REFERENCE
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — qualification visuelle reproductible
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `fc9867dd0e9d813f35683d4fe940fe6238be9ce3`
+- **commit**: `fix(next): establish reproducible visual reference convergence` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031`. Aucune migration. SDK 1.4.2 inchangé.
+- **runtime**: le dispositif écoute `127.0.0.1:3110` uniquement lorsque `STUDIO_VISUAL_REFERENCE=1` et que la lane n'est pas RECETTE. Il utilise un build `.next-e2e`, une base fermée et aucun credential fournisseur. DEV Morris reste `127.0.0.1:3100`. RECETTE inchangée.
+- **scope**: la frame 12.17 est rendue par `RealizationFollowup` et `ProjectChrome` avec une fixture synthétique dont les textes sortent de la projection produit. Les panneaux, l'activité 191 px et les trois groupes de statut sont mesurés à 2 CSS px près. 12.04e et 12.21 ne sont pas généralisés dans ce cycle.
+- **reserves**: shell partagé non modifié. Actions produit supplémentaires conservées. CR-C5-05 ouverte. Lot 2 non clos.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-REALIZATION-OVERLAY
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — convergence visuelle par calque
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `9d1bfe4cdfa7d7bff9d6670bf750b26376705fd1`
+- **commit**: `fix(next): complete overlay-verified realization UI` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031`. Aucune migration. SDK 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`. RECETTE inchangée.
+- **scope**: activité bornée à 191 px avec scroll interne, restitutions alignées, commandes hors du flux défilant, couleurs d'état, registre en quatre blocs, lecture Markdown bornée au rapport.
+- **reserves**: Pixel Diff entre maquette fictive et données réelles. Revue Morris ouverte. CR-C5-05 hors verrou de claim non restructuré. Lot 2 non clos.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-01-ML5-REALIZATION-FIGMA-TRANSPOSITION
+
+- **date_local**: 2026-12-01 (Europe/Paris)
+- **lane**: DEV only — transposition mesurée du parcours de réalisation
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `f8ea24d5f77965c0dcb8c9e244265b69a7a46776`
+- **commit**: `fix(next): complete measured realization UX convergence` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. Aucun nouvel engagement SDK. RECETTE inchangée.
+- **scope**: la composition de 12.17 est transposée sur la surface unique. L'en-tête et le panneau partagent la même projection. La fin du run n'utilise plus un échec antérieur à la reprise. Le registre, le rapport et les productions suivent les frames 12.04e et 12.21.
+- **reserves**: la revue visuelle Morris reste à faire. La comparaison F2 est bornée aux rectangles mesurés. Le lot 2 n'est pas clos. LOT 3 et LOT 4 ne sont pas ouverts.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
+## delivery_id: DELIV-2026-11-30-ML5-REALIZATION-UX-CORRECTION
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — correction de la convergence du parcours de réalisation
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `d9449d0d4a075a599fa7de9d51237a7943dc8190`
+- **commit**: `fix(next): complete realization journey UX convergence` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. Aucun nouvel engagement SDK. RECETTE inchangée.
+- **scope**: un seul en-tête contextuel. Le registre résume la tentative et ouvre le suivi. Le suivi aligne les panneaux, structure la chronologie, sépare les trois restitutions et calcule la durée sur les horodatages du run. Le Oui depuis Travail ouvre la tentative exacte. Le claim vérifie le bail et la génération avant l'appel fournisseur.
+- **reserves**: la revue visuelle Morris reste à faire. Huit états restent couverts de façon déterministe. La durée n'est affichée que si la fin du run est horodatée. Le lot 2 n'est pas clos. LOT 3 et LOT 4 ne sont pas ouverts.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
+## delivery_id: DELIV-2026-11-30-ML5-REALIZATION-UX
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — convergence du parcours de suivi d'une réalisation
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `5c7b48f864bf5ed63322d507278b360e10f55321`
+- **commit**: `feat(next): converge the governed realization journey` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. Aucun nouvel engagement SDK. RECETTE inchangée.
+- **scope**: une vue de suivi unique projette les neuf situations depuis les faits persistés. Le Oui ouvre cette vue sur la tentative exacte. Le registre y donne accès. Le rapport original reste consultable. La reprise pré-effet respecte le STOP et le claim avant l'appel fournisseur.
+- **reserves**: la revue visuelle Morris sur DEV reste à faire. La comparaison graphique F2 n'est pas déclarée. Le lot 2 n'est pas clos. LOT 3 et LOT 4 ne sont pas ouverts.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
+## delivery_id: DELIV-2026-11-30-ML5-C5-RESTITUTION-RECOVERY
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — interprétation et collecte des restitutions déjà publiées
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `5860d622a68cfac142a57fb80a5bc4d7727c8c30`
+- **commit**: `fix(next): collect an already published realization` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. GitHub REAL en lecture. Aucun nouvel engagement SDK. RECETTE inchangée.
+- **scope**: le rapport original reste immuable. Une interprétation accepte le JSON v1 natif, le Markdown à un seul bloc, les variantes `schema`/`version`, les listes structurées et l'URL GitHub du dépôt autorisé. Le manifeste est lu au SHA de travail, puis au commit du handoff seulement s'il y est absent. La collecte ne crée ni agent ni envoi.
+- **reserves**: `commitProviderCall` sur la reprise pré-effet n'a pas retrouvé sa barrière transactionnelle. Cette dette reste à solder avant l'acceptation du lot 2. La convergence UX/UI est un cycle distinct. Le lot 2 n'est pas clos.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
+## delivery_id: DELIV-2026-11-30-ML5-C5-PRE-EFFECT-RECOVERY
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — reprise après refus pré-effet, puis réarmement de la même qualification
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `77c2841c2a0e4755cdbdd413a2d8818aa7b18938`
+- **commit**: `fix(next): resume a realization refused before any provider effect` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. RECETTE inchangée.
+- **scope**: un refus attesté avant création d'agent peut être repris explicitement sur la même tentative. Un effet possible, un run identifié ou une autorité invalide ne sont pas renvoyés. La persistance interne du contrat est un fait Studio. L'événement historique déjà marqué SUBSTITUTE n'est pas réécrit.
+- **reserves**: la reprise réelle reste l'acte du Pilote. L'idempotence après perte d'ACK, l'annulation réelle et la reprise après crash ne sont pas requalifiées. Le périmètre GitHub accepté par Morris demeure.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
+## delivery_id: DELIV-2026-11-30-ML5-C5-AUTHORIZATION-CONTINUITY
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — continuité d'autorisation, puis reprise du runtime de qualification
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `e7fb0c3c2d9bc56a91f29fc7d8fc9feeca3a897f`
+- **commit**: `fix(next): resume a prepared realization decision` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. RECETTE inchangée.
+- **scope**: une tentative PREPARED redevient décidable depuis Travail et Exécution, sans seconde préparation. La fermeture du dialogue ne libère pas cette tentative.
+- **reserves**: le Oui réel reste celui du Pilote. Idempotence d'ACK perdu, annulation réelle, reprise après crash et confinement général ne sont pas requalifiés.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
+## delivery_id: DELIV-2026-11-30-ML5-C5-INTEGRATED-GATE
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — raccordements R01 à R05, aucun effet LIVE
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `abc7b8dc5e98813bd7c518fc8b4b3b06dd76549e`
+- **commit**: `fix(next): supervise and bound the closed live qualification path` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. Cursor et GitHub SCRIPTED. Gate réel fermé. RECETTE inchangée.
+- **scope**: superviseur après ACK non terminal, STOP différé sur le run identifié, collecte après STOP, provenance distincte, une seule tentative gelée
+- **reserves**: l'identité GitHub de publication de l'agent n'est pas bornée à Chantiers360. Le compte machine `mcleland147` reste plus large. Aucun GO LIVE consommé. Morris a accepté l'absence de protection de branche ; ce n'est pas le motif de blocage.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
+## delivery_id: DELIV-2026-11-30-ML5-C5-LIVE-GATE-PREPARATION
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — raccordement du chemin réel, gate fermé, aucun effet LIVE
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `7febd238ac93df115e8bc9ec8ba797626ef174f6`
+- **commit**: `fix(next): bind the live path to a closed qualification gate` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. Cursor et GitHub SCRIPTED. Gate réel fermé. RECETTE inchangée.
+- **scope**: réponses HTTP sécurisées, format inspecté figé, chemin LIVE raccordé derrière un gate conjoint, bac à sable Chantiers360 observé sans mutation
+- **reserves**: droits GitHub de l'identité Cursor non observés. `main` n'est pas protégée. Le confinement de l'agent n'est pas démontré. Aucun GO LIVE consommé.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
+## delivery_id: DELIV-2026-11-30-ML5-C5-PHASE1-PRELIVE-GATE
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — préparation technique C5 phase 1, sans effet LIVE
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `6eb19a5255d18641a29b440b8678be07e07e8ac1`
+- **commit**: `fix(next): close pre-live access, correlation and stop gaps` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. Cursor et GitHub SCRIPTED par surcharge de processus. RECETTE inchangée.
+- **scope**: accès commun à la restitution Git, protection des contenus persistés, corrélation stricte, format figé par contrat, empreinte de transmission obligatoire, STOP pendant la prise en charge SCRIPTED, cartographie du chemin réel encore fermé
+- **reserves**: droits Cursor, protection des branches, confinement, idempotence réelle et plafond de message non prouvés. C5 phase 2 non autorisée. Lot 1 non accepté.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
+## delivery_id: DELIV-2026-11-30-ML5-C4-PRELIVE-SAFEGUARDS
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — finalisation technique intégrée C4 et préconditions C5, sans effet LIVE
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `8f2560b9b2f1d6105c163d28c07e245e1e6a5117`
+- **commit**: `fix(next): close restitution safety and pre-live safeguards` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration. SDK `@cursor/sdk` 1.4.2 inchangé.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. Cursor et GitHub SCRIPTED par surcharge de processus. RECETTE inchangée.
+- **scope**: transmission intégrale obligatoire, mandat Git sans autorisation de mutation, restriction des contenus sensibles, consultation sous les droits courants, corrélation d'identité, STOP différé, observation unknown, rétention room zéro, reprise de collecte, format commun, consultation des productions, rapport SCRIPTED gouverné
+- **reserves**: protection des branches, droits d'écriture Cursor, confinement et idempotence réelle non prouvés. C5 LIVE/REAL non autorisé. Lot 1 non accepté.
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée · NOT ADOPTED
+
+## delivery_id: DELIV-2026-11-30-ML5-C4-TRIPLE-RESTITUTION
+
+- **date_local**: 2026-11-30 (Europe/Paris)
+- **lane**: DEV only — C4, triple restitution et consultation
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `a33f9d4e70eaff026e951b1bd24c3f79cd1b6df3`
+- **commit**: `feat(next): collect the three Cursor restitutions without a new send` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration.
+- **runtime**: DEV `127.0.0.1:3100`, build consigné dans le Review Pack. Cursor et GitHub SCRIPTED. RECETTE inchangée.
+- **scope**: rapport SDK original, Review Handoff Git, productions au workSha, reprise de collecte sans dispatch, sans D8 ni Nora
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée
+
+## delivery_id: DELIV-2026-11-29-ML5-REALIZATION-LANGUAGE-UX-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — finalisation UX et langage métier du cycle 3
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `de3f7d32070331891c999fc0179824966e0eccf3`
+- **commit**: `fix(next): complete realization experience and business language` — SHA exact consigné dans le Review Pack
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration.
+- **runtime**: DEV `127.0.0.1:3100`, build `0PA57cbSYK-39OIEIJBMm`. Cursor SCRIPTED par surcharge de processus. Racine `/tmp/sfia-next-contract-qualification-ws`. `.env.local` non modifié. RECETTE inchangée.
+- **scope**: arborescence intervention, contrat logique et version ; visionneuse des données canoniques ; reprise d'une préparation dont la qualification a changé, sans décision humaine fictive ; libellés métier du parcours
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée
+
+## delivery_id: DELIV-2026-11-29-ML5-CONTRACT-INSPECTION-UX-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — cycle 3, inspection du contrat et navigation
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `0c3f144dee3bfb91bd556aee34275f2743e5c10f`
+- **commit**: `feat(next): integrate governed realization contract experience` — SHA exact consigné dans le Review Pack après publication
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration.
+- **runtime**: DEV `127.0.0.1:3100`, build `EPAvkLkLw77H9RdhzhQ0k`, processus servi au moment de la qualification navigateur. Cursor SCRIPTED par surcharge de processus. Racine de qualification `/tmp/sfia-next-contract-qualification-ws`. `.env.local` non modifié. RECETTE inchangée.
+- **scope**: la préparation mémorise la référence de qualification inspectée ; l'autorisation et le claim la relisent ; un changement de qualification sans nouvelle empreinte refuse l'acte et n'enregistre pas Oui ; Travail ouvre la version demandée dans Exécution ; une version historique n'a pas d'exécution ; les compteurs et l'arborescence portent sur les interventions, contrats et versions
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée
+
+## delivery_id: DELIV-2026-11-29-ML5-CONTRACT-AUTHORITY-REQUALIFICATION-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — régularisation finale de la confirmation et de l'autorité
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `3a017c870a8ff3d8d6f774c9856cd03ac09c6214`
+- **commit**: `fix(next): bind contract requalification and guard effect authority` — SHA exact consigné dans le Review Pack après publication
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration.
+- **scope**: la confirmation vise un contrat, une version et une empreinte, à la révision qui la produit ; une confirmation héritée ne qualifie pas une révision plus récente ; le contrôle après claim relit la qualification courante ; un refus avant appel fournisseur n'est pas un effet ; `new_mission` ne reprend pas l'intervention déjà résolue
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée
+
+## delivery_id: DELIV-2026-11-29-ML5-CONTRACT-QUALIFICATION-INTEGRITY-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — consolidation de la qualification et de l'intégrité du contrat
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `93fb3cfb7471abf4d12d1b6d64855b5dff984bfd`
+- **commit**: `fix(next): complete realization contract qualification and integrity` — SHA exact consigné dans le Review Pack après publication
+- **schema_revision**: inchangé, `031_realization_continuity_operations`. Aucune migration.
+- **scope**: la mission canonique est celle de la réalisation ; READY refuse un contenu non établi ; une révision cognitive ultérieure n'est pas une requalification à elle seule ; un mandat ancien ne repart pas ; Studio crée les identités des missions distinctes ; la projection reprend les champs persistés
+- **classe**: NO RELEASE · `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée
+
+## delivery_id: DELIV-2026-11-29-ML5-NORA-CONTRACT-PRODUCTION-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — production contractuelle Nora, consolidation et qualification
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `3a9fa5cc4be6e148add91f0b80f97a82f8292718`
+- **commit**: `feat(next): produce and qualify contextual realization contracts` — SHA exact consigné dans le Review Pack après publication
+- **schema_revision**: inchangé, constante déclarative `031_realization_continuity_operations`. Aucune migration. RECETTE non migrée.
+- **scope**: la production structurée porte la mission, ses exclusions, son résultat et son rattachement ; Studio vérifie les identités ; une requalification du même contenu ne change ni la version ni la révision d'origine ; un mandat jamais envoyé et devenu historique n'empêche plus la clôture ; un dossier présent n'est pas déclaré conforme
+- **classe**: NO RELEASE · version technique `0.0.0-dev` · CI NOT RUN — BY MANDATE · RECETTE non déployée
+- **reserves**: la transmission SDK du contrat intégral reste au lot 2 ; la visionneuse reste au cycle 3 ; D8 n'est pas reconstruit
+
+## delivery_id: DELIV-2026-11-29-ML5-REALIZATION-AUTHORITY-GUARDS-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — régularisation finale des gardes d'autorité et de continuité
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `ebbed5139ef08f80cb187212843044a545a6f40d`
+- **commit**: `fix(next): finalize realization authority and continuity guards` — SHA exact consigné dans le Review Pack après publication
+- **schema_revision**: inchangé, constante déclarative `031_realization_continuity_operations`. Aucune migration. RECETTE non migrée.
+- **scope**: une intervention clôturée ne reçoit plus d'effet ; la version courante est relue sous verrou ; Oui et Non sont sérialisés ; un contenu identique ne change pas le rattachement ; un mandat jamais envoyé ne bloque pas la version courante
+- **classe**: NO RELEASE · version technique `0.0.0-dev` · LIVE NOT RUN · CI NOT RUN — BY MANDATE · RECETTE non déployée
+- **reserves**: `originDossier = VERIFIED` constate un dossier présent, pas une conformité D8 ; le processus DEV n'est pas redémarré ; le cycle 2 n'est pas engagé
+
+## delivery_id: DELIV-2026-11-29-ML5-REALIZATION-CONTINUITY-CORRECTIVE-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — consolidation corrective du socle contractuel
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `0c2c50a014c7cdc46a33494f382990a62dab8ea7`
+- **commit**: `fix(next): enforce realization contract continuity and authority` — SHA exact consigné dans le Review Pack après publication
+- **schema_revision**: migration additive `031_realization_continuity_operations` ; constante déclarative alignée sur ce nom. Elle n'observe pas une base. Le schéma appliqué en DEV et e2e est 031. RECETTE reste non migrée.
+- **scope**: qualification READY sur le chemin serveur réel, rejeu tardif sans version parasite, filiation corrective exacte, clôture par décision du Pilote, verrou de réalisation partagé avec la réservation d'effet
+- **classe**: NO RELEASE · version technique `0.0.0-dev` · LIVE NOT RUN · CI NOT RUN — BY MANDATE · RECETTE non déployée
+- **reserves**: la qualification sémantique des nouvelles demandes reste au cycle 2 ; le service conversationnel ne reçoit pas encore de référence d'origine structurée, donc un contrat déjà réalisé bloque au lieu d'être deviné
+
+## delivery_id: DELIV-2026-11-29-ML5-REALIZATION-CONTRACT-CONTINUITY-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — identité d'intervention, continuité et versionnement des contrats de réalisation
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `61976b98be2dfdfb92e9639e2fb10c51caa3276f`
+- **commit**: `feat(next): establish realization intervention and contract continuity` — SHA exact consigné dans le Review Pack après publication
+- **schema_revision**: migration additive `030_realization_interventions` ; la constante runtime `schemaRevision` reste `028_pilot_portfolio_organization`
+- **scope**: cycle 1 du lot 1, livraison 2. Intervention durable, rattachement des nouvelles versions, rejeu par opération, conflit sur prédécesseur obsolète, contrat correctif distinct, interdiction d'autoriser une version historique. Les 68 contrats DEV existants restent sans intervention inventée.
+- **classe**: NO RELEASE · version technique `0.0.0-dev` · LIVE NOT RUN · CI NOT RUN — BY MANDATE · RECETTE non déployée
+- **reserves**: production contractuelle Nora du cycle 2 non engagée ; requalification cognitive à contenu inchangé non élargie ; constante de schéma runtime non alignée sur 030
+
+## delivery_id: DELIV-2026-11-29-ML5-ASSESSMENT-NULL-BOUNDARY-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — omission d'une appréciation de préparation nulle ou hors enum
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `8b0dfb5cbd4b069d944d62146cc70793e3342355`
+- **commit**: `fix(studio-next): omit an unusable preparation assessment`
+- **schema_revision**: inchangé, `029`
+- **scope**: T08 ter, champ preparationAssessment, règle invalid_value ; le schéma strict du SDK exige null, Studio l'omet sans inventer de libellé
+- **classe**: NO RELEASE · version technique `0.0.0-dev` · LIVE NOT RUN · CI NOT RUN · RECETTE non déployée
+- **reserves**: la valeur exacte émise sur T08 ter reste rédigée ; anomalie 04 ouverte jusqu'à preuve utilisateur
+
+## delivery_id: DELIV-2026-11-29-ML5-COGNITIVE-RESOURCE-CONTACT-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — ressources cumulées après échec de segment, certitude du contact fournisseur
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `7e67875a88cf732e41ffdf67ccaa4af4e3bd4535`
+- **commit**: `fix(studio-next): keep engaged resources and provider-contact certainty`
+- **schema_revision**: inchangé, `029`
+- **scope**: persistance des ressources après échec rattaché ; contact YES réservé à une tentative COMMITTED ; diagnostic d'allocation non implémenté
+- **classe**: NO RELEASE · version technique `0.0.0-dev` · LIVE NOT RUN · CI NOT RUN · push borné de revue
+- **reserves**: anomalie 04 non close en LIVE ; allocation Luna non modifiée ; F2 non mesuré
+
+## delivery_id: DELIV-2026-11-29-ML5-COGNITIVE-OUTPUT-FAILURE-DEV
+
+- **date_local**: 2026-11-29 (Europe/Paris)
+- **lane**: DEV only — correctif de robustesse après l'anomalie 04 AtelierFlux
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `785253fd7003b95af631248da6bdff6279b2e541`
+- **commit**: `fix(studio-next): harden cognitive output failure recovery`
+- **schema_revision**: inchangé, `029`
+- **scope**: rejet de sortie structurée, absence de travail parasite, état terminal honnête, observation FinOps d'une émission échouée
+- **classe**: NO RELEASE · version technique `0.0.0-dev` · LIVE NOT RUN · CI NOT RUN · push produit non inclus
+- **reserves**: l'incident LIVE n'est pas déclaré résolu ; le champ historique d'AtelierFlux reste non prouvé ; F2 non mesuré ; anomalie 05 ouverte
+
+## delivery_id: DELIV-2026-11-28-ML5-SPACE-DELETION-RESIDUAL-DEV
+
+- **date_local**: 2026-11-28 (Europe/Paris)
+- **lane**: DEV only — correctif résiduel d'intégrité de la suppression définitive
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `ca6f47a17427218f6b01effdda570cdd78e8d901`
+- **commit**: `fix(studio-next): close deletion integrity gaps`
+- **schema_revision**: inchangé, `029`
+- **scope**: référence inverse d'un travail sans projet ; observation d'un autre Pilote ou sans propriétaire ; preuve d'attente réelle sous verrou
+- **classe**: NO RELEASE · compatible évolutive · LIVE NOT RUN · CI NOT RUN · push produit non inclus
+- **reserves**: F2 non mesuré ; les réserves des mandats 1 à 5 sont transportées
+
+## delivery_id: DELIV-2026-11-28-ML5-SPACE-DELETION-CORRECTIVE-DEV
+
+- **date_local**: 2026-11-28 (Europe/Paris)
+- **lane**: DEV only — complément de la suppression définitive, sans veto métier
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `081d39d0d221bf0a027b3351d41f672fdc9e7236`
+- **commit**: `fix(studio-next): simplify and secure permanent space deletion`
+- **schema_revision**: inchangé, `029`
+- **scope**: retrait des refus liés à l'activité ou à une restriction ; contrôles d'exclusivité après verrouillage ; conservation des références extérieures
+- **classe**: NO RELEASE · compatible évolutive · LIVE NOT RUN · CI NOT RUN · push produit non inclus
+- **reserves**: F2 non mesuré ; un appel externe déjà engagé n'est pas annulé ; les réserves des mandats 1 à 5 sont transportées
+
+## delivery_id: DELIV-2026-11-28-ML5-SPACE-DELETION-DEV
+
+- **date_local**: 2026-11-28 (Europe/Paris)
+- **lane**: DEV only — suppression définitive d'un projet ou d'une préparation autonome
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `8acc05b7db41a4db3bd5fceff4c238b0cb89ccbd`
+- **commit**: `feat(studio-next): support permanent space deletion`
+- **schema_revision**: inchangé, `029`
+- **scope**: effacement transactionnel des données exclusivement propres à l'espace ; confirmation unique dans le portefeuille ; l'archivage personnel reste réversible
+- **classe**: NO RELEASE · compatible évolutive · LIVE NOT RUN · CI NOT RUN · push produit non inclus
+- **reserves**: F2 non mesuré ; une qualification déjà terminée ne bloque pas ; les réserves des mandats 1 à 5 sont transportées
+
+## delivery_id: DELIV-2026-11-28-ML5-FINOPS-PROJECTION-DEV
+
+- **date_local**: 2026-11-28 (Europe/Paris)
+- **lane**: DEV only — fiabilité des projections de consommation
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `fff5ebd9db873c186b71469c4d6957f18831c3cb`
+- **commit**: `fix(studio-next): harden consumption attribution and projections`
+- **schema_revision**: inchangé, `029`
+- **scope**: cycle de vie borné des claims de rattachement ; liste des travaux alignée sur les observations facturables ; réponses de filtre périmées ignorées ; erreur de liste distincte d'une liste vide
+- **classe**: NO RELEASE · compatible corrective · LIVE NOT RUN · CI NOT RUN · push produit non inclus
+- **reserves**: FIN-REC-01 et FIN-REC-02 ouverts ; F2 non mesuré ; grâce mémoire de 500 ms, pas un registre durable ; réserves des mandats 1 à 4 transportées
+
+## delivery_id: DELIV-2026-11-28-ML5-SHARED-COMPOSER-DEV
+
+- **date_local**: 2026-11-28 (Europe/Paris)
+- **lane**: DEV only — compositeur unique Travail et sas
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `87a25c5eed65a1b30c6f608dcccb57f0c5992eff`
+- **commit**: `refactor(studio-next): unify Nora conversation composer`
+- **schema_revision**: inchangé, `029`
+- **scope**: un seul rendu de compositeur ; le sas abandonne sa branche visuelle ; clavier de Travail pour les deux surfaces
+- **classe**: NO RELEASE · compatible corrective · LIVE NOT RUN · CI NOT RUN · push produit non inclus
+- **reserves**: F2 non mesuré sur un rectangle Figma apparié ; R-M3-DOC-TITLE cause de refus remappée, non corrigée
+
+## delivery_id: DELIV-2026-11-28-ML5-PROJECT-SURFACES-DEV
+
+- **date_local**: 2026-11-28 (Europe/Paris)
+- **lane**: DEV only — restitution des surfaces projet, documents et connaissance
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `5b9fcfd0ed5b1037a7b4224da24a84aeebed9502`
+- **commit**: `fix(next): restate recent work, purposes, and document identity`
+- **schema_revision**: inchangé, `029`
+- **scope**: récents consultés, points ouverts, finalité affichée, titre documentaire distinct du numéro de révision
+- **classe**: NO RELEASE · compatible corrective · LIVE NOT RUN · CI NOT RUN · F2 non mesuré
+- **reserves**: réserves des mandats 1 et 2 transportées ; R-M2-PF34-REREAD non clos ; F2 non mesuré ; focus fin d'une preuve limité au bilan de la tentative
+
+## delivery_id: DELIV-2026-11-28-ML5-NAMING-INTEGRITY-DEV
+
+- **date_local**: 2026-11-28 (Europe/Paris)
+- **lane**: DEV only — complément de provenance, de réconciliation et de concurrence du nommage
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `7bd37c0e85ccd940ac54d44202f47526c8c94879`
+- **commit**: `fix(next): prove the preparation title and the rename`
+- **schema_revision**: inchangé, `029_preparation_title_and_project_name`
+- **scope**: preuve durable du titre, suggestion non bloquante, réconciliation du renommage, courses de noms, qualification SAS06 sans modification
+- **classe**: NO RELEASE · compatible corrective · LIVE NOT RUN · CI NOT RUN · F2 non mesuré
+- **reserves**: réserves du mandat 1 transportées ; F2 non mesuré ; déduplication limitée à la dernière intention
+
+## delivery_id: DELIV-2026-11-28-ML5-PREPARATION-NAMING-DEV
+
+- **date_local**: 2026-11-28 (Europe/Paris)
+- **lane**: DEV only — titre de préparation et continuité vers le projet
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `aa04daba2d7591d8d28da1dc04901de142e274a3`
+- **commit**: `feat(next): name a preparation without deciding the project`
+- **schema_revision**: `029_preparation_title_and_project_name`, additive, après `028`
+- **scope**: premier titre issu de la qualification existante, renommage manuel de la préparation et du projet, projections du portefeuille, création explicite inchangée
+- **classe**: NO RELEASE · évolution additive · LIVE NOT RUN · CI NOT RUN · F2 non mesuré
+
+## delivery_id: DELIV-2026-11-28-ML5-PORTFOLIO-FINISH-DEV
+
+- **date_local**: 2026-11-28 (Europe/Paris)
+- **lane**: DEV only — finitions résiduelles du portefeuille personnel
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `df5d83be04100e41b03808800144a576552def73`
+- **commit**: `fix(next): separate the portfolio library and prove each reread`
+- **schema_revision**: inchangé, `028_pilot_portfolio_organization`
+- **scope**: écart de 12 px sous la barre, séparateur de menu, confrontation des valeurs relues, navigation clavier du menu
+- **classe**: NO RELEASE · compatible corrective · LIVE NOT RUN · CI NOT RUN · F2 non mesuré
+
+## delivery_id: DELIV-2026-11-28-ML5-PORTFOLIO-UX-RESIDUAL-DEV
+
+- **date_local**: 2026-11-28 (Europe/Paris)
+- **lane**: DEV only — dernier correctif ciblé du complément B
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `d79fd252684b0be76b61ab607cc88d00b7fb7232`
+- **commit**: `fix(next): finish the portfolio proportions, grid, and reread`
+- **schema_revision**: inchangé, `028_pilot_portfolio_organization`
+- **scope**: barre pleine largeur, proportions 160/180/60/12, tuiles, menus, relecture JSON
+- **classe**: NO RELEASE · compatible corrective · LIVE NOT RUN · CI NOT RUN · F2 non mesuré
+
+## delivery_id: DELIV-2026-11-28-ML5-PORTFOLIO-UX-FINAL-DEV
+
+- **date_local**: 2026-11-28 (Europe/Paris)
+- **lane**: DEV only — finalisation intégrale du complément B
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `26698494ceed32af53d71b3e2e2248bab903de73`
+- **commit**: `fix(next): finish the personal portfolio composition and reconciliation`
+- **schema_revision**: inchangé, `028_pilot_portfolio_organization`
+- **scope**: composition nominale page 14, menu à sept actions, lecture ciblée d'un espace, conflit 409
+- **classe**: NO RELEASE · compatible corrective · LIVE NOT RUN · CI NOT RUN · F2 non mesuré
+
+## delivery_id: DELIV-2026-11-28-ML5-PORTFOLIO-UX-DEV
+
+- **date_local**: 2026-11-28 (Europe/Paris)
+- **lane**: DEV only — complément B, transposition du portefeuille personnel
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `1eedfba8ea09163a1ba780fbeb16563034895379`
+- **commit**: `feat(next): present the personal portfolio from the studio composition`
+- **schema_revision**: inchangé, `028_pilot_portfolio_organization`
+- **scope**: composition page 14, navigation personnelle mobile, états sincères, réconciliation d'une mutation incertaine
+- **classe**: NO RELEASE · évolution compatible · LIVE NOT RUN · CI NOT RUN · F2 non mesuré
+
+## delivery_id: DELIV-2026-11-28-ML5-PORTFOLIO-GUARANTEES-DEV
+
+- **date_local**: 2026-11-28 (Europe/Paris)
+- **lane**: DEV only — finalisation ciblée du complément A
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `561b7277703aeea46f15f1b642efb4d8f57ed285`
+- **commit**: `fix(next): close the remaining personal portfolio guarantees`
+- **schema_revision**: inchangé, `028_pilot_portfolio_organization`
+- **scope**: linéarisation D1/D2, résultat incertain, horodatage monotone, cohérence de lecture et version d'ordre
+- **classe**: NO RELEASE · compatible corrective · LIVE NOT RUN · CI NOT RUN · complément B non engagé
+
+## delivery_id: DELIV-2026-11-28-ML5-PORTFOLIO-RELIABILITY-DEV
+
+- **date_local**: 2026-11-28 (Europe/Paris)
+- **lane**: DEV only — complément A du mandat 1, fiabilisation D1
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `c0be75b23ce0c2b738b5a6b32efc9ac4494cea5e`
+- **commit**: `fix(next): make personal portfolio reads and writes reliable`
+- **schema_revision**: inchangé, `028_pilot_portfolio_organization`
+- **scope**: projection SQL bornée, verrou d'écriture par Pilote, ordre gardé, signal d'ouverture dédupliqué, synchronisation du rail
+- **classe**: NO RELEASE · compatible corrective · LIVE NOT RUN · CI NOT RUN · complément B non engagé
+
+## delivery_id: DELIV-2026-11-28-ML5-PORTFOLIO-DEV
+
+- **date_local**: 2026-11-28 (Europe/Paris)
+- **lane**: DEV only — mandat 1, portefeuille personnel et navigation
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `d215a5272025b2d1c7aa8391dd14f6442ea512fe`
+- **commit**: `feat(next): add personal portfolio and navigation`
+- **schema_revision**: `028_pilot_portfolio_organization` — additive, after 027 on E2E then DEV
+- **scope**: tableau de bord, reprise, trois vues, recherche, tri, favoris, archive personnelle, signal d'ouverture
+- **classe**: NO RELEASE · compatible additive · LIVE NOT RUN · CI NOT RUN
+
+## delivery_id: DELIV-2026-11-28-ML5-DICTATION-GA-DEV
+
+- **date_local**: 2026-11-28 (Europe/Paris)
+- **lane**: DEV only — lot 6, correction du transport de dictée
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `9e2f9911e0ba18f77ddbe3b6431b4e4ebe6eaf1b`
+- **commit**: `fix(next): restore realtime composer dictation`
+- **schema_revision**: unchanged
+- **scope**: header Beta retiré, erreurs fournisseur discriminantes, fermeture de socket au timeout et après rupture. LIVE non exécuté.
+- **classe**: NO RELEASE · compatible corrective · LIVE NOT RUN · CI NOT RUN
+
+## delivery_id: DELIV-2026-11-28-ML5-FINOPS-ATTRIBUTION-DEV
+
+- **date_local**: 2026-11-28 (Europe/Paris)
+- **lane**: DEV only — lot 5, fiabilisation ciblée du FinOps
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `9bc9f3462f1e0eb91122bb6060efc23a08b71a7a`
+- **commit**: `fix(next): improve FinOps work attribution`
+- **schema_revision**: unchanged
+- **scope**: rattachement du probe consommé par mise à jour de l'observation existante ; compteurs et ratio honnêtes lorsqu'une observation n'est pas attribuée ; libellés de coût, de couverture et de modèle demandé
+- **classe**: NO RELEASE · compatible corrective · LIVE NOT RUN · CI NOT RUN · pas de backfill historique
+
+## delivery_id: DELIV-2026-11-28-ML5-NORA-ACTIVITY-INTEGRITY-DEV
+
+- **date_local**: 2026-11-28 (Europe/Paris)
+- **lane**: DEV only — complément lot 4, intégrité de l'activité
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `7c2cd338ab9c6932c491fb8baf5c4e6390d757b8`
+- **commit**: `fix(next): preserve complete Nora activity history`
+- **schema_revision**: unchanged
+- **scope**: détail complet et compteurs sur l'ensemble, corrélation des annonces répétées, lecture terminale bornée, historique relisable, confirmations non perdues en silence, objectif distinct des opérations
+- **classe**: NO RELEASE · compatible corrective · LIVE NOT RUN · CI NOT RUN
+
+## delivery_id: DELIV-2026-11-28-ML5-NORA-ACTIVITY-DEV
+
+- **date_local**: 2026-11-28 (Europe/Paris)
+- **lane**: DEV only — lot 4 activité et restitution Nora
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `017487581c317f957ef7a96ff2f3d95450fcf9ab`
+- **commit**: `fix(next): contextualize Nora activity and restitution`
+- **schema_revision**: unchanged (no migration, no new activity store)
+- **scope**: objectif métier quand une qualification structurée existe ; état de groupe corrélé par opération ; confirmations Journal hors du corps conversationnel ; historique du tour exact ; lecture d'activité bornée au projet
+- **classe**: NO RELEASE · compatible corrective · LIVRAISON 1 NOT ACCEPTED · LIVE NOT RUN · CI NOT RUN
+
+## delivery_id: DELIV-2026-11-27-ML5-INTEGRATED-CONTINUITY-RELIABILITY-DEV
+
+### E5 — Finalisation + publication candidat + mise à disposition RECETTE (2026-11-27 Cycle 11)
+
+- **cycle**: R5 / ML5 · Cycle 11 Déploiement/release · Critical · **NO RELEASE**
+- **GO**: suivi ML5 v0.18 §25–26 · commit doc `09f66cf0` · blob `59ce363b`
+- **corrections finales bloquantes**:
+  - droits récents fail-closed (Nora / Git / exécution / résultat / bilan / preuve) + revalidation clic (`page.tsx`, `project-recent-items.ts`, `project-recent-consultation.ts`, `CursorRealizationSurface.tsx`)
+  - preuve individuelle `kind:attemptId:resourceKey`
+  - D4 reprise : `attempted` uniquement si capitalisation réellement tentée (`service.ts`)
+  - dictée : `session.updated` → `modelApplied` ou `UNVERIFIED` (pas d'invention)
+- **validations proportionnées**: unit ciblés 33 PASS · PG dictation+E2 17 PASS · lint EXIT 0 · `npm run build` EXIT 0 · `git diff --check` clean · tsc tests préexistants hors delta
+- **PG historiques**: ~22 FAIL préexistants réconciliés — réserve `R-E5-PG-HIST` non bloquante (voir `evidence/ml5-e5-20261127/pg-historical-failures-reconciliation.md`)
+- **Gate A**: TECHNICAL CANDIDATE GATE — PASS
+- **publication**: branche `sfia/next-ml5-integrated-delivery-20261123` · message `fix(next): finalize integrated ML5 corrective candidate for recette` · **sans CI** (workflows `push` → `main` only) · sans PR · main inchangé
+- **RECETTE**: build immuable depuis SHA publié · cutover :3200 · ancien `e8e6e069` / `rpEczSp61evIZ7d6fnIWR` conservé · schéma 027 · MaintiPlan préservé · **aucun LIVE** pendant smoke
+- **classe**: NO RELEASE · LIVRAISON 1 NOT ACCEPTED · T09 NOT SENT · NOT ADOPTED
+
+### E5 — Qualification intégrée et exit technique (2026-11-27T22:23 Europe/Paris)
+
+- **cycle**: R5 / ML5 · Ensemble E5 · Cycle 9 QA/validation · Critical
+- **PUBLISHED INPUT SNAPSHOT**: `a3305a42b3fd0f24b2a16bca825fc14eb37e84e6` / tree `72405ed…`
+- **LOCAL QUALIFIED CANDIDATE**: delta local non publié — sha256 `e41e2a5a84f94de21928df2ba4bb1eb47730d636b33dad8e8ec05b037f2c1d17`
+- **BUILD_ID DEV qualify**: `y06_YWoJEwb4zZZwRW26H` (digest `8380c0cd…`)
+- **ENV-01**: DEV :3100/:5433 OK · RECETTE :3200 préservée · aucun LIVE OpenAI
+- **corrections locales**:
+  - E2: recovery `knowledgeEffects` read-path (`service.ts`)
+  - E3: droits panneau récents (`projectLoadState==="ready"`) + identité consultation attempt ; rail `padding-bottom: 4.5rem` (hit-test 1280×720 PASS)
+  - E4: readiness `session.updated` only ; pre-ready PROVIDER_ERROR reject ; completed-before-committed finalize (no hang)
+- **validations**: unit 1531 PASS · lint EXIT 0 · qualify:build EXIT 0 · dictation PG 8 PASS · E2 NR 13 PASS · browser E5 3 PASS + 5 prior qualify PASS
+- **17 MP**: remain OPEN RECETTE (construction/DET traced ; no fictitious RECETTE close)
+- **classe**: NO RELEASE · RECETTE DEPLOYMENT CANDIDATE PENDING GO · no project commit/push
+- **verdict Cursor**: READY WITH RESERVES — gate Morris (publication projet / mise à disposition RECETTE / LIVE)
+
+- **date_local**: 2026-11-27 (Europe/Paris)
+- **lane**: DEV only — macro-lot correctif intégré (17 MP + continuité Morris)
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `58ca9486003805f74e69a0842f2c0792a7184437`
+- **tree/diff**: worktree dirty (construction in progress) — NOT identical to HEAD commit
+- **schema_revision**: unchanged (no migration)
+- **build_DEV**: `next dev` :3100 (Turbopack) — not an immutable release build
+- **portée**: axes A–D — allocation Option C env-gated ; multi-intent command keys ; context efficiency ; work terminalisation ; FinOps projections ; parentSubjectId capitalisation ; shared composer + prep dictation ; panneau droit Repères ; rail settings ; restitution naturelle ; typographie ; spinner
+- **tests**: 88+ focused unit PASS (policy, FinOps, terminal, composer, dictation session, MP-09 keys/bindings, recent items, restitution, A.4)
+- **browser_DEV**: sas — Paramètres menu + mic « Dicter un message » visibles (auto-session)
+- **réserves**: LIVE OpenAI non autorisé (allocation réelle, dictée Realtime, autonomie hiérarchie naturelle, réutilisation cognitive LIVE) ; UX panneau → E3 ; transport audio → E4 ; RECETTE inchangée ; NO project commit
+- **classe**: NO RELEASE
+- **E2_périmètre** (2026-11-27, Ensemble 2 — garanties cognitives résiduelles A.1–A.7):
+  - A.1: stamp `policyVersion` = politique active ; RECETTE admit versionné (`qualified` / `qualified-v0.x`) + reason codes ; `modelApplied=UNVERIFIED` persisté (pas de copie silencieuse du demandé)
+  - A.2: SEM-02 lexical métier primary écarté (inspection) ; guidance dependsOn inter-capacité
+  - A.3: dependsOn hors D5/D6 → fail-closed ; ownership mid-loop → SKIPPED explicites restants
+  - A.4: resume `selectRelevantKnowledgeContext` + `projectId` ; hybrid `derivedUsed=false` instruit (FLAG_OFF / BACKEND=pg fixture) ; oracle file-index corrigé
+  - A.5: `workDisposition=CONTINUE` → OPEN / interrupt CONTINUE
+  - A.6/A.7: attribution projet multi-obs sans first-of-many ; labels modèle demandé vs appliqué ; `hasObservations`/`hasData` billable-only
+  - tests ciblés: **91 PASS** (mp09, A.5 terminal, FinOps projection, cognitive-resources, hybrid index, A.6 attribution, e1 B.7/B.8, hybrid guarantees)
+  - schéma: **027 inchangé** ; build DEV non figé ; NO RELEASE ; LIVE/RECETTE non mutés
+  - preuves reportées: calibration réelle ; T08 comparatif ; allocation adaptative naturelle ; coût facturé fournisseur ; DOM :3100
+- **E2_complément_reliquats** (2026-11-27, E2-REL-01…06 — même livraison, pas de nouvelle DELIV):
+  - E2-REL-01: admission RECETTE **versionnée uniquement** (`qualified-v0.1`/`qualified-v0.2`) ; bare `qualified` → REJECTED + reason codes
+  - E2-REL-02: D4 early capitalisation → `crossCapOutcomeByIntentId` ; dependsOn D4→D5/D6 vérifiable ; C02 replay multi-intent `pilotageEffects[]` ; CONTINUE ≠ AWAIT_PILOT (checkpoint cause CONTINUE)
+  - E2-REL-03: hybrid PG path DET (`e2-hybrid-pg-path.pg.test.ts` PASS) ; FP open_point aligné collectAdmissible ; efficience A.4 préservée (omit marker)
+  - E2-REL-04: cartographie OBS → pack (événements d3.* / FinOps / D4) ; E3 propriétaire présentation
+  - E2-REL-05: SQL attribution sans OR contaminateur ; `effectiveFinOpsProjectId` / `ForWork` ; billable = CORRELATION_ONLY only
+  - E2-REL-06: delivery-history + registre synchronisés ; verdict Cursor ≠ ChatGPT
+  - tests ciblés complément: **89+ PASS** unit/PG (cognitive-resources, mp09, FinOps, A.4/A.5/A.6, e2-hybrid-pg, mp09-multi-pilotage)
+  - schéma: **027 inchangé** ; LIVE/RECETTE non mutés ; NO RELEASE
+  - verdict Cursor (complément): READY WITH RESERVES — gate Morris avant E3 ; ChatGPT revue indépendante requise
+- **E2_sécurisation_finale** (2026-11-27, E2-FINAL-01…03 — même livraison, pas de nouvelle DELIV):
+  - E2-FINAL-01: corrélation capitalisation par `intentId` ; `crossCapOutcomeFromCapitalisations` (pas d'emprunt inter-intentions ; PRIMARY acquis/open_point) ; D4 early séquentiel + dependsOn propres ; `normalizeKnowledgeRecordKind(FACT→ACQUIS)` ; intentId sur résultats D4 manquants
+  - E2-FINAL-02: `extractDurablePilotageIntentIds` depuis stash `semanticQualification` (indépendant de `pilotageEffects`) ; `unknownPilotageEffectRecord` ; lookup/replay sans inventer de succès
+  - E2-FINAL-03: `isFinOpsWorkAttributionConflict` + `loadAttributionConflictWorkIds` **avant** filtre projet ; travail NULL+obs A+B exclu des filtres A/B ; global conserve
+  - tests ciblés FINAL: **16 PASS** (`e2-final-orchestration-c02` unit 11 + PG 3 ; FinOps PG 2) ; régression affectée **59 PASS** lot (FinOps projection, semantic, e1 B7/B8, FINAL)
+  - schéma: **027 inchangé** ; LIVE/RECETTE non mutés ; NO RELEASE ; E3 non engagé
+  - verdict Cursor (finale): READY WITH RESERVES — sortie construction E2 proposée ; gate Morris ; ChatGPT relit handoff distant
+- **E2_revue_intégration** (2026-11-27, E2-INT — même livraison, pas de nouvelle DELIV):
+  - Conducteur : D4 early **transitif** + **vagues batch** (préserve SUBJECT parent/enfant) ; branche remaining D4 confirmée locale (déjà présente) ; proposalKind→crossCap (subject-only ≠ APPLIED)
+  - C02 : union stash∪projection ; projection partielle complétée intention par intention (UNKNOWN si manquant)
+  - FinOps : conflit **sans** fenêtre temporelle ; liste travaux cohérente ; tokens exacts 110/0/316
+  - Base tests : vitest → `sfia_next_e2e` @ :5433 (isolation vérifiée)
+  - tests : **20 PASS** FINAL/INT (unit 12 + orch PG 5 + FinOps PG 3) ; lot affecté rejoué
+  - schéma **027** ; LIVE/RECETTE non mutés ; NO RELEASE ; E3 non engagé
+  - verdict Cursor (intégration): READY WITH RESERVES — sortie construction E2 proposée sous gate Morris
+- **E1_périmètre** (2026-11-27, ensemble Continuité cognitive B.1–B.8 uniquement):
+  - même tour parent+enfant (`subject-proposal-batch` + `precreateBatchSubjects`);
+  - reparent/rename via capitalisation SUBJECT existant;
+  - PROPOSE_TRAJECTORY USER_MESSAGE sans body objective (gate durable);
+  - compteurs décisions applicables (supersede uniquement si successeur APPLICABLE);
+  - `openPointShortTitle` pour E3; B.7 PREFERRED + omit marker;
+  - suite E1 focalisée: **52 PASS** (unit+PG B.1–B.8) puis **58 PASS** rapportés handoff `d08fc94e`
+- **E1_complément_reliquats** (2026-11-27, E1-REL-01…09 — même livraison, pas de nouvelle DELIV):
+  - E1-REL-01: merge/split/detach raccordés via `subjectOrganization` → propriétaires D4;
+  - E1-REL-02: refus subjectId invalide/étranger ; conflit id/titre ; fence rename/merge/split/reparent ; rename fail non masqué;
+  - E1-REL-04: `openPointTitle` → `provenance.canonicalTitle` + shortTitle projection;
+  - E1-REL-05: `forecastSteps` durable → ClassifiedCommand → PG ; RETAIN supersède PROPOSED (RETAIN_VIS);
+  - E1-REL-03/06/07/08: raccordements vérifiés ; preuves naturelles → registre recette ; DOM :3100 HTTP 500 tooling;
+  - E1-REL-09: as-built + registre + delivery-history synchronisés;
+  - tests complément: `e1-reliquats-integrity.pg.test.ts` **5 PASS** + non-régression B.5/B.6 (**10 PASS**) + B.7/B.8 PG (**3 PASS**) + units E1/projection;
+  - état testé: DETERMINISTIC PROVEN ciblé ; LIVE/navigateur NON PROUVÉS ; RECETTE préservée
+- **E1_final_safeguards** (2026-11-27, 3 contrôles — même livraison):
+  - merge: réparent enfants ACTIVE + refus cycle ancêtre→descendant ;
+  - forecast USER_MESSAGE: refuse body.forecastJson ; mutate ignore body hors chemins directs ;
+  - tests: `e1-final-safeguards.pg.test.ts` **5 PASS** + non-régression reliquats/ensemble/ml2-corrective (**38 PASS** lot) ;
+  - Review Pack régularisé (RETAIN + fichiers delta)
+- **E2_option_B_conduite_uniforme** (2026-11-27 — même livraison, pas de nouvelle DELIV):
+  - Snapshot Option B **publié** : `3fe91745` / tree `94680265` (GO ponctuel publication ; CI non déclenchée ; main `997897fd` inchangé)
+  - Base avant publication : `53b9d452` / tree `18e8fd99`
+  - ARCH-01…05 : D3 unique ; séquencement dépendances+résultats ; réutilisation acquis E1/E2 ; pas de nouvel orchestrateur/persistance
+  - Remplace early/remaining D4 + boucle D5/D6 séparée par conduite unifiée `qualified-effect-conduction` + boucle D3
+  - Préserve batches D4, autorité, C02, hors-périmètre documentaire/D2/D7
+- **E2_option_B_reconciliation_§18.2** (2026-11-27 — même livraison ; **delta local non publié** sans nouveau GO):
+  - `knowledgeEffects[]` durable sur TurnResult ; motifs NOT_EXECUTED ; pas de mutation fictive
+  - Fraîcheur : rewrite intent→subj_* cross-wave + gate `STALE_OR_UNRESOLVED_REF` ; pas d'appel IA systématique
+  - Fallback capitalisation parallèle retiré ; SC3 parent/enfant renforcé
+  - tests post-réconciliation : planner unit **7 PASS** ; unified PG SC1–SC3+fresh **4 PASS** ; FINAL/C02 **5** ; MP09 PG **1** ; E1 continuity **1** ; B5/B6 **16** ; MP09 unit **12**
+  - schéma **027** ; LIVE/RECETTE non mutés ; NO RELEASE ; E3 non engagé
+  - verdict Cursor : READY WITH RESERVES — sortie construction E2 proposée sous gate Morris
+- **E2_residual_read_replay + E3_workspace_UX** (2026-11-27 — GO Morris construction intégrée ; **un seul snapshot DEV**):
+  - E2 résiduel : `knowledgeEffects` sur lookup/replay COMPLETE·UNKNOWN·FAILED, unknownPayload post-autorité, `listTurnProjections` ; SC2 lookup durable sans mutation
+  - E3 D.1–D.6 : typo 12.5px/1.65 conservée (contrat tokens) ; restitution connaissance sans `semanticIntentId` primaire ; panneau récents = consultation réussie + révision exacte + icônes ; points ouverts → Journal `openPointsOnly` + sujet ; rail pied Paramètres déjà présent (F1 rail projet 246 px Figma `700:40` / `1334:70`)
+  - Figma lu : `700:39`, `1405:610`, `1334:70` (session `c5075664…`) — pas de modification Figma
+  - schéma **027** ; LIVE/RECETTE non mutés ; CI non déclenchée (push branche DEV ≠ main) ; NO RELEASE ; E4/E5 non engagés
+  - verdict Cursor construction : E2 / E3 distincts dans le Review Pack — gate Morris
+- **statut**: E2 résiduel + E3 UX intégrés sous GO — candidat DEV à publier ; ChatGPT revue ; Morris arbitre sorties E2/E3 ; Livraison 1 NOT ACCEPTED; NO RELEASE
+- **E4_audio_composer + reliquats_E2/E3** (2026-11-27 — GO Morris construction intégrée finale avant E5 ; **un seul snapshot DEV**):
+  - E4 C.1–C.5 : `NoraSharedComposer` mutualisé (IME/growth/dictation-lock/send) ; brouillons prep/projet isolés ; transport fixture + erreurs MP-06 DET explicites ; onde réelle post-écoute ; cleanup/annulation/partial
+  - E2 §21.1 : ownership mid-wave conserve effets confirmés ; exception propriétaire `attempted=true`+UNKNOWN ; pending D4 post D5/D6 explicite ; reconcile terminal via `reconcileKnowledgeEffectsFromDurableInfo`
+  - E3 §21.2 : consultations multitypes (exécution/résultat/bilan via deep-link + `onPilotConsulted`) ; Git commit immuable ; points ouverts focalisés ; rail 1280×720 sans chevauchement peint (nav scroll / foot pin) ; restitution sans plafond silencieux
+  - Validations : unit dictation/composer/recent ; SC2 PG 4 PASS ; PW dictation C01–C03+harness 4 PASS ; rail capture PASS ; BUILD `NfeXL_KgIuqKGCdf0k4gh`
+  - schéma **027** ; LIVE/RECETTE non mutés ; CI non déclenchée ; artefact `.tmp-sfia-review/chatgpt-review.md` retiré du suivi Git ; NO RELEASE ; E5 non engagé
+  - verdicts Cursor construction distincts E2/E3/E4 dans Review Pack — gate Morris
+
+## delivery_id: DELIV-2026-11-27-ML5-RECETTE-OPERATIONAL-ACTIVATION
+
+- **date_utc**: 2026-11-27T10:00Z
+- **lane**: RECETTE — activation opérationnelle A1–A6 (pas de construction)
+- **branche DEV docs**: `sfia/next-ml5-integrated-delivery-20261123`
+- **SHA candidat inchangé**: `e8e6e069` · BUILD `rpEczSp61evIZ7d6fnIWR` · digest `18e014c1…`
+- **A2**: rotation mot de passe rôle `sfia_next_recette_ml4` · ancien rejeté SCRAM · DEV :5433 inchangé
+- **A3**: flags LIVE — dictation/live · judgment · embeddings pg+search · vision · cognitive 120/1M/2M
+- **A4**: index borné RoomBooking `proj_7514cdde` (4) + Pilotage360 `proj_04441200` (6) · 341 tokens · 2 HTTP
+- **A5**: Admin collect OFF · **A6**: WEB LIVE OFF
+- **classe**: NO RELEASE · pas de recompilation · pas de migration
+- **statut proposé**: RECETTE OPERATIONAL ACTIVATION COMPLETE — INTEGRATED CONVERGENCE CAPABILITIES AVAILABLE — MORRIS FUNCTIONAL QUALIFICATION READY — USER ACCEPTANCE PENDING
+
+## delivery_id: DELIV-2026-11-27-ML5-RECETTE-CUTOVER-INTEGRATED-CONVERGENCE
+
+- **date_utc**: 2026-11-27T09:35Z
+- **lane**: RECETTE cutover — candidat figé
+- **branche DEV**: `sfia/next-ml5-integrated-delivery-20261123`
+- **SHA candidat**: `e8e6e069` (après réserves audio A/B)
+- **BUILD**: `rpEczSp61evIZ7d6fnIWR`
+- **digest**: `18e014c1…`
+- **ancien runtime**: `a150926c` / `6kswoj2a2VHXCLsFYcoim`
+- **schéma**: 021 → **027** (022–027 après preuve isolée)
+- **données**: counts conservés (31/824/123)
+- **OpenAI**: empreintes RECETTE≠DEV préservées
+- **LaunchAgent**: retarget `ml4d-ux004` → worktree e8e6e069
+- **classe**: NO RELEASE · pas de LIVE campagne
+- **statut proposé**: RECETTE CUTOVER COMPLETE — CANDIDATE FROZEN — AVAILABLE WITH EXPLICIT RESTRICTIONS — MORRIS FUNCTIONAL QUALIFICATION PENDING
+
+## delivery_id: DELIV-2026-11-27-OPENAI-STUDIO-CONVERGENCE-DICTATION-NOMINAL-PATH-FINAL
+
+- **date_utc**: 2026-11-27T09:00Z
+- **lane**: DEV — dictation nominal path final corrective (A/B/C)
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_entrée**: `f0c905e7`
+- **classe**: NO RELEASE
+- **A**: finalize waits `commitsAwaitingAck` + item completions · empty final commit skipped · timeout → partial
+- **B**: `admitDictationProviderEmission` (lane guard / fixture fail-closed) · capability API · mic gated `dictationEnabled===true` · FinOps `EFFECT_SUBSTITUTED`
+- **C**: Playwright C01/C02/C03 on `/projects/{id}?surface=travail` (NoraConversation product path) — 3/3 PASS
+- **BUILD_ID**: `dRmFP_CKHNL8g6MOXuA1q`
+- **digest**: `0a64a2616950c13f5da39aa9212a0abd69d0c8b781ebcceeadc7b2101356b23c`
+- **pid**: 77616 · flags restored OFF after qualify · effectMode LIVE ≠ OpenAI LIVE
+- **tests**: 28 unit/pg dictation PASS · C01–C03 PASS · harness retained as non-nominal
+- **LIVE audio**: NOT EXECUTED
+- **statut proposé**: MACRO-LOTS 1–3 — INTEGRATED CONVERGENCE CONSTRUCTION COMPLETE — DICTATION NOMINAL PATH TECHNICALLY PROVEN — FUNCTIONAL RECETTE QUALIFICATION PENDING — MORRIS EXIT ACCEPTANCE PROPOSED
+
+## delivery_id: DELIV-2026-11-27-OPENAI-STUDIO-CONVERGENCE-INTEGRATED-DICTATION-CORRECTIVE
+
+- **date_utc**: 2026-11-27T08:35Z
+- **lane**: DEV — targeted integration fix & construction exit
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_entrée**: `9c2afa5e`
+- **classe**: NO RELEASE
+- **A**: client/server seq 0-based (first fragment accepted) + regression
+- **B**: progressive item maps · auto-commit PCM · finalize waits awaiting/provisional
+- **C**: cancel during finalize stays terminal
+- **D**: FinOps status mapping cancelled/failed · fixture transport DEV/test · no RECETTE hard ban
+- **E**: real `ComposerDictationControl` harness + Playwright · Figma Δ0 on mic/cancel/stop
+- **F**: ML2 PG concurrency T13 PASS on e2e DB (+027 applied to e2e only)
+- **BUILD_ID**: `qhiWVOF0bQHF60ftGW_tF`
+- **digest**: `3f846bedfcf6856d6c6f6660b6bd6234ccf56a518b621992cc3a9cb700801bed`
+- **pid**: 33860 · workspace projet · effectMode LIVE ≠ OpenAI LIVE
+- **tests**: 11 session + 8 integrated API + 2 ML2 concurrency + 1 Playwright qualify
+- **LIVE audio**: NOT EXECUTED · flags restored OFF
+- **statut proposé**: superseded by DICTATION-NOMINAL-PATH-FINAL
+
+## delivery_id: DELIV-2026-11-27-OPENAI-STUDIO-CONVERGENCE-INTEGRATED-EXIT
+
+- **date_utc**: 2026-11-27T08:15Z
+- **lane**: DEV — finalisation intégrée ML1–ML3 construction exit
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_entrée**: `87ce2c51`
+- **classe**: NO RELEASE
+- **A1–A6**: ownership `assertOwnedProject` · GC 5s · `languages:["fr"]` · session.updated gate · seq audio · FinOps PCM · cancel races
+- **B Figma**: morph in-place 05.18/05.21 · fixture `/dev/dictation-visual/*` · FIGMA TO RUNTIME ALIGNED (rectangles stables)
+- **C ML2**: behavioral guarantees + journal identity · sourceKind · queryVector reuse
+- **BUILD_ID**: `GzJ4dM0QxarVz9dpovqQz`
+- **digest**: `c5fd99c8480b9b184f148ece2a77fc5058daba53d7b183d49f36f61cff758f0b`
+- **pid**: 2016 · workspace `/Users/morris/Projects/sfia-wt-next-ml5-20261123` · effectMode LIVE ≠ OpenAI LIVE
+- **schema**: 027 DEV · RECETTE :5434 protected
+- **flags**: SEARCH/JUDGMENT/VISION/DICTATION OFF by default · WEB LIVE OFF
+- **LIVE audio**: NOT EXECUTED
+- **statut**: superseded by INTEGRATED-DICTATION-CORRECTIVE (seq defect + integrated path)
+
+## delivery_id: DELIV-2026-11-27-OPENAI-STUDIO-CONVERGENCE-ML3-AUDIO-AND-ML2-RESIDUAL
+
+- **date_utc**: 2026-11-27T08:45Z
+- **lane**: DEV — Macro-lot 3 dictation + ML2 residual gaps
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_entrée**: `66650834`
+- **transport**: Studio-controlled Realtime transcription WS + SSE
+- **model**: gpt-live-transcribe
+- **ML2 residuals**: rights/fp · journal identity · queryVector reuse · FinOps emission attemptIds
+- **LIVE audio**: plan prepared — NOT EXECUTED
+- **BUILD_ID**: `getLIoygkylG4wh_cfvdf`
+- **digest**: `84b6d8e400eaeb4b86f2b4b24b155369a8a9b54e25bb24c09e0674b4f5ec9250`
+- **flag**: SFIA_COMPOSER_DICTATION default OFF
+- **RECETTE**: protected · WEB OFF · superseded by INTEGRATED-EXIT delivery
+
 # SFIA Studio Next — Delivery history
 
 Append-only logical journal of Cursor product deliveries.
 **Product STABLE: NOT AVAILABLE.** Entries may be `NO RELEASE`.
+
+## delivery_id: DELIV-2026-11-27-OPENAI-STUDIO-CONVERGENCE-ML1-ML2-HANDOFF-REGULARIZATION
+
+- **date_utc**: 2026-11-27T07:05Z
+- **lane**: DEV — Handoff FULL regularization (code + BUILD)
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD**: `14cfa4e2`
+- **BUILD_ID**: `kZ2BQGAn9NHhPNqh4kZnT`
+- **corrections**: CONCUR-01 advisory lock · FINOPS-KEY-01 attemptId UUID
+- **motif**: REVIEW HANDOFF INCOMPLETE — MODIFIED CONTENT MISSING
+- **statut**: FULL pack republished · no LIVE · RECETTE protected
+
+## delivery_id: DELIV-2026-11-27-OPENAI-STUDIO-CONVERGENCE-ML1-ML2-CONSOLIDATION-FOLLOWUP
+
+- **date_utc**: 2026-11-27T07:56Z
+- **lane**: DEV — follow-up P0/P1 from completeness + incident analyses
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_entrée**: `8a6eef97`
+- **corrections**: JOURNAL-PG-01 · FRONTIER-MEAS-01 · FINOPS-ML2-01
+- **tests**: journal-hybrid + frontier + judgment units PASS
+- **statut**: consolidation engineering gaps closed · RECETTE backlog unchanged · no LIVE
+
+## delivery_id: DELIV-2026-11-27-OPENAI-STUDIO-CONVERGENCE-ML1-ML2-CONSOLIDATION
+
+- **date_utc**: 2026-11-27T07:55Z
+- **lane**: DEV — ML1/ML2 product completeness & engineering qualification
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_entrée**: `9321bcf7`
+- **focus**: cartographie complétude · lifecycle index upsert produit · context hybrid supplement · FinOps idempotency · distinction protections produit vs campagne · backlog RECETTE · **pas de LIVE**
+- **corrections**: LIFECYCLE-01 · CONTEXT-01 · FINOPS-IDEM-01
+- **tests**: lifecycle upsert unit + droits/wiring/frontier PASS
+- **RECETTE**: protected · WEB OFF · flags OFF · Macro-lot 3 NOT STARTED
+- **statut**: **MACRO-LOT 2 — IMPLEMENTATION COMPLETE — ENGINEERING QUALIFICATION COMPLETE — FUNCTIONAL RECETTE QUALIFICATION PENDING — MORRIS EXIT ACCEPTANCE PROPOSED**
+
+## delivery_id: DELIV-2026-11-27-OPENAI-STUDIO-CONVERGENCE-ML2-FINAL-LIVE-NORA
+
+- **date_utc**: 2026-11-27T06:16Z
+- **lane**: DEV — Macro-lot 2 FINAL LIVE Nora qualification (Morris GO ≤18 HTTP / ≤38k tokens)
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_entrée**: `ae435d41`
+- **campaign**: `ml2-i2-docintel-20261127` — no renew · WEB OFF
+- **delta**: HTTP **+7**/18 (99→106) **WITHIN** · tokens **+82417**/38000 **EXCEEDED** · STOP (embeddings family 12/12 exhausted)
+- **parcours**: hybrid rightsRevalidated · Nora D4 search+read (2 docs CONSULTED) · work `cgw_5ce99393…` · note `doc_30e2913e…` 3 revs · restitution COMPLETE **not** achieved
+- **flags**: returned OFF · BACKEND=pg durable
+- **RECETTE**: protected · NO RELEASE · NOT ADOPTED · Macro-lot 3 not started
+- **statut**: **MACRO-LOT 2 — PRODUCT QUALIFICATION COMPLETE WITH RESERVES — LIVE NORA PARTIAL — MORRIS EXIT ACCEPTANCE PROPOSED**
+
+## delivery_id: DELIV-2026-11-27-OPENAI-STUDIO-CONVERGENCE-ML2-PRODUCT-QUALIFICATION
+
+- **date_utc**: 2026-11-27T06:05Z
+- **lane**: DEV — Macro-lot 2 final product qualification (integrated functional)
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_entrée**: `bca4a4e5`
+- **focus**: Frontier familyHttp clone reconcile · hybrid fingerprint revalidation · Playwright smoke unblock · PG/API parcours (journal/hybrid/work/doc/versions) · LIVE checkpoint ≤18 **no emit**
+- **Frontier**: SoT 99 HTTP ; familles 14/8/24/29/12 (somme 87 = Δ+9 Gate B) — alias metrics fixed
+- **Parcours**: `cgw_4dc5ec02…` · `doc_51e6a868…` 2 revs · hybrid rightsRevalidated · foreign deny — LIVE Nora loop **awaits GO**
+- **Playwright**: smoke 2/2 (1.2s) — full suite opt-in `QUALIFY_BROWSER_SUITE=all`
+- **BUILD_ID**: `nzwWNOfltBjOBpaSmv5_q` · digest `37fc26536b425f5e798eee6be1445be1ae598bb732fe7e47cc4a041a5572513f` · pid 77388 :3100
+- **flags**: feature OFF · `SFIA_DERIVED_EMBEDDING_BACKEND=pg` durable
+- **RECETTE**: protected · WEB OFF · NO RELEASE · NOT ADOPTED
+- **statut**: **MACRO-LOT 2 — PRODUCT QUALIFICATION INTEGRATED DEV PROVEN — LIVE NORA LOOP AWAITS GO — MORRIS EXIT ACCEPTANCE PROPOSED**
+
+## delivery_id: DELIV-2026-11-27-OPENAI-STUDIO-CONVERGENCE-ML2-FINAL-PRODUCT
+
+- **date_utc**: 2026-11-27T05:50Z
+- **lane**: DEV — Macro-lot 2 final product delivery (GO A+B)
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_entrée**: `f372616e`
+- **Gate A**: 027 APPLIED DEV · backup+restore probe · PG sole derived ops · chunks 14
+- **Gate B**: LIVE delta **9**/30 · 90→99 HTTP · Nora+D4 tools COMPLETE · foreign deny · vision OK
+- **BUILD_ID**: `qvIWhDeJwvskHV5DSrfE8` · digest `4a08741ce51450cee8270d689f6523a908212b4f87eb611604fb0348390ffcf1` · pid 58000 :3100
+- **flags**: feature OFF · `SFIA_DERIVED_EMBEDDING_BACKEND=pg` durable
+- **RECETTE**: protected · WEB OFF · NO RELEASE · NOT ADOPTED
+- **statut**: **MACRO-LOT 2 — PRODUCT-WIDE CAPABILITIES IMPLEMENTED AND BEHAVIOR PROVEN — MORRIS EXIT ACCEPTANCE PROPOSED**
+
+## delivery_id: DELIV-2026-11-27-OPENAI-STUDIO-CONVERGENCE-ML2-FINAL-CHECKPOINT
+
+- **date_utc**: 2026-11-27T05:35Z
+- **lane**: DEV — Macro-lot 2 final product delivery (pre-GO A/B)
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_entrée**: `8b75249a`
+- **focus**: rights revalidation · admissible-only rebuild · bounded-judgment harden · Frontier generic protect · FinOps audit · 027 SQL final · checkpoint A+B
+- **gates**: migration 027 APPLY **pending** · LIVE remainder **pending** — no intermediate handoff
+- **tests**: 46 targeted PASS (frontier+derived+wiring+judgment+rights)
+- **campaign**: `ml2-i2-docintel-20261127` HTTP 90/236 · Nora ~38/40 — no new LIVE
+- **statut**: **STOP — MORRIS CHECKPOINT A+B REQUIRED** (superseded by FINAL-PRODUCT after GO)
+
+## delivery_id: DELIV-2026-11-27-OPENAI-STUDIO-CONVERGENCE-ML2-PRODUCT-WIDE-INTEGRATION
+
+- **date_utc**: 2026-11-27T05:25Z
+- **lane**: DEV — Macro-lot 2 product-wide integration
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_baseline**: `e784232b` · prior HEAD `56572cf8` + dirty delivery worktree committed this delivery
+- **focus**: cartographie consommateurs · hybrid search D4/Journal · Decisions D8 · Vision Git PDF · Frontier LIVE protect · migration 027 candidate (not applied)
+- **campaign**: `ml2-i2-docintel-20261127` remainder HTTP 90/236 · Nora ~38/40 — no new LIVE emission
+- **flags**: OFF by default
+- **RECETTE**: protected · WEB OFF · NO RELEASE · NOT ADOPTED
+- **statut**: **MACRO-LOT 2 — PRODUCT-WIDE INTEGRATION QUALIFIED — MORRIS EXIT ACCEPTANCE PROPOSED** (with explicit reserves) — superseded by final-checkpoint entry for apply/LIVE gates
+
+## delivery_id: DELIV-2026-11-27-OPENAI-STUDIO-CONVERGENCE-ML1-TARGETED-EXIT
+
+- **date_utc**: 2026-11-27T03:15Z
+- **lane**: DEV — Macro-lot 1 Targeted Exit Completion (Cycle 8)
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_entrée**: `d72ffeb1351020dc0c780aa6ca2698a4ae5af96e`
+- **focus**: Frontier cumulative envelopes · FinOps real cloisonné · UX 13.03 visual checkpoint
+- **frontier**: qualifyRenew removed · native-bound escape refused · restart restore · 10/10 substituted
+- **finops**: independent SQL oracle Studio **1.3046599200** PARTIAL vs provider **3.7127983200** LIVE · org:unspecified → not COMPARABLE · financial habilitation fail-closed
+- **ux**: GO G-FINOPS-UX Morris · transpose `Comparaison des coûts` · browser PG/API/DOM PROVEN
+- **d3**: V1 kept · V2–V4 deferred
+- **BUILD_ID**: `gBK_bNHmcAc2_20h5VGPd` · DEV :3100 · digest `dfeef73455073700bdee8af2e6662772874cdc4034c2f2eb867d689ef27f545e`
+- **RECETTE**: pid 89199 :3200 intacte · PG :5434
+- **push projet**: NON · NO RELEASE · NOT ADOPTED
+- **statut**: **MACRO-LOT 1 — TARGETED EXIT COMPLETION PROVEN — MORRIS EXIT ACCEPTANCE PROPOSED**
+
+## delivery_id: DELIV-2026-11-27-OPENAI-STUDIO-CONVERGENCE-ML1-LIVE-QUALIFICATION
+
+- **date_utc**: 2026-11-27T02:45Z
+- **lane**: DEV — Macro-lot 1 Intervention 2 integrated LIVE qualification
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **focus**: Admin LIVE borné · FinOps COMPARABLE · tracing LOCAL · WEB A3 opt2 · D3 V1 comparative · campagne Nora intégrée
+- **BUILD_ID**: `3WGrMVrEU7z1yoSrUW8l7` · digest `d14121112552e87af48d2d91c059e19f465aa96d5beab4d3d1276c879f51769a`
+- **DEV**: `127.0.0.1:3100` · RECETTE pid 89199 intacte
+- **migration**: `026` ops collector + PASSWORD NULL (DEV)
+- **campaign**: `.tmp-sfia-review/i2-integrated-live/` · MDN Fetch WEB PARTIAL
+- **web_live**: rolled back OFF after campaign · push projet NON · NO RELEASE · NOT ADOPTED
+- **reserves**: UX 13.03 visual Morris · org scope unspecified · native V2–V4 off
+- **statut**: **MACRO-LOT 1 — LIVE QUALIFICATION COMPLETED WITH EXPLICIT RESERVES — MORRIS ACCEPTANCE REQUIRED**
+
+## delivery_id: DELIV-2026-11-27-OPENAI-STUDIO-CONVERGENCE-ML1-INTEGRATED-COMPLETION
+
+- **date_utc**: 2026-11-27T01:50Z
+- **lane**: DEV — Macro-lot 1 integrated foundation completion (Intervention 1)
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_initial**: `348cf6bd1f55c2f84ebcc079b7e8c10acb276d47`
+- **web_tree_initial**: `54863eda3c7311e51d36237d59d3b7c078baad0a`
+- **focus**: PG credential remédiation · provenance canon · FinOps service-path · real SDK tracing · D3 continuity owner data · A3/gates dossier · Figma RO UX · campagne substituée
+- **migration**: `025_provider_admin_security_and_canon.sql` additive · 024 passwords stripped
+- **tests**: unit FinOps/D3/tracing PASS · Admin/FinOps PG 7 PASS · frontier/continuity/admin 63 PASS · integrated campaign 2 PASS
+- **gates_dossier**: `construction/convergence-openai-studio/dossier-gates-morris-consolide-ml1-20261127.md`
+- **web_live**: OFF · push projet NON · NO RELEASE · NOT ADOPTED
+- **statut**: **MACRO-LOT 1 — INTEGRATED FOUNDATION COMPLETED — READY FOR CONSOLIDATED MORRIS GATES** (LIVE non exécuté)
+
+## delivery_id: DELIV-2026-11-26-OPENAI-STUDIO-CONVERGENCE-ML1-ADMIN-FINOPS-QUAL
+
+- **date_utc**: 2026-11-26T21:45Z
+- **lane**: DEV — Admin & FinOps qualification
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_initial**: `106c6392c39ff1741eea729fe594ae8d12cdc9d3`
+- **focus**: snapshot integrity ; provenance TEST/LIVE ; PG roles exercised ; envelope ; periodEqual COMPARABLE ; restore proof ; Admin LIVE dossier (not executed)
+- **migration**: `024_provider_admin_snapshot_provenance.sql` additive
+- **BUILD_ID**: `8eXiN6NO94261FxSLnuuj` · digest `2d613f2ddf83fc0747236ecd1a7822ddeb707ced89f43e1a046ca8d04ea3506c`
+- **DEV**: `127.0.0.1:3100` pid 11160 · RECETTE pid 89199 intacte
+- **tests**: 21 PASS (unit 13 · PG snapshots 2 · Admin/FinOps qual 6) · restore probe 44 tables
+- **gates**: G-ADMIN-SECRET proposable si readiness ; G-ADMIN-LIVE fermé ; G-FINOPS-UX fermé
+- **web_live**: OFF · push projet NON · NO RELEASE · NOT ADOPTED
+- **procedure**: `construction/convergence-openai-studio/procedure-admin-live-qualification-candidate.md`
+- **statut**: **ADMIN COLLECTOR — READY FOR SECURE PROVISIONING AND BOUNDED LIVE QUALIFICATION** (technique DEV ; LIVE non exécuté)
+
+## delivery_id: DELIV-2026-11-26-OPENAI-STUDIO-CONVERGENCE-ML1-OPERATIONAL
+
+- **date_utc**: 2026-11-26T20:30Z
+- **lane**: DEV — Macro-lot 1 operational completion + additive PG migration
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_initial**: `a095171e00db281d741010f2d04918e8c79af25c`
+- **web_tree_initial**: `188c998ccb722d0a6810c97abf00a1475ad7fc1d`
+- **migration**: `023_provider_admin_usage_snapshots.sql` · PG 16.16 · backup `.tmp-sfia-review/pg-backup/sfia_next_dev_pre_023.dump`
+- **BUILD_ID**: `cUOHTek8qSni3vSYXOTWZ` · digest `fd6c132cc425721b992e915998f0d97f1f9639539b82e8f832ef01a2ab3c7e92`
+- **DEV**: `127.0.0.1:3100` qualify-next-start · RECETTE pid 89199 intacte
+- **focus**: Admin LIVE/TEST split ; collecteur→PG→FinOps ; FinOps scope evidence ; frontier PARTIAL ; D3 continuity bind ; real SDK tracing oracle
+- **tests**: 44 targeted PASS (admin 11 · frontier 23 · tracing 5+3 · PG 2)
+- **gates_ouverts_restants**: G-ADMIN-SECRET · G-ADMIN-LIVE · G-FINOPS-UX · G-WEB-PUBLIC/A3 · G-TRACING-LOCAL · G-NATIVE-CONTINUITY · G-PROVIDER-LIVE-QUALIFICATION
+- **gate_levé**: G-PROVIDER-SNAPSHOT-MIGRATION (DEV only)
+- **web_live**: OFF · push projet NON · NO RELEASE · NOT ADOPTED
+- **as_built**: `construction/convergence-openai-studio/as-built-macro-lot-1-20261126.md`
+- **statut**: **MACRO-LOT 1 — OPERATIONAL DEV FOUNDATION PROVEN — GOVERNED LIVE QUALIFICATION GATES REMAIN**
+
+## delivery_id: DELIV-2026-11-26-OPENAI-STUDIO-CONVERGENCE-ML1-CORRECTIVE
+
+- **date_utc**: 2026-11-26T20:30Z (approx)
+- **lane**: DEV — Macro-lot 1 corrective intégrée
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_initial**: `5794584a4dfae97dd78c5493946d9251b7847d65`
+- **focus**: parsing Admin buckets→results ; transport isolé ; décimal FinOps ; tracing ALS + oracle réseau ; continuité raccordée OFF ; dossier A3
+- **gates**: G-ADMIN-* · G-PROVIDER-SNAPSHOT-MIGRATION · G-FINOPS-UX · G-WEB-PUBLIC/A3 · G-TRACING-LOCAL · G-NATIVE-CONTINUITY
+- **web_live**: OFF · RECETTE intacte · push projet NON
+- **release**: NO RELEASE · NOT ADOPTED
+- **statut**: **MACRO-LOT 1 — TECHNICAL READINESS ESTABLISHED — GOVERNED QUALIFICATION GATES REMAIN**
+
+## delivery_id: DELIV-2026-11-26-OPENAI-STUDIO-CONVERGENCE-ML1
+
+- **date_utc**: 2026-11-26T20:00Z (approx)
+- **lane**: DEV — Macro-lot 1 socle fournisseur natif et observabilité
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_initial_GO**: `ae4aff22b023fea00be5ae1ec98c903d5fbbf145`
+- **candidat_code_preserved**: `c574d262` · web tip pré-lot `5a1289fc`
+- **contrats**: raccordés @ `1e2e188d` (blobs cadrage/fonctionnel/technique exacts)
+- **focus**: tracing local filtré ; tool_usage.num_requests ; collecteur Admin (transport substitué) ; continuité native OFF ; WEB OFF
+- **gates_ouverts**: Admin LIVE · migration PG snapshots · G-WEB-PUBLIC · UX Figma p.13 · push projet
+- **web_live**: OFF · G-WEB-MIXED fermé · RECETTE intacte
+- **release**: NO RELEASE · NOT ADOPTED · ML5 OPEN · R5 IN PROGRESS · livraison 2 non engagée
+- **as_built**: `construction/convergence-openai-studio/as-built-macro-lot-1-20261126.md`
+- **statut**: **MACRO-LOT 1 — READY FOR INDEPENDENT REVIEW** (avec blockers gouvernés Admin/migration/WEB/UX) — *supersédé par corrective*
+
+## delivery_id: DELIV-2026-11-26-ML5-CONVERGENCE-QUALIFICATION
+
+- **date_utc**: 2026-11-26T17:55Z
+- **lane**: DEV — qualification de convergence P1–P4 + G-LIVE-API Chantiers360
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_initial**: `f27e01025f920db3fa61a4bb66cc05085981ca95`
+- **HEAD_code**: `f77a42e434dd1af883b9b43ecc73e022f4757b94`
+- **BUILD_ID**: `XGqFqt2I6aCNTZLjirvtW`
+- **focus**: borne entrée estimate≠ceiling ; latch restart campagne ; FinOps sans double-count HTTP ; Agents SDK tool-loop ; investigation LIVE réelle ; FinOps API/UI ; dossier hosted WEB
+- **G-LIVE-API**: PASS critères individuels — projet `proj_fdd9b064…` / prep `prep_85f051f7…` / Git `mcleland147/chantiers360` · tools=2 · note technique produite · ledger `/tmp/sfia-ml5-g-live-api-convergence-20261126/`
+- **G-WEB-PUBLIC**: FERMÉ — dossier `ml5-g-web-public-hosted-bound-arbitration-20261126.md`
+- **web_live**: OFF · G-WEB-MIXED fermé · RECETTE intacte
+- **release**: NO RELEASE · NOT ADOPTED · ML5 OPEN · R5 IN PROGRESS · G-RECETTE non consommé · livraison 2 non engagée
+- **statut**: **ML5 CONVERGENCE QUALIFIED WITH EXPLICIT CAPABILITY RESERVES — RECETTE SCOPE DECISION REQUIRED**
+
+
+## delivery_id: DELIV-2026-11-26-ML5-FOUNDATION-CONFORMANCE-LIVE
+
+- **date_utc**: 2026-11-26T16:30Z (approx)
+- **lane**: DEV — conformité intégrée A–F + G-LIVE-API bornée (WEB OFF)
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_initial**: `b69451e3f473fe4c742fe7375e5c250cb386a9e4`
+- **HEAD_final**: `4bfc1c1ed0861a1d8f5f4405ccb8cee487b8984d`
+- **tree**: `23f32fec5d5203455eb6fad013d4046f499d36d4`
+- **web_tree**: `24d8f65820c5ea6956085c9d56bd7ecddbeb3389`
+- **merge_base_main**: `997897fd7cf914771e7d08e8030dc7123fab7d25`
+- **BUILD_ID_final**: `emfz_yP5MBF9GxQRrnJGP` (candidat démarré DEV :3100)
+- **BUILD_ID_reconcile**: antérieurs rapportés `lWULvFGVIPoO-2VwA9M49` / `X94NdR5lxD655tzAciId3` = artefacts de cycles précédents ; digests intermédiaires de rebuild (`VnAjL3vk2kg9w-3rf3Tx3`, `gW4y8KKgEMsamzP5D5-ED`, `5paFsZ-vuB2y9MYEIoQjh`) non candidats finaux
+- **focus**: ALS fail-closed ; enveloppes opposables ; SDK réel+retry ; restitution ; FinOps HTTP↔attempt_id ; D6 WEB sans bypass identité ; PDF workProjectId ; campagne process-level G-LIVE-API
+- **tests**: vitest `ml5-*` **381** PASS ; production build EXIT 0
+- **G-LIVE-API**: LIVE-01..04 EXERCISED — 25 observations PG · ~130813 in / 3655 out · ~USD 0.041 · ledger `/tmp/sfia-ml5-g-live-api-20261126/`
+- **G-WEB-PUBLIC**: **NON CONSOMMÉ** — BLOCKED `HOSTED_SEARCH_PER_RESPONSE_ASSUMED_1` (borne hosted non garantie multi-search moteur)
+- **LIVE-06 Git PDF**: **BLOCKED CORPUS MISSING** (fixtures locales ≠ corpus Git projet autorisé)
+- **web_live**: **0 / disabled** fin de cycle · G-WEB-MIXED fermé · RECETTE :3200 non mutée (`a150926c`)
+- **release**: **NO RELEASE** · **NOT ADOPTED** · ML5 OPEN · R5 IN PROGRESS · G-RECETTE non consommé · livraison 2 non engagée
+- **statut**: **ML5 COGNITIVE FOUNDATION CONFORMANCE AND LIVE BEHAVIOR VERIFIED — INTEGRATED CANDIDATE READY FOR MORRIS REVIEW** (réserves B: G-WEB-PUBLIC hosted ; Git PDF text corpus)
+
+
+## delivery_id: DELIV-2026-11-26-ML5-DOC-WEB-INTEGRATED-QUALIFICATION
+
+- **date_utc**: 2026-11-26
+- **lane**: DEV — finalisation résiduelle WEB/PDF + qualification documentaire LIVE + G-WEB-PUBLIC bornée
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **base_head**: `912ef30b40f2447a925f4182bc4961560eca810e` (arbre dirty post-corrections — rebuild cutover non fait)
+- **focus**: Progressive PDF sans `pdfBase64` cognitif ; sessions WEB TTL ; egress lookup `options.all` ; IT-06 conserve V2 ; RB-27–31 Git REAL ; WEB LIVE public puis OFF
+- **web_live**: **0 / disabled** en fin de cycle — G-WEB-PUBLIC consommé (search+open HTML/PDF) · G-WEB-MIXED fermé
+- **documentary**: RB `cgw_912cf02a…` · Git PDF blocked scanné · IT-06 `doc_65200758` V2 `drev_1d9fed9c` / V1 intacte · FinOps ~USD 0.55 cumul travaux documentaires observés
+- **web_public**: projet `proj_1d58b9a2…` · works `cgw_c07e5b0a…` / `cgw_c1f67b96…` / `cgw_cb316320…` · fix `web-egress-guard` · ledger `.tmp-sfia-review/web-public-qual-live-20261126/`
+- **artefacts**: `ml5-qual-corpus-inventory-20261126.md` · `ml5-recette-manifest-candidate-20261126.md` · dossier WEB actualisé
+- **release**: **NO RELEASE** · **NOT ADOPTED** · ML5 OPEN · R5 IN PROGRESS · G-RECETTE non consommé · livraison 2 non engagée
+- **statut**: **ML5 DOCUMENTARY AND PUBLIC WEB LIVE QUALIFICATION COMPLETED — INTEGRATED ACCEPTANCE REVIEW REQUIRED** (réserves : Git PDF text corpus ; WEB-05 confrontation ; arbre dirty)
+
+## delivery_id: DELIV-2026-11-26-ML5-WEB-PDF-FINALISATION
+
+- **date_utc**: 2026-11-26
+- **lane**: DEV construction — WEB déterministe + PDF transverse + qualification documentaire LIVE bornée (pas de cutover RECETTE)
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **base**: `a0ee7564efc52b0b42909c61056b61508d06a577`
+- **focus**: Politique **v0.2** explicite (Luna Low expérimental DEV) ; FinOps UNVERIFIED→requested PARTIAL ; `pdfjs-dist` extract+viewer ; Git/WEB PDF ; progressive HTML ; dossier G-WEB-PUBLIC
+- **web_live**: **0 / disabled** — G-WEB-PUBLIC READY FOR MORRIS DECISION (dossier) · G-WEB-MIXED non consommé
+- **pdf**: capacité transverse runtime ; D4 sans nouvel import ; fixture `tests/fixtures/ml5-sample.pdf` (pas seule frontière Git LIVE)
+- **build_dev**: `.next/BUILD_ID=bP8batKL2XqD6iDGGw_Iy` (obs runtime peut encore porter un BUILD_ID env distinct — documenter les deux)
+- **LIVE documentary**: work `cgw_f3a959ec…` · IT06 `cgw_b3222991…` · 20 Responses · ~210k in / ~10.5k out · ~0.130 USD · Terra M/H + Sol M PDF compare · WEB LIVE OFF
+- **artefacts**: `ml5-web-gate-public-dossier-20261126.md` · `ml5-pdf-capability-choice-20261126.md` · `ml5-pdf-d4-compatibility-20261126.md` · ledger `.tmp-sfia-review/documentary-qual-live-20261126/`
+- **release**: **NO RELEASE** · **NOT ADOPTED** · ML5 OPEN · R5 IN PROGRESS · livraison 2 non engagée
+- **statut**: **ML5 WEB AND TRANSVERSE PDF FUNCTIONAL COMPLETION — DOCUMENTARY QUALIFICATION REVIEW REQUIRED**
+
+## delivery_id: DELIV-2026-11-26-ML5-FINAL-CONSOLIDATION-LIVE-CALIBRATION
+
+- **date_utc**: 2026-11-26
+- **lane**: DEV construction + G-RECETTE-SECRET (config OpenAI only) + G-LIVE-API (DEV calibration)
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **base_candidate**: `722368d5564ba0d2818f09f5dabbe78c9dfb1409`
+- **focus**: Isolation OpenAI DEV/RECETTE; FinOps residual; effort API découplé des budgets; outil `consult_cognitive_guidance`; calibration LIVE Luna/Terra/Sol
+- **isolation**: DEV_FP `ab6bbec84ba272ed` ≠ REC_FP `f27d814e9c682020`; RECETTE EXPECTED/FORBIDDEN bound; candidat RECETTE figé `a150926c` préservé
+- **calibration**: 19 Responses adapter + Phase D product (2 tours, même workId); ~141k in / ~8.5k out; coût estimé ~0.13 USD Standard court; efforts medium/high transmis sans collapse
+- **recommendation**: Terra Medium candidat initial opérationnel (qualité suffisante sur corpus); Luna Low/Medium pour usages simples démontrés; Sol Medium référence / cas discriminants — **décision Morris requise avant admission opérationnelle**
+- **gates_consumed**: Construction DEV; G-RECETTE-SECRET; G-LIVE-API
+- **gates_pending**: G-WEB-*; G-RECETTE cutover candidat; politique cognitive validée Morris; F2 visuelle
+- **release**: NO RELEASE / NOT ADOPTED / R5 IN PROGRESS / ML5 OPEN / WEB LIVE BLOCKED
+
+## delivery_id: DELIV-2026-11-26-ML5-CONTINUATION-PRE-CALIBRATION
+
+- **date_utc**: 2026-11-26
+- **lane**: DEV corrections; RECETTE isolation intervention prepared (not applied)
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **focus**: OpenAI lane guard; FinOps per-request/aggregate; allocation guidance blurb; UX FinOps axes/timeline; residual-abcd test alignment
+- **gates_pending**: G-LIVE-API, G-WEB-*, G-RECETTE, RECETTE secret GO
+- **release**: NO RELEASE / NOT ADOPTED
+
+## delivery_id: DELIV-2026-11-26-ML5-INTEGRATED-COGNITIVE-WEB-FINOPS-DEV
+
+- **date_utc**: 2026-11-26
+- **lane**: DEV only (RECETTE not cut over; G-RECETTE not consumed)
+- **candidate_sha**: `9678b8b31ae8296469e51f4b10b1ec4189defb45`
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **migration**: `022_provider_usage_observations.sql` applied on DEV :5433 after backup `/tmp/sfia_next_dev_pre_022_20261126T111343.sql`
+- **capabilities**: catalogue Luna/Terra/Sol + admission; référentiel 51; tarifs versionnés; ledger FinOps; API/UI page 13; WEB Option B provenance; D3 model from admitted policy
+- **tests**: vitest unit suites E02/E03/E04/E05/E06 + C15/C16/C24/WEB — PASS (deterministic)
+- **gates_pending**: G-LIVE-API (calibration), G-WEB-PUBLIC, G-WEB-MIXED, G-RECETTE
+- **reserves**: Luna/Terra not operationally admitted pre-calibration; OpenAI key fingerprint shared DEV/RECETTE; Figma F2 browser not fully measured; compact guidance not yet injected every turn
+- **release**: NO RELEASE / NOT ADOPTED / R5 IN PROGRESS / ML5 OPEN
+
+## delivery_id: DELIV-2026-11-26-ML5-TYPO-12PX-SAFE-MD-RECETTE-CUTOVER
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-26 (Europe/Paris) |
+| Macro-lot | ML5 R5 — ajustement typographique final fil conversationnel (12 px effectif SafeMarkdown) |
+| Type | INC Critical · cutover RECETTE · **NO RELEASE** · **NO PR/MERGE/STABLE** |
+| Base candidat | `1633c86b` → **`8db4074cc17f2c4e22ac9cd7eeed3018828fdda4`** |
+| Web tree | `0d2c1053d2eeaa6be457084e16e2f27284af6633` |
+| Cause | `SafeMarkdown` appliquait Tailwind `text-sm` (~14 px) qui écrasait `.fig-msg-body` 12 px |
+| Contenu | Surcharge ciblée `.fig-msg-body .safe-md` + p/li/td/th/a/strong/em à 12 px ; code/pre 11 px ; titres rem inchangés ; visionneuse non touchée |
+| Worktree RECETTE | `/Users/morris/Projects/sfia-workspace-next-ml5-recette-build-8db4074cc17f` |
+| BUILD_ID | `IiUs8iS6i7UR-1y3wwC6W` (HTML comment `IiUs8iS6i7UR_1y3wwC6W`) · digest `8638954b71008270f58066906c02ac9bc0e85ec26046974f472a8ed407cfbd8b` |
+| URL | `http://127.0.0.1:3200` · PG `:5434` |
+| Preuves | CSS build contient font-size:12px sur `.fig-msg-body` et sélecteurs SafeMarkdown ; login 200 · portfolio 401 · auto-session 403 · counts Δ=0 · WEB LIVE 0 · DEV `qWUDds50AUSup8n2GqNTC` préservé |
+| Données | projects=31 conversations=210 messages=824 documents=123 revisions=195 pilots=170 cog_works=24 ckpts=167 activity=252 preparations=210 (**Δ=0**) |
+| Sauvegarde | `/Users/morris/Projects/sfia-recette-backups/ml5-20261126T073552Z-pre-8db4074c-from-1633c86b.sql.gz` · sha256 `b2412125b693d360ca5fe13177ca820c156086d8ea045ef512fe9250773adca1` |
+| Rollback | worktree `…-1633c86b0330` · build `g91mwyAgMId3zEUm7CcLq` · plist bak `…pre-typo12-cutover-1633c86b.bak` |
+| Push produit | **NONE** |
+| Verdict | **ML5 TYPO 12PX SAFE-MD — RECETTE CUTOVER VERIFIED — READY FOR MORRIS VISUAL UAT** |
+
+## delivery_id: DELIV-2026-11-26-ML5-RESIDUAL-UX-RECETTE-CUTOVER
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-26 (Europe/Paris) |
+| Macro-lot | ML5 R5 — mise à disposition RECETTE des finitions UX résiduelles |
+| Type | INC Critical · cutover RECETTE · **NO RELEASE** · **NO PR/MERGE/STABLE** |
+| Branche source | `sfia/next-ml5-integrated-delivery-20261123` |
+| Candidate SHA **servi** | `1633c86b0330265436a1d73a7762de6562867bac` |
+| Tree / web tree | `85c53fd4110da42e69df49625d3e3b5a773de624` / `e972dc0437033c4e463ac8f51519285927b1f45c` |
+| Worktree RECETTE | `/Users/morris/Projects/sfia-workspace-next-ml5-recette-build-1633c86b0330` |
+| BUILD_ID RECETTE | `g91mwyAgMId3zEUm7CcLq` · digest `1a4da02684294f08a528bb32281362a6fa925099a9a890213fd5201572a5e43a` |
+| URL | `http://127.0.0.1:3200` · PG `:5434` · base `sfia_next_recette_ml4` |
+| Cognition effective | OPERATIONAL_PROVISIONAL · **2M / 1M / 120** |
+| WEB LIVE | **BLOQUÉ** (0/0/0) |
+| Contenu | Bascule technique du candidat DEV finitions UX (IT-01/02/04/05 + comparateur) ; **aucun correctif nouveau** ; smoke technique uniquement |
+| Preuves | login 200 · portfolio 401 · auto-session 403 · BUILD HTML `g91mwyAgMId3zEUm7CcLq` · counts Δ=0 · DEV préservé `:3100`/`qWUDds50AUSup8n2GqNTC` · StockTrack V1 titre + 2 révisions |
+| Données AVANT/APRÈS | projects=31 documents=123 revisions=195 conversations=210 messages=822 pilots=170 cog_works=23 ckpts=165 activity=248 preparations=210 (**Δ=0**) |
+| Sauvegarde | `/Users/morris/Projects/sfia-recette-backups/ml5-20261126T071803Z-pre-1633c86b-from-70cf3e4a.sql.gz` · sha256 `855fd76f48b46fee8464600169e0b56734f31ae86e0502d0244e0d52e5f78de2` |
+| Rollback code | worktree `…-70cf3e4aa09a` · build `m5QcOrvjUz8vVAidDKxOZ` · plist bak `…20261126T072011Z.pre-ux-cutover-70cf3e4aa09a.bak` · start `start-recette-ml5-m5QcOrvjUz8vVAidDKxOZ.sh` |
+| DEV | **préservé** `:3100` / `:5433` · build `qWUDds50AUSup8n2GqNTC` · tip local `1633c86b` |
+| Push produit | **NONE** |
+| Réserves UAT Morris | typo densité ; activité LIVE/historique ; tableaux naturels Nora ; comparateur lisibilité ; animation SAS utilisateur ; normalisation URL sources → lot WEB |
+| Concordance | Build RECETTE depuis SHA figé `1633c86b` (web tree `e972dc04…`) ; BUILD_ID distinct du DEV `qWUDds50AUSup8n2GqNTC` |
+| Verdict | **ML5 RESIDUAL UX REFINEMENTS — RECETTE CUTOVER VERIFIED — READY FOR MORRIS UAT** |
+
+## delivery_id: DELIV-2026-11-26-ML5-RESIDUAL-UX-REFINEMENTS-DEV
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-26 (Europe/Paris) |
+| Macro-lot | ML5 R5 — finitions UX résiduelles (IT-01/02/04/05 + comparateur) · clôture présentation livraison 1 |
+| Type | INC Standard · **NO RELEASE** · **RECETTE UNCHANGED** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| Contenu | Typo fil 12px ; activité sans headline redondant ; sources uniques vs consultations ; compare +N/−M lignes ; tableaux min-width ; comparateur Markdown + sens de lecture ; SAS non-régression |
+| Preuves | activity-labels 9 PASS ; Playwright UX-TYPO+UX-SAS PASS · body 12px · headline 15px · group 12px · td nowrap |
+| DEV build | `qWUDds50AUSup8n2GqNTC` · `:3100` |
+| RECETTE | **inchangée** · `70cf3e4a` / `m5QcOrvjUz8vVAidDKxOZ` · `:3200` |
+| Push produit | **NONE** |
+| Verdict | **ML5 RESIDUAL UX REFINEMENTS — DEV DELIVERY VERIFIED — DOCUMENTARY BEHAVIOR PRESERVED — RECETTE UNCHANGED — READY FOR TARGETED USER REVIEW** |
+
+## delivery_id: DELIV-2026-11-26-ML5-DOCUMENTARY-BOUNDARY-RECETTE-CUTOVER
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-26 (Europe/Paris) |
+| Macro-lot | ML5 R5 — mise à disposition RECETTE du correctif frontière documentaire |
+| Type | INC Critical · cutover RECETTE · **NO RELEASE** · **NO PR/MERGE/STABLE** |
+| Branche source | `sfia/next-ml5-integrated-delivery-20261123` |
+| Candidate SHA **servi** | `70cf3e4aa09a8bc35be5bd967b6b016ecb2b779a` |
+| Tree / web tree | `87598f3b9d9615d7976d21e2393fa6adfd666722` / `9169c0c0a17ee6555e43dc4b14810b2d2e7ec2c1` |
+| Worktree RECETTE | `/Users/morris/Projects/sfia-workspace-next-ml5-recette-build-70cf3e4aa09a` |
+| BUILD_ID RECETTE | `m5QcOrvjUz8vVAidDKxOZ` · digest `4cbf3c8da39a34e15d59da93d76b5d6bd10987f54ef36c0c36a485f43afe3de7` |
+| URL | `http://127.0.0.1:3200` · PG `:5434` · base `sfia_next_recette_ml4` |
+| Cognition effective | OPERATIONAL_PROVISIONAL · **2M / 1M / 120** |
+| WEB LIVE | **BLOQUÉ** (0/0/0) |
+| Contenu | Bascule technique du candidat DEV frontière production documentaire + visionneuse + activité LIVE ; **aucun correctif nouveau** ; smoke technique uniquement |
+| Preuves | login 200 · portfolio 401 · auto-session 403 · BUILD HTML `m5QcOrvjUz8vVAidDKxOZ` · counts Δ=0 · DEV préservé `:3100`/`bRStInNJBp4q4p6qIzcK3` |
+| Données AVANT/APRÈS | projects=31 documents=123 revisions=194 conversations=210 messages=818 pilots=170 cog_works=22 ckpts=163 activity=240 preparations=210 (**Δ=0**) |
+| Sauvegarde | `/Users/morris/Projects/sfia-recette-backups/ml5-20261126T055559Z-pre-70cf3e4a-from-e012401f.sql.gz` · sha256 `c76d8187691189f6ffca1215f82e1c9d016e04be33a9f233393c99622b5acced` |
+| Rollback code | worktree `…-e012401f6af4` · build `KotrF7y02wbZN79HDsjAb` · plist bak `…20261126T055700Z.pre-boundary-cutover-e012401f6af4.bak` · start `start-recette-ml5-KotrF7y02wbZN79HDsjAb.sh` |
+| DEV | **préservé** `:3100` / `:5433` · build `bRStInNJBp4q4p6qIzcK3` · tip local `70cf3e4a` |
+| Push produit | **NONE** |
+| Réserves UAT Morris | hors-périmètre documentaire ; V2 après conservation ; V1 historique ; candidat sans focus ; activité LIVE lisibilité/historique ; animation SAS ; IT-01 ouverte ; IT-06 à accepter en UAT ; limites DEV qualif / échecs préexistants |
+| Concordance | Build DEV qualifié `bRStInNJBp4q4p6qIzcK3` réalisé **avant** commit final ; sources produit testées = fichiers du commit `70cf3e4a` (web tree `9169c0c0…`) ; RECETTE reconstruite **exclusivement** depuis ce SHA figé |
+| Verdict | **ML5 DOCUMENTARY CORRECTIVE CANDIDATE — RECETTE AVAILABLE WITH EXPLICIT RESERVES — READY FOR MORRIS UAT** |
+
+## delivery_id: DELIV-2026-11-26-ML5-DOCUMENTARY-PRODUCTION-BOUNDARY-DEV
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-26 (Europe/Paris) |
+| Macro-lot | ML5 R5 — frontière production documentaire + visionneuse + activité LIVE · **DEV only** |
+| Type | INC Critical · correctif intégré · **NO RELEASE** · **NO RECETTE CUTOVER** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD doc baseline | `42b8ee2e5542f0221d30dac92db3ab774b1fb349` |
+| Merge-base origin/main | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
+| Runtime DEV testé | `http://127.0.0.1:3100` · PG `:5433` / `sfia_next_dev` · BUILD_ID `bRStInNJBp4q4p6qIzcK3` |
+| Contenu | (A) `resolveDocumentaryProductionBoundary` — pas d'APPEND V1→REVISE ; (B) visionneuse candidat cohérent sans focus préalable ; (C) contrat Nora SUPERSEDE + compare honnête ; (D) activité LIVE sans niveaux N1 redondants ; (E) qualification navigateur DEV |
+| Preuves | unit boundary 5 + viewer 2 + activity-labels ; PG LIVE create→revise→conserve PASS (~85s) ; Playwright DOC-BOUNDARY+DOC-VIEWER PASS (~2.3m) ; SAS-ANIM transformChanged+reducedHonored PASS |
+| Browser project | `proj_9e5c4aae-e9cb-4a81-bec9-5eb42bbe603a` / BoundTrack mwx4d3bw-rbzzq · viewerHasLieu=true · orientBlurbCount=0 |
+| PG LIVE ids | doc `doc_72c2caee-…` · V1 `drev_d99808d2-…` · pending `pdoc_aa01e6d7-…` sha `a6847041…` · V2 `drev_bbace1d1-…` |
+| RECETTE | **inchangée** · SHA `e012401f6af438df2168f3efb069bbabd03e80c0` · BUILD `KotrF7y02wbZN79HDsjAb` · `:3200` / `:5434` |
+| Push produit | **NONE** |
+| Handoff L3 | `docs(review-handoff): verify documentary production boundaries and browser behavior in DEV` |
+| Verdict | **DOCUMENTARY PRODUCTION AND VIEWER — CORRECTIVE DELIVERY VERIFIED IN DEV — BROWSER AND LIVE BEHAVIOR PROVEN — RECETTE UNCHANGED — READY FOR CHATGPT REVIEW — MORRIS RECETTE GO REQUIRED** |
+
+## delivery_id: DELIV-2026-11-25-ML5-NORA-DOCUMENTARY-AUTONOMY-RECETTE
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-25 (Europe/Paris) |
+| Macro-lot | ML5 — Nora documentary autonomy + LIVE/UX IT-01…05 · cutover RECETTE |
+| Type | INC Critical · correctif intégré · **NO RELEASE** |
+| Branche source | `sfia/next-ml5-integrated-delivery-20261123` |
+| Candidate SHA **servi** | `e012401f6af438df2168f3efb069bbabd03e80c0` |
+| Tree / web tree | `fd5492926a6a9b892eaac7d9e2b6f48c76ed6d29` / `d88b9aa38c8256e835fa13c3734ab7e650e07fb9` |
+| Worktree RECETTE | `/Users/morris/Projects/sfia-workspace-next-ml5-recette-build-e012401f6af4` |
+| BUILD_ID RECETTE | `KotrF7y02wbZN79HDsjAb` · digest `74a4459ec1eaead042c8dbd02b8487b7cb468397c45963c86c39f2dc875eb374` |
+| URL | `http://127.0.0.1:3200` · PG `:5434` · base `sfia_next_recette_ml4` |
+| Cognition effective | OPERATIONAL_PROVISIONAL · **2M / 1M / 120** |
+| WEB LIVE | **BLOQUÉ** (0/0/0) |
+| Contenu | (1) scellage documentProposal complet — suppression reconstruction fragmentaire/section ; (2) `compare_document_proposal` ; (3) conserve exacte candidat inspecté ; (4) activité LIVE sans reformulation prompt ; (5) UX IT-02/04/05 |
+| Preuves | unit autonomy 8 + fence/document/activity ; PG seal/stale/idempotent 3 PASS ; LIVE create→revise→pending→conserve V2===candidat (~106s) ; build RECETTE propre |
+| Données AVANT/APRÈS | projects=30 documents=122 revisions=193 conversations=209 messages=809 (**Δ=0**) |
+| Sauvegarde | `/Users/morris/Projects/sfia-recette-backups/ml5-20261125T205938Z-pre-e012401f6af4` · dump sha256 `f54582eead905328b504ce7121224b5768cf240e3ee773940f2c5dbc77df6bba` |
+| Rollback code | worktree `…-b21df867acd4` · build `gzqaaKhie0CqcfpgrvMMp` · plist bak `…pre-autonomy-cutover-e012401f6af4.bak` |
+| DEV | **préservé** `:3100` / `:5433` · build `Z7oT_rRySTn2jBXgDHVB1` · tip `e012401f` |
+| Push produit | **NONE** |
+| Réserves | DET conversational CREATE/REVISE fixtures préexistants SEMANTIC_NONE (conductor probe) — hors gate seal ; LIVE UX captures navigateur non rejouées ce cycle ; IT-06 couvert par seal+LIVE |
+| Verdict | **NORA DOCUMENTARY AUTONOMY — INTEGRATED CORRECTIVE DELIVERY VERIFIED — RECETTE AVAILABLE WITH EXPLICIT RESERVES — READY FOR MORRIS UAT** |
+
+## delivery_id: DELIV-2026-11-25-ML5-NORA-CAPABILITY-INTERACTIONS-FINALIZE-RECETTE
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-25 (Europe/Paris) |
+| Macro-lot | ML5 — Finalisation interactions Nora/Studio (3 écarts) + cutover RECETTE |
+| Type | INC Critical · correctif + mise à disposition · **NO RELEASE** |
+| Branche source | `sfia/next-ml5-integrated-delivery-20261123` |
+| Base tip | `85930fdac46d47e1a0550f7bd4c29bf460bd4cbf` |
+| Candidate SHA **servi** | `b21df867acd4f63934612ef6dee77e78ecf3b863` |
+| Tree / web tree | `2fefa9a41e38624c55cb1be6ca1ebfd944bcc92a` / `eea7b17bceb55b7ce1e31c742c84819e75696d36` |
+| Worktree RECETTE | `/Users/morris/Projects/sfia-workspace-next-ml5-recette-build-b21df867acd4` |
+| BUILD_ID RECETTE | `gzqaaKhie0CqcfpgrvMMp` · digest `af8c516356774e017dceb85530d5a0c97490269d173fd978c916a2f9495c5f83` |
+| URL | `http://127.0.0.1:3200` · PG `:5434` · base `sfia_next_recette_ml4` |
+| Cognition effective | OPERATIONAL_PROVISIONAL · **2M / 1M / 120** |
+| WEB LIVE | **BLOQUÉ** (0/0/0) |
+| Contenu | (1) voie documentaire canonique unique + revise fragmentaire ; (2) suppression fallback CF→DELIVERY + catalogue CKI ; (3) activité LIVE contextualisée, pagination réelle, états honnêtes |
+| Preuves | unit `ml5-fragment-revise` + suite ciblée 50 PASS ; build RECETTE propre ; post-cutover login 200 · `/api/portfolio` 401 · counts inchangés |
+| Données AVANT/APRÈS | projects=29 documents=121 revisions=192 conversations=208 messages=794 cognitive_works=17 (**Δ=0**) |
+| Sauvegarde | `/Users/morris/Projects/sfia-recette-backups/ml5-20261125T190405Z-pre-b21df867acd4` · dump sha256 `acf8a4ca5fdd8bf35c673cc0712c061e02ffb40113bb6f83608a3b94a896225c` |
+| Rollback code | worktree `…-ca0b114c6f73` · build `RkthxGW_bZUygxYbwP9Hq` · plist bak `…pre-finalize-cutover-b21df867acd4.bak` |
+| DEV | **préservé** `:3100` / `:5433` · build `z1tZ-LIvlI5-w4b_Jvlai` · tip aligné |
+| Push produit | **NONE** |
+| Réserves | inspection CREATE sans second store ; titres d'activité dépendent des productions D3 disponibles ; pas de campagne LIVE cognitive exhaustive ce cycle |
+| Verdict | **NORA CAPABILITY INTERACTIONS — RECETTE AVAILABLE WITH RESERVES — READY FOR MORRIS UAT** |
+
+## delivery_id: DELIV-2026-11-25-ML5-NORA-COGNITIVE-COMPLETION-RECETTE-CUTOVER
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-25 (Europe/Paris) |
+| Macro-lot | ML5 — Nora cognitive completion · **Cycle 11 cutover RECETTE** |
+| Type | RUN Critical · mise à disposition · **NO RELEASE** |
+| Branche source | `sfia/next-ml5-integrated-delivery-20261123` |
+| Candidate SHA **servi** | `ca0b114c6f7336ba0073d03f8d391fe05182bf86` |
+| Tree / web tree | `b555377d…` / `99dd2c6b…` |
+| Identité | Divergence `7b93ddc4` (delivery-history @86be) vs `99dd2c6b` (tip) = **métadonnées + script LIVE helper** uniquement ; runtime applicatif inchangé hors docs/script |
+| Worktree RECETTE | `/Users/morris/Projects/sfia-workspace-next-ml5-recette-build-ca0b114c6f73` |
+| BUILD_ID RECETTE | `RkthxGW_bZUygxYbwP9Hq` · digest `890007559f60f0b1ed73142dcf93758db5d24ec9ac5dd5bf7210d44ba10ae1ed` |
+| URL | `http://127.0.0.1:3200` · PID `48039` · PG `:5434` |
+| Cognition effective | OPERATIONAL_PROVISIONAL · gpt-6.2-sol · **2M / 1M / 120** (remplace 200k/24) |
+| WEB LIVE | **BLOQUÉ** (0/0/0) |
+| Données | counts inchangés projects=28 conversations=207 messages=773 documents=119 revisions=190 cog_works=10 ckpts=104 |
+| Sauvegarde | `/Users/morris/Projects/sfia-recette-backups/ml5-20261125T145816Z-pre-ca0b114c` · dump sha256 `3c49b53c…` |
+| Rollback | worktree `…-2a024b1c8d71` · build `3RyhswMcKrNv8woukVXsT` · plist bak pré-cutover |
+| DEV | **préservé** `:3100` / `:5433` · build `AWs47BqI-EoJvkDkE4Lzi` |
+| Push produit | **NONE** |
+| Verdict | **NORA COGNITIVE COMPLETION — RECETTE CUTOVER VERIFIED — READY FOR MORRIS UAT** |
+
+## delivery_id: DELIV-2026-11-25-ML5-NORA-COGNITIVE-COMPLETION
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-25 (Europe/Paris) |
+| Macro-lot | ML5 — Nora cognitive completion (A/B/C/D ciblés) |
+| Type | INC Critical · correctif interne · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| Parent / tip de base | `d58d42802e50d64c97cdfc9e66bc769c74e0c0fa` |
+| Candidate SHA | `86be16899b93f962be3a50efa70d968637ea09d6` (+ docs delivery-history) |
+| Candidate tree | `6a6a2564d0f30e86152cc47681f8763fa6871431` |
+| Web tree | `7b93ddc4fb2e5ce9eee8bd82b3274a6b79ab1e0b` |
+| Build DEV | `AWs47BqI-EoJvkDkE4Lzi` · digest `a9b52e9ed0bd6e48a9307996a466aa56db197d8928178a6410b76bc90e370b51` |
+| Lane | DEV `127.0.0.1:3100` / PG `:5433` · PID `31104` |
+| RECETTE | **inchangé** `2a024b1c8d713ded6260d2a6427448a29f98a646` / build `3RyhswMcKrNv8woukVXsT` · PID `58642` · worktree `…/sfia-workspace-next-ml5-recette-build-2a024b1c8d71` |
+| Contenu | A qualification sémantique (`investigationMode`/`investigationSufficiency`, plus de seed lexical 50/exhausti) ; B identité canonique + PARTIAL/DENIED ; C dédup conclusions + parent par pertinence ; D terminaison / restitution utilisable / 1M reeval stratégique |
+| Preuves | unit `ml5-cognitive-completion-abcd.test.ts` (+ envelope/c18) ; LIVE court 5 fichiers Chantiers360 `cgw_71a26db3…` 5/5 TARGETED COMPLETE (~50k tok) ; note D4 depuis acquis `cgw_37e09f04…` parent lié · 0 relecture · `doc_363cea7d…` |
+| Compatibilité | Calibration 2M/1M/120 inchangée · pas de multi-modèles · pas de campagne 50 sources |
+| Rollback | tip précédent `d58d4280` / app `b34defd0` |
+| Push projet | **NONE** |
+| Verdict | **NORA COGNITIVE COMPLETION — TARGETED CORRECTIONS VERIFIED — READY FOR CHATGPT REVIEW** (≠ 50 COMPLETE ≠ ML5 CLOSED ≠ STABLE) |
+
+## delivery_id: DELIV-2026-11-25-ML5-NORA-RECETTE-READINESS
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-25 (Europe/Paris) |
+| Macro-lot | ML5 — Nora recette readiness (T1/T2/T3) |
+| Type | INC Critical · régularisation pré-recette · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| Parent HEAD | `3a56eb9d38661586dab79d9c999eef078476b5ac` |
+| Candidate SHA | `2a024b1c8d713ded6260d2a6427448a29f98a646` |
+| Candidate tree | `031f13043423c0e93d0b94af9fb27e852e262e74` |
+| Web tree | `f57bb8eed98af19f4ea6d0a33d6de431084f635d` |
+| Build DEV | `prUUuYxFrKalrxiMsKoc4` · digest `44d00186941598b86c4102ab37291b1c006760a36bf194a1afa8ace2a7849d0f` |
+| RECETTE | **inchangé** `7f48daa2` / `_ZDI1cWa1hscluvBhaiA4` |
+| Contenu | T1 admission sémantique B1 (pas lexical); T2 conserve-only nominal PG; T3 rebuild identité |
+| Push projet | **NONE** |
+| Verdict | **READY FOR RECETTE CUTOVER REVIEW** |
+
+## delivery_id: DELIV-2026-11-25-ML5-NORA-RESIDUAL-ABCD
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-25 (Europe/Paris) |
+| Macro-lot | ML5 — Nora residual functional corrections (A/B/C/D) |
+| Type | INC Critical · ciblé · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| Parent HEAD | `961ebdbd9361c746a43fa36ea0ee224acb720fc2` |
+| Candidate SHA | `9672ec8723939a1d2bc5cf7c5f43696420ace6a5` |
+| Candidate tree | `98ec6199a66618fe507e41d1684e2998b0c25228` |
+| Web tree | `24d6fde7114eb0b28741c0135645917b97dc0803` |
+| Build DEV | `oLyRjFCDc4Y7JSvbzZkFo` |
+| RECETTE | **inchangé** `7f48daa2` / `_ZDI1cWa1hscluvBhaiA4` |
+| Contenu | A continuation/restitution/scale; B pilot-public-query générique; C URL pilot-only + assertPublicHttpsUrl; D conserve-only sans regen |
+| Push projet | **NONE** |
+| Verdict | **RESIDUAL FUNCTIONAL CORRECTIONS COMPLETE — READY FOR REVIEW** |
+
+## delivery_id: DELIV-2026-11-25-ML5-NORA-FUNCTIONAL-COMPLETION
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-25 (Europe/Paris) |
+| Macro-lot | ML5 — Nora functional completion (livraison 1 complément) |
+| Type | INC Critical · six lots L1–L6 · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| Parent HEAD | `5309dfaa5682cbdc92e9d6d354fd9c6c61d580f0` |
+| Candidate SHA | `d0372b856af17793820817a78aa21739cddbdfd8` |
+| Candidate tree | `14dbf2066bd991359f0cf6c09ee12af7c4cd4da4` |
+| Web tree | `b5b8dc474c3d70f708039ad56798b253a5c1bed0` |
+| Build DEV | `oLyRjFCDc4Y7JSvbzZkFo` · digest `5c7c5a812df4d3baddfc64d32414560ac9b64c1fed80729a1cd59176f44bae66` |
+| RECETTE | **inchangé** `7f48daa2` / `_ZDI1cWa1hscluvBhaiA4` |
+| Contenu | L1 états/identité/contexte activité; L2 NoraLiveActivity; L3 envelope tokens; L4 B1 catalog+pilot URL; L5 viewer/prepare gate; L6 optimistic id |
+| Push projet | **NONE** |
+| Verdict | **FUNCTIONAL COMPLETION READY FOR REVIEW** · READY WITH RESERVES |
+
+## delivery_id: DELIV-2026-11-25-ML5-NORA-COGNITIVE-EXPERIENCE
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-25 (Europe/Paris) |
+| Macro-lot | ML5 — Nora cognition et expérience de travail (livraison 1) |
+| Type | INC Critical · delivery intégré · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| Parent HEAD | `34c614d988827db798024ac9d0a874927b8bacdf` |
+| Candidate SHA | `d98e61133da18a51144b9dea732292584fc28aba` |
+| Candidate tree | `d6b21a7856810cfa6747896d5c4617f62c4e48da` |
+| Build DEV candidat | `zXUhtTemfQ4rO8vXc_3Nz` · digest `a56c77f4b98ac1e3885d24e86bb7e1275a12a5a3c61be43b7ed115fde8edfa38` |
+| RECETTE runtime | **inchangé** `7f48daa2` / `_ZDI1cWa1hscluvBhaiA4` — bascule après GO Morris |
+| Contenu | Activité LIVE transverse sas+travail ; UI Figma 12.01/12.10 ; labels métier ; composeur optimiste ; WEB≠GIT viewer ; strip fence fil ; envelope tokens cache ; personnalité ; guide recette |
+| Push projet | **NONE** |
+| Verdict candidat | **NORA COGNITIVE EXPERIENCE — DELIVERY READY FOR USER ACCEPTANCE TESTING** · READY WITH RESERVES |
+
+## delivery_id: DELIV-2026-11-24-ML5-OPERATIONAL-RECETTE-PARITY
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-24 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 8 consolidation opérationnelle RECETTE (politique Nora + capacités + Cursor LIVE) |
+| Type | RUN · correctif intégré · cutover RECETTE · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| Parent HEAD | `807713cb89163b711db33f1f0e28bd9b99dbbc4d` |
+| Candidate SHA | `7f48daa28f00f390c34c58951ee5ceeb311f4d40` |
+| Candidate tree | `7b8683951dbbe8a2bb6a72b5a0e39fd29b2d7e7e` |
+| Build RECETTE | `_ZDI1cWa1hscluvBhaiA4` · digest `ed59106d8706fb8267620682c0fd0abd2636cab06b4e649a18d23ff64bf8514f` |
+| Policy version | `ml5-cog-policy-v3-recette-operational-provisional` |
+| Contenu | `OPERATIONAL_PROVISIONAL` autorisé DEV+RECETTE ; catalogue WEB public RECETTE ; confinement Cursor refuse racines produit ; probe LIVE sans dispatch ; cutover `:3200` |
+| Ancienne RECETTE | `8410906d` / BUILD `e0XwSWvjujz-xaHfXsrQK` / TEST_BOUNDARY + Cursor FAKE |
+| Push projet | **NONE** |
+| Verdict candidat | **RECETTE OPERATIONAL PARITY — READY FOR MORRIS UAT** · served `http://127.0.0.1:3200` |
+
+## delivery_id: DELIV-2026-11-24-ML5-CYCLE11-RECETTE-CANDIDATE
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-24 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 11 Déploiement / mise à disposition RECETTE (NO RELEASE) |
+| Type | RUN · consolidation C1–C24 · cutover RECETTE · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD pré-consolidation | `6cf33e9923796974b9ee540a9c6ff27110342950` |
+| Candidate SHA | d4b89c906411e554f467a9eebe8f8c8e891c8e08 |
+| Candidate tree | f8d5a66391451dfac008af234557d41657f0de79 |
+| Ancienne RECETTE | SOURCE `10128bdb6bb1020a0fd8d4976b91879bff26c3b3` · BUILD `2uHrYBsQUvf6aii40hMpj` |
+| Build RECETTE | `e0XwSWvjujz-xaHfXsrQK` · digest `a219cff93b7dfecff44abe85211e0db53a4608ea4f28ea6f44b260376df8c111` |
+| Contenu | Commit local consolidé ML5 ; worktree RECETTE indépendant ; migrations additives 019–021 ; auth normale (pas auto-session) ; UAT-01…10 capitalisées ouvertes |
+| Push projet | **NONE** |
+| Verdict candidat | **RECETTE AVAILABLE — MORRIS UAT REQUIRED** · served `http://127.0.0.1:3200` · previous `10128bdb`/`2uHrYBsQUvf6aii40hMpj` backed up |
+
+## delivery_id: DELIV-2026-11-24-ML5-CYCLE24-PRODUCT-UX-FIDELITY
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-24 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 24 reprise approfondie Figma-to-code page 12 (fidélité produit réel) |
+| Type | CONSTRUCTION DEV · **NO RELEASE** · INC Critical · §6.6 UX/UI |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY C1–C24, aucun commit produit) |
+| Build testé | `aXcIQCDMIigpelfT-Jvr5` · contentDigest `84f42bb7f8eb8285696f6d7495cd7e255e764fb0551bdd18b6298170911f2cb7` |
+| Contenu | Reprise compositionnelle (pas widgets isolés) : ContractViewer 2×2 + 6 volets ; Exécution liste/détail sans bilan empilé ; Résultats bilans/dossier permanent + 4 onglets thématiques ; ProjectChrome heroes 12.04/12.08/12.09 ; panneau CONTEXTE JOINT ; deep-link `?attempt=` ; publication sans GitRepositories empilé |
+| Preuves | Playwright routes produit `:3100` projet `proj_c08249f9-…` ; captures AFTER sous `.sfia-evidence/figma-page12-product-after/` ; comparatifs Figma\|Studio sous `figma-page12-product-compare/` ; continuity unit 7/7 ; `execution-bilan-stacked.txt` PASS |
+| Push projet | **NONE** (handoff L3 mono-fichier autorisé) |
+| Verdict candidat | **FIGMA TO RUNTIME PARTIAL — DELIVERY REQUIRED** (F2 rectangle ≠ 0 px partout ; densité contenu / icônes rail) · composition structurelle page 12 **alignée** · **READY FOR REVIEW** · pas ML5 CLOSED / pas GO RECETTE |
+
+## delivery_id: DELIV-2026-11-24-ML5-CYCLE24-CONTINUITY-UX-CONVERGENCE
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-24 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 24 correctif continuité R2 + convergence UX page 12 + readiness qualification Morris |
+| Type | CONSTRUCTION DEV · **NO RELEASE** · INC Critical |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY C1–C24) |
+| Build testé | `KMN8QlvhIkUKTYDCTui_7` (digest `7edea656…`) ; build intermédiaire `ou99IxxSA5an5yI1umd5B` |
+| Contenu | Cause racine R2 : question déterminante « joindre dossier D8 » empoisonnait READY après overwrite du brouillon bilan ; correctif chip dossier retirable (12.09) + consolidation `mergeQuestions` ; plafonds qualify 800k/48 **révoqués** (défauts 200k/24) ; Figma page 12 L0–L2 + PNG hashés ; tabs SYNTHÈSE/… ; 3 appréciations ; split bilans/dossier ; fixtures `/dev/ml5-page12-visual/*` |
+| Preuves | vitest `ml5-c24-dossier-attachment-continuity` 7/7 ; labels onglets ; inventaire Figma 14 frames ; pas de campagne LIVE exhaustive |
+| Push projet | **NONE** (handoff L3 mono-fichier autorisé) |
+| Verdict candidat | **R2 CORRECTION: PROVEN (unit)** · **FIGMA PAGE 12: PARTIAL — DELIVERY REQUIRED (F2 runtime)** · **DEV USER QUALIFICATION READINESS: READY WITH RESERVES** — pas ML5 CLOSED / pas GO RECETTE |
+
+## delivery_id: DELIV-2026-11-24-ML5-CYCLE24-INTEGRATED-OPERATIONAL
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-24 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 24 convergence opérationnelle intégrée (1 projet / 2 réalisations) |
+| Type | CONSTRUCTION DEV · **NO RELEASE** · INC Critical |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY C1–C24) |
+| Build testé | `wh16LAR_5NCCh-Q_7FF2t` (digest `00f5c6f8…`) ; antérieurs `5Yoo0gEG…`, `TQGWa9Ig…`, `rHdeFBfa…` |
+| Contenu | qualify owned PID + contentDigest + sessionFingerprint ; D6 authorize→dispatch same-request ; resume AUTHORIZED ; avis Nora resume si pipeline COMPLETE ; READY admet travail OPEN ; budget cognitif qualify 800k ; scénario directeur BROWSER |
+| Preuves R1 | Multiples COMPLETED LIVE + handoff RECEIVED + D8 PARTIAL + avis Nora (ex. `efx_f9127c71…`, `efx_a0400dcf…`, `efx_46a0462c…`) ; bilan BROWSER |
+| Écart R2 | Seconde réalisation READY non closée sur même projet (investigation OPEN / questions déterminantes / budget) — continuité R2 non démontrée E2E |
+| Push projet | **NONE** |
+| Verdict candidat | **DEV: BEHAVIOR PROVEN** · **ML5 LOT 3: NOT READY** (réserve bloquante: 2e réalisation naturelle) — isolation D8 exec disabled inchangée |
+
+## delivery_id: DELIV-2026-11-24-ML5-CYCLE24-DEV-QUALIFY-CONVERGENCE
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-24 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 24 stabilisation mode qualification DEV + finalisation opérationnelle |
+| Type | CONSTRUCTION DEV · **NO RELEASE** · INC Critical |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY C1–C24) |
+| Contenu | `npm run qualify` (check/build/start/stop/browser) ; Playwright LIVE `playwright.qualify.config.ts` vs E2E FAKE :3101 ; HMAC D8 durable `.sfia-evidence/` ; fencing atomique handoff/D8/Nora avis ; lease absent refusé ; boot resume collect + Nora différé ; WEB catalog élargi + intent sémantique |
+| Build | `k4mH0Ja1tniQZx4umDAM1` |
+| Preuves | qualify:check OK ; BROWSER Q0+Q1 LIVE (liveBadge + assistant) ; M1 LIVE+registry ; M2 Cursor LIVE COMPLETE PARTIAL LIVE_D3 ; M3 continuité LIVE recallsVerdict ; restart qualify stop→start /login 200 ; fencing PG + HMAC durable unit |
+| Push projet | **NONE** |
+| Verdict candidat | **DEV QUALIFICATION MODE: PROVEN** · **ML5 LOT 3: READY WITH RESERVES** — réserves : isolation OS D8 non disponible (exec disabled) ; WEB open page partiel ; Figma F2 non re-qualifié ; STOP/browser-close LIVE non exhaustifs |
+
+## delivery_id: DELIV-2026-11-24-ML5-CYCLE24-OPERATIONAL-REPRISE
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-24 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 24 reprise opérationnelle (même cycle, pas C25) |
+| Type | CONSTRUCTION DEV · **NO RELEASE** · INC Critical |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY) |
+| Contenu | P0A disable isolated exec default; P0B Studio HMAC authority (workspace forge non-certifying); P0C LIVE Nora criterion assessments; P0D fence before handoff/D8 insert; P0E gitRequired vs N/A; P0F restitutionNoraKind; boot resume sans Nora LIVE storm; Next build `0veM5eBUecko8RAocdAaT` |
+| Preuves | unit reprise P0; M1 Nora LIVE+WEB registry; M2 Cursor LIVE efx_94c1230d COMPLETE PARTIAL + D8_COGNITIVE_CRITERIA_LIVE + NORA LIVE_D3; BROWSER IDE TOOLING GAP |
+| Push projet | **NONE** |
+| Verdict candidat | **NOT READY** — P0 frontière D8/fencing avancés et missions 1–2 LIVE observées; M3/M4/BROWSER/Figma incomplets |
+
+## delivery_id: DELIV-2026-11-24-ML5-CYCLE24-OPERATIONAL-CONVERGENCE
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-24 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 24 lot 3 convergence opérationnelle LIVE/REAL |
+| Type | CONSTRUCTION DEV · **NO RELEASE** · INC Critical |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY — C1–C24 non poussés) |
+| Contenu | P0 D8: suppression `new Function` / STUDIO_BOUNDED non certifiant ; `studio-isolated-verify` (subprocess scrubbed + static tokens) ; preuves liées au critère ; contribution cognitive D8 (heuristic, no upgrade) ; fencing lease-not-expired sur `persistPipelineOwned` ; registre WEB produit (catalog DEV) ; métriques usage Agents SDK (`state.usage`) ; bilan ouverture sans POST silencieux |
+| Preuves | unit C24 safety/registry/usage/cognitive ; PG fencing lease A→B ; NR C20–C24 54 tests ; smoke `c24-mission-smoke` ; LIVE Nora gpt-6.2-sol usage `input=5971 output=137 requests=1` |
+| Push projet | **NONE** |
+| Verdict candidat | **READY WITH RESERVES** — P0 D8 exécution + faux positifs + fencing fermés ; réserves : missions 1–4 E2E BROWSER LIVE/REAL non rejouées intégralement ; Figma F2 non re-qualifié ; WEB LIVE positif fournisseur via parcours Pilote partiel (registry alimenté, probe Nora sans outil WEB) |
+
+## delivery_id: DELIV-2026-11-24-ML5-CYCLE23-INTEGRATED-CONVERGENCE
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-24 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 23 lot 3 convergence fonctionnelle + qualification intégrée |
+| Type | CONSTRUCTION DEV · **NO RELEASE** · INC Critical |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY — C1–C23 non poussés) |
+| Contenu | GPT-6.2 Sol ; effort adaptatif par profil ; D8 Studio verification (agent exit≠preuve) ; binding rapport field-exact ; fencing Nora CAS ; turnPublicTopics wired ; bilan structuré Figma ; D9 local observe |
+| Preuves | unit policy/D8/WEB ; PG D8+CAS ; LIVE `efx_7118c5f9…` CONFORMING+STUDIO_VERIFY+Nora gpt-6.2 ; build `0IfMNnVNQMjcrQ0Z7wppl` |
+| Push projet | **NONE** |
+| Verdict candidat | **READY WITH RESERVES** — P0 D8/model fermés ; réserves BROWSER/F2, WEB LIVE positif, T-05 restart, parcours naturel non-seedé PARTIAL |
+
+## delivery_id: DELIV-2026-11-24-ML5-CYCLE22-EVIDENCE-LIVE-RESTITUTION
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-24 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 22 finalisation restitution probante + qualification LIVE intégrée |
+| Type | CONSTRUCTION DEV · **NO RELEASE** · INC Critical |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY — C1–C22 non poussés) |
+| Contenu | WEB provenance EXPLICIT_AUTHORIZED_EXACT \| REGISTERED_PUBLIC_COMPOSITION only ; collecte rapport attempt-bound + confined FS (préférence workspace sur prose SDK) ; CAS restitution owner/version/lease ; D8 evidence workspace → CONFORMING sans injection ; consolidation mergeMode ; avis runNoraCognitiveTurn ; instrumentation boot resume |
+| Preuves | Unit WEB/report/consolidation ; PG restitution+CAS+D8 CONFORMING+contradiction ; LIVE director Cursor SDK ; evidence-replay CONFORMING sur workspace LIVE ; build `xDm9gI5jk9N2qEGkFUqN_` |
+| Push projet | **NONE** |
+| Verdict candidat | **READY WITH RESERVES** — frontiers P0 + D8 product path + LIVE chain ; réserves : BROWSER activité long-run PARTIAL ; WEB LIVE fournisseur non rejoué ; D9/Git REAL non exercés |
+
+## delivery_id: DELIV-2026-11-24-ML5-CYCLE21-AUTONOMOUS-REALIZATION-RESTITUTION
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-24 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 21 lot de convergence 2 (réalisation et restitution autonomes) |
+| Type | CONSTRUCTION DEV · **NO RELEASE** · INC Critical |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY — C1–C21 non poussés) |
+| Contenu | WEB provenance serveur (publicTopic / exact allowlist) ; consolidation production (supersession finale) ; restitution autonome terminal→handoff→D8→avis ; D8 critère-à-preuve (CONFORMING possible) ; reprise superviseurs au boot auto-session ; activité investigation engagée |
+| Preuves | Unit WEB authorize + D8 CONFORMING/PARTIAL ; PG restitution sans POST manuel ; PG dispatch filiation ; tsc ; next build `5mVBWTsOfnWwNfLerv0Ke` ; smoke DEV :3100 |
+| Push projet | **NONE** |
+| Verdict candidat | **READY WITH RESERVES** — chaîne autonome SCRIPTED démontrée ; réserves : WEB LIVE fournisseur+BROWSER activité long-run ; Nora avis cognitif LIVE sous `SFIA_AUTONOMOUS_NORA_AVIS=1` ; D9/Git REAL non exercés (mission locale) ; confinement WEB ≠ qualification WEB complète |
+
+## delivery_id: DELIV-2026-11-24-ML5-CYCLE20-LOT1-EXIT-QUALIFICATION
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-24 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 20 qualification de sortie lot convergence 1 |
+| Type | CONSTRUCTION DEV · **NO RELEASE** · INC Critical |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY — C1–C20 non poussés) |
+| Contenu | Corrections P0 bloquantes uniquement : lease/CAS concurrency ; D4 dependency currency + re-assert post-claim ; WEB discovery URL + confidential sanitize ; ambiguity clarify ; production consolidée → D4 |
+| Preuves | I1 PG heartbeat≠reconcile ; I2 `Dépendance D4 supersédée` ; I3 unit open denied sans egress ; I5 clarify sans nouveau work ; I6 production.mdLen = D4 revision length |
+| Push projet | **NONE** |
+| Verdict candidat | **READY WITH RESERVES** — lot 1 exit proposé ; réserves non bloquantes bornées |
+
+## delivery_id: DELIV-2026-11-24-ML5-CYCLE19-RESIDUAL-INVARIANTS
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-24 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 19 fermeture invariants résiduels + qualification finale lot convergence 1 |
+| Type | CONSTRUCTION DEV · **NO RELEASE** · INC Critical |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY — C1–C19 non poussés) |
+| Contenu | I1 révisions immuables (pas de mutate-in-place checkpoint) ; I2 applicabilité mandat aux points d'effet ; I3 sanitize/egress WEB ; I4 reconcile mid-RUNNING + PROCESS_OR_LEASE_INTERRUPT ; I5 rattachement `cognitiveWorkRelation`/`proposedCognitiveWorkId` ; I6 conservation production multi-tours |
+| Preuves discriminantes | I1 checkpoints INVESTIGATION_SAVE distincts ; I2 READY r5 puis prepare/authorize 409 « mandat non applicable » ; I4 fence+kill RUNNING → interrupt → même workId ; I5 CONTINUE+INDEPENDENT sans inject ; I6 DOCUMENT 4762→12241→34553 chars, 3 part ids stables |
+| Build | `next build` PASS · BUILD_ID `1pvGV0NLFRLhOqgw3Mxn_` ; tsc PASS ; vitest C19+WEB+C18 27 PASS ; smoke DEV :3100 PASS |
+| Push projet | **NONE** |
+| Verdict candidat | **READY WITH RESERVES** — lot 1 invariants I1–I6 démontrés ; réserves non bloquantes : WEB LIVE fournisseur+contexte privé non rejoué ce cycle (DETERMINISTIC/SCRIPTED capitalisés) ; interrupt mid-production I6 non capturé (couvert via I4 + conservation multi-tours) |
+
+## delivery_id: DELIV-2026-11-24-ML5-CYCLE18-COGNITIVE-OUTPUT-CONTRACT
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-24 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 18 finalisation contrat de sortie cognitive (lot convergence 1) |
+| Type | CONSTRUCTION DEV · **NO RELEASE** · INC Critical |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY — C1–C18 non poussés) |
+| Contenu | Contrat de sortie structuré (qualification + outil `submit_cursor_contract_production`) ; suppression heuristiques A–F C17 ; bridge DRAFT sans collision checkpoint ; READY filiation exacte ; P1–P4 DEV LIVE rejoués |
+| Corrections racines | A lexical critères ; B prose>800 ; C auto-ANSWER ; D remainingWork≠criteria ; E policy profileHint ; F fin indépendante de contractReady |
+| Preuves LIVE | P1 LIVE Agents SDK ; P2 même workId sans inject + indep + reprise post-restart ; P3 DRAFT + instruction 40994 (>24k) + 15 critères ; P4 READY+refus D6 CANCELLED |
+| Build | `npm run build` PASS (état DIRTY testé) ; vitest C18/C15/C16/investigation 24 PASS ; tsc PASS |
+| Push projet | **NONE** |
+| Verdict candidat | **READY WITH RESERVES** — lot 1 démontré DEV LIVE ; réserves : AWAIT_PILOT→OPEN non systématique ; invalidation matérielle d’un mandat READY via nouveau contrat distinct (pas mutation in-place) ; WEB redirect volontairement non suivi (blocage honnête) |
+
+## delivery_id: DELIV-2026-11-24-ML5-CYCLE17-VERTICAL-COGNITIVE-CONVERGENCE
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-24 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 17 convergence fonctionnelle verticale (lot convergence 1) |
+| Type | CONSTRUCTION DEV · **NO RELEASE** · INC Critical |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY — C1–C17 non poussés) |
+| Contenu | Parcours P1–P4 LIVE ; forceNew corrigé ; merge investigation riche ; SEGMENT≠BUDGET global ; filiation READY migration 021 ; production basis ; D4 document LIVE ; contrat DRAFT→READY→refus D6 LIVE |
+| Migration DEV | `021_cognitive_contract_filiation.sql` additive sur DEV |
+| Preuves LIVE | P1-A PASS ; P1-B PARTIAL ; P2 continuité PASS ; P3 document D4 PASS ; P4 DRAFT+READY+refus PASS ; invalidation matérielle / restart serveur / instruction ≥24k non clos |
+| Tests | investigation 8 PASS ; C16 integration 5 PASS ; PG ownership 5 PASS ; tsc PASS ; build Next PASS (cycle) |
+| Push projet | **NONE** |
+| Verdict | **NOT READY** — lot 1 non sorti (réserves P1-B/P2-C/P3 long/P4 invalidation) ; convergence fonctionnelle partielle DEV LIVE démontrée |
+
+## delivery_id: DELIV-2026-11-24-ML5-CYCLE16-INTEGRATED-CONDUCTOR
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-24 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 16 finalisation fonctionnelle + qualification intégrée du conducteur |
+| Type | CONSTRUCTION DEV · **NO RELEASE** · INC Critical |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY — C1–C16 non poussés) |
+| Contenu | Raccordement produit `runNoraCognitiveTurn` → conducteur D3 ; claim/lease/fencing ; READY positif + requalification ; DRAFT incomplet sans slice(0,8) ; WEB DNS+connect pinned+timeout lecture ; multi-entrées service/intent/D8 |
+| Tests | units C16 5 PASS ; C15 5 PASS ; PG ownership C16 5 PASS ; PG C15 2 PASS |
+| Push projet | **NONE** |
+| Verdict | **READY WITH RESERVES** — raccordement + P0 ownership/READY/WEB démontrés DETERMINISTIC/INTEGRATION ; LIVE E2E product path encore PARTIAL (Next offline au moment des preuves) |
+
+## delivery_id: DELIV-2026-11-24-ML5-CYCLE15-COGNITIVE-CONDUCTOR
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-24 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 15 conducteur cognitif Nora (lot convergence 1) |
+| Type | CONSTRUCTION DEV · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY — C3–C15 non poussés) |
+| Contenu | Persistance D3 `cognitive_works` ; conducteur multi-segments ; READY positif ; journal non monotone ; contrat sans plafonds 24k/8 ; WEB egress DNS+stream |
+| Migration DEV | `020_cognitive_work.sql` sur `sfia_next_dev` + `sfia_next_e2e` |
+| Tests | units C15 + investigation/bridge ; PG cognitive work 2 PASS |
+| Push projet | **NONE** |
+| Verdict | **READY WITH RESERVES** — infrastructure + invariants discriminants ; LIVE intégré lot 1 encore PARTIAL |
+
+## delivery_id: DELIV-2026-11-24-ML5-CYCLE14-COGNITIVE-CONVERGENCE
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-24 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 14 conduite cognitive Nora + WEB LIVE + contrats |
+| Type | CONSTRUCTION DEV · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY — C3–C14 non poussés) |
+| Contenu | Suppression routage lexical TECH_INTENT ; profil sans longueur ; capability `d7.prepare_cursor_contract` ; WEB LIVE isolé + fetch + parse navigation ; critères métier contrat |
+| WEB LIVE | Isolation outbound query-only **PASS** ; search LIVE items **DISCOVERED** (MDN) ; open MDN **PAGE_OPENED** + citation ; hosted tool détaché de Nora privée |
+| Scénarios | S2 négation sans contrat ; S5 contrat DRAFT instruction ≥6k ; S4 WEB LIVE ; S8 dispatch sans READY → 400 ; units C14 **31 PASS** |
+| Push projet | **NONE** |
+| Verdict | **ML5 NORA COGNITIVE CONVERGENCE PROVEN — FUNCTIONAL COMPLETION IN PROGRESS** |
+
+## delivery_id: DELIV-2026-11-23-ML5-CYCLE13-RESILIENCE-CANDIDATE
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-23 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 13 confinement D8 + supervision durable + STOP LIVE + candidat |
+| Type | CONSTRUCTION DEV · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY — C3–C13 non poussés) |
+| Contenu | `d8-path-confine` + journal D8 ; `cursor-live-supervisor` ; STOP LIVE ; handoff honesty ; inventaire candidat |
+| STOP LIVE | `efx_03b99d0f…` agent `agent-c6b4acd1…` run `run-1a115791…` — BEFORE_STOP OK ; `LIVE_CANCEL_OBSERVED` ; terminal `cancelled` ; AFTER_STOP absent |
+| Long-run T-05 | `efx_53198bd9…` agent `agent-b339a662…` run `run-7159ad8b…` — browser closed 90s → COMPLETED finished ; identities stable ; double-dispatch idempotent |
+| D8 security | unit confine 12 PASS ; PG real reader 8 PASS (symlink/traversal/pilot/project) |
+| Push projet | **NONE** — `PROJECT CANDIDATE READY FOR MORRIS GIT REVIEW` |
+| Verdict | **ML5 DEV LIVE RESILIENCE PROVEN — QUALIFICATION IN PROGRESS** |
+
+## delivery_id: DELIV-2026-11-23-ML5-CYCLE12-LIVE-RESILIENCE
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-23 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 12 LIVE resilience + D8 evidence + candidat |
+| Type | CONSTRUCTION DEV · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY — C3–C12 non poussés) |
+| Contenu | LIVE_WAIT=0 ACK-first; observeLiveCursorRun+apiKey; DROP_ACK fault T-04; D8 evidence tools Nora; STOP SCRIPTED; inventaire candidat |
+| Scénario LIVE | `ml5-c12-live-20261123` — `efx_6ef408be…` agent `agent-f1b001a0…` run `run-66b05967…` COMPLETED; RESULT_C12.txt OK |
+| Incident T-04 | DROP_ACK → AMBIGUOUS + priorSend + refus second dispatch (**PASS**) |
+| Nora D8 | `NORA_D8_TOOLS_OBSERVED` (11 tool calls) |
+| Push projet | **NONE** — `PROJECT CANDIDATE PREPARED — PUSH REQUIRES MORRIS GO` |
+| Verdict | **ML5 DEV LIVE PARTIAL — GOVERNED RESILIENCE GAPS** |
+
+## delivery_id: DELIV-2026-11-23-ML5-CYCLE11-DEV-LIVE
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-23 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 11 activation DEV LIVE Nora + Cursor SDK |
+| Type | CONSTRUCTION DEV · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY — C3–C11 non poussés) |
+| Contenu | FileCredentialStore + model `composer-2.5` ; observeLiveCursorRun ; attachNoraCognitive→generateNoraReply ; openBilan sans requalify silencieux ; env LIVE DEV |
+| Scénario | `ml5-c11-live-20261123` — project `proj_c08249f9…` — Oui `efx_306b2b49…` — agent `agent-29c4c0f4…` — run `run-51c77f21…` — handoff `rhf_90ccccb6…` — témoin DEMO_C11.txt |
+| Frontier | **END-TO-END DEV LIVE** — Nora LIVE + Cursor SDK LIVE + D8 + Nora COGNITIVE ; B09/GitHub REAL/MCP N/A |
+| Tests | Journey C11 **10 PASS / 0 FAIL / 3 N/A** ; unit ciblés 11 PASS ; D8 verdict PARTIAL (honnête) |
+| Inventaire | **1 / 97 / 1** (B09 NOT_IMPL) — conformité LIVE améliorée, présence inchangée |
+| Push projet | **NONE** |
+| Verdict | **ML5 END-TO-END DEV LIVE PROVEN — QUALIFICATION IN PROGRESS** |
+
+## delivery_id: DELIV-2026-11-23-ML5-CYCLE10-UX-D8-QUAL
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-23 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 10 convergence UX, D6, D8 et qualification visuelle |
+| Type | CONSTRUCTION DEV · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY — C3–C10 non poussés) |
+| Contenu | CSS contrat/D6/D8 ; Travail 50/50 + D6 ; `confirmed` boolean strict ; bilan requalify après handoff ; pièce nouvelle G15 ; viewport 1680×970 |
+| Scénario | `ml5-c10-mono-20261123` — project `proj_d54a9443…` — Oui `efx_d4617b21…` — handoff `rhf_cc411abd…` |
+| Tests | Unit ML5 **73 PASS** ; Playwright C10 **15 PASS / 0 FAIL** ; F2 **0 PASS / NOT PROVEN** |
+| Inventaire | **1 / 97 / 1** (B09 NOT_IMPL) |
+| Push projet | **NONE** |
+| Verdict | **ML5 INTEGRATED — QUALIFICATION IN PROGRESS** |
+
+## delivery_id: DELIV-2026-11-23-ML5-CYCLE9-E2E-MONO-ATTEMPT
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-23 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 9 démonstration fonctionnelle intégrée mono-tentative |
+| Type | CONSTRUCTION DEV · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY — C3–C9 non poussés) |
+| Contenu | D6 Non authentifié (CANCELLED+decisionId) ; D6 Oui+fingerprint ; SCRIPTED_PHASED RUNNING→reconcile COMPLETED ; bilan D8 4 onglets ; retour Nora brouillon ; 14 captures + manifeste mono-tentative |
+| Scénario | `ml5-c9-mono-20261123` — project `proj_a4525a4a…` — attempt Oui `efx_1e86bf8c…` — refus `efx_b70c69ef…` |
+| Frontier | SCRIPTED / DEV — ≠ Nora LIVE, ≠ Cursor SDK LIVE, ≠ WEB LIVE |
+| Tests | Unit C9 phased 3 PASS ; unit ML5 ciblés 15+ PASS ; Playwright E2E 15 PASS / 1 PARTIAL (handoff re-ingéré) ; F2 global NOT PROVEN |
+| Inventaire | **1 / 97 / 1** (B09 NOT_IMPL) — conformité BROWSER améliorée, présence inchangée |
+| Push projet | **NONE** |
+| Verdict | **ML5 INTEGRATED — QUALIFICATION IN PROGRESS** |
+
+## delivery_id: DELIV-2026-11-23-ML5-CYCLE8-INVARIANTS-INTEGRATED
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-23 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 8 fermeture invariants + parcours intégré |
+| Type | CONSTRUCTION DEV · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY) |
+| Contenu | A1 origin/ls-remote/REMOTE_VERIFIED ; A2 listen probe ; A3 MCP fail-closed UNKNOWN ; B1 proof exact + no handoff fallback ; G07 PNG magic ; BROWSER intégré SCRIPTED |
+| Tests | Unit+PG ML5 **79 PASS** ; tsc PASS ; Playwright C8 ; F2 global NOT PROVEN |
+| Inventaire | **1 / 97 / 1** (B09 NOT_IMPL) — conformité ≠ présence |
+| Push projet | **NONE** |
+| Verdict | **ML5 PARTIAL — GOVERNED GAPS** |
+
+## delivery_id: DELIV-2026-11-23-ML5-CYCLE7-INTEGRATED-CONVERGENCE
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-23 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 7 convergence fonctionnelle, sécurisation, qualification |
+| Type | CONSTRUCTION DEV · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD entrée | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY) |
+| Checkpoint | R-003 @ `5a4e4405` · handoff C6 `b5466dd7` |
+| Contenu | CP-01 observeWorkspaceGitFacts ; CP-02 STUDIO_DEV_BIND ; CP-03 proof-ref + qualify-in-TX ; G07 evidence-captures ; B04 citations ; E12 MCP check ; Playwright runtime PNG ; fixture SCRIPTED BROWSER |
+| Tests | Unit+PG ML5 **75 PASS** ; tsc PASS ; Playwright 4 captures ; F2 global **NOT PROVEN** |
+| Inventaire | **1 / 97 / 1** (B09 reste NOT_IMPL) |
+| Push projet | **NONE** |
+| Verdict | **ML5 PARTIAL — GOVERNED GAPS** |
+
+## delivery_id: DELIV-2026-11-23-ML5-CYCLE6-GIT-A-DEV-BROWSER
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-23 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 6 Git Cursor option A + DEV auto-session + fermeture |
+| Type | CONSTRUCTION DEV · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD entrée | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY) |
+| Décision | `1e6929c543a88606488094be2f5dfe7fc34a0cb9` — DÉC-ML5-GIT A + DÉC-ML5-DEV |
+| Lane | DEV `sfia_next_dev` :5433 — mig **019** ; RECETTE/STABLE inchangées |
+| Contenu | Auto-session Pilote DEV fail-closed ; Git option A preflight/observe/bare harness (Studio non publisher) ; G15 FOR UPDATE + PG concurrent ; activityFlushQueue await ; A04 corrective intent ; next.config serverExternalPackages `@cursor/sdk` ; BROWSER Travail/Exécution/Résultats/sas |
+| Tests | Unit+PG ciblés **34 PASS** ; tsc PASS ; BROWSER snapshots OK ; F2 PNG **NOT PROVEN** (capture timeout) ; LIVE/REAL **NOT** |
+| Inventaire | **1 / 92 / 6** (was 1/81/17) |
+| Push projet | **NONE** |
+| Verdict | **ML5 PARTIAL — GOVERNED GAPS** |
+
+## delivery_id: DELIV-2026-11-23-ML5-CYCLE5-INTEGRATED-COMPLETION
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-23 (Europe/Paris) |
+| Macro-lot | ML5 — Cycle 5 finalisation fonctionnelle intégrée |
+| Type | CONSTRUCTION DEV · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD entrée | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY) |
+| Lane | DEV `sfia_next_dev` :5433 — mig **019** history_json |
+| Contenu | Travail ContractViewer 50/50 ; activité poll RUNNING ; mid-turn OBSERVED ; B1 assertPublicHttpsUrl+confront ; G15 requalify ; Cursor poll/reconcile UI ; preparedContract sur TurnResult |
+| Tests | Unit ciblés **22 PASS** ; PG dispatch **9 PASS** ; tsc PASS ; BROWSER/F2/LIVE **NOT PROVEN** |
+| Push projet | **NONE** |
+| Verdict | **ML5 PARTIAL — GOVERNED GAPS** |
+
+## delivery_id: DELIV-2026-11-23-ML5-FUNCTIONAL-COMPLETION
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-23 (Europe/Paris) |
+| Macro-lot | ML5 — Complétude fonctionnelle, sécurisation et stabilisation |
+| Type | CONSTRUCTION DEV · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD entrée | `6cf33e9923796974b9ee540a9c6ff27110342950` (DIRTY — cycles 3+4 non commités) |
+| Base | `0f1d37c3b055371c84c1f30e9bebe3d0efee41b2` |
+| Worktree | `/Users/morris/Projects/sfia-wt-next-ml5-20261123` |
+| Lane | DEV `sfia_next_dev` :5433 — RECETTE/STABLE inchangées |
+| Contenu | Inventaire Impl **1/74/24** (réconcilié explore) ; sendIntent pre-SDK ; tool-source-journal ; READY prepId persisté ; B1 public-web-search-frontier SCRIPTED ; activité OBSERVED sources ; DETERMINISTIC_SYNTHESIS ≠ NORA_COGNITIVE ; D8 critères sans preuve lexicale |
+| Tests | Unit ML5 **53 PASS** ; PG dispatch **9 PASS** ; tsc PASS ; BROWSER/F2/LIVE/REAL **NOT PROVEN** |
+| Push projet / PR / merge | **NONE** |
+| STABLE | NOT AVAILABLE |
+| Verdict | **ML5 PARTIAL — GOVERNED GAPS** |
+
+## delivery_id: DELIV-2026-11-23-ML5-CONVERGENCE-CONFORMITY
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-23 (Europe/Paris) |
+| Macro-lot | ML5 — Convergence fonctionnelle et conformité intégrée |
+| Type | CONSTRUCTION DEV · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD entrée | `6cf33e9923796974b9ee540a9c6ff27110342950` |
+| Base | `0f1d37c3b055371c84c1f30e9bebe3d0efee41b2` |
+| Worktree | `/Users/morris/Projects/sfia-wt-next-ml5-20261123` |
+| Lane | DEV only (`sfia_next_dev` :5433) — RECETTE/STABLE inchangées |
+| Contenu | CF-03 anti-duplicat ACK-lost ; CF-02 READY serveur ; provenance handoff ; Nora→contrat DRAFT bridge ; surfaces `execution`/`publication` ; onglets D8 Figma ; analyse cognitive Nora (dossier) ; docs acceptation/registre |
+| Tests | Unit ML5 **25 PASS** (fichiers ciblés) ; PG dispatch **8 PASS** incl. T-04 ACK-lost ; tsc PASS ; BROWSER/F2/LIVE/REAL **NOT PROVEN** |
+| Push projet / PR / merge | **NONE** |
+| STABLE | NOT AVAILABLE |
+| Verdict | **ML5 PARTIAL — GOVERNED GAPS** |
+
+## delivery_id: DELIV-2026-11-23-ML5-INTEGRATION-CONSOLIDATION
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-23 (Europe/Paris) |
+| Macro-lot | ML5 — Sécurisation et convergence du parcours gouverné |
+| Type | CONSTRUCTION DEV · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| HEAD entrée | `69aeb329ee387a7cf8331fc6173fcf0f09bd92b8` |
+| Base | `0f1d37c3b055371c84c1f30e9bebe3d0efee41b2` |
+| Worktree | `/Users/morris/Projects/sfia-wt-next-ml5-20261123` |
+| Lane | DEV — migrations `017`+`018` sur `sfia_next_dev` et `sfia_next_e2e` ; RECETTE inchangée |
+| Contenu | P0-01 CAS dispatch ; P0-02 workspace confinement ; P0-03 B1 detached until isolation proven ; P1 reversibility/READY/handoff provenance ; parcours `CursorRealizationSurface` ; activité C1 producer ; Figma L1 metadata |
+| Tests | Unit ML5 **29 PASS** ; PG dispatch **7 PASS** ; tsc PASS ; BROWSER/F2/LIVE **NOT PROVEN** |
+| Push projet / PR / merge | **NONE** |
+| STABLE | NOT AVAILABLE |
+| Verdict | **ML5 PARTIAL — GOVERNED GAPS** (parcours raccordé DEV ; P0 adressés ; F2/LIVE ouverts) |
+
+## delivery_id: DELIV-2026-11-23-ML5-INTEGRATED-DELIVERY-SLICE
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-23 (Europe/Paris) |
+| Macro-lot | ML5 — Cognition transverse + réalisation Cursor |
+| Type | CONSTRUCTION DEV · **NO RELEASE** |
+| Branche | `sfia/next-ml5-integrated-delivery-20261123` |
+| Base | `0f1d37c3b055371c84c1f30e9bebe3d0efee41b2` |
+| Worktree | `/Users/morris/Projects/sfia-wt-next-ml5-20261123` |
+| Lane | DEV only — migration `017` sur `sfia_next_dev` ; RECETTE non touchée |
+| Contenu | Contrats techniques, tentatives `CURSOR_EXECUTION`, SDK SCRIPTED/LIVE adapter, handoff D8, activité C1, web sanitize/B1 gated, UI ContractViewer/Bilan, L0 Figma page 12 |
+| Tests | Vitest unit ML5 **17 PASS** (DETERMINISTIC) |
+| Preuves manquantes | LIVE SDK, LIVE web non-exfil, BROWSER F2 page 12, REAL GitHub, parcours UI câblé projet |
+| Push projet / PR / merge | **NONE** (mandat) |
+| STABLE | NOT AVAILABLE |
+| Verdict | **ML5 PARTIAL — GOVERNED GAPS** |
 
 ## delivery_id: DELIV-2026-11-22-ENSEMBLE08-GIT-POSTMERGE-CI
 
@@ -487,7 +2587,7 @@ Append-only logical journal of Cursor product deliveries.
 | Type | EVOL / CRITICAL · **NO RELEASE** |
 | Base | `origin/main` `a12f89a1` · branche `feat/next-ensemble08-git-publications-nora` |
 | Prior handoff | `19bd0099` |
-| Candidate SHA | `98185598de0d3f3b84af862aecea04b9099217ca` |
+| Candidate SHA | `010d59ddc9201a1a3afcf58083da3df91f97a30f` |
 | TREE | `1c70839facb7fbc799980c585ce8bfba51cdb5d6` |
 | BUILD_ID | `1xEbvCdTAX6ht262w4oKF` |
 | Build worktree | `sfia-workspace-next-ml4d-ensemble08-recette-build-98185598` |
@@ -3964,7 +6064,7 @@ Cette synchronisation ne modifie ni code ni RECETTE/STABLE, ne clôt pas les ré
 | Environnement | RECETTE `http://127.0.0.1:3200`, no migration ; DB rapportée conservée : 23 projets, 560 messages, 196 conversations, 280 commandes de tour |
 | Qualification utilisateur | **UAT-01…08 visuels acceptés par Morris avec réserves** après corrections ; dernière capture UAT-07 et alignement UX-01 validés le 18/11 ; scroll horizontal autorisé |
 | Qualité/gates | UNIT/FAKE/BROWSER/LIVE/RECETTE différenciés dans handoffs ; 88 oracles candidats de Travail **non assimilés** à huit UAT ; intégrité ACL `owner_pilot_id` et ascendance locale à vérifier |
-| Source probante | [Dernier handoff Full](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md), [dossier de réception](convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md), [matrice C-01…22 V0.10](convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md) |
+| Source probante | [Dernier handoff Full](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md), [dossier de réception](../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md), [matrice C-01…22 V0.10](../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md) |
 | Intégration / statut | *(État au moment de la synthèse D1)* Code candidat **local non poussé** ; documentation sur branche `docs/next-ml4d-registre-revues-20261116`, sans PR/merge ; `USER ACCEPTED WITH RESERVES — VISUAL UAT ONLY`, `RECONCILIATION PENDING`, `Gate C OPEN`, `NO STABLE/RELEASE/ADOPTED`. **Addendum post-intégration :** voir `DELIV-2026-11-18-ML4D-CI-REMEDIATION-PRODUCT-MERGE`. |
 
 **Point de gouvernance non clos :** le rapport final signale une attribution temporaire d'`owner_pilot_id` aux objets RECETTE pour capture, puis une restauration déclarée ; les compteurs identiques ne démontrent pas la restauration objet par objet. La vérification des droits devra être faite **en lecture seule**, sans écrire dans la base pour produire une preuve.
@@ -4082,3 +6182,313 @@ Cette synchronisation ne modifie ni code ni RECETTE/STABLE, ne clôt pas les ré
 | RECETTE / STABLE | intouchées |
 | Classe | NO RELEASE · Gate C OPEN |
 | Verdict cible | `LOCAL GIT CANDIDATE FROZEN` (± GOVERNED RESERVES) |
+
+## 2026-11-25 — ML5 Nora Livraison 1 — RECETTE cutover (Cycle 11 RUN)
+
+| Champ | Valeur |
+|---|---|
+| Cycle | 11 — Déploiement / release · Critical RUN |
+| Candidate SHA | `2a024b1c8d713ded6260d2a6427448a29f98a646` |
+| Tree | `031f13043423c0e93d0b94af9fb27e852e262e74` |
+| Web tree | `f57bb8eed98af19f4ea6d0a33d6de431084f635d` |
+| Build RECETTE | `3RyhswMcKrNv8woukVXsT` |
+| contentDigest | `cc7f5e5dbcff5af418393630de1d7d80d24e9cc44aa847eebda59eaa4e557a25` |
+| Worktree | `/Users/morris/Projects/sfia-workspace-next-ml5-recette-build-2a024b1c8d71` |
+| URL | `http://127.0.0.1:3200` |
+| Cognitive | `ml5-cog-policy-v3-recette-operational-provisional` · `OPERATIONAL_PROVISIONAL` · 24/200k · model `gpt-6.2-sol` |
+| WEB | LIVE BLOCKED (ENABLED=0 LIVE=0) — P0 OPEN |
+| Nora smoke | `openai-agents-sdk-live` COMPLETE — not F2 proven |
+| Cursor | LIVE configured + confinement PASS — no D6 dispatch |
+| DB | `sfia_next_recette_ml4` :5434 preserved projects=27 documents=118 revisions=189 · migrations 001→021 unchanged |
+| Previous | `7f48daa28f00` / `_ZDI1cWa1hscluvBhaiA4` retained for rollback |
+| Backup | `/Users/morris/Projects/sfia-recette-backups/ml5-20261125T064937Z-pre-2a024b1c8d71` |
+| Class | NO RELEASE · STABLE NOT AVAILABLE · ML5 OPEN |
+| Verdict | RECETTE AVAILABLE — MORRIS UAT REQUIRED — WEB LIVE BLOCKED |
+
+
+## 2026-11-25 — ML5 RoomBooking integrated corrective (Cycle 8 Delivery / DEV candidate)
+
+| Champ | Valeur |
+|---|---|
+| Delivery ID | `next-ml5-roombooking-integrated-corrective-20261125` |
+| Date | 2026-11-25 |
+| Macro-lot | RoomBooking integrated corrective RB-01..31 (axes A–E) |
+| Type | INC · Critical · Cycle 8 Delivery |
+| Base | tip diagnostic `3c663fd2809cae9e91b3f4929515d859b0284e81` · UAT candidate `2a024b1c8d713ded6260d2a6427448a29f98a646` |
+| SHA candidat | `98e58ec46b4d9cac2921b68c361ded91a714e8f3` |
+| Tree | `76efa6f2487a18291f13fe8fb99dc94da770ba2e` |
+| Web tree | `bf00736cafa90ad233afbce59d6ae08be4a18d9a` |
+| Diff | `47818360` mechanisms A–D + `98e58ec4` SAS LIVE clear |
+| Compatibilité | NO RELEASE · STABLE NOT AVAILABLE · ML5 OPEN |
+| Environnement | DEV `:3100` / PG `:5433` · Build `iPIn-B5JYIW9udTiFAG7o` · Digest `dd3565f9e2aa527cd4c50f7b7318f30b65edd3b9a01c537132717f408650feb8` |
+| Migration | NONE |
+| Contrôles | Vitest multi-section + envelope/continuity PASS · tsc clean · next build · DEV restart · SAS LIVE mid-turn observed · RECETTE identity preserved `2a024b1c` / `3RyhswMcKrNv8woukVXsT` |
+| Réserves | Discriminant PG conserve multi-section path + Git investigation→note LIVE + token before/after measures not fully closed in-cycle · F2 global not claimed · WEB LIVE blocked |
+| Statut | DEV CANDIDATE BUILT — COMPLETENESS GATE PARTIAL — NOT READY FOR RECETTE CUTOVER |
+
+## 2026-11-25 — ML5 RoomBooking corrective completion (Cycle 8 Delivery / DEV final)
+
+| Champ | Valeur |
+|---|---|
+| Delivery ID | next-ml5-roombooking-corrective-completion-20261125 |
+| Date | 2026-11-25 |
+| Macro-lot | Finalisation du macro-lot correctif RoomBooking RB-01..31 (pas un nouveau lot) |
+| Type | INC · Critical · Cycle 8 Delivery |
+| Base | 3c663fd2809cae9e91b3f4929515d859b0284e81 |
+| Delivery précédent incomplet | 98e58ec46b4d9cac2921b68c361ded91a714e8f3 |
+| SHA candidat final (avant ce sync docs) | e93a5b75b68372f005fff883c487c01658970827 |
+| Tree (avant ce sync docs) | c119d0f0f5af9b2f1938d6fcf8ccbb2dc2a2c54f |
+| Web tree | eb8dc550456c87f77053a3a5952e3edd20de5099 |
+| Commits finalisation | efda774a Git LIVE journal · 1da28a66 type fix · d4b66e3c multi-section/fork/ceilings · docs delivery-history |
+| Compatibilité | NO RELEASE · STABLE NOT AVAILABLE · ML5 OPEN |
+| Environnement | DEV :3100 / PG :5433 · Build 51-56htNe0RqDnqwULV8n · Digest b39574559a81b0f3adb3e24e2e70368e20c102bd25e781d3c8748faec6425348 |
+| Migration | NONE |
+| Contrôles | LIVE Git multi-états · révision naturelle+conserve PG v2 · note depuis acquis · mesures ressources · resume unit/PG · SAS browser · Completeness Gate 31/31 · Review Pack FULL diffs |
+| RECETTE | inchangée 2a024b1c / 3RyhswMcKrNv8woukVXsT |
+| Réserves | Soft-stop ≠ garantie d'interruption mid-SDK ; F2 globale non revendiquée ; WEB LIVE blocked ; OAuth utilisateur GitHub interactif non complété (reads via App installation) |
+| Statut | DEV CANDIDATE COMPLETE — READY FOR CHATGPT REVIEW — NOT ADOPTED — NO RECETTE CUTOVER |
+
+## 2026-11-25 — ML5 adaptive cognitive continuation (Cycle 8 Delivery / DEV final)
+
+| Champ | Valeur |
+|---|---|
+| Delivery ID | `next-ml5-adaptive-cognitive-continuation-20261125` |
+| Date | 2026-11-25 |
+| Macro-lot | Finalisation ML5 Livraison 1 — conduite cognitive adaptative (pas un nouveau macro-lot) |
+| Type | INC · Critical · Cycle 8 Delivery |
+| Base | tip `cb4ae5990c0e8c2f75c466962f8a77f300c63e24` · tree `ad1f01fa976666dddb64e80665abdb677ec17717` · web tree `eb8dc550456c87f77053a3a5952e3edd20de5099` |
+| SHA candidat | `b34defd09a34feb8a5daa871fd8fa468c7af78e0` |
+| Tree | `43b9ddadf292865f891ee95af3f38e5672ae23fe` |
+| Web tree | `7e7b793e614026933cc81aaa76909592cadb5aaa` |
+| Calibration | `SFIA_COGNITIVE_MAX_TOKENS=2000000` · `REEVAL=1000000` · `MAX_SEGMENTS=120` · OPERATIONAL_PROVISIONAL |
+| Compatibilité | NO RELEASE · STABLE NOT AVAILABLE · ML5 OPEN · R5 IN PROGRESS |
+| Environnement | DEV `:3100` / PG `:5433` · Build `CC0wLCfVBY-Q1uALQDItr` · Digest `882e1eff3c198e79a91c8d732275195a31841dd2ba469c4540e50934889f02a7` |
+| Migration | NONE |
+| Contrôles | Vitest envelope/continuity + C18 PASS · next build · LIVE S1 simple · S2 multi-seg + D4 note · S3 50-sources 26 segments / 50/50 coverage · parent_work_id provenance · RECETTE `2a024b1c` / `3RyhswMcKrNv8woukVXsT` préservée |
+| Preuves clés | `cgw_1991a962` 26 segs · 2045830 tok · 27 ckpts · couverture 34 CONSULTED + 14 PARTIAL + 2 DENIED · `cgw_cd948312` parent=`cgw_ef647d73` · doc_86a08511 |
+| Réserves | Inflation inventaire 51/52 corrigée (freeze périmètre) ; travaux note-from-acquis peuvent encore relire Git malgré injection parent ; soft-boundary ne pollue plus le corps DOCUMENT ; timeouts HTTP client ≠ arrêt serveur |
+| Statut | DEV CANDIDATE — LONG INVESTIGATION PROVEN — READY FOR CHATGPT REVIEW — NOT ADOPTED — NO RECETTE CUTOVER |
+
+## 2026-11-25 — ML5 Nora×Studio capability interactions (Cycle 8 Delivery / DEV final)
+
+| Champ | Valeur |
+|---|---|
+| Delivery ID | `next-ml5-nora-studio-capability-interactions-20261125` |
+| Date | 2026-11-25 |
+| Macro-lot | ML5 livraison 1 — correctif intégré AssetTrack (AT-01…13, AT-10 retirée) |
+| Type | INC · Critical · Cycle 8 Delivery |
+| GO Morris | 25/11 — Option B + corrections A + stratégie C ; Nora pivot cognitif ; activité hiérarchisée dépliable ; suppression complexité inutile |
+| Base | tip produit `0d37b12a8dae07c88907b7e5a7cfa130e1940a41` |
+| Diagnostic AssetTrack | handoff `ca3d90a90e24197dabb700768b4220986d652ef3` |
+| SHA candidat | `3473122c3b0ab06ebfb6522ffecd5f7e8f7b1da3` (tip docs pin ; code `ce1418f2`) |
+| Tree | `20eedf0f9a7fa79b74b4842e6b7f385528fcf191` |
+| Web tree | `686cbaa7add566e3602aee17ed69b2574ea71d09` |
+| Compatibilité | NO RELEASE · STABLE NOT AVAILABLE · ML5 OPEN · R5 IN PROGRESS · R6 NOT STARTED |
+| Environnement | DEV `:3100` / PG `:5433` · Build `BMd8qv-bn6m9Hj6YEtdee` · Digest `d0fa2be3b6eaed2b687817ceecfb2f0cff2888e60d854db7f6d5f1caa1a2e37d` |
+| Migration | NONE |
+| Contrôles | Vitest 23 PASS (documentary PREPARE, activity hierarchy 45-ops, forecast, restitution) · parcours LIVE naturel EquipLoans · conserve V2 cand≡stock · note first-pass · Git REAL read-only · AT-11 NO_GIT · densité DETERMINISTIC/BROWSER · RECETTE `ca0b114c` / `RkthxGW_bZUygxYbwP9Hq` préservée |
+| Preuves clés | proj `proj_154814aa…` · IQ PROPOSED CONCEPTION→DELIVERY→QA · doc V1→V2 `drev_a7124a79…` · note `doc_7a640d03…` · activity git 6 events |
+| Réserves | Rebuild DEV nécessaire pour string tutoiement conserve après fix source ; activité historique UI reste compacte (carte hiérarchique prouvée LIVE events + DETERMINISTIC 45-ops) ; F2 globale / WEB LIVE non revendiqués |
+| Statut | DEV CANDIDATE — INTEGRATED CORRECTIVE — READY FOR CHATGPT REVIEW — NOT ADOPTED — NO RECETTE CUTOVER |
+
+
+## 2026-11-26 — ML5 provisional cognitive policy v0.1 + integrated qualification (Cycle 8 Delivery / DEV)
+
+| Champ | Valeur |
+|---|---|
+| Delivery ID | `next-ml5-provisional-policy-integrated-qualification-20261126` |
+| Date | 2026-11-26 |
+| Macro-lot | ML5 — Convergence cognitive transverse (politique provisoire + qualification intégrée) |
+| Type | EVOL · Critical · Cycle 8 Delivery |
+| GO Morris | 26/11 — Terra Medium initial ; Luna Medium expérimental ; Luna Low/Terra High candidats ; Sol L/M/H historiques ; DEV only |
+| Base tip | `4f1bb0f2cd7ad1e9b46444c6f0de4d2c761bfce3` |
+| Politique | `SFIA_COG_PROVISIONAL_POLICY=v0.1` (`ml5-cog-provisional-policy-v0.1-20261126`) ; rollback `legacy_sol` |
+| Build DEV | BUILD_ID `-8zagoVhrLvhtuKL7ThVc` · digest `5137d2b0…` · working tree dirty at build (identity demonstrated, not immutable HEAD alone) |
+| LIVE work | `cgw_cd9955c5-b2c9-48ba-a1bc-80ae7c03d1ad` · Terra medium → Sol medium observé |
+| Consommation campagne | product ~132k in / 4.3k out / ~0.131 USD · adapter Luna 22k/0.9k · Responses product providerRequestsSum=12 + adapter 3 |
+| WEB | G-WEB-PUBLIC / G-WEB-MIXED NOT CONSUMED · dossier `.tmp-sfia-review/web-gate-decision-dossier.md` |
+| Compatibilité | NO RELEASE · STABLE NOT AVAILABLE · ML5 OPEN · R5 IN PROGRESS · R6 NOT STARTED · NOT ADOPTED |
+| Migration | NONE |
+| Réserves | RoomBooking/StockTrack IT-06 différés enveloppe ; F2 visuelle ; WEB LIVE ; Luna Low non admis opérationnellement ; modelApplied souvent UNVERIFIED |
+| Statut | DEV CANDIDATE — PROVISIONAL POLICY ACTIVE — INTEGRATED REVIEW REQUIRED |
+
+
+## 2026-11-26 — ML5 consolidation cognitive transverse finale + préparation RECETTE (Cycle 8 Delivery / DEV)
+
+| Champ | Valeur |
+|---|---|
+| Delivery ID | `next-ml5-cognitive-consolidation-finale-recette-prep-20261126` |
+| Date | 2026-11-26 |
+| Macro-lot | ML5 livraison 1 — consolidation transverse finale |
+| Type | EVOL · Critical · Cycle 8 Delivery |
+| GO Morris | 26/11 — intégrer réserves documentaires/WEB + revue architecturale ChatGPT ; préparation candidat RECETTE ; pas de cutover |
+| Base tip | `8c82b6c18f64af873ea780e692beb816d9d9f36e` |
+| Contenu | Frontière fournisseur commune + enveloppe campagne ; suspend allocation sans substitution ; FinOps observation≠estimation ; autorité WEB D6 (parse≠authority) ; PDF viewerToken rotation + auth owner/lane/project ; manifeste RECETTE |
+| Migration | NONE |
+| LIVE | Non rejoué (S1 démontré déterministe ; preuves LIVE antérieures réutilisées) · WEB OFF |
+| Compatibilité | NO RELEASE · STABLE NOT AVAILABLE · ML5 OPEN · R5 IN PROGRESS · R6 NOT STARTED · NOT ADOPTED · G-WEB-MIXED fermé · G-RECETTE non consommé |
+| Contrôles | Vitest unit ml5* 337 PASS (dont frontier, authority, FinOps, sessions) |
+| Réserves | Git PDF text B ; WEB-05 C ; F2 C ; kind D6 dédié D |
+| Statut | DEV CANDIDATE — COGNITIVE CONSOLIDATION — RECETTE SCOPE DECISION REQUIRED |
+
+
+## 2026-11-26 — ML5 cognitive foundation conformance + integrated qualification (Cycle 8 Delivery / DEV)
+
+| Champ | Valeur |
+|---|---|
+| Delivery ID | `next-ml5-cognitive-foundation-conformance-20261126` |
+| Date | 2026-11-26 |
+| Macro-lot | ML5 livraison 1 — mise en conformité transverse du socle cognitif (pas livraison 2) |
+| Type | EVOL · Critical · Cycle 8 Delivery |
+| GO Morris | 26/11 — qualité du socle > rapidité RECETTE ; traiter causes racines ; pas de faux READY FOR RECETTE |
+| Base tip | `ee6c170e46b8b995e30c78c90231a0fa1e2110a0` |
+| Contenu | Build NODE_ENV=production ; frontière HTTP réelle (fetch) vs SDK invocation ; latch campagne ; allocation message Pilote ; FinOps couverture honnête ; D6 WEB effectConditions+decisionId+egress ; PDF habilitation DB |
+| BUILD_ID | `X94NdR5lxD655tzAciId3` |
+| Migration | NONE |
+| LIVE §12.1/12.2 | **NON CONSOMMÉES** (S2 déterministe transport substitué satisfait) |
+| WEB | OFF · G-WEB-MIXED fermé |
+| Compatibilité | NO RELEASE · STABLE NOT AVAILABLE · ML5 OPEN · R5 IN PROGRESS · R6 NOT STARTED · NOT ADOPTED · G-RECETTE non consommé |
+| Contrôles | Vitest unit ml5* 356 PASS · next build EXIT 0 |
+| Réserves | B: GIT PDF text corpus · LIVE SDK multi-req ; C: WEB-05 · F2 · efficience RB ; D: kind WEB optionnel ; A build LEVÉE |
+| Statut | DEV CANDIDATE — FOUNDATION CONFORMANCE — MORRIS REVIEW REQUIRED — NOT ADOPTED |
+
+## DELIV-2026-11-26-ML5-PROVIDER-NATIVE-BOUNDS-AND-RECETTE-PREP
+
+- **Cycle**: R5 / ML5 · CRITICAL · Type 8
+- **UTC**: 2026-11-26T17:23:23.209314+00:00
+- **Focus**: Comptage natif `responses.inputTokens.count` ; `max_tool_calls` hosted ; FinOps même périmètre PG/API/UI ; D6/PDF résiduels ; LIVE count ciblé
+- **Code tip (pré-docs)**: à figer au commit
+- **LIVE native count**: PASS — count=28 ≡ usage.input_tokens=28 (`/tmp/sfia-ml5-g-live-native-count-20261126`)
+- **FinOps reconcile**: work `cgw_b20fcbe3…` PG billableReq=8 ≡ API/UI 8 ; tokens 123377 ; pas de double comptage
+- **G-WEB-PUBLIC**: toujours FERMÉ — `max_tool_calls` borne built-in tool calls ≠ unité facturée hosted (arbitrage actualisé)
+- **WEB**: OFF
+- **NO RELEASE** · RECETTE protégée · livraison 2 non engagée
+
+## DELIV-2026-11-28-ML5-DOCUMENTARY-LIFECYCLE-DEV
+
+- **Date** : 2026-11-28T09:20+01:00, finalisé le même jour
+- **Cycle** : 08 Delivery / Critical · lot 1 uniquement
+- **Base** : `0ae9e1f7aaee3658eb3e9a135523e83a72631b31` · tree `842537274c3ad0b2f672c9ebe2e9e0f54c55d968`
+- **SHA final** : publié sur `sfia/next-ml5-integrated-delivery-20261123` et reporté dans le Review Pack. Il n'est pas inscrit dans ce commit, pour éviter une seconde publication dont le seul objet serait son propre identifiant.
+- **Nature** : correctif de fiabilité du cycle documentaire, compatible avec les invariants D4. Le complément distingue le candidat d'une révision de même texte et borne les retours tardifs au document encore sélectionné.
+- **Schéma** : aucun changement · 027 inchangé
+- **Build DEV de production** : voir le Review Pack du candidat publié
+- **Preuve navigateur** : Playwright isolé `:3101` / `sfia_next_e2e`, Nora substituée. Le serveur webpack canonique n'a pas démarré (parse préexistant de `@cursor/sdk` `agent.d.ts.map`) ; le parcours a été exécuté sur le même port et la même base avec Turbopack.
+- **Limites** : pas de fournisseur réel ; pas de promotion RECETTE ; DOC-D et DOC-E reportés au lot 7 ; lots 2 à 7 non engagés
+- **Versioning** : NO RELEASE · STABLE NOT AVAILABLE · aucune version sémantique officielle
+- **Statut** : DEV PUBLIÉ POUR REVUE — NOT ACCEPTED — NOT ADOPTED
+- **Complément** : gardes de contexte documentaire. Une erreur de restauration obsolète ne retire plus la proposition active. Un numéro de révision absent n'hérite plus de l'ancien numéro. Une tête résolue après un changement de sélection n'écrase plus le focus. Le SHA de ce complément est reporté dans le Review Pack, pas dans un second commit destiné à l'y inscrire.
+
+## DELIV-2026-11-28-ML5-PROJECT-CONTEXT-DEV
+
+- **Date** : 2026-11-28
+- **Cycle** : 08 Delivery / Critical · lot 2 uniquement
+- **Base** : `96c0129f6dce61cd1f545d1b07821ea6d6e67e9b` · tree `8b320ccaa383fa14cf296e7e3b0255eb9254397b`
+- **SHA final** : publié sur `sfia/next-ml5-integrated-delivery-20261123` et reporté dans le Review Pack.
+- **Nature** : chargement de la continuité déjà persistée à l'ouverture du projet, même application des projections après effet, quatrième repère de préparation lié à la lecture réelle du contexte. Aucune constitution cognitive nouvelle.
+- **Schéma** : aucun changement · aucune migration
+- **Versioning** : NO RELEASE · STABLE NOT AVAILABLE · aucune version sémantique officielle
+- **Statut** : DEV CANDIDATE — NOT ACCEPTED — NOT ADOPTED
+- **Complément** : relectures coordonnées par génération et identité courante, erreur de relecture séparée d'un effet déjà confirmé, fenêtre SAS06 alignée sur la frame 1022:164 (702×823, état de chargement du contexte). Le SHA de ce complément est reporté dans le Review Pack.
+
+## DELIV-2026-11-30-ML5-CYCLE3-UX-AUTHORITY
+
+- **Date** : 2026-11-30
+- **Cycle** : 08 Delivery / Critical · lot 1 · cycle 3
+- **Base** : `5254c2f07288a73c2028c7dc9cc1d082539fcd1e`
+- **Publication** : cet incrément UX. La requalification cognitive positive et le parcours navigateur Q1 vers Q2 sont reportés en RECETTE.
+- **Nature** : raccordement de la référence contractuelle au tour producteur, conservation de la composition Travail décidée par Morris, un tour Nora LIVE borné.
+- **Schéma** : 031 inchangé · aucune migration
+- **Build DEV** : `FHLSCMTmqujqGfoxMYYwb` · 127.0.0.1:3100 · SCRIPTED
+- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
+- **Statut** : publié ensuite à `60c07d9c33176e6b59e9d80c2d27cf0d71b79279` · READY WITH RESERVES — RECETTE PENDING · NOT ACCEPTED — NOT ADOPTED
+
+## DELIV-2026-11-30-ML5-CYCLE3-EXECUTION-TREE
+
+- **Date** : 2026-11-30
+- **Cycle** : 08 Delivery / Standard · lot 1 · complément UX
+- **Base** : `60c07d9c33176e6b59e9d80c2d27cf0d71b79279`
+- **Nature** : arborescence Exécution inspirée du Journal, hauteur des panneaux adaptée au contenu, mandat et situation complétés avec les données réelles.
+- **Schéma** : 031 inchangé · aucune migration
+- **Build DEV** : `PTZG014MB6NHFen9nYJGL` · 127.0.0.1:3100 · SCRIPTED
+- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
+- **Statut** : SHA consigné dans le Review Pack · NOT ACCEPTED · lot 2 non engagé — NOT ADOPTED
+
+## DELIV-2026-11-30-ML5-CYCLE3-EXECUTION-UX-REMEDIATION
+
+- **Date** : 2026-11-30
+- **Cycle** : 08 Delivery / Standard · lot 1 · correctif UX
+- **Base** : `36f0ec15a53d1267d294ea384e60b181b10c7a14`
+- **Nature** : retraits réels de l'arborescence, sélection limitée à l'objet choisi, repli des tentatives, mandat composé en cartes, en-tête de consultation, signal distinct d'une tentative refusée. La version courante affichée par un contrat est calculée sur toutes ses versions, pas sur le seul sous-ensemble filtré.
+- **Schéma** : 031 inchangé · aucune migration
+- **Build DEV** : `gKVLspt-u15WzQipMJ_03` · 127.0.0.1:3100 · SCRIPTED
+- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
+- **Statut** : SHA consigné dans le Review Pack · LOT 1 NOT ACCEPTED · LOT 2 NOT STARTED — NOT ADOPTED
+
+## DELIV-2026-11-30-ML5-CYCLE3-EXECUTION-UX-FINALIZATION
+
+- **Date** : 2026-11-30
+- **Cycle** : 08 Delivery / Standard · lot 1 · finition UX
+- **Base** : `891e7a5a47814e1bb6668b3f41202c36405d65c1`
+- **Nature** : panneaux d'Exécution bornés comme Travail, instruction contractuelle à l'échelle du Studio, cartes de mandat aérées, en-tête de lecture intégrale. L'arborescence validée n'est pas reprise.
+- **Schéma** : 031 inchangé · aucune migration
+- **Build DEV** : `MHsAhKIEKi6qKeVIKB1ap` · 127.0.0.1:3100 · SCRIPTED
+- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
+- **Statut** : SHA consigné dans le Review Pack · LOT 1 NOT ACCEPTED · LOT 2 NOT STARTED — NOT ADOPTED
+
+## DELIV-2026-11-30-ML5-C1-RESTITUTION-CONTRACT
+
+- **Date** : 2026-11-30
+- **Cycle** : 08 Delivery / Critical · lot 2 · C1 contrat et obligations de restitution
+- **Base** : `50247ab226ec7c9eb894cbc2dee89409e6cd251b`
+- **Nature** : trois obligations communes canoniques dans `acceptanceJson`, destination de restitution dans `gitScopeJson`, refus READY si l'une manque, aucun dispatch Cursor LIVE. La transmission intégrale reste C2.
+- **Schéma** : 031 inchangé · aucune migration
+- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
+- **Réserve** : le SHA de base n'est pas observé dans ce cycle. Un contrat Nora dont le dépôt est rattaché reste DRAFT tant que ce SHA n'est pas établi. Les six frames Figma C1 ne sont pas encore comparées au runtime.
+- **Statut** : SHA consigné dans le Review Pack · C2 NON AUTORISÉ · LOT 1 NOT ACCEPTED — NOT ADOPTED
+
+## DELIV-2026-11-30-ML5-C1-RESTITUTION-DESTINATION
+
+- **Date** : 2026-11-30
+- **Cycle** : 08 Delivery / Critical · lot 2 · C1 finalisation corrective
+- **Base** : `69f36cb4ae0b2acf5d66feb461d1a6c106342dab`
+- **Nature** : la destination de restitution est le dépôt autorisé rattaché au projet. Branche, SHA et chemin ne sont plus exigés pour READY. Les trois restitutions portent le format v1 et s'inspectent dans le volet 5. Une restriction déterminante reste opposable. Un nouvel effet est refusé si le dépôt n'est plus autorisé. Le dispatch LIVE reste refusé.
+- **Schéma** : 031 inchangé · aucune migration
+- **Build DEV** : `RCVlX5COxoDR7taIqA3Gf` · 127.0.0.1:3100 · SCRIPTED
+- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
+- **Réserve** : comparaison graphique exhaustive Figma/runtime reportée à la RECETTE intégrée, propriétaire Morris, sortie lors de cette recette. La transmission intégrale reste C2.
+- **Statut** : correction locale · C2 NON AUTORISÉ · LOT 1 NOT ACCEPTED — NOT ADOPTED
+
+## DELIV-2026-11-30-ML5-C2-INTEGRAL-TRANSMISSION
+
+- **Date** : 2026-11-30
+- **Cycle** : 08 Delivery / Critical · lot 2 · C2
+- **Base** : `c21c54b9efee2844f0a97282f2d9bd151c7e6719`
+- **Nature** : après Oui, le serveur transmet le contrat intégral à l'adaptateur SCRIPTED et lance la tentative dans la même requête. Le navigateur ne possède plus le lancement. Trois empreintes distinctes. Le mandat de restitution existe sans branche imposée. LIVE reste refusé.
+- **Schéma** : 031 inchangé · aucune migration · SDK 1.4.2 inchangé
+- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
+- **Réserve** : réception SDK LIVE non prouvée. Collecte et supervision hors cycle. Comparaison graphique exhaustive reportée à la RECETTE intégrée. Seize diagnostics TypeScript hors périmètre inchangés.
+- **Statut** : SHA et build consignés dans le Review Pack · C3 NON AUTORISÉ · LOT 1 NOT ACCEPTED · LOT 2 IN PROGRESS · NOT ADOPTED
+
+## DELIV-2026-11-30-ML5-C3-SUPERVISION
+
+- **Date** : 2026-11-30
+- **Cycle** : 08 Delivery / Critical · lot 2 · C3
+- **Base** : `c18bb350a18596dbc6764b7dc376f02970b393f2`
+- **Nature** : Studio observe la même tentative sans le navigateur, persiste le payload avant l'envoi, enregistre le STOP avant l'appel, et ne déclare ni fin ni arrêt sans observation. LIVE reste refusé.
+- **Schéma** : 031 inchangé · aucune migration · SDK 1.4.2 inchangé
+- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
+- **Réserve** : observation SDK LIVE non prouvée. Run SCRIPTED non restauré après perte du processus. Collecte C4 et qualification C5 hors cycle. Comparaison graphique reportée à la RECETTE intégrée. Seize diagnostics TypeScript hors périmètre inchangés.
+- **Statut** : SHA et build consignés dans le Review Pack · C4 NON AUTORISÉ · C5 NON AUTORISÉ · LOT 1 NOT ACCEPTED · LOT 2 IN PROGRESS · NOT ADOPTED
+
+## DELIV-2026-11-30-ML5-C3-SUPERVISION-CORRECTIVE
+
+- **Date** : 2026-11-30
+- **Cycle** : 08 Delivery / Critical · lot 2 · finalisation corrective C3
+- **Base** : `a421d2fd44cf6167f7fc4732915ea31ee26a7f40`
+- **Nature** : Le superviseur démarre pour une tentative SCRIPTED non terminale. Le STOP qui gagne avant l'appel empêche l'envoi. Les écritures concurrentes partent de la ligne verrouillée. L'historique conserve les transitions déterminantes et la fraîcheur se rétablit après une indisponibilité.
+- **Schéma** : 031 inchangé · aucune migration · SDK 1.4.2 inchangé
+- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
+- **Réserve** : observation SDK LIVE non prouvée. Run SCRIPTED non restauré après perte du processus. Collecte C4 et qualification C5 hors cycle. Comparaison graphique reportée à la RECETTE intégrée. Seize diagnostics TypeScript hors périmètre inchangés.
+- **Statut** : SHA et build consignés dans le Review Pack · C4 NON AUTORISÉ · C5 NON AUTORISÉ · LOT 1 NOT ACCEPTED · LOT 2 IN PROGRESS · NOT ADOPTED
+

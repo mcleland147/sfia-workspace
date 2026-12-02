@@ -5,6 +5,7 @@ import { config } from "dotenv";
 config({ path: path.resolve(__dirname, ".env.local") });
 
 export default defineConfig({
+  esbuild: { jsx: "automatic" },
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],

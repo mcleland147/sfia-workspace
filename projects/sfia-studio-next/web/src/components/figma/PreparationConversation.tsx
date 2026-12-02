@@ -1,12 +1,24 @@
 "use client";
 
 import { SafeMarkdown } from "@/components/SafeMarkdown";
+import { NoraLiveActivity } from "@/components/figma/NoraLiveActivity";
+import { NoraSharedComposer } from "@/components/figma/NoraSharedComposer";
 
 export type PrepMessage = {
   id: string;
   role: string;
   content: string;
   status: string;
+};
+
+export type PrepLiveActivityEvent = {
+  sequence: number;
+  nature: string;
+  status: string;
+  summary: string;
+  phase: string;
+  sourceRef?: string | null;
+  detail?: Record<string, unknown> | null;
 };
 
 export function PreparationConversation(props: {
@@ -19,8 +31,19 @@ export function PreparationConversation(props: {
   /** Resume banner when preparation is reopened (state 05). */
   showResumeBanner?: boolean;
   footer?: React.ReactNode;
+  /** C1 / Figma 12.10 — mid-turn activity (same capability as Travail). */
+  liveActivityEvents?: PrepLiveActivityEvent[];
+  liveActivityHeadline?: string;
+  /** ML3 — optional linked project (dictation prefers project scope when set). */
+  projectId?: string | null;
+  preparationId?: string;
+  dictationEnabled?: boolean;
 }) {
   const empty = props.messages.length === 0;
+  const liveEvents = props.liveActivityEvents ?? [];
+  const showLive =
+    (props.noraActivity === "preparing" || liveEvents.length > 0) &&
+    Boolean(props.liveActivityHeadline || liveEvents.length > 0);
 
   return (
     <section className="sas-thread" data-testid="prep-conversation">
@@ -32,7 +55,7 @@ export function PreparationConversation(props: {
           </div>
         ) : null}
 
-        {empty ? (
+        {empty && !showLive ? (
           <article className="sas-msg sas-msg-nora" data-testid="prep-empty-invite">
             <header className="sas-msg-head">
               <span className="sas-msg-avatar sas-msg-avatar-nora" aria-hidden>
@@ -66,6 +89,7 @@ export function PreparationConversation(props: {
                 highlight ? " sas-msg-nora-emphasis" : ""
               }`}
               data-testid={`prep-msg-${m.role}`}
+              data-status={m.status}
             >
               <header className="sas-msg-head">
                 <span
@@ -89,7 +113,16 @@ export function PreparationConversation(props: {
           );
         })}
 
-        {props.noraActivity === "preparing" ? (
+        {showLive ? (
+          <NoraLiveActivity
+            events={liveEvents}
+            headline={props.liveActivityHeadline}
+            active={props.noraActivity === "preparing"}
+            figmaFrame="12.10"
+          />
+        ) : null}
+
+        {props.noraActivity === "preparing" && !showLive ? (
           <div className="sas-thread-status" role="status" aria-live="polite">
             Nora prépare une réponse…
           </div>
@@ -101,40 +134,17 @@ export function PreparationConversation(props: {
         ) : null}
       </div>
 
-      <div className="sas-composer" data-testid="prep-composer">
-        <textarea
-          className="sas-composer-input"
-          value={props.draft}
-          onChange={(e) => props.onDraftChange(e.target.value)}
-          placeholder="Décrivez votre idée, une question ou une hésitation…"
-          aria-label="Message à Nora"
-          data-testid="prep-draft"
-          rows={2}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !props.busy) {
-              e.preventDefault();
-              props.onSend();
-            }
-          }}
+      <div className="sas-composer-slot">
+        <NoraSharedComposer
+          variant="prep"
+          draft={props.draft}
+          onDraft={props.onDraftChange}
+          busy={props.busy}
+          onSend={props.onSend}
+          projectId={props.projectId ?? undefined}
+          preparationId={props.preparationId}
+          dictationEnabled={props.dictationEnabled}
         />
-        <div className="sas-composer-bar" aria-hidden={!props.draft.trim()}>
-          <span className="sas-composer-hint">
-            <span className="sas-composer-plus" aria-hidden>
-              ＋
-            </span>
-            Échanger librement avec Nora
-          </span>
-          <button
-            type="button"
-            className="sas-composer-send"
-            disabled={props.busy || !props.draft.trim()}
-            onClick={props.onSend}
-            data-testid="prep-send"
-            aria-label="Envoyer le message"
-          >
-            <span aria-hidden>↑</span>
-          </button>
-        </div>
       </div>
       {props.footer}
     </section>

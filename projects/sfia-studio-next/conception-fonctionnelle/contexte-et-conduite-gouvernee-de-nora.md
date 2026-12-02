@@ -657,7 +657,7 @@ Nora conserve sa capacité ML2 de rédaction/révision D4 : elle peut proposer u
 
 ## 16. Ensemble 07 — Initiative de Nora, qualification et conduite des cycles (validation Morris 20/11/2026)
 
-**Statut de contenu : VALIDATED BY MORRIS — 2026-11-20.** Complément D3 de la conduite conversationnelle à partir de la conception UX validée et du [dossier d'architecture Ensemble 07](../construction/convergence-ux-ui-globale/ensemble-07-dossier-architecture-fonctionnelle-technique-candidat.md). **Contribution sur branche candidate uniquement : non encore baseline main et sans preuve de comportement.** Complète RG-CONV-002/003/005/006, RG-CTX-001..008, RG-METH-003/004 et RG-AUTH-001 ; n'instaure ni nouvelle autorité de Nora ni moteur de conversation parallèle.
+**Statut de contenu : VALIDATED BY MORRIS — 2026-11-20.** Complément D3 de la conduite conversationnelle à partir de la conception UX validée et du [dossier d'architecture Ensemble 07](../architecture-technique/parcours-projet/ensemble-07-dossier-architecture-fonctionnelle-technique-candidat.md). **Contribution sur branche candidate uniquement : non encore baseline main et sans preuve de comportement.** Complète RG-CONV-002/003/005/006, RG-CTX-001..008, RG-METH-003/004 et RG-AUTH-001 ; n'instaure ni nouvelle autorité de Nora ni moteur de conversation parallèle.
 
 ### 16.1. Règles additionnelles D3 validées en contenu
 

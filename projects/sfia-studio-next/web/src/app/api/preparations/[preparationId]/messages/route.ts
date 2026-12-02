@@ -34,6 +34,13 @@ export async function POST(req: Request, ctx: { params: Promise<{ preparationId:
       correlationKey?: string;
       clientTurnKey?: string;
       unresolvedPendingClientTurnKey?: string;
+      cognitiveWorkId?: string | null;
+      forceNewCognitiveWork?: boolean;
+      realizationAttachment?: {
+        attemptId?: string | null;
+        observedSnapshotRef?: string | null;
+        observedQualificationId?: string | null;
+      } | null;
       documentFocus?: {
         documentId: string;
         sourceRevisionId: string;
@@ -70,6 +77,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ preparationId:
         clientTurnKey: body.clientTurnKey ?? body.correlationKey,
         unresolvedPendingClientTurnKey: body.unresolvedPendingClientTurnKey,
         documentFocus: body.documentFocus ?? null,
+        cognitiveWorkId: body.cognitiveWorkId ?? null,
+        forceNewCognitiveWork: body.forceNewCognitiveWork === true,
+        realizationAttachment: body.realizationAttachment ?? null,
         requestId,
       },
     );

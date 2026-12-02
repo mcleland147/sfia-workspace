@@ -52,3 +52,9 @@ next-env.d.ts
 
 # UAT-03 ephemeral forensic dumps (DEV only)
 .tmp-sfia-nora-diag/
+
+# C24 DEV qualification evidence / HMAC secrets (never commit)
+.sfia-evidence/
+
+# ML2 derived embedding file backend (tests only — never commit)
+.sfia-derived/

@@ -7,7 +7,7 @@
 | **Décision exprimée et validée** | **VALIDATED IN CONTENT BY MORRIS — ORIENTATION PRODUIT ET CONCEPTION FONCTIONNELLE** |
 | **Nature** | Décision de gouvernance produit / modification du fonctionnement cible Next |
 | **Portée** | Relation Pilote–Nora–Studio ; compréhension et mobilisation des capacités D1–D9, selon leur disponibilité réelle |
-| **Sources** | [Conception validée](../../construction/convergence-fonctionnelle/conception-qualification-semantique-mobilisation-gouvernee.md) ; [vision conduite des intentions](../../cadrage/conduite-intentions-continuite-cognitive-nora-studio.md) ; [contrat ML4C](../../construction/convergence-fonctionnelle/contrat-convergence-fonctionnelle-integree.md) |
+| **Sources** | [Conception validée](../../conception-fonctionnelle/nora/conception-qualification-semantique-mobilisation-gouvernee.md) ; [vision conduite des intentions](../../cadrage/conduite-intentions-continuite-cognitive-nora-studio.md) ; [contrat ML4C](../../conception-fonctionnelle/nora/contrat-convergence-fonctionnelle-integree.md) |
 | **État Git de référence** | `main@6d237452680640324eeadbb18f4601fd7de99850` ; produit candidat PR #676 `2416e2ee25662821b015407346c64ec204f67488` (**OPEN / NON MERGÉ**) |
 | **Nature de cette trace** | Formalisation documentaire de l'arbitrage explicite du 12/11 ; aucun verdict technique ou LIVE nouveau |
 | **Limite du mandat** | Publication documentaire sur branche dédiée uniquement ; **pas de GO code/DB/CI, PR, merge, promotion, release, Gate C ni ADOPTED** |
@@ -53,7 +53,7 @@ Le fonctionnement cible demeure **Pilote → Nora → capacités Studio → auto
 
 ## 5. Complément Morris du 12 novembre 2026 — validation des principes techniques
 
-Après revue du [contrat technique de qualification sémantique et mobilisation gouvernée](../../construction/convergence-fonctionnelle/contrat-technique-qualification-semantique-mobilisation-gouvernee.md), Morris confirme **« OK GO, je valide l'ensemble »**, portant sur les cinq principes soumis lors de la revue.
+Après revue du [contrat technique de qualification sémantique et mobilisation gouvernée](../../architecture-technique/nora/contrat-technique-qualification-semantique-mobilisation-gouvernee.md), Morris confirme **« OK GO, je valide l'ensemble »**, portant sur les cinq principes soumis lors de la revue.
 
 **Arbitrages complémentaires validés en contenu :**
 

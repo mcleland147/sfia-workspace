@@ -4,8 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { PreparationConversation } from "@/components/figma/PreparationConversation";
+import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
 import { PreparationProposal } from "@/components/figma/PreparationProposal";
 import { SasCreateProgressPopup } from "@/components/figma/SasCreateProgressPopup";
+import { contextPreloadVerdict } from "@/lib/project-projection-sync";
 import type { InitialQualificationProjection } from "@/domains/pilotage/initial-qualification-types";
 import { ProjectJournal } from "@/components/figma/ProjectJournal";
 import {
@@ -22,6 +24,13 @@ import {
   resolveSasPresentationStage,
   sasPresentationCopy,
 } from "@/components/figma/sas-presentation";
+import { activityReadStillApplies } from "@/domains/conversation/activity-labels";
+import {
+  clearPrepComposerDraft,
+  readPrepComposerDraft,
+  studioClientLane,
+  writePrepComposerDraft,
+} from "@/domains/conversation/composer-draft";
 
 type Msg = { id: string; role: string; content: string; status: string };
 type Doc = {
@@ -60,6 +69,8 @@ export default function PreparationPage() {
   const [docs, setDocs] = useState<Doc[]>([]);
   const [knowledge, setKnowledge] = useState<Knowledge | null>(null);
   const [draft, setDraft] = useState("");
+  const [pilotId, setPilotId] = useState<string | null>(null);
+  const draftVersionRef = useRef(0);
   const [docText, setDocText] = useState("# Notes du sas\n");
   const [docId, setDocId] = useState<string | undefined>();
   const [baseRevisionId, setBaseRevisionId] = useState<string | undefined>();
@@ -74,6 +85,20 @@ export default function PreparationPage() {
   const [status, setStatus] = useState("");
   const [noraActivity, setNoraActivity] = useState<"idle" | "preparing" | "error">("idle");
   const [busy, setBusy] = useState(false);
+  /** Optimistic true so sas mic is usable; capability may demote to false. */
+  const [dictationEnabled, setDictationEnabled] = useState(true);
+  const [liveActivityEvents, setLiveActivityEvents] = useState<
+    Array<{
+      sequence: number;
+      nature: string;
+      status: string;
+      summary: string;
+      phase: string;
+      sourceRef?: string | null;
+      detail?: Record<string, unknown> | null;
+    }>
+  >([]);
+  const [liveActivityHeadline, setLiveActivityHeadline] = useState("");
   const [surface, setSurface] = useState<Surface>("travail");
   const [inspectDocId, setInspectDocId] = useState<string | null>(null);
   const [diffText, setDiffText] = useState("");
@@ -95,14 +120,28 @@ export default function PreparationPage() {
   const reviseIntentRef = useRef<ReviseIntent | null>(null);
   /** Stable client turn key for the current draft — reused across network retries. */
   const messageTurnKeyRef = useRef<{ content: string; key: string } | null>(null);
+  const activityPollEpochRef = useRef(0);
   const idempotencyKey = useMemo(() => `create-${preparationId}`, [preparationId]);
   /** Structured awaiting mission key from server — never parsed from Nora prose. */
   const [awaitingClientIntentKey, setAwaitingClientIntentKey] = useState<string | null>(null);
   const [createProgressVisible, setCreateProgressVisible] = useState(false);
   const [createProgressStep, setCreateProgressStep] = useState<1 | 2 | 3>(1);
+  const [createProgressComplete, setCreateProgressComplete] = useState(false);
   const [createProgressQualification, setCreateProgressQualification] =
     useState<InitialQualificationProjection | null>(null);
   const [pendingNavigateProjectId, setPendingNavigateProjectId] = useState<string | null>(null);
+  const [createContextLoad, setCreateContextLoad] = useState<
+    "loading" | "ready" | "partial" | "failed"
+  >("loading");
+  /** RB-06 — UX min presentation for steps 2 and 3 (backend not delayed). Documented: 1200 ms. */
+  const SAS_STEP_MIN_MS = 1200;
+  const createProgressEnteredAtRef = useRef<number>(0);
+  const createProgressDisplayStepRef = useRef<1 | 2 | 3>(1);
+  const createProgressServerTerminalRef = useRef(false);
+  const createProgressPreferReducedMotion =
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function stepFromQualification(iq: InitialQualificationProjection | null): 1 | 2 | 3 {
     if (!iq) return 1;
@@ -125,13 +164,133 @@ export default function PreparationPage() {
     return 2;
   }
 
-  // E07 SAS06 — drive popup steps from server qualification (no artificial timers).
-  // Stop polling once step 3 is reached; skip setState when unchanged so the
-  // dismiss CTA stays stable for pointer/Playwright (reconcile every 1.5s).
+  function isTerminalQualification(iq: InitialQualificationProjection | null): boolean {
+    return (
+      iq?.status === "PROPOSED" ||
+      iq?.status === "CLARIFICATION" ||
+      iq?.status === "FAILED"
+    );
+  }
+
+  useEffect(() => {
+    if (!createProgressVisible || !pendingNavigateProjectId) return;
+    let cancelled = false;
+    setCreateContextLoad("loading");
+    void fetch(`/api/projects/${pendingNavigateProjectId}`)
+      .then(async (res) => {
+        if (cancelled) return;
+        let body: {
+          project?: { id?: string | null } | null;
+          knowledge?: unknown;
+          activity?: unknown;
+        } | null = null;
+        try {
+          body = (await res.json()) as typeof body;
+        } catch {
+          body = null;
+        }
+        if (cancelled) return;
+        setCreateContextLoad(
+          contextPreloadVerdict({
+            expectedProjectId: pendingNavigateProjectId,
+            httpOk: res.ok,
+            body,
+          }),
+        );
+      })
+      .catch(() => {
+        if (!cancelled) setCreateContextLoad("failed");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [createProgressVisible, pendingNavigateProjectId]);
+
+  // RB-05/06/07 — drive popup from server qualification + UX min presentation for steps 2/3.
+  // Backend is never artificially slowed; only the displayed step advances after min dwell.
   useEffect(() => {
     if (!createProgressVisible || !pendingNavigateProjectId) return;
     let cancelled = false;
     let intervalId = 0;
+    let dwellTimer = 0;
+    createProgressEnteredAtRef.current = Date.now();
+    createProgressDisplayStepRef.current = 2;
+    createProgressServerTerminalRef.current = false;
+    setCreateProgressStep(2);
+    setCreateProgressComplete(false);
+
+    const minMs = createProgressPreferReducedMotion ? 0 : SAS_STEP_MIN_MS;
+
+    const applyDisplay = (serverStep: 1 | 2 | 3, terminal: boolean) => {
+      const now = Date.now();
+      const elapsed = now - createProgressEnteredAtRef.current;
+      const current = createProgressDisplayStepRef.current;
+
+      if (terminal) {
+        createProgressServerTerminalRef.current = true;
+        // Ensure step 2 was presented for minMs, then step 3 for minMs, then complete.
+        if (current < 2) {
+          createProgressDisplayStepRef.current = 2;
+          createProgressEnteredAtRef.current = now;
+          setCreateProgressStep(2);
+          setCreateProgressComplete(false);
+          return;
+        }
+        if (current === 2) {
+          if (elapsed < minMs) {
+            if (dwellTimer) window.clearTimeout(dwellTimer);
+            dwellTimer = window.setTimeout(() => {
+              if (cancelled) return;
+              createProgressDisplayStepRef.current = 3;
+              createProgressEnteredAtRef.current = Date.now();
+              setCreateProgressStep(3);
+              setCreateProgressComplete(false);
+              if (dwellTimer) window.clearTimeout(dwellTimer);
+              dwellTimer = window.setTimeout(() => {
+                if (cancelled) return;
+                setCreateProgressComplete(true);
+              }, minMs);
+            }, minMs - elapsed);
+            return;
+          }
+          createProgressDisplayStepRef.current = 3;
+          createProgressEnteredAtRef.current = now;
+          setCreateProgressStep(3);
+          setCreateProgressComplete(false);
+          if (dwellTimer) window.clearTimeout(dwellTimer);
+          dwellTimer = window.setTimeout(() => {
+            if (cancelled) return;
+            setCreateProgressComplete(true);
+          }, minMs);
+          return;
+        }
+        // current === 3
+        if (elapsed < minMs) {
+          if (dwellTimer) window.clearTimeout(dwellTimer);
+          dwellTimer = window.setTimeout(() => {
+            if (cancelled) return;
+            setCreateProgressComplete(true);
+          }, minMs - elapsed);
+          return;
+        }
+        setCreateProgressComplete(true);
+        return;
+      }
+
+      // Non-terminal: show server step but never skip ahead of min dwell on step 2.
+      if (serverStep >= 2 && current === 1) {
+        createProgressDisplayStepRef.current = 2;
+        createProgressEnteredAtRef.current = now;
+        setCreateProgressStep(2);
+        return;
+      }
+      if (serverStep !== current) {
+        setCreateProgressStep((prev) => (prev === serverStep ? prev : serverStep));
+        createProgressDisplayStepRef.current = serverStep;
+        createProgressEnteredAtRef.current = now;
+      }
+    };
+
     const tick = async () => {
       const recon = await fetch(
         `/api/projects/${pendingNavigateProjectId}/initial-qualification/reconcile`,
@@ -145,6 +304,7 @@ export default function PreparationPage() {
         const iq = body.initialQualification;
         if (iq) {
           const nextStep = stepFromQualification(iq);
+          const terminal = isTerminalQualification(iq);
           setCreateProgressQualification((prev) =>
             prev?.status === iq.status &&
             prev?.phase === iq.phase &&
@@ -152,8 +312,8 @@ export default function PreparationPage() {
               ? prev
               : iq,
           );
-          setCreateProgressStep((prev) => (prev === nextStep ? prev : nextStep));
-          if (nextStep === 3 && intervalId) {
+          applyDisplay(nextStep, terminal);
+          if (terminal && intervalId) {
             window.clearInterval(intervalId);
             intervalId = 0;
           }
@@ -165,8 +325,9 @@ export default function PreparationPage() {
     return () => {
       cancelled = true;
       if (intervalId) window.clearInterval(intervalId);
+      if (dwellTimer) window.clearTimeout(dwellTimer);
     };
-  }, [createProgressVisible, pendingNavigateProjectId]);
+  }, [createProgressVisible, pendingNavigateProjectId, createProgressPreferReducedMotion]);
 
   function rememberCreateIntent(next: CreateIntent | null) {
     createDocIntentRef.current = next;
@@ -185,6 +346,22 @@ export default function PreparationPage() {
     }
   }, [preparationId]);
 
+  function persistPrepDraft(text: string) {
+    if (!pilotId) return;
+    draftVersionRef.current += 1;
+    const prior = readPrepComposerDraft({ pilotId, preparationId });
+    writePrepComposerDraft({
+      schemaVersion: "e05-prep-composer-draft-v1",
+      pilotId,
+      preparationId,
+      lane: studioClientLane(),
+      text,
+      version: draftVersionRef.current,
+      sentVersion: prior?.sentVersion ?? null,
+      updatedAt: new Date().toISOString(),
+    });
+  }
+
   const reload = useCallback(async () => {
     const res = await fetch(`/api/preparations/${preparationId}`);
     if (res.status === 401) {
@@ -192,6 +369,27 @@ export default function PreparationPage() {
       return;
     }
     const j = await res.json();
+    const sessionPilotId =
+      typeof j.session?.pilotId === "string" && j.session.pilotId.trim()
+        ? String(j.session.pilotId)
+        : null;
+    setPilotId(sessionPilotId);
+    if (sessionPilotId) {
+      const record = readPrepComposerDraft({
+        pilotId: sessionPilotId,
+        preparationId,
+      });
+      if (record?.text && record.pilotId === sessionPilotId) {
+        setDraft(record.text);
+        draftVersionRef.current = record.version;
+      } else {
+        setDraft("");
+        draftVersionRef.current = 0;
+      }
+    } else {
+      setDraft("");
+      draftVersionRef.current = 0;
+    }
     setMessages(j.messages ?? []);
     setDocs(j.documents ?? []);
     setPreviewName(j.preparation?.previewName ?? "");
@@ -234,10 +432,34 @@ export default function PreparationPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preparationId]);
 
+  useEffect(() => {
+    if (surface !== "travail") return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch(
+          `/api/preparations/${preparationId}/dictation/capability`,
+        );
+        if (!res.ok) return;
+        const data = (await res.json()) as { ok?: boolean; enabled?: boolean };
+        if (!cancelled && data.ok) {
+          setDictationEnabled(data.enabled === true);
+        }
+      } catch {
+        /* capability probe is best-effort */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [preparationId, surface]);
+
   async function sendMessage() {
     if (!draft.trim()) return;
     setBusy(true);
     setNoraActivity("preparing");
+    setLiveActivityEvents([]);
+    setLiveActivityHeadline("Nora prépare une réponse…");
     const text = draft.trim();
     if (!messageTurnKeyRef.current || messageTurnKeyRef.current.content !== text) {
       messageTurnKeyRef.current = {
@@ -249,6 +471,94 @@ export default function PreparationPage() {
       };
     }
     const clientTurnKey = messageTurnKeyRef.current.key;
+    // UAT-02 — message joins the sas thread immediately; composer freed.
+    const optimisticId = `local:${clientTurnKey}`;
+    setMessages((prev) => {
+      if (prev.some((m) => m.id === optimisticId)) return prev;
+      return [
+        ...prev,
+        { id: optimisticId, role: "user", content: text, status: "PENDING_LOCAL" },
+      ];
+    });
+    setDraft("");
+    if (pilotId) {
+      clearPrepComposerDraft({ pilotId, preparationId });
+      draftVersionRef.current = 0;
+    }
+    let lastActivitySeq = 0;
+    let knownTurnCommandId: string | null = null;
+    const pollEpoch = ++activityPollEpochRef.current;
+    const pollLiveActivity = async (opts?: { terminal?: boolean }) => {
+      const scopeId = preparationId;
+      const still = (turnReceived: string | null) =>
+        activityReadStillApplies({
+          epochAtStart: pollEpoch,
+          epochNow: activityPollEpochRef.current,
+          scopeAtStart: scopeId,
+          scopeNow: preparationId,
+          turnExpected: knownTurnCommandId,
+          turnReceived,
+        });
+      try {
+        if (!still(null)) return;
+        if (!knownTurnCommandId) {
+          const look = await fetch(
+            `/api/preparations/${preparationId}/turns/by-key/${encodeURIComponent(clientTurnKey)}`,
+          );
+          if (!still(null)) return;
+          if (look.ok) {
+            const lj = (await look.json()) as { turnCommandId?: string | null };
+            if (!still(null)) return;
+            if (lj.turnCommandId) knownTurnCommandId = lj.turnCommandId;
+          }
+        }
+        if (!knownTurnCommandId) return;
+        if (!still(null)) return;
+        const q =
+          opts?.terminal || lastActivitySeq <= 0 ? "" : `?afterSequence=${lastActivitySeq}`;
+        const act = await fetch(
+          `/api/preparations/${preparationId}/turns/${knownTurnCommandId}/activity${q}`,
+        );
+        if (!still(null)) return;
+        if (!act.ok) return;
+        const aj = (await act.json()) as {
+          events?: Array<{
+            sequence: number;
+            nature: string;
+            status: string;
+            summary: string;
+            phase: string;
+            sourceRef?: string | null;
+            detail?: Record<string, unknown> | null;
+          }>;
+          turnCommandId?: string;
+        };
+        if (!still(aj.turnCommandId ?? null)) return;
+        if (!Array.isArray(aj.events)) return;
+        if (opts?.terminal) {
+          setLiveActivityEvents(aj.events);
+          return;
+        }
+        const batch = aj.events;
+        if (batch.length === 0) return;
+        setLiveActivityEvents((prev) => {
+          const seen = new Set(prev.map((e) => e.sequence));
+          const merged = [...prev];
+          for (const ev of batch) {
+            if (!seen.has(ev.sequence)) merged.push(ev);
+          }
+          return merged;
+        });
+        const last = batch[batch.length - 1]!;
+        lastActivitySeq = Math.max(lastActivitySeq, last.sequence);
+      } catch {
+        /* observational poll — does not change the turn result */
+      }
+    };
+    const activityPollTimer = window.setInterval(() => {
+      void pollLiveActivity();
+    }, 800);
+    void pollLiveActivity();
     try {
       const res = await fetch(`/api/preparations/${preparationId}/messages`, {
         method: "POST",
@@ -267,9 +577,9 @@ export default function PreparationPage() {
       }
       if (res.ok) {
         messageTurnKeyRef.current = null;
-        setDraft("");
         setMessages((j.messages as typeof messages) ?? []);
         setNoraActivity("idle");
+        setLiveActivityHeadline("");
         const mp = j.missionProjection as
           | { clientIntentKey?: string; status?: string }
           | null
@@ -279,49 +589,33 @@ export default function PreparationPage() {
             ? mp.clientIntentKey
             : null,
         );
-        const policy = j.policy as
-          | { profile?: string; profileType?: string }
-          | undefined;
-        const policyPart = policy?.profile
-          ? ` · policy ${policy.profile}/${policy.profileType}`
-          : "";
-        const opPart = j.operationId ? ` · op ${String(j.operationId).slice(0, 18)}` : "";
-        const replayPart = j.idempotentReplay ? " · rejeu tour" : "";
         const documentSave = j.documentSave as
           | { status?: string; documentId?: string; revisionNumber?: number; reason?: string }
-          | undefined;
-        const docPart =
-          documentSave?.status === "AVAILABLE"
-            ? ` · document ${documentSave.documentId} v${documentSave.revisionNumber}`
-            : documentSave
-              ? ` · document ${documentSave.status}`
-              : "";
-        const capitalisation = j.capitalisation;
-        const cap =
-          Array.isArray(capitalisation) && capitalisation.length
-            ? ` · capitalisé ${capitalisation.length} (AVAILABLE confirmé)`
-            : "";
-        const docConflict =
-          documentSave?.status === "CONFLICT" ? ` · CONFLICT ${documentSave.reason ?? ""}` : "";
-        const streaming = j.streaming as
-          | { attempted?: boolean; delivered?: boolean }
           | undefined;
         const prepProj = j.preparationProjection as
           | { status?: string; assessment?: string; revision?: number }
           | null
           | undefined;
-        const projPart = prepProj?.status
-          ? ` · projection ${prepProj.status}${prepProj.assessment ? `/${prepProj.assessment}` : ""}`
-          : "";
         if (prepProj?.status === "UNAVAILABLE") {
           setProjectionFreshness("unavailable");
         }
-        setStatus(
-          `Nora ${String(j.noraMode ?? "")} · ${String(j.status ?? "")}${policyPart}${opPart}${replayPart}${docPart}${docConflict}${cap}${projPart}` +
-            (streaming?.attempted
-              ? ` · stream attempted=${streaming.attempted} delivered=${streaming.delivered}`
-              : ""),
-        );
+        // RB-04 — pilot-facing status stays métier; never dump SDK / policy / mode codes.
+        const turnStatus = String(j.status ?? "").trim();
+        const docPart =
+          documentSave?.status === "AVAILABLE"
+            ? `Document disponible (v${documentSave.revisionNumber ?? "?"})`
+            : documentSave?.status === "CONFLICT"
+              ? "Conflit documentaire"
+              : "";
+        // IT-01 — the assistant message itself marks completion; no redundant
+        // « Réponse disponible » when nothing else is useful to say.
+        const métier =
+          turnStatus === "INTERRUPTED"
+            ? "Réponse partielle — reprise possible"
+            : turnStatus === "FAILED" || turnStatus === "UNKNOWN"
+              ? "Réponse non aboutie"
+              : "";
+        setStatus([métier, docPart].filter(Boolean).join(" · "));
         await reload();
       } else {
         setNoraActivity("error");
@@ -338,6 +632,14 @@ export default function PreparationPage() {
       // Keep clientTurnKey — network failure must not mint a new intention.
       setStatus("échec réseau — intention de tour conservée");
     } finally {
+      window.clearInterval(activityPollTimer);
+      await Promise.race([
+        pollLiveActivity({ terminal: true }),
+        new Promise((resolve) => window.setTimeout(resolve, 500)),
+      ]);
+      if (activityPollEpochRef.current === pollEpoch) {
+        activityPollEpochRef.current += 1;
+      }
       setBusy(false);
     }
   }
@@ -586,7 +888,7 @@ export default function PreparationPage() {
       if (j.status === "ALREADY_CREATED" && j.projectId) {
         setProjectId(j.projectId);
         setAwaitingClientIntentKey(null);
-        setStatus(`ALREADY_CREATED (réconcilié après ACK perdu) → ${j.projectId}`);
+        setStatus("ALREADY_CREATED (réconcilié après ACK perdu)");
         router.push(`/projects/${j.projectId}`);
         return j.projectId;
       }
@@ -660,17 +962,18 @@ export default function PreparationPage() {
         return;
       }
       if (j.status || j.projectId) {
-        setStatus(`${j.status ?? ""}${j.projectId ? ` → ${j.projectId}` : ""}${cont}${bindErr}`);
+        setStatus(`${j.status ?? "OK"}${cont}${bindErr}`);
       }
       if (j.projectId && !j.missionBindingError) {
         setProjectId(j.projectId);
         setAwaitingClientIntentKey(null);
-        // E07 SAS06 — steps from server facts only (no artificial 400/900ms timers).
+        // RB-05/06/07 — popup opens on step 2 (step 1 already done); UX dwell in effect.
         const iq = j.initialQualification ?? null;
         setCreateProgressQualification(iq);
+        setCreateProgressComplete(false);
         setCreateProgressVisible(true);
         setPendingNavigateProjectId(j.projectId);
-        setCreateProgressStep(stepFromQualification(iq));
+        setCreateProgressStep(2);
         return;
       }
 
@@ -780,6 +1083,7 @@ export default function PreparationPage() {
       data-sas-resume={isResumedPrep ? "1" : "0"}
       data-testid="sas-page"
     >
+      <PersonalSpaceOpenSignal spaceType="preparation" spaceId={preparationId} admitted />
       <header className="sas-stage">
         <p className="sas-stage-kicker" data-testid="sas-stage-kicker">
           {presentation.kicker}
@@ -835,9 +1139,17 @@ export default function PreparationPage() {
             draft={draft}
             busy={busy}
             noraActivity={noraActivity}
-            onDraftChange={setDraft}
+            onDraftChange={(v) => {
+              setDraft(v);
+              persistPrepDraft(v);
+            }}
             onSend={() => void sendMessage()}
             showResumeBanner={isResumedPrep}
+            liveActivityEvents={liveActivityEvents}
+            liveActivityHeadline={liveActivityHeadline}
+            preparationId={preparationId}
+            projectId={projectId}
+            dictationEnabled={dictationEnabled}
           />
           <PreparationProposal
             projectId={projectId}
@@ -1008,9 +1320,12 @@ export default function PreparationPage() {
         visible={createProgressVisible}
         projectName={previewName || "Projet"}
         step={createProgressStep}
+        contextLoad={createContextLoad}
+        complete={createProgressComplete}
         qualification={createProgressQualification}
         onDismiss={() => {
           setCreateProgressVisible(false);
+          setCreateProgressComplete(false);
           if (pendingNavigateProjectId) {
             router.push(`/projects/${pendingNavigateProjectId}`);
             setPendingNavigateProjectId(null);

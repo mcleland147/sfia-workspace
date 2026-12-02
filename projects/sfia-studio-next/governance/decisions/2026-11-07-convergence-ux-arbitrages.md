@@ -27,4 +27,4 @@ D1 = session/portefeuille ; D2 = sas/projet ; D3 = cognition Nora ; D4 = documen
 
 **Suite autorisée maintenant :** terminer la préparation du **contrat d'acceptation candidat** et de la matrice `CU-01..16 / UXC-01..14`, puis revue Morris. **Suite non autorisée :** démarrage de construction, écriture technique, PR ou merge sans GO distinct.
 
-**Sources du dossier :** [qualification](../../construction/convergence-ux-parcours-pilote-nora/qualification.md), [contrat d'acceptation candidat](../../construction/convergence-ux-parcours-pilote-nora/contrat-acceptation.md), [R3](../../ux-ui/audit-couverture-ux-r3.md), [R5](../../construction/reference-delivery-r5.md).
+**Sources du dossier :** [qualification](../../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/qualification.md), [contrat d'acceptation candidat](../../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/contrat-acceptation.md), [R3](../../ux-ui/audit-couverture-ux-r3.md), [R5](../../construction/reference-delivery-r5.md).

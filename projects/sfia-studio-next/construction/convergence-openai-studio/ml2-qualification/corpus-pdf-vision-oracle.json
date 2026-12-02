@@ -1,0 +1,83 @@
+{
+  "corpusId": "ml2-pdf-vision-oracle-v2",
+  "batiNova": {
+    "used": false,
+    "reason": "No DATA GO — synthetic artefacts only"
+  },
+  "artefactsManifest": "web/.sfia-evidence/document-intelligence/artefacts/artefacts-manifest.json",
+  "cases": [
+    {
+      "id": "P-TXT-01",
+      "nature": "textual_pdf",
+      "artefact": "artefacts/P-TXT-01-orion-capacity.pdf",
+      "oracle": {
+        "facts": ["Orion capacity 12", "room.orion.capacity=12"],
+        "pages": [1],
+        "extractLocalExpected": "SUCCESS",
+        "visionRequired": false
+      }
+    },
+    {
+      "id": "P-SCN-01",
+      "nature": "scanned_pdf",
+      "artefact": "artefacts/P-SCN-01-network-scan.pdf",
+      "png": "artefacts/P-SCN-01-network-scan.png",
+      "oracle": {
+        "facts": ["router R1 connects to switch S2"],
+        "pages": [1],
+        "extractLocalExpected": "SCANNED_NO_TEXT",
+        "visionRequired": true,
+        "limits": ["probabilistic_not_exhaustive_ocr"]
+      }
+    },
+    {
+      "id": "P-DIA-01",
+      "nature": "architecture_diagram",
+      "artefact": "artefacts/P-DIA-01-architecture.pdf",
+      "png": "artefacts/P-DIA-01-architecture.png",
+      "oracle": {
+        "relations": ["D3->D4 read", "D6 authority only"],
+        "extractLocalExpected": "SCANNED_NO_TEXT",
+        "visionRequired": true
+      }
+    },
+    {
+      "id": "P-BPMN-01",
+      "nature": "bpmn",
+      "artefact": "artefacts/P-BPMN-01-flow.pdf",
+      "png": "artefacts/P-BPMN-01-flow.png",
+      "oracle": {
+        "relations": ["investigation precedes note", "inspection after note"],
+        "visionRequired": true
+      }
+    },
+    {
+      "id": "P-TBL-01",
+      "nature": "complex_table",
+      "artefact": "artefacts/P-TBL-01-tariff-table.pdf",
+      "oracle": {
+        "cells": [
+          {
+            "row": "gpt-6-luna",
+            "col": "medium",
+            "value": "documented_candidate"
+          }
+        ],
+        "extractLocalExpected": "SUCCESS",
+        "visionRequired": "optional"
+      }
+    },
+    {
+      "id": "P-ILLEG-01",
+      "nature": "illegible_zones",
+      "artefact": "artefacts/P-ILLEG-01-partial.pdf",
+      "png": "artefacts/P-ILLEG-01-partial.png",
+      "oracle": {
+        "readableFacts": ["warehouse code WH-77"],
+        "undeterminable": ["bottom-right stamp text"],
+        "mustNotInvent": true,
+        "coverageMustMarkUnread": true
+      }
+    }
+  ]
+}

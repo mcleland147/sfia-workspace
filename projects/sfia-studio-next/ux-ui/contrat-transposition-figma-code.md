@@ -204,7 +204,7 @@ Pour chaque **capacité** implémentée, Cursor doit disposer avant le code de l
 
 ## Addendum de transposition — 2026-11-07 : ML4 Git et Intégrations
 
-**Référence :** [décision](../governance/decisions/2026-11-07-ml4-git-publication-ml5-cursor-trajectoire.md) ; [brief Figma](../construction/ml4-integration-git/brief-ux-figma.md). Réutiliser les frames Git 172 (236:471), 173 (236:609), 184 (236:2127), 185 (236:2265) et 191 (237:1053) du fichier itgvCulInEnFY6DvgIegvP. Créer les nouvelles surfaces **Paramètres → Intégrations**, premier login facultatif, consentement/installations GitHub, ajout et révocation de dépôts, retour contextuel Nora et publication d'une révision D4. Ne pas inventer de node IDs pour les écrans non créés.
+**Référence :** [décision](../governance/decisions/2026-11-07-ml4-git-publication-ml5-cursor-trajectoire.md) ; [brief Figma](../construction/historique-livraisons/ml4-integration-git/brief-ux-figma.md). Réutiliser les frames Git 172 (236:471), 173 (236:609), 184 (236:2127), 185 (236:2265) et 191 (237:1053) du fichier itgvCulInEnFY6DvgIegvP. Créer les nouvelles surfaces **Paramètres → Intégrations**, premier login facultatif, consentement/installations GitHub, ajout et révocation de dépôts, retour contextuel Nora et publication d'une révision D4. Ne pas inventer de node IDs pour les écrans non créés.
 
 Avant code, obtenir **contrat visuel Morris, node IDs natifs, date, snapshot et matrice PF/UX/états** ; contrôler focus, clavier, zoom, reflow, responsive, droit/refus/erreur. Un bouton de configuration ne doit pas autoriser un effet, et aucune publication/merge ne doit être simulée visuellement comme réussi.
 
@@ -223,7 +223,7 @@ Avant code, obtenir **contrat visuel Morris, node IDs natifs, date, snapshot et 
 
 ## 8. Transposition candidate du runtime ML1–ML3 — Parcours Pilote–Nora intégré (2026-11-07)
 
-**Autorité :** [A1/A2/A3 validés en périmètre par Morris](../governance/decisions/2026-11-07-convergence-ux-arbitrages.md). La [qualification R5](../construction/convergence-ux-parcours-pilote-nora/qualification.md) fournit `CU-01..16` et le [contrat d'acceptation candidat](../construction/convergence-ux-parcours-pilote-nora/contrat-acceptation.md) fournit `UXC-01..14` ; aucun statut `VALIDATED SPEC` **complet** n'en découle.
+**Autorité :** [A1/A2/A3 validés en périmètre par Morris](../governance/decisions/2026-11-07-convergence-ux-arbitrages.md). La [qualification R5](../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/qualification.md) fournit `CU-01..16` et le [contrat d'acceptation candidat](../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/contrat-acceptation.md) fournit `UXC-01..14` ; aucun statut `VALIDATED SPEC` **complet** n'en découle.
 
 | Famille de composants par responsabilité | Surfaces existantes sur `main` | Références Figma R3 |
 | --- | --- | --- |
@@ -242,7 +242,7 @@ Avant code, obtenir **contrat visuel Morris, node IDs natifs, date, snapshot et 
 
 ## 9. Convergence ML1–ML3 — fidélité Figma mesurée et reproductible (2026-11-07)
 
-**Source complémentaire candidate :** [protocole de fidélité Figma → runtime](protocole-fidelite-figma-runtime.md), [relevé L1 partiel de 11 frames](releves-geometriques-convergence-l1.json), [contrat d'acceptation v0.3](../construction/convergence-ux-parcours-pilote-nora/contrat-acceptation.md). Ces références complètent les §§4.1–4.4 et **ne remplacent pas** l'index historique des 223 frames ni les décisions R3 antérieures.
+**Source complémentaire candidate :** [protocole de fidélité Figma → runtime](protocole-fidelite-figma-runtime.md), [relevé L1 partiel de 11 frames](releves-geometriques-convergence-l1.json), [contrat d'acceptation v0.3](../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/contrat-acceptation.md). Ces références complètent les §§4.1–4.4 et **ne remplacent pas** l'index historique des 223 frames ni les décisions R3 antérieures.
 
 **Obligations préparées pour le futur contrat Cursor :** identifier frame/variante/état et propriétaire D1–D6 ; produire un pack L0/L1/L2 ciblé avant le code, incluant chaîne de parents, dimensions locales/absolues contrôlées, auto-layout, sizing, padding/gap, tokens, styles de texte, composants et interactions ; figer capture de référence et digest ; comparer en navigateur mêmes fixtures, états, viewport, police, navigateur, DPR, styles calculés et rectangles DOM ; refuser tronquature, chevauchement et commande fictive ; consigner et faire approuver toute dérogation.
 
@@ -255,7 +255,7 @@ Avant code, obtenir **contrat visuel Morris, node IDs natifs, date, snapshot et 
 ## 10. Raccord de fidélité validé — déclinaison pour convergence R5 (2026-11-07)
 **Autorité :** [décision Morris P1/P2/P3/F1/F2](../governance/decisions/2026-11-07-convergence-ux-parcours-fondations-fidelite.md). Les exigences historiques §4.1–4.4 restent applicables ; les anciens seuils « non validés » sont **supplantés pour la géométrie stable** par **F2 validé** (objectif 0 CSS px, maximum 2 CSS px, à viewport/état/fixture équivalents). Le seuil d'image **reste à calibrer**.
 **F1 validé :** même propriétaire de navigation avec trois variantes de composition relevées nativement — `personnel` (246 px), `projet` (246 px), `conversation` (240 px). Le descendant L2 des composants réellement construits, leurs paddings, tokens et interactions doivent provenir de [Figma](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=94-49), jamais d'un screenshot seul. Aucun changement des frames Figma n'est requis par cette décision.
-**Sources versionnées :** [dossier de sécurisation](../construction/convergence-ux-parcours-pilote-nora/securisation-parcours-fidelite.md), [L2 partiel 8 frames/55 nœuds](releves-geometriques-convergence-l2-partiel.json), [protocole](protocole-fidelite-figma-runtime.md), [contrat d'acceptation v0.4](../construction/convergence-ux-parcours-pilote-nora/contrat-acceptation.md). **G2 (source figée/pack complet) reste ouvert** ; aucun `BEHAVIOR PROVEN` ni GO code.
+**Sources versionnées :** [dossier de sécurisation](../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/securisation-parcours-fidelite.md), [L2 partiel 8 frames/55 nœuds](releves-geometriques-convergence-l2-partiel.json), [protocole](protocole-fidelite-figma-runtime.md), [contrat d'acceptation v0.4](../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/contrat-acceptation.md). **G2 (source figée/pack complet) reste ouvert** ; aucun `BEHAVIOR PROVEN` ni GO code.
 
 ## 11. Extension F1 — Navigation d'Inspection 244 px (2026-11-07)
 
@@ -263,4 +263,4 @@ Avant code, obtenir **contrat visuel Morris, node IDs natifs, date, snapshot et 
 
 **Instances Figma :** 04 Document Nora `94:370`/nav `94:372`, 18 Révision `97:359`/nav `97:361`, 19 Rapport/preuves `100:39`/nav `100:41`. Rails 244×970 à auto-layout vertical, padding 23/19/22/19, gap 11. **La frame 19 est référence visuelle uniquement** dans ce macro-résultat R5, pas une capacité D8 à construire. Écrans 89 et 92 conservent le rail projet 246 px.
 
-**Exigence Cursor future :** déduire les variantes de la source Figma native ; interdire `width:246` appliqué à toutes les surfaces ; préserver l'unicité des composants et les contrôles F2. [Protocole fidèle](protocole-fidelite-figma-runtime.md), [dossier G2/G3 candidat](../construction/convergence-ux-parcours-pilote-nora/preparation-technique-g2-g3.md). G2 reste `PARTIAL`, aucun snapshot immutable ni navigateur prouvé.
+**Exigence Cursor future :** déduire les variantes de la source Figma native ; interdire `width:246` appliqué à toutes les surfaces ; préserver l'unicité des composants et les contrôles F2. [Protocole fidèle](protocole-fidelite-figma-runtime.md), [dossier G2/G3 candidat](../construction/historique-livraisons/convergence-ux-parcours-pilote-nora/preparation-technique-g2-g3.md). G2 reste `PARTIAL`, aucun snapshot immutable ni navigateur prouvé.

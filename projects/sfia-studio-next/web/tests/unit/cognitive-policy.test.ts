@@ -18,24 +18,43 @@ describe("cognitive policy — TEST vs OPERATIONAL separation", () => {
     else process.env.STUDIO_LANE = prevLane;
   });
 
-  it("SEM: length may raise ceilings; short messages keep tools (Lot D5)", () => {
-    const s = buildCognitivePolicy("C'est quoi un sas ?", "TEST_BOUNDARY");
-    expect(s.profile).toBe("analyse");
-    expect(s.effortRequested).toBe("medium");
-    expect(s.toolAllowlist.length).toBeGreaterThan(0);
-    expect(s.budgets.maxD4ToolCalls).toBeGreaterThan(0);
+  it("C14/C23: length must NOT route profile; tools stay available (Lot D5)", () => {
+    const prevPolicy = process.env.SFIA_COG_PROVISIONAL_POLICY;
+    process.env.STUDIO_LANE = "DEV";
+    process.env.SFIA_COG_PROVISIONAL_POLICY = "v0.2";
+    try {
+      const s = buildCognitivePolicy("C'est quoi un sas ?", "TEST_BOUNDARY");
+      expect(s.profile).toBe("analyse");
+      expect(s.effortRequested).toBe("medium");
+      expect(s.modelRequested).toBe("gpt-6.1-terra");
+      expect(s.toolAllowlist.length).toBeGreaterThan(0);
+      expect(s.budgets.maxD4ToolCalls).toBeGreaterThan(0);
 
-    const mid =
-      "Voici un énoncé volontairement plus long afin d'exercer le budget analyse sans aucun verbe métier déclencheur, uniquement par longueur de texte utilisateur. ";
-    const a = buildCognitivePolicy(mid, "TEST_BOUNDARY");
-    expect(a.profile).toBe("analyse");
-    expect(a.effortRequested).toBe("medium");
-    expect(a.toolAllowlist.length).toBeGreaterThan(0);
+      const mid =
+        "Voici un énoncé volontairement plus long afin d'exercer le budget analyse sans aucun verbe métier déclencheur, uniquement par longueur de texte utilisateur. ";
+      const a = buildCognitivePolicy(mid, "TEST_BOUNDARY");
+      expect(a.profile).toBe("analyse");
+      expect(a.effortRequested).toBe("medium");
+      expect(a.toolAllowlist.length).toBeGreaterThan(0);
 
-    const long = "x".repeat(601);
-    const i = buildCognitivePolicy(long, "TEST_BOUNDARY");
-    expect(i.profile).toBe("investigation");
-    expect(i.effortRequested).toBe("high");
+      // C14 Morris: message length ≠ investigation/high. Semantic hints do.
+      const long = "x".repeat(601);
+      const i = buildCognitivePolicy(long, "TEST_BOUNDARY");
+      expect(i.profile).toBe("analyse");
+      expect(i.effortRequested).toBe("medium");
+
+      const hinted = buildCognitivePolicy(long, "TEST_BOUNDARY", {
+        profileHint: "investigation",
+      });
+      expect(hinted.profile).toBe("investigation");
+      // Provisional v0.2: Terra high is candidate-only → same-model downgrade to medium.
+      expect(hinted.modelRequested).toBe("gpt-6.1-terra");
+      expect(hinted.effortRequested).toBe("medium");
+      expect(hinted.reasonCodes).toContain("RESOURCE_FALLBACK_EFFORT_DOWNGRADE");
+    } finally {
+      if (prevPolicy === undefined) delete process.env.SFIA_COG_PROVISIONAL_POLICY;
+      else process.env.SFIA_COG_PROVISIONAL_POLICY = prevPolicy;
+    }
   });
 
   it("TEST_BOUNDARY budgets stay artificial and distinct from OPERATIONAL_PROVISIONAL", () => {
@@ -55,7 +74,7 @@ describe("cognitive policy — TEST vs OPERATIONAL separation", () => {
     expect(o.budgets.maxD4CharsReturned).toBeGreaterThan(32_000);
   });
 
-  it("FIX-BUD-01: absent type defaults TEST_BOUNDARY in DEV; fails closed in protected lane", () => {
+  it("FIX-BUD-01: absent type defaults TEST_BOUNDARY in DEV; fails closed without env on RECETTE", () => {
     process.env.STUDIO_LANE = "DEV";
     delete process.env.SFIA_COG_PROFILE_TYPE;
     expect(resolveProfileType()).toBe("TEST_BOUNDARY");
@@ -67,12 +86,29 @@ describe("cognitive policy — TEST vs OPERATIONAL separation", () => {
     process.env.SFIA_COG_PROFILE_TYPE = "OPERATIONAL_PROVISIONAL";
     expect(resolveProfileType()).toBe("OPERATIONAL_PROVISIONAL");
 
+    // Morris GO 2026-11-24: explicit OPERATIONAL_PROVISIONAL allowed on RECETTE
     process.env.STUDIO_LANE = "RECETTE";
-    expect(() => resolveProfileType()).toThrow(StudioError);
+    process.env.SFIA_COG_PROFILE_TYPE = "OPERATIONAL_PROVISIONAL";
+    expect(resolveProfileType()).toBe("OPERATIONAL_PROVISIONAL");
+
+    process.env.STUDIO_LANE = "STABLE";
+    expect(() => resolveProfileType()).toThrow(/interdit hors STUDIO_LANE=DEV\|RECETTE/);
+
+    process.env.STUDIO_LANE = "PROD";
+    expect(() => resolveProfileType()).toThrow(/interdit hors STUDIO_LANE=DEV\|RECETTE/);
 
     process.env.STUDIO_LANE = "DEV";
     process.env.SFIA_COG_PROFILE_TYPE = "OPERATIONAL_VALIDATED";
     expect(() => resolveProfileType()).toThrow(StudioError);
+  });
+
+  it("override OPERATIONAL_PROVISIONAL allowed on RECETTE, refused on STABLE", () => {
+    process.env.STUDIO_LANE = "RECETTE";
+    expect(resolveProfileType("OPERATIONAL_PROVISIONAL")).toBe("OPERATIONAL_PROVISIONAL");
+    process.env.STUDIO_LANE = "STABLE";
+    expect(() => resolveProfileType("OPERATIONAL_PROVISIONAL")).toThrow(
+      /interdit hors DEV\/RECETTE/,
+    );
   });
 
   it("toolAllowlist includes conversation history read tools", () => {
@@ -88,11 +124,22 @@ describe("cognitive policy — TEST vs OPERATIONAL separation", () => {
 
   it("maxTurns follows policy budget without silent hard cap of 12", () => {
     const prevLane = process.env.STUDIO_LANE;
-    process.env.STUDIO_LANE = "DEV";
+    const prevPolicy = process.env.SFIA_COG_PROVISIONAL_POLICY;
     try {
-      const p = buildCognitivePolicy("x".repeat(601), "OPERATIONAL_PROVISIONAL");
+      process.env.STUDIO_LANE = "DEV";
+      process.env.SFIA_COG_PROVISIONAL_POLICY = "v0.2";
+      // TEST_BOUNDARY investigation budget is 12 — maxTurns must match, not silently lower.
+      // Terra high is candidate-only under provisional v0.2 → same-model downgrade to Terra medium.
+      const p = buildCognitivePolicy("x".repeat(601), "TEST_BOUNDARY", {
+        profileHint: "investigation",
+        effortHint: "high",
+      });
+      expect(p.profile).toBe("investigation");
+      expect(p.modelRequested).toBe("gpt-6.1-terra");
+      expect(p.effortRequested).toBe("medium");
+      expect(p.reasonCodes).toContain("RESOURCE_FALLBACK_EFFORT_DOWNGRADE");
       expect(maxTurnsForPolicy(p)).toBe(p.budgets.maxProviderCalls);
-      expect(maxTurnsForPolicy(p)).toBeGreaterThan(12);
+      expect(maxTurnsForPolicy(p)).toBe(12);
       // Lot D5: short messages keep analyse tools — never tool-less maxTurns=1.
       const s = buildCognitivePolicy("Merci", "TEST_BOUNDARY");
       expect(s.profile).toBe("analyse");
@@ -101,6 +148,8 @@ describe("cognitive policy — TEST vs OPERATIONAL separation", () => {
     } finally {
       if (prevLane === undefined) delete process.env.STUDIO_LANE;
       else process.env.STUDIO_LANE = prevLane;
+      if (prevPolicy === undefined) delete process.env.SFIA_COG_PROVISIONAL_POLICY;
+      else process.env.SFIA_COG_PROVISIONAL_POLICY = prevPolicy;
     }
   });
 });

@@ -9,23 +9,47 @@ import {
   documents,
   effectAttempts,
   humanDecisions,
+  technicalContracts,
   knowledgeAcquis,
   knowledgeOpenPoints,
   messages,
 } from "@/db/schema";
 // db still used by getConversationId / listMessages
 import { newId } from "@/lib/ids";
-import { generateNoraReply } from "./nora-adapter";
+import { runNoraCognitiveTurn } from "./run-nora-cognitive-turn";
+import { parseStructuredDossierComposerAttachment } from "./dossier-composer-attachment";
+import {
+  authorizedReaderLines,
+  capitalizeResolvedRealization,
+  continuityContextSnippets,
+  continuityConductorObservation,
+  continuityMutationHook,
+  realizationSelectionBinding,
+  resolveRealizationContinuityContext,
+  type RealizationContinuityContext,
+} from "./realization-continuity-context";
 import {
   applyPreparationProjection,
   getPreparationContext,
   openOrCreatePreparation,
 } from "@/domains/preparation/service";
+import { applyFirstPreparationTitle } from "@/domains/preparation/space-naming";
 import {
   maybeCapitalizeFromExchange,
   reconstituteConfirmedD4Effects,
   selectRelevantKnowledgeContext,
 } from "@/domains/knowledge/service";
+import {
+  dependentSelectionRestricted,
+  attemptIdsIntroducedByStoredTurn,
+  maskDependentTurn,
+  mergeMobilizedAttemptIds,
+  redactRestrictedText,
+  scrubRestrictedValue,
+  WITHHELD_DERIVED_RESPONSE,
+  withheldAssistantMessageIds,
+  withheldDerivedStatements,
+} from "@/domains/knowledge/derived-consultation";
 import { getDocumentRevision, listDocuments } from "@/domains/document/service";
 import {
   admitDocumentCommand,
@@ -39,6 +63,7 @@ import {
 } from "@/domains/conversation/document-command";
 import {
   DOC_CONSERVE_PROPOSAL,
+  buildConserveOnlyQualification,
   isConserveProposalTransmit,
   isHistoricalSourceChoiceTransmit,
   loadHistoricalSourceAuthorization,
@@ -51,6 +76,7 @@ import {
   type HistoricalSourceAuthorization,
   type PendingDocumentCandidate,
 } from "@/domains/conversation/document-candidate";
+import { buildCognitivePolicy } from "@/domains/conversation/cognitive-policy";
 import {
   bindTurnGenerationId,
   commitTurnTerminal,
@@ -75,12 +101,30 @@ import { assertPilotTurnNotBlockedByQualification } from "@/domains/pilotage/ini
 import {
   composePilotageEffectRestitution,
   isTechnicalMissionAssistantContent,
+  pilotageEffectActivityFacts,
   projectMetierMissionMessage,
 } from "@/domains/conversation/pilotage-effect-restitution";
 import {
+  composeKnowledgeEffectRestitution,
+  knowledgeEffectActivityFacts,
+} from "@/domains/conversation/knowledge-effect-restitution";
+import {
+  ambiguousPilotageEffectRecord,
+  crossCapOutcomeFromCapitalisations,
+  dependencyBlockedPilotageEffectRecord,
+  dependencyPreconditionBlockReason,
+  intentIdsFromPilotageBindings,
+  ownershipLostPilotageEffectRecord,
+  pickPrimaryPilotageEffect,
+  pilotageEffectFromAuthority,
+  unknownPilotageEffectRecord,
+  knowledgeEffectFromCapitalisation,
+  knowledgeEffectNotExecuted,
+  type TurnPilotageEffect,
+  type TurnKnowledgeEffect,
+} from "@/domains/conversation/pilotage-effect-aggregate";
+import {
   appendDocumentEffectAck,
-  applyTargetedSectionRevision,
-  assertSectionScope,
   extractContractualDocumentProposal,
   resolveHistoricalConfirmation,
   resolveReviseTarget,
@@ -90,16 +134,26 @@ import {
 } from "./document-act";
 import {
   deriveThreadTurnKind,
+  documentaryMaterializeIntents,
   effectIntents,
   extractKnowledgeProposals,
   summarizeKnowledgeProposals,
   extractKnowledgeSelectionHints,
-  extractPilotageBinding,
+  listPilotageEffectBindings,
   projectStudioEffects,
   unavailableQualification,
   type NoraTurnQualification,
 } from "./semantic-qualification";
 import { loadLatestMissionsByIntentKey } from "./intent-conduction";
+import {
+  integratedEffectFamily,
+  listIntegratedEffectIntents,
+  orderIntegratedEffectIntents,
+  partitionWaveByFamily,
+  planIntegratedEffectWave,
+  rewriteKnowledgeProposalLocalRefs,
+  unresolvedLocalSubjectRefBlockReason,
+} from "./qualified-effect-conduction";
 import {
   buildTurnCorrelationKeys,
   evaluateS05SiblingPolicy,
@@ -160,6 +214,8 @@ import {
 } from "./intent-conduction";
 import { draftProjectionFromQualification } from "@/domains/preparation/projection";
 import {
+  applyPersistedContractProvenance,
+  attachProducedContractReferences,
   buildTurnProjection,
   extractTurnProjectionFromResultJson,
   type TurnProjection,
@@ -450,14 +506,15 @@ export async function listMessages(pilotId: string, preparationId: string) {
     .where(eq(messages.conversationId, ctx.conversation.id))
     .orderBy(asc(messages.ordinal));
   // E07 — project technical mission dumps as métier text (no DB rewrite).
+  const hidden = await withheldDerivedStatements(pilotId, preparationId);
+  const masked = await withheldAssistantMessageIds(pilotId, ctx.conversation.id);
   return rows.map((m) => {
-    if (
-      m.role === "assistant" &&
-      isTechnicalMissionAssistantContent(m.content, m.generationId)
-    ) {
-      return { ...m, content: projectMetierMissionMessage(m.content) };
-    }
-    return m;
+    if (masked.has(m.id)) return { ...m, content: WITHHELD_DERIVED_RESPONSE };
+    const projected =
+      m.role === "assistant" && isTechnicalMissionAssistantContent(m.content, m.generationId)
+        ? projectMetierMissionMessage(m.content)
+        : m.content;
+    return { ...m, content: redactRestrictedText(projected, hidden) };
   });
 }
 
@@ -472,24 +529,30 @@ export async function lookupDurableTurnByClientKey(
   clientTurnKey: string,
 ): Promise<{
   found: boolean;
+  turnCommandId: string | null;
   status: string | null;
   generationId: string | null;
   operationId: string | null;
   userMessageId: string | null;
   assistantMessageId: string | null;
   pilotageEffect: TurnResult["pilotageEffect"];
+  pilotageEffects?: TurnPilotageEffect[];
+  knowledgeEffects?: TurnKnowledgeEffect[];
   idempotentReplay: true;
   noraMode: "durable-lookup";
 }> {
   const key = clientTurnKey.trim();
   const empty = {
     found: false as const,
+    turnCommandId: null,
     status: null,
     generationId: null,
     operationId: null,
     userMessageId: null,
     assistantMessageId: null,
     pilotageEffect: null,
+    pilotageEffects: undefined as TurnPilotageEffect[] | undefined,
+    knowledgeEffects: undefined as TurnKnowledgeEffect[] | undefined,
     idempotentReplay: true as const,
     noraMode: "durable-lookup" as const,
   };
@@ -501,6 +564,7 @@ export async function lookupDurableTurnByClientKey(
   const row = (
     await db
       .select({
+        id: conversationTurnCommands.id,
         status: conversationTurnCommands.status,
         generationId: conversationTurnCommands.generationId,
         operationId: conversationTurnCommands.operationId,
@@ -522,11 +586,17 @@ export async function lookupDurableTurnByClientKey(
   if (!row) return empty;
 
   let fromJson: TurnResult["pilotageEffect"] = null;
+  let fromJsonEffects: TurnResult["pilotageEffects"] = undefined;
+  let fromJsonKnowledgeEffects: TurnResult["knowledgeEffects"] = undefined;
   let humanDecisionCreated = false;
   if (row.resultJson) {
     try {
       const parsed = JSON.parse(row.resultJson) as TurnResult;
       fromJson = parsed.pilotageEffect ?? null;
+      fromJsonEffects = parsed.pilotageEffects;
+      fromJsonKnowledgeEffects = Array.isArray(parsed.knowledgeEffects)
+        ? parsed.knowledgeEffects
+        : undefined;
       humanDecisionCreated = Boolean(parsed.humanDecisionCreated);
     } catch {
       /* ignore corrupt payload — status row still authoritative for D3 */
@@ -539,20 +609,44 @@ export async function lookupDurableTurnByClientKey(
     clientTurnKey: row.clientTurnKey,
     userMessageId: row.userMessageId,
     fromJson,
+    fromJsonEffects,
     humanDecisionCreated,
+    resultJson: row.resultJson,
+    semanticIntentIds: extractDurablePilotageIntentIds({
+      fromJsonEffects,
+      resultJson: row.resultJson,
+    }),
   });
 
-  return {
-    found: true,
-    status: row.status,
+  const knowledgeEffects = await recoverKnowledgeEffectsForReadPath({
+    pilotId,
+    preparationId,
     generationId: row.generationId,
-    operationId: row.operationId,
     userMessageId: row.userMessageId,
-    assistantMessageId: row.assistantMessageId,
-    pilotageEffect: resolved.pilotageEffect,
-    idempotentReplay: true,
-    noraMode: "durable-lookup",
-  };
+    resultJson: row.resultJson,
+    fromJsonEffects: fromJsonKnowledgeEffects,
+  });
+
+  const hidden = await withheldDerivedStatements(pilotId, preparationId);
+  const restricted = await dependentSelectionRestricted(pilotId, row.resultJson);
+  const projected = scrubRestrictedValue(
+    {
+      found: true,
+      turnCommandId: row.id,
+      status: row.status,
+      generationId: row.generationId,
+      operationId: row.operationId,
+      userMessageId: row.userMessageId,
+      assistantMessageId: row.assistantMessageId,
+      pilotageEffect: resolved.pilotageEffect,
+      pilotageEffects: resolved.pilotageEffects,
+      knowledgeEffects,
+      idempotentReplay: true as const,
+      noraMode: "durable-lookup" as const,
+    },
+    hidden,
+  );
+  return restricted ? maskDependentTurn(projected) : projected;
 }
 
 /**
@@ -583,13 +677,19 @@ export async function listTurnProjections(pilotId: string, preparationId: string
     if (!proj) continue;
     // E07 — surface durable Studio effect alongside turnProjection (sibling in resultJson).
     let pilotageEffect: TurnResult["pilotageEffect"] = null;
+    let knowledgeEffects: TurnResult["knowledgeEffects"] = undefined;
     try {
       const parsed = JSON.parse(row.resultJson) as {
         pilotageEffect?: TurnResult["pilotageEffect"];
+        knowledgeEffects?: TurnResult["knowledgeEffects"];
       };
       pilotageEffect = parsed.pilotageEffect ?? null;
+      knowledgeEffects = Array.isArray(parsed.knowledgeEffects)
+        ? parsed.knowledgeEffects
+        : undefined;
     } catch {
       pilotageEffect = null;
+      knowledgeEffects = undefined;
     }
     out.push({
       ...proj,
@@ -598,9 +698,25 @@ export async function listTurnProjections(pilotId: string, preparationId: string
       finalized: proj.finalized || row.status === "COMPLETE",
       status: proj.status || row.status,
       pilotageEffect,
+      ...(knowledgeEffects ? { knowledgeEffects } : {}),
     });
   }
-  return out;
+  if (!ctx.project) return out;
+  const produced = await db
+    .select({
+      id: technicalContracts.id,
+      version: technicalContracts.version,
+      title: technicalContracts.title,
+      sourceTurnCommandId: technicalContracts.sourceTurnCommandId,
+    })
+    .from(technicalContracts)
+    .where(
+      and(
+        eq(technicalContracts.projectId, ctx.project.id),
+        eq(technicalContracts.pilotId, pilotId),
+      ),
+    );
+  return attachProducedContractReferences(out, produced);
 }
 
 /** Qualification decision before extract/D4 — metadata only, never blocks D4. */
@@ -745,22 +861,34 @@ export type TurnResult = {
    */
   humanDecisionCreated: boolean;
   /** Honest D5/D6 bridge outcome for this USER turn (absent when no project / no act). */
-  pilotageEffect?: {
-    attempted: boolean;
-    intentClarity: "CLEAR" | "AMBIGUOUS" | "NONE";
-    intentReason?: string;
-    operation?: string;
-    status?: string | null;
-    reasonCode?: string | null;
-    reason?: string | null;
-    commandId?: string | null;
-    decisionId?: string | null;
-    clarification?: string;
-    source: ConversationalAuthorityOutcome["source"];
-    clientCommandKey?: string;
-    effects?: Array<{ effectKind: string; targetRef: string }>;
-  } | null;
+  pilotageEffect?: TurnPilotageEffect | null;
+  /** MP-09 — every admissible binding outcome on the turn (primary kept in pilotageEffect). */
+  pilotageEffects?: TurnPilotageEffect[];
+  /**
+   * Option B — every integrated d4.record_knowledge intent outcome on the turn,
+   * including NOT_EXECUTED / SKIPPED (never a fabricated knowledge mutation).
+   */
+  knowledgeEffects?: TurnKnowledgeEffect[];
   reconciled?: boolean;
+  /** Durable turn id — available for mid-turn activity polling (C01/C07). */
+  turnCommandId?: string | null;
+  /** CA-01 — DRAFT contract prepared this turn (never READY / never D6). */
+  preparedContract?: {
+    contractId: string;
+    contractKey: string;
+    version: number;
+    fingerprint: string;
+    status: string;
+  } | null;
+  /** C17 — cognitive work filiation for continuity / READY. */
+  cognitiveWork?: {
+    workId: string;
+    revision: number;
+    segmentsRun: number;
+    resumed: boolean;
+    suspended: boolean;
+    suspendReason: string | null;
+  } | null;
   /** Refs-only mission projection — never owner truth for D4/D6/D7. */
   missionProjection?: MissionProjection | null;
   /** S05 — server-derived turn kind from Nora qualification (not client lexical). */
@@ -782,30 +910,343 @@ export type TurnResult = {
    * Additive in result_json; never an authority grant.
    */
   turnProjection?: TurnProjection | null;
+  /** Exact dossier selection of this turn. Replay must not replace it with a later snapshot. */
+  realizationSelection?: string | null;
+  /**
+   * Realizations whose content was actually introduced into this turn.
+   * Absence of an attachment does not make the turn independent.
+   */
+  mobilizedAttemptIds?: string[];
 };
 
-function pilotageEffectFromAuthority(
-  authority: ConversationalAuthorityOutcome | null,
-): TurnResult["pilotageEffect"] {
-  if (!authority) return null;
-  return {
-    attempted: authority.attempted,
-    intentClarity: authority.intentClarity,
-    intentReason: authority.intentReason,
-    operation: authority.operation,
-    status: authority.command?.status ?? null,
-    reasonCode: authority.command?.reasonCode ?? null,
-    reason: authority.command?.reason ?? authority.intentReason ?? null,
-    commandId: authority.command?.commandId ?? null,
-    decisionId: authority.decisionId,
-    clarification: authority.clarification,
-    source: authority.source,
-    clientCommandKey: authority.clientCommandKey,
-    effects: authority.command?.effects?.map((e) => ({
-      effectKind: e.effectKind,
-      targetRef: e.targetRef,
+/**
+ * E2-FINAL-02 / E2-INT — durable pilotage intent ids.
+ * Union effect projections with qualification stash so a partial JSON list
+ * cannot hide remaining durable intents.
+ */
+export function extractDurablePilotageIntentIds(input: {
+  fromJsonEffects?: TurnResult["pilotageEffects"] | null;
+  resultJson?: string | null;
+  semanticIntentIds?: string[] | null;
+}): string[] {
+  const ids = new Set<string>();
+  for (const s of input.semanticIntentIds ?? []) {
+    const t = s.trim();
+    if (t) ids.add(t);
+  }
+  for (const e of input.fromJsonEffects ?? []) {
+    const t = e.semanticIntentId?.trim() || "";
+    if (t) ids.add(t);
+  }
+  const raw = input.resultJson?.trim();
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as {
+        pilotageEffects?: TurnPilotageEffect[];
+        semanticQualification?: NoraTurnQualification;
+      };
+      for (const e of parsed.pilotageEffects ?? []) {
+        const t = e.semanticIntentId?.trim() || "";
+        if (t) ids.add(t);
+      }
+      for (const i of parsed.semanticQualification?.intents ?? []) {
+        if (
+          i.mode === "REQUEST_EFFECT" &&
+          (i.capabilityId === "d5.pilotage_command" ||
+            i.capabilityId === "d6.human_decision")
+        ) {
+          const t = i.id.trim();
+          if (t) ids.add(t);
+        }
+      }
+    } catch {
+      /* ignore malformed stash */
+    }
+  }
+  return [...ids];
+}
+
+type KnowledgeCapRow = {
+  intentId?: string;
+  status: string;
+  kind?: string;
+  id?: string;
+  reason?: string;
+};
+
+/**
+ * E5 — durable knowledge intent ids from effect projections ∪ qualification stash.
+ * Never invents effects; only surfaces known d4.record_knowledge intents for recovery.
+ */
+export function extractDurableKnowledgeIntentIds(input: {
+  fromJsonEffects?: TurnKnowledgeEffect[] | null;
+  resultJson?: string | null;
+}): string[] {
+  const ids = new Set<string>();
+  for (const e of input.fromJsonEffects ?? []) {
+    const t = e.semanticIntentId?.trim() || "";
+    if (t) ids.add(t);
+  }
+  const raw = input.resultJson?.trim();
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as {
+        knowledgeEffects?: TurnKnowledgeEffect[];
+        semanticQualification?: NoraTurnQualification;
+        capitalisationAttempted?: KnowledgeCapRow[];
+      };
+      for (const e of parsed.knowledgeEffects ?? []) {
+        const t = e.semanticIntentId?.trim() || "";
+        if (t) ids.add(t);
+      }
+      for (const row of parsed.capitalisationAttempted ?? []) {
+        const t = row.intentId?.trim() || "";
+        if (t) ids.add(t);
+      }
+      for (const i of parsed.semanticQualification?.intents ?? []) {
+        if (
+          i.mode === "REQUEST_EFFECT" &&
+          i.capabilityId === "d4.record_knowledge"
+        ) {
+          const t = i.id.trim();
+          if (t) ids.add(t);
+        }
+      }
+    } catch {
+      /* ignore malformed stash */
+    }
+  }
+  return [...ids];
+}
+
+/**
+ * E5 read-path recovery — promote/reconcile knowledgeEffects from durable info.
+ * Lookup/replay never mutate; UNKNOWN when intent known but outcome indeterminate.
+ */
+export async function recoverKnowledgeEffectsForReadPath(input: {
+  pilotId: string;
+  preparationId: string;
+  generationId?: string | null;
+  userMessageId?: string | null;
+  resultJson?: string | null;
+  fromJsonEffects?: TurnKnowledgeEffect[] | null;
+}): Promise<TurnKnowledgeEffect[] | undefined> {
+  let fromJson = input.fromJsonEffects;
+  let capRows: KnowledgeCapRow[] = [];
+  if (input.resultJson?.trim()) {
+    try {
+      const parsed = JSON.parse(input.resultJson) as {
+        knowledgeEffects?: TurnKnowledgeEffect[];
+        capitalisationAttempted?: KnowledgeCapRow[];
+      };
+      if (fromJson === undefined && Array.isArray(parsed.knowledgeEffects)) {
+        fromJson = parsed.knowledgeEffects;
+      }
+      if (Array.isArray(parsed.capitalisationAttempted)) {
+        capRows = parsed.capitalisationAttempted;
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+  const intentIds = extractDurableKnowledgeIntentIds({
+    fromJsonEffects: fromJson,
+    resultJson: input.resultJson,
+  });
+  const reconstituted = await reconstituteConfirmedD4Effects(
+    input.pilotId,
+    input.preparationId,
+    {
+      generationId: input.generationId,
+      userMessageId: input.userMessageId,
+    },
+  );
+  const seeded: TurnKnowledgeEffect[] = [...(fromJson ?? [])];
+  const capIntentIds = new Set(
+    capRows.map((r) => (r.intentId || "").trim()).filter(Boolean),
+  );
+  for (const intentId of intentIds) {
+    if (seeded.some((e) => e.semanticIntentId === intentId)) continue;
+    // Intent in semantic stash alone ≠ proprietary call attempted.
+    // Only capitalisationAttempted (or later reconstitution) proves an attempt path.
+    const attempted = capIntentIds.has(intentId);
+    seeded.push(
+      knowledgeEffectFromCapitalisation({
+        intentId,
+        status: "UNKNOWN",
+        attempted,
+        reason: attempted
+          ? "Issue D4 à confirmer — capitalisation durable connue, résultat projection absent ou partiel."
+          : "Intention D4 durable connue sans preuve d'appel propriétaire — résultat indéterminé.",
+        reasonCode: "RECOVERY_INDETERMINATE",
+      }),
+    );
+  }
+  if (seeded.length === 0 && reconstituted.capitalisation.length === 0) {
+    return fromJson ?? undefined;
+  }
+  const reconciled = reconcileKnowledgeEffectsFromDurableInfo({
+    effects: seeded,
+    capitalisationRows: capRows.length
+      ? capRows
+      : seeded
+          .filter((e) => e.semanticIntentId && e.ownerRef)
+          .map((e) => ({
+            intentId: e.semanticIntentId,
+            status: e.status,
+            kind: e.proposalKind ?? undefined,
+            id: e.ownerRef ?? undefined,
+            reason: e.reason ?? undefined,
+          })),
+    reconstituted: reconstituted.capitalisation.map((c) => ({
+      id: c.id,
+      kind: c.kind,
+      status: c.status,
     })),
+  });
+  if (reconciled.length > 0) return reconciled;
+  return fromJson ?? undefined;
+}
+
+/**
+ * E2 residual fidelity (§21.1) — reconcile knowledgeEffects on UNKNOWN / ownership-loss
+ * paths from durable capitalisation rows + DB reconstitution. Never invents mutations:
+ * upgrades false-negative SKIPPED/NOT_EXECUTED only when an owner row (or DB-confirmed
+ * ownerRef) already exists; lookup/replay remain read-only callers.
+ */
+export function reconcileKnowledgeEffectsFromDurableInfo(input: {
+  effects: TurnKnowledgeEffect[];
+  capitalisationRows?: KnowledgeCapRow[] | null;
+  reconstituted?: Array<{ id: string; kind?: string; status?: string }> | null;
+}): TurnKnowledgeEffect[] {
+  const byIntent = new Map<string, TurnKnowledgeEffect>();
+  for (const e of input.effects) {
+    const id = e.semanticIntentId?.trim();
+    if (id) byIntent.set(id, { ...e });
+  }
+  const reconstitutedIds = new Set(
+    (input.reconstituted ?? []).map((r) => r.id).filter(Boolean),
+  );
+
+  const capRows = input.capitalisationRows ?? [];
+  const intentIds = new Set<string>();
+  for (const row of capRows) {
+    const id = row.intentId?.trim();
+    if (id) intentIds.add(id);
+  }
+
+  const isOkStatus = (s: string) => {
+    const u = (s ?? "").toUpperCase();
+    return u === "AVAILABLE" || u === "OK" || u === "SUCCESS" || u === "APPLIED";
   };
+
+  for (const intentId of intentIds) {
+    const related = capRows.filter((c) => c.intentId === intentId);
+    if (related.length === 0) continue;
+
+    const outcome = crossCapOutcomeFromCapitalisations({
+      intentId,
+      capitalisations: related,
+      hadProposal: true,
+      ownershipLost: false,
+    });
+    const primary = related.find(
+      (c) =>
+        (c.kind === "subject" ||
+          c.kind === "acquis" ||
+          c.kind === "open_point" ||
+          !c.kind) &&
+        isOkStatus(c.status) &&
+        typeof c.id === "string" &&
+        c.id.length > 0,
+    );
+    const ownerRef =
+      primary && typeof primary.id === "string"
+        ? primary.id
+        : related.find((c) => typeof c.id === "string" && c.id.length > 0)?.id ??
+          null;
+
+    const dbConfirms =
+      reconstitutedIds.size === 0 ||
+      (ownerRef != null && reconstitutedIds.has(ownerRef)) ||
+      related.some((r) => r.id != null && reconstitutedIds.has(r.id));
+
+    // Only materialise / upgrade when we have a real owner outcome — never invent APPLIED.
+    const confirmed =
+      (outcome === "APPLIED" || outcome === "PARTIAL") &&
+      ownerRef != null &&
+      dbConfirms;
+    if (!confirmed && outcome !== "FAILED") continue;
+    if (outcome === "FAILED" && !related.some((r) => isOkStatus(r.status))) {
+      // FAILED without any success row: keep existing honest record; do not invent.
+      continue;
+    }
+    if (!confirmed) continue;
+
+    const existing = byIntent.get(intentId);
+    const existingStatus = (existing?.status ?? "").toUpperCase();
+    const alreadyConfirmed =
+      existing?.attempted === true &&
+      (existingStatus === "APPLIED" ||
+        existingStatus === "AVAILABLE" ||
+        existingStatus === "OK" ||
+        existingStatus === "PARTIAL");
+    if (alreadyConfirmed) {
+      if (existing && !existing.ownerRef && ownerRef) {
+        byIntent.set(intentId, { ...existing, ownerRef });
+      }
+      continue;
+    }
+
+    // Upgrade false-negative SKIPPED / NOT_EXECUTED / UNKNOWN when durable owner ref exists.
+    byIntent.set(
+      intentId,
+      knowledgeEffectFromCapitalisation({
+        intentId,
+        status: outcome,
+        proposalKind: existing?.proposalKind ?? null,
+        ownerRef,
+        reason:
+          primary && typeof primary.reason === "string"
+            ? primary.reason || null
+            : (existing?.reason ?? null),
+        reasonCode: existing?.reasonCode ?? null,
+        attempted: true,
+      }),
+    );
+  }
+
+  // OwnerRef already on an effect and present in DB reconstitution → promote attempted.
+  if (reconstitutedIds.size > 0) {
+    for (const [intentId, e] of byIntent) {
+      if (!e.ownerRef || !reconstitutedIds.has(e.ownerRef)) continue;
+      const st = (e.status ?? "").toUpperCase();
+      if (
+        e.attempted &&
+        (st === "APPLIED" || st === "AVAILABLE" || st === "OK" || st === "PARTIAL")
+      ) {
+        continue;
+      }
+      if (
+        !e.attempted ||
+        st === "SKIPPED" ||
+        st === "NOT_EXECUTED" ||
+        st === "UNKNOWN"
+      ) {
+        byIntent.set(intentId, {
+          ...e,
+          attempted: true,
+          status:
+            st === "SKIPPED" || st === "NOT_EXECUTED" || st === "UNKNOWN"
+              ? "APPLIED"
+              : e.status,
+          reasonCode: e.reasonCode === "OWNERSHIP_LOST" ? null : e.reasonCode,
+        });
+      }
+    }
+  }
+
+  return [...byIntent.values()];
 }
 
 async function resolvePilotageEffectForReplay(input: {
@@ -814,16 +1255,116 @@ async function resolvePilotageEffectForReplay(input: {
   clientTurnKey?: string | null;
   userMessageId?: string | null;
   fromJson: TurnResult["pilotageEffect"] | null | undefined;
+  /** E2-REL-02 — full multi-intent list from stored result_json when present. */
+  fromJsonEffects?: TurnResult["pilotageEffects"] | null | undefined;
   humanDecisionCreated: boolean;
-}): Promise<{ pilotageEffect: TurnResult["pilotageEffect"]; humanDecisionCreated: boolean }> {
-  if (input.fromJson?.attempted && input.fromJson.status) {
+  /** Semantic intent ids — preferably from durable qualification, not only result effects. */
+  semanticIntentIds?: string[] | null;
+  /** Raw turn resultJson (may carry semanticQualification stash without pilotageEffects). */
+  resultJson?: string | null;
+}): Promise<{
+  pilotageEffect: TurnResult["pilotageEffect"];
+  pilotageEffects?: TurnPilotageEffect[];
+  humanDecisionCreated: boolean;
+}> {
+  // E2-INT — durable intent set (qualification ∪ projections). A non-empty partial
+  // projection must not short-circuit completeness.
+  const durableIntentIds = extractDurablePilotageIntentIds({
+    fromJsonEffects: input.fromJsonEffects,
+    resultJson: input.resultJson,
+    semanticIntentIds: input.semanticIntentIds,
+  });
+  const projectedByIntent = new Map<string, TurnPilotageEffect>();
+  for (const e of input.fromJsonEffects ?? []) {
+    const id = e.semanticIntentId?.trim();
+    if (id) projectedByIntent.set(id, e);
+  }
+  if (
+    input.fromJson?.attempted &&
+    input.fromJson.status &&
+    input.fromJson.semanticIntentId?.trim()
+  ) {
+    const id = input.fromJson.semanticIntentId.trim();
+    if (!projectedByIntent.has(id)) projectedByIntent.set(id, input.fromJson);
+  }
+
+  const projectionComplete =
+    durableIntentIds.length > 0 &&
+    durableIntentIds.every((id) => projectedByIntent.has(id));
+
+  if (projectionComplete && projectedByIntent.size > 0) {
+    const effects = durableIntentIds.map((id) => projectedByIntent.get(id)!);
+    const primary =
+      effects.find((e) => e.attempted && e.status) ?? effects[0] ?? null;
+    return {
+      pilotageEffect: input.fromJson ?? primary,
+      pilotageEffects: effects,
+      humanDecisionCreated:
+        input.humanDecisionCreated || effects.some((e) => Boolean(e.decisionId)),
+    };
+  }
+
+  // Legacy singular projection with no durable multi-intent set.
+  if (
+    durableIntentIds.length === 0 &&
+    input.fromJson?.attempted &&
+    input.fromJson.status &&
+    projectedByIntent.size <= 1
+  ) {
     return {
       pilotageEffect: input.fromJson,
+      pilotageEffects: input.fromJson ? [input.fromJson] : undefined,
       humanDecisionCreated: input.humanDecisionCreated || Boolean(input.fromJson.decisionId),
     };
   }
+
   if (!input.projectId) {
-    return { pilotageEffect: input.fromJson ?? null, humanDecisionCreated: input.humanDecisionCreated };
+    return {
+      pilotageEffect: input.fromJson ?? null,
+      pilotageEffects:
+        projectedByIntent.size > 0 ? [...projectedByIntent.values()] : undefined,
+      humanDecisionCreated: input.humanDecisionCreated,
+    };
+  }
+
+  // Reconstitute missing durable intents individually (never invent success).
+  const intentIds =
+    durableIntentIds.length > 0
+      ? durableIntentIds
+      : [...projectedByIntent.keys()];
+  if (intentIds.length > 0 && input.clientTurnKey?.trim()) {
+    const effects: TurnPilotageEffect[] = [];
+    let human = input.humanDecisionCreated;
+    for (const semanticIntentId of intentIds) {
+      const projected = projectedByIntent.get(semanticIntentId);
+      if (projected) {
+        effects.push(projected);
+        human = human || Boolean(projected.decisionId);
+        continue;
+      }
+      const reconstituted = await reconstituteConversationalAuthority({
+        pilotId: input.pilotId,
+        projectId: input.projectId,
+        clientTurnKey: input.clientTurnKey,
+        userMessageId: input.userMessageId,
+        semanticIntentId,
+      });
+      if (!reconstituted) {
+        effects.push(unknownPilotageEffectRecord({ intentId: semanticIntentId }));
+        continue;
+      }
+      const effect = pilotageEffectFromAuthority(reconstituted, semanticIntentId);
+      if (effect) effects.push(effect);
+      else effects.push(unknownPilotageEffectRecord({ intentId: semanticIntentId }));
+      human = human || Boolean(reconstituted.humanDecisionCreated);
+    }
+    if (effects.length > 0) {
+      return {
+        pilotageEffect: pickPrimaryPilotageEffect(effects),
+        pilotageEffects: effects,
+        humanDecisionCreated: human,
+      };
+    }
   }
   const reconstituted = await reconstituteConversationalAuthority({
     pilotId: input.pilotId,
@@ -832,11 +1373,15 @@ async function resolvePilotageEffectForReplay(input: {
     userMessageId: input.userMessageId,
   });
   if (!reconstituted) {
-    return { pilotageEffect: input.fromJson ?? null, humanDecisionCreated: input.humanDecisionCreated };
+    return {
+      pilotageEffect: input.fromJson ?? null,
+      humanDecisionCreated: input.humanDecisionCreated,
+    };
   }
   const effect = pilotageEffectFromAuthority(reconstituted);
   return {
     pilotageEffect: effect,
+    pilotageEffects: effect ? [effect] : undefined,
     humanDecisionCreated:
       input.humanDecisionCreated || Boolean(reconstituted.humanDecisionCreated),
   };
@@ -875,6 +1420,20 @@ export async function postUserMessageAndNora(
       pendingCandidateId?: string;
       pendingCandidateContentSha256?: string;
     } | null;
+    /** C17 — continue an explicit cognitive work when the Pilote resumes. */
+    cognitiveWorkId?: string | null;
+    forceNewCognitiveWork?: boolean;
+    /** C3 — selection of a realization. Server re-resolves every identity. */
+    realizationAttachment?: {
+      attemptId?: string | null;
+      observedSnapshotRef?: string | null;
+      observedQualificationId?: string | null;
+    } | null;
+    /**
+     * Test seam for the provider boundary. HTTP routes do not pass it.
+     * The cognitive conductor, persistence and governed effects stay in place.
+     */
+    generateReply?: import("./run-nora-cognitive-turn").NoraCognitiveTurnInput["generateReply"];
   },
 ): Promise<TurnResult> {
   const requestId = opts?.requestId ?? newRequestId();
@@ -922,19 +1481,49 @@ export async function postUserMessageAndNora(
     carriedMission = null;
   }
 
+  let continuity: RealizationContinuityContext | null = null;
+  const hintedAttempt =
+    opts?.realizationAttachment?.attemptId?.trim() ||
+    parseStructuredDossierComposerAttachment(content)?.attemptId ||
+    null;
+  if (hintedAttempt && ctx.project?.id) {
+    continuity = await resolveRealizationContinuityContext({
+      pilotId,
+      projectId: ctx.project.id,
+      attemptId: hintedAttempt,
+      observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
+      observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
+    });
+  }
   const clientTurnKey =
     opts?.clientTurnKey?.trim() ||
     opts?.correlationKey?.trim() ||
     `turn-${newId("auto")}`;
+  const selectionBinding = realizationSelectionBinding(
+    hintedAttempt
+      ? {
+          attemptId: hintedAttempt,
+          observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
+          observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
+        }
+      : null,
+  );
 
   const reserved = await reserveTurnCommand({
     conversationId: ctx.conversation.id,
     ownerPilotId: pilotId,
     clientTurnKey,
     content,
+    binding: selectionBinding || undefined,
   });
 
   if (reserved.kind === "replay") {
+    const hiddenDerived = await withheldDerivedStatements(pilotId, preparationId);
+    const restrictedReplay = await dependentSelectionRestricted(pilotId, reserved.resultJson);
+    const presentReplay = <T,>(value: T) => {
+      const scrubbed = scrubRestrictedValue(value, hiddenDerived);
+      return restrictedReplay ? maskDependentTurn(scrubbed) : scrubbed;
+    };
     emitObs({
       event_name: "d3.turn.replay",
       component: "d3.conversation",
@@ -949,7 +1538,7 @@ export async function postUserMessageAndNora(
     if (reserved.resultJson && reserved.status === "COMPLETE") {
       try {
         const parsed = JSON.parse(reserved.resultJson) as TurnResult;
-        return {
+        return presentReplay({
           ...parsed,
           operationId: reserved.operationId,
           requestId,
@@ -957,7 +1546,7 @@ export async function postUserMessageAndNora(
           // Preserve factual decision flag from the stored terminal payload.
           humanDecisionCreated: Boolean(parsed.humanDecisionCreated),
           reconciled: reserved.reconciled,
-        };
+        });
       } catch {
         /* fall through */
       }
@@ -969,11 +1558,17 @@ export async function postUserMessageAndNora(
         userMessageId: reserved.userMessageId,
       });
       let replayPilotage: TurnResult["pilotageEffect"] = null;
+      let replayPilotageEffects: TurnResult["pilotageEffects"] = undefined;
+      let replayKnowledgeEffects: TurnResult["knowledgeEffects"] = undefined;
       let replayDecision = false;
       if (reserved.resultJson) {
         try {
           const parsed = JSON.parse(reserved.resultJson) as TurnResult;
           replayPilotage = parsed.pilotageEffect ?? null;
+          replayPilotageEffects = parsed.pilotageEffects;
+          replayKnowledgeEffects = Array.isArray(parsed.knowledgeEffects)
+            ? parsed.knowledgeEffects
+            : undefined;
           replayDecision = Boolean(parsed.humanDecisionCreated);
         } catch {
           /* ignore */
@@ -985,9 +1580,23 @@ export async function postUserMessageAndNora(
         clientTurnKey: reserved.clientTurnKey ?? clientTurnKey,
         userMessageId: reserved.userMessageId,
         fromJson: replayPilotage,
+        fromJsonEffects: replayPilotageEffects,
         humanDecisionCreated: replayDecision,
+        resultJson: reserved.resultJson,
+        semanticIntentIds: extractDurablePilotageIntentIds({
+          fromJsonEffects: replayPilotageEffects,
+          resultJson: reserved.resultJson,
+        }),
       });
-      return {
+      const knowledgeEffects = await recoverKnowledgeEffectsForReadPath({
+        pilotId,
+        preparationId,
+        generationId: reserved.generationId,
+        userMessageId: reserved.userMessageId,
+        resultJson: reserved.resultJson,
+        fromJsonEffects: replayKnowledgeEffects,
+      });
+      return presentReplay({
         operationId: reserved.operationId,
         requestId,
         status: reserved.status,
@@ -997,26 +1606,29 @@ export async function postUserMessageAndNora(
         assistantMessageId: reserved.assistantMessageId,
         humanDecisionCreated: resolved.humanDecisionCreated,
         pilotageEffect: resolved.pilotageEffect,
+        pilotageEffects: resolved.pilotageEffects,
         reconciled: reserved.reconciled,
         noraMode: "replay-terminal",
         capitalisation: reconstituted.capitalisation,
         capitalisationLimit: reconstituted.capitalisationLimit,
         documentSave: reconstituted.documentSave,
-      };
+        knowledgeEffects,
+      });
     }
-    return {
-      operationId: reserved.operationId,
-      requestId,
-      status: reserved.status,
-      idempotentReplay: true,
-      generationId: reserved.generationId,
-      userMessageId: reserved.userMessageId,
-      assistantMessageId: reserved.assistantMessageId,
-      humanDecisionCreated: false,
-      pilotageEffect: null,
-      reconciled: reserved.reconciled,
-      noraMode: reserved.status === "COMPLETE" ? "deterministic-fixture" : "replay-terminal",
-    };
+    return presentReplay(
+      {
+        operationId: reserved.operationId,
+        requestId,
+        status: reserved.status,
+        idempotentReplay: true,
+        generationId: reserved.generationId,
+        userMessageId: reserved.userMessageId,
+        assistantMessageId: reserved.assistantMessageId,
+        humanDecisionCreated: false,
+        pilotageEffect: null,
+        reconciled: reserved.reconciled,
+        noraMode: reserved.status === "COMPLETE" ? "deterministic-fixture" : "replay-terminal",
+      });
   }
 
   emitObs({
@@ -1038,17 +1650,76 @@ export async function postUserMessageAndNora(
 
   /** SEM/TV: D5/D6 after Nora semantic qualification — not before. */
   let authority: ConversationalAuthorityOutcome | null = null;
+  const pilotageEffectRecords: TurnPilotageEffect[] = [];
+  let conversationalHumanDecisionCreated = false;
 
   const existing = await listMessages(pilotId, preparationId);
-  const contextSnippets = existing
+  if (hintedAttempt && ctx.project?.id) {
+    continuity = await resolveRealizationContinuityContext({
+      pilotId,
+      projectId: ctx.project.id,
+      attemptId: hintedAttempt,
+      observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
+      observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
+    });
+    if (continuityMutationHook.beforeRead) {
+      await continuityMutationHook.beforeRead();
+      continuity = await resolveRealizationContinuityContext({
+        pilotId,
+        projectId: ctx.project.id,
+        attemptId: hintedAttempt,
+        observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
+        observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
+      });
+    }
+  }
+  const readerLines =
+    continuity?.status === "authorized" && ctx.project?.id
+      ? await authorizedReaderLines({
+          pilotId,
+          projectId: ctx.project.id,
+          attemptId: continuity.attemptId,
+          snapshotRef: continuity.snapshotRef,
+        })
+      : [];
+  const contextMessages = existing
     .filter((m) => m.status === "COMPLETE" && m.id !== reserved.userMessageId)
-    .slice(-6)
-    .map((m) => `${m.role}: ${m.content.slice(0, 200)}`);
+    .slice(-6);
+  const contextSnippets = [
+    ...contextMessages.map((m) => `${m.role}: ${m.content.slice(0, 200)}`),
+    ...(continuity ? continuityContextSnippets(continuity) : []),
+    ...readerLines,
+  ];
+  continuityConductorObservation.lines = contextSnippets;
 
   // F4: pre-Nora context ONLY feeds generation. Post-qual preferred ids are resume hints,
   // never claimed as having nourished the reply already produced.
   const knowledgeForNora = await selectRelevantKnowledgeContext(pilotId, preparationId, content, {
     projectId: ctx.project?.id ?? null,
+  });
+  const contextAssistantIds = new Set(
+    contextMessages.filter((message) => message.role === "assistant").map((message) => message.id),
+  );
+  const priorAttemptIds: string[] = [];
+  if (contextAssistantIds.size > 0) {
+    const priorTurns = await db
+      .select({
+        assistantMessageId: conversationTurnCommands.assistantMessageId,
+        resultJson: conversationTurnCommands.resultJson,
+      })
+      .from(conversationTurnCommands)
+      .where(eq(conversationTurnCommands.conversationId, ctx.conversation.id));
+    for (const turn of priorTurns) {
+      if (!turn.assistantMessageId || !contextAssistantIds.has(turn.assistantMessageId)) continue;
+      const visible = contextMessages.find((message) => message.id === turn.assistantMessageId);
+      if (!visible || visible.content === WITHHELD_DERIVED_RESPONSE) continue;
+      priorAttemptIds.push(...attemptIdsIntroducedByStoredTurn(turn.resultJson));
+    }
+  }
+  const mobilizedAttemptIds = mergeMobilizedAttemptIds({
+    directSelection: selectionBinding,
+    priorAttemptIds,
+    knowledgeAttemptIds: knowledgeForNora.mobilizedRealizationAttemptIds,
   });
   let knowledgeResumeHints: Awaited<ReturnType<typeof selectRelevantKnowledgeContext>> | null =
     null;
@@ -1085,34 +1756,444 @@ export async function postUserMessageAndNora(
   }
 
   let reply;
+  let preparedContract: TurnResult["preparedContract"] = null;
+  let cognitiveWorkMeta: TurnResult["cognitiveWork"] = null;
   try {
+    // C1 — announce Nora work (ANNOUNCED ≠ OBSERVED). Best-effort; never blocks the turn.
+    try {
+      const { appendActivityEvent } = await import("./activity-projection");
+      {
+        // Neutral provisional objective — never reformulate the Pilote prompt as activity.
+        const summary = "Orientation du travail à partir de la demande du Pilote";
+        await appendActivityEvent({
+          conversationId: reserved.conversationId,
+          turnCommandId: reserved.commandId,
+          ownerPilotId: pilotId,
+          generationId: null,
+          phase: "nora.objective",
+          nature: "ANNOUNCED",
+          status: "RUNNING",
+          summary,
+          detail: { objective: summary, kind: "OBJECTIVE", provisional: true },
+          ownerToken: reserved.ownerToken,
+        });
+      }
+    } catch {
+      /* activity is observational — turn continues */
+    }
     // Heartbeat during long provider work so stale lease does not falsely orphan an active run.
     const leasePulse = setInterval(() => {
       void touchTurnLease(reserved.commandId, reserved.ownerToken);
     }, 60_000);
+    // C16/C17 — cognitive conductor with semantic/technical work attachment.
+    let cognitiveWorkId: string | null = null;
     try {
-      reply = await generateNoraReply({
-        userText: content,
-        contextSnippets,
-        knowledgeSnippets: [
-          ...knowledgeForNora.snippets,
-          ...docSnippets,
-          ...publicationOwnerSnippets,
-        ],
-        pilotageSnippets: pilotageCtx.snippets,
-        // C01: same structured Level A contract for fixture and LIVE — never authority.
-        levelASignals: pilotageCtx.levelASignals,
-        // Requested level only. The adapter emits DELIVERED after a real generate.
-        ckiDelivery: pilotageCtx.ckiDelivery,
-        toolScope: {
+      // C19: expire abandoned RUNNING leases before attachment / generate.
+      try {
+        const { reconcileStaleRunningCognitiveWorks } = await import("./cognitive-work");
+        await reconcileStaleRunningCognitiveWorks({
           pilotId,
           preparationId,
-          operationId: reserved.operationId,
-          projectId: ctx.project?.id,
-        },
-      });
+        });
+      } catch {
+        /* reconciliation best-effort */
+      }
+      // D2 — conserve of a sealed candidate must not re-run a costly investigation.
+      // Body authority remains the pdoc; this path only supplies REVISE qualification.
+      const conserveFocus = opts?.documentFocus;
+      // Explicit human conserve: exact DOC_CONSERVE_PROPOSAL + sealed candidate on focus.
+      // Freeform validation text never enters this path.
+      const conserveOnly =
+        Boolean(conserveFocus?.pendingCandidateId) &&
+        Boolean(conserveFocus?.documentId) &&
+        isConserveProposalTransmit(content);
+      let turn: Awaited<ReturnType<typeof runNoraCognitiveTurn>>;
+      if (conserveOnly && conserveFocus?.documentId) {
+        const policy = buildCognitivePolicy(content, undefined, {
+          profileHint: "simple",
+          effortHint: "low",
+        });
+        const qualification = buildConserveOnlyQualification({
+          documentId: conserveFocus.documentId,
+        });
+        turn = {
+          content: qualification.replyDraft,
+          status: "COMPLETE",
+          generationId: `conserve-${reserved.commandId}`,
+          mode: "deterministic-fixture",
+          policy,
+          modelRequested: policy.modelRequested,
+          modelApplied: null,
+          effortRequested: policy.effortRequested,
+          effortApplied: null,
+          attempts: [
+            {
+              attemptId: `conserve-${reserved.commandId}`,
+              kind: "non_stream",
+              outcome: "SUCCESS",
+              notes: "CONSERVE_ONLY_NO_PROVIDER",
+              providerContacted: "NO",
+            },
+          ],
+          toolCallsObserved: 0,
+          d4CharsReturned: 0,
+          observedToolSources: [],
+          qualification,
+          conductor: {
+            workId: "",
+            revision: 0,
+            segmentsRun: 0,
+            resumed: false,
+            suspended: false,
+            suspendReason: null,
+            investigation: {
+              intentSummary: qualification.goal,
+              desiredOutcome: qualification.desiredOutcome,
+              constraints: [],
+              risks: [],
+              profileHint: "simple",
+              questions: [],
+              sources: [],
+              contradictions: [],
+              exclusions: [],
+              remainingWork: [],
+              sufficiency: "SUFFICIENT",
+              contractReady: false,
+              contractReadyBlockedReason: "CONSERVE_ONLY",
+            },
+            production: { kind: "REPLY", status: "COMPLETE", parts: [] },
+          },
+        };
+        cognitiveWorkId = null;
+      } else {
+        turn = await runNoraCognitiveTurn({
+          pilotId,
+          preparationId,
+          projectId: ctx.project?.id ?? null,
+          conversationId: reserved.conversationId,
+          turnCommandId: reserved.commandId,
+          forceNewWork: opts?.forceNewCognitiveWork === true,
+          workId: opts?.cognitiveWorkId ?? null,
+          objective: content.slice(0, 2000),
+          userText: content,
+          contextSnippets,
+          knowledgeSnippets: [
+            ...knowledgeForNora.snippets,
+            ...docSnippets,
+            ...publicationOwnerSnippets,
+          ],
+          pilotageSnippets: pilotageCtx.snippets,
+          levelASignals: pilotageCtx.levelASignals,
+          ckiDelivery: pilotageCtx.ckiDelivery,
+          generateReply: opts?.generateReply,
+          toolScope: {
+            pilotId,
+            preparationId,
+            operationId: reserved.operationId,
+            projectId: ctx.project?.id,
+            attemptId: continuity?.status === "authorized" ? continuity.attemptId : undefined,
+            snapshotRef: continuity?.status === "authorized" ? continuity.snapshotRef : undefined,
+            activityContext: {
+              conversationId: reserved.conversationId,
+              turnCommandId: reserved.commandId,
+              ownerPilotId: pilotId,
+              ownerToken: reserved.ownerToken,
+            },
+          },
+        });
+        cognitiveWorkId = turn.conductor.workId || null;
+      }
+      reply = turn;
+      // C20 / ML5 Option B: consolidated cognitive DOCUMENT body is the canonical
+      // content when it belongs to the *current* documentary production.
+      // Never silently replace a revise/create proposal with an APPEND that still
+      // carries a prior completed document from the same cognitive work.
+      const consolidated = turn.conductor.production;
+      if (
+        consolidated?.kind === "DOCUMENT" &&
+        consolidated.contentMarkdown?.trim() &&
+        reply.qualification
+      ) {
+        const limits = consolidated.limits ?? [];
+        const appendFromPrior =
+          limits.includes("MERGE_MODE_APPEND") &&
+          !limits.some((l) => String(l).startsWith("DOCUMENTARY_PRODUCTION_NEW:"));
+        const noraBody = reply.qualification.documentProposal?.contentMarkdown?.trim() || "";
+        const isRevise = (reply.qualification.intents ?? []).some(
+          (i) => i.capabilityId === "d4.revise_document",
+        );
+        const preferNoraProposal = Boolean(noraBody) && isRevise && appendFromPrior;
+        if (!preferNoraProposal) {
+          const fromProposal = reply.qualification.documentProposal?.title?.trim() || "";
+          const fromPart = consolidated.parts[0]?.title?.trim() || "";
+          const partIsSynthetic = /^document-part-\d+$/i.test(fromPart);
+          const h1 =
+            /^#\s+(.+?)(?:\r?\n|$)/.exec(consolidated.contentMarkdown)?.[1]?.trim() || "";
+          const title =
+            (fromProposal && !/^document-part-\d+$/i.test(fromProposal) ? fromProposal : "") ||
+            h1 ||
+            (!partIsSynthetic ? fromPart : "") ||
+            "Document";
+          reply = {
+            ...reply,
+            qualification: {
+              ...reply.qualification,
+              documentProposal: {
+                title,
+                contentMarkdown: consolidated.contentMarkdown,
+                ...(reply.qualification.documentProposal?.mergeMode
+                  ? { mergeMode: reply.qualification.documentProposal.mergeMode }
+                  : {}),
+              },
+            },
+          };
+        }
+      }
+      cognitiveWorkMeta = turn.conductor.workId
+        ? {
+            workId: turn.conductor.workId,
+            revision: turn.conductor.revision,
+            segmentsRun: turn.conductor.segmentsRun,
+            resumed: turn.conductor.resumed,
+            suspended: turn.conductor.suspended,
+            suspendReason: turn.conductor.suspendReason,
+          }
+        : null;
+      try {
+        const { appendActivityEvent, terminalObjectiveActivity } = await import(
+          "./activity-projection"
+        );
+        const objectiveTerminal = terminalObjectiveActivity({
+          replyStatus: reply.status,
+          suspended: turn.conductor.suspended,
+          suspendReason: turn.conductor.suspendReason,
+        });
+        // Close provisional objective — do not announce a redundant « réponse disponible ».
+        await appendActivityEvent({
+          conversationId: reserved.conversationId,
+          turnCommandId: reserved.commandId,
+          ownerPilotId: pilotId,
+          generationId: reply.generationId ?? null,
+          phase: "nora.objective",
+          nature: objectiveTerminal.nature,
+          status: objectiveTerminal.status,
+          summary: objectiveTerminal.summary,
+          ownerToken: reserved.ownerToken,
+        });
+      } catch {
+        /* activity observational */
+      }
+      // CA-01 / C14 — bridge investigation → DRAFT when semantic qualification asks for it.
+      // Never READY here; never lexical intent; never a second preparation engine.
+      if (ctx.project?.id && reply.qualification) {
+        // Hoisted for catch diagnostics (const inside try is invisible to catch).
+        let structuredInstruction = "";
+        let structuredCriteria: string[] = [];
+        try {
+          const {
+            bridgeNoraTurnToContractPreparation,
+            semanticWantsCursorContractPrepare,
+            semanticWantsCorrectiveDraft,
+          } = await import("./nora-contract-bridge");
+          // C18: prepare when capability intent OR typed tool OR structured
+          // qualification/investigation production is present (≠ replyDraft prose).
+          // UAT-30 — investigation leftovers from a prior attach must NOT alone
+          // create a DRAFT on a discussion turn. Only this-turn tool / intent /
+          // qualification production can establish structured prepare authority.
+          const intentProd = reply.qualification?.intents?.find(
+            (i) => i.capabilityId === "d7.prepare_cursor_contract",
+          )?.parameters?.productionInstruction?.trim();
+          const thisTurnInstruction =
+            reply.cursorContractProduction?.productionInstruction?.trim() ||
+            intentProd ||
+            reply.qualification?.productionInstruction?.trim() ||
+            "";
+          const thisTurnCriteriaRaw =
+            reply.cursorContractProduction?.acceptanceCriteria ??
+            reply.qualification?.intents?.find(
+              (i) => i.capabilityId === "d7.prepare_cursor_contract",
+            )?.parameters?.acceptanceCriteria ??
+            reply.qualification?.acceptanceCriteria ??
+            [];
+          const thisTurnCriteria = Array.isArray(thisTurnCriteriaRaw)
+            ? thisTurnCriteriaRaw.filter(
+                (c): c is string => typeof c === "string" && c.trim().length > 0,
+              )
+            : [];
+          const hasStructuredProductionThisTurn =
+            thisTurnInstruction.length > 0 && thisTurnCriteria.length > 0;
+          const wantsPrepare =
+            semanticWantsCursorContractPrepare(reply.qualification) ||
+            semanticWantsCorrectiveDraft(reply.qualification) ||
+            hasStructuredProductionThisTurn;
+          // Enrichment only after prepare is established for this turn.
+          structuredInstruction =
+            thisTurnInstruction ||
+            (wantsPrepare
+              ? turn.conductor.investigation.productionInstruction?.trim() || ""
+              : "");
+          const invCriteria = Array.isArray(turn.conductor.investigation.acceptanceCriteria)
+            ? turn.conductor.investigation.acceptanceCriteria.filter(
+                (c): c is string => typeof c === "string" && c.trim().length > 0,
+              )
+            : [];
+          structuredCriteria =
+            thisTurnCriteria.length > 0
+              ? thisTurnCriteria
+              : wantsPrepare
+                ? invCriteria
+                : [];
+          // RB-16: contract N/A is not LIMITED — only emit prepare diagnostics when
+          // a contract was actually requested (wantsPrepare). No parasite DRAFT.
+          if (continuityMutationHook.beforeEffect) await continuityMutationHook.beforeEffect();
+          if (hintedAttempt && ctx.project?.id) {
+            continuity = await resolveRealizationContinuityContext({
+              pilotId,
+              projectId: ctx.project.id,
+              attemptId: hintedAttempt,
+              observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
+              observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
+            });
+          }
+          if (wantsPrepare) {
+            const observedSources = Array.isArray(reply.observedToolSources)
+              ? reply.observedToolSources
+              : [];
+            const prepareIntent = reply.qualification?.intents?.find(
+              (intent) => intent.capabilityId === "d7.prepare_cursor_contract",
+            );
+            const production = reply.cursorContractProduction;
+            const parameters = prepareIntent?.parameters;
+            const operation =
+              production?.realizationOperation ??
+              parameters?.realizationOperation ??
+              null;
+            const corrective =
+              operation === "corrective" || semanticWantsCorrectiveDraft(reply.qualification);
+            const continuityUsable = continuity?.status === "authorized";
+            const filiated = Boolean(continuityUsable && corrective);
+            const bridge = await bridgeNoraTurnToContractPreparation({
+              pilotId,
+              projectId: ctx.project.id,
+              preparationId,
+              conversationId: reserved.conversationId,
+              turnCommandId: reserved.commandId,
+              ownerToken: reserved.ownerToken,
+              userText: content,
+              assistantText: reply.content,
+              qualification: reply.qualification,
+              observedSources,
+              attemptPrepare:
+                (!corrective || filiated) &&
+                operation !== "discuss" &&
+                operation !== "consult" &&
+                operation !== "investigate" &&
+                production?.applicability !== "unchanged_applicable",
+              sourceTurnCommandId: reserved.commandId,
+              workId: turn.conductor.workId,
+              workRevision: turn.conductor.revision,
+              investigationOverride: turn.conductor.investigation,
+              productionInstruction:
+                filiated && continuity
+                  ? `Résultat d'origine ${continuity.attemptId}, contrat ${continuity.contractId ?? "absent"} version ${continuity.contractVersion ?? "absente"}, snapshot ${continuity.snapshotRef ?? "absent"}.\n${structuredInstruction || ""}`.trim()
+                  : structuredInstruction || null,
+              acceptanceCriteria: structuredCriteria,
+              realizationOperation: filiated ? "corrective" : corrective ? null : operation,
+              contractKey: production?.contractKey ?? parameters?.contractKey ?? null,
+              originContractId: filiated && continuity ? continuity.contractId : null,
+              originAttemptId: filiated && continuity ? continuity.attemptId : null,
+              interventionId: filiated && continuity ? continuity.interventionId : null,
+              willDo: production?.willDo ?? null,
+              willNotDo: production?.willNotDo ?? null,
+              expectedResult: production?.expectedResult ?? null,
+              pilotControl: production?.pilotControl ?? null,
+              mission: production?.mission ?? null,
+              perimeter: production?.perimeter ?? null,
+              productionExclusions: production?.exclusions ?? null,
+              productionRisks: production?.risks ?? null,
+              expectedProofs: production?.expectedProofs ?? null,
+              capabilitiesNeeded: production?.capabilitiesNeeded ?? null,
+              permissionsNeeded: production?.permissionsNeeded ?? null,
+              stopConditions: production?.stopConditions ?? null,
+              reversibilityLimits: production?.reversibilityLimits ?? null,
+              applicability: production?.applicability ?? null,
+              contractId: production?.contractId ?? parameters?.contractId ?? null,
+              gitNeed: production?.gitNeed ?? null,
+              gitEffect: production?.gitEffect ?? null,
+              repositoryFullName: production?.repositoryFullName ?? null,
+              baseRef: production?.baseRef ?? null,
+              workBranch: production?.workBranch ?? null,
+            });
+            preparedContract = bridge.prepared;
+            if (!preparedContract) {
+              try {
+                const { appendActivityEvent } = await import("./activity-projection");
+                await appendActivityEvent({
+                  conversationId: reserved.conversationId,
+                  turnCommandId: reserved.commandId,
+                  ownerPilotId: pilotId,
+                  phase: "nora.contract.prepare",
+                  nature: "OBSERVED",
+                  status: "LIMITED",
+                  summary: "Bridge contrat sans DRAFT — prepared null",
+                  detail: {
+                    blockedReason: bridge.blockedReason,
+                    intentDetected: bridge.intentDetected,
+                    instructionChars: structuredInstruction.length,
+                    criteriaCount: structuredCriteria.length,
+                  },
+                  ownerToken: reserved.ownerToken,
+                });
+              } catch {
+                /* observational */
+              }
+            }
+          }
+        } catch (bridgeErr) {
+          // C18: never swallow silently — DRAFT failure must be observable.
+          try {
+            const { appendActivityEvent } = await import("./activity-projection");
+            await appendActivityEvent({
+              conversationId: reserved.conversationId,
+              turnCommandId: reserved.commandId,
+              ownerPilotId: pilotId,
+              phase: "nora.contract.prepare",
+              nature: "UNCERTAIN",
+              status: "FAILED",
+              summary: "Échec bridge contrat DRAFT — exception propriétaire",
+              detail: {
+                errorName:
+                  bridgeErr instanceof Error ? bridgeErr.name : "unknown",
+                errorMessage:
+                  bridgeErr instanceof Error
+                    ? bridgeErr.message.slice(0, 400)
+                    : String(bridgeErr).slice(0, 400),
+                hasStructuredInstruction: structuredInstruction.length > 0,
+                criteriaCount: structuredCriteria.length,
+              },
+              ownerToken: reserved.ownerToken,
+            });
+          } catch {
+            /* observational */
+          }
+        }
+        if (continuity?.status === "authorized") {
+          try {
+            await capitalizeResolvedRealization({
+              pilotId,
+              preparationId,
+              context: continuity,
+              turnFence: { commandId: reserved.commandId, ownerToken: reserved.ownerToken },
+            });
+          } catch {
+            /* a capitalization refusal does not invent a decision or block the reply */
+          }
+        }
+      }
     } finally {
       clearInterval(leasePulse);
+      // Conductor owns claim/checkpoint/release; no systematic SUSPENDED here.
+      void cognitiveWorkId;
     }
   } catch {
     // SEM order: Nora runs before same-turn D5/D6, so a provider failure here
@@ -1147,6 +2228,13 @@ export async function postUserMessageAndNora(
       outcome: "UNKNOWN",
       error_category: "PROVIDER_EXCEPTION",
     });
+    const unknownRow = (
+      await db
+        .select({ resultJson: conversationTurnCommands.resultJson })
+        .from(conversationTurnCommands)
+        .where(eq(conversationTurnCommands.id, reserved.commandId))
+        .limit(1)
+    )[0];
     const resolved = await resolvePilotageEffectForReplay({
       pilotId,
       projectId: ctx.project?.id,
@@ -1154,11 +2242,16 @@ export async function postUserMessageAndNora(
       userMessageId: reserved.userMessageId,
       fromJson: unknownPayload.pilotageEffect,
       humanDecisionCreated: unknownPayload.humanDecisionCreated,
+      resultJson: unknownRow?.resultJson,
+      semanticIntentIds: extractDurablePilotageIntentIds({
+        resultJson: unknownRow?.resultJson,
+      }),
     });
     return {
       ...unknownPayload,
       humanDecisionCreated: resolved.humanDecisionCreated,
       pilotageEffect: resolved.pilotageEffect,
+      pilotageEffects: resolved.pilotageEffects,
     };
   }
 
@@ -1287,14 +2380,16 @@ export async function postUserMessageAndNora(
     }
   }
 
-  const pilotageBinding = extractPilotageBinding(qualification);
+  const pilotageBindings = listPilotageEffectBindings(qualification);
   const knowledgeHints = extractKnowledgeSelectionHints(qualification);
   if (
     knowledgeHints.acquisIds.length ||
     knowledgeHints.openPointIds.length ||
     knowledgeHints.subjectIds.length
   ) {
+    // E2 A.4 — pass projectId so resume reactivation / DERIVED_HIT can run (mirror pre-Nora).
     knowledgeResumeHints = await selectRelevantKnowledgeContext(pilotId, preparationId, content, {
+      projectId: ctx.project?.id ?? null,
       preferredAcquisIds: knowledgeHints.acquisIds,
       preferredOpenPointIds: knowledgeHints.openPointIds,
       preferredSubjectIds: knowledgeHints.subjectIds,
@@ -1467,79 +2562,726 @@ export async function postUserMessageAndNora(
   }
   // DIALOGUE_INDEPENDANT may answer without métier mutations that bypass A.
 
-  // D5/D6 after semantic qualification — typed binding only (never parameters.notes).
+  let capitalisation: Awaited<ReturnType<typeof maybeCapitalizeFromExchange>> = {
+    capitalisations: [],
+    selectionMethod: "semantic-proposals",
+    selectionLimit:
+      "SEM-02: capitalisation depuis propositions Nora typées (d4.record_knowledge).",
+    humanDecisionCreated: false,
+    ownershipLost: false,
+  };
+  let capitalisationError: string | undefined;
+  let ownershipLostBeforeD4 = false;
+
+  // Option B (ARCH-01…05) — unified D3 conduction of qualified integrated effects
+  // (d4.record_knowledge / d5 / d6): dependency + owner-result waves, not fixed phases.
+  const ownerOutcomeByIntentId = new Map<string, string>();
+  /** @deprecated alias — kept for crossCapOutcomeFromCapitalisations call sites / OBS. */
+  const crossCapOutcomeByIntentId = ownerOutcomeByIntentId;
+  const knowledgeEffectRecords: TurnKnowledgeEffect[] = [];
+  const knowledgeEffectByIntentId = new Map<string, TurnKnowledgeEffect>();
+  const recordKnowledgeEffect = (row: TurnKnowledgeEffect) => {
+    knowledgeEffectByIntentId.set(row.semanticIntentId, row);
+    const existing = knowledgeEffectRecords.findIndex(
+      (r) => r.semanticIntentId === row.semanticIntentId,
+    );
+    if (existing >= 0) knowledgeEffectRecords[existing] = row;
+    else knowledgeEffectRecords.push(row);
+  };
+  let knowledgeEffectsConducted = false;
+  /** IntentId → durable subj_* created earlier this turn (cross-wave continuity). */
+  const createdSubjectByIntentId = new Map<string, string>();
+  // Mint assistant id before any D4 so provenance can reference the future ASSISTANT message.
+  const assistantMessageIdForEffects = newId("msg");
+  const pilotageIntentIds = intentIdsFromPilotageBindings(pilotageBindings);
+  const intentDependsOn = new Map(
+    qualification.intents.map((i) => [i.id, i.dependsOn] as const),
+  );
+  const bindingByIntentId = new Map(
+    pilotageBindings.map((b) => [b.intentId, b] as const),
+  );
+  const integratedHits = listIntegratedEffectIntents(qualification);
+  const integratedOrdered = orderIntegratedEffectIntents(qualification, integratedHits);
+  const integratedIds = new Set(integratedOrdered.map((i) => i.id));
+  const familyById = new Map(
+    integratedOrdered.map((i) => [i.id, integratedEffectFamily(i.capabilityId)!] as const),
+  );
+  const allKnowledgeProposals = extractKnowledgeProposals(qualification);
+  const proposalKindByIntentId = new Map(
+    allKnowledgeProposals.map((p) => [p.intentId, p.kind] as const),
+  );
+  const interruptedWithDocumentEarly =
+    reply.status === "INTERRUPTED" &&
+    Boolean(cognitiveWorkMeta?.suspended) &&
+    extractContractualDocumentProposal(reply.content).ok;
+  const replyAllowsKnowledgeEffects =
+    reply.status === "COMPLETE" || interruptedWithDocumentEarly;
+
   if (
     allowOwnerEffects &&
-    pilotageBinding &&
-    !("ambiguous" in pilotageBinding) &&
-    ctx.project?.id
+    integratedOrdered.length > 0 &&
+    (await requireTurnOwnership(reserved.commandId, reserved.ownerToken))
   ) {
-    const stillOwned = await requireTurnOwnership(reserved.commandId, reserved.ownerToken);
-    if (stillOwned) {
-      const preQualified = {
-        clarity: "CLEAR" as const,
-        operation: pilotageBinding.operation,
-        objective: pilotageBinding.objective ?? content,
-        statement: pilotageBinding.statement,
-        objectRef: pilotageBinding.objectRef,
-        decisionId: pilotageBinding.decisionId,
-        methodRef: pilotageBinding.methodRef,
-        methodVersion: pilotageBinding.methodVersion,
-        restrictionKindHint: pilotageBinding.restrictionKindHint,
-        restrictionTargetRefHint: pilotageBinding.restrictionTargetRefHint,
-        cycleType: pilotageBinding.cycleType as import("@/domains/pilotage/cki-resolve").CycleType | undefined,
-        toCycleType: pilotageBinding.toCycleType as import("@/domains/pilotage/cki-resolve").CycleType | undefined,
-        semanticIntentId: pilotageBinding.intentId,
-        semanticSchemaVersion: pilotageBinding.schemaVersion,
-      };
-      authority = await applyConversationalAuthority({
-        pilotId,
-        projectId: ctx.project.id,
-        userMessageId: reserved.userMessageId,
-        content,
-        clientTurnKey,
-        preQualified,
+    const pending = new Set<string>();
+    for (const intent of integratedOrdered) {
+      const family = familyById.get(intent.id);
+      if (family === "knowledge") {
+        if (replyAllowsKnowledgeEffects) {
+          pending.add(intent.id);
+        } else {
+          ownerOutcomeByIntentId.set(intent.id, "NOT_EXECUTED");
+          recordKnowledgeEffect(
+            knowledgeEffectNotExecuted({
+              intentId: intent.id,
+              status: "NOT_EXECUTED",
+              reason:
+                "Réponse non COMPLETE (et pas de document interrompu admissible) — capitalisation non lancée.",
+              reasonCode: "REPLY_NOT_ADMISSIBLE",
+              proposalKind: proposalKindByIntentId.get(intent.id) ?? null,
+            }),
+          );
+        }
+      } else if (family === "pilotage") {
+        if (ctx.project?.id) {
+          pending.add(intent.id);
+        } else {
+          ownerOutcomeByIntentId.set(intent.id, "NOT_EXECUTED");
+          // Explicit: absence of project ≠ ownership loss.
+          pilotageEffectRecords.push({
+            attempted: false,
+            intentClarity: "CLEAR",
+            status: "NOT_EXECUTED",
+            reasonCode: "NO_PROJECT_CONTEXT",
+            reason:
+              "Aucun projet actif — effet D5/D6 non exécuté (pas une perte d'ownership).",
+            decisionId: null,
+            source: "none",
+            semanticIntentId: intent.id,
+            operation:
+              bindingByIntentId.get(intent.id) &&
+              !("ambiguous" in bindingByIntentId.get(intent.id)!)
+                ? (bindingByIntentId.get(intent.id) as { operation: string }).operation
+                : undefined,
+          });
+        }
+      }
+    }
+    const orderedIds = integratedOrdered.map((i) => i.id);
+    let waveGuard = 0;
+    const maxWaves = pending.size + 2;
+
+    while (pending.size > 0 && !ownershipLostBeforeD4 && waveGuard < maxWaves) {
+      waveGuard += 1;
+      const plan = planIntegratedEffectWave({
+        pendingIds: pending,
+        orderedIds,
+        dependsOn: intentDependsOn,
+        outcomes: ownerOutcomeByIntentId,
+        integratedIds,
       });
+      for (const b of plan.blocked) {
+        pending.delete(b.id);
+        const family = familyById.get(b.id);
+        if (family === "pilotage") {
+          const binding = bindingByIntentId.get(b.id);
+          if (binding && !("ambiguous" in binding)) {
+            pilotageEffectRecords.push(
+              dependencyBlockedPilotageEffectRecord({
+                binding,
+                blockReason: b.reason,
+              }),
+            );
+          } else if (binding && "ambiguous" in binding) {
+            pilotageEffectRecords.push(
+              ambiguousPilotageEffectRecord({
+                intentId: b.id,
+                reason: binding.reason,
+              }),
+            );
+          }
+          ownerOutcomeByIntentId.set(b.id, "SKIPPED");
+          emitObs({
+            event_name: "d3.turn.conversational_authority",
+            component: "d3.conversation",
+            request_id: requestId,
+            operation_id: reserved.operationId,
+            outcome: "PARTIAL",
+            meta: {
+              attempted: false,
+              intent_clarity: "CLEAR",
+              semantic_gate: true,
+              reason_code: "DEPENDENCY_PRECONDITION",
+              reason: b.reason,
+              semantic_intent_id: b.id,
+              operation:
+                binding && !("ambiguous" in binding) ? binding.operation : null,
+              pilotage_bindings_total: pilotageBindings.length,
+              unified_conduction: true,
+            },
+          });
+        } else {
+          ownerOutcomeByIntentId.set(b.id, "SKIPPED");
+          recordKnowledgeEffect(
+            knowledgeEffectNotExecuted({
+              intentId: b.id,
+              status: "NOT_EXECUTED",
+              reason: b.reason,
+              reasonCode: "DEPENDENCY_PRECONDITION",
+              proposalKind: proposalKindByIntentId.get(b.id) ?? null,
+            }),
+          );
+        }
+      }
+
+      if (plan.ready.length === 0) {
+        // No admissible progress — fail closed without inventing ownership loss.
+        for (const id of pending) {
+          ownerOutcomeByIntentId.set(id, "FAILED");
+          const family = familyById.get(id);
+          if (family === "pilotage") {
+            const binding = bindingByIntentId.get(id);
+            if (binding && !("ambiguous" in binding)) {
+              pilotageEffectRecords.push(
+                dependencyBlockedPilotageEffectRecord({
+                  binding,
+                  blockReason:
+                    "Aucune progression admissible restante — préconditions non satisfaites.",
+                }),
+              );
+            }
+          } else if (family === "knowledge") {
+            recordKnowledgeEffect(
+              knowledgeEffectNotExecuted({
+                intentId: id,
+                status: "FAILED",
+                reason:
+                  "Aucune progression admissible restante — préconditions non satisfaites.",
+                reasonCode: "NO_ADMISSIBLE_PROGRESS",
+                proposalKind: proposalKindByIntentId.get(id) ?? null,
+              }),
+            );
+          }
+        }
+        pending.clear();
+        break;
+      }
+
+      const { knowledgeIds, pilotageIds } = partitionWaveByFamily(
+        plan.ready,
+        familyById,
+      );
+
+      // D4 knowledge batch — peers ready together share one owner call (parent/enfant).
+      if (knowledgeIds.length > 0) {
+        try {
+          const waveSet = new Set(knowledgeIds);
+          let proposalsForWave = rewriteKnowledgeProposalLocalRefs(
+            allKnowledgeProposals.filter((p) => knowledgeIds.includes(p.intentId)),
+            createdSubjectByIntentId,
+          );
+          // Deterministic freshness: drop proposals whose local refs remain unresolved.
+          const freshProposals: typeof proposalsForWave = [];
+          for (const id of knowledgeIds) {
+            const proposalsForIntent = proposalsForWave.filter((p) => p.intentId === id);
+            if (proposalsForIntent.length === 0) {
+              ownerOutcomeByIntentId.set(id, "SKIPPED");
+              pending.delete(id);
+              recordKnowledgeEffect(
+                knowledgeEffectNotExecuted({
+                  intentId: id,
+                  status: "NOT_EXECUTED",
+                  reason: "Aucune proposition D4 extractible pour cette intention.",
+                  reasonCode: "NO_VALID_PROPOSAL",
+                  proposalKind: proposalKindByIntentId.get(id) ?? null,
+                }),
+              );
+              continue;
+            }
+            let blockedFresh: string | null = null;
+            for (const p of proposalsForIntent) {
+              blockedFresh = unresolvedLocalSubjectRefBlockReason({
+                proposal: p,
+                sameWaveIntentIds: waveSet,
+                integratedIds,
+                createdSubjectByIntentId,
+              });
+              if (blockedFresh) break;
+            }
+            if (blockedFresh) {
+              ownerOutcomeByIntentId.set(id, "SKIPPED");
+              pending.delete(id);
+              recordKnowledgeEffect(
+                knowledgeEffectNotExecuted({
+                  intentId: id,
+                  status: "NOT_EXECUTED",
+                  reason: blockedFresh,
+                  reasonCode: "STALE_OR_UNRESOLVED_REF",
+                  proposalKind: proposalsForIntent[0]?.kind ?? null,
+                }),
+              );
+              continue;
+            }
+            freshProposals.push(...proposalsForIntent);
+          }
+          proposalsForWave = freshProposals;
+          const runnableIds = [
+            ...new Set(proposalsForWave.map((p) => p.intentId)),
+          ];
+          if (proposalsForWave.length === 0) {
+            // All knowledge in wave already recorded as NOT_EXECUTED above.
+          } else {
+            const step = await maybeCapitalizeFromExchange(pilotId, preparationId, {
+              userText: content,
+              assistantText: reply.content,
+              generationId: reply.generationId,
+              userMessageId: reserved.userMessageId,
+              assistantMessageId: assistantMessageIdForEffects,
+              proposals: proposalsForWave,
+              turnFence: {
+                commandId: reserved.commandId,
+                ownerToken: reserved.ownerToken,
+                beforeFenceCheck: turnRaceHooks.beforeD4Effect,
+              },
+            });
+            knowledgeEffectsConducted = true;
+            capitalisation = {
+              capitalisations: [
+                ...capitalisation.capitalisations,
+                ...step.capitalisations,
+              ],
+              selectionMethod: step.selectionMethod,
+              selectionLimit: step.selectionLimit,
+              humanDecisionCreated:
+                capitalisation.humanDecisionCreated || step.humanDecisionCreated,
+              ownershipLost: capitalisation.ownershipLost || step.ownershipLost,
+            };
+            if (step.ownershipLost) {
+              ownershipLostBeforeD4 = true;
+              // Preserve confirmed D4 owner outcomes from this step; only mark
+              // intents without a confirmed row as SKIPPED (E2 §21.1).
+              for (const id of runnableIds) {
+                pending.delete(id);
+                const proposalsForIntent = proposalsForWave.filter(
+                  (p) => p.intentId === id,
+                );
+                const primary = step.capitalisations.find(
+                  (c) =>
+                    c.intentId === id &&
+                    (c.kind === "subject" ||
+                      c.kind === "acquis" ||
+                      c.kind === "open_point") &&
+                    (c.status === "AVAILABLE" || c.status === "OK"),
+                );
+                if (primary) {
+                  const outcome = crossCapOutcomeFromCapitalisations({
+                    intentId: id,
+                    capitalisations: step.capitalisations,
+                    hadProposal: proposalsForIntent.length > 0,
+                    ownershipLost: false,
+                    proposalKind: proposalsForIntent[0]?.kind ?? null,
+                  });
+                  ownerOutcomeByIntentId.set(id, outcome);
+                  recordKnowledgeEffect(
+                    knowledgeEffectFromCapitalisation({
+                      intentId: id,
+                      status: outcome,
+                      proposalKind: proposalsForIntent[0]?.kind ?? null,
+                      ownerRef:
+                        typeof primary.id === "string" ? primary.id : null,
+                      reason:
+                        "reason" in primary
+                          ? String((primary as { reason?: string }).reason ?? "") ||
+                            null
+                          : null,
+                      attempted: true,
+                    }),
+                  );
+                  if (
+                    primary.kind === "subject" &&
+                    typeof primary.id === "string" &&
+                    primary.id.startsWith("subj_")
+                  ) {
+                    createdSubjectByIntentId.set(id, primary.id);
+                  }
+                } else {
+                  ownerOutcomeByIntentId.set(id, "SKIPPED");
+                  recordKnowledgeEffect(
+                    knowledgeEffectNotExecuted({
+                      intentId: id,
+                      status: "SKIPPED",
+                      reason:
+                        "Propriété du tour perdue pendant la capitalisation D4 — effet non exécuté.",
+                      reasonCode: "OWNERSHIP_LOST",
+                      proposalKind: proposalKindByIntentId.get(id) ?? null,
+                    }),
+                  );
+                }
+              }
+              for (const id of [...pending]) {
+                ownerOutcomeByIntentId.set(id, "SKIPPED");
+                pending.delete(id);
+                const family = familyById.get(id);
+                if (family === "pilotage") {
+                  const binding = bindingByIntentId.get(id);
+                  if (binding) {
+                    pilotageEffectRecords.push(
+                      ownershipLostPilotageEffectRecord({ binding }),
+                    );
+                  }
+                } else if (family === "knowledge") {
+                  recordKnowledgeEffect(
+                    knowledgeEffectNotExecuted({
+                      intentId: id,
+                      status: "SKIPPED",
+                      reason:
+                        "Propriété du tour perdue avant cet effet — non exécuté.",
+                      reasonCode: "OWNERSHIP_LOST",
+                      proposalKind: proposalKindByIntentId.get(id) ?? null,
+                    }),
+                  );
+                }
+              }
+              pending.clear();
+              break;
+            }
+            for (const row of step.capitalisations) {
+              if (
+                row.kind === "subject" &&
+                row.intentId &&
+                (row.status === "AVAILABLE" || row.status === "OK") &&
+                typeof row.id === "string" &&
+                row.id.startsWith("subj_")
+              ) {
+                createdSubjectByIntentId.set(row.intentId, row.id);
+              }
+            }
+            for (const id of runnableIds) {
+              const proposalsForIntent = proposalsForWave.filter(
+                (p) => p.intentId === id,
+              );
+              const outcome = crossCapOutcomeFromCapitalisations({
+                intentId: id,
+                capitalisations: step.capitalisations,
+                hadProposal: proposalsForIntent.length > 0,
+                ownershipLost: false,
+                proposalKind: proposalsForIntent[0]?.kind ?? null,
+              });
+              ownerOutcomeByIntentId.set(id, outcome);
+              pending.delete(id);
+              const primary = step.capitalisations.find(
+                (c) =>
+                  c.intentId === id &&
+                  (c.kind === "subject" ||
+                    c.kind === "acquis" ||
+                    c.kind === "open_point"),
+              );
+              recordKnowledgeEffect(
+                knowledgeEffectFromCapitalisation({
+                  intentId: id,
+                  status: outcome,
+                  proposalKind: proposalsForIntent[0]?.kind ?? null,
+                  ownerRef:
+                    primary && typeof primary.id === "string" ? primary.id : null,
+                  reason:
+                    primary && "reason" in primary
+                      ? String((primary as { reason?: string }).reason ?? "") || null
+                      : null,
+                  attempted: true,
+                }),
+              );
+            }
+            const written = step.capitalisations.filter(
+              (c) => c.status === "AVAILABLE" || c.status === "OK",
+            ).length;
+            emitObs({
+              event_name: "d3.turn.knowledge_capitalisation",
+              component: "d3.conversation",
+              request_id: requestId,
+              operation_id: reserved.operationId,
+              generation_id: reply.generationId,
+              outcome: written > 0 ? "SUCCESS" : "PARTIAL",
+              meta: {
+                unified_conduction: true,
+                wave_knowledge_intents: runnableIds.length,
+                capitalisation_written: written,
+              },
+            });
+          }
+        } catch {
+          capitalisationError = "CAPITALISATION_EXCEPTION";
+          for (const id of knowledgeIds) {
+            if (ownerOutcomeByIntentId.has(id)) continue;
+            // Owner call may already have started (knowledgeEffectsConducted) —
+            // never claim attempted=false after a launched proprietary call.
+            ownerOutcomeByIntentId.set(id, knowledgeEffectsConducted ? "UNKNOWN" : "FAILED");
+            pending.delete(id);
+            if (knowledgeEffectsConducted) {
+              recordKnowledgeEffect(
+                knowledgeEffectFromCapitalisation({
+                  intentId: id,
+                  status: "UNKNOWN",
+                  attempted: true,
+                  proposalKind: proposalKindByIntentId.get(id) ?? null,
+                  reason:
+                    "Exception après appel propriétaire D4 — résultat indéterminé.",
+                  reasonCode: "CAPITALISATION_EXCEPTION",
+                }),
+              );
+            } else {
+              recordKnowledgeEffect(
+                knowledgeEffectNotExecuted({
+                  intentId: id,
+                  status: "FAILED",
+                  reason: "Exception pendant la capitalisation D4.",
+                  reasonCode: "CAPITALISATION_EXCEPTION",
+                  proposalKind: proposalKindByIntentId.get(id) ?? null,
+                }),
+              );
+            }
+          }
+        }
+      }
+
+      // D5/D6 — sequential owner applies within the wave (MP-09 / concurrency rules).
+      if (
+        pilotageIds.length > 0 &&
+        ctx.project?.id &&
+        !ownershipLostBeforeD4 &&
+        (await requireTurnOwnership(reserved.commandId, reserved.ownerToken))
+      ) {
+        for (const intentId of pilotageIds) {
+          if (!pending.has(intentId)) continue;
+          const pilotageBinding = bindingByIntentId.get(intentId);
+          if (!pilotageBinding) {
+            ownerOutcomeByIntentId.set(intentId, "FAILED");
+            pending.delete(intentId);
+            continue;
+          }
+          if ("ambiguous" in pilotageBinding) {
+            const ambiguousRecord = ambiguousPilotageEffectRecord({
+              intentId,
+              reason: pilotageBinding.reason,
+            });
+            pilotageEffectRecords.push(ambiguousRecord);
+            ownerOutcomeByIntentId.set(intentId, "AMBIGUOUS");
+            pending.delete(intentId);
+            emitObs({
+              event_name: "d3.turn.conversational_authority",
+              component: "d3.conversation",
+              request_id: requestId,
+              operation_id: reserved.operationId,
+              outcome: "PARTIAL",
+              meta: {
+                attempted: false,
+                intent_clarity: "AMBIGUOUS",
+                semantic_gate: true,
+                reason: pilotageBinding.reason,
+                semantic_intent_id: intentId,
+                unified_conduction: true,
+              },
+            });
+            continue;
+          }
+          // Re-check deps against live outcomes (defence in depth with planner).
+          const blockReason = dependencyPreconditionBlockReason({
+            dependsOn: intentDependsOn.get(intentId) ?? [],
+            pilotageIntentIds,
+            outcomeByIntentId: ownerOutcomeByIntentId,
+            crossCapOutcomeByIntentId,
+          });
+          if (blockReason) {
+            pilotageEffectRecords.push(
+              dependencyBlockedPilotageEffectRecord({
+                binding: pilotageBinding,
+                blockReason,
+              }),
+            );
+            ownerOutcomeByIntentId.set(intentId, "SKIPPED");
+            pending.delete(intentId);
+            emitObs({
+              event_name: "d3.turn.conversational_authority",
+              component: "d3.conversation",
+              request_id: requestId,
+              operation_id: reserved.operationId,
+              outcome: "PARTIAL",
+              meta: {
+                attempted: false,
+                intent_clarity: "CLEAR",
+                semantic_gate: true,
+                reason_code: "DEPENDENCY_PRECONDITION",
+                reason: blockReason,
+                semantic_intent_id: intentId,
+                operation: pilotageBinding.operation,
+                pilotage_bindings_total: pilotageBindings.length,
+                unified_conduction: true,
+              },
+            });
+            continue;
+          }
+          const preQualified = {
+            clarity: "CLEAR" as const,
+            operation: pilotageBinding.operation,
+            objective: pilotageBinding.objective ?? content,
+            statement: pilotageBinding.statement,
+            objectRef: pilotageBinding.objectRef,
+            decisionId: pilotageBinding.decisionId,
+            methodRef: pilotageBinding.methodRef,
+            methodVersion: pilotageBinding.methodVersion,
+            restrictionKindHint: pilotageBinding.restrictionKindHint,
+            restrictionTargetRefHint: pilotageBinding.restrictionTargetRefHint,
+            cycleType: pilotageBinding.cycleType as
+              | import("@/domains/pilotage/cki-resolve").CycleType
+              | undefined,
+            toCycleType: pilotageBinding.toCycleType as
+              | import("@/domains/pilotage/cki-resolve").CycleType
+              | undefined,
+            semanticIntentId: pilotageBinding.intentId,
+            semanticSchemaVersion: pilotageBinding.schemaVersion,
+          };
+          const outcome = await applyConversationalAuthority({
+            pilotId,
+            projectId: ctx.project.id,
+            userMessageId: reserved.userMessageId,
+            content,
+            clientTurnKey,
+            preQualified,
+          });
+          if (outcome.humanDecisionCreated) conversationalHumanDecisionCreated = true;
+          const effectRecord = pilotageEffectFromAuthority(
+            outcome,
+            pilotageBinding.intentId,
+          );
+          if (effectRecord) {
+            pilotageEffectRecords.push(effectRecord);
+          }
+          ownerOutcomeByIntentId.set(
+            intentId,
+            outcome.command?.status ??
+              (outcome.attempted ? "FAILED" : "NOT_ATTEMPTED"),
+          );
+          pending.delete(intentId);
+          if (!authority?.attempted && outcome.attempted) {
+            authority = outcome;
+          } else if (!authority) {
+            authority = outcome;
+          }
+          emitObs({
+            event_name: "d3.turn.conversational_authority",
+            component: "d3.conversation",
+            request_id: requestId,
+            operation_id: reserved.operationId,
+            outcome: outcome.attempted
+              ? outcome.command?.status === "APPLIED" ||
+                outcome.command?.status === "ALREADY_APPLIED"
+                ? "SUCCESS"
+                : outcome.command?.status === "UNKNOWN"
+                  ? "UNKNOWN"
+                  : "FAILED"
+              : "PARTIAL",
+            meta: {
+              attempted: outcome.attempted,
+              intent_clarity: outcome.intentClarity,
+              operation: outcome.operation ?? null,
+              command_status: outcome.command?.status ?? null,
+              reason_code: outcome.command?.reasonCode ?? null,
+              decision_id: outcome.decisionId,
+              source: outcome.source,
+              semantic_gate: true,
+              semantic_intent_id: pilotageBinding.intentId,
+              pilotage_bindings_total: pilotageBindings.length,
+              pilotage_outcomes_serial: pilotageEffectRecords.length,
+              unified_conduction: true,
+            },
+          });
+          if (!(await requireTurnOwnership(reserved.commandId, reserved.ownerToken))) {
+            ownershipLostBeforeD4 = true;
+            for (const remId of [...pending]) {
+              ownerOutcomeByIntentId.set(remId, "SKIPPED");
+              const family = familyById.get(remId);
+              if (family === "pilotage") {
+                const remaining = bindingByIntentId.get(remId);
+                if (remaining) {
+                  pilotageEffectRecords.push(
+                    ownershipLostPilotageEffectRecord({ binding: remaining }),
+                  );
+                  emitObs({
+                    event_name: "d3.turn.conversational_authority",
+                    component: "d3.conversation",
+                    request_id: requestId,
+                    operation_id: reserved.operationId,
+                    outcome: "UNKNOWN",
+                    meta: {
+                      attempted: false,
+                      intent_clarity: "CLEAR",
+                      semantic_gate: true,
+                      reason_code: "OWNERSHIP_LOST",
+                      semantic_intent_id: remId,
+                      operation:
+                        "ambiguous" in remaining ? null : remaining.operation,
+                      pilotage_bindings_total: pilotageBindings.length,
+                      unified_conduction: true,
+                    },
+                  });
+                }
+              } else if (family === "knowledge") {
+                // Explicit D4 pending after mid-wave ownership loss (E2 §21.1).
+                recordKnowledgeEffect(
+                  knowledgeEffectNotExecuted({
+                    intentId: remId,
+                    status: "SKIPPED",
+                    reason:
+                      "Propriété du tour perdue après D5/D6 — effet D4 restant non exécuté.",
+                    reasonCode: "OWNERSHIP_LOST",
+                    proposalKind: proposalKindByIntentId.get(remId) ?? null,
+                  }),
+                );
+              }
+              pending.delete(remId);
+            }
+            break;
+          }
+        }
+      } else if (pilotageIds.length > 0) {
+        for (const id of pilotageIds) {
+          if (!pending.has(id)) continue;
+          ownerOutcomeByIntentId.set(id, "SKIPPED");
+          pending.delete(id);
+          const binding = bindingByIntentId.get(id);
+          if (binding) {
+            pilotageEffectRecords.push(
+              ownershipLostPilotageEffectRecord({ binding }),
+            );
+          }
+        }
+      }
+    }
+
+    if (knowledgeEffectsConducted || [...familyById.values()].includes("knowledge")) {
+      const proposalSummary = summarizeKnowledgeProposals(allKnowledgeProposals);
       emitObs({
-        event_name: "d3.turn.conversational_authority",
+        event_name: "d3.turn.knowledge_proposals",
         component: "d3.conversation",
         request_id: requestId,
         operation_id: reserved.operationId,
-        outcome: authority.attempted
-          ? authority.command?.status === "APPLIED" || authority.command?.status === "ALREADY_APPLIED"
-            ? "SUCCESS"
-            : authority.command?.status === "UNKNOWN"
-              ? "UNKNOWN"
-              : "FAILED"
-          : "PARTIAL",
+        generation_id: reply.generationId,
+        outcome: proposalSummary.proposal_present ? "PARTIAL" : "SUCCESS",
         meta: {
-          attempted: authority.attempted,
-          intent_clarity: authority.intentClarity,
-          operation: authority.operation ?? null,
-          command_status: authority.command?.status ?? null,
-          reason_code: authority.command?.reasonCode ?? null,
-          decision_id: authority.decisionId,
-          source: authority.source,
-          semantic_gate: true,
-          semantic_intent_id: pilotageBinding.intentId,
+          qualification_status: qualification.status,
+          reply_status: reply.status,
+          proposal_present: proposalSummary.proposal_present,
+          proposal_count: proposalSummary.proposal_count,
+          unified_conduction: true,
+          knowledge_outcomes: [...ownerOutcomeByIntentId.entries()]
+            .filter(([id]) => familyById.get(id) === "knowledge")
+            .map(([id, o]) => `${id}:${o}`)
+            .join("|")
+            .slice(0, 500),
         },
       });
     }
-  } else if (pilotageBinding && "ambiguous" in pilotageBinding) {
-    emitObs({
-      event_name: "d3.turn.conversational_authority",
-      component: "d3.conversation",
-      request_id: requestId,
-      operation_id: reserved.operationId,
-      outcome: "PARTIAL",
-      meta: {
-        attempted: false,
-        intent_clarity: "AMBIGUOUS",
-        semantic_gate: true,
-        reason: pilotageBinding.reason,
-      },
-    });
   }
+
+  const primaryPilotageEffect = pickPrimaryPilotageEffect(pilotageEffectRecords);
 
   // C02 fault injection — AFTER same-turn D5/D6 (SEM/TV order: Nora → qualify → authority).
   // Hook name is historical; it must not run before Nora anymore.
@@ -1554,8 +3296,11 @@ export async function postUserMessageAndNora(
         requestId,
         status: "UNKNOWN",
         idempotentReplay: false,
-        humanDecisionCreated: Boolean(authority?.humanDecisionCreated),
-        pilotageEffect: pilotageEffectFromAuthority(authority),
+        humanDecisionCreated: conversationalHumanDecisionCreated,
+        pilotageEffect: primaryPilotageEffect ?? pilotageEffectFromAuthority(authority),
+        pilotageEffects: pilotageEffectRecords.length > 0 ? pilotageEffectRecords : undefined,
+        knowledgeEffects:
+          knowledgeEffectRecords.length > 0 ? knowledgeEffectRecords : undefined,
         noraMode: reply.mode,
       };
       try {
@@ -1576,33 +3321,46 @@ export async function postUserMessageAndNora(
         outcome: "UNKNOWN",
         error_category: "POST_AUTHORITY_FAULT",
       });
+      const faultRow = (
+        await db
+          .select({ resultJson: conversationTurnCommands.resultJson })
+          .from(conversationTurnCommands)
+          .where(eq(conversationTurnCommands.id, reserved.commandId))
+          .limit(1)
+      )[0];
       const resolved = await resolvePilotageEffectForReplay({
         pilotId,
         projectId: ctx.project?.id,
         clientTurnKey,
         userMessageId: reserved.userMessageId,
         fromJson: unknownPayload.pilotageEffect,
+        fromJsonEffects:
+          pilotageEffectRecords.length > 0 ? pilotageEffectRecords : undefined,
         humanDecisionCreated: unknownPayload.humanDecisionCreated,
+        resultJson: faultRow?.resultJson,
+        semanticIntentIds: extractDurablePilotageIntentIds({
+          fromJsonEffects:
+            pilotageEffectRecords.length > 0 ? pilotageEffectRecords : undefined,
+          resultJson: faultRow?.resultJson,
+        }),
       });
       return {
         ...unknownPayload,
         humanDecisionCreated: resolved.humanDecisionCreated,
         pilotageEffect: resolved.pilotageEffect,
+        pilotageEffects:
+          resolved.pilotageEffects ??
+          (pilotageEffectRecords.length > 0 ? pilotageEffectRecords : undefined),
+        knowledgeEffects:
+          unknownPayload.knowledgeEffects ??
+          (knowledgeEffectRecords.length > 0 ? knowledgeEffectRecords : undefined),
       };
     }
   }
 
-  const assistantId = newId("msg");
+  // Reuse id minted for unified conduction (provenance before ASSISTANT persist).
+  const assistantId = assistantMessageIdForEffects;
 
-  let capitalisation: Awaited<ReturnType<typeof maybeCapitalizeFromExchange>> = {
-    capitalisations: [],
-    selectionMethod: "semantic-proposals",
-    selectionLimit:
-      "SEM-02: capitalisation depuis propositions Nora typées (d4.record_knowledge).",
-    humanDecisionCreated: false,
-    ownershipLost: false,
-  };
-  let capitalisationError: string | undefined;
   type DocumentSaveResult = {
     status: string;
     documentId?: string;
@@ -1615,7 +3373,6 @@ export async function postUserMessageAndNora(
   };
   let documentSave: DocumentSaveResult | null = null;
   let documentSaveUnknown = false;
-  let ownershipLostBeforeD4 = false;
   const documentAct = studioProjection.documentAct;
   const documentaryIntentSignal = documentAct.kind !== "NONE";
   const missionIntent = studioProjection.publication;
@@ -1630,8 +3387,9 @@ export async function postUserMessageAndNora(
   let durableProposal: DocumentProposalExact | null = null;
   /** P1: set when concurrent fence diverges / is invalid — block silent strip+reinject. */
   let proposalAuthorityConflict: string | null = null;
-  const sectionScopedConfront =
-    documentAct.kind === "REVISE" && Boolean(documentAct.sectionHint);
+  // Documentary autonomy: Nora's full documentProposal is the write body.
+  // Studio no longer reconstructs via section/fragment heuristics.
+  const sectionScopedConfront = false;
   if (
     reply.status === "COMPLETE" &&
     qualification.documentProposal &&
@@ -1643,18 +3401,18 @@ export async function postUserMessageAndNora(
       const confront = confrontProposalWithFence(earlyCanonical.proposal, earlyExtract, {
         sectionScoped: sectionScopedConfront,
       });
-      if (!confront.ok) {
-        proposalAuthorityConflict = confront.reason;
-        durableProposal = null;
-      } else {
-        durableProposal = earlyCanonical.proposal;
-        if (confront.materialize) {
-          reply = {
-            ...reply,
-            content: `${reply.content.trimEnd()}\n\n${serializeProposalFence(durableProposal)}`,
-          };
-        }
+      // Option B — single canonical authority: documentProposal (C20).
+      // Fence is transport / rehydration only — never a competing write authority.
+      // LEGACY partial fences are historical-compatible reads, not current content authority.
+      durableProposal = earlyCanonical.proposal;
+      proposalAuthorityConflict = null;
+      if (confront.ok && confront.materialize) {
+        reply = {
+          ...reply,
+          content: `${reply.content.trimEnd()}\n\n${serializeProposalFence(durableProposal)}`,
+        };
       }
+      // Divergent fence ignored for content; integrity of D4 still uses durableProposal.
     }
   }
   // Semantic qualification visible before extract/D4. Absence of obs must never invent D4.
@@ -1669,83 +3427,23 @@ export async function postUserMessageAndNora(
     d4Effect: null,
   });
 
-  if (reply.status === "COMPLETE" && allowOwnerEffects) {
+  // C17: segment-limit suspension keeps work SUSPENDED (honest) but may still
+  // carry a complete document fence for D4 — do not require conversational COMPLETE.
+  const interruptedWithDocument = interruptedWithDocumentEarly;
+  const replyAllowsOwnerEffects =
+    allowOwnerEffects &&
+    (reply.status === "COMPLETE" || interruptedWithDocument);
+
+  if (replyAllowsOwnerEffects) {
     if (turnRaceHooks.beforeD4Effect) {
       await turnRaceHooks.beforeD4Effect();
     }
     if (!(await requireTurnOwnership(reserved.commandId, reserved.ownerToken))) {
       ownershipLostBeforeD4 = true;
-    } else {
-      try {
-        const knowledgeProposals = extractKnowledgeProposals(qualification);
-        const proposalSummary = summarizeKnowledgeProposals(knowledgeProposals);
-        emitObs({
-          event_name: "d3.turn.knowledge_proposals",
-          component: "d3.conversation",
-          request_id: requestId,
-          operation_id: reserved.operationId,
-          generation_id: reply.generationId,
-          outcome: proposalSummary.proposal_present ? "PARTIAL" : "SUCCESS",
-          meta: {
-            qualification_status: qualification.status,
-            reply_status: reply.status,
-            proposal_present: proposalSummary.proposal_present,
-            proposal_count: proposalSummary.proposal_count,
-            subject_count: proposalSummary.subject_count,
-            acquis_count: proposalSummary.acquis_count,
-            open_point_count: proposalSummary.open_point_count,
-          },
-        });
-        capitalisation = await maybeCapitalizeFromExchange(pilotId, preparationId, {
-          userText: content,
-          assistantText: reply.content,
-          generationId: reply.generationId,
-          userMessageId: reserved.userMessageId,
-          assistantMessageId: ownershipLostBeforeD4 ? null : assistantId,
-          proposals: knowledgeProposals,
-          turnFence: {
-            commandId: reserved.commandId,
-            ownerToken: reserved.ownerToken,
-            beforeFenceCheck: turnRaceHooks.beforeD4Effect,
-          },
-        });
-        const written = capitalisation.capitalisations.filter(
-          (c) => c.status === "AVAILABLE" || c.status === "OK",
-        ).length;
-        const failed = capitalisation.capitalisations.filter((c) => c.status === "FAILED").length;
-        emitObs({
-          event_name: "d3.turn.knowledge_capitalisation",
-          component: "d3.conversation",
-          request_id: requestId,
-          operation_id: reserved.operationId,
-          generation_id: reply.generationId,
-          outcome:
-            written > 0 ? "SUCCESS" : proposalSummary.proposal_present ? "PARTIAL" : "SUCCESS",
-          meta: {
-            proposal_present: proposalSummary.proposal_present,
-            proposal_count: proposalSummary.proposal_count,
-            capitalisation_written: written,
-            capitalisation_failed_count: failed,
-            reply_status: reply.status,
-          },
-        });
-        if (capitalisation.ownershipLost) {
-          ownershipLostBeforeD4 = true;
-        }
-      } catch {
-        capitalisationError = "CAPITALISATION_EXCEPTION";
-        emitObs({
-          event_name: "d3.turn.capitalisation_failed",
-          component: "d3.conversation",
-          request_id: requestId,
-          operation_id: reserved.operationId,
-          generation_id: reply.generationId,
-          outcome: "UNKNOWN",
-          error_category: "CAPITALISATION_EXCEPTION",
-        });
-      }
+    }
+    // Knowledge REQUEST_EFFECT is solely handled by unified conduction (no parallel fallback).
 
-      if (documentAct.kind === "CREATE" && !ownershipLostBeforeD4) {
+    if (documentAct.kind === "CREATE" && !ownershipLostBeforeD4) {
         // C-02/C-03: exact proposal from prior message OR canonical documentProposal OR fence.
         type ExactProposal = { title: string; contentMarkdown: string; contentSha256: string };
         let exact: ExactProposal | null = null;
@@ -1790,18 +3488,14 @@ export async function postUserMessageAndNora(
           if (!canonical.ok) {
             createBlocked = canonical.reason;
           } else {
+            // Canonical CREATE body = documentProposal; fence is transport only.
             const confront = confrontProposalWithFence(canonical.proposal, extracted);
-            if (!confront.ok) {
-              createBlocked = confront.reason;
-              proposalAuthorityConflict = confront.reason;
-              durableProposal = null;
-            } else {
-              exact = canonical.proposal;
-              durableProposal = exact;
-              if (confront.materialize) {
-                reply.content = `${reply.content.trim()}\n\n${serializeProposalFence(exact)}`;
-                extracted = extractContractualDocumentProposal(reply.content);
-              }
+            exact = canonical.proposal;
+            durableProposal = exact;
+            proposalAuthorityConflict = null;
+            if (confront.ok && confront.materialize) {
+              reply.content = `${reply.content.trim()}\n\n${serializeProposalFence(exact)}`;
+              extracted = extractContractualDocumentProposal(reply.content);
             }
           }
         } else if (extracted.ok) {
@@ -1848,7 +3542,11 @@ export async function postUserMessageAndNora(
           });
         } else {
           try {
-            const createIntents = effectIntents(qualification).filter(
+            // PREPARE|REQUEST_EFFECT create both write (Option B / AssetTrack AT-12).
+            // Natural « Prépare-moi une note » must not require the Pilote to say
+            // « Crée le document D4 ». Inspection-before-conservation remains revise-only
+            // (pendingDocumentCandidate requires an existing documentId — no migration).
+            const createIntents = documentaryMaterializeIntents(qualification).filter(
               (i) => i.capabilityId === "d4.create_document",
             );
             if (createIntents.length > 1) {
@@ -1858,7 +3556,10 @@ export async function postUserMessageAndNora(
                 act: "CREATE",
               };
             } else {
-              const createIntent = createIntents[0];
+              const createIntent =
+                (documentAct.kind === "CREATE" &&
+                  createIntents.find((i) => i.id === documentAct.intentId)) ||
+                createIntents[0];
               if (!createIntent) {
                 documentSave = {
                   status: "NOT_EXECUTED",
@@ -2022,6 +3723,193 @@ export async function postUserMessageAndNora(
               d4Effect: null,
             });
           } else {
+            // T2 — explicit conserve of sealed pdoc: skip proposal extraction / merge.
+            // Body authority is the candidate; no provider regenerates content here.
+            if (
+              focus?.pendingCandidateId?.trim() &&
+              isConserveProposalTransmit(content)
+            ) {
+              const observedHeadId =
+                focus.observedHeadRevisionId?.trim() || target.baseRevisionId;
+              const actualHeadId =
+                docs.find((d) => d.document.id === target.documentId)?.latestRevision
+                  ?.id ?? observedHeadId;
+              const sourceIsHistorical =
+                Boolean(focus.sourceRevisionId) &&
+                focus.sourceRevisionId !== actualHeadId;
+              let serverAuth: HistoricalSourceAuthorization | null = null;
+              if (sourceIsHistorical && focus.historicalAuthorizationId) {
+                const authLoad = await loadHistoricalSourceAuthorization({
+                  pilotId,
+                  preparationId,
+                  authorizationId: focus.historicalAuthorizationId,
+                });
+                serverAuth = authLoad.ok ? authLoad.authorization : null;
+              }
+              let conserveBlocked: string | null = null;
+              let conserveContent = "";
+              let conserveTitle = target.title;
+              let conserveSource: {
+                kind: "SAME_TURN_SNAPSHOT";
+                commandId: string;
+              } = { kind: "SAME_TURN_SNAPSHOT", commandId: reserved.commandId };
+              const loaded = await loadPendingDocumentCandidate({
+                pilotId,
+                preparationId,
+                candidateId: focus.pendingCandidateId,
+                expectedContentSha256: focus.pendingCandidateContentSha256,
+              });
+              if (!loaded.ok) {
+                conserveBlocked = loaded.reason;
+              } else {
+                const c = loaded.candidate;
+                if (
+                  c.documentId !== target.documentId ||
+                  c.sourceRevisionId !== target.baseRevisionId
+                ) {
+                  conserveBlocked = "CANDIDATE_IDENTITY_MISMATCH";
+                } else if (c.observedHeadRevisionId !== observedHeadId) {
+                  conserveBlocked = "CANDIDATE_HEAD_MOVED";
+                } else {
+                  const bound = assertHistoricalAuthBoundToCandidate({
+                    sourceIsHistorical,
+                    candidate: c,
+                    authorization: serverAuth,
+                    actualHeadRevisionId: actualHeadId,
+                  });
+                  if (!bound.ok) {
+                    conserveBlocked = bound.reason;
+                  } else {
+                    conserveContent = c.contentMarkdown;
+                    conserveTitle = c.title;
+                    conserveSource = {
+                      kind: "SAME_TURN_SNAPSHOT",
+                      commandId: c.turnCommandId,
+                    };
+                  }
+                }
+              }
+              if (conserveBlocked) {
+                documentSave = {
+                  status: "NOT_EXECUTED",
+                  reason: conserveBlocked,
+                  documentId: target.documentId,
+                  baseRevisionId: target.baseRevisionId,
+                  act: "REVISE",
+                };
+              } else {
+                const reviseIntents = effectIntents(qualification).filter(
+                  (i) => i.capabilityId === "d4.revise_document",
+                );
+                const reviseIntent = reviseIntents[0];
+                if (!reviseIntent) {
+                  documentSave = {
+                    status: "NOT_EXECUTED",
+                    reason: "MISSING_REVISE_INTENT",
+                    documentId: target.documentId,
+                    baseRevisionId: target.baseRevisionId,
+                    act: "REVISE",
+                  };
+                } else {
+                  const clientSalt =
+                    opts?.correlationKey?.trim() ||
+                    `conserve-${reserved.commandId}`;
+                  const admitted = admitDocumentCommand({
+                    commandId: reserved.commandId,
+                    operationId: reserved.operationId,
+                    userMessageId: reserved.userMessageId,
+                    qualifiedIntentId: reviseIntent.id,
+                    action: "REVISE",
+                    preparationId,
+                    documentId: target.documentId,
+                    baseRevisionId: target.baseRevisionId,
+                    ...(sourceIsHistorical
+                      ? {
+                          sourceRevisionId: target.baseRevisionId,
+                          observedHeadRevisionId: observedHeadId,
+                          confirmedHistoricalSource: true,
+                        }
+                      : focus?.sourceRevisionId
+                        ? {
+                            sourceRevisionId: target.baseRevisionId,
+                            observedHeadRevisionId: observedHeadId,
+                            confirmedHistoricalSource: false,
+                          }
+                        : {}),
+                    sectionHint: documentAct.sectionHint,
+                    source: conserveSource,
+                    title: conserveTitle,
+                    contentMarkdown: conserveContent,
+                    clientCorrelationSalt: clientSalt,
+                  });
+                  if (!admitted.ok) {
+                    documentSave = {
+                      status: "NOT_EXECUTED",
+                      reason: admitted.reason,
+                      documentId: target.documentId,
+                      baseRevisionId: target.baseRevisionId,
+                      act: "REVISE",
+                    };
+                  } else {
+                    const sealed = await sealAndApplyDocumentCommand({
+                      pilotId,
+                      fence: {
+                        commandId: reserved.commandId,
+                        ownerToken: reserved.ownerToken,
+                        beforeFenceCheck: turnRaceHooks.beforeD4Effect,
+                      },
+                      binding: admitted.binding,
+                    });
+                    if (!sealed.sealApplied) {
+                      documentSave = {
+                        status: "NOT_EXECUTED",
+                        reason: "BINDING_SEAL_FAILED",
+                        documentId: target.documentId,
+                        baseRevisionId: target.baseRevisionId,
+                        act: "REVISE",
+                      };
+                    } else {
+                      const revised = sealed.effect;
+                      documentSave = {
+                        ...revised,
+                        act: "REVISE",
+                        baseRevisionId:
+                          "baseRevisionId" in revised &&
+                          typeof (revised as { baseRevisionId?: string }).baseRevisionId ===
+                            "string"
+                            ? (revised as { baseRevisionId: string }).baseRevisionId
+                            : target.baseRevisionId,
+                      };
+                      if (
+                        documentSave.status === "AVAILABLE" &&
+                        focus.pendingCandidateId
+                      ) {
+                        await markPendingCandidateConsumed({
+                          pilotId,
+                          preparationId,
+                          candidateId: focus.pendingCandidateId,
+                        });
+                      }
+                    }
+                  }
+                }
+              }
+              emitDocumentProposalObs({
+                requestId,
+                operationId: reserved.operationId,
+                generationId: reply.generationId,
+                act: "REVISE",
+                extracted: extractContractualDocumentProposal(reply.content),
+                refuseCode:
+                  documentSave?.status === "AVAILABLE"
+                    ? null
+                    : typeof documentSave?.reason === "string"
+                      ? documentSave.reason
+                      : "CONSERVE_ONLY",
+                d4Attempted: documentSave?.status === "AVAILABLE",
+                d4Effect: documentSave?.status ?? null,
+              });
+            } else {
             let extracted = extractContractualDocumentProposal(reply.content);
             let reviseProposalContent: string | null = null;
             let reviseBlocked: string | null = null;
@@ -2066,17 +3954,14 @@ export async function postUserMessageAndNora(
                 const confront = confrontProposalWithFence(canonical.proposal, extracted, {
                   sectionScoped: sectionScopedConfront,
                 });
-                if (!confront.ok) {
-                  reviseBlocked = confront.reason;
-                  proposalAuthorityConflict = confront.reason;
-                  durableProposal = null;
-                } else {
-                  reviseProposalContent = canonical.proposal.contentMarkdown;
-                  durableProposal = canonical.proposal;
-                  if (confront.materialize) {
-                    reply.content = `${reply.content.trim()}\n\n${serializeProposalFence(canonical.proposal)}`;
-                    extracted = extractContractualDocumentProposal(reply.content);
-                  }
+                // Single canonical authority: qualification.documentProposal.
+                // Divergent LEGACY fence must not override the proposal body.
+                reviseProposalContent = canonical.proposal.contentMarkdown;
+                durableProposal = canonical.proposal;
+                proposalAuthorityConflict = null;
+                if (confront.ok && confront.materialize) {
+                  reply.content = `${reply.content.trim()}\n\n${serializeProposalFence(canonical.proposal)}`;
+                  extracted = extractContractualDocumentProposal(reply.content);
                 }
               }
             } else if (extracted.ok) {
@@ -2108,15 +3993,16 @@ export async function postUserMessageAndNora(
                 d4Effect: null,
               });
             } else {
-              const merged = applyTargetedSectionRevision(
-                target.baseContent,
-                reviseProposalContent,
-                documentAct.sectionHint,
-              );
-              if (!merged.ok) {
+              // Documentary autonomy — seal Nora's complete proposal as-is.
+              // No fragment/section reconstruction; D4 persists the exact body.
+              const mergedContent = reviseProposalContent;
+              const noDelta =
+                mergedContent.replace(/\r\n/g, "\n") ===
+                target.baseContent.replace(/\r\n/g, "\n");
+              if (noDelta) {
                 documentSave = {
                   status: "NOT_EXECUTED",
-                  reason: merged.reason,
+                  reason: "DOCUMENT_NO_DELTA",
                   documentId: target.documentId,
                   baseRevisionId: target.baseRevisionId,
                   act: "REVISE",
@@ -2127,38 +4013,15 @@ export async function postUserMessageAndNora(
                   generationId: reply.generationId,
                   act: "REVISE",
                   extracted,
-                  scopeVerdict: merged.reason,
-                  refuseCode: merged.reason,
+                  scopeVerdict: "DOCUMENT_NO_DELTA",
+                  refuseCode: "DOCUMENT_NO_DELTA",
                   d4Attempted: false,
                   d4Effect: null,
                 });
               } else {
-                const scopeCheck = assertSectionScope(
-                  target.baseContent,
-                  merged.content,
-                  documentAct.sectionHint,
-                );
-                if (!scopeCheck.ok) {
-                  documentSave = {
-                    status: "NOT_EXECUTED",
-                    reason: scopeCheck.reason,
-                    documentId: target.documentId,
-                    baseRevisionId: target.baseRevisionId,
-                    act: "REVISE",
-                  };
-                  emitDocumentProposalObs({
-                    requestId,
-                    operationId: reserved.operationId,
-                    generationId: reply.generationId,
-                    act: "REVISE",
-                    extracted,
-                    scopeVerdict: scopeCheck.reason,
-                    refuseCode: scopeCheck.reason,
-                    d4Attempted: false,
-                    d4Effect: null,
-                  });
-                } else {
-                  const reviseIntents = effectIntents(qualification).filter(
+                  // PREPARE|REQUEST_EFFECT — pending inspect uses either;
+                  // conserve/write further down still requires explicit conserve of sealed pdoc.
+                  const reviseIntents = documentaryMaterializeIntents(qualification).filter(
                     (i) => i.capabilityId === "d4.revise_document",
                   );
                   if (reviseIntents.length !== 1) {
@@ -2173,7 +4036,10 @@ export async function postUserMessageAndNora(
                       act: "REVISE",
                     };
                   } else {
-                    const reviseIntent = reviseIntents[0]!;
+                    const reviseIntent =
+                      (documentAct.kind === "REVISE" &&
+                        reviseIntents.find((i) => i.id === documentAct.intentId)) ||
+                      reviseIntents[0]!;
                     const clientSalt =
                       opts?.correlationKey?.trim() ||
                       `${target.documentId}:${target.baseRevisionId}`;
@@ -2241,14 +4107,22 @@ export async function postUserMessageAndNora(
                     // P0-A — REVISE via conversation never writes D4 unless explicit conserve of sealed pdoc.
                     // Absence of documentFocus must NOT fall through to admit/seal (prior gap).
                     // Sas manual editor uses documents API directly — out of this branch.
+                    // Human conserve authority: exact DOC_CONSERVE_PROPOSAL transmit + sealed
+                    // candidate identity on focus (button sets conserveProposal; transmit alone
+                    // with bound pdoc is the same explicit choice — freeform text never writes).
                     const conserveRequested =
-                      isConserveProposalTransmit(content) ||
-                      focus?.conserveProposal === true;
+                      Boolean(focus?.pendingCandidateId) &&
+                      Boolean(focus?.documentId) &&
+                      isConserveProposalTransmit(content);
                     if (!conserveRequested) {
-                      // Title must match leading H1 when present (canonicalizeDocumentProposal).
+                      // Métier title only — never promote document-part-N synthetic labels.
+                      const rawPropTitle = durableProposal?.title?.trim() || "";
+                      const safePropTitle = /^document-part-\d+$/i.test(rawPropTitle)
+                        ? ""
+                        : rawPropTitle;
                       const proposalTitle =
-                        /^#\s+(.+?)(?:\r?\n|$)/.exec(merged.content)?.[1]?.trim() ||
-                        durableProposal?.title?.trim() ||
+                        /^#\s+(.+?)(?:\r?\n|$)/.exec(mergedContent)?.[1]?.trim() ||
+                        safePropTitle ||
                         target.title;
                       // Historical proposals require a server hauth already bound on focus.
                       if (
@@ -2282,7 +4156,7 @@ export async function postUserMessageAndNora(
                         sourceRevisionId: target.baseRevisionId,
                         observedHeadRevisionId: observedHeadId,
                         title: proposalTitle,
-                        contentMarkdown: merged.content,
+                        contentMarkdown: mergedContent,
                         historicalAuthorizationId:
                           focus?.historicalAuthorizationId ?? null,
                       });
@@ -2328,7 +4202,7 @@ export async function postUserMessageAndNora(
                       }
                     } else {
                     // F1/P0-A/B conserve: sealed candidate required — never regenerate; never trust client body.
-                    let conserveContent = merged.content;
+                    let conserveContent = mergedContent;
                     let conserveTitle = target.title;
                     let conserveSource = reviseSource;
                     let conserveBlocked: string | null = null;
@@ -2497,9 +4371,9 @@ export async function postUserMessageAndNora(
                     } // conserveRequested else
                     } // historical confirmation gate
                   } // reviseIntents cardinality else
-                }
-              }
-            }
+              } // noDelta else — seal Nora proposal as-is
+            } // reviseProposalContent present
+            } // else: non-conserve proposal path
           }
           emitObs({
             event_name: "d3.turn.document_revise",
@@ -2536,7 +4410,6 @@ export async function postUserMessageAndNora(
           });
         }
       }
-    }
   }
 
   const documentEffectForAck: DocumentEffectSummary | null =
@@ -3362,11 +5235,81 @@ export async function postUserMessageAndNora(
   }
 
   // E07 — post-effect métier restitution: final assistant text must match Studio outcome.
-  if (!ownershipLostBeforeD4 && authority?.attempted) {
+  if (
+    !ownershipLostBeforeD4 &&
+    (pilotageEffectRecords.some((e) => e.attempted) || authority?.attempted)
+  ) {
     assistantBody = composePilotageEffectRestitution({
       priorContent: assistantBody,
-      effect: pilotageEffectFromAuthority(authority) ?? null,
+      effect: primaryPilotageEffect ?? pilotageEffectFromAuthority(authority) ?? null,
+      effects: pilotageEffectRecords.length > 0 ? pilotageEffectRecords : undefined,
     });
+  }
+  // Option B / E3 D.3 — D4 knowledge outcomes without technical intent ids in primary copy.
+  if (!ownershipLostBeforeD4 && knowledgeEffectRecords.length > 0) {
+    assistantBody = composeKnowledgeEffectRestitution({
+      priorContent: assistantBody,
+      effects: knowledgeEffectRecords,
+    });
+  }
+
+  // Operational confirmations stay in the durable activity, not the conversational body.
+  // A failed append must not cancel an owner result already confirmed.
+  if (!ownershipLostBeforeD4) {
+    const facts = [
+      ...knowledgeEffectActivityFacts(knowledgeEffectRecords).map((fact) => ({
+        ...fact,
+        phase: "nora.effect.knowledge",
+        kind: "KNOWLEDGE_EFFECT",
+        ownerRef: fact.ownerRef,
+      })),
+      ...pilotageEffectActivityFacts(pilotageEffectRecords).map((fact) => ({
+        ...fact,
+        phase: "nora.effect.pilotage",
+        kind: "PILOTAGE_EFFECT",
+      })),
+    ];
+    let missed = facts;
+    try {
+      const { appendActivityEvent, appendActivityFactsSafely } = await import(
+        "./activity-projection"
+      );
+      const result = await appendActivityFactsSafely(facts, async (fact) => {
+        const ownerRef = fact.ownerRef?.trim() || "";
+        await appendActivityEvent({
+          conversationId: reserved.conversationId,
+          turnCommandId: reserved.commandId,
+          ownerPilotId: pilotId,
+          generationId: reply.generationId ?? null,
+          phase: fact.phase,
+          nature:
+            fact.status === "UNKNOWN"
+              ? "UNCERTAIN"
+              : fact.status === "COMPLETED"
+                ? "COMPLETED"
+                : "OBSERVED",
+          status: fact.status,
+          summary: fact.summary.slice(0, 240),
+          detail: {
+            kind: fact.kind,
+            ...(ownerRef ? { ownerRef } : {}),
+          },
+          ownerToken: reserved.ownerToken,
+        });
+      });
+      missed = result.missed;
+    } catch {
+      missed = facts;
+    }
+    if (missed.length > 0) {
+      const note = [
+        "Certaines confirmations opérationnelles n'ont pas pu être inscrites dans l'activité.",
+        ...missed.map((fact) => fact.summary),
+      ].join("\n");
+      assistantBody = assistantBody.trim()
+        ? `${assistantBody.trimEnd()}\n\n${note}`
+        : note;
+    }
   }
 
   // E08 POST-UAT — publication outcome after Studio owners; strip pre-effect hedges.
@@ -3404,9 +5347,11 @@ export async function postUserMessageAndNora(
       ? "UNKNOWN"
       : reply.status === "COMPLETE"
         ? "COMPLETE"
-        : reply.status === "UNKNOWN"
-          ? "UNKNOWN"
-          : "FAILED";
+        : reply.status === "INTERRUPTED"
+          ? "UNKNOWN" // suspended cognitive work — not a failed turn fabrication
+          : reply.status === "UNKNOWN"
+            ? "UNKNOWN"
+            : "FAILED";
 
   if (
     !ownershipLostBeforeD4 &&
@@ -3445,6 +5390,9 @@ export async function postUserMessageAndNora(
     assistantMessageId: ownershipLostBeforeD4 ? null : assistantId,
     operationId: reserved.operationId,
     requestId,
+    turnCommandId: reserved.commandId,
+    preparedContract,
+    cognitiveWork: cognitiveWorkMeta,
     noraMode: reply.mode,
     status: turnStatus === "COMPLETE" ? reply.status : turnStatus,
     generationId: reply.generationId,
@@ -3499,8 +5447,13 @@ export async function postUserMessageAndNora(
     historicalAuthorization: ownershipLostBeforeD4 ? null : historicalAuthorizationOut,
     idempotentReplay: false,
     humanDecisionCreated:
-      Boolean(authority?.humanDecisionCreated) || Boolean(publicationMandateDecisionId),
-    pilotageEffect: pilotageEffectFromAuthority(authority),
+      conversationalHumanDecisionCreated ||
+      Boolean(authority?.humanDecisionCreated) ||
+      Boolean(publicationMandateDecisionId),
+    pilotageEffect: primaryPilotageEffect ?? pilotageEffectFromAuthority(authority),
+    pilotageEffects: pilotageEffectRecords.length > 0 ? pilotageEffectRecords : undefined,
+    knowledgeEffects:
+      knowledgeEffectRecords.length > 0 ? knowledgeEffectRecords : undefined,
     missionProjection,
     nextTurnKind,
     pendingEffectBlocked,
@@ -3535,7 +5488,37 @@ export async function postUserMessageAndNora(
       documentSave,
       visualComposition: qualification.visualComposition,
     }),
+    realizationSelection: selectionBinding || null,
+    mobilizedAttemptIds: mobilizedAttemptIds.length > 0 ? mobilizedAttemptIds : undefined,
   };
+
+  if (preparedContract?.contractId && resultPayload.turnProjection && ctx.project) {
+    const persisted = (
+      await db
+        .select({
+          id: technicalContracts.id,
+          version: technicalContracts.version,
+          title: technicalContracts.title,
+          sourceTurnCommandId: technicalContracts.sourceTurnCommandId,
+          projectId: technicalContracts.projectId,
+          pilotId: technicalContracts.pilotId,
+        })
+        .from(technicalContracts)
+        .where(
+          and(
+            eq(technicalContracts.id, preparedContract.contractId),
+            eq(technicalContracts.projectId, ctx.project.id),
+            eq(technicalContracts.pilotId, pilotId),
+          ),
+        )
+        .limit(1)
+    )[0];
+    resultPayload.turnProjection = applyPersistedContractProvenance(
+      resultPayload.turnProjection,
+      persisted ?? null,
+      { projectId: ctx.project.id, pilotId },
+    );
+  }
 
   if (turnRaceHooks.beforeTerminalCommit) {
     await turnRaceHooks.beforeTerminalCommit();
@@ -3598,6 +5581,24 @@ export async function postUserMessageAndNora(
       generationId: reply.generationId,
       userMessageId: reserved.userMessageId,
     });
+    // ConfirmedD4Effect has no intentId — promote attempted/ownerRef only; never invent intents.
+    const reconciledKnowledge = reconcileKnowledgeEffectsFromDurableInfo({
+      effects: resultPayload.knowledgeEffects ?? knowledgeEffectRecords,
+      capitalisationRows: knowledgeEffectRecords
+        .filter((e) => e.semanticIntentId && e.ownerRef)
+        .map((e) => ({
+          intentId: e.semanticIntentId,
+          status: e.status,
+          kind: e.proposalKind ?? undefined,
+          id: e.ownerRef ?? undefined,
+          reason: e.reason ?? undefined,
+        })),
+      reconstituted: reconstituted.capitalisation.map((c) => ({
+        id: c.id,
+        kind: c.kind,
+        status: c.status,
+      })),
+    });
     return {
       ...resultPayload,
       status: "UNKNOWN",
@@ -3605,6 +5606,10 @@ export async function postUserMessageAndNora(
       capitalisation: reconstituted.capitalisation,
       capitalisationLimit: reconstituted.capitalisationLimit,
       documentSave: reconstituted.documentSave,
+      knowledgeEffects:
+        reconciledKnowledge.length > 0
+          ? reconciledKnowledge
+          : resultPayload.knowledgeEffects,
     };
   }
 
@@ -3623,6 +5628,23 @@ export async function postUserMessageAndNora(
       generationId: reply.generationId,
       userMessageId: reserved.userMessageId,
     });
+    const reconciledKnowledge = reconcileKnowledgeEffectsFromDurableInfo({
+      effects: resultPayload.knowledgeEffects ?? knowledgeEffectRecords,
+      capitalisationRows: knowledgeEffectRecords
+        .filter((e) => e.semanticIntentId && e.ownerRef)
+        .map((e) => ({
+          intentId: e.semanticIntentId,
+          status: e.status,
+          kind: e.proposalKind ?? undefined,
+          id: e.ownerRef ?? undefined,
+          reason: e.reason ?? undefined,
+        })),
+      reconstituted: reconstituted.capitalisation.map((c) => ({
+        id: c.id,
+        kind: c.kind,
+        status: c.status,
+      })),
+    });
     return {
       ...resultPayload,
       status: "UNKNOWN",
@@ -3630,6 +5652,10 @@ export async function postUserMessageAndNora(
       capitalisation: reconstituted.capitalisation,
       capitalisationLimit: reconstituted.capitalisationLimit,
       documentSave: reconstituted.documentSave,
+      knowledgeEffects:
+        reconciledKnowledge.length > 0
+          ? reconciledKnowledge
+          : resultPayload.knowledgeEffects,
       preparationProjection: { status: "SKIPPED_OWNERSHIP" },
     };
   }
@@ -3660,6 +5686,29 @@ export async function postUserMessageAndNora(
     resultPayload.preparationProjection = preparationProjectionAck;
   }
 
+  if (turnStatus === "COMPLETE" && applied.applied && !ctx.project?.id && !ownershipLostBeforeD4) {
+    try {
+      await applyFirstPreparationTitle({
+        pilotId,
+        preparationId,
+        turnCommandId: reserved.commandId,
+        suggested: qualification.suggestedPreparationTitle ?? "",
+      });
+    } catch {
+      emitObs({
+        event_name: "d2.preparation_title.apply_failed",
+        component: "d3.conversation",
+        request_id: requestId,
+        operation_id: reserved.operationId,
+        generation_id: reply.generationId,
+        outcome: "FAILED",
+        error_category: "PREPARATION_TITLE_APPLY_FAILED",
+        resource_ref: preparationId,
+        meta: { kind: "first_title", status: "FAILED" },
+      });
+    }
+  }
+
   emitObs({
     event_name: "d3.turn.completed",
     component: "d3.conversation",
@@ -3679,6 +5728,10 @@ export async function postUserMessageAndNora(
     },
   });
 
+  if (continuityMutationHook.beforeProjection) await continuityMutationHook.beforeProjection();
+  if (await dependentSelectionRestricted(pilotId, JSON.stringify(resultPayload))) {
+    return maskDependentTurn(resultPayload);
+  }
   return resultPayload;
 }
 

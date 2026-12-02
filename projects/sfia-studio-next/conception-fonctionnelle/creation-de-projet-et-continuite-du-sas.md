@@ -246,7 +246,7 @@ Les qualificatifs ci-dessus concernent **les textes examinés**, pas une compati
 
 ## 9. Ensemble 07 — Création du projet et qualification initiale de trajectoire (validation Morris 20/11/2026)
 
-**Statut de contenu : VALIDATED BY MORRIS — 2026-11-20.** Complément normatif D2 à la spécification R2 existante, avec [contrat UX Projet & Trajectoire](../construction/convergence-ux-ui-globale/ensemble-07-projet-trajectoire-conception-fonctionnelle-contrat-ux.md) et [dossier d'architecture fonctionnelle et technique](../construction/convergence-ux-ui-globale/ensemble-07-dossier-architecture-fonctionnelle-technique-candidat.md). **Publication candidate sur branche Git : non mergée dans main ; réalisation, preuve et adoption non acquises.** Les anciennes règles D2 conservent leur portée ; aucune création implicite de projet, de cycle, de CKI, de méthode ou d'effet Git.
+**Statut de contenu : VALIDATED BY MORRIS — 2026-11-20.** Complément normatif D2 à la spécification R2 existante, avec [contrat UX Projet & Trajectoire](../ux-ui/contrats-visuels/convergence-ux-ui-globale/ensemble-07-projet-trajectoire-conception-fonctionnelle-contrat-ux.md) et [dossier d'architecture fonctionnelle et technique](../architecture-technique/parcours-projet/ensemble-07-dossier-architecture-fonctionnelle-technique-candidat.md). **Publication candidate sur branche Git : non mergée dans main ; réalisation, preuve et adoption non acquises.** Les anciennes règles D2 conservent leur portée ; aucune création implicite de projet, de cycle, de CKI, de méthode ou d'effet Git.
 
 ### 9.1. Règles additionnelles D2 validées en contenu
 

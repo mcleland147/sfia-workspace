@@ -10,11 +10,16 @@ import {
   trajectoryQualificationOperations,
 } from "@/db/schema";
 import {
-  buildInitialForecast,
-  qualificationInputFingerprint,
+  assembleForecastFromSteps,
+  CYCLE_LABELS,
+  CYCLE_TYPES,
+  forecastInputSufficiency,
+  forecastStepsFromQualificationIntents,
   parseForecastJson,
+  qualificationInputFingerprint,
   validateStructuredForecast,
   type ForecastBuildResult,
+  type ForecastStep,
 } from "@/domains/pilotage/forecast-builder";
 import {
   initialQualificationComposerReason,
@@ -152,7 +157,7 @@ function resumeAssistantContent(
   if (parsed.assistantContent?.trim()) return parsed.assistantContent;
   if (parsed.clarificationQuestion?.trim()) return parsed.clarificationQuestion;
   if (parsed.forecastSteps?.length) {
-    return buildAssistantContent(
+    return buildAssistantContentFallback(
       {
         kind: "PROPOSE",
         steps: parsed.forecastSteps,
@@ -164,7 +169,7 @@ function resumeAssistantContent(
       projectName,
     );
   }
-  return buildAssistantContent(
+  return buildAssistantContentFallback(
     {
       kind: "PROPOSE",
       steps: [],
@@ -510,26 +515,285 @@ async function stillOwnsOperation(opId: string, ownerToken: string): Promise<boo
   return Boolean(row);
 }
 
-function buildAssistantContent(
+/**
+ * Deterministic fallback narrative (tutoiement). Used when Nora cognitive
+ * generation is unavailable — never presented as a substitute for D5 structure.
+ */
+function buildAssistantContentFallback(
   built: ForecastBuildResult,
   projectName: string,
 ): string {
   if (built.kind === "CLARIFICATION") {
     return built.question;
   }
-  return [
-    `Projet **${projectName}** — proposition de trajectoire initiale (non retenue).`,
+  const first = built.steps[0];
+  const follow = built.steps.slice(1);
+  const lines = [
+    `**${projectName}** — voici ma première recommandation de trajectoire (non retenue).`,
     "",
-    built.summary,
+    built.summary.trim(),
     "",
-    "Vous pouvez accepter cette direction, la contester ou demander un autre premier cycle — chaque décision d'ouverture reste la vôtre.",
-  ].join("\n");
+  ];
+  if (first) {
+    lines.push(
+      `Je te recommande de commencer par **${first.cycleType.replace(/_/g, " ").toLowerCase()}** : ${first.rationale}`,
+    );
+    lines.push("");
+  }
+  if (follow.length > 0) {
+    lines.push("Ensuite, selon ce que ce premier cycle aura clarifié :");
+    for (const s of follow) {
+      lines.push(
+        `- **${s.cycleType.replace(/_/g, " ").toLowerCase()}** — ${s.rationale}`,
+      );
+    }
+    lines.push("");
+  }
+  if (built.orientation?.trim()) {
+    lines.push(`Orientation proposée : ${built.orientation.trim()}`);
+    lines.push("");
+  }
+  lines.push(
+    "Tu peux retenir cette direction, la contester ou demander un autre premier cycle — l’ouverture d’un cycle reste une décision distincte, à toi.",
+  );
+  return lines.join("\n");
+}
+
+/**
+ * ML5 — Nora proposes structured forecast steps; D5 validates catalog membership.
+ * Replaces lexical inferPreferredFirstCycle. No regex / dictionary cycle choice.
+ */
+async function buildCognitiveForecast(input: {
+  projection: ReturnType<typeof parseProjectionJson> | null;
+  previewSummary: string;
+  projectName: string;
+}): Promise<{
+  built: ForecastBuildResult;
+  structureSource: "NORA_COGNITIVE" | "STRUCTURED_FALLBACK";
+}> {
+  const sufficiency = forecastInputSufficiency({
+    projection: input.projection,
+    previewSummary: input.previewSummary,
+  });
+  if (!sufficiency.ok) {
+    return { built: sufficiency.result, structureSource: "STRUCTURED_FALLBACK" };
+  }
+  const { CYCLE_CKI, resolveCkiDirectory } = await import("./cki-resolve");
+  const { readFileSync, existsSync } = await import("node:fs");
+  const { resolve } = await import("node:path");
+  const ckiDir = resolveCkiDirectory();
+  const catalogLines = CYCLE_TYPES.map((t) => {
+    const label = CYCLE_LABELS[t];
+    const ckiId = CYCLE_CKI[t];
+    let purpose = "";
+    let pertinent = "";
+    try {
+      const file = resolve(ckiDir, `${ckiId}.md`);
+      if (existsSync(file)) {
+        const text = readFileSync(file, "utf8");
+        const result = /\*\*Résultat recherché\s*:\*\*\s*([^\n]+)/i.exec(text);
+        const pert = /- \*\*Pertinent\s*:\*\*\s*([^\n]+)/i.exec(text);
+        if (result?.[1]) purpose = result[1].trim();
+        if (pert?.[1]) pertinent = pert[1].trim();
+      }
+    } catch {
+      /* catalog enrichment best-effort */
+    }
+    return [
+      `- ${t} (${label})`,
+      purpose ? `  Finalité: ${purpose}` : null,
+      pertinent ? `  Pertinent si: ${pertinent}` : null,
+      `  CKI: ${ckiId} (référence méthodologique — ne pas activer comme CKI principal d'un cycle non ouvert)`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }).join("\n");
+  try {
+    const { generateNoraReply } = await import("@/domains/conversation/nora-adapter");
+    const { buildCognitivePolicy } = await import("@/domains/conversation/cognitive-policy");
+    const policy = buildCognitivePolicy(
+      `Qualification trajectoire ${input.projectName}`,
+      undefined,
+      { profileHint: "analyse", effortHint: "medium" },
+    );
+    const slimPolicy = {
+      ...policy,
+      toolAllowlist: [] as typeof policy.toolAllowlist,
+      budgets: {
+        ...policy.budgets,
+        maxProviderCalls: Math.min(policy.budgets.maxProviderCalls, 2),
+        maxD4ToolCalls: 0,
+        maxGitToolCalls: 0,
+        maxD4CharsReturned: 0,
+      },
+    };
+    const reply = await generateNoraReply({
+      userText: [
+        `Le projet « ${input.projectName} » vient d'être créé.`,
+        "Propose une première trajectoire de cycles SFIA proportionnée aux acquis SAS.",
+        "Choisis 1 à 3 types dans le catalogue enrichi (finalité, pertinence, CKI).",
+        "Émets des intents d5.pilotage_command mode=PREPARE operation=PROPOSE_TRAJECTORY avec parameters.cycleType pour chaque étape (ordre = ordre des intents).",
+        "N'ouvre aucun cycle. Ne demande pas au Pilote de choisir un type si les acquis suffisent.",
+        "Clarifie seulement si une information déterminante manque vraiment.",
+        "Si tu ne peux pas structurer une proposition exploitable, dis-le clairement — n'invente pas une trajectoire par défaut.",
+      ].join("\n"),
+      contextSnippets: [
+        `Intention: ${input.projection?.intention?.value || "(non précisée)"}`,
+        `Résultat attendu: ${input.projection?.desiredOutcome?.value || "(non précisé)"}`,
+        `Périmètre: ${input.projection?.initialScope?.value || "(non précisé)"}`,
+        (input.projection?.openQuestions ?? [])
+          .map((q) => q.value?.trim())
+          .filter(Boolean)
+          .length
+          ? `Points ouverts: ${(input.projection?.openQuestions ?? [])
+              .map((q) => q.value?.trim())
+              .filter(Boolean)
+              .slice(0, 8)
+              .join(" · ")}`
+          : "Points ouverts: (aucun structuré)",
+        input.previewSummary
+          ? `Synthèse SAS: ${input.previewSummary.slice(0, 1200)}`
+          : "",
+        `Catalogue cycles SFIA (uniquement ces types — guidance CKI référentielle):\n${catalogLines}`,
+      ].filter(Boolean),
+      policyOverride: slimPolicy,
+    });
+    const fromIntents = forecastStepsFromQualificationIntents(
+      reply.qualification?.intents ?? [],
+    );
+    let steps: ForecastStep[] = fromIntents;
+    if (!steps.length && reply.qualification) {
+      const raw = (reply.qualification as { forecastSteps?: unknown }).forecastSteps;
+      const parsed = parseForecastJson(raw);
+      if (parsed?.length) steps = parsed;
+    }
+    if (steps.length) {
+      const assembled = assembleForecastFromSteps(steps);
+      const validated = validateStructuredForecast(assembled);
+      if (validated.ok && assembled.kind === "PROPOSE") {
+        return { built: assembled, structureSource: "NORA_COGNITIVE" };
+      }
+    }
+    if (
+      reply.qualification?.status === "NEEDS_CLARIFICATION" &&
+      (reply.qualification.clarifications?.length ?? 0) > 0
+    ) {
+      return {
+        built: {
+          kind: "CLARIFICATION",
+          question:
+            reply.qualification.clarifications![0] ||
+            (reply.content || "").trim() ||
+            "Précise le premier résultat utile attendu.",
+          missing: ["clarification Nora"],
+        },
+        structureSource: "NORA_COGNITIVE",
+      };
+    }
+    // No deterministic cycle substitution — honest structure failure / clarification.
+    const honest =
+      (reply.content || "").trim() ||
+      "Je n'ai pas pu structurer une trajectoire exploitable à partir des acquis. Précise le premier résultat utile attendu, ou demande-moi de reprendre l'analyse.";
+    return {
+      built: {
+        kind: "CLARIFICATION",
+        question: honest.slice(0, 1200),
+        missing: ["structure trajectoire Nora"],
+      },
+      structureSource: "STRUCTURED_FALLBACK",
+    };
+  } catch {
+    return {
+      built: {
+        kind: "CLARIFICATION",
+        question:
+          "La recommandation de trajectoire n'a pas pu être produite. Tu peux reformuler l'intention ou me demander de reprendre.",
+        missing: ["structure trajectoire Nora"],
+      },
+      structureSource: "STRUCTURED_FALLBACK",
+    };
+  }
+}
+
+/**
+ * RB-11/13 — first trajectory narrative via D3 Nora (cognitive), D5 remains owner
+ * of structured forecast / publishProposedTrajectory. Failure falls back honestly.
+ */
+async function buildCognitiveTrajectoryNarrative(input: {
+  built: ForecastBuildResult;
+  projectName: string;
+  intention?: string;
+  desiredOutcome?: string;
+  initialScope?: string;
+  openQuestions?: string[];
+  previewSummary?: string;
+}): Promise<{ content: string; source: "NORA_COGNITIVE" | "STRUCTURED_FALLBACK" }> {
+  if (input.built.kind === "CLARIFICATION") {
+    return { content: input.built.question, source: "STRUCTURED_FALLBACK" };
+  }
+  const fallback = buildAssistantContentFallback(input.built, input.projectName);
+  try {
+    const { generateNoraReply } = await import("@/domains/conversation/nora-adapter");
+    const { buildCognitivePolicy } = await import("@/domains/conversation/cognitive-policy");
+    const stepLines = input.built.steps
+      .map(
+        (s) =>
+          `${s.order}. ${s.cycleType} (${s.certainty}) — ${s.rationale}`,
+      )
+      .join("\n");
+    const policy = buildCognitivePolicy(
+      `Trajectoire initiale ${input.projectName}`,
+      undefined,
+      { profileHint: "simple", effortHint: "low" },
+    );
+    // No tools — narrative only; D5 already owns the structured steps.
+    const slimPolicy = {
+      ...policy,
+      toolAllowlist: [] as typeof policy.toolAllowlist,
+      budgets: {
+        ...policy.budgets,
+        maxProviderCalls: Math.min(policy.budgets.maxProviderCalls, 2),
+        maxD4ToolCalls: 0,
+        maxGitToolCalls: 0,
+        maxD4CharsReturned: 0,
+      },
+    };
+    const reply = await generateNoraReply({
+      userText: [
+        `Le projet « ${input.projectName} » vient d’être créé.`,
+        "Rédige la première recommandation de trajectoire pour le Pilote (tutoiement, ton professionnel et naturel).",
+        "Explique le premier cycle recommandé, pourquoi il est pertinent, ce qu’il permettra d’obtenir, les étapes suivantes utiles et les réserves significatives.",
+        "N’ouvre aucun cycle. N’invente pas de décision retenue. Ne propose pas d’effet D4/D7.",
+        "Appuie-toi sur la structure D5 ci-dessous sans la contredire.",
+      ].join("\n"),
+      contextSnippets: [
+        `Intention: ${input.intention || "(non précisée)"}`,
+        `Résultat attendu: ${input.desiredOutcome || "(non précisé)"}`,
+        `Périmètre: ${input.initialScope || "(non précisé)"}`,
+        input.openQuestions?.length
+          ? `Points ouverts: ${input.openQuestions.join(" · ")}`
+          : "Points ouverts: (aucun structuré)",
+        input.previewSummary ? `Synthèse SAS: ${input.previewSummary.slice(0, 1200)}` : "",
+        `Orientation D5: ${input.built.orientation}`,
+        `Étapes D5 (autorité structure):\n${stepLines}`,
+        `Résumé D5: ${input.built.summary}`,
+      ].filter(Boolean),
+      policyOverride: slimPolicy,
+    });
+    const text = (reply.content || reply.qualification?.replyDraft || "").trim();
+    if (text.length >= 80 && reply.status !== "FAILED") {
+      return { content: text, source: "NORA_COGNITIVE" };
+    }
+  } catch {
+    /* fallback below */
+  }
+  return { content: fallback, source: "STRUCTURED_FALLBACK" };
 }
 
 function studioFailedMessage(): string {
   return [
     "[Studio] La qualification initiale de trajectoire n'a pas abouti techniquement.",
-    "Le projet reste accessible. Vous pouvez continuer la conversation pour préciser votre intention ; la trajectoire pourra être qualifiée ultérieurement.",
+    "Le projet reste accessible. Tu peux continuer la conversation pour préciser ton intention ; la trajectoire pourra être qualifiée ultérieurement.",
   ].join("\n");
 }
 
@@ -737,24 +1001,37 @@ export async function processInitialQualification(
       }
     }
 
-    const builtRaw = buildInitialForecast({
+    const cognitive = await buildCognitiveForecast({
       projection,
       previewSummary: prep?.previewSummary ?? "",
+      projectName: name,
     });
-    const validated = validateStructuredForecast(builtRaw);
+    const validated = validateStructuredForecast(cognitive.built);
     const built: ForecastBuildResult = validated.ok
-      ? builtRaw
+      ? cognitive.built
       : {
           kind: "CLARIFICATION",
           question:
-            "Je n'ai pas pu qualifier une trajectoire structurée fiable à partir des éléments disponibles. Précisez l'intention et le premier résultat utile attendu.",
+            "Je n'ai pas pu qualifier une trajectoire structurée fiable à partir des éléments disponibles. Précise l'intention et le premier résultat utile attendu.",
           missing: ["sortie structurée", validated.reason],
         };
 
     let trajectoryRevisionId: string | null = null;
     let terminalStatus: QualificationStatus;
     let resultJson: Record<string, unknown>;
-    const assistantContent = buildAssistantContent(built, name);
+    const narrative = await buildCognitiveTrajectoryNarrative({
+      built,
+      projectName: name,
+      intention: projection?.intention?.value,
+      desiredOutcome: projection?.desiredOutcome?.value,
+      initialScope: projection?.initialScope?.value,
+      openQuestions: (projection?.openQuestions ?? [])
+        .map((q) => q.value?.trim() || "")
+        .filter(Boolean)
+        .slice(0, 8),
+      previewSummary: prep?.previewSummary ?? "",
+    });
+    const assistantContent = narrative.content;
 
     if (built.kind === "CLARIFICATION") {
       terminalStatus = "CLARIFICATION";
@@ -763,6 +1040,8 @@ export async function processInitialQualification(
         clarificationQuestion: built.question,
         missing: built.missing,
         assistantContent,
+        narrativeSource: narrative.source,
+        structureSource: cognitive.structureSource,
       };
     } else {
       trajectoryRevisionId = await publishProposedTrajectory({
@@ -783,6 +1062,8 @@ export async function processInitialQualification(
         forecastSteps: built.steps,
         orientation: built.orientation,
         assistantContent,
+        narrativeSource: narrative.source,
+        structureSource: cognitive.structureSource,
       };
       // Persist D5 pointer + stable content before message so crash can resume (P0-02).
       const mid = await updateOpIfOwner(claimed.id, ownerToken, {

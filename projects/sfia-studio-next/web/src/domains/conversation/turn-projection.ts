@@ -24,7 +24,7 @@ export type TurnChoice = {
 };
 
 export type TurnReference = {
-  kind: "document" | "git" | "external";
+  kind: "document" | "git" | "external" | "contract";
   label: string;
   resourceId?: string;
   revisionId?: string;
@@ -34,6 +34,10 @@ export type TurnReference = {
   commit?: string;
   href?: string;
   available?: boolean;
+  /** 1-based PDF page when citing an authorized PDF source. */
+  page?: number;
+  /** Contract identity (when kind=contract). */
+  fingerprint?: string;
 };
 
 export type TurnActivitySummary = {
@@ -184,6 +188,77 @@ export function parseTurnProjection(raw: unknown): TurnProjection | null {
     activity: (o.activity as TurnActivitySummary | null | undefined) ?? null,
     ...(visualComposition ? { visualComposition } : {}),
   };
+}
+
+export type PersistedContractProvenance = {
+  id: string;
+  version: number;
+  title: string;
+  sourceTurnCommandId: string | null;
+  projectId: string;
+  pilotId: string;
+};
+
+/**
+ * Commit-time decision for one persisted contract row.
+ * The row's source turn is the only production link. An UNCHANGED return keeps
+ * the earlier turn: this projection does not gain a contract reference.
+ * A different version is a different row and is never substituted here.
+ */
+export function applyPersistedContractProvenance<T extends TurnProjection>(
+  projection: T,
+  contract: PersistedContractProvenance | null,
+  scope: { projectId: string; pilotId: string },
+): T {
+  if (!contract) return projection;
+  if (contract.projectId !== scope.projectId || contract.pilotId !== scope.pilotId) {
+    return projection;
+  }
+  const [next] = attachProducedContractReferences([projection], [contract]);
+  return next ?? projection;
+}
+
+/**
+ * Expose a contract the turn already produced.
+ * Identity comes only from the persisted contract row and its source turn.
+ * A later version of the same contract is a different row and stays on its own turn.
+ */
+export function attachProducedContractReferences<T extends TurnProjection>(
+  projections: T[],
+  contracts: Array<{
+    id: string;
+    version: number;
+    title: string;
+    sourceTurnCommandId: string | null;
+  }>,
+): T[] {
+  return projections.map((projection) => {
+    const turnId = projection.turnCommandId;
+    if (!turnId) return projection;
+    const produced = contracts.filter((contract) => contract.sourceTurnCommandId === turnId);
+    if (produced.length === 0) return projection;
+    const references = [...projection.references];
+    for (const contract of produced) {
+      const title = contract.title.trim();
+      const label = title ? `${title} · version ${contract.version}` : `Contrat · version ${contract.version}`;
+      const existing = references.findIndex(
+        (reference) => reference.kind === "contract" && reference.resourceId === contract.id,
+      );
+      if (existing >= 0) {
+        if (title && references[existing]?.label !== label) {
+          references[existing] = { ...references[existing], label };
+        }
+        continue;
+      }
+      references.push({
+        kind: "contract",
+        label,
+        resourceId: contract.id,
+        available: true,
+      });
+    }
+    return references === projection.references ? projection : { ...projection, references };
+  });
 }
 
 export function extractTurnProjectionFromResultJson(
