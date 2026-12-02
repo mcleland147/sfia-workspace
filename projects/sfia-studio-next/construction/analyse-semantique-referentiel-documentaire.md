@@ -1,7 +1,7 @@
 # SFIA Studio Next — Analyse sémantique du référentiel documentaire
 
-**Version :** v0.6 — 2026-12-02. **Statut :** ANALYSE CANDIDATE / ÉTAPE 3 IN PROGRESS. **Autorité :** ChatGPT, qualification D0 et capitalisation D1 sur GO Morris du 02/12/2026. Aucune modification normative ni adoption.
-**Contrat parent :** [Consolidation et harmonisation du référentiel documentaire v1.2](https://github.com/mcleland147/sfia-workspace/blob/37a8e8ff4860f8e3e5374adb629e5a7c018c5575/projects/sfia-studio-next/construction/consolidation-harmonisation-referentiel-documentaire.md), §11 notamment.
+**Version :** v0.7 — 2026-12-02. **Statut :** ANALYSE CANDIDATE / ÉTAPE 3 IN PROGRESS. **Autorité :** ChatGPT, qualification D0 et capitalisation D1 sur GO Morris du 02/12/2026. Aucune modification normative ni adoption.
+**Contrat parent :** [Consolidation et harmonisation du référentiel documentaire v1.3](https://github.com/mcleland147/sfia-workspace/blob/03f8f15731058e3aa0ea859c44567ef2480c1f56/projects/sfia-studio-next/construction/consolidation-harmonisation-referentiel-documentaire.md), §§11–12 notamment.
 **Objet :** registre unique des analyses A–E, puis synthèse transverse et plan de consolidation soumis à Morris. Ce registre est un document de travail du macro-lot, non un nouveau référentiel de spécifications produit.
 
 ## 1. Mandat, baseline et continuité
@@ -393,3 +393,46 @@ Pré-check : main et produit inchangés aux SHA du §1 ; HEAD de publication eed
 ## 8. Synthèse transverse et plan étape 4
 
 À produire après les cinq axes : cartographie complète, qualifications, propriétaires uniques, reprises source→destination→section, variantes, contradictions, actualisations, historiques/retraits proposés, risques, arbitrages, critères d'acceptation et bilan de couverture. Gate Morris avant toute mutation des sources. Étape 5 de qualification distincte, puis intégration globale produit/doc/CI sous gates existants. Aucun lancement R6.
+
+
+## 9. Revue indépendante de l'étape 3B — 02/12/2026 (v0.7)
+
+**Verdict ChatGPT : NOT READY — COMPLÉTUDE SÉMANTIQUE INSUFFISANTE.** Le handoff est présent et exploitable comme cartographie de travail ; le verdict Cursor READY WITH RESERVES est recevable pour l'entrée en revue, pas pour l'acceptation du résultat sémantique ou un GO étape 4. Aucune clôture de l'étape 3.
+
+### 9.1 Git et couverture constatée
+
+[Handoff immuable du cycle 3B](https://github.com/mcleland147/sfia-workspace/blob/6fa0f69e54dcf51c4a60e3dbf38c48fc6da70848/sfia-review-handoff/latest-chatgpt-review.md), commit 6fa0f69e54dcf51c4a60e3dbf38c48fc6da70848, blob 36f101194d0a391b4cff448813b866f2294a4e98, 731 lignes / 178939 caractères. HEAD distant handoff, commit mono-fichier, path, blob et contenu relus ; publisher 141 après push rapporté, non bloquant pour cette publication, pas de republication. Main 997897fd, produit d265611b, doc de pilotage 03f8f157 inchangés lors de la revue. Worktree et snapshot rapportés inchangés, pas directement observés par ChatGPT. Aucun test produit exécuté. Le SHA-256 canonique à retenir est celui du parent §11.1 et des handoffs historiques : daf600f716d17f0c61ca13ce9396c66ae342d94c391c93830d20660af48654f9 ; aucune nouvelle empreinte calculée.
+
+Contrôle programmatique de la matrice (l.47–589) contre le mapping (03aa1ca8 l.143–673) : 522 entrées, 522 identités de chemin uniques selon comparaison des données retournées, 522/522 blobs finaux concordants. 79 REF (A30/B39/C10) et 443 nouvelles lignes (C32/D166/E245). Les 79 chemins figurent au registre v0.6, 78 blobs finaux textuellement retrouvés ; la décision F1/F2 du 07/11 est repérée par chemin et provenance, le blob final 3677a2e54532ea9668c1262a3f983a93b00680f1 est confirmé par le mapping, non mentionné textuellement au registre. Pas d'affirmation de relecture exhaustive de leurs corps.
+
+Dispositions Cursor : 247 CONSERVER, 157 HISTORISER, 32 CONSOLIDER, 6 ARBITRAGE REQUIS, 1 ACTUALISER. Ce sont des classements candidats, non 443 analyses sémantiques acceptées. Lecture affichée : 79 REF, 208 GROUPED, 8 PARTIAL, 4 FULL, 223 TECHNICAL. Le rapport déclare que les quatre textes n'ont été lus que dans leurs sections déterminantes, et les autres Markdown par titres, identifiants et lignes de réserve : FULL/GROUPED ne satisfont pas la définition du parent §12.2. La population restante par extension extraite de la matrice est 219 MD + 224 autres actifs (dont 2 TXT, à qualifier selon contenu), ce qui n'est pas compatible avec « quatre textes + 219 autres markdown ». Ne pas convertir ces comptes en pourcentage de lecture. 25 lignes variantes ; 9 OUI/16 NON effectivement comptées dans la table, contre 10/15 annoncés ; réconcilier explicitement avec v0.6 et comparer chaque delta encore non instruit. web/docs au tree d962f889 : 100 actifs, 23 MD +14 TXT =37 textes ; les 24 Markdown repérés sous web/ par Cursor ne démontrent pas couverture des dépendances pertinentes. 
+
+### 9.2 Requalification des critères
+
+| CA | Verdict indépendant | Justification |
+|---|---|---|
+| 01 Identités | PASS | Concordance intégrale des lignes et blobs de mapping, pas une nouvelle mesure locale. |
+| 02 Continuité | PASS au périmètre des reprises | 79 chemins et distribution, provenance ci-dessus ; réserve de lecture A conservée. |
+| 03 Complément | PARTIAL | 443 lignes présentes ; instruction sémantique argumentée non établie. |
+| 04 Profondeur | FAIL au périmètre de l'exigence de lecture | Titres/IDs/réserves ne remplacent pas la lecture des textes pertinents, même regroupés ; quatre FULL non établis. |
+| 05 Variantes | PARTIAL | 25 identités présentes, divergences substantielles non comparées pour la population restante ; incohérence 9/16 vs 10/15. |
+| 06 Non-perte | NOT PROVEN / PARTIAL | Apports uniques, exigences et preuves non exhaustivement extraits ; historisation ou retrait non justifiés sur cette base. |
+| 07 Propriétaires | PARTIAL | Destination souvent générique (« propriétaire du domaine »), sections cibles et transferts exacts absents. |
+| 08 Contradictions | PARTIAL | Constats antérieurs conservés ; N-03 et plusieurs classements contredits par sources primaires ; arbitrages à instruire et non multiplier. |
+| 09 Dépendances | PARTIAL | Maintien des paquets et consommateurs rapporté ; web/docs et autres dépendances pertinentes non instruits dans ce cycle. |
+| 10 Intégrité | PASS rapporté / NON OBSERVÉ localement | Snapshot et état projet inchangés selon Cursor. |
+| 11 Exploitabilité | PARTIAL sémantique / PASS présence des sections | Pack non vide, matrice et sections présentes ; analyses de familles trop génériques pour exécuter des reprises sans nouvelle investigation. |
+| 12 Périmètre | PASS au périmètre observable / rapporté | Publication mono-fichier vérifiée ; aucune autre action projet rapportée. |
+
+### 9.3 Contre-exemples et corrections de revue
+
+- N-03 ne justifie pas un nouvel arbitrage Git A/B : décision originale du 23/11, ref b411e3276e987e93627348de266e0b383419eab9, blob cc9af54bf516ff0ed7a626ec46c7d2eef359cd30, dit explicitement OPTION A VALIDATED IN CONTENT et B non retenue pour ML5. Le registre produit contient une recommandation antérieure à qualifier comme historique. B-18 (frontière cible mutation/remise probatoire) reste distinct et ouvert.
+- Classement de construction/chantiers-actifs/allocation-cognitive-adaptative-et-finops.md en proposition visuelle FinOps à arbitrer : erroné. Source gelée documentaire construction/allocation-cognitive-adaptative-et-finops.md blob fb860c3eea08f1f17564de55c50a15e2e01d2451, 123 l., en-tête et §1 lus : document de trajectoire, orientation 25/11 et arbitrages du 26/11, checkpoint factuel MaintiPlan 27/11. Reprendre vers pilotage, contrats fonctionnel/technique et preuves, non exclusivement UX. L'arbitrage des propositions visuelles distinctes ne doit pas annuler ces décisions.
+- N-01 : les deux actifs du mapping (blobs finaux aef3e28ddd0bf2028c8f0e48b30f0b9a42808163 et 53a4b7f2778f035531f86a5ba33295a0470e1b42), plus la variante du blob produit 39e1b28cd48866da6aed2ffef8d81ea88d4ac983 sur source d885b97e (64e216db76c44360e82bcd2b581c7774a05d9edc), doivent être réconciliés. Le produit porte notamment les entrées 29/11–02/12 ; le complément conserve des états 24–27/11 et des références à un registre local antérieur. Ne pas demander un choix binaire Morris de texte sans proposition de fusion sémantique. Préserver les IDs/oracles, verdicts par SHA, réserves et provenance. N-02 est un raccord documentaire prévu, N-04 des limites de validation déjà acquises, N-05 une exception déjà arbitrée ; aucun nouveau gate pour ces trois faits.
+- Les 157 HISTORISER ne sont pas un mandat d'archivage physique ; notamment contrats d'acceptation, matrices et spécifications techniques historiques peuvent encore porter des invariants ou oracles uniques. Les 223 TECHNICAL n'exigent pas par défaut une lecture visuelle ou interprétation intégrale, mais identité et dépendances ne suffisent pas lorsqu'ils portent une exigence unique. Absence d'inspection visuelle de tous les PNG n'est pas le principal blocage du cycle.
+
+### 9.4 Suite recommandée (candidate, sous GO Morris adapté)
+
+Ne pas recommencer les 443 actifs ni réouvrir étapes 1–2. Conserver intégralement le handoff comme matrice de départ et ses preuves. Reprendre en un seul travail correctif borné les textes qui déterminent les transferts sémantiques, en priorité les 32 CONSOLIDER +1 ACTUALISER +6 ARBITRAGE REQUIS (39 propositions, non plafond), variantes non comparées, puis dépendances et 8 PARTIAL réellement déterminants. Identifier aussi les exigences et réserves uniques dans les sources classées CONSERVER/HISTORISER, sans supposer qu'elles sont déjà reprises. Dédupliquer les lectures entre ces ensembles. Lire les textes pertinents intégralement par familles, produire apports précis avec source/ref/section → propriétaire/section cible, et comparer les deltas de variantes. Les textes historiques et preuves qui ne font l'objet d'aucune reprise ou suppression peuvent rester conservés à leur emplacement, avec index/provenance et contrôle ciblé des exigences citées ; ne pas promettre leur non-perte sémantique ou leur inutilité. Toute décision de réduire le niveau de lecture requis pour cette population doit être explicitement validée par Morris (parent §12.2), non décidée par ChatGPT. Éviter les micro-cycles, un intégrateur, une restitution différentielle complète reliée au handoff initial. Après preuve des reprises, proposer un plan unique et les seuls arbitrages restants. Pas de nouvelle mutation du corpus, CI, runtime, PR, merge ou étape 4.
+
+Le registre v0.7 capitalise la revue, pas une nouvelle disposition acceptée pour les 443. La couverture de classement est 522/522 ; les 79 premières dispositions ChatGPT demeurent le socle antérieur (avec leurs propres réserves), et le reste est provisoire. **ÉTAPE 3 IN PROGRESS / ÉTAPE 4 NON AUTORISÉE. R5 IN PROGRESS / ML5 OPEN / LIVRAISON 1 NOT ACCEPTED / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.**
