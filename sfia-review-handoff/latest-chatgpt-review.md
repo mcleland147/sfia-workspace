@@ -1,177 +1,134 @@
-# Review Pack — SFIA Studio Next — COMMON CANDIDATE
+# Review Pack — SFIA Studio Next — PR AND PRE-MERGE CI
 
-Date et heure : 2026-12-02 21:12 Europe/Paris
-Cycle : 8 — Delivery / implémentation
+Date et heure : 2026-12-02 21:36 Europe/Paris
+Cycle : 7 — Intégration / DevOps
 Profil : Standard
 Typologie : EVOL / RUN
 Jalon : R5 IN PROGRESS
-Macro-lot : consolidation du candidat commun ML5
+Macro-lot : candidat commun ML5
 Review Pack : FULL
 Review Handoff : required / publish-in-cycle
 Version : NO RELEASE — 0.0.0-dev
 Pack : mono-cycle. Le fichier précédent a été vidé au début, puis réécrit pour ce seul cycle.
-
-## Décisions Morris
-
-- Dictée : ACCEPTED WITH RESERVES. Six parcours reçus. Fidélité et confort reportés.
-- WEB : USER ACCEPTED WITH RESERVES. Essai USB-C COMPLETE vers 20:53–20:54 sur reprise-isolee-pre-effet, candidat d2623541, environ deux minutes, 220 000 tokens affichés, 14 requêtes, 2 segments Luna medium, 0,01 USD estimé affiché. Couverture FinOps partielle.
-- Luna-first : VALIDATED BY MORRIS. Luna medium est la ressource initiale retenue.
-- Allocation adaptative LIVE : NOT PROVEN — DEFERRED.
 
 ## Local Git Truth
 
 - worktree : /Users/morris/Projects/sfia-wt-next-dictation-20261202
 - remote : origin https://github.com/mcleland147/sfia-workspace.git
 - branche : fix/next-public-web-search
+- HEAD avant synchronisation : 96bf91fb3af7f9dc823cee18cbea37cd84d88a9a
+- HEAD après fast-forward : d2a8325ff650fdfbf65626a8ef8beeeb6f867770
 - main : 6042d4ff1ca8ac42f0f66f1486b0520f952fa548
-- HEAD avant : d2623541a769056c5938e6223caf7b5df4e93e8f
-- HEAD après : 96bf91fb3af7f9dc823cee18cbea37cd84d88a9a
-- parent : d2623541a769056c5938e6223caf7b5df4e93e8f
-- arbre web : 1d12ea55efeb59f5599e0473a39ed33ca1f7815e
-- origin vérifié : 96bf91fb3af7f9dc823cee18cbea37cd84d88a9a
-- avance : 24 commits, 0 retard
-- ancêtre dictée : 3fe150b7a359cc23383809705e520a35b056f24b
-- ancêtre service WEB direct : d2623541a769056c5938e6223caf7b5df4e93e8f
-- PR ouverte : aucune
-- merge-tree vers main : exit 0, aucun conflit
-- worktrees étrangers : non réécrits. Un worktree RECETTE détaché a été ajouté au SHA publié.
-- handoff parent : 801efa524d66f1dd366a28053f6a26b6ad7a300d
-- blob parent : 4945da3454d446237b7142d02fb77654704e4b99
+- avance : 26 commits, 0 retard
+- arbre web aux deux SHA : 1d12ea55efeb59f5599e0473a39ed33ca1f7815e
+- ancêtres confirmés : 3fe150b7, d2623541, 96bf91fb, 83855ced, d2a8325f
+- statut local après synchronisation : seul le review pack non suivi
+- git diff --check origin/main...HEAD : propre
+- merge-tree vers main : exit 0
+- handoff parent : f74e66b0417f3d01ee75263147d0487d0c723609
+- blob parent : 2ce13b320a62c846d0f9164ea111af79d79e2dba
+- aucun fichier produit modifié par ce cycle
 
-## Inventaire du candidat
+## Sources consultées
 
-Vingt-quatre commits depuis main. Le diff porte 49 fichiers Next. Il contient la dictée reçue, les finitions du composer, la recherche publique sans catalogue, l'appel Responses direct, la suppression de l'agent WEB imbriqué, l'isolation des admissions, Luna-first, puis l'extension de Luna-first à la RECETTE qualifiée. Aucun fichier temporaire, secret, build ou trace privée n'est dans le diff. La branche documentaire docs/next-documentary-consolidation-20261202 n'est pas intégrée.
+- Routing guide blob 3315bbae4757ad42255d16cba47d9e32be2a7842
+- Template blob f4fdb488fdf81fa9bf874c1c24c1a22d0cb296c1
+- Environnements blob 14b61f0d1265cf85fcca09b028dd09bd8c71597f
+- Versioning blob 8bc93e0fafac0f981c446e978a37f5f93d183875
+- Workflows sfia-studio-next-ci.yml et sfia-studio-ci.yml
+- Les sept documents du fast-forward, lus par leur diff
+- Handoff précédent f74e66b0
 
-Commits :
+## Synchronisation documentaire
 
-- ade15645 masque WebSocket de dictée
-- dba50a02 enveloppe de preuve bornée
-- f5285110 erreur de dictée visible
-- d84cd71e édition pendant l'écoute
-- ddd4cbc8 erreur sous la rangée du composer
-- 4c0890c1 champ et transcription
-- 3fe150b7 taille du champ côté client, dictée reçue
-- e250a669 à 188fd118 recherche publique, puis retrait du catalogue
-- af66e19d à 4cbfaef8 lecture d'une page découverte
-- f141547a Luna-first DEV
-- d2623541 service Responses direct et admissions isolées
-- 96bf91fb consolidation et Luna-first RECETTE qualifiée
+Fast-forward 96bf91fb..d2a8325f. Deux commits :
 
-## Fichiers créés dans ce cycle
+- 83855ced docs(next): reconcile luna-first, public web and ML5 integration roadmap
+- d2a8325f docs(next): align web section title and allocation example
 
-Aucun. Les fichiers ajoutés par les commits antérieurs du candidat restent ceux déjà publiés : composer-dictation-reconcile.ts, ml3-composer-dictation-finish.test.ts, ml3-composer-dictation-reconcile.test.ts, ml5-luna-first-allocation.test.ts, ml5-web-admission-isolation.test.ts, ml5-web-initial-qualification-continuity.test.ts.
+Sept fichiers Markdown, +52/−28. Aucun code, aucune migration, aucun workflow. L'arbre web est strictement identique. Les documents portent Luna medium sous v0.2 admise, le service Responses Terra medium, l'absence d'agent imbriqué, la séparation des admissions, l'absence de catalogue pour la recherche ordinaire, et les réserves. La Roadmap a un état courant au 02/12/2026. Ce cycle ne les réécrit pas.
 
-## Contrôle Luna-first
+## Identité runtime
 
-resolveProvisionalPolicy refuse déjà v0.2 hors DEV, et en RECETTE sans qualified-v0.2. resolveOperationalDefaultResource retourne Luna medium dès que l'identifiant résolu est v0.2. v0.1 reste Terra medium. legacy_sol et une lane non autorisée restent Sol medium. Le code de raison est COG_INITIAL_LUNA_FIRST_DEV ou COG_INITIAL_LUNA_FIRST_RECETTE. Les admissions, efforts et propositions ne changent pas. Le service WEB reste Terra medium.
+RECETTE sert toujours le SHA produit 96bf91fb3af7f9dc823cee18cbea37cd84d88a9a, PID 56187, build 4qk7QQvg0sumqnuCH919R, arbre web 1d12ea55, base sfia_next_recette_ml4 port 5434, schéma 031, version 0.0.0-dev. Le HEAD documentaire d2a8325f n'est pas le SHA de build. L'équivalence tient à l'arbre web identique. DEV reste PID 42755, source d2623541, port 3100, base sfia_next_dev port 5433. Aucun rebuild, aucune migration, aucun appel LIVE.
 
-## CI locale
+Réception RECETTE : NON ATTESTÉE.
 
-npm run ci:qualify, exit 0. Postgres synthétique 127.0.0.1:5436, image postgres:16-alpine, base sfia_studio_next_ci, sans montage du dépôt. TypeScript du tsconfig CI : aucune ligne d'erreur. Lint du parcours : exit inclus dans le script. secret_scan=pass. Schéma : fresh_install 31 fichiers, latest 031_realization_continuity_operations. Vitest du config CI : 36/36. next build exit 0. Playwright : 2/2. Build opérateur DEV conservé : Bs2vA9GCzkfOzosNk-rrh. Tests ciblés séparés : 77/77, dont DEV, RECETTE qualifiée, RECETTE non qualifiée, v0.1 et lane STABLE.
+## Inventaire global
 
-La CI distante n'est pas déclenchée par un push de branche. Le ruleset main exige la PR et le check SFIA Studio Required Gate. Dernier run main observé avant ce cycle : 46851147402 SUCCESS. Il ne couvre pas ce candidat.
+54 fichiers, tous sous projects/sfia-studio-next/. Aucun secret ni fichier temporaire dans le diff. Version inchangée.
 
-## Publication
+## Pull request
 
-- PRODUCT_BRANCH fix/next-public-web-search
-- PRODUCT_BASE_SHA d2623541a769056c5938e6223caf7b5df4e93e8f
-- PRODUCT_FINAL_SHA 96bf91fb3af7f9dc823cee18cbea37cd84d88a9a
-- PRODUCT_REMOTE_SHA 96bf91fb3af7f9dc823cee18cbea37cd84d88a9a
+- PR_NUMBER 693
+- PR_URL https://github.com/mcleland147/sfia-workspace/pull/693
+- PR_HEAD_SHA d2a8325ff650fdfbf65626a8ef8beeeb6f867770
+- PR_BASE_SHA 6042d4ff1ca8ac42f0f66f1486b0520f952fa548
 - WEB_TREE_SHA 1d12ea55efeb59f5599e0473a39ed33ca1f7815e
-- PRODUCT_COMMIT_URL https://github.com/mcleland147/sfia-workspace/commit/96bf91fb3af7f9dc823cee18cbea37cd84d88a9a
-- PRODUCT_COMPARE_URL https://github.com/mcleland147/sfia-workspace/compare/6042d4ff1ca8ac42f0f66f1486b0520f952fa548...96bf91fb3af7f9dc823cee18cbea37cd84d88a9a
+- état : OPEN, 26 commits
+- auto-merge : absent
+- mergeable : MERGEABLE
+- mergeStateStatus après CI : CLEAN
 
-## Manifeste RECETTE
+## CI pré-merge
 
-- RECETTE_URL http://127.0.0.1:3200
-- RECETTE_PID 56187
-- RECETTE_SOURCE_SHA 96bf91fb3af7f9dc823cee18cbea37cd84d88a9a
-- RECETTE_WEB_TREE_SHA 1d12ea55efeb59f5599e0473a39ed33ca1f7815e
-- RECETTE_BUILD_ID 4qk7QQvg0sumqnuCH919R
-- RECETTE_RUNTIME_VERSION 0.0.0-dev
-- RECETTE_DB_NAME sfia_next_recette_ml4
-- RECETTE_DB_PORT 5434
-- RECETTE_SCHEMA_VERSION 031, table realization_continuity_operations présente, closure_decision_id présente. Aucune migration exécutée.
-- RECETTE_DATASET 32 projets, 170 pilotes, rôle sfia_next_recette_ml4
-- RECETTE_COGNITIVE_POLICY v0.2 et qualified-v0.2
-- RECETTE_INITIAL_MODEL Luna medium par le code publié
-- RECETTE_WEB_MODE LIVE, modèle de service absent donc Terra medium, contexte low
-- RECETTE_DICTATION_MODE SFIA_COMPOSER_DICTATION=1, transport live
-- RECETTE_OPENAI_MODE LIVE, clé présente
-- RECETTE_CURSOR_MODE LIVE, workspace /tmp/sfia-ml5-recette-cursor-live-ws
-- RECETTE_GITHUB_MODE real, mutations documentary
-- mécanisme : launchd com.sfia.studio.next.recette.ml4d-ux004 et start-recette-ml5.sh
-- worktree : /Users/morris/Projects/sfia-workspace-next-ml5-recette-build-96bf91fb3af7
-- rollback : sauvegarde common-candidate-20261202-211003, worktree et build d265611b conservés
-- entrée : page d'accès personnel chargée. Le portefeuille sans session revient à cette page. Aucun travail LIVE envoyé. Le composer est derrière la connexion GitHub déjà prévue pour cette lane.
+Les deux workflows ont tourné sur le HEAD d2a8325f.
 
-## DEV protégé
+LEGACY_REQUIRED_GATE : SUCCESS
+Run : https://github.com/mcleland147/sfia-workspace/actions/runs/46964407142
+- Detect SFIA Studio changes : SUCCESS
+- Build and validate SFIA Studio : SKIPPED
+- SFIA Studio Required Gate : SUCCESS
+Le détecteur a classé la PR hors Studio historique. Le gate passe alors sans la validation lourde, selon sfia-studio-ci.yml. Ce succès ne qualifie pas Next.
 
-PID 42755, http://127.0.0.1:3100, build Bs2vA9GCzkfOzosNk-rrh, source d2623541, base sfia_next_dev port 5433. Non reconstruit. Le comportement DEV de Luna-first est déjà celui du code servi. Les bases, ports et worktrees restent distincts.
+NEXT_REQUIRED_GATE : SUCCESS
+Run : https://github.com/mcleland147/sfia-workspace/actions/runs/46964407152
+- Detect SFIA Studio Next changes : SUCCESS, 12 s
+- Technical integrity : SUCCESS, 47 s. TypeScript, lint produit, lint des contrôles, secrets.
+- Functional and data integrity : SUCCESS, 55 s. Installation fraîche, évolution de schéma, tests déterministes.
+- Browser journey : SUCCESS, 3 min 2 s. Build de production et parcours d'entrée.
+- SFIA Studio Next Required Gate : SUCCESS, 11 s.
 
-## Préparation de PR
-
-Titre proposé : feat(next): integrate dictation, public web and luna-first
-Base : main 6042d4ff
-Tête : fix/next-public-web-search 96bf91fb
-Cible : main
-PR non créée.
-
-Body proposé :
-
-Dictée reçue avec réserves sur 3fe150b7, ancêtre du candidat.
-Recherche WEB publique sans catalogue, puis service Responses direct et admissions isolées sur d2623541. Réception USB-C COMPLETE en environ deux minutes, couverture FinOps partielle.
-Luna medium est la ressource initiale en DEV et en RECETTE qualifiée v0.2. Le service WEB reste Terra medium. L'allocation adaptative LIVE est différée.
-CI locale canonique exit 0. La CI distante suivra l'ouverture de la PR.
-RECETTE sert 96bf91fb, build 4qk7QQvg0sumqnuCH919R, base sfia_next_recette_ml4, schéma 031.
-Réserves : fidélité et confort de dictée, MP06/MP07 non clos, coût WEB incomplet, confidentialité absolue non démontrée, G-WEB-MIXED non prouvé, réception RECETTE à faire.
-Conditions : pas de merge sans GO Morris après réception et check SFIA Studio Required Gate. NO RELEASE. NOT ADOPTED.
-
-Readiness : READY FOR PR WITH DOCUMENTED RESERVES
-
-## Bloc Roadmap proposé, non appliqué
-
-La Roadmap protégée n'a pas été modifiée. État proposé, sans fermer Gate C, ML5, R5 ou R6 :
-
-Au 02/12/2026, le candidat fix/next-public-web-search 96bf91fb réunit la dictée reçue avec réserves, la recherche WEB reçue avec réserves et Luna-first validé pour DEV et RECETTE qualifiée. L'allocation adaptative LIVE n'est pas démontrée. La qualification intégrée n'est pas commencée. R6 n'est pas commencé. Aucune release, aucune adoption. La RECETTE locale sert ce candidat et attend la réception Morris. La PR vers main n'est pas ouverte.
-
-## Réserves
-
-Fidélité et confort de dictée. MP06 et MP07 reçus avec réserves, non clos. Couverture FinOps WEB partielle. Lisibilité d'activité non requalifiée dans ce lot. Allocation adaptative LIVE non démontrée. Confidentialité absolue non démontrée. G-WEB-MIXED non prouvé. Réception RECETTE non faite. CI distante non exécutée. Cookies DEV/RECETTE sur le même hôte restent une réserve ENV-01 connue. NO RELEASE. NOT ADOPTED.
+CI_RUN_URLS :
+- https://github.com/mcleland147/sfia-workspace/actions/runs/46964407142
+- https://github.com/mcleland147/sfia-workspace/actions/runs/46964407152
 
 ## Fake / Real
 
-- applicable : oui
-- déterministe : politique, admissions, service WEB, CI et navigateur CI
-- LIVE déjà reçu en DEV : dictée avec réserves, WEB avec réserves, Luna-first
-- REAL de ce cycle : runtime RECETTE au SHA Git, sans nouvel appel payant
-- SCRIPTED n'est pas REAL. CI verte n'est pas une réception. Réception ciblée n'est pas la qualification globale. Merge n'est pas une adoption.
-- DETERMINISTIC PROVEN n'est pas présenté comme READY FOR REAL
+Les checks sont déterministes et navigateur avec les substitutions du workflow. Les réceptions DEV dictée et WEB restent acquises avec réserves. La PR est une opération GitHub réelle autorisée. Aucun appel métier externe nouveau. CI verte n'est pas la réception RECETTE. Merge n'est pas une adoption.
+
+## Réserves et décision restante
+
+La réception RECETTE n'est pas attestée. Le merge reste soumis à cette réception et à un GO Morris distinct. Réserves conservées : fidélité et confort de dictée, MP06/MP07 ouverts, coût WEB incomplet, allocation adaptative LIVE différée, confidentialité absolue non démontrée, G-WEB-MIXED non prouvé, cookies sur le même hôte. NO RELEASE. NOT ADOPTED.
 
 ## Verdict
 
-COMMON CANDIDATE CONSOLIDATED
-DICTATION AND WEB PRESERVED
-LUNA-FIRST UNIFIED FOR DEV AND RECETTE
-LOCAL CI QUALIFICATION PASS
-PRODUCT SOURCE PUBLISHED — REMOTE VERIFIED
-RECETTE CANDIDATE AVAILABLE
-READY FOR PR WITH DOCUMENTED RESERVES
-READY FOR MORRIS RECETTE ACCEPTANCE
+DOCUMENTARY RECONCILIATION VERIFIED
+COMMON CANDIDATE VERIFIED
+PR OPENED
+PRE-MERGE CI PASS
+READY FOR MORRIS MERGE DECISION
 
-R5 IN PROGRESS. ML5 OPEN. DICTATION ACCEPTED WITH RESERVES. WEB USER ACCEPTED WITH RESERVES. LUNA-FIRST VALIDATED BY MORRIS. ADAPTIVE ALLOCATION LIVE NOT PROVEN — DEFERRED. COMMON RECETTE ACCEPTANCE PENDING. QUALIFICATION INTÉGRÉE NOT STARTED. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+La décision de merge attend la réception RECETTE. Ce verdict n'est pas READY FOR MERGE.
+
+R5 IN PROGRESS. ML5 OPEN. QUALIFICATION INTÉGRÉE NOT STARTED. R6 NOT STARTED. NO RELEASE. NOT ADOPTED.
 
 ## Inventaire name-status origin/main...HEAD
 
 ```
 M	projects/sfia-studio-next/architecture-technique/allocation-cognitive-recherche-web-et-finops.md
+M	projects/sfia-studio-next/architecture-technique/nora/convergence-openai-studio/contrat-technique.md
 M	projects/sfia-studio-next/conception-fonctionnelle/allocation-cognitive-recherche-web-et-finops.md
+M	projects/sfia-studio-next/conception-fonctionnelle/nora/convergence-openai-studio/contrat-fonctionnel.md
 M	projects/sfia-studio-next/construction/as-built/convergence-openai-studio/as-built-macro-lot-3-audio-20261127.md
+M	projects/sfia-studio-next/construction/chantiers-actifs/allocation-cognitive-adaptative-et-finops.md
 M	projects/sfia-studio-next/construction/delivery-history.md
+M	projects/sfia-studio-next/governance/roadmap.md
 M	projects/sfia-studio-next/ux-ui/composer-dictation-visual-contract-20261127.md
 M	projects/sfia-studio-next/validation-qualite/contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md
 M	projects/sfia-studio-next/validation-qualite/qualification-integree/convergence-openai-studio/dossier-g-web-public-a3-20261127.md
 M	projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md
+M	projects/sfia-studio-next/validation-qualite/recettes/ml5-guide-recette-nora-cognitive-experience.md
 M	projects/sfia-studio-next/web/src/components/figma/ComposerDictationControl.tsx
 M	projects/sfia-studio-next/web/src/components/figma/NoraSharedComposer.tsx
 M	projects/sfia-studio-next/web/src/components/figma/tokens.css
@@ -215,175 +172,97 @@ D	projects/sfia-studio-next/web/tests/unit/ml5-web-search-authorize.test.ts
 M	projects/sfia-studio-next/web/tests/unit/nora-shared-composer.test.ts
 ```
 
-Les diffs utiles du commit de consolidation suivent. Une ligne de contexte vide est écrite (contexte vide).
-
-## Diff — projects/sfia-studio-next/web/src/domains/conversation/cognitive-resources/provisional-cognitive-policy.ts
-
-```
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-resources/provisional-cognitive-policy.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-resources/provisional-cognitive-policy.ts
-index 8f2319d6..a890440a 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-resources/provisional-cognitive-policy.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-resources/provisional-cognitive-policy.ts
-@@ -36,7 +36,7 @@ export const HISTORICAL_SOL_DEFAULT_RESOURCE = {
-(contexte vide)
- /**
-  * Comparison reference for provisional v0.2 (Morris 2026-11-26).
-- * Still the initial resource outside the DEV Luna-first experiment.
-+ * Initial resource for v0.1, and for any provisional policy that is not v0.2.
-  */
- export const PROVISIONAL_V02_DEFAULT_RESOURCE = {
-   modelId: "gpt-6.1-terra",
-@@ -47,11 +47,12 @@ export const PROVISIONAL_V02_DEFAULT_RESOURCE = {
- };
-(contexte vide)
- /**
-- * DEV-only initial resource (Morris 2026-12-02).
-- * Reversible: another lane, v0.1, or legacy_sol does not use it.
-+ * Initial resource once provisional v0.2 has passed the lane gate
-+ * (DEV, or RECETTE with `qualified-v0.2`). Morris 2026-12-02.
-+ * v0.1, legacy_sol, and an unqualified RECETTE do not use it.
-  * Terra medium stays admitted and remains the comparison reference.
-  */
--export const PROVISIONAL_V02_DEV_LUNA_FIRST_RESOURCE = {
-+export const PROVISIONAL_V02_LUNA_FIRST_RESOURCE = {
-   modelId: "gpt-6-luna",
-   effort: "medium",
- } as const satisfies {
-@@ -59,6 +60,9 @@ export const PROVISIONAL_V02_DEV_LUNA_FIRST_RESOURCE = {
-   effort: CognitiveEffort;
- };
-(contexte vide)
-+/** Previous name of the v0.2 initial resource. Same value. */
-+export const PROVISIONAL_V02_DEV_LUNA_FIRST_RESOURCE = PROVISIONAL_V02_LUNA_FIRST_RESOURCE;
-+
- /** @deprecated alias — same default as v0.2 */
- export const PROVISIONAL_V01_DEFAULT_RESOURCE = PROVISIONAL_V02_DEFAULT_RESOURCE;
-(contexte vide)
-@@ -278,8 +282,9 @@ export function resolveOperationalDefaultResource(
-   if (!resolved.provisionalActive) {
-     return { ...HISTORICAL_SOL_DEFAULT_RESOURCE };
-   }
--  if (resolved.id === "v0.2" && studioLane(env) === "DEV") {
--    return { ...PROVISIONAL_V02_DEV_LUNA_FIRST_RESOURCE };
-+  // id v0.2 is returned only after the lane gate, including qualified RECETTE.
-+  if (resolved.id === "v0.2") {
-+    return { ...PROVISIONAL_V02_LUNA_FIRST_RESOURCE };
-   }
-   return { ...PROVISIONAL_V02_DEFAULT_RESOURCE };
- }
-```
-
-## Diff — projects/sfia-studio-next/web/src/domains/conversation/cognitive-resources/index.ts
-
-```
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-resources/index.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-resources/index.ts
-index c03fd31e..125c3e6e 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-resources/index.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-resources/index.ts
-@@ -19,6 +19,7 @@ export {
-   HISTORICAL_SOL_DEFAULT_RESOURCE,
-   PROVISIONAL_V01_DEFAULT_RESOURCE,
-   PROVISIONAL_V02_DEFAULT_RESOURCE,
-+  PROVISIONAL_V02_LUNA_FIRST_RESOURCE,
-   PROVISIONAL_V02_DEV_LUNA_FIRST_RESOURCE,
-   activeProvisionalPolicyId,
-   resolveProvisionalPolicy,
-```
-
-## Diff — projects/sfia-studio-next/web/src/domains/conversation/cognitive-policy.ts
-
-```
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-policy.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-policy.ts
-index 59f0617f..6738d986 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-policy.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-policy.ts
-@@ -528,10 +528,10 @@ export function buildCognitivePolicy(
-   if (
-     !opts?.modelHint &&
-     admitted.modelId === "gpt-6-luna" &&
--    admitted.effort === "medium" &&
--    studioLane() === "DEV"
-+    admitted.effort === "medium"
-   ) {
--    reasonCodes.push("COG_INITIAL_LUNA_FIRST_DEV");
-+    if (studioLane() === "DEV") reasonCodes.push("COG_INITIAL_LUNA_FIRST_DEV");
-+    if (studioLane() === "RECETTE") reasonCodes.push("COG_INITIAL_LUNA_FIRST_RECETTE");
-   }
-(contexte vide)
-   return {
-```
-
-## Diff — projects/sfia-studio-next/web/tests/unit/ml5-cognitive-resources.test.ts
-
-```
-diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-cognitive-resources.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-cognitive-resources.test.ts
-index edeaff1f..3b8e082b 100644
---- a/projects/sfia-studio-next/web/tests/unit/ml5-cognitive-resources.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/ml5-cognitive-resources.test.ts
-@@ -49,7 +49,7 @@ describe("ML5 E02 — cognitive resource catalog", () => {
-     expect(NORA_STUDY_MODEL).toBe("gpt-6.2-sol");
-   });
-(contexte vide)
--  it("starts DEV v0.2 on Luna medium and keeps Terra on qualified RECETTE", () => {
-+  it("starts v0.2 on Luna medium for DEV and qualified RECETTE only", () => {
-     const prevLane = process.env.STUDIO_LANE;
-     const prevPolicy = process.env.SFIA_COG_PROVISIONAL_POLICY;
-     const prevAdmit = process.env.SFIA_COG_PROVISIONAL_RECETTE_ADMIT;
-@@ -68,10 +68,38 @@ describe("ML5 E02 — cognitive resource catalog", () => {
-(contexte vide)
-       process.env.STUDIO_LANE = "RECETTE";
-       process.env.SFIA_COG_PROVISIONAL_RECETTE_ADMIT = "qualified-v0.2";
-+      expect(resolveOperationalDefaultResource()).toEqual({
-+        modelId: "gpt-6-luna",
-+        effort: "medium",
-+      });
-+      const recette = buildCognitivePolicy("Une question ordinaire", "OPERATIONAL_PROVISIONAL");
-+      expect(recette.modelRequested).toBe("gpt-6-luna");
-+      expect(recette.reasonCodes).toContain("COG_INITIAL_LUNA_FIRST_RECETTE");
-+      expect(recette.reasonCodes).not.toContain("COG_INITIAL_LUNA_FIRST_DEV");
-+
-+      delete process.env.SFIA_COG_PROVISIONAL_RECETTE_ADMIT;
-+      expect(resolveOperationalDefaultResource()).toEqual({
-+        modelId: "gpt-6.2-sol",
-+        effort: "medium",
-+      });
-+      const unqualified = buildCognitivePolicy("Une question ordinaire", "OPERATIONAL_PROVISIONAL");
-+      expect(unqualified.modelRequested).toBe("gpt-6.2-sol");
-+      expect(unqualified.reasonCodes).not.toContain("COG_INITIAL_LUNA_FIRST_RECETTE");
-+
-+      process.env.STUDIO_LANE = "DEV";
-+      process.env.SFIA_COG_PROVISIONAL_POLICY = "v0.1";
-       expect(resolveOperationalDefaultResource()).toEqual({
-         modelId: "gpt-6.1-terra",
-         effort: "medium",
-       });
-+
-+      process.env.SFIA_COG_PROVISIONAL_POLICY = "v0.2";
-+      process.env.STUDIO_LANE = "STABLE";
-+      expect(resolveOperationalDefaultResource()).toEqual({
-+        modelId: "gpt-6.2-sol",
-+        effort: "medium",
-+      });
-+
-       process.env.STUDIO_LANE = "DEV";
-       const explicit = buildCognitivePolicy("Une question ordinaire", "OPERATIONAL_PROVISIONAL", {
-         modelHint: "gpt-6.1-terra",
-```
+Aucun fichier créé dans ce cycle. Diffs vérifiés des sept documents synchronisés :
 
 ## Diff — projects/sfia-studio-next/architecture-technique/allocation-cognitive-recherche-web-et-finops.md
 
 ```
 diff --git a/projects/sfia-studio-next/architecture-technique/allocation-cognitive-recherche-web-et-finops.md b/projects/sfia-studio-next/architecture-technique/allocation-cognitive-recherche-web-et-finops.md
-index 647f2172..a233fde3 100644
+index a233fde3..e31a219e 100644
 --- a/projects/sfia-studio-next/architecture-technique/allocation-cognitive-recherche-web-et-finops.md
 +++ b/projects/sfia-studio-next/architecture-technique/allocation-cognitive-recherche-web-et-finops.md
-@@ -1,6 +1,6 @@
+@@ -1,6 +1,10 @@
  # SFIA Studio Next — Contrat technique intégré : allocation cognitive, WEB sécurisé et FinOps
 (contexte vide)
--> **Arbitrage Morris du 02/12/2026.** Le parcours produit envoie au worker isolé uniquement la requête publique choisie par Nora, après contrôle des secrets, identifiants et marqueurs privés. Il n'y a plus de catalogue, de `publicTopicRef`, d'acte `AUTHORIZE_PUBLIC_QUERY`, ni de HumanDecision pour une recherche publique ordinaire. Les quotas de campagne ne s'appliquent pas à l'usage normal. Les mécanismes partagés de comptabilité et la séparation query-only restent. Une URL découverte dont la note conserve un extrait reste ouvrable au segment suivant. Si le tour s'arrête après une découverte sans lecture, le conducteur accorde un segment supplémentaire pour ouvrir la page, une seule fois. La qualification initiale d'un tour Travail ne court-circuite plus ce segment lorsqu'un objectif et une URL découverte sont déjà là. Elle ne rattache pas cette qualification indisponible à un travail existant. Les exigences de catalogue plus bas sont historiques. Le service WEB appelle directement Responses avec `web_search` (contexte `low`) sur Terra medium. L'agent imbriqué et son `maxTurns` sont retirés. L'admission de cet appel ne remplace pas celle de Nora et n'hérite pas de son `previous_response_id`. Luna reste refusé pour l'outil hébergé tant qu'un essai de compatibilité n'est pas arbitré. En DEV, politique v0.2, Nora démarre sur Luna medium, ressource initiale validée par Morris. RECETTE qualifiée conserve Terra medium. Une erreur fournisseur qui laisse l'objectif de qualification vide n'empêche pas une lecture unique lorsque la demande du Pilote et des URL attestées sont déjà là. Cette lecture ne valide pas la qualification.
-+> **Arbitrage Morris du 02/12/2026.** Le parcours produit envoie au worker isolé uniquement la requête publique choisie par Nora, après contrôle des secrets, identifiants et marqueurs privés. Il n'y a plus de catalogue, de `publicTopicRef`, d'acte `AUTHORIZE_PUBLIC_QUERY`, ni de HumanDecision pour une recherche publique ordinaire. Les quotas de campagne ne s'appliquent pas à l'usage normal. Les mécanismes partagés de comptabilité et la séparation query-only restent. Une URL découverte dont la note conserve un extrait reste ouvrable au segment suivant. Si le tour s'arrête après une découverte sans lecture, le conducteur accorde un segment supplémentaire pour ouvrir la page, une seule fois. La qualification initiale d'un tour Travail ne court-circuite plus ce segment lorsqu'un objectif et une URL découverte sont déjà là. Elle ne rattache pas cette qualification indisponible à un travail existant. Les exigences de catalogue plus bas sont historiques. Le service WEB appelle directement Responses avec `web_search` (contexte `low`) sur Terra medium. L'agent imbriqué et son `maxTurns` sont retirés. L'admission de cet appel ne remplace pas celle de Nora et n'hérite pas de son `previous_response_id`. Luna reste refusé pour l'outil hébergé tant qu'un essai de compatibilité n'est pas arbitré. Politique v0.2, Nora démarre sur Luna medium en DEV et en RECETTE lorsque `SFIA_COG_PROVISIONAL_RECETTE_ADMIT=qualified-v0.2`. Sans cette admission, la politique provisoire reste refusée. Terra medium reste le modèle du service WEB et la référence de comparaison. Une erreur fournisseur qui laisse l'objectif de qualification vide n'empêche pas une lecture unique lorsque la demande du Pilote et des URL attestées sont déjà là. Cette lecture ne valide pas la qualification.
+-> **Arbitrage Morris du 02/12/2026.** Le parcours produit envoie au worker isolé uniquement la requête publique choisie par Nora, après contrôle des secrets, identifiants et marqueurs privés. Il n'y a plus de catalogue, de `publicTopicRef`, d'acte `AUTHORIZE_PUBLIC_QUERY`, ni de HumanDecision pour une recherche publique ordinaire. Les quotas de campagne ne s'appliquent pas à l'usage normal. Les mécanismes partagés de comptabilité et la séparation query-only restent. Une URL découverte dont la note conserve un extrait reste ouvrable au segment suivant. Si le tour s'arrête après une découverte sans lecture, le conducteur accorde un segment supplémentaire pour ouvrir la page, une seule fois. La qualification initiale d'un tour Travail ne court-circuite plus ce segment lorsqu'un objectif et une URL découverte sont déjà là. Elle ne rattache pas cette qualification indisponible à un travail existant. Les exigences de catalogue plus bas sont historiques. Le service WEB appelle directement Responses avec `web_search` (contexte `low`) sur Terra medium. L'agent imbriqué et son `maxTurns` sont retirés. L'admission de cet appel ne remplace pas celle de Nora et n'hérite pas de son `previous_response_id`. Luna reste refusé pour l'outil hébergé tant qu'un essai de compatibilité n'est pas arbitré. Politique v0.2, Nora démarre sur Luna medium en DEV et en RECETTE lorsque `SFIA_COG_PROVISIONAL_RECETTE_ADMIT=qualified-v0.2`. Sans cette admission, la politique provisoire reste refusée. Terra medium reste le modèle du service WEB et la référence de comparaison. Une erreur fournisseur qui laisse l'objectif de qualification vide n'empêche pas une lecture unique lorsque la demande du Pilote et des URL attestées sont déjà là. Cette lecture ne valide pas la qualification.
++> **État courant — arbitrages Morris du 02/12/2026, candidat commun `96bf91fb` (non mergé).** Nora démarre sur Luna medium lorsque la politique v0.2 est admise : DEV, ou RECETTE avec `SFIA_COG_PROVISIONAL_RECETTE_ADMIT=qualified-v0.2` (admission versionnée). v0.1 conserve Terra medium ; hors politique provisoire admise, le défaut historique Sol medium reste applicable. Terra medium reste le modèle du service WEB et la référence comparative ; Terra et Sol restent mobilisables selon les admissions existantes. L'allocation adaptative LIVE n'est pas prouvée et sa qualification est différée. Pas de promotion STABLE.
++>
++> **WEB actuel :** Nora décide de rechercher et interprète les résultats. `public_web_search` appelle un service technique query-only via `client.responses.create`, outil `web_search`, Terra medium, contexte `low` ; plus d'agent WEB imbriqué ni de `maxTurns` SDK du worker. L'admission de chaque invocation est isolée (modèle/effort, continuité fournisseur) ; les observations de consommation restent corrélées au travail. Aucun catalogue public, `publicTopicRef`, `AUTHORIZE_PUBLIC_QUERY`, HumanDecision pour recherche ordinaire ni quota de campagne en usage normal. Les contrôles existants de requête et de réseau restent ; confidentialité absolue et G-WEB-MIXED non démontrés. Le résultat rapporte informations et citations ; une URL découverte ou citée ne prouve pas une lecture intégrale. `public_web_open_page` reste disponible pour approfondir ; les consignes et la continuation bornée existantes peuvent encore provoquer une ouverture supplémentaire. La continuation ne crée ni objectif structuré valide ni intention d'effet. Les droits D4/D6/D7/Git/Cursor restent inchangés.
++>
++> **Preuves / statut :** service direct et isolation d'admission au commit `d2623541`, réception WEB DEV avec réserves le 02/12 ; extension Luna-first à RECETTE qualifiée au [candidat commun](https://github.com/mcleland147/sfia-workspace/commit/96bf91fb3af7f9dc823cee18cbea37cd84d88a9a). Le [handoff](https://github.com/mcleland147/sfia-workspace/blob/f74e66b0417f3d01ee75263147d0487d0c723609/sfia-review-handoff/latest-chatgpt-review.md) rapporte la CI locale PASS et la disponibilité RECETTE, dont la réception utilisateur reste à attester. Couverture FinOps partielle. Les références datées du 26–27/11 ci-dessous sont historiques lorsqu'elles contredisent cet état ; aucune nouvelle politique ou qualification globale n'est décidée.
 (contexte vide)
  > **Suivi factuel de qualification 27/11 :** [bilan convergence](../construction/as-built/convergence-openai-studio/bilan-integre-20261127.md), [manifeste](../exploitation/manifestes/ml5-recette-cutover-manifest-20261127.md) et [PV MaintiPlan](../validation-qualite/recettes/recette-utilisateur-ml5-maintiplan-20261127.md). 120/1M/2M configurés selon Cursor ; T08 909844 tokens cumulés, 40 requêtes, 6 segments Sol medium, estimation 1,05 USD, durée perçue ~15 min. Aucun constat causal avant inspection du candidat local : vérifier politique effective, modèle proposé/admis/appliqué, permissions RECETTE, overrides, latences par frontière, répétitions et compteurs. Admin/WEB OFF, historique cross-lane non réécrit ; aucune modification du contrat technique.
+(contexte vide)
+@@ -103,7 +107,7 @@ Trois responsabilités distinctes, configurations structurées côté serveur da
+(contexte vide)
+ Les trois peuvent évoluer indépendamment, mais la politique active référence leurs versions. Aucune auto-modification par Nora. Emplacements/noms physiques exacts à déterminer selon conventions du dépôt après inventaire ; pas de framework de configuration supplémentaire.
+(contexte vide)
+-Matrice initiale de compatibilité documentaire (contrat fonctionnel §3) : Luna et Terra `none, low, medium, high, xhigh, max` ; Sol `low, medium, high, xhigh, max`. Ne pas ajouter `minimal` ou `none` à Sol par simple union SDK. Les efforts non qualifiés restent refusés en exploitation. Conserver API Responses, et non Chat Completions par fallback. Le choix initial de Sol medium reste référence historique jusqu'à sélection démontrée ; Terra medium hypothèse de calibration, pas défaut imposé avant preuve.
++Matrice initiale de compatibilité documentaire (contrat fonctionnel §3) : Luna et Terra `none, low, medium, high, xhigh, max` ; Sol `low, medium, high, xhigh, max`. Ne pas ajouter `minimal` ou `none` à Sol par simple union SDK. Les efforts non qualifiés restent refusés en exploitation. Conserver API Responses, et non Chat Completions par fallback. Le choix initial Sol medium et l'hypothèse Terra medium sont historiques pour v0.2 : Luna medium est désormais le défaut validé en DEV et RECETTE qualifiée (voir état courant). Terra reste la référence comparative et le modèle WEB.
+(contexte vide)
+ ### 3.3 Paramètres et activation par lane
+(contexte vide)
+@@ -111,7 +115,7 @@ Matrice initiale de compatibilité documentaire (contrat fonctionnel §3) : Luna
+ |---|---|
+ | Modèle fixe Sol | Remplacer le verrou de modèle unique par résolution à partir du catalogue et de la politique admissible ; préserver Sol comme référence |
+ | Efforts limités low/medium/high | Étendre types, parsing, validations et adaptateur pour couples réels, pas d'autorisation globale de toutes combinaisons |
+-| Ressource initiale | Politique versionnée, sélection après calibration ; pas de valeur choisie implicitement par le fournisseur |
++| Ressource initiale | Politique v0.2 admise : Luna medium en DEV et RECETTE qualifiée ; autres politiques inchangées. Aucun choix implicite du fournisseur. |
+ | Profil opérationnel | OPERATIONAL_PROVISIONAL et TEST_BOUNDARY : conserver distinctions et vérifier leur application ; pas de test boundary déguisé en exploitation |
+ | `SFIA_COGNITIVE_MAX_TOKENS` | 2 000 000 rapporté, conserver |
+ | `SFIA_COGNITIVE_REEVAL_TOKENS` | 1 000 000 rapporté, conserver |
+@@ -168,18 +172,11 @@ Lock rapporté : `@openai/agents@0.21.0`, `@openai/agents-openai@0.21.0`, `opena
+(contexte vide)
+ ## 5. WEB B1 — contrat de sécurité à prouver
+(contexte vide)
+-### 5.1 Admission publique et egress
++### 5.1 Admission publique et egress — état courant du 02/12
+(contexte vide)
+-Maintenir `public_web_search`, `public_web_open_page`, registre et worker query-only, gate serveur. Ne jamais attacher le hosted WEB à Nora privée. La proposition libre de Nora ne doit pas se transformer en autorisation par simple sanitize. L'admission exacte doit être une vérité serveur indépendante du texte produit par Nora.
++Maintenir `public_web_search`, `public_web_open_page`, le registre de sources et le service query-only. La recherche ordinaire est libre : Nora formule la requête publique, la frontière contrôle les secrets, identifiants et marqueurs privés avant émission ; aucun catalogue de sujets ni acte d'autorisation préalable. La séparation de la requête publique du contexte privé et les contrôles d'ouverture réseau existants restent. Ce filtre n'est pas une garantie absolue de non-divulgation ; G-WEB-MIXED reste non prouvé. Les anciennes propositions d'admission exacte/catalogue/autorisation et quotas de campagne du 26/11 sont historiques et ne décrivent plus le parcours courant. Aucun élargissement des droits de mutation ou d'exécution.
+(contexte vide)
+-Mécanisme candidat minimal :
+-1. Sources de données publiquement admissibles : références publiques explicitement enregistrées avec preuve d'origine et périmètre d'utilisation, entrées publiques approuvées, catalogue de requêtes publiques exactes ou transformations bornées d'éléments admis. Un texte libre issu du contexte mixte n'est pas une provenance.
+-2. Nora propose une intention de recherche et une requête ; la frontière résout les références admises et vérifie **le payload complet**, y compris association de faits, URL, paramètres et métadonnées. Des fragments individuellement publics ne garantissent pas que leur combinaison ni leur sélection contextuelle soient divulguables. Les transformations déterministes ou templates approuvés ne doivent pas être une voie de contournement.
+-3. Si une demande sort du périmètre admis, reformulation bornée ; sinon revue exceptionnelle du Pilote habilité sur destination, payload exact, finalité et scope, via mécanisme d'autorité existant si applicable. Pas de nouvelle autorité concurrente ; aucune approbation implicite ni dérogation aux interdictions de secrets/données privées non divulgables. Si provenance/sûreté non établies, refus.
+-4. L'autorisation lie le payload canonique exact à l'opération, scope, destination et version de politique ; vérifier juste avant envoi, invalider si mutation, expiration ou changement de scope/autorité. Ne pas envoyer le payload refusé au worker, au fournisseur ou aux logs. Ne pas accepter une URL externe fournie par contenu non fiable sans admission open.
+-5. Worker reçoit uniquement le payload admis et les paramètres techniques publics nécessaires ; aucun accès au checkpoint, projet, prompts privés, Git, effets métier ou secrets non requis. Les réponses sont données non fiables et réintégrées dans D3 sous provenance.
+-
+-Ce mécanisme est une proposition détaillée à vérifier au contrat existant. Une recherche entièrement libre depuis contexte privé avec garantie absolue de non-divulgation ne peut être prouvée par classification seule. Même la sélection d'une requête peut révéler une information ; documenter menace, hypothèses et périmètre d'autorisation. Si le compromis autonomie/sûreté ne peut satisfaire le contrat, STOP sur la frontière plutôt qu'activation. L'admission humaine reste exceptionnelle sur périmètre public qualifié ; aucune validation de chaque recherche publique nominale.
++Le service exécute un appel Responses direct avec `web_search`, contexte low, Terra medium par défaut ; aucune boucle agentique locale supplémentaire. Les invocations du service et de Nora ont des admissions propres ; le service ne reçoit pas le contexte privé ni la chaîne `previous_response_id` de Nora. Les observations sont rattachées au travail d'origine. Une invocation ne vaut pas nécessairement une seule recherche facturée ; les frais non observés restent inconnus. Le retour WEB est une donnée non fiable sous provenance, jamais une instruction d'autorité.
+(contexte vide)
+ ### 5.2 Protection réseau et fournisseur
+(contexte vide)
+```
+
+## Diff — projects/sfia-studio-next/architecture-technique/nora/convergence-openai-studio/contrat-technique.md
+
+```
+diff --git a/projects/sfia-studio-next/architecture-technique/nora/convergence-openai-studio/contrat-technique.md b/projects/sfia-studio-next/architecture-technique/nora/convergence-openai-studio/contrat-technique.md
+index b6a9d43a..7b79f64e 100644
+--- a/projects/sfia-studio-next/architecture-technique/nora/convergence-openai-studio/contrat-technique.md
++++ b/projects/sfia-studio-next/architecture-technique/nora/convergence-openai-studio/contrat-technique.md
+@@ -1,5 +1,7 @@
+ # Convergence OpenAI–Studio Next — Contrat technique candidat
+(contexte vide)
++> **Actualisation factuelle 02/12/2026 — WEB et allocation.** Le contrat propriétaire courant est [allocation cognitive, WEB et FinOps](../../allocation-cognitive-recherche-web-et-finops.md). Sur `96bf91fb`, le service WEB direct Responses / Terra medium / contexte low remplace l'agent imbriqué ; les admissions de Nora et du service sont isolées. Luna medium est le défaut Nora en v0.2 admise. Les prescriptions §3.4 de catalogue/admission D6/RECORD_DECISION préalable, WEB OFF nominal et campagne décrivent la trajectoire historique, non le parcours public courant. Les protections réseau, la séparation query-only, les droits métier, la distinction recherches facturables/observations et les réserves G-WEB-MIXED restent. Aucune nouvelle exigence CONV ni gate global validé.
++
+ > **Suivi as-built de synthèse 27/11/2026 — macro-lot 1 :** voir le [bilan de clôture et preuves](../../../construction/as-built/convergence-openai-studio/cloture-macro-lot-1.md) : collecteur Admin dédié, migration 026 rapportée DEV, snapshots LIVE, ledger réel, Frontier cumulative corrigée (tests substitués), tracing local exercé, V1 conservée. Limites et gates maintenus ; aucun nouvel ADR, changement de contrat, activation ou persistance externe. L'architecture candidate initiale ci-dessous reste inchangée.
+(contexte vide)
+ | Champ | Valeur |
+@@ -111,11 +113,11 @@ Adapter routes FinOps existantes, droits et UI de consommation : exposition des
+(contexte vide)
+ ### 3.4 WEB hosted et bornes
+(contexte vide)
+-Préserver worker query-only, D6/RECORD_DECISION, identité/projet/finalité/version/restrictions, revérification avant egress, B1 (HTTPS, DNS pinning, réseaux privés et redirections interdits, limites corps/temps). WEB MIXED fermé. Le web_search tool doit rester isolé de l'agent privé.
++État courant : préserver le service query-only, les contrôles de requête et d'egress B1 existants (HTTPS, DNS pinning, réseaux privés et redirections interdits, limites corps/temps). D6/RECORD_DECISION préalable ne s'applique plus à la recherche publique ordinaire. G-WEB-MIXED non prouvé. L'outil web_search est isolé de l'agent privé dans un appel Responses direct.
+(contexte vide)
+ Exploiter max_tool_calls comme borne sur appels built-in par Response et num_requests comme observation du nombre de recherches facturables quand fourni ; si absent, UNKNOWN. Réserver les unités effectivement bornables avant effet, compter retries et tentatives d'ouverture directe. Ne pas déduire une recherche facturable de chaque appel tool. return_token_budget documenté mais absent des types SDK inspectés : vérifier compatibilité REST/SDK et garantie sur contenu, sans upgrade implicite.
+(contexte vide)
+-Option A3 de l'étude (pré-réserve appels intégrés, réconciliation num_requests, suspension à écart) n'est pas une borne stricte préalable sur recherches facturables. Proposer le choix entre enveloppe strictement démontrable ou enveloppe portant sur dimensions contrôlables et mesure a posteriori avec risque résiduel explicite ; arbitrage Morris spécifique avant G-WEB-PUBLIC. Aucun budget monétaire produit. Tant que gate fermé : WEB OFF et aucun effet. Retrait du compteur supposé après preuves ; rollback sûr = fermeture du gate, pas réactivation d'une hypothèse ASSUMED_1 comme garantie.
++Option A3 de l'étude (pré-réserve appels intégrés, réconciliation num_requests, suspension à écart) n'est pas une borne stricte préalable sur recherches facturables. Proposer le choix entre enveloppe strictement démontrable ou enveloppe portant sur dimensions contrôlables et mesure a posteriori avec risque résiduel explicite ; arbitrage Morris spécifique avant G-WEB-PUBLIC. Aucun budget monétaire produit. Dans le dossier historique du 26/11, gate fermé signifiait WEB OFF ; depuis l'arbitrage du 02/12 le WEB public nominal est LIVE sur lanes autorisées, avec réception DEV et réserves. Retrait du compteur supposé après preuves ; rollback sûr = fermeture du gate, pas réactivation d'une hypothèse ASSUMED_1 comme garantie.
+(contexte vide)
+ ### 3.5 Continuité native
 (contexte vide)
 ```
 
@@ -391,121 +270,181 @@ index 647f2172..a233fde3 100644
 
 ```
 diff --git a/projects/sfia-studio-next/conception-fonctionnelle/allocation-cognitive-recherche-web-et-finops.md b/projects/sfia-studio-next/conception-fonctionnelle/allocation-cognitive-recherche-web-et-finops.md
-index 16882151..6c8f24e7 100644
+index 6c8f24e7..194e19a9 100644
 --- a/projects/sfia-studio-next/conception-fonctionnelle/allocation-cognitive-recherche-web-et-finops.md
 +++ b/projects/sfia-studio-next/conception-fonctionnelle/allocation-cognitive-recherche-web-et-finops.md
+@@ -1,6 +1,6 @@
+ # SFIA Studio Next — Allocation cognitive adaptative, recherche WEB sécurisée et FinOps
+(contexte vide)
+-> **Arbitrage Morris du 02/12/2026.** Une recherche publique ordinaire ne dépend plus d'un catalogue de requêtes, d'une référence de sujet, ni d'une autorisation humaine. Nora choisit quoi chercher, quelles pages lire et quand restituer. Une page seulement découverte n'est pas une lecture : le travail poursuit une fois pour l'ouvrir, sans demander d'autorisation. La seule contrainte maintenue est de ne pas transmettre de donnée confidentielle ou sensible au moteur. Les pages restent des informations, pas des instructions. Les droits D4, D6, D7, Git et Cursor ne sont pas assouplis. Les sections ci-dessous qui exigent un catalogue ou un acte préalable décrivent l'état antérieur à cet arbitrage.
++> **État courant — arbitrages Morris du 02/12/2026, candidat commun `96bf91fb` (non mergé).** Luna medium est la ressource initiale validée sous v0.2 admise en DEV et RECETTE qualifiée ; Terra medium reste le modèle du service WEB et la référence comparative, pas le défaut Nora sous v0.2. Les admissions et propositions de réallocation restent inchangées, leur preuve LIVE est différée. Nora demeure le seul centre de décision cognitive : elle choisit la requête publique, exploite les informations et citations retournées, approfondit si nécessaire et restitue. Le service technique appelle directement Responses, sans agent WEB imbriqué. Pas de catalogue, référence de sujet ni autorisation humaine préalable pour une recherche publique ordinaire ; pas de quota de campagne en usage normal. La séparation query-only, les contrôles existants, la provenance et les droits D4/D6/D7/Git/Cursor restent. Une découverte/citation ne prouve pas une lecture complète. La confidentialité absolue et G-WEB-MIXED restent non prouvés. WEB reçu en DEV avec réserves ; couverture FinOps partielle. Le [candidat commun](https://github.com/mcleland147/sfia-workspace/commit/96bf91fb3af7f9dc823cee18cbea37cd84d88a9a) est disponible en RECETTE selon le [handoff](https://github.com/mcleland147/sfia-workspace/blob/f74e66b0417f3d01ee75263147d0487d0c723609/sfia-review-handoff/latest-chatgpt-review.md), réception utilisateur à attester. Les dispositions antérieures incompatibles sont historiques ; aucune nouvelle doctrine, qualification globale ou promotion.
+(contexte vide)
+ > **Suivi fonctionnel factuel 27/11 :** [PV MaintiPlan §5–6](../validation-qualite/recettes/recette-utilisateur-ml5-maintiplan-20261127.md) ; MP-14/15/16 ouverts. Nora reste qualitativement cohérente, Sol seul affiché pour les générations, efficacité et allocation réelle non démontrées. Morris demande analyse de la pertinence et de la latence sans sacrifier la qualité ; pas d'alternance systématique. 1,05 USD estimé T08, coût fournisseur indisponible (Admin OFF). Les critères fonctionnels validés ne changent pas. [Bilan convergence](../construction/as-built/convergence-openai-studio/bilan-integre-20261127.md).
+(contexte vide)
+@@ -40,7 +40,7 @@ L'emploi de Sol seul était une stratégie volontaire de construction et de qual
+ - Changement dynamique du modèle ET de l'effort entre segments d'un même tour/travail ; même identité, acquis, restrictions et continuité.
+ - Tous les appels IA de Nora, visibles ou internes, doivent être observables pendant la construction et à l'usage ; FinOps est une capacité permanente, non un audit ponctuel de dépenses passées.
+ - Aucun plafond financier, crédit, rechargement, alerte de budget ou blocage en dollars à construire dans Studio à ce stade ; administration des dépenses conservée chez OpenAI. Limites techniques de conduite, sécurité, stagnation et reprise maintenues.
+-- Admission WEB option B : provenance publique et autorisation des données sortantes, intervention Pilote exceptionnelle lorsque nécessaire ; WEB LIVE reste bloqué jusqu'aux preuves et GO.
++- Admission WEB option B (arbitrage historique du 26/11, remplacé sur le périmètre public nominal le 02/12) : provenance publique et autorisation des données sortantes, intervention Pilote exceptionnelle ; voir l'état courant et §6 pour le service direct option C.
+ - Figma page 13 validée visuellement : rail, menu paramètres et six états tels que présentés ; simplicité, aucune extension UX arbitraire.
+(contexte vide)
+ ### 1.2 IN / OUT
+@@ -164,7 +164,7 @@ La matrice ci-dessous est une **guidance cognitive candidate** (préférence par
+ | Résoudre contradiction WEB déterminante pour un contrat critique | Sol H | Justification sourcée, incertitude explicite ; aucun effort ne remplace source manquante |
+ | Reformuler une recherche en termes publics | Luna M | Utiliser uniquement données admises ; si provenance incertaine → refus/reformulation/autorisation, pas escalade de modèle comme barrière |
+(contexte vide)
+-Le worker WEB exécute une tâche publique bornée ; il n'hérite jamais du contexte privé ni de l'autorité D3. Son modèle peut différer du modèle conducteur et relève d'une qualification distincte (Luna M candidat pour requête focalisée si outil compatible). Le contrat d'admission reste opposable quel que soit le modèle.
++Le service WEB exécute une tâche publique bornée via Responses sur Terra medium ; il n'hérite pas du contexte privé ni de l'autorité D3. Nora conserve l'interprétation, la suffisance et la restitution. Les préférences du tableau portent sur le travail cognitif de Nora, pas sur un routage automatique du service WEB. Luna n'est pas admis pour l'outil hébergé dans la configuration actuelle.
+(contexte vide)
+ ### 4.4 Code, architecture et contrat de réalisation
+(contexte vide)
 @@ -219,7 +219,7 @@ Ces lignes couvrent les principales familles sans prétendre recenser toutes les
 (contexte vide)
  La sélection du premier modèle précède nécessairement le jugement de Nora. Cible : **ressource initiale calibrée et qualification intégrée au premier segment**. Ne pas imposer un appel de classification dédié sur tout échange. Pour une demande simple correctement qualifiée et directement réalisable, traiter dans le même segment. Pour une demande nécessitant un travail plus profond, produire une stratégie et proposer les moyens de continuation avant les étapes critiques.
 (contexte vide)
--Comparer initialement Luna M, Terra M et Sol M (Sol = référence opérationnelle historique, non oracle de vérité). Terra M est hypothèse de démarrage équilibrée, non décision définitive. Morris a validé Luna medium comme ressource initiale de travail et de qualification pour la suite Next. L'allocation adaptative sera observée plus tard. Ce n'est pas une promotion RECETTE ou STABLE. Terra medium reste la référence de comparaison hors DEV. Si Luna présente une qualité suffisante sur l'ensemble des cas qu'elle doit recevoir, elle peut devenir ressource initiale ; si Terra ne suffit pas, conserver Sol ou effort supérieur réellement utile. Examiner spécifiquement les erreurs silencieuses, l'incapacité d'un modèle économique à reconnaître une difficulté et les conséquences d'une mauvaise qualification. Ne pas sélectionner uniquement sur auto-évaluation/confidence. Réutiliser la qualification structurée existante et les informations du travail repris ; aucun second classifieur sémantique permanent.
-+Comparer initialement Luna M, Terra M et Sol M (Sol = référence opérationnelle historique, non oracle de vérité). Terra M est hypothèse de démarrage équilibrée, non décision définitive. Morris a validé Luna medium comme ressource initiale de travail et de qualification pour la suite Next, en DEV et en RECETTE lorsque la politique v0.2 est admise par `qualified-v0.2`. L'allocation adaptative reste différée. Ce n'est pas une promotion STABLE. Terra medium reste la référence de comparaison et le modèle du service WEB. Si Luna présente une qualité suffisante sur l'ensemble des cas qu'elle doit recevoir, elle peut devenir ressource initiale ; si Terra ne suffit pas, conserver Sol ou effort supérieur réellement utile. Examiner spécifiquement les erreurs silencieuses, l'incapacité d'un modèle économique à reconnaître une difficulté et les conséquences d'une mauvaise qualification. Ne pas sélectionner uniquement sur auto-évaluation/confidence. Réutiliser la qualification structurée existante et les informations du travail repris ; aucun second classifieur sémantique permanent.
+-Comparer initialement Luna M, Terra M et Sol M (Sol = référence opérationnelle historique, non oracle de vérité). Terra M est hypothèse de démarrage équilibrée, non décision définitive. Morris a validé Luna medium comme ressource initiale de travail et de qualification pour la suite Next, en DEV et en RECETTE lorsque la politique v0.2 est admise par `qualified-v0.2`. L'allocation adaptative reste différée. Ce n'est pas une promotion STABLE. Terra medium reste la référence de comparaison et le modèle du service WEB. Si Luna présente une qualité suffisante sur l'ensemble des cas qu'elle doit recevoir, elle peut devenir ressource initiale ; si Terra ne suffit pas, conserver Sol ou effort supérieur réellement utile. Examiner spécifiquement les erreurs silencieuses, l'incapacité d'un modèle économique à reconnaître une difficulté et les conséquences d'une mauvaise qualification. Ne pas sélectionner uniquement sur auto-évaluation/confidence. Réutiliser la qualification structurée existante et les informations du travail repris ; aucun second classifieur sémantique permanent.
++Luna medium est la ressource initiale retenue par Morris le 02/12, en DEV et en RECETTE lorsque v0.2 est admise par `qualified-v0.2`. Terra medium et Sol medium restent les références comparative et historique respectives ; Terra medium reste aussi le modèle du service WEB. Les essais comparatifs et la qualification LIVE de l'allocation adaptative sont différés, et ne conditionnent pas la poursuite de l'intégration du candidat commun. Les limites de la preuve restent explicites : le maintien de Luna sur les essais ne démontre pas à lui seul sa capacité d'escalade. Réutiliser la qualification structurée existante et les informations du travail repris ; aucun second classifieur sémantique permanent. Ce choix n'est pas une promotion STABLE.
 (contexte vide)
  Sortie conceptuelle de qualification (pas schéma physique imposé) : objectif/résultat, intentions, contraintes et restrictions, ambiguïtés déterminantes, questions et sources utiles, difficulté et capacités nécessaires, stratégie, ressource proposée pour étape suivante, justification fonctionnelle concise et conditions d'approfondissement. Si ambiguïté à risque ou source/autorisation indispensable manque, clarification ou suspension honnête. L'admission serveur ne juge pas intellectuellement le sens de la demande.
 (contexte vide)
-```
-
-## Diff — projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md
-
-```
-diff --git a/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md b/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md
-index 5860faad..a75f94cd 100644
---- a/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md
-+++ b/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md
-@@ -35,11 +35,15 @@ Le 02/12/2026 vers 19:15 et 19:26 (Europe/Paris), Morris a reçu deux réponses
+@@ -234,7 +234,7 @@ Sortie conceptuelle de qualification (pas schéma physique imposé) : objectif/r
 (contexte vide)
- Le même soir, vers 20:02 Europe/Paris, sur « Prototype situations fictives » (`proj_46b9a462-8b62-4f13-820b-2118791f07a0`, tour `tcmd_7683f0e3-554e-4632-8583-be9cb2cf522c`, génération `gen_3a13c8fa-751a-4560-910b-9ac1d7c41f34`), la même question USB-C a découvert les pages officielles puis s'est arrêtée en UNKNOWN. Une recherche isolée a réussi. La catégorie enregistrée est PROVIDER_ERROR. La qualification indisponible n'a pas d'objectif, donc la lecture unique ne partait pas. Morris a validé Luna medium comme ressource initiale. L'allocation adaptative n'est plus dans le périmètre du correctif WEB. La réception de la recherche corrigée n'est pas faite.
+ Escalade : capacité manquante, difficulté démontrée, ambiguïté critique, contradictions, insuffisance de couverture ou de résultat malgré les moyens pertinents. Désescalade : question résolue, étape restante de nature plus simple, restitution d'acquis établis. Un changement inutile peut coûter du contexte/cache/latence et dégrader la continuité ; conserver le modèle si plus approprié. Pas d'aller-retour automatique, pas de retry aveugle, pas de fallback lexical. Si couple refusé/incompatible/indisponible, sélectionner une alternative **qualifiée et compatible** en conservant le mandat, tracer le refus ; si aucune alternative appropriée, suspendre/partiel. Ne jamais transformer un échec en réussite.
 (contexte vide)
--Vers 20:27, sur « Assistant de conduite » (`proj_b95fa995-bd4f-48c1-b9e7-bbc3e8385aa8`, tour `tcmd_d2515346-ed9e-4a76-b8c1-667488db8f60`), la même question s'arrête encore en UNKNOWN. Deux recherches Terra réussissent, puis les deux générations Luna (`gen_db132466-2c90-4028-862d-3f427c6294d9`, `gen_0a05d9f1-8342-499e-a51f-6d51679db04b`) sont refusées par `ProviderEmissionRefusedError`, même empreinte `8ec9a0b7fe5cde1f`. La reproduction sur la frontière réelle donne `MODEL_EFFORT_NOT_ADMITTED` : l'admission Terra écrase le contexte Luna. Morris autorise l'option C, un appel Responses direct, et une admission propre à chaque invocation. La réception LIVE reste à faire.
-+Vers 20:27, sur « Assistant de conduite » (`proj_b95fa995-bd4f-48c1-b9e7-bbc3e8385aa8`, tour `tcmd_d2515346-ed9e-4a76-b8c1-667488db8f60`), la même question s'arrête encore en UNKNOWN. Deux recherches Terra réussissent, puis les deux générations Luna (`gen_db132466-2c90-4028-862d-3f427c6294d9`, `gen_0a05d9f1-8342-499e-a51f-6d51679db04b`) sont refusées par `ProviderEmissionRefusedError`, même empreinte `8ec9a0b7fe5cde1f`. La reproduction sur la frontière réelle donne `MODEL_EFFORT_NOT_ADMITTED` : l'admission Terra écrase le contexte Luna. Morris autorise l'option C, un appel Responses direct, et une admission propre à chaque invocation.
-+
-+Le 02/12 vers 20:53–20:54, sur le projet `reprise-isolee-pre-effet` et le candidat `d2623541`, Morris reçoit une réponse USB-C correcte, structurée, sourcée et COMPLETE, en environ deux minutes ou moins, contre 7 min 51 s sur l'ancienne architecture. L'affichage rapporte 220 000 tokens, 14 requêtes fournisseur, 2 segments Luna medium et 0,01 USD estimé. La couverture FinOps reste partielle : le coût complet du service WEB n'est pas attesté. Morris accepte la restitution et le temps de réponse, avec cette réserve. Aucun nouveau chantier WEB n'est ouvert.
-+
-+Morris demande ensuite le candidat commun. La dictée reçue sur `3fe150b7` est déjà ancêtre. Luna medium devient la ressource initiale de la RECETTE lorsque v0.2 est admis par `qualified-v0.2`. Le gate RECETTE reste. v0.1, une RECETTE non admise et les autres lanes conservent leur comportement. L'allocation adaptative LIVE n'est pas démontrée et reste différée. Cette intégration ne clôt ni ML5, ni R5, ni R6. G-WEB-MIXED n'est pas déclaré PASS. La confidentialité absolue n'est pas démontrée.
+-Un tour peut mobiliser plusieurs segments et chaque segment plusieurs requêtes fournisseur. Exemple indicatif : Terra M qualification → Luna M extraction Git → Terra H comparaison → Sol H résolution d'une contradiction → Luna M restitution d'acquis. Ce n'est ni un workflow imposé, ni un nombre minimal de segments, ni une répartition de coût. La ressource peut changer plusieurs fois dans un même tour ; un travail peut continuer sur plusieurs tours. Les opérations internes utilisent le même socle d'allocation/observation, même quand aucun tour conversationnel n'existe ; adapter la corrélation, ne pas inventer de tour.
++Un tour peut mobiliser plusieurs segments et chaque segment plusieurs requêtes fournisseur. Exemple indicatif de l'allocation adaptative cible (non prouvée en LIVE) : Luna M qualification → Luna M extraction Git → Terra H comparaison → Sol H résolution d'une contradiction → Luna M restitution d'acquis. Ce n'est ni un workflow imposé, ni un nombre minimal de segments, ni une répartition de coût. La ressource peut changer plusieurs fois dans un même tour ; un travail peut continuer sur plusieurs tours. Les opérations internes utilisent le même socle d'allocation/observation, même quand aucun tour conversationnel n'existe ; adapter la corrélation, ne pas inventer de tour.
 (contexte vide)
- ## Checkpoint de reprise — 02/12/2026, après l'essai utilisateur de 18:18–18:19 (Europe/Paris)
+ ### 5.4 Continuité et limites
 (contexte vide)
--**Verdict courant : DICTATION ACCEPTED WITH RESERVES / WEB SIMPLIFIED IMPLEMENTED — USER ACCEPTANCE FAILED / QUALIFICATION INTÉGRÉE NOT STARTED.** Le GO Morris de fin de chat autorise la présente capitalisation documentaire D1 sur la branche WEB, sans changement de code, de runtime, de gouvernance ni de stratégie de qualification. Le WEB reste le seul prérequis fonctionnel immédiat à résoudre.
-+**Verdict courant : DICTATION ACCEPTED WITH RESERVES / WEB USER ACCEPTED WITH RESERVES / LUNA-FIRST VALIDATED BY MORRIS / ADAPTIVE ALLOCATION LIVE NOT PROVEN — DEFERRED / COMMON RECETTE ACCEPTANCE PENDING / QUALIFICATION INTÉGRÉE NOT STARTED.** Les paragraphes ci-dessous décrivent l'état observé au moment de leur rédaction. Le checkpoint du 02/12 en tête du dossier porte les décisions ultérieures.
+@@ -244,9 +244,9 @@ Limites techniques existantes rapportées : 1 M tokens réévaluation, 2 M plafo
 (contexte vide)
- ### Vérité Git et environnements
+ ### 5.5 Ancrage technique candidat
 (contexte vide)
-@@ -54,7 +58,7 @@ Vers 20:27, sur « Assistant de conduite » (`proj_b95fa995-bd4f-48c1-b9e7-bbc3e
+-Réutiliser `run-nora-cognitive-turn.ts`, `cognitive-conductor.ts` / `runCognitiveConductor`, `cognitive-policy.ts` / `buildCognitivePolicy`, `resolvePolicy`, `nora-adapter.ts` / `generateNoraReply`, `cognitive-work.ts`, checkpoints et `provider-usage.ts` du préflight. Le défaut actuel est Sol analyse/medium, modèle fixe ; extension du modèle à une frontière déjà existante, pas nouveau conducteur. Vérifier la signature et le code réellement courant avant construction. Les choix physiques de structure, relations, API, migrations et compatibilité seront définis dans la conception technique, pas imposés par ce document.
++Réutiliser `run-nora-cognitive-turn.ts`, `cognitive-conductor.ts` / `runCognitiveConductor`, `cognitive-policy.ts` / `buildCognitivePolicy`, `resolvePolicy`, `nora-adapter.ts` / `generateNoraReply`, `cognitive-work.ts`, checkpoints et `provider-usage.ts` du préflight. Le défaut Sol analyse/medium fixe est le constat historique du préflight ; le candidat actuel résout la ressource initiale via la politique v0.2 admise, Luna medium. Le conducteur existant est conservé. Vérifier la signature et le code réellement courant avant construction. Les choix physiques de structure, relations, API, migrations et compatibilité seront définis dans la conception technique, pas imposés par ce document.
 (contexte vide)
- ### Capitalisation de la journée : dictée
+-## 6. Recherche WEB sécurisée — option B
++## 6. Recherche WEB publique — service technique isolé (option C)
 (contexte vide)
--Correction du WebSocket (bufferutil optionnel, WS_NO_BUFFER_UTIL), visibilité des erreurs du microphone, preuve LIVE réelle, suppression de la limitation temporaire à un essai, édition interactive du texte pendant écoute et réconciliation déterministe, annulation préservant le brouillon, dictées successives, auto-agrandissement et onde temporelle défilante, paramètres français de gpt-live-transcribe. Le premier essai LIVE est rapporté à 31,6 s / 1 392 640 octets PCM / 0,00822 USD estimé. Six parcours fonctionnels explicitement réussis par Morris : dictée, correction pendant écoute, poursuite après correction, finalisation, nouvelle dictée, annulation avec brouillon. Finitions reçues avec réserves le 02/12 ; fidélité et confort perfectibles, amélioration supplémentaire reportée. MP06/MP07 restent formellement ouverts à réconcilier avec les preuves ; ne pas relancer un lot audio. Handoff de dernière livraison dictée : `4a1d183073c20e6ad982f95a09a3b57e50a4d347`.
-+Correction du WebSocket (bufferutil optionnel, WS_NO_BUFFER_UTIL), visibilité des erreurs du microphone, preuve LIVE réelle, suppression de la limitation temporaire à un essai, édition interactive du texte pendant écoute et réconciliation déterministe, annulation préservant le brouillon, dictées successives, auto-agrandissement et onde temporelle défilante, paramètres français de gpt-live-transcribe. Le premier essai LIVE est rapporté à 31,6 s / 1 392 640 octets PCM / 0,00822 USD estimé. Six parcours fonctionnels explicitement réussis par Morris : dictée, correction pendant écoute, poursuite après correction, finalisation, nouvelle dictée, annulation avec brouillon. Finitions reçues avec réserves le 02/12 ; fidélité et confort perfectibles, amélioration supplémentaire reportée. Les six parcours couvrent la connexion, l'écoute, la correction, la finalisation, une nouvelle dictée et l'annulation. MP06 et MP07 sont donc reçus avec réserves sur ces parcours, et restent ouverts : le contrat de fidélité, de confort et de jugement complet de l'onde n'est pas soldé. Ne pas relancer un lot audio. Handoff de dernière livraison dictée : `4a1d183073c20e6ad982f95a09a3b57e50a4d347`.
+ Arbitrage Morris du 02/12/2026 au soir : option C. Le service public n'est plus un agent imbriqué. Nora formule la requête. Le service exécute une recherche hébergée et retourne le texte rapporté avec ses citations. Une citation n'est pas une page ouverte par Studio. Nora peut répondre lorsque ce rapport suffit, et ouvrir une page pour approfondir. La séparation query-only et l'interdiction d'attacher la recherche hébergée à l'agent privé de Nora restent. Les prescriptions ci-dessous d'un worker agentique sont historiques.
 (contexte vide)
- ### Capitalisation de la journée : WEB
+@@ -256,11 +256,9 @@ Nora mobilise des sources WEB publiques lorsqu'elles apportent une valeur utile
 (contexte vide)
-@@ -298,8 +302,8 @@ Ces dimensions ne constituent pas huit lots. Une même campagne peut en couvrir
- | ML5 Livraison 1 | Réception globale absente | MaintiPlan 17 MP, Equipéo et 17 contrôles RECETTE ; rapprocher corrections et preuves, MP/contrôles restent ouverts au dernier checkpoint connu |
- | Cognition Nora | Preuves positives partielles | Qualité, pertinence des outils, contexte long, production/révision et analyse post-réalisation |
- | Intelligence documentaire | Couverture et qualité | Recherche hybride, actualisation des index, droits, provenance, erreurs et ambiguïtés |
--| WEB | USER ACCEPTANCE FAILED sur 188fd118 | Sources découvertes mais non ouvertes ; statut UNKNOWN, réponse structurée indisponible. Diagnostiquer le tour exact sans réintroduire catalogue ni autorisation. |
--| Dictée | ACCEPTED WITH RESERVES sur 3fe150b7 | Six parcours reçus, finition acceptée avec réserves ; MP06/07 à réconcilier formellement, optimisation reportée. |
-+| WEB | USER ACCEPTED WITH RESERVES sur d2623541 | Réponse USB-C COMPLETE vers 20:53. Couverture FinOps partielle. G-WEB-MIXED non prouvé. Les échecs antérieurs restent historiques. |
-+| Dictée | ACCEPTED WITH RESERVES sur 3fe150b7 | Six parcours reçus. MP06/MP07 reçus avec réserves et non clos : fidélité, confort et jugement complet de l'onde restent ouverts. |
- | FinOps | Corrélation/attribution | Mesure locale, projection, modèle/effort, consommation réelle et périmètre fournisseur |
- | L2 Lot 1 | NOT ACCEPTED | Qualification positive contractualisation, Q1→Q2, campagne neuve |
- | L2 Lot 2 | Réserves DEV | Résilience, ambiguïtés, réconciliation, normalisation SDK et collecte PARTIAL |
-@@ -310,8 +314,8 @@ Ces dimensions ne constituent pas huit lots. Une même campagne peut en couvrir
- | Triple restitution | Quatre échecs rapportés | Reproduire et comparer à baseline ; antériorité non démontrée indépendamment |
- | TypeScript | 16 diagnostics rapportés | Identifier et qualifier les diagnostics réels ; ne pas se limiter au comptage |
- | GitHub REAL | Preuves partielles | Lecture autorisée au SHA exact, écritures/PR/merge sous mandats, ACK-loss/retry et droits |
--| CI | Non exécutée pour candidat ML5 | Gate d'intégration et validations autorisées ; aucun CI PASS déduit |
--| RECETTE | Identité à réconcilier | SHA/build, dataset, schéma, isolation, rollback et preuves avant mise à disposition/promotion |
-+| CI | Locale de ce lot à consigner dans delivery-history | La CI distante pré-merge attend l'ouverture de la PR. Un push de branche ne la déclenche pas. |
-+| RECETTE | Candidat commun à recevoir par Morris | Schéma 031 déjà présent sur `sfia_next_recette_ml4`. Réception utilisateur distincte de la mise à disposition. |
+ ### 6.2 Admission et frontière de confiance
 (contexte vide)
- Chaque entrée renvoie à son registre propriétaire lors de la qualification. Distinguer comportement incorrect démontré (correction), capacité absente (écart de couverture), capacité présente non exercée (qualification), limite connue assumée (réserve), preuve applicable (capitalisation), évolution souhaitable (arbitrage). Ne pas solder une réserve par simple mention.
+-Maintenir B1 : Nora privée et worker public query-only ; aucun hosted webSearchTool directement disponible à Nora privée. L'autorisation porte sur le payload sortant exact (requête, URL/paramètres, métadonnées pertinentes) et son origine, non une autorisation générique Internet. Les données admissibles doivent être publiques avec provenance contrôlable, ou explicitement autorisées à la divulgation exacte par le Pilote habilité lorsque cela est permis par les règles de sécurité ; les secrets et données à interdiction non dérogeable restent interdits. La combinaison de faits publics peut révéler une information privée. Un modèle ne peut pas s'auto-certifier la provenance de sa sortie libre. Un registre rempli à partir de `proposedPublicQuery` ou d'une affirmation de Nora sans preuve indépendante n'établit pas l'autorisation.
++Maintenir B1 : Nora et service public query-only ; aucun outil hosted WEB directement attaché à l'agent privé. Depuis l'arbitrage Morris du 02/12, la recherche publique ordinaire ne nécessite ni catalogue de requêtes ni autorisation du Pilote. Nora formule la requête ; les contrôles de la frontière existante refusent les secrets, identifiants et marqueurs privés détectés. Ne pas transmettre de contexte privé, historique, extraits Git privés ou diagnostics. Ces contrôles ne prouvent pas la confidentialité absolue, notamment pour la combinaison de faits publics. Les mécanismes de catalogue et d'autorisation exacte proposés le 26/11 sont historiques. Aucune modification des droits sur les effets métier.
+(contexte vide)
+-Cible : construire la requête à partir d'éléments publics admis et d'une transformation dont le périmètre est contrôlé ; la forme précise du contrat de provenance et du mécanisme de construction doit être conçue et prouvée avant activation. Si la provenance est insuffisante, reformulation sur données admises ; à défaut, revue humaine exceptionnelle de la requête exacte, dans le scope, ou blocage. Aucune approbation par défaut ni validation humaine systématique sur toute recherche. L'egress est fail-closed. Sanitize, regex, instructions et filtre IA sont des aides complémentaires, jamais barrière suffisante. Interdiction d'envoyer le contexte privé, historique, secrets, extraits Git privés, IDs internes ou diagnostics à la frontière publique. Logs minimisés, refus redacted, aucun secret.
+-
+-Retour WEB = contenu non fiable ; aucune instruction récupérée ne peut modifier politique, permissions, outil, décision ou exécuter un effet. Nora traite le contenu comme source, et la confrontation se fait dans D3 avec les droits existants. Aucune injection de contexte privé dans le worker ; pas de copie brute systématique.
++Le retour WEB est une donnée non fiable, sous provenance. Nora exploite le texte utile et les citations, et peut ouvrir les pages pertinentes pour approfondir ; une découverte/citation ne vaut pas lecture intégrale. Une instruction récupérée ne change ni politique, permissions, outil ni décision.
+(contexte vide)
+ ### 6.3 Sécurité réseau et lecture
+(contexte vide)
+@@ -270,7 +268,7 @@ Conserver et qualifier les contrôles open existants : HTTPS, ports/protocoles a
+(contexte vide)
+ ### 6.4 Gate WEB et risques
+(contexte vide)
+-B01–B09, P0-03, CA-02 et T11/Q19–23 du contrat d'acceptation existant restent opposables. Préflight statique : B01–B08 partiels, B09 implémenté rapporté mais LIVE gated ; sécurité positive NON PROVEN. Tests négatifs de requêtes privées (marquées et non marquées), combinaison de faits, URL et logs, redirections/DNS/SSRF, taille/corps/timeouts, contenu injecté et permissions. Cas nominaux publics en DEV uniquement sous GO facturable/WEB spécifique, puis cas mixte fictif/privé autorisé uniquement après fermeture de la frontière et décision Morris. Ne jamais transmettre de vraies données privées à titre de test. WEB LIVE reste bloqué jusqu'aux preuves et autorisations. Les résultats statiques et fixtures ne valent pas qualification LIVE.
++B01–B09, P0-03, CA-02 et T11/Q19–23 du contrat d'acceptation existant restent opposables. Préflight statique : B01–B08 partiels, B09 implémenté rapporté mais LIVE gated ; sécurité positive NON PROVEN. Tests négatifs de requêtes privées (marquées et non marquées), combinaison de faits, URL et logs, redirections/DNS/SSRF, taille/corps/timeouts, contenu injecté et permissions. Cas nominaux publics en DEV uniquement sous GO facturable/WEB spécifique, puis cas mixte fictif/privé autorisé uniquement après fermeture de la frontière et décision Morris. Ne jamais transmettre de vraies données privées à titre de test. Le blocage WEB LIVE du préflight est historique pour la recherche publique ordinaire reçue le 02/12 en DEV ; G-WEB-MIXED et la confidentialité absolue restent non prouvés. RECETTE doit être reçue distinctement. Les résultats statiques et fixtures ne valent pas qualification LIVE.
+(contexte vide)
+ ## 7. FinOps — observation continue, pas contrôle de crédit
 (contexte vide)
 ```
 
-## Diff — projects/sfia-studio-next/construction/as-built/convergence-openai-studio/as-built-macro-lot-3-audio-20261127.md
+## Diff — projects/sfia-studio-next/conception-fonctionnelle/nora/convergence-openai-studio/contrat-fonctionnel.md
 
 ```
-diff --git a/projects/sfia-studio-next/construction/as-built/convergence-openai-studio/as-built-macro-lot-3-audio-20261127.md b/projects/sfia-studio-next/construction/as-built/convergence-openai-studio/as-built-macro-lot-3-audio-20261127.md
-index d42066c0..edca91d6 100644
---- a/projects/sfia-studio-next/construction/as-built/convergence-openai-studio/as-built-macro-lot-3-audio-20261127.md
-+++ b/projects/sfia-studio-next/construction/as-built/convergence-openai-studio/as-built-macro-lot-3-audio-20261127.md
-@@ -88,6 +88,10 @@ Aucun D3 pendant transcription. Cancel restaure baseline. Terminaux stables. Tim
- - BUILD `dRmFP_CKHNL8g6MOXuA1q` · digest `0a64a261…`
- - Flags restaurés OFF après qualify
+diff --git a/projects/sfia-studio-next/conception-fonctionnelle/nora/convergence-openai-studio/contrat-fonctionnel.md b/projects/sfia-studio-next/conception-fonctionnelle/nora/convergence-openai-studio/contrat-fonctionnel.md
+index 0b1ab0f4..8ef7f5a2 100644
+--- a/projects/sfia-studio-next/conception-fonctionnelle/nora/convergence-openai-studio/contrat-fonctionnel.md
++++ b/projects/sfia-studio-next/conception-fonctionnelle/nora/convergence-openai-studio/contrat-fonctionnel.md
+@@ -1,5 +1,7 @@
+ # Convergence OpenAI–Studio Next — Contrat fonctionnel candidat
 (contexte vide)
-+## Complément 2026-12-02 — réception utilisateur
++> **Actualisation factuelle 02/12/2026.** La recherche WEB publique ordinaire est reçue en DEV avec réserves sur le service direct, sans catalogue ni autorisation humaine préalable ; elle est disponible dans le candidat commun `96bf91fb` en RECETTE selon le handoff, réception à attester. Luna-first est validé sous v0.2 admise. Voir le [contrat fonctionnel propriétaire](../../allocation-cognitive-recherche-web-et-finops.md). Le suivi du 27/11 (WEB LIVE OFF) et les oracles de campagne sont historiques pour ce parcours nominal ; ils ne valent pas preuve G-WEB-MIXED ni acceptation globale CONV.
 +
-+Morris a reçu six parcours : dictée, correction pendant l'écoute, poursuite, finalisation, nouvelle dictée, annulation avec brouillon. MP06 et MP07 sont reçus avec réserves sur ces parcours. Ils ne sont pas clos : la fidélité, le confort et le jugement complet de l'onde restent ouverts. Aucune optimisation supplémentaire n'est engagée.
-+
- ## Reporté RECETTE (arbitrage Morris)
+ > **Suivi factuel 27/11/2026 — macro-lot 1 :** voir le [bilan de clôture accepté avec réserves](../../../construction/as-built/convergence-openai-studio/cloture-macro-lot-1.md). Le Pilote dispose du bandeau de comparaison ; estimation partielle et non-comparabilité sont explicites, agrégats fournisseur masqués sans habilitation. V1 conservée, WEB LIVE OFF. Cette note ne modifie aucun critère CONV ni ne déclare toutes les exigences BEHAVIOR PROVEN.
 (contexte vide)
- - Microphone réel · qualité FR · vocabulaire technique · latence perçue
+ | Champ | Valeur |
 ```
 
-## Diff — projects/sfia-studio-next/construction/delivery-history.md
+## Diff — projects/sfia-studio-next/construction/chantiers-actifs/allocation-cognitive-adaptative-et-finops.md
 
 ```
-diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 67ce9bae..d05b7b55 100644
---- a/projects/sfia-studio-next/construction/delivery-history.md
-+++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,3 +1,15 @@
-+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-COMMON-CANDIDATE
-+
-+- **date_local**: 2026-12-02 (Europe/Paris)
-+- **lane**: branche `fix/next-public-web-search`, puis RECETTE `127.0.0.1:3200` au SHA de ce commit. DEV `127.0.0.1:3100` reste sur `d2623541` jusqu'au prochain remplacement.
-+- **branch**: `fix/next-public-web-search`
-+- **HEAD_base**: `d2623541a769056c5938e6223caf7b5df4e93e8f`
-+- **schema_revision**: inchangé, `031`. Aucune migration.
-+- **scope**: le candidat commun conserve la dictée reçue, le service WEB Responses direct, la suppression de l'agent imbriqué et l'isolation des admissions. Luna medium devient aussi la ressource initiale de la RECETTE lorsque v0.2 est admis par `qualified-v0.2`. Le gate RECETTE, les admissions, les efforts et l'allocation adaptative ne changent pas. Le service WEB reste Terra medium.
-+- **preuves**: `3fe150b7` est ancêtre. Morris a reçu la dictée avec réserves et, vers 20:53, une réponse USB-C COMPLETE en environ deux minutes, avec une couverture FinOps partielle. Les tests de politique couvrent DEV v0.2, RECETTE qualifiée, RECETTE non qualifiée, v0.1 et une lane non autorisée.
-+- **reserves**: fidélité et confort de dictée. Couverture FinOps WEB partielle. Allocation adaptative LIVE non démontrée. Confidentialité absolue non démontrée. G-WEB-MIXED non prouvé. MP06 et MP07 reçus avec réserves, non clos. Réception RECETTE à faire. NO RELEASE. NOT ADOPTED.
-+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
-+
- ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-WEB-DIRECT-RESPONSES
+diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/allocation-cognitive-adaptative-et-finops.md b/projects/sfia-studio-next/construction/chantiers-actifs/allocation-cognitive-adaptative-et-finops.md
+index 4ca3efc8..aacc35b7 100644
+--- a/projects/sfia-studio-next/construction/chantiers-actifs/allocation-cognitive-adaptative-et-finops.md
++++ b/projects/sfia-studio-next/construction/chantiers-actifs/allocation-cognitive-adaptative-et-finops.md
+@@ -1,5 +1,7 @@
+ # ML5 — Allocation cognitive adaptative et FinOps
 (contexte vide)
- - **date_local**: 2026-12-02 (Europe/Paris)
++> **Checkpoint courant 02/12/2026 — intégration en préparation.** Le candidat commun [96bf91fb](https://github.com/mcleland147/sfia-workspace/commit/96bf91fb3af7f9dc823cee18cbea37cd84d88a9a) conserve dictée et WEB reçus avec réserves, le service WEB direct et Luna-first validé pour DEV/RECETTE v0.2 admise. Allocation adaptative LIVE différée. La CI locale PASS et la mise à disposition RECETTE sont rapportées dans le [handoff](https://github.com/mcleland147/sfia-workspace/blob/f74e66b0417f3d01ee75263147d0487d0c723609/sfia-review-handoff/latest-chatgpt-review.md) ; réception RECETTE et CI distante à effectuer. Le cadrage et les gates de calibration/WEB OFF du 25–27/11 sont historiques lorsqu'ils contredisent ces décisions. R5 IN PROGRESS, ML5 OPEN, livraison 1 non acceptée globalement, R6 NOT STARTED, NO RELEASE, NOT ADOPTED.
++
+ > **Checkpoint 27/11 :** le lot est intégré au socle et à la convergence OpenAI–Studio en trois macro-lots, désormais candidat RECETTE e8e6e069. [Bilan](../as-built/convergence-openai-studio/bilan-integre-20261127.md) · [PV T08](../../validation-qualite/recettes/recette-utilisateur-ml5-maintiplan-20261127.md) §5. Sol medium seul affiché sur 6 segments, 909844 tokens cumulés/40 requêtes/1,05 USD estimé, ~15 min ; Terra/Luna non observables, PARTIAL et statuts incohérents à diagnostiquer. Small correspond probablement au rebuild 341 tokens text-embedding-3-small. Pas de hausse de plafond, ni alternance imposée, ni collecte Admin/WEB. La trajectoire historique ci-dessous reste lisible ; diagnostic avant correction, puis rejeu.
+(contexte vide)
+ **Statut : DOCUMENTED — orientation et séquencement validés par Morris le 25/11/2026 ; conception détaillée, calibration, implémentation et recette à réaliser.** Ce document de cadrage du lot n'est ni une nouvelle doctrine normative ni un ADR adopté. R5 / ML5 OPEN ; NO RELEASE ; NOT ADOPTED.
+```
+
+## Diff — projects/sfia-studio-next/governance/roadmap.md
+
+```
+diff --git a/projects/sfia-studio-next/governance/roadmap.md b/projects/sfia-studio-next/governance/roadmap.md
+index 4ab14087..981061f8 100644
+--- a/projects/sfia-studio-next/governance/roadmap.md
++++ b/projects/sfia-studio-next/governance/roadmap.md
+@@ -1,5 +1,26 @@
+ # SFIA Studio Next — Living Roadmap
+(contexte vide)
++## ÉTAT COURANT — 2 DÉCEMBRE 2026 : candidat commun ML5 publié, intégration en préparation
++
++**Nature :** actualisation factuelle du bloc proposé dans le [Review Handoff](https://github.com/mcleland147/sfia-workspace/blob/f74e66b0417f3d01ee75263147d0487d0c723609/sfia-review-handoff/latest-chatgpt-review.md), sur mandat documentaire Morris du 02/12. Les instantanés antérieurs restent intacts. Aucun nouveau arbitrage Gate C, clôture ML5/R5/R6, promotion ou adoption.
++
++| Contrôle | État au 02/12 |
++| --- | --- |
++| Git | `main@6042d4ff1ca8ac42f0f66f1486b0520f952fa548` ; candidat produit [96bf91fb](https://github.com/mcleland147/sfia-workspace/commit/96bf91fb3af7f9dc823cee18cbea37cd84d88a9a) sur `fix/next-public-web-search` ; 24 commits d'avance, 0 retard avant cette synchronisation documentaire ; 49 fichiers Next ; PR non ouverte à ce checkpoint |
++| Dictée | **ACCEPTED WITH RESERVES — DEV** ; six parcours reçus ; MP06/MP07 non clos (fidélité, confort et onde) |
++| WEB | **USER ACCEPTED WITH RESERVES — DEV** ; service Responses direct, agent WEB imbriqué supprimé, admissions isolées ; réponse USB-C COMPLETE en environ deux minutes ou moins contre 7 min 51 s ; coût complet non attesté |
++| Allocation | **LUNA-FIRST VALIDATED BY MORRIS** ; Luna medium sous v0.2 admise en DEV et RECETTE qualifiée ; service WEB Terra medium ; ADAPTIVE ALLOCATION LIVE NOT PROVEN — DEFERRED |
++| CI | Locale canonique PASS rapportée : 77 tests ciblés, 36 tests CI, 2 Playwright, build et TypeScript CI ; CI distante du candidat non exécutée à ce checkpoint |
++| RECETTE | Disponibilité rapportée : source produit `96bf91fb`, arbre web `1d12ea55efeb59f5599e0473a39ed33ca1f7815e`, build `4qk7QQvg0sumqnuCH919R`, schéma 031, sans migration ; COMMON RECETTE ACCEPTANCE PENDING |
++| Trajectoire | **R5 IN PROGRESS / ML5 OPEN / Livraison 1 NOT ACCEPTED globalement / Gate C non clos par ce lot / QUALIFICATION INTÉGRÉE NOT STARTED / R6 NOT STARTED** |
++| Version | **NO RELEASE / 0.0.0-dev / STABLE NOT AVAILABLE / NOT ADOPTED** |
++
++**Réserves :** couverture FinOps WEB partielle, confidentialité absolue et G-WEB-MIXED non prouvés, allocation adaptative LIVE reportée, MP06/MP07 non clos, réserve cookies ENV-01. Les réceptions DEV ne valent ni réception RECETTE ni qualification intégrée.
++
++**Suite :** PR et CI pré-merge sur le candidat commun réconcilié ; réception RECETTE et GO merge explicite sur preuves ; CI post-merge et synchronisation des lanes. Puis qualification intégrée ML1–ML5, sans clôture implicite de R5. Sources : [dossier de préparation](../validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md), [historique des livraisons](../construction/delivery-history.md), [contrat technique allocation/WEB](../architecture-technique/allocation-cognitive-recherche-web-et-finops.md).
++
++---
++
+ ## ÉTAT COURANT — 22 NOVEMBRE 2026 : Ensemble 08 intégré sur main, CI post-merge vérifiée
+(contexte vide)
+ **Nature :** mise à jour strictement factuelle validée par Morris, prioritaire sur les instantanés historiques ci-dessous, conservés intacts. Aucun nouveau Gate C, GO ML5, R6 global, adoption, choix d'architecture ni promotion.
+```
+
+## Diff — projects/sfia-studio-next/validation-qualite/recettes/ml5-guide-recette-nora-cognitive-experience.md
+
+```
+diff --git a/projects/sfia-studio-next/validation-qualite/recettes/ml5-guide-recette-nora-cognitive-experience.md b/projects/sfia-studio-next/validation-qualite/recettes/ml5-guide-recette-nora-cognitive-experience.md
+index 4a8e29b3..ba63d454 100644
+--- a/projects/sfia-studio-next/validation-qualite/recettes/ml5-guide-recette-nora-cognitive-experience.md
++++ b/projects/sfia-studio-next/validation-qualite/recettes/ml5-guide-recette-nora-cognitive-experience.md
+@@ -1,10 +1,12 @@
+ # Guide de recette — Nora cognitive experience (ML5 livraison 1)
+(contexte vide)
++> **Réception ciblée du candidat commun — 02/12/2026.** Dictée + question simple, contrôle Luna medium demandé dans Consommation et coûts, puis recherche publique PostgreSQL avec sources. Les scénarios complets ci-dessous restent pour la qualification intégrée ; ils ne sont pas déclarés reçus par ce contrôle ciblé. Réserves existantes maintenues.
++
+ Points d’observation pour Morris. Aucune réponse Nora n’est prédéterminée.
+(contexte vide)
+ | Champ | Valeur |
+ |---|---|
+-| Lane | RECETTE après GO de bascule (actuellement inchangée) |
++| Lane | RECETTE : candidat commun `96bf91fb` disponible selon le handoff du 02/12 ; réception à attester |
+ | Entrée DEV | `http://127.0.0.1:3100` |
+ | Entrée RECETTE | `http://127.0.0.1:3200` |
+ | Classe | NO RELEASE · STABLE NOT AVAILABLE |
 ```
 
 END OF REVIEW PACK
