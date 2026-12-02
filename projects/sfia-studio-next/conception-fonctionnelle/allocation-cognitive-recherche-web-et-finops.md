@@ -40,7 +40,7 @@ L'emploi de Sol seul était une stratégie volontaire de construction et de qual
 - Changement dynamique du modèle ET de l'effort entre segments d'un même tour/travail ; même identité, acquis, restrictions et continuité.
 - Tous les appels IA de Nora, visibles ou internes, doivent être observables pendant la construction et à l'usage ; FinOps est une capacité permanente, non un audit ponctuel de dépenses passées.
 - Aucun plafond financier, crédit, rechargement, alerte de budget ou blocage en dollars à construire dans Studio à ce stade ; administration des dépenses conservée chez OpenAI. Limites techniques de conduite, sécurité, stagnation et reprise maintenues.
-- Admission WEB option B : provenance publique et autorisation des données sortantes, intervention Pilote exceptionnelle lorsque nécessaire ; WEB LIVE reste bloqué jusqu'aux preuves et GO.
+- Admission WEB option B (arbitrage historique du 26/11, remplacé sur le périmètre public nominal le 02/12) : provenance publique et autorisation des données sortantes, intervention Pilote exceptionnelle ; voir l'état courant et §6 pour le service direct option C.
 - Figma page 13 validée visuellement : rail, menu paramètres et six états tels que présentés ; simplicité, aucune extension UX arbitraire.
 
 ### 1.2 IN / OUT
@@ -234,7 +234,7 @@ Sortie conceptuelle de qualification (pas schéma physique imposé) : objectif/r
 
 Escalade : capacité manquante, difficulté démontrée, ambiguïté critique, contradictions, insuffisance de couverture ou de résultat malgré les moyens pertinents. Désescalade : question résolue, étape restante de nature plus simple, restitution d'acquis établis. Un changement inutile peut coûter du contexte/cache/latence et dégrader la continuité ; conserver le modèle si plus approprié. Pas d'aller-retour automatique, pas de retry aveugle, pas de fallback lexical. Si couple refusé/incompatible/indisponible, sélectionner une alternative **qualifiée et compatible** en conservant le mandat, tracer le refus ; si aucune alternative appropriée, suspendre/partiel. Ne jamais transformer un échec en réussite.
 
-Un tour peut mobiliser plusieurs segments et chaque segment plusieurs requêtes fournisseur. Exemple indicatif : Terra M qualification → Luna M extraction Git → Terra H comparaison → Sol H résolution d'une contradiction → Luna M restitution d'acquis. Ce n'est ni un workflow imposé, ni un nombre minimal de segments, ni une répartition de coût. La ressource peut changer plusieurs fois dans un même tour ; un travail peut continuer sur plusieurs tours. Les opérations internes utilisent le même socle d'allocation/observation, même quand aucun tour conversationnel n'existe ; adapter la corrélation, ne pas inventer de tour.
+Un tour peut mobiliser plusieurs segments et chaque segment plusieurs requêtes fournisseur. Exemple indicatif de l'allocation adaptative cible (non prouvée en LIVE) : Luna M qualification → Luna M extraction Git → Terra H comparaison → Sol H résolution d'une contradiction → Luna M restitution d'acquis. Ce n'est ni un workflow imposé, ni un nombre minimal de segments, ni une répartition de coût. La ressource peut changer plusieurs fois dans un même tour ; un travail peut continuer sur plusieurs tours. Les opérations internes utilisent le même socle d'allocation/observation, même quand aucun tour conversationnel n'existe ; adapter la corrélation, ne pas inventer de tour.
 
 ### 5.4 Continuité et limites
 
@@ -246,7 +246,7 @@ Limites techniques existantes rapportées : 1 M tokens réévaluation, 2 M plafo
 
 Réutiliser `run-nora-cognitive-turn.ts`, `cognitive-conductor.ts` / `runCognitiveConductor`, `cognitive-policy.ts` / `buildCognitivePolicy`, `resolvePolicy`, `nora-adapter.ts` / `generateNoraReply`, `cognitive-work.ts`, checkpoints et `provider-usage.ts` du préflight. Le défaut Sol analyse/medium fixe est le constat historique du préflight ; le candidat actuel résout la ressource initiale via la politique v0.2 admise, Luna medium. Le conducteur existant est conservé. Vérifier la signature et le code réellement courant avant construction. Les choix physiques de structure, relations, API, migrations et compatibilité seront définis dans la conception technique, pas imposés par ce document.
 
-## 6. Recherche WEB sécurisée — option B
+## 6. Recherche WEB publique — service technique isolé (option C)
 
 Arbitrage Morris du 02/12/2026 au soir : option C. Le service public n'est plus un agent imbriqué. Nora formule la requête. Le service exécute une recherche hébergée et retourne le texte rapporté avec ses citations. Une citation n'est pas une page ouverte par Studio. Nora peut répondre lorsque ce rapport suffit, et ouvrir une page pour approfondir. La séparation query-only et l'interdiction d'attacher la recherche hébergée à l'agent privé de Nora restent. Les prescriptions ci-dessous d'un worker agentique sont historiques.
 
