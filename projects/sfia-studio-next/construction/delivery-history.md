@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-DICTATION-VISIBLE-ERROR
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base PostgreSQL `sfia_next_dev` port 5433. RECETTE non modifiée.
+- **branch**: `fix/next-composer-dictation`
+- **HEAD_base**: `dba50a0252e382df7128a5d0d95d422ad96f5ff4`
+- **schema_revision**: inchangé, `031`.
+- **scope**: l'échec micro reste visible dans le compositeur, avec une phrase selon la cause. Le brouillon n'est pas modifié. Aucune ouverture fournisseur.
+- **preuves**: tests du message et du placement. Micro physique NOT RUN. Fournisseur LIVE NOT RUN. Le GO LIVE précédent est consommé.
+- **reserves**: MP06 OPEN. MP07 OPEN. L6 DEFERRED. LIVRAISON 1 NOT ACCEPTED. QUALIFICATION INTÉGRÉE NOT STARTED. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-DICTATION-ENVELOPE
 
 - **date_local**: 2026-12-02 (Europe/Paris)

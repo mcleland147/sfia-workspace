@@ -27,6 +27,10 @@ Le build de production Next remplace la dépendance optionnelle `bufferutil` par
 
 `SFIA_DICTATION_PROOF_ENVELOPE=bounded` resserre une session à 60 secondes et 1 440 000 octets PCM. Ces deux plafonds s'appliquent après un éventuel override appelant. Le processus n'ouvre le fournisseur qu'une fois : une seconde ouverture est refusée, y compris après la fin de la première. À 60 secondes, un délai ferme ferme la socket et expire la session. L'ouverture n'a pas de retry. Sans cette variable, les limites produit restent celles par défaut.
 
+## Complément 2026-12-02 — erreur visible
+
+L'échec de `getUserMedia` ou de l'ouverture de session fermait le shell et posait `.fig-dictation-error` en `position: absolute` au-dessus du compositeur. La pile du compositeur a `overflow-x: hidden`, donc l'axe vertical devient défilant et le message sort du cadre. Le message est maintenant dans le flux de la rangée, sur toute la largeur, avec les mêmes couleurs. `NotAllowedError`, `NotFoundError`, `NotReadableError`, `SecurityError`, `AbortError` et `OverconstrainedError` ont chacun une phrase. Les autres exceptions gardent leur nom. Le brouillon n'est pas réécrit. Aucune relance automatique. Le clavier redevient utilisable dès que le shell se ferme. Aucun appel fournisseur dans ce complément.
+
 Un timeout d'upgrade ferme la socket avant de la retourner. Une fermeture après ouverture termine la session et n'est pas rouverte. L'onde reste celle de l'analyseur, démarrée seulement en écoute. La cause historique du premier `PROVIDER_ERROR` en recette n'est pas rejouée : aucun appel fournisseur dans ce complément.
 
 ## Flux

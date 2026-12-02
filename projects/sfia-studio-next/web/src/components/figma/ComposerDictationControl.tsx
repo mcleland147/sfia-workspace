@@ -154,6 +154,38 @@ export function dictationClientErrorMessage(input: {
   return input.fallback || "Impossible de démarrer la dictée";
 }
 
+/**
+ * getUserMedia failures stay distinct. A permission refusal is not the same
+ * as a missing device, a busy device, or an insecure context.
+ */
+export function microphoneStartFailureMessage(error: unknown): string {
+  const name =
+    error instanceof DOMException || error instanceof Error ? error.name : "";
+  if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+    return "Microphone refusé par le navigateur pour cette adresse. Autorisez-le, puis réessayez. Le clavier reste disponible.";
+  }
+  if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+    return "Aucun microphone détecté. Vérifiez le périphérique, puis réessayez. Le clavier reste disponible.";
+  }
+  if (name === "NotReadableError" || name === "TrackStartError") {
+    return "Le microphone est occupé ou illisible. Fermez l'autre application qui l'utilise, puis réessayez.";
+  }
+  if (name === "SecurityError") {
+    return "Le navigateur bloque le microphone hors contexte sécurisé. Ouvrez Studio sur http://127.0.0.1:3100.";
+  }
+  if (name === "AbortError") {
+    return "La demande de microphone a été interrompue. Réessayez. Le clavier reste disponible.";
+  }
+  if (name === "OverconstrainedError") {
+    return "Le microphone ne correspond pas aux contraintes demandées. Réessayez. Le clavier reste disponible.";
+  }
+  const detail = error instanceof Error ? error.message.trim() : "";
+  if (detail) {
+    return `La dictée n'a pas démarré (${name || "erreur"}) : ${detail}`.slice(0, 180);
+  }
+  return "Impossible de démarrer la dictée. Réessayez. Le clavier reste disponible.";
+}
+
 export function ComposerDictationControl(props: ComposerDictationControlProps) {
   const apiBase = useMemo(
     () => dictationApiBase({ projectId: props.projectId, preparationId: props.preparationId }),
@@ -542,13 +574,9 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
       }
       stopMedia();
       setPhase("error");
-      setError(
-        e instanceof Error && e.name === "NotAllowedError"
-          ? "Microphone refusé — utilisez le clavier pour continuer"
-          : e instanceof Error
-            ? e.message.slice(0, 160)
-            : "Impossible de démarrer la dictée",
-      );
+      const name = e instanceof Error ? e.name : "unknown";
+      console.info("[composer-dictation] start failed", { name });
+      setError(microphoneStartFailureMessage(e));
     }
   }, [
     cancelSessionRemote,
