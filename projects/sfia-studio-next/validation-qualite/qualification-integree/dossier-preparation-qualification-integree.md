@@ -3,17 +3,42 @@
 | Champ | Valeur |
 |---|---|
 | Date | 2 décembre 2026 |
-| Version documentaire | v0.1 — capitalisation factuelle, non normative |
-| Statut | DOCUMENTED / CANDIDATE — STRATEGY TO ARBITRATE / NO QUALIFICATION GO |
+| Version documentaire | v0.2 — checkpoint post-merge et prérequis fonctionnels décidés le 02/12, non normatif |
+| Statut | DOCUMENTED / CANDIDATE — DICTÉE ET WEB À QUALIFIER AVANT STRATÉGIE INTÉGRÉE / NO QUALIFICATION GO |
 | Périmètre | ML1–ML5, ML4B/C/D, sortie R5 et préparation R6 ; Studio Next exclusivement |
 | Autorités | Morris décide ; ChatGPT analyse et prépare ; Cursor exécute les contrats autorisés |
-| Mandat | GO Morris du 02/12 : publier ce dossier de préparation et consolider les deux documents ML5 existants ; aucune décision de stratégie ni modification produit |
-| Branche documentaire / base | docs/next-openai-studio-convergence-20261126 / 7cd807f7bf6b9d2ba96614137a895965567f9301 |
-| Main observé | 997897fd7cf914771e7d08e8030dc7123fab7d25 |
+| Mandat | GO Morris du 02/12 : actualisation directe Git de ce seul dossier (D1), intégration du checkpoint et de la priorité dictée/WEB explicitement décidée ; aucune décision de stratégie intégrée ni modification produit |
+| Branche documentaire / base | docs/next-documentary-consolidation-20261202 / 5b96ef53cb88e65f3804322724597c4c69c189eb (arbre identique à main post-merge ; réutilisation de la branche existante, sans création de branche ni écriture main) |
+| Main observé | 6042d4ff1ca8ac42f0f66f1486b0520f952fa548 |
 | Produit ML5 observé | d265611b19508401df2f53b9808bb6dc04ba4c82 |
-| Handoff courant observé | b99d942cea8b39341a68b115fd3e3f375f88fbbc |
+| Handoff courant observé | 7907a48aed6d28da8318cc2a219b19c078e28550 (merge et post-merge) |
 | Environnement local | NON OBSERVÉ ; aucun test, navigateur ou runtime exécuté dans ce mandat documentaire |
 | Versioning | 0.0.0-dev / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
+
+
+## 0. Checkpoint courant — 02/12/2026, après intégration du candidat global
+
+**Décision Morris : avant de définir et engager la stratégie de qualification intégrée, traiter les deux capacités dictée du compositeur et recherche WEB publique.** Ces deux capacités sont des prérequis fonctionnels à la qualification complète souhaitée. Cette décision de priorité ne valide ni une refonte, ni une nouvelle politique d'autorité, ni un protocole LIVE/REAL ou une enveloppe non encore bornés. Aucun autre chantier de préparation autonome n'est ouvert. Le présent checkpoint prime sur les états Git, CI, activation WEB et recette historiques des §§1–11, conservés pour provenance ; il ne réécrit pas les verdicts historiques.
+
+### 0.1 Socle de reprise
+
+- [PR #692](https://github.com/mcleland147/sfia-workspace/pull/692) MERGED : main 6042d4ff1ca8ac42f0f66f1486b0520f952fa548, parents 997897fd et 5b96ef53, arbre 97ff94e5bb46b899d33098a4d2dbf555dc63d167 identique au candidat autorisé. [CI post-merge 46851147402](https://github.com/mcleland147/sfia-workspace/actions/runs/46851147402) SUCCESS ; Required Gate, intégrité technique, fonctionnelle et navigateur PASS. [Handoff post-merge](https://github.com/mcleland147/sfia-workspace/blob/7907a48aed6d28da8318cc2a219b19c078e28550/sfia-review-handoff/latest-chatgpt-review.md), blob 08cbfb8138b2e05ac80c91a94eafe60ef9d7e3cd. Preuve CI synthétique, pas LIVE/REAL ni réception métier.
+- Organisation physique documentaire finalisée, analyse sémantique et fusion de contenus abandonnées par Morris. Ne pas les rouvrir. Aucun merge global de l'ancienne branche documentaire divergente.
+- Dernière mise à disposition technique RECETTE rapportée : [handoff 49bf7b24](https://github.com/mcleland147/sfia-workspace/blob/49bf7b240cba6dcdf7c413b99f071510273ec3af/sfia-review-handoff/latest-chatgpt-review.md), candidat d265611b, build 3KM1bdarpCjcauDCvnEMD, :3200, PG :5434 schéma 031, données préservées, smoke technique PASS. Nora LIVE, WEB public LIVE (frontière query-only), dictée LIVE, Cursor LIVE, GitHub REAL configurés ; aucune émission ni qualification fonctionnelle à ce cutover ; outil WEB hébergé attaché au contexte privé non admis, Admin OFF. Runtime actuel et worktrees NON OBSERVÉS directement. Vérifier l'identité réelle, l'écart main/RECETTE et l'isolation avant un prochain effet ; pas de cutover intermédiaire systématique.
+- C4-R01 OPEN (module commun intégré avec CI, raccord aux surfaces exclu), C4-R04 OPEN non bloquant. Les conserver pour traitement approprié avant validation de l'invariant concerné, sans ouvrir de cycle autonome ici. Travaux locaux CI préservés. 17 MP et autres réserves historiques non soldés par le merge.
+
+### 0.2 Deux prérequis à traiter — résultats attendus, non verdicts
+
+| Capacité | État observé dans les sources | Résultat requis avant stratégie intégrée |
+| --- | --- | --- |
+| Dictée compositeur (L6 / MP06–07) | Implémentée ; preuves substituées et navigateur historiques. Dernier essai LIVE du 28/11 : TOOLING GAP / NOT READY, une session Studio, aucun PCM, aucune session.updated, exception de cadrage ws, cause fournisseur non établie. Micro réel NOT RUN. Activée en RECETTE au cutover, non exercée. | Dictée réelle depuis le compositeur produit (sas et Travail selon leur chemin commun), français, onde réelle, transcription finale dans le brouillon éditable, arrêt/annulation et reprise propres, aucun envoi Nora automatique ; preuve LIVE bornée, retests négatifs et réception Morris. |
+| Recherche WEB publique (B1 / CA-02) | Frontière Studio query-only, registre public, autorisation et garde D6 exceptionnelle, découverte/lecture/confrontation, traçabilité et limites implémentées ; WEB public configuré LIVE au cutover, aucun appel effectué. Outil hosted directement attaché au run Nora privé non admis. Campagne G-WEB-PUBLIC historique non exécutée. | Nora mobilise naturellement la recherche pertinente sur sources publiques, citations/liens exacts et distinction découverte/lecture, réponse factuelle et limites honnêtes ; requêtes privées non émises, droits/autorité et egress maintenus, preuve LIVE bornée sur parcours produit. La sécurité MIXED et le budget facturable hosted ne sont pas déclarés prouvés. |
+
+Sources : [suivi Equipéo §§21–25](../../construction/chantiers-actifs/suivi-trajectoire-corrective-post-recette-equipeo.md), [as-built audio](../../construction/as-built/convergence-openai-studio/as-built-macro-lot-3-audio-20261127.md), [plan audio](convergence-openai-studio/ml3-audio-live-proof-plan-20261127.md), [contrat WEB technique](../../architecture-technique/allocation-cognitive-recherche-web-et-finops.md), [arbitrage A3](convergence-openai-studio/dossier-g-web-public-a3-20261127.md), [contrat d'acceptation](../contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md). Sources code main ciblées : composer-dictation-session/admission, public-web-search-frontier, public-web-registry, web-search-authorize, web-public-query-authority et web-search-tools. Pas d'audit complet ni de test exécuté par ChatGPT.
+
+Organisation proposée : un macro-lot de finalisation de ces deux capacités, deux volets à frontières distinctes, dictée en premier puis WEB (ordre proposé, non arbitrage d'architecture). Diagnostic sur le chemin produit réel, correction uniquement si écart confirmé, preuves existantes réutilisées, aucun nouveau moteur, aucun contournement de sécurité. Pour la dictée, distinguer transport/acknowledgement, micro et restitution du brouillon ; éviter le wrapping réseau non prouvé du dernier essai. Pour WEB, distinguer worker public isolé de l'outil hosted attaché à un contexte privé ; ne pas assimiler max_tool_calls au nombre facturable, UNKNOWN != 0, aucune activation MIXED ni levée du garde. Avant émission : candidat, lane, corpus non sensible, enveloppe et STOP démontrables, GO Morris LIVE adapté à chaque frontière ; aucun ancien GO consommé réutilisé. Préserver RECETTE jusqu'à un candidat approprié. Aucune refonte de cognition, FinOps, UX globale, CI ou documents hors besoin direct. Après preuve des deux capacités et décision Morris, revenir au §10 pour la stratégie intégrée ; pas de GO R6 ni de réception ML5 implicites.
+
+**État : R5 IN PROGRESS / ML5 OPEN / LIVRAISON 1 NOT ACCEPTED / LOT 1 NOT ACCEPTED / LOT 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES / LOT 3 FINAL ACCEPTANCE PENDING / QUALIFICATION INTÉGRÉE NOT STARTED / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.**
 
 ## 1. Objet, posture et provenance
 
