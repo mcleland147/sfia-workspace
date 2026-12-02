@@ -21,6 +21,12 @@ Le socket d'ouverture n'envoie plus le header `OpenAI-Beta`. L'URL reste `wss://
 
 Une erreur fournisseur objet expose un code distinct (authentification, permission, modèle, paramètre, transcription, timeout, rupture). Le message renvoyé au Pilote reste une phrase courte. Le journal technique porte l'étape, la session Studio, le code fournisseur, le paramètre et le statut HTTP, sans clé, audio ni transcription.
 
+## Complément 2026-12-02 — cadrage du build
+
+Le build de production Next remplace la dépendance optionnelle `bufferutil` par un module vide. `ws` appelle alors `mask` pour toute trame d'au moins 48 octets et lève `mask is not a function` avant l'envoi de `session.update`. Le module de session pose `WS_NO_BUFFER_UTIL=1` avant le chargement de `ws`, ce qui retient le masque JavaScript déjà prévu par la bibliothèque. Le protocole, le modèle et les dépendances ne changent pas. Une sonde locale, sans fournisseur et sans secret, a fait passer une trame de 150 octets. Le micro physique et l'appel fournisseur restent non exécutés.
+
+`SFIA_DICTATION_PROOF_ENVELOPE=bounded` resserre une session à 60 secondes et 1 440 000 octets PCM. Sans cette variable, les limites produit restent celles par défaut.
+
 Un timeout d'upgrade ferme la socket avant de la retourner. Une fermeture après ouverture termine la session et n'est pas rouverte. L'onde reste celle de l'analyseur, démarrée seulement en écoute. La cause historique du premier `PROVIDER_ERROR` en recette n'est pas rejouée : aucun appel fournisseur dans ce complément.
 
 ## Flux

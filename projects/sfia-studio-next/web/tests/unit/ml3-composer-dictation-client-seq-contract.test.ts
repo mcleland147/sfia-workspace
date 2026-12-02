@@ -35,6 +35,7 @@ describe("ml3 composer dictation client/server seq contract", () => {
   it("append with seq 0 is accepted immediately after create", async () => {
     process.env.SFIA_COMPOSER_DICTATION = "1";
     process.env.STUDIO_LANE = "DEV";
+    process.env.SFIA_DICTATION_TRANSPORT = "fixture";
     const created = await createDictationSession({
       pilotId: "pilot-seq",
       projectId: "proj-seq",

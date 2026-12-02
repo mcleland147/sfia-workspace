@@ -1,3 +1,16 @@
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-DICTATION-FRAMING
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV isolé, port 3101, DSN factice `127.0.0.1:5437` non démarré. RECETTE non modifiée.
+- **branch**: `fix/next-composer-dictation`
+- **HEAD_base**: `6042d4ff1ca8ac42f0f66f1486b0520f952fa548`
+- **commit**: voir le commit de ce cycle sur la branche locale. Aucun push.
+- **schema_revision**: inchangé, `031`.
+- **scope**: cadrage WebSocket de la dictée dans le build Next. Masque JS de `ws` lorsque le bundle remplace `bufferutil` par un module vide. Enveloppe de preuve bornée, inactive par défaut.
+- **preuves**: sonde locale sans fournisseur, une trame de 150 octets acceptée. Micro physique NOT RUN. Fournisseur LIVE NOT RUN.
+- **reserves**: MP06 OPEN. MP07 OPEN. L6 DEFERRED. LIVRAISON 1 NOT ACCEPTED. QUALIFICATION INTÉGRÉE NOT STARTED. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-CI-ACCEPTANCE
 
 - **date_local**: 2026-12-02 (Europe/Paris)

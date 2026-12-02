@@ -81,6 +81,12 @@ export const DEFAULT_DICTATION_LIMITS: DictationLimits = {
   maxPcmBytes: 24_000 * 2 * 60 * 12, // ~12 min mono pcm16 @24kHz
 };
 
+/** One proof session: 60 s wall, 30 s of PCM16 mono at 24 kHz. Not the product default. */
+export const BOUNDED_DICTATION_PROOF_LIMITS = {
+  maxDurationMs: 60_000,
+  maxPcmBytes: 1_440_000,
+} as const;
+
 /** Technical vocabulary hint for session (not a rewrite instruction). */
 export const DICTATION_VOCAB_HINT =
   "SFIA, Studio Next, Nora, Cursor, PostgreSQL, API, Git, macro-lot, FinOps, Realtime";

@@ -7,6 +7,7 @@ import {
   COMPOSER_DICTATION_MODEL,
   COMPOSER_DICTATION_PCM_RATE,
   COMPOSER_DICTATION_SCHEMA,
+  BOUNDED_DICTATION_PROOF_LIMITS,
   DEFAULT_DICTATION_LIMITS,
   DICTATION_VOCAB_HINT,
   type DictationClientEvent,
@@ -21,6 +22,12 @@ import {
   createDictationDraftSnapshot,
   mergeDictationIntoDraft,
 } from "./composer-dictation-reducer";
+
+// Next replaces the optional native module `bufferutil` with an empty chunk.
+// `ws` then calls `bufferutil.mask` for frames of 48 bytes or more and throws
+// `mask is not a function` before any audio leaves Studio. The pure-JS mask
+// is the fallback already implemented by `ws`. This does not change the protocol.
+if (!process.env.WS_NO_BUFFER_UTIL) process.env.WS_NO_BUFFER_UTIL = "1";
 
 export type DictationTransportLifecycle = {
   code: string;
@@ -276,7 +283,12 @@ export async function createDictationSession(input: {
     }
   }
 
-  const limits = { ...DEFAULT_DICTATION_LIMITS, ...input.limits };
+  const proofEnvelope = (env.SFIA_DICTATION_PROOF_ENVELOPE ?? "").trim() === "bounded";
+  const limits = {
+    ...DEFAULT_DICTATION_LIMITS,
+    ...(proofEnvelope ? BOUNDED_DICTATION_PROOF_LIMITS : {}),
+    ...input.limits,
+  };
   let openCount = 0;
   for (const s of sessions.values()) {
     if (

@@ -106,6 +106,7 @@ describe("ml3 composer dictation session (substituted transport)", () => {
     delete process.env.SFIA_COMPOSER_DICTATION;
     delete process.env.SFIA_DICTATION_TRANSPORT;
     delete process.env.SFIA_DICTATION_SUBSTITUTED;
+    delete process.env.SFIA_DICTATION_PROOF_ENVELOPE;
   });
 
   it("streams deltas then finalizes into draft without D3 side-effects", async () => {
@@ -202,6 +203,45 @@ describe("ml3 composer dictation session (substituted transport)", () => {
       delta: "LATE",
     });
     expect(created.session.draft.provisionalByItem.x || "").not.toContain("LATE");
+  });
+
+  it("refuses PCM beyond the bounded proof envelope", async () => {
+    process.env.SFIA_COMPOSER_DICTATION = "1";
+    process.env.STUDIO_LANE = "DEV";
+    process.env.SFIA_DICTATION_PROOF_ENVELOPE = "bounded";
+    const created = await createDictationSession({
+      pilotId: "pilot-1",
+      projectId: "proj-1",
+      conversationKey: "proj-1",
+      baselineDraft: "brouillon initial",
+      transportFactory: async () => mockTransport().transport,
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    expect(created.session.limits.maxPcmBytes).toBe(1_440_000);
+    expect(created.session.limits.maxDurationMs).toBe(60_000);
+    const pcm = Buffer.alloc(1_440_000, 1).toString("base64");
+    expect(
+      appendDictationAudio({
+        sessionId: created.session.sessionId,
+        pilotId: "pilot-1",
+        projectId: "proj-1",
+        pcmBase64: pcm,
+        seq: 0,
+      }).ok,
+    ).toBe(true);
+    const extra = Buffer.alloc(2, 1).toString("base64");
+    const refused = appendDictationAudio({
+      sessionId: created.session.sessionId,
+      pilotId: "pilot-1",
+      projectId: "proj-1",
+      pcmBase64: extra,
+      seq: 1,
+    });
+    expect(refused.ok).toBe(false);
+    if (refused.ok) return;
+    expect(refused.code).toBe("BUFFER_LIMIT");
+    expect(created.session.draft.baselineDraft).toBe("brouillon initial");
   });
 
   it("refuses when flag off", async () => {
@@ -1034,6 +1074,8 @@ describe("GA transcription transport", () => {
     expect(src).not.toContain("OpenAI-Beta");
     expect(src).toContain("intent=transcription");
     expect(src).toContain("transcriptionSocketHeaders");
+    expect(src).toContain('process.env.WS_NO_BUFFER_UTIL = "1"');
+    expect(JSON.stringify(update).length).toBeGreaterThanOrEqual(48);
   });
 
   it("sends only the GA authorization header", () => {
