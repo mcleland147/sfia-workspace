@@ -1,10 +1,12 @@
 # Guide de recette — Nora cognitive experience (ML5 livraison 1)
 
+> **Réception ciblée du candidat commun — 02/12/2026.** Dictée + question simple, contrôle Luna medium demandé dans Consommation et coûts, puis recherche publique PostgreSQL avec sources. Les scénarios complets ci-dessous restent pour la qualification intégrée ; ils ne sont pas déclarés reçus par ce contrôle ciblé. Réserves existantes maintenues.
+
 Points d’observation pour Morris. Aucune réponse Nora n’est prédéterminée.
 
 | Champ | Valeur |
 |---|---|
-| Lane | RECETTE après GO de bascule (actuellement inchangée) |
+| Lane | RECETTE : candidat commun `96bf91fb` disponible selon le handoff du 02/12 ; réception à attester |
 | Entrée DEV | `http://127.0.0.1:3100` |
 | Entrée RECETTE | `http://127.0.0.1:3200` |
 | Classe | NO RELEASE · STABLE NOT AVAILABLE |

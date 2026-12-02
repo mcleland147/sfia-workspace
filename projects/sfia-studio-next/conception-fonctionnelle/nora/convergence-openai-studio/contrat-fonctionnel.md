@@ -1,5 +1,7 @@
 # Convergence OpenAI–Studio Next — Contrat fonctionnel candidat
 
+> **Actualisation factuelle 02/12/2026.** La recherche WEB publique ordinaire est reçue en DEV avec réserves sur le service direct, sans catalogue ni autorisation humaine préalable ; elle est disponible dans le candidat commun `96bf91fb` en RECETTE selon le handoff, réception à attester. Luna-first est validé sous v0.2 admise. Voir le [contrat fonctionnel propriétaire](../../allocation-cognitive-recherche-web-et-finops.md). Le suivi du 27/11 (WEB LIVE OFF) et les oracles de campagne sont historiques pour ce parcours nominal ; ils ne valent pas preuve G-WEB-MIXED ni acceptation globale CONV.
+
 > **Suivi factuel 27/11/2026 — macro-lot 1 :** voir le [bilan de clôture accepté avec réserves](../../../construction/as-built/convergence-openai-studio/cloture-macro-lot-1.md). Le Pilote dispose du bandeau de comparaison ; estimation partielle et non-comparabilité sont explicites, agrégats fournisseur masqués sans habilitation. V1 conservée, WEB LIVE OFF. Cette note ne modifie aucun critère CONV ni ne déclare toutes les exigences BEHAVIOR PROVEN.
 
 | Champ | Valeur |
