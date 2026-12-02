@@ -10,8 +10,16 @@ import {
   confrontWebSources,
   executePublicWebOpenPage,
   executePublicWebSearch,
+  PUBLIC_WEB_ISOLATED_WORKER,
 } from "@/domains/conversation/public-web-search-frontier";
 import type { CognitivePolicy } from "@/domains/conversation/cognitive-policy";
+
+it("keeps the isolated worker to one search and a reply", () => {
+  expect(PUBLIC_WEB_ISOLATED_WORKER).toEqual({
+    maxTurns: 2,
+    searchContextSize: "low",
+  });
+});
 
 const basePolicy = {
   profile: "analyse",

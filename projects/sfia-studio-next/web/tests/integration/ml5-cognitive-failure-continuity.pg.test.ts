@@ -313,7 +313,7 @@ describe.skipIf(!dockerOk())("cognitive failure leaves the open work intact", ()
     ).toBe(true);
   });
 
-  it("keeps a probe on Terra and applies Luna only on the next useful call", async () => {
+  it("starts the probe on Luna and applies a Terra proposal on the next call", async () => {
     const previousPolicy = process.env.SFIA_COG_PROVISIONAL_POLICY;
     const previousLane = process.env.STUDIO_LANE;
     process.env.SFIA_COG_PROVISIONAL_POLICY = "v0.2";
@@ -332,7 +332,7 @@ describe.skipIf(!dockerOk())("cognitive failure leaves the open work intact", ()
       });
       const seen: string[] = [];
       const replyFor = (
-        proposed?: "gpt-6-luna",
+        proposed?: "gpt-6.1-terra",
       ): NoraGenerateResult => {
         const policy = buildCognitivePolicy("allocation", undefined, {
           profileHint: "analyse",
@@ -370,16 +370,16 @@ describe.skipIf(!dockerOk())("cognitive failure leaves the open work intact", ()
           seen.push(
             `${request.policyOverride?.modelRequested ?? "none"}@${request.policyOverride?.effortRequested ?? "none"}`,
           );
-          return replyFor("gpt-6-luna");
+          return replyFor("gpt-6.1-terra");
         },
       });
-      expect(seen).toEqual(["gpt-6.1-terra@medium"]);
+      expect(seen).toEqual(["gpt-6-luna@medium"]);
       const created = await getCognitiveWork({
         pilotId: pilot.id,
         workId: first.conductor.workId,
       });
-      expect(created.state.proposedCognitiveModel).toBe("gpt-6-luna");
-      expect(created.resources.modelRequested).toBe("gpt-6.1-terra");
+      expect(created.state.proposedCognitiveModel).toBe("gpt-6.1-terra");
+      expect(created.resources.modelRequested).toBe("gpt-6-luna");
 
       seen.length = 0;
       await runNoraCognitiveTurn({
@@ -404,8 +404,8 @@ describe.skipIf(!dockerOk())("cognitive failure leaves the open work intact", ()
           };
         },
       });
-      expect(seen[0]).toBe("gpt-6.1-terra@medium");
-      expect(seen[1]).toBe("gpt-6-luna@medium");
+      expect(seen[0]).toBe("gpt-6-luna@medium");
+      expect(seen[1]).toBe("gpt-6.1-terra@medium");
     } finally {
       if (previousPolicy === undefined) delete process.env.SFIA_COG_PROVISIONAL_POLICY;
       else process.env.SFIA_COG_PROVISIONAL_POLICY = previousPolicy;

@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-LUNA-FIRST-EFFICIENCY
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE non redémarrée et non basculée.
+- **branch**: `fix/next-public-web-search`
+- **HEAD_base**: `73b47b21cac2204e2477d3446ce6ee1d0e21b041`
+- **schema_revision**: inchangé, `031`.
+- **scope**: le tour USB-C a coûté environ 0,53 USD estimés, surtout des recherches isolées répétées sur Terra medium. Le worker fait désormais une recherche et sa réponse JSON, avec un contexte de recherche réduit. Nora démarre sur Luna medium uniquement en DEV sous la politique v0.2. Terra medium reste admis et reste la ressource initiale de la RECETTE qualifiée. Une proposition structurée change le segment suivant ; une proposition refusée ne substitue pas un autre modèle.
+- **preuves**: diagnostic des tours existants, sans nouvelle émission. Tests déterministes du démarrage Luna, de la proposition Terra, du maintien, de la désescalade et du refus. Continuité WEB précédente conservée. La comparaison LIVE reste à Morris.
+- **reserves**: le worker reste sur Terra medium. La compatibilité Luna de l'outil de recherche hébergé n'est pas essayée. Un coût plus bas dû au seul prix de Luna ne prouve pas l'efficience. MP06 OPEN. MP07 OPEN. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-PUBLIC-WEB-INITIAL-CONTINUITY
 
 - **date_local**: 2026-12-02 (Europe/Paris)

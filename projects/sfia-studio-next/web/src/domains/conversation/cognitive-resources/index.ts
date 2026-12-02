@@ -19,6 +19,7 @@ export {
   HISTORICAL_SOL_DEFAULT_RESOURCE,
   PROVISIONAL_V01_DEFAULT_RESOURCE,
   PROVISIONAL_V02_DEFAULT_RESOURCE,
+  PROVISIONAL_V02_DEV_LUNA_FIRST_RESOURCE,
   activeProvisionalPolicyId,
   resolveProvisionalPolicy,
   resolveOperationalDefaultResource,

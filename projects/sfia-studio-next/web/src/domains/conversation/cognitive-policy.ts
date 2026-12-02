@@ -525,6 +525,14 @@ export function buildCognitivePolicy(
   if (opts?.profileHint) reasonCodes.push(`PROFILE_HINT_${opts.profileHint}`);
   if (opts?.effortHint) reasonCodes.push(`EFFORT_HINT_${opts.effortHint}`);
   if (opts?.modelHint) reasonCodes.push(`MODEL_HINT_${opts.modelHint}`);
+  if (
+    !opts?.modelHint &&
+    admitted.modelId === "gpt-6-luna" &&
+    admitted.effort === "medium" &&
+    studioLane() === "DEV"
+  ) {
+    reasonCodes.push("COG_INITIAL_LUNA_FIRST_DEV");
+  }
 
   return {
     policyVersion: resolveCognitivePolicyVersionStamp(),
