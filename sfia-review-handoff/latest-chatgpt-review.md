@@ -1,197 +1,638 @@
-# Review Pack FULL — cause et correction de la recherche WEB
+# SFIA REVIEW PACK — STUDIO NEXT
+# WEB INITIAL QUALIFICATION CONTINUITY
 
-Date : 2 décembre 2026, 18:50 Europe/Paris.
-Cycle 8 — Delivery / implémentation. Profil Critical. Typologie RUN / EVOL.
-Jalon R5 IN PROGRESS. Macro-lot ML5 Livraison 1. Capacité : recherche WEB publique.
-Versioning NO RELEASE. 0.0.0-dev. STABLE NOT AVAILABLE.
-GO Morris du 2 décembre 2026 consommé : diagnostic, correctif minimal, publication DEV, handoff.
-Branche projet : fix/next-public-web-search.
-HEAD initial local après fetch : 188fd1182ddc8671e47de08aab41810da166b17a, puis fast-forward vers le commit documentaire distant.
-HEAD de reprise : 05768804c15ec951b3a4b47057a92c8585727b34. Arbre ef46fd7b5d2f3951817d8fd2c15dc8db0d489bc5. Un seul fichier documentaire, aucun runtime.
-HEAD final : af66e19d07aaf903c2a3ed1d72b5020da3bdbd28.
-Arbre final : 636b7d66c9933e4c571043198c838be0051802fd.
-Arbre web : e36c22b81ffab776dd97a4c4920c03afc33345d5.
-Parent : 05768804c15ec951b3a4b47057a92c8585727b34.
-Base main : 6042d4ff1ca8ac42f0f66f1486b0520f952fa548. Ancêtre confirmé.
-Dictée : 3fe150b7a359cc23383809705e520a35b056f24b. Ancêtre confirmé.
-Avance sur main : 19 commits, 0 retard.
-Parent handoff attendu : 5e05245b1cca11f4a0dcc8b6efd0fc0e87876054.
-Ce pack ne contient pas le SHA du handoff qu'il va créer.
+Date : 2026-12-02 19:09 Europe/Paris
+Cycle : 8 — Delivery / implémentation
+Profil : Critical
+Typologie : RUN / EVOL
+Jalon : R5 IN PROGRESS
+Macro-lot : ML5 Livraison 1
+Capacité : Recherche WEB publique autonome
+Version : NO RELEASE — 0.0.0-dev
 
-## 1. Git Truth
+## GO consommé
 
-Remote origin : https://github.com/mcleland147/sfia-workspace.git.
-origin/main = 6042d4ff1ca8ac42f0f66f1486b0520f952fa548.
-origin/fix/next-public-web-search = af66e19d07aaf903c2a3ed1d72b5020da3bdbd28.
-Statut après push : propre, hors `.tmp-sfia-review/` non suivi.
-Aucun reset, rebase, clean, stash, force push, PR ou modification de main.
-Autres worktrees non touchés. RECETTE non touchée.
-Identité du commit : mcleland147 / m.cleland@live.fr, posée pour la commande seulement.
+GO MORRIS 2026-12-02 — correctif du chemin initial de qualification WEB.
+Autorisé : lecture, correction confirmée, tests, documentation utile, commit, push fast-forward sur fix/next-public-web-search, runtime DEV :3100, Review Handoff.
+Non autorisé : campagne LIVE, RECETTE, PR, merge, main, force push, SEF, migration, changement d'autorité, release, clôture ML5, adoption.
 
-Commit de code : af66e19d07aaf903c2a3ed1d72b5020da3bdbd28 — fix(next): open a discovered public page before stopping. 11 fichiers, +295/−19.
+## Git Truth
 
-Commit documentaire préalable, sans runtime : 05768804c15ec951b3a4b47057a92c8585727b34.
+Repository : mcleland147/sfia-workspace
+Worktree : /Users/morris/Projects/sfia-wt-next-dictation-20261202
+Branche : fix/next-public-web-search
+main : 6042d4ff1ca8ac42f0f66f1486b0520f952fa548
+Base du cycle : af66e19d07aaf903c2a3ed1d72b5020da3bdbd28
+Parent du candidat : af66e19d07aaf903c2a3ed1d72b5020da3bdbd28
+Candidat : 73b47b21cac2204e2477d3446ce6ee1d0e21b041
+Arbre produit : 5b18e0530c1fcf4414a0051d2d5b56ea183a49a7
+Arbre web : 7a13b2956238b1b938c21934c5cee4d567f695b2
+Distant vérifié : origin/fix/next-public-web-search = 73b47b21cac2204e2477d3446ce6ee1d0e21b041
+Avance : fast-forward depuis af66e19d. Aucun retard. Aucun reset, rebase ou force push.
+Travaux locaux étrangers : non incorporés. Le pack local .tmp-sfia-review n'est pas dans le commit produit.
 
-## 2. Sources consultées
+## Sources consultées
 
-Routing, template d'exécution, règles, modèle opératoire. SEF, roadmap, décisions de mobilisation et de convergence, environnements, versioning, nommage, vision. Dossier de préparation v0.3, allocations fonctionnelle et technique, contrat d'acceptation, dossier de campagne historique, delivery-history. Handoff 5e05245b lu comme contexte, pas comme preuve LIVE du candidat simplifié. Code du conducteur, de l'adaptateur, de la frontière WEB et de la projection d'activité. Traces PostgreSQL DEV et journal du processus DEV.
+- method/sfia-fast-track/core/sfia-cycle-routing-guide.md
+- prompts/templates/sfia-cycle-execution-template.md
+- governance SEF, roadmap non réécrite, environnements, versioning
+- allocation cognitive fonctionnelle et technique
+- conducteur cognitif
+- contrat d'acceptation cognition
+- dossier de préparation de la qualification intégrée
+- construction/delivery-history.md
+- Review Handoff parent 25397868391e95bb134ace3eccdd8b9ea8703bc1
+- Code produit af66e19d, notamment run-nora-cognitive-turn.ts
 
-## 3. ENV-01
+## ENV-01
 
-DEV http://127.0.0.1:3100. node 91590. Build wnZe3I8kOVoku3qCu_GJH. Source af66e19d07aaf903c2a3ed1d72b5020da3bdbd28. Arbre web e36c22b81ffab776dd97a4c4920c03afc33345d5. Version 0.0.0-dev. Next.js 15.5.29.
-Boot : web=1 live=1 isolation=0 g=unset campaign=unset cursor=SCRIPTED github=SCRIPTED lane=DEV.
-SFIA_EFFECTIVE_MODE cursor=SCRIPTED github=SCRIPTED lane=DEV startupHold=historical.
-Base sfia_next_dev, hôte 127.0.0.1, port 5433, schéma 031. Aucun fichier de campagne.
-Page Travail du projet concerné chargée : titre « Conversation du projet ». Aucun message envoyé.
-RECETTE http://127.0.0.1:3200, node 17887, inchangée.
-Concordance : DEV_SOURCE_SHA = PRODUCT_FINAL_SHA. DEV_WEB_TREE_SHA = WEB_TREE_SHA.
+DEV : http://127.0.0.1:3100
+Processus remplacé : node 91590, build wnZe3I8kOVoku3qCu_GJH, source af66e19d.
+Processus servi : node 103, parent npm 99976.
+RECETTE : http://127.0.0.1:3200, node 17887, inchangé.
+PostgreSQL DEV : 127.0.0.1:5433 / sfia_next_dev.
+Schéma source : 031_realization_continuity_operations.
+Aucune enveloppe de campagne. Isolation DEV / RECETTE conservée. Aucune réinitialisation de données.
 
-## 4. Tour diagnostiqué
+## Chemin initial réellement exécuté
 
-Le projectId cité dans le contrat, proj_b95fa995-bd4f-48c1-b9e7-bbc3e8385aa8, est le projet « Assistant de conduite ». Il n'a aucun message ce soir-là.
-Le projet nommé « Qualification Cursor — Chantiers360 » est proj_31db2993-dbff-47fb-9f8e-0dc02ac64035.
-Conversation conv_8867060b-4a37-4032-8918-b746c04855cf.
-Message pilote msg_1f9443f5-a680-4bf6-bc2a-77dbc068f656, ordinal 7, 2026-12-02T17:17:47.606Z. Texte exact de la demande PostgreSQL.
-Réponse msg_f5aff173-79e3-49f9-9179-69d845d2be6b, ordinal 8, statut UNKNOWN, 17:18:35.706Z.
-Tour tcmd_0fdb7cac-a3bd-4a70-9bbc-5fc19ca80e31. operationId op_1a5f8627-1575-4237-933d-44388b2be9b7. requestId req_202584f4-85fd-4ffc-94a5-ff7f61f5b288.
-generationId gen_a1549b1f-3b0f-43ab-a288-b4c0a4fa4fd1. attemptId att_7b42a24337ab058f. outcome SUCCESS, note structured_non_stream_finalOutput.
-Politique ml5-cog-policy-v5-provisional-v0.2-20261126, profil analyse, modèle demandé gpt-6.1-terra, effort medium. modelApplied null.
-semanticQualificationStatus UNAVAILABLE. humanDecisionCreated false. nextTurnKind INCERTAIN. cognitiveWork du résultat null.
-Travail cognitif préexistant cgw_755dfb09-2bc6-4643-8bec-731d26cbd329, statut OPEN, interruption AWAIT_PILOT, updated_at 16:57:27Z, non mis à jour par ce tour. Aucun checkpoint de ce tour.
-Qualification conservée : goal présent, workDisposition SUSPEND, cognitiveWorkRelation CONTINUE, investigationSufficiency INSUFFICIENT, remaining work BLOCKED « Consulter la page officielle… ». replyDraft présent, non affiché. Il dit que l'autorisation n'aurait pas dû être demandée et que la consultation a échoué.
+La surface Travail appelle runNoraCognitiveTurn sans workId et sans forceNewWork.
+Dans ce cas, runNoraCognitiveTurn exécute d'abord generate() avec toolScope.
+Sur af66e19d, isTechnicalQualificationFailure(probeReply) retournait immédiatement :
+workId vide, segmentsRun 0, avant resolveCognitiveWorkAttachment, avant le conducteur, et avant continueToOpenDiscoveredWeb.
+Ce retour est cohérent avec l'incident du 2026-12-02 18:18 : statut UNKNOWN, qualification UNAVAILABLE, sources WEB DISCOVERED, cognitiveWork null, aucun checkpoint du tour.
+CONFIRMÉ dans le code. Reproduit par le test avant modification.
 
-## 5. Chronologie observée
+## Reproduction avant correction
 
-1. 17:17:47.620Z tour accepté.
-2. 17:17:47.683Z politique analyse / terra / medium.
-3. 17:17:47.788Z tentative non stream, maxTurns 8.
-4. 17:17:59.515Z première recherche isolée succeeded. Entrée 8584, sortie 278, raisonnement 88. Deux tentatives HTTP corrélées.
-5. 17:17:59.563Z à .587Z quatre sources DISCOVERED, notes exactement « public_web_search excerpt:URL discovered from isolated web search output ». URL de versionnement, sa variante avec double barre, et l'annonce de version, avec la même variante.
-6. 17:18:16.736Z seconde recherche isolée succeeded. Entrée 12650, sortie 176, raisonnement 60.
-7. 17:18:16.777Z à .786Z trois autres découvertes, dont https://postgresql.org/support/versioning/.
-8. Aucun événement public_web_open_page. Aucune couverture CONSULTED, PARTIAL ou VERIFIED.
-9. 17:18:35.637Z à .682Z observations nora.generate_reply. La plus grande entrée observée est 12892, la plus grande sortie 604. Ces lignes sont des observations successives, pas une somme.
-10. 17:18:35.652Z activité « Résultat du tour inconnu », nature UNCERTAIN, statut UNKNOWN.
-11. 17:18:35.714Z tour completed, outcome UNKNOWN, tool_calls 5.
+Commande, sur le code af66e19d, avant l'édition :
 
-Ouverture : A. Elle n'a pas été demandée. Aucun refus URL_NOT_IN_AUTHORIZED_DISCOVERY n'est enregistré. B, C et D non observés sur ce tour.
+npx vitest run tests/unit/ml5-web-initial-qualification-continuity.test.ts
 
-Le texte du worker isolé n'est pas persisté. NON OBSERVÉ. La note d'activité prouve que l'extracteur est tombé sur la récolte d'URL, pas sur un tableau JSON d'extraits.
+Résultat : exit 1. 2 failed, 3 passed.
+Le scénario positif a obtenu 1 appel generate au lieu de 2.
+Le scénario de continuation sans lecture a obtenu 1 appel au lieu de 2.
+Les arrêts sans découverte, l'échec fournisseur et la qualification initiale déjà valide passaient déjà.
 
-## 6. Comparaison avec le parcours Node.js
+## Correction
 
-Le parcours historique op_8ae0bdc5, campagne g-web-public-20261202-convergence, candidat 6e4e2d78, a ouvert trois pages dans la même génération et a rendu COMPLETE. Même famille de modèle, terra, effort medium.
-Le tour PostgreSQL a fait deux recherches et zéro ouverture, puis une qualification UNAVAILABLE. Le conducteur ne lui a pas donné de segment suivant.
-La corrélation n'est pas reprise comme cause unique. L'ancien catalogue n'est pas réintroduit. La consommation Node.js n'est pas un objectif.
+La qualification initiale UNKNOWN qui satisfait continueToOpenDiscoveredWeb avec priorSources vide ne prend plus le retour anticipé.
+Le même tour ouvre une enveloppe nouvelle, reason PUBLIC_WEB_DISCOVERY_CONTINUITY, forceNew true, parentWorkId null.
+La qualification UNAVAILABLE n'est pas convertie en QUALIFIED.
+Elle ne rattache pas proposedCognitiveWorkId, même si la relation proposée est CONTINUE.
+Le probe est réutilisé comme segment 0. Le segment suivant reçoit attestedPublicWebUrls.
+Le retour anticipé reste pour un échec FAILED, une qualification sans objectif ou sans découverte, une clarification et une attente explicite.
+Aucune relance générique. Aucun effet D4, D6, D7, Git ou Cursor n'est dérivé de la qualification indisponible. effectIntents exige QUALIFIED.
 
-## 7. Findings
+Section modifiée, run-nora-cognitive-turn.ts :
 
-A — CONFIRMÉ. Le message exact est produit dans nora-adapter lorsque qualification.status vaut UNAVAILABLE et que des sources existent. isTechnicalQualificationFailure traite alors le statut UNKNOWN comme un échec technique, sauf QUALIFIED ou NEEDS_CLARIFICATION. Le conducteur s'arrête et restaure le dernier état métier. Ici la qualification était structurée, pas absente. La continuation demandée par le travail restant n'a pas eu lieu. Les protections de schéma ne sont pas retirées.
-
-B — DÉFAUT DE CODE CONFIRMÉ, REFUS NON OBSERVÉ SUR CE TOUR. boundedWebNote écrit « public_web_search excerpt:… ». La réadmission exigeait notes === « public_web_search ». Un nouveau segment aurait donc refusé l'URL. Ce tour n'a pas atteint cette branche, parce qu'aucune ouverture n'a été appelée. Le journal d'une nouvelle génération est vide : les URL du checkpoint n'étaient pas réinjectées.
-
-C — CONFIRMÉ PAR COMPARAISON. Le SUFFICIENT forcé reste retiré. Ce tour s'est arrêté par UNAVAILABLE et SUSPEND, pas par une suffisance déclarée. Il n'est pas réintroduit.
-
-D — CONFIRMÉ. Les événements DISCOVERED étaient projetés « current », donc « En cours », y compris après l'événement terminal UNKNOWN. Même chemin d'arrêt.
-
-## 8. Cause confirmée
-
-OBSERVATION : deux recherches isolées ont réussi et ont produit des URL officielles sans lecture. La sortie structurée existait, avec le statut UNAVAILABLE et la disposition SUSPEND. Le message affiché a remplacé le replyDraft. L'activité de découverte est restée en cours.
-
-CAUSE CONFIRMÉE : le conducteur a classé cette sortie comme échec technique et n'a pas ouvert de segment pour lire les pages découvertes. La note d'extrait empêchait, au segment suivant, de reconnaître ces URL comme déjà découvertes.
-
-PREUVE : événements 2 à 8 uniquement en DISCOVERED ; usage public_web.isolated_search aux deux horodatages ; aucun open ; qualification stashée ; aucun checkpoint du tour ; code d'égalité stricte des notes et de l'échec technique.
-
-IMPACT : le Pilote voit une liste de pages non lues et un tour UNKNOWN, sans dates de support. Les parcours documentaires et Git ne sont pas la cible. Une clarification NEEDS_CLARIFICATION ou un AWAIT_PILOT explicite reste terminal.
-
-CORRECTION : continueToOpenDiscoveredWeb accorde un seul segment supplémentaire lorsque la qualification a un objectif, que des pages WEB sont découvertes et qu'aucune n'est lue. Une découverte déjà présente au segment précédent ne relance pas. Les URL attestées du checkpoint sont repassées à la frontière. Une note « public_web_search excerpt:… » reste une découverte admissible. Les barres obliques doubles du chemin sont normalisées. Le résultat de recherche sans extrait porte PAGES_NOT_READ_OPEN_REQUIRED. L'activité DISCOVERED est limitée, pas en cours. Aucun COMPLETE inventé.
-
-## 9. Correction utile
-
+```ts
+    segmentBox.reply = probeReply;
+    // A discovered public page with an intelligible goal is not a provider
+    // failure. Keep the probe, but do not let its UNAVAILABLE qualification
+    // attach to or create a business work by itself.
+    const recoverUnreadWeb =
+      probeReply.status === "UNKNOWN" &&
+      continueToOpenDiscoveredWeb({ priorSources: [], reply: probeReply });
+    if (isTechnicalQualificationFailure(probeReply) && !recoverUnreadWeb) {
+      return {
+        ...probeReply,
+        conductor: {
+          workId: "",
+          revision: 0,
+          segmentsRun: 0,
+          resumed: false,
+          suspended: false,
+          suspendReason: null,
+          investigation: createEmptyInvestigation(input.userText),
+          production: { kind: "REPLY", status: "FAILED", parts: [] },
+        },
+      };
+    }
+    if (recoverUnreadWeb) {
+      attachment = {
+        forceNew: true,
+        reason: "PUBLIC_WEB_DISCOVERY_CONTINUITY",
+        parentWorkId: null,
+      };
+    } else {
+      attachment = await resolveCognitiveWorkAttachment({
+        pilotId: input.pilotId,
+        preparationId: input.preparationId,
+        workId: input.workId,
+        forceNewWork: input.forceNewWork,
+        userText: input.userText,
+        qualification: probeReply.qualification,
+      });
+    }
 ```
-export function webSearchDiscoveryNote(notes: string | null | undefined): boolean {
-  const note = (notes || "").trim();
-  return note === "public_web_search" || note.startsWith("public_web_search ");
-}
 
-export function continueToOpenDiscoveredWeb(input: {
-  priorSources: Array<{ kind: string; coverage: string }>;
-  reply: {
-    status: string;
-    qualification?: { status?: string; goal?: string; workDisposition?: string } | null;
-    observedToolSources?: Array<{ kind: string; coverage: string }> | null;
+## Invariants préservés
+
+- Une découverte sans lecture n'autorise qu'une poursuite.
+- Une URL non observée par l'outil n'est pas une source attestée.
+- Les erreurs fournisseur et les qualifications sans acquis restent terminales.
+- Les clarifications et AWAIT_PILOT ne sont pas récupérées par cette exception.
+- Un travail cognitif existant non concerné n'est ni repris ni checkpointé.
+- Une qualification initiale déjà valide suit le conducteur nominal.
+- Les budgets et le worker query-only ne sont pas augmentés.
+- Aucune HumanDecision, aucun mandat et aucun contrat ne naissent de la récupération.
+
+## Impacts
+
+Consommation : une génération de lecture supplémentaire seulement lorsque la première a découvert une page et ne l'a pas lue. Le probe n'est pas régénéré.
+Latence : un segment borné au même tour. Pas de boucle si ce segment ne lit toujours pas.
+Comptabilité : le probe est consommé une fois par le mécanisme existant attributeConsumedProbeUsage. La seconde génération est une émission distincte.
+Blast radius contrôlé : qualification initiale, rattachement, continuation. Pas de nouveau store, moteur WEB ou conducteur.
+
+## Fichiers
+
+Créé :
+projects/sfia-studio-next/web/tests/unit/ml5-web-initial-qualification-continuity.test.ts
+
+Modifiés :
+projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
+projects/sfia-studio-next/architecture-technique/allocation-cognitive-recherche-web-et-finops.md
+projects/sfia-studio-next/construction/delivery-history.md
+projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md
+
+Diff stat : 5 files changed, 415 insertions, 12 deletions.
+L'identifiant erroné proj_b95fa995 du passage Chantiers360 est remplacé par proj_31db2993-dbff-47fb-9f8e-0dc02ac64035. La chronologie antérieure est conservée.
+
+## Contenu complet du test créé
+
+```ts
+/**
+ * Initial Travail qualification can discover public pages and return UNKNOWN
+ * before the conductor. The continuation added in af66e19d lived only in runSegment.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
+import type { NoraGenerateInput, NoraGenerateResult } from "@/domains/conversation/nora-adapter";
+import { effectIntents } from "@/domains/conversation/semantic-qualification";
+
+const openOrResumeCognitiveWork = vi.fn();
+const heartbeatCognitiveWork = vi.fn();
+const checkpointCognitiveWork = vi.fn();
+const releaseCognitiveWorkLease = vi.fn();
+const listCognitiveWorksForPreparation = vi.fn();
+const getCognitiveWork = vi.fn();
+
+vi.mock("@/domains/conversation/cognitive-work", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/domains/conversation/cognitive-work")>();
+  return {
+    ...actual,
+    openOrResumeCognitiveWork: (...args: unknown[]) => openOrResumeCognitiveWork(...args),
+    heartbeatCognitiveWork: (...args: unknown[]) => heartbeatCognitiveWork(...args),
+    checkpointCognitiveWork: (...args: unknown[]) => checkpointCognitiveWork(...args),
+    releaseCognitiveWorkLease: (...args: unknown[]) => releaseCognitiveWorkLease(...args),
+    listCognitiveWorksForPreparation: (...args: unknown[]) =>
+      listCognitiveWorksForPreparation(...args),
+    getCognitiveWork: (...args: unknown[]) => getCognitiveWork(...args),
   };
-}): boolean {
-  const qualification = input.reply.qualification;
-  if (!qualification?.goal?.trim()) return false;
-  if (input.reply.status === "FAILED") return false;
-  if (
-    qualification.status === "NEEDS_CLARIFICATION" ||
-    qualification.workDisposition === "AWAIT_PILOT" ||
-    qualification.workDisposition === "COMPLETE"
-  ) return false;
-  const observed = input.reply.observedToolSources ?? [];
-  const read = (source: { kind: string; coverage: string }) =>
-    source.kind === "WEB" &&
-    (source.coverage === "CONSULTED" || source.coverage === "PARTIAL" || source.coverage === "VERIFIED");
-  if (observed.some(read)) return false;
-  if (!observed.some((source) => source.kind === "WEB" && source.coverage === "DISCOVERED")) return false;
-  return !input.priorSources.some(
-    (source) => source.kind === "WEB" &&
-      (source.coverage === "DISCOVERED" || source.coverage === "CONSULTED" ||
-        source.coverage === "PARTIAL" || source.coverage === "VERIFIED"),
-  );
+});
+
+const DISCOVERED_URL = "https://example.invalid/scripted-doc";
+
+function discoveredReply(): NoraGenerateResult {
+  return {
+    content: "Réponse structurée indisponible — acquis observés uniquement.",
+    status: "UNKNOWN",
+    generationId: "gen_probe",
+    mode: "deterministic-fixture",
+    modelRequested: "gpt-6.1-terra",
+    modelApplied: null,
+    effortRequested: "medium",
+    effortApplied: null,
+    attempts: [],
+    toolCallsObserved: 1,
+    d4CharsReturned: 0,
+    observedToolSources: [
+      {
+        kind: "WEB",
+        ref: DISCOVERED_URL,
+        title: "PostgreSQL versioning",
+        coverage: "DISCOVERED",
+        notes: "public_web_search excerpt:URL discovered from isolated web search output",
+      },
+    ],
+    qualification: {
+      schemaVersion: "ml4c-sem-qual-v1",
+      status: "UNAVAILABLE",
+      goal: "Dates de fin de support PostgreSQL",
+      projectIntention: "",
+      desiredOutcome: "",
+      initialScope: "",
+      proposedProjectName: "",
+      intents: [
+        {
+          id: "effet-ambigu",
+          capabilityId: "d4.create_document",
+          mode: "REQUEST_EFFECT",
+          summary: "Ne doit pas s'exécuter depuis une qualification indisponible.",
+          parameters: {},
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
+      clarifications: [],
+      replyDraft: "La page est repérée et n'a pas été lue.",
+      cognitiveWorkRelation: "CONTINUE",
+      proposedCognitiveWorkId: "cgw_unrelated",
+      workDisposition: "SUSPEND",
+      investigationSufficiency: "INSUFFICIENT",
+      cognitiveProfileHint: "investigation",
+    },
+  } as unknown as NoraGenerateResult;
 }
+
+describe("initial public-web qualification continuity", () => {
+  const prev: Record<string, string | undefined> = {};
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    for (const key of [
+      "STUDIO_LANE",
+      "SFIA_COG_PROFILE_TYPE",
+      "SFIA_COGNITIVE_ADMISSION_MODE",
+      "SFIA_COG_PROVISIONAL_POLICY",
+      "SFIA_WEB_SEARCH_ENABLED",
+      "SFIA_WEB_SEARCH_LIVE",
+    ]) {
+      prev[key] = process.env[key];
+    }
+    process.env.STUDIO_LANE = "DEV";
+    process.env.SFIA_COG_PROFILE_TYPE = "TEST_BOUNDARY";
+    process.env.SFIA_COGNITIVE_ADMISSION_MODE = "operational";
+    process.env.SFIA_COG_PROVISIONAL_POLICY = "v0.2";
+    process.env.SFIA_WEB_SEARCH_ENABLED = "1";
+    process.env.SFIA_WEB_SEARCH_LIVE = "0";
+
+    const unrelated = {
+      id: "cgw_unrelated",
+      ownerPilotId: "pilot",
+      preparationId: "prep",
+      projectId: "proj_other",
+      conversationId: "conv_other",
+      status: "OPEN" as const,
+      revision: 4,
+      ownerToken: "other-token",
+      leaseUntil: new Date(Date.now() + 60_000),
+      objective: "Travail non concerné",
+      expectedOutcome: "",
+      state: createEmptyInvestigation("Travail non concerné"),
+      resources: { segmentCalls: 2 },
+      production: { kind: "NONE" as const, status: "IDLE" as const, parts: [] },
+      interruptCause: "AWAIT_PILOT",
+    };
+    listCognitiveWorksForPreparation.mockResolvedValue([unrelated]);
+    getCognitiveWork.mockResolvedValue(unrelated);
+    heartbeatCognitiveWork.mockResolvedValue(true);
+    releaseCognitiveWorkLease.mockResolvedValue(undefined);
+
+    const works = new Map<string, Record<string, unknown>>();
+    openOrResumeCognitiveWork.mockImplementation(async (args: {
+      workId?: string | null;
+      forceNew?: boolean;
+    }) => {
+      const id = args.forceNew ? "cgw_recovered" : args.workId || "cgw_recovered";
+      const work = {
+        id,
+        ownerPilotId: "pilot",
+        preparationId: "prep",
+        projectId: "proj_31db2993-dbff-47fb-9f8e-0dc02ac64035",
+        conversationId: "conv_test",
+        status: "RUNNING" as const,
+        revision: 1,
+        ownerToken: "tok",
+        leaseUntil: new Date(Date.now() + 60_000),
+        objective: "Dates de fin de support PostgreSQL",
+        expectedOutcome: "",
+        state: createEmptyInvestigation("Dates de fin de support PostgreSQL"),
+        resources: { segmentCalls: 0 },
+        production: { kind: "NONE" as const, status: "IDLE" as const, parts: [] },
+        interruptCause: null,
+      };
+      works.set(id, work);
+      return { work, resumed: false, ownerToken: "tok" };
+    });
+    checkpointCognitiveWork.mockImplementation(async (input: {
+      workId: string;
+      expectedRevision: number;
+      state: unknown;
+      resources: unknown;
+      status?: string;
+      interruptCause?: string | null;
+    }) => {
+      const current = works.get(input.workId);
+      const next = {
+        ...current,
+        revision: input.expectedRevision + 1,
+        state: input.state,
+        resources: input.resources,
+        status: input.status ?? "RUNNING",
+        interruptCause: input.interruptCause ?? null,
+      };
+      works.set(input.workId, next);
+      return next;
+    });
+  });
+
+  afterEach(() => {
+    for (const [key, value] of Object.entries(prev)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+
+  async function run(generate: (input: NoraGenerateInput) => Promise<NoraGenerateResult>) {
+    const { runNoraCognitiveTurn } = await import(
+      "@/domains/conversation/run-nora-cognitive-turn"
+    );
+    return runNoraCognitiveTurn({
+      pilotId: "pilot",
+      preparationId: "prep",
+      projectId: "proj_31db2993-dbff-47fb-9f8e-0dc02ac64035",
+      conversationId: "conv_test",
+      turnCommandId: "tcmd_test",
+      userText:
+        "Recherche les versions actuellement maintenues de PostgreSQL et présente-moi leurs dates de fin de support, avec tes sources.",
+      contextSnippets: [],
+      knowledgeSnippets: [],
+      pilotageSnippets: [],
+      generateReply: generate,
+      toolScope: {
+        pilotId: "pilot",
+        preparationId: "prep",
+        operationId: "op_test",
+        projectId: "proj_31db2993-dbff-47fb-9f8e-0dc02ac64035",
+      },
+    });
+  }
+
+  it("reads an attested discovered page after the initial unavailable qualification", async () => {
+    const calls: NoraGenerateInput[] = [];
+    const result = await run(async (input) => {
+      calls.push(input);
+      if (calls.length === 1) return discoveredReply();
+      expect(input.attestedPublicWebUrls).toContain(DISCOVERED_URL);
+      const { buildPublicWebFrontierTools } = await import(
+        "@/domains/conversation/public-web-search-frontier"
+      );
+      const tools = await buildPublicWebFrontierTools({
+        budget: { remainingCalls: 2, remainingChars: 4000 },
+        attestedDiscoveredUrls: input.attestedPublicWebUrls,
+      });
+      const open = tools.find((tool) => tool.name === "public_web_open_page");
+      const opened = await (
+        open as unknown as {
+          invoke: (
+            context: unknown,
+            raw: string,
+          ) => Promise<{ status: string; excerpt?: string; limits?: string[] }>;
+        }
+      ).invoke(undefined, JSON.stringify({ url: DISCOVERED_URL }));
+      expect(opened.status).toBe("AVAILABLE");
+      expect(opened.excerpt).toMatch(/FAKE excerpt, not a LIVE fetch/);
+      return {
+        content: `PostgreSQL 17 est maintenu. Source lue : ${DISCOVERED_URL}. ${opened.excerpt}`,
+        status: "COMPLETE",
+        generationId: "gen_read",
+        mode: "deterministic-fixture",
+        modelRequested: "gpt-6.1-terra",
+        modelApplied: null,
+        effortRequested: "medium",
+        effortApplied: null,
+        attempts: [],
+        toolCallsObserved: 1,
+        d4CharsReturned: 0,
+        observedToolSources: [
+          {
+            kind: "WEB",
+            ref: DISCOVERED_URL,
+            title: "PostgreSQL versioning",
+            coverage: "CONSULTED",
+            notes: `public_web_open_page excerpt:${opened.excerpt}`,
+          },
+        ],
+        qualification: {
+          schemaVersion: "ml4c-sem-qual-v1",
+          status: "QUALIFIED",
+          goal: "Dates de fin de support PostgreSQL",
+          projectIntention: "",
+          desiredOutcome: "Versions maintenues et dates de support",
+          initialScope: "",
+          proposedProjectName: "",
+          intents: [
+            {
+              id: "recherche",
+              capabilityId: "d3.converse",
+              mode: "EXPLORE",
+              summary: "Restituer les dates lues.",
+              parameters: {},
+              constraints: [],
+              dependsOn: [],
+              sourceEvidence: [],
+            },
+          ],
+          clarifications: [],
+          replyDraft: `PostgreSQL 17 est maintenu. Source lue : ${DISCOVERED_URL}.`,
+          workDisposition: "COMPLETE",
+          investigationSufficiency: "SUFFICIENT",
+        },
+      } as unknown as NoraGenerateResult;
+    });
+
+    expect(calls).toHaveLength(2);
+    expect(calls[0]?.toolScope?.operationId).toBe("op_test");
+    expect(result.conductor?.segmentsRun).toBe(2);
+    expect(result.conductor?.workId).toBe("cgw_recovered");
+    expect(result.conductor?.workId).not.toBe("cgw_unrelated");
+    expect(result.status).toBe("COMPLETE");
+    expect(result.content).toMatch(/FAKE excerpt, not a LIVE fetch/);
+    expect(result.content).toContain(DISCOVERED_URL);
+    expect(result.qualification?.status).toBe("QUALIFIED");
+    expect(effectIntents(result.qualification!)).toHaveLength(0);
+    expect(effectIntents(discoveredReply().qualification!)).toHaveLength(0);
+    const opened = openOrResumeCognitiveWork.mock.calls.map(
+      (call) => call[0] as { workId?: string | null; forceNew?: boolean },
+    );
+    expect(opened.every((call) => call.forceNew === true)).toBe(true);
+    expect(opened.some((call) => call.workId === "cgw_unrelated")).toBe(false);
+    const checkpointIds = checkpointCognitiveWork.mock.calls.map(
+      (call) => (call[0] as { workId: string }).workId,
+    );
+    expect(checkpointIds.every((id) => id === "cgw_recovered")).toBe(true);
+  });
+
+  it("still stops an unavailable qualification that discovered nothing", async () => {
+    const calls: NoraGenerateInput[] = [];
+    const empty = discoveredReply();
+    empty.observedToolSources = [];
+    empty.qualification = { ...empty.qualification, goal: "" };
+    const result = await run(async (input) => {
+      calls.push(input);
+      return empty;
+    });
+    expect(calls).toHaveLength(1);
+    expect(result.conductor?.segmentsRun).toBe(0);
+    expect(result.conductor?.workId).toBe("");
+    expect(openOrResumeCognitiveWork).not.toHaveBeenCalled();
+  });
+
+  it("still stops a provider failure", async () => {
+    const calls: NoraGenerateInput[] = [];
+    const failed = discoveredReply();
+    failed.status = "FAILED";
+    const result = await run(async (input) => {
+      calls.push(input);
+      return failed;
+    });
+    expect(calls).toHaveLength(1);
+    expect(result.conductor?.segmentsRun).toBe(0);
+    expect(openOrResumeCognitiveWork).not.toHaveBeenCalled();
+  });
+
+  it("does not loop when the continuation still does not read", async () => {
+    const calls: NoraGenerateInput[] = [];
+    const result = await run(async (input) => {
+      calls.push(input);
+      return discoveredReply();
+    });
+    expect(calls.length).toBeLessThanOrEqual(2);
+    expect(calls.length).toBe(2);
+    expect(result.conductor?.segmentsRun).toBe(2);
+    expect(result.status).not.toBe("COMPLETE");
+  });
+
+  it("keeps a valid initial qualification on the normal conductor path", async () => {
+    const calls: NoraGenerateInput[] = [];
+    const qualified = discoveredReply();
+    qualified.status = "COMPLETE";
+    qualified.qualification = {
+      ...qualified.qualification,
+      status: "QUALIFIED",
+      workDisposition: "COMPLETE",
+      investigationSufficiency: "SUFFICIENT",
+      intents: [],
+      cognitiveWorkRelation: "INDEPENDENT",
+      proposedCognitiveWorkId: undefined,
+    };
+    qualified.observedToolSources = [
+      {
+        kind: "WEB",
+        ref: DISCOVERED_URL,
+        title: "PostgreSQL versioning",
+        coverage: "CONSULTED",
+        notes: "public_web_open_page excerpt:already read",
+      },
+    ];
+    qualified.content = "Réponse déjà sourcée.";
+    const result = await run(async (input) => {
+      calls.push(input);
+      return qualified;
+    });
+    expect(calls).toHaveLength(1);
+    expect(result.status).toBe("COMPLETE");
+    expect(result.content).toContain("Réponse déjà sourcée");
+    expect(result.conductor?.workId).not.toBe("cgw_unrelated");
+  });
+});
 ```
 
-Le segment suivant reçoit la consigne d'ouvrir les URL découvertes, sans autorisation. Le worker reste query-only. Le contexte du projet n'est pas le message du worker.
+## Preuve après correction
 
-## 10. Fichiers
+Même commande, après correction : exit 0. 5 tests passed.
+Le scénario positif appelle generate deux fois, ouvre https://example.invalid/scripted-doc par buildPublicWebFrontierTools en mode scripté, vérifie l'extrait FAKE, restitue un contenu COMPLETE qui contient l'URL et l'extrait, et n'écrit pas cgw_unrelated.
+Le scénario sans lecture s'arrête à deux générations.
+Les scénarios sans découverte, en échec fournisseur, et avec qualification initiale valide restent sur leur chemin antérieur.
 
-Aucun fichier créé.
-Modifiés : activity-labels.ts, nora-adapter.ts, public-web-search-frontier.ts, run-nora-cognitive-turn.ts, trois tests, deux allocations, delivery-history, dossier de préparation.
+Non-régression, exit 0, 49 tests :
+- tests/unit/ml5-web-initial-qualification-continuity.test.ts
+- tests/unit/ml5-public-web-frontier.test.ts
+- tests/unit/ml5-structured-output-failure.test.ts
+- tests/unit/ml5-cognitive-envelope-and-continuity.test.ts
+- tests/unit/ml5-cognitive-resource-suspend-turn.test.ts
+- tests/unit/ml3-composer-dictation-reducer.test.ts
 
-## 11. Tests
+## Typecheck, lint, build
 
-7 fichiers, 69 tests, PASS. Couverture ajoutée : ouverture d'une URL dont la note contient un extrait ; ouverture d'une URL attestée au segment précédent ; refus d'une URL non attestée ; normalisation de la double barre ; continuation unique ; absence de boucle ; absence de continuation après lecture, clarification ou qualification sans objectif ; activité de découverte limitée.
-Non-régression exécutée : frontière, assainissement, résidu, dictée, échec de sortie structurée, enveloppe cognitive.
-Build Next.js réussi. git diff --check propre avant commit.
-Aucune nouvelle recherche LIVE. DETERMINISTIC PROVEN n'est pas la réception utilisateur.
+npx tsc --noEmit --pretty false --incremental false
+Exit 2. Erreurs préexistantes dans des tests hors cycle. Aucune erreur dans run-nora-cognitive-turn.ts ni dans le test créé. Contrôle filtré : NO_ERRORS_IN_CYCLE_FILES.
 
-## 12. Fake / Real
+npx next lint --file src/domains/conversation/run-nora-cognitive-turn.ts --file tests/unit/ml5-web-initial-qualification-continuity.test.ts
+Exit 0. No ESLint warnings or errors.
 
-Frontières : SDK Nora, worker isolé, lecture de page, conducteur, projection.
-Preuve d'entrée : campagne Node.js historique positive ; candidat simplifié non reçu ; essai 18:18 FAILED, reconstitué sur traces.
-Preuve de ce cycle : cause étayée, correctif, tests substitués, candidat publié, runtime concordant.
-Hors scope : campagne LIVE, qualification ML1–ML5, adoption.
-Réception LIVE : Morris, dans le DEV normal, sans message envoyé par Cursor.
+STUDIO_LANE=DEV DATABASE_URL pointant une base probe locale npx next build
+Exit 0. Compiled successfully. Typecheck de production inclus. Avertissements préexistants non traités.
 
-## 13. Limites
+git diff --check
+Exit 0 avant commit.
 
-Le segment supplémentaire dépend encore de Nora pour appeler l'ouverture. S'il ne le fait pas, le tour s'arrête sans boucle et sans faux COMPLETE.
-Le filtre lexical n'est pas une garantie absolue.
-Le texte brut du worker n'est pas conservé.
-Le projectId du contrat ne correspondait pas au projet nommé.
-Les campagnes historiques restent des preuves, pas la règle.
+## Fake / Real Qualification
 
-## 14. Publication
+DETERMINISTIC PROVEN : le chemin initial et la lecture substituée.
+LIVE NOT YET RECEIVED.
+La frontière scriptée retourne un extrait FAKE, pas une page PostgreSQL réelle.
+Aucune nouvelle émission LIVE automatisée.
+G-WEB-MIXED non déclaré. Qualification intégrée non démarrée.
 
-PRODUCT_BRANCH fix/next-public-web-search
-PRODUCT_BASE_SHA 05768804c15ec951b3a4b47057a92c8585727b34
-PRODUCT_FINAL_SHA af66e19d07aaf903c2a3ed1d72b5020da3bdbd28
-PRODUCT_REMOTE_SHA af66e19d07aaf903c2a3ed1d72b5020da3bdbd28
-WEB_TREE_SHA e36c22b81ffab776dd97a4c4920c03afc33345d5
-PRODUCT_COMMIT_URL https://github.com/mcleland147/sfia-workspace/commit/af66e19d07aaf903c2a3ed1d72b5020da3bdbd28
-PRODUCT_COMPARE_URL https://github.com/mcleland147/sfia-workspace/compare/05768804c15ec951b3a4b47057a92c8585727b34...af66e19d07aaf903c2a3ed1d72b5020da3bdbd28
+## Réserves
 
-## 15. Verdict
+Le second segment doit encore demander l'ouverture. S'il ne le fait pas, il n'y a pas de troisième génération.
+Le filtre lexical ne démontre pas la confidentialité absolue.
+MP06 OPEN. MP07 OPEN.
+La réception utilisateur n'est pas faite.
 
-WEB SEARCH CORRECTED
-DETERMINISTIC VALIDATION PASS
+## Publication produit
+
+PRODUCT_BRANCH=fix/next-public-web-search
+PRODUCT_BASE_SHA=af66e19d07aaf903c2a3ed1d72b5020da3bdbd28
+PRODUCT_FINAL_SHA=73b47b21cac2204e2477d3446ce6ee1d0e21b041
+PRODUCT_REMOTE_SHA=73b47b21cac2204e2477d3446ce6ee1d0e21b041
+WEB_TREE_SHA=7a13b2956238b1b938c21934c5cee4d567f695b2
+PRODUCT_COMMIT_URL=https://github.com/mcleland147/sfia-workspace/commit/73b47b21cac2204e2477d3446ce6ee1d0e21b041
+PRODUCT_COMPARE_URL=https://github.com/mcleland147/sfia-workspace/compare/af66e19d07aaf903c2a3ed1d72b5020da3bdbd28...73b47b21cac2204e2477d3446ce6ee1d0e21b041
+
+Push fast-forward vérifié. HEAD local et distant identiques.
+
+## Runtime DEV
+
+DEV_URL=http://127.0.0.1:3100
+DEV_PID=103
+DEV_SOURCE_SHA=73b47b21cac2204e2477d3446ce6ee1d0e21b041
+DEV_WEB_TREE_SHA=7a13b2956238b1b938c21934c5cee4d567f695b2
+DEV_BUILD_ID=Rm2DEEfJTJYic0UNCGmcT
+DEV_RUNTIME_VERSION=0.0.0-dev
+DEV_DB_NAME=sfia_next_dev
+DEV_DB_PORT=5433
+DEV_SCHEMA_VERSION=031_realization_continuity_operations
+DEV_WEB_MODE=LIVE
+DEV_OPENAI_MODE=LIVE
+DEV_CURSOR_MODE=SCRIPTED
+DEV_GITHUB_MODE=SCRIPTED
+
+DEV_SOURCE_SHA égale PRODUCT_FINAL_SHA.
+DEV_WEB_TREE_SHA égale WEB_TREE_SHA.
+SFIA_WEB_SEARCH_ENABLED=1, SFIA_WEB_SEARCH_LIVE=1, isolation 0.
+Aucune variable de campagne présente dans le processus.
+La page Travail de proj_31db2993 charge. Titre de conversation présent. Nom Chantiers360 présent. Composer présent. Aucun message envoyé.
+HTTP 200 n'est pas une réception fonctionnelle.
+
+## Protection RECETTE
+
+node 17887 reste l'écoute de 127.0.0.1:3200. Aucun fichier, build ou base RECETTE modifié.
+
+## Verdict
+
+WEB INITIAL QUALIFICATION CONTINUITY CORRECTED
+FULL PRODUCT PATH DETERMINISTIC VALIDATION PASS
 DEV SOURCE PUBLISHED — REMOTE VERIFIED
 DEV RUNTIME SOURCE MATCH VERIFIED
 READY FOR MORRIS USER ACCEPTANCE
 
+État de sortie :
 R5 IN PROGRESS.
 ML5 OPEN.
 ML5 Livraison 1 NOT ACCEPTED.
@@ -203,6 +644,10 @@ NO RELEASE.
 STABLE NOT AVAILABLE.
 NOT ADOPTED.
 
-Prochaine action Morris : dans le DEV normal, redemander les versions PostgreSQL maintenues et leurs dates de fin de support, avec les sources. Le résultat attendu est une réponse sourcée, sans autorisation supplémentaire.
+## Prochaine action Morris
+
+Renouveler dans le DEV normal, sans campagne, la demande :
+« Recherche les versions actuellement maintenues de PostgreSQL et présente-moi leurs dates de fin de support, avec tes sources. »
+Projet : Qualification Cursor — Chantiers360, proj_31db2993-dbff-47fb-9f8e-0dc02ac64035.
 
 END OF REVIEW PACK
