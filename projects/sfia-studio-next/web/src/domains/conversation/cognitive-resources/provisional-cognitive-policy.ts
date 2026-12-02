@@ -36,7 +36,7 @@ export const HISTORICAL_SOL_DEFAULT_RESOURCE = {
 
 /**
  * Comparison reference for provisional v0.2 (Morris 2026-11-26).
- * Still the initial resource outside the DEV Luna-first experiment.
+ * Initial resource for v0.1, and for any provisional policy that is not v0.2.
  */
 export const PROVISIONAL_V02_DEFAULT_RESOURCE = {
   modelId: "gpt-6.1-terra",
@@ -47,17 +47,21 @@ export const PROVISIONAL_V02_DEFAULT_RESOURCE = {
 };
 
 /**
- * DEV-only initial resource (Morris 2026-12-02).
- * Reversible: another lane, v0.1, or legacy_sol does not use it.
+ * Initial resource once provisional v0.2 has passed the lane gate
+ * (DEV, or RECETTE with `qualified-v0.2`). Morris 2026-12-02.
+ * v0.1, legacy_sol, and an unqualified RECETTE do not use it.
  * Terra medium stays admitted and remains the comparison reference.
  */
-export const PROVISIONAL_V02_DEV_LUNA_FIRST_RESOURCE = {
+export const PROVISIONAL_V02_LUNA_FIRST_RESOURCE = {
   modelId: "gpt-6-luna",
   effort: "medium",
 } as const satisfies {
   modelId: CognitiveModelId;
   effort: CognitiveEffort;
 };
+
+/** Previous name of the v0.2 initial resource. Same value. */
+export const PROVISIONAL_V02_DEV_LUNA_FIRST_RESOURCE = PROVISIONAL_V02_LUNA_FIRST_RESOURCE;
 
 /** @deprecated alias — same default as v0.2 */
 export const PROVISIONAL_V01_DEFAULT_RESOURCE = PROVISIONAL_V02_DEFAULT_RESOURCE;
@@ -278,8 +282,9 @@ export function resolveOperationalDefaultResource(
   if (!resolved.provisionalActive) {
     return { ...HISTORICAL_SOL_DEFAULT_RESOURCE };
   }
-  if (resolved.id === "v0.2" && studioLane(env) === "DEV") {
-    return { ...PROVISIONAL_V02_DEV_LUNA_FIRST_RESOURCE };
+  // id v0.2 is returned only after the lane gate, including qualified RECETTE.
+  if (resolved.id === "v0.2") {
+    return { ...PROVISIONAL_V02_LUNA_FIRST_RESOURCE };
   }
   return { ...PROVISIONAL_V02_DEFAULT_RESOURCE };
 }

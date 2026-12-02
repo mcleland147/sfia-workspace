@@ -35,11 +35,15 @@ Le 02/12/2026 vers 19:15 et 19:26 (Europe/Paris), Morris a reçu deux réponses 
 
 Le même soir, vers 20:02 Europe/Paris, sur « Prototype situations fictives » (`proj_46b9a462-8b62-4f13-820b-2118791f07a0`, tour `tcmd_7683f0e3-554e-4632-8583-be9cb2cf522c`, génération `gen_3a13c8fa-751a-4560-910b-9ac1d7c41f34`), la même question USB-C a découvert les pages officielles puis s'est arrêtée en UNKNOWN. Une recherche isolée a réussi. La catégorie enregistrée est PROVIDER_ERROR. La qualification indisponible n'a pas d'objectif, donc la lecture unique ne partait pas. Morris a validé Luna medium comme ressource initiale. L'allocation adaptative n'est plus dans le périmètre du correctif WEB. La réception de la recherche corrigée n'est pas faite.
 
-Vers 20:27, sur « Assistant de conduite » (`proj_b95fa995-bd4f-48c1-b9e7-bbc3e8385aa8`, tour `tcmd_d2515346-ed9e-4a76-b8c1-667488db8f60`), la même question s'arrête encore en UNKNOWN. Deux recherches Terra réussissent, puis les deux générations Luna (`gen_db132466-2c90-4028-862d-3f427c6294d9`, `gen_0a05d9f1-8342-499e-a51f-6d51679db04b`) sont refusées par `ProviderEmissionRefusedError`, même empreinte `8ec9a0b7fe5cde1f`. La reproduction sur la frontière réelle donne `MODEL_EFFORT_NOT_ADMITTED` : l'admission Terra écrase le contexte Luna. Morris autorise l'option C, un appel Responses direct, et une admission propre à chaque invocation. La réception LIVE reste à faire.
+Vers 20:27, sur « Assistant de conduite » (`proj_b95fa995-bd4f-48c1-b9e7-bbc3e8385aa8`, tour `tcmd_d2515346-ed9e-4a76-b8c1-667488db8f60`), la même question s'arrête encore en UNKNOWN. Deux recherches Terra réussissent, puis les deux générations Luna (`gen_db132466-2c90-4028-862d-3f427c6294d9`, `gen_0a05d9f1-8342-499e-a51f-6d51679db04b`) sont refusées par `ProviderEmissionRefusedError`, même empreinte `8ec9a0b7fe5cde1f`. La reproduction sur la frontière réelle donne `MODEL_EFFORT_NOT_ADMITTED` : l'admission Terra écrase le contexte Luna. Morris autorise l'option C, un appel Responses direct, et une admission propre à chaque invocation.
+
+Le 02/12 vers 20:53–20:54, sur le projet `reprise-isolee-pre-effet` et le candidat `d2623541`, Morris reçoit une réponse USB-C correcte, structurée, sourcée et COMPLETE, en environ deux minutes ou moins, contre 7 min 51 s sur l'ancienne architecture. L'affichage rapporte 220 000 tokens, 14 requêtes fournisseur, 2 segments Luna medium et 0,01 USD estimé. La couverture FinOps reste partielle : le coût complet du service WEB n'est pas attesté. Morris accepte la restitution et le temps de réponse, avec cette réserve. Aucun nouveau chantier WEB n'est ouvert.
+
+Morris demande ensuite le candidat commun. La dictée reçue sur `3fe150b7` est déjà ancêtre. Luna medium devient la ressource initiale de la RECETTE lorsque v0.2 est admis par `qualified-v0.2`. Le gate RECETTE reste. v0.1, une RECETTE non admise et les autres lanes conservent leur comportement. L'allocation adaptative LIVE n'est pas démontrée et reste différée. Cette intégration ne clôt ni ML5, ni R5, ni R6. G-WEB-MIXED n'est pas déclaré PASS. La confidentialité absolue n'est pas démontrée.
 
 ## Checkpoint de reprise — 02/12/2026, après l'essai utilisateur de 18:18–18:19 (Europe/Paris)
 
-**Verdict courant : DICTATION ACCEPTED WITH RESERVES / WEB SIMPLIFIED IMPLEMENTED — USER ACCEPTANCE FAILED / QUALIFICATION INTÉGRÉE NOT STARTED.** Le GO Morris de fin de chat autorise la présente capitalisation documentaire D1 sur la branche WEB, sans changement de code, de runtime, de gouvernance ni de stratégie de qualification. Le WEB reste le seul prérequis fonctionnel immédiat à résoudre.
+**Verdict courant : DICTATION ACCEPTED WITH RESERVES / WEB USER ACCEPTED WITH RESERVES / LUNA-FIRST VALIDATED BY MORRIS / ADAPTIVE ALLOCATION LIVE NOT PROVEN — DEFERRED / COMMON RECETTE ACCEPTANCE PENDING / QUALIFICATION INTÉGRÉE NOT STARTED.** Les paragraphes ci-dessous décrivent l'état observé au moment de leur rédaction. Le checkpoint du 02/12 en tête du dossier porte les décisions ultérieures.
 
 ### Vérité Git et environnements
 
@@ -54,7 +58,7 @@ Vers 20:27, sur « Assistant de conduite » (`proj_b95fa995-bd4f-48c1-b9e7-bbc3e
 
 ### Capitalisation de la journée : dictée
 
-Correction du WebSocket (bufferutil optionnel, WS_NO_BUFFER_UTIL), visibilité des erreurs du microphone, preuve LIVE réelle, suppression de la limitation temporaire à un essai, édition interactive du texte pendant écoute et réconciliation déterministe, annulation préservant le brouillon, dictées successives, auto-agrandissement et onde temporelle défilante, paramètres français de gpt-live-transcribe. Le premier essai LIVE est rapporté à 31,6 s / 1 392 640 octets PCM / 0,00822 USD estimé. Six parcours fonctionnels explicitement réussis par Morris : dictée, correction pendant écoute, poursuite après correction, finalisation, nouvelle dictée, annulation avec brouillon. Finitions reçues avec réserves le 02/12 ; fidélité et confort perfectibles, amélioration supplémentaire reportée. MP06/MP07 restent formellement ouverts à réconcilier avec les preuves ; ne pas relancer un lot audio. Handoff de dernière livraison dictée : `4a1d183073c20e6ad982f95a09a3b57e50a4d347`.
+Correction du WebSocket (bufferutil optionnel, WS_NO_BUFFER_UTIL), visibilité des erreurs du microphone, preuve LIVE réelle, suppression de la limitation temporaire à un essai, édition interactive du texte pendant écoute et réconciliation déterministe, annulation préservant le brouillon, dictées successives, auto-agrandissement et onde temporelle défilante, paramètres français de gpt-live-transcribe. Le premier essai LIVE est rapporté à 31,6 s / 1 392 640 octets PCM / 0,00822 USD estimé. Six parcours fonctionnels explicitement réussis par Morris : dictée, correction pendant écoute, poursuite après correction, finalisation, nouvelle dictée, annulation avec brouillon. Finitions reçues avec réserves le 02/12 ; fidélité et confort perfectibles, amélioration supplémentaire reportée. Les six parcours couvrent la connexion, l'écoute, la correction, la finalisation, une nouvelle dictée et l'annulation. MP06 et MP07 sont donc reçus avec réserves sur ces parcours, et restent ouverts : le contrat de fidélité, de confort et de jugement complet de l'onde n'est pas soldé. Ne pas relancer un lot audio. Handoff de dernière livraison dictée : `4a1d183073c20e6ad982f95a09a3b57e50a4d347`.
 
 ### Capitalisation de la journée : WEB
 
@@ -298,8 +302,8 @@ Ces dimensions ne constituent pas huit lots. Une même campagne peut en couvrir 
 | ML5 Livraison 1 | Réception globale absente | MaintiPlan 17 MP, Equipéo et 17 contrôles RECETTE ; rapprocher corrections et preuves, MP/contrôles restent ouverts au dernier checkpoint connu |
 | Cognition Nora | Preuves positives partielles | Qualité, pertinence des outils, contexte long, production/révision et analyse post-réalisation |
 | Intelligence documentaire | Couverture et qualité | Recherche hybride, actualisation des index, droits, provenance, erreurs et ambiguïtés |
-| WEB | USER ACCEPTANCE FAILED sur 188fd118 | Sources découvertes mais non ouvertes ; statut UNKNOWN, réponse structurée indisponible. Diagnostiquer le tour exact sans réintroduire catalogue ni autorisation. |
-| Dictée | ACCEPTED WITH RESERVES sur 3fe150b7 | Six parcours reçus, finition acceptée avec réserves ; MP06/07 à réconcilier formellement, optimisation reportée. |
+| WEB | USER ACCEPTED WITH RESERVES sur d2623541 | Réponse USB-C COMPLETE vers 20:53. Couverture FinOps partielle. G-WEB-MIXED non prouvé. Les échecs antérieurs restent historiques. |
+| Dictée | ACCEPTED WITH RESERVES sur 3fe150b7 | Six parcours reçus. MP06/MP07 reçus avec réserves et non clos : fidélité, confort et jugement complet de l'onde restent ouverts. |
 | FinOps | Corrélation/attribution | Mesure locale, projection, modèle/effort, consommation réelle et périmètre fournisseur |
 | L2 Lot 1 | NOT ACCEPTED | Qualification positive contractualisation, Q1→Q2, campagne neuve |
 | L2 Lot 2 | Réserves DEV | Résilience, ambiguïtés, réconciliation, normalisation SDK et collecte PARTIAL |
@@ -310,8 +314,8 @@ Ces dimensions ne constituent pas huit lots. Une même campagne peut en couvrir 
 | Triple restitution | Quatre échecs rapportés | Reproduire et comparer à baseline ; antériorité non démontrée indépendamment |
 | TypeScript | 16 diagnostics rapportés | Identifier et qualifier les diagnostics réels ; ne pas se limiter au comptage |
 | GitHub REAL | Preuves partielles | Lecture autorisée au SHA exact, écritures/PR/merge sous mandats, ACK-loss/retry et droits |
-| CI | Non exécutée pour candidat ML5 | Gate d'intégration et validations autorisées ; aucun CI PASS déduit |
-| RECETTE | Identité à réconcilier | SHA/build, dataset, schéma, isolation, rollback et preuves avant mise à disposition/promotion |
+| CI | Locale de ce lot à consigner dans delivery-history | La CI distante pré-merge attend l'ouverture de la PR. Un push de branche ne la déclenche pas. |
+| RECETTE | Candidat commun à recevoir par Morris | Schéma 031 déjà présent sur `sfia_next_recette_ml4`. Réception utilisateur distincte de la mise à disposition. |
 
 Chaque entrée renvoie à son registre propriétaire lors de la qualification. Distinguer comportement incorrect démontré (correction), capacité absente (écart de couverture), capacité présente non exercée (qualification), limite connue assumée (réserve), preuve applicable (capitalisation), évolution souhaitable (arbitrage). Ne pas solder une réserve par simple mention.
 

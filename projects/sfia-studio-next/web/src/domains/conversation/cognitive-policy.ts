@@ -528,10 +528,10 @@ export function buildCognitivePolicy(
   if (
     !opts?.modelHint &&
     admitted.modelId === "gpt-6-luna" &&
-    admitted.effort === "medium" &&
-    studioLane() === "DEV"
+    admitted.effort === "medium"
   ) {
-    reasonCodes.push("COG_INITIAL_LUNA_FIRST_DEV");
+    if (studioLane() === "DEV") reasonCodes.push("COG_INITIAL_LUNA_FIRST_DEV");
+    if (studioLane() === "RECETTE") reasonCodes.push("COG_INITIAL_LUNA_FIRST_RECETTE");
   }
 
   return {

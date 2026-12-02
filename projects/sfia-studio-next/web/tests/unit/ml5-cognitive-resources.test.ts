@@ -49,7 +49,7 @@ describe("ML5 E02 — cognitive resource catalog", () => {
     expect(NORA_STUDY_MODEL).toBe("gpt-6.2-sol");
   });
 
-  it("starts DEV v0.2 on Luna medium and keeps Terra on qualified RECETTE", () => {
+  it("starts v0.2 on Luna medium for DEV and qualified RECETTE only", () => {
     const prevLane = process.env.STUDIO_LANE;
     const prevPolicy = process.env.SFIA_COG_PROVISIONAL_POLICY;
     const prevAdmit = process.env.SFIA_COG_PROVISIONAL_RECETTE_ADMIT;
@@ -69,9 +69,37 @@ describe("ML5 E02 — cognitive resource catalog", () => {
       process.env.STUDIO_LANE = "RECETTE";
       process.env.SFIA_COG_PROVISIONAL_RECETTE_ADMIT = "qualified-v0.2";
       expect(resolveOperationalDefaultResource()).toEqual({
+        modelId: "gpt-6-luna",
+        effort: "medium",
+      });
+      const recette = buildCognitivePolicy("Une question ordinaire", "OPERATIONAL_PROVISIONAL");
+      expect(recette.modelRequested).toBe("gpt-6-luna");
+      expect(recette.reasonCodes).toContain("COG_INITIAL_LUNA_FIRST_RECETTE");
+      expect(recette.reasonCodes).not.toContain("COG_INITIAL_LUNA_FIRST_DEV");
+
+      delete process.env.SFIA_COG_PROVISIONAL_RECETTE_ADMIT;
+      expect(resolveOperationalDefaultResource()).toEqual({
+        modelId: "gpt-6.2-sol",
+        effort: "medium",
+      });
+      const unqualified = buildCognitivePolicy("Une question ordinaire", "OPERATIONAL_PROVISIONAL");
+      expect(unqualified.modelRequested).toBe("gpt-6.2-sol");
+      expect(unqualified.reasonCodes).not.toContain("COG_INITIAL_LUNA_FIRST_RECETTE");
+
+      process.env.STUDIO_LANE = "DEV";
+      process.env.SFIA_COG_PROVISIONAL_POLICY = "v0.1";
+      expect(resolveOperationalDefaultResource()).toEqual({
         modelId: "gpt-6.1-terra",
         effort: "medium",
       });
+
+      process.env.SFIA_COG_PROVISIONAL_POLICY = "v0.2";
+      process.env.STUDIO_LANE = "STABLE";
+      expect(resolveOperationalDefaultResource()).toEqual({
+        modelId: "gpt-6.2-sol",
+        effort: "medium",
+      });
+
       process.env.STUDIO_LANE = "DEV";
       const explicit = buildCognitivePolicy("Une question ordinaire", "OPERATIONAL_PROVISIONAL", {
         modelHint: "gpt-6.1-terra",

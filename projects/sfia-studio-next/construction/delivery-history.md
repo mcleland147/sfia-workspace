@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-COMMON-CANDIDATE
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: branche `fix/next-public-web-search`, puis RECETTE `127.0.0.1:3200` au SHA de ce commit. DEV `127.0.0.1:3100` reste sur `d2623541` jusqu'au prochain remplacement.
+- **branch**: `fix/next-public-web-search`
+- **HEAD_base**: `d2623541a769056c5938e6223caf7b5df4e93e8f`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: le candidat commun conserve la dictée reçue, le service WEB Responses direct, la suppression de l'agent imbriqué et l'isolation des admissions. Luna medium devient aussi la ressource initiale de la RECETTE lorsque v0.2 est admis par `qualified-v0.2`. Le gate RECETTE, les admissions, les efforts et l'allocation adaptative ne changent pas. Le service WEB reste Terra medium.
+- **preuves**: `3fe150b7` est ancêtre. Morris a reçu la dictée avec réserves et, vers 20:53, une réponse USB-C COMPLETE en environ deux minutes, avec une couverture FinOps partielle. Les tests de politique couvrent DEV v0.2, RECETTE qualifiée, RECETTE non qualifiée, v0.1 et une lane non autorisée.
+- **reserves**: fidélité et confort de dictée. Couverture FinOps WEB partielle. Allocation adaptative LIVE non démontrée. Confidentialité absolue non démontrée. G-WEB-MIXED non prouvé. MP06 et MP07 reçus avec réserves, non clos. Réception RECETTE à faire. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-WEB-DIRECT-RESPONSES
 
 - **date_local**: 2026-12-02 (Europe/Paris)

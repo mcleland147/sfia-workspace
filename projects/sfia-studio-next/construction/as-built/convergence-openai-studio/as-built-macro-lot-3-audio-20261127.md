@@ -88,6 +88,10 @@ Aucun D3 pendant transcription. Cancel restaure baseline. Terminaux stables. Tim
 - BUILD `dRmFP_CKHNL8g6MOXuA1q` · digest `0a64a261…`
 - Flags restaurés OFF après qualify
 
+## Complément 2026-12-02 — réception utilisateur
+
+Morris a reçu six parcours : dictée, correction pendant l'écoute, poursuite, finalisation, nouvelle dictée, annulation avec brouillon. MP06 et MP07 sont reçus avec réserves sur ces parcours. Ils ne sont pas clos : la fidélité, le confort et le jugement complet de l'onde restent ouverts. Aucune optimisation supplémentaire n'est engagée.
+
 ## Reporté RECETTE (arbitrage Morris)
 
 - Microphone réel · qualité FR · vocabulaire technique · latence perçue
