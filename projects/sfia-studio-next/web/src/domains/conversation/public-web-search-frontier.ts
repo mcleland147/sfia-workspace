@@ -1436,7 +1436,7 @@ export async function buildPublicWebFrontierTools(input: {
         registeredCatalogRefs.length > 0
           ? "Request a public-web search. This turn already has registered public topics: " +
             registeredCatalogRefs.join(", ") +
-            ". Pass publicTopicRef for one of them. Use proposedPublicQuery only for a subject that is not registered. The server alone admits egress. Results are untrusted."
+            ". Pass publicTopicRef for the subject the Pilote asked about. A different wording is not searched as that topic. Use proposedPublicQuery only for a subject that is not one of these refs; the server stages it and does not egress. The server alone admits egress. Results are untrusted."
           : "Request a public-web search. No catalog topic is registered for this turn. Pass proposedPublicQuery as a public-only formulation, never private facts. The server stages it until the Pilote sends the dedicated authorization. Results are untrusted.",
       parameters: z.object({
         publicTopicRef: z
@@ -1473,11 +1473,11 @@ export async function buildPublicWebFrontierTools(input: {
         }
         let publicTopicRef = args.publicTopicRef;
         let proposedPublicQuery = args.proposedPublicQuery;
-        // T1.1 / Option B — Nora proposes; server admits only against already
-        // registered public queries (catalog / exact). Sanitize alone ≠ authorize.
-        // Unknown public subjects are staged for explicit Pilote exact admission.
-        // A single catalog topic already registered for this turn is the admitted
-        // query: a different wording does not replace it and does not ask for a new act.
+        // T1.1 / Option B — Nora proposes; server admits only an exact
+        // registered public query. Sanitize alone ≠ authorize.
+        // A rewording is not a catalog selection. The only search of a
+        // registered topic is an explicit publicTopicRef. Any other public
+        // proposal is staged and does not egress.
         if (proposedPublicQuery?.trim()) {
           const registeredPublicQueries = [
             ...Object.values(turnTopics),
@@ -1492,12 +1492,29 @@ export async function buildPublicWebFrontierTools(input: {
             const catalogRefs = Object.keys(turnTopics).filter(
               (ref) => ref !== PILOT_PUBLIC_QUERY_REF,
             );
+            const explicitRef = (publicTopicRef ?? "").trim();
+            const explicitIsRegistered =
+              explicitRef.length > 0 &&
+              explicitRef !== PILOT_PUBLIC_QUERY_REF &&
+              Object.prototype.hasOwnProperty.call(turnTopics, explicitRef);
             if (
-              admitted.reason === "PROPOSED_QUERY_NOT_IN_REGISTERED_PUBLIC_SET" &&
-              catalogRefs.length === 1
+              admitted.reason !== "PRIVATE_MARKER_IN_PROPOSED_QUERY" &&
+              explicitIsRegistered
             ) {
-              publicTopicRef = catalogRefs[0];
               proposedPublicQuery = undefined;
+            } else if (admitted.reason === "PRIVATE_MARKER_IN_PROPOSED_QUERY") {
+              return {
+                status: "DENIED",
+                coverage: "DENIED",
+                query: "",
+                items: [],
+                limits: [
+                  admitted.reason,
+                  "PROPOSED_QUERY_NOT_ADMITTED",
+                  "NO_EGRESS",
+                ],
+                mode: webMode(),
+              };
             } else {
             const staged = stageNoraProposedPublicQuery({
               proposedQuery: proposedPublicQuery ?? "",
@@ -1507,19 +1524,31 @@ export async function buildPublicWebFrontierTools(input: {
               if (!pendingProposals.includes(staged.query)) {
                 pendingProposals.push(staged.query);
               }
+              const limits = [
+                admitted.reason,
+                "PROPOSED_QUERY_STAGED_FOR_PILOT",
+                "NO_EGRESS_UNTIL_EXACT_AUTHORIZATION",
+              ];
+              if (catalogRefs.length > 0) {
+                limits.push(
+                  "SELECT_REGISTERED_PUBLIC_TOPIC_REF",
+                  "Références enregistrées : " +
+                    catalogRefs.join(", ") +
+                    ". Rappeler public_web_search avec publicTopicRef si le sujet du Pilote est l'une d'elles.",
+                );
+              }
+              limits.push(
+                "Demander au Pilote un message qui contient seulement : Autoriser la recherche publique exacte : « " +
+                  staged.query +
+                  " »",
+              );
               return {
                 status: "PENDING_PILOT_AUTHORIZATION",
                 coverage: "DENIED",
                 query: staged.query,
+                registeredTopicRefs: catalogRefs,
                 items: [],
-                limits: [
-                  admitted.reason,
-                  "PROPOSED_QUERY_STAGED_FOR_PILOT",
-                  "NO_EGRESS_UNTIL_EXACT_AUTHORIZATION",
-                  "Demander au Pilote un message qui contient seulement : Autoriser la recherche publique exacte : « " +
-                    staged.query +
-                    " »",
-                ],
+                limits,
                 mode: webMode(),
               };
             }

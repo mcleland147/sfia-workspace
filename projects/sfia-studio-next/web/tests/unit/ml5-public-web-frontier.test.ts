@@ -315,7 +315,7 @@ describe("catalog topic already registered", () => {
     else process.env.SFIA_WEB_SEARCH_LIVE = prevLive;
   });
 
-  it("searches the single catalog query instead of staging a rewording", async () => {
+  it("searches node-lts only when publicTopicRef selects it", async () => {
     process.env.SFIA_WEB_SEARCH_ENABLED = "1";
     process.env.SFIA_WEB_SEARCH_LIVE = "0";
     const { buildPublicWebFrontierTools } = await import(
@@ -328,25 +328,156 @@ describe("catalog topic already registered", () => {
       },
     });
     const search = tools.find((tool) => tool.name === "public_web_search");
-    expect(search).toBeTruthy();
-    const invoke = (
+    const result = await (
       search as unknown as {
         invoke: (
           context: unknown,
           input: string,
         ) => Promise<{ status: string; query?: string; limits?: string[] }>;
       }
-    ).invoke;
-    const result = await invoke(
-      undefined,
-      JSON.stringify({
-        proposedPublicQuery:
-          "Node.js current latest LTS release version end of life official release schedule",
-      }),
-    );
+    ).invoke(undefined, JSON.stringify({ publicTopicRef: "node-lts" }));
     expect(result.status).toBe("AVAILABLE");
     expect(result.query).toBe("Node.js current LTS version site:nodejs.org");
     expect(result.limits).toContain("SCRIPTED_WEB_SEARCH");
+    expect(__getPublicWebOutboundLogForTests()[0]?.outboundFields.q).toBe(
+      "Node.js current LTS version site:nodejs.org",
+    );
+  });
+
+  it("does not replace a catalog rewording with the registered query", async () => {
+    process.env.SFIA_WEB_SEARCH_ENABLED = "1";
+    process.env.SFIA_WEB_SEARCH_LIVE = "0";
+    const { buildPublicWebFrontierTools } = await import(
+      "@/domains/conversation/public-web-search-frontier"
+    );
+    const tools = await buildPublicWebFrontierTools({
+      budget: { remainingCalls: 2, remainingChars: 4000 },
+      turnPublicTopics: {
+        "node-lts": "Node.js current LTS version site:nodejs.org",
+      },
+    });
+    const search = tools.find((tool) => tool.name === "public_web_search");
+    const proposed =
+      "Node.js current latest LTS release version end of life official release schedule";
+    const result = await (
+      search as unknown as {
+        invoke: (
+          context: unknown,
+          input: string,
+        ) => Promise<{
+          status: string;
+          query?: string;
+          limits?: string[];
+          registeredTopicRefs?: string[];
+        }>;
+      }
+    ).invoke(undefined, JSON.stringify({ proposedPublicQuery: proposed }));
+    expect(result.status).toBe("PENDING_PILOT_AUTHORIZATION");
+    expect(result.query).toBe(proposed);
+    expect(result.query).not.toBe("Node.js current LTS version site:nodejs.org");
+    expect(result.registeredTopicRefs).toEqual(["node-lts"]);
+    expect(result.limits).toContain("SELECT_REGISTERED_PUBLIC_TOPIC_REF");
+    expect(result.limits).toContain("NO_EGRESS_UNTIL_EXACT_AUTHORIZATION");
+    expect(__getPublicWebOutboundLogForTests()).toHaveLength(0);
+  });
+
+  it("does not search the catalog topic for a different subject", async () => {
+    process.env.SFIA_WEB_SEARCH_ENABLED = "1";
+    process.env.SFIA_WEB_SEARCH_LIVE = "0";
+    const { buildPublicWebFrontierTools } = await import(
+      "@/domains/conversation/public-web-search-frontier"
+    );
+    const tools = await buildPublicWebFrontierTools({
+      budget: { remainingCalls: 2, remainingChars: 4000 },
+      turnPublicTopics: {
+        "node-lts": "Node.js current LTS version site:nodejs.org",
+      },
+    });
+    const search = tools.find((tool) => tool.name === "public_web_search");
+    const proposed = "solutions publiques de gestion d'interventions terrain";
+    const result = await (
+      search as unknown as {
+        invoke: (
+          context: unknown,
+          input: string,
+        ) => Promise<{ status: string; query?: string; registeredTopicRefs?: string[] }>;
+      }
+    ).invoke(undefined, JSON.stringify({ proposedPublicQuery: proposed }));
+    expect(result.status).toBe("PENDING_PILOT_AUTHORIZATION");
+    expect(result.query).toBe(proposed);
+    expect(result.registeredTopicRefs).toEqual(["node-lts"]);
+    expect(__getPublicWebOutboundLogForTests()).toHaveLength(0);
+  });
+
+  it("refuses a proposal that contains a private marker", async () => {
+    process.env.SFIA_WEB_SEARCH_ENABLED = "1";
+    process.env.SFIA_WEB_SEARCH_LIVE = "0";
+    const { buildPublicWebFrontierTools } = await import(
+      "@/domains/conversation/public-web-search-frontier"
+    );
+    const tools = await buildPublicWebFrontierTools({
+      budget: { remainingCalls: 2, remainingChars: 4000 },
+      privateContextMarkers: ["proj_46b9a462-secret"],
+      turnPublicTopics: {
+        "node-lts": "Node.js current LTS version site:nodejs.org",
+      },
+    });
+    const search = tools.find((tool) => tool.name === "public_web_search");
+    const result = await (
+      search as unknown as {
+        invoke: (
+          context: unknown,
+          input: string,
+        ) => Promise<{ status: string; limits?: string[] }>;
+      }
+    ).invoke(
+      undefined,
+      JSON.stringify({
+        proposedPublicQuery: "Node.js LTS for proj_46b9a462-secret",
+      }),
+    );
+    expect(result.status).toBe("DENIED");
+    expect(result.limits).toContain("PRIVATE_MARKER_IN_PROPOSED_QUERY");
+    expect(__getPublicWebOutboundLogForTests()).toHaveLength(0);
+  });
+
+  it("searches an off-catalog query when the exact authority is applicable", async () => {
+    process.env.SFIA_WEB_SEARCH_ENABLED = "1";
+    process.env.SFIA_WEB_SEARCH_LIVE = "0";
+    const { reverifyWebPublicQueryAuthorityAtEgress } = await import(
+      "@/domains/conversation/web-public-query-authority"
+    );
+    const exact = "solutions publiques de gestion d'interventions terrain";
+    vi.mocked(reverifyWebPublicQueryAuthorityAtEgress).mockResolvedValue({
+      allowed: true,
+      decisionId: "dec_field",
+      objectRef: "web.public_query:field",
+      query: exact,
+      source: "HUMAN_DECISION_RECORD",
+    });
+    const { buildPublicWebFrontierTools } = await import(
+      "@/domains/conversation/public-web-search-frontier"
+    );
+    const tools = await buildPublicWebFrontierTools({
+      budget: { remainingCalls: 2, remainingChars: 4000 },
+      turnPublicTopics: {},
+      turnAuthorizedExactQueries: [exact],
+      turnExactQueryDecisionIds: { [exact.toLowerCase()]: "dec_field" },
+      policyVersion: "pol_v3",
+      finops: { projectId: "prj_test", ownerPilotId: "pilot_a" },
+    });
+    const search = tools.find((tool) => tool.name === "public_web_search");
+    const result = await (
+      search as unknown as {
+        invoke: (
+          context: unknown,
+          input: string,
+        ) => Promise<{ status: string; query?: string }>;
+      }
+    ).invoke(undefined, JSON.stringify({ proposedPublicQuery: exact }));
+    expect(result.status).toBe("AVAILABLE");
+    expect(result.query).toBe(exact);
+    expect(__getPublicWebOutboundLogForTests()).toHaveLength(1);
   });
 
   it("still stages a proposal when no catalog topic is registered", async () => {
