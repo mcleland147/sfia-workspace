@@ -58,7 +58,7 @@ Le [dossier de qualification](dossier-qualification-integree.md) porte désormai
 
 **Verdict factuel : COMMON RECETTE ACCEPTED WITH RESERVES / PR #693 MERGED / POST-MERGE CI PASS / DEV AND RECETTE ALIGNED (rapport Cursor) / R5 IN PROGRESS / ML5 OPEN / QUALIFICATION INTÉGRÉE NOT STARTED / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.** Le GO de reprise et de consolidation documentaire ne vaut pas validation d'une stratégie détaillée ni lancement de qualification.
 
-La version v0.3 intégrée à main (blob `a75f94cd5c613fa4b9fccb2ff5a64c90304e8011`) est conservée comme base de cette consolidation. Les deux checkpoints historiques ci-dessous, les preuves par candidat et les statuts historiques du corps du document restent des traces datées. Ils ne décrivent plus le runtime courant lorsqu'ils contredisent ce bloc.
+La version v0.3 intégrée à main (blob `a75f94cd5c613fa4b9fccb2ff5a64c90304e8011`) est conservée comme base de cette consolidation. Les checkpoints historiques, les preuves par candidat et les statuts historiques du corps du document restent des traces datées. En cas d'écart, le checkpoint courant v0.5 et le dossier de qualification v0.2 priment pour l'état et la trajectoire de recette.
 
 | Objet | État vérifié / limite |
 |---|---|

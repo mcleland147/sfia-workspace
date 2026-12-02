@@ -7,7 +7,7 @@
 | Autorité | Morris décide des réceptions, réserves, mandats et gates ; ChatGPT prépare, analyse et revoit ; Cursor qualifie techniquement sous contrat SFIA v2.6 ; le Pilote exerce les HumanDecision dans le produit |
 | Mandat | GO Morris du 02/12 : création du dossier et préqualification, puis recentrage sur le parcours fonctionnel, documentation des anomalies, backlog review en fin de recette et démarrage Intervenio. Les effets externes restent sous mandat applicable. |
 | Baseline produit | main@a7942d3ffb3374069dc6a2c6b813c68cf29c601b, PR #693 mergée, arbre web 1d12ea55efeb59f5599e0473a39ed33ca1f7815e |
-| Base documentaire | [Dossier de préparation v0.4](dossier-preparation-qualification-integree.md) sur docs/next-integrated-qualification@5e1ba873b4b624769f784eaacab81e637961b928 |
+| Base documentaire | [Dossier de préparation v0.5](dossier-preparation-qualification-integree.md), même branche documentaire ; v0.4 historique à 5e1ba873b4b624769f784eaacab81e637961b928 |
 | Qualification | R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
 | Périmètre | Studio Next exclusivement ; projet métier fictif Intervenio comme support de recette, pas un nouveau produit à développer intégralement |
 
