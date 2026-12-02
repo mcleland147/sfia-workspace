@@ -3,17 +3,19 @@
 | Champ | Valeur |
 |---|---|
 | Date | 2 décembre 2026 |
-| Version | v1.1 — périmètre simplifié, structure détaillée validée et checkpoint inventaire du 02/12 |
-| Statut | DOCUMENTED / VALIDATED CONTENT BY MORRIS / CANDIDATE NOT MERGED |
+| Version | v1.2 — clôture structurelle et reprise de l'analyse sémantique du 02/12 |
+| Statut | DOCUMENTED / VALIDATED CONTENT BY MORRIS (orientation et gates documentaires) / CANDIDATE NOT MERGED |
 | Nature | Contrat de conception et de préparation du macro-lot documentaire ; pas une nouvelle doctrine SEF |
 | Périmètre | SFIA Studio Next uniquement, ML1–ML5 et convergences ; avant qualification intégrée |
 | Autorités | Morris décide ; ChatGPT conçoit, analyse et revoit ; Cursor exécute les opérations techniques autorisées |
-| Mandat de publication | GO Morris du 02/12 : création v1.0 puis actualisation v1.1 de ce seul document sur branche documentaire existante ; aucun déplacement, suppression, modification d'un autre document, code, PR, merge ou déclenchement volontaire CI |
-| Base documentaire | docs/next-openai-studio-convergence-20261126 @ a01d1c8cf47af43f00672c3204eb9c4a6ee2275c (base v1.1 ; base v1.0 : 82f244356535333be5d9aa44c0d0d3013e02594b) |
+| Mandat de publication | GO Morris du 02/12 : création v1.0 puis actualisations v1.1 et v1.2 de ce seul document sur branche documentaire existante ; aucun déplacement, suppression, modification d'un autre document, code, PR, merge ou déclenchement volontaire CI |
+| Base documentaire | docs/next-openai-studio-convergence-20261126 @ d885b97e17f40b3aef63f3e93af4c7aac608de43 (base v1.2 ; base v1.1 : a01d1c8cf47af43f00672c3204eb9c4a6ee2275c ; base v1.0 : 82f244356535333be5d9aa44c0d0d3013e02594b) |
 | Main observé | 997897fd7cf914771e7d08e8030dc7123fab7d25 |
 | Produit observé | d265611b19508401df2f53b9808bb6dc04ba4c82 |
 | Handoff CI observé | 1ac64ab2174d2591387f7a64d7b31ac9e5e0a820 |
-| Local | NON OBSERVÉ ; contrôle du worktree CI reporté par décision Morris ; aucune intervention sur ce worktree |
+| Handoff documentaire de clôture | 231310e461c1d8331dece5bb9a174cf5b3015b27 |
+| Local | NON OBSERVÉ directement par ChatGPT ; candidat documentaire local restructuré rapporté par Cursor, non committé et non publié ; contrôle du worktree CI reporté par décision Morris |
+| Checkpoint courant | Étapes 1 et 2 clôturées au périmètre structurel avec réserves ; GO étape 3 analyse sémantique, sans mutation du corpus |
 | Produit | R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / NOT ADOPTED |
 
 ## 1. Intention et résultat attendu
@@ -30,7 +32,7 @@ Références : [SEF v0.2](../governance/SEF.md) (SEF-09, SEF-15, §10), [convent
 
 ### 2.1 Périmètre révisé — un seul corpus produit
 
-Morris confirme le 02/12 que le socle est la branche produit `sfia/next-ml5-integrated-delivery-20261123@d265611b19508401df2f53b9808bb6dc04ba4c82`. La branche documentaire `docs/next-openai-studio-convergence-20261126@a01d1c8cf47af43f00672c3204eb9c4a6ee2275c` sert uniquement de source de compléments utiles. Main (`997897fd7cf914771e7d08e8030dc7123fab7d25`) reste la destination finale d'une intégration Git gouvernée ; pas d'inventaire indépendant de main, pas de réconciliation générale de branches, pas de force-push. Main est ancêtre des candidats ; leur base commune `0f1d37c3b055371c84c1f30e9bebe3d0efee41b2` est à 18 commits après main (compare vérifié). Un candidat de travail isolé issu du produit est privilégié pour la restructuration, sans constituer un référentiel concurrent ; création et opérations Git sous mandat distinct.
+Morris confirme le 02/12 que le socle est la branche produit `sfia/next-ml5-integrated-delivery-20261123@d265611b19508401df2f53b9808bb6dc04ba4c82`. La branche documentaire `docs/next-openai-studio-convergence-20261126@a01d1c8cf47af43f00672c3204eb9c4a6ee2275c` sert uniquement de source de compléments utiles. Main (`997897fd7cf914771e7d08e8030dc7123fab7d25`) reste la destination finale d'une intégration Git gouvernée ; pas d'inventaire indépendant de main, pas de réconciliation générale de branches, pas de force-push. Main est ancêtre du HEAD produit ; `0f1d37c3b055371c84c1f30e9bebe3d0efee41b2` est à 18 commits après main et ancêtre du HEAD produit (compare produit vérifié). La base commune avec la branche documentaire n'est pas confirmée dans le clone local shallow (35 frontières, merge-base code 1 ; frontière `7e59f327` et parent `70ea57534689dd2ea69afd1447b6364575bf95ae` absent localement). Aucune autre base n'est affirmée, aucune réparation de l'historique n'est demandée. Un candidat de travail isolé issu du produit est privilégié pour la restructuration, sans constituer un référentiel concurrent ; création et opérations Git sous mandat distinct.
 
 ### 2.2 Checkpoint d'inventaire ChatGPT D0 du 02/12
 
@@ -71,7 +73,7 @@ Les en-têtes et statuts de ces 20 compléments ont été examinés ; ce n'est p
 
 RECETTE technique acceptée avec réserves le 02/12 : d265611b, build 3KM1bdarpCjcauDCvnEMD, :3200, PG :5434 schéma 031, activation LIVE/REAL partielle, utilisateur non qualifié. DEV source identique, runtime arrêté selon dernier rapport. [Handoff cutover](https://github.com/mcleland147/sfia-workspace/blob/49bf7b240cba6dcdf7c413b99f071510273ec3af/sfia-review-handoff/latest-chatgpt-review.md). C4-R01/R04, réserves L1/L2 et qualifications non soldées.
 
-### 2.4 Limites et verdict
+### 2.4 Limites et verdict au checkpoint v1.1 (historique, supersédé par §11)
 
 INVENTAIRE PHYSIQUE COMPLET — CARTOGRAPHIE STRUCTURELLE VALIDÉE EN ORIENTATION PAR MORRIS — ÉTAPE 1 NON CLÔTURÉE. Le mapping par règles couvre les 522 chemins et ne présente aucune collision de destination pour la projection conservatoire testée ; il reste à produire le manifeste individuel durable avec ref/blob/taille/type/rôle/statut présumés, source/cible, variantes, liens et dépendances. Les liens entrants/sortants et consommateurs techniques ne sont contrôlés que sur les sources prioritaires ; les actifs binaires ne sont pas inspectés visuellement en totalité. Ces limites ne sont pas des preuves d'absence d'orphelins ou de liens cassés. Le contrôle du worktree CI local est explicitement différé et sorti des critères immédiats de l'étape 1. Aucun déplacement exécuté.
 
@@ -130,7 +132,7 @@ README et CHANGELOG sont des exceptions légitimes à la racine. Aucun fichier o
 
 Les sous-dossiers ne sont créés que s'ils ont un contenu utile. La connaissance permanente est organisée par responsabilité ; les rapports et preuves restent traçables par livraison/campagne. Les capacités Nora/cognition, accès/création, connaissance/documents, pilotage/décisions, Git/intégrations, réalisation gouvernée sont des axes de navigation illustratifs, pas une redéfinition des domaines du produit.
 
-### 3.2 Mapping structurel candidat
+### 3.2 Mapping structurel candidat au checkpoint v1.1 (projection historique ; résultat réel §11)
 
 Racine de construction/ (54 chemins, après reprise ciblée) : 4 conservés à la racine ; 13 as-built/ ; 9 validation-qualite/recettes/ ; 1 validation-qualite/contrats-acceptation/ ; 6 exploitation/manifestes/ ; 3 validation-qualite/couverture/ ; 3 validation-qualite/qualification-integree/ ; 1 ux-ui/references-figma/ ; 1 construction/historique-livraisons/ ; 7 construction/etudes-et-arbitrages/ ; 6 construction/chantiers-actifs/. Les trois PV déjà dans validation-qualite/ rejoignent recettes/. Les noms sont préservés pour le mapping conservatoire, sauf décision de renommage contrôlée.
 
@@ -181,17 +183,23 @@ Le chantier est séquencé en étapes pour sécuriser les opérations ; ce ne so
 
 ### Étape 1 — Inventaire (ChatGPT D0)
 
+**État courant v1.2 : TERMINÉE.** Manifeste individuel produit et vérifié ; contrôles techniques complétés pendant l'étape 2 (voir §11). Le texte qui suit décrit le contrat et le checkpoint initial.
+
 Inventorier le corpus produit unique, les compléments ciblés et les variantes documentaires utiles de la branche documentaire, sans inventaire autonome de main. Pour chaque chemin : ref/blob, taille, type, rôle apparent, propriétaire présumé, statut, emplacement actuel, liens entrants/sortants, dépendances techniques, doublons et divergence. Distinguer preuves immuables, documents normatifs, contrats, index, compléments, études et documents de travail. Qualifier les limites de lecture ; aucun arbitrage de contenu à partir du seul nom. Le contrôle du worktree CI est reporté au moment de l'intégration éventuelle du chantier CI, conformément à l'arbitrage Morris du 02/12.
 
 Sortie : manifeste unique, inventaire réconciliable, anomalies de structure, proposition de sous-dossiers et mapping individuel ; pas de mutation du corpus. État au 02/12 : inventaire physique complet, structure détaillée approuvée en orientation, mapping par règles établi ; manifeste individuel et contrôles exhaustifs de liens/consommateurs à terminer avant déplacement. Pas de cycle Cursor dédié à l'inventaire exploratoire ; ChatGPT termine le travail D0 accessible et les contrôles techniques non réalisables à distance sont intégrés au preflight de la restructuration Cursor, avec STOP avant toute mutation si incomplets.
 
 ### Étape 2 — Réorganisation et restructuration physique
 
+**État courant v1.2 : CLOSE — RESTRUCTURATION PHYSIQUE ACCEPTÉE AVEC RÉSERVES DOCUMENTÉES.** Voir bilan et preuves §11.
+
 Sur candidat documentaire isolé, créer les sous-dossiers cohérents dans les familles validées, déplacer les fichiers dans leur bon dossier et normaliser les noms selon le mapping. Préserver les deux variantes d'un fichier divergent lorsque nécessaire, avec provenance, jusqu'à la phase sémantique ; aucune résolution de conflit par « ours/theirs » automatique. Ne pas écraser un contenu ou résoudre une contradiction de fond à ce stade. Réécrire uniquement les références nécessaires à la navigation et à la traçabilité des déplacements ; préserver les références historiques par SHA. Les différences de contenu doivent rester récupérables à leurs refs sources.
 
 Contrôler le bilan d'inventaire avant/après, conservation des fichiers/blobs/preuves, absence d'orphelins, collisions, liens et index, impacts des références externes. Produire le mapping source → cible et exceptions explicites. Gate structure : arborescence et hiérarchie sécurisées avant analyse de contenu. Aucun changement de code, CI ou environnement. La structure cible détaillée est validée en orientation ; les contrôles du manifeste et les actions Git effectives restent soumis au mandat adapté. Les 280 chemins HOLD ne bougent pas sans qualification d'impact. Aucun accès au worktree CI en cours n'est demandé pour ce lot : utiliser un espace de travail isolé vérifié.
 
 ### Étape 3 — Analyse sémantique de chaque document
+
+**État courant v1.2 : GO ANALYSE SÉMANTIQUE — à engager dans un nouveau chat.** ChatGPT pilote l'analyse D0 ; Cursor apporte l'accès au candidat local et les contrôles reproductibles si nécessaires. Le GO n'autorise ni fusion de contenus, ni suppression, ni modification du corpus, ni publication projet.
 
 Lire le contenu intégral de chaque document textuel pertinent et les sources associées, pas seulement les titres. Examiner sa responsabilité réelle, son statut/autorité, ses exigences, son actualité, les décisions qu'il porte, les compléments et divergences, les preuves et les consommateurs. Évaluer les actifs non textuels selon leur nature et provenance. Ne pas inventer la lecture des PNG, preuves locales ou documents absents.
 
@@ -249,7 +257,7 @@ La nouvelle CI doit prendre en compte les modifications documentaires pertinente
 - Roadmap et README reflètent le checkpoint réel, sans promotion ni clôture anticipée.
 - Revue indépendante favorable et gate Morris pour les actions qui le requièrent.
 
-ChatGPT porte l'étape 1 en D0, la conception documentaire, la qualification sémantique et la revue. Cursor exécute la restructuration, le preflight technique complémentaire, la mise à jour des références et les contrôles reproductibles sous contrat SFIA v2.6. Étapes 2–3 puis 4–5 peuvent être regroupées en deux cycles cohérents, sous réserve des gates réels et du routage applicable ; pas de cycle Cursor d'inventaire autonome. D0/D1 pour contributions documentaires proportionnées, D2 pour décisions/normes, D3 pour opérations techniques/suppressions/chemins protégés ; appliquer SEF §10. Chaque étape doit préserver les branches, les preuves et les environnements. La vérification du worktree CI local est reportée ; le chantier documentaire n'intervient pas dessus. Les éventuels conflits d'intégration CI seront examinés lors de l'intégration globale. Aucun merge automatique entre branches ni suppression, PR, push projet, changement de gouvernance ou CI distante sans GO adapté.
+ChatGPT porte l'étape 1 en D0, la conception documentaire, la qualification sémantique et la revue. Cursor exécute la restructuration, le preflight technique complémentaire, la mise à jour des références et les contrôles reproductibles sous contrat SFIA v2.6. Étape 2 terminée après delivery et régularisation des preuves ; étape 3 pilotée par ChatGPT, puis étapes 4–5 à organiser en lots cohérents selon les risques et les gates réels ; pas de cycle Cursor d'inventaire autonome. D0/D1 pour contributions documentaires proportionnées, D2 pour décisions/normes, D3 pour opérations techniques/suppressions/chemins protégés ; appliquer SEF §10. Chaque étape doit préserver les branches, les preuves et les environnements. La vérification du worktree CI local est reportée ; le chantier documentaire n'intervient pas dessus. Les éventuels conflits d'intégration CI seront examinés lors de l'intégration globale. Aucun merge automatique entre branches ni suppression, PR, push projet, changement de gouvernance ou CI distante sans GO adapté.
 
 Risques principaux : perte de variante, fusion normative implicite, liens cassés, altération des preuves, écrasement du travail local CI, multiplication de documents sans propriétaire, confusion historique/courant. Mitigations : inventaire par ref/blob, mapping et réconciliation explicites, vérification avant/après, préservation de l'original à ref immuable, contrôles et revue.
 
@@ -265,7 +273,7 @@ Risques principaux : perte de variante, fusion normative implicite, liens cassé
 
 Pas de lancement automatique de R6, C5, promotion STABLE ni ADOPTED. La mise au propre documentaire et la CI ne constituent pas une réception métier. Le rapport CI reçu le 02/12 est à examiner séparément : nouvelle CI construite localement, couverture partielle déclarée, remote NOT RUN ; ne pas anticiper son acceptation dans ce contrat.
 
-## 10. Portée de la validation du 02/12
+## 10. Portée de la validation initiale du 02/12 (historique v1.0–v1.1)
 
 Historique v1.0 : Morris valide la trajectoire, les principes d'harmonisation, l'arborescence de premier niveau avec exploitation/ et archives/, la séquence inventaire → restructuration physique → analyse de contenu → réconciliation → contrôle final, ainsi que la création et publication du document (ref immuable `a01d1c8cf47af43f00672c3204eb9c4a6ee2275c`).
 
@@ -273,3 +281,80 @@ Actualisation v1.1 : Morris valide le périmètre produit unique, la récupérat
 
 La structure et les règles de classement sont validées en orientation ; les destinations individuelles, les renommages sémantiques, le déplacement des paquets techniques, les suppressions, les modifications normatives et les opérations Git de restructuration ou d'intégration restent soumis aux contrôles et mandats adaptés. Aucun déplacement, import effectif, fusion de contenu, PR, merge ou promotion n'a été exécuté. Le prochain résultat attendu est le manifeste individuel et le contrôle des dépendances avant toute mutation ; puis la restructuration sous contrat SFIA v2.6, sans cycle autonome d'inventaire Cursor. Ce document porte l'orientation validée, non un nouveau verdict de qualification ou de maturité.
 
+## 11. Checkpoint courant — 02/12/2026, clôture structurelle et reprise sémantique (v1.2)
+
+Cette section prime sur les projections et états historiques v1.0/v1.1. Elle capitalise les travaux déjà exécutés, les décisions et le prochain résultat attendu ; elle ne constitue ni une nouvelle doctrine ni une promotion produit.
+
+### 11.1 Décisions et gates
+
+- Corpus produit unique ; 20 compléments récupérés par blob depuis la branche documentaire source figée à `d885b97e`, 25 variantes conservées par provenance. Pas de merge général de la branche documentaire, ni de réconciliation indépendante de main.
+- Étape 1 : manifeste individuel v1.1 de 522 actifs, contrôlé par ChatGPT et Cursor ; étape terminée. SHA-256 du JSON `a0dbaf2034feebcb3431779a63ca5b6edd590e5cf000ee33a4e142a3dacecd8f` ; empreinte canonique SHA-256 `daf600f716d17f0c61ca13ce9396c66ae342d94c391c93830d20660af48654f9`, FNV-1a `157d93cb`.
+- Étape 2 : GO initial, GO borné sur les URL de Roadmap/décisions et 50 déplacements différés, puis GO de régularisation des preuves sans mutation. Revue indépendante favorable : READY FOR MORRIS STRUCTURAL CLOSURE. Morris confirme le passage à l'étape suivante et demande la capitalisation Git et la reprise dans un nouveau chat le 02/12. CLOSE ÉTAPE 2 — RESTRUCTURATION PHYSIQUE ACCEPTÉE AVEC RÉSERVES DOCUMENTÉES ; GO ÉTAPE 3 — ANALYSE SÉMANTIQUE.
+- Le GO étape 3 est analytique : aucune fusion, suppression, historisation physique, réécriture normative, mutation produit ou publication projet n'est implicitement autorisée. Les étapes 4 et 5 restent à engager sous leurs gates.
+- Mandat v1.2 : actualiser sur Git le présent fichier uniquement, à son chemin distant existant sur la branche documentaire ; aucune intervention sur la branche produit, main, le worktree local ou CI ; aucun autre fichier, PR, merge ou déclenchement volontaire CI.
+
+### 11.2 Git Truth et preuves immuables
+
+| Référence | SHA / état |
+|---|---|
+| main | `997897fd7cf914771e7d08e8030dc7123fab7d25` |
+| Candidat produit | `sfia/next-ml5-integrated-delivery-20261123@d265611b19508401df2f53b9808bb6dc04ba4c82` |
+| Source documentaire du manifeste (figée, ne pas rebaseliner) | `docs/next-openai-studio-convergence-20261126@d885b97e17f40b3aef63f3e93af4c7aac608de43` |
+| Branche de travail locale | `docs/next-documentary-consolidation-20261202` (non publiée, sans commit projet) |
+| Worktree local rapporté | `/Users/morris/Projects/sfia-wt-next-docs-20261202`, HEAD d265611b, index vide, D270/M25/??291 |
+| Tree web/ | `d962f889d8c24a5df30264f94345d75241edc832`, 1 075 fichiers, porcelain web vide rapporté |
+| Snapshot final des 522 actifs | SHA-256 `21207efd156b1d63cf0847962f2ea32a61842634e33ecd68aea4e066e48f13b6`, identique avant/après régularisation selon Cursor |
+| Passe initiale | [Handoff 87f4dc9b](https://github.com/mcleland147/sfia-workspace/blob/87f4dc9be3dedfa52f23ab566b5300039c9f6584/sfia-review-handoff/latest-chatgpt-review.md), blob `fa6b86ca0fd6574fcbfcb01f2d834eb1fae95742` |
+| Finalisation / mapping final 522 | [Handoff 03aa1ca8](https://github.com/mcleland147/sfia-workspace/blob/03aa1ca85fdd8631233738edc87f0b34a428d948/sfia-review-handoff/latest-chatgpt-review.md), blob `8cd8c18faf6d26b5760860fa6efefc4d0aad7429` |
+| Régularisation / diffs cumulés | [Handoff 231310e4](https://github.com/mcleland147/sfia-workspace/blob/231310e461c1d8331dece5bb9a174cf5b3015b27/sfia-review-handoff/latest-chatgpt-review.md), blob `b3bc9dbd9dbc9bb355e48e5e09a6f783d6dfbc64` |
+
+Les trois publications mono-fichier ont été vérifiées par ChatGPT. Le handoff de régularisation est un descendant du handoff de finalisation et contient 108 diffs cumulés complets (encodage de contexte et blancs finaux décrit dans le pack). Les 522 entrées, les 414 déclarées identiques et les 108 réécrites concordent avec le mapping final. Cursor rapporte 522/522 empreintes et 108/108 reconstructions exactes. ChatGPT a contrôlé la structure des 108 diffs et reconstruit indépendamment 12/12 fichiers par Git et recalcul SHA-1 Git blob, dont 10/10 précédemment manquants, la Roadmap et le document de conception. Pas de prétention à une reconstruction indépendante de l'ensemble des 108 ou à une observation directe du worktree.
+
+### 11.3 Résultat structurel constaté
+
+| Population | Résultat |
+|---|---:|
+| Actifs hors web/ | 522 = 502 produit + 20 compléments |
+| KEEP du manifeste | 92 |
+| MOVE | 150/150 (133 produit + 17 imports directs à destination) |
+| HOLD déplacés | 137 (122 G2 + 15 UX parents) |
+| HOLD conservés | 143 |
+| Changements de chemin | 287 |
+| Variantes accessibles | 25/25 |
+| Blobs identiques / réécrits | 414 / 108 |
+| Collision de destination | 0 |
+| Liens cassés rapportés | 20 initialement, 1 résiduel, aucun nouveau |
+
+Répartition réelle : construction/ 245, validation-qualite/ 158, ux-ui/ 28, governance/ 22, conception-fonctionnelle/ 21, cki/ 18, architecture-technique/ 14, exploitation/ 8, cadrage/ 6, racine 2. archives/ vide et non créée artificiellement. Les projections du §3.2 ne sont plus l'état réel.
+
+Les neuf documents de gouvernance (Roadmap + huit décisions) ont reçu 70 corrections de destinations (49 + 21), toutes vérifiées par ChatGPT contre le mapping ; libellés, ancres, texte normatif, statuts et références historiques immuables conservés au périmètre contrôlé. Les comptes 34/35/42 lignes selon Git/diff -u/difflib décrivent les mêmes 70 URL. G2 VERIFY PASS rapporté avant/après et rejoué ; RAW INTEGRITY PASS, 20 PNG, Nora v2 129 nœuds, 77/77. Aucune nouvelle inspection visuelle des PNG revendiquée. Aucun changement de code, tests, CI ou environnement rapporté.
+
+### 11.4 Réserves acceptées et sorties
+
+| Réserve | Disposition |
+|---|---|
+| R1 — ascendance | Non bloquante ; clone shallow, filiation documentaire non concluante, correction factuelle effectuée dans le candidat et reprise dans la présente version ; pas de réparation Git |
+| R2 — UUID | Non bloquante ; `28376cd8-26ca-4d04-95ec-34395679e40f` dans le registre couverture ML5, cible Inventory A01-I11 à désigner, pas d'URL inventée |
+| R3 — complétude des preuves | SOLDÉE au périmètre de la revue indépendante ; 108 diffs présents, 108 reconstructions rapportées et 12 vérifiées indépendamment |
+| Publisher 141 | Non bloquant ; commits FF et relecture distante vérifiés, ne pas republier ni corriger le script sans mandat |
+| 143 actifs techniques | Exception structurelle acceptée : maintien des paquets, pas de réouverture de la restructuration pour perfection physique |
+
+Paquets maintenus : Ensemble 08 (46, tests e2e web), evidence (78, tests de qualification et scripts captures), qualification ML2 OpenAI (19, scripts oracles/corpus). Les chemins et consommateurs détaillés figurent dans le handoff 03aa1ca8. Critère d'exit : intervention technique justifiée, mandat distinct, déplacement et mise à jour des consommateurs dans un même lot avec contrôles d'intégrité et non-régression. Pas d'exigence de déplacement pour clôturer l'étape 2.
+
+### 11.5 Continuité entre Git distant et candidat local — point essentiel
+
+Le présent document v1.2 est capitalisé au chemin distant d'origine `construction/consolidation-harmonisation-referentiel-documentaire.md`. Il ne modifie PAS le candidat local restructuré, dont le même document se trouve à `construction/chantiers-actifs/consolidation-harmonisation-referentiel-documentaire.md`, blob final vérifié `cbc8983b97e3250deb568f1f5fa80334cfaccb6d` (v1.1 avec liens mécaniques et correction factuelle). Le snapshot et les 522 empreintes restent ceux du candidat local avant cette publication v1.2 ; le manifeste reste figé sur les deux SHA sources, y compris d885b97e, et ne doit pas être recalculé sur le nouveau HEAD documentaire. Le nouveau HEAD sert de checkpoint de pilotage uniquement, pas de nouvelle baseline produit.
+
+Lors d'un prochain mandat local adapté, reporter le delta de capitalisation v1.2 dans le document local déjà déplacé, en conservant ses liens adaptés et sa provenance ; vérifier le diff et les empreintes, actualiser la trace sans écraser le travail précédent ni recopier le document distant par-dessus la version locale. Pas de second document concurrent. L'étape 3 peut s'appuyer sur cette capitalisation distante sans imposer cette mutation préalablement.
+
+### 11.6 Étape 3 — contrat de reprise analytique
+
+ChatGPT pilote la qualification sémantique D0, Cursor fournit au besoin extraction/lecture locale et contrôles reproductibles. Ne pas relancer l'inventaire, la restructuration ou la CI. Le nouveau chat commence par le Next Pre-check Git : refs distantes, SEF, Roadmaps produit et documentaire, décisions pertinentes, nommage, vision et sources applicables, code et preuves Next pour chaque fonctionnement examiné. Le candidat réel est local ; les corps sources de 414 actifs sont récupérables par ref/blob, les 108 autres par source + diff cumulé du handoff 231310e4, et les 25 variantes par ref documentaire figée. Si les sources ne peuvent être lues intégralement, qualifier la couverture et recourir à Cursor sous template v2.6, sans inventer leur contenu. Les 100 actifs web/docs et les autres consommateurs techniques sont pris en compte lorsqu'ils portent de la connaissance ou une preuve ; aucune modification web/ n'est autorisée. Le contrôle CI local demeure différé.
+
+Résultat attendu : plan unique de consolidation exhaustif et argumenté. Pour chaque document textuel pertinent (regroupement motivé pour preuves homogènes), identifier chemin final, source(s) et statut/autorité, responsabilité réelle, contenu pérenne, historique, doublons/compléments/contradictions, exigences/IDs/preuves à conserver, propriétaire canonique cible et sections à enrichir, décision de traitement (CONSERVER / ACTUALISER / CONSOLIDER / RECLASSER / HISTORISER / RETIRER DOUBLON après reprise démontrée et GO / ARBITRAGE REQUIS), dépendances, risques et critères d'acceptation. Distinguer strictement vision, décisions, spécifications, as-built, code observé, comportement prouvé, réserves et candidats. Les documents binaires et techniques ne sont pas analysés comme du texte ; préserver leurs octets et leurs consommateurs. Aucun seuil artificiel de réduction. Un concept = un propriétaire canonique, sans monolithe ni perte de connaissance.
+
+Priorités proposées de lecture, à adapter aux sources : (1) gouvernance, vision, cadre et contrats transverses ; (2) capacités fonctionnelles, Nora/cognition, connaissance/documents, décision, Git et réalisation ; (3) architecture et UX correspondantes, allocation/FinOps/observabilité ; (4) construction/as-built et qualification, registre ML5 (trois versions), recettes et exploitation ; (5) analyse des historiques, preuves, index et variantes restant à qualifier. Traiter ces axes comme un seul plan intégré, pas comme une succession de micro-cycles.
+
+L'étape 3 ne modifie pas les documents et ne tranche pas les contradictions normatives. Toute contradiction entre code et contrat reste KNOWN GAP jusqu'à preuve/arbitrage. Présenter à Morris le plan consolidé, les ambiguïtés et les décisions strictement nécessaires avant étape 4. Étape 4 : actualiser, consolider, reclasser/historiser et retirer uniquement selon mandat ; étape 5 : vérifier intégrité, cohérence, navigation, preuves et readiness documentaire. Puis convergence produit/documentation/CI et gates Git séparés ; la qualification intégrée R6 n'est pas ouverte.
+
+Statuts produit inchangés : R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / LIVRAISON 1 NOT ACCEPTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
