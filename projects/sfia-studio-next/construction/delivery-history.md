@@ -1,3 +1,55 @@
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-CI-ACCEPTANCE
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: construction CI isolée. RECETTE non modifiée. DEV non relancé.
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `d265611b19508401df2f53b9808bb6dc04ba4c82`
+- **commit**: aucun commit produit.
+- **schema_revision**: inchangé, `031`.
+- **scope**: session Better Auth signée dans le test, parcours navigateur authentifié, publication documentaire substituée, continuité sans second envoi, oracle Nora `COMPLETE`, confirmation C4-R01. Pas de CI distante.
+- **preuves**: copie isolée, `npm ci` 508 paquets, TypeScript CI 0 erreur, scan secret pass, migrations 31, évolution 029 vers le schéma courant, Vitest 36/36, Playwright 2/2, build opérateur `DLs9abZnsJOcVhTkY-dAz` inchangé. Durée 64 s. Empreinte `7809d5d3209d3140c7dce59e6eb2bee43bdfb40f`, arbre `96775fbff819f3f0efc4b92f855373a4eb343be9`. CI GitHub non exécutée.
+- **reserves**: confinement réseau non revendiqué. C4-R04 OPEN. Livraison 1 NOT ACCEPTED. Lot 1 NOT ACCEPTED. Lot 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES. Lot 3 FINAL ACCEPTANCE PENDING. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-CI-FINALIZATION
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: construction CI isolée. RECETTE non modifiée. DEV non relancé.
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `d265611b19508401df2f53b9808bb6dc04ba4c82`
+- **commit**: aucun commit produit.
+- **schema_revision**: inchangé, `031`.
+- **scope**: blocages du gate, du runtime PostgreSQL et du scan ; tour Nora substitué par le conducteur ; contrôle commun C4-R01. Pas de session navigateur signée. Pas de CI distante.
+- **preuves**: copie isolée, `npm ci` 508 paquets, TypeScript CI 0 erreur, Vitest 33/33, Playwright 1/1, migrations 31, évolution 029 vers le schéma courant, build opérateur `DLs9abZnsJOcVhTkY-dAz` inchangé. Durée 62 s. Empreinte `8856078bd659cc754fac33937ded564bae5a470e`, arbre `3e6fd0fa8722a1ac2a75c196e01fa03c938df044`. CI GitHub non exécutée.
+- **reserves**: session Better Auth navigateur non établie. C4-R04 OPEN. Livraison 1 NOT ACCEPTED. Lot 1 NOT ACCEPTED. Lot 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES. Lot 3 FINAL ACCEPTANCE PENDING. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-CONTINUOUS-INTEGRATION-COMPLETION
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: construction CI isolée. RECETTE non modifiée. DEV non relancé.
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `d265611b19508401df2f53b9808bb6dc04ba4c82`
+- **commit**: aucun commit produit. Le dispositif reste local.
+- **schema_revision**: inchangé, `031`. Aucune migration nouvelle.
+- **scope**: finalisation du socle CI. Détection et gate testés, build isolé, identité PostgreSQL, non-émission, parcours de connaissance, document, cognition, Git scripté et réalisation scriptée.
+- **preuves**: copie isolée, `npm ci` 508 paquets, TypeScript CI 0 erreur, Vitest 31/31, build production, Playwright 1/1, migrations 31, évolution 029 vers le schéma courant, build opérateur `DLs9abZnsJOcVhTkY-dAz` inchangé. Durée murale de la qualification finale : 89 s. Empreinte synthétique `ae834d253da0c241d0d7fb73e313dee28c00d253`, arbre `ce257cd751a29397f48624d38fd4eb60e852cdbe`. CI GitHub non exécutée. Couverture fonctionnelle partielle : pas de tour Nora de bout en bout, pas de session navigateur authentifiée, C4-R01 ouvert.
+- **reserves**: C4-R01 OPEN. C4-R04 OPEN. Livraison 1 NOT ACCEPTED. Lot 1 NOT ACCEPTED. Lot 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES. Lot 3 FINAL ACCEPTANCE PENDING. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-CONTINUOUS-INTEGRATION
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: construction locale isolée. RECETTE non modifiée. DEV non relancé.
+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
+- **HEAD_base**: `d265611b19508401df2f53b9808bb6dc04ba4c82`
+- **commit**: aucun commit produit dans ce cycle. Le dispositif reste local jusqu'au GO de publication.
+- **schema_revision**: inchangé, `031`. Aucune migration nouvelle. Le dispositif applique les migrations existantes sur une base synthétique.
+- **scope**: socle d'intégration continue neuf, conçu depuis le produit actuel. Workflow Next remplacé. Contrôles de compilation, de données, de frontières et de parcours. Les tests historiques ne sont pas collectés et ne sont pas supprimés.
+- **preuves**: qualification locale. CI GitHub non exécutée.
+- **reserves**: C4-R01 OPEN. C4-R04 OPEN. Livraison 1 NOT ACCEPTED. Lot 1 NOT ACCEPTED. Lot 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES. Lot 3 FINAL ACCEPTANCE PENDING. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-02-ML5-L3-C4-FINAL-CORRECTION
 
 - **date_local**: 2026-12-02 (Europe/Paris)

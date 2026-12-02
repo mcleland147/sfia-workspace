@@ -5,6 +5,7 @@
 | Référence | Objet | Statut |
 |---|---|---|
 | [Référence globale R5](reference-delivery-r5.md) | Organisation, sources, macro-lots, gates et traçabilité | Candidate v0.4 |
+| [Intégration continue](../exploitation/procedures/integration-continue.md) | Gate Next, base synthétique et qualification locale | Dispositif construit, qualification produit non acquise |
 | [Contrat commun de spécification](contrat-specification-macro-lot.md) | Structure documentaire applicable par capacité, sans template Cursor parallèle | Candidate v0.2 |
 | [Qualification ML1](historique-livraisons/ml1-entree-et-continuite/qualification.md) | Résultat utilisateur, IN/OUT et interfaces | Candidate v0.1 |
 | [Spécification technique ML1](historique-livraisons/ml1-entree-et-continuite/specification-technique.md) | Mécanismes, contrats et paquet de stack recommandé (non adopté) | Candidate v0.3 |

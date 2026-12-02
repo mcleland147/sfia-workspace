@@ -1429,6 +1429,11 @@ export async function postUserMessageAndNora(
       observedSnapshotRef?: string | null;
       observedQualificationId?: string | null;
     } | null;
+    /**
+     * Test seam for the provider boundary. HTTP routes do not pass it.
+     * The cognitive conductor, persistence and governed effects stay in place.
+     */
+    generateReply?: import("./run-nora-cognitive-turn").NoraCognitiveTurnInput["generateReply"];
   },
 ): Promise<TurnResult> {
   const requestId = opts?.requestId ?? newRequestId();
@@ -1880,6 +1885,7 @@ export async function postUserMessageAndNora(
           pilotageSnippets: pilotageCtx.snippets,
           levelASignals: pilotageCtx.levelASignals,
           ckiDelivery: pilotageCtx.ckiDelivery,
+          generateReply: opts?.generateReply,
           toolScope: {
             pilotId,
             preparationId,
