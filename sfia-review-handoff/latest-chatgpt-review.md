@@ -1,167 +1,152 @@
-# Review Pack FULL — Studio Next CI finalization
+# SFIA Studio Next — CI acceptance review
 
-Date locale : 2026-12-02, Europe/Paris.
-Delivery : DELIV-2026-12-02-STUDIO-NEXT-CI-FINALIZATION.
-Cycle : 8, Delivery, Critical, EVOL, NO RELEASE.
-Version technique : 0.0.0-dev. STABLE : NOT AVAILABLE.
-Exécutant : Cursor. Conception et revue : ChatGPT. Autorité : Morris.
+Date: 2026-12-02 06:48 CET
+Delivery: DELIV-2026-12-02-STUDIO-NEXT-CI-ACCEPTANCE
+Cycle: 8 — Delivery. Profil Critical. EVOL. NO RELEASE.
+Exécutant: Cursor. Autorité: Morris.
 
-Verdict de ce cycle :
+## Verdict
 
-CONTINUOUS INTEGRATION NOT READY
-LOCAL CONTROLS PASS
-C4-R01 CORRECTED AT DETERMINISTIC SCOPE
-AUTHENTICATED BROWSER SESSION NOT ESTABLISHED
+CONTINUOUS INTEGRATION COMPLETE
+LOCAL VALIDATION PASS
+ESSENTIAL PRODUCT INTEGRITY CONTROLS VERIFIED
+READY FOR INDEPENDENT REVIEW
 REMOTE CI NOT RUN
 
-Le dispositif est une seule commande et un seul workflow. Les blocages de gate, de runtime et de scan sont corrigés. Le tour Nora passe par le conducteur réel avec une frontière substituée. Le corps d'une production détenue est contrôlé par une fonction commune. La session navigateur signée n'est pas établie. Le verdict nominal COMPLETE n'est pas revendiqué.
+R5 IN PROGRESS. ML5 OPEN. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+Livraison 1 NOT ACCEPTED. Lot 1 NOT ACCEPTED. Lot 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES. Lot 3 FINAL ACCEPTANCE PENDING.
+C4-R02 périmètre déterministe fermé. C4-R03 accepté visuellement. C4-R04 OPEN / NON BLOQUANT.
+RECETTE protégée à d265611b. PID 17887 sur 127.0.0.1:3200. PostgreSQL 5434. Base sfia_next_recette_ml4. Schéma 031.
 
-## Mandat
+## Réponses demandées
 
-Finaliser la CI Greenfield sans la reconcevoir, sans réhabiliter les tests historiques, sans commit produit, sans CI distante, sans toucher aux environnements opérateur ni au chantier documentaire.
+La CI est prête localement. La commande unique a terminé en 64 secondes.
+La session navigateur est établie. Better Auth accepte le cookie signé dans le test. Le parcours ouvre le portefeuille et le projet, retrouve la donnée après rechargement, puis reçoit 401 sans cookie.
+Le scénario de publication Git substituée est exercé, mandat compris, sans merge.
+Le scénario de continuité est exercé : un second dispatch est idempotent et le retour substitué mobilise la tentative.
+C4-R01 est démontré au périmètre de consultation. Le dépôt comparé vient de la projection courante. Un corps effacé ne revient pas sans nouvelle lecture.
+Le dispositif reste simple : une commande, un workflow, un Required Gate, trois familles.
+Aucun écart bloquant local. La CI distante n'a pas été lancée. Le confinement réseau complet n'est pas revendiqué.
+La qualité cognitive réelle, les fournisseurs réels, OAuth LIVE, la fidélité UX exhaustive et la qualification transactionnelle étendue relèvent de la qualification produit.
 
 ## Git Truth
 
-Worktree : /Users/morris/Projects/sfia-wt-next-ml5-20261123.
-Branche : sfia/next-ml5-integrated-delivery-20261123.
-HEAD produit : d265611b19508401df2f53b9808bb6dc04ba4c82. Inchangé. Index vide.
-origin/main : 997897fd7cf914771e7d08e8030dc7123fab7d25. merge-base identique.
-Branche documentaire : a01d1c8cf47af43f00672c3204eb9c4a6ee2275c. Non mergée.
-Handoff de départ : b73736782edef42306b62c21fa90ff5af85aba9d, blob bd19270f7aede2ea1ca1f0298b1b1f9d2b3ff0b5.
-Le worktree main local, distinct, est à 4b1a058. Il n'est pas la ref origin/main et n'a pas été modifié.
-Le dirty tree CI est celui du cycle précédent, complété ici. package-lock.json n'est pas modifié.
+Dépôt mcleland147/sfia-workspace. Worktree /Users/morris/Projects/sfia-wt-next-ml5-20261123.
+Branche sfia/next-ml5-integrated-delivery-20261123.
+HEAD d265611b19508401df2f53b9808bb6dc04ba4c82. Index vide. Aucun commit produit.
+origin/main 997897fd7cf914771e7d08e8030dc7123fab7d25. Merge-base identique.
+Branche documentaire a01d1c8cf47af43f00672c3204eb9c4a6ee2275c. Non mergée, non modifiée.
+Handoff de départ aea7767e333e4db356ffab91524f46e8fc13f0b6. Blob f60d966f5e88178f869d6a8d2660c3d65f33e35a.
+L'arbre local est dirty. Cet état est le candidat CI non publié. Aucun reset.
 
-## Sources réellement lues
+## Sources lues pour ce cycle
 
-- Guide de routage v1.4, blob 3315bbae, §4.3.0b. Le pré-contrôle exige les sources avant la construction.
-- Modèle v2.6, blob f4fdb488. Structure du pack, de la sécurité, du DevOps et du Fake/Real.
-- SEF v0.2, lu jusqu'aux principes SEF-01 à SEF-13. Apport : un propriétaire par responsabilité, preuve graduée, pas de moteur parallèle. Le SEF n'est pas une doctrine métier.
-- Roadmap, états courants du 15 au 22 novembre 2026. Apport : R5 et ML5 restent ouverts. Cette CI n'est pas une clôture de release.
-- Décision du 7 novembre 2026 sur Git et Cursor. Apport : D1 distinct du droit de dépôt, publication et merge distinctement autorisés, pas de second moteur D7.
-- Décision du 12 novembre 2026 sur la qualification sémantique. Apport : Nora qualifie, Studio exécute, une intelligence de modèle n'est pas une HumanDecision. Le profil TEST_BOUNDARY utilisé ici est le régime déjà prévu hors DEV.
-- ENV-01 blob 14b61f0d et versioning blob 8bc93e0f. NO RELEASE, environnements opérateur protégés.
-- Conception §§12–17 et conducteur cognitif §§5–6, déjà exploités : autorité du Pilote, un conducteur, pas de second envoi.
-- Convergence §9.2.5 et suivi §8.5 : C4-R01 ouvert à l'entrée de ce cycle, deux consommateurs.
-- Consolidation v1.0 blob 08cdd853 : ne pas écraser le travail CI local.
-- Handoff b7373678 lu comme état de départ. Les PNG n'ont pas été inventés.
+Les sources de processus, de gouvernance, d'architecture et de décision avaient été lues aux cycles précédents et n'ont pas été relues en entier. Pour les oracles de ce cycle : auth.ts, session.ts, provision-pilot.ts, la signature better-call, effect-service prepare/authorize/dispatch publication, le conducteur Nora, held-production-access.ts et CursorRealizationSurface.tsx. Le handoff aea7767e est la base. Aucun PNG n'a été interprété.
 
-## Architecture
+## Architecture maintenue
 
-Un workflow, jobs detect, technical, integrity, browser, required_gate.
-Nom externe : SFIA Studio Next Required Gate.
-Le gate fait désormais un checkout. Les scripts sont les mêmes en local et dans le workflow.
-documentary et none restent NOT APPLICABLE.
+Une commande : npm run ci:qualify.
+Un workflow : .github/workflows/sfia-studio-next-ci.yml.
+Un Required Gate : SFIA Studio Next Required Gate.
+Trois familles : technique, intégrité PostgreSQL, navigateur.
+Aucun nouveau moteur d'authentification, aucun bypass, aucun endpoint de secours, aucune migration.
 
-## Contrôles retenus
+## Travail 1 — session authentifiée
 
-| Contrôle | Utilité | Niveau |
-| --- | --- | --- |
-| TypeScript, lint, build | Le candidat compile et se construit | technique |
-| Scan du code produit, des scripts CI et du workflow | Un credential ou un marqueur de conflit bloque | technique |
-| Installation 001 au schéma courant et évolution 029 | Une migration cassée ou un contrat orphelin est vu | PostgreSQL |
-| Préparation, projet, isolation, révision, décision, cycle | Les invariants déjà couverts restent | service |
-| Tour Nora substitué | Le conducteur persiste une réponse sans OpenAI | service |
-| Réalisation scriptée, un seul envoi | Refus pré-effet et absence de double envoi | service et concurrence |
-| Lecture Git scriptée et refus de publication sans tentative | Frontière sans API réelle | service |
-| Corps de production | Projet, tentative, dépôt, chemin, commit, droit courant | fonction pure, les deux consommateurs |
-| /login et refus du login opérateur | La lane CI ne devient pas DEV | navigateur |
-| Détection et agrégation | Un Git illisible ou un job manquant échoue | unitaire |
+createSyntheticCiSession crée un utilisateur et une session par les primitives Better Auth, appelle ensurePilotForAuthUser, puis signe le cookie avec le secret synthétique du processus CI. auth.api.getSession doit accepter ce cookie avant que le test continue. Le produit n'est pas modifié. STUDIO_LANE reste CI. STUDIO_DEV_TEST_LOGIN n'est pas activé.
+Le parcours Playwright conserve GET /login 200 et POST /api/dev/login 403. Il crée un projet synthétique, ouvre le portefeuille, suit le lien du projet, retrouve le nom après rechargement, lit le portefeuille authentifié, efface le cookie et obtient 401.
+Preuve : Playwright 2/2 dans la qualification isolée. Le test unitaire de signature est passé avant et pendant cette qualification.
 
-Aucun test historique n'a été réhabilité. Le test unitaire existant de l'identité de production a été aligné sur la signature commune, sinon il décrivait encore l'ancien contrôle incomplet.
+## Travail 2 — publication Git
 
-## Corrections de blocage
+preparePublication reçoit le document et la révision AVAILABLE. authorizePublication exige le mandat et l'empreinte inspectée. dispatchPublication sans mandat est refusé. Après mandat, le statut est COMPLETED, un second dispatch est idempotent, aucun effect attempt GIT_MERGE n'est créé, et un autre Pilote est refusé. Le fournisseur est scripted. Aucun appel GitHub REAL.
 
-Le job required_gate checkout le dépôt avant aggregate-gate.mjs.
-CI_DATABASE_RUNTIME n'est plus écrasé à local par setup, Vitest ou Playwright.
-Le scan utilise git rev-parse --show-toplevel. Une racine illisible sort en code 2.
-Le motif POSIX exige 16 caractères après le préfixe, construit par fragments pour que le scanner ne se détecte pas. Le périmètre est le code produit, les scripts CI, les tests CI et le workflow. Les tests historiques contiennent des formes volontaires et ne sont pas dans ce périmètre.
-Le conteneur doit porter le label synthetic-postgres avant d'être remplacé.
-run-controls.sh relance le processus avec une liste de variables. Le serveur navigateur est lancé par env -i, avec un secret Better Auth synthétique et BETTER_AUTH_URL http://127.0.0.1:3310.
+## Travail 3 — continuité
 
-## Testabilité Nora
+Après l'unique envoi scripté, un nouveau dispatchCursorExecution est idempotent et le compteur d'envoi ne bouge pas. postUserMessageAndNora, avec le rattachement de la tentative, persiste un retour COMPLETE. Le substitut observe toolScope.attemptId égal à la tentative. Le compteur d'envoi reste inchangé.
 
-postUserMessageAndNora accepte generateReply. La route HTTP ne le transmet pas. Le conducteur, la persistance et les effets gouvernés restent en place. Le profil CI est TEST_BOUNDARY, déjà accepté lorsque la variable est explicite. La lane n'est pas DEV. Les fixtures DEV restent refusées. Le test observe un tour COMPLETE, un appel du substitut, provider non live, et le texte dans les messages persistés.
+## Travail 4 — oracle Nora
 
-## Session navigateur
+Le test du tour substitué attend result.status COMPLETE, result.noraMode provider-simulated, au moins un appel du substitut, et la réponse persistée. La route HTTP ne reçoit pas generateReply. Aucun mode LIVE.
 
-Le login opérateur reste refusé. Better Auth n'a pas de connexion par mot de passe. createUser et createSession existent sur l'adaptateur interne, mais un cookie portant le jeton brut est refusé par getSession. La signature passe par setSignedCookie dans un contexte de requête. Aucun endpoint de secours n'a été ajouté. La suite minimale, à arbitrer si Morris la veut dans un cycle suivant : signer ce cookie dans le test seulement, sur la base CI, avec le secret synthétique déjà fixé.
+## Travail 5 — C4-R01
 
-## C4-R01
+La réponse tardive compare l'identité demandée au dépôt de la projection courante. Une tentative absente ne sert pas de repli. Si la projection n'autorise plus le corps, l'état mémorisé est effacé. Le rétablissement du droit avec une lecture nulle ne réaffiche rien. Une nouvelle lecture autorisée réaffiche le corps. Les deux consommateurs appellent le même contrôle. C4-R04 n'est pas traité. Aucun endpoint nouveau.
 
-Fichier commun : web/src/components/figma/held-production-access.ts.
-Le suivi et le bilan appellent visibleProductionContent.
-La surface relit la tentative dans la liste courante, et une réponse tardive est publiée seulement si heldProductionVisible accepte encore l'identité.
-Oracle : held-production-access.test.ts. Le corps CORPS-CI disparaît si le projet, la tentative, le dépôt, le chemin, le commit ou le droit change.
-C4-R02 n'est pas rouvert. C4-R04 n'est pas traité. Aucune refonte UX.
+## Travail 6 — isolation
 
-## Qualification
+La copie isolée sélectionne l'arbre web suivi et les créations CI, hors node_modules, .next, .env et caches. Empreinte du run : commit 7809d5d3209d3140c7dce59e6eb2bee43bdfb40f, arbre 96775fbff819f3f0efc4b92f855373a4eb343be9. Cette empreinte précède la ligne d'historique écrite après la mesure.
+Le processus métier reçoit un HOME temporaire. Le cache Playwright est passé par son chemin. Les credentials opérateur sous le HOME réel ne sont donc pas le repli du processus. Ce n'est pas un confinement réseau. NON-EMISSION VERIFIED n'est pas déclaré. Aucun effet métier externe n'est autorisé.
+PostgreSQL CI : postgres:16-alpine, 127.0.0.1:5436, rôle ci, base sfia_studio_next_ci, label synthetic-postgres. Les ports 5433, 5434 et 5435 sont restés au processus Docker déjà présent. 3100 et 3310 ne sont pas en écoute à la fin. Le build opérateur DLs9abZnsJOcVhTkY-dAz est inchangé.
+Le workflow distant utilise les mêmes scripts. Il n'a pas été exécuté.
 
-npm ci : 508 paquets, 509 audités. npm audit fix non lancé.
+## Résultat de npm run ci:qualify
+
+npm ci : 508 paquets installés, 509 audités. 17 vulnérabilités signalées, non corrigées.
 TypeScript CI : 0 erreur.
+Lint du dispositif : pass. Les avertissements next lint préexistants hors dispositif n'ont pas fait échouer la commande.
 secret_scan=pass.
-Migrations : 31, trigger présent.
-Évolution : contrat historique détaché, nouveau contrat sans intervention rejeté.
-Vitest : 33 passés, 0 échec.
-Playwright : 1 passé.
-Build opérateur : DLs9abZnsJOcVhTkY-dAz.
-Durée : 62 s.
-Snapshot : synthetic_commit 8856078bd659cc754fac33937ded564bae5a470e, synthetic_tree 3e6fd0fa8722a1ac2a75c196e01fa03c938df044.
-RECETTE : 127.0.0.1:3200, PID 17887. PostgreSQL 5433, 5434, 5435 inchangés. 3310 non laissé en écoute.
-
-## Critères
-
-| Critère | Résultat |
-| --- | --- |
-| AC-01 Greenfield | PASS |
-| AC-02 Technique | PASS |
-| AC-03 Fonctionnel | PARTIAL |
-| AC-04 Données | PARTIAL |
-| AC-05 Parcours | PARTIAL |
-| AC-06 Autorité et confidentialité | PASS pour C4-R01 et les refus exercés |
-| AC-07 Non-émission | PARTIAL |
-| AC-08 Oracles | PASS |
-| AC-09 Gate | PASS |
-| AC-10 Parité | PASS pour les commandes, distante NOT RUN |
-| AC-11 Simplicité | PASS |
-| AC-12 Isolation | PASS |
-| AC-13 Revue | PASS pour ce pack |
+Migrations : 31, déclencheur présent. Évolution 029 vers le schéma courant : historique non rattaché conservé, insertion sans intervention rejetée.
+Vitest : 36/36.
+Build de production : pass, dans la copie.
+Playwright : 2/2.
+Durée murale : 64 secondes.
+LOCAL_CI_QUALIFICATION_COMPLETE.
+operator_build_preserved=DLs9abZnsJOcVhTkY-dAz.
 
 ## Findings
 
-| Finding | Verdict | Limite |
+| ID | Statut | Preuve |
 | --- | --- | --- |
-| CI-R01 | PARTIAL | Tour Nora persisté. Publication gouvernée et retour Travail non enchaînés. |
-| CI-R02 | SOLD | Checkout du gate. Détection fail-closed testée. Protections GitHub non lues. |
-| CI-R03 | SOLD | Copie isolée, build opérateur inchangé. |
-| CI-R04 | SOLD | Label, port, rôle, montages. Runtime 5436 et 5432 séparés. |
-| CI-R05 | PARTIAL | Processus filtré et secret synthétique. Pas de pare-feu. NON-EMISSION VERIFIED non déclaré. |
-| CI-R06 | PARTIAL | Installation, évolution, un envoi concurrent. Pas une suite transactionnelle large. |
-| CI-R07 | SOLD | Racine Git, motifs précis, pas d'écrasement du runtime. Scanner d'erreur bloquant. |
-| CI-R08 | SOLD | SEF, roadmap et deux décisions lues, pas seulement leurs titres. |
-| CI-R09 | SOLD | Ce pack. |
+| CI-R01 | SOLD au périmètre essentiel | Session, publication, continuité, oracle Nora exact. |
+| CI-R02 | SOLD | Checkout du gate et détection fail-closed, inchangés. Protections GitHub non lues. |
+| CI-R03 | SOLD | Copie isolée. Build opérateur inchangé. |
+| CI-R04 | SOLD | Identité PostgreSQL synthétique conservée. |
+| CI-R05 | PARTIAL | HOME temporaire et secret synthétique. Pas de pare-feu. NON-EMISSION VERIFIED non déclaré. |
+| CI-R06 | SOLD pour les invariants critiques | Installation, évolution, un envoi, reprise idempotente. Suite transactionnelle étendue transférée. |
+| CI-R07 | SOLD | Scanner inchangé, pass sur le candidat. |
+| CI-R08 | SOLD | Sources de gouvernance lues aux cycles précédents. Oracles de ce cycle relus. |
+| CI-R09 | SOLD par ce pack | Publication du handoff vérifiée dans la section finale si le SHA distant correspond. |
 
-C4-R01 : corrigé au périmètre déterministe. La révocation distante instantanée sans nouvelle observation des droits n'est pas prétendue.
+## Critères
 
-## Fake / Real
+| ID | Statut | Preuve |
+| --- | --- | --- |
+| AC-01 | PASS | Greenfield conservé. Pas de second framework. |
+| AC-02 | PASS | TypeScript, lint du dispositif, scan, build. |
+| AC-03 | PASS | Garanties essentielles représentées, sans couverture exhaustive. |
+| AC-04 | PASS | 31 migrations et évolution synthétique. |
+| AC-05 | PASS | Parcours authentifié, publication, continuité. |
+| AC-06 | PASS | Mandat, refus hors Pilote, corps effacé, 401 sans session. |
+| AC-07 | PASS | Base et session synthétiques. Limite de non-émission écrite. |
+| AC-08 | PASS | Statut COMPLETE exact. Pas de second oracle Nora. |
+| AC-09 | PASS | Détection et gate inchangés, tests locaux passés. |
+| AC-10 | PASS pour la cohérence des scripts | CI distante NOT RUN. |
+| AC-11 | PASS | npm run ci:qualify seule. |
+| AC-12 | PASS | RECETTE, DEV, restauration et branche documentaire inchangés. |
+| AC-13 | PASS | Ce pack, puis handoff vérifié. |
 
-Retenu : couverture déterministe des oracles exécutés, intégrité PostgreSQL de l'installation et de l'évolution, navigateur observé sur l'entrée et le refus de login, validation CI locale.
-Non retenu : Nora live, Cursor live, GitHub réel, session navigateur authentifiée, qualification utilisateur, prêt pour le réel, adopté.
-Gate Morris REAL : NON.
+## Transféré à la qualification produit
 
-## Publication
+Qualité cognitive réelle de Nora. Variabilité des fournisseurs. GitHub REAL. Cursor LIVE. OAuth LIVE. Fidélité UX exhaustive. Performance réelle. Scénarios métier exhaustifs. Qualification transactionnelle au-delà des invariants critiques. Révocation distante instantanée sans nouvelle observation. C4-R04.
 
-Message : docs(review-handoff): publish Studio Next CI finalization review.
-Aucun commit produit. Aucun push produit. Aucune PR. Aucune CI distante.
+## Limites
 
-## Diffs exacts
+Le snapshot testé ne contient pas la ligne d'historique ajoutée après la mesure. Le secret synthétique est rédigé dans ce pack. Aucun cookie de session n'y figure. La CI GitHub n'a pas tourné. DETERMINISTIC PROVEN n'est pas READY FOR REAL. Gate Morris REAL : NON.
 
-Les lignes de contexte vides sont écrites [blank-context].
+## Environnement final
 
-## Contenus intégraux
+HEAD produit d265611b. Index vide. Build DLs9abZnsJOcVhTkY-dAz. PID 17887 sur 3200. Docker sur 5433, 5434, 5435 et 5436. 3100 et 3310 non écoutés.
+
+## Fichiers
+
+Les diffs suivis sont le candidat accumulé depuis d265611b, pas seulement le delta de ce cycle. Les fichiers non suivis du dispositif sont recopiés en entier. Les lignes blanches d'un diff sont remplacées par [blank-context]. Le secret synthétique Better Auth et la clé Cursor synthétique sont rédigés.
+
+## Diffs des fichiers suivis
 
 ```diff
 diff --git a/.github/workflows/sfia-studio-next-ci.yml b/.github/workflows/sfia-studio-next-ci.yml
-index 3edc4650..4b2d4d09 100644
+index 3edc4650..f015e88f 100644
 --- a/.github/workflows/sfia-studio-next-ci.yml
 +++ b/.github/workflows/sfia-studio-next-ci.yml
 @@ -1,30 +1,7 @@
@@ -379,7 +364,7 @@ index 3edc4650..4b2d4d09 100644
 +      SFIA_WEB_SEARCH_LIVE: "0"
 +      SFIA_BOOT_DEFER_NORA: "0"
 +      SFIA_ADMIN_USAGE_COLLECTOR: "0"
-+      CURSOR_API_KEY: synthetic-ci-not-a-credential
++      CURSOR_API_KEY: [synthetic-cursor-key]
      steps:
 -      - name: Checkout
 -        uses: actions/checkout@v4
@@ -441,8 +426,8 @@ index 3edc4650..4b2d4d09 100644
 +      SFIA_ADMIN_USAGE_COLLECTOR: "0"
 +      SFIA_WEB_SEARCH_ENABLED: "0"
 +      SFIA_WEB_SEARCH_LIVE: "0"
-+      CURSOR_API_KEY: synthetic-ci-not-a-credential
-+      BETTER_AUTH_SECRET: synthetic-ci-better-auth-secret
++      CURSOR_API_KEY: [synthetic-cursor-key]
++      BETTER_AUTH_SECRET: [synthetic-better-auth-secret]
 +      BETTER_AUTH_URL: http://127.0.0.1:3310
 +    steps:
 +      - uses: actions/checkout@v4
@@ -717,10 +702,23 @@ index 3edc4650..4b2d4d09 100644
 +          CI_BROWSER: ${{ needs.browser.result }}
 +        run: node projects/sfia-studio-next/web/scripts/ci/aggregate-gate.mjs
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index d0341f85..c7b34614 100644
+index d0341f85..a0127d33 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,3 +1,42 @@
+@@ -1,3 +1,55 @@
++## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-CI-ACCEPTANCE
++
++- **date_local**: 2026-12-02 (Europe/Paris)
++- **lane**: construction CI isolée. RECETTE non modifiée. DEV non relancé.
++- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
++- **HEAD_base**: `d265611b19508401df2f53b9808bb6dc04ba4c82`
++- **commit**: aucun commit produit.
++- **schema_revision**: inchangé, `031`.
++- **scope**: session Better Auth signée dans le test, parcours navigateur authentifié, publication documentaire substituée, continuité sans second envoi, oracle Nora `COMPLETE`, confirmation C4-R01. Pas de CI distante.
++- **preuves**: copie isolée, `npm ci` 508 paquets, TypeScript CI 0 erreur, scan secret pass, migrations 31, évolution 029 vers le schéma courant, Vitest 36/36, Playwright 2/2, build opérateur `DLs9abZnsJOcVhTkY-dAz` inchangé. Durée 64 s. Empreinte `7809d5d3209d3140c7dce59e6eb2bee43bdfb40f`, arbre `96775fbff819f3f0efc4b92f855373a4eb343be9`. CI GitHub non exécutée.
++- **reserves**: confinement réseau non revendiqué. C4-R04 OPEN. Livraison 1 NOT ACCEPTED. Lot 1 NOT ACCEPTED. Lot 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES. Lot 3 FINAL ACCEPTANCE PENDING. NO RELEASE. NOT ADOPTED.
++- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
++
 +## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-CI-FINALIZATION
 +
 +- **date_local**: 2026-12-02 (Europe/Paris)
@@ -764,7 +762,7 @@ index d0341f85..c7b34614 100644
 [blank-context]
  - **date_local**: 2026-12-02 (Europe/Paris)
 diff --git a/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md b/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md
-index 43ce6dd5..5052d46c 100644
+index 43ce6dd5..f2d52b23 100644
 --- a/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md
 +++ b/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md
 @@ -1,7 +1,7 @@
@@ -772,7 +770,7 @@ index 43ce6dd5..5052d46c 100644
  ## Consultation et registre — correction C4, 2 décembre 2026
 [blank-context]
 -Une production lue appartient à une tentative, un dépôt, un chemin et un commit. Le corps n'est affiché que si cette identité est encore la consultation active et si le fichier reste autorisé. Changer de bilan, de tentative ou de projet invalide la lecture en cours. Une réponse réseau tardive est ignorée. Le même lecteur sert le suivi d'exécution et le bilan.
-+Une production lue appartient au projet, à la tentative, au dépôt, au chemin et au commit. `held-production-access.ts` est le seul contrôle du corps mémorisé. Le suivi d'exécution et le bilan l'appellent tous les deux, sur la projection courante de la tentative, pas sur une sélection devenue obsolète. Une réponse réseau tardive est affichée seulement si cette projection autorise encore la même identité. Sinon le corps est effacé. Changer de bilan, de tentative ou de projet invalide la lecture en cours.
++Une production lue appartient au projet, à la tentative, au dépôt, au chemin et au commit. `held-production-access.ts` est le seul contrôle du corps mémorisé. Le suivi d'exécution et le bilan l'appellent tous les deux, sur la projection courante de la tentative, pas sur une sélection devenue obsolète. Le dépôt comparé est celui de cette projection, pas seulement celui capturé au moment de la demande. Une tentative absente de la liste courante ne fournit pas de repli. Une réponse réseau tardive est affichée seulement si cette projection autorise encore la même identité. Sinon le corps est effacé. Le rétablissement du droit ne réaffiche pas ce corps sans une nouvelle lecture autorisée. Changer de bilan, de tentative ou de projet invalide la lecture en cours.
 [blank-context]
  Une réponse antérieure réellement présente dans la fenêtre du conducteur transmet son rattachement direct et les dépendances déjà enregistrées dans `mobilizedAttemptIds`. Le nouveau tour les conserve. Une réponse déjà masquée, dont le texte protégé n'est plus transmis, ne les réintroduit pas. Un tour ancien sans ce champ ne reçoit pas de filiation inventée. Une autre préparation du même projet, qui n'a pas reçu la source, reste visible. Le stockage n'est pas effacé.
 [blank-context]
@@ -789,14 +787,14 @@ index 77e687fb..0051f204 100644
      "qualify:build": "bash scripts/qualify-dev.sh build",
      "qualify:start": "bash scripts/qualify-dev.sh start",
 diff --git a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
-index bec1c5e0..55ad8ddd 100644
+index bec1c5e0..dda7c1a4 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
 +++ b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
 @@ -40,6 +40,7 @@ import {
    type HeldProductionReading,
  } from "./RealizationBilan";
  import type { D8Rubric } from "@/domains/proofs/cursor-qualify";
-+import { heldProductionVisible } from "./held-production-access";
++import { heldProductionVisible, visibleProductionContent } from "./held-production-access";
 [blank-context]
  function displayedSnapshot(limits: string[] | undefined): string | null {
    const found = (limits ?? []).find((item) => item.startsWith("STUDIO_SNAPSHOT:"));
@@ -809,7 +807,7 @@ index bec1c5e0..55ad8ddd 100644
    const [contractOpen, setContractOpen] = useState<Record<string, boolean>>({});
    const [interventionOpen, setInterventionOpen] = useState<Record<string, boolean>>({});
    const [resultsOpen, setResultsOpen] = useState<Record<string, boolean>>({});
-@@ -586,7 +589,30 @@ export function CursorRealizationSurface(props: {
+@@ -586,7 +589,34 @@ export function CursorRealizationSurface(props: {
          const fileResponse = await fetch(`/api/projects/${props.projectId}/git/file?${query.toString()}`);
          const fileBody = await fileResponse.json().catch(() => ({})) as { content?: string };
          if (productionReadToken.current !== token) return;
@@ -818,6 +816,10 @@ index bec1c5e0..55ad8ddd 100644
 +          const authority = productionAuthorityRef.current;
 +          const current = authority.attempts.find((attempt) => attempt.attemptId === attemptId) ?? null;
 +          const piece = current ? heldPiecesForAttempt(current, null).productions : null;
++          const currentRepository =
++            current?.live.tripleRestitution?.productions.repository ??
++            current?.live.tripleRestitution?.handoff.repository ??
++            null;
 +          const reading = {
 +            projectId: authority.projectId,
 +            attemptId,
@@ -828,7 +830,7 @@ index bec1c5e0..55ad8ddd 100644
 +          if (
 +            productionReadToken.current !== token ||
 +            !heldProductionVisible(
-+              { projectId: authority.projectId, attemptId, repository },
++              { projectId: authority.projectId, attemptId, repository: currentRepository },
 +              piece,
 +              reading,
 +            )
@@ -841,7 +843,32 @@ index bec1c5e0..55ad8ddd 100644
          else if (fileResponse.status === 403 || fileResponse.status === 404) {
            publish("refused", `Lecture refusée pour ${item.path} @ ${item.commitSha}.`);
          } else publish("error", `Lecture indisponible pour ${item.path} @ ${item.commitSha}.`);
-@@ -1356,13 +1382,14 @@ export function CursorRealizationSurface(props: {
+@@ -601,6 +631,24 @@ export function CursorRealizationSurface(props: {
+     setProductionReading(null);
+   }, [props.projectId, selectedAttempt?.attemptId, followedAttemptId]);
+[blank-context]
++  useEffect(() => {
++    if (!productionReading) return;
++    const attempt = attempts.find((item) => item.attemptId === productionReading.attemptId) ?? null;
++    const repository =
++      attempt?.live.tripleRestitution?.productions.repository ??
++      attempt?.live.tripleRestitution?.handoff.repository ??
++      null;
++    const piece = attempt ? heldPiecesForAttempt(attempt, null).productions : null;
++    const visible = attempt
++      ? visibleProductionContent(
++          { projectId: props.projectId, attemptId: attempt.attemptId, repository },
++          piece,
++          productionReading,
++        )
++      : null;
++    if (!visible) setProductionReading(null);
++  }, [attempts, productionReading, props.projectId]);
++
+   /** Consultation only. The server supervisor owns observation. */
+   useEffect(() => {
+     const open = attempts.some(
+@@ -1356,13 +1404,14 @@ export function CursorRealizationSurface(props: {
            }}
            busy={busy}
            panel={followPanel}
@@ -863,7 +890,7 @@ index bec1c5e0..55ad8ddd 100644
            onPanel={setFollowPanel}
            onReadProduction={(item: FollowupProduction) => {
              readHeldProduction(followedAttempt.attemptId, repository, item);
-@@ -2357,7 +2384,17 @@ export function CursorRealizationSurface(props: {
+@@ -2357,7 +2406,17 @@ export function CursorRealizationSurface(props: {
                  }}
                  history={bilan.history}
                  heldHandoff={bilan.heldHandoff}
@@ -1121,70 +1148,7 @@ index 9c4e38b6..a9810584 100644
  });
 ```
 
-## Contenus intégraux
-
-
-### projects/sfia-studio-next/web/src/components/figma/held-production-access.ts
-
-```
-/**
- * One gate for a memorized Git production body.
- * Both the execution follow-up and the results bilan call it.
- * A late response is shown only when the latest projection still matches.
- */
-
-export type HeldProductionScope = {
-  projectId: string;
-  attemptId: string;
-  repository: string | null;
-};
-
-export type HeldProductionFileRef = {
-  path: string;
-  commitSha: string | null;
-  currentAccess?: string | null;
-};
-
-export type HeldProductionReadingIdentity = {
-  projectId: string;
-  attemptId: string;
-  repository: string | null;
-  path: string;
-  commitSha: string;
-  content?: string;
-};
-
-export function heldProductionVisible(
-  scope: HeldProductionScope,
-  piece: { consultable: boolean; files?: HeldProductionFileRef[] } | null,
-  reading: HeldProductionReadingIdentity | null,
-): boolean {
-  if (!piece?.consultable || !reading) return false;
-  if (!scope.projectId || !scope.attemptId || !reading.commitSha || !reading.path) return false;
-  if (reading.projectId !== scope.projectId) return false;
-  if (reading.attemptId !== scope.attemptId) return false;
-  if ((reading.repository ?? "") !== (scope.repository ?? "")) return false;
-  return (piece.files ?? []).some(
-    (file) =>
-      file.path === reading.path &&
-      file.commitSha === reading.commitSha &&
-      file.currentAccess === "authorized",
-  );
-}
-
-export function visibleProductionContent(
-  scope: HeldProductionScope,
-  piece: { consultable: boolean; files?: HeldProductionFileRef[] } | null,
-  reading: HeldProductionReadingIdentity | null,
-): string | null {
-  if (!heldProductionVisible(scope, piece, reading)) return null;
-  const content = reading?.content ?? "";
-  return content.length > 0 ? content : null;
-}
-```
-
-
-### projects/sfia-studio-next/construction/continuous-integration.md
+## Fichier projects/sfia-studio-next/construction/continuous-integration.md
 
 ```
 # Intégration continue — Studio Next
@@ -1256,582 +1220,80 @@ Une commande : `npm run ci:qualify`. Elle copie le candidat, retire l'environnem
 
 Le conteneur n'est remplacé que s'il porte le label `sfia.studio-next.ci=synthetic-postgres`, l'image, le port, le rôle et aucun montage opérateur. Le processus local redémarre avec une liste de variables autorisées. Le serveur navigateur reçoit un secret Better Auth synthétique et l'URL `http://127.0.0.1:3310`.
 
-Le profil cognitif CI est `TEST_BOUNDARY`, le régime déjà accepté hors DEV. Il n'ouvre ni fixture DEV ni appel OpenAI. `postUserMessageAndNora` accepte un substitut de frontière, non exposé par la route HTTP. Le conducteur et la persistance restent ceux du produit. Le login opérateur reste refusé. Une session Better Auth signée n'a pas été établie : le jeton brut est refusé, et aucun endpoint de secours n'a été ajouté.
+Le profil cognitif CI est `TEST_BOUNDARY`, le régime déjà accepté hors DEV. Il n'ouvre ni fixture DEV ni appel OpenAI. `postUserMessageAndNora` accepte un substitut de frontière, non exposé par la route HTTP. Le conducteur et la persistance restent ceux du produit. Le tour nominal attendu est `COMPLETE`, en mode `provider-simulated`, sans contact OpenAI. Le login opérateur reste refusé. Une session Better Auth est signée dans le test seulement, avec le secret synthétique, sur la base CI. Le produit ne gagne ni endpoint de secours ni bypass. Le parcours ouvre le portefeuille, un projet synthétique, retrouve la donnée après rechargement, puis obtient 401 lorsque le cookie a disparu.
 
-C4-R01 : `held-production-access.ts` est le contrôle commun du suivi et du bilan. Le corps n'apparaît que si le projet, la tentative, le dépôt, le chemin, le commit et le droit courant concordent sur la projection la plus récente. Une réponse tardive qui ne concorde plus est effacée.
+Une publication documentaire nominale passe par les propriétaires existants : révision exacte, mandat du Pilote, effet Git substitué, résultat rattaché. Le dispatch sans mandat est refusé. Aucun merge n'est créé. Après une réalisation scriptée, une reprise ne provoque pas un second envoi. Le retour substitué mobilise la tentative et reste persisté.
+
+C4-R01 : `held-production-access.ts` est le contrôle commun du suivi et du bilan. Le corps n'apparaît que si le projet, la tentative, le dépôt, le chemin, le commit et le droit courant concordent. Le dépôt comparé est celui de la projection courante, pas seulement celui capturé par la requête. Une tentative absente ne fournit pas de repli. Une réponse tardive qui ne concorde plus est effacée. Le rétablissement du droit ne réaffiche pas un corps déjà effacé sans nouvelle lecture.
 
 ## Limites
 
-La publication Git gouvernée au-delà du refus sans tentative, et le retour dans Travail après une réalisation, ne forment pas une seconde campagne. La session navigateur authentifiée reste à construire par signature du cookie Better Auth dans le test, sur la base CI seulement. Les fournisseurs réels restent hors preuve. Les tests historiques ne sont ni réparés ni supprimés. Les protections de branche GitHub n'ont pas été lues ni modifiées. La CI distante n'a pas été lancée.
+Le HOME du processus métier est un répertoire temporaire. Le cache navigateur est indiqué par son chemin, sans reprendre le HOME opérateur. Ce confinement n'est pas un isolement réseau : NON-EMISSION VERIFIED n'est pas revendiqué. Aucun effet métier externe n'est autorisé. Les fournisseurs réels, OAuth LIVE, Nora LIVE, Cursor LIVE et GitHub REAL restent hors preuve. Les tests historiques ne sont ni réparés ni supprimés. Les protections de branche GitHub n'ont pas été lues ni modifiées. La CI distante n'a pas été lancée.
 
 ## Anomalies
 
-Une réserve produit n'est pas soldée par ce dispositif. C4-R01, C4-R04, les lots et la livraison 1 conservent leur statut. Aucun défaut fonctionnel nouveau n'a été masqué : les contrôles qui échouaient ont été corrigés dans le dispositif, pas dans les assertions métier.
+Qualification locale du 2026-12-02 : `npm ci` 508 paquets, TypeScript CI 0 erreur, scan secret pass, migrations 31, évolution synthétique pass, Vitest 36/36, Playwright 2/2, build opérateur `DLs9abZnsJOcVhTkY-dAz` inchangé, 64 s. Empreinte testée `7809d5d3209d3140c7dce59e6eb2bee43bdfb40f`, arbre `96775fbff819f3f0efc4b92f855373a4eb343be9`. Cette empreinte précède la ligne d'historique qui la rapporte.
+
+C4-R01 est démontré au périmètre de consultation déterministe et intégré de ce dispositif. Cela ne garantit pas une révocation distante instantanée. C4-R04, les lots et la livraison 1 conservent leur statut. Aucun défaut fonctionnel nouveau n'a été masqué.
 
 ## Maintenance
 
 Un nouveau contrôle permanent se place dans `web/tests/continuous-integration/` et se nomme par sa responsabilité. Une nouvelle migration est prise en compte par le tri des fichiers `NNN_*.sql`, sans figer le numéro 031 dans le workflow. Le gate doit être mis à jour si une famille obligatoire est ajoutée.
 ```
 
-
-### .github/workflows/sfia-studio-next-ci.yml
-
-```
-# Studio Next continuous integration.
-# Stable external check name: SFIA Studio Next Required Gate
-# This workflow validates the current product. It does not validate the legacy Studio or Interv360.
-# It does not call OpenAI, Cursor, GitHub business APIs, web search, or an admin collector.
-
-name: SFIA Studio Next CI
-
-on:
-  pull_request:
-    branches:
-      - main
-  push:
-    branches:
-      - main
-    paths:
-      - "projects/sfia-studio-next/**"
-      - ".github/workflows/sfia-studio-next-ci.yml"
-
-permissions:
-  contents: read
-
-concurrency:
-  group: sfia-studio-next-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
-jobs:
-  detect:
-    name: Detect SFIA Studio Next changes
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      scope: ${{ steps.detect.outputs.scope }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Classify the change
-        id: detect
-        shell: bash
-        env:
-          CI_EVENT: ${{ github.event_name }}
-          CI_BASE: ${{ github.event.pull_request.base.sha }}
-          CI_BEFORE: ${{ github.event.before }}
-          CI_TREE_SHA: ${{ github.sha }}
-          CI_REPOSITORY: ${{ github.workspace }}
-        run: node projects/sfia-studio-next/web/scripts/ci/classify-scope.mjs
-
-  technical:
-    name: Technical integrity
-    needs: detect
-    if: needs.detect.outputs.scope == 'product'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: projects/sfia-studio-next/web
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: projects/sfia-studio-next/web/package-lock.json
-      - run: npm ci
-      - name: TypeScript of the product and the active controls
-        run: npx tsc -p tsconfig.continuous-integration.json --pretty false --incremental false
-      - name: Lint the product
-        run: npx next lint
-      - name: Lint the continuous-integration controls
-        run: npx eslint tests/continuous-integration scripts/ci src/lib/ci-database-gate.ts src/db/client.ts --max-warnings 0
-      - name: Refuse tracked secrets and conflict markers
-        run: node scripts/ci/secret-scan.mjs
-
-  integrity:
-    name: Functional and data integrity
-    needs: detect
-    if: needs.detect.outputs.scope == 'product'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: projects/sfia-studio-next/web
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: ci
-          POSTGRES_PASSWORD: ci
-          POSTGRES_DB: sfia_studio_next_ci
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U ci -d sfia_studio_next_ci"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 20
-    env:
-      SFIA_CI_DATABASE_ISOLATION: synthetic
-      CI_DATABASE_RUNTIME: github-actions
-      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/sfia_studio_next_ci
-      STUDIO_LANE: CI
-      SFIA_COG_PROFILE_TYPE: TEST_BOUNDARY
-      SFIA_CURSOR_EFFECT_MODE: SCRIPTED
-      STUDIO_GITHUB_PROVIDER: scripted
-      SFIA_WEB_SEARCH_ENABLED: "0"
-      SFIA_WEB_SEARCH_LIVE: "0"
-      SFIA_BOOT_DEFER_NORA: "0"
-      SFIA_ADMIN_USAGE_COLLECTOR: "0"
-      CURSOR_API_KEY: synthetic-ci-not-a-credential
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: projects/sfia-studio-next/web/package-lock.json
-      - run: npm ci
-      - name: Fresh install and representative evolution
-        env:
-          OPENAI_API_KEY: ""
-          GITHUB_TOKEN: ""
-          GH_TOKEN: ""
-        run: npx tsx scripts/ci/apply-schema.ts --prove-evolution
-      - name: Deterministic product controls
-        env:
-          OPENAI_API_KEY: ""
-          GITHUB_TOKEN: ""
-          GH_TOKEN: ""
-        run: npx vitest run --config vitest.continuous-integration.config.ts
-
-  browser:
-    name: Browser journey
-    needs: detect
-    if: needs.detect.outputs.scope == 'product'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: projects/sfia-studio-next/web
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: ci
-          POSTGRES_PASSWORD: ci
-          POSTGRES_DB: sfia_studio_next_ci
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U ci -d sfia_studio_next_ci"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 20
-    env:
-      SFIA_CI_DATABASE_ISOLATION: synthetic
-      CI_DATABASE_RUNTIME: github-actions
-      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/sfia_studio_next_ci
-      STUDIO_LANE: CI
-      SFIA_COG_PROFILE_TYPE: TEST_BOUNDARY
-      SFIA_CURSOR_EFFECT_MODE: SCRIPTED
-      STUDIO_GITHUB_PROVIDER: scripted
-      SFIA_BOOT_DEFER_NORA: "0"
-      SFIA_ADMIN_USAGE_COLLECTOR: "0"
-      SFIA_WEB_SEARCH_ENABLED: "0"
-      SFIA_WEB_SEARCH_LIVE: "0"
-      CURSOR_API_KEY: synthetic-ci-not-a-credential
-      BETTER_AUTH_SECRET: synthetic-ci-better-auth-secret
-      BETTER_AUTH_URL: http://127.0.0.1:3310
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: projects/sfia-studio-next/web/package-lock.json
-      - run: npm ci
-      - name: Apply schema
-        env:
-          OPENAI_API_KEY: ""
-          GITHUB_TOKEN: ""
-          GH_TOKEN: ""
-        run: npx tsx scripts/ci/apply-schema.ts
-      - name: Production build
-        env:
-          OPENAI_API_KEY: ""
-          GITHUB_TOKEN: ""
-          GH_TOKEN: ""
-        run: npx next build
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-      - name: Entry and refused operator login
-        env:
-          OPENAI_API_KEY: ""
-          GITHUB_TOKEN: ""
-          GH_TOKEN: ""
-        run: npx playwright test --config playwright.continuous-integration.config.ts
-
-  required_gate:
-    name: SFIA Studio Next Required Gate
-    needs: [detect, technical, integrity, browser]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Aggregate
-        env:
-          CI_SCOPE: ${{ needs.detect.outputs.scope }}
-          CI_DETECT: ${{ needs.detect.result }}
-          CI_TECHNICAL: ${{ needs.technical.result }}
-          CI_INTEGRITY: ${{ needs.integrity.result }}
-          CI_BROWSER: ${{ needs.browser.result }}
-        run: node projects/sfia-studio-next/web/scripts/ci/aggregate-gate.mjs
-```
-
-
-### projects/sfia-studio-next/web/scripts/ci/qualify-local.sh
+## Fichier projects/sfia-studio-next/web/playwright.continuous-integration.config.ts
 
 ```
-#!/bin/bash
-# Qualify the uncommitted candidate in a clean directory. Never moves the operator .next.
-set -euo pipefail
-web="$(cd "$(dirname "$0")/../.." && pwd -P)"
-repo="$(cd "$web/../../.." && pwd -P)"
-operator_build="$(cat "$web/.next/BUILD_ID" 2>/dev/null || echo MISSING)"
-workspace="$(mktemp -d /tmp/sfia-studio-next-ci.XXXXXX)"
-cleanup() {
-  rm -rf "$workspace"
-}
-trap cleanup EXIT
+import { defineConfig } from "@playwright/test";
 
-bash "$web/scripts/ci/postgres-resource.sh"
-mkdir -p "$workspace/projects/sfia-studio-next" "$workspace/.github/workflows"
-rsync -a \
-  --exclude node_modules \
-  --exclude .next \
-  --exclude .next-e2e \
-  --exclude .env \
-  --exclude .env.local \
-  --exclude '.env.*' \
-  --exclude .tmp-sfia-review \
-  --exclude test-results \
-  --exclude playwright-report \
-  "$web/" "$workspace/projects/sfia-studio-next/web/"
-cp "$repo/.github/workflows/sfia-studio-next-ci.yml" "$workspace/.github/workflows/sfia-studio-next-ci.yml"
-git -C "$workspace" init -b main >/dev/null
-git -C "$workspace" add projects .github
-GIT_AUTHOR_NAME=ci GIT_AUTHOR_EMAIL=ci@example.invalid \
-  GIT_COMMITTER_NAME=ci GIT_COMMITTER_EMAIL=ci@example.invalid \
-  git -C "$workspace" commit -m "synthetic snapshot" >/dev/null
-{
-  printf 'synthetic_commit=%s\n' "$(git -C "$workspace" rev-parse HEAD)"
-  printf 'synthetic_tree=%s\n' "$(git -C "$workspace" rev-parse 'HEAD^{tree}')"
-} > "$repo/.tmp-sfia-review/continuous-integration/snapshot.txt"
+const port = 3310;
+const runtime = process.env.CI_DATABASE_RUNTIME === "github-actions" ? "github-actions" : "local";
+const databaseUrl = process.env.DATABASE_URL ?? "";
 
-unset NODE_ENV
-export DATABASE_URL="postgresql://ci:ci@127.0.0.1:5436/sfia_studio_next_ci"
-export CI_DATABASE_RUNTIME=local
-export CI_REPORT_DIR="$repo/.tmp-sfia-review/continuous-integration"
-cd "$workspace/projects/sfia-studio-next/web"
-npm ci
-bash scripts/ci/run-controls.sh
-
-after="$(cat "$web/.next/BUILD_ID" 2>/dev/null || echo MISSING)"
-if [[ "$after" != "$operator_build" ]]; then
-  echo "operator build changed during CI qualification" >&2
-  exit 1
-fi
-echo "operator_build_preserved=$after"
-echo "LOCAL_CI_QUALIFICATION_COMPLETE"
+export default defineConfig({
+  testDir: "tests/continuous-integration",
+  testMatch: "**/*.browser.ts",
+  fullyParallel: false,
+  retries: 0,
+  timeout: 60_000,
+  use: {
+    baseURL: `http://127.0.0.1:${port}`,
+    trace: "retain-on-failure",
+  },
+  webServer: {
+    command: [
+      "env", "-i",
+      `PATH=${process.env.PATH ?? ""}`,
+      `HOME=${process.env.HOME ?? ""}`,
+      "SFIA_CI_DATABASE_ISOLATION=synthetic",
+      `CI_DATABASE_RUNTIME=${runtime}`,
+      `DATABASE_URL=${databaseUrl}`,
+      "STUDIO_LANE=CI",
+      "SFIA_COG_PROFILE_TYPE=TEST_BOUNDARY",
+      "SFIA_CURSOR_EFFECT_MODE=SCRIPTED",
+      "STUDIO_GITHUB_PROVIDER=scripted",
+      "SFIA_WEB_SEARCH_ENABLED=0",
+      "SFIA_WEB_SEARCH_LIVE=0",
+      "SFIA_BOOT_DEFER_NORA=0",
+      "SFIA_ADMIN_USAGE_COLLECTOR=0",
+      "CURSOR_API_KEY=[synthetic-cursor-key]",
+      "OPENAI_API_KEY=",
+      "GITHUB_TOKEN=",
+      "GH_TOKEN=",
+      "GITHUB_CLIENT_ID=",
+      "GITHUB_CLIENT_SECRET=",
+      "BETTER_AUTH_SECRET=[synthetic-better-auth-secret]",
+      "BETTER_AUTH_URL=http://127.0.0.1:3310",
+      "npx", "next", "start", "-H", "127.0.0.1", "-p", String(port),
+    ].join(" "),
+    url: `http://127.0.0.1:${port}/login`,
+    reuseExistingServer: false,
+    timeout: 120_000,
+  },
+});
 ```
 
-
-### projects/sfia-studio-next/web/scripts/ci/run-controls.sh
-
-```
-#!/bin/bash
-# Shared technical, data and browser controls. Used locally and described by the workflow.
-set -euo pipefail
-if [[ "${CI_ENV_SANITIZED:-}" != "1" ]]; then
-  exec /usr/bin/env -i \
-    PATH="$PATH" \
-    HOME="$HOME" \
-    TMPDIR="${TMPDIR:-/tmp}" \
-    LANG="${LANG:-C.UTF-8}" \
-    CI_ENV_SANITIZED=1 \
-    CI_REPORT_DIR="${CI_REPORT_DIR:-}" \
-    CI_DATABASE_RUNTIME="${CI_DATABASE_RUNTIME:-local}" \
-    DATABASE_URL="${DATABASE_URL:-}" \
-    bash "$0"
-fi
-cd "$(dirname "$0")/../.."
-report_dir="${CI_REPORT_DIR:-../../../.tmp-sfia-review/continuous-integration}"
-mkdir -p "$report_dir"
-
-export SFIA_CI_DATABASE_ISOLATION=synthetic
-export CI_DATABASE_RUNTIME="${CI_DATABASE_RUNTIME:-local}"
-export STUDIO_LANE=CI
-export SFIA_COG_PROFILE_TYPE=TEST_BOUNDARY
-export SFIA_CURSOR_EFFECT_MODE=SCRIPTED
-export STUDIO_GITHUB_PROVIDER=scripted
-export SFIA_WEB_SEARCH_ENABLED=0
-export SFIA_WEB_SEARCH_LIVE=0
-export SFIA_WEB_SEARCH_ISOLATION_PROVEN=0
-export SFIA_BOOT_DEFER_NORA=0
-export SFIA_ADMIN_USAGE_COLLECTOR=0
-export SFIA_REALIZATION_ANALYSIS_LIVE=0
-export STUDIO_FORCE_NORA_FIXTURE=
-export STUDIO_NORA_SIMULATED_PROVIDER=
-export STUDIO_E2E=
-export STUDIO_VISUAL_REFERENCE=
-export STUDIO_DEV_AUTO_SESSION=
-export STUDIO_DEV_TEST_LOGIN=
-export CURSOR_API_KEY=synthetic-ci-not-a-credential
-export OPENAI_API_KEY=
-export GITHUB_TOKEN=
-export GH_TOKEN=
-export GITHUB_CLIENT_ID=
-export GITHUB_CLIENT_SECRET=
-export BETTER_AUTH_SECRET=synthetic-ci-better-auth-secret
-export BETTER_AUTH_URL=http://127.0.0.1:3310
-
-echo "typescript"
-npx tsc -p tsconfig.continuous-integration.json --pretty false --incremental false | tee "$report_dir/typescript.txt"
-echo "eslint"
-npx next lint | tee "$report_dir/eslint.txt"
-npx eslint tests/continuous-integration scripts/ci src/lib/ci-database-gate.ts src/db/client.ts --max-warnings 0 | tee "$report_dir/eslint-ci.txt"
-echo "secrets"
-node scripts/ci/secret-scan.mjs | tee "$report_dir/secrets.txt"
-echo "schema"
-npx tsx scripts/ci/apply-schema.ts --prove-evolution | tee "$report_dir/schema.txt"
-echo "vitest"
-npx vitest run --config vitest.continuous-integration.config.ts --reporter=json --outputFile "$report_dir/vitest.json"
-echo "build"
-npx next build | tee "$report_dir/build.txt"
-echo "browser"
-npx playwright test --config playwright.continuous-integration.config.ts | tee "$report_dir/browser.txt"
-echo "LOCAL_CI_CONTROLS_COMPLETE"
-```
-
-
-### projects/sfia-studio-next/web/scripts/ci/postgres-resource.sh
-
-```
-#!/bin/bash
-# Own the synthetic Postgres resource by configuration, not by name alone.
-set -euo pipefail
-name="sfia-studio-next-ci-pg"
-label="sfia.studio-next.ci=synthetic-postgres"
-
-identity_ok() {
-  local image port user db
-  image=$(docker inspect -f '{{.Config.Image}}' "$name")
-  port=$(docker inspect -f '{{json .HostConfig.PortBindings}}' "$name")
-  user=$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$name" | awk -F= '$1=="POSTGRES_USER"{print $2}')
-  db=$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$name" | awk -F= '$1=="POSTGRES_DB"{print $2}')
-  [[ "$image" == "postgres:16-alpine" ]] || return 1
-  [[ "$port" == *'"127.0.0.1"'* && "$port" == *'"5436"'* ]] || return 1
-  [[ "$user" == "ci" && "$db" == "sfia_studio_next_ci" ]] || return 1
-  local owned
-  owned=$(docker inspect -f '{{index .Config.Labels "sfia.studio-next.ci"}}' "$name")
-  [[ "$owned" == "synthetic-postgres" ]] || return 1
-  local mounts
-  mounts=$(docker inspect -f '{{json .Mounts}}' "$name")
-  [[ "$mounts" != *"/Users/"* && "$mounts" != *"sfia_next"* ]] || return 1
-  return 0
-}
-
-if docker inspect "$name" >/dev/null 2>&1; then
-  if ! identity_ok; then
-    echo "synthetic postgres resource is not owned by this CI device" >&2
-    exit 1
-  fi
-  echo "synthetic postgres identity confirmed on 127.0.0.1:5436"
-  docker rm -f "$name" >/dev/null
-fi
-
-if lsof -nP -iTCP:5436 -sTCP:LISTEN >/dev/null 2>&1; then
-  echo "port 5436 is occupied by another resource" >&2
-  exit 1
-fi
-
-docker run -d --name "$name" \
-  --label "$label" \
-  -p 127.0.0.1:5436:5432 \
-  -e POSTGRES_USER=ci \
-  -e POSTGRES_PASSWORD=ci \
-  -e POSTGRES_DB=sfia_studio_next_ci \
-  postgres:16-alpine >/dev/null
-
-for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
-  if docker exec "$name" pg_isready -U ci -d sfia_studio_next_ci >/dev/null 2>&1; then
-    echo "synthetic postgres ready"
-    exit 0
-  fi
-  sleep 1
-done
-echo "synthetic postgres did not become ready" >&2
-exit 1
-```
-
-
-### projects/sfia-studio-next/web/scripts/ci/secret-scan.mjs
-
-```
-import { spawnSync } from "node:child_process";
-import path from "node:path";
-
-function repositoryRoot() {
-  if (process.env.CI_SCAN_ROOT) return path.resolve(process.env.CI_SCAN_ROOT);
-  const found = spawnSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" });
-  const root = found.stdout?.trim() ?? "";
-  if (found.status !== 0 || !root) {
-    console.error("secret scan failed to resolve the repository root");
-    process.exit(2);
-  }
-  return root;
-}
-
-const root = repositoryRoot();
-const token = "[A-Za-z0-9]".repeat(16);
-const upper = "[0-9A-Z]".repeat(16);
-const pattern = [
-  ["s", "k-", token].join(""),
-  ["gh", "p_", token].join(""),
-  ["github_", "pat_", "[A-Za-z0-9_]".repeat(16)].join(""),
-  ["-----BEGIN ", "PRIVATE KEY-----"].join(""),
-  ["-----BEGIN RSA ", "PRIVATE KEY-----"].join(""),
-  ["-----BEGIN OPENSSH ", "PRIVATE KEY-----"].join(""),
-  ["A", "KIA", upper].join(""),
-].join("|");
-const conflicts = "^(<<<<<<<|>>>>>>>|=======)";
-
-function scan(expression) {
-  const result = spawnSync(
-    "git",
-    ["grep", "-I", "-n", "-E", expression, "--",
-      "projects/sfia-studio-next/web/src",
-      "projects/sfia-studio-next/web/scripts/ci",
-      "projects/sfia-studio-next/web/tests/continuous-integration",
-      ".github/workflows/sfia-studio-next-ci.yml"],
-    { cwd: root, encoding: "utf8" },
-  );
-  if (result.error || result.status === null) {
-    console.error("secret scan failed to execute");
-    process.exit(2);
-  }
-  if (result.status === 1) return [];
-  if (result.status !== 0) {
-    console.error("secret scan failed");
-    process.exit(2);
-  }
-  return result.stdout.split("\n").filter(Boolean).map((line) => line.split(":")[0]);
-}
-
-const secrets = scan(pattern);
-const markers = scan(conflicts);
-if (secrets.length > 0) {
-  console.error(`possible tracked credential found in ${new Set(secrets).size} file(s); value withheld`);
-  process.exit(1);
-}
-if (markers.length > 0) {
-  console.error(`conflict marker found in ${new Set(markers).size} file(s)`);
-  process.exit(1);
-}
-console.log("secret_scan=pass");
-```
-
-
-### projects/sfia-studio-next/web/scripts/ci/classify-scope.mjs
-
-```
-import { execFileSync } from "node:child_process";
-import { appendFileSync } from "node:fs";
-
-const repository = process.env.CI_REPOSITORY || process.cwd();
-const event = (process.env.CI_EVENT || "").trim();
-const tree = (process.env.CI_TREE_SHA || "").trim();
-const zero = /^0{40}$/;
-
-function fail(reason) {
-  console.log(`scope=unknown`);
-  console.log(`reason=${reason}`);
-  console.error(reason);
-  process.exit(2);
-}
-
-function names(from, to) {
-  try {
-    const out = execFileSync(
-      "git",
-      ["diff", "--name-status", "--find-renames", from, to],
-      { cwd: repository, encoding: "utf8" },
-    );
-    const paths = [];
-    for (const line of out.split("\n")) {
-      if (!line.trim()) continue;
-      const parts = line.split("\t");
-      if (parts[0].startsWith("R") || parts[0].startsWith("C")) {
-        paths.push(parts[1], parts[2]);
-      } else {
-        paths.push(parts[1]);
-      }
-    }
-    return paths.filter(Boolean);
-  } catch {
-    fail("git diff failed");
-  }
-}
-
-if (!tree || zero.test(tree)) fail("tree sha missing");
-let files = [];
-let reason = "diff";
-if (event === "pull_request") {
-  const base = (process.env.CI_BASE || "").trim();
-  if (!base || zero.test(base)) fail("pull request base missing");
-  files = names(base, tree);
-} else if (event === "push") {
-  const before = (process.env.CI_BEFORE || "").trim();
-  if (!before || zero.test(before)) {
-    reason = "conservative-unbounded-history";
-    files = ["projects/sfia-studio-next/web/package.json"];
-  } else {
-    files = names(before, tree);
-  }
-} else {
-  fail("event missing");
-}
-
-let product = false;
-let documentary = false;
-for (const file of files) {
-  if (
-    file.startsWith("projects/sfia-studio-next/web/") ||
-    file === ".github/workflows/sfia-studio-next-ci.yml"
-  ) {
-    product = true;
-  } else if (file.startsWith("projects/sfia-studio-next/")) {
-    documentary = true;
-  }
-}
-const scope = product ? "product" : documentary ? "documentary" : "none";
-console.log(`scope=${scope}`);
-console.log(`tree=${tree}`);
-console.log(`reason=${reason}`);
-if (process.env.GITHUB_OUTPUT) {
-  appendFileSync(process.env.GITHUB_OUTPUT, `scope=${scope}\n`);
-}
-```
-
-
-### projects/sfia-studio-next/web/scripts/ci/aggregate-gate.mjs
+## Fichier projects/sfia-studio-next/web/scripts/ci/aggregate-gate.mjs
 
 ```
 const scope = (process.env.CI_SCOPE || "").trim();
@@ -1868,8 +1330,7 @@ for (const result of [technical, integrity, browser]) {
 console.log("PRODUCT INTEGRITY CONTROLS PASSED");
 ```
 
-
-### projects/sfia-studio-next/web/scripts/ci/apply-schema.ts
+## Fichier projects/sfia-studio-next/web/scripts/ci/apply-schema.ts
 
 ```
 /**
@@ -1988,8 +1449,399 @@ main().catch((error: unknown) => {
 });
 ```
 
+## Fichier projects/sfia-studio-next/web/scripts/ci/classify-scope.mjs
 
-### projects/sfia-studio-next/web/src/lib/ci-database-gate.ts
+```
+import { execFileSync } from "node:child_process";
+import { appendFileSync } from "node:fs";
+
+const repository = process.env.CI_REPOSITORY || process.cwd();
+const event = (process.env.CI_EVENT || "").trim();
+const tree = (process.env.CI_TREE_SHA || "").trim();
+const zero = /^0{40}$/;
+
+function fail(reason) {
+  console.log(`scope=unknown`);
+  console.log(`reason=${reason}`);
+  console.error(reason);
+  process.exit(2);
+}
+
+function names(from, to) {
+  try {
+    const out = execFileSync(
+      "git",
+      ["diff", "--name-status", "--find-renames", from, to],
+      { cwd: repository, encoding: "utf8" },
+    );
+    const paths = [];
+    for (const line of out.split("\n")) {
+      if (!line.trim()) continue;
+      const parts = line.split("\t");
+      if (parts[0].startsWith("R") || parts[0].startsWith("C")) {
+        paths.push(parts[1], parts[2]);
+      } else {
+        paths.push(parts[1]);
+      }
+    }
+    return paths.filter(Boolean);
+  } catch {
+    fail("git diff failed");
+  }
+}
+
+if (!tree || zero.test(tree)) fail("tree sha missing");
+let files = [];
+let reason = "diff";
+if (event === "pull_request") {
+  const base = (process.env.CI_BASE || "").trim();
+  if (!base || zero.test(base)) fail("pull request base missing");
+  files = names(base, tree);
+} else if (event === "push") {
+  const before = (process.env.CI_BEFORE || "").trim();
+  if (!before || zero.test(before)) {
+    reason = "conservative-unbounded-history";
+    files = ["projects/sfia-studio-next/web/package.json"];
+  } else {
+    files = names(before, tree);
+  }
+} else {
+  fail("event missing");
+}
+
+let product = false;
+let documentary = false;
+for (const file of files) {
+  if (
+    file.startsWith("projects/sfia-studio-next/web/") ||
+    file === ".github/workflows/sfia-studio-next-ci.yml"
+  ) {
+    product = true;
+  } else if (file.startsWith("projects/sfia-studio-next/")) {
+    documentary = true;
+  }
+}
+const scope = product ? "product" : documentary ? "documentary" : "none";
+console.log(`scope=${scope}`);
+console.log(`tree=${tree}`);
+console.log(`reason=${reason}`);
+if (process.env.GITHUB_OUTPUT) {
+  appendFileSync(process.env.GITHUB_OUTPUT, `scope=${scope}\n`);
+}
+```
+
+## Fichier projects/sfia-studio-next/web/scripts/ci/postgres-resource.sh
+
+```
+#!/bin/bash
+# Own the synthetic Postgres resource by configuration, not by name alone.
+set -euo pipefail
+name="sfia-studio-next-ci-pg"
+label="sfia.studio-next.ci=synthetic-postgres"
+
+identity_ok() {
+  local image port user db
+  image=$(docker inspect -f '{{.Config.Image}}' "$name")
+  port=$(docker inspect -f '{{json .HostConfig.PortBindings}}' "$name")
+  user=$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$name" | awk -F= '$1=="POSTGRES_USER"{print $2}')
+  db=$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$name" | awk -F= '$1=="POSTGRES_DB"{print $2}')
+  [[ "$image" == "postgres:16-alpine" ]] || return 1
+  [[ "$port" == *'"127.0.0.1"'* && "$port" == *'"5436"'* ]] || return 1
+  [[ "$user" == "ci" && "$db" == "sfia_studio_next_ci" ]] || return 1
+  local owned
+  owned=$(docker inspect -f '{{index .Config.Labels "sfia.studio-next.ci"}}' "$name")
+  [[ "$owned" == "synthetic-postgres" ]] || return 1
+  local mounts
+  mounts=$(docker inspect -f '{{json .Mounts}}' "$name")
+  [[ "$mounts" != *"/Users/"* && "$mounts" != *"sfia_next"* ]] || return 1
+  return 0
+}
+
+if docker inspect "$name" >/dev/null 2>&1; then
+  if ! identity_ok; then
+    echo "synthetic postgres resource is not owned by this CI device" >&2
+    exit 1
+  fi
+  echo "synthetic postgres identity confirmed on 127.0.0.1:5436"
+  docker rm -f "$name" >/dev/null
+fi
+
+if lsof -nP -iTCP:5436 -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "port 5436 is occupied by another resource" >&2
+  exit 1
+fi
+
+docker run -d --name "$name" \
+  --label "$label" \
+  -p 127.0.0.1:5436:5432 \
+  -e POSTGRES_USER=ci \
+  -e POSTGRES_PASSWORD=ci \
+  -e POSTGRES_DB=sfia_studio_next_ci \
+  postgres:16-alpine >/dev/null
+
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+  if docker exec "$name" pg_isready -U ci -d sfia_studio_next_ci >/dev/null 2>&1; then
+    echo "synthetic postgres ready"
+    exit 0
+  fi
+  sleep 1
+done
+echo "synthetic postgres did not become ready" >&2
+exit 1
+```
+
+## Fichier projects/sfia-studio-next/web/scripts/ci/qualify-local.sh
+
+```
+#!/bin/bash
+# Qualify the uncommitted candidate in a clean directory. Never moves the operator .next.
+set -euo pipefail
+web="$(cd "$(dirname "$0")/../.." && pwd -P)"
+repo="$(cd "$web/../../.." && pwd -P)"
+operator_build="$(cat "$web/.next/BUILD_ID" 2>/dev/null || echo MISSING)"
+workspace="$(mktemp -d /tmp/sfia-studio-next-ci.XXXXXX)"
+cleanup() {
+  rm -rf "$workspace"
+}
+trap cleanup EXIT
+
+bash "$web/scripts/ci/postgres-resource.sh"
+mkdir -p "$workspace/projects/sfia-studio-next" "$workspace/.github/workflows"
+rsync -a \
+  --exclude node_modules \
+  --exclude .next \
+  --exclude .next-e2e \
+  --exclude .env \
+  --exclude .env.local \
+  --exclude '.env.*' \
+  --exclude .tmp-sfia-review \
+  --exclude test-results \
+  --exclude playwright-report \
+  "$web/" "$workspace/projects/sfia-studio-next/web/"
+cp "$repo/.github/workflows/sfia-studio-next-ci.yml" "$workspace/.github/workflows/sfia-studio-next-ci.yml"
+git -C "$workspace" init -b main >/dev/null
+git -C "$workspace" add projects .github
+GIT_AUTHOR_NAME=ci GIT_AUTHOR_EMAIL=ci@example.invalid \
+  GIT_COMMITTER_NAME=ci GIT_COMMITTER_EMAIL=ci@example.invalid \
+  git -C "$workspace" commit -m "synthetic snapshot" >/dev/null
+{
+  printf 'synthetic_commit=%s\n' "$(git -C "$workspace" rev-parse HEAD)"
+  printf 'synthetic_tree=%s\n' "$(git -C "$workspace" rev-parse 'HEAD^{tree}')"
+} > "$repo/.tmp-sfia-review/continuous-integration/snapshot.txt"
+
+unset NODE_ENV
+export DATABASE_URL="postgresql://ci:ci@127.0.0.1:5436/sfia_studio_next_ci"
+export CI_DATABASE_RUNTIME=local
+export CI_REPORT_DIR="$repo/.tmp-sfia-review/continuous-integration"
+cd "$workspace/projects/sfia-studio-next/web"
+npm ci
+bash scripts/ci/run-controls.sh
+
+after="$(cat "$web/.next/BUILD_ID" 2>/dev/null || echo MISSING)"
+if [[ "$after" != "$operator_build" ]]; then
+  echo "operator build changed during CI qualification" >&2
+  exit 1
+fi
+echo "operator_build_preserved=$after"
+echo "LOCAL_CI_QUALIFICATION_COMPLETE"
+```
+
+## Fichier projects/sfia-studio-next/web/scripts/ci/run-controls.sh
+
+```
+#!/bin/bash
+# Shared technical, data and browser controls. Used locally and described by the workflow.
+set -euo pipefail
+if [[ "${CI_ENV_SANITIZED:-}" != "1" ]]; then
+  browsers="${PLAYWRIGHT_BROWSERS_PATH:-${HOME}/Library/Caches/ms-playwright}"
+  ci_home="$(mktemp -d /tmp/sfia-studio-next-ci-home.XXXXXX)"
+  exec /usr/bin/env -i \
+    PATH="$PATH" \
+    HOME="$ci_home" \
+    PLAYWRIGHT_BROWSERS_PATH="$browsers" \
+    TMPDIR="${TMPDIR:-/tmp}" \
+    LANG="${LANG:-C.UTF-8}" \
+    CI_ENV_SANITIZED=1 \
+    CI_REPORT_DIR="${CI_REPORT_DIR:-}" \
+    CI_DATABASE_RUNTIME="${CI_DATABASE_RUNTIME:-local}" \
+    DATABASE_URL="${DATABASE_URL:-}" \
+    bash "$0"
+fi
+cd "$(dirname "$0")/../.."
+report_dir="${CI_REPORT_DIR:-../../../.tmp-sfia-review/continuous-integration}"
+mkdir -p "$report_dir"
+
+export SFIA_CI_DATABASE_ISOLATION=synthetic
+export CI_DATABASE_RUNTIME="${CI_DATABASE_RUNTIME:-local}"
+export STUDIO_LANE=CI
+export SFIA_COG_PROFILE_TYPE=TEST_BOUNDARY
+export SFIA_CURSOR_EFFECT_MODE=SCRIPTED
+export STUDIO_GITHUB_PROVIDER=scripted
+export SFIA_WEB_SEARCH_ENABLED=0
+export SFIA_WEB_SEARCH_LIVE=0
+export SFIA_WEB_SEARCH_ISOLATION_PROVEN=0
+export SFIA_BOOT_DEFER_NORA=0
+export SFIA_ADMIN_USAGE_COLLECTOR=0
+export SFIA_REALIZATION_ANALYSIS_LIVE=0
+export STUDIO_FORCE_NORA_FIXTURE=
+export STUDIO_NORA_SIMULATED_PROVIDER=
+export STUDIO_E2E=
+export STUDIO_VISUAL_REFERENCE=
+export STUDIO_DEV_AUTO_SESSION=
+export STUDIO_DEV_TEST_LOGIN=
+export CURSOR_API_KEY=[synthetic-cursor-key]
+export OPENAI_API_KEY=
+export GITHUB_TOKEN=
+export GH_TOKEN=
+export GITHUB_CLIENT_ID=
+export GITHUB_CLIENT_SECRET=
+export BETTER_AUTH_SECRET=[synthetic-better-auth-secret]
+export BETTER_AUTH_URL=http://127.0.0.1:3310
+
+echo "typescript"
+npx tsc -p tsconfig.continuous-integration.json --pretty false --incremental false | tee "$report_dir/typescript.txt"
+echo "eslint"
+npx next lint | tee "$report_dir/eslint.txt"
+npx eslint tests/continuous-integration scripts/ci src/lib/ci-database-gate.ts src/db/client.ts --max-warnings 0 | tee "$report_dir/eslint-ci.txt"
+echo "secrets"
+node scripts/ci/secret-scan.mjs | tee "$report_dir/secrets.txt"
+echo "schema"
+npx tsx scripts/ci/apply-schema.ts --prove-evolution | tee "$report_dir/schema.txt"
+echo "vitest"
+npx vitest run --config vitest.continuous-integration.config.ts --reporter=json --outputFile "$report_dir/vitest.json"
+echo "build"
+npx next build | tee "$report_dir/build.txt"
+echo "browser"
+npx playwright test --config playwright.continuous-integration.config.ts | tee "$report_dir/browser.txt"
+echo "LOCAL_CI_CONTROLS_COMPLETE"
+```
+
+## Fichier projects/sfia-studio-next/web/scripts/ci/secret-scan.mjs
+
+```
+import { spawnSync } from "node:child_process";
+import path from "node:path";
+
+function repositoryRoot() {
+  if (process.env.CI_SCAN_ROOT) return path.resolve(process.env.CI_SCAN_ROOT);
+  const found = spawnSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" });
+  const root = found.stdout?.trim() ?? "";
+  if (found.status !== 0 || !root) {
+    console.error("secret scan failed to resolve the repository root");
+    process.exit(2);
+  }
+  return root;
+}
+
+const root = repositoryRoot();
+const token = "[A-Za-z0-9]".repeat(16);
+const upper = "[0-9A-Z]".repeat(16);
+const pattern = [
+  ["s", "k-", token].join(""),
+  ["gh", "p_", token].join(""),
+  ["github_", "pat_", "[A-Za-z0-9_]".repeat(16)].join(""),
+  ["-----BEGIN ", "PRIVATE KEY-----"].join(""),
+  ["-----BEGIN RSA ", "PRIVATE KEY-----"].join(""),
+  ["-----BEGIN OPENSSH ", "PRIVATE KEY-----"].join(""),
+  ["A", "KIA", upper].join(""),
+].join("|");
+const conflicts = "^(<<<<<<<|>>>>>>>|=======)";
+
+function scan(expression) {
+  const result = spawnSync(
+    "git",
+    ["grep", "-I", "-n", "-E", expression, "--",
+      "projects/sfia-studio-next/web/src",
+      "projects/sfia-studio-next/web/scripts/ci",
+      "projects/sfia-studio-next/web/tests/continuous-integration",
+      ".github/workflows/sfia-studio-next-ci.yml"],
+    { cwd: root, encoding: "utf8" },
+  );
+  if (result.error || result.status === null) {
+    console.error("secret scan failed to execute");
+    process.exit(2);
+  }
+  if (result.status === 1) return [];
+  if (result.status !== 0) {
+    console.error("secret scan failed");
+    process.exit(2);
+  }
+  return result.stdout.split("\n").filter(Boolean).map((line) => line.split(":")[0]);
+}
+
+const secrets = scan(pattern);
+const markers = scan(conflicts);
+if (secrets.length > 0) {
+  console.error(`possible tracked credential found in ${new Set(secrets).size} file(s); value withheld`);
+  process.exit(1);
+}
+if (markers.length > 0) {
+  console.error(`conflict marker found in ${new Set(markers).size} file(s)`);
+  process.exit(1);
+}
+console.log("secret_scan=pass");
+```
+
+## Fichier projects/sfia-studio-next/web/src/components/figma/held-production-access.ts
+
+```
+/**
+ * One gate for a memorized Git production body.
+ * Both the execution follow-up and the results bilan call it.
+ * A late response is shown only when the latest projection still matches.
+ */
+
+export type HeldProductionScope = {
+  projectId: string;
+  attemptId: string;
+  repository: string | null;
+};
+
+export type HeldProductionFileRef = {
+  path: string;
+  commitSha: string | null;
+  currentAccess?: string | null;
+};
+
+export type HeldProductionReadingIdentity = {
+  projectId: string;
+  attemptId: string;
+  repository: string | null;
+  path: string;
+  commitSha: string;
+  content?: string;
+};
+
+export function heldProductionVisible(
+  scope: HeldProductionScope,
+  piece: { consultable: boolean; files?: HeldProductionFileRef[] } | null,
+  reading: HeldProductionReadingIdentity | null,
+): boolean {
+  if (!piece?.consultable || !reading) return false;
+  if (!scope.projectId || !scope.attemptId || !reading.commitSha || !reading.path) return false;
+  if (reading.projectId !== scope.projectId) return false;
+  if (reading.attemptId !== scope.attemptId) return false;
+  if ((reading.repository ?? "") !== (scope.repository ?? "")) return false;
+  return (piece.files ?? []).some(
+    (file) =>
+      file.path === reading.path &&
+      file.commitSha === reading.commitSha &&
+      file.currentAccess === "authorized",
+  );
+}
+
+export function visibleProductionContent(
+  scope: HeldProductionScope,
+  piece: { consultable: boolean; files?: HeldProductionFileRef[] } | null,
+  reading: HeldProductionReadingIdentity | null,
+): string | null {
+  if (!heldProductionVisible(scope, piece, reading)) return null;
+  const content = reading?.content ?? "";
+  return content.length > 0 ? content : null;
+}
+```
+
+## Fichier projects/sfia-studio-next/web/src/lib/ci-database-gate.ts
 
 ```
 /**
@@ -2120,185 +1972,129 @@ export function assertApprovedCiDatabaseUrl(
 }
 ```
 
-
-### projects/sfia-studio-next/web/playwright.continuous-integration.config.ts
-
-```
-import { defineConfig } from "@playwright/test";
-
-const port = 3310;
-const runtime = process.env.CI_DATABASE_RUNTIME === "github-actions" ? "github-actions" : "local";
-const databaseUrl = process.env.DATABASE_URL ?? "";
-
-export default defineConfig({
-  testDir: "tests/continuous-integration",
-  testMatch: "**/*.browser.ts",
-  fullyParallel: false,
-  retries: 0,
-  timeout: 60_000,
-  use: {
-    baseURL: `http://127.0.0.1:${port}`,
-    trace: "retain-on-failure",
-  },
-  webServer: {
-    command: [
-      "env", "-i",
-      `PATH=${process.env.PATH ?? ""}`,
-      `HOME=${process.env.HOME ?? ""}`,
-      "SFIA_CI_DATABASE_ISOLATION=synthetic",
-      `CI_DATABASE_RUNTIME=${runtime}`,
-      `DATABASE_URL=${databaseUrl}`,
-      "STUDIO_LANE=CI",
-      "SFIA_COG_PROFILE_TYPE=TEST_BOUNDARY",
-      "SFIA_CURSOR_EFFECT_MODE=SCRIPTED",
-      "STUDIO_GITHUB_PROVIDER=scripted",
-      "SFIA_WEB_SEARCH_ENABLED=0",
-      "SFIA_WEB_SEARCH_LIVE=0",
-      "SFIA_BOOT_DEFER_NORA=0",
-      "SFIA_ADMIN_USAGE_COLLECTOR=0",
-      "CURSOR_API_KEY=synthetic-ci-not-a-credential",
-      "OPENAI_API_KEY=",
-      "GITHUB_TOKEN=",
-      "GH_TOKEN=",
-      "GITHUB_CLIENT_ID=",
-      "GITHUB_CLIENT_SECRET=",
-      "BETTER_AUTH_SECRET=synthetic-ci-better-auth-secret",
-      "BETTER_AUTH_URL=http://127.0.0.1:3310",
-      "npx", "next", "start", "-H", "127.0.0.1", "-p", String(port),
-    ].join(" "),
-    url: `http://127.0.0.1:${port}/login`,
-    reuseExistingServer: false,
-    timeout: 120_000,
-  },
-});
-```
-
-
-### projects/sfia-studio-next/web/vitest.continuous-integration.config.ts
-
-```
-import path from "path";
-import { defineConfig } from "vitest/config";
-
-export default defineConfig({
-  esbuild: { jsx: "automatic" },
-  test: {
-    environment: "node",
-    include: ["tests/continuous-integration/**/*.test.ts"],
-    fileParallelism: false,
-    sequence: { concurrent: false },
-    setupFiles: [path.resolve(__dirname, "tests/continuous-integration/setup.ts")],
-    env: {
-      SFIA_CI_DATABASE_ISOLATION: "synthetic",
-      STUDIO_LANE: "CI",
-      SFIA_COG_PROFILE_TYPE: "TEST_BOUNDARY",
-      SFIA_CURSOR_EFFECT_MODE: "SCRIPTED",
-      STUDIO_GITHUB_PROVIDER: "scripted",
-      SFIA_WEB_SEARCH_ENABLED: "0",
-      SFIA_WEB_SEARCH_LIVE: "0",
-      SFIA_BOOT_DEFER_NORA: "0",
-      SFIA_ADMIN_USAGE_COLLECTOR: "0",
-      CURSOR_API_KEY: "synthetic-ci-not-a-credential",
-    },
-  },
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
-  },
-});
-```
-
-
-### projects/sfia-studio-next/web/tsconfig.continuous-integration.json
-
-```
-{
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "plugins": []
-  },
-  "include": [
-    "next-env.d.ts",
-    "src/**/*.ts",
-    "src/**/*.tsx",
-    "tests/continuous-integration/**/*.ts",
-    "scripts/ci/**/*.ts"
-  ],
-  "exclude": ["node_modules", ".next", ".next-e2e"]
-}
-```
-
-
-### projects/sfia-studio-next/web/tests/continuous-integration/setup.ts
-
-```
-import { assertApprovedCiDatabaseUrl } from "@/lib/ci-database-gate";
-
-for (const name of [
-  "OPENAI_API_KEY",
-  "GITHUB_TOKEN",
-  "GH_TOKEN",
-  "STUDIO_E2E",
-  "STUDIO_VISUAL_REFERENCE",
-  "STUDIO_DEV_AUTO_SESSION",
-  "STUDIO_DEV_TEST_LOGIN",
-  "SFIA_G_LIVE_API",
-  "SFIA_G_WEB_PUBLIC",
-  "SFIA_REALIZATION_ANALYSIS_LIVE",
-  "STUDIO_FORCE_NORA_FIXTURE",
-  "STUDIO_NORA_SIMULATED_PROVIDER",
-  "SFIA_WEB_SEARCH_ISOLATION_PROVEN",
-]) {
-  delete process.env[name];
-}
-process.env.SFIA_CI_DATABASE_ISOLATION = "synthetic";
-if (!process.env.CI_DATABASE_RUNTIME) process.env.CI_DATABASE_RUNTIME = "local";
-process.env.STUDIO_LANE = "CI";
-process.env.SFIA_COG_PROFILE_TYPE = "TEST_BOUNDARY";
-process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
-process.env.STUDIO_GITHUB_PROVIDER = "scripted";
-process.env.CURSOR_API_KEY = "synthetic-ci-not-a-credential";
-
-if (!process.env.DATABASE_URL) {
-  throw new Error("CI_DATABASE_URL_MISSING");
-}
-assertApprovedCiDatabaseUrl(process.env.DATABASE_URL);
-```
-
-
-### projects/sfia-studio-next/web/tests/continuous-integration/held-production-access.test.ts
+## Fichier projects/sfia-studio-next/web/tests/continuous-integration/database-isolation.test.ts
 
 ```
 import { describe, expect, it } from "vitest";
-import { visibleProductionContent } from "@/components/figma/held-production-access";
+import {
+  assertApprovedCiDatabaseUrl,
+  CiDatabaseGateError,
+} from "@/lib/ci-database-gate";
 
-const scope = { projectId: "prj_a", attemptId: "efx_a", repository: "org/repo" };
-const reading = { ...scope, path: "src/app.ts", commitSha: "a".repeat(40), content: "CORPS-CI" };
-const piece = {
-  consultable: true,
-  files: [{ path: reading.path, commitSha: reading.commitSha, currentAccess: "authorized" }],
-};
+describe("synthetic database identity", () => {
+  it("accepts the local continuous-integration target", () => {
+    const url = assertApprovedCiDatabaseUrl(
+      "postgresql://ci:ci@127.0.0.1:5436/sfia_studio_next_ci",
+    );
+    expect(url.pathname).toBe("/sfia_studio_next_ci");
+  });
 
-describe("held production confidentiality", () => {
-  it("shows the body only while project, attempt, repository, path, commit and access still match", () => {
-    expect(visibleProductionContent(scope, piece, reading)).toBe("CORPS-CI");
-    expect(visibleProductionContent({ ...scope, projectId: "prj_b" }, piece, reading)).toBeNull();
-    expect(visibleProductionContent({ ...scope, attemptId: "efx_b" }, piece, reading)).toBeNull();
-    expect(visibleProductionContent({ ...scope, repository: "org/other" }, piece, reading)).toBeNull();
-    expect(visibleProductionContent(scope, piece, { ...reading, path: "src/other.ts" })).toBeNull();
-    expect(visibleProductionContent(scope, piece, { ...reading, commitSha: "b".repeat(40) })).toBeNull();
-    expect(visibleProductionContent(scope, {
-      consultable: true,
-      files: [{ ...piece.files[0]!, currentAccess: "inaccessible" }],
-    }, reading)).toBeNull();
-    expect(visibleProductionContent(scope, piece, null)).toBeNull();
+  it("refuses the operator DEV port and database", () => {
+    expect(() =>
+      assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5433/sfia_next_dev"),
+    ).toThrow(CiDatabaseGateError);
+  });
+
+  it("refuses the RECETTE port even with the synthetic name", () => {
+    expect(() =>
+      assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5434/sfia_studio_next_ci"),
+    ).toThrow(CiDatabaseGateError);
+  });
+
+  it("refuses the historical e2e database name", () => {
+    expect(() =>
+      assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5436/sfia_next_e2e"),
+    ).toThrow(CiDatabaseGateError);
+  });
+
+  it("refuses a non-synthetic role, connection options, and local port 5432", () => {
+    expect(() =>
+      assertApprovedCiDatabaseUrl("postgresql://postgres:ci@127.0.0.1:5436/sfia_studio_next_ci"),
+    ).toThrow(CiDatabaseGateError);
+    expect(() =>
+      assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5436/sfia_studio_next_ci?sslmode=disable"),
+    ).toThrow(CiDatabaseGateError);
+    expect(() =>
+      assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5432/sfia_studio_next_ci"),
+    ).toThrow(CiDatabaseGateError);
+  });
+
+  it("accepts the GitHub Actions service mapping only in that runtime", () => {
+    const previous = process.env.CI_DATABASE_RUNTIME;
+    process.env.CI_DATABASE_RUNTIME = "github-actions";
+    const url = assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5432/sfia_studio_next_ci");
+    expect(url.port).toBe("5432");
+    expect(() =>
+      assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5436/sfia_studio_next_ci"),
+    ).toThrow(CiDatabaseGateError);
+    if (previous === undefined) delete process.env.CI_DATABASE_RUNTIME;
+    else process.env.CI_DATABASE_RUNTIME = previous;
   });
 });
 ```
 
+## Fichier projects/sfia-studio-next/web/tests/continuous-integration/entry.browser.ts
 
-### projects/sfia-studio-next/web/tests/continuous-integration/gate-controls.test.ts
+```
+import { expect, test } from "@playwright/test";
+import { eq } from "drizzle-orm";
+import { db } from "../../src/db/client";
+import { preparations } from "../../src/db/schema";
+import { createProjectCommand } from "../../src/domains/preparation/create-project";
+import { openOrCreatePreparation, updatePreview } from "../../src/domains/preparation/service";
+import { newId } from "../../src/lib/ids";
+import { createSyntheticCiSession } from "./synthetic-session";
+
+test("serves the entry page and refuses operator login on the CI lane", async ({ page, request }) => {
+  const response = await page.goto("/login");
+  expect(response?.ok()).toBe(true);
+  await expect(page.locator("body")).toBeVisible();
+  const login = await request.post("/api/dev/login", { data: { pilot: "a" } });
+  expect(login.status()).toBe(403);
+});
+
+test("opens a synthetic project with a signed session and refuses it once the session is gone", async ({ page }) => {
+  const session = await createSyntheticCiSession();
+  const preparation = await openOrCreatePreparation(session.pilotId);
+  const marker = `Projet CI ${newId("mark").slice(-8)}`;
+  await updatePreview(session.pilotId, preparation.id, marker, "Donnée persistée de qualification");
+  const refreshed = (await db.select().from(preparations).where(eq(preparations.id, preparation.id)))[0];
+  const created = await createProjectCommand({
+    pilotId: session.pilotId,
+    preparationId: preparation.id,
+    expectedCreationRevision: refreshed?.creationRevision ?? 0,
+    projectName: marker,
+    previewSummary: "Donnée persistée de qualification",
+    idempotencyKey: newId("idem"),
+  });
+  expect(created.status).toBe("CREATED");
+  if (created.status !== "CREATED") return;
+  await page.context().addCookies([{
+    name: session.cookieName,
+    value: session.cookieValue,
+    url: "http://127.0.0.1:3310",
+    httpOnly: true,
+    sameSite: "Lax",
+  }]);
+  await page.goto("/portfolio");
+  await expect(page.getByTestId("portfolio-page")).toBeVisible();
+  await expect(page.getByText(marker)).toBeVisible();
+  await page.getByTestId(`open-project-${created.projectId}`).getByRole("link", { name: marker }).click();
+  await expect(page).toHaveURL(new RegExp(`/projects/${created.projectId}`), { timeout: 15_000 });
+  await expect(page.getByText(marker).first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(marker).first()).toBeVisible();
+  const owned = await page.request.get("/api/portfolio");
+  expect(owned.ok()).toBe(true);
+  const board = await owned.json() as { board?: { items?: Array<{ id?: string }> } };
+  expect((board.board?.items ?? []).some((space) => space.id === created.projectId)).toBe(true);
+  await page.context().clearCookies();
+  const refused = await page.request.get("/api/portfolio");
+  expect(refused.status()).toBe(401);
+});
+```
+
+## Fichier projects/sfia-studio-next/web/tests/continuous-integration/gate-controls.test.ts
 
 ```
 import { execFileSync } from "node:child_process";
@@ -2469,17 +2265,16 @@ describe("secret scan", () => {
 });
 ```
 
-
-### projects/sfia-studio-next/web/tests/continuous-integration/governed-chain.test.ts
+## Fichier projects/sfia-studio-next/web/tests/continuous-integration/governed-chain.test.ts
 
 ```
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/db/client";
-import { authorizedRepositories, effectAttempts, integrationAuthorizations, providerUsageObservations } from "@/db/schema";
+import { authorizedRepositories, documentRevisions, effectAttempts, integrationAuthorizations, providerUsageObservations } from "@/db/schema";
 import { openOrResumeCognitiveWork, releaseCognitiveWorkLease } from "@/domains/conversation/cognitive-work";
 import { generateNoraReply, mustUseNoraFixture, noraFixtureFlagsOutsideDev } from "@/domains/conversation/nora-adapter";
 import { listMessages, postUserMessageAndNora } from "@/domains/conversation/service";
@@ -2494,6 +2289,11 @@ import {
   prepareCursorExecution,
   refuseCursorExecution,
 } from "@/domains/execution/cursor-attempt-service";
+import {
+  authorizePublication,
+  dispatchPublication,
+  preparePublication,
+} from "@/domains/execution/effect-service";
 import { readScriptedDispatchCount, __resetScriptedCursorRunsForTests } from "@/domains/execution/cursor-sdk-adapter";
 import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
 import { createTechnicalContract } from "@/domains/execution/technical-contract";
@@ -2794,6 +2594,54 @@ describe("governed realization chain", () => {
       await db.select().from(effectAttempts).where(eq(effectAttempts.id, prepared.attemptId)).limit(1)
     )[0];
     expect(stored?.status).toBe("COMPLETED");
+    const resumed = await dispatchCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+    });
+    expect(resumed.idempotent).toBe(true);
+    expect(readScriptedDispatchCount() - before).toBe(1);
+    const marker = `Restitution ${prepared.attemptId}`;
+    let mobilizedAttempt = "";
+    const returned = await postUserMessageAndNora(
+      seeded.pilotId,
+      seeded.preparationId,
+      "Reprendre le travail courant.",
+      {
+        correlationKey: newId("corr"),
+        realizationAttachment: { attemptId: prepared.attemptId },
+        generateReply: async (input) => {
+          mobilizedAttempt = input.toolScope?.attemptId ?? "";
+          const policy = buildCognitivePolicy("reprise");
+          return {
+            generationId: newId("gen"),
+            mode: "provider-simulated" as const,
+            status: "COMPLETE" as const,
+            content: marker,
+            policy,
+            modelRequested: policy.modelRequested,
+            modelApplied: "provider-simulated",
+            effortRequested: policy.effortRequested,
+            effortApplied: null,
+            attempts: [{
+              attemptId: newId("nat"),
+              kind: "non_stream" as const,
+              outcome: "SUCCESS" as const,
+              providerContacted: "NO" as const,
+              notes: "ci_boundary_substitute",
+            }],
+            toolCallsObserved: 0,
+            d4CharsReturned: 0,
+            qualification: unavailableQualification("CI_BOUNDARY_SUBSTITUTE", marker),
+          };
+        },
+      },
+    );
+    expect(returned.status).toBe("COMPLETE");
+    expect(mobilizedAttempt).toBe(prepared.attemptId);
+    expect(readScriptedDispatchCount() - before).toBe(1);
+    const resumedMessages = await listMessages(seeded.pilotId, seeded.preparationId);
+    expect(resumedMessages.some((message) => JSON.stringify(message).includes(marker))).toBe(true);
     const analysis = await generateNoraReply({
       userText: "Analyser la tentative synthétique",
       contextSnippets: [],
@@ -2860,16 +2708,147 @@ describe("substituted Nora turn", () => {
       generateReply: substitute,
     });
     expect(calls).toBeGreaterThan(0);
-    expect(result.noraMode).not.toBe("openai-agents-sdk-live");
-    expect(result.status).not.toBe("UNKNOWN");
+    expect(result.noraMode).toBe("provider-simulated");
+    expect(result.status).toBe("COMPLETE");
     const messages = await listMessages(seeded.pilotId, preparation.id);
     expect(messages.some((message) => JSON.stringify(message).includes(reply))).toBe(true);
   });
 });
+
+describe("governed documentary publication", () => {
+  it("publishes one exact revision through the substituted frontier and refuses an unmandated dispatch", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("Publication");
+    const saved = await savePreparationDocument(
+      seeded.pilotId,
+      seeded.preparationId,
+      "Note de publication",
+      "# Note de publication\n",
+      undefined,
+      { correlationKey: newId("ck") },
+    );
+    expect(saved.status).toBe("AVAILABLE");
+    if (!("documentId" in saved) || !saved.documentId) throw new Error("document missing");
+    const revision = (
+      await db.select().from(documentRevisions).where(and(
+        eq(documentRevisions.documentId, saved.documentId),
+        eq(documentRevisions.status, "AVAILABLE"),
+      )).limit(1)
+    )[0];
+    expect(revision?.id).toBeTruthy();
+    const authorizationId = newId("auth");
+    const repositoryId = newId("repo");
+    const fullName = `synthetic/note-${repositoryId.slice(-6)}`;
+    await db.insert(integrationAuthorizations).values({
+      id: authorizationId,
+      pilotId: seeded.pilotId,
+      status: "CONNECTED",
+      accountLogin: "synthetic",
+      installationId: "9001",
+    });
+    await db.insert(authorizedRepositories).values({
+      id: repositoryId,
+      pilotId: seeded.pilotId,
+      authorizationId,
+      owner: "synthetic",
+      name: "note",
+      fullName,
+      permissionsJson: JSON.stringify({ contents: "write", pull_requests: "write" }),
+    });
+    const attached = await attachRepositoryToProject(seeded.pilotId, seeded.projectId, repositoryId);
+    expect(attached.status === "ATTACHED" || attached.status === "ALREADY_ATTACHED").toBe(true);
+    const prepared = await preparePublication({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      documentId: saved.documentId,
+      revisionId: revision!.id,
+      repositoryId,
+      targetPath: "docs/note.md",
+      targetBranch: "main",
+      correlationKey: newId("corr"),
+    });
+    expect(prepared.status).toBe("PREPARED");
+    expect(prepared.plan?.documentId).toBe(saved.documentId);
+    expect(prepared.plan?.revisionId).toBe(revision!.id);
+    await expect(dispatchPublication({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+    })).rejects.toThrow(/non autorisée/i);
+    const mandated = await authorizePublication({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+      statement: "Je mandate la publication de cette note",
+      inspectedFingerprint: prepared.plan!.inspection.inspectionFingerprint,
+    });
+    expect(mandated.status).toBe("AUTHORIZED");
+    const published = await dispatchPublication({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+    });
+    expect(published.status).toBe("COMPLETED");
+    const again = await dispatchPublication({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+    });
+    expect(again.idempotent).toBe(true);
+    const rows = await db.select().from(effectAttempts).where(eq(effectAttempts.projectId, seeded.projectId));
+    expect(rows.some((row) => row.id === prepared.attemptId && row.kind === "GIT_PUBLICATION" && row.status === "COMPLETED")).toBe(true);
+    expect(rows.some((row) => row.kind === "GIT_MERGE")).toBe(false);
+    const other = await seedPilotProjectWithCognitiveFiliation("Publication autre");
+    await expect(dispatchPublication({
+      pilotId: other.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+    })).rejects.toThrow();
+  });
+});
 ```
 
+## Fichier projects/sfia-studio-next/web/tests/continuous-integration/held-production-access.test.ts
 
-### projects/sfia-studio-next/web/tests/continuous-integration/product-integrity.test.ts
+```
+import { describe, expect, it } from "vitest";
+import { visibleProductionContent } from "@/components/figma/held-production-access";
+
+const scope = { projectId: "prj_a", attemptId: "efx_a", repository: "org/repo" };
+const reading = { ...scope, path: "src/app.ts", commitSha: "a".repeat(40), content: "CORPS-CI" };
+const piece = {
+  consultable: true,
+  files: [{ path: reading.path, commitSha: reading.commitSha, currentAccess: "authorized" }],
+};
+
+describe("held production confidentiality", () => {
+  it("shows the body only while project, attempt, repository, path, commit and access still match", () => {
+    expect(visibleProductionContent(scope, piece, reading)).toBe("CORPS-CI");
+    expect(visibleProductionContent({ ...scope, projectId: "prj_b" }, piece, reading)).toBeNull();
+    expect(visibleProductionContent({ ...scope, attemptId: "efx_b" }, piece, reading)).toBeNull();
+    expect(visibleProductionContent({ ...scope, repository: "org/other" }, piece, reading)).toBeNull();
+    expect(visibleProductionContent(scope, piece, { ...reading, path: "src/other.ts" })).toBeNull();
+    expect(visibleProductionContent(scope, piece, { ...reading, commitSha: "b".repeat(40) })).toBeNull();
+    expect(visibleProductionContent(scope, {
+      consultable: true,
+      files: [{ ...piece.files[0]!, currentAccess: "inaccessible" }],
+    }, reading)).toBeNull();
+    expect(visibleProductionContent(scope, piece, null)).toBeNull();
+  });
+
+  it("does not resurrect a cleared body when the right returns", () => {
+    const revoked = visibleProductionContent(scope, {
+      consultable: true,
+      files: [{ ...piece.files[0]!, currentAccess: "inaccessible" }],
+    }, reading);
+    expect(revoked).toBeNull();
+    const restoredWithoutNewRead = visibleProductionContent(scope, piece, null);
+    expect(restoredWithoutNewRead).toBeNull();
+    expect(visibleProductionContent(scope, piece, reading)).toBe("CORPS-CI");
+  });
+});
+```
+
+## Fichier projects/sfia-studio-next/web/tests/continuous-integration/product-integrity.test.ts
 
 ```
 import { describe, expect, it } from "vitest";
@@ -3139,80 +3118,153 @@ describe("schema constraints", () => {
 });
 ```
 
+## Fichier projects/sfia-studio-next/web/tests/continuous-integration/setup.ts
 
-### projects/sfia-studio-next/web/tests/continuous-integration/database-isolation.test.ts
+```
+import { assertApprovedCiDatabaseUrl } from "@/lib/ci-database-gate";
+
+for (const name of [
+  "OPENAI_API_KEY",
+  "GITHUB_TOKEN",
+  "GH_TOKEN",
+  "STUDIO_E2E",
+  "STUDIO_VISUAL_REFERENCE",
+  "STUDIO_DEV_AUTO_SESSION",
+  "STUDIO_DEV_TEST_LOGIN",
+  "SFIA_G_LIVE_API",
+  "SFIA_G_WEB_PUBLIC",
+  "SFIA_REALIZATION_ANALYSIS_LIVE",
+  "STUDIO_FORCE_NORA_FIXTURE",
+  "STUDIO_NORA_SIMULATED_PROVIDER",
+  "SFIA_WEB_SEARCH_ISOLATION_PROVEN",
+]) {
+  delete process.env[name];
+}
+process.env.SFIA_CI_DATABASE_ISOLATION = "synthetic";
+if (!process.env.CI_DATABASE_RUNTIME) process.env.CI_DATABASE_RUNTIME = "local";
+process.env.STUDIO_LANE = "CI";
+process.env.SFIA_COG_PROFILE_TYPE = "TEST_BOUNDARY";
+process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
+process.env.STUDIO_GITHUB_PROVIDER = "scripted";
+process.env.CURSOR_API_KEY = "[synthetic-cursor-key]";
+
+if (!process.env.DATABASE_URL) {
+  throw new Error("CI_DATABASE_URL_MISSING");
+}
+assertApprovedCiDatabaseUrl(process.env.DATABASE_URL);
+```
+
+## Fichier projects/sfia-studio-next/web/tests/continuous-integration/synthetic-session.test.ts
 
 ```
 import { describe, expect, it } from "vitest";
-import {
-  assertApprovedCiDatabaseUrl,
-  CiDatabaseGateError,
-} from "@/lib/ci-database-gate";
+import { createSyntheticCiSession } from "./synthetic-session";
 
-describe("synthetic database identity", () => {
-  it("accepts the local continuous-integration target", () => {
-    const url = assertApprovedCiDatabaseUrl(
-      "postgresql://ci:ci@127.0.0.1:5436/sfia_studio_next_ci",
-    );
-    expect(url.pathname).toBe("/sfia_studio_next_ci");
-  });
-
-  it("refuses the operator DEV port and database", () => {
-    expect(() =>
-      assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5433/sfia_next_dev"),
-    ).toThrow(CiDatabaseGateError);
-  });
-
-  it("refuses the RECETTE port even with the synthetic name", () => {
-    expect(() =>
-      assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5434/sfia_studio_next_ci"),
-    ).toThrow(CiDatabaseGateError);
-  });
-
-  it("refuses the historical e2e database name", () => {
-    expect(() =>
-      assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5436/sfia_next_e2e"),
-    ).toThrow(CiDatabaseGateError);
-  });
-
-  it("refuses a non-synthetic role, connection options, and local port 5432", () => {
-    expect(() =>
-      assertApprovedCiDatabaseUrl("postgresql://postgres:ci@127.0.0.1:5436/sfia_studio_next_ci"),
-    ).toThrow(CiDatabaseGateError);
-    expect(() =>
-      assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5436/sfia_studio_next_ci?sslmode=disable"),
-    ).toThrow(CiDatabaseGateError);
-    expect(() =>
-      assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5432/sfia_studio_next_ci"),
-    ).toThrow(CiDatabaseGateError);
-  });
-
-  it("accepts the GitHub Actions service mapping only in that runtime", () => {
-    const previous = process.env.CI_DATABASE_RUNTIME;
-    process.env.CI_DATABASE_RUNTIME = "github-actions";
-    const url = assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5432/sfia_studio_next_ci");
-    expect(url.port).toBe("5432");
-    expect(() =>
-      assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5436/sfia_studio_next_ci"),
-    ).toThrow(CiDatabaseGateError);
-    if (previous === undefined) delete process.env.CI_DATABASE_RUNTIME;
-    else process.env.CI_DATABASE_RUNTIME = previous;
+describe("synthetic CI session", () => {
+  it("is accepted by Better Auth without a product bypass", async () => {
+    const session = await createSyntheticCiSession();
+    expect(session.pilotId.length).toBeGreaterThan(0);
+    expect(session.cookieName).toContain("session_token");
+    expect(session.cookieValue.includes(".")).toBe(true);
   });
 });
 ```
 
-
-### projects/sfia-studio-next/web/tests/continuous-integration/entry.browser.ts
+## Fichier projects/sfia-studio-next/web/tests/continuous-integration/synthetic-session.ts
 
 ```
-import { expect, test } from "@playwright/test";
+import { serializeSignedCookie } from "better-call";
+import { ensurePilotForAuthUser } from "../../src/domains/identity/provision-pilot";
+import { auth } from "../../src/lib/auth";
+import { assertApprovedCiDatabaseUrl } from "../../src/lib/ci-database-gate";
 
-test("serves the entry page and refuses operator login on the CI lane", async ({ page, request }) => {
-  const response = await page.goto("/login");
-  expect(response?.ok()).toBe(true);
-  await expect(page.locator("body")).toBeVisible();
-  const login = await request.post("/api/dev/login", { data: { pilot: "a" } });
-  expect(login.status()).toBe(403);
+/**
+ * Test-only Better Auth session on the synthetic CI database.
+ * The product authentication policy is not changed.
+ */
+export async function createSyntheticCiSession(): Promise<{
+  cookieName: string;
+  cookieValue: string;
+  pilotId: string;
+}> {
+  if ((process.env.STUDIO_LANE ?? "") !== "CI") throw new Error("CI_SESSION_LANE");
+  if (process.env.STUDIO_DEV_TEST_LOGIN === "1") throw new Error("CI_SESSION_DEV_LOGIN");
+  const secret = process.env.BETTER_AUTH_SECRET ?? "";
+  if (!secret.startsWith("synthetic-ci-") || secret.length < 32) throw new Error("CI_SESSION_SECRET");
+  assertApprovedCiDatabaseUrl(process.env.DATABASE_URL);
+  const ctx = await auth.$context;
+  const email = `ci-${crypto.randomUUID()}@example.invalid`;
+  const user = await ctx.internalAdapter.createUser({
+    name: "Pilote CI",
+    email,
+    emailVerified: true,
+  }, { method: "oauth" });
+  const session = await ctx.internalAdapter.createSession(user.id);
+  if (!session?.token) throw new Error("CI_SESSION_TOKEN_MISSING");
+  const pilot = await ensurePilotForAuthUser(user.id);
+  const cookieName = ctx.authCookies.sessionToken.name;
+  const serialized = await serializeSignedCookie(cookieName, session.token, secret);
+  const raw = serialized.split(";")[0] ?? "";
+  const cookieValue = decodeURIComponent(raw.slice(raw.indexOf("=") + 1));
+  const resolved = await auth.api.getSession({
+    headers: new Headers({ cookie: `${cookieName}=${cookieValue}` }),
+  });
+  if (!resolved?.user?.id || !resolved.session?.id) throw new Error("CI_SESSION_REJECTED");
+  return { cookieName, cookieValue, pilotId: pilot.pilotId };
+}
+```
+
+## Fichier projects/sfia-studio-next/web/tsconfig.continuous-integration.json
+
+```
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "plugins": []
+  },
+  "include": [
+    "next-env.d.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "tests/continuous-integration/**/*.ts",
+    "scripts/ci/**/*.ts"
+  ],
+  "exclude": ["node_modules", ".next", ".next-e2e"]
+}
+```
+
+## Fichier projects/sfia-studio-next/web/vitest.continuous-integration.config.ts
+
+```
+import path from "path";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  esbuild: { jsx: "automatic" },
+  test: {
+    environment: "node",
+    include: ["tests/continuous-integration/**/*.test.ts"],
+    fileParallelism: false,
+    sequence: { concurrent: false },
+    setupFiles: [path.resolve(__dirname, "tests/continuous-integration/setup.ts")],
+    env: {
+      SFIA_CI_DATABASE_ISOLATION: "synthetic",
+      STUDIO_LANE: "CI",
+      SFIA_COG_PROFILE_TYPE: "TEST_BOUNDARY",
+      SFIA_CURSOR_EFFECT_MODE: "SCRIPTED",
+      STUDIO_GITHUB_PROVIDER: "scripted",
+      SFIA_WEB_SEARCH_ENABLED: "0",
+      SFIA_WEB_SEARCH_LIVE: "0",
+      SFIA_BOOT_DEFER_NORA: "0",
+      SFIA_ADMIN_USAGE_COLLECTOR: "0",
+      CURSOR_API_KEY: "[synthetic-cursor-key]",
+    },
+  },
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "./src"),
+    },
+  },
 });
 ```
 
