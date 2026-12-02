@@ -128,8 +128,8 @@ export function extractPilotAuthorizedExactQueries(pilotText: string): string[] 
   if (poison.some((p) => lower.includes(p))) return [];
 
   const patterns = [
-    /AUTHORIZE_PUBLIC_QUERY\s*:\s*[«"']([^»"']+)[»"']/i,
-    /Autoriser\s+la\s+recherche\s+publique\s+exacte\s*:\s*[«"']([^»"']+)[»"']/i,
+    /AUTHORIZE_PUBLIC_QUERY\s*:\s*"([^"]+)"/i,
+    /Autoriser\s+la\s+recherche\s+publique\s+exacte\s*:\s*«([^»]+)»/i,
   ];
 
   const out: string[] = [];

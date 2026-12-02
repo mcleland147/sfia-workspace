@@ -1478,13 +1478,25 @@ export async function runNoraCognitiveTurn(
             d6BindingByQuery.set(auth.query.toLowerCase(), auth.decisionId);
           }
         }
-        if (isDedicatedAuthorizePublicQueryAct(input.userText)) {
-          const auth = await evaluateWebPublicQueryAuthority({
+        if (isDedicatedAuthorizePublicQueryAct(input.userText) && projectIdForWeb) {
+          let auth = await evaluateWebPublicQueryAuthority({
             pilotText: input.userText,
-            projectId: projectIdForWeb || null,
+            projectId: projectIdForWeb,
             pilotId: input.pilotId,
             policyVersion: policy.policyVersion,
           });
+          if (!auth.allowed && auth.reasonCode === "DECISION_NOT_FOUND") {
+            const { bindDedicatedPublicQueryAct } = await import(
+              "./web-public-query-authority"
+            );
+            auth = await bindDedicatedPublicQueryAct({
+              pilotText: input.userText,
+              projectId: projectIdForWeb,
+              pilotId: input.pilotId,
+              policyVersion: policy.policyVersion,
+              sourceRef: `turn:${(input.turnCommandId ?? work.id).slice(0, 160)}`,
+            });
+          }
           if (auth.allowed) {
             d6BoundExactQueries.push(auth.query);
             d6BindingByQuery.set(auth.query.toLowerCase(), auth.decisionId);

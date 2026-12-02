@@ -4,6 +4,7 @@ import {
   buildWebPublicQueryObjectRef,
   fingerprintWebPublicQueryInspection,
   inspectWebPublicQueryAuthorityCandidate,
+  planDedicatedPublicQueryBinding,
   parseWebPublicQueryEffectConditions,
   promoteExactQueriesFromAuthority,
   validateWebPublicQueryDecisionRow,
@@ -426,5 +427,37 @@ describe("S5 — inspect→apply with mocked DB (create→inspect→apply)", () 
     expect(applied.decisionId).toBe("dec_applied_1");
     expect(applied.query).toBe(basePayload.query);
     expect(inserted.length).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("dedicated public query act", () => {
+  it("accepts the French product sentence and plans a confirmed inspection", () => {
+    const query = "solutions publiques de gestion d'interventions terrain";
+    const pilotText = `Autoriser la recherche publique exacte : « ${query} »`;
+    expect(extractPilotAuthorizedExactQueries(pilotText)).toEqual([query]);
+    const plan = planDedicatedPublicQueryBinding({
+      pilotText,
+      projectId: basePayload.projectId,
+      pilotId: basePayload.pilotId,
+      policyVersion: basePayload.policyVersion,
+      now: Date.parse("2026-12-02T12:00:00.000Z"),
+    });
+    expect(plan.ok).toBe(true);
+    if (!plan.ok) return;
+    expect(plan.confirmed).toBe(true);
+    expect(plan.inspectedFingerprint).toBe(plan.inspection.inspectedFingerprint);
+    expect(plan.inspection.payload.query).toBe(query);
+    expect(plan.inspection.payload.purpose).toMatch(/hors catalogue/);
+    expect(plan.inspection.payload.purpose).not.toMatch(/proj_|pilot_/);
+  });
+
+  it("does not plan a binding from an ordinary research sentence", () => {
+    const plan = planDedicatedPublicQueryBinding({
+      pilotText: "Recherche la version LTS actuelle de Node.js et cite tes sources.",
+      projectId: basePayload.projectId,
+      pilotId: basePayload.pilotId,
+      policyVersion: basePayload.policyVersion,
+    });
+    expect(plan.ok).toBe(false);
   });
 });

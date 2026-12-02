@@ -47,6 +47,22 @@
 
 ---
 
+## Complément 2026-12-02 — parcours produit, sans émission
+
+Morris a reçu la dictée avec des réserves de confort et de fidélité non bloquantes. Le DEV normal reste `SFIA_WEB_SEARCH_ENABLED=0` et `SFIA_WEB_SEARCH_LIVE=0`. Les outils ne sont donc pas exposés, et aucune recherche n'est exécutée.
+
+Le catalogue de dix requêtes enregistre un sujet connu lorsque ses jetons sont dans le message. Un sujet absent est proposé par Nora, sans sortie réseau. Le message dédié `Autoriser la recherche publique exacte : « … »` est maintenant inspecté puis enregistré comme HumanDecision, avec l'empreinte de cette inspection. Une phrase de recherche ordinaire ne crée pas cette décision. Le catalogue n'est pas devenu une autorisation libre.
+
+Enveloppe proposée pour un GO ultérieur, non armée :
+- corpus public seulement, dans le Travail réel ;
+- `max_tool_calls=1` par réponse du worker lorsque la campagne WEB est attachée ;
+- cette borne n'est pas un plafond du nombre de recherches facturées ;
+- un plafond de 3 tentatives HTTP pour tout le processus n'est pas compatible avec un tour Nora plus le worker ;
+- la campagne existante peut limiter les recherches hébergées et les ouvertures directes sans devenir le mode permanent du DEV ;
+- aucun effet métier, aucun retry hors enveloppe, rollback par WEB OFF.
+
+Risque résiduel à accepter avant toute émission : les destinations hébergées et le décompte facturable peuvent s'écarter de `max_tool_calls`. G-WEB-MIXED reste fermé.
+
 ## Scénario LIVE public borné (préparé, NOT RUN)
 
 1. Corpus : pages de référence publiques (ex. MDN / docs OpenAI publiques).

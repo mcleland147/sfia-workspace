@@ -1495,7 +1495,9 @@ export async function buildPublicWebFrontierTools(input: {
                   admitted.reason,
                   "PROPOSED_QUERY_STAGED_FOR_PILOT",
                   "NO_EGRESS_UNTIL_EXACT_AUTHORIZATION",
-                  'Ask Pilote: AUTHORIZE_PUBLIC_QUERY: "' + staged.query + '"',
+                  "Demander au Pilote un message qui contient seulement : Autoriser la recherche publique exacte : « " +
+                    staged.query +
+                    " »",
                 ],
                 mode: webMode(),
               };

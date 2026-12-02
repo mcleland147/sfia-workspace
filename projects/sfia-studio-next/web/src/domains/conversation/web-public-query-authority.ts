@@ -808,6 +808,87 @@ export async function reverifyWebPublicQueryAuthorityAtEgress(input: {
   return verdict;
 }
 
+/** Public purpose stored on an exceptional query decision. No project context. */
+export const DEDICATED_PUBLIC_QUERY_PURPOSE =
+  "Recherche publique hors catalogue demandée par le Pilote";
+
+/**
+ * Inspect a dedicated Pilote act and return the exact apply arguments.
+ * Does not write. The act itself is the confirmation of that quoted query.
+ */
+export function planDedicatedPublicQueryBinding(input: {
+  pilotText: string;
+  projectId: string;
+  pilotId: string;
+  policyVersion: string;
+  now?: number;
+}):
+  | {
+      ok: true;
+      inspection: WebPublicQueryInspection;
+      inspectedFingerprint: string;
+      confirmed: true;
+    }
+  | { ok: false; reasonCode: string; reason: string; parsedQuery?: string } {
+  const inspected = inspectWebPublicQueryAuthorityCandidate({
+    pilotText: input.pilotText,
+    projectId: input.projectId,
+    pilotId: input.pilotId,
+    purpose: DEDICATED_PUBLIC_QUERY_PURPOSE,
+    policyVersion: input.policyVersion,
+    now: input.now,
+  });
+  if (!inspected.ok) return inspected;
+  return {
+    ok: true,
+    inspection: inspected.inspection,
+    inspectedFingerprint: inspected.inspection.inspectedFingerprint,
+    confirmed: true,
+  };
+}
+
+/**
+ * Bind a dedicated public-query act to a HumanDecision.
+ * Free-form research text never reaches this function: inspection rejects it.
+ */
+export async function bindDedicatedPublicQueryAct(input: {
+  pilotText: string;
+  projectId: string;
+  pilotId: string;
+  policyVersion: string;
+  sourceRef: string;
+  now?: number;
+}): Promise<WebQueryAuthorityVerdict> {
+  const plan = planDedicatedPublicQueryBinding(input);
+  if (!plan.ok) {
+    const known = [
+      "PROJECT_REQUIRED",
+      "POISON_OR_NON_DEDICATED",
+      "PILOT_MISMATCH",
+      "POLICY_VERSION_REQUIRED",
+      "PURPOSE_REQUIRED",
+      "EXPIRED",
+    ] as const;
+    const reasonCode = (known as readonly string[]).includes(plan.reasonCode)
+      ? (plan.reasonCode as (typeof known)[number])
+      : "POISON_OR_NON_DEDICATED";
+    return {
+      allowed: false,
+      reasonCode,
+      reason: plan.reason,
+      parsedQuery: plan.parsedQuery,
+    };
+  }
+  return applyWebPublicQueryAuthorityDecision({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    inspection: plan.inspection,
+    inspectedFingerprint: plan.inspectedFingerprint,
+    confirmed: plan.confirmed,
+    sourceRef: input.sourceRef,
+  });
+}
+
 /**
  * Technical parse alone never grants egress. When projectId is present,
  * require an APPLICABLE HumanDecision RECORD_DECISION bound to the payload.
