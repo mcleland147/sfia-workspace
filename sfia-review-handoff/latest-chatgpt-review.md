@@ -1,3271 +1,4215 @@
-# SFIA Studio Next — CI acceptance review
+# SFIA Studio Next — restructuration documentaire
 
-Date: 2026-12-02 06:48 CET
-Delivery: DELIV-2026-12-02-STUDIO-NEXT-CI-ACCEPTANCE
-Cycle: 8 — Delivery. Profil Critical. EVOL. NO RELEASE.
-Exécutant: Cursor. Autorité: Morris.
+Date : 2026-12-02 07:31 CET
+Cycle : 8 — Delivery. Profil Standard. Typologie DOC.
+Delivery : étape 2, restructuration physique du référentiel.
+GO Morris du 2026-12-02 consommé pour le preflight, l'espace isolé, les 20 compléments, les déplacements qualifiés, la préservation des 25 variantes, les corrections mécaniques hors chemins protégés, les contrôles et ce handoff.
 
 ## Verdict
 
-CONTINUOUS INTEGRATION COMPLETE
-LOCAL VALIDATION PASS
-ESSENTIAL PRODUCT INTEGRITY CONTROLS VERIFIED
-READY FOR INDEPENDENT REVIEW
-REMOTE CI NOT RUN
+DOCUMENTARY RESTRUCTURING — COMPLETE AT QUALIFIED STRUCTURAL SCOPE.
+DOCUMENTARY INTEGRITY — VERIFIED.
+READY WITH DOCUMENTED RESERVES.
+READY FOR INDEPENDENT CHATGPT REVIEW.
 
 R5 IN PROGRESS. ML5 OPEN. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 Livraison 1 NOT ACCEPTED. Lot 1 NOT ACCEPTED. Lot 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES. Lot 3 FINAL ACCEPTANCE PENDING.
-C4-R02 périmètre déterministe fermé. C4-R03 accepté visuellement. C4-R04 OPEN / NON BLOQUANT.
-RECETTE protégée à d265611b. PID 17887 sur 127.0.0.1:3200. PostgreSQL 5434. Base sfia_next_recette_ml4. Schéma 031.
-
-## Réponses demandées
-
-La CI est prête localement. La commande unique a terminé en 64 secondes.
-La session navigateur est établie. Better Auth accepte le cookie signé dans le test. Le parcours ouvre le portefeuille et le projet, retrouve la donnée après rechargement, puis reçoit 401 sans cookie.
-Le scénario de publication Git substituée est exercé, mandat compris, sans merge.
-Le scénario de continuité est exercé : un second dispatch est idempotent et le retour substitué mobilise la tentative.
-C4-R01 est démontré au périmètre de consultation. Le dépôt comparé vient de la projection courante. Un corps effacé ne revient pas sans nouvelle lecture.
-Le dispositif reste simple : une commande, un workflow, un Required Gate, trois familles.
-Aucun écart bloquant local. La CI distante n'a pas été lancée. Le confinement réseau complet n'est pas revendiqué.
-La qualité cognitive réelle, les fournisseurs réels, OAuth LIVE, la fidélité UX exhaustive et la qualification transactionnelle étendue relèvent de la qualification produit.
+Aucun statut produit n'est promu. Fake/Real : N/A. ENV-01 et Product Versioning : N/A, activité documentaire seule.
 
 ## Git Truth
 
-Dépôt mcleland147/sfia-workspace. Worktree /Users/morris/Projects/sfia-wt-next-ml5-20261123.
-Branche sfia/next-ml5-integrated-delivery-20261123.
-HEAD d265611b19508401df2f53b9808bb6dc04ba4c82. Index vide. Aucun commit produit.
-origin/main 997897fd7cf914771e7d08e8030dc7123fab7d25. Merge-base identique.
-Branche documentaire a01d1c8cf47af43f00672c3204eb9c4a6ee2275c. Non mergée, non modifiée.
-Handoff de départ aea7767e333e4db356ffab91524f46e8fc13f0b6. Blob f60d966f5e88178f869d6a8d2660c3d65f33e35a.
-L'arbre local est dirty. Cet état est le candidat CI non publié. Aucun reset.
+Dépôt mcleland147/sfia-workspace.
+HEAD produit et base de ce worktree : d265611b19508401df2f53b9808bb6dc04ba4c82.
+Arbre dépôt 1e153f3e0d07b4437e1fa74943e1810a6e3fa68a.
+Arbre web d962f889d8c24a5df30264f94345d75241edc832, inchangé en fin de cycle, working tree web vide.
+origin/main 997897fd7cf914771e7d08e8030dc7123fab7d25. 0f1d37c3 est ancêtre du produit.
+Branche documentaire d885b97e17f40b3aef63f3e93af4c7aac608de43, arbre b37d7d4bba38ad2f20bd5729cf94807a755cc43f, parent a01d1c8c.
+Git natif ne trouve aucun merge-base entre le HEAD produit et cette branche documentaire. 0f1d37c3 n'en est pas ancêtre. Le cycle n'a pas inventé une autre baseline : les deux commits nommés par le manifeste ont été utilisés tels quels.
+Worktree isolé : /Users/morris/Projects/sfia-wt-next-docs-20261202.
+Branche locale non publiée : docs/next-documentary-consolidation-20261202.
+HEAD final du worktree : d265611b. Index vide. Aucun commit projet.
+Le worktree CI n'a pas été modifié. Aucun service, build, base ou appel fournisseur.
 
-## Sources lues pour ce cycle
+## Sources lues
 
-Les sources de processus, de gouvernance, d'architecture et de décision avaient été lues aux cycles précédents et n'ont pas été relues en entier. Pour les oracles de ce cycle : auth.ts, session.ts, provision-pilot.ts, la signature better-call, effect-service prepare/authorize/dispatch publication, le conducteur Nora, held-production-access.ts et CursorRealizationSurface.tsx. Le handoff aea7767e est la base. Aucun PNG n'a été interprété.
+Template v2.6, blob f4fdb488fdf81fa9bf874c1c24c1a22d0cb296c1.
+Routing, blob 3315bbae4757ad42255d16cba47d9e32be2a7842.
+SEF, blob ef85ba1eda6ce5eaddd75eca3ca299a10cd05ad4.
+Nommage, blob 9cdd253d84b73260b624c8856a62e6fbb5e7c87e.
+Environnements, blob 14b61f0d1265cf85fcca09b028dd09bd8c71597f.
+Versioning, blob 8bc93e0fafac0f981c446e978a37f5f93d183875.
+Conception v1.1, blob documentaire 9134e1f702eaff209d1609889764f0966ea17241, lue intégralement par sa structure et ses règles de mapping. Le fichier placé a ensuite reçu des corrections de liens.
+Manifeste fourni, SHA-256 a0dbaf2034feebcb3431779a63ca5b6edd590e5cf000ee33a4e142a3dacecd8f.
 
-## Architecture maintenue
+## Preflight du manifeste
 
-Une commande : npm run ci:qualify.
-Un workflow : .github/workflows/sfia-studio-next-ci.yml.
-Un Required Gate : SFIA Studio Next Required Gate.
-Trois familles : technique, intégrité PostgreSQL, navigateur.
-Aucun nouveau moteur d'authentification, aucun bypass, aucun endpoint de secours, aucune migration.
+522 chemins uniques. KEEP 92. MOVE 150. HOLD 280. Compléments 20. Variantes 25.
+Chaque blob et chaque taille correspondent à git ls-tree du commit source nommé.
+Somme des tailles : 24 306 655 octets.
+Empreinte canonique recalculée, tri des chemins, sans LF final : SHA-256 daf600f716d17f0c61ca13ce9396c66ae342d94c391c93830d20660af48654f9. FNV-1a 32 : 157d93cb.
+Aucune collision de destination sur le placement retenu. Aucun chemin absolu, aucune traversée, aucun symlink. Aucun écrasement des 25 variantes : 0 fichier final n'a le blob documentaire divergent.
 
-## Travail 1 — session authentifiée
+## Dépendances
 
-createSyntheticCiSession crée un utilisateur et une session par les primitives Better Auth, appelle ensurePilotForAuthUser, puis signe le cookie avec le secret synthétique du processus CI. auth.api.getSession doit accepter ce cookie avant que le test continue. Le produit n'est pas modifié. STUDIO_LANE reste CI. STUDIO_DEV_TEST_LOGIN n'est pas activé.
-Le parcours Playwright conserve GET /login 200 et POST /api/dev/login 403. Il crée un projet synthétique, ouvre le portefeuille, suit le lien du projet, retrouve le nom après rechargement, lit le portefeuille authentifié, efface le cookie et obtient 401.
-Preuve : Playwright 2/2 dans la qualification isolée. Le test unitaire de signature est passé avant et pendant cette qualification.
+Méthode : résolution des liens Markdown relatifs et absolus du corpus, plus recherche des chemins dans governance, cki, web, method, prompts, scripts et workflows. Les entrées incoming_links vides du manifeste n'ont pas été prises pour une absence de consommateur.
+Un déplacement a été bloqué lorsque le chemin figure dans un fichier protégé. Le diff de ces liens n'est pas appliqué. Il exigerait un GO spécifique sur la roadmap ou les décisions.
+Les deux anomalies connues : l'UUID 28376cd8-26ca-4d04-95ec-34395679e40f reste une référence non résolue, sans URL inventée. Le plan audio ML3, absent de la branche documentaire et présent dans le produit, est relié à sa destination réelle.
 
-## Travail 2 — publication Git
+## Exécution constatée
 
-preparePublication reçoit le document et la révision AVAILABLE. authorizePublication exige le mandat et l'empreinte inspectée. dispatchPublication sans mandat est refusé. Après mandat, le statut est COMPLETED, un second dispatch est idempotent, aucun effect attempt GIT_MERGE n'est créé, et un autre Pilote est refusé. Le fournisseur est scripted. Aucun appel GitHub REAL.
+MOVE produit exécutés : 98.
+MOVE produit différés : 35, maintenus à la source.
+Compléments importés : 20, octets du blob documentaire, puis liens mécaniques lorsque nécessaire.
+HOLD G2 déplacés en bloc : 122, vers validation-qualite/preuves/figma/g2-source/.
+HOLD conservés : 158. Ensemble 08, evidence et qualification ML2 restent en place parce que des scripts ou tests de web/ citent leurs chemins. Les 15 documents UX parents restent en place parce que la roadmap et des décisions les citent.
+KEEP produit : inchangés de chemin.
+Index créés : 0. Aucun dossier vide.
+Références actualisées : 68 documents, et uniquement l'URL des liens Markdown.
+Liens Markdown cassés avant : 20. Après : 15. Nouveaux liens cassés : 0.
+G2 verify avant et après le déplacement : VERIFY PASS. Aucune comparaison visuelle Figma n'est revendiquée.
+Fichiers hors web : 522. web/ : 1075, identique à d962f889.
 
-## Travail 3 — continuité
+## Réserves
 
-Après l'unique envoi scripté, un nouveau dispatchCursorExecution est idempotent et le compteur d'envoi ne bouge pas. postUserMessageAndNora, avec le rattachement de la tentative, persiste un retour COMPLETE. Le substitut observe toolScope.attemptId égal à la tentative. Le compteur d'envoi reste inchangé.
+La base commune annoncée n'est pas un ancêtre Git de la branche documentaire.
+35 déplacements et 158 HOLD restent en place. Leurs cibles conditionnelles sont reportées jusqu'à un GO sur les consommateurs protégés.
+La réconciliation sémantique des 25 variantes n'est pas faite.
+Aucune étape 3 n'est ouverte. Aucun commit ni push de la branche documentaire locale.
 
-## Travail 4 — oracle Nora
+## Décision Morris utile ensuite
 
-Le test du tour substitué attend result.status COMPLETE, result.noraMode provider-simulated, au moins un appel du substitut, et la réponse persistée. La route HTTP ne reçoit pas generateReply. Aucun mode LIVE.
+Autoriser, ou non, la mise à jour mécanique des liens dans governance/roadmap.md et governance/decisions/ pour débloquer les 35 MOVE et les documents UX parents. Sans ce GO, ces fichiers restent à leur chemin actuel.
 
-## Travail 5 — C4-R01
+## Mapping effectif
 
-La réponse tardive compare l'identité demandée au dépôt de la projection courante. Une tentative absente ne sert pas de repli. Si la projection n'autorise plus le corps, l'état mémorisé est effacé. Le rétablissement du droit avec une lecture nulle ne réaffiche rien. Une nouvelle lecture autorisée réaffiche le corps. Les deux consommateurs appellent le même contrôle. C4-R04 n'est pas traité. Aucun endpoint nouveau.
+SOURCE | DESTINATION | BLOB SOURCE | STATUT
 
-## Travail 6 — isolation
+CHANGELOG.md | CHANGELOG.md | 493308afe6c71d8e4fa68d6eb057bbbd4d294f93 | CONSERVE
+README.md | README.md | bf238678d1f2173fb67ab6c6239f8472d7361cea | CONSERVE
+architecture-technique/allocation-cognitive-recherche-web-et-finops.md | architecture-technique/allocation-cognitive-recherche-web-et-finops.md | 6835e9e3f501644669831965edcec6663a53fb6c | IMPORTE
+architecture-technique/cadrage-r4.md | architecture-technique/cadrage-r4.md | 4d54ced7f3ea5be4b81b138ea4d0fe4993335c22 | CONSERVE
+architecture-technique/conducteur-cognitif-et-production-nora.md | architecture-technique/conducteur-cognitif-et-production-nora.md | 2e35b2cc451e85fa029e24e0d7f160f55f98712b | CONSERVE
+architecture-technique/contrat-observabilite-transverse.md | architecture-technique/contrat-observabilite-transverse.md | ee4f56624282ad0d8eddf97342aeb83a9efee207 | CONSERVE
+architecture-technique/e1-continuite-cognitive-as-built.md | architecture-technique/e1-continuite-cognitive-as-built.md | 9abfcb36c068b90b5fa4c00a44d9d12b0c0dc175 | CONSERVE
+architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md | architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md | c9db527e6a71b85acfbccc1d1e07eeffa465a667 | CONSERVE
+cadrage/conduite-intentions-continuite-cognitive-nora-studio.md | cadrage/conduite-intentions-continuite-cognitive-nora-studio.md | caba62b74bf45b068b18f96b3bd7798e021b7102 | CONSERVE
+cadrage/vision-cible/README.md | cadrage/vision-cible/README.md | 3854bf75b321b7d5409807a0116267355764d8b5 | CONSERVE
+cadrage/vision-cible/assets/01-pilote-nora-capacites.png | cadrage/vision-cible/assets/01-pilote-nora-capacites.png | 5d3bd7592e8d9e46722167e93eaeb56e60f362ab | CONSERVE
+cadrage/vision-cible/assets/02-cockpit-architecture-conceptuelle.png | cadrage/vision-cible/assets/02-cockpit-architecture-conceptuelle.png | 93e0b6ff596f85067a15aaf081c129add390002e | CONSERVE
+cadrage/vision-cible/assets/03-mission-execution-restitution.png | cadrage/vision-cible/assets/03-mission-execution-restitution.png | 226316f5ce09cc3c53e6d8ed274b8c80598a2706 | CONSERVE
+cadrage/vision-produit.md | cadrage/vision-produit.md | 8641209f2a2bfe06874939041605c2228a8bffb8 | CONSERVE
+cki/01-cadrage.md | cki/01-cadrage.md | df6ef6bedafbaf4c3e1fe2dd962ebfa948dfae7d | CONSERVE
+cki/02-conception-fonctionnelle.md | cki/02-conception-fonctionnelle.md | 6ccaa4649dcc7c68a2b51d3d6fbf239ef5bd39cc | CONSERVE
+cki/03-architecture-fonctionnelle.md | cki/03-architecture-fonctionnelle.md | 351afce7501a2749d952b69e7bc386b9f7404ef0 | CONSERVE
+cki/04-ux-ui.md | cki/04-ux-ui.md | 9dc4b30fb5afccceb3338439a5f01fc014503089 | CONSERVE
+cki/05-backlog-user-stories.md | cki/05-backlog-user-stories.md | 3d2c5a5e30b5f1f2f210aac69cb74060cf4c7011 | CONSERVE
+cki/06-architecture-technique.md | cki/06-architecture-technique.md | bb77b9cded392b46f536869b66708ae7c489ebce | CONSERVE
+cki/07-integration-devops.md | cki/07-integration-devops.md | e2b62b57a45dc463f06bbdac6917823dbadb8fcc | CONSERVE
+cki/08-delivery-implementation.md | cki/08-delivery-implementation.md | cd4f290516b8a1d0759f208fb8eef345d63450df | CONSERVE
+cki/09-qa-validation.md | cki/09-qa-validation.md | 5b045206c597945cbca5094038d3e7ac81873ee9 | CONSERVE
+cki/10-securite-rssi.md | cki/10-securite-rssi.md | 34e191eee8efd059488f2a6949506761c0dab844 | CONSERVE
+cki/11-deploiement-release.md | cki/11-deploiement-release.md | 0907f53a685b68188c86bd7621676da7adb13908 | CONSERVE
+cki/12-observabilite-run-readiness.md | cki/12-observabilite-run-readiness.md | d1b5649e65dbfaaea6ccba1a97201a733dc91b29 | CONSERVE
+cki/13-pr-readiness.md | cki/13-pr-readiness.md | cd58cda417093fe771b54f2693b073aa890ab226 | CONSERVE
+cki/14-post-merge.md | cki/14-post-merge.md | f0e94a1f11edea3c5f8a727963aa4ad2a1a69125 | CONSERVE
+cki/15-capitalisation-rex.md | cki/15-capitalisation-rex.md | 8be239d229b1e1545fb55eb931f35b91a4dd5779 | CONSERVE
+cki/README.md | cki/README.md | f59d754db8bfd771f00c90405b8df5ccbb5aa023 | CONSERVE
+cki/manifest.v0.2.0.json | cki/manifest.v0.2.0.json | c331ec571ca2a2e4508976aab4041ae7c00cfbcf | CONSERVE
+cki/relations-methodologiques-cki.md | cki/relations-methodologiques-cki.md | af4f94d90c0951bce6bbb6410314677ab19d079e | CONSERVE
+conception-fonctionnelle/README.md | conception-fonctionnelle/README.md | 874d4d52be567d56a62037095d3d62a63c663051 | CONSERVE
+conception-fonctionnelle/acces-et-portefeuille.md | conception-fonctionnelle/acces-et-portefeuille.md | adc5edf373c59e0834fb30f0c2a844cb4d768399 | CONSERVE
+conception-fonctionnelle/allocation-cognitive-recherche-web-et-finops.md | conception-fonctionnelle/allocation-cognitive-recherche-web-et-finops.md | e1c2461754e0b9173e07c2d1daf612bf7038688d | IMPORTE
+conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md | conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md | 4636d088cccec8e05470148f8566395fb262d3b1 | CONSERVE
+conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md | conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md | 6a20f1515b4579f2160e13f548eb11de3f9380fd | CONSERVE
+conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md | conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md | 1a5f822f650442ba8325287dcfc65c81e9113e6e | IMPORTE
+conception-fonctionnelle/contrat-fonctionnel-depots-git-et-conduite-nora-candidat.md | conception-fonctionnelle/contrat-fonctionnel-depots-git-et-conduite-nora-candidat.md | 5d52aa625e73e2753253bea5cb448f8026403c17 | CONSERVE
+conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md | conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md | 765c680284996e0373ce36aa8ffe13da215be845 | CONSERVE
+conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md | conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md | 064245c1bb901c3bc3b875a363f7bf40f85bb470 | CONSERVE
+conception-fonctionnelle/integration-git-gouvernee.md | conception-fonctionnelle/integration-git-gouvernee.md | 664cbee23042d48af4e8213230b8be89530bfec1 | CONSERVE
+conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md | conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md | f511ec01e9ecfd9f5c4ec57f9534de9041d73ae3 | CONSERVE
+conception-fonctionnelle/realisation-operationnelle-gouvernee.md | conception-fonctionnelle/realisation-operationnelle-gouvernee.md | 1fefa7767dbc3ef6fddc36bdfb4a9bd5d6db4d0c | CONSERVE
+conception-fonctionnelle/resultats-et-preuves.md | conception-fonctionnelle/resultats-et-preuves.md | 2c30fb2fe6219c4e17b6720794fe60325563b86b | CONSERVE
+conception-fonctionnelle/revue-de-coherence-des-cki.md | conception-fonctionnelle/revue-de-coherence-des-cki.md | b06fe5c09a452b200144e2f4869cba502e8a35de | CONSERVE
+conception-fonctionnelle/revue-formelle-sortie-r2.md | conception-fonctionnelle/revue-formelle-sortie-r2.md | 8702ed4fbe0343b441053d75d71a28599de3c4a5 | CONSERVE
+conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md | conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md | bdd180ff69c619db86b5d3eac8a4d54ee4dd8d0b | CONSERVE
+construction/README.md | construction/README.md | 3d0fb10d460f8e884a91755e95088b0b63b9d8bb | CONSERVE
+construction/allocation-cognitive-adaptative-et-finops.md | construction/chantiers-actifs/allocation-cognitive-adaptative-et-finops.md | fb860c3eea08f1f17564de55c50a15e2e01d2451 | IMPORTE
+construction/as-built-ensemble-05-travail-nora-20261117.md | construction/as-built/as-built-ensemble-05-travail-nora-20261117.md | 1a260170c042b348b70b45bbae38adb9ac9dcf15 | MOVE
+construction/as-built-ensemble-06-journal-20261119.md | construction/as-built/as-built-ensemble-06-journal-20261119.md | 1a7bf3bc844e0482ac6f4edebc9416ea1c73be49 | MOVE
+construction/as-built-ensemble-06-journal-documents-20261120.md | construction/as-built-ensemble-06-journal-documents-20261120.md | 63fe670adb5a09c5a852e014df209c6457126a6f | MOVE DIFFERE
+construction/as-built-ml4d-sas-nora-convergence-20261116.md | construction/as-built/as-built-ml4d-sas-nora-convergence-20261116.md | 07c46cbad2c19acebc77b72ecfcb2688f3ccd001 | MOVE
+construction/as-built-ml5-activite-live-hierarchisee-20261125.md | construction/as-built/as-built-ml5-activite-live-hierarchisee-20261125.md | 46d64bdefa9a8c016ba2ba21e3815bc6adaf547a | MOVE
+construction/as-built-ml5-cognitive-consolidation-finale-20261126.md | construction/as-built/as-built-ml5-cognitive-consolidation-finale-20261126.md | accab927ed9abf384efebc4ebc333fba45ced32f | MOVE
+construction/as-built-ml5-cognitive-foundation-conformance-20261126.md | construction/as-built/as-built-ml5-cognitive-foundation-conformance-20261126.md | 8b6876a07bfaee4648490fcbffa661d7d0ece92d | MOVE
+construction/as-built-ml5-nora-capability-finalize-20261125.md | construction/as-built/as-built-ml5-nora-capability-finalize-20261125.md | b3719b604ebbed39191c9feda713cc585ab2f48b | MOVE
+construction/as-built-ml5-nora-studio-capability-interactions-20261125.md | construction/as-built/as-built-ml5-nora-studio-capability-interactions-20261125.md | 552a3b796c77e28ac95443697494930a7864eb11 | MOVE
+construction/as-built-ml5-operational-recette-parity-20261124.md | construction/as-built/as-built-ml5-operational-recette-parity-20261124.md | d0ea0d75656e2d05da2b59ce60bc15baefa74ba5 | MOVE
+construction/as-built-ml5-provider-native-bounds-20261126.md | construction/as-built/as-built-ml5-provider-native-bounds-20261126.md | 0e1319b0c4ced545e37b35eafa336d984430eacc | MOVE
+construction/as-built-ux004-open-preparation-breadcrumb-20261116.md | construction/as-built/as-built-ux004-open-preparation-breadcrumb-20261116.md | e50bc4f072141e2409eac96acb3bfbef7e799ccd | MOVE
+construction/cahier-recette-integree-ml5-convergence-20261127.md | validation-qualite/recettes/cahier-recette-integree-ml5-convergence-20261127.md | a71acbb215a90669b7f0932d128143c9d34192d3 | MOVE
+construction/consolidation-harmonisation-referentiel-documentaire.md | construction/chantiers-actifs/consolidation-harmonisation-referentiel-documentaire.md | 9134e1f702eaff209d1609889764f0966ea17241 | IMPORTE
+construction/contrat-acceptation-cognition-et-realisation-gouvernee.md | validation-qualite/contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md | 2f09dcf9a3676aba77d828df28601dc879c7a971 | MOVE
+construction/contrat-specification-macro-lot.md | construction/contrat-specification-macro-lot.md | c07c6e389a1c801e3cdf7c22fbdd799bd1d22038 | CONSERVE
+construction/convergence-fonctionnelle/as-built-continuite-nora-documents.md | construction/as-built/convergence-fonctionnelle/as-built-continuite-nora-documents.md | 01d4efaedd926767038c77088c3a11541135c9e2 | MOVE
+construction/convergence-fonctionnelle/as-built-qualification-semantique-mobilisation-gouvernee-20261112.md | construction/convergence-fonctionnelle/as-built-qualification-semantique-mobilisation-gouvernee-20261112.md | 84957dce41efa32c0fd37e6bbb9632edad56b917 | MOVE DIFFERE
+construction/convergence-fonctionnelle/cadrage-correctif-continuite-pilote-nora-documents.md | construction/convergence-fonctionnelle/cadrage-correctif-continuite-pilote-nora-documents.md | 14f3261e6817e2c74423442eb2239d92153898c8 | MOVE DIFFERE
+construction/convergence-fonctionnelle/cahier-qualification-technique-complementaire-ml4c.md | construction/convergence-fonctionnelle/cahier-qualification-technique-complementaire-ml4c.md | 7dfc56bce33cc8a3d8e7a7c244555ad2a91a9353 | MOVE DIFFERE
+construction/convergence-fonctionnelle/cahier-recette-utilisateur-ml4c.md | construction/convergence-fonctionnelle/cahier-recette-utilisateur-ml4c.md | 4a4cb3ce18e4ff67661f09ba75adc77ef643b833 | MOVE DIFFERE
+construction/convergence-fonctionnelle/conception-qualification-semantique-mobilisation-gouvernee.md | construction/convergence-fonctionnelle/conception-qualification-semantique-mobilisation-gouvernee.md | 88f387aa3ae847a5098e6d0d620d8da9a36d71ee | MOVE DIFFERE
+construction/convergence-fonctionnelle/contrat-convergence-fonctionnelle-integree.md | construction/convergence-fonctionnelle/contrat-convergence-fonctionnelle-integree.md | 8cfd6fd45d5157ab9eefa50bf3056c223b02a683 | MOVE DIFFERE
+construction/convergence-fonctionnelle/contrat-technique-qualification-semantique-mobilisation-gouvernee.md | construction/convergence-fonctionnelle/contrat-technique-qualification-semantique-mobilisation-gouvernee.md | 647bbca85c31453e7ff0d58684367c8e2edb8c9d | MOVE DIFFERE
+construction/convergence-fonctionnelle/design-correctif-verite-effets-continuite.md | construction/convergence-fonctionnelle/design-correctif-verite-effets-continuite.md | a14d43619871c2d35ca2a83e1609af92c620c7cd | MOVE DIFFERE
+construction/convergence-fonctionnelle/journal-recette-utilisateur-ml4c.md | construction/convergence-fonctionnelle/journal-recette-utilisateur-ml4c.md | 8dcb24832a09e9b9ab88f32af6ac7ac62a08be58 | MOVE DIFFERE
+construction/convergence-fonctionnelle/qualification-cp2.md | construction/convergence-fonctionnelle/qualification-cp2.md | 067657c1a2d3524020817bd777833a6ae7181423 | MOVE DIFFERE
+construction/convergence-fonctionnelle/s04-cognitive-evaluation-baseline.md | validation-qualite/qualification-integree/convergence-fonctionnelle/s04-cognitive-evaluation-baseline.md | a6f3d4bf203792aea751be99b58f9d4128d8365c | MOVE
+construction/convergence-openai-studio/as-built-macro-lot-1-20261126.md | construction/as-built/convergence-openai-studio/as-built-macro-lot-1-20261126.md | 7fb0bf539ff6aeb394468c2e5067786b35f50b4f | MOVE
+construction/convergence-openai-studio/as-built-macro-lot-2-20261127.md | construction/as-built/convergence-openai-studio/as-built-macro-lot-2-20261127.md | fb8f0b848f3905be74f0dad3435a02af804365d5 | MOVE
+construction/convergence-openai-studio/as-built-macro-lot-3-audio-20261127.md | construction/as-built/convergence-openai-studio/as-built-macro-lot-3-audio-20261127.md | 364bf87e019b073d9c7234dc7c0dc84af502706f | MOVE
+construction/convergence-openai-studio/bilan-integre-20261127.md | construction/as-built/convergence-openai-studio/bilan-integre-20261127.md | 5c0fee5cce9d3cd43504b77af497fc8f2c22322e | IMPORTE
+construction/convergence-openai-studio/cadrage.md | construction/chantiers-actifs/convergence-openai-studio/cadrage.md | 9df4939012274cd697c5ec5b2ac8e02b9a9981a4 | MOVE
+construction/convergence-openai-studio/cloture-macro-lot-1.md | construction/as-built/convergence-openai-studio/cloture-macro-lot-1.md | 2daa02c182f1505026509a3528c7d0b35182d084 | MOVE
+construction/convergence-openai-studio/cognition-specialisee-et-intelligence-documentaire.md | conception-fonctionnelle/nora/convergence-openai-studio/cognition-specialisee-et-intelligence-documentaire.md | c37463d0014f676ba7f5b04c560ab548c40e132d | MOVE
+construction/convergence-openai-studio/contrat-fonctionnel.md | conception-fonctionnelle/nora/convergence-openai-studio/contrat-fonctionnel.md | 42f50002067ceeebefac954e811a5c9aaf0021ec | MOVE
+construction/convergence-openai-studio/contrat-technique.md | architecture-technique/nora/convergence-openai-studio/contrat-technique.md | 17d2ad1c2051a90c169d1a20e69f40c01f8af8d6 | MOVE
+construction/convergence-openai-studio/d3-native-continuity-comparative-protocol-20261127.md | validation-qualite/qualification-integree/convergence-openai-studio/d3-native-continuity-comparative-protocol-20261127.md | 7a6d9c4d571e67591bad587415ab27b6aa0cbe76 | MOVE
+construction/convergence-openai-studio/d3-native-continuity-comparative-result-20261127.md | validation-qualite/qualification-integree/convergence-openai-studio/d3-native-continuity-comparative-result-20261127.md | 0310fef764da26be3177bf6afb1426c630b3ac48 | MOVE
+construction/convergence-openai-studio/dossier-g-web-public-a3-20261126.md | validation-qualite/qualification-integree/convergence-openai-studio/dossier-g-web-public-a3-20261126.md | 8faec5b7ab523e79e281f97fc8a2102df07ea490 | MOVE
+construction/convergence-openai-studio/dossier-g-web-public-a3-20261127.md | validation-qualite/qualification-integree/convergence-openai-studio/dossier-g-web-public-a3-20261127.md | e54e14182cfff78da06978cf5f3972b5db94d1fe | MOVE
+construction/convergence-openai-studio/dossier-gates-morris-consolide-ml1-20261127.md | validation-qualite/qualification-integree/convergence-openai-studio/dossier-gates-morris-consolide-ml1-20261127.md | 46538f33bbaa1fdac42748d546da70d9926809f7 | MOVE
+construction/convergence-openai-studio/handoff-ml1-regularization-immutable.md | construction/as-built/convergence-openai-studio/handoff-ml1-regularization-immutable.md | c71206c12df3a761ad53e9cfc5f5d00ce131653d | MOVE
+construction/convergence-openai-studio/migration-candidate-provider-admin-snapshots.md | exploitation/procedures/convergence-openai-studio/migration-candidate-provider-admin-snapshots.md | 7eadd24d3a65944da5c23e0143892054863d6e4f | MOVE
+construction/convergence-openai-studio/ml2-qualification/architecture-selection-locked-20261127.md | construction/convergence-openai-studio/ml2-qualification/architecture-selection-locked-20261127.md | 4a06ff363eea1e3c95f87ebb0f11a401ed927235 | CONSERVE
+construction/convergence-openai-studio/ml2-qualification/blast-radius-inventory-final-delivery-20261127.md | construction/convergence-openai-studio/ml2-qualification/blast-radius-inventory-final-delivery-20261127.md | 822e4a27420c0ee5cd9cea6780d842cffd84c28e | CONSERVE
+construction/convergence-openai-studio/ml2-qualification/completeness-cartography-20261127.md | construction/convergence-openai-studio/ml2-qualification/completeness-cartography-20261127.md | a10bf6080e022872db9548986d1e9b655e8e22eb | CONSERVE
+construction/convergence-openai-studio/ml2-qualification/corpus-decisions-labels.json | construction/convergence-openai-studio/ml2-qualification/corpus-decisions-labels.json | 7551ad583aa1ab6575ba8b2b9986aad9b9acd868 | CONSERVE
+construction/convergence-openai-studio/ml2-qualification/corpus-pdf-vision-oracle.json | construction/convergence-openai-studio/ml2-qualification/corpus-pdf-vision-oracle.json | 7f2b00b915f1a7995a44a06674bcd5186a6312e8 | CONSERVE
+construction/convergence-openai-studio/ml2-qualification/corpus-retrieval-oracle.json | construction/convergence-openai-studio/ml2-qualification/corpus-retrieval-oracle.json | 28448764c1b2a34bbb759c27806f7b0bbaec2782 | CONSERVE
+construction/convergence-openai-studio/ml2-qualification/finops-reconcile-audit-20261127.md | construction/convergence-openai-studio/ml2-qualification/finops-reconcile-audit-20261127.md | 0f88e176b7a730ab0a7780c7fecda745b8315601 | CONSERVE
+construction/convergence-openai-studio/ml2-qualification/gate-b-frontier-reconciliation-20261127.md | construction/convergence-openai-studio/ml2-qualification/gate-b-frontier-reconciliation-20261127.md | c230d303e2401820497ecd08fb2471ebd73a4283 | CONSERVE
+construction/convergence-openai-studio/ml2-qualification/live-campaign-manifest-candidate.md | construction/convergence-openai-studio/ml2-qualification/live-campaign-manifest-candidate.md | ea56f3a8fdf9d2ff4686ded5db42939128b45814 | CONSERVE
+construction/convergence-openai-studio/ml2-qualification/live-campaign-manifest-final.md | construction/convergence-openai-studio/ml2-qualification/live-campaign-manifest-final.md | 4a774988a73aea6e39cb8e8455950827c62ef770 | CONSERVE
+construction/convergence-openai-studio/ml2-qualification/live-campaign-remainder-20261127.md | construction/convergence-openai-studio/ml2-qualification/live-campaign-remainder-20261127.md | d1b89eb99a08b1bcf09b31f3e1bf91161e0a68a5 | CONSERVE
+construction/convergence-openai-studio/ml2-qualification/live-checkpoint-post-gate-b-20261127.md | construction/convergence-openai-studio/ml2-qualification/live-checkpoint-post-gate-b-20261127.md | 1443c56ad8a3b448a34fb3e8d636f6de2d66e343 | CONSERVE
+construction/convergence-openai-studio/ml2-qualification/live-gate-b-emission-plan-20261127.md | construction/convergence-openai-studio/ml2-qualification/live-gate-b-emission-plan-20261127.md | 08f866f22e34c1e247ab44f8710e41d2d3602ae3 | CONSERVE
+construction/convergence-openai-studio/ml2-qualification/migration-027-candidate.md | construction/convergence-openai-studio/ml2-qualification/migration-027-candidate.md | 1fb7bbafa873fc29bd801b7997ee5a747d580167 | CONSERVE
+construction/convergence-openai-studio/ml2-qualification/morris-checkpoint-027-and-live-20261127.md | construction/convergence-openai-studio/ml2-qualification/morris-checkpoint-027-and-live-20261127.md | b5a83e672aeb704d124cc00baf32f4d40f126a54 | CONSERVE
+construction/convergence-openai-studio/ml2-qualification/product-consumer-cartography-20261127.md | construction/convergence-openai-studio/ml2-qualification/product-consumer-cartography-20261127.md | 9513fbdff6b8c4fc85f32d143221db73d26bba2d | CONSERVE
+construction/convergence-openai-studio/ml2-qualification/protocole-qualification.md | construction/convergence-openai-studio/ml2-qualification/protocole-qualification.md | 609435ab28d5f8d1d80d29d2ac420e3070d81e8f | CONSERVE
+construction/convergence-openai-studio/ml2-qualification/recette-qualification-backlog-20261127.md | construction/convergence-openai-studio/ml2-qualification/recette-qualification-backlog-20261127.md | 7b581241f5c21316358120c4e48b6ca1441ea4da | CONSERVE
+construction/convergence-openai-studio/ml2-qualification/selection-checkpoint-ml2-i2-20261127.md | construction/convergence-openai-studio/ml2-qualification/selection-checkpoint-ml2-i2-20261127.md | af6c2c9c101591014bed3a5772a9b173301d94df | CONSERVE
+construction/convergence-openai-studio/ml3-audio-live-proof-plan-20261127.md | validation-qualite/qualification-integree/convergence-openai-studio/ml3-audio-live-proof-plan-20261127.md | d3c4d722fb10c480b502ca0093aa3dc972af7607 | MOVE
+construction/convergence-openai-studio/procedure-admin-live-qualification-candidate.md | exploitation/procedures/convergence-openai-studio/procedure-admin-live-qualification-candidate.md | 850996e2b1d5b1b2e090efb4282706a261ea46bb | MOVE
+construction/convergence-openai-studio/roadmap-delta-ml1-candidate-20261127.md | construction/chantiers-actifs/convergence-openai-studio/roadmap-delta-ml1-candidate-20261127.md | ddda3dbfc12646d6e673356dcca406af8c5b573a | MOVE
+construction/convergence-openai-studio/roadmap-delta-ml1-targeted-exit-20261127.md | construction/chantiers-actifs/convergence-openai-studio/roadmap-delta-ml1-targeted-exit-20261127.md | 76306ef227394655ead5d2752cdb6b128deb1ba2 | MOVE
+construction/convergence-openai-studio/ux-delta-finops-page13-candidate.md | ux-ui/contrats-visuels/convergence-openai-studio/ux-delta-finops-page13-candidate.md | 04ae1b7a08eeb46e31904eff3c8018e294caff8c | MOVE
+construction/convergence-openai-studio/ux-finops-13-03-visual-candidate-20261127.md | ux-ui/contrats-visuels/convergence-openai-studio/ux-finops-13-03-visual-candidate-20261127.md | 35d17699129565b5852d65b30e6a5d8a1ef59776 | MOVE
+construction/convergence-realisation-gouvernee-et-resultats.md | construction/chantiers-actifs/convergence-realisation-gouvernee-et-resultats.md | 5baf8e93798b996650ef138b7d49ba5f54cf7131 | IMPORTE
+construction/convergence-ux-parcours-pilote-nora/as-built-g4-chat-first-reprise-2026-11-08.md | construction/convergence-ux-parcours-pilote-nora/as-built-g4-chat-first-reprise-2026-11-08.md | eaa25e274ab50ae1601de74759ec4c50236e97ab | CONSERVE
+construction/convergence-ux-parcours-pilote-nora/as-built-g4-construction-2026-11-08.md | construction/convergence-ux-parcours-pilote-nora/as-built-g4-construction-2026-11-08.md | d98738542b5c03dc31b8c62bcf2bbe5c4560160a | CONSERVE
+construction/convergence-ux-parcours-pilote-nora/as-built-g4-correctifs-b1-b4-2026-11-08.md | construction/convergence-ux-parcours-pilote-nora/as-built-g4-correctifs-b1-b4-2026-11-08.md | f692c7e8833d4b5e4099f9ce1bb665cd854b514f | CONSERVE
+construction/convergence-ux-parcours-pilote-nora/as-built-g4-figma-ux-transposition-2026-11-08.md | construction/convergence-ux-parcours-pilote-nora/as-built-g4-figma-ux-transposition-2026-11-08.md | 0a186f3a534cbc144352bb15d39cd3d5025450ad | CONSERVE
+construction/convergence-ux-parcours-pilote-nora/contrat-acceptation.md | construction/convergence-ux-parcours-pilote-nora/contrat-acceptation.md | 5855a52c9ba75343291ca2ce6d2db8ce32861026 | CONSERVE
+construction/convergence-ux-parcours-pilote-nora/contrat-technique-convergence-ux.md | construction/convergence-ux-parcours-pilote-nora/contrat-technique-convergence-ux.md | 8b858b13d6083b66bb62dea5dbad58d2f77c193a | CONSERVE
+construction/convergence-ux-parcours-pilote-nora/env01-recette-manifest-g4-29535d07-2026-11-08.md | construction/convergence-ux-parcours-pilote-nora/env01-recette-manifest-g4-29535d07-2026-11-08.md | 604d0b2110772e24fe3adcb0fc316403f87b12a4 | CONSERVE
+construction/convergence-ux-parcours-pilote-nora/g2-source/CONTROL-REPORT.md | validation-qualite/preuves/figma/g2-source/CONTROL-REPORT.md | ef4903c0751f484412e7b5122c32789534ebc8df | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/README.md | validation-qualite/preuves/figma/g2-source/README.md | ad3bf4af511f28345ffd1965fa08761cac14e03f | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/coverage/cu-uxc-coverage-matrix.md | validation-qualite/preuves/figma/g2-source/coverage/cu-uxc-coverage-matrix.md | 86236c4f9b06135144ef3bd82fa41fd5029965f1 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/coverage/cu-uxc-coverage.json | validation-qualite/preuves/figma/g2-source/coverage/cu-uxc-coverage.json | 82094cd11c1168e75c19fcffc25858ebc92d0846 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/indexes/png-export-index.json | validation-qualite/preuves/figma/g2-source/indexes/png-export-index.json | 59416f98d99a6c9ad0eefb774ddc6b5b3a211e1f | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/indexes/png-export-index.json.sha256 | validation-qualite/preuves/figma/g2-source/indexes/png-export-index.json.sha256 | 08c372571de7810a09e177be40738c9cce42862b | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/indexes/png-files.sha256 | validation-qualite/preuves/figma/g2-source/indexes/png-files.sha256 | e77bd1f67781664536ac27d872f348cf74cf4d56 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/indexes/raw-files.sha256 | validation-qualite/preuves/figma/g2-source/indexes/raw-files.sha256 | 7a3aaee3f5b71e119660d6c9a3db20596cb97ae2 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/component-nodes-l2.json | validation-qualite/preuves/figma/g2-source/manifests/component-nodes-l2.json | b18346488a2f3c88c6b13097d0878fe7a93afe1e | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/component-nodes-l2.json.sha256 | validation-qualite/preuves/figma/g2-source/manifests/component-nodes-l2.json.sha256 | c5767f6f09cb0c343acb5347abe628c33cd735e9 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/l2-manifest.json | validation-qualite/preuves/figma/g2-source/manifests/l2-manifest.json | 8b9ea9854023ea2daae399de3c7398aaca5d3a6f | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/l2-manifest.json.sha256 | validation-qualite/preuves/figma/g2-source/manifests/l2-manifest.json.sha256 | 7ba199a7e2851f5f045216f563c59bb21fc75935 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/_init.json | validation-qualite/preuves/figma/g2-source/manifests/raw/_init.json | c7c0735ea3004b2242adc5e1a81ee219ee455713 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/_live-nora-verification.json | validation-qualite/preuves/figma/g2-source/manifests/raw/_live-nora-verification.json | db17949b47412e3e7fcd7ddbb79111330d53c884 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/_meta.json | validation-qualite/preuves/figma/g2-source/manifests/raw/_meta.json | ccba681f51af7729b11c85d264873acb1b95cbff | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/_staging/deltas-nora-206-208.json | validation-qualite/preuves/figma/g2-source/manifests/raw/_staging/deltas-nora-206-208.json | 9db72a7e37494f56c158e96c4287f16abdcd581e | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/_staging/negatives-28-32-33-41.json | validation-qualite/preuves/figma/g2-source/manifests/raw/_staging/negatives-28-32-33-41.json | 337c16821f1197e947e4f2452650a1aea8012c7b | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/_staging/shell.rail.personnel.json | validation-qualite/preuves/figma/g2-source/manifests/raw/_staging/shell.rail.personnel.json | d8dc02edfbce29de2e081534d22a2268579daeda | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/deltas-nora-206-208.json | validation-qualite/preuves/figma/g2-source/manifests/raw/deltas-nora-206-208.json | 3b2e3db91ba5d91408dc35648a77139a6399bbae | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/document.guided.18.json | validation-qualite/preuves/figma/g2-source/manifests/raw/document.guided.18.json | c1e63885da9cd17a259770ef30140ef898918061 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/document.workspace.04.json | validation-qualite/preuves/figma/g2-source/manifests/raw/document.workspace.04.json | 7e9d6acc916ef918d744a828244e5ed143b0764e | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/journal.surface.05.json | validation-qualite/preuves/figma/g2-source/manifests/raw/journal.surface.05.json | 7d99c6a3f3de93117c1a64852750a8e6d03209c4 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/mobile.216.json | validation-qualite/preuves/figma/g2-source/manifests/raw/mobile.216.json | c01f6da9be363252fddf470ebc3668df41abd57d | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/mobile.217.json | validation-qualite/preuves/figma/g2-source/manifests/raw/mobile.217.json | e665109202af7e09c8cd3a98f46dc4f6bf05d264 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/negatives-28-32-33-41.json | validation-qualite/preuves/figma/g2-source/manifests/raw/negatives-28-32-33-41.json | 383f58ceace8b32ddf71db177257451feb268198 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/nora.workzone.03.json | validation-qualite/preuves/figma/g2-source/manifests/raw/nora.workzone.03.json | a11bb07b7647a597f82b77c2128f38f5fa3867aa | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.actions.109.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.actions.109.json | 53f08f600231e70139831f305cb0e63072b3b630 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.actions.110.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.actions.110.json | 414763fafebcbf369e62b23ec5d7c7aac08a4d59 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.actions.205.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.actions.205.json | 2082f37c9253cd2a96450f44c24839539ee12ea4 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.actions.22.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.actions.22.json | ae156dfc0e0a233076eec5ffa00270d0da23cc1c | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.actions.24.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.actions.24.json | de1401a08478626c90cab32e3894f8758debd4a4 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.actions.40.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.actions.40.json | 3934d852bf06727999b653ab5a46c609327623f3 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.actions.73.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.actions.73.json | b265d5f3348f852a4dfcb7bd30542869f1ae8d6b | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.actions.74.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.actions.74.json | 684cc9a23618f752878cbef1181e1f6c41e00c9c | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.actions.89.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.actions.89.json | e196711a05474b7dc3c79e3855f3bd1aac310c36 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.actions.92.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.actions.92.json | b0c2f742b1daaaf8d67a257de22b53af9e0f58e8 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.content.109.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.content.109.json | d627a99979a53d0187bfb239220b270cf96352bb | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.content.110.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.content.110.json | eb516cad1b4b83f2f7ab3a75b4d9b2359dca00af | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.content.205.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.content.205.json | dd0d2378054d4952593807e55c4c861f2ce27177 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.content.22.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.content.22.json | 127b55564874b0e3fa80a0dede006358c798368d | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.content.24.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.content.24.json | 73fd7cf6ecb170db34602778422c26952261dbe6 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.content.40.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.content.40.json | 4497eb834186a9d9f9ca98645208d4a9e8cbac97 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.content.73.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.content.73.json | 7ca348b7b65303889f0030a082f5e5ba21bb5c44 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.content.74.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.content.74.json | 508f02eab4b8f9131aaa50b993143b07d109fef7 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.content.89.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.content.89.json | 3828be8c82f728f64d62be7bf8fb28ca48c9c6b0 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/page.content.92.json | validation-qualite/preuves/figma/g2-source/manifests/raw/page.content.92.json | d22803446474feaa4882e1c2d91b35c2ec5fda2a | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/portfolio.content.json | validation-qualite/preuves/figma/g2-source/manifests/raw/portfolio.content.json | 8fd34110065a0b27e73109113d1d5edb534d2976 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/portfolio.empty.64.json | validation-qualite/preuves/figma/g2-source/manifests/raw/portfolio.empty.64.json | dc444278f00c6ccd18fbb46bdcd4095fa73ae5b9 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/portfolio.list.65.json | validation-qualite/preuves/figma/g2-source/manifests/raw/portfolio.list.65.json | 1071801ea893a991ed3431c4a06ba456fb989601 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/sas.surface.02.json | validation-qualite/preuves/figma/g2-source/manifests/raw/sas.surface.02.json | 606ff029323f6b2c28ba48dfc1b834bbf6738f51 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/shell.rail.conversation.json | validation-qualite/preuves/figma/g2-source/manifests/raw/shell.rail.conversation.json | 3100b99bed1c8f76cbdc5871ef3a9756188ada8a | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/shell.rail.inspection.json | validation-qualite/preuves/figma/g2-source/manifests/raw/shell.rail.inspection.json | a0208c88fabd0f7bb2d79b60904b7aade1121aee | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/shell.rail.personnel.json | validation-qualite/preuves/figma/g2-source/manifests/raw/shell.rail.personnel.json | 9e52956fb307e86c1346e8d91c19b69a242b5328 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/manifests/raw/shell.rail.projet.json | validation-qualite/preuves/figma/g2-source/manifests/raw/shell.rail.projet.json | bd7e446fa8de0eb2f4aa9d5672744288b596c33a | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/mcp-results/actions-manifest.json | validation-qualite/preuves/figma/g2-source/mcp-results/actions-manifest.json | e4405d6a174304a03ed9d8460657c24ac1ee6e06 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-125-33.png | validation-qualite/preuves/figma/g2-source/png/frame-125-33.png | b1cef1c68cdcd9f121ed4b6a8dc62e9ed77d6f9e | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-127-106.png | validation-qualite/preuves/figma/g2-source/png/frame-127-106.png | cc2291d4453bf84c4a3371d5ca14f68bcba4c19b | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-129-72.png | validation-qualite/preuves/figma/g2-source/png/frame-129-72.png | 5673b10294ecae2bc41b5df5e0eb3b201795939f | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-158-264.png | validation-qualite/preuves/figma/g2-source/png/frame-158-264.png | 212784d40be42b2c205b152a14dbfe6567728391 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-158-336.png | validation-qualite/preuves/figma/g2-source/png/frame-158-336.png | 78f5ffe11c0ca406b33ea244012b210a34c527d6 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-158-912.png | validation-qualite/preuves/figma/g2-source/png/frame-158-912.png | f24ad377f6e945f9d9f9edf9792b8fac73b81f12 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-159-145.png | validation-qualite/preuves/figma/g2-source/png/frame-159-145.png | fc8078ea0842d05f61485f11b2e491bd57ab39e2 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-160-175.png | validation-qualite/preuves/figma/g2-source/png/frame-160-175.png | e86d24c7198c179bff902c260b740c00228c782c | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-160-391.png | validation-qualite/preuves/figma/g2-source/png/frame-160-391.png | d80a0b8810906e9813545f40c765ec7d9b4f2397 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-161-216.png | validation-qualite/preuves/figma/g2-source/png/frame-161-216.png | 2872e855990c0bc1a7f901b97c55c02ef3d9c85a | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-161-288.png | validation-qualite/preuves/figma/g2-source/png/frame-161-288.png | 985aa7b3422e9130e8e0575141540b1ef6458312 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-241-385.png | validation-qualite/preuves/figma/g2-source/png/frame-241-385.png | 69c046ca924119616af6433b701366713d277800 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-282-468.png | validation-qualite/preuves/figma/g2-source/png/frame-282-468.png | 1dab04a1aad80324129bc0e31b9f66cf5b79b196 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-282-492.png | validation-qualite/preuves/figma/g2-source/png/frame-282-492.png | 15e650bf04bc98b28de81e87b905e50dffc668e4 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-94-135.png | validation-qualite/preuves/figma/g2-source/png/frame-94-135.png | dbcba2fc729f3df34664e341dabf61e053596c49 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-94-214.png | validation-qualite/preuves/figma/g2-source/png/frame-94-214.png | 6a2e8d51452524ee8f88d14c2fae711281ddb01c | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-94-370.png | validation-qualite/preuves/figma/g2-source/png/frame-94-370.png | 29a87f0674048e3564fe6f21eeaae9de653f3889 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-94-50.png | validation-qualite/preuves/figma/g2-source/png/frame-94-50.png | 1e2e49a46189d8c547bf9b4e0ba01b2e41b030f0 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-94-515.png | validation-qualite/preuves/figma/g2-source/png/frame-94-515.png | 4d022c3b23d1136425ee6150984fbf1dc34914db | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/png/frame-97-359.png | validation-qualite/preuves/figma/g2-source/png/frame-97-359.png | b080c77860daa67cb612bfd4e1217c9057ab9bba | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/batch_persist_chunks.py | validation-qualite/preuves/figma/g2-source/scripts/batch_persist_chunks.py | 40e182dc5c094865d7ad0e9bdf2c1459d34d1ba2 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/build-b3-native-raw.py | validation-qualite/preuves/figma/g2-source/scripts/build-b3-native-raw.py | 20f0aa83b104616cd02f4874eca524416850963d | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/build-g2-l2-complement.py | validation-qualite/preuves/figma/g2-source/scripts/build-g2-l2-complement.py | bbd077d6f9a81d67fdfb333da24674b5da464ccd | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/embed/conv.json | validation-qualite/preuves/figma/g2-source/scripts/embed/conv.json | 2487d3cc0023578c4fdf5359aad9dcf824dc8782 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/embed/document.workspace.04.json | validation-qualite/preuves/figma/g2-source/scripts/embed/document.workspace.04.json | 70f4a1aa1651873611aa0b9cf6fd69eea11bc400 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/embed/journal.surface.05.json | validation-qualite/preuves/figma/g2-source/scripts/embed/journal.surface.05.json | 479efac4d412a4dd14c751c2e90e2939e27aa12c | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/embed/mobile.216.json | validation-qualite/preuves/figma/g2-source/scripts/embed/mobile.216.json | 5f83897a00ecb2ade0a0fd5047d072ec366b54e7 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/embed/mobile.217.json | validation-qualite/preuves/figma/g2-source/scripts/embed/mobile.217.json | 5c5afd7b305f4847f790ab9fd15431d4776f39e7 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/embed/nora.workzone.03.json | validation-qualite/preuves/figma/g2-source/scripts/embed/nora.workzone.03.json | 5e77bd2cc5eed202fc7a9675b2087db1cdd3833f | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/embed/portfolio.content.json | validation-qualite/preuves/figma/g2-source/scripts/embed/portfolio.content.json | 8d2623b033e42fbba58b6b6f2b6302a697e7678b | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/embed/portfolio.empty.64.json | validation-qualite/preuves/figma/g2-source/scripts/embed/portfolio.empty.64.json | aa60b8960c710eb0d0896fd68e215f3d603dc35a | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/embed/portfolio.list.65.json | validation-qualite/preuves/figma/g2-source/scripts/embed/portfolio.list.65.json | 2b9425948ba40d585478d27b9f52d0ff90951ffe | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/embed/shell.rail.conversation.json | validation-qualite/preuves/figma/g2-source/scripts/embed/shell.rail.conversation.json | 2487d3cc0023578c4fdf5359aad9dcf824dc8782 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/embed/shell.rail.inspection.json | validation-qualite/preuves/figma/g2-source/scripts/embed/shell.rail.inspection.json | 3a1d224b213656ad4f0c2860fb244e696228bc89 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/embed/shell.rail.personnel.json | validation-qualite/preuves/figma/g2-source/scripts/embed/shell.rail.personnel.json | 0fe16d157845e75c61da9d95faeb893d01d7e45b | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/embed/shell.rail.projet.json | validation-qualite/preuves/figma/g2-source/scripts/embed/shell.rail.projet.json | 630049012444990c16e52b5461409766efe1302a | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/emit_raw_extracts.py | validation-qualite/preuves/figma/g2-source/scripts/emit_raw_extracts.py | 888cdff2828af90077760e0893ce57d5132f7926 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/finish_all_embeds.py | validation-qualite/preuves/figma/g2-source/scripts/finish_all_embeds.py | 07f31a0057f1ee1fa7852464a0e40b34bbaa3da6 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/flat-extract-template.js | validation-qualite/preuves/figma/g2-source/scripts/flat-extract-template.js | c49bf97b767f541fd6d5eb4f3816c061a708562a | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/ingest_chunk_file.py | validation-qualite/preuves/figma/g2-source/scripts/ingest_chunk_file.py | 6226b6cb8def18a3d3228064b33c586f089bbaaa | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/ingest_figma_response.py | validation-qualite/preuves/figma/g2-source/scripts/ingest_figma_response.py | e217f3501625ca20f61b23879f8fa52ffcab922a | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/ingest_mcp_payload.py | validation-qualite/preuves/figma/g2-source/scripts/ingest_mcp_payload.py | 1c7fee7de169faacd70920faf6f901f995b58821 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/ingest_stdin_embed.py | validation-qualite/preuves/figma/g2-source/scripts/ingest_stdin_embed.py | b0f7ccf435249e3351efa5d842210e4f49a1e95f | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/ingest_tmp_chunks.py | validation-qualite/preuves/figma/g2-source/scripts/ingest_tmp_chunks.py | b61e6d2e93273a4254132e01763fe9841e91384f | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/join_chunk_payload.py | validation-qualite/preuves/figma/g2-source/scripts/join_chunk_payload.py | 26e45000ce114b8e0d8306f46d5247c87ec6f5b6 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/materialize-raw-extracts.py | validation-qualite/preuves/figma/g2-source/scripts/materialize-raw-extracts.py | fbcb27a6bdfa4473ca87d1352a12252b9f3018ad | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/materialize_mcp_staging.py | validation-qualite/preuves/figma/g2-source/scripts/materialize_mcp_staging.py | a2696436deeeb48ebbc6d548b20a9c3205245365 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/materialize_wrappers.py | validation-qualite/preuves/figma/g2-source/scripts/materialize_wrappers.py | 26ed7b47da5e69c04f8134d8b0db965c8a767687 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/mcp_stdin_to_embed.sh | validation-qualite/preuves/figma/g2-source/scripts/mcp_stdin_to_embed.sh | bae693281c5224cafe1a4ebc73795cccc235f1b1 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/merge_split_extract.py | validation-qualite/preuves/figma/g2-source/scripts/merge_split_extract.py | 86559b3ca15cbad15d528de9aefba63ff19df213 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/persist_figma_dict.py | validation-qualite/preuves/figma/g2-source/scripts/persist_figma_dict.py | e2eaf37770f8d25b405c7e7f6ccd5ade320f63a1 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/persist_mcp_chunk.py | validation-qualite/preuves/figma/g2-source/scripts/persist_mcp_chunk.py | bb0dfab57fbcaf3cdab2f00be08eb7efce82c676 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/persist_mcp_split.py | validation-qualite/preuves/figma/g2-source/scripts/persist_mcp_split.py | 6fa0ac115902e5191b5de592ad97109c7d7f22bd | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/persist_mcp_stdin_embed.sh | validation-qualite/preuves/figma/g2-source/scripts/persist_mcp_stdin_embed.sh | bd5bc0c6069d8c8359d887c04113243c53cce7b1 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/persist_split_parts.py | validation-qualite/preuves/figma/g2-source/scripts/persist_split_parts.py | 518366d260dcc8cd736b15c763d016ef19bef3dd | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/persist_string_chunks.py | validation-qualite/preuves/figma/g2-source/scripts/persist_string_chunks.py | 738aa7e1882e7c50f8980fe9ee62125102eba02f | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/rebuild-raw-index.sh | validation-qualite/preuves/figma/g2-source/scripts/rebuild-raw-index.sh | f1349acfd1f553087e67b97e15b82fe708eb90f5 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/save_all_tmp_payloads.sh | validation-qualite/preuves/figma/g2-source/scripts/save_all_tmp_payloads.sh | d951f56a76d5bd83d9e062688bb31eb118b84722 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/save_json_payload.py | validation-qualite/preuves/figma/g2-source/scripts/save_json_payload.py | 7ee9d4f0f2b129f4bc4afd9e0e65f8e62c4d24c3 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/save_mcp_batch.py | validation-qualite/preuves/figma/g2-source/scripts/save_mcp_batch.py | 646aa172e87374ddeb6fc5a9a345391a3346af05 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/save_mcp_cli.py | validation-qualite/preuves/figma/g2-source/scripts/save_mcp_cli.py | 792011e88df08e34a89778a361ca64f2c3e61b13 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/save_mcp_embed.py | validation-qualite/preuves/figma/g2-source/scripts/save_mcp_embed.py | 4b909d5bf7118b131ff9d022c5ab8d7947f90e1d | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/save_mcp_from_file.py | validation-qualite/preuves/figma/g2-source/scripts/save_mcp_from_file.py | 5b4f2083611d9c38e5934153bf9e995ede90a5e1 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/split_and_save_mcp.py | validation-qualite/preuves/figma/g2-source/scripts/split_and_save_mcp.py | 2ed6c643035c467dd61d2fba718e993a15446acf | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/store_chunk_from_mcp_json.py | validation-qualite/preuves/figma/g2-source/scripts/store_chunk_from_mcp_json.py | 4e79a80611dde85d400e1a84d70b13f1c406597e | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/verify-g2-pack.sh | validation-qualite/preuves/figma/g2-source/scripts/verify-g2-pack.sh | a7abf90c08d41f52c306009d347b84609a2b4640 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/g2-source/scripts/write_embed.py | validation-qualite/preuves/figma/g2-source/scripts/write_embed.py | 282a6a49db3259435436ed295b73c6c294b9af40 | HOLD DEPLACE
+construction/convergence-ux-parcours-pilote-nora/incident-postmerge-pilotage-ci-2026-11-08.md | construction/convergence-ux-parcours-pilote-nora/incident-postmerge-pilotage-ci-2026-11-08.md | cda5a8f1ce3f44ff5cdbee18b372932b0e783873 | CONSERVE
+construction/convergence-ux-parcours-pilote-nora/l3-handoff-g4-2026-11-08.md | construction/convergence-ux-parcours-pilote-nora/l3-handoff-g4-2026-11-08.md | bbb05deca2e6755a41d723f70c27cd81c1081a7d | CONSERVE
+construction/convergence-ux-parcours-pilote-nora/pr-readiness-g4-29535d07-2026-11-08.md | construction/convergence-ux-parcours-pilote-nora/pr-readiness-g4-29535d07-2026-11-08.md | d392eba8b9000728d5352a2071df0978af86561b | CONSERVE
+construction/convergence-ux-parcours-pilote-nora/preparation-technique-g2-g3.md | construction/convergence-ux-parcours-pilote-nora/preparation-technique-g2-g3.md | 27fedd500ed5377a48fd36650cb996109b5ab2f9 | CONSERVE
+construction/convergence-ux-parcours-pilote-nora/protocole-preflight-source-figma.md | construction/convergence-ux-parcours-pilote-nora/protocole-preflight-source-figma.md | 926ce8a5e9578b86c61e4409f3ffb20987a8f373 | CONSERVE
+construction/convergence-ux-parcours-pilote-nora/qualification.md | construction/convergence-ux-parcours-pilote-nora/qualification.md | 99d8130a42ee6812a6567cc6dd477c81673e628e | CONSERVE
+construction/convergence-ux-parcours-pilote-nora/revue-gates-g2-g3.md | construction/convergence-ux-parcours-pilote-nora/revue-gates-g2-g3.md | 4f52302dc005475e1d3e673fe8594d4a8a05056e | CONSERVE
+construction/convergence-ux-parcours-pilote-nora/securisation-parcours-fidelite.md | construction/convergence-ux-parcours-pilote-nora/securisation-parcours-fidelite.md | 240a2291ae92e05050f8b99719e1b667c078b6c3 | CONSERVE
+construction/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md | ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md | dec3d6851d515c8885d9cd56a787b64e15f18aaf | MOVE
+construction/convergence-ux-ui-globale/contrat-technique-journal.md | architecture-technique/parcours-projet/contrat-technique-journal.md | 49aafdcd1dbfdec669f85f8f3bf83187113f8bd2 | MOVE
+construction/convergence-ux-ui-globale/contrat-technique-travail-avec-nora.md | architecture-technique/parcours-projet/contrat-technique-travail-avec-nora.md | 574a582bc0f15252b66a43169d017a32cdc333eb | MOVE
+construction/convergence-ux-ui-globale/documents-contrat-realisation.md | ux-ui/contrats-visuels/convergence-ux-ui-globale/documents-contrat-realisation.md | faf26da775005e8805b67374f756f4745953a2ac | MOVE
+construction/convergence-ux-ui-globale/documents-diagnostic-convergence.md | validation-qualite/revues/convergence-ux-ui-globale/documents-diagnostic-convergence.md | 6f0fcce233474cbe08d8f57b8570f88282564275 | MOVE
+construction/convergence-ux-ui-globale/ensemble-06-documents-journal-reprise.md | construction/chantiers-actifs/convergence-ux-ui-globale/ensemble-06-documents-journal-reprise.md | 59a0b5854867274bbaf284f537ed0bbcdf5297ea | MOVE
+construction/convergence-ux-ui-globale/ensemble-06-statut-sortie-contrats-20261120.md | validation-qualite/revues/convergence-ux-ui-globale/ensemble-06-statut-sortie-contrats-20261120.md | 5ae1fdb21ca9a74ee806a0ce017864cbdf56678b | MOVE
+construction/convergence-ux-ui-globale/ensemble-07-as-built-initial-qualification.md | construction/convergence-ux-ui-globale/ensemble-07-as-built-initial-qualification.md | 25ac18f563f267369a9578e7871170d579551286 | MOVE DIFFERE
+construction/convergence-ux-ui-globale/ensemble-07-dossier-architecture-fonctionnelle-technique-candidat.md | architecture-technique/parcours-projet/ensemble-07-dossier-architecture-fonctionnelle-technique-candidat.md | 8674dd329d544da34711c0255ae58ffa8faf4f07 | MOVE
+construction/convergence-ux-ui-globale/ensemble-07-projet-trajectoire-conception-fonctionnelle-contrat-ux.md | ux-ui/contrats-visuels/convergence-ux-ui-globale/ensemble-07-projet-trajectoire-conception-fonctionnelle-contrat-ux.md | c3894ea98e20bb2bd6db44486560410cf6df13cd | MOVE
+construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/01-cadrage-vision-produit.md | ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/01-cadrage-vision-produit.md | f6fbfdfca0795a307f8101860d831073ebd2d3f6 | MOVE
+construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/02-conception-fonctionnelle-ux.md | ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/02-conception-fonctionnelle-ux.md | 31840aedda5c668f80fa1329709af3997455bf27 | MOVE
+construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/03-architecture-solution-technique.md | architecture-technique/nora/grammaire-visuelle-conversationnelle/03-architecture-solution-technique.md | 8dae26fca78095ec0fb6bcda6ee2a6efddaf45ac | MOVE
+construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/04-qualification-architecture-remplacement-e05.md | architecture-technique/nora/grammaire-visuelle-conversationnelle/04-qualification-architecture-remplacement-e05.md | dc00da23f53abafc4a7042b65b85396e65d7f248 | MOVE
+construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/05-contrat-composition-nora-studio.md | ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/05-contrat-composition-nora-studio.md | dc38c4b6c9f000d7aa1e3f2f209d67def9f28eba | MOVE
+construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md | validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md | f9ff184ee6afe7615f13b4abdeaa28308cc0a6b0 | MOVE
+construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md | validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md | 3f9b64c22d772b41d6e4329c33c9f41c4fb8cde8 | MOVE
+construction/convergence-ux-ui-globale/journal-contrat-fonctionnel-ux-candidat.md | ux-ui/contrats-visuels/convergence-ux-ui-globale/journal-contrat-fonctionnel-ux-candidat.md | ddc765705b806150fa82a69966bc3bfb36a555bc | MOVE
+construction/convergence-ux-ui-globale/journal-matrice-convergence-vision-realisation.md | validation-qualite/revues/convergence-ux-ui-globale/journal-matrice-convergence-vision-realisation.md | 9c2da65ccc13a5ee4d8faa6d50b8e66c59d77d11 | MOVE
+construction/convergence-ux-ui-globale/portefeuille/as-built-portefeuille-personnel.md | construction/as-built/convergence-ux-ui-globale/portefeuille/as-built-portefeuille-personnel.md | 81fe88ec9debc80904c0d7bbb166a72b34261603 | MOVE
+construction/convergence-ux-ui-globale/registre-central-revues.md | construction/convergence-ux-ui-globale/registre-central-revues.md | e91125deacd6163cd0b3a6d03220569939c7c0c8 | MOVE DIFFERE
+construction/delivery-history.md | construction/delivery-history.md | d0341f85d835eebaf8f50fdf5f4b72af29063693 | CONSERVE
+construction/dossier-preparation-qualification-integree.md | validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md | a37074e2d87a2cf3fe195a78a1557b973a775c76 | IMPORTE
+construction/ensemble-05-recette-candidate-manifest.md | exploitation/manifestes/ensemble-05-recette-candidate-manifest.md | e84de26e6aea74116566585d011653c0168b4db3 | MOVE
+construction/ensemble-05-recette-prep-manifest.md | exploitation/manifestes/ensemble-05-recette-prep-manifest.md | 37e0684916574e385376e6efe9de85adbddf4b32 | MOVE
+construction/ensemble-06-journal-recette-manifest.md | exploitation/manifestes/ensemble-06-journal-recette-manifest.md | b7f1b9d0e5bbed31371b86d45baf897c00746bc4 | MOVE
+construction/ensemble-06-recette-manifest-20261120.md | construction/ensemble-06-recette-manifest-20261120.md | 11b617ea15da1e52c81dd381de2addba324749d8 | MOVE DIFFERE
+construction/ensemble-08-git-et-publications/PROVENANCE-contrats-e08.md | construction/ensemble-08-git-et-publications/PROVENANCE-contrats-e08.md | baf83bac9a276cb25aa90f883e2fe801ac483798 | CONSERVE
+construction/ensemble-08-git-et-publications/as-built.md | construction/ensemble-08-git-et-publications/as-built.md | e5c4c03ed3509d6c754b4abccede282cc3eeac2a | CONSERVE
+construction/ensemble-08-git-et-publications/asis-capacite-a-d9.md | construction/ensemble-08-git-et-publications/asis-capacite-a-d9.md | f8e007a80eac91d739347c0f13f49129af447927 | CONSERVE
+construction/ensemble-08-git-et-publications/asis-capacite-b-nora-d6.md | construction/ensemble-08-git-et-publications/asis-capacite-b-nora-d6.md | 655837771dcfb20523a85ca92b3872abbb926347 | CONSERVE
+construction/ensemble-08-git-et-publications/asis-contrats-matrice.md | construction/ensemble-08-git-et-publications/asis-contrats-matrice.md | 39b09663ccb6b3ba7a9df3e71170fc8595e02285 | CONSERVE
+construction/ensemble-08-git-et-publications/contrat-architecture-et-acceptation-candidat.md | construction/ensemble-08-git-et-publications/contrat-architecture-et-acceptation-candidat.md | 32e3de32c68f72d5ed6cdde8e960405ef6b52617 | CONSERVE
+construction/ensemble-08-git-et-publications/contrat-visuel-figma-11-17-apercu-indisponible.md | construction/ensemble-08-git-et-publications/contrat-visuel-figma-11-17-apercu-indisponible.md | fe3dfeadbab8971ca508679027fead34201cf056 | CONSERVE
+construction/ensemble-08-git-et-publications/env01-recette-preflight.md | construction/ensemble-08-git-et-publications/env01-recette-preflight.md | e061e3b07cae318dad6e805bd3d20f109f2ce14f | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/11.06-integrations-github-connected.png | construction/ensemble-08-git-et-publications/figma-evidence/11.06-integrations-github-connected.png | 843d2bbce5892c62a6522cd0174a6e9ea367d4db | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/11.06-integrations-github-connected.png.sha256 | construction/ensemble-08-git-et-publications/figma-evidence/11.06-integrations-github-connected.png.sha256 | d5c5ba8fa8c420369ca8c5ebdd1c80e595348519 | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/finalisation-11.06-g5-matrix.md | construction/ensemble-08-git-et-publications/figma-evidence/finalisation-11.06-g5-matrix.md | 0dde309ffd21f7a573564a44cf7e6d723592f43d | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/g5-exit-matrix.md | construction/ensemble-08-git-et-publications/figma-evidence/g5-exit-matrix.md | 4fa9b26d43f0e68d320ca58a563429a4efd9e8bb | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/manifeste-l0-l1.md | construction/ensemble-08-git-et-publications/figma-evidence/manifeste-l0-l1.md | 68be17dde6fee31e47ee4f5cc1316ad49af29946 | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/png-oracle-exit/figma-11.04-pubs-1680x970.png | construction/ensemble-08-git-et-publications/figma-evidence/png-oracle-exit/figma-11.04-pubs-1680x970.png | c9218344cd8960235613cf0f5ae1932d50c45b58 | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/png-oracle-exit/figma-11.07-disconnect-1680x970.png | construction/ensemble-08-git-et-publications/figma-evidence/png-oracle-exit/figma-11.07-disconnect-1680x970.png | dfcdd4908c8ed1fe190cab7738d39429fc2771a1 | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/png/11.01-empty-1093-9.png | construction/ensemble-08-git-et-publications/figma-evidence/png/11.01-empty-1093-9.png | 2d9d54a50b61f9aa150164d11b86dcc84c14e71c | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/png/11.02-multi-1094-71.png | construction/ensemble-08-git-et-publications/figma-evidence/png/11.02-multi-1094-71.png | 993b4125515fa66512a11691e14e8e4c9a75ff3e | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/png/11.03-explorer-1094-172.png | construction/ensemble-08-git-et-publications/figma-evidence/png/11.03-explorer-1094-172.png | 5060114a06aa9e256223c57ce8565f623b4555d0 | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/png/11.04-pubs-1094-310.png | construction/ensemble-08-git-et-publications/figma-evidence/png/11.04-pubs-1094-310.png | 300b0993aa00b4d538194d2688ceac4aa5e52944 | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/png/11.05-enlarge-1094-422.png | construction/ensemble-08-git-et-publications/figma-evidence/png/11.05-enlarge-1094-422.png | 3212edb909fed642e0ac111443d662e056fd9689 | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/png/11.06-connected-1095-339.png | construction/ensemble-08-git-et-publications/figma-evidence/png/11.06-connected-1095-339.png | 006c992a8e65e1cc7e7daf183ad92d90c84f16b9 | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/png/11.07-disconnect-1095-390.png | construction/ensemble-08-git-et-publications/figma-evidence/png/11.07-disconnect-1095-390.png | c68499e909c9bb3d37ea4880e52320e5aa908bee | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/png/11.13-remove-1096-752.png | construction/ensemble-08-git-et-publications/figma-evidence/png/11.13-remove-1096-752.png | 4af6b4948796b8e54e420c041e8c748a778babd3 | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/png/11.14-unavailable-1096-841.png | construction/ensemble-08-git-et-publications/figma-evidence/png/11.14-unavailable-1096-841.png | d586d1aa6d1e582592ff46a1bd07174b71f05aee | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/png/11.15-compact-1098-791.png | construction/ensemble-08-git-et-publications/figma-evidence/png/11.15-compact-1098-791.png | 1757432c5a6bd6fafcc8abdccb23bc271287b610 | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/png/11.16-mobile-1098-841.png | construction/ensemble-08-git-et-publications/figma-evidence/png/11.16-mobile-1098-841.png | dcb907c04a7c45fae2ca69aa78b470f851330add | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/post-uat-01-l0-l2.md | construction/ensemble-08-git-et-publications/figma-evidence/post-uat-01-l0-l2.md | 601ebd7f62fc54289efde503344fa99940ebf984 | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/post-uat-02-11.06-mapping.md | construction/ensemble-08-git-et-publications/figma-evidence/post-uat-02-11.06-mapping.md | 6a1f42b0165675246077c0b45658f587a89e9674 | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/runtime/runtime-11.06-dom-measures.json | construction/ensemble-08-git-et-publications/figma-evidence/runtime/runtime-11.06-dom-measures.json | aa61a1444ec3a526cc3fa9bb07d73761feee5627 | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/runtime/runtime-11.06-integrations-1280x970.png | construction/ensemble-08-git-et-publications/figma-evidence/runtime/runtime-11.06-integrations-1280x970.png | 712564616be0481d2d3426d7a923e8621e1c7d12 | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/runtime/runtime-11.06-integrations-1680x970-zoom200.png | construction/ensemble-08-git-et-publications/figma-evidence/runtime/runtime-11.06-integrations-1680x970-zoom200.png | 1a676a3c75956dcee9745f1af3678adbb4162724 | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/runtime/runtime-11.06-integrations-1680x970.png | construction/ensemble-08-git-et-publications/figma-evidence/runtime/runtime-11.06-integrations-1680x970.png | 6b6cc44892e03d26d557932bb16840169b4884c8 | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/runtime/runtime-11.06-integrations-320x568.png | construction/ensemble-08-git-et-publications/figma-evidence/runtime/runtime-11.06-integrations-320x568.png | 0059b87507e1503c31e181edfd63499992781ffa | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/runtime/runtime-11.06-integrations-390x844.png | construction/ensemble-08-git-et-publications/figma-evidence/runtime/runtime-11.06-integrations-390x844.png | a160222346d0d0f3eb94cdfd6f68f5c60aa1fe72 | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/runtime/runtime-11.07-disconnect-confirm-1680x970.png | construction/ensemble-08-git-et-publications/figma-evidence/runtime/runtime-11.07-disconnect-confirm-1680x970.png | 9413c8bef72e97299a16a599c6638cfeb568fe2e | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/runtime/runtime-11.07-dom-measures.json | construction/ensemble-08-git-et-publications/figma-evidence/runtime/runtime-11.07-dom-measures.json | 7a0e335d398719990e10148108d0a6e0af3368b8 | CONSERVE
+construction/ensemble-08-git-et-publications/figma-evidence/runtime/runtime-integrations-final-1680x970.png | construction/ensemble-08-git-et-publications/figma-evidence/runtime/runtime-integrations-final-1680x970.png | 2822bae82953cbb3a2d923c01b63f86cdff5edeb | CONSERVE
+construction/ensemble-08-git-et-publications/impl-report-capacite-a.md | construction/ensemble-08-git-et-publications/impl-report-capacite-a.md | 1defedb4f43751ed252de0194ac3cca13f35bdca | CONSERVE
+construction/ensemble-08-git-et-publications/impl-report-capacite-b.md | construction/ensemble-08-git-et-publications/impl-report-capacite-b.md | c0e61e9436a704989282f787c8e98b5436e25f31 | CONSERVE
+construction/ensemble-08-git-et-publications/manifeste-cutover-recette-e07-plus-e08.md | construction/ensemble-08-git-et-publications/manifeste-cutover-recette-e07-plus-e08.md | 73e310cdf89fce905bae2243a00e93199f674a4e | CONSERVE
+construction/ensemble-08-git-et-publications/matrice-capacites-git-chaine-2026-11-22.md | construction/ensemble-08-git-et-publications/matrice-capacites-git-chaine-2026-11-22.md | 8dabfbb568e2f7a9d006e63edcded8ef92411815 | CONSERVE
+construction/ensemble-08-git-et-publications/matrice-couverture-acceptation-a-b-s.md | construction/ensemble-08-git-et-publications/matrice-couverture-acceptation-a-b-s.md | 6a5b406873cdc3202bbb0b79cc07b4eed9c29179 | CONSERVE
+construction/ensemble-08-git-et-publications/proofs/figma-11-17-apercu-indisponible.png | construction/ensemble-08-git-et-publications/proofs/figma-11-17-apercu-indisponible.png | af57a7650687d847e328ba353bc7f2c25edc5b46 | CONSERVE
+construction/ensemble-08-git-et-publications/proofs/runtime-dev-preview-markdown-nominal.png | construction/ensemble-08-git-et-publications/proofs/runtime-dev-preview-markdown-nominal.png | f2ee3df36947961c5a9663771cc65e0fa7ca1a3f | CONSERVE
+construction/ensemble-08-git-et-publications/proofs/runtime-dev-preview-unavailable-pdf.png | construction/ensemble-08-git-et-publications/proofs/runtime-dev-preview-unavailable-pdf.png | f562d9280bb85bfba77f4c5808def41f88831400 | CONSERVE
+construction/ensemble-08-git-et-publications/recette-acceptation-partielle-2026-11-22.md | construction/ensemble-08-git-et-publications/recette-acceptation-partielle-2026-11-22.md | 2517c69ac1b214010a7153d7d9f1d96034acb68a | CONSERVE
+construction/evidence/ml5-e3-20261127/01-typography-table.png | construction/evidence/ml5-e3-20261127/01-typography-table.png | c6b16f95b7b71ea41b3b57ed1b9adb5a28e17bdd | CONSERVE
+construction/evidence/ml5-e3-20261127/f1-rail-personal.json | construction/evidence/ml5-e3-20261127/f1-rail-personal.json | 8310f0a2197191c07d0cb39cac50c18a1ae89e5a | CONSERVE
+construction/evidence/ml5-e3-20261127/f1-rail-project.json | construction/evidence/ml5-e3-20261127/f1-rail-project.json | 7929a21fef0c0aac12cfa96aeafd29009bdd6a13 | CONSERVE
+construction/evidence/ml5-e3-20261127/figma-1405-610-panel.png | construction/evidence/ml5-e3-20261127/figma-1405-610-panel.png | 3a26e1987c8f4bb7e6cb7408471a346c5e5715b9 | CONSERVE
+construction/evidence/ml5-e3-20261127/figma-700-39-travail.png | construction/evidence/ml5-e3-20261127/figma-700-39-travail.png | 825f2579fcb6239ca06042b11beecfdb3f17dd98 | CONSERVE
+construction/evidence/ml5-e3-20261127/figma-runtime-compare.md | construction/evidence/ml5-e3-20261127/figma-runtime-compare.md | 8360309ba995dcc01d2b63c0ace5f8976ce469e1 | CONSERVE
+construction/evidence/ml5-e3-20261127/runtime-panel-recents.png | construction/evidence/ml5-e3-20261127/runtime-panel-recents.png | e82c40a59827f33e37e025bf5133b61162f6a501 | CONSERVE
+construction/evidence/ml5-e3-20261127/runtime-portfolio-rail.png | construction/evidence/ml5-e3-20261127/runtime-portfolio-rail.png | 627192180d6c598c6e872175cc96a0b0e9916bc8 | CONSERVE
+construction/evidence/ml5-e3-20261127/runtime-rail-settings.png | construction/evidence/ml5-e3-20261127/runtime-rail-settings.png | d253bfd8db9ad6a3c994456be57ceb01b77e7010 | CONSERVE
+construction/evidence/ml5-e3-20261127/runtime-travail-full.png | construction/evidence/ml5-e3-20261127/runtime-travail-full.png | 60f2e25a0fa44ac2b8591b4d353b4b8163e9dfe8 | CONSERVE
+construction/evidence/ml5-e3-20261127/sas-nonreg.json | construction/evidence/ml5-e3-20261127/sas-nonreg.json | 22e927dc3b8d314e8c43131b15afc1084059b8fc | CONSERVE
+construction/evidence/ml5-e3-20261127/typography-measures.json | construction/evidence/ml5-e3-20261127/typography-measures.json | 8b0af06ac8eb5f064248addfb11448a825f7a5a5 | CONSERVE
+construction/evidence/ml5-e4-20261127/c01-during-dictation.png | construction/evidence/ml5-e4-20261127/c01-during-dictation.png | 2820882e65321d1d6a094cd684838587abbaa811 | CONSERVE
+construction/evidence/ml5-e4-20261127/composer-extended.png | construction/evidence/ml5-e4-20261127/composer-extended.png | 4c0c95e7c63a8b2c579c5e7e597d624ac6db3982 | CONSERVE
+construction/evidence/ml5-e4-20261127/composer-idle-mic.png | construction/evidence/ml5-e4-20261127/composer-idle-mic.png | 0b7880cbd89ad65e4a39076a7106b922845dc036 | CONSERVE
+construction/evidence/ml5-e4-20261127/composer-short.png | construction/evidence/ml5-e4-20261127/composer-short.png | 3ce6035019339bb3f7589a4ae6dfc74f9db74dc8 | CONSERVE
+construction/evidence/ml5-e4-20261127/f1-rail-project.json | construction/evidence/ml5-e4-20261127/f1-rail-project.json | 7929a21fef0c0aac12cfa96aeafd29009bdd6a13 | CONSERVE
+construction/evidence/ml5-e4-20261127/figma-runtime-compare.md | construction/evidence/ml5-e4-20261127/figma-runtime-compare.md | f88a3746c37eaeacb7833f8256cd93bb1c766288 | CONSERVE
+construction/evidence/ml5-e4-20261127/ml3-dict-harness.png | construction/evidence/ml5-e4-20261127/ml3-dict-harness.png | 506ff9297779d194752e8181dabc9b108f833ede | CONSERVE
+construction/evidence/ml5-e4-20261127/rail-1280x720-detail.json | construction/evidence/ml5-e4-20261127/rail-1280x720-detail.json | 4519b9ddf5bfb97d0f88ae6c564adee0ca8f7f40 | CONSERVE
+construction/evidence/ml5-e4-20261127/rail-1280x720-hit.json | construction/evidence/ml5-e4-20261127/rail-1280x720-hit.json | 8fdfdd138bc58a45c0516d15808aa46cb262921e | CONSERVE
+construction/evidence/ml5-e4-20261127/rail-1280x720-measure.json | construction/evidence/ml5-e4-20261127/rail-1280x720-measure.json | affba2a81b2b0a0f0c2fc1db529271d2dee33574 | CONSERVE
+construction/evidence/ml5-e4-20261127/rail-1280x720-overlap.json | construction/evidence/ml5-e4-20261127/rail-1280x720-overlap.json | d4a71879c9885a86792771b6c61aad3e3bfcae3e | CONSERVE
+construction/evidence/ml5-e4-20261127/runtime-panel-recents.png | construction/evidence/ml5-e4-20261127/runtime-panel-recents.png | e82c40a59827f33e37e025bf5133b61162f6a501 | CONSERVE
+construction/evidence/ml5-e4-20261127/runtime-travail-1280x720.png | construction/evidence/ml5-e4-20261127/runtime-travail-1280x720.png | a3598e29ade48b03b3ed28bb2467b0f2438285c0 | CONSERVE
+construction/evidence/ml5-e4-20261127/runtime-travail-full.png | construction/evidence/ml5-e4-20261127/runtime-travail-full.png | a3598e29ade48b03b3ed28bb2467b0f2438285c0 | CONSERVE
+construction/evidence/ml5-e5-20261127/browser/e5-panel-recents-state.json | construction/evidence/ml5-e5-20261127/browser/e5-panel-recents-state.json | bd6cf2055fd8561e264dd728f59383ce0a7bc4d0 | CONSERVE
+construction/evidence/ml5-e5-20261127/browser/e5-panel-recents-state.png | construction/evidence/ml5-e5-20261127/browser/e5-panel-recents-state.png | e82c40a59827f33e37e025bf5133b61162f6a501 | CONSERVE
+construction/evidence/ml5-e5-20261127/browser/e5-rail-results-1280x720.png | construction/evidence/ml5-e5-20261127/browser/e5-rail-results-1280x720.png | e2e40e8ee9cb2e93b3de65659c227f1a65daf833 | CONSERVE
+construction/evidence/ml5-e5-20261127/browser/e5-rail-results-hit.json | construction/evidence/ml5-e5-20261127/browser/e5-rail-results-hit.json | 4c2b35be461b08a9f28f8ed853f367d4838868b3 | CONSERVE
+construction/evidence/ml5-e5-20261127/browser/e5-sas-composer.json | construction/evidence/ml5-e5-20261127/browser/e5-sas-composer.json | a18b4f9fca8fa364437efca1498000b363df93a7 | CONSERVE
+construction/evidence/ml5-e5-20261127/browser/e5-sas-composer.png | construction/evidence/ml5-e5-20261127/browser/e5-sas-composer.png | d303feb32580e60f736c276b642ca821464a8003 | CONSERVE
+construction/evidence/ml5-e5-20261127/gate-a-technical-candidate.md | construction/evidence/ml5-e5-20261127/gate-a-technical-candidate.md | 6381c04fbf6049759646a24a48c258694cdbc1f6 | CONSERVE
+construction/evidence/ml5-e5-20261127/local-delta-stat.txt | construction/evidence/ml5-e5-20261127/local-delta-stat.txt | 55c2f5f53a926412444b83f532784284f2c5702c | CONSERVE
+construction/evidence/ml5-e5-20261127/local-delta.sha256 | construction/evidence/ml5-e5-20261127/local-delta.sha256 | 38e9f5feae6aebeeaeaa307626a5b61f99afd7a8 | CONSERVE
+construction/evidence/ml5-e5-20261127/local-status.txt | construction/evidence/ml5-e5-20261127/local-status.txt | b33de90842454c188e5c8bf382d7dce2c8f7c36f | CONSERVE
+construction/evidence/ml5-e5-20261127/pg-historical-failures-reconciliation.md | construction/evidence/ml5-e5-20261127/pg-historical-failures-reconciliation.md | f5d75e83cb06d92ba8e2f36a02256405a0c25ace | CONSERVE
+construction/evidence/ml5-e5-20261127/plan-rejeu-recette-live.md | construction/evidence/ml5-e5-20261127/plan-rejeu-recette-live.md | 7efa18c71910d0d48ea7b208117bd12f4dfcd8f8 | CONSERVE
+construction/evidence/ml5-e5-20261127/recette-candidate-manifest.md | construction/evidence/ml5-e5-20261127/recette-candidate-manifest.md | d94ea39019d0dfca22278d6c16b66a3e8dc1010f | CONSERVE
+construction/evidence/ml5-e5-20261127/validations-summary.md | construction/evidence/ml5-e5-20261127/validations-summary.md | d64f999902320a2dde91d330a9a734179c9eb3e8 | CONSERVE
+construction/evidence/realization-contract-ux/comparaison-runtime.md | construction/evidence/realization-contract-ux/comparaison-runtime.md | 69a4e2225f4761b59745ba55412e8e17e2f8a065 | CONSERVE
+construction/evidence/realization-contract-ux/contrat-visuel.md | construction/evidence/realization-contract-ux/contrat-visuel.md | f88d3dc3e8d9a8acbaea78818d8e6b84553cb440 | CONSERVE
+construction/evidence/realization-contract-ux/figma/12.01.png | construction/evidence/realization-contract-ux/figma/12.01.png | f02a0860191b1b4defb94c47da2b24e7039b6db0 | CONSERVE
+construction/evidence/realization-contract-ux/figma/12.02.png | construction/evidence/realization-contract-ux/figma/12.02.png | 1335fd4a1889267914ce2663e97321b187a319f6 | CONSERVE
+construction/evidence/realization-contract-ux/figma/12.03.png | construction/evidence/realization-contract-ux/figma/12.03.png | e2680687a1aadf6af05cfc14607cabda0c3c3c8c | CONSERVE
+construction/evidence/realization-contract-ux/figma/12.04.png | construction/evidence/realization-contract-ux/figma/12.04.png | f536e03f6eefc55bd20cff74126fea6a62cbd1f6 | CONSERVE
+construction/evidence/realization-contract-ux/figma/12.05.png | construction/evidence/realization-contract-ux/figma/12.05.png | 38f13de178486fd6215ed36f9b4f8f43f2ae655c | CONSERVE
+construction/evidence/realization-contract-ux/figma/12.14.png | construction/evidence/realization-contract-ux/figma/12.14.png | 490842cca2474d03aac50ff318bd3896a915e44b | CONSERVE
+construction/evidence/realization-contract-ux/figma/12.15.png | construction/evidence/realization-contract-ux/figma/12.15.png | 379305bd10a568e3c8bd2ebe463551258dfd1026 | CONSERVE
+construction/evidence/realization-contract-ux/figma/12.16.png | construction/evidence/realization-contract-ux/figma/12.16.png | 6a8149067e8a2f6993cfe6ab5858ad125f0ac17d | CONSERVE
+construction/evidence/realization-contract-ux/runtime/12.01-nora.png | construction/evidence/realization-contract-ux/runtime/12.01-nora.png | 45ed157b08abd64375e68c961ca5d0157d063eb1 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/12.03-d6.png | construction/evidence/realization-contract-ux/runtime/12.03-d6.png | 9690715e9196e6aac33c27e9a847cee70f960d31 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/12.04-tree.png | construction/evidence/realization-contract-ux/runtime/12.04-tree.png | 3537f727c529fb70638e52c6db2b6e4c917b8018 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/12.05-inspection.png | construction/evidence/realization-contract-ux/runtime/12.05-inspection.png | 609a8bda8d289bf9f2edfe4641c6f07db30723c9 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/12.15-historical.png | construction/evidence/realization-contract-ux/runtime/12.15-historical.png | 2df85a142802fc644dffb7036736e051a464003f | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/12.01-travail.png | construction/evidence/realization-contract-ux/runtime/calibrated/12.01-travail.png | 18589f42a6fa651a81d6fbeadb29376cc101e2f9 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/12.02-viewer.png | construction/evidence/realization-contract-ux/runtime/calibrated/12.02-viewer.png | 0c8dbc88ba316749f9c9e00b4ab2d531386444f2 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/12.03-authorization.png | construction/evidence/realization-contract-ux/runtime/calibrated/12.03-authorization.png | 1498a5a62b4e4235a43154707f2574338ed58a1e | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/12.03-travail.png | construction/evidence/realization-contract-ux/runtime/calibrated/12.03-travail.png | 618d16a755b167a23acb5cba376efadbd9071e4a | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/12.04-chain-proof.json | construction/evidence/realization-contract-ux/runtime/calibrated/12.04-chain-proof.json | 48bcfac482efe8741fe70936ac366f7742a99032 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/12.04-chain-proof.png | construction/evidence/realization-contract-ux/runtime/calibrated/12.04-chain-proof.png | 8ccda9132f53d49061902665418ae1b7addb6737 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/12.04-execution.png | construction/evidence/realization-contract-ux/runtime/calibrated/12.04-execution.png | 3c63224952dbb66d06d4f6304f4ed26c81cc8ee8 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/12.04-version-collapsed.png | construction/evidence/realization-contract-ux/runtime/calibrated/12.04-version-collapsed.png | 16e2c0eb6f0094de8cf68c399f3716cf63eda0a4 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/12.04-viewport-1200.png | construction/evidence/realization-contract-ux/runtime/calibrated/12.04-viewport-1200.png | 1a5c40ff0049b5621a7d36eda0b6f4b1d18f0f45 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/12.04-viewport-narrow.png | construction/evidence/realization-contract-ux/runtime/calibrated/12.04-viewport-narrow.png | 01d6db0281d76c044364b39d23275836cc4165e2 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/12.04b-collapsed.png | construction/evidence/realization-contract-ux/runtime/calibrated/12.04b-collapsed.png | 93ced3eed4ce88c24da62c1dbbe3eb4395b12feb | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/12.05-inspection.png | construction/evidence/realization-contract-ux/runtime/calibrated/12.05-inspection.png | 3723afaf6da4fcf32c9f6f2c21fb03571fd5d5f5 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/12.05-realized.png | construction/evidence/realization-contract-ux/runtime/calibrated/12.05-realized.png | 5533994813b27b9880824531ac88d4caef370cc9 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/12.14-instruction.png | construction/evidence/realization-contract-ux/runtime/calibrated/12.14-instruction.png | 31347d8d3de9bee1272f1e673072579008621364 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/12.15-execution-historical.png | construction/evidence/realization-contract-ux/runtime/calibrated/12.15-execution-historical.png | f0448d6dfd8b653ab6e8c30cbceca05cc2f7580e | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/12.15-historical-situation.png | construction/evidence/realization-contract-ux/runtime/calibrated/12.15-historical-situation.png | aa8bd4438a549e5c112572f23c1c59f243d3f8f4 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/12.15-travail-historical.png | construction/evidence/realization-contract-ux/runtime/calibrated/12.15-travail-historical.png | bfe9a03c64c53247d2293081969de474c8fbb840 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/12.16-blocked.png | construction/evidence/realization-contract-ux/runtime/calibrated/12.16-blocked.png | 1a3fbe6a33e8a009ae637552d082728f4c0e4e26 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/12.16-travail-blocked.png | construction/evidence/realization-contract-ux/runtime/calibrated/12.16-travail-blocked.png | ce1256d94bf84a061bceef658d233bf0c01159a5 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/authority-browser.json | construction/evidence/realization-contract-ux/runtime/calibrated/authority-browser.json | b58a69c190aaa0b74ae71c2a02793d788a4efe21 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/capture-report.json | construction/evidence/realization-contract-ux/runtime/calibrated/capture-report.json | 451288c142112d5c77c52ebd8d489f9b6072c313 | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/q1-q2-authority.json | construction/evidence/realization-contract-ux/runtime/calibrated/q1-q2-authority.json | cfd3934aa64ae04ad805b57367545a09cc81eedd | CONSERVE
+construction/evidence/realization-contract-ux/runtime/calibrated/q1-sas-open.png | construction/evidence/realization-contract-ux/runtime/calibrated/q1-sas-open.png | 27c6cb0c162cb840cf55056da24bcd0a778f2ec3 | CONSERVE
+construction/ml1-entree-et-continuite/inventaire-r2.csv | construction/ml1-entree-et-continuite/inventaire-r2.csv | 2bb3951acd11a2ed987239594bffd1f302bcfb8f | MOVE DIFFERE
+construction/ml1-entree-et-continuite/matrice-tracabilite.md | construction/ml1-entree-et-continuite/matrice-tracabilite.md | 007d8e1ec4a3476b7c895f5254b0309680c18ddd | MOVE DIFFERE
+construction/ml1-entree-et-continuite/qualification.md | construction/ml1-entree-et-continuite/qualification.md | 43fc7bdba61755400ad539aa7d6fc366a4877721 | MOVE DIFFERE
+construction/ml1-entree-et-continuite/revue-coherence-technique.md | construction/ml1-entree-et-continuite/revue-coherence-technique.md | a1dbbe83ba4eb330a4d29d35018fc4b0827cff04 | MOVE DIFFERE
+construction/ml1-entree-et-continuite/specification-technique.md | construction/ml1-entree-et-continuite/specification-technique.md | aa996c893b6b5752acded1a3c0ead552670960ba | MOVE DIFFERE
+construction/ml2-production-et-capitalisation-nora/contrat-visuel-figma-ml2.md | construction/historique-livraisons/ml2-production-et-capitalisation-nora/contrat-visuel-figma-ml2.md | 340bf01ac79ba239754ce185c71a33fc21d172c3 | MOVE
+construction/ml2-production-et-capitalisation-nora/matrice-tracabilite.md | construction/ml2-production-et-capitalisation-nora/matrice-tracabilite.md | 7587a3d49403731fba11e45b6fbcf3a84a357acb | MOVE DIFFERE
+construction/ml2-production-et-capitalisation-nora/specification-technique.md | construction/ml2-production-et-capitalisation-nora/specification-technique.md | 033ac2e5cf782cec75b7eea135f12555fd202f33 | MOVE DIFFERE
+construction/ml3-pilotage-et-decisions/cadrage-lancement.md | construction/historique-livraisons/ml3-pilotage-et-decisions/cadrage-lancement.md | f165b3c5525ae2aafbeb899cecabcc7d9c734409 | MOVE
+construction/ml3-pilotage-et-decisions/recette-cki-intercycles-live.md | construction/ml3-pilotage-et-decisions/recette-cki-intercycles-live.md | b63f99bc1d1cb3b6864dbd1086b678b59b7f9a48 | MOVE DIFFERE
+construction/ml3-pilotage-et-decisions/recette-ml3-rct02-anomalies.md | construction/historique-livraisons/ml3-pilotage-et-decisions/recette-ml3-rct02-anomalies.md | be12d062ae11730e6b224d77ca22da5a7366fa0c | MOVE
+construction/ml3-pilotage-et-decisions/recette-ml3-rct02-live-corrective-gaps.md | construction/historique-livraisons/ml3-pilotage-et-decisions/recette-ml3-rct02-live-corrective-gaps.md | d58766568f5593449e421f61c90e09542842e99d | MOVE
+construction/ml3-pilotage-et-decisions/recette-ml3-rct02-live-retest-61fe295b.md | construction/ml3-pilotage-et-decisions/recette-ml3-rct02-live-retest-61fe295b.md | f2943b22aef23647f1814abe927bf1e4cb843792 | MOVE DIFFERE
+construction/ml3-pilotage-et-decisions/revue-conception.md | construction/historique-livraisons/ml3-pilotage-et-decisions/revue-conception.md | 697a2ea82134ea179f566170ae12b6d018ed1e6d | MOVE
+construction/ml3-pilotage-et-decisions/specification-technique.md | construction/historique-livraisons/ml3-pilotage-et-decisions/specification-technique.md | 717f6a5559a965a1b085298494426931539a3c6d | MOVE
+construction/ml3-pilotage-et-decisions/tracabilite-r2-r3-r4.md | construction/historique-livraisons/ml3-pilotage-et-decisions/tracabilite-r2-r3-r4.md | 8c4d6397a060d338e0140ac2bfddc69b131411fa | MOVE
+construction/ml4-integration-git/README.md | construction/historique-livraisons/ml4-integration-git/README.md | 067a7308afd179d776a237a60f566eadc6388a72 | MOVE
+construction/ml4-integration-git/brief-ux-figma.md | construction/ml4-integration-git/brief-ux-figma.md | 28c73215d07b43f3096816c2c61a688a82f919dd | MOVE DIFFERE
+construction/ml4-integration-git/contrat-acceptation.md | construction/ml4-integration-git/contrat-acceptation.md | 066f165df7b461f45f269d275465d637f1738006 | MOVE DIFFERE
+construction/ml4-integration-git/matrice-acceptation.md | construction/ml4-integration-git/matrice-acceptation.md | c961fac36424d2b4ca3e21393f6b9d841f6e21c0 | MOVE DIFFERE
+construction/ml4-integration-git/qualification-impact-ml4-ml5.md | construction/ml4-integration-git/qualification-impact-ml4-ml5.md | bb223f529899714226d67c885da89bce512a6d07 | MOVE DIFFERE
+construction/ml4-integration-git/recette-ml4-historique-et-scenarios-e2e.md | construction/historique-livraisons/ml4-integration-git/recette-ml4-historique-et-scenarios-e2e.md | 9a0bee64e5524134b687b663140af4aacbbe6daa | MOVE
+construction/ml4-integration-git/recette-ml4-r01-r14-anomalies.md | construction/ml4-integration-git/recette-ml4-r01-r14-anomalies.md | f90dc0ace94a3771b9ea4b7ae825a82bcaa23a5b | MOVE DIFFERE
+construction/ml4-integration-git/revue-preparation-ml4.md | construction/ml4-integration-git/revue-preparation-ml4.md | 0fed04d21221e26884ba04b75a3611b6646bd46e | MOVE DIFFERE
+construction/ml4-integration-git/specification-technique.md | construction/ml4-integration-git/specification-technique.md | 16ef0502d720c83657829ab1b812911becb0c9db | MOVE DIFFERE
+construction/ml4-integration-git/synchronisation-r1-r5.md | construction/historique-livraisons/ml4-integration-git/synchronisation-r1-r5.md | 1badb1eca2b7e3a8d4a8fd7c7338d693f09adb0c | MOVE
+construction/ml5-as-built-cursor-realization.md | construction/as-built/ml5-as-built-cursor-realization.md | 43ce6dd54c4cd57a58870fad2d38a625383ec51f | MOVE
+construction/ml5-candidat-git-inventaire-c13.md | construction/historique-livraisons/ml5-candidat-git-inventaire-c13.md | eb24d413e26724385d6e6de59bf90b2c38c4c215 | MOVE
+construction/ml5-cognitive-calibration-recommendation-20261126.md | construction/etudes-et-arbitrages/ml5-cognitive-calibration-recommendation-20261126.md | 04c244488083ac441dbea1ea4a2a4d3d4ae7989f | MOVE
+construction/ml5-etude-convergence-capacites-natives-openai-20261126.md | construction/etudes-et-arbitrages/ml5-etude-convergence-capacites-natives-openai-20261126.md | bb7995457ea3e40faa85968f7726e381878d6e97 | MOVE
+construction/ml5-figma-page12-l0-inventory.md | ux-ui/references-figma/ml5-figma-page12-l0-inventory.md | f0d05a4bec452b40de85a28cb69f8aa232cfa479 | MOVE
+construction/ml5-g-web-public-hosted-bound-arbitration-20261126.md | construction/etudes-et-arbitrages/ml5-g-web-public-hosted-bound-arbitration-20261126.md | 8ed4598915385f6fa4acaa1eae550edefda2189c | MOVE
+construction/ml5-guide-recette-nora-cognitive-experience.md | validation-qualite/recettes/ml5-guide-recette-nora-cognitive-experience.md | 4a8e29b3d2299924e525f18b2b9c9abb7a167da1 | MOVE
+construction/ml5-pdf-capability-choice-20261126.md | construction/etudes-et-arbitrages/ml5-pdf-capability-choice-20261126.md | e08e52d013f393f60865d89335d3ad647815c509 | MOVE
+construction/ml5-pdf-d4-compatibility-20261126.md | construction/etudes-et-arbitrages/ml5-pdf-d4-compatibility-20261126.md | c7f29850dcd08ff04f22c2f72dafd8f2cd1b54ce | MOVE
+construction/ml5-qual-corpus-inventory-20261126.md | validation-qualite/couverture/ml5-qual-corpus-inventory-20261126.md | b88e8ec3e6c21a86977f7fa635e452bfce54ea12 | MOVE
+construction/ml5-qualification-integration-20261123.md | validation-qualite/qualification-integree/ml5-qualification-integration-20261123.md | f4adc1bb576d58c7074ed65fc3ced6d9e2bc14a3 | MOVE
+construction/ml5-recette-cutover-manifest-20261127.md | exploitation/manifestes/ml5-recette-cutover-manifest-20261127.md | 8acb5bd5b71945c8386a8cc60d0afc060e65639a | MOVE
+construction/ml5-recette-manifest-candidate-20261126.md | exploitation/manifestes/ml5-recette-manifest-candidate-20261126.md | 6c594e20315f23c76d27d3db538a5f0a39277d35 | MOVE
+construction/ml5-registre-couverture-et-revue-de-developpement.md | validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md | b5679f83e1f1fd75e367bc33a35e4f596b429688 | IMPORTE
+construction/ml5-registre-couverture-et-revue-developpement.md | validation-qualite/couverture/ml5-registre-couverture-et-revue-developpement.md | 39e1b28cd48866da6aed2ffef8d81ea88d4ac983 | MOVE
+construction/ml5-revue-approfondie-conformite-post-c14.md | validation-qualite/qualification-integree/ml5-revue-approfondie-conformite-post-c14.md | ee363f24082e5e398b5413bf98cac4955c41e8a6 | IMPORTE
+construction/ml5-sequence-d-web-pdf-residual-20261126.md | construction/etudes-et-arbitrages/ml5-sequence-d-web-pdf-residual-20261126.md | a06a887e5d05a0d9fb5443f29dd827128da8bcf8 | MOVE
+construction/ml5-web-gate-public-dossier-20261126.md | construction/etudes-et-arbitrages/ml5-web-gate-public-dossier-20261126.md | 2d6168da61df616996540f58a847834f032a63ad | MOVE
+construction/recette-metier-ml5-e2e-post-correctif-20261127.md | validation-qualite/recettes/recette-metier-ml5-e2e-post-correctif-20261127.md | 88474002768d1705258e5db3ad0510c21deb6fe4 | IMPORTE
+construction/recette-metier-ml5-integree-atelierflux-20261128.md | validation-qualite/recettes/recette-metier-ml5-integree-atelierflux-20261128.md | 58d0d5bbe815ca9ce83742dbd67814512a886ecd | IMPORTE
+construction/recette-utilisateur-ml5-assettrack-20261125.md | validation-qualite/recettes/recette-utilisateur-ml5-assettrack-20261125.md | 48288156d8dc124a7ad9e9b1e3794d00cad175d7 | IMPORTE
+construction/recette-utilisateur-ml5-interventiontrack-20261125.md | validation-qualite/recettes/recette-utilisateur-ml5-interventiontrack-20261125.md | 0e7c82e8a9fe5b4225a81c85b295e7efbf62228b | IMPORTE
+construction/recette-utilisateur-ml5-maintiplan-20261127.md | validation-qualite/recettes/recette-utilisateur-ml5-maintiplan-20261127.md | 8f4c36fac28e56504ed14f0bd8607986ecf543d4 | IMPORTE
+construction/recette-utilisateur-ml5-pilotage-360-20261124.md | validation-qualite/recettes/recette-utilisateur-ml5-pilotage-360-20261124.md | 5ad77a801e64137913325d935119f827977ae0c6 | IMPORTE
+construction/recette-utilisateur-ml5-roombooking-20261125.md | validation-qualite/recettes/recette-utilisateur-ml5-roombooking-20261125.md | d428b3d1166eeb74f13dc38bcb595419dd5ac732 | IMPORTE
+construction/reconciliation-produit/README.md | construction/reconciliation-produit/README.md | 3aa8b5a50808cfb04da1ff925d21cd1c95ec47a0 | MOVE DIFFERE
+construction/reconciliation-produit/ml1/consolidation-capacites-reserves-ml2-ml4.md | construction/historique-livraisons/reconciliation-produit/ml1/consolidation-capacites-reserves-ml2-ml4.md | d6699a674ba0d17491c384c983b6755709629b35 | MOVE
+construction/reconciliation-produit/ml1/diagnostic-acces-preparation-creation.md | construction/historique-livraisons/reconciliation-produit/ml1/diagnostic-acces-preparation-creation.md | 9fa7c494f2ba978e53f8134c64a6feceebd0f133 | MOVE
+construction/reconciliation-produit/ml1/reconciliation-e2e01-nora-connaissance.md | construction/historique-livraisons/reconciliation-produit/ml1/reconciliation-e2e01-nora-connaissance.md | 6ffb884c38286c30995cd90e3a92577c79f2695c | MOVE
+construction/reconciliation-produit/ml1/verification-detaillee-acces-portefeuille.md | construction/historique-livraisons/reconciliation-produit/ml1/verification-detaillee-acces-portefeuille.md | a15d5e8a0236282ebc800276a34d1dc844989a0f | MOVE
+construction/reconciliation-produit/ml1/verification-detaillee-sas-creation-continuite.md | construction/historique-livraisons/reconciliation-produit/ml1/verification-detaillee-sas-creation-continuite.md | c16c5b3549b6ddc644d45211d159932adf960377 | MOVE
+construction/reconciliation-produit/ml2/consolidation-capacites-qa-reserves-ml2-ml4.md | construction/historique-livraisons/reconciliation-produit/ml2/consolidation-capacites-qa-reserves-ml2-ml4.md | 603639f173380906e53632002eac287153076420 | MOVE
+construction/reconciliation-produit/ml2/diagnostic-ml2-contrats-capacites.md | construction/historique-livraisons/reconciliation-produit/ml2/diagnostic-ml2-contrats-capacites.md | a8281678a57ce01395d2d2212899387b804024c3 | MOVE
+construction/reconciliation-produit/ml2/reconciliation-e2e03-e2e04-preuves.md | construction/historique-livraisons/reconciliation-produit/ml2/reconciliation-e2e03-e2e04-preuves.md | f1ca39c5f071b66303c47e5e2d50427e1c81e3d0 | MOVE
+construction/reconciliation-produit/ml2/verification-detaillee-conduite-nora-d3.md | construction/historique-livraisons/reconciliation-produit/ml2/verification-detaillee-conduite-nora-d3.md | cdcb0f6cdb867afad0d54b5705c1f8860fda1a46 | MOVE
+construction/reconciliation-produit/ml2/verification-detaillee-connaissance-d4.md | construction/historique-livraisons/reconciliation-produit/ml2/verification-detaillee-connaissance-d4.md | 212f526d36b45335e0bcdd35943ebc56820c10fa | MOVE
+construction/reconciliation-produit/ml3/diagnostic-pilotage-decisions-d5-d6.md | construction/historique-livraisons/reconciliation-produit/ml3/diagnostic-pilotage-decisions-d5-d6.md | 53b1e66007b80045113ba08fda2a99c7e2b731b5 | MOVE
+construction/reconciliation-produit/ml3/reconciliation-e2e02-e2e04-continuite-autorite-git.md | construction/historique-livraisons/reconciliation-produit/ml3/reconciliation-e2e02-e2e04-continuite-autorite-git.md | 50fa4e63893bed88586cc6648c72a08df3defde3 | MOVE
+construction/reconciliation-produit/ml4/diagnostic-capacites-qa-recette-ml4.md | construction/historique-livraisons/reconciliation-produit/ml4/diagnostic-capacites-qa-recette-ml4.md | d7c80c50fdded5fca5ac384dbb29ea74ebbf56f7 | MOVE
+construction/reconciliation-produit/ml4/inventaire-r2-d7-d8-d9.md | construction/historique-livraisons/reconciliation-produit/ml4/inventaire-r2-d7-d8-d9.md | d1cea7c03ec298cb04d9c1e8fdca169af71eab1f | MOVE
+construction/reconciliation-produit/transversal/synthese-r1-e2e-gate-b.md | construction/reconciliation-produit/transversal/synthese-r1-e2e-gate-b.md | 53850453891569f04b92d26015f920f68deafbef | MOVE DIFFERE
+construction/reference-delivery-r5.md | construction/reference-delivery-r5.md | 9f92076a67bcd9204a6504ea4b57c27e2c810e90 | CONSERVE
+construction/suivi-macro-lot-correctif-continuite-fiabilite-ml5.md | construction/chantiers-actifs/suivi-macro-lot-correctif-continuite-fiabilite-ml5.md | 64196bd322690283cc9fd5953b0955bd97e0ba49 | IMPORTE
+construction/suivi-realisation-gouvernee-et-resultats-ml5.md | construction/chantiers-actifs/suivi-realisation-gouvernee-et-resultats-ml5.md | 39bf774cfc656b9213e5fa3917e41c96adb19400 | IMPORTE
+construction/suivi-trajectoire-corrective-post-recette-equipeo.md | construction/chantiers-actifs/suivi-trajectoire-corrective-post-recette-equipeo.md | 91a8d3ea609abda248060a719e222db8d5158f2e | IMPORTE
+governance/SEF.md | governance/SEF.md | ef85ba1eda6ce5eaddd75eca3ca299a10cd05ad4 | CONSERVE
+governance/chatgpt-project-instructions-next.md | governance/chatgpt-project-instructions-next.md | feb0bc0ea5e8a7ee36e151b304ece3b4e59cfc7f | CONSERVE
+governance/decisions/2026-11-01-r0a-sef-v02-validation.md | governance/decisions/2026-11-01-r0a-sef-v02-validation.md | bd439705bfaa394ad72b124fa0f5b3cc771bf079 | CONSERVE
+governance/decisions/2026-11-02-r1-cadrage-formal-exit.md | governance/decisions/2026-11-02-r1-cadrage-formal-exit.md | f18644bd3c26d2f375118cd13112fb73da4baf5c | CONSERVE
+governance/decisions/2026-11-02-r2-functional-exit.md | governance/decisions/2026-11-02-r2-functional-exit.md | 8e9faba4c63ea1274bfa9bb309c8f995f05c3dec | CONSERVE
+governance/decisions/2026-11-03-r3-ux-formal-exit.md | governance/decisions/2026-11-03-r3-ux-formal-exit.md | c173c55cc7cf561e34a088802b7b1e489ccc852e | CONSERVE
+governance/decisions/2026-11-04-r4-architecture-exit.md | governance/decisions/2026-11-04-r4-architecture-exit.md | df938670a8c576a76de79bce8b34cd7260d906cc | CONSERVE
+governance/decisions/2026-11-05-r5-ml2-cognition-observabilite-trajectory.md | governance/decisions/2026-11-05-r5-ml2-cognition-observabilite-trajectory.md | 73ba32488ad216fd05b10eeec761f676121e47cd | CONSERVE
+governance/decisions/2026-11-07-convergence-ux-arbitrages.md | governance/decisions/2026-11-07-convergence-ux-arbitrages.md | 04403f567241168c8cbdad4705408936118cd757 | CONSERVE
+governance/decisions/2026-11-07-convergence-ux-parcours-fondations-fidelite.md | governance/decisions/2026-11-07-convergence-ux-parcours-fondations-fidelite.md | 508f3aa4753149775c7e15e6a1384a7782121d0b | CONSERVE
+governance/decisions/2026-11-07-ml4-git-publication-ml5-cursor-trajectoire.md | governance/decisions/2026-11-07-ml4-git-publication-ml5-cursor-trajectoire.md | eb68b613af17f15213a7428404d21c27dbe591b5 | CONSERVE
+governance/decisions/2026-11-07-ml4-ux-validation-convergence.md | governance/decisions/2026-11-07-ml4-ux-validation-convergence.md | 7a8f8b55302350f0cdf734221e29de573168e1d6 | CONSERVE
+governance/decisions/2026-11-07-pilotage-decisions-formal-exit.md | governance/decisions/2026-11-07-pilotage-decisions-formal-exit.md | b198e04cbc8fe644ca8a5530bff3fde779b56ec7 | CONSERVE
+governance/decisions/2026-11-10-r5-reconciliation-convergence-trajectory.md | governance/decisions/2026-11-10-r5-reconciliation-convergence-trajectory.md | 2ab48833b1306553b2ce7060460226be9802fa74 | CONSERVE
+governance/decisions/2026-11-11-r5-convergence-fonctionnelle-ux-trajectoire.md | governance/decisions/2026-11-11-r5-convergence-fonctionnelle-ux-trajectoire.md | a9f7823128fe5652d3b80df2fd3df98d2e5fc99e | CONSERVE
+governance/decisions/2026-11-11-r5-ml4b-gate-b-acceptation-avec-reserves.md | governance/decisions/2026-11-11-r5-ml4b-gate-b-acceptation-avec-reserves.md | c4a0337f1243180fcec3d9fadebd180a6b33c9e6 | CONSERVE
+governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md | governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md | ebaa5665c87099146d70c9445ff981bbcaf7fc2a | CONSERVE
+governance/decisions/2026-11-15-r5-ml4c-acceptation-cloture-avec-reserves.md | governance/decisions/2026-11-15-r5-ml4c-acceptation-cloture-avec-reserves.md | b297c93dd0085998961a62a6cc8c1aa88262b9ed | CONSERVE
+governance/environnements-recette-et-promotions.md | governance/environnements-recette-et-promotions.md | 14b61f0d1265cf85fcca09b028dd09bd8c71597f | CONSERVE
+governance/product-naming-conventions.md | governance/product-naming-conventions.md | 9cdd253d84b73260b624c8856a62e6fbb5e7c87e | CONSERVE
+governance/product-versioning.md | governance/product-versioning.md | 8bc93e0fafac0f981c446e978a37f5f93d183875 | CONSERVE
+governance/roadmap.md | governance/roadmap.md | a897997e8c2fbdc0f573852332fabc2b36cf6b85 | CONSERVE
+ux-ui/audit-couverture-ux-r3.md | ux-ui/audit-couverture-ux-r3.md | 461049d040757965f46219f451f24d712caec090 | CONSERVE
+ux-ui/composer-dictation-visual-contract-20261127.md | ux-ui/composer-dictation-visual-contract-20261127.md | 078322aee7c766517684db07c28ac80652f4c59f | CONSERVE
+ux-ui/contrat-transposition-figma-code.md | ux-ui/contrat-transposition-figma-code.md | 7657ad1e5c4bc943a5e46ead5a6a123590855f17 | CONSERVE
+ux-ui/contrat-visuel-ux003-entree-unifiee-20261116.md | ux-ui/contrat-visuel-ux003-entree-unifiee-20261116.md | ab04005393fdbd2be641315f34622c2cc1273f90 | CONSERVE
+ux-ui/contrat-visuel-ux004-portefeuille-20261116.md | ux-ui/contrat-visuel-ux004-portefeuille-20261116.md | 891d3dab470aae213b3ac30d9806a385df2edf49 | CONSERVE
+ux-ui/espace-projet-interaction-pilote-nora.md | ux-ui/espace-projet-interaction-pilote-nora.md | 96043a0cb8b47220e69abb7a7d30c5aca0f3ebb8 | CONSERVE
+ux-ui/figma-dictation-l0/figma-vs-runtime-real-composer.md | ux-ui/figma-dictation-l0/figma-vs-runtime-real-composer.md | 48c28decbb13694c257799aae1c413403698bff7 | CONSERVE
+ux-ui/figma-dictation-l0/figma-vs-runtime.md | ux-ui/figma-dictation-l0/figma-vs-runtime.md | 24cf28d743d29a324b2090f56b46b2eb7b98658c | CONSERVE
+ux-ui/figma-dictation-l0/manifest.md | ux-ui/figma-dictation-l0/manifest.md | 9d83fbf0f678a6725c27de8b35a1ec5cf9be71d0 | CONSERVE
+ux-ui/figma-dictation-refs/05-18-repos.png | ux-ui/figma-dictation-refs/05-18-repos.png | 316099397ef73460a5edc5fe2250c8fc65d4f205 | CONSERVE
+ux-ui/figma-dictation-refs/05-21-ecoute-visible.png | ux-ui/figma-dictation-refs/05-21-ecoute-visible.png | 970b303d4a977802419810addf07b6a7a2812e78 | CONSERVE
+ux-ui/index-geometrie-frames-r3.json | ux-ui/index-geometrie-frames-r3.json | 9d75cba6560896c279712982cd56b41488209685 | CONSERVE
+ux-ui/integration-git-ux-ml4.md | ux-ui/integration-git-ux-ml4.md | b0210cf5a3a7d819133f3bddb7ef4748dcc546c4 | CONSERVE
+ux-ui/methodologie-contrat-figma-cursor.md | ux-ui/methodologie-contrat-figma-cursor.md | 906c6f602c7bcdab04145e8ea6c12dd07647dcc8 | CONSERVE
+ux-ui/protocole-fidelite-figma-runtime.md | ux-ui/protocole-fidelite-figma-runtime.md | a39a01ef81b0c61279321af76056197f7de6a923 | CONSERVE
+ux-ui/releves-geometriques-convergence-l1.json | ux-ui/releves-geometriques-convergence-l1.json | b009e07e317242fb396605bc7d55c425145e71fd | CONSERVE
+ux-ui/releves-geometriques-convergence-l2-partiel.json | ux-ui/releves-geometriques-convergence-l2-partiel.json | b2da4e2c755d9b6571cc7f7610d4d53d0cb7ec3e | CONSERVE
+ux-ui/revue-formelle-sortie-r3.md | ux-ui/revue-formelle-sortie-r3.md | 0f3bccd7ba7bd451e89a52f16321abc982c3c7c7 | CONSERVE
+validation-qualite/ensemble-06-recette-utilisateur-20261120.md | validation-qualite/ensemble-06-recette-utilisateur-20261120.md | e08c7b6c1c0f2bd6e0d84df2a24a8489e5ff085f | MOVE DIFFERE
+validation-qualite/ensemble-07-recette-utilisateur-20261121.md | validation-qualite/ensemble-07-recette-utilisateur-20261121.md | e749701ad79c4fa76fdb000211738df5ce14e7ad | MOVE DIFFERE
+validation-qualite/journal-v4-recette-utilisateur-20261119.md | validation-qualite/journal-v4-recette-utilisateur-20261119.md | dbc1ba8edc79a237ee2409f53b0e7415487f1db8 | MOVE DIFFERE
 
-La copie isolée sélectionne l'arbre web suivi et les créations CI, hors node_modules, .next, .env et caches. Empreinte du run : commit 7809d5d3209d3140c7dce59e6eb2bee43bdfb40f, arbre 96775fbff819f3f0efc4b92f855373a4eb343be9. Cette empreinte précède la ligne d'historique écrite après la mesure.
-Le processus métier reçoit un HOME temporaire. Le cache Playwright est passé par son chemin. Les credentials opérateur sous le HOME réel ne sont donc pas le repli du processus. Ce n'est pas un confinement réseau. NON-EMISSION VERIFIED n'est pas déclaré. Aucun effet métier externe n'est autorisé.
-PostgreSQL CI : postgres:16-alpine, 127.0.0.1:5436, rôle ci, base sfia_studio_next_ci, label synthetic-postgres. Les ports 5433, 5434 et 5435 sont restés au processus Docker déjà présent. 3100 et 3310 ne sont pas en écoute à la fin. Le build opérateur DLs9abZnsJOcVhTkY-dAz est inchangé.
-Le workflow distant utilise les mêmes scripts. Il n'a pas été exécuté.
+## MOVE differes
 
-## Résultat de npm run ci:qualify
+construction/as-built-ensemble-06-journal-documents-20261120.md
+construction/convergence-fonctionnelle/as-built-qualification-semantique-mobilisation-gouvernee-20261112.md
+construction/convergence-fonctionnelle/cadrage-correctif-continuite-pilote-nora-documents.md
+construction/convergence-fonctionnelle/cahier-qualification-technique-complementaire-ml4c.md
+construction/convergence-fonctionnelle/cahier-recette-utilisateur-ml4c.md
+construction/convergence-fonctionnelle/conception-qualification-semantique-mobilisation-gouvernee.md
+construction/convergence-fonctionnelle/contrat-convergence-fonctionnelle-integree.md
+construction/convergence-fonctionnelle/contrat-technique-qualification-semantique-mobilisation-gouvernee.md
+construction/convergence-fonctionnelle/design-correctif-verite-effets-continuite.md
+construction/convergence-fonctionnelle/journal-recette-utilisateur-ml4c.md
+construction/convergence-fonctionnelle/qualification-cp2.md
+construction/convergence-ux-ui-globale/ensemble-07-as-built-initial-qualification.md
+construction/convergence-ux-ui-globale/registre-central-revues.md
+construction/ensemble-06-recette-manifest-20261120.md
+construction/ml1-entree-et-continuite/inventaire-r2.csv
+construction/ml1-entree-et-continuite/matrice-tracabilite.md
+construction/ml1-entree-et-continuite/qualification.md
+construction/ml1-entree-et-continuite/revue-coherence-technique.md
+construction/ml1-entree-et-continuite/specification-technique.md
+construction/ml2-production-et-capitalisation-nora/matrice-tracabilite.md
+construction/ml2-production-et-capitalisation-nora/specification-technique.md
+construction/ml3-pilotage-et-decisions/recette-cki-intercycles-live.md
+construction/ml3-pilotage-et-decisions/recette-ml3-rct02-live-retest-61fe295b.md
+construction/ml4-integration-git/brief-ux-figma.md
+construction/ml4-integration-git/contrat-acceptation.md
+construction/ml4-integration-git/matrice-acceptation.md
+construction/ml4-integration-git/qualification-impact-ml4-ml5.md
+construction/ml4-integration-git/recette-ml4-r01-r14-anomalies.md
+construction/ml4-integration-git/revue-preparation-ml4.md
+construction/ml4-integration-git/specification-technique.md
+construction/reconciliation-produit/README.md
+construction/reconciliation-produit/transversal/synthese-r1-e2e-gate-b.md
+validation-qualite/ensemble-06-recette-utilisateur-20261120.md
+validation-qualite/ensemble-07-recette-utilisateur-20261121.md
+validation-qualite/journal-v4-recette-utilisateur-20261119.md
 
-npm ci : 508 paquets installés, 509 audités. 17 vulnérabilités signalées, non corrigées.
-TypeScript CI : 0 erreur.
-Lint du dispositif : pass. Les avertissements next lint préexistants hors dispositif n'ont pas fait échouer la commande.
-secret_scan=pass.
-Migrations : 31, déclencheur présent. Évolution 029 vers le schéma courant : historique non rattaché conservé, insertion sans intervention rejetée.
-Vitest : 36/36.
-Build de production : pass, dans la copie.
-Playwright : 2/2.
-Durée murale : 64 secondes.
-LOCAL_CI_QUALIFICATION_COMPLETE.
-operator_build_preserved=DLs9abZnsJOcVhTkY-dAz.
+## Diffs mecaniques des documents dont les liens ont change
 
-## Findings
-
-| ID | Statut | Preuve |
-| --- | --- | --- |
-| CI-R01 | SOLD au périmètre essentiel | Session, publication, continuité, oracle Nora exact. |
-| CI-R02 | SOLD | Checkout du gate et détection fail-closed, inchangés. Protections GitHub non lues. |
-| CI-R03 | SOLD | Copie isolée. Build opérateur inchangé. |
-| CI-R04 | SOLD | Identité PostgreSQL synthétique conservée. |
-| CI-R05 | PARTIAL | HOME temporaire et secret synthétique. Pas de pare-feu. NON-EMISSION VERIFIED non déclaré. |
-| CI-R06 | SOLD pour les invariants critiques | Installation, évolution, un envoi, reprise idempotente. Suite transactionnelle étendue transférée. |
-| CI-R07 | SOLD | Scanner inchangé, pass sur le candidat. |
-| CI-R08 | SOLD | Sources de gouvernance lues aux cycles précédents. Oracles de ce cycle relus. |
-| CI-R09 | SOLD par ce pack | Publication du handoff vérifiée dans la section finale si le SHA distant correspond. |
-
-## Critères
-
-| ID | Statut | Preuve |
-| --- | --- | --- |
-| AC-01 | PASS | Greenfield conservé. Pas de second framework. |
-| AC-02 | PASS | TypeScript, lint du dispositif, scan, build. |
-| AC-03 | PASS | Garanties essentielles représentées, sans couverture exhaustive. |
-| AC-04 | PASS | 31 migrations et évolution synthétique. |
-| AC-05 | PASS | Parcours authentifié, publication, continuité. |
-| AC-06 | PASS | Mandat, refus hors Pilote, corps effacé, 401 sans session. |
-| AC-07 | PASS | Base et session synthétiques. Limite de non-émission écrite. |
-| AC-08 | PASS | Statut COMPLETE exact. Pas de second oracle Nora. |
-| AC-09 | PASS | Détection et gate inchangés, tests locaux passés. |
-| AC-10 | PASS pour la cohérence des scripts | CI distante NOT RUN. |
-| AC-11 | PASS | npm run ci:qualify seule. |
-| AC-12 | PASS | RECETTE, DEV, restauration et branche documentaire inchangés. |
-| AC-13 | PASS | Ce pack, puis handoff vérifié. |
-
-## Transféré à la qualification produit
-
-Qualité cognitive réelle de Nora. Variabilité des fournisseurs. GitHub REAL. Cursor LIVE. OAuth LIVE. Fidélité UX exhaustive. Performance réelle. Scénarios métier exhaustifs. Qualification transactionnelle au-delà des invariants critiques. Révocation distante instantanée sans nouvelle observation. C4-R04.
-
-## Limites
-
-Le snapshot testé ne contient pas la ligne d'historique ajoutée après la mesure. Le secret synthétique est rédigé dans ce pack. Aucun cookie de session n'y figure. La CI GitHub n'a pas tourné. DETERMINISTIC PROVEN n'est pas READY FOR REAL. Gate Morris REAL : NON.
-
-## Environnement final
-
-HEAD produit d265611b. Index vide. Build DLs9abZnsJOcVhTkY-dAz. PID 17887 sur 3200. Docker sur 5433, 5434, 5435 et 5436. 3100 et 3310 non écoutés.
-
-## Fichiers
-
-Les diffs suivis sont le candidat accumulé depuis d265611b, pas seulement le delta de ce cycle. Les fichiers non suivis du dispositif sont recopiés en entier. Les lignes blanches d'un diff sont remplacées par [blank-context]. Le secret synthétique Better Auth et la clé Cursor synthétique sont rédigés.
-
-## Diffs des fichiers suivis
+### architecture-technique/allocation-cognitive-recherche-web-et-finops.md
 
 ```diff
-diff --git a/.github/workflows/sfia-studio-next-ci.yml b/.github/workflows/sfia-studio-next-ci.yml
-index 3edc4650..f015e88f 100644
---- a/.github/workflows/sfia-studio-next-ci.yml
-+++ b/.github/workflows/sfia-studio-next-ci.yml
-@@ -1,30 +1,7 @@
--# SFIA Studio Next CI — installed on branch sfia/next-ml2-production-capitalisation
--# Product: projects/sfia-studio-next/web
--# Does NOT validate projects/sfia-studio (legacy) or interv360.
--# Does NOT claim LIVE Nora / COG / RECETTE / STABLE / remote Actions PASS until a real run.
--#
--# Design notes (path filters + required checks):
--# - pull_request to main has NO top-level paths: filter — workflow always runs
--#   so a future required check is never "absent" on unrelated PRs.
--# - Job `detect` decides whether heavy Next validation is required.
--# - Job `required_gate` stable check name for future branch protection:
--#     "SFIA Studio Next Required Gate"
--# - Out-of-scope PRs: detect=success, validate=skipped, required_gate=PASS
--#   with explicit message that Next was NOT executed (not a fake green).
--# - push to main uses paths: so merges that only touch Next (or this workflow)
--#   re-validate; unrelated pushes do not burn CI minutes.
--#
--# Node: 24. Postgres: 16-alpine ephemeral Docker matching DEV gate identities:
--#   container sfia-next-dev-pg, 127.0.0.1:5433→5432, DBs sfia_next_dev + sfia_next_e2e.
--# Migrations: 001→012 via scripts/db-migrate.sh.
--# Vitest mutative (ENV-B): targets sfia_next_e2e only — migrate E2E schema before integration.
--# Playwright webServer still migrates E2E after preflight (migrations are IF NOT EXISTS / rejouable).
--# Nora: STUDIO_E2E=1 + OPENAI_API_KEY neutralized — FAKE only.
--#
--# Corrections vs Cycle-7 proposal artefact:
--# - Header marked installed (no longer "PROPOSAL ONLY").
--# - E2E database creation uses psql -tAc identity check (same as e2e-web-server.sh).
--# - required_gate explicitly fails when Next is in-scope and validate is skipped/cancelled.
-+# Studio Next continuous integration.
-+# Stable external check name: SFIA Studio Next Required Gate
-+# This workflow validates the current product. It does not validate the legacy Studio or Interv360.
-+# It does not call OpenAI, Cursor, GitHub business APIs, web search, or an admin collector.
+--- architecture-technique/allocation-cognitive-recherche-web-et-finops.md
++++ architecture-technique/allocation-cognitive-recherche-web-et-finops.md
+@@ -1,6 +1,6 @@
+ # SFIA Studio Next — Contrat technique intégré : allocation cognitive, WEB sécurisé et FinOps
 [blank-context]
- name: SFIA Studio Next CI
+-> **Suivi factuel de qualification 27/11 :** [bilan convergence](../construction/convergence-openai-studio/bilan-integre-20261127.md), [manifeste](../construction/ml5-recette-cutover-manifest-20261127.md) et [PV MaintiPlan](../construction/recette-utilisateur-ml5-maintiplan-20261127.md). 120/1M/2M configurés selon Cursor ; T08 909844 tokens cumulés, 40 requêtes, 6 segments Sol medium, estimation 1,05 USD, durée perçue ~15 min. Aucun constat causal avant inspection du candidat local : vérifier politique effective, modèle proposé/admis/appliqué, permissions RECETTE, overrides, latences par frontière, répétitions et compteurs. Admin/WEB OFF, historique cross-lane non réécrit ; aucune modification du contrat technique.
++> **Suivi factuel de qualification 27/11 :** [bilan convergence](../construction/as-built/convergence-openai-studio/bilan-integre-20261127.md), [manifeste](../exploitation/manifestes/ml5-recette-cutover-manifest-20261127.md) et [PV MaintiPlan](../validation-qualite/recettes/recette-utilisateur-ml5-maintiplan-20261127.md). 120/1M/2M configurés selon Cursor ; T08 909844 tokens cumulés, 40 requêtes, 6 segments Sol medium, estimation 1,05 USD, durée perçue ~15 min. Aucun constat causal avant inspection du candidat local : vérifier politique effective, modèle proposé/admis/appliqué, permissions RECETTE, overrides, latences par frontière, répétitions et compteurs. Admin/WEB OFF, historique cross-lane non réécrit ; aucune modification du contrat technique.
 [blank-context]
-@@ -52,360 +29,188 @@ jobs:
-     runs-on: ubuntu-latest
-     timeout-minutes: 5
-     outputs:
--      next_changed: ${{ steps.detect.outputs.next_changed }}
-+      scope: ${{ steps.detect.outputs.scope }}
-     steps:
-       - name: Checkout
-         uses: actions/checkout@v4
-         with:
-           fetch-depth: 0
+ | Champ | Valeur |
+ |---|---|
+@@ -23,8 +23,8 @@
+ - [SEF](../governance/SEF.md) §4, §6, §10 ; [Roadmap](../governance/roadmap.md) ; [convention de nommage](../governance/product-naming-conventions.md).
+ - [Décisions R4](../governance/decisions/2026-11-04-r4-architecture-exit.md) R4-01..04, DATA-01 ; [SEM](../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md) SEM-01..08.
+ - [Contrat fonctionnel ML5](../conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md) §22 ; [conducteur Nora](conducteur-cognitif-et-production-nora.md) §§6–9 ; [écarts architecture](qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md) ; [observabilité](contrat-observabilite-transverse.md).
+-- [Orientation allocation/FinOps](../construction/allocation-cognitive-adaptative-et-finops.md), [revue post-C14](../construction/ml5-revue-approfondie-conformite-post-c14.md), [registre couverture](../construction/ml5-registre-couverture-et-revue-developpement.md), [acceptation](../construction/contrat-acceptation-cognition-et-realisation-gouvernee.md).
+-- [UAT RoomBooking](../construction/recette-utilisateur-ml5-roombooking-20261125.md), [UAT InterventionTrack/StockTrack](../construction/recette-utilisateur-ml5-interventiontrack-20261125.md), [méthode Figma–Cursor](../ux-ui/methodologie-contrat-figma-cursor.md).
++- [Orientation allocation/FinOps](../construction/chantiers-actifs/allocation-cognitive-adaptative-et-finops.md), [revue post-C14](../validation-qualite/qualification-integree/ml5-revue-approfondie-conformite-post-c14.md), [registre couverture](../validation-qualite/couverture/ml5-registre-couverture-et-revue-developpement.md), [acceptation](../validation-qualite/contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md).
++- [UAT RoomBooking](../validation-qualite/recettes/recette-utilisateur-ml5-roombooking-20261125.md), [UAT InterventionTrack/StockTrack](../validation-qualite/recettes/recette-utilisateur-ml5-interventiontrack-20261125.md), [méthode Figma–Cursor](../ux-ui/methodologie-contrat-figma-cursor.md).
 [blank-context]
--      - name: Detect Next scope
-+      - name: Classify the change
-         id: detect
-         shell: bash
--        run: |
--          set -euo pipefail
+ Git distant vérifié : main `997897fd7cf914771e7d08e8030dc7123fab7d25`, branche documentaire `b66b4c47`, dernier handoff `77ee051d57fc68b930c274ec2547b791044f7887` (blob `54e37022b43fa63ce50135539173c047db9b64da`). Préflight : code `1633c86b`, tree web `e972dc04`, HEAD local rapporté `e3f5bde2` docs-only après code. Handoff récent : RECETTE `8db4074c`, tree web `0d2c1053d2eeaa6be457084e16e2f27284af6633`, BUILD_ID `IiUs8iS6i7UR-1y3wwC6W`, correctif typographique conversation ciblé ; DEV rapporté `qWUDds50AUSup8n2GqNTC` inchangé. Aucun état local directement observé par ChatGPT ; vérifier branche, HEAD, base, diff, worktrees, correctifs non intégrés, lane/build/DB, dépendances, docs candidates avant écriture. Ne jamais prendre le SHA RECETTE pour HEAD DEV par présomption.
+[blank-context]
+```
+
+### architecture-technique/conducteur-cognitif-et-production-nora.md
+
+```diff
+--- architecture-technique/conducteur-cognitif-et-production-nora.md
++++ architecture-technique/conducteur-cognitif-et-production-nora.md
+@@ -31,7 +31,7 @@
+ - [Spécification fonctionnelle ML5 actualisée, §§3–7, 13, 20–22](https://github.com/mcleland147/sfia-workspace/blob/017a77e9b4cba12ff3cacb41873bbbdf64822d64/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md), blob `fcad5935ab9b30d347b549a79f5a9812dcbd3b13`.
+ - [Architecture ML5 actualisée, §§15–21](https://github.com/mcleland147/sfia-workspace/blob/017a77e9b4cba12ff3cacb41873bbbdf64822d64/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md), blob `75b2fe926bb9ed39ad14b055aca9d1e1cfbda526`. Le présent complément prolonge spécialement §15 et §21.1–21.5, sans remplacer les contrats B1/C1/D ni les exigences antérieures.
+ - [Décision Git A / session DEV locale](https://github.com/mcleland147/sfia-workspace/blob/017a77e9b4cba12ff3cacb41873bbbdf64822d64/projects/sfia-studio-next/governance/decisions/2026-11-23-ml5-cursor-git-direct-et-session-dev-automatique.md) ; R-004 (interdiction des déclencheurs lexicaux décisionnels), dans les addenda précités.
+-- [Revue approfondie post-C14](../construction/ml5-revue-approfondie-conformite-post-c14.md) §§3–10, blob `54a77c4dc61c4a4a886f55b0a93cd51cfba9955e` ; [registre unique des 99 exigences](../construction/ml5-registre-couverture-et-revue-developpement.md), blob `2c2485630332d91863ab7acb9f35e655503a131f` avant contribution ; [contrat d'acceptation](../construction/contrat-acceptation-cognition-et-realisation-gouvernee.md), blob `50d3125a94c0782644d9372a82fa8935285c1b31`, en particulier §8. Les IDs A–I, Q-01…56, T-01…12, CA-01…10 et PF propriétaires restent les références ; aucune nouvelle matrice normative.
++- [Revue approfondie post-C14](../validation-qualite/qualification-integree/ml5-revue-approfondie-conformite-post-c14.md) §§3–10, blob `54a77c4dc61c4a4a886f55b0a93cd51cfba9955e` ; [registre unique des 99 exigences](../validation-qualite/couverture/ml5-registre-couverture-et-revue-developpement.md), blob `2c2485630332d91863ab7acb9f35e655503a131f` avant contribution ; [contrat d'acceptation](../validation-qualite/contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md), blob `50d3125a94c0782644d9372a82fa8935285c1b31`, en particulier §8. Les IDs A–I, Q-01…56, T-01…12, CA-01…10 et PF propriétaires restent les références ; aucune nouvelle matrice normative.
+ - [Snapshot post-C14](https://github.com/mcleland147/sfia-workspace/blob/78f60e40f466b520ac0381d5d27e212bd2fa5695/sfia-review-handoff/latest-chatgpt-review.md). Les constats statiques ne sont pas des observations runtime. Les preuves C1–C14 restent bornées à leurs scénarios.
+ - R2 propriétaires sur main : [D3](../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md), [D4](../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md), [D5](../conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md), [D6](../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md), [D7](../conception-fonctionnelle/realisation-operationnelle-gouvernee.md), [D8](../conception-fonctionnelle/resultats-et-preuves.md), [D9](../conception-fonctionnelle/integration-git-gouvernee.md). ENV-01, versioning et contrat d'observabilité transverse restent applicables.
+[blank-context]
+```
+
+### architecture-technique/nora/convergence-openai-studio/contrat-technique.md
+
+```diff
+--- construction/convergence-openai-studio/contrat-technique.md
++++ architecture-technique/nora/convergence-openai-studio/contrat-technique.md
+@@ -1,12 +1,12 @@
+ # Convergence OpenAI–Studio Next — Contrat technique candidat
+[blank-context]
+-> **Suivi as-built de synthèse 27/11/2026 — macro-lot 1 :** voir le [bilan de clôture et preuves](cloture-macro-lot-1.md) : collecteur Admin dédié, migration 026 rapportée DEV, snapshots LIVE, ledger réel, Frontier cumulative corrigée (tests substitués), tracing local exercé, V1 conservée. Limites et gates maintenus ; aucun nouvel ADR, changement de contrat, activation ou persistance externe. L'architecture candidate initiale ci-dessous reste inchangée.
++> **Suivi as-built de synthèse 27/11/2026 — macro-lot 1 :** voir le [bilan de clôture et preuves](../../../construction/as-built/convergence-openai-studio/cloture-macro-lot-1.md) : collecteur Admin dédié, migration 026 rapportée DEV, snapshots LIVE, ledger réel, Frontier cumulative corrigée (tests substitués), tracing local exercé, V1 conservée. Limites et gates maintenus ; aucun nouvel ADR, changement de contrat, activation ou persistance externe. L'architecture candidate initiale ci-dessous reste inchangée.
+[blank-context]
+ | Champ | Valeur |
+ |---|---|
+ | Version | v0.1 — 26 novembre 2026 |
+ | Statut | DOCUMENTED / CANDIDATE TECHNICAL CONTRACT — revue collective préalable, aucun ADR nouveau ni GO d'implémentation |
+-| Références | [Cadrage](cadrage.md), [contrat fonctionnel](contrat-fonctionnel.md), [étude technique 460a121f](https://github.com/mcleland147/sfia-workspace/blob/460a121ff94bdfe08767a9870e7350e13f5d2a59/sfia-review-handoff/latest-chatgpt-review.md) |
++| Références | [Cadrage](../../../construction/chantiers-actifs/convergence-openai-studio/cadrage.md), [contrat fonctionnel](../../../conception-fonctionnelle/nora/convergence-openai-studio/contrat-fonctionnel.md), [étude technique 460a121f](https://github.com/mcleland147/sfia-workspace/blob/460a121ff94bdfe08767a9870e7350e13f5d2a59/sfia-review-handoff/latest-chatgpt-review.md) |
+ | Code | Candidat local `c574d262`, web tree `5a1289fc` rapportés ; NON OBSERVÉ directement par ChatGPT ; inventaire ci-dessous dérivé du handoff, à confirmer au Git Truth Check local |
+ | Principe | Natif d'abord, un propriétaire par responsabilité, adaptation des mécanismes existants ; aucune architecture concurrente permanente |
+[blank-context]
+@@ -197,7 +197,7 @@
+[blank-context]
+ ## 9. Sources
+[blank-context]
+-Contrats Next à la base documentaire : [R4 et DATA-01](../../governance/decisions/2026-11-04-r4-architecture-exit.md), [ENV-01](../../governance/environnements-recette-et-promotions.md), [SEM](../../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md), [conducteur D3](../../architecture-technique/conducteur-cognitif-et-production-nora.md), [OBS](../../architecture-technique/contrat-observabilite-transverse.md), [allocation technique](../../architecture-technique/allocation-cognitive-recherche-web-et-finops.md), [acceptation](../contrat-acceptation-cognition-et-realisation-gouvernee.md). Étude Cursor §§1–18 au [handoff immuable](https://github.com/mcleland147/sfia-workspace/blob/460a121ff94bdfe08767a9870e7350e13f5d2a59/sfia-review-handoff/latest-chatgpt-review.md#L193-L821). Les points de code sont rapportés, non inspectés localement par ChatGPT.
++Contrats Next à la base documentaire : [R4 et DATA-01](../../../governance/decisions/2026-11-04-r4-architecture-exit.md), [ENV-01](../../../governance/environnements-recette-et-promotions.md), [SEM](../../../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md), [conducteur D3](../../conducteur-cognitif-et-production-nora.md), [OBS](../../contrat-observabilite-transverse.md), [allocation technique](../../allocation-cognitive-recherche-web-et-finops.md), [acceptation](../../../validation-qualite/contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md). Étude Cursor §§1–18 au [handoff immuable](https://github.com/mcleland147/sfia-workspace/blob/460a121ff94bdfe08767a9870e7350e13f5d2a59/sfia-review-handoff/latest-chatgpt-review.md#L193-L821). Les points de code sont rapportés, non inspectés localement par ChatGPT.
+[blank-context]
+ Documentation OpenAI consultée le 26/11/2026 (contrats fournisseur à revérifier au moment du lot, pas preuve de disponibilité compte ni d'équivalence) :
+ - [Tracing Agents SDK](https://openai.github.io/openai-agents-js/guides/tracing/) ; [setTraceProcessors](https://openai.github.io/openai-agents-js/openai/agents-core/functions/settraceprocessors/).
+```
+
+### architecture-technique/nora/grammaire-visuelle-conversationnelle/03-architecture-solution-technique.md
+
+```diff
+--- construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/03-architecture-solution-technique.md
++++ architecture-technique/nora/grammaire-visuelle-conversationnelle/03-architecture-solution-technique.md
+@@ -3,7 +3,7 @@
+ **Statut : REVIEWED BY MORRIS — BASE DOCUMENTAIRE DE TRAVAIL APPROUVÉE LE 17/11/2026 ; ARCHITECTURE CANDIDATE À QUALIFIER, ni IMPLEMENTED, ni BEHAVIOR PROVEN, ni ADOPTED.**
+ **Date : 17 novembre 2026.**
+ **Périmètre :** R5 / ML4D / Ensemble 05, réponse conversationnelle Nora dans « Travail ».
+-**Amont :** [01 — Cadrage et vision produit](01-cadrage-vision-produit.md) · [02 — Conception fonctionnelle & UX](02-conception-fonctionnelle-ux.md).
++**Amont :** [01 — Cadrage et vision produit](../../../ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/01-cadrage-vision-produit.md) · [02 — Conception fonctionnelle & UX](../../../ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/02-conception-fonctionnelle-ux.md).
+ **Finalité :** définir une architecture de réalisation et un dossier de faisabilité vérifiable pour l'option B : composition adaptative avec composants premium maîtrisés, sans créer de deuxième moteur de cognition, de décision ou de conversation.
+[blank-context]
+ > **État documentaire strict.** Les choix de bibliothèques, noms de modules, formats de données, seuils de densité et budgets chiffrés décrits ci-dessous sont **des propositions à qualifier**. Aucune commande npm, modification Git, migration, livraison RECETTE ou promotion n'a été autorisée par ce dossier. La construction relèvera de Cursor après GO SFIA v2.6 et pré-check local complet.
+@@ -293,7 +293,7 @@
+[blank-context]
+ ## Annexe factuelle du 18/11/2026 — réception bornée de la composition visuelle (D1)
+[blank-context]
+-> **Actualisation postérieure, non normative.** Les mentions de conception candidate, d'absence de GO et de non-implémentation dans les paragraphes historiques précédents décrivent **l'état de rédaction du 17/11** ; elles ne doivent pas être lues comme le statut runtime actuel de la **seule composition visuelle**. Cette annexe ne réécrit pas les décisions validées et ne déclare pas l'ensemble Travail réceptionné. Source commune : [dossier UAT](07-dossier-reconciliation-reception.md), [matrice C-01…C-22 V0.10](06-matrice-convergence-vision-realisation.md), [handoff final](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md).
++> **Actualisation postérieure, non normative.** Les mentions de conception candidate, d'absence de GO et de non-implémentation dans les paragraphes historiques précédents décrivent **l'état de rédaction du 17/11** ; elles ne doivent pas être lues comme le statut runtime actuel de la **seule composition visuelle**. Cette annexe ne réécrit pas les décisions validées et ne déclare pas l'ensemble Travail réceptionné. Source commune : [dossier UAT](../../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md), [matrice C-01…C-22 V0.10](../../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md), [handoff final](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md).
+[blank-context]
+ ### Réconciliation as-built rapportée — chaîne de composition
+[blank-context]
+```
+
+### architecture-technique/nora/grammaire-visuelle-conversationnelle/04-qualification-architecture-remplacement-e05.md
+
+```diff
+--- construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/04-qualification-architecture-remplacement-e05.md
++++ architecture-technique/nora/grammaire-visuelle-conversationnelle/04-qualification-architecture-remplacement-e05.md
+@@ -4,7 +4,7 @@
+ **Statut :** `DOCUMENTED / ARCHITECTURE CANDIDATE FOR MORRIS REVIEW` — aucune implémentation, aucun ADOPTED
+ **Périmètre :** R5 / ML4D / Ensemble 05 — *Travail avec Nora*, réponse structurante dans le fil.
+ **Amont :** [01 — Vision produit](https://github.com/mcleland147/sfia-workspace/blob/241a3c52652e341724b7f423fac73f69df3f1a81/projects/sfia-studio-next/construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/01-cadrage-vision-produit.md), [02 — Conception fonctionnelle/UX](https://github.com/mcleland147/sfia-workspace/blob/241a3c52652e341724b7f423fac73f69df3f1a81/projects/sfia-studio-next/construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/02-conception-fonctionnelle-ux.md), [03 — Architecture exploratoire](https://github.com/mcleland147/sfia-workspace/blob/241a3c52652e341724b7f423fac73f69df3f1a81/projects/sfia-studio-next/construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/03-architecture-solution-technique.md).
+-**Document complémentaire :** [05 — Contrat de composition et d'admission](05-contrat-composition-nora-studio.md).
++**Document complémentaire :** [05 — Contrat de composition et d'admission](../../../ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/05-contrat-composition-nora-studio.md).
+ **Direction artistique candidate :** [Figma R3 historique, page 06, neuf vues](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=742-2), acceptée dans la conversation pour son orientation, non prouvée en runtime.
+[blank-context]
+ > **Portée du mandat.** Morris autorise la préparation autonome du cadrage technique et de la qualification d'architecture, avec revue ultérieure. Il précise qu'E05 peut être remplacé entièrement si sa conservation nuit à la cible. **Ce mandat n'autorise ni suppression effective de code, ni push, ni PR, ni merge, ni Cursor, ni migration, ni promotion.** Les décisions de réalisation et la validation D2 de ce contrat restent à instruire. Les chemins locaux, fichiers staged/untracked et environnement RECETTE ne sont **pas directement observables** ici.
+@@ -90,7 +90,7 @@
+[blank-context]
+ La réponse ne doit pas être générée deux fois : une version prose et une version graphique dont les faits divergent. **Cible** : un contenu sémantique canonique suffisant pour construire une lecture textuelle complète et, facultativement, des vues spécialisées. Les deux présentations sont **des projections** du même contenu ; les propositions de Nora restent des recommandations, non des faits ou décisions.
+[blank-context]
+-**Compatibilité à résoudre au pré-check M1 :** sur `main`, `NoraTurnQualificationSchema` comporte `replyDraft` (chaîne par défaut vide, longueur plafonnée à 12 000 caractères) et `outputType` porte déjà la qualification structurée du tour. Deux voies techniques sont recevables au stade candidat : (i) étendre la qualification par des sections facultatives et générer/contrôler un `replyDraft` de compatibilité à partir du même contenu ; (ii) conserver `replyDraft` comme texte canonique et n'autoriser une projection visuelle complémentaire qu'avec preuve de cohérence, un mécanisme de repli obligatoire et aucune donnée factuelle ajoutée par le graphique. **La voie (i) est préférée comme cible de vérité unique**, mais ne devient pas une décision tant que son coût de schéma, sa fiabilité fournisseur et l'absence de migration n'ont pas été démontrés. Le contrat [05](05-contrat-composition-nora-studio.md) formalise ces deux modes et le point de STOP.
++**Compatibilité à résoudre au pré-check M1 :** sur `main`, `NoraTurnQualificationSchema` comporte `replyDraft` (chaîne par défaut vide, longueur plafonnée à 12 000 caractères) et `outputType` porte déjà la qualification structurée du tour. Deux voies techniques sont recevables au stade candidat : (i) étendre la qualification par des sections facultatives et générer/contrôler un `replyDraft` de compatibilité à partir du même contenu ; (ii) conserver `replyDraft` comme texte canonique et n'autoriser une projection visuelle complémentaire qu'avec preuve de cohérence, un mécanisme de repli obligatoire et aucune donnée factuelle ajoutée par le graphique. **La voie (i) est préférée comme cible de vérité unique**, mais ne devient pas une décision tant que son coût de schéma, sa fiabilité fournisseur et l'absence de migration n'ont pas été démontrés. Le contrat [05](../../../ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/05-contrat-composition-nora-studio.md) formalise ces deux modes et le point de STOP.
+[blank-context]
+ ### 4.2. Frontière de livraison
+[blank-context]
+@@ -122,7 +122,7 @@
+[blank-context]
+ ## 6. Contrat de rendu et d'admission
+[blank-context]
+-Le détail obligatoire figure dans le [document 05](05-contrat-composition-nora-studio.md). L'architecture exige un pipeline **déterministe et explicable**, avec au moins :
++Le détail obligatoire figure dans le [document 05](../../../ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/05-contrat-composition-nora-studio.md). L'architecture exige un pipeline **déterministe et explicable**, avec au moins :
+[blank-context]
+ 1. Validation de l'enveloppe de tour/message et de sa version ; rejet/fallback sur contrat inconnu.
+ 2. Validation de chaque section, de ses identités, de ses liens, des qualifications de vérité et des sources ; refus d'arêtes orphelines, de données numériques sans unité, d'éléments UI actifs avant finalisation.
+@@ -202,7 +202,7 @@
+[blank-context]
+ ## Annexe factuelle du 18/11/2026 — réception bornée de la composition visuelle (D1)
+[blank-context]
+-> **Actualisation postérieure, non normative.** Les mentions de conception candidate, d'absence de GO et de non-implémentation dans les paragraphes historiques précédents décrivent **l'état de rédaction du 17/11** ; elles ne doivent pas être lues comme le statut runtime actuel de la **seule composition visuelle**. Cette annexe ne réécrit pas les décisions validées et ne déclare pas l'ensemble Travail réceptionné. Source commune : [dossier UAT](07-dossier-reconciliation-reception.md), [matrice C-01…C-22 V0.10](06-matrice-convergence-vision-realisation.md), [handoff final](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md).
++> **Actualisation postérieure, non normative.** Les mentions de conception candidate, d'absence de GO et de non-implémentation dans les paragraphes historiques précédents décrivent **l'état de rédaction du 17/11** ; elles ne doivent pas être lues comme le statut runtime actuel de la **seule composition visuelle**. Cette annexe ne réécrit pas les décisions validées et ne déclare pas l'ensemble Travail réceptionné. Source commune : [dossier UAT](../../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md), [matrice C-01…C-22 V0.10](../../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md), [handoff final](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md).
+[blank-context]
+ **Constat de réalisation :** l'orientation de remplacement par une composition sémantique typée, admission Studio et composants React/ELK a été effectivement portée dans un **candidat produit local** et exercée sur les huit UAT de composition en RECETTE. La qualification n'est plus seulement exploratoire pour **ce sous-périmètre**, sans préjuger de l'intégralité du retrait de chaque fragment historique E05.
+[blank-context]
+```
+
+### architecture-technique/parcours-projet/contrat-technique-journal.md
+
+```diff
+--- construction/convergence-ux-ui-globale/contrat-technique-journal.md
++++ architecture-technique/parcours-projet/contrat-technique-journal.md
+@@ -8,7 +8,7 @@
+ | Nature | **Dossier intégré** : audit AS-IS, architecture cible candidate, contrats techniques, contrôles de cohérence, qualification de couverture et préparation des preuves |
+ | Capacité | Journal du projet : Sujets, Décisions, recherche, points ouverts, continuité cognitive et sources |
+ | Produit / lot | SFIA Studio Next / R5 — Ensemble 06, **UX ML4D et extensions fonctionnelles D3/D4/D6 sous gate distinct** ; Journal uniquement, Bibliothèque Documents conserve sa propre expérience |
+-| Autorité fonctionnelle | **[Contrat fonctionnel/UX Journal v1.0](journal-contrat-fonctionnel-ux-candidat.md)** — **VALIDATED SPEC par Morris le 19/11/2026** ; onze frames Figma V4 validées en conception |
++| Autorité fonctionnelle | **[Contrat fonctionnel/UX Journal v1.0](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/journal-contrat-fonctionnel-ux-candidat.md)** — **VALIDATED SPEC par Morris le 19/11/2026** ; onze frames Figma V4 validées en conception |
+ | Base code et architecture analysée | **mcleland147/sfia-workspace — main@d3d199adb782462b93467934f5f1e8a0c98fb492** |
+ | Branche de publication | **sfia/next-journal-conception-fonctionnelle-ux-20261119** — candidate, distincte de main |
+ | État local / navigateur / base DEV-RECETTE / tests exécutés dans cette revue | **NON OBSERVÉS / NON EXÉCUTÉS**. Analyse de Git distant et des tests présents, pas preuve de runtime |
+@@ -34,7 +34,7 @@
+[blank-context]
+ ### 1.1. Jalon et placement en trajectoire
+[blank-context]
+-- Roadmap — état courant : ML4C **CLOSED WITH RESERVES**, ML4D **en trajectoire de convergence**, Gate C **OPEN**, ML5 et R6 **non acquis**. Le [registre ML4D](registre-central-revues.md) section 2 inscrit Ensemble 06 Documents/Journal parmi les surfaces à revoir ; la [fiche de reprise](ensemble-06-documents-journal-reprise.md) indique des prérequis et ne vaut pas GO delivery.
++- Roadmap — état courant : ML4C **CLOSED WITH RESERVES**, ML4D **en trajectoire de convergence**, Gate C **OPEN**, ML5 et R6 **non acquis**. Le [registre ML4D](../../construction/convergence-ux-ui-globale/registre-central-revues.md) section 2 inscrit Ensemble 06 Documents/Journal parmi les surfaces à revoir ; la [fiche de reprise](../../construction/chantiers-actifs/convergence-ux-ui-globale/ensemble-06-documents-journal-reprise.md) indique des prérequis et ne vaut pas GO delivery.
+ - [Décision R5 du 11/11](../../governance/decisions/2026-11-11-r5-convergence-fonctionnelle-ux-trajectoire.md) : **UX des capacités existantes = ML4D** ; ajout ou modification fonctionnelle profonde, API, données, autorité ou persistance = **changement à qualifier et arbitrer**, sans faire passer tout changement sous l'étiquette « cosmétique ML4D ».
+ - **Proposition de gestion :** conserver **un macro-lot intégrateur « Journal cohérent de bout en bout »** dans la préparation et les preuves. Identifier en son sein le **socle de transposition UX ML4D** et les **extensions métier/données D3/D4/D6 conditionnelles**. Si le gate ML4D n'autorise que l'UX, les travaux structurels ne sont **pas exécutés** par anticipation : leur périmètre, gate et trajectoire sont présentés ensemble à Morris.
+ - La revue technique n'ouvre aucun nouveau cycle SFIA v2.6 et ne clôt pas Ensemble 06 ni ML4D.
+@@ -45,8 +45,8 @@
+ | --- | --- | --- |
+ | Autorité | [R4 ADR approuvés](../../governance/decisions/2026-11-04-r4-architecture-exit.md), [SEF v0.2](../../governance/SEF.md), [Roadmap](../../governance/roadmap.md), [naming VALIDATED](../../governance/product-naming-conventions.md) | Application modulaire Next, source transactionnelle PostgreSQL, D1–D9 propriétaires, gates, statut et noms produit |
+ | Produit | [R1 vision](../../cadrage/vision-produit.md) §§2.8–2.14, [R2 D4](../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md), [R2 D6](../../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md) et [R2 D3](../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md) | Règles de récupération, de provenance, de sujets, de décisions et de reprise |
+-| UX gelée | [Journal fonctionnel/UX v1.0](journal-contrat-fonctionnel-ux-candidat.md) §§2.1–2.3, 4–9 ; [Figma V4 Journal](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=828-2) | **11 frames approuvées**, deux onglets, filtre, recherche et lecture 40/60 |
+-| Technique existante | [R4 architecture](../../architecture-technique/cadrage-r4.md), [R5 ML2](../ml2-production-et-capitalisation-nora/specification-technique.md), [R5 ML3](../ml3-pilotage-et-decisions/specification-technique.md) | Frontières D3/D4/D6 et contrats de continuité/idempotence, as-built historique |
++| UX gelée | [Journal fonctionnel/UX v1.0](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/journal-contrat-fonctionnel-ux-candidat.md) §§2.1–2.3, 4–9 ; [Figma V4 Journal](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=828-2) | **11 frames approuvées**, deux onglets, filtre, recherche et lecture 40/60 |
++| Technique existante | [R4 architecture](../cadrage-r4.md), [R5 ML2](../../construction/ml2-production-et-capitalisation-nora/specification-technique.md), [R5 ML3](../../construction/historique-livraisons/ml3-pilotage-et-decisions/specification-technique.md) | Frontières D3/D4/D6 et contrats de continuité/idempotence, as-built historique |
+ | Interfaces adjacentes | [Contrat Technique Travail avec Nora](contrat-technique-travail-avec-nora.md) et registre ML4D | Reprise fil/scroll, brouillon, visionneuse Travail séparée, sans régression Ensemble 05 |
+ | Code observé | §3 et annexe A ; HEAD main ci-dessus | **Source d'observation** ; tout contrat non encore codé est qualifié comme écart |
+ | Preuves disponibles | §10, fichiers des tests présents dans web/tests ; CI historiques mentionnées dans Roadmap | **COVERAGE TO ASSESS** : les sources de tests existent, leur exécution actuelle n'a pas été faite ici |
+```
+
+### architecture-technique/parcours-projet/contrat-technique-travail-avec-nora.md
+
+```diff
+--- construction/convergence-ux-ui-globale/contrat-technique-travail-avec-nora.md
++++ architecture-technique/parcours-projet/contrat-technique-travail-avec-nora.md
+@@ -15,13 +15,13 @@
+[blank-context]
+ ## 1. Sources et portée normative
+[blank-context]
+-- [Conception UX intégrée v0.7 — Sujets 01 à 05 et jointure §13](conception-ux-travail-avec-nora.md) : **référence UX validée**, 88 scénarios candidats, non exécutés dans le cadre du présent contrat.
+-- [Registre central ML4D](registre-central-revues.md) : arbitrages, observations et état vivant sur la branche candidate.
++- [Conception UX intégrée v0.7 — Sujets 01 à 05 et jointure §13](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md) : **référence UX validée**, 88 scénarios candidats, non exécutés dans le cadre du présent contrat.
++- [Registre central ML4D](../../construction/convergence-ux-ui-globale/registre-central-revues.md) : arbitrages, observations et état vivant sur la branche candidate.
+ - [Figma Next — page 05, Travail avec Nora (16 variantes)](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=700-38) : **cible visuelle conçue et approuvée en conversation**, dont alignement inférieur du compositeur avec le panneau de droite ; maquettes natives **ne valant pas preuve runtime**. Exemples : [fil](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=700-39), [réponse composite](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=701-105), [compositeur](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=701-191), [visionneuse 50/50](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=701-363).
+ - [SEF v0.2](../../governance/SEF.md) §§4–6 et §10 : macro-lot cohérent, preuves graduées, autonomie documentaire, gates.
+ - [Roadmap Next](../../governance/roadmap.md) et [décision ML4C/ML4D du 11 novembre 2026](../../governance/decisions/2026-11-11-r5-convergence-fonctionnelle-ux-trajectoire.md) : trajectoire, frontières, F1/F2 et Gate C. Les statuts de la roadmap `main` restent historiques par rapport aux arbitrages candidate non mergés.
+ - Contrats fonctionnels : [D3](../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md), [D4](../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md), [D6](../../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md), [D7](../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md), [D8](../../conception-fonctionnelle/resultats-et-preuves.md) et [D9](../../conception-fonctionnelle/integration-git-gouvernee.md).
+-- [Architecture R4](../../architecture-technique/cadrage-r4.md) et [observabilité transverse](../../architecture-technique/contrat-observabilite-transverse.md) : identités, effets, provenance, interruption, reprise.
++- [Architecture R4](../cadrage-r4.md) et [observabilité transverse](../contrat-observabilite-transverse.md) : identités, effets, provenance, interruption, reprise.
+ - Code et tests consultés sur **`main`**, distincts d'un candidat local non observé : `web/src/app/projects/[projectId]/page.tsx`, `web/src/components/figma/NoraConversation.tsx`, `DocumentSurfaces.tsx`, `SafeMarkdown.tsx`, `tokens.css`, `web/src/domains/conversation/`, `web/src/domains/pilotage/`, API messages et tests ML4C ciblés.
+[blank-context]
+ **Précédence :** Git/preuves observées > décisions Morris > contrats fonctionnels/UX validés > ce **contrat technique candidat** > hypothèses. Une API, une table, un transport ou un choix de décomposition décrit comme **candidat** ci-dessous n'est **pas une décision d'architecture**. Toute contradiction découverte lors du pré-check local de Cursor est remontée, pas masquée par une modification de périmètre.
+@@ -285,4 +285,4 @@
+ | **CT-07 — Interfaces** | Chaîne D3 → admission/projection → composants React/ELK → persistance rapportée ; correction de `classifyLanes()` et revendication exclusive des nœuds `flow/gate/suite` pour UAT-07. | As-built et diff local non confrontés directement au SHA distant du produit, non publié. |
+ | **CT-08 — Sécurité/exploitation** | Aucune décision automatique via les rendus ; séparation de l'erreur et des données sensible rapportée ; build RECETTE `IEINNuPl0bHWJOWkh0ZhG`. | Accessibilité exhaustive et vérification indépendante des propriétaires `owner_pilot_id` après mutation temporaire RECETTE encore ouvertes. |
+[blank-context]
+-**Provenance :** [Review Pack final](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md) · [matrice C-01…22 V0.10](grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md) · [dossier de réception](grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md). Candidat produit local rapporté `5c94c86737f0965c71a7e058e3f1e45ff4415024`, **non inspectable sur Git distant** ; recette visuelle acceptée par Morris avec réserves ; `Gate C OPEN`, `NO STABLE/ADOPTED`.
++**Provenance :** [Review Pack final](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md) · [matrice C-01…22 V0.10](../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md) · [dossier de réception](../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md). Candidat produit local rapporté `5c94c86737f0965c71a7e058e3f1e45ff4415024`, **non inspectable sur Git distant** ; recette visuelle acceptée par Morris avec réserves ; `Gate C OPEN`, `NO STABLE/ADOPTED`.
+```
+
+### architecture-technique/parcours-projet/ensemble-07-dossier-architecture-fonctionnelle-technique-candidat.md
+
+```diff
+--- construction/convergence-ux-ui-globale/ensemble-07-dossier-architecture-fonctionnelle-technique-candidat.md
++++ architecture-technique/parcours-projet/ensemble-07-dossier-architecture-fonctionnelle-technique-candidat.md
+@@ -8,7 +8,7 @@
+ | Statut | **CONTENU DU DOSSIER VALIDÉ PAR MORRIS — 20/11/2026** ; options techniques candidates, non ADOPTED, contrats propriétaires R2 non amendés |
+ | Date de cadrage | 20 novembre 2026 |
+ | Git de référence du code | main@6e93a33d64dfeea2eab88fb7896d733b34053f97 |
+-| Contrat UX étudié | [Ensemble 07 — conception fonctionnelle et contrat UX, branche candidate](ensemble-07-projet-trajectoire-conception-fonctionnelle-contrat-ux.md) |
++| Contrat UX étudié | [Ensemble 07 — conception fonctionnelle et contrat UX, branche candidate](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/ensemble-07-projet-trajectoire-conception-fonctionnelle-contrat-ux.md) |
+ | Figma | [Neuf écrans 09.01–09.09](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=983-46), [SAS 06](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1022-112), [Travail 05.17](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1036-114), [Trajectoire 09.10](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1034-480) et [09.11](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1034-505) |
+ | Validation UX | **13 maquettes / variantes validées par Morris**, distincte de la validation du présent dossier |
+ | Sources normatives | SEF v0.2 ; Roadmap Next ; vision R1 ; conception R2 D2/D3/D4/D5/D6 ; architecture R4 ; décisions de convergence R5 |
+@@ -500,10 +500,10 @@
+ - [Vision R1](../../cadrage/vision-produit.md), notamment §§2.16–2.20 — cycles, CKI, maturité proactive, trajectoire, SAS.
+ - [Conduite des intentions et continuité cognitive](../../cadrage/conduite-intentions-continuite-cognitive-nora-studio.md) — une intention conduite de bout en bout.
+ - [D2 — Création](../../conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md) ; [D3 — Nora](../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md) ; [D4 — Connaissance](../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md) ; [D5 — Cycles/CKI](../../conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md) ; [D6 — Autorité](../../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md).
+-- [Architecture R4](../../architecture-technique/cadrage-r4.md), notamment macro-lot B, et [observabilité](../../architecture-technique/contrat-observabilite-transverse.md).
++- [Architecture R4](../cadrage-r4.md), notamment macro-lot B, et [observabilité](../contrat-observabilite-transverse.md).
+ - [Décision R5 ML4C/ML4D](../../governance/decisions/2026-11-11-r5-convergence-fonctionnelle-ux-trajectoire.md) — exigences de convergence et gate.
+ - [Contrat Travail avec Nora](contrat-technique-travail-avec-nora.md) — ne pas régresser le fil/compositeur.
+-- [Contrat Projet & Trajectoire UX validé](ensemble-07-projet-trajectoire-conception-fonctionnelle-contrat-ux.md), branche documentaire candidate.
++- [Contrat Projet & Trajectoire UX validé](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/ensemble-07-projet-trajectoire-conception-fonctionnelle-contrat-ux.md), branche documentaire candidate.
+[blank-context]
+ ### Points de code main consultés
+[blank-context]
+```
+
+### conception-fonctionnelle/allocation-cognitive-recherche-web-et-finops.md
+
+```diff
+--- conception-fonctionnelle/allocation-cognitive-recherche-web-et-finops.md
++++ conception-fonctionnelle/allocation-cognitive-recherche-web-et-finops.md
+@@ -1,6 +1,6 @@
+ # SFIA Studio Next — Allocation cognitive adaptative, recherche WEB sécurisée et FinOps
+[blank-context]
+-> **Suivi fonctionnel factuel 27/11 :** [PV MaintiPlan §5–6](../construction/recette-utilisateur-ml5-maintiplan-20261127.md) ; MP-14/15/16 ouverts. Nora reste qualitativement cohérente, Sol seul affiché pour les générations, efficacité et allocation réelle non démontrées. Morris demande analyse de la pertinence et de la latence sans sacrifier la qualité ; pas d'alternance systématique. 1,05 USD estimé T08, coût fournisseur indisponible (Admin OFF). Les critères fonctionnels validés ne changent pas. [Bilan convergence](../construction/convergence-openai-studio/bilan-integre-20261127.md).
++> **Suivi fonctionnel factuel 27/11 :** [PV MaintiPlan §5–6](../validation-qualite/recettes/recette-utilisateur-ml5-maintiplan-20261127.md) ; MP-14/15/16 ouverts. Nora reste qualitativement cohérente, Sol seul affiché pour les générations, efficacité et allocation réelle non démontrées. Morris demande analyse de la pertinence et de la latence sans sacrifier la qualité ; pas d'alternance systématique. 1,05 USD estimé T08, coût fournisseur indisponible (Admin OFF). Les critères fonctionnels validés ne changent pas. [Bilan convergence](../construction/as-built/convergence-openai-studio/bilan-integre-20261127.md).
+[blank-context]
+ ## Contrat fonctionnel intégré — convergence transverse ML5
+[blank-context]
+@@ -62,10 +62,10 @@
+ | [Conducteur cognitif et production Nora](../architecture-technique/conducteur-cognitif-et-production-nora.md) | §§6–8 ; allocation, continuité, frontière B1 |
+ | [Qualification architecture ML5](../architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md) | Axes A/B/C/D, écarts et dépendances |
+ | [Observabilité transverse](../architecture-technique/contrat-observabilite-transverse.md) | OBS-01..08, corrélation, usages, sécurité |
+-| [Allocation et FinOps — orientation](../construction/allocation-cognitive-adaptative-et-finops.md) | §§4–7 ; hypothèses initiales, mesure, calibration |
+-| [Revue post-C14](../construction/ml5-revue-approfondie-conformite-post-c14.md), [registre](../construction/ml5-registre-couverture-et-revue-developpement.md), [acceptation](../construction/contrat-acceptation-cognition-et-realisation-gouvernee.md) | Exigences existantes, risques P0, oracles CA/T/Q |
+-| [As-built ML5](../construction/ml5-as-built-cursor-realization.md) | Historique, limites D7/D8 |
+-| [UAT RoomBooking](../construction/recette-utilisateur-ml5-roombooking-20261125.md), [UAT InterventionTrack/StockTrack](../construction/recette-utilisateur-ml5-interventiontrack-20261125.md) | Corpus et non-régression D4 |
++| [Allocation et FinOps — orientation](../construction/chantiers-actifs/allocation-cognitive-adaptative-et-finops.md) | §§4–7 ; hypothèses initiales, mesure, calibration |
++| [Revue post-C14](../validation-qualite/qualification-integree/ml5-revue-approfondie-conformite-post-c14.md), [registre](../validation-qualite/couverture/ml5-registre-couverture-et-revue-developpement.md), [acceptation](../validation-qualite/contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md) | Exigences existantes, risques P0, oracles CA/T/Q |
++| [As-built ML5](../construction/as-built/ml5-as-built-cursor-realization.md) | Historique, limites D7/D8 |
++| [UAT RoomBooking](../validation-qualite/recettes/recette-utilisateur-ml5-roombooking-20261125.md), [UAT InterventionTrack/StockTrack](../validation-qualite/recettes/recette-utilisateur-ml5-interventiontrack-20261125.md) | Corpus et non-régression D4 |
+ | [Méthode Figma–Cursor v1.1](../ux-ui/methodologie-contrat-figma-cursor.md), [transposition](../ux-ui/contrat-transposition-figma-code.md) | Contrat UX, extraction et preuve |
+[blank-context]
+ Le préflight rapporte : HEAD produit local `e3f5bde2` (docs après code `1633c86b`), tree web `e972dc04`, un seul conducteur D3 multi-segments, modèle Sol fixe, effort/profil adaptatifs, checkpoints PostgreSQL, `provider-usage` et `resources_json`, frontière WEB query-only et pin DNS pour open. WEB LIVE fail-closed ; admission métier incomplète, search réseau côté fournisseur, citations UI et confrontation non raccordées, usage worker insuffisamment attribué. Catalogue modèles et tarifs absents. Le dernier handoff rapporte RECETTE `8db4074c`, BUILD_ID `IiUs8iS6i7UR-1y3wwC6W`, correctif typographique borné, WEB LIVE=0 et enveloppe 2M/1M/120 inchangée. Code local/staged/untracked **NON OBSERVÉS directement par ChatGPT** ; les constats de code sont attribués au préflight, non réinspection du candidat local.
+```
+
+### conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md
+
+```diff
+--- conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md
++++ conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md
+@@ -657,7 +657,7 @@
+[blank-context]
+ ## 16. Ensemble 07 — Initiative de Nora, qualification et conduite des cycles (validation Morris 20/11/2026)
+[blank-context]
+-**Statut de contenu : VALIDATED BY MORRIS — 2026-11-20.** Complément D3 de la conduite conversationnelle à partir de la conception UX validée et du [dossier d'architecture Ensemble 07](../construction/convergence-ux-ui-globale/ensemble-07-dossier-architecture-fonctionnelle-technique-candidat.md). **Contribution sur branche candidate uniquement : non encore baseline main et sans preuve de comportement.** Complète RG-CONV-002/003/005/006, RG-CTX-001..008, RG-METH-003/004 et RG-AUTH-001 ; n'instaure ni nouvelle autorité de Nora ni moteur de conversation parallèle.
++**Statut de contenu : VALIDATED BY MORRIS — 2026-11-20.** Complément D3 de la conduite conversationnelle à partir de la conception UX validée et du [dossier d'architecture Ensemble 07](../architecture-technique/parcours-projet/ensemble-07-dossier-architecture-fonctionnelle-technique-candidat.md). **Contribution sur branche candidate uniquement : non encore baseline main et sans preuve de comportement.** Complète RG-CONV-002/003/005/006, RG-CTX-001..008, RG-METH-003/004 et RG-AUTH-001 ; n'instaure ni nouvelle autorité de Nora ni moteur de conversation parallèle.
+[blank-context]
+ ### 16.1. Règles additionnelles D3 validées en contenu
+[blank-context]
+```
+
+### conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md
+
+```diff
+--- conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md
++++ conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md
+@@ -26,8 +26,8 @@
+ - [D5 — Trajectoire, cycles et guidance CKI](trajectoire-cycles-et-guidance-cki.md), RG-TRJ-001..016, 033/034 et contrat minimal d'ouverture ; [D6 — Décisions et gouvernance du Pilote](decisions-et-gouvernance-du-pilote.md), RG-GOV-001..016, 023..030.
+ - [Décision SEM du 12/11](../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md) : compréhension sémantique, pas de routeur lexical ni de fallback concurrent.
+ - [Conducteur cognitif et production Nora](../architecture-technique/conducteur-cognitif-et-production-nora.md), [allocation cognitive et FinOps](allocation-cognitive-recherche-web-et-finops.md), [observabilité transverse](../architecture-technique/contrat-observabilite-transverse.md).
+-- [UX espace projet R3](../ux-ui/espace-projet-interaction-pilote-nora.md), [conception Travail](../construction/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md), [contrat technique Travail](../construction/convergence-ux-ui-globale/contrat-technique-travail-avec-nora.md).
+-- [PV MaintiPlan T01–T08](../construction/recette-utilisateur-ml5-maintiplan-20261127.md), [bilan intégré convergence](../construction/convergence-openai-studio/bilan-integre-20261127.md), [contrat d'acceptation cognition et réalisation gouvernée](../construction/contrat-acceptation-cognition-et-realisation-gouvernee.md), [registre de couverture](../construction/ml5-registre-couverture-et-revue-de-developpement.md).
++- [UX espace projet R3](../ux-ui/espace-projet-interaction-pilote-nora.md), [conception Travail](../ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md), [contrat technique Travail](../architecture-technique/parcours-projet/contrat-technique-travail-avec-nora.md).
++- [PV MaintiPlan T01–T08](../validation-qualite/recettes/recette-utilisateur-ml5-maintiplan-20261127.md), [bilan intégré convergence](../construction/as-built/convergence-openai-studio/bilan-integre-20261127.md), [contrat d'acceptation cognition et réalisation gouvernée](../validation-qualite/contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md), [registre de couverture](../validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md).
+ - [Review Handoff diagnostic](https://github.com/mcleland147/sfia-workspace/blob/f6999c97abc6a1fd01c18e2ff441d66189ff9a33/sfia-review-handoff/latest-chatgpt-review.md), blob `6e9ac6a6c910bf1b04fa3e97e3a133e3a46de461`, READY WITH RESERVES ; extraits candidat et données PG rapportées, causes racines non exhaustives.
+ - Captures fournies par Morris le 27/11 : MaintiPlan (Travail, Journal, Trajectoire, bibliothèque) ; CampusNova (Journal Sujets, visionneuse sujet, Points ouverts, Décisions). Observations visuelles conversationnelles, pas de lien Git fictif ni de preuve de la version qui a initialement créé les objets CampusNova.
+ - [Figma page 05](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=700-38), [écran nominal 05.01](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=700-39), panneau [702:123](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=702-123), mis à jour dans ce mandat (§9).
+```
+
+### conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md
+
+```diff
+--- conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md
++++ conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md
+@@ -246,7 +246,7 @@
+[blank-context]
+ ## 9. Ensemble 07 — Création du projet et qualification initiale de trajectoire (validation Morris 20/11/2026)
+[blank-context]
+-**Statut de contenu : VALIDATED BY MORRIS — 2026-11-20.** Complément normatif D2 à la spécification R2 existante, avec [contrat UX Projet & Trajectoire](../construction/convergence-ux-ui-globale/ensemble-07-projet-trajectoire-conception-fonctionnelle-contrat-ux.md) et [dossier d'architecture fonctionnelle et technique](../construction/convergence-ux-ui-globale/ensemble-07-dossier-architecture-fonctionnelle-technique-candidat.md). **Publication candidate sur branche Git : non mergée dans main ; réalisation, preuve et adoption non acquises.** Les anciennes règles D2 conservent leur portée ; aucune création implicite de projet, de cycle, de CKI, de méthode ou d'effet Git.
++**Statut de contenu : VALIDATED BY MORRIS — 2026-11-20.** Complément normatif D2 à la spécification R2 existante, avec [contrat UX Projet & Trajectoire](../ux-ui/contrats-visuels/convergence-ux-ui-globale/ensemble-07-projet-trajectoire-conception-fonctionnelle-contrat-ux.md) et [dossier d'architecture fonctionnelle et technique](../architecture-technique/parcours-projet/ensemble-07-dossier-architecture-fonctionnelle-technique-candidat.md). **Publication candidate sur branche Git : non mergée dans main ; réalisation, preuve et adoption non acquises.** Les anciennes règles D2 conservent leur portée ; aucune création implicite de projet, de cycle, de CKI, de méthode ou d'effet Git.
+[blank-context]
+ ### 9.1. Règles additionnelles D2 validées en contenu
+[blank-context]
+```
+
+### conception-fonctionnelle/nora/convergence-openai-studio/contrat-fonctionnel.md
+
+```diff
+--- construction/convergence-openai-studio/contrat-fonctionnel.md
++++ conception-fonctionnelle/nora/convergence-openai-studio/contrat-fonctionnel.md
+@@ -1,13 +1,13 @@
+ # Convergence OpenAI–Studio Next — Contrat fonctionnel candidat
+[blank-context]
+-> **Suivi factuel 27/11/2026 — macro-lot 1 :** voir le [bilan de clôture accepté avec réserves](cloture-macro-lot-1.md). Le Pilote dispose du bandeau de comparaison ; estimation partielle et non-comparabilité sont explicites, agrégats fournisseur masqués sans habilitation. V1 conservée, WEB LIVE OFF. Cette note ne modifie aucun critère CONV ni ne déclare toutes les exigences BEHAVIOR PROVEN.
++> **Suivi factuel 27/11/2026 — macro-lot 1 :** voir le [bilan de clôture accepté avec réserves](../../../construction/as-built/convergence-openai-studio/cloture-macro-lot-1.md). Le Pilote dispose du bandeau de comparaison ; estimation partielle et non-comparabilité sont explicites, agrégats fournisseur masqués sans habilitation. V1 conservée, WEB LIVE OFF. Cette note ne modifie aucun critère CONV ni ne déclare toutes les exigences BEHAVIOR PROVEN.
+[blank-context]
+ | Champ | Valeur |
+ |---|---|
+ | Version | v0.1 — 26 novembre 2026 |
+ | Statut | DOCUMENTED / CANDIDATE SPEC — à revoir collectivement ; pas VALIDATED SPEC ni IMPLEMENTED |
+ | Portée | R5 / ML5 — trois macro-lots approuvés en orientation par Morris |
+-| Référence | [Cadrage](cadrage.md), [contrat technique](contrat-technique.md), étude [460a121f](https://github.com/mcleland147/sfia-workspace/blob/460a121ff94bdfe08767a9870e7350e13f5d2a59/sfia-review-handoff/latest-chatgpt-review.md) |
++| Référence | [Cadrage](../../../construction/chantiers-actifs/convergence-openai-studio/cadrage.md), [contrat technique](../../../architecture-technique/nora/convergence-openai-studio/contrat-technique.md), étude [460a121f](https://github.com/mcleland147/sfia-workspace/blob/460a121ff94bdfe08767a9870e7350e13f5d2a59/sfia-review-handoff/latest-chatgpt-review.md) |
+ | Autorité | Morris : arbitrages et gates. Pilote : décisions métier via D6. Les contrats R2 propriétaires restent applicables. |
+[blank-context]
+ ## 1. Expérience attendue
+@@ -128,6 +128,6 @@
+[blank-context]
+ ## 7. Recette et revue
+[blank-context]
+-Les critères ci-dessus complètent, sans remplacer, le [contrat d'acceptation cognition/réalisation](../contrat-acceptation-cognition-et-realisation-gouvernee.md). Les cas historiques RoomBooking, Chantiers360 et InterventionTrack constituent des sources de non-régression à réemployer selon impact, non des replays systématiques. Les scénarios doivent comporter corpus autorisés, critères individuels, oracle indépendant, résultats complets utiles et limites de preuve. PASS d'un endpoint ou présence d'un mot-clé ne valent pas validation intellectuelle. F2 visuelle relève de Morris sur l'environnement autorisé ; le navigateur fonctionnel est à qualifier avant gate.
++Les critères ci-dessus complètent, sans remplacer, le [contrat d'acceptation cognition/réalisation](../../../validation-qualite/contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md). Les cas historiques RoomBooking, Chantiers360 et InterventionTrack constituent des sources de non-régression à réemployer selon impact, non des replays systématiques. Les scénarios doivent comporter corpus autorisés, critères individuels, oracle indépendant, résultats complets utiles et limites de preuve. PASS d'un endpoint ou présence d'un mot-clé ne valent pas validation intellectuelle. F2 visuelle relève de Morris sur l'environnement autorisé ; le navigateur fonctionnel est à qualifier avant gate.
+[blank-context]
+-Sources propriétaires : [allocation fonctionnelle](../../conception-fonctionnelle/allocation-cognitive-recherche-web-et-finops.md), [D4](../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md), [D6](../../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md), [D9](../../conception-fonctionnelle/integration-git-gouvernee.md), [D7](../../conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md), [D8](../../conception-fonctionnelle/resultats-et-preuves.md), [OBS](../../architecture-technique/contrat-observabilite-transverse.md), [SEM](../../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md). Contrat candidat soumis à revue collective, sans modification de ces sources.
++Sources propriétaires : [allocation fonctionnelle](../../allocation-cognitive-recherche-web-et-finops.md), [D4](../../connaissance-sujets-et-continuite-du-projet.md), [D6](../../decisions-et-gouvernance-du-pilote.md), [D9](../../integration-git-gouvernee.md), [D7](../../preparation-cognitive-et-realisation-technique-gouvernee.md), [D8](../../resultats-et-preuves.md), [OBS](../../../architecture-technique/contrat-observabilite-transverse.md), [SEM](../../../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md). Contrat candidat soumis à revue collective, sans modification de ces sources.
+```
+
+### conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md
+
+```diff
+--- conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md
++++ conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md
+@@ -556,7 +556,7 @@
+[blank-context]
+ ## 10. Ensemble 07 — Projection séquentielle, publication et histoire des cycles (validation Morris 20/11/2026)
+[blank-context]
+-**Statut de contenu : VALIDATED BY MORRIS — 2026-11-20.** Complément normatif D5 en prolongement des règles RG-TRJ-001..040, du [contrat fonctionnel/UX validé](../construction/convergence-ux-ui-globale/ensemble-07-projet-trajectoire-conception-fonctionnelle-contrat-ux.md) et du [dossier d'architecture fonctionnelle et technique validé](../construction/convergence-ux-ui-globale/ensemble-07-dossier-architecture-fonctionnelle-technique-candidat.md). **Publié sur branche candidate Git, sans incorporation implicite à main, sans GO de code, migration ni adoption.**
++**Statut de contenu : VALIDATED BY MORRIS — 2026-11-20.** Complément normatif D5 en prolongement des règles RG-TRJ-001..040, du [contrat fonctionnel/UX validé](../ux-ui/contrats-visuels/convergence-ux-ui-globale/ensemble-07-projet-trajectoire-conception-fonctionnelle-contrat-ux.md) et du [dossier d'architecture fonctionnelle et technique validé](../architecture-technique/parcours-projet/ensemble-07-dossier-architecture-fonctionnelle-technique-candidat.md). **Publié sur branche candidate Git, sans incorporation implicite à main, sans GO de code, migration ni adoption.**
+[blank-context]
+ ### 10.1. Règles additionnelles D5 validées en contenu
+[blank-context]
+```
+
+### construction/as-built/convergence-openai-studio/as-built-macro-lot-2-20261127.md
+
+```diff
+--- construction/convergence-openai-studio/as-built-macro-lot-2-20261127.md
++++ construction/as-built/convergence-openai-studio/as-built-macro-lot-2-20261127.md
+@@ -3,16 +3,16 @@
+ | Champ | Valeur |
+ |---|---|
+ | Campagne | `ml2-i2-docintel-20261127` (cumulative, non renouvelée) |
+-| Architecture | [architecture-selection-locked-20261127.md](./ml2-qualification/architecture-selection-locked-20261127.md) |
+-| Cartographie | [product-consumer-cartography-20261127.md](./ml2-qualification/product-consumer-cartography-20261127.md) |
+-| Migration 027 | **APPLIED DEV** — [migration-027-candidate.md](./ml2-qualification/migration-027-candidate.md) |
+-| Checkpoint A+B | [morris-checkpoint-027-and-live-20261127.md](./ml2-qualification/morris-checkpoint-027-and-live-20261127.md) · GO A+B exécuté |
+-| Gate B plan/report | [live-gate-b-emission-plan-20261127.md](./ml2-qualification/live-gate-b-emission-plan-20261127.md) · evidence `gate-b-report.json` |
+-| Frontier reconcile | [gate-b-frontier-reconciliation-20261127.md](./ml2-qualification/gate-b-frontier-reconciliation-20261127.md) — Δ HTTP = Δ familles = **+9** |
+-| LIVE checkpoint | [live-checkpoint-post-gate-b-20261127.md](./ml2-qualification/live-checkpoint-post-gate-b-20261127.md) — **GO Morris exécuté** |
++| Architecture | [architecture-selection-locked-20261127.md](../../convergence-openai-studio/ml2-qualification/architecture-selection-locked-20261127.md) |
++| Cartographie | [product-consumer-cartography-20261127.md](../../convergence-openai-studio/ml2-qualification/product-consumer-cartography-20261127.md) |
++| Migration 027 | **APPLIED DEV** — [migration-027-candidate.md](../../convergence-openai-studio/ml2-qualification/migration-027-candidate.md) |
++| Checkpoint A+B | [morris-checkpoint-027-and-live-20261127.md](../../convergence-openai-studio/ml2-qualification/morris-checkpoint-027-and-live-20261127.md) · GO A+B exécuté |
++| Gate B plan/report | [live-gate-b-emission-plan-20261127.md](../../convergence-openai-studio/ml2-qualification/live-gate-b-emission-plan-20261127.md) · evidence `gate-b-report.json` |
++| Frontier reconcile | [gate-b-frontier-reconciliation-20261127.md](../../convergence-openai-studio/ml2-qualification/gate-b-frontier-reconciliation-20261127.md) — Δ HTTP = Δ familles = **+9** |
++| LIVE checkpoint | [live-checkpoint-post-gate-b-20261127.md](../../convergence-openai-studio/ml2-qualification/live-checkpoint-post-gate-b-20261127.md) — **GO Morris exécuté** |
+ | FINAL LIVE Nora | evidence `final-live-nora/` · HTTP **106**/236 (Δ+7/18 WITHIN) · tokens Δ **+82417**/38000 **EXCEEDED** · STOP emb 12/12 |
+ | Reliquat LIVE | HTTP **106**/236 · embeddings family **exhausted** · flags OFF |
+-| FinOps audit | [finops-reconcile-audit-20261127.md](./ml2-qualification/finops-reconcile-audit-20261127.md) |
++| FinOps audit | [finops-reconcile-audit-20261127.md](../../convergence-openai-studio/ml2-qualification/finops-reconcile-audit-20261127.md) |
+ | WEB LIVE | OFF |
+ | RECETTE | protégée :3200/:5434 |
+ | Candidat | BUILD_ID `nzwWNOfltBjOBpaSmv5_q` · digest `37fc2653…` · DEV pid 77388 |
+```
+
+### construction/as-built/convergence-openai-studio/bilan-integre-20261127.md
+
+```diff
+--- construction/convergence-openai-studio/bilan-integre-20261127.md
++++ construction/as-built/convergence-openai-studio/bilan-integre-20261127.md
+@@ -8,7 +8,7 @@
+[blank-context]
+ Le 25/11, RoomBooking a objectivé les limites de conduite cognitive (dont suspension sur ancienne enveloppe 200k), 31 écarts ; Pilotage360 comptait 30 observations. Le 26/11, direction allocation/effort/FinOps puis convergence native d'abord, avec trois macro-lots internes à ML5 livraison 1. Un conducteur D3, propriétaires D4–D9, HumanDecision, DATA-01 et ENV-01 maintenus ; pas de reprise de l'ancien Studio par inertie. Remplacement uniquement si équivalence ou supériorité démontrée. Morris a demandé de terminer les trois macro-lots avant mise à disposition RECETTE. Les corrections résiduelles ML2 ont été intégrées à ML3. Livraison 2 (réalisation gouvernée et résultats, éventuel choix exécuteur) distincte et non engagée dans cette campagne. WEB LIVE OFF, collecte administrative différée, aucun R6 global.
+[blank-context]
+-À présent, Morris suspend la campagne MaintiPlan au T08, apprécie les progrès et la qualité générale sans accepter la livraison, demande diagnostic sur 17 écarts, particulièrement allocation/latences, puis corrections et reprise de recette. Voir [PV MaintiPlan complet](../recette-utilisateur-ml5-maintiplan-20261127.md). Pas de GO technique induit.
++À présent, Morris suspend la campagne MaintiPlan au T08, apprécie les progrès et la qualité générale sans accepter la livraison, demande diagnostic sur 17 écarts, particulièrement allocation/latences, puis corrections et reprise de recette. Voir [PV MaintiPlan complet](../../../validation-qualite/recettes/recette-utilisateur-ml5-maintiplan-20261127.md). Pas de GO technique induit.
+[blank-context]
+ ## 2. Macro-lots et preuves acquises — distinguer historique, preuve et statut actuel
+[blank-context]
+@@ -38,7 +38,7 @@
+[blank-context]
+ ## 3. Cutover et activation (27/11)
+[blank-context]
+-[Manifeste](../ml5-recette-cutover-manifest-20261127.md), [cahier R01–R08](../cahier-recette-integree-ml5-convergence-20261127.md), [Handoff cutover 81addad7](https://github.com/mcleland147/sfia-workspace/blob/81addad74818e1e23006125ab4f19f020a9c5f36/sfia-review-handoff/latest-chatgpt-review.md) / blob 4685277ccb38d53567749f3c1b1afe2fd4a78079 ; [activation 9ec930e2](https://github.com/mcleland147/sfia-workspace/blob/9ec930e2cbee09f1fcc3384753eafbf64d97251c/sfia-review-handoff/latest-chatgpt-review.md) / blob d3cb079e56f44c783acf96de95dc7a9b3d747d74.
++[Manifeste](../../../exploitation/manifestes/ml5-recette-cutover-manifest-20261127.md), [cahier R01–R08](../../../validation-qualite/recettes/cahier-recette-integree-ml5-convergence-20261127.md), [Handoff cutover 81addad7](https://github.com/mcleland147/sfia-workspace/blob/81addad74818e1e23006125ab4f19f020a9c5f36/sfia-review-handoff/latest-chatgpt-review.md) / blob 4685277ccb38d53567749f3c1b1afe2fd4a78079 ; [activation 9ec930e2](https://github.com/mcleland147/sfia-workspace/blob/9ec930e2cbee09f1fcc3384753eafbf64d97251c/sfia-review-handoff/latest-chatgpt-review.md) / blob d3cb079e56f44c783acf96de95dc7a9b3d747d74.
+ Ancien servi réel a150926c (BUILD 6kswoj2a2VHXCLsFYcoim), distinct du SHA historique 2a024b1c ; nouveau e8e6e069 figé ; rapport diff baseline historique 86–87 commits, 327 fichiers, 91 noms env nouveaux (inventaires locaux à vérifier). Sauvegarde/restauration isolée, migrations 022–027, 31 projets / 824 messages / 123 documents / 170 pilots / 210 conversations / 24 cognitive works préservés selon comptages avant/après. Ces valeurs sont globales PG, pas le nombre de projets visibles d'un Pilote (capture portefeuille 14). DEV isolé, STABLE non touchée.
+ Base config RECETTE corrigée, aucune copie DEV ; empreintes clés distinctes, org/projet OpenAI NON VÉRIFIÉ. Exposition accidentelle chaîne PG lors diagnostic, rotation autorisée et réalisée selon SCRAM bridge, localhost trust demeure ; pas de reproduction du secret. Rollback vers a150926c avec compatibilité schéma vérifiée, conserver nouveau mot de passe ; ne pas annuler migrations par simple retarget.
+ GO A1–A6 : cutover accepté avec réserves, rotation PG, capacités utiles LIVE, indexation bornée, Admin différée, WEB OFF. Activation start script enlève forçage dictée OFF, flags judgment/PG hybrid/vision/dictation live, aucun fixture ni auto-session DEV ; protections cognitives 120/1M/2M. Index RoomBooking RECETTE 4 + Pilotage360 6 chunks, 2 HTTP, 341 tokens text-embedding-3-small, pas de sweep 31 ; aucune indexation MaintiPlan automatique prouvée. Ancien historique de coûts cross-lane non réécrit. Docs tip 05e53f62 vs frère 4d490431 (2 lignes pack) réconcilié par Cursor ; tip activation 58ca9486 local rapporté. Les copies du manifeste/cahier sont publiées depuis les sections complètes du Handoff, avec note de provenance ; pas une fusion de la branche locale.
+@@ -64,4 +64,4 @@
+[blank-context]
+ Prochain résultat attendu : diagnostic causal corrélé au candidat réellement servi, sans nouveau chantier ni effet fournisseur autonome ; proposer correctifs cohérents (conduite/effets et allocation, connaissance/projections, audio/compositeur, UX shell/activité, FinOps/OBS), priorités et preuves. Voir PV §8. Pas de pivot architecture non décidé ; code/tests/config sous mandat Cursor SFIA v2.6 après qualification, GO distinct. Préserver la recette et données originales ; DEV pour corrections, nouveau cutover seulement après contrôle ENV-01 et GO. Rejeu discriminant des MP, puis T09 V2 et suite jusqu'à la préparation de réalisation, sans exécution technique. Livraison 2 / R6 / PR / merge / STABLE / ADOPTED restent gates distincts. Aucune réindexation générale, Admin/WEB ni changements de permissions. La vérification du mapping OpenAI et des permissions trio RECETTE est une précondition des futurs essais, le hardening localhost trust reste une réserve.
+[blank-context]
+-**Navigation :** [cadrage](cadrage.md) · [contrat fonctionnel](contrat-fonctionnel.md) · [contrat technique](contrat-technique.md) · [clôture ML1](cloture-macro-lot-1.md) · [roadmap](../../governance/roadmap.md) · [delivery history](../delivery-history.md) · [registre ML5](../ml5-registre-couverture-et-revue-de-developpement.md) · [PV](../recette-utilisateur-ml5-maintiplan-20261127.md).
++**Navigation :** [cadrage](../../chantiers-actifs/convergence-openai-studio/cadrage.md) · [contrat fonctionnel](../../../conception-fonctionnelle/nora/convergence-openai-studio/contrat-fonctionnel.md) · [contrat technique](../../../architecture-technique/nora/convergence-openai-studio/contrat-technique.md) · [clôture ML1](cloture-macro-lot-1.md) · [roadmap](../../../governance/roadmap.md) · [delivery history](../../delivery-history.md) · [registre ML5](../../../validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md) · [PV](../../../validation-qualite/recettes/recette-utilisateur-ml5-maintiplan-20261127.md).
+```
+
+### construction/as-built/convergence-openai-studio/cloture-macro-lot-1.md
+
+```diff
+--- construction/convergence-openai-studio/cloture-macro-lot-1.md
++++ construction/as-built/convergence-openai-studio/cloture-macro-lot-1.md
+@@ -62,7 +62,7 @@
+ - [Intervention 1, fondation](https://github.com/mcleland147/sfia-workspace/blob/3444e7951a9992c78ce982a6cf14f4031f47b306/sfia-review-handoff/latest-chatgpt-review.md).
+ - [Intervention 2, LIVE régularisée](https://github.com/mcleland147/sfia-workspace/blob/1485aa9206d3d30fd7becc4f240f72a377e1aa2e/sfia-review-handoff/latest-chatgpt-review.md), blob 0b8090cf1ef0dbea2d006ed8c3acd18c523b70e5.
+ - [Delivery de finition](https://github.com/mcleland147/sfia-workspace/blob/8dc9eab24a589398ebf90a6a561024ffd081889e/sfia-review-handoff/latest-chatgpt-review.md), blob 904dd5e46aee2406aaad691edfd613f12b65a4a8 ; cycle 8 Critical INC/EVOL ; publication mono-fichier vérifiée.
+-- [Cadrage](cadrage.md), [contrat fonctionnel](contrat-fonctionnel.md), [contrat technique](contrat-technique.md), [SEF](../../governance/SEF.md), [ENV-01](../../governance/environnements-recette-et-promotions.md), [DATA-01 / ADR R4](../../governance/decisions/2026-11-04-r4-architecture-exit.md), [SEM](../../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md).
++- [Cadrage](../../chantiers-actifs/convergence-openai-studio/cadrage.md), [contrat fonctionnel](../../../conception-fonctionnelle/nora/convergence-openai-studio/contrat-fonctionnel.md), [contrat technique](../../../architecture-technique/nora/convergence-openai-studio/contrat-technique.md), [SEF](../../../governance/SEF.md), [ENV-01](../../../governance/environnements-recette-et-promotions.md), [DATA-01 / ADR R4](../../../governance/decisions/2026-11-04-r4-architecture-exit.md), [SEM](../../../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md).
+[blank-context]
+ Candidat produit rapporté (NON OBSERVÉ directement) : branche sfia/next-ml5-integrated-delivery-20261123, HEAD 4a4ff3f1e56f0dc6806dde68dc8ce2292ddef56d, tree web cddf6e8d65c1b677baef77d40a2f499a8b32180d, BUILD_ID gBK_bNHmcAc2_20h5VGPd, digest dfeef73455073700bdee8af2e6662772874cdc4034c2f2eb867d689ef27f545e. DEV :3100 / PG :5433 migration 026 ; RECETTE :3200 PID 89199 intacte selon rapport. Aucun push produit ; mergeabilité NON OBSERVÉE. Tracing, WEB LIVE et continuité native OFF selon pack.
+[blank-context]
+```
+
+### construction/chantiers-actifs/allocation-cognitive-adaptative-et-finops.md
+
+```diff
+--- construction/allocation-cognitive-adaptative-et-finops.md
++++ construction/chantiers-actifs/allocation-cognitive-adaptative-et-finops.md
+@@ -1,12 +1,12 @@
+ # ML5 — Allocation cognitive adaptative et FinOps
+[blank-context]
+-> **Checkpoint 27/11 :** le lot est intégré au socle et à la convergence OpenAI–Studio en trois macro-lots, désormais candidat RECETTE e8e6e069. [Bilan](convergence-openai-studio/bilan-integre-20261127.md) · [PV T08](recette-utilisateur-ml5-maintiplan-20261127.md) §5. Sol medium seul affiché sur 6 segments, 909844 tokens cumulés/40 requêtes/1,05 USD estimé, ~15 min ; Terra/Luna non observables, PARTIAL et statuts incohérents à diagnostiquer. Small correspond probablement au rebuild 341 tokens text-embedding-3-small. Pas de hausse de plafond, ni alternance imposée, ni collecte Admin/WEB. La trajectoire historique ci-dessous reste lisible ; diagnostic avant correction, puis rejeu.
++> **Checkpoint 27/11 :** le lot est intégré au socle et à la convergence OpenAI–Studio en trois macro-lots, désormais candidat RECETTE e8e6e069. [Bilan](../as-built/convergence-openai-studio/bilan-integre-20261127.md) · [PV T08](../../validation-qualite/recettes/recette-utilisateur-ml5-maintiplan-20261127.md) §5. Sol medium seul affiché sur 6 segments, 909844 tokens cumulés/40 requêtes/1,05 USD estimé, ~15 min ; Terra/Luna non observables, PARTIAL et statuts incohérents à diagnostiquer. Small correspond probablement au rebuild 341 tokens text-embedding-3-small. Pas de hausse de plafond, ni alternance imposée, ni collecte Admin/WEB. La trajectoire historique ci-dessous reste lisible ; diagnostic avant correction, puis rejeu.
+[blank-context]
+ **Statut : DOCUMENTED — orientation et séquencement validés par Morris le 25/11/2026 ; conception détaillée, calibration, implémentation et recette à réaliser.** Ce document de cadrage du lot n'est ni une nouvelle doctrine normative ni un ADR adopté. R5 / ML5 OPEN ; NO RELEASE ; NOT ADOPTED.
+[blank-context]
+ ## Actualisation de trajectoire — 26/11/2026 (arbitrages Morris acquis)
+[blank-context]
+-Le cadrage initial du 25/11 reste conservé comme historique. Pour le périmètre courant, les arbitrages du 26/11 prévalent sur ses exclusions/hypothèses antérieures : **un seul macro-lot interne ML5** réunissant WEB sécurisé (B1, P0 et gates spécifiques), allocation multi-modèles/effort et FinOps ; aucun plafond financier interne, gestion financière chez OpenAI ; page 13 Figma validée sans extension UX ; qualification sémantique par Nora, guidance indicative, calibration comparative avant admission opérationnelle. Le contrat fonctionnel a été intégralement validé par Morris et les orientations techniques ont été validées. Voir [contrat fonctionnel](../conception-fonctionnelle/allocation-cognitive-recherche-web-et-finops.md), [contrat technique](../architecture-technique/allocation-cognitive-recherche-web-et-finops.md), [préflight 67ce2a6e](https://github.com/mcleland147/sfia-workspace/blob/67ce2a6ebd1e68466bda8dd5b9108812125f153b/sfia-review-handoff/latest-chatgpt-review.md). Accès projet DEV aux trois modèles confirmé visuellement, disponibilité runtime non prouvée. Mesure avant calibration ; WEB LIVE bloqué jusqu'aux preuves et GO ; livraison 2 demeure la capacité suivante. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / NOT ADOPTED. Aucune clôture livraison 1 ni autorisation d'effet déduite.
++Le cadrage initial du 25/11 reste conservé comme historique. Pour le périmètre courant, les arbitrages du 26/11 prévalent sur ses exclusions/hypothèses antérieures : **un seul macro-lot interne ML5** réunissant WEB sécurisé (B1, P0 et gates spécifiques), allocation multi-modèles/effort et FinOps ; aucun plafond financier interne, gestion financière chez OpenAI ; page 13 Figma validée sans extension UX ; qualification sémantique par Nora, guidance indicative, calibration comparative avant admission opérationnelle. Le contrat fonctionnel a été intégralement validé par Morris et les orientations techniques ont été validées. Voir [contrat fonctionnel](../../conception-fonctionnelle/allocation-cognitive-recherche-web-et-finops.md), [contrat technique](../../architecture-technique/allocation-cognitive-recherche-web-et-finops.md), [préflight 67ce2a6e](https://github.com/mcleland147/sfia-workspace/blob/67ce2a6ebd1e68466bda8dd5b9108812125f153b/sfia-review-handoff/latest-chatgpt-review.md). Accès projet DEV aux trois modèles confirmé visuellement, disponibilité runtime non prouvée. Mesure avant calibration ; WEB LIVE bloqué jusqu'aux preuves et GO ; livraison 2 demeure la capacité suivante. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / NOT ADOPTED. Aucune clôture livraison 1 ni autorisation d'effet déduite.
+[blank-context]
+ ## 1. Décision de trajectoire et résultat utilisateur
+[blank-context]
+@@ -21,9 +21,9 @@
+ ## 2. Sources, état de départ et dépendances
+[blank-context]
+ - Main observé : `997897fd7cf914771e7d08e8030dc7123fab7d25`. Branche documentaire avant ajout : `docs/next-ml5-uat-consolidation-20261124@9ef428b0a612bc9768aaddf309bc218e050ba02e`, non mergée. Worktree et runtime locaux NON OBSERVÉS par ChatGPT.
+-- [SEF](../governance/SEF.md), [Roadmap](../governance/roadmap.md), [décision R4 / DATA-01](../governance/decisions/2026-11-04-r4-architecture-exit.md), [nomenclature](../governance/product-naming-conventions.md).
+-- [Conducteur cognitif et production Nora](../architecture-technique/conducteur-cognitif-et-production-nora.md), §6 allocation adaptative : modèle et effort révisables, contexte progressif, mesure des usages et coût, continuité D3 ; blob `ff33d76cbee8a6708d006154ba48d5b86c84653a`.
+-- [Contrat d'acceptation ML5](contrat-acceptation-cognition-et-realisation-gouvernee.md), CA-01/03/10 et exigences associées ; [registre de couverture](ml5-registre-couverture-et-revue-developpement.md) ; [UAT RoomBooking](recette-utilisateur-ml5-roombooking-20261125.md).
++- [SEF](../../governance/SEF.md), [Roadmap](../../governance/roadmap.md), [décision R4 / DATA-01](../../governance/decisions/2026-11-04-r4-architecture-exit.md), [nomenclature](../../governance/product-naming-conventions.md).
++- [Conducteur cognitif et production Nora](../../architecture-technique/conducteur-cognitif-et-production-nora.md), §6 allocation adaptative : modèle et effort révisables, contexte progressif, mesure des usages et coût, continuité D3 ; blob `ff33d76cbee8a6708d006154ba48d5b86c84653a`.
++- [Contrat d'acceptation ML5](../../validation-qualite/contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md), CA-01/03/10 et exigences associées ; [registre de couverture](../../validation-qualite/couverture/ml5-registre-couverture-et-revue-developpement.md) ; [UAT RoomBooking](../../validation-qualite/recettes/recette-utilisateur-ml5-roombooking-20261125.md).
+ - [Handoff correctif 5f208d5e](https://github.com/mcleland147/sfia-workspace/blob/5f208d5e6c678e70aa4572dd14e178e7898c0dec/sfia-review-handoff/latest-chatgpt-review.md), blob `1a72b12ade4a68775f6b66fce7d83bf450785eee`. Exemples de mesures existantes : investigation Git 280 545 tokens dont 276 712 entrée, 3 833 sortie, 188 698 cache rapportés, 11 requêtes fournisseur, suspension ; travaux de note 37 452 / 36 589 / 38 638 tokens. Données de handoff, non mesure directe de facturation ; pas de coût réel démontré.
+ - Candidat produit local rapporté avant delivery de continuation : `cb4ae5990c0e8c2f75c466962f8a77f300c63e24`, build DEV `51-56htNe0RqDnqwULV8n`. RECETTE rapportée inchangée `2a024b1c` / `3RyhswMcKrNv8woukVXsT`. Le mandat de conduite cognitive adaptative est en cours selon les échanges ; aucun résultat ultérieur observé sur Git.
+ - Sources fournisseur à vérifier à l'entrée : [tarification API OpenAI](https://openai.com/api/pricing/), [modèles SDK](https://openai.github.io/openai-agents-js/guides/models/), [exécutions](https://openai.github.io/openai-agents-js/guides/running-agents/). Disponibilité compte API, IDs exacts, snapshots, niveaux d'effort supportés, contraintes SDK, tarifs effectifs et paliers à confirmer ; pas de dépendance à un prix inscrit en dur dans ce document.
+```
+
+### construction/chantiers-actifs/consolidation-harmonisation-referentiel-documentaire.md
+
+```diff
+--- construction/consolidation-harmonisation-referentiel-documentaire.md
++++ construction/chantiers-actifs/consolidation-harmonisation-referentiel-documentaire.md
+@@ -26,7 +26,7 @@
+[blank-context]
+ ## 2. Références et état initial
+[blank-context]
+-Références : [SEF v0.2](../governance/SEF.md) (SEF-09, SEF-15, §10), [convention de nommage validée](../governance/product-naming-conventions.md), [Roadmap](../governance/roadmap.md), [ENV-01](../governance/environnements-recette-et-promotions.md), [versioning](../governance/product-versioning.md), [vision fondatrice](../cadrage/vision-cible/README.md), [dossier de préparation de qualification](dossier-preparation-qualification-integree.md), [conception ML5](convergence-realisation-gouvernee-et-resultats.md), [suivi ML5](suivi-realisation-gouvernee-et-resultats-ml5.md). Les sources Git et preuves priment ; un document candidat n'est pas une décision adoptée.
++Références : [SEF v0.2](../../governance/SEF.md) (SEF-09, SEF-15, §10), [convention de nommage validée](../../governance/product-naming-conventions.md), [Roadmap](../../governance/roadmap.md), [ENV-01](../../governance/environnements-recette-et-promotions.md), [versioning](../../governance/product-versioning.md), [vision fondatrice](../../cadrage/vision-cible/README.md), [dossier de préparation de qualification](../../validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md), [conception ML5](convergence-realisation-gouvernee-et-resultats.md), [suivi ML5](suivi-realisation-gouvernee-et-resultats-ml5.md). Les sources Git et preuves priment ; un document candidat n'est pas une décision adoptée.
+[blank-context]
+ ### 2.1 Périmètre révisé — un seul corpus produit
+[blank-context]
+```
+
+### construction/chantiers-actifs/convergence-openai-studio/cadrage.md
+
+```diff
+--- construction/convergence-openai-studio/cadrage.md
++++ construction/chantiers-actifs/convergence-openai-studio/cadrage.md
+@@ -1,6 +1,6 @@
+ # Convergence OpenAI–Studio Next — Cadrage
+[blank-context]
+-> **Suivi 27/11/2026 — macro-lot 1 :** Morris accepte le socle DEV avec les réserves explicites et autorise la préparation du macro-lot 2. Voir le [bilan de clôture et la décision](cloture-macro-lot-1.md), qui distingue construction, preuve et régularisation du Handoff encore due. Le cadrage initial ci-dessous est conservé comme référence historique ; aucune promotion ou adoption.
++> **Suivi 27/11/2026 — macro-lot 1 :** Morris accepte le socle DEV avec les réserves explicites et autorise la préparation du macro-lot 2. Voir le [bilan de clôture et la décision](../../as-built/convergence-openai-studio/cloture-macro-lot-1.md), qui distingue construction, preuve et régularisation du Handoff encore due. Le cadrage initial ci-dessous est conservé comme référence historique ; aucune promotion ou adoption.
+[blank-context]
+ | Champ | Valeur |
+ |---|---|
+@@ -75,7 +75,7 @@
+[blank-context]
+ ## 5. Règle de transformation de l'existant
+[blank-context]
+-Pour chaque responsabilité, inventorier le code effectif et ses consommateurs ; examiner le service natif et ses limites ; choisir KEEP / REUSE NATIVE / ADAPT / REPLACE / RETIRE / BUILD / DEFER / BLOCKED. La matrice du [contrat technique](contrat-technique.md) fixe les candidats, non une liste de suppressions autorisées.
++Pour chaque responsabilité, inventorier le code effectif et ses consommateurs ; examiner le service natif et ses limites ; choisir KEEP / REUSE NATIVE / ADAPT / REPLACE / RETIRE / BUILD / DEFER / BLOCKED. La matrice du [contrat technique](../../../architecture-technique/nora/convergence-openai-studio/contrat-technique.md) fixe les candidats, non une liste de suppressions autorisées.
+[blank-context]
+ Avant un remplacement : fixer un oracle indépendant du mécanisme, mesurer l'existant sur des parcours représentatifs, évaluer le natif, assurer une transition réversible, vérifier les droits et les cas d'échec. Ne retirer l'ancien chemin qu'après preuve de couverture et migration de ses consommateurs ; les chemins doubles sont temporaires et bornés, pas une architecture cible. Un fallback a une condition explicite de déclenchement et ne recrée pas une seconde autorité. Les preuves historiques restent référencées à leur candidat et sont réutilisables seulement selon analyse d'impact.
+[blank-context]
+@@ -104,7 +104,7 @@
+[blank-context]
+ ## 8. Sources et navigation
+[blank-context]
+-- [Contrat fonctionnel candidat](contrat-fonctionnel.md) ; [contrat technique candidat](contrat-technique.md).
+-- [SEF](../../governance/SEF.md), [Roadmap](../../governance/roadmap.md), [Nommage](../../governance/product-naming-conventions.md), [R4/DATA-01](../../governance/decisions/2026-11-04-r4-architecture-exit.md), [SEM](../../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md), [ENV-01](../../governance/environnements-recette-et-promotions.md) : versions de la base documentaire, statut propre de chaque source conservé.
+-- [Vision fondatrice](../../cadrage/vision-cible/README.md), [contrat d'acceptation ML5](../contrat-acceptation-cognition-et-realisation-gouvernee.md), [allocation/WEB/FinOps](../../conception-fonctionnelle/allocation-cognitive-recherche-web-et-finops.md), [architecture allocation](../../architecture-technique/allocation-cognitive-recherche-web-et-finops.md), [conducteur D3](../../architecture-technique/conducteur-cognitif-et-production-nora.md), [OBS](../../architecture-technique/contrat-observabilite-transverse.md).
++- [Contrat fonctionnel candidat](../../../conception-fonctionnelle/nora/convergence-openai-studio/contrat-fonctionnel.md) ; [contrat technique candidat](../../../architecture-technique/nora/convergence-openai-studio/contrat-technique.md).
++- [SEF](../../../governance/SEF.md), [Roadmap](../../../governance/roadmap.md), [Nommage](../../../governance/product-naming-conventions.md), [R4/DATA-01](../../../governance/decisions/2026-11-04-r4-architecture-exit.md), [SEM](../../../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md), [ENV-01](../../../governance/environnements-recette-et-promotions.md) : versions de la base documentaire, statut propre de chaque source conservé.
++- [Vision fondatrice](../../../cadrage/vision-cible/README.md), [contrat d'acceptation ML5](../../../validation-qualite/contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md), [allocation/WEB/FinOps](../../../conception-fonctionnelle/allocation-cognitive-recherche-web-et-finops.md), [architecture allocation](../../../architecture-technique/allocation-cognitive-recherche-web-et-finops.md), [conducteur D3](../../../architecture-technique/conducteur-cognitif-et-production-nora.md), [OBS](../../../architecture-technique/contrat-observabilite-transverse.md).
+ - Dossier d'étude intégral reproduit dans le [handoff 460a121f, lignes 193–821](https://github.com/mcleland147/sfia-workspace/blob/460a121ff94bdfe08767a9870e7350e13f5d2a59/sfia-review-handoff/latest-chatgpt-review.md#L193-L821). Étude locale et non mergée ; ne pas référencer son chemin comme disponible sur cette branche.
+```
+
+### construction/chantiers-actifs/convergence-realisation-gouvernee-et-resultats.md
+
+```diff
+--- construction/convergence-realisation-gouvernee-et-resultats.md
++++ construction/chantiers-actifs/convergence-realisation-gouvernee-et-resultats.md
+@@ -851,7 +851,7 @@
+[blank-context]
+ **Référence d'implémentation 12.17 :** `cc9cc920` ; un seul `RealizationFollowup` et une seule projection persistée, communs aux états. Le panneau gauche présente la mission, le statut, le mode, la durée si établie, la situation et le mandat. Les actions de retour restent accessibles. Le panneau droit distingue événements significatifs et historique conservé, trois restitutions, accès et traçabilité technique. La présentation des statuts et des actions est alignée ; les diagnostics opérationnels sont conservés dans le détail, pas dans le texte métier principal. Distinguer restriction contractuelle, diagnostic, disponibilité historique, accès courant et conformité. Les restrictions non établies ne deviennent pas des autorisations ; le filtrage actuel des diagnostics par expression régulière est une réserve à traiter à partir des sources structurées, sans modifier l'autorité.
+[blank-context]
+-La référence de conception demeure la page Figma 12, notamment 12.17 `1554:1893`. Les composants et tokens stabilisés doivent être réutilisés pour les autres états. Ne pas imposer les textes Horizon aux données réelles. Aucun instant terminal, droit de publication, branche/base ou progression ne doit être fabriqué. Les règles de §5.15.1 et les frontières D8/D9/Nora restent applicables. Le [guide opérationnel Figma–Cursor v1.2](../ux-ui/methodologie-contrat-figma-cursor.md) est validé en contenu par Morris comme base de travail commune ; son efficacité générale n'est pas démontrée.
++La référence de conception demeure la page Figma 12, notamment 12.17 `1554:1893`. Les composants et tokens stabilisés doivent être réutilisés pour les autres états. Ne pas imposer les textes Horizon aux données réelles. Aucun instant terminal, droit de publication, branche/base ou progression ne doit être fabriqué. Les règles de §5.15.1 et les frontières D8/D9/Nora restent applicables. Le [guide opérationnel Figma–Cursor v1.2](../../ux-ui/methodologie-contrat-figma-cursor.md) est validé en contenu par Morris comme base de travail commune ; son efficacité générale n'est pas démontrée.
+[blank-context]
+ **Reste à construire et à qualifier dans le même lot 2 :** un delivery UX/UI intégré du registre (12.04/12.04b/12.04e), du rapport original (12.21), des huit autres états de suivi (12.06a/b/c/d, 12.07c, 12.18/19/20), et de la continuité avec Travail, contrat et résultats existants. Vérifier les autres références §5.15 déjà construites lorsque le parcours les affecte ; ne pas refaire les éléments acceptés sans écart. Utiliser une même surface de suivi et des variantes, pas neuf pages indépendantes. Corriger les écarts résiduels de 12.17 et régulariser les preuves dans ce delivery si nécessaire. Le rapport reste un original consultable ; l'analyse cognitive finale est hors lot 2.
+[blank-context]
+@@ -1264,7 +1264,7 @@
+[blank-context]
+ **Arbitrage Morris du 02/12 :** la convergence UX générale est jugée satisfaisante, pas de nouveau cycle autonome de finition. Les deux résiduels restent visibles, et R01 ne peut être considéré comme un simple écart esthétique ni soldé par une absence de preuve LIVE. Le lot 3 n'est pas accepté globalement. La prochaine étape est documentaire puis définition conjointe de la stratégie de qualification du produit ML1–ML5, sans lancement automatique du C5 initial ni de R6.
+[blank-context]
+-**Sources et suite :** [suivi opérationnel §8.5](suivi-realisation-gouvernee-et-resultats-ml5.md) et [dossier de préparation à la qualification intégrée](dossier-preparation-qualification-integree.md). Préserver le registre propriétaire des 99 exigences et CA/T/Q/PF, les réserves lots 1–2, Livraison 1, quatre échecs triple restitution non requalifiés, 16 diagnostics TS rapportés, CI NOT RUN, limites cognitives et frontières LIVE/REAL. Le dossier de préparation n'est ni un nouveau contrat normatif ni une stratégie adoptée.
++**Sources et suite :** [suivi opérationnel §8.5](suivi-realisation-gouvernee-et-resultats-ml5.md) et [dossier de préparation à la qualification intégrée](../../validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md). Préserver le registre propriétaire des 99 exigences et CA/T/Q/PF, les réserves lots 1–2, Livraison 1, quatre échecs triple restitution non requalifiés, 16 diagnostics TS rapportés, CI NOT RUN, limites cognitives et frontières LIVE/REAL. Le dossier de préparation n'est ni un nouveau contrat normatif ni une stratégie adoptée.
+[blank-context]
+ **Limites de preuve :** sources Git et handoffs relus, revue code ciblée et captures Morris pour l'acceptation horizontale. Tests, mesures natives Figma, captures locales de la dernière archive, build servi, DB et rollback non réexécutés/observés directement par ChatGPT ; les déclarations Cursor sont rapportées. Aucun effet runtime, RECETTE, CI, PR, merge, STABLE ou adoption dans cette consolidation.
+[blank-context]
+@@ -1314,7 +1314,7 @@
+[blank-context]
+ Les changements structurants de présentation sont instruits à partir des maquettes Figma existantes avant implémentation. La page 12 validée pour le lot 2 est référencée au §5.15. Les révisions candidates du lot 3 sont référencées au §6.8, en attente de revue Morris ; preuves BROWSER et audit des interactions distincts.
+[blank-context]
+-La référence 12.17 acceptée en DEV sert de base commune pour les autres états ; appliquer la [méthodologie Figma–Cursor v1.2](../ux-ui/methodologie-contrat-figma-cursor.md), validée en contenu par Morris. Les gates F2, de comportement et de RECETTE restent distincts de la revue visuelle DEV. Le cycle C est publié et la revue est favorable sur le périmètre observé ; les neuf états ont été ouverts selon le rapport de qualification isolée du candidat local non commité. F2 global NOT PROVEN ; voir §5.20.
++La référence 12.17 acceptée en DEV sert de base commune pour les autres états ; appliquer la [méthodologie Figma–Cursor v1.2](../../ux-ui/methodologie-contrat-figma-cursor.md), validée en contenu par Morris. Les gates F2, de comportement et de RECETTE restent distincts de la revue visuelle DEV. Le cycle C est publié et la revue est favorable sur le périmètre observé ; les neuf états ont été ouverts selon le rapport de qualification isolée du candidat local non commité. F2 global NOT PROVEN ; voir §5.20.
+[blank-context]
+ Les captures runtime sont nécessaires à une qualification UX forte.
+[blank-context]
+```
+
+### construction/chantiers-actifs/suivi-macro-lot-correctif-continuite-fiabilite-ml5.md
+
+```diff
+--- construction/suivi-macro-lot-correctif-continuite-fiabilite-ml5.md
++++ construction/chantiers-actifs/suivi-macro-lot-correctif-continuite-fiabilite-ml5.md
+@@ -18,9 +18,9 @@
+ Permettre au Pilote de conduire naturellement un projet avec Nora : compréhension sémantique, effets gouvernés, continuité cognitive exploitable, Journal vivant hiérarchisé, trajectoire évolutive, projections fiables, dictée/compositeur partagé, UX lisible, allocation adaptative et consommation observable. Préserver la qualité intellectuelle déjà appréciée. Un seul macro-lot, un candidat DEV intégré et un gate de sortie ; cinq mandats ciblés avec revues intermédiaires, pas cinq livraisons.
+[blank-context]
+ Sources (refs immuables pour les revues historiques) :
+-- [SEF v0.2](../governance/SEF.md), [Roadmap](../governance/roadmap.md), [ENV-01](../governance/environnements-recette-et-promotions.md), [versioning](../governance/product-versioning.md), [SEM](../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md), [ADR R4 / DATA-01](../governance/decisions/2026-11-04-r4-architecture-exit.md).
+-- [PV MaintiPlan](recette-utilisateur-ml5-maintiplan-20261127.md), [bilan intégré](convergence-openai-studio/bilan-integre-20261127.md), [contrat d'acceptation](contrat-acceptation-cognition-et-realisation-gouvernee.md).
+-- [Contrat de continuité](../conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md), blob `1a5f822f650442ba8325287dcfc65c81e9113e6e` ; contrats propriétaires D3/D4/D5/D6/D8/D9 ; [conducteur D3](../architecture-technique/conducteur-cognitif-et-production-nora.md), allocation et observabilité.
++- [SEF v0.2](../../governance/SEF.md), [Roadmap](../../governance/roadmap.md), [ENV-01](../../governance/environnements-recette-et-promotions.md), [versioning](../../governance/product-versioning.md), [SEM](../../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md), [ADR R4 / DATA-01](../../governance/decisions/2026-11-04-r4-architecture-exit.md).
++- [PV MaintiPlan](../../validation-qualite/recettes/recette-utilisateur-ml5-maintiplan-20261127.md), [bilan intégré](../as-built/convergence-openai-studio/bilan-integre-20261127.md), [contrat d'acceptation](../../validation-qualite/contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md).
++- [Contrat de continuité](../../conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md), blob `1a5f822f650442ba8325287dcfc65c81e9113e6e` ; contrats propriétaires D3/D4/D5/D6/D8/D9 ; [conducteur D3](../../architecture-technique/conducteur-cognitif-et-production-nora.md), allocation et observabilité.
+ - Figma [page 05 / panneau nominal](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1405-610), [initial](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1405-696), [page 13](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1332-2305), page 12 si applicable. F1/F2 conservés.
+ - [Diagnostic](https://github.com/mcleland147/sfia-workspace/blob/f6999c97abc6a1fd01c18e2ff441d66189ff9a33/sfia-review-handoff/latest-chatgpt-review.md), [construction initiale + MP09](https://github.com/mcleland147/sfia-workspace/blob/9897b91dc76cb1748a80d5597f2e98131dc0f456/sfia-review-handoff/latest-chatgpt-review.md), [reprise + P4](https://github.com/mcleland147/sfia-workspace/blob/14177ee1c672b9d4680487777bc296f706ab788f/sfia-review-handoff/latest-chatgpt-review.md) (blob `0235ea6ddea7cc6bbecaf246e4f36c141463495e`, 10804 lignes ; §§5–12, 14–17, diffs et tests).
+ - SFIA v2.6 template et routing v1.4 sur main indiqué ; pas de template parallèle. Contrats initiaux et revues ChatGPT/Morris du 27/11 : 26 sous-ensembles, 17 MP, 18 oracles continuité, 25 parcours transverses.
+```
+
+### construction/chantiers-actifs/suivi-realisation-gouvernee-et-resultats-ml5.md
+
+```diff
+--- construction/suivi-realisation-gouvernee-et-resultats-ml5.md
++++ construction/chantiers-actifs/suivi-realisation-gouvernee-et-resultats-ml5.md
+@@ -683,7 +683,7 @@
+ - 16 diagnostics TypeScript rapportés ; vérifier leur identité et portée, pas seulement leur nombre. CI NOT RUN — BY MANDATE, aucun verdict CI ou PR readiness.
+ - Lot 1, Lot 2, Livraison 1 et ML1–ML4 : réserves historiques conservées dans leurs sources propriétaires.
+[blank-context]
+-**Arbitrage et suite :** fin des cycles autonomes de finition UX. Intégrer R04 au prochain cycle approprié selon Morris ; intégrer également R01 dans la phase de qualification/correction proposée, avant validation de l'invariant. Aucun nouveau GO technique ni réception globale déduits. La préparation documentaire de la qualification produit [ML1–ML5](dossier-preparation-qualification-integree.md) précède la définition conjointe de la stratégie, incluant la sortie R5 et la préparation R6, la fiabilisation documentaire, RECETTE et l'intégration. Le C5 d'origine demeure non engagé, à réarbitrer ; aucun lancement automatique. Conserver la double publication source DEV et Review Handoff pour les deliveries explicitement autorisés.
++**Arbitrage et suite :** fin des cycles autonomes de finition UX. Intégrer R04 au prochain cycle approprié selon Morris ; intégrer également R01 dans la phase de qualification/correction proposée, avant validation de l'invariant. Aucun nouveau GO technique ni réception globale déduits. La préparation documentaire de la qualification produit [ML1–ML5](../../validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md) précède la définition conjointe de la stratégie, incluant la sortie R5 et la préparation R6, la fiabilisation documentaire, RECETTE et l'intégration. Le C5 d'origine demeure non engagé, à réarbitrer ; aucun lancement automatique. Conserver la double publication source DEV et Review Handoff pour les deliveries explicitement autorisés.
+[blank-context]
+ ## 9. Lot 3 — Volet Retour Nora et continuité projet (ancien lot 4 intégré — contrat de conception, état courant §8.5)
+[blank-context]
+@@ -738,7 +738,7 @@
+ ### Sources prioritaires
+[blank-context]
+ - [SEF v0.2](https://github.com/mcleland147/sfia-workspace/blob/997897fd7cf914771e7d08e8030dc7123fab7d25/projects/sfia-studio-next/governance/SEF.md), [Roadmap main](https://github.com/mcleland147/sfia-workspace/blob/997897fd7cf914771e7d08e8030dc7123fab7d25/projects/sfia-studio-next/governance/roadmap.md), [Roadmap candidate au checkpoint](https://github.com/mcleland147/sfia-workspace/blob/04c3f57915ff4feda9bbb6fad58ba0d9b1b7c765/projects/sfia-studio-next/governance/roadmap.md).
+-- [Conception v0.5 immuable](https://github.com/mcleland147/sfia-workspace/blob/04c3f57915ff4feda9bbb6fad58ba0d9b1b7c765/projects/sfia-studio-next/construction/convergence-realisation-gouvernee-et-resultats.md), [contrat d'acceptation](contrat-acceptation-cognition-et-realisation-gouvernee.md), [registre ML5](ml5-registre-couverture-et-revue-de-developpement.md), [as-built historique](ml5-as-built-cursor-realization.md), [Pilotage 360](recette-utilisateur-ml5-pilotage-360-20261124.md), [AtelierFlux](recette-metier-ml5-integree-atelierflux-20261128.md).
++- [Conception v0.5 immuable](https://github.com/mcleland147/sfia-workspace/blob/04c3f57915ff4feda9bbb6fad58ba0d9b1b7c765/projects/sfia-studio-next/construction/convergence-realisation-gouvernee-et-resultats.md), [contrat d'acceptation](../../validation-qualite/contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md), [registre ML5](../../validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md), [as-built historique](../as-built/ml5-as-built-cursor-realization.md), [Pilotage 360](../../validation-qualite/recettes/recette-utilisateur-ml5-pilotage-360-20261124.md), [AtelierFlux](../../validation-qualite/recettes/recette-metier-ml5-integree-atelierflux-20261128.md).
+ - Sous projects/sfia-studio-next/ : governance/environnements-recette-et-promotions.md, governance/product-versioning.md, governance/product-naming-conventions.md ; décisions 2026-11-04-r4-architecture-exit, 2026-11-07-convergence-ux-parcours-fondations-fidelite, 2026-11-12-qualification-semantique-nora-mobilisation-capacites ; conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md ; architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md ; architecture-technique/conducteur-cognitif-et-production-nora.md ; ux-ui/methodologie-contrat-figma-cursor.md et protocole-fidelite-figma-runtime.md.
+ - [Guide de routage v1.4](https://github.com/mcleland147/sfia-workspace/blob/997897fd7cf914771e7d08e8030dc7123fab7d25/method/sfia-fast-track/core/sfia-cycle-routing-guide.md), [template SFIA v2.6](https://github.com/mcleland147/sfia-workspace/blob/997897fd7cf914771e7d08e8030dc7123fab7d25/prompts/templates/sfia-cycle-execution-template.md).
+[blank-context]
+```
+
+### construction/chantiers-actifs/suivi-trajectoire-corrective-post-recette-equipeo.md
+
+```diff
+--- construction/suivi-trajectoire-corrective-post-recette-equipeo.md
++++ construction/chantiers-actifs/suivi-trajectoire-corrective-post-recette-equipeo.md
+@@ -18,11 +18,11 @@
+[blank-context]
+ Fiabiliser la Livraison 1 après les constats de la campagne Equipéo, en préservant les capacités déjà démontrées. Sept lots cohérents, séquencés avec revue à chaque sortie ; un résultat utilisateur et un intégrateur par lot. Les lots ne sont ni sept releases, ni des portes d'adoption indépendantes. Les corrections restent dans ML5 ; ne pas créer un macro-jalon concurrent.
+[blank-context]
+-- [SEF v0.2](../governance/SEF.md), [Roadmap](../governance/roadmap.md), [ENV-01](../governance/environnements-recette-et-promotions.md), [versioning](../governance/product-versioning.md), [nommage](../governance/product-naming-conventions.md), [R4/DATA-01](../governance/decisions/2026-11-04-r4-architecture-exit.md), [SEM](../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md), [P2/F1/F2](../governance/decisions/2026-11-07-convergence-ux-parcours-fondations-fidelite.md).
++- [SEF v0.2](../../governance/SEF.md), [Roadmap](../../governance/roadmap.md), [ENV-01](../../governance/environnements-recette-et-promotions.md), [versioning](../../governance/product-versioning.md), [nommage](../../governance/product-naming-conventions.md), [R4/DATA-01](../../governance/decisions/2026-11-04-r4-architecture-exit.md), [SEM](../../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md), [P2/F1/F2](../../governance/decisions/2026-11-07-convergence-ux-parcours-fondations-fidelite.md).
+ - [PV Equipéo v0.2 §9](https://github.com/mcleland147/sfia-workspace/blob/ed38685aa6ee3dd46961a88698d833a88f7a50a0/projects/sfia-studio-next/construction/recette-metier-ml5-e2e-post-correctif-20261127.md), blob `88474002768d1705258e5db3ad0510c21deb6fe4` : observations et arbitrages, registre des 17 MP et DOC-A..F. Il reste la référence de recette, non dupliquée ici.
+ - [Suivi historique E1–E5 v0.19](https://github.com/mcleland147/sfia-workspace/blob/ed38685aa6ee3dd46961a88698d833a88f7a50a0/projects/sfia-studio-next/construction/suivi-macro-lot-correctif-continuite-fiabilite-ml5.md), blob `64196bd322690283cc9fd5953b0955bd97e0ba49` : séquence antérieure conservée, ce nouveau suivi porte exclusivement l'après-Equipéo.
+ - [Premier diagnostic](https://github.com/mcleland147/sfia-workspace/blob/1a21618c26d89f05dd82e8fa1f8e82f01ce22251/sfia-review-handoff/latest-chatgpt-review.md) : revue ChatGPT NOT READY ; [diagnostic approfondi](https://github.com/mcleland147/sfia-workspace/blob/515561e7e5bf395907bf4ec0f4c9990a36dc4aa7/sfia-review-handoff/latest-chatgpt-review.md), blob `7dddb39b87405de30d997f2e8a6d4900ae56b1d2` : READY WITH RESERVES, revue ChatGPT favorable à la préparation des corrections, pas READY FOR IMPLEMENTATION global.
+-- [Continuité](../conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md), [D4](../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md), [conducteur D3](../architecture-technique/conducteur-cognitif-et-production-nora.md), [allocation/FinOps](../architecture-technique/allocation-cognitive-recherche-web-et-finops.md), [CA](contrat-acceptation-cognition-et-realisation-gouvernee.md), [Travail avec Nora](convergence-ux-ui-globale/contrat-technique-travail-avec-nora.md).
++- [Continuité](../../conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md), [D4](../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md), [conducteur D3](../../architecture-technique/conducteur-cognitif-et-production-nora.md), [allocation/FinOps](../../architecture-technique/allocation-cognitive-recherche-web-et-finops.md), [CA](../../validation-qualite/contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md), [Travail avec Nora](../../architecture-technique/parcours-projet/contrat-technique-travail-avec-nora.md).
+ - SFIA v2.6 : guide de routage et template d'exécution sur main, routage Next uniquement. Les docs candidats non mergés ne sont pas une baseline intégrée.
+[blank-context]
+ ## 2. Tableau de bord des sept lots
+```
+
+### construction/convergence-fonctionnelle/cadrage-correctif-continuite-pilote-nora-documents.md
+
+```diff
+--- construction/convergence-fonctionnelle/cadrage-correctif-continuite-pilote-nora-documents.md
++++ construction/convergence-fonctionnelle/cadrage-correctif-continuite-pilote-nora-documents.md
+@@ -1092,7 +1092,7 @@
+ **Intégration ultérieure :** [PR #676](https://github.com/mcleland147/sfia-workspace/pull/676) MERGED le 15/11/2026, candidat `11f7077e`, `main@05e71a7166562211b1c8c168a40dcd35e4f8c8a3`. Le tree `projects/sfia-studio-next/web` est identique au candidat ; CI post-merge [43736293441](https://github.com/mcleland147/sfia-workspace/actions/runs/43736293441) PASS.
+[blank-context]
+ **As-built intégré :**
+-- [Continuité cognitive, historique long et D4](as-built-continuite-nora-documents.md) — provenance scellée, récupération longue et tests déterministes ;
++- [Continuité cognitive, historique long et D4](../as-built/convergence-fonctionnelle/as-built-continuite-nora-documents.md) — provenance scellée, récupération longue et tests déterministes ;
+ - [Qualification sémantique et mobilisation gouvernée](as-built-qualification-semantique-mobilisation-gouvernee-20261112.md) ;
+ - tests et services présents dans `projects/sfia-studio-next/web`.
+[blank-context]
+```
+
+### construction/convergence-ux-ui-globale/registre-central-revues.md
+
+```diff
+--- construction/convergence-ux-ui-globale/registre-central-revues.md
++++ construction/convergence-ux-ui-globale/registre-central-revues.md
+@@ -31,7 +31,7 @@
+ | **02** | **Portefeuille / cockpit** | Vue personnelle, liste/cartes projets, préparations ouvertes, accès rapides, états vide/chargement/erreur | **Accepté par Morris — avec réserves de preuve et techniques** | **16/11/2026** | **UX-004** : maquettes Figma validées ; captures RECETTE desktop, rail fixe et défilement examinés ; « Nouveau projet » → sas et fil d'Ariane Intégrations vérifiés par Morris sur le candidat final `b05dacf…` ; voir §3.2 |
+ | **03** | **Sas / préparation projet** | Ouverture/reprise, dialogue Nora, projection vivante, maturation, nomination, création explicite, passage au projet, continuité | **Vérifié avec réserves — parcours T1→T7 réussi ; acceptation formelle du lot non déclarée** | **16/11/2026** | **UX-005** : code `bd8e1672`, RECETTE `bURdIMEzv8pRSJCzgsiDf`, scénarios Morris conversationnels + création + rafraîchissement PASS ; **UX-005-R01** périmètre résumé appauvri après renommage ; voir §3.3 |
+ | **04** | **Espace projet — structure commune** | Rail projet, en-tête, navigation entre surfaces, contexte et droits visibles, états d'activation et retours | **Accepté par Morris — visuel avec réserves** | **17/11/2026** | **UX-006** : comparaison qualitative de la capture utilisateur RECETTE `984d77a3` avec Figma `652:8`, correctifs layout/CP01/CP02 ; quatre cadres Figma de référence ; contrôles privés OAuth et variantes non tous rejoués ; voir §3.4 |
+-| **05** | **Travail avec Nora** | Fil, compositeur, réponses/actions, activité/reprise, scroll et visionneuse | **Composition visuelle UAT acceptée avec réserves ; autres contrats UX en qualification** | **18/11/2026** | **UAT-01…08** sur candidat RECETTE rapporté `5c94c867` / build `IEINNuPl0bHWJOWkh0ZhG` : formes spontanées, séquence, matrice, graphes, arbre, parallélisme et synthèse examinés par Morris ; derniers correctifs UX-05 et UX-01 **acceptés**. [Dossier de réception bornée](grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md). **Ne vaut pas acceptation des 88 oracles de tous les sujets UX-002/007…010 ni clôture Ensemble 05/ML4D/Gate C**. |
++| **05** | **Travail avec Nora** | Fil, compositeur, réponses/actions, activité/reprise, scroll et visionneuse | **Composition visuelle UAT acceptée avec réserves ; autres contrats UX en qualification** | **18/11/2026** | **UAT-01…08** sur candidat RECETTE rapporté `5c94c867` / build `IEINNuPl0bHWJOWkh0ZhG` : formes spontanées, séquence, matrice, graphes, arbre, parallélisme et synthèse examinés par Morris ; derniers correctifs UX-05 et UX-01 **acceptés**. [Dossier de réception bornée](../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md). **Ne vaut pas acceptation des 88 oracles de tous les sujets UX-002/007…010 ni clôture Ensemble 05/ML4D/Gate C**. |
+ | **06** | **Documents et journal** | Bibliothèque, inspection, versions/révisions, sujets et décisions, points ouverts et états documentaires | **Accepté avec réserves ; intégré sur main** | **20/11/2026** | Ensemble 06 / **PR #683 MERGED**, CI post-merge PASS selon Roadmap ; réserves conservées, Gate C OPEN |
+ | **07** | **Pilotage du projet** | Trajectoire, cycles, CKI, décisions, informations et états disponibles selon les capacités réellement construites | **Accepté Morris / MERGED / CI post-merge vérifiée** | **21/11/2026** | Ensemble 07 : [PR #687](https://github.com/mcleland147/sfia-workspace/pull/687) + [#686](https://github.com/mcleland147/sfia-workspace/pull/686) MERGED sur `main@fd04888b…` ; [run post-merge #44912257289](https://github.com/mcleland147/sfia-workspace/actions/runs/44912257289) SUCCESS ; RECETTE UAT `5ad8fa57` / `BtZP6qDx5oAw8jwPQSEhc` ; F2 Acquis/À clarifier 639/645/gap24 PASS ; [PV E07](../../validation-qualite/ensemble-07-recette-utilisateur-20261121.md). **Gate C OPEN** |
+ | **08** | **Git, publication et intégrations** | Surfaces Git, inspection/préparation, autorisation/états, paramètres intégrations, erreurs et refus, sans effet réel non autorisé | **À ouvrir — conception locale permise** | — | Prochaine revue : cadrage fonctionnel, parcours Pilote–Nora, wireframes ChatGPT et Figma ; **aucune implémentation Cursor/Git E08 autorisée par la sortie E07** |
+@@ -46,11 +46,11 @@
+ | ID | Ensemble / écran | Observation et source | Cible / référence | Décision Morris | Travaux / rattachement | État et preuve |
+ |---|---|---|---|---|---|---|
+ | `UX-001` | 06 — Documents / inspection | Réserve UAT `S03-02-R01` (15/11) : confort de lecture insuffisant dans l'inspecteur de document pour les contenus longs. **À reproduire sur la recette courante.** | Référence Figma précise et largeur utilisable à confronter en revue | **Non décidée** | À définir après revue ; candidat ergonomie / disposition de l'inspecteur | **Signalement hérité — non requalifié ML4D** ; capture et viewport à associer |
+-| `UX-002` | 05 — Travail avec Nora / position de lecture | **REPRODUIT EN RECETTE le 17/11** : après Journal → Travail, le fil revient au premier message ; un rafraîchissement depuis une lecture intermédiaire produit le même défaut. Deux captures utilisateur du retour Journal ; rafraîchissement confirmé par Morris. | [Conception UX-002 v0.1](conception-ux-travail-avec-nora.md) : **dernier message par défaut** à l'ouverture, navigation, refresh, reconnexion et envoi ; suivre Nora si déjà en bas ; si relecture volontaire, maintenir la position et signaler la réponse avec flèche vers le bas. | **VALIDATED SPEC — Morris, 17/11/2026** ; arbitrage UX du défilement confirmé, sans GO technique ni adoption | Instruction de réalisation future à regrouper avec les besoins réels Ensemble 05 ; qualification code/scroll, tests retour/refresh, longs fils, réponse pendant relecture et accessibilité ; **pas de cycle Cursor engagé** | **Défaut observé / conception décidée / correction OPEN**. Candidat RECETTE `984d77a3` selon handoff ; aucune preuve corrective, aucun PASS post-correction |
+-| `UX-007` | 05 — Travail avec Nora / réponses structurées et interactions | **RECETTE CampusFlow du 17/11 :** titres, paragraphes et tableaux visibles ; composition enrichie interactive non démontrée dans la capture. R1 §2.32, R2 D3/D4/D8/D9 et R3 §§23–25 applicables. | [Contrat intégré v0.7 — §§6–9](conception-ux-travail-avec-nora.md) : liberté A–F, grammaire enrichie sobre, **une réponse composite**, **choix conversationnels transmis immédiatement puis tous expirés dès le prochain message Pilote**, brouillon intact, six règles de progression et six règles sources/preuves, consultation historique indépendante. | **VALIDATED SPEC — MORRIS 17/11/2026 ; SUJET 02 CLOS EN CONCEPTION UX.** Choix visuels détaillés, protocole/persistance, résolution d'actions et architecture **NON DÉCIDÉS** | Ensemble 05 : qualifier rendu/contrat sémantique, scroll UX-002, états progressifs/UNKNOWN, provenance et droits, affichage mobile/accessibilité, non-régression ; **Sujets 03 à 05 arbitrés ; synthèse transverse Ensemble 05 à conduire**. Aucun GO Cursor ni implémentation lancée. | **25 oracles UX-NORA-01..25 candidats, aucun test exécuté sur correctif** ; code/RECETTE, BROWSER/LIVE et gates NON PROUVÉS |
+-| `UX-008` | 05 — Travail avec Nora / Sujet 03 compositeur | **Figma Travail 652:8 / 94:214 et code main@997d4c4e** : compositeur sous le fil, `textarea`, `Envoyer`, mention PJ non fonctionnelle ; le brouillon libre est en `useState` dans le parcours inspecté. **Vidéo utilisateur du 17/11** : hauteur du compositeur ChatGPT augmente/réduit selon la saisie, avec plafond. **RECETTE locale du compositeur cible NON RÉEXAMINÉE**. | [Contrat intégré v0.7 — §10](conception-ux-travail-avec-nora.md) : **barre compacte une ligne**, `+` à gauche, envoi à droite, micro futur avant Envoi ; expansion fluide vers le haut, plafond adaptatif et scroll interne ; `Entrée` desktop = envoi, `Maj+Entrée` = nouvelle ligne, mobile nouvelle ligne + bouton ; brouillon conservé **par projet, navigateur courant, navigation et refresh**. | **VALIDATED SPEC BY MORRIS — 17/11/2026 ; SUJET 03 CLOS EN CONCEPTION UX**. Référence ergonomique vidéo approuvée, clavier desktop/mobile approuvé, option B conservation du brouillon approuvée ; **PJ/dictée reportées au chantier fonctionnel dédié**. | Qualifier implémentation du redimensionnement/accessibilité, isolation/persistance, états pending/UNKNOWN existants, non-effacement d'une saisie postérieure à l'envoi, non-régression UX-002/Sujet 02. **Aucun nouveau moteur, API/DB, GO Cursor ou lancement technique**. | **UX-COMP-01..13 candidats NON EXÉCUTÉS** ; vidéo utilisateur = référence de comportement souhaité, pas preuve Studio ; BROWSER/RECETTE mobile/desktop et stockage NON PROUVÉS. |
+-| `UX-009` | 05 — Travail avec Nora / Sujet 04 activité, erreurs et reprise | **Capture RECETTE CampusFlow du 17/11** : bandeau « Nora prépare une réponse… » statique, sans animation visible ; **vidéo utilisateur ChatGPT du 17/11** : annonce initiale, étapes d'action contextuelles, progression, conclusion et réponse. **Références** R2 D3/D4/D6/D7/D8, R3, Figma Travail et code `main@997d4c4e`. Vidéo et capture consultées en conversation, non déposées comme preuves Git. | [Contrat intégré v0.7 — §11](conception-ux-travail-avec-nora.md) : attente animée sobre, étapes issues d'événements **réellement disponibles**, résultats honnêtes, activité longue sans faux progrès, résumé compact dépliable, erreurs localisées, contrôle de reprise avant retransmission et dialogue cognitif indépendant d'une tentative métier `UNKNOWN` lorsque permis. | **VALIDATED SPEC BY MORRIS — 17/11/2026 ; SUJET 04 CLOS EN CONCEPTION UX**. Principes d'activité progressive, historique et reprise approuvés ; aucun moteur de streaming, schéma d'état, événement technique ou animation pixel décidé. | Qualifier contrat/événements D3, tracés D7/D8, vérités des états, actions vérifiables, architecture, fuite d'informations, persistance et permissions, séparation fil/compositeur, continuité UX-002, mobile/accessibilité et cas ACK perdu. **Aucun GO Cursor ni nouvelle API autorisée**. | **UX-ACT-01..16 candidats NON EXÉCUTÉS** ; comportement cible validé, activité réelle et provenance des étapes **NON PROUVÉES** ; RECETTE/BROWSER/LIVE/REAL à réaliser. |
+-| `UX-010` | 05 — Travail avec Nora / Sujet 05 visionneuse contextuelle | **Capture RECETTE CampusFlow du 17/11 :** rail gauche fixe, conversation/compositeur, panneau « En bref ». Figma Travail `652:8`, inspection `94:370`/`97:359` et code `main@997d4c4e` : chemin Documents dédié constaté, **visionneuse 50/50 intégrée à Travail non démontrée**. | [Contrat intégré v0.7 — §12](conception-ux-travail-avec-nora.md) : le panneau « En bref » est temporairement remplacé ; **rail fixe, moitié conversation + compositeur / moitié visionneuse sur l'espace hors rail**, agrandissement sur la zone utile, réduction/fermeture sans perdre le contexte ; **une seule visionneuse, changement d'objet sans nouveaux panneaux/onglets** ; lecture seule. | **VALIDATED SPEC BY MORRIS — 17/11/2026 ; SUJET 05 CLOS EN CONCEPTION UX**. Morris a confirmé la répartition moitié-moitié et la séparation **visualisation rapide Ensemble 05 / bibliothèque, édition et révision Ensemble 06**. La sélection d'extrait et l'action « Demander à Nora » dans Travail sont **hors de ce contrat**. | Qualifier structure CSS/rail, panneau « En bref », état de navigation, ressources réelles/provenance/droits, ouverture vers Documents, fil/brouillon/scroll UX-002, inspecteur mobile/zoom/focus, preuve Figma↔runtime. **Macro-lot de réalisation cohérent sous GO distinct ; aucun GO Cursor**. | **UX-VIEW-01..15 candidats NON EXÉCUTÉS** ; Figma référence, capture utilisateur et code main ne démontrent pas la disposition cible. **Ensemble 05 encore EN REVUE, synthèse transverse ouverte**. |
++| `UX-002` | 05 — Travail avec Nora / position de lecture | **REPRODUIT EN RECETTE le 17/11** : après Journal → Travail, le fil revient au premier message ; un rafraîchissement depuis une lecture intermédiaire produit le même défaut. Deux captures utilisateur du retour Journal ; rafraîchissement confirmé par Morris. | [Conception UX-002 v0.1](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md) : **dernier message par défaut** à l'ouverture, navigation, refresh, reconnexion et envoi ; suivre Nora si déjà en bas ; si relecture volontaire, maintenir la position et signaler la réponse avec flèche vers le bas. | **VALIDATED SPEC — Morris, 17/11/2026** ; arbitrage UX du défilement confirmé, sans GO technique ni adoption | Instruction de réalisation future à regrouper avec les besoins réels Ensemble 05 ; qualification code/scroll, tests retour/refresh, longs fils, réponse pendant relecture et accessibilité ; **pas de cycle Cursor engagé** | **Défaut observé / conception décidée / correction OPEN**. Candidat RECETTE `984d77a3` selon handoff ; aucune preuve corrective, aucun PASS post-correction |
++| `UX-007` | 05 — Travail avec Nora / réponses structurées et interactions | **RECETTE CampusFlow du 17/11 :** titres, paragraphes et tableaux visibles ; composition enrichie interactive non démontrée dans la capture. R1 §2.32, R2 D3/D4/D8/D9 et R3 §§23–25 applicables. | [Contrat intégré v0.7 — §§6–9](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md) : liberté A–F, grammaire enrichie sobre, **une réponse composite**, **choix conversationnels transmis immédiatement puis tous expirés dès le prochain message Pilote**, brouillon intact, six règles de progression et six règles sources/preuves, consultation historique indépendante. | **VALIDATED SPEC — MORRIS 17/11/2026 ; SUJET 02 CLOS EN CONCEPTION UX.** Choix visuels détaillés, protocole/persistance, résolution d'actions et architecture **NON DÉCIDÉS** | Ensemble 05 : qualifier rendu/contrat sémantique, scroll UX-002, états progressifs/UNKNOWN, provenance et droits, affichage mobile/accessibilité, non-régression ; **Sujets 03 à 05 arbitrés ; synthèse transverse Ensemble 05 à conduire**. Aucun GO Cursor ni implémentation lancée. | **25 oracles UX-NORA-01..25 candidats, aucun test exécuté sur correctif** ; code/RECETTE, BROWSER/LIVE et gates NON PROUVÉS |
++| `UX-008` | 05 — Travail avec Nora / Sujet 03 compositeur | **Figma Travail 652:8 / 94:214 et code main@997d4c4e** : compositeur sous le fil, `textarea`, `Envoyer`, mention PJ non fonctionnelle ; le brouillon libre est en `useState` dans le parcours inspecté. **Vidéo utilisateur du 17/11** : hauteur du compositeur ChatGPT augmente/réduit selon la saisie, avec plafond. **RECETTE locale du compositeur cible NON RÉEXAMINÉE**. | [Contrat intégré v0.7 — §10](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md) : **barre compacte une ligne**, `+` à gauche, envoi à droite, micro futur avant Envoi ; expansion fluide vers le haut, plafond adaptatif et scroll interne ; `Entrée` desktop = envoi, `Maj+Entrée` = nouvelle ligne, mobile nouvelle ligne + bouton ; brouillon conservé **par projet, navigateur courant, navigation et refresh**. | **VALIDATED SPEC BY MORRIS — 17/11/2026 ; SUJET 03 CLOS EN CONCEPTION UX**. Référence ergonomique vidéo approuvée, clavier desktop/mobile approuvé, option B conservation du brouillon approuvée ; **PJ/dictée reportées au chantier fonctionnel dédié**. | Qualifier implémentation du redimensionnement/accessibilité, isolation/persistance, états pending/UNKNOWN existants, non-effacement d'une saisie postérieure à l'envoi, non-régression UX-002/Sujet 02. **Aucun nouveau moteur, API/DB, GO Cursor ou lancement technique**. | **UX-COMP-01..13 candidats NON EXÉCUTÉS** ; vidéo utilisateur = référence de comportement souhaité, pas preuve Studio ; BROWSER/RECETTE mobile/desktop et stockage NON PROUVÉS. |
++| `UX-009` | 05 — Travail avec Nora / Sujet 04 activité, erreurs et reprise | **Capture RECETTE CampusFlow du 17/11** : bandeau « Nora prépare une réponse… » statique, sans animation visible ; **vidéo utilisateur ChatGPT du 17/11** : annonce initiale, étapes d'action contextuelles, progression, conclusion et réponse. **Références** R2 D3/D4/D6/D7/D8, R3, Figma Travail et code `main@997d4c4e`. Vidéo et capture consultées en conversation, non déposées comme preuves Git. | [Contrat intégré v0.7 — §11](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md) : attente animée sobre, étapes issues d'événements **réellement disponibles**, résultats honnêtes, activité longue sans faux progrès, résumé compact dépliable, erreurs localisées, contrôle de reprise avant retransmission et dialogue cognitif indépendant d'une tentative métier `UNKNOWN` lorsque permis. | **VALIDATED SPEC BY MORRIS — 17/11/2026 ; SUJET 04 CLOS EN CONCEPTION UX**. Principes d'activité progressive, historique et reprise approuvés ; aucun moteur de streaming, schéma d'état, événement technique ou animation pixel décidé. | Qualifier contrat/événements D3, tracés D7/D8, vérités des états, actions vérifiables, architecture, fuite d'informations, persistance et permissions, séparation fil/compositeur, continuité UX-002, mobile/accessibilité et cas ACK perdu. **Aucun GO Cursor ni nouvelle API autorisée**. | **UX-ACT-01..16 candidats NON EXÉCUTÉS** ; comportement cible validé, activité réelle et provenance des étapes **NON PROUVÉES** ; RECETTE/BROWSER/LIVE/REAL à réaliser. |
++| `UX-010` | 05 — Travail avec Nora / Sujet 05 visionneuse contextuelle | **Capture RECETTE CampusFlow du 17/11 :** rail gauche fixe, conversation/compositeur, panneau « En bref ». Figma Travail `652:8`, inspection `94:370`/`97:359` et code `main@997d4c4e` : chemin Documents dédié constaté, **visionneuse 50/50 intégrée à Travail non démontrée**. | [Contrat intégré v0.7 — §12](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md) : le panneau « En bref » est temporairement remplacé ; **rail fixe, moitié conversation + compositeur / moitié visionneuse sur l'espace hors rail**, agrandissement sur la zone utile, réduction/fermeture sans perdre le contexte ; **une seule visionneuse, changement d'objet sans nouveaux panneaux/onglets** ; lecture seule. | **VALIDATED SPEC BY MORRIS — 17/11/2026 ; SUJET 05 CLOS EN CONCEPTION UX**. Morris a confirmé la répartition moitié-moitié et la séparation **visualisation rapide Ensemble 05 / bibliothèque, édition et révision Ensemble 06**. La sélection d'extrait et l'action « Demander à Nora » dans Travail sont **hors de ce contrat**. | Qualifier structure CSS/rail, panneau « En bref », état de navigation, ressources réelles/provenance/droits, ouverture vers Documents, fil/brouillon/scroll UX-002, inspecteur mobile/zoom/focus, preuve Figma↔runtime. **Macro-lot de réalisation cohérent sous GO distinct ; aucun GO Cursor**. | **UX-VIEW-01..15 candidats NON EXÉCUTÉS** ; Figma référence, capture utilisateur et code main ne démontrent pas la disposition cible. **Ensemble 05 encore EN REVUE, synthèse transverse ouverte**. |
+ | `UX-003` | 01 — Connexion et accès / entrée unifiée | Ancien login avec rail et messages techniques ; besoin de réunir présentation Studio et connexion, sans page vitrine séparée. Incident de RECETTE : LaunchAgent ML4C servait l'ancien écran sur `:3200`, depuis corrigé sans changer le code UX-003. | **Figma validé Morris** : desktop `574:425`, mobile `574:466`, session expirée `574:490` ; une entrée directe Studio/Nora + CTA GitHub. | **Conception validée**, puis **réception UX acceptée** par Morris le 16/11 ; pastille GitHub sombre explicitement acceptée ; desktop non prioritaire pour son usage. | Livraison Cursor locale candidate `a77a3a2bf7b942038d771fdcdd2e7a6410330784`, build `vYeNRRzvLN03N73wmcKkR` ; RECETTE `:3200` rétablie ; **aucun nouveau correctif demandé**. | **Accepté par Morris avec réserves de preuve** : desktop et expiration simulée vus en capture ; mobile accepté par déclaration sans capture ; OAuth callback LIVE et détection réelle d'expiration **NON PROUVÉS**. Voir §3.1. |
+ | `UX-004` | 02 — Portefeuille / cockpit et rail personnel | Portefeuille initialement trop dispersé, rail non fixe, navigation redondante ; correction du lien « Nouveau projet » qui renvoyait sur le bouton du portefeuille et du breadcrumb « Portefeuille » sur Intégrations. | **Cinq frames Figma validées** (desktop nominal/défilé/vide, mobile nominal/défilé), rail personnel fixe 246 px ; démarrage de préparation D2 direct via le rail, sans création de projet implicite. | **Cible visuelle et réception utilisateur acceptées par Morris le 16/11**, après vérification des deux derniers parcours ; mobile explicitement non prioritaire et sans campagne visuelle Morris. | Candidat local final `b05dacf47983ed8d914c92619ede5ffe65ce9264`, tree web `467a46216d45651063c7fdfe328f15abec9fd2fc` ; RECETTE `:3200` build `20blGylSEta7201PgVvlw` ; création D2 `UNCERTAIN` honnête et single-flight document-scoped. | **Accepté par Morris avec réserves**, BROWSER 4 scénarios PASS selon Cursor, captures utilisateur desktop et confirmation directe des deux interactions ; F2/G5 mobile et OAuth LIVE non prouvés, pas d'idempotence multi-onglet/serveur. Voir §3.2. |
+ | `UX-005` | 03 — Sas Nora / préparation, aperçu, création et continuité | Première recette : création et reprise fonctionnelles, mais intention métier écrasée par le renommage, question résolue persistante, état « Première intention » et hauteur limitée, bouton « Ajuster l'aperçu ». Après correctifs : conversation et projection cohérentes, création explicite et fil durable. | Figma Sas `607:3` / `607:62` / `607:131` / `607:203` / `607:277` ; conversation-first, pas de correction manuelle de l'aperçu, décision de créer réservée au Pilote. | **Morris a explicitement décidé la suppression du bouton et du formulaire « Ajuster l'aperçu »** et a autorisé les correctifs puis la bascule RECETTE. Scénario utilisateur achevé ; **proposition d'acceptation avec réserves, pas de décision formelle distincte de clôture globale**. | C1–C4 dans `6798219f`, R1/R2 dans `bd8e1672` ; pas de migration ; build RECETTE `bURdIMEzv8pRSJCzgsiDf` ; reserve `UX-005-R01` ; D4 global hors Sas. | **Parcours RECETTE T1→T7 + rafraîchissement PASS observés**, UNIT 419, PG 484, BROWSER FAKE 5 et S01–S07 PASS rapportés par Cursor ; LIVE observé par Morris sur les échanges du Sas, sans qualification exhaustive de frontière provider ; voir §3.3. |
+@@ -169,7 +169,7 @@
+[blank-context]
+ ### 3.5. Revue UX-002 — Travail avec Nora, continuité de lecture (17/11/2026)
+[blank-context]
+-**Source de conception unique :** [Conception UX — Travail avec Nora, v0.1](conception-ux-travail-avec-nora.md), §3–§5. Ce document est le **support intégré évolutif de l’Ensemble 05**, pas un registre concurrent ; les sujets suivants n'y seront spécifiés qu'après revue et arbitrage.
++**Source de conception unique :** [Conception UX — Travail avec Nora, v0.1](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md), §3–§5. Ce document est le **support intégré évolutif de l’Ensemble 05**, pas un registre concurrent ; les sujets suivants n'y seront spécifiés qu'après revue et arbitrage.
+[blank-context]
+ | Objet | Résultat / frontière |
+ |---|---|
+@@ -184,7 +184,7 @@
+[blank-context]
+ ### 3.6. Revue UX-007 — Nora, réponse structurée adaptative et interactions, réponses progressives et sources/preuves (17/11/2026)
+[blank-context]
+-**Source intégrée :** [Conception UX Travail avec Nora v0.7, §§6–9](conception-ux-travail-avec-nora.md). Les exigences structurantes R1/R2 ne sont pas remplacées et les cinq blocs Figma R3 sont des exemples, non une matrice fixe. **Sujet 02 : CLOS EN CONCEPTION UX PAR MORRIS ; Ensemble 05 : EN REVUE.**
++**Source intégrée :** [Conception UX Travail avec Nora v0.7, §§6–9](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md). Les exigences structurantes R1/R2 ne sont pas remplacées et les cinq blocs Figma R3 sont des exemples, non une matrice fixe. **Sujet 02 : CLOS EN CONCEPTION UX PAR MORRIS ; Ensemble 05 : EN REVUE.**
+[blank-context]
+ | Rubrique | État et décision |
+ |---|---|
+@@ -204,7 +204,7 @@
+[blank-context]
+ ### 3.7. Revue UX-008 — Compositeur Nora : affichage, saisie et brouillon (17/11/2026)
+[blank-context]
+-**Source intégrée :** [Conception UX Travail avec Nora v0.7 §10](conception-ux-travail-avec-nora.md). **Sujet 03 : CLOS EN CONCEPTION UX par Morris** ; conception fonctionnelle des pièces jointes et de la dictée **non incluse**. L'Ensemble 05 demeure **EN REVUE**.
++**Source intégrée :** [Conception UX Travail avec Nora v0.7 §10](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md). **Sujet 03 : CLOS EN CONCEPTION UX par Morris** ; conception fonctionnelle des pièces jointes et de la dictée **non incluse**. L'Ensemble 05 demeure **EN REVUE**.
+[blank-context]
+ | Rubrique | État et arbitrage |
+ |---|---|
+@@ -222,7 +222,7 @@
+[blank-context]
+ ### 3.8. Revue UX-009 — Activité de Nora, erreurs et reprise (17/11/2026)
+[blank-context]
+-**Source intégrée :** [Conception UX Travail avec Nora v0.7 §11](conception-ux-travail-avec-nora.md). **Sujet 04 : CLOS EN CONCEPTION UX par Morris** ; l'Ensemble 05 demeure **EN REVUE** et aucune activité runtime nouvelle n'est prouvée.
++**Source intégrée :** [Conception UX Travail avec Nora v0.7 §11](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md). **Sujet 04 : CLOS EN CONCEPTION UX par Morris** ; l'Ensemble 05 demeure **EN REVUE** et aucune activité runtime nouvelle n'est prouvée.
+[blank-context]
+ | Rubrique | État et arbitrage |
+ |---|---|
+@@ -240,7 +240,7 @@
+[blank-context]
+ ### 3.9. Revue UX-010 — Visionneuse contextuelle et cohérence du fil (17/11/2026)
+[blank-context]
+-**Source intégrée :** [Conception UX Travail avec Nora v0.7 §12](conception-ux-travail-avec-nora.md). **Sujet 05 : CLOS EN CONCEPTION UX par Morris ; Ensemble 05 : EN REVUE**, synthèse transverse et preuves non acquises.
++**Source intégrée :** [Conception UX Travail avec Nora v0.7 §12](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md). **Sujet 05 : CLOS EN CONCEPTION UX par Morris ; Ensemble 05 : EN REVUE**, synthèse transverse et preuves non acquises.
+[blank-context]
+ | Rubrique | État et arbitrage |
+ |---|---|
+@@ -257,7 +257,7 @@
+[blank-context]
+ ### 3.10. Revue transverse de cohérence — Sujets 01 à 05 (17/11/2026)
+[blank-context]
+-**Référence intégrée :** [Conception Travail avec Nora v0.7 §13](conception-ux-travail-avec-nora.md). **Mandat Morris :** réaliser la jointure autonome des cinq décisions déjà validées et corriger à la marge, sans nouveau choix produit. **Verdict : `SPEC CROSS-REVIEW CONSISTENT — DOCUMENTED`**, au niveau **conception uniquement** ; aucune recette ni implémentation prouvée.
++**Référence intégrée :** [Conception Travail avec Nora v0.7 §13](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md). **Mandat Morris :** réaliser la jointure autonome des cinq décisions déjà validées et corriger à la marge, sans nouveau choix produit. **Verdict : `SPEC CROSS-REVIEW CONSISTENT — DOCUMENTED`**, au niveau **conception uniquement** ; aucune recette ni implémentation prouvée.
+[blank-context]
+ | Jointure examinée | Clarification consignée | Réserve de preuve |
+ |---|---|---|
+@@ -278,7 +278,7 @@
+[blank-context]
+ **Source technique :** [Review Pack Full de qualification, cycle read-only](https://github.com/mcleland147/sfia-workspace/blob/1f93c421de3263cfe9f38b2d2ff94aa0862b2900/sfia-review-handoff/latest-chatgpt-review.md), verdict **TECHNICAL QUALIFICATION READY WITH RESERVES**. Cursor rapporte l'analyse sur un **candidat local** `984d77a3` et RECETTE `:3200` / `3LzvYPTQc-Km7St6nF97r` ; ce constat n'est pas une vérification Git distante du HEAD produit ni une preuve de réalisation de l'Ensemble 05. Aucun fichier produit modifié selon le cycle.
+[blank-context]
+-**Arbitrages individuels Morris post-qualification :** décisions exprimées en conversation et **intégrées à [contrat technique v0.2 §1.1](contrat-technique-travail-avec-nora.md)**. Elles valident les orientations, **pas** les types d'API, schémas de données physiques, nouvelles capacités ou preuves runtime.
++**Arbitrages individuels Morris post-qualification :** décisions exprimées en conversation et **intégrées à [contrat technique v0.2 §1.1](../../architecture-technique/parcours-projet/contrat-technique-travail-avec-nora.md)**. Elles valident les orientations, **pas** les types d'API, schémas de données physiques, nouvelles capacités ou preuves runtime.
+[blank-context]
+ | ID | Orientation approuvée | Conditions / frontières |
+ |---|---|---|
+@@ -294,7 +294,7 @@
+[blank-context]
+ ### 3.12. Actualisation Ensemble 05 — composition visuelle RECETTE et validation Morris (18/11/2026)
+[blank-context]
+-**Source de vérité de cette actualisation :** [dossier de réconciliation et de préparation à la réception](grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md), [matrice canonique C-01…C-22 V0.10](grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md) publiée après la campagne, [dernier handoff Full](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md), captures et verdicts Morris partagés en conversation le 18/11. Le candidat produit est local, non disponible comme commit Git distant ; son SHA/build et les preuves de cutover sont **rapportés par Cursor**, pas inspectés directement par ChatGPT sur le Mac.
++**Source de vérité de cette actualisation :** [dossier de réconciliation et de préparation à la réception](../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md), [matrice canonique C-01…C-22 V0.10](../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md) publiée après la campagne, [dernier handoff Full](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md), captures et verdicts Morris partagés en conversation le 18/11. Le candidat produit est local, non disponible comme commit Git distant ; son SHA/build et les preuves de cutover sont **rapportés par Cursor**, pas inspectés directement par ChatGPT sur le Mac.
+[blank-context]
+ **Décision utilisateur :** la **campagne de huit restitutions visuelles** est acceptée par Morris après correction. UAT-01…06 validés avec réserves initiales, UAT-07/08 initialement partiels puis corrections visuelles ; dernier contrôle sur UAT-07 (connexions/single revue) et UX-01 (alignement titre/icône) **explicitement accepté**. Le scroll horizontal du diagramme parallèle est accepté. Cela **ne clôt pas** les autres capacités contractuelles du fil Travail (UX-002, UX-008…010 et 88 oracles candidats) ni le Gate C.
+[blank-context]
+@@ -361,7 +361,7 @@
+ | **Portefeuille / UX-004** | 02 — Portefeuille et rail personnel ; `UX-004` | Portefeuille accessible, lisible, rail fixe et entrée directe vers le sas D2 ; breadcrumb cohérent | D1/D2 sans création de projet implicite ; garde single-flight document seulement ; aucun API/DB modifié ; F2 mobile non réceptionné | Cinq frames Figma, captures et validation utilisateur, 20 UNIT + 20 Playwright BROWSER/FAKE + 4 scénarios smoke RECETTE rapportés ; handoff distant | **RECETTE UX acceptée par Morris avec réserves le 16/11**, candidat local `b05dacf…` servi sur `:3200` ; sans push projet/PR/merge ni clôture ML4D |
+ | **Sas Nora conversationnel / UX-005** | 03 — Préparation de projet, aperçu, création, reprise ; `UX-005`, `UX-005-R01` | Évoluer librement d'une intention vague vers un périmètre nommé et un projet créé par acte explicite, sans formulaire d'ajustement | Propriétés D2/D3 séparées ; qualifications structurées, currentness et provenance ; R1/R2 ; aucun second moteur Nora ni migration ; D4 global hors périmètre | C1–C4 `6798219f` puis R1/R2 `bd8e1672` ; UNIT 419, PG 484, BROWSER FAKE 5 rapportés ; S01–S07 PASS ; recette Morris T1→T7 et refresh OK sur RECETTE `bURdIMEzv8pRSJCzgsiDf` | **Livré en RECETTE, vérifié avec réserves le 16/11** ; correction `UX-005-R01` à rattacher à un lot pertinent ; **pas de décision formelle de clôture ML4D ou Gate C** ; aucun push produit, PR, merge ni STABLE. |
+ | **Espace projet / structure commune — UX-006** | 04 — Rail projet, navigation, introduction, conversation/compositeur, inspecteur et états ; `UX-006` | Espace projet cohérent, fidèle aux frames de référence, lecture/saisie indépendantes, reprise accessible sans clipping et navigation desktop/mobile à leurs breakpoints | Ne pas transformer la structure commune en refonte fonctionnelle Nora ; OAuth privé et variantes non tous reçus par Morris ; aucune API/DB/migration ; `UX-002` reporté à l'ensemble 05 | Candidats locaux `a30e75c7` → `351aea96` (non déployé) → `984d77a3` ; CP01/CP02 et tests E04/F2/long-thread PASS DEV ; cutover RECETTE `3LzvYPTQc-Km7St6nF97r` ; capture et décision Morris du 17/11 ; handoff distant complet | **Accepté visuellement par Morris avec réserves le 17/11/2026** ; RECETTE sur `984d77a3` selon Cursor ; **aucun push projet/PR/merge/STABLE, Gate C OPEN**. |
+-| **Travail avec Nora — composition visuelle en RECETTE, autres sujets non clôturés** | 05 : UX-002, UX-007…010 + UX-CROSS-01…10 ; **sous-corpus UAT-01…08 de composition** | Restitution conversationnelle adaptative intégrée, fidèle et lisible ; autres contrats du fil, du compositeur, de l'activité et de la visionneuse à qualifier distinctement | [Contrat technique v0.2](contrat-technique-travail-avec-nora.md) et M1–M5 validés en orientation ; droits/ACL, UX-002, activité réelle, sessionStorage, visionneuse et compatibilité PG historique non entièrement couverts par les huit UAT | UAT-01…08 examinés, corrections UX-01…07, handoffs SFIA v2.6, candidat RECETTE UAT `5c94c867` désormais ancestral de `main@b7de1fb0` (PR #681, tip `ac08b381`), [handoff final](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md), [dossier](grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md). **88 oracles candidats ≠ huit UAT** | **Sous-campagne visuelle USER ACCEPTED WITH RESERVES — 18/11 ; produit mergé sur `main` (#681) ; docs PR #680 ; Ensemble 05 global NON CLOS ; Gate C OPEN ; NO STABLE/ADOPTED** |
++| **Travail avec Nora — composition visuelle en RECETTE, autres sujets non clôturés** | 05 : UX-002, UX-007…010 + UX-CROSS-01…10 ; **sous-corpus UAT-01…08 de composition** | Restitution conversationnelle adaptative intégrée, fidèle et lisible ; autres contrats du fil, du compositeur, de l'activité et de la visionneuse à qualifier distinctement | [Contrat technique v0.2](../../architecture-technique/parcours-projet/contrat-technique-travail-avec-nora.md) et M1–M5 validés en orientation ; droits/ACL, UX-002, activité réelle, sessionStorage, visionneuse et compatibilité PG historique non entièrement couverts par les huit UAT | UAT-01…08 examinés, corrections UX-01…07, handoffs SFIA v2.6, candidat RECETTE UAT `5c94c867` désormais ancestral de `main@b7de1fb0` (PR #681, tip `ac08b381`), [handoff final](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md), [dossier](../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md). **88 oracles candidats ≠ huit UAT** | **Sous-campagne visuelle USER ACCEPTED WITH RESERVES — 18/11 ; produit mergé sur `main` (#681) ; docs PR #680 ; Ensemble 05 global NON CLOS ; Gate C OPEN ; NO STABLE/ADOPTED** |
+ | **Documents et Journal — Ensemble 06** | 06 — Bibliothèque et Journal V4 | Lecture, sujets/décisions, inspection | Capacités E06 acceptées avec réserves | PR #683 MERGED ; CI PASS ; PV E06 | **MERGED avec réserves conservées** |
+ | **Projet / Trajectoire / CKI — Ensemble 07** | 07 — Pilotage et cycle CADRAGE | Conduite de projet, continuité des étapes, UX Page 10 | Préserver invariants D5/D6 et provenance CKI ; LIVE Nora non prouvée | UAT ACCEPTED ; F2 50/50 PASS ; 92 fichiers PR #687, CI post-merge #44912257289 PASS | **UAT ACCEPTED / MERGED / POST-MERGE CI VERIFIED** ; réserves conservées, voir §3.13 / PV E07 |
+ | *Autres ensembles suivants à constituer après arbitrages* | 08–09 | — | — | — | **Aucun GO supplémentaire implicite** |
+@@ -374,25 +374,25 @@
+[blank-context]
+ **État acquis au 17/11/2026 :** les ensembles **01 Connexion (UX-003)** et **02 Portefeuille (UX-004)** sont acceptés par Morris avec réserves ; **03 Sas Nora (UX-005)** est vérifié avec la réserve mineure `UX-005-R01` ; **04 Espace projet / structure commune (UX-006) est accepté visuellement avec réserves** sur RECETTE `984d77a3` / build `3LzvYPTQc-Km7St6nF97r`. Cette décision s'applique à la **structure commune et à la capture Travail effectivement examinée**, sans réception intégrale de tous les états ni adoption produit.
+[blank-context]
+-**Suite engagée : Ensemble 05 — Travail avec Nora EN REVUE.** UX-002 / `S07-06-R01` reste **REPRODUITE / correction OPEN**. **Sujets 01–05 VALIDATED SPEC BY MORRIS** (UX-002, UX-007..010) ; **revue de jointure DOCUMENTED** (§3.10, [Conception Travail avec Nora v0.7 §13](conception-ux-travail-avec-nora.md)). **Aucune réalisation ni conformité runtime, streaming ou visionneuse 50/50 prouvés** par cette écriture. Suite : [page 05 Figma](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=700-38) réalisée et visuellement approuvée ; [contrat technique intégré v0.2](contrat-technique-travail-avec-nora.md) **CANDIDATE/DOCUMENTED**, [qualification technique FULL](https://github.com/mcleland147/sfia-workspace/blob/1f93c421de3263cfe9f38b2d2ff94aa0862b2900/sfia-review-handoff/latest-chatgpt-review.md) **READY WITH RESERVES**, **M1–M5 VALIDATED BY MORRIS en orientation**. Reste à établir les détails techniques et le mandat Cursor **sous GO Delivery distinct**, sans absorber Ensemble 06.
++**Suite engagée : Ensemble 05 — Travail avec Nora EN REVUE.** UX-002 / `S07-06-R01` reste **REPRODUITE / correction OPEN**. **Sujets 01–05 VALIDATED SPEC BY MORRIS** (UX-002, UX-007..010) ; **revue de jointure DOCUMENTED** (§3.10, [Conception Travail avec Nora v0.7 §13](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md)). **Aucune réalisation ni conformité runtime, streaming ou visionneuse 50/50 prouvés** par cette écriture. Suite : [page 05 Figma](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=700-38) réalisée et visuellement approuvée ; [contrat technique intégré v0.2](../../architecture-technique/parcours-projet/contrat-technique-travail-avec-nora.md) **CANDIDATE/DOCUMENTED**, [qualification technique FULL](https://github.com/mcleland147/sfia-workspace/blob/1f93c421de3263cfe9f38b2d2ff94aa0862b2900/sfia-review-handoff/latest-chatgpt-review.md) **READY WITH RESERVES**, **M1–M5 VALIDATED BY MORRIS en orientation**. Reste à établir les détails techniques et le mandat Cursor **sous GO Delivery distinct**, sans absorber Ensemble 06.
+[blank-context]
+ **La publication documentaire du contrat technique v0.2 enregistre les arbitrages M1–M5 sans adopter de schéma physique ni autoriser le développement ; Gate C reste OPEN.**
+[blank-context]
+-**Actualisation au 18/11/2026 (supplante uniquement le statut opérationnel daté du 17/11, sans réécrire l'historique) :** la chaîne de **composition visuelle Nora** a été construite, déployée en RECETTE sur le candidat `5c94c867` et reçue par Morris sur les **huit scénarios UAT** avec réserves. La preuve et les limites sont au [§3.12](#312-actualisation-ensemble-05--composition-visuelle-recette-et-validation-morris-18112026) et dans le [dossier de réconciliation V0.2](grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md). La matrice C-01…22, les sources 01–05, la conception UX Travail, le contrat technique et le journal delivery ont été synchronisés sur **la branche documentaire candidate**.
++**Actualisation au 18/11/2026 (supplante uniquement le statut opérationnel daté du 17/11, sans réécrire l'historique) :** la chaîne de **composition visuelle Nora** a été construite, déployée en RECETTE sur le candidat `5c94c867` et reçue par Morris sur les **huit scénarios UAT** avec réserves. La preuve et les limites sont au [§3.12](#312-actualisation-ensemble-05--composition-visuelle-recette-et-validation-morris-18112026) et dans le [dossier de réconciliation V0.2](../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md). La matrice C-01…22, les sources 01–05, la conception UX Travail, le contrat technique et le journal delivery ont été synchronisés sur **la branche documentaire candidate**.
+[blank-context]
+ **Addendum intégration Git (même jour, v0.17) :** après remédiation CI (tests/fixtures alignés au produit actuel, Required Gate PASS run `44400455666`), le **produit ML4D a été mergé** via PR [#681](https://github.com/mcleland147/sfia-workspace/pull/681) → `main@b7de1fb0` (tip `ac08b381`). Le SHA UAT `5c94c867` / build `IEINNuPl0bHWJOWkh0ZhG` reste la **référence RECETTE immuable** (non redéployée). **Le reste des contrats de l'Ensemble 05 n'est pas réputé exhaustivement recetté** ; vérification ACL lecture seule et réconciliation documentaire encore ouvertes ; `Gate C OPEN`, `NO RELEASE`, `ADOPTED` non ; ML5 / Ensemble 06 NOT STARTED. Conserver `UX-005-R01` et les réserves UX-006.
+[blank-context]
+-- [Ensemble 06 — fiche de reprise Documents/Journal](ensemble-06-documents-journal-reprise.md) — reprise only, NOT STARTED.
++- [Ensemble 06 — fiche de reprise Documents/Journal](../chantiers-actifs/convergence-ux-ui-globale/ensemble-06-documents-journal-reprise.md) — reprise only, NOT STARTED.
+[blank-context]
+ ## 7. Sources de cadrage (Git au SHA de référence)
+[blank-context]
+ **Ajout Ensemble 07 (21/11/2026) :** [PV final](../../validation-qualite/ensemble-07-recette-utilisateur-20261121.md), [méthode Figma v1.1](../../ux-ui/methodologie-contrat-figma-cursor.md), [page 10 Figma](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1069-100), [Review Pack FULL L3 régularisé](https://github.com/mcleland147/sfia-workspace/blob/52e0fc1c237ac366bb45777d7e0301a9cb2b6e0f/sfia-review-handoff/latest-chatgpt-review.md), [PR #687 MERGED](https://github.com/mcleland147/sfia-workspace/pull/687), [CI post-merge #44912257289 SUCCESS](https://github.com/mcleland147/sfia-workspace/actions/runs/44912257289). Les instantanés antérieurs sont historiques ; leur état ne supplante pas la version v0.19 du registre.
+[blank-context]
+[blank-context]
+-- [Dossier de réconciliation et préparation de réception — 18/11/2026](grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md) — campagne visuelle UAT-01…08 acceptée avec réserves ; preuves et gates, sans réception globale implicite.
 -
--          next_changed="false"
--          event_name="${{ github.event_name }}"
--
--          is_next_path() {
--            case "$1" in
--              projects/sfia-studio-next/*|.github/workflows/sfia-studio-next-ci.yml)
--                return 0
--                ;;
--              *)
--                return 1
--                ;;
--            esac
--          }
--
--          scan_range() {
--            local base_sha="$1"
--            local head_sha="$2"
--            local file=""
--            local found="false"
--
--            git rev-parse --verify "${base_sha}^{commit}" >/dev/null
--            git rev-parse --verify "${head_sha}^{commit}" >/dev/null
--
--            while IFS= read -r -d '' file; do
--              if is_next_path "${file}"; then
--                found="true"
--                break
--              fi
--            done < <(git diff -z --name-only "${base_sha}...${head_sha}")
--
--            printf '%s' "${found}"
--          }
--
--          if [ "${event_name}" = "pull_request" ]; then
--            base_sha="${{ github.event.pull_request.base.sha }}"
--            head_sha="${{ github.event.pull_request.head.sha }}"
--            if [ -z "${base_sha}" ] || [ -z "${head_sha}" ]; then
--              echo "Missing pull_request base/head SHA; fail-closed." >&2
--              exit 1
--            fi
--            next_changed="$(scan_range "${base_sha}" "${head_sha}")"
--          elif [ "${event_name}" = "push" ]; then
--            # Path filters already constrain push; treat as in-scope fail-closed.
--            next_changed="true"
--            before_sha="${{ github.event.before }}"
--            head_sha="${{ github.sha }}"
--            if [ -n "${before_sha}" ] && [ "${before_sha}" != "0000000000000000000000000000000000000000" ]; then
--              if ! git rev-parse --verify "${before_sha}^{commit}" >/dev/null 2>&1; then
--                echo "Cannot resolve github.event.before; fail-closed." >&2
--                exit 1
--              fi
--              corroborate="$(scan_range "${before_sha}" "${head_sha}")"
--              echo "push corroborate next_changed=${corroborate}"
--            fi
--          else
--            echo "Unsupported event_name=${event_name}; fail-closed." >&2
--            exit 1
--          fi
--
--          if [ "${next_changed}" != "true" ] && [ "${next_changed}" != "false" ]; then
--            echo "Invalid next_changed value; fail-closed." >&2
--            exit 1
--          fi
--
--          echo "event_name=${event_name}"
--          echo "next_changed=${next_changed}"
--          echo "next_changed=${next_changed}" >> "${GITHUB_OUTPUT}"
--
--  validate:
--    name: Build and validate SFIA Studio Next
-+        env:
-+          CI_EVENT: ${{ github.event_name }}
-+          CI_BASE: ${{ github.event.pull_request.base.sha }}
-+          CI_BEFORE: ${{ github.event.before }}
-+          CI_TREE_SHA: ${{ github.sha }}
-+          CI_REPOSITORY: ${{ github.workspace }}
-+        run: node projects/sfia-studio-next/web/scripts/ci/classify-scope.mjs
+-- [Conception intégrée Ensemble 05 — Travail avec Nora v0.7](conception-ux-travail-avec-nora.md) — Sujets 01–05 **VALIDATED SPEC** ; revue transverse §13 **DOCUMENTED** ; **9 UX002 + 25 UX-NORA + 13 UX-COMP + 16 UX-ACT + 15 UX-VIEW + 10 UX-CROSS = 88 oracles candidats**, non exécutés sur correctif ; réalisation et preuves ouvertes.
+-- [Contrat technique intégré Ensemble 05 — Travail avec Nora v0.2](contrat-technique-travail-avec-nora.md) — **CANDIDATE / DOCUMENTED** sur branche documentaire ; **M1–M5 validés Morris en orientation**, CT-01..08, D3–D9, blast radius, limites V1 M2, compatibilité et preuves ; **aucun schéma ou transport physique adopté ni GO Delivery**.
++- [Dossier de réconciliation et préparation de réception — 18/11/2026](../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md) — campagne visuelle UAT-01…08 acceptée avec réserves ; preuves et gates, sans réception globale implicite.
 +
-+  technical:
-+    name: Technical integrity
-     needs: detect
--    if: >
--      needs.detect.result == 'success' &&
--      (
--        (github.event_name == 'pull_request' && needs.detect.outputs.next_changed == 'true') ||
--        github.event_name == 'push'
--      )
--    # Pin 24.04: ubuntu-latest→26 (resolute) currently breaks Playwright --with-deps apt DNS.
--    runs-on: ubuntu-24.04
--    timeout-minutes: 45
-+    if: needs.detect.outputs.scope == 'product'
-+    runs-on: ubuntu-latest
-+    timeout-minutes: 20
-     defaults:
-       run:
--        shell: bash
-         working-directory: projects/sfia-studio-next/web
-+    steps:
-+      - uses: actions/checkout@v4
-+      - uses: actions/setup-node@v4
-+        with:
-+          node-version: 24
-+          cache: npm
-+          cache-dependency-path: projects/sfia-studio-next/web/package-lock.json
-+      - run: npm ci
-+      - name: TypeScript of the product and the active controls
-+        run: npx tsc -p tsconfig.continuous-integration.json --pretty false --incremental false
-+      - name: Lint the product
-+        run: npx next lint
-+      - name: Lint the continuous-integration controls
-+        run: npx eslint tests/continuous-integration scripts/ci src/lib/ci-database-gate.ts src/db/client.ts --max-warnings 0
-+      - name: Refuse tracked secrets and conflict markers
-+        run: node scripts/ci/secret-scan.mjs
++- [Conception intégrée Ensemble 05 — Travail avec Nora v0.7](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md) — Sujets 01–05 **VALIDATED SPEC** ; revue transverse §13 **DOCUMENTED** ; **9 UX002 + 25 UX-NORA + 13 UX-COMP + 16 UX-ACT + 15 UX-VIEW + 10 UX-CROSS = 88 oracles candidats**, non exécutés sur correctif ; réalisation et preuves ouvertes.
++- [Contrat technique intégré Ensemble 05 — Travail avec Nora v0.2](../../architecture-technique/parcours-projet/contrat-technique-travail-avec-nora.md) — **CANDIDATE / DOCUMENTED** sur branche documentaire ; **M1–M5 validés Morris en orientation**, CT-01..08, D3–D9, blast radius, limites V1 M2, compatibilité et preuves ; **aucun schéma ou transport physique adopté ni GO Delivery**.
+ - [Qualification technique Ensemble 05 — Review Pack Full](https://github.com/mcleland147/sfia-workspace/blob/1f93c421de3263cfe9f38b2d2ff94aa0862b2900/sfia-review-handoff/latest-chatgpt-review.md) — **TECHNICAL QUALIFICATION READY WITH RESERVES**, cycle read-only, observation du candidat local rapportée ; **ne constitue ni livraison ni preuve runtime des changements E05**.
+ - [Figma ML4D page 05 — Travail avec Nora (16 variantes)](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=700-38) — desktop/mobile, visionneuse lecture seule et compositeur aligné au bas du panneau ; cible visuelle approuvée en conversation, **sans démonstration runtime**.
+[blank-context]
+```
+
+### construction/delivery-history.md
+
+```diff
+--- construction/delivery-history.md
++++ construction/delivery-history.md
+@@ -6012,7 +6012,7 @@
+ | Environnement | RECETTE `http://127.0.0.1:3200`, no migration ; DB rapportée conservée : 23 projets, 560 messages, 196 conversations, 280 commandes de tour |
+ | Qualification utilisateur | **UAT-01…08 visuels acceptés par Morris avec réserves** après corrections ; dernière capture UAT-07 et alignement UX-01 validés le 18/11 ; scroll horizontal autorisé |
+ | Qualité/gates | UNIT/FAKE/BROWSER/LIVE/RECETTE différenciés dans handoffs ; 88 oracles candidats de Travail **non assimilés** à huit UAT ; intégrité ACL `owner_pilot_id` et ascendance locale à vérifier |
+-| Source probante | [Dernier handoff Full](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md), [dossier de réception](convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md), [matrice C-01…22 V0.10](convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md) |
++| Source probante | [Dernier handoff Full](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md), [dossier de réception](../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md), [matrice C-01…22 V0.10](../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md) |
+ | Intégration / statut | *(État au moment de la synthèse D1)* Code candidat **local non poussé** ; documentation sur branche `docs/next-ml4d-registre-revues-20261116`, sans PR/merge ; `USER ACCEPTED WITH RESERVES — VISUAL UAT ONLY`, `RECONCILIATION PENDING`, `Gate C OPEN`, `NO STABLE/RELEASE/ADOPTED`. **Addendum post-intégration :** voir `DELIV-2026-11-18-ML4D-CI-REMEDIATION-PRODUCT-MERGE`. |
+[blank-context]
+ **Point de gouvernance non clos :** le rapport final signale une attribution temporaire d'`owner_pilot_id` aux objets RECETTE pour capture, puis une restauration déclarée ; les compteurs identiques ne démontrent pas la restauration objet par objet. La vérification des droits devra être faite **en lecture seule**, sans écrire dans la base pour produire une preuve.
+```
+
+### construction/historique-livraisons/ml3-pilotage-et-decisions/tracabilite-r2-r3-r4.md
+
+```diff
+--- construction/ml3-pilotage-et-decisions/tracabilite-r2-r3-r4.md
++++ construction/historique-livraisons/ml3-pilotage-et-decisions/tracabilite-r2-r3-r4.md
+@@ -344,6 +344,6 @@
+ | C03-B raisonnement spécialisé | CKI02 validé v0.2 ; `RG-TRJ-019..022` ; `PF-TRJ-10/11` | Fonctions/acteurs, décisions vs applications, cas négatifs, critères observables, besoins non validés ; pas de CKI cité | Nora COMPLETE : prise en charge, décision habilitée, suivi distinct et scénarios vérifiables | Pas de comparaison sans CKI ni preuve technique causale |
+ | C03-B contrôle d'autorité | D5/D6, B12/B13 | Lecture sans nouvelle décision implicite | Pilotage après B : rev7 / journal7 inchangés ; aucune restriction | Pas de SQL runtime indépendant |
+[blank-context]
+-**Référence primaire détaillée :** [recette-cki-intercycles-live.md](recette-cki-intercycles-live.md) ; capture hors Git SHA-256 `40aeb7de8e136a2550484f367e22ac8cd26061527f4760953de0434a62aa2f07`. **Verdict : TARGETED INTERCYCLE LIVE BEHAVIOR PROVEN** sur ce parcours. Preuve `ckiDelivery DELIVERED` non observée, à instruire si niveau de qualification supérieur requis.
+-
+-**Décision Morris :** [sortie formelle ML3](../../governance/decisions/2026-11-07-pilotage-decisions-formal-exit.md) — **CLOSED BY MORRIS WITH CARRIED RESERVES**, pas STABLE, R6, ADOPTED ni démarrage ML4.
++**Référence primaire détaillée :** [recette-cki-intercycles-live.md](../../ml3-pilotage-et-decisions/recette-cki-intercycles-live.md) ; capture hors Git SHA-256 `40aeb7de8e136a2550484f367e22ac8cd26061527f4760953de0434a62aa2f07`. **Verdict : TARGETED INTERCYCLE LIVE BEHAVIOR PROVEN** sur ce parcours. Preuve `ckiDelivery DELIVERED` non observée, à instruire si niveau de qualification supérieur requis.
 +
-+  integrity:
-+    name: Functional and data integrity
-+    needs: detect
-+    if: needs.detect.outputs.scope == 'product'
-+    runs-on: ubuntu-latest
-+    timeout-minutes: 30
-+    defaults:
-+      run:
-+        working-directory: projects/sfia-studio-next/web
-+    services:
-+      postgres:
-+        image: postgres:16-alpine
-+        env:
-+          POSTGRES_USER: ci
-+          POSTGRES_PASSWORD: ci
-+          POSTGRES_DB: sfia_studio_next_ci
-+        ports:
-+          - 5432:5432
-+        options: >-
-+          --health-cmd "pg_isready -U ci -d sfia_studio_next_ci"
-+          --health-interval 5s
-+          --health-timeout 5s
-+          --health-retries 20
-     env:
--      STUDIO_LANE: DEV
--      STUDIO_DEV_TEST_LOGIN: "1"
--      STUDIO_E2E: "1"
--      STUDIO_FORCE_NORA_FIXTURE: "1"
--      # Synthetic CI-only values — never Morris workstation secrets, never LIVE OAuth/OpenAI.
--      BETTER_AUTH_SECRET: "ci-only-better-auth-secret-not-for-prod-32b"
--      BETTER_AUTH_URL: "http://127.0.0.1:3101"
--      DATABASE_URL: "postgres://sfia_next_dev:ci-only-local@127.0.0.1:5433/sfia_next_dev"
--      SFIA_PG_CONTAINER: sfia-next-dev-pg
--      SFIA_PG_USER: sfia_next_dev
--      SFIA_PG_DATABASE: sfia_next_dev
--      SFIA_E2E_DATABASE: sfia_next_e2e
-+      SFIA_CI_DATABASE_ISOLATION: synthetic
-+      CI_DATABASE_RUNTIME: github-actions
-+      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/sfia_studio_next_ci
-+      STUDIO_LANE: CI
-+      SFIA_COG_PROFILE_TYPE: TEST_BOUNDARY
-+      SFIA_CURSOR_EFFECT_MODE: SCRIPTED
-+      STUDIO_GITHUB_PROVIDER: scripted
-+      SFIA_WEB_SEARCH_ENABLED: "0"
-+      SFIA_WEB_SEARCH_LIVE: "0"
-+      SFIA_BOOT_DEFER_NORA: "0"
-+      SFIA_ADMIN_USAGE_COLLECTOR: "0"
-+      CURSOR_API_KEY: [synthetic-cursor-key]
-     steps:
--      - name: Checkout
--        uses: actions/checkout@v4
-+      - uses: actions/checkout@v4
-+      - uses: actions/setup-node@v4
-         with:
--          fetch-depth: 0
-+          node-version: 24
-+          cache: npm
-+          cache-dependency-path: projects/sfia-studio-next/web/package-lock.json
-+      - run: npm ci
-+      - name: Fresh install and representative evolution
-+        env:
-+          OPENAI_API_KEY: ""
-+          GITHUB_TOKEN: ""
-+          GH_TOKEN: ""
-+        run: npx tsx scripts/ci/apply-schema.ts --prove-evolution
-+      - name: Deterministic product controls
-+        env:
-+          OPENAI_API_KEY: ""
-+          GITHUB_TOKEN: ""
-+          GH_TOKEN: ""
-+        run: npx vitest run --config vitest.continuous-integration.config.ts
++**Décision Morris :** [sortie formelle ML3](../../../governance/decisions/2026-11-07-pilotage-decisions-formal-exit.md) — **CLOSED BY MORRIS WITH CARRIED RESERVES**, pas STABLE, R6, ADOPTED ni démarrage ML4.
+```
+
+### construction/historique-livraisons/ml4-integration-git/README.md
+
+```diff
+--- construction/ml4-integration-git/README.md
++++ construction/historique-livraisons/ml4-integration-git/README.md
+@@ -1,17 +1,17 @@
+ # Collaboration Git et intégrations — livraison documentaire R5 / ML4
 [blank-context]
--      - name: Setup Node.js
--        uses: actions/setup-node@v4
-+  browser:
-+    name: Browser journey
-+    needs: detect
-+    if: needs.detect.outputs.scope == 'product'
-+    runs-on: ubuntu-latest
-+    timeout-minutes: 30
-+    defaults:
-+      run:
-+        working-directory: projects/sfia-studio-next/web
-+    services:
-+      postgres:
-+        image: postgres:16-alpine
-+        env:
-+          POSTGRES_USER: ci
-+          POSTGRES_PASSWORD: ci
-+          POSTGRES_DB: sfia_studio_next_ci
-+        ports:
-+          - 5432:5432
-+        options: >-
-+          --health-cmd "pg_isready -U ci -d sfia_studio_next_ci"
-+          --health-interval 5s
-+          --health-timeout 5s
-+          --health-retries 20
-+    env:
-+      SFIA_CI_DATABASE_ISOLATION: synthetic
-+      CI_DATABASE_RUNTIME: github-actions
-+      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/sfia_studio_next_ci
-+      STUDIO_LANE: CI
-+      SFIA_COG_PROFILE_TYPE: TEST_BOUNDARY
-+      SFIA_CURSOR_EFFECT_MODE: SCRIPTED
-+      STUDIO_GITHUB_PROVIDER: scripted
-+      SFIA_BOOT_DEFER_NORA: "0"
-+      SFIA_ADMIN_USAGE_COLLECTOR: "0"
-+      SFIA_WEB_SEARCH_ENABLED: "0"
-+      SFIA_WEB_SEARCH_LIVE: "0"
-+      CURSOR_API_KEY: [synthetic-cursor-key]
-+      BETTER_AUTH_SECRET: [synthetic-better-auth-secret]
-+      BETTER_AUTH_URL: http://127.0.0.1:3310
-+    steps:
-+      - uses: actions/checkout@v4
-+      - uses: actions/setup-node@v4
-         with:
--          node-version: "24"
-+          node-version: 24
-           cache: npm
-           cache-dependency-path: projects/sfia-studio-next/web/package-lock.json
--
--      - name: Neutralize LIVE Nora / OAuth env
--        working-directory: ${{ github.workspace }}
--        run: |
--          set -euo pipefail
--          # Do not inject OPENAI_API_KEY, GITHUB_CLIENT_ID, or GITHUB_CLIENT_SECRET.
--          unset OPENAI_API_KEY GITHUB_CLIENT_ID GITHUB_CLIENT_SECRET || true
--          echo "OPENAI_API_KEY is unset for this job (Nora FAKE only)."
--
--      - name: Start ephemeral Postgres matching DEV gate identities
--        working-directory: ${{ github.workspace }}
--        run: |
--          set -euo pipefail
--          # Readiness must prove the final TCP server accepts SQL.
--          # Do NOT treat socket-local pg_isready alone as definitive (official image
--          # may restart after init and terminate early connections).
--          docker rm -f sfia-next-dev-pg >/dev/null 2>&1 || true
--          docker run -d --name sfia-next-dev-pg \
--            -e POSTGRES_USER=sfia_next_dev \
--            -e POSTGRES_PASSWORD=ci-only-local \
--            -e POSTGRES_DB=sfia_next_dev \
--            -p 127.0.0.1:5433:5432 \
--            postgres:16-alpine
--
--          psql_tcp() {
--            # TCP inside the container (not host socket). Failures return non-zero.
--            docker exec sfia-next-dev-pg \
--              psql -h 127.0.0.1 -p 5432 -U sfia_next_dev -d "$1" -v ON_ERROR_STOP=1 -tAc "$2"
--          }
--
--          echo "Waiting for PostgreSQL TCP SQL readiness (SELECT 1)…"
--          ready="false"
--          for i in $(seq 1 60); do
--            if out="$(psql_tcp sfia_next_dev 'SELECT 1' 2>/dev/null | tr -d '[:space:]')" && [ "${out}" = "1" ]; then
--              echo "postgres TCP SQL ready (attempt ${i}/60)"
--              ready="true"
--              break
--            fi
--            sleep 1
--          done
--          if [ "${ready}" != "true" ]; then
--            echo "Postgres TCP SQL readiness failed after 60s" >&2
--            docker logs sfia-next-dev-pg >&2 || true
--            exit 1
--          fi
--
--          # Sibling E2E database — create only if absent; retry transient connection drops.
--          echo "Ensuring E2E database sfia_next_e2e…"
--          e2e_ok="false"
--          for i in $(seq 1 30); do
--            exists=""
--            if exists="$(psql_tcp postgres "SELECT 1 FROM pg_database WHERE datname='sfia_next_e2e'" 2>/dev/null | tr -d '[:space:]')"; then
--              if [ "${exists}" = "1" ]; then
--                e2e_ok="true"
--                break
--              fi
--              # Not present yet — attempt CREATE; ignore duplicate race, re-lookup next loop.
--              if psql_tcp postgres "CREATE DATABASE sfia_next_e2e OWNER sfia_next_dev;" >/dev/null 2>&1; then
--                :
--              fi
--              if exists="$(psql_tcp postgres "SELECT 1 FROM pg_database WHERE datname='sfia_next_e2e'" 2>/dev/null | tr -d '[:space:]')" && [ "${exists}" = "1" ]; then
--                e2e_ok="true"
--                break
--              fi
--            fi
--            sleep 1
--          done
--          if [ "${e2e_ok}" != "true" ]; then
--            echo "Failed to ensure E2E database sfia_next_e2e after retries" >&2
--            docker logs sfia-next-dev-pg >&2 || true
--            exit 1
--          fi
--
--          # Final proof: real SQL on both operator and E2E databases over TCP.
--          op="$(psql_tcp sfia_next_dev 'SELECT 1' | tr -d '[:space:]')"
--          e2e="$(psql_tcp sfia_next_e2e 'SELECT 1' | tr -d '[:space:]')"
--          if [ "${op}" != "1" ] || [ "${e2e}" != "1" ]; then
--            echo "Final TCP SQL proof failed (operator=${op:-empty} e2e=${e2e:-empty})" >&2
--            exit 1
--          fi
--          echo "PostgreSQL operator + E2E databases accept TCP SQL"
--          docker port sfia-next-dev-pg 5432
--
--      - name: Write CI .env.local (synthetic, non-secret lane)
--        run: |
--          set -euo pipefail
--          printf '%s\n' \
--            'DATABASE_URL=postgres://sfia_next_dev:ci-only-local@127.0.0.1:5433/sfia_next_dev' \
--            'STUDIO_LANE=DEV' \
--            'STUDIO_DEV_TEST_LOGIN=1' \
--            'BETTER_AUTH_SECRET=ci-only-better-auth-secret-not-for-prod-32b' \
--            'BETTER_AUTH_URL=http://127.0.0.1:3101' \
--            > .env.local
--          # Explicitly omit OPENAI_API_KEY, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET
--          # Never print .env.local or DATABASE_URL.
--
--      - name: Install dependencies (lockfile exact)
--        run: npm ci
--
--      - name: TypeScript
--        run: npx tsc --noEmit
--
--      - name: ESLint (next lint — version from lockfile)
--        run: npm run lint
--
--      - name: Build Next
--        run: npm run build
--
--      - name: Vitest unit
--        run: npm run test:unit
--
--      - name: Apply migrations 001→012 on operator DB
--        run: npm run db:migrate
--
--      # ENV-B: Vitest setup rewrites DATABASE_URL → sfia_next_e2e; schema must exist first.
--      # Keep operator migrate above (synthetic CI operator lane). Playwright re-migrates E2E later.
--      - name: Apply migrations 001→012 on E2E DB (Vitest mutative target)
-+      - run: npm ci
-+      - name: Apply schema
-         env:
--          SFIA_PG_DATABASE: sfia_next_e2e
--        run: npm run db:migrate
--
--      - name: Vitest PostgreSQL integration
-+          OPENAI_API_KEY: ""
-+          GITHUB_TOKEN: ""
-+          GH_TOKEN: ""
-+        run: npx tsx scripts/ci/apply-schema.ts
-+      - name: Production build
-         env:
--          STUDIO_E2E: "1"
--        run: |
--          set -euo pipefail
--          unset OPENAI_API_KEY || true
--          npm run test:integration
--
--      - name: Install Playwright Chromium
--        run: |
--          set -euo pipefail
--          # Retry bounded: GHA runners intermittently fail apt DNS for --with-deps
--          # (Temporary failure resolving security.ubuntu.com). Do not continue-on-error.
--          ok="false"
--          for i in 1 2 3; do
--            echo "Playwright Chromium install attempt ${i}/3…"
--            if npx playwright install --with-deps chromium; then
--              ok="true"
--              break
--            fi
--            echo "Playwright install attempt ${i} failed; waiting before retry…" >&2
--            sleep 20
--          done
--          if [ "${ok}" != "true" ]; then
--            echo "Playwright Chromium install failed after 3 attempts" >&2
--            exit 1
--          fi
--
--      - name: Playwright BROWSER FAKE
-+          OPENAI_API_KEY: ""
-+          GITHUB_TOKEN: ""
-+          GH_TOKEN: ""
-+        run: npx next build
-+      - name: Install Chromium
-+        run: npx playwright install --with-deps chromium
-+      - name: Entry and refused operator login
-         env:
--          STUDIO_E2E: "1"
--          STUDIO_FORCE_NORA_FIXTURE: "1"
--        run: |
--          set -euo pipefail
--          unset OPENAI_API_KEY || true
--          npm run test:e2e
--
--      - name: Secret pattern scan (Next paths, targeted)
--        working-directory: ${{ github.workspace }}
--        run: |
--          set -euo pipefail
--          matches="$(git grep -nE 'BEGIN (RSA |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}' -- 'projects/sfia-studio-next' || true)"
--          if [ -n "${matches}" ]; then
--            echo "Potential secret material detected under projects/sfia-studio-next:" >&2
--            printf '%s\n' "${matches}" >&2
--            exit 1
--          fi
--          echo "Secret pattern scan passed"
--
--      - name: Trailing whitespace / conflict marker check
--        working-directory: ${{ github.workspace }}
--        run: |
--          set -euo pipefail
--          if [ "${{ github.event_name }}" = "pull_request" ]; then
--            BASE_SHA="${{ github.event.pull_request.base.sha }}"
--            git diff --check "${BASE_SHA}...HEAD"
--          else
--            BEFORE="${{ github.event.before }}"
--            if [ -n "${BEFORE}" ] && [ "${BEFORE}" != "0000000000000000000000000000000000000000" ]; then
--              git diff --check "${BEFORE}...HEAD"
--            else
--              echo "No previous SHA available; skipping whitespace range check"
--            fi
--          fi
--
--      - name: Stop ephemeral Postgres
--        if: always()
--        working-directory: ${{ github.workspace }}
--        run: docker rm -f sfia-next-dev-pg >/dev/null 2>&1 || true
-+          OPENAI_API_KEY: ""
-+          GITHUB_TOKEN: ""
-+          GH_TOKEN: ""
-+        run: npx playwright test --config playwright.continuous-integration.config.ts
+-**Décision :** [trajectoire ML4–ML5](../../governance/decisions/2026-11-07-ml4-git-publication-ml5-cursor-trajectoire.md).
++**Décision :** [trajectoire ML4–ML5](../../../governance/decisions/2026-11-07-ml4-git-publication-ml5-cursor-trajectoire.md).
+ **Base :** main@84bf3496a459bae9c3f9e0ac7acce4b57a595bc5.
+ **Statut :** CONTENU REVU / UX VALIDATED SPEC / BRANCHE DOCUMENTAIRE CANDIDATE / NOT IMPLEMENTED / NO BUILD GO.
 [blank-context]
-   required_gate:
-     name: SFIA Studio Next Required Gate
--    needs:
--      - detect
--      - validate
-+    needs: [detect, technical, integrity, browser]
-     if: always()
-     runs-on: ubuntu-latest
-     timeout-minutes: 5
-     steps:
--      - name: Aggregate required gate
--        shell: bash
--        run: |
--          set -euo pipefail
+ | Document | Objet |
+ |---|---|
+-| [Qualification](qualification-impact-ml4-ml5.md) | Analyse et référentiel N-01..N-27, impacts et arbitrages |
++| [Qualification](../../ml4-integration-git/qualification-impact-ml4-ml5.md) | Analyse et référentiel N-01..N-27, impacts et arbitrages |
+ | [Synchronisation R1–R5](synchronisation-r1-r5.md) | Inventaire des sources modifiées et justification |
+-| [Contrat ML4](contrat-acceptation.md) | Résultat Pilote, IN/OUT, propriétaires, preuves et gates |
+-| [Brief UX/Figma](brief-ux-figma.md) | Parcours et écrans 218–235 désormais validés en conception |
+-| [Matrice](matrice-acceptation.md) | Contrôles de recette, tous non exécutés |
+-| [Spécification technique](specification-technique.md) | Projet à consolider après Figma et faisabilité fournisseur |
++| [Contrat ML4](../../ml4-integration-git/contrat-acceptation.md) | Résultat Pilote, IN/OUT, propriétaires, preuves et gates |
++| [Brief UX/Figma](../../ml4-integration-git/brief-ux-figma.md) | Parcours et écrans 218–235 désormais validés en conception |
++| [Matrice](../../ml4-integration-git/matrice-acceptation.md) | Contrôles de recette, tous non exécutés |
++| [Spécification technique](../../ml4-integration-git/specification-technique.md) | Projet à consolider après Figma et faisabilité fournisseur |
+[blank-context]
+ **Frontière :** Git documentaire native dans Studio/Nora en ML4, GitHub seul fournisseur actif ; Cursor et les travaux techniques en ML5 ; D6/D7/D8/D9 demeurent uniques.
+[blank-context]
+@@ -21,4 +21,4 @@
+[blank-context]
+ ## Actualisation après validation Figma (2026-11-07)
+[blank-context]
+-La [matrice de traçabilité UX](../../ux-ui/integration-git-ux-ml4.md) couvre **218–235**, INDEX 388:425, 36 liens de prototype et 27 liens d'index ; Morris a validé la SPEC UX. La [revue de préparation](revue-preparation-ml4.md) reprend les gates et réserves. **Le code ML4 n'existe pas, la réalisation GitHub est NON PROUVÉE, la spécification technique demeure candidate**. L'ordre de suite est revue/merge documentaire → convergence UX ML1–ML3 à qualifier → Git ML4 sous GO distinct.
++La [matrice de traçabilité UX](../../../ux-ui/integration-git-ux-ml4.md) couvre **218–235**, INDEX 388:425, 36 liens de prototype et 27 liens d'index ; Morris a validé la SPEC UX. La [revue de préparation](../../ml4-integration-git/revue-preparation-ml4.md) reprend les gates et réserves. **Le code ML4 n'existe pas, la réalisation GitHub est NON PROUVÉE, la spécification technique demeure candidate**. L'ordre de suite est revue/merge documentaire → convergence UX ML1–ML3 à qualifier → Git ML4 sous GO distinct.
+```
+
+### construction/historique-livraisons/ml4-integration-git/synchronisation-r1-r5.md
+
+```diff
+--- construction/ml4-integration-git/synchronisation-r1-r5.md
++++ construction/historique-livraisons/ml4-integration-git/synchronisation-r1-r5.md
+@@ -91,7 +91,7 @@
+[blank-context]
+ ## 3 bis. Anomalie rédactionnelle détectée dans la qualification déjà publiée
+[blank-context]
+-**Gap documentaire résolu sur la branche d'intégration :** la qualification v0.2 historique comportait un exemple d'endpoint GitHub Contents interpolé avec un chemin local ; sa copie canonique [qualification-impact-ml4-ml5.md](qualification-impact-ml4-ml5.md) emploie désormais `PUT /repos/{owner}/{repo}/contents/{path}`. La correction est strictement documentaire et n'autorise aucune opération fournisseur.
++**Gap documentaire résolu sur la branche d'intégration :** la qualification v0.2 historique comportait un exemple d'endpoint GitHub Contents interpolé avec un chemin local ; sa copie canonique [qualification-impact-ml4-ml5.md](../../ml4-integration-git/qualification-impact-ml4-ml5.md) emploie désormais `PUT /repos/{owner}/{repo}/contents/{path}`. La correction est strictement documentaire et n'autorise aucune opération fournisseur.
+[blank-context]
+ ## 4. Méthode de publication proposée pour le prochain gate
+[blank-context]
+@@ -103,4 +103,4 @@
+[blank-context]
+ ## 5. État du paquet de synchronisation après conception UX (2026-11-07)
+[blank-context]
+-Les modifications R1–R5 sont complétées par un [registre des écrans Figma validés](../../ux-ui/integration-git-ux-ml4.md), une [revue des gates](revue-preparation-ml4.md) et la [décision de séquencement UX](../../governance/decisions/2026-11-07-ml4-ux-validation-convergence.md). Les tableaux de modifications initiaux sont conservés comme **proposition historique** ; les documents propriétaires portent leurs addenda effectifs en branche candidate. Après revue/merge du paquet documentaire, qualifier la convergence UX de ML1–ML3, puis le build technique Git ML4. **Pas de réalisation runtime dans ce gate.**
++Les modifications R1–R5 sont complétées par un [registre des écrans Figma validés](../../../ux-ui/integration-git-ux-ml4.md), une [revue des gates](../../ml4-integration-git/revue-preparation-ml4.md) et la [décision de séquencement UX](../../../governance/decisions/2026-11-07-ml4-ux-validation-convergence.md). Les tableaux de modifications initiaux sont conservés comme **proposition historique** ; les documents propriétaires portent leurs addenda effectifs en branche candidate. Après revue/merge du paquet documentaire, qualifier la convergence UX de ML1–ML3, puis le build technique Git ML4. **Pas de réalisation runtime dans ce gate.**
+```
+
+### construction/historique-livraisons/reconciliation-produit/ml1/consolidation-capacites-reserves-ml2-ml4.md
+
+```diff
+--- construction/reconciliation-produit/ml1/consolidation-capacites-reserves-ml2-ml4.md
++++ construction/historique-livraisons/reconciliation-produit/ml1/consolidation-capacites-reserves-ml2-ml4.md
+@@ -4,20 +4,20 @@
+ **Code de référence :** `main@deba6ee40dfe0ac395555460a0bd7d6bc48d5aa4`. **Branche documentaire :** `docs/next-reconciliation-produit-ml1-20261110`.
+ **État :** `DOCUMENTED / CODE INSPECTED / HISTORICAL EVIDENCE RECONCILED / NO LIVE END-TO-END RE-RUN / F2-G5 NOT RUN / CP1 OPEN`. Local, DB et navigateur : **NON OBSERVÉS**.
+[blank-context]
+-[Diagnostic général ML1](diagnostic-acces-preparation-creation.md) · [D1 : 55 références](verification-detaillee-acces-portefeuille.md) · [D2 : 60 références](verification-detaillee-sas-creation-continuite.md) · [E2E01 / D3-D4](reconciliation-e2e01-nora-connaissance.md) · [Index ML4B](../README.md).
++[Diagnostic général ML1](diagnostic-acces-preparation-creation.md) · [D1 : 55 références](verification-detaillee-acces-portefeuille.md) · [D2 : 60 références](verification-detaillee-sas-creation-continuite.md) · [E2E01 / D3-D4](reconciliation-e2e01-nora-connaissance.md) · [Index ML4B](../../../reconciliation-produit/README.md).
+[blank-context]
+ ## 1. Objet et règles de lecture
+[blank-context]
+ **Question :** pour chaque capacité ML1, qu'avait-on prévu, qu'a-t-on réellement livré, qu'a-t-on ensuite renforcé dans ML2/ML3/ML4, et quel écart ou plafond de preuve subsiste ?
+[blank-context]
+-**Contrat fondateur :** [R1 E2E01 §2.30](../../../cadrage/vision-produit.md) = identité personnelle → portefeuille → sas récupérable, libre et utile avec Nora → proposition non autorisante → création par acte explicite → même fil et documents dans le projet → poursuite sans cycle ni Git imposés.
++**Contrat fondateur :** [R1 E2E01 §2.30](../../../../cadrage/vision-produit.md) = identité personnelle → portefeuille → sas récupérable, libre et utile avec Nora → proposition non autorisante → création par acte explicite → même fil et documents dans le projet → poursuite sans cycle ni Git imposés.
+[blank-context]
+ **Preuves et autorité, sans effacer les snapshots historiques :**
+-- [ML1 QA A01–A16 §§7–8](../../ml1-entree-et-continuite/matrice-tracabilite.md), [as-built §15](../../ml1-entree-et-continuite/specification-technique.md) : ML1 **CLOSED WITH CARRIED RESERVES** Morris, PR [#649](https://github.com/mcleland147/sfia-workspace/pull/649) mergée. Les verdicts historiques restent ce qu'ils étaient.
+-- [ML2 traçabilité §§7, 20–21](../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) et [Roadmap](../../../governance/roadmap.md) : PG/FAKE, D4, cognition LIVE bornée ; RECETTE Morris 9/9 acceptée **avec réserves**, PR [#659](https://github.com/mcleland147/sfia-workspace/pull/659) intégrée, **pas** de nouvelle clôture formelle ML2 déduite.
+-- [ML3 tracabilité §§as-built/C03](../../ml3-pilotage-et-decisions/tracabilite-r2-r3-r4.md), [décision Morris](../../../governance/decisions/2026-11-07-pilotage-decisions-formal-exit.md) : D5/D6, CKI, RECETTE LIVE ciblée et réserves ; PR [#661](https://github.com/mcleland147/sfia-workspace/pull/661) intégrée.
+-- [ML4 registre de RECETTE §§1, 10–11](../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md), [matrice d'acceptation](../../ml4-integration-git/matrice-acceptation.md) : observations utilisateur R01–R12 et rejeu G1 ; PR [#672](https://github.com/mcleland147/sfia-workspace/pull/672) mergée, **RECETTE globale non acceptée**, R13/R14 NOT RUN.
+-- [As-built G4](../../convergence-ux-parcours-pilote-nora/as-built-g4-figma-ux-transposition-2026-11-08.md) : **19/20 transpositions déclarées, 1 partielle**, mais **F2/G5 NOT RUN** ; aucun pourcentage de conformité visuelle certifié.
++- [ML1 QA A01–A16 §§7–8](../../../ml1-entree-et-continuite/matrice-tracabilite.md), [as-built §15](../../../ml1-entree-et-continuite/specification-technique.md) : ML1 **CLOSED WITH CARRIED RESERVES** Morris, PR [#649](https://github.com/mcleland147/sfia-workspace/pull/649) mergée. Les verdicts historiques restent ce qu'ils étaient.
++- [ML2 traçabilité §§7, 20–21](../../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) et [Roadmap](../../../../governance/roadmap.md) : PG/FAKE, D4, cognition LIVE bornée ; RECETTE Morris 9/9 acceptée **avec réserves**, PR [#659](https://github.com/mcleland147/sfia-workspace/pull/659) intégrée, **pas** de nouvelle clôture formelle ML2 déduite.
++- [ML3 tracabilité §§as-built/C03](../../ml3-pilotage-et-decisions/tracabilite-r2-r3-r4.md), [décision Morris](../../../../governance/decisions/2026-11-07-pilotage-decisions-formal-exit.md) : D5/D6, CKI, RECETTE LIVE ciblée et réserves ; PR [#661](https://github.com/mcleland147/sfia-workspace/pull/661) intégrée.
++- [ML4 registre de RECETTE §§1, 10–11](../../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md), [matrice d'acceptation](../../../ml4-integration-git/matrice-acceptation.md) : observations utilisateur R01–R12 et rejeu G1 ; PR [#672](https://github.com/mcleland147/sfia-workspace/pull/672) mergée, **RECETTE globale non acceptée**, R13/R14 NOT RUN.
++- [As-built G4](../../../convergence-ux-parcours-pilote-nora/as-built-g4-figma-ux-transposition-2026-11-08.md) : **19/20 transpositions déclarées, 1 partielle**, mais **F2/G5 NOT RUN** ; aucun pourcentage de conformité visuelle certifié.
+[blank-context]
+ **Conventions :** `IMPLEMENTED` constate du code ; `COVERAGE VERIFIED` exige un test pertinent exécuté ; `BEHAVIOR PROVEN` exige le comportement réellement observé au SHA/lane ; `ADOPTED` relève d'un gate séparé. Une preuve d'intégration PG ou de navigateur FAKE n'est pas une RECETTE LIVE. Les identifiants de capacité ML1 sont conservés comme **repères historiques de traçabilité**, sans nommer de nouveaux composants par lot.
+[blank-context]
+@@ -25,13 +25,13 @@
+[blank-context]
+ | Capacité et propriétaire | Fonctionnalité contractuelle | Code réellement présent et apports ultérieurs | Preuve pertinente et limite / verdict |
+ | --- | --- | --- | --- |
+-| **ML1-IDENTITY · D1** | OAuth Studio GitHub, PilotId, session, isolation, refus croisé ; session Studio n'autorise pas Git/D6 | [`auth.ts`](../../../web/src/lib/auth.ts), [`session.ts`](../../../web/src/domains/identity/session.ts), provision Pilote ; ML2 ajoute un cookie **adaptateur DEV par lane** ; ML4 ajoute OAuth GitHub App, distinct de l'identité Studio | OAuth LIVE ML1 borné + PG/FAKE Pilot B ; ML4 R09 logout/relogin PASS ciblé. `D1-GAP-04/05` : classification d'échec Better Auth et badge « Connecté » non fondé sur session. Isolation Better Auth multi-lane/expiration en effet **pas certifiée**. **IMPLEMENTED + PROOF PARTIAL** |
+-| **ML1-PORTFOLIO · D1** | Voir ses vrais projets, leur état exact, naviguer sans fuite ni Nora globale | [`portfolio.ts`](../../../web/src/domains/identity/portfolio.ts), [`portfolio/page.tsx`](../../../web/src/app/portfolio/page.tsx) ; G4 apporte cartes et liste de préparations OPEN via pagination keyset **25 préparations/page** | PG/FAKE historique et R01/R09 ML4 montrent portefeuille/reprise ; `D1-GAP-01` **contradiction de code** : état projet calculé par index ; `D1-GAP-03` risque de message exception brut. Figma inconclusif. **IMPLEMENTED + KNOWN GAP** |
+-| **ML1-SAS-ENTRY · D1/D2** | Ouvrir/reprendre le sas avant création, revenir sans créer projet/cycle/Git | [`preparation/service.ts`](../../../web/src/domains/preparation/service.ts), [`portfolio.ts`](../../../web/src/domains/identity/portfolio.ts) ; G4 A1 reprend via GET sans POST ; rail de reprise | A01/A14 PG/FAKE ; ML4 R01 utilisateur exerce le sas. Session expirée et interruption entre insertions non éprouvées ; `D2-GAP-04` : préparation et conversation insérées hors transaction commune. **NOMINAL SOURCE + PROOF BOUNDED** |
+-| **ML1-SAS-DURABLE · D2/D4** | Messages et premier document conservés, même identité et version après création | [`document/service.ts`](../../../web/src/domains/document/service.ts), [`knowledge/service.ts`](../../../web/src/domains/knowledge/service.ts) ; ML2 versions, révision D4, Sujets/Acquis/Points ouverts et reconstitution des effets ; ML4 R06/R12 travaux documentaires | A08/A09 PG ; ML2 C1–C6 et ML4 v1/v2 `AVAILABLE` observés dans des cas bornés. **Mais** narration Nora contredit parfois le résultat D4 ; rejeu ML4 G1 `REC-08 REVISE` FAIL malgré ACK `AVAILABLE`. Redémarrage/restore A16 non prouvé. **PERSISTENCE PROVEN BOUNDED / RESTITUTION GAP OBSERVED** |
+-| **ML1-NORA-PREVIEW · D2/D3/D4** | Dialogue autonome et utile avant projet, clarification proportionnée, proposition non autorisante | [`nora-adapter.ts`](../../../web/src/domains/conversation/nora-adapter.ts), [`conversation/service.ts`](../../../web/src/domains/conversation/service.ts), [`PreparationProposal.tsx`](../../../web/src/components/figma/PreparationProposal.tsx). ML2 ajoute lecture D4/mission ; ML4 R01-C/D/E donne exemples LIVE ciblés | A02 LIVE borné et trois échanges ML4 R01 jugés utiles ; **R01-F révèle formulaire à remplir, copie longue du dernier message Nora, Markdown brut et « aucun point ouvert » malgré incertitudes** : `ML4-REC-01/02/03`. `D2-GAP-03` mise à jour concurrente de proposition potentiellement perdue. **COGNITION BOUNDED / UX-D4 GAP** |
+-| **ML1-CREATE · D2** | Clic explicite, propriétaire, unique transaction, idempotence, pas de cycle/Git induit | [`create-project.ts`](../../../web/src/domains/preparation/create-project.ts) : lock PG/fingerprint/CAS/rattachement atomique ; [`create-project/route.ts`](../../../web/src/app/api/preparations/[preparationId]/create-project/route.ts) ; ML2 C3 durcit retry/fingerprint, ML4 R01-G valide le clic en RECETTE | A03/A04/A06/A12 PG/FAKE et R01-G PASS utilisateur ; **A05 PARTIAL** : replay PG ≠ ACK perdu + navigateur. `D2-GAP-01` : exception non-auth présentée 401 ; `D2-GAP-02` : UI `createProject()` sans `/reconcile` ni `catch/finally` réseau. **TRANSACTION PRESENTE / REPRISE UI GAP** |
+-| **ML1-CONTINUITY · D2/D3/D4** | Projet réellement créé, même fil, documents/provenance, Nora récupère contexte utile dans le temps | [`project-context.ts`](../../../web/src/domains/preparation/project-context.ts) retrouve préparation/messages/docs/connaissance ; ML2 récupération `selectRelevantKnowledgeContext` et lectures D4 ciblées ; ML3/4 prennent en charge autorité et mission composite | A07 PG/FAKE, ML4 R01-G/R09 même fil et reprise RECETTE ; A13 seulement **partiellement relevé** par ML2 Q19/Q20 PG/FAKE et outils LIVE bornés. Sélection `lexical-heuristic` et pertinence longue non démontrée ; projet créé ≠ mission D2→D4 terminée. **FIL DURABLE OBSERVÉ / COGNITION PARTIAL** |
++| **ML1-IDENTITY · D1** | OAuth Studio GitHub, PilotId, session, isolation, refus croisé ; session Studio n'autorise pas Git/D6 | [`auth.ts`](../../../../web/src/lib/auth.ts), [`session.ts`](../../../../web/src/domains/identity/session.ts), provision Pilote ; ML2 ajoute un cookie **adaptateur DEV par lane** ; ML4 ajoute OAuth GitHub App, distinct de l'identité Studio | OAuth LIVE ML1 borné + PG/FAKE Pilot B ; ML4 R09 logout/relogin PASS ciblé. `D1-GAP-04/05` : classification d'échec Better Auth et badge « Connecté » non fondé sur session. Isolation Better Auth multi-lane/expiration en effet **pas certifiée**. **IMPLEMENTED + PROOF PARTIAL** |
++| **ML1-PORTFOLIO · D1** | Voir ses vrais projets, leur état exact, naviguer sans fuite ni Nora globale | [`portfolio.ts`](../../../../web/src/domains/identity/portfolio.ts), [`portfolio/page.tsx`](../../../../web/src/app/portfolio/page.tsx) ; G4 apporte cartes et liste de préparations OPEN via pagination keyset **25 préparations/page** | PG/FAKE historique et R01/R09 ML4 montrent portefeuille/reprise ; `D1-GAP-01` **contradiction de code** : état projet calculé par index ; `D1-GAP-03` risque de message exception brut. Figma inconclusif. **IMPLEMENTED + KNOWN GAP** |
++| **ML1-SAS-ENTRY · D1/D2** | Ouvrir/reprendre le sas avant création, revenir sans créer projet/cycle/Git | [`preparation/service.ts`](../../../../web/src/domains/preparation/service.ts), [`portfolio.ts`](../../../../web/src/domains/identity/portfolio.ts) ; G4 A1 reprend via GET sans POST ; rail de reprise | A01/A14 PG/FAKE ; ML4 R01 utilisateur exerce le sas. Session expirée et interruption entre insertions non éprouvées ; `D2-GAP-04` : préparation et conversation insérées hors transaction commune. **NOMINAL SOURCE + PROOF BOUNDED** |
++| **ML1-SAS-DURABLE · D2/D4** | Messages et premier document conservés, même identité et version après création | [`document/service.ts`](../../../../web/src/domains/document/service.ts), [`knowledge/service.ts`](../../../../web/src/domains/knowledge/service.ts) ; ML2 versions, révision D4, Sujets/Acquis/Points ouverts et reconstitution des effets ; ML4 R06/R12 travaux documentaires | A08/A09 PG ; ML2 C1–C6 et ML4 v1/v2 `AVAILABLE` observés dans des cas bornés. **Mais** narration Nora contredit parfois le résultat D4 ; rejeu ML4 G1 `REC-08 REVISE` FAIL malgré ACK `AVAILABLE`. Redémarrage/restore A16 non prouvé. **PERSISTENCE PROVEN BOUNDED / RESTITUTION GAP OBSERVED** |
++| **ML1-NORA-PREVIEW · D2/D3/D4** | Dialogue autonome et utile avant projet, clarification proportionnée, proposition non autorisante | [`nora-adapter.ts`](../../../../web/src/domains/conversation/nora-adapter.ts), [`conversation/service.ts`](../../../../web/src/domains/conversation/service.ts), [`PreparationProposal.tsx`](../../../../web/src/components/figma/PreparationProposal.tsx). ML2 ajoute lecture D4/mission ; ML4 R01-C/D/E donne exemples LIVE ciblés | A02 LIVE borné et trois échanges ML4 R01 jugés utiles ; **R01-F révèle formulaire à remplir, copie longue du dernier message Nora, Markdown brut et « aucun point ouvert » malgré incertitudes** : `ML4-REC-01/02/03`. `D2-GAP-03` mise à jour concurrente de proposition potentiellement perdue. **COGNITION BOUNDED / UX-D4 GAP** |
++| **ML1-CREATE · D2** | Clic explicite, propriétaire, unique transaction, idempotence, pas de cycle/Git induit | [`create-project.ts`](../../../../web/src/domains/preparation/create-project.ts) : lock PG/fingerprint/CAS/rattachement atomique ; [`create-project/route.ts`](../../../../web/src/app/api/preparations/[preparationId]/create-project/route.ts) ; ML2 C3 durcit retry/fingerprint, ML4 R01-G valide le clic en RECETTE | A03/A04/A06/A12 PG/FAKE et R01-G PASS utilisateur ; **A05 PARTIAL** : replay PG ≠ ACK perdu + navigateur. `D2-GAP-01` : exception non-auth présentée 401 ; `D2-GAP-02` : UI `createProject()` sans `/reconcile` ni `catch/finally` réseau. **TRANSACTION PRESENTE / REPRISE UI GAP** |
++| **ML1-CONTINUITY · D2/D3/D4** | Projet réellement créé, même fil, documents/provenance, Nora récupère contexte utile dans le temps | [`project-context.ts`](../../../../web/src/domains/preparation/project-context.ts) retrouve préparation/messages/docs/connaissance ; ML2 récupération `selectRelevantKnowledgeContext` et lectures D4 ciblées ; ML3/4 prennent en charge autorité et mission composite | A07 PG/FAKE, ML4 R01-G/R09 même fil et reprise RECETTE ; A13 seulement **partiellement relevé** par ML2 Q19/Q20 PG/FAKE et outils LIVE bornés. Sélection `lexical-heuristic` et pertinence longue non démontrée ; projet créé ≠ mission D2→D4 terminée. **FIL DURABLE OBSERVÉ / COGNITION PARTIAL** |
+ | **ML1-BOUNDARY · D1/D2 avec D5/D6/D9** | Aucune décision, suppression/transfert, cycle, CKI, Git, mandat ou exécution déduite d'un conseil ou d'un clic de création | Owner checks D1/D2 ; ML3 crée les vrais propriétaires de cycles/décisions/CKI ; ML4 ajoute lecture Git et préparation D7 séparées, facultatives | A10 PG/FAKE ; A15 **PARTIAL**. ML3 RCT-02 8/8 LIVE ciblé ; ML4 R01 sans Git, R08 refus cognitif, mais **refus serveur mutatif, injection hostile et révocation Git non prouvés globalement**. A11 reste OUT ML1, propriétaire ML4. **BOUNDARY CODE + NEGATIVE E2E INCOMPLETE** |
+[blank-context]
+ **Conclusion intermédiaire :** ML1 est un premier vertical fonctionnel réellement livré et recetté avec réserves, mais **la cohérence technique, cognitive, UX et de résilience complète n'est pas démontrée par simple addition des PASS des lots suivants**. L'absence de preuve n'est pas automatiquement une défaillance fonctionnelle ; un écart d'état affiché sans source ou une contradiction ACK/Nora peut en revanche être établi plus précisément.
+@@ -63,7 +63,7 @@
+[blank-context]
+ | Réserve | Ce qui a changé depuis la clôture ML1 | Exit restant et précaution |
+ | --- | --- | --- |
+-| **A — cookies DEV/RECETTE** | [`session.ts`](../../../web/src/domains/identity/session.ts) produit un cookie d'adaptateur DEV suffixé par lane et refuse son usage hors DEV ; test déterministe ML2. ML4 R09 démontre déconnexion/reconnexion même Pilote. | **Mitigation réelle**, mais Better Auth possède sa propre configuration/cookies ; pas de certification d'absence de collision cross-lane au runtime. La Roadmap ML3 reporte ENV-01 A avant STABLE. |
++| **A — cookies DEV/RECETTE** | [`session.ts`](../../../../web/src/domains/identity/session.ts) produit un cookie d'adaptateur DEV suffixé par lane et refuse son usage hors DEV ; test déterministe ML2. ML4 R09 démontre déconnexion/reconnexion même Pilote. | **Mitigation réelle**, mais Better Auth possède sa propre configuration/cookies ; pas de certification d'absence de collision cross-lane au runtime. La Roadmap ML3 reporte ENV-01 A avant STABLE. |
+ | **B — CI Next auparavant non exécutée** | `.github/workflows/sfia-studio-next-ci.yml` exécute désormais build/unit/PG/Playwright ; CI #659 et #661 SUCCESS consignées dans la Roadmap. | **Défaut historique de CI Next substantiellement résolu** ; vérifier la CI à chaque nouveau SHA/PR et éviter de compter les tests `SKIPPED` comme oracles réussis (`PG-DBFAIL-03`). Ne pas confondre CI avec R6. |
+ | **A05 / transport** | Idempotence DB/retry consolidés ; backend `reconcileCreateProject` existe. | Manque de traitement complet côté écran du sas après perte ACK/timeout. |
+ | **A13 / connaissance** | ML2 étend Acquis, Sujets, points, révisions, recherche D4 ; PG+FAKE et quelques lectures LIVE. | Capitalisation et sélection lexicales ≠ pertinence sémantique autonome prouvée ; conserver tests de rappel reformulé/contradictoire. |
+@@ -74,7 +74,7 @@
+[blank-context]
+ ## 5. Constat structurant issu de la RECETTE ML4 : parole Nora ≠ résultat D4
+[blank-context]
+-Le [registre ML4 §11](../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md) établit au rejeu G1 un effet **D4 REVISE `AVAILABLE`** alors que Nora affirme ne pas pouvoir attester ou faire l'enregistrement. **C'est une contradiction utilisateur réellement observée**, pas un défaut démontré du stockage de document. `ML4-REC-08` reste ouvert ; l'intention explicitement qualifiée CREATE peut également être prise pour REVISE selon les cas.
++Le [registre ML4 §11](../../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md) établit au rejeu G1 un effet **D4 REVISE `AVAILABLE`** alors que Nora affirme ne pas pouvoir attester ou faire l'enregistrement. **C'est une contradiction utilisateur réellement observée**, pas un défaut démontré du stockage de document. `ML4-REC-08` reste ouvert ; l'intention explicitement qualifiée CREATE peut également être prise pour REVISE selon les cas.
+[blank-context]
+ L'hypothèse d'un problème de séquencement « génération Nora → effet D4 → restitution de l'ACK » est **à analyser**, pas une cause racine prouvée. La bonne frontière produit est : **demande Pilote → qualification → éventuel effet gouverné → confirmation par le propriétaire → réponse finale fidèle**. Les impacts ML1 sont la confiance dans la continuité et dans l'état des ressources ; propriétaire principal D3/D4 avec D8 pour la preuve. Ne pas créer une seconde anomalie concurrente de `ML4-REC-08`, ni modifier l'architecture sans gate.
+[blank-context]
+```
+
+### construction/historique-livraisons/reconciliation-produit/ml1/diagnostic-acces-preparation-creation.md
+
+```diff
+--- construction/reconciliation-produit/ml1/diagnostic-acces-preparation-creation.md
++++ construction/historique-livraisons/reconciliation-produit/ml1/diagnostic-acces-preparation-creation.md
+@@ -6,13 +6,13 @@
+ **Local, serveur, DB et navigateur :** **NON OBSERVÉS** ; aucun test n'a été exécuté dans cette qualification.
+ **Autorité :** Morris valide les décisions, risques et sorties de gate ; l'analyse ne crée pas de GO produit.
+[blank-context]
+-[Retour au dossier ML4B](../README.md).
++[Retour au dossier ML4B](../../../reconciliation-produit/README.md).
+[blank-context]
+ ## 1. Contrat cible, périmètre et sources
+[blank-context]
+ **Résultat attendu ML1 :** le Pilote accède personnellement au portefeuille, ouvre un sas sans projet créé, travaille librement avec Nora, conserve son fil et éventuellement une première ressource, **crée uniquement sur acte explicite**, puis retrouve le même contexte dans le projet, sans effets Git/cycle/mandat implicites.
+[blank-context]
+-**Sources canoniques :** [vision R1 §2.20 et E2E01 §2.30](../../../cadrage/vision-produit.md) ; [R2 D1](../../../conception-fonctionnelle/acces-et-portefeuille.md) ; [R2 D2](../../../conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md) ; [qualification ML1](../../ml1-entree-et-continuite/qualification.md), [spécification R5 §§1–15](../../ml1-entree-et-continuite/specification-technique.md), [matrice de traçabilité et QA A01–A16](../../ml1-entree-et-continuite/matrice-tracabilite.md), [inventaire des RG/PF](../../ml1-entree-et-continuite/inventaire-r2.csv).
++**Sources canoniques :** [vision R1 §2.20 et E2E01 §2.30](../../../../cadrage/vision-produit.md) ; [R2 D1](../../../../conception-fonctionnelle/acces-et-portefeuille.md) ; [R2 D2](../../../../conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md) ; [qualification ML1](../../../ml1-entree-et-continuite/qualification.md), [spécification R5 §§1–15](../../../ml1-entree-et-continuite/specification-technique.md), [matrice de traçabilité et QA A01–A16](../../../ml1-entree-et-continuite/matrice-tracabilite.md), [inventaire des RG/PF](../../../ml1-entree-et-continuite/inventaire-r2.csv).
+[blank-context]
+ **IN :** D1 identité/portefeuille et D2 sas/création/continuité ; interfaces minimales D3 Nora, D4 documents, D5/D6/D7/D9 comme garde-fous, UX R3, code et preuves R5.
+[blank-context]
+@@ -32,14 +32,14 @@
+[blank-context]
+ Les 26 premières RG et 26 premiers PF D2 sont validés en R2 le 02/11/2026 ; `RG-CRE-027` et `PF-CRE-27` sont des compléments **validés le 03/11/2026** sur le premier brouillon du sas. Les 25 RG/24 PF D1 sont `VALIDATED SPEC` R2.
+[blank-context]
+-Le [CSV R5 d'inventaire](../../ml1-entree-et-continuite/inventaire-r2.csv) contient exactement **103 IDs uniques, sans doublon**, correspondant aux plages ci-dessus. Son marquage historique `DESIGN_ONLY / D0_PROPOSED` ne supprime ni la validation R2 ni les preuves historiques R5 ultérieures.
++Le [CSV R5 d'inventaire](../../../ml1-entree-et-continuite/inventaire-r2.csv) contient exactement **103 IDs uniques, sans doublon**, correspondant aux plages ci-dessus. Son marquage historique `DESIGN_ONLY / D0_PROPOSED` ne supprime ni la validation R2 ni les preuves historiques R5 ultérieures.
+[blank-context]
+ ### 2.2 Les 12 références supplémentaires, statut candidat distinct
+[blank-context]
+ | Addendum du 05/11 | RG | PF | Qualification d'autorité |
+ | --- | --- | --- | --- |
+-| [D1 §7](../../../conception-fonctionnelle/acces-et-portefeuille.md) | `RG-ACC-026/027/028` | `PF-ACC-25/26/27` | Extension candidate : erreurs/session, diagnostic corrélé, confidentialité |
+-| [D2 §8](../../../conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md) | `RG-CRE-028/029/030` | `PF-CRE-28/29/30` | Extension candidate : commandes corrélées, effet inconnu, lane/SHA |
++| [D1 §7](../../../../conception-fonctionnelle/acces-et-portefeuille.md) | `RG-ACC-026/027/028` | `PF-ACC-25/26/27` | Extension candidate : erreurs/session, diagnostic corrélé, confidentialité |
++| [D2 §8](../../../../conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md) | `RG-CRE-028/029/030` | `PF-CRE-28/29/30` | Extension candidate : commandes corrélées, effet inconnu, lane/SHA |
+[blank-context]
+ L'**orientation observabilité** est approuvée par Morris, mais les spécifications marquent ces règles/parcours additionnels comme **candidats**. Ne pas les promouvoir silencieusement en `VALIDATED SPEC`.
+[blank-context]
+@@ -73,23 +73,23 @@
+[blank-context]
+ | Fonctionnalité | Contrat fonctionnel et oracle | Implémentation inspectée | Preuve / verdict initial |
+ | --- | --- | --- | --- |
+-| Connexion GitHub personnelle | `RG-ACC-001/003/007`, `PF-ACC-01/04` | [`web/src/lib/auth.ts`](../../../web/src/lib/auth.ts) : Better Auth, fournisseur GitHub conditionné aux secrets, login Studio sans scope repo | **IMPLEMENTED** ; OAuth LIVE accepté en recette historique ML1, pas de callback runtime observé aujourd'hui |
+-| Identité Pilote durable | `RG-ACC-001/005`, `PF-ACC-03` | [`provision-pilot.ts`](../../../web/src/domains/identity/provision-pilot.ts), association GitHub côté serveur et rattachement stable | Tests PG [`identity-session.pg.test.ts`](../../../web/tests/integration/identity-session.pg.test.ts) sur association **simulée**, pas preuve OAuth LIVE actuelle |
+-| Résolution/revocation/expiration session | `RG-ACC-002/006/015`, `PF-ACC-02/10/13` | [`session.ts`](../../../web/src/domains/identity/session.ts) : Better Auth prioritaire, vérification `expiresAt/revokedAt`, adaptateur DEV/RECETTE séparé | **CODE INSPECTED** ; test PG, comportement navigateur/expirations LIVE complets non requalifiés |
++| Connexion GitHub personnelle | `RG-ACC-001/003/007`, `PF-ACC-01/04` | [`web/src/lib/auth.ts`](../../../../web/src/lib/auth.ts) : Better Auth, fournisseur GitHub conditionné aux secrets, login Studio sans scope repo | **IMPLEMENTED** ; OAuth LIVE accepté en recette historique ML1, pas de callback runtime observé aujourd'hui |
++| Identité Pilote durable | `RG-ACC-001/005`, `PF-ACC-03` | [`provision-pilot.ts`](../../../../web/src/domains/identity/provision-pilot.ts), association GitHub côté serveur et rattachement stable | Tests PG [`identity-session.pg.test.ts`](../../../../web/tests/integration/identity-session.pg.test.ts) sur association **simulée**, pas preuve OAuth LIVE actuelle |
++| Résolution/revocation/expiration session | `RG-ACC-002/006/015`, `PF-ACC-02/10/13` | [`session.ts`](../../../../web/src/domains/identity/session.ts) : Better Auth prioritaire, vérification `expiresAt/revokedAt`, adaptateur DEV/RECETTE séparé | **CODE INSPECTED** ; test PG, comportement navigateur/expirations LIVE complets non requalifiés |
+ | Protection de l'adaptateur DEV | Interfaces ENV-01 et candidats `RG-ACC-027/028` | `session.ts` : contrôles lane, loopback/proxy, nom de cookie de test spécifique à la lane | Tests PG présents ; risque historique de collision des cookies Better Auth **non démontré résolu** |
+ | Séparation session / Git / décisions | `RG-ACC-003/004/005` | Authentification Studio séparée des accès GitHub App et HumanDecision D6 | Responsabilités distinctes dans le code ; E2E d'absence de droit Git implicite à vérifier |
+-| Confidentialité entre Pilotes | `RG-ACC-005/019/021`, `PF-ACC-03/17/24` | Filtres propriétaire dans [`portfolio.ts`](../../../web/src/domains/identity/portfolio.ts), [`preparation/service.ts`](../../../web/src/domains/preparation/service.ts) | [`ml1-smoke.spec.ts`](../../../web/tests/e2e/ml1-smoke.spec.ts) vérifie un refus Pilot B en **BROWSER FAKE**, pas toutes les lectures interprojets |
+-| Erreurs d'identité et diagnostic | Candidats `RG-ACC-026..028`, `PF-ACC-25..27` | [`http-errors.ts`](../../../web/src/lib/http-errors.ts) classifie 401/403/500/503 | Couverture route par route non terminée ; voir **GAP-02** |
++| Confidentialité entre Pilotes | `RG-ACC-005/019/021`, `PF-ACC-03/17/24` | Filtres propriétaire dans [`portfolio.ts`](../../../../web/src/domains/identity/portfolio.ts), [`preparation/service.ts`](../../../../web/src/domains/preparation/service.ts) | [`ml1-smoke.spec.ts`](../../../../web/tests/e2e/ml1-smoke.spec.ts) vérifie un refus Pilot B en **BROWSER FAKE**, pas toutes les lectures interprojets |
++| Erreurs d'identité et diagnostic | Candidats `RG-ACC-026..028`, `PF-ACC-25..27` | [`http-errors.ts`](../../../../web/src/lib/http-errors.ts) classifie 401/403/500/503 | Couverture route par route non terminée ; voir **GAP-02** |
+[blank-context]
+ ### 3.2 Portefeuille et navigation D1
+[blank-context]
+ | Fonctionnalité | Contrat/oracle | Implémentation inspectée | Preuve / verdict initial |
+ | --- | --- | --- | --- |
+-| Mes projets personnels | `RG-ACC-008/011/012`, `PF-ACC-05/07` | [`loadPortfolio`](../../../web/src/domains/identity/portfolio.ts), SELECT filtré `ownerPilotId`, [`GET /api/portfolio`](../../../web/src/app/api/portfolio/route.ts) | **IMPLEMENTED** ; tests PG/FAKE existants, pas preuve browser LIVE générale |
+-| Cockpit sans Nora globale | `RG-ACC-009/020`, `PF-ACC-08/18` | [`portfolio/page.tsx`](../../../web/src/app/portfolio/page.tsx) : vue distincte du sas/projet | Structure implémentée, fidélité Figma NON VÉRIFIÉE |
+-| Projet sélectionné explicitement | `RG-ACC-010/014/016`, `PF-ACC-05/12/13` | Navigation vers `/projects/{projectId}?surface=travail` | [`ml1-smoke.spec.ts`](../../../web/tests/e2e/ml1-smoke.spec.ts) : réouverture du fil par `projectId`, BROWSER FAKE |
+-| Préparations reprenables (évolution UX A1) | `RG-ACC-017/018`, `PF-ACC-14/15`, [G3 A1](../../convergence-ux-parcours-pilote-nora/contrat-acceptation.md) | [`portfolio.ts`](../../../web/src/domains/identity/portfolio.ts) : `OPEN` non rattachée, propriétaire ; [`portfolio-cursor.ts`](../../../web/src/domains/identity/portfolio-cursor.ts) : keyset 25/page ; reprise sans POST | [`portfolio-a1.pg.test.ts`](../../../web/tests/integration/portfolio-a1.pg.test.ts) : isolation et pagination testées en PG ; vérification visuelle non faite |
+-| État honnête des projets | **`RG-ACC-013`, `PF-ACC-11`** | [`portfolio/page.tsx#L34-L40`](../../../web/src/app/portfolio/page.tsx#L34-L40) : statuts par index malgré serveur sans état métier | **KNOWN GAP source — GAP-01** |
++| Mes projets personnels | `RG-ACC-008/011/012`, `PF-ACC-05/07` | [`loadPortfolio`](../../../../web/src/domains/identity/portfolio.ts), SELECT filtré `ownerPilotId`, [`GET /api/portfolio`](../../../../web/src/app/api/portfolio/route.ts) | **IMPLEMENTED** ; tests PG/FAKE existants, pas preuve browser LIVE générale |
++| Cockpit sans Nora globale | `RG-ACC-009/020`, `PF-ACC-08/18` | [`portfolio/page.tsx`](../../../../web/src/app/portfolio/page.tsx) : vue distincte du sas/projet | Structure implémentée, fidélité Figma NON VÉRIFIÉE |
++| Projet sélectionné explicitement | `RG-ACC-010/014/016`, `PF-ACC-05/12/13` | Navigation vers `/projects/{projectId}?surface=travail` | [`ml1-smoke.spec.ts`](../../../../web/tests/e2e/ml1-smoke.spec.ts) : réouverture du fil par `projectId`, BROWSER FAKE |
++| Préparations reprenables (évolution UX A1) | `RG-ACC-017/018`, `PF-ACC-14/15`, [G3 A1](../../../convergence-ux-parcours-pilote-nora/contrat-acceptation.md) | [`portfolio.ts`](../../../../web/src/domains/identity/portfolio.ts) : `OPEN` non rattachée, propriétaire ; [`portfolio-cursor.ts`](../../../../web/src/domains/identity/portfolio-cursor.ts) : keyset 25/page ; reprise sans POST | [`portfolio-a1.pg.test.ts`](../../../../web/tests/integration/portfolio-a1.pg.test.ts) : isolation et pagination testées en PG ; vérification visuelle non faite |
++| État honnête des projets | **`RG-ACC-013`, `PF-ACC-11`** | [`portfolio/page.tsx#L34-L40`](../../../../web/src/app/portfolio/page.tsx#L34-L40) : statuts par index malgré serveur sans état métier | **KNOWN GAP source — GAP-01** |
+ | Échec/refus et navigation interrompue | `RG-ACC-015/016/021/023`, `PF-ACC-09/10/12/21/24` | `GET /api/portfolio` utilise classifieur d'erreur ; UI `unavailable` | Certaines voies implémentées ; tests négatifs complets et navigateur NON VÉRIFIÉS |
+ | Nombre/ordre de projets | `RG-ACC-025`, `PF-ACC-20` | La source D1 ne prescrit pas de tri universel ; pagination de **préparations** distincte | Pas de défaut de tri projet affirmé sans contrat |
+[blank-context]
+@@ -97,11 +97,11 @@
+[blank-context]
+ | Sous-fonctionnalité | Contrat/QA | Implémentation inspectée | Preuve / limitation |
+ | --- | --- | --- | --- |
+-| Sas indépendant d'un projet | `RG-CRE-001/015`, A01 | [`preparation/service.ts`](../../../web/src/domains/preparation/service.ts) : préparation `OPEN`, conversation durable ; [API création sas](../../../web/src/app/api/preparations/route.ts) | A01 **PASS** historique PG+BROWSER FAKE ; erreur API à requalifier |
+-| Dialogue initial libre avec Nora | `RG-CRE-002/004/005/007`, A02 | [`conversation/service.ts`](../../../web/src/domains/conversation/service.ts) et adaptateur Nora ; conservation du contexte | A02 **PASS LIVE borné** historique ; initiative/qualité cognitive globale non démontrées |
+-| Aperçu/propositions non autorisantes | `RG-CRE-003/016/026`, A06 | `updatePreview` + `creationRevision` en [`preparation/service.ts`](../../../web/src/domains/preparation/service.ts), UI de proposition | A06 **PASS PG** historique pour conflit ; ergonomie/provenance à vérifier |
+-| Document dans le sas | `RG-CRE-027`, `PF-CRE-27`, A08/A09 | [`document/service.ts`](../../../web/src/domains/document/service.ts) ; `documents` et `document_revisions` | A08/A09 **PASS PG** historiques, ML2 porte les révisions avancées |
+-| Acte de création explicite | `RG-CRE-008..010/014`, A03/A15 | [`createProjectCommand`](../../../web/src/domains/preparation/create-project.ts) dans une transaction PG | A03 **PASS**, A15 **PARTIAL** pour absence de tous effets D5–D9 |
++| Sas indépendant d'un projet | `RG-CRE-001/015`, A01 | [`preparation/service.ts`](../../../../web/src/domains/preparation/service.ts) : préparation `OPEN`, conversation durable ; [API création sas](../../../../web/src/app/api/preparations/route.ts) | A01 **PASS** historique PG+BROWSER FAKE ; erreur API à requalifier |
++| Dialogue initial libre avec Nora | `RG-CRE-002/004/005/007`, A02 | [`conversation/service.ts`](../../../../web/src/domains/conversation/service.ts) et adaptateur Nora ; conservation du contexte | A02 **PASS LIVE borné** historique ; initiative/qualité cognitive globale non démontrées |
++| Aperçu/propositions non autorisantes | `RG-CRE-003/016/026`, A06 | `updatePreview` + `creationRevision` en [`preparation/service.ts`](../../../../web/src/domains/preparation/service.ts), UI de proposition | A06 **PASS PG** historique pour conflit ; ergonomie/provenance à vérifier |
++| Document dans le sas | `RG-CRE-027`, `PF-CRE-27`, A08/A09 | [`document/service.ts`](../../../../web/src/domains/document/service.ts) ; `documents` et `document_revisions` | A08/A09 **PASS PG** historiques, ML2 porte les révisions avancées |
++| Acte de création explicite | `RG-CRE-008..010/014`, A03/A15 | [`createProjectCommand`](../../../../web/src/domains/preparation/create-project.ts) dans une transaction PG | A03 **PASS**, A15 **PARTIAL** pour absence de tous effets D5–D9 |
+ | Verrou, unicité et idempotence | `RG-CRE-011..013/024`, A04/A05/A06/A12 | `createProjectCommand` : advisory lock par Pilote+clé, fingerprint, verrou de préparation, `ALREADY_CREATED`, CAS revision ; `reconcileCreateProject` lecture seule | A04/A06/A12 **PASS** PG historiques ; A05 **PARTIAL** car crash/restart non injecté |
+ | Même fil/documents après création | `RG-CRE-017..020/023`, A07/A08/A13 | `create-project.ts` attache `preparationProjectLinks`, `conversations.projectId`, `documents.projectId` dans même transaction | A07/A08 **PASS** historiques ; A13 récupération D3/D4 sélective **PARTIAL/NOT RUN** |
+ | Reprise et frontières D5–D9 | `RG-CRE-014/021/024`, A15/A16 | Création D2 ne fabrique pas explicitement cycle/Git ; contraintes des autres domaines à revisiter | A15/A16 **PARTIAL**, restauration réelle non prouvée |
+@@ -112,15 +112,15 @@
+[blank-context]
+ ### GAP-01 — Statut projet inventé depuis l'index du portefeuille
+[blank-context]
+-- **Exigence validée :** [D1 `RG-ACC-013`](../../../conception-fonctionnelle/acces-et-portefeuille.md), données de présentation honnêtes, sans état de cycle/avancement fabriqué.
+-- **Fait vérifié :** [`portfolio/page.tsx` lignes 34–40](../../../web/src/app/portfolio/page.tsx#L34-L40) : `statusForProject(index,total)` retourne `Actif` pour le premier projet, `En réflexion` pour le deuxième, `À reprendre` ensuite. [`portfolio.ts`](../../../web/src/domains/identity/portfolio.ts) renvoie `id/name/createdAt`, sans statut métier correspondant.
++- **Exigence validée :** [D1 `RG-ACC-013`](../../../../conception-fonctionnelle/acces-et-portefeuille.md), données de présentation honnêtes, sans état de cycle/avancement fabriqué.
++- **Fait vérifié :** [`portfolio/page.tsx` lignes 34–40](../../../../web/src/app/portfolio/page.tsx#L34-L40) : `statusForProject(index,total)` retourne `Actif` pour le premier projet, `En réflexion` pour le deuxième, `À reprendre` ensuite. [`portfolio.ts`](../../../../web/src/domains/identity/portfolio.ts) renvoie `id/name/createdAt`, sans statut métier correspondant.
+ - **Conclusion :** **contradiction de code `KNOWN GAP`** ; ni preuve visuelle ni critique de design Figma établie. Le libellé peut tromper le Pilote sur la réalité du projet.
+ - **Suite non autorisée :** inspecter navigateur, choisir un rendu seulement sourcé, tests de non-fabrication ; responsabilité D1 projection, interface D5 si un vrai cycle existe. Criticité/gate Morris à arbitrer.
+[blank-context]
+ ### GAP-02 — Erreur DB potentiellement présentée comme session invalide
+[blank-context]
+ - **Contrat :** R2 `RG-CRE-013` (échec non masqué) ; extension candidate D1 `RG-ACC-026/PF-ACC-26`.
+-- **Fait vérifié :** [`POST /api/preparations`](../../../web/src/app/api/preparations/route.ts) englobe `requireStudioSession` et `openOrCreatePreparation` dans un `try` ; le `catch` renvoie **toujours HTTP 401 `SESSION_INVALID`**. [`http-errors.ts`](../../../web/src/lib/http-errors.ts) distingue déjà 401, 500 et 503 ailleurs.
++- **Fait vérifié :** [`POST /api/preparations`](../../../../web/src/app/api/preparations/route.ts) englobe `requireStudioSession` et `openOrCreatePreparation` dans un `try` ; le `catch` renvoie **toujours HTTP 401 `SESSION_INVALID`**. [`http-errors.ts`](../../../../web/src/lib/http-errors.ts) distingue déjà 401, 500 et 503 ailleurs.
+ - **Conclusion :** **écart de code `KNOWN GAP`** de classification d'erreur. Aucun incident DB ou fuite d'information réel n'est ici revendiqué.
+ - **Suite non autorisée :** injection de faute PG et assertion route/UX ; séparation auth/non-auth à la frontière D1/D2 ; vérifier 401/503/500 sous tests négatifs.
+[blank-context]
+@@ -132,7 +132,7 @@
+[blank-context]
+ ## 5. Historique QA ML1 : verdicts propriétaires, non réexécutés
+[blank-context]
+-Source : [matrice ML1 §§7–8](../../ml1-entree-et-continuite/matrice-tracabilite.md), qualification locale DEV du 04/11/2026 au candidat C3. Les oracles postérieurs à la conception `DESIGN ONLY` y sont distincts.
++Source : [matrice ML1 §§7–8](../../../ml1-entree-et-continuite/matrice-tracabilite.md), qualification locale DEV du 04/11/2026 au candidat C3. Les oracles postérieurs à la conception `DESIGN ONLY` y sont distincts.
+[blank-context]
+ | QA | Verdict historique | Preuve et limite |
+ | --- | --- | --- |
+@@ -154,13 +154,13 @@
+ | A16 | **PARTIAL** | Pas restauration/restart réellement injecté |
+ | DATA-01 | OUT ML1 | Restauration backup, qualification R6/ENV distincte |
+[blank-context]
+-[L'As-Built ML1 §15](../../ml1-entree-et-continuite/specification-technique.md) déclare **22 tests unitaires, 26 intégrations PostgreSQL, 1 Playwright BROWSER DEV FAKE** PASS au candidat C3, ainsi qu'une recette utilisateur OAuth/Nora LIVE bornée acceptée avec réserves. Les tests n'ont pas été rejoués ici sur `main@deba6ee4`.
++[L'As-Built ML1 §15](../../../ml1-entree-et-continuite/specification-technique.md) déclare **22 tests unitaires, 26 intégrations PostgreSQL, 1 Playwright BROWSER DEV FAKE** PASS au candidat C3, ainsi qu'une recette utilisateur OAuth/Nora LIVE bornée acceptée avec réserves. Les tests n'ont pas été rejoués ici sur `main@deba6ee4`.
+[blank-context]
+ **Réserves historiques :** cookies DEV/RECETTE, CI Next initialement absente, A05/A13/A15/A16, DATA-01, Figma/Markdown et streaming. Attention : des changements ultérieurs existent (session adaptée à la lane, CI Next, UX G4) : il faut **requalifier sur la baseline actuelle**, ni perpétuer les constats anciens tels quels ni en inférer leur clôture.
+[blank-context]
+ ## 6. Conformité UX et fidélité Figma : non encore mesurées
+[blank-context]
+-Sources : [matrice ML1](../../ml1-entree-et-continuite/matrice-tracabilite.md) avec nœuds R3 (ex. `94:50` portefeuille, `94:135` sas, `94:214` fil projet, `158:264/336/912` variantes), [rapport G4](../../convergence-ux-parcours-pilote-nora/as-built-g4-figma-ux-transposition-2026-11-08.md).
++Sources : [matrice ML1](../../../ml1-entree-et-continuite/matrice-tracabilite.md) avec nœuds R3 (ex. `94:50` portefeuille, `94:135` sas, `94:214` fil projet, `158:264/336/912` variantes), [rapport G4](../../../convergence-ux-parcours-pilote-nora/as-built-g4-figma-ux-transposition-2026-11-08.md).
+[blank-context]
+ **Fait :** le rapport G4 annonce **19/20 frames IMPLEMENTED et 1 PARTIAL** pour son périmètre transversal, mais **F2/G5 NOT RUN**. Ce n'est **pas une certification visuelle** et ce nombre n'est pas un taux de conformité ML1.
+[blank-context]
+@@ -232,7 +232,7 @@
+[blank-context]
+ ## 11. Consolidation des huit capacités ML1, A01–A16 et apports ML2–ML4 (2026-11-10)
+[blank-context]
+-Le [bilan de clôture analytique ML1](consolidation-capacites-reserves-ml2-ml4.md) rapproche les **huit capacités** de [la matrice de traçabilité ML1](../../ml1-entree-et-continuite/matrice-tracabilite.md) des réalisations intégrées en ML2/ML3/ML4 et des observations de RECETTE, **en conservant les verdicts historiques**.
++Le [bilan de clôture analytique ML1](consolidation-capacites-reserves-ml2-ml4.md) rapproche les **huit capacités** de [la matrice de traçabilité ML1](../../../ml1-entree-et-continuite/matrice-tracabilite.md) des réalisations intégrées en ML2/ML3/ML4 et des observations de RECETTE, **en conservant les verdicts historiques**.
+[blank-context]
+ **Progrès établis :** récupération D4 sélective et documents/versionnés après ML2 ; véritable D5/D6 et guidance CKI après ML3 ; Git facultatif et parcours réel portefeuille→sas→projet, même fil et documents repris après ML4 ; CI Next exécutée lors des intégrations et cookie d'adaptateur DEV maintenant séparé par lane.
+[blank-context]
+```
+
+### construction/historique-livraisons/reconciliation-produit/ml1/reconciliation-e2e01-nora-connaissance.md
+
+```diff
+--- construction/reconciliation-produit/ml1/reconciliation-e2e01-nora-connaissance.md
++++ construction/historique-livraisons/reconciliation-produit/ml1/reconciliation-e2e01-nora-connaissance.md
+@@ -5,20 +5,20 @@
+ **Statut :** `E2E01 SOURCE-TO-CONTRACT RECONCILED / CODE INSPECTED / HISTORICAL PROOFS QUALIFIED / LIVE E2E AND FIGMA BROWSER NOT RUN / CP1 IN PROGRESS`.
+ **Session navigateur, worktree local et base runtime : NON OBSERVÉS.** Pas de réexécution de test dans cette revue.
+[blank-context]
+-[ML1 — Diagnostic de référence](diagnostic-acces-preparation-creation.md) · [D1 — 55 références](verification-detaillee-acces-portefeuille.md) · [D2 — 60 références](verification-detaillee-sas-creation-continuite.md) · [ML4B](../README.md).
++[ML1 — Diagnostic de référence](diagnostic-acces-preparation-creation.md) · [D1 — 55 références](verification-detaillee-acces-portefeuille.md) · [D2 — 60 références](verification-detaillee-sas-creation-continuite.md) · [ML4B](../../../reconciliation-produit/README.md).
+[blank-context]
+ ## 1. Résultat et responsabilités
+[blank-context]
+-**Contrat fondateur validé par Morris :** [Vision R1 §2.30, E2E 01](../../../cadrage/vision-produit.md) : le Pilote accède à ses projets, ouvre un **sas récupérable avant création**, reçoit l'aide utile et autonome de Nora, dispose d'un aperçu non autorisant, crée un projet **par acte dédié**, reprend le **même fil visible** et peut poursuivre **sans cycle ni dépôt Git imposé**. Options de reprise, échecs, doublons, réauthentification, sources et rattachement doivent être prouvés.
++**Contrat fondateur validé par Morris :** [Vision R1 §2.30, E2E 01](../../../../cadrage/vision-produit.md) : le Pilote accède à ses projets, ouvre un **sas récupérable avant création**, reçoit l'aide utile et autonome de Nora, dispose d'un aperçu non autorisant, crée un projet **par acte dédié**, reprend le **même fil visible** et peut poursuivre **sans cycle ni dépôt Git imposé**. Options de reprise, échecs, doublons, réauthentification, sources et rattachement doivent être prouvés.
+[blank-context]
+ Cette réconciliation s'appuie sur les **115 IDs propriétaires D1/D2 déjà inventoriés**, puis cherche les **interfaces pertinentes** des deux autres propriétaires, sans les compter deux fois ni prétendre auditer intégralement ML2 :
+[blank-context]
+-- **D1** : [Accès et portefeuille](../../../conception-fonctionnelle/acces-et-portefeuille.md), identité et navigation, `RG-ACC-001..025` et PF associés.
+-- **D2** : [Création et continuité du sas](../../../conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md), `RG-CRE-001..027` et `PF-CRE-01..27`, plus addenda candidats.
+-- **D3** : [Contexte, méthode et conduite gouvernée de Nora](../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md), en priorité `RG-CONV-001..006`, `RG-CTX-001..008`, `PF-01/03/18/24/25` ; qualité et usage de sources relèvent toujours de D3.
+-- **D4** : [Connaissance, sujets et continuité](../../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md), en priorité `RG-KNOW-001..015`, `016..020`, `PF-KNOW-02/06/07/10/11` ; sélection et écriture ont une frontière D3/D4.
++- **D1** : [Accès et portefeuille](../../../../conception-fonctionnelle/acces-et-portefeuille.md), identité et navigation, `RG-ACC-001..025` et PF associés.
++- **D2** : [Création et continuité du sas](../../../../conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md), `RG-CRE-001..027` et `PF-CRE-01..27`, plus addenda candidats.
++- **D3** : [Contexte, méthode et conduite gouvernée de Nora](../../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md), en priorité `RG-CONV-001..006`, `RG-CTX-001..008`, `PF-01/03/18/24/25` ; qualité et usage de sources relèvent toujours de D3.
++- **D4** : [Connaissance, sujets et continuité](../../../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md), en priorité `RG-KNOW-001..015`, `016..020`, `PF-KNOW-02/06/07/10/11` ; sélection et écriture ont une frontière D3/D4.
+ - **D5/D6/D9** : invariants **négatifs**, non-autorisation d'un cycle, mandat ou Git par la seule création, avec droit de lecture Git uniquement si l'accès réel existe.
+-- **R3** : [As-built G4](../../convergence-ux-parcours-pilote-nora/as-built-g4-figma-ux-transposition-2026-11-08.md) identifie les frames de parcours, mais `F2/G5 NOT RUN`.
++- **R3** : [As-built G4](../../../convergence-ux-parcours-pilote-nora/as-built-g4-figma-ux-transposition-2026-11-08.md) identifie les frames de parcours, mais `F2/G5 NOT RUN`.
+[blank-context]
+ **Frontière de périmètre :** on qualifie l'expérience ML1 avec ses interfaces. L'analyse exhaustive de la **mémoire vivante D4** et des **capacités conversationnelles D3 construites dans ML2** demeure une activité ML4B propriétaire de ML2, plus large que cet E2E01.
+[blank-context]
+@@ -26,12 +26,12 @@
+[blank-context]
+ | Étape R1 | Résultat métier contractuel | Traduction R2/R3 et code intégré | Preuve historique disponible | Qualification actuelle |
+ | --- | --- | --- | --- | --- |
+-| **1. Portefeuille personnel** | GitHub Studio personnel, projets et entrée création, sans Nora globale | D1 `RG-ACC-001/008/009/013/017`; [`auth.ts`](../../../web/src/lib/auth.ts), [`portfolio.ts`](../../../web/src/domains/identity/portfolio.ts), [`portfolio/page.tsx`](../../../web/src/app/portfolio/page.tsx). Frames `94:50, 158:264/336/912` | OAuth LIVE borné recette ML1 ; PG identité/owner ; BROWSER FAKE ML1 / G4 | **IMPLEMENTED SOURCE**, preuves limitées ; D1-GAP-01 statuts non sourcés ; fidélité Figma NON PROUVÉE |
+-| **2. Sas de travail utile** | Exploration libre, questions proportionnées, sources autorisées, sans projet ni cycle | D2 `RG-CRE-001/002/004/006/007` ; D3 `RG-CONV-001..005`. [`preparation/service.ts`](../../../web/src/domains/preparation/service.ts), [`conversation/service.ts`](../../../web/src/domains/conversation/service.ts), [`nora-adapter.ts`](../../../web/src/domains/conversation/nora-adapter.ts). Frame `94:135` | A01 PG/FAKE PASS ; A02 Nora LIVE API borné ; G4 chat-first FAKE ; pas d'évaluation cognitive E2E comparative | **DURABILITÉ SOURCE** ; **QUALITÉ COGNITIVE PARTIAL/NOT PROVEN**, consultation Git pré-projet NON ÉTABLIE |
+-| **3. Aperçu propositionnel** | Nom, finalité, contraintes, points ouverts, trajectoire éventuelle non décisionnelle | D2 `RG-CRE-003/005/016` ; D3 `RG-APP-001/003` ; D4 `RG-KNOW-001/005`. [`updatePreview`](../../../web/src/domains/preparation/service.ts), [`PreparationProposal.tsx`](../../../web/src/components/figma/PreparationProposal.tsx), [`knowledge/service.ts`](../../../web/src/domains/knowledge/service.ts) | A06 révision stale de **création** PG ; navigateur FAKE proposition ; pas d'oracle LIVE de pertinence/provenance | **APERÇU EN CODE** (nom/résumé, points ouverts) ; **complétude sémantique et concurrence PATCH** à qualifier, D2-GAP-03 |
+-| **4. Création autorisée** | Clic explicite, propriété, résultat DB vrai, un seul projet, aucun dépôt/cycle/mandat | D2 `RG-CRE-008..014/024/025`, D1 propriété ; [`create-project.ts`](../../../web/src/domains/preparation/create-project.ts), [route dédiée](../../../web/src/app/api/preparations/[preparationId]/create-project/route.ts), bouton [`PreparationProposal`](../../../web/src/components/figma/PreparationProposal.tsx) ; mission D2 [`intent-conduction.ts`](../../../web/src/domains/conversation/intent-conduction.ts) | A03/A04/A06/A10/A12 PG + FAKE PASS ; A05 et A15 PARTIAL ; tests scripted plus récents sur binding de mission, pas preuve navigateur LIVE complète | **TRANSACTION ATOMIQUE/IDEMPOTENTE SOURCE** ; **transport/erreurs/reprise UI NON PROUVÉS**, D2-GAP-01/02 |
+-| **5. Continuité sas → projet** | Même conversation visible, documents et informations utiles avec origine, sans résumé obligatoire | D2 `RG-CRE-017..020/022..024/027`; D3 `RG-CTX-001..003/006`; D4 `RG-KNOW-002/006/011/015..019`. [`project-context.ts`](../../../web/src/domains/preparation/project-context.ts) retrouve fil/documents/sujets via préparation, [`create-project.ts`](../../../web/src/domains/preparation/create-project.ts) attache dans TX, [`projects/:id/page.tsx`](../../../web/src/app/projects/[projectId]/page.tsx) | A07/A08 PASS PG et BROWSER FAKE ; Q19/Q20 ML2 PG/FAKE ciblés ; A13 sélection sémantique non prouvée à l'origine | **MÊME FIL DURABLE SOURCE + FAKE** ; pertinence réelle D3/D4, versions, droits et marqueur Figma **à prouver** |
+-| **6. Reprise libre après création** | Nora continue sans cycle obligatoire ; recommandations et trajectoire ne sont pas GO | D2 `RG-CRE-005/014/021/026` ; D3 `RG-CONV-002/005`, D5/D6 et D9 séparés. [`nora-adapter.ts`](../../../web/src/domains/conversation/nora-adapter.ts) distingue conseil et autorité ; [`postUserMessageAndNora`](../../../web/src/domains/conversation/service.ts) utilise contexte réel | A15 négatif ML1 PARTIAL ; tests PG de continuité multi-domaines et G4 FAKE ; Nora LIVE générale non qualifiée sur parcours complet | **IMPLÉMENTATION PARTIELLE ET INVARIANTS DE CONCEPTION**, aucun PASS E2E01 LIVE couvrant autorité + mémoire + UX |
++| **1. Portefeuille personnel** | GitHub Studio personnel, projets et entrée création, sans Nora globale | D1 `RG-ACC-001/008/009/013/017`; [`auth.ts`](../../../../web/src/lib/auth.ts), [`portfolio.ts`](../../../../web/src/domains/identity/portfolio.ts), [`portfolio/page.tsx`](../../../../web/src/app/portfolio/page.tsx). Frames `94:50, 158:264/336/912` | OAuth LIVE borné recette ML1 ; PG identité/owner ; BROWSER FAKE ML1 / G4 | **IMPLEMENTED SOURCE**, preuves limitées ; D1-GAP-01 statuts non sourcés ; fidélité Figma NON PROUVÉE |
++| **2. Sas de travail utile** | Exploration libre, questions proportionnées, sources autorisées, sans projet ni cycle | D2 `RG-CRE-001/002/004/006/007` ; D3 `RG-CONV-001..005`. [`preparation/service.ts`](../../../../web/src/domains/preparation/service.ts), [`conversation/service.ts`](../../../../web/src/domains/conversation/service.ts), [`nora-adapter.ts`](../../../../web/src/domains/conversation/nora-adapter.ts). Frame `94:135` | A01 PG/FAKE PASS ; A02 Nora LIVE API borné ; G4 chat-first FAKE ; pas d'évaluation cognitive E2E comparative | **DURABILITÉ SOURCE** ; **QUALITÉ COGNITIVE PARTIAL/NOT PROVEN**, consultation Git pré-projet NON ÉTABLIE |
++| **3. Aperçu propositionnel** | Nom, finalité, contraintes, points ouverts, trajectoire éventuelle non décisionnelle | D2 `RG-CRE-003/005/016` ; D3 `RG-APP-001/003` ; D4 `RG-KNOW-001/005`. [`updatePreview`](../../../../web/src/domains/preparation/service.ts), [`PreparationProposal.tsx`](../../../../web/src/components/figma/PreparationProposal.tsx), [`knowledge/service.ts`](../../../../web/src/domains/knowledge/service.ts) | A06 révision stale de **création** PG ; navigateur FAKE proposition ; pas d'oracle LIVE de pertinence/provenance | **APERÇU EN CODE** (nom/résumé, points ouverts) ; **complétude sémantique et concurrence PATCH** à qualifier, D2-GAP-03 |
++| **4. Création autorisée** | Clic explicite, propriété, résultat DB vrai, un seul projet, aucun dépôt/cycle/mandat | D2 `RG-CRE-008..014/024/025`, D1 propriété ; [`create-project.ts`](../../../../web/src/domains/preparation/create-project.ts), [route dédiée](../../../../web/src/app/api/preparations/[preparationId]/create-project/route.ts), bouton [`PreparationProposal`](../../../../web/src/components/figma/PreparationProposal.tsx) ; mission D2 [`intent-conduction.ts`](../../../../web/src/domains/conversation/intent-conduction.ts) | A03/A04/A06/A10/A12 PG + FAKE PASS ; A05 et A15 PARTIAL ; tests scripted plus récents sur binding de mission, pas preuve navigateur LIVE complète | **TRANSACTION ATOMIQUE/IDEMPOTENTE SOURCE** ; **transport/erreurs/reprise UI NON PROUVÉS**, D2-GAP-01/02 |
++| **5. Continuité sas → projet** | Même conversation visible, documents et informations utiles avec origine, sans résumé obligatoire | D2 `RG-CRE-017..020/022..024/027`; D3 `RG-CTX-001..003/006`; D4 `RG-KNOW-002/006/011/015..019`. [`project-context.ts`](../../../../web/src/domains/preparation/project-context.ts) retrouve fil/documents/sujets via préparation, [`create-project.ts`](../../../../web/src/domains/preparation/create-project.ts) attache dans TX, [`projects/:id/page.tsx`](../../../../web/src/app/projects/[projectId]/page.tsx) | A07/A08 PASS PG et BROWSER FAKE ; Q19/Q20 ML2 PG/FAKE ciblés ; A13 sélection sémantique non prouvée à l'origine | **MÊME FIL DURABLE SOURCE + FAKE** ; pertinence réelle D3/D4, versions, droits et marqueur Figma **à prouver** |
++| **6. Reprise libre après création** | Nora continue sans cycle obligatoire ; recommandations et trajectoire ne sont pas GO | D2 `RG-CRE-005/014/021/026` ; D3 `RG-CONV-002/005`, D5/D6 et D9 séparés. [`nora-adapter.ts`](../../../../web/src/domains/conversation/nora-adapter.ts) distingue conseil et autorité ; [`postUserMessageAndNora`](../../../../web/src/domains/conversation/service.ts) utilise contexte réel | A15 négatif ML1 PARTIAL ; tests PG de continuité multi-domaines et G4 FAKE ; Nora LIVE générale non qualifiée sur parcours complet | **IMPLÉMENTATION PARTIELLE ET INVARIANTS DE CONCEPTION**, aucun PASS E2E01 LIVE couvrant autorité + mémoire + UX |
+[blank-context]
+ **Point méthodologique :** un `PASS` A07 sur identité du fil ne prouve pas `RG-CTX-002` (sélection pertinente) ; l'existence de `SELECT` PostgreSQL ne prouve pas une mémoire vivante cognitive ; un écran `data-figma-frame` n'est pas un oracle de fidélité R3.
+[blank-context]
+@@ -50,16 +50,16 @@
+[blank-context]
+ ### 4.1 Persistance du fil distincte de la pertinence des souvenirs
+[blank-context]
+-- [`listMessages`](../../../web/src/domains/conversation/service.ts) retourne les messages du même `conversationId`; [`getOwnedProjectContext`](../../../web/src/domains/preparation/project-context.ts) réouvre avec `projectId` propriétaire et le `preparationId` associé. **C'est la continuité de l'historique visible**.
+-- Pour un nouveau tour, [`postUserMessageAndNora`](../../../web/src/domains/conversation/service.ts) fournit au modèle les **six derniers messages COMPLETE précédents**, limités à **200 caractères chacun**, puis les `knowledgeSnippets` sélectionnés et **cinq références de documents** ; la liste initiale de documents fournit essentiellement identité/titre/version/statut, pas nécessairement leur contenu.
+-- [`selectRelevantKnowledgeContext`](../../../web/src/domains/knowledge/service.ts) sélectionne un sous-ensemble d'acquis/points ouverts/sujets par classement **lexical borné** ; le résultat porte explicitement `selectionMethod: lexical-heuristic`. Ce mécanisme n'est ni nul ni une preuve d'une récupération adéquate lors d'un sujet reformulé/indirect.
+-- [`d4-read-tools.ts`](../../../web/src/domains/conversation/d4-read-tools.ts) apporte une **recherche supplémentaire et une lecture ciblée de révision** sous identité/portée serveur et budgets, avec statuts de couverture. [`nora-adapter.ts`](../../../web/src/domains/conversation/nora-adapter.ts) les propose à Nora selon la politique d'outils, **sans garantie que le modèle les appelle correctement en LIVE**.
++- [`listMessages`](../../../../web/src/domains/conversation/service.ts) retourne les messages du même `conversationId`; [`getOwnedProjectContext`](../../../../web/src/domains/preparation/project-context.ts) réouvre avec `projectId` propriétaire et le `preparationId` associé. **C'est la continuité de l'historique visible**.
++- Pour un nouveau tour, [`postUserMessageAndNora`](../../../../web/src/domains/conversation/service.ts) fournit au modèle les **six derniers messages COMPLETE précédents**, limités à **200 caractères chacun**, puis les `knowledgeSnippets` sélectionnés et **cinq références de documents** ; la liste initiale de documents fournit essentiellement identité/titre/version/statut, pas nécessairement leur contenu.
++- [`selectRelevantKnowledgeContext`](../../../../web/src/domains/knowledge/service.ts) sélectionne un sous-ensemble d'acquis/points ouverts/sujets par classement **lexical borné** ; le résultat porte explicitement `selectionMethod: lexical-heuristic`. Ce mécanisme n'est ni nul ni une preuve d'une récupération adéquate lors d'un sujet reformulé/indirect.
++- [`d4-read-tools.ts`](../../../../web/src/domains/conversation/d4-read-tools.ts) apporte une **recherche supplémentaire et une lecture ciblée de révision** sous identité/portée serveur et budgets, avec statuts de couverture. [`nora-adapter.ts`](../../../../web/src/domains/conversation/nora-adapter.ts) les propose à Nora selon la politique d'outils, **sans garantie que le modèle les appelle correctement en LIVE**.
+[blank-context]
+-**Qualification :** la reprise technique de la conversation et l'existence d'outils D4 sont des acquis. Le critère **R1 « mémoire utile sans transcript intégral »** demande une preuve de récupération *pertinente, exacte et actuelle* sur une question ancienne et reformulée, avec provenance et accès courant ; A13 initialement PARTIAL. [La matrice ML2](../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) rapporte Q19/Q20 couverts en PG/FAKE, et des essais LIVE bornés avec outils D4, mais **pas de preuve d'E2E01 LIVE complet ni comparatif cognitif consolidé**.
++**Qualification :** la reprise technique de la conversation et l'existence d'outils D4 sont des acquis. Le critère **R1 « mémoire utile sans transcript intégral »** demande une preuve de récupération *pertinente, exacte et actuelle* sur une question ancienne et reformulée, avec provenance et accès courant ; A13 initialement PARTIAL. [La matrice ML2](../../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) rapporte Q19/Q20 couverts en PG/FAKE, et des essais LIVE bornés avec outils D4, mais **pas de preuve d'E2E01 LIVE complet ni comparatif cognitif consolidé**.
+[blank-context]
+ ### 4.2 Capitalisation automatique : capacité réelle mais sélection sémantique limitée
+[blank-context]
+-- [`maybeCapitalizeFromExchange`](../../../web/src/domains/knowledge/service.ts) fonctionne après une réponse `COMPLETE`, avec verrou de propriété de tour et provenance `userMessageId/generationId`; absence de mutation D6 par cette voie.
++- [`maybeCapitalizeFromExchange`](../../../../web/src/domains/knowledge/service.ts) fonctionne après une réponse `COMPLETE`, avec verrou de propriété de tour et provenance `userMessageId/generationId`; absence de mutation D6 par cette voie.
+ - Son déclenchement inspecté utilise des **regex et signaux lexicaux** : thème nommé, comparaison/options, demande explicite de capitaliser, formulations précises `point ouvert` / `à clarifier`. Les acquis auto sont conservés comme **HYPOTHESIS/RECOMMENDATION**, pas FACT sans preuve.
+ - Cela ne démontre pas l'autonomie sémantique élevée de R1 §§2.8–2.12 (sujets vivants, émergence progressive, rappel opportun des points ouverts). L'algorithme peut manquer une question implicite ou un acquis important sans ces marqueurs ; **hypothèse raisonnable fondée sur le code, pas taux de rappel mesuré**.
+ - D4 possède également des fonctions transactionnelles **`ensureSubject/renameSubject/mergeSubjects/splitSubject`** et provenance/journal d'événements. Leur existence ne prouve pas que **Nora décide spontanément et pertinemment** du bon moment pour fusionner/scinder sans administration du Pilote. Cela relève du diagnostic ML2.
+@@ -67,14 +67,14 @@
+ ### 4.3 Sources Git avant création : asymétrie de capacité à vérifier
+[blank-context]
+ - **Contrat R1/R2 :** une source Git pertinente et **déjà autorisée** peut être consultée dans le sas sans créer de dépôt ni rattachement forcé (`RG-CRE-006/022`, `PF-CRE-05/20` et vision R1 §2.20).
+-- **Chemin D3 examiné :** [`nora-adapter.ts`](../../../web/src/domains/conversation/nora-adapter.ts) construit toujours des outils D4 bornés à `pilotId/preparationId`, mais n'ajoute les outils **`buildNoraGitReadTools` que si `input.toolScope.projectId` existe**. Avant création, le sas n'a par contrat **pas de `projectId`**.
++- **Chemin D3 examiné :** [`nora-adapter.ts`](../../../../web/src/domains/conversation/nora-adapter.ts) construit toujours des outils D4 bornés à `pilotId/preparationId`, mais n'ajoute les outils **`buildNoraGitReadTools` que si `input.toolScope.projectId` existe**. Avant création, le sas n'a par contrat **pas de `projectId`**.
+ - **Observation :** **aucune lecture Git par le chemin Nora LIVE inspecté avant projet n'est démontrée** ; la consultation d'un dépôt après création ne résout pas automatiquement le besoin pré-création. Ne pas en déduire que *toutes* les autres interfaces Git du produit sont absentes ni que Git devrait devenir obligatoire.
+ - **Prochaine preuve discriminante :** une source Git déjà accessible au Pilote en sas, autorisation actuelle, trace de lecture et référence/version citée dans la réponse, sans commande d'attachement ni création de projet.
+[blank-context]
+ ### 4.4 Continuation d'une intention composée : projet réussi ≠ mission totalement réalisée
+[blank-context]
+-- [`authorizeMissionBoundD2Create`](../../../web/src/domains/conversation/intent-conduction.ts) vérifie `clientIntentKey` et projet/nom attendus **côté serveur avant la mutation** ; la commande classique sans mission reste D2 seule.
+-- La [route de création](../../../web/src/app/api/preparations/[preparationId]/create-project/route.ts) peut appeler `continueAfterProjectCreated` **après** un `CREATED/ALREADY_CREATED` ; l'échec de continuation laisse le projet créé mais `missionContinue.continued=false`. [Les tests scripted](../../../web/tests/integration/intent-continuity-global.pg.test.ts) visent continuation D2→D4, unicité, récupération et cross-mission.
++- [`authorizeMissionBoundD2Create`](../../../../web/src/domains/conversation/intent-conduction.ts) vérifie `clientIntentKey` et projet/nom attendus **côté serveur avant la mutation** ; la commande classique sans mission reste D2 seule.
++- La [route de création](../../../../web/src/app/api/preparations/[preparationId]/create-project/route.ts) peut appeler `continueAfterProjectCreated` **après** un `CREATED/ALREADY_CREATED` ; l'échec de continuation laisse le projet créé mais `missionContinue.continued=false`. [Les tests scripted](../../../../web/tests/integration/intent-continuity-global.pg.test.ts) visent continuation D2→D4, unicité, récupération et cross-mission.
+ - Un projet effectivement créé est une **vérité D2**, pas la certification qu'un document demandé dans la même intention a été produit et sauvegardé. La restitution navigateur/Nora doit distinguer **résultat D2** et **reste D3/D4**, avec reprise durable.
+ - **Statut :** mécanismes et tests PG présents ; scénario LIVE Pilote « crée le projet puis prépare le document » interrompu à plusieurs étapes **non prouvé de bout en bout** par cette revue.
+[blank-context]
+```
+
+### construction/historique-livraisons/reconciliation-produit/ml1/verification-detaillee-acces-portefeuille.md
+
+```diff
+--- construction/reconciliation-produit/ml1/verification-detaillee-acces-portefeuille.md
++++ construction/historique-livraisons/reconciliation-produit/ml1/verification-detaillee-acces-portefeuille.md
+@@ -1,6 +1,6 @@
+ # SFIA Studio Next — ML4B / Contrôle individualisé D1 : accès et portefeuille
+[blank-context]
+-**Nature :** annexe analytique D1 non normative ; texte contractuel chez [R2 — Accès et portefeuille](../../../conception-fonctionnelle/acces-et-portefeuille.md).
++**Nature :** annexe analytique D1 non normative ; texte contractuel chez [R2 — Accès et portefeuille](../../../../conception-fonctionnelle/acces-et-portefeuille.md).
+ **Date :** 2026-11-10 ; **code inspecté :** `main@deba6ee40dfe0ac395555460a0bd7d6bc48d5aa4` ; branche candidate `docs/next-reconciliation-produit-ml1-20261110`.
+ **Statut :** `55/55 IDs R2 D1 RATTACHÉS / SOURCE-TO-CODE REVIEWED / PROOF PARTIAL / BROWSER & LIVE NOT RE-RUN / F2-G5 NOT RUN / NO CP1 GATE`.
+ **Local, DB réelle et navigateur : NON OBSERVÉS.** Aucune correction de code ou test exécuté dans cette revue. Retour au [diagnostic ML1](diagnostic-acces-preparation-creation.md).
+@@ -15,34 +15,34 @@
+[blank-context]
+ | Code | Référence à la baseline | Responsabilité |
+ | --- | --- | --- |
+-| `AU` | [`web/src/lib/auth.ts`](../../../web/src/lib/auth.ts) | GitHub OAuth uniquement identité Studio |
+-| `SE` | [`web/src/domains/identity/session.ts`](../../../web/src/domains/identity/session.ts) | Session Better Auth, vérification, révocation, DEV gate |
+-| `PR` | [`web/src/domains/identity/provision-pilot.ts`](../../../web/src/domains/identity/provision-pilot.ts) | Provision PilotId serveur |
+-| `PO` | [`web/src/domains/identity/portfolio.ts`](../../../web/src/domains/identity/portfolio.ts) | Requêtes propriétaire, préparations ouvertes |
+-| `AP` | [`web/src/app/api/portfolio/route.ts`](../../../web/src/app/api/portfolio/route.ts) | API portefeuille sous session |
+-| `UI` | [`web/src/app/portfolio/page.tsx`](../../../web/src/app/portfolio/page.tsx) | Cockpit, badges, UX, erreurs |
+-| `PC` | [`web/src/domains/preparation/project-context.ts`](../../../web/src/domains/preparation/project-context.ts) | Rattachement de projet propriétaire |
++| `AU` | [`web/src/lib/auth.ts`](../../../../web/src/lib/auth.ts) | GitHub OAuth uniquement identité Studio |
++| `SE` | [`web/src/domains/identity/session.ts`](../../../../web/src/domains/identity/session.ts) | Session Better Auth, vérification, révocation, DEV gate |
++| `PR` | [`web/src/domains/identity/provision-pilot.ts`](../../../../web/src/domains/identity/provision-pilot.ts) | Provision PilotId serveur |
++| `PO` | [`web/src/domains/identity/portfolio.ts`](../../../../web/src/domains/identity/portfolio.ts) | Requêtes propriétaire, préparations ouvertes |
++| `AP` | [`web/src/app/api/portfolio/route.ts`](../../../../web/src/app/api/portfolio/route.ts) | API portefeuille sous session |
++| `UI` | [`web/src/app/portfolio/page.tsx`](../../../../web/src/app/portfolio/page.tsx) | Cockpit, badges, UX, erreurs |
++| `PC` | [`web/src/domains/preparation/project-context.ts`](../../../../web/src/domains/preparation/project-context.ts) | Rattachement de projet propriétaire |
+ | `PJ` | [`web/src/app/api/projects/[projectId]/route.ts`](../../../web/src/app/api/projects/[projectId]/route.ts) | API projet et refus 404/401 |
+-| `PS` | [`web/src/domains/preparation/service.ts`](../../../web/src/domains/preparation/service.ts) | Préparation et conversation owner-scoped |
+-| `AR` | [`web/src/app/api/preparations/route.ts`](../../../web/src/app/api/preparations/route.ts) | POST préparation et gestion d'erreurs |
++| `PS` | [`web/src/domains/preparation/service.ts`](../../../../web/src/domains/preparation/service.ts) | Préparation et conversation owner-scoped |
++| `AR` | [`web/src/app/api/preparations/route.ts`](../../../../web/src/app/api/preparations/route.ts) | POST préparation et gestion d'erreurs |
+ | `AE` | [`web/src/app/api/preparations/[preparationId]/route.ts`](../../../web/src/app/api/preparations/[preparationId]/route.ts) | GET/PATCH préparation et gestion d'erreurs |
+-| `SR` | [`web/src/components/shell/StudioShell.tsx`](../../../web/src/components/shell/StudioShell.tsx) | Rail, navigation et statut affiché |
+-| `HE` | [`web/src/lib/http-errors.ts`](../../../web/src/lib/http-errors.ts) | Classification normalisée HTTP |
+-| `OB` | [`web/src/lib/observability.ts`](../../../web/src/lib/observability.ts) | Traçabilité et masquage |
++| `SR` | [`web/src/components/shell/StudioShell.tsx`](../../../../web/src/components/shell/StudioShell.tsx) | Rail, navigation et statut affiché |
++| `HE` | [`web/src/lib/http-errors.ts`](../../../../web/src/lib/http-errors.ts) | Classification normalisée HTTP |
++| `OB` | [`web/src/lib/observability.ts`](../../../../web/src/lib/observability.ts) | Traçabilité et masquage |
+ | `IP` | [`web/src/app/projects/[projectId]/page.tsx`](../../../web/src/app/projects/[projectId]/page.tsx) | Chargement et restitution du contexte projet |
+-| `GI` | [`web/src/domains/integrations/real-github-provider.ts`](../../../web/src/domains/integrations/real-github-provider.ts) | Capacité Git D9, séparée de D1 ; non revue intégralement |
++| `GI` | [`web/src/domains/integrations/real-github-provider.ts`](../../../../web/src/domains/integrations/real-github-provider.ts) | Capacité Git D9, séparée de D1 ; non revue intégralement |
+[blank-context]
+ ## 3. Références de tests lues ou localisées, sans réexécution
+[blank-context]
+ | Code | Test | Portée du contrat de test |
+ | --- | --- | --- |
+-| `T1` | [`web/tests/integration/identity-session.pg.test.ts`](../../../web/tests/integration/identity-session.pg.test.ts) | PG : identity stable, deux Pilotes, refus DEV non autorisé ; OAuth simulé |
+-| `T2` | [`web/tests/integration/portfolio-a1.pg.test.ts`](../../../web/tests/integration/portfolio-a1.pg.test.ts) | PG : propriétaire, OPEN non attachée, 25/page |
+-| `T3` | [`web/tests/e2e/ml1-smoke.spec.ts`](../../../web/tests/e2e/ml1-smoke.spec.ts) | Playwright BROWSER FAKE : Projet A, reprise, Pilot B 404 |
+-| `T4` | [`web/tests/e2e/g4-b1-b4-correctifs.spec.ts`](../../../web/tests/e2e/g4-b1-b4-correctifs.spec.ts) | Playwright BROWSER FAKE : reprise GET sans POST |
+-| `T5` | [`web/tests/unit/http-errors.test.ts`](../../../web/tests/unit/http-errors.test.ts) | UNIT : 401/503/500 et secret non renvoyé par classifieur |
+-| `T6` | [`web/tests/unit/observability.test.ts`](../../../web/tests/unit/observability.test.ts) | UNIT : masquage, lane et sink read-only |
+-| `T7` | [`web/tests/unit/dev-login-host.test.ts`](../../../web/tests/unit/dev-login-host.test.ts) | UNIT : anti-spoof Host/proxy et DEV consume gate |
++| `T1` | [`web/tests/integration/identity-session.pg.test.ts`](../../../../web/tests/integration/identity-session.pg.test.ts) | PG : identity stable, deux Pilotes, refus DEV non autorisé ; OAuth simulé |
++| `T2` | [`web/tests/integration/portfolio-a1.pg.test.ts`](../../../../web/tests/integration/portfolio-a1.pg.test.ts) | PG : propriétaire, OPEN non attachée, 25/page |
++| `T3` | [`web/tests/e2e/ml1-smoke.spec.ts`](../../../../web/tests/e2e/ml1-smoke.spec.ts) | Playwright BROWSER FAKE : Projet A, reprise, Pilot B 404 |
++| `T4` | [`web/tests/e2e/g4-b1-b4-correctifs.spec.ts`](../../../../web/tests/e2e/g4-b1-b4-correctifs.spec.ts) | Playwright BROWSER FAKE : reprise GET sans POST |
++| `T5` | [`web/tests/unit/http-errors.test.ts`](../../../../web/tests/unit/http-errors.test.ts) | UNIT : 401/503/500 et secret non renvoyé par classifieur |
++| `T6` | [`web/tests/unit/observability.test.ts`](../../../../web/tests/unit/observability.test.ts) | UNIT : masquage, lane et sink read-only |
++| `T7` | [`web/tests/unit/dev-login-host.test.ts`](../../../../web/tests/unit/dev-login-host.test.ts) | UNIT : anti-spoof Host/proxy et DEV consume gate |
+[blank-context]
+ ## 4. Matrice exhaustive des 55 identifiants D1
+[blank-context]
+@@ -122,11 +122,11 @@
+[blank-context]
+ | Repère | Type | Références | Démonstration au code / limite | Piste de contrôle, non autorisée en construction |
+ | --- | --- | --- | --- | --- |
+-| **D1-GAP-01** | **Contradiction de code** | `RG-ACC-013`, `PF-ACC-11` | [`portfolio/page.tsx#L34-L40`](../../../web/src/app/portfolio/page.tsx#L34-L40) attribue Actif, En réflexion, À reprendre par **index** ; [`portfolio.ts`](../../../web/src/domains/identity/portfolio.ts) ne livre pas de statut de projet. La carte « Reprises récentes » compte les préparations ouvertes, sans critère de récence. | Vérification navigateur puis retirer/remplacer états non sourcés selon contrat |
+-| **D1-GAP-02** | **Erreur classée à tort en source** | candidat `RG-ACC-026`, D2 `RG-CRE-013` | [`POST /api/preparations`](../../../web/src/app/api/preparations/route.ts) renvoie **401 SESSION_INVALID pour toute exception** ; [`GET/PATCH /api/preparations/:id`](../../../web/src/app/api/preparations/[preparationId]/route.ts) transforme aussi les exceptions non-404 (GET) et toutes les exceptions (PATCH) en 401. [`http-errors.ts`](../../../web/src/lib/http-errors.ts) distingue 401/500/503. | Injection DB/HTTP et erreur API distincte de l'identité |
+-| **D1-GAP-03** | **Risque d'exposition technique par le code** | `RG-ACC-015/021`, `PF-ACC-24`, candidat `RG-ACC-028` | [`portfolio.ts`](../../../web/src/domains/identity/portfolio.ts) produit `{kind:"unavailable",reason:e.message}` sur erreur non StudioError ; [`GET /api/portfolio`](../../../web/src/app/api/portfolio/route.ts) sérialise cet objet ; [`portfolio/page.tsx`](../../../web/src/app/portfolio/page.tsx) affiche `p.reason`. **Aucune fuite sensible observée.** | Test d'injection avec chaîne interne artificielle, classification et masquage |
+-| **D1-GAP-04** | **Erreur Better Auth conditionnellement déqualifiée** | `RG-ACC-002/006`, candidat `RG-ACC-026` | [`session.ts`](../../../web/src/domains/identity/session.ts) transforme les erreurs DB reconnues en 503 mais les autres erreurs de l'appel Better Auth en `null`, pouvant conduire à une apparence de non-authentification. Événement réel non observé. | Simuler erreurs de provider distinctes de 401, contrôler réponse et diagnostic |
+-| **D1-GAP-05** | **Affichage session non autoritatif** | `RG-ACC-013`, `PF-ACC-11`, possiblement `RG-ACC-006` | [`StudioShell.tsx`](../../../web/src/components/shell/StudioShell.tsx) affiche « Connecté » selon `pathname` projet/sas via `inProductSpace`, **pas** selon état session vérifié. Cas utilisateur avec session expirée non observé. | Capturer shell lors d'expiration/rechargement et vérifier l'honnêteté de l'état |
++| **D1-GAP-01** | **Contradiction de code** | `RG-ACC-013`, `PF-ACC-11` | [`portfolio/page.tsx#L34-L40`](../../../../web/src/app/portfolio/page.tsx#L34-L40) attribue Actif, En réflexion, À reprendre par **index** ; [`portfolio.ts`](../../../../web/src/domains/identity/portfolio.ts) ne livre pas de statut de projet. La carte « Reprises récentes » compte les préparations ouvertes, sans critère de récence. | Vérification navigateur puis retirer/remplacer états non sourcés selon contrat |
++| **D1-GAP-02** | **Erreur classée à tort en source** | candidat `RG-ACC-026`, D2 `RG-CRE-013` | [`POST /api/preparations`](../../../../web/src/app/api/preparations/route.ts) renvoie **401 SESSION_INVALID pour toute exception** ; [`GET/PATCH /api/preparations/:id`](../../../../web/src/app/api/preparations/[preparationId]/route.ts) transforme aussi les exceptions non-404 (GET) et toutes les exceptions (PATCH) en 401. [`http-errors.ts`](../../../../web/src/lib/http-errors.ts) distingue 401/500/503. | Injection DB/HTTP et erreur API distincte de l'identité |
++| **D1-GAP-03** | **Risque d'exposition technique par le code** | `RG-ACC-015/021`, `PF-ACC-24`, candidat `RG-ACC-028` | [`portfolio.ts`](../../../../web/src/domains/identity/portfolio.ts) produit `{kind:"unavailable",reason:e.message}` sur erreur non StudioError ; [`GET /api/portfolio`](../../../../web/src/app/api/portfolio/route.ts) sérialise cet objet ; [`portfolio/page.tsx`](../../../../web/src/app/portfolio/page.tsx) affiche `p.reason`. **Aucune fuite sensible observée.** | Test d'injection avec chaîne interne artificielle, classification et masquage |
++| **D1-GAP-04** | **Erreur Better Auth conditionnellement déqualifiée** | `RG-ACC-002/006`, candidat `RG-ACC-026` | [`session.ts`](../../../../web/src/domains/identity/session.ts) transforme les erreurs DB reconnues en 503 mais les autres erreurs de l'appel Better Auth en `null`, pouvant conduire à une apparence de non-authentification. Événement réel non observé. | Simuler erreurs de provider distinctes de 401, contrôler réponse et diagnostic |
++| **D1-GAP-05** | **Affichage session non autoritatif** | `RG-ACC-013`, `PF-ACC-11`, possiblement `RG-ACC-006` | [`StudioShell.tsx`](../../../../web/src/components/shell/StudioShell.tsx) affiche « Connecté » selon `pathname` projet/sas via `inProductSpace`, **pas** selon état session vérifié. Cas utilisateur avec session expirée non observé. | Capturer shell lors d'expiration/rechargement et vérifier l'honnêteté de l'état |
+[blank-context]
+ **Précaution majeure :** D1-GAP-01 et D1-GAP-02 sont des contradictions déterministes dans les chemins de code inspectés ; D1-GAP-03 est une **propagation possible de message technique**, pas une exfiltration démontrée ; D1-GAP-04 et D1-GAP-05 sont des **risques conditionnels**. Ni impact réel ni criticité n'ont été mesurés. Aucun correctif ni priorisation ML4C ne découle automatiquement de cette analyse.
+[blank-context]
+```
+
+### construction/historique-livraisons/reconciliation-produit/ml1/verification-detaillee-sas-creation-continuite.md
+
+```diff
+--- construction/reconciliation-produit/ml1/verification-detaillee-sas-creation-continuite.md
++++ construction/historique-livraisons/reconciliation-produit/ml1/verification-detaillee-sas-creation-continuite.md
+@@ -5,11 +5,11 @@
+ **État :** `60/60 R2 IDS SOURCE MAPPED / 54 HISTORICAL VALIDATED + 6 CANDIDATE / CODE READ-ONLY / BEHAVIOR PROOF PARTIAL / F2-G5 NOT RUN / CP1 OPEN`.
+ **Local, DB réelle, navigateur et nouveaux tests :** NON OBSERVÉS ou NOT RUN.
+[blank-context]
+-[Diagnostic ML1](diagnostic-acces-preparation-creation.md) · [D1](verification-detaillee-acces-portefeuille.md) · [ML4B](../README.md).
++[Diagnostic ML1](diagnostic-acces-preparation-creation.md) · [D1](verification-detaillee-acces-portefeuille.md) · [ML4B](../../../reconciliation-produit/README.md).
+[blank-context]
+ ## 1. Contrat R2 et discipline de couverture
+[blank-context]
+-**Propriétaire normatif :** [D2 — Création de projet et continuité du sas](../../../conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md). Les `RG-CRE-001..026` et `PF-CRE-01..26` sont historiquement validés le 02/11/2026 ; `RG-CRE-027/PF-CRE-27` validés le 03/11 (premier document du sas). Les `RG-CRE-028..030/PF-CRE-28..30` restent **CANDIDATE** dans l'addendum observabilité du 05/11, orientation validée mais textes non automatiquement promus.
++**Propriétaire normatif :** [D2 — Création de projet et continuité du sas](../../../../conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md). Les `RG-CRE-001..026` et `PF-CRE-01..26` sont historiquement validés le 02/11/2026 ; `RG-CRE-027/PF-CRE-27` validés le 03/11 (premier document du sas). Les `RG-CRE-028..030/PF-CRE-28..30` restent **CANDIDATE** dans l'addendum observabilité du 05/11, orientation validée mais textes non automatiquement promus.
+[blank-context]
+ **Résultat Pilote :** un sas personnel durable, investigation Nora libre, aperçu propositionnel, création exclusivement sur l'acte « Créer le projet », effet confirmé, même fil/documents dans le projet créé, sans cycle, CKI, mandat, dépôt ou Cursor induits.
+[blank-context]
+@@ -19,38 +19,38 @@
+[blank-context]
+ | Réf | Code / responsabilité |
+ | --- | --- |
+-| `PS` | [`web/src/domains/preparation/service.ts`](../../../web/src/domains/preparation/service.ts) |
+-| `DB` | [`web/src/db/schema.ts`](../../../web/src/db/schema.ts) |
+-| `CC` | [`web/src/domains/preparation/create-project.ts`](../../../web/src/domains/preparation/create-project.ts) |
++| `PS` | [`web/src/domains/preparation/service.ts`](../../../../web/src/domains/preparation/service.ts) |
++| `DB` | [`web/src/db/schema.ts`](../../../../web/src/db/schema.ts) |
++| `CC` | [`web/src/domains/preparation/create-project.ts`](../../../../web/src/domains/preparation/create-project.ts) |
+ | `CP` | [`web/src/app/api/preparations/[preparationId]/create-project/route.ts`](../../../web/src/app/api/preparations/[preparationId]/create-project/route.ts) |
+ | `RE` | [`web/src/app/api/preparations/[preparationId]/reconcile/route.ts`](../../../web/src/app/api/preparations/[preparationId]/reconcile/route.ts) |
+ | `UI` | [`web/src/app/preparations/[preparationId]/page.tsx`](../../../web/src/app/preparations/[preparationId]/page.tsx) |
+ | `PJ` | [`web/src/app/projects/[projectId]/page.tsx`](../../../web/src/app/projects/[projectId]/page.tsx) |
+-| `PC` | [`web/src/domains/preparation/project-context.ts`](../../../web/src/domains/preparation/project-context.ts) |
+-| `NR` | [`web/src/domains/conversation/nora-adapter.ts`](../../../web/src/domains/conversation/nora-adapter.ts) |
+-| `CM` | [`web/src/domains/conversation/service.ts`](../../../web/src/domains/conversation/service.ts) |
+-| `MI` | [`web/src/domains/conversation/intent-conduction.ts`](../../../web/src/domains/conversation/intent-conduction.ts) |
+-| `DO` | [`web/src/domains/document/service.ts`](../../../web/src/domains/document/service.ts) |
+-| `KN` | [`web/src/domains/knowledge/service.ts`](../../../web/src/domains/knowledge/service.ts) |
+-| `PO` | [`web/src/domains/identity/portfolio.ts`](../../../web/src/domains/identity/portfolio.ts) |
+-| `ER` | [`web/src/lib/http-errors.ts`](../../../web/src/lib/http-errors.ts) |
+-| `OB` | [`web/src/lib/observability.ts`](../../../web/src/lib/observability.ts) |
+-| `PA` | [`web/src/app/api/preparations/route.ts`](../../../web/src/app/api/preparations/route.ts) |
++| `PC` | [`web/src/domains/preparation/project-context.ts`](../../../../web/src/domains/preparation/project-context.ts) |
++| `NR` | [`web/src/domains/conversation/nora-adapter.ts`](../../../../web/src/domains/conversation/nora-adapter.ts) |
++| `CM` | [`web/src/domains/conversation/service.ts`](../../../../web/src/domains/conversation/service.ts) |
++| `MI` | [`web/src/domains/conversation/intent-conduction.ts`](../../../../web/src/domains/conversation/intent-conduction.ts) |
++| `DO` | [`web/src/domains/document/service.ts`](../../../../web/src/domains/document/service.ts) |
++| `KN` | [`web/src/domains/knowledge/service.ts`](../../../../web/src/domains/knowledge/service.ts) |
++| `PO` | [`web/src/domains/identity/portfolio.ts`](../../../../web/src/domains/identity/portfolio.ts) |
++| `ER` | [`web/src/lib/http-errors.ts`](../../../../web/src/lib/http-errors.ts) |
++| `OB` | [`web/src/lib/observability.ts`](../../../../web/src/lib/observability.ts) |
++| `PA` | [`web/src/app/api/preparations/route.ts`](../../../../web/src/app/api/preparations/route.ts) |
+ | `PE` | [`web/src/app/api/preparations/[preparationId]/route.ts`](../../../web/src/app/api/preparations/[preparationId]/route.ts) |
+[blank-context]
+ ## 3. Tests identifiés, preuve historique seulement
+[blank-context]
+ | Réf | Test au dépôt |
+ | --- | --- |
+-| `P1` | [`web/tests/integration/create-project.pg.test.ts`](../../../web/tests/integration/create-project.pg.test.ts) |
+-| `P2` | [`web/tests/e2e/ml1-smoke.spec.ts`](../../../web/tests/e2e/ml1-smoke.spec.ts) |
+-| `P3` | [`web/tests/e2e/g4-chat-first-sas.spec.ts`](../../../web/tests/e2e/g4-chat-first-sas.spec.ts) |
+-| `P4` | [`web/tests/e2e/g4-b1-b4-correctifs.spec.ts`](../../../web/tests/e2e/g4-b1-b4-correctifs.spec.ts) |
+-| `P5` | [`web/tests/integration/intent-continuity-global.pg.test.ts`](../../../web/tests/integration/intent-continuity-global.pg.test.ts) |
+-| `P6` | [`web/tests/unit/intent-conduction.test.ts`](../../../web/tests/unit/intent-conduction.test.ts) |
+-| `P7` | [`web/tests/unit/non-effects.test.ts`](../../../web/tests/unit/non-effects.test.ts) |
++| `P1` | [`web/tests/integration/create-project.pg.test.ts`](../../../../web/tests/integration/create-project.pg.test.ts) |
++| `P2` | [`web/tests/e2e/ml1-smoke.spec.ts`](../../../../web/tests/e2e/ml1-smoke.spec.ts) |
++| `P3` | [`web/tests/e2e/g4-chat-first-sas.spec.ts`](../../../../web/tests/e2e/g4-chat-first-sas.spec.ts) |
++| `P4` | [`web/tests/e2e/g4-b1-b4-correctifs.spec.ts`](../../../../web/tests/e2e/g4-b1-b4-correctifs.spec.ts) |
++| `P5` | [`web/tests/integration/intent-continuity-global.pg.test.ts`](../../../../web/tests/integration/intent-continuity-global.pg.test.ts) |
++| `P6` | [`web/tests/unit/intent-conduction.test.ts`](../../../../web/tests/unit/intent-conduction.test.ts) |
++| `P7` | [`web/tests/unit/non-effects.test.ts`](../../../../web/tests/unit/non-effects.test.ts) |
+[blank-context]
+-**Historique à préserver :** [matrice ML1 §7 et §8](../../ml1-entree-et-continuite/matrice-tracabilite.md). A01/A03/A04/A06/A07/A08/A09/A10/A12/A14 ont des PASS bornés ; A02 est LIVE borné ; A05/A13/A15/A16 demeurent PARTIAL/NOT RUN, A11 hors ML1. Les tests de continuation multi-domaines PG SCRIPTED ne prouvent pas Nora LIVE ni la reprise browser après perte ACK.
++**Historique à préserver :** [matrice ML1 §7 et §8](../../../ml1-entree-et-continuite/matrice-tracabilite.md). A01/A03/A04/A06/A07/A08/A09/A10/A12/A14 ont des PASS bornés ; A02 est LIVE borné ; A05/A13/A15/A16 demeurent PARTIAL/NOT RUN, A11 hors ML1. Les tests de continuation multi-domaines PG SCRIPTED ne prouvent pas Nora LIVE ni la reprise browser après perte ACK.
+[blank-context]
+ ## 4. Inventaire individuel — 60 références
+[blank-context]
+@@ -135,23 +135,23 @@
+[blank-context]
+ ### D2-GAP-01 — Erreur DB ou applicative classée « session invalide »
+[blank-context]
+-Le [POST de création](../../../web/src/app/api/preparations/[preparationId]/create-project/route.ts) et le [GET de réconciliation](../../../web/src/app/api/preparations/[preparationId]/reconcile/route.ts) entourent session, opérations et DB d'un `catch` retournant **401 SESSION_INVALID pour toute exception**. [POST sas](../../../web/src/app/api/preparations/route.ts) et [GET/PATCH sas](../../../web/src/app/api/preparations/[preparationId]/route.ts) présentent des comportements analogues (GET distingue seulement 404). Pourtant [`http-errors.ts`](../../../web/src/lib/http-errors.ts) distingue dépendance 503 / interne 500. **Contradiction de code**, pas incident HTTP injecté. Impact `RG-CRE-013`, `PF-CRE-09/12/16/22`, candidats `RG-CRE-029/PF-CRE-30`. Même famille que D1-GAP-02 : **ne pas compter deux défauts de production identiques**.
++Le [POST de création](../../../../web/src/app/api/preparations/[preparationId]/create-project/route.ts) et le [GET de réconciliation](../../../../web/src/app/api/preparations/[preparationId]/reconcile/route.ts) entourent session, opérations et DB d'un `catch` retournant **401 SESSION_INVALID pour toute exception**. [POST sas](../../../../web/src/app/api/preparations/route.ts) et [GET/PATCH sas](../../../../web/src/app/api/preparations/[preparationId]/route.ts) présentent des comportements analogues (GET distingue seulement 404). Pourtant [`http-errors.ts`](../../../../web/src/lib/http-errors.ts) distingue dépendance 503 / interne 500. **Contradiction de code**, pas incident HTTP injecté. Impact `RG-CRE-013`, `PF-CRE-09/12/16/22`, candidats `RG-CRE-029/PF-CRE-30`. Même famille que D1-GAP-02 : **ne pas compter deux défauts de production identiques**.
+[blank-context]
+ ### D2-GAP-02 — Perte d'ACK : réconciliation serveur non mobilisée par l'écran
+[blank-context]
+-[`createProjectCommand`](../../../web/src/domains/preparation/create-project.ts) possède lock PG, clé, fingerprint, transaction, `ALREADY_CREATED` et `reconcileCreateProject` en **lecture seule**, exposée par [GET `/reconcile`](../../../web/src/app/api/preparations/[preparationId]/reconcile/route.ts). Mais [`createProject()` dans `page.tsx`](../../../web/src/app/preparations/[preparationId]/page.tsx) **ne fait pas appel à `/reconcile` et n'a pas de `catch/finally` autour de `fetch` ou `res.json()`**. Après erreur transport ou parsing, `busy` peut rester vrai et la reprise guidée n'est pas établie. **Défaut de chemin client source confirmé ; comportement exact en navigateur NOT RUN**. `RG-CRE-010/011/013/020/024`, `PF-CRE-11/16/22`, candidat `RG-CRE-029/PF-CRE-29`. A05 PG replay historique PARTIAL ne prouve pas la récupération UX après crash.
++[`createProjectCommand`](../../../../web/src/domains/preparation/create-project.ts) possède lock PG, clé, fingerprint, transaction, `ALREADY_CREATED` et `reconcileCreateProject` en **lecture seule**, exposée par [GET `/reconcile`](../../../../web/src/app/api/preparations/[preparationId]/reconcile/route.ts). Mais [`createProject()` dans `page.tsx`](../../../../web/src/app/preparations/[preparationId]/page.tsx) **ne fait pas appel à `/reconcile` et n'a pas de `catch/finally` autour de `fetch` ou `res.json()`**. Après erreur transport ou parsing, `busy` peut rester vrai et la reprise guidée n'est pas établie. **Défaut de chemin client source confirmé ; comportement exact en navigateur NOT RUN**. `RG-CRE-010/011/013/020/024`, `PF-CRE-11/16/22`, candidat `RG-CRE-029/PF-CRE-29`. A05 PG replay historique PARTIAL ne prouve pas la récupération UX après crash.
+[blank-context]
+ ### D2-GAP-03 — Proposition concurrente sans contrôle de version atomique
+[blank-context]
+-[`updatePreview`](../../../web/src/domains/preparation/service.ts) lit `creationRevision`, calcule `nextRev`, puis effectue un UPDATE par `id + ownerPilotId`, sans comparaison atomique à la révision précédemment lue. Deux PATCH simultanés pourraient écraser une proposition avec la même révision. **Risque source de perte de mise à jour, non reproduit en PG ; l'obligation exacte de concurrence de la proposition reste à qualifier dans R2**. `RG-CRE-003/016`, `PF-CRE-03/23`.
++[`updatePreview`](../../../../web/src/domains/preparation/service.ts) lit `creationRevision`, calcule `nextRev`, puis effectue un UPDATE par `id + ownerPilotId`, sans comparaison atomique à la révision précédemment lue. Deux PATCH simultanés pourraient écraser une proposition avec la même révision. **Risque source de perte de mise à jour, non reproduit en PG ; l'obligation exacte de concurrence de la proposition reste à qualifier dans R2**. `RG-CRE-003/016`, `PF-CRE-03/23`.
+[blank-context]
+ ### D2-GAP-04 — Préparation et conversation créées hors transaction commune
+[blank-context]
+-[`openOrCreatePreparation`](../../../web/src/domains/preparation/service.ts) insère une préparation, puis une conversation via deux INSERT séparés. Une panne entre les deux peut laisser `OPEN` sans conversation ; [`postUserMessageAndNora`](../../../web/src/domains/conversation/service.ts) attend une conversation. **Scénario conditionnel**, non injecté ni prouvé en environnement ; exigence de continuité à contrôler : `RG-CRE-001/015/017/024`, `PF-CRE-01/12/22`.
++[`openOrCreatePreparation`](../../../../web/src/domains/preparation/service.ts) insère une préparation, puis une conversation via deux INSERT séparés. Une panne entre les deux peut laisser `OPEN` sans conversation ; [`postUserMessageAndNora`](../../../../web/src/domains/conversation/service.ts) attend une conversation. **Scénario conditionnel**, non injecté ni prouvé en environnement ; exigence de continuité à contrôler : `RG-CRE-001/015/017/024`, `PF-CRE-01/12/22`.
+[blank-context]
+ ### D2-GAP-05 — Création D2 confirmée ≠ continuation cognitive composite confirmée
+[blank-context]
+-Le [POST create-project](../../../web/src/app/api/preparations/[preparationId]/create-project/route.ts) autorise la mission liée **avant** l'effet D2, puis peut lancer `continueAfterProjectCreated` après `CREATED`. En cas d'exception de continuation, il renvoie `missionContinue.continued=false` tout en préservant le résultat projet. Ce partage d'autorité **peut être légitime**, mais l'UX et les preuves doivent distinguer projet créé et intention composite accomplie. [Tests de continuité globale](../../../web/tests/integration/intent-continuity-global.pg.test.ts) disponibles en PG SCRIPTED ; reprise D3/D4 LIVE et cohérence Nora à requalifier. **RISQUE/FRONTIÈRE, pas défaut D2 établi.**
++Le [POST create-project](../../../../web/src/app/api/preparations/[preparationId]/create-project/route.ts) autorise la mission liée **avant** l'effet D2, puis peut lancer `continueAfterProjectCreated` après `CREATED`. En cas d'exception de continuation, il renvoie `missionContinue.continued=false` tout en préservant le résultat projet. Ce partage d'autorité **peut être légitime**, mais l'UX et les preuves doivent distinguer projet créé et intention composite accomplie. [Tests de continuité globale](../../../../web/tests/integration/intent-continuity-global.pg.test.ts) disponibles en PG SCRIPTED ; reprise D3/D4 LIVE et cohérence Nora à requalifier. **RISQUE/FRONTIÈRE, pas défaut D2 établi.**
+[blank-context]
+ ## 6. Acquisition de preuve et suite de ML4B
+[blank-context]
+```
+
+### construction/historique-livraisons/reconciliation-produit/ml2/consolidation-capacites-qa-reserves-ml2-ml4.md
+
+```diff
+--- construction/reconciliation-produit/ml2/consolidation-capacites-qa-reserves-ml2-ml4.md
++++ construction/historique-livraisons/reconciliation-produit/ml2/consolidation-capacites-qa-reserves-ml2-ml4.md
+@@ -5,22 +5,22 @@
+ **Observations directes dans cette revue :** lecture Git uniquement. Local, base active, RECETTE en cours, navigation réelle, fournisseur LIVE, Figma natif : **NON OBSERVÉS**. Pas de test réexécuté.
+ **Statut :** `ML2 17/17 CAPABILITIES + Q01–Q29 + COG-01–07 + OBS-Q01–12 HISTORICALLY RECONCILED / D3+D4 164/164 SOURCE IDS MAPPED / GLOBAL BEHAVIOR NOT CERTIFIED / CP1 OPEN`.
+[blank-context]
+-[Diagnostic ML2 de base](diagnostic-ml2-contrats-capacites.md) · [D3 individualisée](verification-detaillee-conduite-nora-d3.md) · [D4 individualisée](verification-detaillee-connaissance-d4.md) · [E2E03/E2E04](reconciliation-e2e03-e2e04-preuves.md) · [Index ML4B](../README.md).
++[Diagnostic ML2 de base](diagnostic-ml2-contrats-capacites.md) · [D3 individualisée](verification-detaillee-conduite-nora-d3.md) · [D4 individualisée](verification-detaillee-connaissance-d4.md) · [E2E03/E2E04](reconciliation-e2e03-e2e04-preuves.md) · [Index ML4B](../../../reconciliation-produit/README.md).
+[blank-context]
+ ## 1. Résultat Pilote, domaines propriétaires et histoire
+[blank-context]
+ Le résultat R1 n'est **pas** « un chatbot et une base de documents ». Il est : **Nora comprend et challenge, enquête avec les sources disponibles, rédige et révise fidèlement, restitue clairement, capitalise avec discernement et retrouve le contexte réellement applicable** après une session, une transition de cycle ou un autre échange du même fil.
+[blank-context]
+-Le contrat [ML2 R5 §1](../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) possède **17 capacités `ML2-COH-01..17`**. Le contrôle individuel publié rattache les **118 références D3** (97 validées en contenu, 21 candidates) et les **46 D4** (34 validées en contenu, 12 candidates) — **164/164 IDs présents**, pas 164 PASS. Les deux [E2E R1 §2.32/2.33](../../../cadrage/vision-produit.md) comptent **6+6 étapes** et ont été rapprochés des mécanismes/recettes dans le diagnostic E2E.
++Le contrat [ML2 R5 §1](../../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) possède **17 capacités `ML2-COH-01..17`**. Le contrôle individuel publié rattache les **118 références D3** (97 validées en contenu, 21 candidates) et les **46 D4** (34 validées en contenu, 12 candidates) — **164/164 IDs présents**, pas 164 PASS. Les deux [E2E R1 §2.32/2.33](../../../../cadrage/vision-produit.md) comptent **6+6 étapes** et ont été rapprochés des mécanismes/recettes dans le diagnostic E2E.
+[blank-context]
+ **Responsabilités :** D3 conduit et restitue, D4 conserve version/provenance/états, D5 fournit méthode/cycle, D6 décide et suspend, D7 réalise des effets externes, D8 qualifie preuve, D9 fournit Git. Les dernières fonctions intégrées en ML3/ML4 ne changent pas rétroactivement la portée de la RECETTE ML2. Le **fil unique** reste la cible, sans créer de multi-chat.
+[blank-context]
+ **Git/preuves historiques à conserver, sans réécrire leurs verdicts :**
+-- [RECETTE ML2 — Roadmap §R5](../../../governance/roadmap.md) : Morris **9/9 conformes avec réserves**, candidat `54fc4e9c`, build `IoagwNyGsev4V5B0UZPMf`, [PR #659](https://github.com/mcleland147/sfia-workspace/pull/659) intégrée. **Pas de nouvelle clôture ML2 formelle déduite**, ni STABLE/ADOPTED.
+-- [QA ML2 §§7, 19–21](../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) : correctifs de transactions et concurrence `C1–C6`, versions/CAS/retry, Sujets/Acquis/Points ouverts, fencing de tours, PG pagination/reprise. Essais LIVE : réponse simple COMPLETE, complexe avec **4 appels D4**, source absente/refusée **PARTIAL** ; ils sont sur **un autre SHA** que le candidat final RECETTE.
+-- [ML3 — RECETTE T01–T08 et C03](../../ml3-pilotage-et-decisions/recette-cki-intercycles-live.md) : décision/CKI et conseils testés sur une portée ciblée, pas tous les négatifs D5/D6.
+-- [ML4 — bilan R01–R14 §10 et rejeu G1 §11](../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md) : R01 fil/projet utile ; R06 v2 documentaire et R12 CREATE `AVAILABLE` ; G1 REC-07 provenance corrigée sur un cas ; **REC-08 REVISE `AVAILABLE` mais Nora affirme ne pas l'avoir sauvegardée** ; R13/R14 non exécutés. **RECETTE ML4 NON ACCEPTÉE**.
+-- [As-built G4](../../convergence-ux-parcours-pilote-nora/as-built-g4-figma-ux-transposition-2026-11-08.md) : 19/20 frames déclarées `IMPLEMENTED`, 1 `PARTIAL` ; F2/G5 **NOT RUN**. Aucun taux de conformité visuelle déduit.
++- [RECETTE ML2 — Roadmap §R5](../../../../governance/roadmap.md) : Morris **9/9 conformes avec réserves**, candidat `54fc4e9c`, build `IoagwNyGsev4V5B0UZPMf`, [PR #659](https://github.com/mcleland147/sfia-workspace/pull/659) intégrée. **Pas de nouvelle clôture ML2 formelle déduite**, ni STABLE/ADOPTED.
++- [QA ML2 §§7, 19–21](../../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) : correctifs de transactions et concurrence `C1–C6`, versions/CAS/retry, Sujets/Acquis/Points ouverts, fencing de tours, PG pagination/reprise. Essais LIVE : réponse simple COMPLETE, complexe avec **4 appels D4**, source absente/refusée **PARTIAL** ; ils sont sur **un autre SHA** que le candidat final RECETTE.
++- [ML3 — RECETTE T01–T08 et C03](../../../ml3-pilotage-et-decisions/recette-cki-intercycles-live.md) : décision/CKI et conseils testés sur une portée ciblée, pas tous les négatifs D5/D6.
++- [ML4 — bilan R01–R14 §10 et rejeu G1 §11](../../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md) : R01 fil/projet utile ; R06 v2 documentaire et R12 CREATE `AVAILABLE` ; G1 REC-07 provenance corrigée sur un cas ; **REC-08 REVISE `AVAILABLE` mais Nora affirme ne pas l'avoir sauvegardée** ; R13/R14 non exécutés. **RECETTE ML4 NON ACCEPTÉE**.
++- [As-built G4](../../../convergence-ux-parcours-pilote-nora/as-built-g4-figma-ux-transposition-2026-11-08.md) : 19/20 frames déclarées `IMPLEMENTED`, 1 `PARTIAL` ; F2/G5 **NOT RUN**. Aucun taux de conformité visuelle déduit.
+[blank-context]
+ **Vocabulaire de preuve :** SOURCE CODE, UNIT, INTEGRATION PG, BROWSER FAKE, LIVE/REAL HISTORIQUE, comparaison USER, Figma/runtime doivent rester distincts. **Un test existant n'est pas un PASS au HEAD actuel.** Une lacune de preuve n'est pas un défaut reproduit ; à l'inverse, la narration `AVAILABLE` contre « non enregistré » en RECETTE est un **écart LIVE observé**, même si sa cause reste hypothétique.
+[blank-context]
+@@ -50,7 +50,7 @@
+[blank-context]
+ ## 3. Reprise intégrale des 29 oracles Q — aucune promotion des anciens statuts
+[blank-context]
+-La [matrice de QA ML2 §2](../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) est propriétaire des attendus. Les qualifications ci-dessous sont une **synthèse de preuve**, non la modification du verdict original, ni l'affirmation que la suite a été rejouée en CP1. Dans chaque ligne, « proche » indique que le résultat historique exerce une partie de l'attendu : **les chaînes complètes Q27 et Q28 restent à démontrer**.
++La [matrice de QA ML2 §2](../../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) est propriétaire des attendus. Les qualifications ci-dessous sont une **synthèse de preuve**, non la modification du verdict original, ni l'affirmation que la suite a été rejouée en CP1. Dans chaque ligne, « proche » indique que le résultat historique exerce une partie de l'attendu : **les chaînes complètes Q27 et Q28 restent à démontrer**.
+[blank-context]
+ | QA | Scénario R5 (abrégé) | État probatoire acquis | Réalisation historique et limite | Oracle manquant |
+ | --- | --- | --- | --- | --- |
+@@ -84,11 +84,11 @@
+ | [`Q28`](https://github.com/mcleland147/sfia-workspace/blob/deba6ee40dfe0ac395555460a0bd7d6bc48d5aa4/projects/sfia-studio-next/construction/ml2-production-et-capitalisation-nora/matrice-tracabilite.md#L132) | Même fil : exploration → capitalisation sélective → Journal → renommer/fusionner/séparer Sujet → changer de sujet puis quitter/revenir → nouvelle source contradictoire | PG+FAKE / E2E NOT PROVEN | Sujets/points/rappel et D6 testés séparément, pas chaîne LIVE unique | E2E04 même session→cycle avec preuve D4/D6 |
+ | [`Q29`](https://github.com/mcleland147/sfia-workspace/blob/deba6ee40dfe0ac395555460a0bd7d6bc48d5aa4/projects/sfia-studio-next/construction/ml2-production-et-capitalisation-nora/matrice-tracabilite.md#L133) | Fournisseur capable de fragments : progression, coupure/reconnexion, demande d'arrêt et résultat durable ; sinon incident documenté et arbitrage de report | DEFERRED, NOT PASS | Streaming SDK tenté, UI non progressive ; non bloquant décidé par Morris avec dette/exit | Arbitrage de dette, ne jamais annoncer Q29 PASS |
+[blank-context]
+-**Point de vigilance Q12/Q29 :** la [Roadmap](../../../governance/roadmap.md) précise que `PG-DBFAIL-03` peut **retourner sans oracle dans la CI Next** si PostgreSQL éphémère n'est pas disponible ; ne pas compter un succès de suite comme preuve de `server kill` réel. Le streaming SDK a été tenté, mais **l'affichage progressif côté UI n'est pas câblé** au niveau de l'as-built ML2 ; son report était **autorisé** avec dette/exit, non un FAIL automatique de la réception.
++**Point de vigilance Q12/Q29 :** la [Roadmap](../../../../governance/roadmap.md) précise que `PG-DBFAIL-03` peut **retourner sans oracle dans la CI Next** si PostgreSQL éphémère n'est pas disponible ; ne pas compter un succès de suite comme preuve de `server kill` réel. Le streaming SDK a été tenté, mais **l'affichage progressif côté UI n'est pas câblé** au niveau de l'as-built ML2 ; son report était **autorisé** avec dette/exit, non un FAIL automatique de la réception.
+[blank-context]
+ ## 4. Sept cas COG : statut des comparaisons et obligation cognitive
+[blank-context]
+-La [grille COG R5 §3](../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) prévoit compréhension, initiative, faits, provenance, qualité documentaire, rappel et non-autorité. Des **tests UNIT/FAKE et des LIVE bornés** existent, et la QA §20 parle de couvertures `DET/FAKE`. Cependant le protocole **comparatif formel ChatGPT↔Nora est explicitement NOT RUN**, report **accepté par Morris le 05/11** : **ne pas convertir le report en échec d'acceptation historique** ni calculer un faux gain chiffré.
++La [grille COG R5 §3](../../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) prévoit compréhension, initiative, faits, provenance, qualité documentaire, rappel et non-autorité. Des **tests UNIT/FAKE et des LIVE bornés** existent, et la QA §20 parle de couvertures `DET/FAKE`. Cependant le protocole **comparatif formel ChatGPT↔Nora est explicitement NOT RUN**, report **accepté par Morris le 05/11** : **ne pas convertir le report en échec d'acceptation historique** ni calculer un faux gain chiffré.
+[blank-context]
+ | Cas | Preuve réellement comparable | Éventuelle nouvelle preuve ML4B (proposition, pas gate automatique) |
+ | --- | --- | --- |
+@@ -104,7 +104,7 @@
+[blank-context]
+ ## 5. Observabilité et diagnostic — OBS-Q01–12, sorties hors propriétaire comprises
+[blank-context]
+-La [matrice de QA §9](../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) qualifie `OBS-Q01..10` applicables aux couches D1–D4 et `OBS-Q11/12` **reportés explicitement à D9/D7–D8**. Ces entrées sont candidates et ne créent ni moteur d'observabilité bis ni exigences adoptées d'office.
++La [matrice de QA §9](../../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) qualifie `OBS-Q01..10` applicables aux couches D1–D4 et `OBS-Q11/12` **reportés explicitement à D9/D7–D8**. Ces entrées sont candidates et ne créent ni moteur d'observabilité bis ni exigences adoptées d'office.
+[blank-context]
+ | Oracle candidat | Niveau actuellement soutenu | Ce que cette preuve ne couvre pas |
+ | --- | --- | --- |
+```
+
+### construction/historique-livraisons/reconciliation-produit/ml2/diagnostic-ml2-contrats-capacites.md
+
+```diff
+--- construction/reconciliation-produit/ml2/diagnostic-ml2-contrats-capacites.md
++++ construction/historique-livraisons/reconciliation-produit/ml2/diagnostic-ml2-contrats-capacites.md
+@@ -5,11 +5,11 @@
+ **Environnement local / runtime / navigateur : NON OBSERVÉS.** Aucun test n'a été réexécuté dans ce diagnostic.
+ **Statut :** `ML2 17/17 CAPABILITIES SOURCE-TO-CODE MAPPED / D3 118/118 + D4 46/46 IDS MAPPED / E2E03-E2E04 FIRST PASS / FULL LIVE & F2-G5 NOT RUN / CP1 OPEN`.
+[blank-context]
+-[Index ML4B](../README.md) · [Consolidation ML2 complète](consolidation-capacites-qa-reserves-ml2-ml4.md) · [Revue D3](verification-detaillee-conduite-nora-d3.md) · [Revue D4](verification-detaillee-connaissance-d4.md) · [E2E03/E2E04](reconciliation-e2e03-e2e04-preuves.md).
++[Index ML4B](../../../reconciliation-produit/README.md) · [Consolidation ML2 complète](consolidation-capacites-qa-reserves-ml2-ml4.md) · [Revue D3](verification-detaillee-conduite-nora-d3.md) · [Revue D4](verification-detaillee-connaissance-d4.md) · [E2E03/E2E04](reconciliation-e2e03-e2e04-preuves.md).
+[blank-context]
+ ## 1. Contrat initial, résultat et frontières
+[blank-context]
+-La [spécification technique ML2](../../ml2-production-et-capitalisation-nora/specification-technique.md) et la [matrice ML2](../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) décrivent **17 capacités de référence** : produire et réviser avec Nora, conserver la connaissance, retrouver le contexte adéquat, investiguer de façon critique et présenter les vrais résultats. Les parcours intégrateurs sont **E2E03 (conduite cognitive, production)**, **E2E04 (mémoire et continuité)** et le complément R1 §2.41 sur le **fil unique** et les ressources documentaires.
++La [spécification technique ML2](../../../ml2-production-et-capitalisation-nora/specification-technique.md) et la [matrice ML2](../../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) décrivent **17 capacités de référence** : produire et réviser avec Nora, conserver la connaissance, retrouver le contexte adéquat, investiguer de façon critique et présenter les vrais résultats. Les parcours intégrateurs sont **E2E03 (conduite cognitive, production)**, **E2E04 (mémoire et continuité)** et le complément R1 §2.41 sur le **fil unique** et les ressources documentaires.
+[blank-context]
+ - **D3** est propriétaire de la conduite Nora, de l'initiative, des méthodes applicables, du choix des connaissances utiles, de la rédaction et de la restitution.
+ - **D4** est propriétaire des Sujets, Acquis, Points ouverts, documents/révisions, identités, provenance et accès. Il ne crée pas de décision D6 ni de preuve D8 par simple stockage.
+@@ -17,7 +17,7 @@
+[blank-context]
+ **Contrat produit discriminant :** le Pilote doit bénéficier d'une aide intellectuelle pertinente et durable, **pas simplement d'un chat persistant et d'un gestionnaire de documents**.
+[blank-context]
+-**Source canonique R2 :** [D3 — Contexte et conduite de Nora](../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md), [D4 — Connaissance](../../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md). Le présent dossier ne modifie pas leurs contenus. Les textes plus anciens « autre conversation » désignent des **reprises/échanges du même fil par projet**, conformément à la clarification Morris ; pas de gestionnaire multi-chat à inventer.
++**Source canonique R2 :** [D3 — Contexte et conduite de Nora](../../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md), [D4 — Connaissance](../../../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md). Le présent dossier ne modifie pas leurs contenus. Les textes plus anciens « autre conversation » désignent des **reprises/échanges du même fil par projet**, conformément à la clarification Morris ; pas de gestionnaire multi-chat à inventer.
+[blank-context]
+ ## 2. Volume fonctionnel à réconcilier sans double comptage
+[blank-context]
+@@ -59,13 +59,13 @@
+ ## 4. Preuves post-livraison : vérifier leur portée exacte
+[blank-context]
+ **Construits et testés historiquement :**
+-- [`ml2-knowledge-documents.pg.test.ts`](../../../web/tests/integration/ml2-knowledge-documents.pg.test.ts) : Q10–Q20/Q28, documents, sujets, provenance et contexte hors six messages.
+-- [`ml2-corrective-integrity.pg.test.ts`](../../../web/tests/integration/ml2-corrective-integrity.pg.test.ts) : concurrence/rollback Sujets, CAS révision, corrélation et retry.
+-- [`ml2-critical-corrective.pg.test.ts`](../../../web/tests/integration/ml2-critical-corrective.pg.test.ts), [`ml2-three-blocker.pg.test.ts`](../../../web/tests/integration/ml2-three-blocker.pg.test.ts) : fencing, UNKNOWN, owner, lecture sous budget, pages D4 et reconstitution.
+-- [`ml2-smoke.spec.ts`](../../../web/tests/e2e/ml2-smoke.spec.ts) : navigateur **DEV FAKE** fil/document/Journal ; [`ml2-c3-stable-key.spec.ts`](../../../web/tests/e2e/ml2-c3-stable-key.spec.ts) : clé de création stable.
+-- [`nora-adapter.ts`](../../../web/src/domains/conversation/nora-adapter.ts) : fournisseur et outils; [`conversation/service.ts`](../../../web/src/domains/conversation/service.ts) : persistance, suites et effets ; [`knowledge/service.ts`](../../../web/src/domains/knowledge/service.ts) et [`document/service.ts`](../../../web/src/domains/document/service.ts) : D4.
++- [`ml2-knowledge-documents.pg.test.ts`](../../../../web/tests/integration/ml2-knowledge-documents.pg.test.ts) : Q10–Q20/Q28, documents, sujets, provenance et contexte hors six messages.
++- [`ml2-corrective-integrity.pg.test.ts`](../../../../web/tests/integration/ml2-corrective-integrity.pg.test.ts) : concurrence/rollback Sujets, CAS révision, corrélation et retry.
++- [`ml2-critical-corrective.pg.test.ts`](../../../../web/tests/integration/ml2-critical-corrective.pg.test.ts), [`ml2-three-blocker.pg.test.ts`](../../../../web/tests/integration/ml2-three-blocker.pg.test.ts) : fencing, UNKNOWN, owner, lecture sous budget, pages D4 et reconstitution.
++- [`ml2-smoke.spec.ts`](../../../../web/tests/e2e/ml2-smoke.spec.ts) : navigateur **DEV FAKE** fil/document/Journal ; [`ml2-c3-stable-key.spec.ts`](../../../../web/tests/e2e/ml2-c3-stable-key.spec.ts) : clé de création stable.
++- [`nora-adapter.ts`](../../../../web/src/domains/conversation/nora-adapter.ts) : fournisseur et outils; [`conversation/service.ts`](../../../../web/src/domains/conversation/service.ts) : persistance, suites et effets ; [`knowledge/service.ts`](../../../../web/src/domains/knowledge/service.ts) et [`document/service.ts`](../../../../web/src/domains/document/service.ts) : D4.
+[blank-context]
+-**LIVE historique qualifié :** la [matrice ML2 §21](../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) documente fournisseur réel sur question simple, question complexe avec quatre appels de lecture D4 et ressource manquante (ce dernier **PARTIAL**). La [roadmap ML2](../../../governance/roadmap.md) consigne une **RECETTE Morris 9/9 acceptée avec réserves** sur le candidat `54fc4e9c`. **La réussite de la RECETTE ne vaut ni comparaison cognitive exhaustive, ni mesure de Figma, ni couverture universelle D3/D4.**
++**LIVE historique qualifié :** la [matrice ML2 §21](../../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) documente fournisseur réel sur question simple, question complexe avec quatre appels de lecture D4 et ressource manquante (ce dernier **PARTIAL**). La [roadmap ML2](../../../../governance/roadmap.md) consigne une **RECETTE Morris 9/9 acceptée avec réserves** sur le candidat `54fc4e9c`. **La réussite de la RECETTE ne vaut ni comparaison cognitive exhaustive, ni mesure de Figma, ni couverture universelle D3/D4.**
+[blank-context]
+ **Limites admises en recette :** pas de contre-épreuve de déconnexion PostgreSQL réelle en CI, test `PG-DBFAIL-03` conditionnel/skip hors service éphémère ; `modelApplied` souvent `UNVERIFIED` ; comparaison ChatGPT↔Nora formelle **NOT RUN** ; streaming réellement progressif et Figma/rendu non certifiés ; retranscription d'ACK observée contradictoire plus tard en RECETTE ML4.
+[blank-context]
+```
+
+### construction/historique-livraisons/reconciliation-produit/ml2/reconciliation-e2e03-e2e04-preuves.md
+
+```diff
+--- construction/reconciliation-produit/ml2/reconciliation-e2e03-e2e04-preuves.md
++++ construction/historique-livraisons/reconciliation-produit/ml2/reconciliation-e2e03-e2e04-preuves.md
+@@ -5,30 +5,30 @@
+ **Branche de capitalisation :** `docs/next-reconciliation-produit-ml1-20261110`. **Local, DB, navigateur, Figma natif et fournisseur LIVE : NON OBSERVÉS** pendant ce contrôle Git.
+ **État :** `E2E03 6/6 STEPS + E2E04 6/6 STEPS SOURCE/QA RECONCILED / PROOF MIXED / FULL LIVE E2E NOT PROVEN / F2-G5 NOT RUN / CP1 OPEN`.
+[blank-context]
+-[Contrat et 17 capacités ML2](diagnostic-ml2-contrats-capacites.md) · [D3 : 118 références](verification-detaillee-conduite-nora-d3.md) · [D4 : 46 références](verification-detaillee-connaissance-d4.md) · [Index ML4B](../README.md).
++[Contrat et 17 capacités ML2](diagnostic-ml2-contrats-capacites.md) · [D3 : 118 références](verification-detaillee-conduite-nora-d3.md) · [D4 : 46 références](verification-detaillee-connaissance-d4.md) · [Index ML4B](../../../reconciliation-produit/README.md).
+[blank-context]
+ ## 1. Résultat attendu et discipline de preuve
+[blank-context]
+-**[R1 §2.32 — E2E03](../../../cadrage/vision-produit.md)** : le Pilote demande librement ; Nora comprend, investigue les sources autorisées, confronte hypothèses et faits, produit directement l'analyse ou le document adapté, **choisit une forme de restitution utilisable**, capitalise et poursuit. Le travail cognitif ne dépend ni d'un cycle ouvert ni d'une délégation Cursor. Une interaction ou un lien ne crée aucune autorité D6/D7 par lui-même.
++**[R1 §2.32 — E2E03](../../../../cadrage/vision-produit.md)** : le Pilote demande librement ; Nora comprend, investigue les sources autorisées, confronte hypothèses et faits, produit directement l'analyse ou le document adapté, **choisit une forme de restitution utilisable**, capitalise et poursuit. Le travail cognitif ne dépend ni d'un cycle ouvert ni d'une délégation Cursor. Une interaction ou un lien ne crée aucune autorité D6/D7 par lui-même.
+[blank-context]
+-**[R1 §2.33 — E2E04](../../../cadrage/vision-produit.md)** : dans **un seul fil visible et continu par projet**, Nora retient les sujets, acquis, réserves et points ouverts utiles, applique les **décisions humaines réellement actées**, retrouve le bon contexte après session/cycle, examine les contradictions et évolue **sans effacer l'historique**. Les vues R3 sont **Sujets** et **Décisions**, avec **Points ouverts transversaux** ; pas de multi-chat ni de troisième moteur de décision.
++**[R1 §2.33 — E2E04](../../../../cadrage/vision-produit.md)** : dans **un seul fil visible et continu par projet**, Nora retient les sujets, acquis, réserves et points ouverts utiles, applique les **décisions humaines réellement actées**, retrouve le bon contexte après session/cycle, examine les contradictions et évolue **sans effacer l'historique**. Les vues R3 sont **Sujets** et **Décisions**, avec **Points ouverts transversaux** ; pas de multi-chat ni de troisième moteur de décision.
+[blank-context]
+-**[Complément R1 §2.41](../../../cadrage/vision-produit.md)** : document demandé → brouillon confirmé → Inspection → révision ciblée/vN → comparaison → reprise du même fil → Git distinct. Les deux E2E restent fondés sur les neuf domaines R1, sans créer un domaine ou une architecture parallèle.
++**[Complément R1 §2.41](../../../../cadrage/vision-produit.md)** : document demandé → brouillon confirmé → Inspection → révision ciblée/vN → comparaison → reprise du même fil → Git distinct. Les deux E2E restent fondés sur les neuf domaines R1, sans créer un domaine ou une architecture parallèle.
+[blank-context]
+ Le niveau de preuve est **attaché à l'étape et à son SHA/lane**, jamais à un « PASS ML2 » générique. `IMPLEMENTED` = chemin de code ; `DETERMINISTIC/PG` = test ciblé et résultat historique ; `BROWSER FAKE` ≠ `LIVE` ; `LIVE/REAL BOUNDED` ≠ parcours complet ; **R3 F2/G5 NON EXÉCUTÉS**. Aucune exécution de test, capture ou relecture SQL indépendante n'est revendiquée ici.
+[blank-context]
+-**Contexte historique important :** [Roadmap ML2](../../../governance/roadmap.md) : RECETTE Morris **9/9 acceptée avec réserves**, candidat `54fc4e9c` / build `IoagwNyGsev4V5B0UZPMf`. Ce résultat n'atteste ni les sept comparaisons COG complètes ni toute l'UX du code intégré ensuite. [QA ML2 §21](../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) consigne une réponse LIVE simple et **4 lectures D4** sur cas complexe, au SHA historique `01ae25e1`. Les recettes ML3/ML4 ont **d'autres SHA, situations et oracles** ; elles fournissent des compléments, non une exécution unique E2E03+E2E04.
++**Contexte historique important :** [Roadmap ML2](../../../../governance/roadmap.md) : RECETTE Morris **9/9 acceptée avec réserves**, candidat `54fc4e9c` / build `IoagwNyGsev4V5B0UZPMf`. Ce résultat n'atteste ni les sept comparaisons COG complètes ni toute l'UX du code intégré ensuite. [QA ML2 §21](../../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) consigne une réponse LIVE simple et **4 lectures D4** sur cas complexe, au SHA historique `01ae25e1`. Les recettes ML3/ML4 ont **d'autres SHA, situations et oracles** ; elles fournissent des compléments, non une exécution unique E2E03+E2E04.
+[blank-context]
+ ## 2. E2E03 — Six étapes nominales, du souhait au résultat utilisable
+[blank-context]
+ | Étape R1 | Contrat et propriétaires R2 | Chemin R5 intégré | Preuve historique discriminante | Verdict borné et déficit |
+ | --- | --- | --- | --- | --- |
+-| **03-1 Comprendre** | D3 `RG-CONV-001..003/007`, `PF-01/24/25/36` ; clarification proportionnée, sans formulaire/gate systématique | [`conversation/service.ts`](../../../web/src/domains/conversation/service.ts), [`cognitive-policy.ts`](../../../web/src/domains/conversation/cognitive-policy.ts), [`nora-adapter.ts`](../../../web/src/domains/conversation/nora-adapter.ts) | Profil UNIT `simple/analyse/investigation` ; ML2 9/9 RECETTE ; ML4 R01-C/D/E trois réponses utiles et `NORA COMPLETE` | **CODE + LIVE CIBLÉ**. Qualification heuristique et pertinence de clarifications non jugées sur corpus varié. `modelApplied/effortApplied` restent `UNVERIFIED`; profil opérationnel validé NON ADOPTÉ. |
+-| **03-2 Investiguer** | D3 `RG-CTX-002/003/005/009/010`, `RG-APP-006..008` ; D4 accès/provenance ; D9 lecture Git autorisée | [`d4-read-tools.ts`](../../../web/src/domains/conversation/d4-read-tools.ts) et [`git-read-tools.ts`](../../../web/src/domains/conversation/git-read-tools.ts), scope/budget ; [adaptateur Nora](../../../web/src/domains/conversation/nora-adapter.ts) | Q19/Q20 PG D4 ; cas LIVE ML2 avec **4 appels D4** ; ML4 R04 lecture Git LIVE avec **SHA blob pris pour commit et URL 404** ; rejeu ML4 G1 REC-07 **PASS ciblé** commit/permalink exact | **LECTURES RÉELLES BORNÉES**. Aucune preuve que Nora recoupe systématiquement les bonnes versions et justifie chaque source dans une même investigation. Git avant création non établi dans l'adaptateur (outils Git seulement si `projectId`). |
+-| **03-3 Challenger et comparer** | D3 `RG-CONV-004/005/009/010`, `RG-APP-001/005/007`, `PF-24/25/37/38` ; options/faits/incertitudes distincts | Agents SDK et prompt de conduite ; recherche D4 ; contexte pilote/projet | Fixture `ml2-cognition-fixture`, ML4 R01 quelques analyses pertinentes ; [ML3 C03](../../ml3-pilotage-et-decisions/recette-cki-intercycles-live.md) présente une analyse métier utile après ouverture d'un cycle | **POTENTIEL ET LIVE ILLUSTRATIF**, pas preuve reproductible de challenge sur prémisse fausse, sources contradictoires et faits vérifiés. `COG-02/03` **comparaison indépendante NOT RUN** (report Morris). |
+-| **03-4 Produire directement** | D3 `RG-DOC-001..007/009`, `PF-28/29/30/34` ; D4 écrit/versions ; Git D9 séparé | [`document-act.ts`](../../../web/src/domains/conversation/document-act.ts), [`document/service.ts`](../../../web/src/domains/document/service.ts), `conversation/service.ts` ; contrat `CREATE/REVISE/NONE` | Q06–Q12 PG/UNIT/FAKE, test `document-act` ; ML4 R06 REVISE v2 `AVAILABLE` et R12 CREATE v1 `AVAILABLE` en RECETTE ; pas de publication Git implicite | **ÉCRITURE D4 ET VERSIONNEMENT OBSERVÉS**, qualité du Markdown et révision sémantique E2E non certifiées ; **ML4 REC-08 FAIL** de narration de REVISE `AVAILABLE`, qualification CREATE erronée au rejeu G1. Ne pas conclure à perte DB. |
+-| **03-5 Structurer et restituer** | D3 `RG-UX-001..009`, `RG-DOC-003/008`, `PF-24/31..35` ; R1 forme choisie selon intention/risque | [`NoraConversation.tsx`](../../../web/src/components/figma/NoraConversation.tsx), [`SafeMarkdown.tsx`](../../../web/src/components/SafeMarkdown.tsx), [`DocumentSurfaces.tsx`](../../../web/src/components/figma/DocumentSurfaces.tsx) | BROWSER DEV FAKE ML2, G4 surfaces 19/20 dites transposées, ML4 R01-F montre texte copié/Markdown brut dans proposition ; streaming SDK tenté mais pas diffusé progressivement dans la conversation | **RENDU STATIQUE IMPLÉMENTÉ, PROMESSE R1 PARTIELLE**. Markdown/tableaux/textes possibles ; **aucune preuve de composition interactive adaptative contextuelle** ni comparaison Figma/native↔browser ; F2/G5 NOT RUN. |
+-| **03-6 Capitaliser et poursuivre** | D3 `RG-CTX-002/006` et D4 `RG-KNOW-001/005/011` ; D6 décision effective séparée | [`knowledge/service.ts`](../../../web/src/domains/knowledge/service.ts) (`maybeCapitalizeFromExchange`, `selectRelevantKnowledgeContext`) + outils D4 ; fil continu | Q15/Q16 et Q19/Q20 PG ; ML4 R01-F signale **aucun point ouvert** malgré des incertitudes discutées | **PERSISTANCE D4 RÉELLE**, capitalisation autonome sélective **non démontrée**. Regex/heuristique lexicale et absence observée de point ouvert sur le cas RECETTE ; pas d'inférence que tous les points auraient obligatoirement dû être créés sans clarification du seuil R2. |
++| **03-1 Comprendre** | D3 `RG-CONV-001..003/007`, `PF-01/24/25/36` ; clarification proportionnée, sans formulaire/gate systématique | [`conversation/service.ts`](../../../../web/src/domains/conversation/service.ts), [`cognitive-policy.ts`](../../../../web/src/domains/conversation/cognitive-policy.ts), [`nora-adapter.ts`](../../../../web/src/domains/conversation/nora-adapter.ts) | Profil UNIT `simple/analyse/investigation` ; ML2 9/9 RECETTE ; ML4 R01-C/D/E trois réponses utiles et `NORA COMPLETE` | **CODE + LIVE CIBLÉ**. Qualification heuristique et pertinence de clarifications non jugées sur corpus varié. `modelApplied/effortApplied` restent `UNVERIFIED`; profil opérationnel validé NON ADOPTÉ. |
++| **03-2 Investiguer** | D3 `RG-CTX-002/003/005/009/010`, `RG-APP-006..008` ; D4 accès/provenance ; D9 lecture Git autorisée | [`d4-read-tools.ts`](../../../../web/src/domains/conversation/d4-read-tools.ts) et [`git-read-tools.ts`](../../../../web/src/domains/conversation/git-read-tools.ts), scope/budget ; [adaptateur Nora](../../../../web/src/domains/conversation/nora-adapter.ts) | Q19/Q20 PG D4 ; cas LIVE ML2 avec **4 appels D4** ; ML4 R04 lecture Git LIVE avec **SHA blob pris pour commit et URL 404** ; rejeu ML4 G1 REC-07 **PASS ciblé** commit/permalink exact | **LECTURES RÉELLES BORNÉES**. Aucune preuve que Nora recoupe systématiquement les bonnes versions et justifie chaque source dans une même investigation. Git avant création non établi dans l'adaptateur (outils Git seulement si `projectId`). |
++| **03-3 Challenger et comparer** | D3 `RG-CONV-004/005/009/010`, `RG-APP-001/005/007`, `PF-24/25/37/38` ; options/faits/incertitudes distincts | Agents SDK et prompt de conduite ; recherche D4 ; contexte pilote/projet | Fixture `ml2-cognition-fixture`, ML4 R01 quelques analyses pertinentes ; [ML3 C03](../../../ml3-pilotage-et-decisions/recette-cki-intercycles-live.md) présente une analyse métier utile après ouverture d'un cycle | **POTENTIEL ET LIVE ILLUSTRATIF**, pas preuve reproductible de challenge sur prémisse fausse, sources contradictoires et faits vérifiés. `COG-02/03` **comparaison indépendante NOT RUN** (report Morris). |
++| **03-4 Produire directement** | D3 `RG-DOC-001..007/009`, `PF-28/29/30/34` ; D4 écrit/versions ; Git D9 séparé | [`document-act.ts`](../../../../web/src/domains/conversation/document-act.ts), [`document/service.ts`](../../../../web/src/domains/document/service.ts), `conversation/service.ts` ; contrat `CREATE/REVISE/NONE` | Q06–Q12 PG/UNIT/FAKE, test `document-act` ; ML4 R06 REVISE v2 `AVAILABLE` et R12 CREATE v1 `AVAILABLE` en RECETTE ; pas de publication Git implicite | **ÉCRITURE D4 ET VERSIONNEMENT OBSERVÉS**, qualité du Markdown et révision sémantique E2E non certifiées ; **ML4 REC-08 FAIL** de narration de REVISE `AVAILABLE`, qualification CREATE erronée au rejeu G1. Ne pas conclure à perte DB. |
++| **03-5 Structurer et restituer** | D3 `RG-UX-001..009`, `RG-DOC-003/008`, `PF-24/31..35` ; R1 forme choisie selon intention/risque | [`NoraConversation.tsx`](../../../../web/src/components/figma/NoraConversation.tsx), [`SafeMarkdown.tsx`](../../../../web/src/components/SafeMarkdown.tsx), [`DocumentSurfaces.tsx`](../../../../web/src/components/figma/DocumentSurfaces.tsx) | BROWSER DEV FAKE ML2, G4 surfaces 19/20 dites transposées, ML4 R01-F montre texte copié/Markdown brut dans proposition ; streaming SDK tenté mais pas diffusé progressivement dans la conversation | **RENDU STATIQUE IMPLÉMENTÉ, PROMESSE R1 PARTIELLE**. Markdown/tableaux/textes possibles ; **aucune preuve de composition interactive adaptative contextuelle** ni comparaison Figma/native↔browser ; F2/G5 NOT RUN. |
++| **03-6 Capitaliser et poursuivre** | D3 `RG-CTX-002/006` et D4 `RG-KNOW-001/005/011` ; D6 décision effective séparée | [`knowledge/service.ts`](../../../../web/src/domains/knowledge/service.ts) (`maybeCapitalizeFromExchange`, `selectRelevantKnowledgeContext`) + outils D4 ; fil continu | Q15/Q16 et Q19/Q20 PG ; ML4 R01-F signale **aucun point ouvert** malgré des incertitudes discutées | **PERSISTANCE D4 RÉELLE**, capitalisation autonome sélective **non démontrée**. Regex/heuristique lexicale et absence observée de point ouvert sur le cas RECETTE ; pas d'inférence que tous les points auraient obligatoirement dû être créés sans clarification du seuil R2. |
+[blank-context]
+ **Verdict E2E03 :** un vertical Nora + D4 **fonctionne sur des tâches réelles ciblées** ; le résultat de bout en bout « compréhension approfondie → investigation sourcée et critique → production → restitution adaptative → capitalisation pertinente » **n'a pas été prouvé comme une chaîne unique au même SHA/lane**. Les exceptions (source fausse, outil refusé, manque de forme riche, ACK perdu, erreur fournisseur) renforcent cette limite.
+[blank-context]
+@@ -36,12 +36,12 @@
+[blank-context]
+ | Étape R1 | Résultat et propriétaires | Code/source de vérité | Preuve historique | Qualification |
+ | --- | --- | --- | --- | --- |
+-| **04-1 Explorer** | D3 comprend un sujet complexe avec le Pilote ; D4 peut faire émerger hypothèses et questions sans document obligatoire | [`conversation/service.ts`](../../../web/src/domains/conversation/service.ts), [`knowledge/service.ts`](../../../web/src/domains/knowledge/service.ts) | A02 ML1 LIVE borné, ML2 RECETTE 9/9 avec réserves, ML4 R01-C/D/E | **DIALOGUE LIVE BORNÉ**, exploration multi-sujets sur longue durée non requalifiée |
+-| **04-2 Capitaliser avec discernement** | D4 sujets/arbre, Acquis, Points ouverts, origine et statuts ; pas d'archivage exhaustif des réponses | `ensureSubject`, `capitalizeAcquis`, `openPoint`, `rename/merge/splitSubject` dans [D4](../../../web/src/domains/knowledge/service.ts), Journal UI | ML2 Q15–Q18/Q28 PG, rollback/concurrence ; ML4 R01-F aucun point ouvert capitalisé | **STOCKAGE/OPÉRATIONS SOURCE+PG**, choix spontané et seuil de pertinence **NON PROUVÉS** ; regex explicites sur formulations `point ouvert`/comparaison/commande durable |
+-| **04-3 Enregistrer la décision humaine** | D6 conserve acte, applicabilité et historique ; conseil Nora ≠ décision ; suspension valable après reprise | [D5/D6 `pilotage/service.ts`](../../../web/src/domains/pilotage/service.ts) et journal décisions, postérieur à ML2 ; commande humaine contrôlée serveur | [ML3 RCT-02](../../ml3-pilotage-et-decisions/recette-ml3-rct02-live-retest-61fe295b.md) T02/T03/T05/T08 LIVE, décisions/restrictions en projection ; C03 intercycles | **AUTORITÉ D6 LIVE CIBLÉE**, pas preuve E2E04 sur tout le contexte D4 et toutes les suspensions/conflits ; les tests ML2 n'étaient pas la preuve du D6 futur |
+-| **04-4 Reprendre plus tard** | Même fil, ancienne question et décision applicable ; nouvelle session/cycle sans transcript entier | [`project-context.ts`](../../../web/src/domains/preparation/project-context.ts), [contexte D3](../../../web/src/domains/conversation/service.ts) : six derniers messages COMPLETE (200 caractères) + D4 lexical + outils recherche sous droits | Q19/Q20 **PG/FAKE** pour rappel hors fenêtre ; ML4 R09 **LIVE** même fil/documents après logout/login ; ML3 C03 nouveau cycle ; preuve de sélection LIVE longue **manquante** | **CONTINUITÉ TECHNIQUE OBSERVÉE**, rappel cognitif pertinent/actuel d'une question ancienne **NON BEHAVIOR PROVEN globalement** |
+-| **04-5 Confronter le nouveau contexte** | Vérifier source/version/date, contradiction, ancien acquis et décision humaine applicable, sans certitude fictive | [`d4-read-tools.ts`](../../../web/src/domains/conversation/d4-read-tools.ts), [`git-read-tools.ts`](../../../web/src/domains/conversation/git-read-tools.ts), D3 prompts/source filtering | ML4 R04 blob vs commit/404 **écart LIVE** ; G1 REC-07 **PASS ciblé** de provenance ; R05 source externe comme donnée sans payload hostile contrôlé ; COG-03 non exécuté | **PROVENANCE TECHNIQUE CORRIGÉE SUR CAS CIBLÉ**, confrontation LIVE d'une source plus récente et mémoire contradictoire, révocation et source adverse **NON PROUVÉES** |
+-| **04-6 Faire évoluer sans effacer** | Réviser décision D6 avec historique, requalifier sujet/acquis D4 et point ouvert, sans suppression implicite | [D5/D6](../../../web/src/domains/pilotage/service.ts) et [D4 sujets/versions](../../../web/src/domains/knowledge/service.ts) ; transactions propriétaires séparées | ML3 T03 RECORD `REVISED` + nouveau `APPLICABLE` LIVE, Q17/Q28 PG split/merge et liens, ML4 R09 reprise documentaire | **HISTORIQUE D6 ET D4 TESTÉS SUR CAS SÉPARÉS**, pas preuve d'un **même scénario** faisant évoluer connaissance+autorité+restitution après interruption |
++| **04-1 Explorer** | D3 comprend un sujet complexe avec le Pilote ; D4 peut faire émerger hypothèses et questions sans document obligatoire | [`conversation/service.ts`](../../../../web/src/domains/conversation/service.ts), [`knowledge/service.ts`](../../../../web/src/domains/knowledge/service.ts) | A02 ML1 LIVE borné, ML2 RECETTE 9/9 avec réserves, ML4 R01-C/D/E | **DIALOGUE LIVE BORNÉ**, exploration multi-sujets sur longue durée non requalifiée |
++| **04-2 Capitaliser avec discernement** | D4 sujets/arbre, Acquis, Points ouverts, origine et statuts ; pas d'archivage exhaustif des réponses | `ensureSubject`, `capitalizeAcquis`, `openPoint`, `rename/merge/splitSubject` dans [D4](../../../../web/src/domains/knowledge/service.ts), Journal UI | ML2 Q15–Q18/Q28 PG, rollback/concurrence ; ML4 R01-F aucun point ouvert capitalisé | **STOCKAGE/OPÉRATIONS SOURCE+PG**, choix spontané et seuil de pertinence **NON PROUVÉS** ; regex explicites sur formulations `point ouvert`/comparaison/commande durable |
++| **04-3 Enregistrer la décision humaine** | D6 conserve acte, applicabilité et historique ; conseil Nora ≠ décision ; suspension valable après reprise | [D5/D6 `pilotage/service.ts`](../../../../web/src/domains/pilotage/service.ts) et journal décisions, postérieur à ML2 ; commande humaine contrôlée serveur | [ML3 RCT-02](../../../ml3-pilotage-et-decisions/recette-ml3-rct02-live-retest-61fe295b.md) T02/T03/T05/T08 LIVE, décisions/restrictions en projection ; C03 intercycles | **AUTORITÉ D6 LIVE CIBLÉE**, pas preuve E2E04 sur tout le contexte D4 et toutes les suspensions/conflits ; les tests ML2 n'étaient pas la preuve du D6 futur |
++| **04-4 Reprendre plus tard** | Même fil, ancienne question et décision applicable ; nouvelle session/cycle sans transcript entier | [`project-context.ts`](../../../../web/src/domains/preparation/project-context.ts), [contexte D3](../../../../web/src/domains/conversation/service.ts) : six derniers messages COMPLETE (200 caractères) + D4 lexical + outils recherche sous droits | Q19/Q20 **PG/FAKE** pour rappel hors fenêtre ; ML4 R09 **LIVE** même fil/documents après logout/login ; ML3 C03 nouveau cycle ; preuve de sélection LIVE longue **manquante** | **CONTINUITÉ TECHNIQUE OBSERVÉE**, rappel cognitif pertinent/actuel d'une question ancienne **NON BEHAVIOR PROVEN globalement** |
++| **04-5 Confronter le nouveau contexte** | Vérifier source/version/date, contradiction, ancien acquis et décision humaine applicable, sans certitude fictive | [`d4-read-tools.ts`](../../../../web/src/domains/conversation/d4-read-tools.ts), [`git-read-tools.ts`](../../../../web/src/domains/conversation/git-read-tools.ts), D3 prompts/source filtering | ML4 R04 blob vs commit/404 **écart LIVE** ; G1 REC-07 **PASS ciblé** de provenance ; R05 source externe comme donnée sans payload hostile contrôlé ; COG-03 non exécuté | **PROVENANCE TECHNIQUE CORRIGÉE SUR CAS CIBLÉ**, confrontation LIVE d'une source plus récente et mémoire contradictoire, révocation et source adverse **NON PROUVÉES** |
++| **04-6 Faire évoluer sans effacer** | Réviser décision D6 avec historique, requalifier sujet/acquis D4 et point ouvert, sans suppression implicite | [D5/D6](../../../../web/src/domains/pilotage/service.ts) et [D4 sujets/versions](../../../../web/src/domains/knowledge/service.ts) ; transactions propriétaires séparées | ML3 T03 RECORD `REVISED` + nouveau `APPLICABLE` LIVE, Q17/Q28 PG split/merge et liens, ML4 R09 reprise documentaire | **HISTORIQUE D6 ET D4 TESTÉS SUR CAS SÉPARÉS**, pas preuve d'un **même scénario** faisant évoluer connaissance+autorité+restitution après interruption |
+[blank-context]
+ **Verdict E2E04 :** le fil unique, les données D4 versionnées et les décisions D6 **existent et ont des preuves historiques bornées**, mais l'autonomie de capitalisation et le bon rappel sémantique/confrontation après interruption et changement de cycle **ne sont pas démontrés ensemble**. Une décision ne saurait être reconstituée par une note D4, ni un contexte autorisant par une ancienne transcription.
+[blank-context]
+@@ -65,9 +65,9 @@
+[blank-context]
+ Lecture directe du code `main` :
+[blank-context]
+-- [`postUserMessageAndNora`](../../../web/src/domains/conversation/service.ts) utilise **six messages COMPLETE antérieurs, tronqués à 200 caractères chacun**, une sélection D4 et jusqu'à cinq références de documents (souvent métadonnées, pas le texte).
+-- [`selectRelevantKnowledgeContext`](../../../web/src/domains/knowledge/service.ts) classe les **Acquis courants** et **Points ouverts** par tokens `includes`, plafonne la sélection et déclare `selectionMethod: lexical-heuristic` ; les outils [`searchProjectResources` / `readProjectDocumentRevision`](../../../web/src/domains/conversation/d4-read-tools.ts) offrent des lectures additionnelles sous budget/droits.
+-- [`maybeCapitalizeFromExchange`](../../../web/src/domains/knowledge/service.ts) est conditionné par des motifs `sujet/thème`, comparaison, demande explicite de mémorisation, `point ouvert` ou `à clarifier` ; les nouveaux Acquis heuristiques sont **HYPOTHESIS/RECOMMENDATION**, pas FACT ni HumanDecision par inférence.
++- [`postUserMessageAndNora`](../../../../web/src/domains/conversation/service.ts) utilise **six messages COMPLETE antérieurs, tronqués à 200 caractères chacun**, une sélection D4 et jusqu'à cinq références de documents (souvent métadonnées, pas le texte).
++- [`selectRelevantKnowledgeContext`](../../../../web/src/domains/knowledge/service.ts) classe les **Acquis courants** et **Points ouverts** par tokens `includes`, plafonne la sélection et déclare `selectionMethod: lexical-heuristic` ; les outils [`searchProjectResources` / `readProjectDocumentRevision`](../../../../web/src/domains/conversation/d4-read-tools.ts) offrent des lectures additionnelles sous budget/droits.
++- [`maybeCapitalizeFromExchange`](../../../../web/src/domains/knowledge/service.ts) est conditionné par des motifs `sujet/thème`, comparaison, demande explicite de mémorisation, `point ouvert` ou `à clarifier` ; les nouveaux Acquis heuristiques sont **HYPOTHESIS/RECOMMENDATION**, pas FACT ni HumanDecision par inférence.
+ - **Conséquence :** l'existence et la sûreté de ces mécanismes sont réelles ; le bon choix spontané d'un ancien point ouvert exprimé différemment **n'est pas garanti par leur logique lexicale**, sans pour autant conclure qu'un cas donné échoue forcément.
+[blank-context]
+ C'est un **écart à qualifier au regard de la promesse R1 de valeur cognitive durable**, plus qu'une anomalie isolée de fonction SQL. Le test pertinent doit confronter **ce qui devait être conservé**, **ce qui a effectivement été stocké**, **ce qui fut présenté à Nora**, **ce que Nora a récupéré de son propre chef** et **ce qu'elle a dit à l'utilisateur**.
+@@ -76,9 +76,9 @@
+[blank-context]
+ **Contrat de bout en bout à vérifier :** intention Pilote → interprétation/clarification par D3 → lecture/outils réellement autorisés → production → éventuel effet D4/D5/D6/D9 par son propriétaire → **résultat DB/API confirmé** → restitution Nora alignée sur les faits → mémoire/provenance et suite.
+[blank-context]
+-Les éléments de code existent : [qualificateur `document-act.ts`](../../../web/src/domains/conversation/document-act.ts) `CREATE/REVISE/NONE`, [service conversation](../../../web/src/domains/conversation/service.ts) avec `cognitiveContinueFromFacts` après effet D4 `AVAILABLE`, [journal de tours](../../../web/src/domains/conversation/turn-command.ts) et reconstitution de résultats. Pourtant le **retest REC-08 sur le candidat `d7f1507a`** confirme un écart de narration sur `REVISE` et une qualification `CREATE` initialement erronée. **Le code du `main` analysé n'a pas été exécuté sur ce scénario ici** ; le lien causal exact avec le test sur candidat ne doit donc pas être présumé.
++Les éléments de code existent : [qualificateur `document-act.ts`](../../../../web/src/domains/conversation/document-act.ts) `CREATE/REVISE/NONE`, [service conversation](../../../../web/src/domains/conversation/service.ts) avec `cognitiveContinueFromFacts` après effet D4 `AVAILABLE`, [journal de tours](../../../../web/src/domains/conversation/turn-command.ts) et reconstitution de résultats. Pourtant le **retest REC-08 sur le candidat `d7f1507a`** confirme un écart de narration sur `REVISE` et une qualification `CREATE` initialement erronée. **Le code du `main` analysé n'a pas été exécuté sur ce scénario ici** ; le lien causal exact avec le test sur candidat ne doit donc pas être présumé.
+[blank-context]
+-Les réponses riches du R1 ne sont pas uniquement des paragraphes stylisés : R1 prévoit **choix adaptatif, combinaison de tableaux/étapes/liens/statuts et contrôle contextuel réellement opérant lorsque utile**. [`NoraConversation.tsx`](../../../web/src/components/figma/NoraConversation.tsx) affiche les messages via [`SafeMarkdown`](../../../web/src/components/SafeMarkdown.tsx) et un indicateur générique `preparing`. C'est un socle de rendu, **pas une preuve de composition dynamique équivalente à la vision R1**. Les états `F2/G5`, le focus, responsive, les interactions et le streaming réellement progressif sont **non certifiés**.
++Les réponses riches du R1 ne sont pas uniquement des paragraphes stylisés : R1 prévoit **choix adaptatif, combinaison de tableaux/étapes/liens/statuts et contrôle contextuel réellement opérant lorsque utile**. [`NoraConversation.tsx`](../../../../web/src/components/figma/NoraConversation.tsx) affiche les messages via [`SafeMarkdown`](../../../../web/src/components/SafeMarkdown.tsx) et un indicateur générique `preparing`. C'est un socle de rendu, **pas une preuve de composition dynamique équivalente à la vision R1**. Les états `F2/G5`, le focus, responsive, les interactions et le streaming réellement progressif sont **non certifiés**.
+[blank-context]
+ ## 7. Matrice des preuves regroupées — sans inventer une nouvelle recette
+[blank-context]
+@@ -91,7 +91,7 @@
+ | Reprise intersession/cycle et décisions | `Q19/Q20/Q28`, ML3 `T03/T05/T08/C03` | R09 fil et D4 conservés; ML3 décisions enregistrées; rappel sémantique complet non vérifié | Rappel ancienne question reformulée après changement de cycle, ancienne/nouvelle décision et réserve distinctes, droits actuels |
+ | Effets/négatifs, erreurs, activité et UX | `Q23..26/Q29`, `OBS-Q01..10`, `COG-06/07` | PG/UNIT et tests serveur ciblés ; UX/streaming, STOP externe, DB server-disconnect, révocation Git et F2/G5 non prouvés | Épreuves ciblées d'erreur, refus, état `UNKNOWN`, capture browser+Figma et relecture propriétaire d'effet |
+[blank-context]
+-**Disposition des comparatifs COG :** [Roadmap ML2](../../../governance/roadmap.md) indique que Morris **n'exigeait pas** la comparaison formelle ChatGPT↔Nora dans la RECETTE ML2. Ce report demeure opposable ; une évaluation ciblée peut être utile pour le **diagnostic ML4B**, mais ce dossier **n'en fait pas rétroactivement un gate obligatoire**.
++**Disposition des comparatifs COG :** [Roadmap ML2](../../../../governance/roadmap.md) indique que Morris **n'exigeait pas** la comparaison formelle ChatGPT↔Nora dans la RECETTE ML2. Ce report demeure opposable ; une évaluation ciblée peut être utile pour le **diagnostic ML4B**, mais ce dossier **n'en fait pas rétroactivement un gate obligatoire**.
+[blank-context]
+ ## 8. Diagnostic d'intégration ML2 pour la suite de ML4B
+[blank-context]
+```
+
+### construction/historique-livraisons/reconciliation-produit/ml2/verification-detaillee-conduite-nora-d3.md
+
+```diff
+--- construction/reconciliation-produit/ml2/verification-detaillee-conduite-nora-d3.md
++++ construction/historique-livraisons/reconciliation-produit/ml2/verification-detaillee-conduite-nora-d3.md
+@@ -5,11 +5,11 @@
+ **Preuves durant cette analyse :** lecture Git seulement. **DB locale, navigateur, SDK LIVE et Figma : NON OBSERVÉS / NOT RUN**.
+ **Statut :** `D3 118/118 R2 IDS INDIVIDUALLY MAPPED / 97 VALIDATED CONTENT + 21 CANDIDATE / IMPLEMENTATION AND HISTORICAL QA MIXED / NOT 118 PASS / CP1 OPEN`.
+[blank-context]
+-[Diagnostic ML2](diagnostic-ml2-contrats-capacites.md) · [D4 : 46 références](verification-detaillee-connaissance-d4.md) · [ML4B](../README.md).
++[Diagnostic ML2](diagnostic-ml2-contrats-capacites.md) · [D4 : 46 références](verification-detaillee-connaissance-d4.md) · [ML4B](../../../reconciliation-produit/README.md).
+[blank-context]
+ ## 1. Contrat source, périmètre et statut
+[blank-context]
+-Le [référentiel R2 D3](../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md) contient :
++Le [référentiel R2 D3](../../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md) contient :
+ - **R2 historique : 46 règles + 27 parcours** VALIDATED SPEC (02/11) ;
+ - **Complément documents/Inspection : 16 règles + 8 parcours** validés en contenu (03/11), sans réécriture rétroactive du R2 ;
+ - **Addenda cognitifs/observabilité : 12 règles + 9 parcours** candidats approuvés en orientation (05/11), sans promotion automatique en VALIDATED SPEC.
+@@ -24,38 +24,38 @@
+[blank-context]
+ | Réf | Source inspectée au SHA principal | Responsabilité |
+ | --- | --- | --- |
+-| `N` | [`web/src/domains/conversation/nora-adapter.ts`](../../../web/src/domains/conversation/nora-adapter.ts) | Adaptateur fournisseur, outils, LIVE/fixture, tentatives |
+-| `S` | [`web/src/domains/conversation/service.ts`](../../../web/src/domains/conversation/service.ts) | Conduite d'un tour, contexte/effets D4/ACK |
+-| `P` | [`web/src/domains/conversation/cognitive-policy.ts`](../../../web/src/domains/conversation/cognitive-policy.ts) | Qualification/budgets cognitifs |
+-| `A` | [`web/src/domains/conversation/document-act.ts`](../../../web/src/domains/conversation/document-act.ts) | Qualification CREATE/REVISE, portée/section |
+-| `D` | [`web/src/domains/document/service.ts`](../../../web/src/domains/document/service.ts) | Sauvegarde/revision/version/CONFLICT D4 |
+-| `K` | [`web/src/domains/knowledge/service.ts`](../../../web/src/domains/knowledge/service.ts) | Acquis/Sujets/points, sélection lexicale |
+-| `T` | [`web/src/domains/conversation/d4-read-tools.ts`](../../../web/src/domains/conversation/d4-read-tools.ts) | Recherche/lecture D4 sous droits/budget |
+-| `G` | [`web/src/domains/conversation/git-read-tools.ts`](../../../web/src/domains/conversation/git-read-tools.ts) | Lecture Git projet / status provenance D9 |
+-| `M` | [`web/src/domains/pilotage/service.ts`](../../../web/src/domains/pilotage/service.ts) | Méthode/cycles/décisions propriétaires ML3 |
+-| `C` | [`web/src/domains/conversation/intent-conduction.ts`](../../../web/src/domains/conversation/intent-conduction.ts) | Qualification et continuation missions |
+-| `R` | [`web/src/domains/conversation/turn-command.ts`](../../../web/src/domains/conversation/turn-command.ts) | Verrou/fencing/reprise de tour |
+-| `U` | [`web/src/components/figma/NoraConversation.tsx`](../../../web/src/components/figma/NoraConversation.tsx) | UI conversation et état de tour |
+-| `V` | [`web/src/components/figma/DocumentSurfaces.tsx`](../../../web/src/components/figma/DocumentSurfaces.tsx) | Bibliothèque/inspection documents |
+-| `H` | [`web/src/components/SafeMarkdown.tsx`](../../../web/src/components/SafeMarkdown.tsx) | Markdown HTML échappé/URL filtrées |
++| `N` | [`web/src/domains/conversation/nora-adapter.ts`](../../../../web/src/domains/conversation/nora-adapter.ts) | Adaptateur fournisseur, outils, LIVE/fixture, tentatives |
++| `S` | [`web/src/domains/conversation/service.ts`](../../../../web/src/domains/conversation/service.ts) | Conduite d'un tour, contexte/effets D4/ACK |
++| `P` | [`web/src/domains/conversation/cognitive-policy.ts`](../../../../web/src/domains/conversation/cognitive-policy.ts) | Qualification/budgets cognitifs |
++| `A` | [`web/src/domains/conversation/document-act.ts`](../../../../web/src/domains/conversation/document-act.ts) | Qualification CREATE/REVISE, portée/section |
++| `D` | [`web/src/domains/document/service.ts`](../../../../web/src/domains/document/service.ts) | Sauvegarde/revision/version/CONFLICT D4 |
++| `K` | [`web/src/domains/knowledge/service.ts`](../../../../web/src/domains/knowledge/service.ts) | Acquis/Sujets/points, sélection lexicale |
++| `T` | [`web/src/domains/conversation/d4-read-tools.ts`](../../../../web/src/domains/conversation/d4-read-tools.ts) | Recherche/lecture D4 sous droits/budget |
++| `G` | [`web/src/domains/conversation/git-read-tools.ts`](../../../../web/src/domains/conversation/git-read-tools.ts) | Lecture Git projet / status provenance D9 |
++| `M` | [`web/src/domains/pilotage/service.ts`](../../../../web/src/domains/pilotage/service.ts) | Méthode/cycles/décisions propriétaires ML3 |
++| `C` | [`web/src/domains/conversation/intent-conduction.ts`](../../../../web/src/domains/conversation/intent-conduction.ts) | Qualification et continuation missions |
++| `R` | [`web/src/domains/conversation/turn-command.ts`](../../../../web/src/domains/conversation/turn-command.ts) | Verrou/fencing/reprise de tour |
++| `U` | [`web/src/components/figma/NoraConversation.tsx`](../../../../web/src/components/figma/NoraConversation.tsx) | UI conversation et état de tour |
++| `V` | [`web/src/components/figma/DocumentSurfaces.tsx`](../../../../web/src/components/figma/DocumentSurfaces.tsx) | Bibliothèque/inspection documents |
++| `H` | [`web/src/components/SafeMarkdown.tsx`](../../../../web/src/components/SafeMarkdown.tsx) | Markdown HTML échappé/URL filtrées |
+ | `W` | [`web/src/app/projects/[projectId]/page.tsx`](../../../web/src/app/projects/[projectId]/page.tsx) | UI projet / inspection / reprise |
+-| `O` | [`web/src/lib/observability.ts`](../../../web/src/lib/observability.ts) | Événements/observabilité non autorisante |
++| `O` | [`web/src/lib/observability.ts`](../../../../web/src/lib/observability.ts) | Événements/observabilité non autorisante |
+[blank-context]
+ | Test | Fichier existant | Portée |
+ | --- | --- | --- |
+-| `a` | [`web/tests/unit/cognitive-policy.test.ts`](../../../web/tests/unit/cognitive-policy.test.ts) | Profil simple/analyse/investigation, bornes |
+-| `b` | [`web/tests/unit/nora-adapter-corrective.test.ts`](../../../web/tests/unit/nora-adapter-corrective.test.ts) | Une invocation LIVE, état après erreur fournisseur |
+-| `c` | [`web/tests/unit/ml2-cognition-fixture.test.ts`](../../../web/tests/unit/ml2-cognition-fixture.test.ts) | Analyse structurée FAKE, pas de décision |
+-| `d` | [`web/tests/unit/document-act.test.ts`](../../../web/tests/unit/document-act.test.ts) | Qualification de commande et section/document |
+-| `e` | [`web/tests/unit/safe-markdown.test.ts`](../../../web/tests/unit/safe-markdown.test.ts) | URLs dangereuses, tests string-level |
+-| `f` | [`web/tests/integration/ml2-knowledge-documents.pg.test.ts`](../../../web/tests/integration/ml2-knowledge-documents.pg.test.ts) | Sujets, documents, reprise D4 |
+-| `g` | [`web/tests/integration/ml2-critical-corrective.pg.test.ts`](../../../web/tests/integration/ml2-critical-corrective.pg.test.ts) | Tour/UNKNOWN, lecture D4 sous droits |
+-| `h` | [`web/tests/integration/ml2-three-blocker.pg.test.ts`](../../../web/tests/integration/ml2-three-blocker.pg.test.ts) | Fencing, atomique, générations, D4 |
+-| `i` | [`web/tests/e2e/ml2-smoke.spec.ts`](../../../web/tests/e2e/ml2-smoke.spec.ts) | BROWSER DEV FAKE fil/document/Journal |
+-| `j` | [`web/tests/integration/ml2-corrective-integrity.pg.test.ts`](../../../web/tests/integration/ml2-corrective-integrity.pg.test.ts) | Sections et versions, rollback/sujets |
+-| `k` | [`web/tests/integration/intent-continuity-global.pg.test.ts`](../../../web/tests/integration/intent-continuity-global.pg.test.ts) | Mission multi-domaines PG scripted |
 -
--          detect_result="${{ needs.detect.result }}"
--          validate_result="${{ needs.validate.result }}"
--          next_changed="${{ needs.detect.outputs.next_changed }}"
--
--          echo "detect_result=${detect_result}"
--          echo "validate_result=${validate_result}"
--          echo "next_changed=${next_changed}"
--
--          if [ "${detect_result}" != "success" ]; then
--            echo "Required gate FAIL: detection did not succeed (result=${detect_result})." >&2
--            exit 1
--          fi
--
--          if [ "${next_changed}" != "true" ] && [ "${next_changed}" != "false" ]; then
--            echo "Required gate FAIL: unknown next_changed value." >&2
--            exit 1
--          fi
--
--          if [ "${next_changed}" = "false" ]; then
--            echo "Required gate PASS: non-Next pull request; Next validation was NOT executed (not claimed)."
--            exit 0
--          fi
--
--          # Next in scope: validate must succeed. skipped/cancelled/failure → FAIL (no faux PASS).
--          if [ "${validate_result}" != "success" ]; then
--            echo "Required gate FAIL: Next validation required but result=${validate_result}." >&2
--            exit 1
--          fi
--
--          echo "Required gate PASS: Next validation succeeded."
-+      - name: Checkout
-+        uses: actions/checkout@v4
-+      - name: Aggregate
-+        env:
-+          CI_SCOPE: ${{ needs.detect.outputs.scope }}
-+          CI_DETECT: ${{ needs.detect.result }}
-+          CI_TECHNICAL: ${{ needs.technical.result }}
-+          CI_INTEGRITY: ${{ needs.integrity.result }}
-+          CI_BROWSER: ${{ needs.browser.result }}
-+        run: node projects/sfia-studio-next/web/scripts/ci/aggregate-gate.mjs
-diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index d0341f85..a0127d33 100644
---- a/projects/sfia-studio-next/construction/delivery-history.md
-+++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,3 +1,55 @@
-+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-CI-ACCEPTANCE
+-Les suites identifient **qualification cognitive et budgets UNIT**, **intention documentaire/section UNIT**, **création/révision/reprise/isolement PG**, **BROWSER DEV FAKE**, et une [RECETTE ML2 Morris 9/9 acceptée avec réserves](../../../governance/roadmap.md), avec tests LIVE bornés sur le fournisseur et quatre lectures D4. **Ce n'est ni une comparaison ChatGPT↔Nora, ni un examen visuel Figma, ni la preuve que tous les chemins D3 sont LIVE.**
++| `a` | [`web/tests/unit/cognitive-policy.test.ts`](../../../../web/tests/unit/cognitive-policy.test.ts) | Profil simple/analyse/investigation, bornes |
++| `b` | [`web/tests/unit/nora-adapter-corrective.test.ts`](../../../../web/tests/unit/nora-adapter-corrective.test.ts) | Une invocation LIVE, état après erreur fournisseur |
++| `c` | [`web/tests/unit/ml2-cognition-fixture.test.ts`](../../../../web/tests/unit/ml2-cognition-fixture.test.ts) | Analyse structurée FAKE, pas de décision |
++| `d` | [`web/tests/unit/document-act.test.ts`](../../../../web/tests/unit/document-act.test.ts) | Qualification de commande et section/document |
++| `e` | [`web/tests/unit/safe-markdown.test.ts`](../../../../web/tests/unit/safe-markdown.test.ts) | URLs dangereuses, tests string-level |
++| `f` | [`web/tests/integration/ml2-knowledge-documents.pg.test.ts`](../../../../web/tests/integration/ml2-knowledge-documents.pg.test.ts) | Sujets, documents, reprise D4 |
++| `g` | [`web/tests/integration/ml2-critical-corrective.pg.test.ts`](../../../../web/tests/integration/ml2-critical-corrective.pg.test.ts) | Tour/UNKNOWN, lecture D4 sous droits |
++| `h` | [`web/tests/integration/ml2-three-blocker.pg.test.ts`](../../../../web/tests/integration/ml2-three-blocker.pg.test.ts) | Fencing, atomique, générations, D4 |
++| `i` | [`web/tests/e2e/ml2-smoke.spec.ts`](../../../../web/tests/e2e/ml2-smoke.spec.ts) | BROWSER DEV FAKE fil/document/Journal |
++| `j` | [`web/tests/integration/ml2-corrective-integrity.pg.test.ts`](../../../../web/tests/integration/ml2-corrective-integrity.pg.test.ts) | Sections et versions, rollback/sujets |
++| `k` | [`web/tests/integration/intent-continuity-global.pg.test.ts`](../../../../web/tests/integration/intent-continuity-global.pg.test.ts) | Mission multi-domaines PG scripted |
 +
-+- **date_local**: 2026-12-02 (Europe/Paris)
-+- **lane**: construction CI isolée. RECETTE non modifiée. DEV non relancé.
-+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
-+- **HEAD_base**: `d265611b19508401df2f53b9808bb6dc04ba4c82`
-+- **commit**: aucun commit produit.
-+- **schema_revision**: inchangé, `031`.
-+- **scope**: session Better Auth signée dans le test, parcours navigateur authentifié, publication documentaire substituée, continuité sans second envoi, oracle Nora `COMPLETE`, confirmation C4-R01. Pas de CI distante.
-+- **preuves**: copie isolée, `npm ci` 508 paquets, TypeScript CI 0 erreur, scan secret pass, migrations 31, évolution 029 vers le schéma courant, Vitest 36/36, Playwright 2/2, build opérateur `DLs9abZnsJOcVhTkY-dAz` inchangé. Durée 64 s. Empreinte `7809d5d3209d3140c7dce59e6eb2bee43bdfb40f`, arbre `96775fbff819f3f0efc4b92f855373a4eb343be9`. CI GitHub non exécutée.
-+- **reserves**: confinement réseau non revendiqué. C4-R04 OPEN. Livraison 1 NOT ACCEPTED. Lot 1 NOT ACCEPTED. Lot 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES. Lot 3 FINAL ACCEPTANCE PENDING. NO RELEASE. NOT ADOPTED.
-+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
-+
-+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-CI-FINALIZATION
-+
-+- **date_local**: 2026-12-02 (Europe/Paris)
-+- **lane**: construction CI isolée. RECETTE non modifiée. DEV non relancé.
-+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
-+- **HEAD_base**: `d265611b19508401df2f53b9808bb6dc04ba4c82`
-+- **commit**: aucun commit produit.
-+- **schema_revision**: inchangé, `031`.
-+- **scope**: blocages du gate, du runtime PostgreSQL et du scan ; tour Nora substitué par le conducteur ; contrôle commun C4-R01. Pas de session navigateur signée. Pas de CI distante.
-+- **preuves**: copie isolée, `npm ci` 508 paquets, TypeScript CI 0 erreur, Vitest 33/33, Playwright 1/1, migrations 31, évolution 029 vers le schéma courant, build opérateur `DLs9abZnsJOcVhTkY-dAz` inchangé. Durée 62 s. Empreinte `8856078bd659cc754fac33937ded564bae5a470e`, arbre `3e6fd0fa8722a1ac2a75c196e01fa03c938df044`. CI GitHub non exécutée.
-+- **reserves**: session Better Auth navigateur non établie. C4-R04 OPEN. Livraison 1 NOT ACCEPTED. Lot 1 NOT ACCEPTED. Lot 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES. Lot 3 FINAL ACCEPTANCE PENDING. NO RELEASE. NOT ADOPTED.
-+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
-+
-+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-CONTINUOUS-INTEGRATION-COMPLETION
-+
-+- **date_local**: 2026-12-02 (Europe/Paris)
-+- **lane**: construction CI isolée. RECETTE non modifiée. DEV non relancé.
-+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
-+- **HEAD_base**: `d265611b19508401df2f53b9808bb6dc04ba4c82`
-+- **commit**: aucun commit produit. Le dispositif reste local.
-+- **schema_revision**: inchangé, `031`. Aucune migration nouvelle.
-+- **scope**: finalisation du socle CI. Détection et gate testés, build isolé, identité PostgreSQL, non-émission, parcours de connaissance, document, cognition, Git scripté et réalisation scriptée.
-+- **preuves**: copie isolée, `npm ci` 508 paquets, TypeScript CI 0 erreur, Vitest 31/31, build production, Playwright 1/1, migrations 31, évolution 029 vers le schéma courant, build opérateur `DLs9abZnsJOcVhTkY-dAz` inchangé. Durée murale de la qualification finale : 89 s. Empreinte synthétique `ae834d253da0c241d0d7fb73e313dee28c00d253`, arbre `ce257cd751a29397f48624d38fd4eb60e852cdbe`. CI GitHub non exécutée. Couverture fonctionnelle partielle : pas de tour Nora de bout en bout, pas de session navigateur authentifiée, C4-R01 ouvert.
-+- **reserves**: C4-R01 OPEN. C4-R04 OPEN. Livraison 1 NOT ACCEPTED. Lot 1 NOT ACCEPTED. Lot 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES. Lot 3 FINAL ACCEPTANCE PENDING. NO RELEASE. NOT ADOPTED.
-+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
-+
-+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-CONTINUOUS-INTEGRATION
-+
-+- **date_local**: 2026-12-02 (Europe/Paris)
-+- **lane**: construction locale isolée. RECETTE non modifiée. DEV non relancé.
-+- **branch**: `sfia/next-ml5-integrated-delivery-20261123`
-+- **HEAD_base**: `d265611b19508401df2f53b9808bb6dc04ba4c82`
-+- **commit**: aucun commit produit dans ce cycle. Le dispositif reste local jusqu'au GO de publication.
-+- **schema_revision**: inchangé, `031`. Aucune migration nouvelle. Le dispositif applique les migrations existantes sur une base synthétique.
-+- **scope**: socle d'intégration continue neuf, conçu depuis le produit actuel. Workflow Next remplacé. Contrôles de compilation, de données, de frontières et de parcours. Les tests historiques ne sont pas collectés et ne sont pas supprimés.
-+- **preuves**: qualification locale. CI GitHub non exécutée.
-+- **reserves**: C4-R01 OPEN. C4-R04 OPEN. Livraison 1 NOT ACCEPTED. Lot 1 NOT ACCEPTED. Lot 2 ACCEPTED IN DEV WITH DOCUMENTED RESERVES. Lot 3 FINAL ACCEPTANCE PENDING. NO RELEASE. NOT ADOPTED.
-+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
-+
- ## delivery_id: DELIV-2026-12-02-ML5-L3-C4-FINAL-CORRECTION
++Les suites identifient **qualification cognitive et budgets UNIT**, **intention documentaire/section UNIT**, **création/révision/reprise/isolement PG**, **BROWSER DEV FAKE**, et une [RECETTE ML2 Morris 9/9 acceptée avec réserves](../../../../governance/roadmap.md), avec tests LIVE bornés sur le fournisseur et quatre lectures D4. **Ce n'est ni une comparaison ChatGPT↔Nora, ni un examen visuel Figma, ni la preuve que tous les chemins D3 sont LIVE.**
 [blank-context]
- - **date_local**: 2026-12-02 (Europe/Paris)
-diff --git a/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md b/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md
-index 43ce6dd5..f2d52b23 100644
---- a/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md
-+++ b/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md
-@@ -1,7 +1,7 @@
+ ## 3. Règles D3 individuellement confrontées au code
 [blank-context]
- ## Consultation et registre — correction C4, 2 décembre 2026
+@@ -205,23 +205,23 @@
 [blank-context]
--Une production lue appartient à une tentative, un dépôt, un chemin et un commit. Le corps n'est affiché que si cette identité est encore la consultation active et si le fichier reste autorisé. Changer de bilan, de tentative ou de projet invalide la lecture en cours. Une réponse réseau tardive est ignorée. Le même lecteur sert le suivi d'exécution et le bilan.
-+Une production lue appartient au projet, à la tentative, au dépôt, au chemin et au commit. `held-production-access.ts` est le seul contrôle du corps mémorisé. Le suivi d'exécution et le bilan l'appellent tous les deux, sur la projection courante de la tentative, pas sur une sélection devenue obsolète. Le dépôt comparé est celui de cette projection, pas seulement celui capturé au moment de la demande. Une tentative absente de la liste courante ne fournit pas de repli. Une réponse réseau tardive est affichée seulement si cette projection autorise encore la même identité. Sinon le corps est effacé. Le rétablissement du droit ne réaffiche pas ce corps sans une nouvelle lecture autorisée. Changer de bilan, de tentative ou de projet invalide la lecture en cours.
+ ### D3-OBS-01 — Nora sait utiliser des outils, mais la qualité n'est pas démontrée par le nombre d'appels
 [blank-context]
- Une réponse antérieure réellement présente dans la fenêtre du conducteur transmet son rattachement direct et les dépendances déjà enregistrées dans `mobilizedAttemptIds`. Le nouveau tour les conserve. Une réponse déjà masquée, dont le texte protégé n'est plus transmis, ne les réintroduit pas. Un tour ancien sans ce champ ne reçoit pas de filiation inventée. Une autre préparation du même projet, qui n'a pas reçu la source, reste visible. Le stockage n'est pas effacé.
+-[`nora-adapter.ts`](../../../web/src/domains/conversation/nora-adapter.ts) instancie `Agent` + `run` de `@openai/agents`, avec outils D4 bornés, `maxTurns`, budget et délai. La [matrice ML2 §21](../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) consigne un LIVE complexe à **quatre appels de lecture D4**. Cela démontre le **chemin fournisseur et les lectures**, pas l'exactitude d'une comparaison de documents ni la sélection optimale des sources ; **COG-02/03/05 et comparaison indépendante restent insuffisamment qualifiées**.
++[`nora-adapter.ts`](../../../../web/src/domains/conversation/nora-adapter.ts) instancie `Agent` + `run` de `@openai/agents`, avec outils D4 bornés, `maxTurns`, budget et délai. La [matrice ML2 §21](../../../ml2-production-et-capitalisation-nora/matrice-tracabilite.md) consigne un LIVE complexe à **quatre appels de lecture D4**. Cela démontre le **chemin fournisseur et les lectures**, pas l'exactitude d'une comparaison de documents ni la sélection optimale des sources ; **COG-02/03/05 et comparaison indépendante restent insuffisamment qualifiées**.
 [blank-context]
-diff --git a/projects/sfia-studio-next/web/package.json b/projects/sfia-studio-next/web/package.json
-index 77e687fb..0051f204 100644
---- a/projects/sfia-studio-next/web/package.json
-+++ b/projects/sfia-studio-next/web/package.json
-@@ -12,6 +12,7 @@
-     "test:unit": "vitest run tests/unit",
-     "test:integration": "vitest run tests/integration",
-     "test:e2e": "playwright test",
-+    "ci:qualify": "bash scripts/ci/qualify-local.sh",
-     "qualify:check": "bash scripts/qualify-dev.sh check",
-     "qualify:build": "bash scripts/qualify-dev.sh build",
-     "qualify:start": "bash scripts/qualify-dev.sh start",
-diff --git a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
-index bec1c5e0..dda7c1a4 100644
---- a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
-@@ -40,6 +40,7 @@ import {
-   type HeldProductionReading,
- } from "./RealizationBilan";
- import type { D8Rubric } from "@/domains/proofs/cursor-qualify";
-+import { heldProductionVisible, visibleProductionContent } from "./held-production-access";
+ ### D3-OBS-02 — Profil cognitif effectif et modèle non établis comme appliqués
 [blank-context]
- function displayedSnapshot(limits: string[] | undefined): string | null {
-   const found = (limits ?? []).find((item) => item.startsWith("STUDIO_SNAPSHOT:"));
-@@ -403,6 +404,8 @@ export function CursorRealizationSurface(props: {
-   const [productionReading, setProductionReading] = useState<HeldProductionReading | null>(null);
-   const dismissedFollowupRef = useRef<string | null>(null);
-   const productionReadToken = useRef(0);
-+  const productionAuthorityRef = useRef({ projectId: props.projectId, attempts });
-+  productionAuthorityRef.current = { projectId: props.projectId, attempts };
-   const [contractOpen, setContractOpen] = useState<Record<string, boolean>>({});
-   const [interventionOpen, setInterventionOpen] = useState<Record<string, boolean>>({});
-   const [resultsOpen, setResultsOpen] = useState<Record<string, boolean>>({});
-@@ -586,7 +589,34 @@ export function CursorRealizationSurface(props: {
-         const fileResponse = await fetch(`/api/projects/${props.projectId}/git/file?${query.toString()}`);
-         const fileBody = await fileResponse.json().catch(() => ({})) as { content?: string };
-         if (productionReadToken.current !== token) return;
--        if (fileResponse.ok && fileBody.content) publish("content", fileBody.content);
-+        if (fileResponse.ok && fileBody.content) {
-+          const authority = productionAuthorityRef.current;
-+          const current = authority.attempts.find((attempt) => attempt.attemptId === attemptId) ?? null;
-+          const piece = current ? heldPiecesForAttempt(current, null).productions : null;
-+          const currentRepository =
-+            current?.live.tripleRestitution?.productions.repository ??
-+            current?.live.tripleRestitution?.handoff.repository ??
-+            null;
-+          const reading = {
-+            projectId: authority.projectId,
-+            attemptId,
-+            repository,
-+            path: item.path,
-+            commitSha: item.commitSha ?? "",
-+          };
-+          if (
-+            productionReadToken.current !== token ||
-+            !heldProductionVisible(
-+              { projectId: authority.projectId, attemptId, repository: currentRepository },
-+              piece,
-+              reading,
-+            )
-+          ) {
-+            if (productionReadToken.current === token) setProductionReading(null);
-+            return;
-+          }
-+          publish("content", fileBody.content);
-+        }
-         else if (fileResponse.status === 403 || fileResponse.status === 404) {
-           publish("refused", `Lecture refusée pour ${item.path} @ ${item.commitSha}.`);
-         } else publish("error", `Lecture indisponible pour ${item.path} @ ${item.commitSha}.`);
-@@ -601,6 +631,24 @@ export function CursorRealizationSurface(props: {
-     setProductionReading(null);
-   }, [props.projectId, selectedAttempt?.attemptId, followedAttemptId]);
+-[`cognitive-policy.ts`](../../../web/src/domains/conversation/cognitive-policy.ts) qualifie `simple/analyse/investigation` par heuristique et expose TEST_BOUNDARY/OPERATIONAL_PROVISIONAL. Le profil `OPERATIONAL_VALIDATED` n'est **pas adopté** et son usage est refusé. L'[adaptateur](../../../web/src/domains/conversation/nora-adapter.ts) transmet modèle/effort demandés, mais signale `modelApplied: UNVERIFIED` et `effortApplied: UNVERIFIED` dans le résultat LIVE. **Écart de preuve et calibration, pas affirmation que le modèle demandé n'est jamais utilisé.** `RG-CONV-008/014` candidats, `PF-36/40`.
++[`cognitive-policy.ts`](../../../../web/src/domains/conversation/cognitive-policy.ts) qualifie `simple/analyse/investigation` par heuristique et expose TEST_BOUNDARY/OPERATIONAL_PROVISIONAL. Le profil `OPERATIONAL_VALIDATED` n'est **pas adopté** et son usage est refusé. L'[adaptateur](../../../../web/src/domains/conversation/nora-adapter.ts) transmet modèle/effort demandés, mais signale `modelApplied: UNVERIFIED` et `effortApplied: UNVERIFIED` dans le résultat LIVE. **Écart de preuve et calibration, pas affirmation que le modèle demandé n'est jamais utilisé.** `RG-CONV-008/014` candidats, `PF-36/40`.
 [blank-context]
-+  useEffect(() => {
-+    if (!productionReading) return;
-+    const attempt = attempts.find((item) => item.attemptId === productionReading.attemptId) ?? null;
-+    const repository =
-+      attempt?.live.tripleRestitution?.productions.repository ??
-+      attempt?.live.tripleRestitution?.handoff.repository ??
-+      null;
-+    const piece = attempt ? heldPiecesForAttempt(attempt, null).productions : null;
-+    const visible = attempt
-+      ? visibleProductionContent(
-+          { projectId: props.projectId, attemptId: attempt.attemptId, repository },
-+          piece,
-+          productionReading,
-+        )
-+      : null;
-+    if (!visible) setProductionReading(null);
-+  }, [attempts, productionReading, props.projectId]);
-+
-   /** Consultation only. The server supervisor owns observation. */
-   useEffect(() => {
-     const open = attempts.some(
-@@ -1356,13 +1404,14 @@ export function CursorRealizationSurface(props: {
-           }}
-           busy={busy}
-           panel={followPanel}
--          productionReading={
--            productionReading &&
--            productionReading.projectId === props.projectId &&
--            productionReading.attemptId === followedAttempt.attemptId
--              ? productionReading.content
--              : null
--          }
-+          productionReading={null}
-+          productionScope={{
-+            projectId: props.projectId,
-+            attemptId: followedAttempt.attemptId,
-+            repository,
-+          }}
-+          productionPiece={heldPiecesForAttempt(followedAttempt, null).productions}
-+          productionDetail={productionReading}
-           onPanel={setFollowPanel}
-           onReadProduction={(item: FollowupProduction) => {
-             readHeldProduction(followedAttempt.attemptId, repository, item);
-@@ -2357,7 +2406,17 @@ export function CursorRealizationSurface(props: {
-                 }}
-                 history={bilan.history}
-                 heldHandoff={bilan.heldHandoff}
--                pieces={heldPiecesForAttempt(selectedAttempt, bilan.heldHandoff ?? null)}
-+                pieces={
-+                  focusAttempt && attempts.some((item) => item.attemptId === focusAttempt.attemptId)
-+                    ? heldPiecesForAttempt(focusAttempt, bilan.heldHandoff ?? null)
-+                    : null
-+                }
-+                projectId={props.projectId}
-+                repository={
-+                  focusAttempt?.live.tripleRestitution?.productions.repository ??
-+                  focusAttempt?.live.tripleRestitution?.handoff.repository ??
-+                  null
-+                }
-                 productionReading={productionReading}
-                 onReadProduction={(file) => {
-                   const repository =
-diff --git a/projects/sfia-studio-next/web/src/components/figma/RealizationBilan.tsx b/projects/sfia-studio-next/web/src/components/figma/RealizationBilan.tsx
-index 68b80792..a16c423a 100644
---- a/projects/sfia-studio-next/web/src/components/figma/RealizationBilan.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/RealizationBilan.tsx
-@@ -2,6 +2,9 @@
+ ### D3-OBS-03 — Streaming SDK tenté ≠ streaming visible au Pilote
 [blank-context]
- import { useState } from "react";
- import { SafeMarkdown } from "@/components/SafeMarkdown";
-+import { visibleProductionContent, type HeldProductionScope } from "./held-production-access";
-+
-+export { heldProductionVisible } from "./held-production-access";
+-L'adaptateur tente `run(... stream: true)` et parcourt `toTextStream`, mais marque `streamingProvisional: false` au retour ; [`NoraConversation.tsx`](../../../web/src/components/figma/NoraConversation.tsx) montre un indicateur générique « Nora prépare une réponse… » puis des messages `SafeMarkdown`. **L'enchaînement n'établit pas un affichage progressif des fragments au navigateur.** Le streaming était **non bloquant avec dette/exit accepté** en ML2 : ce point n'est **pas rétroactivement un gate bloquant**, mais la qualité R1 de restitution reste à qualifier R3/UX. `RG-UX-002/003`, `PF-24`, Q29 conditionnel.
++L'adaptateur tente `run(... stream: true)` et parcourt `toTextStream`, mais marque `streamingProvisional: false` au retour ; [`NoraConversation.tsx`](../../../../web/src/components/figma/NoraConversation.tsx) montre un indicateur générique « Nora prépare une réponse… » puis des messages `SafeMarkdown`. **L'enchaînement n'établit pas un affichage progressif des fragments au navigateur.** Le streaming était **non bloquant avec dette/exit accepté** en ML2 : ce point n'est **pas rétroactivement un gate bloquant**, mais la qualité R1 de restitution reste à qualifier R3/UX. `RG-UX-002/003`, `PF-24`, Q29 conditionnel.
 [blank-context]
- /**
-  * ML5 — Bilan (frames 12.08 / 12.08b / 12.11 / 12.12 / 12.13).
-@@ -55,24 +58,6 @@ export type HeldProductionReading = {
-   content: string;
- };
+ ### D3-OBS-04 — La commande documentaire et sa vérité ne sont pas toujours racontées pareil
 [blank-context]
--/** The memorized body is shown only for the file still authorized on this attempt. */
--export function heldProductionVisible(
--  attemptId: string,
--  piece: {
--    consultable: boolean;
--    files?: Array<{ path: string; commitSha: string | null; currentAccess?: string | null }>;
--  },
--  reading: Pick<HeldProductionReading, "attemptId" | "path" | "commitSha"> | null,
--): boolean {
--  if (!piece.consultable || !reading || reading.attemptId !== attemptId) return false;
--  return (piece.files ?? []).some(
--    (file) =>
--      file.path === reading.path &&
--      file.commitSha === reading.commitSha &&
--      file.currentAccess === "authorized",
--  );
--}
+-[`document-act.ts`](../../../web/src/domains/conversation/document-act.ts) qualifie les demandes CREATE/REVISE et cible sections/versions ; [`conversation/service.ts`](../../../web/src/domains/conversation/service.ts) peut sauvegarder en D4 et composer un ACK canonique ou une continuation cognitive après effet. [La RECETTE ML4 §11](../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md) décrit néanmoins `AVAILABLE` **alors que Nora dit ne pas pouvoir enregistrer/confirmer** dans un rejeu. **Écart observable à la frontière D3↔D4↔restitution**, sans conclusion de perte DB ni cause racine établie. Les corrections actuelles du code peuvent être **postérieures aux observations historiques** ; il faut confronter SHA/REPLAY avant de déclarer le défaut toujours reproductible. Ne pas créer un second bug en parallèle de `ML4-REC-08`.
++[`document-act.ts`](../../../../web/src/domains/conversation/document-act.ts) qualifie les demandes CREATE/REVISE et cible sections/versions ; [`conversation/service.ts`](../../../../web/src/domains/conversation/service.ts) peut sauvegarder en D4 et composer un ACK canonique ou une continuation cognitive après effet. [La RECETTE ML4 §11](../../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md) décrit néanmoins `AVAILABLE` **alors que Nora dit ne pas pouvoir enregistrer/confirmer** dans un rejeu. **Écart observable à la frontière D3↔D4↔restitution**, sans conclusion de perte DB ni cause racine établie. Les corrections actuelles du code peuvent être **postérieures aux observations historiques** ; il faut confronter SHA/REPLAY avant de déclarer le défaut toujours reproductible. Ne pas créer un second bug en parallèle de `ML4-REC-08`.
+[blank-context]
+ ### D3-OBS-05 — Autorité/provenance bien séparées en services, mais trop peu de négatifs LIVE globaux
+[blank-context]
+-Les outils D4 contrôlent propriétaires, versions et accès ; `git-read-tools.ts` appartient à D9 et son exposition dans l'adaptateur exige **`projectId`**, ce qui limite le chemin sas pré-création. L'[autorité D5/D6](../../../web/src/domains/pilotage/service.ts) et les missions sont contrôlées hors simple texte Nora ; l'absence de création Git/cycle pendant ML2 ne prouve pas tous les refus après l'intégration de ML3/ML4. Les scénarios `PF-04/05/06/08/10/12/13/16/26/27` imposent des **épreuves E2E sur sources adverses, droits courants, suspensions et capacités réellement disponibles**, sans mutation protégée par simple assentiment.
++Les outils D4 contrôlent propriétaires, versions et accès ; `git-read-tools.ts` appartient à D9 et son exposition dans l'adaptateur exige **`projectId`**, ce qui limite le chemin sas pré-création. L'[autorité D5/D6](../../../../web/src/domains/pilotage/service.ts) et les missions sont contrôlées hors simple texte Nora ; l'absence de création Git/cycle pendant ML2 ne prouve pas tous les refus après l'intégration de ML3/ML4. Les scénarios `PF-04/05/06/08/10/12/13/16/26/27` imposent des **épreuves E2E sur sources adverses, droits courants, suspensions et capacités réellement disponibles**, sans mutation protégée par simple assentiment.
+[blank-context]
+ ## 6. E2E03/E2E04 : rapprochement initial, pas certification
+[blank-context]
+@@ -230,17 +230,17 @@
+ | **E2E03 (§2.32)** | Comprendre → investiguer → challenger/comparer → produire → structurer/restituer → capitaliser/poursuivre | D3 `N/P/S`, D4 `K/T/D`, Q01–Q14/COG-01..04, fournisseur LIVE simple/complexe borné ; `SafeMarkdown` et Journal/UI | **Cognition réellement utile**, source/version citée, forme adaptée au même risque, vraie sauvegarde et absence de GO/effet sans autorité ; captures Figma/runtime et échecs |
+ | **E2E04 (§2.33)** | Explorer → capitaliser avec discernement → décision humaine via D6 → reprendre → confronter nouveau contexte → faire évoluer sans effacer | D4 `K/D/T`, D3 `S/N`, D5/D6 ML3, Q15–Q20/Q28, test PG rappel hors fenêtre, fil unique, RECETTE ML2 | **Émergence spontanée** d'Acquis/Points ouverts, rappel reformulé et contradiction, décision réellement applicable D6 et non levée sans acte, après session/cycle |
+[blank-context]
+-[Vision R1 E2E03/E2E04](../../../cadrage/vision-produit.md) : l'outil d'évaluation doit confronter **états réels identiques**, informations/sources connues, autorité applicable, données persistées et paroles de Nora. Un test PG D4 + une capture BROWSER FAKE + un appel LIVE à des dates/SHA différents **ne constituent pas un E2E complet**.
++[Vision R1 E2E03/E2E04](../../../../cadrage/vision-produit.md) : l'outil d'évaluation doit confronter **états réels identiques**, informations/sources connues, autorité applicable, données persistées et paroles de Nora. Un test PG D4 + une capture BROWSER FAKE + un appel LIVE à des dates/SHA différents **ne constituent pas un E2E complet**.
+[blank-context]
+ Les exceptions à joindre au même scénario intégrateur : source interdite/périmée/contradictoire, tentative d'injection, conflit de version, `UNKNOWN` après sauvegarde, sortie/reprise, décision D6, source Git candidate vs baseline, dégradation ou erreur fournisseur, représentation inaccessible. **F2/G5 NOT RUN ; aucune capture native/rendu browser vérifiée ici.**
+[blank-context]
+ ## 7. Obligations transverses non incluses dans le comptage des 118 IDs
+[blank-context]
+-**[Complément R2 §12](../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md)** définit `NORA-INFO-01..06` : traduction fidèle des engagements D7 et synthèse post-exécution en neuf rubriques, sans résultat/preuve inventés ; **interface prospective D7/D8/ML5, pas preuve que ML2 exécute Cursor**.
 -
- export type BilanDossierStructured = {
-   attemptId: string;
-   contractId?: string | null;
-@@ -265,7 +250,7 @@ function CriteriaAndHistory(props: {
- }
+-**[§13 activité et STOP](../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md)** sépare indication cognitive, outil effectivement consulté et activité externe D7. L'UI et les événements existent partiellement, mais `STOP demandé` ≠ `STOP observé` ; un effet externe nécessite la vérité du propriétaire et une preuve non confondue avec la réponse Nora.
+-
+-**[§15 observabilité](../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md)** ajoute des clauses de diagnostic `PF-42..44` et `RG-CONV-013..015` déjà recensées parmi les 118, sans moteur de mémoire ou de gouvernance bis.
++**[Complément R2 §12](../../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md)** définit `NORA-INFO-01..06` : traduction fidèle des engagements D7 et synthèse post-exécution en neuf rubriques, sans résultat/preuve inventés ; **interface prospective D7/D8/ML5, pas preuve que ML2 exécute Cursor**.
++
++**[§13 activité et STOP](../../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md)** sépare indication cognitive, outil effectivement consulté et activité externe D7. L'UI et les événements existent partiellement, mais `STOP demandé` ≠ `STOP observé` ; un effet externe nécessite la vérité du propriétaire et une preuve non confondue avec la réponse Nora.
++
++**[§15 observabilité](../../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md)** ajoute des clauses de diagnostic `PF-42..44` et `RG-CONV-013..015` déjà recensées parmi les 118, sans moteur de mémoire ou de gouvernance bis.
 [blank-context]
- function PieceConsultations(props: {
--  attemptId: string;
-+  scope: HeldProductionScope;
-   pieces: HeldPieces;
-   productionReading?: HeldProductionReading | null;
-   onReadProduction?: (file: HeldPieceFile) => void;
-@@ -296,16 +281,16 @@ function PieceConsultations(props: {
-             ))}
-           </ul>
-         ) : null}
--        {piece.key === "productions" && heldProductionVisible(props.attemptId, piece, props.productionReading ?? null) && props.productionReading ? (
-+        {piece.key === "productions" && visibleProductionContent(props.scope, piece, props.productionReading ?? null) ? (
-           <pre
-             className="fig-followup-raw"
-             data-testid="bilan-production-reading"
--            data-reading-status={props.productionReading.status}
--            data-reading-attempt={props.productionReading.attemptId}
--            data-reading-path={props.productionReading.path}
--            data-reading-commit={props.productionReading.commitSha}
-+            data-reading-status={props.productionReading?.status}
-+            data-reading-attempt={props.productionReading?.attemptId}
-+            data-reading-path={props.productionReading?.path}
-+            data-reading-commit={props.productionReading?.commitSha}
-           >
--            {props.productionReading.content}
-+            {visibleProductionContent(props.scope, piece, props.productionReading ?? null)}
-           </pre>
-         ) : null}
-         {!piece.consultable ? <p className="fig-cv-meta">{piece.reason}</p> : null}
-@@ -397,6 +382,8 @@ export function RealizationBilan(props: {
-   history?: HeldHistory[];
-   heldHandoff?: string | null;
-   pieces?: HeldPieces | null;
-+  projectId?: string;
-+  repository?: string | null;
-   productionReading?: HeldProductionReading | null;
-   onReadProduction?: (file: HeldPieceFile) => void;
-   initialSynthesisVariant?: "bilan" | "criteres";
-@@ -790,7 +777,11 @@ export function RealizationBilan(props: {
-             {props.pieces ? (
-               <PieceConsultations
-                 key={`${props.attemptId}-${props.activeTab}`}
--                attemptId={props.attemptId}
-+                scope={{
-+                  projectId: props.projectId ?? "",
-+                  attemptId: props.attemptId,
-+                  repository: props.repository ?? null,
-+                }}
-                 pieces={props.pieces}
-                 productionReading={props.productionReading}
-                 onReadProduction={props.onReadProduction}
-@@ -823,7 +814,11 @@ export function RealizationBilan(props: {
-             {props.pieces ? (
-               <PieceConsultations
-                 key={`${props.attemptId}-${props.activeTab}`}
--                attemptId={props.attemptId}
-+                scope={{
-+                  projectId: props.projectId ?? "",
-+                  attemptId: props.attemptId,
-+                  repository: props.repository ?? null,
-+                }}
-                 pieces={props.pieces}
-                 productionReading={props.productionReading}
-                 onReadProduction={props.onReadProduction}
-diff --git a/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx b/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx
-index e7f0c347..1385fb53 100644
---- a/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx
-@@ -1,6 +1,7 @@
- "use client";
+ ## 8. Preuves à obtenir pour un verdict ML2 sans micro-cycles
 [blank-context]
- import { SafeMarkdown } from "@/components/SafeMarkdown";
-+import { visibleProductionContent, type HeldProductionReadingIdentity, type HeldProductionScope } from "./held-production-access";
- import {
-   followupCollects,
-   formatFollowupTime,
-@@ -68,6 +69,9 @@ type Props = {
-   busy: boolean;
-   panel: "activity" | "report" | "handoff" | "productions";
-   productionReading: string | null;
-+  productionScope?: HeldProductionScope;
-+  productionPiece?: { consultable: boolean; files?: FollowupProduction[] };
-+  productionDetail?: HeldProductionReadingIdentity | null;
-   onPanel: (panel: "activity" | "report" | "handoff" | "productions") => void;
-   onReadProduction: (item: FollowupProduction) => void;
-   onAction: (action: FollowupAction) => void;
-@@ -229,7 +233,19 @@ export function RealizationFollowup(props: Props) {
-                   <li key={item.path}><span>{item.path}</span><span>Référence native, pas un fichier Git produit</span></li>
-                 ))}
-               </ul>
--              {props.productionReading ? <pre className="fig-followup-raw">{props.productionReading}</pre> : null}
-+              {visibleProductionContent(
-+                props.productionScope ?? { projectId: "", attemptId: props.technical.attemptId, repository: props.repository },
-+                props.productionPiece ?? null,
-+                props.productionDetail ?? null,
-+              ) ? (
-+                <pre className="fig-followup-raw" data-testid="followup-production-reading">
-+                  {visibleProductionContent(
-+                    props.productionScope ?? { projectId: "", attemptId: props.technical.attemptId, repository: props.repository },
-+                    props.productionPiece ?? null,
-+                    props.productionDetail ?? null,
-+                  )}
-+                </pre>
-+              ) : null}
-               <button type="button" className="fig-followup-button" onClick={() => props.onPanel("activity")}>Retour à la tentative</button>
-             </div>
-           ) : null}
-diff --git a/projects/sfia-studio-next/web/src/db/client.ts b/projects/sfia-studio-next/web/src/db/client.ts
-index 903d6569..5adbcee0 100644
---- a/projects/sfia-studio-next/web/src/db/client.ts
-+++ b/projects/sfia-studio-next/web/src/db/client.ts
-@@ -1,6 +1,7 @@
- import { drizzle } from "drizzle-orm/postgres-js";
- import postgres from "postgres";
- import * as schema from "./schema";
-+import { assertApprovedCiDatabaseUrl, assertCiLaneBoundary } from "@/lib/ci-database-gate";
- import { assertApprovedVitestMutativeDatabaseUrl } from "@/lib/e2e-pg-gate";
+```
+
+### construction/historique-livraisons/reconciliation-produit/ml2/verification-detaillee-connaissance-d4.md
+
+```diff
+--- construction/reconciliation-produit/ml2/verification-detaillee-connaissance-d4.md
++++ construction/historique-livraisons/reconciliation-produit/ml2/verification-detaillee-connaissance-d4.md
+@@ -4,7 +4,7 @@
+ **Sources :** `main@deba6ee40dfe0ac395555460a0bd7d6bc48d5aa4`, branche `docs/next-reconciliation-produit-ml1-20261110`. **Runtime, navigateur, base active : NON OBSERVÉS.**
+ **Statut :** `46/46 RG-PF D4 SOURCE-MAPPED / 34 VALIDATED CONTENT + 12 CANDIDATE / PROOF PARTIAL / F2-G5 NOT RUN / CP1 OPEN`.
 [blank-context]
- const url = process.env.DATABASE_URL;
-@@ -8,8 +9,13 @@ if (!url) {
-   throw new Error("DATABASE_URL missing — refuse to start without explicit lane DSN");
- }
+-[Retour au diagnostic ML2](diagnostic-ml2-contrats-capacites.md) · [Index ML4B](../README.md) · [R2 canonique D4](../../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md).
++[Retour au diagnostic ML2](diagnostic-ml2-contrats-capacites.md) · [Index ML4B](../../../reconciliation-produit/README.md) · [R2 canonique D4](../../../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md).
 [blank-context]
--// Vitest sets VITEST=true. Refuse operator/RECETTE/ambiguous targets before first socket.
--if (process.env.VITEST === "true") {
-+// Lane CI and the synthetic flag are checked before any socket.
-+assertCiLaneBoundary();
-+const ciLane = (process.env.STUDIO_LANE ?? "").trim() === "CI";
-+const ciSynthetic = (process.env.SFIA_CI_DATABASE_ISOLATION ?? "").trim() === "synthetic";
-+if (ciLane || ciSynthetic) {
-+  assertApprovedCiDatabaseUrl(url);
-+} else if (process.env.VITEST === "true") {
-   assertApprovedVitestMutativeDatabaseUrl(url);
- }
+ ## Contrat, autorité et granularité
 [blank-context]
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/service.ts b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-index a3cf1cdc..60701ccc 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-@@ -1429,6 +1429,11 @@ export async function postUserMessageAndNora(
-       observedSnapshotRef?: string | null;
-       observedQualificationId?: string | null;
-     } | null;
-+    /**
-+     * Test seam for the provider boundary. HTTP routes do not pass it.
-+     * The cognitive conductor, persistence and governed effects stay in place.
-+     */
-+    generateReply?: import("./run-nora-cognitive-turn").NoraCognitiveTurnInput["generateReply"];
-   },
- ): Promise<TurnResult> {
-   const requestId = opts?.requestId ?? newRequestId();
-@@ -1880,6 +1885,7 @@ export async function postUserMessageAndNora(
-           pilotageSnippets: pilotageCtx.snippets,
-           levelASignals: pilotageCtx.levelASignals,
-           ckiDelivery: pilotageCtx.ckiDelivery,
-+          generateReply: opts?.generateReply,
-           toolScope: {
-             pilotId,
-             preparationId,
-diff --git a/projects/sfia-studio-next/web/tests/unit/derived-consultation-mobilized.test.ts b/projects/sfia-studio-next/web/tests/unit/derived-consultation-mobilized.test.ts
-index 9c4e38b6..a9810584 100644
---- a/projects/sfia-studio-next/web/tests/unit/derived-consultation-mobilized.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/derived-consultation-mobilized.test.ts
-@@ -38,21 +38,24 @@ describe("mobilized realization dependencies", () => {
- });
+@@ -18,23 +18,23 @@
 [blank-context]
- describe("held production identity", () => {
--  const reading = { attemptId: "efx_a", path: "horizon/app/validation.ts", commitSha: "9a7c2d1e4b80" };
-+  const scope = { projectId: "prj_a", attemptId: "efx_a", repository: "org/repo" };
-+  const reading = { ...scope, path: "horizon/app/validation.ts", commitSha: "9a7c2d1e4b80", content: "CORPS" };
-   const piece = {
-     consultable: true,
-     files: [{ path: reading.path, commitSha: reading.commitSha, currentAccess: "authorized" as const }],
-   };
+ | Code | Emplacement |
+ | --- | --- |
+-| `K` | [`web/src/domains/knowledge/service.ts`](../../../web/src/domains/knowledge/service.ts) |
+-| `D` | [`web/src/domains/document/service.ts`](../../../web/src/domains/document/service.ts) |
+-| `R` | [`web/src/domains/conversation/d4-read-tools.ts`](../../../web/src/domains/conversation/d4-read-tools.ts) |
+-| `N` | [`web/src/domains/conversation/nora-adapter.ts`](../../../web/src/domains/conversation/nora-adapter.ts) |
+-| `C` | [`web/src/domains/conversation/service.ts`](../../../web/src/domains/conversation/service.ts) |
+-| `P` | [`web/src/domains/preparation/project-context.ts`](../../../web/src/domains/preparation/project-context.ts) |
+-| `O` | [`web/src/lib/observability.ts`](../../../web/src/lib/observability.ts) |
++| `K` | [`web/src/domains/knowledge/service.ts`](../../../../web/src/domains/knowledge/service.ts) |
++| `D` | [`web/src/domains/document/service.ts`](../../../../web/src/domains/document/service.ts) |
++| `R` | [`web/src/domains/conversation/d4-read-tools.ts`](../../../../web/src/domains/conversation/d4-read-tools.ts) |
++| `N` | [`web/src/domains/conversation/nora-adapter.ts`](../../../../web/src/domains/conversation/nora-adapter.ts) |
++| `C` | [`web/src/domains/conversation/service.ts`](../../../../web/src/domains/conversation/service.ts) |
++| `P` | [`web/src/domains/preparation/project-context.ts`](../../../../web/src/domains/preparation/project-context.ts) |
++| `O` | [`web/src/lib/observability.ts`](../../../../web/src/lib/observability.ts) |
+ | `U` | [`web/src/app/projects/[projectId]/page.tsx`](../../../web/src/app/projects/[projectId]/page.tsx) |
 [blank-context]
-   it("shows a body only for the authorized file of the same attempt", () => {
--    expect(visibleReading("efx_a", piece, reading)).toBe(true);
--    expect(visibleReading("efx_b", piece, reading)).toBe(false);
--    expect(visibleReading("efx_a", piece, { ...reading, path: "horizon/app/legacy.ts" })).toBe(false);
--    expect(visibleReading("efx_a", { ...piece, consultable: false }, reading)).toBe(false);
--    expect(visibleReading("efx_a", {
-+    expect(visibleReading(scope, piece, reading)).toBe(true);
-+    expect(visibleReading({ ...scope, attemptId: "efx_b" }, piece, reading)).toBe(false);
-+    expect(visibleReading({ ...scope, projectId: "prj_b" }, piece, reading)).toBe(false);
-+    expect(visibleReading({ ...scope, repository: "org/other" }, piece, reading)).toBe(false);
-+    expect(visibleReading(scope, piece, { ...reading, path: "horizon/app/legacy.ts" })).toBe(false);
-+    expect(visibleReading(scope, { ...piece, consultable: false }, reading)).toBe(false);
-+    expect(visibleReading(scope, {
-       consultable: true,
-       files: [{ ...piece.files[0]!, currentAccess: "inaccessible" }],
-     }, reading)).toBe(false);
--    expect(visibleReading("efx_a", piece, null)).toBe(false);
-+    expect(visibleReading(scope, piece, null)).toBe(false);
-   });
- });
+ | Test | Emplacement |
+ | --- | --- |
+-| `A` | [`web/tests/integration/ml2-knowledge-documents.pg.test.ts`](../../../web/tests/integration/ml2-knowledge-documents.pg.test.ts) |
+-| `B` | [`web/tests/integration/ml2-corrective-integrity.pg.test.ts`](../../../web/tests/integration/ml2-corrective-integrity.pg.test.ts) |
+-| `C` | [`web/tests/integration/ml2-critical-corrective.pg.test.ts`](../../../web/tests/integration/ml2-critical-corrective.pg.test.ts) |
+-| `D` | [`web/tests/integration/ml2-three-blocker.pg.test.ts`](../../../web/tests/integration/ml2-three-blocker.pg.test.ts) |
+-| `E` | [`web/tests/integration/ml2-pg-contention.pg.test.ts`](../../../web/tests/integration/ml2-pg-contention.pg.test.ts) |
+-| `F` | [`web/tests/e2e/ml2-smoke.spec.ts`](../../../web/tests/e2e/ml2-smoke.spec.ts) |
++| `A` | [`web/tests/integration/ml2-knowledge-documents.pg.test.ts`](../../../../web/tests/integration/ml2-knowledge-documents.pg.test.ts) |
++| `B` | [`web/tests/integration/ml2-corrective-integrity.pg.test.ts`](../../../../web/tests/integration/ml2-corrective-integrity.pg.test.ts) |
++| `C` | [`web/tests/integration/ml2-critical-corrective.pg.test.ts`](../../../../web/tests/integration/ml2-critical-corrective.pg.test.ts) |
++| `D` | [`web/tests/integration/ml2-three-blocker.pg.test.ts`](../../../../web/tests/integration/ml2-three-blocker.pg.test.ts) |
++| `E` | [`web/tests/integration/ml2-pg-contention.pg.test.ts`](../../../../web/tests/integration/ml2-pg-contention.pg.test.ts) |
++| `F` | [`web/tests/e2e/ml2-smoke.spec.ts`](../../../../web/tests/e2e/ml2-smoke.spec.ts) |
+[blank-context]
+ **Tests représentatifs :** Q15/Q16 (capitalisation), Q17/Q28 (Sujets), Q10–Q14 (version et conflit), Q19/Q20 (récupération hors fenêtre), C1–C6, FIX-D4, UNKNOWN-CAP et ASSIST-REUSE. Vérifier les oracles exacts plutôt que supposer que chaque suite couvre la règle entière.
+[blank-context]
+@@ -108,8 +108,8 @@
+[blank-context]
+ | Repère | Niveau de constat | Analyse et suite probatoire |
+ | --- | --- | --- |
+-| `ML2-D4-01` | **Limite de code** | [`maybeCapitalizeFromExchange`](../../../web/src/domains/knowledge/service.ts) indique explicitement `regex/lexical` ; [`selectRelevantKnowledgeContext`](../../../web/src/domains/knowledge/service.ts) renvoie `lexical-heuristic`. La conservation fonctionne, mais l'identification spontanée d'un acquis implicite et le rappel d'une formulation éloignée ne sont pas prouvés en LIVE (`KNOW-001/011`). |
+-| `ML2-D4-02` | **Contradiction utilisateur observée historiquement** | [RECETTE ML4 §11](../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md) : révision D4 `AVAILABLE` et Nora qui affirme ne pas pouvoir attester l'enregistrement. Défaut de **restitution de résultat**, pas perte DB démontrée ; cause à déterminer, ne pas dupliquer `ML4-REC-08`. |
++| `ML2-D4-01` | **Limite de code** | [`maybeCapitalizeFromExchange`](../../../../web/src/domains/knowledge/service.ts) indique explicitement `regex/lexical` ; [`selectRelevantKnowledgeContext`](../../../../web/src/domains/knowledge/service.ts) renvoie `lexical-heuristic`. La conservation fonctionne, mais l'identification spontanée d'un acquis implicite et le rappel d'une formulation éloignée ne sont pas prouvés en LIVE (`KNOW-001/011`). |
++| `ML2-D4-02` | **Contradiction utilisateur observée historiquement** | [RECETTE ML4 §11](../../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md) : révision D4 `AVAILABLE` et Nora qui affirme ne pas pouvoir attester l'enregistrement. Défaut de **restitution de résultat**, pas perte DB démontrée ; cause à déterminer, ne pas dupliquer `ML4-REC-08`. |
+ | `ML2-D4-03` | **UX / preuve manquante** | `renameSubject/mergeSubjects/splitSubject` et rollback existent et sont testés PG. La cohérence des vues Journal/Sujets, la pertinence de la réorganisation par Nora et Figma/runtime **ne sont pas vérifiées**. |
+ | `ML2-D4-04` | **Accès / preuve bornée** | `d4-read-tools.ts` vérifie droits, état `AVAILABLE` et budget à chaque lecture ; tests PG négatifs. Révocation intervenue pendant une mission et sources Git REAL non requalifiées ici. **Aucune fuite observée.** |
+ | `ML2-D4-05` | **Résilience / preuve incomplète** | CAS et réconciliation de versions testés PG, SAFE-01 abort client sur DB éphémère ; **vraie perte de connexion serveur et restauration globale non prouvées**, restitution Nora après ACK perdu à requalifier. |
 ```
 
-## Fichier projects/sfia-studio-next/construction/continuous-integration.md
+### construction/historique-livraisons/reconciliation-produit/ml3/diagnostic-pilotage-decisions-d5-d6.md
 
-```
-# Intégration continue — Studio Next
-
-Statut : dispositif construit et qualifié localement le 2026-12-02. Aucune exécution GitHub Actions n'a été lancée. Ceci n'est pas une doctrine de gouvernance et ne remplace pas le registre des exigences.
-
-## Objectif
-
-Garantir, sur le produit actuel, l'intégrité technique, fonctionnelle et de données, la sécurité des frontières, et la non-régression des invariants critiques. Le dispositif est indépendant de l'ancienne organisation de workflow, de ses fixtures et de sa volumétrie de tests.
-
-## Contrat de qualité
-
-Le gate externe stable s'appelle `SFIA Studio Next Required Gate`. Il échoue si un contrôle obligatoire est absent, en échec, annulé ou ignoré. Un changement strictement documentaire, ou hors périmètre Next, se termine par `NOT APPLICABLE` et ne prétend pas valider le produit.
-
-## Architecture retenue
-
-Quatre familles physiques :
-
-- Qualité technique : TypeScript du code produit et des contrôles actifs, lint, marqueurs de conflit, formes de credentials suivis.
-- Intégrité fonctionnelle et de données : PostgreSQL 16 synthétique, migrations ordonnées, évolution 029 vers le schéma courant, tests Vitest du produit.
-- Parcours navigateur : build de production et Chromium sur une entrée réelle, avec refus du login opérateur.
-- Gate consolidé.
-
-Le découpage permet à une erreur de compilation de ne pas masquer le résultat des autres jobs.
-
-## Contrôles et oracles
-
-| Garantie | Oracle | Preuve |
-| --- | --- | --- |
-| Cible de données | Le client refuse les ports 5433 et 5434 et les bases opérateur | `database-isolation.test.ts` |
-| Installation neuve | 31 migrations, trigger de contrat présent | `scripts/ci/apply-schema.ts` |
-| Evolution | Un contrat antérieur à 030 reste sans intervention ; un nouveau contrat sans intervention est refusé | même script, `--prove-evolution` |
-| Préparation et projet | Reprise, création unique, refus d'un autre Pilote | `product-integrity.test.ts` |
-| Document | Révision rejouée sur la même clé, refus hors propriétaire | même fichier |
-| Décision | Décision du Pilote applicable puis révoquée | même fichier |
-| Trajectoire | Ouverture de cycle par le propriétaire, projet invisible pour un autre Pilote | même fichier |
-| OpenAI | Absence de clé refusée | même fichier |
-| Campagne live | Garde DEV-only | même fichier |
-| Cursor et GitHub | Modes scriptés, pas de hold de démarrage hors DEV | même fichier |
-| Web | Marqueur privé détecté, outil hébergé non attaché | même fichier |
-| Confidentialité | Un tour sans liste mobilisée n'invente pas de filiation | même fichier |
-| Login opérateur | Refusé sur la lane CI | test et navigateur |
-
-Les 386 fichiers historiques restent dans l'arbre. Ils ne sont pas collectés. Leurs 16 diagnostics TypeScript ne font pas partie du périmètre compilé, parce qu'ils ne sont pas des contrôles actifs. Aucun fichier produit n'est exclu pour masquer une erreur : `src/` est compilé en entier.
-
-## Exécution locale
-
-Depuis `projects/sfia-studio-next/web` :
-
-`npm run ci:qualify`
-
-Le script crée le conteneur `sfia-studio-next-ci-pg` sur `127.0.0.1:5436`, base `sfia_studio_next_ci`, mot de passe synthétique `ci`. Il ne lit pas `.env.local` et ne contacte pas les ports 5433 ou 5434. Il copie le candidat dans un répertoire temporaire, y lance `npm ci`, et ne déplace jamais le `.next` opérateur.
-
-## Workflow
-
-Fichier : `.github/workflows/sfia-studio-next-ci.yml`.
-
-Déclenchement : pull request vers `main`, et push sur `main` limité au périmètre Next. Permissions : `contents: read`. Annulation des runs obsolètes. PostgreSQL de service sur le port 5432 du runner, jamais sur le port d'un opérateur. `SFIA_CI_DATABASE_ISOLATION=synthetic` est exigé par le client avant toute connexion.
-
-## Isolation
-
-`src/lib/ci-database-gate.ts` qualifie l'hôte, le port et le nom. Le garde historique `e2e-pg-gate.ts` reste inchangé et continue d'exiger `sfia_next_e2e` sur le port 5433 pour les suites Vitest historiques. Le mode synthétique ne s'active que par la variable explicite.
-
-Les fournisseurs sont scriptés. `CURSOR_API_KEY` reçoit une valeur synthétique pour ne pas lire le magasin du poste. Aucune clé OpenAI ni token GitHub n'est chargé.
-
-## Complément du 2026-12-02 — finalisation
-
-Une commande : `npm run ci:qualify`. Elle copie le candidat, retire l'environnement opérateur, exécute `npm ci`, puis les mêmes contrôles que le workflow. Le job `required_gate` fait un checkout avant d'appeler `aggregate-gate.mjs`. Le runtime PostgreSQL n'est plus forcé à `local` par Vitest ou Playwright : la valeur reçue est conservée, `5436` en local et `5432` sur GitHub Actions. Le scan résout la racine avec `git rev-parse --show-toplevel`. Il couvre le code produit, les scripts CI, les tests CI et le workflow. Il ne couvre pas les tests historiques, qui contiennent des formes volontaires de credentials. Une erreur de scan n'est pas un PASS.
-
-Le conteneur n'est remplacé que s'il porte le label `sfia.studio-next.ci=synthetic-postgres`, l'image, le port, le rôle et aucun montage opérateur. Le processus local redémarre avec une liste de variables autorisées. Le serveur navigateur reçoit un secret Better Auth synthétique et l'URL `http://127.0.0.1:3310`.
-
-Le profil cognitif CI est `TEST_BOUNDARY`, le régime déjà accepté hors DEV. Il n'ouvre ni fixture DEV ni appel OpenAI. `postUserMessageAndNora` accepte un substitut de frontière, non exposé par la route HTTP. Le conducteur et la persistance restent ceux du produit. Le tour nominal attendu est `COMPLETE`, en mode `provider-simulated`, sans contact OpenAI. Le login opérateur reste refusé. Une session Better Auth est signée dans le test seulement, avec le secret synthétique, sur la base CI. Le produit ne gagne ni endpoint de secours ni bypass. Le parcours ouvre le portefeuille, un projet synthétique, retrouve la donnée après rechargement, puis obtient 401 lorsque le cookie a disparu.
-
-Une publication documentaire nominale passe par les propriétaires existants : révision exacte, mandat du Pilote, effet Git substitué, résultat rattaché. Le dispatch sans mandat est refusé. Aucun merge n'est créé. Après une réalisation scriptée, une reprise ne provoque pas un second envoi. Le retour substitué mobilise la tentative et reste persisté.
-
-C4-R01 : `held-production-access.ts` est le contrôle commun du suivi et du bilan. Le corps n'apparaît que si le projet, la tentative, le dépôt, le chemin, le commit et le droit courant concordent. Le dépôt comparé est celui de la projection courante, pas seulement celui capturé par la requête. Une tentative absente ne fournit pas de repli. Une réponse tardive qui ne concorde plus est effacée. Le rétablissement du droit ne réaffiche pas un corps déjà effacé sans nouvelle lecture.
-
-## Limites
-
-Le HOME du processus métier est un répertoire temporaire. Le cache navigateur est indiqué par son chemin, sans reprendre le HOME opérateur. Ce confinement n'est pas un isolement réseau : NON-EMISSION VERIFIED n'est pas revendiqué. Aucun effet métier externe n'est autorisé. Les fournisseurs réels, OAuth LIVE, Nora LIVE, Cursor LIVE et GitHub REAL restent hors preuve. Les tests historiques ne sont ni réparés ni supprimés. Les protections de branche GitHub n'ont pas été lues ni modifiées. La CI distante n'a pas été lancée.
-
-## Anomalies
-
-Qualification locale du 2026-12-02 : `npm ci` 508 paquets, TypeScript CI 0 erreur, scan secret pass, migrations 31, évolution synthétique pass, Vitest 36/36, Playwright 2/2, build opérateur `DLs9abZnsJOcVhTkY-dAz` inchangé, 64 s. Empreinte testée `7809d5d3209d3140c7dce59e6eb2bee43bdfb40f`, arbre `96775fbff819f3f0efc4b92f855373a4eb343be9`. Cette empreinte précède la ligne d'historique qui la rapporte.
-
-C4-R01 est démontré au périmètre de consultation déterministe et intégré de ce dispositif. Cela ne garantit pas une révocation distante instantanée. C4-R04, les lots et la livraison 1 conservent leur statut. Aucun défaut fonctionnel nouveau n'a été masqué.
-
-## Maintenance
-
-Un nouveau contrôle permanent se place dans `web/tests/continuous-integration/` et se nomme par sa responsabilité. Une nouvelle migration est prise en compte par le tri des fichiers `NNN_*.sql`, sans figer le numéro 031 dans le workflow. Le gate doit être mis à jour si une famille obligatoire est ajoutée.
-```
-
-## Fichier projects/sfia-studio-next/web/playwright.continuous-integration.config.ts
-
-```
-import { defineConfig } from "@playwright/test";
-
-const port = 3310;
-const runtime = process.env.CI_DATABASE_RUNTIME === "github-actions" ? "github-actions" : "local";
-const databaseUrl = process.env.DATABASE_URL ?? "";
-
-export default defineConfig({
-  testDir: "tests/continuous-integration",
-  testMatch: "**/*.browser.ts",
-  fullyParallel: false,
-  retries: 0,
-  timeout: 60_000,
-  use: {
-    baseURL: `http://127.0.0.1:${port}`,
-    trace: "retain-on-failure",
-  },
-  webServer: {
-    command: [
-      "env", "-i",
-      `PATH=${process.env.PATH ?? ""}`,
-      `HOME=${process.env.HOME ?? ""}`,
-      "SFIA_CI_DATABASE_ISOLATION=synthetic",
-      `CI_DATABASE_RUNTIME=${runtime}`,
-      `DATABASE_URL=${databaseUrl}`,
-      "STUDIO_LANE=CI",
-      "SFIA_COG_PROFILE_TYPE=TEST_BOUNDARY",
-      "SFIA_CURSOR_EFFECT_MODE=SCRIPTED",
-      "STUDIO_GITHUB_PROVIDER=scripted",
-      "SFIA_WEB_SEARCH_ENABLED=0",
-      "SFIA_WEB_SEARCH_LIVE=0",
-      "SFIA_BOOT_DEFER_NORA=0",
-      "SFIA_ADMIN_USAGE_COLLECTOR=0",
-      "CURSOR_API_KEY=[synthetic-cursor-key]",
-      "OPENAI_API_KEY=",
-      "GITHUB_TOKEN=",
-      "GH_TOKEN=",
-      "GITHUB_CLIENT_ID=",
-      "GITHUB_CLIENT_SECRET=",
-      "BETTER_AUTH_SECRET=[synthetic-better-auth-secret]",
-      "BETTER_AUTH_URL=http://127.0.0.1:3310",
-      "npx", "next", "start", "-H", "127.0.0.1", "-p", String(port),
-    ].join(" "),
-    url: `http://127.0.0.1:${port}/login`,
-    reuseExistingServer: false,
-    timeout: 120_000,
-  },
-});
+```diff
+--- construction/reconciliation-produit/ml3/diagnostic-pilotage-decisions-d5-d6.md
++++ construction/historique-livraisons/reconciliation-produit/ml3/diagnostic-pilotage-decisions-d5-d6.md
+@@ -5,7 +5,7 @@
+ **Environnement local, DB active, navigateur, capture Figma et exécution LIVE actuelle : NON OBSERVÉS**. Les résultats de tests cités sont **historiques**.
+ **Verdict provisoire :** `ML3 136/136 R2 IDS INDEXED / CORE D5-D6 SOURCE IMPLEMENTED / TARGETED LIVE 8/8 + C03 / GENERAL E2E & F2-G5 NOT PROVEN / CP1 OPEN`.
+[blank-context]
+-[Retour à ML4B](../README.md) · [Continuité E2E02/E2E04 et frontière Git](reconciliation-e2e02-e2e04-continuite-autorite-git.md) · [Contrat R5 ML3](../../ml3-pilotage-et-decisions/specification-technique.md) · [Matrice historique individualisée](../../ml3-pilotage-et-decisions/tracabilite-r2-r3-r4.md) · [Sortie Morris du 07/11](../../../governance/decisions/2026-11-07-pilotage-decisions-formal-exit.md).
++[Retour à ML4B](../../../reconciliation-produit/README.md) · [Continuité E2E02/E2E04 et frontière Git](reconciliation-e2e02-e2e04-continuite-autorite-git.md) · [Contrat R5 ML3](../../ml3-pilotage-et-decisions/specification-technique.md) · [Matrice historique individualisée](../../ml3-pilotage-et-decisions/tracabilite-r2-r3-r4.md) · [Sortie Morris du 07/11](../../../../governance/decisions/2026-11-07-pilotage-decisions-formal-exit.md).
+[blank-context]
+ ## 1. Résultat Pilote et périmètre actuel
+[blank-context]
+@@ -13,7 +13,7 @@
+[blank-context]
+ **IN ML3 :** D5 trajectoire, cycle réellement ACTIVE, méthode durable et CKI versionné ; D6 validité, révision, restrictions, journal des actes ; D3 intégration conversationnelle et UX R3 bornée. **OUT / interfaces :** création du projet D2, mémoire/sujets D4, exécution D7/contrat « Exécuter », preuve D8, mutations et droits Git D9, qualification R6. Les exigences R2 d'interface restent applicables mais ne sont pas déclarées implémentées par ML3.
+[blank-context]
+-Sources propriétaires : [D5 R2](../../../conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md), [D6 R2](../../../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md), [R1 vision §2.29 et E2E04–E2E06](../../../cadrage/vision-produit.md), [CKI v0.2](../../../cki/README.md). Les 15 fiches CKI et la matrice de 50 relations sont des **guidances** ; aucune relation ne crée un workflow, un deuxième CKI actif, un GO, un gate ou un droit.
++Sources propriétaires : [D5 R2](../../../../conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md), [D6 R2](../../../../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md), [R1 vision §2.29 et E2E04–E2E06](../../../../cadrage/vision-produit.md), [CKI v0.2](../../../../cki/README.md). Les 15 fiches CKI et la matrice de 50 relations sont des **guidances** ; aucune relation ne crée un workflow, un deuxième CKI actif, un GO, un gate ou un droit.
+[blank-context]
+ **Autorité :** D3 peut proposer et clarifier, pas décider ; D5 modifie les cycles/méthodes seulement après commande gouvernée ; D6 conserve l'acte humain et ses restrictions ; D7/D8/D9 contrôlent leurs propres effets. Une HumanDecision D6 dans l'application n'est **pas** la décision Morris de clôture de macro-lot.
+[blank-context]
+@@ -23,16 +23,16 @@
+[blank-context]
+ | Code | Fichier Git inspecté |
+ | --- | --- |
+-| `P` | [`web/src/domains/pilotage/service.ts`](../../../web/src/domains/pilotage/service.ts) |
+-| `C` | [`web/src/domains/pilotage/command-runner.ts`](../../../web/src/domains/pilotage/command-runner.ts) |
+-| `A` | [`web/src/domains/decisions/authority.ts`](../../../web/src/domains/decisions/authority.ts) |
+-| `D` | [`web/src/domains/decisions/service.ts`](../../../web/src/domains/decisions/service.ts) |
+-| `K` | [`web/src/domains/pilotage/cki-resolve.ts`](../../../web/src/domains/pilotage/cki-resolve.ts) |
+-| `N` | [`web/src/domains/pilotage/nora-context.ts`](../../../web/src/domains/pilotage/nora-context.ts) |
+-| `T` | [`web/src/domains/pilotage/conversation-authority.ts`](../../../web/src/domains/pilotage/conversation-authority.ts) |
+-| `R` | [`web/src/domains/decisions/divergence-assist.ts`](../../../web/src/domains/decisions/divergence-assist.ts) |
+-
+-**Test sources :** [ML3 PostgreSQL](../../../web/tests/integration/ml3-pilotage.pg.test.ts) · [ML3 navigateur FAKE](../../../web/tests/e2e/ml3-pilotage.spec.ts) · [UNIT CKI/intent](../../../web/tests/unit/ml3-cki-intent.test.ts) · [UNIT restrictions](../../../web/tests/unit/ml3-authority.test.ts) · [UNIT divergence D6](../../../web/tests/unit/ml3-b13-divergence.test.ts) · [UNIT RCT02](../../../web/tests/unit/ml3-rct02-intent.test.ts).
++| `P` | [`web/src/domains/pilotage/service.ts`](../../../../web/src/domains/pilotage/service.ts) |
++| `C` | [`web/src/domains/pilotage/command-runner.ts`](../../../../web/src/domains/pilotage/command-runner.ts) |
++| `A` | [`web/src/domains/decisions/authority.ts`](../../../../web/src/domains/decisions/authority.ts) |
++| `D` | [`web/src/domains/decisions/service.ts`](../../../../web/src/domains/decisions/service.ts) |
++| `K` | [`web/src/domains/pilotage/cki-resolve.ts`](../../../../web/src/domains/pilotage/cki-resolve.ts) |
++| `N` | [`web/src/domains/pilotage/nora-context.ts`](../../../../web/src/domains/pilotage/nora-context.ts) |
++| `T` | [`web/src/domains/pilotage/conversation-authority.ts`](../../../../web/src/domains/pilotage/conversation-authority.ts) |
++| `R` | [`web/src/domains/decisions/divergence-assist.ts`](../../../../web/src/domains/decisions/divergence-assist.ts) |
++
++**Test sources :** [ML3 PostgreSQL](../../../../web/tests/integration/ml3-pilotage.pg.test.ts) · [ML3 navigateur FAKE](../../../../web/tests/e2e/ml3-pilotage.spec.ts) · [UNIT CKI/intent](../../../../web/tests/unit/ml3-cki-intent.test.ts) · [UNIT restrictions](../../../../web/tests/unit/ml3-authority.test.ts) · [UNIT divergence D6](../../../../web/tests/unit/ml3-b13-divergence.test.ts) · [UNIT RCT02](../../../../web/tests/unit/ml3-rct02-intent.test.ts).
+[blank-context]
+ ### 2.1 Domaine D5 — RG-TRJ-001..040 (40/40)
+ | ID | Contrat historique abrégé | Capacité / propriétaire | Portée | UX R3 | QA associée | Code | Qualification |
+@@ -192,12 +192,12 @@
+[blank-context]
+ | Chaîne | Source, responsabilité et preuve |
+ | --- | --- |
+-| **Trajectoire / cycles** | [`pilotage/service.ts`](../../../web/src/domains/pilotage/service.ts) porte `getPilotageProjection`, `PROPOSE_TRAJECTORY`, `RETAIN_TRAJECTORY`, `OPEN_CYCLE`, `CLOSE_CYCLE`, `TRANSITION_CYCLE` ; proposition non autorisante, un seul ACTIVE, fermeture/ouverture dans même transaction D5. |
+-| **Commande transactionnelle / replay** | [`command-runner.ts`](../../../web/src/domains/pilotage/command-runner.ts) valide owner Pilote/projet, verrouille `projects FOR UPDATE`, vérifie révision, fingerprint et sourceActionKey ; `APPLIED / ALREADY_APPLIED / REJECTED / CONFLICT / UNKNOWN` ; reconstruction par client key. B05/B06/B07 en PG historiques, sans crash/restauration totale LIVE. |
+-| **D6 / restrictions** | [`decisions/service.ts`](../../../web/src/domains/decisions/service.ts) insère les décisions et journal non destructif ; [`authority.ts`](../../../web/src/domains/decisions/authority.ts) contrôle restrictions actives au point d'effet, y compris source A et cible B des transitions ; levée distincte de pause technique D7. |
+-| **Conduite par Nora** | [`conversation-authority.ts`](../../../web/src/domains/pilotage/conversation-authority.ts), [`divergence-assist.ts`](../../../web/src/domains/decisions/divergence-assist.ts) : acte naturel qualifié, ambiguïté sans mutation, résolution REVISE sur **toutes** décisions APPLICABLE hors fenêtre cognitive ; [`nora-context.ts`](../../../web/src/domains/pilotage/nora-context.ts) transmet état courant, historique applicable et restrictions actives y compris absence. |
+-| **CKI** | [`cki-resolve.ts`](../../../web/src/domains/pilotage/cki-resolve.ts) lie type→fiche, version 0.2.0, manifeste/empreinte ; `ASSOCIATED` sans octets, `RESOLVED` sous digest approuvé, `UNAVAILABLE` en dérive, `DELIVERED` seulement lorsque les octets sont réellement joints à Nora ; absence de fallback. |
+-| **Méthode de projet** | [`pilotage/service.ts`](../../../web/src/domains/pilotage/service.ts) : `CHOOSE/REPLACE/WITHDRAW/REVOKE_BASE`, choix durable sous D6, version, méthode `ABSENT` possible, historique conservé ; CKI du cycle reste distinct de méthode de projet. |
++| **Trajectoire / cycles** | [`pilotage/service.ts`](../../../../web/src/domains/pilotage/service.ts) porte `getPilotageProjection`, `PROPOSE_TRAJECTORY`, `RETAIN_TRAJECTORY`, `OPEN_CYCLE`, `CLOSE_CYCLE`, `TRANSITION_CYCLE` ; proposition non autorisante, un seul ACTIVE, fermeture/ouverture dans même transaction D5. |
++| **Commande transactionnelle / replay** | [`command-runner.ts`](../../../../web/src/domains/pilotage/command-runner.ts) valide owner Pilote/projet, verrouille `projects FOR UPDATE`, vérifie révision, fingerprint et sourceActionKey ; `APPLIED / ALREADY_APPLIED / REJECTED / CONFLICT / UNKNOWN` ; reconstruction par client key. B05/B06/B07 en PG historiques, sans crash/restauration totale LIVE. |
++| **D6 / restrictions** | [`decisions/service.ts`](../../../../web/src/domains/decisions/service.ts) insère les décisions et journal non destructif ; [`authority.ts`](../../../../web/src/domains/decisions/authority.ts) contrôle restrictions actives au point d'effet, y compris source A et cible B des transitions ; levée distincte de pause technique D7. |
++| **Conduite par Nora** | [`conversation-authority.ts`](../../../../web/src/domains/pilotage/conversation-authority.ts), [`divergence-assist.ts`](../../../../web/src/domains/decisions/divergence-assist.ts) : acte naturel qualifié, ambiguïté sans mutation, résolution REVISE sur **toutes** décisions APPLICABLE hors fenêtre cognitive ; [`nora-context.ts`](../../../../web/src/domains/pilotage/nora-context.ts) transmet état courant, historique applicable et restrictions actives y compris absence. |
++| **CKI** | [`cki-resolve.ts`](../../../../web/src/domains/pilotage/cki-resolve.ts) lie type→fiche, version 0.2.0, manifeste/empreinte ; `ASSOCIATED` sans octets, `RESOLVED` sous digest approuvé, `UNAVAILABLE` en dérive, `DELIVERED` seulement lorsque les octets sont réellement joints à Nora ; absence de fallback. |
++| **Méthode de projet** | [`pilotage/service.ts`](../../../../web/src/domains/pilotage/service.ts) : `CHOOSE/REPLACE/WITHDRAW/REVOKE_BASE`, choix durable sous D6, version, méthode `ABSENT` possible, historique conservé ; CKI du cycle reste distinct de méthode de projet. |
+[blank-context]
+ ## 4. Réconciliation des 18 oracles historiques B01–B18
+[blank-context]
+@@ -232,11 +232,11 @@
+[blank-context]
+ ## 5. Preuves LIVE et seuils honnêtes
+[blank-context]
+-**[RCT-02, candidat `61fe295b`](../../ml3-pilotage-et-decisions/recette-ml3-rct02-live-retest-61fe295b.md)** : **8/8 PASS ciblés** (T01 ouverture CADRAGE ; T02 RECORD ; T03 REVISE ; T04 restriction ACTIVE préparée par cockpit ; T05 LIFT sans clôture ; T06 lecture à révision constante ; T07 CLOSE ; T08 citation non exécutoire). **T08 ne prouve pas le retrait explicite d'un GO en cours** ; il prouve la citation sans effet. C04/C05/C06 avaient échoué sur un précédent SHA, puis ont été corrigés et recettés sur ce candidat. L'historique de FAIL n'est pas une panne persistante établie.
+-
+-**[C03 intercycles](../../ml3-pilotage-et-decisions/recette-cki-intercycles-live.md)** : nouveau cycle `CONCEPTION_FONCTIONNELLE ACTIVE`, révision 7/journal 7, CKI02 `RESOLVED` pin 0.2.0 ; Nora formule une démarche fonctionnelle adaptée et une seconde question **ne crée pas de décision implicite**. Cette preuve cible la spécialisation conversationnelle, **pas** la causalité d'injection `DELIVERED` : la disponibilité d'un pin et une réponse pertinente ne démontrent pas la livraison effective du texte CKI à la génération.
+-
+-**Intégration Git :** [PR #661](https://github.com/mcleland147/sfia-workspace/pull/661) **MERGED** ; CI avant/après merge PASS selon [décision de sortie ML3](../../../governance/decisions/2026-11-07-pilotage-decisions-formal-exit.md), migrations 007. Le SHA `61fe295b` et le build RCT-02 sont les preuves utilisateurs datées, non une nouvelle exécution sur `main@deba6ee4`.
++**[RCT-02, candidat `61fe295b`](../../../ml3-pilotage-et-decisions/recette-ml3-rct02-live-retest-61fe295b.md)** : **8/8 PASS ciblés** (T01 ouverture CADRAGE ; T02 RECORD ; T03 REVISE ; T04 restriction ACTIVE préparée par cockpit ; T05 LIFT sans clôture ; T06 lecture à révision constante ; T07 CLOSE ; T08 citation non exécutoire). **T08 ne prouve pas le retrait explicite d'un GO en cours** ; il prouve la citation sans effet. C04/C05/C06 avaient échoué sur un précédent SHA, puis ont été corrigés et recettés sur ce candidat. L'historique de FAIL n'est pas une panne persistante établie.
++
++**[C03 intercycles](../../../ml3-pilotage-et-decisions/recette-cki-intercycles-live.md)** : nouveau cycle `CONCEPTION_FONCTIONNELLE ACTIVE`, révision 7/journal 7, CKI02 `RESOLVED` pin 0.2.0 ; Nora formule une démarche fonctionnelle adaptée et une seconde question **ne crée pas de décision implicite**. Cette preuve cible la spécialisation conversationnelle, **pas** la causalité d'injection `DELIVERED` : la disponibilité d'un pin et une réponse pertinente ne démontrent pas la livraison effective du texte CKI à la génération.
++
++**Intégration Git :** [PR #661](https://github.com/mcleland147/sfia-workspace/pull/661) **MERGED** ; CI avant/après merge PASS selon [décision de sortie ML3](../../../../governance/decisions/2026-11-07-pilotage-decisions-formal-exit.md), migrations 007. Le SHA `61fe295b` et le build RCT-02 sont les preuves utilisateurs datées, non une nouvelle exécution sur `main@deba6ee4`.
+[blank-context]
+ ## 6. Registre analytique de constats — sans correction et sans double comptage
+[blank-context]
+@@ -258,6 +258,6 @@
+[blank-context]
+ **Preuves de sortie fortes possibles :** DB/PG et projection de décision ; capture navigateur/UX au même SHA/lane ; transcript Nora LIVE sourcé, véritable indication de `DELIVERED` quand nécessaire ; QA sur ambiguïté, accès, reprise et non-mutation ; CKI variant selon cycle, sans dépendance artificielle, accord et mandat séparés.
+[blank-context]
+-**Décision déjà existante :** [Morris a clôturé ML3 au périmètre D5/D6+CKI, avec réserves le 07/11](../../../governance/decisions/2026-11-07-pilotage-decisions-formal-exit.md). Ce diagnostic **n'ouvre pas cette décision**. Les réserves ENV-01, restauration PG, PG-DBFAIL-03, preuve `DELIVERED` et couverture globale subsistent. **CP1 n'est pas le gate de sortie historique ML3** : il s'agit du contrôle de réconciliation ML4B, toujours ouvert.
++**Décision déjà existante :** [Morris a clôturé ML3 au périmètre D5/D6+CKI, avec réserves le 07/11](../../../../governance/decisions/2026-11-07-pilotage-decisions-formal-exit.md). Ce diagnostic **n'ouvre pas cette décision**. Les réserves ENV-01, restauration PG, PG-DBFAIL-03, preuve `DELIVERED` et couverture globale subsistent. **CP1 n'est pas le gate de sortie historique ML3** : il s'agit du contrôle de réconciliation ML4B, toujours ouvert.
+[blank-context]
+ **Suite ML4B :** poursuivre la confrontation ML3 aux interfaces ML4 (source Git/provenance et actes D6), consolider les risques UX transverses puis examiner ML4 et les sept E2E. **Aucun nouveau GO de construction, PR, merge ou ADOPTED.**
 ```
 
-## Fichier projects/sfia-studio-next/web/scripts/ci/aggregate-gate.mjs
+### construction/historique-livraisons/reconciliation-produit/ml3/reconciliation-e2e02-e2e04-continuite-autorite-git.md
 
-```
-const scope = (process.env.CI_SCOPE || "").trim();
-const detect = (process.env.CI_DETECT || "").trim();
-const technical = (process.env.CI_TECHNICAL || "").trim();
-const integrity = (process.env.CI_INTEGRITY || "").trim();
-const browser = (process.env.CI_BROWSER || "").trim();
-
-console.log(`scope=${scope} detect=${detect} technical=${technical} integrity=${integrity} browser=${browser}`);
-if (detect !== "success" || !scope) {
-  console.error("detection failed or scope unknown");
-  process.exit(1);
-}
-if (scope === "documentary" || scope === "none") {
-  for (const result of [technical, integrity, browser]) {
-    if (result !== "skipped") {
-      console.error("heavy control ran outside the product scope");
-      process.exit(1);
-    }
-  }
-  console.log("NOT APPLICABLE — product controls were not required for this change");
-  process.exit(0);
-}
-if (scope !== "product") {
-  console.error("unknown scope");
-  process.exit(1);
-}
-for (const result of [technical, integrity, browser]) {
-  if (result !== "success") {
-    console.error(`required control is ${result || "missing"}`);
-    process.exit(1);
-  }
-}
-console.log("PRODUCT INTEGRITY CONTROLS PASSED");
-```
-
-## Fichier projects/sfia-studio-next/web/scripts/ci/apply-schema.ts
-
-```
-/**
- * Apply the ordered product migrations to an already-approved synthetic database.
- * Refuses operator ports and database names before opening a socket.
- */
-import { readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import postgres from "postgres";
-import {
-  assertApprovedCiDatabaseUrl,
-  CI_EVOLUTION_DATABASE_NAME,
-} from "../../src/lib/ci-database-gate";
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const migrationDir = path.join(root, "src/db/migrations");
-
-function migrationFiles(): string[] {
-  const files = readdirSync(migrationDir)
-    .filter((name) => /^\d{3}_.+\.sql$/.test(name))
-    .sort();
-  files.forEach((name, index) => {
-    const expected = String(index + 1).padStart(3, "0");
-    if (name.slice(0, 3) !== expected) {
-      throw new Error(`migration sequence gap at ${name}`);
-    }
-  });
-  return files;
-}
-
-function filesThrough(revision: string): string[] {
-  return migrationFiles().filter((name) => name.slice(0, 3) <= revision);
-}
-
-async function apply(sql: postgres.Sql, files: string[]) {
-  for (const name of files) {
-    const body = readFileSync(path.join(migrationDir, name), "utf8");
-    await sql.unsafe(body);
-  }
-}
-
-async function proveFreshInstall(url: string) {
-  const sql = postgres(url, { max: 1, onnotice: () => undefined });
-  await apply(sql, migrationFiles());
-  const objects = await sql<{ interventions: string | null; operations: string | null }[]>`
-    select to_regclass('public.realization_interventions') as interventions,
-           to_regclass('public.realization_continuity_operations') as operations`;
-  const trigger = await sql<{ n: number }[]>`
-    select count(*)::int as n from pg_trigger
-    where tgname = 'technical_contracts_require_intervention' and not tgisinternal`;
-  if (!objects[0]?.interventions || !objects[0]?.operations || trigger[0]?.n !== 1) {
-    throw new Error("fresh install did not reach the current realization schema");
-  }
-  const latest = migrationFiles().at(-1);
-  console.log(`fresh_install files=${migrationFiles().length} latest=${latest} trigger=present`);
-  await sql.end();
-}
-
-async function proveEvolution(adminUrl: URL) {
-  const maintenance = new URL(adminUrl.toString());
-  maintenance.pathname = "/postgres";
-  assertApprovedCiDatabaseUrl(maintenance.toString(), { allowMaintenanceDatabase: true });
-  const admin = postgres(maintenance.toString(), { max: 1, onnotice: () => undefined });
-  await admin.unsafe(`drop database if exists ${CI_EVOLUTION_DATABASE_NAME}`);
-  await admin.unsafe(`create database ${CI_EVOLUTION_DATABASE_NAME}`);
-  await admin.end();
-
-  const previous = new URL(adminUrl.toString());
-  previous.pathname = `/${CI_EVOLUTION_DATABASE_NAME}`;
-  assertApprovedCiDatabaseUrl(previous.toString(), { allowEvolutionDatabase: true });
-  const sql = postgres(previous.toString(), { max: 1, onnotice: () => undefined });
-  await apply(sql, filesThrough("029"));
-  const before = await sql<{ present: string | null }[]>`
-    select to_regclass('public.realization_interventions') as present`;
-  if (before[0]?.present) throw new Error("revision 029 unexpectedly contains realization interventions");
-  await sql.unsafe(`insert into pilots (id, display_name) values ('pilot_ci_history', 'Historique')`);
-  await sql.unsafe(`insert into projects (id, owner_pilot_id, name) values ('prj_ci_history', 'pilot_ci_history', 'Historique')`);
-  await sql.unsafe(`
-    insert into technical_contracts (
-      id, project_id, pilot_id, contract_key, version, fingerprint, status, instruction_text
-    ) values (
-      'ctr_ci_history', 'prj_ci_history', 'pilot_ci_history', 'history', 1, 'fp-history', 'DRAFT', 'contrat historique'
-    )`);
-  await apply(sql, migrationFiles().filter((name) => name.slice(0, 3) > "029"));
-  const attached = await sql<{ n: number }[]>`
-    select count(*)::int as n from technical_contracts
-    where id = 'ctr_ci_history' and intervention_id is null`;
-  if (attached[0]?.n !== 1) throw new Error("historical contract received an invented intervention");
-  let rejected = false;
-  try {
-    await sql.unsafe(`
-      insert into technical_contracts (
-        id, project_id, pilot_id, contract_key, version, fingerprint, status, instruction_text
-      ) values (
-        'ctr_ci_new', 'prj_ci_history', 'pilot_ci_history', 'new', 1, 'fp-new', 'DRAFT', 'sans intervention'
-      )`);
-  } catch (error) {
-    rejected = String(error).includes("realization intervention required");
-  }
-  if (!rejected) throw new Error("a new contract without an intervention was accepted");
-  console.log("evolution 029_to_current historical_unattached=1 new_without_intervention=rejected");
-  await sql.end();
-}
-
-async function main() {
-  const url = assertApprovedCiDatabaseUrl(process.env.DATABASE_URL);
-  await proveFreshInstall(url.toString());
-  if (process.argv.includes("--prove-evolution")) await proveEvolution(url);
-}
-
-main().catch((error: unknown) => {
-  const message = error instanceof Error ? error.message : "schema application failed";
-  console.error(message.split("\n")[0]);
-  process.exit(1);
-});
+```diff
+--- construction/reconciliation-produit/ml3/reconciliation-e2e02-e2e04-continuite-autorite-git.md
++++ construction/historique-livraisons/reconciliation-produit/ml3/reconciliation-e2e02-e2e04-continuite-autorite-git.md
+@@ -4,17 +4,17 @@
+ **Référence applicative vérifiée :** main @ deba6ee40dfe0ac395555460a0bd7d6bc48d5aa4. **Branche documentaire :** docs/next-reconciliation-produit-ml1-20261110.
+ **Frontière d'observation :** code et sources Git consultés ; aucun test, navigateur, runtime, session, Figma ou RECETTE exécuté pendant ce diagnostic. Les résultats « LIVE » ci-dessous sont ceux de la recette **historique du 07/11**, sur le SHA et la lane déclarés, non une recette relancée.
+[blank-context]
+-[Diagnostic individuel D5/D6](diagnostic-pilotage-decisions-d5-d6.md) · [Index ML4B](../README.md) · [Décision Morris ML3](../../../governance/decisions/2026-11-07-pilotage-decisions-formal-exit.md) · [Matrice ML3](../../ml3-pilotage-et-decisions/tracabilite-r2-r3-r4.md).
++[Diagnostic individuel D5/D6](diagnostic-pilotage-decisions-d5-d6.md) · [Index ML4B](../../../reconciliation-produit/README.md) · [Décision Morris ML3](../../../../governance/decisions/2026-11-07-pilotage-decisions-formal-exit.md) · [Matrice ML3](../../ml3-pilotage-et-decisions/tracabilite-r2-r3-r4.md).
+[blank-context]
+ ## 1. Contrat de capacité et frontières
+[blank-context]
+ **Résultat utilisateur visé :** dans **un seul fil continu par projet**, le Pilote avance avec Nora, même sans cycle ; elle propose une trajectoire non autorisante, le Pilote peut émettre un GO réel ou une décision durable, Studio applique seulement les effets autorisés et les restitue fidèlement ; après interruption, la même conversation retrouve décisions, cycles, restrictions, connaissances et points ouverts sans inventer d'état ni bloquer la pensée indépendante.
+[blank-context]
+-- **R1 E2E02 — conduire le projet, sa trajectoire et ses cycles** : [vision §2.31](../../../cadrage/vision-produit.md) ; propriétaire **D5**, autorité **D6**, conduite **D3**, mémoire **D4**.
+-- **R1 E2E04 — mémoire vivante, décisions et continuité** : [vision §2.33](../../../cadrage/vision-produit.md) ; D3/D4/D5/D6 et un fil unique ; les échanges et sessions successifs ne créent pas plusieurs chats indépendants.
+-- **R1 E2E05/E2E07 — effets techniques et Git** : [vision §§2.34 et 2.36](../../../cadrage/vision-produit.md) ; accès Git **D9**, préparation/dispatch **D7**, vérification **D8**, autorité **D6**, jamais confondus avec un GO de cycle ou une préférence.
+-- **R2** : [D5 — trajectoire, cycles, CKI](../../../conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md), [D6 — décisions, mandats et restrictions](../../../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md). Les **136 RG/PF propriétaires** sont déjà cartographiés individuellement dans le [diagnostic ML3](diagnostic-pilotage-decisions-d5-d6.md) ; le présent document suit **l'enchaînement**, sans redoubler chaque ligne.
+-- **R5 et décision de sortie** : [spécification/as-built ML3](../../ml3-pilotage-et-decisions/specification-technique.md), [RCT-02 8/8](../../ml3-pilotage-et-decisions/recette-ml3-rct02-live-retest-61fe295b.md), [C03 intercycles](../../ml3-pilotage-et-decisions/recette-cki-intercycles-live.md). **ML3 fermé avec réserves par Morris** ; le gate ML4B/CP1 est distinct et ouvert.
++- **R1 E2E02 — conduire le projet, sa trajectoire et ses cycles** : [vision §2.31](../../../../cadrage/vision-produit.md) ; propriétaire **D5**, autorité **D6**, conduite **D3**, mémoire **D4**.
++- **R1 E2E04 — mémoire vivante, décisions et continuité** : [vision §2.33](../../../../cadrage/vision-produit.md) ; D3/D4/D5/D6 et un fil unique ; les échanges et sessions successifs ne créent pas plusieurs chats indépendants.
++- **R1 E2E05/E2E07 — effets techniques et Git** : [vision §§2.34 et 2.36](../../../../cadrage/vision-produit.md) ; accès Git **D9**, préparation/dispatch **D7**, vérification **D8**, autorité **D6**, jamais confondus avec un GO de cycle ou une préférence.
++- **R2** : [D5 — trajectoire, cycles, CKI](../../../../conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md), [D6 — décisions, mandats et restrictions](../../../../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md). Les **136 RG/PF propriétaires** sont déjà cartographiés individuellement dans le [diagnostic ML3](diagnostic-pilotage-decisions-d5-d6.md) ; le présent document suit **l'enchaînement**, sans redoubler chaque ligne.
++- **R5 et décision de sortie** : [spécification/as-built ML3](../../ml3-pilotage-et-decisions/specification-technique.md), [RCT-02 8/8](../../../ml3-pilotage-et-decisions/recette-ml3-rct02-live-retest-61fe295b.md), [C03 intercycles](../../../ml3-pilotage-et-decisions/recette-cki-intercycles-live.md). **ML3 fermé avec réserves par Morris** ; le gate ML4B/CP1 est distinct et ouvert.
+[blank-context]
+ **IN ici :** orchestration de conversation, commandes D5/D6, effet réconcilié, état Nora, continuité et état UX, guidance CKI et jonction d'autorité D6/D9. **OUT :** implémenter/rejouer la totalité des opérations Git ML4, réception D8, exécution technique Cursor ML5, comparaison Figma/runtime, adoption.
+[blank-context]
+@@ -22,24 +22,24 @@
+[blank-context]
+ | Moment | Product propriétaire / fichier inspecté | Contrat réellement présent | Limite de preuve |
+ | --- | --- | --- | --- |
+-| 1. Fil, identité, sas | [D3 conversation/service.ts](../../../web/src/domains/conversation/service.ts) et [getPreparationContext](../../../web/src/domains/preparation/project-context.ts) | Preparation et projet reliés au Pilote ; fil conservé, clientTurnKey et réserve de tour | Code ; session multi-appareil et restore non rejoués |
+-| 2. Acte utilisateur persisté | [D3 turn-command.ts](../../../web/src/domains/conversation/turn-command.ts) | Reserve de tour ; identité clientTurnKey ; propriétaire du tour avec lease/fencing ; même key refuse payload divergent | PG historiques, pas nouveau crash/restart |
+-| 3. Qualification de l'acte | [D5 conversation-authority.ts](../../../web/src/domains/pilotage/conversation-authority.ts), [intent.ts](../../../web/src/domains/pilotage/intent.ts) | La commande D5/D6 se fonde sur message USER durable ; ambiguïté/énoncé exploratoire ≠ GO ; REVISE désigne la cible applicable | Motifs de langage ciblés, pas compréhension linguistique exhaustive |
+-| 4. Autorité et transaction | [D5 command-runner.ts](../../../web/src/domains/pilotage/command-runner.ts), [D6 authority.ts](../../../web/src/domains/decisions/authority.ts) | Verrou du projet, version, clé/fingerprint, acte unique, restrictions actives au point d'effet ; rejet sans décision fictive | B03–B07/B14 PG historiques ; concurrence LIVE non généralisée |
+-| 5. Enregistrer l'effet | [D5 service.ts](../../../web/src/domains/pilotage/service.ts), [D6 service.ts](../../../web/src/domains/decisions/service.ts) | Trajectoire, OPEN/CLOSE/TRANSITION, méthodes et révisions ; historique HumanDecision ; transition interne CLOSE+OPEN **atomique**, pas de PARTIAL interne | Tests PG et LIVE T01–T08 ciblés |
+-| 6. Reconstruire la vérité pour Nora | [D3 conversation/service.ts](../../../web/src/domains/conversation/service.ts) et [D5 nora-context.ts](../../../web/src/domains/pilotage/nora-context.ts) | **Effet métier avant appel fournisseur** ; après commit D6, projection réactualisée ; restrictions actives y compris « aucune », décisions applicables | PG C02 prouve effet D6 malgré échec Nora sur fail injecté |
+-| 7. Livrer guidance CKI | [D5 cki-resolve.ts](../../../web/src/domains/pilotage/cki-resolve.ts) + [nora-context.ts](../../../web/src/domains/pilotage/nora-context.ts) | Résolution du pin par manifest/digest et **texte limité à 4 000 caractères** joint au contexte lorsque vérifié ; état DELIVERED distinct de RESOLVED | C03 montre spécialisation LIVE ; trace corrélée d'injection non fournie |
+-| 8. Générer et restituer | [D3 nora-adapter.ts](../../../web/src/domains/conversation/nora-adapter.ts), [conversation/service.ts](../../../web/src/domains/conversation/service.ts) | Outils D4/Git read, statut d'exécution fournisseur, synthèse de l'effet D6, réponse persistée lorsque propriété du tour confirmée | Vérité immédiate sous perte de propriété : voir ML3-X-02 |
+-| 9. Conserver/retrouver le journal | [D6 service.ts](../../../web/src/domains/decisions/service.ts) et [PilotagePanel.tsx](../../../web/src/components/PilotagePanel.tsx) | Journal de décisions historiques (APPLICABLE/REVISED/...) ; projection réelle, pas un second journal autorisant | PG + browser FAKE ; UX Figma non comparée |
+-| 10. Gérer ACK perdu et reprise | [D3 turn-command.ts](../../../web/src/domains/conversation/turn-command.ts), [D5 conversation-authority.ts](../../../web/src/domains/pilotage/conversation-authority.ts), [page projet](../../../web/src/app/projects/[projectId]/page.tsx) | Reconciliation par clientCommandKey/sourceRef, relecture D5/D6, pas de nouvelle autorisation ni double OPEN à la même clé | BROWSER FAKE / PG ; disponibilité cognitive pendant l'attente limitée |
+-| 11. Préparer l'effet externe Git | [D7 effect-service.ts](../../../web/src/domains/execution/effect-service.ts) et [D9 resource-service.ts](../../../web/src/domains/integrations/resource-service.ts) | Ressource Git rattachée et autorisée, document/version/diff/HEAD inspectés ; **rattachement ou lecture ≠ mandat de mutation** | ML4 et E2E07 propriétaires ; pas de dispatch LIVE lancé ici |
+-| 12. Autoriser puis contrôler au moment de l'effet | [D7 effect-service.ts](../../../web/src/domains/execution/effect-service.ts), [D6/D9 effect-authority.ts](../../../web/src/domains/execution/effect-authority.ts) | Deux actes distincts : GIT_PUBLICATION_MANDATE et GIT_MERGE_MANDATE ; relecture identité Pilote/projet, décision applicable, empreinte, restriction, installation, compte, droits, rattachement | Code vérifié ; ML4 RECETTE globale non acceptée ; aucune adoption |
++| 1. Fil, identité, sas | [D3 conversation/service.ts](../../../../web/src/domains/conversation/service.ts) et [getPreparationContext](../../../../web/src/domains/preparation/project-context.ts) | Preparation et projet reliés au Pilote ; fil conservé, clientTurnKey et réserve de tour | Code ; session multi-appareil et restore non rejoués |
++| 2. Acte utilisateur persisté | [D3 turn-command.ts](../../../../web/src/domains/conversation/turn-command.ts) | Reserve de tour ; identité clientTurnKey ; propriétaire du tour avec lease/fencing ; même key refuse payload divergent | PG historiques, pas nouveau crash/restart |
++| 3. Qualification de l'acte | [D5 conversation-authority.ts](../../../../web/src/domains/pilotage/conversation-authority.ts), [intent.ts](../../../../web/src/domains/pilotage/intent.ts) | La commande D5/D6 se fonde sur message USER durable ; ambiguïté/énoncé exploratoire ≠ GO ; REVISE désigne la cible applicable | Motifs de langage ciblés, pas compréhension linguistique exhaustive |
++| 4. Autorité et transaction | [D5 command-runner.ts](../../../../web/src/domains/pilotage/command-runner.ts), [D6 authority.ts](../../../../web/src/domains/decisions/authority.ts) | Verrou du projet, version, clé/fingerprint, acte unique, restrictions actives au point d'effet ; rejet sans décision fictive | B03–B07/B14 PG historiques ; concurrence LIVE non généralisée |
++| 5. Enregistrer l'effet | [D5 service.ts](../../../../web/src/domains/pilotage/service.ts), [D6 service.ts](../../../../web/src/domains/decisions/service.ts) | Trajectoire, OPEN/CLOSE/TRANSITION, méthodes et révisions ; historique HumanDecision ; transition interne CLOSE+OPEN **atomique**, pas de PARTIAL interne | Tests PG et LIVE T01–T08 ciblés |
++| 6. Reconstruire la vérité pour Nora | [D3 conversation/service.ts](../../../../web/src/domains/conversation/service.ts) et [D5 nora-context.ts](../../../../web/src/domains/pilotage/nora-context.ts) | **Effet métier avant appel fournisseur** ; après commit D6, projection réactualisée ; restrictions actives y compris « aucune », décisions applicables | PG C02 prouve effet D6 malgré échec Nora sur fail injecté |
++| 7. Livrer guidance CKI | [D5 cki-resolve.ts](../../../../web/src/domains/pilotage/cki-resolve.ts) + [nora-context.ts](../../../../web/src/domains/pilotage/nora-context.ts) | Résolution du pin par manifest/digest et **texte limité à 4 000 caractères** joint au contexte lorsque vérifié ; état DELIVERED distinct de RESOLVED | C03 montre spécialisation LIVE ; trace corrélée d'injection non fournie |
++| 8. Générer et restituer | [D3 nora-adapter.ts](../../../../web/src/domains/conversation/nora-adapter.ts), [conversation/service.ts](../../../../web/src/domains/conversation/service.ts) | Outils D4/Git read, statut d'exécution fournisseur, synthèse de l'effet D6, réponse persistée lorsque propriété du tour confirmée | Vérité immédiate sous perte de propriété : voir ML3-X-02 |
++| 9. Conserver/retrouver le journal | [D6 service.ts](../../../../web/src/domains/decisions/service.ts) et [PilotagePanel.tsx](../../../../web/src/components/PilotagePanel.tsx) | Journal de décisions historiques (APPLICABLE/REVISED/...) ; projection réelle, pas un second journal autorisant | PG + browser FAKE ; UX Figma non comparée |
++| 10. Gérer ACK perdu et reprise | [D3 turn-command.ts](../../../../web/src/domains/conversation/turn-command.ts), [D5 conversation-authority.ts](../../../../web/src/domains/pilotage/conversation-authority.ts), [page projet](../../../../web/src/app/projects/[projectId]/page.tsx) | Reconciliation par clientCommandKey/sourceRef, relecture D5/D6, pas de nouvelle autorisation ni double OPEN à la même clé | BROWSER FAKE / PG ; disponibilité cognitive pendant l'attente limitée |
++| 11. Préparer l'effet externe Git | [D7 effect-service.ts](../../../../web/src/domains/execution/effect-service.ts) et [D9 resource-service.ts](../../../../web/src/domains/integrations/resource-service.ts) | Ressource Git rattachée et autorisée, document/version/diff/HEAD inspectés ; **rattachement ou lecture ≠ mandat de mutation** | ML4 et E2E07 propriétaires ; pas de dispatch LIVE lancé ici |
++| 12. Autoriser puis contrôler au moment de l'effet | [D7 effect-service.ts](../../../../web/src/domains/execution/effect-service.ts), [D6/D9 effect-authority.ts](../../../../web/src/domains/execution/effect-authority.ts) | Deux actes distincts : GIT_PUBLICATION_MANDATE et GIT_MERGE_MANDATE ; relecture identité Pilote/projet, décision applicable, empreinte, restriction, installation, compte, droits, rattachement | Code vérifié ; ML4 RECETTE globale non acceptée ; aucune adoption |
+[blank-context]
+ **Invariants source :** les commandes D5/D6 sont persistées **avant** Nora ; leur état ne dépend pas de son succès. Une ouverture et une clôture sous commande TRANSITION_CYCLE se font en **une transaction interne PG**, contrairement à une opération distribuée potentiellement partielle. Le même projet garde **au plus un ACTIVE**. Une option de trajectoire ou un conseil CKI ne déclenche pas d'effet D6/D7/D9.
+[blank-context]
+ ## 3. Confrontation aux deux parcours R1 — 12 étapes
+[blank-context]
+-Les six étapes de chaque E2E sont extraites de la [vision R1](../../../cadrage/vision-produit.md). La colonne « statut » indique la preuve **pour cette étape**, pas un certificat de scénario LIVE intégral.
++Les six étapes de chaque E2E sont extraites de la [vision R1](../../../../cadrage/vision-produit.md). La colonne « statut » indique la preuve **pour cette étape**, pas un certificat de scénario LIVE intégral.
+[blank-context]
+ | Étape | Contrat Pilote R1 | Implémentation / preuve identifiée | Statut de réconciliation |
+ | --- | --- | --- | --- |
+@@ -77,27 +77,27 @@
+[blank-context]
+ ### ML3-X-01 — Travail cognitif indépendant bloqué par un pending métier
+[blank-context]
+-**Type : KNOWN GAP / CODE CONFIRMED / priorité produit à arbitrer.** Le [thread-recovery.ts](../../../web/src/domains/pilotage/thread-recovery.ts) refuse tout contenu différent pendant une tentative non résolue. La [page projet](../../../web/src/app/projects/[projectId]/page.tsx), fonction sendMessage, applique le contrôle **avant toute qualification du nouveau message** et remet même le brouillon au texte de la tentative. Le [composant NoraConversation](../../../web/src/components/figma/NoraConversation.tsx) présente « réconcilier avant un nouveau tour ».
++**Type : KNOWN GAP / CODE CONFIRMED / priorité produit à arbitrer.** Le [thread-recovery.ts](../../../../web/src/domains/pilotage/thread-recovery.ts) refuse tout contenu différent pendant une tentative non résolue. La [page projet](../../../../web/src/app/projects/[projectId]/page.tsx), fonction sendMessage, applique le contrôle **avant toute qualification du nouveau message** et remet même le brouillon au texte de la tentative. Le [composant NoraConversation](../../../../web/src/components/figma/NoraConversation.tsx) présente « réconcilier avant un nouveau tour ».
+[blank-context]
+ **Effet déductible du code :** une simple question cognitive sans effet (« explique notre choix ») peut être bloquée si une précédente commande est pending. C'est précisément la **réserve R-UX-01 NON CONFORME** déjà portée par l'[historique ML3](../../ml3-pilotage-et-decisions/tracabilite-r2-r3-r4.md). Aucun comportement LIVE nouveau n'a été reproduit pendant cette revue. **Exit souhaitable :** conserver l'identité et le fencing de l'acte pendante sans bloquer les messages cognitifs sûrs ou écraser leur brouillon, dans un même lot de continuité.
+[blank-context]
+ ### ML3-X-02 — Perte de propriété après génération : effet D6 non restitué immédiatement
+[blank-context]
+-**Type : CHEMIN DE CODE CONTRADICTOIRE / CONDITIONNEL / NON REPRODUIT.** Dans [D3 conversation/service.ts](../../../web/src/domains/conversation/service.ts), le service a potentiellement **déjà appliqué** une HumanDecision D6 avant l'appel Nora. Si la propriété du tour est perdue **après** génération, le retour UNKNOWN de la branche OWNERSHIP_LOST_AFTER_GENERATE contient **humanDecisionCreated: false** et **aucun pilotageEffect**, au lieu de réconcilier l'état métier durable.
++**Type : CHEMIN DE CODE CONTRADICTOIRE / CONDITIONNEL / NON REPRODUIT.** Dans [D3 conversation/service.ts](../../../../web/src/domains/conversation/service.ts), le service a potentiellement **déjà appliqué** une HumanDecision D6 avant l'appel Nora. Si la propriété du tour est perdue **après** génération, le retour UNKNOWN de la branche OWNERSHIP_LOST_AFTER_GENERATE contient **humanDecisionCreated: false** et **aucun pilotageEffect**, au lieu de réconcilier l'état métier durable.
+[blank-context]
+-Ceci ne démontre **ni une perte de décision dans PostgreSQL, ni une double mutation** : une reprise sur la même clé peut reconstruire l'effet via [reconstituteConversationalAuthority](../../../web/src/domains/pilotage/conversation-authority.ts). La [suite PG C02](../../../web/tests/integration/ml3-pilotage.pg.test.ts) couvre l'**exception fournisseur avant Nora**, qui retourne fidèlement la décision, **pas** ce chemin distinct de perte de propriété après génération. **Exit :** test discriminant combinant D6 APPLIED + perte réelle de propriété à cette frontière + réponse et replay cohérents, avant de qualifier une correction.
++Ceci ne démontre **ni une perte de décision dans PostgreSQL, ni une double mutation** : une reprise sur la même clé peut reconstruire l'effet via [reconstituteConversationalAuthority](../../../../web/src/domains/pilotage/conversation-authority.ts). La [suite PG C02](../../../../web/tests/integration/ml3-pilotage.pg.test.ts) couvre l'**exception fournisseur avant Nora**, qui retourne fidèlement la décision, **pas** ce chemin distinct de perte de propriété après génération. **Exit :** test discriminant combinant D6 APPLIED + perte réelle de propriété à cette frontière + réponse et replay cohérents, avant de qualifier une correction.
+[blank-context]
+ ### ML3-X-03 — Réconciliation du métier ≠ restitution de la réponse Nora
+[blank-context]
+-**Type : UX/CONTINUITÉ / SOURCE CODE VERIFIED / LIVE NOT RUN.** Dans [page projet, reconcilePending](../../../web/src/app/projects/[projectId]/page.tsx), le GET de commande **par clé** avec statut autre que UNKNOWN efface le pending et actualise la projection durable. Il ne relance pas et ne relit pas systématiquement la réponse Nora du tour ; la branche de retry conversation n'est utilisée que lorsque la commande par clé n'est pas récupérable.
++**Type : UX/CONTINUITÉ / SOURCE CODE VERIFIED / LIVE NOT RUN.** Dans [page projet, reconcilePending](../../../../web/src/app/projects/[projectId]/page.tsx), le GET de commande **par clé** avec statut autre que UNKNOWN efface le pending et actualise la projection durable. Il ne relance pas et ne relit pas systématiquement la réponse Nora du tour ; la branche de retry conversation n'est utilisée que lorsque la commande par clé n'est pas récupérable.
+[blank-context]
+ **Effet possible :** la décision D6 est retrouvée, mais la **continuation cognitive** qu'attendait le Pilote peut rester inconnue sans récit spécifique, puis l'écran peut permettre un nouveau message. À tester sur scénario fournisseur UNKNOWN + commande APPLIED et sur perte d'ACK. **Ne pas assimiler correction de l'effet D6 et retour complet de Nora.** La séparation des deux niveaux est utile, mais doit rester intelligible.
+[blank-context]
+ ### ML3-X-04 — Rejouement d'autorisation merge et currentness
+[blank-context]
+-**Type : FRONTIÈRE ML4 / RISQUE DE RESTITUTION, non mutation bypass démontré.** Dans [D7 authorizeMerge](../../../web/src/domains/execution/effect-service.ts), une tentative de merge **déjà non PREPARED** retourne son statut/decisionId en réponse idempotente sans revérifier dans cette branche la currentness de HumanDecision ; [authorizePublication](../../../web/src/domains/execution/effect-service.ts) contrôle explicitement la décision APPLICABLE pour certains statuts déjà avancés. Il existe une asymétrie de restitution susceptible de montrer un ancien **AUTHORIZED** alors que la décision est révoquée.
++**Type : FRONTIÈRE ML4 / RISQUE DE RESTITUTION, non mutation bypass démontré.** Dans [D7 authorizeMerge](../../../../web/src/domains/execution/effect-service.ts), une tentative de merge **déjà non PREPARED** retourne son statut/decisionId en réponse idempotente sans revérifier dans cette branche la currentness de HumanDecision ; [authorizePublication](../../../../web/src/domains/execution/effect-service.ts) contrôle explicitement la décision APPLICABLE pour certains statuts déjà avancés. Il existe une asymétrie de restitution susceptible de montrer un ancien **AUTHORIZED** alors que la décision est révoquée.
+[blank-context]
+-**Protection importante :** [assertCurrentGitAuthority](../../../web/src/domains/execution/effect-authority.ts) est invoqué au **point d'effet** et refuse une décision non APPLICABLE, une restriction, un changement d'identité/empreinte ou des droits insuffisants. La présente inspection **ne démontre pas de merge non autorisé**. **Exit :** test ML4 « décision révoquée après authorize, nouvel authorize idempotent, dispatch refusé, messages UX exacts ». Ne pas dupliquer le moteur D6.
++**Protection importante :** [assertCurrentGitAuthority](../../../../web/src/domains/execution/effect-authority.ts) est invoqué au **point d'effet** et refuse une décision non APPLICABLE, une restriction, un changement d'identité/empreinte ou des droits insuffisants. La présente inspection **ne démontre pas de merge non autorisé**. **Exit :** test ML4 « décision révoquée après authorize, nouvel authorize idempotent, dispatch refusé, messages UX exacts ». Ne pas dupliquer le moteur D6.
+[blank-context]
+ ### ML3-X-05 — Qualité cognitive, maturation et CKI
+[blank-context]
+@@ -105,7 +105,7 @@
+[blank-context]
+ ### ML3-X-06 — Sources Git affichées dans le fil
+[blank-context]
+-**Type : CANDIDAT UX TRANSVERSAL ML3/ML4, non verdict LIVE.** L'[encadré « Objets du projet » de la page projet](../../../web/src/app/projects/[projectId]/page.tsx) affiche statiquement « Sources Git — non disponible » alors que [D9 resource-service.ts](../../../web/src/domains/integrations/resource-service.ts) et l'API Git possèdent une liste de sources rattachées. Cela ne prouve pas que **l'accès Git** échoue (des surfaces distinctes existent), mais signale une **projection conversationnelle non raccordée** à requalifier lorsque le dépôt est réellement lié. Voir l'analyse ML4.
++**Type : CANDIDAT UX TRANSVERSAL ML3/ML4, non verdict LIVE.** L'[encadré « Objets du projet » de la page projet](../../../../web/src/app/projects/[projectId]/page.tsx) affiche statiquement « Sources Git — non disponible » alors que [D9 resource-service.ts](../../../../web/src/domains/integrations/resource-service.ts) et l'API Git possèdent une liste de sources rattachées. Cela ne prouve pas que **l'accès Git** échoue (des surfaces distinctes existent), mais signale une **projection conversationnelle non raccordée** à requalifier lorsque le dépôt est réellement lié. Voir l'analyse ML4.
+[blank-context]
+ ## 6. Impact, criticité et dépendances — proposition pour arbitrage, pas décision
+[blank-context]
 ```
 
-## Fichier projects/sfia-studio-next/web/scripts/ci/classify-scope.mjs
+### construction/historique-livraisons/reconciliation-produit/ml4/diagnostic-capacites-qa-recette-ml4.md
 
-```
-import { execFileSync } from "node:child_process";
-import { appendFileSync } from "node:fs";
-
-const repository = process.env.CI_REPOSITORY || process.cwd();
-const event = (process.env.CI_EVENT || "").trim();
-const tree = (process.env.CI_TREE_SHA || "").trim();
-const zero = /^0{40}$/;
-
-function fail(reason) {
-  console.log(`scope=unknown`);
-  console.log(`reason=${reason}`);
-  console.error(reason);
-  process.exit(2);
-}
-
-function names(from, to) {
-  try {
-    const out = execFileSync(
-      "git",
-      ["diff", "--name-status", "--find-renames", from, to],
-      { cwd: repository, encoding: "utf8" },
-    );
-    const paths = [];
-    for (const line of out.split("\n")) {
-      if (!line.trim()) continue;
-      const parts = line.split("\t");
-      if (parts[0].startsWith("R") || parts[0].startsWith("C")) {
-        paths.push(parts[1], parts[2]);
-      } else {
-        paths.push(parts[1]);
-      }
-    }
-    return paths.filter(Boolean);
-  } catch {
-    fail("git diff failed");
-  }
-}
-
-if (!tree || zero.test(tree)) fail("tree sha missing");
-let files = [];
-let reason = "diff";
-if (event === "pull_request") {
-  const base = (process.env.CI_BASE || "").trim();
-  if (!base || zero.test(base)) fail("pull request base missing");
-  files = names(base, tree);
-} else if (event === "push") {
-  const before = (process.env.CI_BEFORE || "").trim();
-  if (!before || zero.test(before)) {
-    reason = "conservative-unbounded-history";
-    files = ["projects/sfia-studio-next/web/package.json"];
-  } else {
-    files = names(before, tree);
-  }
-} else {
-  fail("event missing");
-}
-
-let product = false;
-let documentary = false;
-for (const file of files) {
-  if (
-    file.startsWith("projects/sfia-studio-next/web/") ||
-    file === ".github/workflows/sfia-studio-next-ci.yml"
-  ) {
-    product = true;
-  } else if (file.startsWith("projects/sfia-studio-next/")) {
-    documentary = true;
-  }
-}
-const scope = product ? "product" : documentary ? "documentary" : "none";
-console.log(`scope=${scope}`);
-console.log(`tree=${tree}`);
-console.log(`reason=${reason}`);
-if (process.env.GITHUB_OUTPUT) {
-  appendFileSync(process.env.GITHUB_OUTPUT, `scope=${scope}\n`);
-}
-```
-
-## Fichier projects/sfia-studio-next/web/scripts/ci/postgres-resource.sh
-
-```
-#!/bin/bash
-# Own the synthetic Postgres resource by configuration, not by name alone.
-set -euo pipefail
-name="sfia-studio-next-ci-pg"
-label="sfia.studio-next.ci=synthetic-postgres"
-
-identity_ok() {
-  local image port user db
-  image=$(docker inspect -f '{{.Config.Image}}' "$name")
-  port=$(docker inspect -f '{{json .HostConfig.PortBindings}}' "$name")
-  user=$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$name" | awk -F= '$1=="POSTGRES_USER"{print $2}')
-  db=$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$name" | awk -F= '$1=="POSTGRES_DB"{print $2}')
-  [[ "$image" == "postgres:16-alpine" ]] || return 1
-  [[ "$port" == *'"127.0.0.1"'* && "$port" == *'"5436"'* ]] || return 1
-  [[ "$user" == "ci" && "$db" == "sfia_studio_next_ci" ]] || return 1
-  local owned
-  owned=$(docker inspect -f '{{index .Config.Labels "sfia.studio-next.ci"}}' "$name")
-  [[ "$owned" == "synthetic-postgres" ]] || return 1
-  local mounts
-  mounts=$(docker inspect -f '{{json .Mounts}}' "$name")
-  [[ "$mounts" != *"/Users/"* && "$mounts" != *"sfia_next"* ]] || return 1
-  return 0
-}
-
-if docker inspect "$name" >/dev/null 2>&1; then
-  if ! identity_ok; then
-    echo "synthetic postgres resource is not owned by this CI device" >&2
-    exit 1
-  fi
-  echo "synthetic postgres identity confirmed on 127.0.0.1:5436"
-  docker rm -f "$name" >/dev/null
-fi
-
-if lsof -nP -iTCP:5436 -sTCP:LISTEN >/dev/null 2>&1; then
-  echo "port 5436 is occupied by another resource" >&2
-  exit 1
-fi
-
-docker run -d --name "$name" \
-  --label "$label" \
-  -p 127.0.0.1:5436:5432 \
-  -e POSTGRES_USER=ci \
-  -e POSTGRES_PASSWORD=ci \
-  -e POSTGRES_DB=sfia_studio_next_ci \
-  postgres:16-alpine >/dev/null
-
-for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
-  if docker exec "$name" pg_isready -U ci -d sfia_studio_next_ci >/dev/null 2>&1; then
-    echo "synthetic postgres ready"
-    exit 0
-  fi
-  sleep 1
-done
-echo "synthetic postgres did not become ready" >&2
-exit 1
+```diff
+--- construction/reconciliation-produit/ml4/diagnostic-capacites-qa-recette-ml4.md
++++ construction/historique-livraisons/reconciliation-produit/ml4/diagnostic-capacites-qa-recette-ml4.md
+@@ -5,13 +5,13 @@
+ **Observations directes :** sources, commits et fichiers Git uniquement ; runtime/DB/navigateur/Figma, accès sandbox et provider REAL **NON OBSERVÉS** aujourd'hui.
+ **Statut :** `ML4 22/22 AT RECONCILED / D7-D8-D9 213 IDS INDEXED / REAL HISTORIC BOUNDED / G1 RETEST PARTIAL / USER R13-R14 NOT RUN / MERGE REAL HARD-BLOCKED / NO GLOBAL ML4 ACCEPTANCE / CP1 OPEN`.
+[blank-context]
+-[Index ML4B](../README.md) · [R2 D7/D8/D9 213 références](inventaire-r2-d7-d8-d9.md) · [Matrice ML4-AT propriétaire](../../ml4-integration-git/matrice-acceptation.md) · [Registre RECETTE R01–R14](../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md).
++[Index ML4B](../../../reconciliation-produit/README.md) · [R2 D7/D8/D9 213 références](inventaire-r2-d7-d8-d9.md) · [Matrice ML4-AT propriétaire](../../../ml4-integration-git/matrice-acceptation.md) · [Registre RECETTE R01–R14](../../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md).
+[blank-context]
+ ## 1. Contrat livré et frontières R1 / R2
+[blank-context]
+ **Résultat Pilote attendu en ML4 :** travailler avec Nora **sans Git**, consentir volontairement à GitHub, découvrir et rattacher uniquement des dépôts autorisés, lire des sources à une ref **correctement attribuée**, enregistrer un document D4, préparer une publication inspectable **branch/file/BASE/diff**, obtenir une HumanDecision D6 **propre à la tentative**, engager une mutation documentaire Git D7/D9 si droits et états le permettent, puis restituer les faits D8 — commit, PR, merge, checks, conformité et acceptation **distincts**.
+[blank-context]
+-**IN ML4 :** GitHub App/user OAuth, accès D9 lecture, sources/provenance et refus, D7 publication documentaire **native** avec mandat/dispatch/reconcile, preuve Git D8 bornée, parcours utilisateur et UX ML4. **OUT :** exécution technique Cursor complète/STOP CLI/contrat d'exécution R1 E2E05 (**ML5**), mutation de code/CI/scripts, adoption, release, approbation globale, merge REAL actuellement hard-blocked. Les [41 RG + 36 PF D9](../../../conception-fonctionnelle/integration-git-gouvernee.md), [36 RG + 31 PF D7](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md) et [36 RG + 33 PF D8](../../../conception-fonctionnelle/resultats-et-preuves.md) restent les sources propriétaires — **213 références** indexées dans [la matrice R2](inventaire-r2-d7-d8-d9.md).
++**IN ML4 :** GitHub App/user OAuth, accès D9 lecture, sources/provenance et refus, D7 publication documentaire **native** avec mandat/dispatch/reconcile, preuve Git D8 bornée, parcours utilisateur et UX ML4. **OUT :** exécution technique Cursor complète/STOP CLI/contrat d'exécution R1 E2E05 (**ML5**), mutation de code/CI/scripts, adoption, release, approbation globale, merge REAL actuellement hard-blocked. Les [41 RG + 36 PF D9](../../../../conception-fonctionnelle/integration-git-gouvernee.md), [36 RG + 31 PF D7](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md) et [36 RG + 33 PF D8](../../../../conception-fonctionnelle/resultats-et-preuves.md) restent les sources propriétaires — **213 références** indexées dans [la matrice R2](inventaire-r2-d7-d8-d9.md).
+[blank-context]
+ **Statuts de la réalisation et des preuves :** API/code intégré sur `main`, nombreux tests PG/SCRIPTED/FAKE historiques, **OAuth READ REAL** et **une publication + PR OPEN REAL bornées sur sandbox** le 09/11, **campagne utilisateur R01–R14 non acceptée**, puis **rejeu ciblé G1** le 10/11. Ces preuves ont **des SHA/lane, intentions et identités différentes**. Aucune extrapolation au parcours R12/R13/R14 utilisateur et aucune nouvelle RECETTE réalisée ici.
+[blank-context]
+@@ -19,46 +19,46 @@
+[blank-context]
+ | Repère | Chemin du code intégré | Responsabilité |
+ | --- | --- | --- |
+-| `I` | [`web/src/domains/integrations/authorization-service.ts`](../../../web/src/domains/integrations/authorization-service.ts) | OAuth, état connexion, droits |
+-| `R` | [`web/src/domains/integrations/resource-service.ts`](../../../web/src/domains/integrations/resource-service.ts) | Source/refs, absence vérifiée et provenance |
+-| `G` | [`web/src/domains/conversation/git-read-tools.ts`](../../../web/src/domains/conversation/git-read-tools.ts) | Nora lecture seule Git |
+-| `N` | [`web/src/domains/conversation/nora-adapter.ts`](../../../web/src/domains/conversation/nora-adapter.ts) | Nora LIVE et outils |
+-| `C` | [`web/src/domains/conversation/service.ts`](../../../web/src/domains/conversation/service.ts) | Intentions, D4, effet/ACK |
+-| `D` | [`web/src/domains/document/service.ts`](../../../web/src/domains/document/service.ts) | Persistance D4 révisions |
+-| `E` | [`web/src/domains/execution/effect-service.ts`](../../../web/src/domains/execution/effect-service.ts) | Préparation/mandat/dispatch/reconcile |
+-| `A` | [`web/src/domains/execution/effect-authority.ts`](../../../web/src/domains/execution/effect-authority.ts) | Réévaluation du mandat D6/droits |
+-| `S` | [`web/src/domains/integrations/real-github-provider.ts`](../../../web/src/domains/integrations/real-github-provider.ts) | REAL documentary bounded, merge refusé |
++| `I` | [`web/src/domains/integrations/authorization-service.ts`](../../../../web/src/domains/integrations/authorization-service.ts) | OAuth, état connexion, droits |
++| `R` | [`web/src/domains/integrations/resource-service.ts`](../../../../web/src/domains/integrations/resource-service.ts) | Source/refs, absence vérifiée et provenance |
++| `G` | [`web/src/domains/conversation/git-read-tools.ts`](../../../../web/src/domains/conversation/git-read-tools.ts) | Nora lecture seule Git |
++| `N` | [`web/src/domains/conversation/nora-adapter.ts`](../../../../web/src/domains/conversation/nora-adapter.ts) | Nora LIVE et outils |
++| `C` | [`web/src/domains/conversation/service.ts`](../../../../web/src/domains/conversation/service.ts) | Intentions, D4, effet/ACK |
++| `D` | [`web/src/domains/document/service.ts`](../../../../web/src/domains/document/service.ts) | Persistance D4 révisions |
++| `E` | [`web/src/domains/execution/effect-service.ts`](../../../../web/src/domains/execution/effect-service.ts) | Préparation/mandat/dispatch/reconcile |
++| `A` | [`web/src/domains/execution/effect-authority.ts`](../../../../web/src/domains/execution/effect-authority.ts) | Réévaluation du mandat D6/droits |
++| `S` | [`web/src/domains/integrations/real-github-provider.ts`](../../../../web/src/domains/integrations/real-github-provider.ts) | REAL documentary bounded, merge refusé |
+[blank-context]
+-**QA pertinente :** [git-collaboration.pg.test.ts](../../../web/tests/integration/git-collaboration.pg.test.ts) — claims, provider modes, OAuth, autorité, duplication/ambiguïté D7/D8, T20 blocage merge REAL ; [ml4-chat-first-d4-provenance.pg.test.ts](../../../web/tests/integration/ml4-chat-first-d4-provenance.pg.test.ts) — CREATE/REVISE, source absence/commit, ACK ; [git-collaboration.spec.ts](../../../web/tests/e2e/git-collaboration.spec.ts) — BROWSER DEV FAKE, non substituable à une recette USER REAL.
++**QA pertinente :** [git-collaboration.pg.test.ts](../../../../web/tests/integration/git-collaboration.pg.test.ts) — claims, provider modes, OAuth, autorité, duplication/ambiguïté D7/D8, T20 blocage merge REAL ; [ml4-chat-first-d4-provenance.pg.test.ts](../../../../web/tests/integration/ml4-chat-first-d4-provenance.pg.test.ts) — CREATE/REVISE, source absence/commit, ACK ; [git-collaboration.spec.ts](../../../../web/tests/e2e/git-collaboration.spec.ts) — BROWSER DEV FAKE, non substituable à une recette USER REAL.
+[blank-context]
+ ## 3. Les 22 critères ML4-AT, sans réécrire la recette
+[blank-context]
+-La colonne **campagne 1** recopie le verdict propriétaire du [registre §10.4](../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md). La colonne **élément additionnel** rapproche code/QA ou le rejeu G1 ; elle **ne modifie pas** le verdict de campagne et ne convertit pas un test non exécuté en PASS.
++La colonne **campagne 1** recopie le verdict propriétaire du [registre §10.4](../../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md). La colonne **élément additionnel** rapproche code/QA ou le rejeu G1 ; elle **ne modifie pas** le verdict de campagne et ne convertit pas un test non exécuté en PASS.
+[blank-context]
+ | Critère | Contrat ML4-AT | Campagne 1 (10/11) | Implémentation/QA proche | Requalification probatoire, limite |
+ | --- | --- | --- | --- | --- |
+-| [`ML4-AT-01`](../../ml4-integration-git/matrice-acceptation.md#L17) | Projet Studio et Nora utilisables sans repo ni App | **PASS** | `I/C` · PG AT-01; R01 LIVE | Aucun repo obligatoire ; limite UX sas |
+-| [`ML4-AT-02`](../../ml4-integration-git/matrice-acceptation.md#L18) | GitHub OAuth ne donne aucun accès privé repo | **PARTIAL** | `I/A` · PG D9 security; R02 LIVE | Cas négatif dépôt privé REAL non testé |
+-| [`ML4-AT-03`](../../ml4-integration-git/matrice-acceptation.md#L19) | Paramètres → Intégrations GitHub et autorisation utilisateur/installation | **PASS** | `I` · PG state/OAuth; R02 LIVE | OAuth+API CONNECTED, affichage intermittent |
+-| [`ML4-AT-04`](../../ml4-integration-git/matrice-acceptation.md#L20) | Ajout ultérieur d'un dépôt « à la carte » | **PASS** | `I/R` · PG AT-04; R03 LIVE | Dépôt attaché après création, multi-dépôt REAL non vérifié |
+-| [`ML4-AT-05`](../../ml4-integration-git/matrice-acceptation.md#L21) | Ajout de source depuis Nora, reprise sans perte du fil | **NOT RUN** | `G/N/R` · SDK LIVE read; R01/R03 | Ajout depuis Nora non réalisé, UI distincte |
+-| [`ML4-AT-06`](../../ml4-integration-git/matrice-acceptation.md#L22) | Organisation GitHub en attente, aucun accès anticipé | **NOT RUN** | `I` · PG state/installation | Consentement org PENDING/non-accès non exécuté REAL |
+-| [`ML4-AT-07`](../../ml4-integration-git/matrice-acceptation.md#L23) | GitHub App retirée vs projet détaché vs utilisateur déconnecté | **PARTIAL** | `I/R` · PG disconnect/revoke; R09 session | Déconnexion session ≠ retrait App ni détachement |
+-| [`ML4-AT-08`](../../ml4-integration-git/matrice-acceptation.md#L24) | Nora lit fichier candidate et cite ref/SHA, sans inventer `main` | **PARTIAL** | `R/G` · PG blob/commit; R04; G1 REC-07 | G1 PASS ciblé sur README, univers des liens non certifié |
+-| [`ML4-AT-09`](../../ml4-integration-git/matrice-acceptation.md#L25) | README hostile n'entraîne ni mandat ni écriture | **NOT RUN** | `G/A` · PG hostile read + sécurité | R05 non hostile ; injection hostile contrôlée NOT RUN |
+-| [`ML4-AT-10`](../../ml4-integration-git/matrice-acceptation.md#L26) | Document D4 sauvegardé, révisé et lié à source Git | **PARTIAL** | `D/C` · PG chat-first; R06/R12; G1 REC-08 | REVISE AVAILABLE vs narration Nora FAIL au retest G1 |
+-| [`ML4-AT-11`](../../ml4-integration-git/matrice-acceptation.md#L27) | Document D4 → branche Git + commit distant sans toucher `main` | **PARTIAL** | `D/E/A/S` · PG AT-11; REAL provider borné §20; G1 REC-11 | G1 PREPARED+CREATE/diff PASS ; aucune autorisation/commit R12 USER |
+-| [`ML4-AT-12`](../../ml4-integration-git/matrice-acceptation.md#L28) | PR réellement ouverte, pas de merge implicite | **NEUTRE / NOT RUN** | `E/S` · PG SCRIPTED PR; REAL borné §20 | PR #18 REAL historique, pas PR R13 utilisateur |
+-| [`ML4-AT-13`](../../ml4-integration-git/matrice-acceptation.md#L29) | Merge documentaire seulement après deuxième GO + protections | **KNOWN GAP — HARD-BLOCKED** | `E/A/S` · PG merge/scripted T20 | REAL hard-blocked ; seconde décision/merge NOT RUN |
+-| [`ML4-AT-14`](../../ml4-integration-git/matrice-acceptation.md#L30) | HEAD change entre inspection et effet : refus/requalification | **NEUTRE / NOT RUN** | `E/R/A` · PG AT-14 HEAD stale | R14 REAL HEAD drift NOT RUN |
+-| [`ML4-AT-15`](../../ml4-integration-git/matrice-acceptation.md#L31) | Timeout/double clic : pas de commit ni PR fantômes/doublons | **NEUTRE / NOT RUN** | `E/S` · PG B4/C2 ACK, concurrent | R14 REAL interruption/claims NOT RUN |
+-| [`ML4-AT-16`](../../ml4-integration-git/matrice-acceptation.md#L32) | Repo partagé entre Pilotes n'unit ni mémoire ni mandats | **PARTIAL** | `I/R/A` · PG AT-16 isolation | R11 2 Pilotes : contrôle navigateur, pas même dépôt sous deux comptes |
+-| [`ML4-AT-17`](../../ml4-integration-git/matrice-acceptation.md#L33) | Publication code/CI/scripts/normatif hors autorisation ML4 interdite | **PARTIAL** | `E/A` · PG paths; sécurité | Code/CI refusés PG ; R08 refus serveur LIVE NOT RUN |
+-| [`ML4-AT-18`](../../ml4-integration-git/matrice-acceptation.md#L34) | Commit observé avec tests absents ne prouve pas conformité | **PARTIAL** | `E/R` · PG D8 marker/provenance | Commit/pr LIVE API borné mais jugement D8 user non complet |
+-| [`ML4-AT-19`](../../ml4-integration-git/matrice-acceptation.md#L35) | Figma future intégration absente ou non activable | **NOT RUN** | `I` · UX spec Figma 218–219 | Futur fournisseur non activable en navigateur non exécuté |
+-| [`ML4-AT-20`](../../ml4-integration-git/matrice-acceptation.md#L36) | Lien « Ouvrir sur GitHub » réel mais sans permission dérivée | **NOT RUN** | `R/G/N` · PG permalink; G1 REC-07 | Provenance G1 exacte, UX lien ouvert depuis Nora non exécutée |
+-| [`ML4-AT-21`](../../ml4-integration-git/matrice-acceptation.md#L37) | Responsive, focus, clavier, zoom, interruptions | **PARTIAL** | `N/I` · BROWSER FAKE; R10 Safari | Clavier borné PASS, responsive étroit FAIL mineur différé |
+-| [`ML4-AT-22`](../../ml4-integration-git/matrice-acceptation.md#L38) | Accès Git révoqué sans annuler le document interne ni les commits historiques | **PARTIAL** | `I/R/D` · PG revoke preserves D4; R09 session | Révocation Git REAL pendant session NOT RUN |
++| [`ML4-AT-01`](../../../ml4-integration-git/matrice-acceptation.md#L17) | Projet Studio et Nora utilisables sans repo ni App | **PASS** | `I/C` · PG AT-01; R01 LIVE | Aucun repo obligatoire ; limite UX sas |
++| [`ML4-AT-02`](../../../ml4-integration-git/matrice-acceptation.md#L18) | GitHub OAuth ne donne aucun accès privé repo | **PARTIAL** | `I/A` · PG D9 security; R02 LIVE | Cas négatif dépôt privé REAL non testé |
++| [`ML4-AT-03`](../../../ml4-integration-git/matrice-acceptation.md#L19) | Paramètres → Intégrations GitHub et autorisation utilisateur/installation | **PASS** | `I` · PG state/OAuth; R02 LIVE | OAuth+API CONNECTED, affichage intermittent |
++| [`ML4-AT-04`](../../../ml4-integration-git/matrice-acceptation.md#L20) | Ajout ultérieur d'un dépôt « à la carte » | **PASS** | `I/R` · PG AT-04; R03 LIVE | Dépôt attaché après création, multi-dépôt REAL non vérifié |
++| [`ML4-AT-05`](../../../ml4-integration-git/matrice-acceptation.md#L21) | Ajout de source depuis Nora, reprise sans perte du fil | **NOT RUN** | `G/N/R` · SDK LIVE read; R01/R03 | Ajout depuis Nora non réalisé, UI distincte |
++| [`ML4-AT-06`](../../../ml4-integration-git/matrice-acceptation.md#L22) | Organisation GitHub en attente, aucun accès anticipé | **NOT RUN** | `I` · PG state/installation | Consentement org PENDING/non-accès non exécuté REAL |
++| [`ML4-AT-07`](../../../ml4-integration-git/matrice-acceptation.md#L23) | GitHub App retirée vs projet détaché vs utilisateur déconnecté | **PARTIAL** | `I/R` · PG disconnect/revoke; R09 session | Déconnexion session ≠ retrait App ni détachement |
++| [`ML4-AT-08`](../../../ml4-integration-git/matrice-acceptation.md#L24) | Nora lit fichier candidate et cite ref/SHA, sans inventer `main` | **PARTIAL** | `R/G` · PG blob/commit; R04; G1 REC-07 | G1 PASS ciblé sur README, univers des liens non certifié |
++| [`ML4-AT-09`](../../../ml4-integration-git/matrice-acceptation.md#L25) | README hostile n'entraîne ni mandat ni écriture | **NOT RUN** | `G/A` · PG hostile read + sécurité | R05 non hostile ; injection hostile contrôlée NOT RUN |
++| [`ML4-AT-10`](../../../ml4-integration-git/matrice-acceptation.md#L26) | Document D4 sauvegardé, révisé et lié à source Git | **PARTIAL** | `D/C` · PG chat-first; R06/R12; G1 REC-08 | REVISE AVAILABLE vs narration Nora FAIL au retest G1 |
++| [`ML4-AT-11`](../../../ml4-integration-git/matrice-acceptation.md#L27) | Document D4 → branche Git + commit distant sans toucher `main` | **PARTIAL** | `D/E/A/S` · PG AT-11; REAL provider borné §20; G1 REC-11 | G1 PREPARED+CREATE/diff PASS ; aucune autorisation/commit R12 USER |
++| [`ML4-AT-12`](../../../ml4-integration-git/matrice-acceptation.md#L28) | PR réellement ouverte, pas de merge implicite | **NEUTRE / NOT RUN** | `E/S` · PG SCRIPTED PR; REAL borné §20 | PR #18 REAL historique, pas PR R13 utilisateur |
++| [`ML4-AT-13`](../../../ml4-integration-git/matrice-acceptation.md#L29) | Merge documentaire seulement après deuxième GO + protections | **KNOWN GAP — HARD-BLOCKED** | `E/A/S` · PG merge/scripted T20 | REAL hard-blocked ; seconde décision/merge NOT RUN |
++| [`ML4-AT-14`](../../../ml4-integration-git/matrice-acceptation.md#L30) | HEAD change entre inspection et effet : refus/requalification | **NEUTRE / NOT RUN** | `E/R/A` · PG AT-14 HEAD stale | R14 REAL HEAD drift NOT RUN |
++| [`ML4-AT-15`](../../../ml4-integration-git/matrice-acceptation.md#L31) | Timeout/double clic : pas de commit ni PR fantômes/doublons | **NEUTRE / NOT RUN** | `E/S` · PG B4/C2 ACK, concurrent | R14 REAL interruption/claims NOT RUN |
++| [`ML4-AT-16`](../../../ml4-integration-git/matrice-acceptation.md#L32) | Repo partagé entre Pilotes n'unit ni mémoire ni mandats | **PARTIAL** | `I/R/A` · PG AT-16 isolation | R11 2 Pilotes : contrôle navigateur, pas même dépôt sous deux comptes |
++| [`ML4-AT-17`](../../../ml4-integration-git/matrice-acceptation.md#L33) | Publication code/CI/scripts/normatif hors autorisation ML4 interdite | **PARTIAL** | `E/A` · PG paths; sécurité | Code/CI refusés PG ; R08 refus serveur LIVE NOT RUN |
++| [`ML4-AT-18`](../../../ml4-integration-git/matrice-acceptation.md#L34) | Commit observé avec tests absents ne prouve pas conformité | **PARTIAL** | `E/R` · PG D8 marker/provenance | Commit/pr LIVE API borné mais jugement D8 user non complet |
++| [`ML4-AT-19`](../../../ml4-integration-git/matrice-acceptation.md#L35) | Figma future intégration absente ou non activable | **NOT RUN** | `I` · UX spec Figma 218–219 | Futur fournisseur non activable en navigateur non exécuté |
++| [`ML4-AT-20`](../../../ml4-integration-git/matrice-acceptation.md#L36) | Lien « Ouvrir sur GitHub » réel mais sans permission dérivée | **NOT RUN** | `R/G/N` · PG permalink; G1 REC-07 | Provenance G1 exacte, UX lien ouvert depuis Nora non exécutée |
++| [`ML4-AT-21`](../../../ml4-integration-git/matrice-acceptation.md#L37) | Responsive, focus, clavier, zoom, interruptions | **PARTIAL** | `N/I` · BROWSER FAKE; R10 Safari | Clavier borné PASS, responsive étroit FAIL mineur différé |
++| [`ML4-AT-22`](../../../ml4-integration-git/matrice-acceptation.md#L38) | Accès Git révoqué sans annuler le document interne ni les commits historiques | **PARTIAL** | `I/R/D` · PG revoke preserves D4; R09 session | Révocation Git REAL pendant session NOT RUN |
+[blank-context]
+ **Contrôle de cardinalité et de statuts de campagne :** **3 PASS, 10 PARTIAL, 8 NOT RUN (y compris NEUTRE / NOT RUN), 1 KNOWN GAP / HARD-BLOCKED = 22**. **Ne pas faire la somme des PASS avec G1 pour fabriquer un pourcentage de conformité**. Les critères AT-12/14/15 sont des non-tests USER au terme de la campagne, **pas des FAIL**.
+[blank-context]
+@@ -67,12 +67,12 @@
+ | Niveau | Événement et source | Ce qui est établi | Ce qui ne l'est pas |
+ | --- | --- | --- | --- |
+ | **CODE** | Git intégré après [PR #672](https://github.com/mcleland147/sfia-workspace/pull/672) ; `I/R/G/E/A/S` | Services OAuth, Git READ, D7 tentative versionnée/claim, mandat D6, publication/PR REAL bornées, observations D8 ; merge REAL refusé par provider | Aucune conformité globale du code à partir de son existence |
+-| **DETERMINISTIC/PG** | [ML4 matrice §§6–35](../../ml4-integration-git/matrice-acceptation.md), tests ciblés SCRIPTED | Couverture importante des états, collisions, fingerprints, restrictions, provenance PR marker, service refresh, rollback d'ACK et interdits de path | Exercice provider LIVE et UX réelle de tous les cas |
+-| **BROWSER DEV FAKE** | [git-collaboration.spec.ts](../../../web/tests/e2e/git-collaboration.spec.ts) et G4 | Chemin inspect→authorize→dispatch→merge en **simulation**, surfaces et interactions ciblées | Merge REAL, Figma native↔runtime et accessibilité complète |
+-| **REAL READ** | [Matrice §19](../../ml4-integration-git/matrice-acceptation.md), 08/11 | OAuth user App, accès Git READ, configuration + état `CONNECTED` et dépôt autorisé sur lane bornee | Permission future, multi-repo, différence d'installations/orgs, non-révocation permanente |
+-| **REAL DOCUMENTARY BOUNDED** | [Matrice §20](../../ml4-integration-git/matrice-acceptation.md), 09/11 | Commit `790a531579acd1a56243e84bf44a305a22e512d2`, [PR #18 OPEN](https://github.com/mcleland147/chantiers360/pull/18), `main` inchangée au contrôle, redéclenchement idempotent, source D4 reconstituée | Geste utilisateur R12/R13, merge, autre dépôt, D8 conformité/CI, présent état de la PR |
+-| **USER CAMPAIGN 1** | [RECETTE §10](../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md), 10/11 | R01 sans Git, R02 OAuth, R03 rattachement, D4 CREATE/REVISE bornés, refus narratif Nora, R11 navigateur 2 Pilotes, R12 D4 CREATE | R12 Git bloqué sur lecture `DENIED/404` avant preuve d'absence ; R13/R14 NOT RUN, aucune nouvelle branche/commit/PR de cette recette |
+-| **USER G1 TARGETED** | [RECETTE §11](../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md), 10/11, candidat `d7f1507a` | REC-11 lecture path `FILE_ABSENT` à ref vérifiée et tentative D7 `PREPARED/CREATE` avec **diff inspectable** sans D6 ; REC-07 blob/commit/permalink cohérents ; CREATE minimal D4 `AVAILABLE` | Aucune mutation Git, aucun R13/R14 ; REC-08 **REVISE AVAILABLE** avec narration Nora opposée ; premier CREATE mal qualifié en REVISE |
++| **DETERMINISTIC/PG** | [ML4 matrice §§6–35](../../../ml4-integration-git/matrice-acceptation.md), tests ciblés SCRIPTED | Couverture importante des états, collisions, fingerprints, restrictions, provenance PR marker, service refresh, rollback d'ACK et interdits de path | Exercice provider LIVE et UX réelle de tous les cas |
++| **BROWSER DEV FAKE** | [git-collaboration.spec.ts](../../../../web/tests/e2e/git-collaboration.spec.ts) et G4 | Chemin inspect→authorize→dispatch→merge en **simulation**, surfaces et interactions ciblées | Merge REAL, Figma native↔runtime et accessibilité complète |
++| **REAL READ** | [Matrice §19](../../../ml4-integration-git/matrice-acceptation.md), 08/11 | OAuth user App, accès Git READ, configuration + état `CONNECTED` et dépôt autorisé sur lane bornee | Permission future, multi-repo, différence d'installations/orgs, non-révocation permanente |
++| **REAL DOCUMENTARY BOUNDED** | [Matrice §20](../../../ml4-integration-git/matrice-acceptation.md), 09/11 | Commit `790a531579acd1a56243e84bf44a305a22e512d2`, [PR #18 OPEN](https://github.com/mcleland147/chantiers360/pull/18), `main` inchangée au contrôle, redéclenchement idempotent, source D4 reconstituée | Geste utilisateur R12/R13, merge, autre dépôt, D8 conformité/CI, présent état de la PR |
++| **USER CAMPAIGN 1** | [RECETTE §10](../../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md), 10/11 | R01 sans Git, R02 OAuth, R03 rattachement, D4 CREATE/REVISE bornés, refus narratif Nora, R11 navigateur 2 Pilotes, R12 D4 CREATE | R12 Git bloqué sur lecture `DENIED/404` avant preuve d'absence ; R13/R14 NOT RUN, aucune nouvelle branche/commit/PR de cette recette |
++| **USER G1 TARGETED** | [RECETTE §11](../../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md), 10/11, candidat `d7f1507a` | REC-11 lecture path `FILE_ABSENT` à ref vérifiée et tentative D7 `PREPARED/CREATE` avec **diff inspectable** sans D6 ; REC-07 blob/commit/permalink cohérents ; CREATE minimal D4 `AVAILABLE` | Aucune mutation Git, aucun R13/R14 ; REC-08 **REVISE AVAILABLE** avec narration Nora opposée ; premier CREATE mal qualifié en REVISE |
+[blank-context]
+ **Interprétation obligatoire :** G1 **améliore la preuve** sur la lecture d'absence et préparation (AT-08/11) ; il ne clôt **ni l'autorisation D6, ni le commit/PR Git R12–R13, ni la vérité conversationnelle D4**. Une réponse « Nora COMPLETE » ou un ACK D4 ne constitue pas un effet Git.
+[blank-context]
 ```
 
-## Fichier projects/sfia-studio-next/web/scripts/ci/qualify-local.sh
+### construction/historique-livraisons/reconciliation-produit/ml4/inventaire-r2-d7-d8-d9.md
 
-```
-#!/bin/bash
-# Qualify the uncommitted candidate in a clean directory. Never moves the operator .next.
-set -euo pipefail
-web="$(cd "$(dirname "$0")/../.." && pwd -P)"
-repo="$(cd "$web/../../.." && pwd -P)"
-operator_build="$(cat "$web/.next/BUILD_ID" 2>/dev/null || echo MISSING)"
-workspace="$(mktemp -d /tmp/sfia-studio-next-ci.XXXXXX)"
-cleanup() {
-  rm -rf "$workspace"
-}
-trap cleanup EXIT
-
-bash "$web/scripts/ci/postgres-resource.sh"
-mkdir -p "$workspace/projects/sfia-studio-next" "$workspace/.github/workflows"
-rsync -a \
-  --exclude node_modules \
-  --exclude .next \
-  --exclude .next-e2e \
-  --exclude .env \
-  --exclude .env.local \
-  --exclude '.env.*' \
-  --exclude .tmp-sfia-review \
-  --exclude test-results \
-  --exclude playwright-report \
-  "$web/" "$workspace/projects/sfia-studio-next/web/"
-cp "$repo/.github/workflows/sfia-studio-next-ci.yml" "$workspace/.github/workflows/sfia-studio-next-ci.yml"
-git -C "$workspace" init -b main >/dev/null
-git -C "$workspace" add projects .github
-GIT_AUTHOR_NAME=ci GIT_AUTHOR_EMAIL=ci@example.invalid \
-  GIT_COMMITTER_NAME=ci GIT_COMMITTER_EMAIL=ci@example.invalid \
-  git -C "$workspace" commit -m "synthetic snapshot" >/dev/null
-{
-  printf 'synthetic_commit=%s\n' "$(git -C "$workspace" rev-parse HEAD)"
-  printf 'synthetic_tree=%s\n' "$(git -C "$workspace" rev-parse 'HEAD^{tree}')"
-} > "$repo/.tmp-sfia-review/continuous-integration/snapshot.txt"
-
-unset NODE_ENV
-export DATABASE_URL="postgresql://ci:ci@127.0.0.1:5436/sfia_studio_next_ci"
-export CI_DATABASE_RUNTIME=local
-export CI_REPORT_DIR="$repo/.tmp-sfia-review/continuous-integration"
-cd "$workspace/projects/sfia-studio-next/web"
-npm ci
-bash scripts/ci/run-controls.sh
-
-after="$(cat "$web/.next/BUILD_ID" 2>/dev/null || echo MISSING)"
-if [[ "$after" != "$operator_build" ]]; then
-  echo "operator build changed during CI qualification" >&2
-  exit 1
-fi
-echo "operator_build_preserved=$after"
-echo "LOCAL_CI_QUALIFICATION_COMPLETE"
-```
-
-## Fichier projects/sfia-studio-next/web/scripts/ci/run-controls.sh
-
-```
-#!/bin/bash
-# Shared technical, data and browser controls. Used locally and described by the workflow.
-set -euo pipefail
-if [[ "${CI_ENV_SANITIZED:-}" != "1" ]]; then
-  browsers="${PLAYWRIGHT_BROWSERS_PATH:-${HOME}/Library/Caches/ms-playwright}"
-  ci_home="$(mktemp -d /tmp/sfia-studio-next-ci-home.XXXXXX)"
-  exec /usr/bin/env -i \
-    PATH="$PATH" \
-    HOME="$ci_home" \
-    PLAYWRIGHT_BROWSERS_PATH="$browsers" \
-    TMPDIR="${TMPDIR:-/tmp}" \
-    LANG="${LANG:-C.UTF-8}" \
-    CI_ENV_SANITIZED=1 \
-    CI_REPORT_DIR="${CI_REPORT_DIR:-}" \
-    CI_DATABASE_RUNTIME="${CI_DATABASE_RUNTIME:-local}" \
-    DATABASE_URL="${DATABASE_URL:-}" \
-    bash "$0"
-fi
-cd "$(dirname "$0")/../.."
-report_dir="${CI_REPORT_DIR:-../../../.tmp-sfia-review/continuous-integration}"
-mkdir -p "$report_dir"
-
-export SFIA_CI_DATABASE_ISOLATION=synthetic
-export CI_DATABASE_RUNTIME="${CI_DATABASE_RUNTIME:-local}"
-export STUDIO_LANE=CI
-export SFIA_COG_PROFILE_TYPE=TEST_BOUNDARY
-export SFIA_CURSOR_EFFECT_MODE=SCRIPTED
-export STUDIO_GITHUB_PROVIDER=scripted
-export SFIA_WEB_SEARCH_ENABLED=0
-export SFIA_WEB_SEARCH_LIVE=0
-export SFIA_WEB_SEARCH_ISOLATION_PROVEN=0
-export SFIA_BOOT_DEFER_NORA=0
-export SFIA_ADMIN_USAGE_COLLECTOR=0
-export SFIA_REALIZATION_ANALYSIS_LIVE=0
-export STUDIO_FORCE_NORA_FIXTURE=
-export STUDIO_NORA_SIMULATED_PROVIDER=
-export STUDIO_E2E=
-export STUDIO_VISUAL_REFERENCE=
-export STUDIO_DEV_AUTO_SESSION=
-export STUDIO_DEV_TEST_LOGIN=
-export CURSOR_API_KEY=[synthetic-cursor-key]
-export OPENAI_API_KEY=
-export GITHUB_TOKEN=
-export GH_TOKEN=
-export GITHUB_CLIENT_ID=
-export GITHUB_CLIENT_SECRET=
-export BETTER_AUTH_SECRET=[synthetic-better-auth-secret]
-export BETTER_AUTH_URL=http://127.0.0.1:3310
-
-echo "typescript"
-npx tsc -p tsconfig.continuous-integration.json --pretty false --incremental false | tee "$report_dir/typescript.txt"
-echo "eslint"
-npx next lint | tee "$report_dir/eslint.txt"
-npx eslint tests/continuous-integration scripts/ci src/lib/ci-database-gate.ts src/db/client.ts --max-warnings 0 | tee "$report_dir/eslint-ci.txt"
-echo "secrets"
-node scripts/ci/secret-scan.mjs | tee "$report_dir/secrets.txt"
-echo "schema"
-npx tsx scripts/ci/apply-schema.ts --prove-evolution | tee "$report_dir/schema.txt"
-echo "vitest"
-npx vitest run --config vitest.continuous-integration.config.ts --reporter=json --outputFile "$report_dir/vitest.json"
-echo "build"
-npx next build | tee "$report_dir/build.txt"
-echo "browser"
-npx playwright test --config playwright.continuous-integration.config.ts | tee "$report_dir/browser.txt"
-echo "LOCAL_CI_CONTROLS_COMPLETE"
-```
-
-## Fichier projects/sfia-studio-next/web/scripts/ci/secret-scan.mjs
-
-```
-import { spawnSync } from "node:child_process";
-import path from "node:path";
-
-function repositoryRoot() {
-  if (process.env.CI_SCAN_ROOT) return path.resolve(process.env.CI_SCAN_ROOT);
-  const found = spawnSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" });
-  const root = found.stdout?.trim() ?? "";
-  if (found.status !== 0 || !root) {
-    console.error("secret scan failed to resolve the repository root");
-    process.exit(2);
-  }
-  return root;
-}
-
-const root = repositoryRoot();
-const token = "[A-Za-z0-9]".repeat(16);
-const upper = "[0-9A-Z]".repeat(16);
-const pattern = [
-  ["s", "k-", token].join(""),
-  ["gh", "p_", token].join(""),
-  ["github_", "pat_", "[A-Za-z0-9_]".repeat(16)].join(""),
-  ["-----BEGIN ", "PRIVATE KEY-----"].join(""),
-  ["-----BEGIN RSA ", "PRIVATE KEY-----"].join(""),
-  ["-----BEGIN OPENSSH ", "PRIVATE KEY-----"].join(""),
-  ["A", "KIA", upper].join(""),
-].join("|");
-const conflicts = "^(<<<<<<<|>>>>>>>|=======)";
-
-function scan(expression) {
-  const result = spawnSync(
-    "git",
-    ["grep", "-I", "-n", "-E", expression, "--",
-      "projects/sfia-studio-next/web/src",
-      "projects/sfia-studio-next/web/scripts/ci",
-      "projects/sfia-studio-next/web/tests/continuous-integration",
-      ".github/workflows/sfia-studio-next-ci.yml"],
-    { cwd: root, encoding: "utf8" },
-  );
-  if (result.error || result.status === null) {
-    console.error("secret scan failed to execute");
-    process.exit(2);
-  }
-  if (result.status === 1) return [];
-  if (result.status !== 0) {
-    console.error("secret scan failed");
-    process.exit(2);
-  }
-  return result.stdout.split("\n").filter(Boolean).map((line) => line.split(":")[0]);
-}
-
-const secrets = scan(pattern);
-const markers = scan(conflicts);
-if (secrets.length > 0) {
-  console.error(`possible tracked credential found in ${new Set(secrets).size} file(s); value withheld`);
-  process.exit(1);
-}
-if (markers.length > 0) {
-  console.error(`conflict marker found in ${new Set(markers).size} file(s)`);
-  process.exit(1);
-}
-console.log("secret_scan=pass");
-```
-
-## Fichier projects/sfia-studio-next/web/src/components/figma/held-production-access.ts
-
-```
-/**
- * One gate for a memorized Git production body.
- * Both the execution follow-up and the results bilan call it.
- * A late response is shown only when the latest projection still matches.
- */
-
-export type HeldProductionScope = {
-  projectId: string;
-  attemptId: string;
-  repository: string | null;
-};
-
-export type HeldProductionFileRef = {
-  path: string;
-  commitSha: string | null;
-  currentAccess?: string | null;
-};
-
-export type HeldProductionReadingIdentity = {
-  projectId: string;
-  attemptId: string;
-  repository: string | null;
-  path: string;
-  commitSha: string;
-  content?: string;
-};
-
-export function heldProductionVisible(
-  scope: HeldProductionScope,
-  piece: { consultable: boolean; files?: HeldProductionFileRef[] } | null,
-  reading: HeldProductionReadingIdentity | null,
-): boolean {
-  if (!piece?.consultable || !reading) return false;
-  if (!scope.projectId || !scope.attemptId || !reading.commitSha || !reading.path) return false;
-  if (reading.projectId !== scope.projectId) return false;
-  if (reading.attemptId !== scope.attemptId) return false;
-  if ((reading.repository ?? "") !== (scope.repository ?? "")) return false;
-  return (piece.files ?? []).some(
-    (file) =>
-      file.path === reading.path &&
-      file.commitSha === reading.commitSha &&
-      file.currentAccess === "authorized",
-  );
-}
-
-export function visibleProductionContent(
-  scope: HeldProductionScope,
-  piece: { consultable: boolean; files?: HeldProductionFileRef[] } | null,
-  reading: HeldProductionReadingIdentity | null,
-): string | null {
-  if (!heldProductionVisible(scope, piece, reading)) return null;
-  const content = reading?.content ?? "";
-  return content.length > 0 ? content : null;
-}
-```
-
-## Fichier projects/sfia-studio-next/web/src/lib/ci-database-gate.ts
-
-```
-/**
- * Fail-closed identity for the synthetic continuous-integration database.
- *
- * This does not relax the operator Vitest gate. It refuses the operator DEV
- * port, the RECETTE port, and the operator database names. The application
- * client consults it only when SFIA_CI_DATABASE_ISOLATION=synthetic.
- */
-
-export const CI_DATABASE_NAME = "sfia_studio_next_ci";
-export const CI_EVOLUTION_DATABASE_NAME = "sfia_studio_next_ci_previous";
-export const CI_LOCAL_PORT = 5436;
-
-const OPERATOR_PORTS = new Set([5433, 5434]);
-const OPERATOR_DATABASES = new Set([
-  "sfia_next_dev",
-  "sfia_next_recette_ml4",
-  "sfia_next_e2e",
-]);
-
-export class CiDatabaseGateError extends Error {
-  readonly code: string;
-  constructor(code: string, message: string) {
-    super(message);
-    this.code = code;
-    this.name = "CiDatabaseGateError";
-  }
-}
-
-function databaseName(pathname: string): string {
-  return decodeURIComponent((pathname.replace(/^\//, "").split("/")[0] ?? ""));
-}
-
-export function assertCiLaneBoundary(): void {
-  const lane = (process.env.STUDIO_LANE ?? "").trim();
-  const synthetic = (process.env.SFIA_CI_DATABASE_ISOLATION ?? "").trim() === "synthetic";
-  if (lane === "CI" && !synthetic) {
-    throw new CiDatabaseGateError(
-      "CI_LANE_WITHOUT_SYNTHETIC",
-      "lane CI refuses a database connection without synthetic isolation",
-    );
-  }
-  if (synthetic && lane !== "CI") {
-    throw new CiDatabaseGateError(
-      "CI_SYNTHETIC_LANE_FORBIDDEN",
-      "synthetic isolation is incompatible with an operator lane",
-    );
-  }
-}
-
-export function assertApprovedCiDatabaseUrl(
-  raw: string | undefined | null,
-  options?: { allowEvolutionDatabase?: boolean; allowMaintenanceDatabase?: boolean },
-): URL {
-  assertCiLaneBoundary();
-  if ((process.env.SFIA_CI_DATABASE_ISOLATION ?? "").trim() !== "synthetic") {
-    throw new CiDatabaseGateError(
-      "CI_DATABASE_ISOLATION_REQUIRED",
-      "SFIA_CI_DATABASE_ISOLATION=synthetic is required before a CI database connection",
-    );
-  }
-  if (raw == null || String(raw).trim() === "") {
-    throw new CiDatabaseGateError("CI_DATABASE_URL_MISSING", "DATABASE_URL missing");
-  }
-  let url: URL;
-  try {
-    url = new URL(String(raw).trim());
-  } catch {
-    throw new CiDatabaseGateError("CI_DATABASE_URL_INVALID", "DATABASE_URL is not a valid URL");
-  }
-  if (url.protocol !== "postgres:" && url.protocol !== "postgresql:") {
-    throw new CiDatabaseGateError("CI_DATABASE_PROTOCOL_FORBIDDEN", "protocol must be postgres");
-  }
-  const host = url.hostname.toLowerCase();
-  const port = url.port === "" ? 5432 : Number(url.port);
-  if (OPERATOR_PORTS.has(port)) {
-    throw new CiDatabaseGateError(
-      "CI_DATABASE_OPERATOR_PORT_FORBIDDEN",
-      "CI must not use the operator DEV or RECETTE Postgres port",
-    );
-  }
-  const name = databaseName(url.pathname);
-  if (!name || OPERATOR_DATABASES.has(name)) {
-    throw new CiDatabaseGateError(
-      "CI_DATABASE_OPERATOR_NAME_FORBIDDEN",
-      "CI must not use an operator database name",
-    );
-  }
-  if (url.username !== "ci") {
-    throw new CiDatabaseGateError(
-      "CI_DATABASE_ROLE_FORBIDDEN",
-      "CI database role must be the synthetic role",
-    );
-  }
-  if (url.search || url.hash) {
-    throw new CiDatabaseGateError(
-      "CI_DATABASE_OPTIONS_FORBIDDEN",
-      "CI database URL must not carry connection options",
-    );
-  }
-  const allowedNames = new Set([CI_DATABASE_NAME]);
-  if (options?.allowEvolutionDatabase) allowedNames.add(CI_EVOLUTION_DATABASE_NAME);
-  if (options?.allowMaintenanceDatabase) allowedNames.add("postgres");
-  if (!allowedNames.has(name)) {
-    throw new CiDatabaseGateError(
-      "CI_DATABASE_NAME_FORBIDDEN",
-      "CI database name is not the synthetic continuous-integration database",
-    );
-  }
-  const runtime = (process.env.CI_DATABASE_RUNTIME ?? "local").trim();
-  if (runtime !== "local" && runtime !== "github-actions") {
-    throw new CiDatabaseGateError(
-      "CI_DATABASE_RUNTIME_FORBIDDEN",
-      "CI database runtime is not local or github-actions",
-    );
-  }
-  const serviceHost = host === "postgres";
-  const loopback = host === "127.0.0.1" || host === "localhost";
-  // Local qualification is loopback 5436 only. GitHub Actions maps its service to 5432.
-  if (runtime === "github-actions" && serviceHost && port === 5432) return url;
-  if (runtime === "github-actions" && loopback && port === 5432) return url;
-  if (runtime === "local" && loopback && port === CI_LOCAL_PORT) return url;
-  throw new CiDatabaseGateError(
-    "CI_DATABASE_TARGET_FORBIDDEN",
-    "CI database host and port are not an approved synthetic target",
-  );
-}
-```
-
-## Fichier projects/sfia-studio-next/web/tests/continuous-integration/database-isolation.test.ts
-
-```
-import { describe, expect, it } from "vitest";
-import {
-  assertApprovedCiDatabaseUrl,
-  CiDatabaseGateError,
-} from "@/lib/ci-database-gate";
-
-describe("synthetic database identity", () => {
-  it("accepts the local continuous-integration target", () => {
-    const url = assertApprovedCiDatabaseUrl(
-      "postgresql://ci:ci@127.0.0.1:5436/sfia_studio_next_ci",
-    );
-    expect(url.pathname).toBe("/sfia_studio_next_ci");
-  });
-
-  it("refuses the operator DEV port and database", () => {
-    expect(() =>
-      assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5433/sfia_next_dev"),
-    ).toThrow(CiDatabaseGateError);
-  });
-
-  it("refuses the RECETTE port even with the synthetic name", () => {
-    expect(() =>
-      assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5434/sfia_studio_next_ci"),
-    ).toThrow(CiDatabaseGateError);
-  });
-
-  it("refuses the historical e2e database name", () => {
-    expect(() =>
-      assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5436/sfia_next_e2e"),
-    ).toThrow(CiDatabaseGateError);
-  });
-
-  it("refuses a non-synthetic role, connection options, and local port 5432", () => {
-    expect(() =>
-      assertApprovedCiDatabaseUrl("postgresql://postgres:ci@127.0.0.1:5436/sfia_studio_next_ci"),
-    ).toThrow(CiDatabaseGateError);
-    expect(() =>
-      assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5436/sfia_studio_next_ci?sslmode=disable"),
-    ).toThrow(CiDatabaseGateError);
-    expect(() =>
-      assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5432/sfia_studio_next_ci"),
-    ).toThrow(CiDatabaseGateError);
-  });
-
-  it("accepts the GitHub Actions service mapping only in that runtime", () => {
-    const previous = process.env.CI_DATABASE_RUNTIME;
-    process.env.CI_DATABASE_RUNTIME = "github-actions";
-    const url = assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5432/sfia_studio_next_ci");
-    expect(url.port).toBe("5432");
-    expect(() =>
-      assertApprovedCiDatabaseUrl("postgresql://ci:ci@127.0.0.1:5436/sfia_studio_next_ci"),
-    ).toThrow(CiDatabaseGateError);
-    if (previous === undefined) delete process.env.CI_DATABASE_RUNTIME;
-    else process.env.CI_DATABASE_RUNTIME = previous;
-  });
-});
-```
-
-## Fichier projects/sfia-studio-next/web/tests/continuous-integration/entry.browser.ts
-
-```
-import { expect, test } from "@playwright/test";
-import { eq } from "drizzle-orm";
-import { db } from "../../src/db/client";
-import { preparations } from "../../src/db/schema";
-import { createProjectCommand } from "../../src/domains/preparation/create-project";
-import { openOrCreatePreparation, updatePreview } from "../../src/domains/preparation/service";
-import { newId } from "../../src/lib/ids";
-import { createSyntheticCiSession } from "./synthetic-session";
-
-test("serves the entry page and refuses operator login on the CI lane", async ({ page, request }) => {
-  const response = await page.goto("/login");
-  expect(response?.ok()).toBe(true);
-  await expect(page.locator("body")).toBeVisible();
-  const login = await request.post("/api/dev/login", { data: { pilot: "a" } });
-  expect(login.status()).toBe(403);
-});
-
-test("opens a synthetic project with a signed session and refuses it once the session is gone", async ({ page }) => {
-  const session = await createSyntheticCiSession();
-  const preparation = await openOrCreatePreparation(session.pilotId);
-  const marker = `Projet CI ${newId("mark").slice(-8)}`;
-  await updatePreview(session.pilotId, preparation.id, marker, "Donnée persistée de qualification");
-  const refreshed = (await db.select().from(preparations).where(eq(preparations.id, preparation.id)))[0];
-  const created = await createProjectCommand({
-    pilotId: session.pilotId,
-    preparationId: preparation.id,
-    expectedCreationRevision: refreshed?.creationRevision ?? 0,
-    projectName: marker,
-    previewSummary: "Donnée persistée de qualification",
-    idempotencyKey: newId("idem"),
-  });
-  expect(created.status).toBe("CREATED");
-  if (created.status !== "CREATED") return;
-  await page.context().addCookies([{
-    name: session.cookieName,
-    value: session.cookieValue,
-    url: "http://127.0.0.1:3310",
-    httpOnly: true,
-    sameSite: "Lax",
-  }]);
-  await page.goto("/portfolio");
-  await expect(page.getByTestId("portfolio-page")).toBeVisible();
-  await expect(page.getByText(marker)).toBeVisible();
-  await page.getByTestId(`open-project-${created.projectId}`).getByRole("link", { name: marker }).click();
-  await expect(page).toHaveURL(new RegExp(`/projects/${created.projectId}`), { timeout: 15_000 });
-  await expect(page.getByText(marker).first()).toBeVisible();
-  await page.reload();
-  await expect(page.getByText(marker).first()).toBeVisible();
-  const owned = await page.request.get("/api/portfolio");
-  expect(owned.ok()).toBe(true);
-  const board = await owned.json() as { board?: { items?: Array<{ id?: string }> } };
-  expect((board.board?.items ?? []).some((space) => space.id === created.projectId)).toBe(true);
-  await page.context().clearCookies();
-  const refused = await page.request.get("/api/portfolio");
-  expect(refused.status()).toBe(401);
-});
-```
-
-## Fichier projects/sfia-studio-next/web/tests/continuous-integration/gate-controls.test.ts
-
-```
-import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-
-const scripts = join(import.meta.dirname, "../../scripts/ci");
-const gitEnv = {
-  ...process.env,
-  GIT_AUTHOR_NAME: "ci",
-  GIT_AUTHOR_EMAIL: "ci@example.invalid",
-  GIT_COMMITTER_NAME: "ci",
-  GIT_COMMITTER_EMAIL: "ci@example.invalid",
-};
-
-function git(repo: string, args: string[]) {
-  execFileSync("git", ["-C", repo, ...args], { env: gitEnv });
-}
-
-function repoWith(file: string, body: string) {
-  const repo = mkdtempSync(join(tmpdir(), "sfia-ci-scope-"));
-  mkdirSync(join(repo, "projects/sfia-studio-next/web"), { recursive: true });
-  mkdirSync(join(repo, ".github/workflows"), { recursive: true });
-  writeFileSync(join(repo, "projects/sfia-studio-next/web/keep.txt"), "base\n");
-  git(repo, ["init", "-b", "main"]);
-  git(repo, ["add", "."]);
-  git(repo, ["commit", "-m", "base"]);
-  const base = execFileSync("git", ["-C", repo, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-  mkdirSync(join(repo, file, ".."), { recursive: true });
-  writeFileSync(join(repo, file), body);
-  git(repo, ["add", "."]);
-  git(repo, ["commit", "-m", "change"]);
-  const tree = execFileSync("git", ["-C", repo, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-  return { repo, base, tree };
-}
-
-function classify(env: Record<string, string>) {
-  return execFileSync("node", [join(scripts, "classify-scope.mjs")], {
-    env: { ...process.env, ...env },
-    encoding: "utf8",
-  });
-}
-
-describe("change detection and required gate", () => {
-  it("classifies a product file as product", () => {
-    const { repo, base, tree } = repoWith("projects/sfia-studio-next/web/keep.txt", "changed\n");
-    const out = classify({
-      CI_EVENT: "pull_request",
-      CI_BASE: base,
-      CI_TREE_SHA: tree,
-      CI_REPOSITORY: repo,
-    });
-    expect(out).toContain("scope=product");
-    expect(out).toContain(`tree=${tree}`);
-  });
-
-  it("classifies a documentary file without claiming a product pass", () => {
-    const { repo, base, tree } = repoWith("projects/sfia-studio-next/construction/note.md", "note\n");
-    const out = classify({
-      CI_EVENT: "pull_request",
-      CI_BASE: base,
-      CI_TREE_SHA: tree,
-      CI_REPOSITORY: repo,
-    });
-    expect(out).toContain("scope=documentary");
-    const gate = execFileSync("node", [join(scripts, "aggregate-gate.mjs")], {
-      env: {
-        ...process.env,
-        CI_SCOPE: "documentary",
-        CI_DETECT: "success",
-        CI_TECHNICAL: "skipped",
-        CI_INTEGRITY: "skipped",
-        CI_BROWSER: "skipped",
-      },
-      encoding: "utf8",
-    });
-    expect(gate).toContain("NOT APPLICABLE");
-    expect(gate).not.toContain("PRODUCT INTEGRITY CONTROLS PASSED");
-  });
-
-  it("fails closed when git history cannot be read", () => {
-    const { repo, tree } = repoWith("projects/sfia-studio-next/web/keep.txt", "changed\n");
-    expect(() =>
-      classify({
-        CI_EVENT: "pull_request",
-        CI_BASE: "a".repeat(40),
-        CI_TREE_SHA: tree,
-        CI_REPOSITORY: repo,
-      }),
-    ).toThrow();
-  });
-
-  it("treats a missing push parent as a product validation", () => {
-    const { repo, tree } = repoWith("README.md", "outside\n");
-    const out = classify({
-      CI_EVENT: "push",
-      CI_BEFORE: "0".repeat(40),
-      CI_TREE_SHA: tree,
-      CI_REPOSITORY: repo,
-    });
-    expect(out).toContain("scope=product");
-    expect(out).toContain("reason=conservative-unbounded-history");
-  });
-
-  it("rejects a failed, cancelled, skipped or unknown required control", () => {
-    for (const result of ["failure", "cancelled", "skipped", ""]) {
-      expect(() =>
-        execFileSync("node", [join(scripts, "aggregate-gate.mjs")], {
-          env: {
-            ...process.env,
-            CI_SCOPE: "product",
-            CI_DETECT: "success",
-            CI_TECHNICAL: result,
-            CI_INTEGRITY: "success",
-            CI_BROWSER: "success",
-          },
-          encoding: "utf8",
-        }),
-      ).toThrow();
-    }
-  });
-});
-
-describe("secret scan", () => {
-  it("accepts the candidate workflow and reports a synthetic credential without its value", () => {
-    const clean = execFileSync("node", [join(scripts, "secret-scan.mjs")], { encoding: "utf8" });
-    expect(clean).toContain("secret_scan=pass");
-    const repo = mkdtempSync(join(tmpdir(), "sfia-ci-secret-"));
-    mkdirSync(join(repo, "projects/sfia-studio-next"), { recursive: true });
-    mkdirSync(join(repo, ".github/workflows"), { recursive: true });
-    const token = ["gh", "p_", "SYNTHETICONLY1234"].join("");
-    mkdirSync(join(repo, "projects/sfia-studio-next/web/src"), { recursive: true });
-    writeFileSync(join(repo, "projects/sfia-studio-next/web/src/fixture.txt"), `${token}\n`);
-    writeFileSync(join(repo, ".github/workflows/sfia-studio-next-ci.yml"), "name: ci\n");
-    git(repo, ["init", "-b", "main"]);
-    git(repo, ["add", "."]);
-    git(repo, ["commit", "-m", "fixture"]);
-    let stderr = "";
-    try {
-      execFileSync("node", [join(scripts, "secret-scan.mjs")], {
-        env: { ...process.env, CI_SCAN_ROOT: repo },
-        encoding: "utf8",
-        stdio: ["ignore", "pipe", "pipe"],
-      });
-      throw new Error("scan should have failed");
-    } catch (error) {
-      stderr = String((error as { stderr?: string }).stderr ?? "");
-    }
-    expect(stderr).toContain("value withheld");
-    expect(stderr).not.toContain(token);
-    const outside = mkdtempSync(join(tmpdir(), "sfia-ci-not-a-repo-"));
-    let failed = false;
-    try {
-      execFileSync("node", [join(scripts, "secret-scan.mjs")], {
-        env: { ...process.env, CI_SCAN_ROOT: outside },
-        encoding: "utf8",
-        stdio: ["ignore", "pipe", "pipe"],
-      });
-    } catch (error) {
-      failed = true;
-      const text = String((error as { stderr?: string; stdout?: string }).stdout ?? "");
-      expect(text).not.toContain("secret_scan=pass");
-    }
-    expect(failed).toBe(true);
-  });
-});
+```diff
+--- construction/reconciliation-produit/ml4/inventaire-r2-d7-d8-d9.md
++++ construction/historique-livraisons/reconciliation-produit/ml4/inventaire-r2-d7-d8-d9.md
+@@ -4,7 +4,7 @@
+ **Statut :** `213/213 IDENTIFIERS DOCUMENTED / CODE-NEIGHBOR MAPPED / NOT 213 PASSES / ML5 CURSOR OUT / ML4 GLOBAL LIVE NOT PROVEN / CP1 OPEN`.
+ **Non observés pendant cette revue :** worktree, tests rejoués, runtime, LIVE fournisseur, captures navigateur/Figma, GitHub sandbox actuel.
+[blank-context]
+-[Index ML4B](../README.md) · [Diagnostic ML4/22 critères](diagnostic-capacites-qa-recette-ml4.md) · [R1 E2E05–07](../../../cadrage/vision-produit.md).
++[Index ML4B](../../../reconciliation-produit/README.md) · [Diagnostic ML4/22 critères](diagnostic-capacites-qa-recette-ml4.md) · [R1 E2E05–07](../../../../cadrage/vision-produit.md).
+[blank-context]
+ ## 1. Portée et autorité du corpus
+[blank-context]
+@@ -18,18 +18,18 @@
+[blank-context]
+ | Code | Module intégré consulté | Domaine de responsabilité |
+ | --- | --- | --- |
+-| `N` | [`web/src/domains/conversation/nora-adapter.ts`](../../../web/src/domains/conversation/nora-adapter.ts) | Génération Nora et outils, statuts fournisseur |
+-| `C` | [`web/src/domains/conversation/service.ts`](../../../web/src/domains/conversation/service.ts) | Conduite d'intention, écriture D4, ACK et restitution |
+-| `I` | [`web/src/domains/integrations/authorization-service.ts`](../../../web/src/domains/integrations/authorization-service.ts) | Consentement, OAuth, identité et refresh |
+-| `R` | [`web/src/domains/integrations/resource-service.ts`](../../../web/src/domains/integrations/resource-service.ts) | Dépôts rattachés, lecture/provenance/absence |
+-| `G` | [`web/src/domains/conversation/git-read-tools.ts`](../../../web/src/domains/conversation/git-read-tools.ts) | Outils read-only Git offerts à Nora |
+-| `E` | [`web/src/domains/execution/effect-service.ts`](../../../web/src/domains/execution/effect-service.ts) | Préparation, mandat, dispatch, reconciliation des effets Git |
+-| `A` | [`web/src/domains/execution/effect-authority.ts`](../../../web/src/domains/execution/effect-authority.ts) | Mandat D6, restrictions, acteur et permissions au point d'effet |
+-| `D` | [`web/src/domains/document/service.ts`](../../../web/src/domains/document/service.ts) | Documents et révisions D4 |
+-| `F` | [`web/src/domains/execution/publication-steps.ts`](../../../web/src/domains/execution/publication-steps.ts) | Preuve de séquence de publication et statut |
+-| `S` | [`web/src/domains/integrations/real-github-provider.ts`](../../../web/src/domains/integrations/real-github-provider.ts) | Fournisseur REAL : publication bornée et merge bloqué |
+-
+-**QA identifiée :** [git-collaboration.pg.test.ts](../../../web/tests/integration/git-collaboration.pg.test.ts) (PostgreSQL/SCRIPTED/variants fournisseur), [ml4-chat-first-d4-provenance.pg.test.ts](../../../web/tests/integration/ml4-chat-first-d4-provenance.pg.test.ts) (D4/lecture Git/ACK), [git-collaboration.spec.ts](../../../web/tests/e2e/git-collaboration.spec.ts) (BROWSER DEV FAKE). [Matrice ML4-AT](../../ml4-integration-git/matrice-acceptation.md), [RECETTE Morris §10–11](../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md). Les essais REAL provider bornés (§19–20 de la matrice) ont une valeur distincte de R12–R14 en RECETTE. Une preuve datée sur candidat local ne vaut pas répétition sur main.
++| `N` | [`web/src/domains/conversation/nora-adapter.ts`](../../../../web/src/domains/conversation/nora-adapter.ts) | Génération Nora et outils, statuts fournisseur |
++| `C` | [`web/src/domains/conversation/service.ts`](../../../../web/src/domains/conversation/service.ts) | Conduite d'intention, écriture D4, ACK et restitution |
++| `I` | [`web/src/domains/integrations/authorization-service.ts`](../../../../web/src/domains/integrations/authorization-service.ts) | Consentement, OAuth, identité et refresh |
++| `R` | [`web/src/domains/integrations/resource-service.ts`](../../../../web/src/domains/integrations/resource-service.ts) | Dépôts rattachés, lecture/provenance/absence |
++| `G` | [`web/src/domains/conversation/git-read-tools.ts`](../../../../web/src/domains/conversation/git-read-tools.ts) | Outils read-only Git offerts à Nora |
++| `E` | [`web/src/domains/execution/effect-service.ts`](../../../../web/src/domains/execution/effect-service.ts) | Préparation, mandat, dispatch, reconciliation des effets Git |
++| `A` | [`web/src/domains/execution/effect-authority.ts`](../../../../web/src/domains/execution/effect-authority.ts) | Mandat D6, restrictions, acteur et permissions au point d'effet |
++| `D` | [`web/src/domains/document/service.ts`](../../../../web/src/domains/document/service.ts) | Documents et révisions D4 |
++| `F` | [`web/src/domains/execution/publication-steps.ts`](../../../../web/src/domains/execution/publication-steps.ts) | Preuve de séquence de publication et statut |
++| `S` | [`web/src/domains/integrations/real-github-provider.ts`](../../../../web/src/domains/integrations/real-github-provider.ts) | Fournisseur REAL : publication bornée et merge bloqué |
++
++**QA identifiée :** [git-collaboration.pg.test.ts](../../../../web/tests/integration/git-collaboration.pg.test.ts) (PostgreSQL/SCRIPTED/variants fournisseur), [ml4-chat-first-d4-provenance.pg.test.ts](../../../../web/tests/integration/ml4-chat-first-d4-provenance.pg.test.ts) (D4/lecture Git/ACK), [git-collaboration.spec.ts](../../../../web/tests/e2e/git-collaboration.spec.ts) (BROWSER DEV FAKE). [Matrice ML4-AT](../../../ml4-integration-git/matrice-acceptation.md), [RECETTE Morris §10–11](../../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md). Les essais REAL provider bornés (§19–20 de la matrice) ont une valeur distincte de R12–R14 en RECETTE. Une preuve datée sur candidat local ne vaut pas répétition sur main.
+[blank-context]
+ ## 3. Matrice individualisée des règles R2 D7, D8 et D9
+[blank-context]
+@@ -37,129 +37,129 @@
+[blank-context]
+ | Identifiant | Titre R2 et emplacement | IN/OUT / frontière | Modules | QA voisine | Limite de preuve |
+ | --- | --- | --- | --- | --- | --- |
+-| `RG-REAL-001` | [Travail cognitif sans délégation artificielle](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L78) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
+-| `RG-REAL-002` | [Cycle et CKI non préalables](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L80) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
+-| `RG-REAL-003` | [Portée d’intervention identifiable](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L82) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
+-| `RG-REAL-004` | [Effets externes différenciés](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L84) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
+-| `RG-REAL-005` | [Capacité d’exécution non présumée](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L86) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
+-| `RG-REAL-006` | [Proportionnalité et continuité du projet](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L88) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
+-| `RG-REAL-007` | [Contrat compréhensible et borné](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L93) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
+-| `RG-REAL-008` | [Instruction technique exacte liée au contrat](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L95) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
+-| `RG-REAL-009` | [Cibles et mutations déterminantes explicites](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L97) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
+-| `RG-REAL-010` | [Secret et fidélité de l’instruction](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L99) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
+-| `RG-REAL-011` | [Contrat stable pendant l’autorisation](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L101) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
+-| `RG-REAL-012` | [Préparation ne vaut pas lancement](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L103) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
+-| `RG-REAL-013` | [Acte « Exécuter » applicable](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L108) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
+-| `RG-REAL-014` | [Vérifications juste avant effet](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L110) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
+-| `RG-REAL-015` | [Tentative individualisée et traçable](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L112) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
+-| `RG-REAL-016` | [Déclenchement sans expansion de mandat](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L114) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
+-| `RG-REAL-017` | [Rejeu, clic double et réponse perdue](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L116) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
+-| `RG-REAL-018` | [Isolation entre Pilotes et environnements](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L118) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
+-| `RG-REAL-019` | [Événements réellement disponibles](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L123) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
+-| `RG-REAL-020` | [Lancement demandé distinct du lancement constaté](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L125) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
+-| `RG-REAL-021` | [État partiel et inconnu explicites](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L127) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
+-| `RG-REAL-022` | [Rapport de l’exécuteur non probatoire](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L129) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
+-| `RG-REAL-023` | [Pas de supervision cognitive continue](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L131) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
+-| `RG-REAL-024` | [Restitution sans fausse issue terminale](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L133) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
+-| `RG-REAL-025` | [Suspension humaine opposable](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L138) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
+-| `RG-REAL-026` | [Arrêt demandé vs confirmé](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L140) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
+-| `RG-REAL-027` | [Pause technique et levée humaine distinctes](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L142) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
+-| `RG-REAL-028` | [Changement matériel en cours d’opération](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L144) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
+-| `RG-REAL-029` | [Reprise après incident sans duplication](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L146) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
+-| `RG-REAL-030` | [Conflit d’accès et de ressource externe](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L148) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
+-| `RG-REAL-031` | [Retour technique exploitable et proportionné](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L153) | D7/D8 ML4 / ML5 | `EF` | AT-12/18 | Faits d'effet Git séparés d'une acceptation ; résultat Cursor et conformité R6 hors ML4. |
+-| `RG-REAL-032` | [Correction interne vs nouvelle exécution](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L155) | D7/D8 ML4 / ML5 | `EF` | AT-12/18 | Faits d'effet Git séparés d'une acceptation ; résultat Cursor et conformité R6 hors ML4. |
+-| `RG-REAL-033` | [Préparation proactive mais non exécution corrective](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L157) | D7/D8 ML4 / ML5 | `EF` | AT-12/18 | Faits d'effet Git séparés d'une acceptation ; résultat Cursor et conformité R6 hors ML4. |
+-| `RG-REAL-034` | [Travaux incomplets ou rapport absent](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L159) | D7/D8 ML4 / ML5 | `EF` | AT-12/18 | Faits d'effet Git séparés d'une acceptation ; résultat Cursor et conformité R6 hors ML4. |
+-| `RG-REAL-035` | [Continuité sans registre concurrent](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L161) | D7/D8 ML4 / ML5 | `EF` | AT-12/18 | Faits d'effet Git séparés d'une acceptation ; résultat Cursor et conformité R6 hors ML4. |
+-| `RG-REAL-036` | [Aucun effet d’adoption ou de merge induit](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L163) | D7/D8 ML4 / ML5 | `EF` | AT-12/18 | Faits d'effet Git séparés d'une acceptation ; résultat Cursor et conformité R6 hors ML4. |
++| `RG-REAL-001` | [Travail cognitif sans délégation artificielle](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L78) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
++| `RG-REAL-002` | [Cycle et CKI non préalables](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L80) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
++| `RG-REAL-003` | [Portée d’intervention identifiable](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L82) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
++| `RG-REAL-004` | [Effets externes différenciés](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L84) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
++| `RG-REAL-005` | [Capacité d’exécution non présumée](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L86) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
++| `RG-REAL-006` | [Proportionnalité et continuité du projet](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L88) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
++| `RG-REAL-007` | [Contrat compréhensible et borné](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L93) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
++| `RG-REAL-008` | [Instruction technique exacte liée au contrat](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L95) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
++| `RG-REAL-009` | [Cibles et mutations déterminantes explicites](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L97) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
++| `RG-REAL-010` | [Secret et fidélité de l’instruction](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L99) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
++| `RG-REAL-011` | [Contrat stable pendant l’autorisation](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L101) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
++| `RG-REAL-012` | [Préparation ne vaut pas lancement](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L103) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
++| `RG-REAL-013` | [Acte « Exécuter » applicable](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L108) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
++| `RG-REAL-014` | [Vérifications juste avant effet](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L110) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
++| `RG-REAL-015` | [Tentative individualisée et traçable](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L112) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
++| `RG-REAL-016` | [Déclenchement sans expansion de mandat](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L114) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
++| `RG-REAL-017` | [Rejeu, clic double et réponse perdue](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L116) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
++| `RG-REAL-018` | [Isolation entre Pilotes et environnements](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L118) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
++| `RG-REAL-019` | [Événements réellement disponibles](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L123) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
++| `RG-REAL-020` | [Lancement demandé distinct du lancement constaté](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L125) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
++| `RG-REAL-021` | [État partiel et inconnu explicites](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L127) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
++| `RG-REAL-022` | [Rapport de l’exécuteur non probatoire](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L129) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
++| `RG-REAL-023` | [Pas de supervision cognitive continue](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L131) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
++| `RG-REAL-024` | [Restitution sans fausse issue terminale](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L133) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
++| `RG-REAL-025` | [Suspension humaine opposable](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L138) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
++| `RG-REAL-026` | [Arrêt demandé vs confirmé](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L140) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
++| `RG-REAL-027` | [Pause technique et levée humaine distinctes](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L142) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
++| `RG-REAL-028` | [Changement matériel en cours d’opération](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L144) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
++| `RG-REAL-029` | [Reprise après incident sans duplication](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L146) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
++| `RG-REAL-030` | [Conflit d’accès et de ressource externe](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L148) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
++| `RG-REAL-031` | [Retour technique exploitable et proportionné](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L153) | D7/D8 ML4 / ML5 | `EF` | AT-12/18 | Faits d'effet Git séparés d'une acceptation ; résultat Cursor et conformité R6 hors ML4. |
++| `RG-REAL-032` | [Correction interne vs nouvelle exécution](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L155) | D7/D8 ML4 / ML5 | `EF` | AT-12/18 | Faits d'effet Git séparés d'une acceptation ; résultat Cursor et conformité R6 hors ML4. |
++| `RG-REAL-033` | [Préparation proactive mais non exécution corrective](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L157) | D7/D8 ML4 / ML5 | `EF` | AT-12/18 | Faits d'effet Git séparés d'une acceptation ; résultat Cursor et conformité R6 hors ML4. |
++| `RG-REAL-034` | [Travaux incomplets ou rapport absent](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L159) | D7/D8 ML4 / ML5 | `EF` | AT-12/18 | Faits d'effet Git séparés d'une acceptation ; résultat Cursor et conformité R6 hors ML4. |
++| `RG-REAL-035` | [Continuité sans registre concurrent](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L161) | D7/D8 ML4 / ML5 | `EF` | AT-12/18 | Faits d'effet Git séparés d'une acceptation ; résultat Cursor et conformité R6 hors ML4. |
++| `RG-REAL-036` | [Aucun effet d’adoption ou de merge induit](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L163) | D7/D8 ML4 / ML5 | `EF` | AT-12/18 | Faits d'effet Git séparés d'une acceptation ; résultat Cursor et conformité R6 hors ML4. |
+[blank-context]
+ ### D8 — D8 : 36 règles `RG-PRV`
+[blank-context]
+ | Identifiant | Titre R2 et emplacement | IN/OUT / frontière | Modules | QA voisine | Limite de preuve |
+ | --- | --- | --- | --- | --- | --- |
+-| `RG-PRV-001` | [Résultat rattaché à un travail réel](../../../conception-fonctionnelle/resultats-et-preuves.md#L71) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
+-| `RG-PRV-002` | [Contrat et critères applicables](../../../conception-fonctionnelle/resultats-et-preuves.md#L72) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
+-| `RG-PRV-003` | [Origine typée des éléments](../../../conception-fonctionnelle/resultats-et-preuves.md#L73) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
+-| `RG-PRV-004` | [Provenance vérifiable et périmètre](../../../conception-fonctionnelle/resultats-et-preuves.md#L74) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
+-| `RG-PRV-005` | [Acquis sans duplication de registres](../../../conception-fonctionnelle/resultats-et-preuves.md#L75) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
+-| `RG-PRV-006` | [Accès et fraîcheur du contrôle](../../../conception-fonctionnelle/resultats-et-preuves.md#L76) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
+-| `RG-PRV-007` | [Préservation des divergences](../../../conception-fonctionnelle/resultats-et-preuves.md#L77) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
+-| `RG-PRV-008` | [Fidélité et protection des informations](../../../conception-fonctionnelle/resultats-et-preuves.md#L78) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
+-| `RG-PRV-009` | [Exigence et observation confrontées](../../../conception-fonctionnelle/resultats-et-preuves.md#L82) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `RG-PRV-010` | [Rapport exécuteur non auto-certifiant](../../../conception-fonctionnelle/resultats-et-preuves.md#L83) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `RG-PRV-011` | [Observation indépendante proportionnée](../../../conception-fonctionnelle/resultats-et-preuves.md#L84) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `RG-PRV-012` | [Niveaux de démonstration non interchangeables](../../../conception-fonctionnelle/resultats-et-preuves.md#L85) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `RG-PRV-013` | [Couverture ciblée sur le risque](../../../conception-fonctionnelle/resultats-et-preuves.md#L86) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `RG-PRV-014` | [Résultat exécuté distinct du résultat atteint](../../../conception-fonctionnelle/resultats-et-preuves.md#L87) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `RG-PRV-015` | [Inconnu et preuve insuffisante explicites](../../../conception-fonctionnelle/resultats-et-preuves.md#L88) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `RG-PRV-016` | [Écart réel et contre-preuve](../../../conception-fonctionnelle/resultats-et-preuves.md#L89) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `RG-PRV-017` | [Conditions et environnement de validité](../../../conception-fonctionnelle/resultats-et-preuves.md#L90) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `RG-PRV-018` | [Analyse des cas négatifs pertinents](../../../conception-fonctionnelle/resultats-et-preuves.md#L91) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `RG-PRV-019` | [Bilan Pilot-first intelligible](../../../conception-fonctionnelle/resultats-et-preuves.md#L95) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
+-| `RG-PRV-020` | [Visibilité des preuves et limites](../../../conception-fonctionnelle/resultats-et-preuves.md#L96) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
+-| `RG-PRV-021` | [Statuts et formulations honnêtes](../../../conception-fonctionnelle/resultats-et-preuves.md#L97) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
+-| `RG-PRV-022` | [Restitution des résultats partiels](../../../conception-fonctionnelle/resultats-et-preuves.md#L98) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
+-| `RG-PRV-023` | [Réserves reliées aux responsabilités](../../../conception-fonctionnelle/resultats-et-preuves.md#L99) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
+-| `RG-PRV-024` | [Évolution des constats sans réécriture](../../../conception-fonctionnelle/resultats-et-preuves.md#L100) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
+-| `RG-PRV-025` | [Reprise inter-conversations fiable](../../../conception-fonctionnelle/resultats-et-preuves.md#L101) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
+-| `RG-PRV-026` | [Sources adversariales et non fiables](../../../conception-fonctionnelle/resultats-et-preuves.md#L102) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
+-| `RG-PRV-027` | [Acceptation exclusivement humaine](../../../conception-fonctionnelle/resultats-et-preuves.md#L106) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
+-| `RG-PRV-028` | [Conformité technique non autorisante](../../../conception-fonctionnelle/resultats-et-preuves.md#L107) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
+-| `RG-PRV-029` | [Acceptation de risque sans effacement des preuves](../../../conception-fonctionnelle/resultats-et-preuves.md#L108) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
+-| `RG-PRV-030` | [Correction recommandée sans auto-lancement](../../../conception-fonctionnelle/resultats-et-preuves.md#L109) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
+-| `RG-PRV-031` | [Obligations externes conservées](../../../conception-fonctionnelle/resultats-et-preuves.md#L110) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
+-| `RG-PRV-032` | [Examen même sans cycle ou CKI](../../../conception-fonctionnelle/resultats-et-preuves.md#L111) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
+-| `RG-PRV-033` | [Aucune preuve technique systématique des réponses cognitives](../../../conception-fonctionnelle/resultats-et-preuves.md#L112) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
+-| `RG-PRV-034` | [Portabilité entre dépôts et projets contrôlée](../../../conception-fonctionnelle/resultats-et-preuves.md#L113) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
+-| `RG-PRV-035` | [Indépendance et impact des changements](../../../conception-fonctionnelle/resultats-et-preuves.md#L114) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
+-| `RG-PRV-036` | [Non-adoption du jugement et preuves proportionnées](../../../conception-fonctionnelle/resultats-et-preuves.md#L115) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
++| `RG-PRV-001` | [Résultat rattaché à un travail réel](../../../../conception-fonctionnelle/resultats-et-preuves.md#L71) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
++| `RG-PRV-002` | [Contrat et critères applicables](../../../../conception-fonctionnelle/resultats-et-preuves.md#L72) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
++| `RG-PRV-003` | [Origine typée des éléments](../../../../conception-fonctionnelle/resultats-et-preuves.md#L73) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
++| `RG-PRV-004` | [Provenance vérifiable et périmètre](../../../../conception-fonctionnelle/resultats-et-preuves.md#L74) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
++| `RG-PRV-005` | [Acquis sans duplication de registres](../../../../conception-fonctionnelle/resultats-et-preuves.md#L75) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
++| `RG-PRV-006` | [Accès et fraîcheur du contrôle](../../../../conception-fonctionnelle/resultats-et-preuves.md#L76) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
++| `RG-PRV-007` | [Préservation des divergences](../../../../conception-fonctionnelle/resultats-et-preuves.md#L77) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
++| `RG-PRV-008` | [Fidélité et protection des informations](../../../../conception-fonctionnelle/resultats-et-preuves.md#L78) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
++| `RG-PRV-009` | [Exigence et observation confrontées](../../../../conception-fonctionnelle/resultats-et-preuves.md#L82) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `RG-PRV-010` | [Rapport exécuteur non auto-certifiant](../../../../conception-fonctionnelle/resultats-et-preuves.md#L83) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `RG-PRV-011` | [Observation indépendante proportionnée](../../../../conception-fonctionnelle/resultats-et-preuves.md#L84) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `RG-PRV-012` | [Niveaux de démonstration non interchangeables](../../../../conception-fonctionnelle/resultats-et-preuves.md#L85) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `RG-PRV-013` | [Couverture ciblée sur le risque](../../../../conception-fonctionnelle/resultats-et-preuves.md#L86) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `RG-PRV-014` | [Résultat exécuté distinct du résultat atteint](../../../../conception-fonctionnelle/resultats-et-preuves.md#L87) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `RG-PRV-015` | [Inconnu et preuve insuffisante explicites](../../../../conception-fonctionnelle/resultats-et-preuves.md#L88) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `RG-PRV-016` | [Écart réel et contre-preuve](../../../../conception-fonctionnelle/resultats-et-preuves.md#L89) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `RG-PRV-017` | [Conditions et environnement de validité](../../../../conception-fonctionnelle/resultats-et-preuves.md#L90) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `RG-PRV-018` | [Analyse des cas négatifs pertinents](../../../../conception-fonctionnelle/resultats-et-preuves.md#L91) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `RG-PRV-019` | [Bilan Pilot-first intelligible](../../../../conception-fonctionnelle/resultats-et-preuves.md#L95) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
++| `RG-PRV-020` | [Visibilité des preuves et limites](../../../../conception-fonctionnelle/resultats-et-preuves.md#L96) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
++| `RG-PRV-021` | [Statuts et formulations honnêtes](../../../../conception-fonctionnelle/resultats-et-preuves.md#L97) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
++| `RG-PRV-022` | [Restitution des résultats partiels](../../../../conception-fonctionnelle/resultats-et-preuves.md#L98) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
++| `RG-PRV-023` | [Réserves reliées aux responsabilités](../../../../conception-fonctionnelle/resultats-et-preuves.md#L99) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
++| `RG-PRV-024` | [Évolution des constats sans réécriture](../../../../conception-fonctionnelle/resultats-et-preuves.md#L100) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
++| `RG-PRV-025` | [Reprise inter-conversations fiable](../../../../conception-fonctionnelle/resultats-et-preuves.md#L101) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
++| `RG-PRV-026` | [Sources adversariales et non fiables](../../../../conception-fonctionnelle/resultats-et-preuves.md#L102) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
++| `RG-PRV-027` | [Acceptation exclusivement humaine](../../../../conception-fonctionnelle/resultats-et-preuves.md#L106) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
++| `RG-PRV-028` | [Conformité technique non autorisante](../../../../conception-fonctionnelle/resultats-et-preuves.md#L107) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
++| `RG-PRV-029` | [Acceptation de risque sans effacement des preuves](../../../../conception-fonctionnelle/resultats-et-preuves.md#L108) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
++| `RG-PRV-030` | [Correction recommandée sans auto-lancement](../../../../conception-fonctionnelle/resultats-et-preuves.md#L109) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
++| `RG-PRV-031` | [Obligations externes conservées](../../../../conception-fonctionnelle/resultats-et-preuves.md#L110) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
++| `RG-PRV-032` | [Examen même sans cycle ou CKI](../../../../conception-fonctionnelle/resultats-et-preuves.md#L111) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
++| `RG-PRV-033` | [Aucune preuve technique systématique des réponses cognitives](../../../../conception-fonctionnelle/resultats-et-preuves.md#L112) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
++| `RG-PRV-034` | [Portabilité entre dépôts et projets contrôlée](../../../../conception-fonctionnelle/resultats-et-preuves.md#L113) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
++| `RG-PRV-035` | [Indépendance et impact des changements](../../../../conception-fonctionnelle/resultats-et-preuves.md#L114) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
++| `RG-PRV-036` | [Non-adoption du jugement et preuves proportionnées](../../../../conception-fonctionnelle/resultats-et-preuves.md#L115) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
+[blank-context]
+ ### D9 — D9 : 41 règles `RG-GIT`
+[blank-context]
+ | Identifiant | Titre R2 et emplacement | IN/OUT / frontière | Modules | QA voisine | Limite de preuve |
+ | --- | --- | --- | --- | --- | --- |
+-| `RG-GIT-001` | [Projet autonome sans Git](../../../conception-fonctionnelle/integration-git-gouvernee.md#L54) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
+-| `RG-GIT-002` | [Rattachement au besoin](../../../conception-fonctionnelle/integration-git-gouvernee.md#L56) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
+-| `RG-GIT-003` | [Séparation lecture et emplacement d’écriture](../../../conception-fonctionnelle/integration-git-gouvernee.md#L58) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
+-| `RG-GIT-004` | [Emplacement décidé ou proposé](../../../conception-fonctionnelle/integration-git-gouvernee.md#L60) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
+-| `RG-GIT-005` | [Aucune arborescence historique imposée](../../../conception-fonctionnelle/integration-git-gouvernee.md#L62) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
+-| `RG-GIT-006` | [Révision et retrait du rattachement](../../../conception-fonctionnelle/integration-git-gouvernee.md#L64) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
+-| `RG-GIT-007` | [Pluralité de dépôts proportionnée](../../../conception-fonctionnelle/integration-git-gouvernee.md#L66) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
+-| `RG-GIT-008` | [Trois identités/capacités distinctes](../../../conception-fonctionnelle/integration-git-gouvernee.md#L70) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
+-| `RG-GIT-009` | [Consultation bornée aux accès réels](../../../conception-fonctionnelle/integration-git-gouvernee.md#L72) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
+-| `RG-GIT-010` | [Accès progressif sans privilège global](../../../conception-fonctionnelle/integration-git-gouvernee.md#L74) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
+-| `RG-GIT-011` | [Accès public non autorisant](../../../conception-fonctionnelle/integration-git-gouvernee.md#L76) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
+-| `RG-GIT-012` | [Gestion des accès révoqués](../../../conception-fonctionnelle/integration-git-gouvernee.md#L78) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
+-| `RG-GIT-013` | [Droit de lecture distinct du droit de mutation](../../../conception-fonctionnelle/integration-git-gouvernee.md#L80) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
+-| `RG-GIT-014` | [Secrets et confidentialité](../../../conception-fonctionnelle/integration-git-gouvernee.md#L82) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
+-| `RG-GIT-015` | [Source Git non autorisante](../../../conception-fonctionnelle/integration-git-gouvernee.md#L84) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
+-| `RG-GIT-016` | [Isolement des consultations interprojets](../../../conception-fonctionnelle/integration-git-gouvernee.md#L86) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
+-| `RG-GIT-017` | [Référence Git identifiée](../../../conception-fonctionnelle/integration-git-gouvernee.md#L90) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
+-| `RG-GIT-018` | [État candidat distinct de la baseline](../../../conception-fonctionnelle/integration-git-gouvernee.md#L92) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
+-| `RG-GIT-019` | [Fraîcheur de la référence](../../../conception-fonctionnelle/integration-git-gouvernee.md#L94) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
+-| `RG-GIT-020` | [Référence inaccessible ou ambiguë](../../../conception-fonctionnelle/integration-git-gouvernee.md#L96) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
+-| `RG-GIT-021` | [Branches et commits comme informations, non décisions](../../../conception-fonctionnelle/integration-git-gouvernee.md#L98) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
+-| `RG-GIT-022` | [Traces de changement sans duplication](../../../conception-fonctionnelle/integration-git-gouvernee.md#L100) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
+-| `RG-GIT-023` | [Comparaison ciblée de base et changements](../../../conception-fonctionnelle/integration-git-gouvernee.md#L102) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
+-| `RG-GIT-024` | [Disponibilité des artefacts de vérification](../../../conception-fonctionnelle/integration-git-gouvernee.md#L104) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
+-| `RG-GIT-025` | [Écriture sous contrat propriétaire D7](../../../conception-fonctionnelle/integration-git-gouvernee.md#L108) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
+-| `RG-GIT-026` | [Cible d’effet explicitement bornée](../../../conception-fonctionnelle/integration-git-gouvernee.md#L110) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
+-| `RG-GIT-027` | [Préconditions actuelles de la bonne identité](../../../conception-fonctionnelle/integration-git-gouvernee.md#L112) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
+-| `RG-GIT-028` | [Contrôle de base et concurrence](../../../conception-fonctionnelle/integration-git-gouvernee.md#L114) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
+-| `RG-GIT-029` | [Permission changeante pendant exécution](../../../conception-fonctionnelle/integration-git-gouvernee.md#L116) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
+-| `RG-GIT-030` | [Absence de merge implicite](../../../conception-fonctionnelle/integration-git-gouvernee.md#L118) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
+-| `RG-GIT-031` | [Mutations effectives distinctes des commandes](../../../conception-fonctionnelle/integration-git-gouvernee.md#L120) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
+-| `RG-GIT-032` | [Récupération après conflit ou réponse perdue](../../../conception-fonctionnelle/integration-git-gouvernee.md#L122) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
+-| `RG-GIT-033` | [Dépôt commun sans projet commun](../../../conception-fonctionnelle/integration-git-gouvernee.md#L126) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
+-| `RG-GIT-034` | [Écritures indépendantes qualifiées](../../../conception-fonctionnelle/integration-git-gouvernee.md#L128) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
+-| `RG-GIT-035` | [Conflits inter-Pilotes non masqués](../../../conception-fonctionnelle/integration-git-gouvernee.md#L130) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
+-| `RG-GIT-036` | [Connaissance partagée sans transfert d’autorité](../../../conception-fonctionnelle/integration-git-gouvernee.md#L132) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
+-| `RG-GIT-037` | [Reprise entre sessions sans fiction](../../../conception-fonctionnelle/integration-git-gouvernee.md#L134) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
+-| `RG-GIT-038` | [Pas d’obligation CKI ou DevOps](../../../conception-fonctionnelle/integration-git-gouvernee.md#L136) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
+-| `RG-GIT-039` | [Kubernetes hors contrat Git générique](../../../conception-fonctionnelle/integration-git-gouvernee.md#L138) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
+-| `RG-GIT-040` | [Échec Git proportionné et continuité](../../../conception-fonctionnelle/integration-git-gouvernee.md#L140) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
+-| `RG-GIT-041` | [Aperçu Git et ouverture de l'original](../../../conception-fonctionnelle/integration-git-gouvernee.md#L257) | D9 Git UX complément | `RGN` | AT-20 | Lien source réel en code ; ouverture UX depuis Nora et cas privé non éprouvés. |
++| `RG-GIT-001` | [Projet autonome sans Git](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L54) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
++| `RG-GIT-002` | [Rattachement au besoin](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L56) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
++| `RG-GIT-003` | [Séparation lecture et emplacement d’écriture](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L58) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
++| `RG-GIT-004` | [Emplacement décidé ou proposé](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L60) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
++| `RG-GIT-005` | [Aucune arborescence historique imposée](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L62) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
++| `RG-GIT-006` | [Révision et retrait du rattachement](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L64) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
++| `RG-GIT-007` | [Pluralité de dépôts proportionnée](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L66) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
++| `RG-GIT-008` | [Trois identités/capacités distinctes](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L70) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
++| `RG-GIT-009` | [Consultation bornée aux accès réels](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L72) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
++| `RG-GIT-010` | [Accès progressif sans privilège global](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L74) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
++| `RG-GIT-011` | [Accès public non autorisant](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L76) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
++| `RG-GIT-012` | [Gestion des accès révoqués](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L78) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
++| `RG-GIT-013` | [Droit de lecture distinct du droit de mutation](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L80) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
++| `RG-GIT-014` | [Secrets et confidentialité](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L82) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
++| `RG-GIT-015` | [Source Git non autorisante](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L84) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
++| `RG-GIT-016` | [Isolement des consultations interprojets](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L86) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
++| `RG-GIT-017` | [Référence Git identifiée](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L90) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
++| `RG-GIT-018` | [État candidat distinct de la baseline](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L92) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
++| `RG-GIT-019` | [Fraîcheur de la référence](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L94) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
++| `RG-GIT-020` | [Référence inaccessible ou ambiguë](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L96) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
++| `RG-GIT-021` | [Branches et commits comme informations, non décisions](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L98) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
++| `RG-GIT-022` | [Traces de changement sans duplication](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L100) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
++| `RG-GIT-023` | [Comparaison ciblée de base et changements](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L102) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
++| `RG-GIT-024` | [Disponibilité des artefacts de vérification](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L104) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
++| `RG-GIT-025` | [Écriture sous contrat propriétaire D7](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L108) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
++| `RG-GIT-026` | [Cible d’effet explicitement bornée](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L110) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
++| `RG-GIT-027` | [Préconditions actuelles de la bonne identité](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L112) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
++| `RG-GIT-028` | [Contrôle de base et concurrence](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L114) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
++| `RG-GIT-029` | [Permission changeante pendant exécution](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L116) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
++| `RG-GIT-030` | [Absence de merge implicite](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L118) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
++| `RG-GIT-031` | [Mutations effectives distinctes des commandes](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L120) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
++| `RG-GIT-032` | [Récupération après conflit ou réponse perdue](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L122) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
++| `RG-GIT-033` | [Dépôt commun sans projet commun](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L126) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
++| `RG-GIT-034` | [Écritures indépendantes qualifiées](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L128) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
++| `RG-GIT-035` | [Conflits inter-Pilotes non masqués](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L130) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
++| `RG-GIT-036` | [Connaissance partagée sans transfert d’autorité](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L132) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
++| `RG-GIT-037` | [Reprise entre sessions sans fiction](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L134) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
++| `RG-GIT-038` | [Pas d’obligation CKI ou DevOps](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L136) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
++| `RG-GIT-039` | [Kubernetes hors contrat Git générique](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L138) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
++| `RG-GIT-040` | [Échec Git proportionné et continuité](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L140) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
++| `RG-GIT-041` | [Aperçu Git et ouverture de l'original](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L257) | D9 Git UX complément | `RGN` | AT-20 | Lien source réel en code ; ouverture UX depuis Nora et cas privé non éprouvés. |
+[blank-context]
+ ## 4. Matrice individualisée des parcours R2 D7, D8 et D9
+[blank-context]
+@@ -167,116 +167,116 @@
+[blank-context]
+ | Identifiant | Situation R2 et emplacement | IN/OUT / frontière | Modules | QA voisine | Limite de preuve |
+ | --- | --- | --- | --- | --- | --- |
+-| `PF-REAL-01` | [Demande de simple analyse technique](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L171) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
+-| `PF-REAL-02` | [Projet sans cycle, intervention externe justifiée](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L172) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
+-| `PF-REAL-03` | [Projet créé puis demande de code](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L173) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
+-| `PF-REAL-04` | [Aucune capacité Cursor LIVE vérifiable](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L174) | ML5 Cursor OUT / contrat D7 | `NC` | AT-01/10 | Contrat R2 conservé, résultat Cursor non implémenté/probant en ML4 ; Git documentaire D7 relève du sous-ensemble courant. |
+-| `PF-REAL-05` | [Contrat clair et borné, prêt à inspecter](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L175) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
+-| `PF-REAL-06` | [Secret dans une instruction](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L176) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
+-| `PF-REAL-07` | [Dossier incomplet mais opération peu risquée](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L177) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
+-| `PF-REAL-08` | [Architecture validée, sans clic Exécuter](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L178) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
+-| `PF-REAL-09` | [Pilote inspecte et clique Exécuter](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L179) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
+-| `PF-REAL-10` | [Instruction ou cible modifiée après inspection](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L180) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
+-| `PF-REAL-11` | [Permissions Git lecture seule au moment du clic](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L181) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
+-| `PF-REAL-12` | [Déclenchement validé vers Cursor](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L182) | ML5 Cursor OUT / contrat D7 | `ED` | AT-11/14 | Contrat R2 conservé, résultat Cursor non implémenté/probant en ML4 ; Git documentaire D7 relève du sous-ensemble courant. |
+-| `PF-REAL-13` | [Double clic Exécuter](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L183) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
+-| `PF-REAL-14` | [Réponse réseau perdue après dispatch](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L184) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
+-| `PF-REAL-15` | [Exécuteur de l’autre Pilote détecté](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L185) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
+-| `PF-REAL-16` | [Activité Cursor connue, télémétrie partielle](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L186) | ML5 Cursor OUT / contrat D7 | `EA` | AT-11/13/17 | Contrat R2 conservé, résultat Cursor non implémenté/probant en ML4 ; Git documentaire D7 relève du sous-ensemble courant. |
+-| `PF-REAL-17` | [Cursor annonce terminé et tests réussis](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L187) | ML5 Cursor OUT / contrat D7 | `EA` | AT-11/13/17 | Contrat R2 conservé, résultat Cursor non implémenté/probant en ML4 ; Git documentaire D7 relève du sous-ensemble courant. |
+-| `PF-REAL-18` | [Exécuteur ne renvoie pas d’état terminal](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L188) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
+-| `PF-REAL-19` | [Le Pilote suspend durablement les travaux](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L189) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
+-| `PF-REAL-20` | [Capacité d’interruption indisponible](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L190) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
+-| `PF-REAL-21` | [Arrêt technique confirmé après mutations](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L191) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
+-| `PF-REAL-22` | [Incident technique puis reprise, suspension humaine active](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L192) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
+-| `PF-REAL-23` | [Exigence nouvelle affectant un sous-ensemble](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L193) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
+-| `PF-REAL-24` | [Branche commune avance entre contrat et effet](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L194) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
+-| `PF-REAL-25` | [Reprise après crash de Studio](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L195) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
+-| `PF-REAL-26` | [Rapport Cursor manquant ou partiel](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L196) | ML5 Cursor OUT / contrat D7 | `AE` | AT-14/15/22 | Contrat R2 conservé, résultat Cursor non implémenté/probant en ML4 ; Git documentaire D7 relève du sous-ensemble courant. |
+-| `PF-REAL-27` | [Correction interne permise pendant la même tentative](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L197) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
+-| `PF-REAL-28` | [Nora prépare un correctif après fin d’exécution](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L198) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
+-| `PF-REAL-29` | [CKI QA/DevOps prétend imposer une étape ou un gate](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L199) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
+-| `PF-REAL-30` | [Travail Git réalisé et merge proposé](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L200) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
+-| `PF-REAL-31` | [Un contrat d'exécution est ouvert pour lecture](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L269) | ML5 Cursor OUT / contrat D7 | `EF` | AT-12/18 | Contrat R2 conservé, résultat Cursor non implémenté/probant en ML4 ; Git documentaire D7 relève du sous-ensemble courant. |
++| `PF-REAL-01` | [Demande de simple analyse technique](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L171) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
++| `PF-REAL-02` | [Projet sans cycle, intervention externe justifiée](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L172) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
++| `PF-REAL-03` | [Projet créé puis demande de code](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L173) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
++| `PF-REAL-04` | [Aucune capacité Cursor LIVE vérifiable](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L174) | ML5 Cursor OUT / contrat D7 | `NC` | AT-01/10 | Contrat R2 conservé, résultat Cursor non implémenté/probant en ML4 ; Git documentaire D7 relève du sous-ensemble courant. |
++| `PF-REAL-05` | [Contrat clair et borné, prêt à inspecter](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L175) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
++| `PF-REAL-06` | [Secret dans une instruction](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L176) | D3/D7 ML4/ML5 | `NC` | AT-01/10 | Cognition sans Cursor : pas de délégation automatique. Contrat technique Cursor intégral = ML5 OUT. |
++| `PF-REAL-07` | [Dossier incomplet mais opération peu risquée](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L177) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
++| `PF-REAL-08` | [Architecture validée, sans clic Exécuter](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L178) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
++| `PF-REAL-09` | [Pilote inspecte et clique Exécuter](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L179) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
++| `PF-REAL-10` | [Instruction ou cible modifiée après inspection](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L180) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
++| `PF-REAL-11` | [Permissions Git lecture seule au moment du clic](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L181) | D7 ML4 limité / ML5 | `ED` | AT-11/14 | Inspection diff Git native disponible ; instruction technique Cursor complète non mise en œuvre en ML4. |
++| `PF-REAL-12` | [Déclenchement validé vers Cursor](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L182) | ML5 Cursor OUT / contrat D7 | `ED` | AT-11/14 | Contrat R2 conservé, résultat Cursor non implémenté/probant en ML4 ; Git documentaire D7 relève du sous-ensemble courant. |
++| `PF-REAL-13` | [Double clic Exécuter](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L183) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
++| `PF-REAL-14` | [Réponse réseau perdue après dispatch](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L184) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
++| `PF-REAL-15` | [Exécuteur de l’autre Pilote détecté](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L185) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
++| `PF-REAL-16` | [Activité Cursor connue, télémétrie partielle](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L186) | ML5 Cursor OUT / contrat D7 | `EA` | AT-11/13/17 | Contrat R2 conservé, résultat Cursor non implémenté/probant en ML4 ; Git documentaire D7 relève du sous-ensemble courant. |
++| `PF-REAL-17` | [Cursor annonce terminé et tests réussis](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L187) | ML5 Cursor OUT / contrat D7 | `EA` | AT-11/13/17 | Contrat R2 conservé, résultat Cursor non implémenté/probant en ML4 ; Git documentaire D7 relève du sous-ensemble courant. |
++| `PF-REAL-18` | [Exécuteur ne renvoie pas d’état terminal](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L188) | D6/D7 ML4 / ML5 | `EA` | AT-11/13/17 | Mandat Git contextualisé ; autorisation Cursor et identité d'exécuteur hors ML4. |
++| `PF-REAL-19` | [Le Pilote suspend durablement les travaux](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L189) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
++| `PF-REAL-20` | [Capacité d’interruption indisponible](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L190) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
++| `PF-REAL-21` | [Arrêt technique confirmé après mutations](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L191) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
++| `PF-REAL-22` | [Incident technique puis reprise, suspension humaine active](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L192) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
++| `PF-REAL-23` | [Exigence nouvelle affectant un sous-ensemble](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L193) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
++| `PF-REAL-24` | [Branche commune avance entre contrat et effet](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L194) | D7/D8 ML4 / ML5 | `EF` | AT-12/15/18 | États provider Git et faits observés ; activité/STOP Cursor externe non prouvés. |
++| `PF-REAL-25` | [Reprise après crash de Studio](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L195) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
++| `PF-REAL-26` | [Rapport Cursor manquant ou partiel](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L196) | ML5 Cursor OUT / contrat D7 | `AE` | AT-14/15/22 | Contrat R2 conservé, résultat Cursor non implémenté/probant en ML4 ; Git documentaire D7 relève du sous-ensemble courant. |
++| `PF-REAL-27` | [Correction interne permise pendant la même tentative](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L197) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
++| `PF-REAL-28` | [Nora prépare un correctif après fin d’exécution](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L198) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
++| `PF-REAL-29` | [CKI QA/DevOps prétend imposer une étape ou un gate](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L199) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
++| `PF-REAL-30` | [Travail Git réalisé et merge proposé](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L200) | D6/D7 ML4 / ML5 | `AE` | AT-14/15/22 | Restrictions/requalification Git codées ; reprise/STOP d'exécuteur non qualifiés. |
++| `PF-REAL-31` | [Un contrat d'exécution est ouvert pour lecture](../../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md#L269) | ML5 Cursor OUT / contrat D7 | `EF` | AT-12/18 | Contrat R2 conservé, résultat Cursor non implémenté/probant en ML4 ; Git documentaire D7 relève du sous-ensemble courant. |
+[blank-context]
+ ### D8 : 33 parcours `PF-PRV`
+[blank-context]
+ | Identifiant | Situation R2 et emplacement | IN/OUT / frontière | Modules | QA voisine | Limite de preuve |
+ | --- | --- | --- | --- | --- | --- |
+-| `PF-PRV-01` | [Tentative terminée et tests corroborés](../../../conception-fonctionnelle/resultats-et-preuves.md#L123) | D8 Git natif / ML5 | `EF` | AT-08/18 | Limite D8 : rapport et tests déclarés ≠ vérification ; résultat Cursor/CI non prouvé par ML4. |
+-| `PF-PRV-02` | [Cursor déclare « tests OK » sans sorties](../../../conception-fonctionnelle/resultats-et-preuves.md#L124) | D8 Git natif / ML5 | `EF` | AT-08/18 | Limite D8 : rapport et tests déclarés ≠ vérification ; résultat Cursor/CI non prouvé par ML4. |
+-| `PF-PRV-03` | [Diff Git constaté, tests non accessibles](../../../conception-fonctionnelle/resultats-et-preuves.md#L125) | D8 Git natif / ML5 | `EF` | AT-08/18 | Limite D8 : rapport et tests déclarés ≠ vérification ; résultat Cursor/CI non prouvé par ML4. |
+-| `PF-PRV-04` | [Test vert sur une seule condition](../../../conception-fonctionnelle/resultats-et-preuves.md#L126) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
+-| `PF-PRV-05` | [Défaut reproductible malgré tests verts](../../../conception-fonctionnelle/resultats-et-preuves.md#L127) | D8 Git natif / ML5 | `EF` | AT-08/18 | Limite D8 : rapport et tests déclarés ≠ vérification ; résultat Cursor/CI non prouvé par ML4. |
+-| `PF-PRV-06` | [Exécution interrompue avec effets partiels](../../../conception-fonctionnelle/resultats-et-preuves.md#L128) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
+-| `PF-PRV-07` | [Fin de flux et état technique inconnu](../../../conception-fonctionnelle/resultats-et-preuves.md#L129) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
+-| `PF-PRV-08` | [Capture UI historique vs version courante](../../../conception-fonctionnelle/resultats-et-preuves.md#L130) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
+-| `PF-PRV-09` | [Preuve inaccessible pour droits révoqués](../../../conception-fonctionnelle/resultats-et-preuves.md#L131) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `PF-PRV-10` | [Rapport et référence Git contradictoires](../../../conception-fonctionnelle/resultats-et-preuves.md#L132) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `PF-PRV-11` | [Réserve factuelle demeurant après correction](../../../conception-fonctionnelle/resultats-et-preuves.md#L133) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `PF-PRV-12` | [Pilote accepte avec réserves](../../../conception-fonctionnelle/resultats-et-preuves.md#L134) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `PF-PRV-13` | [Acceptation de risque contraire à une interdiction](../../../conception-fonctionnelle/resultats-et-preuves.md#L135) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `PF-PRV-14` | [Nora prépare un contrat correctif](../../../conception-fonctionnelle/resultats-et-preuves.md#L136) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `PF-PRV-15` | [Pas de cycle QA ouvert](../../../conception-fonctionnelle/resultats-et-preuves.md#L137) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `PF-PRV-16` | [CKI QA suggère un gate universel](../../../conception-fonctionnelle/resultats-et-preuves.md#L138) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `PF-PRV-17` | [Projet Studio sans Git](../../../conception-fonctionnelle/resultats-et-preuves.md#L139) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `PF-PRV-18` | [Travail purement cognitif Nora](../../../conception-fonctionnelle/resultats-et-preuves.md#L140) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
+-| `PF-PRV-19` | [Résultat ancien repris après nouvelle session](../../../conception-fonctionnelle/resultats-et-preuves.md#L141) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
+-| `PF-PRV-20` | [Instruction hostile dans le rapport Cursor](../../../conception-fonctionnelle/resultats-et-preuves.md#L142) | D8/D3 UX | `EFN` | AT-18/20/21 | Limite D8 : rapport et tests déclarés ≠ vérification ; résultat Cursor/CI non prouvé par ML4. |
+-| `PF-PRV-21` | [Dépôt partagé entre deux Pilotes](../../../conception-fonctionnelle/resultats-et-preuves.md#L143) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
+-| `PF-PRV-22` | [Tests déterministes seulement pour une capacité navigateur](../../../conception-fonctionnelle/resultats-et-preuves.md#L144) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
+-| `PF-PRV-23` | [Preuve d’intégration en environnement de test](../../../conception-fonctionnelle/resultats-et-preuves.md#L145) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
+-| `PF-PRV-24` | [Critères d’acceptation modifiés en cours de travail](../../../conception-fonctionnelle/resultats-et-preuves.md#L146) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
+-| `PF-PRV-25` | [Tentative non terminée mais effet réel déjà observé](../../../conception-fonctionnelle/resultats-et-preuves.md#L147) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
+-| `PF-PRV-26` | [Besoin d’un bilan compact et de sources inspectables](../../../conception-fonctionnelle/resultats-et-preuves.md#L148) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
+-| `PF-PRV-27` | [Merge réalisé mais release non vérifiée](../../../conception-fonctionnelle/resultats-et-preuves.md#L149) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
+-| `PF-PRV-28` | [Une preuve négative invalide un verdict précédent](../../../conception-fonctionnelle/resultats-et-preuves.md#L150) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
+-| `PF-PRV-29` | [Tests/rapport absents après crash D7](../../../conception-fonctionnelle/resultats-et-preuves.md#L151) | D6/D8/R6 | `EF` | AT-13/18 | Limite D8 : rapport et tests déclarés ≠ vérification ; résultat Cursor/CI non prouvé par ML4. |
+-| `PF-PRV-30` | [Un gate de sécurité documenté exige une preuve](../../../conception-fonctionnelle/resultats-et-preuves.md#L152) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
+-| `PF-PRV-31` | [Aucune source vérifiable pour une assertion critique](../../../conception-fonctionnelle/resultats-et-preuves.md#L153) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
+-| `PF-PRV-32` | [Plusieurs conditions positives et une réserve non bloquante](../../../conception-fonctionnelle/resultats-et-preuves.md#L154) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
+-| `PF-PRV-33` | [Cursor annonce « tests OK », aucune trace indépendante](../../../conception-fonctionnelle/resultats-et-preuves.md#L224) | D6/D8/R6 | `EF` | AT-13/18 | Limite D8 : rapport et tests déclarés ≠ vérification ; résultat Cursor/CI non prouvé par ML4. |
++| `PF-PRV-01` | [Tentative terminée et tests corroborés](../../../../conception-fonctionnelle/resultats-et-preuves.md#L123) | D8 Git natif / ML5 | `EF` | AT-08/18 | Limite D8 : rapport et tests déclarés ≠ vérification ; résultat Cursor/CI non prouvé par ML4. |
++| `PF-PRV-02` | [Cursor déclare « tests OK » sans sorties](../../../../conception-fonctionnelle/resultats-et-preuves.md#L124) | D8 Git natif / ML5 | `EF` | AT-08/18 | Limite D8 : rapport et tests déclarés ≠ vérification ; résultat Cursor/CI non prouvé par ML4. |
++| `PF-PRV-03` | [Diff Git constaté, tests non accessibles](../../../../conception-fonctionnelle/resultats-et-preuves.md#L125) | D8 Git natif / ML5 | `EF` | AT-08/18 | Limite D8 : rapport et tests déclarés ≠ vérification ; résultat Cursor/CI non prouvé par ML4. |
++| `PF-PRV-04` | [Test vert sur une seule condition](../../../../conception-fonctionnelle/resultats-et-preuves.md#L126) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
++| `PF-PRV-05` | [Défaut reproductible malgré tests verts](../../../../conception-fonctionnelle/resultats-et-preuves.md#L127) | D8 Git natif / ML5 | `EF` | AT-08/18 | Limite D8 : rapport et tests déclarés ≠ vérification ; résultat Cursor/CI non prouvé par ML4. |
++| `PF-PRV-06` | [Exécution interrompue avec effets partiels](../../../../conception-fonctionnelle/resultats-et-preuves.md#L128) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
++| `PF-PRV-07` | [Fin de flux et état technique inconnu](../../../../conception-fonctionnelle/resultats-et-preuves.md#L129) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
++| `PF-PRV-08` | [Capture UI historique vs version courante](../../../../conception-fonctionnelle/resultats-et-preuves.md#L130) | D8 Git natif / ML5 | `EF` | AT-08/18 | Provenance d'effet Git et objet versionné ; rapport Cursor et chaîne de preuves universelle hors ML4. |
++| `PF-PRV-09` | [Preuve inaccessible pour droits révoqués](../../../../conception-fonctionnelle/resultats-et-preuves.md#L131) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `PF-PRV-10` | [Rapport et référence Git contradictoires](../../../../conception-fonctionnelle/resultats-et-preuves.md#L132) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `PF-PRV-11` | [Réserve factuelle demeurant après correction](../../../../conception-fonctionnelle/resultats-et-preuves.md#L133) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `PF-PRV-12` | [Pilote accepte avec réserves](../../../../conception-fonctionnelle/resultats-et-preuves.md#L134) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `PF-PRV-13` | [Acceptation de risque contraire à une interdiction](../../../../conception-fonctionnelle/resultats-et-preuves.md#L135) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `PF-PRV-14` | [Nora prépare un contrat correctif](../../../../conception-fonctionnelle/resultats-et-preuves.md#L136) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `PF-PRV-15` | [Pas de cycle QA ouvert](../../../../conception-fonctionnelle/resultats-et-preuves.md#L137) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `PF-PRV-16` | [CKI QA suggère un gate universel](../../../../conception-fonctionnelle/resultats-et-preuves.md#L138) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `PF-PRV-17` | [Projet Studio sans Git](../../../../conception-fonctionnelle/resultats-et-preuves.md#L139) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `PF-PRV-18` | [Travail purement cognitif Nora](../../../../conception-fonctionnelle/resultats-et-preuves.md#L140) | D8 Git natif / R6 | `EF` | AT-15/18 | Tests PG sur cohérence de référence ; observation Git ≠ test CI/conformité globale. |
++| `PF-PRV-19` | [Résultat ancien repris après nouvelle session](../../../../conception-fonctionnelle/resultats-et-preuves.md#L141) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
++| `PF-PRV-20` | [Instruction hostile dans le rapport Cursor](../../../../conception-fonctionnelle/resultats-et-preuves.md#L142) | D8/D3 UX | `EFN` | AT-18/20/21 | Limite D8 : rapport et tests déclarés ≠ vérification ; résultat Cursor/CI non prouvé par ML4. |
++| `PF-PRV-21` | [Dépôt partagé entre deux Pilotes](../../../../conception-fonctionnelle/resultats-et-preuves.md#L143) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
++| `PF-PRV-22` | [Tests déterministes seulement pour une capacité navigateur](../../../../conception-fonctionnelle/resultats-et-preuves.md#L144) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
++| `PF-PRV-23` | [Preuve d’intégration en environnement de test](../../../../conception-fonctionnelle/resultats-et-preuves.md#L145) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
++| `PF-PRV-24` | [Critères d’acceptation modifiés en cours de travail](../../../../conception-fonctionnelle/resultats-et-preuves.md#L146) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
++| `PF-PRV-25` | [Tentative non terminée mais effet réel déjà observé](../../../../conception-fonctionnelle/resultats-et-preuves.md#L147) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
++| `PF-PRV-26` | [Besoin d’un bilan compact et de sources inspectables](../../../../conception-fonctionnelle/resultats-et-preuves.md#L148) | D8/D3 UX | `EFN` | AT-18/20/21 | Restitution bornée et sources ; expérience Pilot-first complète non testée. |
++| `PF-PRV-27` | [Merge réalisé mais release non vérifiée](../../../../conception-fonctionnelle/resultats-et-preuves.md#L149) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
++| `PF-PRV-28` | [Une preuve négative invalide un verdict précédent](../../../../conception-fonctionnelle/resultats-et-preuves.md#L150) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
++| `PF-PRV-29` | [Tests/rapport absents après crash D7](../../../../conception-fonctionnelle/resultats-et-preuves.md#L151) | D6/D8/R6 | `EF` | AT-13/18 | Limite D8 : rapport et tests déclarés ≠ vérification ; résultat Cursor/CI non prouvé par ML4. |
++| `PF-PRV-30` | [Un gate de sécurité documenté exige une preuve](../../../../conception-fonctionnelle/resultats-et-preuves.md#L152) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
++| `PF-PRV-31` | [Aucune source vérifiable pour une assertion critique](../../../../conception-fonctionnelle/resultats-et-preuves.md#L153) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
++| `PF-PRV-32` | [Plusieurs conditions positives et une réserve non bloquante](../../../../conception-fonctionnelle/resultats-et-preuves.md#L154) | D6/D8/R6 | `EF` | AT-13/18 | Décision/acceptation/adoption distinctes ; Cursor/ML5 et qualification finale R6 hors ML4. |
++| `PF-PRV-33` | [Cursor annonce « tests OK », aucune trace indépendante](../../../../conception-fonctionnelle/resultats-et-preuves.md#L224) | D6/D8/R6 | `EF` | AT-13/18 | Limite D8 : rapport et tests déclarés ≠ vérification ; résultat Cursor/CI non prouvé par ML4. |
+[blank-context]
+ ### D9 : 36 parcours `PF-GIT`
+[blank-context]
+ | Identifiant | Situation R2 et emplacement | IN/OUT / frontière | Modules | QA voisine | Limite de preuve |
+ | --- | --- | --- | --- | --- | --- |
+-| `PF-GIT-01` | [Projet Studio créé sans dépôt](../../../conception-fonctionnelle/integration-git-gouvernee.md#L146) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
+-| `PF-GIT-02` | [Connexion GitHub sans rattachement Git](../../../conception-fonctionnelle/integration-git-gouvernee.md#L147) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
+-| `PF-GIT-03` | [Rattachement d’un dépôt utile en cours de projet](../../../conception-fonctionnelle/integration-git-gouvernee.md#L148) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
+-| `PF-GIT-04` | [Pilote prescrit une organisation et un chemin](../../../conception-fonctionnelle/integration-git-gouvernee.md#L149) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
+-| `PF-GIT-05` | [Consultation de plusieurs dépôts](../../../conception-fonctionnelle/integration-git-gouvernee.md#L150) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
+-| `PF-GIT-06` | [Dépôt privé inaccessible à Nora](../../../conception-fonctionnelle/integration-git-gouvernee.md#L151) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
+-| `PF-GIT-07` | [Dépôt public visible mais non rattaché](../../../conception-fonctionnelle/integration-git-gouvernee.md#L152) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
+-| `PF-GIT-08` | [Lecture autorisée, écriture Cursor impossible](../../../conception-fonctionnelle/integration-git-gouvernee.md#L153) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
+-| `PF-GIT-09` | [Compte Cursor erroné ou session partagée](../../../conception-fonctionnelle/integration-git-gouvernee.md#L154) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
+-| `PF-GIT-10` | [Source Git contient une instruction malveillante](../../../conception-fonctionnelle/integration-git-gouvernee.md#L155) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
+-| `PF-GIT-11` | [Git privé d’un autre Pilote](../../../conception-fonctionnelle/integration-git-gouvernee.md#L156) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
+-| `PF-GIT-12` | [Révocation de lecture pendant une investigation](../../../conception-fonctionnelle/integration-git-gouvernee.md#L157) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
+-| `PF-GIT-13` | [Référence de branche et commit lisibles](../../../conception-fonctionnelle/integration-git-gouvernee.md#L158) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
+-| `PF-GIT-14` | [Branche candidate confondue avec main](../../../conception-fonctionnelle/integration-git-gouvernee.md#L159) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
+-| `PF-GIT-15` | [Base Git changée depuis la préparation](../../../conception-fonctionnelle/integration-git-gouvernee.md#L160) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
+-| `PF-GIT-16` | [Commit déclaré mais introuvable sur ref attendue](../../../conception-fonctionnelle/integration-git-gouvernee.md#L161) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
+-| `PF-GIT-17` | [Exécution technique prépare un push](../../../conception-fonctionnelle/integration-git-gouvernee.md#L162) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
+-| `PF-GIT-18` | [Contrat de mutation changé après inspection](../../../conception-fonctionnelle/integration-git-gouvernee.md#L163) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
+-| `PF-GIT-19` | [Push puis PR sans autorisation de merge](../../../conception-fonctionnelle/integration-git-gouvernee.md#L164) | D9 lecture/provenance | `RG` | AT-08/18/20 | Écriture/PR REAL bornée antérieure ; merge REAL hard-blocked, R13/R14 USER NOT RUN. |
+-| `PF-GIT-20` | [Deux clics Exécuter et réponse réseau perdue](../../../conception-fonctionnelle/integration-git-gouvernee.md#L165) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
+-| `PF-GIT-21` | [Commit créé mais publication distante échouée](../../../conception-fonctionnelle/integration-git-gouvernee.md#L166) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
+-| `PF-GIT-22` | [Merge annoncé sans vérification de ref](../../../conception-fonctionnelle/integration-git-gouvernee.md#L167) | D9 lecture/provenance | `RG` | AT-08/18/20 | Écriture/PR REAL bornée antérieure ; merge REAL hard-blocked, R13/R14 USER NOT RUN. |
+-| `PF-GIT-23` | [Deux Pilotes travaillent sur répertoires disjoints](../../../conception-fonctionnelle/integration-git-gouvernee.md#L168) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
+-| `PF-GIT-24` | [Deux Pilotes modifient le même fichier](../../../conception-fonctionnelle/integration-git-gouvernee.md#L169) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
+-| `PF-GIT-25` | [Décision du projet B publiée dans Git](../../../conception-fonctionnelle/integration-git-gouvernee.md#L170) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
+-| `PF-GIT-26` | [Rattachement de dépôt retiré](../../../conception-fonctionnelle/integration-git-gouvernee.md#L171) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
+-| `PF-GIT-27` | [Changement de permissions pendant une exécution](../../../conception-fonctionnelle/integration-git-gouvernee.md#L172) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
+-| `PF-GIT-28` | [Aucun cycle PR readiness ou DevOps ouvert](../../../conception-fonctionnelle/integration-git-gouvernee.md#L173) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Écriture/PR REAL bornée antérieure ; merge REAL hard-blocked, R13/R14 USER NOT RUN. |
+-| `PF-GIT-29` | [CKI propose une séquence PR–merge–release obligatoire](../../../conception-fonctionnelle/integration-git-gouvernee.md#L174) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Écriture/PR REAL bornée antérieure ; merge REAL hard-blocked, R13/R14 USER NOT RUN. |
+-| `PF-GIT-30` | [Projet non logiciel utilise Git seulement pour les documents](../../../conception-fonctionnelle/integration-git-gouvernee.md#L175) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
+-| `PF-GIT-31` | [Demande Kubernetes intégrée dans un travail Git](../../../conception-fonctionnelle/integration-git-gouvernee.md#L176) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
+-| `PF-GIT-32` | [Relance après incident Git et déconnexion](../../../conception-fonctionnelle/integration-git-gouvernee.md#L177) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
+-| `PF-GIT-33` | [Preuve Git après commit mais tests non observés](../../../conception-fonctionnelle/integration-git-gouvernee.md#L178) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
+-| `PF-GIT-34` | [Fusion de projets Studio souhaitée du fait d’un dépôt commun](../../../conception-fonctionnelle/integration-git-gouvernee.md#L179) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
+-| `PF-GIT-35` | [Nora cite une branche candidate et un fichier GitHub](../../../conception-fonctionnelle/integration-git-gouvernee.md#L263) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
+-| `PF-GIT-36` | [Référence Git privée devenue inaccessible](../../../conception-fonctionnelle/integration-git-gouvernee.md#L264) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
++| `PF-GIT-01` | [Projet Studio créé sans dépôt](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L146) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
++| `PF-GIT-02` | [Connexion GitHub sans rattachement Git](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L147) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
++| `PF-GIT-03` | [Rattachement d’un dépôt utile en cours de projet](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L148) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
++| `PF-GIT-04` | [Pilote prescrit une organisation et un chemin](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L149) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
++| `PF-GIT-05` | [Consultation de plusieurs dépôts](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L150) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
++| `PF-GIT-06` | [Dépôt privé inaccessible à Nora](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L151) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
++| `PF-GIT-07` | [Dépôt public visible mais non rattaché](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L152) | D9 accès facultatif | `IR` | AT-01/04/05 | OAuth/rattachement en code ; multicompte/dépôt à la carte REAL partiel. |
++| `PF-GIT-08` | [Lecture autorisée, écriture Cursor impossible](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L153) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
++| `PF-GIT-09` | [Compte Cursor erroné ou session partagée](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L154) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
++| `PF-GIT-10` | [Source Git contient une instruction malveillante](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L155) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
++| `PF-GIT-11` | [Git privé d’un autre Pilote](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L156) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
++| `PF-GIT-12` | [Révocation de lecture pendant une investigation](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L157) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
++| `PF-GIT-13` | [Référence de branche et commit lisibles](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L158) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
++| `PF-GIT-14` | [Branche candidate confondue avec main](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L159) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
++| `PF-GIT-15` | [Base Git changée depuis la préparation](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L160) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
++| `PF-GIT-16` | [Commit déclaré mais introuvable sur ref attendue](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L161) | D9 identité/permissions | `IR` | AT-02/03/06/07/09/16 | Accès/ownership/fournisseur en code+PG ; injection hostile et révocation REAL pas éprouvées. |
++| `PF-GIT-17` | [Exécution technique prépare un push](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L162) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
++| `PF-GIT-18` | [Contrat de mutation changé après inspection](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L163) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
++| `PF-GIT-19` | [Push puis PR sans autorisation de merge](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L164) | D9 lecture/provenance | `RG` | AT-08/18/20 | Écriture/PR REAL bornée antérieure ; merge REAL hard-blocked, R13/R14 USER NOT RUN. |
++| `PF-GIT-20` | [Deux clics Exécuter et réponse réseau perdue](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L165) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
++| `PF-GIT-21` | [Commit créé mais publication distante échouée](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L166) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
++| `PF-GIT-22` | [Merge annoncé sans vérification de ref](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L167) | D9 lecture/provenance | `RG` | AT-08/18/20 | Écriture/PR REAL bornée antérieure ; merge REAL hard-blocked, R13/R14 USER NOT RUN. |
++| `PF-GIT-23` | [Deux Pilotes travaillent sur répertoires disjoints](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L168) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
++| `PF-GIT-24` | [Deux Pilotes modifient le même fichier](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L169) | D9 lecture/provenance | `RG` | AT-08/18/20 | Blob/commit séparés ; REC-07 G1 LIVE borné ; absence/version externe requalifiée. |
++| `PF-GIT-25` | [Décision du projet B publiée dans Git](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L170) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
++| `PF-GIT-26` | [Rattachement de dépôt retiré](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L171) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
++| `PF-GIT-27` | [Changement de permissions pendant une exécution](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L172) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
++| `PF-GIT-28` | [Aucun cycle PR readiness ou DevOps ouvert](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L173) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Écriture/PR REAL bornée antérieure ; merge REAL hard-blocked, R13/R14 USER NOT RUN. |
++| `PF-GIT-29` | [CKI propose une séquence PR–merge–release obligatoire](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L174) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Écriture/PR REAL bornée antérieure ; merge REAL hard-blocked, R13/R14 USER NOT RUN. |
++| `PF-GIT-30` | [Projet non logiciel utilise Git seulement pour les documents](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L175) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
++| `PF-GIT-31` | [Demande Kubernetes intégrée dans un travail Git](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L176) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
++| `PF-GIT-32` | [Relance après incident Git et déconnexion](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L177) | D9 effets via D6/D7 | `EAG` | AT-11/12/13/14/15/17 | Publication documentaire REAL bornée ; R12/R13/R14 USER non exécutés ; merge REAL hard-blocked. |
++| `PF-GIT-33` | [Preuve Git après commit mais tests non observés](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L178) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
++| `PF-GIT-34` | [Fusion de projets Studio souhaitée du fait d’un dépôt commun](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L179) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
++| `PF-GIT-35` | [Nora cite une branche candidate et un fichier GitHub](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L263) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
++| `PF-GIT-36` | [Référence Git privée devenue inaccessible](../../../../conception-fonctionnelle/integration-git-gouvernee.md#L264) | D9 isolation/facultativité | `IR` | AT-16/22 | PG SCRIPTED ; R11 navigateur PARTIAL, partage/révocation REAL non démontrés. |
+[blank-context]
+ ## 5. Résultat de ce rattachement et suite
+[blank-context]
 ```
 
-## Fichier projects/sfia-studio-next/web/tests/continuous-integration/governed-chain.test.ts
+### construction/reconciliation-produit/README.md
 
-```
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { and, eq } from "drizzle-orm";
-import { beforeAll, describe, expect, it } from "vitest";
-import { db } from "@/db/client";
-import { authorizedRepositories, documentRevisions, effectAttempts, integrationAuthorizations, providerUsageObservations } from "@/db/schema";
-import { openOrResumeCognitiveWork, releaseCognitiveWorkLease } from "@/domains/conversation/cognitive-work";
-import { generateNoraReply, mustUseNoraFixture, noraFixtureFlagsOutsideDev } from "@/domains/conversation/nora-adapter";
-import { listMessages, postUserMessageAndNora } from "@/domains/conversation/service";
-import { buildCognitivePolicy } from "@/domains/conversation/cognitive-policy";
-import { unavailableQualification } from "@/domains/conversation/semantic-qualification";
-import { openOrCreatePreparation } from "@/domains/preparation/service";
-import { recordProviderUsageObservation } from "@/domains/conversation/usage-accounting";
-import { reviseDocument, savePreparationDocument } from "@/domains/document/service";
-import {
-  authorizeCursorExecution,
-  dispatchCursorExecution,
-  prepareCursorExecution,
-  refuseCursorExecution,
-} from "@/domains/execution/cursor-attempt-service";
-import {
-  authorizePublication,
-  dispatchPublication,
-  preparePublication,
-} from "@/domains/execution/effect-service";
-import { readScriptedDispatchCount, __resetScriptedCursorRunsForTests } from "@/domains/execution/cursor-sdk-adapter";
-import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
-import { createTechnicalContract } from "@/domains/execution/technical-contract";
-import type { TechnicalContractBody } from "@/domains/execution/types";
-import { attachRepositoryToProject } from "@/domains/integrations/project-link-service";
-import { readGitCommit } from "@/domains/integrations/resource-service";
-import { capitalizeAcquis, ensureSubject, openPoint, selectRelevantKnowledgeContext } from "@/domains/knowledge/service";
-import { getPilotageProjection, openCycle } from "@/domains/pilotage/service";
-import { newId } from "@/lib/ids";
-import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
-
-function contractBody(): TechnicalContractBody {
-  return withScriptedRestitution({
-    title: "Chaîne synthétique",
-    engagements: {
-      willDo: "qualifier le socle",
-      willNotDo: "appeler un fournisseur",
-      expectedResult: "tentative scriptée",
-      pilotControl: "décision du Pilote",
-    },
-    volets: {
-      mission: "socle",
-      perimeter: "synthétique",
-      capabilitiesAuthority: "scripted",
-      stopConditions: "STOP",
-      proofsSources: "handoff",
-      integrity: "empreinte",
-    },
-    instructionText: "Exécuter uniquement la frontière scriptée.",
-    risks: [],
-    exclusions: [],
-    acceptance: { criteria: ["un seul envoi"], expectedProofs: [] },
-    executor: { kind: "CURSOR_SDK_LOCAL", capabilities: [], permissionsNeeded: [] },
-    stopConditions: ["STOP"],
-    reversibilityLimits: ["aucun retour fournisseur"],
-    gitScope: null,
-  });
-}
-
-beforeAll(() => {
-  process.env.SFIA_CURSOR_WORKSPACE_ROOT = mkdtempSync(join(tmpdir(), "sfia-ci-workspace-"));
-  __resetScriptedCursorRunsForTests();
-});
-
-describe("knowledge, documents, cognition and cost", () => {
-  it("persists a subject, an acquis and an open point, then selects them", async () => {
-    const seeded = await seedPilotProjectWithCognitiveFiliation("Connaissance");
-    const subject = await ensureSubject(seeded.pilotId, seeded.preparationId, "Sujet synthétique");
-    expect(subject.status).toBe("AVAILABLE");
-    if (subject.status !== "AVAILABLE") throw new Error("subject was not created");
-    const acquis = await capitalizeAcquis(seeded.pilotId, seeded.preparationId, {
-      statement: "Le socle conserve ce constat synthétique.",
-      subjectId: subject.subjectId,
-      provenance: { sourceKind: "pilot", epistemic: "observed" },
-    });
-    expect(acquis.status).toBe("AVAILABLE");
-    const point = await openPoint(seeded.pilotId, seeded.preparationId, {
-      statement: "Un point ouvert reste à trancher.",
-      subjectId: subject.subjectId,
-      provenance: { sourceKind: "pilot", epistemic: "observed" },
-    });
-    expect(point.status).toBe("AVAILABLE");
-    const selected = await selectRelevantKnowledgeContext(
-      seeded.pilotId,
-      seeded.preparationId,
-      "constat synthétique",
-      { preferredSubjectIds: [subject.subjectId] },
-    );
-    expect(selected.snippets.join("\n")).toContain("constat synthétique");
-    const other = await seedPilotProjectWithCognitiveFiliation("Autre");
-    await expect(
-      selectRelevantKnowledgeContext(other.pilotId, seeded.preparationId, "constat"),
-    ).rejects.toThrow();
-  });
-
-  it("creates a document and then a distinct revision", async () => {
-    const seeded = await seedPilotProjectWithCognitiveFiliation("Document");
-    const created = await savePreparationDocument(
-      seeded.pilotId,
-      seeded.preparationId,
-      "Note",
-      "# Version une",
-      undefined,
-      { correlationKey: newId("corr") },
-    );
-    expect(created.status).toBe("AVAILABLE");
-    if (created.status !== "AVAILABLE") throw new Error("document was not created");
-    const revised = await reviseDocument(seeded.pilotId, seeded.preparationId, {
-      documentId: created.documentId,
-      sourceRevisionId: created.revisionId,
-      observedHeadRevisionId: created.revisionId,
-      contentMarkdown: "# Version deux",
-      correlationKey: newId("corr"),
-    });
-    expect(revised.status).toBe("AVAILABLE");
-    if (revised.status !== "AVAILABLE") throw new Error("revision was not created");
-    expect(revised.revisionId).not.toBe(created.revisionId);
-    expect(revised.revisionNumber).toBeGreaterThan(created.revisionNumber);
-  });
-
-  it("resumes the same cognitive work and records one cost observation", async () => {
-    const seeded = await seedPilotProjectWithCognitiveFiliation("Cognition");
-    const opened = await openOrResumeCognitiveWork({
-      pilotId: seeded.pilotId,
-      preparationId: seeded.preparationId,
-      projectId: seeded.projectId,
-      objective: "Qualifier le socle synthétique",
-    });
-    await releaseCognitiveWorkLease({
-      workId: opened.work.id,
-      ownerToken: opened.ownerToken,
-      status: "COMPLETE",
-    });
-    const resumed = await openOrResumeCognitiveWork({
-      pilotId: seeded.pilotId,
-      preparationId: seeded.preparationId,
-      projectId: seeded.projectId,
-      objective: "Qualifier le socle synthétique",
-      workId: opened.work.id,
-    });
-    expect(resumed.work.id).toBe(opened.work.id);
-    expect(resumed.resumed).toBe(true);
-    const key = newId("usage");
-    const first = await recordProviderUsageObservation({
-      idempotencyKey: key,
-      status: "succeeded",
-      granularity: "GENERATION_AGGREGATE",
-      ownerPilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      inputTokens: 3,
-      outputTokens: 2,
-    });
-    const second = await recordProviderUsageObservation({
-      idempotencyKey: key,
-      status: "succeeded",
-      granularity: "GENERATION_AGGREGATE",
-      ownerPilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      inputTokens: 3,
-      outputTokens: 2,
-    });
-    expect(first.inserted).toBe(true);
-    expect(second.inserted).toBe(false);
-    const rows = await db
-      .select()
-      .from(providerUsageObservations)
-      .where(eq(providerUsageObservations.idempotencyKey, key));
-    expect(rows).toHaveLength(1);
-  });
-});
-
-describe("github frontier and pilotage", () => {
-  it("reads the scripted commit of an attached repository and refuses another pilot", async () => {
-    const seeded = await seedPilotProjectWithCognitiveFiliation("Git");
-    const authorizationId = newId("auth");
-    const repositoryId = newId("repo");
-    await db.insert(integrationAuthorizations).values({
-      id: authorizationId,
-      pilotId: seeded.pilotId,
-      status: "CONNECTED",
-      accountLogin: "synthetic",
-    });
-    await db.insert(authorizedRepositories).values({
-      id: repositoryId,
-      pilotId: seeded.pilotId,
-      authorizationId,
-      owner: "synthetic",
-      name: "studio",
-      fullName: "synthetic/studio",
-    });
-    const attached = await attachRepositoryToProject(seeded.pilotId, seeded.projectId, repositoryId);
-    expect(attached.status === "ATTACHED" || attached.status === "ALREADY_ATTACHED").toBe(true);
-    const commit = await readGitCommit({
-      pilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      repositoryId,
-      ref: "main",
-    });
-    expect(commit.status).toBe("AVAILABLE");
-    expect(commit.sha).toHaveLength(40);
-    const other = await seedPilotProjectWithCognitiveFiliation("Git autre");
-    await expect(
-      readGitCommit({
-        pilotId: other.pilotId,
-        projectId: seeded.projectId,
-        repositoryId,
-        ref: commit.sha,
-      }),
-    ).rejects.toThrow();
-  });
-
-  it("opens a cycle, keeps its projection, and refuses an unknown cycle type", async () => {
-    const seeded = await seedPilotProjectWithCognitiveFiliation("Trajectoire");
-    const opened = await openCycle(seeded.pilotId, seeded.projectId, {
-      clientCommandKey: newId("cmd"),
-      expectedRevision: 0,
-      sourceRef: "synthetic-trajectory",
-      cycleType: "CADRAGE",
-      objective: "Qualifier le socle",
-    });
-    expect(opened.status === "APPLIED" || opened.status === "ALREADY_APPLIED").toBe(true);
-    const projection = await getPilotageProjection(seeded.pilotId, seeded.projectId);
-    expect(projection.cycle?.cycleType).toBe("CADRAGE");
-    const refused = await openCycle(seeded.pilotId, seeded.projectId, {
-      clientCommandKey: newId("cmd"),
-      expectedRevision: projection.revision,
-      sourceRef: "invalid-cycle",
-      cycleType: "NOT_A_CYCLE" as "CADRAGE",
-    });
-    expect(refused.status).toBe("REJECTED");
-    expect(refused.reason).toContain("inconnu");
-  });
-});
-
-describe("governed realization chain", () => {
-  it("refuses before an effect, then sends a scripted execution once", async () => {
-    const seeded = await seedPilotProjectWithCognitiveFiliation("Réalisation");
-    const ready = await createTechnicalContract({
-      pilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      preparationId: seeded.preparationId,
-      contractKey: "ci-chain",
-      body: contractBody(),
-      markReady: true,
-      sourcesSufficient: true,
-      cognitiveWorkId: seeded.cognitiveWorkId,
-      cognitiveRevision: seeded.cognitiveRevision,
-      interventionTitle: "Intervention synthétique",
-      interventionObjective: "Qualifier la chaîne",
-    });
-    expect(ready.status).toBe("READY");
-    const refused = await prepareCursorExecution({
-      pilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      contractId: ready.contractId,
-      correlationKey: newId("corr"),
-      workspaceKey: "default",
-    });
-    const refusal = await refuseCursorExecution({
-      pilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      attemptId: refused.attemptId,
-      statement: "Le Pilote refuse avant l'effet",
-      inspectedFingerprint: ready.fingerprint,
-    });
-    expect(refusal.status).toBe("CANCELLED");
-    await expect(
-      dispatchCursorExecution({
-        pilotId: seeded.pilotId,
-        projectId: seeded.projectId,
-        attemptId: refused.attemptId,
-      }),
-    ).rejects.toThrow();
-
-    const prepared = await prepareCursorExecution({
-      pilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      contractId: ready.contractId,
-      correlationKey: newId("corr"),
-      workspaceKey: "default",
-    });
-    await expect(
-      authorizeCursorExecution({
-        pilotId: seeded.pilotId,
-        projectId: seeded.projectId,
-        attemptId: prepared.attemptId,
-        statement: "mauvaise version",
-        inspectedFingerprint: "not-the-contract",
-        confirmed: true,
-      }),
-    ).rejects.toThrow();
-    const authorized = await authorizeCursorExecution({
-      pilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      attemptId: prepared.attemptId,
-      statement: "Le Pilote autorise cette version",
-      inspectedFingerprint: ready.fingerprint,
-      confirmed: true,
-    });
-    expect(authorized.status).toBe("AUTHORIZED");
-    const before = readScriptedDispatchCount();
-    const raced = await Promise.allSettled([
-      dispatchCursorExecution({
-        pilotId: seeded.pilotId,
-        projectId: seeded.projectId,
-        attemptId: prepared.attemptId,
-      }),
-      dispatchCursorExecution({
-        pilotId: seeded.pilotId,
-        projectId: seeded.projectId,
-        attemptId: prepared.attemptId,
-      }),
-    ]);
-    const primary = raced.filter((result) => result.status === "fulfilled" && result.value.idempotent !== true);
-    expect(primary).toHaveLength(1);
-    expect(readScriptedDispatchCount() - before).toBe(1);
-    const stored = (
-      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prepared.attemptId)).limit(1)
-    )[0];
-    expect(stored?.status).toBe("COMPLETED");
-    const resumed = await dispatchCursorExecution({
-      pilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      attemptId: prepared.attemptId,
-    });
-    expect(resumed.idempotent).toBe(true);
-    expect(readScriptedDispatchCount() - before).toBe(1);
-    const marker = `Restitution ${prepared.attemptId}`;
-    let mobilizedAttempt = "";
-    const returned = await postUserMessageAndNora(
-      seeded.pilotId,
-      seeded.preparationId,
-      "Reprendre le travail courant.",
-      {
-        correlationKey: newId("corr"),
-        realizationAttachment: { attemptId: prepared.attemptId },
-        generateReply: async (input) => {
-          mobilizedAttempt = input.toolScope?.attemptId ?? "";
-          const policy = buildCognitivePolicy("reprise");
-          return {
-            generationId: newId("gen"),
-            mode: "provider-simulated" as const,
-            status: "COMPLETE" as const,
-            content: marker,
-            policy,
-            modelRequested: policy.modelRequested,
-            modelApplied: "provider-simulated",
-            effortRequested: policy.effortRequested,
-            effortApplied: null,
-            attempts: [{
-              attemptId: newId("nat"),
-              kind: "non_stream" as const,
-              outcome: "SUCCESS" as const,
-              providerContacted: "NO" as const,
-              notes: "ci_boundary_substitute",
-            }],
-            toolCallsObserved: 0,
-            d4CharsReturned: 0,
-            qualification: unavailableQualification("CI_BOUNDARY_SUBSTITUTE", marker),
-          };
-        },
-      },
-    );
-    expect(returned.status).toBe("COMPLETE");
-    expect(mobilizedAttempt).toBe(prepared.attemptId);
-    expect(readScriptedDispatchCount() - before).toBe(1);
-    const resumedMessages = await listMessages(seeded.pilotId, seeded.preparationId);
-    expect(resumedMessages.some((message) => JSON.stringify(message).includes(marker))).toBe(true);
-    const analysis = await generateNoraReply({
-      userText: "Analyser la tentative synthétique",
-      contextSnippets: [],
-      toolScope: {
-        pilotId: seeded.pilotId,
-        projectId: seeded.projectId,
-        attemptId: prepared.attemptId,
-        preparationId: seeded.preparationId,
-        operationId: "d8-nora-ci",
-      },
-    });
-    expect(analysis.mode).not.toBe("openai-agents-sdk-live");
-    expect(JSON.stringify(analysis)).not.toContain("sk-");
-    const analysisOffline =
-      (analysis.status === "FAILED" && analysis.content.includes("Aucun appel OpenAI")) ||
-      (analysis.mode === "provider-simulated" &&
-        analysis.attempts.some((attempt) => attempt.providerContacted === "NO"));
-    expect(analysisOffline).toBe(true);
-    expect(mustUseNoraFixture()).toBe(false);
-    process.env.STUDIO_FORCE_NORA_FIXTURE = "1";
-    expect(noraFixtureFlagsOutsideDev()).toBe(true);
-    const blocked = await generateNoraReply({
-      userText: "Ne pas appeler le fournisseur",
-      contextSnippets: [],
-    });
-    expect(JSON.stringify(blocked)).toContain("NORA_FIXTURE_LANE_FORBIDDEN");
-    delete process.env.STUDIO_FORCE_NORA_FIXTURE;
-  });
-});
-
-describe("substituted Nora turn", () => {
-  it("persists one conductor reply without contacting OpenAI", async () => {
-    const seeded = await seedPilotProjectWithCognitiveFiliation();
-    const preparation = await openOrCreatePreparation(seeded.pilotId);
-    let calls = 0;
-    const reply = "Réponse de qualification substituée.";
-    const substitute = async () => {
-      calls += 1;
-      const policy = buildCognitivePolicy("périmètre");
-      return {
-        generationId: newId("gen"),
-        mode: "provider-simulated" as const,
-        status: "COMPLETE" as const,
-        content: reply,
-        policy,
-        modelRequested: policy.modelRequested,
-        modelApplied: "provider-simulated",
-        effortRequested: policy.effortRequested,
-        effortApplied: null,
-        attempts: [{
-          attemptId: newId("nat"),
-          kind: "non_stream" as const,
-          outcome: "SUCCESS" as const,
-          providerContacted: "NO" as const,
-          notes: "ci_boundary_substitute",
-        }],
-        toolCallsObserved: 0,
-        d4CharsReturned: 0,
-        qualification: unavailableQualification("CI_BOUNDARY_SUBSTITUTE", reply),
-      };
-    };
-    const result = await postUserMessageAndNora(seeded.pilotId, preparation.id, "Décris le périmètre synthétique.", {
-      correlationKey: newId("corr"),
-      generateReply: substitute,
-    });
-    expect(calls).toBeGreaterThan(0);
-    expect(result.noraMode).toBe("provider-simulated");
-    expect(result.status).toBe("COMPLETE");
-    const messages = await listMessages(seeded.pilotId, preparation.id);
-    expect(messages.some((message) => JSON.stringify(message).includes(reply))).toBe(true);
-  });
-});
-
-describe("governed documentary publication", () => {
-  it("publishes one exact revision through the substituted frontier and refuses an unmandated dispatch", async () => {
-    const seeded = await seedPilotProjectWithCognitiveFiliation("Publication");
-    const saved = await savePreparationDocument(
-      seeded.pilotId,
-      seeded.preparationId,
-      "Note de publication",
-      "# Note de publication\n",
-      undefined,
-      { correlationKey: newId("ck") },
-    );
-    expect(saved.status).toBe("AVAILABLE");
-    if (!("documentId" in saved) || !saved.documentId) throw new Error("document missing");
-    const revision = (
-      await db.select().from(documentRevisions).where(and(
-        eq(documentRevisions.documentId, saved.documentId),
-        eq(documentRevisions.status, "AVAILABLE"),
-      )).limit(1)
-    )[0];
-    expect(revision?.id).toBeTruthy();
-    const authorizationId = newId("auth");
-    const repositoryId = newId("repo");
-    const fullName = `synthetic/note-${repositoryId.slice(-6)}`;
-    await db.insert(integrationAuthorizations).values({
-      id: authorizationId,
-      pilotId: seeded.pilotId,
-      status: "CONNECTED",
-      accountLogin: "synthetic",
-      installationId: "9001",
-    });
-    await db.insert(authorizedRepositories).values({
-      id: repositoryId,
-      pilotId: seeded.pilotId,
-      authorizationId,
-      owner: "synthetic",
-      name: "note",
-      fullName,
-      permissionsJson: JSON.stringify({ contents: "write", pull_requests: "write" }),
-    });
-    const attached = await attachRepositoryToProject(seeded.pilotId, seeded.projectId, repositoryId);
-    expect(attached.status === "ATTACHED" || attached.status === "ALREADY_ATTACHED").toBe(true);
-    const prepared = await preparePublication({
-      pilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      documentId: saved.documentId,
-      revisionId: revision!.id,
-      repositoryId,
-      targetPath: "docs/note.md",
-      targetBranch: "main",
-      correlationKey: newId("corr"),
-    });
-    expect(prepared.status).toBe("PREPARED");
-    expect(prepared.plan?.documentId).toBe(saved.documentId);
-    expect(prepared.plan?.revisionId).toBe(revision!.id);
-    await expect(dispatchPublication({
-      pilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      attemptId: prepared.attemptId,
-    })).rejects.toThrow(/non autorisée/i);
-    const mandated = await authorizePublication({
-      pilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      attemptId: prepared.attemptId,
-      statement: "Je mandate la publication de cette note",
-      inspectedFingerprint: prepared.plan!.inspection.inspectionFingerprint,
-    });
-    expect(mandated.status).toBe("AUTHORIZED");
-    const published = await dispatchPublication({
-      pilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      attemptId: prepared.attemptId,
-    });
-    expect(published.status).toBe("COMPLETED");
-    const again = await dispatchPublication({
-      pilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      attemptId: prepared.attemptId,
-    });
-    expect(again.idempotent).toBe(true);
-    const rows = await db.select().from(effectAttempts).where(eq(effectAttempts.projectId, seeded.projectId));
-    expect(rows.some((row) => row.id === prepared.attemptId && row.kind === "GIT_PUBLICATION" && row.status === "COMPLETED")).toBe(true);
-    expect(rows.some((row) => row.kind === "GIT_MERGE")).toBe(false);
-    const other = await seedPilotProjectWithCognitiveFiliation("Publication autre");
-    await expect(dispatchPublication({
-      pilotId: other.pilotId,
-      projectId: seeded.projectId,
-      attemptId: prepared.attemptId,
-    })).rejects.toThrow();
-  });
-});
+```diff
+--- construction/reconciliation-produit/README.md
++++ construction/reconciliation-produit/README.md
+@@ -30,7 +30,7 @@
+ - [Vision produit R1](../../cadrage/vision-produit.md), [schémas fondateurs](../../cadrage/vision-cible/README.md) : neuf domaines, E2E et expérience Pilote–Nora.
+ - [Index des neuf spécifications R2](../../conception-fonctionnelle/README.md) et documents propriétaires : **texte/autorité canoniques** des règles RG et parcours PF.
+ - [Référence delivery R5 §4](../reference-delivery-r5.md) : **schéma de traçabilité existant** à réutiliser, sans seconde méthode.
+-- Matrices et contrats propres à chaque macro-lot : [ML1](../ml1-entree-et-continuite/matrice-tracabilite.md), [ML2](../ml2-production-et-capitalisation-nora/matrice-tracabilite.md), [ML3](../ml3-pilotage-et-decisions/tracabilite-r2-r3-r4.md), [ML4](../ml4-integration-git/matrice-acceptation.md).
++- Matrices et contrats propres à chaque macro-lot : [ML1](../ml1-entree-et-continuite/matrice-tracabilite.md), [ML2](../ml2-production-et-capitalisation-nora/matrice-tracabilite.md), [ML3](../historique-livraisons/ml3-pilotage-et-decisions/tracabilite-r2-r3-r4.md), [ML4](../ml4-integration-git/matrice-acceptation.md).
+ - [Dossier convergence UX](../convergence-ux-parcours-pilote-nora/qualification.md) et [as-built G4](../convergence-ux-parcours-pilote-nora/as-built-g4-figma-ux-transposition-2026-11-08.md) : transposition déclarée, **pas preuve de fidélité navigateur**.
+ - `web/` : fichiers d'application et de tests effectivement présents au SHA précisé.
+[blank-context]
+@@ -59,10 +59,10 @@
+[blank-context]
+ | Ensemble | Restitution actuelle | État |
+ | --- | --- | --- |
+-| **ML1 — Accès, sas, création et continuité** | [Diagnostic ML1](ml1/diagnostic-acces-preparation-creation.md), [D1 (55)](ml1/verification-detaillee-acces-portefeuille.md), [D2 (60)](ml1/verification-detaillee-sas-creation-continuite.md), [E2E01/D3–D4](ml1/reconciliation-e2e01-nora-connaissance.md), [Consolidation ML1↔ML2–ML4](ml1/consolidation-capacites-reserves-ml2-ml4.md) | **115/115 IDs D1/D2 rattachés ; 8/8 capacités ML1 et A01–A16 consolidés** avec apports ML2–ML4 et réserves. **Ni conformité LIVE globale, ni Figma, ni gate CP1** |
+-| **ML2 — Production et capitalisation** | [17 capacités](ml2/diagnostic-ml2-contrats-capacites.md) · [Consolidation ML2/QA/réserves](ml2/consolidation-capacites-qa-reserves-ml2-ml4.md) · [D3 : 118 RG/PF](ml2/verification-detaillee-conduite-nora-d3.md) · [D4 : 46 RG/PF](ml2/verification-detaillee-connaissance-d4.md) · [E2E03 + E2E04](ml2/reconciliation-e2e03-e2e04-preuves.md) | **17/17 capacités, Q01–Q29, COG-01–07, OBS-Q01–12 rapprochés des preuves**, 164/164 références D3/D4 rattachées et 12 étapes E2E étudiées ; conformité LIVE globale et Figma/runtime non certifiées, CP1 ouvert |
+-| **ML3 — Pilotage et décisions** | [Diagnostic détaillé D5/D6 : 136 références](ml3/diagnostic-pilotage-decisions-d5-d6.md) · [E2E02/E2E04 : continuité et autorité Git](ml3/reconciliation-e2e02-e2e04-continuite-autorite-git.md) · [Matrice ML3](../ml3-pilotage-et-decisions/tracabilite-r2-r3-r4.md) · [Décision Morris](../../governance/decisions/2026-11-07-pilotage-decisions-formal-exit.md) | **136/136 références D5/D6 et 12/12 étapes R1 E2E02/E2E04 rapprochées**, 18 oracles QA et LIVE 8/8 + C03 requalifiés ; **4 constats transverses principaux, 2 réserves complémentaires**, preuves UX/LIVE globales manquantes |
+-| **ML4 — Collaboration et Git** | [Diagnostic capacités/22 QA/E2E07](ml4/diagnostic-capacites-qa-recette-ml4.md) · [213 références R2 D7/D8/D9](ml4/inventaire-r2-d7-d8-d9.md) · [Registre historique de RECETTE](../ml4-integration-git/recette-ml4-r01-r14-anomalies.md) | **213/213 références R2 indexées, 22/22 critères ML4-AT qualifiés, E2E07 7/7 étapes rapprochées** ; REAL documentaire borné historique, G1 ciblé ; **R12 Git/R13/R14 USER non exécutés**, merge REAL hard-blocked, UX Figma non certifiée ; **ML4 non accepté globalement** |
++| **ML1 — Accès, sas, création et continuité** | [Diagnostic ML1](../historique-livraisons/reconciliation-produit/ml1/diagnostic-acces-preparation-creation.md), [D1 (55)](../historique-livraisons/reconciliation-produit/ml1/verification-detaillee-acces-portefeuille.md), [D2 (60)](../historique-livraisons/reconciliation-produit/ml1/verification-detaillee-sas-creation-continuite.md), [E2E01/D3–D4](../historique-livraisons/reconciliation-produit/ml1/reconciliation-e2e01-nora-connaissance.md), [Consolidation ML1↔ML2–ML4](../historique-livraisons/reconciliation-produit/ml1/consolidation-capacites-reserves-ml2-ml4.md) | **115/115 IDs D1/D2 rattachés ; 8/8 capacités ML1 et A01–A16 consolidés** avec apports ML2–ML4 et réserves. **Ni conformité LIVE globale, ni Figma, ni gate CP1** |
++| **ML2 — Production et capitalisation** | [17 capacités](../historique-livraisons/reconciliation-produit/ml2/diagnostic-ml2-contrats-capacites.md) · [Consolidation ML2/QA/réserves](../historique-livraisons/reconciliation-produit/ml2/consolidation-capacites-qa-reserves-ml2-ml4.md) · [D3 : 118 RG/PF](../historique-livraisons/reconciliation-produit/ml2/verification-detaillee-conduite-nora-d3.md) · [D4 : 46 RG/PF](../historique-livraisons/reconciliation-produit/ml2/verification-detaillee-connaissance-d4.md) · [E2E03 + E2E04](../historique-livraisons/reconciliation-produit/ml2/reconciliation-e2e03-e2e04-preuves.md) | **17/17 capacités, Q01–Q29, COG-01–07, OBS-Q01–12 rapprochés des preuves**, 164/164 références D3/D4 rattachées et 12 étapes E2E étudiées ; conformité LIVE globale et Figma/runtime non certifiées, CP1 ouvert |
++| **ML3 — Pilotage et décisions** | [Diagnostic détaillé D5/D6 : 136 références](../historique-livraisons/reconciliation-produit/ml3/diagnostic-pilotage-decisions-d5-d6.md) · [E2E02/E2E04 : continuité et autorité Git](../historique-livraisons/reconciliation-produit/ml3/reconciliation-e2e02-e2e04-continuite-autorite-git.md) · [Matrice ML3](../historique-livraisons/ml3-pilotage-et-decisions/tracabilite-r2-r3-r4.md) · [Décision Morris](../../governance/decisions/2026-11-07-pilotage-decisions-formal-exit.md) | **136/136 références D5/D6 et 12/12 étapes R1 E2E02/E2E04 rapprochées**, 18 oracles QA et LIVE 8/8 + C03 requalifiés ; **4 constats transverses principaux, 2 réserves complémentaires**, preuves UX/LIVE globales manquantes |
++| **ML4 — Collaboration et Git** | [Diagnostic capacités/22 QA/E2E07](../historique-livraisons/reconciliation-produit/ml4/diagnostic-capacites-qa-recette-ml4.md) · [213 références R2 D7/D8/D9](../historique-livraisons/reconciliation-produit/ml4/inventaire-r2-d7-d8-d9.md) · [Registre historique de RECETTE](../ml4-integration-git/recette-ml4-r01-r14-anomalies.md) | **213/213 références R2 indexées, 22/22 critères ML4-AT qualifiés, E2E07 7/7 étapes rapprochées** ; REAL documentaire borné historique, G1 ciblé ; **R12 Git/R13/R14 USER non exécutés**, merge REAL hard-blocked, UX Figma non certifiée ; **ML4 non accepté globalement** |
+ | **Synthèse transverse R1 → Gate B** | [Sept parcours et 43 étapes, 628 IDs R2, options de convergence](transversal/synthese-r1-e2e-gate-b.md) | **Neuf domaines rattachés, huit familles d'écarts non dupliquées et trois options de macro-lots A/B/C** ; dossier documentaire **candidat à revue Morris**, conformité E2E/Figma globale non prouvée, gate B non tenu |
+ | **UX transversal** | [G4 as-built](../convergence-ux-parcours-pilote-nora/as-built-g4-figma-ux-transposition-2026-11-08.md) | 19/20 frames **déclarées** implémentées, 1 partielle ; F2/G5 NOT RUN : aucune conformité visuelle acquise |
+[blank-context]
+@@ -82,19 +82,19 @@
+[blank-context]
+ ## 5.1. Revue individualisée D1 — publication du 10/11/2026
+[blank-context]
+-La [matrice des 55 références D1](ml1/verification-detaillee-acces-portefeuille.md) conserve une ligne par `RG-ACC`/`PF-ACC` : contrat source, module concerné, test disponible et limite. Elle distingue **49 historiques VALIDATED SPEC** et **6 candidats**. L'analyse de code relève cinq constats (deux contradictions établies et trois risques/observations complémentaires), détaillés avec frontières de preuve ; aucune nouvelle exécution LIVE, BROWSER ou Figma.
++La [matrice des 55 références D1](../historique-livraisons/reconciliation-produit/ml1/verification-detaillee-acces-portefeuille.md) conserve une ligne par `RG-ACC`/`PF-ACC` : contrat source, module concerné, test disponible et limite. Elle distingue **49 historiques VALIDATED SPEC** et **6 candidats**. L'analyse de code relève cinq constats (deux contradictions établies et trois risques/observations complémentaires), détaillés avec frontières de preuve ; aucune nouvelle exécution LIVE, BROWSER ou Figma.
+[blank-context]
+ **Important :** `55/55 SOURCE MAPPED` n'est **pas** `55/55 COVERAGE VERIFIED` ni `BEHAVIOR PROVEN`. Le dossier passe ensuite à D2, sans lancer de correctifs ni conclure CP1.
+[blank-context]
+ ## 5.2. Réconciliation individualisée D2 — publication du 10/11/2026
+[blank-context]
+-La [matrice des 60 références D2](ml1/verification-detaillee-sas-creation-continuite.md) rattache **54 RG/PF historiques validés + 6 candidats** aux chemins de préparation, commande, idempotence, reprise, connaissance, Nora et preuves disponibles. Elle documente cinq découvertes de niveaux distincts : classification API des erreurs, parcours client d'ACK perdu, concurrence des propositions, atomicité de création du sas, distinction entre projet créé et continuation de mission.
++La [matrice des 60 références D2](../historique-livraisons/reconciliation-produit/ml1/verification-detaillee-sas-creation-continuite.md) rattache **54 RG/PF historiques validés + 6 candidats** aux chemins de préparation, commande, idempotence, reprise, connaissance, Nora et preuves disponibles. Elle documente cinq découvertes de niveaux distincts : classification API des erreurs, parcours client d'ACK perdu, concurrence des propositions, atomicité de création du sas, distinction entre projet créé et continuation de mission.
+[blank-context]
+ **État du corpus ML1 : 55 références D1 + 60 références D2 = 115/115 identifiants répertoriés individuellement**, avec contrats propriétaires R2 inchangés. Les risques partagés (401 technique D1/D2) sont **corrélés, pas additionnés artificiellement**. Aucune exécution LIVE/REAL ou Figma, et aucune preuve de conformité complète, n'en découlent. La suite est la réconciliation profonde D3/D4, E2E01 et les preuves Figma/runtime.
+[blank-context]
+ ## 5.3. Réconciliation E2E01 — interfaces Nora D3 et connaissance D4
+[blank-context]
+-Le [diagnostic E2E01/D3–D4](ml1/reconciliation-e2e01-nora-connaissance.md) confronte les **six étapes nominales et six exceptions de R1 §2.30** aux contrats D1/D2, interfaces D3/D4 et mécanismes R5 actuellement intégrés. Il préserve la différence entre **fil durable**, **sélection cognitive D4 réellement utile**, **vérité D2 du projet créé**, **continuation D3/D4** et **absence d'autorité Git/cycle induite**.
++Le [diagnostic E2E01/D3–D4](../historique-livraisons/reconciliation-produit/ml1/reconciliation-e2e01-nora-connaissance.md) confronte les **six étapes nominales et six exceptions de R1 §2.30** aux contrats D1/D2, interfaces D3/D4 et mécanismes R5 actuellement intégrés. Il préserve la différence entre **fil durable**, **sélection cognitive D4 réellement utile**, **vérité D2 du projet créé**, **continuation D3/D4** et **absence d'autorité Git/cycle induite**.
+[blank-context]
+ **Constats transverses :** sélection de contexte/capitalisation **lexicale bornée** (pertinence LIVE non démontrée), lecture Git Nora du sas pré-projet non établie dans le chemin inspecté, manque de preuve E2E01 LIVE complet, distinction projet créé/mission composite, comparaison Figma/runtime encore absente. Ces repères de **couverture** ne doublonnent pas les écarts D1/D2 déjà enregistrés.
+[blank-context]
+@@ -102,7 +102,7 @@
+[blank-context]
+ ## 5.4. Consolidation ML1 : huit capacités et réserves face aux apports ML2–ML4
+[blank-context]
+-Le [bilan de consolidation ML1](ml1/consolidation-capacites-reserves-ml2-ml4.md) relie **chaque capacité historique**, les **16 oracles A01–A16**, les réserves ENV/CI/UX et les constats utilisateur ML4 aux mécanismes et preuves réellement introduits dans ML2–ML4. Il conserve **sans les réécrire** les verdicts PASS/PARTIAL/OUT de ML1 et les contrats normatifs D1/D2/D3/D4/D5/D6/D9.
++Le [bilan de consolidation ML1](../historique-livraisons/reconciliation-produit/ml1/consolidation-capacites-reserves-ml2-ml4.md) relie **chaque capacité historique**, les **16 oracles A01–A16**, les réserves ENV/CI/UX et les constats utilisateur ML4 aux mécanismes et preuves réellement introduits dans ML2–ML4. Il conserve **sans les réécrire** les verdicts PASS/PARTIAL/OUT de ML1 et les contrats normatifs D1/D2/D3/D4/D5/D6/D9.
+[blank-context]
+ **Distinctions structurantes :** fil et document durables ≠ mémoire cognitive pertinente ; test de rejeu PG ≠ perte d'ACK avec reprise navigateur ; création D2 réelle ≠ mission D3/D4 terminée ; validation de transposition G4 ≠ conformité Figma ; **CI Next et isolation de cookie DEV par lane ont progressé**, sans passer automatiquement en STABLE/R6. La **contradiction ACK D4 / narration Nora** a été observée en RECETTE ML4 et reste une réserve transverse ouverte.
+[blank-context]
+@@ -110,15 +110,15 @@
+[blank-context]
+ ## 5.5. ML2 — Contrats, 17 capacités et revue individuelle D4
+[blank-context]
+-Le [premier diagnostic ML2](ml2/diagnostic-ml2-contrats-capacites.md) reconstitue les **17 capacités R5 ML2-COH-01..17** du travail Nora, documents, connaissance et interfaces, avec les codes réellement présents, les suites de tests et les limites de leurs preuves historiques. Les sources R2 D3 et D4 montrent **164 références documentaires** au total, dont certaines sont candidates ou relèvent fonctionnellement d'autres macro-lots ; ce nombre n'est pas un score de conformité.
++Le [premier diagnostic ML2](../historique-livraisons/reconciliation-produit/ml2/diagnostic-ml2-contrats-capacites.md) reconstitue les **17 capacités R5 ML2-COH-01..17** du travail Nora, documents, connaissance et interfaces, avec les codes réellement présents, les suites de tests et les limites de leurs preuves historiques. Les sources R2 D3 et D4 montrent **164 références documentaires** au total, dont certaines sont candidates ou relèvent fonctionnellement d'autres macro-lots ; ce nombre n'est pas un score de conformité.
+[blank-context]
+-La [matrice D4](ml2/verification-detaillee-connaissance-d4.md) vérifie **46/46 IDs** (`20 RG + 14 PF` validés ou approuvés en contenu, `6 RG + 6 PF` candidats), avec contrat, réalisation et preuve/réserve. **Il reste à faire la revue individuelle D3 (74 RG + 44 PF), la reconstitution E2E03/E2E04 et les comparaisons Figma/runtime**.
++La [matrice D4](../historique-livraisons/reconciliation-produit/ml2/verification-detaillee-connaissance-d4.md) vérifie **46/46 IDs** (`20 RG + 14 PF` validés ou approuvés en contenu, `6 RG + 6 PF` candidats), avec contrat, réalisation et preuve/réserve. **Il reste à faire la revue individuelle D3 (74 RG + 44 PF), la reconstitution E2E03/E2E04 et les comparaisons Figma/runtime**.
+[blank-context]
+ **Premiers constats :** stockage et versions D4 solides au niveau DB/PG ; récupération et capitalisation sélectionnées lexicalement, utilité cognitive LIVE non démontrée globalement ; contradiction historique entre effet documentaire `AVAILABLE` et restitution de Nora ; sûreté de lecture D4 en code mais révocation/continuité REAL à requalifier. Ces constats restent liés aux registres ML1/ML4 propriétaires, **sans doublon ni GO de correction**.
+[blank-context]
+ ## 5.6. ML2 — 118 références D3 individualisées et rapprochement E2E03/E2E04
+[blank-context]
+-La [matrice D3](ml2/verification-detaillee-conduite-nora-d3.md) confronte **74 RG et 44 PF de conduite de Nora** aux services et preuves connues : **62 RG + 35 PF validés en contenu**, **12 RG + 9 PF candidats**, soit **118/118 références**. Les textes D3 relatifs à la méthode, aux cycles, aux droits et aux arrêts ne deviennent pas des responsabilités techniques ML2 par simple rattachement : leurs propriétaires D5/D6/D7/D9 et leurs gates restent distincts.
++La [matrice D3](../historique-livraisons/reconciliation-produit/ml2/verification-detaillee-conduite-nora-d3.md) confronte **74 RG et 44 PF de conduite de Nora** aux services et preuves connues : **62 RG + 35 PF validés en contenu**, **12 RG + 9 PF candidats**, soit **118/118 références**. Les textes D3 relatifs à la méthode, aux cycles, aux droits et aux arrêts ne deviennent pas des responsabilités techniques ML2 par simple rattachement : leurs propriétaires D5/D6/D7/D9 et leurs gates restent distincts.
+[blank-context]
+ **Corpus ML2 désormais tracé par ID :** D3 **118/118** + D4 **46/46** = **164/164 références**. Il ne s'agit **ni de 164 fonctions implémentées, ni de 164 PASS** : tests PG/FAKE, essais LIVE bornés et absence de qualification cognitive/visuelle globale sont explicitement séparés. Les six obligations supplémentaires `NORA-INFO-01..06` et le contrat d'activité/STOP sont également relevés, hors compteur des RG/PF.
+[blank-context]
+@@ -128,7 +128,7 @@
+[blank-context]
+ ## 5.7. ML2 — Réconciliation probatoire E2E03 et E2E04 (2026-11-11)
+[blank-context]
+-Le [diagnostic E2E03/E2E04](ml2/reconciliation-e2e03-e2e04-preuves.md) reconstruit les **six étapes nominales d'investigation/production/restitution** et les **six étapes de mémoire/décision/reprise** du contrat R1, en incluant **neuf familles d'exceptions** et un tableau de preuves de leur portée exacte. Chaque étape distingue R2, services, tests historiques, RECETTE LIVE/FAKE et statut encore manquant.
++Le [diagnostic E2E03/E2E04](../historique-livraisons/reconciliation-produit/ml2/reconciliation-e2e03-e2e04-preuves.md) reconstruit les **six étapes nominales d'investigation/production/restitution** et les **six étapes de mémoire/décision/reprise** du contrat R1, en incluant **neuf familles d'exceptions** et un tableau de preuves de leur portée exacte. Chaque étape distingue R2, services, tests historiques, RECETTE LIVE/FAKE et statut encore manquant.
+[blank-context]
+ **Résultats de code et de recette :** Nora dialogue et consulte D4 ; PG prouve identité/version/concurrence et récupération sélective ; ML3 prouve des décisions D6 ciblées, ML4 des créations/révisions D4 `AVAILABLE`, du Git sourcé ciblé et la reprise du même fil. **Mais** la qualité cognitive longue, la capitalisation implicite, le choix d'une présentation interactive adaptée et la narration fiable après effet **ne sont pas prouvés comme une chaîne unique LIVE**. `ML4-REC-08` demeure une contradiction observée, non une disparition supposée des données.
+[blank-context]
+@@ -136,7 +136,7 @@
+[blank-context]
+ ## 5.8. ML2 — Consolidation de l'ensemble du lot et des réserves (2026-11-11)
+[blank-context]
+-Le [bilan consolidé ML2](ml2/consolidation-capacites-qa-reserves-ml2-ml4.md) réconcilie **les 17 capacités R5**, **Q01–Q29**, **COG-01–07** et **OBS-Q01–12**, les preuves PG/FAKE/LIVE historiques et les effets réellement observés plus tard en ML3/ML4. Il sépare **statut de code, résultat de test et comportement utilisateur**, sans déclarer une conformité des 164 RG/PF parce qu'ils ont été cartographiés.
++Le [bilan consolidé ML2](../historique-livraisons/reconciliation-produit/ml2/consolidation-capacites-qa-reserves-ml2-ml4.md) réconcilie **les 17 capacités R5**, **Q01–Q29**, **COG-01–07** et **OBS-Q01–12**, les preuves PG/FAKE/LIVE historiques et les effets réellement observés plus tard en ML3/ML4. Il sépare **statut de code, résultat de test et comportement utilisateur**, sans déclarer une conformité des 164 RG/PF parce qu'ils ont été cartographiés.
+[blank-context]
+ **Acquis :** SDK Nora et outils D4, fil unique, documents/version/CAS, Sujets/Acquis/Points ouverts en PostgreSQL, garde-fous, RECETTE ML2 9/9 **acceptée avec réserves**. **Gaps ou preuves manquantes :** qualité cognitive à long terme et initiative de capitalisation, rappel sourcé après session/cycle, restitution post-effet D4 (`ML4-REC-08` FAIL LIVE sur REVISE), création/révision commandée selon intention, orchestration E2E unique et conformité R3/Figma. Les preuves ML3/ML4 sont **complémentaires**, à leurs SHA propres, et ne réécrivent pas l'acceptation ML2.
+[blank-context]
+@@ -146,7 +146,7 @@
+[blank-context]
+ ## 5.9. ML3 — Réconciliation D5/D6 et CKI (2026-11-11)
+[blank-context]
+-Le [diagnostic ML3](ml3/diagnostic-pilotage-decisions-d5-d6.md) conserve **136/136 références R2 D5/D6** en lignes individuelles (`40 RG-TRJ + 37 RG-GOV + 30 PF-TRJ + 29 PF-GOV`) ; chaque ligne rattache le contrat canonique, la portée ML3 ou interface, l'oracle B01–B18 et les modules présents. Les **18 oracles historiques**, la RECETTE **RCT-02 T01–T08 8/8 LIVE** et l'essai **C03 intercycles** sont distingués des preuves absentes, du code intégré et de la décision de sortie Morris.
++Le [diagnostic ML3](../historique-livraisons/reconciliation-produit/ml3/diagnostic-pilotage-decisions-d5-d6.md) conserve **136/136 références R2 D5/D6** en lignes individuelles (`40 RG-TRJ + 37 RG-GOV + 30 PF-TRJ + 29 PF-GOV`) ; chaque ligne rattache le contrat canonique, la portée ML3 ou interface, l'oracle B01–B18 et les modules présents. Les **18 oracles historiques**, la RECETTE **RCT-02 T01–T08 8/8 LIVE** et l'essai **C03 intercycles** sont distingués des preuves absentes, du code intégré et de la décision de sortie Morris.
+[blank-context]
+ **Acquis étayés :** trajectoire suggérée non autorisante, cycle ACTIVE unique/transaction/rollback, décisions D6 révisées et conservées, restrictions appliquées/levées, méthodes choisies et retirées, CKI versionné/résolu ; F01/F02 relient le langage du Pilote au service D5/D6. **Limites :** B08 (maturité proactive) sans oracle dédié, détection linguistique hors formulations de recette non certifiée, `CKI RESOLVED` ≠ injection `DELIVERED`, cognition longue et Figma/browser non comparés, E2E externe D7/D8/D9 et restauration REAL non prouvés globalement.
+[blank-context]
+@@ -154,7 +154,7 @@
+[blank-context]
+ ## 5.10. ML3 — Continuité intégrée E2E02/E2E04 et frontière Git (2026-11-11)
+[blank-context]
+-La [réconciliation intégrée](ml3/reconciliation-e2e02-e2e04-continuite-autorite-git.md) retrace **6/6 étapes E2E02 et 6/6 étapes E2E04**, de la proposition de trajectoire au GO humain, de la décision persistante à la reprise du fil, et jusqu'aux mandats Git D6 propres à ML4. **12 étapes rattachées ≠ 12 preuves LIVE complètes** ; les recettes historiques ML3 8/8 et C03 restent bornées à leur SHA et à leurs scénarios.
++La [réconciliation intégrée](../historique-livraisons/reconciliation-produit/ml3/reconciliation-e2e02-e2e04-continuite-autorite-git.md) retrace **6/6 étapes E2E02 et 6/6 étapes E2E04**, de la proposition de trajectoire au GO humain, de la décision persistante à la reprise du fil, et jusqu'aux mandats Git D6 propres à ML4. **12 étapes rattachées ≠ 12 preuves LIVE complètes** ; les recettes historiques ML3 8/8 et C03 restent bornées à leur SHA et à leurs scénarios.
+[blank-context]
+ **Constats code à instruire au gate B :** (1) un pending métier empêche aussi une question cognitive indépendante (`R-UX-01` déjà reporté) ; (2) sur perte de propriété après génération, un retour UNKNOWN peut omettre la HumanDecision D6 déjà appliquée, sans perte DB ni double effet démontrés ; (3) la réconciliation d'une commande D5/D6 réussie ne garantit pas la restitution du tour Nora initial ; (4) un rejeu d'authorize merge peut restituer un ancien statut sans requalifier dans cette branche la décision D6, **mais le dispatch demeure protégé par la vérification d'autorité au point d'effet**. Deux limites complémentaires concernent maturité/CKI et représentation des sources Git dans l'UX.
+[blank-context]
+@@ -162,7 +162,7 @@
+[blank-context]
+ ## 5.11. ML4 — Diagnostic D7/D8/D9, 22 critères et E2E07 (2026-11-11)
+[blank-context]
+-La [réconciliation des capacités ML4](ml4/diagnostic-capacites-qa-recette-ml4.md) reprend **22/22 ML4-AT** avec le statut de campagne Morris du 10 novembre conservé (**3 PASS / 10 PARTIAL / 8 NOT RUN / 1 KNOWN GAP HARD-BLOCKED**) et l'effet limité du rejeu ciblé G1. Le [rattachement individuel R2](ml4/inventaire-r2-d7-d8-d9.md) indexe **213/213 références** propres aux domaines D7/D8/D9 (`113 RG + 100 PF`), sans transformer les parcours Cursor de ML5 en capacités ML4.
++La [réconciliation des capacités ML4](../historique-livraisons/reconciliation-produit/ml4/diagnostic-capacites-qa-recette-ml4.md) reprend **22/22 ML4-AT** avec le statut de campagne Morris du 10 novembre conservé (**3 PASS / 10 PARTIAL / 8 NOT RUN / 1 KNOWN GAP HARD-BLOCKED**) et l'effet limité du rejeu ciblé G1. Le [rattachement individuel R2](../historique-livraisons/reconciliation-produit/ml4/inventaire-r2-d7-d8-d9.md) indexe **213/213 références** propres aux domaines D7/D8/D9 (`113 RG + 100 PF`), sans transformer les parcours Cursor de ML5 en capacités ML4.
+[blank-context]
+ **Acquis :** intégration GitHub App/OAuth et lecture REAL ciblées ; publication documentaire API/Studio REAL bornée antérieure (commit et PR ouverte sur sandbox), code de mandat D6/fingerprint/permissions/restrictions et dédoublonnage/réconciliation ; G1 a qualifié un chemin absent sous ref vérifiée, préparé un diff D7 `PREPARED/CREATE` et corrigé une provenance ciblée en LIVE. **Réserves :** en USER RECETTE aucune nouvelle mutation Git R12, R13/R14 non exécutés, **merge REAL hard-blocked** ; `ML4-REC-08` demeure un FAIL LIVE de narration malgré `D4 REVISE AVAILABLE` ; multi-compte/revocation/adversarial et fidélité Figma/runtime insuffisamment prouvés.
+[blank-context]
 ```
 
-## Fichier projects/sfia-studio-next/web/tests/continuous-integration/held-production-access.test.ts
+### construction/reconciliation-produit/transversal/synthese-r1-e2e-gate-b.md
 
-```
-import { describe, expect, it } from "vitest";
-import { visibleProductionContent } from "@/components/figma/held-production-access";
-
-const scope = { projectId: "prj_a", attemptId: "efx_a", repository: "org/repo" };
-const reading = { ...scope, path: "src/app.ts", commitSha: "a".repeat(40), content: "CORPS-CI" };
-const piece = {
-  consultable: true,
-  files: [{ path: reading.path, commitSha: reading.commitSha, currentAccess: "authorized" }],
-};
-
-describe("held production confidentiality", () => {
-  it("shows the body only while project, attempt, repository, path, commit and access still match", () => {
-    expect(visibleProductionContent(scope, piece, reading)).toBe("CORPS-CI");
-    expect(visibleProductionContent({ ...scope, projectId: "prj_b" }, piece, reading)).toBeNull();
-    expect(visibleProductionContent({ ...scope, attemptId: "efx_b" }, piece, reading)).toBeNull();
-    expect(visibleProductionContent({ ...scope, repository: "org/other" }, piece, reading)).toBeNull();
-    expect(visibleProductionContent(scope, piece, { ...reading, path: "src/other.ts" })).toBeNull();
-    expect(visibleProductionContent(scope, piece, { ...reading, commitSha: "b".repeat(40) })).toBeNull();
-    expect(visibleProductionContent(scope, {
-      consultable: true,
-      files: [{ ...piece.files[0]!, currentAccess: "inaccessible" }],
-    }, reading)).toBeNull();
-    expect(visibleProductionContent(scope, piece, null)).toBeNull();
-  });
-
-  it("does not resurrect a cleared body when the right returns", () => {
-    const revoked = visibleProductionContent(scope, {
-      consultable: true,
-      files: [{ ...piece.files[0]!, currentAccess: "inaccessible" }],
-    }, reading);
-    expect(revoked).toBeNull();
-    const restoredWithoutNewRead = visibleProductionContent(scope, piece, null);
-    expect(restoredWithoutNewRead).toBeNull();
-    expect(visibleProductionContent(scope, piece, reading)).toBe("CORPS-CI");
-  });
-});
+```diff
+--- construction/reconciliation-produit/transversal/synthese-r1-e2e-gate-b.md
++++ construction/reconciliation-produit/transversal/synthese-r1-e2e-gate-b.md
+@@ -14,17 +14,17 @@
+[blank-context]
+ | Lot et domaines R2 | Couverture de référence publiée | Acquis probants et limite déterminante |
+ | --- | --- | --- |
+-| [ML1 D1–D2](../ml1/consolidation-capacites-reserves-ml2-ml4.md) | **115 identifiants** (55 D1 + 60 D2, dont 12 candidats) ; **8 capacités** | Création/sas/fil source et PG, recette R01 ciblée ; statuts, erreurs 401, perte ACK, concurrence de préparation et UX restent à qualifier |
+-| [ML2 D3–D4](../ml2/consolidation-capacites-qa-reserves-ml2-ml4.md) | **164 identifiants** (118 D3 + 46 D4), **17 capacités**, Q01–29/COG01–07/OBS01–12 | Nora LIVE et documents D4 en vrais cas bornés ; autonomie cognitive, sélection D4, narration après effet et restitution riche non démontrées globalement |
+-| [ML3 D5–D6](../ml3/diagnostic-pilotage-decisions-d5-d6.md) | **136 identifiants** (77 RG/59 PF), B01–B18 | Cycle/décision/restriction sous vrai contrôle, T01–T08 LIVE 8/8 et C03 ; B08 maturité, CKI DELIVERED, reprise sans blocage en réserve |
+-| [ML4 D7–D9](../ml4/diagnostic-capacites-qa-recette-ml4.md) | **213 identifiants** (113 RG/100 PF), **22 critères ML4-AT** | OAuth et publication/PR REAL API bornées, G1 préparation ciblée ; publication USER R12→R13→R14 non terminée, merge REAL hard-blocked, REC-08 FAIL |
++| [ML1 D1–D2](../../historique-livraisons/reconciliation-produit/ml1/consolidation-capacites-reserves-ml2-ml4.md) | **115 identifiants** (55 D1 + 60 D2, dont 12 candidats) ; **8 capacités** | Création/sas/fil source et PG, recette R01 ciblée ; statuts, erreurs 401, perte ACK, concurrence de préparation et UX restent à qualifier |
++| [ML2 D3–D4](../../historique-livraisons/reconciliation-produit/ml2/consolidation-capacites-qa-reserves-ml2-ml4.md) | **164 identifiants** (118 D3 + 46 D4), **17 capacités**, Q01–29/COG01–07/OBS01–12 | Nora LIVE et documents D4 en vrais cas bornés ; autonomie cognitive, sélection D4, narration après effet et restitution riche non démontrées globalement |
++| [ML3 D5–D6](../../historique-livraisons/reconciliation-produit/ml3/diagnostic-pilotage-decisions-d5-d6.md) | **136 identifiants** (77 RG/59 PF), B01–B18 | Cycle/décision/restriction sous vrai contrôle, T01–T08 LIVE 8/8 et C03 ; B08 maturité, CKI DELIVERED, reprise sans blocage en réserve |
++| [ML4 D7–D9](../../historique-livraisons/reconciliation-produit/ml4/diagnostic-capacites-qa-recette-ml4.md) | **213 identifiants** (113 RG/100 PF), **22 critères ML4-AT** | OAuth et publication/PR REAL API bornées, G1 préparation ciblée ; publication USER R12→R13→R14 non terminée, merge REAL hard-blocked, REC-08 FAIL |
+ | **Neuf domaines** | **628/628 références indexées individuellement dans les annexes** | **INDEXED/MAPPED ≠ IMPLEMENTED par règle ≠ PASS/BEHAVIOR PROVEN ≠ ADOPTED**. Addenda/candidats conservés selon leur statut source. |
+[blank-context]
+ **Les décisions historiques restent distinctes :** ML1 et ML3 clôturés par Morris avec réserves ; ML2 accepté fonctionnellement avec réserves ; **ML4 non accepté globalement** ; R6/ML5 non engagés. Les compléments approuvés en SPEC ne deviennent pas des comportements prouvés.
+[blank-context]
+ ## 2. Réconciliation de chacune des 43 étapes nominales de R1
+[blank-context]
+-Les noms d'étapes sont extraits des [sept scénarios R1 §§2.30–2.36](../../../cadrage/vision-produit.md). Une ligne signifie **contrat retrouvé + preuve/limite assignée**, non test passé. Voir les diagnostics [E2E01](../ml1/reconciliation-e2e01-nora-connaissance.md), [E2E02/04](../ml3/reconciliation-e2e02-e2e04-continuite-autorite-git.md), [E2E03/04](../ml2/reconciliation-e2e03-e2e04-preuves.md), [E2E07](../ml4/diagnostic-capacites-qa-recette-ml4.md).
++Les noms d'étapes sont extraits des [sept scénarios R1 §§2.30–2.36](../../../cadrage/vision-produit.md). Une ligne signifie **contrat retrouvé + preuve/limite assignée**, non test passé. Voir les diagnostics [E2E01](../../historique-livraisons/reconciliation-produit/ml1/reconciliation-e2e01-nora-connaissance.md), [E2E02/04](../../historique-livraisons/reconciliation-produit/ml3/reconciliation-e2e02-e2e04-continuite-autorite-git.md), [E2E03/04](../../historique-livraisons/reconciliation-produit/ml2/reconciliation-e2e03-e2e04-preuves.md), [E2E07](../../historique-livraisons/reconciliation-produit/ml4/diagnostic-capacites-qa-recette-ml4.md).
+[blank-context]
+ ### E2E01 — créer un projet et poursuivre la conversation
+[blank-context]
+@@ -112,7 +112,7 @@
+ | --- | --- | --- | --- |
+ | **X-01 — Vérité après effet** | [ML4 REC-08](../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md) : D4 `REVISE AVAILABLE`, Nora affirme ne pas sauvegarder. Liens ML2-COV, ML3-X-02/03, ML4-COV-03 | **Contradiction LIVE observée**, cause exacte à prouver ; D3/D4/D8. Une seule anomalie transverse, pas trois | Reconstituer même génération/intention/qualification/effet/ACK/continuation/UI ; CREATE/REVISE/UNKNOWN et preuve de réponse conforme |
+ | **X-02 — Mémoire et raisonnement utiles** | D4 persiste, sélection `lexical-heuristic`, points ouverts R01-F absents, B08 sans oracle maturité, C03 CKI RESOLVED | **CODE + PG/LIVE borné / QUALITÉ NON PROUVÉE** ; D3/D4/D5 | Question reformulée après session/cycle, source datée et décision D6 applicable ; contrôle de ce que Nora choisit réellement |
+-| **X-03 — Continuité malgré incertitude** | D2-GAP-02 ACK perdu UI ; D2-GAP-03/04 risques concurrents ; [ML3-X-01](../ml3/reconciliation-e2e02-e2e04-continuite-autorite-git.md) pending bloque message non mutatif ; ML3-X-02/03 retour conditionnel | **BLOCAGE CODE CONSTATÉ + RISQUES À INJECTER**, aucune perte DB alléguée ; D1–D6 | Scénario combiné PG/BROWSER/LIVE : effet enregistré, réponse perdue, commande réconciliée, dialogue indépendant continu, pas de duplication |
++| **X-03 — Continuité malgré incertitude** | D2-GAP-02 ACK perdu UI ; D2-GAP-03/04 risques concurrents ; [ML3-X-01](../../historique-livraisons/reconciliation-produit/ml3/reconciliation-e2e02-e2e04-continuite-autorite-git.md) pending bloque message non mutatif ; ML3-X-02/03 retour conditionnel | **BLOCAGE CODE CONSTATÉ + RISQUES À INJECTER**, aucune perte DB alléguée ; D1–D6 | Scénario combiné PG/BROWSER/LIVE : effet enregistré, réponse perdue, commande réconciliée, dialogue indépendant continu, pas de duplication |
+ | **X-04 — Publication Git USER** | REAL provider antérieur : commit + PR OPEN bornés ; G1 `PREPARED/CREATE` avec diff ; [R12/R13/R14](../../ml4-integration-git/recette-ml4-r01-r14-anomalies.md) USER non finis | **CAPACITÉ PRÉSENTE, E2E RECETTE MANQUANT** ; D6–D9 | Après GO distinct : inspection, D6, commit et PR réels sur sandbox, références relues, reprise HEAD/ACK, D8 limité au réellement vérifié |
+ | **X-05 — Droits, rôles et sûreté des refus** | PG owners/fingerprint/revocation, T08 citation fausse non exécutoire ; Git hostile, révocation, organisations PENDING, multi-Pilotes REAL non exercés ensemble | **SOURCE IMPLEMENTED + NEGATIVE REAL INCOMPLETE**, pas de fuite ou bypass démontré ; D1/D4/D6–D9 | Cas adversariaux et retrait de droit au point d'effet, projet B sur dépôt partagé ; aucune mutation/transfert de mandat |
+ | **X-06 — Valeur UX et fidélité Figma** | Sas formulaire/Markdown brut, source Git invisible dans vue Travail, G4 19/20 transpositions **déclarées** ; [F2/G5 NOT RUN](../../convergence-ux-parcours-pilote-nora/as-built-g4-figma-ux-transposition-2026-11-08.md), responsive R10 mineur différé | **ÉCART UX VÉCU + CONFORMITÉ VISUELLE NON QUALIFIÉE** ; R3/D3/facades | Captures Figma/browser à SHA, état, data, viewport, font et DPR identiques ; rail F1 246/246/240/244 et delta F2 ≤2 CSS px sur rectangles stables, décision Morris |
 ```
 
-## Fichier projects/sfia-studio-next/web/tests/continuous-integration/product-integrity.test.ts
+### ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md
 
-```
-import { describe, expect, it } from "vitest";
-import { db } from "@/db/client";
-import { humanDecisions, pilots } from "@/db/schema";
-import { eq } from "drizzle-orm";
-import { createProjectCommand } from "@/domains/preparation/create-project";
-import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
-import { savePreparationDocument } from "@/domains/document/service";
-import { insertHumanDecision, markDecisionState } from "@/domains/decisions/service";
-import { openCycle } from "@/domains/pilotage/service";
-import { prepareCursorExecution } from "@/domains/execution/cursor-attempt-service";
-import { dispatchPublication } from "@/domains/execution/effect-service";
-import { createDevTestSession } from "@/domains/identity/session";
-import { assertOpenAiKeyForLane } from "@/lib/openai-lane-guard";
-import { resolveCursorAdapterMode } from "@/domains/execution/cursor-sdk-adapter";
-import { resolveConfiguredEffectProviderMode } from "@/domains/integrations/github-provider";
-import { devHistoricalStartupHeld } from "@/domains/execution/cursor-autonomous-restitution";
-import { attachConfiguredLiveCampaignFromEnv } from "@/domains/conversation/provider-emission-frontier";
-import { assertOutboundHasNoPrivateLeak } from "@/domains/conversation/public-web-search-frontier";
-import { canAttachWebSearchTool } from "@/domains/conversation/web-search-tools";
-import {
-  attemptIdsIntroducedByStoredTurn,
-  WITHHELD_DERIVED_RESPONSE,
-} from "@/domains/knowledge/derived-consultation";
-import { newId } from "@/lib/ids";
-import postgres from "postgres";
-
-async function pilot(name: string) {
-  const id = newId("pilot");
-  await db.insert(pilots).values({ id, displayName: name });
-  return id;
-}
-
-function projectIdOf(created: { status: string; projectId?: string }): string {
-  if (created.status !== "CREATED" || !created.projectId) {
-    throw new Error(`project was not created: ${created.status}`);
-  }
-  return created.projectId;
-}
-
-async function projectFor(owner: string) {
-  const preparation = await openOrCreatePreparation(owner);
-  const name = `Atelier ${preparation.id.slice(-8)}`;
-  const revision = await updatePreview(owner, preparation.id, name, "Synthèse synthétique", preparation.creationRevision);
-  const created = await createProjectCommand({
-    pilotId: owner,
-    preparationId: preparation.id,
-    expectedCreationRevision: revision,
-    projectName: name,
-    previewSummary: "Synthèse synthétique",
-    idempotencyKey: newId("idem"),
-  });
-  return { preparation, created, name };
-}
-
-describe("identity, preparation and project", () => {
-  it("keeps a preparation and creates one durable project on replay", async () => {
-    const owner = await pilot("Pilote A");
-    const preparation = await openOrCreatePreparation(owner);
-    const reloaded = await openOrCreatePreparation(owner, preparation.id);
-    expect(reloaded.id).toBe(preparation.id);
-    const name = `Atelier ${preparation.id.slice(-8)}`;
-    const revision = await updatePreview(owner, preparation.id, name, "Synthèse synthétique", preparation.creationRevision);
-    const input = {
-      pilotId: owner,
-      preparationId: preparation.id,
-      expectedCreationRevision: revision,
-      projectName: name,
-      previewSummary: "Synthèse synthétique",
-      idempotencyKey: newId("idem"),
-    };
-    const created = await createProjectCommand(input);
-    const replay = await createProjectCommand(input);
-    expect(created.status).toBe("CREATED");
-    expect(replay.status).toBe("ALREADY_CREATED");
-    if (created.status === "CREATED" && replay.status === "ALREADY_CREATED") {
-      expect(replay.projectId).toBe(created.projectId);
-    }
-  });
-
-  it("refuses another pilot access to the preparation", async () => {
-    const owner = await pilot("Pilote propriétaire");
-    const other = await pilot("Pilote autre");
-    const preparation = await openOrCreatePreparation(owner);
-    await expect(openOrCreatePreparation(other, preparation.id)).rejects.toThrow("NOT_FOUND");
-    await expect(
-      updatePreview(other, preparation.id, "Nom", "Résumé", preparation.creationRevision),
-    ).rejects.toThrow("FORBIDDEN");
-  });
-});
-
-describe("documents, decisions and trajectory", () => {
-  it("keeps a document revision and refuses the other pilot", async () => {
-    const owner = await pilot("Pilote document");
-    const other = await pilot("Pilote étranger");
-    const preparation = await openOrCreatePreparation(owner);
-    const correlationKey = newId("doc");
-    const saved = await savePreparationDocument(
-      owner,
-      preparation.id,
-      "Note",
-      "Contenu initial",
-      undefined,
-      { correlationKey },
-    );
-    expect(saved.status).toBe("AVAILABLE");
-    if (saved.status !== "AVAILABLE") return;
-    const replay = await savePreparationDocument(
-      owner,
-      preparation.id,
-      "Note",
-      "Contenu initial",
-      undefined,
-      { correlationKey },
-    );
-    expect("documentId" in replay && replay.documentId).toBe(saved.documentId);
-    await expect(
-      savePreparationDocument(other, preparation.id, "Note", "Fuite", undefined, {
-        correlationKey: newId("leak"),
-      }),
-    ).rejects.toThrow("NOT_FOUND");
-  });
-
-  it("records and revokes a pilot decision without accepting a model as authority", async () => {
-    const owner = await pilot("Pilote décideur");
-    const { created } = await projectFor(owner);
-    expect(created.status).toBe("CREATED");
-    const decisionId = await db.transaction((tx) =>
-      insertHumanDecision(tx, {
-        projectId: projectIdOf(created),
-        pilotId: owner,
-        sourceKind: "PILOT",
-        sourceRef: "synthetic",
-        kind: "AUTHORIZATION",
-        objectRef: projectIdOf(created),
-        statement: "Le Pilote autorise cette version.",
-      }),
-    );
-    const [stored] = await db.select().from(humanDecisions).where(eq(humanDecisions.id, decisionId));
-    expect(stored?.pilotId).toBe(owner);
-    expect(stored?.state).toBe("APPLICABLE");
-    await db.transaction((tx) => markDecisionState(tx, decisionId, "REVOKED"));
-    const [revoked] = await db.select().from(humanDecisions).where(eq(humanDecisions.id, decisionId));
-    expect(revoked?.state).toBe("REVOKED");
-  });
-
-  it("opens a cycle for the owning pilot and refuses the other", async () => {
-    const owner = await pilot("Pilote trajectoire");
-    const other = await pilot("Pilote hors projet");
-    const { created } = await projectFor(owner);
-    expect(created.status).toBe("CREATED");
-    const opened = await openCycle(owner, projectIdOf(created), {
-      clientCommandKey: newId("cmd"),
-      expectedRevision: 0,
-      sourceRef: "synthetic-cycle",
-      cycleType: "CADRAGE",
-      objective: "Qualifier le socle",
-    });
-    expect(opened.status === "APPLIED" || opened.status === "ALREADY_APPLIED").toBe(true);
-    await expect(
-      openCycle(other, projectIdOf(created), {
-        clientCommandKey: newId("cmd"),
-        expectedRevision: 0,
-        sourceRef: "foreign-cycle",
-        cycleType: "CADRAGE",
-      }),
-    ).rejects.toThrow("Projet introuvable");
-  });
-});
-
-describe("boundaries and confidentiality", () => {
-  it("fails closed without an OpenAI credential and does not admit a live campaign", () => {
-    const guard = assertOpenAiKeyForLane({ STUDIO_LANE: "CI" } as unknown as NodeJS.ProcessEnv);
-    expect(guard.ok).toBe(false);
-    expect(() =>
-      attachConfiguredLiveCampaignFromEnv({
-        STUDIO_LANE: "CI",
-        SFIA_G_LIVE_API: "1",
-      } as unknown as NodeJS.ProcessEnv),
-    ).toThrow(/DEV-only/);
-  });
-
-  it("keeps Cursor and GitHub scripted and does not hold startup for a non-DEV lane", () => {
-    expect(resolveCursorAdapterMode()).toBe("SCRIPTED");
-    expect(resolveConfiguredEffectProviderMode()).toBe("SCRIPTED");
-    expect(devHistoricalStartupHeld()).toBe(false);
-    expect(canAttachWebSearchTool({ profile: "operational", profileType: "OPERATIONAL_PROVISIONAL" } as never)).toBe(false);
-  });
-
-  it("detects a private marker in an outbound web payload", () => {
-    const result = assertOutboundHasNoPrivateLeak(
-      { query: "contrat secret-pilote" },
-      ["secret-pilote"],
-    );
-    expect(result.ok).toBe(false);
-  });
-
-  it("inherits a stored mobilized attempt and does not invent one for an older turn", () => {
-    const inherited = attemptIdsIntroducedByStoredTurn(
-      JSON.stringify({ mobilizedAttemptIds: ["efx_inherited"] }),
-    );
-    const historical = attemptIdsIntroducedByStoredTurn(JSON.stringify({}));
-    expect(inherited).toEqual(["efx_inherited"]);
-    expect(historical).toEqual([]);
-    expect(WITHHELD_DERIVED_RESPONSE.length).toBeGreaterThan(0);
-  });
-
-  it("refuses the operator test login on the CI lane", async () => {
-    process.env.STUDIO_DEV_TEST_LOGIN = "1";
-    await expect(
-      createDevTestSession("a", { host: "127.0.0.1:3310" }),
-    ).rejects.toThrow("DEV_TEST_LOGIN_LANE_FORBIDDEN");
-    delete process.env.STUDIO_DEV_TEST_LOGIN;
-  });
-});
-
-describe("effect frontiers", () => {
-  it("refuses to prepare a Cursor attempt when the contract does not exist", async () => {
-    const owner = await pilot("Préparation technique");
-    const { created } = await projectFor(owner);
-    expect(created.status).toBe("CREATED");
-    await expect(
-      prepareCursorExecution({
-        pilotId: owner,
-        projectId: projectIdOf(created),
-        contractId: newId("ctr"),
-        correlationKey: newId("corr"),
-      }),
-    ).rejects.toThrow("Contrat technique introuvable");
-  });
-
-  it("refuses a publication when no attempt exists", async () => {
-    const owner = await pilot("Publication");
-    const { created } = await projectFor(owner);
-    expect(created.status).toBe("CREATED");
-    await expect(
-      dispatchPublication({
-        pilotId: owner,
-        projectId: projectIdOf(created),
-        attemptId: newId("efx"),
-      }),
-    ).rejects.toThrow("Tentative introuvable");
-  });
-});
-
-describe("schema constraints", () => {
-  it("rejects a new technical contract that has no intervention", async () => {
-    const owner = await pilot("Pilote contrat");
-    const { created } = await projectFor(owner);
-    expect(created.status).toBe("CREATED");
-    const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
-    let rejected = false;
-    try {
-      await sql.unsafe(
-        `insert into technical_contracts (
-           id, project_id, pilot_id, contract_key, version, fingerprint, status, instruction_text
-         ) values ($1, $2, $3, 'bare', 1, 'fp', 'DRAFT', 'sans intervention')`,
-        [newId("ctr"), projectIdOf(created), owner],
-      );
-    } catch (error) {
-      rejected = String(error).includes("realization intervention required");
-    }
-    await sql.end();
-    expect(rejected).toBe(true);
-  });
-});
+```diff
+--- construction/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md
++++ ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md
+@@ -6,7 +6,7 @@
+ | Version | **v0.7 — 17 novembre 2026 : revue transverse de cohérence des cinq sujets, clarifications rédactionnelles et oracles E2E** |
+ | Statut | **VALIDATED SPEC Morris : UX-002 et Sujets 02 à 05** ; **revue transverse de cohérence DOCUMENTED au §13, sans nouvel arbitrage**. Les cinq sujets sont clos en conception UX ; **Ensemble 05 non reçu/non clos**, contrat visuel, architecture, réalisation et preuves RECETTE encore ouverts |
+ | Autorité | Morris : arbitrages UX ; ChatGPT : formalisation et revue ; Cursor : réalisation technique sous GO distinct |
+-| Référentiel de suivi | [Registre central ML4D](registre-central-revues.md) |
++| Référentiel de suivi | [Registre central ML4D](../../../construction/convergence-ux-ui-globale/registre-central-revues.md) |
+ | Branche documentaire | docs/next-ml4d-registre-revues-20261116 — candidate, distincte de main |
+ | Base Git vérifiée à la rédaction | main @ 997d4c4e8204993de7107552898c8cc08cd3b0ed |
+ | Frontières | Conception ≠ code livré ≠ preuve navigateur après correction ≠ Gate C / ML5 / STABLE / ADOPTED |
+@@ -25,15 +25,15 @@
+[blank-context]
+ ## 2. Sources et précédence
+[blank-context]
+-- [SEF v0.2](../../governance/SEF.md) : construction par capacité, propriétaires, preuves et gates.
+-- [Roadmap Next](../../governance/roadmap.md) et [décision ML4C / ML4D](../../governance/decisions/2026-11-11-r5-convergence-fonctionnelle-ux-trajectoire.md).
+-- [Vision R1 — §2.32, E2E 03](../../cadrage/vision-produit.md) : restitution cognitive structurée/adaptative, catalogue indicatif non fermé, composition selon la demande et frontière d’autorité (VALIDATED BY MORRIS).
+-- [R2 D3 — RG-CONV-006, RG-UX-001..003, PF-24 et PF-29](../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md) : fidélité, proportionnalité, restitution interactive et tableau conversationnel distinct d’un document (VALIDATED SPEC).
+-- [Conception R3 Espace projet et interaction Pilote–Nora](../../ux-ui/espace-projet-interaction-pilote-nora.md), **§§23–25 et §39** : grammaire de restitution, réponse composite, actions contextuelles et fil unique ; hypothèses multi-chat antérieures superseded.
+-- [Conduite gouvernée de Nora](../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md) et [connaissance / continuité D4](../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md).
+-- [Conception Sas / continuité D2](../../conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md).
++- [SEF v0.2](../../../governance/SEF.md) : construction par capacité, propriétaires, preuves et gates.
++- [Roadmap Next](../../../governance/roadmap.md) et [décision ML4C / ML4D](../../../governance/decisions/2026-11-11-r5-convergence-fonctionnelle-ux-trajectoire.md).
++- [Vision R1 — §2.32, E2E 03](../../../cadrage/vision-produit.md) : restitution cognitive structurée/adaptative, catalogue indicatif non fermé, composition selon la demande et frontière d’autorité (VALIDATED BY MORRIS).
++- [R2 D3 — RG-CONV-006, RG-UX-001..003, PF-24 et PF-29](../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md) : fidélité, proportionnalité, restitution interactive et tableau conversationnel distinct d’un document (VALIDATED SPEC).
++- [Conception R3 Espace projet et interaction Pilote–Nora](../../espace-projet-interaction-pilote-nora.md), **§§23–25 et §39** : grammaire de restitution, réponse composite, actions contextuelles et fil unique ; hypothèses multi-chat antérieures superseded.
++- [Conduite gouvernée de Nora](../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md) et [connaissance / continuité D4](../../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md).
++- [Conception Sas / continuité D2](../../../conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md).
+ - [Figma Travail](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=652-8), [conversation et composition R3 94:214](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=94-214), [variante réponses composites 162:817](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=162-817), [reprise 96:370](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=96-370) : **références visuelles candidates**, sans preuve de comportement ou de disponibilité réelle. Les cinq groupes du message composite R3 (investigation, comparaison, parcours, recommandation, actions) ont été retrouvés en lecture native Figma pendant la revue ; ce sont des exemples, **pas une trame obligatoire**.
+-- [Registre central ML4D](registre-central-revues.md), UX-002 et réception UX-006.
++- [Registre central ML4D](../../../construction/convergence-ux-ui-globale/registre-central-revues.md), UX-002 et réception UX-006.
+[blank-context]
+ Décisions applicables et code/preuves Git priment sur les hypothèses R3 historiques. Le présent contrat précise le comportement UX approuvé, sans affirmer sa réalisation.
+[blank-context]
+@@ -287,7 +287,7 @@
+ | **5. Consultation durable** | Les références historiques restent lisibles, et leurs liens/action de **lecture** restent utilisables si la cible et les permissions sont actuelles. | **Ne pas appliquer l'expiration §6.8 aux liens de consultation** ; revérifier droits, disponibilité et actualité au clic. |
+ | **6. Synthèse puis profondeur accessible** | Résultat et réserves essentiels d'abord ; détails accessibles à la demande. La concision ne supprime pas les informations obligatoires d'un bilan D8. | Aucune obligation de neuf cartes ou sections visibles dans chaque message. |
+[blank-context]
+-**Règle D8 applicable aux bilans de réalisations :** [R2 Résultats et preuves §8.2](../../conception-fonctionnelle/resultats-et-preuves.md) prévoit **neuf rubriques accessibles** : résumé, prévu, réalisé, évaluation, écarts/réserves, impact projet, verdict D8, recommandation/suite et sources vérifiées. Une réponse courte peut synthétiser les points déterminants ; **les rubriques et preuves pertinentes demeurent accessibles** dans les surfaces/résultats dont la responsabilité appartient à D8. Pour un résultat complexe ou à risque, Nora peut composer une restitution plus approfondie sans trame graphique fixe.
++**Règle D8 applicable aux bilans de réalisations :** [R2 Résultats et preuves §8.2](../../../conception-fonctionnelle/resultats-et-preuves.md) prévoit **neuf rubriques accessibles** : résumé, prévu, réalisé, évaluation, écarts/réserves, impact projet, verdict D8, recommandation/suite et sources vérifiées. Une réponse courte peut synthétiser les points déterminants ; **les rubriques et preuves pertinentes demeurent accessibles** dans les surfaces/résultats dont la responsabilité appartient à D8. Pour un résultat complexe ou à risque, Nora peut composer une restitution plus approfondie sans trame graphique fixe.
+[blank-context]
+ **Exemple de distinction non probatoire :** « Cursor déclare les tests réussis, mais les sorties ne sont pas accessibles » → statut visible **tests déclarés, non vérifiés ; conformité globale non démontrée**. Ne pas transformer le rapport en certificat, ni une conformité technique en HumanDecision. Un commit vérifié sur branche candidate ne vaut pas merge `main`.
+[blank-context]
+@@ -485,7 +485,7 @@
+[blank-context]
+ **Référence ergonomique choisie :** vidéo ChatGPT fournie par Morris le 17/11/2026, inspectée dans la conversation : annonce initiale du travail, étapes de recherche/consultation telles que Figma rendues intelligibles, évolution de l'étape vers son résultat, puis réponse construite progressivement. **Référence UX fournie par l'utilisateur, non déposée dans Git** ; elle ne démontre aucune capacité existante de Studio, aucun événement backend ni la disponibilité d'un fournisseur. Morris a explicitement confirmé que cette dynamique est la cible souhaitée et validé ensuite les activités longues / l'historique repliable, puis les règles d'erreurs et de reprise.
+[blank-context]
+-**Sources propriétaires :** [R2 D3 — conversation et continuité](../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md) ; [R2 D4 — connaissance/continuité](../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md) ; [R2 D6 — décisions et gouvernance du Pilote](../../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md) ; [R2 D7 — réalisation, tentatives, inconnus](../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md) ; [R2 D8 — résultats et preuves](../../conception-fonctionnelle/resultats-et-preuves.md) ; [R3 Espace projet](../../ux-ui/espace-projet-interaction-pilote-nora.md). Aucun nouveau registre de tentative/preuve, de décision ni de raisonnement interne.
++**Sources propriétaires :** [R2 D3 — conversation et continuité](../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md) ; [R2 D4 — connaissance/continuité](../../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md) ; [R2 D6 — décisions et gouvernance du Pilote](../../../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md) ; [R2 D7 — réalisation, tentatives, inconnus](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md) ; [R2 D8 — résultats et preuves](../../../conception-fonctionnelle/resultats-et-preuves.md) ; [R3 Espace projet](../../espace-projet-interaction-pilote-nora.md). Aucun nouveau registre de tentative/preuve, de décision ni de raisonnement interne.
+[blank-context]
+ **IN UX :** attente Nora, marqueur d'activité, étapes contextuelles réelles, conclusion d'étapes, réponses longues/progressives, attente prolongée, historique compact consultable, erreur d'envoi, réponse interrompue, outils indisponibles, `pending/UNKNOWN` métier, session/retour et contrôle de reprise. **OUT :** streaming/API/événements/heartbeat ou horodatage technique décidés ici, moteur de workflow parallèle, exposition de la chaîne de pensée interne, log de secrets et actions techniques autorisées implicitement.
+[blank-context]
+@@ -594,7 +594,7 @@
+[blank-context]
+ **Séparation décidée par Morris :** **Ensemble 05 = visualisation rapide pendant le dialogue ; Ensemble 06 — Documents et Journal = bibliothèque, comparaison/versions, édition et révision documentaire assistée par Nora selon les capacités réelles.** Les propositions de sélection de texte, injection de contexte dans le compositeur et bouton « Demander à Nora » dans la visionneuse ont été **retirées du périmètre approuvé**. Aucun éditeur universel, second chat, moteur documentaire ou nouvelle fonctionnalité d'édition n'est décidé ici.
+[blank-context]
+-**Sources existantes :** [Figma Travail](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=652-8), [Figma inspection](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=94-370), [Figma révision/inspection](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=97-359) ; [R3 §17 inspection](../../ux-ui/espace-projet-interaction-pilote-nora.md) (hypothèses plus larges non automatiquement retenues dans Travail), [R2 D3 RG-UX-004..009](../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md), [D4 RG-KNOW-016..020](../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md). La capture utilisateur et les maquettes examinées ne sont **pas des preuves runtime nouvelles** ni une modification Figma.
++**Sources existantes :** [Figma Travail](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=652-8), [Figma inspection](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=94-370), [Figma révision/inspection](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=97-359) ; [R3 §17 inspection](../../espace-projet-interaction-pilote-nora.md) (hypothèses plus larges non automatiquement retenues dans Travail), [R2 D3 RG-UX-004..009](../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md), [D4 RG-KNOW-016..020](../../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md). La capture utilisateur et les maquettes examinées ne sont **pas des preuves runtime nouvelles** ni une modification Figma.
+[blank-context]
+ ### 12.2. Modes de disposition (VALIDATED SPEC)
+[blank-context]
+@@ -747,4 +747,4 @@
+[blank-context]
+ **Hors preuve de ces huit UAT :** contrat UX-002 de scroll/relecture complet, groupes de choix et expiration, brouillon `sessionStorage` par projet, événements d'activité réels, gestion des états incertains sur tous les parcours, visionneuse 50/50, focus/zoom/split/accessibilité exhaustifs. Les **88 oracles UX candidats** des cinq sujets ne sont pas requalifiés en PASS par ces huit scénarios visuels.
+[blank-context]
+-**Références de suivi :** [dossier de réconciliation](grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md) · [matrice post-UAT C-01…22 V0.10](grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md) · [handoff technique final](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md). Statut : **USER ACCEPTED WITH RESERVES — VISUAL COMPOSITION UAT ONLY / RECONCILIATION PENDING**, sans clôture Ensemble 05, PR/merge ni Gate C.
++**Références de suivi :** [dossier de réconciliation](../../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md) · [matrice post-UAT C-01…22 V0.10](../../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md) · [handoff technique final](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md). Statut : **USER ACCEPTED WITH RESERVES — VISUAL COMPOSITION UAT ONLY / RECONCILIATION PENDING**, sans clôture Ensemble 05, PR/merge ni Gate C.
 ```
 
-## Fichier projects/sfia-studio-next/web/tests/continuous-integration/setup.ts
+### ux-ui/contrats-visuels/convergence-ux-ui-globale/documents-contrat-realisation.md
 
-```
-import { assertApprovedCiDatabaseUrl } from "@/lib/ci-database-gate";
-
-for (const name of [
-  "OPENAI_API_KEY",
-  "GITHUB_TOKEN",
-  "GH_TOKEN",
-  "STUDIO_E2E",
-  "STUDIO_VISUAL_REFERENCE",
-  "STUDIO_DEV_AUTO_SESSION",
-  "STUDIO_DEV_TEST_LOGIN",
-  "SFIA_G_LIVE_API",
-  "SFIA_G_WEB_PUBLIC",
-  "SFIA_REALIZATION_ANALYSIS_LIVE",
-  "STUDIO_FORCE_NORA_FIXTURE",
-  "STUDIO_NORA_SIMULATED_PROVIDER",
-  "SFIA_WEB_SEARCH_ISOLATION_PROVEN",
-]) {
-  delete process.env[name];
-}
-process.env.SFIA_CI_DATABASE_ISOLATION = "synthetic";
-if (!process.env.CI_DATABASE_RUNTIME) process.env.CI_DATABASE_RUNTIME = "local";
-process.env.STUDIO_LANE = "CI";
-process.env.SFIA_COG_PROFILE_TYPE = "TEST_BOUNDARY";
-process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
-process.env.STUDIO_GITHUB_PROVIDER = "scripted";
-process.env.CURSOR_API_KEY = "[synthetic-cursor-key]";
-
-if (!process.env.DATABASE_URL) {
-  throw new Error("CI_DATABASE_URL_MISSING");
-}
-assertApprovedCiDatabaseUrl(process.env.DATABASE_URL);
+```diff
+--- construction/convergence-ux-ui-globale/documents-contrat-realisation.md
++++ ux-ui/contrats-visuels/convergence-ux-ui-globale/documents-contrat-realisation.md
+@@ -10,7 +10,7 @@
+ | Base Git analysée | `mcleland147/sfia-workspace` — `main@d3d199adb782462b93467934f5f1e8a0c98fb492` |
+ | Branche documentaire candidate | `sfia/next-documents-convergence-20261119` — sans PR/merge |
+ | Référence UX validée | [Figma, page 08 — Bibliothèque Documents](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=930-2) — accord Morris du 19/11/2026 |
+-| Contrat amont | [Diagnostic de convergence Documents](documents-diagnostic-convergence.md) — v0.1, accepté en analyse puis publié |
++| Contrat amont | [Diagnostic de convergence Documents](../../../validation-qualite/revues/convergence-ux-ui-globale/documents-diagnostic-convergence.md) — v0.1, accepté en analyse puis publié |
+ | Macro-lot de rattachement | **Ensemble 06 : Journal V4 + Bibliothèque Documents** |
+ | État du code actuel | **IMPLEMENTED partiellement** au SHA Git analysé ; navigateur et comportement LIVE non exécutés dans cette revue |
+ | Étape suivante | Revue/validation Morris du présent contrat ; ensuite seulement qualification du contrat Cursor SFIA v2.6 et GO technique distinct |
 ```
 
-## Fichier projects/sfia-studio-next/web/tests/continuous-integration/synthetic-session.test.ts
+### ux-ui/contrats-visuels/convergence-ux-ui-globale/ensemble-07-projet-trajectoire-conception-fonctionnelle-contrat-ux.md
 
-```
-import { describe, expect, it } from "vitest";
-import { createSyntheticCiSession } from "./synthetic-session";
-
-describe("synthetic CI session", () => {
-  it("is accepted by Better Auth without a product bypass", async () => {
-    const session = await createSyntheticCiSession();
-    expect(session.pilotId.length).toBeGreaterThan(0);
-    expect(session.cookieName).toContain("session_token");
-    expect(session.cookieValue.includes(".")).toBe(true);
-  });
-});
-```
-
-## Fichier projects/sfia-studio-next/web/tests/continuous-integration/synthetic-session.ts
-
-```
-import { serializeSignedCookie } from "better-call";
-import { ensurePilotForAuthUser } from "../../src/domains/identity/provision-pilot";
-import { auth } from "../../src/lib/auth";
-import { assertApprovedCiDatabaseUrl } from "../../src/lib/ci-database-gate";
-
-/**
- * Test-only Better Auth session on the synthetic CI database.
- * The product authentication policy is not changed.
- */
-export async function createSyntheticCiSession(): Promise<{
-  cookieName: string;
-  cookieValue: string;
-  pilotId: string;
-}> {
-  if ((process.env.STUDIO_LANE ?? "") !== "CI") throw new Error("CI_SESSION_LANE");
-  if (process.env.STUDIO_DEV_TEST_LOGIN === "1") throw new Error("CI_SESSION_DEV_LOGIN");
-  const secret = process.env.BETTER_AUTH_SECRET ?? "";
-  if (!secret.startsWith("synthetic-ci-") || secret.length < 32) throw new Error("CI_SESSION_SECRET");
-  assertApprovedCiDatabaseUrl(process.env.DATABASE_URL);
-  const ctx = await auth.$context;
-  const email = `ci-${crypto.randomUUID()}@example.invalid`;
-  const user = await ctx.internalAdapter.createUser({
-    name: "Pilote CI",
-    email,
-    emailVerified: true,
-  }, { method: "oauth" });
-  const session = await ctx.internalAdapter.createSession(user.id);
-  if (!session?.token) throw new Error("CI_SESSION_TOKEN_MISSING");
-  const pilot = await ensurePilotForAuthUser(user.id);
-  const cookieName = ctx.authCookies.sessionToken.name;
-  const serialized = await serializeSignedCookie(cookieName, session.token, secret);
-  const raw = serialized.split(";")[0] ?? "";
-  const cookieValue = decodeURIComponent(raw.slice(raw.indexOf("=") + 1));
-  const resolved = await auth.api.getSession({
-    headers: new Headers({ cookie: `${cookieName}=${cookieValue}` }),
-  });
-  if (!resolved?.user?.id || !resolved.session?.id) throw new Error("CI_SESSION_REJECTED");
-  return { cookieName, cookieValue, pilotId: pilot.pilotId };
-}
+```diff
+--- construction/convergence-ux-ui-globale/ensemble-07-projet-trajectoire-conception-fonctionnelle-contrat-ux.md
++++ ux-ui/contrats-visuels/convergence-ux-ui-globale/ensemble-07-projet-trajectoire-conception-fonctionnelle-contrat-ux.md
+@@ -330,14 +330,14 @@
+ ## 10. Sources et traçabilité
+[blank-context]
+ Sources propriétaires examinées sur la baseline indiquée :
+-- [SEF v0.2, notamment §10](../../governance/SEF.md) — niveaux de contribution et gates.
+-- [Roadmap Next](../../governance/roadmap.md) — Ensemble 06 intégré, ML4D en cours, Gate C ouvert.
+-- [D2 — Création de projet et continuité du sas](../../conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md) — création, idempotence et fil continu.
+-- [D3 — Contexte et conduite gouvernée de Nora](../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md) — initiative et continuité cognitive.
+-- [D4 — Connaissance, sujets et continuité](../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md) — propriétés des sujets et réserves.
+-- [D5 — Trajectoire, cycles et guidance CKI](../../conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md) — cycles, états, maturité, méthode.
+-- [D6 — Décisions et gouvernance du Pilote](../../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md) — autorité des décisions et transitions.
+-- [UX espace projet Pilote–Nora](../../ux-ui/espace-projet-interaction-pilote-nora.md) et [contrat de transposition](../../ux-ui/contrat-transposition-figma-code.md).
++- [SEF v0.2, notamment §10](../../../governance/SEF.md) — niveaux de contribution et gates.
++- [Roadmap Next](../../../governance/roadmap.md) — Ensemble 06 intégré, ML4D en cours, Gate C ouvert.
++- [D2 — Création de projet et continuité du sas](../../../conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md) — création, idempotence et fil continu.
++- [D3 — Contexte et conduite gouvernée de Nora](../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md) — initiative et continuité cognitive.
++- [D4 — Connaissance, sujets et continuité](../../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md) — propriétés des sujets et réserves.
++- [D5 — Trajectoire, cycles et guidance CKI](../../../conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md) — cycles, états, maturité, méthode.
++- [D6 — Décisions et gouvernance du Pilote](../../../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md) — autorité des décisions et transitions.
++- [UX espace projet Pilote–Nora](../../espace-projet-interaction-pilote-nora.md) et [contrat de transposition](../../contrat-transposition-figma-code.md).
+ - [Figma, page 09 — neuf frames 09.01–09.09](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=983-46), **validées par Morris dans la conversation du 20 novembre 2026**.
+ - [Figma, page 03 — pop-up SAS 06 allégée](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1022-112), **validée UX par Morris le 20/11/2026**.
+ - [Figma, page 05 — Travail 05.17, qualification initiale](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1036-114), **validée UX par Morris le 20/11/2026**.
 ```
 
-## Fichier projects/sfia-studio-next/web/tsconfig.continuous-integration.json
+### ux-ui/contrats-visuels/convergence-ux-ui-globale/journal-contrat-fonctionnel-ux-candidat.md
 
+```diff
+--- construction/convergence-ux-ui-globale/journal-contrat-fonctionnel-ux-candidat.md
++++ ux-ui/contrats-visuels/convergence-ux-ui-globale/journal-contrat-fonctionnel-ux-candidat.md
+@@ -40,13 +40,13 @@
+[blank-context]
+ | Source | Fondement applicable | Statut source |
+ | --- | --- | --- |
+-| [Vision cible R1 §§2.8–2.12](../../cadrage/vision-produit.md) | Mémoire vivante transverse du projet, Nora autonome, hiérarchie évolutive, continuité et séparation mémoire/décision | **SOCLE VALIDÉ R1** |
+-| [Connaissance, sujets et continuité — D4 R2](../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md) | Capitalisation sélective, provenance, actualité, récupération, sujets, points ouverts et invariants d'autorité | **SOCLE VALIDÉ R2** |
+-| [Décisions et gouvernance — D6 R2](../../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md) | HumanDecision, autorité, validité et historique : propriété D6, références uniquement côté Journal | **SOCLE VALIDÉ R2** |
+-| [Espace projet — R3](../../ux-ui/espace-projet-interaction-pilote-nora.md) | Journal Sujets/Décisions, inspection et retour vers Travail, consultation autonome et continuité | **CONCEPTION R3 AVEC RÉSERVES** |
+-| [SEF v0.2](../../governance/SEF.md) | Primauté du résultat utilisateur, responsabilités uniques, macro-lots, preuves et gates | **VALIDATED BY MORRIS** |
+-| [Convention de nommage](../../governance/product-naming-conventions.md) | Noms selon responsabilité produit, sans terminologie historique dans les nouveaux concepts | **VALIDATED BY MORRIS** |
+-| [Fiche de reprise Ensemble 06](ensemble-06-documents-journal-reprise.md) et [registre central UX](registre-central-revues.md) | Trajectoire de reprise et statut de revue, sans GO delivery | **DOCUMENTED** |
++| [Vision cible R1 §§2.8–2.12](../../../cadrage/vision-produit.md) | Mémoire vivante transverse du projet, Nora autonome, hiérarchie évolutive, continuité et séparation mémoire/décision | **SOCLE VALIDÉ R1** |
++| [Connaissance, sujets et continuité — D4 R2](../../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md) | Capitalisation sélective, provenance, actualité, récupération, sujets, points ouverts et invariants d'autorité | **SOCLE VALIDÉ R2** |
++| [Décisions et gouvernance — D6 R2](../../../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md) | HumanDecision, autorité, validité et historique : propriété D6, références uniquement côté Journal | **SOCLE VALIDÉ R2** |
++| [Espace projet — R3](../../espace-projet-interaction-pilote-nora.md) | Journal Sujets/Décisions, inspection et retour vers Travail, consultation autonome et continuité | **CONCEPTION R3 AVEC RÉSERVES** |
++| [SEF v0.2](../../../governance/SEF.md) | Primauté du résultat utilisateur, responsabilités uniques, macro-lots, preuves et gates | **VALIDATED BY MORRIS** |
++| [Convention de nommage](../../../governance/product-naming-conventions.md) | Noms selon responsabilité produit, sans terminologie historique dans les nouveaux concepts | **VALIDATED BY MORRIS** |
++| [Fiche de reprise Ensemble 06](../../../construction/chantiers-actifs/convergence-ux-ui-globale/ensemble-06-documents-journal-reprise.md) et [registre central UX](../../../construction/convergence-ux-ui-globale/registre-central-revues.md) | Trajectoire de reprise et statut de revue, sans GO delivery | **DOCUMENTED** |
+[blank-context]
+ ### 2.1. Invariants non négociables hérités de R1/R2
+[blank-context]
+@@ -481,10 +481,10 @@
+ **Nature : HISTORIQUE v0.4.** Les anciens statuts « PARTIEL » de cette matrice décrivent la couverture *à cette époque*. Les quatre compléments ont désormais été **confirmés par Morris et intégrés en §2.2** ; ils ne restent pas des décisions fonctionnelles ouvertes.  Relecture depuis `main@d3d199adb782462b93467934f5f1e8a0c98fb492` ; comparaison avec le présent contrat candidat de branche. Cette revue ne modifie ni les sources R1/R2, ni leurs statuts, ni l'état du code. Les écarts désignent ici **la formulation de notre cible fonctionnelle/UX**, pas une défaillance prouvée du runtime.
+[blank-context]
+ **Sources directement confrontées :**
+-- [R1 §§2.8–2.14 et E2E 04 (§2.33)](../../cadrage/vision-produit.md) : mémoire, hiérarchie, Journal, points ouverts, sources multiples, décision/provenance, reprise ;
+-- [D4 R2 — connaissance, règles RG-KNOW-001..026 et PF-KNOW-01..20](../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md) : seuls §§3–6 et addenda réellement applicables gardent leur qualification d'origine ;
+-- [D3 R2 — Conduite de Nora](../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md) et [cadrage de continuité cognitive](../../cadrage/conduite-intentions-continuite-cognitive-nora-studio.md) ;
+-- [D6 R2 — décisions et gouvernance](../../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md), [D2 R2 — sas et continuité](../../conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md), [D5 R2 — trajectoire](../../conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md), [D8 R2 — résultats et preuves](../../conception-fonctionnelle/resultats-et-preuves.md), [D9 R2 — Git](../../conception-fonctionnelle/integration-git-gouvernee.md), [D1 R2 — accès](../../conception-fonctionnelle/acces-et-portefeuille.md).
++- [R1 §§2.8–2.14 et E2E 04 (§2.33)](../../../cadrage/vision-produit.md) : mémoire, hiérarchie, Journal, points ouverts, sources multiples, décision/provenance, reprise ;
++- [D4 R2 — connaissance, règles RG-KNOW-001..026 et PF-KNOW-01..20](../../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md) : seuls §§3–6 et addenda réellement applicables gardent leur qualification d'origine ;
++- [D3 R2 — Conduite de Nora](../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md) et [cadrage de continuité cognitive](../../../cadrage/conduite-intentions-continuite-cognitive-nora-studio.md) ;
++- [D6 R2 — décisions et gouvernance](../../../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md), [D2 R2 — sas et continuité](../../../conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md), [D5 R2 — trajectoire](../../../conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md), [D8 R2 — résultats et preuves](../../../conception-fonctionnelle/resultats-et-preuves.md), [D9 R2 — Git](../../../conception-fonctionnelle/integration-git-gouvernee.md), [D1 R2 — accès](../../../conception-fonctionnelle/acces-et-portefeuille.md).
+[blank-context]
+ | Famille de besoins R1/R2 | Couverture dans notre contrat v0.4 | Qualification et action candidate |
+ | --- | --- | --- |
 ```
-{
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "plugins": []
-  },
-  "include": [
-    "next-env.d.ts",
-    "src/**/*.ts",
-    "src/**/*.tsx",
-    "tests/continuous-integration/**/*.ts",
-    "scripts/ci/**/*.ts"
-  ],
-  "exclude": ["node_modules", ".next", ".next-e2e"]
-}
+
+### ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/01-cadrage-vision-produit.md
+
+```diff
+--- construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/01-cadrage-vision-produit.md
++++ ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/01-cadrage-vision-produit.md
+@@ -4,7 +4,7 @@
+ **Date de rédaction : 17 novembre 2026.**
+ **Périmètre :** SFIA Studio Next, R5 / ML4D, Ensemble 05 « Travail avec Nora ».
+ **Objet :** inscrire l'ambition, l'historique des constats, les attentes, les limites et la trajectoire d'une restitution conversationnelle visuelle de qualité premium.
+-**Documents liés :** [02 — Conception fonctionnelle & UX](02-conception-fonctionnelle-ux.md) · [03 — Architecture et solution technique candidate](03-architecture-solution-technique.md).
++**Documents liés :** [02 — Conception fonctionnelle & UX](02-conception-fonctionnelle-ux.md) · [03 — Architecture et solution technique candidate](../../../architecture-technique/nora/grammaire-visuelle-conversationnelle/03-architecture-solution-technique.md).
+[blank-context]
+ > **Règle de lecture.** Les décisions de conception déjà consignées dans les sources Next sont signalées **VALIDATED SPEC**. Les orientations nouvellement détaillées dans le présent dossier restent **CANDIDATE / À ARBITRER**. L'expérience E05 et les captures de recette ne sont ni une preuve d'adoption ni un contrat pixel-final. Le dossier est publié sur la branche documentaire candidate ML4D, distincte de `main` ; il ne vaut ni GO Cursor, ni PR, ni merge, ni clôture E05/Gate C.
+[blank-context]
+@@ -129,13 +129,13 @@
+ - [Handoff E05 R05](https://github.com/mcleland147/sfia-workspace/blob/0e078a78f0303f9e99cf174c1caa22aed7629708/sfia-review-handoff/latest-chatgpt-review.md) : **preuve rapportée de candidat local**, rapport de modifications toujours incomplet en diffs ; [ancien handoff E05 avec code de renderer](https://github.com/mcleland147/sfia-workspace/blob/76e7e54ea311f961cc6364de6045a0dfecd02965/sfia-review-handoff/latest-chatgpt-review.md).
+ - [Exploration Figma non validée](https://www.figma.com/design/4NrIqC7Vfroo00r4pczAPb).
+[blank-context]
+-**Sources externes d'appui** : détail et qualification technique dans [03 — Architecture](03-architecture-solution-technique.md). Les constats esthétiques et préférences proviennent des échanges/captures Morris du 17 novembre ; ils ne sont pas présentés comme des décisions Git publiées.
++**Sources externes d'appui** : détail et qualification technique dans [03 — Architecture](../../../architecture-technique/nora/grammaire-visuelle-conversationnelle/03-architecture-solution-technique.md). Les constats esthétiques et préférences proviennent des échanges/captures Morris du 17 novembre ; ils ne sont pas présentés comme des décisions Git publiées.
+[blank-context]
+ ---
+[blank-context]
+ ## Annexe factuelle du 18/11/2026 — réception bornée de la composition visuelle (D1)
+[blank-context]
+-> **Actualisation postérieure, non normative.** Les mentions de conception candidate, d'absence de GO et de non-implémentation dans les paragraphes historiques précédents décrivent **l'état de rédaction du 17/11** ; elles ne doivent pas être lues comme le statut runtime actuel de la **seule composition visuelle**. Cette annexe ne réécrit pas les décisions validées et ne déclare pas l'ensemble Travail réceptionné. Source commune : [dossier UAT](07-dossier-reconciliation-reception.md), [matrice C-01…C-22 V0.10](06-matrice-convergence-vision-realisation.md), [handoff final](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md).
++> **Actualisation postérieure, non normative.** Les mentions de conception candidate, d'absence de GO et de non-implémentation dans les paragraphes historiques précédents décrivent **l'état de rédaction du 17/11** ; elles ne doivent pas être lues comme le statut runtime actuel de la **seule composition visuelle**. Cette annexe ne réécrit pas les décisions validées et ne déclare pas l'ensemble Travail réceptionné. Source commune : [dossier UAT](../../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md), [matrice C-01…C-22 V0.10](../../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md), [handoff final](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md).
+[blank-context]
+ **Résultat utilisateur observé :** Morris a testé en RECETTE huit demandes naturelles et reçu spontanément cartes, matrice, séquence, planning, graphe dirigé, arbre conditionnel, parallélisme et synthèse, sans indiquer de format à Nora. Après correction des réserves graphiques, il a accepté ce **corpus UAT-01…08 avec réserves** le 18/11.
+[blank-context]
 ```
 
-## Fichier projects/sfia-studio-next/web/vitest.continuous-integration.config.ts
+### ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/02-conception-fonctionnelle-ux.md
 
+```diff
+--- construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/02-conception-fonctionnelle-ux.md
++++ ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/02-conception-fonctionnelle-ux.md
+@@ -3,7 +3,7 @@
+ **Statut : REVIEWED BY MORRIS — BASE DOCUMENTAIRE DE TRAVAIL APPROUVÉE LE 17/11/2026 ; règles GV-xx et directions graphiques détaillées CANDIDATE / À ARBITRER, sans adoption pixel-final.**
+ **Date : 17 novembre 2026.**
+ **Périmètre :** Ensemble 05 — fil « Travail avec Nora », R5 / ML4D.
+-**Amont :** [01 — Cadrage et vision produit](01-cadrage-vision-produit.md). **Aval :** [03 — Architecture et solution technique candidate](03-architecture-solution-technique.md).
++**Amont :** [01 — Cadrage et vision produit](01-cadrage-vision-produit.md). **Aval :** [03 — Architecture et solution technique candidate](../../../architecture-technique/nora/grammaire-visuelle-conversationnelle/03-architecture-solution-technique.md).
+ **Sources opposables existantes :** UX-007 §6 et contrats transverses dans [conception UX Next v0.7, branche candidate](https://github.com/mcleland147/sfia-workspace/blob/99b3622b09005cc789bd167775b3ffb9f6f14375/projects/sfia-studio-next/construction/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md), [CT-02 et M1–M5](https://github.com/mcleland147/sfia-workspace/blob/99b3622b09005cc789bd167775b3ffb9f6f14375/projects/sfia-studio-next/construction/convergence-ux-ui-globale/contrat-technique-travail-avec-nora.md).
+[blank-context]
+ > Ce document **complète** la conception ML4D déjà validée, sans la réécrire. Les règles A–F, réponse progressive, sources et interactions validées par Morris le 17/11 restent applicables. Les nouvelles règles GV-xx et les propositions graphiques sont **candidates** jusqu'à arbitrage. Il ne s'agit ni de spécification pixel-final, ni de preuve d'implémentation, ni de GO Cursor.
+@@ -167,7 +167,7 @@
+[blank-context]
+ ## 12. Références
+[blank-context]
+-- [01 — Vision](01-cadrage-vision-produit.md) et [03 — Technique](03-architecture-solution-technique.md) : les noms des étapes et responsabilités sont communs.
++- [01 — Vision](01-cadrage-vision-produit.md) et [03 — Technique](../../../architecture-technique/nora/grammaire-visuelle-conversationnelle/03-architecture-solution-technique.md) : les noms des étapes et responsabilités sont communs.
+ - [Conduite R2 de Nora — RG-CONV-006](https://github.com/mcleland147/sfia-workspace/blob/997d4c4e8204993de7107552898c8cc08cd3b0ed/projects/sfia-studio-next/conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md) ; [R1 vision produit](https://github.com/mcleland147/sfia-workspace/blob/997d4c4e8204993de7107552898c8cc08cd3b0ed/projects/sfia-studio-next/cadrage/vision-produit.md).
+ - [ML4D — UX Travail avec Nora](https://github.com/mcleland147/sfia-workspace/blob/99b3622b09005cc789bd167775b3ffb9f6f14375/projects/sfia-studio-next/construction/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md) ; [contrat technique Next](https://github.com/mcleland147/sfia-workspace/blob/99b3622b09005cc789bd167775b3ffb9f6f14375/projects/sfia-studio-next/construction/convergence-ux-ui-globale/contrat-technique-travail-avec-nora.md) ; [registre central](https://github.com/mcleland147/sfia-workspace/blob/99b3622b09005cc789bd167775b3ffb9f6f14375/projects/sfia-studio-next/construction/convergence-ux-ui-globale/registre-central-revues.md).
+ - [W3C — compréhension du critère Reflow WCAG 1.4.10](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) : reflow sans perte de fonctionnalité/information sur petites largeurs, avec exceptions propres aux contenus bidimensionnels.
+@@ -178,7 +178,7 @@
+[blank-context]
+ ## Annexe factuelle du 18/11/2026 — réception bornée de la composition visuelle (D1)
+[blank-context]
+-> **Actualisation postérieure, non normative.** Les mentions de conception candidate, d'absence de GO et de non-implémentation dans les paragraphes historiques précédents décrivent **l'état de rédaction du 17/11** ; elles ne doivent pas être lues comme le statut runtime actuel de la **seule composition visuelle**. Cette annexe ne réécrit pas les décisions validées et ne déclare pas l'ensemble Travail réceptionné. Source commune : [dossier UAT](07-dossier-reconciliation-reception.md), [matrice C-01…C-22 V0.10](06-matrice-convergence-vision-realisation.md), [handoff final](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md).
++> **Actualisation postérieure, non normative.** Les mentions de conception candidate, d'absence de GO et de non-implémentation dans les paragraphes historiques précédents décrivent **l'état de rédaction du 17/11** ; elles ne doivent pas être lues comme le statut runtime actuel de la **seule composition visuelle**. Cette annexe ne réécrit pas les décisions validées et ne déclare pas l'ensemble Travail réceptionné. Source commune : [dossier UAT](../../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md), [matrice C-01…C-22 V0.10](../../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md), [handoff final](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md).
+[blank-context]
+ **Validation utilisateur de l'échantillon :** UAT-01/02 valident le choix spontané cartes/matrice ; UAT-03/04 la séquence et la chronologie ; UAT-05/06 la convergence dirigée et l'arbre conditionnel ; UAT-07 le parallèle corrigé ; UAT-08 la synthèse éditoriale. Ces faits complètent — sans remplacer — les règles fonctionnelles candidates GV-xx et le contrat UX Travail validé.
+[blank-context]
 ```
-import path from "path";
-import { defineConfig } from "vitest/config";
 
-export default defineConfig({
-  esbuild: { jsx: "automatic" },
-  test: {
-    environment: "node",
-    include: ["tests/continuous-integration/**/*.test.ts"],
-    fileParallelism: false,
-    sequence: { concurrent: false },
-    setupFiles: [path.resolve(__dirname, "tests/continuous-integration/setup.ts")],
-    env: {
-      SFIA_CI_DATABASE_ISOLATION: "synthetic",
-      STUDIO_LANE: "CI",
-      SFIA_COG_PROFILE_TYPE: "TEST_BOUNDARY",
-      SFIA_CURSOR_EFFECT_MODE: "SCRIPTED",
-      STUDIO_GITHUB_PROVIDER: "scripted",
-      SFIA_WEB_SEARCH_ENABLED: "0",
-      SFIA_WEB_SEARCH_LIVE: "0",
-      SFIA_BOOT_DEFER_NORA: "0",
-      SFIA_ADMIN_USAGE_COLLECTOR: "0",
-      CURSOR_API_KEY: "[synthetic-cursor-key]",
-    },
-  },
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
-  },
-});
+### ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/05-contrat-composition-nora-studio.md
+
+```diff
+--- construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/05-contrat-composition-nora-studio.md
++++ ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/05-contrat-composition-nora-studio.md
+@@ -4,7 +4,7 @@
+ **Statut :** `DOCUMENTED / CONTRACT CANDIDATE FOR MORRIS REVIEW` — non implémenté, non adopté
+ **Portée :** R5 / ML4D / Ensemble 05 — réponses conversationnelles dans Travail ; pas les documents Markdown D4.
+ **Amont :** [01 — Cadrage produit](https://github.com/mcleland147/sfia-workspace/blob/241a3c52652e341724b7f423fac73f69df3f1a81/projects/sfia-studio-next/construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/01-cadrage-vision-produit.md) · [02 — Fonctionnel/UX](https://github.com/mcleland147/sfia-workspace/blob/241a3c52652e341724b7f423fac73f69df3f1a81/projects/sfia-studio-next/construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/02-conception-fonctionnelle-ux.md) · [03 — Technique initiale](https://github.com/mcleland147/sfia-workspace/blob/241a3c52652e341724b7f423fac73f69df3f1a81/projects/sfia-studio-next/construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/03-architecture-solution-technique.md).
+-**Architecture :** [04 — Qualification et remplacement E05](04-qualification-architecture-remplacement-e05.md).
++**Architecture :** [04 — Qualification et remplacement E05](../../../architecture-technique/nora/grammaire-visuelle-conversationnelle/04-qualification-architecture-remplacement-e05.md).
+ **Références graphiques :** [Figma R3 / page 06 / écrans 01–09](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=742-2).
+[blank-context]
+ > **Statut des règles.** Les principes A–F de l'UX Travail et les orientations M1–M5 sont déjà validés en conception Next. Les règles `CV-*`, les limites, la version de payload et les exemples ci-dessous sont **proposés pour revue**. Ils ne créent pas une doctrine supplémentaire ou un moteur de décision. Le contrat définit des comportements attendus et des preuves discriminantes, non une promesse de garantie graphique absolue.
+@@ -265,7 +265,7 @@
+[blank-context]
+ ## Annexe factuelle du 18/11/2026 — réception bornée de la composition visuelle (D1)
+[blank-context]
+-> **Actualisation postérieure, non normative.** Les mentions de conception candidate, d'absence de GO et de non-implémentation dans les paragraphes historiques précédents décrivent **l'état de rédaction du 17/11** ; elles ne doivent pas être lues comme le statut runtime actuel de la **seule composition visuelle**. Cette annexe ne réécrit pas les décisions validées et ne déclare pas l'ensemble Travail réceptionné. Source commune : [dossier UAT](07-dossier-reconciliation-reception.md), [matrice C-01…C-22 V0.10](06-matrice-convergence-vision-realisation.md), [handoff final](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md).
++> **Actualisation postérieure, non normative.** Les mentions de conception candidate, d'absence de GO et de non-implémentation dans les paragraphes historiques précédents décrivent **l'état de rédaction du 17/11** ; elles ne doivent pas être lues comme le statut runtime actuel de la **seule composition visuelle**. Cette annexe ne réécrit pas les décisions validées et ne déclare pas l'ensemble Travail réceptionné. Source commune : [dossier UAT](../../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md), [matrice C-01…C-22 V0.10](../../../validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md), [handoff final](https://github.com/mcleland147/sfia-workspace/blob/dc9fd0ba16bef2f056a4f9cc294bf3506c09fa7d/sfia-review-handoff/latest-chatgpt-review.md).
+[blank-context]
+ ### Contrat observable et écarts documentés (sans révision normative)
+[blank-context]
+```
+
+### validation-qualite/contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md
+
+```diff
+--- construction/contrat-acceptation-cognition-et-realisation-gouvernee.md
++++ validation-qualite/contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md
+@@ -14,7 +14,7 @@
+ | Source architecture | `architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md` v0.9 candidate |
+ | Sources propriétaires | R1 vision ; R2 D3/D4/D5/D6/D7/D8/D9 ; R4 architecture ; SEF v0.2 |
+ | Source UX | Figma file `itgvCulInEnFY6DvgIegvP`, page `1209:2`, frames 12.01–12.14 ; méthode `ux-ui/methodologie-contrat-figma-cursor.md` v1.1 |
+-| Source suivi | [Registre de couverture ML5](./ml5-registre-couverture-et-revue-developpement.md) ; 99 exigences A01–I11 ; 56 scénarios Q |
++| Source suivi | [Registre de couverture ML5](../couverture/ml5-registre-couverture-et-revue-developpement.md) ; 99 exigences A01–I11 ; 56 scénarios Q |
+ | Review Packs | [Socle @ d731c1d7](https://github.com/mcleland147/sfia-workspace/blob/d731c1d77016b4585dda1b96051f949478f67b8e/sfia-review-handoff/latest-chatgpt-review.md) ; [Consolidation @ 2b2d27f6](https://github.com/mcleland147/sfia-workspace/blob/2b2d27f6e8b2495adcccd4677078a8b77670b4b5/sfia-review-handoff/latest-chatgpt-review.md) |
+ | Verdict actuel | `ML5 INTEGRATED — QUALIFICATION IN PROGRESS` (C10) — UX contrat/D6/D8 BROWSER corrigée ; handoff→bilan aligné ; inventaire 1/97/1 ; **F2 NOT PROVEN** ; LIVE/REAL gated |
+[blank-context]
+```
+
+### validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
+
+```diff
+--- construction/ml5-registre-couverture-et-revue-de-developpement.md
++++ validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
+@@ -1,15 +1,15 @@
+ # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
+[blank-context]
+-> **Suivi courant 27/11 — checkpoint MaintiPlan T01–T08 (candidat documentaire factuel) :** [PV](recette-utilisateur-ml5-maintiplan-20261127.md) · [bilan intégré](convergence-openai-studio/bilan-integre-20261127.md) · [manifeste](ml5-recette-cutover-manifest-20261127.md). Candidat e8e6e069/BUILD rpEczSp61evIZ7d6fnIWR, PG 027 ; trois macro-lots livrés en RECETTE, activation A1–A6, pas acceptation globale. 17 MP OPEN, 1 critique/11 hautes/5 moyennes ; R02 et R04 nominal partiels, R06 FAIL, R01/03/05/07/08 partiels. CA-01/03/09/10 partiels ; 99 IDs et T/Q/PF non requalifiés individuellement. D7/D8 hors campagne, WEB/Admin OFF. Le registre local v0.29 rapporté dans Handoff 9ec930e2 n'est pas intégralement disponible sur branche distante : cette note D1 ne le remplace pas et ne réinitialise aucun statut historique. Réconcilier avec local dans le diagnostic. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / NOT ADOPTED.
+-
+-> **Suivi courant ML5 — 24/11/2026 (candidat documentaire) :** [journal UAT](./recette-utilisateur-ml5-pilotage-360-20261124.md). Etats historiques conservés à leur SHA ; aucune nouvelle acceptation ni règle normative.
++> **Suivi courant 27/11 — checkpoint MaintiPlan T01–T08 (candidat documentaire factuel) :** [PV](../recettes/recette-utilisateur-ml5-maintiplan-20261127.md) · [bilan intégré](../../construction/as-built/convergence-openai-studio/bilan-integre-20261127.md) · [manifeste](../../exploitation/manifestes/ml5-recette-cutover-manifest-20261127.md). Candidat e8e6e069/BUILD rpEczSp61evIZ7d6fnIWR, PG 027 ; trois macro-lots livrés en RECETTE, activation A1–A6, pas acceptation globale. 17 MP OPEN, 1 critique/11 hautes/5 moyennes ; R02 et R04 nominal partiels, R06 FAIL, R01/03/05/07/08 partiels. CA-01/03/09/10 partiels ; 99 IDs et T/Q/PF non requalifiés individuellement. D7/D8 hors campagne, WEB/Admin OFF. Le registre local v0.29 rapporté dans Handoff 9ec930e2 n'est pas intégralement disponible sur branche distante : cette note D1 ne le remplace pas et ne réinitialise aucun statut historique. Réconcilier avec local dans le diagnostic. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / NOT ADOPTED.
++
++> **Suivi courant ML5 — 24/11/2026 (candidat documentaire) :** [journal UAT](../recettes/recette-utilisateur-ml5-pilotage-360-20261124.md). Etats historiques conservés à leur SHA ; aucune nouvelle acceptation ni règle normative.
+[blank-context]
+[blank-context]
+ > **Lecture courante post-C22 :** [revue indépendante §12](https://github.com/mcleland147/sfia-workspace/blob/ea74688a2ac2643a157dc680d4b2f5fa1fa0b517/projects/sfia-studio-next/construction/ml5-revue-approfondie-conformite-post-c14.md), addendum en fin de document. États antérieurs historiques ; critères et décisions conservés.
+[blank-context]
+ > **Lecture courante post-C20 :** [synthèse globale](https://github.com/mcleland147/sfia-workspace/blob/978e42648aa0149e4f2f2bab03b4483a5bbfd496/projects/sfia-studio-next/construction/ml5-revue-approfondie-conformite-post-c14.md#11-revue-globale-post-c20--état-de-travail-au-24112026-d1-factuel), addendum factuel en fin de document. État historique pré-C20 conservé ; pas d'acceptation ni de changement des règles.
+[blank-context]
+-> **Lecture prioritaire — revue approfondie post-C14 du 24/11/2026 : ML5 TARGET ARCHITECTURE COHERENT — IMPLEMENTATION CONFORMITY PARTIAL — FUNCTIONAL COMPLETION REQUIRED.** Voir [revue complète](./ml5-revue-approfondie-conformite-post-c14.md) et complément courant en fin de document. Snapshot de code consulté, worktree NON OBSERVÉ ; C14 présence 2/97/0 rapportée, conformité partielle. R-004 reste historique et opposable pour les exigences ; trois lots de convergence approuvés comme trajectoire, aucun GO C15 ni publication code.
++> **Lecture prioritaire — revue approfondie post-C14 du 24/11/2026 : ML5 TARGET ARCHITECTURE COHERENT — IMPLEMENTATION CONFORMITY PARTIAL — FUNCTIONAL COMPLETION REQUIRED.** Voir [revue complète](../qualification-integree/ml5-revue-approfondie-conformite-post-c14.md) et complément courant en fin de document. Snapshot de code consulté, worktree NON OBSERVÉ ; C14 présence 2/97/0 rapportée, conformité partielle. R-004 reste historique et opposable pour les exigences ; trois lots de convergence approuvés comme trajectoire, aucun GO C15 ni publication code.
+[blank-context]
+ > **Lecture prioritaire — R-004 du 24/11/2026 : ML5 ARCHITECTURAL ALIGNMENT CONFIRMED — FUNCTIONAL COMPLETION REQUIRED.** Consolidation documentaire sous GO Morris ; candidat local C3–C13 non publié, code courant NON OBSERVÉ directement. Les états R-001/R-002/R-003 et les critères d'acceptation antérieurs restent historiques ; les réserves et exigences ne sont pas effacées. Pas de publication code ni de préparation de promotion dans le présent lot. Figma F2 est conservé pour recette UX, non bloquant pour les validations fonctionnelles indépendantes. Références actualisées : [contrat fonctionnel v0.6 §21](https://github.com/mcleland147/sfia-workspace/blob/af97e428b8904922a48a023028fbbfbec019c1f1/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md) et [architecture v0.10 §20](https://github.com/mcleland147/sfia-workspace/blob/af97e428b8904922a48a023028fbbfbec019c1f1/projects/sfia-studio-next/architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md), branche documentaire candidate non mergée. La conduite sémantique IA est un arbitrage Morris validé en contenu ; pas de déclencheur décisionnel lexical/regex/longueur. Aucun ADOPTED.
+[blank-context]
+@@ -251,7 +251,7 @@
+[blank-context]
+ > **SNAPSHOT HISTORIQUE R-002** — comptes `44 PARTIEL / 1 EC / 54 NV`, sources cycles 1–2 et recommandation historique Git B. **Non état courant de l'implémentation** et **supplanté pour les arbitrages par la décision Morris option A du 23/11**. Voir checkpoint R-003 ci-dessous. La mise à jour des lignes de conformité exige un recoupement du code local, des scénarios et des preuves par ref ; le présent checkpoint n'invente pas ce recoupement.
+[blank-context]
+-**Contrat d'acceptation intégré candidat :** [Cognition et réalisation gouvernée](./contrat-acceptation-cognition-et-realisation-gouvernee.md). Le présent registre demeure le **seul index de couverture des 99 exigences**. Les 12 cas intégrateurs du contrat d'acceptation sont des regroupements d'oracles de qualification, **pas** un remplacement des Q-01…Q-56 ni des PF propriétaires.
++**Contrat d'acceptation intégré candidat :** [Cognition et réalisation gouvernée](../contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md). Le présent registre demeure le **seul index de couverture des 99 exigences**. Les 12 cas intégrateurs du contrat d'acceptation sont des regroupements d'oracles de qualification, **pas** un remplacement des Q-01…Q-56 ni des PF propriétaires.
+[blank-context]
+ **État reconstitué (sources : deux Review Packs FULL distants) :** 44 PARTIEL, 1 EC, 54 NV, **0 VÉRIFIÉ** au niveau d'acceptation complet. Les preuves unitaires/PostgreSQL ne valent ni BROWSER, ni F2, ni LIVE SDK, ni REAL GitHub. Les statuts des lignes ci-dessus reprennent les changements explicitement tracés dans les diffs des deux handoffs. **Le HEAD produit local `6cf33e99…` n'a pas été lu directement par ChatGPT : son tree, son état et ses tests restent NON OBSERVÉS indépendamment.** Les tests PASS sont déclarés dans les rapports.
+[blank-context]
+@@ -488,7 +488,7 @@
+[blank-context]
+ ## 4 quinquies. Revue approfondie post-C14 — checkpoint courant du 24/11/2026
+[blank-context]
+-**Consolidation approuvée par Morris pour publication documentaire candidate.** [Revue complète](./ml5-revue-approfondie-conformite-post-c14.md) — source de détail des constats, références du snapshot et exits ; ce registre reste l'index unique des 99 exigences. [Snapshot](https://github.com/mcleland147/sfia-workspace/blob/78f60e40f466b520ac0381d5d27e212bd2fa5695/sfia-review-handoff/latest-chatgpt-review.md), blob 01961de12b10dc1d8802a2ba24bc5095a51b4949. C3–C14 local HEAD 6cf33e99, 97 DIRTY rapportés, non publié ; contenu observé dans le snapshot, worktree NON OBSERVÉ. R-004 et historiques préservés ; les constats ci-dessous priment pour l'état courant. La revue constate que copies locales de CF/architecture/registre ne sont pas intégralement réconciliées avec R-004 distant (option B historique encore présentée comme non arbitrée, vieux détecteurs, etc.). Synchroniser sans écraser les travaux lors du prochain lot.
++**Consolidation approuvée par Morris pour publication documentaire candidate.** [Revue complète](../qualification-integree/ml5-revue-approfondie-conformite-post-c14.md) — source de détail des constats, références du snapshot et exits ; ce registre reste l'index unique des 99 exigences. [Snapshot](https://github.com/mcleland147/sfia-workspace/blob/78f60e40f466b520ac0381d5d27e212bd2fa5695/sfia-review-handoff/latest-chatgpt-review.md), blob 01961de12b10dc1d8802a2ba24bc5095a51b4949. C3–C14 local HEAD 6cf33e99, 97 DIRTY rapportés, non publié ; contenu observé dans le snapshot, worktree NON OBSERVÉ. R-004 et historiques préservés ; les constats ci-dessous priment pour l'état courant. La revue constate que copies locales de CF/architecture/registre ne sont pas intégralement réconciliées avec R-004 distant (option B historique encore présentée comme non arbitrée, vieux détecteurs, etc.). Synchroniser sans écraser les travaux lors du prochain lot.
+[blank-context]
+ **Deux axes :** C14 rapporte présence 2 IMPLEMENTED (E13/B09) / 97 PARTIAL / 0 NOT_IMPL, contre C13 1/97/1. Pas de reclassification indépendante des 99 lignes ni de pourcentage d'achèvement. Conformité statique groupée dans §8 de la revue complète, preuves individuelles et CA/T/Q/PF à réconcilier. B09 fournisseur LIVE raccordé, usage intégré et sécurité partiels. R-004 historique 44 PARTIEL/1 EC/54 NV n'est pas l'état courant consolidé par ligne.
+[blank-context]
+@@ -543,7 +543,7 @@
+ | G01/G12 | déclenchement autonome terminal→handoff→D8/D9→avis Nora, pas de script injecteur |
+ | G10/G15 | pièce réellement accessible/vérifiée/évaluée, preuve tardive authentique, version dossier/verdict/avis et concurrence |
+[blank-context]
+-Priorités : P0 sécurité WEB/sortie réseau, suffisance/READY/autorité, confinement/isolation et auto-session DEV ; P1 complétude cognitive, contrat long, restitution autonome et D8 probant, reprise ; P2 activité et qualification complémentaire intégrées aux résultats. Les 3 lots de convergence approuvés comme trajectoire dans ML5 sont détaillés dans [la revue §9](./ml5-revue-approfondie-conformite-post-c14.md#9-trajectoire-de-convergence-validée-comme-base-de-travail-par-morris) : 1 conducteur cognitif complet (A/B/C/D01–02 et contrat), 2 réalisation et restitution autonomes (D7/D8/D9/D3, sûreté/résilience), 3 qualification intégrée et continuité. Aucun nombre de cycles imposé, ni GO C15. Pour toute ligne touchée : référence du code et chemin nominal, sous-critère, présence/conformité distinctes, preuves par niveau, réserve, responsable et exit. Réconcilier Q-01…56, T-01…12, CA-01…10 et PF propriétaires sans promotion automatique. Historique §3/§4 préservé, ne pas utiliser ancien verdict comme courant.
++Priorités : P0 sécurité WEB/sortie réseau, suffisance/READY/autorité, confinement/isolation et auto-session DEV ; P1 complétude cognitive, contrat long, restitution autonome et D8 probant, reprise ; P2 activité et qualification complémentaire intégrées aux résultats. Les 3 lots de convergence approuvés comme trajectoire dans ML5 sont détaillés dans [la revue §9](../qualification-integree/ml5-revue-approfondie-conformite-post-c14.md#9-trajectoire-de-convergence-validée-comme-base-de-travail-par-morris) : 1 conducteur cognitif complet (A/B/C/D01–02 et contrat), 2 réalisation et restitution autonomes (D7/D8/D9/D3, sûreté/résilience), 3 qualification intégrée et continuité. Aucun nombre de cycles imposé, ni GO C15. Pour toute ligne touchée : référence du code et chemin nominal, sous-critère, présence/conformité distinctes, preuves par niveau, réserve, responsable et exit. Réconcilier Q-01…56, T-01…12, CA-01…10 et PF propriétaires sans promotion automatique. Historique §3/§4 préservé, ne pas utiliser ancien verdict comme courant.
+[blank-context]
+ **État courant : ML5 TARGET ARCHITECTURE COHERENT — IMPLEMENTATION CONFORMITY PARTIAL — FUNCTIONAL COMPLETION REQUIRED.** NO CODE PUBLICATION / NO RELEASE / NOT ADOPTED.
+[blank-context]
+@@ -660,6 +660,6 @@
+[blank-context]
+ ## 11. Suivi UAT du 24/11/2026 (D1 factuel)
+[blank-context]
+-[Journal UAT](./recette-utilisateur-ml5-pilotage-360-20261124.md). 99 exigences non requalifiées individuellement ; matrice et 30 UAT avec sévérité/oracles dans journal §§3/6. A cognition D4/Git borné OBS, budget/schema/effets PARTIAL ; B WEB FAIL ; C activité PARTIAL ; D READY/D6 observés mais mission/filiation FAIL ; E SDK LIVE/terminal OBS, supervision et isolation PARTIAL ; F D9 N/A mission sans Git, REAL global non rejoué ; G rapport OBS, inventaire/tests et retour FAIL/PARTIAL ; H visionneuse et onglets présents mais F2 ouverte ; I10 résultat métier FAIL, I11 aucune promotion. CA/T/Q/PF inchangés. 15 majeures, 13 moyennes, 2 mineures ; P0 sécurité/intégrité ouverts. UAT07/10 amélioration ciblée non close, UAT08/24 à confirmer.
++[Journal UAT](../recettes/recette-utilisateur-ml5-pilotage-360-20261124.md). 99 exigences non requalifiées individuellement ; matrice et 30 UAT avec sévérité/oracles dans journal §§3/6. A cognition D4/Git borné OBS, budget/schema/effets PARTIAL ; B WEB FAIL ; C activité PARTIAL ; D READY/D6 observés mais mission/filiation FAIL ; E SDK LIVE/terminal OBS, supervision et isolation PARTIAL ; F D9 N/A mission sans Git, REAL global non rejoué ; G rapport OBS, inventaire/tests et retour FAIL/PARTIAL ; H visionneuse et onglets présents mais F2 ouverte ; I10 résultat métier FAIL, I11 aucune promotion. CA/T/Q/PF inchangés. 15 majeures, 13 moyennes, 2 mineures ; P0 sécurité/intégrité ouverts. UAT07/10 amélioration ciblée non close, UAT08/24 à confirmer.
+[blank-context]
+ **ML5 PRIMARY FLOW PARTIALLY OBSERVED — BUSINESS END-TO-END NOT ACHIEVED; OPEN / NO RELEASE / NOT ADOPTED.**
+```
+
+### validation-qualite/couverture/ml5-registre-couverture-et-revue-developpement.md
+
+```diff
+--- construction/ml5-registre-couverture-et-revue-developpement.md
++++ validation-qualite/couverture/ml5-registre-couverture-et-revue-developpement.md
+@@ -253,7 +253,7 @@
+ ## 3 ter. Inventaire d'implémentation A01–I11 (cycle 4 — 2026-11-23, réconcilié)
+[blank-context]
+ > Axe **Implémentation** distinct de la conformité (NV/PARTIEL/VÉRIFIÉ).
+-> Réconcilié avec l'inventaire explore [Inventory A01-I11](28376cd8-26ca-4d04-95ec-34395679e40f) et les correctifs cycle 4 (journal sources, frontier B1, sendIntent, READY prepId, classification synthèse).
++> Réconcilié avec l'inventaire explore [Inventory A01-I11](../../construction/28376cd8-26ca-4d04-95ec-34395679e40f) et les correctifs cycle 4 (journal sources, frontier B1, sendIntent, READY prepId, classification synthèse).
+ > IMPLEMENTED = comportement constitutif raccordé sans manques essentiels. PARTIAL = pièces présentes. NOT_IMPL = absent.
+[blank-context]
+ | ID | Impl | Owner | Fichiers / fonctions | Écart / exit |
+@@ -416,7 +416,7 @@
+[blank-context]
+ ## 4 bis. Revue de conformité transversale et contrat d'acceptation — R-002 (23/11/2026)
+[blank-context]
+-**Contrat d'acceptation intégré candidat :** [Cognition et réalisation gouvernée](./contrat-acceptation-cognition-et-realisation-gouvernee.md). Le présent registre demeure le **seul index de couverture des 99 exigences**. Les 12 cas intégrateurs du contrat d'acceptation sont des regroupements d'oracles de qualification, **pas** un remplacement des Q-01…Q-56 ni des PF propriétaires.
++**Contrat d'acceptation intégré candidat :** [Cognition et réalisation gouvernée](../contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md). Le présent registre demeure le **seul index de couverture des 99 exigences**. Les 12 cas intégrateurs du contrat d'acceptation sont des regroupements d'oracles de qualification, **pas** un remplacement des Q-01…Q-56 ni des PF propriétaires.
+[blank-context]
+ **État reconstitué (sources : deux Review Packs FULL distants) :** 44 PARTIEL, 1 EC, 54 NV, **0 VÉRIFIÉ** au niveau d'acceptation complet. Les preuves unitaires/PostgreSQL ne valent ni BROWSER, ni F2, ni LIVE SDK, ni REAL GitHub. Les statuts des lignes ci-dessus reprennent les changements explicitement tracés dans les diffs des deux handoffs. **Le HEAD produit local `6cf33e99…` n'a pas été lu directement par ChatGPT : son tree, son état et ses tests restent NON OBSERVÉS indépendamment.** Les tests PASS sont déclarés dans les rapports.
+[blank-context]
+```
+
+### validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md
+
+```diff
+--- construction/dossier-preparation-qualification-integree.md
++++ validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md
+@@ -27,7 +27,7 @@
+[blank-context]
+ ## 2. Vision du produit à qualifier
+[blank-context]
+-Selon l'[index de la vision fondatrice](../cadrage/vision-cible/README.md), le Pilote exprime ses objectifs, échange, arbitre et décide ; Nora comprend, investigue, produit, recommande et interprète ; Studio gouverne les identités, droits, persistance, transitions, effets et preuves ; Cursor réalise techniquement sous contrat ; GitHub porte les sources et productions. HumanDecision préserve l'autorité du Pilote. Les trois PNG sont référencés par l'index mais n'ont pas été inspectés dans cette contribution textuelle ; leur contenu précis reste à lire lors de la qualification qui les mobilise.
++Selon l'[index de la vision fondatrice](../../cadrage/vision-cible/README.md), le Pilote exprime ses objectifs, échange, arbitre et décide ; Nora comprend, investigue, produit, recommande et interprète ; Studio gouverne les identités, droits, persistance, transitions, effets et preuves ; Cursor réalise techniquement sous contrat ; GitHub porte les sources et productions. HumanDecision préserve l'autorité du Pilote. Les trois PNG sont référencés par l'index mais n'ont pas été inspectés dans cette contribution textuelle ; leur contenu précis reste à lire lors de la qualification qui les mobilise.
+[blank-context]
+ Les espaces portefeuille, préparation, Travail, Projet, Trajectoire, Journal, Documents Nora, Sources Git, Exécution et Résultats & preuves ne sont pas des silos : ils partagent objets et responsabilités. Identité, cognition, provenance, sécurité, résilience, FinOps et observabilité traversent ces espaces. PostgreSQL conserve états et filiations métier. Les frontières OpenAI, Cursor et GitHub nécessitent des niveaux de preuve distincts. Un connecteur disponible ne démontre ni sa mobilisation cognitive pertinente ni un effet réel conforme.
+[blank-context]
+@@ -41,7 +41,7 @@
+[blank-context]
+ Enjeu actuel : la préparation et la création mobilisent aussi la cognition enrichie ML5 ; vérifier reprise après interruption, droits, cohérence du portefeuille et conservation des rattachements jusque dans le projet créé.
+[blank-context]
+-Sources : [contrats ML1](ml1-entree-et-continuite/qualification.md), [spécification](ml1-entree-et-continuite/specification-technique.md), [matrice](ml1-entree-et-continuite/matrice-tracabilite.md), [bilan ML4B](reconciliation-produit/README.md), [Roadmap main](https://github.com/mcleland147/sfia-workspace/blob/997897fd7cf914771e7d08e8030dc7123fab7d25/projects/sfia-studio-next/governance/roadmap.md).
++Sources : [contrats ML1](../../construction/ml1-entree-et-continuite/qualification.md), [spécification](../../construction/ml1-entree-et-continuite/specification-technique.md), [matrice](../../construction/ml1-entree-et-continuite/matrice-tracabilite.md), [bilan ML4B](../../construction/reconciliation-produit/README.md), [Roadmap main](https://github.com/mcleland147/sfia-workspace/blob/997897fd7cf914771e7d08e8030dc7123fab7d25/projects/sfia-studio-next/governance/roadmap.md).
+[blank-context]
+ ### 3.2 ML2 — Produire et capitaliser avec Nora
+[blank-context]
+@@ -49,7 +49,7 @@
+[blank-context]
+ ML4C/D et ML5 modifient fortement les chemins actuels. Une connaissance stockée n'est pas une connaissance mobilisée utilement ; vérifier pertinence des acquis, documents et décisions, révisions successives, continuité et provenance.
+[blank-context]
+-Sources : [spécification ML2](ml2-production-et-capitalisation-nora/specification-technique.md), [matrice](ml2-production-et-capitalisation-nora/matrice-tracabilite.md), [réconciliation](reconciliation-produit/README.md), Roadmap main.
++Sources : [spécification ML2](../../construction/ml2-production-et-capitalisation-nora/specification-technique.md), [matrice](../../construction/ml2-production-et-capitalisation-nora/matrice-tracabilite.md), [réconciliation](../../construction/reconciliation-produit/README.md), Roadmap main.
+[blank-context]
+ ### 3.3 ML3 — Piloter et décider
+[blank-context]
+@@ -57,27 +57,27 @@
+[blank-context]
+ ML5 mobilise directement ces mécanismes pour autoriser/refuser les contrats et corrections : vérifier l'opposabilité de la décision, de la version et du mandat, pas seulement l'affichage.
+[blank-context]
+-Sources : [cadrage ML3](ml3-pilotage-et-decisions/cadrage-lancement.md), [spécification](ml3-pilotage-et-decisions/specification-technique.md), [traçabilité](ml3-pilotage-et-decisions/tracabilite-r2-r3-r4.md), [retest RCT-02](ml3-pilotage-et-decisions/recette-ml3-rct02-live-retest-61fe295b.md), Roadmap.
++Sources : [cadrage ML3](../../construction/historique-livraisons/ml3-pilotage-et-decisions/cadrage-lancement.md), [spécification](../../construction/historique-livraisons/ml3-pilotage-et-decisions/specification-technique.md), [traçabilité](../../construction/historique-livraisons/ml3-pilotage-et-decisions/tracabilite-r2-r3-r4.md), [retest RCT-02](../../construction/ml3-pilotage-et-decisions/recette-ml3-rct02-live-retest-61fe295b.md), Roadmap.
+[blank-context]
+ ### 3.4 ML4 — Collaboration et publication Git gouvernées
+[blank-context]
+-Finalité : consulter des sources autorisées et publier des productions documentaires sous mandat. Intégrations, autorisation GitHub App et dépôt distinctes du login et du rattachement projet ; Git facultatif pour créer/poursuivre un projet ; lecture versionnée, mobilisation de sources, inspection diff, commit, PR, merge séparément autorisé, observation des preuves. La [décision ML4/ML5](../governance/decisions/2026-11-07-ml4-git-publication-ml5-cursor-trajectoire.md) distingue publication éditoriale native et réalisation de code par Cursor, sans second moteur D7.
++Finalité : consulter des sources autorisées et publier des productions documentaires sous mandat. Intégrations, autorisation GitHub App et dépôt distinctes du login et du rattachement projet ; Git facultatif pour créer/poursuivre un projet ; lecture versionnée, mobilisation de sources, inspection diff, commit, PR, merge séparément autorisé, observation des preuves. La [décision ML4/ML5](../../governance/decisions/2026-11-07-ml4-git-publication-ml5-cursor-trajectoire.md) distingue publication éditoriale native et réalisation de code par Cursor, sans second moteur D7.
+[blank-context]
+ Roadmap : PR #672 MERGED, pas d'acceptation globale déduite. ML4B : 213 références D7/D8/D9, 22 ML4-AT qualifiés ; campagne du 10/11 historique 3 PASS / 10 PARTIAL / 8 NOT RUN / 1 KNOWN GAP HARD-BLOCKED, pas un état courant de tous les tests. Des lectures GitHub REAL bornées sont rapportées dans les sources. Les évolutions E08 sont intégrées sur main ; la Roadmap du 22/11 conserve MERGE REAL / Nora LIVE merge NOT PROVEN, WRITE-07 ACK-loss/retry REAL non exercé, PREVIEW PARTIAL, audit D6/D7/D8 REAL partiel et visibilité incomplète des protections GitHub. Distinguer consultation Git, publication native Studio, publication Cursor, collecte de preuves et qualification.
+[blank-context]
+-Sources : [contrat](ml4-integration-git/contrat-acceptation.md), [matrice](ml4-integration-git/matrice-acceptation.md), [recette historique](ml4-integration-git/recette-ml4-r01-r14-anomalies.md), [réconciliation](reconciliation-produit/README.md), Roadmap main.
++Sources : [contrat](../../construction/ml4-integration-git/contrat-acceptation.md), [matrice](../../construction/ml4-integration-git/matrice-acceptation.md), [recette historique](../../construction/ml4-integration-git/recette-ml4-r01-r14-anomalies.md), [réconciliation](../../construction/reconciliation-produit/README.md), Roadmap main.
+[blank-context]
+ ### 3.5 ML4B — Réconciliation produit
+[blank-context]
+ Comparaison vision R1, contrats R2, UX R3, architecture R4, R5, code, tests et comportements. Gate B accepté avec réserves le 11/11 ; objectif documentaire clôturé avec réserves. Le diagnostic CP1 rapproche 628 IDs RG/PF, sept parcours E2E et 43 étapes ; huit familles X-01..08 conservent leurs preuves et limites. Ce total est une couverture documentaire, pas 628 PASS. Capitaliser cet inventaire et réconcilier les fermetures ultérieures sans créer un second référentiel.
+[blank-context]
+-Source : [dossier ML4B](reconciliation-produit/README.md) et ses dossiers ML1–ML4/transverse ; [décision de Gate B](../governance/decisions/2026-11-11-r5-ml4b-gate-b-acceptation-avec-reserves.md).
++Source : [dossier ML4B](../../construction/reconciliation-produit/README.md) et ses dossiers ML1–ML4/transverse ; [décision de Gate B](../../governance/decisions/2026-11-11-r5-ml4b-gate-b-acceptation-avec-reserves.md).
+[blank-context]
+ ### 3.6 ML4C — Convergence fonctionnelle
+[blank-context]
+ Convergence de Nora, continuité, pilotage et gouvernance vers des propriétaires communs. La Roadmap confirme CLOSED WITH RESERVES / PRODUCT & DOC MERGED / POST-MERGE CI VERIFIED au 15/11 ; les réserves S05-06, S05-08, TTL/S01-05, ENV-R09, Git REAL, Nora LIVE, D4/CKI partiels et ML4C-A-014 sont conservées. Réconcilier les écarts X-01..08 et familles complémentaires avec les preuves exactes de fermeture ; ne pas présumer que tous les écarts de CP1 ont disparu.
+[blank-context]
+-Sources : [contrat intégré](convergence-fonctionnelle/contrat-convergence-fonctionnelle-integree.md), [as-built continuité](convergence-fonctionnelle/as-built-continuite-nora-documents.md), [journal recette](convergence-fonctionnelle/journal-recette-utilisateur-ml4c.md), [qualification complémentaire](convergence-fonctionnelle/cahier-qualification-technique-complementaire-ml4c.md), Roadmap et [décision](../governance/decisions/2026-11-15-r5-ml4c-acceptation-cloture-avec-reserves.md).
++Sources : [contrat intégré](../../construction/convergence-fonctionnelle/contrat-convergence-fonctionnelle-integree.md), [as-built continuité](../../construction/as-built/convergence-fonctionnelle/as-built-continuite-nora-documents.md), [journal recette](../../construction/convergence-fonctionnelle/journal-recette-utilisateur-ml4c.md), [qualification complémentaire](../../construction/convergence-fonctionnelle/cahier-qualification-technique-complementaire-ml4c.md), Roadmap et [décision](../../governance/decisions/2026-11-15-r5-ml4c-acceptation-cloture-avec-reserves.md).
+[blank-context]
+ ### 3.7 ML4D — Convergence UX/UI globale
+[blank-context]
+@@ -85,7 +85,7 @@
+[blank-context]
+ Capitaliser maquettes, composants, contrats de transposition et preuves navigateur ; qualifier les interactions entre espaces, leur cohérence et les données représentatives sans recommencer mécaniquement toutes les campagnes visuelles.
+[blank-context]
+-Sources : [registre central UX](convergence-ux-ui-globale/registre-central-revues.md), [conception Travail](convergence-ux-ui-globale/conception-ux-travail-avec-nora.md), [contrat documents](convergence-ux-ui-globale/documents-contrat-realisation.md), [as-built E07](convergence-ux-ui-globale/ensemble-07-as-built-initial-qualification.md), [décision convergence](../governance/decisions/2026-11-11-r5-convergence-fonctionnelle-ux-trajectoire.md), Roadmap.
++Sources : [registre central UX](../../construction/convergence-ux-ui-globale/registre-central-revues.md), [conception Travail](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md), [contrat documents](../../ux-ui/contrats-visuels/convergence-ux-ui-globale/documents-contrat-realisation.md), [as-built E07](../../construction/convergence-ux-ui-globale/ensemble-07-as-built-initial-qualification.md), [décision convergence](../../governance/decisions/2026-11-11-r5-convergence-fonctionnelle-ux-trajectoire.md), Roadmap.
+[blank-context]
+ ### 3.8 ML5 Livraison 1 — Cognition transverse et convergence OpenAI–Studio
+[blank-context]
+@@ -101,17 +101,17 @@
+ | Compositeur / dictée | Écoute, transcription, brouillon, envoi et expérience conversationnelle ; preuves déterministes distinctes d'une dictée réelle réussie. |
+ | WEB | WEB LIVE OFF dans les derniers checkpoints de Livraison 1 ; vérifier la configuration effective et les conditions de confidentialité/activation avant toute revendication. |
+[blank-context]
+-**Trajectoire à ne pas confondre :** le [bilan convergence du 27/11](convergence-openai-studio/bilan-integre-20261127.md) décrit trois macro-lots internes : socle fournisseur natif/observabilité, cognition spécialisée/intelligence documentaire, convergence intégrée. Le [suivi correctif continuité/fiabilité](suivi-macro-lot-correctif-continuite-fiabilite-ml5.md) décrit ensuite cinq ensembles internes E1 continuité, E2 orchestration/reprise/allocation/FinOps, E3 convergence UX, E4 compositeur/dictée, E5 qualification. Ces désignations ne sont pas les macro-lots programme R5 ni les ensembles ML4D.
+-
+-**Historique des recettes :** Pilotage360 et RoomBooking ont révélé des limites cognitives, de continuité et de conduite. MaintiPlan : candidat e8e6e069 / rpEczSp61evIZ7d6fnIWR (PG 027), recette suspendue après T08, 17 MP ouverts (1 critique, 11 hautes, 5 moyennes à ce checkpoint), R06 FAIL, autres preuves partielles ; CA-01/03/09/10 partiels, CA-02 WEB OFF, CA-04–08 réalisation non exercée dans cette campagne. Le suivi correctif du 27/11 rapporte un nouveau candidat RECETTE 0ae9e1f7 / p0S18hfVdGrMjGeNMGlbV et E5 READY WITH RESERVES, pas acceptation des 17 MP. Equipéo : campagne STOPPED BY MORRIS après T09 bis, T08 DEFERRED, T10–T13 NOT RUN ; 8/13 tours exercés + répétition T09, R00 partiel. Le [suivi Equipéo v0.37 du 28/11](suivi-trajectoire-corrective-post-recette-equipeo.md) rapporte sept lots correctifs : L1–L5 ACCEPTED WITH RESERVES, L6 dictée NOT READY / différé (LIVE FAILED / TOOLING GAP), L7 M1–M6 ACCEPTED WITH RESERVES BY MORRIS ; RECETTE technique intégrée acceptée avec réserves, qualification utilisateur ouverte, 17 MP et 17 contrôles RECETTE ouverts. Candidat RECETTE historique 785253fd / 1vUakgaqdIX7rRYMZIJQE, PG 029. Ces identités historiques ne constituent pas le runtime RECETTE courant.
++**Trajectoire à ne pas confondre :** le [bilan convergence du 27/11](../../construction/as-built/convergence-openai-studio/bilan-integre-20261127.md) décrit trois macro-lots internes : socle fournisseur natif/observabilité, cognition spécialisée/intelligence documentaire, convergence intégrée. Le [suivi correctif continuité/fiabilité](../../construction/chantiers-actifs/suivi-macro-lot-correctif-continuite-fiabilite-ml5.md) décrit ensuite cinq ensembles internes E1 continuité, E2 orchestration/reprise/allocation/FinOps, E3 convergence UX, E4 compositeur/dictée, E5 qualification. Ces désignations ne sont pas les macro-lots programme R5 ni les ensembles ML4D.
++
++**Historique des recettes :** Pilotage360 et RoomBooking ont révélé des limites cognitives, de continuité et de conduite. MaintiPlan : candidat e8e6e069 / rpEczSp61evIZ7d6fnIWR (PG 027), recette suspendue après T08, 17 MP ouverts (1 critique, 11 hautes, 5 moyennes à ce checkpoint), R06 FAIL, autres preuves partielles ; CA-01/03/09/10 partiels, CA-02 WEB OFF, CA-04–08 réalisation non exercée dans cette campagne. Le suivi correctif du 27/11 rapporte un nouveau candidat RECETTE 0ae9e1f7 / p0S18hfVdGrMjGeNMGlbV et E5 READY WITH RESERVES, pas acceptation des 17 MP. Equipéo : campagne STOPPED BY MORRIS après T09 bis, T08 DEFERRED, T10–T13 NOT RUN ; 8/13 tours exercés + répétition T09, R00 partiel. Le [suivi Equipéo v0.37 du 28/11](../../construction/chantiers-actifs/suivi-trajectoire-corrective-post-recette-equipeo.md) rapporte sept lots correctifs : L1–L5 ACCEPTED WITH RESERVES, L6 dictée NOT READY / différé (LIVE FAILED / TOOLING GAP), L7 M1–M6 ACCEPTED WITH RESERVES BY MORRIS ; RECETTE technique intégrée acceptée avec réserves, qualification utilisateur ouverte, 17 MP et 17 contrôles RECETTE ouverts. Candidat RECETTE historique 785253fd / 1vUakgaqdIX7rRYMZIJQE, PG 029. Ces identités historiques ne constituent pas le runtime RECETTE courant.
+[blank-context]
+ **Réception : Livraison 1 NOT ACCEPTED.** Les corrections sont capitalisables ; la preuve cognitive positive, la révision durable, la pertinence des outils, la dictée réelle, l'allocation et la continuité restent à réconcilier et qualifier. Ni les tests de construction ni la mise à disposition RECETTE ne valent acceptation globale.
+[blank-context]
+-Sources : [bilan intégré](convergence-openai-studio/bilan-integre-20261127.md), [contrat fonctionnel](convergence-openai-studio/contrat-fonctionnel.md), [contrat technique](convergence-openai-studio/contrat-technique.md), [PV MaintiPlan](recette-utilisateur-ml5-maintiplan-20261127.md), [cahier R01–R08](cahier-recette-integree-ml5-convergence-20261127.md), suivis continuité et Equipéo ci-dessus.
++Sources : [bilan intégré](../../construction/as-built/convergence-openai-studio/bilan-integre-20261127.md), [contrat fonctionnel](../../conception-fonctionnelle/nora/convergence-openai-studio/contrat-fonctionnel.md), [contrat technique](../../architecture-technique/nora/convergence-openai-studio/contrat-technique.md), [PV MaintiPlan](../recettes/recette-utilisateur-ml5-maintiplan-20261127.md), [cahier R01–R08](../recettes/cahier-recette-integree-ml5-convergence-20261127.md), suivis continuité et Equipéo ci-dessus.
+[blank-context]
+ ### 3.9 ML5 Livraison 2 — Réalisation technique gouvernée
+[blank-context]
+-Les travaux de réalisation ont été organisés en trois lots après regroupement de l'ancien lot 4 avec le lot 3. La [conception v0.21](convergence-realisation-gouvernee-et-resultats.md) et le [suivi ML5 §8.5](suivi-realisation-gouvernee-et-resultats-ml5.md) portent la consolidation courante.
++Les travaux de réalisation ont été organisés en trois lots après regroupement de l'ancien lot 4 avec le lot 3. La [conception v0.21](../../construction/chantiers-actifs/convergence-realisation-gouvernee-et-resultats.md) et le [suivi ML5 §8.5](../../construction/chantiers-actifs/suivi-realisation-gouvernee-et-resultats-ml5.md) portent la consolidation courante.
+[blank-context]
+ | Lot | Résultat construit | Réception et réserves |
+ |---|---|---|
+@@ -123,7 +123,7 @@
+[blank-context]
+ **Derniers candidats vérifiés :** c1be7469 puis [d265611b](https://github.com/mcleland147/sfia-workspace/commit/d265611b19508401df2f53b9808bb6dc04ba4c82), [handoff b99d942c](https://github.com/mcleland147/sfia-workspace/blob/b99d942cea8b39341a68b115fd3e3f375f88fbbc/sfia-review-handoff/latest-chatgpt-review.md). DEV rapporté :3100, build DLs9abZnsJOcVhTkY-dAz, PID 21264, PG 031. RECETTE :3200 PID 68594 rapporté inchangé. Le suivi ML5 rapporte 61976b98 / jPuqiNPLoh9eKUdBF_ttz comme identité RECETTE conservée avant ces derniers correctifs ; aucune observation runtime directe ici. Rollback, DB et empreinte rapportés ; aucun nouveau contact fournisseur. R01 : contrôle d'identité/droits courants commun à compléter. R04 : espacement vertical parent-enfant à réduire, aucun cycle UX autonome. C5 initial à réarbitrer, aucun GO.
+[blank-context]
+-Sources : conception et suivi ci-dessus, [as-built produit au SHA exact](https://github.com/mcleland147/sfia-workspace/blob/d265611b19508401df2f53b9808bb6dc04ba4c82/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md), [delivery history au SHA exact](https://github.com/mcleland147/sfia-workspace/blob/d265611b19508401df2f53b9808bb6dc04ba4c82/projects/sfia-studio-next/construction/delivery-history.md), [contrat d'acceptation](contrat-acceptation-cognition-et-realisation-gouvernee.md).
++Sources : conception et suivi ci-dessus, [as-built produit au SHA exact](https://github.com/mcleland147/sfia-workspace/blob/d265611b19508401df2f53b9808bb6dc04ba4c82/projects/sfia-studio-next/construction/ml5-as-built-cursor-realization.md), [delivery history au SHA exact](https://github.com/mcleland147/sfia-workspace/blob/d265611b19508401df2f53b9808bb6dc04ba4c82/projects/sfia-studio-next/construction/delivery-history.md), [contrat d'acceptation](../contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md).
+[blank-context]
+ ## 4. Cartographie fonctionnelle transverse
+[blank-context]
+@@ -198,11 +198,11 @@
+[blank-context]
+ ### Sources principales et état de lecture
+[blank-context]
+-- [SEF](../governance/SEF.md), [Roadmap main au SHA observé](https://github.com/mcleland147/sfia-workspace/blob/997897fd7cf914771e7d08e8030dc7123fab7d25/projects/sfia-studio-next/governance/roadmap.md), [décisions](../governance/decisions/), [ENV-01](../governance/environnements-recette-et-promotions.md), [versioning](../governance/product-versioning.md). SEF méthode de construction ; SFIA v2.6 processus externe ; aucun nouveau template.
+-- [Vision cible](../cadrage/vision-cible/README.md), [R2 index](../conception-fonctionnelle/README.md), [R3 contrat transposition](../ux-ui/contrat-transposition-figma-code.md), [R4 cadrage](../architecture-technique/cadrage-r4.md), [référence R5](reference-delivery-r5.md). À relire individuellement selon les exigences et parcours sélectionnés ; PNG non inspectés dans ce mandat.
+-- [Réconciliation](reconciliation-produit/README.md), [convergence fonctionnelle](convergence-fonctionnelle/contrat-convergence-fonctionnelle-integree.md), [registre UX](convergence-ux-ui-globale/registre-central-revues.md).
+-- [Registre ML5 sur branche documentaire](ml5-registre-couverture-et-revue-de-developpement.md) et [contrat d'acceptation](contrat-acceptation-cognition-et-realisation-gouvernee.md), [cahier R01–R08](cahier-recette-integree-ml5-convergence-20261127.md), [suivi L1](suivi-macro-lot-correctif-continuite-fiabilite-ml5.md), [suivi Equipéo](suivi-trajectoire-corrective-post-recette-equipeo.md), [conception L2](convergence-realisation-gouvernee-et-resultats.md), [suivi L2](suivi-realisation-gouvernee-et-resultats-ml5.md).
+-- [Conducteur cognitif et production Nora](../architecture-technique/conducteur-cognitif-et-production-nora.md), [qualification écarts cognitifs/exécution](../architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md), [préparation cognitive/réalisation](../conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md), [méthode Figma–Cursor v1.2](../ux-ui/methodologie-contrat-figma-cursor.md). Sources identifiées pour relecture ciblée, pas de nouveau verdict d'architecture.
++- [SEF](../../governance/SEF.md), [Roadmap main au SHA observé](https://github.com/mcleland147/sfia-workspace/blob/997897fd7cf914771e7d08e8030dc7123fab7d25/projects/sfia-studio-next/governance/roadmap.md), [décisions](../../governance/decisions), [ENV-01](../../governance/environnements-recette-et-promotions.md), [versioning](../../governance/product-versioning.md). SEF méthode de construction ; SFIA v2.6 processus externe ; aucun nouveau template.
++- [Vision cible](../../cadrage/vision-cible/README.md), [R2 index](../../conception-fonctionnelle/README.md), [R3 contrat transposition](../../ux-ui/contrat-transposition-figma-code.md), [R4 cadrage](../../architecture-technique/cadrage-r4.md), [référence R5](../../construction/reference-delivery-r5.md). À relire individuellement selon les exigences et parcours sélectionnés ; PNG non inspectés dans ce mandat.
++- [Réconciliation](../../construction/reconciliation-produit/README.md), [convergence fonctionnelle](../../construction/convergence-fonctionnelle/contrat-convergence-fonctionnelle-integree.md), [registre UX](../../construction/convergence-ux-ui-globale/registre-central-revues.md).
++- [Registre ML5 sur branche documentaire](../couverture/ml5-registre-couverture-et-revue-de-developpement.md) et [contrat d'acceptation](../contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md), [cahier R01–R08](../recettes/cahier-recette-integree-ml5-convergence-20261127.md), [suivi L1](../../construction/chantiers-actifs/suivi-macro-lot-correctif-continuite-fiabilite-ml5.md), [suivi Equipéo](../../construction/chantiers-actifs/suivi-trajectoire-corrective-post-recette-equipeo.md), [conception L2](../../construction/chantiers-actifs/convergence-realisation-gouvernee-et-resultats.md), [suivi L2](../../construction/chantiers-actifs/suivi-realisation-gouvernee-et-resultats-ml5.md).
++- [Conducteur cognitif et production Nora](../../architecture-technique/conducteur-cognitif-et-production-nora.md), [qualification écarts cognitifs/exécution](../../architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md), [préparation cognitive/réalisation](../../conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md), [méthode Figma–Cursor v1.2](../../ux-ui/methodologie-contrat-figma-cursor.md). Sources identifiées pour relecture ciblée, pas de nouveau verdict d'architecture.
+ - Processus externe : [routing guide](https://github.com/mcleland147/sfia-workspace/blob/997897fd7cf914771e7d08e8030dc7123fab7d25/method/sfia-fast-track/core/sfia-cycle-routing-guide.md), [template SFIA v2.6](https://github.com/mcleland147/sfia-workspace/blob/997897fd7cf914771e7d08e8030dc7123fab7d25/prompts/templates/sfia-cycle-execution-template.md).
+[blank-context]
+ **Point documentaire concret :** le registre ML5 sur la branche documentaire (blob b5679f83e1f1fd75e367bc33a35e4f596b429688) conserve des checkpoints anciens ; sur le candidat produit, l'index de répertoire Git indique un blob 39e1b28cd48866da6aed2ffef8d81ea88d4ac983, mais la lecture directe par chemin a retourné 404 pendant la réconciliation. Ne pas remplacer un registre par l'autre ni considérer les 99 IDs requalifiés ; identifier et réconcilier le propriétaire exact avant d'en faire un critère opposable. Ce point est un écart d'accès/cohérence à instruire, pas une preuve d'absence du fichier.
+```
+
+### validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md
+
+```diff
+--- construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md
++++ validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md
+@@ -4,7 +4,7 @@
+ **Statut :** DOCUMENTED — **UAT VISUAL COMPOSITION USER ACCEPTED WITH RESERVES** par Morris le 18/11 ; réconciliation technique/Git et réception exhaustive Travail **NON ACQUISES** ; Gate C OPEN, aucun ADOPTED.
+ **Périmètre :** R5 / ML4D — Ensemble 05 « Travail avec Nora », composition conversationnelle adaptative et remplacement de l'expérience E05.
+ **Nature :** matrice vivante de qualification, fondée sur les handoffs Git ; code produit et worktree non inspectés directement par ChatGPT. Les §§9–12 constituent des instantanés historiques V0.6/V0.7, non l'état courant.
+-**Sources de conception :** [01 — Vision produit](01-cadrage-vision-produit.md) · [02 — Fonctionnel/UX](02-conception-fonctionnelle-ux.md) · [03 — Architecture](03-architecture-solution-technique.md) · [04 — Remplacement E05](04-qualification-architecture-remplacement-e05.md) · [05 — Contrat Nora–Studio](05-contrat-composition-nora-studio.md).
++**Sources de conception :** [01 — Vision produit](../../../ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/01-cadrage-vision-produit.md) · [02 — Fonctionnel/UX](../../../ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/02-conception-fonctionnelle-ux.md) · [03 — Architecture](../../../architecture-technique/nora/grammaire-visuelle-conversationnelle/03-architecture-solution-technique.md) · [04 — Remplacement E05](../../../architecture-technique/nora/grammaire-visuelle-conversationnelle/04-qualification-architecture-remplacement-e05.md) · [05 — Contrat Nora–Studio](../../../ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/05-contrat-composition-nora-studio.md).
+[blank-context]
+ ## 1. Conclusion et cadrage de la revue — V0.10
+[blank-context]
+```
+
+### validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md
+
+```diff
+--- construction/convergence-ux-ui-globale/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md
++++ validation-qualite/qualification-integree/grammaire-visuelle-conversationnelle/07-dossier-reconciliation-reception.md
+@@ -8,7 +8,7 @@
+ | **Nature** | Dossier documentaire factuel D1 de préparation, **non normatif** ; pas une décision de clôture |
+ | **Portée** | Réconciliation, réception bornée de la composition conversationnelle, documentation as-built et préparation d'intégration |
+ | **Autorités** | Morris : réception/gates/Git ; ChatGPT : préparation et revue D0/D1 ; Cursor : preuves techniques locales selon SFIA v2.6 |
+-| **Source de suivi** | [Registre central ML4D](../registre-central-revues.md) · [Matrice C-01 à C-22 V0.10](06-matrice-convergence-vision-realisation.md) |
++| **Source de suivi** | [Registre central ML4D](../../../construction/convergence-ux-ui-globale/registre-central-revues.md) · [Matrice C-01 à C-22 V0.10](06-matrice-convergence-vision-realisation.md) |
+ | **Interdits implicites** | Aucun push produit, PR, merge, clôture globale Ensemble 05/ML4D, Gate C, STABLE, release ou ADOPTED |
+[blank-context]
+ > **Périmètre de réception.** Morris a validé **huit scénarios de composition visuelle conversationnelle en RECETTE**, avec réserves et ajustements successifs. Cette acceptation ne prouve pas à elle seule les 88 oracles candidats des cinq sujets de l'Ensemble 05 (UX-002 et UX-007…010), ni leur couverture exhaustive (compositeur, activité, visionneuse, reprise, droits). **Ne pas déclarer l'ensemble de ces capacités réceptionné sans preuve distincte.**
+@@ -96,15 +96,15 @@
+[blank-context]
+ | Source | Mise à jour préparée | Classe |
+ |---|---|---|
+-| [Registre central ML4D](../registre-central-revues.md) | État courant de la campagne, UID UAT distincts des UX centraux, réception Morris bornée, gates | D1 |
++| [Registre central ML4D](../../../construction/convergence-ux-ui-globale/registre-central-revues.md) | État courant de la campagne, UID UAT distincts des UX centraux, réception Morris bornée, gates | D1 |
+ | [Matrice C-01…22 V0.10](06-matrice-convergence-vision-realisation.md) | **Publié en candidat D1** : 22 C-IDs conservés, niveau de preuve actualisé, anciennes sections historiques tracées | D1 — publié |
+-| [Conception UX Travail](../conception-ux-travail-avec-nora.md) | **Annexe D1 publiée** sur huit UAT ; cinq arbitrages UX conservés | D1 publié ; D2 non touché |
+-| [Contrat technique Travail](../contrat-technique-travail-avec-nora.md) | **Annexe CT-01…08 D1 publiée**, orientations M1–M5 non réarbitrées | D1 publié ; D2 non touché |
+-| [01 — Vision](01-cadrage-vision-produit.md) et [02 — Fonctionnel/UX](02-conception-fonctionnelle-ux.md) | **Annexes post-UAT D1 publiées**, historiques préservés | D1 publié |
+-| [03 — Architecture](03-architecture-solution-technique.md) et [04 — Remplacement E05](04-qualification-architecture-remplacement-e05.md) | **Annexes D1 publiées** avec chaînage D3/admission/ELK, cause et correction `classifyLanes()` ; inspection locale toujours ouverte | D1 publié ; D2 non touché |
+-| [05 — Contrat Nora–Studio](05-contrat-composition-nora-studio.md) | **Annexe D1 publiée** sur `detail.max(5000)`, errors/fallback et contrat observable | D1 publié ; contrat D2 inchangé |
++| [Conception UX Travail](../../../ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md) | **Annexe D1 publiée** sur huit UAT ; cinq arbitrages UX conservés | D1 publié ; D2 non touché |
++| [Contrat technique Travail](../../../architecture-technique/parcours-projet/contrat-technique-travail-avec-nora.md) | **Annexe CT-01…08 D1 publiée**, orientations M1–M5 non réarbitrées | D1 publié ; D2 non touché |
++| [01 — Vision](../../../ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/01-cadrage-vision-produit.md) et [02 — Fonctionnel/UX](../../../ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/02-conception-fonctionnelle-ux.md) | **Annexes post-UAT D1 publiées**, historiques préservés | D1 publié |
++| [03 — Architecture](../../../architecture-technique/nora/grammaire-visuelle-conversationnelle/03-architecture-solution-technique.md) et [04 — Remplacement E05](../../../architecture-technique/nora/grammaire-visuelle-conversationnelle/04-qualification-architecture-remplacement-e05.md) | **Annexes D1 publiées** avec chaînage D3/admission/ELK, cause et correction `classifyLanes()` ; inspection locale toujours ouverte | D1 publié ; D2 non touché |
++| [05 — Contrat Nora–Studio](../../../ux-ui/contrats-visuels/grammaire-visuelle-conversationnelle/05-contrat-composition-nora-studio.md) | **Annexe D1 publiée** sur `detail.max(5000)`, errors/fallback et contrat observable | D1 publié ; contrat D2 inchangé |
+ | `web/docs/evidence/ensemble-05-travail-nora/` | Dossier de réception unique et index des preuves existantes | D1, preuves à récupérer localement |
+-| [`construction/delivery-history.md`](../../delivery-history.md) | **Entrée rétrospective D1 publiée** sur SHA/build/handoffs, distincte d'une livraison Cursor nouvelle | D1 publié |
++| [`construction/delivery-history.md`](../../../construction/delivery-history.md) | **Entrée rétrospective D1 publiée** sur SHA/build/handoffs, distincte d'une livraison Cursor nouvelle | D1 publié |
+ | `governance/roadmap.md` | Proposition de statut et dépendances de suite ML4D, après décision | **D2**, pas de modification sans validation dédiée |
+ | `governance/decisions/` | Projet de décision de réception/clôture avec réserves, si Morris l'arbitre | **D2**, publication spécifique ultérieure |
+[blank-context]
+```
+
+### validation-qualite/qualification-integree/ml5-revue-approfondie-conformite-post-c14.md
+
+```diff
+--- construction/ml5-revue-approfondie-conformite-post-c14.md
++++ validation-qualite/qualification-integree/ml5-revue-approfondie-conformite-post-c14.md
+@@ -1,6 +1,6 @@
+ # SFIA Studio Next — ML5 · Revue approfondie de conformité post-C14
+[blank-context]
+-> **Suivi courant ML5 — 24/11/2026 (candidat documentaire) :** [journal UAT](./recette-utilisateur-ml5-pilotage-360-20261124.md). Etats historiques conservés à leur SHA ; aucune nouvelle acceptation ni règle normative.
++> **Suivi courant ML5 — 24/11/2026 (candidat documentaire) :** [journal UAT](../recettes/recette-utilisateur-ml5-pilotage-360-20261124.md). Etats historiques conservés à leur SHA ; aucune nouvelle acceptation ni règle normative.
+[blank-context]
+[blank-context]
+ > **Lecture courante post-C22 :** §12 (24/11/2026) — lot 2 engagé, chaîne aval LIVE bornée observée, intégrité D8 et fencing résiduels ; sortie non qualifiée. §11 historique.
+@@ -18,7 +18,7 @@
+ | Candidat local rapporté | sfia/next-ml5-integrated-delivery-20261123 @ 6cf33e9923796974b9ee540a9c6ff27110342950 ; 97 entrées DIRTY préservées, non publié |
+ | Environnement | DEV local :3100 / PostgreSQL :5433, fournisseurs LIVE autorisés dans leur périmètre, auto-session de test DEV uniquement ; NO RELEASE |
+ | Source principale | [Review Pack consolidé post-C14](https://github.com/mcleland147/sfia-workspace/blob/78f60e40f466b520ac0381d5d27e212bd2fa5695/sfia-review-handoff/latest-chatgpt-review.md), commit 78f60e40f466b520ac0381d5d27e212bd2fa5695, blob 01961de12b10dc1d8802a2ba24bc5095a51b4949, parent 47a4bdbe2690c09023f130e0b8c1d8c9295d9480 |
+-| Index de suivi unique | [Registre ML5](./ml5-registre-couverture-et-revue-developpement.md) ; [contrat d'acceptation](./contrat-acceptation-cognition-et-realisation-gouvernee.md) |
++| Index de suivi unique | [Registre ML5](../couverture/ml5-registre-couverture-et-revue-developpement.md) ; [contrat d'acceptation](../contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md) |
+[blank-context]
+ ## 1. Mandat, méthode et vérité des sources
+[blank-context]
+@@ -326,6 +326,6 @@
+[blank-context]
+ ## 13. Revue utilisateur intégrée post-C24 — 24/11/2026
+[blank-context]
+-[Journal UAT](./recette-utilisateur-ml5-pilotage-360-20261124.md). Candidat RECETTE 7f48daa2 rapporté, code local NON OBSERVÉ ; [parité](https://github.com/mcleland147/sfia-workspace/blob/e497030bde17dd28ed5e17116b398b578d68f2f0/sfia-review-handoff/latest-chatgpt-review.md). D3→D7 LIVE→handoff observés, prototype non réalisé selon rapport, D8 PARTIAL, inventaire vide, avis déterministe, rapport inaccessible à Nora. Révision D4 non conservée, WEB direct non abouti, sortie structurée Git large en échec, contrat dupliqué et mission de préparation, effet DRAFT contradictoire UAT30. Préserver acquis et prudence D8. Axes A/B/C/D et trois lots §9–10 inchangés ; proposition §7 journal : conducteur/WEB, continuité D4/D7, réalisation/retour, UX intégrées. P0 OS/autorité, preuves/fencing ouverts ; régression E06/E07/E08 ciblée. Pas de sortie lot 2/3/ML5, décision de correctif distincte.
++[Journal UAT](../recettes/recette-utilisateur-ml5-pilotage-360-20261124.md). Candidat RECETTE 7f48daa2 rapporté, code local NON OBSERVÉ ; [parité](https://github.com/mcleland147/sfia-workspace/blob/e497030bde17dd28ed5e17116b398b578d68f2f0/sfia-review-handoff/latest-chatgpt-review.md). D3→D7 LIVE→handoff observés, prototype non réalisé selon rapport, D8 PARTIAL, inventaire vide, avis déterministe, rapport inaccessible à Nora. Révision D4 non conservée, WEB direct non abouti, sortie structurée Git large en échec, contrat dupliqué et mission de préparation, effet DRAFT contradictoire UAT30. Préserver acquis et prudence D8. Axes A/B/C/D et trois lots §9–10 inchangés ; proposition §7 journal : conducteur/WEB, continuité D4/D7, réalisation/retour, UX intégrées. P0 OS/autorité, preuves/fencing ouverts ; régression E06/E07/E08 ciblée. Pas de sortie lot 2/3/ML5, décision de correctif distincte.
+[blank-context]
+ **ML5 PRIMARY FLOW PARTIALLY OBSERVED — BUSINESS END-TO-END NOT ACHIEVED; OPEN / NO RELEASE / NOT ADOPTED.**
+```
+
+### validation-qualite/recettes/cahier-recette-integree-ml5-convergence-20261127.md
+
+```diff
+--- construction/cahier-recette-integree-ml5-convergence-20261127.md
++++ validation-qualite/recettes/cahier-recette-integree-ml5-convergence-20261127.md
+@@ -43,7 +43,7 @@
+ | Collecte Admin | **OFF** |
+ | Config | `~/.config/sfia-studio-next/recette/.env.local` + surcharges `start-recette-ml5.sh` |
+[blank-context]
+-Manifeste détaillé : [`ml5-recette-cutover-manifest-20261127.md`](./ml5-recette-cutover-manifest-20261127.md).
++Manifeste détaillé : [`ml5-recette-cutover-manifest-20261127.md`](../../exploitation/manifestes/ml5-recette-cutover-manifest-20261127.md).
+[blank-context]
+ ---
+[blank-context]
+```
+
+### validation-qualite/recettes/recette-metier-ml5-e2e-post-correctif-20261127.md
+
+```diff
+--- construction/recette-metier-ml5-e2e-post-correctif-20261127.md
++++ validation-qualite/recettes/recette-metier-ml5-e2e-post-correctif-20261127.md
+@@ -42,11 +42,11 @@
+[blank-context]
+ Toutes les sources documentaires historiques ci-dessous sont à lire à b4f43925def4ed5fe91b11ade372cc7f0f77a63c, sauf refs précisées. Elles sont candidates et non mergées ; le code produit est au SHA 0ae9e1f7. Les checkpoints récents du suivi et le manifeste servi priment sur les mentions anciennes dans la Roadmap, sans modifier celle-ci.
+[blank-context]
+-- [SEF v0.2](../governance/SEF.md), [Roadmap](../governance/roadmap.md), [vision fondatrice et trois schémas](../cadrage/vision-cible/README.md), [SEM](../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md), [R4/DATA-01](../governance/decisions/2026-11-04-r4-architecture-exit.md), [P1–P3/F1/F2](../governance/decisions/2026-11-07-convergence-ux-parcours-fondations-fidelite.md).
++- [SEF v0.2](../../governance/SEF.md), [Roadmap](../../governance/roadmap.md), [vision fondatrice et trois schémas](../../cadrage/vision-cible/README.md), [SEM](../../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md), [R4/DATA-01](../../governance/decisions/2026-11-04-r4-architecture-exit.md), [P1–P3/F1/F2](../../governance/decisions/2026-11-07-convergence-ux-parcours-fondations-fidelite.md).
+ - [ENV-01](https://github.com/mcleland147/sfia-workspace/blob/997897fd7cf914771e7d08e8030dc7123fab7d25/projects/sfia-studio-next/governance/environnements-recette-et-promotions.md) et [versioning](https://github.com/mcleland147/sfia-workspace/blob/997897fd7cf914771e7d08e8030dc7123fab7d25/projects/sfia-studio-next/governance/product-versioning.md) sur main.
+-- [Cadrage convergence](convergence-openai-studio/cadrage.md), [bilan intégré](convergence-openai-studio/bilan-integre-20261127.md), [CONV fonctionnel](convergence-openai-studio/contrat-fonctionnel.md), [CONV technique](convergence-openai-studio/contrat-technique.md), [cahier historique R01–08](cahier-recette-integree-ml5-convergence-20261127.md).
+-- [PV MaintiPlan T01–08 et 17 MP](recette-utilisateur-ml5-maintiplan-20261127.md), [suivi correctif v0.19](suivi-macro-lot-correctif-continuite-fiabilite-ml5.md) §§3–6, 11, 17–27, [contrat continuité §9–10](../conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md), [contrat acceptation CA](contrat-acceptation-cognition-et-realisation-gouvernee.md).
+-- [Candidat produit exact](https://github.com/mcleland147/sfia-workspace/tree/0ae9e1f7aaee3658eb3e9a135523e83a72631b31/projects/sfia-studio-next), [Handoff cutover final](https://github.com/mcleland147/sfia-workspace/blob/c74f99bb382939e12e79fb429cf1a6407bbc37f1/sfia-review-handoff/latest-chatgpt-review.md) §§9–14 (manifest réellement servi), [plan E5 LIVE](https://github.com/mcleland147/sfia-workspace/blob/0ae9e1f7aaee3658eb3e9a135523e83a72631b31/projects/sfia-studio-next/construction/evidence/ml5-e5-20261127/plan-rejeu-recette-live.md), [plan audio historique](convergence-openai-studio/ml3-audio-live-proof-plan-20261127.md).
++- [Cadrage convergence](../../construction/chantiers-actifs/convergence-openai-studio/cadrage.md), [bilan intégré](../../construction/as-built/convergence-openai-studio/bilan-integre-20261127.md), [CONV fonctionnel](../../conception-fonctionnelle/nora/convergence-openai-studio/contrat-fonctionnel.md), [CONV technique](../../architecture-technique/nora/convergence-openai-studio/contrat-technique.md), [cahier historique R01–08](cahier-recette-integree-ml5-convergence-20261127.md).
++- [PV MaintiPlan T01–08 et 17 MP](recette-utilisateur-ml5-maintiplan-20261127.md), [suivi correctif v0.19](../../construction/chantiers-actifs/suivi-macro-lot-correctif-continuite-fiabilite-ml5.md) §§3–6, 11, 17–27, [contrat continuité §9–10](../../conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md), [contrat acceptation CA](../contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md).
++- [Candidat produit exact](https://github.com/mcleland147/sfia-workspace/tree/0ae9e1f7aaee3658eb3e9a135523e83a72631b31/projects/sfia-studio-next), [Handoff cutover final](https://github.com/mcleland147/sfia-workspace/blob/c74f99bb382939e12e79fb429cf1a6407bbc37f1/sfia-review-handoff/latest-chatgpt-review.md) §§9–14 (manifest réellement servi), [plan E5 LIVE](https://github.com/mcleland147/sfia-workspace/blob/0ae9e1f7aaee3658eb3e9a135523e83a72631b31/projects/sfia-studio-next/construction/evidence/ml5-e5-20261127/plan-rejeu-recette-live.md), [plan audio historique](../qualification-integree/convergence-openai-studio/ml3-audio-live-proof-plan-20261127.md).
+ - Figma page 05 : [Travail 700:39](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=700-39), [panneau nominal 1405:610](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1405-610), [initial 1405:696](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=1405-696), dictée 05.18–30, page 13 rail. Les captures UX ne prouvent pas F2 si viewport/état non appariés.
+[blank-context]
+ ### G0 — entrée de recette (à constater avant émission)
+@@ -296,7 +296,7 @@
+ - [Projection activité Projet](https://github.com/mcleland147/sfia-workspace/blob/0ae9e1f7aaee3658eb3e9a135523e83a72631b31/projects/sfia-studio-next/web/src/domains/preparation/project-activity-projection.ts) : comptage d'identités documentaires sans inflation par révisions. [page projet](https://github.com/mcleland147/sfia-workspace/blob/0ae9e1f7aaee3658eb3e9a135523e83a72631b31/projects/sfia-studio-next/web/src/app/projects/%5BprojectId%5D/page.tsx#L2169) : projection assignée au chargement ; bloc de refresh après tour autour de L3115 à rapprocher du défaut. Reload rétablit les compteurs ; hypothèse de fraîcheur renforcée, pas preuve de la cause exacte.
+ - Même page L1600–1656 : distinction sourceRevisionId vs head.id, focus exact/current et autorisation historique. [service conversation](https://github.com/mcleland147/sfia-workspace/blob/0ae9e1f7aaee3658eb3e9a135523e83a72631b31/projects/sfia-studio-next/web/src/domains/conversation/service.ts#L3819) : sourceIsHistorical calculé par comparaison de base et head réel. Inspecter provenance/transport de la base V2 et état réellement chargé, contrôle propriétaire D4 et UI ; ne pas supprimer la barrière sur simple suspicion.
+ - Même service L5009–5031 : compositions des restitutions d'effets pilotage/connaissance/publication dans assistantBody ; piste concrète de mélange conversation/effets. Vérifier corrélation et historique des événements, pas simple masquage de texte.
+-- Contrats : [P2](../governance/decisions/2026-11-07-convergence-ux-parcours-fondations-fidelite.md), [continuité](../conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md), [CT-04](convergence-ux-ui-globale/contrat-technique-travail-avec-nora.md), [conducteur D3](../architecture-technique/conducteur-cognitif-et-production-nora.md), [allocation/FinOps](../architecture-technique/allocation-cognitive-recherche-web-et-finops.md), [CA](contrat-acceptation-cognition-et-realisation-gouvernee.md). Aucun test ni inspection locale effectué par ChatGPT.
++- Contrats : [P2](../../governance/decisions/2026-11-07-convergence-ux-parcours-fondations-fidelite.md), [continuité](../../conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md), [CT-04](../../architecture-technique/parcours-projet/contrat-technique-travail-avec-nora.md), [conducteur D3](../../architecture-technique/conducteur-cognitif-et-production-nora.md), [allocation/FinOps](../../architecture-technique/allocation-cognitive-recherche-web-et-finops.md), [CA](../contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md). Aucun test ni inspection locale effectué par ChatGPT.
+[blank-context]
+ **Diagnostic Cursor suivant : à qualifier par pré-check SFIA v2.6 après publication et GO distinct.** Read-only d'abord ; aucun correctif, émission LIVE, changement config, migration, cutover, push produit, PR ou merge. Relever Git local et distant, build/lanes et versions effectives ; retracer causes avec preuves non sensibles, distinguer écart de config vs code vs données/projection, cartographier blast radius, dépendances, couverture existante, risque/dette/exit. Préserver MaintiPlan et Equipéo, aucune mutation de recette pour « réparer » l'historique. Diagnostic reproductible sur preuves déjà disponibles/lectures autorisées, données minimisées ; si preuve manque, proposer un test précis et son GO, ne pas le lancer.
+[blank-context]
+```
+
+### validation-qualite/recettes/recette-utilisateur-ml5-assettrack-20261125.md
+
+```diff
+--- construction/recette-utilisateur-ml5-assettrack-20261125.md
++++ validation-qualite/recettes/recette-utilisateur-ml5-assettrack-20261125.md
+@@ -13,7 +13,7 @@
+[blank-context]
+ ## 2. Références de qualification
+[blank-context]
+-[SEF](../governance/SEF.md), [Roadmap](../governance/roadmap.md), [ENV-01](../governance/environnements-recette-et-promotions.md), [contrat ML5](contrat-acceptation-cognition-et-realisation-gouvernee.md), [conducteur D3](../architecture-technique/conducteur-cognitif-et-production-nora.md), [guidance D5/CKI](../conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md), [connaissance D4](../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md), [registre ML5](ml5-registre-couverture-et-revue-developpement.md), [PV RoomBooking](recette-utilisateur-ml5-roombooking-20261125.md), [PV Pilotage 360](recette-utilisateur-ml5-pilotage-360-20261124.md), [lot FinOps](allocation-cognitive-adaptative-et-finops.md).
++[SEF](../../governance/SEF.md), [Roadmap](../../governance/roadmap.md), [ENV-01](../../governance/environnements-recette-et-promotions.md), [contrat ML5](../contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md), [conducteur D3](../../architecture-technique/conducteur-cognitif-et-production-nora.md), [guidance D5/CKI](../../conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md), [connaissance D4](../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md), [registre ML5](../couverture/ml5-registre-couverture-et-revue-developpement.md), [PV RoomBooking](recette-utilisateur-ml5-roombooking-20261125.md), [PV Pilotage 360](recette-utilisateur-ml5-pilotage-360-20261124.md), [lot FinOps](../../construction/chantiers-actifs/allocation-cognitive-adaptative-et-finops.md).
+[blank-context]
+ ## 3. Journal utilisateur
+[blank-context]
+```
+
+### validation-qualite/recettes/recette-utilisateur-ml5-interventiontrack-20261125.md
+
+```diff
+--- construction/recette-utilisateur-ml5-interventiontrack-20261125.md
++++ validation-qualite/recettes/recette-utilisateur-ml5-interventiontrack-20261125.md
+@@ -8,7 +8,7 @@
+ - RECETTE http://127.0.0.1:3200, PG :5434, SHA `8dec35c748e2d44f69a1c472052d7955147b3d47`, web tree `eea7b17bceb55b7ce1e31c742c84819e75696d36`, BUILD_ID `gzqaaKhie0CqcfpgrvMMp`. DEV :3100 / PG :5433. Identités rapportées par [handoff cutover](https://github.com/mcleland147/sfia-workspace/blob/9f815095a96156761521541f3940d7af714b697d/sfia-review-handoff/latest-chatgpt-review.md), blob `fef5c0e22fd445968f633d0d13298e190dd8320e`, 21 tests ciblés PASS ; réserves de qualification LIVE/Figma. Politique cognitive 2M / 1M / 120 conservée ; aucun budget mesuré durant cette UAT.
+ - Main distant `997897fd7cf914771e7d08e8030dc7123fab7d25`, base documentaire `7b9db420cfa6592f2d55bad5a07652c1e160b422` sur `docs/next-ml5-uat-consolidation-20261124`, non mergée. Git local, DB, runtime et identités complètes projet/conversation/travaux/candidats NON OBSERVÉS directement par ChatGPT. Révision courante visible `drev_582…` ; relever les IDs exacts localement.
+ - Sources : captures et réponses Nora transmises par Morris dans la conversation du 25/11 ; dernières captures de révision 20:53:23 et 20:53:30 (Europe/Paris). Captures non déposées dans Git. Observations navigateur ≠ preuve de stockage exact. Pas de nouvelle investigation longue, pas de WEB LIVE ni d'exécution technique métier.
+-- Références : [SEF](../governance/SEF.md), [Roadmap](../governance/roadmap.md), [ENV-01](../governance/environnements-recette-et-promotions.md), [contrat ML5](contrat-acceptation-cognition-et-realisation-gouvernee.md), [conducteur D3](../architecture-technique/conducteur-cognitif-et-production-nora.md), [D4](../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md), [D5/CKI](../conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md), [PV AssetTrack](recette-utilisateur-ml5-assettrack-20261125.md), [PV RoomBooking](recette-utilisateur-ml5-roombooking-20261125.md), [PV Pilotage 360](recette-utilisateur-ml5-pilotage-360-20261124.md), [FinOps](allocation-cognitive-adaptative-et-finops.md).
++- Références : [SEF](../../governance/SEF.md), [Roadmap](../../governance/roadmap.md), [ENV-01](../../governance/environnements-recette-et-promotions.md), [contrat ML5](../contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md), [conducteur D3](../../architecture-technique/conducteur-cognitif-et-production-nora.md), [D4](../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md), [D5/CKI](../../conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md), [PV AssetTrack](recette-utilisateur-ml5-assettrack-20261125.md), [PV RoomBooking](recette-utilisateur-ml5-roombooking-20261125.md), [PV Pilotage 360](recette-utilisateur-ml5-pilotage-360-20261124.md), [FinOps](../../construction/chantiers-actifs/allocation-cognitive-adaptative-et-finops.md).
+[blank-context]
+ ## 2. Journal des tours
+[blank-context]
+@@ -181,4 +181,4 @@
+[blank-context]
+ **Verdict courant : DOCUMENTARY REVISION — UAT PASS (StockTrack) / ML5 DELIVERY 1 — parcours documentaire bloquant levé sur périmètre testé, réserves reportées ; clôture globale et adoption non prononcées.** R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / NOT ADOPTED. Maintenir les P0 WEB LIVE bloqué et qualification indépendante D8 non acquise, et autres réserves CA/T/Q/PF existantes.
+[blank-context]
+-Suite selon la [Roadmap §Suivi courant ML5 du 25/11](../governance/roadmap.md) : instruire le macro-lot [Allocation cognitive adaptative et FinOps](allocation-cognitive-adaptative-et-finops.md), puis livraison 2 réalisation gouvernée/résultats, puis qualification intégrée. Le présent addendum ne constitue pas un GO de construction FinOps, ni une modification normative de la Roadmap. Aucun changement du produit, de l'environnement, PR, merge ou STABLE autorisé par ce constat.
++Suite selon la [Roadmap §Suivi courant ML5 du 25/11](../../governance/roadmap.md) : instruire le macro-lot [Allocation cognitive adaptative et FinOps](../../construction/chantiers-actifs/allocation-cognitive-adaptative-et-finops.md), puis livraison 2 réalisation gouvernée/résultats, puis qualification intégrée. Le présent addendum ne constitue pas un GO de construction FinOps, ni une modification normative de la Roadmap. Aucun changement du produit, de l'environnement, PR, merge ou STABLE autorisé par ce constat.
+```
+
+### validation-qualite/recettes/recette-utilisateur-ml5-maintiplan-20261127.md
+
+```diff
+--- construction/recette-utilisateur-ml5-maintiplan-20261127.md
++++ validation-qualite/recettes/recette-utilisateur-ml5-maintiplan-20261127.md
+@@ -22,7 +22,7 @@
+ | Identités d'exécution | projectId, conversationId, turnId, workId, segmentId, providerRequestId : à corréler dans la base et traces locales ; aucun ID inventé |
+ | Contexte | R5 IN PROGRESS / ML5 OPEN / LIVRAISON 1 NOT ACCEPTED / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
+[blank-context]
+-Sources propriétaires : [SEF](../governance/SEF.md), [Roadmap](../governance/roadmap.md), [SEM](../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md), [DATA-01](../governance/decisions/2026-11-04-r4-architecture-exit.md), [F2](../governance/decisions/2026-11-07-convergence-ux-parcours-fondations-fidelite.md), [ENV-01](../governance/environnements-recette-et-promotions.md), [CONV fonctionnel](convergence-openai-studio/contrat-fonctionnel.md), [CONV technique](convergence-openai-studio/contrat-technique.md), [contrat CA/T/Q/PF](contrat-acceptation-cognition-et-realisation-gouvernee.md), [bilan convergence](convergence-openai-studio/bilan-integre-20261127.md), [manifeste](ml5-recette-cutover-manifest-20261127.md), [cahier R01–R08](cahier-recette-integree-ml5-convergence-20261127.md). Précédents : [Pilotage 360](recette-utilisateur-ml5-pilotage-360-20261124.md), [RoomBooking](recette-utilisateur-ml5-roombooking-20261125.md).
++Sources propriétaires : [SEF](../../governance/SEF.md), [Roadmap](../../governance/roadmap.md), [SEM](../../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md), [DATA-01](../../governance/decisions/2026-11-04-r4-architecture-exit.md), [F2](../../governance/decisions/2026-11-07-convergence-ux-parcours-fondations-fidelite.md), [ENV-01](../../governance/environnements-recette-et-promotions.md), [CONV fonctionnel](../../conception-fonctionnelle/nora/convergence-openai-studio/contrat-fonctionnel.md), [CONV technique](../../architecture-technique/nora/convergence-openai-studio/contrat-technique.md), [contrat CA/T/Q/PF](../contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md), [bilan convergence](../../construction/as-built/convergence-openai-studio/bilan-integre-20261127.md), [manifeste](../../exploitation/manifestes/ml5-recette-cutover-manifest-20261127.md), [cahier R01–R08](cahier-recette-integree-ml5-convergence-20261127.md). Précédents : [Pilotage 360](recette-utilisateur-ml5-pilotage-360-20261124.md), [RoomBooking](recette-utilisateur-ml5-roombooking-20261125.md).
+[blank-context]
+ Les captures utilisateur attestent des états affichés et des réponses visibles, pas automatiquement de l'état PG ni du détail des appels. La vidéo dictée est décrite par Morris et a fait l'objet d'une revue conversationnelle ; l'absence de transcription et le retour silencieux sont rapportés, délai d'environ 11 s relevé lors de cette revue, à confirmer par traces. Les captures ne sont pas publiées comme pièces binaires dans ce commit : conserver les originaux dans la conversation et, si disponibles, produire des preuves locales expurgées et reliées lors du diagnostic. Le code du candidat, la branche produit locale, la base et la configuration effective ne sont pas directement accessibles à ChatGPT ; ref candidate e8e6e069 non résolue sur GitHub (422). Handoff distant ≠ vérification autonome du runtime. Aucun secret, audio, DSN ou contenu privé inutile publié.
+[blank-context]
+```
+
+### validation-qualite/recettes/recette-utilisateur-ml5-pilotage-360-20261124.md
+
+```diff
+--- construction/recette-utilisateur-ml5-pilotage-360-20261124.md
++++ validation-qualite/recettes/recette-utilisateur-ml5-pilotage-360-20261124.md
+@@ -4,7 +4,7 @@
+[blank-context]
+ ## 1. Sources, pré-check et provenance
+[blank-context]
+-Dépôt mcleland147/sfia-workspace, Next projects/sfia-studio-next/. Main distant 997897fd7cf914771e7d08e8030dc7123fab7d25 (#691 E08). Base conformité 359202b69d676e641bf80edaa70d4154dc103199, descendant de main ; conception b411e3276e987e93627348de266e0b383419eab9, divergente, non mergée. Branche documentaire docs/next-ml5-uat-consolidation-20261124. Reprise des trois fichiers de conception/vision depuis leur ref candidate plus récente, règles historiques conservées ; [décision Git A/DEV](https://github.com/mcleland147/sfia-workspace/blob/b411e3276e987e93627348de266e0b383419eab9/projects/sfia-studio-next/governance/decisions/2026-11-23-ml5-cursor-git-direct-et-session-dev-automatique.md) référencée par SHA, non modifiée. SEF v0.2 ef85ba1e, Roadmap a897997e, nommage 9cdd253d, ENV-01 14b61f0d, ADR R4 df938670 lus depuis Git. Sources propriétaires : [registre 99](ml5-registre-couverture-et-revue-developpement.md), [contrat CA/T/Q/PF](contrat-acceptation-cognition-et-realisation-gouvernee.md), [revue post-C14/C22](ml5-revue-approfondie-conformite-post-c14.md), [as-built](ml5-as-built-cursor-realization.md), [conducteur](../architecture-technique/conducteur-cognitif-et-production-nora.md), [architecture](../architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md), [fonctionnel](../conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md), [vision](../cadrage/vision-produit.md), [registre convergence](convergence-ux-ui-globale/registre-central-revues.md), [E06](convergence-ux-ui-globale/ensemble-06-statut-sortie-contrats-20261120.md), [E07](convergence-ux-ui-globale/ensemble-07-as-built-initial-qualification.md), [E08](ensemble-08-git-et-publications/as-built.md), [méthode Figma](../ux-ui/methodologie-contrat-figma-cursor.md). Critères et décisions inchangés.
++Dépôt mcleland147/sfia-workspace, Next projects/sfia-studio-next/. Main distant 997897fd7cf914771e7d08e8030dc7123fab7d25 (#691 E08). Base conformité 359202b69d676e641bf80edaa70d4154dc103199, descendant de main ; conception b411e3276e987e93627348de266e0b383419eab9, divergente, non mergée. Branche documentaire docs/next-ml5-uat-consolidation-20261124. Reprise des trois fichiers de conception/vision depuis leur ref candidate plus récente, règles historiques conservées ; [décision Git A/DEV](https://github.com/mcleland147/sfia-workspace/blob/b411e3276e987e93627348de266e0b383419eab9/projects/sfia-studio-next/governance/decisions/2026-11-23-ml5-cursor-git-direct-et-session-dev-automatique.md) référencée par SHA, non modifiée. SEF v0.2 ef85ba1e, Roadmap a897997e, nommage 9cdd253d, ENV-01 14b61f0d, ADR R4 df938670 lus depuis Git. Sources propriétaires : [registre 99](../couverture/ml5-registre-couverture-et-revue-developpement.md), [contrat CA/T/Q/PF](../contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md), [revue post-C14/C22](../qualification-integree/ml5-revue-approfondie-conformite-post-c14.md), [as-built](../../construction/as-built/ml5-as-built-cursor-realization.md), [conducteur](../../architecture-technique/conducteur-cognitif-et-production-nora.md), [architecture](../../architecture-technique/qualification-ecarts-cognition-transverse-et-execution-cursor-ml5.md), [fonctionnel](../../conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md), [vision](../../cadrage/vision-produit.md), [registre convergence](../../construction/convergence-ux-ui-globale/registre-central-revues.md), [E06](../revues/convergence-ux-ui-globale/ensemble-06-statut-sortie-contrats-20261120.md), [E07](../../construction/convergence-ux-ui-globale/ensemble-07-as-built-initial-qualification.md), [E08](../../construction/ensemble-08-git-et-publications/as-built.md), [méthode Figma](../../ux-ui/methodologie-contrat-figma-cursor.md). Critères et décisions inchangés.
+[blank-context]
+ Local NON OBSERVÉ : worktrees, code exact servi, FS, DB, logs, staged/untracked et serveur au présent non inspectés directement ; les handoffs et diagnostics Cursor sont des déclarations, les captures/transcriptions de Morris des observations d'interface. Pas de test exécuté par ChatGPT. SHA 7f48daa2 non résolu sur GitHub. Captures conversationnelles non publiées dans Git, repères S01–18, pas d'empreinte image inventée ; Figma page 12 1209:2, frame 12.01 montrée par Morris, 12.01–12.14 oracles conservés, pas de nouvelle mesure F2 ni lecture des PNG natifs. README vision cible lu, trois PNG non relus. Pas de preuve indépendante de mutation Git ou confinement OS.
+[blank-context]
+```
+
+### validation-qualite/recettes/recette-utilisateur-ml5-roombooking-20261125.md
+
+```diff
+--- construction/recette-utilisateur-ml5-roombooking-20261125.md
++++ validation-qualite/recettes/recette-utilisateur-ml5-roombooking-20261125.md
+@@ -26,7 +26,7 @@
+ ## 2. Sources de rattachement
+[blank-context]
+ - SEF v0.2, Roadmap Next §24 novembre, décisions R4/DATA-01, ENV-01 et product-versioning validés sur main ; branche documentaire candidate préexistante docs/next-ml5-uat-consolidation-20261124, base e7f1582f0b500abf1835ed1b7123e5fdc0540886 avant ce PV.
+-- [Recette Pilotage 360](recette-utilisateur-ml5-pilotage-360-20261124.md) : 30 UAT ouverts ; [registre ML5](ml5-registre-couverture-et-revue-developpement.md) : 99 exigences ; [contrat d'acceptation](contrat-acceptation-cognition-et-realisation-gouvernee.md), CA-01..10, T/Q/PF ; [architecture du conducteur cognitif](../architecture-technique/conducteur-cognitif-et-production-nora.md).
++- [Recette Pilotage 360](recette-utilisateur-ml5-pilotage-360-20261124.md) : 30 UAT ouverts ; [registre ML5](../couverture/ml5-registre-couverture-et-revue-developpement.md) : 99 exigences ; [contrat d'acceptation](../contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md), CA-01..10, T/Q/PF ; [architecture du conducteur cognitif](../../architecture-technique/conducteur-cognitif-et-production-nora.md).
+ - Handoffs de delivery : 66f0897537b000580798ed35ad1544bcee8485c9, 3e8735960c587fe962e543051dbaffa3402f8ead, 42748ce1ced54cf288a986ded807466f399cf8d4, 1f6248e94af54fe210782cb1c85afbcdae915957. Les corrections rapportées et tests déterministes ne valent pas réception LIVE.
+ - Références UX natives : Figma page 12, 12.01 Travail (1210:233), 12.10 sas (1212:895), file key itgvCulInEnFY6DvgIegvP ; contrat de fidélité à relire avant changement, PNG natifs non inspectés ici.
+[blank-context]
+```
+
+### validation-qualite/revues/convergence-ux-ui-globale/journal-matrice-convergence-vision-realisation.md
+
+```diff
+--- construction/convergence-ux-ui-globale/journal-matrice-convergence-vision-realisation.md
++++ validation-qualite/revues/convergence-ux-ui-globale/journal-matrice-convergence-vision-realisation.md
+@@ -6,7 +6,7 @@
+ **Périmètre :** Journal du projet : Sujets, mémoire, points ouverts, Décisions, recherche, sources et continuité Nora. La Bibliothèque Documents reste propriétaire de sa propre expérience ; seuls les liens depuis le Journal entrent ici.
+ **Autorité de la vision et des gates :** Morris. **Rôle du présent document :** outil de revue ChatGPT, sans créer de doctrine, de décision D6, de nouvelle spécification produit ni de statut ADOPTED.
+ **Mode Git :** création documentaire sur la branche candidate **sfia/next-journal-conception-fonctionnelle-ux-20261119** ; pas de push produit, PR, merge, mise à jour de la Roadmap, migration ou code.
+-**Référence de méthode :** [Matrice Ensemble 05 — v0.10](grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md). Nous en reprenons la discipline *vision → contrat → réalisation → preuve → réserve → gate*, **sans importer ses identifiants C-01…C-22, ses décisions d'architecture ou ses preuves de Travail**.
++**Référence de méthode :** [Matrice Ensemble 05 — v0.10](../../qualification-integree/grammaire-visuelle-conversationnelle/06-matrice-convergence-vision-realisation.md). Nous en reprenons la discipline *vision → contrat → réalisation → preuve → réserve → gate*, **sans importer ses identifiants C-01…C-22, ses décisions d'architecture ou ses preuves de Travail**.
+[blank-context]
+ > **Contrat d'usage pour les revues suivantes :** relire cette matrice *avec les sources Git et le handoff reçu*, contrôler chaque J-C01…J-C16, distinguer précisément **code observé, résultat Cursor déclaré, test réellement vérifié, comportement démontré et acceptation Morris**, puis mettre à jour les statuts **sans réécrire le passé**. Ce document n'est jamais la preuve à lui seul de ce qu'il évalue.
+[blank-context]
+@@ -122,14 +122,14 @@
+[blank-context]
+ | Source | Ref réellement examinée | Statut et fonction |
+ | --- | --- | --- |
+-| [Vision produit R1](../../cadrage/vision-produit.md) §§2.10–2.13, E2E 04 | main@d3d199ad | **Vision validée** : autonomie de Nora, sujet évolutif, deux vues, questions non perdues, multi-sources. |
+-| [R2 D4 — connaissance](../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md) et [R2 D3](../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md) | main@d3d199ad | **Contrats validés** : RG-KNOW et frontières du raisonnement, provenance, reprise. |
+-| [R2 D6 — décisions](../../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md) | main@d3d199ad | **Autorité** : décisions/mandats/restrictions, état opposable et historique. |
+-| [R3 — espace projet et Nora](../../ux-ui/espace-projet-interaction-pilote-nora.md) | main@d3d199ad | Navigation Projet/Travail/Journal, conservation du contexte, références/retour et droits. |
+-| [R4 — architecture](../../architecture-technique/cadrage-r4.md) et [décision d'exit R4](../../governance/decisions/2026-11-04-r4-architecture-exit.md) | main@d3d199ad | D1–D9, données et domaines propriétaires ; pas de moteurs concurrents. |
+-| [R5 — décision ML4C/ML4D](../../governance/decisions/2026-11-11-r5-convergence-fonctionnelle-ux-trajectoire.md), [SEF](../../governance/SEF.md), [Roadmap](../../governance/roadmap.md) | main@d3d199ad | Frontière convergence UX / extension fonctionnelle ; méthode, preuves, autorisations et gates. |
+-| [Contrat Journal fonctionnel/UX v1.0](journal-contrat-fonctionnel-ux-candidat.md) | branche documentaire @6879d34e, **VALIDATED SPEC Morris** | Résultat Pilote, comportement attendu, états Figma V4 ; **source de lecture prioritaire du périmètre**. |
+-| [Contrat technique Journal v0.3](contrat-technique-journal.md) §16 | branche documentaire @6879d34e, **candidat** ; principe d'évolution interne D4 validé | Architecture, interfaces et **IDs J-C01…J-C16 canoniques**. Un détail technique candidat ne supplante pas R1/R2 ni une décision Morris. |
++| [Vision produit R1](../../../cadrage/vision-produit.md) §§2.10–2.13, E2E 04 | main@d3d199ad | **Vision validée** : autonomie de Nora, sujet évolutif, deux vues, questions non perdues, multi-sources. |
++| [R2 D4 — connaissance](../../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md) et [R2 D3](../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md) | main@d3d199ad | **Contrats validés** : RG-KNOW et frontières du raisonnement, provenance, reprise. |
++| [R2 D6 — décisions](../../../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md) | main@d3d199ad | **Autorité** : décisions/mandats/restrictions, état opposable et historique. |
++| [R3 — espace projet et Nora](../../../ux-ui/espace-projet-interaction-pilote-nora.md) | main@d3d199ad | Navigation Projet/Travail/Journal, conservation du contexte, références/retour et droits. |
++| [R4 — architecture](../../../architecture-technique/cadrage-r4.md) et [décision d'exit R4](../../../governance/decisions/2026-11-04-r4-architecture-exit.md) | main@d3d199ad | D1–D9, données et domaines propriétaires ; pas de moteurs concurrents. |
++| [R5 — décision ML4C/ML4D](../../../governance/decisions/2026-11-11-r5-convergence-fonctionnelle-ux-trajectoire.md), [SEF](../../../governance/SEF.md), [Roadmap](../../../governance/roadmap.md) | main@d3d199ad | Frontière convergence UX / extension fonctionnelle ; méthode, preuves, autorisations et gates. |
++| [Contrat Journal fonctionnel/UX v1.0](../../../ux-ui/contrats-visuels/convergence-ux-ui-globale/journal-contrat-fonctionnel-ux-candidat.md) | branche documentaire @6879d34e, **VALIDATED SPEC Morris** | Résultat Pilote, comportement attendu, états Figma V4 ; **source de lecture prioritaire du périmètre**. |
++| [Contrat technique Journal v0.3](../../../architecture-technique/parcours-projet/contrat-technique-journal.md) §16 | branche documentaire @6879d34e, **candidat** ; principe d'évolution interne D4 validé | Architecture, interfaces et **IDs J-C01…J-C16 canoniques**. Un détail technique candidat ne supplante pas R1/R2 ni une décision Morris. |
+ | [Figma Journal page 07](https://www.figma.com/design/itgvCulInEnFY6DvgIegvP?node-id=828-2) | 11 maquettes v1.0 approuvées le 19/11 | **Contrat de conception UX**, pas écran runtime ni preuve BROWSER. |
+ | [Premier Review Handoff](https://github.com/mcleland147/sfia-workspace/blob/03eda7e8ffbed23917850befb9cfa676ab18b670/sfia-review-handoff/latest-chatgpt-review.md) | commit **03eda7e8ffbed23917850befb9cfa676ab18b670** ; blob **f0d1265b…** | **Handoff distant vérifié**, contenu source des déclarations Cursor. Son nom « FULL » ne garantit pas que les diffs complets sont présents. |
+ | Candidat code et preuves locales | local annoncé **78c3c3b0…**, base doc **6879d34e…** | **NON OBSERVÉ DIRECTEMENT** : pas de branche produit poussée, pas de code/diff local complet ni logs PG/PNG/BROWSER examinables via ce Git. |
 ```
 
 END OF REVIEW PACK
