@@ -109,6 +109,8 @@ jobs:
       SFIA_BOOT_DEFER_NORA: "0"
       SFIA_ADMIN_USAGE_COLLECTOR: "0"
       CURSOR_API_KEY: synthetic-ci-not-a-credential
+      BETTER_AUTH_SECRET: synthetic-ci-better-auth-not-a-secret
+      BETTER_AUTH_URL: http://127.0.0.1:3310
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
