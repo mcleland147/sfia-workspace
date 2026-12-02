@@ -19,7 +19,9 @@
 
 Le dossier v0.2 (`5585a70a`) place la dictée puis la recherche WEB comme prérequis, sans stratégie intégrée. Ce checkpoint n'importe pas le reste de la branche documentaire.
 
-La dictée est reçue le 02/12 sur `3fe150b7`, avec des réserves de confort et de fidélité non bloquantes. La recherche WEB publique est diagnostiquée sur le même candidat : le DEV reste désactivé, le catalogue ne suffit pas pour un sujet nouveau, et le message dédié en français est rattaché à la décision humaine déjà prévue. Aucune émission WEB n'a eu lieu. G-WEB-MIXED reste fermé. La réception globale ML5 n'est pas prononcée.
+La dictée est reçue le 02/12 sur `3fe150b7`, avec des réserves de confort et de fidélité non bloquantes. La recherche WEB publique est diagnostiquée sur le même candidat : le catalogue ne suffit pas pour un sujet nouveau, et le message dédié en français est rattaché à la décision humaine déjà prévue.
+
+Une émission bornée a ensuite eu lieu sur le projet fictif. Une recherche et deux pages nodejs.org ont été observées. La campagne s'est suspendue sur la réservation de tokens de sortie avant la réponse sourcée. Le hors catalogue n'a pas été exécuté. Le DEV est revenu à WEB OFF. G-WEB-MIXED reste fermé. La réception globale ML5 n'est pas prononcée.
 
 ## 1. Objet, posture et provenance
 

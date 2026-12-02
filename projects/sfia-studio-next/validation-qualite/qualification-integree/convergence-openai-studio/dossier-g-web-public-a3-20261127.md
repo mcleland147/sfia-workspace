@@ -63,6 +63,14 @@ Enveloppe proposée pour un GO ultérieur, non armée :
 
 Risque résiduel à accepter avant toute émission : les destinations hébergées et le décompte facturable peuvent s'écarter de `max_tool_calls`. G-WEB-MIXED reste fermé.
 
+## Émission bornée 02/12/2026 — STOP
+
+Morris a accepté l'option 2 et les limites armées : campagne `g-web-public-20261202-proof`, 12 tentatives HTTP, 3 recherches hébergées, `max_tool_calls=1` par réponse du worker, 4 ouvertures directes, 500 000 tokens d'entrée, 60 000 tokens de sortie, 100 000 / 10 000 par requête, 48 comptages. `SFIA_WEB_SEARCH_ISOLATION_PROVEN` n'a pas été forcé. Cursor et GitHub sont restés SCRIPTED. Le projet utilisé est « Prototype situations fictives ».
+
+La première demande Node.js LTS a demandé l'acte dédié, parce que la formulation de Nora ne reprenait pas exactement la requête du catalogue. Le correctif suivant utilise le seul sujet de catalogue déjà enregistré. La reprise a exécuté une recherche hébergée mesurée (`num_requests` = 1, pas ASSUMED_1) et deux ouvertures directes, marquées PARTIAL : `https://nodejs.org/en/download/current/` et `https://nodejs.org/en/about/previous-releases`. Quatre autres mentions sont restées DISCOVERED.
+
+La campagne s'est ensuite suspendue : `CAMPAIGN_OUTPUT_TOKENS_EXHAUSTED`. La réservation de sortie a atteint 60 000, soit 10 000 par tentative sur 6 tentatives HTTP. La sortie mesurée était 772 tokens. La restitution finale est restée incomplète. Le scénario hors catalogue n'a pas été lancé. Les plafonds n'ont pas été relevés. La campagne est fermée. Le DEV repart avec la recherche WEB éteinte.
+
 ## Scénario LIVE public borné (préparé, NOT RUN)
 
 1. Corpus : pages de référence publiques (ex. MDN / docs OpenAI publiques).
