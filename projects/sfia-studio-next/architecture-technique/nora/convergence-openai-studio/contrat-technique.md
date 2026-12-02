@@ -1,5 +1,7 @@
 # Convergence OpenAI–Studio Next — Contrat technique candidat
 
+> **Actualisation factuelle 02/12/2026 — WEB et allocation.** Le contrat propriétaire courant est [allocation cognitive, WEB et FinOps](../../allocation-cognitive-recherche-web-et-finops.md). Sur `96bf91fb`, le service WEB direct Responses / Terra medium / contexte low remplace l'agent imbriqué ; les admissions de Nora et du service sont isolées. Luna medium est le défaut Nora en v0.2 admise. Les prescriptions §3.4 de catalogue/admission D6/RECORD_DECISION préalable, WEB OFF nominal et campagne décrivent la trajectoire historique, non le parcours public courant. Les protections réseau, la séparation query-only, les droits métier, la distinction recherches facturables/observations et les réserves G-WEB-MIXED restent. Aucune nouvelle exigence CONV ni gate global validé.
+
 > **Suivi as-built de synthèse 27/11/2026 — macro-lot 1 :** voir le [bilan de clôture et preuves](../../../construction/as-built/convergence-openai-studio/cloture-macro-lot-1.md) : collecteur Admin dédié, migration 026 rapportée DEV, snapshots LIVE, ledger réel, Frontier cumulative corrigée (tests substitués), tracing local exercé, V1 conservée. Limites et gates maintenus ; aucun nouvel ADR, changement de contrat, activation ou persistance externe. L'architecture candidate initiale ci-dessous reste inchangée.
 
 | Champ | Valeur |
@@ -111,11 +113,11 @@ Adapter routes FinOps existantes, droits et UI de consommation : exposition des 
 
 ### 3.4 WEB hosted et bornes
 
-Préserver worker query-only, D6/RECORD_DECISION, identité/projet/finalité/version/restrictions, revérification avant egress, B1 (HTTPS, DNS pinning, réseaux privés et redirections interdits, limites corps/temps). WEB MIXED fermé. Le web_search tool doit rester isolé de l'agent privé.
+État courant : préserver le service query-only, les contrôles de requête et d'egress B1 existants (HTTPS, DNS pinning, réseaux privés et redirections interdits, limites corps/temps). D6/RECORD_DECISION préalable ne s'applique plus à la recherche publique ordinaire. G-WEB-MIXED non prouvé. L'outil web_search est isolé de l'agent privé dans un appel Responses direct.
 
 Exploiter max_tool_calls comme borne sur appels built-in par Response et num_requests comme observation du nombre de recherches facturables quand fourni ; si absent, UNKNOWN. Réserver les unités effectivement bornables avant effet, compter retries et tentatives d'ouverture directe. Ne pas déduire une recherche facturable de chaque appel tool. return_token_budget documenté mais absent des types SDK inspectés : vérifier compatibilité REST/SDK et garantie sur contenu, sans upgrade implicite.
 
-Option A3 de l'étude (pré-réserve appels intégrés, réconciliation num_requests, suspension à écart) n'est pas une borne stricte préalable sur recherches facturables. Proposer le choix entre enveloppe strictement démontrable ou enveloppe portant sur dimensions contrôlables et mesure a posteriori avec risque résiduel explicite ; arbitrage Morris spécifique avant G-WEB-PUBLIC. Aucun budget monétaire produit. Tant que gate fermé : WEB OFF et aucun effet. Retrait du compteur supposé après preuves ; rollback sûr = fermeture du gate, pas réactivation d'une hypothèse ASSUMED_1 comme garantie.
+Option A3 de l'étude (pré-réserve appels intégrés, réconciliation num_requests, suspension à écart) n'est pas une borne stricte préalable sur recherches facturables. Proposer le choix entre enveloppe strictement démontrable ou enveloppe portant sur dimensions contrôlables et mesure a posteriori avec risque résiduel explicite ; arbitrage Morris spécifique avant G-WEB-PUBLIC. Aucun budget monétaire produit. Dans le dossier historique du 26/11, gate fermé signifiait WEB OFF ; depuis l'arbitrage du 02/12 le WEB public nominal est LIVE sur lanes autorisées, avec réception DEV et réserves. Retrait du compteur supposé après preuves ; rollback sûr = fermeture du gate, pas réactivation d'une hypothèse ASSUMED_1 comme garantie.
 
 ### 3.5 Continuité native
 

@@ -9,6 +9,7 @@ import {
 } from "@/domains/conversation/cognitive-policy";
 import {
   isRecetteProvisionalQualified,
+  resolveOperationalDefaultResource,
   resolveProvisionalPolicy,
 } from "@/domains/conversation/cognitive-resources/provisional-cognitive-policy";
 import {
@@ -42,10 +43,78 @@ describe("ML5 E02 — cognitive resource catalog", () => {
     expect(luna?.documentedEfforts).toContain("none");
   });
 
-  it("uses Terra medium as provisional operational default; Sol remains study/rollback", () => {
+  it("uses Terra medium as the comparison reference; Sol remains study/rollback", () => {
     expect(OPERATIONAL_DEFAULT_RESOURCE.modelId).toBe("gpt-6.1-terra");
     expect(OPERATIONAL_DEFAULT_RESOURCE.effort).toBe("medium");
     expect(NORA_STUDY_MODEL).toBe("gpt-6.2-sol");
+  });
+
+  it("starts v0.2 on Luna medium for DEV and qualified RECETTE only", () => {
+    const prevLane = process.env.STUDIO_LANE;
+    const prevPolicy = process.env.SFIA_COG_PROVISIONAL_POLICY;
+    const prevAdmit = process.env.SFIA_COG_PROVISIONAL_RECETTE_ADMIT;
+    try {
+      process.env.STUDIO_LANE = "DEV";
+      process.env.SFIA_COG_PROVISIONAL_POLICY = "v0.2";
+      delete process.env.SFIA_COG_PROVISIONAL_RECETTE_ADMIT;
+      expect(resolveOperationalDefaultResource()).toEqual({
+        modelId: "gpt-6-luna",
+        effort: "medium",
+      });
+      const dev = buildCognitivePolicy("Une question ordinaire", "OPERATIONAL_PROVISIONAL");
+      expect(dev.modelRequested).toBe("gpt-6-luna");
+      expect(dev.effortRequested).toBe("medium");
+      expect(dev.reasonCodes).toContain("COG_INITIAL_LUNA_FIRST_DEV");
+
+      process.env.STUDIO_LANE = "RECETTE";
+      process.env.SFIA_COG_PROVISIONAL_RECETTE_ADMIT = "qualified-v0.2";
+      expect(resolveOperationalDefaultResource()).toEqual({
+        modelId: "gpt-6-luna",
+        effort: "medium",
+      });
+      const recette = buildCognitivePolicy("Une question ordinaire", "OPERATIONAL_PROVISIONAL");
+      expect(recette.modelRequested).toBe("gpt-6-luna");
+      expect(recette.reasonCodes).toContain("COG_INITIAL_LUNA_FIRST_RECETTE");
+      expect(recette.reasonCodes).not.toContain("COG_INITIAL_LUNA_FIRST_DEV");
+
+      delete process.env.SFIA_COG_PROVISIONAL_RECETTE_ADMIT;
+      expect(resolveOperationalDefaultResource()).toEqual({
+        modelId: "gpt-6.2-sol",
+        effort: "medium",
+      });
+      const unqualified = buildCognitivePolicy("Une question ordinaire", "OPERATIONAL_PROVISIONAL");
+      expect(unqualified.modelRequested).toBe("gpt-6.2-sol");
+      expect(unqualified.reasonCodes).not.toContain("COG_INITIAL_LUNA_FIRST_RECETTE");
+
+      process.env.STUDIO_LANE = "DEV";
+      process.env.SFIA_COG_PROVISIONAL_POLICY = "v0.1";
+      expect(resolveOperationalDefaultResource()).toEqual({
+        modelId: "gpt-6.1-terra",
+        effort: "medium",
+      });
+
+      process.env.SFIA_COG_PROVISIONAL_POLICY = "v0.2";
+      process.env.STUDIO_LANE = "STABLE";
+      expect(resolveOperationalDefaultResource()).toEqual({
+        modelId: "gpt-6.2-sol",
+        effort: "medium",
+      });
+
+      process.env.STUDIO_LANE = "DEV";
+      const explicit = buildCognitivePolicy("Une question ordinaire", "OPERATIONAL_PROVISIONAL", {
+        modelHint: "gpt-6.1-terra",
+        effortHint: "medium",
+      });
+      expect(explicit.modelRequested).toBe("gpt-6.1-terra");
+      expect(explicit.reasonCodes).not.toContain("COG_INITIAL_LUNA_FIRST_DEV");
+    } finally {
+      if (prevLane === undefined) delete process.env.STUDIO_LANE;
+      else process.env.STUDIO_LANE = prevLane;
+      if (prevPolicy === undefined) delete process.env.SFIA_COG_PROVISIONAL_POLICY;
+      else process.env.SFIA_COG_PROVISIONAL_POLICY = prevPolicy;
+      if (prevAdmit === undefined) delete process.env.SFIA_COG_PROVISIONAL_RECETTE_ADMIT;
+      else process.env.SFIA_COG_PROVISIONAL_RECETTE_ADMIT = prevAdmit;
+    }
   });
 
   it("legacy_sol restores Sol medium default without structural rewrite", async () => {

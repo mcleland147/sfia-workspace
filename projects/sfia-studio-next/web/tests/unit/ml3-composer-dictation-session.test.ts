@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  _claimBoundedProofProviderOpenForTests,
   _resetDictationSessionsForTests,
   appendDictationAudio,
   buildTranscriptionSessionUpdate,
@@ -14,6 +15,7 @@ import {
   type RealtimeTransport,
 } from "@/domains/conversation/composer-dictation-session";
 import { admitDictationProviderEmission } from "@/domains/conversation/composer-dictation-admission";
+import { openAiKeyFingerprint } from "@/lib/openai-lane-guard";
 
 function delayedCommitTransport(delayMs = 75): {
   transport: RealtimeTransport;
@@ -106,6 +108,10 @@ describe("ml3 composer dictation session (substituted transport)", () => {
     delete process.env.SFIA_COMPOSER_DICTATION;
     delete process.env.SFIA_DICTATION_TRANSPORT;
     delete process.env.SFIA_DICTATION_SUBSTITUTED;
+    delete process.env.SFIA_DICTATION_PROOF_ENVELOPE;
+    delete process.env.OPENAI_API_KEY;
+    delete process.env.SFIA_OPENAI_EXPECTED_KEY_FP;
+    vi.useRealTimers();
   });
 
   it("streams deltas then finalizes into draft without D3 side-effects", async () => {
@@ -202,6 +208,94 @@ describe("ml3 composer dictation session (substituted transport)", () => {
       delta: "LATE",
     });
     expect(created.session.draft.provisionalByItem.x || "").not.toContain("LATE");
+  });
+
+  it("refuses PCM beyond the bounded proof envelope", async () => {
+    process.env.SFIA_COMPOSER_DICTATION = "1";
+    process.env.STUDIO_LANE = "DEV";
+    process.env.SFIA_DICTATION_PROOF_ENVELOPE = "bounded";
+    const created = await createDictationSession({
+      pilotId: "pilot-1",
+      projectId: "proj-1",
+      conversationKey: "proj-1",
+      baselineDraft: "brouillon initial",
+      limits: { maxPcmBytes: 9_000_000, maxDurationMs: 600_000 },
+      transportFactory: async () => mockTransport().transport,
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    expect(created.session.limits.maxPcmBytes).toBe(1_440_000);
+    expect(created.session.limits.maxDurationMs).toBe(60_000);
+    const pcm = Buffer.alloc(1_440_000, 1).toString("base64");
+    expect(
+      appendDictationAudio({
+        sessionId: created.session.sessionId,
+        pilotId: "pilot-1",
+        projectId: "proj-1",
+        pcmBase64: pcm,
+        seq: 0,
+      }).ok,
+    ).toBe(true);
+    const extra = Buffer.alloc(2, 1).toString("base64");
+    const refused = appendDictationAudio({
+      sessionId: created.session.sessionId,
+      pilotId: "pilot-1",
+      projectId: "proj-1",
+      pcmBase64: extra,
+      seq: 1,
+    });
+    expect(refused.ok).toBe(false);
+    if (refused.ok) return;
+    expect(refused.code).toBe("BUFFER_LIMIT");
+    expect(created.session.draft.baselineDraft).toBe("brouillon initial");
+  });
+
+  it("refuses a second provider opening under the bounded proof", async () => {
+    process.env.SFIA_COMPOSER_DICTATION = "1";
+    process.env.STUDIO_LANE = "DEV";
+    process.env.SFIA_DICTATION_PROOF_ENVELOPE = "bounded";
+    delete process.env.SFIA_DICTATION_TRANSPORT;
+    const key = "sk-proof-envelope-not-sent";
+    process.env.OPENAI_API_KEY = key;
+    process.env.SFIA_OPENAI_EXPECTED_KEY_FP = openAiKeyFingerprint(key);
+    expect(_claimBoundedProofProviderOpenForTests().ok).toBe(true);
+    const created = await createDictationSession({
+      pilotId: "pilot-2",
+      projectId: "proj-2",
+      conversationKey: "proj-2",
+      baselineDraft: "brouillon initial",
+    });
+    expect(created.ok).toBe(false);
+    if (created.ok) return;
+    expect(created.code).toBe("PROOF_PROVIDER_OPEN_EXHAUSTED");
+  });
+
+  it("closes the socket at the bounded proof deadline", async () => {
+    vi.useFakeTimers();
+    process.env.SFIA_COMPOSER_DICTATION = "1";
+    process.env.STUDIO_LANE = "DEV";
+    process.env.SFIA_DICTATION_PROOF_ENVELOPE = "bounded";
+    let closed = false;
+    const mock = mockTransport();
+    mock.transport.close = () => {
+      closed = true;
+    };
+    const created = await createDictationSession({
+      pilotId: "pilot-1",
+      projectId: "proj-1",
+      conversationKey: "proj-1",
+      baselineDraft: "brouillon initial",
+      transportFactory: async () => mock.transport,
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    expect(created.session.status).toBe("open");
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(closed).toBe(true);
+    expect(created.session.status).toBe("expired");
+    expect(created.session.errorCode).toBe("PROOF_DEADLINE");
+    expect(created.session.transport).toBeNull();
+    expect(created.session.draft.baselineDraft).toBe("brouillon initial");
   });
 
   it("refuses when flag off", async () => {
@@ -1014,7 +1108,14 @@ describe("GA transcription transport", () => {
         audio: {
           input: {
             format: { type: string; rate: number };
-            transcription: { model: string; languages: string[]; language?: string };
+            transcription: {
+              model: string;
+              languages: string[];
+              language?: string;
+              prompt: string;
+              keywords: string[];
+              delay: string;
+            };
             turn_detection: null;
           };
         };
@@ -1026,6 +1127,16 @@ describe("GA transcription transport", () => {
     expect(update.session.audio.input.transcription.model).toBe("gpt-live-transcribe");
     expect(update.session.audio.input.transcription.languages).toEqual(["fr"]);
     expect(update.session.audio.input.transcription.language).toBeUndefined();
+    expect(update.session.audio.input.transcription.delay).toBe("medium");
+    expect(update.session.audio.input.transcription.prompt).toMatch(/français/);
+    expect(update.session.audio.input.transcription.prompt).not.toMatch(/reformul/i);
+    expect(update.session.audio.input.transcription.keywords).toEqual(
+      expect.arrayContaining(["SFIA", "Nora", "PostgreSQL"]),
+    );
+    for (const word of update.session.audio.input.transcription.keywords) {
+      expect(word).not.toMatch(/[<>\r\n]/);
+    }
+    expect(JSON.stringify(update)).not.toMatch(/"language"\s*:/);
     expect(update.session.audio.input.turn_detection).toBeNull();
     const src = readFileSync(
       join(process.cwd(), "src/domains/conversation/composer-dictation-session.ts"),
@@ -1034,6 +1145,15 @@ describe("GA transcription transport", () => {
     expect(src).not.toContain("OpenAI-Beta");
     expect(src).toContain("intent=transcription");
     expect(src).toContain("transcriptionSocketHeaders");
+    expect(src).toContain('process.env.WS_NO_BUFFER_UTIL = "1"');
+    expect(JSON.stringify(update).length).toBeGreaterThanOrEqual(48);
+    const opener = src.slice(src.indexOf("async function openOpenAiTranscriptionTransport"));
+    expect(opener.match(/new WebSocket/g)?.length).toBe(1);
+    expect(opener.toLowerCase()).not.toContain("retry");
+    const claimAt = src.indexOf("claimProofProviderOpen()");
+    const openAt = src.indexOf("openOpenAiTranscriptionTransport(");
+    expect(claimAt).toBeGreaterThan(0);
+    expect(openAt).toBeGreaterThan(claimAt);
   });
 
   it("sends only the GA authorization header", () => {

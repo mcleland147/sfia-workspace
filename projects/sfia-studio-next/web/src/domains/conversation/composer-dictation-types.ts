@@ -81,6 +81,36 @@ export const DEFAULT_DICTATION_LIMITS: DictationLimits = {
   maxPcmBytes: 24_000 * 2 * 60 * 12, // ~12 min mono pcm16 @24kHz
 };
 
-/** Technical vocabulary hint for session (not a rewrite instruction). */
-export const DICTATION_VOCAB_HINT =
-  "SFIA, Studio Next, Nora, Cursor, PostgreSQL, API, Git, macro-lot, FinOps, Realtime";
+/** One proof session: 60 s wall, 30 s of PCM16 mono at 24 kHz. Not the product default. */
+export const BOUNDED_DICTATION_PROOF_LIMITS = {
+  maxDurationMs: 60_000,
+  maxPcmBytes: 1_440_000,
+} as const;
+
+/**
+ * Setting of the recording. Not a rewrite instruction and not a private project context.
+ * Official field: audio.input.transcription.prompt.
+ */
+export const DICTATION_TRANSCRIPTION_PROMPT =
+  "Dictée professionnelle en français dans SFIA Studio. Le locuteur prépare un message à Nora.";
+
+/**
+ * Literal terms that may be spoken. Hints, not required output.
+ * No angle brackets or line breaks: the Realtime API rejects those keywords.
+ */
+export const DICTATION_TRANSCRIPTION_KEYWORDS = [
+  "SFIA",
+  "Studio Next",
+  "Nora",
+  "Cursor",
+  "PostgreSQL",
+  "API",
+  "Git",
+  "macro-lot",
+  "FinOps",
+  "Realtime",
+  "Pilote",
+] as const;
+
+/** Balanced latency. Not raised to high without a measured comparison. */
+export const DICTATION_TRANSCRIPTION_DELAY = "medium";

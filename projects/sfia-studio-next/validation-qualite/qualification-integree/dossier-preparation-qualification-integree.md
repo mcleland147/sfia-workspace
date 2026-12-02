@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Date | 2 décembre 2026 |
-| Version documentaire | v0.1 — capitalisation factuelle, non normative |
+| Version documentaire | v0.3 — checkpoint factuel de reprise, non normatif |
 | Statut | DOCUMENTED / CANDIDATE — STRATEGY TO ARBITRATE / NO QUALIFICATION GO |
 | Périmètre | ML1–ML5, ML4B/C/D, sortie R5 et préparation R6 ; Studio Next exclusivement |
 | Autorités | Morris décide ; ChatGPT analyse et prépare ; Cursor exécute les contrats autorisés |
@@ -14,6 +14,93 @@
 | Handoff courant observé | b99d942cea8b39341a68b115fd3e3f375f88fbbc |
 | Environnement local | NON OBSERVÉ ; aucun test, navigateur ou runtime exécuté dans ce mandat documentaire |
 | Versioning | 0.0.0-dev / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
+
+## Checkpoint 02/12/2026
+
+Le dossier v0.2 (`5585a70a`) place la dictée puis la recherche WEB comme prérequis, sans stratégie intégrée. Ce checkpoint n'importe pas le reste de la branche documentaire.
+
+La dictée est reçue le 02/12 sur `3fe150b7`, avec des réserves de confort et de fidélité non bloquantes. La recherche WEB publique est diagnostiquée sur le même candidat : le catalogue ne suffit pas pour un sujet nouveau, et le message dédié en français est rattaché à la décision humaine déjà prévue.
+
+Une émission bornée a ensuite eu lieu sur le projet fictif. Une recherche et deux pages nodejs.org ont été observées. La campagne s'est suspendue sur la réservation de tokens de sortie avant la réponse sourcée. Le hors catalogue n'a pas été exécuté. Le DEV est revenu à WEB OFF. G-WEB-MIXED reste fermé. La réception globale ML5 n'est pas prononcée.
+
+Une seconde campagne, avec 120 000 tokens de sortie réservés et une sélection explicite du sujet de catalogue, a mesuré deux recherches et trois ouvertures. Elle s'est arrêtée après 12 tentatives HTTP, avant une réponse sourcée. Le hors catalogue reste non exécuté. Ces deux arrêts restent au dossier.
+
+La correction qui conserve les extraits et réserve la restitution a ensuite été éprouvée. La campagne `g-web-public-20261202-convergence`, aux mêmes plafonds, a produit une réponse COMPLETE : Node.js 26.14.0 LTS, maintenance jusqu'à fin avril 2029, sources `https://nodejs.org/en/download/current/` et `https://nodejs.org/en/blog/release/v26.13.0`. Consommation : HTTP 10/12, une recherche hébergée mesurée, trois ouvertures, entrée 142 768, sortie mesurée 1 722. Le hors catalogue n'a pas été relancé, le reste d'enveloppe ne couvrant pas un second parcours. L'enveloppe est retirée. Morris confirme le maintien de la recherche publique en DEV normal. Ce n'est pas une réception ML5.
+
+Morris retire ensuite le catalogue, les autorisations systématiques et les quotas de campagne du fonctionnement ordinaire. Nora recherche librement un sujet public. Le serveur filtre la requête ; la confidentialité absolue n'est pas démontrée. Les campagnes ci-dessus restent des preuves historiques, pas la règle produit.
+
+L'essai utilisateur de 18:18–18:19 sur le projet « Qualification Cursor — Chantiers360 » (`proj_31db2993-dbff-47fb-9f8e-0dc02ac64035`, conversation `conv_8867060b-4a37-4032-8918-b746c04855cf`, tour `tcmd_0fdb7cac-a3bd-4a70-9bbc-5fc19ca80e31`) a découvert les pages postgresql.org sans aucune ouverture attestée. La qualification structurée était UNAVAILABLE avec disposition SUSPEND. Le conducteur a traité ce résultat comme un échec technique et n'a pas continué. L'activité de découverte est restée en cours. Le correctif `af66e19d` poursuit une fois ce cas dans un segment du conducteur, rend à nouveau ouvrable une URL dont la note de découverte contient un extrait, et classe la découverte comme limitée plutôt qu'en cours. La revue a ensuite montré que la qualification initiale du tour Travail retourne avant ce conducteur. Ce retour est conservé pour une vraie erreur, et une découverte publique avec un objectif intelligible entre dans le conducteur sans rattacher la qualification indisponible à un travail existant. La réception LIVE n'est pas faite.
+
+Le 02/12/2026 vers 19:15 et 19:26 (Europe/Paris), Morris a reçu deux réponses sourcées jugées bonnes : PostgreSQL (`tcmd_0358e0ff-7078-4955-a94d-5701a26a4b21`, environ 79 s) et USB-C (`tcmd_4b8d149e-5439-45a8-8682-5e2a53394197`, environ 7 min 51 s). Le coût estimé du second tour, couverture PARTIAL, est d'environ 0,53 USD, surtout 32 recherches isolées Terra medium. Aucune proposition de modèle n'est stockée sur ces checkpoints. L'efficience LIVE de la simplification et le démarrage Luna en DEV ne sont pas encore reçus.
+
+Le même soir, vers 20:02 Europe/Paris, sur « Prototype situations fictives » (`proj_46b9a462-8b62-4f13-820b-2118791f07a0`, tour `tcmd_7683f0e3-554e-4632-8583-be9cb2cf522c`, génération `gen_3a13c8fa-751a-4560-910b-9ac1d7c41f34`), la même question USB-C a découvert les pages officielles puis s'est arrêtée en UNKNOWN. Une recherche isolée a réussi. La catégorie enregistrée est PROVIDER_ERROR. La qualification indisponible n'a pas d'objectif, donc la lecture unique ne partait pas. Morris a validé Luna medium comme ressource initiale. L'allocation adaptative n'est plus dans le périmètre du correctif WEB. La réception de la recherche corrigée n'est pas faite.
+
+Vers 20:27, sur « Assistant de conduite » (`proj_b95fa995-bd4f-48c1-b9e7-bbc3e8385aa8`, tour `tcmd_d2515346-ed9e-4a76-b8c1-667488db8f60`), la même question s'arrête encore en UNKNOWN. Deux recherches Terra réussissent, puis les deux générations Luna (`gen_db132466-2c90-4028-862d-3f427c6294d9`, `gen_0a05d9f1-8342-499e-a51f-6d51679db04b`) sont refusées par `ProviderEmissionRefusedError`, même empreinte `8ec9a0b7fe5cde1f`. La reproduction sur la frontière réelle donne `MODEL_EFFORT_NOT_ADMITTED` : l'admission Terra écrase le contexte Luna. Morris autorise l'option C, un appel Responses direct, et une admission propre à chaque invocation.
+
+Le 02/12 vers 20:53–20:54, sur le projet `reprise-isolee-pre-effet` et le candidat `d2623541`, Morris reçoit une réponse USB-C correcte, structurée, sourcée et COMPLETE, en environ deux minutes ou moins, contre 7 min 51 s sur l'ancienne architecture. L'affichage rapporte 220 000 tokens, 14 requêtes fournisseur, 2 segments Luna medium et 0,01 USD estimé. La couverture FinOps reste partielle : le coût complet du service WEB n'est pas attesté. Morris accepte la restitution et le temps de réponse, avec cette réserve. Aucun nouveau chantier WEB n'est ouvert.
+
+Morris demande ensuite le candidat commun. La dictée reçue sur `3fe150b7` est déjà ancêtre. Luna medium devient la ressource initiale de la RECETTE lorsque v0.2 est admis par `qualified-v0.2`. Le gate RECETTE reste. v0.1, une RECETTE non admise et les autres lanes conservent leur comportement. L'allocation adaptative LIVE n'est pas démontrée et reste différée. Cette intégration ne clôt ni ML5, ni R5, ni R6. G-WEB-MIXED n'est pas déclaré PASS. La confidentialité absolue n'est pas démontrée.
+
+## Checkpoint de reprise — 02/12/2026, après l'essai utilisateur de 18:18–18:19 (Europe/Paris)
+
+**Verdict courant : DICTATION ACCEPTED WITH RESERVES / WEB USER ACCEPTED WITH RESERVES / LUNA-FIRST VALIDATED BY MORRIS / ADAPTIVE ALLOCATION LIVE NOT PROVEN — DEFERRED / COMMON RECETTE ACCEPTANCE PENDING / QUALIFICATION INTÉGRÉE NOT STARTED.** Les paragraphes ci-dessous décrivent l'état observé au moment de leur rédaction. Le checkpoint du 02/12 en tête du dossier porte les décisions ultérieures.
+
+### Vérité Git et environnements
+
+- Dépôt `mcleland147/sfia-workspace`, racine `projects/sfia-studio-next/`.
+- `main@6042d4ff1ca8ac42f0f66f1486b0520f952fa548`, PR #692 intégrée (produit, rangement documentaire et CI Next). CI post-merge 46851147402 SUCCESS sur ce main, pas sur le nouveau candidat WEB. Le chantier de classification/fusion sémantique des documents est abandonné sur décision Morris ; ne pas le reprendre. L'ancien complément documentaire divergent n'a pas été mergé.
+- Branche `fix/next-public-web-search` : dernier SHA **code** `188fd1182ddc8671e47de08aab41810da166b17a`, arbre `7d65d4ff9bcbb0fc7284b75e0b3217e57f2ee725`, parent `6e4e2d785675726076befb92de2b481239943bd1`. Le présent commit documentaire ne modifie pas le code servi. Contrôler le nouveau HEAD et son diff avant reprise.
+- Dictée reçue sur `3fe150b7a359cc23383809705e520a35b056f24b`, ancêtre du candidat WEB.
+- Handoff canonique : branche `sfia/review-handoff`, chemin `sfia-review-handoff/latest-chatgpt-review.md`, commit `5e05245b1cca11f4a0dcc8b6efd0fc0e87876054`, blob `97df24c7e49195b12a73e33a31e8e72adbacee1c`. Revu depuis Git, diffs distants consultés ; pack encore incomplet au sens strict du template (diffs utiles et bloc Instruction ChatGPT non intégralement présents). Ne pas assimiler publication du handoff à preuve LIVE.
+- DEV rapporté : http://127.0.0.1:3100, node 76021, build `CVgzVgK2EOFSRQt35T0CS`, code 188fd118, WEB=1/LIVE=1, isolation=0, aucune campagne, Cursor/GitHub SCRIPTED, PostgreSQL sfia_next_dev:5433, schéma 031.
+- RECETTE protégée : http://127.0.0.1:3200, node 17887, PG 5434, dernière identité rapportée `d265611b19508401df2f53b9808bb6dc04ba4c82` / `3KM1bdarpCjcauDCvnEMD` / schéma 031. Aucun changement de RECETTE lors de ces travaux. État local, processus, données et configurations effectives NON OBSERVÉS directement par ChatGPT ; les vérifier au prochain contrat.
+- Préserver les worktrees de consolidation et ML5/CI/Figma ; trois surfaces Figma locales non intégrées et C4-R01/R04 à réconcilier lors du lot approprié. Aucune PR, merge ou promotion de la branche WEB autorisés par ce checkpoint.
+
+### Capitalisation de la journée : dictée
+
+Correction du WebSocket (bufferutil optionnel, WS_NO_BUFFER_UTIL), visibilité des erreurs du microphone, preuve LIVE réelle, suppression de la limitation temporaire à un essai, édition interactive du texte pendant écoute et réconciliation déterministe, annulation préservant le brouillon, dictées successives, auto-agrandissement et onde temporelle défilante, paramètres français de gpt-live-transcribe. Le premier essai LIVE est rapporté à 31,6 s / 1 392 640 octets PCM / 0,00822 USD estimé. Six parcours fonctionnels explicitement réussis par Morris : dictée, correction pendant écoute, poursuite après correction, finalisation, nouvelle dictée, annulation avec brouillon. Finitions reçues avec réserves le 02/12 ; fidélité et confort perfectibles, amélioration supplémentaire reportée. Les six parcours couvrent la connexion, l'écoute, la correction, la finalisation, une nouvelle dictée et l'annulation. MP06 et MP07 sont donc reçus avec réserves sur ces parcours, et restent ouverts : le contrat de fidélité, de confort et de jugement complet de l'onde n'est pas soldé. Ne pas relancer un lot audio. Handoff de dernière livraison dictée : `4a1d183073c20e6ad982f95a09a3b57e50a4d347`.
+
+### Capitalisation de la journée : WEB
+
+| Candidat / étape | Résultat et limite |
+|---|---|
+| e250a669 | Diagnostic WEB OFF ; raccordement de l'autorisation humaine hors catalogue. 65 tests rapportés PASS. Aucune émission. |
+| 46b50c7a | Acte humain strict ; campagne 1 : 1 recherche, 2 ouvertures, 6/12 HTTP, 70 734 tokens entrée, 772 sortie ; STOP CAMPAIGN_OUTPUT_TOKENS_EXHAUSTED (60 000 réservés). |
+| cc5c8986 | Repli catalogue silencieux supprimé ; campagne 2 : 2 recherches, 3 ouvertures, 12/12 HTTP, 174 259 entrée, 1 542 sortie ; STOP CAMPAIGN_HTTP_ATTEMPTS_EXHAUSTED. |
+| 09aca1c8 / 6e4e2d78 | Extraits bornés dans notes du checkpoint, préservation de restitution après interruption, garde de restitution de campagne ; campagne 3 COMPLETE sur Node.js : 67 s, 10/12 HTTP, 1 recherche, 3 ouvertures, 142 768 entrée, 1 722 sortie. Réponse et citations rapportées par Cursor. Preuve historique sur ancien mécanisme, non transposable au candidat simplifié. |
+| 188fd118 | Arbitrage Morris : retrait catalogue, autorisation systématique et quotas de campagne du fonctionnement nominal. 20 fichiers, +170/−3681, 7 suppressions ; build et 32 tests ciblés rapportés PASS, aucune nouvelle émission LIVE par Cursor. |
+| 188fd118 — essai Morris 18:18–18:19 | **FAIL utilisateur : recherche démarrée, sources découvertes, aucune page ouverte, réponse structurée indisponible, statut UNKNOWN.** WEB non reçu. |
+
+Les anciennes campagnes sont documentées dans [dossier G-WEB-PUBLIC A3](convergence-openai-studio/dossier-g-web-public-a3-20261127.md). Elles ne constituent plus le contrat produit. Les limites de facturation hébergée et les deux STOP restent historiques ; ne pas réintroduire des campagnes, catalogues ou autorisations comme condition d'utilisation quotidienne.
+
+### Arbitrage produit Morris à respecter
+
+Nora recherche librement sur Internet lorsqu'une information externe est utile, choisit requêtes, sites, sources, profondeur et moment de répondre. Aucune commande spéciale, autorisation préalable, liste de sujets ou sites, référence de catalogue, confirmation systématique ni quota de campagne imposé à l'utilisateur. Conserver la confidentialité des données sensibles, la sécurité technique réseau et les droits des autres capacités. Le besoin est une recherche WEB simple, autonome et fiable, pas un nouveau système de gouvernance de la recherche. Ne pas remplacer la complexité retirée par une complexité équivalente.
+
+### Dernier échec — preuve utilisateur à reprendre
+
+Projet DEV « Qualification Cursor — Chantiers360 », Travail, `proj_31db2993-dbff-47fb-9f8e-0dc02ac64035`. Demande : « Recherche les versions actuellement maintenues de PostgreSQL et présente-moi leurs dates de fin de support, avec tes sources. » Les deux captures Morris (18:18:48 et 18:19:01) montrent le même tour :
+
+- « Réponse structurée indisponible — acquis observés uniquement. »
+- « Sources découvertes non ouvertes » ; activité : cinq sources identifiées, domaines www.postgresql.org/postgresql.org ; couverture DISCOVERED, aucune lecture attestée.
+- Issue du tour UNKNOWN ; orientation du travail limitée ; consultation des sources affichée en cours, historique Partiel ; lien « Politique officielle de versionnement PostgreSQL — page repérée, non consultée ».
+- Aucune liste des versions maintenues, aucune date de fin de support ; bannière finale de réponse non consolidée et de non-relance automatique des mutations.
+
+La découverte de sources est observée en UI. L'exécution exacte du worker et les causes du défaut de réponse structurée ne sont pas démontrées pour ce tour. Les captures n'établissent ni épuisement de budget ni erreur fournisseur précise. Ne pas inventer le diagnostic. Captures originales dans le chat de travail ; pas de copie binaire ni de données locales publiées ici.
+
+### Pistes de reprise, non décisions d'architecture
+
+1. Relever les traces du **tour utilisateur exact** sur DEV : génération, opération, catégorie d'erreur, sortie structurée/parsing, SDK, modèle/effort, outils effectivement exécutés, disposition, checkpoint, consommation, état d'activité. Vérifier si une tentative de lecture a été demandée/refusée ou si la génération s'est arrêtée avant. Comparer à la preuve Node.js COMPLETE historique. Examiner aussi un fil neuf public synthétique si nécessaire pour distinguer continuité du fil et défaut intrinsèque ; ne pas masquer l'échec réel.
+2. Lire les propriétaires effectifs : `web/src/domains/conversation/nora-adapter.ts`, `run-nora-cognitive-turn.ts`, `cognitive-conductor.ts`, `investigation-continuation.ts`, `investigation-state.ts`, `public-web-search-frontier.ts`, `tool-source-journal.ts`, `web-search-sanitize.ts`, politique cognitive et frontière fournisseur. Le retrait du SUFFICIENT forcé dans 188fd118 est justifié pour éviter des restitutions prématurées transverses ; son effet causal sur ce tour reste à établir. Le worker conserve maxTurns 6 et les budgets ordinaires du conducteur. Des types/paramètres historiques de registre restent sans admission active ; ne pas en faire un chantier de nettoyage autonome.
+3. Corriger la cause minimale confirmée, sans augmenter arbitrairement des budgets ni reconstruire Nora. Le résultat attendu est une réponse réellement utile et sourcée, pas seulement une activité WEB. Reproduire sur chemin produit, puis essai normal DEV par Morris sans catalogue ni autorisation. Pas de nouvelle émission automatisée par Cursor sans mandat applicable.
+4. Confidentialité : worker query-only et filtres actuels sont conservés ; leur efficacité sur des faits métier non marqués n'est pas prouvée. Le test « Client Fictif Nord » injecte le marqueur explicitement ; le runtime fournit surtout des identifiants techniques. Ne pas déclarer une garantie absolue de non-divulgation ; tester uniquement des données fictives et maintenir la séparation des autres droits. Pas de nouvelle architecture de sécurité disproportionnée. G-WEB-MIXED non prouvé.
+5. Le présent arbitrage est déjà consigné en tête des contrats fonctionnel/technique, mais des sections historiques et champs hérités subsistent. Les lire sous l'arbitrage du 02/12 et synchroniser seulement les contradictions utiles au prochain lot. Roadmap main stale par rapport aux derniers candidats ; actualisation au lot d'intégration, sans clôture anticipée.
+
+### Suite après réception WEB (pas de GO implicite)
+
+Intégrer les changements dictée/WEB et le delta de ce dossier dans un candidat commun cohérent, vérifier la CI Next et les réserves transverses, puis mise à disposition RECETTE sous mandat. Ne pas merger la branche documentaire historique entière. Ensuite seulement préparer avec Morris la stratégie de qualification intégrée ML1–ML5 (parcours utilisateur réel de bout en bout), en capitalisant ce dossier et les sources propriétaires. R5 IN PROGRESS ; ML5 OPEN ; L1 NOT ACCEPTED ; qualification intégrée NOT STARTED ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED. Aucune PR, merge, promotion, clôture ou adoption par ce commit documentaire.
+
+---
 
 ## 1. Objet, posture et provenance
 
@@ -99,7 +186,7 @@ Finalité : une assistance cognitive commune, pertinente, durable et observable 
 | Connaissance et continuité | Sujets, acquis, points ouverts, documents, décisions et réutilisation ; cohérence temporelle et reprise durable. |
 | FinOps | Usage local et estimation versionnée, attribution aux activités, corrélation des émissions/coûts, restitutions ; coût fournisseur certifié non établi, collecte Admin différée. |
 | Compositeur / dictée | Écoute, transcription, brouillon, envoi et expérience conversationnelle ; preuves déterministes distinctes d'une dictée réelle réussie. |
-| WEB | WEB LIVE OFF dans les derniers checkpoints de Livraison 1 ; vérifier la configuration effective et les conditions de confidentialité/activation avant toute revendication. |
+| WEB | Les deux STOP et la réponse Node.js sourcée restent historiques. WEB simplifié actif en DEV sur 188fd118, mais essai utilisateur PostgreSQL du 02/12 à 18:18–18:19 échoué (UNKNOWN, sources non ouvertes). G-WEB-MIXED non prouvé. |
 
 **Trajectoire à ne pas confondre :** le [bilan convergence du 27/11](../../construction/as-built/convergence-openai-studio/bilan-integre-20261127.md) décrit trois macro-lots internes : socle fournisseur natif/observabilité, cognition spécialisée/intelligence documentaire, convergence intégrée. Le [suivi correctif continuité/fiabilité](../../construction/chantiers-actifs/suivi-macro-lot-correctif-continuite-fiabilite-ml5.md) décrit ensuite cinq ensembles internes E1 continuité, E2 orchestration/reprise/allocation/FinOps, E3 convergence UX, E4 compositeur/dictée, E5 qualification. Ces désignations ne sont pas les macro-lots programme R5 ni les ensembles ML4D.
 
@@ -215,8 +302,8 @@ Ces dimensions ne constituent pas huit lots. Une même campagne peut en couvrir 
 | ML5 Livraison 1 | Réception globale absente | MaintiPlan 17 MP, Equipéo et 17 contrôles RECETTE ; rapprocher corrections et preuves, MP/contrôles restent ouverts au dernier checkpoint connu |
 | Cognition Nora | Preuves positives partielles | Qualité, pertinence des outils, contexte long, production/révision et analyse post-réalisation |
 | Intelligence documentaire | Couverture et qualité | Recherche hybride, actualisation des index, droits, provenance, erreurs et ambiguïtés |
-| WEB | Activation non acquise | WEB LIVE OFF dans les checkpoints de L1 ; vérifier état/configuration et autorité |
-| Dictée | LIVE FAILED / TOOLING GAP | L6 différé, MP06/07, qualification micro/transcription réelle |
+| WEB | USER ACCEPTED WITH RESERVES sur d2623541 | Réponse USB-C COMPLETE vers 20:53. Couverture FinOps partielle. G-WEB-MIXED non prouvé. Les échecs antérieurs restent historiques. |
+| Dictée | ACCEPTED WITH RESERVES sur 3fe150b7 | Six parcours reçus. MP06/MP07 reçus avec réserves et non clos : fidélité, confort et jugement complet de l'onde restent ouverts. |
 | FinOps | Corrélation/attribution | Mesure locale, projection, modèle/effort, consommation réelle et périmètre fournisseur |
 | L2 Lot 1 | NOT ACCEPTED | Qualification positive contractualisation, Q1→Q2, campagne neuve |
 | L2 Lot 2 | Réserves DEV | Résilience, ambiguïtés, réconciliation, normalisation SDK et collecte PARTIAL |
@@ -227,8 +314,8 @@ Ces dimensions ne constituent pas huit lots. Une même campagne peut en couvrir 
 | Triple restitution | Quatre échecs rapportés | Reproduire et comparer à baseline ; antériorité non démontrée indépendamment |
 | TypeScript | 16 diagnostics rapportés | Identifier et qualifier les diagnostics réels ; ne pas se limiter au comptage |
 | GitHub REAL | Preuves partielles | Lecture autorisée au SHA exact, écritures/PR/merge sous mandats, ACK-loss/retry et droits |
-| CI | Non exécutée pour candidat ML5 | Gate d'intégration et validations autorisées ; aucun CI PASS déduit |
-| RECETTE | Identité à réconcilier | SHA/build, dataset, schéma, isolation, rollback et preuves avant mise à disposition/promotion |
+| CI | Locale de ce lot à consigner dans delivery-history | La CI distante pré-merge attend l'ouverture de la PR. Un push de branche ne la déclenche pas. |
+| RECETTE | Candidat commun à recevoir par Morris | Schéma 031 déjà présent sur `sfia_next_recette_ml4`. Réception utilisateur distincte de la mise à disposition. |
 
 Chaque entrée renvoie à son registre propriétaire lors de la qualification. Distinguer comportement incorrect démontré (correction), capacité absente (écart de couverture), capacité présente non exercée (qualification), limite connue assumée (réserve), preuve applicable (capitalisation), évolution souhaitable (arbitrage). Ne pas solder une réserve par simple mention.
 

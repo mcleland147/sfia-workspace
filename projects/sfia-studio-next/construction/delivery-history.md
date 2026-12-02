@@ -1,3 +1,160 @@
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-COMMON-CANDIDATE
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: branche `fix/next-public-web-search`, puis RECETTE `127.0.0.1:3200` au SHA de ce commit. DEV `127.0.0.1:3100` reste sur `d2623541` jusqu'au prochain remplacement.
+- **branch**: `fix/next-public-web-search`
+- **HEAD_base**: `d2623541a769056c5938e6223caf7b5df4e93e8f`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: le candidat commun conserve la dictée reçue, le service WEB Responses direct, la suppression de l'agent imbriqué et l'isolation des admissions. Luna medium devient aussi la ressource initiale de la RECETTE lorsque v0.2 est admis par `qualified-v0.2`. Le gate RECETTE, les admissions, les efforts et l'allocation adaptative ne changent pas. Le service WEB reste Terra medium.
+- **preuves**: `3fe150b7` est ancêtre. Morris a reçu la dictée avec réserves et, vers 20:53, une réponse USB-C COMPLETE en environ deux minutes, avec une couverture FinOps partielle. Les tests de politique couvrent DEV v0.2, RECETTE qualifiée, RECETTE non qualifiée, v0.1 et une lane non autorisée.
+- **reserves**: fidélité et confort de dictée. Couverture FinOps WEB partielle. Allocation adaptative LIVE non démontrée. Confidentialité absolue non démontrée. G-WEB-MIXED non prouvé. MP06 et MP07 reçus avec réserves, non clos. Réception RECETTE à faire. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-WEB-DIRECT-RESPONSES
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`. RECETTE non modifiée.
+- **branch**: `fix/next-public-web-search`
+- **HEAD_base**: `4cbfaef855ee1c1c00043896d5ca3b126c7ca710`
+- **schema_revision**: inchangé, `031`.
+- **scope**: le service WEB n'instancie plus d'agent. Il appelle Responses avec `web_search` sur Terra medium. L'admission de cet appel a son propre modèle et son propre effort, et n'emporte pas le `previous_response_id` de Nora. Luna medium reste la ressource initiale. Une citation rapportée n'est pas marquée comme une page consultée.
+- **preuves**: avant correction, Luna puis Terra puis Luna est refusé `MODEL_EFFORT_NOT_ADMITTED` et la troisième requête ne part pas. Après correction, les trois requêtes partent et le parent reste Luna. L'appel direct envoie seulement la requête publique. Aucune émission LIVE nouvelle.
+- **reserves**: la compatibilité documentée de `web_search` n'est pas une preuve LIVE du projet OpenAI. Le tarif token n'inclut pas le frais de recherche hébergée. La réception utilisateur reste à Morris. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-WEB-EMPTY-GOAL-READ
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`. RECETTE non modifiée.
+- **branch**: `fix/next-public-web-search`
+- **HEAD_base**: `f141547a49a1ba62d818751edf07d8da611fb82a`
+- **schema_revision**: inchangé, `031`.
+- **scope**: le tour USB-C de 20:02 sur Prototype situations fictives a découvert les sources puis s'est arrêté, catégorie PROVIDER_ERROR, sans lecture. La qualification indisponible a un objectif vide, et cette absence bloquait la lecture unique. La demande du Pilote suffit désormais à lire une fois les URL attestées. La qualification n'est pas rendue valide. Luna medium reste la ressource initiale. Le worker reste à une recherche puis sa réponse.
+- **preuves**: reproduction déterministe du retour à une génération. Après correctif, le même chemin ouvre la page attestée et restitue. Aucune nouvelle émission LIVE.
+- **reserves**: la cause exacte du message fournisseur n'est pas stockée. La réception utilisateur reste à Morris. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-LUNA-FIRST-EFFICIENCY
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE non redémarrée et non basculée.
+- **branch**: `fix/next-public-web-search`
+- **HEAD_base**: `73b47b21cac2204e2477d3446ce6ee1d0e21b041`
+- **schema_revision**: inchangé, `031`.
+- **scope**: le tour USB-C a coûté environ 0,53 USD estimés, surtout des recherches isolées répétées sur Terra medium. Le worker fait désormais une recherche et sa réponse JSON, avec un contexte de recherche réduit. Nora démarre sur Luna medium uniquement en DEV sous la politique v0.2. Terra medium reste admis et reste la ressource initiale de la RECETTE qualifiée. Une proposition structurée change le segment suivant ; une proposition refusée ne substitue pas un autre modèle.
+- **preuves**: diagnostic des tours existants, sans nouvelle émission. Tests déterministes du démarrage Luna, de la proposition Terra, du maintien, de la désescalade et du refus. Continuité WEB précédente conservée. La comparaison LIVE reste à Morris.
+- **reserves**: le worker reste sur Terra medium. La compatibilité Luna de l'outil de recherche hébergé n'est pas essayée. Un coût plus bas dû au seul prix de Luna ne prouve pas l'efficience. MP06 OPEN. MP07 OPEN. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-PUBLIC-WEB-INITIAL-CONTINUITY
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. Recherche publique active, sans enveloppe de campagne. RECETTE non modifiée.
+- **branch**: `fix/next-public-web-search`
+- **HEAD_base**: `af66e19d07aaf903c2a3ed1d72b5020da3bdbd28`
+- **schema_revision**: inchangé, `031`.
+- **scope**: la qualification initiale d'un tour Travail pouvait sortir avant le conducteur. Une découverte publique avec un objectif intelligible n'emprunte plus ce retour. Elle poursuit dans une enveloppe nouvelle, sans rattacher la qualification indisponible à un travail existant. Les erreurs sans acquis, les échecs fournisseur et les clarifications gardent le retour anticipé.
+- **preuves**: reproduction déterministe du retour sur `af66e19d` (une génération, aucun segment). Après correctif, le même chemin lit la page attestée par la frontière substituée et restitue. Les contrôles négatifs passent. La réception LIVE reste à Morris.
+- **reserves**: le segment de lecture dépend encore de l'appel d'ouverture. S'il ne lit pas, il n'y a pas de boucle. Un filtre lexical ne garantit pas la confidentialité absolue. MP06 OPEN. MP07 OPEN. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-PUBLIC-WEB-OPEN
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. Recherche publique active, sans enveloppe de campagne. RECETTE non modifiée.
+- **branch**: `fix/next-public-web-search`
+- **HEAD_base**: `05768804c15ec951b3a4b47057a92c8585727b34`
+- **schema_revision**: inchangé, `031`.
+- **scope**: l'essai de 18:18 a découvert les pages PostgreSQL sans les ouvrir, puis la qualification UNAVAILABLE a terminé le tour en UNKNOWN. Le correctif laisse une découverte non lue poursuivre une fois, conserve l'admissibilité d'une URL déjà attestée lorsque la note contient un extrait, et n'affiche plus cette découverte comme une consultation en cours. Aucun catalogue ni autorisation n'est réintroduit.
+- **preuves**: tests déterministes de frontière, de continuation et d'activité PASS. La réception LIVE reste à Morris. Aucune nouvelle recherche facturable lancée pour reproduire l'échec.
+- **reserves**: un filtre lexical ne garantit pas la confidentialité absolue. Si le segment suivant ne lit toujours pas la page, le tour s'arrête sans boucler. MP06 OPEN. MP07 OPEN. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-PUBLIC-WEB-SIMPLE
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. Recherche publique active, sans enveloppe de campagne. RECETTE non modifiée.
+- **branch**: `fix/next-public-web-search`
+- **HEAD_base**: `6e4e2d785675726076befb92de2b481239943bd1`
+- **schema_revision**: inchangé, `031`.
+- **scope**: une recherche publique ordinaire n'a plus de catalogue, de référence de sujet, ni d'acte d'autorisation. Nora choisit la requête. Le serveur n'émet que cette requête, après retrait ou refus des secrets, identifiants et marqueurs privés. Le worker isolé, les lectures, les extraits et la restitution restent. Une frontière technique de segment ne déclare plus l'investigation suffisante.
+- **preuves**: tests de frontière, de confidentialité et de dictée PASS. La réception LIVE est laissée à Morris dans le DEV normal. Aucune nouvelle campagne.
+- **reserves**: les campagnes précédentes et leurs STOP restent historiques. Elles ne sont plus la règle produit. MP06 OPEN. MP07 OPEN. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-PUBLIC-WEB
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. Après la troisième campagne, l'enveloppe est retirée. Morris confirme que la recherche publique reste active en DEV normal, sans enveloppe. RECETTE non modifiée.
+- **branch**: `fix/next-public-web-search`
+- **HEAD_base**: `3fe150b7a359cc23383809705e520a35b056f24b`
+- **schema_revision**: inchangé, `031`.
+- **scope**: l'acte d'autorisation est le message entier. Une recherche de catalogue n'a lieu que si Nora passe la référence enregistrée. Les extraits WEB restent dans le journal de sources. Une recherche supplémentaire est refusée lorsqu'il reste moins de quatre tentatives HTTP, afin de conserver la restitution. Une interruption ultérieure ne remplace plus ces lectures par un message vide.
+- **preuves**: 166 tests ciblés PASS, dont l'autorité, la frontière, l'enveloppe à 120 000 tokens de sortie et la non-régression du compositeur. Première campagne `g-web-public-20261202-proof` suspendue sur `CAMPAIGN_OUTPUT_TOKENS_EXHAUSTED` (HTTP 6/12, hosted mesuré 1, ouvertures 2/4, sortie mesurée 772, réservation 60 000). Seconde campagne `g-web-public-20261202-final-proof` : HTTP 12/12, hosted mesuré 2, ouvertures 3/4, entrée mesurée 174 259, sortie mesurée 1 542, réservation de sortie 120 000, motif `CAMPAIGN_HTTP_ATTEMPTS_EXHAUSTED`. Troisième campagne `g-web-public-20261202-convergence`, mêmes plafonds, non suspendue : HTTP 10/12, hosted mesuré 1, ouvertures 3/4, entrée mesurée 142 768, sortie mesurée 1 722, réservation de sortie 100 000. La réponse COMPLETE du 2 décembre 2026 indique Node.js 26.14.0 LTS, branche 26 Lithium, mises à jour jusqu'à fin avril 2029, avec `https://nodejs.org/en/download/current/` et `https://nodejs.org/en/blog/release/v26.13.0`. Ces deux pages publiques confirment respectivement la version LTS affichée et la phrase « through to the end of April 2029 ».
+- **reserves**: les deux STOP précédents restent. Le hors catalogue n'a pas été relancé : il restait 2 tentatives HTTP et 20 000 tokens de sortie réservables. Les messages antérieurs du même fil ne sont pas la preuve. `max_tool_calls` n'est pas un plafond facturé. Fidélité de dictée non bloquante. MP06 OPEN. MP07 OPEN. NO RELEASE. NOT ADOPTED. L'enveloppe consommée n'est pas la limite permanente.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-DICTATION-FINISH
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. Enveloppe d'essai non armée. RECETTE non modifiée.
+- **branch**: `fix/next-composer-dictation`
+- **HEAD_base**: `ddd4cbc89ca8baa062785e836b89ab2aeb0ce645`
+- **schema_revision**: inchangé, `031`.
+- **scope**: agrandissement du champ de dictée, paramètres officiels de transcription, onde temporelle. Les six parcours reçus sur `ddd4cbc8` restent le comportement de référence.
+- **preuves**: tests de hauteur, d'historique d'amplitude, de `session.update` et de non-régression de correction. Aucune émission fournisseur. Fidélité non mesurée.
+- **reserves**: fidélité de transcription soumise à réception. MP06 OPEN. MP07 OPEN. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-DICTATION-EDIT
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. Enveloppe d'essai retirée du processus normal. RECETTE non modifiée.
+- **branch**: `fix/next-composer-dictation`
+- **HEAD_base**: `f5285110690fe38f7432760d528c0a50f9fb08f7`
+- **schema_revision**: inchangé, `031`.
+- **scope**: édition du texte pendant l'écoute et réconciliation déterministe. Le transport audio n'est pas modifié.
+- **preuves**: tests de réconciliation. Aucune nouvelle émission fournisseur lancée par Cursor.
+- **reserves**: MP06 OPEN. MP07 OPEN. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-DICTATION-VISIBLE-ERROR
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base PostgreSQL `sfia_next_dev` port 5433. RECETTE non modifiée.
+- **branch**: `fix/next-composer-dictation`
+- **HEAD_base**: `dba50a0252e382df7128a5d0d95d422ad96f5ff4`
+- **schema_revision**: inchangé, `031`.
+- **scope**: l'échec micro reste visible dans le compositeur, avec une phrase selon la cause. Le brouillon n'est pas modifié. Aucune ouverture fournisseur.
+- **preuves**: tests du message et du placement. Micro physique NOT RUN. Fournisseur LIVE NOT RUN. Le GO LIVE précédent est consommé.
+- **reserves**: MP06 OPEN. MP07 OPEN. L6 DEFERRED. LIVRAISON 1 NOT ACCEPTED. QUALIFICATION INTÉGRÉE NOT STARTED. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-DICTATION-ENVELOPE
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV isolé. Aucun fournisseur. RECETTE non modifiée.
+- **branch**: `fix/next-composer-dictation`
+- **HEAD_base**: `ade156458be561e5352ceb3deaf867cecb462a9f`
+- **schema_revision**: inchangé, `031`.
+- **scope**: garde d'essai bornée. Une ouverture fournisseur pour le processus, 1 440 000 octets PCM non contournables, fermeture de socket à 60 secondes, aucun retry.
+- **preuves**: tests unitaires de la garde. Aucun appel fournisseur.
+- **reserves**: MP06 OPEN. MP07 OPEN. LIVE NOT RUN. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-DICTATION-FRAMING
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV isolé, port 3101, DSN factice `127.0.0.1:5437` non démarré. RECETTE non modifiée.
+- **branch**: `fix/next-composer-dictation`
+- **HEAD_base**: `6042d4ff1ca8ac42f0f66f1486b0520f952fa548`
+- **commit**: voir le commit de ce cycle sur la branche locale. Aucun push.
+- **schema_revision**: inchangé, `031`.
+- **scope**: cadrage WebSocket de la dictée dans le build Next. Masque JS de `ws` lorsque le bundle remplace `bufferutil` par un module vide. Enveloppe de preuve bornée, inactive par défaut.
+- **preuves**: sonde locale sans fournisseur, une trame de 150 octets acceptée. Micro physique NOT RUN. Fournisseur LIVE NOT RUN.
+- **reserves**: MP06 OPEN. MP07 OPEN. L6 DEFERRED. LIVRAISON 1 NOT ACCEPTED. QUALIFICATION INTÉGRÉE NOT STARTED. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-CI-ACCEPTANCE
 
 - **date_local**: 2026-12-02 (Europe/Paris)

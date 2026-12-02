@@ -80,6 +80,96 @@ describe("ComposerDictationControl contracts", () => {
     );
   });
 
+  it("keeps a microphone failure visible inside the composer, with a cause", async () => {
+    const { microphoneStartFailureMessage } = await import(
+      "@/components/figma/ComposerDictationControl"
+    );
+    const css = readFileSync(join(root, "tokens.css"), "utf8");
+    const rule = css.match(/\.fig-dictation-error \{[\s\S]*?\n\}/)?.[0] ?? "";
+    expect(rule).toMatch(/position:\s*static/);
+    expect(rule).not.toMatch(/position:\s*absolute/);
+    expect(rule).not.toMatch(/bottom:\s*calc\(100%/);
+    expect(css).toMatch(/\.fig-dictation-error-slot:empty/);
+    expect(css).not.toMatch(/\.fig-travail-composer-row:has\(\.fig-dictation-error\)/);
+    const shared = readFileSync(join(root, "NoraSharedComposer.tsx"), "utf8");
+    expect(shared).toMatch(/fig-dictation-error-slot/);
+    expect(shared).toMatch(/errorSlot=\{dictationErrorSlot\}/);
+    const control = readFileSync(
+      join(root, "ComposerDictationControl.tsx"),
+      "utf8",
+    );
+    expect(control).toMatch(/createPortal\(errorNotice, props\.errorSlot\)/);
+    expect(control).toMatch(/data-testid="dictation-error"/);
+    expect(control).toMatch(/role="alert"/);
+    expect(microphoneStartFailureMessage(new DOMException("x", "NotAllowedError"))).toMatch(
+      /refusé par le navigateur/,
+    );
+    expect(microphoneStartFailureMessage(new DOMException("x", "NotFoundError"))).toMatch(
+      /Aucun microphone/,
+    );
+    expect(microphoneStartFailureMessage(new DOMException("x", "NotReadableError"))).toMatch(
+      /occupé ou illisible/,
+    );
+    expect(microphoneStartFailureMessage(new DOMException("x", "SecurityError"))).toMatch(
+      /127\.0\.0\.1:3100/,
+    );
+    expect(
+      microphoneStartFailureMessage(new DOMException("x", "NotAllowedError")),
+    ).not.toEqual(microphoneStartFailureMessage(new DOMException("x", "NotFoundError")));
+    const { dictationClientErrorMessage } = await import(
+      "@/components/figma/ComposerDictationControl"
+    );
+    expect(
+      dictationClientErrorMessage({
+        code: "PROOF_PROVIDER_OPEN_EXHAUSTED",
+        message: "Bounded proof allows one provider opening for this process.",
+      }),
+    ).toMatch(/dictée d'essai/);
+    expect(
+      dictationClientErrorMessage({
+        code: "PROOF_PROVIDER_OPEN_EXHAUSTED",
+        message: "Bounded proof allows one provider opening for this process.",
+      }),
+    ).not.toMatch(/Bounded proof/);
+  });
+
+  it("edits the transcript in the shell and finalizes the reconciled text", () => {
+    const control = readFileSync(
+      join(root, "ComposerDictationControl.tsx"),
+      "utf8",
+    );
+    expect(control).toMatch(/data-testid="dictation-editor"/);
+    expect(control).toMatch(/<textarea/);
+    expect(control).toMatch(/finalizeEditedDictation\(/);
+    expect(control).not.toMatch(/props\.onDraft\(body\.draft\)/);
+    const cancel = control.match(/const cancel = useCallback\(async \(\) => \{[\s\S]*?\n  \}, \[/);
+    expect(cancel?.[0]).toMatch(/props\.onDraft\(baselineRef\.current\)/);
+    expect(cancel?.[0]).not.toMatch(/finalizeEditedDictation/);
+    expect(control).toMatch(/onaudioprocess = \(e\) => \{/);
+    expect(control).toMatch(/downsampleTo24k\(input, audioCtx\.sampleRate\)/);
+    expect(control).toMatch(/getByteTimeDomainData\(timeData\)/);
+    expect(control).not.toMatch(/getByteFrequencyData/);
+    expect(control).toMatch(/pushWaveSample\(history, level\)/);
+    expect(control).toMatch(/applyComposerFieldBox\(/);
+    expect(control).not.toMatch(/document\.activeElement/);
+    expect(control).toMatch(/onCompositionStart/);
+    expect(control).toMatch(/composingRef/);
+  });
+
+  it("does not open a provider session when microphone capture throws", () => {
+    const control = readFileSync(
+      join(root, "ComposerDictationControl.tsx"),
+      "utf8",
+    );
+    const start = control.match(/const startListening = useCallback\(async \(\) => \{[\s\S]*?\n  \}, \[/);
+    expect(start?.[0]).toBeTruthy();
+    const body = start?.[0] ?? "";
+    const media = body.indexOf("getUserMedia");
+    const create = body.indexOf("/sessions");
+    expect(media).toBeGreaterThan(-1);
+    expect(create).toBeGreaterThan(media);
+  });
+
   it("maps SESSION_OPEN_TIMEOUT to an explicit French client error (MP-06 DET)", async () => {
     const { dictationClientErrorMessage } = await import(
       "@/components/figma/ComposerDictationControl"

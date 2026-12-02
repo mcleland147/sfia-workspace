@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { extractPilotProvidedPublicUrls } from "@/domains/conversation/public-web-registry";
 import {
-  composePilotPublicSearchQuery,
-  extractPilotProvidedPublicUrls,
-  resolvePublicWebRegistry,
-  admitNoraProposedPublicQuery,
-  PILOT_PUBLIC_QUERY_REF,
-} from "@/domains/conversation/public-web-registry";
-import { assertPublicHttpsUrl } from "@/domains/conversation/public-web-search-frontier";
+  admitOrdinaryPublicQuery,
+  assertPublicHttpsUrl,
+} from "@/domains/conversation/public-web-search-frontier";
 import {
   composeInvestigationPartialRestitution,
   formatInvestigationContinuationContext,
+  restitutionAfterEmptyInterrupt,
   scaleSegmentCharBudget,
 } from "@/domains/conversation/investigation-continuation";
 import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
@@ -19,8 +17,6 @@ import {
   DOC_CONSERVE_PROPOSAL,
 } from "@/domains/conversation/document-candidate";
 import { projectStudioEffects } from "@/domains/conversation/semantic-qualification";
-import { authorizePublicWebQuery } from "@/domains/conversation/web-search-authorize";
-
 describe("A — investigation continuation / restitution", () => {
   it("includes consulted sources and answered questions in continuation context", () => {
     const state = createEmptyInvestigation("Analyse convergence");
@@ -77,6 +73,31 @@ describe("A — investigation continuation / restitution", () => {
     ];
     const t2 = composeInvestigationPartialRestitution({ state: rich });
     expect(t2).toMatch(/Comparer cadrage/);
+
+    const interrupted = createEmptyInvestigation("web");
+    interrupted.sources = [
+      {
+        kind: "WEB",
+        ref: "https://nodejs.org/en/download/current/",
+        title: "https://nodejs.org/en/download/current/",
+        coverage: "PARTIAL",
+        notes: "public_web_open_page excerpt:Node.js 24 is the current LTS",
+      },
+    ];
+    const kept = restitutionAfterEmptyInterrupt({
+      incoming:
+        "Je n’ai pas pu terminer cette réponse et aucun acquis de lecture n’a été consolidé.",
+      prior: interrupted,
+    });
+    expect(kept).toMatch(/nodejs.org\/en\/download\/current/);
+    expect(kept).toMatch(/current LTS/);
+    expect(
+      restitutionAfterEmptyInterrupt({
+        incoming:
+          "Je n’ai pas pu terminer cette réponse et aucun acquis de lecture n’a été consolidé.",
+        prior: createEmptyInvestigation("empty"),
+      }),
+    ).toBeNull();
   });
 
   it("scales segment char budget without raising global ceilings", () => {
@@ -93,49 +114,31 @@ describe("A — investigation continuation / restitution", () => {
   });
 });
 
-describe("B/C — WEB admission (post T1 regularization)", () => {
-  it("does not lexically register a generic public subject", () => {
-    const r = resolvePublicWebRegistry({
-      pilotText:
-        "Recherche la documentation officielle du protocole QUIC sur le site de l'IETF",
-      haystack:
-        "Recherche la documentation officielle du protocole QUIC sur le site de l'IETF",
-      env: { STUDIO_LANE: "DEV", SFIA_PUBLIC_WEB_CATALOG_DEFAULT: "1" },
-    });
-    expect(r.topics[PILOT_PUBLIC_QUERY_REF]).toBeUndefined();
-    expect(r.limits).toContain("LEXICAL_PILOT_QUERY_REGISTRATION_DISABLED");
-  });
-
-  it("Nora proposal + server admit enables authorize under B1 modes", () => {
-    const registered = ["QUIC protocol site:datatracker.ietf.org"];
-    const admitted = admitNoraProposedPublicQuery({
-      proposedQuery: "QUIC protocol site:datatracker.ietf.org",
-      registeredPublicQueries: registered,
-    });
+describe("B — ordinary public query", () => {
+  it("admits a subject that was never in a catalog", () => {
+    const admitted = admitOrdinaryPublicQuery(
+      "PostgreSQL version support end dates",
+    );
     expect(admitted.ok).toBe(true);
     if (!admitted.ok) throw new Error(admitted.reason);
-    const auth = authorizePublicWebQuery({
-      publicTopicRef: admitted.ref,
-      turnPublicTopics: { [admitted.ref]: admitted.query },
-      turnAuthorizedExactQueries: [admitted.query],
-    });
-    expect(auth.ok).toBe(true);
+    expect(admitted.query).toMatch(/PostgreSQL/);
   });
 
-  it("does not register free-form internal work", () => {
-    const r = resolvePublicWebRegistry({
-      pilotText: "corrige le bug de validation CSV interne du sas",
-      haystack: "corrige le bug de validation CSV interne du sas",
-      env: { STUDIO_LANE: "DEV", SFIA_PUBLIC_WEB_CATALOG_DEFAULT: "1" },
-    });
-    expect(r.topics[PILOT_PUBLIC_QUERY_REF]).toBeUndefined();
-  });
-
-  it("composePilotPublicSearchQuery remains disabled", () => {
-    const bad = composePilotPublicSearchQuery(
-      "recherche documentation confidentiel budget interne",
+  it("refuses a confidential formulation", () => {
+    const admitted = admitOrdinaryPublicQuery(
+      "notre budget interne confidentiel du projet",
     );
-    expect(bad.ok).toBe(false);
+    expect(admitted.ok).toBe(false);
+  });
+
+  it("refuses a query that still contains a private marker", () => {
+    const admitted = admitOrdinaryPublicQuery(
+      "logiciel d'interventions pour Prototype Alpha Interne",
+      ["Prototype Alpha Interne"],
+    );
+    expect(admitted.ok).toBe(false);
+    if (admitted.ok) throw new Error("expected denial");
+    expect(admitted.reason).toBe("PRIVATE_MARKER_IN_QUERY");
   });
 });
 
@@ -152,13 +155,8 @@ describe("C — WEB P0 URL provenance", () => {
     ]);
   });
 
-  it("does not treat URLs from objective/checkpoint haystack as pilot-provided when pilotText absent", () => {
-    const r = resolvePublicWebRegistry({
-      haystack:
-        "Peux-tu comparer ces approches ?\nhttps://learn.microsoft.com/fr-fr/power-query/power-query-what-is-power-query\ncheckpoint prior",
-      env: { STUDIO_LANE: "DEV", SFIA_PUBLIC_WEB_CATALOG_DEFAULT: "0" },
-    });
-    expect(r.pilotProvidedUrls).toHaveLength(0);
+  it("does not invent URLs when the Pilote message has none", () => {
+    expect(extractPilotProvidedPublicUrls("compare ces approches")).toEqual([]);
   });
 });
 

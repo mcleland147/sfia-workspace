@@ -7,8 +7,11 @@ import {
   COMPOSER_DICTATION_MODEL,
   COMPOSER_DICTATION_PCM_RATE,
   COMPOSER_DICTATION_SCHEMA,
+  BOUNDED_DICTATION_PROOF_LIMITS,
   DEFAULT_DICTATION_LIMITS,
-  DICTATION_VOCAB_HINT,
+  DICTATION_TRANSCRIPTION_DELAY,
+  DICTATION_TRANSCRIPTION_KEYWORDS,
+  DICTATION_TRANSCRIPTION_PROMPT,
   type DictationClientEvent,
   type DictationDraftSnapshot,
   type DictationLimits,
@@ -21,6 +24,12 @@ import {
   createDictationDraftSnapshot,
   mergeDictationIntoDraft,
 } from "./composer-dictation-reducer";
+
+// Next replaces the optional native module `bufferutil` with an empty chunk.
+// `ws` then calls `bufferutil.mask` for frames of 48 bytes or more and throws
+// `mask is not a function` before any audio leaves Studio. The pure-JS mask
+// is the fallback already implemented by `ws`. This does not change the protocol.
+if (!process.env.WS_NO_BUFFER_UTIL) process.env.WS_NO_BUFFER_UTIL = "1";
 
 export type DictationTransportLifecycle = {
   code: string;
@@ -140,7 +149,71 @@ if (typeof setInterval !== "undefined") {
   }
 }
 
+/** Live provider openings already consumed by the bounded proof envelope. Process-wide. */
+let proofProviderOpens = 0;
+const proofDeadlines = new Map<string, ReturnType<typeof setTimeout>>();
+
+function claimProofProviderOpen():
+  | { ok: true }
+  | { ok: false; code: string; message: string } {
+  if (proofProviderOpens >= 1) {
+    return {
+      ok: false,
+      code: "PROOF_PROVIDER_OPEN_EXHAUSTED",
+      message: "Bounded proof allows one provider opening for this process.",
+    };
+  }
+  proofProviderOpens += 1;
+  return { ok: true };
+}
+
+/** Test seam. The product path claims the same slot before opening the provider socket. */
+export function _claimBoundedProofProviderOpenForTests():
+  | { ok: true }
+  | { ok: false; code: string; message: string } {
+  return claimProofProviderOpen();
+}
+
+function forceStopProofSession(sessionId: string): void {
+  const session = sessions.get(sessionId);
+  if (!session || isTerminalStatus(session.status)) return;
+  session.status = "expired";
+  session.errorCode = "PROOF_DEADLINE";
+  try {
+    session.transport?.close();
+  } catch {
+    /* */
+  }
+  session.transport = null;
+  const reject = session.onProviderSessionReadyReject;
+  session.onProviderSessionReady = null;
+  session.onProviderSessionReadyReject = null;
+  reject?.(new DictationTransportError("PROOF_DEADLINE", "PROOF_DEADLINE"));
+  emit(session, { type: "session.expired", sessionId });
+}
+
+function armProofDeadline(session: DictationSessionRecord): void {
+  const existing = proofDeadlines.get(session.sessionId);
+  if (existing) clearTimeout(existing);
+  const timer = setTimeout(() => {
+    proofDeadlines.delete(session.sessionId);
+    forceStopProofSession(session.sessionId);
+  }, BOUNDED_DICTATION_PROOF_LIMITS.maxDurationMs);
+  if (typeof timer === "object" && timer && "unref" in timer) timer.unref();
+  proofDeadlines.set(session.sessionId, timer);
+}
+
+function clearProofDeadline(sessionId: string): void {
+  const existing = proofDeadlines.get(sessionId);
+  if (!existing) return;
+  clearTimeout(existing);
+  proofDeadlines.delete(sessionId);
+}
+
 export function _resetDictationSessionsForTests(): void {
+  for (const timer of proofDeadlines.values()) clearTimeout(timer);
+  proofDeadlines.clear();
+  proofProviderOpens = 0;
   for (const s of sessions.values()) {
     try {
       s.transport?.close();
@@ -276,7 +349,16 @@ export async function createDictationSession(input: {
     }
   }
 
-  const limits = { ...DEFAULT_DICTATION_LIMITS, ...input.limits };
+  const proofEnvelope = (env.SFIA_DICTATION_PROOF_ENVELOPE ?? "").trim() === "bounded";
+  const limits = {
+    ...DEFAULT_DICTATION_LIMITS,
+    ...input.limits,
+    ...(proofEnvelope ? BOUNDED_DICTATION_PROOF_LIMITS : {}),
+  };
+  if (proofEnvelope && admission.mode === "live") {
+    const claim = claimProofProviderOpen();
+    if (!claim.ok) return claim;
+  }
   let openCount = 0;
   for (const s of sessions.values()) {
     if (
@@ -334,6 +416,7 @@ export async function createDictationSession(input: {
     keyFingerprint: admission.keyFingerprint,
   };
   sessions.set(sessionId, record);
+  if (proofEnvelope) armProofDeadline(record);
   emit(record, {
     type: "session.created",
     sessionId,
@@ -341,16 +424,17 @@ export async function createDictationSession(input: {
   });
 
   try {
-    const transport = factory
-      ? await factory({
-          sessionId,
-          model: COMPOSER_DICTATION_MODEL,
-          apiKey: apiKey || "test-key",
-        })
-      : await openOpenAiTranscriptionTransport({
+    const openProvider = (proofEnvelope && admission.mode === "live") || !factory;
+    const transport = openProvider
+      ? await openOpenAiTranscriptionTransport({
           sessionId,
           model: COMPOSER_DICTATION_MODEL,
           apiKey,
+        })
+      : await factory!({
+          sessionId,
+          model: COMPOSER_DICTATION_MODEL,
+          apiKey: apiKey || "test-key",
         });
     if (record.status === "cancelled") {
       try {
@@ -940,7 +1024,9 @@ export function buildTranscriptionSessionUpdate(): Record<string, unknown> {
           transcription: {
             model: COMPOSER_DICTATION_MODEL,
             languages: ["fr"],
-            prompt: DICTATION_VOCAB_HINT,
+            prompt: DICTATION_TRANSCRIPTION_PROMPT,
+            keywords: [...DICTATION_TRANSCRIPTION_KEYWORDS],
+            delay: DICTATION_TRANSCRIPTION_DELAY,
           },
           turn_detection: null,
         },

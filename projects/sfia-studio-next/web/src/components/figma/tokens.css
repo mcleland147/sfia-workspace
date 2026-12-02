@@ -577,6 +577,7 @@
   border-color: transparent;
   background: transparent;
   min-height: 0;
+  max-height: min(72vh, 640px);
 }
 
 .fig-travail-composer[data-dictation-active="1"] .fig-travail-composer-row {
@@ -646,7 +647,7 @@
   flex-direction: column;
   gap: 6px;
   min-height: 0;
-  max-height: min(28vh, 200px);
+  max-height: min(46vh, 360px);
   overflow: auto;
 }
 
@@ -698,6 +699,38 @@
 
 .fig-dictation-baseline {
   opacity: 0.92;
+}
+
+.fig-dictation-editor {
+  width: 100%;
+  min-height: 44px;
+  resize: none;
+  overflow-y: hidden;
+  border: 0;
+  background: transparent;
+  color: #f4f6fc;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.45;
+  padding: 0;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.fig-dictation-editor:focus {
+  outline: none;
+}
+
+.fig-dictation-editor:focus-visible {
+  outline: 2px solid var(--fig-accent);
+  outline-offset: 2px;
+}
+
+.fig-dictation-unrecovered {
+  margin: 6px 0 0;
+  color: #e6ba76;
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .fig-dictation-cmd {
@@ -807,12 +840,19 @@
   cursor: not-allowed;
 }
 
+.fig-dictation-error-slot {
+  width: 100%;
+}
+
+.fig-dictation-error-slot:empty {
+  display: none;
+}
+
 .fig-dictation-error {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: calc(100% + 6px);
-  margin: 0;
+  position: static;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0 0;
   display: flex;
   align-items: flex-start;
   gap: 6px;

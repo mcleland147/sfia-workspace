@@ -27,11 +27,12 @@ Icônes : `/figma-dictation/mic.svg` (24px), `/figma-dictation/send.svg`.
   Contenu :
     label 13px #9aa9c2 « Brouillon existant · conservé » (si baseline non vide)
     brouillon baseline 15px #f4f6fc (lecture seule, non écrasé)
-    label « Transcription en cours… »
-    transcription provisoire 15px #f4f6fc
+    label « Transcription — vous pouvez corriger »
+    transcription éditable 15px #f4f6fc (textarea du shell, même encre)
+    le champ grandit et rétrécit avec le texte, jusqu'à min(36vh, 280px), puis défile à l'intérieur
   Barre de commandes h=46 gap=10 :
     Annuler 40×46 → cancel.svg
-    Signal + MM:SS + onde (36 barres #7368e8, 3px, gap 3px, analyseur réel)
+    Signal + MM:SS + onde (36 barres #7368e8, 3px, gap 3px, historique d'amplitude, la plus récente à droite)
     Réduire/Agrandir 40×46 → collapse.svg / expand.svg (masque provisoire, capture continue)
     Stop 40×46 bg #7368e8 radius 11 → stop.svg
 ```
@@ -49,11 +50,18 @@ Icônes : `/figma-dictation/mic.svg` (24px), `/figma-dictation/send.svg`.
 
 ## Intégrité brouillon (NoraConversation)
 
-- Jamais `onDraft` avec le provisoire pendant l’écoute.
-- Finaliser : `onDraft(merged)` une fois.
-- Annuler : restaurer le baseline capturé à l’ouverture.
-- Dictée active : Envoyer désactivé, Enter bloqué, textarea masquée.
+- Le texte édité dans le shell est l'autorité jusqu'à la finalisation.
+- Les deltas du fournisseur s'y ajoutent. Ils ne restaurent pas un passage corrigé ou supprimé.
+- Jamais `onDraft` avec le provisoire pendant l’écoute. Le brouillon persistant ne bouge pas.
+- Finaliser : `onDraft` du texte réconcilié, une fois. Le `draft` serveur n'écrase pas les corrections.
+- Un complément fournisseur non réconcilié reste visible. La finalisation est alors partielle.
+- Annuler : abandonner le texte de la session et restaurer le baseline capturé à l’ouverture.
+- Dictée active : Envoyer indisponible, Enter du compositeur bloqué, saisie multiligne possible dans le shell.
+- La capture audio ne dépend pas du focus du champ.
 - `composerLocked` prime sur tout.
+- L'erreur au repos reste sous la rangée `+` · texte · micro · Envoyer, sans empiler ces commandes.
+- Le champ de transcription utilise le même plafond que le compositeur nominal : `min(36 % de la fenêtre, 280px)`. En dessous, sa hauteur suit le texte. Au-delà, le défilement reste dans le champ. Le curseur et la sélection ne bougent pas lors d'un agrandissement.
+- L'onde est un historique glissant de l'amplitude temporelle du microphone. Une mesure nouvelle entre à droite. Le silence reste au plancher `0.12`. `prefers-reduced-motion` affiche le niveau courant sans le faire défiler.
 
 ## Accessibilité
 
@@ -63,4 +71,4 @@ Icônes : `/figma-dictation/mic.svg` (24px), `/figma-dictation/send.svg`.
 
 ## Hors scope
 
-Pas de panneau flottant, pas de TTS, pas de modification des routes API / session ML3 serveur.
+Pas de panneau flottant, pas de TTS, pas de nouvelle route.

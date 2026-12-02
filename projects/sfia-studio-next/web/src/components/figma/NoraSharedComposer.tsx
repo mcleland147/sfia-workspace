@@ -7,7 +7,11 @@ import {
   type ChangeEvent,
   type KeyboardEvent,
 } from "react";
-import { ComposerDictationControl } from "@/components/figma/ComposerDictationControl";
+import {
+  COMPOSER_FIELD_MIN_PX,
+  ComposerDictationControl,
+  applyComposerFieldBox,
+} from "@/components/figma/ComposerDictationControl";
 
 export type NoraSharedComposerProps = {
   draft: string;
@@ -43,6 +47,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [imeComposing, setImeComposing] = useState(false);
   const [dictationActive, setDictationActive] = useState(false);
+  const [dictationErrorSlot, setDictationErrorSlot] = useState<HTMLDivElement | null>(null);
 
   const dictationProjectId = props.projectId;
   const dictationPreparationId = props.projectId ? undefined : props.preparationId;
@@ -57,13 +62,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
     window.matchMedia("(max-width: 700px)").matches;
 
   useEffect(() => {
-    const el = textareaRef.current;
-    if (!el) return;
-    el.style.height = "auto";
-    const max = Math.min(window.innerHeight * 0.36, 280);
-    const next = Math.min(Math.max(el.scrollHeight, 24), max);
-    el.style.height = `${next}px`;
-    el.style.overflowY = el.scrollHeight > max ? "auto" : "hidden";
+    applyComposerFieldBox(textareaRef.current, COMPOSER_FIELD_MIN_PX, true);
   }, [props.draft]);
 
   const placeholder =
@@ -99,6 +98,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
       disabled={composerLocked || props.busy}
       enabled={props.dictationEnabled === true}
       onActiveChange={setDictationActive}
+      errorSlot={dictationErrorSlot}
     />
   ) : null;
 
@@ -243,6 +243,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
           />
         </button>
       </div>
+      <div ref={setDictationErrorSlot} className="fig-dictation-error-slot" />
       {props.status ? (
         <p className="sr-only" data-testid="thread-nora-status" role="status">
           {props.status}

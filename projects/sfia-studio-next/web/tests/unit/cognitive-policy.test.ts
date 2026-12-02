@@ -26,7 +26,8 @@ describe("cognitive policy — TEST vs OPERATIONAL separation", () => {
       const s = buildCognitivePolicy("C'est quoi un sas ?", "TEST_BOUNDARY");
       expect(s.profile).toBe("analyse");
       expect(s.effortRequested).toBe("medium");
-      expect(s.modelRequested).toBe("gpt-6.1-terra");
+      expect(s.modelRequested).toBe("gpt-6-luna");
+      expect(s.reasonCodes).toContain("COG_INITIAL_LUNA_FIRST_DEV");
       expect(s.toolAllowlist.length).toBeGreaterThan(0);
       expect(s.budgets.maxD4ToolCalls).toBeGreaterThan(0);
 
@@ -47,8 +48,8 @@ describe("cognitive policy — TEST vs OPERATIONAL separation", () => {
         profileHint: "investigation",
       });
       expect(hinted.profile).toBe("investigation");
-      // Provisional v0.2: Terra high is candidate-only → same-model downgrade to medium.
-      expect(hinted.modelRequested).toBe("gpt-6.1-terra");
+      // DEV v0.2 starts on Luna. Luna high is candidate-only → same-model downgrade.
+      expect(hinted.modelRequested).toBe("gpt-6-luna");
       expect(hinted.effortRequested).toBe("medium");
       expect(hinted.reasonCodes).toContain("RESOURCE_FALLBACK_EFFORT_DOWNGRADE");
     } finally {
@@ -129,13 +130,13 @@ describe("cognitive policy — TEST vs OPERATIONAL separation", () => {
       process.env.STUDIO_LANE = "DEV";
       process.env.SFIA_COG_PROVISIONAL_POLICY = "v0.2";
       // TEST_BOUNDARY investigation budget is 12 — maxTurns must match, not silently lower.
-      // Terra high is candidate-only under provisional v0.2 → same-model downgrade to Terra medium.
+      // DEV v0.2 starts on Luna. High effort is candidate-only → Luna medium.
       const p = buildCognitivePolicy("x".repeat(601), "TEST_BOUNDARY", {
         profileHint: "investigation",
         effortHint: "high",
       });
       expect(p.profile).toBe("investigation");
-      expect(p.modelRequested).toBe("gpt-6.1-terra");
+      expect(p.modelRequested).toBe("gpt-6-luna");
       expect(p.effortRequested).toBe("medium");
       expect(p.reasonCodes).toContain("RESOURCE_FALLBACK_EFFORT_DOWNGRADE");
       expect(maxTurnsForPolicy(p)).toBe(p.budgets.maxProviderCalls);

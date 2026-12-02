@@ -21,6 +21,10 @@ import {
   type CognitiveWorkRow,
 } from "./cognitive-work";
 import {
+  composeInvestigationPartialRestitution,
+  restitutionAfterEmptyInterrupt,
+} from "./investigation-continuation";
+import {
   evaluateContractReadiness,
   normalizeConclusionKey,
   type InvestigationState,
@@ -293,6 +297,38 @@ export async function runCognitiveConductor(
       };
     }
 
+    const { campaignHttpSlotsRemaining } = await import(
+      "./provider-emission-frontier"
+    );
+    const httpSlots = campaignHttpSlotsRemaining();
+    const hasReadings = investigation.sources.some((s) =>
+      ["CONSULTED", "VERIFIED", "PARTIAL"].includes(s.coverage),
+    );
+    if (
+      Number.isFinite(httpSlots) &&
+      httpSlots <= 2 &&
+      hasReadings &&
+      !restitutionPhase
+    ) {
+      restitutionPhase = true;
+      resources = {
+        ...resources,
+        limits: [
+          ...(resources.limits ?? []).filter((l) => l !== "RESTITUTION_PHASE"),
+          "RESTITUTION_PHASE",
+        ].slice(-40),
+      };
+    }
+    if (Number.isFinite(httpSlots) && httpSlots === 0 && hasReadings) {
+      replyText = composeInvestigationPartialRestitution({
+        state: investigation,
+        suspendReason: "CAMPAIGN_HTTP_ATTEMPTS_EXHAUSTED",
+      });
+      suspended = true;
+      suspendReason = "CAMPAIGN_HTTP_ATTEMPTS_EXHAUSTED";
+      break;
+    }
+
     const policy =
       input.resolvePolicy?.(work, i) ??
       buildCognitivePolicy(work.objective || input.objective);
@@ -311,7 +347,12 @@ export async function runCognitiveConductor(
     if (segment.technicalFailure) {
       technicalFailure = true;
       failedGenerationId = segment.generationId ?? null;
-      replyText = segment.replyText || replyText;
+      const preserved = restitutionAfterEmptyInterrupt({
+        incoming: segment.replyText || "",
+        prior: investigation,
+        suspendReason: "RESTITUTION_AFTER_INTERRUPT",
+      });
+      replyText = preserved || segment.replyText || replyText;
       qualification = segment.qualification ?? qualification;
       break;
     }

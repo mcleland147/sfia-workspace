@@ -35,7 +35,7 @@ import {
 } from "./nora-adapter";
 import { attributeConsumedProbeUsage } from "./usage-accounting";
 import { buildStudioContinuityFromWork } from "./provider-response-continuity";
-import { resolvePublicWebRegistry } from "./public-web-registry";
+import { extractPilotProvidedPublicUrls } from "./public-web-registry";
 import {
   composeInvestigationPartialRestitution,
   formatInvestigationContinuationContext,
@@ -498,6 +498,56 @@ export function isTechnicalQualificationFailure(reply: {
     reply.status === "UNKNOWN" ||
     reply.status === "INTERRUPTED" ||
     reply.status === "FAILED"
+  );
+}
+
+/**
+ * One more segment when a turn discovered public pages and read none.
+ * The pilot request is enough. A failed qualification does not have to invent a goal.
+ * A crash with neither a request nor a goal, a clarification, or an explicit wait stays terminal.
+ * A prior discovery already had its chance: do not loop.
+ */
+export function continueToOpenDiscoveredWeb(input: {
+  priorSources: Array<{ kind: string; coverage: string }>;
+  requestText?: string | null;
+  reply: {
+    status: string;
+    qualification?: {
+      status?: string;
+      goal?: string;
+      workDisposition?: string;
+    } | null;
+    observedToolSources?: Array<{ kind: string; coverage: string }> | null;
+  };
+}): boolean {
+  const qualification = input.reply.qualification;
+  const objective = qualification?.goal?.trim() || input.requestText?.trim() || "";
+  if (!objective) return false;
+  if (input.reply.status === "FAILED") return false;
+  if (
+    qualification?.status === "NEEDS_CLARIFICATION" ||
+    qualification?.workDisposition === "AWAIT_PILOT" ||
+    qualification?.workDisposition === "COMPLETE"
+  ) {
+    return false;
+  }
+  const observed = input.reply.observedToolSources ?? [];
+  const read = (source: { kind: string; coverage: string }) =>
+    source.kind === "WEB" &&
+    (source.coverage === "CONSULTED" ||
+      source.coverage === "PARTIAL" ||
+      source.coverage === "VERIFIED");
+  if (observed.some(read)) return false;
+  if (!observed.some((source) => source.kind === "WEB" && source.coverage === "DISCOVERED")) {
+    return false;
+  }
+  return !input.priorSources.some(
+    (source) =>
+      source.kind === "WEB" &&
+      (source.coverage === "DISCOVERED" ||
+        source.coverage === "CONSULTED" ||
+        source.coverage === "PARTIAL" ||
+        source.coverage === "VERIFIED"),
   );
 }
 
@@ -1061,7 +1111,17 @@ export async function runNoraCognitiveTurn(
       },
     });
     segmentBox.reply = probeReply;
-    if (isTechnicalQualificationFailure(probeReply)) {
+    // A discovered public page with an intelligible goal is not a provider
+    // failure. Keep the probe, but do not let its UNAVAILABLE qualification
+    // attach to or create a business work by itself.
+    const recoverUnreadWeb =
+      probeReply.status === "UNKNOWN" &&
+      continueToOpenDiscoveredWeb({
+        priorSources: [],
+        requestText: input.userText,
+        reply: probeReply,
+      });
+    if (isTechnicalQualificationFailure(probeReply) && !recoverUnreadWeb) {
       return {
         ...probeReply,
         conductor: {
@@ -1076,14 +1136,22 @@ export async function runNoraCognitiveTurn(
         },
       };
     }
-    attachment = await resolveCognitiveWorkAttachment({
-      pilotId: input.pilotId,
-      preparationId: input.preparationId,
-      workId: input.workId,
-      forceNewWork: input.forceNewWork,
-      userText: input.userText,
-      qualification: probeReply.qualification,
-    });
+    if (recoverUnreadWeb) {
+      attachment = {
+        forceNew: true,
+        reason: "PUBLIC_WEB_DISCOVERY_CONTINUITY",
+        parentWorkId: null,
+      };
+    } else {
+      attachment = await resolveCognitiveWorkAttachment({
+        pilotId: input.pilotId,
+        preparationId: input.preparationId,
+        workId: input.workId,
+        forceNewWork: input.forceNewWork,
+        userText: input.userText,
+        qualification: probeReply.qualification,
+      });
+    }
   } else {
     attachment = await resolveCognitiveWorkAttachment({
       pilotId: input.pilotId,
@@ -1436,83 +1504,34 @@ export async function runNoraCognitiveTurn(
                 : reevalActive
                   ? "Consigne: seuil 1M — réévaluer la stratégie; approfondir uniquement le travail restant utile ou restituer; workDisposition=COMPLETE si suffisant."
                   : "Consigne: ne pas relire les sources déjà CONSULTED/VERIFIED; ouvrir les suivantes par chemin complet; si périmètre incomplet et objectif non atteint workDisposition=CONTINUE; si suffisant workDisposition=COMPLETE.",
+              work.state.sources.some(
+                (source) => source.kind === "WEB" && source.coverage === "DISCOVERED",
+              ) &&
+              !work.state.sources.some(
+                (source) =>
+                  source.kind === "WEB" &&
+                  (source.coverage === "CONSULTED" ||
+                    source.coverage === "PARTIAL" ||
+                    source.coverage === "VERIFIED"),
+              )
+                ? "Consigne web: les URL publiques découvertes ne sont pas lues. Ouvre les utiles avec public_web_open_page avant de répondre. Aucune autorisation du Pilote."
+                : null,
               acquisBlock || null,
             ]
               .filter(Boolean)
               .join("\n");
 
-      // C24 — feed public WEB registry from prior state + catalog / generic pilot query.
-      // pilotText = this-turn Pilote only (P0: no objective/checkpoint URL authority).
-      const privateMarkers = [
-        input.pilotId,
-        input.preparationId,
-        input.projectId ?? "",
-        input.conversationId ?? "",
-        work.id,
-      ].filter((m) => m.trim().length >= 4);
-      // S5 — AUTHORIZE_PUBLIC_QUERY parse ≠ D6; bind exceptional auth via HumanDecision.
-      let d6BoundExactQueries: string[] = [];
+      // Public URLs typed by the Pilote this turn may be opened explicitly.
+      // Ordinary search does not consult a catalog or create a HumanDecision.
+      const webRegistry = {
+        topics: {} as Record<string, string>,
+        exactQueries: [] as string[],
+        facts: [] as string[],
+        limits: [] as string[],
+        pilotProvidedUrls: extractPilotProvidedPublicUrls(input.userText),
+      };
+      const pendingWebProposals: string[] = [];
       const d6BindingByQuery = new Map<string, string>();
-      try {
-        const {
-          evaluateWebPublicQueryAuthority,
-          reverifyWebPublicQueryAuthorityAtEgress,
-        } = await import("./web-public-query-authority");
-        const { isDedicatedAuthorizePublicQueryAct } = await import(
-          "./public-web-registry"
-        );
-        const projectIdForWeb = (input.projectId ?? "").trim();
-        for (const prior of work.state.authorizedExactWebQueryBindings ?? []) {
-          const q = prior.query.replace(/\s+/g, " ").trim();
-          const decisionId = prior.decisionId.trim();
-          if (!q || !decisionId || !projectIdForWeb) continue;
-          const auth = await reverifyWebPublicQueryAuthorityAtEgress({
-            query: q,
-            projectId: projectIdForWeb,
-            pilotId: input.pilotId,
-            policyVersion: policy.policyVersion,
-            decisionId,
-          });
-          if (auth.allowed) {
-            d6BoundExactQueries.push(auth.query);
-            d6BindingByQuery.set(auth.query.toLowerCase(), auth.decisionId);
-          }
-        }
-        if (isDedicatedAuthorizePublicQueryAct(input.userText)) {
-          const auth = await evaluateWebPublicQueryAuthority({
-            pilotText: input.userText,
-            projectId: projectIdForWeb || null,
-            pilotId: input.pilotId,
-            policyVersion: policy.policyVersion,
-          });
-          if (auth.allowed) {
-            d6BoundExactQueries.push(auth.query);
-            d6BindingByQuery.set(auth.query.toLowerCase(), auth.decisionId);
-          }
-        }
-        d6BoundExactQueries = [...new Set(d6BoundExactQueries)];
-      } catch {
-        /* authority lookup failure ⇒ no exceptional promotion */
-      }
-      const webRegistry = resolvePublicWebRegistry({
-        priorTopics: work.state.registeredPublicTopics,
-        priorExactQueries: work.state.authorizedExactWebQueries,
-        priorFacts: work.state.registeredPublicFacts,
-        pilotText: input.userText,
-        d6BoundExactQueries,
-        privateMarkers,
-        haystack: [
-          input.userText,
-          work.state.intentSummary ?? "",
-          work.objective ?? "",
-          input.objective ?? "",
-        ].join("\n"),
-      });
-
-      // Option B — mutable staging buffer shared with WEB tools (no egress).
-      const pendingWebProposals = [
-        ...(work.state.pendingPublicWebProposals ?? []),
-      ];
       let reply: NoraGenerateResult;
       // S2 — refused explicit proposal without compatible hold: do not silently emit
       // on an unrelated operational default as if cognitively admitted.
@@ -1648,6 +1667,17 @@ export async function runNoraCognitiveTurn(
             pendingProposals: pendingWebProposals,
             exactQueryDecisionIds: Object.fromEntries(d6BindingByQuery),
           },
+          attestedPublicWebUrls: work.state.sources
+            .filter(
+              (source) =>
+                source.kind === "WEB" &&
+                Boolean(source.ref) &&
+                (source.coverage === "DISCOVERED" ||
+                  source.coverage === "CONSULTED" ||
+                  source.coverage === "PARTIAL" ||
+                  source.coverage === "VERIFIED"),
+            )
+            .map((source) => source.ref),
         });
       }
       segmentBox.reply = reply;
@@ -1700,10 +1730,17 @@ export async function runNoraCognitiveTurn(
       // Stamp filiation on investigation for READY/DRAFT consumers.
       investigation.cognitiveWorkId = work.id;
       investigation.cognitiveRevision = work.revision;
-      const technicalFailure = isTechnicalQualificationFailure(reply);
+      const openDiscoveredWeb = continueToOpenDiscoveredWeb({
+        priorSources: work.state.sources,
+        requestText: input.userText,
+        reply,
+      });
+      const technicalFailure =
+        isTechnicalQualificationFailure(reply) && !openDiscoveredWeb;
       const continueWork =
-        !technicalFailure &&
-        semanticContinueWork(reply.qualification, investigation, reply);
+        openDiscoveredWeb ||
+        (!technicalFailure &&
+          semanticContinueWork(reply.qualification, investigation, reply));
       const usage = usageFromReply(reply);
       const production = documentProductionFromReply(
         work,

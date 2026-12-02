@@ -1010,4 +1010,110 @@ describe("process-level LIVE campaign attach", () => {
       __resetProviderEmissionFrontierForTests();
     }
   });
+
+  it("arms the public web proof envelope from explicit env", async () => {
+    const {
+      runWithProviderEmissionStore,
+      attachConfiguredLiveCampaignFromEnv,
+      injectMaxToolCallsForHostedCampaign,
+      endProcessCampaign,
+      __resetProviderEmissionFrontierForTests,
+    } = await import(
+      "@/domains/conversation/provider-emission-frontier"
+    );
+    __resetProviderEmissionFrontierForTests();
+    const env = {
+      STUDIO_LANE: "DEV",
+      SFIA_G_WEB_PUBLIC: "1",
+      SFIA_LIVE_CAMPAIGN_ID: "g-web-public-20261202-proof",
+      SFIA_LIVE_MAX_HTTP_ATTEMPTS: "12",
+      SFIA_LIVE_MAX_HOSTED_SEARCHES: "3",
+      SFIA_LIVE_MAX_DIRECT_OPENS: "4",
+      SFIA_LIVE_MAX_INPUT_TOKENS: "500000",
+      SFIA_LIVE_MAX_OUTPUT_TOKENS: "60000",
+      SFIA_LIVE_MAX_INPUT_TOKENS_PER_REQ: "100000",
+      SFIA_LIVE_MAX_OUTPUT_TOKENS_PER_REQ: "10000",
+    };
+    try {
+      runWithProviderEmissionStore(() => {
+        const c = attachConfiguredLiveCampaignFromEnv(env);
+        expect(c?.campaignId).toBe("g-web-public-20261202-proof");
+        expect(c?.maxHttpAttempts).toBe(12);
+        expect(c?.maxHostedSearches).toBe(3);
+        expect(c?.maxDirectOpens).toBe(4);
+        expect(c?.maxInputTokens).toBe(500_000);
+        expect(c?.maxOutputTokens).toBe(60_000);
+        expect(c?.maxInputTokensPerRequest).toBe(100_000);
+        expect(c?.maxOutputTokensPerRequest).toBe(10_000);
+        expect(c?.suspended).toBe(false);
+        const body = injectMaxToolCallsForHostedCampaign(
+          { model: "gpt-6.1-terra", tools: [{ type: "web_search" }] },
+          c,
+          1,
+        );
+        expect(body.max_tool_calls).toBe(1);
+      });
+    } finally {
+      endProcessCampaign("g-web-public-20261202-proof");
+      __resetProviderEmissionFrontierForTests();
+    }
+  });
+
+  it("arms the final public web proof envelope at 120000 output tokens", async () => {
+    const {
+      runWithProviderEmissionStore,
+      attachConfiguredLiveCampaignFromEnv,
+      injectMaxToolCallsForHostedCampaign,
+      endProcessCampaign,
+      __resetProviderEmissionFrontierForTests,
+    } = await import(
+      "@/domains/conversation/provider-emission-frontier"
+    );
+    __resetProviderEmissionFrontierForTests();
+    const env = {
+      STUDIO_LANE: "DEV",
+      SFIA_G_WEB_PUBLIC: "1",
+      SFIA_LIVE_CAMPAIGN_ID: "g-web-public-20261202-final-proof",
+      SFIA_LIVE_MAX_HTTP_ATTEMPTS: "12",
+      SFIA_LIVE_MAX_HOSTED_SEARCHES: "3",
+      SFIA_LIVE_MAX_DIRECT_OPENS: "4",
+      SFIA_LIVE_MAX_INPUT_TOKENS: "500000",
+      SFIA_LIVE_MAX_OUTPUT_TOKENS: "120000",
+      SFIA_LIVE_MAX_INPUT_TOKENS_PER_REQ: "100000",
+      SFIA_LIVE_MAX_OUTPUT_TOKENS_PER_REQ: "10000",
+      SFIA_LIVE_MAX_INPUT_TOKEN_COUNT_ATTEMPTS: "48",
+      SFIA_LIVE_REQUIRE_NATIVE_INPUT_BOUND: "1",
+    };
+    try {
+      runWithProviderEmissionStore(() => {
+        const c = attachConfiguredLiveCampaignFromEnv(env);
+        expect(c?.campaignId).toBe("g-web-public-20261202-final-proof");
+        expect(c?.maxHttpAttempts).toBe(12);
+        expect(c?.maxHostedSearches).toBe(3);
+        expect(c?.maxDirectOpens).toBe(4);
+        expect(c?.maxInputTokens).toBe(500_000);
+        expect(c?.maxOutputTokens).toBe(120_000);
+        expect(c?.maxInputTokensPerRequest).toBe(100_000);
+        expect(c?.maxOutputTokensPerRequest).toBe(10_000);
+        expect(c?.maxInputTokenCountAttempts).toBe(48);
+        expect(c?.requireNativeInputBound).toBe(true);
+        expect(c?.suspended).toBe(false);
+        const hosted = injectMaxToolCallsForHostedCampaign(
+          { model: "gpt-6.1-terra", tools: [{ type: "web_search" }] },
+          c,
+          1,
+        );
+        expect(hosted.max_tool_calls).toBe(1);
+        const plain = injectMaxToolCallsForHostedCampaign(
+          { model: "gpt-6-luna", tools: [{ type: "function" }] },
+          c,
+          1,
+        );
+        expect(plain.max_tool_calls).toBeUndefined();
+      });
+    } finally {
+      endProcessCampaign("g-web-public-20261202-final-proof");
+      __resetProviderEmissionFrontierForTests();
+    }
+  });
 });

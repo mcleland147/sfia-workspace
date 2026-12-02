@@ -7,6 +7,7 @@ import {
 import { composeInvestigationPartialRestitution } from "@/domains/conversation/investigation-continuation";
 import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
 import {
+  continueToOpenDiscoveredWeb,
   mergeInvestigationFromReply,
   semanticContinueWork,
 } from "@/domains/conversation/run-nora-cognitive-turn";
@@ -155,5 +156,72 @@ describe("B3 inventory-incomplete continuation", () => {
       observedToolSources: [],
     } as unknown as NoraGenerateResult;
     expect(semanticContinueWork(reply.qualification!, inv, reply)).toBe(false);
+  });
+});
+
+describe("unread public web discovery", () => {
+  const discovered = {
+    status: "UNKNOWN" as const,
+    qualification: {
+      status: "UNAVAILABLE" as const,
+      goal: "Dates de fin de support PostgreSQL",
+      workDisposition: "SUSPEND" as const,
+    },
+    observedToolSources: [
+      { kind: "WEB", coverage: "DISCOVERED" },
+    ],
+  };
+
+  it("continues once when pages were discovered and not read", () => {
+    expect(continueToOpenDiscoveredWeb({ priorSources: [], reply: discovered })).toBe(true);
+  });
+
+  it("does not loop after a discovery was already attested", () => {
+    expect(
+      continueToOpenDiscoveredWeb({
+        priorSources: [{ kind: "WEB", coverage: "DISCOVERED" }],
+        reply: discovered,
+      }),
+    ).toBe(false);
+  });
+
+  it("does not continue when a page was actually read", () => {
+    expect(
+      continueToOpenDiscoveredWeb({
+        priorSources: [],
+        reply: {
+          ...discovered,
+          observedToolSources: [
+            { kind: "WEB", coverage: "DISCOVERED" },
+            { kind: "WEB", coverage: "CONSULTED" },
+          ],
+        },
+      }),
+    ).toBe(false);
+  });
+
+  it("does not continue a clarification or a provider crash without a goal", () => {
+    expect(
+      continueToOpenDiscoveredWeb({
+        priorSources: [],
+        reply: {
+          ...discovered,
+          qualification: { ...discovered.qualification, status: "NEEDS_CLARIFICATION" },
+        },
+      }),
+    ).toBe(false);
+    expect(
+      continueToOpenDiscoveredWeb({
+        priorSources: [],
+        reply: { ...discovered, qualification: { status: "UNAVAILABLE", goal: "" } },
+      }),
+    ).toBe(false);
+    expect(
+      continueToOpenDiscoveredWeb({
+        priorSources: [],
+        requestText: "Depuis quand le port USB-C est-il obligatoire ?",
+        reply: { ...discovered, qualification: { status: "UNAVAILABLE", goal: "" } },
+      }),
+    ).toBe(true);
   });
 });

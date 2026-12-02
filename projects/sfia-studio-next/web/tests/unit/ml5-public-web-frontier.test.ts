@@ -1,8 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
-vi.mock("@/domains/conversation/web-public-query-authority", () => ({
-  reverifyWebPublicQueryAuthorityAtEgress: vi.fn(),
-}));
 import {
   __getPublicWebOutboundLogForTests,
   __resetPublicWebOutboundLogForTests,
@@ -13,8 +10,15 @@ import {
   confrontWebSources,
   executePublicWebOpenPage,
   executePublicWebSearch,
+  PUBLIC_WEB_DIRECT_SEARCH,
 } from "@/domains/conversation/public-web-search-frontier";
 import type { CognitivePolicy } from "@/domains/conversation/cognitive-policy";
+
+it("asks hosted web search for a short context and no local agent loop", () => {
+  expect(PUBLIC_WEB_DIRECT_SEARCH).toEqual({
+    searchContextSize: "low",
+  });
+});
 
 const basePolicy = {
   profile: "analyse",
@@ -28,7 +32,6 @@ function env(partial: Record<string, string>): NodeJS.ProcessEnv {
 
 afterEach(() => {
   __resetPublicWebOutboundLogForTests();
-  vi.clearAllMocks();
 });
 
 describe("ML5 B1 public web frontier", () => {
@@ -184,100 +187,16 @@ describe("ML5 B1 public web frontier", () => {
     expect(c.notes.some((n) => n.startsWith("YEAR_TOKENS_DIVERGE_HINT:"))).toBe(true);
   });
 
-  describe("S5 — EXPLICIT_AUTHORIZED_EXACT D6 egress (non-catalog)", () => {
-    const exact = "HTTP/3 site:datatracker.ietf.org";
-    const enabled = env({ SFIA_WEB_SEARCH_ENABLED: "1" });
-    const finops = {
-      projectId: "prj_test",
-      ownerPilotId: "pilot_a",
-    };
-
-    it("denies without projectId — no outbound", async () => {
-      const r = await executePublicWebSearch({
-        explicitlyAuthorizedExactQuery: exact,
-        turnAuthorizedExactQueries: [exact],
-        policyVersion: "pol_v3",
-        finops: { ownerPilotId: "pilot_a" },
-        env: enabled,
-      });
-      expect(r.status).toBe("DENIED");
-      expect(r.limits).toContain("WEB_QUERY_EGRESS_D6_DENIED");
-      expect(r.limits).toContain("PROJECT_REQUIRED");
-      expect(__getPublicWebOutboundLogForTests()).toHaveLength(0);
+  it("searches an ordinary public query without a HumanDecision", async () => {
+    const query = "OpenAI Agents SDK web search tool documentation";
+    const r = await executePublicWebSearch({
+      query,
+      env: env({ SFIA_WEB_SEARCH_ENABLED: "1" }),
     });
-
-    it("denies without policyVersion — no outbound", async () => {
-      const r = await executePublicWebSearch({
-        explicitlyAuthorizedExactQuery: exact,
-        turnAuthorizedExactQueries: [exact],
-        finops,
-        env: enabled,
-      });
-      expect(r.status).toBe("DENIED");
-      expect(r.limits).toContain("WEB_QUERY_EGRESS_D6_DENIED");
-      expect(r.limits).toContain("POLICY_VERSION_REQUIRED");
-      expect(__getPublicWebOutboundLogForTests()).toHaveLength(0);
-    });
-
-    it("denies without pilotId — no outbound", async () => {
-      const r = await executePublicWebSearch({
-        explicitlyAuthorizedExactQuery: exact,
-        turnAuthorizedExactQueries: [exact],
-        policyVersion: "pol_v3",
-        finops: { projectId: "prj_test" },
-        env: enabled,
-      });
-      expect(r.status).toBe("DENIED");
-      expect(r.limits).toContain("WEB_QUERY_EGRESS_D6_DENIED");
-      expect(r.limits).toContain("PILOT_REQUIRED");
-      expect(__getPublicWebOutboundLogForTests()).toHaveLength(0);
-    });
-
-    it("turnAuthorizedExactQueries alone do not catalog-bind (D6 still required)", async () => {
-      const { reverifyWebPublicQueryAuthorityAtEgress } = await import(
-        "@/domains/conversation/web-public-query-authority"
-      );
-      vi.mocked(reverifyWebPublicQueryAuthorityAtEgress).mockResolvedValue({
-        allowed: false,
-        reasonCode: "DECISION_NOT_FOUND",
-        reason: "missing",
-      });
-      const r = await executePublicWebSearch({
-        explicitlyAuthorizedExactQuery: exact,
-        turnAuthorizedExactQueries: [exact],
-        policyVersion: "pol_v3",
-        finops,
-        env: enabled,
-      });
-      expect(r.status).toBe("DENIED");
-      expect(r.limits).toContain("WEB_QUERY_EGRESS_D6_DENIED");
-      expect(vi.mocked(reverifyWebPublicQueryAuthorityAtEgress)).toHaveBeenCalled();
-    });
-
-    it("allows egress when D6 reverify passes (mocked)", async () => {
-      const { reverifyWebPublicQueryAuthorityAtEgress } = await import(
-        "@/domains/conversation/web-public-query-authority"
-      );
-      vi.mocked(reverifyWebPublicQueryAuthorityAtEgress).mockResolvedValue({
-        allowed: true,
-        decisionId: "dec_abc",
-        objectRef: "web.public_query:abc",
-        query: exact,
-        source: "HUMAN_DECISION_RECORD",
-      });
-      const r = await executePublicWebSearch({
-        explicitlyAuthorizedExactQuery: exact,
-        turnAuthorizedExactQueries: [exact],
-        turnExactQueryDecisionIds: {
-          [exact.toLowerCase()]: "dec_abc",
-        },
-        policyVersion: "pol_v3",
-        finops,
-        env: enabled,
-      });
-      expect(r.status).toBe("AVAILABLE");
-      expect(__getPublicWebOutboundLogForTests()).toHaveLength(1);
-    });
+    expect(r.status).toBe("AVAILABLE");
+    expect(r.query).toBe(query);
+    expect(__getPublicWebOutboundLogForTests()[0]?.outboundFields.q).toBe(query);
+    expect(JSON.stringify(r.limits)).not.toMatch(/D6|CATALOG|AUTHORIZATION/);
   });
 
   it("never treats ISOLATION_PROVEN env as attaching hosted tool", async () => {
@@ -302,4 +221,197 @@ describe("ML5 B1 public web frontier", () => {
       ),
     ).toBe(false);
   });
+});
+
+describe("ordinary public search", () => {
+  const prevEnabled = process.env.SFIA_WEB_SEARCH_ENABLED;
+  const prevLive = process.env.SFIA_WEB_SEARCH_LIVE;
+
+  afterEach(() => {
+    if (prevEnabled === undefined) delete process.env.SFIA_WEB_SEARCH_ENABLED;
+    else process.env.SFIA_WEB_SEARCH_ENABLED = prevEnabled;
+    if (prevLive === undefined) delete process.env.SFIA_WEB_SEARCH_LIVE;
+    else process.env.SFIA_WEB_SEARCH_LIVE = prevLive;
+  });
+
+  it("searches the query Nora wrote, including a subject outside any former catalog", async () => {
+    process.env.SFIA_WEB_SEARCH_ENABLED = "1";
+    process.env.SFIA_WEB_SEARCH_LIVE = "0";
+    const { buildPublicWebFrontierTools } = await import(
+      "@/domains/conversation/public-web-search-frontier"
+    );
+    const tools = await buildPublicWebFrontierTools({
+      budget: { remainingCalls: 4, remainingChars: 4000 },
+    });
+    const search = tools.find((tool) => tool.name === "public_web_search");
+    const invoke = (
+      search as unknown as {
+        invoke: (
+          context: unknown,
+          input: string,
+        ) => Promise<{ status: string; query?: string; limits?: string[] }>;
+      }
+    ).invoke.bind(search);
+    const queries = [
+      "PostgreSQL version support end dates",
+      "OpenAI Agents SDK function tools",
+      "solutions publiques de gestion d'interventions terrain",
+      "calendrier des marees de Saint-Malo",
+    ];
+    for (const query of queries) {
+      __resetPublicWebOutboundLogForTests();
+      const result = await invoke(undefined, JSON.stringify({ query }));
+      expect(result.status).toBe("AVAILABLE");
+      expect(result.query).toBe(query);
+      expect(__getPublicWebOutboundLogForTests()[0]?.outboundFields.q).toBe(query);
+    }
+  });
+
+  it("does not send a query that contains a private marker", async () => {
+    process.env.SFIA_WEB_SEARCH_ENABLED = "1";
+    process.env.SFIA_WEB_SEARCH_LIVE = "0";
+    const { buildPublicWebFrontierTools } = await import(
+      "@/domains/conversation/public-web-search-frontier"
+    );
+    const tools = await buildPublicWebFrontierTools({
+      budget: { remainingCalls: 2, remainingChars: 4000 },
+      privateContextMarkers: ["Client Fictif Nord"],
+    });
+    const search = tools.find((tool) => tool.name === "public_web_search");
+    const result = await (
+      search as unknown as {
+        invoke: (
+          context: unknown,
+          input: string,
+        ) => Promise<{ status: string; limits?: string[] }>;
+      }
+    ).invoke(
+      undefined,
+      JSON.stringify({ query: "logiciels pour Client Fictif Nord" }),
+    );
+    expect(result.status).toBe("DENIED");
+    expect(result.limits).toContain("PRIVATE_MARKER_IN_QUERY");
+    expect(__getPublicWebOutboundLogForTests()).toHaveLength(0);
+  });
+
+  it("keeps a search snippet and does not reopen a page already read", async () => {
+    process.env.SFIA_WEB_SEARCH_ENABLED = "1";
+    process.env.SFIA_WEB_SEARCH_LIVE = "0";
+    const { buildPublicWebFrontierTools } = await import(
+      "@/domains/conversation/public-web-search-frontier"
+    );
+    const { createToolSourceJournal } = await import(
+      "@/domains/conversation/tool-source-journal"
+    );
+    const journal = createToolSourceJournal();
+    const tools = await buildPublicWebFrontierTools({
+      budget: { remainingCalls: 3, remainingChars: 4000 },
+      sourceJournal: journal,
+    });
+    const search = tools.find((tool) => tool.name === "public_web_search");
+    await (
+      search as unknown as {
+        invoke: (context: unknown, input: string) => Promise<unknown>;
+      }
+    ).invoke(
+      undefined,
+      JSON.stringify({ query: "Node.js current LTS version" }),
+    );
+    const discovered = journal.entries.find((entry) => entry.coverage === "DISCOVERED");
+    expect(discovered?.notes).toMatch(/excerpt:/);
+    journal.entries.push({
+      kind: "WEB",
+      ref: "https://nodejs.org/en/download/current/",
+      title: "current",
+      coverage: "PARTIAL",
+      notes: "public_web_open_page excerpt:LTS until 2027",
+    });
+    const open = tools.find((tool) => tool.name === "public_web_open_page");
+    const again = await (
+      open as unknown as {
+        invoke: (
+          context: unknown,
+          input: string,
+        ) => Promise<{ limits?: string[]; excerpt?: string }>;
+      }
+    ).invoke(
+      undefined,
+      JSON.stringify({ url: "https://nodejs.org/en/download/current/" }),
+    );
+    expect(again.limits).toContain("ALREADY_OBSERVED");
+    expect(again.excerpt).toMatch(/LTS until 2027/);
+    expect(__getPublicWebOutboundLogForTests().some((row) => row.action === "open")).toBe(
+      false,
+    );
+  });
+
+  it("opens a discovered URL whose note keeps an excerpt", async () => {
+    process.env.SFIA_WEB_SEARCH_ENABLED = "1";
+    process.env.SFIA_WEB_SEARCH_LIVE = "0";
+    const { buildPublicWebFrontierTools, normalizeDiscoveredWebUrl } = await import(
+      "@/domains/conversation/public-web-search-frontier"
+    );
+    const { createToolSourceJournal } = await import(
+      "@/domains/conversation/tool-source-journal"
+    );
+    expect(
+      normalizeDiscoveredWebUrl("https://www.postgresql.org/support/versioning//"),
+    ).toBe(normalizeDiscoveredWebUrl("https://www.postgresql.org/support/versioning/"));
+    const journal = createToolSourceJournal();
+    journal.entries.push({
+      kind: "WEB",
+      ref: "https://www.postgresql.org/support/versioning//",
+      title: "www.postgresql.org",
+      coverage: "DISCOVERED",
+      notes: "public_web_search excerpt:URL discovered from isolated web search output",
+    });
+    const tools = await buildPublicWebFrontierTools({
+      budget: { remainingCalls: 2, remainingChars: 4000 },
+      sourceJournal: journal,
+    });
+    const open = tools.find((tool) => tool.name === "public_web_open_page");
+    const opened = await (
+      open as unknown as {
+        invoke: (
+          context: unknown,
+          input: string,
+        ) => Promise<{ status: string; limits?: string[] }>;
+      }
+    ).invoke(
+      undefined,
+      JSON.stringify({ url: "https://www.postgresql.org/support/versioning/" }),
+    );
+    expect(opened.status).not.toBe("DENIED");
+    expect(opened.limits ?? []).not.toContain("URL_NOT_IN_AUTHORIZED_DISCOVERY");
+    const fresh = await buildPublicWebFrontierTools({
+      budget: { remainingCalls: 2, remainingChars: 4000 },
+      attestedDiscoveredUrls: ["https://example.invalid/scripted-doc"],
+    });
+    const attested = fresh.find((tool) => tool.name === "public_web_open_page");
+    const fromPriorSegment = await (
+      attested as unknown as {
+        invoke: (
+          context: unknown,
+          input: string,
+        ) => Promise<{ status: string; limits?: string[] }>;
+      }
+    ).invoke(
+      undefined,
+      JSON.stringify({ url: "https://example.invalid/scripted-doc" }),
+    );
+    expect(fromPriorSegment.status).toBe("AVAILABLE");
+    const refused = await (
+      attested as unknown as {
+        invoke: (
+          context: unknown,
+          input: string,
+        ) => Promise<{ status: string; limits?: string[] }>;
+      }
+    ).invoke(
+      undefined,
+      JSON.stringify({ url: "https://example.invalid/not-attested" }),
+    );
+    expect(refused.limits).toContain("URL_NOT_IN_AUTHORIZED_DISCOVERY");
+  });
+
 });

@@ -79,9 +79,33 @@ describe("activity-labels functional completion", () => {
       },
     ]);
     expect(steps.some((s) => s.state === "current")).toBe(true);
-    // DISCOVERED must not be treated as done success.
+    // DISCOVERED must not be treated as done success, nor left running after observation.
     const git = steps.find((s) => s.sourceRef === "README.md");
-    expect(git?.state).not.toBe("done");
+    expect(git?.state).toBe("limited");
+  });
+
+  it("does not leave a discovered web source in progress", () => {
+    const groups = buildActivityGroups([
+      {
+        sequence: 2,
+        nature: "OBSERVED",
+        status: "LIMITED",
+        phase: "nora.source.web",
+        summary: "Source web découverte — www.postgresql.org",
+        sourceRef: "https://www.postgresql.org/support/versioning/",
+        detail: { kind: "WEB", coverage: "DISCOVERED", title: "www.postgresql.org" },
+      },
+      {
+        sequence: 9,
+        nature: "UNCERTAIN",
+        status: "UNKNOWN",
+        phase: "nora.objective",
+        summary: "Résultat du tour inconnu",
+        detail: {},
+      },
+    ]);
+    const sources = groups.find((group) => group.key === "sources");
+    expect(sources?.state).toBe("limited");
   });
 
   it("never projects DENIED as done success", () => {

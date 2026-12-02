@@ -1,5 +1,26 @@
 # SFIA Studio Next — Living Roadmap
 
+## ÉTAT COURANT — 2 DÉCEMBRE 2026 : candidat commun ML5 publié, intégration en préparation
+
+**Nature :** actualisation factuelle du bloc proposé dans le [Review Handoff](https://github.com/mcleland147/sfia-workspace/blob/f74e66b0417f3d01ee75263147d0487d0c723609/sfia-review-handoff/latest-chatgpt-review.md), sur mandat documentaire Morris du 02/12. Les instantanés antérieurs restent intacts. Aucun nouveau arbitrage Gate C, clôture ML5/R5/R6, promotion ou adoption.
+
+| Contrôle | État au 02/12 |
+| --- | --- |
+| Git | `main@6042d4ff1ca8ac42f0f66f1486b0520f952fa548` ; candidat produit [96bf91fb](https://github.com/mcleland147/sfia-workspace/commit/96bf91fb3af7f9dc823cee18cbea37cd84d88a9a) sur `fix/next-public-web-search` ; 24 commits d'avance, 0 retard avant cette synchronisation documentaire ; 49 fichiers Next ; PR non ouverte à ce checkpoint |
+| Dictée | **ACCEPTED WITH RESERVES — DEV** ; six parcours reçus ; MP06/MP07 non clos (fidélité, confort et onde) |
+| WEB | **USER ACCEPTED WITH RESERVES — DEV** ; service Responses direct, agent WEB imbriqué supprimé, admissions isolées ; réponse USB-C COMPLETE en environ deux minutes ou moins contre 7 min 51 s ; coût complet non attesté |
+| Allocation | **LUNA-FIRST VALIDATED BY MORRIS** ; Luna medium sous v0.2 admise en DEV et RECETTE qualifiée ; service WEB Terra medium ; ADAPTIVE ALLOCATION LIVE NOT PROVEN — DEFERRED |
+| CI | Locale canonique PASS rapportée : 77 tests ciblés, 36 tests CI, 2 Playwright, build et TypeScript CI ; CI distante du candidat non exécutée à ce checkpoint |
+| RECETTE | Disponibilité rapportée : source produit `96bf91fb`, arbre web `1d12ea55efeb59f5599e0473a39ed33ca1f7815e`, build `4qk7QQvg0sumqnuCH919R`, schéma 031, sans migration ; COMMON RECETTE ACCEPTANCE PENDING |
+| Trajectoire | **R5 IN PROGRESS / ML5 OPEN / Livraison 1 NOT ACCEPTED globalement / Gate C non clos par ce lot / QUALIFICATION INTÉGRÉE NOT STARTED / R6 NOT STARTED** |
+| Version | **NO RELEASE / 0.0.0-dev / STABLE NOT AVAILABLE / NOT ADOPTED** |
+
+**Réserves :** couverture FinOps WEB partielle, confidentialité absolue et G-WEB-MIXED non prouvés, allocation adaptative LIVE reportée, MP06/MP07 non clos, réserve cookies ENV-01. Les réceptions DEV ne valent ni réception RECETTE ni qualification intégrée.
+
+**Suite :** PR et CI pré-merge sur le candidat commun réconcilié ; réception RECETTE et GO merge explicite sur preuves ; CI post-merge et synchronisation des lanes. Puis qualification intégrée ML1–ML5, sans clôture implicite de R5. Sources : [dossier de préparation](../validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md), [historique des livraisons](../construction/delivery-history.md), [contrat technique allocation/WEB](../architecture-technique/allocation-cognitive-recherche-web-et-finops.md).
+
+---
+
 ## ÉTAT COURANT — 22 NOVEMBRE 2026 : Ensemble 08 intégré sur main, CI post-merge vérifiée
 
 **Nature :** mise à jour strictement factuelle validée par Morris, prioritaire sur les instantanés historiques ci-dessous, conservés intacts. Aucun nouveau Gate C, GO ML5, R6 global, adoption, choix d'architecture ni promotion.

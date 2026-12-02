@@ -1,5 +1,11 @@
 # SFIA Studio Next — Contrat technique intégré : allocation cognitive, WEB sécurisé et FinOps
 
+> **État courant — arbitrages Morris du 02/12/2026, candidat commun `96bf91fb` (non mergé).** Nora démarre sur Luna medium lorsque la politique v0.2 est admise : DEV, ou RECETTE avec `SFIA_COG_PROVISIONAL_RECETTE_ADMIT=qualified-v0.2` (admission versionnée). v0.1 conserve Terra medium ; hors politique provisoire admise, le défaut historique Sol medium reste applicable. Terra medium reste le modèle du service WEB et la référence comparative ; Terra et Sol restent mobilisables selon les admissions existantes. L'allocation adaptative LIVE n'est pas prouvée et sa qualification est différée. Pas de promotion STABLE.
+>
+> **WEB actuel :** Nora décide de rechercher et interprète les résultats. `public_web_search` appelle un service technique query-only via `client.responses.create`, outil `web_search`, Terra medium, contexte `low` ; plus d'agent WEB imbriqué ni de `maxTurns` SDK du worker. L'admission de chaque invocation est isolée (modèle/effort, continuité fournisseur) ; les observations de consommation restent corrélées au travail. Aucun catalogue public, `publicTopicRef`, `AUTHORIZE_PUBLIC_QUERY`, HumanDecision pour recherche ordinaire ni quota de campagne en usage normal. Les contrôles existants de requête et de réseau restent ; confidentialité absolue et G-WEB-MIXED non démontrés. Le résultat rapporte informations et citations ; une URL découverte ou citée ne prouve pas une lecture intégrale. `public_web_open_page` reste disponible pour approfondir ; les consignes et la continuation bornée existantes peuvent encore provoquer une ouverture supplémentaire. La continuation ne crée ni objectif structuré valide ni intention d'effet. Les droits D4/D6/D7/Git/Cursor restent inchangés.
+>
+> **Preuves / statut :** service direct et isolation d'admission au commit `d2623541`, réception WEB DEV avec réserves le 02/12 ; extension Luna-first à RECETTE qualifiée au [candidat commun](https://github.com/mcleland147/sfia-workspace/commit/96bf91fb3af7f9dc823cee18cbea37cd84d88a9a). Le [handoff](https://github.com/mcleland147/sfia-workspace/blob/f74e66b0417f3d01ee75263147d0487d0c723609/sfia-review-handoff/latest-chatgpt-review.md) rapporte la CI locale PASS et la disponibilité RECETTE, dont la réception utilisateur reste à attester. Couverture FinOps partielle. Les références datées du 26–27/11 ci-dessous sont historiques lorsqu'elles contredisent cet état ; aucune nouvelle politique ou qualification globale n'est décidée.
+
 > **Suivi factuel de qualification 27/11 :** [bilan convergence](../construction/as-built/convergence-openai-studio/bilan-integre-20261127.md), [manifeste](../exploitation/manifestes/ml5-recette-cutover-manifest-20261127.md) et [PV MaintiPlan](../validation-qualite/recettes/recette-utilisateur-ml5-maintiplan-20261127.md). 120/1M/2M configurés selon Cursor ; T08 909844 tokens cumulés, 40 requêtes, 6 segments Sol medium, estimation 1,05 USD, durée perçue ~15 min. Aucun constat causal avant inspection du candidat local : vérifier politique effective, modèle proposé/admis/appliqué, permissions RECETTE, overrides, latences par frontière, répétitions et compteurs. Admin/WEB OFF, historique cross-lane non réécrit ; aucune modification du contrat technique.
 
 | Champ | Valeur |
@@ -41,7 +47,7 @@ Capture fournie par Morris le 26/11 : clé projet DEV active, propriétaire de t
 | Génération, raisonnement, function tools, structured outputs | POST /v1/responses | Conserver Responses write |
 | Lecture/réconciliation d'une réponse lorsque applicable | GET /v1/responses/{response_id} | Conserver Responses read ; disponibilité dépend du stockage réel |
 | Inventaire des modèles | GET /v1/models, retrieve si utile | Conserver List models |
-| WEB hébergé | Outil déclaré dans Responses, worker isolé | Aucune permission dédiée supplémentaire identifiée ; compatibilité et politiques projet à vérifier |
+| WEB hébergé | `web_search` dans un appel Responses direct, hors de l'agent Nora | Aucune permission dédiée supplémentaire identifiée ; compatibilité et politiques projet à vérifier |
 | FinOps Studio | Usage de chaque réponse, événements SDK, frais connus et catalogue tarifaire | Aucun nouveau scope |
 | Administration, usage/costs organisation, facturation | Administration API / clé admin distincte | OUT ; ne pas demander, stocker ou déployer une admin key |
 
@@ -101,7 +107,7 @@ Trois responsabilités distinctes, configurations structurées côté serveur da
 
 Les trois peuvent évoluer indépendamment, mais la politique active référence leurs versions. Aucune auto-modification par Nora. Emplacements/noms physiques exacts à déterminer selon conventions du dépôt après inventaire ; pas de framework de configuration supplémentaire.
 
-Matrice initiale de compatibilité documentaire (contrat fonctionnel §3) : Luna et Terra `none, low, medium, high, xhigh, max` ; Sol `low, medium, high, xhigh, max`. Ne pas ajouter `minimal` ou `none` à Sol par simple union SDK. Les efforts non qualifiés restent refusés en exploitation. Conserver API Responses, et non Chat Completions par fallback. Le choix initial de Sol medium reste référence historique jusqu'à sélection démontrée ; Terra medium hypothèse de calibration, pas défaut imposé avant preuve.
+Matrice initiale de compatibilité documentaire (contrat fonctionnel §3) : Luna et Terra `none, low, medium, high, xhigh, max` ; Sol `low, medium, high, xhigh, max`. Ne pas ajouter `minimal` ou `none` à Sol par simple union SDK. Les efforts non qualifiés restent refusés en exploitation. Conserver API Responses, et non Chat Completions par fallback. Le choix initial Sol medium et l'hypothèse Terra medium sont historiques pour v0.2 : Luna medium est désormais le défaut validé en DEV et RECETTE qualifiée (voir état courant). Terra reste la référence comparative et le modèle WEB.
 
 ### 3.3 Paramètres et activation par lane
 
@@ -109,7 +115,7 @@ Matrice initiale de compatibilité documentaire (contrat fonctionnel §3) : Luna
 |---|---|
 | Modèle fixe Sol | Remplacer le verrou de modèle unique par résolution à partir du catalogue et de la politique admissible ; préserver Sol comme référence |
 | Efforts limités low/medium/high | Étendre types, parsing, validations et adaptateur pour couples réels, pas d'autorisation globale de toutes combinaisons |
-| Ressource initiale | Politique versionnée, sélection après calibration ; pas de valeur choisie implicitement par le fournisseur |
+| Ressource initiale | Politique v0.2 admise : Luna medium en DEV et RECETTE qualifiée ; autres politiques inchangées. Aucun choix implicite du fournisseur. |
 | Profil opérationnel | OPERATIONAL_PROVISIONAL et TEST_BOUNDARY : conserver distinctions et vérifier leur application ; pas de test boundary déguisé en exploitation |
 | `SFIA_COGNITIVE_MAX_TOKENS` | 2 000 000 rapporté, conserver |
 | `SFIA_COGNITIVE_REEVAL_TOKENS` | 1 000 000 rapporté, conserver |
@@ -166,18 +172,11 @@ Lock rapporté : `@openai/agents@0.21.0`, `@openai/agents-openai@0.21.0`, `opena
 
 ## 5. WEB B1 — contrat de sécurité à prouver
 
-### 5.1 Admission publique et egress
+### 5.1 Admission publique et egress — état courant du 02/12
 
-Maintenir `public_web_search`, `public_web_open_page`, registre et worker query-only, gate serveur. Ne jamais attacher le hosted WEB à Nora privée. La proposition libre de Nora ne doit pas se transformer en autorisation par simple sanitize. L'admission exacte doit être une vérité serveur indépendante du texte produit par Nora.
+Maintenir `public_web_search`, `public_web_open_page`, le registre de sources et le service query-only. La recherche ordinaire est libre : Nora formule la requête publique, la frontière contrôle les secrets, identifiants et marqueurs privés avant émission ; aucun catalogue de sujets ni acte d'autorisation préalable. La séparation de la requête publique du contexte privé et les contrôles d'ouverture réseau existants restent. Ce filtre n'est pas une garantie absolue de non-divulgation ; G-WEB-MIXED reste non prouvé. Les anciennes propositions d'admission exacte/catalogue/autorisation et quotas de campagne du 26/11 sont historiques et ne décrivent plus le parcours courant. Aucun élargissement des droits de mutation ou d'exécution.
 
-Mécanisme candidat minimal :
-1. Sources de données publiquement admissibles : références publiques explicitement enregistrées avec preuve d'origine et périmètre d'utilisation, entrées publiques approuvées, catalogue de requêtes publiques exactes ou transformations bornées d'éléments admis. Un texte libre issu du contexte mixte n'est pas une provenance.
-2. Nora propose une intention de recherche et une requête ; la frontière résout les références admises et vérifie **le payload complet**, y compris association de faits, URL, paramètres et métadonnées. Des fragments individuellement publics ne garantissent pas que leur combinaison ni leur sélection contextuelle soient divulguables. Les transformations déterministes ou templates approuvés ne doivent pas être une voie de contournement.
-3. Si une demande sort du périmètre admis, reformulation bornée ; sinon revue exceptionnelle du Pilote habilité sur destination, payload exact, finalité et scope, via mécanisme d'autorité existant si applicable. Pas de nouvelle autorité concurrente ; aucune approbation implicite ni dérogation aux interdictions de secrets/données privées non divulgables. Si provenance/sûreté non établies, refus.
-4. L'autorisation lie le payload canonique exact à l'opération, scope, destination et version de politique ; vérifier juste avant envoi, invalider si mutation, expiration ou changement de scope/autorité. Ne pas envoyer le payload refusé au worker, au fournisseur ou aux logs. Ne pas accepter une URL externe fournie par contenu non fiable sans admission open.
-5. Worker reçoit uniquement le payload admis et les paramètres techniques publics nécessaires ; aucun accès au checkpoint, projet, prompts privés, Git, effets métier ou secrets non requis. Les réponses sont données non fiables et réintégrées dans D3 sous provenance.
-
-Ce mécanisme est une proposition détaillée à vérifier au contrat existant. Une recherche entièrement libre depuis contexte privé avec garantie absolue de non-divulgation ne peut être prouvée par classification seule. Même la sélection d'une requête peut révéler une information ; documenter menace, hypothèses et périmètre d'autorisation. Si le compromis autonomie/sûreté ne peut satisfaire le contrat, STOP sur la frontière plutôt qu'activation. L'admission humaine reste exceptionnelle sur périmètre public qualifié ; aucune validation de chaque recherche publique nominale.
+Le service exécute un appel Responses direct avec `web_search`, contexte low, Terra medium par défaut ; aucune boucle agentique locale supplémentaire. Les invocations du service et de Nora ont des admissions propres ; le service ne reçoit pas le contexte privé ni la chaîne `previous_response_id` de Nora. Les observations sont rattachées au travail d'origine. Une invocation ne vaut pas nécessairement une seule recherche facturée ; les frais non observés restent inconnus. Le retour WEB est une donnée non fiable sous provenance, jamais une instruction d'autorité.
 
 ### 5.2 Protection réseau et fournisseur
 
