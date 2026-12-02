@@ -577,6 +577,7 @@
   border-color: transparent;
   background: transparent;
   min-height: 0;
+  max-height: min(72vh, 640px);
 }
 
 .fig-travail-composer[data-dictation-active="1"] .fig-travail-composer-row {
@@ -646,7 +647,7 @@
   flex-direction: column;
   gap: 6px;
   min-height: 0;
-  max-height: min(28vh, 200px);
+  max-height: min(46vh, 360px);
   overflow: auto;
 }
 
@@ -703,8 +704,8 @@
 .fig-dictation-editor {
   width: 100%;
   min-height: 44px;
-  max-height: min(28vh, 200px);
-  resize: vertical;
+  resize: none;
+  overflow-y: hidden;
   border: 0;
   background: transparent;
   color: #f4f6fc;

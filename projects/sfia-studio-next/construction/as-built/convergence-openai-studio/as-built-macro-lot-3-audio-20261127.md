@@ -27,6 +27,18 @@ Le build de production Next remplace la dépendance optionnelle `bufferutil` par
 
 `SFIA_DICTATION_PROOF_ENVELOPE=bounded` resserre une session à 60 secondes et 1 440 000 octets PCM. Ces deux plafonds s'appliquent après un éventuel override appelant. Le processus n'ouvre le fournisseur qu'une fois : une seconde ouverture est refusée, y compris après la fin de la première. À 60 secondes, un délai ferme ferme la socket et expire la session. L'ouverture n'a pas de retry. Sans cette variable, les limites produit restent celles par défaut.
 
+## Complément 2026-12-02 — finitions de dictée
+
+Morris a reçu sur `ddd4cbc8` les six parcours : dictée normale, correction pendant l'écoute, poursuite après correction, finalisation, dictées successives, annulation avec brouillon préexistant. Trois réserves restaient ouvertes.
+
+Le champ de transcription suit désormais la hauteur du texte, avec le même plafond que le compositeur nominal (`min(36 % de la fenêtre, 280 px)`). Au-delà, le défilement est interne. La suppression réduit le champ. Le curseur et la sélection sont restaurés. Sas et Travail partagent ce calcul.
+
+`session.update` reste `gpt-live-transcribe`, PCM 24 kHz, `languages: ["fr"]`, `turn_detection: null`. Le champ `language` n'est pas envoyé. Le prompt décrit une dictée professionnelle en français, sans contexte privé de projet. `keywords` porte le vocabulaire produit (SFIA, Studio Next, Nora, Cursor, PostgreSQL, API, Git, macro-lot, FinOps, Realtime, Pilote). `delay` est `medium`. Ces quatre champs sont ceux du guide Realtime transcription du 2 décembre 2026. Aucune comparaison avant/après n'a été exécutée : le gain de fidélité n'est pas mesuré. `high` n'est pas retenu. La cadence de commit reste 96 000 octets. Les acquittements et la réconciliation ne changent pas. Aucune émission fournisseur dans ce complément, donc pas d'acquittement `session.updated` nouveau.
+
+Le micro reste mono, avec `echoCancellation` et `noiseSuppression`. La conversion vers PCM16 24 kHz sélectionne l'échantillon le plus proche. Aucun défaut de continuité, de trou ou d'écrêtage n'a été isolé sur les six parcours reçus. Le pipeline audio n'est pas modifié.
+
+L'onde n'utilise plus le spectre de fréquences. Elle empile l'amplitude RMS du domaine temporel de l'analyseur déjà ouvert : la mesure nouvelle est à droite, les anciennes sortent à gauche. Le silence reste au plancher visuel. Le PCM envoyé au fournisseur ne sert pas à ce dessin. `prefers-reduced-motion` affiche le niveau sans défilement.
+
 ## Complément 2026-12-02 — édition pendant l'écoute
 
 Le texte du shell est éditable. Le brouillon initial reste affiché à part et n'est pas réécrit pendant l'écoute. La réconciliation est déterministe : le texte du Pilote prime sur une révision du même passage, et les fragments nouveaux continuent de s'ajouter. Aucun appel de modèle ne fusionne les textes. La finalisation écrit le texte réconcilié, pas le `draft` assemblé par le serveur. L'annulation restaure le brouillon initial. L'enveloppe d'essai reste dans le code et n'est pas la configuration normale du DEV.

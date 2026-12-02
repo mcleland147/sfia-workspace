@@ -8,6 +8,10 @@ import {
   type KeyboardEvent,
 } from "react";
 import { ComposerDictationControl } from "@/components/figma/ComposerDictationControl";
+import {
+  COMPOSER_FIELD_MIN_PX,
+  applyComposerFieldBox,
+} from "@/domains/conversation/composer-dictation-types";
 
 export type NoraSharedComposerProps = {
   draft: string;
@@ -58,13 +62,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
     window.matchMedia("(max-width: 700px)").matches;
 
   useEffect(() => {
-    const el = textareaRef.current;
-    if (!el) return;
-    el.style.height = "auto";
-    const max = Math.min(window.innerHeight * 0.36, 280);
-    const next = Math.min(Math.max(el.scrollHeight, 24), max);
-    el.style.height = `${next}px`;
-    el.style.overflowY = el.scrollHeight > max ? "auto" : "hidden";
+    applyComposerFieldBox(textareaRef.current, COMPOSER_FIELD_MIN_PX, true);
   }, [props.draft]);
 
   const placeholder =

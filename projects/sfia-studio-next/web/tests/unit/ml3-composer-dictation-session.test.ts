@@ -1108,7 +1108,14 @@ describe("GA transcription transport", () => {
         audio: {
           input: {
             format: { type: string; rate: number };
-            transcription: { model: string; languages: string[]; language?: string };
+            transcription: {
+              model: string;
+              languages: string[];
+              language?: string;
+              prompt: string;
+              keywords: string[];
+              delay: string;
+            };
             turn_detection: null;
           };
         };
@@ -1120,6 +1127,16 @@ describe("GA transcription transport", () => {
     expect(update.session.audio.input.transcription.model).toBe("gpt-live-transcribe");
     expect(update.session.audio.input.transcription.languages).toEqual(["fr"]);
     expect(update.session.audio.input.transcription.language).toBeUndefined();
+    expect(update.session.audio.input.transcription.delay).toBe("medium");
+    expect(update.session.audio.input.transcription.prompt).toMatch(/français/);
+    expect(update.session.audio.input.transcription.prompt).not.toMatch(/reformul/i);
+    expect(update.session.audio.input.transcription.keywords).toEqual(
+      expect.arrayContaining(["SFIA", "Nora", "PostgreSQL"]),
+    );
+    for (const word of update.session.audio.input.transcription.keywords) {
+      expect(word).not.toMatch(/[<>\r\n]/);
+    }
+    expect(JSON.stringify(update)).not.toMatch(/"language"\s*:/);
     expect(update.session.audio.input.turn_detection).toBeNull();
     const src = readFileSync(
       join(process.cwd(), "src/domains/conversation/composer-dictation-session.ts"),

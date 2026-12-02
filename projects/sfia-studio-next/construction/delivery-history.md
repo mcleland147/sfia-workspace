@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-DICTATION-FINISH
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. Enveloppe d'essai non armée. RECETTE non modifiée.
+- **branch**: `fix/next-composer-dictation`
+- **HEAD_base**: `ddd4cbc89ca8baa062785e836b89ab2aeb0ce645`
+- **schema_revision**: inchangé, `031`.
+- **scope**: agrandissement du champ de dictée, paramètres officiels de transcription, onde temporelle. Les six parcours reçus sur `ddd4cbc8` restent le comportement de référence.
+- **preuves**: tests de hauteur, d'historique d'amplitude, de `session.update` et de non-régression de correction. Aucune émission fournisseur. Fidélité non mesurée.
+- **reserves**: fidélité de transcription soumise à réception. MP06 OPEN. MP07 OPEN. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-DICTATION-EDIT
 
 - **date_local**: 2026-12-02 (Europe/Paris)

@@ -146,6 +146,11 @@ describe("ComposerDictationControl contracts", () => {
     expect(cancel?.[0]).toMatch(/props\.onDraft\(baselineRef\.current\)/);
     expect(cancel?.[0]).not.toMatch(/finalizeEditedDictation/);
     expect(control).toMatch(/onaudioprocess = \(e\) => \{/);
+    expect(control).toMatch(/downsampleTo24k\(input, audioCtx\.sampleRate\)/);
+    expect(control).toMatch(/getByteTimeDomainData\(timeData\)/);
+    expect(control).not.toMatch(/getByteFrequencyData/);
+    expect(control).toMatch(/pushWaveSample\(history, level\)/);
+    expect(control).toMatch(/applyComposerFieldBox\(/);
     expect(control).not.toMatch(/document\.activeElement/);
     expect(control).toMatch(/onCompositionStart/);
     expect(control).toMatch(/composingRef/);

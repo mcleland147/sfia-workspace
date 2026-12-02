@@ -10,6 +10,16 @@ import {
   finalizeEditedDictation,
   reconcileProviderUpdate,
 } from "@/domains/conversation/composer-dictation-reconcile";
+import {
+  DICTATION_FIELD_MIN_PX,
+  WAVE_BARS,
+  WAVE_FLOOR,
+  applyComposerFieldBox,
+  holdWaveLevel,
+  pushWaveSample,
+  timeDomainRms,
+  waveLevelFromRms,
+} from "@/domains/conversation/composer-dictation-types";
 
 export type ComposerDictationControlProps = {
   projectId?: string;
@@ -42,7 +52,6 @@ function dictationConversationKey(props: ComposerDictationControlProps): string 
 
 type UiPhase = "idle" | "requesting" | "listening" | "finalizing" | "error";
 
-const WAVE_BARS = 36;
 const AUDIO_QUEUE_MAX = 8;
 const FIGMA_DICTATION = "/figma-dictation";
 
@@ -206,7 +215,7 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
   const [sessionKey, setSessionKey] = useState(0);
   const [unrecoveredNote, setUnrecoveredNote] = useState<string[]>([]);
   const [barHeights, setBarHeights] = useState<number[]>(() =>
-    Array.from({ length: WAVE_BARS }, () => 0.12),
+    holdWaveLevel(WAVE_BARS, WAVE_FLOOR),
   );
   const [elapsedMs, setElapsedMs] = useState(0);
   const [baselineSnapshot, setBaselineSnapshot] = useState("");
@@ -287,6 +296,7 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
       el.scrollTop = scroll;
       if (parent) parent.scrollTop = parentScroll;
     }
+    applyComposerFieldBox(el, DICTATION_FIELD_MIN_PX, true);
   }, []);
 
   const applyProviderText = useCallback(
@@ -338,7 +348,7 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
     audioCtxRef.current = null;
     esRef.current?.close();
     esRef.current = null;
-    setBarHeights(Array.from({ length: WAVE_BARS }, () => 0.12));
+    setBarHeights(holdWaveLevel(WAVE_BARS, WAVE_FLOOR));
   }, []);
 
   // C.5 — unmount isolates session: bump generation, cancel remote, free mic/AudioContext/SSE.
@@ -631,20 +641,22 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
       }
       // C.4 — analyser wave only after listening is established (not during connexion).
       setPhase("listening");
-      const freqData = new Uint8Array(analyser.frequencyBinCount);
-      const tick = () => {
+      const timeData = new Uint8Array(analyser.fftSize);
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let history = holdWaveLevel(WAVE_BARS, WAVE_FLOOR);
+      let lastSample = 0;
+      const tick = (now: number) => {
         if (aborted() || captureStoppedRef.current) return;
-        if (sessionStartRef.current != null) {
-          setElapsedMs(Date.now() - sessionStartRef.current);
+        if (now - lastSample >= 50) {
+          lastSample = now;
+          if (sessionStartRef.current != null) {
+            setElapsedMs(Date.now() - sessionStartRef.current);
+          }
+          analyser.getByteTimeDomainData(timeData);
+          const level = waveLevelFromRms(timeDomainRms(timeData));
+          history = reduceMotion ? holdWaveLevel(WAVE_BARS, level) : pushWaveSample(history, level);
+          setBarHeights(history);
         }
-        analyser.getByteFrequencyData(freqData);
-        const nextBars: number[] = [];
-        const step = Math.max(1, Math.floor(freqData.length / WAVE_BARS));
-        for (let i = 0; i < WAVE_BARS; i++) {
-          const v = freqData[i * step] ?? 0;
-          nextBars.push(Math.max(0.12, (v / 255) * 1.15));
-        }
-        setBarHeights(nextBars);
         rafRef.current = requestAnimationFrame(tick);
       };
       rafRef.current = requestAnimationFrame(tick);
@@ -830,9 +842,15 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
                 const pending = pendingProviderRef.current;
                 pendingProviderRef.current = null;
                 if (pending != null) applyProviderText(pending);
+                else applyComposerFieldBox(event.currentTarget, DICTATION_FIELD_MIN_PX, true);
               }}
               onChange={(event) => {
                 editedTextRef.current = event.target.value;
+                applyComposerFieldBox(
+                  event.currentTarget,
+                  DICTATION_FIELD_MIN_PX,
+                  !composingRef.current,
+                );
               }}
             />
             {unrecoveredNote.length > 0 ? (
