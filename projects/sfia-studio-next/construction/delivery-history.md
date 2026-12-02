@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-PUBLIC-WEB-INITIAL-CONTINUITY
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. Recherche publique active, sans enveloppe de campagne. RECETTE non modifiée.
+- **branch**: `fix/next-public-web-search`
+- **HEAD_base**: `af66e19d07aaf903c2a3ed1d72b5020da3bdbd28`
+- **schema_revision**: inchangé, `031`.
+- **scope**: la qualification initiale d'un tour Travail pouvait sortir avant le conducteur. Une découverte publique avec un objectif intelligible n'emprunte plus ce retour. Elle poursuit dans une enveloppe nouvelle, sans rattacher la qualification indisponible à un travail existant. Les erreurs sans acquis, les échecs fournisseur et les clarifications gardent le retour anticipé.
+- **preuves**: reproduction déterministe du retour sur `af66e19d` (une génération, aucun segment). Après correctif, le même chemin lit la page attestée par la frontière substituée et restitue. Les contrôles négatifs passent. La réception LIVE reste à Morris.
+- **reserves**: le segment de lecture dépend encore de l'appel d'ouverture. S'il ne lit pas, il n'y a pas de boucle. Un filtre lexical ne garantit pas la confidentialité absolue. MP06 OPEN. MP07 OPEN. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-PUBLIC-WEB-OPEN
 
 - **date_local**: 2026-12-02 (Europe/Paris)

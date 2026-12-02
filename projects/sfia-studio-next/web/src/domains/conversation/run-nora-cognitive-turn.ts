@@ -1108,7 +1108,13 @@ export async function runNoraCognitiveTurn(
       },
     });
     segmentBox.reply = probeReply;
-    if (isTechnicalQualificationFailure(probeReply)) {
+    // A discovered public page with an intelligible goal is not a provider
+    // failure. Keep the probe, but do not let its UNAVAILABLE qualification
+    // attach to or create a business work by itself.
+    const recoverUnreadWeb =
+      probeReply.status === "UNKNOWN" &&
+      continueToOpenDiscoveredWeb({ priorSources: [], reply: probeReply });
+    if (isTechnicalQualificationFailure(probeReply) && !recoverUnreadWeb) {
       return {
         ...probeReply,
         conductor: {
@@ -1123,14 +1129,22 @@ export async function runNoraCognitiveTurn(
         },
       };
     }
-    attachment = await resolveCognitiveWorkAttachment({
-      pilotId: input.pilotId,
-      preparationId: input.preparationId,
-      workId: input.workId,
-      forceNewWork: input.forceNewWork,
-      userText: input.userText,
-      qualification: probeReply.qualification,
-    });
+    if (recoverUnreadWeb) {
+      attachment = {
+        forceNew: true,
+        reason: "PUBLIC_WEB_DISCOVERY_CONTINUITY",
+        parentWorkId: null,
+      };
+    } else {
+      attachment = await resolveCognitiveWorkAttachment({
+        pilotId: input.pilotId,
+        preparationId: input.preparationId,
+        workId: input.workId,
+        forceNewWork: input.forceNewWork,
+        userText: input.userText,
+        qualification: probeReply.qualification,
+      });
+    }
   } else {
     attachment = await resolveCognitiveWorkAttachment({
       pilotId: input.pilotId,

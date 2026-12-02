@@ -29,7 +29,7 @@ La correction qui conserve les extraits et réserve la restitution a ensuite ét
 
 Morris retire ensuite le catalogue, les autorisations systématiques et les quotas de campagne du fonctionnement ordinaire. Nora recherche librement un sujet public. Le serveur filtre la requête ; la confidentialité absolue n'est pas démontrée. Les campagnes ci-dessus restent des preuves historiques, pas la règle produit.
 
-L'essai utilisateur de 18:18–18:19 sur le projet « Qualification Cursor — Chantiers360 » (`proj_31db2993-dbff-47fb-9f8e-0dc02ac64035`, conversation `conv_8867060b-4a37-4032-8918-b746c04855cf`, tour `tcmd_0fdb7cac-a3bd-4a70-9bbc-5fc19ca80e31`) a découvert les pages postgresql.org sans aucune ouverture attestée. La qualification structurée était UNAVAILABLE avec disposition SUSPEND. Le conducteur a traité ce résultat comme un échec technique et n'a pas continué. L'activité de découverte est restée en cours. Le correctif, à partir de `05768804`, poursuit une fois ce cas, rend à nouveau ouvrable une URL dont la note de découverte contient un extrait, et classe la découverte comme limitée plutôt qu'en cours. La réception LIVE de ce correctif n'est pas faite.
+L'essai utilisateur de 18:18–18:19 sur le projet « Qualification Cursor — Chantiers360 » (`proj_31db2993-dbff-47fb-9f8e-0dc02ac64035`, conversation `conv_8867060b-4a37-4032-8918-b746c04855cf`, tour `tcmd_0fdb7cac-a3bd-4a70-9bbc-5fc19ca80e31`) a découvert les pages postgresql.org sans aucune ouverture attestée. La qualification structurée était UNAVAILABLE avec disposition SUSPEND. Le conducteur a traité ce résultat comme un échec technique et n'a pas continué. L'activité de découverte est restée en cours. Le correctif `af66e19d` poursuit une fois ce cas dans un segment du conducteur, rend à nouveau ouvrable une URL dont la note de découverte contient un extrait, et classe la découverte comme limitée plutôt qu'en cours. La revue a ensuite montré que la qualification initiale du tour Travail retourne avant ce conducteur. Ce retour est conservé pour une vraie erreur, et une découverte publique avec un objectif intelligible entre dans le conducteur sans rattacher la qualification indisponible à un travail existant. La réception LIVE n'est pas faite.
 
 ## Checkpoint de reprise — 02/12/2026, après l'essai utilisateur de 18:18–18:19 (Europe/Paris)
 
@@ -69,7 +69,7 @@ Nora recherche librement sur Internet lorsqu'une information externe est utile, 
 
 ### Dernier échec — preuve utilisateur à reprendre
 
-Projet DEV « Qualification Cursor — Chantiers360 », Travail, `proj_b95fa995-bd4f-48c1-b9e7-bbc3e8385aa8`. Demande : « Recherche les versions actuellement maintenues de PostgreSQL et présente-moi leurs dates de fin de support, avec tes sources. » Les deux captures Morris (18:18:48 et 18:19:01) montrent le même tour :
+Projet DEV « Qualification Cursor — Chantiers360 », Travail, `proj_31db2993-dbff-47fb-9f8e-0dc02ac64035`. Demande : « Recherche les versions actuellement maintenues de PostgreSQL et présente-moi leurs dates de fin de support, avec tes sources. » Les deux captures Morris (18:18:48 et 18:19:01) montrent le même tour :
 
 - « Réponse structurée indisponible — acquis observés uniquement. »
 - « Sources découvertes non ouvertes » ; activité : cinq sources identifiées, domaines www.postgresql.org/postgresql.org ; couverture DISCOVERED, aucune lecture attestée.
