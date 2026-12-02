@@ -33,6 +33,8 @@ L'essai utilisateur de 18:18–18:19 sur le projet « Qualification Cursor — C
 
 Le 02/12/2026 vers 19:15 et 19:26 (Europe/Paris), Morris a reçu deux réponses sourcées jugées bonnes : PostgreSQL (`tcmd_0358e0ff-7078-4955-a94d-5701a26a4b21`, environ 79 s) et USB-C (`tcmd_4b8d149e-5439-45a8-8682-5e2a53394197`, environ 7 min 51 s). Le coût estimé du second tour, couverture PARTIAL, est d'environ 0,53 USD, surtout 32 recherches isolées Terra medium. Aucune proposition de modèle n'est stockée sur ces checkpoints. L'efficience LIVE de la simplification et le démarrage Luna en DEV ne sont pas encore reçus.
 
+Le même soir, vers 20:02 Europe/Paris, sur « Prototype situations fictives » (`proj_46b9a462-8b62-4f13-820b-2118791f07a0`, tour `tcmd_7683f0e3-554e-4632-8583-be9cb2cf522c`, génération `gen_3a13c8fa-751a-4560-910b-9ac1d7c41f34`), la même question USB-C a découvert les pages officielles puis s'est arrêtée en UNKNOWN. Une recherche isolée a réussi. La catégorie enregistrée est PROVIDER_ERROR. La qualification indisponible n'a pas d'objectif, donc la lecture unique ne partait pas. Morris a validé Luna medium comme ressource initiale. L'allocation adaptative n'est plus dans le périmètre du correctif WEB. La réception de la recherche corrigée n'est pas faite.
+
 ## Checkpoint de reprise — 02/12/2026, après l'essai utilisateur de 18:18–18:19 (Europe/Paris)
 
 **Verdict courant : DICTATION ACCEPTED WITH RESERVES / WEB SIMPLIFIED IMPLEMENTED — USER ACCEPTANCE FAILED / QUALIFICATION INTÉGRÉE NOT STARTED.** Le GO Morris de fin de chat autorise la présente capitalisation documentaire D1 sur la branche WEB, sans changement de code, de runtime, de gouvernance ni de stratégie de qualification. Le WEB reste le seul prérequis fonctionnel immédiat à résoudre.

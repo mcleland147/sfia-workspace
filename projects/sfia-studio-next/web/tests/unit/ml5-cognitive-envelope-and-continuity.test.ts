@@ -216,5 +216,12 @@ describe("unread public web discovery", () => {
         reply: { ...discovered, qualification: { status: "UNAVAILABLE", goal: "" } },
       }),
     ).toBe(false);
+    expect(
+      continueToOpenDiscoveredWeb({
+        priorSources: [],
+        requestText: "Depuis quand le port USB-C est-il obligatoire ?",
+        reply: { ...discovered, qualification: { status: "UNAVAILABLE", goal: "" } },
+      }),
+    ).toBe(true);
   });
 });

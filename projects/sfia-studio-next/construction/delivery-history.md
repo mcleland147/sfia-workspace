@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-WEB-EMPTY-GOAL-READ
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`. RECETTE non modifiée.
+- **branch**: `fix/next-public-web-search`
+- **HEAD_base**: `f141547a49a1ba62d818751edf07d8da611fb82a`
+- **schema_revision**: inchangé, `031`.
+- **scope**: le tour USB-C de 20:02 sur Prototype situations fictives a découvert les sources puis s'est arrêté, catégorie PROVIDER_ERROR, sans lecture. La qualification indisponible a un objectif vide, et cette absence bloquait la lecture unique. La demande du Pilote suffit désormais à lire une fois les URL attestées. La qualification n'est pas rendue valide. Luna medium reste la ressource initiale. Le worker reste à une recherche puis sa réponse.
+- **preuves**: reproduction déterministe du retour à une génération. Après correctif, le même chemin ouvre la page attestée et restitue. Aucune nouvelle émission LIVE.
+- **reserves**: la cause exacte du message fournisseur n'est pas stockée. La réception utilisateur reste à Morris. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-LUNA-FIRST-EFFICIENCY
 
 - **date_local**: 2026-12-02 (Europe/Paris)

@@ -317,6 +317,58 @@ describe("initial public-web qualification continuity", () => {
     expect(openOrResumeCognitiveWork).not.toHaveBeenCalled();
   });
 
+  it("reads attested pages after a provider error left the qualification goal empty", async () => {
+    const calls: NoraGenerateInput[] = [];
+    const crashed = discoveredReply();
+    crashed.qualification = {
+      ...crashed.qualification,
+      goal: "",
+      clarifications: ["PROVIDER_ERROR"],
+      intents: [],
+    };
+    const result = await run(async (input) => {
+      calls.push(input);
+      if (calls.length === 1) return crashed;
+      expect(input.attestedPublicWebUrls).toContain(DISCOVERED_URL);
+      const { buildPublicWebFrontierTools } = await import(
+        "@/domains/conversation/public-web-search-frontier"
+      );
+      const tools = await buildPublicWebFrontierTools({
+        budget: { remainingCalls: 2, remainingChars: 4000 },
+        attestedDiscoveredUrls: input.attestedPublicWebUrls,
+      });
+      const open = tools.find((tool) => tool.name === "public_web_open_page");
+      const opened = await (
+        open as unknown as {
+          invoke: (
+            context: unknown,
+            raw: string,
+          ) => Promise<{ status: string; excerpt?: string }>;
+        }
+      ).invoke(undefined, JSON.stringify({ url: DISCOVERED_URL }));
+      expect(opened.status).toBe("AVAILABLE");
+      return {
+        ...discoveredReply(),
+        status: "COMPLETE",
+        content: `La directive s'applique depuis le 28 décembre 2024. ${opened.excerpt}`,
+        qualification: {
+          ...discoveredReply().qualification,
+          status: "QUALIFIED",
+          goal: "Obligation USB-C",
+          workDisposition: "COMPLETE",
+          investigationSufficiency: "SUFFICIENT",
+          intents: [],
+        },
+      } as unknown as NoraGenerateResult;
+    });
+    expect(calls).toHaveLength(2);
+    expect(result.conductor?.segmentsRun).toBe(2);
+    expect(result.status).toBe("COMPLETE");
+    expect(result.content).toMatch(/FAKE excerpt, not a LIVE fetch/);
+    expect(result.qualification?.status).toBe("QUALIFIED");
+    expect(effectIntents(crashed.qualification!)).toHaveLength(0);
+  });
+
   it("still stops a provider failure", async () => {
     const calls: NoraGenerateInput[] = [];
     const failed = discoveredReply();

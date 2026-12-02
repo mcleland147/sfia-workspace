@@ -502,12 +502,14 @@ export function isTechnicalQualificationFailure(reply: {
 }
 
 /**
- * One more segment when a structured turn discovered public pages and read none.
- * A provider crash without a goal, a clarification, or an explicit wait stays terminal.
+ * One more segment when a turn discovered public pages and read none.
+ * The pilot request is enough. A failed qualification does not have to invent a goal.
+ * A crash with neither a request nor a goal, a clarification, or an explicit wait stays terminal.
  * A prior discovery already had its chance: do not loop.
  */
 export function continueToOpenDiscoveredWeb(input: {
   priorSources: Array<{ kind: string; coverage: string }>;
+  requestText?: string | null;
   reply: {
     status: string;
     qualification?: {
@@ -519,12 +521,13 @@ export function continueToOpenDiscoveredWeb(input: {
   };
 }): boolean {
   const qualification = input.reply.qualification;
-  if (!qualification?.goal?.trim()) return false;
+  const objective = qualification?.goal?.trim() || input.requestText?.trim() || "";
+  if (!objective) return false;
   if (input.reply.status === "FAILED") return false;
   if (
-    qualification.status === "NEEDS_CLARIFICATION" ||
-    qualification.workDisposition === "AWAIT_PILOT" ||
-    qualification.workDisposition === "COMPLETE"
+    qualification?.status === "NEEDS_CLARIFICATION" ||
+    qualification?.workDisposition === "AWAIT_PILOT" ||
+    qualification?.workDisposition === "COMPLETE"
   ) {
     return false;
   }
@@ -1113,7 +1116,11 @@ export async function runNoraCognitiveTurn(
     // attach to or create a business work by itself.
     const recoverUnreadWeb =
       probeReply.status === "UNKNOWN" &&
-      continueToOpenDiscoveredWeb({ priorSources: [], reply: probeReply });
+      continueToOpenDiscoveredWeb({
+        priorSources: [],
+        requestText: input.userText,
+        reply: probeReply,
+      });
     if (isTechnicalQualificationFailure(probeReply) && !recoverUnreadWeb) {
       return {
         ...probeReply,
@@ -1725,6 +1732,7 @@ export async function runNoraCognitiveTurn(
       investigation.cognitiveRevision = work.revision;
       const openDiscoveredWeb = continueToOpenDiscoveredWeb({
         priorSources: work.state.sources,
+        requestText: input.userText,
         reply,
       });
       const technicalFailure =
