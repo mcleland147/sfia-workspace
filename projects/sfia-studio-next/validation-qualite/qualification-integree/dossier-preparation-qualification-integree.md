@@ -29,6 +29,8 @@ La correction qui conserve les extraits et réserve la restitution a ensuite ét
 
 Morris retire ensuite le catalogue, les autorisations systématiques et les quotas de campagne du fonctionnement ordinaire. Nora recherche librement un sujet public. Le serveur filtre la requête ; la confidentialité absolue n'est pas démontrée. Les campagnes ci-dessus restent des preuves historiques, pas la règle produit.
 
+L'essai utilisateur de 18:18–18:19 sur le projet « Qualification Cursor — Chantiers360 » (`proj_31db2993-dbff-47fb-9f8e-0dc02ac64035`, conversation `conv_8867060b-4a37-4032-8918-b746c04855cf`, tour `tcmd_0fdb7cac-a3bd-4a70-9bbc-5fc19ca80e31`) a découvert les pages postgresql.org sans aucune ouverture attestée. La qualification structurée était UNAVAILABLE avec disposition SUSPEND. Le conducteur a traité ce résultat comme un échec technique et n'a pas continué. L'activité de découverte est restée en cours. Le correctif, à partir de `05768804`, poursuit une fois ce cas, rend à nouveau ouvrable une URL dont la note de découverte contient un extrait, et classe la découverte comme limitée plutôt qu'en cours. La réception LIVE de ce correctif n'est pas faite.
+
 ## Checkpoint de reprise — 02/12/2026, après l'essai utilisateur de 18:18–18:19 (Europe/Paris)
 
 **Verdict courant : DICTATION ACCEPTED WITH RESERVES / WEB SIMPLIFIED IMPLEMENTED — USER ACCEPTANCE FAILED / QUALIFICATION INTÉGRÉE NOT STARTED.** Le GO Morris de fin de chat autorise la présente capitalisation documentaire D1 sur la branche WEB, sans changement de code, de runtime, de gouvernance ni de stratégie de qualification. Le WEB reste le seul prérequis fonctionnel immédiat à résoudre.

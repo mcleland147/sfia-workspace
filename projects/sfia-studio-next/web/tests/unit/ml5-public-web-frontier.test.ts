@@ -338,4 +338,73 @@ describe("ordinary public search", () => {
     );
   });
 
+  it("opens a discovered URL whose note keeps an excerpt", async () => {
+    process.env.SFIA_WEB_SEARCH_ENABLED = "1";
+    process.env.SFIA_WEB_SEARCH_LIVE = "0";
+    const { buildPublicWebFrontierTools, normalizeDiscoveredWebUrl } = await import(
+      "@/domains/conversation/public-web-search-frontier"
+    );
+    const { createToolSourceJournal } = await import(
+      "@/domains/conversation/tool-source-journal"
+    );
+    expect(
+      normalizeDiscoveredWebUrl("https://www.postgresql.org/support/versioning//"),
+    ).toBe(normalizeDiscoveredWebUrl("https://www.postgresql.org/support/versioning/"));
+    const journal = createToolSourceJournal();
+    journal.entries.push({
+      kind: "WEB",
+      ref: "https://www.postgresql.org/support/versioning//",
+      title: "www.postgresql.org",
+      coverage: "DISCOVERED",
+      notes: "public_web_search excerpt:URL discovered from isolated web search output",
+    });
+    const tools = await buildPublicWebFrontierTools({
+      budget: { remainingCalls: 2, remainingChars: 4000 },
+      sourceJournal: journal,
+    });
+    const open = tools.find((tool) => tool.name === "public_web_open_page");
+    const opened = await (
+      open as unknown as {
+        invoke: (
+          context: unknown,
+          input: string,
+        ) => Promise<{ status: string; limits?: string[] }>;
+      }
+    ).invoke(
+      undefined,
+      JSON.stringify({ url: "https://www.postgresql.org/support/versioning/" }),
+    );
+    expect(opened.status).not.toBe("DENIED");
+    expect(opened.limits ?? []).not.toContain("URL_NOT_IN_AUTHORIZED_DISCOVERY");
+    const fresh = await buildPublicWebFrontierTools({
+      budget: { remainingCalls: 2, remainingChars: 4000 },
+      attestedDiscoveredUrls: ["https://example.invalid/scripted-doc"],
+    });
+    const attested = fresh.find((tool) => tool.name === "public_web_open_page");
+    const fromPriorSegment = await (
+      attested as unknown as {
+        invoke: (
+          context: unknown,
+          input: string,
+        ) => Promise<{ status: string; limits?: string[] }>;
+      }
+    ).invoke(
+      undefined,
+      JSON.stringify({ url: "https://example.invalid/scripted-doc" }),
+    );
+    expect(fromPriorSegment.status).toBe("AVAILABLE");
+    const refused = await (
+      attested as unknown as {
+        invoke: (
+          context: unknown,
+          input: string,
+        ) => Promise<{ status: string; limits?: string[] }>;
+      }
+    ).invoke(
+      undefined,
+      JSON.stringify({ url: "https://example.invalid/not-attested" }),
+    );
+    expect(refused.limits).toContain("URL_NOT_IN_AUTHORIZED_DISCOVERY");
+  });
+
 });

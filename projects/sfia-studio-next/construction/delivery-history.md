@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-PUBLIC-WEB-OPEN
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. Recherche publique active, sans enveloppe de campagne. RECETTE non modifiée.
+- **branch**: `fix/next-public-web-search`
+- **HEAD_base**: `05768804c15ec951b3a4b47057a92c8585727b34`
+- **schema_revision**: inchangé, `031`.
+- **scope**: l'essai de 18:18 a découvert les pages PostgreSQL sans les ouvrir, puis la qualification UNAVAILABLE a terminé le tour en UNKNOWN. Le correctif laisse une découverte non lue poursuivre une fois, conserve l'admissibilité d'une URL déjà attestée lorsque la note contient un extrait, et n'affiche plus cette découverte comme une consultation en cours. Aucun catalogue ni autorisation n'est réintroduit.
+- **preuves**: tests déterministes de frontière, de continuation et d'activité PASS. La réception LIVE reste à Morris. Aucune nouvelle recherche facturable lancée pour reproduire l'échec.
+- **reserves**: un filtre lexical ne garantit pas la confidentialité absolue. Si le segment suivant ne lit toujours pas la page, le tour s'arrête sans boucler. MP06 OPEN. MP07 OPEN. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-PUBLIC-WEB-SIMPLE
 
 - **date_local**: 2026-12-02 (Europe/Paris)

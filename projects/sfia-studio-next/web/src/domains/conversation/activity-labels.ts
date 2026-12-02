@@ -297,9 +297,8 @@ function authoritativeState(
   if (ev.status === "LIMITED" || ev.nature === "UNCERTAIN" || coverage === "PARTIAL" || coverage === "STALE") {
     return "limited";
   }
+  if (coverage === "DISCOVERED") return "limited";
   if (ev.nature === "COMPLETED" || (ev.status === "COMPLETED" && ev.nature !== "ANNOUNCED")) {
-    // DISCOVERED alone is not a completed consultation.
-    if (coverage === "DISCOVERED") return "current";
     return "done";
   }
   if (ev.nature === "OBSERVED" || ev.nature === "ANNOUNCED") return "current";

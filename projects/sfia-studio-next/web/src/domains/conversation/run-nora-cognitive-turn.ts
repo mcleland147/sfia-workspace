@@ -501,6 +501,53 @@ export function isTechnicalQualificationFailure(reply: {
   );
 }
 
+/**
+ * One more segment when a structured turn discovered public pages and read none.
+ * A provider crash without a goal, a clarification, or an explicit wait stays terminal.
+ * A prior discovery already had its chance: do not loop.
+ */
+export function continueToOpenDiscoveredWeb(input: {
+  priorSources: Array<{ kind: string; coverage: string }>;
+  reply: {
+    status: string;
+    qualification?: {
+      status?: string;
+      goal?: string;
+      workDisposition?: string;
+    } | null;
+    observedToolSources?: Array<{ kind: string; coverage: string }> | null;
+  };
+}): boolean {
+  const qualification = input.reply.qualification;
+  if (!qualification?.goal?.trim()) return false;
+  if (input.reply.status === "FAILED") return false;
+  if (
+    qualification.status === "NEEDS_CLARIFICATION" ||
+    qualification.workDisposition === "AWAIT_PILOT" ||
+    qualification.workDisposition === "COMPLETE"
+  ) {
+    return false;
+  }
+  const observed = input.reply.observedToolSources ?? [];
+  const read = (source: { kind: string; coverage: string }) =>
+    source.kind === "WEB" &&
+    (source.coverage === "CONSULTED" ||
+      source.coverage === "PARTIAL" ||
+      source.coverage === "VERIFIED");
+  if (observed.some(read)) return false;
+  if (!observed.some((source) => source.kind === "WEB" && source.coverage === "DISCOVERED")) {
+    return false;
+  }
+  return !input.priorSources.some(
+    (source) =>
+      source.kind === "WEB" &&
+      (source.coverage === "DISCOVERED" ||
+        source.coverage === "CONSULTED" ||
+        source.coverage === "PARTIAL" ||
+        source.coverage === "VERIFIED"),
+  );
+}
+
 export function semanticContinueWork(
   qualification: NoraTurnQualification | null,
   investigation: InvestigationState,
@@ -1436,6 +1483,18 @@ export async function runNoraCognitiveTurn(
                 : reevalActive
                   ? "Consigne: seuil 1M — réévaluer la stratégie; approfondir uniquement le travail restant utile ou restituer; workDisposition=COMPLETE si suffisant."
                   : "Consigne: ne pas relire les sources déjà CONSULTED/VERIFIED; ouvrir les suivantes par chemin complet; si périmètre incomplet et objectif non atteint workDisposition=CONTINUE; si suffisant workDisposition=COMPLETE.",
+              work.state.sources.some(
+                (source) => source.kind === "WEB" && source.coverage === "DISCOVERED",
+              ) &&
+              !work.state.sources.some(
+                (source) =>
+                  source.kind === "WEB" &&
+                  (source.coverage === "CONSULTED" ||
+                    source.coverage === "PARTIAL" ||
+                    source.coverage === "VERIFIED"),
+              )
+                ? "Consigne web: les URL publiques découvertes ne sont pas lues. Ouvre les utiles avec public_web_open_page avant de répondre. Aucune autorisation du Pilote."
+                : null,
               acquisBlock || null,
             ]
               .filter(Boolean)
@@ -1587,6 +1646,17 @@ export async function runNoraCognitiveTurn(
             pendingProposals: pendingWebProposals,
             exactQueryDecisionIds: Object.fromEntries(d6BindingByQuery),
           },
+          attestedPublicWebUrls: work.state.sources
+            .filter(
+              (source) =>
+                source.kind === "WEB" &&
+                Boolean(source.ref) &&
+                (source.coverage === "DISCOVERED" ||
+                  source.coverage === "CONSULTED" ||
+                  source.coverage === "PARTIAL" ||
+                  source.coverage === "VERIFIED"),
+            )
+            .map((source) => source.ref),
         });
       }
       segmentBox.reply = reply;
@@ -1639,10 +1709,16 @@ export async function runNoraCognitiveTurn(
       // Stamp filiation on investigation for READY/DRAFT consumers.
       investigation.cognitiveWorkId = work.id;
       investigation.cognitiveRevision = work.revision;
-      const technicalFailure = isTechnicalQualificationFailure(reply);
+      const openDiscoveredWeb = continueToOpenDiscoveredWeb({
+        priorSources: work.state.sources,
+        reply,
+      });
+      const technicalFailure =
+        isTechnicalQualificationFailure(reply) && !openDiscoveredWeb;
       const continueWork =
-        !technicalFailure &&
-        semanticContinueWork(reply.qualification, investigation, reply);
+        openDiscoveredWeb ||
+        (!technicalFailure &&
+          semanticContinueWork(reply.qualification, investigation, reply));
       const usage = usageFromReply(reply);
       const production = documentProductionFromReply(
         work,
