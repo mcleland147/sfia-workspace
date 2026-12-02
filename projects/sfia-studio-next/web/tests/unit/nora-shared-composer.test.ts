@@ -90,6 +90,7 @@ describe("ComposerDictationControl contracts", () => {
     expect(rule).not.toMatch(/position:\s*absolute/);
     expect(rule).not.toMatch(/bottom:\s*calc\(100%/);
     expect(css).toMatch(/\.fig-travail-composer-row:has\(\.fig-dictation-error\)/);
+    expect(rule).toMatch(/order:\s*10/);
     const control = readFileSync(
       join(root, "ComposerDictationControl.tsx"),
       "utf8",
@@ -111,6 +112,39 @@ describe("ComposerDictationControl contracts", () => {
     expect(
       microphoneStartFailureMessage(new DOMException("x", "NotAllowedError")),
     ).not.toEqual(microphoneStartFailureMessage(new DOMException("x", "NotFoundError")));
+    const { dictationClientErrorMessage } = await import(
+      "@/components/figma/ComposerDictationControl"
+    );
+    expect(
+      dictationClientErrorMessage({
+        code: "PROOF_PROVIDER_OPEN_EXHAUSTED",
+        message: "Bounded proof allows one provider opening for this process.",
+      }),
+    ).toMatch(/dictée d'essai/);
+    expect(
+      dictationClientErrorMessage({
+        code: "PROOF_PROVIDER_OPEN_EXHAUSTED",
+        message: "Bounded proof allows one provider opening for this process.",
+      }),
+    ).not.toMatch(/Bounded proof/);
+  });
+
+  it("edits the transcript in the shell and finalizes the reconciled text", () => {
+    const control = readFileSync(
+      join(root, "ComposerDictationControl.tsx"),
+      "utf8",
+    );
+    expect(control).toMatch(/data-testid="dictation-editor"/);
+    expect(control).toMatch(/<textarea/);
+    expect(control).toMatch(/finalizeEditedDictation\(/);
+    expect(control).not.toMatch(/props\.onDraft\(body\.draft\)/);
+    const cancel = control.match(/const cancel = useCallback\(async \(\) => \{[\s\S]*?\n  \}, \[/);
+    expect(cancel?.[0]).toMatch(/props\.onDraft\(baselineRef\.current\)/);
+    expect(cancel?.[0]).not.toMatch(/finalizeEditedDictation/);
+    expect(control).toMatch(/onaudioprocess = \(e\) => \{/);
+    expect(control).not.toMatch(/document\.activeElement/);
+    expect(control).toMatch(/onCompositionStart/);
+    expect(control).toMatch(/composingRef/);
   });
 
   it("does not open a provider session when microphone capture throws", () => {

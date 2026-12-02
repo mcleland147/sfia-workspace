@@ -700,6 +700,38 @@
   opacity: 0.92;
 }
 
+.fig-dictation-editor {
+  width: 100%;
+  min-height: 44px;
+  max-height: min(28vh, 200px);
+  resize: vertical;
+  border: 0;
+  background: transparent;
+  color: #f4f6fc;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.45;
+  padding: 0;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.fig-dictation-editor:focus {
+  outline: none;
+}
+
+.fig-dictation-editor:focus-visible {
+  outline: 2px solid var(--fig-accent);
+  outline-offset: 2px;
+}
+
+.fig-dictation-unrecovered {
+  margin: 6px 0 0;
+  color: #e6ba76;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .fig-dictation-cmd {
   display: flex;
   align-items: center;
@@ -813,6 +845,7 @@
 
 .fig-dictation-error {
   position: static;
+  order: 10;
   flex: 1 0 100%;
   width: 100%;
   box-sizing: border-box;

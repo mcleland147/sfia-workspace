@@ -27,6 +27,10 @@ Le build de production Next remplace la dépendance optionnelle `bufferutil` par
 
 `SFIA_DICTATION_PROOF_ENVELOPE=bounded` resserre une session à 60 secondes et 1 440 000 octets PCM. Ces deux plafonds s'appliquent après un éventuel override appelant. Le processus n'ouvre le fournisseur qu'une fois : une seconde ouverture est refusée, y compris après la fin de la première. À 60 secondes, un délai ferme ferme la socket et expire la session. L'ouverture n'a pas de retry. Sans cette variable, les limites produit restent celles par défaut.
 
+## Complément 2026-12-02 — édition pendant l'écoute
+
+Le texte du shell est éditable. Le brouillon initial reste affiché à part et n'est pas réécrit pendant l'écoute. La réconciliation est déterministe : le texte du Pilote prime sur une révision du même passage, et les fragments nouveaux continuent de s'ajouter. Aucun appel de modèle ne fusionne les textes. La finalisation écrit le texte réconcilié, pas le `draft` assemblé par le serveur. L'annulation restaure le brouillon initial. L'enveloppe d'essai reste dans le code et n'est pas la configuration normale du DEV.
+
 ## Complément 2026-12-02 — erreur visible
 
 L'échec de `getUserMedia` ou de l'ouverture de session fermait le shell et posait `.fig-dictation-error` en `position: absolute` au-dessus du compositeur. La pile du compositeur a `overflow-x: hidden`, donc l'axe vertical devient défilant et le message sort du cadre. Le message est maintenant dans le flux de la rangée, sur toute la largeur, avec les mêmes couleurs. `NotAllowedError`, `NotFoundError`, `NotReadableError`, `SecurityError`, `AbortError` et `OverconstrainedError` ont chacun une phrase. Les autres exceptions gardent leur nom. Le brouillon n'est pas réécrit. Aucune relance automatique. Le clavier redevient utilisable dès que le shell se ferme. Aucun appel fournisseur dans ce complément.

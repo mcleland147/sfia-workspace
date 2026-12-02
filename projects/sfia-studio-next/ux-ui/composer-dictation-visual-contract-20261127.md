@@ -27,8 +27,8 @@ Icônes : `/figma-dictation/mic.svg` (24px), `/figma-dictation/send.svg`.
   Contenu :
     label 13px #9aa9c2 « Brouillon existant · conservé » (si baseline non vide)
     brouillon baseline 15px #f4f6fc (lecture seule, non écrasé)
-    label « Transcription en cours… »
-    transcription provisoire 15px #f4f6fc
+    label « Transcription — vous pouvez corriger »
+    transcription éditable 15px #f4f6fc (textarea du shell, même encre)
   Barre de commandes h=46 gap=10 :
     Annuler 40×46 → cancel.svg
     Signal + MM:SS + onde (36 barres #7368e8, 3px, gap 3px, analyseur réel)
@@ -49,11 +49,16 @@ Icônes : `/figma-dictation/mic.svg` (24px), `/figma-dictation/send.svg`.
 
 ## Intégrité brouillon (NoraConversation)
 
-- Jamais `onDraft` avec le provisoire pendant l’écoute.
-- Finaliser : `onDraft(merged)` une fois.
-- Annuler : restaurer le baseline capturé à l’ouverture.
-- Dictée active : Envoyer désactivé, Enter bloqué, textarea masquée.
+- Le texte édité dans le shell est l'autorité jusqu'à la finalisation.
+- Les deltas du fournisseur s'y ajoutent. Ils ne restaurent pas un passage corrigé ou supprimé.
+- Jamais `onDraft` avec le provisoire pendant l’écoute. Le brouillon persistant ne bouge pas.
+- Finaliser : `onDraft` du texte réconcilié, une fois. Le `draft` serveur n'écrase pas les corrections.
+- Un complément fournisseur non réconcilié reste visible. La finalisation est alors partielle.
+- Annuler : abandonner le texte de la session et restaurer le baseline capturé à l’ouverture.
+- Dictée active : Envoyer indisponible, Enter du compositeur bloqué, saisie multiligne possible dans le shell.
+- La capture audio ne dépend pas du focus du champ.
 - `composerLocked` prime sur tout.
+- L'erreur au repos reste sous la rangée `+` · texte · micro · Envoyer, sans empiler ces commandes.
 
 ## Accessibilité
 

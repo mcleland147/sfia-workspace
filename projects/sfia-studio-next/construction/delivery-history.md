@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-DICTATION-EDIT
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. Enveloppe d'essai retirée du processus normal. RECETTE non modifiée.
+- **branch**: `fix/next-composer-dictation`
+- **HEAD_base**: `f5285110690fe38f7432760d528c0a50f9fb08f7`
+- **schema_revision**: inchangé, `031`.
+- **scope**: édition du texte pendant l'écoute et réconciliation déterministe. Le transport audio n'est pas modifié.
+- **preuves**: tests de réconciliation. Aucune nouvelle émission fournisseur lancée par Cursor.
+- **reserves**: MP06 OPEN. MP07 OPEN. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-DICTATION-VISIBLE-ERROR
 
 - **date_local**: 2026-12-02 (Europe/Paris)
