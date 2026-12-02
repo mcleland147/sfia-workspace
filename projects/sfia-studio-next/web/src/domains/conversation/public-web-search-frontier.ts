@@ -1471,7 +1471,7 @@ export async function buildPublicWebFrontierTools(input: {
         if (input.budget.remainingCalls <= 0) {
           return { status: "DENIED", reason: "BUDGET_EXHAUSTED" };
         }
-        let publicTopicRef = args.publicTopicRef;
+        const publicTopicRef = args.publicTopicRef;
         let proposedPublicQuery = args.proposedPublicQuery;
         // T1.1 / Option B — Nora proposes; server admits only an exact
         // registered public query. Sanitize alone ≠ authorize.
