@@ -879,14 +879,97 @@ export async function bindDedicatedPublicQueryAct(input: {
       parsedQuery: plan.parsedQuery,
     };
   }
+  const sourceRef = input.sourceRef.trim().slice(0, 200);
+  const existing = await loadApplicableWebDecisionBySourceRef({
+    projectId: input.projectId,
+    pilotId: input.pilotId,
+    sourceRef,
+  });
+  if (existing) {
+    if (existing.objectRef !== plan.inspection.objectRef) {
+      return {
+        allowed: false,
+        reasonCode: "PAYLOAD_MISMATCH",
+        reason: "This turn already recorded a different public query",
+        objectRef: existing.objectRef,
+        parsedQuery: plan.inspection.payload.query,
+      };
+    }
+    const verdict = validateWebPublicQueryDecisionRow(existing, {
+      query: plan.inspection.payload.query,
+      projectId: input.projectId.trim(),
+      pilotId: input.pilotId.trim(),
+      policyVersion: input.policyVersion,
+      purpose: DEDICATED_PUBLIC_QUERY_PURPOSE,
+      objectRef: plan.inspection.objectRef,
+      now: input.now,
+    });
+    if (!verdict.allowed) return verdict;
+    const egress = await assertWebPublicQueryDecisionEgressProof(
+      verdict.decisionId,
+      input.projectId.trim(),
+      input.pilotId.trim(),
+    );
+    if (egress === "current_rights_denied") {
+      return {
+        allowed: false,
+        reasonCode: "CURRENT_RIGHTS_DENIED",
+        reason: "Pilot no longer owns project — WEB D6 replay refused",
+        objectRef: plan.inspection.objectRef,
+        parsedQuery: plan.inspection.payload.query,
+      };
+    }
+    if (egress !== "ok") {
+      return {
+        allowed: false,
+        reasonCode: "REVOKED_OR_SUPERSEDED",
+        reason: "HumanDecision revoked or no longer APPLICABLE on turn replay",
+        objectRef: plan.inspection.objectRef,
+        parsedQuery: plan.inspection.payload.query,
+      };
+    }
+    return verdict;
+  }
   return applyWebPublicQueryAuthorityDecision({
     pilotId: input.pilotId,
     projectId: input.projectId,
     inspection: plan.inspection,
     inspectedFingerprint: plan.inspectedFingerprint,
     confirmed: plan.confirmed,
-    sourceRef: input.sourceRef,
+    sourceRef,
   });
+}
+
+async function loadApplicableWebDecisionBySourceRef(input: {
+  projectId: string;
+  pilotId: string;
+  sourceRef: string;
+}): Promise<DecisionRow | undefined> {
+  const sourceRef = input.sourceRef.trim().slice(0, 200);
+  if (!sourceRef) return undefined;
+  return (
+    await db
+      .select({
+        id: humanDecisions.id,
+        pilotId: humanDecisions.pilotId,
+        kind: humanDecisions.kind,
+        objectRef: humanDecisions.objectRef,
+        state: humanDecisions.state,
+        effectConditions: humanDecisions.effectConditions,
+      })
+      .from(humanDecisions)
+      .where(
+        and(
+          eq(humanDecisions.projectId, input.projectId.trim()),
+          eq(humanDecisions.pilotId, input.pilotId.trim()),
+          eq(humanDecisions.sourceKind, "WEB_PUBLIC_QUERY"),
+          eq(humanDecisions.sourceRef, sourceRef),
+          eq(humanDecisions.kind, "RECORD_DECISION"),
+          eq(humanDecisions.state, "APPLICABLE"),
+        ),
+      )
+      .limit(1)
+  )[0];
 }
 
 /**

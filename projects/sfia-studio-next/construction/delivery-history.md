@@ -1,13 +1,13 @@
 ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-PUBLIC-WEB
 
 - **date_local**: 2026-12-02 (Europe/Paris)
-- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. Recherche WEB LIVE non armée. RECETTE non modifiée.
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. Recherche WEB LIVE non armée dans ce commit. RECETTE non modifiée.
 - **branch**: `fix/next-public-web-search`
 - **HEAD_base**: `3fe150b7a359cc23383809705e520a35b056f24b`
 - **schema_revision**: inchangé, `031`.
-- **scope**: la dictée reçue avec réserves de confort et de fidélité reste dans le candidat. La recherche hors catalogue se rattache à la décision humaine déjà prévue, par le message dédié en français. Aucune émission WEB.
-- **preuves**: tests d'admission, de frontière, d'autorité et de non-régression de la dictée. Gate LIVE fermé.
-- **reserves**: fidélité de dictée non bloquante. Recherche LIVE soumise au GO d'enveloppe. MP06 OPEN. MP07 OPEN. NO RELEASE. NOT ADOPTED.
+- **scope**: la dictée reçue avec réserves de confort et de fidélité reste dans le candidat. L'autorisation hors catalogue n'est reconnue que si le message entier est l'acte dédié. La reprise du même tour réutilise la décision déjà écrite. Option 2 du dossier A3 est acceptée ; l'émission attend la confirmation des limites armées.
+- **preuves**: tests d'admission, de frontière, d'autorité, d'écriture simulée, de reprise de tour, d'enveloppe et de non-régression de la dictée. Aucune émission WEB dans ce commit.
+- **reserves**: fidélité de dictée non bloquante. Preuve LIVE non exécutée. `max_tool_calls` n'est pas un plafond facturé. MP06 OPEN. MP07 OPEN. NO RELEASE. NOT ADOPTED.
 - **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
 
 ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-DICTATION-FINISH

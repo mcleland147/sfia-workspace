@@ -42,16 +42,28 @@ describe("S5 — WEB public query authority (parse ≠ D6)", () => {
   });
 
   it("does not promote parse alone into exactQueries", () => {
+    const q = "HTTP/3 site:datatracker.ietf.org";
+    const r = resolvePublicWebRegistry({
+      pilotText: `AUTHORIZE_PUBLIC_QUERY: "${q}"`,
+      haystack: "suite",
+      env: { STUDIO_LANE: "DEV", SFIA_PUBLIC_WEB_CATALOG_DEFAULT: "0" },
+    });
+    expect(r.exactQueries).not.toContain(q);
+    expect(r.limits).toContain("PILOT_EXACT_PARSE_OBSERVED");
+    expect(r.limits).toContain("PARSE_NOT_D6_AUTHORITY");
+    expect(r.limits).toContain("PILOT_EXACT_AWAITING_D6_DECISION");
+  });
+
+  it("rejects an authorize line that is not the whole message", () => {
     const r = resolvePublicWebRegistry({
       pilotText:
         'OK. AUTHORIZE_PUBLIC_QUERY: "HTTP/3 site:datatracker.ietf.org"',
       haystack: "suite",
       env: { STUDIO_LANE: "DEV", SFIA_PUBLIC_WEB_CATALOG_DEFAULT: "0" },
     });
-    expect(r.exactQueries).not.toContain("HTTP/3 site:datatracker.ietf.org");
-    expect(r.limits).toContain("PILOT_EXACT_PARSE_OBSERVED");
-    expect(r.limits).toContain("PARSE_NOT_D6_AUTHORITY");
-    expect(r.limits).toContain("PILOT_EXACT_AWAITING_D6_DECISION");
+    expect(r.exactQueries).toEqual([]);
+    expect(r.limits).toContain("PILOT_EXACT_PARSE_REJECTED");
+    expect(r.limits).not.toContain("PILOT_EXACT_PARSE_OBSERVED");
   });
 
   it("ignores priorExactQueries strings without d6 binding", () => {
@@ -459,5 +471,119 @@ describe("dedicated public query act", () => {
       policyVersion: basePayload.policyVersion,
     });
     expect(plan.ok).toBe(false);
+  });
+
+  it("refuses extra text, a condition, a second command, and a trailing note", () => {
+    const query = "solutions publiques de gestion d'interventions terrain";
+    const exact = `Autoriser la recherche publique exacte : « ${query} »`;
+    const rejected = [
+      `Ne pas ${exact}`,
+      `${exact} si les tests sont verts`,
+      `Exemple : ${exact}`,
+      `${exact} ${exact}`,
+      `${exact}.`,
+      `Nora propose : ${exact}`,
+    ];
+    for (const pilotText of rejected) {
+      expect(extractPilotAuthorizedExactQueries(pilotText)).toEqual([]);
+    }
+    expect(extractPilotAuthorizedExactQueries(exact)).toEqual([query]);
+  });
+});
+
+describe("dedicated act write and turn replay", () => {
+  beforeEach(() => {
+    vi.resetModules();
+  });
+
+  it("inserts one HumanDecision and reuses it for the same turn", async () => {
+    const stored: Array<Record<string, string>> = [];
+    let inserts = 0;
+    vi.doMock("@/db/client", () => ({
+      db: {
+        transaction: async (fn: (tx: unknown) => Promise<string>) => fn({}),
+        select: (shape: Record<string, unknown>) => {
+          const keys = Object.keys(shape ?? {});
+          const chain = {
+            from: () => chain,
+            where: () => chain,
+            limit: async () => {
+              if (keys.includes("ownerPilotId")) {
+                return [
+                  {
+                    id: basePayload.projectId,
+                    ownerPilotId: basePayload.pilotId,
+                  },
+                ];
+              }
+              if (keys.includes("effectConditions")) return stored.slice(0, 1);
+              if (keys.includes("state")) {
+                return stored.slice(0, 1).map((row) => ({
+                  id: row.id,
+                  state: row.state,
+                  kind: row.kind,
+                  pilotId: row.pilotId,
+                }));
+              }
+              return [];
+            },
+          };
+          return chain;
+        },
+      },
+    }));
+    vi.doMock("@/domains/decisions/service", () => ({
+      insertHumanDecision: async (
+        _tx: unknown,
+        input: {
+          kind: string;
+          objectRef: string;
+          effectConditions: string;
+          sourceRef: string;
+          pilotId: string;
+        },
+      ) => {
+        inserts += 1;
+        stored.push({
+          id: "dec_turn_once",
+          pilotId: input.pilotId,
+          kind: input.kind,
+          objectRef: input.objectRef,
+          state: "APPLICABLE",
+          effectConditions: input.effectConditions,
+          sourceRef: input.sourceRef,
+        });
+        return "dec_turn_once";
+      },
+    }));
+
+    const { bindDedicatedPublicQueryAct } = await import(
+      "@/domains/conversation/web-public-query-authority"
+    );
+    const pilotText = `Autoriser la recherche publique exacte : « ${"solutions publiques de gestion d'interventions terrain"} »`;
+    const first = await bindDedicatedPublicQueryAct({
+      pilotText,
+      projectId: basePayload.projectId,
+      pilotId: basePayload.pilotId,
+      policyVersion: basePayload.policyVersion,
+      sourceRef: "turn:same",
+      now: Date.parse("2026-12-02T12:00:00.000Z"),
+    });
+    const second = await bindDedicatedPublicQueryAct({
+      pilotText,
+      projectId: basePayload.projectId,
+      pilotId: basePayload.pilotId,
+      policyVersion: basePayload.policyVersion,
+      sourceRef: "turn:same",
+      now: Date.parse("2026-12-02T12:00:00.000Z"),
+    });
+    expect(first.allowed).toBe(true);
+    expect(second.allowed).toBe(true);
+    if (!first.allowed || !second.allowed) return;
+    expect(first.decisionId).toBe("dec_turn_once");
+    expect(second.decisionId).toBe("dec_turn_once");
+    expect(inserts).toBe(1);
+    expect(stored[0]?.effectConditions).toContain("expiresAt");
+    expect(stored[0]?.effectConditions).toContain("public_web_search");
   });
 });

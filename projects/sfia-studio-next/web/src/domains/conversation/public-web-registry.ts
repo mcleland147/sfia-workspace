@@ -98,56 +98,27 @@ const DEFAULT_DEV_CATALOG: PublicTopicCatalogEntry[] = [
 export const PILOT_PUBLIC_QUERY_REF = "pilot-public-query";
 
 /**
- * Explicit Pilote authorization of an exact public query (Option B).
+ * Explicit Pilote authorization of one exact public query (Option B).
  *
- * Regex parsing is a technical extractor only — NOT D6 authority by itself.
- * Guards against citation / negation / example / embedded narrative:
- * - Marker must be a dedicated act (message primarily the authorize line), OR
- * - An established HumanDecision id may be supplied by the caller separately.
- * Free-form research phrasing never authorizes.
+ * Technical extractor only — NOT D6 authority by itself.
+ * The whole message must be one dedicated act. Extra words, a second
+ * command, a citation, a negation or a condition leave the message unrecognized.
+ * Apostrophes inside the quoted query are kept.
  */
 export function extractPilotAuthorizedExactQueries(pilotText: string): string[] {
   const text = (pilotText || "").replace(/\s+/g, " ").trim();
   if (!text) return [];
 
-  // Reject negation / example / quotation framing around the command.
-  const lower = text.toLowerCase();
-  const poison = [
-    "ne pas autoriser",
-    "n'autorise pas",
-    "do not authorize",
-    "don't authorize",
-    "exemple",
-    "example",
-    "par exemple",
-    "for example",
-    "citation",
-    "sans autoriser",
-    "sans autorisation",
-  ];
-  if (poison.some((p) => lower.includes(p))) return [];
-
-  const patterns = [
-    /AUTHORIZE_PUBLIC_QUERY\s*:\s*"([^"]+)"/i,
-    /Autoriser\s+la\s+recherche\s+publique\s+exacte\s*:\s*«([^»]+)»/i,
-  ];
-
-  const out: string[] = [];
-  for (const re of patterns) {
-    const m = re.exec(text);
-    if (!m) continue;
-    const q = (m[1] || "").replace(/\s+/g, " ").trim();
-    if (q.length < 3) continue;
-    // Dedicated act: authorize line must dominate the message (≤ 2 short sentences).
-    const remainder = text.replace(m[0], "").replace(/\s+/g, " ").trim();
-    const remainderOk =
-      remainder.length === 0 ||
-      remainder.length <= 80 ||
-      /^(ok|oui|go|valide|validé|autorise|autorisé)[.!]?\s*$/i.test(remainder);
-    if (!remainderOk) continue;
-    out.push(q);
-  }
-  return [...new Set(out)].slice(0, 4);
+  const french =
+    /^Autoriser la recherche publique exacte : «([^»]+)»$/i.exec(text);
+  const english = /^AUTHORIZE_PUBLIC_QUERY\s*:\s*"([^"]+)"$/i.exec(text);
+  const matches = [french, english].filter(
+    (m): m is RegExpExecArray => m != null,
+  );
+  if (matches.length !== 1) return [];
+  const q = (matches[0][1] || "").replace(/\s+/g, " ").trim();
+  if (q.length < 3) return [];
+  return [q];
 }
 
 /**
@@ -409,7 +380,10 @@ export function resolvePublicWebRegistry(input: {
     // they are NOT promoted into exactQueries unless already present via
     // d6BoundExactQueries / explicitExactQueries (priorExactQueries strings alone are not admitted).
     const pilotExact = extractPilotAuthorizedExactQueries(input.pilotText);
-    if (pilotExact.length === 0 && /AUTHORIZE_PUBLIC_QUERY/i.test(input.pilotText)) {
+    const looksLikeAuthorizeAttempt =
+      /AUTHORIZE_PUBLIC_QUERY/i.test(input.pilotText) ||
+      /Autoriser la recherche publique exacte/i.test(input.pilotText);
+    if (pilotExact.length === 0 && looksLikeAuthorizeAttempt) {
       limits.push("PILOT_EXACT_PARSE_REJECTED");
       limits.push("PARSE_NOT_D6_AUTHORITY");
     }

@@ -136,11 +136,16 @@ describe("Option B — Pilote exact authorization persistence", () => {
     expect(staged.pending).toBe(true);
   });
 
-  it("extracts AUTHORIZE_PUBLIC_QUERY markers from Pilote text", () => {
+  it("extracts a whole-message AUTHORIZE_PUBLIC_QUERY act", () => {
     const qs = extractPilotAuthorizedExactQueries(
-      'OK. AUTHORIZE_PUBLIC_QUERY: "HTTP/3 site:datatracker.ietf.org"',
+      'AUTHORIZE_PUBLIC_QUERY: "HTTP/3 site:datatracker.ietf.org"',
     );
     expect(qs).toEqual(["HTTP/3 site:datatracker.ietf.org"]);
+    expect(
+      extractPilotAuthorizedExactQueries(
+        'OK. AUTHORIZE_PUBLIC_QUERY: "HTTP/3 site:datatracker.ietf.org"',
+      ),
+    ).toEqual([]);
   });
 
   it("observes Pilote exact parse without promoting until D6-bound", () => {
