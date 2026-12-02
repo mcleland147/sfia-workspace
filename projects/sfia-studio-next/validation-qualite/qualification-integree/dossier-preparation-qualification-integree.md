@@ -23,7 +23,7 @@ La dictée est reçue le 02/12 sur `3fe150b7`, avec des réserves de confort et 
 
 Une émission bornée a ensuite eu lieu sur le projet fictif. Une recherche et deux pages nodejs.org ont été observées. La campagne s'est suspendue sur la réservation de tokens de sortie avant la réponse sourcée. Le hors catalogue n'a pas été exécuté. Le DEV est revenu à WEB OFF. G-WEB-MIXED reste fermé. La réception globale ML5 n'est pas prononcée.
 
-Une seconde campagne, avec 120 000 tokens de sortie réservés et une sélection explicite du sujet de catalogue, a mesuré deux recherches et trois ouvertures. Elle s'est arrêtée après 12 tentatives HTTP, avant une réponse sourcée. Le hors catalogue reste non exécuté. Le DEV est de nouveau WEB OFF.
+Une seconde campagne, avec 120 000 tokens de sortie réservés et une sélection explicite du sujet de catalogue, a mesuré deux recherches et trois ouvertures. Elle s'est arrêtée après 12 tentatives HTTP, avant une réponse sourcée. Le hors catalogue reste non exécuté. Le DEV est de nouveau WEB OFF. La correction suivante conserve les extraits et réserve la restitution ; elle n'a pas encore été éprouvée par une nouvelle émission.
 
 ## 1. Objet, posture et provenance
 

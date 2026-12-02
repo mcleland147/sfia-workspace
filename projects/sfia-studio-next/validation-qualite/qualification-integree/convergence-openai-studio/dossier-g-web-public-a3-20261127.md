@@ -79,6 +79,12 @@ Le repli qui remplaçait toute proposition par l'unique sujet du catalogue est r
 
 Sur le même projet fictif, la demande Node.js LTS a déclenché deux recherches hébergées mesurées (`num_requests` = 2) et trois ouvertures directes. L'activité a montré des lectures PARTIAL de `https://nodejs.org/en/download/current/`, `https://nodejs.org/en/about/previous-releases` et `https://nodejs.org/en/blog/release/v26.14.0`, plus des découvertes nodejs.org sans URL distincte. La réponse finale est restée UNKNOWN, sans version ni date de maintenance. La campagne s'est suspendue sur `CAMPAIGN_HTTP_ATTEMPTS_EXHAUSTED` : 12 tentatives HTTP réservées et commises, entrée mesurée 174 259, sortie mesurée 1 542, réservation de sortie 120 000. Le hors catalogue n'a pas été lancé. Les plafonds n'ont pas été relevés. Le DEV repart avec la recherche WEB éteinte.
 
+## Convergence cognitive — correction, sans nouvelle émission
+
+Les douze tentatives HTTP de la seconde campagne ne sont pas douze générations Nora. Le journal serveur montre trois segments : une qualification `analyse`, puis une investigation `gpt-6.1-terra` / effort medium arrêtée par `max_turns` après 12 appels d'outils, puis une génération refusée par l'enveloppe (`ProviderEmissionRefusedError`, 0 outil). Le détail de chaque tentative HTTP (famille, tokens) n'est pas conservé hors des compteurs agrégés. L'écart 137 712 / 174 259 mélange deux instants du compteur d'entrée ; le code relève la réservation au niveau mesuré lors du commit, et 174 259 reste sous le plafond de 500 000.
+
+La réponse « aucun acquis de lecture » vient du segment refusé, dont le journal local était vide, alors que le segment précédent avait des lectures. La correction conserve l'extrait borné dans la note de source, refuse une nouvelle recherche quand moins de quatre tentatives HTTP restent, limite le worker de campagne à deux tours, et restitue les lectures déjà journalisées si l'émission suivante est refusée. Aucune nouvelle campagne n'est armée.
+
 ## Scénario LIVE public borné (préparé, NOT RUN)
 
 1. Corpus : pages de référence publiques (ex. MDN / docs OpenAI publiques).

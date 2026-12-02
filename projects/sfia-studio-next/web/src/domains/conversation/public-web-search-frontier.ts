@@ -41,6 +41,12 @@ export function __getPublicWebOutboundLogForTests(): OutboundWebRequest[] {
   return outboundLog.slice();
 }
 
+function boundedWebNote(prefix: string, excerpt: string | null | undefined): string {
+  const clean = (excerpt || "").replace(/\s+/g, " ").trim().slice(0, 360);
+  if (!clean) return prefix;
+  return `${prefix} excerpt:${clean}`;
+}
+
 function webMode(env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env): "OFF" | "SCRIPTED" | "LIVE" {
   if ((env.SFIA_WEB_SEARCH_ENABLED || "").trim() !== "1") return "OFF";
   if ((env.SFIA_WEB_SEARCH_LIVE || "").trim() === "1") return "LIVE";
@@ -579,7 +585,13 @@ async function executeIsolatedLiveWebSearch(
     });
     // CRITICAL isolation: only the sanitized public query is the user message.
     // Real HTTP attempts (incl. retries / hosted tool) pass the frontier fetch.
-    result = await run(agent, query, { maxTurns: 6 });
+    const { getActiveCampaignEnvelope } = await import(
+      "./provider-emission-frontier"
+    );
+    // A campaign shares its HTTP budget with Nora. Two worker turns leave
+    // the reserved restitution call; six would consume the envelope alone.
+    const workerTurns = getActiveCampaignEnvelope() ? 2 : 6;
+    result = await run(agent, query, { maxTurns: workerTurns });
   } catch (e) {
     // FinOps — record failed attempt (uncertain usage when SDK has none).
     try {
@@ -1471,6 +1483,25 @@ export async function buildPublicWebFrontierTools(input: {
         if (input.budget.remainingCalls <= 0) {
           return { status: "DENIED", reason: "BUDGET_EXHAUSTED" };
         }
+        const { campaignHttpSlotsRemaining } = await import(
+          "./provider-emission-frontier"
+        );
+        const httpSlots = campaignHttpSlotsRemaining();
+        // Two slots stay for Nora's restitution. A worker needs two more.
+        if (Number.isFinite(httpSlots) && httpSlots < 4) {
+          return {
+            status: "DENIED",
+            coverage: "DENIED",
+            query: "",
+            items: [],
+            limits: [
+              "RESTITUTION_CAPACITY_RESERVED",
+              "NO_EGRESS",
+              "Répondre avec les lectures déjà obtenues.",
+            ],
+            mode: webMode(),
+          };
+        }
         const publicTopicRef = args.publicTopicRef;
         let proposedPublicQuery = args.proposedPublicQuery;
         // T1.1 / Option B — Nora proposes; server admits only an exact
@@ -1614,7 +1645,7 @@ export async function buildPublicWebFrontierTools(input: {
             ref: item.url,
             title: item.title,
             coverage: "DISCOVERED",
-            notes: "public_web_search",
+            notes: boundedWebNote("public_web_search", item.snippet),
           });
         }
         return result;
@@ -1646,6 +1677,22 @@ export async function buildPublicWebFrontierTools(input: {
             url: "",
             excerpt: "",
             limits: ["URL_NOT_PUBLIC_HTTPS"],
+            mode: webMode(),
+          };
+        }
+        const already = (input.sourceJournal?.entries ?? []).find(
+          (entry) =>
+            entry.kind === "WEB" &&
+            entry.ref === preview &&
+            (entry.coverage === "PARTIAL" || entry.coverage === "CONSULTED"),
+        );
+        if (already) {
+          return {
+            status: "AVAILABLE",
+            coverage: already.coverage,
+            url: preview,
+            excerpt: already.notes ?? "",
+            limits: ["ALREADY_OBSERVED", "NO_ADDITIONAL_OPEN"],
             mode: webMode(),
           };
         }
@@ -1697,10 +1744,12 @@ export async function buildPublicWebFrontierTools(input: {
             ref: result.url,
             title: result.url,
             coverage: result.coverage === "PAGE_OPENED" ? "CONSULTED" : "PARTIAL",
-            notes:
+            notes: boundedWebNote(
               result.contentKind === "pdf"
                 ? "public_web_open_page_pdf"
                 : "public_web_open_page",
+              result.excerpt,
+            ),
           });
         }
         return result;
@@ -1761,7 +1810,10 @@ export async function buildPublicWebFrontierTools(input: {
           ref: preview,
           title: preview,
           coverage: read.coverage === "COMPLETE" ? "CONSULTED" : "PARTIAL",
-          notes: `public_web_read_more:${read.from}-${read.to}`,
+          notes: boundedWebNote(
+            `public_web_read_more:${read.from}-${read.to}`,
+            read.excerpt,
+          ),
         });
         return {
           status: "AVAILABLE",

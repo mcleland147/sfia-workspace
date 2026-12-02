@@ -508,4 +508,104 @@ describe("catalog topic already registered", () => {
     expect(result.status).toBe("PENDING_PILOT_AUTHORIZATION");
     expect(result.limits).toContain("NO_EGRESS_UNTIL_EXACT_AUTHORIZATION");
   });
+
+  it("keeps a search snippet and does not reopen a page already read", async () => {
+    process.env.SFIA_WEB_SEARCH_ENABLED = "1";
+    process.env.SFIA_WEB_SEARCH_LIVE = "0";
+    const { buildPublicWebFrontierTools } = await import(
+      "@/domains/conversation/public-web-search-frontier"
+    );
+    const { createToolSourceJournal } = await import(
+      "@/domains/conversation/tool-source-journal"
+    );
+    const journal = createToolSourceJournal();
+    const tools = await buildPublicWebFrontierTools({
+      budget: { remainingCalls: 3, remainingChars: 4000 },
+      sourceJournal: journal,
+      turnPublicTopics: {
+        "node-lts": "Node.js current LTS version site:nodejs.org",
+      },
+    });
+    const search = tools.find((tool) => tool.name === "public_web_search");
+    await (
+      search as unknown as {
+        invoke: (context: unknown, input: string) => Promise<unknown>;
+      }
+    ).invoke(undefined, JSON.stringify({ publicTopicRef: "node-lts" }));
+    const discovered = journal.entries.find((entry) => entry.coverage === "DISCOVERED");
+    expect(discovered?.notes).toMatch(/excerpt:/);
+    journal.entries.push({
+      kind: "WEB",
+      ref: "https://nodejs.org/en/download/current/",
+      title: "current",
+      coverage: "PARTIAL",
+      notes: "public_web_open_page excerpt:LTS until 2027",
+    });
+    const open = tools.find((tool) => tool.name === "public_web_open_page");
+    const again = await (
+      open as unknown as {
+        invoke: (
+          context: unknown,
+          input: string,
+        ) => Promise<{ limits?: string[]; excerpt?: string }>;
+      }
+    ).invoke(
+      undefined,
+      JSON.stringify({ url: "https://nodejs.org/en/download/current/" }),
+    );
+    expect(again.limits).toContain("ALREADY_OBSERVED");
+    expect(again.excerpt).toMatch(/LTS until 2027/);
+    expect(__getPublicWebOutboundLogForTests().some((row) => row.action === "open")).toBe(
+      false,
+    );
+  });
+
+  it("refuses another hosted search when restitution slots remain", async () => {
+    process.env.SFIA_WEB_SEARCH_ENABLED = "1";
+    process.env.SFIA_WEB_SEARCH_LIVE = "0";
+    const {
+      attachConfiguredLiveCampaignFromEnv,
+      endProcessCampaign,
+      runWithProviderEmissionStoreAsync,
+      __resetProviderEmissionFrontierForTests,
+    } = await import("@/domains/conversation/provider-emission-frontier");
+    __resetProviderEmissionFrontierForTests();
+    try {
+      await runWithProviderEmissionStoreAsync(async () => {
+        const campaign = attachConfiguredLiveCampaignFromEnv({
+          STUDIO_LANE: "DEV",
+          SFIA_G_WEB_PUBLIC: "1",
+          SFIA_LIVE_CAMPAIGN_ID: "g-web-public-convergence-reserve",
+          SFIA_LIVE_MAX_HTTP_ATTEMPTS: "12",
+          SFIA_LIVE_MAX_HOSTED_SEARCHES: "3",
+          SFIA_LIVE_MAX_OUTPUT_TOKENS: "120000",
+        });
+        if (campaign) campaign.httpAttemptsReserved = 10;
+        const { buildPublicWebFrontierTools } = await import(
+          "@/domains/conversation/public-web-search-frontier"
+        );
+        const tools = await buildPublicWebFrontierTools({
+          budget: { remainingCalls: 2, remainingChars: 4000 },
+          turnPublicTopics: {
+            "node-lts": "Node.js current LTS version site:nodejs.org",
+          },
+        });
+        const search = tools.find((tool) => tool.name === "public_web_search");
+        const result = await (
+          search as unknown as {
+            invoke: (
+              context: unknown,
+              input: string,
+            ) => Promise<{ status: string; limits?: string[] }>;
+          }
+        ).invoke(undefined, JSON.stringify({ publicTopicRef: "node-lts" }));
+        expect(result.status).toBe("DENIED");
+        expect(result.limits).toContain("RESTITUTION_CAPACITY_RESERVED");
+        expect(__getPublicWebOutboundLogForTests()).toHaveLength(0);
+      });
+    } finally {
+      endProcessCampaign("g-web-public-convergence-reserve");
+      __resetProviderEmissionFrontierForTests();
+    }
+  });
 });

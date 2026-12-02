@@ -5,7 +5,7 @@
 - **branch**: `fix/next-public-web-search`
 - **HEAD_base**: `3fe150b7a359cc23383809705e520a35b056f24b`
 - **schema_revision**: inchangé, `031`.
-- **scope**: l'acte d'autorisation est le message entier. Une recherche de catalogue n'a lieu que si Nora passe la référence enregistrée. Une reformulation ne remplace pas ce sujet et reste hors catalogue jusqu'à l'acte du Pilote.
+- **scope**: l'acte d'autorisation est le message entier. Une recherche de catalogue n'a lieu que si Nora passe la référence enregistrée. Les extraits WEB restent dans le journal de sources. Une recherche supplémentaire est refusée lorsqu'il reste moins de quatre tentatives HTTP, afin de conserver la restitution. Une interruption ultérieure ne remplace plus ces lectures par un message vide.
 - **preuves**: 166 tests ciblés PASS, dont l'autorité, la frontière, l'enveloppe à 120 000 tokens de sortie et la non-régression du compositeur. Première campagne `g-web-public-20261202-proof` suspendue sur `CAMPAIGN_OUTPUT_TOKENS_EXHAUSTED` (HTTP 6/12, hosted mesuré 1, ouvertures 2/4, sortie mesurée 772, réservation 60 000). Seconde campagne `g-web-public-20261202-final-proof` : HTTP 12/12, hosted mesuré 2, ouvertures 3/4, entrée mesurée 174 259, sortie mesurée 1 542, réservation de sortie 120 000, motif `CAMPAIGN_HTTP_ATTEMPTS_EXHAUSTED`.
 - **reserves**: aucune réponse Node.js consolidée. Hors catalogue non exécuté. Les pages PARTIAL observées ne sont pas une version LTS vérifiée. Fidélité de dictée non bloquante. `max_tool_calls` n'est pas un plafond facturé. MP06 OPEN. MP07 OPEN. NO RELEASE. NOT ADOPTED.
 - **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED

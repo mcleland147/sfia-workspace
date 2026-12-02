@@ -18,7 +18,7 @@ function formatSourceLine(s: InvestigationSourceRef): string {
           ? "Document"
           : s.kind;
   const title = s.title?.trim() || s.ref || "(sans titre)";
-  const note = s.notes?.trim() ? ` — ${s.notes.trim().slice(0, 220)}` : "";
+  const note = s.notes?.trim() ? ` — ${s.notes.trim().slice(0, 400)}` : "";
   return `• ${kind} · ${s.coverage} — ${title}${note}`;
 }
 
@@ -111,10 +111,35 @@ function humanizeSuspendReason(reason: string | null | undefined): string | null
   if (reason === "NO_PROGRESS_DETECTED") {
     return "J’ai suspendu ce travail faute de progression mesurable sur plusieurs segments.";
   }
+  if (
+    reason === "CAMPAIGN_HTTP_ATTEMPTS_EXHAUSTED" ||
+    reason === "RESTITUTION_AFTER_INTERRUPT"
+  ) {
+    return "La capacité restante sert à restituer. Les lectures déjà obtenues sont conservées.";
+  }
   if (reason.startsWith("GLOBAL_") || /BUDGET|EXHAUSTED|LIMIT/i.test(reason)) {
     return "Le travail a été interrompu par une limite technique.";
   }
   return null;
+}
+
+/** Readings already journaled must survive an empty later segment. */
+export function restitutionAfterEmptyInterrupt(input: {
+  incoming: string;
+  prior: InvestigationState;
+  suspendReason?: string | null;
+}): string | null {
+  const hasReadings = input.prior.sources.some((s) =>
+    s.coverage === "CONSULTED" ||
+    s.coverage === "VERIFIED" ||
+    s.coverage === "PARTIAL",
+  );
+  if (!hasReadings) return null;
+  if (!/aucun acquis de lecture/i.test(input.incoming || "")) return null;
+  return composeInvestigationPartialRestitution({
+    state: input.prior,
+    suspendReason: input.suspendReason ?? "RESTITUTION_AFTER_INTERRUPT",
+  });
 }
 
 export function composeInvestigationPartialRestitution(input: {

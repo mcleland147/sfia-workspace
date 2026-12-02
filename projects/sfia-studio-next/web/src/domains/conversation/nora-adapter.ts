@@ -1780,7 +1780,7 @@ async function runLiveWithToolsInner(
         const boundaryContent = [
           "Segment technique atteint — acquis consolidés pour continuation automatique.",
           ...acquisLines,
-          "Travail restant: poursuivre l’investigation avec un nouveau segment (contexte compacté).",
+          "Travail restant: restituer les lectures déjà obtenues, avec leurs limites, sans nouvelle recherche.",
         ].join("\n");
         const boundaryQual = unavailableQualification("max_turns_segment_boundary");
         return {
@@ -1806,6 +1806,14 @@ async function runLiveWithToolsInner(
             ...boundaryQual,
             status: "QUALIFIED" as const,
             workDisposition: "CONTINUE" as const,
+            investigationSufficiency: "SUFFICIENT" as const,
+            remainingWorkItems: [
+              {
+                id: "restitute-observed-readings",
+                text: "Restituer les lectures déjà obtenues, sans nouvelle recherche",
+                status: "OPEN" as const,
+              },
+            ],
             replyDraft: boundaryContent,
             goal: boundaryQual.goal || "Poursuivre l’investigation",
             desiredOutcome: boundaryQual.desiredOutcome || "Synthèse complète",

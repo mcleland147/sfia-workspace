@@ -10,6 +10,7 @@ import { assertPublicHttpsUrl } from "@/domains/conversation/public-web-search-f
 import {
   composeInvestigationPartialRestitution,
   formatInvestigationContinuationContext,
+  restitutionAfterEmptyInterrupt,
   scaleSegmentCharBudget,
 } from "@/domains/conversation/investigation-continuation";
 import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
@@ -77,6 +78,31 @@ describe("A — investigation continuation / restitution", () => {
     ];
     const t2 = composeInvestigationPartialRestitution({ state: rich });
     expect(t2).toMatch(/Comparer cadrage/);
+
+    const interrupted = createEmptyInvestigation("web");
+    interrupted.sources = [
+      {
+        kind: "WEB",
+        ref: "https://nodejs.org/en/download/current/",
+        title: "https://nodejs.org/en/download/current/",
+        coverage: "PARTIAL",
+        notes: "public_web_open_page excerpt:Node.js 24 is the current LTS",
+      },
+    ];
+    const kept = restitutionAfterEmptyInterrupt({
+      incoming:
+        "Je n’ai pas pu terminer cette réponse et aucun acquis de lecture n’a été consolidé.",
+      prior: interrupted,
+    });
+    expect(kept).toMatch(/nodejs.org\/en\/download\/current/);
+    expect(kept).toMatch(/current LTS/);
+    expect(
+      restitutionAfterEmptyInterrupt({
+        incoming:
+          "Je n’ai pas pu terminer cette réponse et aucun acquis de lecture n’a été consolidé.",
+        prior: createEmptyInvestigation("empty"),
+      }),
+    ).toBeNull();
   });
 
   it("scales segment char budget without raising global ceilings", () => {
