@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-DICTATION-ENVELOPE
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV isolé. Aucun fournisseur. RECETTE non modifiée.
+- **branch**: `fix/next-composer-dictation`
+- **HEAD_base**: `ade156458be561e5352ceb3deaf867cecb462a9f`
+- **schema_revision**: inchangé, `031`.
+- **scope**: garde d'essai bornée. Une ouverture fournisseur pour le processus, 1 440 000 octets PCM non contournables, fermeture de socket à 60 secondes, aucun retry.
+- **preuves**: tests unitaires de la garde. Aucun appel fournisseur.
+- **reserves**: MP06 OPEN. MP07 OPEN. LIVE NOT RUN. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-DICTATION-FRAMING
 
 - **date_local**: 2026-12-02 (Europe/Paris)

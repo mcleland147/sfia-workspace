@@ -147,7 +147,71 @@ if (typeof setInterval !== "undefined") {
   }
 }
 
+/** Live provider openings already consumed by the bounded proof envelope. Process-wide. */
+let proofProviderOpens = 0;
+const proofDeadlines = new Map<string, ReturnType<typeof setTimeout>>();
+
+function claimProofProviderOpen():
+  | { ok: true }
+  | { ok: false; code: string; message: string } {
+  if (proofProviderOpens >= 1) {
+    return {
+      ok: false,
+      code: "PROOF_PROVIDER_OPEN_EXHAUSTED",
+      message: "Bounded proof allows one provider opening for this process.",
+    };
+  }
+  proofProviderOpens += 1;
+  return { ok: true };
+}
+
+/** Test seam. The product path claims the same slot before opening the provider socket. */
+export function _claimBoundedProofProviderOpenForTests():
+  | { ok: true }
+  | { ok: false; code: string; message: string } {
+  return claimProofProviderOpen();
+}
+
+function forceStopProofSession(sessionId: string): void {
+  const session = sessions.get(sessionId);
+  if (!session || isTerminalStatus(session.status)) return;
+  session.status = "expired";
+  session.errorCode = "PROOF_DEADLINE";
+  try {
+    session.transport?.close();
+  } catch {
+    /* */
+  }
+  session.transport = null;
+  const reject = session.onProviderSessionReadyReject;
+  session.onProviderSessionReady = null;
+  session.onProviderSessionReadyReject = null;
+  reject?.(new DictationTransportError("PROOF_DEADLINE", "PROOF_DEADLINE"));
+  emit(session, { type: "session.expired", sessionId });
+}
+
+function armProofDeadline(session: DictationSessionRecord): void {
+  const existing = proofDeadlines.get(session.sessionId);
+  if (existing) clearTimeout(existing);
+  const timer = setTimeout(() => {
+    proofDeadlines.delete(session.sessionId);
+    forceStopProofSession(session.sessionId);
+  }, BOUNDED_DICTATION_PROOF_LIMITS.maxDurationMs);
+  if (typeof timer === "object" && timer && "unref" in timer) timer.unref();
+  proofDeadlines.set(session.sessionId, timer);
+}
+
+function clearProofDeadline(sessionId: string): void {
+  const existing = proofDeadlines.get(sessionId);
+  if (!existing) return;
+  clearTimeout(existing);
+  proofDeadlines.delete(sessionId);
+}
+
 export function _resetDictationSessionsForTests(): void {
+  for (const timer of proofDeadlines.values()) clearTimeout(timer);
+  proofDeadlines.clear();
+  proofProviderOpens = 0;
   for (const s of sessions.values()) {
     try {
       s.transport?.close();
@@ -286,9 +350,13 @@ export async function createDictationSession(input: {
   const proofEnvelope = (env.SFIA_DICTATION_PROOF_ENVELOPE ?? "").trim() === "bounded";
   const limits = {
     ...DEFAULT_DICTATION_LIMITS,
-    ...(proofEnvelope ? BOUNDED_DICTATION_PROOF_LIMITS : {}),
     ...input.limits,
+    ...(proofEnvelope ? BOUNDED_DICTATION_PROOF_LIMITS : {}),
   };
+  if (proofEnvelope && admission.mode === "live") {
+    const claim = claimProofProviderOpen();
+    if (!claim.ok) return claim;
+  }
   let openCount = 0;
   for (const s of sessions.values()) {
     if (
@@ -346,6 +414,7 @@ export async function createDictationSession(input: {
     keyFingerprint: admission.keyFingerprint,
   };
   sessions.set(sessionId, record);
+  if (proofEnvelope) armProofDeadline(record);
   emit(record, {
     type: "session.created",
     sessionId,
@@ -353,16 +422,17 @@ export async function createDictationSession(input: {
   });
 
   try {
-    const transport = factory
-      ? await factory({
-          sessionId,
-          model: COMPOSER_DICTATION_MODEL,
-          apiKey: apiKey || "test-key",
-        })
-      : await openOpenAiTranscriptionTransport({
+    const openProvider = (proofEnvelope && admission.mode === "live") || !factory;
+    const transport = openProvider
+      ? await openOpenAiTranscriptionTransport({
           sessionId,
           model: COMPOSER_DICTATION_MODEL,
           apiKey,
+        })
+      : await factory!({
+          sessionId,
+          model: COMPOSER_DICTATION_MODEL,
+          apiKey: apiKey || "test-key",
         });
     if (record.status === "cancelled") {
       try {
