@@ -248,6 +248,8 @@ Réutiliser `run-nora-cognitive-turn.ts`, `cognitive-conductor.ts` / `runCogniti
 
 ## 6. Recherche WEB sécurisée — option B
 
+Arbitrage Morris du 02/12/2026 au soir : option C. Le service public n'est plus un agent imbriqué. Nora formule la requête. Le service exécute une recherche hébergée et retourne le texte rapporté avec ses citations. Une citation n'est pas une page ouverte par Studio. Nora peut répondre lorsque ce rapport suffit, et ouvrir une page pour approfondir. La séparation query-only et l'interdiction d'attacher la recherche hébergée à l'agent privé de Nora restent. Les prescriptions ci-dessous d'un worker agentique sont historiques.
+
 ### 6.1 Résultat fonctionnel
 
 Nora mobilise des sources WEB publiques lorsqu'elles apportent une valeur utile à la demande. Elle choisit les recherches, explore les sources, ouvre et lit progressivement, confronte sémantiquement dates/versions/contradictions, et cite ce qui étaye réellement ses conclusions. Capacité transverse sas, projet, documents, analyse, contrat Cursor et bilan. Ne pas rechercher systématiquement ni créer crawler ou moteur autonome parallèle. Si source inaccessible, partielle ou contradictoire, le résultat est honnête et Nora poursuit si utile et permis.

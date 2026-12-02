@@ -10,13 +10,12 @@ import {
   confrontWebSources,
   executePublicWebOpenPage,
   executePublicWebSearch,
-  PUBLIC_WEB_ISOLATED_WORKER,
+  PUBLIC_WEB_DIRECT_SEARCH,
 } from "@/domains/conversation/public-web-search-frontier";
 import type { CognitivePolicy } from "@/domains/conversation/cognitive-policy";
 
-it("keeps the isolated worker to one search and a reply", () => {
-  expect(PUBLIC_WEB_ISOLATED_WORKER).toEqual({
-    maxTurns: 2,
+it("asks hosted web search for a short context and no local agent loop", () => {
+  expect(PUBLIC_WEB_DIRECT_SEARCH).toEqual({
     searchContextSize: "low",
   });
 });

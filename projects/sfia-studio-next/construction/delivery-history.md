@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-WEB-DIRECT-RESPONSES
+
+- **date_local**: 2026-12-02 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`. RECETTE non modifiée.
+- **branch**: `fix/next-public-web-search`
+- **HEAD_base**: `4cbfaef855ee1c1c00043896d5ca3b126c7ca710`
+- **schema_revision**: inchangé, `031`.
+- **scope**: le service WEB n'instancie plus d'agent. Il appelle Responses avec `web_search` sur Terra medium. L'admission de cet appel a son propre modèle et son propre effort, et n'emporte pas le `previous_response_id` de Nora. Luna medium reste la ressource initiale. Une citation rapportée n'est pas marquée comme une page consultée.
+- **preuves**: avant correction, Luna puis Terra puis Luna est refusé `MODEL_EFFORT_NOT_ADMITTED` et la troisième requête ne part pas. Après correction, les trois requêtes partent et le parent reste Luna. L'appel direct envoie seulement la requête publique. Aucune émission LIVE nouvelle.
+- **reserves**: la compatibilité documentée de `web_search` n'est pas une preuve LIVE du projet OpenAI. Le tarif token n'inclut pas le frais de recherche hébergée. La réception utilisateur reste à Morris. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-WEB-EMPTY-GOAL-READ
 
 - **date_local**: 2026-12-02 (Europe/Paris)

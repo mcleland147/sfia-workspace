@@ -2054,17 +2054,59 @@ export function __resetProviderEmissionFrontierForTests(): void {
   installedClientKeyFp = null;
 }
 
-/** Nest-safe: reuse existing ALS store when already inside one. */
+/**
+ * Child invocation: own admission and provider continuity.
+ * Campaign envelope, and only that shared object, stays common.
+ * Attempt records stay on the child so a later parent correlation
+ * does not bill the child call a second time.
+ */
+function invocationChildStore(parent: FrontierStore): FrontierStore {
+  return {
+    campaign: parent.campaign,
+    attempts: new Map(),
+    httpEmissionsObserved: 0,
+    sdkInvocationsObserved: 0,
+    httpBodiesObserved: [],
+    effortHint: null,
+    modelHint: null,
+    captureHttpMeta: parent.captureHttpMeta,
+    nativeInputCount: null,
+    responseUsageObserved: [],
+    continuity: { studio: null, chain: null },
+  };
+}
+
+function mergeInvocationChild(parent: FrontierStore, child: FrontierStore): void {
+  parent.httpEmissionsObserved += child.httpEmissionsObserved;
+  parent.sdkInvocationsObserved += child.sdkInvocationsObserved;
+  if (!parent.campaign && child.campaign) parent.campaign = child.campaign;
+  parent.httpBodiesObserved.push(...child.httpBodiesObserved);
+  parent.responseUsageObserved.push(...child.responseUsageObserved);
+}
+
+/** Root store, or a child scope when an invocation is already active. */
 export function runWithProviderEmissionStore<T>(fn: () => T): T {
-  if (als.getStore()) return fn();
-  return als.run(emptyStore(), fn);
+  const parent = als.getStore();
+  if (!parent) return als.run(emptyStore(), fn);
+  const child = invocationChildStore(parent);
+  try {
+    return als.run(child, fn);
+  } finally {
+    mergeInvocationChild(parent, child);
+  }
 }
 
 export async function runWithProviderEmissionStoreAsync<T>(
   fn: () => Promise<T>,
 ): Promise<T> {
-  if (als.getStore()) return fn();
-  return als.run(emptyStore(), fn);
+  const parent = als.getStore();
+  if (!parent) return als.run(emptyStore(), fn);
+  const child = invocationChildStore(parent);
+  try {
+    return await als.run(child, fn);
+  } finally {
+    mergeInvocationChild(parent, child);
+  }
 }
 
 export function requireCampaignContextOrThrow(): void {
