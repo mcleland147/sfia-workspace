@@ -839,14 +839,16 @@
   cursor: not-allowed;
 }
 
-.fig-travail-composer-row:has(.fig-dictation-error) {
-  flex-wrap: wrap;
+.fig-dictation-error-slot {
+  width: 100%;
+}
+
+.fig-dictation-error-slot:empty {
+  display: none;
 }
 
 .fig-dictation-error {
   position: static;
-  order: 10;
-  flex: 1 0 100%;
   width: 100%;
   box-sizing: border-box;
   margin: 8px 0 0;

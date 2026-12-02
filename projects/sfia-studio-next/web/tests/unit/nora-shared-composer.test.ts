@@ -89,12 +89,16 @@ describe("ComposerDictationControl contracts", () => {
     expect(rule).toMatch(/position:\s*static/);
     expect(rule).not.toMatch(/position:\s*absolute/);
     expect(rule).not.toMatch(/bottom:\s*calc\(100%/);
-    expect(css).toMatch(/\.fig-travail-composer-row:has\(\.fig-dictation-error\)/);
-    expect(rule).toMatch(/order:\s*10/);
+    expect(css).toMatch(/\.fig-dictation-error-slot:empty/);
+    expect(css).not.toMatch(/\.fig-travail-composer-row:has\(\.fig-dictation-error\)/);
+    const shared = readFileSync(join(root, "NoraSharedComposer.tsx"), "utf8");
+    expect(shared).toMatch(/fig-dictation-error-slot/);
+    expect(shared).toMatch(/errorSlot=\{dictationErrorSlot\}/);
     const control = readFileSync(
       join(root, "ComposerDictationControl.tsx"),
       "utf8",
     );
+    expect(control).toMatch(/createPortal\(errorNotice, props\.errorSlot\)/);
     expect(control).toMatch(/data-testid="dictation-error"/);
     expect(control).toMatch(/role="alert"/);
     expect(microphoneStartFailureMessage(new DOMException("x", "NotAllowedError"))).toMatch(

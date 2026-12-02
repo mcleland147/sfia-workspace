@@ -4,7 +4,8 @@
  * ML3 — dictation control; composer morphs in-place (Figma itgvCulInEnFY6DvgIegvP).
  * Idle: mic only in row. Active: full shell replaces row content (parent hides siblings).
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import {
   finalizeEditedDictation,
   reconcileProviderUpdate,
@@ -18,6 +19,7 @@ export type ComposerDictationControlProps = {
   disabled?: boolean;
   enabled?: boolean;
   onActiveChange?: (active: boolean) => void;
+  errorSlot?: HTMLElement | null;
 };
 
 /** Project dictation wins over preparation when both ids are present (shared composer). */
@@ -915,6 +917,20 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
     );
   }
 
+  const errorNotice: ReactNode = error ? (
+    <p className="fig-dictation-error" data-testid="dictation-error" role="alert">
+      <img
+        src={`${FIGMA_DICTATION}/alert.svg`}
+        alt=""
+        width={14}
+        height={14}
+        aria-hidden
+        className="fig-dictation-error-icon"
+      />
+      {error}
+    </p>
+  ) : null;
+
   return (
     <>
       <button
@@ -939,23 +955,11 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
           className="fig-travail-composer-mic-icon"
         />
       </button>
-      {error ? (
-        <p
-          className="fig-dictation-error"
-          data-testid="dictation-error"
-          role="alert"
-        >
-          <img
-            src={`${FIGMA_DICTATION}/alert.svg`}
-            alt=""
-            width={14}
-            height={14}
-            aria-hidden
-            className="fig-dictation-error-icon"
-          />
-          {error}
-        </p>
-      ) : null}
+      {errorNotice
+        ? props.errorSlot
+          ? createPortal(errorNotice, props.errorSlot)
+          : errorNotice
+        : null}
     </>
   );
 }

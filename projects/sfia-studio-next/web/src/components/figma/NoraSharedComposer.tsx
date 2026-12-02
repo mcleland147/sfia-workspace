@@ -43,6 +43,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [imeComposing, setImeComposing] = useState(false);
   const [dictationActive, setDictationActive] = useState(false);
+  const [dictationErrorSlot, setDictationErrorSlot] = useState<HTMLDivElement | null>(null);
 
   const dictationProjectId = props.projectId;
   const dictationPreparationId = props.projectId ? undefined : props.preparationId;
@@ -99,6 +100,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
       disabled={composerLocked || props.busy}
       enabled={props.dictationEnabled === true}
       onActiveChange={setDictationActive}
+      errorSlot={dictationErrorSlot}
     />
   ) : null;
 
@@ -243,6 +245,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
           />
         </button>
       </div>
+      <div ref={setDictationErrorSlot} className="fig-dictation-error-slot" />
       {props.status ? (
         <p className="sr-only" data-testid="thread-nora-status" role="status">
           {props.status}
