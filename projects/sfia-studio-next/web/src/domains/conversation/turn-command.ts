@@ -5,7 +5,7 @@
  */
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { conversationTurnCommands, messages } from "@/db/schema";
+import { conversationTurnCommands, messages, trajectoryQualificationOperations } from "@/db/schema";
 import { newId } from "@/lib/ids";
 import { StudioError } from "@/lib/http-errors";
 import { fingerprintRequest, newOperationId } from "@/lib/observability";
@@ -60,6 +60,11 @@ export type TurnOwnershipFence = {
   ownerToken: string;
   /** Optional test injection before the ownership lock inside the write TX. */
   beforeFenceCheck?: () => Promise<void>;
+  /**
+   * Qualification operation ownership, checked inside the same write transaction.
+   * Used when the durable write is not a conversation turn (initial consolidation).
+   */
+  qualification?: { operationId: string; ownerToken: string };
 };
 
 /** Forces terminal TX rollback when CAS cannot apply after a side-effect attempt. */
@@ -88,6 +93,28 @@ export async function assertTurnFenceInTx(
   if (fence.beforeFenceCheck) {
     await fence.beforeFenceCheck();
   }
+  if (fence.qualification) {
+    await tx.execute(
+      sql`select id from trajectory_qualification_operations
+          where id = ${fence.qualification.operationId}
+            and owner_token = ${fence.qualification.ownerToken}
+          for share`,
+    );
+    const qualificationRow = (
+      await tx
+        .select({ id: trajectoryQualificationOperations.id })
+        .from(trajectoryQualificationOperations)
+        .where(
+          and(
+            eq(trajectoryQualificationOperations.id, fence.qualification.operationId),
+            eq(trajectoryQualificationOperations.ownerToken, fence.qualification.ownerToken),
+          ),
+        )
+        .limit(1)
+    )[0];
+    if (!qualificationRow) return false;
+  }
+  if (!fence.commandId) return Boolean(fence.qualification);
   await tx.execute(
     sql`select id from conversation_turn_commands
         where id = ${fence.commandId}

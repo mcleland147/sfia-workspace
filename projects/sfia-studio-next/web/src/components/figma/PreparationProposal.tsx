@@ -240,7 +240,7 @@ export function PreparationProposal(props: {
             </div>
           ))}
           {openCombined.length > 1
-            ? openCombined.slice(1, 4).map((q, i) => (
+            ? openCombined.slice(1).map((q, i) => (
                 <p key={`oq-${i}`} className="sas-preview-open-extra">
                   · {q}
                 </p>

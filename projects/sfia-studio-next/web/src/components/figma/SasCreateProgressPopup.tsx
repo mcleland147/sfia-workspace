@@ -13,12 +13,9 @@ import {
  * Frame 1022:164, référence 702×823. Assets locaux identiques aux icônes de la frame.
  */
 const ASSET = {
-  halo: "/figma/sas06/icone-halo.svg",
-  analyse: "/figma/sas06/icone-analyse.svg",
   confirmCircle: "/figma/sas06/confirmation-cercle.svg",
   confirmIcon: "/figma/sas06/icone-confirme.svg",
   focusHalo: "/figma/sas06/focus-halo.svg",
-  evaluation: "/figma/sas06/icone-evaluation.svg",
   wait: "/figma/sas06/repere-attente.svg",
   info: "/figma/sas06/icone-information.svg",
 } as const;
@@ -143,27 +140,6 @@ export function SasCreateProgressPopup(props: {
 
         <div className="flex items-start justify-between gap-3" style={{ padding: "28px 35px 0" }}>
           <div className="flex items-center gap-4">
-            <div className="relative" style={{ width: 52, height: 52 }} aria-hidden>
-              {/* Native Figma SVGs — preserve root width/height attributes */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={ASSET.halo} alt="" width={52} height={52} />
-              {outcome === "RUNNING" ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={ASSET.focusHalo}
-                  alt=""
-                  width={52}
-                  height={52}
-                  className="fig-sas-progress-ring-spin absolute inset-0"
-                  data-terminal="0"
-                  data-testid="sas-create-header-spin"
-                />
-              ) : null}
-              <span className="absolute inset-0 flex items-center justify-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={ASSET.analyse} alt="" width={30} height={30} />
-              </span>
-            </div>
             <p
               className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7477ed]"
               data-testid="sas-create-progress-kicker"
@@ -260,10 +236,6 @@ export function SasCreateProgressPopup(props: {
                         data-testid="sas-create-progress-spin"
                         aria-hidden
                       />
-                      <span className="absolute inset-0 flex items-center justify-center">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={ASSET.evaluation} alt="" width={19} height={19} />
-                      </span>
                       <span className="sr-only">
                         {current ? "Étape en cours" : null}
                       </span>

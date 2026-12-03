@@ -1108,6 +1108,7 @@ export async function processInitialQualification(
           .filter(Boolean),
         previewSummary: prep?.previewSummary ?? "",
         assertStillOwner: () => stillOwnsOperation(claimed.id, ownerToken),
+        ownerFence: { operationId: claimed.id, ownerToken },
         operationId: claimed.id,
       });
       const saved = await updateOpIfOwner(claimed.id, ownerToken, {

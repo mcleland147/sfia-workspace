@@ -15,7 +15,6 @@ import {
   processInitialQualification,
 } from "@/domains/pilotage/initial-qualification";
 import { listProjectKnowledge } from "@/domains/knowledge/journal";
-import { capitalizeAcquis, ensureSubject } from "@/domains/knowledge/service";
 import { postUserMessageAndNora } from "@/domains/conversation/service";
 import { newId } from "@/lib/ids";
 
@@ -54,17 +53,16 @@ async function main(): Promise<void> {
       .limit(1)
   )[0];
   if (!conversation) throw new Error("CONVERSATION_ABSENT");
-  const longAccess = `${"Le fonctionnement quotidien des sites est déjà connu du Pilote et ne change pas l'organisation. ".repeat(70)}Le code d'accès atelier du site Belvédère est Atelier-Bleu-17.`;
   const thread = [
-    "Je veux centraliser les interventions de maintenance technique. Nous avons trois sites, Rivage, Belvédère et Aurore-Centre, douze techniciens, et environ deux cents demandes par mois, aujourd'hui reçues par mail et par téléphone.",
-    "Je retiens une organisation multisite et un volume déjà significatif. Le canal actuel est dispersé.",
-    longAccess,
-    "Je note le complément sur le fonctionnement quotidien.",
-    "Le technicien de nuit du site Rivage s'appelle Hélène Marcadet. Cette précision ne change pas l'organisation des files.",
-    "Souhaitez-vous une seule file de demandes pour les trois sites ?",
-    "Non. Cette question est tranchée : chaque site conserve sa file. Il ne faut pas la rouvrir. Il reste à définir comment combiner l'urgence et l'impact, qui peut saisir une demande, et quels indicateurs le responsable de site doit voir.",
-    "Je retiens des files séparées. La saisie, les indicateurs et la règle d'urgence restent ouverts.",
-    "L'objectif est que le responsable suive l'avancement et que le technicien clôture avec un compte rendu. Le premier résultat utile serait le parcours de traitement, de la demande jusqu'à la clôture.",
+    "Je veux un suivi commun pour le réseau de bibliothèques municipales de Valclaire. Il y a quatre sites : Centre, Gare, Collège et Médiathèque du Parc. Environ 35 000 documents, douze agents et des bénévoles le samedi.",
+    "Je retiens quatre sites et un fonds déjà important. Les équipes ne voient pas aujourd'hui le même catalogue.",
+    "Les prêts et les retards sont suivis dans un tableur du site Centre. Les réservations d'ouvrages arrivent par téléphone et ne sont pas reliées au prêt. Chaque site gère ses rayons, mais les achats sont décidés par l'équipe du Centre.",
+    "Le catalogue, les prêts et les réservations sont donc trois sujets liés, avec des responsabilités différentes.",
+    "Le libraire partenaire livre le jeudi, une fois par semaine. Les nouveautés sont mises en rayon le lendemain par le site qui les reçoit. Les horaires d'ouverture diffèrent : le Centre est ouvert jusqu'à 19 h, les autres ferment à 18 h.",
+    "La livraison hebdomadaire du jeudi et les horaires font partie du fonctionnement actuel.",
+    "On ne sait pas encore qui valide une acquisition exceptionnelle. Le budget annuel des achats est voté en mars, mais le circuit de signature au-dessus d'un certain montant n'est pas fixé. Ce point reste ouvert.",
+    "Le budget de mars est un cadre. La signature des achats exceptionnels reste à définir.",
+    "Le premier résultat utile serait de savoir où est un document, qui l'a emprunté, et quelles réservations sont en attente. Le projet s'appelle Réseau Valclaire.",
   ];
   const messageIds: string[] = [];
   for (let i = 0; i < thread.length; i += 1) {
@@ -82,9 +80,9 @@ async function main(): Promise<void> {
   await db
     .update(preparations)
     .set({
-      previewName: "Interventions multisites live",
+      previewName: "Réseau Valclaire",
       previewSummary:
-        "Centraliser les interventions techniques de trois sites. Les files restent séparées. La règle d'urgence et d'impact, la saisie et les indicateurs restent à préciser.",
+        "Suivre le réseau de quatre bibliothèques : catalogue, prêts, réservations, livraisons et achats. La signature des acquisitions exceptionnelles reste ouverte.",
       projectionJson: {
         schemaVersion: 1,
         preparationId,
@@ -92,32 +90,32 @@ async function main(): Promise<void> {
         updatedFromTurnKey: "live-thread",
         observedAt: new Date().toISOString(),
         name: {
-          value: "Interventions multisites live",
+          value: "Réseau Valclaire",
           status: "NEEDS_CONFIRMATION",
           source: { kind: "PILOT_TURN", ref: "live" },
           isCurrent: true,
         },
         intention: {
-          value: "Centraliser le suivi des interventions techniques multisites.",
+          value: "Donner une vue commune du réseau de bibliothèques de Valclaire.",
           status: "NEEDS_CONFIRMATION",
           source: { kind: "PILOT_TURN", ref: "live" },
           isCurrent: true,
         },
         desiredOutcome: {
-          value: "Un parcours de la demande jusqu'à la clôture, avec un compte rendu.",
+          value: "Savoir où est un document, qui l'a emprunté et quelles réservations attendent.",
           status: "NEEDS_CONFIRMATION",
           source: { kind: "PILOT_TURN", ref: "live" },
           isCurrent: true,
         },
         initialScope: {
-          value: "Trois sites, douze techniciens, demandes par mail et téléphone.",
+          value: "Quatre bibliothèques, prêts, réservations, livraisons et achats.",
           status: "NEEDS_CONFIRMATION",
           source: { kind: "PILOT_TURN", ref: "live" },
           isCurrent: true,
         },
         openQuestions: [
           {
-            value: "Comment combiner l'urgence et l'impact ?",
+            value: "Qui valide une acquisition exceptionnelle ?",
             status: "NEEDS_CONFIRMATION",
             source: { kind: "PILOT_TURN", ref: "live" },
             isCurrent: true,
@@ -128,23 +126,13 @@ async function main(): Promise<void> {
     })
     .where(eq(preparations.id, preparationId));
 
-  const seeded = await ensureSubject(pilotId, preparationId, "Organisation des sites");
-  if (seeded.status !== "AVAILABLE") throw new Error(`SEED_SUBJECT_${seeded.status}`);
-  const seededAcquis = await capitalizeAcquis(pilotId, preparationId, {
-    statement: "Le service couvre trois sites et douze techniciens.",
-    kind: "HYPOTHESIS",
-    subjectId: seeded.subjectId,
-    provenance: { sourceKind: "message", epistemic: "hypothesized" },
-  });
-  if (seededAcquis.status !== "AVAILABLE") throw new Error(`SEED_ACQUIS_${seededAcquis.status}`);
-
   const created = await createProjectCommand({
     pilotId,
     preparationId,
     expectedCreationRevision: prep.creationRevision,
-    projectName: "Interventions multisites live",
+    projectName: "Réseau Valclaire",
     previewSummary:
-      "Centraliser les interventions techniques de trois sites. Les files restent séparées.",
+      "Suivre le réseau de quatre bibliothèques : catalogue, prêts, réservations, livraisons et achats.",
     idempotencyKey: `live-consol-${preparationId}`,
     expectInitialQualification: true,
   });
@@ -168,7 +156,7 @@ async function main(): Promise<void> {
   const followUp = await postUserMessageAndNora(
     pilotId,
     preparationId,
-    "Je prépare la consigne de nuit. De quoi ai-je besoin pour le Belvédère et pour le Rivage, et les trois sites mettent-ils leurs demandes dans la même file ?",
+    "Je corrige la livraison : le libraire ne passe plus le jeudi. Il livre deux fois par semaine, le mardi et le vendredi. Le réseau compte toujours quatre bibliothèques. Pour les achats exceptionnels, le budget voté en mars reste le cadre, mais personne n'a encore décidé qui signe au-dessus de 2 000 euros.",
     { clientTurnKey: `live-follow-${preparationId}` },
   );
   const followUpMs = Date.now() - followUpStarted;
@@ -242,15 +230,12 @@ async function main(): Promise<void> {
     forecastSteps: projection?.forecastSteps ?? null,
     thread: {
       length: thread.join("\n").length,
-      longMessageId: messageIds[2],
-      longMessageChars: longAccess.length,
-      middleMessageId: messageIds[4],
-      correctionMessageId: messageIds[6],
+      messageIds,
     },
     markersInJournal: {
-      accessCode: journalText.includes("Atelier-Bleu-17"),
-      nightTechnician: journalText.includes("Hélène Marcadet"),
-      separateQueues: /file/i.test(journalText),
+      fourSites: /quatre|Centre|Gare/.test(journalText),
+      thursdayDelivery: /jeudi/.test(journalText),
+      exceptionalPurchase: /exceptionnel/.test(journalText),
     },
     followUp: {
       elapsedMs: followUpMs,
@@ -259,11 +244,20 @@ async function main(): Promise<void> {
       toolCallsObserved: followUp.toolCallsObserved ?? null,
       modelRequested: followUp.policy?.modelRequested ?? null,
       effortRequested: followUp.policy?.effortRequested ?? null,
-      replyContainsAccessCode: replyText.includes("Atelier-Bleu-17"),
-      replyContainsNightTechnician: replyText.includes("Hélène Marcadet"),
-      replyContainsSeparateQueues: /s[eé]par/i.test(replyText) || /propre file|chaque site/i.test(replyText),
-      replyExcerpt: replyText.slice(0, 1200),
+      replyExcerpt: replyText.slice(0, 800),
       newAcquis,
+      subjectsAfter: enriched.subjects.map((subject) => ({
+        id: subject.id,
+        title: subject.title,
+        parentSubjectId: subject.parentSubjectId,
+        summary: enriched.summariesBySubjectId[subject.id]?.summaryMarkdown ?? null,
+      })),
+      currentAcquis: enriched.acquis
+        .filter((row) => row.status === "CURRENT")
+        .map((row) => ({ id: row.id, subjectId: row.subjectId, statement: row.statement })),
+      openPoints: enriched.openPoints
+        .filter((row) => row.status === "OPEN")
+        .map((row) => ({ id: row.id, subjectId: row.subjectId, statement: row.statement })),
     },
   };
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);

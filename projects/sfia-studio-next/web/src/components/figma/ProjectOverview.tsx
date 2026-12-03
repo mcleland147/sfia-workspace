@@ -8,6 +8,7 @@ import {
   displayableCycleObjective,
 } from "@/domains/pilotage/cycle-objective-display";
 import type { ActivityFreshness } from "@/lib/project-projection-sync";
+import { cycleTypeSentenceLabel } from "@/domains/pilotage/cycle-type-labels";
 
 type ActivityBundle = {
   openSubjects: { count: number; examples: Array<{ id: string; title: string }> };
@@ -16,14 +17,8 @@ type ActivityBundle = {
   openPointsCount: number;
 };
 
-const CYCLE_LABELS: Record<string, string> = {
-  CADRAGE: "Cadrage",
-  CONCEPTION_FONCTIONNELLE: "Conception fonctionnelle",
-  UX_UI: "Conception UX",
-};
-
 function cycleLabel(type: string): string {
-  return CYCLE_LABELS[type] ?? type.replace(/_/g, " ");
+  return cycleTypeSentenceLabel(type);
 }
 
 /** Next envisaged cycle label from retained/proposed forecast — never illustrative Figma copy. */
@@ -141,7 +136,7 @@ export function ProjectOverview(props: {
               {cycleObjective ?? CYCLE_OBJECTIVE_PENDING_LABEL}
             </p>
             <div className="my-5 h-px shrink-0 bg-[#2b3850]" data-testid="project-overview-state-sep" />
-            <div className="mt-auto flex items-center justify-between gap-4">
+            <div className="mt-auto flex flex-col items-start gap-3">
               <p
                 className="text-[13px] leading-relaxed text-[#a3b0c7]"
                 data-testid="project-overview-next-envisaged"
@@ -152,7 +147,7 @@ export function ProjectOverview(props: {
               </p>
               <button
                 type="button"
-                className="shrink-0 text-sm font-semibold text-[#7477ed] underline-offset-2 hover:underline"
+                className="whitespace-nowrap text-sm font-semibold text-[#7477ed] underline-offset-2 hover:underline"
                 onClick={props.onOpenTrajectoire}
                 data-testid="project-overview-see-trajectory"
               >

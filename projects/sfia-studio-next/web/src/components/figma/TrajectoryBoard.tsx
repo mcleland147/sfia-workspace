@@ -9,16 +9,10 @@ import {
   CYCLE_OBJECTIVE_PENDING_LABEL,
   displayableCycleObjective,
 } from "@/domains/pilotage/cycle-objective-display";
-
-const CYCLE_LABELS: Record<string, string> = {
-  CADRAGE: "Cadrage",
-  CONCEPTION_FONCTIONNELLE: "Conception fonctionnelle",
-  UX_UI: "Conception UX",
-  BACKLOG: "Backlog",
-};
+import { cycleTypeSentenceLabel } from "@/domains/pilotage/cycle-type-labels";
 
 function labelCycle(type: string): string {
-  return CYCLE_LABELS[type] ?? type.replace(/_/g, " ");
+  return cycleTypeSentenceLabel(type);
 }
 
 type DetailView =
@@ -461,6 +455,7 @@ function PropositionInitialeCard(props: {
                 {step.rationale ? (
                   <p className="line-clamp-3 text-sm text-[#a3b0c7]">{step.rationale}</p>
                 ) : null}
+                <p className="text-sm font-semibold text-[#7477ed]">Voir le détail du cycle ↗</p>
               </button>
               {idx < props.forecast.length - 1 ? (
                 <span className="self-center text-[#7787a4]" aria-hidden>

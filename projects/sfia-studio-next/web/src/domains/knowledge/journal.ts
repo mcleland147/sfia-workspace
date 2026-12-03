@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import { and, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
+import { assertTurnFenceInTx, type TurnOwnershipFence } from "@/domains/conversation/turn-command";
 import {
   conversations,
   documentRevisions,
@@ -257,6 +258,8 @@ export async function appendSubjectSummaryRevision(
     qualifiedSources?: Awaited<ReturnType<typeof qualifyProvenanceSource>>[];
     /** When true (default), refuse overclaiming established facts over unresolved contradictions. */
     enforceHonesty?: boolean;
+    /** Re-checked inside the summary transaction. A lost owner does not commit. */
+    turnFence?: TurnOwnershipFence;
   },
 ) {
   const markdown = input.summaryMarkdown.trim();
@@ -342,6 +345,10 @@ export async function appendSubjectSummaryRevision(
 
   try {
     return await db.transaction(async (tx) => {
+      if (input.turnFence) {
+        const owned = await assertTurnFenceInTx(tx, input.turnFence);
+        if (!owned) return { status: "FAILED" as const, reason: "TURN_OWNERSHIP_LOST" };
+      }
       await tx.execute(
         sql`select id from knowledge_subjects where id = ${subjectId} and owner_pilot_id = ${pilotId} for update`,
       );

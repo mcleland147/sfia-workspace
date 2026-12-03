@@ -196,6 +196,8 @@ export const QualifiedIntentItemSchema = z.object({
       supersedesAcquisId: z.string().max(120).optional(),
       /** When an ACQUIS factually closes an open point, Nora may cite its id. */
       resolvesOpenPointId: z.string().max(120).optional(),
+      /** Reformulate an existing open point without closing it. A partial answer stays open. */
+      revisesOpenPointId: z.string().max(120).optional(),
       /**
        * E1-REL-04 — short canonical open-point title (métier), distinct from detailed statement.
        * Studio persists it; display must not re-derive via LLM.
@@ -1158,6 +1160,7 @@ export type KnowledgeCapitalisationProposal = {
   continuityReason?: string;
   supersedesAcquisId?: string;
   resolvesOpenPointId?: string;
+  revisesOpenPointId?: string;
   relevantAcquisIds?: string[];
   relevantOpenPointIds?: string[];
   openPointTitle?: string;
@@ -1220,6 +1223,7 @@ export function extractKnowledgeProposals(
       continuityReason: intent.parameters.continuityReason?.trim() || undefined,
       supersedesAcquisId: intent.parameters.supersedesAcquisId?.trim() || undefined,
       resolvesOpenPointId: intent.parameters.resolvesOpenPointId?.trim() || undefined,
+      revisesOpenPointId: intent.parameters.revisesOpenPointId?.trim() || undefined,
       relevantAcquisIds: intent.parameters.relevantAcquisIds?.filter(Boolean),
       relevantOpenPointIds: intent.parameters.relevantOpenPointIds?.filter(Boolean),
       openPointTitle: intent.parameters.openPointTitle?.trim() || undefined,

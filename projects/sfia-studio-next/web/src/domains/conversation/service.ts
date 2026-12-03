@@ -2978,6 +2978,11 @@ export async function postUserMessageAndNora(
                     c.kind === "acquis" ||
                     c.kind === "open_point"),
               );
+              const blocking = step.capitalisations.find((c) => {
+                if (c.intentId !== id) return false;
+                const status = c.status.toUpperCase();
+                return status !== "AVAILABLE" && status !== "OK" && status !== "APPLIED" && Boolean(c.reason);
+              });
               recordKnowledgeEffect(
                 knowledgeEffectFromCapitalisation({
                   intentId: id,
@@ -2986,9 +2991,10 @@ export async function postUserMessageAndNora(
                   ownerRef:
                     primary && typeof primary.id === "string" ? primary.id : null,
                   reason:
-                    primary && "reason" in primary
-                      ? String((primary as { reason?: string }).reason ?? "") || null
-                      : null,
+                    (blocking?.reason ??
+                      (primary && "reason" in primary
+                        ? String((primary as { reason?: string }).reason ?? "")
+                        : "")) || null,
                   attempted: true,
                 }),
               );

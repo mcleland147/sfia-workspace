@@ -11,9 +11,9 @@ function proposalLabel(kind: string | null | undefined): string {
     case "ACQUIS":
       return "connaissance capitalisée";
     case "OPEN_POINT":
-      return "point à clarifier";
+      return "question ouverte";
     case "SUBJECT":
-      return "sujet retenu";
+      return "mise à jour du sujet";
     case "DECISION":
       return "décision enregistrée";
     default:
@@ -22,6 +22,25 @@ function proposalLabel(kind: string | null | undefined): string {
 }
 
 const OPERATIONAL_SUCCESS = new Set(["AVAILABLE", "APPLIED", "CREATED", "UPDATED"]);
+
+/** Pilot-facing reason. Internal codes stay out of the conversation. */
+function pilotFacingReason(reason: string): string {
+  if (!reason) return "";
+  if (reason.startsWith("SYNTHESIS_OVERCLAIMS")) {
+    return "la synthèse présentait une certitude que les sources ne permettent pas";
+  }
+  if (reason.startsWith("UNRESOLVED_CONTRADICTION")) {
+    return "une contradiction du sujet n'était pas visible dans la synthèse";
+  }
+  if (reason === "NO_SIGNIFICANT_CHANGE") {
+    return "la synthèse proposée reprenait déjà la synthèse actuelle";
+  }
+  if (reason === "EXPECTED_REVISION_MISMATCH") {
+    return "une révision plus récente du sujet a été conservée";
+  }
+  if (/^[A-Z0-9_]+$/.test(reason)) return "";
+  return reason;
+}
 
 function isOperationalKnowledgeSuccess(effect: TurnKnowledgeEffect): boolean {
   const st = (effect.status ?? "UNKNOWN").toUpperCase();
@@ -41,7 +60,7 @@ export function knowledgeEffectFactLines(
   for (const k of effects) {
     const st = (k.status ?? "UNKNOWN").toUpperCase();
     const label = proposalLabel(k.proposalKind);
-    const why = (k.reason ?? "").trim().slice(0, 220);
+    const why = pilotFacingReason((k.reason ?? "").trim()).slice(0, 220);
 
     switch (st) {
       case "AVAILABLE":

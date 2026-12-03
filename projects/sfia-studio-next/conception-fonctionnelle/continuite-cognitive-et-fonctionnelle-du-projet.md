@@ -158,7 +158,7 @@ Le Journal sert à Nora pour comprendre le projet, choisir son contexte et retro
 
 `read_subject_knowledge` donne la synthèse courante, le parent, les enfants, les acquis, les points ouverts et les identifiants des messages qui les constituent. `read_conversation_messages` lit ces messages en entier, par fragments lorsqu'un message est long. Les messages déjà rattachés à un sujet sont une base de recherche, pas une frontière : l'historique autorisé permet de trouver un échange qui n'y figure pas encore.
 
-Nora juge si le contexte suffit. S'il ne suffit pas, elle poursuit la lecture dans le budget technique. S'il suffit, elle répond sans relire tout le projet. Une découverte utile enrichit le sujet existant par les propositions D4 déjà propriétaires, avec les messages sources réellement cités. Aucun second Journal et aucune reconsolidation des projets déjà créés.
+Nora juge si le contexte suffit. S'il ne suffit pas, elle poursuit la lecture dans le budget technique. S'il suffit, elle répond sans relire tout le projet. Une découverte utile enrichit le sujet existant par les propositions D4 déjà propriétaires, avec les messages sources réellement cités. Une information équivalente remplace ou précise l'acquis cité. Si un sous-sujet rend la synthèse du parent actuellement fausse, Nora révise ce parent, sans réécrire tous les parents et sans y coller les synthèses enfants. Une réponse partielle reformule le point ouvert et le laisse ouvert. Aucun second Journal et aucune reconsolidation des projets déjà créés.
 
 ## 7. Décisions durables et arbitrages de travail
 

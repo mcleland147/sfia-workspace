@@ -6,6 +6,7 @@ import {
   documents,
   knowledgeAcquis,
   messages,
+  knowledgeOpenPointEvents,
   knowledgeOpenPoints,
   knowledgeSubjectEvents,
   knowledgeSubjects,
@@ -53,13 +54,9 @@ export {
   editorialDisplayBullet,
   prioritizeAcquisForJournalDisplay,
   prioritizeOpenPointsForJournalDisplay,
-  composeSubjectSummaryFromCurrentKnowledge,
 } from "./journal-editorial";
+import { editorialCompactKnowledgeStatement } from "./journal-editorial";
 
-import {
-  editorialCompactKnowledgeStatement,
-  composeSubjectSummaryFromCurrentKnowledge,
-} from "./journal-editorial";
 import {
   orderSubjectCreatesByDependency,
   resolveBatchParentRef,
@@ -418,6 +415,8 @@ export async function openPoint(
     turnFence?: TurnOwnershipFence;
     /** Short canonical title (E1-REL-04) — stored in provenance, no schema migration. */
     canonicalTitle?: string;
+    /** Reformulate this open point and keep it open. A partial answer does not resolve it. */
+    revisesOpenPointId?: string;
   },
 ) {
   const ctx = await assertPrep(pilotId, preparationId);
@@ -433,6 +432,53 @@ export async function openPoint(
     }
   }
   const canonicalTitle = input.canonicalTitle?.trim().slice(0, 120) || undefined;
+  if (input.revisesOpenPointId?.startsWith("opn_")) {
+    const current = (
+      await db
+        .select()
+        .from(knowledgeOpenPoints)
+        .where(
+          and(
+            eq(knowledgeOpenPoints.id, input.revisesOpenPointId),
+            eq(knowledgeOpenPoints.ownerPilotId, pilotId),
+            eq(knowledgeOpenPoints.preparationId, preparationId),
+          ),
+        )
+        .limit(1)
+    )[0];
+    if (!current) return { status: "FAILED" as const, reason: "OPEN_POINT_FOREIGN_OR_UNKNOWN" };
+    if (current.status !== "OPEN") return { status: "FAILED" as const, reason: "OPEN_POINT_NOT_OPEN" };
+    const revised = await db.transaction(async (tx) => {
+      if (input.turnFence) {
+        const owned = await assertTurnFenceInTx(tx as Tx, input.turnFence);
+        if (!owned) return { status: "OWNERSHIP_LOST" as const };
+      }
+      await tx
+        .update(knowledgeOpenPoints)
+        .set({
+          statement,
+          subjectId: input.subjectId ?? current.subjectId,
+          updatedAt: new Date(),
+        })
+        .where(eq(knowledgeOpenPoints.id, current.id));
+      await tx.insert(knowledgeOpenPointEvents).values({
+        id: newId("opev"),
+        openPointId: current.id,
+        preparationId,
+        projectId: ctx.project?.id ?? null,
+        ownerPilotId: pilotId,
+        eventType: "REVISED",
+        reason: current.statement.slice(0, 500),
+        actorKind: "nora",
+        provenanceJson: provenanceString(input.provenance),
+      });
+      return { status: "OK" as const };
+    });
+    if (revised.status === "OWNERSHIP_LOST") {
+      return { status: "FAILED" as const, reason: "TURN_OWNERSHIP_LOST" };
+    }
+    return { status: "AVAILABLE" as const, openPointId: current.id };
+  }
   const existing = (
     await db
       .select({ id: knowledgeOpenPoints.id })
@@ -1489,6 +1535,8 @@ export async function maybeCapitalizeFromExchange(
     /** When set, cited ids outside this list are dropped. Never invented. */
     allowedMessageIds?: string[];
     turnFence?: TurnOwnershipFence;
+    /** Summary revision observed before the provider call. A newer revision is kept. */
+    summaryRevisionBySubjectId?: Record<string, number>;
     /** Typed proposals from durable qualification — required for any write. */
     proposals?: Array<{
       intentId: string;
@@ -1502,6 +1550,7 @@ export async function maybeCapitalizeFromExchange(
       continuityReason?: string;
       supersedesAcquisId?: string;
       resolvesOpenPointId?: string;
+      revisesOpenPointId?: string;
       relevantAcquisIds?: string[];
       relevantOpenPointIds?: string[];
       openPointTitle?: string;
@@ -1602,11 +1651,6 @@ export async function maybeCapitalizeFromExchange(
       ownershipLost: true as const,
     };
   }
-  /** Subjects that already received an explicit SUBJECT summary this turn. */
-  const subjectsWithExplicitSummary = new Set<string>();
-  /** Subjects that gained significant CURRENT acquis this turn (may need synthesis). */
-  const subjectsTouchedByAcquis = new Set<string>();
-
   async function writeSubjectSummary(
     targetSubjectId: string,
     summaryMarkdown: string,
@@ -1617,11 +1661,12 @@ export async function maybeCapitalizeFromExchange(
       epistemic: "hypothesized" | "recommended" | "established" | "limited";
       sourceMessageIds?: string[];
     },
-  ) {
-    if (!projectId) return;
-    if (summaryMarkdown.length < 12) return;
-    if (summaryMarkdown.toLowerCase() === titleNorm.toLowerCase()) return;
+  ): Promise<boolean> {
+    if (!projectId) return false;
+    if (summaryMarkdown.length < 12) return false;
+    if (summaryMarkdown.toLowerCase() === titleNorm.toLowerCase()) return false;
     const { appendSubjectSummaryRevision } = await import("@/domains/knowledge/journal");
+    const seenRevision = input.summaryRevisionBySubjectId?.[targetSubjectId];
     const syn = await appendSubjectSummaryRevision(pilotId, projectId, targetSubjectId, {
       summaryMarkdown: summaryMarkdown.slice(0, 5000),
       provenance: provenanceFor(
@@ -1636,6 +1681,8 @@ export async function maybeCapitalizeFromExchange(
       ),
       operationId: `${input.generationId}:${targetSubjectId}`,
       idempotencyKey: `subj-summary:${targetSubjectId}:${input.generationId}`,
+      expectedRevision: seenRevision,
+      turnFence: fence,
     });
     results.push({
       intentId: p.intentId,
@@ -1645,6 +1692,7 @@ export async function maybeCapitalizeFromExchange(
       epistemicNote: p.continuityReason,
       reason: "reason" in syn ? String(syn.reason) : undefined,
     });
+    return syn.status === "FAILED" && "reason" in syn && syn.reason === "TURN_OWNERSHIP_LOST";
   }
 
   /** Map subjectTitle (normalized) → id for subjects created in this batch. */
@@ -1684,7 +1732,6 @@ export async function maybeCapitalizeFromExchange(
         });
         const title = (p.subjectTitle ?? p.statement).trim().slice(0, 120);
         await writeSubjectSummary(batchCreated, p.statement.trim(), title.trim(), p);
-        subjectsWithExplicitSummary.add(batchCreated);
         continue;
       }
       // Prefer explicit subjectId for synthesis revision / reparent / org on an existing subject.
@@ -1737,7 +1784,6 @@ export async function maybeCapitalizeFromExchange(
               (p.subjectTitle ?? check.subject.title).trim(),
               p,
             );
-            subjectsWithExplicitSummary.add(subjectId);
             continue;
           }
           if (p.subjectOrganization === "SPLIT") {
@@ -1775,7 +1821,6 @@ export async function maybeCapitalizeFromExchange(
             if (split.status === "AVAILABLE" && "newSubjectId" in split && split.newSubjectId) {
               subjectId = split.newSubjectId;
               await writeSubjectSummary(split.newSubjectId, p.statement.trim(), newTitle, p);
-              subjectsWithExplicitSummary.add(split.newSubjectId);
             }
             continue;
           }
@@ -1884,13 +1929,22 @@ export async function maybeCapitalizeFromExchange(
             epistemicNote: p.continuityReason,
             intentId: p.intentId,
           });
-          await writeSubjectSummary(
-            subjectId,
-            p.statement.trim(),
-            (p.subjectTitle ?? check.subject.title).trim(),
-            p,
-          );
-          subjectsWithExplicitSummary.add(subjectId);
+          if (
+            await writeSubjectSummary(
+              subjectId,
+              p.statement.trim(),
+              (p.subjectTitle ?? check.subject.title).trim(),
+              p,
+            )
+          ) {
+            return {
+              capitalisations: results,
+              selectionMethod: "semantic-proposals" as const,
+              selectionLimit: "OWNERSHIP_LOST",
+              humanDecisionCreated: false as const,
+              ownershipLost: true as const,
+            };
+          }
           continue;
         }
       }
@@ -1932,8 +1986,15 @@ export async function maybeCapitalizeFromExchange(
           status: s.status,
           epistemicNote: p.continuityReason,
         });
-        await writeSubjectSummary(s.subjectId, p.statement.trim(), title.trim(), p);
-        subjectsWithExplicitSummary.add(s.subjectId);
+        if (await writeSubjectSummary(s.subjectId, p.statement.trim(), title.trim(), p)) {
+          return {
+            capitalisations: results,
+            selectionMethod: "semantic-proposals" as const,
+            selectionLimit: "OWNERSHIP_LOST",
+            humanDecisionCreated: false as const,
+            ownershipLost: true as const,
+          };
+        }
       }
       continue;
     }
@@ -2052,6 +2113,7 @@ export async function maybeCapitalizeFromExchange(
         subjectId: recordSubjectId,
         turnFence: fence,
         canonicalTitle: p.openPointTitle,
+        revisesOpenPointId: p.revisesOpenPointId,
         provenance: provenanceFor(
           p,
           p.epistemic === "established" ? "limited" : p.epistemic,
@@ -2145,9 +2207,6 @@ export async function maybeCapitalizeFromExchange(
               ? `SUPERSEDES:${supersedesAcquisId}`
               : undefined,
       });
-      if (cap.status === "AVAILABLE" && recordSubjectId) {
-        subjectsTouchedByAcquis.add(recordSubjectId);
-      }
 
       if (p.resolvesOpenPointId && projectId && cap.status === "AVAILABLE") {
         const { resolveOpenPointFactually } = await import("@/domains/knowledge/journal");
@@ -2178,7 +2237,6 @@ export async function maybeCapitalizeFromExchange(
           reason: "reason" in resolved ? String(resolved.reason) : undefined,
           epistemicNote: p.continuityReason,
         });
-        if (recordSubjectId) subjectsTouchedByAcquis.add(recordSubjectId);
       }
       continue;
     }
@@ -2194,48 +2252,8 @@ export async function maybeCapitalizeFromExchange(
     });
   }
 
-  // Existing-subject enrichment often arrives as ACQUIS-only. Still re-evaluate synthesis
-  // when durable CURRENT knowledge changed and Nora did not emit an explicit SUBJECT revision.
-  if (projectId) {
-    for (const touchedId of subjectsTouchedByAcquis) {
-      if (subjectsWithExplicitSummary.has(touchedId)) continue;
-      const owned = await loadOwnedSubject(pilotId, preparationId, touchedId);
-      if (!owned || owned.status !== "ACTIVE") continue;
-      const acquisRows = await db
-        .select({
-          statement: knowledgeAcquis.statement,
-        })
-        .from(knowledgeAcquis)
-        .where(
-          and(
-            eq(knowledgeAcquis.ownerPilotId, pilotId),
-            eq(knowledgeAcquis.subjectId, touchedId),
-            eq(knowledgeAcquis.status, "CURRENT"),
-          ),
-        );
-      if (acquisRows.length === 0) continue;
-      const openRows = await db
-        .select({ statement: knowledgeOpenPoints.statement })
-        .from(knowledgeOpenPoints)
-        .where(
-          and(
-            eq(knowledgeOpenPoints.ownerPilotId, pilotId),
-            eq(knowledgeOpenPoints.subjectId, touchedId),
-            eq(knowledgeOpenPoints.status, "OPEN"),
-          ),
-        );
-      const composed = composeSubjectSummaryFromCurrentKnowledge({
-        subjectTitle: owned.title,
-        acquisStatements: acquisRows.map((r) => r.statement),
-        openPointStatements: openRows.map((r) => r.statement),
-      });
-      await writeSubjectSummary(touchedId, composed, owned.title, {
-        epistemic: "recommended",
-        continuityReason:
-          "réévaluation de synthèse après capitalisation d'acquis sur sujet existant",
-      });
-    }
-  }
+  // A subject synthesis is revised only when Nora proposes it.
+  // Acquis on a subject do not rewrite the parent or the subject by concatenation.
 
   return {
     capitalisations: results,

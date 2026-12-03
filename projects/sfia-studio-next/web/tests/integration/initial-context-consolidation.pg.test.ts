@@ -6,13 +6,22 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 const captured = vi.hoisted(() => ({
   snippets: [] as string[][],
+  texts: [] as string[],
   replies: [] as Array<Record<string, unknown>>,
+  segmentTwoSawPrior: false,
 }));
 
 vi.mock("@/domains/conversation/nora-adapter", () => ({
   generateNoraReply: async (input: { userText?: string; contextSnippets?: string[] }) => {
-    captured.snippets.push(input.contextSnippets ?? []);
     const text = input.userText ?? "";
+    const snippets = input.contextSnippets ?? [];
+    captured.snippets.push(snippets);
+    captured.texts.push(text);
+    if (text.includes("Segment 2/")) {
+      captured.segmentTwoSawPrior = snippets.some((row) => row.includes("hebdomadaire"));
+      return captured.replies[1] ?? captured.replies[0];
+    }
+    if (text.includes("Réconcilie")) return captured.replies[captured.replies.length - 1];
     return text.includes("Consolide") ? captured.replies[0] : captured.replies[1];
   },
   mustUseNoraFixture: () => false,
@@ -29,7 +38,7 @@ import {
 } from "@/domains/pilotage/initial-qualification";
 import { consolidateInitialProjectContext } from "@/domains/preparation/initial-context-consolidation";
 import { listProjectKnowledge } from "@/domains/knowledge/journal";
-import { capitalizeAcquis, ensureSubject } from "@/domains/knowledge/service";
+import { capitalizeAcquis, ensureSubject, maybeCapitalizeFromExchange } from "@/domains/knowledge/service";
 import { asNoraQualification } from "../helpers/semantic-fixture-envelopes";
 import { newId } from "@/lib/ids";
 
@@ -412,5 +421,211 @@ describe("PG — initial context consolidation persistence", () => {
     expect(knowledge.acquis.some((row) => row.statement.includes("ne doit pas être écrite"))).toBe(
       false,
     );
+  });
+
+  it("does not commit when qualification ownership is lost inside the write", async () => {
+    const pilotId = newId("pilot");
+    await db.insert(pilots).values({
+      id: pilotId,
+      displayName: "Pilote fence",
+      githubUserId: `gh-${pilotId}`,
+    });
+    const prep = await openOrCreatePreparation(pilotId);
+    await db
+      .update(preparations)
+      .set({ previewName: "Fence transactionnel", previewSummary: "Projet isolé." })
+      .where(eq(preparations.id, prep.id));
+    const conversation = (
+      await db.select({ id: conversations.id }).from(conversations).where(eq(conversations.preparationId, prep.id)).limit(1)
+    )[0];
+    const sourceId = newId("msg");
+    await db.insert(messages).values({
+      id: sourceId,
+      conversationId: conversation!.id,
+      role: "user",
+      content: "Un fait isolé pour le contrôle transactionnel.",
+      status: "COMPLETE",
+      ordinal: 1,
+    });
+    captured.replies = [
+      reply(
+        asNoraQualification({
+          status: "QUALIFIED",
+          goal: "rien",
+          replyDraft: "Rien à écrire.",
+          intents: [],
+        }),
+        "Rien.",
+      ),
+    ];
+    const created = await createProjectCommand({
+      pilotId,
+      preparationId: prep.id,
+      expectedCreationRevision: prep.creationRevision,
+      projectName: "Fence transactionnel",
+      previewSummary: "Projet isolé.",
+      idempotencyKey: `fence-${prep.id}`,
+      expectInitialQualification: true,
+    });
+    expect(created.status).toBe("CREATED");
+    if (created.status !== "CREATED") return;
+    const refused = await maybeCapitalizeFromExchange(pilotId, prep.id, {
+      userText: "Contrôle",
+      assistantText: "Contrôle",
+      generationId: `fence-${prep.id}`,
+      userMessageId: sourceId,
+      proposals: [
+        {
+          intentId: "i-fence",
+          kind: "ACQUIS",
+          statement: "Cette connaissance ne doit pas survivre à la perte de propriété.",
+          epistemic: "hypothesized",
+          subjectTitle: "Contrôle",
+          sourceMessageIds: [sourceId],
+        },
+      ],
+      turnFence: {
+        commandId: "",
+        ownerToken: "",
+        qualification: { operationId: newId("iqop"), ownerToken: newId("iqtk") },
+      },
+    });
+    expect(refused.ownershipLost).toBe(true);
+    const knowledge = await listProjectKnowledge(pilotId, created.projectId);
+    expect(
+      knowledge.acquis.some((row) => row.statement.includes("ne doit pas survivre")),
+    ).toBe(false);
+  });
+
+  it("reconciles a later segment against knowledge written by the previous one", async () => {
+    const pilotId = newId("pilot");
+    await db.insert(pilots).values({
+      id: pilotId,
+      displayName: "Pilote segments",
+      githubUserId: `gh-${pilotId}`,
+    });
+    const prep = await openOrCreatePreparation(pilotId);
+    await db
+      .update(preparations)
+      .set({ previewName: "Segments", previewSummary: "Fil long." })
+      .where(eq(preparations.id, prep.id));
+    const conversation = (
+      await db.select({ id: conversations.id }).from(conversations).where(eq(conversations.preparationId, prep.id)).limit(1)
+    )[0];
+    const firstId = newId("msg");
+    const secondId = newId("msg");
+    await db.insert(messages).values([
+      {
+        id: firstId,
+        conversationId: conversation!.id,
+        role: "user",
+        content: `${"Le rythme de transmission est hebdomadaire. ".repeat(800)}`,
+        status: "COMPLETE",
+        ordinal: 1,
+      },
+      {
+        id: secondId,
+        conversationId: conversation!.id,
+        role: "user",
+        content: `${"La correction tardive remplace ce rythme. ".repeat(800)}`,
+        status: "COMPLETE",
+        ordinal: 2,
+      },
+    ]);
+    captured.segmentTwoSawPrior = false;
+    captured.texts = [];
+    captured.replies = [
+      reply(
+        asNoraQualification({
+          status: "QUALIFIED",
+          goal: "segment 1",
+          replyDraft: "Premier segment.",
+          intents: [
+            {
+              id: "i-week",
+              capabilityId: "d4.record_knowledge",
+              mode: "REQUEST_EFFECT",
+              summary: "Rythme",
+              parameters: {
+                knowledgeKind: "ACQUIS",
+                subjectTitle: "Transmission",
+                knowledgeStatement: "Le rythme de transmission est hebdomadaire.",
+                epistemic: "hypothesized",
+                sourceMessageIds: [firstId],
+              },
+              constraints: [],
+              dependsOn: [],
+              sourceEvidence: [],
+            },
+          ],
+        }),
+        "Premier segment.",
+      ),
+      reply(
+        asNoraQualification({
+          status: "QUALIFIED",
+          goal: "segment 2",
+          replyDraft: "Correction.",
+          intents: [
+            {
+              id: "i-twice",
+              capabilityId: "d4.record_knowledge",
+              mode: "REQUEST_EFFECT",
+              summary: "Correction",
+              parameters: {
+                knowledgeKind: "ACQUIS",
+                subjectTitle: "Transmission",
+                knowledgeStatement: "Le rythme de transmission est de deux fois par semaine.",
+                epistemic: "hypothesized",
+                sourceMessageIds: [secondId],
+              },
+              constraints: [],
+              dependsOn: [],
+              sourceEvidence: [],
+            },
+          ],
+        }),
+        "Correction.",
+      ),
+      reply(
+        asNoraQualification({
+          status: "QUALIFIED",
+          goal: "réconciliation",
+          replyDraft: "Rien de plus.",
+          intents: [],
+        }),
+        "Rien de plus.",
+      ),
+    ];
+    const created = await createProjectCommand({
+      pilotId,
+      preparationId: prep.id,
+      expectedCreationRevision: prep.creationRevision,
+      projectName: "Segments",
+      previewSummary: "Fil long.",
+      idempotencyKey: `seg-${prep.id}`,
+      expectInitialQualification: false,
+    });
+    expect(created.status).toBe("CREATED");
+    if (created.status !== "CREATED") return;
+    const result = await consolidateInitialProjectContext({
+      pilotId,
+      projectId: created.projectId,
+      preparationId: prep.id,
+      projectName: "Segments",
+      intention: "Vérifier la réconciliation.",
+      desiredOutcome: "",
+      initialScope: "",
+      openQuestions: [],
+      previewSummary: "Fil long.",
+      operationId: newId("iqop"),
+      assertStillOwner: async () => true,
+    });
+    expect(result.reason).not.toBe("OWNERSHIP_LOST");
+    expect(captured.segmentTwoSawPrior).toBe(true);
+    expect(captured.texts.some((text) => text.includes("Réconcilie"))).toBe(true);
+    const knowledge = await listProjectKnowledge(pilotId, created.projectId);
+    expect(knowledge.acquis.some((row) => row.statement.includes("hebdomadaire"))).toBe(true);
+    expect(knowledge.acquis.some((row) => row.statement.includes("deux fois par semaine"))).toBe(true);
   });
 });

@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-JOURNAL-RECONCILIATION
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE non modifiée.
+- **branch**: `fix/next-initial-context-consolidation`
+- **HEAD_base**: `bf4c95a5def1d674cba45a31c0b0de121fb202ff`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: la consolidation initiale peut organiser plusieurs sujets et sous-sujets sans quota. Un fil multisegment relit le Journal entre les segments et se termine par une réconciliation. La propriété de l'opération est contrôlée dans la transaction d'écriture. Une synthèse plus récente est conservée. Le verbe métier « confirme » ne bloque plus une synthèse. Les écarts d'interface de la réception Equipéo sont corrigés ou qualifiés. Equipéo et Intervenio ne sont pas réécrits.
+- **preuves**: tests unitaires d'honnêteté de synthèse. Test PostgreSQL sur `sfia_next_e2e` : perte de propriété avant écriture, perte de propriété dans la transaction, segment suivant qui voit l'acquis du précédent, appel de réconciliation seulement si plusieurs segments. Qualification LIVE DEV, Luna medium, projet isolé Réseau Valclaire : parent et deux sous-sujets, puis révision de la livraison hebdomadaire en mardi et vendredi avec historique conservé, point ouvert maintenu sur la signature des achats.
+- **reserves**: la consolidation initiale de ce scénario n'a pas créé d'acquis ni le point ouvert ; ils sont apparus au tour d'évolution. La réconciliation multisegment est prouvée sur un double déterministe, pas sur un appel LIVE long. Les écrans authentifiés n'ont pas été reparcourus dans ce cycle. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-CONTEXT-JOURNAL-EXPLOITATION
 
 - **date_local**: 2026-12-03 (Europe/Paris)

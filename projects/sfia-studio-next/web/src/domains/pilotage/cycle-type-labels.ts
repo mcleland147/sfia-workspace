@@ -23,6 +23,13 @@ export const CYCLE_TYPE_LABELS = {
 
 export type CycleTypeLabelKey = keyof typeof CYCLE_TYPE_LABELS;
 
+/** Sentence case for cards. Acronyms already present in the source stay intact. */
+export function cycleTypeSentenceLabel(type: string): string {
+  const raw = CYCLE_TYPE_LABELS[type as CycleTypeLabelKey];
+  if (!raw) return type;
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
+
 export function isCycleTypeLabelKey(value: string): value is CycleTypeLabelKey {
   return Object.prototype.hasOwnProperty.call(CYCLE_TYPE_LABELS, value);
 }
