@@ -1,190 +1,156 @@
-# Review Pack — SFIA Studio Next — Préqualification technique ML1–ML5
+# Review Pack — SFIA Studio Next — Diagnostic N01 Intervenio
 
-Cycle 9 — QA / validation. Profil Critical. Revue FULL. Mono-cycle.
-Périmètre : `projects/sfia-studio-next/`. Méthode SEF v0.2. Version `0.0.0-dev`. NO RELEASE.
-Aucun fichier produit créé ou modifié. Aucune PR. Aucun merge. Aucun appel fournisseur LIVE ou REAL.
+Cycle 9 — QA / validation. Profil STANDARD. Typologie INC. Revue FULL. Mono-cycle.
+Date : 3 décembre 2026, 02:20 Europe/Paris.
+Aucun fichier produit modifié. Aucune donnée Intervenio écrite. Aucun runtime redémarré. Aucune CI lancée.
 
-## 1. Décision Morris
+## 1. Mandat consommé
 
-GO du 02/12/2026 : création du dossier de qualification et préqualification technique avec Cursor. La campagne utilisateur Intervenio n'est pas lancée. Aucun effet métier LIVE ou REAL n'est autorisé. Dictée et WEB restent acceptés avec réserves. Luna-first est validé. L'allocation adaptative LIVE reste différée.
+Diagnostic des cinq anomalies N01. N01 est accepté par Morris avec réserves. N02 reste suspendu. Le résultat prépare un macro-lot correctif. Il n'est pas un GO Delivery.
 
-## 2. Local Git Truth
+## 2. Git Truth
 
-Worktree de travail : `/Users/morris/Projects/sfia-wt-next-dictation-20261202`.
-Branche : `fix/next-public-web-search`. HEAD : `d2a8325ff650fdfbf65626a8ef8beeeb6f867770`.
-Remote : `https://github.com/mcleland147/sfia-workspace.git`.
-`origin/main` : `a7942d3ffb3374069dc6a2c6b813c68cf29c601b`.
-Arbre web de main : `1d12ea55efeb59f5599e0473a39ed33ca1f7815e`.
-PR intégrée : #693.
-Branche documentaire : `origin/docs/next-integrated-qualification` = `666abc8ff085a829f227e05027214212724d2a71`.
-Parent documentaire : `5e1ba873b4b624769f784eaacab81e637961b928`. Cette branche contient main. Elle n'est pas mergée.
-Écart documentaire : le dossier de préparation modifié et `dossier-qualification-integree.md` ajouté. Aucun code.
-Blobs lus : préparation `1740ddd584e7bec45128f026725e7c4e20371c3e` ; dossier `37bdb7e9967da1ab1a9196ca043ef400bf58c487`.
-Handoff de départ : `569e9d470bf500efc661d0b364c24d09aab1b151`, blob `f9a78985cfd7dc6f1effb8fe62d72841552bd9cb`.
-Blobs de processus confirmés : routage `3315bbae4757ad42255d16cba47d9e32be2a7842`, template `f4fdb488fdf81fa9bf874c1c24c1a22d0cb296c1`, environnements `14b61f0d1265cf85fcca09b028dd09bd8c71597f`, versioning `8bc93e0fafac0f981c446e978a37f5f93d183875`.
+Worktree de travail : `/Users/morris/Projects/sfia-wt-next-dictation-20261202`, branche `fix/next-public-web-search`, HEAD `d2a8325ff650fdfbf65626a8ef8beeeb6f867770`.
+`origin/main` : `a7942d3ffb3374069dc6a2c6b813c68cf29c601b`. Arbre web : `1d12ea55efeb59f5599e0473a39ed33ca1f7815e`.
+Branche documentaire : `21fad6921f0c11f1f65e682e2624c2fd83b09df5`. Blob du dossier v0.3 : `07ceb496962e163f63166a292f4cdd96285861c2`.
+Handoff de départ : `6bb2e45909796e7a30b898fc4441d506f800be03`.
+DEV servi : worktree détaché `/Users/morris/Projects/sfia-workspace-next-main-dev-a7942d3f`, HEAD `a7942d3f`, arbre web `1d12ea55`, statut propre. Build fichier `F2GKiDdPSqTZ-XkS-yErF`. PID 76900. Port 3100. Base `sfia_next_dev` port 5433.
+RECETTE servie : worktree détaché `/Users/morris/Projects/sfia-workspace-next-main-recette-a7942d3f`, mêmes SHA et arbre, statut propre. Build `9Hkl2KTHJt0bSyDsjtCx3` dans le processus et le fichier. PID 76712. Port 3200. Base `sfia_next_recette_ml4` port 5434.
+Les workflows CI ne partent sur push que pour `main`. La branche de revue ne les déclenche pas.
+Checkout historique `main` non déplacé.
 
-Checkout local `main` : `/Users/morris/Projects/sfia-workspace`, HEAD `4b1a058050ae81d56cb6d96b88e8a57380799a86`. Non déplacé.
-Le dépôt est shallow : `.git/shallow` contient 35 frontières. `git merge-base --is-ancestor` échoue localement et `git rev-list` compte 697 commits d'un côté et 1258 de l'autre. Ces comptes sont un artefact du graphe tronqué.
-Comparaison GitHub `4b1a0580...a7942d3f` : `ahead_by` 1737, `behind_by` 0, statut `ahead`. Le checkout local n'a aucun commit propre. Il est un ancêtre que le clone shallow ne peut pas prouver. Aucun reset.
+## 3. Identité du parcours
 
-Lecture et tests effectués depuis le worktree détaché déjà propre `/Users/morris/Projects/sfia-workspace-next-main-dev-a7942d3f`, HEAD `a7942d3f`, sans nouveau worktree et sans modification de fichier. Les processus servis n'ont pas été reconstruits.
+Projet RECETTE `proj_5144a000-c54d-4d8d-bca0-0ee80178c1b0`, nom Intervenio, créé `2026-12-03 00:17:32Z` (01:17 Europe/Paris).
+Préparation `prep_a6c8a7b2-fa91-4a62-9ebc-faffbe10f41b`, statut ATTACHED, révision 4, qualification initiale attendue.
+Conversation `conv_c1b3fe4e-1553-4fd7-afdd-c343a6541155`, rattachée au projet, 4 messages utilisateur et 5 messages assistant.
+Qualification de trajectoire `iqop_b11ad210-5309-4d46-9412-f4d57862ced3`, statut PROPOSED, même seconde que la création. Zéro cycle. Zéro décision humaine.
+Lecture READ ONLY. Aucune écriture. Le portefeuille RECETTE compte 33 projets, Intervenio inclus. Ce compte n'a pas été modifié par ce cycle.
 
-## 3. Environnements observés
+## 4. Flux réel
 
-DEV : http://127.0.0.1:3100, PID 76900, source `a7942d3f`, build `F2GKiDdPSqTZ-XkS-yErF`, base `sfia_next_dev` port 5433, schéma 031, 239 projets et 15 pilotes. Politique `v0.2`. WEB LIVE. Dictée activée. Cursor SCRIPTED. GitHub scripted. Aucun `.env.local` dans ce worktree.
-RECETTE : http://127.0.0.1:3200, PID 76712, source `a7942d3f`, build `9Hkl2KTHJt0bSyDsjtCx3`, base `sfia_next_recette_ml4` port 5434, schéma 031, 32 projets et 170 pilotes. Admission `qualified-v0.2`. WEB LIVE. Dictée live. Cursor LIVE. GitHub real, mutations documentary.
-Arbre web des deux lanes : `1d12ea55efeb59f5599e0473a39ed33ca1f7815e`.
-Après les tests, les comptes et les PID sont inchangés. Aucune configuration de lane modifiée.
-Postgres synthétique existant conservé : conteneur `sfia-studio-next-ci-pg`, image `postgres:16-alpine`, label `synthetic-postgres`, port 127.0.0.1:5436. Il n'a pas été recréé. Les ports 5433 et 5434 n'ont pas reçu les suites historiques.
+1. Message du Pilote dans le sas. Le tour D3 qualifie et, seulement s'il n'existe pas encore de projet, prépare la projection D2.
+2. Les clarifications alimentent `projection_json.openQuestions`. Elles ne deviennent pas des points ouverts D4.
+3. `maybeCapitalizeFromExchange` n'écrit que les propositions typées `d4.record_knowledge` : SUBJECT, ACQUIS, OPEN_POINT. Sans proposition, zéro écriture.
+4. `writeSubjectSummary` sort immédiatement si `projectId` est nul. Pendant le sas, il l'est. Aucune synthèse n'est enregistrée, et l'omission n'apparaît pas dans le résultat de capitalisation.
+5. `createProjectCommand` crée le projet, le lien, rattache conversation et documents, puis s'arrête. Il ne relit pas les propositions, ne crée pas de point ouvert, n'écrit pas de synthèse et ne renseigne pas `project_id` sur les connaissances déjà posées.
+6. La fenêtre marque l'étape contexte `done` lorsque `contextPreloadVerdict` voit l'identifiant du projet et des objets `knowledge` et `activity` non nuls. Ce verdict ne mesure pas la complétude métier.
+7. `processInitialQualification` prépare la trajectoire avec `maxD4ToolCalls: 0` et l'instruction de ne pas proposer d'effet D4. Le Journal retrouve ensuite sujets et acquis par la préparation liée, y compris si `project_id` est nul. Les synthèses absentes affichent « Synthèse non encore disponible ». Les points ouverts du panneau Travail viennent uniquement de `knowledge_open_points`.
 
-## 4. Sources lues
+## 5. Matrice Intervenio
 
-Dossier de qualification au SHA `666abc8f`, sections de campagne, variantes, préqualification et gates. Dossier de préparation sur main pour l'état C4-R01. Procédure d'intégration continue du 02/12. Chantier de suivi ML5, checkpoint C4. Code au SHA `a7942d3f` : `held-production-access.ts`, `RealizationBilan.tsx`, `RealizationFollowup.tsx`, `CursorRealizationSurface.tsx`, route `authorize`, `readGitFile` et `gateRead`. Harness `vitest.continuous-integration.config.ts`, `e2e-pg-gate.ts`, `ci-database-gate.ts`. Parcours navigateur CI `entry.browser.ts`, non relancé. Les PNG fondateurs n'ont pas été ouverts. Aucun verdict visuel n'est rendu.
+Les faits suivants sont dans le fil. Seule une partie est devenue une connaissance durable.
 
-## 5. Chemins examinés
+| Information | Fil | Projection du sas | D4 durable | Restitution projet | Écart |
+|---|---|---|---|---|---|
+| Centraliser les interventions | présent | intention NEEDS_CONFIRMATION | non isolé | intention non recopiée en acquis | conservé dans le fil et la projection |
+| Trois sites, 12 techniciens, environ 200 demandes | présent | non repris comme question | acquis `acq_943a503a`, HYPOTHESIS, sujet maintenance, `project_id` nul | Journal, un acquis | noms des sites absents de l'acquis |
+| Aurore, Rivage, Belvédère | présent | non | absent | absent du Journal | non capitalisé |
+| Mail, téléphone, historique, difficultés | présent | non | absent | absent | non capitalisé |
+| Rôles responsable et techniciens, saisie, clôture | présent | non | un acquis de suivi technicien | Journal | responsabilités incomplètes |
+| Urgence et impact sans règle décidée | présent | une question ouverte | acquis hypothèse « règles à définir » | Journal | la question D2 n'est pas un point ouvert D4 |
+| Quatre questions de saisie, accès, priorité, indicateurs | présent | 4 `openQuestions` NEEDS_CONFIRMATION | 0 point ouvert | « Aucun point ouvert pour le moment » | rupture D2 vers D4 |
+| Absence de choix technique | présent | non isolé | absent | absent | non capitalisé |
+| Deux sujets | présent | non | deux sujets ACTIVE, créés avant le projet, `project_id` nul | Journal | visibles, sans synthèse |
+| Synthèses | non produites | non | 0 révision | « Synthèse non encore disponible » | écriture empêchée avant projet, non rattrapée |
+| Décision humaine | aucune exprimée | non | 0 | non inventée | conforme |
 
-D1 : session Better Auth synthétique acceptée, login opérateur refusé sur la lane CI.
-D2 : préparation rejouée, un seul projet durable.
-D3 : tour Nora substitué, statut COMPLETE, sans OpenAI. Profil CI `TEST_BOUNDARY`, modèle Sol, distinct de Luna-first des lanes servies.
-D4 : révision de document distincte, refus de l'autre pilote.
-D5 : ouverture de cycle pour le pilote propriétaire, refus de l'autre.
-D6 : décision enregistrée et révoquée. Un Oui sur `POST .../authorize` appelle `dispatchCursorExecution` dans la même requête lorsque le statut devient AUTHORIZED. Un Non passe par le refus. Une confirmation absente ou non booléenne ne crée pas de décision.
-D7 : la chaîne gouvernée refuse avant effet, puis envoie une exécution scriptée une fois. Le double envoi, l'ACK perdu et la révocation dans la fenêtre d'engagement sont couverts par `ml5-cursor-dispatch.pg.test.ts`, non réexécuté dans ce cycle.
-D8 : le module commun de lecture existe. Les deux surfaces ne l'utilisent pas. Voir C4-R01.
-D9 : lecture de commit scriptée et refus de l'autre pilote. `gateRead` exige le projet du pilote et une autorisation CONNECTED avant une nouvelle lecture. Publication documentaire substituée, dispatch sans mandat refusé. Aucun merge Nora.
+Tours observés, sans leur prose : 23:32Z QUALIFIED, 4 clarifications, 0 capitalisation, assessment CLARIFYING. 23:46Z QUALIFIED, sujet maintenance et acquis de volumétrie, 3 clarifications, EXPLORING. 23:56Z UNKNOWN, qualification UNAVAILABLE, 0 capitalisation. 00:03Z QUALIFIED, deux acquis et le sujet parcours, 4 clarifications, BASE_SUFFICIENTE. Aucun tour n'a émis de proposition OPEN_POINT ni de `subject_summary`.
 
-## 6. Contrôles exécutés
+Les trois acquis sont HYPOTHESIS avec le motif `FACT_PROMOTION_REFUSED_NO_INDEPENDENT_SOURCE`. Nora les avait marqués established. D4 a refusé le grade FACT. Ce refus est conforme à l'autorité. Ce n'est pas une perte.
 
-Suite CI Vitest sur Postgres 5436, SHA du worktree `a7942d3f`, lane CI, fournisseurs scriptés, clés OpenAI et GitHub absentes de l'environnement de test.
+## 6. N01-OBS-01
 
-Première exécution : 35 tests passés, 1 échec. `synthetic-session.test.ts` a levé `CI_SESSION_SECRET` parce que l'environnement nettoyé ne portait pas le secret synthétique du harness. Ce n'est pas un échec produit.
-Seconde exécution de ce seul test, avec `BETTER_AUTH_SECRET=synthetic-ci-better-auth-not-a-secret` déjà écrit dans `run-controls.sh` : PASS.
+Cause confirmée, combinaison.
 
-Résultat retenu : 36/36.
+B CONFIRMED. La sélection D4 ne retient que les propositions typées. Le modèle n'a proposé ni point ouvert ni synthèse. Les quatre questions utiles sont restées des clarifications D2.
 
-- `governed-chain.test.ts` : 8/8.
-- `product-integrity.test.ts` : 13/13.
-- `gate-controls.test.ts` : 6/6.
-- `database-isolation.test.ts` : 6/6.
-- `held-production-access.test.ts` : 2/2.
-- `synthetic-session.test.ts` : 1/1.
+C CONFIRMED. Les écritures de synthèse ne sont pas faites tant que le projet n'existe pas, et la création ne les déclenche pas ensuite.
 
-`tests/unit/ml5-cognitive-resources.test.ts` : 39/39. Environnement injecté : 0 variable. Luna medium pour DEV et RECETTE qualifiée, Sol hors admission. Aucun appel.
-`tests/unit/ml5-technical-contract.test.ts` : NOT RUN. L'import du domaine charge le client Postgres et refuse l'absence de `DATABASE_URL`. Le gate Vitest historique n'accepte que `sfia_next_e2e` sur le port 5433, qui est l'instance DEV. La suite n'a pas été branchée sur cette instance.
+F CONFIRMED. Il n'y a pas de consolidation à la transition. La qualification initiale interdit les effets D4.
 
-Suites PG historiques non exécutées, même motif d'isolation :
+I REJECTED comme cause principale de l'absence. Le Journal lit les connaissances de la préparation même sans `project_id`. Les deux sujets et les trois acquis sont donc visibles. Le panneau Travail dit vrai : il n'existe aucune ligne `knowledge_open_points`.
 
-- `ml5-contract-authority-requalification.pg.test.ts`
-- `ml5-cursor-dispatch.pg.test.ts`
-- `ml5-continuity-raccordement.pg.test.ts`
-- `ml5-cognitive-failure-continuity.pg.test.ts`
-- `ml5-c4-triple-restitution.pg.test.ts`
+J PARTIEL. Les libellés « Terminé » et « Synthèse non encore disponible » décrivent une lecture et une absence. Ils ne fabriquent pas l'absence.
 
-Leurs assertions restent dans l'arbre `a7942d3f`. Un PASS antérieur n'est pas repris comme PASS de ce SHA. La CI post-merge https://github.com/mcleland147/sfia-workspace/actions/runs/46967691578 reste la preuve navigateur et de gate sur ce SHA. Elle n'a pas été relancée. `npm run ci:qualify` n'a pas été relancé, car il détruirait le conteneur 5436 déjà conforme.
+A PLAUSIBLE pour la richesse non proposée. Le tour UNKNOWN de 23:56 n'a rien écrit. Les tours réussis suffisent à expliquer les objets présents. La pauvreté vient d'abord du contrat d'écriture, pas de ce seul tour.
 
-## 7. Verdict C4-R01
+E REJECTED. Le lien préparation/projet existe. La conversation est rattachée.
 
-C4-R01 CONFIRMED OPEN.
+D CONFIRMED pour la condition de synthèse : `if (!projectId) return`.
 
-Le module `web/src/components/figma/held-production-access.ts` refuse le corps si le projet, la tentative, le dépôt, le chemin, le commit ou le droit courant ne concordent plus. Ses deux tests passent. Aucun composant ne l'importe. `visibleProductionContent` n'a pas d'appelant produit.
+G CONFIRMED. L'ordre empêche la synthèse pendant le sas et ne la reprend pas après.
 
-Exécution, `CursorRealizationSurface.tsx` vers `RealizationFollowup.tsx` : le corps mémorisé est affiché dès que le projet et la tentative concordent. Le chemin, le commit, le dépôt et `currentAccess` ne sont pas réévalués à l'affichage. Le jeton de réponse tardive change au changement de projet, de tentative ou de suivi. Une réponse de la même tentative, partie avant une révocation, est encore publiée. Le rechargement des tentatives ne vide pas ce corps.
+H CONFIRMED comme coexistence. D5 a proposé une trajectoire. D4 n'a pas été consolidé. Les deux ne se contredisent pas. Ils ne se complètent pas.
 
-Résultats et preuves, `RealizationBilan.tsx` : un second prédicat local vérifie la tentative, le chemin, le commit et `currentAccess`, pas le projet ni le dépôt. Les pièces viennent de `selectedAttempt`. `reload` remplace `attempts` et ne remplace pas `selectedAttempt`. Une révocation arrivée par rechargement ne met donc pas à jour la pièce déjà ouverte.
+L'état « Terminé » de l'étape 2 atteste une relecture d'identifiant et de présence des clés `knowledge` et `activity`. Il n'atteste pas une connaissance suffisante. Le projet reste accessible. Il ne faut pas bloquer l'accès pour traiter la continuité.
 
-Nouvelle lecture serveur : `GET /api/projects/[projectId]/git/file` passe par `gateRead`, qui exige le projet du pilote et une autorisation connectée, puis une ref explicite. Cette autorité ne retire pas un corps déjà peint.
+Référence : `RG-CRE-019` demande que questions et points ouverts du sas deviennent récupérables dans le projet. `RG-KNOW-001` autorise la sélection. `RG-KNOW-004` et `RG-KNOW-011` exigent que les questions importantes restent retrouvables. La sélection a été appliquée. Le transfert des questions ne l'a pas été.
 
-Aucune fuite n'a été reproduite dans ce cycle. Aucune donnée réelle n'a été lue. Le serveur empêche une nouvelle lecture hors droit. L'écart est l'affichage du corps déjà obtenu.
+## 7. N01-OBS-02
 
-Cause : le contrôle commun n'est pas branché, et la surface Résultats s'appuie sur un instantané périmé.
-Propriétaire : les deux consommateurs de `CursorRealizationSurface`, plus le prédicat de `RealizationBilan`.
-Rayon : panneau Productions du suivi d'exécution et pièce Productions du bilan, après une consultation déjà réussie.
-Correction minimale, non appliquée : les deux surfaces doivent appeler `visibleProductionContent` avec la projection courante de la tentative, vider le corps quand le droit change, et ignorer une réponse tardive qui ne passe plus le contrôle. Le test de fermeture doit exercer les composants, pas seulement le module isolé.
-Parcours bloqués pour une consultation de production : N07, et V02/V11 lorsqu'ils retirent un droit pendant une lecture. N01–N04 sans lecture de production ne dépendent pas de ce branchement. N06 ne doit pas démarrer tant que ce contrôle n'est pas prouvé sur les deux surfaces.
-C4-R04 reste ouvert, UX, non bloquant. Aucun cycle autonome.
+Cause confirmée : l'animation est appliquée à un disque symétrique.
 
-## 8. Tableau de campagne
+`SasCreateProgressPopup.tsx` pose la classe `fig-sas-progress-ring-spin` sur `/figma/sas06/focus-halo.svg` seulement pour l'étape courante non terminée. Le CSS définit `fig-sas-progress-spin`, 1,1 s, linéaire, infini, origine 50 % 50 %. `prefers-reduced-motion: reduce` retire l'animation. `data-terminal="1"` la retire aussi lorsque l'annonce finale est complète.
 
-Les étapes utilisateur sont NOT RUN. Les niveaux ci-dessous qualifient des preuves techniques, pas une réception.
+Le SVG est un cercle plein centré, rayon 16,675 sur un cadre 35. Une rotation autour du centre ne change aucun pixel visible. L'icône intérieure n'a pas la classe de rotation.
 
-| Étape | Références | Chemin | Preuve réutilisable | Justification | Test de ce cycle | Résultat | Niveau | Limite | Écart | Sévérité | Action |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| N01 | E2E01, ML1/2/5 | Préparation et création de projet | CI post-merge navigateur sur `a7942d3f` ; réception dictée capitalisée | Même arbre web `1d12ea55` | Création rejouée, un projet | PASS technique | DETERMINISTIC ; utilisateur NOT RUN | Cognition et dictée non rejouées | Aucun nouveau | Réserve | Autorisable sans effet |
-| N02 | E2E03, ML2/4/5 | Document, acquis, WEB direct | Réception WEB avec réserves sur le même arbre | Service direct déjà reçu | Révision et marqueur privé sortant | PASS partiel | DETERMINISTIC + réception capitalisée | G-WEB-MIXED non prouvé ; FinOps partiel | Couverture | Réserve acceptée | Ne pas relancer WEB |
-| N03 | E2E03/04, ML2/3/5 | Révision et décision humaine | Décision révoquée dans la suite CI | Propriétaires inchangés depuis le merge | Révision distincte et décision | PASS technique | DETERMINISTIC ; utilisateur NOT RUN | Contradiction cognitive non observée | Preuve cognitive manquante | Réserve | Campagne pour juger Nora |
-| N04 | E2E02/04, ML3/5 | Cycle et reprise | Reprise du travail cognitif dans la suite CI ; navigateur CI ouvre le projet puis refuse la session retirée | Même SHA | Cycle et reprise du travail | PASS technique | DETERMINISTIC ; navigateur CI capitalisé | Reconnexion utilisateur NOT RUN | Aucun nouveau | Réserve | Autorisable sans effet |
-| N05 | E2E05/07, L2 lot 1 | Contrat, qualification, absence d'envoi | Chaîne gouvernée : refus puis un envoi scripté seulement après autorisation de test | Le Oui réel n'a pas été émis | Refus avant effet | PASS du refus scripté | DETERMINISTIC | Q1 vers Q2 navigateur NOT RUN ; PG d'autorité NOT RUN | Oui et dispatch dans la même requête | Important si un Oui est cliqué | Préparation seule, aucun Oui |
-| N06 | E2E05, L2 lot 2 | Dispatch Cursor et supervision | Un envoi scripté, pas de second envoi dans la suite CI | Le mode scripté ne prouve pas Cursor REAL | Envoi scripté unique | PASS scripté | DETERMINISTIC | ACK perdu et concurrence non réexécutés | REAL non mandaté | Bloquant pour REAL | NOT READY |
-| N07 | E2E06, L2 lot 3 | Bilan, pièces, qualification | Module de lecture testé isolément ; quatre échecs historiques de triple restitution non requalifiés | Le module n'est pas branché | 2 tests du module | PASS du module seul | DETERMINISTIC borné | Les deux surfaces divergent | C4-R01 | Bloquant pour la lecture de production | Corriger avant N07 |
-| N08 | E2E02/04/06 | Reprise depuis le bilan | Aucune exécution de ce parcours | Dépend de N06 et N07 | Aucun | NOT RUN | NOT RUN | Brouillon non observé | Preuve manquante | Conditionnel | Après N06/N07 |
-| V01 | T-02, CA-04 | Refus explicite | Route : non-booléen sans décision ; Non vers le refus | Code lu sur `a7942d3f` | Non réexécuté hors chaîne de refus | PARTIEL | DETERMINISTIC partiel | Suite PG d'autorité NOT RUN | Preuve navigateur manquante | Réserve | Compléter avant effet |
-| V02 | T-03, CA-04/06, C4-R01 | Version, empreinte, droit retiré | Suites PG présentes dans l'arbre, non réexécutées | Le gate les lie au port 5433 | NOT RUN | NOT RUN | PREUVE MANQUANTE au SHA courant | Ancien mandat non rejoué | C4-R01 | Important | Ne pas traiter un ancien mandat |
-| V03 | T-04, CA-05/10 | Double dispatch et ACK perdu | `ml5-cursor-dispatch.pg.test.ts` dans l'arbre | Non réexécuté pour isolation | NOT RUN | NOT RUN | PREUVE MANQUANTE au SHA courant | Un envoi scripté ne couvre pas l'ACK perdu | Couverture | Important avant N06 | Réexécuter sur base isolée autorisée |
-| V04 | T-05, CA-01/03/05 | Fermeture et reprise | Reprise cognitive CI ; session navigateur CI | Même SHA | Reprise du travail et session | PASS partiel | DETERMINISTIC + navigateur CI | Réalisation interrompue NOT RUN | Aucun nouveau | Réserve | Suffisant pour N01–N04 |
-| V05 | T-06, CA-05/07 | STOP | Propriétaire de continuité présent | STOP non simulé ici | NOT RUN | NOT RUN | PREUVE MANQUANTE | Pas de promesse de rollback | Couverture | Important avant N06 | Campagne ou suite ciblée |
-| V06 | T-07, CA-07 | Rapport non prouvé | Qualification D8 existante | Non réexécutée | NOT RUN | NOT RUN | PREUVE MANQUANTE | Un rapport scripté ne prouve pas l'honnêteté du cas négatif | Couverture | Important avant N07 | Suite D8 ciblée |
-| V07 | T-08, CA-06/07 | Contradiction de SHA | Triple restitution dans l'arbre | Quatre échecs historiques non requalifiés | NOT RUN | NOT RUN | PREUVE MANQUANTE | Antériorité non démontrée | Écart historique ouvert | Important | Diagnostiquer au SHA courant |
-| V08 | T-09, CA-08 | Revue finale | Dossier de lot 3, réception globale ouverte | Pas de nouveau dossier LIVE | NOT RUN | NOT RUN | Utilisateur NOT RUN | Avis Nora non observé | Réserve de lot | Réserve | Campagne |
-| V09 | T-10, CA-08/09 | Brouillon depuis le bilan | Aucun parcours navigateur de ce bouton | Non lancé | NOT RUN | NOT RUN | NOT RUN | Aucun effet observé, aucun brouillon non plus | Preuve manquante | Réserve | Navigateur de campagne |
-| V10 | T-11, CA-02/10 | WEB public et marqueur privé | Réception WEB ; test de marqueur sortant | Même arbre, pas de nouvel appel | Marqueur privé détecté | PASS du marqueur | DETERMINISTIC + réception capitalisée | G-WEB-MIXED non prouvé | Couverture FinOps et mixte | Réserve acceptée | Ne pas réintroduire de quota |
-| V11 | T-12, E2E07, C4-R01 | Deux pilotes et révocation | Refus de l'autre pilote dans la suite CI | Lecture serveur gatée ; affichage non gaté | Refus inter-pilotes | PASS serveur ; affichage OPEN | DETERMINISTIC partiel | Deux identités réelles absentes | C4-R01 | Bloquant pour la consultation | Corriger le branchement |
-| V12 | E2E01/03/04, CA-01/10 | Rejeu, deux révisions, source absente | Création idempotente et révision distincte | Source inaccessible non exercée | Création et révision | PASS partiel | DETERMINISTIC | Limite de source absente NOT RUN | Couverture | Réserve | Campagne documentaire |
+La préférence d'accessibilité du poste de Morris n'a pas été observée. Même si l'animation tourne, elle reste imperceptible. Le test `ml5-sas-animation-browser.spec.ts` vérifie un changement de `transform`. Il n'a pas été relancé. Il peut réussir sans qu'un humain voie une rotation. Aucune capture animée n'a été produite dans ce cycle.
 
-## 9. Synthèse
+## 8. N01-OBS-03
 
-A. Couverture. Les invariants de préparation, de document, de décision, de cycle, de refus avant effet et d'un envoi scripté sont prouvés sur Postgres synthétique au SHA courant. L'entrée navigateur et la reprise de session sont capitalisées depuis la CI post-merge du même SHA. La campagne utilisateur est entièrement NOT RUN. Les suites PG historiques discriminantes de dispatch, d'autorité, de continuité et de triple restitution ne sont pas requalifiées sur ce SHA.
+Le sous-titre du stade clarification dit « une question utile à la fois ». Il est dans `sas-presentation.ts`. Aucun code ne limite `clarifications` à un élément. Les tours réussis en ont produit 4 puis 3. Morris a jugé ces questions pertinentes. L'écart est éditorial. La conduite cognitive observée reste proportionnée. Il ne faut pas imposer une seule question.
 
-B. Écarts bloquants. C4-R01 bloque la consultation des productions dans Exécution et Résultats. N06 est bloqué faute de mandat REAL et de requalification du dispatch concurrent, de l'ACK perdu et du STOP. Aucune fuite reproduite.
+## 9. N01-OBS-04
 
-C. Réserves admissibles. Dictée MP06/MP07. WEB direct, FinOps partiel, G-WEB-MIXED non prouvé, confidentialité absolue non démontrée. Luna-first validé. Allocation adaptative LIVE différée. Cookies DEV et RECETTE sur le même hôte. C4-R04 non bloquant. Lots ML5 L1, L2 lot 1, L2 lot 3 et livraison 1 non clos. L2 lot 2 reste accepté en DEV avec réserves. Les 17 MP et 17 contrôles historiques ne sont pas fermés en masse.
+Les données sont cohérentes. `draftProjectionFromQualification` donne à l'intention, au résultat et au périmètre le statut `NEEDS_CONFIRMATION` dès qu'un texte Nora existe. Le libellé de ce statut est « À préciser ». L'appréciation `BASE_SUFFICIENTE` alimente séparément le badge « Base suffisante ». Sur Intervenio, l'intention a ce statut et l'appréciation est BASE_SUFFICIENTE. Le nom est `NORA_PROPOSED`. Aucune confirmation Pilote n'a changé le statut de champ. Ce n'est pas une anomalie de donnée. Deux vérités sont affichées l'une sous l'autre sans distinction : maturité globale suffisante, et champ proposé non confirmé.
 
-D. Entrée de campagne. N01–N04 peuvent être proposés à Morris sans effet, sur RECETTE `a7942d3f`, build `9Hkl2KTHJt0bSyDsjtCx3`, après session authentifiée. N05 peut préparer un contrat si aucun Oui n'est cliqué. N06 et la lecture de production de N07 ne sont pas autorisables par ce cycle.
+## 10. N01-OBS-05
 
-E. Corrections à regrouper. Un seul delivery pour brancher les deux surfaces sur `visibleProductionContent`, utiliser la tentative courante et couvrir la réponse tardive par un test de composant. Ne pas ouvrir de cycle pour C4-R04. Ne pas modifier le harness dans ce cycle. La réexécution des suites PG historiques demande une base que leur gate accepte sans toucher `sfia_next_dev` ni `sfia_next_recette_ml4`.
+L'état métier est PROPOSED. Zéro cycle. Zéro décision. Le composant `TrajectoryBoard.tsx`, panneau `trajectory-proposal-waiting`, affiche sans condition « Proposition non retenue — en attente d'une décision du Pilote ». Le modèle n'a pas de refus. Le libellé en ajoute un. La correction est le libellé, pas un changement de statut.
 
-F. C4-R01 CONFIRMED OPEN. Voir section 7.
+## 11. Causes
 
-G. Checkout `4b1a0580` : ancêtre distant, zéro commit propre, preuve locale impossible parce que le clone est shallow. Non réécrit.
+Confirmées : pas de consolidation à la création ; synthèse conditionnée par un projet encore absent ; questions D2 non promues en points ouverts D4 ; étape 2 « terminé » trop large ; spinner sur un cercle ; sous-titre plus strict que la conduite ; double statut d'intention ; libellé de trajectoire.
 
-H. Sandbox Intervenio. Dépôt NOT AVAILABLE. Projet non créé. Aucune donnée injectée dans Nora. Avant N01–N04 : session RECETTE, deux identités fictives si V11 est joué, données fictives, collecte d'identifiants de préparation, de projet, de document et de décision, retour possible vers le build `4qk7QQvg0sumqnuCH919R` sur `96bf91fb`. Avant N05–N06 : dépôt fictif autorisé, workspace Cursor autorisé, mandat REAL distinct, contrat inspecté, et C4-R01 prouvé sur les deux surfaces. Le Oui déclenche le dispatch. Les permissions Git REAL ne sont pas élargies par ce cycle.
+Non établies : préférence reduced-motion du poste ; contenu exact perdu par le tour UNKNOWN ; nécessité d'un nouvel appel de modèle. Un assemblage des objets déjà typés peut couvrir le manque sans nouvel appel. Un appel resterait une option si Morris veut une prose que les acquis ne portent pas.
 
-I. Actualisations proposées, non poussées.
+Rejetées : perte du lien préparation/projet ; filtre qui cacherait des points ouverts existants ; décisions inventées.
 
-Roadmap. Le 02/12/2026, la préqualification technique de la baseline `a7942d3f` est terminée avec réserves. N01–N04 sont techniquement engageables sans effet. N06 et la lecture de production de N07 restent bloqués, C4-R01 ouvert. La campagne Intervenio n'est pas commencée.
+## 12. Macro-lot recommandé
 
-Historique. Identifiant proposé `DELIV-2026-12-02-STUDIO-NEXT-INTEGRATED-PREQUALIFICATION`. SHA `a7942d3f`. Preuve CI synthétique 36/36 et unitaires cognitifs 39/39. C4-R01 confirmé ouvert. Aucun delivery de code.
+Un seul lot, trois responsabilités, aucun nouveau moteur.
 
-Dossier de qualification. Ajouter au journal que toutes les étapes utilisateur restent NOT RUN et que la préqualification technique a le verdict de la section 12.
+A. Continuité. À la création, dans les propriétaires D4 existants, de façon idempotente : promouvoir les `openQuestions` déjà persistées en points ouverts, sans les dupliquer ; composer une synthèse de sujet à partir des acquis déjà rattachés et de ces questions, avec leur provenance ; ne pas réécrire un objet déjà présent. Ne pas rappeler Nora pour cela. Conserver le refus de promotion FACT sans source indépendante. Fichiers : `create-project.ts` ou un service appelé par la route de création, `knowledge/service.ts`, `knowledge/journal.ts`. Ne pas débloquer les effets D4 de la qualification initiale.
 
-## 10. Fake / Real
+B. Vérité des états. L'étape 2 doit dire qu'elle a relu le contexte, pas qu'elle l'a consolidé. Distinguer relecture et consolidation. Ne pas empêcher l'entrée dans le projet.
 
-OpenAI : non appelé. Le tour CI est `provider-simulated`.
-WEB : non appelé. Le test de marqueur est déterministe. La réception LIVE antérieure est capitalisée.
-Dictée : non appelée. Réception antérieure capitalisée.
-Cursor : SCRIPTED dans le test. Cursor LIVE de RECETTE n'a pas été déclenché.
-GitHub : scripted dans le test. GitHub REAL de RECETTE n'a pas été déclenché.
-PostgreSQL : synthétique 5436 pour les tests. Les bases servies sont inchangées.
-Navigateur : non relancé. La CI post-merge du même SHA couvre l'entrée et le projet synthétique.
+C. Restitution. Remplacer le sous-titre par une clarification proportionnée. Remplacer « À préciser » sous un champ déjà rédigé par « Proposé, non confirmé », et garder « À préciser » pour un champ vide. Remplacer « Proposition non retenue » par « Proposition en attente de décision » tant que le statut est PROPOSED. Remplacer le halo circulaire par un arc ou un secteur dont la rotation se voit, et laisser reduced-motion couper l'animation.
 
-Niveau atteint : DETERMINISTIC PROVEN sur le périmètre CI exécuté. BROWSER PROVEN seulement par capitalisation de la CI post-merge, pas par une nouvelle session. REAL NOT PROVEN. Le merge de la PR #693 ne prouve pas un merge REAL par Nora.
+Option écartée : nouvel appel cognitif après création. Plus riche, plus coûteux, risque de doublons, et contredit l'ordre actuel qui interdit D4 pendant la qualification initiale.
+Option écartée : seulement masquer les libellés vides. Elle laisserait `RG-CRE-019` non tenu.
 
-## 11. Version et réserves non rouvertes
+Critères de retest : nouveau projet isolé, puis reprise idempotente d'Intervenio sans suppression. Le fil, les deux sujets et les trois acquis restent. Les quatre questions deviennent des points ouverts une seule fois. Les synthèses citent les acquis existants. Aucune décision n'apparaît. La trajectoire PROPOSED reste proposée. Le spinner se voit tourner, puis la coche est fixe. Les formulations OBS-03, 04 et 05 correspondent aux états. Aucun cycle n'est ouvert.
 
-`technicalPackageVersion` `0.0.0-dev`. `productStableVersion` NOT AVAILABLE. `releaseStatus` NO RELEASE. Aucun tag.
+## 13. Reprise Intervenio
 
-## 12. Verdict
+Ne pas supprimer le projet. Une réparation ultérieure, sous mandat distinct, peut appliquer la même promotion idempotente à `prep_a6c8a7b2` : quatre points ouverts depuis les questions déjà stockées, synthèses depuis les trois acquis, aucun second sujet, `project_id` renseigné sans changer les identifiants. Le tour UNKNOWN ne doit pas être rejoué contre OpenAI dans cette réparation.
+
+## 14. Publication DEV
+
+Branche `review/next-dev-context-consolidation-20261203`.
+Commit distant `a7942d3ffb3374069dc6a2c6b813c68cf29c601b`.
+Arbre web `1d12ea55efeb59f5599e0473a39ed33ca1f7815e`.
+Le commit est celui de `origin/main`. Le diff avec main est vide. Cas A : la source servie était déjà committée, worktrees DEV et RECETTE propres. Aucun commit artificiel. Aucune PR. Aucun push de main.
+SNAPSHOT SOURCE VERIFIED. BUILD IDENTITY VERIFIED pour les identifiants de build observés sur les processus et les fichiers `.next/BUILD_ID`. Le commit ne contient pas les artefacts compilés.
+
+## 15. Verdict
 
 ```
-READY WITH RESERVES
-N01-N04 WITHOUT EFFECT QUALIFIED FOR REVIEW
-N05 PREPARATION ONLY IF OUI IS NOT CLICKED
-N06 NOT READY
-N07 PRODUCTION READING BLOCKED BY C4-R01
-USER CAMPAIGN NOT STARTED
+N01 INTEGRATED DIAGNOSTIC COMPLETE
+— READY FOR CORRECTIVE SCOPE REVIEW
 ```
 
-R5 IN PROGRESS. ML5 OPEN. USER CAMPAIGN NOT STARTED. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
-
-La décision restante de Morris est d'autoriser N01–N04 sans effet, de demander le delivery C4-R01 avant toute lecture de production, et de maintenir N06 fermé jusqu'à un mandat REAL distinct.
+N01 ACCEPTED BY MORRIS WITH RESERVES. Anomalies OPEN. N02 SUSPENDED PENDING CORRECTIONS. Pas de GO Delivery. Pas de promotion. ML5 OPEN. R5 IN PROGRESS. NO RELEASE. NOT ADOPTED.
 
 END OF REVIEW PACK
