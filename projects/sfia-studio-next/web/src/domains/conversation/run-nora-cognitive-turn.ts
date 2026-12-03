@@ -21,9 +21,11 @@ import {
   type CognitiveWorkRow,
 } from "./cognitive-work";
 import {
+  bindResolvedInventoryKey,
   canonicalSourcePathKey,
   createEmptyInvestigation,
   evaluateContractReadiness,
+  exactListedPathKey,
   isSyntheticTechnicalQuestion,
   mergeSourceObservations,
   coverageForListedKey,
@@ -393,7 +395,7 @@ export function mergeInvestigationFromReply(
     .map((m) => m[1]!.trim())
     .filter((p) => p.length > 2 && !/\s{3,}/.test(p) && !/^https?:/i.test(p));
   const uniqueListedKeys = [
-    ...new Set(listedPaths.map((p) => canonicalSourcePathKey(p)).filter(Boolean)),
+    ...new Set(listedPaths.map((p) => exactListedPathKey(p)).filter(Boolean)),
   ];
   let inventoryKeys = [...(prior.inventoryKeys ?? [])];
   if (inventoryKeys.length === 0 && uniqueListedKeys.length >= 2) {
@@ -430,6 +432,8 @@ export function mergeInvestigationFromReply(
         .filter(Boolean),
     ).size;
   }
+
+  inventoryKeys = inventoryKeys.map((key) => bindResolvedInventoryKey(key, sources));
 
   const coverageByProof = new Map<string, InvestigationState["sources"][number]["coverage"]>();
   for (const s of sources) {
@@ -1823,6 +1827,7 @@ export async function runNoraCognitiveTurn(
             conversationId: input.conversationId ?? null,
             turnId: input.turnCommandId ?? null,
             cognitiveWorkId: work.id,
+            segmentIndex: work.resources.segmentCalls ?? 0,
           });
         } catch {
           /* a missed attribution must not cancel the consumed reply */
@@ -2016,10 +2021,11 @@ export async function runNoraCognitiveTurn(
           modelApplied: reply.modelApplied,
           effortRequested: reply.effortRequested,
           effortApplied: reply.effortApplied,
-          webCalls:
-            (reply.toolOperations?.webSearch ?? 0) +
-            (reply.toolOperations?.webOpen ?? 0) +
-            (reply.toolOperations?.webRead ?? 0),
+          webCalls: reply.toolOperations
+            ? reply.toolOperations.webSearch +
+              reply.toolOperations.webOpen +
+              reply.toolOperations.webRead
+            : undefined,
           limits: [
             ...(usage.inputTokens == null ? ["USAGE_TOKENS_UNKNOWN"] : []),
             ...(usage.reasoningTokens == null

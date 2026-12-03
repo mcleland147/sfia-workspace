@@ -16,6 +16,7 @@ import {
   effectiveFinOpsProjectId,
   effectiveFinOpsProjectIdForWork,
   filterBillableFinOpsRows,
+  projectFinOpsWorkMeasures,
   finOpsConfirmedValueLabel,
   finOpsModelDisplayLabel,
   isFinOpsWorkAttributionConflict,
@@ -816,6 +817,7 @@ export type FinOpsWorkDetailDto = {
     providerRequests: MeasuredValue<number>;
     segmentCount: MeasuredValue<number>;
   };
+  measures: ReturnType<typeof projectFinOpsWorkMeasures>;
   segments: FinOpsWorkSegment[];
   timeline: Array<{
     id: string;
@@ -891,8 +893,7 @@ export async function loadFinOpsWorkDetail(
     list.push(r);
     bySegment.set(r.segmentIndex, list);
   }
-  if (unattributed.length > 0) bySegment.set(-1, unattributed);
-
+  const measures = projectFinOpsWorkMeasures(billableRows);
   const segments: FinOpsWorkSegment[] = [...bySegment.entries()]
     .sort(([a], [b]) => a - b)
     .map(([segmentIndex, slice]) => {
@@ -926,11 +927,13 @@ export async function loadFinOpsWorkDetail(
         : { kind: "unknown", reason: "Requêtes non observées" };
 
   const segmentCount: MeasuredValue<number> =
-    segments.length > 0
-      ? { kind: "known", value: segments.length }
-      : billableRows.length > 0
+    measures.identifiedSegments > 0
+      ? { kind: "known", value: measures.identifiedSegments }
+      : measures.unattributedObservations > 0
         ? { kind: "unknown", reason: "Segments non délimités" }
-        : { kind: "empty" };
+        : billableRows.length > 0
+          ? { kind: "empty" }
+          : { kind: "empty" };
 
   return {
     cognitiveWorkId: work.id,
@@ -943,6 +946,10 @@ export async function loadFinOpsWorkDetail(
       totalTokens: aggregateTokenTotal(billableRows),
       providerRequests,
       segmentCount,
+    },
+    measures: {
+      ...measures,
+      unattributedObservations: unattributed.length,
     },
     segments,
     timeline: billableRows.map((r) => ({

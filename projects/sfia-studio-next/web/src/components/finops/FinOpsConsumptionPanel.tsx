@@ -261,7 +261,7 @@ export function FinOpsConsumptionPanel() {
           <>
             <div className="finops-1306-kpis" data-testid="finops-kpis">
               <article className="finops-1306-kpi">
-                <p className="finops-1306-kpi-label">Coût estimé</p>
+                <p className="finops-1306-kpi-label">Estimation Studio</p>
                 <p className="finops-1306-kpi-value">
                   {formatMeasuredUsd(summary.kpis.estimatedCostUsd)}
                 </p>
@@ -461,7 +461,7 @@ function WorksTable({ works }: { works: FinOpsWorkListItem[] }) {
               <th>Projet</th>
               <th>Modèles</th>
               <th>Tokens</th>
-              <th>Coût estimé</th>
+              <th>Estimation Studio</th>
               <th>Statut</th>
               <th>Détail</th>
             </tr>

@@ -1505,6 +1505,12 @@ export async function buildPublicWebFrontierTools(input: {
     }
   }
   // T1.3 — do NOT auto-seed pilot URL mentions into discovery (mention ≠ authorization).
+  function webCurrentlyRestricted(url: string): boolean {
+    return (input.sourceJournal?.entries ?? []).some((entry) => {
+      if (entry.kind !== "WEB" || entry.coverage !== "DENIED") return false;
+      return normalizeDiscoveredWebUrl(entry.ref) === url;
+    });
+  }
 
 function webReadObservation(input: {
   coverage: string;
@@ -1568,7 +1574,9 @@ function webReadObservation(input: {
           privateContextMarkers: markers,
           finops: input.finops,
         });
-        noteToolOperation(input.sourceJournal, "webSearch");
+        if (result.status === "AVAILABLE" || result.status === "ERROR") {
+          noteToolOperation(input.sourceJournal, "webSearch");
+        }
         if (result.status === "AVAILABLE") {
           input.budget.remainingCalls -= 1;
         }
@@ -1687,7 +1695,13 @@ function webReadObservation(input: {
         const { getWebPageSession } = await import("./public-web-page-session");
         const live = scope ? getWebPageSession(scope, preview) : null;
         const sessionUsable = Boolean(live && Date.parse(live.expiresAt) > Date.now());
-        if (already && sessionUsable && args.pilotExplicitOpen !== true) {
+        const sessionFingerprint = live?.contentFingerprint?.trim() || "";
+        const observedFingerprint = already?.versionOrSha?.trim() || "";
+        const sameVersion =
+          !sessionFingerprint ||
+          !observedFingerprint ||
+          sessionFingerprint === observedFingerprint;
+        if (already && sessionUsable && sameVersion && args.pilotExplicitOpen !== true) {
           noteToolOperation(input.sourceJournal, "webReuse");
           return {
             status: "AVAILABLE",
@@ -1751,6 +1765,15 @@ function webReadObservation(input: {
             status: "DENIED",
             coverage: "DENIED",
             limits: ["URL_NOT_IN_AUTHORIZED_DISCOVERY"],
+          };
+        }
+        if (webCurrentlyRestricted(preview)) {
+          return {
+            status: "DENIED",
+            coverage: "DENIED",
+            url: preview,
+            excerpt: "",
+            limits: ["SOURCE_RESTRICTION_CURRENT"],
           };
         }
         const scope = resolveOpenSessionScope({
@@ -1843,6 +1866,15 @@ function webReadObservation(input: {
             limits: ["URL_NOT_IN_AUTHORIZED_DISCOVERY"],
           };
         }
+        if (webCurrentlyRestricted(preview)) {
+          return {
+            status: "DENIED",
+            coverage: "DENIED",
+            url: preview,
+            excerpt: "",
+            limits: ["SOURCE_RESTRICTION_CURRENT"],
+          };
+        }
         const scope = resolveOpenSessionScope({
           cognitiveWorkId: input.finops?.cognitiveWorkId,
           projectId: input.finops?.projectId,
@@ -1926,6 +1958,16 @@ function webReadObservation(input: {
             status: "DENIED",
             coverage: "DENIED",
             limits: ["URL_NOT_IN_AUTHORIZED_DISCOVERY"],
+          };
+        }
+        if (webCurrentlyRestricted(preview)) {
+          return {
+            status: "DENIED",
+            coverage: "DENIED",
+            url: preview,
+            excerpt: "",
+            hits: [],
+            limits: ["SOURCE_RESTRICTION_CURRENT"],
           };
         }
         const scope = resolveOpenSessionScope({

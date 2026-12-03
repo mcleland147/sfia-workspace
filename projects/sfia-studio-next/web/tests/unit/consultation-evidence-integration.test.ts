@@ -208,7 +208,7 @@ describe("consultation evidence reaches the producers", () => {
       attestedDiscoveredUrls: [URL],
       finops,
     });
-    const open = tools.find((tool) => tool.name === "public_web_open_page") as {
+    const open = tools.find((tool) => tool.name === "public_web_open_page") as unknown as {
       invoke: (ctx: unknown, raw: string) => Promise<{ status: string; limits?: string[] }>;
     };
     await open.invoke(undefined, JSON.stringify({ url: URL }));
@@ -280,5 +280,82 @@ describe("consultation evidence reaches the producers", () => {
     expect(cognitiveProgressFingerprint({ ...createEmptyInvestigation("x"), sources: thrice })).toBe(
       cognitiveProgressFingerprint({ ...createEmptyInvestigation("x"), sources: once }),
     );
+  });
+
+  it("covers two files of one repository and refuses another repository, version or case", () => {
+    const userText = ["docs/alpha/readme.md", "docs/beta/readme.md"].join("\n");
+    const prior = createEmptyInvestigation(userText);
+    prior.investigationMode = "EXHAUSTIVE";
+    const covered = mergeInvestigationFromReply(
+      prior,
+      {
+        content: "Les deux fichiers sont lus.",
+        status: "COMPLETE",
+        qualification: {
+          status: "READY",
+          investigationMode: "EXHAUSTIVE",
+          workDisposition: "COMPLETE",
+          investigationSufficiency: "SUFFICIENT",
+          goal: "Lire les deux fichiers",
+          desiredOutcome: "Les deux fichiers sont couverts",
+          remainingWorkItems: [],
+        },
+        observedToolSources: [
+          { kind: "GIT", ref: "git-file:org/repo:docs/alpha/readme.md@new", coverage: "CONSULTED", versionOrSha: "new" },
+          { kind: "GIT", ref: "git-file:org/repo:docs/beta/readme.md@new", coverage: "CONSULTED", versionOrSha: "new" },
+        ],
+      } as never,
+      userText,
+    );
+    expect(covered.inventoryExamined).toBe(2);
+    expect(covered.remainingWork.some((item) => /couverture périmètre/i.test(item))).toBe(false);
+    expect(coverageForListedKey("docs/alpha/readme.md", [
+      { kind: "GIT", ref: "git-file:org/other:docs/alpha/readme.md@new", coverage: "CONSULTED", versionOrSha: "new" },
+      { kind: "GIT", ref: "git-file:org/repo:docs/alpha/readme.md@new", coverage: "CONSULTED", versionOrSha: "new" },
+    ])).toBeUndefined();
+    expect(coverageForListedKey("GIT\norg/repo\ndocs/alpha/readme.md\nnew", [
+      { kind: "GIT", ref: "git-file:org/repo:docs/alpha/readme.md@old", coverage: "CONSULTED", versionOrSha: "old" },
+    ])).toBeUndefined();
+    expect(coverageForListedKey("docs/Alpha/readme.md", [
+      { kind: "GIT", ref: "git-file:org/repo:docs/alpha/readme.md@new", coverage: "CONSULTED", versionOrSha: "new" },
+    ])).toBeUndefined();
+    expect(coverageForListedKey("docs/ambiguous.md", [
+      { kind: "GIT", ref: "git-file:org/a:docs/ambiguous.md@1", coverage: "CONSULTED", versionOrSha: "1" },
+      { kind: "GIT", ref: "git-file:org/b:docs/ambiguous.md@1", coverage: "CONSULTED", versionOrSha: "1" },
+    ])).toBeUndefined();
+  });
+
+  it("does not return a stored page after a later restriction", async () => {
+    const previous = process.env.SFIA_WEB_SEARCH_ENABLED;
+    process.env.SFIA_WEB_SEARCH_ENABLED = "1";
+    delete process.env.SFIA_WEB_SEARCH_LIVE;
+    const journal = createToolSourceJournal();
+    const tools = await buildPublicWebFrontierTools({
+      budget: { remainingCalls: 4, remainingChars: 8000 },
+      sourceJournal: journal,
+      attestedDiscoveredUrls: [URL],
+      finops: { cognitiveWorkId: "cgw_restrict", projectId: "proj", ownerPilotId: "pilot" },
+    });
+    const open = tools.find((tool) => tool.name === "public_web_open_page") as unknown as {
+      invoke: (ctx: unknown, raw: string) => Promise<{ status: string }>;
+    };
+    const read = tools.find((tool) => tool.name === "public_web_read_more") as unknown as {
+      invoke: (ctx: unknown, raw: string) => Promise<{ status: string; excerpt?: string; limits?: string[] }>;
+    };
+    await open.invoke(undefined, JSON.stringify({ url: URL }));
+    journal.entries = mergeSourceObservations(journal.entries, {
+      kind: "WEB",
+      ref: URL,
+      coverage: "DENIED",
+      notes: "SOURCE_RESTRICTION",
+    });
+    const readsBefore = journal.operations.webRead;
+    const refused = await read.invoke(undefined, JSON.stringify({ url: URL, from: 0, maxChars: 400 }));
+    expect(refused.status).toBe("DENIED");
+    expect(refused.limits).toContain("SOURCE_RESTRICTION_CURRENT");
+    expect(refused.excerpt ?? "").toBe("");
+    expect(journal.operations.webRead).toBe(readsBefore);
+    if (previous === undefined) delete process.env.SFIA_WEB_SEARCH_ENABLED;
+    else process.env.SFIA_WEB_SEARCH_ENABLED = previous;
   });
 });

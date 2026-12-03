@@ -18,7 +18,7 @@ import { filterAcquisForConsultation } from "@/domains/knowledge/derived-consult
 import { emitObs } from "@/lib/observability";
 
 import type { ToolSourceJournal } from "./tool-source-journal";
-import { recordToolSource } from "./tool-source-journal";
+import { noteToolOperation, recordToolSource } from "./tool-source-journal";
 
 export type D4ToolScope = {
   pilotId: string;
@@ -80,6 +80,7 @@ export async function searchProjectResources(scope: D4ToolScope, input: SearchPr
     };
   }
   scope.budget.remainingCalls -= 1;
+  noteToolOperation(scope.sourceJournal, "internalRead");
 
   await assertScope(scope);
   const requested = new Set(
@@ -532,6 +533,7 @@ export async function readProjectDocumentRevision(
     };
   }
   scope.budget.remainingCalls -= 1;
+  noteToolOperation(scope.sourceJournal, "internalRead");
 
   await assertScope(scope);
 
@@ -787,6 +789,7 @@ export async function compareDocumentProposal(
     };
   }
   scope.budget.remainingCalls -= 1;
+  noteToolOperation(scope.sourceJournal, "internalRead");
   await assertScope(scope);
 
   const owned = await db
@@ -920,6 +923,7 @@ export async function readSubjectKnowledge(
     };
   }
   scope.budget.remainingCalls -= 1;
+  noteToolOperation(scope.sourceJournal, "internalRead");
   await assertScope(scope);
   const subjectId = input.subjectId.trim();
   const subject = (

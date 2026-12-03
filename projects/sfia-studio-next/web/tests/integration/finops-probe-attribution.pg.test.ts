@@ -24,10 +24,11 @@ import {
   failNextProbeClaimReadForTests,
   PROBE_CLAIM_GRACE_MS,
   probeUsageClaimHeld,
+  recordNoraProviderUsageFromRunResult,
   recordNoraProviderUsageWithHttpCorrelation,
   recordProviderUsageObservation,
 } from "@/domains/conversation/usage-accounting";
-import { loadFinOpsSummary, loadFinOpsWorks } from "@/domains/finops/usage-read-service";
+import { loadFinOpsSummary, loadFinOpsWorkDetail, loadFinOpsWorks } from "@/domains/finops/usage-read-service";
 
 async function seedPilot() {
   const pilotId = newId("pilot");
@@ -685,5 +686,195 @@ describe("FinOps probe attribution (PG)", () => {
       await pgSql`DELETE FROM provider_usage_observations WHERE cognitive_work_id = ANY(${[workCompanion, workMixed, workUnknown]})`;
       await pgSql`DELETE FROM cognitive_works WHERE id = ANY(${[workCompanion, workMixed, workUnknown]})`;
     }
+  });
+
+  it("attaches a probe and two child web searches once, then keeps the partial cost", async () => {
+    const parentGeneration = newId("gen");
+    const firstChild = newId("web");
+    const secondChild = newId("web");
+    const workId = newId("cgw");
+    await db.insert(cognitiveWorks).values({
+      id: workId,
+      ownerPilotId: pilotId,
+      preparationId,
+      projectId: projectA,
+      status: "OPEN",
+      objective: "filiation web",
+      revision: 1,
+    });
+    const marker = `PARENT_GENERATION:${parentGeneration}`;
+    const parentKey = buildIdempotencyKey({
+      lane: "DEV",
+      granularity: "REQUEST",
+      projectId: projectA,
+      preparationId,
+      cognitiveWorkId: null,
+      operation: "nora.generate_reply",
+      generationId: parentGeneration,
+      attemptId: "parent-attempt",
+      callOrdinal: 0,
+    });
+    await recordProviderUsageObservation({
+      ownerPilotId: pilotId,
+      preparationId,
+      projectId: projectA,
+      conversationId: null,
+      turnId: null,
+      generationId: parentGeneration,
+      operation: "nora.generate_reply",
+      attemptId: "parent-attempt",
+      cognitiveWorkId: null,
+      modelRequested: "gpt-test",
+      inputTokens: 10_000,
+      outputTokens: 100,
+      totalTokens: 10_100,
+      cachedInputTokens: 0,
+      providerRequests: 1,
+      estimatedCostUsd: 0.1,
+      costCoverage: "KNOWN",
+      status: "succeeded",
+      granularity: "REQUEST",
+      idempotencyKey: parentKey,
+      lane: "DEV",
+      limits: ["TOOL_WEB_SEARCH:2"],
+      durationMs: 2500,
+    });
+    for (const [generationId, ordinal] of [
+      [firstChild, 0],
+      [secondChild, 1],
+    ] as const) {
+      await recordProviderUsageObservation({
+        ownerPilotId: pilotId,
+        preparationId,
+        projectId: projectA,
+      conversationId: null,
+      turnId: null,
+        generationId,
+        operation: "public_web.isolated_search",
+        attemptId: `web-attempt-${ordinal}`,
+        cognitiveWorkId: null,
+        modelRequested: "terra",
+        inputTokens: 100,
+        outputTokens: 10,
+        totalTokens: 110,
+        providerRequests: 1,
+        estimatedCostUsd: 0.025,
+        costCoverage: "KNOWN",
+        status: "succeeded",
+        granularity: "REQUEST",
+        idempotencyKey: buildIdempotencyKey({
+          granularity: "REQUEST",
+          projectId: projectA,
+          preparationId,
+          cognitiveWorkId: null,
+          operation: "public_web.isolated_search",
+          generationId,
+          attemptId: `web-attempt-${ordinal}`,
+          callOrdinal: 0,
+        }),
+        lane: "DEV",
+        limits: [marker, "WEB_SEARCH_FEE_NOT_IN_TOKEN_TARIFF", "WEB_SEARCH_NUM_REQUESTS_UNVERIFIED"],
+      });
+    }
+    const lateChild = newId("web");
+    const attached = await attributeConsumedProbeUsage({
+      generationId: parentGeneration,
+      ownerPilotId: pilotId,
+      preparationId,
+      projectId: projectA,
+      conversationId: null,
+      turnId: null,
+      cognitiveWorkId: workId,
+      segmentIndex: 4,
+    });
+    expect(attached.refused).toBe(false);
+    expect(attached.updated).toBe(3);
+    await recordProviderUsageObservation({
+      ownerPilotId: pilotId,
+      preparationId,
+      projectId: projectA,
+      conversationId: null,
+      turnId: null,
+      generationId: lateChild,
+      operation: "public_web.isolated_search",
+      attemptId: "web-attempt-late",
+      cognitiveWorkId: null,
+      inputTokens: 50,
+      outputTokens: 5,
+      totalTokens: 55,
+      providerRequests: 1,
+      estimatedCostUsd: 0.01,
+      costCoverage: "KNOWN",
+      status: "succeeded",
+      granularity: "REQUEST",
+      idempotencyKey: buildIdempotencyKey({
+        granularity: "REQUEST",
+        projectId: projectA,
+        preparationId,
+        cognitiveWorkId: null,
+        operation: "public_web.isolated_search",
+        generationId: lateChild,
+        attemptId: "web-attempt-late",
+        callOrdinal: 0,
+      }),
+      lane: "DEV",
+      limits: [marker, "WEB_SEARCH_FEE_NOT_IN_TOKEN_TARIFF"],
+    });
+    const late = await attributeConsumedProbeUsage({
+      generationId: parentGeneration,
+      ownerPilotId: pilotId,
+      preparationId,
+      projectId: projectA,
+      conversationId: null,
+      turnId: null,
+      cognitiveWorkId: workId,
+      segmentIndex: 4,
+    });
+    expect(late.updated).toBe(1);
+    const replay = await recordNoraProviderUsageFromRunResult({
+      runResult: {
+        usage: { inputTokens: 10_000, outputTokens: 100, totalTokens: 10_100, requests: 1 },
+      },
+      status: "succeeded",
+      operation: "nora.generate_reply",
+      attemptId: "parent-attempt",
+      generationId: parentGeneration,
+      ownerPilotId: pilotId,
+      preparationId,
+      projectId: projectA,
+      cognitiveWorkId: workId,
+      segmentIndex: 4,
+      callOrdinal: 0,
+    });
+    expect(replay.inserted).toBe(false);
+    const stored = await db
+      .select()
+      .from(providerUsageObservations)
+      .where(eq(providerUsageObservations.cognitiveWorkId, workId));
+    expect(stored).toHaveLength(4);
+    expect(stored.every((row) => row.segmentIndex === 4)).toBe(true);
+    expect(stored.every((row) => (row.limitsJson ?? []).includes(marker) || row.generationId === parentGeneration)).toBe(true);
+    const detail = await loadFinOpsWorkDetail(pilotId, workId);
+    expect(detail.kpis.segmentCount).toMatchObject({ kind: "known", value: 1 });
+    expect(detail.measures.unattributedObservations).toBe(0);
+    expect(detail.measures.coverageLabel).toContain("Frais WEB non déterminés");
+    expect(detail.kpis.estimatedCostUsd.kind).toBe("partial");
+    if (detail.kpis.estimatedCostUsd.kind === "partial") {
+      expect(detail.kpis.estimatedCostUsd.value).toBeCloseTo(0.16);
+    }
+    const foreign = await attributeConsumedProbeUsage({
+      generationId: parentGeneration,
+      ownerPilotId: pilotId,
+      preparationId,
+      projectId: projectB,
+      conversationId: null,
+      turnId: null,
+      cognitiveWorkId: workOther,
+      segmentIndex: 0,
+    });
+    expect(foreign.refused).toBe(true);
+    await pgSql`DELETE FROM provider_usage_observations WHERE cognitive_work_id = ${workId}`;
+    await pgSql`DELETE FROM cognitive_works WHERE id = ${workId}`;
+    await remember(parentGeneration);
   });
 });

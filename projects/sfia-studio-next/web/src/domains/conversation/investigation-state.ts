@@ -247,39 +247,92 @@ export function canonicalSourcePathKey(ref: string): string {
   return stripSha(raw).replace(/\\/g, "/").toLowerCase();
 }
 
+/** Listed path kept with its case. A lowercased path is not the same document. */
+export function exactListedPathKey(ref: string): string {
+  return (ref || "").trim().replace(/\\/g, "/");
+}
+
+function gitProofParts(source: {
+  ref: string;
+  versionOrSha?: string | null;
+}): { repo: string; path: string; version: string } | null {
+  if (!/^git-(?:file|pdf):/i.test(source.ref)) return null;
+  const parts = source.ref.split(":");
+  const repo = parts[1] ?? "";
+  const pathAndSha = parts.slice(2).join(":");
+  const at = pathAndSha.lastIndexOf("@");
+  const path = (at > 0 ? pathAndSha.slice(0, at) : pathAndSha).replace(/\\/g, "/");
+  const version = (source.versionOrSha ?? (at > 0 ? pathAndSha.slice(at + 1) : "")).trim();
+  return { repo, path, version };
+}
+
+function coverageOfOneIdentity(
+  matches: InvestigationSourceRef[],
+): SourceCoverage | undefined {
+  if (matches.length === 0) return undefined;
+  const identities = new Set(matches.map((source) => sourceProofIdentity(source)));
+  if (identities.size !== 1) return undefined;
+  return matches[0]?.coverage;
+}
+
 /**
  * A listed path is covered only by one repository, one exact path and one version.
- * Another repository or another version does not satisfy it.
+ * A bare path is covered only when the tools resolved exactly one such identity.
+ * Another repository, another version or another case does not satisfy it.
  */
 export function coverageForListedKey(
   key: string,
   sources: InvestigationSourceRef[],
 ): SourceCoverage | undefined {
-  const matches = sources.filter((source) => {
-    if (/^git-(?:file|pdf):/i.test(source.ref)) {
-      const pathAndSha = source.ref.split(":").slice(2).join(":");
-      const at = pathAndSha.lastIndexOf("@");
-      const path = (at > 0 ? pathAndSha.slice(0, at) : pathAndSha).replace(/\\/g, "/");
-      return path.toLowerCase() === key.toLowerCase();
-    }
-    return canonicalSourcePathKey(source.ref) === key;
-  });
-  if (matches.length === 0) return undefined;
-  if (matches.some((source) => /^git-(?:file|pdf):/i.test(source.ref)) && !/^git-(?:file|pdf):/i.test(key)) {
-    return undefined;
+  const trimmed = key.trim();
+  if (!trimmed) return undefined;
+  if (trimmed.includes("\n")) {
+    const parts = trimmed.split("\n");
+    const repo = parts[1] ?? "";
+    const path = parts[2] ?? "";
+    const version = (parts[3] ?? "").trim();
+    return coverageOfOneIdentity(
+      sources.filter((source) => {
+        const proof = gitProofParts(source);
+        return (
+          proof != null &&
+          proof.repo === repo &&
+          proof.path === path &&
+          proof.version === version
+        );
+      }),
+    );
   }
-  const repos = new Set(matches.map((source) => source.ref.split(":")[1] ?? source.ref));
-  const paths = new Set(
-    matches.map((source) => {
-      if (!/^git-(?:file|pdf):/i.test(source.ref)) return source.ref;
-      const pathAndSha = source.ref.split(":").slice(2).join(":");
-      const at = pathAndSha.lastIndexOf("@");
-      return at > 0 ? pathAndSha.slice(0, at) : pathAndSha;
+  if (/^git-(?:file|pdf):/i.test(trimmed)) {
+    const wanted = gitProofParts({ ref: trimmed });
+    if (!wanted) return undefined;
+    return coverageOfOneIdentity(
+      sources.filter((source) => {
+        const proof = gitProofParts(source);
+        if (!proof || proof.repo !== wanted.repo || proof.path !== wanted.path) return false;
+        return !wanted.version || proof.version === wanted.version;
+      }),
+    );
+  }
+  return coverageOfOneIdentity(
+    sources.filter((source) => {
+      const proof = gitProofParts(source);
+      if (proof) return proof.path === trimmed;
+      return exactListedPathKey(source.ref) === trimmed;
     }),
   );
-  const versions = new Set(matches.map((source) => (source.versionOrSha ?? "").trim()));
-  if (repos.size > 1 || paths.size > 1 || versions.size > 1) return undefined;
-  return matches[0]?.coverage;
+}
+
+/** Replace a bare path by its unique resolved proof. An ambiguous path stays bare. */
+export function bindResolvedInventoryKey(
+  key: string,
+  sources: InvestigationSourceRef[],
+): string {
+  if (key.includes("\n") || /^git-(?:file|pdf):/i.test(key)) return key;
+  const matches = sources.filter((source) => gitProofParts(source)?.path === key);
+  const identities = new Set(matches.map((source) => sourceProofIdentity(source)));
+  if (identities.size !== 1) return key;
+  return sourceProofIdentity(matches[0]!);
 }
 
 /** Cheap consolidation key — reformulations of the same finding collapse. */

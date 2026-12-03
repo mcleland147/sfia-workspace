@@ -1496,6 +1496,18 @@ async function runLiveWithToolsInner(
       },
     });
 
+    const generationStarted = Date.now();
+    const toolOperationLimits = () => {
+      const ops = sourceJournal.operations;
+      return [
+        `TOOL_WEB_SEARCH:${ops.webSearch}`,
+        `TOOL_WEB_OPEN:${ops.webOpen}`,
+        `TOOL_WEB_READ:${ops.webRead}`,
+        `TOOL_WEB_REUSE:${ops.webReuse}`,
+        `TOOL_GIT_READ:${ops.gitRead}`,
+        `TOOL_INTERNAL_READ:${ops.internalRead}`,
+      ];
+    };
     try {
       // Invoking run() → provider contact becomes at least UNCERTAIN.
       // Real HTTP attempts (incl. retries) are reserved/committed in frontier fetch.
@@ -1540,6 +1552,8 @@ async function runLiveWithToolsInner(
         modelApplied: "UNVERIFIED",
         effortApplied: "UNVERIFIED",
         callOrdinal: 0,
+        durationMs: Date.now() - generationStarted,
+        correlationLimits: toolOperationLimits(),
       }).catch(() => {
         /* persistence failure must not break cognitive path; coverage=uncertain via OBS */
       });
@@ -1775,9 +1789,13 @@ async function runLiveWithToolsInner(
           effortApplied: "UNVERIFIED",
           errorCategory: cat.category,
           callOrdinal: 0,
-          correlationLimits: measured
-            ? ["FAILED_EMISSION_USAGE_MEASURED"]
-            : ["FAILED_EMISSION_USAGE_UNKNOWN"],
+          durationMs: Date.now() - generationStarted,
+          correlationLimits: [
+            ...(measured
+              ? ["FAILED_EMISSION_USAGE_MEASURED"]
+              : ["FAILED_EMISSION_USAGE_UNKNOWN"]),
+            ...toolOperationLimits(),
+          ],
         }).catch(() => {
           /* persistence failure must not hide the cognitive failure */
         });
