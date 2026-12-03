@@ -10,6 +10,7 @@ import {
   documents,
   knowledgeAcquis,
   knowledgeOpenPoints,
+  knowledgeSubjectSummaryRevisions,
   knowledgeSubjects,
 } from "@/db/schema";
 import { getPreparationContext } from "@/domains/preparation/service";
@@ -847,6 +848,210 @@ export async function compareDocumentProposal(
   return { ...payload, charsCharged, coverage };
 }
 
+function messageIdsFromProvenance(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw) as { sourceId?: unknown; relatedMessageIds?: unknown };
+    const related = Array.isArray(parsed.relatedMessageIds) ? parsed.relatedMessageIds : [];
+    const ids = [parsed.sourceId, ...related].filter(
+      (id): id is string => typeof id === "string" && id.startsWith("msg_"),
+    );
+    return [...new Set(ids)];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Full cognitive reading of one subject. Pagination is technical:
+ * totals and next offsets stay visible, a page is not a business ceiling.
+ */
+export async function readSubjectKnowledge(
+  scope: D4ToolScope,
+  input: {
+    subjectId: string;
+    acquisOffset?: number;
+    openPointOffset?: number;
+    summaryCharOffset?: number;
+  },
+) {
+  if (scope.budget.remainingCalls <= 0 || scope.budget.remainingChars <= 0) {
+    return {
+      status: "DENIED" as const,
+      reason: "D4_TOOL_BUDGET_EXHAUSTED",
+      coverage: "DENIED" as ToolCoverage,
+      charsCharged: 0,
+    };
+  }
+  scope.budget.remainingCalls -= 1;
+  await assertScope(scope);
+  const subjectId = input.subjectId.trim();
+  const subject = (
+    await db
+      .select({
+        id: knowledgeSubjects.id,
+        title: knowledgeSubjects.title,
+        status: knowledgeSubjects.status,
+        parentSubjectId: knowledgeSubjects.parentSubjectId,
+      })
+      .from(knowledgeSubjects)
+      .where(
+        and(
+          eq(knowledgeSubjects.id, subjectId),
+          eq(knowledgeSubjects.preparationId, scope.preparationId),
+          eq(knowledgeSubjects.ownerPilotId, scope.pilotId),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (!subject) {
+    return {
+      status: "NOT_FOUND" as const,
+      reason: "SUBJECT_NOT_IN_PREPARATION",
+      coverage: "NOT_FOUND" as ToolCoverage,
+      charsCharged: 0,
+    };
+  }
+  const parent = subject.parentSubjectId
+    ? (
+        await db
+          .select({ id: knowledgeSubjects.id, title: knowledgeSubjects.title })
+          .from(knowledgeSubjects)
+          .where(
+            and(
+              eq(knowledgeSubjects.id, subject.parentSubjectId),
+              eq(knowledgeSubjects.ownerPilotId, scope.pilotId),
+            ),
+          )
+          .limit(1)
+      )[0] ?? null
+    : null;
+  const children = await db
+    .select({ id: knowledgeSubjects.id, title: knowledgeSubjects.title, status: knowledgeSubjects.status })
+    .from(knowledgeSubjects)
+    .where(
+      and(
+        eq(knowledgeSubjects.parentSubjectId, subject.id),
+        eq(knowledgeSubjects.preparationId, scope.preparationId),
+        eq(knowledgeSubjects.ownerPilotId, scope.pilotId),
+        ne(knowledgeSubjects.status, "ARCHIVED"),
+      ),
+    )
+    .orderBy(asc(knowledgeSubjects.id));
+  const summary = (
+    await db
+      .select({
+        revisionNumber: knowledgeSubjectSummaryRevisions.revisionNumber,
+        summaryMarkdown: knowledgeSubjectSummaryRevisions.summaryMarkdown,
+        provenanceJson: knowledgeSubjectSummaryRevisions.provenanceJson,
+      })
+      .from(knowledgeSubjectSummaryRevisions)
+      .where(
+        and(
+          eq(knowledgeSubjectSummaryRevisions.subjectId, subject.id),
+          eq(knowledgeSubjectSummaryRevisions.ownerPilotId, scope.pilotId),
+        ),
+      )
+      .orderBy(desc(knowledgeSubjectSummaryRevisions.revisionNumber))
+      .limit(1)
+  )[0];
+  const summaryStart = Math.max(input.summaryCharOffset ?? 0, 0);
+  const summaryWindow = 12_000;
+  const summaryText = summary?.summaryMarkdown ?? "";
+  const summarySlice = summaryText.slice(summaryStart, summaryStart + summaryWindow);
+  const summaryComplete = summaryStart + summarySlice.length >= summaryText.length;
+  const acquisOffset = Math.max(input.acquisOffset ?? 0, 0);
+  const openOffset = Math.max(input.openPointOffset ?? 0, 0);
+  const pageSize = 10;
+  const acquisWhere = and(
+    eq(knowledgeAcquis.subjectId, subject.id),
+    eq(knowledgeAcquis.preparationId, scope.preparationId),
+    eq(knowledgeAcquis.ownerPilotId, scope.pilotId),
+    eq(knowledgeAcquis.status, "CURRENT"),
+  );
+  const openWhere = and(
+    eq(knowledgeOpenPoints.subjectId, subject.id),
+    eq(knowledgeOpenPoints.preparationId, scope.preparationId),
+    eq(knowledgeOpenPoints.ownerPilotId, scope.pilotId),
+    eq(knowledgeOpenPoints.status, "OPEN"),
+  );
+  const [{ value: acquisTotal }] = await db.select({ value: count() }).from(knowledgeAcquis).where(acquisWhere);
+  const [{ value: openTotal }] = await db.select({ value: count() }).from(knowledgeOpenPoints).where(openWhere);
+  const acquisRows = await db
+    .select({
+      id: knowledgeAcquis.id,
+      kind: knowledgeAcquis.kind,
+      statement: knowledgeAcquis.statement,
+      provenanceJson: knowledgeAcquis.provenanceJson,
+    })
+    .from(knowledgeAcquis)
+    .where(acquisWhere)
+    .orderBy(asc(knowledgeAcquis.id))
+    .offset(acquisOffset)
+    .limit(pageSize);
+  const openRows = await db
+    .select({
+      id: knowledgeOpenPoints.id,
+      statement: knowledgeOpenPoints.statement,
+      provenanceJson: knowledgeOpenPoints.provenanceJson,
+    })
+    .from(knowledgeOpenPoints)
+    .where(openWhere)
+    .orderBy(asc(knowledgeOpenPoints.id))
+    .offset(openOffset)
+    .limit(pageSize);
+  const acquisCount = Number(acquisTotal);
+  const openCount = Number(openTotal);
+  const nextAcquisOffset = acquisOffset + acquisRows.length < acquisCount ? acquisOffset + acquisRows.length : null;
+  const nextOpenPointOffset = openOffset + openRows.length < openCount ? openOffset + openRows.length : null;
+  const coverage: ToolCoverage =
+    summaryComplete && nextAcquisOffset == null && nextOpenPointOffset == null ? "COMPLETE" : "PARTIAL";
+  const payload = {
+    status: "AVAILABLE" as const,
+    subjectId: subject.id,
+    title: subject.title,
+    subjectStatus: subject.status,
+    parent: parent ? { id: parent.id, title: parent.title } : null,
+    children: children.map((child) => ({ id: child.id, title: child.title, status: child.status })),
+    summary: summary
+      ? {
+          revisionNumber: summary.revisionNumber,
+          markdown: summarySlice,
+          totalChars: summaryText.length,
+          charOffset: summaryStart,
+          nextCharOffset: summaryComplete ? null : summaryStart + summarySlice.length,
+          sourceMessageIds: messageIdsFromProvenance(summary.provenanceJson),
+        }
+      : null,
+    acquis: acquisRows.map((row) => ({
+      id: row.id,
+      kind: row.kind,
+      statement: row.statement,
+      sourceMessageIds: messageIdsFromProvenance(row.provenanceJson),
+    })),
+    acquisTotal: acquisCount,
+    nextAcquisOffset,
+    openPoints: openRows.map((row) => ({
+      id: row.id,
+      statement: row.statement,
+      sourceMessageIds: messageIdsFromProvenance(row.provenanceJson),
+    })),
+    openPointTotal: openCount,
+    nextOpenPointOffset,
+    note: "Page technique. Les totaux et offsets suivants ne sont pas une limite métier. Les messages sources ne bornent pas l'enquête : search_conversation_history peut retrouver un échange non rattaché. read_conversation_messages lit le texte intégral, par fragment si le message est long.",
+    coverage,
+  };
+  const charsCharged = chargeBudget(scope, payload);
+  recordToolSource(scope.sourceJournal, {
+    kind: "D4",
+    ref: `subject:${subject.id}`,
+    title: subject.title,
+    coverage,
+    notes: `read_subject_knowledge acquis ${acquisRows.length}/${acquisCount} open ${openRows.length}/${openCount}`,
+  });
+  return { ...payload, charsCharged };
+}
+
 /** Build Agents SDK tool() definitions with server-closed-over scope. */
 export async function buildNoraD4Tools(scope: D4ToolScope) {
   const { tool } = await import("@openai/agents");
@@ -856,7 +1061,7 @@ export async function buildNoraD4Tools(scope: D4ToolScope) {
     tool({
       name: "search_project_resources",
       description:
-        "Search Acquis, open points, subjects and document titles in the CURRENT preparation/project only. Does not return full document bodies.",
+        "Index of acquis, open points, subjects and document titles in the CURRENT preparation. Results orient the search. They are not the full Journal: use read_subject_knowledge for a subject and read_project_document_revision for a document body. Paginate with offset while hasMore is true.",
       parameters: z.object({
         query: z.string().nullable().optional(),
         types: z
@@ -872,6 +1077,25 @@ export async function buildNoraD4Tools(scope: D4ToolScope) {
           types: args.types ?? undefined,
           limit: args.limit ?? undefined,
           offset: args.offset ?? undefined,
+        });
+      },
+    }),
+    tool({
+      name: "read_subject_knowledge",
+      description:
+        "Read one subject in the current preparation: current synthesis, parent, children, current acquis, open points, and the message ids that constitute them. A page is technical. Call again with the next offset to read further. Linked messages are a search base, not a boundary.",
+      parameters: z.object({
+        subjectId: z.string(),
+        acquisOffset: z.number().int().min(0).nullable().optional(),
+        openPointOffset: z.number().int().min(0).nullable().optional(),
+        summaryCharOffset: z.number().int().min(0).nullable().optional(),
+      }),
+      execute: async (args) => {
+        return readSubjectKnowledge(scope, {
+          subjectId: args.subjectId,
+          acquisOffset: args.acquisOffset ?? undefined,
+          openPointOffset: args.openPointOffset ?? undefined,
+          summaryCharOffset: args.summaryCharOffset ?? undefined,
         });
       },
     }),

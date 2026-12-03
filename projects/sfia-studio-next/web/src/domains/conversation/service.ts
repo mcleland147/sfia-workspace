@@ -1686,7 +1686,10 @@ export async function postUserMessageAndNora(
     .filter((m) => m.status === "COMPLETE" && m.id !== reserved.userMessageId)
     .slice(-6);
   const contextSnippets = [
-    ...contextMessages.map((m) => `${m.role}: ${m.content.slice(0, 200)}`),
+    "Repères récents du fil (orientation, pas le fil complet). search_conversation_history et read_conversation_messages donnent le texte intégral, y compris un message non rattaché à un sujet.",
+    ...contextMessages.map(
+      (m) => `${m.role} ${m.id} #${m.ordinal}: ${m.content.slice(0, 160).replace(/\s+/g, " ")}`,
+    ),
     ...(continuity ? continuityContextSnippets(continuity) : []),
     ...readerLines,
   ];

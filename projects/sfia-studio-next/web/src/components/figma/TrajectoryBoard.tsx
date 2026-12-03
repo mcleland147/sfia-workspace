@@ -369,12 +369,14 @@ function AnalyzingCard(props: { uiStep: number; onOpenTravail: () => void }) {
         </span>
         <span className="mx-3"> </span>
         <span className={step === 2 ? "text-[#f3f5ff]" : step > 2 ? "text-[#6CDBBA]" : ""}>
-          {step > 2 ? "✓" : step === 2 ? "●" : "○"} Identification des cycles · {Math.min(step, 2)} / 3
+          {step > 2 ? "✓" : step === 2 ? "●" : "○"} Consolidation du contexte
         </span>
         <span className="mx-3"> </span>
         <span className={step >= 3 ? "text-[#f3f5ff]" : ""}>
-          {step >= 3 ? "●" : "○"} Réponse de Nora à venir
+          {step >= 3 ? "●" : "○"} Proposition de trajectoire
         </span>
+        <span className="mx-3"> </span>
+        <span className="text-[#a3b0c7]">○ Réponse de Nora à venir</span>
       </p>
       <button
         type="button"

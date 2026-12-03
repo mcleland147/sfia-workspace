@@ -63,7 +63,7 @@ export async function buildNoraHistoryTools(scope: HistoryToolScope) {
     tool({
       name: "search_conversation_history",
       description:
-        "Walk authorized conversation history (keyset pagination). Lexical query is an optional relevance hint only — not an exclusivity filter. Empty query walks the full journal. Does not mutate.",
+        "Walk authorized conversation history. The preview is a locator, not the message: totalLength and matchOffset say when the useful text is further on. coverage PARTIAL means the message continues. Read it with read_conversation_messages. An empty query walks the journal; a query is not an exclusivity filter.",
       parameters: z.object({
         query: z.string().nullable().optional(),
         cursor: z.string().nullable().optional(),
@@ -95,7 +95,7 @@ export async function buildNoraHistoryTools(scope: HistoryToolScope) {
     tool({
       name: "read_conversation_messages",
       description:
-        "Re-read exact authorized message contents by messageId (rights revalidated). Prefer after search_conversation_history. Use fragmentStart/fragmentEnd for long messages under budget.",
+        "Read the exact text of authorized messages. A search preview never replaces this call. Omit the fragment to read the whole message. Use fragmentStart and fragmentEnd only to continue a message that is longer than one response.",
       parameters: z.object({
         messageIds: z.array(z.string()).min(1).max(50),
         fragmentStart: z.number().int().min(0).nullable().optional(),

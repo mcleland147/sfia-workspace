@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-CONTEXT-JOURNAL-EXPLOITATION
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE non modifiée.
+- **branch**: `fix/next-initial-context-consolidation`
+- **HEAD_base**: `92544383b0fb8ce94082b91628a1337344e3ed49`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: la consolidation initiale analyse le fil complet, par segments de messages entiers si un appel ne suffit pas. Chaque proposition cite ses messages sources, vérifiés par Studio. Le Journal devient un outil de lecture de Nora (`read_subject_knowledge`, historique au-delà des messages rattachés). La propriété de l'opération est revérifiée avant l'écriture. Le sas reste non bloquant. Les projets déjà créés ne sont pas reconsolidés.
+- **preuves**: tests unitaires de couverture (message au-delà de 4 000 caractères, fait au milieu d'un fil au-delà de 24 000, correction finale, segmentation sans perte, refus d'un identifiant étranger). Test PostgreSQL sur `sfia_next_e2e` : provenance du message ancien, synthèse à plusieurs messages, identifiant étranger écarté, aucune écriture si la propriété est perdue, reprise sans doublon. Qualification LIVE DEV sur un projet isolé : consolidation confirmée, acquis sourcés sur les messages réels, puis lecture du fait placé en fin de message long.
+- **reserves**: la première consolidation n'a pas retenu ce fait de fin de message. Nora l'a retrouvé ensuite en relisant le fil. La réception utilisateur n'est pas faite. Intervenio RECETTE inchangé. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-INITIAL-CONTEXT-CONSOLIDATION
 
 - **date_local**: 2026-12-03 (Europe/Paris)

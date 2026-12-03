@@ -285,6 +285,7 @@ export type CognitivePolicy = {
   effortBudgetBand: ReasoningEffort;
   toolAllowlist: Array<
     | "search_project_resources"
+    | "read_subject_knowledge"
     | "read_project_document_revision"
     | "compare_document_proposal"
     | "search_conversation_history"
@@ -488,6 +489,7 @@ export function buildCognitivePolicy(
   // Length budgets control cost (maxTurns/chars), not métier intent detection.
   const toolAllowlist: CognitivePolicy["toolAllowlist"] = [
     "search_project_resources",
+    "read_subject_knowledge",
     "read_project_document_revision",
     "compare_document_proposal",
     "search_conversation_history",

@@ -152,6 +152,14 @@ Le bénéfice est double : moins d'effort pour le Pilote et meilleure orientatio
 
 Pour MaintiPlan T09, le résultat attendu est de retrouver V1, les arbitrages applicables, les sujets utiles, les résultats T08 et références Git exactes, et les questions ouvertes, puis préparer une révision V2 fidèle, sans recommencer l'intégralité de l'investigation T08 si les sources conservées suffisent. T09 reste non envoyé ; ce document n'autorise ni sa génération ni la mutation de MaintiPlan.
 
+### 6.5. Journal comme outil cognitif — arbitrage Morris du 03/12/2026
+
+Le Journal sert à Nora pour comprendre le projet, choisir son contexte et retrouver les sources. Les extraits initiaux d'un tour orientent. Ils ne fixent pas le nombre d'acquis, de sujets ou de points ouverts qu'elle peut consulter.
+
+`read_subject_knowledge` donne la synthèse courante, le parent, les enfants, les acquis, les points ouverts et les identifiants des messages qui les constituent. `read_conversation_messages` lit ces messages en entier, par fragments lorsqu'un message est long. Les messages déjà rattachés à un sujet sont une base de recherche, pas une frontière : l'historique autorisé permet de trouver un échange qui n'y figure pas encore.
+
+Nora juge si le contexte suffit. S'il ne suffit pas, elle poursuit la lecture dans le budget technique. S'il suffit, elle répond sans relire tout le projet. Une découverte utile enrichit le sujet existant par les propositions D4 déjà propriétaires, avec les messages sources réellement cités. Aucun second Journal et aucune reconsolidation des projets déjà créés.
+
 ## 7. Décisions durables et arbitrages de travail
 
 Morris confirme une gouvernance proportionnée : le Journal Décisions ne doit pas enregistrer tous les « OK », préférences de présentation ou choix locaux. La qualification repose sur la portée, la durée, les conséquences et l'autorité, pas sur les mots employés.

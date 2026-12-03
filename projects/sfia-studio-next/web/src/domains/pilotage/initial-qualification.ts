@@ -1107,6 +1107,7 @@ export async function processInitialQualification(
           .map((question) => question.value?.trim() || "")
           .filter(Boolean),
         previewSummary: prep?.previewSummary ?? "",
+        assertStillOwner: () => stillOwnsOperation(claimed.id, ownerToken),
         operationId: claimed.id,
       });
       const saved = await updateOpIfOwner(claimed.id, ownerToken, {

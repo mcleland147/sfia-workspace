@@ -27,6 +27,7 @@ import {
   ensureInitialQualification,
   processInitialQualification,
 } from "@/domains/pilotage/initial-qualification";
+import { consolidateInitialProjectContext } from "@/domains/preparation/initial-context-consolidation";
 import { listProjectKnowledge } from "@/domains/knowledge/journal";
 import { capitalizeAcquis, ensureSubject } from "@/domains/knowledge/service";
 import { asNoraQualification } from "../helpers/semantic-fixture-envelopes";
@@ -82,9 +83,12 @@ describe("PG — initial context consolidation persistence", () => {
       "Faut-il une file commune entre les sites ?",
       "Non. Cette question est tranchée : chaque site conserve sa file. Il reste à définir comment combiner l'urgence et l'impact.",
     ];
+    const messageIds: string[] = [];
     for (let i = 0; i < thread.length; i += 1) {
+      const id = newId("msg");
+      messageIds.push(id);
       await db.insert(messages).values({
-        id: newId("msg"),
+        id,
         conversationId: conversation!.id,
         role: i % 2 === 0 ? "user" : "assistant",
         content: thread[i],
@@ -144,7 +148,7 @@ describe("PG — initial context consolidation persistence", () => {
     const seeded = await ensureSubject(pilotId, preparationId, "Organisation des sites");
     expect(seeded.status).toBe("AVAILABLE");
     const seededId = "subjectId" in seeded ? seeded.subjectId : "";
-    expect(seededId.startsWith("subj_")).toBe(true);
+    if (!seededId?.startsWith("subj_")) throw new Error("seeded subject missing");
     const seededAcquis = await capitalizeAcquis(pilotId, preparationId, {
       statement: "Le service couvre trois sites et douze techniciens.",
       kind: "HYPOTHESIS",
@@ -172,6 +176,7 @@ describe("PG — initial context consolidation persistence", () => {
                 knowledgeStatement:
                   "L'organisation repose sur trois sites, Rivage, Belvédère et Aurore-Centre, avec douze techniciens et des files de demandes séparées.",
                 epistemic: "hypothesized",
+                sourceMessageIds: [messageIds[0], messageIds[3], "msg_foreign"],
               },
               constraints: [],
               dependsOn: [],
@@ -204,6 +209,7 @@ describe("PG — initial context consolidation persistence", () => {
                 subjectTitle: "Organisation des sites",
                 knowledgeStatement: "Chaque site conserve sa propre file de demandes.",
                 epistemic: "hypothesized",
+                sourceMessageIds: [messageIds[3], "msg_foreign"],
               },
               constraints: [],
               dependsOn: [],
@@ -270,6 +276,26 @@ describe("PG — initial context consolidation persistence", () => {
     const child = knowledge.subjects.find((subject) => subject.title === "Parcours de traitement");
     expect(child?.parentSubjectId).toBe(seededId);
     expect(knowledge.summariesBySubjectId[seededId]?.summaryMarkdown).toContain("Rivage");
+    const summaryProvenance = JSON.parse(
+      knowledge.summariesBySubjectId[seededId]?.provenanceJson ?? "{}",
+    ) as { sourceId?: string; relatedMessageIds?: string[] };
+    expect(summaryProvenance.sourceId).toBe(messageIds[0]);
+    expect(summaryProvenance.relatedMessageIds).toContain(messageIds[3]);
+    expect(summaryProvenance.relatedMessageIds ?? []).not.toContain("msg_foreign");
+    const queue = knowledge.acquis.find((row) => row.statement.includes("propre file"));
+    const queueProvenance = JSON.parse(queue?.provenanceJson ?? "{}") as {
+      sourceId?: string;
+      relatedMessageIds?: string[];
+    };
+    expect(queueProvenance.sourceId).toBe(messageIds[3]);
+    expect(queueProvenance.sourceId).not.toBe(messageIds[2]);
+    expect(JSON.stringify(queueProvenance)).not.toContain("msg_foreign");
+    const consolidationSnippets = captured.snippets.filter((rows) =>
+      rows.some((row) => row.includes("Fil de préparation")),
+    );
+    expect(consolidationSnippets[0]?.join("\n")).toContain("Rivage");
+    expect(consolidationSnippets[0]?.join("\n")).toContain("file. Il reste");
+    expect(consolidationSnippets[0]?.join("\n")).not.toContain("couverture limitée");
     expect(knowledge.acquis.some((row) => row.statement.includes("trois sites"))).toBe(true);
     expect(knowledge.acquis.some((row) => row.statement.includes("propre file"))).toBe(true);
     expect(knowledge.acquis.filter((row) => row.statement.includes("trois sites"))).toHaveLength(1);
@@ -297,5 +323,94 @@ describe("PG — initial context consolidation persistence", () => {
     expect(after.subjects).toHaveLength(before);
     expect(after.acquis).toHaveLength(knowledge.acquis.length);
     expect(after.openPoints).toHaveLength(knowledge.openPoints.length);
+  });
+
+  it("does not write when the qualification no longer owns the operation", async () => {
+    const pilotId = newId("pilot");
+    await db.insert(pilots).values({
+      id: pilotId,
+      displayName: "Pilote ownership",
+      githubUserId: `gh-${pilotId}`,
+    });
+    const prep = await openOrCreatePreparation(pilotId);
+    const conversation = (
+      await db
+        .select({ id: conversations.id })
+        .from(conversations)
+        .where(eq(conversations.preparationId, prep.id))
+        .limit(1)
+    )[0];
+    await db
+      .update(preparations)
+      .set({ previewName: "Ownership perdu", previewSummary: "Projet isolé pour vérifier l'absence d'écriture." })
+      .where(eq(preparations.id, prep.id));
+    const sourceId = newId("msg");
+    await db.insert(messages).values({
+      id: sourceId,
+      conversationId: conversation!.id,
+      role: "user",
+      content: "Le site Rivage a sa propre file et ce fait doit rester non écrit si la propriété est perdue.",
+      status: "COMPLETE",
+      ordinal: 1,
+    });
+    captured.replies = [
+      reply(
+        asNoraQualification({
+          status: "QUALIFIED",
+          goal: "consolider",
+          replyDraft: "Proposition.",
+          intents: [
+            {
+              id: "i-lost",
+              capabilityId: "d4.record_knowledge",
+              mode: "REQUEST_EFFECT",
+              summary: "File Rivage",
+              parameters: {
+                knowledgeKind: "ACQUIS",
+                subjectTitle: "Sites",
+                knowledgeStatement: "Le site Rivage conserve une file qui ne doit pas être écrite.",
+                epistemic: "hypothesized",
+                sourceMessageIds: [sourceId],
+              },
+              constraints: [],
+              dependsOn: [],
+              sourceEvidence: [],
+            },
+          ],
+        }),
+        "Proposition.",
+      ),
+    ];
+    const created = await createProjectCommand({
+      pilotId,
+      preparationId: prep.id,
+      expectedCreationRevision: prep.creationRevision,
+      projectName: "Ownership perdu",
+      previewSummary: "Projet isolé pour vérifier l'absence d'écriture.",
+      idempotencyKey: `own-${prep.id}`,
+      expectInitialQualification: true,
+    });
+    expect(created.status).toBe("CREATED");
+    if (created.status !== "CREATED") return;
+    const result = await consolidateInitialProjectContext({
+      pilotId,
+      projectId: created.projectId,
+      preparationId: prep.id,
+      projectName: "Ownership perdu",
+      intention: "Vérifier la propriété.",
+      desiredOutcome: "",
+      initialScope: "",
+      openQuestions: [],
+      previewSummary: "Projet isolé.",
+      operationId: newId("iqop"),
+      assertStillOwner: async () => false,
+    });
+    expect(result.reason).toBe("OWNERSHIP_LOST");
+    expect(result.status).toBe("failed");
+    expect(result.writes.durable).toBe(0);
+    const knowledge = await listProjectKnowledge(pilotId, created.projectId);
+    expect(knowledge.acquis.some((row) => row.statement.includes("ne doit pas être écrite"))).toBe(
+      false,
+    );
   });
 });

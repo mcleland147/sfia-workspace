@@ -57,62 +57,79 @@ export type ContextConsolidationRecord = {
   humanDecisionCreated: false;
 };
 
-const THREAD_BUDGET = 24_000;
+/** Technical size of one provider call. Whole messages are never cut to fit it. */
+export const TECHNICAL_SEGMENT_CHARS = 48_000;
 
-export function selectPreparationThread(
-  rows: Array<{ id: string; role: string; content: string; ordinal: number }>,
-): {
+export type PreparationThreadRow = {
+  id: string;
+  role: string;
+  content: string;
+  ordinal: number;
+};
+
+export function renderPreparationMessage(row: PreparationThreadRow): string {
+  return `[${row.role} #${row.ordinal} id=${row.id}]\n${row.content.trim()}`;
+}
+
+/**
+ * Full preparation thread. Message bodies are not sliced, and the middle of
+ * the thread is not dropped. A long thread stays complete here; the caller
+ * splits it into whole-message segments when one call cannot hold it.
+ */
+export function selectPreparationThread(rows: PreparationThreadRow[]): {
   text: string;
   coverage: "complete" | "limited" | "none";
   omitted: number;
   anchorMessageId: string | null;
+  messages: PreparationThreadRow[];
 } {
   const usable = rows.filter((row) => row.role === "user" || row.role === "assistant");
   if (usable.length === 0) {
-    return { text: "", coverage: "none", omitted: 0, anchorMessageId: null };
+    return { text: "", coverage: "none", omitted: 0, anchorMessageId: null, messages: [] };
   }
-  const rendered = usable.map((row) => ({
-    ...row,
-    line: `[${row.role} #${row.ordinal}] ${row.content.trim().slice(0, 4000)}`,
-  }));
-  const total = rendered.reduce((sum, row) => sum + row.line.length + 1, 0);
-  const anchorMessageId = [...rendered].reverse().find((row) => row.role === "user")?.id ?? rendered[rendered.length - 1].id;
-  if (total <= THREAD_BUDGET) {
-    return {
-      text: rendered.map((row) => row.line).join("\n"),
-      coverage: "complete",
-      omitted: 0,
-      anchorMessageId,
-    };
+  const anchorMessageId =
+    [...usable].reverse().find((row) => row.role === "user")?.id ?? usable[usable.length - 1].id;
+  return {
+    text: usable.map((row) => renderPreparationMessage(row)).join("\n"),
+    coverage: "complete",
+    omitted: 0,
+    anchorMessageId,
+    messages: usable,
+  };
+}
+
+/** Split a complete thread into provider calls without cutting or dropping a message. */
+export function packPreparationSegments(rows: PreparationThreadRow[]): PreparationThreadRow[][] {
+  const usable = rows.filter((row) => row.role === "user" || row.role === "assistant");
+  const segments: PreparationThreadRow[][] = [];
+  let current: PreparationThreadRow[] = [];
+  let size = 0;
+  for (const row of usable) {
+    const line = renderPreparationMessage(row).length + 1;
+    if (current.length > 0 && size + line > TECHNICAL_SEGMENT_CHARS) {
+      segments.push(current);
+      current = [];
+      size = 0;
+    }
+    current.push(row);
+    size += line;
   }
-  const headBudget = Math.floor(THREAD_BUDGET * 0.35);
-  const tailBudget = THREAD_BUDGET - headBudget;
-  const head: typeof rendered = [];
-  const tail: typeof rendered = [];
-  let headSize = 0;
-  let tailSize = 0;
-  for (const row of rendered) {
-    if (headSize + row.line.length + 1 > headBudget) break;
-    head.push(row);
-    headSize += row.line.length + 1;
+  if (current.length > 0) segments.push(current);
+  return segments;
+}
+
+/** Keep only message ids that belong to the authorized thread. Never invent one. */
+export function retainAuthorizedSourceIds(
+  cited: string[] | undefined,
+  allowed: ReadonlySet<string>,
+): string[] {
+  const kept: string[] = [];
+  for (const raw of cited ?? []) {
+    const id = raw.trim();
+    if (!id || !allowed.has(id) || kept.includes(id)) continue;
+    kept.push(id);
   }
-  for (let i = rendered.length - 1; i >= 0; i -= 1) {
-    const row = rendered[i];
-    if (head.some((kept) => kept.id === row.id)) break;
-    if (tailSize + row.line.length + 1 > tailBudget) break;
-    tail.unshift(row);
-    tailSize += row.line.length + 1;
-  }
-  const kept = new Set([...head, ...tail].map((row) => row.id));
-  const omitted = rendered.filter((row) => !kept.has(row.id)).length;
-  const text = [
-    ...head.map((row) => row.line),
-    omitted > 0 ? `[couverture limitée : ${omitted} message(s) intermédiaire(s) non repris dans cette analyse]` : "",
-    ...tail.map((row) => row.line),
-  ]
-    .filter(Boolean)
-    .join("\n");
-  return { text, coverage: "limited", omitted, anchorMessageId };
+  return kept;
 }
 
 export function consolidationTrajectorySnippet(brief: string | null | undefined): string {
@@ -120,7 +137,10 @@ export function consolidationTrajectorySnippet(brief: string | null | undefined)
   if (text.length < 40) {
     return "Contexte consolidé: indisponible — ne pas présenter la trajectoire comme fondée sur un journal consolidé.";
   }
-  return `Contexte consolidé (résultat durable de l'étape 2, à utiliser pour qualifier la trajectoire):\n${text.slice(0, 4000)}`;
+  if (text.includes("[brief partiel")) {
+    return `Contexte consolidé partiel (ne pas le présenter comme exhaustif):\n${text}`;
+  }
+  return `Contexte consolidé (résultat durable de l'étape 2, à utiliser pour qualifier la trajectoire):\n${text}`;
 }
 
 export function resolveConsolidationStatus(input: {
@@ -189,22 +209,24 @@ async function knowledgeBrief(
       `Sujet ${subject.id}${subject.parentSubjectId ? ` (parent ${subject.parentSubjectId})` : ""}: ${subject.title}`,
     );
     if (summary?.summaryMarkdown) {
-      lines.push(`Synthèse: ${summary.summaryMarkdown.trim().slice(0, 700)}`);
+      lines.push(`Synthèse: ${summary.summaryMarkdown.trim()}`);
     }
   }
   for (const acquis of knowledge.acquis) {
     if (acquis.status !== "CURRENT") continue;
     lines.push(
-      `Acquis ${acquis.id} [${acquis.kind}] sujet ${acquis.subjectId ?? "aucun"}: ${acquis.statement.trim().slice(0, 320)}`,
+      `Acquis ${acquis.id} [${acquis.kind}] sujet ${acquis.subjectId ?? "aucun"}: ${acquis.statement.trim()}`,
     );
   }
   for (const point of knowledge.openPoints) {
     if (point.status !== "OPEN") continue;
     lines.push(
-      `Point ouvert ${point.id} sujet ${point.subjectId ?? "aucun"}: ${point.statement.trim().slice(0, 320)}`,
+      `Point ouvert ${point.id} sujet ${point.subjectId ?? "aucun"}: ${point.statement.trim()}`,
     );
   }
-  return lines.join("\n").slice(0, 6000);
+  const text = lines.join("\n");
+  if (text.length <= 16_000) return text;
+  return `${text.slice(0, 16_000)}\n[brief partiel : le Journal contient la suite, cet extrait ne couvre pas tout]`;
 }
 
 export async function consolidateInitialProjectContext(input: {
@@ -218,6 +240,8 @@ export async function consolidateInitialProjectContext(input: {
   openQuestions: string[];
   previewSummary: string;
   operationId: string;
+  /** Rechecked after each provider call, before any durable write. */
+  assertStillOwner?: () => Promise<boolean>;
 }): Promise<ContextConsolidationRecord> {
   const conversation = (
     await db
@@ -246,24 +270,24 @@ export async function consolidateInitialProjectContext(input: {
   const thread = selectPreparationThread(threadRows);
   const knowledge = await listProjectKnowledge(input.pilotId, input.projectId);
   const documentRows = await db
-    .select({ title: documents.title })
+    .select({ id: documents.id, title: documents.title })
     .from(documents)
     .where(
       and(eq(documents.preparationId, input.preparationId), eq(documents.ownerPilotId, input.pilotId)),
-    )
-    .limit(12);
+    );
   const decisionRows = await db
     .select({ id: humanDecisions.id, statement: humanDecisions.statement, state: humanDecisions.state })
     .from(humanDecisions)
-    .where(and(eq(humanDecisions.projectId, input.projectId), eq(humanDecisions.pilotId, input.pilotId)))
-    .limit(8);
+    .where(and(eq(humanDecisions.projectId, input.projectId), eq(humanDecisions.pilotId, input.pilotId)));
 
   const subjectLines = knowledge.subjects.map((subject) => {
     const summary = knowledge.summariesBySubjectId[subject.id];
     return [
       `- ${subject.id} | ${subject.title}`,
       subject.parentSubjectId ? `  parent: ${subject.parentSubjectId}` : null,
-      summary?.summaryMarkdown ? `  synthèse actuelle: ${summary.summaryMarkdown.trim().slice(0, 500)}` : "  synthèse actuelle: aucune",
+      summary?.summaryMarkdown
+        ? `  synthèse actuelle: ${summary.summaryMarkdown.trim()}`
+        : "  synthèse actuelle: aucune",
     ]
       .filter(Boolean)
       .join("\n");
@@ -272,102 +296,196 @@ export async function consolidateInitialProjectContext(input: {
     .filter((row) => row.status === "CURRENT")
     .map(
       (row) =>
-        `- ${row.id} | ${row.kind} | sujet ${row.subjectId ?? "aucun"} | ${row.statement.trim().slice(0, 400)}`,
+        `- ${row.id} | ${row.kind} | sujet ${row.subjectId ?? "aucun"} | ${row.statement.trim()}`,
     );
   const openLines = knowledge.openPoints
     .filter((row) => row.status === "OPEN")
-    .map((row) => `- ${row.id} | sujet ${row.subjectId ?? "aucun"} | ${row.statement.trim().slice(0, 400)}`);
+    .map((row) => `- ${row.id} | sujet ${row.subjectId ?? "aucun"} | ${row.statement.trim()}`);
 
   const policy = buildCognitivePolicy(
     `Consolidation du contexte ${input.projectName}`,
     undefined,
     { profileHint: "analyse", effortHint: "medium" },
   );
-  const slimPolicy = {
+  const readPolicy = {
     ...policy,
-    toolAllowlist: [] as typeof policy.toolAllowlist,
+    toolAllowlist: [
+      "search_project_resources",
+      "read_subject_knowledge",
+      "read_project_document_revision",
+      "search_conversation_history",
+      "read_conversation_messages",
+    ] as typeof policy.toolAllowlist,
     budgets: {
       ...policy.budgets,
-      maxProviderCalls: Math.min(policy.budgets.maxProviderCalls, 2),
-      maxD4ToolCalls: 0,
+      maxProviderCalls: Math.min(policy.budgets.maxProviderCalls, 6),
+      maxD4ToolCalls: 8,
       maxGitToolCalls: 0,
-      maxD4CharsReturned: 0,
+      maxD4CharsReturned: 48_000,
     },
   };
-
+  const segments = packPreparationSegments(thread.messages);
+  const allowedIds = new Set(thread.messages.map((row) => row.id));
   const started = Date.now();
-  let reply: Awaited<ReturnType<typeof generateNoraReply>>;
-  try {
-    reply = await generateNoraReply({
-      userText: [
-        `Le projet « ${input.projectName} » vient d'être créé.`,
-        "Consolide son contexte initial. Relis le fil, l'aperçu et les connaissances déjà capitalisées, puis construis une représentation cohérente.",
-        "Émets des intents QUALIFIED d4.record_knowledge, et seulement ceux-là :",
-        "- SUBJECT : statement = synthèse rédigée du sujet, distincte du titre. subjectTitle = titre court. subjectId si tu enrichis un sujet existant. parentSubjectId si tu le rattaches à un sujet existant.",
-        "- ACQUIS : information établie par les sources, rattachée par subjectId ou subjectTitle. Une déclaration du Pilote reste une hypothèse tant qu'aucune source indépendante ne la vérifie.",
-        "- OPEN_POINT : question encore ouverte à la fin de la préparation. Ne rouvre pas une question déjà résolue. resolvesOpenPointId seulement si une source du fil résout un point existant.",
-        "Le nombre de sujets n'est pas imposé. N'invente aucune décision humaine et n'ouvre aucun cycle.",
-        "N'assemble pas une synthèse en juxtaposant les acquis. Si une information manque, conserve-la comme point ouvert.",
-        thread.coverage === "limited"
-          ? "La couverture du fil est limitée : les messages signalés comme omis ne font pas partie de ton analyse. Ne présente pas cette consolidation comme complète."
-          : "Le fil fourni est celui qui doit être analysé.",
-      ].join("\n"),
-      contextSnippets: [
-        `Identité: ${input.projectName}`,
-        `Intention: ${input.intention || "(non précisée)"}`,
-        `Résultat envisagé: ${input.desiredOutcome || "(non précisé)"}`,
-        `Périmètre initial: ${input.initialScope || "(non précisé)"}`,
-        input.previewSummary ? `Aperçu final: ${input.previewSummary.slice(0, 2000)}` : "Aperçu final: (vide)",
-        input.openQuestions.length
-          ? `Questions présentes dans l'aperçu, à réévaluer et non à recopier mécaniquement:\n- ${input.openQuestions.slice(0, 12).join("\n- ")}`
-          : "Questions présentes dans l'aperçu: aucune",
-        subjectLines.length ? `Sujets déjà capitalisés:\n${subjectLines.join("\n")}` : "Sujets déjà capitalisés: aucun",
-        acquisLines.length ? `Acquis déjà capitalisés:\n${acquisLines.join("\n")}` : "Acquis déjà capitalisés: aucun",
-        openLines.length ? `Points ouverts D4 déjà capitalisés:\n${openLines.join("\n")}` : "Points ouverts D4 déjà capitalisés: aucun",
-        documentRows.length
-          ? `Documents rattachés: ${documentRows.map((row) => row.title).join(" · ")}`
-          : "Documents rattachés: aucun",
-        decisionRows.length
-          ? `Décisions humaines admissibles:\n- ${decisionRows.map((row) => `${row.state}: ${row.statement.trim().slice(0, 240)}`).join("\n- ")}`
-          : "Décisions humaines admissibles: aucune. N'en crée pas.",
-        thread.text ? `Fil de préparation:\n${thread.text}` : "Fil de préparation: vide",
-      ],
-      policyOverride: slimPolicy,
-    });
-  } catch {
+  if (segments.length === 0) {
     return {
-      ...blankRecord("failed", "PROVIDER_UNAVAILABLE", thread.coverage),
+      ...blankRecord("partial", "NO_PREPARATION_THREAD", "none"),
+      providerMode: "unavailable",
       messageCount: threadRows.length,
-      omittedMessages: thread.omitted,
       durationMs: Date.now() - started,
     };
   }
 
-  const providerMode =
-    reply.mode === "openai-agents-sdk-live" && reply.status === "COMPLETE"
-      ? "live"
-      : reply.mode === "deterministic-fixture" || reply.mode === "provider-simulated"
-        ? "substituted"
-        : "unavailable";
-  const proposals = providerMode === "live" ? extractKnowledgeProposals(reply.qualification) : [];
   const writes = emptyWrites();
-  if (providerMode === "live" && proposals.length > 0 && thread.anchorMessageId) {
+  let proposalCount = 0;
+  let omittedMessages = 0;
+  let coverage: ContextConsolidationRecord["coverage"] = "complete";
+  let providerMode: ContextConsolidationRecord["providerMode"] = "unavailable";
+  let modelRequested: string | null = null;
+  let effortRequested: string | null = null;
+  let inputTokens = 0;
+  let outputTokens = 0;
+  let totalTokens = 0;
+  let sawUsage = false;
+  let interrupted = false;
+
+  const inventory = [
+    `Identité: ${input.projectName}`,
+    `Intention: ${input.intention || "(non précisée)"}`,
+    `Résultat envisagé: ${input.desiredOutcome || "(non précisé)"}`,
+    `Périmètre initial: ${input.initialScope || "(non précisé)"}`,
+    input.previewSummary ? `Aperçu final: ${input.previewSummary}` : "Aperçu final: (vide)",
+    input.openQuestions.length
+      ? `Questions présentes dans l'aperçu, à réévaluer et non à recopier mécaniquement:\n- ${input.openQuestions.join("\n- ")}`
+      : "Questions présentes dans l'aperçu: aucune",
+    subjectLines.length ? `Sujets déjà capitalisés:\n${subjectLines.join("\n")}` : "Sujets déjà capitalisés: aucun",
+    acquisLines.length ? `Acquis déjà capitalisés:\n${acquisLines.join("\n")}` : "Acquis déjà capitalisés: aucun",
+    openLines.length ? `Points ouverts D4 déjà capitalisés:\n${openLines.join("\n")}` : "Points ouverts D4 déjà capitalisés: aucun",
+    documentRows.length
+      ? `Documents rattachés (lis le contenu utile avec read_project_document_revision, le titre ne suffit pas):\n- ${documentRows.map((row) => `${row.id} | ${row.title}`).join("\n- ")}`
+      : "Documents rattachés: aucun",
+    decisionRows.length
+      ? `Décisions humaines admissibles:\n- ${decisionRows.map((row) => `${row.state}: ${row.statement.trim()}`).join("\n- ")}`
+      : "Décisions humaines admissibles: aucune. N'en crée pas.",
+  ];
+
+  for (let index = 0; index < segments.length; index += 1) {
+    const segment = segments[index];
+    const segmentNote =
+      segments.length === 1
+        ? "Le fil ci-dessous est complet. Analyse chaque message."
+        : `Segment ${index + 1}/${segments.length}. Les autres messages sont analysés dans les autres segments. N'omets pas ceux-ci et ne présente pas ce segment comme tout le fil.`;
+    let reply: Awaited<ReturnType<typeof generateNoraReply>>;
+    try {
+      reply = await generateNoraReply({
+        userText: [
+          `Le projet « ${input.projectName} » vient d'être créé.`,
+          "Consolide son contexte initial à partir de l'intégralité des échanges de préparation.",
+          segmentNote,
+          "Émets des intents QUALIFIED d4.record_knowledge, et seulement ceux-là :",
+          "- SUBJECT : statement = synthèse rédigée du sujet, distincte du titre. subjectTitle = titre court. subjectId si tu enrichis un sujet existant. parentSubjectId si tu le rattaches à un sujet existant.",
+          "- ACQUIS : connaissance significative, identifiable, réutilisable et sourcée. Elle est distincte de la synthèse. N'enfouis pas une information utile uniquement dans la synthèse. Une déclaration du Pilote reste hypothesized tant qu'aucune source indépendante ne la vérifie.",
+          "- OPEN_POINT : question encore ouverte à la fin de la préparation. Ne rouvre pas une question déjà résolue. resolvesOpenPointId seulement si une source du fil résout un point existant.",
+          "- sourceMessageIds : les identifiants msg_* réellement constitutifs de CETTE proposition. Un acquis peut citer plusieurs messages. N'utilise pas un seul message comme source de toutes les connaissances. N'invente aucun identifiant.",
+          "Le nombre de sujets et d'acquis n'est pas imposé. N'invente aucune décision humaine et n'ouvre aucun cycle.",
+          "N'assemble pas une synthèse en juxtaposant les acquis. Si une information manque, conserve-la comme point ouvert.",
+          "Si un document est nécessaire, lis-le. Le titre ne remplace pas son contenu.",
+          "Un message long se lit jusqu'au bout. Une information en fin de message compte autant qu'une information au début.",
+        ].join("\n"),
+        contextSnippets: [
+          ...inventory,
+          `Fil de préparation:\n${segment.map((row) => renderPreparationMessage(row)).join("\n")}`,
+        ],
+        policyOverride: readPolicy,
+        toolScope: {
+          pilotId: input.pilotId,
+          preparationId: input.preparationId,
+          operationId: input.operationId,
+        },
+      });
+    } catch {
+      coverage = "limited";
+      omittedMessages = segments.slice(index).reduce((sum, part) => sum + part.length, 0);
+      interrupted = true;
+      if (writes.durable === 0 && proposalCount === 0) {
+        return {
+          ...blankRecord("failed", "PROVIDER_UNAVAILABLE", "limited"),
+          messageCount: thread.messages.length,
+          omittedMessages,
+          durationMs: Date.now() - started,
+        };
+      }
+      break;
+    }
+
+    providerMode =
+      reply.mode === "openai-agents-sdk-live" && reply.status === "COMPLETE"
+        ? "live"
+        : reply.mode === "deterministic-fixture" || reply.mode === "provider-simulated"
+          ? "substituted"
+          : "unavailable";
+    modelRequested = reply.modelRequested ?? modelRequested;
+    effortRequested = reply.effortRequested ?? effortRequested;
+    if (reply.usage) {
+      sawUsage = true;
+      inputTokens += reply.usage.inputTokens ?? 0;
+      outputTokens += reply.usage.outputTokens ?? 0;
+      totalTokens += reply.usage.totalTokens ?? 0;
+    }
+    if (providerMode !== "live") {
+      coverage = "limited";
+      omittedMessages = segments.slice(index).reduce((sum, part) => sum + part.length, 0);
+      interrupted = true;
+      break;
+    }
+
+    const proposals = extractKnowledgeProposals(reply.qualification).map((proposal) => ({
+      ...proposal,
+      sourceMessageIds: retainAuthorizedSourceIds(proposal.sourceMessageIds, allowedIds),
+    }));
+    proposalCount += proposals.length;
+    if (proposals.length === 0) continue;
+    if (input.assertStillOwner && !(await input.assertStillOwner())) {
+      coverage = "limited";
+      omittedMessages = segments.slice(index).reduce((sum, part) => sum + part.length, 0);
+      const brief = writes.durable > 0 ? await knowledgeBrief(input.pilotId, input.projectId) : "";
+      return {
+        status: writes.durable > 0 ? "partial" : "failed",
+        coverage,
+        providerMode,
+        reason: "OWNERSHIP_LOST",
+        writes,
+        proposalCount,
+        messageCount: thread.messages.length,
+        omittedMessages,
+        modelRequested,
+        effortRequested,
+        durationMs: Date.now() - started,
+        usage: sawUsage
+          ? { inputTokens, outputTokens, totalTokens }
+          : null,
+        contextBrief: brief,
+        humanDecisionCreated: false,
+      };
+    }
     const capitalised = await maybeCapitalizeFromExchange(input.pilotId, input.preparationId, {
       userText: "Consolidation initiale du contexte projet",
-      assistantText: (reply.content || "").slice(0, 2000),
-      generationId: `consol:${input.operationId}`,
-      userMessageId: thread.anchorMessageId,
+      assistantText: reply.content || "",
+      generationId: segments.length === 1 ? `consol:${input.operationId}` : `consol:${input.operationId}:s${index + 1}`,
+      userMessageId: segment[0].id,
+      citedSourcesOnly: true,
+      allowedMessageIds: [...allowedIds],
       proposals,
     });
     if (capitalised.humanDecisionCreated) {
       return {
-        ...blankRecord("failed", "HUMAN_DECISION_FORBIDDEN", thread.coverage),
+        ...blankRecord("failed", "HUMAN_DECISION_FORBIDDEN", coverage),
         providerMode,
-        proposalCount: proposals.length,
-        messageCount: threadRows.length,
-        omittedMessages: thread.omitted,
-        modelRequested: reply.modelRequested,
-        effortRequested: reply.effortRequested,
+        proposalCount,
+        messageCount: thread.messages.length,
+        omittedMessages,
+        modelRequested,
+        effortRequested,
         durationMs: Date.now() - started,
       };
     }
@@ -383,33 +501,31 @@ export async function consolidateInitialProjectContext(input: {
 
   const decision = resolveConsolidationStatus({
     providerMode,
-    coverage: thread.coverage,
-    proposalCount: proposals.length,
+    coverage,
+    proposalCount,
     durableWrites: writes.durable,
   });
+  const reason =
+    interrupted && providerMode === "live" && coverage === "limited"
+      ? "COVERAGE_LIMITED"
+      : decision.reason;
   const brief =
     writes.durable > 0 || knowledge.subjects.length > 0 || knowledge.acquis.length > 0
       ? await knowledgeBrief(input.pilotId, input.projectId)
       : "";
   return {
     status: decision.status,
-    coverage: thread.coverage,
+    coverage,
     providerMode,
-    reason: decision.reason,
+    reason,
     writes,
-    proposalCount: proposals.length,
-    messageCount: threadRows.length,
-    omittedMessages: thread.omitted,
-    modelRequested: reply.modelRequested ?? null,
-    effortRequested: reply.effortRequested ?? null,
+    proposalCount,
+    messageCount: thread.messages.length,
+    omittedMessages,
+    modelRequested,
+    effortRequested,
     durationMs: Date.now() - started,
-    usage: reply.usage
-      ? {
-          inputTokens: reply.usage.inputTokens,
-          outputTokens: reply.usage.outputTokens,
-          totalTokens: reply.usage.totalTokens,
-        }
-      : null,
+    usage: sawUsage ? { inputTokens, outputTokens, totalTokens } : null,
     contextBrief: brief,
     humanDecisionCreated: false,
   };

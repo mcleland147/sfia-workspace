@@ -1,9 +1,11 @@
 import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
+  conversations,
   documentRevisions,
   documents,
   knowledgeAcquis,
+  messages,
   knowledgeOpenPoints,
   knowledgeSubjectEvents,
   knowledgeSubjects,
@@ -1087,6 +1089,16 @@ export async function selectRelevantKnowledgeContext(
     const mark = prefS.has(s.id) ? "PREFERRED" : "AVAILABLE";
     snippets.push(`SUJET[${s.id}/${s.status}/${mark}]: ${s.title}`);
   }
+  if (activeSubjects.length > 0) {
+    snippets.push(
+      `INDEX_SUJETS (${activeSubjects.length}, orientation — pas une limite de lecture): ${activeSubjects
+        .map((subject) => `${subject.id}:${subject.title}`)
+        .join(" | ")}`,
+    );
+  }
+  snippets.push(
+    "LECTURE_JOURNAL: ces extraits orientent. read_subject_knowledge lit la synthèse, les acquis, les points ouverts et les messages sources. read_conversation_messages lit le texte intégral. search_conversation_history cherche aussi hors des messages déjà rattachés.",
+  );
 
   // ML2 hybrid supplement for Nora context (flag OFF by default).
   // Does not replace rights-bounded listing; adds candidate refs to verify.
@@ -1143,7 +1155,7 @@ export async function selectRelevantKnowledgeContext(
           ? ("semantic-preferred-then-bounded" as const)
           : ("bounded-resource-listing" as const),
     selectionLimit:
-      "RG-KNOW-011 + J-C04: réactivation contextuelle des points ouverts projet, puis ids préférés / listing borné — pas de clôture par silence.",
+      "Orientation économique du premier contexte. Ce n'est pas la limite du Journal : read_subject_knowledge et l'historique paginé restent disponibles.",
   };
 }
 
@@ -1409,6 +1421,7 @@ function buildExchangeProvenance(input: {
   note?: string;
   contributionKind: NonNullable<Provenance["contributionKind"]>;
   primary: "user" | "assistant";
+  extraRelatedIds?: string[];
 }): Provenance {
   const primaryId =
     input.primary === "assistant" && input.assistantMessageId
@@ -1419,6 +1432,9 @@ function buildExchangeProvenance(input: {
   if (input.assistantMessageId && input.assistantMessageId !== primaryId) {
     related.push(input.assistantMessageId);
   }
+  for (const id of input.extraRelatedIds ?? []) {
+    if (id && id !== primaryId && !related.includes(id)) related.push(id);
+  }
   return {
     sourceKind: "message",
     sourceId: primaryId,
@@ -1428,6 +1444,27 @@ function buildExchangeProvenance(input: {
     relatedMessageIds: related.length > 0 ? related : undefined,
     contributionKind: input.contributionKind,
   };
+}
+
+async function authorizedMessageIds(
+  pilotId: string,
+  preparationId: string,
+  ids: string[],
+): Promise<Set<string>> {
+  const unique = [...new Set(ids.map((id) => id.trim()).filter(Boolean))];
+  if (unique.length === 0) return new Set();
+  const rows = await db
+    .select({ id: messages.id })
+    .from(messages)
+    .innerJoin(conversations, eq(conversations.id, messages.conversationId))
+    .where(
+      and(
+        inArray(messages.id, unique),
+        eq(conversations.preparationId, preparationId),
+        eq(conversations.ownerPilotId, pilotId),
+      ),
+    );
+  return new Set(rows.map((row) => row.id));
 }
 
 /**
@@ -1444,6 +1481,13 @@ export async function maybeCapitalizeFromExchange(
     userMessageId: string;
     /** Nora assistant message for this turn — constitutive provenance when analysis is retained. */
     assistantMessageId?: string | null;
+    /**
+     * When true, a proposal without an authorized sourceMessageId is stored
+     * with sourceKind nora. The exchange message is not used as a generic anchor.
+     */
+    citedSourcesOnly?: boolean;
+    /** When set, cited ids outside this list are dropped. Never invented. */
+    allowedMessageIds?: string[];
     turnFence?: TurnOwnershipFence;
     /** Typed proposals from durable qualification — required for any write. */
     proposals?: Array<{
@@ -1463,6 +1507,7 @@ export async function maybeCapitalizeFromExchange(
       openPointTitle?: string;
       subjectOrganization?: "MERGE" | "SPLIT" | "DETACH";
       mergeSourceSubjectId?: string;
+      sourceMessageIds?: string[];
     }>;
   },
 ) {
@@ -1490,6 +1535,58 @@ export async function maybeCapitalizeFromExchange(
   let subjectId: string | null = null;
   const ctx = await assertPrep(pilotId, preparationId);
   const projectId = ctx.project?.id ?? null;
+  const explicitAllow = input.allowedMessageIds ? new Set(input.allowedMessageIds) : null;
+  const citedIds = proposals.flatMap((proposal) => proposal.sourceMessageIds ?? []);
+  const knownIds = await authorizedMessageIds(pilotId, preparationId, citedIds);
+  function citedFor(proposal: { sourceMessageIds?: string[] }): string[] {
+    const kept: string[] = [];
+    for (const raw of proposal.sourceMessageIds ?? []) {
+      const id = raw.trim();
+      if (!id || !knownIds.has(id)) continue;
+      if (explicitAllow && !explicitAllow.has(id)) continue;
+      if (!kept.includes(id)) kept.push(id);
+    }
+    return kept;
+  }
+  function provenanceFor(
+    proposal: { sourceMessageIds?: string[]; continuityReason?: string },
+    epistemic: Provenance["epistemic"],
+    contributionKind: NonNullable<Provenance["contributionKind"]>,
+    primary: "user" | "assistant",
+  ): Provenance {
+    const cited = citedFor(proposal);
+    const note = proposal.continuityReason ?? "semantic qualification d4.record_knowledge";
+    if (input.citedSourcesOnly) {
+      if (cited.length === 0) {
+        return {
+          sourceKind: "nora",
+          generationId: input.generationId,
+          epistemic,
+          note: "provenance non précisée — aucune source constitutive autorisée",
+          contributionKind,
+        };
+      }
+      return {
+        sourceKind: "message",
+        sourceId: cited[0],
+        relatedMessageIds: cited.length > 1 ? cited.slice(1) : undefined,
+        generationId: input.generationId,
+        epistemic,
+        note,
+        contributionKind,
+      };
+    }
+    return buildExchangeProvenance({
+      userMessageId: input.userMessageId,
+      assistantMessageId: input.assistantMessageId,
+      extraRelatedIds: cited,
+      generationId: input.generationId,
+      epistemic: epistemic ?? "hypothesized",
+      note,
+      contributionKind,
+      primary,
+    });
+  }
   const batchSubjects = await precreateBatchSubjects(
     pilotId,
     preparationId,
@@ -1518,6 +1615,7 @@ export async function maybeCapitalizeFromExchange(
       intentId?: string;
       continuityReason?: string;
       epistemic: "hypothesized" | "recommended" | "established" | "limited";
+      sourceMessageIds?: string[];
     },
   ) {
     if (!projectId) return;
@@ -1526,20 +1624,16 @@ export async function maybeCapitalizeFromExchange(
     const { appendSubjectSummaryRevision } = await import("@/domains/knowledge/journal");
     const syn = await appendSubjectSummaryRevision(pilotId, projectId, targetSubjectId, {
       summaryMarkdown: summaryMarkdown.slice(0, 5000),
-      provenance: buildExchangeProvenance({
-        userMessageId: input.userMessageId,
-        assistantMessageId: input.assistantMessageId,
-        generationId: input.generationId,
-        epistemic:
-          p.epistemic === "established"
-            ? "observed"
-            : p.epistemic === "recommended"
-              ? "recommended"
-              : "hypothesized",
-        note: p.continuityReason ?? "semantic qualification d4.record_knowledge",
-        contributionKind: "mixed",
-        primary: "assistant",
-      }),
+      provenance: provenanceFor(
+        p,
+        p.epistemic === "established"
+          ? "observed"
+          : p.epistemic === "recommended"
+            ? "recommended"
+            : "hypothesized",
+        "mixed",
+        "assistant",
+      ),
       operationId: `${input.generationId}:${targetSubjectId}`,
       idempotencyKey: `subj-summary:${targetSubjectId}:${input.generationId}`,
     });
@@ -1958,15 +2052,12 @@ export async function maybeCapitalizeFromExchange(
         subjectId: recordSubjectId,
         turnFence: fence,
         canonicalTitle: p.openPointTitle,
-        provenance: buildExchangeProvenance({
-          userMessageId: input.userMessageId,
-          assistantMessageId: input.assistantMessageId,
-          generationId: input.generationId,
-          epistemic: p.epistemic === "established" ? "limited" : p.epistemic,
-          note: p.continuityReason ?? "semantic qualification d4.record_knowledge",
-          contributionKind: "mixed",
-          primary: "user",
-        }),
+        provenance: provenanceFor(
+          p,
+          p.epistemic === "established" ? "limited" : p.epistemic,
+          "mixed",
+          "user",
+        ),
       });
       if (op.status === "FAILED" && "reason" in op && op.reason === "TURN_OWNERSHIP_LOST") {
         results.push({
@@ -2018,15 +2109,12 @@ export async function maybeCapitalizeFromExchange(
         subjectId: recordSubjectId,
         supersedesAcquisId,
         turnFence: fence,
-        provenance: buildExchangeProvenance({
-          userMessageId: input.userMessageId,
-          assistantMessageId: input.assistantMessageId,
-          generationId: input.generationId,
-          note: epistemicNote ?? "semantic qualification d4.record_knowledge",
-          epistemic: noraAnalysisPrimary ? "recommended" : "hypothesized",
-          contributionKind: noraAnalysisPrimary ? "nora_analysis" : "pilot_fact",
-          primary: noraAnalysisPrimary ? "assistant" : "user",
-        }),
+        provenance: provenanceFor(
+          { ...p, continuityReason: epistemicNote ?? p.continuityReason },
+          noraAnalysisPrimary ? "recommended" : "hypothesized",
+          noraAnalysisPrimary ? "nora_analysis" : "pilot_fact",
+          noraAnalysisPrimary ? "assistant" : "user",
+        ),
       });
       if (cap.status === "FAILED" && "reason" in cap && cap.reason === "TURN_OWNERSHIP_LOST") {
         results.push({
@@ -2069,15 +2157,15 @@ export async function maybeCapitalizeFromExchange(
           p.resolvesOpenPointId,
           {
             reason: p.continuityReason ?? "résolution factuelle depuis capitalisation",
-            provenance: buildExchangeProvenance({
-              userMessageId: input.userMessageId,
-              assistantMessageId: input.assistantMessageId,
-              generationId: input.generationId,
-              epistemic: "observed",
-              note: "factual resolve via d4.record_knowledge",
-              contributionKind: "pilot_fact",
-              primary: "user",
-            }),
+            provenance: provenanceFor(
+              {
+                ...p,
+                continuityReason: p.continuityReason ?? "factual resolve via d4.record_knowledge",
+              },
+              "observed",
+              "pilot_fact",
+              "user",
+            ),
             operationId: `${input.generationId}:resolve:${p.resolvesOpenPointId}`,
             actorKind: "nora",
           },

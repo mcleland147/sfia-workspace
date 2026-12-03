@@ -169,6 +169,12 @@ export const QualifiedIntentItemSchema = z.object({
       /** Raised 500→5000 (2026-11-19): SUBJECT synthesis / rich ACQUIS were failing LIVE schema validation (CampusNova UNKNOWN). */
       knowledgeStatement: z.string().max(5000).optional(),
       epistemic: KnowledgeEpistemicSchema.optional(),
+      /**
+       * Constitutive message ids for this proposal. Studio keeps only ids
+       * that belong to the authorized preparation. Absence is not filled
+       * with a generic anchor.
+       */
+      sourceMessageIds: z.array(z.string().max(120)).max(12).optional(),
       subjectTitle: z.string().max(120).optional(),
       subjectId: z.string().max(120).optional(),
       /**
@@ -1157,6 +1163,7 @@ export type KnowledgeCapitalisationProposal = {
   openPointTitle?: string;
   subjectOrganization?: "MERGE" | "SPLIT" | "DETACH";
   mergeSourceSubjectId?: string;
+  sourceMessageIds?: string[];
 };
 
 /**
@@ -1218,6 +1225,7 @@ export function extractKnowledgeProposals(
       openPointTitle: intent.parameters.openPointTitle?.trim() || undefined,
       subjectOrganization: intent.parameters.subjectOrganization,
       mergeSourceSubjectId: intent.parameters.mergeSourceSubjectId?.trim() || undefined,
+      sourceMessageIds: intent.parameters.sourceMessageIds?.map((id) => id.trim()).filter(Boolean),
     });
   }
   return out;
