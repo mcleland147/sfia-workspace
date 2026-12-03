@@ -647,13 +647,6 @@ export function semanticContinueWork(
     );
 
   if (reply.status !== "COMPLETE") return false;
-  if (
-    disposition === "AWAIT_PILOT" ||
-    disposition === "SUSPEND" ||
-    disposition === "COMPLETE"
-  ) {
-    return false;
-  }
 
   if (disposition === "CONTINUE") return true;
 
