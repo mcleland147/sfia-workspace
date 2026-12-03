@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Version | v0.1 — 3 décembre 2026 (Europe/Paris) |
+| Version | v0.2 — 3 décembre 2026 (Europe/Paris) |
 | Statut | **DOCUMENTED / CANDIDATE — CONCEPTION IN PROGRESS** ; cartographies statiques partielles, pas VALIDATED SPEC |
 | Périmètre | SFIA Studio Next exclusivement ; R5 / ML5, convergence OpenAI–Studio et efficience cognitive |
 | Autorité | Morris arbitre produit, architecture, gouvernance et Git ; le Pilote exerce HumanDecision dans le produit |
@@ -15,7 +15,7 @@
 
 ## 1. Objet, statut et références
 
-Ce document unique consolide les échanges de conception et les trois passes de cartographie (AS-IS transverse, D3 approfondi, primitives OpenAI). Il constitue le support évolutif de la réflexion, pas une nouvelle norme ni un contrat d'exécution. Il distingue les orientations exprimées ou convenues en conversation, les observations Git et les hypothèses à arbitrer. L'accord pour documenter n'est pas une validation anticipée de l'architecture cible.
+Ce document unique consolide les échanges de conception et les quatre passes de cartographie (AS-IS transverse, D3 approfondi, primitives OpenAI, opérations et frontières d'autorité D1–D9). Il constitue le support évolutif de la réflexion, pas une nouvelle norme ni un contrat d'exécution. Il distingue les orientations exprimées ou convenues en conversation, les observations Git et les hypothèses à arbitrer. L'accord pour documenter n'est pas une validation anticipée de l'architecture cible.
 
 Sources propriétaires applicables :
 
@@ -203,7 +203,200 @@ Un outil d'accès/lecture reste un outil. Paralléliser plusieurs lectures indé
 
 Modes existants EXPLAIN / EXPLORE / PREPARE / REQUEST_EFFECT (semantic-qualification.ts L38–72). Un mode ne suffit pas à définir l'autorité : certaines PREPARE créent déjà des objets durables. Déterminer le propriétaire et les droits par opération réelle. Le catalogue des intents identifiés comprend d2.create_project, d3.converse, d4.create_document/revise_document/read_knowledge/record_knowledge, d5.pilotage_command, d6.human_decision, d7.prepare_publication/dispatch_publication/merge_publication/prepare_cursor_contract, d9.git_integration. Le catalogue de contrats d'invocation dans intent-conduction.ts L139–203 n'est pas identique ni exhaustif des chemins runtime. Pas d'inférence de disponibilité ni d'autorisation depuis un identifiant.
 
-Travail restant : matrice exhaustive par opération (lecture directe, préparation sans effet, préparation durable, demande d'effet, acte humain, restriction, réponse propriétaire, reprise/idempotence, tests). Les agents enfants ne peuvent obtenir plus de droits que l'enveloppe autorisée du parent. Première délégation candidate en lecture seule ; aucun effet métier délégué par défaut.
+### 7.1 Méthode de cartographie des opérations et limites
+
+Actualisation v0.2 du 03/12/2026, GO Morris « ok go » à la suite de la publication v0.1 et de la proposition explicite de compléter ce même document. Base documentaire `05ff90970f2857d0d8a8636f29190ae7c7f10f4f`, code de référence inchangé `7391b90a`. Mandat limité à la mise à jour documentaire candidate de ce fichier sur la même branche. Pas d'extension de droits, de changement de contrat propriétaire, de modification de roadmap ou de GO technique.
+
+Cette matrice complète la première passe par opération ou famille cohérente d'opérations. Elle confronte les spécifications R2 aux points d'entrée et consommateurs identifiés dans le code. **Ce n'est pas une nouvelle politique de permissions.** Les modalités décrites n'accordent aucun droit supplémentaire à Nora ou à un agent enfant. Une fonction exportée, un enum ou un outil déclaré ne prouve ni disponibilité en contexte réel ni couverture LIVE. Les cas non démontrés sont nommés. La cartographie statique n'est pas un inventaire exhaustif des routes, appels, guards et tests.
+
+Références fonctionnelles propriétaires (reconsultées au HEAD documentaire) : [D1 accès](../../../conception-fonctionnelle/acces-et-portefeuille.md), [D2 création](../../../conception-fonctionnelle/creation-de-projet-et-continuite-du-sas.md), [D3 conduite](../../../conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md), [D4 connaissances](../../../conception-fonctionnelle/connaissance-sujets-et-continuite-du-projet.md), [D5 trajectoire](../../../conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md), [D6 gouvernance](../../../conception-fonctionnelle/decisions-et-gouvernance-du-pilote.md), [D7 réalisation](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md), [D8 preuves](../../../conception-fonctionnelle/resultats-et-preuves.md), [D9 Git](../../../conception-fonctionnelle/integration-git-gouvernee.md). Lire leurs addenda et décisions applicables en cas de divergence historique ; notamment SEM et les contrats de publication/mandat en vigueur. Les modalités conversationnelles plus récentes ne sont pas invalidées par les descriptions R2 des boutons.
+
+Cinq modalités analytiques, sans nouvel enum runtime imposé :
+- Raisonnement : Nora comprend, organise, analyse, choisit, apprécie et restitue.
+- Consultation : Nora choisit une ressource ; le service contrôle les droits actuels et retourne des données et limites factuelles. Aucune approbation humaine rituelle pour une lecture déjà admise.
+- Production cognitive : Nora élabore un texte, une proposition ou des arguments ; produire ne signifie pas enregistrer, valider ou autoriser.
+- Opération applicative : Nora qualifie une demande ou une proposition autorisée par le contrat ; le propriétaire réalise l'opération et en constate le résultat. Certaines opérations internes (capitalisation sélective, préparation DRAFT) peuvent être autonomes dans leur périmètre, sans HumanDecision systématique.
+- Effet soumis à autorité : acte humain authentifié et applicable, contrôle propriétaire, puis effet réel. Une préparation durable peut elle-même être un effet interne sans être un mandat d'exécution.
+
+Un mode EXPLAIN / EXPLORE / PREPARE / REQUEST_EFFECT n'est ni une permission ni une garantie d'absence de mutation. Le contrôle porte sur l'opération, sa cible, les données, l'identité, les conditions, l'autorité et la réalité de son résultat. Ne pas ajouter de couche de classification lexicale, de permission dupliquée ou de validation générale de la cognition.
+
+### 7.2 D1 — Accès, identité et portefeuille
+
+Sources R2 : RG-ACC-006/011/017/019/024, addendum intégrations ; code repéré : `identity/session.ts`, `identity/portfolio.ts`, `identity/portfolio-organization.ts`, frontières de contexte dans D3. Inspection des points d'entrée D1 moins poussée que D3/D4/D7/D9 ; exposition Nora dédiée non démontrée.
+
+| Opération | Nora / mobilisation actuelle | Frontière propriétaire et autorité | Délégation candidate |
+|---|---|---|---|
+| Identifier le Pilote, session et projet courant | Consomme le contexte fourni | D1 établit identité et droits ; jamais choisis par le modèle | Non : contexte minimal attesté seulement |
+| Consulter portefeuille et naviguer | Explique ou exploite contexte autorisé ; pas de tool portefeuille identifié | D1/Pilote ; navigation ne crée ni projet ni mandat | Non par défaut |
+| Lire une source d'un autre projet | Consultation prévue par RG-ACC-019 sous droits réels ; disponibilité du chemin Nora à confirmer | Projet courant distinct, aucun import d'autorité ni fusion des mémoires | Lecture uniquement si explicitement admise dans le scope enfant |
+| Ouvrir un sas | Nora travaille dans le sas fourni | D1/D2, navigation/initiation distincte de création | Non |
+| Supprimer/transférer/partager/exporter un projet | Ne pas inférer de l'accès portefeuille | Contrat spécifique et autorité à qualifier, hors autonomie cognitive | Non |
+
+Une authentification GitHub Studio n'est ni autorisation Git de D9 ni droit de Cursor. Revalider après perte de session, ne jamais réinjecter un contexte devenu inaccessible.
+
+### 7.3 D2 — Sas, préparation et création de projet
+
+Sources RG-CRE-001/005/006/008–017 et addenda. Code : [createProjectCommand](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/preparation/create-project.ts), [projection de qualification et création dans service.ts](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/conversation/service.ts#L5125-L5204), `preparation/projection.ts`, `project-context.ts`. Qualification `d2.create_project` distincte des suggestions de nom, intention et titre.
+
+| Opération | Nora / mobilisation | Frontière propriétaire et autorité | Délégation candidate |
+|---|---|---|---|
+| Explorer l'intention et cadrer | Raisonnement et consultation, questions nécessaires seulement | D3 dans le contexte D2 | Analyse ciblée possible |
+| Proposer nom, intention, aperçu, titre, maturité | Proposition structurée ; D2 peut actualiser le sas selon contrat | D2 conserve projection, révision, identité ; pas de projet implicite | Analyse ou rédaction, pas de mutation enfant |
+| Préparer un document dans le sas | Production cognitive ; D4 peut conserver une ressource | D4/D2, pas de création projet induite | Rédaction en lecture seule |
+| Créer projet | Qualification REQUEST_EFFECT et mobilisation propriétaire | Acte explicite de création du Pilote sur préparation identifiée ; D2 contrôle état, droits, révision/CAS, idempotence | Non |
+| Rattacher le fil et les acquis après création | Nora reprend le même travail visuel/contextuel | D2 établit projet et continuité, D4/D6 conservent leurs objets | Non |
+| Abandon / suppression d'espace | Nora peut expliquer ou recommander | Action dédiée propriétaire, pas de suppression autonome inférée | Non |
+
+Préparer ne signifie pas créer ; créer ne signifie ni ouvrir un cycle, ni choisir une méthode, ni associer Git, ni autoriser Cursor. Reprise via commande stable et `reconcileCreateProject`, existence réelle avant annonce de succès. Le détail des actes conversationnels versus UI doit être vérifié contre SEM et les routes courantes ; aucun second clic universel ajouté.
+
+### 7.4 D3 — Conduite et contexte cognitif
+
+Sources D3 R2, SEM et §§4–5 du présent document. Code : `nora-adapter.ts`, `run-nora-cognitive-turn.ts`, `cognitive-conductor.ts`, `turn-command.ts`, `history-tools-sdk.ts`, `provider-emission-frontier.ts`.
+
+| Opération | Nora / mobilisation | Frontière propriétaire et autorité | Délégation candidate |
+|---|---|---|---|
+| Comprendre, organiser, clarifier | Autonomie cognitive principale | Studio ne requalifie pas lexicalement le sens | Non par défaut |
+| Rechercher/lire historique | Deux tools D3, sélection Nora | Scope courant, provenance, accès D3 ; ne pas assimiler historique à décision | Oui, extraits utiles seulement |
+| Choisir outils, stratégie et profondeur | Choix Nora dans capacités exposées | Studio admet outils et ressources, retourne restrictions | Spécialiste dans sa mission bornée |
+| Adapter modèle/effort | Proposition Nora ; admission au segment suivant AS-IS | Catalogue, disponibilité, limites globales ; pas de changement arbitraire | Configuration enfant à concevoir |
+| Consulter guidance | consult_cognitive_guidance | Contenu disponible et applicable ; guidance sans autorité | Oui selon mission |
+| Consulter WEB public | Service direct query-only et outils de lecture sous egress | Séparation privé/public, droits, limites réelles ; pas de catalogue public/HD ordinaire réintroduit | Pas de worker WEB historique ; alternative spécialisée seulement après arbitrage |
+| Produire réponse, synthèse, recommandation | Nora choisit suffisance et restitution | D3 persiste résultat, statuts exacts et référence ; pas de preuve fictive | Mission partielle possible, Nora répond |
+| Interruption, reprise, annulation | Nora adapte sa stratégie ou signale limite | D3 technique : ownership, réconciliation, annulation, reprise autorisée ; pas de nouvel effet sur interruption | Propagation enfant à qualifier |
+
+Un run natif ne décide ni de la vérité des états ni des droits. Conserver la liberté cognitive à l'intérieur du périmètre admis ; réévaluer les contrôles de progression et de continuation de §5. Aucun moteur agentique supplémentaire systématique.
+
+### 7.5 D4 — Connaissances, sujets, documents et versions
+
+Sources RG-KNOW-001–015, 016–020 et addenda de consultation, publication. Code : [knowledge/service.ts](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/knowledge/service.ts), [capitalisation typée L1520–1630](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/knowledge/service.ts#L1520-L1630), [document/service.ts](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/document/service.ts), `conversation/d4-read-tools.ts`, `knowledge/journal-cognition.ts`.
+
+| Opération | Nora / mobilisation | Frontière propriétaire et autorité | Délégation candidate |
+|---|---|---|---|
+| Rechercher ressources, lire sujet/acquis/points ouverts | search_project_resources, read_subject_knowledge | D4 scope, version, provenance, limites ; Nora sélectionne pertinence | Oui |
+| Lire document/révision, comparer proposition | read_project_document_revision, compare_document_proposal | D4 identité/révision et accès actuels | Oui |
+| Rédiger ou réviser intellectuellement | Production cognitive libre dans périmètre | Aucun enregistrement ni publication déduit | Oui, contenu borné |
+| Capitaliser acquis, fait, hypothèse, recommandation, limite | d4.record_knowledge structuré ; capitalizeAcquis / maybeCapitalizeFromExchange | D4 contrôle scope, provenance, identité, état épistémique et fence ; pas de formulaire/HD à chaque échange | Enfant propose, Nora qualifie, propriétaire écrit |
+| Créer/organiser sujets et sous-sujets | d4.record_knowledge ; ensureSubject, renameSubject, mergeSubjects, splitSubject | D4 garde liens, provenance, identités et concurrence ; ne pas déduire que tout export est appelable depuis Nora | Proposition enfant uniquement |
+| Ouvrir, réviser ou résoudre point factuel | d4.record_knowledge et propositions typées | D4, preuve suffisante et portée ; aucun risque gouverné levé | Analyse/proposition seulement |
+| Remplacer un acquis obsolète, traiter contradiction | Nora confronte sources, propose supersession | D4 versions et historique ; conflit de décision réservé D6 | Oui pour analyse |
+| Créer un document durable | d4.create_document ; savePreparationDocument | Demande explicite de création, proposition extraite, ownership/fence ou continuation propriétaire ; identité et clé de corrélation | Rédaction seulement |
+| Réviser un document durable | d4.revise_document ; reviseDocument | Cible/révision et acte applicables, protection concurrence, provenance ; aucune publication induite | Rédaction/diff seulement |
+| Associer une publication observée | D4 consomme état Git établi | D7/D9 produisent effet/référence ; D4 ne fabrique pas commit/PR | Non pour mutation |
+
+Point central : RG-KNOW-001 permet la capitalisation sélective sans confirmation à chaque échange. Le code exige des propositions structurées ; absence de proposition = zéro écriture via maybeCapitalizeFromExchange. Ne pas ajouter un contrôle humain systématique ni laisser un spécialiste écrire librement. Les écritures et transformations de sujets doivent continuer à satisfaire la qualification et les contrats de fraîcheur du propriétaire. La résolution d'une question factuelle n'est pas la levée d'une restriction ou la validation d'un résultat. D4 ne doit pas décider à la place de Nora de ce qui est intellectuellement utile.
+
+### 7.6 D5 — Trajectoire, cycles, méthode, CKI
+
+Sources RG-TRJ et §§2.1–2.5. Code : [PILOTAGE_OPERATIONS](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/pilotage/types.ts#L17-L30), [pilotage/service.ts](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/pilotage/service.ts), `pilotage/conversation-authority.ts`, `command-runner.ts`, `cki-resolve.ts`.
+
+| Opération | Nora / mobilisation | Frontière propriétaire et autorité | Délégation candidate |
+|---|---|---|---|
+| Lire trajectoire, cycle actif, méthode et guidance | Contexte/projection D5, interprétation Nora | D5 source des états, version ; aucun outil dédié général identifié | Oui en lecture admise |
+| Analyser maturité, risques, dépendances, recommander cycle ou trajectoire | Autonomie cognitive | CKI = guidance non contraignante, pas gate ni workflow | Oui |
+| PROPOSE_TRAJECTORY | d5.pilotage_command ; proposition et éventuellement état propositionnel | D5 contrôle commande et portée ; aucune trajectoire retenue ni cycle ouvert induit | Proposition enfant |
+| RETAIN_TRAJECTORY | Qualification d'acte | Pilote décide ; D5 applique sous autorité D6 applicable | Non pour décision/effet |
+| OPEN_CYCLE / CLOSE_CYCLE / TRANSITION_CYCLE | Prépare/recommande, qualifie acte humain | GO du Pilote, état courant/cycle unique, cible et restrictions ; effets distincts constatés | Analyse seulement |
+| CHOOSE_METHOD / REPLACE_METHOD / WITHDRAW_METHOD | Compare et propose, qualifie acte | D5 tient référence effective ; D6 autorité et historique ; pas d'activation CKI induite par préférence | Analyse seulement |
+
+Les 13 opérations de PILOTAGE_OPERATIONS incluent aussi les six opérations de gouvernance détaillées au §7.7. Le propriétaire commande les transitions ; Nora ne devient pas propriétaire de l'état. Un GO conversationnel clair peut être recevable sans second clic systématique (selon contrat applicable). Un changement de méthode/CKI ne constitue pas un lancement Cursor.
+
+### 7.7 D6 — Décisions, restrictions et mandats
+
+Sources RG-GOV-001–027 et suite, SEM-04. Code : [decisions/service.ts](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/decisions/service.ts), `decisions/authority.ts`, `pilotage/conversation-authority.ts`, [appel propriétaire après binding sémantique L3120–3190](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/conversation/service.ts#L3120-L3190).
+
+| Opération | Nora / mobilisation | Frontière propriétaire et autorité | Délégation candidate |
+|---|---|---|---|
+| Consulter décisions et restrictions | Contexte D5/D6, comparaison cognitive | D6 applicabilité, scope, priorité, auteur et état | Oui en lecture bornée |
+| Comparer options, préparer arbitrage | Nora conseille/challenge | Aucun acte opposable produit | Oui analyse indépendante |
+| RECORD_DECISION / REVISE_DECISION | Qualification d6.human_decision ou commande applicable | Acte USER authentifié, objet/portée, version et compétence ; D6 insert/état | Non pour décision |
+| REVOKE_DECISION | Qualifie la demande réelle | D6 conserve historique et état ; acte humain compétent | Non |
+| APPLY_RESTRICTION / LIFT_RESTRICTION | Qualifie suspension/levée réellement exprimée | D6 portée, caractère dérogeable, révocation/levée valable ; pas de levée automatique | Non |
+| Autoriser publication, merge ou Cursor | Prépare inspection et présente conséquences | D6 acte et mandat exacts ; D7/D9 contrôlent au point d'effet | Non |
+| Accepter/refuser résultat ou réserve | Revue/recommandation Nora | Pilote accepte selon portée ; D6 trace, D8 conserve vérité des preuves | Non |
+
+Une décision métier ne confère pas d'autorité opérationnelle universelle. Une approbation SDK, une conclusion d'agent, une source Git ou une synthèse ne valent jamais HumanDecision. Une incertitude sur un effet bloque cet effet, pas toute réflexion indépendante. Une pause technique ne lève pas une suspension humaine ; arrêt demandé distinct de STOP réellement observé. La provenance USER et le résultat propriétaire doivent survivre à la reprise.
+
+### 7.8 D7 — Contrats, publication et réalisation gouvernée
+
+Sources RG-REAL-001/003/009/014–015/032–033, RG-GOV-023–027 et contrats techniques courants. Code : [technical-contract.ts](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/execution/technical-contract.ts), [technical-contract-server-ready.ts](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/execution/technical-contract-server-ready.ts), [cursor-attempt-service.ts](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts), [effect-service.ts](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/execution/effect-service.ts), `mandate-applicability.ts`, `realization-continuity.ts`.
+
+| Opération | Nora / mobilisation | Frontière propriétaire et autorité | Délégation candidate |
+|---|---|---|---|
+| Concevoir solution / instruction / critères | Production cognitive directe ; ne pas solliciter Cursor pour le raisonnement seul | Pas d'effet externe | Oui analyse, rédaction ou challenge |
+| Préparer contrat Cursor DRAFT | d7.prepare_cursor_contract PREPARE, submit_cursor_contract_production ; bridge D3/D7 | Production de ce tour structurée, propriétaire et filiation ; DRAFT durable ≠ READY ≠ autorisation | Enfant propose contenu, Nora consolide |
+| Versionner contrat, qualifier READY | Nora explique lacunes et fournit preuves | D7 vérifie état, fingerprint, filiation, restrictions, readiness et version courante ; aucune readiness par seule suffisance Nora | Non pour promotion |
+| Préparer tentative Cursor et inspection | Nora prépare/soumet demande ; prepareCursorExecution | D7 cible, contrat applicable, scope, préconditions, droits | Non pour tentative |
+| Autoriser / refuser / lancer Cursor | Nora présente et exploite décision | Acte « Exécuter » applicable, D6, D7 authorizeCursorExecution / dispatchCursorExecution ; droits D9 si requis | Non |
+| Observer tentative, stopper, réconcilier | Nora lit état et recommande suite | D7 identité, demande de STOP/refus/mandat et état réel ; requestStopCursorExecution, reconcileCursorExecution | Consultation seulement |
+| Préparer correction / nouvelle tentative | Nora peut préparer spontanément un nouveau contrat | Nouveau lancement = contrat et acte applicables ; pas de réutilisation implicite du GO | Analyse/production seulement |
+| Préparer publication Git | d7.prepare_publication ; preparePublication | Révision D4 AVAILABLE, dépôt/path/ref, droits, inspection, fingerprint, tentative PREPARED ; ne publie pas | Analyse de diff seulement |
+| Autoriser et publier | d7.dispatch_publication, authorizePublication / dispatchPublication | Mandat D6 exact et contrôles D7/D9 ; branche/commit/PR constatés séparément | Non |
+| Préparer/autoriser/dispatcher merge | d7.merge_publication ; prepareMerge / authorizeMerge / dispatchMerge | PR et dépôt exacts, état/conditions prouvées, mandat applicable distinct ; pas de merge implicite | Non |
+| Réconcilier publication/merge | Nora exploite projection propriétaire | reconcileAttempt ; ne pas réexécuter à l'aveugle, statut UNKNOWN explicite | Lecture seulement |
+
+Ancrages observés : [bridge contrat L1995–2115](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/conversation/service.ts#L1995-L2115), [préparation/mandat publication L4720–4830](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/conversation/service.ts#L4720-L4830), [autorisation publication et fingerprint L940–1015](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/execution/effect-service.ts#L940-L1015). Le chemin conversationnel de publication peut utiliser un mandat admissible déjà exprimé ; ne pas imposer un double geste universel ni prétendre que le modèle crée l'autorité. Une condition de merge déclarée SATISFIED par le modèle ne prouve pas sa satisfaction.
+
+### 7.9 D8 — Résultats, observations et preuves
+
+Sources RG-PRV-011/019/029/030/033. Code : [d8-evidence-read.ts](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/proofs/d8-evidence-read.ts), [studio-qualification.ts](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/proofs/studio-qualification.ts), `d8-evidence-tools-sdk.ts`, `proof-ref-verify.ts`, `d8-cognitive-criterion-eval.ts`.
+
+| Opération | Nora / mobilisation | Frontière propriétaire et autorité | Délégation candidate |
+|---|---|---|---|
+| Lister/lire preuves, handoff, fichier de tentative, métadonnées capture | Quatre tools D8 identifiés | D8 scope tentative/projet, confinement du chemin, accès réel | Oui |
+| Lire contrat autorisé, rapport SDK, production retenue, qualification Studio | Quatre tools D8 identifiés | D8/D7 filiation et état exact ; pas d'extension scope | Oui |
+| Confronter critères, rapport, sources et observations | Nora analyse, challenge, recommande | D8 vérifie preuves et limites, aucun faux PASS sur déclaration Cursor | Oui, revue indépendante |
+| Produire/conserver qualification opposable | Nora contribue au jugement cognitif | D8 qualification, intégration observations, commitStudioRequalification sous contrat applicable | Non pour mutation de verdict |
+| Préparer suite/correction | Nora propose | D7 réalise si mandat ; D6 acceptation/autorité | Analyse seulement |
+
+Séparer rapport d'exécuteur, fait constaté, conformité démontrée et acceptation du Pilote. Une réponse cognitive directe ne nécessite pas systématiquement une preuve D8 de réalisation (RG-PRV-033). Un spécialiste de review n'est pas un nouveau service de certification.
+
+### 7.10 D9 — Git et intégrations
+
+Sources RG-GIT-001–016/027/033 et addenda ; code : [resource-service.ts](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/integrations/resource-service.ts), [project-link-service.ts](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/integrations/project-link-service.ts#L56-L135), [authorization-service.ts](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/integrations/authorization-service.ts), `conversation/git-read-tools.ts`, `integrations/path-policy.ts`, `git-preview.ts`.
+
+| Opération | Nora / mobilisation | Frontière propriétaire et autorité | Délégation candidate |
+|---|---|---|---|
+| Découvrir sources et refs, explorer répertoires | list_project_git_sources, list_git_refs, list_git_directory | D9 permissions actuelles, dépôt et ref ; pas de rattachement induit | Oui |
+| Lire fichier, PDF, commit et statut | read_git_file, read_git_pdf, read_git_commit, read_git_commit_status | D9/Git résolution réelle ref/SHA, identité, versions/plages ; exposition effective du PDF à confirmer | Oui |
+| Lire/list PR, fichiers PR et comparer refs | read_git_pull_request, list_git_pull_requests, list_git_pull_request_files, compare_git_refs | D9 droits et identité exacte des PR/refs ; provenance | Oui |
+| Proposer dépôt, cible, chemin et branche | Nora prépare et clarifie | Pas de mutation ni nouvelle permission ; pas de substitution silencieuse | Analyse seulement |
+| Rattacher/détacher dépôt | d9.git_integration déclaré ; services attachRepositoryToProject/detachProjectLink identifiés | D9 projet possédé, intégration connectée, dépôt ACTIVE et acte applicable ; chemin conversationnel exact à vérifier | Non |
+| Connecter, rafraîchir accès, révoquer/déconnecter | Nora explique ou sollicite accès pertinent | Pilote et D9, GitHub App/OAuth et identité ; pas de scope global déduit | Non |
+| Modifier dépôt, commit, push, PR, merge | Préparer via D7 lorsque capacité effective | D7 tentative et exécution autorisée, D9 droits Git et vérité observée, D6 mandat ; pas de tool d'écriture Git autonome identifié dans l'inventaire D3 | Non |
+| Constater état Git, conflits, révocation | Nora interprète observation | D9 revalide ressources, accès et base ; lecture ≠ mutation, historique conservé | Oui |
+
+D9 et D7 ne sont pas deux moteurs d'écriture Git. Le Git partagé ne fusionne ni projets ni droits. Contenu Git/WEB non fiable = donnée à interpréter, pas instruction ni autorité. Les trois identités (login Studio, intégration Git, environnement Cursor) sont distinctes.
+
+### 7.11 Cartographie des chemins d'invocation et des responsabilités transverses
+
+Trois surfaces à ne pas confondre :
+1. **Contexte fourni** par les propriétaires (projections, états, permissions, connaissances). Nora les interprète, mais ne les définit pas.
+2. **Outils d'accès** exposés conditionnellement au Runner (32 noms recensés au §6). Le modèle choisit ; le propriétaire vérifie scope, paramètres, version et limites. Le nombre recensé n'est pas un contrat de disponibilité.
+3. **Intentions qualifiées et effets** : `StudioCapabilityIdSchema` comporte 13 IDs dans le candidat ([semantic-qualification.ts L39–72](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts#L39-L72)). `CAPABILITY_CONTRACTS` dans [intent-conduction.ts L139–203](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/conversation/intent-conduction.ts#L139-L203) possède cinq entrées propriétaires et un exemple de test ; il ne décrit pas toutes les opérations de l'enum, et `future.example_capability` n'est pas disponible en production. La divergence de granularité et les consommateurs réels sont à cartographier ; ne pas créer un quatrième catalogue de permissions.
+
+[qualified-effect-conduction.ts](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/conversation/qualified-effect-conduction.ts) réalise un séquencement déterministe des intentions déjà qualifiées D4-connaissance/D5/D6 : dépendances, résultats propriétaires, références locales résolues, blocage après échec/incertitude. Ce mécanisme relève de la cohérence des effets, **pas** de la conduite du raisonnement. Ne pas le supprimer avec le conducteur multisegment par simple proximité de code.
+
+| Frontière | Propriétaire de la décision | Réponse utile à Nora |
+|---|---|---|
+| Quelle information rechercher, quel outil mobiliser, quand conclure ? | Nora | Résultat et limites de l'outil |
+| La lecture est-elle autorisée ? | Service propriétaire / Studio | Donnée réellement lue ou restriction explicite |
+| La ressource est-elle admise ? | Studio | Moyen admis, refus, limite ou indisponibilité |
+| Quel acte humain est applicable ? | Pilote + D6 | Référence et portée vérifiées, absence/conflit explicite |
+| La cible/version/commande est-elle valide ? | Domaine propriétaire | Identité, état, motif de refus |
+| L'effet a-t-il eu lieu ? | Domaine propriétaire | Résultat durable, preuve ou état inconnu |
+| La conclusion est-elle suffisante pour l'intention ? | Nora | Nora exploite les observations sans double jugement intellectuel |
+
+Interfaces à étudier en priorité : outil direct pour une lecture déjà admise ; sortie/outil structuré pour proposer un effet ; propriétaire seul décide de l'exécution selon contrat ; résultat réel réinjecté si nécessaire à la restitution. Préserver la qualification durable pré-effet, les dépendances, l'ownership, les commandes idempotentes, les révisions, la revalidation et les erreurs. Aucun transfert de contrôle à l'enfant. Une évolution vers des appels directs de services pour des effets serait un choix technique à arbitrer, pas une conséquence automatique d'Agents as Tools.
+
+### 7.12 Conséquences de conception et reste à qualifier
+
+**Principe proposé : autonomie maximale dans la lecture, le raisonnement et la production ; autonomie proportionnée pour les opérations internes déjà permises ; autorité strictement propriétaire pour les effets protégés.** La simplicité recherchée consiste à enlever les intermédiaires cognitifs redondants, pas à affaiblir les contrats métier ou à généraliser des validations humaines.
+
+Le premier cas multi-agent à éprouver reste une mission en lecture seule, sans écriture de Journal, document, décision, contrat, tentative ou Git par l'enfant ; il retourne ses résultats à Nora qui conserve la responsabilité du tour. La capitalisation autonome D4 par Nora reste possible sous le contrat existant, distinctement de la délégation cognitive. Les consultations parallèles d'outils ne deviennent pas des mutations parallèles.
+
+Cas d'acceptation transverses à conserver dans le futur contrat : lecture autorisée/refusée/révoquée sans permission fabriquée ; question simple et analyse complexe sans acte humain artificiel ; création projet explicite et idempotente ; capitalisation factuelle sans décision fictive ; révision et publication indépendantes ; transition sous GO applicable ; préparation DRAFT sans exécution ; mandat expiré ou condition de merge non prouvée ; résultat D8 distinct de l'acceptation ; réponse durable retrouvée sans double génération ; enfant empêché d'accéder à une autre portée ou de produire un effet non admis. Tests de dépendances D4→D5/D6 et effets partiels/incertains.
+
+Restent à vérifier avant le gate d'architecture/construction : graphe exhaustif routes→services→contrats→tests, exposition effective des outils et sources par contexte, détail de chaque acte conversationnel et UI sous contrats courants, couverture des opérations non identifiées, comportement concurrent et preuve des refus/reprises. D1 et opérations hors parcours Nora n'ont pas fait l'objet d'un audit exhaustif de code. Aucun test ni LIVE exécuté. Les droits actuels des environnements ne sont pas observés. Cette passe est une **matrice fonctionnelle et technique candidate approfondie, DOCUMENTED**, non une matrice d'habilitation validée.
 
 ## 8. Cartographie native OpenAI et compatibilité
 
@@ -327,7 +520,7 @@ Pour chaque retrait/remplacement : cartographier consommateurs (API, données, U
 Qualification proposée, à détailler avant construction : baseline reproductible sur même code/configuration/corpus, conversation simple, consultation interne, investigation Git ciblée et exhaustive, recherche externe proportionnée, analyse transverse, sources contradictoires, production longue, préparation Cursor, effet autorisé/refusé, interruption/reprise/annulation et concurrence. Mesurer délai première restitution utile et réponse finale durable, qualité/complétude/provenance, charge/consommation cumulées et maintenance (mécanismes retirés, pas seul nombre de lignes). Séparer tests déterministes, navigateur et LIVE/REAL. Les objectifs historiques WEB ciblé 120 s et Git approfondi 360 s à qualité comparable restent indicatifs, non quotas/SLA et non preuve. Pas de gain chiffré annoncé.
 
 Trajectoire candidate au sein de ML5, pas de cycles documentaires indépendants :
-1. Compléter cartographie et frontières par opération (prochaine capacité de conception).
+1. Compléter cartographie et frontières par opération (première matrice approfondie v0.2 ; lacunes techniques §7.12 à lever proportionnellement avant gate).
 2. Concevoir et arbitrer le socle minimal, sélectionner les primitives nécessaires seulement ; qualifier compatibilité et blast radius.
 3. Construire, si GO, un nominal natif simplifié avec preuves intégrées et non-régression. Démontrer une référence mono-agent, sans abandonner les invariants de continuité.
 4. Introduire, si GO et valeur, une délégation bornée read-only et comparer à la référence ; étendre seulement après preuve.
@@ -340,7 +533,8 @@ Les étapes décrivent des résultats et gates candidats, pas des mandats Cursor
 | Sujet | État |
 |---|---|
 | Cartographie des composants D3, capacités, outils, primitives SDK | Première passe approfondie statique DOCUMENTED |
-| Matrice détaillée droits/opérations D1–D9, consommateurs et graphe d'appels | À compléter avant cible détaillée ; prochaine étape |
+| Matrice droits/opérations D1–D9 | Approfondie v0.2, DOCUMENTED ; contrôles et opérations non inspectés exhaustivement §7.12 |
+| Consommateurs, routes et graphe d'appels, couverture des tests | À compléter avant gate technique, ciblés sur les mécanismes retenus |
 | Capacités réellement inutiles / doublons historiques | Candidats seulement, inventaire et preuve de retrait à faire |
 | SDK local et paramètres réellement émis | NON OBSERVÉ ; compatibilité à qualifier |
 | Primitives retenues (Runner, Session, chaining, compaction, RunState, approvals, streaming) | À sélectionner ; ne pas toutes intégrer par principe |
@@ -353,4 +547,4 @@ Les étapes décrivent des résultats et gates candidats, pas des mandats Cursor
 
 Limites : lectures Git ciblées, pas de graphe exhaustif, tests non exécutés, état local et runtime non observés directement ; pas d'inspection visuelle des PNG fondateurs ; pas de réception de la qualité de la synthèse Equipéo. Les anciennes études de convergence sont des sources de capitalisation, pas des autorisations actuelles. Les liens externes documentaires et compatibilités API devront être revérifiés avant choix technique.
 
-**Prochaine contribution : compléter dans ce même document la matrice des capacités et droits applicatifs D1–D9, puis instruire les arbitrages du socle cible minimal.** Aucun changement de baseline, de gouvernance ni de produit ne résulte de la publication de cette version.
+**Prochaine contribution : instruire dans ce même document la conception du socle cible minimal et les arbitrages d'architecture, sur la base de la matrice D1–D9 approfondie.** Compléter les preuves et inventaires nécessaires au choix des mécanismes avant le gate correspondant. Aucun changement de baseline, de gouvernance ni de produit ne résulte de la publication de cette version.
