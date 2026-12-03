@@ -1,156 +1,269 @@
-# Review Pack — SFIA Studio Next — Diagnostic N01 Intervenio
+# Review Pack — Consolidation cognitive du contexte initial
 
-Cycle 9 — QA / validation. Profil STANDARD. Typologie INC. Revue FULL. Mono-cycle.
-Date : 3 décembre 2026, 02:20 Europe/Paris.
-Aucun fichier produit modifié. Aucune donnée Intervenio écrite. Aucun runtime redémarré. Aucune CI lancée.
+Date et heure : 2026-12-03 02:59 Europe/Paris.
+Cycle : 8 — Delivery / implémentation. Profil CRITICAL. Typologie INC.
+Mandat : macro-lot correctif, consolidation cognitive du contexte initial et transition vers le projet. GO Morris 03/12/2026.
+Périmètre : projects/sfia-studio-next. Baseline SFIA v2.6. Méthode SEF v0.2. Jalon R5. Parcours N01. Capacités E2E01 / ML1 / ML2 / ML5.
+Version : 0.0.0-dev. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
-## 1. Mandat consommé
+## 1. Git Truth Check
 
-Diagnostic des cinq anomalies N01. N01 est accepté par Morris avec réserves. N02 reste suspendu. Le résultat prépare un macro-lot correctif. Il n'est pas un GO Delivery.
+Initial :
+- origin/main : a7942d3ffb3374069dc6a2c6b813c68cf29c601b
+- arbre web de main : 1d12ea55efeb59f5599e0473a39ed33ca1f7815e
+- branche créée : fix/next-initial-context-consolidation, worktree /Users/morris/Projects/sfia-wt-next-context-20261203, depuis a7942d3f
+- la branche n'existait pas avant ce cycle
+- fix/next-public-web-search n'a pas été reprise
+- main historique local non déplacé
+- aucun reset, clean, stash, rebase
 
-## 2. Git Truth
+Final :
+- HEAD local et distant : 92544383b0fb8ce94082b91628a1337344e3ed49
+- arbre web : 6b652ce47f48e7e18d23d0eaa5bb9161bef8828e
+- parent de travail : 022290669dd1e9c61bb525769581173adc48521c puis le correctif de lint
+- diff origin/main...HEAD : 18 fichiers, +1381 / -39
+- push fast-forward, branche nouvelle, aucun force push
+- aucun workflow run sur cette branche (gh run list vide)
+- workflows observés : push uniquement sur main
 
-Worktree de travail : `/Users/morris/Projects/sfia-wt-next-dictation-20261202`, branche `fix/next-public-web-search`, HEAD `d2a8325ff650fdfbf65626a8ef8beeeb6f867770`.
-`origin/main` : `a7942d3ffb3374069dc6a2c6b813c68cf29c601b`. Arbre web : `1d12ea55efeb59f5599e0473a39ed33ca1f7815e`.
-Branche documentaire : `21fad6921f0c11f1f65e682e2624c2fd83b09df5`. Blob du dossier v0.3 : `07ceb496962e163f63166a292f4cdd96285861c2`.
-Handoff de départ : `6bb2e45909796e7a30b898fc4441d506f800be03`.
-DEV servi : worktree détaché `/Users/morris/Projects/sfia-workspace-next-main-dev-a7942d3f`, HEAD `a7942d3f`, arbre web `1d12ea55`, statut propre. Build fichier `F2GKiDdPSqTZ-XkS-yErF`. PID 76900. Port 3100. Base `sfia_next_dev` port 5433.
-RECETTE servie : worktree détaché `/Users/morris/Projects/sfia-workspace-next-main-recette-a7942d3f`, mêmes SHA et arbre, statut propre. Build `9Hkl2KTHJt0bSyDsjtCx3` dans le processus et le fichier. PID 76712. Port 3200. Base `sfia_next_recette_ml4` port 5434.
-Les workflows CI ne partent sur push que pour `main`. La branche de revue ne les déclenche pas.
-Checkout historique `main` non déplacé.
+## 2. Qualification SFIA
 
-## 3. Identité du parcours
+Repository mcleland147/sfia-workspace. Review Pack FULL. Review Handoff publish-in-cycle.
+Profil Critical justifié par la mutation de connaissances durables, la continuité D2/D3/D4/D5, l'orchestration cognitive, la provenance et la reprise. Ce profil n'est pas un GO de hardening général.
 
-Projet RECETTE `proj_5144a000-c54d-4d8d-bca0-0ee80178c1b0`, nom Intervenio, créé `2026-12-03 00:17:32Z` (01:17 Europe/Paris).
-Préparation `prep_a6c8a7b2-fa91-4a62-9ebc-faffbe10f41b`, statut ATTACHED, révision 4, qualification initiale attendue.
-Conversation `conv_c1b3fe4e-1553-4fd7-afdd-c343a6541155`, rattachée au projet, 4 messages utilisateur et 5 messages assistant.
-Qualification de trajectoire `iqop_b11ad210-5309-4d46-9412-f4d57862ced3`, statut PROPOSED, même seconde que la création. Zéro cycle. Zéro décision humaine.
-Lecture READ ONLY. Aucune écriture. Le portefeuille RECETTE compte 33 projets, Intervenio inclus. Ce compte n'a pas été modifié par ce cycle.
+## 3. Sources consultées
 
-## 4. Flux réel
+Code servi au départ : a7942d3f, arbre web 1d12ea55.
+Diagnostic accepté : handoff f3010b98bc3c9685f72db1bfc0fba53198c354fd, blob c2f9ce2855bcfcded2f810536dd6ac76243a5541.
+Branche documentaire non modifiée : docs/next-integrated-qualification @ 21fad6921f0c11f1f65e682e2624c2fd83b09df5.
+Contrats lus dans le worktree de delivery : création de projet, qualification initiale, capitalisation D4, projection de continuité, fenêtre SAS, libellés, spinner.
+Politique cognitive effective du run LIVE : ml5-cog-policy-v5-provisional-v0.2-20261126, Luna medium.
 
-1. Message du Pilote dans le sas. Le tour D3 qualifie et, seulement s'il n'existe pas encore de projet, prépare la projection D2.
-2. Les clarifications alimentent `projection_json.openQuestions`. Elles ne deviennent pas des points ouverts D4.
-3. `maybeCapitalizeFromExchange` n'écrit que les propositions typées `d4.record_knowledge` : SUBJECT, ACQUIS, OPEN_POINT. Sans proposition, zéro écriture.
-4. `writeSubjectSummary` sort immédiatement si `projectId` est nul. Pendant le sas, il l'est. Aucune synthèse n'est enregistrée, et l'omission n'apparaît pas dans le résultat de capitalisation.
-5. `createProjectCommand` crée le projet, le lien, rattache conversation et documents, puis s'arrête. Il ne relit pas les propositions, ne crée pas de point ouvert, n'écrit pas de synthèse et ne renseigne pas `project_id` sur les connaissances déjà posées.
-6. La fenêtre marque l'étape contexte `done` lorsque `contextPreloadVerdict` voit l'identifiant du projet et des objets `knowledge` et `activity` non nuls. Ce verdict ne mesure pas la complétude métier.
-7. `processInitialQualification` prépare la trajectoire avec `maxD4ToolCalls: 0` et l'instruction de ne pas proposer d'effet D4. Le Journal retrouve ensuite sujets et acquis par la préparation liée, y compris si `project_id` est nul. Les synthèses absentes affichent « Synthèse non encore disponible ». Les points ouverts du panneau Travail viennent uniquement de `knowledge_open_points`.
+## 4. Arbitrage Morris du 03/12/2026
 
-## 5. Matrice Intervenio
+L'étape 2 est une consolidation cognitive obligatoire, globale et autonome. Nora relit le fil, les connaissances déjà capitalisées et l'aperçu, puis structure, synthétise et persiste. Une copie de questions, une concaténation d'acquis ou un GET réussi ne terminent pas l'étape.
 
-Les faits suivants sont dans le fil. Seule une partie est devenue une connaissance durable.
+La proposition déterministe du diagnostic précédent est écartée.
 
-| Information | Fil | Projection du sas | D4 durable | Restitution projet | Écart |
-|---|---|---|---|---|---|
-| Centraliser les interventions | présent | intention NEEDS_CONFIRMATION | non isolé | intention non recopiée en acquis | conservé dans le fil et la projection |
-| Trois sites, 12 techniciens, environ 200 demandes | présent | non repris comme question | acquis `acq_943a503a`, HYPOTHESIS, sujet maintenance, `project_id` nul | Journal, un acquis | noms des sites absents de l'acquis |
-| Aurore, Rivage, Belvédère | présent | non | absent | absent du Journal | non capitalisé |
-| Mail, téléphone, historique, difficultés | présent | non | absent | absent | non capitalisé |
-| Rôles responsable et techniciens, saisie, clôture | présent | non | un acquis de suivi technicien | Journal | responsabilités incomplètes |
-| Urgence et impact sans règle décidée | présent | une question ouverte | acquis hypothèse « règles à définir » | Journal | la question D2 n'est pas un point ouvert D4 |
-| Quatre questions de saisie, accès, priorité, indicateurs | présent | 4 `openQuestions` NEEDS_CONFIRMATION | 0 point ouvert | « Aucun point ouvert pour le moment » | rupture D2 vers D4 |
-| Absence de choix technique | présent | non isolé | absent | absent | non capitalisé |
-| Deux sujets | présent | non | deux sujets ACTIVE, créés avant le projet, `project_id` nul | Journal | visibles, sans synthèse |
-| Synthèses | non produites | non | 0 révision | « Synthèse non encore disponible » | écriture empêchée avant projet, non rattrapée |
-| Décision humaine | aucune exprimée | non | 0 | non inventée | conforme |
+## 5. Causes reprises
 
-Tours observés, sans leur prose : 23:32Z QUALIFIED, 4 clarifications, 0 capitalisation, assessment CLARIFYING. 23:46Z QUALIFIED, sujet maintenance et acquis de volumétrie, 3 clarifications, EXPLORING. 23:56Z UNKNOWN, qualification UNAVAILABLE, 0 capitalisation. 00:03Z QUALIFIED, deux acquis et le sujet parcours, 4 clarifications, BASE_SUFFICIENTE. Aucun tour n'a émis de proposition OPEN_POINT ni de `subject_summary`.
+- Le sas capitalise des propositions d4.record_knowledge. Sans proposition, aucune écriture D4. Les questions d'aperçu restent dans la projection D2.
+- writeSubjectSummary ne fait rien sans projectId. Les synthèses du sas ne sont donc pas écrites.
+- createProjectCommand ne consolide pas.
+- La qualification de trajectoire ne consommait pas le Journal consolidé.
+- contextPreloadVerdict marquait l'étape 2 terminée sur un GET réussi.
+- focus-halo.svg était un disque plein. Sa rotation était invisible.
+- Le sous-titre de clarification imposait une question à la fois, à tort.
+- NEEDS_CONFIRMATION était affiché « À préciser » même quand le champ était rempli.
+- La trajectoire PROPOSED affichait « Proposition non retenue ».
 
-Les trois acquis sont HYPOTHESIS avec le motif `FACT_PROMOTION_REFUSED_NO_INDEPENDENT_SOURCE`. Nora les avait marqués established. D4 a refusé le grade FACT. Ce refus est conforme à l'autorité. Ce n'est pas une perte.
+## 6. Conception retenue
 
-## 6. N01-OBS-01
+L'opération trajectory_qualification_operations reste le propriétaire durable de la transition. Aucune table, aucun moteur parallèle, aucun job générique.
 
-Cause confirmée, combinaison.
+Après le claim, et avant buildCognitiveForecast, consolidateInitialProjectContext :
+- charge le fil user/assistant, l'aperçu, les sujets, acquis, synthèses, points ouverts, titres de documents et décisions existantes ;
+- appelle generateNoraReply avec la politique analyse / medium, sans outil d'écriture pendant l'appel ;
+- n'écrit que si le mode observé est openai-agents-sdk-live et le statut COMPLETE ;
+- persiste uniquement par maybeCapitalizeFromExchange, donc par les propriétaires D4 existants ;
+- relit le Journal et place ce bref dans le contexte de la trajectoire ;
+- enregistre le résultat dans result_json.contextConsolidation.
 
-B CONFIRMED. La sélection D4 ne retient que les propositions typées. Le modèle n'a proposé ni point ouvert ni synthèse. Les quatre questions utiles sont restées des clarifications D2.
+confirmed exige : fournisseur réel, couverture complète, au moins une écriture durable.
+partial : fournisseur simulé, fil tronqué, aucune proposition ou aucune écriture.
+failed : fournisseur indisponible.
+Un résultat confirmed ou partial déjà durable n'est pas relancé. Une opération terminale n'est pas retraitée.
 
-C CONFIRMED. Les écritures de synthèse ne sont pas faites tant que le projet n'existe pas, et la création ne les déclenche pas ensuite.
+Le verrou SQL du claim est relâché avant l'appel fournisseur. Aucun GET n'écrit.
 
-F CONFIRMED. Il n'y a pas de consolidation à la transition. La qualification initiale interdit les effets D4.
+Alternative écartée : copier les questions et concaténer les acquis. Refusée par Morris.
+Alternative écartée : nouvelle table de jobs. Non nécessaire. Le result_json existant porte l'état.
+Si une migration avait été indispensable, le cycle se serait arrêté. Elle ne l'était pas.
 
-I REJECTED comme cause principale de l'absence. Le Journal lit les connaissances de la préparation même sans `project_id`. Les deux sujets et les trois acquis sont donc visibles. Le panneau Travail dit vrai : il n'existe aucune ligne `knowledge_open_points`.
+## 7. Responsabilités
 
-J PARTIEL. Les libellés « Terminé » et « Synthèse non encore disponible » décrivent une lecture et une absence. Ils ne fabriquent pas l'absence.
+D2 crée et rattache le projet. D3 produit les propositions. D4 valide et conserve sujets, synthèses, acquis et points ouverts. D5 qualifie la trajectoire à partir du bref consolidé et n'écrit pas le Journal. D6 n'est pas alimentée par l'analyse. Studio contrôle les droits, la déduplication, l'idempotence et les projections.
 
-A PLAUSIBLE pour la richesse non proposée. Le tour UNKNOWN de 23:56 n'a rien écrit. Les tours réussis suffisent à expliquer les objets présents. La pauvreté vient d'abord du contrat d'écriture, pas de ce seul tour.
+## 8. Contrats
 
-E REJECTED. Le lien préparation/projet existe. La conversation est rattachée.
+Entrée : projet créé, préparation liée, fil, projection, Journal existant, operationId.
+Sortie : contextConsolidation.status, coverage, providerMode, reason, writes, usage si le fournisseur le rapporte, contextBrief relu depuis le Journal.
+La fenêtre lit contextConsolidation. Un GET ready ne termine plus l'étape pendant que la qualification est en cours. L'étape 3 reste pending tant que l'étape 2 est running. Le projet n'est pas bloqué.
 
-D CONFIRMED pour la condition de synthèse : `if (!projectId) return`.
+Identité d'écriture : generationId consol:<operationId>. Les synthèses rejouent par cette clé. Les acquis identiques et les points ouverts identiques sont réutilisés.
 
-G CONFIRMED. L'ordre empêche la synthèse pendant le sas et ne la reprend pas après.
+Couverture : budget 24000 caractères. Au-delà, le milieu est omis, coverage=limited, et l'étape ne peut pas être confirmed.
 
-H CONFIRMED comme coexistence. D5 a proposé une trajectoire. D4 n'a pas été consolidé. Les deux ne se contredisent pas. Ils ne se complètent pas.
+## 9. Preuve de mobilisation réelle
 
-L'état « Terminé » de l'étape 2 atteste une relecture d'identifiant et de présence des clés `knowledge` et `activity`. Il n'atteste pas une connaissance suffisante. Le projet reste accessible. Il ne faut pas bloquer l'accès pour traiter la continuité.
+Projet DEV isolé : proj_d9e6dee4-9473-4cdf-8400-d3428f3240b2
+Préparation : prep_08541625-83e6-4c4b-9b90-fea96561c69c
+Pilote : pilot_5050be2b-7963-4bdc-8acb-25645ce3df3f
+Opération : iqop_b2b5ff8a-3fe4-41dc-aeb9-2d398f3c1bb3
 
-Référence : `RG-CRE-019` demande que questions et points ouverts du sas deviennent récupérables dans le projet. `RG-KNOW-001` autorise la sélection. `RG-KNOW-004` et `RG-KNOW-011` exigent que les questions importantes restent retrouvables. La sélection a été appliquée. Le transfert des questions ne l'a pas été.
+Trois appels observés sur le chemin nominal, base sfia_next_dev, port 5433 :
+- consolidation : gpt-6-luna, effort medium, politique v0.2, 16644 ms, couverture complete, 7 messages, 0 omis
+- usage consolidation rapporté : input 9284, output 2521, total 11805. Coût non calculé.
+- trajectoire : gpt-6-luna, effort medium
+- récit : gpt-6-luna, effort low
+Les jetons des deux derniers appels ne sont pas stockés sur l'opération. Ils ne sont pas inventés.
 
-## 7. N01-OBS-02
+Statut enregistré : confirmed / live / DURABLE_WRITES_CONFIRMED.
+Écritures comptées : subjects 2, summaries 2, acquis 0, openPoints 3, durable 8.
+Relecture : 2 sujets, 1 acquis CURRENT, 3 points OPEN, 2 révisions de synthèse.
+Rejeu de l'opération terminale : 2 ms, même statut. Aucune seconde consolidation.
+Décisions humaines : 0. Cycle ouvert : aucun. Statut trajectoire : PROPOSED, un pas CONCEPTION_FONCTIONNELLE.
 
-Cause confirmée : l'animation est appliquée à un disque symétrique.
+Le fournisseur simulé des tests unitaires et PostgreSQL n'est pas cette preuve.
 
-`SasCreateProgressPopup.tsx` pose la classe `fig-sas-progress-ring-spin` sur `/figma/sas06/focus-halo.svg` seulement pour l'étape courante non terminée. Le CSS définit `fig-sas-progress-spin`, 1,1 s, linéaire, infini, origine 50 % 50 %. `prefers-reduced-motion: reduce` retire l'animation. `data-terminal="1"` la retire aussi lorsque l'annonce finale est complète.
+## 10. Résultat durable du scénario LIVE
 
-Le SVG est un cercle plein centré, rayon 16,675 sur un cadre 35. Une rotation autour du centre ne change aucun pixel visible. L'icône intérieure n'a pas la classe de rotation.
+Avant :
+- sujet conservé subj_320ddd94-06f4-4404-8428-cdd10e9f13fa, « Organisation des sites »
+- acquis HYPOTHESIS : « Le service couvre trois sites et douze techniciens. »
+- aucune synthèse, aucun point ouvert
 
-La préférence d'accessibilité du poste de Morris n'a pas été observée. Même si l'animation tourne, elle reste imperceptible. Le test `ml5-sas-animation-browser.spec.ts` vérifie un changement de `transform`. Il n'a pas été relancé. Il peut réussir sans qu'un humain voie une rotation. Aucune capture animée n'a été produite dans ce cycle.
+Après :
+- le même sujet devient enfant de subj_005a99cc-256c-4fd1-8cd9-505cd5182717, « Suivi des interventions multisites »
+- synthèse du parent : le projet vise le parcours de la demande à la clôture, le responsable suit l'avancement, le technicien clôture avec un compte rendu, environ deux cents demandes par mois arrivent par mail et téléphone, et ces éléments sont rapportés par le Pilote sans source indépendante
+- synthèse de l'enfant : Rivage, Belvédère et Aurore-Centre, douze techniciens, files séparées, question tranchée et explicitement non rouverte, même réserve épistémique
+- l'acquis initial reste HYPOTHESIS et n'est pas promu FACT
+- points ouverts : indicateurs du responsable, qui peut saisir une demande, règle commune urgence et impact
+- la question tranchée d'une file commune n'est pas un point ouvert
 
-## 8. N01-OBS-03
+Limite de ce run : aucun acquis nouveau. Les faits absents de la capitalisation initiale ont été repris dans les synthèses et les points ouverts, pas dans une nouvelle ligne d'acquis. Le test PostgreSQL déterministe prouve que le même chemin peut écrire un acquis nouveau. Il ne prouve pas le jugement de Nora.
 
-Le sous-titre du stade clarification dit « une question utile à la fois ». Il est dans `sas-presentation.ts`. Aucun code ne limite `clarifications` à un élément. Les tours réussis en ont produit 4 puis 3. Morris a jugé ces questions pertinentes. L'écart est éditorial. La conduite cognitive observée reste proportionnée. Il ne faut pas imposer une seule question.
+## 11. Trajectoire
 
-## 9. N01-OBS-04
+Le pas proposé : CONCEPTION_FONCTIONNELLE, rationale « définir le parcours fonctionnel des demandes, de leur saisie à leur clôture avec compte rendu ». Cette formulation dépend du contexte consolidé, pas du seul nom.
+Le test PostgreSQL a vérifié qu'un appel de trajectoire reçoit un snippet contenant le sujet consolidé « Parcours de traitement ».
+Aucune décision de trajectoire n'a été acceptée à la place du Pilote.
 
-Les données sont cohérentes. `draftProjectionFromQualification` donne à l'intention, au résultat et au périmètre le statut `NEEDS_CONFIRMATION` dès qu'un texte Nora existe. Le libellé de ce statut est « À préciser ». L'appréciation `BASE_SUFFICIENTE` alimente séparément le badge « Base suffisante ». Sur Intervenio, l'intention a ce statut et l'appréciation est BASE_SUFFICIENTE. Le nom est `NORA_PROPOSED`. Aucune confirmation Pilote n'a changé le statut de champ. Ce n'est pas une anomalie de donnée. Deux vérités sont affichées l'une sous l'autre sans distinction : maturité globale suffisante, et champ proposé non confirmé.
+## 12. Spinner
 
-## 10. N01-OBS-05
+Asset servi par http://127.0.0.1:3100/figma/sas06/focus-halo.svg : arc ouvert, pas un disque.
+Sur la page DEV, avec la feuille servie : animation fig-sas-progress-spin, playState running, transform passé de l'identité à une rotation réelle, 294 cellules d'encre différentes entre deux échantillons à 450 ms.
+data-terminal=1 : animationName none.
+prefers-reduced-motion de cette session : false. La règle CSS reduced-motion reste dans tokens.css et le test unitaire la vérifie.
+Capture : arc violet ouvert sur fond sombre, trou visible. La rotation de cette forme est perceptible, contrairement à l'ancien disque.
 
-L'état métier est PROPOSED. Zéro cycle. Zéro décision. Le composant `TrajectoryBoard.tsx`, panneau `trajectory-proposal-waiting`, affiche sans condition « Proposition non retenue — en attente d'une décision du Pilote ». Le modèle n'a pas de refus. Le libellé en ajoute un. La correction est le libellé, pas un changement de statut.
+## 13. Libellés
 
-## 11. Causes
+- Clarification : « Nora reformule ce qu'elle comprend et vous aide à préciser les éléments utiles pour démarrer. »
+- Champ rempli non confirmé : « Proposé, non confirmé ». Champ vide : « À préciser ». Le statut NEEDS_CONFIRMATION n'est pas modifié. La création n'exige pas la confirmation de chaque champ.
+- Trajectoire PROPOSED : « Proposition en attente de décision du Pilote. Aucun cycle n'est ouvert. »
+Ces trois libellés n'ont pas été revus dans une session authentifiée. La page de login DEV n'offre que GitHub. Le bouton n'a pas été utilisé.
 
-Confirmées : pas de consolidation à la création ; synthèse conditionnée par un projet encore absent ; questions D2 non promues en points ouverts D4 ; étape 2 « terminé » trop large ; spinner sur un cercle ; sous-titre plus strict que la conduite ; double statut d'intention ; libellé de trajectoire.
+## 14. Tests
 
-Non établies : préférence reduced-motion du poste ; contenu exact perdu par le tour UNKNOWN ; nécessité d'un nouvel appel de modèle. Un assemblage des objets déjà typés peut couvrir le manque sans nouvel appel. Un appel resterait une option si Morris veut une prose que les acquis ne portent pas.
+Unitaires, sans base : initial-context-consolidation 6/6, project-projection-sync et sas-presentation passés dans le même passage initial. Le test de forme animée compare deux masques de l'arc et exige plus de 40 pixels différents.
+PostgreSQL déterministe, base sfia_next_e2e du conteneur DEV, pas sfia_next_dev et pas RECETTE : 1/1. Sujet existant conservé, enfant rattaché, synthèse écrite, acquis nouveau, point ouvert, question résolue absente, zéro HumanDecision, snippet de trajectoire dépendant, second passage sans doublon.
+Le double de ce test annonce mode live pour exercer le chemin d'écriture. Ce n'est pas une preuve LIVE.
+Navigateur authentifié du parcours sas, fenêtre, Journal, Travail et Trajectoire : NOT OBSERVED, login GitHub non utilisé.
+Spinner servi : BROWSER PROVEN, voir section 12.
+LIVE Nora : OBSERVED, voir sections 9 et 10.
 
-Rejetées : perte du lien préparation/projet ; filtre qui cacherait des points ouverts existants ; décisions inventées.
+## 15. Reprise
 
-## 12. Macro-lot recommandé
+Le rejeu de l'opération LIVE déjà terminale n'a pas rappelé Nora.
+Le test PostgreSQL a rejoué processInitialQualification et conservé les comptes.
+La même opération, pas une commande propre à Intervenio, est le mécanisme prévu pour une reconsolidation ultérieure. Elle n'a pas été exécutée sur le projet RECETTE proj_5144a000-c54d-4d8d-bca0-0ee80178c1b0.
 
-Un seul lot, trois responsabilités, aucun nouveau moteur.
+## 16. Critères
 
-A. Continuité. À la création, dans les propriétaires D4 existants, de façon idempotente : promouvoir les `openQuestions` déjà persistées en points ouverts, sans les dupliquer ; composer une synthèse de sujet à partir des acquis déjà rattachés et de ces questions, avec leur provenance ; ne pas réécrire un objet déjà présent. Ne pas rappeler Nora pour cela. Conserver le refus de promotion FACT sans source indépendante. Fichiers : `create-project.ts` ou un service appelé par la route de création, `knowledge/service.ts`, `knowledge/journal.ts`. Ne pas débloquer les effets D4 de la qualification initiale.
+- CA-CONTEXT-01 : IMPLEMENTED, LIVE OBSERVED. L'étape 2 appelle Nora après la création.
+- CA-CONTEXT-02 : LIVE OBSERVED. Sept messages, couverture complete.
+- CA-CONTEXT-03 : LIVE OBSERVED dans les synthèses. Les noms de sites, le volume, les canaux et les files séparées n'étaient pas dans l'acquis initial.
+- CA-CONTEXT-04 : LIVE OBSERVED. Parent et enfant, identifiant initial conservé.
+- CA-CONTEXT-05 : LIVE OBSERVED. Deux synthèses rédigées, avec réserve de source.
+- CA-CONTEXT-06 : PARTIEL sur le run LIVE. Aucun acquis nouveau. L'acquis existant reste HYPOTHESIS. Le chemin d'écriture d'un acquis est prouvé par le test PostgreSQL déterministe.
+- CA-CONTEXT-07 : LIVE OBSERVED. Trois points ouverts rattachés.
+- CA-CONTEXT-08 : LIVE OBSERVED. La file commune tranchée n'est pas rouverte.
+- CA-CONTEXT-09 : LIVE OBSERVED. Même sujet, même acquis.
+- CA-CONTEXT-10 : LIVE OBSERVED. Zéro HumanDecision.
+- CA-CONTEXT-11 : données durables cohérentes en base. Surfaces authentifiées NOT OBSERVED.
+- CA-CONTEXT-12 : dépendance prouvée par le test PostgreSQL. Le rationale LIVE reprend le parcours consolidé. Le prompt exact du second appel n'est pas archivé.
+- CA-CONTEXT-13 : IMPLEMENTED. confirmed seulement après écriture durable. Le popup authentifié n'a pas été vu.
+- CA-CONTEXT-14 : IMPLEMENTED. Le projet LIVE existe et reste adressable. Navigation authentifiée NOT OBSERVED.
+- CA-CONTEXT-15 : rejeu terminal LIVE en 2 ms. Doublons absents du test PostgreSQL.
+- CA-CONTEXT-16 : BROWSER PROVEN sur l'asset et la classe servis.
+- CA-CONTEXT-17 : IMPLEMENTED. Non revu en session authentifiée.
+- CA-CONTEXT-18 : le test PostgreSQL publie une issue de trajectoire sans décision ni cycle. Le parcours UI nominal n'a pas été rejoué.
+- CA-CONTEXT-19 : LIVE OBSERVED sur un projet synthétique DEV.
+- CA-CONTEXT-20 : le mécanisme n'est pas spécifique à Intervenio. Intervenio RECETTE n'a pas été modifié.
 
-B. Vérité des états. L'étape 2 doit dire qu'elle a relu le contexte, pas qu'elle l'a consolidé. Distinguer relecture et consolidation. Ne pas empêcher l'entrée dans le projet.
+## 17. Anomalies
 
-C. Restitution. Remplacer le sous-titre par une clarification proportionnée. Remplacer « À préciser » sous un champ déjà rédigé par « Proposé, non confirmé », et garder « À préciser » pour un champ vide. Remplacer « Proposition non retenue » par « Proposition en attente de décision » tant que le statut est PROPOSED. Remplacer le halo circulaire par un arc ou un secteur dont la rotation se voit, et laisser reduced-motion couper l'animation.
+Les cinq anomalies restent ouvertes jusqu'au retest RECETTE.
+N01-OBS-01 : correctif implémenté et observé en LIVE DEV, pas reçu en RECETTE.
+N01-OBS-02 : spinner servi prouvé. Oracle navigateur du parcours complet non rejoué.
+N01-OBS-03, 04, 05 : libellés implémentés, non revus en session authentifiée.
+N01 : ACCEPTED BY MORRIS WITH RESERVES. N02 : SUSPENDED PENDING CORRECTIONS.
 
-Option écartée : nouvel appel cognitif après création. Plus riche, plus coûteux, risque de doublons, et contredit l'ordre actuel qui interdit D4 pendant la qualification initiale.
-Option écartée : seulement masquer les libellés vides. Elle laisserait `RG-CRE-019` non tenu.
+## 18. Identité DEV
 
-Critères de retest : nouveau projet isolé, puis reprise idempotente d'Intervenio sans suppression. Le fil, les deux sujets et les trois acquis restent. Les quatre questions deviennent des points ouverts une seule fois. Les synthèses citent les acquis existants. Aucune décision n'apparaît. La trajectoire PROPOSED reste proposée. Le spinner se voit tourner, puis la coche est fixe. Les formulations OBS-03, 04 et 05 correspondent aux états. Aucun cycle n'est ouvert.
+URL : http://127.0.0.1:3100
+Processus : 94041, cwd du worktree de delivery.
+Build : nfBUUv3DnytIXS2Pk6SJl
+Source : 92544383b0fb8ce94082b91628a1337344e3ed49
+Arbre web : 6b652ce47f48e7e18d23d0eaa5bb9161bef8828e
+Lane DEV. Cursor SCRIPTED. GitHub SCRIPTED. startupHold historical.
+RECETTE : http://127.0.0.1:3200, processus 76712, non redémarré.
+Schéma : 031, aucune migration.
+Ancien build DEV F2GKiDdPSqTZ-XkS-yErF remplacé uniquement sur le port 3100.
 
-## 13. Reprise Intervenio
+RUNTIME DEV SOURCE SNAPSHOT — REMOTE VERIFIED
+BUILD IDENTITY VERIFIED pour le build nfBUUv3DnytIXS2Pk6SJl servi par le processus dont le cwd est le worktree au commit publié.
 
-Ne pas supprimer le projet. Une réparation ultérieure, sous mandat distinct, peut appliquer la même promotion idempotente à `prep_a6c8a7b2` : quatre points ouverts depuis les questions déjà stockées, synthèses depuis les trois acquis, aucun second sujet, `project_id` renseigné sans changer les identifiants. Le tour UNKNOWN ne doit pas être rejoué contre OpenAI dans cette réparation.
+## 19. Git Review Index
 
-## 14. Publication DEV
+Branche : fix/next-initial-context-consolidation
+Commit : 92544383b0fb8ce94082b91628a1337344e3ed49
+https://github.com/mcleland147/sfia-workspace/commit/92544383b0fb8ce94082b91628a1337344e3ed49
 
-Branche `review/next-dev-context-consolidation-20261203`.
-Commit distant `a7942d3ffb3374069dc6a2c6b813c68cf29c601b`.
-Arbre web `1d12ea55efeb59f5599e0473a39ed33ca1f7815e`.
-Le commit est celui de `origin/main`. Le diff avec main est vide. Cas A : la source servie était déjà committée, worktrees DEV et RECETTE propres. Aucun commit artificiel. Aucune PR. Aucun push de main.
-SNAPSHOT SOURCE VERIFIED. BUILD IDENTITY VERIFIED pour les identifiants de build observés sur les processus et les fichiers `.next/BUILD_ID`. Le commit ne contient pas les artefacts compilés.
+Fichier créé, blob a6a0522d9043d6e6aea7ff9410aafdde96dec07a :
+projects/sfia-studio-next/web/src/domains/preparation/initial-context-consolidation.ts
 
-## 15. Verdict
+Autres créations du même commit :
+- web/scripts/dev-initial-context-live.ts
+- web/tests/unit/initial-context-consolidation.test.ts
+- web/tests/integration/initial-context-consolidation.pg.test.ts
 
-```
-N01 INTEGRATED DIAGNOSTIC COMPLETE
-— READY FOR CORRECTIVE SCOPE REVIEW
-```
+Modifications : qualification initiale, types, service de connaissance (déduplication des points ouverts), projection de continuité, popup, asset, trois libellés, tests d'animation, conception de création, as-built E1, delivery history.
 
-N01 ACCEPTED BY MORRIS WITH RESERVES. Anomalies OPEN. N02 SUSPENDED PENDING CORRECTIONS. Pas de GO Delivery. Pas de promotion. ML5 OPEN. R5 IN PROGRESS. NO RELEASE. NOT ADOPTED.
+## 20. Bloc pour le dossier de qualification canonique
+
+Ne pas pousser docs/next-integrated-qualification dans ce mandat.
+
+Diagnostic validé : l'étape 2 ne faisait pas de consolidation cognitive. Les synthèses et les points ouverts D4 n'étaient pas produits. Le GET terminait l'étape. Le spinner était un disque. Trois libellés étaient inexacts.
+
+Proposition écartée : copie déterministe des questions et concaténation des acquis.
+
+Arbitrage Morris : consolidation cognitive obligatoire.
+
+Implémenté : appel Nora après création, persistance D4, trajectoire dépendante, états honnêtes, arc visible, libellés corrigés.
+
+Prouvé en DEV : un projet synthétique, Luna medium, synthèses et points ouverts durables, aucune décision, reprise sans second appel. Spinner servi mesuré.
+
+Non prouvé : parcours authentifié, réception RECETTE, reconsolidation d'Intervenio.
+
+Statut des anomalies : ouvertes. Gate restant : revue ChatGPT, puis GO Morris distinct pour RECETTE, puis consolidation d'Intervenio, puis retest N01. N02 reste suspendu.
+
+## 21. Réserves
+
+- Le run LIVE n'a pas créé d'acquis supplémentaire.
+- Les surfaces Journal, Travail, Projet et Trajectoire n'ont pas été ouvertes dans le navigateur.
+- Les trois libellés n'ont pas été vus en session.
+- Le coût monétaire n'est pas calculé.
+- Intervenio RECETTE est inchangé et non reconsolidé.
+- Aucune promotion, aucune PR, aucun merge.
+
+## 22. Verdict
+
+INITIAL PROJECT CONTEXT CONSOLIDATION — READY FOR REVIEW WITH RESERVES
+
+La preuve cognitive principale existe et a produit un Journal durable exploitable. Les réserves ci-dessus empêchent de présenter le parcours authentifié et la réception RECETTE comme faits. N01 n'est pas clos. N02 n'est pas repris. R5 IN PROGRESS. ML5 OPEN. R6 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+Prochaine capacité : revue ChatGPT du delivery et des sources DEV, puis arbitrage Morris pour une mise à disposition RECETTE distincte.
 
 END OF REVIEW PACK
