@@ -266,4 +266,1094 @@ La preuve cognitive principale existe et a produit un Journal durable exploitabl
 
 Prochaine capacité : revue ChatGPT du delivery et des sources DEV, puis arbitrage Morris pour une mise à disposition RECETTE distincte.
 
+
+## 23. Contenus complets des fichiers créés
+
+### projects/sfia-studio-next/web/src/domains/preparation/initial-context-consolidation.ts
+
+```
+/**
+ * Initial project-context consolidation.
+ *
+ * Nora re-reads the preparation thread and the knowledge already capitalised,
+ * then proposes typed D4 records. Studio validates and persists them through
+ * the existing knowledge owner. A successful provider response without a
+ * confirmed durable write is not a completed consolidation.
+ *
+ * No second journal, no keyword subject picker, no HumanDecision.
+ */
+
+import { and, asc, eq } from "drizzle-orm";
+import { db } from "@/db/client";
+import {
+  conversations,
+  documents,
+  humanDecisions,
+  messages,
+} from "@/db/schema";
+import { generateNoraReply } from "@/domains/conversation/nora-adapter";
+import { buildCognitivePolicy } from "@/domains/conversation/cognitive-policy";
+import { extractKnowledgeProposals } from "@/domains/conversation/semantic-qualification";
+import { listProjectKnowledge } from "@/domains/knowledge/journal";
+import { maybeCapitalizeFromExchange } from "@/domains/knowledge/service";
+
+export type ContextConsolidationStatus =
+  | "pending"
+  | "running"
+  | "confirmed"
+  | "partial"
+  | "failed";
+
+export type ContextConsolidationRecord = {
+  status: ContextConsolidationStatus;
+  coverage: "complete" | "limited" | "none";
+  providerMode: "live" | "substituted" | "unavailable";
+  reason: string;
+  writes: {
+    subjects: number;
+    summaries: number;
+    acquis: number;
+    openPoints: number;
+    durable: number;
+  };
+  proposalCount: number;
+  messageCount: number;
+  omittedMessages: number;
+  modelRequested: string | null;
+  effortRequested: string | null;
+  durationMs: number | null;
+  usage: {
+    inputTokens: number | null;
+    outputTokens: number | null;
+    totalTokens: number | null;
+  } | null;
+  contextBrief: string;
+  humanDecisionCreated: false;
+};
+
+const THREAD_BUDGET = 24_000;
+
+export function selectPreparationThread(
+  rows: Array<{ id: string; role: string; content: string; ordinal: number }>,
+): {
+  text: string;
+  coverage: "complete" | "limited" | "none";
+  omitted: number;
+  anchorMessageId: string | null;
+} {
+  const usable = rows.filter((row) => row.role === "user" || row.role === "assistant");
+  if (usable.length === 0) {
+    return { text: "", coverage: "none", omitted: 0, anchorMessageId: null };
+  }
+  const rendered = usable.map((row) => ({
+    ...row,
+    line: `[${row.role} #${row.ordinal}] ${row.content.trim().slice(0, 4000)}`,
+  }));
+  const total = rendered.reduce((sum, row) => sum + row.line.length + 1, 0);
+  const anchorMessageId = [...rendered].reverse().find((row) => row.role === "user")?.id ?? rendered[rendered.length - 1].id;
+  if (total <= THREAD_BUDGET) {
+    return {
+      text: rendered.map((row) => row.line).join("\n"),
+      coverage: "complete",
+      omitted: 0,
+      anchorMessageId,
+    };
+  }
+  const headBudget = Math.floor(THREAD_BUDGET * 0.35);
+  const tailBudget = THREAD_BUDGET - headBudget;
+  const head: typeof rendered = [];
+  const tail: typeof rendered = [];
+  let headSize = 0;
+  let tailSize = 0;
+  for (const row of rendered) {
+    if (headSize + row.line.length + 1 > headBudget) break;
+    head.push(row);
+    headSize += row.line.length + 1;
+  }
+  for (let i = rendered.length - 1; i >= 0; i -= 1) {
+    const row = rendered[i];
+    if (head.some((kept) => kept.id === row.id)) break;
+    if (tailSize + row.line.length + 1 > tailBudget) break;
+    tail.unshift(row);
+    tailSize += row.line.length + 1;
+  }
+  const kept = new Set([...head, ...tail].map((row) => row.id));
+  const omitted = rendered.filter((row) => !kept.has(row.id)).length;
+  const text = [
+    ...head.map((row) => row.line),
+    omitted > 0 ? `[couverture limitée : ${omitted} message(s) intermédiaire(s) non repris dans cette analyse]` : "",
+    ...tail.map((row) => row.line),
+  ]
+    .filter(Boolean)
+    .join("\n");
+  return { text, coverage: "limited", omitted, anchorMessageId };
+}
+
+export function consolidationTrajectorySnippet(brief: string | null | undefined): string {
+  const text = brief?.trim() ?? "";
+  if (text.length < 40) {
+    return "Contexte consolidé: indisponible — ne pas présenter la trajectoire comme fondée sur un journal consolidé.";
+  }
+  return `Contexte consolidé (résultat durable de l'étape 2, à utiliser pour qualifier la trajectoire):\n${text.slice(0, 4000)}`;
+}
+
+export function resolveConsolidationStatus(input: {
+  providerMode: "live" | "substituted" | "unavailable";
+  coverage: "complete" | "limited" | "none";
+  proposalCount: number;
+  durableWrites: number;
+}): { status: Exclude<ContextConsolidationStatus, "pending" | "running">; reason: string } {
+  if (input.providerMode === "unavailable") {
+    return { status: "failed", reason: "PROVIDER_UNAVAILABLE" };
+  }
+  if (input.providerMode === "substituted") {
+    return { status: "partial", reason: "SUBSTITUTED_PROVIDER" };
+  }
+  if (input.coverage === "none") {
+    return { status: "partial", reason: "NO_PREPARATION_THREAD" };
+  }
+  if (input.proposalCount === 0) {
+    return { status: "partial", reason: "NO_QUALIFIED_PROPOSALS" };
+  }
+  if (input.durableWrites === 0) {
+    return { status: "partial", reason: "NO_DURABLE_WRITES" };
+  }
+  if (input.coverage === "limited") {
+    return { status: "partial", reason: "COVERAGE_LIMITED" };
+  }
+  return { status: "confirmed", reason: "DURABLE_WRITES_CONFIRMED" };
+}
+
+function emptyWrites(): ContextConsolidationRecord["writes"] {
+  return { subjects: 0, summaries: 0, acquis: 0, openPoints: 0, durable: 0 };
+}
+
+function blankRecord(
+  status: ContextConsolidationStatus,
+  reason: string,
+  coverage: ContextConsolidationRecord["coverage"] = "none",
+): ContextConsolidationRecord {
+  return {
+    status,
+    coverage,
+    providerMode: status === "failed" ? "unavailable" : "substituted",
+    reason,
+    writes: emptyWrites(),
+    proposalCount: 0,
+    messageCount: 0,
+    omittedMessages: 0,
+    modelRequested: null,
+    effortRequested: null,
+    durationMs: null,
+    usage: null,
+    contextBrief: "",
+    humanDecisionCreated: false,
+  };
+}
+
+async function knowledgeBrief(
+  pilotId: string,
+  projectId: string,
+): Promise<string> {
+  const knowledge = await listProjectKnowledge(pilotId, projectId);
+  const lines: string[] = [];
+  for (const subject of knowledge.subjects) {
+    const summary = knowledge.summariesBySubjectId[subject.id];
+    lines.push(
+      `Sujet ${subject.id}${subject.parentSubjectId ? ` (parent ${subject.parentSubjectId})` : ""}: ${subject.title}`,
+    );
+    if (summary?.summaryMarkdown) {
+      lines.push(`Synthèse: ${summary.summaryMarkdown.trim().slice(0, 700)}`);
+    }
+  }
+  for (const acquis of knowledge.acquis) {
+    if (acquis.status !== "CURRENT") continue;
+    lines.push(
+      `Acquis ${acquis.id} [${acquis.kind}] sujet ${acquis.subjectId ?? "aucun"}: ${acquis.statement.trim().slice(0, 320)}`,
+    );
+  }
+  for (const point of knowledge.openPoints) {
+    if (point.status !== "OPEN") continue;
+    lines.push(
+      `Point ouvert ${point.id} sujet ${point.subjectId ?? "aucun"}: ${point.statement.trim().slice(0, 320)}`,
+    );
+  }
+  return lines.join("\n").slice(0, 6000);
+}
+
+export async function consolidateInitialProjectContext(input: {
+  pilotId: string;
+  projectId: string;
+  preparationId: string;
+  projectName: string;
+  intention: string;
+  desiredOutcome: string;
+  initialScope: string;
+  openQuestions: string[];
+  previewSummary: string;
+  operationId: string;
+}): Promise<ContextConsolidationRecord> {
+  const conversation = (
+    await db
+      .select({ id: conversations.id })
+      .from(conversations)
+      .where(
+        and(
+          eq(conversations.preparationId, input.preparationId),
+          eq(conversations.ownerPilotId, input.pilotId),
+        ),
+      )
+      .limit(1)
+  )[0];
+  const threadRows = conversation
+    ? await db
+        .select({
+          id: messages.id,
+          role: messages.role,
+          content: messages.content,
+          ordinal: messages.ordinal,
+        })
+        .from(messages)
+        .where(eq(messages.conversationId, conversation.id))
+        .orderBy(asc(messages.ordinal))
+    : [];
+  const thread = selectPreparationThread(threadRows);
+  const knowledge = await listProjectKnowledge(input.pilotId, input.projectId);
+  const documentRows = await db
+    .select({ title: documents.title })
+    .from(documents)
+    .where(
+      and(eq(documents.preparationId, input.preparationId), eq(documents.ownerPilotId, input.pilotId)),
+    )
+    .limit(12);
+  const decisionRows = await db
+    .select({ id: humanDecisions.id, statement: humanDecisions.statement, state: humanDecisions.state })
+    .from(humanDecisions)
+    .where(and(eq(humanDecisions.projectId, input.projectId), eq(humanDecisions.pilotId, input.pilotId)))
+    .limit(8);
+
+  const subjectLines = knowledge.subjects.map((subject) => {
+    const summary = knowledge.summariesBySubjectId[subject.id];
+    return [
+      `- ${subject.id} | ${subject.title}`,
+      subject.parentSubjectId ? `  parent: ${subject.parentSubjectId}` : null,
+      summary?.summaryMarkdown ? `  synthèse actuelle: ${summary.summaryMarkdown.trim().slice(0, 500)}` : "  synthèse actuelle: aucune",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  });
+  const acquisLines = knowledge.acquis
+    .filter((row) => row.status === "CURRENT")
+    .map(
+      (row) =>
+        `- ${row.id} | ${row.kind} | sujet ${row.subjectId ?? "aucun"} | ${row.statement.trim().slice(0, 400)}`,
+    );
+  const openLines = knowledge.openPoints
+    .filter((row) => row.status === "OPEN")
+    .map((row) => `- ${row.id} | sujet ${row.subjectId ?? "aucun"} | ${row.statement.trim().slice(0, 400)}`);
+
+  const policy = buildCognitivePolicy(
+    `Consolidation du contexte ${input.projectName}`,
+    undefined,
+    { profileHint: "analyse", effortHint: "medium" },
+  );
+  const slimPolicy = {
+    ...policy,
+    toolAllowlist: [] as typeof policy.toolAllowlist,
+    budgets: {
+      ...policy.budgets,
+      maxProviderCalls: Math.min(policy.budgets.maxProviderCalls, 2),
+      maxD4ToolCalls: 0,
+      maxGitToolCalls: 0,
+      maxD4CharsReturned: 0,
+    },
+  };
+
+  const started = Date.now();
+  let reply: Awaited<ReturnType<typeof generateNoraReply>>;
+  try {
+    reply = await generateNoraReply({
+      userText: [
+        `Le projet « ${input.projectName} » vient d'être créé.`,
+        "Consolide son contexte initial. Relis le fil, l'aperçu et les connaissances déjà capitalisées, puis construis une représentation cohérente.",
+        "Émets des intents QUALIFIED d4.record_knowledge, et seulement ceux-là :",
+        "- SUBJECT : statement = synthèse rédigée du sujet, distincte du titre. subjectTitle = titre court. subjectId si tu enrichis un sujet existant. parentSubjectId si tu le rattaches à un sujet existant.",
+        "- ACQUIS : information établie par les sources, rattachée par subjectId ou subjectTitle. Une déclaration du Pilote reste une hypothèse tant qu'aucune source indépendante ne la vérifie.",
+        "- OPEN_POINT : question encore ouverte à la fin de la préparation. Ne rouvre pas une question déjà résolue. resolvesOpenPointId seulement si une source du fil résout un point existant.",
+        "Le nombre de sujets n'est pas imposé. N'invente aucune décision humaine et n'ouvre aucun cycle.",
+        "N'assemble pas une synthèse en juxtaposant les acquis. Si une information manque, conserve-la comme point ouvert.",
+        thread.coverage === "limited"
+          ? "La couverture du fil est limitée : les messages signalés comme omis ne font pas partie de ton analyse. Ne présente pas cette consolidation comme complète."
+          : "Le fil fourni est celui qui doit être analysé.",
+      ].join("\n"),
+      contextSnippets: [
+        `Identité: ${input.projectName}`,
+        `Intention: ${input.intention || "(non précisée)"}`,
+        `Résultat envisagé: ${input.desiredOutcome || "(non précisé)"}`,
+        `Périmètre initial: ${input.initialScope || "(non précisé)"}`,
+        input.previewSummary ? `Aperçu final: ${input.previewSummary.slice(0, 2000)}` : "Aperçu final: (vide)",
+        input.openQuestions.length
+          ? `Questions présentes dans l'aperçu, à réévaluer et non à recopier mécaniquement:\n- ${input.openQuestions.slice(0, 12).join("\n- ")}`
+          : "Questions présentes dans l'aperçu: aucune",
+        subjectLines.length ? `Sujets déjà capitalisés:\n${subjectLines.join("\n")}` : "Sujets déjà capitalisés: aucun",
+        acquisLines.length ? `Acquis déjà capitalisés:\n${acquisLines.join("\n")}` : "Acquis déjà capitalisés: aucun",
+        openLines.length ? `Points ouverts D4 déjà capitalisés:\n${openLines.join("\n")}` : "Points ouverts D4 déjà capitalisés: aucun",
+        documentRows.length
+          ? `Documents rattachés: ${documentRows.map((row) => row.title).join(" · ")}`
+          : "Documents rattachés: aucun",
+        decisionRows.length
+          ? `Décisions humaines admissibles:\n- ${decisionRows.map((row) => `${row.state}: ${row.statement.trim().slice(0, 240)}`).join("\n- ")}`
+          : "Décisions humaines admissibles: aucune. N'en crée pas.",
+        thread.text ? `Fil de préparation:\n${thread.text}` : "Fil de préparation: vide",
+      ],
+      policyOverride: slimPolicy,
+    });
+  } catch {
+    return {
+      ...blankRecord("failed", "PROVIDER_UNAVAILABLE", thread.coverage),
+      messageCount: threadRows.length,
+      omittedMessages: thread.omitted,
+      durationMs: Date.now() - started,
+    };
+  }
+
+  const providerMode =
+    reply.mode === "openai-agents-sdk-live" && reply.status === "COMPLETE"
+      ? "live"
+      : reply.mode === "deterministic-fixture" || reply.mode === "provider-simulated"
+        ? "substituted"
+        : "unavailable";
+  const proposals = providerMode === "live" ? extractKnowledgeProposals(reply.qualification) : [];
+  const writes = emptyWrites();
+  if (providerMode === "live" && proposals.length > 0 && thread.anchorMessageId) {
+    const capitalised = await maybeCapitalizeFromExchange(input.pilotId, input.preparationId, {
+      userText: "Consolidation initiale du contexte projet",
+      assistantText: (reply.content || "").slice(0, 2000),
+      generationId: `consol:${input.operationId}`,
+      userMessageId: thread.anchorMessageId,
+      proposals,
+    });
+    if (capitalised.humanDecisionCreated) {
+      return {
+        ...blankRecord("failed", "HUMAN_DECISION_FORBIDDEN", thread.coverage),
+        providerMode,
+        proposalCount: proposals.length,
+        messageCount: threadRows.length,
+        omittedMessages: thread.omitted,
+        modelRequested: reply.modelRequested,
+        effortRequested: reply.effortRequested,
+        durationMs: Date.now() - started,
+      };
+    }
+    for (const row of capitalised.capitalisations) {
+      if (row.status !== "AVAILABLE") continue;
+      writes.durable += 1;
+      if (row.kind === "subject") writes.subjects += 1;
+      else if (row.kind === "subject_summary") writes.summaries += 1;
+      else if (row.kind === "acquis") writes.acquis += 1;
+      else if (row.kind === "open_point") writes.openPoints += 1;
+    }
+  }
+
+  const decision = resolveConsolidationStatus({
+    providerMode,
+    coverage: thread.coverage,
+    proposalCount: proposals.length,
+    durableWrites: writes.durable,
+  });
+  const brief =
+    writes.durable > 0 || knowledge.subjects.length > 0 || knowledge.acquis.length > 0
+      ? await knowledgeBrief(input.pilotId, input.projectId)
+      : "";
+  return {
+    status: decision.status,
+    coverage: thread.coverage,
+    providerMode,
+    reason: decision.reason,
+    writes,
+    proposalCount: proposals.length,
+    messageCount: threadRows.length,
+    omittedMessages: thread.omitted,
+    modelRequested: reply.modelRequested ?? null,
+    effortRequested: reply.effortRequested ?? null,
+    durationMs: Date.now() - started,
+    usage: reply.usage
+      ? {
+          inputTokens: reply.usage.inputTokens,
+          outputTokens: reply.usage.outputTokens,
+          totalTokens: reply.usage.totalTokens,
+        }
+      : null,
+    contextBrief: brief,
+    humanDecisionCreated: false,
+  };
+}
+```
+
+### projects/sfia-studio-next/web/scripts/dev-initial-context-live.ts
+
+```
+/**
+ * Bounded DEV live proof for the initial context consolidation.
+ * Refuses every database other than the local DEV database.
+ * Prints project identifiers and durable results, never credentials or the provider prompt.
+ *
+ * Run only with SFIA_CONTEXT_CONSOLIDATION_LIVE=1.
+ */
+import { eq } from "drizzle-orm";
+import { db } from "@/db/client";
+import { conversations, humanDecisions, messages, preparations, pilots } from "@/db/schema";
+import { createProjectCommand } from "@/domains/preparation/create-project";
+import { openOrCreatePreparation } from "@/domains/preparation/service";
+import {
+  ensureInitialQualification,
+  processInitialQualification,
+} from "@/domains/pilotage/initial-qualification";
+import { listProjectKnowledge } from "@/domains/knowledge/journal";
+import { capitalizeAcquis, ensureSubject } from "@/domains/knowledge/service";
+import { newId } from "@/lib/ids";
+
+function assertDevTarget(): void {
+  if (process.env.SFIA_CONTEXT_CONSOLIDATION_LIVE !== "1") {
+    throw new Error("LIVE_FLAG_REQUIRED");
+  }
+  if (process.env.STUDIO_FORCE_NORA_FIXTURE === "1" || process.env.STUDIO_NORA_SIMULATED_PROVIDER === "1") {
+    throw new Error("SUBSTITUTED_PROVIDER_FORBIDDEN");
+  }
+  if (!process.env.OPENAI_API_KEY) throw new Error("PROVIDER_KEY_ABSENT");
+  const raw = process.env.DATABASE_URL;
+  if (!raw) throw new Error("DATABASE_URL_ABSENT");
+  const url = new URL(raw);
+  if (url.hostname !== "127.0.0.1" || url.port !== "5433" || url.pathname !== "/sfia_next_dev") {
+    throw new Error(`DATABASE_TARGET_REFUSED ${url.hostname}:${url.port}${url.pathname}`);
+  }
+  process.env.STUDIO_LANE = "DEV";
+}
+
+async function main(): Promise<void> {
+  assertDevTarget();
+  const pilotId = newId("pilot");
+  await db.insert(pilots).values({
+    id: pilotId,
+    displayName: "Pilote consolidation live",
+    githubUserId: `gh-${pilotId}`,
+  });
+  const prep = await openOrCreatePreparation(pilotId);
+  const preparationId = prep.id;
+  const conversation = (
+    await db
+      .select({ id: conversations.id })
+      .from(conversations)
+      .where(eq(conversations.preparationId, preparationId))
+      .limit(1)
+  )[0];
+  if (!conversation) throw new Error("CONVERSATION_ABSENT");
+  const thread = [
+    "Je veux centraliser les interventions de maintenance technique. Nous avons trois sites, Rivage, Belvédère et Aurore-Centre, douze techniciens, et environ deux cents demandes par mois, aujourd'hui reçues par mail et par téléphone.",
+    "Je retiens une organisation multisite et un volume déjà significatif. Le canal actuel est dispersé.",
+    "Chaque site garde son historique. Le responsable de site voit mal l'avancement, et les techniciens ne signalent pas toujours la clôture. Il n'existe pas de règle commune pour l'urgence et l'impact.",
+    "Souhaitez-vous une seule file de demandes pour les trois sites ?",
+    "Non. Cette question est tranchée : chaque site conserve sa file. Il ne faut pas la rouvrir. Il reste à définir comment combiner l'urgence et l'impact, qui peut saisir une demande, et quels indicateurs le responsable de site doit voir.",
+    "Je retiens des files séparées. La saisie, les indicateurs et la règle d'urgence restent ouverts.",
+    "L'objectif est que le responsable suive l'avancement et que le technicien clôture avec un compte rendu. Le premier résultat utile serait le parcours de traitement, de la demande jusqu'à la clôture.",
+  ];
+  for (let i = 0; i < thread.length; i += 1) {
+    await db.insert(messages).values({
+      id: newId("msg"),
+      conversationId: conversation.id,
+      role: i % 2 === 0 ? "user" : "assistant",
+      content: thread[i],
+      status: "COMPLETE",
+      ordinal: i + 1,
+    });
+  }
+  await db
+    .update(preparations)
+    .set({
+      previewName: "Interventions multisites live",
+      previewSummary:
+        "Centraliser les interventions techniques de trois sites. Les files restent séparées. La règle d'urgence et d'impact, la saisie et les indicateurs restent à préciser.",
+      projectionJson: {
+        schemaVersion: 1,
+        preparationId,
+        revision: 1,
+        updatedFromTurnKey: "live-thread",
+        observedAt: new Date().toISOString(),
+        name: {
+          value: "Interventions multisites live",
+          status: "NEEDS_CONFIRMATION",
+          source: { kind: "PILOT_TURN", ref: "live" },
+          isCurrent: true,
+        },
+        intention: {
+          value: "Centraliser le suivi des interventions techniques multisites.",
+          status: "NEEDS_CONFIRMATION",
+          source: { kind: "PILOT_TURN", ref: "live" },
+          isCurrent: true,
+        },
+        desiredOutcome: {
+          value: "Un parcours de la demande jusqu'à la clôture, avec un compte rendu.",
+          status: "NEEDS_CONFIRMATION",
+          source: { kind: "PILOT_TURN", ref: "live" },
+          isCurrent: true,
+        },
+        initialScope: {
+          value: "Trois sites, douze techniciens, demandes par mail et téléphone.",
+          status: "NEEDS_CONFIRMATION",
+          source: { kind: "PILOT_TURN", ref: "live" },
+          isCurrent: true,
+        },
+        openQuestions: [
+          {
+            value: "Comment combiner l'urgence et l'impact ?",
+            status: "NEEDS_CONFIRMATION",
+            source: { kind: "PILOT_TURN", ref: "live" },
+            isCurrent: true,
+          },
+        ],
+        assessment: "BASE_SUFFICIENTE",
+      },
+    })
+    .where(eq(preparations.id, preparationId));
+
+  const seeded = await ensureSubject(pilotId, preparationId, "Organisation des sites");
+  if (seeded.status !== "AVAILABLE") throw new Error(`SEED_SUBJECT_${seeded.status}`);
+  const seededAcquis = await capitalizeAcquis(pilotId, preparationId, {
+    statement: "Le service couvre trois sites et douze techniciens.",
+    kind: "HYPOTHESIS",
+    subjectId: seeded.subjectId,
+    provenance: { sourceKind: "message", epistemic: "hypothesized" },
+  });
+  if (seededAcquis.status !== "AVAILABLE") throw new Error(`SEED_ACQUIS_${seededAcquis.status}`);
+
+  const created = await createProjectCommand({
+    pilotId,
+    preparationId,
+    expectedCreationRevision: prep.creationRevision,
+    projectName: "Interventions multisites live",
+    previewSummary:
+      "Centraliser les interventions techniques de trois sites. Les files restent séparées.",
+    idempotencyKey: `live-consol-${preparationId}`,
+    expectInitialQualification: true,
+  });
+  if (created.status !== "CREATED") throw new Error(`CREATE_${created.status}`);
+
+  const before = await listProjectKnowledge(pilotId, created.projectId);
+  await ensureInitialQualification({ projectId: created.projectId, preparationId, pilotId });
+  const started = Date.now();
+  const projection = await processInitialQualification(created.projectId, { pilotId });
+  const elapsedMs = Date.now() - started;
+  const after = await listProjectKnowledge(pilotId, created.projectId);
+  const replayStarted = Date.now();
+  const replay = await processInitialQualification(created.projectId, { pilotId });
+  const replayMs = Date.now() - replayStarted;
+  const decisions = await db
+    .select({ id: humanDecisions.id })
+    .from(humanDecisions)
+    .where(eq(humanDecisions.projectId, created.projectId));
+
+  const report = {
+    pilotId,
+    preparationId,
+    projectId: created.projectId,
+    elapsedMs,
+    replayMs,
+    qualificationStatus: projection?.status ?? null,
+    contextConsolidation: projection?.contextConsolidation ?? null,
+    replayStatus: replay?.status ?? null,
+    operationId: projection?.operationId ?? null,
+    before: {
+      subjects: before.subjects.map((subject) => ({ id: subject.id, title: subject.title })),
+      acquis: before.acquis.filter((row) => row.status === "CURRENT").map((row) => row.statement),
+      openPoints: before.openPoints.filter((row) => row.status === "OPEN").map((row) => row.statement),
+      summaries: Object.values(before.summariesBySubjectId).filter(Boolean).length,
+    },
+    after: {
+      subjects: after.subjects.map((subject) => ({
+        id: subject.id,
+        title: subject.title,
+        parentSubjectId: subject.parentSubjectId,
+        summary: after.summariesBySubjectId[subject.id]?.summaryMarkdown ?? null,
+      })),
+      acquis: after.acquis
+        .filter((row) => row.status === "CURRENT")
+        .map((row) => ({ id: row.id, kind: row.kind, subjectId: row.subjectId, statement: row.statement })),
+      openPoints: after.openPoints
+        .filter((row) => row.status === "OPEN")
+        .map((row) => ({ id: row.id, subjectId: row.subjectId, statement: row.statement })),
+    },
+    humanDecisions: decisions.length,
+    forecastSteps: projection?.forecastSteps ?? null,
+  };
+  process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+  if (projection?.contextConsolidation !== "confirmed") {
+    process.exitCode = 2;
+  }
+}
+
+main().catch((error: unknown) => {
+  const message = error instanceof Error ? error.message : "LIVE_FAILED";
+  process.stderr.write(`${message}\n`);
+  process.exit(1);
+});
+```
+
+### projects/sfia-studio-next/web/tests/unit/initial-context-consolidation.test.ts
+
+```
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  consolidationTrajectorySnippet,
+  resolveConsolidationStatus,
+  selectPreparationThread,
+} from "@/domains/preparation/initial-context-consolidation";
+import { preparationAnnouncement } from "@/lib/project-projection-sync";
+
+describe("initial context consolidation", () => {
+  it("keeps a nominal preparation thread complete", () => {
+    const selected = selectPreparationThread([
+      { id: "m1", role: "user", content: "Trois sites et douze techniciens.", ordinal: 1 },
+      { id: "m2", role: "assistant", content: "Je retiens l'organisation multisite.", ordinal: 2 },
+      { id: "m3", role: "system", content: "interne", ordinal: 3 },
+    ]);
+    expect(selected.coverage).toBe("complete");
+    expect(selected.omitted).toBe(0);
+    expect(selected.text).toContain("Trois sites");
+    expect(selected.text).not.toContain("interne");
+    expect(selected.anchorMessageId).toBe("m1");
+  });
+
+  it("marks an oversized thread as limited instead of complete", () => {
+    const rows = Array.from({ length: 12 }, (_, index) => ({
+      id: `m${index}`,
+      role: index % 2 === 0 ? "user" : "assistant",
+      content: `message ${index} ${"détail métier ".repeat(300)}`,
+      ordinal: index + 1,
+    }));
+    const selected = selectPreparationThread(rows);
+    expect(selected.coverage).toBe("limited");
+    expect(selected.omitted).toBeGreaterThan(0);
+    expect(selected.text).toContain("couverture limitée");
+  });
+
+  it("confirms consolidation only after a live durable write on a complete thread", () => {
+    expect(
+      resolveConsolidationStatus({
+        providerMode: "live",
+        coverage: "complete",
+        proposalCount: 3,
+        durableWrites: 2,
+      }).status,
+    ).toBe("confirmed");
+    expect(
+      resolveConsolidationStatus({
+        providerMode: "live",
+        coverage: "complete",
+        proposalCount: 2,
+        durableWrites: 0,
+      }),
+    ).toMatchObject({ status: "partial", reason: "NO_DURABLE_WRITES" });
+    expect(
+      resolveConsolidationStatus({
+        providerMode: "substituted",
+        coverage: "complete",
+        proposalCount: 4,
+        durableWrites: 4,
+      }).status,
+    ).toBe("partial");
+    expect(
+      resolveConsolidationStatus({
+        providerMode: "live",
+        coverage: "limited",
+        proposalCount: 2,
+        durableWrites: 2,
+      }).reason,
+    ).toBe("COVERAGE_LIMITED");
+    expect(
+      resolveConsolidationStatus({
+        providerMode: "unavailable",
+        coverage: "complete",
+        proposalCount: 0,
+        durableWrites: 0,
+      }).status,
+    ).toBe("failed");
+  });
+
+  it("makes trajectory context depend on a real consolidation brief", () => {
+    expect(consolidationTrajectorySnippet("")).toContain("indisponible");
+    expect(consolidationTrajectorySnippet("Sujet organisation multisite et volumétrie déjà consolidée.")).toContain(
+      "étape 2",
+    );
+  });
+
+  it("does not announce preparation complete while consolidation is partial", () => {
+    const announced = preparationAnnouncement({
+      context: "ready",
+      qualificationStatus: "PROPOSED",
+      dwellComplete: true,
+      projectName: "Atelier",
+      contextConsolidation: "partial",
+    });
+    expect(announced.announceComplete).toBe(false);
+    expect(announced.title).toContain("partielle");
+  });
+
+  it("uses an asymmetric arc for the spinning indicator", () => {
+    const svg = readFileSync(resolve(process.cwd(), "public/figma/sas06/focus-halo.svg"), "utf8");
+    const css = readFileSync(resolve(process.cwd(), "src/components/figma/tokens.css"), "utf8");
+    expect(svg).not.toContain("<circle");
+    const match = /d="M([\d.]+) ([\d.]+) A[\d.]+ [\d.]+ 0 1 1 ([\d.]+) ([\d.]+)"/.exec(svg);
+    expect(match).not.toBeNull();
+    const startX = Number(match?.[1]);
+    const startY = Number(match?.[2]);
+    const endX = Number(match?.[3]);
+    const endY = Number(match?.[4]);
+    const gap = Math.hypot(endX - startX, endY - startY);
+    expect(gap).toBeGreaterThan(12);
+
+    const center = { x: 17.5, y: 17.5 };
+    const radius = 13.3;
+    const start = Math.atan2(startY - center.y, startX - center.x);
+    const end = Math.atan2(endY - center.y, endX - center.x);
+    let sweep = end - start;
+    if (sweep < 0) sweep += Math.PI * 2;
+    expect(sweep).toBeGreaterThan(Math.PI);
+    expect(sweep).toBeLessThan(Math.PI * 2 - 0.4);
+
+    function mask(rotation: number): string {
+      const cells: string[] = [];
+      for (let y = 0; y < 35; y += 1) {
+        for (let x = 0; x < 35; x += 1) {
+          const dx = x + 0.5 - center.x;
+          const dy = y + 0.5 - center.y;
+          const angle = Math.atan2(dy, dx) - rotation;
+          let delta = angle - start;
+          while (delta < 0) delta += Math.PI * 2;
+          while (delta >= Math.PI * 2) delta -= Math.PI * 2;
+          const onArc = delta <= sweep && Math.abs(Math.hypot(dx, dy) - radius) <= 1.8;
+          cells.push(onArc ? "1" : "0");
+        }
+      }
+      return cells.join("");
+    }
+
+    const still = mask(0);
+    const turned = mask(Math.PI / 3);
+    let different = 0;
+    for (let i = 0; i < still.length; i += 1) if (still[i] !== turned[i]) different += 1;
+    expect(different).toBeGreaterThan(40);
+    expect(css).toContain("prefers-reduced-motion: reduce");
+    expect(css).toContain(".fig-sas-progress-ring-spin[data-terminal=\"1\"]");
+  });
+});
+```
+
+### projects/sfia-studio-next/web/tests/integration/initial-context-consolidation.pg.test.ts
+
+```
+/**
+ * DETERMINISTIC persistence proof for initial context consolidation.
+ * The provider is a test double. This file does not prove Nora's live judgement.
+ */
+import { beforeAll, describe, expect, it, vi } from "vitest";
+
+const captured = vi.hoisted(() => ({
+  snippets: [] as string[][],
+  replies: [] as Array<Record<string, unknown>>,
+}));
+
+vi.mock("@/domains/conversation/nora-adapter", () => ({
+  generateNoraReply: async (input: { userText?: string; contextSnippets?: string[] }) => {
+    captured.snippets.push(input.contextSnippets ?? []);
+    const text = input.userText ?? "";
+    return text.includes("Consolide") ? captured.replies[0] : captured.replies[1];
+  },
+  mustUseNoraFixture: () => false,
+}));
+
+import { eq } from "drizzle-orm";
+import { db } from "@/db/client";
+import { conversations, humanDecisions, messages, preparations, pilots } from "@/db/schema";
+import { createProjectCommand } from "@/domains/preparation/create-project";
+import { openOrCreatePreparation } from "@/domains/preparation/service";
+import {
+  ensureInitialQualification,
+  processInitialQualification,
+} from "@/domains/pilotage/initial-qualification";
+import { listProjectKnowledge } from "@/domains/knowledge/journal";
+import { capitalizeAcquis, ensureSubject } from "@/domains/knowledge/service";
+import { asNoraQualification } from "../helpers/semantic-fixture-envelopes";
+import { newId } from "@/lib/ids";
+
+function reply(qualification: ReturnType<typeof asNoraQualification>, content: string) {
+  return {
+    content,
+    status: "COMPLETE",
+    generationId: "gen_test",
+    mode: "openai-agents-sdk-live",
+    modelRequested: "test-double",
+    modelApplied: null,
+    effortRequested: "medium",
+    effortApplied: null,
+    attempts: [],
+    toolCallsObserved: 0,
+    d4CharsReturned: 0,
+    qualification,
+    usage: null,
+    policy: { policyVersion: "test", profile: "analyse", effortRequested: "medium" },
+  };
+}
+
+describe("PG — initial context consolidation persistence", () => {
+  beforeAll(() => {
+    if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required");
+    delete process.env.OPENAI_API_KEY;
+    delete process.env.STUDIO_FORCE_NORA_FIXTURE;
+    process.env.STUDIO_LANE = "DEV";
+  });
+
+  it("persists Nora proposals, feeds trajectory, and does not duplicate on replay", async () => {
+    const pilotId = newId("pilot");
+    await db.insert(pilots).values({
+      id: pilotId,
+      displayName: "Pilote consolidation",
+      githubUserId: `gh-${pilotId}`,
+    });
+    const prep = await openOrCreatePreparation(pilotId);
+    const preparationId = prep.id;
+    const conversation = (
+      await db
+        .select({ id: conversations.id })
+        .from(conversations)
+        .where(eq(conversations.preparationId, preparationId))
+        .limit(1)
+    )[0];
+    expect(conversation?.id).toBeTruthy();
+    const thread = [
+      "Nous avons trois sites, Rivage, Belvédère et Aurore-Centre, douze techniciens, et environ deux cents demandes par mois.",
+      "Je retiens l'organisation multisite.",
+      "Faut-il une file commune entre les sites ?",
+      "Non. Cette question est tranchée : chaque site conserve sa file. Il reste à définir comment combiner l'urgence et l'impact.",
+    ];
+    for (let i = 0; i < thread.length; i += 1) {
+      await db.insert(messages).values({
+        id: newId("msg"),
+        conversationId: conversation!.id,
+        role: i % 2 === 0 ? "user" : "assistant",
+        content: thread[i],
+        status: "COMPLETE",
+        ordinal: i + 1,
+      });
+    }
+    await db
+      .update(preparations)
+      .set({
+        previewName: "Interventions multisites",
+        previewSummary:
+          "Centraliser les interventions techniques. Les files restent séparées par site. Les règles d'urgence et d'impact restent ouvertes.",
+        projectionJson: {
+          schemaVersion: 1,
+          preparationId,
+          revision: 1,
+          updatedFromTurnKey: "turn-test",
+          observedAt: new Date().toISOString(),
+          name: {
+            value: "Interventions multisites",
+            status: "NEEDS_CONFIRMATION",
+            source: { kind: "PILOT_TURN", ref: "m1" },
+            isCurrent: true,
+          },
+          intention: {
+            value: "Centraliser le suivi des interventions techniques multisites.",
+            status: "NEEDS_CONFIRMATION",
+            source: { kind: "PILOT_TURN", ref: "m1" },
+            isCurrent: true,
+          },
+          desiredOutcome: {
+            value: "Un parcours de la demande jusqu'à la clôture.",
+            status: "NEEDS_CONFIRMATION",
+            source: { kind: "PILOT_TURN", ref: "m4" },
+            isCurrent: true,
+          },
+          initialScope: {
+            value: "Trois sites et douze techniciens.",
+            status: "NEEDS_CONFIRMATION",
+            source: { kind: "PILOT_TURN", ref: "m1" },
+            isCurrent: true,
+          },
+          openQuestions: [
+            {
+              value: "Comment combiner l'urgence et l'impact ?",
+              status: "NEEDS_CONFIRMATION",
+              source: { kind: "PILOT_TURN", ref: "m4" },
+              isCurrent: true,
+            },
+          ],
+          assessment: "BASE_SUFFICIENTE",
+        },
+      })
+      .where(eq(preparations.id, preparationId));
+
+    const seeded = await ensureSubject(pilotId, preparationId, "Organisation des sites");
+    expect(seeded.status).toBe("AVAILABLE");
+    const seededId = "subjectId" in seeded ? seeded.subjectId : "";
+    expect(seededId.startsWith("subj_")).toBe(true);
+    const seededAcquis = await capitalizeAcquis(pilotId, preparationId, {
+      statement: "Le service couvre trois sites et douze techniciens.",
+      kind: "HYPOTHESIS",
+      subjectId: seededId,
+      provenance: { sourceKind: "message", sourceId: "msg_seed", epistemic: "hypothesized" },
+    });
+    expect(seededAcquis.status).toBe("AVAILABLE");
+
+    captured.replies = [
+      reply(
+        asNoraQualification({
+          status: "QUALIFIED",
+          goal: "consolider le contexte initial",
+          replyDraft: "Le contexte peut être organisé.",
+          intents: [
+            {
+              id: "i-org",
+              capabilityId: "d4.record_knowledge",
+              mode: "REQUEST_EFFECT",
+              summary: "Synthèse organisation",
+              parameters: {
+                knowledgeKind: "SUBJECT",
+                subjectId: seededId,
+                subjectTitle: "Organisation des sites",
+                knowledgeStatement:
+                  "L'organisation repose sur trois sites, Rivage, Belvédère et Aurore-Centre, avec douze techniciens et des files de demandes séparées.",
+                epistemic: "hypothesized",
+              },
+              constraints: [],
+              dependsOn: [],
+              sourceEvidence: [],
+            },
+            {
+              id: "i-path",
+              capabilityId: "d4.record_knowledge",
+              mode: "REQUEST_EFFECT",
+              summary: "Parcours",
+              parameters: {
+                knowledgeKind: "SUBJECT",
+                subjectTitle: "Parcours de traitement",
+                parentSubjectId: seededId,
+                knowledgeStatement:
+                  "Le parcours va de la demande jusqu'à la clôture, avec un compte rendu du technicien et une visibilité pour le responsable de site.",
+                epistemic: "hypothesized",
+              },
+              constraints: [],
+              dependsOn: [],
+              sourceEvidence: [],
+            },
+            {
+              id: "i-queue",
+              capabilityId: "d4.record_knowledge",
+              mode: "REQUEST_EFFECT",
+              summary: "Files séparées",
+              parameters: {
+                knowledgeKind: "ACQUIS",
+                subjectTitle: "Organisation des sites",
+                knowledgeStatement: "Chaque site conserve sa propre file de demandes.",
+                epistemic: "hypothesized",
+              },
+              constraints: [],
+              dependsOn: [],
+              sourceEvidence: [],
+            },
+            {
+              id: "i-open",
+              capabilityId: "d4.record_knowledge",
+              mode: "REQUEST_EFFECT",
+              summary: "Règle ouverte",
+              parameters: {
+                knowledgeKind: "OPEN_POINT",
+                subjectTitle: "Parcours de traitement",
+                knowledgeStatement: "La combinaison de l'urgence et de l'impact reste à définir.",
+                epistemic: "hypothesized",
+                openPointTitle: "Urgence et impact",
+              },
+              constraints: [],
+              dependsOn: [],
+              sourceEvidence: [],
+            },
+          ],
+        }),
+        "Consolidation structurée.",
+      ),
+      reply(
+        asNoraQualification({
+          status: "NEEDS_CLARIFICATION",
+          goal: "qualifier la trajectoire",
+          clarifications: ["Précise le premier résultat utile."],
+          intents: [],
+        }),
+        "Clarification.",
+      ),
+    ];
+
+    const created = await createProjectCommand({
+      pilotId,
+      preparationId,
+      expectedCreationRevision: prep.creationRevision,
+      projectName: "Interventions multisites",
+      previewSummary:
+        "Centraliser les interventions techniques. Les files restent séparées par site.",
+      idempotencyKey: `consol-${preparationId}`,
+      expectInitialQualification: true,
+    });
+    expect(created.status).toBe("CREATED");
+    if (created.status !== "CREATED") return;
+    await ensureInitialQualification({
+      projectId: created.projectId,
+      preparationId,
+      pilotId,
+    });
+    const first = await processInitialQualification(created.projectId, { pilotId });
+    expect(first?.contextConsolidation).toBe("confirmed");
+    expect(first?.status === "CLARIFICATION" || first?.status === "PROPOSED").toBe(true);
+
+    const knowledge = await listProjectKnowledge(pilotId, created.projectId);
+    const titles = knowledge.subjects.map((subject) => subject.title);
+    expect(titles).toContain("Organisation des sites");
+    expect(titles).toContain("Parcours de traitement");
+    const kept = knowledge.subjects.find((subject) => subject.id === seededId);
+    expect(kept?.title).toBe("Organisation des sites");
+    const child = knowledge.subjects.find((subject) => subject.title === "Parcours de traitement");
+    expect(child?.parentSubjectId).toBe(seededId);
+    expect(knowledge.summariesBySubjectId[seededId]?.summaryMarkdown).toContain("Rivage");
+    expect(knowledge.acquis.some((row) => row.statement.includes("trois sites"))).toBe(true);
+    expect(knowledge.acquis.some((row) => row.statement.includes("propre file"))).toBe(true);
+    expect(knowledge.acquis.filter((row) => row.statement.includes("trois sites"))).toHaveLength(1);
+    expect(
+      knowledge.openPoints.some((row) => row.status === "OPEN" && row.statement.includes("urgence")),
+    ).toBe(true);
+    expect(knowledge.openPoints.some((row) => /file commune/i.test(row.statement))).toBe(false);
+    const decisions = await db
+      .select({ id: humanDecisions.id })
+      .from(humanDecisions)
+      .where(eq(humanDecisions.projectId, created.projectId));
+    expect(decisions).toHaveLength(0);
+
+    const forecastSnippets = captured.snippets.filter((rows) =>
+      rows.some((row) => row.includes("Catalogue cycles") || row.includes("Contexte consolidé")),
+    );
+    expect(forecastSnippets.some((rows) => rows.some((row) => row.includes("Parcours de traitement")))).toBe(
+      true,
+    );
+
+    const before = knowledge.subjects.length;
+    const second = await processInitialQualification(created.projectId, { pilotId });
+    expect(second?.operationId).toBe(first?.operationId);
+    const after = await listProjectKnowledge(pilotId, created.projectId);
+    expect(after.subjects).toHaveLength(before);
+    expect(after.acquis).toHaveLength(knowledge.acquis.length);
+    expect(after.openPoints).toHaveLength(knowledge.openPoints.length);
+  });
+});
+```
+
 END OF REVIEW PACK
