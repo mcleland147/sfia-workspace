@@ -65,74 +65,67 @@ export function resolveCognitiveWorkTerminalStatus(input: {
   const { suspended, production, qualification } = input;
   const disposition = qualification?.workDisposition;
   const dispositionComplete = disposition === "COMPLETE";
-  // CONTINUE = Nora still expects further segments; if the conductor exits without
-  // suspension while disposition remains CONTINUE, keep the work OPEN (resumable).
-  const dispositionAwait =
-    disposition === "AWAIT_PILOT" ||
-    disposition === "SUSPEND" ||
-    disposition === "CONTINUE";
   const statusNeedsClarification = qualification?.status === "NEEDS_CLARIFICATION";
+  const investigation = input.investigation;
+  const sufficiencyInsufficient =
+    investigation?.sufficiency === "INSUFFICIENT" ||
+    qualification?.investigationSufficiency === "INSUFFICIENT";
 
-  const openDeterminantStructured =
-    !dispositionComplete &&
-    (qualification?.determiningQuestions ?? []).some(
+  const determinantStillOpen = (
+    questions: Array<{ id?: string; importance?: string; status?: string }> | undefined,
+  ) =>
+    (questions ?? []).some(
       (q) =>
         q.importance === "DETERMINANT" &&
-        q.status === "OPEN" &&
+        (q.status === "OPEN" || q.status === "BLOCKED") &&
         !isSyntheticTechnicalQuestion(q.id),
     );
-  const investigation = input.investigation;
-  const realOpenDeterminant = (investigation?.questions ?? []).some(
-    (q) =>
-      q.importance === "DETERMINANT" &&
-      (q.status === "OPEN" || q.status === "BLOCKED") &&
-      !isSyntheticTechnicalQuestion(q.id),
-  );
+  const realOpenDeterminant =
+    determinantStillOpen(investigation?.questions) ||
+    determinantStillOpen(qualification?.determiningQuestions);
+
   const exhaustiveUnresolved =
     investigation?.investigationMode === "EXHAUSTIVE" &&
-    investigation.sufficiency !== "SUFFICIENT" &&
     investigation.inventoryTotal != null &&
     (investigation.inventoryExamined ?? 0) + (investigation.inventoryDenied ?? 0) <
       investigation.inventoryTotal;
 
-  // clarifications[] are open questions only when Nora re-evaluated them; stale non-empty
-  // lists must not block COMPLETE when workDisposition already says the objective is done.
-  const openClarifications =
-    !dispositionComplete &&
-    (qualification?.clarifications?.length ?? 0) > 0 &&
-    (statusNeedsClarification || dispositionAwait);
+  // A COMPLETE disposition does not finish an unestablished objective,
+  // a still-open determinant, or an exhaustive perimeter that is not covered.
+  const contradictoryComplete =
+    dispositionComplete &&
+    (sufficiencyInsufficient || realOpenDeterminant || exhaustiveUnresolved);
 
   // IN_PROGRESS = production réellement engagée — ne pas clôturer.
-  // IDLE (défaut emptyProduction kind NONE/REPLY) n'est pas une production applicable
-  // en attente : un segment reply-only sans continuation doit pouvoir COMPLETE.
+  // IDLE n'est pas une production applicable en attente.
   const productionIncomplete = production.status === "IN_PROGRESS";
-
-  const awaitPilot =
-    dispositionAwait ||
-    statusNeedsClarification ||
-    openDeterminantStructured ||
-    realOpenDeterminant ||
-    exhaustiveUnresolved ||
-    openClarifications ||
+  const awaitPilot = disposition === "AWAIT_PILOT" || statusNeedsClarification;
+  const keepOpen =
+    awaitPilot ||
+    disposition === "CONTINUE" ||
+    contradictoryComplete ||
+    (!dispositionComplete && (realOpenDeterminant || exhaustiveUnresolved)) ||
     productionIncomplete;
 
   const status: CognitiveWorkTerminalStatus = suspended
     ? "SUSPENDED"
-    : production.status === "PARTIAL" || production.status === "FAILED"
+    : disposition === "SUSPEND"
       ? "SUSPENDED"
-      : awaitPilot
-        ? "OPEN"
-        : "COMPLETE";
+      : production.status === "PARTIAL" || production.status === "FAILED"
+        ? "SUSPENDED"
+        : keepOpen
+          ? "OPEN"
+          : "COMPLETE";
 
   const interruptCause = suspended
     ? null
-    : awaitPilot
-      ? disposition === "SUSPEND"
-        ? "AWAIT_OR_SUSPEND"
-        : disposition === "CONTINUE"
+    : disposition === "SUSPEND"
+      ? "SUSPEND"
+      : awaitPilot
+        ? "AWAIT_PILOT"
+        : status === "OPEN"
           ? "CONTINUE"
-          : "AWAIT_PILOT"
-      : null;
+          : null;
 
   return { status, awaitPilot, interruptCause };
 }

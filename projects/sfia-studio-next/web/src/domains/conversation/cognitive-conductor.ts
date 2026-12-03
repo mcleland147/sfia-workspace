@@ -22,6 +22,7 @@ import {
 } from "./cognitive-work";
 import {
   composeInvestigationPartialRestitution,
+  isTechnicalBoundaryNotice,
   restitutionAfterEmptyInterrupt,
 } from "./investigation-continuation";
 import {
@@ -43,41 +44,46 @@ import {
  * historical technical marker does not reset stagnation by itself.
  * Reading, verifying, or resolving a real question does.
  */
+function collapseNearDuplicateKeys(keys: string[]): string[] {
+  const kept: string[] = [];
+  for (const key of [...keys].filter(Boolean).sort((a, b) => b.length - a.length)) {
+    if (key.length >= 40 && kept.some((existing) => existing.includes(key) || key.includes(existing))) {
+      continue;
+    }
+    kept.push(key);
+  }
+  return kept.sort();
+}
+
 export function cognitiveProgressFingerprint(state: InvestigationState): string {
-  const usefulCoverage = new Set([
-    "CONSULTED",
-    "VERIFIED",
-    "PARTIAL",
-    "DENIED",
-    "CONTRADICTORY",
-    "STALE",
-  ]);
+  // DENIED and a rewritten remaining-work list are activity, not acquisition.
+  // A new OPEN question does not reset stagnation; resolving one does.
+  // PARTIAL stays: a partial reading can be a real acquisition. A stream of
+  // distinct partial URLs is a consultation-strategy limit owned by lot B.
+  const usefulCoverage = new Set(["CONSULTED", "VERIFIED", "PARTIAL", "CONTRADICTORY", "STALE"]);
   const sources = state.sources
     .filter((s) => usefulCoverage.has(s.coverage))
     .map((s) => `${s.ref}:${s.coverage}:${s.versionOrSha ?? ""}`)
     .sort()
     .join("|");
-  const conclusions = [...new Set((state.conclusions ?? []).map(normalizeConclusionKey))]
-    .filter(Boolean)
-    .sort()
-    .join("|");
-  const remaining = state.remainingWork
-    .map((w) => normalizeConclusionKey(w))
-    .filter(
-      (w) =>
-        Boolean(w) &&
-        !/seg-boundary-remaining|frontiere de segment technique|limite de segments de cette invocation/.test(
-          w,
-        ),
-    )
-    .sort()
-    .join("|");
+  const conclusions = collapseNearDuplicateKeys(
+    (state.conclusions ?? []).map(normalizeConclusionKey),
+  ).join("|");
   const questions = state.questions
-    .filter((q) => !isSyntheticTechnicalQuestion(q.id))
+    .filter(
+      (q) =>
+        !isSyntheticTechnicalQuestion(q.id) &&
+        (q.status === "ANSWERED" || q.status === "BLOCKED"),
+    )
     .map((q) => `${q.id}:${q.status}:${normalizeConclusionKey(q.answerSummary ?? "")}`)
     .sort()
     .join("|");
-  return `${sources}#${conclusions}#${remaining}#${questions}`;
+  const contradictions = (state.contradictions ?? [])
+    .map((c) => normalizeConclusionKey(`${c.a} ${c.b} ${c.detail}`))
+    .filter(Boolean)
+    .sort()
+    .join("|");
+  return `${sources}#${conclusions}#${questions}#${contradictions}`;
 }
 
 export type ConductorSegmentResult = {
@@ -88,6 +94,8 @@ export type ConductorSegmentResult = {
   resourcesDelta: Partial<CognitiveResources>;
   /** Semantic signal: more read-only work remains useful. */
   continueWork: boolean;
+  /** How a technical boundary should be treated. Absent on an ordinary segment. */
+  boundaryAction?: "continue" | "reevaluate" | "hold" | "stop" | null;
   /** Provider or schema failure. Not an independent objective and not a success. */
   technicalFailure?: boolean;
   /**
@@ -116,6 +124,8 @@ export type ConductorRunInput = {
     work: CognitiveWorkRow;
     segmentIndex: number;
     policy: CognitivePolicy;
+    priorQualification?: NoraTurnQualification | null;
+    segmentIntent?: "continue" | "reevaluate";
   }) => Promise<ConductorSegmentResult>;
   /** Optional semantic policy resolver — must not use message length. */
   resolvePolicy?: (work: CognitiveWorkRow, segmentIndex: number) => CognitivePolicy;
@@ -181,6 +191,8 @@ export async function runCognitiveConductor(
   let replyText = "";
   let qualification: NoraTurnQualification | null = null;
   let suspended = false;
+  let reevaluationUsed = false;
+  let segmentIntent: "continue" | "reevaluate" = "continue";
   let technicalFailure = false;
   let failedGenerationId: string | null = null;
   let suspendReason: string | null = null;
@@ -364,7 +376,15 @@ export async function runCognitiveConductor(
     await heartbeatCognitiveWork({ workId: work.id, ownerToken });
 
     const started = Date.now();
-    const segment = await input.runSegment({ work, segmentIndex: i, policy });
+    const intentForThis = segmentIntent;
+    segmentIntent = "continue";
+    const segment = await input.runSegment({
+      work,
+      segmentIndex: i,
+      policy,
+      priorQualification: qualification,
+      segmentIntent: intentForThis,
+    });
     segmentsRun += 1;
 
     resources = accumulateResources(resources, {
@@ -385,8 +405,21 @@ export async function runCognitiveConductor(
       break;
     }
     investigation = evaluateContractReadiness(segment.investigation);
-    replyText = segment.replyText || replyText;
+    const boundaryNotice =
+      segment.technicalBoundary === true && isTechnicalBoundaryNotice(segment.replyText);
+    if (!(boundaryNotice && replyText.trim() && !isTechnicalBoundaryNotice(replyText))) {
+      replyText = segment.replyText || replyText;
+    }
     qualification = segment.qualification ?? qualification;
+    let continueThis = segment.continueWork;
+    if (segment.technicalBoundary && segment.boundaryAction === "reevaluate") {
+      if (reevaluationUsed) continueThis = false;
+      else segmentIntent = "reevaluate";
+      reevaluationUsed = true;
+    }
+    if (segment.technicalBoundary && segment.boundaryAction === "hold") {
+      continueThis = false;
+    }
     if (segment.production) {
       production = {
         ...production,
@@ -405,7 +438,7 @@ export async function runCognitiveConductor(
     }
 
     const nextProgressKey = cognitiveProgressFingerprint(investigation);
-    if (nextProgressKey === lastProgressKey && segment.continueWork) {
+    if (nextProgressKey === lastProgressKey && continueThis) {
       stagnantSegments += 1;
     } else {
       stagnantSegments = 0;
@@ -487,7 +520,11 @@ export async function runCognitiveConductor(
       }
     }
 
-    if (segment.technicalBoundary && !segment.continueWork) {
+    if (
+      segment.technicalBoundary &&
+      !continueThis &&
+      segment.boundaryAction !== "hold"
+    ) {
       const sufficient =
         investigation.sufficiency === "SUFFICIENT" ||
         qualification?.investigationSufficiency === "SUFFICIENT";
@@ -497,7 +534,7 @@ export async function runCognitiveConductor(
       }
     }
 
-    if (!segment.continueWork || resourceSuspend) {
+    if (!continueThis || resourceSuspend) {
       break;
     }
 
@@ -650,6 +687,21 @@ export async function runCognitiveConductor(
       ...investigation,
       sufficiency: "UNKNOWN",
       contractReadyBlockedReason: null,
+    });
+  }
+
+  if (
+    isTechnicalBoundaryNotice(replyText) &&
+    (investigation.sufficiency === "SUFFICIENT" ||
+      (investigation.conclusions ?? []).some((item) => item.trim().length > 0) ||
+      investigation.sources.some(
+        (source) => source.coverage === "CONSULTED" || source.coverage === "VERIFIED",
+      ))
+  ) {
+    replyText = composeInvestigationPartialRestitution({
+      state: investigation,
+      production,
+      suspendReason: suspendReason ?? "TECHNICAL_SEGMENT_BOUNDARY",
     });
   }
 

@@ -284,9 +284,8 @@ export function createEmptyInvestigation(intent: string): InvestigationState {
  * must NEVER imply SUFFICIENT / contractReady.
  */
 export function evaluateContractReadiness(state: InvestigationState): InvestigationState {
-  // C17: BUDGET_EXHAUSTED is not a sticky poison across re-evaluation.
-  // Only an explicit global envelope decision (conductor) may re-assert it after
-  // checking resources; a technical SEGMENT_INVOCATION_LIMIT must not block READY forever.
+  // BUDGET_EXHAUSTED stays on the state. The conductor clears a false segment-cap
+  // poison before re-evaluation. Admission and the resource envelope are separate.
   if (state.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION") {
     return {
       ...state,
@@ -329,9 +328,10 @@ export function evaluateContractReadiness(state: InvestigationState): Investigat
   const hasContradiction = state.contradictions.length > 0;
 
   // Cognitive sufficiency belongs to Nora. Readiness only records whether an
-  // effect contract may proceed. BUDGET_EXHAUSTED is not a sticky cognitive judgment.
-  const cognitiveSufficiency: InvestigationState["sufficiency"] =
-    state.sufficiency === "BUDGET_EXHAUSTED" ? "UNKNOWN" : state.sufficiency;
+  // effect contract may proceed. A real BUDGET_EXHAUSTED flag stays visible so
+  // an admission gate cannot lose it. The conductor clears a false segment-cap
+  // poison before calling this function; the resource envelope is checked apart.
+  const cognitiveSufficiency: InvestigationState["sufficiency"] = state.sufficiency;
   const fail = (reason: string) => ({
     ...state,
     contractReady: false as const,
@@ -378,6 +378,62 @@ export function evaluateContractReadiness(state: InvestigationState): Investigat
     contractReadyBlockedReason: null,
     sufficiency: cognitiveSufficiency,
   };
+}
+
+/**
+ * Investigation gate shared by the two effect consumers.
+ * UNKNOWN is not sufficiency and not an authorization: admission here only
+ * means the contract checklist passed. Envelope, filiation, fingerprint and
+ * human authority stay with the caller.
+ */
+export function investigationAdmitsContractPreparation(
+  inv: Pick<InvestigationState, "sufficiency" | "contractReady" | "contractReadyBlockedReason">,
+): { ok: true } | { ok: false; reason: string } {
+  if (inv.sufficiency === "INSUFFICIENT") {
+    return { ok: false, reason: "Investigation insuffisante — effet refusé" };
+  }
+  if (inv.sufficiency === "BUDGET_EXHAUSTED") {
+    return { ok: false, reason: "Budget cognitif épuisé — effet refusé" };
+  }
+  if (inv.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION") {
+    return { ok: false, reason: "Restriction déterminante non résolue — effet refusé" };
+  }
+  if (!inv.contractReady) {
+    return {
+      ok: false,
+      reason: inv.contractReadyBlockedReason ?? "Contrat non prêt — effet refusé",
+    };
+  }
+  return { ok: true };
+}
+
+const AUTONOMOUS_OPEN_CAUSES = new Set([
+  "CONTINUE",
+  "TECHNICAL_SEGMENT_BOUNDARY",
+  "SEGMENT_INVOCATION_LIMIT",
+  "NO_PROGRESS_DETECTED",
+  "SUSPEND",
+]);
+
+/**
+ * OPEN is admissible only when the work is waiting for a human act.
+ * A generic OPEN still in continuation, interrupted, or suspended is not an admission.
+ */
+export function openCognitiveWorkAdmitsPreparation(
+  status: string,
+  interruptCause: string | null | undefined,
+): { ok: true } | { ok: false; reason: string } {
+  if (status === "COMPLETE") return { ok: true };
+  if (status !== "OPEN") {
+    return { ok: false, reason: `Travail cognitif ${status} — préparation refusée` };
+  }
+  if (AUTONOMOUS_OPEN_CAUSES.has(interruptCause ?? "")) {
+    return {
+      ok: false,
+      reason: `Travail non en attente du Pilote (${interruptCause}) — préparation refusée`,
+    };
+  }
+  return { ok: true };
 }
 
 /** Lexical miss ≠ demonstrated absence. */

@@ -2,17 +2,29 @@
  * Lot A — cognitive conduct: technical boundaries, sufficiency, remaining work,
  * progress, and termination. Scenario ids A01–A33 are comments, not files.
  */
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cognitiveProgressFingerprint } from "@/domains/conversation/cognitive-conductor";
-import { resolveCognitiveWorkTerminalStatus } from "@/domains/conversation/cognitive-conductor-terminal";
+import {
+  resolveCognitiveWorkTerminalStatus,
+  restoreWorkAfterTechnicalFailure,
+} from "@/domains/conversation/cognitive-conductor-terminal";
+import { composeInvestigationPartialRestitution } from "@/domains/conversation/investigation-continuation";
 import {
   createEmptyInvestigation,
   evaluateContractReadiness,
+  investigationAdmitsContractPreparation,
+  openCognitiveWorkAdmitsPreparation,
   resumeInvestigation,
   SYNTHETIC_TECHNICAL_QUESTION_ID,
   type InvestigationState,
 } from "@/domains/conversation/investigation-state";
-import type { NoraGenerateResult } from "@/domains/conversation/nora-adapter";
+import {
+  categorizeProviderError,
+  composeTechnicalBoundaryReply,
+  isTechnicalSegmentBoundaryCategory,
+  type NoraGenerateResult,
+} from "@/domains/conversation/nora-adapter";
 import {
   continueAfterTechnicalBoundary,
   mergeInvestigationFromReply,
@@ -103,7 +115,7 @@ describe("technical boundary does not manufacture cognitive work", () => {
     expect(merged.questions[0]?.status).toBe("OPEN");
     expect(merged.sources[0]?.coverage).toBe("CONSULTED");
     expect(merged.sufficiency).toBe("INSUFFICIENT");
-    expect(continueAfterTechnicalBoundary(merged)).toBe(true);
+    expect(continueAfterTechnicalBoundary(merged)).toBe("reevaluate");
   });
 
   it("A05 suspends continuation when no valid qualification and no real work remain", () => {
@@ -119,7 +131,7 @@ describe("technical boundary does not manufacture cognitive work", () => {
     expect(merged.questions).toEqual([]);
     expect(merged.remainingWork).toEqual([]);
     expect(merged.sufficiency).toBe("UNKNOWN");
-    expect(continueAfterTechnicalBoundary(merged)).toBe(false);
+    expect(continueAfterTechnicalBoundary(merged)).toBe("stop");
   });
 
   it("A07 does not continue a sufficient objective across a technical boundary", () => {
@@ -127,7 +139,7 @@ describe("technical boundary does not manufacture cognitive work", () => {
       sufficiency: "SUFFICIENT",
       remainingWork: ["précision secondaire"],
     });
-    expect(continueAfterTechnicalBoundary(state)).toBe(false);
+    expect(continueAfterTechnicalBoundary(state)).toBe("stop");
   });
 
   it("A08 keeps a human wait instead of continuing", () => {
@@ -335,7 +347,7 @@ describe("remaining work fusion", () => {
     const marker = resumed.questions.find((q) => q.id === SYNTHETIC_TECHNICAL_QUESTION_ID);
     expect(marker?.importance).toBe("OPTIONAL");
     expect(marker?.status).toBe("DEFERRED");
-    expect(continueAfterTechnicalBoundary(resumed)).toBe(true);
+    expect(continueAfterTechnicalBoundary(resumed)).toBe("reevaluate");
   });
 });
 
@@ -410,7 +422,7 @@ describe("progress is not mere activity", () => {
       remainingWork: ["Travail restant après frontière de segment technique"],
     });
     expect(cognitiveProgressFingerprint(marked)).toBe(cognitiveProgressFingerprint(clean));
-    expect(continueAfterTechnicalBoundary(marked)).toBe(false);
+    expect(continueAfterTechnicalBoundary(marked)).toBe("stop");
     expect(
       mergeQuestions(marked.questions, reply({}).qualification).find(
         (q) => q.id === SYNTHETIC_TECHNICAL_QUESTION_ID,
@@ -512,7 +524,7 @@ describe("termination stays coherent", () => {
       sufficiency: "INSUFFICIENT",
       remainingWork: ["lire la seconde référence"],
     });
-    expect(continueAfterTechnicalBoundary(state)).toBe(true);
+    expect(continueAfterTechnicalBoundary(state)).toBe("continue");
     expect(
       semanticContinueWork(
         reply({ workDisposition: "CONTINUE", remainingWorkItems: [
@@ -522,5 +534,381 @@ describe("termination stays coherent", () => {
         reply({ workDisposition: "CONTINUE" }),
       ),
     ).toBe(true);
+  });
+});
+
+const priorQualified = (
+  partial: Partial<NoraTurnQualification>,
+): NoraTurnQualification =>
+  ({
+    schemaVersion: "ml4c-sem-qual-v1",
+    status: "QUALIFIED",
+    goal: "dossier",
+    desiredOutcome: "réponse",
+    intents: [],
+    ...partial,
+  }) as NoraTurnQualification;
+
+describe("finalization of continuation, termination and admission", () => {
+  it("F01 classifies a real max-turns error and checkpoints acquis without a synthetic qualification", () => {
+    const err = new Error("Agent stopped: maximum turns exceeded");
+    err.name = "MaxTurnsExceededError";
+    const cat = categorizeProviderError(err);
+    expect(cat.category).toBe("max_turns");
+    expect(isTechnicalSegmentBoundaryCategory(cat.category, "")).toBe(true);
+    const built = composeTechnicalBoundaryReply([
+      "Lectures effectuées :",
+      "• Web · CONSULTED — article 278-0 bis",
+    ]);
+    expect(built.qualification.status).toBe("UNAVAILABLE");
+    expect(built.qualification.workDisposition).toBeUndefined();
+    expect(built.qualification.determiningQuestions ?? []).toEqual([]);
+    expect(built.content).toContain("article 278-0 bis");
+    expect(built.content).not.toMatch(/seg-boundary-remaining/);
+  });
+
+  it("F02 classifies invalid structured output as a boundary, not a business qualification", () => {
+    const cat = categorizeProviderError(new Error("Invalid output type: schema validation failed"));
+    expect(cat.category).toBe("PROVIDER_SCHEMA_OR_OUTPUT");
+    expect(isTechnicalSegmentBoundaryCategory(cat.category, "")).toBe(true);
+    const built = composeTechnicalBoundaryReply([]);
+    expect(built.qualification.status).toBe("UNAVAILABLE");
+    expect(built.qualification.goal ?? "").toBe("");
+  });
+
+  it("F03 an abort is not a boundary qualification and does not replay a completed effect", () => {
+    const cat = categorizeProviderError(new Error("The operation was aborted"));
+    expect(cat.category).toBe("PROVIDER_INTERRUPTED");
+    expect(isTechnicalSegmentBoundaryCategory(cat.category, "")).toBe(false);
+    expect(
+      restoreWorkAfterTechnicalFailure({
+        status: "OPEN",
+        interruptCause: "CONTINUE",
+        createdThisTurn: false,
+      }).status,
+    ).toBe("OPEN");
+    expect(
+      restoreWorkAfterTechnicalFailure({
+        status: null,
+        interruptCause: null,
+        createdThisTurn: true,
+      }).status,
+    ).toBe("SUSPENDED");
+  });
+
+  it("F04 a first boundary with acquis and no qualification asks for one reevaluation", () => {
+    const state = withWork(createEmptyInvestigation("régime applicable"), {
+      sufficiency: "UNKNOWN",
+      sources: [{ kind: "WEB", ref: "https://example.test/loi", coverage: "CONSULTED" }],
+    });
+    expect(continueAfterTechnicalBoundary(state, null)).toBe("reevaluate");
+    expect(continueAfterTechnicalBoundary(state, unavailableQualification("TECHNICAL_SEGMENT_BOUNDARY"))).toBe(
+      "reevaluate",
+    );
+  });
+
+  it("F05 a still applicable CONTINUE qualification keeps autonomous work", () => {
+    const state = withWork(createEmptyInvestigation("dossier"), {
+      sufficiency: "INSUFFICIENT",
+      remainingWork: ["ouvrir la seconde source"],
+    });
+    expect(
+      continueAfterTechnicalBoundary(state, priorQualified({
+        goal: "dossier",
+        workDisposition: "CONTINUE",
+        investigationSufficiency: "INSUFFICIENT",
+      })),
+    ).toBe("continue");
+  });
+
+  it("F06 an applicable AWAIT_PILOT qualification does not continue", () => {
+    const state = withWork(createEmptyInvestigation("arbitrage"), {
+      sufficiency: "INSUFFICIENT",
+      remainingWork: ["attendre le choix"],
+      questions: [
+        { id: "q1", text: "Quelle option ?", status: "OPEN", importance: "DETERMINANT" },
+      ],
+    });
+    expect(
+      continueAfterTechnicalBoundary(state, priorQualified({
+        goal: "arbitrage",
+        status: "NEEDS_CLARIFICATION",
+        workDisposition: "AWAIT_PILOT",
+      })),
+    ).toBe("hold");
+  });
+
+  it("F07 an applicable SUSPEND qualification stays a suspension", () => {
+    const state = withWork(createEmptyInvestigation("dossier"), {
+      sufficiency: "UNKNOWN",
+      sources: [{ kind: "D4", ref: "note", coverage: "CONSULTED" }],
+    });
+    expect(
+      continueAfterTechnicalBoundary(state, priorQualified({
+        goal: "dossier",
+        workDisposition: "SUSPEND",
+      })),
+    ).toBe("hold");
+    const terminal = resolveCognitiveWorkTerminalStatus({
+      suspended: false,
+      production: { status: "IDLE" },
+      qualification: priorQualified({ workDisposition: "SUSPEND" }),
+    });
+    expect(terminal.status).toBe("SUSPENDED");
+    expect(terminal.awaitPilot).toBe(false);
+    expect(terminal.interruptCause).toBe("SUSPEND");
+  });
+
+  it("F08 a qualification from another objective is not reused", () => {
+    const state = withWork(createEmptyInvestigation("régime TVA"), {
+      sufficiency: "INSUFFICIENT",
+      remainingWork: ["poursuivre"],
+      sources: [{ kind: "D4", ref: "note", coverage: "CONSULTED" }],
+    });
+    expect(
+      continueAfterTechnicalBoundary(state, priorQualified({
+        goal: "autre chantier complètement différent",
+        workDisposition: "CONTINUE",
+        investigationSufficiency: "INSUFFICIENT",
+      })),
+    ).toBe("reevaluate");
+  });
+
+  it("F09 a sufficient result is restituted instead of a bare technical notice", () => {
+    const text = composeInvestigationPartialRestitution({
+      state: withWork(createEmptyInvestigation("régime"), {
+        sufficiency: "SUFFICIENT",
+        desiredOutcome: "réponse",
+        conclusions: ["Le taux réduit s'applique aux travaux de rénovation énergétique."],
+        sources: [{ kind: "WEB", ref: "https://example.test/loi", coverage: "CONSULTED" }],
+      }),
+      suspendReason: "TECHNICAL_SEGMENT_BOUNDARY",
+    });
+    expect(text).toContain("Résultat établi");
+    expect(text).toContain("taux réduit");
+    expect(text.startsWith("Limite technique de génération atteinte")).toBe(false);
+  });
+
+  it("F10 COMPLETE plus INSUFFICIENT does not finish the work", () => {
+    for (const mode of ["TARGETED", "OPEN"] as const) {
+      const terminal = resolveCognitiveWorkTerminalStatus({
+        suspended: false,
+        production: { status: "IDLE" },
+        qualification: priorQualified({
+          workDisposition: "COMPLETE",
+          investigationSufficiency: "INSUFFICIENT",
+        }),
+        investigation: {
+          sufficiency: "INSUFFICIENT",
+          questions: [],
+          remainingWork: [],
+          investigationMode: mode,
+          inventoryTotal: null,
+          inventoryExamined: 0,
+          inventoryDenied: 0,
+        },
+      });
+      expect(terminal.status).toBe("OPEN");
+      expect(terminal.awaitPilot).toBe(false);
+    }
+  });
+
+  it("F11 COMPLETE plus a determinant still open is not finished", () => {
+    const terminal = resolveCognitiveWorkTerminalStatus({
+      suspended: false,
+      production: { status: "IDLE" },
+      qualification: priorQualified({ workDisposition: "COMPLETE", investigationSufficiency: "SUFFICIENT" }),
+      investigation: {
+        sufficiency: "SUFFICIENT",
+        remainingWork: ["vérifier le taux"],
+        questions: [
+          { id: "q1", text: "Quel taux ?", status: "OPEN", importance: "DETERMINANT" },
+        ],
+        investigationMode: "TARGETED",
+        inventoryTotal: null,
+        inventoryExamined: 0,
+        inventoryDenied: 0,
+      },
+    });
+    expect(terminal.status).toBe("OPEN");
+  });
+
+  it("F12 a secondary open question does not block a sufficient targeted result", () => {
+    const terminal = resolveCognitiveWorkTerminalStatus({
+      suspended: false,
+      production: { status: "IDLE" },
+      qualification: priorQualified({
+        workDisposition: "COMPLETE",
+        investigationSufficiency: "SUFFICIENT",
+      }),
+      investigation: {
+        sufficiency: "SUFFICIENT",
+        remainingWork: [],
+        questions: [
+          { id: "q2", text: "Point voisin", status: "OPEN", importance: "USEFUL" },
+        ],
+        investigationMode: "TARGETED",
+        inventoryTotal: null,
+        inventoryExamined: 0,
+        inventoryDenied: 0,
+      },
+    });
+    expect(terminal.status).toBe("COMPLETE");
+  });
+
+  it("F13 an incomplete exhaustive perimeter is not presented as exhaustive", () => {
+    const base = {
+      questions: [],
+      remainingWork: [],
+      investigationMode: "EXHAUSTIVE" as const,
+      inventoryTotal: 4,
+      inventoryExamined: 1,
+      inventoryDenied: 0,
+    };
+    expect(
+      resolveCognitiveWorkTerminalStatus({
+        suspended: false,
+        production: { status: "IDLE" },
+        qualification: priorQualified({ workDisposition: "COMPLETE", investigationSufficiency: "INSUFFICIENT" }),
+        investigation: { ...base, sufficiency: "INSUFFICIENT" },
+      }).status,
+    ).toBe("OPEN");
+    expect(
+      resolveCognitiveWorkTerminalStatus({
+        suspended: false,
+        production: { status: "IDLE" },
+        qualification: priorQualified({ workDisposition: "COMPLETE", investigationSufficiency: "SUFFICIENT" }),
+        investigation: { ...base, sufficiency: "SUFFICIENT" },
+      }).status,
+    ).toBe("OPEN");
+  });
+
+  it("F14 delivering text does not finish an incomplete production", () => {
+    for (const status of ["IN_PROGRESS", "PARTIAL", "FAILED"] as const) {
+      const terminal = resolveCognitiveWorkTerminalStatus({
+        suspended: false,
+        production: { status },
+        qualification: priorQualified({
+          workDisposition: "COMPLETE",
+          investigationSufficiency: "SUFFICIENT",
+        }),
+      });
+      expect(terminal.status).not.toBe("COMPLETE");
+    }
+  });
+
+  it("F16 repeated denials and a rewritten todo do not reset the progress fingerprint", () => {
+    const base = withWork(createEmptyInvestigation("veille"), {
+      sources: [{ kind: "WEB", ref: "https://example.test/a", coverage: "DENIED" }],
+      remainingWork: ["ouvrir une source"],
+    });
+    const again = withWork(base, {
+      sources: [
+        ...base.sources,
+        { kind: "WEB", ref: "https://example.test/b", coverage: "DENIED" },
+      ],
+      remainingWork: ["ouvrir une autre source, formulation différente"],
+    });
+    expect(cognitiveProgressFingerprint(again)).toBe(cognitiveProgressFingerprint(base));
+  });
+
+  it("F17 a contained restatement collapses inside one state; a different sentence does not", () => {
+    const base = "Le taux réduit s'applique aux travaux de rénovation énergétique des logements.";
+    const longer = `${base} Cette précision reprend la même conclusion.`;
+    const pair = withWork(createEmptyInvestigation("lecture"), {
+      conclusions: [base, longer],
+    });
+    const only = withWork(createEmptyInvestigation("lecture"), { conclusions: [longer] });
+    const other = withWork(createEmptyInvestigation("lecture"), {
+      conclusions: ["Le taux normal demeure applicable aux travaux de construction neuve des logements."],
+    });
+    expect(cognitiveProgressFingerprint(pair)).toBe(cognitiveProgressFingerprint(only));
+    expect(cognitiveProgressFingerprint(other)).not.toBe(cognitiveProgressFingerprint(only));
+  });
+
+  it("F18 a resolved question and a new contradiction are useful progress", () => {
+    const open = withWork(createEmptyInvestigation("lecture"), {
+      questions: [
+        { id: "q1", text: "Quel taux ?", status: "OPEN", importance: "DETERMINANT" },
+      ],
+    });
+    const resolved = withWork(open, {
+      questions: [
+        {
+          id: "q1",
+          text: "Quel taux ?",
+          status: "ANSWERED",
+          importance: "DETERMINANT",
+          answerSummary: "taux réduit",
+        },
+      ],
+    });
+    const contradicted = withWork(resolved, {
+      contradictions: [{ a: "notice", b: "article", detail: "dates différentes" }],
+    });
+    expect(cognitiveProgressFingerprint(resolved)).not.toBe(cognitiveProgressFingerprint(open));
+    expect(cognitiveProgressFingerprint(contradicted)).not.toBe(
+      cognitiveProgressFingerprint(resolved),
+    );
+  });
+
+  it("F19 readiness and sufficiency stay separate at the shared admission gate", () => {
+    const ready = {
+      contractReady: true,
+      contractReadyBlockedReason: null,
+    };
+    expect(investigationAdmitsContractPreparation({ ...ready, sufficiency: "SUFFICIENT" }).ok).toBe(true);
+    expect(investigationAdmitsContractPreparation({ ...ready, sufficiency: "UNKNOWN" }).ok).toBe(true);
+    expect(investigationAdmitsContractPreparation({ ...ready, sufficiency: "INSUFFICIENT" }).ok).toBe(false);
+    expect(investigationAdmitsContractPreparation({ ...ready, sufficiency: "BUDGET_EXHAUSTED" }).ok).toBe(false);
+    expect(
+      investigationAdmitsContractPreparation({ ...ready, sufficiency: "BLOCKED_BY_UNKNOWN_RESTRICTION" }).ok,
+    ).toBe(false);
+    expect(
+      investigationAdmitsContractPreparation({
+        sufficiency: "SUFFICIENT",
+        contractReady: false,
+        contractReadyBlockedReason: "question ouverte",
+      }).ok,
+    ).toBe(false);
+    expect(
+      investigationAdmitsContractPreparation({
+        sufficiency: "UNKNOWN",
+        contractReady: false,
+        contractReadyBlockedReason: null,
+      }).ok,
+    ).toBe(false);
+  });
+
+  it("F20 a normalized sufficiency cannot hide an exhausted budget flag", () => {
+    const evaluated = evaluateContractReadiness(
+      withWork(createEmptyInvestigation("mission"), {
+        desiredOutcome: "draft",
+        sufficiency: "BUDGET_EXHAUSTED",
+        sources: [{ kind: "D4", ref: "brief", coverage: "CONSULTED" }],
+      }),
+    );
+    expect(evaluated.sufficiency).toBe("BUDGET_EXHAUSTED");
+    expect(investigationAdmitsContractPreparation(evaluated).ok).toBe(false);
+  });
+
+  it("F21 an OPEN work still running is not an admission", () => {
+    expect(openCognitiveWorkAdmitsPreparation("COMPLETE", null).ok).toBe(true);
+    expect(openCognitiveWorkAdmitsPreparation("OPEN", "AWAIT_PILOT").ok).toBe(true);
+    expect(openCognitiveWorkAdmitsPreparation("OPEN", null).ok).toBe(true);
+    expect(openCognitiveWorkAdmitsPreparation("OPEN", "CONTINUE").ok).toBe(false);
+    expect(openCognitiveWorkAdmitsPreparation("OPEN", "TECHNICAL_SEGMENT_BOUNDARY").ok).toBe(false);
+    expect(openCognitiveWorkAdmitsPreparation("SUSPENDED", "SUSPEND").ok).toBe(false);
+    expect(openCognitiveWorkAdmitsPreparation("RUNNING", null).ok).toBe(false);
+  });
+
+  it("F19 both effect consumers use the admission gate and the resource envelope", () => {
+    const root = new URL("../../src/domains/execution/", import.meta.url);
+    for (const file of ["mandate-applicability.ts", "technical-contract-server-ready.ts"]) {
+      const source = readFileSync(new URL(file, root), "utf8");
+      expect(source).toContain("investigationAdmitsContractPreparation");
+      expect(source).toContain("openCognitiveWorkAdmitsPreparation");
+      expect(source).toContain("evaluateGlobalResourceEnvelope");
+    }
   });
 });

@@ -12,6 +12,8 @@ import { loadInvestigationSnapshot } from "@/domains/conversation/investigation-
 import {
   contractConfirmationApplies,
   evaluateContractReadiness as evaluateInvestigation,
+  investigationAdmitsContractPreparation,
+  openCognitiveWorkAdmitsPreparation,
 } from "@/domains/conversation/investigation-state";
 import {
   evaluateContractReadiness,
@@ -61,19 +63,14 @@ export async function qualifyTechnicalContractReadyServerSide(input: {
       pilotId: input.pilotId,
       workId: effectiveWorkId,
     });
-    if (boundWork.status === "SUSPENDED" || boundWork.status === "RUNNING") {
-      throw new StudioError(
-        "REQUIRES_REQUALIFICATION",
-        `Travail cognitif ${boundWork.status}${boundWork.interruptCause ? ` (${boundWork.interruptCause})` : ""} — READY refusé`,
-        { exposeMessage: true },
-      );
-    }
-    if (boundWork.status !== "COMPLETE" && boundWork.status !== "OPEN") {
-      throw new StudioError(
-        "REQUIRES_REQUALIFICATION",
-        `Travail cognitif non COMPLETE (${boundWork.status}) — READY refusé`,
-        { exposeMessage: true },
-      );
+    const workAdmission = openCognitiveWorkAdmitsPreparation(
+      boundWork.status,
+      boundWork.interruptCause,
+    );
+    if (!workAdmission.ok) {
+      throw new StudioError("REQUIRES_REQUALIFICATION", workAdmission.reason, {
+        exposeMessage: true,
+      });
     }
     // Origin revision stays on the contract. A later revision of the same work
     // may requalify the same canonical content; it does not rewrite provenance.
@@ -133,26 +130,13 @@ export async function qualifyTechnicalContractReadyServerSide(input: {
       );
     }
     // Cognitive sufficiency and contract readiness are distinct.
-    // Nora's explicit insufficiency, a blocked restriction, or an exhausted
-    // budget still refuse the effect. A missing Nora judgment does not.
-    // The contract itself must be ready: sources, outcome, determinants.
-    if (
-      inv.sufficiency === "INSUFFICIENT" ||
-      inv.sufficiency === "BUDGET_EXHAUSTED" ||
-      inv.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION"
-    ) {
-      throw new StudioError(
-        "REQUIRES_REQUALIFICATION",
-        inv.contractReadyBlockedReason ?? `Suffisance ${inv.sufficiency} — effet refusé`,
-        { exposeMessage: true },
-      );
-    }
-    if (!inv.contractReady) {
-      throw new StudioError(
-        "REQUIRES_REQUALIFICATION",
-        inv.contractReadyBlockedReason ?? `Suffisance ${inv.sufficiency} — READY refusé`,
-        { exposeMessage: true },
-      );
+    // UNKNOWN is not an authorization. The checklist, the envelope above,
+    // filiation, fingerprint and human authority remain mandatory.
+    const admission = investigationAdmitsContractPreparation(inv);
+    if (!admission.ok) {
+      throw new StudioError("REQUIRES_REQUALIFICATION", admission.reason, {
+        exposeMessage: true,
+      });
     }
     sourcesSufficient = true;
     unknownRestrictions = inv.questions

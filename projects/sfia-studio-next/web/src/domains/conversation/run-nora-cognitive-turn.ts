@@ -647,6 +647,13 @@ export function semanticContinueWork(
     );
 
   if (reply.status !== "COMPLETE") return false;
+  if (
+    disposition === "AWAIT_PILOT" ||
+    disposition === "SUSPEND" ||
+    disposition === "COMPLETE"
+  ) {
+    return false;
+  }
 
   if (disposition === "CONTINUE") return true;
 
@@ -662,7 +669,7 @@ export function semanticContinueWork(
   const openDeterminant = investigation.questions.some(
     (q) =>
       q.importance === "DETERMINANT" &&
-      (q.status === "OPEN" || q.status === "BLOCKED") &&
+      q.status === "OPEN" &&
       !isSyntheticTechnicalQuestion(q.id),
   );
   if (openDeterminant) {
@@ -680,26 +687,9 @@ export function semanticContinueWork(
   return false;
 }
 
-/**
- * After a technical boundary, continue only when the real work already
- * established by Nora is still unfinished. A new URL is not a reason.
- * Sufficiency or an explicit terminal disposition ends the loop.
- */
-export function continueAfterTechnicalBoundary(state: InvestigationState): boolean {
-  if (
-    state.sufficiency === "SUFFICIENT" ||
-    state.sufficiency === "BUDGET_EXHAUSTED" ||
-    state.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION"
-  ) {
-    return false;
-  }
-  const openReal = state.questions.some(
-    (q) =>
-      q.importance === "DETERMINANT" &&
-      (q.status === "OPEN" || q.status === "BLOCKED") &&
-      !isSyntheticTechnicalQuestion(q.id),
-  );
-  if (openReal) return true;
+export type BoundaryContinuation = "continue" | "reevaluate" | "hold" | "stop";
+
+function realRemainingWork(state: InvestigationState): boolean {
   return state.remainingWork.some(
     (item) =>
       item.trim().length > 0 &&
@@ -707,6 +697,79 @@ export function continueAfterTechnicalBoundary(state: InvestigationState): boole
         item,
       ),
   );
+}
+
+function hasConsultedAcquis(state: InvestigationState): boolean {
+  return state.sources.some(
+    (source) =>
+      source.coverage === "CONSULTED" ||
+      source.coverage === "VERIFIED" ||
+      source.coverage === "PARTIAL",
+  );
+}
+
+function priorQualificationApplies(
+  prior: { goal?: string | null } | null | undefined,
+  state: InvestigationState,
+): boolean {
+  const goal = (prior?.goal ?? "").trim();
+  const intent = state.intentSummary.trim();
+  if (!goal || !intent) return true;
+  return goal === intent || intent.includes(goal) || goal.includes(intent);
+}
+
+/**
+ * After a technical boundary, reuse the last real qualification when it still
+ * applies. An open or blocked question alone is not autonomous work.
+ * Without a usable qualification, one proportional reevaluation is allowed
+ * when the objective and real acquis justify it.
+ */
+export function continueAfterTechnicalBoundary(
+  state: InvestigationState,
+  prior?: {
+    status?: string | null;
+    workDisposition?: "COMPLETE" | "CONTINUE" | "AWAIT_PILOT" | "SUSPEND" | null;
+    investigationSufficiency?: string | null;
+    goal?: string | null;
+  } | null,
+): BoundaryContinuation {
+  if (
+    state.sufficiency === "SUFFICIENT" ||
+    state.sufficiency === "BUDGET_EXHAUSTED" ||
+    state.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION"
+  ) {
+    return "stop";
+  }
+  const usable =
+    Boolean(prior) &&
+    (prior?.status === "QUALIFIED" || prior?.status === "NEEDS_CLARIFICATION") &&
+    priorQualificationApplies(prior, state);
+  if (prior && !priorQualificationApplies(prior, state)) {
+    return hasConsultedAcquis(state) && state.intentSummary.trim() ? "reevaluate" : "stop";
+  }
+  if (usable) {
+    if (prior?.investigationSufficiency === "SUFFICIENT") return "stop";
+    if (prior?.workDisposition === "COMPLETE") return "stop";
+    if (
+      prior?.workDisposition === "AWAIT_PILOT" ||
+      prior?.workDisposition === "SUSPEND" ||
+      prior?.status === "NEEDS_CLARIFICATION"
+    ) {
+      return "hold";
+    }
+    if (prior?.workDisposition === "CONTINUE") {
+      const openAccessible = state.questions.some(
+        (q) =>
+          q.importance === "DETERMINANT" &&
+          q.status === "OPEN" &&
+          !isSyntheticTechnicalQuestion(q.id),
+      );
+      return realRemainingWork(state) || openAccessible ? "continue" : "stop";
+    }
+  }
+  if (realRemainingWork(state)) return "continue";
+  if (hasConsultedAcquis(state) && state.intentSummary.trim()) return "reevaluate";
+  return "stop";
 }
 
 /**
@@ -1496,7 +1559,7 @@ export async function runNoraCognitiveTurn(
       }
       return base;
     },
-    runSegment: async ({ work, segmentIndex, policy }) => {
+    runSegment: async ({ work, segmentIndex, policy, priorQualification, segmentIntent }) => {
       // Compact acquis whenever prior checkpoint material exists — including
       // segmentIndex 0 of an auto-continued invocation (same work, new lease).
       // Fresh creates start at revision 1 with empty state — that is NOT prior acquis
@@ -1591,7 +1654,9 @@ export async function runNoraCognitiveTurn(
               !sufficiencyHit && uniqueNext.length > 0
                 ? `Prochaines sources à examiner (chemins complets): ${uniqueNext.join("; ")}`
                 : null,
-              sufficiencyHit
+              segmentIntent === "reevaluate"
+                ? "Consigne: la génération précédente a été interrompue avant une qualification structurée. Juge l'objectif à partir des acquis déjà obtenus. N'invente ni objectif ni question déterminante. workDisposition=COMPLETE si le résultat demandé est établi, CONTINUE seulement si un travail accessible reste, AWAIT_PILOT seulement si le Pilote doit arbitrer, SUSPEND si le travail est bloqué."
+                : sufficiencyHit
                 ? "Consigne: investigation suffisante — produire la synthèse finale avec références et limites; workDisposition=COMPLETE."
                 : reevalActive
                   ? "Consigne: seuil 1M — réévaluer la stratégie; approfondir uniquement le travail restant utile ou restituer; workDisposition=COMPLETE si suffisant."
@@ -1836,8 +1901,11 @@ export async function runNoraCognitiveTurn(
         !technicalBoundary &&
         isTechnicalQualificationFailure(reply) &&
         !openDiscoveredWeb;
+      const boundaryAction = technicalBoundary
+        ? continueAfterTechnicalBoundary(investigation, priorQualification)
+        : null;
       const continueWork = technicalBoundary
-        ? continueAfterTechnicalBoundary(investigation)
+        ? boundaryAction === "continue" || boundaryAction === "reevaluate"
         : openDiscoveredWeb ||
           (!technicalFailure &&
             semanticContinueWork(reply.qualification, investigation, reply));
@@ -1854,6 +1922,7 @@ export async function runNoraCognitiveTurn(
         investigation,
         generationId: reply.generationId,
         continueWork,
+        boundaryAction,
         technicalFailure,
         technicalBoundary,
         resourcesDelta: {
@@ -1918,7 +1987,7 @@ export async function runNoraCognitiveTurn(
         conductor.investigation.questions.some(
           (q) =>
             q.importance === "DETERMINANT" &&
-            (q.status === "OPEN" || q.status === "BLOCKED") &&
+            q.status === "OPEN" &&
             !isSyntheticTechnicalQuestion(q.id),
         )))
   ) {

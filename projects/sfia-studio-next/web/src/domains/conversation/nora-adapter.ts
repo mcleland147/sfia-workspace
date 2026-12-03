@@ -312,6 +312,31 @@ export function categorizeProviderError(err: unknown): {
   return { category, interrupted, preContactLikely };
 }
 
+export function isTechnicalSegmentBoundaryCategory(
+  category: string,
+  notes: string,
+): boolean {
+  return (
+    category === "max_turns" ||
+    category === "PROVIDER_SCHEMA_OR_OUTPUT" ||
+    /schema|structured_output|invalid_type|ModelBehavior/i.test(`${category}${notes}`)
+  );
+}
+
+export function composeTechnicalBoundaryReply(acquisLines: string[]): {
+  content: string;
+  qualification: ReturnType<typeof unavailableQualification>;
+} {
+  return {
+    content: [
+      "Limite technique de génération atteinte. Aucune qualification nouvelle n’est produite.",
+      ...acquisLines,
+      "Les acquis observés sont conservés. La poursuite dépend du travail réel déjà établi.",
+    ].join("\n"),
+    qualification: unavailableQualification("TECHNICAL_SEGMENT_BOUNDARY"),
+  };
+}
+
 const SAFE_ERROR_NAME = /^[A-Za-z][A-Za-z0-9_.]{0,80}$/;
 const SAFE_ERROR_CODE = /^[A-Za-z0-9_.-]{1,64}$/;
 const SAFE_ZOD_PATH = /^[A-Za-z0-9_.\[\]()-]{1,160}$/;
@@ -1787,18 +1812,12 @@ async function runLiveWithToolsInner(
       // A technical ceiling is not a Nora qualification. Acquis stay on the reply
       // so the conductor can checkpoint them. Continuation, if any, comes from
       // the previous real qualification — never from a synthetic question.
-      const technicalSegmentBoundary =
-        cat.category === "max_turns" ||
-        cat.category === "PROVIDER_SCHEMA_OR_OUTPUT" ||
-        /schema|structured_output|invalid_type|ModelBehavior/i.test(
-          String(cat.category || "") + String(streamingNotes || ""),
-        );
+      const technicalSegmentBoundary = isTechnicalSegmentBoundaryCategory(
+        cat.category,
+        String(streamingNotes || ""),
+      );
       if (technicalSegmentBoundary) {
-        const boundaryContent = [
-          "Limite technique de génération atteinte. Aucune qualification nouvelle n’est produite.",
-          ...acquisLines,
-          "Les acquis observés sont conservés. La poursuite dépend du travail réel déjà établi.",
-        ].join("\n");
+        const boundary = composeTechnicalBoundaryReply(acquisLines);
         return {
           generationId,
           mode: "openai-agents-sdk-live",
@@ -1807,7 +1826,7 @@ async function runLiveWithToolsInner(
           streamingAttempted,
           streamingDelivered,
           streamingNotes: `${streamingNotes}|TECHNICAL_SEGMENT_BOUNDARY`,
-          content: boundaryContent,
+          content: boundary.content,
           policy,
           modelRequested: policy.modelRequested,
           modelApplied: null,
@@ -1818,7 +1837,7 @@ async function runLiveWithToolsInner(
           d4CharsReturned: policy.budgets.maxD4CharsReturned - initialBudget.remainingChars,
           observedToolSources: sourcesOnErr,
           usage: providerUsage ?? undefined,
-          qualification: unavailableQualification("TECHNICAL_SEGMENT_BOUNDARY"),
+          qualification: boundary.qualification,
         };
       }
       const status = cat.interrupted ? ("INTERRUPTED" as const) : ("UNKNOWN" as const);

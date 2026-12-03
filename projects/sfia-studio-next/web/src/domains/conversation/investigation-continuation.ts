@@ -145,6 +145,10 @@ export function restitutionAfterEmptyInterrupt(input: {
   });
 }
 
+export function isTechnicalBoundaryNotice(text: string | null | undefined): boolean {
+  return /Limite technique de génération atteinte/i.test(text ?? "");
+}
+
 export function composeInvestigationPartialRestitution(input: {
   state: InvestigationState;
   production?: CognitiveProductionState | null;
@@ -170,13 +174,22 @@ export function composeInvestigationPartialRestitution(input: {
       ? input.production.contentMarkdown?.trim() || ""
       : "";
 
+  const reliable =
+    state.sufficiency === "SUFFICIENT" &&
+    (conclusions.length > 0 || replyBody.length >= 40 || answered.length > 0);
   const lines: string[] = [
-    "J’ai avancé sur ce travail, mais je n’ai pas pu livrer une restitution complète et fiable sur ce tour.",
+    reliable
+      ? "Résultat établi pour l'objectif demandé:"
+      : "J’ai avancé sur ce travail, mais je n’ai pas pu livrer une restitution complète et fiable sur ce tour.",
   ];
   const humanLimit = humanizeSuspendReason(input.suspendReason);
-  if (humanLimit) {
+  if (!reliable && humanLimit) {
     lines.push(humanLimit);
-  } else if (input.suspendReason && !/^[A-Z][A-Z0-9_]+$/.test(input.suspendReason)) {
+  } else if (
+    !reliable &&
+    input.suspendReason &&
+    !/^[A-Z][A-Z0-9_]+$/.test(input.suspendReason)
+  ) {
     lines.push(`Interruption: ${input.suspendReason}.`);
   }
 
@@ -220,6 +233,11 @@ export function composeInvestigationPartialRestitution(input: {
   }
   if (state.remainingWork.length > 0) {
     lines.push(`Travail restant: ${state.remainingWork.slice(0, 5).join("; ")}`);
+  }
+  if (reliable) {
+    lines.push(
+      "Une limite technique a arrêté la génération suivante. Le résultat déjà établi est conservé.",
+    );
   }
   lines.push(
     "Ton message est conservé. Tu peux me demander de reprendre ou de produire une note à partir de ces acquis — aucune relance automatique.",
