@@ -1,6 +1,24 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 2 DÉCEMBRE 2026 : candidat commun intégré, préqualification terminée, recette fonctionnelle autorisée
+## ÉTAT COURANT — 3 DÉCEMBRE 2026 : N01 intégré avec réserves, reprise N02 préparée
+
+**Nature :** actualisation factuelle sous GO D1 Morris du 03/12, publication documentaire candidate. Préserve les instantanés historiques et les décisions de gouvernance ; aucun nouveau gate de clôture ML5/R5/R6, changement de doctrine, promotion ou adoption.
+
+| Contrôle | État courant |
+|---|---|
+| Git | [PR #694 mergée](https://github.com/mcleland147/sfia-workspace/pull/694) à 10:43:36 Europe/Paris ; main d0544f44d8d9676dbe04682948f6daf90ec3a6a7, candidat 50c4bce322f8bdd7879dd504a0dc7873ce88ec4b ; arbre web bc75374facbe1538386b27f1564b414238e2d02b et arbre dépôt identiques. |
+| CI | [Next pré-merge](https://github.com/mcleland147/sfia-workspace/actions/runs/47077234130) SUCCESS, [historique pré-merge](https://github.com/mcleland147/sfia-workspace/actions/runs/47077234218) SUCCESS avec validation lourde SKIPPED ; [Next post-merge](https://github.com/mcleland147/sfia-workspace/actions/runs/47078884937) SUCCESS, historique NOT TRIGGERED. CI synthétique, pas preuve LIVE/REAL métier. |
+| Réception et corrections | N01 Intervenio ACCEPTED WITH RESERVES ; diagnostic, trois deliveries, Equipéo exploratoire, hiérarchie et révisions LIVE observées, protections PG ciblées et corrections UX. Morris accepte le lot DEV/RECETTE avec réserves et décide l'intégration sans nouvelle campagne DEV complète. Sept réserves N01 ouvertes, aucune régression nouvelle identifiée. [Rapport N01](../validation-qualite/qualification-integree/rapport-travaux-n01-20261203.md). |
+| Runtimes | DEV :3100 source 50c4bce3 build QdA8TtkSPo4b5L2_cuWe3, RECETTE :3200 même source build AuNZFsWq4nk3_01OOf6mV, PG distincts :5433/:5434, schéma 031, aucune migration, aucun redémarrage post-merge. SHA servi distinct de main mais arbre identique. Identités et smoke rapportés dans le [handoff post-merge](https://github.com/mcleland147/sfia-workspace/blob/71fb75c259f8159b06a7d591602b00a09599ec5b/sfia-review-handoff/latest-chatgpt-review.md) ; branche candidate conservée pour worktree DEV actif. |
+| Continuité | Intervenio préservé (9 messages, 2 sujets actifs, 3 acquis) ; aucune reconsolidation rétroactive. POST-MERGE COMPLETE WITH RESERVES, vérifié par ChatGPT sur Git/CI. |
+| Réserves | Sept réserves N01 et historiques conservées, traitement selon impact concret puis backlog review. Allocation Luna→Terra observée à titre informatif, pas de clôture de la réserve adaptative LIVE. Aucun hardening préalable. |
+| Trajectoire | R5 IN PROGRESS / ML5 OPEN / réceptions globales L1/L2 restantes / FUNCTIONAL CAMPAIGN IN PROGRESS / N01 ACCEPTED WITH RESERVES / N02 READY TO RESUME — NOT RUN / N03–N08 NOT RUN / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED. |
+
+**Capacité suivante :** reprendre Intervenio N02 en RECETTE, investigation et cadrage durable, sans rejouer N01 ni recréer le projet. Puis N03–N08 au fil du [cahier de campagne v0.5](../validation-qualite/qualification-integree/dossier-qualification-integree.md), avec [dossier de préparation v0.6](../validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md) et [historique des livraisons](../construction/delivery-history.md). N06 reste sous GO REAL distinct ; aucune adoption anticipée. La branche documentaire n'est pas mergée. Les états du 02/12 ci-dessous sont historiques.
+
+---
+
+## ÉTAT HISTORIQUE — 2 DÉCEMBRE 2026 : candidat commun intégré, préqualification terminée, recette fonctionnelle autorisée
 
 **Nature :** actualisation factuelle et arbitrage de priorité métier exprimé par Morris le 02/12, publication documentaire candidate. Aucun nouveau gate de clôture ou promotion.
 
