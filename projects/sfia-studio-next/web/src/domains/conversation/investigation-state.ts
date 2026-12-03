@@ -407,17 +407,11 @@ export function investigationAdmitsContractPreparation(
   return { ok: true };
 }
 
-const AUTONOMOUS_OPEN_CAUSES = new Set([
-  "CONTINUE",
-  "TECHNICAL_SEGMENT_BOUNDARY",
-  "SEGMENT_INVOCATION_LIMIT",
-  "NO_PROGRESS_DETECTED",
-  "SUSPEND",
-]);
-
 /**
- * OPEN is admissible only when the work is waiting for a human act.
- * A generic OPEN still in continuation, interrupted, or suspended is not an admission.
+ * OPEN is admissible only with a positive, durable proof of a human wait.
+ * The persisted interrupt AWAIT_PILOT is that proof. A missing cause, an
+ * unknown cause, a continuation, a technical interrupt or a suspension is not.
+ * Historical rows are not rewritten; they must be requalified.
  */
 export function openCognitiveWorkAdmitsPreparation(
   status: string,
@@ -427,13 +421,11 @@ export function openCognitiveWorkAdmitsPreparation(
   if (status !== "OPEN") {
     return { ok: false, reason: `Travail cognitif ${status} — préparation refusée` };
   }
-  if (AUTONOMOUS_OPEN_CAUSES.has(interruptCause ?? "")) {
-    return {
-      ok: false,
-      reason: `Travail non en attente du Pilote (${interruptCause}) — préparation refusée`,
-    };
-  }
-  return { ok: true };
+  if (interruptCause === "AWAIT_PILOT") return { ok: true };
+  return {
+    ok: false,
+    reason: "Attente du Pilote non établie — préparation refusée",
+  };
 }
 
 /** Lexical miss ≠ demonstrated absence. */

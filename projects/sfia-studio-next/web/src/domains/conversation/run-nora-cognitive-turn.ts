@@ -701,14 +701,55 @@ function hasConsultedAcquis(state: InvestigationState): boolean {
   );
 }
 
+export type QualificationFiliation = {
+  workId?: string | null;
+  /** True only when this object was produced for the current work in this run. */
+  boundToThisWork?: boolean;
+  /** Revision of the checkpoint that produced the qualification. Not a new column. */
+  sourceRevision?: number | null;
+  /** Interrupt already stored on the work when no in-memory qualification exists. */
+  persistedInterrupt?: string | null;
+};
+
 function priorQualificationApplies(
-  prior: { goal?: string | null } | null | undefined,
+  prior: {
+    cognitiveWorkRelation?:
+      | "CONTINUE"
+      | "INDEPENDENT"
+      | "CLARIFY"
+      | "MATERIAL_CHANGE"
+      | "UNRELATED"
+      | null;
+    proposedCognitiveWorkId?: string | null;
+  } | null
+    | undefined,
   state: InvestigationState,
+  filiation?: QualificationFiliation | null,
 ): boolean {
-  const goal = (prior?.goal ?? "").trim();
-  const intent = state.intentSummary.trim();
-  if (!goal || !intent) return true;
-  return goal === intent || intent.includes(goal) || goal.includes(intent);
+  if (!prior) return false;
+  const relation = prior.cognitiveWorkRelation ?? null;
+  if (
+    relation === "INDEPENDENT" ||
+    relation === "MATERIAL_CHANGE" ||
+    relation === "UNRELATED"
+  ) {
+    return false;
+  }
+  const proposed = (prior.proposedCognitiveWorkId ?? "").trim();
+  const workId = (state.cognitiveWorkId ?? filiation?.workId ?? "").trim();
+  if (proposed && workId && proposed !== workId) return false;
+  if (proposed && !workId) return false;
+  if (
+    filiation?.sourceRevision != null &&
+    state.cognitiveRevision != null &&
+    filiation.sourceRevision !== state.cognitiveRevision &&
+    filiation.boundToThisWork !== true
+  ) {
+    return false;
+  }
+  if (relation === "CONTINUE" || relation === "CLARIFY") return true;
+  if (proposed && workId && proposed === workId) return true;
+  return filiation?.boundToThisWork === true;
 }
 
 /**
@@ -724,7 +765,16 @@ export function continueAfterTechnicalBoundary(
     workDisposition?: "COMPLETE" | "CONTINUE" | "AWAIT_PILOT" | "SUSPEND" | null;
     investigationSufficiency?: string | null;
     goal?: string | null;
+    cognitiveWorkRelation?:
+      | "CONTINUE"
+      | "INDEPENDENT"
+      | "CLARIFY"
+      | "MATERIAL_CHANGE"
+      | "UNRELATED"
+      | null;
+    proposedCognitiveWorkId?: string | null;
   } | null,
+  filiation?: QualificationFiliation | null,
 ): BoundaryContinuation {
   if (
     state.sufficiency === "SUFFICIENT" ||
@@ -733,11 +783,19 @@ export function continueAfterTechnicalBoundary(
   ) {
     return "stop";
   }
+  if (
+    !prior &&
+    (filiation?.persistedInterrupt === "AWAIT_PILOT" ||
+      filiation?.persistedInterrupt === "SUSPEND")
+  ) {
+    return "hold";
+  }
+  const applicable = priorQualificationApplies(prior, state, filiation);
   const usable =
     Boolean(prior) &&
     (prior?.status === "QUALIFIED" || prior?.status === "NEEDS_CLARIFICATION") &&
-    priorQualificationApplies(prior, state);
-  if (prior && !priorQualificationApplies(prior, state)) {
+    applicable;
+  if (prior && !applicable) {
     return hasConsultedAcquis(state) && state.intentSummary.trim() ? "reevaluate" : "stop";
   }
   if (usable) {
@@ -1895,7 +1953,12 @@ export async function runNoraCognitiveTurn(
         isTechnicalQualificationFailure(reply) &&
         !openDiscoveredWeb;
       const boundaryAction = technicalBoundary
-        ? continueAfterTechnicalBoundary(investigation, priorQualification)
+        ? continueAfterTechnicalBoundary(investigation, priorQualification, {
+            workId: work.id,
+            boundToThisWork: priorQualification != null,
+            sourceRevision: work.revision,
+            persistedInterrupt: priorQualification ? null : work.interruptCause,
+          })
         : null;
       const continueWork = technicalBoundary
         ? boundaryAction === "continue" || boundaryAction === "reevaluate"

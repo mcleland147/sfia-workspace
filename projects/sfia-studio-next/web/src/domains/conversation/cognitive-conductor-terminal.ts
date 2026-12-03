@@ -90,11 +90,16 @@ export function resolveCognitiveWorkTerminalStatus(input: {
     (investigation.inventoryExamined ?? 0) + (investigation.inventoryDenied ?? 0) <
       investigation.inventoryTotal;
 
+  const necessaryRemaining = necessaryRemainingWork(investigation, qualification);
+
   // A COMPLETE disposition does not finish an unestablished objective,
-  // a still-open determinant, or an exhaustive perimeter that is not covered.
+  // a still-open determinant, necessary remaining work, or an uncovered exhaustive perimeter.
   const contradictoryComplete =
     dispositionComplete &&
-    (sufficiencyInsufficient || realOpenDeterminant || exhaustiveUnresolved);
+    (sufficiencyInsufficient ||
+      realOpenDeterminant ||
+      necessaryRemaining ||
+      exhaustiveUnresolved);
 
   // IN_PROGRESS = production réellement engagée — ne pas clôturer.
   // IDLE n'est pas une production applicable en attente.
@@ -104,6 +109,7 @@ export function resolveCognitiveWorkTerminalStatus(input: {
     awaitPilot ||
     disposition === "CONTINUE" ||
     contradictoryComplete ||
+    necessaryRemaining ||
     (!dispositionComplete && (realOpenDeterminant || exhaustiveUnresolved)) ||
     productionIncomplete;
 
@@ -128,4 +134,65 @@ export function resolveCognitiveWorkTerminalStatus(input: {
           : null;
 
   return { status, awaitPilot, interruptCause };
+}
+
+const REMAINING_ITEM_STATUSES = new Set([
+  "OPEN",
+  "RESOLVED",
+  "REPLACED",
+  "OBSOLETE",
+  "BLOCKED",
+]);
+
+/**
+ * Necessary remaining work comes from Nora's structured items.
+ * An item is facultative only when its id is a USEFUL or OPTIONAL question.
+ * Resolved items do not block. An absent or invalid list keeps the merged
+ * strings already on the investigation; it is not turned into success.
+ */
+function necessaryRemainingWork(
+  investigation:
+    | {
+        questions?: Array<{ id?: string; importance?: string }>;
+        remainingWork?: string[];
+      }
+    | null
+    | undefined,
+  qualification: NoraTurnQualification | null | undefined,
+): boolean {
+  const facultativeIds = new Set(
+    [
+      ...(qualification?.determiningQuestions ?? []),
+      ...(investigation?.questions ?? []),
+    ]
+      .filter((question) => question.importance === "USEFUL" || question.importance === "OPTIONAL")
+      .map((question) => question.id)
+      .filter((id): id is string => Boolean(id)),
+  );
+  const items = qualification?.remainingWorkItems;
+  const structuredValid =
+    Array.isArray(items) &&
+    items.every(
+      (item) =>
+        Boolean(item) &&
+        typeof item.id === "string" &&
+        typeof item.text === "string" &&
+        item.text.trim().length > 0 &&
+        REMAINING_ITEM_STATUSES.has(item.status),
+    );
+  if (items == null || !structuredValid) {
+    return (investigation?.remainingWork ?? []).some(
+      (item) =>
+        item.trim().length > 0 &&
+        !/seg-boundary-remaining|frontière de segment technique|limite de segments de cette invocation/i.test(
+          item,
+        ),
+    );
+  }
+  return items.some(
+    (item) =>
+      (item.status === "OPEN" || item.status === "BLOCKED") &&
+      !facultativeIds.has(item.id) &&
+      !isSyntheticTechnicalQuestion(item.id),
+  );
 }

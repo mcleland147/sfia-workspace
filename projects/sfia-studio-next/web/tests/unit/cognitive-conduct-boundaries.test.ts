@@ -613,11 +613,15 @@ describe("finalization of continuation, termination and admission", () => {
       remainingWork: ["ouvrir la seconde source"],
     });
     expect(
-      continueAfterTechnicalBoundary(state, priorQualified({
-        goal: "dossier",
-        workDisposition: "CONTINUE",
-        investigationSufficiency: "INSUFFICIENT",
-      })),
+      continueAfterTechnicalBoundary(
+        state,
+        priorQualified({
+          goal: "dossier",
+          workDisposition: "CONTINUE",
+          investigationSufficiency: "INSUFFICIENT",
+        }),
+        { boundToThisWork: true, workId: "cgw_dossier" },
+      ),
     ).toBe("continue");
   });
 
@@ -630,11 +634,15 @@ describe("finalization of continuation, termination and admission", () => {
       ],
     });
     expect(
-      continueAfterTechnicalBoundary(state, priorQualified({
-        goal: "arbitrage",
-        status: "NEEDS_CLARIFICATION",
-        workDisposition: "AWAIT_PILOT",
-      })),
+      continueAfterTechnicalBoundary(
+        state,
+        priorQualified({
+          goal: "arbitrage",
+          status: "NEEDS_CLARIFICATION",
+          workDisposition: "AWAIT_PILOT",
+        }),
+        { boundToThisWork: true, workId: "cgw_arbitrage" },
+      ),
     ).toBe("hold");
   });
 
@@ -644,10 +652,14 @@ describe("finalization of continuation, termination and admission", () => {
       sources: [{ kind: "D4", ref: "note", coverage: "CONSULTED" }],
     });
     expect(
-      continueAfterTechnicalBoundary(state, priorQualified({
-        goal: "dossier",
-        workDisposition: "SUSPEND",
-      })),
+      continueAfterTechnicalBoundary(
+        state,
+        priorQualified({
+          goal: "dossier",
+          workDisposition: "SUSPEND",
+        }),
+        { boundToThisWork: true, workId: "cgw_dossier" },
+      ),
     ).toBe("hold");
     const terminal = resolveCognitiveWorkTerminalStatus({
       suspended: false,
@@ -713,17 +725,21 @@ describe("finalization of continuation, termination and admission", () => {
     }
   });
 
-  it("F11 COMPLETE plus a determinant still open is not finished", () => {
+  it("R01 necessary remaining work blocks completion without an open determinant question", () => {
     const terminal = resolveCognitiveWorkTerminalStatus({
       suspended: false,
       production: { status: "IDLE" },
-      qualification: priorQualified({ workDisposition: "COMPLETE", investigationSufficiency: "SUFFICIENT" }),
+      qualification: priorQualified({
+        workDisposition: "COMPLETE",
+        investigationSufficiency: "SUFFICIENT",
+        remainingWorkItems: [
+          { id: "w-nec", text: "contrôler la source encore nécessaire", status: "OPEN" },
+        ],
+      }),
       investigation: {
         sufficiency: "SUFFICIENT",
-        remainingWork: ["vérifier le taux"],
-        questions: [
-          { id: "q1", text: "Quel taux ?", status: "OPEN", importance: "DETERMINANT" },
-        ],
+        remainingWork: ["contrôler la source encore nécessaire"],
+        questions: [],
         investigationMode: "TARGETED",
         inventoryTotal: null,
         inventoryExamined: 0,
@@ -731,6 +747,58 @@ describe("finalization of continuation, termination and admission", () => {
       },
     });
     expect(terminal.status).toBe("OPEN");
+    expect(terminal.awaitPilot).toBe(false);
+  });
+
+  it("R01 facultative remaining work does not block a satisfied objective", () => {
+    const terminal = resolveCognitiveWorkTerminalStatus({
+      suspended: false,
+      production: { status: "IDLE" },
+      qualification: priorQualified({
+        workDisposition: "COMPLETE",
+        investigationSufficiency: "SUFFICIENT",
+        determiningQuestions: [
+          { id: "q-opt", text: "Piste voisine", status: "OPEN", importance: "OPTIONAL" },
+        ],
+        remainingWorkItems: [{ id: "q-opt", text: "Piste voisine", status: "OPEN" }],
+      }),
+      investigation: {
+        sufficiency: "SUFFICIENT",
+        remainingWork: ["Piste voisine"],
+        questions: [
+          { id: "q-opt", text: "Piste voisine", status: "OPEN", importance: "OPTIONAL" },
+        ],
+        investigationMode: "TARGETED",
+        inventoryTotal: null,
+        inventoryExamined: 0,
+        inventoryDenied: 0,
+      },
+    });
+    expect(terminal.status).toBe("COMPLETE");
+  });
+
+  it("R01 resolved remaining work can finish", () => {
+    const terminal = resolveCognitiveWorkTerminalStatus({
+      suspended: false,
+      production: { status: "IDLE" },
+      qualification: priorQualified({
+        workDisposition: "COMPLETE",
+        investigationSufficiency: "SUFFICIENT",
+        remainingWorkItems: [
+          { id: "w-done", text: "source déjà traitée", status: "RESOLVED" },
+        ],
+      }),
+      investigation: {
+        sufficiency: "SUFFICIENT",
+        remainingWork: [],
+        questions: [],
+        investigationMode: "TARGETED",
+        inventoryTotal: null,
+        inventoryExamined: 0,
+        inventoryDenied: 0,
+      },
+    });
+    expect(terminal.status).toBe("COMPLETE");
   });
 
   it("F12 a secondary open question does not block a sufficient targeted result", () => {
@@ -895,11 +963,105 @@ describe("finalization of continuation, termination and admission", () => {
   it("F21 an OPEN work still running is not an admission", () => {
     expect(openCognitiveWorkAdmitsPreparation("COMPLETE", null).ok).toBe(true);
     expect(openCognitiveWorkAdmitsPreparation("OPEN", "AWAIT_PILOT").ok).toBe(true);
-    expect(openCognitiveWorkAdmitsPreparation("OPEN", null).ok).toBe(true);
+    expect(openCognitiveWorkAdmitsPreparation("OPEN", null).ok).toBe(false);
+    expect(openCognitiveWorkAdmitsPreparation("OPEN", "CAUSE_INCONNUE").ok).toBe(false);
     expect(openCognitiveWorkAdmitsPreparation("OPEN", "CONTINUE").ok).toBe(false);
     expect(openCognitiveWorkAdmitsPreparation("OPEN", "TECHNICAL_SEGMENT_BOUNDARY").ok).toBe(false);
+    expect(openCognitiveWorkAdmitsPreparation("OPEN", "SUSPEND").ok).toBe(false);
     expect(openCognitiveWorkAdmitsPreparation("SUSPENDED", "SUSPEND").ok).toBe(false);
     expect(openCognitiveWorkAdmitsPreparation("RUNNING", null).ok).toBe(false);
+  });
+
+  it("R03 a negated objective is not the same qualification by text inclusion", () => {
+    const state = withWork(createEmptyInvestigation("Ne pas préparer le mandat"), {
+      sufficiency: "INSUFFICIENT",
+      remainingWork: ["poursuivre"],
+      sources: [{ kind: "D4", ref: "note", coverage: "CONSULTED" }],
+    });
+    expect(
+      continueAfterTechnicalBoundary(state, priorQualified({
+        goal: "Préparer le mandat",
+        workDisposition: "CONTINUE",
+        investigationSufficiency: "INSUFFICIENT",
+      })),
+    ).toBe("reevaluate");
+  });
+
+  it("R03 the same work keeps its qualification across a reformulation", () => {
+    const state = withWork(createEmptyInvestigation("Préparer le mandat de réalisation du projet"), {
+      cognitiveWorkId: "cgw_mandat",
+      cognitiveRevision: 3,
+      sufficiency: "INSUFFICIENT",
+      remainingWork: ["relire le périmètre"],
+    });
+    expect(
+      continueAfterTechnicalBoundary(
+        state,
+        priorQualified({
+          goal: "Préparer le mandat",
+          workDisposition: "CONTINUE",
+          investigationSufficiency: "INSUFFICIENT",
+          cognitiveWorkRelation: "CONTINUE",
+          proposedCognitiveWorkId: "cgw_mandat",
+        }),
+        { workId: "cgw_mandat", sourceRevision: 3 },
+      ),
+    ).toBe("continue");
+  });
+
+  it("R03 another work or an incompatible revision is not reused", () => {
+    const state = withWork(createEmptyInvestigation("régime TVA"), {
+      cognitiveWorkId: "cgw_tva",
+      cognitiveRevision: 4,
+      sufficiency: "INSUFFICIENT",
+      remainingWork: ["poursuivre"],
+      sources: [{ kind: "D4", ref: "note", coverage: "CONSULTED" }],
+    });
+    expect(
+      continueAfterTechnicalBoundary(state, priorQualified({
+        goal: "régime TVA",
+        workDisposition: "CONTINUE",
+        proposedCognitiveWorkId: "cgw_autre",
+        cognitiveWorkRelation: "CONTINUE",
+      })),
+    ).toBe("reevaluate");
+    expect(
+      continueAfterTechnicalBoundary(
+        state,
+        priorQualified({
+          goal: "",
+          workDisposition: "CONTINUE",
+          cognitiveWorkRelation: "MATERIAL_CHANGE",
+        }),
+        { boundToThisWork: true, workId: "cgw_tva" },
+      ),
+    ).toBe("reevaluate");
+    expect(
+      continueAfterTechnicalBoundary(
+        state,
+        priorQualified({
+          workDisposition: "CONTINUE",
+          cognitiveWorkRelation: "CONTINUE",
+          proposedCognitiveWorkId: "cgw_tva",
+        }),
+        { workId: "cgw_tva", sourceRevision: 1 },
+      ),
+    ).toBe("reevaluate");
+  });
+
+  it("R03 a persisted human wait survives the next local invocation", () => {
+    const state = withWork(createEmptyInvestigation("arbitrage"), {
+      cognitiveWorkId: "cgw_attente",
+      sufficiency: "INSUFFICIENT",
+      remainingWork: ["attendre le choix"],
+      sources: [{ kind: "D4", ref: "note", coverage: "CONSULTED" }],
+    });
+    expect(
+      continueAfterTechnicalBoundary(state, null, {
+        workId: "cgw_attente",
+        persistedInterrupt: "AWAIT_PILOT",
+      }),
+    ).toBe("hold");
   });
 
   it("F19 both effect consumers use the admission gate and the resource envelope", () => {

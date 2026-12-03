@@ -72,6 +72,44 @@ describe("ML5 C16 — integrated cognitive conductor", () => {
     releaseCognitiveWorkLease.mockResolvedValue(undefined);
   });
 
+  it("R01 does not finish the work when necessary remaining work is still open", async () => {
+    const { runCognitiveConductor } = await import(
+      "@/domains/conversation/cognitive-conductor"
+    );
+    const result = await runCognitiveConductor({
+      pilotId: "pilot",
+      preparationId: "prep",
+      objective: "mission",
+      maxSegmentsThisInvocation: 1,
+      runSegment: async () => ({
+        replyText: "Le taux réduit s'applique aux travaux déjà lus.",
+        qualification: {
+          schemaVersion: "ml4c-sem-qual-v1",
+          status: "QUALIFIED",
+          goal: "mission",
+          desiredOutcome: "result",
+          intents: [],
+          workDisposition: "COMPLETE",
+          investigationSufficiency: "SUFFICIENT",
+          remainingWorkItems: [
+            { id: "w-nec", text: "contrôler la source encore nécessaire", status: "OPEN" },
+          ],
+        } as never,
+        investigation: {
+          ...createEmptyInvestigation("mission"),
+          desiredOutcome: "result",
+          sufficiency: "SUFFICIENT",
+          remainingWork: ["contrôler la source encore nécessaire"],
+          sources: [{ kind: "D4", ref: "note", coverage: "CONSULTED" }],
+        },
+        continueWork: false,
+        resourcesDelta: {},
+      }),
+    });
+    expect(result.work.status).toBe("OPEN");
+    expect(result.replyText).toContain("taux réduit");
+  });
+
   it("suspends with SEGMENT_INVOCATION_LIMIT instead of false COMPLETE", async () => {
     const { runCognitiveConductor } = await import(
       "@/domains/conversation/cognitive-conductor"
