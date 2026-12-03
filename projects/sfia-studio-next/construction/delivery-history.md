@@ -1,3 +1,22 @@
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-FINOPS-OBSERVABILITY-FINALIZATION
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE PID 96312 non modifiée.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **base_main**: `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
+- **head_initial**: `65fc7aa43d299193114b953c90d7e5495d76c697`
+- **construction_sha**: `822bead2eb1a6bdf8b8593737f28eacf2835d259`
+- **web_tree**: identique entre ce commit documentaire et `822bead2`
+- **build_id**: `WbRA397NzCIeK0Hi_0fLt`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **checkpoint_b**: B RESIDUAL REGULARIZATION VERIFIED — DETERMINISTIC INTEGRATION. Un chemin listé n'est couvert que par une identité unique de dépôt, de chemin exact et de version. Une restriction web postérieure bloque la lecture de la session.
+- **ct10**: la filiation parent/enfant est un marqueur exact. Le rejeu après attribution ne crée pas une seconde observation. Un autre projet est refusé.
+- **ct11**: deux segments identifiés ne deviennent pas trois. L'entrée cumulée reste distincte de l'entrée maximale. Les frais web non tarifés laissent l'estimation en couverture partielle. L'inspection affiche Estimation Studio, la durée des générations observées et les observations non attribuées.
+- **preuves**: consultation, projection, frontière web, attribution PostgreSQL sur `sfia_next_e2e`. Exemple simulé : 0,10 + 0,025 + 0,025 + 0,01 = 0,16 USD, couverture partielle, frais web non déterminés. Ce n'est pas une facture.
+- **reserves**: dix-huit erreurs TypeScript historiques. Deux échecs unitaires historiques hors diff. Aucune campagne LIVE. Les usages historiques non rattachés ne sont pas réécrits. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+- **note_sha**: le SHA de ce commit documentaire n'est pas le SHA du build. Le build correspond à `822bead2`.
+
 ## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-INVESTIGATION-OBSERVABILITY-FINOPS
 
 - **date_local**: 2026-12-03 (Europe/Paris)

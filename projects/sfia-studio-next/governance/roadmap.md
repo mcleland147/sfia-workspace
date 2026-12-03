@@ -1,6 +1,6 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 3 DÉCEMBRE 2026 : lot C livré pour revue
+## ÉTAT COURANT — 3 DÉCEMBRE 2026 : finalisation du lot C livrée pour revue
 
 **Nature :** Morris a reçu le lot A avec réserves et a ouvert le lot B dans le même cycle, avec la régularisation de continuité. Les consultations conservent leurs preuves et ne présentent pas une découverte comme une lecture. Le lot C reste fermé. Pas de LIVE, pas de RECETTE, pas de release.
 
@@ -8,12 +8,12 @@
 |---|---|
 | Branche | `fix/next-cognitive-investigation-efficiency` depuis main d0544f44 |
 | HEAD initial de ce lot | `4fbae98e38c0dc0141af968029b5734f5f29b80f` |
-| Construction | `c2882324b795df68b967a3325119a8bd01374664` |
-| Arbre web | `8a8c10fa0f3736d2ceb32387f7f0a039fb7301ce` |
-| Build DEV | `zzCzthHdSTnrHbr_edw9j` |
+| Construction | `822bead2eb1a6bdf8b8593737f28eacf2835d259` |
+| Arbre web | celui de `822bead2`, inchangé par la note documentaire |
+| Build DEV | `WbRA397NzCIeK0Hi_0fLt` |
 | Lot A | ACCEPTED WITH RESERVES — FOR CONSTRUCTION CONTINUATION |
-| Lot B | ACCEPTED WITH RESERVES — régularisation déterministe vérifiée |
-| Lot C | LIVRÉ POUR REVUE — pas de réception |
+| Lot B | ACCEPTED WITH RESERVES — régularisation résiduelle vérifiée |
+| Lot C | FINALISATION SOUMISE — REVUE EN ATTENTE |
 
 ## ÉTAT PRÉCÉDENT — correction résiduelle du lot A
 
