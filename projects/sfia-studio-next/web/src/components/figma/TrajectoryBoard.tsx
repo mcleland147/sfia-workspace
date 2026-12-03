@@ -475,8 +475,7 @@ function PropositionInitialeCard(props: {
         data-testid="trajectory-proposal-waiting"
       >
         <p className="text-sm text-[#a3b0c7]">
-          Proposition non retenue — en attente d&apos;une décision du Pilote. Aucun cycle n&apos;est
-          ouvert.
+          Proposition en attente de décision du Pilote. Aucun cycle n&apos;est ouvert.
         </p>
       </div>
 

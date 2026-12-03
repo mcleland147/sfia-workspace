@@ -271,3 +271,13 @@ Les qualificatifs ci-dessus concernent **les textes examinés**, pas une compati
 | **PF-CRE-37** | Accès autre Pilote ou autre projet | Aucun état de qualification, conversation, cycle ou document d'autrui révélé |
 
 **Preuves à établir en R5/R6 :** DB/integration D2 avec commit/ACK perdu, concurrence et récupération ; navigateur sur sortie SAS, fermeture/reprise et portefeuille ; corrélation avec D3/D5 ; le code actuel n'est pas déclaré conforme par cette validation documentaire. **Conception validée ≠ IMPLEMENTED ≠ BEHAVIOR PROVEN ≠ ADOPTED.**
+
+## 10. Consolidation cognitive initiale — arbitrage Morris du 03/12/2026
+
+**Orientation Morris.** L'étape 2 de la fenêtre de création est une consolidation cognitive obligatoire de Nora. Elle relit le fil du sas et les connaissances déjà capitalisées, puis structure les sujets, rédige les synthèses, conserve les points encore ouverts et rend ce résultat durable. Elle n'est pas une relecture technique, ni une copie des questions de l'aperçu, ni une concaténation des acquis.
+
+**Conception retenue.** L'opération de qualification initiale déjà propriétaire de la transition exécute cette consolidation après la création durable et avant la proposition de trajectoire. Nora produit des propositions `d4.record_knowledge`. Studio les valide et les écrit par le service de connaissance existant. Une réponse sans écriture confirmée ne termine pas l'étape. Une couverture tronquée du fil reste partielle. Un fournisseur simulé ne confirme pas l'étape.
+
+**Implémentation observée.** Le résultat est porté par `result_json.contextConsolidation` de l'opération existante. Aucune table nouvelle. La trajectoire reçoit le bref durable issu du Journal, pas seulement le nom et l'aperçu. La reprise d'un résultat déjà confirmé ne relance pas l'appel. Le projet reste accessible. L'étape 3 reste en attente tant que l'étape 2 est en cours.
+
+**Limite.** La capitalisation progressive du sas n'est pas devenue une analyse exhaustive à chaque tour. La consolidation initiale ne crée pas de décision humaine et n'ouvre pas de cycle.

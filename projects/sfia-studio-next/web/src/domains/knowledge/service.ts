@@ -431,6 +431,21 @@ export async function openPoint(
     }
   }
   const canonicalTitle = input.canonicalTitle?.trim().slice(0, 120) || undefined;
+  const existing = (
+    await db
+      .select({ id: knowledgeOpenPoints.id })
+      .from(knowledgeOpenPoints)
+      .where(
+        and(
+          eq(knowledgeOpenPoints.preparationId, preparationId),
+          eq(knowledgeOpenPoints.ownerPilotId, pilotId),
+          eq(knowledgeOpenPoints.status, "OPEN"),
+          eq(knowledgeOpenPoints.statement, statement),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (existing) return { status: "AVAILABLE" as const, openPointId: existing.id };
   const id = newId("opn");
   const write = await db.transaction(async (tx) => {
     if (input.turnFence) {

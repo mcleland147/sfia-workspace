@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-INITIAL-CONTEXT-CONSOLIDATION
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE non modifiée.
+- **branch**: `fix/next-initial-context-consolidation`
+- **HEAD_base**: `a7942d3ffb3374069dc6a2c6b813c68cf29c601b`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: l'étape 2 de la création devient une consolidation cognitive de Nora, obligatoire après la création durable. Elle consomme le fil du sas et le Journal existant, écrit par les propriétaires D4, puis la trajectoire consomme ce résultat. Le spinner de progression utilise un arc asymétrique. Les libellés de clarification, de confirmation et de trajectoire proposée sont alignés sur leur état.
+- **preuves**: tests unitaires du statut, de la troncature et de la forme animée. Test PostgreSQL déterministe sur `sfia_next_e2e` : écritures, hiérarchie, synthèse, point ouvert, absence de décision, dépendance de la trajectoire, reprise sans doublon. Une consolidation LIVE DEV, Luna medium, a confirmé des synthèses et des points ouverts sur un projet synthétique isolé. Le même appel n'a pas ajouté d'acquis nouveau.
+- **reserves**: la réception RECETTE et la reconsolidation d'Intervenio ne sont pas faites. N01 reste accepté avec réserves. N02 reste suspendu. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-COMMON-CANDIDATE
 
 - **date_local**: 2026-12-02 (Europe/Paris)

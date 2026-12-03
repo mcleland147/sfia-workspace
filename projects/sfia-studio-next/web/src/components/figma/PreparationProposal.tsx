@@ -10,12 +10,12 @@ import { canCreateFromProjection } from "@/domains/preparation/projection";
 import type { SasPresentationCopy } from "./sas-presentation";
 import { shouldShowCreateProjectCta } from "./sas-presentation";
 
-function statusLabel(status: string | undefined, sourceKind?: string): string {
+function statusLabel(status: string | undefined, sourceKind?: string, filled = false): string {
   if (status === "PILOT_EXPRESSED") {
     return sourceKind === "PILOT_UI_EDIT" ? "Corrigé (inspection)" : "Exprimé";
   }
   if (status === "NORA_PROPOSED") return "Proposé";
-  if (status === "NEEDS_CONFIRMATION") return "À préciser";
+  if (status === "NEEDS_CONFIRMATION") return filled ? "Proposé, non confirmé" : "À préciser";
   return "—";
 }
 
@@ -101,7 +101,9 @@ export function PreparationProposal(props: {
       label: "INTENTION CONSERVÉE",
       value: intention || name || props.previewSummary.trim() || "Intention reprise",
       testId: "prep-field-intention",
-      provenance: projection?.intention ? statusLabel(projection.intention.status) : undefined,
+      provenance: projection?.intention
+        ? statusLabel(projection.intention.status, undefined, Boolean(intention?.trim()))
+        : undefined,
     });
     if (outcome) {
       sections.push({ key: "outcome", label: "RÉSULTAT CONSERVÉ", value: outcome });
@@ -128,7 +130,7 @@ export function PreparationProposal(props: {
         value: name || "Projet envisagé",
         testId: "prep-field-name",
         provenance: projection?.name
-          ? statusLabel(projection.name.status, projection.name.source.kind)
+          ? statusLabel(projection.name.status, projection.name.source.kind, Boolean(name?.trim()))
           : undefined,
       });
     }
@@ -138,7 +140,9 @@ export function PreparationProposal(props: {
       value: intention || props.previewSummary.trim() || "À découvrir ensemble",
       tone: intention || props.previewSummary.trim() ? "default" : "quiet",
       testId: "prep-field-intention",
-      provenance: projection?.intention ? statusLabel(projection.intention.status) : undefined,
+      provenance: projection?.intention
+        ? statusLabel(projection.intention.status, undefined, Boolean(intention?.trim()))
+        : undefined,
     });
     if (outcome || stage === "clarification" || stage === "proposal" || stage === "base_sufficient") {
       sections.push({
@@ -151,6 +155,10 @@ export function PreparationProposal(props: {
               : "RÉSULTAT ENVISAGÉ",
         value: outcome || (stage === "first_intention" ? "Pas encore défini" : "À préciser"),
         tone: outcome ? "default" : "quiet",
+        testId: "prep-field-outcome",
+        provenance: projection?.desiredOutcome
+          ? statusLabel(projection.desiredOutcome.status, undefined, Boolean(outcome?.trim()))
+          : undefined,
       });
     }
     if (scope) {
@@ -158,6 +166,10 @@ export function PreparationProposal(props: {
         key: "scope",
         label: stage === "base_sufficient" ? "PREMIER PÉRIMÈTRE" : "PÉRIMÈTRE",
         value: scope,
+        testId: "prep-field-scope",
+        provenance: projection?.initialScope
+          ? statusLabel(projection.initialScope.status, undefined, Boolean(scope?.trim()))
+          : undefined,
       });
     }
     sections.push({

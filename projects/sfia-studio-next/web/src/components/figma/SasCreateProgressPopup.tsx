@@ -43,6 +43,7 @@ export function SasCreateProgressPopup(props: {
     qualificationStatus: iqStatus,
     dwellComplete: props.complete === true,
     projectName: props.projectName,
+    contextConsolidation: props.qualification?.contextConsolidation ?? null,
   });
   const kicker = announcement.kicker;
   const titleText = announcement.title;
@@ -56,6 +57,7 @@ export function SasCreateProgressPopup(props: {
     projectCreated: true,
     context: contextLoad,
     qualificationStatus: iqStatus,
+    contextConsolidation: props.qualification?.contextConsolidation ?? null,
   });
   const steps: Array<{
     n: 1 | 2 | 3 | 4;
@@ -72,8 +74,8 @@ export function SasCreateProgressPopup(props: {
     {
       n: 2,
       key: "context",
-      title: "Chargement du contexte et de la continuité projet",
-      detail: "Récupération des sujets, acquis, points ouverts, documents et informations de pilotage.",
+      title: "Consolidation du contexte projet",
+      detail: "Nora analyse les échanges, organise les connaissances et prépare la continuité de ton projet.",
     },
     {
       n: 3,
@@ -145,6 +147,18 @@ export function SasCreateProgressPopup(props: {
               {/* Native Figma SVGs — preserve root width/height attributes */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={ASSET.halo} alt="" width={52} height={52} />
+              {outcome === "RUNNING" ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={ASSET.focusHalo}
+                  alt=""
+                  width={52}
+                  height={52}
+                  className="fig-sas-progress-ring-spin absolute inset-0"
+                  data-terminal="0"
+                  data-testid="sas-create-header-spin"
+                />
+              ) : null}
               <span className="absolute inset-0 flex items-center justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={ASSET.analyse} alt="" width={30} height={30} />
@@ -243,6 +257,7 @@ export function SasCreateProgressPopup(props: {
                         height={35}
                         className="fig-sas-progress-ring-spin"
                         data-terminal={announcement.announceComplete ? "1" : "0"}
+                        data-testid="sas-create-progress-spin"
                         aria-hidden
                       />
                       <span className="absolute inset-0 flex items-center justify-center">

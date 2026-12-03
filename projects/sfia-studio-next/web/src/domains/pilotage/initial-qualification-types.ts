@@ -30,4 +30,6 @@ export type InitialQualificationProjection = {
   forecastSteps: ForecastStep[] | null;
   clarificationQuestion: string | null;
   errorCode: string | null;
+  /** Step 2 of project creation. Absent on operations published before this capability. */
+  contextConsolidation?: "pending" | "running" | "confirmed" | "partial" | "failed" | null;
 };

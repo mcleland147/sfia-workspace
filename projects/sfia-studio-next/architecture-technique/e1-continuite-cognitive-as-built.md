@@ -133,3 +133,7 @@ Complément ciblé E1 (reliquats ChatGPT E1-REL-01…09) — même Ensemble 1, p
 - E2-FINAL : `e2-final-orchestration-c02` (unit+PG) + `e2-final-finops-attribution.pg` — 16 PASS.
 - E2 Option B : `qualified-effect-conduction` unit + `e2-unified-intent-conduction.pg` —
   SC1–SC3 PASS ; C02/MP09/E1 non-régression PASS.
+
+## Consolidation initiale du contexte projet (03/12/2026)
+
+Après la création durable, `processInitialQualification` appelle Nora une fois sur le fil de préparation, l'aperçu et le Journal déjà lié. Les seules écritures admises sont les propositions typées existantes, persistées par `maybeCapitalizeFromExchange` une fois le projet rattaché, donc y compris les révisions de synthèse. Le verrou de claim est relâché avant l'appel fournisseur. Le statut `confirmed` exige un mode fournisseur réel, une couverture complète du fil et au moins une écriture durable. Le bref relu dans le Journal est ensuite fourni à la qualification de trajectoire. Un second passage sur une opération déjà terminale ne réécrit pas. Aucune nouvelle table et aucune décision humaine.

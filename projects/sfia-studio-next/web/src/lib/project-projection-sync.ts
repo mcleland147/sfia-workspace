@@ -70,39 +70,59 @@ export type PrepMark = "pending" | "running" | "done" | "incomplete" | "failed";
 
 export type ContextLoadState = "loading" | "ready" | "partial" | "failed";
 
+export type ContextConsolidationStatus =
+  | "pending"
+  | "running"
+  | "confirmed"
+  | "partial"
+  | "failed";
+
+function qualificationInFlight(status: string | null): boolean {
+  return status == null || status === "PENDING" || status === "RUNNING" || status === "UNKNOWN";
+}
+
 /**
- * Four preparation markers. Context load and trajectory qualification are
- * independent: one finishing does not mark the other done.
+ * Four preparation markers.
+ * Step 2 is the cognitive consolidation. A successful project read does not finish it.
+ * Step 3 stays pending while step 2 is still running.
  */
 export function preparationContinuityMarks(input: {
   projectCreated: boolean;
   context: ContextLoadState;
   qualificationStatus: string | null;
+  contextConsolidation?: ContextConsolidationStatus | null;
 }): { project: PrepMark; context: PrepMark; cycles: PrepMark; reply: PrepMark } {
   const q = input.qualificationStatus;
   const proposed = q === "PROPOSED";
   const clarification = q === "CLARIFICATION";
   const failed = q === "FAILED";
   const terminal = proposed || clarification || failed;
+  const consolidation = input.contextConsolidation ?? null;
+  let context: PrepMark;
+  if (consolidation === "confirmed") context = "done";
+  else if (consolidation === "partial") context = "incomplete";
+  else if (consolidation === "failed") context = "failed";
+  else if (consolidation === "running" || consolidation === "pending") context = "running";
+  else if (qualificationInFlight(q)) context = input.context === "failed" ? "failed" : "running";
+  else if (input.context === "ready") context = "done";
+  else if (input.context === "failed") context = "failed";
+  else if (input.context === "partial") context = "incomplete";
+  else context = "running";
+  const waitingForContext = context === "running";
   return {
     project: input.projectCreated ? "done" : "pending",
-    context:
-      input.context === "ready"
-        ? "done"
-        : input.context === "failed"
-          ? "failed"
-          : input.context === "partial"
-            ? "incomplete"
-            : "running",
+    context,
     cycles: !input.projectCreated
       ? "pending"
-      : failed
-        ? "failed"
-        : clarification
-          ? "incomplete"
-          : proposed
-            ? "done"
-            : "running",
+      : waitingForContext && !terminal
+        ? "pending"
+        : failed
+          ? "failed"
+          : clarification
+            ? "incomplete"
+            : proposed
+              ? "done"
+              : "running",
     reply: !terminal ? "pending" : failed ? "failed" : clarification ? "incomplete" : "done",
   };
 }
@@ -112,21 +132,51 @@ export function preparationAnnouncement(input: {
   qualificationStatus: string | null;
   dwellComplete: boolean;
   projectName: string;
+  contextConsolidation?: ContextConsolidationStatus | null;
 }): { kicker: string; title: string; lead: string; announceComplete: boolean } {
   const name = input.projectName.trim();
+  const consolidation = input.contextConsolidation ?? null;
+  const consolidating =
+    consolidation === "running" ||
+    consolidation === "pending" ||
+    (consolidation == null && qualificationInFlight(input.qualificationStatus));
+  if (consolidating) {
+    return {
+      kicker: "PROJET CRÉÉ  /  CONSOLIDATION DU CONTEXTE",
+      title: "Projet créé. Nora consolide le contexte.",
+      lead: "Nora analyse les échanges, organise les connaissances et prépare la continuité de ton projet.",
+      announceComplete: false,
+    };
+  }
+  if (consolidation === "failed") {
+    return {
+      kicker: "PROJET CRÉÉ / CONSOLIDATION INCOMPLÈTE",
+      title: "Projet créé. La consolidation du contexte n'a pas abouti.",
+      lead: "Tu peux accéder au projet. La consolidation pourra être reprise. Aucun cycle n'est ouvert.",
+      announceComplete: false,
+    };
+  }
+  if (consolidation === "partial") {
+    return {
+      kicker: "PROJET CRÉÉ / CONTEXTE PARTIEL",
+      title: "Projet créé. La consolidation du contexte est partielle.",
+      lead: "Nora n'a pas confirmé une consolidation complète. Tu peux accéder au projet. Aucun cycle n'est ouvert.",
+      announceComplete: false,
+    };
+  }
   if (input.context === "loading" || input.context === "partial") {
     return {
       kicker: "PROJET CRÉÉ  /  CONTEXTE EN CHARGEMENT",
       title: "Projet créé. Préparation de ton espace de travail.",
-      lead: "Studio récupère le contexte et les connaissances existantes du projet. Nora prépare la trajectoire initiale.",
+      lead: "Nora analyse les échanges, organise les connaissances et prépare la continuité de ton projet.",
       announceComplete: false,
     };
   }
   if (input.context === "failed") {
     return {
       kicker: "PROJET CRÉÉ / CONTEXTE INDISPONIBLE",
-      title: "Projet créé. Le contexte n’a pas pu être relu.",
-      lead: "Tu peux accéder au projet. La lecture sera reprise à l’entrée. Aucun cycle n’a été ouvert.",
+      title: "Projet créé. Le contexte n'a pas pu être relu.",
+      lead: "Tu peux accéder au projet. La lecture sera reprise à l'entrée. Aucun cycle n'a été ouvert.",
       announceComplete: false,
     };
   }
