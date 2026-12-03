@@ -166,6 +166,21 @@ export type NoraProjectionDraft = Omit<PreparationProjection, "revision" | "obse
   replaceOpenQuestions?: boolean;
 };
 
+function mergeSuggestion(
+  prior: PreparationProjection["suggestion"] | null | undefined,
+  next: PreparationProjection["suggestion"] | null | undefined,
+  replaceOpen: boolean,
+): PreparationProjection["suggestion"] {
+  if (next) return next;
+  if (!prior) return null;
+  if (!replaceOpen) return prior;
+  return {
+    ...prior,
+    explanation:
+      "Appréciation non réévaluée sur ce tour. Les questions encore ouvertes sont celles indiquées dans l'aperçu.",
+  };
+}
+
 /**
  * Preserve Pilot-expressed fields against Nora re-proposal of the same slot.
  * Do not clear an acquired field when the new turn leaves it empty.
@@ -203,7 +218,7 @@ export function mergeNoraDraftWithPrior(
     openQuestions: replaceOpen
       ? draft.openQuestions
       : (prior?.openQuestions ?? draft.openQuestions),
-    suggestion: draft.suggestion ?? prior?.suggestion ?? null,
+    suggestion: mergeSuggestion(prior?.suggestion, draft.suggestion, replaceOpen),
   };
 }
 
@@ -261,13 +276,11 @@ export function draftProjectionFromQualification(input: {
   // Current open set = this turn's clarifications (+ turn-local open-point proposals only).
   const openFromClarifications = (input.clarifications ?? [])
     .map((c) => c.trim())
-    .filter(Boolean)
-    .slice(0, 6);
+    .filter(Boolean);
   const openFromKnowledge = clarificationsProvided
     ? (input.openPointStatements ?? [])
         .map((s) => s.trim())
         .filter(Boolean)
-        .slice(0, 6)
     : [];
   const openMerged = [...openFromClarifications];
   for (const s of openFromKnowledge) {

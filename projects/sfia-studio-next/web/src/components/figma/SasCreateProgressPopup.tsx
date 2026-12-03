@@ -13,12 +13,9 @@ import {
  * Frame 1022:164, référence 702×823. Assets locaux identiques aux icônes de la frame.
  */
 const ASSET = {
-  halo: "/figma/sas06/icone-halo.svg",
-  analyse: "/figma/sas06/icone-analyse.svg",
   confirmCircle: "/figma/sas06/confirmation-cercle.svg",
   confirmIcon: "/figma/sas06/icone-confirme.svg",
   focusHalo: "/figma/sas06/focus-halo.svg",
-  evaluation: "/figma/sas06/icone-evaluation.svg",
   wait: "/figma/sas06/repere-attente.svg",
   info: "/figma/sas06/icone-information.svg",
 } as const;
@@ -43,6 +40,7 @@ export function SasCreateProgressPopup(props: {
     qualificationStatus: iqStatus,
     dwellComplete: props.complete === true,
     projectName: props.projectName,
+    contextConsolidation: props.qualification?.contextConsolidation ?? null,
   });
   const kicker = announcement.kicker;
   const titleText = announcement.title;
@@ -56,6 +54,7 @@ export function SasCreateProgressPopup(props: {
     projectCreated: true,
     context: contextLoad,
     qualificationStatus: iqStatus,
+    contextConsolidation: props.qualification?.contextConsolidation ?? null,
   });
   const steps: Array<{
     n: 1 | 2 | 3 | 4;
@@ -72,8 +71,8 @@ export function SasCreateProgressPopup(props: {
     {
       n: 2,
       key: "context",
-      title: "Chargement du contexte et de la continuité projet",
-      detail: "Récupération des sujets, acquis, points ouverts, documents et informations de pilotage.",
+      title: "Consolidation du contexte projet",
+      detail: "Nora analyse les échanges, organise les connaissances et prépare la continuité de ton projet.",
     },
     {
       n: 3,
@@ -141,15 +140,6 @@ export function SasCreateProgressPopup(props: {
 
         <div className="flex items-start justify-between gap-3" style={{ padding: "28px 35px 0" }}>
           <div className="flex items-center gap-4">
-            <div className="relative" style={{ width: 52, height: 52 }} aria-hidden>
-              {/* Native Figma SVGs — preserve root width/height attributes */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={ASSET.halo} alt="" width={52} height={52} />
-              <span className="absolute inset-0 flex items-center justify-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={ASSET.analyse} alt="" width={30} height={30} />
-              </span>
-            </div>
             <p
               className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7477ed]"
               data-testid="sas-create-progress-kicker"
@@ -243,12 +233,9 @@ export function SasCreateProgressPopup(props: {
                         height={35}
                         className="fig-sas-progress-ring-spin"
                         data-terminal={announcement.announceComplete ? "1" : "0"}
+                        data-testid="sas-create-progress-spin"
                         aria-hidden
                       />
-                      <span className="absolute inset-0 flex items-center justify-center">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={ASSET.evaluation} alt="" width={19} height={19} />
-                      </span>
                       <span className="sr-only">
                         {current ? "Étape en cours" : null}
                       </span>

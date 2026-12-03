@@ -105,9 +105,27 @@ describe("project projection sync", () => {
       context: "ready",
       qualificationStatus: "RUNNING",
     });
-    expect(contextOnly.context).toBe("done");
-    expect(contextOnly.cycles).toBe("running");
+    expect(contextOnly.context).toBe("running");
+    expect(contextOnly.cycles).toBe("pending");
     expect(contextOnly.reply).toBe("pending");
+
+    const consolidated = preparationContinuityMarks({
+      projectCreated: true,
+      context: "ready",
+      qualificationStatus: "RUNNING",
+      contextConsolidation: "confirmed",
+    });
+    expect(consolidated.context).toBe("done");
+    expect(consolidated.cycles).toBe("running");
+
+    const partial = preparationContinuityMarks({
+      projectCreated: true,
+      context: "ready",
+      qualificationStatus: "PROPOSED",
+      contextConsolidation: "partial",
+    });
+    expect(partial.context).toBe("incomplete");
+    expect(partial.cycles).toBe("done");
 
     const failedContext = preparationContinuityMarks({
       projectCreated: true,

@@ -169,6 +169,12 @@ export const QualifiedIntentItemSchema = z.object({
       /** Raised 500→5000 (2026-11-19): SUBJECT synthesis / rich ACQUIS were failing LIVE schema validation (CampusNova UNKNOWN). */
       knowledgeStatement: z.string().max(5000).optional(),
       epistemic: KnowledgeEpistemicSchema.optional(),
+      /**
+       * Constitutive message ids for this proposal. Studio keeps only ids
+       * that belong to the authorized preparation. Absence is not filled
+       * with a generic anchor.
+       */
+      sourceMessageIds: z.array(z.string().max(120)).max(12).optional(),
       subjectTitle: z.string().max(120).optional(),
       subjectId: z.string().max(120).optional(),
       /**
@@ -190,6 +196,8 @@ export const QualifiedIntentItemSchema = z.object({
       supersedesAcquisId: z.string().max(120).optional(),
       /** When an ACQUIS factually closes an open point, Nora may cite its id. */
       resolvesOpenPointId: z.string().max(120).optional(),
+      /** Reformulate an existing open point without closing it. A partial answer stays open. */
+      revisesOpenPointId: z.string().max(120).optional(),
       /**
        * E1-REL-04 — short canonical open-point title (métier), distinct from detailed statement.
        * Studio persists it; display must not re-derive via LLM.
@@ -1152,11 +1160,13 @@ export type KnowledgeCapitalisationProposal = {
   continuityReason?: string;
   supersedesAcquisId?: string;
   resolvesOpenPointId?: string;
+  revisesOpenPointId?: string;
   relevantAcquisIds?: string[];
   relevantOpenPointIds?: string[];
   openPointTitle?: string;
   subjectOrganization?: "MERGE" | "SPLIT" | "DETACH";
   mergeSourceSubjectId?: string;
+  sourceMessageIds?: string[];
 };
 
 /**
@@ -1213,11 +1223,13 @@ export function extractKnowledgeProposals(
       continuityReason: intent.parameters.continuityReason?.trim() || undefined,
       supersedesAcquisId: intent.parameters.supersedesAcquisId?.trim() || undefined,
       resolvesOpenPointId: intent.parameters.resolvesOpenPointId?.trim() || undefined,
+      revisesOpenPointId: intent.parameters.revisesOpenPointId?.trim() || undefined,
       relevantAcquisIds: intent.parameters.relevantAcquisIds?.filter(Boolean),
       relevantOpenPointIds: intent.parameters.relevantOpenPointIds?.filter(Boolean),
       openPointTitle: intent.parameters.openPointTitle?.trim() || undefined,
       subjectOrganization: intent.parameters.subjectOrganization,
       mergeSourceSubjectId: intent.parameters.mergeSourceSubjectId?.trim() || undefined,
+      sourceMessageIds: intent.parameters.sourceMessageIds?.map((id) => id.trim()).filter(Boolean),
     });
   }
   return out;

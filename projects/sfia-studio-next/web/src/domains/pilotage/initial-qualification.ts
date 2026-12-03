@@ -25,6 +25,11 @@ import {
   initialQualificationComposerReason,
   isInitialQualificationComposerLocked,
 } from "@/domains/pilotage/qualification-lock";
+import {
+  consolidateInitialProjectContext,
+  consolidationTrajectorySnippet,
+  type ContextConsolidationRecord,
+} from "@/domains/preparation/initial-context-consolidation";
 import type {
   InitialQualificationProjection,
   QualificationPhase,
@@ -74,6 +79,7 @@ function rowToProjection(
   row: typeof trajectoryQualificationOperations.$inferSelect,
   forecastSteps: InitialQualificationProjection["forecastSteps"],
   clarificationQuestion: string | null,
+  contextConsolidation: InitialQualificationProjection["contextConsolidation"] = null,
 ): InitialQualificationProjection {
   const status = row.status as QualificationStatus;
   const phase = row.phase as QualificationPhase;
@@ -123,7 +129,25 @@ function rowToProjection(
     forecastSteps,
     clarificationQuestion,
     errorCode: row.errorCode,
+    contextConsolidation,
   };
+}
+
+function parseConsolidationStatus(
+  raw: unknown,
+): InitialQualificationProjection["contextConsolidation"] {
+  if (!raw || typeof raw !== "object") return null;
+  const status = (raw as { status?: unknown }).status;
+  if (
+    status === "pending" ||
+    status === "running" ||
+    status === "confirmed" ||
+    status === "partial" ||
+    status === "failed"
+  ) {
+    return status;
+  }
+  return null;
 }
 
 function parseResultJson(raw: unknown): {
@@ -131,6 +155,9 @@ function parseResultJson(raw: unknown): {
   forecastSteps: InitialQualificationProjection["forecastSteps"];
   assistantContent: string | null;
   orientation: string | null;
+  contextConsolidation: InitialQualificationProjection["contextConsolidation"];
+  contextBrief: string;
+  consolidationRecord: ContextConsolidationRecord | null;
 } {
   if (!raw || typeof raw !== "object") {
     return {
@@ -138,6 +165,9 @@ function parseResultJson(raw: unknown): {
       forecastSteps: null,
       assistantContent: null,
       orientation: null,
+      contextConsolidation: null,
+      contextBrief: "",
+      consolidationRecord: null,
     };
   }
   const o = raw as Record<string, unknown>;
@@ -146,7 +176,21 @@ function parseResultJson(raw: unknown): {
   const forecastSteps = parseForecastJson(o.forecastSteps);
   const assistantContent = typeof o.assistantContent === "string" ? o.assistantContent : null;
   const orientation = typeof o.orientation === "string" ? o.orientation : null;
-  return { clarificationQuestion, forecastSteps, assistantContent, orientation };
+  const contextConsolidation = parseConsolidationStatus(o.contextConsolidation);
+  const record =
+    o.contextConsolidation && typeof o.contextConsolidation === "object"
+      ? (o.contextConsolidation as ContextConsolidationRecord)
+      : null;
+  const contextBrief = typeof record?.contextBrief === "string" ? record.contextBrief : "";
+  return {
+    clarificationQuestion,
+    forecastSteps,
+    assistantContent,
+    orientation,
+    contextConsolidation,
+    contextBrief,
+    consolidationRecord: contextConsolidation ? record : null,
+  };
 }
 
 /** P0-02 — stable assistant body for resume; never rebuild a divergent summary. */
@@ -198,7 +242,12 @@ export async function getQualificationProjection(
   )[0];
   if (!row) return null;
   const parsed = parseResultJson(row.resultJson);
-  return rowToProjection(row, parsed.forecastSteps, parsed.clarificationQuestion);
+  return rowToProjection(
+    row,
+    parsed.forecastSteps,
+    parsed.clarificationQuestion,
+    parsed.contextConsolidation,
+  );
 }
 
 export async function ensureInitialQualification(input: {
@@ -567,6 +616,7 @@ async function buildCognitiveForecast(input: {
   projection: ReturnType<typeof parseProjectionJson> | null;
   previewSummary: string;
   projectName: string;
+  knowledgeBrief?: string;
 }): Promise<{
   built: ForecastBuildResult;
   structureSource: "NORA_COGNITIVE" | "STRUCTURED_FALLBACK";
@@ -654,6 +704,7 @@ async function buildCognitiveForecast(input: {
         input.previewSummary
           ? `Synthèse SAS: ${input.previewSummary.slice(0, 1200)}`
           : "",
+        consolidationTrajectorySnippet(input.knowledgeBrief),
         `Catalogue cycles SFIA (uniquement ces types — guidance CKI référentielle):\n${catalogLines}`,
       ].filter(Boolean),
       policyOverride: slimPolicy,
@@ -727,6 +778,7 @@ async function buildCognitiveTrajectoryNarrative(input: {
   initialScope?: string;
   openQuestions?: string[];
   previewSummary?: string;
+  knowledgeBrief?: string;
 }): Promise<{ content: string; source: "NORA_COGNITIVE" | "STRUCTURED_FALLBACK" }> {
   if (input.built.kind === "CLARIFICATION") {
     return { content: input.built.question, source: "STRUCTURED_FALLBACK" };
@@ -774,6 +826,7 @@ async function buildCognitiveTrajectoryNarrative(input: {
           ? `Points ouverts: ${input.openQuestions.join(" · ")}`
           : "Points ouverts: (aucun structuré)",
         input.previewSummary ? `Synthèse SAS: ${input.previewSummary.slice(0, 1200)}` : "",
+        consolidationTrajectorySnippet(input.knowledgeBrief),
         `Orientation D5: ${input.built.orientation}`,
         `Étapes D5 (autorité structure):\n${stepLines}`,
         `Résumé D5: ${input.built.summary}`,
@@ -815,7 +868,12 @@ export async function processInitialQualification(
 
   if (TERMINAL.has(row.status as QualificationStatus) && !opts?.force) {
     const parsed = parseResultJson(row.resultJson);
-    return rowToProjection(row, parsed.forecastSteps, parsed.clarificationQuestion);
+    return rowToProjection(
+      row,
+      parsed.forecastSteps,
+      parsed.clarificationQuestion,
+      parsed.contextConsolidation,
+    );
   }
 
   /** DEV visual capture only — freeze PENDING/RUNNING so 09.10 / 05.17 remain observable. */
@@ -825,7 +883,12 @@ export async function processInitialQualification(
     !opts?.force
   ) {
     const parsed = parseResultJson(row.resultJson);
-    return rowToProjection(row, parsed.forecastSteps, parsed.clarificationQuestion);
+    return rowToProjection(
+      row,
+      parsed.forecastSteps,
+      parsed.clarificationQuestion,
+      parsed.contextConsolidation,
+    );
   }
 
   const ownerToken = newId("iqtk");
@@ -890,6 +953,7 @@ export async function processInitialQualification(
     return getQualificationProjection(row.pilotId, projectId);
   }
 
+  let consolidationRecord: ContextConsolidationRecord | null = null;
   try {
     const prep = (
       await db
@@ -1001,10 +1065,63 @@ export async function processInitialQualification(
       }
     }
 
+    const priorConsolidation = parseResultJson(claimed.priorResult);
+    const priorRecord = priorConsolidation.consolidationRecord;
+    const alreadyDurable =
+      priorRecord?.status === "confirmed" ||
+      (priorRecord?.status === "partial" && (priorRecord.writes?.durable ?? 0) > 0);
+    if (alreadyDurable && priorRecord) {
+      consolidationRecord = priorRecord;
+    } else {
+      const running = await updateOpIfOwner(claimed.id, ownerToken, {
+        phase: "ANALYZING",
+        resultJson: {
+          contextConsolidation: {
+            status: "running",
+            coverage: "none",
+            providerMode: "unavailable",
+            reason: "IN_PROGRESS",
+            writes: { subjects: 0, summaries: 0, acquis: 0, openPoints: 0, durable: 0 },
+            proposalCount: 0,
+            messageCount: 0,
+            omittedMessages: 0,
+            modelRequested: null,
+            effortRequested: null,
+            durationMs: null,
+            usage: null,
+            contextBrief: "",
+            humanDecisionCreated: false,
+          } satisfies ContextConsolidationRecord,
+        },
+      });
+      if (!running) return getQualificationProjection(claimed.pilotId, projectId);
+      consolidationRecord = await consolidateInitialProjectContext({
+        pilotId: claimed.pilotId,
+        projectId,
+        preparationId: claimed.preparationId,
+        projectName: name,
+        intention: projection?.intention?.value ?? "",
+        desiredOutcome: projection?.desiredOutcome?.value ?? "",
+        initialScope: projection?.initialScope?.value ?? "",
+        openQuestions: (projection?.openQuestions ?? [])
+          .map((question) => question.value?.trim() || "")
+          .filter(Boolean),
+        previewSummary: prep?.previewSummary ?? "",
+        assertStillOwner: () => stillOwnsOperation(claimed.id, ownerToken),
+        ownerFence: { operationId: claimed.id, ownerToken },
+        operationId: claimed.id,
+      });
+      const saved = await updateOpIfOwner(claimed.id, ownerToken, {
+        resultJson: { contextConsolidation: consolidationRecord },
+      });
+      if (!saved) return getQualificationProjection(claimed.pilotId, projectId);
+    }
+
     const cognitive = await buildCognitiveForecast({
       projection,
       previewSummary: prep?.previewSummary ?? "",
       projectName: name,
+      knowledgeBrief: consolidationRecord?.contextBrief,
     });
     const validated = validateStructuredForecast(cognitive.built);
     const built: ForecastBuildResult = validated.ok
@@ -1030,6 +1147,7 @@ export async function processInitialQualification(
         .filter(Boolean)
         .slice(0, 8),
       previewSummary: prep?.previewSummary ?? "",
+      knowledgeBrief: consolidationRecord?.contextBrief,
     });
     const assistantContent = narrative.content;
 
@@ -1042,6 +1160,7 @@ export async function processInitialQualification(
         assistantContent,
         narrativeSource: narrative.source,
         structureSource: cognitive.structureSource,
+        contextConsolidation: consolidationRecord,
       };
     } else {
       trajectoryRevisionId = await publishProposedTrajectory({
@@ -1064,6 +1183,7 @@ export async function processInitialQualification(
         assistantContent,
         narrativeSource: narrative.source,
         structureSource: cognitive.structureSource,
+        contextConsolidation: consolidationRecord,
       };
       // Persist D5 pointer + stable content before message so crash can resume (P0-02).
       const mid = await updateOpIfOwner(claimed.id, ownerToken, {
@@ -1132,7 +1252,7 @@ export async function processInitialQualification(
       assistantMessageId: systemMessageId,
       errorCode,
       ownerToken: null,
-      resultJson: { kind: "FAILED", errorCode },
+      resultJson: { kind: "FAILED", errorCode, contextConsolidation: consolidationRecord },
     });
     if (!failedOk) {
       return getQualificationProjection(claimed.pilotId, projectId);

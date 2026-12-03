@@ -9,16 +9,10 @@ import {
   CYCLE_OBJECTIVE_PENDING_LABEL,
   displayableCycleObjective,
 } from "@/domains/pilotage/cycle-objective-display";
-
-const CYCLE_LABELS: Record<string, string> = {
-  CADRAGE: "Cadrage",
-  CONCEPTION_FONCTIONNELLE: "Conception fonctionnelle",
-  UX_UI: "Conception UX",
-  BACKLOG: "Backlog",
-};
+import { cycleTypeSentenceLabel } from "@/domains/pilotage/cycle-type-labels";
 
 function labelCycle(type: string): string {
-  return CYCLE_LABELS[type] ?? type.replace(/_/g, " ");
+  return cycleTypeSentenceLabel(type);
 }
 
 type DetailView =
@@ -369,12 +363,14 @@ function AnalyzingCard(props: { uiStep: number; onOpenTravail: () => void }) {
         </span>
         <span className="mx-3"> </span>
         <span className={step === 2 ? "text-[#f3f5ff]" : step > 2 ? "text-[#6CDBBA]" : ""}>
-          {step > 2 ? "✓" : step === 2 ? "●" : "○"} Identification des cycles · {Math.min(step, 2)} / 3
+          {step > 2 ? "✓" : step === 2 ? "●" : "○"} Consolidation du contexte
         </span>
         <span className="mx-3"> </span>
         <span className={step >= 3 ? "text-[#f3f5ff]" : ""}>
-          {step >= 3 ? "●" : "○"} Réponse de Nora à venir
+          {step >= 3 ? "●" : "○"} Proposition de trajectoire
         </span>
+        <span className="mx-3"> </span>
+        <span className="text-[#a3b0c7]">○ Réponse de Nora à venir</span>
       </p>
       <button
         type="button"
@@ -459,6 +455,7 @@ function PropositionInitialeCard(props: {
                 {step.rationale ? (
                   <p className="line-clamp-3 text-sm text-[#a3b0c7]">{step.rationale}</p>
                 ) : null}
+                <p className="text-sm font-semibold text-[#7477ed]">Voir le détail du cycle ↗</p>
               </button>
               {idx < props.forecast.length - 1 ? (
                 <span className="self-center text-[#7787a4]" aria-hidden>
@@ -475,8 +472,7 @@ function PropositionInitialeCard(props: {
         data-testid="trajectory-proposal-waiting"
       >
         <p className="text-sm text-[#a3b0c7]">
-          Proposition non retenue — en attente d&apos;une décision du Pilote. Aucun cycle n&apos;est
-          ouvert.
+          Proposition en attente de décision du Pilote. Aucun cycle n&apos;est ouvert.
         </p>
       </div>
 

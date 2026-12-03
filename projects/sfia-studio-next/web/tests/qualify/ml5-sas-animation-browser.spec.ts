@@ -62,6 +62,21 @@ test("SAS-ANIM — ring spin computed styles normal + reduced-motion", async ({
       const el = document.querySelector(".fig-sas-progress-ring-spin");
       if (!el) return { label: lbl, present: false };
       const cs = getComputedStyle(el);
+      const canvas = document.createElement("canvas");
+      canvas.width = 36;
+      canvas.height = 36;
+      const ctx = canvas.getContext("2d");
+      let ink = "";
+      if (ctx && el instanceof HTMLImageElement && el.complete) {
+        const m = new DOMMatrix(cs.transform);
+        ctx.translate(18, 18);
+        ctx.transform(m.a, m.b, m.c, m.d, 0, 0);
+        ctx.drawImage(el, -17.5, -17.5, 35, 35);
+        const pixels = ctx.getImageData(0, 0, 36, 36).data;
+        const cells: number[] = [];
+        for (let i = 3; i < pixels.length; i += 16) cells.push(pixels[i] > 24 ? 1 : 0);
+        ink = cells.join("");
+      }
       return {
         label: lbl,
         present: true,
@@ -69,6 +84,7 @@ test("SAS-ANIM — ring spin computed styles normal + reduced-motion", async ({
         animationDuration: cs.animationDuration,
         animationPlayState: cs.animationPlayState,
         transform: cs.transform,
+        ink,
         reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)")
           .matches,
       };
@@ -96,6 +112,8 @@ test("SAS-ANIM — ring spin computed styles normal + reduced-motion", async ({
     transformChanged:
       Boolean(s1.present && s2.present) &&
       (s1.transform !== s2.transform || s2.transform !== s3.transform),
+    visibleShapeChanged: [s1, s2, s3].every((sample) => sample.ink && sample.ink.includes("1")) &&
+      (s1.ink !== s2.ink || s2.ink !== s3.ink),
     normalHasSpinName: /spin|fig-sas/i.test(String(s1.animationName || "")),
     playStateRunning: s1.animationPlayState === "running",
     reducedHonored:
@@ -113,6 +131,7 @@ test("SAS-ANIM — ring spin computed styles normal + reduced-motion", async ({
   expect(report.playStateRunning).toBe(true);
   // Temporal proof: transform must change across samples when not reduced.
   expect(report.transformChanged).toBe(true);
+  expect(report.visibleShapeChanged).toBe(true);
   expect(report.reducedHonored).toBe(true);
 
   // Dismiss to avoid leaving hung create UI

@@ -70,7 +70,8 @@ export function sasPresentationCopy(stage: SasPresentationStage): SasPresentatio
         stage,
         kicker: "CLARIFICATION EN COURS",
         title: "Donnons une forme à votre idée",
-        subtitle: "Nora reformule ce qu'elle comprend et vous pose une question utile à la fois.",
+        subtitle:
+          "Nora reformule ce qu'elle comprend et vous aide à préciser les éléments utiles pour démarrer.",
         panelBadge: "Clarification",
         panelBadgeTone: "amber",
         maturityTitle: "●  Clarification",

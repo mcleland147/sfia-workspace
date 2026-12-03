@@ -52,6 +52,9 @@ export type HistorySearchItem = {
   createdAt: string;
   generationId: string | null;
   preview: string;
+  totalLength: number;
+  /** Offset of the lexical match. Null when the preview is only the start. */
+  matchOffset: number | null;
   coverage: HistoryCoverage;
   /** Lexical accelerator hit only — never used as exclusivity filter (C-05). */
   lexicalHit?: boolean;
@@ -220,10 +223,28 @@ async function revalidateScope(
   return fresh;
 }
 
-function previewOf(content: string): string {
+function previewOf(content: string, query?: string): {
+  preview: string;
+  matchOffset: number | null;
+  coversAll: boolean;
+} {
+  const needle = query?.trim().toLowerCase() ?? "";
+  const at = needle ? content.toLowerCase().indexOf(needle) : -1;
+  if (at >= 0) {
+    const start = Math.max(0, at - 80);
+    const end = Math.min(content.length, start + PREVIEW_CHARS);
+    return {
+      preview: content.slice(start, end).replace(/\s+/g, " ").trim(),
+      matchOffset: at,
+      coversAll: start === 0 && end === content.length,
+    };
+  }
   const t = content.replace(/\s+/g, " ").trim();
-  if (t.length <= PREVIEW_CHARS) return t;
-  return `${t.slice(0, PREVIEW_CHARS)}…`;
+  return {
+    preview: t.length <= PREVIEW_CHARS ? t : `${t.slice(0, PREVIEW_CHARS)}…`,
+    matchOffset: null,
+    coversAll: content.length <= PREVIEW_CHARS,
+  };
 }
 
 /**
@@ -331,6 +352,7 @@ export async function searchConversationHistory(input: {
   const hasMore = rows.length > pageSize;
   const items: HistorySearchItem[] = page.map((r) => {
     const lexicalHit = qSafe ? r.content.toLowerCase().includes(qSafe) : false;
+    const located = previewOf(r.content, qSafe || undefined);
     return {
       messageId: r.id,
       conversationId: r.conversationId,
@@ -339,8 +361,10 @@ export async function searchConversationHistory(input: {
       status: r.status,
       createdAt: r.createdAt.toISOString(),
       generationId: r.generationId,
-      preview: previewOf(r.content),
-      coverage: "COMPLETE" as HistoryCoverage,
+      preview: located.preview,
+      totalLength: r.content.length,
+      matchOffset: located.matchOffset,
+      coverage: located.coversAll ? ("COMPLETE" as HistoryCoverage) : ("PARTIAL" as HistoryCoverage),
       // Hint only — clients/Nora may prioritize lexicalHit=true without excluding others.
       ...(qSafe ? { lexicalHit } : {}),
     };

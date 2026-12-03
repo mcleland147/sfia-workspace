@@ -662,8 +662,10 @@ export function assertHonestSynthesisInput(input: {
   contradictions: ContradictionFinding[];
   sources: QualifiedSource[];
 }): { ok: true } | { ok: false; reason: string } {
+  // Epistemic overclaim only. A business verb such as « confirme la réception »
+  // is not a claim that the synthesis itself is established.
   const claimsEstablished =
-    /(^|[^\p{L}\p{N}_])(établi|etabli|confirmé|confirme|prouvé|prouve|certain|définitif|definitif)(?=[^\p{L}\p{N}_]|$)/iu.test(
+    /(^|[^\p{L}\p{N}_])(il est établi|il est etabli|c'est établi|c'est etabli|est établi que|est etabli que|fait établi|fait etabli|c'est confirmé|est confirmé|fait confirmé|c'est prouvé|est prouvé|il est prouvé|c'est certain|il est certain|c'est définitif|est définitif|il est définitif)(?=[^\p{L}\p{N}_]|$)/iu.test(
       input.summaryMarkdown,
     );
   const hasUnresolved = input.contradictions.some((c) => c.status === "UNRESOLVED");

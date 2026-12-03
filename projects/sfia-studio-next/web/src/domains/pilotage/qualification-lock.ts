@@ -19,12 +19,12 @@ export function initialQualificationComposerReason(
     return "La qualification initiale de trajectoire est en cours de réconciliation — le compositeur est temporairement indisponible.";
   }
   if (q.phase === "PUBLISHING") {
-    return "Nora finalise la proposition de trajectoire (étape 3/3) — le compositeur est verrouillé jusqu'à la restitution.";
+    return "Nora prépare la proposition de trajectoire (étape 3/4) — le compositeur est verrouillé jusqu'à la restitution.";
   }
   if (q.phase === "ANALYZING") {
-    return "Nora analyse votre intention pour proposer une trajectoire (étape 2/3) — le compositeur est verrouillé.";
+    return "Nora consolide le contexte du projet (étape 2/4) — le compositeur est verrouillé.";
   }
-  return "Qualification initiale de trajectoire en cours (étape 1/3) — le compositeur est verrouillé jusqu'à la proposition ou une clarification.";
+  return "Création du projet en cours (étape 1/4) — le compositeur est verrouillé jusqu'à la consolidation du contexte.";
 }
 
 export function blocksPilotTurnAdmission(q: InitialQualificationProjection | null | undefined): boolean {

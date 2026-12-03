@@ -1,3 +1,39 @@
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-JOURNAL-RECONCILIATION
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE non modifiée.
+- **branch**: `fix/next-initial-context-consolidation`
+- **HEAD_base**: `bf4c95a5def1d674cba45a31c0b0de121fb202ff`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: la consolidation initiale peut organiser plusieurs sujets et sous-sujets sans quota. Un fil multisegment relit le Journal entre les segments et se termine par une réconciliation. La propriété de l'opération est contrôlée dans la transaction d'écriture. Une synthèse plus récente est conservée. Le verbe métier « confirme » ne bloque plus une synthèse. Les écarts d'interface de la réception Equipéo sont corrigés ou qualifiés. Equipéo et Intervenio ne sont pas réécrits.
+- **preuves**: tests unitaires d'honnêteté de synthèse. Test PostgreSQL sur `sfia_next_e2e` : perte de propriété avant écriture, perte de propriété dans la transaction, segment suivant qui voit l'acquis du précédent, appel de réconciliation seulement si plusieurs segments. Qualification LIVE DEV, Luna medium, projet isolé Réseau Valclaire : parent et deux sous-sujets, puis révision de la livraison hebdomadaire en mardi et vendredi avec historique conservé, point ouvert maintenu sur la signature des achats.
+- **reserves**: la consolidation initiale de ce scénario n'a pas créé d'acquis ni le point ouvert ; ils sont apparus au tour d'évolution. La réconciliation multisegment est prouvée sur un double déterministe, pas sur un appel LIVE long. Les écrans authentifiés n'ont pas été reparcourus dans ce cycle. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-CONTEXT-JOURNAL-EXPLOITATION
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE non modifiée.
+- **branch**: `fix/next-initial-context-consolidation`
+- **HEAD_base**: `92544383b0fb8ce94082b91628a1337344e3ed49`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: la consolidation initiale analyse le fil complet, par segments de messages entiers si un appel ne suffit pas. Chaque proposition cite ses messages sources, vérifiés par Studio. Le Journal devient un outil de lecture de Nora (`read_subject_knowledge`, historique au-delà des messages rattachés). La propriété de l'opération est revérifiée avant l'écriture. Le sas reste non bloquant. Les projets déjà créés ne sont pas reconsolidés.
+- **preuves**: tests unitaires de couverture (message au-delà de 4 000 caractères, fait au milieu d'un fil au-delà de 24 000, correction finale, segmentation sans perte, refus d'un identifiant étranger). Test PostgreSQL sur `sfia_next_e2e` : provenance du message ancien, synthèse à plusieurs messages, identifiant étranger écarté, aucune écriture si la propriété est perdue, reprise sans doublon. Qualification LIVE DEV sur un projet isolé : consolidation confirmée, acquis sourcés sur les messages réels, puis lecture du fait placé en fin de message long.
+- **reserves**: la première consolidation n'a pas retenu ce fait de fin de message. Nora l'a retrouvé ensuite en relisant le fil. La réception utilisateur n'est pas faite. Intervenio RECETTE inchangé. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-INITIAL-CONTEXT-CONSOLIDATION
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE non modifiée.
+- **branch**: `fix/next-initial-context-consolidation`
+- **HEAD_base**: `a7942d3ffb3374069dc6a2c6b813c68cf29c601b`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: l'étape 2 de la création devient une consolidation cognitive de Nora, obligatoire après la création durable. Elle consomme le fil du sas et le Journal existant, écrit par les propriétaires D4, puis la trajectoire consomme ce résultat. Le spinner de progression utilise un arc asymétrique. Les libellés de clarification, de confirmation et de trajectoire proposée sont alignés sur leur état.
+- **preuves**: tests unitaires du statut, de la troncature et de la forme animée. Test PostgreSQL déterministe sur `sfia_next_e2e` : écritures, hiérarchie, synthèse, point ouvert, absence de décision, dépendance de la trajectoire, reprise sans doublon. Une consolidation LIVE DEV, Luna medium, a confirmé des synthèses et des points ouverts sur un projet synthétique isolé. Le même appel n'a pas ajouté d'acquis nouveau.
+- **reserves**: la réception RECETTE et la reconsolidation d'Intervenio ne sont pas faites. N01 reste accepté avec réserves. N02 reste suspendu. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-02-STUDIO-NEXT-COMMON-CANDIDATE
 
 - **date_local**: 2026-12-02 (Europe/Paris)

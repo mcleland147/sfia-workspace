@@ -4051,10 +4051,10 @@ export default function ProjectPage() {
               <div className="fig-inspector-rule" aria-hidden />
               <p className="fig-inspector-section">Repères</p>
               <div className="fig-inspector-card" data-testid="travail-aside-recents">
-                <p className="fig-inspector-card-title">Éléments récents</p>
+                <p className="fig-inspector-card-title">Vos consultations récentes</p>
                 {recentItems.length === 0 ? (
                   <p className="fig-inspector-card-body" data-testid="travail-aside-recents-empty">
-                    Aucun élément consulté récemment.
+                    Aucun élément ouvert par vous pour le moment.
                   </p>
                 ) : (
                   <ul className="mt-1 space-y-1" data-testid="travail-aside-recents-list">

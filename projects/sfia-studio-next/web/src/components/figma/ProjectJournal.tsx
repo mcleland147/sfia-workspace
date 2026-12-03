@@ -196,6 +196,33 @@ function buildSubjectTree(subjects: JournalSubject[]) {
   return byParent;
 }
 
+function subjectKindLabel(
+  subject: JournalSubject,
+  tree: Map<string | null, JournalSubject[]>,
+  byId: Map<string, JournalSubject>,
+): string {
+  const hasChildren = (tree.get(subject.id) ?? []).length > 0;
+  const hasParent = Boolean(subject.parentSubjectId && byId.has(subject.parentSubjectId));
+  if (hasParent && hasChildren) return "Sous-sujet parent";
+  if (hasParent) return "Sous-sujet";
+  if (hasChildren) return "Sujet parent";
+  return "Sujet autonome";
+}
+
+function readableExcerpt(raw: string): string {
+  return raw
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/(\*\*|__)(.*?)\1/g, "$2")
+    .replace(/(\*|_)(.*?)\1/g, "$2")
+    .replace(/^\s*[-*+]\s+/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function subjectBreadcrumb(
   subjectId: string,
   byId: Map<string, JournalSubject>,
@@ -760,7 +787,7 @@ export function ProjectJournal(props: {
                     </p>
                   ) : null}
                   <span className="journal-viewer-type" data-testid="journal-viewer-subject-kind">
-                    {isParentSelected ? "Sujet parent" : "Sujet autonome"}
+                    {subjectKindLabel(selectedSubject, tree, byId)}
                   </span>
                 </div>
                 <div className="journal-viewer-actions">
@@ -858,7 +885,14 @@ export function ProjectJournal(props: {
                                   data-subject-id={a.subjectId ?? ""}
                                   data-testid={`journal-acquis-${a.id}`}
                                 >
-                                  {editorialDisplayBullet(a.statement)}
+                                  {a.statement.trim().length > 160 ? (
+                                    <details>
+                                      <summary>{editorialDisplayBullet(a.statement)}</summary>
+                                      <p>{a.statement}</p>
+                                    </details>
+                                  ) : (
+                                    a.statement
+                                  )}
                                 </li>
                               ))}
                             </ul>
@@ -871,7 +905,14 @@ export function ProjectJournal(props: {
                                 <ul className="journal-bullet-list">
                                   {overflowAcquis.map((a) => (
                                     <li key={a.id} className="journal-acquis-line">
-                                      {editorialDisplayBullet(a.statement)}
+                                      {a.statement.trim().length > 160 ? (
+                                    <details>
+                                      <summary>{editorialDisplayBullet(a.statement)}</summary>
+                                      <p>{a.statement}</p>
+                                    </details>
+                                  ) : (
+                                    a.statement
+                                  )}
                                     </li>
                                   ))}
                                 </ul>
@@ -1019,12 +1060,14 @@ export function ProjectJournal(props: {
                     <hr className="journal-aside-sep" />
                     <p className="journal-aside-meta-label">{COPY.asideNature}</p>
                     <p className="journal-aside-meta-value">
-                      {isParentSelected ? "Sujet parent" : "Sujet autonome"}
+                      {selectedSubject ? subjectKindLabel(selectedSubject, tree, byId) : "Sujet"}
                     </p>
                     <p className="journal-aside-meta-desc">
-                      {isParentSelected
-                        ? "Thème structurant avec sous-sujets consultables."
-                        : "Fiche dédiée à un axe capitalisé du projet."}
+                      {selectedSubject?.parentSubjectId
+                        ? "Fiche rattachée à un sujet parent. Son détail reste dans cette fiche."
+                        : isParentSelected
+                          ? "Thème structurant avec sous-sujets consultables."
+                          : "Fiche dédiée à un axe capitalisé du projet."}
                     </p>
                     <hr className="journal-aside-sep" />
                     <p className="journal-aside-meta-label" data-testid="journal-aside-sources">{COPY.asideSourcesHist}</p>
@@ -1588,7 +1631,7 @@ function SourceChip(props: {
       </span>
       {roleHint ? <span className="journal-source-label">{roleHint}</span> : null}
       {excerpt ? (
-        <span className="journal-source-excerpt">« {excerpt} »</span>
+        <span className="journal-source-excerpt">« {readableExcerpt(excerpt)} »</span>
       ) : (
         <span className="journal-row-desc">{s.detail.slice(0, 140)}</span>
       )}

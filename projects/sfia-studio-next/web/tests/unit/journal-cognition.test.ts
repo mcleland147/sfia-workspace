@@ -177,6 +177,23 @@ describe("journal-cognition (J-C04 / J-C06 deterministic)", () => {
     expect(r.ok).toBe(false);
   });
 
+  it("does not treat a business confirmation verb as an epistemic overclaim", () => {
+    const r = assertHonestSynthesisInput({
+      summaryMarkdown:
+        "Le référent destinataire confirme la réception. Les RH transmettent le fichier le lundi et le jeudi.",
+      contradictions: [],
+      sources: [
+        {
+          sourceKind: "message",
+          currentness: "HISTORICAL",
+          epistemic: "hypothesized",
+          detail: "message du Pilote",
+        },
+      ],
+    });
+    expect(r.ok).toBe(true);
+  });
+
   it("E06-03 — declared main+SHA without remote verify is UNVERIFIED not CURRENT", async () => {
     const { qualifyProvenanceSource } = await import("@/domains/knowledge/journal-cognition");
     const q = await qualifyProvenanceSource("pilot-test", {
