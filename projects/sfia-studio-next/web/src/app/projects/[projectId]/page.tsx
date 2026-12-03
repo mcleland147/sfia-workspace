@@ -4054,7 +4054,7 @@ export default function ProjectPage() {
                 <p className="fig-inspector-card-title">Vos consultations récentes</p>
                 {recentItems.length === 0 ? (
                   <p className="fig-inspector-card-body" data-testid="travail-aside-recents-empty">
-                    Vous n'avez pas encore ouvert d'élément dans ce projet.
+                    Aucun élément ouvert par vous pour le moment.
                   </p>
                 ) : (
                   <ul className="mt-1 space-y-1" data-testid="travail-aside-recents-list">
