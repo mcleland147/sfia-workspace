@@ -50,6 +50,7 @@ export function noteGitToolSource(
     prNumber?: number | null;
     sha?: string | null;
     repoLabel?: string | null;
+    ranges?: string[];
     notes?: string;
   },
 ): void {
@@ -63,10 +64,11 @@ export function noteGitToolSource(
   });
   recordToolSource(scope.sourceJournal, {
     kind: "GIT",
-    ref: input.ref.trim().slice(0, 240),
+    ref: input.ref.trim(),
     title,
     coverage: input.coverage,
     versionOrSha: input.sha ?? null,
+    ranges: input.ranges,
     notes: [input.operation, input.notes].filter(Boolean).join(" — ").slice(0, 220),
   });
 }

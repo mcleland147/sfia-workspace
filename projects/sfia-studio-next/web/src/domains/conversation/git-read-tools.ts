@@ -516,7 +516,13 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
             coverage: payload.coverage,
             path: args.path,
             sha: prov.commitSha,
-            notes: payload.coverage === "PARTIAL" ? "extrait borné" : "fichier lu",
+            ranges:
+              payload.coverage === "PARTIAL" ? [`0-${excerpt.length}`] : undefined,
+            notes: prov.blobSha
+              ? `commit ${prov.commitSha} ; blob ${prov.blobSha}`
+              : payload.coverage === "PARTIAL"
+                ? "extrait borné"
+                : "fichier lu",
           });
           emitObs({
             event_name: "d3.tool.read_git_file",
@@ -751,8 +757,11 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
             coverage: payload.coverage,
             path: args.path,
             sha: prov.commitSha,
+            ranges: pdf.ok
+              ? pdf.pagesAvailable.map((page) => `p:${page}-${page}`)
+              : undefined,
             notes: pdf.ok
-              ? `pages ${pdf.pagesAvailable.join(",")}`
+              ? `pages ${pdf.pagesAvailable.join(",")} ; blob ${prov.blobSha}`
               : pdf.reasonCode,
           });
           emitObs({

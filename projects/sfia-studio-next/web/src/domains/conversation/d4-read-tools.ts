@@ -559,6 +559,12 @@ export async function readProjectDocumentRevision(
       error_category: "ACCESS_DENIED",
       resource_ref: `document:${input.documentId}`,
     });
+    recordToolSource(scope.sourceJournal, {
+      kind: "D4",
+      ref: `document:${input.documentId}`,
+      coverage: "DENIED",
+      notes: "ACCESS_DENIED_OR_NOT_FOUND",
+    });
     return {
       status: "DENIED" as const,
       reason: "ACCESS_DENIED_OR_NOT_FOUND",
@@ -619,6 +625,14 @@ export async function readProjectDocumentRevision(
         resource_ref: `document:${owned.id}`,
         source_version: `v${latestAny.revisionNumber}`,
         meta: { revision_status: latestAny.status, chars_charged: charsCharged },
+      });
+      recordToolSource(scope.sourceJournal, {
+        kind: "D4",
+        ref: `document:${owned.id}/revision:${latestAny.id}`,
+        title: owned.title,
+        versionOrSha: `v${latestAny.revisionNumber}`,
+        coverage: "STALE",
+        notes: "REVISION_NOT_AVAILABLE",
       });
       return { ...denied, charsCharged };
     }
@@ -723,6 +737,10 @@ export async function readProjectDocumentRevision(
     title: owned.title,
     versionOrSha: `v${rev.revisionNumber}`,
     coverage: trimmed.coverage,
+    ranges:
+      trimmed.coverage === "PARTIAL" || offset > 0
+        ? [`c${offset}-${offset + trimmed.text.length}`]
+        : undefined,
     notes: "read_project_document_revision",
   });
 

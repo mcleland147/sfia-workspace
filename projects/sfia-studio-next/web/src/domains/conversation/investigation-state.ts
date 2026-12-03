@@ -37,20 +37,54 @@ function readingStrength(coverage: SourceCoverage | null | undefined): number {
   return 0;
 }
 
+function parseObservedInterval(
+  raw: string,
+): { unit: string; from: number; to: number } | null {
+  const match = raw.trim().match(/^(?:([a-z]+):)?(\d+)\s*[-–]\s*(\d+)$/i);
+  if (!match) return null;
+  const from = Number(match[2]);
+  const to = Number(match[3]);
+  if (!Number.isFinite(from) || !Number.isFinite(to) || to < from) return null;
+  return { unit: (match[1] ?? "c").toLowerCase(), from, to };
+}
+
+/** Same unit and overlapping or included ranges collapse. Different units stay apart. */
 export function unionObservedRanges(
   prior: string[] | null | undefined,
   next: string[] | null | undefined,
 ): string[] {
-  const seen = new Set<string>();
-  const out: string[] = [];
+  const loose: string[] = [];
+  const seenLoose = new Set<string>();
+  const byUnit = new Map<string, Array<{ from: number; to: number }>>();
   for (const raw of [...(prior ?? []), ...(next ?? [])]) {
     const trimmed = raw.trim();
-    const key = trimmed.replace(/\s+/g, "").toLowerCase();
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
-    out.push(trimmed);
+    if (!trimmed) continue;
+    const interval = parseObservedInterval(trimmed);
+    if (!interval) {
+      const key = trimmed.replace(/\s+/g, "").toLowerCase();
+      if (seenLoose.has(key)) continue;
+      seenLoose.add(key);
+      loose.push(trimmed);
+      continue;
+    }
+    const list = byUnit.get(interval.unit) ?? [];
+    list.push({ from: interval.from, to: interval.to });
+    byUnit.set(interval.unit, list);
   }
-  return out;
+  const merged: string[] = [];
+  for (const [unit, ranges] of byUnit) {
+    const sorted = ranges.sort((a, b) => a.from - b.from || a.to - b.to);
+    const folded: Array<{ from: number; to: number }> = [];
+    for (const range of sorted) {
+      const last = folded[folded.length - 1];
+      if (!last || range.from > last.to + 1) folded.push({ ...range });
+      else last.to = Math.max(last.to, range.to);
+    }
+    for (const range of folded) {
+      merged.push(unit === "c" ? `${range.from}-${range.to}` : `${unit}:${range.from}-${range.to}`);
+    }
+  }
+  return [...merged, ...loose];
 }
 
 function strongestReading(
@@ -76,36 +110,42 @@ export function mergeSourceObservations(
     if (prior.kind !== incoming.kind || prior.ref !== incoming.ref) return false;
     return (prior.versionOrSha ?? "").trim() === incomingVersion;
   });
-  const historical = strongestReading(
-    index >= 0 ? sources[index]?.historicalCoverage : null,
-    index >= 0 ? sources[index]?.coverage : null,
-    incoming.coverage,
-  );
-  let current = incoming.coverage;
   const prior = index >= 0 ? sources[index]! : null;
+  const attempt = incoming.lastAttempt ?? incoming.coverage;
+  const historical = strongestReading(
+    prior?.historicalCoverage,
+    readingStrength(prior?.coverage) > 0 ? prior?.coverage : null,
+    incoming.historicalCoverage,
+    incoming.lastAttempt ? null : incoming.coverage,
+  );
+  const versionlessDenial = sources.some(
+    (item) =>
+      item.kind === incoming.kind &&
+      item.ref === incoming.ref &&
+      !(item.versionOrSha ?? "").trim() &&
+      item.coverage === "DENIED",
+  );
+  let current = attempt;
   if (
-    prior &&
-    readingStrength(prior.coverage) >= 2 &&
-    incoming.coverage === "PARTIAL"
+    versionlessDenial &&
+    attempt !== "CONSULTED" &&
+    attempt !== "VERIFIED" &&
+    attempt !== "DENIED"
   ) {
+    current = "DENIED";
+  } else if (prior && readingStrength(prior.coverage) >= 2 && attempt === "PARTIAL") {
     current = prior.coverage;
   } else if (
     prior &&
-    (incoming.coverage === "DISCOVERED" || incoming.coverage === "UNKNOWN") &&
-    readingStrength(prior.coverage) > 0
+    (attempt === "DISCOVERED" || attempt === "UNKNOWN") &&
+    readingStrength(prior.coverage) > 0 &&
+    prior.coverage !== "DENIED"
   ) {
     current = prior.coverage;
-  } else if (
-    incoming.coverage === "DENIED" ||
-    incoming.coverage === "STALE" ||
-    incoming.coverage === "CONTRADICTORY"
-  ) {
-    current = incoming.coverage;
-  } else if (incoming.coverage === "CONSULTED" || incoming.coverage === "VERIFIED") {
-    current =
-      incoming.coverage === "VERIFIED" || prior?.coverage === "VERIFIED"
-        ? "VERIFIED"
-        : "CONSULTED";
+  } else if (attempt === "DENIED" || attempt === "STALE" || attempt === "CONTRADICTORY") {
+    current = attempt;
+  } else if (attempt === "CONSULTED" || attempt === "VERIFIED") {
+    current = attempt === "VERIFIED" || prior?.coverage === "VERIFIED" ? "VERIFIED" : "CONSULTED";
   }
   const merged: InvestigationSourceRef = {
     ...(prior ?? {}),
@@ -113,10 +153,17 @@ export function mergeSourceObservations(
     coverage: current,
     versionOrSha: incomingVersion ? incoming.versionOrSha : prior?.versionOrSha ?? null,
     historicalCoverage: historical,
-    lastAttempt: incoming.coverage,
+    lastAttempt: attempt,
     ranges: unionObservedRanges(prior?.ranges, incoming.ranges),
     title: incoming.title || prior?.title,
-    notes: [prior?.notes, incoming.notes].filter(Boolean).join("; ") || undefined,
+    notes:
+      [
+        prior?.notes,
+        incoming.notes,
+        prior && prior.coverage !== current ? `${prior.coverage}->${current}` : null,
+      ]
+        .filter(Boolean)
+        .join("; ") || undefined,
   };
   if (index < 0) return [...sources, merged];
   const copy = sources.slice();
@@ -128,6 +175,25 @@ export function mergeSourceObservations(
  * Canonical identity key for coverage — full path (not basename).
  * `git-file:arepo:path/to/file.ts@sha` → `path/to/file.ts`
  */
+/** Documentary identity. Repository, exact path and version stay in the key. */
+export function sourceProofIdentity(source: {
+  kind: string;
+  ref: string;
+  versionOrSha?: string | null;
+}): string {
+  const ref = source.ref.trim();
+  if (/^git-file:/i.test(ref) || /^git-pdf:/i.test(ref)) {
+    const parts = ref.split(":");
+    const repo = parts[1] ?? "";
+    const pathAndSha = parts.slice(2).join(":");
+    const at = pathAndSha.lastIndexOf("@");
+    const path = at > 0 ? pathAndSha.slice(0, at) : pathAndSha;
+    const version = (source.versionOrSha ?? (at > 0 ? pathAndSha.slice(at + 1) : "")).trim();
+    return `${source.kind}\n${repo}\n${path}\n${version}`;
+  }
+  return `${source.kind}\n${ref}\n${(source.versionOrSha ?? "").trim()}`;
+}
+
 export function canonicalSourcePathKey(ref: string): string {
   const raw = (ref || "").trim();
   if (!raw) return "";
@@ -143,6 +209,38 @@ export function canonicalSourcePathKey(ref: string): string {
   }
   if (/^git-commit:/i.test(raw)) return raw.toLowerCase();
   return stripSha(raw).replace(/\\/g, "/").toLowerCase();
+}
+
+/**
+ * A listed path is covered only by one repository, one exact path and one version.
+ * Another repository or another version does not satisfy it.
+ */
+export function coverageForListedKey(
+  key: string,
+  sources: InvestigationSourceRef[],
+): SourceCoverage | undefined {
+  const matches = sources.filter((source) => {
+    if (/^git-(?:file|pdf):/i.test(source.ref)) {
+      const pathAndSha = source.ref.split(":").slice(2).join(":");
+      const at = pathAndSha.lastIndexOf("@");
+      const path = (at > 0 ? pathAndSha.slice(0, at) : pathAndSha).replace(/\\/g, "/");
+      return path.toLowerCase() === key.toLowerCase();
+    }
+    return canonicalSourcePathKey(source.ref) === key;
+  });
+  if (matches.length === 0) return undefined;
+  const repos = new Set(matches.map((source) => source.ref.split(":")[1] ?? source.ref));
+  const paths = new Set(
+    matches.map((source) => {
+      if (!/^git-(?:file|pdf):/i.test(source.ref)) return source.ref;
+      const pathAndSha = source.ref.split(":").slice(2).join(":");
+      const at = pathAndSha.lastIndexOf("@");
+      return at > 0 ? pathAndSha.slice(0, at) : pathAndSha;
+    }),
+  );
+  const versions = new Set(matches.map((source) => (source.versionOrSha ?? "").trim()));
+  if (repos.size > 1 || paths.size > 1 || versions.size > 1) return undefined;
+  return matches[0]?.coverage;
 }
 
 /** Cheap consolidation key — reformulations of the same finding collapse. */

@@ -26,7 +26,9 @@ import {
   evaluateContractReadiness,
   isSyntheticTechnicalQuestion,
   mergeSourceObservations,
+  coverageForListedKey,
   neutralizeSyntheticTechnicalQuestions,
+  sourceProofIdentity,
   upsertConclusion,
   type DeterminingQuestion,
   type InvestigationState,
@@ -429,22 +431,23 @@ export function mergeInvestigationFromReply(
     ).size;
   }
 
-  const coverageByKey = new Map<string, InvestigationState["sources"][number]["coverage"]>();
+  const coverageByProof = new Map<string, InvestigationState["sources"][number]["coverage"]>();
   for (const s of sources) {
-    const key = canonicalSourcePathKey(s.ref);
-    if (!key) continue;
-    const prev = coverageByKey.get(key);
-    const rank = (c: string) =>
-      c === "VERIFIED" ? 4 : c === "CONSULTED" ? 3 : c === "PARTIAL" ? 2 : c === "DENIED" ? 1 : 0;
-    if (!prev || rank(s.coverage) > rank(prev)) coverageByKey.set(key, s.coverage);
+    const key = sourceProofIdentity(s);
+    if (!key.trim()) continue;
+    coverageByProof.set(key, s.coverage);
   }
   const keysToScore =
-    inventoryKeys.length > 0 ? inventoryKeys : [...coverageByKey.keys()];
+    inventoryKeys.length > 0
+      ? inventoryKeys
+      : [...coverageByProof.keys()];
   let inventoryExamined = 0;
   let inventoryPartial = 0;
   let inventoryDenied = 0;
   for (const key of keysToScore) {
-    const c = coverageByKey.get(key);
+    const c = inventoryKeys.length > 0
+      ? coverageForListedKey(key, sources)
+      : coverageByProof.get(key);
     if (c === "CONSULTED" || c === "VERIFIED") inventoryExamined += 1;
     else if (c === "PARTIAL") inventoryPartial += 1;
     else if (c === "DENIED") inventoryDenied += 1;
@@ -1837,6 +1840,7 @@ export async function runNoraCognitiveTurn(
           hasPriorAcquis,
         });
         reply = await generate({
+          priorSourceObservations: work.state.sources,
           userText: !useContinuation
               ? input.userText
               : `${input.userText}${continuationHint}`,

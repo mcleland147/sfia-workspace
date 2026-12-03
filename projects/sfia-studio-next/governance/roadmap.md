@@ -12,7 +12,7 @@
 | Arbre web | `3e31eabb86d41098d26de234d8a89072a5794d8a` |
 | Build DEV | `Qt-svThAHDedWdoj0eLvG` |
 | Lot A | ACCEPTED WITH RESERVES — FOR CONSTRUCTION CONTINUATION |
-| Lot B | DELIVERED — REVIEW PENDING |
+| Lot B | CORRECTION SOUMISE — REVUE EN ATTENTE |
 | Lot C | PLANNED — NOT STARTED |
 
 ## ÉTAT PRÉCÉDENT — correction résiduelle du lot A

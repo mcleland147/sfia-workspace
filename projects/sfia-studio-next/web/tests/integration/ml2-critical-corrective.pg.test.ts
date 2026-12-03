@@ -29,6 +29,7 @@ import {
   readProjectDocumentRevision,
   searchProjectResources,
 } from "@/domains/conversation/d4-read-tools";
+import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import {
   getDocumentRevision,
   savePreparationDocument,
@@ -192,12 +193,14 @@ describe("ML2 Critical corrective — turn / D4 / search (PG)", () => {
       scope: "document",
     });
 
+    const sourceJournal = createToolSourceJournal();
     const scope = {
       pilotId,
       preparationId,
       operationId: newOperationId(),
       generationId: newId("gen"),
       budget: { remainingCalls: 5, remainingChars: 50_000 },
+      sourceJournal,
     };
     const readLatest = await readProjectDocumentRevision(scope, {
       documentId: doc.documentId,
@@ -211,6 +214,8 @@ describe("ML2 Critical corrective — turn / D4 / search (PG)", () => {
     });
     expect(readSaving.status).toBe("STALE");
     expect(JSON.stringify(readSaving)).not.toContain("SAVING SECRET");
+    expect(sourceJournal.entries.some((entry) => entry.coverage === "STALE")).toBe(true);
+    expect(JSON.stringify(sourceJournal.entries)).not.toContain("SAVING SECRET");
 
     const pub = await getDocumentRevision(pilotId, preparationId, doc.documentId, savingId);
     expect(pub.status).toBe("SAVING");
@@ -231,16 +236,22 @@ describe("ML2 Critical corrective — turn / D4 / search (PG)", () => {
       { correlationKey: `crit-priv-${newId("k")}` },
     );
     if (doc.status !== "AVAILABLE") throw new Error("expected AVAILABLE");
+    const sourceJournal = createToolSourceJournal();
     const scope = {
       pilotId: other.pilotId,
       preparationId: otherPrep.id,
       operationId: newOperationId(),
       generationId: newId("gen"),
       budget: { remainingCalls: 3, remainingChars: 20_000 },
+      sourceJournal,
     };
     const denied = await readProjectDocumentRevision(scope, { documentId: doc.documentId });
     expect(denied.status).toBe("DENIED");
     expect(JSON.stringify(denied)).not.toContain("private body");
+    expect(sourceJournal.entries[0]?.coverage).toBe("DENIED");
+    expect(sourceJournal.entries[0]?.ref).toBe(`document:${doc.documentId}`);
+    expect(sourceJournal.entries[0]?.title).toBeUndefined();
+    expect(JSON.stringify(sourceJournal.entries)).not.toContain("private body");
   });
 
   it("FIX-D4-03: search finds resource beyond former LIMIT 40 sample", async () => {

@@ -16,10 +16,27 @@ export type ToolSourceJournal = {
   onRecord?: (entry: InvestigationSourceRef) => void;
 };
 
+export function seedToolSourceJournal(
+  journal: ToolSourceJournal,
+  sources: InvestigationSourceRef[] | null | undefined,
+): void {
+  let entries = journal.entries;
+  for (const source of sources ?? []) {
+    if (!source?.ref?.trim()) continue;
+    entries = mergeSourceObservations(entries, source);
+  }
+  journal.entries = entries;
+}
+
 export function createToolSourceJournal(
-  opts?: { onRecord?: (entry: InvestigationSourceRef) => void },
+  opts?: {
+    onRecord?: (entry: InvestigationSourceRef) => void;
+    initialSources?: InvestigationSourceRef[];
+  },
 ): ToolSourceJournal {
-  return { entries: [], onRecord: opts?.onRecord };
+  const journal: ToolSourceJournal = { entries: [], onRecord: opts?.onRecord };
+  seedToolSourceJournal(journal, opts?.initialSources);
+  return journal;
 }
 
 export function mapToolCoverageToSource(coverage: ToolCoverage | string): SourceCoverage {
