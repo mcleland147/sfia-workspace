@@ -350,7 +350,7 @@ export async function consolidateInitialProjectContext(input: {
         ? "substituted"
         : "unavailable";
   const proposals = providerMode === "live" ? extractKnowledgeProposals(reply.qualification) : [];
-  let writes = emptyWrites();
+  const writes = emptyWrites();
   if (providerMode === "live" && proposals.length > 0 && thread.anchorMessageId) {
     const capitalised = await maybeCapitalizeFromExchange(input.pilotId, input.preparationId, {
       userText: "Consolidation initiale du contexte projet",
