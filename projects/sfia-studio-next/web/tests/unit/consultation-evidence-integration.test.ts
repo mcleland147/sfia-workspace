@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cognitiveProgressFingerprint } from "@/domains/conversation/cognitive-conductor";
+import { aggregateEstimatedCost } from "@/domains/finops/usage-projection";
 import { noteGitToolSource } from "@/domains/conversation/git-activity-note";
 import { formatInvestigationContinuationContext } from "@/domains/conversation/investigation-continuation";
 import {
@@ -14,6 +15,7 @@ import {
   seedToolSourceJournal,
 } from "@/domains/conversation/tool-source-journal";
 import { buildPublicWebFrontierTools } from "@/domains/conversation/public-web-search-frontier";
+import { getWebPageSession } from "@/domains/conversation/public-web-page-session";
 
 const URL = "https://example.invalid/scripted-doc";
 
@@ -36,11 +38,14 @@ describe("consultation evidence reaches the producers", () => {
     expect(first.status).toBe("AVAILABLE");
     const recorded = journal.entries.find((entry) => entry.ref === URL);
     expect(recorded?.versionOrSha).toBeTruthy();
+    expect(recorded?.ranges?.[0]).toMatch(/^c:0-\d+$|^[0-9]+-[0-9]+$/);
     expect(recorded?.coverage === "CONSULTED" || recorded?.coverage === "PARTIAL").toBe(true);
     const second = await (
       open as unknown as { invoke: (ctx: unknown, raw: string) => Promise<{ limits?: string[] }> }
     ).invoke(undefined, JSON.stringify({ url: URL }));
     expect(second.limits).toContain("ALREADY_OBSERVED");
+    expect(journal.operations.webOpen).toBe(1);
+    expect(journal.operations.webReuse).toBe(1);
     expect(journal.entries.filter((entry) => entry.ref === URL)).toHaveLength(1);
     if (previous === undefined) delete process.env.SFIA_WEB_SEARCH_ENABLED;
     else process.env.SFIA_WEB_SEARCH_ENABLED = previous;
@@ -79,7 +84,7 @@ describe("consultation evidence reaches the producers", () => {
       { content: "", status: "COMPLETE", qualification: null, observedToolSources: journal.entries } as never,
       "lire app",
     );
-    expect(coverageForListedKey("src/app.ts", merged.sources)).toBe("PARTIAL");
+    expect(coverageForListedKey("src/app.ts", merged.sources)).toBeUndefined();
     const collided = mergeSourceObservations(merged.sources, {
       kind: "GIT",
       ref: "git-file:org/other:src/App.ts@main",
@@ -189,5 +194,91 @@ describe("consultation evidence reaches the producers", () => {
     ]);
     expect(journal.entries[0]?.versionOrSha).toBe("fp-1");
     expect(journal.entries[0]?.lastAttempt).toBe("PARTIAL");
+  });
+
+  it("B-R01 reopens a page after the session expires and refuses a restricted URL", async () => {
+    const previous = process.env.SFIA_WEB_SEARCH_ENABLED;
+    process.env.SFIA_WEB_SEARCH_ENABLED = "1";
+    delete process.env.SFIA_WEB_SEARCH_LIVE;
+    const journal = createToolSourceJournal();
+    const finops = { cognitiveWorkId: "cgw_reopen", projectId: "proj", ownerPilotId: "pilot" };
+    const tools = await buildPublicWebFrontierTools({
+      budget: { remainingCalls: 4, remainingChars: 8000 },
+      sourceJournal: journal,
+      attestedDiscoveredUrls: [URL],
+      finops,
+    });
+    const open = tools.find((tool) => tool.name === "public_web_open_page") as {
+      invoke: (ctx: unknown, raw: string) => Promise<{ status: string; limits?: string[] }>;
+    };
+    await open.invoke(undefined, JSON.stringify({ url: URL }));
+    const session = getWebPageSession(
+      { lane: "DEV", projectId: "proj", cognitiveWorkId: "cgw_reopen", ownerPilotId: "pilot" },
+      URL,
+    );
+    expect(session).toBeTruthy();
+    session!.expiresAt = new Date(Date.now() - 1000).toISOString();
+    const reopened = await open.invoke(undefined, JSON.stringify({ url: URL }));
+    expect(reopened.limits ?? []).not.toContain("ALREADY_OBSERVED");
+    expect(reopened.status).toBe("AVAILABLE");
+    journal.entries = mergeSourceObservations(journal.entries, {
+      kind: "WEB",
+      ref: URL,
+      coverage: "DENIED",
+      notes: "SOURCE_RESTRICTION",
+    });
+    const refused = await open.invoke(undefined, JSON.stringify({ url: URL }));
+    expect(refused.status).toBe("DENIED");
+    expect(refused.limits).toContain("SOURCE_RESTRICTION_CURRENT");
+    if (previous === undefined) delete process.env.SFIA_WEB_SEARCH_ENABLED;
+    else process.env.SFIA_WEB_SEARCH_ENABLED = previous;
+  });
+
+  it("B-R03 a document denial blocks reuse of a previously read revision", () => {
+    const read = mergeSourceObservations([], {
+      kind: "D4",
+      ref: "document:123/revision:456",
+      coverage: "CONSULTED",
+      versionOrSha: "v1",
+      historicalCoverage: "CONSULTED",
+    });
+    const denied = mergeSourceObservations(read, {
+      kind: "D4",
+      ref: "document:123",
+      coverage: "DENIED",
+      notes: "ACCESS_DENIED_OR_NOT_FOUND",
+    });
+    const revision = denied.find((entry) => entry.ref.endsWith("revision:456"));
+    expect(revision?.coverage).toBe("DENIED");
+    expect(revision?.historicalCoverage).toBe("CONSULTED");
+    const state = createEmptyInvestigation("reprise");
+    state.sources = denied;
+    const text = formatInvestigationContinuationContext(state);
+    expect(text).not.toMatch(/Lectures effectuées:[\s\S]*revision:456/);
+    expect(text).toContain("accès maintenant refusé");
+  });
+
+  it("B-R04 replaying a consolidated observation does not grow its notes", () => {
+    const once = mergeSourceObservations([], {
+      kind: "GIT",
+      ref: "git-file:org/alpha:src/app.ts@main",
+      coverage: "CONSULTED",
+      versionOrSha: "commit-a",
+      notes: "fichier lu",
+      ranges: ["10-20"],
+    });
+    const twice = mergeSourceObservations(once, once[0]!);
+    const thrice = mergeSourceObservations(twice, twice[0]!);
+    expect(thrice[0]?.notes).toBe("fichier lu");
+    const partial = aggregateEstimatedCost([
+      { costCoverage: "KNOWN", estimatedCostUsd: "0.10", granularity: "REQUEST", operation: "nora.generate_reply" },
+      { costCoverage: "PARTIAL", estimatedCostUsd: "0.05", granularity: "REQUEST", operation: "public_web.isolated_search" },
+      { costCoverage: "UNKNOWN", estimatedCostUsd: null, granularity: "REQUEST", operation: "public_web.isolated_search" },
+    ] as never);
+    expect(partial.kind).toBe("partial");
+    if (partial.kind === "partial" || partial.kind === "known") expect(partial.value).toBeCloseTo(0.15);
+    expect(cognitiveProgressFingerprint({ ...createEmptyInvestigation("x"), sources: thrice })).toBe(
+      cognitiveProgressFingerprint({ ...createEmptyInvestigation("x"), sources: once }),
+    );
   });
 });

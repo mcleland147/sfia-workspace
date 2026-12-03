@@ -463,6 +463,27 @@ export async function attributeConsumedProbeUsage(
         found = await readRows();
       }
     }
+    const children = await db
+        .select({
+          id: providerUsageObservations.id,
+          cognitiveWorkId: providerUsageObservations.cognitiveWorkId,
+          projectId: providerUsageObservations.projectId,
+          conversationId: providerUsageObservations.conversationId,
+          turnId: providerUsageObservations.turnId,
+        })
+        .from(providerUsageObservations)
+        .where(
+          and(
+            eq(providerUsageObservations.ownerPilotId, ownerPilotId),
+            eq(providerUsageObservations.preparationId, preparationId),
+            sql`${providerUsageObservations.limitsJson}::text LIKE ${`%PARENT_GENERATION:${generationId}%`}`,
+            sql`(${providerUsageObservations.lane} IS NULL OR ${providerUsageObservations.lane} = ${lane})`,
+          ),
+        );
+    const seen = new Set(found.map((row) => row.id));
+    for (const child of children) {
+      if (!seen.has(child.id)) found.push(child);
+    }
     if (found.length === 0) {
       releaseProbeClaimWhenIdle(generationId, normalized);
       return { updated: 0, refused: false };
@@ -548,6 +569,11 @@ export async function recordProviderUsageObservation(
       : estimateCostUsd(usageSlice, modelForTariff, estimateOpts);
 
   const mergedLimits = [...new Set([...(input.limits ?? []), ...cost.limits])];
+  const costCoverage =
+    cost.costCoverage === "KNOWN" &&
+    mergedLimits.includes("WEB_SEARCH_FEE_NOT_IN_TOKEN_TARIFF")
+      ? "PARTIAL"
+      : cost.costCoverage;
   const id = randomUUID();
   const cognitiveWorkId = claimedWorkId(input) ?? input.cognitiveWorkId ?? null;
 
@@ -583,7 +609,7 @@ export async function recordProviderUsageObservation(
       tariffVersion: cost.tariffVersion,
       estimatedCostUsd:
         cost.estimatedCostUsd == null ? null : String(cost.estimatedCostUsd),
-      costCoverage: cost.costCoverage,
+      costCoverage,
       status: input.status,
       granularity: input.granularity,
       providerResponseId: input.providerResponseId ?? null,
@@ -706,6 +732,7 @@ async function recordPerRequestUsages(
       granularity: "REQUEST",
       idempotencyKey,
       limits: baseLimits,
+      durationMs: null,
     });
   }
   return last;

@@ -19,7 +19,7 @@ import {
 } from "./provider-emission-frontier";
 import { sanitizePublicWebQuery } from "./web-search-sanitize";
 import type { ToolSourceJournal } from "./tool-source-journal";
-import { recordToolSource } from "./tool-source-journal";
+import { noteToolOperation, recordToolSource } from "./tool-source-journal";
 
 export type OutboundWebRequest = {
   at: string;
@@ -327,6 +327,8 @@ export async function executePublicWebSearch(input: {
     conversationId?: string | null;
     ownerPilotId?: string | null;
     segmentIndex?: number | null;
+    turnId?: string | null;
+    parentGenerationId?: string | null;
   };
   env?: NodeJS.ProcessEnv | Record<string, string | undefined>;
   /** Deterministic tests only. Production uses the frontier client. */
@@ -612,6 +614,7 @@ async function executeDirectPublicWebSearch(
         conversationId: finops?.conversationId ?? null,
         ownerPilotId: finops?.ownerPilotId ?? null,
         segmentIndex: finops?.segmentIndex ?? null,
+        turnId: finops?.turnId ?? null,
         modelRequested,
         modelApplied: null,
         durationMs: Date.now() - started,
@@ -625,7 +628,13 @@ async function executeDirectPublicWebSearch(
           callOrdinal: 0,
         }),
         errorCategory: String((e as Error)?.message ?? e).slice(0, 120),
-        limits: ["WEB_SEARCH_DIRECT_FAILED", "USAGE_UNCERTAIN"],
+        limits: [
+          "WEB_SEARCH_DIRECT_FAILED",
+          "USAGE_UNCERTAIN",
+          ...(finops?.parentGenerationId
+            ? [`PARENT_GENERATION:${finops.parentGenerationId}`]
+            : []),
+        ],
         costCoverage: "UNKNOWN",
         estimatedCostUsd: null,
       });
@@ -661,6 +670,7 @@ async function executeDirectPublicWebSearch(
       conversationId: finops?.conversationId ?? null,
       ownerPilotId: finops?.ownerPilotId ?? null,
       segmentIndex: finops?.segmentIndex ?? null,
+      turnId: finops?.turnId ?? null,
       modelRequested,
       durationMs: Date.now() - started,
       callOrdinal: 0,
@@ -669,6 +679,9 @@ async function executeDirectPublicWebSearch(
           ? "WEB_SEARCH_NUM_REQUESTS_UNVERIFIED"
           : `WEB_SEARCH_NUM_REQUESTS:${searchRequests}`,
         "WEB_SEARCH_FEE_NOT_IN_TOKEN_TARIFF",
+        ...(finops?.parentGenerationId
+          ? [`PARENT_GENERATION:${finops.parentGenerationId}`]
+          : []),
       ],
     });
     finopsPersisted = true;
@@ -1448,6 +1461,8 @@ export async function buildPublicWebFrontierTools(input: {
     conversationId?: string | null;
     ownerPilotId?: string | null;
     segmentIndex?: number | null;
+    turnId?: string | null;
+    parentGenerationId?: string | null;
   };
 }) {
   const { tool } = await import("@openai/agents");
@@ -1468,11 +1483,18 @@ export async function buildPublicWebFrontierTools(input: {
     for (const s of input.sourceJournal.entries) {
       if (s.kind === "WEB" && s.ref && s.notes !== "pilot_url_candidate_unauth") {
         // Prior CONSULTED/DISCOVERED from authorized search only.
+        const deniedWeb = new Set(
+          (input.sourceJournal?.entries ?? [])
+            .filter((entry) => entry.kind === "WEB" && entry.coverage === "DENIED")
+            .map((entry) => normalizeDiscoveredWebUrl(entry.ref))
+            .filter((entry): entry is string => Boolean(entry)),
+        );
         if (
-          s.coverage === "CONSULTED" ||
+          !deniedWeb.has(normalizeDiscoveredWebUrl(s.ref) ?? "") &&
+          (s.coverage === "CONSULTED" ||
           s.coverage === "VERIFIED" ||
           s.coverage === "PARTIAL" ||
-          (s.coverage === "DISCOVERED" && webSearchDiscoveryNote(s.notes))
+          (s.coverage === "DISCOVERED" && webSearchDiscoveryNote(s.notes)))
         ) {
           const n = normalizeDiscoveredWebUrl(s.ref);
           if (n) discoveredUrls.add(n);
@@ -1497,6 +1519,7 @@ function webReadObservation(input: {
     input.coverage === "PARTIAL" ||
     input.sourceTruncated === true ||
     limits.includes("PAGE_NOT_FULLY_CONSULTED") ||
+    limits.includes("NOT_FULLY_CONSULTED") ||
     limits.includes("EXCERPT_TRUNCATED") ||
     limits.includes("SOURCE_BYTES_TRUNCATED");
   const ranges: string[] = [];
@@ -1543,6 +1566,7 @@ function webReadObservation(input: {
           privateContextMarkers: markers,
           finops: input.finops,
         });
+        noteToolOperation(input.sourceJournal, "webSearch");
         if (result.status === "AVAILABLE") {
           input.budget.remainingCalls -= 1;
         }
@@ -1600,22 +1624,6 @@ function webReadObservation(input: {
             mode: webMode(),
           };
         }
-        const already = (input.sourceJournal?.entries ?? []).find(
-          (entry) =>
-            entry.kind === "WEB" &&
-            entry.ref === preview &&
-            (entry.coverage === "PARTIAL" || entry.coverage === "CONSULTED"),
-        );
-        if (already) {
-          return {
-            status: "AVAILABLE",
-            coverage: already.coverage,
-            url: preview,
-            excerpt: already.notes ?? "",
-            limits: ["ALREADY_OBSERVED", "NO_ADDITIONAL_OPEN"],
-            mode: webMode(),
-          };
-        }
         let authorized = discoveredUrls.has(preview);
         if (!authorized && args.pilotExplicitOpen === true) {
           // Provenance: URL must be a this-turn pilot candidate (explicit pilotText extract).
@@ -1650,7 +1658,46 @@ function webReadObservation(input: {
             mode: webMode(),
           };
         }
+        const already = (input.sourceJournal?.entries ?? []).find(
+          (entry) =>
+            entry.kind === "WEB" &&
+            entry.ref === preview &&
+            (entry.coverage === "PARTIAL" || entry.coverage === "CONSULTED"),
+        );
+        const blocked = (input.sourceJournal?.entries ?? []).some(
+          (entry) => entry.kind === "WEB" && entry.ref === preview && entry.coverage === "DENIED",
+        );
+        if (blocked) {
+          return {
+            status: "DENIED",
+            coverage: "DENIED",
+            url: preview,
+            excerpt: "",
+            limits: ["SOURCE_RESTRICTION_CURRENT"],
+            mode: webMode(),
+          };
+        }
+        const scope = resolveOpenSessionScope({
+          cognitiveWorkId: input.finops?.cognitiveWorkId ?? null,
+          projectId: input.finops?.projectId ?? null,
+          ownerPilotId: input.finops?.ownerPilotId ?? null,
+        });
+        const { getWebPageSession } = await import("./public-web-page-session");
+        const live = scope ? getWebPageSession(scope, preview) : null;
+        const sessionUsable = Boolean(live && Date.parse(live.expiresAt) > Date.now());
+        if (already && sessionUsable && args.pilotExplicitOpen !== true) {
+          noteToolOperation(input.sourceJournal, "webReuse");
+          return {
+            status: "AVAILABLE",
+            coverage: already.coverage,
+            url: preview,
+            excerpt: "",
+            limits: ["ALREADY_OBSERVED", "NO_ADDITIONAL_OPEN"],
+            mode: webMode(),
+          };
+        }
         input.budget.remainingCalls -= 1;
+        noteToolOperation(input.sourceJournal, "webOpen");
         const result = await executePublicWebOpenPage({
           url: args.url,
           allowedUrls: [...discoveredUrls],
@@ -1659,7 +1706,12 @@ function webReadObservation(input: {
           ownerPilotId: input.finops?.ownerPilotId ?? null,
         });
         if (result.status === "AVAILABLE") {
-          const observed = webReadObservation(result);
+          const returnedChars = result.excerpt?.length ?? 0;
+          const observed = webReadObservation({
+            ...result,
+            from: returnedChars > 0 ? 0 : undefined,
+            to: returnedChars > 0 ? returnedChars - 1 : undefined,
+          });
         recordToolSource(input.sourceJournal, {
             kind: "WEB",
             ref: result.url,
@@ -1712,6 +1764,7 @@ function webReadObservation(input: {
           };
         }
         input.budget.remainingCalls -= 1;
+        noteToolOperation(input.sourceJournal, "webRead");
         const { readWebPageProgressive } = await import(
           "./public-web-page-session"
         );
@@ -1801,6 +1854,7 @@ function webReadObservation(input: {
           };
         }
         input.budget.remainingCalls -= 1;
+        noteToolOperation(input.sourceJournal, "webRead");
         const { readWebPdfPages } = await import("./public-web-page-session");
         const pageFrom = Math.min(args.pageFrom, args.pageTo);
         const pageTo = Math.max(args.pageFrom, args.pageTo);
@@ -1818,13 +1872,12 @@ function webReadObservation(input: {
             limits: [read.reason, ...(read.limits ?? [])],
           };
         }
+        const returnedPages = read.pagesAvailable ?? [];
         const observed = webReadObservation({
           coverage: read.coverage,
           sourceTruncated: read.sourceTruncated,
           limits: read.limits,
           contentFingerprint: read.contentFingerprint,
-          pageFrom,
-          pageTo,
         });
         recordToolSource(input.sourceJournal, {
           kind: "WEB",
@@ -1832,7 +1885,7 @@ function webReadObservation(input: {
           title: preview,
           coverage: observed.coverage,
           versionOrSha: observed.versionOrSha,
-          ranges: observed.ranges,
+          ranges: returnedPages.map((page) => `p:${page}-${page}`),
           notes: `public_web_read_pdf_pages:${pageFrom}-${pageTo}`,
         });
         return {
@@ -1886,6 +1939,7 @@ function webReadObservation(input: {
           };
         }
         input.budget.remainingCalls -= 1;
+        noteToolOperation(input.sourceJournal, "webRead");
         const { searchWebPageSession } = await import(
           "./public-web-page-session"
         );
@@ -1906,6 +1960,7 @@ function webReadObservation(input: {
           ref: preview,
           title: preview,
           coverage: "PARTIAL",
+          versionOrSha: found.contentFingerprint ?? null,
           notes: `public_web_search_in_page:${found.hits.length}`,
         });
         return {

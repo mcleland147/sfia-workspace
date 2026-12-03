@@ -75,11 +75,19 @@ export function formatInvestigationContinuationContext(
   const refs = referencedIds(state);
   const rank = (source: InvestigationSourceRef) =>
     refs.has(source.ref) ? 0 : 1;
+  const blocked = (source: InvestigationSourceRef) =>
+    state.sources.some(
+      (item) =>
+        item.kind === source.kind &&
+        item.coverage === "DENIED" &&
+        !(item.versionOrSha ?? "").trim() &&
+        source.ref.startsWith(`${item.ref}/`),
+    );
   const restricted = state.sources.filter((s) =>
-    s.coverage === "DENIED" || s.coverage === "STALE" || s.coverage === "CONTRADICTORY",
+    s.coverage === "DENIED" || s.coverage === "STALE" || s.coverage === "CONTRADICTORY" || blocked(s),
   );
   const consulted = state.sources
-    .filter((s) => s.coverage === "CONSULTED" || s.coverage === "VERIFIED")
+    .filter((s) => (s.coverage === "CONSULTED" || s.coverage === "VERIFIED") && !blocked(s))
     .sort((a, b) => rank(a) - rank(b));
   const partial = state.sources.filter((s) => s.coverage === "PARTIAL");
   const discovered = state.sources.filter((s) => s.coverage === "DISCOVERED");

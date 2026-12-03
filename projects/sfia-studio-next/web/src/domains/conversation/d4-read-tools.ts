@@ -650,6 +650,14 @@ export async function readProjectDocumentRevision(
   }
 
   if (!rev) {
+    recordToolSource(scope.sourceJournal, {
+      kind: "D4",
+      ref: input.revisionId
+        ? `document:${owned.id}/revision:${input.revisionId}`
+        : `document:${owned.id}`,
+      coverage: "DENIED",
+      notes: "REVISION_NOT_FOUND",
+    });
     return {
       status: "NOT_FOUND" as const,
       reason: "REVISION_NOT_FOUND",
@@ -683,6 +691,13 @@ export async function readProjectDocumentRevision(
       source_version: `v${rev.revisionNumber}`,
       meta: { revision_status: rev.status, chars_charged: charsCharged },
     });
+    recordToolSource(scope.sourceJournal, {
+      kind: "D4",
+      ref: `document:${owned.id}/revision:${rev.id}`,
+      versionOrSha: `v${rev.revisionNumber}`,
+      coverage: "STALE",
+      notes: "REVISION_NOT_AVAILABLE",
+    });
     return { ...denied, charsCharged };
   }
 
@@ -690,10 +705,13 @@ export async function readProjectDocumentRevision(
   const offset = Math.max(input.charOffset ?? 0, 0);
   const slice = rev.contentMarkdown.slice(offset);
   const trimmed = trimChars(slice, maxChars);
+  const reachedEnd = offset + trimmed.text.length >= rev.contentMarkdown.length;
+  const readCoverage: ToolCoverage =
+    offset > 0 || !reachedEnd || trimmed.coverage !== "COMPLETE" ? "PARTIAL" : "COMPLETE";
 
   const result = {
     status: "AVAILABLE" as const,
-    coverage: trimmed.coverage,
+    coverage: readCoverage,
     documentId: owned.id,
     title: owned.title,
     revisionId: rev.id,
@@ -704,7 +722,7 @@ export async function readProjectDocumentRevision(
     charOffset: offset,
     contentExcerpt: trimmed.text,
     contentLength: rev.contentMarkdown.length,
-    complete: trimmed.coverage === "COMPLETE" && offset === 0,
+    complete: readCoverage === "COMPLETE",
     note:
       trimmed.coverage === "PARTIAL"
         ? "Extrait partiel — ne pas citer comme lecture exhaustive"
@@ -736,10 +754,10 @@ export async function readProjectDocumentRevision(
     ref: result.resource_ref,
     title: owned.title,
     versionOrSha: `v${rev.revisionNumber}`,
-    coverage: trimmed.coverage,
+    coverage: readCoverage,
     ranges:
-      trimmed.coverage === "PARTIAL" || offset > 0
-        ? [`c${offset}-${offset + trimmed.text.length}`]
+      trimmed.text.length > 0
+        ? [`c:${offset}-${offset + trimmed.text.length - 1}`]
         : undefined,
     notes: "read_project_document_revision",
   });

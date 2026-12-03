@@ -2016,8 +2016,10 @@ export async function runNoraCognitiveTurn(
           modelApplied: reply.modelApplied,
           effortRequested: reply.effortRequested,
           effortApplied: reply.effortApplied,
-          webCalls: (reply.observedToolSources ?? []).filter((s) => s.kind === "WEB")
-            .length,
+          webCalls:
+            (reply.toolOperations?.webSearch ?? 0) +
+            (reply.toolOperations?.webOpen ?? 0) +
+            (reply.toolOperations?.webRead ?? 0),
           limits: [
             ...(usage.inputTokens == null ? ["USAGE_TOKENS_UNKNOWN"] : []),
             ...(usage.reasoningTokens == null

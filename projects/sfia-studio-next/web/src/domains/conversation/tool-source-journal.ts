@@ -10,11 +10,33 @@ import {
 } from "./investigation-state";
 import type { ToolCoverage } from "./d4-read-tools";
 
+export type ToolOperationCounts = {
+  webSearch: number;
+  webOpen: number;
+  webRead: number;
+  webReuse: number;
+  gitRead: number;
+  internalRead: number;
+};
+
 export type ToolSourceJournal = {
   entries: InvestigationSourceRef[];
+  operations: ToolOperationCounts;
   /** Fired when a concrete source is recorded — use for mid-turn OBSERVED activity. */
   onRecord?: (entry: InvestigationSourceRef) => void;
 };
+
+export function emptyToolOperationCounts(): ToolOperationCounts {
+  return { webSearch: 0, webOpen: 0, webRead: 0, webReuse: 0, gitRead: 0, internalRead: 0 };
+}
+
+export function noteToolOperation(
+  journal: ToolSourceJournal | null | undefined,
+  operation: keyof ToolOperationCounts,
+): void {
+  if (!journal) return;
+  journal.operations[operation] += 1;
+}
 
 export function seedToolSourceJournal(
   journal: ToolSourceJournal,
@@ -34,7 +56,11 @@ export function createToolSourceJournal(
     initialSources?: InvestigationSourceRef[];
   },
 ): ToolSourceJournal {
-  const journal: ToolSourceJournal = { entries: [], onRecord: opts?.onRecord };
+  const journal: ToolSourceJournal = {
+    entries: [],
+    operations: emptyToolOperationCounts(),
+    onRecord: opts?.onRecord,
+  };
   seedToolSourceJournal(journal, opts?.initialSources);
   return journal;
 }

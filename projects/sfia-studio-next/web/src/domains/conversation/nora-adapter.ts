@@ -162,6 +162,7 @@ export type NoraGenerateResult = {
    * Never synthesize from toolCallsObserved count alone.
    */
   observedToolSources?: import("./investigation-state").InvestigationSourceRef[];
+  toolOperations?: import("./tool-source-journal").ToolOperationCounts;
   coverageNotes?: string;
   /** CKI delivery level actually observed for this generation. */
   ckiDelivery?: string;
@@ -843,6 +844,7 @@ async function fixtureReply(
       toolCallsObserved,
       d4CharsReturned,
       observedToolSources: sourceJournal.entries.slice(),
+      toolOperations: { ...sourceJournal.operations },
       coverageNotes: toolNotes || undefined,
       qualification: failed,
     };
@@ -894,6 +896,7 @@ async function fixtureReply(
     toolCallsObserved,
     d4CharsReturned,
     observedToolSources: sourceJournal.entries.slice(),
+      toolOperations: { ...sourceJournal.operations },
     coverageNotes: toolNotes || undefined,
     qualification,
   };
@@ -1168,6 +1171,8 @@ async function runLiveWithToolsInner(
             input.toolScope?.activityContext?.ownerPilotId ??
             null,
           segmentIndex: input.segmentIndex ?? null,
+          turnId: input.toolScope?.activityContext?.turnCommandId ?? null,
+          parentGenerationId: generationId,
         },
       });
       tools = [...tools, ...webTools];
@@ -1268,6 +1273,7 @@ async function runLiveWithToolsInner(
         toolCallsObserved: plan.calls,
         d4CharsReturned: 0,
         observedToolSources: sourceJournal.entries.slice(),
+      toolOperations: { ...sourceJournal.operations },
         qualification: {
           ...unavailableQualification("REALIZATION_ANALYSIS_SUBSTITUTE"),
           workDisposition: "COMPLETE",
@@ -1974,6 +1980,7 @@ async function runLiveWithToolsInner(
     toolCallsObserved,
     d4CharsReturned,
     observedToolSources: sourceJournal.entries.slice(),
+      toolOperations: { ...sourceJournal.operations },
     usage: providerUsage,
     qualification,
     cursorContractProduction: submittedProduction,
@@ -2121,6 +2128,7 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
         toolCallsObserved: plan.calls,
         d4CharsReturned: 0,
         observedToolSources: sourceJournal.entries.slice(),
+      toolOperations: { ...sourceJournal.operations },
         qualification: {
           ...unavailableQualification("REALIZATION_ANALYSIS_SUBSTITUTE"),
           workDisposition: "COMPLETE",

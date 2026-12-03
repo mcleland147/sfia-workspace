@@ -111,6 +111,17 @@ export function mergeSourceObservations(
     return (prior.versionOrSha ?? "").trim() === incomingVersion;
   });
   const prior = index >= 0 ? sources[index]! : null;
+  if (
+    prior &&
+    prior.coverage === incoming.coverage &&
+    (prior.lastAttempt ?? prior.coverage) === (incoming.lastAttempt ?? incoming.coverage) &&
+    (prior.notes ?? "") === (incoming.notes ?? "") &&
+    (prior.historicalCoverage ?? null) === (incoming.historicalCoverage ?? prior.historicalCoverage ?? null) &&
+    JSON.stringify(prior.ranges ?? []) ===
+      JSON.stringify(unionObservedRanges(prior.ranges, incoming.ranges))
+  ) {
+    return sources;
+  }
   const attempt = incoming.lastAttempt ?? incoming.coverage;
   const historical = strongestReading(
     prior?.historicalCoverage,
@@ -121,9 +132,9 @@ export function mergeSourceObservations(
   const versionlessDenial = sources.some(
     (item) =>
       item.kind === incoming.kind &&
-      item.ref === incoming.ref &&
       !(item.versionOrSha ?? "").trim() &&
-      item.coverage === "DENIED",
+      item.coverage === "DENIED" &&
+      (item.ref === incoming.ref || incoming.ref.startsWith(`${item.ref}/`)),
   );
   let current = attempt;
   if (
@@ -156,19 +167,44 @@ export function mergeSourceObservations(
     lastAttempt: attempt,
     ranges: unionObservedRanges(prior?.ranges, incoming.ranges),
     title: incoming.title || prior?.title,
-    notes:
-      [
-        prior?.notes,
-        incoming.notes,
-        prior && prior.coverage !== current ? `${prior.coverage}->${current}` : null,
-      ]
-        .filter(Boolean)
-        .join("; ") || undefined,
+    notes: joinObservationNotes(
+      prior?.notes,
+      incoming.notes,
+      prior && prior.coverage !== current ? `${prior.coverage}->${current}` : null,
+    ),
   };
-  if (index < 0) return [...sources, merged];
-  const copy = sources.slice();
-  copy[index] = merged;
-  return copy;
+  let next = index < 0 ? [...sources, merged] : sources.slice();
+  if (index >= 0) next[index] = merged;
+  if (incoming.coverage === "DENIED" && !(incoming.versionOrSha ?? "").trim()) {
+    next = next.map((item) => {
+      if (item.kind !== incoming.kind || item.ref === incoming.ref) return item;
+      if (!item.ref.startsWith(`${incoming.ref}/`)) return item;
+      if (item.coverage === "DENIED") return item;
+      return {
+        ...item,
+        historicalCoverage: strongestReading(item.historicalCoverage, item.coverage),
+        coverage: "DENIED" as SourceCoverage,
+        lastAttempt: "DENIED" as SourceCoverage,
+        notes: joinObservationNotes(item.notes, "restriction de la source entière"),
+      };
+    });
+  }
+  return next;
+}
+
+function joinObservationNotes(...parts: Array<string | null | undefined>): string | undefined {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const part of parts) {
+    if (!part) continue;
+    for (const piece of part.split(";")) {
+      const trimmed = piece.trim();
+      if (!trimmed || seen.has(trimmed)) continue;
+      seen.add(trimmed);
+      out.push(trimmed);
+    }
+  }
+  return out.length > 0 ? out.join("; ") : undefined;
 }
 
 /**
@@ -229,6 +265,9 @@ export function coverageForListedKey(
     return canonicalSourcePathKey(source.ref) === key;
   });
   if (matches.length === 0) return undefined;
+  if (matches.some((source) => /^git-(?:file|pdf):/i.test(source.ref)) && !/^git-(?:file|pdf):/i.test(key)) {
+    return undefined;
+  }
   const repos = new Set(matches.map((source) => source.ref.split(":")[1] ?? source.ref));
   const paths = new Set(
     matches.map((source) => {
