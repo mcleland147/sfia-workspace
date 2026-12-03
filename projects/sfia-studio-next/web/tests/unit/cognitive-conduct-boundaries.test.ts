@@ -594,6 +594,20 @@ describe("finalization of continuation, termination and admission", () => {
         createdThisTurn: true,
       }).status,
     ).toBe("SUSPENDED");
+    expect(
+      restoreWorkAfterTechnicalFailure({
+        status: "OPEN",
+        interruptCause: null,
+        createdThisTurn: false,
+      }).interruptCause,
+    ).toBe("PROCESS_OR_LEASE_INTERRUPT");
+    expect(
+      restoreWorkAfterTechnicalFailure({
+        status: "OPEN",
+        interruptCause: "AWAIT_PILOT",
+        createdThisTurn: false,
+      }).interruptCause,
+    ).toBe("AWAIT_PILOT");
   });
 
   it("F04 a first boundary with acquis and no qualification asks for one reevaluation", () => {
@@ -1062,6 +1076,13 @@ describe("finalization of continuation, termination and admission", () => {
         persistedInterrupt: "AWAIT_PILOT",
       }),
     ).toBe("hold");
+    expect(
+      continueAfterTechnicalBoundary(state, null, {
+        workId: "cgw_attente",
+        persistedInterrupt: "AWAIT_PILOT",
+        interruptLiftedByPilot: true,
+      }),
+    ).toBe("continue");
   });
 
   it("F19 both effect consumers use the admission gate and the resource envelope", () => {

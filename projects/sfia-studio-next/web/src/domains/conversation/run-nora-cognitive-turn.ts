@@ -25,6 +25,7 @@ import {
   createEmptyInvestigation,
   evaluateContractReadiness,
   isSyntheticTechnicalQuestion,
+  mergeSourceObservations,
   neutralizeSyntheticTechnicalQuestions,
   upsertConclusion,
   type DeterminingQuestion,
@@ -278,20 +279,9 @@ export function mergeInvestigationFromReply(
   const scope =
     q && q.status !== "UNAVAILABLE" ? q.initialScope?.trim() || "" : "";
 
-  const sources = [...prior.sources];
+  let sources = [...prior.sources];
   for (const s of reply.observedToolSources ?? []) {
-    const idx = sources.findIndex((p) => p.ref === s.ref && p.kind === s.kind);
-    if (idx < 0) sources.push(s);
-    else {
-      const prev = sources[idx]!;
-      sources[idx] = {
-        ...prev,
-        ...s,
-        notes: [prev.notes, prev.coverage !== s.coverage ? `${prev.coverage}->${s.coverage}` : null, s.notes]
-          .filter(Boolean)
-          .join("; "),
-      };
-    }
+    sources = mergeSourceObservations(sources, s);
   }
 
   const questions = mergeQuestions(prior.questions, q, userText);
@@ -570,6 +560,7 @@ export function continueToOpenDiscoveredWeb(input: {
       status?: string;
       goal?: string;
       workDisposition?: string;
+      investigationSufficiency?: string | null;
     } | null;
     observedToolSources?: Array<{ kind: string; coverage: string }> | null;
   };
@@ -581,10 +572,15 @@ export function continueToOpenDiscoveredWeb(input: {
   if (
     qualification?.status === "NEEDS_CLARIFICATION" ||
     qualification?.workDisposition === "AWAIT_PILOT" ||
-    qualification?.workDisposition === "COMPLETE"
+    qualification?.workDisposition === "SUSPEND" ||
+    qualification?.workDisposition === "COMPLETE" ||
+    qualification?.investigationSufficiency === "SUFFICIENT"
   ) {
     return false;
   }
+  // A discovered URL is not a reason to open another segment.
+  // Nora must have asked to continue.
+  if (qualification?.workDisposition !== "CONTINUE") return false;
   const observed = input.reply.observedToolSources ?? [];
   const read = (source: { kind: string; coverage: string }) =>
     source.kind === "WEB" &&
@@ -709,6 +705,11 @@ export type QualificationFiliation = {
   sourceRevision?: number | null;
   /** Interrupt already stored on the work when no in-memory qualification exists. */
   persistedInterrupt?: string | null;
+  /**
+   * True when this invocation is the Pilot's new act on a work that was waiting.
+   * The old wait must not block that act. An autonomous retry stays blocked.
+   */
+  interruptLiftedByPilot?: boolean;
 };
 
 function priorQualificationApplies(
@@ -785,6 +786,7 @@ export function continueAfterTechnicalBoundary(
   }
   if (
     !prior &&
+    !filiation?.interruptLiftedByPilot &&
     (filiation?.persistedInterrupt === "AWAIT_PILOT" ||
       filiation?.persistedInterrupt === "SUSPEND")
   ) {
@@ -1610,7 +1612,15 @@ export async function runNoraCognitiveTurn(
       }
       return base;
     },
-    runSegment: async ({ work, segmentIndex, policy, priorQualification, segmentIntent }) => {
+    runSegment: async ({
+      work,
+      segmentIndex,
+      policy,
+      priorQualification,
+      segmentIntent,
+      resume,
+    }) => {
+      const qualificationSourceRevision = resume.qualificationSourceRevision;
       // Compact acquis whenever prior checkpoint material exists — including
       // segmentIndex 0 of an auto-continued invocation (same work, new lease).
       // Fresh creates start at revision 1 with empty state — that is NOT prior acquis
@@ -1955,9 +1965,20 @@ export async function runNoraCognitiveTurn(
       const boundaryAction = technicalBoundary
         ? continueAfterTechnicalBoundary(investigation, priorQualification, {
             workId: work.id,
-            boundToThisWork: priorQualification != null,
-            sourceRevision: work.revision,
-            persistedInterrupt: priorQualification ? null : work.interruptCause,
+            // The revision is the one that produced the qualification.
+            // The current work revision is not reused as a fabricated provenance.
+            boundToThisWork:
+              priorQualification != null &&
+              qualificationSourceRevision != null &&
+              (qualificationSourceRevision === work.revision ||
+                qualificationSourceRevision === work.state.cognitiveRevision),
+            sourceRevision: priorQualification ? qualificationSourceRevision : null,
+            persistedInterrupt: priorQualification
+              ? null
+              : resume.interruptLiftedByPilot
+                ? null
+                : resume.interruptBeforeClaim ?? work.interruptCause,
+            interruptLiftedByPilot: resume.interruptLiftedByPilot,
           })
         : null;
       const continueWork = technicalBoundary

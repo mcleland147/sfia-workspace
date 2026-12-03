@@ -211,7 +211,11 @@ describe("initial public-web qualification continuity", () => {
     const calls: NoraGenerateInput[] = [];
     const result = await run(async (input) => {
       calls.push(input);
-      if (calls.length === 1) return discoveredReply();
+      if (calls.length === 1) {
+        const first = discoveredReply();
+        first.qualification = { ...first.qualification, workDisposition: "CONTINUE" };
+        return first;
+      }
       expect(input.attestedPublicWebUrls).toContain(DISCOVERED_URL);
       const { buildPublicWebFrontierTools } = await import(
         "@/domains/conversation/public-web-search-frontier"
@@ -317,7 +321,7 @@ describe("initial public-web qualification continuity", () => {
     expect(openOrResumeCognitiveWork).not.toHaveBeenCalled();
   });
 
-  it("reads attested pages after a provider error left the qualification goal empty", async () => {
+  it("does not open a second segment when the unavailable qualification does not continue", async () => {
     const calls: NoraGenerateInput[] = [];
     const crashed = discoveredReply();
     crashed.qualification = {
@@ -361,11 +365,9 @@ describe("initial public-web qualification continuity", () => {
         },
       } as unknown as NoraGenerateResult;
     });
-    expect(calls).toHaveLength(2);
-    expect(result.conductor?.segmentsRun).toBe(2);
-    expect(result.status).toBe("COMPLETE");
-    expect(result.content).toMatch(/FAKE excerpt, not a LIVE fetch/);
-    expect(result.qualification?.status).toBe("QUALIFIED");
+    expect(calls).toHaveLength(1);
+    expect(result.conductor?.segmentsRun).toBe(0);
+    expect(result.conductor?.workId).toBe("");
     expect(effectIntents(crashed.qualification!)).toHaveLength(0);
   });
 
@@ -382,15 +384,14 @@ describe("initial public-web qualification continuity", () => {
     expect(openOrResumeCognitiveWork).not.toHaveBeenCalled();
   });
 
-  it("does not loop when the continuation still does not read", async () => {
+  it("does not add a segment when a suspended discovery is repeated", async () => {
     const calls: NoraGenerateInput[] = [];
     const result = await run(async (input) => {
       calls.push(input);
       return discoveredReply();
     });
-    expect(calls.length).toBeLessThanOrEqual(2);
-    expect(calls.length).toBe(2);
-    expect(result.conductor?.segmentsRun).toBe(2);
+    expect(calls).toHaveLength(1);
+    expect(result.conductor?.segmentsRun).toBe(0);
     expect(result.status).not.toBe("COMPLETE");
   });
 

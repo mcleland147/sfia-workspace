@@ -39,7 +39,8 @@ export function restoreWorkAfterTechnicalFailure(prior: {
   }
   return {
     status: "OPEN",
-    interruptCause: prior.interruptCause ?? "AWAIT_PILOT",
+    // A technical failure never creates a human wait. An existing wait is kept.
+    interruptCause: prior.interruptCause ?? "PROCESS_OR_LEASE_INTERRUPT",
   };
 }
 

@@ -8,6 +8,24 @@ import type { InvestigationState, InvestigationSourceRef } from "./investigation
 
 const DEFAULT_MAX = 4500;
 
+function sourceReach(s: InvestigationSourceRef): string {
+  if (s.coverage === "DENIED") {
+    return s.historicalCoverage === "CONSULTED" || s.historicalCoverage === "VERIFIED"
+      ? "lecture antérieure conservée, accès maintenant refusé"
+      : "inaccessible maintenant";
+  }
+  if (s.coverage === "STALE") return "obsolète — ne pas la présenter comme courante";
+  if (s.coverage === "CONTRADICTORY") return "contradiction conservée";
+  if (s.coverage === "DISCOVERED") return "découverte, non ouverte";
+  if (s.coverage === "PARTIAL") return "extrait ou lecture partielle, pas une lecture intégrale";
+  if (s.coverage === "VERIFIED") return "vérifiée";
+  if (s.coverage === "CONSULTED" && s.lastAttempt === "PARTIAL") {
+    return "lecture antérieure conservée, dernière tentative partielle";
+  }
+  if (s.coverage === "CONSULTED") return "lecture effectuée";
+  return s.coverage;
+}
+
 function formatSourceLine(s: InvestigationSourceRef): string {
   const kind =
     s.kind === "WEB"
@@ -18,8 +36,18 @@ function formatSourceLine(s: InvestigationSourceRef): string {
           ? "Document"
           : s.kind;
   const title = s.title?.trim() || s.ref || "(sans titre)";
-  const note = s.notes?.trim() ? ` — ${s.notes.trim().slice(0, 400)}` : "";
-  return `• ${kind} · ${s.coverage} — ${title}${note}`;
+  const version = s.versionOrSha ? ` · version ${s.versionOrSha}` : "";
+  const ranges = s.ranges && s.ranges.length > 0 ? ` · plages ${s.ranges.join(", ")}` : "";
+  const note = s.notes?.trim() ? ` — ${s.notes.trim().slice(0, 240)}` : "";
+  return `• ${kind} · ${sourceReach(s)} — ${title}${version}${ranges}${note}`;
+}
+
+function referencedIds(state: InvestigationState): Set<string> {
+  return new Set(state.questions.flatMap((question) => question.sourceRefs ?? []));
+}
+
+function takeUseful(sources: InvestigationSourceRef[], limit: number): InvestigationSourceRef[] {
+  return sources.slice(0, limit);
 }
 
 /**
@@ -33,21 +61,33 @@ export function formatInvestigationContinuationContext(
   const maxChars = opts?.maxChars ?? DEFAULT_MAX;
   const lines: string[] = ["[Acquis du travail cognitif — réutiliser, ne pas tout relire]"];
 
-  const consulted = state.sources.filter(
-    (s) =>
-      s.coverage === "CONSULTED" ||
-      s.coverage === "VERIFIED" ||
-      s.coverage === "PARTIAL",
+  const refs = referencedIds(state);
+  const rank = (source: InvestigationSourceRef) =>
+    refs.has(source.ref) ? 0 : 1;
+  const restricted = state.sources.filter((s) =>
+    s.coverage === "DENIED" || s.coverage === "STALE" || s.coverage === "CONTRADICTORY",
   );
+  const consulted = state.sources
+    .filter((s) => s.coverage === "CONSULTED" || s.coverage === "VERIFIED")
+    .sort((a, b) => rank(a) - rank(b));
+  const partial = state.sources.filter((s) => s.coverage === "PARTIAL");
   const discovered = state.sources.filter((s) => s.coverage === "DISCOVERED");
 
+  if (restricted.length > 0) {
+    lines.push("Restrictions et contradictions de source:");
+    for (const s of takeUseful(restricted, 6)) lines.push(formatSourceLine(s));
+  }
   if (consulted.length > 0) {
-    lines.push("Sources consultées:");
-    for (const s of consulted.slice(-8)) lines.push(formatSourceLine(s));
+    lines.push("Lectures effectuées:");
+    for (const s of takeUseful(consulted, 8)) lines.push(formatSourceLine(s));
+  }
+  if (partial.length > 0) {
+    lines.push("Extraits ou lectures partielles:");
+    for (const s of takeUseful(partial, 4)) lines.push(formatSourceLine(s));
   }
   if (discovered.length > 0) {
-    lines.push("Sources découvertes (non ouvertes):");
-    for (const s of discovered.slice(-4)) lines.push(formatSourceLine(s));
+    lines.push("Sources découvertes, non ouvertes:");
+    for (const s of takeUseful(discovered, 4)) lines.push(formatSourceLine(s));
   }
 
   const answered = state.questions.filter(
@@ -80,7 +120,10 @@ export function formatInvestigationContinuationContext(
   const conclusions = (state.conclusions ?? []).filter((c) => c.trim().length > 0);
   if (conclusions.length > 0) {
     lines.push("Conclusions réutilisables:");
-    for (const c of conclusions.slice(-8)) {
+    const early = conclusions.slice(0, 4);
+    const late = conclusions.slice(-4);
+    const shown = [...early, ...late.filter((line) => !early.includes(line))];
+    for (const c of shown) {
       lines.push(`• ${c.slice(0, 320)}`);
     }
   }
@@ -159,12 +202,13 @@ export function composeInvestigationPartialRestitution(input: {
   const sources =
     state.sources.length > 0 ? state.sources : (input.sourceFallback ?? []);
   const consulted = sources.filter(
-    (s) =>
-      s.coverage === "CONSULTED" ||
-      s.coverage === "VERIFIED" ||
-      s.coverage === "PARTIAL",
+    (s) => s.coverage === "CONSULTED" || s.coverage === "VERIFIED",
   );
+  const partial = sources.filter((s) => s.coverage === "PARTIAL");
   const discovered = sources.filter((s) => s.coverage === "DISCOVERED");
+  const restricted = sources.filter(
+    (s) => s.coverage === "DENIED" || s.coverage === "STALE" || s.coverage === "CONTRADICTORY",
+  );
   const answered = state.questions.filter(
     (q) => q.status === "ANSWERED" && (q.answerSummary?.trim() || "").length > 0,
   );
@@ -225,11 +269,19 @@ export function composeInvestigationPartialRestitution(input: {
 
   if (consulted.length > 0) {
     lines.push("Lectures effectuées:");
-    for (const s of consulted.slice(-6)) lines.push(formatSourceLine(s));
+    for (const s of consulted.slice(0, 6)) lines.push(formatSourceLine(s));
+  }
+  if (partial.length > 0) {
+    lines.push("Extraits ou lectures partielles, sans lecture intégrale:");
+    for (const s of partial.slice(0, 4)) lines.push(formatSourceLine(s));
   }
   if (discovered.length > 0) {
-    lines.push("Sources découvertes non ouvertes:");
-    for (const s of discovered.slice(-4)) lines.push(formatSourceLine(s));
+    lines.push("Sources découvertes, non ouvertes:");
+    for (const s of discovered.slice(0, 4)) lines.push(formatSourceLine(s));
+  }
+  if (restricted.length > 0) {
+    lines.push("Restrictions actuelles:");
+    for (const s of restricted.slice(0, 4)) lines.push(formatSourceLine(s));
   }
   if (state.remainingWork.length > 0) {
     lines.push(`Travail restant: ${state.remainingWork.slice(0, 5).join("; ")}`);

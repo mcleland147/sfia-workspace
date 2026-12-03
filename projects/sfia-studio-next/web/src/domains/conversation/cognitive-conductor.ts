@@ -63,7 +63,10 @@ export function cognitiveProgressFingerprint(state: InvestigationState): string 
   const usefulCoverage = new Set(["CONSULTED", "VERIFIED", "PARTIAL", "CONTRADICTORY", "STALE"]);
   const sources = state.sources
     .filter((s) => usefulCoverage.has(s.coverage))
-    .map((s) => `${s.ref}:${s.coverage}:${s.versionOrSha ?? ""}`)
+    .map(
+      (s) =>
+        `${s.kind}:${s.ref}:${s.coverage}:${s.historicalCoverage ?? ""}:${s.versionOrSha ?? ""}:${[...(s.ranges ?? [])].sort().join(",")}`,
+    )
     .sort()
     .join("|");
   const conclusions = collapseNearDuplicateKeys(
@@ -126,10 +129,22 @@ export type ConductorRunInput = {
     policy: CognitivePolicy;
     priorQualification?: NoraTurnQualification | null;
     segmentIntent?: "continue" | "reevaluate";
+    resume: {
+      interruptBeforeClaim: string | null;
+      /** This invocation is a new Pilot act, so a prior human wait does not block it. */
+      interruptLiftedByPilot: boolean;
+      /** Revision that produced the in-memory qualification. Never the latest claim revision. */
+      qualificationSourceRevision: number | null;
+    };
   }) => Promise<ConductorSegmentResult>;
   /** Optional semantic policy resolver — must not use message length. */
   resolvePolicy?: (work: CognitiveWorkRow, segmentIndex: number) => CognitivePolicy;
   maxSegmentsThisInvocation?: number;
+  /**
+   * False for an autonomous retry. A non-empty objective is a Pilot act.
+   * Omitted means: a non-empty objective lifts a prior human wait.
+   */
+  pilotAct?: boolean;
 };
 
 export type ConductorRunResult = {
@@ -182,6 +197,10 @@ export async function runCognitiveConductor(
 
   let work = opened.work;
   const ownerToken = opened.ownerToken;
+  const pilotAct = input.pilotAct ?? Boolean(input.objective?.trim());
+  const interruptLiftedByPilot =
+    pilotAct && opened.resumed && priorInterrupt === "AWAIT_PILOT";
+  let qualificationSourceRevision: number | null = null;
   let revision = work.revision;
   let resources: CognitiveResources = { ...work.resources };
   let production: CognitiveProductionState = { ...work.production };
@@ -384,6 +403,11 @@ export async function runCognitiveConductor(
       policy,
       priorQualification: qualification,
       segmentIntent: intentForThis,
+      resume: {
+        interruptBeforeClaim: priorInterrupt,
+        interruptLiftedByPilot,
+        qualificationSourceRevision,
+      },
     });
     segmentsRun += 1;
 
@@ -410,6 +434,7 @@ export async function runCognitiveConductor(
     if (!(boundaryNotice && replyText.trim() && !isTechnicalBoundaryNotice(replyText))) {
       replyText = segment.replyText || replyText;
     }
+    if (segment.qualification) qualificationSourceRevision = revision;
     qualification = segment.qualification ?? qualification;
     let continueThis = segment.continueWork;
     if (segment.technicalBoundary && segment.boundaryAction === "reevaluate") {
@@ -471,12 +496,13 @@ export async function runCognitiveConductor(
     if (input.conversationId && input.turnCommandId) {
       try {
         const { appendActivityEvent } = await import("./activity-projection");
-        const consulted = investigation.sources.filter(
-          (s) =>
-            s.coverage === "CONSULTED" ||
-            s.coverage === "VERIFIED" ||
-            s.coverage === "PARTIAL",
+        const readCount = investigation.sources.filter(
+          (s) => s.coverage === "CONSULTED" || s.coverage === "VERIFIED",
         ).length;
+        const partialCount = investigation.sources.filter(
+          (s) => s.coverage === "PARTIAL",
+        ).length;
+        const consulted = readCount;
         const discovered = investigation.sources.filter(
           (s) => s.coverage === "DISCOVERED",
         ).length;
@@ -488,7 +514,7 @@ export async function runCognitiveConductor(
           ? consulted > 0
             ? inventoryTotal != null && inventoryTotal > 0
               ? `Approfondissement — ${consulted}/${inventoryTotal} sources examinées`
-              : `Approfondissement — ${consulted} source${consulted > 1 ? "s" : ""} consultée${consulted > 1 ? "s" : ""}${discovered ? ` · ${discovered} découverte${discovered > 1 ? "s" : ""}` : ""}`
+              : `Approfondissement — ${readCount} lecture${readCount > 1 ? "s" : ""}${partialCount ? `, ${partialCount} partielle${partialCount > 1 ? "s" : ""}` : ""}${discovered ? ` · ${discovered} découverte${discovered > 1 ? "s" : ""}` : ""}`
             : `Approfondissement du travail — segment ${segmentsRun}`
           : consulted > 0
             ? inventoryTotal != null && inventoryTotal > 0

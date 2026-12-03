@@ -19,9 +19,110 @@ export type InvestigationSourceRef = {
   ref: string;
   title?: string;
   versionOrSha?: string | null;
+  /** Current validity. A restriction or an obsolete version replaces it immediately. */
   coverage: SourceCoverage;
+  /** Strongest real reading already obtained for this identity and version. */
+  historicalCoverage?: SourceCoverage | null;
+  /** Latest attempt. A later partial does not replace the historical reading. */
+  lastAttempt?: SourceCoverage | null;
+  /** Ranges actually read. The same range is stored once. */
+  ranges?: string[];
   notes?: string;
 };
+
+function readingStrength(coverage: SourceCoverage | null | undefined): number {
+  if (coverage === "VERIFIED") return 3;
+  if (coverage === "CONSULTED") return 2;
+  if (coverage === "PARTIAL") return 1;
+  return 0;
+}
+
+export function unionObservedRanges(
+  prior: string[] | null | undefined,
+  next: string[] | null | undefined,
+): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of [...(prior ?? []), ...(next ?? [])]) {
+    const trimmed = raw.trim();
+    const key = trimmed.replace(/\s+/g, "").toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(trimmed);
+  }
+  return out;
+}
+
+function strongestReading(
+  ...values: Array<SourceCoverage | null | undefined>
+): SourceCoverage | null {
+  let best: SourceCoverage | null = null;
+  for (const value of values) {
+    if (readingStrength(value) > readingStrength(best)) best = value ?? null;
+  }
+  return best;
+}
+
+/**
+ * One proof is one kind, one exact ref and one observed version.
+ * A different version stays a separate proof. A missing version is not invented.
+ */
+export function mergeSourceObservations(
+  sources: InvestigationSourceRef[],
+  incoming: InvestigationSourceRef,
+): InvestigationSourceRef[] {
+  const incomingVersion = (incoming.versionOrSha ?? "").trim();
+  const index = sources.findIndex((prior) => {
+    if (prior.kind !== incoming.kind || prior.ref !== incoming.ref) return false;
+    return (prior.versionOrSha ?? "").trim() === incomingVersion;
+  });
+  const historical = strongestReading(
+    index >= 0 ? sources[index]?.historicalCoverage : null,
+    index >= 0 ? sources[index]?.coverage : null,
+    incoming.coverage,
+  );
+  let current = incoming.coverage;
+  const prior = index >= 0 ? sources[index]! : null;
+  if (
+    prior &&
+    readingStrength(prior.coverage) >= 2 &&
+    incoming.coverage === "PARTIAL"
+  ) {
+    current = prior.coverage;
+  } else if (
+    prior &&
+    (incoming.coverage === "DISCOVERED" || incoming.coverage === "UNKNOWN") &&
+    readingStrength(prior.coverage) > 0
+  ) {
+    current = prior.coverage;
+  } else if (
+    incoming.coverage === "DENIED" ||
+    incoming.coverage === "STALE" ||
+    incoming.coverage === "CONTRADICTORY"
+  ) {
+    current = incoming.coverage;
+  } else if (incoming.coverage === "CONSULTED" || incoming.coverage === "VERIFIED") {
+    current =
+      incoming.coverage === "VERIFIED" || prior?.coverage === "VERIFIED"
+        ? "VERIFIED"
+        : "CONSULTED";
+  }
+  const merged: InvestigationSourceRef = {
+    ...(prior ?? {}),
+    ...incoming,
+    coverage: current,
+    versionOrSha: incomingVersion ? incoming.versionOrSha : prior?.versionOrSha ?? null,
+    historicalCoverage: historical,
+    lastAttempt: incoming.coverage,
+    ranges: unionObservedRanges(prior?.ranges, incoming.ranges),
+    title: incoming.title || prior?.title,
+    notes: [prior?.notes, incoming.notes].filter(Boolean).join("; ") || undefined,
+  };
+  if (index < 0) return [...sources, merged];
+  const copy = sources.slice();
+  copy[index] = merged;
+  return copy;
+}
 
 /**
  * Canonical identity key for coverage — full path (not basename).

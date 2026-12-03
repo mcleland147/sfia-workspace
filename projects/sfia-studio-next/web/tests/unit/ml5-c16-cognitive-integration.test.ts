@@ -10,6 +10,7 @@ import { draftBodyFromInvestigation } from "@/domains/conversation/nora-contract
 import { assertPublicDnsEgress } from "@/domains/conversation/web-egress-guard";
 
 const openOrResumeCognitiveWork = vi.fn();
+const getCognitiveWork = vi.fn();
 const heartbeatCognitiveWork = vi.fn();
 const checkpointCognitiveWork = vi.fn();
 const releaseCognitiveWorkLease = vi.fn();
@@ -19,6 +20,7 @@ vi.mock("@/domains/conversation/cognitive-work", async (importOriginal) => {
   return {
     ...actual,
     openOrResumeCognitiveWork: (...args: unknown[]) => openOrResumeCognitiveWork(...args),
+    getCognitiveWork: (...args: unknown[]) => getCognitiveWork(...args),
     heartbeatCognitiveWork: (...args: unknown[]) => heartbeatCognitiveWork(...args),
     checkpointCognitiveWork: (...args: unknown[]) => checkpointCognitiveWork(...args),
     releaseCognitiveWorkLease: (...args: unknown[]) => releaseCognitiveWorkLease(...args),
@@ -46,8 +48,13 @@ describe("ML5 C16 — integrated cognitive conductor", () => {
       production: { kind: "NONE" as const, status: "IDLE" as const, parts: [] },
       interruptCause: null as string | null,
     };
+    getCognitiveWork.mockResolvedValue({
+      ...baseWork,
+      status: "OPEN",
+      interruptCause: null,
+    });
     openOrResumeCognitiveWork.mockImplementation(async () => ({
-      work: { ...baseWork, revision },
+      work: { ...baseWork, revision, interruptCause: null },
       resumed: false,
       ownerToken: "tok",
     }));
@@ -459,6 +466,171 @@ describe("ML5 C16 — integrated cognitive conductor", () => {
     });
     expect(body.acceptance.criteria).toHaveLength(12);
     expect(body.instructionText).toContain("instruction métier dédiée");
+  });
+
+  it("keeps a technical failure from inventing a human wait", async () => {
+    getCognitiveWork.mockResolvedValue({
+      id: "cgw_test",
+      status: "OPEN",
+      interruptCause: null,
+    });
+    openOrResumeCognitiveWork.mockImplementation(async () => ({
+      work: {
+        id: "cgw_test",
+        status: "RUNNING",
+        revision: 2,
+        interruptCause: null,
+        state: createEmptyInvestigation("mission"),
+        resources: { segmentCalls: 0 },
+        production: { kind: "NONE", status: "IDLE", parts: [] },
+        objective: "mission",
+        expectedOutcome: "result",
+      },
+      resumed: true,
+      ownerToken: "tok",
+    }));
+    const { runCognitiveConductor } = await import(
+      "@/domains/conversation/cognitive-conductor"
+    );
+    const result = await runCognitiveConductor({
+      pilotId: "pilot",
+      preparationId: "prep",
+      objective: "mission",
+      workId: "cgw_test",
+      runSegment: async () => ({
+        replyText: "échec technique",
+        qualification: null,
+        investigation: createEmptyInvestigation("mission"),
+        continueWork: false,
+        technicalFailure: true,
+        resourcesDelta: {},
+      }),
+    });
+    expect(result.work.interruptCause).toBe("PROCESS_OR_LEASE_INTERRUPT");
+  });
+
+  it("keeps a real human wait on an autonomous retry after claim clears the row", async () => {
+    getCognitiveWork.mockResolvedValue({
+      id: "cgw_test",
+      status: "OPEN",
+      interruptCause: "AWAIT_PILOT",
+    });
+    openOrResumeCognitiveWork.mockImplementation(async () => ({
+      work: {
+        id: "cgw_test",
+        status: "RUNNING",
+        revision: 3,
+        interruptCause: null,
+        state: {
+          ...createEmptyInvestigation("mission"),
+          remainingWork: ["attendre le choix"],
+          sufficiency: "INSUFFICIENT",
+        },
+        resources: { segmentCalls: 0 },
+        production: { kind: "NONE", status: "IDLE", parts: [] },
+        objective: "mission",
+        expectedOutcome: "result",
+      },
+      resumed: true,
+      ownerToken: "tok",
+    }));
+    const { runCognitiveConductor } = await import(
+      "@/domains/conversation/cognitive-conductor"
+    );
+    const { continueAfterTechnicalBoundary } = await import(
+      "@/domains/conversation/run-nora-cognitive-turn"
+    );
+    let seenCause: string | null = "missing";
+    let lifted = true;
+    const result = await runCognitiveConductor({
+      pilotId: "pilot",
+      preparationId: "prep",
+      objective: "mission",
+      workId: "cgw_test",
+      pilotAct: false,
+      maxSegmentsThisInvocation: 2,
+      runSegment: async ({ resume, work }) => {
+        seenCause = resume.interruptBeforeClaim;
+        lifted = resume.interruptLiftedByPilot;
+        const action = continueAfterTechnicalBoundary(work.state, null, {
+          workId: work.id,
+          persistedInterrupt: resume.interruptBeforeClaim,
+          interruptLiftedByPilot: resume.interruptLiftedByPilot,
+        });
+        return {
+          replyText: "en attente",
+          qualification: null,
+          investigation: work.state,
+          continueWork: action === "continue",
+          technicalBoundary: true,
+          boundaryAction: action,
+          resourcesDelta: {},
+        };
+      },
+    });
+    expect(seenCause).toBe("AWAIT_PILOT");
+    expect(lifted).toBe(false);
+    expect(result.segmentsRun).toBe(1);
+    expect(result.work.status).not.toBe("COMPLETE");
+  });
+
+  it("lets a new Pilot act resume a work that was waiting", async () => {
+    getCognitiveWork.mockResolvedValue({
+      id: "cgw_test",
+      status: "OPEN",
+      interruptCause: "AWAIT_PILOT",
+    });
+    openOrResumeCognitiveWork.mockImplementation(async () => ({
+      work: {
+        id: "cgw_test",
+        status: "RUNNING",
+        revision: 4,
+        interruptCause: null,
+        state: createEmptyInvestigation("mission"),
+        resources: { segmentCalls: 0 },
+        production: { kind: "NONE", status: "IDLE", parts: [] },
+        objective: "mission",
+        expectedOutcome: "result",
+      },
+      resumed: true,
+      ownerToken: "tok",
+    }));
+    const { runCognitiveConductor } = await import(
+      "@/domains/conversation/cognitive-conductor"
+    );
+    let lifted = false;
+    const result = await runCognitiveConductor({
+      pilotId: "pilot",
+      preparationId: "prep",
+      objective: "Le choix est fait, conclus.",
+      workId: "cgw_test",
+      runSegment: async ({ resume }) => {
+        lifted = resume.interruptLiftedByPilot;
+        return {
+          replyText: "Le choix est appliqué.",
+          qualification: {
+            schemaVersion: "ml4c-sem-qual-v1",
+            status: "QUALIFIED",
+            goal: "mission",
+            desiredOutcome: "result",
+            intents: [],
+            workDisposition: "COMPLETE",
+            investigationSufficiency: "SUFFICIENT",
+          } as never,
+          investigation: {
+            ...createEmptyInvestigation("mission"),
+            desiredOutcome: "result",
+            sufficiency: "SUFFICIENT",
+            sources: [{ kind: "D4", ref: "note", coverage: "CONSULTED" }],
+          },
+          continueWork: false,
+          resourcesDelta: {},
+        };
+      },
+    });
+    expect(lifted).toBe(true);
+    expect(result.work.status).toBe("COMPLETE");
+    expect(result.replyText).toContain("choix");
   });
 
   it("DNS egress rejects metadata / private representations", async () => {
