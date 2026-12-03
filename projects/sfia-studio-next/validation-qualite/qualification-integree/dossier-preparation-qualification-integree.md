@@ -3,11 +3,11 @@
 | Champ | Valeur |
 |---|---|
 | Date | 3 décembre 2026 |
-| Version documentaire | v0.6 — N01 reçu avec réserves, macro-lot correctif intégré, reprise N02 préparée |
-| Statut | DOCUMENTED / TECHNICAL PREQUALIFICATION COMPLETE WITH RESERVES / FUNCTIONAL CAMPAIGN IN PROGRESS / N01 ACCEPTED WITH RESERVES / POST-MERGE COMPLETE WITH RESERVES / N02 READY TO RESUME — NOT RUN |
+| Version documentaire | v0.7 — N02 reçu avec réserves, diagnostic d'efficience à préparer |
+| Statut | DOCUMENTED / TECHNICAL PREQUALIFICATION COMPLETE WITH RESERVES / FUNCTIONAL CAMPAIGN IN PROGRESS / N01 ACCEPTED WITH RESERVES / POST-MERGE COMPLETE WITH RESERVES / N02 ACCEPTED WITH RESERVES / DIAGNOSTIC REQUIRED BEFORE N03 |
 | Périmètre | ML1–ML5, ML4B/C/D, sortie R5 et préparation R6 ; Studio Next exclusivement |
 | Autorités | Morris décide ; ChatGPT analyse et prépare ; Cursor exécute les contrats autorisés |
-| Mandat | GO Morris 02/12 historique : recette nominale. GO 03/12 : réception N01 et macro-lot, DEV/RECETTE avec réserves, PR #694/CI et merge consommés ; capitalisation D1 des documents de campagne et rapport N01 sur branche dédiée. Aucun nouveau delivery, GO REAL externe, clôture R5 ou promotion. |
+| Mandat | GO Morris 02/12 historique : recette nominale. GO 03/12 : réception N01 et macro-lot, DEV/RECETTE avec réserves, PR #694/CI et merge consommés ; capitalisation D1 des documents de campagne et rapport N01 sur branche dédiée. GO D1 complémentaire du 03/12 : capitalisation N02 avant diagnostic distinct. Aucun nouveau delivery, mandat technique, GO REAL externe, clôture R5 ou promotion. |
 | Branche documentaire / base | docs/next-integrated-qualification, créée depuis a7942d3f ; produit intégré d0544f44, réconciliation des sources documentaires factuelles, pas de merge documentaire dans ce mandat. |
 | Main observé | d0544f44d8d9676dbe04682948f6daf90ec3a6a7 (PR #694 mergée) |
 | Produit ML5 observé | candidat 50c4bce322f8bdd7879dd504a0dc7873ce88ec4b, arbre web bc75374facbe1538386b27f1564b414238e2d02b identique à main d0544f44 |
@@ -15,7 +15,13 @@
 | Environnement local | NON OBSERVÉ ; aucun test, navigateur ou runtime exécuté dans ce mandat documentaire |
 | Versioning | 0.0.0-dev / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
 
-## Checkpoint courant — 03/12/2026, après intégration du macro-lot N01
+## Checkpoint courant — 03/12/2026 : réception N02 et réserve d'efficience
+
+Le [cahier opérationnel v0.6](dossier-qualification-integree.md) et le [rapport N02 v1.0](rapport-qualification-n02-20261203.md) capitalisent les sept observations. N02 ACCEPTED WITH RESERVES BY MORRIS : ouverture du cadrage, investigation métier, Journal, challenge, point ouvert et dossier v1 favorables ; WEB abouti partiellement après relance. La latence de ~10 min pour la relance ciblée (34 requêtes, 5 segments, 922798 tokens, 0,23 USD estimé) est insatisfaisante. OpenAI Analytics 0,84 USD journée du 03/12 UTC pour RECETTE, non attribuable au seul travail. Couverture coûts WEB et modèle, terminaison, répétitions et chemin critique à diagnostiquer. Rapprocher du [PV MaintiPlan T08](../recettes/recette-utilisateur-ml5-maintiplan-20261127.md) : ~15 min, 40 requêtes, 6 segments, 909844 tokens, 1,05 USD estimé ; aucune cause commune démontrée.
+
+**Suite :** préparation avec Morris du mandat Cursor read-only distinct, diagnostic avant N03, puis arbitrage de correction et preuves. Pas de nouveau LIVE, code, migration ou changement de politique autorisé par cette capitalisation. Les contrats allocation/WEB/FinOps et sémantique restent applicables. Pas de reprise rétroactive des données Intervenio, sept réserves N01 ouvertes, N03–N08 NOT RUN. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+
+## Checkpoint historique v0.6 — 03/12/2026, après intégration du macro-lot N01
 
 Le [dossier de qualification v0.5](dossier-qualification-integree.md) reste le cahier opérationnel N01–N08 et le journal de campagne. Le [rapport de travaux N01 v1.0](rapport-travaux-n01-20261203.md) est la capitalisation autonome des observations, correctifs, arbitrages, validations et réserves. Ce dossier de préparation conserve la synthèse de construction et les références historiques ; il ne crée ni campagne concurrente ni nouvelle doctrine.
 

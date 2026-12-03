@@ -1,6 +1,23 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 3 DÉCEMBRE 2026 : N01 intégré avec réserves, reprise N02 préparée
+## ÉTAT COURANT — 3 DÉCEMBRE 2026 : N02 reçu avec réserves, diagnostic d'efficience requis
+
+**Nature :** actualisation factuelle sous GO D1 Morris du 03/12, branche documentaire candidate, aucune modification normative ni clôture de jalon.
+
+| Contrôle | État courant |
+|---|---|
+| Git produit | main d0544f44d8d9676dbe04682948f6daf90ec3a6a7, PR #694 intégrée, candidat reçu 50c4bce3 ; CI post-merge SUCCESS ; pas de nouveau delivery. |
+| N01 | ACCEPTED WITH RESERVES, macro-lot intégré, sept réserves ouvertes ; pas de reconsolidation rétroactive d'Intervenio. |
+| N02 | ACCEPTED WITH RESERVES BY MORRIS — cadrage, continuité, Journal et dossier v1 favorables ; investigation WEB utile après relance, activité de consultation limitée ; incident d'efficience. Cycle métier Cadrage reste actif. |
+| Mesures | N02-07 : ~10 min, 34 requêtes, 5 segments, 922798 tokens cumulés cache inclus, 0,23 USD estimé. OpenAI RECETTE 0,84 USD journée UTC, pas un coût isolé. Précédent Git MaintiPlan T08 documenté ; cause commune non établie. |
+| Suite | DIAGNOSTIC REQUIRED BEFORE N03 — préparer un mandat Cursor distinct, lecture seule sur traces/code existants, puis arbitrage correction/continuation. Aucun GO technique nouveau, aucune recherche LIVE supplémentaire. |
+| Trajectoire | R5 IN PROGRESS / ML5 OPEN / réceptions globales L1/L2 restantes / FUNCTIONAL CAMPAIGN IN PROGRESS / N03–N08 NOT RUN / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED. |
+
+Sources : [cahier v0.6](../validation-qualite/qualification-integree/dossier-qualification-integree.md), [préparation v0.7](../validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md), [rapport N02 v1.0](../validation-qualite/qualification-integree/rapport-qualification-n02-20261203.md). La branche documentaire reste non mergée. Les gates REAL ultérieurs restent distincts. Aucune adoption.
+
+---
+
+## ÉTAT HISTORIQUE — 3 DÉCEMBRE 2026 : N01 intégré avec réserves, reprise N02 préparée
 
 **Nature :** actualisation factuelle sous GO D1 Morris du 03/12, publication documentaire candidate. Préserve les instantanés historiques et les décisions de gouvernance ; aucun nouveau gate de clôture ML5/R5/R6, changement de doctrine, promotion ou adoption.
 

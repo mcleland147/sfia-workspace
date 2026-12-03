@@ -2,16 +2,22 @@
 
 | Champ | Valeur |
 |---|---|
-| Version | v0.5 — fin d'intégration N01, reprise de la campagne N02, 03/12/2026 |
-| Statut | DOCUMENTED — FUNCTIONAL CAMPAIGN IN PROGRESS / N01 ACCEPTED WITH RESERVES / CORRECTIVE MACRO-LOT INTEGRATED / POST-MERGE COMPLETE WITH RESERVES / N02 READY TO RESUME — NOT RUN |
+| Version | v0.6 — réception N02 avec réserves et préparation du diagnostic d'efficience, 03/12/2026 |
+| Statut | DOCUMENTED — FUNCTIONAL CAMPAIGN IN PROGRESS / N01 ACCEPTED WITH RESERVES / CORRECTIVE MACRO-LOT INTEGRATED / POST-MERGE COMPLETE WITH RESERVES / N02 ACCEPTED WITH RESERVES / DIAGNOSTIC REQUIRED BEFORE N03 |
 | Autorité | Morris décide des réceptions, réserves, mandats et gates ; ChatGPT prépare, analyse et revoit ; Cursor qualifie techniquement sous contrat SFIA v2.6 ; le Pilote exerce les HumanDecision dans le produit |
-| Mandat | GO Morris du 02/12 historique ; réception N01 et traitement par parcours du 03/12 ; réception DEV et RECETTE finale avec réserves ; GO ouverture PR/CI puis GO merge #694 sur 50c4bce3 et contrôles post-merge consommés ; GO D1 du 03/12 pour capitaliser qualification, préparation, rapport N01, Roadmap et delivery history sur docs/next-integrated-qualification. Pas de nouveau delivery, nouvelle PR, promotion STABLE, release ou adoption. |
+| Mandat | GO Morris du 02/12 historique ; réception N01 et traitement par parcours du 03/12 ; réception DEV et RECETTE finale avec réserves ; GO ouverture PR/CI puis GO merge #694 sur 50c4bce3 et contrôles post-merge consommés ; GO D1 du 03/12 pour capitaliser qualification, préparation, rapport N01, Roadmap et delivery history sur docs/next-integrated-qualification. GO D1 complémentaire du 03/12 : réception N02 et consolidation avant diagnostic. Pas de nouveau delivery, mandat Cursor, nouvelle PR, promotion STABLE, release ou adoption. |
 | Baseline produit | main@d0544f44d8d9676dbe04682948f6daf90ec3a6a7, PR #694 mergée, arbre web bc75374facbe1538386b27f1564b414238e2d02b ; candidat RECETTE servi 50c4bce322f8bdd7879dd504a0dc7873ce88ec4b, même arbre. |
-| Base documentaire | [Dossier de préparation v0.6](dossier-preparation-qualification-integree.md), [rapport de travaux N01 v1.0](rapport-travaux-n01-20261203.md), même branche documentaire ; [v0.4 historique](https://github.com/mcleland147/sfia-workspace/blob/999bf319abbd8b1e4729c8ea101e10569e9b122c/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md). |
+| Base documentaire | [Dossier de préparation v0.7](dossier-preparation-qualification-integree.md), [rapport de travaux N01 v1.0](rapport-travaux-n01-20261203.md), [rapport N02 v1.0](rapport-qualification-n02-20261203.md), même branche documentaire ; [v0.5 historique](https://github.com/mcleland147/sfia-workspace/blob/731f9527e47d032bc60ea9de2696933497efc532/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md), [v0.4 historique](https://github.com/mcleland147/sfia-workspace/blob/999bf319abbd8b1e4729c8ea101e10569e9b122c/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md). |
 | Qualification | R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
 | Périmètre | Studio Next exclusivement ; Intervenio support de campagne RECETTE ; Equipéo/Novalis scénario complémentaire isolé en DEV pour réception des corrections N01. Aucun de ces projets fictifs n'est un produit à développer intégralement. |
 
-## Checkpoint courant — 03/12/2026 : N01 intégré, reprise N02 préparée
+## Checkpoint courant — 03/12/2026 : N02 réceptionné avec réserves, diagnostic d'efficience requis
+
+**N02 ACCEPTED WITH RESERVES BY MORRIS — DIAGNOSTIC REQUIRED BEFORE N03.** Les sept observations sont consolidées dans le [rapport N02 v1.0](rapport-qualification-n02-20261203.md). Ouverture du cadrage, continuité, challenge, Journal, points ouverts et dossier durable v1 favorables au périmètre observé. WEB : premier tour limité (aucune ouverture externe réussie affichée), relance utile avec consultations effectives visibles mais activité partielle. Incident d'efficience sur la relance : ~10 min perçues, 34 requêtes, 5 segments, 922798 tokens cumulés cache inclus, 0,23 USD estimé. Analytics OpenAI RECETTE : 0,84 USD journée UTC du 03/12, non attribuable au seul tour ; couverture complète et coûts WEB à diagnostiquer. Précédent Git T08 MaintiPlan documenté (~15 min, 40 requêtes, 909844 tokens, 6 segments, 1,05 USD estimé). Aucune cause racine présumée.
+
+Morris finalise N02 avec réserves et autorise la capitalisation D1 sur cette branche ; diagnostic technique à préparer ensemble avant N03, pas de GO Cursor/REAL nouveau. Intervenio conservé, aucune reprise rétroactive ; N01 et ses sept réserves restent inchangés. Le cycle métier Cadrage reste actif, conception fonctionnelle conditionnelle. N03–N08 NOT RUN. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / V01–V12 DEFERRED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+
+## Checkpoint historique v0.5 — 03/12/2026 : N01 intégré, reprise N02 préparée
 
 **N01 ACCEPTED WITH RESERVES — CORRECTIVE MACRO-LOT INTEGRATED — POST-MERGE COMPLETE WITH RESERVES.** Le GO Morris de fin de travaux et d'intégration, la réception RECETTE avec réserves, l'ouverture PR/CI puis le GO merge distinct ont été consommés. Le [rapport de travaux N01](rapport-travaux-n01-20261203.md) regroupe l'ensemble des travaux et preuves. Le dernier delivery 50c4bce3 est intégré via [PR #694](https://github.com/mcleland147/sfia-workspace/pull/694) à main d0544f44 ; [CI post-merge](https://github.com/mcleland147/sfia-workspace/actions/runs/47078884937) SUCCESS. Arbres dépôt, Next et web identiques au candidat reçu ; aucune migration, aucun redéploiement post-merge.
 
@@ -246,6 +252,21 @@ Pour Nora, évaluer chaque échange discriminant : intention, pertinence de la r
 
 **Observation allocation cognitive (informative, hors macro-lot) :** écran Consommation et coûts montre 91 888 tokens, 0,05 USD estimé, 7 requêtes, 5 segments, trois Luna demandés medium puis deux Terra demandés medium. Signal favorable d'escalade ; motif, modèle effectivement servi, autonomie de décision et désescalade/Sol non prouvés par ces captures. Réserve historique allocation adaptative LIVE non fermée ; aucun nouveau chantier FinOps/allocation.
 
+#### N02 — Réception utilisateur du 03/12/2026
+
+| Observation | Résultat |
+|---|---|
+| 01 | Ouverture Cadrage, décision et trajectoire cohérentes selon revue conversationnelle ; conception fonctionnelle non engagée. |
+| 02 | Structuration contextualisée du travail et consultation du Journal. |
+| 03 | Synthèse enrichie, capitalisation spontanée ; redondances éventuelles non qualifiées techniquement. |
+| 04 | Challenge urgence seule, sous-sujet Priorisation et point ouvert créés. |
+| 05 | Dossier de cadrage v1 durable, question priorité affinée sans fermeture et délai ajouté selon revue conversationnelle ; historique technique non vérifié. |
+| 06 | WEB initial : 15 sources, 1 interne consultée, ouverture externe échouée, qualification épistémique imparfaite. |
+| 07 | WEB relance : 44 sources, 21 consultations, 4 partielles ; réponse utile ; 34 requêtes, 5 segments, 922798 tokens, 0,23 USD estimé et ~10 min perçues. |
+| Verdict | ACCEPTED WITH RESERVES BY MORRIS ; diagnostic d'efficience et attribution FinOps avant N03. |
+
+Voir [rapport N02](rapport-qualification-n02-20261203.md) pour les limites de preuve, captures/revues conversationnelles, vérification publique indépendante, précédent Git et mesures détaillées. La clôture de réception N02 ne ferme pas le cycle métier Cadrage.
+
 ### 8.2 Gestion des anomalies — arbitrage Morris du 02/12 (historique, complété le 03/12)
 
 La recette vise le résultat utilisateur et doit se dérouler naturellement. Une anomalie ne déclenche pas automatiquement un cycle Cursor. La gravité technique historique reste distincte de la priorité métier dans le modèle d'usage actuel.
@@ -341,11 +362,23 @@ Le [rapport N01 §§6–7](rapport-travaux-n01-20261203.md) détaille les statut
 
 **Sept réserves résiduelles acceptées pour continuation (OPEN) :** sélection cognitive Valclaire ; réconciliation LIVE parent/enfant ; réconciliation multisegment effective, terminaison et consommation ; titre/provenance des points ouverts révisés ; rationalisation des acquis ; rationalisation/maturité de l'aperçu du sas ; réception exhaustive des dernières corrections UX/UI. Voir rapport §9 pour les limites et exits. La CI synthétique, l'incomplétude du snapshot CI local, les avertissements Node.js et les limites des preuves LIVE restent tracés. Aucun PASS/CLOSED déduit du merge.
 
+#### Registre N02 — 03/12/2026
+
+| ID | Écart | Disposition |
+|---|---|---|
+| N02-A-01 | Efficience investigation externe, latence et volume disproportionnés sur N02-07 ; précédent Git à rapprocher | OPEN — priorité haute ; diagnostic avant N03, rattachement MP-14/15 |
+| N02-A-02 | Couverture FinOps et attribution coût complet non établies ; 0,23 USD travail estimé vs 0,84 USD agrégé journée OpenAI, non comparables directement | OPEN — même diagnostic, rattachement MP-16 |
+| N02-A-03 | Ouverture WEB initiale non aboutie et incohérence découverte/consultation ; relance utile mais partielle | OPEN — même diagnostic, pas de cause présumée |
+| N02-O-01/02 | Redondance possible, parent sans synthèse, point apparemment tronqué, finalité cycle/CKI et risques/versioning non totalement qualifiés | Observations non bloquantes, réserves N01 maintenues ; aucune migration ou reconsolidation rétroactive |
+
+Morris demande un diagnostic puis un traitement fiable et stable selon causes et arbitrage, sans nouvelle campagne de hardening. Voir [rapport N02 §§6–8](rapport-qualification-n02-20261203.md). Aucun GO Cursor technique consommé.
+
 ### 8.3 Gates proposés (à arbitrer à partir des résultats)
 
 | Gate | Preuves nécessaires | Décision |
 |---|---|---|
 | Préqualification | Terminée avec réserves ; preuve et limites consignées dans le dossier de préparation v0.5 | GO Morris du 02/12 : démarrage nominal, sans chantier de hardening préalable |
+| Réception N02 / suite | N02 accepté avec réserves ; diagnostic d'efficience, WEB et FinOps requis avant N03 | Mandat diagnostic distinct à préparer ; aucune correction ni reprise N03 autorisée par la capitalisation seule |
 | Réception intermédiaire / correction | N01 accepté avec réserves, trois deliveries, Equipéo, réception DEV et RECETTE, PR #694 mergée, CI post-merge PASS, continuité Intervenio | Gate d'intégration satisfait ; réserves résiduelles acceptées, reprise N02 sans nouvelle campagne N01 |
 | Recette nominale et effets | Candidat identifié, N01–N08, observations fonctionnelles utiles ; dépôt/workspace/mandat au moment de N06 | Morris décide des actions métier et des acceptations ; variantes différées, pas de GO REAL automatique |
 | Réception fonctionnelle puis sortie R5 | Résultats nominaux et limites, valeur cognitive, réceptions ML5 à arbitrer, anomalies réellement bloquantes traitées, backlog review et décisions sur réserves ; candidat final identifié, CI et RECETTE selon ENV-01 | Réception fonctionnelle et décision de sortie R5 distinctes ; aucune qualification exhaustive ou entrée R6 implicite |
@@ -355,4 +388,4 @@ Le [rapport N01 §§6–7](rapport-travaux-n01-20261203.md) détaille les statut
 
 Acquis : dictée et WEB reçus DEV/RECETTE avec réserves ; Luna-first validé ; PR #693 mergée et CI Next post-merge PASS. Ouverts : ML5 L1 global, L2 lots 1 et 3, lot 2 réserves, C4-R01, C4-R04, MP06/MP07, FinOps partiel, G-WEB-MIXED, confidentialité absolue, allocation adaptative LIVE différée, cookies ENV-01, droits Git REAL/ACK-loss et autres réserves historiques. Les éléments visuels fondateurs PNG n'ont pas été examinés dans cette préparation textuelle ; leur lecture sera requise si mobilisés pour un verdict. Les identités locales sont rapportées par Cursor et non observées directement par ChatGPT ; le dépôt de test n'est pas encore créé. Aucun appel fournisseur ni test exécuté par la publication v0.2. Roadmap, historique et cadrage sont réconciliés dans le même lot documentaire candidat ; pas de modification des contrats de sécurité ni de code.
 
-**Suite immédiate (03/12 — v0.5) :** reprendre N02 sur Intervenio existant en RECETTE ; investigation et dossier de cadrage durable, source A révélée selon besoin, WEB public pertinent sans données privées inutiles. N02–N08 NOT RUN ; aucune autorisation implicite de réalisation externe. Capitaliser les résultats au fil de la campagne. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / NOT ADOPTED.
+**Suite immédiate (03/12 — v0.6) :** préparer le diagnostic de l'efficience des investigations WEB/Git, de la terminaison et de l'attribution FinOps, sur les preuves existantes. N02 réceptionné avec réserves, N03–N08 NOT RUN. N03 après revue du diagnostic et arbitrage Morris ; pas de réalisation externe avant les gates dédiés. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
