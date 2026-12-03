@@ -460,6 +460,8 @@ async function executeDirectPublicWebSearch(
     conversationId?: string | null;
     ownerPilotId?: string | null;
     segmentIndex?: number | null;
+    turnId?: string | null;
+    parentGenerationId?: string | null;
   },
   transport?: typeof fetch,
 ): Promise<{
