@@ -8,9 +8,9 @@
 |---|---|
 | Branche | `fix/next-cognitive-investigation-efficiency` depuis main d0544f44 |
 | HEAD initial de ce lot | `4fbae98e38c0dc0141af968029b5734f5f29b80f` |
-| Construction | `ffa9999e627b27fdd0e8f783ee80621f426a0b46` |
-| Arbre web | `3e31eabb86d41098d26de234d8a89072a5794d8a` |
-| Build DEV | `Qt-svThAHDedWdoj0eLvG` |
+| Construction | `986101ccdc9e4f3dccbb382f4c4c96fbe012abf2` |
+| Arbre web | `aa1859d9e9143dc452be651eddd347a081eae658` |
+| Build DEV | `HAQwdkR8lqe1e_k1D-tZa` |
 | Lot A | ACCEPTED WITH RESERVES — FOR CONSTRUCTION CONTINUATION |
 | Lot B | CORRECTION SOUMISE — REVUE EN ATTENTE |
 | Lot C | PLANNED — NOT STARTED |

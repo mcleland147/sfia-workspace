@@ -1,3 +1,20 @@
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-INVESTIGATION-CONSULTATION-FINALIZATION
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, PID 74814, base `sfia_next_dev` port 5433. RECETTE PID 96312 non modifiée.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **base_main**: `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
+- **head_initial**: `ef419bb8970f96e6dec4bba08688a157a15070c9`
+- **construction_sha**: `986101ccdc9e4f3dccbb382f4c4c96fbe012abf2`
+- **web_tree**: `aa1859d9e9143dc452be651eddd347a081eae658`
+- **build_id**: `HAQwdkR8lqe1e_k1D-tZa`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: finalisation du lot B. Les outils web, Git et documentaires écrivent l'empreinte, les plages et le refus réellement observés. Une page tronquée reste partielle. L'inventaire ne transfère pas la couverture d'un dépôt ou d'une version à un autre. Le bloc de reprise conserve les acquis déterminants. Le lot C n'est pas commencé.
+- **preuves**: `consultation-evidence-integration.test.ts`, provenance, conducteur, frontières web c14 et c19, lecture documentaire PostgreSQL, continuité et autorité. `tsc --noEmit` : 18 erreurs historiques. Build de production DEV. Login DEV 200. Aucun appel OpenAI, WEB LIVE ou Cursor REAL.
+- **reserves**: deux échecs unitaires historiques hors de ce raccordement (`d4-record-knowledge-conduction`, `ml4c-s01-s03-guards`). Dix-huit erreurs TypeScript historiques. Le gain de temps LIVE n'est pas mesuré. Attribution FinOps transmise au lot C. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+- **note_sha**: le SHA de ce commit documentaire n'est pas inscrit ici. L'arbre web ci-dessus est celui du commit de construction, et ce commit ne modifie pas `web/`.
+
 ## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-INVESTIGATION-CONSULTATION-EFFICIENCY
 
 - **date_local**: 2026-12-03 (Europe/Paris)
