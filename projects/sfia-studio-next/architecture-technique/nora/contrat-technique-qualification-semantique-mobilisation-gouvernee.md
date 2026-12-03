@@ -1,5 +1,7 @@
 # SFIA Studio Next — Contrat technique : qualification sémantique et mobilisation gouvernée
 
+> **Complément technique validé en contenu — 03/12/2026.** Le [contrat d'efficience v1.0](contrat-efficience-investigations-cognitives.md) (lot A / CT-01–04, CT-06, CT-08) précise limites SDK, erreurs de sortie, qualifications exploitables, checkpoints, progression et dispositions terminales. Un événement technique ne fabrique pas une qualification Nora ni question déterminante ; reprise autonome possible sans rejouer d'effet. Suffisance cognitive et readiness indépendantes, travail restant vide distinct d'absent ; préserver qualification durable avant effet, CAS/fencing/lease et idempotence. Pas de reclassification libre d'intention déjà engagée ; pas de migration ni changement d'autorité sans gate Morris. B/C respectent ces interfaces. Aucun verdict d'implémentation ; contrat historique et SEM-01–08 applicables.
+
 | Champ | Qualification |
 | --- | --- |
 | Date | 12 novembre 2026 — Europe/Paris |

@@ -1,3 +1,19 @@
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-COGNITIVE-CONDUCT-EFFICIENCY
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE non modifiée.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **base_main**: `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
+- **construction_sha**: `f10b5b412711d1ab917510fce33814639d0e78ac`
+- **web_tree**: `d1a1687dc9e9421cc11748f01f7f46ba9a923dca`
+- **build_id**: `PSb0F0xKqGWPIMg3zh9zc`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: lot A seulement. Une limite technique de segment ne fabrique plus une qualification, une question `seg-boundary-remaining`, ni un travail restant. La continuation autonome ne repart que si le travail réel de Nora est encore ouvert. La suffisance cognitive n'est plus écrasée par la readiness du contrat. Une liste de travail explicitement vide peut clore le travail restant. La stagnation ignore les simples découvertes et les reformulations. Les lots B et C ne sont pas implémentés.
+- **preuves**: tests unitaires de conduite, suite unitaire hors échecs préexistants non liés, tests PostgreSQL cognitifs et d'autorité sur `sfia_next_e2e`. Build de production DEV. Aucun appel OpenAI, WEB LIVE ou Cursor REAL.
+- **reserves**: les objectifs 120 s / 360 s ne sont pas démontrés. Les réserves N01 et N02 restent ouvertes. N03 reste ON HOLD. Deux tests unitaires WEB et deux tests de source préexistants échouent sur cette baseline sans lien avec le lot A. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+- **note_sha**: le SHA de ce commit documentaire n'est pas inscrit ici. L'arbre web ci-dessus est celui du commit de construction. Le commit documentaire ne modifie pas `projects/sfia-studio-next/web`.
+
 ## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-JOURNAL-RECONCILIATION
 
 - **date_local**: 2026-12-03 (Europe/Paris)

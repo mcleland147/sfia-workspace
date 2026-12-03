@@ -1,5 +1,7 @@
 # SFIA Studio Next — Conception de la qualification sémantique et de la mobilisation gouvernée des capacités
 
+> **Complément validé en contenu — 03/12/2026.** Le [contrat d'efficience v1.0](../../architecture-technique/nora/contrat-efficience-investigations-cognitives.md) précise la conduite cognitive en conformité SEM-01–08 : Nora apprécie travail utile et suffisance, Studio orchestre et contrôle sans créer une question intellectuelle à une frontière technique. Readiness des effets sous contrôle du domaine compétent. Réponse suffisante ou partielle n'implique ni contrat prêt ni HumanDecision. Continuation autonome préservée ; pas de routeur lexical ni moteur parallèle. Preuves à construire dans trois lots séquentiels. Aucun GO technique.
+
 | Champ | Valeur |
 | --- | --- |
 | Date | 12 novembre 2026 — Europe/Paris |
