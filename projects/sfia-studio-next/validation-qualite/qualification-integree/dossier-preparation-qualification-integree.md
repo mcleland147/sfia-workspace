@@ -2,20 +2,37 @@
 
 | Champ | Valeur |
 |---|---|
-| Date | 2 décembre 2026 |
-| Version documentaire | v0.5 — préqualification réalisée et arbitrage de recentrage fonctionnel |
-| Statut | DOCUMENTED / TECHNICAL PREQUALIFICATION COMPLETE WITH RESERVES / FUNCTIONAL CAMPAIGN AUTHORIZED — NOT RUN |
+| Date | 3 décembre 2026 |
+| Version documentaire | v0.6 — N01 reçu avec réserves, macro-lot correctif intégré, reprise N02 préparée |
+| Statut | DOCUMENTED / TECHNICAL PREQUALIFICATION COMPLETE WITH RESERVES / FUNCTIONAL CAMPAIGN IN PROGRESS / N01 ACCEPTED WITH RESERVES / POST-MERGE COMPLETE WITH RESERVES / N02 READY TO RESUME — NOT RUN |
 | Périmètre | ML1–ML5, ML4B/C/D, sortie R5 et préparation R6 ; Studio Next exclusivement |
 | Autorités | Morris décide ; ChatGPT analyse et prépare ; Cursor exécute les contrats autorisés |
-| Mandat | GO Morris du 02/12 : capitaliser la préqualification, acter le recentrage fonctionnel, mettre à jour le cadrage et les documents associés, démarrer Intervenio en RECETTE. Aucun changement de code, d'autorité, de promotion ou de bascule. |
-| Branche documentaire / base | `docs/next-integrated-qualification` / `a7942d3ffb3374069dc6a2c6b813c68cf29c601b` |
-| Main observé | `a7942d3ffb3374069dc6a2c6b813c68cf29c601b` (PR #693 mergée) |
-| Produit ML5 observé | `a7942d3f` / arbre web `1d12ea55efeb59f5599e0473a39ed33ca1f7815e` |
-| Handoff courant observé | `6bb2e45909796e7a30b898fc4441d506f800be03` / blob `8793df6b765ddfdf0ca7658f60fa2addc38d9b21` |
+| Mandat | GO Morris 02/12 historique : recette nominale. GO 03/12 : réception N01 et macro-lot, DEV/RECETTE avec réserves, PR #694/CI et merge consommés ; capitalisation D1 des documents de campagne et rapport N01 sur branche dédiée. Aucun nouveau delivery, GO REAL externe, clôture R5 ou promotion. |
+| Branche documentaire / base | docs/next-integrated-qualification, créée depuis a7942d3f ; produit intégré d0544f44, réconciliation des sources documentaires factuelles, pas de merge documentaire dans ce mandat. |
+| Main observé | d0544f44d8d9676dbe04682948f6daf90ec3a6a7 (PR #694 mergée) |
+| Produit ML5 observé | candidat 50c4bce322f8bdd7879dd504a0dc7873ce88ec4b, arbre web bc75374facbe1538386b27f1564b414238e2d02b identique à main d0544f44 |
+| Handoff courant observé | 71fb75c259f8159b06a7d591602b00a09599ec5b / blob 6bbd11fbcc33c062cb7f3304085fecfde6cdb6e5 |
 | Environnement local | NON OBSERVÉ ; aucun test, navigateur ou runtime exécuté dans ce mandat documentaire |
 | Versioning | 0.0.0-dev / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
 
-## Checkpoint courant — 02/12/2026, préqualification terminée et démarrage de la recette fonctionnelle
+## Checkpoint courant — 03/12/2026, après intégration du macro-lot N01
+
+Le [dossier de qualification v0.5](dossier-qualification-integree.md) reste le cahier opérationnel N01–N08 et le journal de campagne. Le [rapport de travaux N01 v1.0](rapport-travaux-n01-20261203.md) est la capitalisation autonome des observations, correctifs, arbitrages, validations et réserves. Ce dossier de préparation conserve la synthèse de construction et les références historiques ; il ne crée ni campagne concurrente ni nouvelle doctrine.
+
+| Contrôle | État au 03/12 |
+|---|---|
+| Réception N01 | Intervenio ACCEPTED WITH RESERVES. Diagnostic, trois deliveries, Equipéo exploratoire en DEV, finalisation et réception DEV/RECETTE avec réserves. Sept réserves N01 maintenues ; pas de nouveau retest complet. |
+| Intégration | [PR #694](https://github.com/mcleland147/sfia-workspace/pull/694) MERGED à 10:43:36 ; main d0544f44, candidat reçu 50c4bce3 ; arbre complet et web identiques ; [CI Next post-merge](https://github.com/mcleland147/sfia-workspace/actions/runs/47078884937) SUCCESS, historique NOT TRIGGERED. |
+| Environnements | DEV :3100 source 50c4bce3 build QdA8TtkSPo4b5L2_cuWe3 PID 85423, RECETTE :3200 même source build AuNZFsWq4nk3_01OOf6mV PID 96312 ; PG distincts :5433/:5434, schéma 031, aucune migration, aucun redémarrage post-merge ; identités/DB rapportées, non observées directement par ChatGPT. |
+| Intervenio | Projet proj_5144a000-c54d-4d8d-bca0-0ee80178c1b0, préparation prep_a6c8a7b2-fa91-4a62-9ebc-faffbe10f41b ATTACHED, fil conv_c1b3fe4e-1553-4fd7-afdd-c343a6541155, 9 messages, 2 sujets actifs, 3 acquis ; conservé, pas de reconsolidation. |
+| Preuve de sortie | [Handoff Cycle 14](https://github.com/mcleland147/sfia-workspace/blob/71fb75c259f8159b06a7d591602b00a09599ec5b/sfia-review-handoff/latest-chatgpt-review.md), commit mono-fichier et Git/CI directement vérifiés ; POST-MERGE COMPLETE WITH RESERVES. |
+| Suite | N02 READY TO RESUME — NOT RUN ; N03–N08 NOT RUN ; V01–V12 DEFERRED. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED. |
+
+**Arbitrage courant :** reprendre le parcours N02 dans le même Intervenio en RECETTE, sans refaire N01 ni lancer de hardening préalable. Les réserves de N01 et celles antérieures demeurent ouvertes, à qualifier selon impact réel pendant la suite, puis à la backlog review. N02–N04 restent des travaux internes/cognitifs ; pas de réalisation externe avant contrat N05 et GO REAL distinct N06. Les snapshots ci-dessous restent historiques et ne décrivent pas la baseline actuelle.
+
+---
+
+## Checkpoint historique — 02/12/2026, préqualification terminée et démarrage de la recette fonctionnelle
 
 **Arbitrage Morris du 02/12/2026 — recette fonctionnelle nominale :** SFIA Studio est actuellement un outil interne utilisé par Morris et éventuellement un second utilisateur de confiance, chacun avec son compte et son environnement Studio, travaillant sur les mêmes projets/dépôts avec des droits Git équivalents et le même compte Cursor. Le besoin n'est ni un SaaS commercialisé ni un cloisonnement confidentiel entre ces deux personnes. Qualifier d'abord la valeur produit et le parcours utilisateur de bout en bout ; les scénarios de révocation, d'isolation avancée, de concurrence, de double dispatch, de perte d'ACK et de défaillance/reprise technique forcée, ainsi que l'industrialisation complémentaire, sont reportés à un besoin ultérieur et à la revue du backlog. Ce report ne ferme aucun écart et ne désactive aucune protection existante. Les comptes distincts, droits effectifs, contrats/autorisation du Pilote, secrets, intégrité, isolation des lanes et limites des effets externes restent applicables. Aucune nouvelle capacité de partage, modification de politique d'accès ou architecture n'est décidée.
 
