@@ -1,5 +1,11 @@
 # SFIA Studio Next — Rapport de qualification N02 : investigation, cadrage durable et efficience cognitive
 
+## Addendum post-diagnostic — 03/12/2026 (v1.1, réception N02 historique inchangée)
+
+Diagnostic accepté avec réserves, [handoff FULL](https://github.com/mcleland147/sfia-workspace/blob/dfd8ce89b93a4cdc418195f17bd8174ed806df99/sfia-review-handoff/latest-chatgpt-review.md). Durées rapportées : N02-06 92 s, N02-07 438 s, MaintiPlan T08 13 min 34 s ; dossier interne v1 68 s. Continuation synthétique démontrée, recherches Terra répétées, charge cumulée distincte d'une fenêtre, usages Terra orphelins et frais hébergés non valorisés. Les 34 requêtes/922798 tokens/0,23 USD couvrent le travail repris, pas la seule relance ; nombre exact de recherches et latence Nora incomplets. Neuf usages non rattachés sur les deux tours, 0,186 USD estimé ; coût complet et rapprochement Analytics 0,84 USD journée restent incomplets. Aucune erreur de facturation fournisseur établie.
+
+Morris accepte le diagnostic avec réserves et valide le [contrat d'efficience v1.0](../../architecture-technique/nora/contrat-efficience-investigations-cognitives.md). Trois lots/cycles distincts séquentiels : A — conduite, progression et terminaison ; B — consultations, réutilisation et provenance ; C — observabilité et FinOps. Revue et gate Morris entre lots ; candidat DEV publié par lot sous GO Git borné + FULL handoff ; qualification commune DEV après C. Objectifs indicatifs validés : WEB ciblé 120 s, Git approfondi 360 s à qualité comparable, jamais des limites d'exécution. Aucun mandat de delivery encore autorisé. Aucun incident n'est déclaré corrigé. Le verdict N02 ACCEPTED WITH RESERVES demeure ; N03 ON HOLD jusqu'à réception des corrections et décision Morris. Les §1–9 ci-dessous conservent les observations initiales et la disposition à la date de réception ; le diagnostic précise les mesures perçues sans effacer ces observations.
+
 | Champ | Valeur |
 |---|---|
 | Date | 3 décembre 2026 (Europe/Paris) |

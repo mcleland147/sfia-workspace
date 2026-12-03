@@ -1,6 +1,27 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 3 DÉCEMBRE 2026 : N02 reçu avec réserves, diagnostic d'efficience requis
+## ÉTAT COURANT — 3 DÉCEMBRE 2026 : contrat d'efficience validé, trois lots séquentiels
+
+**Nature :** GO D2 Morris, conception validée en contenu et synchronisation documentaire sur branche candidate, sans code ni preuve anticipée. [Décision](decisions/2026-12-03-efficience-investigations-cognitives.md) · [contrat v1.0](../architecture-technique/nora/contrat-efficience-investigations-cognitives.md) · [Diagnostic](https://github.com/mcleland147/sfia-workspace/blob/dfd8ce89b93a4cdc418195f17bd8174ed806df99/sfia-review-handoff/latest-chatgpt-review.md).
+
+| Contrôle | État courant |
+|---|---|
+| Produit | main d0544f44 / PR #694 intégrée ; candidat RECETTE 50c4bce3 ; état local NON OBSERVÉ directement |
+| N01 / N02 | ACCEPTED WITH RESERVES ; aucune réserve close, pas de reprise rétroactive |
+| Diagnostic | ACCEPTED WITH RESERVES ; causes retenues, incertitudes maintenues |
+| Lot A | Conduite, progression, terminaison — READY FOR MANDATE PREPARATION, GO Morris attendu |
+| Lot B | Consultations, réutilisation, provenance — PLANNED, dépend revue/gate A |
+| Lot C | Observabilité, FinOps — PLANNED, dépend revue/gate B |
+| Intégration | Qualification commune DEV après C, code candidat publié à chaque lot sous GO Git borné + FULL handoff |
+| Cibles | WEB ciblé 120 s ; Git approfondi 360 s à qualité comparable, indicatifs et non limites runtime |
+| Suite | RECETTE et intégration Git sous gates distincts ; N03 ON HOLD jusqu'à réception et décision Morris ; N04–N08 NOT RUN |
+| Trajectoire | R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / V01–V12 DEFERRED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
+
+Le checkpoint précédent reste historique. Aucun mandat Cursor généré par cette publication ; aucun nouveau delivery. La branche documentaire reste non mergée et distincte de la baseline produit.
+
+---
+
+## ÉTAT HISTORIQUE — 3 DÉCEMBRE 2026 : N02 reçu avec réserves, diagnostic d'efficience requis
 
 **Nature :** actualisation factuelle sous GO D1 Morris du 03/12, branche documentaire candidate, aucune modification normative ni clôture de jalon.
 

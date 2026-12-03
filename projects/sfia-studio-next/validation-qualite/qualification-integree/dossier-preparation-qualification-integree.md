@@ -1,10 +1,16 @@
 # SFIA Studio Next — Dossier de préparation à la qualification intégrée
 
+## Checkpoint courant — 03/12/2026 : contrat d'efficience validé
+
+Diagnostic accepté avec réserves, [handoff FULL](https://github.com/mcleland147/sfia-workspace/blob/dfd8ce89b93a4cdc418195f17bd8174ed806df99/sfia-review-handoff/latest-chatgpt-review.md). Durées rapportées : N02-06 92 s, N02-07 438 s, MaintiPlan T08 13 min 34 s ; dossier interne v1 68 s. Continuation synthétique démontrée, recherches Terra répétées, charge cumulée distincte d'une fenêtre, usages Terra orphelins et frais hébergés non valorisés. Les 34 requêtes/922798 tokens/0,23 USD couvrent le travail repris, pas la seule relance ; nombre exact de recherches et latence Nora incomplets. Neuf usages non rattachés sur les deux tours, 0,186 USD estimé ; coût complet et rapprochement Analytics 0,84 USD journée restent incomplets. Aucune erreur de facturation fournisseur établie.
+
+Le [contrat d'efficience v1.0](../../architecture-technique/nora/contrat-efficience-investigations-cognitives.md) et la [décision Morris](../../governance/decisions/2026-12-03-efficience-investigations-cognitives.md) fixent les exigences et le corpus Q01–Q14. Trois lots/cycles distincts séquentiels : A — conduite, progression et terminaison ; B — consultations, réutilisation et provenance ; C — observabilité et FinOps. Revue et gate Morris entre lots ; candidat DEV publié par lot sous GO Git borné + FULL handoff ; qualification commune DEV après C. Objectifs indicatifs validés : WEB ciblé 120 s, Git approfondi 360 s à qualité comparable, jamais des limites d'exécution. Aucun mandat de delivery encore autorisé. Chaque lot livre code, tests, documentation as-built, SHA/arbre/build DEV et preuves avant la revue. Les cibles sont évaluées à qualité comparable, non des SLA. Qualification LIVE bornée et cutover RECETTE seulement sous GO distinct. N03 reste en attente ; N01 et ses sept réserves, MP-14/15/16 et autres réserves historiques maintenues. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NOT ADOPTED.
+
 | Champ | Valeur |
 |---|---|
 | Date | 3 décembre 2026 |
-| Version documentaire | v0.7 — N02 reçu avec réserves, diagnostic d'efficience à préparer |
-| Statut | DOCUMENTED / TECHNICAL PREQUALIFICATION COMPLETE WITH RESERVES / FUNCTIONAL CAMPAIGN IN PROGRESS / N01 ACCEPTED WITH RESERVES / POST-MERGE COMPLETE WITH RESERVES / N02 ACCEPTED WITH RESERVES / DIAGNOSTIC REQUIRED BEFORE N03 |
+| Version documentaire | v0.8 — contrat d'efficience validé, trois lots séquentiels à préparer |
+| Statut | DOCUMENTED / TECHNICAL PREQUALIFICATION COMPLETE WITH RESERVES / FUNCTIONAL CAMPAIGN IN PROGRESS / N01 ACCEPTED WITH RESERVES / POST-MERGE COMPLETE WITH RESERVES / N02 ACCEPTED WITH RESERVES / DIAGNOSTIC ACCEPTED WITH RESERVES / CORRECTIVE LOTS PLANNED / N03 ON HOLD |
 | Périmètre | ML1–ML5, ML4B/C/D, sortie R5 et préparation R6 ; Studio Next exclusivement |
 | Autorités | Morris décide ; ChatGPT analyse et prépare ; Cursor exécute les contrats autorisés |
 | Mandat | GO Morris 02/12 historique : recette nominale. GO 03/12 : réception N01 et macro-lot, DEV/RECETTE avec réserves, PR #694/CI et merge consommés ; capitalisation D1 des documents de campagne et rapport N01 sur branche dédiée. GO D1 complémentaire du 03/12 : capitalisation N02 avant diagnostic distinct. Aucun nouveau delivery, mandat technique, GO REAL externe, clôture R5 ou promotion. |
@@ -15,7 +21,7 @@
 | Environnement local | NON OBSERVÉ ; aucun test, navigateur ou runtime exécuté dans ce mandat documentaire |
 | Versioning | 0.0.0-dev / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
 
-## Checkpoint courant — 03/12/2026 : réception N02 et réserve d'efficience
+## Checkpoint historique v0.7 — 03/12/2026 : réception N02 et réserve d'efficience
 
 Le [cahier opérationnel v0.6](dossier-qualification-integree.md) et le [rapport N02 v1.0](rapport-qualification-n02-20261203.md) capitalisent les sept observations. N02 ACCEPTED WITH RESERVES BY MORRIS : ouverture du cadrage, investigation métier, Journal, challenge, point ouvert et dossier v1 favorables ; WEB abouti partiellement après relance. La latence de ~10 min pour la relance ciblée (34 requêtes, 5 segments, 922798 tokens, 0,23 USD estimé) est insatisfaisante. OpenAI Analytics 0,84 USD journée du 03/12 UTC pour RECETTE, non attribuable au seul travail. Couverture coûts WEB et modèle, terminaison, répétitions et chemin critique à diagnostiquer. Rapprocher du [PV MaintiPlan T08](../recettes/recette-utilisateur-ml5-maintiplan-20261127.md) : ~15 min, 40 requêtes, 6 segments, 909844 tokens, 1,05 USD estimé ; aucune cause commune démontrée.
 
