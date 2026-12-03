@@ -1,3 +1,21 @@
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-INVESTIGATION-OBSERVABILITY-FINOPS
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE PID 96312 non modifiée.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **base_main**: `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
+- **head_initial**: `314b827f4d1e57e15bf7e28f0bc4bc876dda7f40`
+- **construction_sha**: `c2882324b795df68b967a3325119a8bd01374664`
+- **web_tree**: `8a8c10fa0f3736d2ceb32387f7f0a039fb7301ce`
+- **build_id**: `zzCzthHdSTnrHbr_edw9j`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: régularisation B-R01 à B-R04, puis lot C. Une page déjà vue peut être rouverte si la session n'est plus valable. Une restriction de document s'applique à ses révisions. Les notes réinjectées ne se dupliquent pas. Les appels web comptent les exécutions, pas les sources du journal. Un segment absent n'est pas le segment zéro. Un frais web non tarifé laisse le coût token en couverture partielle.
+- **checkpoint_b**: B REGULARIZATION DETERMINISTICALLY VERIFIED. Preuves dans `consultation-evidence-integration.test.ts`, provenance, c14, c19, c15, c16 et conducteur web.
+- **preuves_c**: projection FinOps, comptabilité d'usage et tarif. Exemple déterministe : 0,10 connu + 0,05 partiel + frais inconnus = 0,15 en couverture partielle. Aucun appel OpenAI, WEB LIVE ou Admin API.
+- **reserves**: deux échecs unitaires historiques hors diff. Dix-huit erreurs TypeScript historiques. Le test `reattaches the same counters` passe lorsque l'empreinte de clé attendue correspond à la lane ; sans cette liaison il est refusé par le garde de lane. Durées LIVE non mesurées. Les neuf usages historiques non rattachés ne sont pas réécrits. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+- **note_sha**: le SHA de ce commit documentaire n'est pas inscrit ici. L'arbre web est celui de `c2882324`. Ce commit ne modifie pas `web/`.
+
 ## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-INVESTIGATION-CONSULTATION-FINALIZATION
 
 - **date_local**: 2026-12-03 (Europe/Paris)
