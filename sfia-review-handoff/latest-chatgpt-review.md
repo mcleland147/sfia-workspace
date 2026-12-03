@@ -1,91 +1,103 @@
-# REVIEW PACK — SFIA Studio Next — Ouverture PR et CI distante
+# REVIEW PACK — SFIA Studio Next — Merge PR #694 et post-merge
 
-Date : 2026-12-03 10:37 CET
+Date : 2026-12-03 10:46 CET
 Profil : STANDARD
 Review pack : LIGHT
 Mono-cycle : oui
 Jalon : R5 — Qualification fonctionnelle intégrée
-Cycle de référence : Cycle 13 terminé et validé, non rejoué
+Activité : merge autorisé et Cycle 14 post-merge
 Version : 0.0.0-dev
 Classe : NO RELEASE
 STABLE : NOT AVAILABLE
 NOT ADOPTED
 
-## Mandat
+## GO consommé
 
-Morris confirme la réception du candidat RECETTE `50c4bce3` avec les réserves déjà acceptées et valide la PR readiness du Cycle 13. Le GO couvre l'ouverture de la PR, la CI distante, le contrôle des checks et la qualification de la mergeabilité. Il ne couvre pas le merge.
+Morris a autorisé le merge de la PR #694 sur le SHA `50c4bce322f8bdd7879dd504a0dc7873ce88ec4b`, puis la CI post-merge et les contrôles d'intégration. Ce GO est consommé. Aucun nouveau delivery produit.
 
 ## Sources
 
-Handoff Cycle 13 : `2efca50d77734c0d14d5494b745071115f16ec7a`, blob `30744af260567f7d7b6a065d3df385039d3ccafa`. Le corps de PR en est repris. Guide `3315bbae`, template `f4fdb488`, workflow Next `59172f9a`. Règle GitHub active : ruleset `SFIA Studio Main Required Gate — M1`, check requis `SFIA Studio Required Gate`. ENV-01 `14b61f0d`. Versioning `8bc93e0f`.
+Handoff précédent `cb7563c48da028f13e3fcba47c4ddd7540633654`, blob `1b1190c279bcb4a30fea0a0b6a18f95b111ee608`. Guide `3315bbae`, template `f4fdb488`, workflow Next `59172f9a`. Ruleset `19798462`. ENV-01 `14b61f0d`. Versioning `8bc93e0f`.
 
-## Git
+## Avant merge
 
-Repository `mcleland147/sfia-workspace`. Branche `fix/next-initial-context-consolidation`. HEAD local et distant `50c4bce322f8bdd7879dd504a0dc7873ce88ec4b`. Arbre web `bc75374facbe1538386b27f1564b414238e2d02b`. Base `main` `a7942d3ffb3374069dc6a2c6b813c68cf29c601b`, arbre web `1d12ea55efeb59f5599e0473a39ed33ca1f7815e`. Cinq commits d'avance, aucun retard, 37 fichiers, +2804/−230, tous sous Studio Next. Aucun fichier produit modifié. Aucun commit ni push produit.
+PR #694 ouverte, non draft, `MERGEABLE`, `CLEAN`. Head `50c4bce322f8bdd7879dd504a0dc7873ce88ec4b`. Base `a7942d3ffb3374069dc6a2c6b813c68cf29c601b`. Cinq commits, 37 fichiers, +2804/−230. Aucun fichier produit local modifié. CI pré-merge inchangée : run Next `47077234130` succès, run historique `47077234218` succès, gate requis `SFIA Studio Required Gate` pass, validation historique skipped.
 
-## Réception RECETTE
+## Merge
 
-ACCEPTED WITH RESERVES BY MORRIS, pour le SHA `50c4bce3`. Cette réception ne ferme pas les sept réserves.
-
-## Pull request
-
-Numéro : 694
+PR #694 MERGED le 2026-12-03T09:43:36Z.
 URL : https://github.com/mcleland147/sfia-workspace/pull/694
-État : OPEN, non draft
-Base : main
-Head : fix/next-initial-context-consolidation
-SHA : 50c4bce322f8bdd7879dd504a0dc7873ce88ec4b
-Aucune PR identique préexistante. Une seule PR créée.
+Commit de merge : `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
+Parents : `a7942d3ffb3374069dc6a2c6b813c68cf29c601b` et `50c4bce322f8bdd7879dd504a0dc7873ce88ec4b`
+Message : Merge pull request #694 from mcleland147/fix/next-initial-context-consolidation
+Méthode : commit de merge. Pas de squash, pas de rebase, pas d'auto-merge, pas de contournement, pas de suppression de branche.
+origin/main : `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`. Le candidat et la base initiale sont ancêtres de ce commit.
 
-Corps publié : le corps préparé au Cycle 13, avec les seuls états actualisés : readiness validée, réception RECETTE acceptée avec réserves, GO d'ouverture et de CI donné. Le GO de merge reste distinct. Les cinq commits, les trois deliveries, Equipéo, l'absence de migration, les sept réserves, les limites de preuve, les conditions de merge et NO RELEASE / NOT ADOPTED sont conservés.
+## Arbres
 
-## CI distante
+Arbre du dépôt candidat et arbre intégré : `ab924249861c57005dfa9ac07cc1366d3a1a15fb`.
+Arbre `projects/sfia-studio-next` : `004cd8bdeb9fcce618811cb57632c47f2860825c` des deux côtés.
+Arbre web : `bc75374facbe1538386b27f1564b414238e2d02b` des deux côtés.
 
-Les deux runs ont pour événement `pull_request` et pour SHA de tête `50c4bce322f8bdd7879dd504a0dc7873ce88ec4b`. Aucun SHA de test distinct.
+INTEGRATED WEB TREE MATCHES ACCEPTED CANDIDATE
 
-SFIA Studio Next CI — run 47077234130 — succès — https://github.com/mcleland147/sfia-workspace/actions/runs/47077234130
+Le commit intégré diffère du commit candidat. Leurs arbres sont identiques. Le checkout historique de `main` n'a pas été déplacé. Les worktrees de DEV et de RECETTE n'ont pas changé de commit.
 
-- Detect SFIA Studio Next changes : pass, 10 s
-- Technical integrity : pass, 46 s
-- Functional and data integrity : pass, 42 s
-- Browser journey : pass, 3 min 4 s
-- SFIA Studio Next Required Gate : pass, 8 s
+## CI post-merge
 
-SFIA Studio CI — run 47077234218 — succès — https://github.com/mcleland147/sfia-workspace/actions/runs/47077234218
+SFIA Studio Next CI, événement push, branche main, SHA `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`.
+Run `47078884937`, succès, 3 min 0 s.
+https://github.com/mcleland147/sfia-workspace/actions/runs/47078884937
 
-- Detect SFIA Studio changes : pass, 7 s
-- Build and validate SFIA Studio : skipped. Le diff ne touche pas l'ancien Studio. Ce skip n'est pas compté comme un PASS de validation.
-- SFIA Studio Required Gate : pass, 3 s. C'est le check exigé par le ruleset. Il conclut que la validation lourde de l'ancien Studio n'est pas requise pour cette PR.
+- Detect SFIA Studio Next changes : pass, 9 s
+- Technical integrity : pass, 51 s. TypeScript, lint et scan de secrets inclus.
+- Functional and data integrity : pass, 51 s. Schéma et tests déterministes inclus.
+- Browser journey : pass, 2 min 37 s. Build de production et parcours d'entrée inclus.
+- SFIA Studio Next Required Gate : pass, 7 s
 
-Annotation non bloquante : Node.js 20 est déprécié sur les runners et les actions tournent sur Node.js 24. Aucun échec.
+SFIA Studio CI historique : NOT TRIGGERED. Son filtre de push ne couvre pas ce diff, limité à Studio Next. Ce silence n'est pas un PASS.
 
-La CI distante est synthétique. Elle ne démontre pas le jugement LIVE de Nora ni un effet métier REAL.
-
-## Mergeabilité
-
-HEAD inchangé : `50c4bce3`. Base inchangée : `a7942d3f`. `main` reste ancêtre. GitHub : `mergeable=MERGEABLE`, `mergeStateStatus=CLEAN`. Le Required Gate Next est favorable. Le check requis `SFIA Studio Required Gate` est favorable. Aucun check requis n'est absent, en cours ou défavorable. La protection interdit le fast-forward et autorise merge, squash et rebase. Aucune revue approbatrice n'est exigée. Auto-merge non activé. Merge non effectué.
-
-Stratégie préparée : commit de merge, sans fast-forward, afin que `50c4bce3` reste un parent du SHA intégré. Le squash et le rebase restent permis par la règle, mais ils rompraient cette parenté.
-
-## Réserves
-
-Les sept réserves restent ouvertes : sélection Valclaire, réconciliation LIVE parent/enfant, réconciliation multisegment effective avec terminaison et consommation, titre et provenance des points ouverts révisés, rationalisation des acquis, maturité de l'aperçu du sas, réception exhaustive des dernières corrections UX/UI. Aucune régression nouvelle dans la CI.
+Annotation non bloquante : Node.js 20 déprécié, actions exécutées sur Node.js 24.
 
 ## Runtimes
 
-DEV : PID 85423, http://127.0.0.1:3100, build `QdA8TtkSPo4b5L2_cuWe3`, source `50c4bce3`. RUNTIME DEV SOURCE SNAPSHOT — REMOTE VERIFIED. BUILD IDENTITY VERIFIED.
-RECETTE : PID 96312, http://127.0.0.1:3200, build `AuNZFsWq4nk3_01OOf6mV`, source `50c4bce3`, base port 5434, schéma 031. Aucun redémarrage. Intervenio toujours présent : une ligne projet et 9 messages. Le runtime précédent `9Hkl2KTHJt0bSyDsjtCx3` et la sauvegarde hors Git restent disponibles.
+Aucun redémarrage. Aucune reconstruction.
 
-## Plan post-merge, non exécuté
+DEV : PID 85423, http://127.0.0.1:3100, commit servi `50c4bce3`, build `QdA8TtkSPo4b5L2_cuWe3`, login 200. Il ne sert pas le commit de merge. Son arbre web est celui qui est intégré.
+RECETTE : PID 96312, http://127.0.0.1:3200, commit servi `50c4bce3`, build `AuNZFsWq4nk3_01OOf6mV`, login 200. Même distinction entre commit servi et arbre équivalent.
+Aucune connexion vers le port de l'autre lane n'a été observée. Les sockets de base étaient inactifs au moment du contrôle. La lecture d'Intervenio a été faite sur `sfia_next_recette_ml4`.
+Schéma du code intégré : `031_realization_continuity_operations`. Aucune migration.
+Artefact précédent conservé : build `9Hkl2KTHJt0bSyDsjtCx3`. Sauvegarde hors Git conservée, 1987790 octets.
 
-Après un GO distinct sur le SHA de la PR : merger par commit de merge, relever le SHA intégré, observer la CI post-merge, comparer l'arbre web intégré à `bc75374f`. S'il est identique, ne pas redéployer RECETTE. Contrôler la disponibilité et la conservation d'Intervenio. Aucune release et aucune promotion STABLE.
+RECETTE CONTINUITY VERIFIED
+
+## Intervenio
+
+Lecture seule, inchangé : préparation `prep_a6c8a7b2-fa91-4a62-9ebc-faffbe10f41b` ATTACHED, conversation `conv_c1b3fe4e-1553-4fd7-afdd-c343a6541155` avec 9 messages, deux sujets actifs aux mêmes horodatages, 3 acquis. Le projet `proj_5144a000-c54d-4d8d-bca0-0ee80178c1b0` reste celui de cette préparation. Ce contrôle n'est pas une réception authentifiée.
+
+## Cleanup
+
+BRANCH CLEANUP — SKIPPED
+
+La branche `fix/next-initial-context-consolidation` porte le worktree dont le processus DEV 85423 est le répertoire de travail. La supprimer ou la déplacer changerait l'identité du runtime encore utilisé. Aucune autorisation explicite de suppression n'est donnée.
+
+## Réserves
+
+Les sept réserves restent ouvertes : sélection Valclaire, réconciliation LIVE parent/enfant, multisegment effectif avec terminaison et consommation, titre et provenance des points ouverts, rationalisation des acquis, maturité de l'aperçu du sas, réception exhaustive des dernières corrections UX/UI. Les limites de preuve demeurent : CI synthétique, tests ciblés réutilisés, snapshot CI local incomplet, avertissement Node.js, contrôles LIVE de portée bornée. Aucune régression nouvelle.
+
+## Trace documentaire proposée
+
+À capitaliser hors de ce cycle : PR #694, candidat `50c4bce3`, intégré `d0544f44`, arbre web `bc75374f`, CI pré-merge `47077234130`, CI post-merge `47078884937`, réception RECETTE avec réserves, runtimes conservés. Le delivery history de main n'a pas été modifié. Intégration Git n'est pas adoption. NO RELEASE. STABLE NOT AVAILABLE.
 
 ## Verdict
 
-PR OPENED
-REMOTE CI PASSED
-READY FOR MORRIS GO MERGE
+POST-MERGE COMPLETE WITH RESERVES
 
-Le merge n'est pas effectué.
+PR #694 MERGED
+REMOTE POST-MERGE CI PASSED
+INTEGRATED WEB TREE MATCHES ACCEPTED CANDIDATE
+RECETTE CONTINUITY VERIFIED
+
+N01 reste ACCEPTED WITH RESERVES. N02 n'est pas engagé. R5 IN PROGRESS. ML5 OPEN. R6 NOT STARTED.
 
 END OF REVIEW PACK
