@@ -294,7 +294,7 @@ describe("ordinary public search", () => {
     expect(__getPublicWebOutboundLogForTests()).toHaveLength(0);
   });
 
-  it("keeps a search snippet and does not reopen a page already read", async () => {
+  it("keeps a search snippet and does not treat a later journal note as an open session", async () => {
     process.env.SFIA_WEB_SEARCH_ENABLED = "1";
     process.env.SFIA_WEB_SEARCH_LIVE = "0";
     const { buildPublicWebFrontierTools } = await import(
@@ -338,8 +338,8 @@ describe("ordinary public search", () => {
       undefined,
       JSON.stringify({ url: "https://nodejs.org/en/download/current/" }),
     );
-    expect(again.limits).toContain("ALREADY_OBSERVED");
-    expect(again.excerpt).toMatch(/LTS until 2027/);
+    expect(again.limits).toContain("URL_NOT_IN_AUTHORIZED_DISCOVERY");
+    expect(again.excerpt ?? "").toBe("");
     expect(__getPublicWebOutboundLogForTests().some((row) => row.action === "open")).toBe(
       false,
     );
