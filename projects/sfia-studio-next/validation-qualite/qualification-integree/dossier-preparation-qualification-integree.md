@@ -1,6 +1,14 @@
 # SFIA Studio Next — Dossier de préparation à la qualification intégrée
 
-## Checkpoint courant — 03/12/2026 : lot B en revue, qualification commune après C
+## Checkpoint courant — 03/12/2026 : qualification comportementale suspendue après essai WEB
+
+Essai utilisateur DEV du 03/12 sur candidat `7391b90a`, construction `822bead2`, build `WbRA397NzCIeK0Hi_0fLt` après remise en service REAL (`64aebaae`). Recherche WEB approfondie Equipéo (Q06, rapprochée de N02-07 sans équivalence stricte) : ~12 min perçues, aucune restitution, interruption/reprise et tentative non résolue côté interface ; état terminal serveur non établi. FinOps : 25 requêtes fournisseur observées, 6 groupes de segments, 1 066 810 tokens (somme des lignes), 589 s de durée de générations affichée, 0,61 USD estimation partielle, frais WEB inconnus. **LIVE WEB USER OUTCOME FAILED — EFFICIENCY NOT VALIDATED.**
+
+Morris conserve A/B reçus avec réserves de construction et les acquis C ; finalisation FinOps différée (CT-10/11 partiels, contrat v1.0 inchangé). Gel des corrections et des nouveaux essais LIVE ; diagnostic causal read-only demandé, puis revue et arbitrage. N01/N02 réceptions historiques inchangées, N02-A-01/02/03 et MP-14/15/16 ouverts, Git LIVE non rejoué, N03 ON HOLD, N04–N08 NOT RUN, R5 IN PROGRESS, ML5 OPEN, R6 NOT STARTED, V01–V12 DEFERRED, NO RELEASE, NOT ADOPTED. Aucune PR/merge/promotion, aucune reprise de la tentative ni nettoyage historique.
+
+[rapport LIVE WEB Equipéo](rapport-essai-live-web-equipeo-20261203.md). Prochaine étape de préparation : diagnostic ciblé des traces existantes, comparer causes et non seulement symptômes avec N02/T08 ; aucun nouveau scénario LIVE ou effet externe. Les dispositions antérieures ci-dessous sont historiques.
+
+## Checkpoint historique — 03/12/2026 : lot B en revue, qualification commune après C
 
 Lot A reçu avec réserves. Lot B livré pour revue. La qualification intégrée DEV, N03 et les objectifs indicatifs 120 s / 360 s restent après le lot C. Les préparations ci-dessous ne sont pas rejouées par ce delivery.
 

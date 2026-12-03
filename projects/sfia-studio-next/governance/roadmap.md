@@ -1,6 +1,14 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 3 DÉCEMBRE 2026 : finalisation du lot C livrée pour revue
+## ÉTAT COURANT — 3 DÉCEMBRE 2026 : échec de l'essai LIVE WEB, diagnostic demandé
+
+Essai utilisateur DEV du 03/12 sur candidat `7391b90a`, construction `822bead2`, build `WbRA397NzCIeK0Hi_0fLt` après remise en service REAL (`64aebaae`). Recherche WEB approfondie Equipéo (Q06, rapprochée de N02-07 sans équivalence stricte) : ~12 min perçues, aucune restitution, interruption/reprise et tentative non résolue côté interface ; état terminal serveur non établi. FinOps : 25 requêtes fournisseur observées, 6 groupes de segments, 1 066 810 tokens (somme des lignes), 589 s de durée de générations affichée, 0,61 USD estimation partielle, frais WEB inconnus. **LIVE WEB USER OUTCOME FAILED — EFFICIENCY NOT VALIDATED.**
+
+Morris conserve A/B reçus avec réserves de construction et les acquis C ; finalisation FinOps différée (CT-10/11 partiels, contrat v1.0 inchangé). Gel des corrections et des nouveaux essais LIVE ; diagnostic causal read-only demandé, puis revue et arbitrage. N01/N02 réceptions historiques inchangées, N02-A-01/02/03 et MP-14/15/16 ouverts, Git LIVE non rejoué, N03 ON HOLD, N04–N08 NOT RUN, R5 IN PROGRESS, ML5 OPEN, R6 NOT STARTED, V01–V12 DEFERRED, NO RELEASE, NOT ADOPTED. Aucune PR/merge/promotion, aucune reprise de la tentative ni nettoyage historique.
+
+Sources : [rapport LIVE WEB Equipéo](../validation-qualite/qualification-integree/rapport-essai-live-web-equipeo-20261203.md) · [contrat d'efficience v1.0](../architecture-technique/nora/contrat-efficience-investigations-cognitives.md). La branche candidate `fix/next-cognitive-investigation-efficiency` reste non mergée ; main `d0544f44`, code qualifié `7391b90a` ; la présente consolidation documentaire ne change pas l'arbre web. RECETTE non promue. Le checkpoint ci-dessous est historique et non une disposition courante.
+
+## Checkpoint historique — 3 DÉCEMBRE 2026 : finalisation du lot C livrée pour revue
 
 **Nature :** Morris a reçu le lot A avec réserves et a ouvert le lot B dans le même cycle, avec la régularisation de continuité. Les consultations conservent leurs preuves et ne présentent pas une découverte comme une lecture. Le lot C reste fermé. Pas de LIVE, pas de RECETTE, pas de release.
 

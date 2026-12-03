@@ -1,5 +1,13 @@
 # SFIA Studio Next — Rapport de qualification N02 : investigation, cadrage durable et efficience cognitive
 
+## Addendum de continuité — 03/12/2026 (v1.2, réception N02 historique inchangée)
+
+Essai utilisateur DEV WEB approfondi Equipéo du 03/12/2026 sur candidat `7391b90a`, build `WbRA397NzCIeK0Hi_0fLt` : ~12 min perçues, 25 requêtes fournisseur recensées, 6 groupes de segments, 1 066 810 tokens (somme des lignes affichées), 589 s de durée de générations affichée, estimation partielle 0,61 USD, frais WEB inconnus, aucune restitution finale. Interruption/reprise et tentative non résolue côté interface ; état terminal serveur non établi. **LIVE WEB USER OUTCOME FAILED — EFFICIENCY NOT VALIDATED.**
+
+Morris maintient les réceptions A/B avec réserves de construction, conserve les acquis C et diffère la finalisation FinOps ; CT-10/11 restent partiels, contrat cible inchangé. Pas de nouveau delivery ni nouvel essai facturable. Diagnostic ciblé read-only demandé ; revue et arbitrage Morris avant toute correction ou reprise. N01/N02 réceptions historiques maintenues ; N02-A-01/02/03 et MP-14/15/16 ouverts, Git LIVE non rejoué. N03 ON HOLD, R5 IN PROGRESS, ML5 OPEN, R6 NOT STARTED, NO RELEASE, NOT ADOPTED. Pas de modification de données historiques, de code, de RECETTE, de PR/merge/promotion.
+
+[Rapport LIVE WEB Equipéo](rapport-essai-live-web-equipeo-20261203.md). Essai de type Q06, non répétition appariée de N02-07 (Q05) ; pas de nouvelle causalité établie. Les compteurs de requêtes et coûts ne sont pas strictement comparables. L'addendum et le rapport N02 ci-dessous restent historiques.
+
 ## Addendum post-diagnostic — 03/12/2026 (v1.1, réception N02 historique inchangée)
 
 Diagnostic accepté avec réserves, [handoff FULL](https://github.com/mcleland147/sfia-workspace/blob/dfd8ce89b93a4cdc418195f17bd8174ed806df99/sfia-review-handoff/latest-chatgpt-review.md). Durées rapportées : N02-06 92 s, N02-07 438 s, MaintiPlan T08 13 min 34 s ; dossier interne v1 68 s. Continuation synthétique démontrée, recherches Terra répétées, charge cumulée distincte d'une fenêtre, usages Terra orphelins et frais hébergés non valorisés. Les 34 requêtes/922798 tokens/0,23 USD couvrent le travail repris, pas la seule relance ; nombre exact de recherches et latence Nora incomplets. Neuf usages non rattachés sur les deux tours, 0,186 USD estimé ; coût complet et rapprochement Analytics 0,84 USD journée restent incomplets. Aucune erreur de facturation fournisseur établie.
