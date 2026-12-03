@@ -1,16 +1,17 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 3 DÉCEMBRE 2026 : lot A construit, revue en attente
+## ÉTAT COURANT — 3 DÉCEMBRE 2026 : finalisation du lot A livrée, revue en attente
 
-**Nature :** delivery du lot A uniquement. Le code est publié pour revue. Morris n'a pas accepté le lot. Les lots B et C ne sont pas commencés. Qualification intégrée DEV après C. Pas de LIVE, pas de RECETTE, pas de release.
+**Nature :** finalisation du lot A déjà construit. Morris n'a pas accepté le lot et n'a pas ouvert le lot B. Les quatre arbitrages du 3 décembre sont appliqués : finir A avant B, régulariser les deux fichiers d'exécution désignés sans effacer le dépassement antérieur, maintenir A → B → C, publier à nouveau le candidat DEV et le handoff. Qualification intégrée DEV après C. Pas de LIVE, pas de RECETTE, pas de release.
 
 | Contrôle | État courant |
 |---|---|
 | Branche | `fix/next-cognitive-investigation-efficiency` depuis main d0544f44 |
-| Construction | `f10b5b412711d1ab917510fce33814639d0e78ac` |
-| Arbre web | `d1a1687dc9e9421cc11748f01f7f46ba9a923dca` |
-| Build DEV | `PSb0F0xKqGWPIMg3zh9zc` |
-| Lot A | Implémenté, preuves déterministes, en attente de revue |
+| HEAD initial de la finalisation | `9cf674d19084f9dbe01406fc25425bfbaefdb8ca` |
+| Construction | `30495bf0436cef9aa3174d8b7af4bb3f1857187e` |
+| Arbre web | `bcaa2692b575cc762f24af321f9897680ee761f9` |
+| Build DEV | `0dKMLHXJ1teiSK_XbWhhN` |
+| Lot A | FINALIZATION DELIVERED — REVIEW PENDING |
 | Lot B / Lot C | Non commencés |
 | N01 / N02 | Réserves maintenues |
 | N03 | ON HOLD |

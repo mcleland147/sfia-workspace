@@ -1,3 +1,20 @@
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-COGNITIVE-CONDUCT-FINALIZATION
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE non modifiée.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **base_main**: `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
+- **head_initial**: `9cf674d19084f9dbe01406fc25425bfbaefdb8ca`
+- **construction_sha**: `30495bf0436cef9aa3174d8b7af4bb3f1857187e`
+- **web_tree**: `bcaa2692b575cc762f24af321f9897680ee761f9`
+- **build_id**: `0dKMLHXJ1teiSK_XbWhhN`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: finalisation du lot A. Une frontière technique réutilise la dernière qualification applicable. Sans qualification exploitable, une seule réévaluation est possible si l'objectif et les acquis le justifient. Une question ouverte ou bloquée ne déclenche plus une continuation autonome. Un objectif insuffisant, un déterminant encore ouvert ou un audit exhaustif incomplet ne sont plus déclarés achevés. Une suspension n'est plus présentée comme une attente du Pilote. La progression utile ignore les refus répétés et la réécriture du travail restant. Les deux consommateurs d'exécution autorisés refusent un budget encore marqué épuisé et un travail OPEN encore en continuation. Le dépassement de périmètre du premier delivery n'est pas effacé ; Morris l'a régularisé pour ces deux fichiers seulement.
+- **preuves**: tests de conduite F01–F21, suites cognitives unitaires et PostgreSQL sur `sfia_next_e2e`, build de production DEV. Quatre échecs unitaires et 18 erreurs `tsc --noEmit` identiques sur main `d0544f44`, le candidat `9cf674d1` et ce candidat. Aucun appel OpenAI, WEB LIVE ou Cursor REAL.
+- **reserves**: la reformulation sémantique générale et la déduplication des sources PARTIAL restent au lot B. Les objectifs 120 s / 360 s ne sont pas démontrés. Les réserves N01 et N02 restent ouvertes. N03 reste ON HOLD. NO RELEASE. NOT ADOPTED. Lot A : FINALIZATION DELIVERED — REVIEW PENDING.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+- **note_sha**: le SHA de ce commit documentaire n'est pas inscrit ici. L'arbre web ci-dessus est celui du commit de construction. Ce commit ne modifie pas `projects/sfia-studio-next/web`.
+
 ## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-COGNITIVE-CONDUCT-EFFICIENCY
 
 - **date_local**: 2026-12-03 (Europe/Paris)
