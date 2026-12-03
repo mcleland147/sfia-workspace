@@ -1,3 +1,20 @@
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-COGNITIVE-CONDUCT-RESIDUAL
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE non modifiée.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **base_main**: `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
+- **head_initial**: `1f110132f7cf80c402401764c50ac2b413baef2d`
+- **construction_sha**: `a468e06ff44bb63a7a86e413ad56d19f04de379b`
+- **web_tree**: `6518e209e674daf8c708d14b5f17171e9fae1b32`
+- **build_id**: `2z6tr3HFzUsY8UE00S-L1`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: correction résiduelle du lot A. Un achèvement déclaré ne ignore plus un travail nécessaire encore ouvert. Un travail facultatif ou résolu peut se terminer. Un travail OPEN n'est admis que si l'attente du Pilote est positivement établie. Une qualification réutilisée suit la filiation du travail, pas une inclusion de texte. Morris accepte les réserves non bloquantes déjà qualifiées. Les lots B et C ne sont pas commencés.
+- **preuves**: tests R01 sur la fonction terminale et le conducteur, R02 sur les deux consommateurs PostgreSQL, R03 sur la filiation, la négation, la révision et l'attente persistée. Suites d'autorité et de continuité cognitive rejouées. Build de production DEV. Aucun appel OpenAI, WEB LIVE ou Cursor REAL.
+- **reserves**: quatre échecs unitaires historiques et dix-huit erreurs TypeScript historiques inchangés. Sources PARTIAL et qualification LIVE réservées aux lots suivants. Objectifs 120 s / 360 s indicatifs. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+- **note_sha**: le SHA de ce commit documentaire n'est pas inscrit ici. L'arbre web ci-dessus est celui du commit de construction.
+
 ## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-COGNITIVE-CONDUCT-FINALIZATION
 
 - **date_local**: 2026-12-03 (Europe/Paris)

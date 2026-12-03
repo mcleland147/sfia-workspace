@@ -1,17 +1,17 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 3 DÉCEMBRE 2026 : finalisation du lot A livrée, revue en attente
+## ÉTAT COURANT — 3 DÉCEMBRE 2026 : correction résiduelle du lot A, revue en attente
 
-**Nature :** finalisation du lot A déjà construit. Morris n'a pas accepté le lot et n'a pas ouvert le lot B. Les quatre arbitrages du 3 décembre sont appliqués : finir A avant B, régulariser les deux fichiers d'exécution désignés sans effacer le dépassement antérieur, maintenir A → B → C, publier à nouveau le candidat DEV et le handoff. Qualification intégrée DEV après C. Pas de LIVE, pas de RECETTE, pas de release.
+**Nature :** dernière correction ciblée du lot A, après revue du candidat `1f110132`. Trois écarts seulement : travail nécessaire encore ouvert, admission des travaux OPEN, filiation de la qualification réutilisée. Morris accepte les réserves non bloquantes et n'ouvre pas le lot B. Pas de LIVE, pas de RECETTE, pas de release.
 
 | Contrôle | État courant |
 |---|---|
 | Branche | `fix/next-cognitive-investigation-efficiency` depuis main d0544f44 |
-| HEAD initial de la finalisation | `9cf674d19084f9dbe01406fc25425bfbaefdb8ca` |
-| Construction | `30495bf0436cef9aa3174d8b7af4bb3f1857187e` |
-| Arbre web | `bcaa2692b575cc762f24af321f9897680ee761f9` |
-| Build DEV | `0dKMLHXJ1teiSK_XbWhhN` |
-| Lot A | FINALIZATION DELIVERED — REVIEW PENDING |
+| HEAD initial de cette correction | `1f110132f7cf80c402401764c50ac2b413baef2d` |
+| Construction | `a468e06ff44bb63a7a86e413ad56d19f04de379b` |
+| Arbre web | `6518e209e674daf8c708d14b5f17171e9fae1b32` |
+| Build DEV | `2z6tr3HFzUsY8UE00S-L1` |
+| Lot A | RESIDUAL CORRECTION DELIVERED — REVIEW PENDING |
 | Lot B / Lot C | Non commencés |
 | N01 / N02 | Réserves maintenues |
 | N03 | ON HOLD |
