@@ -1,6 +1,21 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 3 DÉCEMBRE 2026 : correction résiduelle du lot A, revue en attente
+## ÉTAT COURANT — 3 DÉCEMBRE 2026 : lot B livré pour revue
+
+**Nature :** Morris a reçu le lot A avec réserves et a ouvert le lot B dans le même cycle, avec la régularisation de continuité. Les consultations conservent leurs preuves et ne présentent pas une découverte comme une lecture. Le lot C reste fermé. Pas de LIVE, pas de RECETTE, pas de release.
+
+| Contrôle | État courant |
+|---|---|
+| Branche | `fix/next-cognitive-investigation-efficiency` depuis main d0544f44 |
+| HEAD initial de ce lot | `4fbae98e38c0dc0141af968029b5734f5f29b80f` |
+| Construction | `ffa9999e627b27fdd0e8f783ee80621f426a0b46` |
+| Arbre web | `3e31eabb86d41098d26de234d8a89072a5794d8a` |
+| Build DEV | `Qt-svThAHDedWdoj0eLvG` |
+| Lot A | ACCEPTED WITH RESERVES — FOR CONSTRUCTION CONTINUATION |
+| Lot B | DELIVERED — REVIEW PENDING |
+| Lot C | PLANNED — NOT STARTED |
+
+## ÉTAT PRÉCÉDENT — correction résiduelle du lot A
 
 **Nature :** dernière correction ciblée du lot A, après revue du candidat `1f110132`. Trois écarts seulement : travail nécessaire encore ouvert, admission des travaux OPEN, filiation de la qualification réutilisée. Morris accepte les réserves non bloquantes et n'ouvre pas le lot B. Pas de LIVE, pas de RECETTE, pas de release.
 

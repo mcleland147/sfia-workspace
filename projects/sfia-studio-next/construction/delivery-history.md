@@ -1,3 +1,20 @@
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-INVESTIGATION-CONSULTATION-EFFICIENCY
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE non modifiée.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **base_main**: `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
+- **head_initial**: `4fbae98e38c0dc0141af968029b5734f5f29b80f`
+- **construction_sha**: `ffa9999e627b27fdd0e8f783ee80621f426a0b46`
+- **web_tree**: `3e31eabb86d41098d26de234d8a89072a5794d8a`
+- **build_id**: `Qt-svThAHDedWdoj0eLvG`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: lot B, consultations, réutilisation et provenance. Morris a reçu le lot A avec réserves et a intégré à ce cycle la régularisation de continuité : un échec technique ne fabrique plus `AWAIT_PILOT`, une attente réelle survit à la prise de possession, et un nouvel acte du Pilote peut la lever. La couverture conserve la lecture historique, la version et les plages. Une découverte n'est pas présentée comme une lecture. Le lot C n'est pas commencé.
+- **preuves**: tests de couverture, de conducteur, de frontières Git et WEB, de continuité PostgreSQL et d'autorité. Build de production DEV. Aucun appel OpenAI, WEB LIVE ou Cursor REAL.
+- **reserves**: quatre échecs unitaires historiques, dont deux frontières WEB AVAILABLE/DENIED inchangées par ce lot. Dix-huit erreurs TypeScript historiques. Durées 120 s / 360 s non mesurées en LIVE. Attribution FinOps transmise au lot C. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+- **note_sha**: le SHA de ce commit documentaire n'est pas inscrit ici. L'arbre web ci-dessus est celui du commit de construction.
+
 ## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-COGNITIVE-CONDUCT-RESIDUAL
 
 - **date_local**: 2026-12-03 (Europe/Paris)

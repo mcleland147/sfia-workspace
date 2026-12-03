@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de préparation à la qualification intégrée
 
-## Checkpoint courant — 03/12/2026 : contrat d'efficience validé
+## Checkpoint courant — 03/12/2026 : lot B en revue, qualification commune après C
+
+Lot A reçu avec réserves. Lot B livré pour revue. La qualification intégrée DEV, N03 et les objectifs indicatifs 120 s / 360 s restent après le lot C. Les préparations ci-dessous ne sont pas rejouées par ce delivery.
+
+## Checkpoint précédent — contrat d'efficience validé
 
 Diagnostic accepté avec réserves, [handoff FULL](https://github.com/mcleland147/sfia-workspace/blob/dfd8ce89b93a4cdc418195f17bd8174ed806df99/sfia-review-handoff/latest-chatgpt-review.md). Durées rapportées : N02-06 92 s, N02-07 438 s, MaintiPlan T08 13 min 34 s ; dossier interne v1 68 s. Continuation synthétique démontrée, recherches Terra répétées, charge cumulée distincte d'une fenêtre, usages Terra orphelins et frais hébergés non valorisés. Les 34 requêtes/922798 tokens/0,23 USD couvrent le travail repris, pas la seule relance ; nombre exact de recherches et latence Nora incomplets. Neuf usages non rattachés sur les deux tours, 0,186 USD estimé ; coût complet et rapprochement Analytics 0,84 USD journée restent incomplets. Aucune erreur de facturation fournisseur établie.
 

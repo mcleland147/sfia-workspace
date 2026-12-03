@@ -1,5 +1,7 @@
 # SFIA Studio Next — Contrat technique : qualification sémantique et mobilisation gouvernée
 
+> **Suivi as-built — 03/12/2026, continuité du lot B.** La révision transmise avec une qualification est celle qui l'a produite. Un échec technique ne crée pas `AWAIT_PILOT`. Une attente déjà établie reste opposable à une relance autonome, et un nouvel acte du Pilote peut la lever. Ce suivi ne modifie pas SEM-01–08.
+
 > **Suivi as-built — 03/12/2026.** La réutilisation d'une qualification après une frontière technique dépend de la filiation du travail courant (`proposedCognitiveWorkId`, relation structurée, révision du checkpoint). L'inclusion entre formulations n'est plus une preuve. Ce suivi ne modifie pas SEM-01–08 ni le contrat validé.
 
 > **Complément technique validé en contenu — 03/12/2026.** Le [contrat d'efficience v1.0](contrat-efficience-investigations-cognitives.md) (lot A / CT-01–04, CT-06, CT-08) précise limites SDK, erreurs de sortie, qualifications exploitables, checkpoints, progression et dispositions terminales. Un événement technique ne fabrique pas une qualification Nora ni question déterminante ; reprise autonome possible sans rejouer d'effet. Suffisance cognitive et readiness indépendantes, travail restant vide distinct d'absent ; préserver qualification durable avant effet, CAS/fencing/lease et idempotence. Pas de reclassification libre d'intention déjà engagée ; pas de migration ni changement d'autorité sans gate Morris. B/C respectent ces interfaces. Aucun verdict d'implémentation ; contrat historique et SEM-01–08 applicables.
