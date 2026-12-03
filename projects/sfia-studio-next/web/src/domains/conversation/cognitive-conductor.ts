@@ -26,6 +26,8 @@ import {
 } from "./investigation-continuation";
 import {
   evaluateContractReadiness,
+  isSyntheticTechnicalQuestion,
+  neutralizeSyntheticTechnicalQuestions,
   normalizeConclusionKey,
   type InvestigationState,
 } from "./investigation-state";
@@ -35,28 +37,47 @@ import {
   restoreWorkAfterTechnicalFailure,
 } from "./cognitive-conductor-terminal";
 
-/** Fingerprint of measurable progress — sources, conclusions, remaining work, questions. */
-function progressFingerprint(state: InvestigationState): string {
+/**
+ * Useful progress toward the objective.
+ * A discovered URL, an inventory counter, a reformulated conclusion, or the
+ * historical technical marker does not reset stagnation by itself.
+ * Reading, verifying, or resolving a real question does.
+ */
+export function cognitiveProgressFingerprint(state: InvestigationState): string {
+  const usefulCoverage = new Set([
+    "CONSULTED",
+    "VERIFIED",
+    "PARTIAL",
+    "DENIED",
+    "CONTRADICTORY",
+    "STALE",
+  ]);
   const sources = state.sources
+    .filter((s) => usefulCoverage.has(s.coverage))
     .map((s) => `${s.ref}:${s.coverage}:${s.versionOrSha ?? ""}`)
     .sort()
     .join("|");
-  // C1 / D2 — reformulations of the same conclusion must not count as progress.
   const conclusions = [...new Set((state.conclusions ?? []).map(normalizeConclusionKey))]
     .filter(Boolean)
     .sort()
     .join("|");
   const remaining = state.remainingWork
     .map((w) => normalizeConclusionKey(w))
-    .filter(Boolean)
+    .filter(
+      (w) =>
+        Boolean(w) &&
+        !/seg-boundary-remaining|frontiere de segment technique|limite de segments de cette invocation/.test(
+          w,
+        ),
+    )
     .sort()
     .join("|");
   const questions = state.questions
+    .filter((q) => !isSyntheticTechnicalQuestion(q.id))
     .map((q) => `${q.id}:${q.status}:${normalizeConclusionKey(q.answerSummary ?? "")}`)
     .sort()
     .join("|");
-  const inventory = `${state.inventoryExamined ?? 0}:${state.inventoryPartial ?? 0}:${state.inventoryDenied ?? 0}:${state.inventoryTotal ?? ""}`;
-  return `${sources}#${conclusions}#${remaining}#${questions}#${inventory}`;
+  return `${sources}#${conclusions}#${remaining}#${questions}`;
 }
 
 export type ConductorSegmentResult = {
@@ -69,6 +90,11 @@ export type ConductorSegmentResult = {
   continueWork: boolean;
   /** Provider or schema failure. Not an independent objective and not a success. */
   technicalFailure?: boolean;
+  /**
+   * SDK turn cap, invalid structured output, or generation interrupt.
+   * Acquis are checkpointed. Continuation uses the previous real qualification.
+   */
+  technicalBoundary?: boolean;
   production?: Partial<CognitiveProductionState>;
 };
 
@@ -149,7 +175,9 @@ export async function runCognitiveConductor(
   let revision = work.revision;
   let resources: CognitiveResources = { ...work.resources };
   let production: CognitiveProductionState = { ...work.production };
-  let investigation = evaluateContractReadiness(work.state);
+  let investigation = evaluateContractReadiness(
+    neutralizeSyntheticTechnicalQuestions(work.state),
+  );
   let replyText = "";
   let qualification: NoraTurnQualification | null = null;
   let suspended = false;
@@ -212,7 +240,7 @@ export async function runCognitiveConductor(
 
   const maxLocal = Math.max(1, input.maxSegmentsThisInvocation ?? 3);
   let stagnantSegments = 0;
-  let lastProgressKey = progressFingerprint(investigation);
+  let lastProgressKey = cognitiveProgressFingerprint(investigation);
   let reevaluationNoted = false;
   /** D4 — once set, next segment may consume the restitution reserve (no further investigation). */
   let restitutionPhase = (resources.limits ?? []).includes("RESTITUTION_PHASE");
@@ -376,7 +404,7 @@ export async function runCognitiveConductor(
       suspendReason = "RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION";
     }
 
-    const nextProgressKey = progressFingerprint(investigation);
+    const nextProgressKey = cognitiveProgressFingerprint(investigation);
     if (nextProgressKey === lastProgressKey && segment.continueWork) {
       stagnantSegments += 1;
     } else {
@@ -459,11 +487,21 @@ export async function runCognitiveConductor(
       }
     }
 
+    if (segment.technicalBoundary && !segment.continueWork) {
+      const sufficient =
+        investigation.sufficiency === "SUFFICIENT" ||
+        qualification?.investigationSufficiency === "SUFFICIENT";
+      if (qualification?.workDisposition !== "COMPLETE" && !sufficient) {
+        suspended = true;
+        suspendReason = "TECHNICAL_SEGMENT_BOUNDARY";
+      }
+    }
+
     if (!segment.continueWork || resourceSuspend) {
       break;
     }
 
-    // Anti-loop: three consecutive segments without new sources/conclusions/questions.
+    // Anti-loop: three consecutive segments without useful acquisition.
     if (stagnantSegments >= 3) {
       suspended = true;
       suspendReason = "NO_PROGRESS_DETECTED";
@@ -471,10 +509,6 @@ export async function runCognitiveConductor(
         ...investigation,
         contractReady: false,
         contractReadyBlockedReason: suspendReason,
-        remainingWork: [
-          ...investigation.remainingWork,
-          "Suspension — absence de progression mesurable sur trois segments",
-        ].slice(0, 12),
       };
       work = await checkpointCognitiveWork({
         pilotId: input.pilotId,
@@ -564,10 +598,6 @@ export async function runCognitiveConductor(
         ...investigation,
         contractReady: false,
         contractReadyBlockedReason: suspendReason,
-        remainingWork:
-          investigation.remainingWork.length > 0
-            ? investigation.remainingWork
-            : ["Continuation requise — limite de segments de cette invocation"],
       };
       work = await checkpointCognitiveWork({
         pilotId: input.pilotId,
@@ -683,6 +713,7 @@ export async function runCognitiveConductor(
     suspended,
     production,
     qualification,
+    investigation,
   });
   const terminalInterrupt = suspendReason ?? pilotInterrupt;
 
@@ -694,7 +725,9 @@ export async function runCognitiveConductor(
     expectedRevision: revision,
     // E2-REL-02 — CONTINUE is autonomous continuation, not AWAIT_PILOT.
     cause: suspended
-      ? "BUDGET"
+      ? suspendReason === "TECHNICAL_SEGMENT_BOUNDARY"
+        ? "TECHNICAL_SEGMENT_BOUNDARY"
+        : "BUDGET"
       : pilotInterrupt === "CONTINUE"
         ? "CONTINUE"
         : awaitPilot

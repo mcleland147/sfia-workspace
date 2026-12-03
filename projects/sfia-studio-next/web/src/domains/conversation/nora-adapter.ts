@@ -1784,31 +1784,29 @@ async function runLiveWithToolsInner(
           ...discoveredOnly.slice(-4).map(formatSrc),
         );
       }
-      // A3 — MaxTurnsExceeded / structured-output failure with acquis is a soft
-      // segment boundary, not a work failure. Conductor checkpoints and may open
-      // the next segment with compacted context.
-      const softSegmentBoundary =
-        (cat.category === "max_turns" ||
-          cat.category === "PROVIDER_SCHEMA_OR_OUTPUT" ||
-          /schema|structured_output|invalid_type|ModelBehavior/i.test(
-            String(cat.category || "") + String(streamingNotes || ""),
-          )) &&
-        (consulted.length > 0 || discoveredOnly.length > 0 || Boolean(submitted));
-      if (softSegmentBoundary) {
+      // A technical ceiling is not a Nora qualification. Acquis stay on the reply
+      // so the conductor can checkpoint them. Continuation, if any, comes from
+      // the previous real qualification — never from a synthetic question.
+      const technicalSegmentBoundary =
+        cat.category === "max_turns" ||
+        cat.category === "PROVIDER_SCHEMA_OR_OUTPUT" ||
+        /schema|structured_output|invalid_type|ModelBehavior/i.test(
+          String(cat.category || "") + String(streamingNotes || ""),
+        );
+      if (technicalSegmentBoundary) {
         const boundaryContent = [
-          "Segment technique atteint — acquis consolidés pour continuation automatique.",
+          "Limite technique de génération atteinte. Aucune qualification nouvelle n’est produite.",
           ...acquisLines,
-          "Travail restant: poursuivre l’investigation avec un nouveau segment (contexte compacté).",
+          "Les acquis observés sont conservés. La poursuite dépend du travail réel déjà établi.",
         ].join("\n");
-        const boundaryQual = unavailableQualification("max_turns_segment_boundary");
         return {
           generationId,
           mode: "openai-agents-sdk-live",
-          status: "COMPLETE" as const,
+          status: "INTERRUPTED" as const,
           streamingProvisional: false,
           streamingAttempted,
           streamingDelivered,
-          streamingNotes: `${streamingNotes}|SEGMENT_MAX_TURNS_BOUNDARY`,
+          streamingNotes: `${streamingNotes}|TECHNICAL_SEGMENT_BOUNDARY`,
           content: boundaryContent,
           policy,
           modelRequested: policy.modelRequested,
@@ -1820,23 +1818,7 @@ async function runLiveWithToolsInner(
           d4CharsReturned: policy.budgets.maxD4CharsReturned - initialBudget.remainingChars,
           observedToolSources: sourcesOnErr,
           usage: providerUsage ?? undefined,
-          qualification: {
-            ...boundaryQual,
-            status: "QUALIFIED" as const,
-            workDisposition: "CONTINUE" as const,
-            replyDraft: boundaryContent,
-            goal: boundaryQual.goal || "Poursuivre l’investigation",
-            desiredOutcome: boundaryQual.desiredOutcome || "Synthèse complète",
-            intents: [],
-            determiningQuestions: [
-              {
-                id: "seg-boundary-remaining",
-                text: "Travail restant après frontière de segment technique",
-                status: "OPEN" as const,
-                importance: "DETERMINANT" as const,
-              },
-            ],
-          },
+          qualification: unavailableQualification("TECHNICAL_SEGMENT_BOUNDARY"),
         };
       }
       const status = cat.interrupted ? ("INTERRUPTED" as const) : ("UNKNOWN" as const);

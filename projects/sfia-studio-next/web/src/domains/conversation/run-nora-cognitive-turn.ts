@@ -24,6 +24,8 @@ import {
   canonicalSourcePathKey,
   createEmptyInvestigation,
   evaluateContractReadiness,
+  isSyntheticTechnicalQuestion,
+  neutralizeSyntheticTechnicalQuestions,
   upsertConclusion,
   type DeterminingQuestion,
   type InvestigationState,
@@ -137,7 +139,7 @@ export function mergeQuestions(
   if (structured && structured.length > 0) {
     for (const q of structured) {
       const id = q.id.trim();
-      if (!id) continue;
+      if (!id || isSyntheticTechnicalQuestion(id)) continue;
       const prev = byId.get(id);
       byId.set(id, {
         id,
@@ -151,17 +153,38 @@ export function mergeQuestions(
         sourceRefs: q.sourceRefs ?? prev?.sourceRefs,
       });
     }
-    return consolidateAttachedDossierQuestions([...byId.values()], userText, attached);
+    return consolidateAttachedDossierQuestions(
+      neutralizeSyntheticTechnicalQuestions({
+        ...createEmptyInvestigation(""),
+        questions: [...byId.values()],
+      }).questions,
+      userText,
+      attached,
+    );
   }
   const clarifications =
     qualification && qualification.status !== "UNAVAILABLE"
       ? qualification.clarifications
       : undefined;
   if (clarifications === undefined) {
-    return consolidateAttachedDossierQuestions([...byId.values()], userText, attached);
+    return consolidateAttachedDossierQuestions(
+      neutralizeSyntheticTechnicalQuestions({
+        ...createEmptyInvestigation(""),
+        questions: [...byId.values()],
+      }).questions,
+      userText,
+      attached,
+    );
   }
   if (clarifications.length === 0) {
-    return consolidateAttachedDossierQuestions([...byId.values()], userText, attached);
+    return consolidateAttachedDossierQuestions(
+      neutralizeSyntheticTechnicalQuestions({
+        ...createEmptyInvestigation(""),
+        questions: [...byId.values()],
+      }).questions,
+      userText,
+      attached,
+    );
   }
   for (const text of clarifications) {
     const trimmed = text.trim();
@@ -188,7 +211,14 @@ export function mergeQuestions(
       importance: "DETERMINANT",
     });
   }
-  return consolidateAttachedDossierQuestions([...byId.values()], userText, attached);
+  return consolidateAttachedDossierQuestions(
+    neutralizeSyntheticTechnicalQuestions({
+      ...createEmptyInvestigation(""),
+      questions: [...byId.values()],
+    }).questions,
+    userText,
+    attached,
+  );
 }
 
 function stableShortId(text: string): string {
@@ -197,18 +227,38 @@ function stableShortId(text: string): string {
   return h.toString(36).slice(0, 10);
 }
 
-function mergeRemainingWork(
+const REMAINING_WORK_STATUSES = new Set([
+  "OPEN",
+  "RESOLVED",
+  "REPLACED",
+  "OBSOLETE",
+  "BLOCKED",
+]);
+
+/**
+ * Explicit empty list: no further work.
+ * Absent field: keep the prior list.
+ * Invalid value: keep the prior list. Never convert it into success or continuation.
+ */
+export function mergeRemainingWork(
   prior: InvestigationState,
   qualification: NoraTurnQualification | null | undefined,
 ): string[] {
   const items = qualification?.remainingWorkItems;
-  if (items && items.length > 0) {
-    return items
-      .filter((i) => i.status === "OPEN" || i.status === "BLOCKED")
-      .map((i) => i.text.trim())
-      .filter(Boolean);
-  }
-  return [...prior.remainingWork];
+  if (items == null) return [...prior.remainingWork];
+  if (!Array.isArray(items)) return [...prior.remainingWork];
+  const invalid = items.some(
+    (item) =>
+      !item ||
+      typeof item.text !== "string" ||
+      !item.text.trim() ||
+      !REMAINING_WORK_STATUSES.has(item.status),
+  );
+  if (invalid) return [...prior.remainingWork];
+  return items
+    .filter((item) => item.status === "OPEN" || item.status === "BLOCKED")
+    .map((item) => item.text.trim())
+    .filter(Boolean);
 }
 
 /**
@@ -411,9 +461,12 @@ export function mergeInvestigationFromReply(
   }
   // Perimeter "resolved" = full read OR honest access denial (not PARTIAL).
   const inventoryResolved = inventoryExamined + inventoryDenied;
+  const explicitEmptyRemaining =
+    Array.isArray(q?.remainingWorkItems) && q.remainingWorkItems.length === 0;
   const nextRemaining = [...remainingWork];
   if (
     perimeterFixed &&
+    !explicitEmptyRemaining &&
     inventoryTotal != null &&
     inventoryResolved < inventoryTotal &&
     q?.investigationSufficiency !== "SUFFICIENT" &&
@@ -459,7 +512,8 @@ export function mergeInvestigationFromReply(
   }
   if (
     q?.investigationSufficiency === "INSUFFICIENT" &&
-    evaluated.sufficiency === "UNKNOWN"
+    evaluated.sufficiency !== "BLOCKED_BY_UNKNOWN_RESTRICTION" &&
+    evaluated.sufficiency !== "BUDGET_EXHAUSTED"
   ) {
     return { ...evaluated, sufficiency: "INSUFFICIENT" };
   }
@@ -592,10 +646,6 @@ export function semanticContinueWork(
       ["CONSULTED", "VERIFIED", "PARTIAL", "DISCOVERED"].includes(s.coverage),
     );
 
-  // Soft provider interrupt with unfinished perimeter — AWAIT/SUSPEND/COMPLETE already returned.
-  if (inventoryIncomplete && hasAcquis && reply.status !== "COMPLETE") {
-    return true;
-  }
   if (reply.status !== "COMPLETE") return false;
 
   if (disposition === "CONTINUE") return true;
@@ -610,13 +660,53 @@ export function semanticContinueWork(
   }
 
   const openDeterminant = investigation.questions.some(
-    (q) => q.importance === "DETERMINANT" && q.status !== "ANSWERED",
+    (q) =>
+      q.importance === "DETERMINANT" &&
+      (q.status === "OPEN" || q.status === "BLOCKED") &&
+      !isSyntheticTechnicalQuestion(q.id),
   );
   if (openDeterminant) {
     return (reply.observedToolSources?.length ?? 0) > 0;
   }
-  if (investigation.remainingWork.length > 0) return true;
+  if (
+    investigation.remainingWork.some(
+      (item) =>
+        item.trim().length > 0 &&
+        !/seg-boundary-remaining|frontière de segment technique/i.test(item),
+    )
+  ) {
+    return true;
+  }
   return false;
+}
+
+/**
+ * After a technical boundary, continue only when the real work already
+ * established by Nora is still unfinished. A new URL is not a reason.
+ * Sufficiency or an explicit terminal disposition ends the loop.
+ */
+export function continueAfterTechnicalBoundary(state: InvestigationState): boolean {
+  if (
+    state.sufficiency === "SUFFICIENT" ||
+    state.sufficiency === "BUDGET_EXHAUSTED" ||
+    state.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION"
+  ) {
+    return false;
+  }
+  const openReal = state.questions.some(
+    (q) =>
+      q.importance === "DETERMINANT" &&
+      (q.status === "OPEN" || q.status === "BLOCKED") &&
+      !isSyntheticTechnicalQuestion(q.id),
+  );
+  if (openReal) return true;
+  return state.remainingWork.some(
+    (item) =>
+      item.trim().length > 0 &&
+      !/seg-boundary-remaining|frontière de segment technique|limite de segments de cette invocation/i.test(
+        item,
+      ),
+  );
 }
 
 /**
@@ -952,8 +1042,10 @@ function documentProductionFromReply(
       .contentMarkdown ?? "";
   // Soft segment boundaries are conductor control messages — never document body.
   if (
+    String(reply.streamingNotes || "").includes("TECHNICAL_SEGMENT_BOUNDARY") ||
     String(reply.streamingNotes || "").includes("SEGMENT_MAX_TURNS_BOUNDARY") ||
-    /^Segment technique atteint/i.test((reply.content || "").trim())
+    /^Segment technique atteint/i.test((reply.content || "").trim()) ||
+    /^Limite technique de génération atteinte/i.test((reply.content || "").trim())
   ) {
     return work.production?.kind === "DOCUMENT" || work.production?.kind === "SYNTHESIS"
       ? { ...work.production, status: continueWork ? "IN_PROGRESS" : work.production.status }
@@ -1730,17 +1822,25 @@ export async function runNoraCognitiveTurn(
       // Stamp filiation on investigation for READY/DRAFT consumers.
       investigation.cognitiveWorkId = work.id;
       investigation.cognitiveRevision = work.revision;
-      const openDiscoveredWeb = continueToOpenDiscoveredWeb({
-        priorSources: work.state.sources,
-        requestText: input.userText,
-        reply,
-      });
+      const technicalBoundary = String(reply.streamingNotes || "").includes(
+        "TECHNICAL_SEGMENT_BOUNDARY",
+      );
+      const openDiscoveredWeb = technicalBoundary
+        ? false
+        : continueToOpenDiscoveredWeb({
+            priorSources: work.state.sources,
+            requestText: input.userText,
+            reply,
+          });
       const technicalFailure =
-        isTechnicalQualificationFailure(reply) && !openDiscoveredWeb;
-      const continueWork =
-        openDiscoveredWeb ||
-        (!technicalFailure &&
-          semanticContinueWork(reply.qualification, investigation, reply));
+        !technicalBoundary &&
+        isTechnicalQualificationFailure(reply) &&
+        !openDiscoveredWeb;
+      const continueWork = technicalBoundary
+        ? continueAfterTechnicalBoundary(investigation)
+        : openDiscoveredWeb ||
+          (!technicalFailure &&
+            semanticContinueWork(reply.qualification, investigation, reply));
       const usage = usageFromReply(reply);
       const production = documentProductionFromReply(
         work,
@@ -1750,11 +1850,12 @@ export async function runNoraCognitiveTurn(
       );
       return {
         replyText: reply.content,
-        qualification: reply.qualification,
+        qualification: technicalBoundary ? null : reply.qualification,
         investigation,
         generationId: reply.generationId,
         continueWork,
         technicalFailure,
+        technicalBoundary,
         resourcesDelta: {
           inputTokens: usage.inputTokens,
           outputTokens: usage.outputTokens,
@@ -1806,13 +1907,20 @@ export async function runNoraCognitiveTurn(
     conductor.suspendReason === "SEGMENT_INVOCATION_LIMIT" &&
     autoRounds < 12 &&
     Date.now() < wallDeadline &&
-    (conductor.investigation.remainingWork.length > 0 ||
-      conductor.investigation.questions.some(
-        (q) => q.importance === "DETERMINANT" && q.status !== "ANSWERED",
+    (conductor.investigation.sufficiency !== "SUFFICIENT" &&
+      (conductor.investigation.remainingWork.some(
+        (item) =>
+          item.trim().length > 0 &&
+          !/seg-boundary-remaining|frontière de segment technique|limite de segments de cette invocation/i.test(
+            item,
+          ),
       ) ||
-      (conductor.investigation.inventoryTotal != null &&
-        (conductor.investigation.inventoryExamined ?? 0) <
-          conductor.investigation.inventoryTotal))
+        conductor.investigation.questions.some(
+          (q) =>
+            q.importance === "DETERMINANT" &&
+            (q.status === "OPEN" || q.status === "BLOCKED") &&
+            !isSyntheticTechnicalQuestion(q.id),
+        )))
   ) {
     autoRounds += 1;
     const next = await runConductorOnce(conductor.work.id, false);

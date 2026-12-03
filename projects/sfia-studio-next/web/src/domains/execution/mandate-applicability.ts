@@ -356,11 +356,10 @@ export async function assessTechnicalContractMandateApplicability(input: {
     return { ok: false, reason: "Investigation d'un autre travail cognitif" };
   }
   if (
-    inv.sufficiency === "UNKNOWN" ||
+    inv.sufficiency === "INSUFFICIENT" ||
     inv.sufficiency === "BUDGET_EXHAUSTED" ||
     inv.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION" ||
-    !inv.contractReady ||
-    inv.sufficiency !== "SUFFICIENT"
+    !inv.contractReady
   ) {
     return {
       ok: false,

@@ -111,6 +111,9 @@ function humanizeSuspendReason(reason: string | null | undefined): string | null
   if (reason === "NO_PROGRESS_DETECTED") {
     return "J’ai suspendu ce travail faute de progression mesurable sur plusieurs segments.";
   }
+  if (reason === "TECHNICAL_SEGMENT_BOUNDARY") {
+    return "Une limite technique a interrompu la génération. Les acquis déjà obtenus sont conservés.";
+  }
   if (
     reason === "CAMPAIGN_HTTP_ATTEMPTS_EXHAUSTED" ||
     reason === "RESTITUTION_AFTER_INTERRUPT"

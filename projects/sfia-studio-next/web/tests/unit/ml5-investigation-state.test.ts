@@ -25,7 +25,7 @@ describe("ML5 A — investigation-state", () => {
     };
     const next = evaluateContractReadiness(state);
     expect(next.contractReady).toBe(false);
-    expect(next.sufficiency).toBe("INSUFFICIENT");
+    expect(next.sufficiency).toBe("UNKNOWN");
     expect(next.contractReadyBlockedReason).toMatch(/q1/);
   });
 
@@ -65,7 +65,7 @@ describe("ML5 A — investigation-state", () => {
     };
     const next = evaluateContractReadiness(state);
     expect(next.contractReady).toBe(true);
-    expect(next.sufficiency).toBe("SUFFICIENT");
+    expect(next.sufficiency).toBe("UNKNOWN");
   });
 
   it("C18: instruction+criteria alone is not READY without CONSULTED sources", () => {
@@ -83,7 +83,7 @@ describe("ML5 A — investigation-state", () => {
       sufficiency: "UNKNOWN",
     });
     expect(next.contractReady).toBe(false);
-    expect(next.sufficiency).toBe("INSUFFICIENT");
+    expect(next.sufficiency).toBe("UNKNOWN");
   });
 
   it("refuses READY on empty investigation (C15 positive sufficiency)", () => {
@@ -110,7 +110,7 @@ describe("ML5 A — investigation-state", () => {
       ],
     });
     expect(next.contractReady).toBe(true);
-    expect(next.sufficiency).toBe("SUFFICIENT");
+    expect(next.sufficiency).toBe("UNKNOWN");
   });
 
   it("does not treat lexical miss as demonstrated absence", () => {

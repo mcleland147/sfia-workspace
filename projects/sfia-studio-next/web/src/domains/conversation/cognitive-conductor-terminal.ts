@@ -4,6 +4,10 @@
  */
 
 import type { CognitiveProductionState } from "./cognitive-work";
+import {
+  isSyntheticTechnicalQuestion,
+  type InvestigationState,
+} from "./investigation-state";
 import type { NoraTurnQualification } from "./semantic-qualification";
 
 export type CognitiveWorkTerminalStatus = "OPEN" | "COMPLETE" | "SUSPENDED";
@@ -43,6 +47,16 @@ export function resolveCognitiveWorkTerminalStatus(input: {
   suspended: boolean;
   production: Pick<CognitiveProductionState, "status">;
   qualification: NoraTurnQualification | null | undefined;
+  investigation?: Pick<
+    InvestigationState,
+    | "questions"
+    | "remainingWork"
+    | "sufficiency"
+    | "inventoryTotal"
+    | "inventoryExamined"
+    | "inventoryDenied"
+    | "investigationMode"
+  > | null;
 }): {
   status: CognitiveWorkTerminalStatus;
   awaitPilot: boolean;
@@ -62,8 +76,24 @@ export function resolveCognitiveWorkTerminalStatus(input: {
   const openDeterminantStructured =
     !dispositionComplete &&
     (qualification?.determiningQuestions ?? []).some(
-      (q) => q.importance === "DETERMINANT" && q.status === "OPEN",
+      (q) =>
+        q.importance === "DETERMINANT" &&
+        q.status === "OPEN" &&
+        !isSyntheticTechnicalQuestion(q.id),
     );
+  const investigation = input.investigation;
+  const realOpenDeterminant = (investigation?.questions ?? []).some(
+    (q) =>
+      q.importance === "DETERMINANT" &&
+      (q.status === "OPEN" || q.status === "BLOCKED") &&
+      !isSyntheticTechnicalQuestion(q.id),
+  );
+  const exhaustiveUnresolved =
+    investigation?.investigationMode === "EXHAUSTIVE" &&
+    investigation.sufficiency !== "SUFFICIENT" &&
+    investigation.inventoryTotal != null &&
+    (investigation.inventoryExamined ?? 0) + (investigation.inventoryDenied ?? 0) <
+      investigation.inventoryTotal;
 
   // clarifications[] are open questions only when Nora re-evaluated them; stale non-empty
   // lists must not block COMPLETE when workDisposition already says the objective is done.
@@ -81,6 +111,8 @@ export function resolveCognitiveWorkTerminalStatus(input: {
     dispositionAwait ||
     statusNeedsClarification ||
     openDeterminantStructured ||
+    realOpenDeterminant ||
+    exhaustiveUnresolved ||
     openClarifications ||
     productionIncomplete;
 

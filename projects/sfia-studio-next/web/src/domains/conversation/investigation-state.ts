@@ -45,6 +45,40 @@ export function canonicalSourcePathKey(ref: string): string {
 }
 
 /** Cheap consolidation key — reformulations of the same finding collapse. */
+/** Historical Studio marker. It is not a question Nora asked. New work must not emit it. */
+export const SYNTHETIC_TECHNICAL_QUESTION_ID = "seg-boundary-remaining";
+
+export function isSyntheticTechnicalQuestion(id: string | null | undefined): boolean {
+  return (id ?? "").trim() === SYNTHETIC_TECHNICAL_QUESTION_ID;
+}
+
+/**
+ * Reading-time neutralization. Historical checkpoints may still contain the
+ * marker. It must not stay an open determinant or justify continuation.
+ * No database rewrite: the next checkpoint persists the neutralized copy.
+ */
+export function neutralizeSyntheticTechnicalQuestions(
+  state: InvestigationState,
+): InvestigationState {
+  let changed = false;
+  const questions = state.questions.map((q) => {
+    if (!isSyntheticTechnicalQuestion(q.id)) return q;
+    changed = true;
+    return {
+      ...q,
+      importance: "OPTIONAL" as const,
+      status: "DEFERRED" as const,
+    };
+  });
+  const remainingWork = state.remainingWork.filter((item) => {
+    const drop = /seg-boundary-remaining|frontière de segment technique/i.test(item);
+    if (drop) changed = true;
+    return !drop;
+  });
+  if (!changed) return state;
+  return { ...state, questions, remainingWork };
+}
+
 export function normalizeConclusionKey(text: string): string {
   return text
     .toLowerCase()
@@ -294,29 +328,33 @@ export function evaluateContractReadiness(state: InvestigationState): Investigat
   });
   const hasContradiction = state.contradictions.length > 0;
 
-  const fail = (reason: string, sufficiency: InvestigationState["sufficiency"] = "INSUFFICIENT") => ({
+  // Cognitive sufficiency belongs to Nora. Readiness only records whether an
+  // effect contract may proceed. BUDGET_EXHAUSTED is not a sticky cognitive judgment.
+  const cognitiveSufficiency: InvestigationState["sufficiency"] =
+    state.sufficiency === "BUDGET_EXHAUSTED" ? "UNKNOWN" : state.sufficiency;
+  const fail = (reason: string) => ({
     ...state,
     contractReady: false as const,
     contractReadyBlockedReason: reason,
-    sufficiency,
+    sufficiency: cognitiveSufficiency,
   });
 
-  if (!intentOk) return fail("Intention non établie", "UNKNOWN");
-  if (!outcomeOk) return fail("Résultat attendu non spécifié", "INSUFFICIENT");
+  if (!intentOk) return fail("Intention non établie");
+  if (!outcomeOk) return fail("Résultat attendu non spécifié");
 
   // C18: instruction + criteria text alone is NOT positive sufficiency for READY.
   // Do not invent determinant questions; when present they must be answered with substance.
   // Consulted/verified sources remain the default positive basis.
   if (consulted.length === 0) {
-    return fail(
-      "Aucune source CONSULTED/VERIFIED — base positive insuffisante pour READY",
-      "INSUFFICIENT",
-    );
+    return fail("Aucune source CONSULTED/VERIFIED — base positive insuffisante pour READY");
   }
+  const activeDeterminantOpen = determinantOpen.filter(
+    (q) => !isSyntheticTechnicalQuestion(q.id),
+  );
   if (hasDeterminantQuestions) {
-    if (determinantOpen.length > 0) {
+    if (activeDeterminantOpen.length > 0) {
       return fail(
-        `Questions déterminantes ouvertes: ${determinantOpen.map((q) => q.id).join(", ")}`,
+        `Questions déterminantes ouvertes: ${activeDeterminantOpen.map((q) => q.id).join(", ")}`,
       );
     }
     if (answeredHollow.length > 0) {
@@ -338,7 +376,7 @@ export function evaluateContractReadiness(state: InvestigationState): Investigat
     ...state,
     contractReady: true,
     contractReadyBlockedReason: null,
-    sufficiency: "SUFFICIENT",
+    sufficiency: cognitiveSufficiency,
   };
 }
 
@@ -355,5 +393,5 @@ export function resumeInvestigation(
   const base = { ...createEmptyInvestigation(intent), ...durable };
   // Ne jamais inventer de lectures non confirmées.
   base.sources = (base.sources ?? []).filter((s) => s.ref && s.coverage);
-  return evaluateContractReadiness(base);
+  return evaluateContractReadiness(neutralizeSyntheticTechnicalQuestions(base));
 }

@@ -132,26 +132,29 @@ export async function qualifyTechnicalContractReadyServerSide(input: {
         { exposeMessage: true },
       );
     }
-    // C15 positive sufficiency — empty/UNKNOWN/BUDGET never READY.
+    // Cognitive sufficiency and contract readiness are distinct.
+    // Nora's explicit insufficiency, a blocked restriction, or an exhausted
+    // budget still refuse the effect. A missing Nora judgment does not.
+    // The contract itself must be ready: sources, outcome, determinants.
     if (
-      inv.sufficiency === "UNKNOWN" ||
+      inv.sufficiency === "INSUFFICIENT" ||
       inv.sufficiency === "BUDGET_EXHAUSTED" ||
       inv.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION"
     ) {
+      throw new StudioError(
+        "REQUIRES_REQUALIFICATION",
+        inv.contractReadyBlockedReason ?? `Suffisance ${inv.sufficiency} — effet refusé`,
+        { exposeMessage: true },
+      );
+    }
+    if (!inv.contractReady) {
       throw new StudioError(
         "REQUIRES_REQUALIFICATION",
         inv.contractReadyBlockedReason ?? `Suffisance ${inv.sufficiency} — READY refusé`,
         { exposeMessage: true },
       );
     }
-    if (!inv.contractReady || inv.sufficiency !== "SUFFICIENT") {
-      throw new StudioError(
-        "REQUIRES_REQUALIFICATION",
-        inv.contractReadyBlockedReason ?? "Investigation non prête",
-        { exposeMessage: true },
-      );
-    }
-    sourcesSufficient = inv.sufficiency === "SUFFICIENT";
+    sourcesSufficient = true;
     unknownRestrictions = inv.questions
       .filter((q) => q.importance === "DETERMINANT" && q.status !== "ANSWERED")
       .map((q) => q.id);
