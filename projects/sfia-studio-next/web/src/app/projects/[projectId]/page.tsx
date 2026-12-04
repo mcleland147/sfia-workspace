@@ -3038,7 +3038,11 @@ export default function ProjectPage() {
         conserveProposal: true,
       });
     }
-    void sendMessage(choice.transmitText, { fromChoice: true });
+    void sendMessage(choice.transmitText, {
+      fromChoice: true,
+      forceNewCognitiveWork: choice.forceNewCognitiveWork === true,
+      cognitiveWorkId: choice.cognitiveWorkId ?? null,
+    });
   }
 
   function upsertTurnProjection(tp: TurnProjection) {
@@ -3074,7 +3078,11 @@ export default function ProjectPage() {
 
   async function sendMessage(
     overrideText?: string,
-    opts?: { fromChoice?: boolean },
+    opts?: {
+      fromChoice?: boolean;
+      forceNewCognitiveWork?: boolean;
+      cognitiveWorkId?: string | null;
+    },
   ) {
     // C24 / 12.09 — dossier chip travels with the turn even if draft was replaced.
     const raw = (overrideText ?? draft).trim();
@@ -3232,6 +3240,8 @@ export default function ProjectPage() {
           content: text,
           clientTurnKey,
           unresolvedPendingClientTurnKey: pendingBefore?.clientTurnKey,
+          ...(opts?.forceNewCognitiveWork === true ? { forceNewCognitiveWork: true } : {}),
+          ...(opts?.cognitiveWorkId ? { cognitiveWorkId: opts.cognitiveWorkId } : {}),
           ...(dossierAttachment?.attemptId
             ? {
                 realizationAttachment: {

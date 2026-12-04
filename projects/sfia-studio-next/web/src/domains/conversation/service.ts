@@ -5478,6 +5478,10 @@ export async function postUserMessageAndNora(
       turnCommandId: reserved.commandId,
       status: turnStatus === "COMPLETE" ? reply.status : turnStatus,
       finalized: turnStatus === "COMPLETE" && !ownershipLostBeforeD4,
+      attachmentRecovery:
+        reply.attachmentRecoveryEligible === true &&
+        turnStatus !== "COMPLETE" &&
+        !ownershipLostBeforeD4,
       // P1-A: never map clarifications[] → continue buttons.
       continueChoices: continueChoicesOverride ?? qualification.continueChoices ?? null,
       references: (qualification.resourceReferences ?? []).map((r) => ({

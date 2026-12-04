@@ -1,5 +1,35 @@
 # SFIA Studio Next — Rapport de qualification N02 : investigation, cadrage durable et efficience cognitive
 
+## Addendum — clôture historique et nouvelle campagne (05/12/2026)
+
+Le présent rapport conserve intégralement les observations et la réception historique au périmètre de son candidat. Morris clôt la séquence ancienne N01/N02 et ne reconduit pas cette réception comme preuve de la cible refondue. Le parcours correspondant est NOT RUN pour la nouvelle campagne. Candidat code `a981d4bf6e309ba46ddde9bfd8d9847baa31c736` (base `main@28b4c93c`), DEV `NNu9ZYGtysgWqqdjQd2XP` et RECETTE `IDaNdVguUqQuRuQIiLmOF`, schéma 031. DEV reçu avec réserves après l'essai « Prototype situations fictives ». RECETTE mise à disposition le 04/12/2026 à 23:55 selon Cursor ; Morris prononce la réception du correctif avec les réserves existantes **sans nouvel essai authentifié ou LIVE en RECETTE**, sur la réception DEV et les preuves de livraison. [Handoff livraison](https://github.com/mcleland147/sfia-workspace/blob/6ce864762bbdcc195f8d4723f582d1b1b2657bf6/sfia-review-handoff/latest-chatgpt-review.md). Aucun nouveau test fournisseur lors du déploiement ; AUTHENTICATED SMOKE NOT RUN.
+
+Sur DEV, réponse COMPLETE en un seul segment, sept requêtes fournisseur affichées, 136 s de durée de générations, 179 434 tokens cumulés affichés (171 542 entrée, 7 892 sortie), 0,06 USD estimés avec couverture partielle, frais WEB non déterminés, Luna medium demandé (modèle appliqué UNVERIFIED). Trois observations Terra visibles, sans preuve de succès de chacune. Ce n'est ni une mesure exhaustive du temps de bout en bout, ni une validation comparative d'efficience. Le résultat métier a été accepté par Morris. Dans Assistant de conduite, rattachement indépendant du travail de maintenance puis reprise du même travail pour la note : LIVE observé sur le périmètre de cet essai, travail USB-C préservé. Le premier tour avait atteint max_turns=8 ; le deuxième a produit une note de 15 711 caractères. [Diagnostic](https://github.com/mcleland147/sfia-workspace/blob/bbaec8495cdeec8b9ae5f0b385a6c7a93298a463/sfia-review-handoff/latest-chatgpt-review.md).
+
+Réserves non levées : lectures complémentaires LIVE et profondeur réelle des sources, couverture PDF avant troncature (KNOWN GAP), activité de consultation parfois « Non abouti » malgré résultat COMPLETE (opérations ≠ lectures réussies), échecs Terra historiques, limite de huit tours analyse maintenue, CT-10/11 FinOps différés et modèle appliqué UNVERIFIED ; Git LIVE, délégation LIVE, comparaison mono/multi et qualification intégrée D7 restent à instruire proportionnellement. Les tests de lecture et restitution (41), rattachement/non-régression (33), garde de ressources (14) sont rapportés verts ; pas de nouveau test navigateur du libellé WEB. Maintien de l'admission et des limites 2M/1M/120, maxTurns 2/8/8, egress et parseur ; pas de nouvelle politique de retry ni relèvement de plafond. Condition de sortie : preuves observées au parcours pertinent de la nouvelle campagne, correction uniquement si impact réel ; exactitude de provenance et sécurité/autorité restent des invariants.
+
+[Arbitrage Morris §6](../../governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md#6-arbitrage-morris--réception-du-correctif-et-reprise-de-la-campagne) · [Dossier opérationnel](dossier-qualification-integree.md#reprise-de-la-campagne--nouveau-contexte-de-qualification). Les mentions antérieures de reprise d'Intervenio, d'attente de RECETTE ou de réception N01/N02 sont historiques.
+
+## Addendum — 04/12/2026 : qualité de lecture WEB, RECETTE non remplacée
+
+L'essai Assistant de conduite a montré des extraits de navigation et des PDF ouverts à la page 1 malgré `#page`. Le candidat rend une fenêtre de consultation distincte de la citation, la page désignée lorsqu'elle existe, et une restitution d'interruption qui conserve les extraits sans inventer de conclusion. Les plafonds restent ceux du profil. RECETTE reste sur `4ba2ce87`. N02 n'est pas reçu. N03 reste ON HOLD.
+
+## Addendum — 04/12/2026 : finalisation du rattachement servie en DEV
+
+L'échec du probe réutilise la synthèse d'émission déjà utilisée par le conducteur. Un appel de comptage seul ne prouve pas une génération. Un essai incertain n'est pas enregistré comme un contact confirmé. Les tests du transport substitué échouent si l'appel attendu n'est pas observé. Le candidat est mis à disposition sur le port DEV. RECETTE reste sur `4ba2ce87`. N02 n'est pas reçu. N03 reste ON HOLD.
+
+## Addendum — 04/12/2026 : contrat du probe et récupération, RECETTE non remplacée
+
+L'essai de 16:26 sur le build `QUpBkuhIyHA8kcjAaPrky` a laissé le tour `UNKNOWN` et des choix non utilisables. Le probe exclusif demande désormais le champ `relation`. La récupération technique peut être utilisée sans faire passer le tour en `COMPLETE`. Cette correction n'est pas servie en RECETTE. N02 n'est pas reçu. N03 reste ON HOLD.
+
+## Addendum — 04/12/2026 : comptage du probe, correctif toujours non livré
+
+Le double comptage interne signalé sur le snapshot `8e670269` n'est pas reproduit. Une frontière technique autorisée à trois segments n'exécute qu'un segment. Les jetons du probe et du conducteur sont additionnés une fois. La reprise du travail sélectionné n'ajoute pas le probe une seconde fois. Le travail non choisi n'est pas modifié. Ce contrôle ne remplace pas la recherche WEB dans Intervenio. N02 n'est pas reçu définitivement. N03 reste ON HOLD.
+
+## Addendum — 04/12/2026 : contrôle WEB complémentaire bloqué, correctif non livré
+
+Deux demandes de recherche dans des projets RECETTE existants n'ont pas appelé le Web. Le service était actif. Le probe de rattachement, privé d'outils, a répondu à la demande et le conducteur n'a pas démarré. La correction est sur `fix/next-cognitive-work-attachment`. Elle n'est pas servie. N02 n'est pas reçu définitivement. N03 reste ON HOLD.
+
 ## Addendum de continuité — 03/12/2026 (v1.2, réception N02 historique inchangée)
 
 Essai utilisateur DEV WEB approfondi Equipéo du 03/12/2026 sur candidat `7391b90a`, build `WbRA397NzCIeK0Hi_0fLt` : ~12 min perçues, 25 requêtes fournisseur recensées, 6 groupes de segments, 1 066 810 tokens (somme des lignes affichées), 589 s de durée de générations affichée, estimation partielle 0,61 USD, frais WEB inconnus, aucune restitution finale. Interruption/reprise et tentative non résolue côté interface ; état terminal serveur non établi. **LIVE WEB USER OUTCOME FAILED — EFFICIENCY NOT VALIDATED.**

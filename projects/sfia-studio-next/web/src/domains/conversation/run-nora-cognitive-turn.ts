@@ -36,6 +36,10 @@ import {
   type InvestigationState,
 } from "./investigation-state";
 import {
+  ATTACHMENT_PROBE_CANDIDATE_CONTRACT,
+  attachmentLimitQualification,
+} from "./cognitive-work-attachment";
+import {
   generateNoraReply,
   type NoraGenerateInput,
   type NoraGenerateResult,
@@ -932,7 +936,16 @@ export async function resolveCognitiveWorkAttachment(input: {
     };
   }
   if (input.workId) {
-    return { workId: input.workId, forceNew: false, reason: "EXPLICIT_WORK_ID" };
+    const hit = works.find((work) => work.id === input.workId);
+    if (!hit || hit.status === "FAILED" || hit.status === "ABANDONED") {
+      return {
+        forceNew: false,
+        workId: null,
+        reason: "EXPLICIT_WORK_OUT_OF_SCOPE",
+        needsClarify: true,
+      };
+    }
+    return { workId: hit.id, forceNew: false, reason: "EXPLICIT_WORK_ID" };
   }
 
   const relation = input.qualification?.cognitiveWorkRelation;
@@ -1008,9 +1021,6 @@ export async function resolveCognitiveWorkAttachment(input: {
   }
 
   if (relation === "CLARIFY") {
-    if (proposed && works.some((w) => w.id === proposed)) {
-      return { workId: proposed, forceNew: false, reason: "SEMANTIC_CLARIFY_ATTACH" };
-    }
     return {
       forceNew: false,
       workId: null,
@@ -1018,7 +1028,7 @@ export async function resolveCognitiveWorkAttachment(input: {
       needsClarify: true,
     };
   }
-  if ((relation === "CONTINUE" || relation === "CLARIFY") && proposed) {
+  if (relation === "CONTINUE" && proposed) {
     const hit = works.find((w) => w.id === proposed);
     if (hit) {
       if (exhausted.some((w) => w.id === hit.id)) {
@@ -1307,17 +1317,24 @@ export async function runNoraCognitiveTurn(
     pilotId: input.pilotId,
     preparationId: input.preparationId,
   });
-  const candidateSnippet =
+  const candidateLines =
     candidates.length === 0
-      ? "Travaux cognitifs candidats: (aucun)"
+      ? ["Travaux cognitifs candidats: (aucun)"]
       : [
           "Travaux cognitifs candidats (serveur valide; ne pas inventer d'id):",
           ...candidates.slice(0, 8).map(
             (w) =>
               `- ${w.id} status=${w.status} rev=${w.revision} obj=${(w.objective || "").slice(0, 120)}`,
           ),
-          "Émettre cognitiveWorkRelation=CONTINUE|INDEPENDENT|CLARIFY|MATERIAL_CHANGE|UNRELATED et proposedCognitiveWorkId si rattachement.",
-        ].join("\n");
+        ];
+  const candidateSnippet = [
+    ...candidateLines,
+    "Émettre cognitiveWorkRelation=CONTINUE|INDEPENDENT|CLARIFY|MATERIAL_CHANGE|UNRELATED et proposedCognitiveWorkId si rattachement.",
+  ].join("\n");
+  const probeCandidateSnippet = [
+    ...candidateLines,
+    ATTACHMENT_PROBE_CANDIDATE_CONTRACT,
+  ].join("\n");
 
   let attachment: Awaited<ReturnType<typeof resolveCognitiveWorkAttachment>>;
   let probeReply: NoraGenerateResult | null = null;
@@ -1347,14 +1364,18 @@ export async function runNoraCognitiveTurn(
       : probePolicy;
     probeReply = await generate({
       userText: input.userText,
-      contextSnippets: [...input.contextSnippets, candidateSnippet, "attachment=PENDING_SEMANTIC"],
+      contextSnippets: [
+        ...input.contextSnippets,
+        attachmentOnly ? probeCandidateSnippet : candidateSnippet,
+        "attachment=PENDING_SEMANTIC",
+      ],
       knowledgeSnippets: input.knowledgeSnippets,
       pilotageSnippets: input.pilotageSnippets,
       levelASignals: input.levelASignals,
       ckiDelivery: input.ckiDelivery,
-      onProvisionalChunk: input.onProvisionalChunk,
       toolScope: input.toolScope,
       policyOverride: probePolicyUsed,
+      attachmentQualificationOnly: attachmentOnly,
       workResources: {
         inputTokens: 0,
         outputTokens: 0,
@@ -1377,32 +1398,56 @@ export async function runNoraCognitiveTurn(
         work.status === "RUNNING" ||
         work.status === "SUSPENDED",
     );
-    if (isTechnicalQualificationFailure(probeReply)) {
-      // A failed qualification does not choose a work. One open work is not
-      // evidence that this request continues it.
-      if (attachmentProbeUsed && openWorks.length === 1) {
-        attachment = {
-          forceNew: false,
-          workId: null,
-          reason: "ATTACHMENT_UNDETERMINED",
-          needsClarify: true,
-          parentWorkId: null,
-        };
-      } else {
-        return {
-          ...probeReply,
-          conductor: {
-            workId: "",
-            revision: 0,
-            segmentsRun: 0,
-            resumed: false,
-            suspended: false,
-            suspendReason: null,
-            investigation: createEmptyInvestigation(input.userText),
-            production: { kind: "REPLY", status: "FAILED", parts: [] },
+    if (attachmentProbeUsed && isTechnicalQualificationFailure(probeReply)) {
+      const qualification = attachmentLimitQualification({
+        userText: input.userText,
+        works: openWorks,
+        kind: "technical",
+      });
+      const technicalStatus =
+        probeReply.status === "FAILED" ||
+        probeReply.status === "INTERRUPTED" ||
+        probeReply.status === "UNKNOWN"
+          ? probeReply.status
+          : "UNKNOWN";
+      if (technicalStatus === "INTERRUPTED") qualification.continueChoices = [];
+      return {
+        ...probeReply,
+        content: qualification.replyDraft,
+        status: technicalStatus,
+        toolCallsObserved: 0,
+        observedToolSources: [],
+        qualification,
+        attachmentRecoveryEligible: technicalStatus !== "INTERRUPTED",
+        conductor: {
+          workId: "",
+          revision: 0,
+          segmentsRun: 0,
+          resumed: false,
+          suspended: false,
+          suspendReason: null,
+          investigation: {
+            ...createEmptyInvestigation(input.userText),
+            remainingWork: ["ATTACHMENT_TECHNICAL"],
           },
-        };
-      }
+          production: { kind: "REPLY", status: "PARTIAL", parts: [] },
+        },
+      };
+    }
+    if (isTechnicalQualificationFailure(probeReply)) {
+      return {
+        ...probeReply,
+        conductor: {
+          workId: "",
+          revision: 0,
+          segmentsRun: 0,
+          resumed: false,
+          suspended: false,
+          suspendReason: null,
+          investigation: createEmptyInvestigation(input.userText),
+          production: { kind: "REPLY", status: "FAILED", parts: [] },
+        },
+      };
     } else {
       attachment = await resolveCognitiveWorkAttachment({
         pilotId: input.pilotId,
@@ -1424,11 +1469,43 @@ export async function runNoraCognitiveTurn(
   }
 
   // C20: ambiguity / clarify — do not invent a new cognitive work; return AWAIT_PILOT.
+  if (attachment.needsClarify && attachmentProbeUsed) {
+    const qualification = attachmentLimitQualification({
+      userText: input.userText,
+      works: candidates.filter(
+        (work) =>
+          work.status === "OPEN" ||
+          work.status === "RUNNING" ||
+          work.status === "SUSPENDED",
+      ),
+      kind: "clarify",
+    });
+    return {
+      ...(probeReply as NoraGenerateResult),
+      content: qualification.replyDraft,
+      status: "COMPLETE",
+      toolCallsObserved: 0,
+      observedToolSources: [],
+      qualification,
+      conductor: {
+        workId: "",
+        revision: 0,
+        segmentsRun: 0,
+        resumed: false,
+        suspended: false,
+        suspendReason: null,
+        investigation: {
+          ...createEmptyInvestigation(input.userText),
+          remainingWork: ["CLARIFY_COGNITIVE_WORK_ATTACHMENT"],
+        },
+        production: { kind: "REPLY", status: "PARTIAL", parts: [] },
+      },
+    };
+  }
+
   if (attachment.needsClarify) {
     const clarifyText =
-      attachment.reason === "ATTACHMENT_UNDETERMINED"
-        ? "Je n'ai pas pu établir si cette demande poursuit le travail déjà ouvert. Ce travail n'a pas été modifié. Dites-moi s'il faut le continuer ou traiter une demande indépendante."
-        : "Plusieurs travaux cognitifs sont candidats. Précisez lequel continuer (identifiant) ou confirmez une demande indépendante.";
+      "Plusieurs travaux cognitifs sont candidats. Précisez lequel continuer, ou confirmez une demande indépendante.";
     const basePolicy = buildCognitivePolicy(input.userText, undefined, {
       profileHint: "analyse",
     });

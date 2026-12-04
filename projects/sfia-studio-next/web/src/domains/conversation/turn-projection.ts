@@ -21,6 +21,10 @@ export type TurnChoice = {
   kind: TurnChoiceKind;
   /** Explicit pilot utterance transmitted on click (new D3 turn). */
   transmitText: string;
+  /** Skips a new attachment probe and opens a distinct work. */
+  forceNewCognitiveWork?: boolean;
+  /** Skips a new attachment probe and resumes this work after a scope check. */
+  cognitiveWorkId?: string;
 };
 
 export type TurnReference = {
@@ -61,6 +65,11 @@ export type TurnProjection = {
    * Absent on historical turns — SafeMarkdown-only remains valid.
    */
   visualComposition?: VisualComposition | null;
+  /**
+   * Server-owned offer to recover a technical attachment failure.
+   * It does not mean the turn itself was finalized.
+   */
+  attachmentRecovery?: boolean;
 };
 
 export type MessageProjectionView = TurnProjection & {
@@ -72,6 +81,8 @@ export type ContinueChoiceInput = {
   id: string;
   label: string;
   transmitText: string;
+  forceNewCognitiveWork?: boolean;
+  cognitiveWorkId?: string;
 };
 
 /**
@@ -91,6 +102,8 @@ export function buildTurnProjection(input: {
   documentSave?: { documentId?: string; revisionId?: string; status?: string } | null;
   /** Optional T02 visual composition — sanitized; invalid → omitted. */
   visualComposition?: unknown;
+  /** Set only by the server for a technical attachment recovery. */
+  attachmentRecovery?: boolean;
 }): TurnProjection {
   const choices: TurnChoice[] = [];
   const seen = new Set<string>();
@@ -99,14 +112,24 @@ export function buildTurnProjection(input: {
     const label = String(raw?.label ?? "").trim();
     const transmitText = String(raw?.transmitText ?? "").trim();
     if (!id || !label || !transmitText) continue;
-    if (seen.has(id) || seen.has(transmitText)) continue;
+    const actionKey =
+      raw.forceNewCognitiveWork === true
+        ? "force-new"
+        : raw.cognitiveWorkId?.trim()
+          ? `work:${raw.cognitiveWorkId.trim()}`
+          : `text:${transmitText}`;
+    if (seen.has(id) || seen.has(actionKey)) continue;
     seen.add(id);
-    seen.add(transmitText);
+    seen.add(actionKey);
     choices.push({
       id,
       label: label.length > 120 ? `${label.slice(0, 117)}…` : label,
       kind: "continue",
       transmitText,
+      ...(raw.forceNewCognitiveWork === true ? { forceNewCognitiveWork: true } : {}),
+      ...(raw.cognitiveWorkId?.trim()
+        ? { cognitiveWorkId: raw.cognitiveWorkId.trim() }
+        : {}),
     });
     if (choices.length >= 6) break;
   }
@@ -156,6 +179,7 @@ export function buildTurnProjection(input: {
     references,
     activity,
     ...(visualComposition ? { visualComposition } : {}),
+    ...(input.attachmentRecovery === true ? { attachmentRecovery: true } : {}),
   };
 }
 
@@ -187,6 +211,7 @@ export function parseTurnProjection(raw: unknown): TurnProjection | null {
     references: Array.isArray(o.references) ? (o.references as TurnReference[]) : [],
     activity: (o.activity as TurnActivitySummary | null | undefined) ?? null,
     ...(visualComposition ? { visualComposition } : {}),
+    ...(o.attachmentRecovery === true ? { attachmentRecovery: true } : {}),
   };
 }
 
@@ -297,13 +322,25 @@ export function resolveActionableProjections(input: {
   return input.projections.map((p) => {
     const isLatest =
       Boolean(p.messageId) && p.messageId === lastAssistantId && !hasLaterPilot;
+    const status = (p.status ?? "").toUpperCase();
+    const attachmentResume =
+      p.choices.length > 0 &&
+      p.choices.every(
+        (choice) => choice.forceNewCognitiveWork === true || Boolean(choice.cognitiveWorkId),
+      );
+    const serverRecovery =
+      p.attachmentRecovery === true &&
+      attachmentResume &&
+      (status === "UNKNOWN" || status === "FAILED");
+    const finalizedChoice =
+      p.finalized &&
+      (attachmentResume || (status !== "UNKNOWN" && status !== "FAILED"));
     const actionable =
       !input.suspendActions &&
-      p.finalized &&
       isLatest &&
-      (p.status ?? "").toUpperCase() !== "UNKNOWN" &&
-      (p.status ?? "").toUpperCase() !== "FAILED" &&
-      p.choices.length > 0;
+      status !== "INTERRUPTED" &&
+      p.choices.length > 0 &&
+      (serverRecovery || finalizedChoice);
     return { ...p, actionable };
   });
 }

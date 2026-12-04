@@ -293,6 +293,37 @@ export async function readBoundedResponseText(
   return { text, bytesRead, truncated };
 }
 
+const LEADING_CHROME: RegExp[] = [
+  /^skip to (?:main )?content\b[.:,\s]*/i,
+  /^an official website of the united states government\b[.:,\s]*/i,
+  /^here'?s how you know\b[.:,\s]*/i,
+  /^official websites use \.gov\b[^.]*\.\s*/i,
+  /^a \.gov website belongs to an official government organization in the united states\.\s*/i,
+  /^secure \.gov websites use https\b[^.]*\.\s*/i,
+  /^a lock \(?\s*locked padlock\s*\)?\s*/i,
+  /^(?:menu|navigation|main menu)\b[.:,\s]*/i,
+  /^(?:login|log in|sign in)\b[.:,\s]*/i,
+  /^search (?:this )?site\b[.:,\s]*/i,
+];
+
+/**
+ * Drop a short leading run of navigation chrome.
+ * Stops before an obsolescence or cancellation warning.
+ * Does not rewrite the body that follows.
+ */
+export function focusReadableHtml(text: string): string {
+  let out = text.replace(/\s+/g, " ").trim();
+  let stripped = 0;
+  for (let guard = 0; guard < 12 && stripped < 700 && out.length > 0; guard += 1) {
+    const match = LEADING_CHROME.map((re) => re.exec(out)).find((found) => found?.index === 0);
+    if (!match?.[0]) break;
+    if (/obsolete|no longer used|cancellation/i.test(match[0])) break;
+    out = out.slice(match[0].length).trim();
+    stripped += match[0].length;
+  }
+  return out;
+}
+
 /**
  * Read raw bytes with hard cap — for authorized PDF open after B1 egress.
  * Does not strip markup; caller runs pdf extract.

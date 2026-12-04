@@ -626,7 +626,14 @@ export function buildActivityGroups(
     const list = byGroup.get(key);
     if (!list?.length) continue;
     const meta = GROUP_META[key] || GROUP_META.work!;
-    const worst = worstFoldedState(foldOperationStates(list));
+    let worst = worstFoldedState(foldOperationStates(list));
+    if (key === "sources") {
+      const anyRead = sources.some((s) =>
+        ["CONSULTED", "VERIFIED", "COMPLETE", "PARTIAL"].includes(s.coverage),
+      );
+      const anyDenied = sources.some((s) => s.coverage === "DENIED");
+      if (anyRead && anyDenied && worst === "failed") worst = "limited";
+    }
     let resultSummary: string | null = null;
     let details: ActivityGroupView["details"] = [];
     if (key === "sources") {

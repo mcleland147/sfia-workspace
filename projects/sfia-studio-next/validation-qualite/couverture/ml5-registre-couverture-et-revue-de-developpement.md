@@ -1,5 +1,13 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+> **Suivi 04/12/2026 — lecture WEB :** la citation reste à 500 caractères. Nora reçoit une fenêtre distincte, jusqu'à 8 000 caractères déjà préparés. `#page=N` ouvre cette page. Une lecture suivante continue après le curseur. PDF vide et PDF trop gros sont distincts. Les plafonds ne changent pas. N02 non reçu. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
+>
+> **Suivi 04/12/2026 — finalisation et DEV :** l'échec du probe réutilise la synthèse d'émission du conducteur. Les assertions SDK du probe et de la reprise sont obligatoires. Le candidat est servi en DEV, pas en RECETTE. Pas de nouveau LIVE. N02 non reçu. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
+>
+> **Suivi 04/12/2026 — contrat du probe et récupération :** l'essai RECETTE `4ba2ce87` a produit `PROVIDER_SCHEMA_OR_OUTPUT` et des choix non finalisés. Le probe demande `relation`. Un tour technique `UNKNOWN` peut offrir une récupération serveur sans devenir `COMPLETE`. Pas de nouveau LIVE. N02 non reçu. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
+
+> **Suivi 04/12/2026 — comptage du probe de rattachement :** le double comptage signalé sur `8e670269` n'est pas reproduit. Un segment seulement malgré un plafond de trois, somme probe+conducteur persistée une fois, reprise sans réintroduction du probe, travail non sélectionné inchangé. Pas de correction de seuil. N02 non clos. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
+
 > **Suivi courant 27/11 — checkpoint MaintiPlan T01–T08 (candidat documentaire factuel) :** [PV](../recettes/recette-utilisateur-ml5-maintiplan-20261127.md) · [bilan intégré](../../construction/as-built/convergence-openai-studio/bilan-integre-20261127.md) · [manifeste](../../exploitation/manifestes/ml5-recette-cutover-manifest-20261127.md). Candidat e8e6e069/BUILD rpEczSp61evIZ7d6fnIWR, PG 027 ; trois macro-lots livrés en RECETTE, activation A1–A6, pas acceptation globale. 17 MP OPEN, 1 critique/11 hautes/5 moyennes ; R02 et R04 nominal partiels, R06 FAIL, R01/03/05/07/08 partiels. CA-01/03/09/10 partiels ; 99 IDs et T/Q/PF non requalifiés individuellement. D7/D8 hors campagne, WEB/Admin OFF. Le registre local v0.29 rapporté dans Handoff 9ec930e2 n'est pas intégralement disponible sur branche distante : cette note D1 ne le remplace pas et ne réinitialise aucun statut historique. Réconcilier avec local dans le diagnostic. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / NOT ADOPTED.
 
 > **Suivi courant ML5 — 24/11/2026 (candidat documentaire) :** [journal UAT](../recettes/recette-utilisateur-ml5-pilotage-360-20261124.md). Etats historiques conservés à leur SHA ; aucune nouvelle acceptation ni règle normative.

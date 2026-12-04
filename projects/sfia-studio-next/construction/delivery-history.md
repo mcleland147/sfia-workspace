@@ -1,3 +1,22 @@
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-WEB-RECETTE
+
+- **Date** : livraison 04/12/2026 23:55 Europe/Paris (rapport Cursor) ; réception Morris actée ensuite, sans nouvel essai RECETTE.
+- **Cycle** : 08 Delivery / Standard / INC ; correctif de rattachement, récupération et qualité de lecture WEB.
+- **Base** : `28b4c93cca6b9a87440eb236b4bf128d7d0918e7` ; candidat `a981d4bf6e309ba46ddde9bfd8d9847baa31c736` (6 commits ahead, 0 behind, delta Next uniquement à la réception) ; arbre web `505155783d326d2d95e7ae0727c63e4232187245`, web/src `d665947e5e6961cb17150689c8185b62d2e8b384`.
+- **Versioning** : 0.0.0-dev / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED ; aucune migration, schéma 031 inchangé.
+- **DEV** : build NNu9ZYGtysgWqqdjQd2XP, port 3100, préservé. **RECETTE** : build IDaNdVguUqQuRuQIiLmOF, port 3200, PID 95894 au contrôle ; base et volume RECETTE distincts, données préservées, sauvegarde restaurée en environnement jetable, rollback prêt. AUTHENTICATED SMOKE NOT RUN ; zéro nouvel appel fournisseur.
+- **QA** : 41 + 33 + 14 tests verts rapportés et réutilisés, build dédié réussi ; réception fonctionnelle DEV Morris favorable avec réserves, réception RECETTE prononcée sur les preuves existantes, pas de nouveau test LIVE RECETTE.
+- **Sources** : [correctif](https://github.com/mcleland147/sfia-workspace/blob/83fe06c3331f8a247f48435bf3c7f8789615350e/sfia-review-handoff/latest-chatgpt-review.md), [livraison](https://github.com/mcleland147/sfia-workspace/blob/6ce864762bbdcc195f8d4723f582d1b1b2657bf6/sfia-review-handoff/latest-chatgpt-review.md), [Arbitrage Morris §6](../governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md#6-arbitrage-morris--réception-du-correctif-et-reprise-de-la-campagne).
+- **Statut** : RECEIVED WITH RESERVES — integration pending ; aucune PR/merge constatée pour ce candidat. Ancienne séquence N01/N02 clôturée par décision, nouvelle campagne NOT RUN, N03 ON HOLD. Réserves suivies dans le dossier de qualification.
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-WORK-ATTACHMENT
+
+- **Date** : 2026-12-04
+- **Cycle** : 08 Delivery / Standard / INC
+- **Nature** : le probe de rattachement ne répond plus à la demande. Il ne qualifie que la relation. Le conducteur suivant retrouve les outils admis. Une relation CLARIFY n'attache plus un travail. Branche `fix/next-cognitive-work-attachment`, base `28b4c93c`. RECETTE non mise à jour. N02 non reçu définitivement.
+- **Versioning** : 0.0.0-dev · schéma 031 · NO RELEASE · NOT ADOPTED
+- **Statut** : DEV — fenêtre de lecture WEB distincte de la citation, page PDF désignée, lectures complémentaires et restitution d'interruption ; plafonds inchangés ; RECETTE `4ba2ce87` non remplacée ; N02 non reçu
+
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-INTEGRATION-PREPARATION
 
 - **Date** : 2026-12-04

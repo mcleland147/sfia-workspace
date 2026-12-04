@@ -11,6 +11,16 @@ import {
 } from "@/domains/conversation/nora-adapter";
 import { resolveCognitiveWorkTerminalStatus } from "@/domains/conversation/cognitive-conductor-terminal";
 import { openPageReadLimits } from "@/domains/conversation/public-web-search-frontier";
+import {
+  ATTACHMENT_PROBE_CANDIDATE_CONTRACT,
+  ATTACHMENT_PROBE_INSTRUCTIONS,
+  attachmentDecisionFromOutput,
+  attachmentResumeChoices,
+} from "@/domains/conversation/cognitive-work-attachment";
+import {
+  buildTurnProjection,
+  resolveActionableProjections,
+} from "@/domains/conversation/turn-projection";
 
 const openOrResumeCognitiveWork = vi.fn();
 const heartbeatCognitiveWork = vi.fn();
@@ -107,16 +117,18 @@ describe("final reception checks", () => {
     }));
   });
 
-  async function turn(generate: () => Promise<NoraGenerateResult>) {
+  async function turn(
+    generate: (input?: { attachmentQualificationOnly?: boolean; policyOverride?: { toolAllowlist?: string[] } }) => Promise<NoraGenerateResult>,
+  ) {
     const { runNoraCognitiveTurn } = await import("@/domains/conversation/run-nora-cognitive-turn");
     return runNoraCognitiveTurn({
       pilotId: "pilot",
       preparationId: "prep",
-      userText: "Une demande dont le rattachement n'est pas établi.",
+      userText: "Recherche les bonnes pratiques publiques de maintenance.",
       contextSnippets: [],
       knowledgeSnippets: [],
       pilotageSnippets: [],
-      generateReply: async () => generate(),
+      generateReply: async (input) => generate(input),
     });
   }
 
@@ -127,8 +139,45 @@ describe("final reception checks", () => {
     const result = await turn(async () => failed);
     expect(result.conductor?.workId ?? "").not.toBe(OPEN_ID);
     expect(openOrResumeCognitiveWork).not.toHaveBeenCalled();
-    expect(result.content).toContain("n'a pas été modifié");
+    expect(result.content).toContain("n'a été modifié");
+    expect(result.content).not.toContain("Réponse.");
+    expect(result.content.toLowerCase()).not.toContain("outil");
     expect(result.qualification.workDisposition).toBe("AWAIT_PILOT");
+    expect(result.qualification.continueChoices?.some((choice) => choice.forceNewCognitiveWork === true)).toBe(true);
+  });
+
+  it("does not turn a clarify relation into an attachment", async () => {
+    const result = await turn(async () =>
+      reply({
+        cognitiveWorkRelation: "CLARIFY",
+        proposedCognitiveWorkId: OPEN_ID,
+      }),
+    );
+    expect(openOrResumeCognitiveWork).not.toHaveBeenCalled();
+    expect(result.content).toContain("indépendante");
+    expect(result.qualification.continueChoices?.some((choice) => choice.cognitiveWorkId === OPEN_ID)).toBe(true);
+  });
+
+  it("reaches the conductor with ordinary tools after a valid independent relation", async () => {
+    const seen: Array<{ attachment?: boolean; tools?: string[] }> = [];
+    listCognitiveWorksForPreparation.mockResolvedValue(
+      Array.from({ length: 6 }, (_, index) => ({ ...openWork(), id: `cgw_open_${index}` })),
+    );
+    await turn(async (input) => {
+      seen.push({
+        attachment: input?.attachmentQualificationOnly,
+        tools: input?.policyOverride?.toolAllowlist,
+      });
+      return reply({ cognitiveWorkRelation: "INDEPENDENT", workDisposition: "COMPLETE" });
+    });
+    expect(seen[0]?.attachment).toBe(true);
+    expect(seen[0]?.tools).toEqual([]);
+    expect(seen[1]?.attachment).not.toBe(true);
+    expect(seen[1]?.tools).toEqual(expect.arrayContaining([
+      "public_web_search",
+      "read_project_document_revision",
+    ]));
+    expect(openOrResumeCognitiveWork.mock.calls.some((call) => (call[0] as { forceNew?: boolean }).forceNew === true)).toBe(true);
   });
 
   it("keeps an explicit continuation on the proposed work", async () => {
@@ -191,6 +240,91 @@ describe("final reception checks", () => {
     });
     expect(terminal.awaitPilot).toBe(false);
     expect(terminal.interruptCause).toBe("CONTINUE");
+  });
+
+  it("keeps distinct attachment actions that share the original request", () => {
+    const request = `Recherche ${"détaillée ".repeat(300)}`;
+    expect(request.length).toBeGreaterThan(2000);
+    const choices = attachmentResumeChoices({
+      userText: request,
+      works: [
+        { id: "cgw_a", status: "OPEN", objective: "Cadrage A" },
+        { id: "cgw_b", status: "OPEN", objective: "Cadrage B" },
+      ],
+    });
+    expect(choices).toHaveLength(3);
+    expect(choices.every((choice) => choice.transmitText === request.trim())).toBe(true);
+    expect(choices[0]?.transmitText.length).toBeGreaterThan(2000);
+    const projection = buildTurnProjection({
+      messageId: "msg",
+      status: "UNKNOWN",
+      finalized: false,
+      attachmentRecovery: true,
+      continueChoices: choices,
+    });
+    expect(projection.finalized).toBe(false);
+    expect(projection.attachmentRecovery).toBe(true);
+    expect(projection.choices).toHaveLength(3);
+    const [view] = resolveActionableProjections({
+      messages: [{ id: "msg", role: "assistant" }],
+      projections: [projection],
+    });
+    expect(view?.actionable).toBe(true);
+    const withoutServerOffer = buildTurnProjection({
+      messageId: "msg",
+      status: "UNKNOWN",
+      finalized: false,
+      continueChoices: choices,
+    });
+    const [locked] = resolveActionableProjections({
+      messages: [{ id: "msg", role: "assistant" }],
+      projections: [withoutServerOffer],
+    });
+    expect(locked?.actionable).toBe(false);
+    const [historical] = resolveActionableProjections({
+      messages: [
+        { id: "msg", role: "assistant" },
+        { id: "later", role: "user" },
+      ],
+      projections: [projection],
+    });
+    expect(historical?.actionable).toBe(false);
+    const duplicate = buildTurnProjection({
+      messageId: "msg",
+      status: "COMPLETE",
+      finalized: true,
+      continueChoices: [
+        { id: "a", label: "Approfondir", transmitText: "Approfondir le cadrage" },
+        { id: "b", label: "Approfondir encore", transmitText: "Approfondir le cadrage" },
+      ],
+    });
+    expect(duplicate.choices).toHaveLength(1);
+  });
+
+  it("keeps the probe contract on relation and away from the full qualification field", () => {
+    expect(ATTACHMENT_PROBE_INSTRUCTIONS).toContain("Le seul champ de relation est relation.");
+    expect(ATTACHMENT_PROBE_INSTRUCTIONS).not.toContain("Émettre cognitiveWorkRelation");
+    expect(ATTACHMENT_PROBE_CANDIDATE_CONTRACT).toContain("relation=CONTINUE");
+    expect(ATTACHMENT_PROBE_CANDIDATE_CONTRACT).not.toContain("Émettre cognitiveWorkRelation");
+  });
+
+  it("accepts a null attachment id and refuses the other contract field", () => {
+    expect(
+      attachmentDecisionFromOutput({
+        relation: "INDEPENDENT",
+        proposedCognitiveWorkId: null,
+      }),
+    ).toEqual({ relation: "INDEPENDENT" });
+    expect(
+      attachmentDecisionFromOutput({ cognitiveWorkRelation: "INDEPENDENT" }),
+    ).toBeNull();
+    expect(
+      attachmentDecisionFromOutput({
+        relation: "CONTINUE",
+        proposedCognitiveWorkId: "cgw_known",
+        cognitiveWorkRelation: "CONTINUE",
+      })?.proposedCognitiveWorkId,
+    ).toBe("cgw_known");
   });
 
   it("keeps an unscoped page untrusted and without authority", () => {

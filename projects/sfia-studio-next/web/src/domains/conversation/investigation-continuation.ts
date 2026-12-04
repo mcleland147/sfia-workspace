@@ -162,7 +162,7 @@ function humanizeSuspendReason(reason: string | null | undefined): string | null
     return "J’ai suspendu ce travail faute de progression mesurable sur plusieurs segments.";
   }
   if (reason === "TECHNICAL_SEGMENT_BOUNDARY") {
-    return "Une limite technique a interrompu la génération. Les acquis déjà obtenus sont conservés.";
+    return "Une limite technique de génération a interrompu l'investigation. Les éléments déjà recueillis sont conservés.";
   }
   if (
     reason === "CAMPAIGN_HTTP_ATTEMPTS_EXHAUSTED" ||
@@ -228,10 +228,13 @@ export function composeInvestigationPartialRestitution(input: {
   const reliable =
     state.sufficiency === "SUFFICIENT" &&
     (conclusions.length > 0 || replyBody.length >= 40 || answered.length > 0);
+  const readings = consulted.length + partial.length;
   const lines: string[] = [
     reliable
       ? "Résultat établi pour l'objectif demandé:"
-      : "J’ai avancé sur ce travail, mais je n’ai pas pu livrer une restitution complète et fiable sur ce tour.",
+      : readings > 0
+        ? "J'ai consulté des références, sans avoir encore consolidé de conclusions fiables sur ce tour."
+        : "J’ai avancé sur ce travail, mais je n’ai pas pu livrer une restitution complète et fiable sur ce tour.",
   ];
   const humanLimit = humanizeSuspendReason(input.suspendReason);
   if (!reliable && humanLimit) {
@@ -268,6 +271,8 @@ export function composeInvestigationPartialRestitution(input: {
       excerpt,
       input.production.contentMarkdown.trim().length > 600 ? "…" : "",
     );
+  } else if (readings > 0) {
+    lines.push("Je n'invente pas de synthèse au-delà des extraits conservés.");
   } else {
     lines.push(
       "Aucun acquis métier consolidé n’est encore disponible pour ce travail — je n’invente pas de conclusions.",

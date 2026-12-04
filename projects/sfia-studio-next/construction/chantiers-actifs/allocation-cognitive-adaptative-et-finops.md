@@ -1,6 +1,12 @@
 # ML5 — Allocation cognitive adaptative et FinOps
 
-## Checkpoint courant — 04/12/2026 : qualification LIVE
+## Checkpoint courant — 05/12/2026 : WEB reçu, FinOps partiel
+
+Sur DEV, réponse COMPLETE en un seul segment, sept requêtes fournisseur affichées, 136 s de durée de générations, 179 434 tokens cumulés affichés (171 542 entrée, 7 892 sortie), 0,06 USD estimés avec couverture partielle, frais WEB non déterminés, Luna medium demandé (modèle appliqué UNVERIFIED). Trois observations Terra visibles, sans preuve de succès de chacune. Ce n'est ni une mesure exhaustive du temps de bout en bout, ni une validation comparative d'efficience. Le résultat métier a été accepté par Morris. Dans Assistant de conduite, rattachement indépendant du travail de maintenance puis reprise du même travail pour la note : LIVE observé sur le périmètre de cet essai, travail USB-C préservé. Le premier tour avait atteint max_turns=8 ; le deuxième a produit une note de 15 711 caractères. [Diagnostic](https://github.com/mcleland147/sfia-workspace/blob/bbaec8495cdeec8b9ae5f0b385a6c7a93298a463/sfia-review-handoff/latest-chatgpt-review.md).
+
+La réception corrective ne clôt pas CT-10/11, ne démontre ni les coûts WEB complets, ni le modèle appliqué, ni une amélioration comparative d'efficience. Pas de relèvement de plafonds ou politique de relance. Reprendre les observations FinOps lors de la nouvelle campagne, sans chantier autonome préalable. [Arbitrage Morris §6](../../governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md#6-arbitrage-morris--réception-du-correctif-et-reprise-de-la-campagne).
+
+## Checkpoint historique — 04/12/2026 : qualification LIVE
 
 Sept générations cognitives ont demandé Terra medium pendant la qualification. Vingt-cinq recherches publiques ont demandé le même modèle. Le modèle appliqué reste UNVERIFIED. Le coût enregistré est 0,1159 USD, couvertures PARTIAL et UNKNOWN. Les frais d'appel de recherche et le comptage natif ne sont pas établis dans ce total. CT-10/11 restent différés.
 

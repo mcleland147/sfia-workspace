@@ -335,6 +335,10 @@ export const NoraTurnQualificationSchema = z.object({
         label: z.string().min(1).max(160),
         /** Explicit pilot utterance transmitted on click — not a métier command. Soft target ~800. */
         transmitText: z.string().min(1).max(LIVE_PROSE_HARD_MAX),
+        /** Server-validated resume. Absent on ordinary conversation offers. */
+        forceNewCognitiveWork: z.boolean().optional(),
+        /** Work to resume. Studio still checks scope; the label is not an id. */
+        cognitiveWorkId: z.string().min(1).max(128).optional(),
       }),
     )
     .max(6)

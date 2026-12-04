@@ -1,5 +1,11 @@
 # SFIA Studio Next — Rapport de travaux N01 : création de projet et continuité cognitive
 
+## Addendum — clôture historique et nouvelle campagne (05/12/2026)
+
+Le présent rapport conserve intégralement les observations et la réception historique au périmètre de son candidat. Morris clôt la séquence ancienne N01/N02 et ne reconduit pas cette réception comme preuve de la cible refondue. Le parcours correspondant est NOT RUN pour la nouvelle campagne. Candidat code `a981d4bf6e309ba46ddde9bfd8d9847baa31c736` (base `main@28b4c93c`), DEV `NNu9ZYGtysgWqqdjQd2XP` et RECETTE `IDaNdVguUqQuRuQIiLmOF`, schéma 031. DEV reçu avec réserves après l'essai « Prototype situations fictives ». RECETTE mise à disposition le 04/12/2026 à 23:55 selon Cursor ; Morris prononce la réception du correctif avec les réserves existantes **sans nouvel essai authentifié ou LIVE en RECETTE**, sur la réception DEV et les preuves de livraison. [Handoff livraison](https://github.com/mcleland147/sfia-workspace/blob/6ce864762bbdcc195f8d4723f582d1b1b2657bf6/sfia-review-handoff/latest-chatgpt-review.md). Aucun nouveau test fournisseur lors du déploiement ; AUTHENTICATED SMOKE NOT RUN.
+
+[Arbitrage Morris §6](../../governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md#6-arbitrage-morris--réception-du-correctif-et-reprise-de-la-campagne) · [Dossier opérationnel](dossier-qualification-integree.md#reprise-de-la-campagne--nouveau-contexte-de-qualification). Les mentions antérieures de reprise d'Intervenio, d'attente de RECETTE ou de réception N01/N02 sont historiques.
+
 | Champ | Valeur |
 |---|---|
 | Date | 3 décembre 2026 (Europe/Paris) |

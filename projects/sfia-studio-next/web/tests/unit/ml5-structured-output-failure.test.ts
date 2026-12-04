@@ -279,6 +279,16 @@ describe("structured output failure boundary", () => {
       contact: "NONE",
       measured: null,
     });
+    const counted: HttpAttemptSnapshot = {
+      ...measured,
+      attemptId: "att_count",
+      kind: "http.input_tokens_count",
+    };
+    expect(summarizeFailedEmissionUsage([counted])).toEqual({
+      emitted: false,
+      contact: "NONE",
+      measured: null,
+    });
   });
 
   it("recovers a locally valid qualification when the SDK rejects it", () => {

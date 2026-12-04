@@ -99,6 +99,44 @@ describe("ML5 progressive PDF beyond initial page range", () => {
     expect(later.coverage).toBe("PARTIAL");
   });
 
+  it("opens the designated #page instead of pages 1 to 5", async () => {
+    const url = "https://example.com/docs/ml5-progressive-8p.pdf#page=6";
+    const opened = await executePublicWebOpenPage({
+      url,
+      allowedUrls: [url],
+      cognitiveWorkId: SCOPE.cognitiveWorkId,
+      projectId: SCOPE.projectId,
+      ownerPilotId: SCOPE.ownerPilotId,
+      env: {
+        STUDIO_LANE: "DEV",
+        SFIA_WEB_SEARCH_ENABLED: "1",
+        SFIA_WEB_SEARCH_LIVE: "0",
+      },
+    });
+    expect(opened.pagesAvailable).toEqual([6]);
+    expect(opened.excerpt).toContain("[p6]");
+    expect(opened.excerpt).toContain("SECRET_MARKER_P6");
+    expect(opened.excerpt).not.toContain("[p1]");
+    expect(opened.limits).toContain("PDF_PAGE_HINT:6");
+    expect((opened.citation?.excerpt?.length ?? 0) <= 500).toBe(true);
+
+    const missed = await executePublicWebOpenPage({
+      url: "https://example.com/docs/ml5-progressive-8p.pdf#page=17",
+      allowedUrls: ["https://example.com/docs/ml5-progressive-8p.pdf#page=17"],
+      cognitiveWorkId: SCOPE.cognitiveWorkId,
+      projectId: SCOPE.projectId,
+      ownerPilotId: SCOPE.ownerPilotId,
+      env: {
+        STUDIO_LANE: "DEV",
+        SFIA_WEB_SEARCH_ENABLED: "1",
+        SFIA_WEB_SEARCH_LIVE: "0",
+      },
+    });
+    expect(missed.limits).toContain("PDF_PAGE_HINT_OUT_OF_RANGE");
+    expect(missed.pagesAvailable).toEqual([1, 2, 3, 4, 5]);
+    expect(missed.excerpt).toContain("[p1]");
+  });
+
   it("LIVE-style session with real bytes reads pages 6+ without Nora base64", async () => {
     // Fresh copy — extractPdfText/pdf.js may detach the ArrayBuffer.
     const fileBytes = new Uint8Array(readFileSync(FIXTURE));

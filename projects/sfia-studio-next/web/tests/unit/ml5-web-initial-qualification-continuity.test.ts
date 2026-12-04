@@ -218,7 +218,7 @@ describe("initial public-web qualification continuity", () => {
     expect(calls).toHaveLength(1);
     expect(result.conductor?.segmentsRun).toBe(0);
     expect(result.conductor?.workId).toBe("");
-    expect(result.content).toContain("n'a pas été modifié");
+    expect(result.content).toContain("n'a été modifié");
     expect(result.qualification.workDisposition).toBe("AWAIT_PILOT");
     expect(openOrResumeCognitiveWork).not.toHaveBeenCalled();
   });
