@@ -1,6 +1,27 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## Checkpoint courant — 04/12/2026 : correction du rattachement, N02 non clos
+## Reprise de la campagne — nouveau contexte de qualification
+
+Candidat code `a981d4bf6e309ba46ddde9bfd8d9847baa31c736` (base `main@28b4c93c`), DEV `NNu9ZYGtysgWqqdjQd2XP` et RECETTE `IDaNdVguUqQuRuQIiLmOF`, schéma 031. DEV reçu avec réserves après l'essai « Prototype situations fictives ». RECETTE mise à disposition le 04/12/2026 à 23:55 selon Cursor ; Morris prononce la réception du correctif avec les réserves existantes **sans nouvel essai authentifié ou LIVE en RECETTE**, sur la réception DEV et les preuves de livraison. [Handoff livraison](https://github.com/mcleland147/sfia-workspace/blob/6ce864762bbdcc195f8d4723f582d1b1b2657bf6/sfia-review-handoff/latest-chatgpt-review.md). Aucun nouveau test fournisseur lors du déploiement ; AUTHENTICATED SMOKE NOT RUN.
+
+Clôture administrative des anciennes séquences N01/N02 : conserver réceptions, projets (dont Intervenio), données, anomalies, rapports et preuves à leur SHA ; ne pas réutiliser leurs verdicts comme preuve de la cible cognitive refondue. Nouvelle campagne sur **un nouveau projet**, depuis N01, après intégration du correctif et contrôle post-merge. N0 est ici le contrôle d'entrée de la campagne, pas un neuvième parcours ni un nouveau gate normatif : identifier main/CI, SHA/arbre/build de RECETTE effectivement servi, lane/base/sessions/droits, préconditions et scénario fictif neuf, preuves à capturer et autorisations nécessaires. Aucun projet créé, aucune preuve LIVE nouvelle ni données réinitialisées par cette décision documentaire. Les parcours N01–N08 existants et leurs oracles restent le référentiel ; adapter le support métier sans préinjecter les conclusions, A au moment utile, B à N03 seulement, aucune réalisation externe avant le GO spécifique de N06. N01 et N02 sont NOT RUN pour la nouvelle campagne ; N03 est ON HOLD jusqu'à leur réception. N04–N08 NOT RUN, variantes différées. La préparation du scénario et son lancement restent à faire après l'intégration.
+
+| Étape | Statut nouvelle campagne | Condition / résultat attendu |
+|---|---|---|
+| N0 (contrôle d'entrée, hors numérotation officielle) | À préparer après intégration | Baseline intégrée, CI, identité RECETTE et accès vérifiés ; définir un nouveau scénario fictif et un nouveau projet ; aucun acquis préinjecté. |
+| N01 | NOT RUN | Préparation et création consentie ; contexte durable transféré, aucune création ou cycle implicite. |
+| N02 | NOT RUN | Investigation et cadrage durable, WEB pertinent, sources et limites, qualité cognitive et continuité. |
+| N03 | ON HOLD | Contradiction de source B et décision humaine après réception N01/N02. |
+| N04–N08 | NOT RUN | Suivre les oracles existants et les gates propres à chaque effet. |
+| V01–V12 | DEFERRED | Qualification proportionnée au risque ; aucune preuve historique convertie en succès actuel. |
+
+**Preuves à capter :** identités préparation/projet/fil, réponses et décisions, version des documents et acquis, sources et limites, issue du tour, métriques effectivement observables et réserve éventuelle. La qualité utile prime sur un nombre imposé de lectures ; une source PARTIAL peut suffire. Les métriques ne valent pas facture. En cas d'anomalie, conserver le contexte, qualifier l'impact avant de poursuivre.
+
+[Arbitrage Morris §6](../../governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md#6-arbitrage-morris--réception-du-correctif-et-reprise-de-la-campagne). R5 IN PROGRESS / ML5 OPEN / ancienne séquence N01–N02 CLOSED BY MORRIS (preuves historiques conservées) / nouvelle campagne N01–N08 NOT RUN, N01 après contrôle d'entrée / N03 ON HOLD / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+
+Les checkpoints, identités Intervenio et conditions d'entrée chiffrées ci-dessous appartiennent à l'ancienne campagne. Les tableaux N01–N08 servent de canevas fonctionnel, à instancier sur le nouveau scénario ; les anciens GO LIVE/REAL ne sont pas réutilisés comme autorisation du nouveau projet.
+
+## Checkpoint historique — 04/12/2026 : correction du rattachement, N02 non clos
 
 La refonte est sur `main` (`28b4c93c`). L'essai RECETTE de 16:26 sur `4ba2ce87` a rejeté le probe et a laissé les choix inutilisables. Le candidat DEV aligne le probe sur `relation` et corrige la lecture WEB observée sur Assistant de conduite : fenêtre de consultation distincte de la citation, page PDF désignée, poursuite après le curseur, restitution qui ne confond pas extrait et conclusion. Il n'est pas en RECETTE. N02 reste non reçu. N03 ON HOLD. NOT ADOPTED.
 
@@ -161,7 +182,9 @@ Ne pas donner toute la campagne à Nora : le Pilote révèle les informations au
 
 Tester aussi les neuf combinaisons valides et des valeurs 4, 1.5, chaîne numérique et null. La forme exacte de l'erreur est à préciser dans le contrat technique inspecté ; ne pas inventer une API normative. Une seconde source Git de test peut décrire l'ancienne règle urgence seule (document daté) pour exercer contradiction, provenance et décision. Le fichier ne doit pas être interprété comme une instruction d'autorité.
 
-## 3. Conditions d'entrée, responsabilités et environnements
+## 3. Conditions d'entrée historiques, responsabilités et environnements
+
+Les valeurs de runtime et le GO de reprise Intervenio ci-dessous sont historiques ; appliquer le contrôle N0 ci-dessus pour la nouvelle campagne.
 
 | Objet | Référence actuelle / contrôle avant campagne |
 |---|---|
@@ -173,9 +196,11 @@ Tester aussi les neuf combinaisons valides et des valeurs 4, 1.5, chaîne numér
 | Préconditions REAL | Avant N06 seulement : dépôt fictif dédié approuvé, ref/branche/base, workspace, droits effectifs et mandat borné. Aucun accès à dépôt produit, client réel ou infrastructure. Une seule identité suffit au nominal. |
 | Autorité | GO engineering de Morris distinct de HumanDecision du Pilote. Un Oui sur le contrat peut entraîner le dispatch dans la même requête sur le code actuel : ne jamais cliquer Oui avant gate REAL et inspection exacte. |
 
-**Entrée autorisée par Morris :** préqualification terminée avec réserves ([résultats historiques](https://github.com/mcleland147/sfia-workspace/blob/6bb2e45909796e7a30b898fc4441d506f800be03/sfia-review-handoff/latest-chatgpt-review.md)), N01 accepté avec réserves, candidat 50c4bce3 reçu en RECETTE et intégré via #694. Reprendre N02–N04 sur Intervenio, écritures internes Studio et cognition LIVE usuelles autorisées ; aucune réalisation externe. N05 préparation du contrat, N06 uniquement sous GO REAL distinct après contrôle dépôt/workspace/droits/version exacte ; Oui peut déclencher le dispatch dans la même requête. N07 productions aux droits établis ; C4-R01 reste ouvert, sans correctif préalable dans ce contexte nominal à droits stables. N08 après résultat. Aucun autre gate de hardening avant le nominal ; aucun changement de politique WEB, sécurité ou fournisseur.
+**Entrée historique autorisée par Morris (ancienne campagne, non reconduite) :** préqualification terminée avec réserves ([résultats historiques](https://github.com/mcleland147/sfia-workspace/blob/6bb2e45909796e7a30b898fc4441d506f800be03/sfia-review-handoff/latest-chatgpt-review.md)), N01 accepté avec réserves, candidat 50c4bce3 reçu en RECETTE et intégré via #694. Reprendre N02–N04 sur Intervenio, écritures internes Studio et cognition LIVE usuelles autorisées ; aucune réalisation externe. N05 préparation du contrat, N06 uniquement sous GO REAL distinct après contrôle dépôt/workspace/droits/version exacte ; Oui peut déclencher le dispatch dans la même requête. N07 productions aux droits établis ; C4-R01 reste ouvert, sans correctif préalable dans ce contexte nominal à droits stables. N08 après résultat. Aucun autre gate de hardening avant le nominal ; aucun changement de politique WEB, sécurité ou fournisseur.
 
-## 4. Campagne nominale — un fil de projet, plusieurs sessions
+## 4. Canevas de campagne nominale — un fil de projet, plusieurs sessions
+
+Les actions, noms et sources d'exemple Intervenio sont le canevas historique ; instancier sur un nouveau projet et un scénario fictif à définir au contrôle N0. Ne pas reprendre le projet Intervenio ni importer ses acquis.
 
 Les formulations suivantes sont des messages utilisateur de départ, adaptables selon les réponses ; elles ne prescrivent ni appels outils ni solution textuelle. Ne pas précharger les résultats attendus. À chaque étape, recueillir le résultat et les preuves indiquées ; si une anomalie est rencontrée, conserver le contexte et qualifier son impact avant de poursuivre.
 

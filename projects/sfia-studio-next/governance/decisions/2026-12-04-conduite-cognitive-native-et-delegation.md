@@ -96,3 +96,39 @@ Demande Morris : « mets à jour la documentation sur Git directement pour repre
 - `construction/delivery-history.md`
 
 D2 ponctuel sur la décision, les clauses de gate du conducteur, du contrat d'efficience et de la Roadmap ; synchronisation documentaire des autres sources. Aucun changement de code, tests, paramètres, SEF, méthode, branches de revue, environnement, DB, CI ou droits. Un commit documentaire, diff et relecture distante ; aucun GO technique, dépense, PR, merge, release ou adoption. R5 IN PROGRESS / ML5 OPEN / N01–N02 ACCEPTED WITH RESERVES / N03 ON HOLD / R6 NOT STARTED / NO RELEASE / NOT ADOPTED.
+
+## 6. Arbitrage Morris — réception du correctif et reprise de la campagne
+
+**05/12/2026 — décision exprimée par Morris après la livraison RECETTE du 04/12 ; transcription documentaire de l'arbitrage, pas une nouvelle doctrine.**
+
+Candidat code `a981d4bf6e309ba46ddde9bfd8d9847baa31c736` (base `main@28b4c93c`), DEV `NNu9ZYGtysgWqqdjQd2XP` et RECETTE `IDaNdVguUqQuRuQIiLmOF`, schéma 031. DEV reçu avec réserves après l'essai « Prototype situations fictives ». RECETTE mise à disposition le 04/12/2026 à 23:55 selon Cursor ; Morris prononce la réception du correctif avec les réserves existantes **sans nouvel essai authentifié ou LIVE en RECETTE**, sur la réception DEV et les preuves de livraison. [Handoff livraison](https://github.com/mcleland147/sfia-workspace/blob/6ce864762bbdcc195f8d4723f582d1b1b2657bf6/sfia-review-handoff/latest-chatgpt-review.md). Aucun nouveau test fournisseur lors du déploiement ; AUTHENTICATED SMOKE NOT RUN.
+
+Morris : « je vais pas faire de test là. On va fermer N02 » ; « terminons N01, N02 et on va recommencer N01, N02 avec un nouveau projet » ; « je valide la recette là » ; demande de consolidation documentaire directe sur Git et d'intégration commit/push/PR/CI/merge. Le correctif est accepté pour intégration, pas qualifié exhaustivement sur le nouveau nominal.
+
+Clôture administrative des anciennes séquences N01/N02 : conserver réceptions, projets (dont Intervenio), données, anomalies, rapports et preuves à leur SHA ; ne pas réutiliser leurs verdicts comme preuve de la cible cognitive refondue. Nouvelle campagne sur **un nouveau projet**, depuis N01, après intégration du correctif et contrôle post-merge. N0 est ici le contrôle d'entrée de la campagne, pas un neuvième parcours ni un nouveau gate normatif : identifier main/CI, SHA/arbre/build de RECETTE effectivement servi, lane/base/sessions/droits, préconditions et scénario fictif neuf, preuves à capturer et autorisations nécessaires. Aucun projet créé, aucune preuve LIVE nouvelle ni données réinitialisées par cette décision documentaire. Les parcours N01–N08 existants et leurs oracles restent le référentiel ; adapter le support métier sans préinjecter les conclusions, A au moment utile, B à N03 seulement, aucune réalisation externe avant le GO spécifique de N06. N01 et N02 sont NOT RUN pour la nouvelle campagne ; N03 est ON HOLD jusqu'à leur réception. N04–N08 NOT RUN, variantes différées. La préparation du scénario et son lancement restent à faire après l'intégration.
+
+Nora choisit les sources, leur approfondissement et la suffisance au regard du besoin ; Studio garantit accès, extraction, provenance, sécurité, limites, continuité et honnêteté des effets. Une couverture PARTIAL peut permettre une réponse COMPLETE/SUFFICIENT ; la lecture intégrale n'est requise que si le besoin l'exige. Une découverte n'est pas une ouverture, une ouverture n'est pas une preuve de pertinence, la couverture n'est pas la suffisance et un incident d'outil n'est pas automatiquement l'échec du résultat. Privilégier des passages exploitables et une lecture ciblée de références prometteuses sans quotas, workflow imposé ni multiplication artificielle des recherches. Distinguer faits sourcés, raisonnements, recommandations et limites ; une référence obsolète n'est pas une exigence actuelle. L'interruption technique conserve les extraits et conclusions réellement consolidées, sans inventer de conclusion ni relance automatique.
+
+Réserves non levées : lectures complémentaires LIVE et profondeur réelle des sources, couverture PDF avant troncature (KNOWN GAP), activité de consultation parfois « Non abouti » malgré résultat COMPLETE (opérations ≠ lectures réussies), échecs Terra historiques, limite de huit tours analyse maintenue, CT-10/11 FinOps différés et modèle appliqué UNVERIFIED ; Git LIVE, délégation LIVE, comparaison mono/multi et qualification intégrée D7 restent à instruire proportionnellement. Les tests de lecture et restitution (41), rattachement/non-régression (33), garde de ressources (14) sont rapportés verts ; pas de nouveau test navigateur du libellé WEB. Maintien de l'admission et des limites 2M/1M/120, maxTurns 2/8/8, egress et parseur ; pas de nouvelle politique de retry ni relèvement de plafond. Condition de sortie : preuves observées au parcours pertinent de la nouvelle campagne, correction uniquement si impact réel ; exactitude de provenance et sécurité/autorité restent des invariants.
+
+**Intégration :** le commit documentaire doit descendre du candidat reçu sans changer `web/` ; intégrer le même delta code + docs après PR readiness, push et PR/CI autorisés par Morris ; vérifier CI et SHA prospectif avant merge selon ENV-01 et SFIA v2.6. Aucun merge, STABLE, adoption ou GO d'effet fournisseur ne résulte de ce seul écrit. Reprise de campagne seulement après contrôle de la baseline et décision de démarrage.
+
+**Mandat documentaire :** Morris demande la mise à jour directe de l'ensemble des documents cibles, suivis et campagne ; branche dédiée `docs/next-web-reception-20261204`, base `a981d4bf6e309ba46ddde9bfd8d9847baa31c736`, mise à jour des fichiers Markdown existants uniquement, un commit, pas de mutation `main`, branche produit, snapshot de revue, code, tests, données, CI, méthode ou protections. D2 borné à la transcription de ses décisions explicites dans la décision et la trajectoire ; alignement factuel ailleurs, aucun arbitrage supplémentaire. Allowlist sous `projects/sfia-studio-next/` :
+- `governance/roadmap.md`
+- `governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md`
+- `conception-fonctionnelle/allocation-cognitive-recherche-web-et-finops.md`
+- `architecture-technique/allocation-cognitive-recherche-web-et-finops.md`
+- `architecture-technique/nora/contrat-efficience-investigations-cognitives.md`
+- `architecture-technique/conducteur-cognitif-et-production-nora.md`
+- `construction/chantiers-actifs/convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md`
+- `construction/delivery-history.md`
+- `validation-qualite/couverture/ml5-registre-couverture-et-revue-developpement.md`
+- `validation-qualite/qualification-integree/dossier-qualification-integree.md`
+- `validation-qualite/qualification-integree/rapport-qualification-n02-20261203.md`
+- `validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md`
+- `validation-qualite/qualification-integree/rapport-travaux-n01-20261203.md`
+- `construction/chantiers-actifs/allocation-cognitive-adaptative-et-finops.md`
+- `architecture-technique/nora/convergence-openai-studio/conception-conduite-cognitive-et-delegation.md`
+- `construction/chantiers-actifs/suivi-realisation-gouvernee-et-resultats-ml5.md`
+
+R5 IN PROGRESS / ML5 OPEN / ancienne séquence N01–N02 CLOSED BY MORRIS (preuves historiques conservées) / nouvelle campagne N01–N08 NOT RUN, N01 après contrôle d'entrée / N03 ON HOLD / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
