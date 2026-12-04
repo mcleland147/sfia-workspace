@@ -126,6 +126,61 @@ function usageFromReply(reply: NoraGenerateResult): {
 }
 
 /**
+ * A probe that is not reused as the segment reply must still count once
+ * against the work. A consumed probe is left to that reply's own usage.
+ * Unknown contact is not entered as zero.
+ */
+export function carryUnconsumedProbeResources(input: {
+  workInputTokens: number;
+  workOutputTokens: number;
+  workSegmentCalls: number;
+  probeContacted: boolean;
+  probeConsumed: boolean;
+  probeInputTokens: number | null;
+  probeOutputTokens: number | null;
+}): {
+  inputTokens: number;
+  outputTokens: number;
+  segmentCalls: number;
+  unknownUnreconciled: boolean;
+  partialUnreconciled: boolean;
+  addedInputTokens: number;
+  addedOutputTokens: number;
+} {
+  const base = {
+    inputTokens: Math.max(0, input.workInputTokens || 0),
+    outputTokens: Math.max(0, input.workOutputTokens || 0),
+    segmentCalls: Math.max(0, input.workSegmentCalls || 0),
+    unknownUnreconciled: false,
+    partialUnreconciled: false,
+    addedInputTokens: 0,
+    addedOutputTokens: 0,
+  };
+  if (!input.probeContacted || input.probeConsumed) return base;
+  const inKnown =
+    typeof input.probeInputTokens === "number" &&
+    Number.isFinite(input.probeInputTokens);
+  const outKnown =
+    typeof input.probeOutputTokens === "number" &&
+    Number.isFinite(input.probeOutputTokens);
+  if (!inKnown && !outKnown) {
+    return { ...base, unknownUnreconciled: true };
+  }
+  const addedInputTokens = inKnown ? Math.max(0, input.probeInputTokens as number) : 0;
+  const addedOutputTokens = outKnown
+    ? Math.max(0, input.probeOutputTokens as number)
+    : 0;
+  return {
+    ...base,
+    inputTokens: base.inputTokens + addedInputTokens,
+    outputTokens: base.outputTokens + addedOutputTokens,
+    addedInputTokens,
+    addedOutputTokens,
+    partialUnreconciled: !(inKnown && outKnown),
+  };
+}
+
+/**
  * C18 — merge determining questions from structured qualification only.
  * Never invent ANSWERED from user prose or absence of clarifications[].
  * C24 — when a structured D8 dossier is already attached in userText, do not
@@ -1820,6 +1875,15 @@ export async function runNoraCognitiveTurn(
           },
         };
       }
+      let probeCarry = carryUnconsumedProbeResources({
+        workInputTokens: work.resources.inputTokens ?? 0,
+        workOutputTokens: work.resources.outputTokens ?? 0,
+        workSegmentCalls: work.resources.segmentCalls ?? 0,
+        probeContacted: false,
+        probeConsumed: true,
+        probeInputTokens: null,
+        probeOutputTokens: null,
+      });
       if (probeReply && segmentIndex === 0 && !probeConsumed && !hasPriorAcquis) {
         probeConsumed = true;
         reply = probeReply;
@@ -1841,6 +1905,16 @@ export async function runNoraCognitiveTurn(
         // FinOps / reallocation trace: use work-level ordinal (segmentCalls), not the
         // per-invocation local segmentIndex which resets to 0 on each product turn.
         const workSegmentOrdinal = work.resources.segmentCalls ?? 0;
+        const probeUsage = probeReply ? usageFromReply(probeReply) : null;
+        probeCarry = carryUnconsumedProbeResources({
+          workInputTokens: work.resources.inputTokens ?? 0,
+          workOutputTokens: work.resources.outputTokens ?? 0,
+          workSegmentCalls: work.resources.segmentCalls ?? 0,
+          probeContacted: probeReply?.mode === "openai-agents-sdk-live",
+          probeConsumed: false,
+          probeInputTokens: probeUsage?.inputTokens ?? null,
+          probeOutputTokens: probeUsage?.outputTokens ?? null,
+        });
         const knowledgeForSegment = resolveContinuationKnowledgeSnippets(
           conductorKnowledgeSnippets,
           { useContinuation, hasPriorAcquis },
@@ -1879,9 +1953,13 @@ export async function runNoraCognitiveTurn(
           cognitiveWorkId: work.id,
           segmentIndex: workSegmentOrdinal,
           workResources: {
-            inputTokens: work.resources.inputTokens,
-            outputTokens: work.resources.outputTokens,
-            segmentCalls: work.resources.segmentCalls,
+            inputTokens: probeCarry.inputTokens,
+            outputTokens: probeCarry.outputTokens,
+            segmentCalls: probeCarry.segmentCalls,
+            unknownUnreconciled:
+              probeCarry.unknownUnreconciled ||
+              (work.resources.limits ?? []).includes("COGNITIVE_USAGE_UNRECONCILED"),
+            partialUnreconciled: probeCarry.partialUnreconciled,
           },
           continuityStudio: buildStudioContinuityFromWork(
             work,
@@ -2022,8 +2100,14 @@ export async function runNoraCognitiveTurn(
         technicalFailure,
         technicalBoundary,
         resourcesDelta: {
-          inputTokens: usage.inputTokens,
-          outputTokens: usage.outputTokens,
+          inputTokens:
+            usage.inputTokens == null && probeCarry.addedInputTokens === 0
+              ? null
+              : (usage.inputTokens ?? 0) + probeCarry.addedInputTokens,
+          outputTokens:
+            usage.outputTokens == null && probeCarry.addedOutputTokens === 0
+              ? null
+              : (usage.outputTokens ?? 0) + probeCarry.addedOutputTokens,
           reasoningTokens: usage.reasoningTokens,
           // cachedInputTokens in limits only — do not double-count in token budget
           cacheTokens: usage.cachedInputTokens,
@@ -2037,6 +2121,9 @@ export async function runNoraCognitiveTurn(
               reply.toolOperations.webRead
             : undefined,
           limits: [
+            ...(probeCarry.unknownUnreconciled || probeCarry.partialUnreconciled
+              ? ["COGNITIVE_USAGE_UNRECONCILED"]
+              : []),
             ...(usage.inputTokens == null ? ["USAGE_TOKENS_UNKNOWN"] : []),
             ...(usage.reasoningTokens == null
               ? ["REASONING_TOKENS_UNVERIFIED"]

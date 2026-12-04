@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-FOUNDATION-INTEGRATED
+
+- **date_local**: 2026-12-04 (Europe/Paris)
+- **lane**: construction locale et build isolé. Le DEV servi et la RECETTE ne sont pas redémarrés.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **head_produit**: `72509f5a51315a04254708654a8a5f799d8459c3`
+- **construction_sha**: non attribué. Aucun commit produit.
+- **capacite**: qualification intégrée du socle mono-agent. La délégation n'est pas activée.
+- **preuves**: garde d'émission, parcours `generateNoraReply` sous transport substitué, arrêt naturel à 9 réponses, arrêt SDK à 32, réserve tenue sans génération.
+- **reserves**: la synthèse sous contrainte est la restitution technique existante, pas une génération cognitive supplémentaire. PostgreSQL et navigateur de ce cycle sont distingués dans le pack. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-CONDUCTION-LOCAL
 
 - **date_local**: 2026-12-04 (Europe/Paris)

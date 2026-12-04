@@ -114,6 +114,8 @@ export type NoraGenerateInput = {
     inputTokens?: number | null;
     outputTokens?: number | null;
     segmentCalls?: number | null;
+    unknownUnreconciled?: boolean;
+    partialUnreconciled?: boolean;
   } | null;
   segmentIndex?: number | null;
   /**
@@ -289,14 +291,40 @@ export function noraFixtureFlagsOutsideDev(): boolean {
   return fixtureFlagsRequested() && !isDevLane();
 }
 
+function errorChainText(err: unknown): { text: string; name: string } {
+  const parts: string[] = [];
+  const names: string[] = [];
+  const seen = new Set<unknown>();
+  let current: unknown = err;
+  while (current && typeof current === "object" && !seen.has(current) && parts.length < 6) {
+    seen.add(current);
+    if (current instanceof Error) {
+      names.push(current.name);
+      parts.push(current.message);
+      const coded = current as Error & { reasonCode?: unknown; reason?: unknown };
+      if (typeof coded.reasonCode === "string") parts.push(coded.reasonCode);
+      if (typeof coded.reason === "string") parts.push(coded.reason);
+      current = current.cause;
+      continue;
+    }
+    break;
+  }
+  if (parts.length === 0) parts.push(String(err));
+  return {
+    text: parts.join("\n"),
+    name: names.find((item) => item === "ProviderEmissionRefusedError") ?? names[0] ?? "",
+  };
+}
+
 /** Map technical errors to safe categories — never leak provider/raw text. */
 export function categorizeProviderError(err: unknown): {
   category: string;
   interrupted: boolean;
   preContactLikely: boolean;
 } {
-  const msg = err instanceof Error ? err.message : String(err);
-  const errName = err instanceof Error ? err.name : "";
+  const chained = errorChainText(err);
+  const msg = chained.text;
+  const errName = chained.name;
   // Include "timed out" (ModelTimeoutError) — contiguous "timeout" alone misses it.
   const interrupted = /abort|timeout|timed\s*out|AbortError/i.test(msg);
   // Only treat as pre-contact when clearly local/config before network.
@@ -305,11 +333,16 @@ export function categorizeProviderError(err: unknown): {
       msg,
     ) && !/fetch|network|ECONN|socket|HTTP|429|500|502|503/i.test(msg);
   let category = "PROVIDER_ERROR";
+  const cognitiveToken = msg.match(
+    /COGNITIVE_[A-Z0-9_]+|GLOBAL_[A-Z0-9_]+|RESTITUTION_RESERVE_HELD/,
+  )?.[0];
   if (interrupted) category = "PROVIDER_INTERRUPTED";
   else if (/MaxTurnsExceeded/i.test(errName) || /max(?:imum)? turns/i.test(msg)) {
     category = "max_turns";
-  } else if (/RESTITUTION_RESERVE_HELD/.test(msg)) {
+  } else if (cognitiveToken === "RESTITUTION_RESERVE_HELD") {
     category = "restitution_reserve";
+  } else if (cognitiveToken) {
+    category = cognitiveToken.toLowerCase();
   } else if (
     // UAT-03: Agents SDK uses "Invalid output type" (space) — must match, not only output_type.
     /json.?schema|invalid schema|invalid output type|schema validation|structured output|response_format|output[_\s]?type|unsupported.*schema|ZodError|failed schema/i.test(
