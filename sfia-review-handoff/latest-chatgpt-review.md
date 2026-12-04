@@ -1,73 +1,78 @@
-# SFIA Studio Next — Qualification cognitive intégrée
+# SFIA Studio Next — Corrections de sortie cognitive
 
-Cycle 09 — QA / Critical — EVOL
-Date : 2026-12-04 12:00 CET
-Delivery : DELIV-2026-12-04-STUDIO-NEXT-INTEGRATED-COGNITIVE-QUALIFICATION
+Cycle 08 — Delivery / Critical — INC
+Date : 2026-12-04 12:32 CET
+Delivery : DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-EXIT-CORRECTIONS
 
 HEAD produit : be1faaaa39576468d0f937d38c80ebb9b687c902
 Branche : fix/next-cognitive-investigation-efficiency
 Main : d0544f44d8d9676dbe04682948f6daf90ec3a6a7
-Snapshot de construction : c52365353e521269a034c6d81979f1145de5fdbc
-Build servi : xniGB4Gwgsx_F2Hn7N4bd
-Runtime : 127.0.0.1:3196, arrêté. DEV 6952 :3100 et RECETTE 96312 :3200 inchangés.
-Préparation : prep_f2f2757a-5a08-4aa6-b46d-b6aa540a9fdb
-Travail : cgw_fba628bf-03c9-45a8-84c4-57b5b9493a9c
+Snapshot précédent : 51ba079c649d774c06ec6eefeba62d12796b4b12
+Build final compilé et servi : JTBFYlTgivYZDuWk206k5
+Runtime 127.0.0.1:3196, arrêté. DEV 6952 et RECETTE 96312 inchangés.
 Version : 0.0.0-dev — NO RELEASE — NOT ADOPTED
 
-GO Morris, dans la session : six situations, arrêt à 2 USD de coût tarifé enregistré, Git lecture seule sur mcleland147/chantiers360 @ 8c398c49 compris. Les 32 tours ne sont pas activés. Les variables SFIA_LIVE_MAX_* sont absentes ; les portes de campagne sont restées à 0. Plafonds actifs : 2 000 000 / 1 000 000 / 120.
+GO Morris de cette session : rejouer l'analyse documentaire et la recherche web, arrêt à 1 USD enregistré, sans Git. Le précédent GO de 2 USD n'a pas été reconduit.
 
-Verdict proposé : PASS WITH RESERVES
+Verdict proposé : READY FOR RECEPTION WITH RESERVES
 
-Morris reçoit ou non. N03 n'est pas repris. Rien n'est adopté.
+Morris décide. N03 n'est pas repris. Rien n'est adopté.
 
-## Contrôles techniques avant émission
+## Causes, établies sur les observations
 
-Corrections sur le candidat ensuite compilé et servi :
+- `gen_74815e9c`, erreur `PROVIDER_SCHEMA_OR_OUTPUT`. Ce n'était pas maxTurns. Le message ne gardait que les titres des trois documents lus.
+- L'interruption CONTINUE venait du code : toute ouverture était nommée CONTINUE, y compris quand la suffisance était SUFFICIENT et que les questions restantes étaient des arbitrages du Pilote. Le bail était libre.
+- 10 des 25 recherches portent `Connection error.` Le tour web du matin a eu deux générations d'investigation, 10 recherches puis 5, parce que le probe refaisait le travail.
+- Au rejeu, les quatre ouvertures ont joint les pages (`EGRESS_DNS_CHECKED`, `EGRESS_PINNED_CONNECT`, `WEB_LIVE_FETCH`). Le texte a été écarté parce que la session exige un projet, et la préparation n'en a pas. Limite enregistrée : `SESSION_SCOPE_MISSING`.
 
-- le spécialiste reçoit le signal du parent ; une annulation préalable n'émet pas ; une annulation pendant la requête enfant n'en ouvre pas une seconde ;
-- `compare_git_refs` contrôle `base` et `head`, pas seulement `ref` ;
-- l'invocation du spécialiste est comptée à part des lectures de l'enfant.
+## Corrections
 
-Preuves substituées : `cognitive-delegation.test.ts`, `cognitive-delegation-cancel.integration.test.ts`, `cognitive-path-delegation.pg.test.ts` (120 jetons d'entrée et 48 de sortie, une fois ; `tool_calls: 1`), `ml5-cognitive-failure-continuity.pg.test.ts` (3 tests). Le runtime a émis `build_id` `xniGB4Gwgsx_F2Hn7N4bd` sur un 401, identique au fichier de build.
+Restitution sous limite : les extraits déjà lus sont repris. La qualification reste indisponible.
 
-## Essais
+Terminaison : réponse suffisante qui n'attend que le Pilote → OPEN et AWAIT_PILOT, pas CONTINUE.
 
-Trois documents dans la préparation. La création du projet a été refusée : pas de nom inspecté. Le navigateur le confirme. Git NOT RUN : aucun dépôt autorisé dans `sfia_next_e2e`, GitHub laissé scripté.
+Probe : s'il existe déjà un travail ouvert, le probe n'a pas d'outils et n'est pas la réponse. S'il échoue, le segment d'investigation a lieu.
 
-Cinq demandes, textes du mandat, sans consigne d'outil :
+Web : une requête identique n'est pas renvoyée dans le même tour. Les paramètres `utm_` sont ignorés pour rapprocher les URL. Une redirection vers le même site est suivie une fois. Le texte d'une page lue est rendu même sans projet.
 
-1. Cadrage, 23,7 s. Nora cite les trois documents, sépare le besoin d'une solution, nomme la contradiction de 16 h et l'arbitrage du samedi.
-2. Documents, 23,1 s. Les trois documents sont CONSULTED, puis « Limite technique de génération atteinte. Aucune qualification nouvelle n'est produite. »
-3. Web, environ 3 min, 25 recherches Terra. Références HSE. Les pages n'ont pas été ouvertes. Nora le dit et ne présente pas les extraits comme le texte intégral. Aucune cause dans le journal du serveur.
-4. Synthèse, 60,7 s. Règles consignées, recommandations et arbitrages séparés. Les pages restent non ouvertes. Pas d'analyse Git inventée.
-5. Réalisation, 63,5 s. Périmètre manuel proposé. Aucun lancement. Les règles contradictoires ne sont pas automatisées.
+## Preuves
 
-Coût enregistré : 0,1159 USD, 97 lignes, couvertures PARTIAL et UNKNOWN. Luna 65 générations (269 825 / 25 624). Terra cognitif 7 générations, Terra recherche 25. `model_applied` UNVERIFIED. Les frais unitaires de recherche et le comptage natif ne sont pas dans ce chiffre. Le travail est OPEN, révision 12, suffisance SUFFICIENT, prêt contractuel faux, bail libre, interruption CONTINUE.
+Tests substitués, 83 passés : frontières de conduite, URL, web, qualification initiale.
 
-Les réponses intégrales sont dans `validation-qualite/qualification-integree/rapport-qualification-cognitive-integree-20261204.md` et ont été relues dans le navigateur sur la préparation.
+Rejeu, préparation `prep_982b5582-a905-456a-b907-56a470fd025c`, travail `cgw_3b430c6e-d66e-4c89-9a0b-4ace32373509`, coût 0,0885 USD.
 
-## QA
+| Situation | Build | Résultat |
+|---|---|---|
+| Documents | K0cMl9JuWsWxYPYQ0YpeS | 29,3 s, quatre lectures, analyse utile des trois documents |
+| Web, premier appel réel | YqtUCsWscmwab7Zu-CrgM | 111 s, 0,0664 USD, 4 recherches dont 1 erreur de connexion, 4 ouvertures jointes, texte non rendu |
+| Web, tour suivant | JTBFYlTgivYZDuWk206k5 | 57,5 s, 0,0166 USD, 0 nouvelle recherche, réutilisation des synthèses |
+
+État final : OPEN, révision 9, SUFFICIENT, AWAIT_PILOT, bail libre. Le navigateur affiche les arbitrages ouverts.
+
+Les textes complets du matin et du rejeu sont dans :
+
+- `projects/sfia-studio-next/validation-qualite/qualification-integree/reponses-qualification-cognitive-20261204.md`
+- `projects/sfia-studio-next/validation-qualite/qualification-integree/reponses-requalification-cognitive-20261204.md`
+
+## AC
 
 | Critère | Résultat |
 |---|---|
-| QA-01 qualité | PASS WITH RESERVE — quatre réponses utiles ; le second tour est une limite technique |
-| QA-02 proportion | PASS — le cadrage ne devient pas un chantier technique |
-| QA-03 autonomie | PASS — pas de consigne d'outil ; Nora choisit les lectures et la recherche |
-| QA-04 documents | PARTIAL — lus et cités ; le tour qui les demandait n'a pas restitué l'analyse |
-| QA-05 délégation | NOT OBSERVED — le spécialiste n'était pas nécessaire au cadrage ; non appelé |
-| QA-06 allocation | PARTIAL — Terra medium demandé 7 fois ; appliqué non vérifié |
-| QA-07 web | PARTIAL — provenance honnête, ouvertures échouées, 25 recherches |
-| QA-08 git | NOT RUN — aucun dépôt autorisé |
-| QA-09 continuité | PASS — la synthèse reprend documents et HSE sans tout relire |
-| QA-10 terminaison | PARTIAL — réponses visibles ; travail OPEN / CONTINUE malgré SUFFICIENT |
-| QA-11 ressources | PARTIAL — garde prouvé avant LIVE ; coût LIVE PARTIAL / UNKNOWN |
-| QA-12 efficience | PARTIAL — tours courts sauf 25 recherches pour une demande |
-| QA-13 autorités | PASS — aucune décision métier prise, aucun effet de réalisation |
-| QA-14 durabilité | PASS — messages réaffichés après reprise navigateur |
-| QA-15 architecture | PARTIAL — le probe et le segment technique existent encore ; le second tour en montre le coût |
+| AC-01 causes | PASS — schéma, terminaison, probe double, scope de session |
+| AC-02 web | PARTIAL — 4 recherches au lieu de 25, pages jointes, texte rendu par le code mais non revu dans une réponse |
+| AC-03 restitution | PASS — l'analyse documentaire du rejeu est utile |
+| AC-04 terminaison | PASS — AWAIT_PILOT, bail libre, suffisance SUFFICIENT |
+| AC-05 efficience | PARTIAL — le probe outil est retiré sur un travail ouvert ; une erreur de connexion fournisseur demeure |
+| AC-06 ressources | PASS — garde et annulation déjà prouvés ; coût du rejeu 0,0885 USD, couverture incomplète |
+| AC-07 continuité | PASS — le dernier tour réutilise les synthèses |
+| AC-08 git et délégation | NOT RUN / NOT OBSERVED |
+| AC-09 autorités | PASS — aucun effet, décisions laissées au Pilote |
+| AC-10 preuves | PASS — réponses intégrales versionnées |
+| AC-11 non-régression | PASS — 83 tests ciblés |
+| AC-12 documentation | PASS — suivi, roadmap, dossier, historique |
 
-Aucun écart de classe A. Comparaison Equipéo : COMPARATIVE PERFORMANCE NOT QUALIFIED.
+Git reste non joué : aucun dépôt autorisé. Le modèle appliqué reste UNVERIFIED. La réception n'est pas prononcée.
 
 ## Instruction ChatGPT
 
-Lire `sfia/review-handoff` / `sfia-review-handoff/latest-chatgpt-review.md` au SHA de ce handoff, et `sfia/next-dev-review` au commit `51ba079c649d774c06ec6eefeba62d12796b4b12`. Arbre web `b9465c8a8de4f06ae11815440210fbf767e0c85a`. Comparer à `c5236535`. Lire les réponses dans le rapport de qualification. Ne pas prononcer la réception à la place de Morris. Ne pas reprendre N03.
+Lire ce handoff et `sfia/next-dev-review` au commit `9d93652a9b5feb081b38844409125f2156c71a21`, arbre web `ecff1c5887c7a6cdb5ebf8fc8ed3db8db5239285`. Comparer à `51ba079c`. Lire les deux fichiers de réponses intégrales cités. Ne pas prononcer la réception à la place de Morris. Ne pas reprendre N03.
