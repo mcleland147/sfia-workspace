@@ -5,7 +5,7 @@
 | Champ | Valeur |
 |---|---|
 | Périmètre | R5 / ML5 — macro-lot unique de transformation cognitive ; socle puis convergence de la cible |
-| État | Socle reçu techniquement avec réserves ; vérification ponctuelle LIVE exécutée avec réserves ; délégation NOT STARTED |
+| État | Socle reçu avec réserves ; viabilité LIVE ponctuelle observée ; délégation lecture seule construite, non qualifiée en LIVE |
 | Mandat Morris | 04/12 : actualisation directe de la logique de pilotage et de la trajectoire ; décision §5 ; aucune mutation runtime |
 | Branche | `fix/next-cognitive-investigation-efficiency` ; base avant consolidation `72509f5a51315a04254708654a8a5f799d8459c3` |
 | Main | `d0544f44d8d9676dbe04682948f6daf90ec3a6a7` ; candidat non mergé |
@@ -214,3 +214,7 @@ Réserves conservées : adaptation effective au-delà du modèle initial et synt
 GO Morris dans la session : tests 1, 2 et 3, arrêt si le coût connu approche 5 USD. Runtime isolé 127.0.0.1:3197, base `sfia_next_e2e`, build `4lIup-GXI-RfHoa3kFY_M`, processus arrêté. Pas de fixture, pas de transport substitué, pas de campagne 32 tours. Cursor et GitHub forcés en mode scripté. DEV 6952 et RECETTE 96312 inchangés.
 
 Les trois demandes utilisateur ont répondu COMPLETE. Conversation simple en 9,4 s, sans outil. Notes internes en 14,2 s, quatre lectures documentaires (les notes ont été déposées deux fois par le harnais) et la contradiction quatre heures / un jour ouvré est restituée sans décision métier inventée. Recherche publique en 131,1 s, 8 appels d'outils, extraits utilisés, ouvertures de pages échouées et limite dite par Nora. Modèle demandé : gpt-6-luna, effort medium, plafond historique de 8 tours. Coût estimé enregistré environ 0,08 USD, couverture PARTIAL. Facture fournisseur non rapprochée. Ce n'est pas une réception cognitive exhaustive.
+
+## 17. Délégation lecture seule — 04/12
+
+Nora peut appeler `consulter_specialiste_lecture`, un agent SDK `asTool`, seulement pour une lecture bornée de documents ou de Git. Une question simple n'y est pas routée par Studio. Le spécialiste ne reçoit pas la recherche web, ne se délègue pas, et ne peut pas lire un document hors des références autorisées. Le modèle proposé n'est appliqué que s'il est dans le catalogue ; sinon aucun appel enfant. Le garde de ressources est le même objet pour l'invocation imbriquée. Plafond enfant : 4 tours. Les plafonds historiques du parent et les 32 tours provisoires sont inchangés. Preuves sous transport substitué, pas de LIVE de cette capacité. L'ouverture de page web échouée le 04/12 reste une réserve : le service direct n'a pas été reconstruit.
