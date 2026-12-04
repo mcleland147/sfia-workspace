@@ -1,80 +1,73 @@
-# SFIA Studio Next — Parcours cognitif intégré
+# SFIA Studio Next — Qualification cognitive intégrée
 
-Cycle 08 — Delivery / Critical — EVOL
-Date : 2026-12-04 11:25 CET
-Delivery : DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-PATH-CONVERGENCE
+Cycle 09 — QA / Critical — EVOL
+Date : 2026-12-04 12:00 CET
+Delivery : DELIV-2026-12-04-STUDIO-NEXT-INTEGRATED-COGNITIVE-QUALIFICATION
 
 HEAD produit : be1faaaa39576468d0f937d38c80ebb9b687c902
 Branche : fix/next-cognitive-investigation-efficiency
-Main et base : d0544f44d8d9676dbe04682948f6daf90ec3a6a7
-Snapshot précédent : 43322b12c787556b8b961947750b9ad412789ffd
-Snapshot : c52365353e521269a034c6d81979f1145de5fdbc
-Arbre : 17db831a1542f529076167f59073f17b0c8cc88c
-Arbre web : 5d080f6c68be1f6c9702865a6708e74c0b8f4d1f
-Build compilé, non démarré : Wb8JrmiDOuptFocKB8b3Q
-SDK : @openai/agents 0.21.0
+Main : d0544f44d8d9676dbe04682948f6daf90ec3a6a7
+Snapshot de construction : c52365353e521269a034c6d81979f1145de5fdbc
+Build servi : xniGB4Gwgsx_F2Hn7N4bd
+Runtime : 127.0.0.1:3196, arrêté. DEV 6952 :3100 et RECETTE 96312 :3200 inchangés.
+Préparation : prep_f2f2757a-5a08-4aa6-b46d-b6aa540a9fdb
+Travail : cgw_fba628bf-03c9-45a8-84c4-57b5b9493a9c
 Version : 0.0.0-dev — NO RELEASE — NOT ADOPTED
-DEV servi : PID 6952, 127.0.0.1:3100, inchangé
-RECETTE : PID 96312, 127.0.0.1:3200, inchangée
-Base de preuve : sfia_next_e2e, port 5433
-Aucun appel facturable. Aucun commit produit.
 
-Verdict proposé : READY WITH RESERVES
+GO Morris, dans la session : six situations, arrêt à 2 USD de coût tarifé enregistré, Git lecture seule sur mcleland147/chantiers360 @ 8c398c49 compris. Les 32 tours ne sont pas activés. Les variables SFIA_LIVE_MAX_* sont absentes ; les portes de campagne sont restées à 0. Plafonds actifs : 2 000 000 / 1 000 000 / 120.
 
-La cible technique du parcours est assez cohérente pour envisager la qualification cognitive intégrée, sous GO distinct. Elle n'est pas qualifiée. Elle n'est pas adoptée.
+Verdict proposé : PASS WITH RESERVES
 
-## Git
+Morris reçoit ou non. N03 n'est pas repris. Rien n'est adopté.
 
-Remote `mcleland147/sfia-workspace`. Revue de départ `43322b12` et handoff `11d0cccf`. Travaux locaux préservés. Aucun reset, stash, merge ni push produit.
+## Contrôles techniques avant émission
 
-## Parcours traversé
+Corrections sur le candidat ensuite compilé et servi :
 
-`postUserMessageAndNora` → `runNoraCognitiveTurn` → `generateNoraReply` → Runner SDK → outils réels ou spécialiste → persistance PostgreSQL → restitution du message → rejeu de la même clé sans nouveau fournisseur.
+- le spécialiste reçoit le signal du parent ; une annulation préalable n'émet pas ; une annulation pendant la requête enfant n'en ouvre pas une seconde ;
+- `compare_git_refs` contrôle `base` et `head`, pas seulement `ref` ;
+- l'invocation du spécialiste est comptée à part des lectures de l'enfant.
 
-Le probe qualifie le rattachement. S'il est réutilisable, le conducteur ne rappelle pas le fournisseur. S'il poursuit un travail qui a déjà des acquis, l'invocation suivante demande la ressource admise pour ce travail.
+Preuves substituées : `cognitive-delegation.test.ts`, `cognitive-delegation-cancel.integration.test.ts`, `cognitive-path-delegation.pg.test.ts` (120 jetons d'entrée et 48 de sortie, une fois ; `tool_calls: 1`), `ml5-cognitive-failure-continuity.pg.test.ts` (3 tests). Le runtime a émis `build_id` `xniGB4Gwgsx_F2Hn7N4bd` sur un 401, identique au fichier de build.
 
-## Modification de conduite
+## Essais
 
-`continueToOpenDiscoveredWeb` retourne désormais toujours faux. Une URL découverte ne crée plus de travail et ne masque plus un échec de qualification. La consigne de continuation ne demande plus d'ouvrir toute URL découverte ni de poser CONTINUE parce qu'un périmètre est incomplet.
+Trois documents dans la préparation. La création du projet a été refusée : pas de nom inspecté. Le navigateur le confirme. Git NOT RUN : aucun dépôt autorisé dans `sfia_next_e2e`, GitHub laissé scripté.
 
-Conservé : bail, enveloppe 1M / 2M, 120 segments, réserve de restitution du conducteur quand un segment demande explicitement à continuer et que l'enveloppe s'arrête, état terminal, probe d'attachement. `semanticContinueWork` n'a pas d'appelant dans le chemin nominal ; les tests historiques le décrivent encore. Il n'a pas été retiré dans ce cycle.
+Cinq demandes, textes du mandat, sans consigne d'outil :
 
-Le bornage Git du spécialiste refuse une ref qui n'est pas dans le jeton de mission (`repo:path@ref`). Les jetons proposés par Nora ne sont pas des droits.
+1. Cadrage, 23,7 s. Nora cite les trois documents, sépare le besoin d'une solution, nomme la contradiction de 16 h et l'arbitrage du samedi.
+2. Documents, 23,1 s. Les trois documents sont CONSULTED, puis « Limite technique de génération atteinte. Aucune qualification nouvelle n'est produite. »
+3. Web, environ 3 min, 25 recherches Terra. Références HSE. Les pages n'ont pas été ouvertes. Nora le dit et ne présente pas les extraits comme le texte intégral. Aucune cause dans le journal du serveur.
+4. Synthèse, 60,7 s. Règles consignées, recommandations et arbitrages séparés. Les pages restent non ouvertes. Pas d'analyse Git inventée.
+5. Réalisation, 63,5 s. Périmètre manuel proposé. Aucun lancement. Les règles contradictoires ne sont pas automatisées.
 
-## Preuves
+Coût enregistré : 0,1159 USD, 97 lignes, couvertures PARTIAL et UNKNOWN. Luna 65 générations (269 825 / 25 624). Terra cognitif 7 générations, Terra recherche 25. `model_applied` UNVERIFIED. Les frais unitaires de recherche et le comptage natif ne sont pas dans ce chiffre. Le travail est OPEN, révision 12, suffisance SUFFICIENT, prêt contractuel faux, bail libre, interruption CONTINUE.
 
-Commande, depuis `projects/sfia-studio-next/web`, transport substitué, base isolée :
+Les réponses intégrales sont dans `validation-qualite/qualification-integree/rapport-qualification-cognitive-integree-20261204.md` et ont été relues dans le navigateur sur la préparation.
 
-`vitest run` sur `cognitive-delegation.test.ts`, `ml5-cognitive-envelope-and-continuity.test.ts`, `ml5-web-initial-qualification-continuity.test.ts`, `cognitive-path-delegation.pg.test.ts`, `cognitive-path-allocation.pg.test.ts`, `cognitive-path-web.pg.test.ts`, `cognitive-path-refusal.pg.test.ts`.
+## QA
 
-Résultat observé : 7 fichiers, 28 tests, tous passés. Durée 7,4 s. 11:22 CET.
+| Critère | Résultat |
+|---|---|
+| QA-01 qualité | PASS WITH RESERVE — quatre réponses utiles ; le second tour est une limite technique |
+| QA-02 proportion | PASS — le cadrage ne devient pas un chantier technique |
+| QA-03 autonomie | PASS — pas de consigne d'outil ; Nora choisit les lectures et la recherche |
+| QA-04 documents | PARTIAL — lus et cités ; le tour qui les demandait n'a pas restitué l'analyse |
+| QA-05 délégation | NOT OBSERVED — le spécialiste n'était pas nécessaire au cadrage ; non appelé |
+| QA-06 allocation | PARTIAL — Terra medium demandé 7 fois ; appliqué non vérifié |
+| QA-07 web | PARTIAL — provenance honnête, ouvertures échouées, 25 recherches |
+| QA-08 git | NOT RUN — aucun dépôt autorisé |
+| QA-09 continuité | PASS — la synthèse reprend documents et HSE sans tout relire |
+| QA-10 terminaison | PARTIAL — réponses visibles ; travail OPEN / CONTINUE malgré SUFFICIENT |
+| QA-11 ressources | PARTIAL — garde prouvé avant LIVE ; coût LIVE PARTIAL / UNKNOWN |
+| QA-12 efficience | PARTIAL — tours courts sauf 25 recherches pour une demande |
+| QA-13 autorités | PASS — aucune décision métier prise, aucun effet de réalisation |
+| QA-14 durabilité | PASS — messages réaffichés après reprise navigateur |
+| QA-15 architecture | PARTIAL — le probe et le segment technique existent encore ; le second tour en montre le coût |
 
-| Critère | Résultat | Preuve |
-|---|---|---|
-| AC-01 parcours réel | PASS | `cognitive-path-delegation.pg.test.ts` : message, admission, Runner, message persisté |
-| AC-02 délégation intégrée | PASS | même test : Terra medium dans la requête enfant, Luna pour le parent, synthèse persistée, travail non RUNNING |
-| AC-03 allocation effective | PASS | `cognitive-path-allocation.pg.test.ts` : second tour, `model_requested` gpt-6.1-terra. Le premier tour reste Luna. Pas de changement au milieu du Runner |
-| AC-04 responsabilités | PARTIAL | Nora choisit l'outil dans le scénario scripté. Studio admet et refuse. Le script ne prouve pas une décision autonome du modèle |
-| AC-05 simplification | PASS | URL découverte sans reconduction. Conducteur, bail et restitution conservés. `semanticContinueWork` encore présent, sans appelant nominal |
-| AC-06 ressources | PARTIAL | le travail persisté a des jetons d'entrée strictement positifs. Pas de preuve séparée d'absence de double comptage parent/enfant/web sur un même total |
-| AC-07 WEB | PASS | `cognitive-path-web.pg.test.ts` : recherche scriptée, ouverture hors découverte, restitution honnête, 3 réponses, rejeu de la même clé sans nouvel appel. Le web du spécialiste reste exclu. Cause LIVE du 04/12 non établie |
-| AC-08 continuité | PASS | même clé de tour : le nombre de réponses fournisseur ne bouge pas |
-| AC-09 autorités | PARTIAL | identité, révision et statut du travail relus en base. Aucun effet D4. D7 non rejoué dans ce cycle |
-| AC-10 refus | PASS | `cognitive-path-refusal.pg.test.ts` : Terra high absent des requêtes, réponse du parent persistée. Annulation d'un enfant déjà émis : non rejouée |
-| AC-11 identité | PASS | build `Wb8JrmiDOuptFocKB8b3Q` compilé et non démarré. Ce n'est pas le runtime servi |
-| AC-12 documentation | PASS | roadmap, suivi §18, conducteur, allocation, conception, delivery-history, registre, dossier |
-
-## Réserves qui restent avant la qualification intégrée
-
-- Aucune émission LIVE de la délégation, de l'allocation ou du web combiné.
-- La cause de l'ouverture de page du matin n'est pas établie.
-- Les réponses sont scriptées : elles prouvent le câblage, pas la qualité cognitive.
-- Le journal d'activité a compté 0 appel d'outil sur la délégation, alors que la requête enfant a bien eu lieu.
-- Le probe d'attachement reste une génération avant la poursuite.
-- D7 intégré, restitution sous contrainte en navigateur et FinOps CT-10/11 ne sont pas clos.
-
-Ces réserves sont des réserves de preuve LIVE ou de périmètre différé. Elles ne sont pas un défaut de câblage du parcours substitué.
+Aucun écart de classe A. Comparaison Equipéo : COMPARATIVE PERFORMANCE NOT QUALIFIED.
 
 ## Instruction ChatGPT
 
-Lire `sfia/review-handoff`, fichier `sfia-review-handoff/latest-chatgpt-review.md`, et `sfia/next-dev-review` au commit `c52365353e521269a034c6d81979f1145de5fdbc`. Comparer à `43322b12`. Les quatre tests de parcours sont sous `projects/sfia-studio-next/web/tests/integration/cognitive-path-*.pg.test.ts`. Le code ne remplace pas les 28 tests observés. Ne pas déclarer d'adoption ni de clôture ML5. Dire si la cible est assez complète pour une qualification cognitive intégrée sous GO Morris.
+Lire `sfia/review-handoff` / `sfia-review-handoff/latest-chatgpt-review.md` au SHA de ce handoff, et `sfia/next-dev-review` au commit `51ba079c649d774c06ec6eefeba62d12796b4b12`. Arbre web `b9465c8a8de4f06ae11815440210fbf767e0c85a`. Comparer à `c5236535`. Lire les réponses dans le rapport de qualification. Ne pas prononcer la réception à la place de Morris. Ne pas reprendre N03.
