@@ -229,6 +229,12 @@ La première version ne prouvait pas l'admission Studio ni le bornage des vrais 
 
 L'adaptation du parent ne change pas le modèle au milieu d'un Runner. Une proposition admise s'applique à la prochaine invocation du même travail. Une proposition refusée conserve le couple déjà admis. Preuves sous transport substitué. Pas de LIVE de cette capacité. L'ouverture de page web du matin reste sans cause nouvelle. Aucun mécanisme historique n'a été retiré : le conducteur conserve la reprise technique, le bail et l'état terminal.
 
+## 22. Contrôle final — 04/12
+
+Trois points. Un probe inutilisable ne rattache plus au seul travail ouvert : il demande une clarification et ne le modifie pas. La lecture documentaire garde 500 caractères de l'extrait déjà rendu, pas le document. La page HSE `maintenance.htm` a été ouverte sans projet, couverture PARTIAL, deux recherches, une ouverture, 47,5 s, 0,0226 USD, build `46jsEaAfwGwF-AyLHP3hc`. Nora sépare ce qu'elle a lu de ses recommandations. Travail COMPLETE, suffisance SUFFICIENT, bail libre. Preuve : [contrôle final](../../../validation-qualite/qualification-integree/controle-final-refonte-cognitive-20261204.md).
+
+Réserves non levées : Git LIVE non joué ; délégation LIVE non observée ; modèle appliqué UNVERIFIED ; comparaison mono-agent non qualifiée ; FinOps CT-10/11 différé ; D7 non exhaustif. Réception non prononcée. N03 non repris.
+
 ## 21. Requalification ciblée — 04/12
 
 GO : documents et web, arrêt à 1 USD enregistré, sans Git. Préparation `prep_982b5582`. Analyse documentaire utile en 29,3 s sur `K0cMl9JuWsWxYPYQ0YpeS`. Recherche réelle : 4 recherches et 4 ouvertures en 111 s sur `YqtUCsWscmwab7Zu-CrgM`, texte non rendu faute de scope de session. Dernier tour sur `JTBFYlTgivYZDuWk206k5` : aucune nouvelle recherche, réutilisation des synthèses, 57,5 s. Travail OPEN / AWAIT_PILOT / SUFFICIENT, bail libre. Coût 0,0885 USD. Rapport : [requalification](../../../validation-qualite/qualification-integree/rapport-requalification-cognitive-20261204.md). Réponses intégrales versionnées à côté. Réception non prononcée. N03 non repris.

@@ -937,6 +937,27 @@ export type PublicOpenResult = {
   citation?: import("./web-source-citation").WebSourceCitation;
 };
 
+/** Guarantees shared by an opened page, with or without a project session. */
+export function openPageReadLimits(input: {
+  session: boolean;
+  redirectFollowed: boolean;
+  truncated: boolean;
+}): string[] {
+  return [
+    "WEB_LIVE_FETCH",
+    "UNTRUSTED_WEB_CONTENT",
+    "NO_AUTHORITY",
+    "EGRESS_DNS_CHECKED",
+    "EGRESS_PINNED_CONNECT",
+    ...(input.redirectFollowed ? ["REDIRECT_FOLLOWED_ONCE"] : []),
+    input.truncated ? "EXCERPT_TRUNCATED" : "EXCERPT_BOUNDED",
+    "PAGE_NOT_FULLY_CONSULTED",
+    ...(input.session
+      ? []
+      : ["SESSION_SCOPE_MISSING", "PAGE_TEXT_RETURNED_WITHOUT_SESSION"]),
+  ];
+}
+
 function resolveOpenSessionScope(input: {
   cognitiveWorkId?: string | null;
   projectId?: string | null;
@@ -1386,18 +1407,18 @@ export async function executePublicWebOpenPage(input: {
       const text = bounded.text;
       const fp = createHash("sha256").update(text).digest("hex").slice(0, 16);
       if (!scope) {
+        // The open slot was reserved by assertDirectOpenAllowed before the fetch.
+        commitDirectOpen();
         return {
           status: "AVAILABLE",
           coverage: "PARTIAL",
           url,
           excerpt: text.slice(0, 6000),
-          limits: [
-            "SESSION_SCOPE_MISSING",
-            "PAGE_TEXT_RETURNED_WITHOUT_SESSION",
-            "WEB_LIVE_FETCH",
-            "EGRESS_DNS_CHECKED",
-            "EGRESS_PINNED_CONNECT",
-          ],
+          limits: openPageReadLimits({
+            session: false,
+            redirectFollowed,
+            truncated: Boolean(bounded.truncated),
+          }),
           mode: "LIVE",
           contentKind: "html",
           contentFingerprint: fp,
@@ -1410,15 +1431,12 @@ export async function executePublicWebOpenPage(input: {
         text,
         contentFingerprint: fp,
         limits: [
-          "WEB_LIVE_FETCH",
-          "UNTRUSTED_WEB_CONTENT",
-          ...(redirectFollowed ? ["REDIRECT_FOLLOWED_ONCE"] : []),
-          "NO_AUTHORITY",
-          "EGRESS_DNS_CHECKED",
-          "EGRESS_PINNED_CONNECT",
+          ...openPageReadLimits({
+            session: true,
+            redirectFollowed,
+            truncated: Boolean(bounded.truncated),
+          }),
           `PINNED_${pinned.pinnedAddress}`,
-          bounded.truncated ? "EXCERPT_TRUNCATED" : "EXCERPT_BOUNDED",
-          "PAGE_NOT_FULLY_CONSULTED",
         ],
         bytesObtained: Buffer.byteLength(text, "utf8"),
         sourceTruncated: Boolean(bounded.truncated),

@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## Checkpoint courant — 04/12/2026 : corrections de sortie, réception non prononcée
+## Checkpoint courant — 04/12/2026 : contrôle final, réception non prononcée
+
+[Contrôle](controle-final-refonte-cognitive-20261204.md). Page HSE lue sans projet, extrait partiel distingué des recommandations de Nora. Rattachement non inventé après un probe inutilisable. Build `46jsEaAfwGwF-AyLHP3hc`. Git, délégation LIVE, modèle appliqué, comparaison et FinOps restent ouverts. NOT ADOPTED. N03 non repris.
+
+## Checkpoint précédent — 04/12/2026 : corrections de sortie, réception non prononcée
 
 [Requalification](rapport-requalification-cognitive-20261204.md). Analyse documentaire utile. Travail suffisant en attente du Pilote. Recherche web ramenée à 4 appels, pages jointes mais texte non encore revu dans une réponse. Git non joué. NOT ADOPTED. N03 non repris.
 

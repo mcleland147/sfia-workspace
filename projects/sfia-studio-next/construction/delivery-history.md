@@ -1,3 +1,11 @@
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-FINAL-RECEPTION-CHECK
+
+- **Date** : 2026-12-04
+- **Cycle** : 09 QA / Critical / INC
+- **Nature** : trois contrôles de sortie. Rattachement non inventé. Extrait documentaire borné. Page HSE lue sans projet, couverture PARTIAL, 0,0226 USD, build `46jsEaAfwGwF-AyLHP3hc`. Réception non prononcée.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : READY FOR RECEPTION WITH RESERVES
+
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-EXIT-CORRECTIONS
 
 - **Date** : 2026-12-04

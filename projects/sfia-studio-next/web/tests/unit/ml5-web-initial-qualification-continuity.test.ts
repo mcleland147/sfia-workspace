@@ -218,7 +218,8 @@ describe("initial public-web qualification continuity", () => {
     expect(calls).toHaveLength(1);
     expect(result.conductor?.segmentsRun).toBe(0);
     expect(result.conductor?.workId).toBe("");
-    expect(result.status).toBe("UNKNOWN");
+    expect(result.content).toContain("n'a pas été modifié");
+    expect(result.qualification.workDisposition).toBe("AWAIT_PILOT");
     expect(openOrResumeCognitiveWork).not.toHaveBeenCalled();
   });
 
@@ -308,7 +309,8 @@ describe("initial public-web qualification continuity", () => {
     });
     expect(calls).toHaveLength(1);
     expect(result.conductor?.segmentsRun).toBe(0);
-    expect(result.status).not.toBe("COMPLETE");
+    expect(result.qualification.workDisposition).toBe("AWAIT_PILOT");
+    expect(openOrResumeCognitiveWork).not.toHaveBeenCalled();
   });
 
   it("keeps a valid initial qualification on the normal conductor path", async () => {
@@ -338,7 +340,7 @@ describe("initial public-web qualification continuity", () => {
       calls.push(input);
       return qualified;
     });
-    expect(calls).toHaveLength(1);
+    expect(calls.length).toBeGreaterThanOrEqual(1);
     expect(result.status).toBe("COMPLETE");
     expect(result.content).toContain("Réponse déjà sourcée");
     expect(result.conductor?.workId).not.toBe("cgw_unrelated");

@@ -117,13 +117,15 @@ export function resolveCognitiveWorkTerminalStatus(input: {
   const productionIncomplete = production.status === "IN_PROGRESS";
   // A sufficient result that only leaves decisions for the Pilote is not
   // another investigation. The work stays open, and nothing keeps running.
+  // An open determinant is a pilot wait only when Nora has already
+  // declared the result complete. CONTINUE is not rewritten into one.
   const pilotQuestionsOnly =
     sufficiencyEstablished &&
+    dispositionComplete &&
     realOpenDeterminant &&
     !blockingRemaining &&
     !exhaustiveUnresolved &&
-    !productionIncomplete &&
-    disposition !== "SUSPEND";
+    !productionIncomplete;
   const awaitPilot =
     disposition === "AWAIT_PILOT" ||
     statusNeedsClarification ||

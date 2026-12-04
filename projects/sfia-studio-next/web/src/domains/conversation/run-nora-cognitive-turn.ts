@@ -1378,7 +1378,17 @@ export async function runNoraCognitiveTurn(
         work.status === "SUSPENDED",
     );
     if (isTechnicalQualificationFailure(probeReply)) {
-      if (!(attachmentProbeUsed && openWorks.length === 1)) {
+      // A failed qualification does not choose a work. One open work is not
+      // evidence that this request continues it.
+      if (attachmentProbeUsed && openWorks.length === 1) {
+        attachment = {
+          forceNew: false,
+          workId: null,
+          reason: "ATTACHMENT_UNDETERMINED",
+          needsClarify: true,
+          parentWorkId: null,
+        };
+      } else {
         return {
           ...probeReply,
           conductor: {
@@ -1393,12 +1403,6 @@ export async function runNoraCognitiveTurn(
           },
         };
       }
-      attachment = {
-        workId: openWorks[0]!.id,
-        forceNew: false,
-        reason: "ATTACHMENT_PROBE_UNUSABLE",
-        parentWorkId: null,
-      };
     } else {
       attachment = await resolveCognitiveWorkAttachment({
         pilotId: input.pilotId,
@@ -1422,14 +1426,19 @@ export async function runNoraCognitiveTurn(
   // C20: ambiguity / clarify — do not invent a new cognitive work; return AWAIT_PILOT.
   if (attachment.needsClarify) {
     const clarifyText =
-      "Plusieurs travaux cognitifs sont candidats. Précisez lequel continuer (identifiant) ou confirmez une demande indépendante.";
+      attachment.reason === "ATTACHMENT_UNDETERMINED"
+        ? "Je n'ai pas pu établir si cette demande poursuit le travail déjà ouvert. Ce travail n'a pas été modifié. Dites-moi s'il faut le continuer ou traiter une demande indépendante."
+        : "Plusieurs travaux cognitifs sont candidats. Précisez lequel continuer (identifiant) ou confirmez une demande indépendante.";
     const basePolicy = buildCognitivePolicy(input.userText, undefined, {
       profileHint: "analyse",
     });
     const clarify: NoraGenerateResult = probeReply
       ? {
           ...probeReply,
-          content: probeReply.content?.trim() || clarifyText,
+          content:
+            attachment.reason === "ATTACHMENT_UNDETERMINED"
+              ? clarifyText
+              : probeReply.content?.trim() || clarifyText,
           status: "COMPLETE",
         }
       : {
@@ -1457,6 +1466,7 @@ export async function runNoraCognitiveTurn(
       status: "NEEDS_CLARIFICATION",
       workDisposition: "AWAIT_PILOT",
       cognitiveWorkRelation: "CLARIFY",
+      intents: [],
       replyDraft:
         clarify.qualification.replyDraft ||
         clarify.content ||
@@ -1470,7 +1480,7 @@ export async function runNoraCognitiveTurn(
       conductor: {
         workId: "",
         revision: 0,
-        segmentsRun: probeReply ? 1 : 0,
+        segmentsRun: attachment.reason === "ATTACHMENT_UNDETERMINED" ? 0 : probeReply ? 1 : 0,
         resumed: false,
         suspended: false,
         suspendReason: null,
