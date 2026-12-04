@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
-import { maxTurnsForPolicy } from "@/domains/conversation/cognitive-policy";
+import {
+  maxTurnsForPolicy,
+  noteSubstitutedProviderTransport,
+} from "@/domains/conversation/cognitive-policy";
 import type { CognitivePolicy } from "@/domains/conversation/cognitive-policy";
 import { carryUnconsumedProbeResources } from "@/domains/conversation/run-nora-cognitive-turn";
 import {
@@ -43,14 +46,17 @@ describe("experimental SDK turn ceiling", () => {
 
   afterEach(() => {
     delete process.env.SFIA_EXPERIMENTAL_SDK_MAX_TURNS;
+    noteSubstitutedProviderTransport(false);
   });
 
-  it("keeps the historical ceiling unless the experimental value is exactly 32", () => {
-    expect(maxTurnsForPolicy(policy)).toBe(8);
-    process.env.SFIA_EXPERIMENTAL_SDK_MAX_TURNS = "16";
+  it("keeps the historical ceiling unless 32 is confined to a substituted transport", () => {
     expect(maxTurnsForPolicy(policy)).toBe(8);
     process.env.SFIA_EXPERIMENTAL_SDK_MAX_TURNS = "32";
+    expect(maxTurnsForPolicy(policy)).toBe(8);
+    noteSubstitutedProviderTransport(true);
     expect(maxTurnsForPolicy(policy)).toBe(32);
+    noteSubstitutedProviderTransport(false);
+    expect(maxTurnsForPolicy(policy)).toBe(8);
   });
 });
 

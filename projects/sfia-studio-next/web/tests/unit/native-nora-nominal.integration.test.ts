@@ -115,8 +115,7 @@ describe("nominal Nora without a campaign", () => {
         expect(guardSeen).toBe(true);
         expect(counts).toBe(1);
         expect(responses).toBe(1);
-        expect(maxOutput).toBeGreaterThan(0);
-        expect(maxOutput).toBeLessThan(2_000_000);
+        expect(maxOutput).toBe(128_000);
         expect(result.modelRequested).toBe("gpt-6-luna");
         expect(result.qualification.status).toBe("QUALIFIED");
         expect(result.content).toContain("nominale");

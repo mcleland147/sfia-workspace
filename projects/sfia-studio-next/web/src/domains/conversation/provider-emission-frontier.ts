@@ -33,10 +33,12 @@ import {
 } from "./provider-response-continuity";
 import {
   admitModelEffort,
+  getResourceCatalogEntry,
   type CognitiveEffort,
   type CognitiveModelId,
   type ResourceAdmissionMode,
 } from "./cognitive-resources";
+import { noteSubstitutedProviderTransport } from "./cognitive-policy";
 import { cognitiveEnvelopeLimits } from "./cognitive-work";
 
 function admissionModeFromEnv(
@@ -1522,6 +1524,57 @@ function residualOutputTokens(
   return room;
 }
 
+/**
+ * Minimum of the bounds that actually apply to one Responses generation.
+ * The cumulative envelope is not a per-request output capacity.
+ */
+export function effectiveResponsesOutputBound(input: {
+  modelId: string | null;
+  nativeInput: number | null;
+  explicitOutput: number | null;
+  guard: CognitiveResourceGuard | null;
+}): { ok: true; tokens: number } | { ok: false; reason: string } {
+  const modelId = input.modelId?.trim() ?? "";
+  if (
+    modelId !== "gpt-6-luna" &&
+    modelId !== "gpt-6.1-terra" &&
+    modelId !== "gpt-6.2-sol"
+  ) {
+    return { ok: false, reason: "COGNITIVE_MODEL_UNKNOWN" };
+  }
+  const entry = getResourceCatalogEntry(modelId);
+  if (!entry) return { ok: false, reason: "COGNITIVE_MODEL_UNKNOWN" };
+  if (input.nativeInput == null) {
+    return { ok: false, reason: "COGNITIVE_BOUNDS_UNAVAILABLE" };
+  }
+  if (
+    entry.maxInputTokensDeclared != null &&
+    input.nativeInput > entry.maxInputTokensDeclared
+  ) {
+    return { ok: false, reason: "COGNITIVE_INPUT_ABOVE_DECLARED" };
+  }
+  const contextRoom = entry.contextMaxTokens - input.nativeInput;
+  if (contextRoom <= 0) {
+    return { ok: false, reason: "COGNITIVE_CONTEXT_EXHAUSTED" };
+  }
+  const bounds = [entry.outputMaxTokens, contextRoom];
+  if (input.guard) {
+    const residual = residualOutputTokens(input.guard, input.nativeInput);
+    if (residual == null) {
+      return { ok: false, reason: "RESTITUTION_RESERVE_HELD" };
+    }
+    bounds.push(residual);
+  }
+  if (input.explicitOutput != null && input.explicitOutput > 0) {
+    bounds.push(input.explicitOutput);
+  }
+  const tokens = Math.min(...bounds);
+  if (!Number.isFinite(tokens) || tokens <= 0) {
+    return { ok: false, reason: "COGNITIVE_BOUNDS_UNAVAILABLE" };
+  }
+  return { ok: true, tokens: Math.floor(tokens) };
+}
+
 function admitCognitiveResourceEmission(
   kind: EmissionAttemptKind | undefined,
   bounds: { input: number | null; output: number | null },
@@ -2716,20 +2769,20 @@ export function createFrontierAwareFetch(
           sfia_input_count_fingerprint: countFingerprint,
         };
       }
-      if (demonstrableOutputTokenBound(bodyJson) == null) {
-        const ceiling = residualOutputTokens(
-          cognitiveGuard,
-          nativeInputTokenBound(bodyJson),
+      const decided = effectiveResponsesOutputBound({
+        modelId: typeof bodyJson.model === "string" ? bodyJson.model : null,
+        nativeInput: nativeInputTokenBound(bodyJson),
+        explicitOutput: demonstrableOutputTokenBound(bodyJson),
+        guard: cognitiveGuard,
+      });
+      if (!decided.ok) {
+        throw new ProviderEmissionRefusedError(
+          "CAMPAIGN_ENVELOPE_EXHAUSTED",
+          decided.reason,
         );
-        if (ceiling == null) {
-          throw new ProviderEmissionRefusedError(
-            "CAMPAIGN_ENVELOPE_EXHAUSTED",
-            nativeInputTokenBound(bodyJson) == null
-              ? "COGNITIVE_BOUNDS_UNAVAILABLE"
-              : "RESTITUTION_RESERVE_HELD",
-          );
-        }
-        bodyJson = { ...bodyJson, max_output_tokens: ceiling };
+      }
+      if (demonstrableOutputTokenBound(bodyJson) !== decided.tokens) {
+        bodyJson = { ...bodyJson, max_output_tokens: decided.tokens };
       }
       body = JSON.stringify(bodyJson);
     }
@@ -3054,6 +3107,7 @@ export async function ensureFrontierOpenAIClientInstalled(input?: {
     await clientInstallPromise;
     return { keyFingerprint: installedClientKeyFp };
   }
+  noteSubstitutedProviderTransport(Boolean(input?.fetch));
   clientInstallPromise = (async () => {
     const [{ setDefaultOpenAIClient }, OpenAIMod] = await Promise.all([
       import("@openai/agents"),
@@ -3094,6 +3148,7 @@ export function getInstalledFrontierClientKeyFp(): string | null {
 export function __resetFrontierOpenAIClientInstallForTests(): void {
   clientInstallPromise = null;
   installedClientKeyFp = null;
+  noteSubstitutedProviderTransport(false);
 }
 
 export function canonicalPayloadFingerprint(fields: Record<string, string>): string {

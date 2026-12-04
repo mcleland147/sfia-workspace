@@ -551,6 +551,20 @@ export function buildCognitivePolicy(
 }
 
 /**
+ * Set only when the frontier client was installed with a substituted fetch.
+ * The experimental turn env alone must not raise a LIVE client.
+ */
+let substitutedProviderTransport = false;
+
+export function noteSubstitutedProviderTransport(active: boolean): void {
+  substitutedProviderTransport = active;
+}
+
+export function substitutedProviderTransportActive(): boolean {
+  return substitutedProviderTransport;
+}
+
+/**
  * maxTurns for Runner — model↔tool loop budget from policy.
  * NOT identical to provider HTTP call count; no silent hard cap of 12.
  * Gap: SDK maxTurns ≠ maxProviderCalls — documented honestly in reason/meta.
@@ -558,7 +572,11 @@ export function buildCognitivePolicy(
 export function maxTurnsForPolicy(policy: CognitivePolicy): number {
   // Morris 04/12: 32 SDK turns for substituted-transport qualification only.
   // Operational profiles stay on their historical ceilings. Any other value is ignored.
-  if ((process.env.SFIA_EXPERIMENTAL_SDK_MAX_TURNS ?? "").trim() === "32") {
+  // The env flag alone does not raise a client that uses the real fetch.
+  if (
+    substitutedProviderTransport &&
+    (process.env.SFIA_EXPERIMENTAL_SDK_MAX_TURNS ?? "").trim() === "32"
+  ) {
     return 32;
   }
   return Math.max(2, policy.budgets.maxProviderCalls);

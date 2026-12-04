@@ -11,6 +11,9 @@
 | 2026-12-01 | Calque visuel 12.17 / 12.04e / 12.21 | Overlay et Pixel Diff locaux | Revue Morris ouverte |
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+> **Checkpoint factuel du 04/12/2026.** [Suivi des capacités et preuves](../../construction/chantiers-actifs/convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md). Dernier snapshot 74900acf/Handoff 1007a0ab soumis à revue : nominal hors campagne, service/PostgreSQL et rejeu même clé rapportés, build isolé. Aucun critère CA/CT/Q/SEM promu par ce seul checkpoint ; D7, navigateur et LIVE restent à qualifier. R5 IN PROGRESS / ML5 OPEN / N01–N02 ACCEPTED WITH RESERVES / N03 ON HOLD / N04–N08 NOT RUN / R6 NOT STARTED / NO RELEASE / NOT ADOPTED. CT-10/11 différés. Aucun GO LIVE, délégation, PR, merge ou promotion.
+
+
 > **Régularisation finale du 29 novembre 2026.** La confirmation opposable désigne le contrat exact et la révision qui l'a produite. Le contrôle après claim relit cette qualification. Une mission indépendante reçoit une intervention nouvelle. NO RELEASE. NOT ADOPTED.
 
 > **Consolidation du 29 novembre 2026.** La mission inscrite au contrat est la réalisation demandée. Un texte non établi ou des critères absents ne passent pas READY. Une révision cognitive plus récente ne requalifie le même contenu que si son applicabilité est confirmée. Le mandat doit citer cette qualification. Une mission nouvelle reçoit sa propre identité. NO RELEASE. NOT ADOPTED.

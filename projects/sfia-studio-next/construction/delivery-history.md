@@ -1,3 +1,11 @@
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-CATALOG-BOUND
+
+- **date_local**: 2026-12-04 (Europe/Paris)
+- **base**: `9a183b56dc9dd229bc51275d9a9611c012fd345d` après fast-forward documentaire depuis `72509f5a`. Aucun commit produit de ce passage.
+- **borne**: sortie effective = minimum du reliquat d'enveloppe, du catalogue (128 000) et de la fenêtre de contexte. Les 32 tours exigent un transport substitué.
+- **preuves**: tests de borne, nominal simple, neuf tours hors campagne, PostgreSQL e2e déjà établi. Navigateur cognitif non rejoué.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-APPLICATION
 
 - **date_local**: 2026-12-04 (Europe/Paris)
