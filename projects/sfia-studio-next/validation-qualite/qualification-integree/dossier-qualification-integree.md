@@ -1,6 +1,12 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## Checkpoint courant — 03/12/2026 : essai LIVE WEB Equipéo défavorable
+## Checkpoint courant — 04/12/2026 : transformation cognitive, qualification technique intermédiaire
+
+[Suivi des capacités et gates](../../construction/chantiers-actifs/convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md). La décision du 04/12 et le contrat v2.0 prévalent pour les travaux futurs ; acquis historiques conservés. Dernier candidat [74900acf](https://github.com/mcleland147/sfia-workspace/tree/74900acf59118eeb43c745a68e38325882cd6e57/projects/sfia-studio-next) et [Handoff 1007a0ab](https://github.com/mcleland147/sfia-workspace/blob/1007a0ab53e684a1b61f55b823dd2eb01ea13fbe/sfia-review-handoff/latest-chatgpt-review.md) soumis à revue : SDK/adaptateur/garde sous transport substitué, nominal hors campagne, isolation des états, service + PostgreSQL et rejeu même clé rapportés ; build isolé cB_qOojG0IvIyCwGiaJOr. D7, navigateur cognitif, allocation adaptative effective et LIVE restent à qualifier. DEV servi ancien build WbRA397NzCIeK0Hi_0fLt. 32 tours expérimentaux uniquement ; Luna Medium initiale et enveloppes historiques conservées. Borne de sortie nominale proposée à arbitrer ; g-live-env-test non réutilisable en l'état, pas de reconstruction fictive.
+
+R5 IN PROGRESS / ML5 OPEN / N01–N02 ACCEPTED WITH RESERVES / N03 ON HOLD / N04–N08 NOT RUN / R6 NOT STARTED / NO RELEASE / NOT ADOPTED. CT-10/11 différés. Aucun GO LIVE, délégation, PR, merge ou promotion. Les checkpoints suivants sont historiques ; les mesures UI ne constituent pas les totaux serveur établis ultérieurement. Aucun gain LIVE démontré.
+
+## Checkpoint historique — 03/12/2026 : essai LIVE WEB Equipéo défavorable
 
 Essai utilisateur DEV du 03/12 sur candidat `7391b90a`, construction `822bead2`, build `WbRA397NzCIeK0Hi_0fLt` après remise en service REAL (`64aebaae`). Recherche WEB approfondie Equipéo (Q06, rapprochée de N02-07 sans équivalence stricte) : ~12 min perçues, aucune restitution, interruption/reprise et tentative non résolue côté interface ; état terminal serveur non établi. FinOps : 25 requêtes fournisseur observées, 6 groupes de segments, 1 066 810 tokens (somme des lignes), 589 s de durée de générations affichée, 0,61 USD estimation partielle, frais WEB inconnus. **LIVE WEB USER OUTCOME FAILED — EFFICIENCY NOT VALIDATED.**
 

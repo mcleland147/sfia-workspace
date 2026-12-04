@@ -1,6 +1,16 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 4 DÉCEMBRE 2026 : conduite native et délégation adaptative, alignement D2
+## ÉTAT COURANT — 4 DÉCEMBRE 2026 : socle cognitif natif en qualification applicative
+
+GO de construction distinct du D2 historique. [Suivi opérationnel de référence](../construction/chantiers-actifs/convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md) : capacités, acquis, preuves, travaux restants, réserves et gates.
+
+Dernier candidat [74900acf](https://github.com/mcleland147/sfia-workspace/tree/74900acf59118eeb43c745a68e38325882cd6e57/projects/sfia-studio-next) et [Handoff 1007a0ab](https://github.com/mcleland147/sfia-workspace/blob/1007a0ab53e684a1b61f55b823dd2eb01ea13fbe/sfia-review-handoff/latest-chatgpt-review.md) soumis à revue : SDK/adaptateur/garde sous transport substitué, nominal hors campagne, isolation des états, service + PostgreSQL et rejeu même clé rapportés ; build isolé cB_qOojG0IvIyCwGiaJOr. D7, navigateur cognitif, allocation adaptative effective et LIVE restent à qualifier. DEV servi ancien build WbRA397NzCIeK0Hi_0fLt. 32 tours expérimentaux uniquement ; Luna Medium initiale et enveloppes historiques conservées. Borne de sortie nominale proposée à arbitrer ; g-live-env-test non réutilisable en l'état, pas de reconstruction fictive.
+
+Capacité 1 en qualification ; gate technique puis qualification cognitive LIVE sous GO distinct, réception mono-agent avant capacité 2 (Agents as Tools read-only), comparaison et qualification intégrée. R5 IN PROGRESS / ML5 OPEN / N01–N02 ACCEPTED WITH RESERVES / N03 ON HOLD / N04–N08 NOT RUN / R6 NOT STARTED / NO RELEASE / NOT ADOPTED. CT-10/11 différés. Aucun GO LIVE, délégation, PR, merge ou promotion.
+
+Le checkpoint suivant décrit l'alignement D2 historique et non les autorisations courantes.
+
+## Checkpoint historique — 4 DÉCEMBRE 2026 : conduite native et délégation adaptative, alignement D2
 
 Morris valide les sept orientations et les dispositions de transformation, puis autorise l'alignement normatif borné des cinq documents sur la branche candidate. [Décision du 04/12](decisions/2026-12-04-conduite-cognitive-native-et-delegation.md) · [conducteur aligné](../architecture-technique/conducteur-cognitif-et-production-nora.md) · [contrat d'efficience v2.0](../architecture-technique/nora/contrat-efficience-investigations-cognitives.md) · [conception et faisabilité](../architecture-technique/nora/convergence-openai-studio/conception-conduite-cognitive-et-delegation.md).
 
