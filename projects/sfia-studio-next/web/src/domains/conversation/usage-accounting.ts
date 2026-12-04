@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { cognitiveWorks, providerUsageObservations } from "@/db/schema";
 import type { CognitiveModelId } from "./cognitive-resources/resource-catalog";
@@ -107,6 +107,53 @@ export function buildIdempotencyKey(input: IdempotencyKeyInput): string {
     input.callOrdinal != null ? String(input.callOrdinal) : "",
   ].join("\0");
   return createHash("sha256").update(canonical, "utf8").digest("hex");
+}
+
+/**
+ * A replay that learns the work or the segment must update the original row.
+ * The historical key formula stays unchanged, so an already attributed row is not rewritten.
+ */
+async function reuseStableEmission(
+  keyInput: IdempotencyKeyInput,
+  patch: { cognitiveWorkId?: string | null; segmentIndex?: number | null },
+): Promise<{ id: string } | null> {
+  const attributedKey = buildIdempotencyKey(keyInput);
+  const stableKey = buildIdempotencyKey({
+    ...keyInput,
+    cognitiveWorkId: null,
+    segmentIndex: null,
+  });
+  const keys = attributedKey === stableKey ? [attributedKey] : [stableKey, attributedKey];
+  const existing = (
+    await db
+      .select({
+        id: providerUsageObservations.id,
+        cognitiveWorkId: providerUsageObservations.cognitiveWorkId,
+        segmentIndex: providerUsageObservations.segmentIndex,
+      })
+      .from(providerUsageObservations)
+      .where(inArray(providerUsageObservations.idempotencyKey, keys))
+      .limit(1)
+  )[0];
+  if (!existing) return null;
+  const nextWork = existing.cognitiveWorkId ?? patch.cognitiveWorkId ?? null;
+  const nextSegment = existing.segmentIndex ?? patch.segmentIndex ?? null;
+  if (nextWork !== existing.cognitiveWorkId || nextSegment !== existing.segmentIndex) {
+    await db
+      .update(providerUsageObservations)
+      .set({ cognitiveWorkId: nextWork, segmentIndex: nextSegment })
+      .where(
+        and(
+          eq(providerUsageObservations.id, existing.id),
+          isNull(providerUsageObservations.cognitiveWorkId),
+        ),
+      );
+  }
+  return { id: existing.id };
+}
+
+function uniqueLimits(limits: readonly string[]): string[] {
+  return [...new Set(limits.map((item) => item.trim()).filter(Boolean))];
 }
 
 function isCognitiveModelId(value: string): value is CognitiveModelId {
@@ -293,7 +340,20 @@ export type ProbeUsageClaim = {
   conversationId?: string | null;
   turnId?: string | null;
   cognitiveWorkId: string;
+  segmentIndex?: number | null;
 };
+
+export function parentGenerationMarker(generationId: string): string {
+  return `PARENT_GENERATION:${generationId.trim()}`;
+}
+
+export function exactParentGenerationId(limits: readonly string[] | null | undefined): string | null {
+  const marker = (limits ?? []).find((item) => item.startsWith("PARENT_GENERATION:"));
+  if (!marker) return null;
+  const id = marker.slice("PARENT_GENERATION:".length).trim();
+  if (!id || id.includes("%") || id.includes('"')) return null;
+  return id;
+}
 
 const probeClaims = new Map<string, ProbeUsageClaim>();
 const usageWriteInflight = new Map<string, Promise<void>>();
@@ -375,13 +435,25 @@ function claimMatchesObservation(
 }
 
 /** Apply a validated claim onto a row that is still unattributed. The idempotency key stays unchanged. */
+function claimForObservation(input: ProviderUsageObservationInput): ProbeUsageClaim | null {
+  const ownId = textOrEmpty(input.generationId);
+  const parentId = exactParentGenerationId(input.limits);
+  const claim =
+    (ownId ? probeClaims.get(ownId) : undefined) ??
+    (parentId ? probeClaims.get(parentId) : undefined) ??
+    null;
+  if (!claim || !claimMatchesObservation(claim, input)) return null;
+  return claim;
+}
+
 function claimedWorkId(input: ProviderUsageObservationInput): string | null {
   if (textOrEmpty(input.cognitiveWorkId)) return null;
-  const generationId = textOrEmpty(input.generationId);
-  if (!generationId) return null;
-  const claim = probeClaims.get(generationId);
-  if (!claim || !claimMatchesObservation(claim, input)) return null;
-  return claim.cognitiveWorkId;
+  return claimForObservation(input)?.cognitiveWorkId ?? null;
+}
+
+function claimedSegmentIndex(input: ProviderUsageObservationInput): number | null {
+  if (input.segmentIndex != null) return input.segmentIndex;
+  return claimForObservation(input)?.segmentIndex ?? null;
 }
 
 /**
@@ -406,6 +478,7 @@ export async function attributeConsumedProbeUsage(
     projectId: textOrEmpty(claim.projectId) || null,
     conversationId: textOrEmpty(claim.conversationId) || null,
     turnId: textOrEmpty(claim.turnId) || null,
+    segmentIndex: claim.segmentIndex ?? null,
   };
   const work = (
     await db
@@ -443,6 +516,8 @@ export async function attributeConsumedProbeUsage(
           projectId: providerUsageObservations.projectId,
           conversationId: providerUsageObservations.conversationId,
           turnId: providerUsageObservations.turnId,
+          segmentIndex: providerUsageObservations.segmentIndex,
+          limitsJson: providerUsageObservations.limitsJson,
         })
         .from(providerUsageObservations)
         .where(
@@ -462,6 +537,33 @@ export async function attributeConsumedProbeUsage(
         await late;
         found = await readRows();
       }
+    }
+    const marker = parentGenerationMarker(generationId).replace(/[\\%_]/g, (char) => `\\${char}`);
+    const childCandidates = await db
+        .select({
+          id: providerUsageObservations.id,
+          cognitiveWorkId: providerUsageObservations.cognitiveWorkId,
+          projectId: providerUsageObservations.projectId,
+          conversationId: providerUsageObservations.conversationId,
+          turnId: providerUsageObservations.turnId,
+          segmentIndex: providerUsageObservations.segmentIndex,
+          limitsJson: providerUsageObservations.limitsJson,
+        })
+        .from(providerUsageObservations)
+        .where(
+          and(
+            eq(providerUsageObservations.ownerPilotId, ownerPilotId),
+            eq(providerUsageObservations.preparationId, preparationId),
+            sql`${providerUsageObservations.limitsJson}::text LIKE ${`%"${marker}"%`} ESCAPE '\\'`,
+            sql`(${providerUsageObservations.lane} IS NULL OR ${providerUsageObservations.lane} = ${lane})`,
+          ),
+        );
+    const children = childCandidates.filter(
+      (row) => exactParentGenerationId(row.limitsJson) === generationId,
+    );
+    const seen = new Set(found.map((row) => row.id));
+    for (const child of children) {
+      if (!seen.has(child.id)) found.push(child);
     }
     if (found.length === 0) {
       releaseProbeClaimWhenIdle(generationId, normalized);
@@ -498,7 +600,13 @@ export async function attributeConsumedProbeUsage(
       if (row.cognitiveWorkId) continue;
       const written = await db
         .update(providerUsageObservations)
-        .set({ cognitiveWorkId })
+        .set({
+          cognitiveWorkId,
+          segmentIndex: row.segmentIndex ?? normalized.segmentIndex ?? null,
+          turnId: row.turnId ?? normalized.turnId,
+          conversationId: row.conversationId ?? normalized.conversationId,
+          projectId: row.projectId ?? normalized.projectId,
+        })
         .where(
           and(
             eq(providerUsageObservations.id, row.id),
@@ -548,8 +656,14 @@ export async function recordProviderUsageObservation(
       : estimateCostUsd(usageSlice, modelForTariff, estimateOpts);
 
   const mergedLimits = [...new Set([...(input.limits ?? []), ...cost.limits])];
+  const costCoverage =
+    cost.costCoverage === "KNOWN" &&
+    mergedLimits.includes("WEB_SEARCH_FEE_NOT_IN_TOKEN_TARIFF")
+      ? "PARTIAL"
+      : cost.costCoverage;
   const id = randomUUID();
   const cognitiveWorkId = claimedWorkId(input) ?? input.cognitiveWorkId ?? null;
+  const segmentIndex = claimedSegmentIndex(input);
 
   const inserted = await db
     .insert(providerUsageObservations)
@@ -565,7 +679,7 @@ export async function recordProviderUsageObservation(
       conversationId: input.conversationId ?? null,
       turnId: input.turnId ?? null,
       cognitiveWorkId,
-      segmentIndex: input.segmentIndex ?? null,
+      segmentIndex,
       generationId: input.generationId ?? null,
       operation: input.operation ?? null,
       attemptId: input.attemptId ?? null,
@@ -583,7 +697,7 @@ export async function recordProviderUsageObservation(
       tariffVersion: cost.tariffVersion,
       estimatedCostUsd:
         cost.estimatedCostUsd == null ? null : String(cost.estimatedCostUsd),
-      costCoverage: cost.costCoverage,
+      costCoverage,
       status: input.status,
       granularity: input.granularity,
       providerResponseId: input.providerResponseId ?? null,
@@ -685,16 +799,24 @@ async function recordPerRequestUsages(
   for (let i = 0; i < entries.length; i++) {
     const entry = entries[i]!;
     const callOrdinal = baseOrdinal + i;
-    const idempotencyKey = buildIdempotencyKey({
+    const keyInput = {
       ...scope,
-      granularity: "REQUEST",
+      granularity: "REQUEST" as const,
       operation: input.operation,
       attemptId: input.attemptId,
       generationId: input.generationId,
       segmentIndex: input.segmentIndex,
       providerResponseId: input.providerResponseId,
       callOrdinal,
+    };
+    const existing = await reuseStableEmission(keyInput, {
+      cognitiveWorkId: input.cognitiveWorkId,
+      segmentIndex: input.segmentIndex,
     });
+    if (existing) {
+      last = { inserted: false, id: existing.id };
+      continue;
+    }
     last = await recordProviderUsageObservation({
       ...observationCommon(input),
       inputTokens: entry.inputTokens,
@@ -704,9 +826,43 @@ async function recordPerRequestUsages(
       reasoningTokens: entry.reasoningTokens,
       providerRequests: 1,
       granularity: "REQUEST",
-      idempotencyKey,
+      idempotencyKey: buildIdempotencyKey(keyInput),
       limits: baseLimits,
+      durationMs: null,
     });
+  }
+  if (input.durationMs != null) {
+    const durationKey = {
+      ...scope,
+      granularity: "GENERATION_AGGREGATE" as const,
+      operation: input.operation,
+      attemptId: input.attemptId,
+      generationId: input.generationId,
+      segmentIndex: input.segmentIndex,
+      providerResponseId: input.providerResponseId,
+      callOrdinal: null,
+    };
+    const existingDuration = await reuseStableEmission(durationKey, {
+      cognitiveWorkId: input.cognitiveWorkId,
+      segmentIndex: input.segmentIndex,
+    });
+    if (!existingDuration) {
+      await recordProviderUsageObservation({
+        ...observationCommon(input),
+        inputTokens: null,
+        outputTokens: null,
+        totalTokens: null,
+        cachedInputTokens: null,
+        reasoningTokens: null,
+        providerRequests: null,
+        granularity: "GENERATION_AGGREGATE",
+        costCoverage: "UNKNOWN",
+        estimatedCostUsd: null,
+        idempotencyKey: buildIdempotencyKey(durationKey),
+        limits: uniqueLimits([...baseLimits, "GENERATION_DURATION_ONLY"]),
+        durationMs: input.durationMs,
+      });
+    }
   }
   return last;
 }
@@ -765,7 +921,7 @@ export async function recordNoraProviderUsageFromRunResult(
   }
 
   const scope = idempotencyScope(input);
-  const idempotencyKey = buildIdempotencyKey({
+  const keyInput = {
     ...scope,
     granularity,
     operation: input.operation,
@@ -774,7 +930,12 @@ export async function recordNoraProviderUsageFromRunResult(
     segmentIndex: input.segmentIndex,
     providerResponseId: input.providerResponseId,
     callOrdinal: input.callOrdinal,
+  };
+  const existing = await reuseStableEmission(keyInput, {
+    cognitiveWorkId: input.cognitiveWorkId,
+    segmentIndex: input.segmentIndex,
   });
+  if (existing) return { inserted: false, id: existing.id };
 
   return recordProviderUsageObservation({
     ...observationCommon(input),
@@ -785,7 +946,7 @@ export async function recordNoraProviderUsageFromRunResult(
     reasoningTokens: snapshot.reasoningTokens,
     providerRequests: snapshot.providerRequests,
     granularity,
-    idempotencyKey,
+    idempotencyKey: buildIdempotencyKey(keyInput),
     limits: aggregateLimits,
   });
 }
@@ -823,12 +984,16 @@ async function recordNoraProviderUsageWithHttpCorrelationBody(
     return recordNoraProviderUsageFromRunResult(input);
   }
 
+  const incoming = input.correlationLimits ?? [];
   if (httpAttempts.length === 1) {
     const http = httpAttempts[0]!;
-    const correlationLimits = [httpAttemptLimitMarker(http.attemptId)];
-    if (sdkAttemptId && sdkAttemptId !== http.attemptId) {
-      correlationLimits.push(`SDK_ATTEMPT:${sdkAttemptId}`);
-    }
+    const correlationLimits = uniqueLimits([
+      ...incoming,
+      httpAttemptLimitMarker(http.attemptId),
+      ...(sdkAttemptId && sdkAttemptId !== http.attemptId
+        ? [`SDK_ATTEMPT:${sdkAttemptId}`]
+        : []),
+    ]);
     return recordNoraProviderUsageFromRunResult({
       ...input,
       attemptId: http.attemptId,
@@ -836,11 +1001,12 @@ async function recordNoraProviderUsageWithHttpCorrelationBody(
     });
   }
 
-  const correlationLimits = [
+  const correlationLimits = uniqueLimits([
+    ...incoming,
     "MULTI_HTTP_ATTEMPT_AGGREGATE",
     ...httpAttempts.map((h) => httpAttemptLimitMarker(h.attemptId)),
-  ];
-  if (sdkAttemptId) correlationLimits.push(`SDK_ATTEMPT:${sdkAttemptId}`);
+    ...(sdkAttemptId ? [`SDK_ATTEMPT:${sdkAttemptId}`] : []),
+  ]);
 
   const primary = await recordNoraProviderUsageFromRunResult({
     ...input,
@@ -851,16 +1017,21 @@ async function recordNoraProviderUsageWithHttpCorrelationBody(
   // Per-HTTP companion rows are correlation markers only — not billable request increments.
   for (let i = 0; i < httpAttempts.length; i++) {
     const http = httpAttempts[i]!;
-    const idempotencyKey = buildIdempotencyKey({
+    const keyInput = {
       ...scope,
-      granularity: "REQUEST",
+      granularity: "REQUEST" as const,
       operation: input.operation,
       attemptId: http.attemptId,
       generationId: input.generationId,
       segmentIndex: input.segmentIndex,
       providerResponseId: input.providerResponseId,
       callOrdinal: 900 + i,
+    };
+    const existing = await reuseStableEmission(keyInput, {
+      cognitiveWorkId: input.cognitiveWorkId,
+      segmentIndex: input.segmentIndex,
     });
+    if (existing) continue;
     await recordProviderUsageObservation({
       ...observationCommon(input),
       attemptId: http.attemptId,
@@ -874,13 +1045,14 @@ async function recordNoraProviderUsageWithHttpCorrelationBody(
       providerRequests: null,
       costCoverage: "PARTIAL",
       estimatedCostUsd: null,
-      idempotencyKey,
-      limits: [
+      idempotencyKey: buildIdempotencyKey(keyInput),
+      limits: uniqueLimits([
+        ...incoming,
         "HTTP_ATTEMPT_CORRELATION_ONLY",
         "HTTP_ATTEMPT_USAGE_UNKNOWN",
         httpAttemptLimitMarker(http.attemptId),
         ...(sdkAttemptId ? [`SDK_ATTEMPT:${sdkAttemptId}`] : []),
-      ],
+      ]),
     });
   }
 

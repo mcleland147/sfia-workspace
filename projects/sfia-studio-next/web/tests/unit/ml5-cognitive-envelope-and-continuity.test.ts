@@ -163,17 +163,17 @@ describe("unread public web discovery", () => {
   const discovered = {
     status: "UNKNOWN" as const,
     qualification: {
-      status: "UNAVAILABLE" as const,
+      status: "QUALIFIED" as const,
       goal: "Dates de fin de support PostgreSQL",
-      workDisposition: "SUSPEND" as const,
+      workDisposition: "CONTINUE" as const,
     },
     observedToolSources: [
       { kind: "WEB", coverage: "DISCOVERED" },
     ],
   };
 
-  it("continues once when pages were discovered and not read", () => {
-    expect(continueToOpenDiscoveredWeb({ priorSources: [], reply: discovered })).toBe(true);
+  it("does not open another segment when pages were discovered and not read", () => {
+    expect(continueToOpenDiscoveredWeb({ priorSources: [], reply: discovered })).toBe(false);
   });
 
   it("does not loop after a discovery was already attested", () => {
@@ -222,6 +222,30 @@ describe("unread public web discovery", () => {
         requestText: "Depuis quand le port USB-C est-il obligatoire ?",
         reply: { ...discovered, qualification: { status: "UNAVAILABLE", goal: "" } },
       }),
-    ).toBe(true);
+    ).toBe(false);
+  });
+
+  it("does not open discovered pages on suspend or on a sufficient result", () => {
+    expect(
+      continueToOpenDiscoveredWeb({
+        priorSources: [],
+        reply: {
+          ...discovered,
+          qualification: { ...discovered.qualification, workDisposition: "SUSPEND" },
+        },
+      }),
+    ).toBe(false);
+    expect(
+      continueToOpenDiscoveredWeb({
+        priorSources: [],
+        reply: {
+          ...discovered,
+          qualification: {
+            ...discovered.qualification,
+            investigationSufficiency: "SUFFICIENT",
+          },
+        },
+      }),
+    ).toBe(false);
   });
 });

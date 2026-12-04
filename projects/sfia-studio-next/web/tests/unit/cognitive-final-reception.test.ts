@@ -1,0 +1,210 @@
+/**
+ * Final reception checks: attachment is not invented, a real document
+ * excerpt survives a structured failure, and an opened page stays untrusted.
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
+import { boundedDocumentReadNote } from "@/domains/conversation/d4-read-tools";
+import {
+  composeTechnicalBoundaryReply,
+  type NoraGenerateResult,
+} from "@/domains/conversation/nora-adapter";
+import { resolveCognitiveWorkTerminalStatus } from "@/domains/conversation/cognitive-conductor-terminal";
+import { openPageReadLimits } from "@/domains/conversation/public-web-search-frontier";
+
+const openOrResumeCognitiveWork = vi.fn();
+const heartbeatCognitiveWork = vi.fn();
+const checkpointCognitiveWork = vi.fn();
+const releaseCognitiveWorkLease = vi.fn();
+const listCognitiveWorksForPreparation = vi.fn();
+const getCognitiveWork = vi.fn();
+
+vi.mock("@/domains/conversation/cognitive-work", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/domains/conversation/cognitive-work")>();
+  return {
+    ...actual,
+    openOrResumeCognitiveWork: (...args: unknown[]) => openOrResumeCognitiveWork(...args),
+    heartbeatCognitiveWork: (...args: unknown[]) => heartbeatCognitiveWork(...args),
+    checkpointCognitiveWork: (...args: unknown[]) => checkpointCognitiveWork(...args),
+    releaseCognitiveWorkLease: (...args: unknown[]) => releaseCognitiveWorkLease(...args),
+    listCognitiveWorksForPreparation: (...args: unknown[]) =>
+      listCognitiveWorksForPreparation(...args),
+    getCognitiveWork: (...args: unknown[]) => getCognitiveWork(...args),
+  };
+});
+
+const OPEN_ID = "cgw_open_existing";
+
+function openWork() {
+  return {
+    id: OPEN_ID,
+    ownerPilotId: "pilot",
+    preparationId: "prep",
+    projectId: null,
+    conversationId: "conv",
+    status: "OPEN" as const,
+    revision: 3,
+    ownerToken: "tok",
+    leaseUntil: new Date(Date.now() + 60_000),
+    objective: "Suivre les interventions",
+    expectedOutcome: "",
+    state: createEmptyInvestigation("Suivre les interventions"),
+    resources: { segmentCalls: 1 },
+    production: { kind: "NONE" as const, status: "IDLE" as const, parts: [] },
+    interruptCause: "AWAIT_PILOT",
+  };
+}
+
+function reply(over: Record<string, unknown>): NoraGenerateResult {
+  return {
+    content: "Réponse.",
+    status: "COMPLETE",
+    generationId: "gen_probe",
+    mode: "deterministic-fixture",
+    modelRequested: "gpt-6-luna",
+    modelApplied: null,
+    effortRequested: "medium",
+    effortApplied: null,
+    attempts: [],
+    toolCallsObserved: 0,
+    d4CharsReturned: 0,
+    observedToolSources: [],
+    qualification: {
+      schemaVersion: "ml4c-sem-qual-v1",
+      status: "QUALIFIED",
+      goal: "Suivre les interventions",
+      projectIntention: "",
+      desiredOutcome: "",
+      initialScope: "",
+      proposedProjectName: "",
+      intents: [],
+      clarifications: [],
+      replyDraft: "Réponse.",
+      workDisposition: "COMPLETE",
+      investigationSufficiency: "SUFFICIENT",
+      ...over,
+    },
+  } as unknown as NoraGenerateResult;
+}
+
+describe("final reception checks", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    const current = openWork();
+    listCognitiveWorksForPreparation.mockResolvedValue([current]);
+    getCognitiveWork.mockResolvedValue(current);
+    heartbeatCognitiveWork.mockResolvedValue(true);
+    releaseCognitiveWorkLease.mockResolvedValue(undefined);
+    openOrResumeCognitiveWork.mockImplementation(async (args: { workId?: string | null; forceNew?: boolean }) => ({
+      work: { ...current, id: args.forceNew ? "cgw_new" : args.workId || "cgw_new", revision: 4 },
+      resumed: !args.forceNew,
+      ownerToken: "tok",
+    }));
+    checkpointCognitiveWork.mockImplementation(async (input: { workId: string }) => ({
+      ...current,
+      id: input.workId,
+      revision: 5,
+    }));
+  });
+
+  async function turn(generate: () => Promise<NoraGenerateResult>) {
+    const { runNoraCognitiveTurn } = await import("@/domains/conversation/run-nora-cognitive-turn");
+    return runNoraCognitiveTurn({
+      pilotId: "pilot",
+      preparationId: "prep",
+      userText: "Une demande dont le rattachement n'est pas établi.",
+      contextSnippets: [],
+      knowledgeSnippets: [],
+      pilotageSnippets: [],
+      generateReply: async () => generate(),
+    });
+  }
+
+  it("does not attach a failed qualification to the only open work", async () => {
+    const failed = reply({});
+    failed.status = "UNKNOWN";
+    failed.qualification = { ...failed.qualification, status: "UNAVAILABLE", goal: "" };
+    const result = await turn(async () => failed);
+    expect(result.conductor?.workId ?? "").not.toBe(OPEN_ID);
+    expect(openOrResumeCognitiveWork).not.toHaveBeenCalled();
+    expect(result.content).toContain("n'a pas été modifié");
+    expect(result.qualification.workDisposition).toBe("AWAIT_PILOT");
+  });
+
+  it("keeps an explicit continuation on the proposed work", async () => {
+    await turn(async () =>
+      reply({
+        cognitiveWorkRelation: "CONTINUE",
+        proposedCognitiveWorkId: OPEN_ID,
+        workDisposition: "CONTINUE",
+      }),
+    );
+    const calls = openOrResumeCognitiveWork.mock.calls.map(
+      (call) => call[0] as { workId?: string | null; forceNew?: boolean },
+    );
+    expect(calls.some((call) => call.workId === OPEN_ID && call.forceNew !== true)).toBe(true);
+  });
+
+  it("opens an independent work instead of reusing the open one", async () => {
+    await turn(async () =>
+      reply({
+        cognitiveWorkRelation: "INDEPENDENT",
+        workDisposition: "COMPLETE",
+      }),
+    );
+    const calls = openOrResumeCognitiveWork.mock.calls.map(
+      (call) => call[0] as { workId?: string | null; forceNew?: boolean },
+    );
+    expect(calls.some((call) => call.forceNew === true)).toBe(true);
+    expect(calls.some((call) => call.workId === OPEN_ID && call.forceNew !== true)).toBe(false);
+  });
+
+  it("uses the bounded text of a real document read after a structured failure", () => {
+    const marker = boundedDocumentReadNote("");
+    const excerpt = boundedDocumentReadNote(
+      "Une intervention urgente doit être prise en charge le jour même. ".repeat(30),
+    );
+    expect(marker).toBe("read_project_document_revision");
+    expect(excerpt).toContain("le jour même");
+    expect(excerpt.length).toBeLessThanOrEqual(501);
+    const ignored = marker === "read_project_document_revision" ? "" : marker;
+    const kept = `Règles : ${excerpt}`;
+    const built = composeTechnicalBoundaryReply(
+      ["Lectures effectuées :", "• Document · CONSULTED — Règles"],
+      [ignored, kept].filter(Boolean),
+    );
+    expect(built.content).toContain("le jour même");
+    expect(built.content).not.toContain("read_project_document_revision :");
+    expect(built.qualification.status).toBe("UNAVAILABLE");
+  });
+
+  it("does not turn a continuation into a pilot wait just because a question is open", () => {
+    const terminal = resolveCognitiveWorkTerminalStatus({
+      suspended: false,
+      production: { status: "IDLE" },
+      qualification: reply({ workDisposition: "CONTINUE" }).qualification,
+      investigation: {
+        sufficiency: "SUFFICIENT",
+        questions: [{ id: "rule", importance: "DETERMINANT", status: "OPEN" }],
+        remainingWork: [],
+      },
+    });
+    expect(terminal.awaitPilot).toBe(false);
+    expect(terminal.interruptCause).toBe("CONTINUE");
+  });
+
+  it("keeps an unscoped page untrusted and without authority", () => {
+    const limits = openPageReadLimits({
+      session: false,
+      redirectFollowed: true,
+      truncated: false,
+    });
+    expect(limits).toEqual(expect.arrayContaining([
+      "UNTRUSTED_WEB_CONTENT",
+      "NO_AUTHORITY",
+      "SESSION_SCOPE_MISSING",
+      "PAGE_TEXT_RETURNED_WITHOUT_SESSION",
+      "REDIRECT_FOLLOWED_ONCE",
+    ]));
+  });
+});

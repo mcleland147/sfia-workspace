@@ -25,7 +25,7 @@ describe("ML5 A — investigation-state", () => {
     };
     const next = evaluateContractReadiness(state);
     expect(next.contractReady).toBe(false);
-    expect(next.sufficiency).toBe("INSUFFICIENT");
+    expect(next.sufficiency).toBe("UNKNOWN");
     expect(next.contractReadyBlockedReason).toMatch(/q1/);
   });
 
@@ -65,7 +65,7 @@ describe("ML5 A — investigation-state", () => {
     };
     const next = evaluateContractReadiness(state);
     expect(next.contractReady).toBe(true);
-    expect(next.sufficiency).toBe("SUFFICIENT");
+    expect(next.sufficiency).toBe("UNKNOWN");
   });
 
   it("C18: instruction+criteria alone is not READY without CONSULTED sources", () => {
@@ -83,7 +83,7 @@ describe("ML5 A — investigation-state", () => {
       sufficiency: "UNKNOWN",
     });
     expect(next.contractReady).toBe(false);
-    expect(next.sufficiency).toBe("INSUFFICIENT");
+    expect(next.sufficiency).toBe("UNKNOWN");
   });
 
   it("refuses READY on empty investigation (C15 positive sufficiency)", () => {
@@ -92,8 +92,8 @@ describe("ML5 A — investigation-state", () => {
     expect(next.sufficiency).not.toBe("SUFFICIENT");
   });
 
-  it("C17: prior BUDGET_EXHAUSTED does not sticky-block positive re-evaluation", () => {
-    const next = evaluateContractReadiness({
+  it("C17: BUDGET_EXHAUSTED stays visible; a cleared false poison can be re-evaluated", () => {
+    const poisoned = evaluateContractReadiness({
       ...createEmptyInvestigation("mission"),
       desiredOutcome: "x",
       sufficiency: "BUDGET_EXHAUSTED",
@@ -109,8 +109,15 @@ describe("ML5 A — investigation-state", () => {
         },
       ],
     });
-    expect(next.contractReady).toBe(true);
-    expect(next.sufficiency).toBe("SUFFICIENT");
+    expect(poisoned.sufficiency).toBe("BUDGET_EXHAUSTED");
+    expect(poisoned.contractReady).toBe(true);
+    const cleared = evaluateContractReadiness({
+      ...poisoned,
+      sufficiency: "UNKNOWN",
+      contractReadyBlockedReason: null,
+    });
+    expect(cleared.sufficiency).toBe("UNKNOWN");
+    expect(cleared.contractReady).toBe(true);
   });
 
   it("does not treat lexical miss as demonstrated absence", () => {

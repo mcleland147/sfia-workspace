@@ -5,9 +5,17 @@ import type { NextConfig } from "next";
  * Playwright E2E runner sets STUDIO_E2E=1 → dedicated `.next-e2e` cache.
  */
 const isE2E = process.env.STUDIO_E2E === "1";
+const distDir =
+  process.env.SFIA_DIST_DIR === "qa"
+    ? ".next-qa"
+    : process.env.SFIA_DIST_DIR === "live"
+      ? ".next-live"
+      : isE2E
+        ? ".next-e2e"
+        : ".next";
 
 const nextConfig: NextConfig = {
-  distDir: isE2E ? ".next-e2e" : ".next",
+  distDir,
   /**
    * Keep @cursor/sdk external — Turbopack otherwise tries to load
    * `*.js.LICENSE.txt` as modules ("Unknown module type") and breaks

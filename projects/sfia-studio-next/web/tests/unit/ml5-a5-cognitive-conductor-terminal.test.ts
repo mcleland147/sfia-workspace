@@ -59,7 +59,7 @@ describe("A.5 — cognitive work terminal status", () => {
     expect(r.status).toBe("OPEN");
   });
 
-  it("ignores open determinant questions when disposition is COMPLETE", () => {
+  it("does not finish when disposition is COMPLETE but a determinant question stays open", () => {
     const r = resolveCognitiveWorkTerminalStatus({
       suspended: false,
       production: { status: "COMPLETE" },
@@ -75,7 +75,8 @@ describe("A.5 — cognitive work terminal status", () => {
         ],
       }),
     });
-    expect(r.status).toBe("COMPLETE");
+    expect(r.status).toBe("OPEN");
+    expect(r.awaitPilot).toBe(false);
   });
 
   it("stays OPEN when conductor suspended flag is set", () => {
@@ -95,17 +96,19 @@ describe("A.5 — cognitive work terminal status", () => {
       qualification: qual({ workDisposition: "COMPLETE" }),
     });
     expect(r.status).toBe("OPEN");
-    expect(r.awaitPilot).toBe(true);
+    expect(r.awaitPilot).toBe(false);
+    expect(r.interruptCause).toBe("CONTINUE");
   });
 
-  it("maps SUSPEND disposition to AWAIT_OR_SUSPEND interrupt", () => {
+  it("maps SUSPEND disposition to a suspension, not a pilot wait", () => {
     const r = resolveCognitiveWorkTerminalStatus({
       suspended: false,
       production: { status: "COMPLETE" },
       qualification: qual({ workDisposition: "SUSPEND" }),
     });
-    expect(r.status).toBe("OPEN");
-    expect(r.interruptCause).toBe("AWAIT_OR_SUSPEND");
+    expect(r.status).toBe("SUSPENDED");
+    expect(r.awaitPilot).toBe(false);
+    expect(r.interruptCause).toBe("SUSPEND");
   });
 
   it("E2 A.5 — CONTINUE keeps work OPEN even when production COMPLETE", () => {
@@ -115,7 +118,7 @@ describe("A.5 — cognitive work terminal status", () => {
       qualification: qual({ workDisposition: "CONTINUE" }),
     });
     expect(r.status).toBe("OPEN");
-    expect(r.awaitPilot).toBe(true);
+    expect(r.awaitPilot).toBe(false);
     expect(r.interruptCause).toBe("CONTINUE");
   });
 

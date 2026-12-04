@@ -65,7 +65,11 @@ import {
   getCognitiveWork,
 } from "@/domains/conversation/cognitive-work";
 import { loadInvestigationSnapshot } from "@/domains/conversation/investigation-persistence";
-import { evaluateContractReadiness as evaluateInvestigation } from "@/domains/conversation/investigation-state";
+import {
+  evaluateContractReadiness as evaluateInvestigation,
+  investigationAdmitsContractPreparation,
+  openCognitiveWorkAdmitsPreparation,
+} from "@/domains/conversation/investigation-state";
 import {
   getTechnicalContract,
   technicalContractFingerprint,
@@ -326,12 +330,14 @@ export async function assessTechnicalContractMandateApplicability(input: {
       };
     }
   }
-  // C24: OPEN (AWAIT_PILOT) admissible when investigation below is still contract-ready.
-  if (work.status !== "COMPLETE" && work.status !== "OPEN") {
-    return {
-      ok: false,
-      reason: `Travail cognitif ${work.status} — mandat non applicable`,
-    };
+  // C24: OPEN is admissible only when it is a human wait, and the investigation
+  // below is still contract-ready. Continuation and technical interruption are not.
+  const workAdmission = openCognitiveWorkAdmitsPreparation(
+    work.status,
+    work.interruptCause,
+  );
+  if (!workAdmission.ok) {
+    return { ok: false, reason: workAdmission.reason };
   }
   const envelope = evaluateGlobalResourceEnvelope(work.resources);
   if (!envelope.ok) {
@@ -355,19 +361,9 @@ export async function assessTechnicalContractMandateApplicability(input: {
   if (inv.cognitiveWorkId && inv.cognitiveWorkId !== workId) {
     return { ok: false, reason: "Investigation d'un autre travail cognitif" };
   }
-  if (
-    inv.sufficiency === "UNKNOWN" ||
-    inv.sufficiency === "BUDGET_EXHAUSTED" ||
-    inv.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION" ||
-    !inv.contractReady ||
-    inv.sufficiency !== "SUFFICIENT"
-  ) {
-    return {
-      ok: false,
-      reason:
-        inv.contractReadyBlockedReason ??
-        `Investigation non applicable (${inv.sufficiency})`,
-    };
+  const admission = investigationAdmitsContractPreparation(inv);
+  if (!admission.ok) {
+    return { ok: false, reason: admission.reason };
   }
   const consulted = inv.sources.filter(
     (s) => s.coverage === "CONSULTED" || s.coverage === "VERIFIED",

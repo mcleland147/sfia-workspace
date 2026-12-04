@@ -141,12 +141,43 @@ function lane(): string {
   return process.env.STUDIO_LANE?.trim() || "UNKNOWN";
 }
 
-function sourceSha(): string | null {
+function isolatedDistDir(): string | null {
+  const dist = (process.env.SFIA_DIST_DIR ?? "").trim();
+  if (dist === "live") return ".next-live";
+  if (dist === "qa") return ".next-qa";
+  if (dist === "e2e") return ".next-e2e";
+  return null;
+}
+
+/** Isolated runtimes must not inherit a stale shell stamp. */
+export function observedSourceSha(): string | null {
+  if (isolatedDistDir() && (process.env.SFIA_SOURCE_SHA_EXPLICIT ?? "").trim() !== "1") {
+    return null;
+  }
   const v = process.env.SFIA_SOURCE_SHA?.trim() || process.env.GITHUB_SHA?.trim() || "";
   return v || null;
 }
 
-function buildId(): string | null {
+/** The build file of the active isolated dist wins. A missing file stays unknown. */
+export function observedBuildId(): string | null {
+  const explicitPath = (process.env.SFIA_BUILD_ID_PATH ?? "").trim();
+  if (explicitPath) {
+    try {
+      const id = readFileSync(explicitPath, "utf8").trim();
+      return id || null;
+    } catch {
+      return null;
+    }
+  }
+  const dir = isolatedDistDir();
+  if (dir) {
+    try {
+      const id = readFileSync(join(process.cwd(), dir, "BUILD_ID"), "utf8").trim();
+      return id || null;
+    } catch {
+      return null;
+    }
+  }
   const v = process.env.SFIA_BUILD_ID?.trim() || "";
   return v || null;
 }
@@ -315,8 +346,8 @@ export function emitObs(partial: Omit<ObsEvent, "event_version" | "ts_utc" | "la
     event_version: OBS_EVENT_VERSION,
     ts_utc: new Date().toISOString(),
     lane: lane(),
-    source_sha: sourceSha() ?? null,
-    build_id: buildId() ?? null,
+    source_sha: observedSourceSha() ?? null,
+    build_id: observedBuildId() ?? null,
     ...partial,
     error_category: partial.error_category
       ? scrubString(String(partial.error_category)).slice(0, 120)

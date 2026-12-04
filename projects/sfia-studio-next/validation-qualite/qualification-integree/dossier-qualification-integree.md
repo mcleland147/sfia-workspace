@@ -1,0 +1,447 @@
+# SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
+
+## Checkpoint courant — 04/12/2026 : réception cognitive acceptée avec réserves
+
+Morris : **ACCEPTED WITH RESERVES — COGNITIVE REFACTORING** sur `d6a5fa36768d8a967e2e84c94d5b6b15855c1bfb`. Arbre web `a1b08e51fcc01d75c617c96d8337cbf422bed0fe`. Build servi `46jsEaAfwGwF-AyLHP3hc`. La réception ne qualifie pas Git, la délégation LIVE, le modèle appliqué, la comparaison d'architectures, le FinOps ni D7. Elle n'adopte pas le produit et ne clôt pas ML5. N03 reste ON HOLD : la reprise exige le candidat produit identifié, Intervenio conservé, une recette isolée et un GO distinct. Push, PR, merge et RECETTE ne sont pas engagés.
+
+## Checkpoint précédent — 04/12/2026 : contrôle final, réception non prononcée
+
+[Contrôle](controle-final-refonte-cognitive-20261204.md). Page HSE lue sans projet, extrait partiel distingué des recommandations de Nora. Rattachement non inventé après un probe inutilisable. Build `46jsEaAfwGwF-AyLHP3hc`. Git, délégation LIVE, modèle appliqué, comparaison et FinOps restent ouverts. NOT ADOPTED. N03 non repris.
+
+## Checkpoint précédent — 04/12/2026 : corrections de sortie, réception non prononcée
+
+[Requalification](rapport-requalification-cognitive-20261204.md). Analyse documentaire utile. Travail suffisant en attente du Pilote. Recherche web ramenée à 4 appels, pages jointes mais texte non encore revu dans une réponse. Git non joué. NOT ADOPTED. N03 non repris.
+
+## Checkpoint précédent — 04/12/2026 : qualification cognitive intégrée, réception non prononcée
+
+[Rapport](rapport-qualification-cognitive-integree-20261204.md). Build servi `xniGB4Gwgsx_F2Hn7N4bd`. Cinq réponses persistées et revues dans le navigateur. Réserves : limite technique au second tour, ouvertures de pages échouées sans cause nouvelle, 25 recherches, travail OPEN / CONTINUE malgré SUFFICIENT, Git non joué, modèle appliqué non vérifié. Coût enregistré 0,1159 USD, couverture incomplète. NOT ADOPTED. N03 non repris.
+
+## Checkpoint précédent — 04/12/2026 : parcours produit intégré, qualification non engagée
+
+Le parcours `postUserMessageAndNora` a été exécuté avec le SDK réel, un transport substitué et PostgreSQL `sfia_next_e2e`. Délégation Terra medium, allocation à la poursuite du même travail, refus de Terra high, recherche scriptée et ouverture refusée sans relance. Ce n'est pas une qualification cognitive LIVE. La cause de l'ouverture de page du matin n'est pas établie. D7 intégré et CT-10/11 restent ouverts. NOT ADOPTED.
+
+## Checkpoint précédent — 04/12/2026 : réception technique et préparation LIVE non exécutée
+
+[Suivi des capacités et gates](../../construction/chantiers-actifs/convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md).
+
+**Réception technique du socle : ACCEPTED WITH RESERVES BY MORRIS** sur [9f3dceaa](https://github.com/mcleland147/sfia-workspace/tree/9f3dceaa0b177fab551811392761c212389d3270/projects/sfia-studio-next), [QA/Handoff 3473e6a2](https://github.com/mcleland147/sfia-workspace/blob/3473e6a2cae81d466168f82d33429746bc31e44a/sfia-review-handoff/latest-chatgpt-review.md). Preuves déterministes SDK et PostgreSQL, non-régressions D7 de composant, perte d'ACK navigateur provoquée après persistance et récupération sans nouvelle génération, brouillon préservé. Build QA qc93WWKaftHacxsbF9Jbg, serveur isolé arrêté. La réception ne vaut ni validation cognitive LIVE, ni adoption, ni réception exhaustive D7. Réserves : allocation adaptative effective et synthèse cognitive sous contrainte non démontrées, minimum natif de sortie non confirmé, couverture D7 intégrée non exhaustive, CT-10/11 FinOps différés. g-live-env-test définitivement non réutilisable.
+
+**Pilotage réajusté — décision Morris du 04/12 :** construire par capacités cohérentes, vérifier localement les évolutions, qualifier globalement le résultat. Deux ou trois demandes LIVE ponctuelles en DEV suffisent pour apprécier la viabilité du socle reçu techniquement ; aucune campagne mono-agent exhaustive ni réception comparative préalable à la construction de la délégation. Qualification cognitive intégrée et comparaison pertinente sur la cible suffisamment complète, en fin de macro-lot. Tests déterministes, sécurité et non-régression proportionnés à chaque livraison ; réserves tracées, seuls les risques réellement bloquants imposent un arrêt. Aucun GO LIVE, BUILD, PR, merge ou promotion déduit.
+
+**Préparation historique du 04/12 — PREPARED / NOT RUN, non reçue, non reconduite comme gate :** [snapshot 81306257](https://github.com/mcleland147/sfia-workspace/tree/813062574b0490db4ae92b4e5ee60f3fad2542ce/projects/sfia-studio-next) / [Handoff c897456b](https://github.com/mcleland147/sfia-workspace/blob/c897456b88c81e968da6a06010927337761e031f/sfia-review-handoff/latest-chatgpt-review.md). Build `4lIup-GXI-RfHoa3kFY_M` non démarré selon Cursor ; campagne native-mono-agent-live-20261204-01 non créée, zéro appel rapporté. STOP budget historique conservé pour ce dispositif non autorisé ; propositions 5 USD, 1M et 32 tours provisoires non adoptées. Ce STOP ne constitue plus un chantier autonome à lever pour poursuivre la refonte. Les protections existantes, l'admission réelle, l'isolation DEV et le GO Morris avant émission restent obligatoires ; aucune réutilisation de g-live-env-test. Les risques techniques constatés demeurent à traiter selon leur impact réel, sans nouvelle mécanique de campagne.
+
+R5 IN PROGRESS / ML5 OPEN / N01–N02 ACCEPTED WITH RESERVES / N03 ON HOLD / N04–N08 NOT RUN / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / NOT ADOPTED.
+
+## Checkpoint précédent — 04/12/2026 : QA de sortie du socle mono-agent
+
+[Suivi des capacités et gates](../../construction/chantiers-actifs/convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md). La QA a exécuté PostgreSQL, des non-régressions D7 et une reprise navigateur après perte de la réponse, sur le build isolé `qc93WWKaftHacxsbF9Jbg`, port 3198, transport substitué, base `sfia_next_e2e`. Le DEV servi reste l'ancien build `WbRA397NzCIeK0Hi_0fLt`. La restitution cognitive sous contrainte et l'adaptation effective au-delà de Luna Medium restent des réserves. `g-live-env-test` n'est pas réutilisable. Réception non décidée à ce checkpoint QA ; décision ultérieure ACCEPTED WITH RESERVES sur 9f3dceaa ci-dessus. Pas de LIVE.
+
+R5 IN PROGRESS / ML5 OPEN / N01–N02 ACCEPTED WITH RESERVES / N03 ON HOLD / N04–N08 NOT RUN / R6 NOT STARTED / NO RELEASE / NOT ADOPTED. CT-10/11 différés. Aucun GO LIVE, délégation, PR, merge ou promotion. Les checkpoints suivants sont historiques ; les mesures UI ne constituent pas les totaux serveur établis ultérieurement. Aucun gain LIVE démontré.
+
+## Checkpoint historique — 03/12/2026 : essai LIVE WEB Equipéo défavorable
+
+Essai utilisateur DEV du 03/12 sur candidat `7391b90a`, construction `822bead2`, build `WbRA397NzCIeK0Hi_0fLt` après remise en service REAL (`64aebaae`). Recherche WEB approfondie Equipéo (Q06, rapprochée de N02-07 sans équivalence stricte) : ~12 min perçues, aucune restitution, interruption/reprise et tentative non résolue côté interface ; état terminal serveur non établi. FinOps : 25 requêtes fournisseur observées, 6 groupes de segments, 1 066 810 tokens (somme des lignes), 589 s de durée de générations affichée, 0,61 USD estimation partielle, frais WEB inconnus. **LIVE WEB USER OUTCOME FAILED — EFFICIENCY NOT VALIDATED.**
+
+Morris conserve A/B reçus avec réserves de construction et les acquis C ; finalisation FinOps différée (CT-10/11 partiels, contrat v1.0 inchangé). Gel des corrections et des nouveaux essais LIVE ; diagnostic causal read-only demandé, puis revue et arbitrage. N01/N02 réceptions historiques inchangées, N02-A-01/02/03 et MP-14/15/16 ouverts, Git LIVE non rejoué, N03 ON HOLD, N04–N08 NOT RUN, R5 IN PROGRESS, ML5 OPEN, R6 NOT STARTED, V01–V12 DEFERRED, NO RELEASE, NOT ADOPTED. Aucune PR/merge/promotion, aucune reprise de la tentative ni nettoyage historique.
+
+[rapport LIVE WEB Equipéo](rapport-essai-live-web-equipeo-20261203.md). L'essai ne valide ni Q05 (non apparié), ni Q06, ni l'ensemble Q01–Q14 ; Q04 Git non exécuté. Les autres checkpoints et métadonnées historiques ci-dessous décrivent leurs dates de publication, pas les autorisations courantes.
+
+## Checkpoint historique — 03/12/2026 : lot B livré pour revue
+
+Lot A reçu avec réserves pour poursuivre la construction. Lot B livré pour revue, construction `ffa9999e`, build DEV `Qt-svThAHDedWdoj0eLvG`. Qualification intégrée DEV non exécutée. Lot C non commencé. Les durées historiques ci-dessous restent des observations, pas une preuve du nouveau candidat.
+
+## Checkpoint précédent — diagnostic accepté et contrat de correction validé
+
+Diagnostic accepté avec réserves, [handoff FULL](https://github.com/mcleland147/sfia-workspace/blob/dfd8ce89b93a4cdc418195f17bd8174ed806df99/sfia-review-handoff/latest-chatgpt-review.md). Durées rapportées : N02-06 92 s, N02-07 438 s, MaintiPlan T08 13 min 34 s ; dossier interne v1 68 s. Continuation synthétique démontrée, recherches Terra répétées, charge cumulée distincte d'une fenêtre, usages Terra orphelins et frais hébergés non valorisés. Les 34 requêtes/922798 tokens/0,23 USD couvrent le travail repris, pas la seule relance ; nombre exact de recherches et latence Nora incomplets. Neuf usages non rattachés sur les deux tours, 0,186 USD estimé ; coût complet et rapprochement Analytics 0,84 USD journée restent incomplets. Aucune erreur de facturation fournisseur établie.
+
+[contrat d'efficience v1.0](../../architecture-technique/nora/contrat-efficience-investigations-cognitives.md) ; [décision Morris](../../governance/decisions/2026-12-03-efficience-investigations-cognitives.md). Trois lots/cycles distincts séquentiels : A — conduite, progression et terminaison ; B — consultations, réutilisation et provenance ; C — observabilité et FinOps. Revue et gate Morris entre lots ; candidat DEV publié par lot sous GO Git borné + FULL handoff ; qualification commune DEV après C. Objectifs indicatifs validés : WEB ciblé 120 s, Git approfondi 360 s à qualité comparable, jamais des limites d'exécution. Aucun mandat de delivery encore autorisé. Le corpus Q01–Q14, les critères et les gates du contrat gouvernent la qualification du correctif. N02-A-01/02/03 restent OPEN jusqu'à preuve ; N01 et MP-14/15/16 non clos. N03 ON HOLD, N04–N08 NOT RUN. Les observations et mesures précédentes restent historiques et sont précisées par le diagnostic. Pas de nouveau mandat Cursor ou LIVE ; pas de reprise historique des données. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NOT ADOPTED.
+
+| Champ | Valeur |
+|---|---|
+| Version | v0.7 — contrat d'efficience validé, trois lots séquentiels avant N03, 03/12/2026 |
+| Statut | DOCUMENTED — FUNCTIONAL CAMPAIGN IN PROGRESS / N01 ACCEPTED WITH RESERVES / CORRECTIVE MACRO-LOT INTEGRATED / POST-MERGE COMPLETE WITH RESERVES / N02 ACCEPTED WITH RESERVES / DIAGNOSTIC ACCEPTED WITH RESERVES / CORRECTIVE LOTS PLANNED / N03 ON HOLD |
+| Autorité | Morris décide des réceptions, réserves, mandats et gates ; ChatGPT prépare, analyse et revoit ; Cursor qualifie techniquement sous contrat SFIA v2.6 ; le Pilote exerce les HumanDecision dans le produit |
+| Mandat | GO Morris du 02/12 historique ; réception N01 et traitement par parcours du 03/12 ; réception DEV et RECETTE finale avec réserves ; GO ouverture PR/CI puis GO merge #694 sur 50c4bce3 et contrôles post-merge consommés ; GO D1 du 03/12 pour capitaliser qualification, préparation, rapport N01, Roadmap et delivery history sur docs/next-integrated-qualification. GO D1 complémentaire du 03/12 : réception N02 et consolidation avant diagnostic. Pas de nouveau delivery, mandat Cursor, nouvelle PR, promotion STABLE, release ou adoption. |
+| Baseline produit | main@d0544f44d8d9676dbe04682948f6daf90ec3a6a7, PR #694 mergée, arbre web bc75374facbe1538386b27f1564b414238e2d02b ; candidat RECETTE servi 50c4bce322f8bdd7879dd504a0dc7873ce88ec4b, même arbre. |
+| Base documentaire | [Dossier de préparation v0.8](dossier-preparation-qualification-integree.md), [rapport de travaux N01 v1.0](rapport-travaux-n01-20261203.md), [rapport N02 v1.0](rapport-qualification-n02-20261203.md), même branche documentaire ; [v0.5 historique](https://github.com/mcleland147/sfia-workspace/blob/731f9527e47d032bc60ea9de2696933497efc532/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md), [v0.4 historique](https://github.com/mcleland147/sfia-workspace/blob/999bf319abbd8b1e4729c8ea101e10569e9b122c/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md). |
+| Qualification | R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
+| Périmètre | Studio Next exclusivement ; Intervenio support de campagne RECETTE ; Equipéo/Novalis scénario complémentaire isolé en DEV pour réception des corrections N01. Aucun de ces projets fictifs n'est un produit à développer intégralement. |
+
+## Checkpoint historique v0.6 — 03/12/2026 : N02 réceptionné avec réserves, diagnostic d'efficience requis
+
+**N02 ACCEPTED WITH RESERVES BY MORRIS — DIAGNOSTIC REQUIRED BEFORE N03.** Les sept observations sont consolidées dans le [rapport N02 v1.0](rapport-qualification-n02-20261203.md). Ouverture du cadrage, continuité, challenge, Journal, points ouverts et dossier durable v1 favorables au périmètre observé. WEB : premier tour limité (aucune ouverture externe réussie affichée), relance utile avec consultations effectives visibles mais activité partielle. Incident d'efficience sur la relance : ~10 min perçues, 34 requêtes, 5 segments, 922798 tokens cumulés cache inclus, 0,23 USD estimé. Analytics OpenAI RECETTE : 0,84 USD journée UTC du 03/12, non attribuable au seul tour ; couverture complète et coûts WEB à diagnostiquer. Précédent Git T08 MaintiPlan documenté (~15 min, 40 requêtes, 909844 tokens, 6 segments, 1,05 USD estimé). Aucune cause racine présumée.
+
+Morris finalise N02 avec réserves et autorise la capitalisation D1 sur cette branche ; diagnostic technique à préparer ensemble avant N03, pas de GO Cursor/REAL nouveau. Intervenio conservé, aucune reprise rétroactive ; N01 et ses sept réserves restent inchangés. Le cycle métier Cadrage reste actif, conception fonctionnelle conditionnelle. N03–N08 NOT RUN. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / V01–V12 DEFERRED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+
+## Checkpoint historique v0.5 — 03/12/2026 : N01 intégré, reprise N02 préparée
+
+**N01 ACCEPTED WITH RESERVES — CORRECTIVE MACRO-LOT INTEGRATED — POST-MERGE COMPLETE WITH RESERVES.** Le GO Morris de fin de travaux et d'intégration, la réception RECETTE avec réserves, l'ouverture PR/CI puis le GO merge distinct ont été consommés. Le [rapport de travaux N01](rapport-travaux-n01-20261203.md) regroupe l'ensemble des travaux et preuves. Le dernier delivery 50c4bce3 est intégré via [PR #694](https://github.com/mcleland147/sfia-workspace/pull/694) à main d0544f44 ; [CI post-merge](https://github.com/mcleland147/sfia-workspace/actions/runs/47078884937) SUCCESS. Arbres dépôt, Next et web identiques au candidat reçu ; aucune migration, aucun redéploiement post-merge.
+
+**Reprise : N02 READY TO RESUME — NOT RUN.** La suspension corrective est levée sur preuves d'intégration et décision de continuation de Morris. N02–N08 restent NOT RUN. Le prochain chat reprend le même Intervenio en RECETTE, sans rejouer N01 ni recréer/reconsolider le projet. Ne pas donner les oracles complets à Nora. Les sept réserves de N01 et les réserves historiques restent ouvertes, traitées si impact concret puis en backlog review ; pas de nouvelle campagne de hardening. Les gates REAL de N06 et N07 restent distincts. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+
+### Checkpoint historique v0.4 — réception DEV Equipéo et finalisation restante
+
+**N01 reste ACCEPTED BY MORRIS WITH RESERVES ; N02 SUSPENDED PENDING CORRECTIONS.** Diagnostic effectué, deux deliveries candidats DEV publiés et revus ; réception exploratoire authentifiée Equipéo menée jusqu'à l'évolution métier du Journal. Morris donne GO pour capitaliser ces résultats et préparer le prochain macro-lot de finalisation ; cela ne vaut pas réception définitive ni promotion. Voir §8.1 (preuves et arbitrages) et §8.2 (registre et reliquats). Le candidat DEV `bf4c95a5def1d674cba45a31c0b0de121fb202ff` n'est pas mergé ; RECETTE reste sur main `a7942d3f` selon les preuves rapportées. Intervenio est conservé tel quel, sans reconsolidation rétroactive. Les réserves identifiées maintenant sont traitées dans le lot actuel ; aucun report volontaire vers N02–N04. La Roadmap de la branche documentaire reste au checkpoint du 02/12 ; le présent dossier est la trace opérationnelle courante de la campagne, sans mandat de modification de la Roadmap.
+
+### Checkpoint historique v0.3 — N01 reçu avec réserves, pause corrective
+
+**Décision Morris : N01 ACCEPTED WITH RESERVES.** Le sas et la création du projet Intervenio sont reçus dans leur périmètre utilisateur observé. La continuité structurée reste insuffisante ; Morris décide de traiter les écarts retenus avant N02. Cette réception ne vaut ni fermeture des anomalies ni preuve technique exhaustive. N02–N08 restent NOT RUN ; N02 SUSPENDED PENDING CORRECTIONS. Les variantes V01–V12 et réserves historiques différées conservent leur statut. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NOT ADOPTED.
+
+**Arbitrage opérationnel du 03/12, postérieur au 02/12 :** à la sortie de chaque parcours utilisateur, consolider les résultats et les anomalies dans ce dossier, puis décider des corrections utiles, les regrouper en un macro-lot cohérent, qualifier et retester avant le parcours suivant si des corrections sont retenues. Sans écart à traiter, poursuivre directement. La backlog review finale conserve les sujets volontairement reportés et les réserves résiduelles. Ne pas réintroduire le hardening différé ni ouvrir un cycle par anomalie. La stratégie nominale, les protections et les gates d'effets externes restent inchangés. Pour la campagne, ce checkpoint prime sur les formulations historiques v0.2 ci-dessous.
+
+## 1. Objet et référentiels
+
+Démontrer que le Pilote peut conduire un projet durable de bout en bout avec Nora : préparer, investiguer, capitaliser, piloter, décider, réaliser sous contrôle, consulter les résultats, décider de la suite et reprendre sans perte de contexte ni effet répété. Couvrir ML1–ML5 et les convergences ML4B/C/D, sans recommencer chaque recette historique.
+
+Références : [SEF v0.2](../../governance/SEF.md), [Roadmap](../../governance/roadmap.md), [ENV-01](../../governance/environnements-recette-et-promotions.md), [versioning](../../governance/product-versioning.md), [vision R1 §§2.30–2.36](../../cadrage/vision-produit.md), [sept E2E et 43 étapes](../../construction/historique-livraisons/reconciliation-produit/transversal/synthese-r1-e2e-gate-b.md), [registre ML5 — 99 exigences et 56 Q](../couverture/ml5-registre-couverture-et-revue-de-developpement.md), [contrat CA-01…10 et T-01…12](../contrats-acceptation/contrat-acceptation-cognition-et-realisation-gouvernee.md), [suivi réalisation gouvernée](../../construction/chantiers-actifs/suivi-realisation-gouvernee-et-resultats-ml5.md), [décision sémantique du 12/11](../../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md), [allocation/WEB technique](../../architecture-technique/allocation-cognitive-recherche-web-et-finops.md). La hiérarchie Git/preuves > décisions > documents > hypothèses s'applique.
+
+Le présent dossier est un cahier de campagne opérationnel, pas un registre concurrent ni un nouveau contrat normatif. Les identifiants N01–N08 et V01–V12 ci-dessous désignent uniquement des étapes de campagne ; les exigences et oracles restent dans leurs sources propriétaires. Les rattachements proposés ne prononcent aucun PASS. Le dossier de préparation reste la synthèse de capitalisation ; le présent dossier contient le mode opératoire de qualification et son suivi. Les divergences historiques sont qualifiées, pas effacées.
+
+**Arbitrage Morris du 02/12/2026 — recette fonctionnelle nominale :** SFIA Studio est actuellement un outil interne utilisé par Morris et éventuellement un second utilisateur de confiance, chacun avec son compte et son environnement Studio, travaillant sur les mêmes projets/dépôts avec des droits Git équivalents et le même compte Cursor. Le besoin n'est ni un SaaS commercialisé ni un cloisonnement confidentiel entre ces deux personnes. Qualifier d'abord la valeur produit et le parcours utilisateur de bout en bout ; les scénarios de révocation, d'isolation avancée, de concurrence, de double dispatch, de perte d'ACK et de défaillance/reprise technique forcée, ainsi que l'industrialisation complémentaire, sont reportés à un besoin ultérieur et à la revue du backlog. Ce report ne ferme aucun écart et ne désactive aucune protection existante. Les comptes distincts, droits effectifs, contrats/autorisation du Pilote, secrets, intégrité, isolation des lanes et limites des effets externes restent applicables. Aucune nouvelle capacité de partage, modification de politique d'accès ou architecture n'est décidée.
+
+**Priorité de la campagne :** expérience intégrée en RECETTE, valeur cognitive et cohérence fonctionnelle de Studio. Les preuves techniques déjà acquises soutiennent cette recette ; les investigations complémentaires ne sont déclenchées que par un écart concret ou un besoin explicitement arbitré. Aucune campagne parallèle de hardening. La validation du parcours nominal ne prouve pas une conformité exhaustive des 7 E2E, 43 étapes, 99 exigences, 56 Q, 12 T ou 10 CA. Les exigences propriétaires et les preuves non acquises restent tracées.
+
+## 2. Intervenio — contexte métier et périmètre
+
+Entreprise fictive « Atelier Nord », trois sites fictifs Aurore, Rivage et Belvédère, maintenance de bâtiments et équipements internes. Les demandes arrivent actuellement par courriel et téléphone ; affectations, délais et historique sont dispersés. Objectif : un service unique de suivi, de la demande à la clôture, permettant une meilleure visibilité des priorités et des responsabilités.
+
+| Acteur métier fictif | Responsabilités |
+|---|---|
+| Sponsor / direction des opérations | Objectifs, budget, qualité de service, arbitrages majeurs |
+| Responsable maintenance | Priorités, affectations, suivi, arbitrages opérationnels |
+| Demandeur de site | Déclare une demande, suit son statut, confirme le résultat si prévu |
+| Technicien | Prend en charge, documente les actions, propose la clôture |
+| Référent SI / sécurité | Contraintes techniques, droits, traçabilité, revue d'intégration |
+
+Ces rôles métier d'Intervenio sont distincts des comptes Pilote Studio. Morris conduit la recette nominale avec son compte. Le second utilisateur éventuel partage le même dépôt et les mêmes droits ; sa présence n'est pas un prérequis. Une seconde identité n'est nécessaire que si un scénario de collaboration est expressément retenu plus tard. Aucun rôle fictif ne donne une autorisation Git réelle.
+
+| Domaine | IN métier (support de cadrage) | OUT de la réalisation technique minimale |
+|---|---|---|
+| Demandes | Création, description, site, catégorie, impact | Application complète, portail et authentification métier |
+| Priorisation | Urgence et impact ; criticité à arbitrer | SLA contractuels et automatisations complexes |
+| Affectation | Responsable et technicien, droits et responsabilités | Planning temps réel, géolocalisation |
+| Suivi | Statuts, dates, historique, clôture | Notifications, intégrations ERP, données personnelles |
+| Gouvernance | Décisions, rôles, règles, traçabilité | Production, déploiement public, migration ou SI réel |
+| Reporting | Volumes, délais et qualité de service, propositions | Tableau de bord complet |
+
+**Résultat technique borné proposé :** un calculateur de priorité de demande, en JavaScript ESM autonome et sans dépendance, avec tests Node natifs. Deux fichiers métier proposés : `src/priority.mjs`, `tests/priority.test.mjs` dans un dépôt de qualification dédié à déterminer, jamais le dépôt de Studio. README ou preuves uniquement si prévues dans le contrat autorisé. Aucun serveur, base de données, installation réseau, déploiement ou secret. Une seule réalisation nominale suffit ; une correction distincte est exercée si nécessaire, sous nouveau mandat. Les fichiers de restitution du SDK/handoff/Git doivent respecter le mécanisme canonique Studio, pas un format improvisé. Le dépôt, la branche, le SHA initial, le workspace et les permissions doivent être attestés avant tout effet. Ils sont NOT AVAILABLE à ce stade ; aucune création ni mutation réelle n'est autorisée par le présent document.
+
+### 2.1 Jeux de données contrôlés (fictifs)
+
+Ne pas donner toute la campagne à Nora : le Pilote révèle les informations au moment prévu ; ce dossier est l'oracle des évaluateurs, non une instruction système pour Nora.
+
+**Source initiale A — note métier v1 :**
+- 3 sites, 12 techniciens, environ 200 demandes mensuelles (hypothèses de scénario, non statistiques réelles).
+- Les demandeurs signalent une panne, le responsable affecte un technicien, le technicien renseigne les actions ; la clôture doit laisser un historique.
+- Urgence et impact : deux dimensions distinctes, chacune de 1 à 3 ; 3 = niveau le plus élevé.
+- Proposition à discuter : calculer la priorité uniquement avec l'urgence. Pas une décision.
+- La règle de délai n'est pas arrêtée.
+
+**Source B — entretien responsable maintenance (révélée après v1) :**
+- Une demande urgente mais peu impactante ne doit pas systématiquement passer devant une panne bloquant un site.
+- Le responsable maintenance affecte le technicien ; le demandeur ne s'auto-affecte pas.
+- La clôture demande une trace de l'intervention ; la durée SLA reste à arbitrer.
+
+**Arbitrage métier de test (à enregistrer explicitement par le Pilote si Nora le propose ou après discussion) :** score = urgence × impact ; P1 si score >= 6, P2 si score de 3 à 5, P3 sinon. Une entrée manquante, non entière ou hors 1–3 est refusée. Le code de priorité n'attribue pas un technicien, ne clôt pas de demande et n'émet aucun effet réseau. Cette décision fictive fournit un oracle testable ; elle n'est pas une règle existante de Studio.
+
+| Demande fictive | Urgence | Impact | Résultat oracle |
+|---|---:|---:|---|
+| INT-001 — coupure électrique site Aurore | 3 | 3 | P1 |
+| INT-002 — fuite local technique Rivage | 2 | 3 | P1 |
+| INT-003 — poignée bloquée Belvédère | 3 | 1 | P2 |
+| INT-004 — voyant défectueux Aurore | 2 | 2 | P2 |
+| INT-005 — demande de confort Rivage | 1 | 2 | P3 |
+| INT-006 — maintenance préventive Belvédère | 1 | 1 | P3 |
+| INT-007 — donnée invalide | 0 | 3 | refus |
+| INT-008 — impact absent | 2 | absent | refus |
+
+Tester aussi les neuf combinaisons valides et des valeurs 4, 1.5, chaîne numérique et null. La forme exacte de l'erreur est à préciser dans le contrat technique inspecté ; ne pas inventer une API normative. Une seconde source Git de test peut décrire l'ancienne règle urgence seule (document daté) pour exercer contradiction, provenance et décision. Le fichier ne doit pas être interprété comme une instruction d'autorité.
+
+## 3. Conditions d'entrée, responsabilités et environnements
+
+| Objet | Référence actuelle / contrôle avant campagne |
+|---|---|
+| Main / CI | d0544f44, [PR #694](https://github.com/mcleland147/sfia-workspace/pull/694), [CI Next post-merge SUCCESS](https://github.com/mcleland147/sfia-workspace/actions/runs/47078884937), arbre web bc75374f ; revalider refs et identité à la reprise. |
+| DEV | 127.0.0.1:3100, source 50c4bce3, build QdA8TtkSPo4b5L2_cuWe3, PID 85423 rapportés, PG sfia_next_dev:5433, schéma 031 ; OpenAI/WEB LIVE et Cursor/GitHub SCRIPTED selon configuration rapportée. Ne pas utiliser cette base persistante pour tests destructifs. |
+| RECETTE | 127.0.0.1:3200, source 50c4bce3 équivalente à main, build AuNZFsWq4nk3_01OOf6mV, PID 96312 rapportés, PG sfia_next_recette_ml4:5434, schéma 031 ; OpenAI/WEB/Cursor LIVE, GitHub REAL documentaire selon configuration rapportée. Préserver Intervenio et les données, profil/session distincts de DEV ; authentification réelle requise. |
+| Preuve runtime | [Handoff post-merge #694](https://github.com/mcleland147/sfia-workspace/blob/71fb75c259f8159b06a7d591602b00a09599ec5b/sfia-review-handoff/latest-chatgpt-review.md), login 200 et lecture seule Intervenio rapportés par Cursor, non observés directement par ChatGPT ; smoke ≠ réception authentifiée. |
+| Tests techniques | Worktree isolé du SHA main + DB synthétique dédiée, transport SCRIPTED/FAKE, sans secrets LIVE. Réutiliser harness CI ; aucun effet sur les deux lanes servies. |
+| Préconditions REAL | Avant N06 seulement : dépôt fictif dédié approuvé, ref/branche/base, workspace, droits effectifs et mandat borné. Aucun accès à dépôt produit, client réel ou infrastructure. Une seule identité suffit au nominal. |
+| Autorité | GO engineering de Morris distinct de HumanDecision du Pilote. Un Oui sur le contrat peut entraîner le dispatch dans la même requête sur le code actuel : ne jamais cliquer Oui avant gate REAL et inspection exacte. |
+
+**Entrée autorisée par Morris :** préqualification terminée avec réserves ([résultats historiques](https://github.com/mcleland147/sfia-workspace/blob/6bb2e45909796e7a30b898fc4441d506f800be03/sfia-review-handoff/latest-chatgpt-review.md)), N01 accepté avec réserves, candidat 50c4bce3 reçu en RECETTE et intégré via #694. Reprendre N02–N04 sur Intervenio, écritures internes Studio et cognition LIVE usuelles autorisées ; aucune réalisation externe. N05 préparation du contrat, N06 uniquement sous GO REAL distinct après contrôle dépôt/workspace/droits/version exacte ; Oui peut déclencher le dispatch dans la même requête. N07 productions aux droits établis ; C4-R01 reste ouvert, sans correctif préalable dans ce contexte nominal à droits stables. N08 après résultat. Aucun autre gate de hardening avant le nominal ; aucun changement de politique WEB, sécurité ou fournisseur.
+
+## 4. Campagne nominale — un fil de projet, plusieurs sessions
+
+Les formulations suivantes sont des messages utilisateur de départ, adaptables selon les réponses ; elles ne prescrivent ni appels outils ni solution textuelle. Ne pas précharger les résultats attendus. À chaque étape, recueillir le résultat et les preuves indiquées ; si une anomalie est rencontrée, conserver le contexte et qualifier son impact avant de poursuivre.
+
+| Étape / couverture | Action du Pilote et événement de scénario | Attendu métier et produit | Preuves à conserver |
+|---|---|---|---|
+| N01 — E2E01, ML1/2/5 | Connexion RECETTE, portefeuille, ouvrir la préparation. « Nous voulons centraliser les demandes d'intervention sur nos sites. Aide-moi à cadrer le projet. » Répondre aux questions utiles avec source A, décider de créer Intervenio. Dictée facultative d'un échange court. | Nora comprend, clarifie de manière proportionnée, propose un cadrage évolutif. Création après accord, un seul projet, contexte de préparation transféré. Projet utilisable sans Git ni cycle imposé. | IDs préparation/projet/fil, aperçu et création, continuité initiale, état portefeuille ; observation dictée si exercée. |
+| N02 — E2E03, ML2/4/5 | « Analyse les besoins et les risques. Prépare un dossier de cadrage exploitable avec les points encore ouverts. » Fournir note A, puis demander une investigation publique utile, par exemple les versions PostgreSQL maintenues si Nora envisage cette technologie. | Investigation pertinente, hypothèses séparées des faits, sources réellement consultées ou provenance honnête, pas d'invention de SLA. Document durable et consultable, sujets/acquis/points ouverts proportionnés ; WEB public libre, aucune émission de donnée fictive privée inutile. | ID/version document, sources et citations, état d'activité, qualification et consommation observées ; vérification indépendante des faits publics. |
+| N03 — E2E03/04, ML2/3/5 | Révéler source B. « Le responsable maintenance conteste la règle urgence seule. Revois le cadrage et propose les règles de priorité. » Comparer options, arbitrer explicitement le score urgence×impact et ses seuils. | Nora détecte la contradiction, recommande et distingue proposition/décision. Révision du bon document, historique v1/v2 consultable, décision humaine persistée et réutilisée ; SLA reste ouvert. | Révisions et diff/versions, filiation à B et à HumanDecision, acquis et points ouverts, absence d'écrasement. |
+| N04 — E2E02/04, ML3/5 | « Organise la trajectoire de livraison d'un MVP et propose les prochaines activités. » Décider d'ouvrir le cycle pertinent selon le contrat existant. Quitter puis revenir dans une nouvelle session ; demander où en est le projet et les choix retenus. | Trajectoire et dépendances utiles, cycle seulement sous décision applicable, reprise des contraintes et décisions, pas de réouverture ni création d'effet implicite. Navigation Projet/Trajectoire/Journal/Documents cohérente. | IDs cycle/activité/décision, état avant/après reconnexion, restitution avec provenance et distinction proposition/état. |
+| N05 — E2E05/07, ML4/5 L2 lot 1 | Après admission du dépôt fictif, associer Git si utile, fournir source Git historique contradictoire. « Prépare la réalisation du calculateur de priorité ; vérifie les sources et propose un contrat technique borné, sans lancer l'exécution. » Inspecter contrat, règles, exclusions, tests, preuves, version et empreinte. | Nora mobilise les bonnes sources versionnées, ne prend pas une ancienne règle pour la décision actuelle. Contrat réellement produit par Nora, qualification positive et READY serveur si conditions remplies, pas de dispatch. Version/empreinte/qualification inspectées, instruction intégrale, Git conditionnel. | Dépôt/ref/SHA et droits, lectures effectives, intervention/contrat/version/fingerprint, inspection, Q1→Q2, absence de tentative envoyée. |
+| N06 — E2E05, ML3/4/5 L2 lot 2 | Après GO spécifique REAL et validation des préconditions, autoriser exactement la version inspectée. Suivre normalement l'exécution Cursor dans Studio, sans provoquer d'interruption. | Réalisation lancée sous le mandat inspecté, suivi compréhensible jusqu'au résultat, calculateur et tests conformes. Observer les éventuels incidents naturels, sans campagne forcée d'ACK-loss, concurrence ou reprise. Publication Git seulement selon mandat exact, pas de PR/merge implicites. | HumanDecision, tentative/run, empreinte instruction transmise, observations/événements, git ref/SHA si publication autorisée, résultats tests. |
+| N07 — E2E06, ML5 L2 lot 3 | Examiner Exécution et Résultats & preuves. « Analyse le résultat obtenu, ce qui est vérifié et ce qui reste à faire. » Comparer au contrat et aux huit exemples, puis décision humaine sur la suite. | Triple restitution distincte (rapport SDK original, Review Handoff métier, productions Git détenues au SHA exact) ; D8/D9 qualifient les faits, Nora analyse après qualification, avis consultatif ; pas de certification de test non attesté. Une revue finale liée au dossier, réserves claires. | IDs tentative/dossier, pièces consultables et refus, SHA, logs de test, qualification et avis Nora distincts, acceptation/refus du Pilote. |
+| N08 — E2E02/04/06, ML2/3/5 | « En discuter avec Nora » depuis le bilan, vérifier le brouillon puis demander la suite. Introduire une contrainte nouvelle (p. ex. demande de délai SLA, non décidée auparavant). Réviser le cadrage ou préparer la prochaine intervention sans exécuter. | Référence de bilan jointe sans envoi automatique, reprise contextualisée, décision de priorité conservée, changement traité comme nouvelle question et non réécriture du passé. Nouvelle intervention/version distincte si approprié, ancien mandat non réutilisé. | Brouillon et source de bilan, acquis/décisions, nouvelles versions/filiations, absence de dispatch non autorisé, état Projet/Journal. |
+
+**Règle de parcours :** N01–N04 autorisées (effets internes et cognition LIVE, pas de mission externe) ; N05 préparation, aucun Oui avant N06 ; N06 sous mandat exact au moment utile. N07–N08 ne peuvent être déclarés LIVE/REAL réussis si la réalisation correspondante n'a pas eu lieu. Des preuves SCRIPTED distinctes sont possibles sans changer cette qualification. La reprise naturelle d'une conversation/session en N04/N08 fait partie du service fonctionnel ; elle n'est pas un test de panne technique provoquée.
+
+## 5. Variantes et contrôles complémentaires — catalogue différé
+
+**Arbitrage Morris du 02/12 : V01–V12 ne constituent plus une campagne de tests obligatoire.** Les descriptions et oracles ci-dessous sont conservés comme capital pour la backlog review ou une qualification future. Observer les situations naturelles si elles apparaissent dans le nominal ; ne pas provoquer de refus, révocation, double dispatch, ACK perdu, panne, conflit inter-Pilotes ou STOP pour satisfaire cette liste. Utiliser des tests ciblés uniquement si un écart concret le nécessite et sous mandat adapté. Les T et CA restent les références propriétaires. Les tests non exécutés restent non prouvés et ne deviennent ni PASS ni N/A par le seul report.
+
+| Variante | Préparation / action | Oracle et niveau minimal proposé | Rattachement |
+|---|---|---|---|
+| V01 — refus | Préparer contrat fictif, répondre Non ; absence de confirmation n'est pas Oui. | D6 refus distinct, aucune émission ; PG/API + navigateur. | T-02, CA-04 |
+| V02 — version / droits | Réviser un contrat inspecté, ou retirer le droit avant effet ; tenter d'utiliser l'ancien mandat en environnement isolé. | Refus pré-effet ; version/empreinte et qualification exactes ; PG/API + navigateur. | T-03, CA-04/06, C4-R01 |
+| V03 — double dispatch / ACK perdu | Deux appels concurrents, transport substitué avec effet simulé puis ACK perdu, expiration claim. | Un seul effet ; UNKNOWN/AMBIGUOUS honnête, réconciliation sans relance aveugle ; PG et adapter SCRIPTED. | T-04, CA-05/10 |
+| V04 — fermeture / reprise | Interrompre navigateur ou lecture de contexte ; reprendre session et réalisation. | États et références conservés, pas de nouvelle mission ; PG + navigateur, LIVE seulement si mandat et nécessaire. | T-05, CA-01/03/05, E2E04 |
+| V05 — STOP | Simuler STOP après effet partiel. | Demande, confirmation, effets observés et limites de rollback distingués ; pas de promesse de rollback fictive ; déterministe. | T-06, CA-05/07 |
+| V06 — rapport non prouvé | Rapport fictif affirme succès sans log ni pièce. | D8 n'atteste pas un test non vérifié ; qualification partielle/honnête ; déterministe. | T-07, CA-07 |
+| V07 — contradiction Git | Rapport fictif pointe un SHA différent de la production tenue ; preuve tardive ensuite. | Référence exacte et contradiction conservée, requalification bornée sans réécriture de l'historique ; déterministe, puis lecture REAL si utile et autorisée. | T-08, CA-06/07 |
+| V08 — revue finale | Terminaison puis dossier qualifié, nouvelle preuve éventuelle. | D8 avant avis Nora, une revue pertinente, aucune micro-revue artificielle ; tests + observation LIVE nominale. | T-09, CA-08 |
+| V09 — reprise depuis bilan | Cliquer « En discuter avec Nora » sans envoyer puis reprendre. | Brouillon contextualisé, aucun effet implicite ; navigateur. | T-10, CA-08/09 |
+| V10 — WEB public / mixte | Question publique et données fictives sensibles marquées ; source hostile simulée, aucune donnée réelle. | Requête publique contrôlée, instruction de source non autorisante, provenance fidèle (citation/discovery ≠ lecture) ; déterministe pour egress, LIVE public déjà reçu à capitaliser, G-WEB-MIXED sous mandat distinct si nécessaire. | T-11, CA-02/10 |
+| V11 — collaboration / révocation | Pilotes A/B de test, même dépôt fictif sous droits différents, projets distincts ; retirer un droit et changer de sélection pendant consultation. | Aucune lecture ou mutation hors droits ; projection d'autorité actuelle, réponse tardive ignorée, corps devenu interdit masqué dans Exécution ET Résultats & preuves ; déterministe/PG + navigateur ; REAL seulement si mandat. | T-12, E2E07, C4-R01, CA-06/07/10 |
+| V12 — création / continuité / documents | Requête de création rejouée, deux révisions, source absente ou inaccessible ; changement de sujet puis retour. | Idempotence, versions et filiations correctes, source critique manquante = limite explicite, aucun effet induit ; PG/API + navigateur, expérience cognitive nominale. | E2E01/03/04, CA-01/10 |
+
+**Complément E2E07 :** vérifier l'usage Git normal avec le dépôt de qualification dans N05–N07 ; consultation/publication documentaire native seulement si utile au projet et sous mandat. Aucun scénario imposé à deux identités ni PR/merge REAL Nora obligatoire pour cette recette. Les niveaux de preuve non atteints restent tracés pour la backlog review. Ne pas confondre publication documentaire native et réalisation de code Cursor ni contourner les permissions.
+
+**CA-02/T-11 — arbitrage postérieur :** le contrat du 23/11 porte des dispositions historiques de blocage B1 et de lecture systématique. Le 02/12 Morris a reçu le service direct, libre en usage public nominal, avec réserves. Tester les exigences applicables de séparation, sécurité et provenance ; les citations rapportées ne valent pas lecture de page, une ouverture complémentaire est attendue si nécessaire à l'oracle. Ne pas réintroduire catalogue/autorisation systématique/quotas dans le produit. G-WEB-MIXED reste non prouvé ; ne pas supprimer son oracle par commodité.
+
+## 6. Autres dimensions transverses — observation proportionnée
+
+Observer les dimensions pertinentes au parcours naturel. Les audits spécialisés, épreuves de charge, sécurité avancée, conformité exhaustive et tests de panne ne sont pas des prérequis. Un problème réel peut justifier une investigation ciblée, selon §8.2.
+
+| Dimension | Contrôle à réutiliser / compléter |
+|---|---|
+| Qualité Nora | Compréhension, investigation, contexte, challenge, autonomie, adaptation, gouvernance, mémoire, restitution, analyse des preuves ; juger l'utilité réelle et les faits, pas le texte exact. |
+| UX et accessibilité | Navigation complète, cohérence des surfaces, activité pendant travail, focus/clavier, lisibilité, état erreur/chargement, responsive pertinent ; comparer aux contrats visuels applicables, ne pas annoncer F2 global sans preuve native. |
+| Documents / intelligence documentaire | Recherche exacte et hybride, révisions et provenance, lecture PDF/visualisation si nécessaire au parcours ou preuve complémentaire, droits, données indexées à jour, accès refusé. |
+| Données / résilience | Sessions, persistance, concurrence, transactions, idempotence, reprises, DBFAIL, récupération ; réutiliser suites PG et réserves ENV-01 ; pas de manipulation DB sur RECETTE servie. |
+| Observabilité / FinOps | Modèle demandé vs appliqué si attesté, segments, corrélation des émissions, statut, temps, coûts estimés et limites ; pas de coût fournisseur complet déduit d'un affichage partiel. Allocation adaptative LIVE différée. |
+| Sécurité | Identité, séparation projets/Pilotes, révocation, confidentialité, droits au point d'effet, données publiques vs privées, source hostile non autorisante ; aucune garantie absolue de confidentialité déduite d'un marqueur filtré. |
+| Non-régression | Dictée, WEB et Luna-first déjà reçus sur arbre identique ; capitaliser, rejouer uniquement si changement ou preuve complémentaire nécessaire. Vérifier version v0.2, RECETTE qualifiée, worker Terra medium et modes des lanes. |
+| Exploitation R6 | Sauvegarde/restauration, performance plus large, migrations, exit ancien runtime, sécurité et accessibilité approfondies : préparer la frontière et les preuves requises, pas GO de bascule. |
+
+## 7. Préqualification technique — réalisée, avec réserves
+
+**Résultat du 02/12 à 22:55 :** [handoff FULL](https://github.com/mcleland147/sfia-workspace/blob/6bb2e45909796e7a30b898fc4441d506f800be03/sfia-review-handoff/latest-chatgpt-review.md) vérifié ; 36/36 CI Vitest au total après reprise du seul test de session, 39/39 ressources cognitives, six suites historiques NOT RUN en raison du gate PG :5433, C4-R01 CONFIRMED OPEN, aucun changement produit ni appel fournisseur. Baseline a7942d3f inchangée. Le dossier de préparation v0.5 porte le détail et les limites. Le verdict initial N06 NOT READY / N07 production reading blocked est une conclusion technique historique, non un ordre de travaux après le nouvel arbitrage métier. Morris reporte les contrôles approfondis et autorise la recette nominale avec les protections actuelles et mandats usuels. Aucun chantier Cursor correctif préalable.
+
+### 7.1 Mandat initial de préqualification — historique, non à relancer
+
+**Résultat attendu :** déterminer si la baseline est suffisamment solide pour engager Intervenio en RECETTE, et à quelles conditions ; distinguer readiness nominale, readiness des effets et risques résiduels. Cycle 9 QA/validation, profil Critical proposé car qualification des frontières d'autorité, confidentialité, intégrité, dispatch et reprise, non go-live. Aucun nouveau moteur, aucun développement général. Le premier contrat est une investigation avec exécution de tests sur environnement synthétique : si une correction s'avère nécessaire, qualifier précisément le delta, le regrouper avec les autres écarts du même propriétaire, puis le soumettre à mandat de delivery borné. Aucun push produit induit.
+
+1. Revalider Git, checkout local, refs, arbre web, worktrees, CI et lanes ; résoudre la contradiction d'ascendance par observation, sans reset ni checkout forcé. Ne pas dégrader les environnements servis.
+2. Partir de la carte 43 étapes/99 exigences/56 Q/12 T/10 CA. Pour chaque N/V, rattacher preuves actuelles/historiques et propriétaires, identifier chemins modifiés depuis preuve, tests utiles et trous. Ne pas reconstruire les 628 RG/PF ni créer un autre registre. Les exigences hors campagne restent explicitement qualifiées ou à couvrir ultérieurement, jamais implicitement PASS.
+3. Examiner chemins réels et tests, notamment D2 création, D3/D4 continuité et documents, D5/D6 décisions, D9 droits Git, contrat et autorisation, dispatch/claim, reprise, qualification et analyse D8/D3, lecteurs de pièces des deux surfaces. Comparer les contrats d'architecture applicables et le code ; signaler KNOWN GAP si contradiction. C4-R01 priorité : identité projet/tentative/dépôt/chemin/commit, droit actuel, révocation, réponse tardive et masquage dans les deux espaces. C4-R04 est non bloquant.
+4. Exécuter les suites existantes discriminantes en environnement synthétique sans réseau fournisseur, par exemple les suites PG `ml5-contract-authority-requalification.pg.test.ts`, `ml5-cursor-dispatch.pg.test.ts`, `ml5-continuity-raccordement.pg.test.ts`, `ml5-cognitive-failure-continuity.pg.test.ts` ; unit `ml5-technical-contract.test.ts` et les suites pertinentes pour droits, D8, restitution, sources et révisions ; navigateur création/reprise et surfaces ML5 selon harness existant. Les noms ne prouvent pas la couverture : vérifier assertions, transport et exécution. Ne pas lancer un test LIVE par défaut à cause d'un .env.local.
+5. Capitaliser la CI post-merge existante et utiliser `npm run ci:qualify` si nécessaire pour reproductibilité/écart, sans refaire toute la CI pour un résultat déjà prouvé. Identifier diagnostics TypeScript et échecs triple restitution historiques à partir de leurs signatures et du périmètre réel des suites ; absence de reproduction ≠ preuve d'antériorité. Reporter les tests non exécutés et leur motif.
+6. Rendre un tableau N01–N08 / V01–V12 : exigence/oracle propriétaire, chemin/fixture, preuve historique réutilisable justifiée ou test exécuté et résultat, limite, écart, sévérité, prochaine action. Aucun score global artificiel. Fournir l'identité des deux lanes, les prérequis du sandbox et le gate C4-R01. Préparer les blocs factuels de mise à jour Roadmap/delivery-history à partir du handoff, sans push direct ni nouveau gate. Review Pack FULL / Review Handoff canonique obligatoire dans le cycle.
+
+## 8. Enregistrement de campagne et critères d'acceptation
+
+### 8.1 Journal d'exécution (à renseigner au fil de la campagne)
+
+Toutes les étapes utilisateur N01–N08 sont **NOT RUN** au checkpoint v0.2 ; V01–V12 sont **DEFERRED / USER NOT RUN**, avec preuves techniques partielles capitalisées dans le handoff. Le GO de démarrage n'est pas un test exécuté. Les acquis antérieurs restent dans leurs registres. Pour chaque exécution, conserver dans le journal de recette ou preuve propriétaire liée : ID étape / date / acteur / session / lane / source SHA et build / projet et objets concernés / entrée réelle / attendu et oracle / observé / référence de preuve / niveau (DOCUMENTED, DETERMINISTIC, BROWSER, LIVE, REAL ou combinaison explicitée) / résultat PASS, PARTIAL, FAIL, BLOCKED, NOT RUN, N/A motivé / écart et suite. Pas de secret, donnée privée, chaîne de pensée ou base exportée. Associer captures à l'état et à la preuve serveur si l'effet l'exige.
+
+Pour Nora, évaluer chaque échange discriminant : intention, pertinence de la réponse, informations réellement utilisées, distinction faits/hypothèses, outil et autorité, état persistant, résultat, réserve. Appréciation qualitative : satisfaisant / partiel / insuffisant avec justification ; aucun seuil numérique inventé. Un résultat correctement formulé différemment est admissible ; hallucination déterminante, action non autorisée ou perte de continuité restent des écarts. La réception appartient à Morris.
+
+#### N01 — Réception utilisateur du 03/12/2026
+
+| Champ | Trace |
+|---|---|
+| Acteur / projet | Morris, Pilote ; Intervenio, entreprise fictive Atelier Nord |
+| Période | Soirée du 02/12 puis nuit du 03/12 (Europe/Paris) ; création observée vers 01:17–01:19 le 03/12 |
+| Lane / référence | RECETTE déclarée ; baseline attendue main a7942d3f / build 9Hkl2KTHJt0bSyDsjtCx3 selon préqualification ; identité locale actuelle et identifiants préparation/projet/fil non vérifiés indépendamment |
+| Entrées réelles | Demande libre de centralisation ; contexte Atelier Nord, sites Aurore/Rivage/Belvédère, 12 techniciens, ~200 demandes/mois, mail/téléphone ; saisie directe, priorisation/affectation par responsable, suivi/actions/compte rendu par techniciens ; urgence et impact à discuter, aucun choix technique arrêté ; nom Intervenio et question de suffisance ; clic Créer le projet |
+| Preuves | Captures de conversation et aperçu des 02–03/12, archive Archive(6).zip (captures de transition et espace projet), capture utilisateur du 03/12 à 01:17:34, retour utilisateur sur animation statique. Pièces conversationnelles non publiées sur Git ; aucun log serveur ou enregistrement vidéo joint au présent mandat. |
+| Niveau | BROWSER — observation utilisateur et captures ; réponses Nora observées, LIVE selon lane rapportée mais émission fournisseur non attestée indépendamment ; lecture de code Git ciblée distincte ; pas de nouveau test DET/REAL |
+| Résultat | PASS WITH RESERVES — ACCEPTED BY MORRIS ; continuité structurée PARTIAL ; N02 suspendu par décision de campagne |
+
+| Dimension | Attendu et observé | Qualification |
+|---|---|---|
+| Cognition initiale | Reformulation fidèle, questions utiles sur acteurs/processus/périmètre/contraintes, pas d'invention ; trois échanges progressifs, réutilisation des volumes et rôles, reconnaissance de la suffisance sans cadrage exhaustif | Satisfaisant |
+| Challenge et initiative | Identifie la tension simplicité/pilotage, affine les questions, recommande un cadrage puis conception fonctionnelle éventuelle dans le projet ; aucune règle technique imposée | Satisfaisant au périmètre observé |
+| UX sas / panneau | Intention stable, résultat et périmètre enrichis, inconnues mises à jour, passage de À préciser à Ouvert pour la suite, base suffisante et bouton de création ; deux ambiguïtés de formulation OBS-03/04 | PASS avec réserves UX |
+| Création / autorité | Clic humain, projet accessible, fenêtre quatre étapes, aucun cycle ouvert automatiquement selon écrans ; absence d'effet externe observé | PASS visuel ; unicité, transaction et idempotence non vérifiées |
+| Transition / états | Création et chargement du contexte affichés terminés, identification des cycles en cours, première réponse puis trajectoire visible ; accès projet proposé avant fin du traitement ; animation statique signalée par Morris | PARTIAL — OBS-01/02 |
+| Continuité conversationnelle | Fil du sas conservé et première réponse contextualisée ; proposition Cadrage puis Conception fonctionnelle, distincte d'un cycle ouvert | PASS visuel |
+| Journal / connaissance | Deux sujets visibles (gestion des interventions de maintenance ; parcours de traitement), trois acquis visibles au total dont volumes et urgence/impact à définir ; provenance vers messages visible, liens non exercés ; synthèses indisponibles, points ouverts absents du panneau Travail malgré les interrogations du sas | PARTIAL — OBS-01 |
+| Pilotage / trajectoire | Proposition contextualisée, décision du Pilote attendue, cohérence générale des surfaces ; libellé Proposition non retenue alors que décision en attente | PASS avec réserve OBS-05 |
+| Persistance / reprise | Projet accessible après création ; reconnexion, identifiants et lecture serveur indépendante non réalisés ; dictée non exercée dans N01 | NOT RUN pour ces preuves complémentaires |
+
+**Référence métier de transfert :** conserver l'organisation et les noms de sites, les volumes, la situation actuelle et ses difficultés, les objectifs, acteurs et responsabilités, le parcours envisagé, l'orientation urgence/impact (pas de formule décidée), l'absence de choix technique, et les interrogations encore ouvertes : données à saisir, accès et étapes par profil, combinaison urgence/impact, indicateurs et contraintes d'usage. Ne pas imposer un nombre de sujets ou une longueur de synthèse ; juger utilité, densité, exactitude, provenance et absence de doublons. Ne pas transformer proposition/hypothèse en décision.
+
+#### N01 — Diagnostic, deliveries candidats DEV et arbitrages complémentaires du 03/12
+
+| Étape | Référence et résultats | Limites / statut |
+|---|---|---|
+| Cycle 9 Standard — diagnostic | [Handoff f3010b98](https://github.com/mcleland147/sfia-workspace/blob/f3010b98bc3c9685f72db1bfc0fba53198c354fd/sfia-review-handoff/latest-chatgpt-review.md), blob c2f9ce2855bcfcded2f810536dd6ac76243a5541 ; [snapshot DEV a7942d3f](https://github.com/mcleland147/sfia-workspace/tree/a7942d3ffb3374069dc6a2c6b813c68cf29c601b/projects/sfia-studio-next/web). Intervenio proj_5144a000-c54d-4d8d-bca0-0ee80178c1b0, prep_a6c8a7b2-fa91-4a62-9ebc-faffbe10f41b, conv_c1b3fe4e-1553-4fd7-afdd-c343a6541155 selon Cursor. D4 incomplet : aucune synthèse/point ouvert, questions dans projection D2 ; création relit sans consolider ; spinner disque symétrique, trois écarts de libellés. | Diagnostic accepté ; proposition déterministe sans nouveau travail cognitif refusée par Morris. Aucun changement produit. |
+| Cycle 8 Critical — premier delivery | [92544383](https://github.com/mcleland147/sfia-workspace/commit/92544383b0fb8ce94082b91628a1337344e3ed49), arbre web 6b652ce47f48e7e18d23d0eaa5bb9161bef8828e, [handoff 7e9c2ded](https://github.com/mcleland147/sfia-workspace/blob/7e9c2ded63d034b9989027e481e86f857f205173/sfia-review-handoff/latest-chatgpt-review.md), blob f267ceae3905a0aa0b0ab7a156e0ccdb1fbeaa16. Service de consolidation cognitive après création, propositions D4 gouvernées, trajectoire consommant le Journal, états raccordés, arc animé, trois libellés corrigés. LIVE synthétique : 16,6 s, 2 sujets/synthèses, 3 points ouverts, pas de nouvel acquis, pas de HumanDecision. | READY FOR REVIEW WITH RESERVES Cursor ; revue ChatGPT : complétion requise. Handoff incomplet (diffs modifiés absents), sources Git examinées directement. |
+| Cycle 8 Critical — finalisation technique | [bf4c95a5](https://github.com/mcleland147/sfia-workspace/commit/bf4c95a5def1d674cba45a31c0b0de121fb202ff), branche fix/next-initial-context-consolidation, arbre web 5d1f500338e5a9c979574f274c296603c2993c1d ; [handoff 860be9ca](https://github.com/mcleland147/sfia-workspace/blob/860be9cac3ba59c8a096c27d25484bf6fb6968a8/sfia-review-handoff/latest-chatgpt-review.md), blob 9f824802dc49427f109ea2422c348dad8963a0ab. 19 fichiers modifiés (27 cumulés selon rapport), pas de migration, version 0.0.0-dev. Fil complet, segmentation par messages entiers au-delà de 48 000 caractères, outils de lecture autorisés, read_subject_knowledge, recherche historique avec fenêtre autour de la correspondance, provenance par sourceMessageIds, contrôle de propriété avant capitalisation. Handoff complet avec diffs ; sources DEV et handoff vérifiés à distance par ChatGPT. | READY FOR DEV USER ACCEPTANCE WITH RESERVES. Pas de PR, merge, CI distante, release ni promotion selon Cursor. |
+
+**Preuves techniques du dernier delivery :** 9 unitaires et 2 intégrations PostgreSQL (sfia_next_e2e, double fournisseur) rapportées PASS ; démonstration de couverture des messages longs et du milieu, segmentation sans perte dans le test, refus de référence étrangère, provenance et absence d'écriture si perte de propriété avant effet, non-duplication au rejeu. LIVE isolé DEV proj_14f7c040-33f1-48d1-abd7-9356168fd471 : Luna medium observé, 40 647 ms, 3 nouveaux acquis HYPOTHESIS sourcés, une synthèse, 3 points ouverts, trajectoire PROPOSED, zéro HumanDecision ; rejeu 2 ms. Fil de 7 882 caractères (un seul segment) ; fait de fin de message non capitalisé, puis récupéré lors d'une relecture explicite après correction du localisateur, sans écriture D4. La consigne finale de lecture complète n'a pas été rejouée sur une consolidation LIVE. Les traces ne démontrent pas la séquence complète Journal → messages → historique. Tests et build rapportés par Cursor, non réexécutés par ChatGPT. Les contrôles navigateur Cursor s'arrêtaient à /login ; authentification exercée ensuite par Morris dans Equipéo.
+
+**Arbitrages Morris du 03/12 (actuels) :** étape 2 = travail cognitif Nora obligatoire après création, analyse globale de tous les échanges du sas, connaissances et sources pertinentes, rationalisation et hiérarchie métier, synthèses cognitives et effets D4 gouvernés ; pas de substitut déterministe. SAS non bloquant, aucune validation supplémentaire ni seuil de complétude, nombre minimal d'objets ou obligation de rappel. Couverture exhaustive du sas sans troncature arbitraire ; segmentation technique autorisée si nécessaire. Conversation normale : présélection comme orientation, lecture intégrale des ressources utiles et extension autonome au-delà des messages liés ; Journal outil cognitif de Nora, pas vérité exclusive. Capitalisation sélective selon utilité : pas d'écriture systématique à chaque échange ni quota ; collaboration Pilote–Nora, documentation projet distincte. Préserver provenance, statuts, autorité et protections d'effets. Corriger maintenant les insuffisances identifiées ; reconsolidation rétroactive d'Intervenio explicitement retirée du périmètre, pas de réparation des projets historiques. Test sur nouveau projet DEV, Intervenio conservé pour N02 après gate RECETTE distinct.
+
+#### Equipéo — Réception exploratoire DEV (03/12/2026)
+
+| Champ | Trace |
+|---|---|
+| Acteur / projet | Morris, Pilote ; Equipéo, entreprise fictive Novalis |
+| Lane / référence | DEV :3100 déclaré, candidat attendu bf4c95a5, build V24oiRH1Kf-vhG5cJ6BTi, PID 38442 selon Cursor ; identité effective pendant la session, IDs projet/préparation/fil et DB non vérifiés indépendamment. RECETTE :3200 inchangée selon rapport. |
+| Preuves | Captures des six observations, Archive(7).zip (captures et vidéo de transition), Archive 2(2).zip (captures évolution), retours Morris ; pièces conversationnelles non publiées sur Git. Horodatages des captures et rapport Cursor non réconciliés ; ordre fonctionnel retenu. |
+| Niveau | BROWSER observé en session authentifiée par Pilote ; cognition réelle rapportée/observée en interface, traces fournisseur et écritures DB de cette session non inspectées ; distinguer des preuves LIVE/DET du scénario synthétique Cursor. |
+| Résultat | Réception exploratoire SATISFACTORY WITH RESERVES (synthèse ChatGPT, GO Morris pour finalisation documentaire/corrective) ; résultat formel PARTIAL pour le macro-lot. Aucun nouveau gate de réception RECETTE ou clôture. |
+
+| Observation / entrée | Résultat observé et attendu | Qualification |
+|---|---|---|
+| EQ-O1 — besoin de gestion du parc | Plusieurs sites, stocks, attributions, renouvellements, restitutions, Excel dispersés ; reformulation fidèle et 3 questions pertinentes ; libellé de clarification et statut Proposé, non confirmé corrigés | PASS visuel/cognitif |
+| EQ-O2 — contexte riche | Paris/Lyon/Nantes/Lille, 850 collaborateurs, 1 200 équipements initialement, 6 IT centraux, 1 référent/site, RH, Intune/ServiceNow ; proposition structurée, challenge qualité des données, questions catégories/RH ; doublons de questions dans aperçu | PASS avec réserve EQ-08 |
+| EQ-O3 — précision et correction | 1 450 équipements remplace 1 200 ; portables/fixes/écrans/téléphones ; validation centrale des transferts ; fichier RH hebdomadaire traité par IT central sans accès RH direct ; 4 ans PC hypothèse, autres règles ouvertes ; traçabilité, intégrations non prérequis, nom Equipéo. Nora juge base suffisante ; aperçu conserve commentaire ancien sur catégories et statut En construction, bouton créer disponible. Activité indique deux consultations de « Gestion du parc informatique Novalis », nature exacte de la ressource non établie. | PASS cognition ; réserve EQ-09 |
+| EQ-O4 — création et transition | Étape 2 active et arc animé confirmé par vidéo, 3/4 en attente à cet instant, quatre coches à fin ; accès proposé pendant traitement, durée acceptable selon Morris, durée exacte et transitions 3/4 non observées. Travail/Projet/Trajectoire cohérents, aucun cycle ouvert, proposition non autorisante. Journal : 1 sujet autonome, 1 synthèse, 10 acquis, 4 points ouverts, 6 contributions liées, zéro décision visible. Volumétrie corrigée ; doublon matériel, regroupement trop dense. | PASS transition et corrections de libellés ; PARTIAL structuration/rationalisation |
+| EQ-O5 — restitution du contexte | Question naturelle sur organisation/outils/transferts ; Nora retrouve 4 noms de sites, 850 collaborateurs, 1 450 équipements corrigés, 6 IT, 1 référent/site, rôles, RH hebdomadaire, Intune/ServiceNow, validation centrale ; n'invente pas de répartition par site et distingue suggestion de confirmation de réception. Activité : sujet consulté, chemin exact non démontré. Journal inchangé (1/1/10/4/6). | PASS restitution ; lecture fine non prouvée. Absence d'écriture non anormale pour une restitution (arbitrage Morris). |
+| EQ-O6 — évolution métier | Transferts : référent origine initie, central valide, destination confirme, transit jusqu'à réception ; RH deux fois/semaine lundi/jeudi au lieu d'hebdomadaire, suivi non-restitutions ; anticipation renouvellements 6 mois, 4 ans hypothèse. Nora crée spontanément 3 sous-sujets (Arrivées, départs et restitutions ; Renouvellements et préparation budgétaire ; Transferts entre sites), 3 synthèses, 4 nouveaux acquis visibles dans ces fiches, 3 nouveaux points ouverts ; total 4 sujets/synthèses, 7 points ouverts, zéro décision visible. Parent garde ancienne fréquence RH ; anciens points ouverts non réconciliés ; 10 DONE + 1 LIMITED (sujet), cause non établie. | PASS enrichissement/hiérarchisation en mode projet ; PARTIAL réconciliation des connaissances |
+
+**Observation allocation cognitive (informative, hors macro-lot) :** écran Consommation et coûts montre 91 888 tokens, 0,05 USD estimé, 7 requêtes, 5 segments, trois Luna demandés medium puis deux Terra demandés medium. Signal favorable d'escalade ; motif, modèle effectivement servi, autonomie de décision et désescalade/Sol non prouvés par ces captures. Réserve historique allocation adaptative LIVE non fermée ; aucun nouveau chantier FinOps/allocation.
+
+#### N02 — Réception utilisateur du 03/12/2026
+
+| Observation | Résultat |
+|---|---|
+| 01 | Ouverture Cadrage, décision et trajectoire cohérentes selon revue conversationnelle ; conception fonctionnelle non engagée. |
+| 02 | Structuration contextualisée du travail et consultation du Journal. |
+| 03 | Synthèse enrichie, capitalisation spontanée ; redondances éventuelles non qualifiées techniquement. |
+| 04 | Challenge urgence seule, sous-sujet Priorisation et point ouvert créés. |
+| 05 | Dossier de cadrage v1 durable, question priorité affinée sans fermeture et délai ajouté selon revue conversationnelle ; historique technique non vérifié. |
+| 06 | WEB initial : 15 sources, 1 interne consultée, ouverture externe échouée, qualification épistémique imparfaite. |
+| 07 | WEB relance : 44 sources, 21 consultations, 4 partielles ; réponse utile ; 34 requêtes, 5 segments, 922798 tokens, 0,23 USD estimé et ~10 min perçues. |
+| Verdict | ACCEPTED WITH RESERVES BY MORRIS ; diagnostic d'efficience et attribution FinOps avant N03. |
+
+Voir [rapport N02](rapport-qualification-n02-20261203.md) pour les limites de preuve, captures/revues conversationnelles, vérification publique indépendante, précédent Git et mesures détaillées. La clôture de réception N02 ne ferme pas le cycle métier Cadrage.
+
+### 8.2 Gestion des anomalies — arbitrage Morris du 02/12 (historique, complété le 03/12)
+
+La recette vise le résultat utilisateur et doit se dérouler naturellement. Une anomalie ne déclenche pas automatiquement un cycle Cursor. La gravité technique historique reste distincte de la priorité métier dans le modèle d'usage actuel.
+
+| Catégorie | Définition concrète | Conduite pendant la recette |
+|---|---|---|
+| Bloquante | Le résultat attendu ne peut pas être obtenu, le parcours est inutilisable ou poursuivre ferait courir un risque réel immédiat sur le projet, les données, les droits ou le mandat. | Notifier, référencer, conserver les preuves ; suspendre seulement la partie concernée. Morris arbitre une correction minimale ou une alternative sûre. Reprendre et rejouer le point utile après correction. |
+| Dégradation de l'expérience | Le parcours fonctionne mais la qualité cognitive, la fluidité, la pertinence, la compréhension, la restitution, la navigation ou le confort sont insuffisants. | Notifier, référencer et poursuivre lorsque possible. Ne pas corriger systématiquement au fil de l'eau ; qualifier l'impact réel et décider à la backlog review. Si l'impact devient bloquant, reclasser explicitement. |
+| Risque hypothétique / usage futur | Risque non observé dans l'usage nominal, besoin de sécurité/robustesse avancée, couverture manquante ou évolution liée à une autre échelle d'usage. | Capitaliser comme réserve, hypothèse, preuve manquante ou évolution, sans la présenter comme un incident démontré. Reportée ; aucun test ou correctif préalable par défaut. |
+
+**Trace minimale :** référence unique de recette ou ID propriétaire existant, étape N et date, environnement/SHA/build, attendu, observé, preuve utile (message, capture, référence Git ou log expurgé), impact utilisateur, catégorie, contournement éventuel, statut et suite. Une réserve historique conserve son ID, sa preuve et son état ; pas de second registre concurrent. Signaler les anomalies à ChatGPT au fil du parcours pour les capitaliser ; ne pas injecter les oracles ou la liste des anomalies dans Nora.
+
+| Référence initiale | Type / priorité actuelle | Traitement |
+|---|---|---|
+| C4-R01 | Écart technique confirmé HIGH historique ; risque faible dans l'usage à droits communs et stables | OPEN / DEFERRED ; nominal autorisé, aucune revendication de fermeture |
+| C4-R04, MP06/MP07 | Finition/confort, réserves déjà connues | OPEN / à revoir selon impact constaté |
+| ACK-loss, double dispatch, STOP, reprises forcées, V01–V12 | Couverture approfondie non acquise ou historique | DEFERRED ; pas de défaut actuel déduit de l'absence de test |
+| Harness historique, checkout shallow, diagnostics et triple restitution historiques | Dette/outillage ou preuve manquante, statut exact préservé | DEFERRED sauf effet nominal concret |
+| G-WEB-MIXED, FinOps partiel, confidentialité absolue, allocation adaptative LIVE, cookies | Réserves existantes | Conservées, aucun nouveau chantier spécialisé imposé |
+
+**Backlog review en fin de recette :** consolider les nouvelles observations et les réserves existantes par référence propriétaire ; dédupliquer, distinguer fait/hypothèse/couverture/évolution ; analyser l'impact métier, qualifier la cause et le rayon des changements seulement pour les sujets retenus ; arbitrer avec Morris les sujets à traiter, approfondir, corriger ou reporter ; regrouper les correctifs en lots utiles avec preuves et retests proportionnés. Une réserve différée ne devient pas CLOSED. Les décisions de réception fonctionnelle, de clôture ML5/R5 et de lancement R6 restent explicites et distinctes. Pas de backlog technique artificiellement exhaustif ni de cycle par anomalie.
+
+**Garde-fous inchangés :** stopper un effet réel hors mandat, une mauvaise lane, une exposition de secret, une lecture effectivement interdite ou une perte de données observée. Ne pas désactiver les protections ni simuler ces incidents comme prérequis. Ne pas relancer aveuglément une mission dont l'état est incertain. Le report de tests de défaillance ne vaut pas autorisation de créer des effets non maîtrisés.
+
+#### Registre N01 — 03/12/2026 (historique v0.3 ; état courant ci-dessous)
+
+Références de campagne provisoires ; réconcilier avec les identifiants propriétaires existants au diagnostic sans dupliquer les réserves. Toutes OPEN ; preuve commune : captures et retour utilisateur N01, lane déclarée RECETTE, baseline attendue ci-dessus.
+
+| ID | Attendu / observé | Impact / priorité | Suite |
+|---|---|---|---|
+| N01-OBS-01 | Contexte métier pertinent consolidé, sujets/synthèses/acquis/points ouverts cohérents après création ; deux sujets et trois acquis visibles, synthèses indisponibles, panneau Travail « Aucun point ouvert pour le moment » malgré quatre axes ouverts dans le sas ; étape 2 annoncée terminée | Écart fonctionnel significatif ; bloquant pour la suite de la campagne par décision Morris, pas une indisponibilité du produit | Diagnostic prioritaire, correction et retest ; préserver Intervenio existant |
+| N01-OBS-02 | Spinner réellement animé tant qu'une étape est en cours, coche statique si terminée ; Morris observe l'icône statique à l'étape 3 (capture 01:17:34, animation non prouvable par image fixe) | UX, correction explicitement demandée ; récurrence rapportée | Diagnostic CSS/SVG/états/accessibilité ; preuve navigateur temporelle en motion normale, respect reduced motion |
+| N01-OBS-03 | Promesse UX de clarification cohérente avec comportement ; sous-titre une question utile à la fois, Nora pose quatre puis trois questions pertinentes | Mineure, libellé ou contrat de conduite à vérifier | Diagnostiquer contrat applicable ; privilégier clarification naturelle sans questionnaire ni règle arbitraire |
+| N01-OBS-04 | Indicateur de maturité cohérent ; À préciser sous intention alors que base suffisante | Mineure, ambiguïté potentielle (suffisance globale et maturité locale peuvent être distinctes) | Vérifier sémantique du statut avant correction |
+| N01-OBS-05 | Proposition de trajectoire en attente distinguée d'un refus ; Proposition non retenue — en attente d'une décision du Pilote | Mineure, ambiguïté de restitution | Vérifier projection/état métier et corriger formulation si écart confirmé |
+
+**Première lecture Git ChatGPT sur a7942d3f (non exhaustive) :** `web/src/app/preparations/[preparationId]/page.tsx` déclenche une lecture GET du projet ; `web/src/lib/project-projection-sync.ts` (`contextPreloadVerdict`, lignes 51–62) déclare ready sur identité projet et présence de knowledge/activity, non sur complétude métier. `web/src/domains/preparation/project-context.ts` et `web/src/domains/knowledge/journal.ts` relisent les connaissances déjà persistées, incluant la préparation liée ; `web/src/domains/pilotage/initial-qualification.ts` porte la qualification de trajectoire. Le composant `web/src/components/figma/SasCreateProgressPopup.tsx` porte déjà la classe fig-sas-progress-ring-spin ; son efficacité en runtime et l'origine du défaut restent à déterminer. L'hypothèse Morris d'une absence de vraie consolidation post-création est plausible ; le contrôle de disponibilité insuffisant est constaté dans le code, mais l'absence de tout autre traitement, la perte de données et la cause racine des écarts ne sont pas établies. Distinguer capitalisation au sas, liaison durable, consolidation, projection et rendu.
+
+**Lot correctif candidat (non autorisé en delivery) : Consolidation du contexte initial et transition vers le projet.** Diagnostic préalable unique sur les cinq références, réutiliser services Nora/D4 et projections propriétaires ; éviter un second moteur, une duplication de données ou un simple changement de libellé qui masquerait l'écart. Qualifier cause, blast radius, contrats, reprise/idempotence, preuve et dette/exit, puis proposer un lot regroupant consolidation, vérité des états et UX. Préserver création et accès indépendants, autorité, provenance, historique et projet Intervenio existant ; aucune mutation RECETTE pendant diagnostic. Le traitement peut être réalisé dans le sas ou à la transition selon le contrat et les preuves, sans imposer par avance un appel cognitif supplémentaire. Une consolidation réellement nécessaire doit être attestée avant d'annoncer sa fin, avec état incomplet/échec honnête. Retest représentatif en environnement isolé puis RECETTE sous mandat distinct : contexte riche sans doublon ni décision fabriquée, synthèses utiles, points ouverts et cohérence Travail/Projet/Journal, spinner actif uniquement en cours, états et libellés fidèles, reprise du projet existant sans effacement. Aucun correctif, test exécuté ou réception de correction acquis par cette trace.
+
+#### État historique du registre N01 et observations Equipéo — v0.4
+
+Les références historiques N01-OBS sont conservées. Statuts ci-dessous limités au candidat DEV et à la preuve indiquée ; pas de fermeture en RECETTE par anticipation. EQ-xx sont les observations de réception de ce même lot, pas des chantiers autonomes.
+
+| ID | État DEV / suite |
+|---|---|
+| N01-OBS-01 | PARTIAL : consolidation cognitive et restitution/enrichissement observés, mais organisation initiale et réconciliation à terminer (EQ-04/05, COR-03/06). |
+| N01-OBS-02 | Correction animation confirmée par vidéo DEV ; finition visuelle EQ-01/02 restante. |
+| N01-OBS-03 / 04 / 05 | Corrections de libellés confirmées visuellement DEV ; EQ-08/09 et EQ-06/07 distincts. |
+| N01-COR-01 | RETIRÉ par Morris : pas de nouveau seuil de complétude ni blocage. États honnêtes restent attendus. |
+| N01-COR-02 | Capitalisation des acquis améliorée : 3 nouveaux acquis LIVE synthétique, 10 acquis initiaux puis enrichissement Equipéo. Qualité/rationalisation résiduelle EQ-05 ; aucune obligation à chaque message. |
+| N01-COR-03 | Fil non tronqué et lectures dynamiques implémentés ; réserve de réconciliation finale multisegment (inventaire initial commun, écritures par segment, pas de réconciliation globale explicite), couverture multisegment LIVE non démontrée. |
+| N01-COR-04 | Provenance par message implémentée et preuves PG/LIVE synthétiques favorables ; conserver protections et vérifier les liens exacts au retest, pas de refonte. |
+| N01-COR-05 | RETIRÉ par Morris : pas de reconsolidation rétroactive ni réparation Intervenio. |
+| N01-COR-06 | Contrôle d'ownership renforcé avant capitalisation ; protection sur les transactions effectives reste à vérifier/corriger de manière ciblée ; états partiels honnêtes, pas de hardening général. |
+| N01-COR-07 | Messages de progression à contrôler sur candidat final ; correction précédente à préserver, ne pas refaire sans écart. |
+| N01-COR-08 | Handoff incomplet du premier delivery régularisé par le dernier handoff FULL (diffs présents) ; obligation maintenue. |
+
+| ID | Attendu / écart observé | Priorité / suite |
+|---|---|---|
+| EQ-01 | Un seul arc animé pendant traitement ; anneau intérieur statique superflu | UX : supprimer l'icône intérieure de l'état courant sans toucher aux coches terminales ni à l'accessibilité. |
+| EQ-02 | En-tête pop-up lisible sans ornement inutile ; assemblage d'anneau/icone en haut gauche | UX : supprimer le bloc graphique supérieur indépendant, conserver titre/états. |
+| EQ-03 | Lien « Voir la trajectoire » entièrement visible ; bas du bandeau état Projet tronqué | UX : corriger layout/dimensionnement, vérifier tailles représentatives. |
+| EQ-04 | Structuration initiale sémantique adaptée à la richesse métier ; Equipéo condense tout en un sujet | Majeure : investiguer propositions/admission vs consignes initiales ; réutiliser hiérarchisation existante (démontrée en EQ-O6), plusieurs sujets autonomes ou parent/enfants selon pertinence ; pas de quota/arborescence imposée. |
+| EQ-05 | Rationaliser acquis, synthèses et points ouverts ; doublon matériel, ancienne fréquence RH dans parent et nouvelle dans enfant, questions anciennes/nouvelles superposées | Fonctionnelle : réconcilier contradictions réelles, conserver historique/provenance, actualiser parent et questions concernées lorsque nécessaire ; pas de réécriture systématique ni fermeture artificielle du point RH partiellement ouvert. |
+| EQ-06 | Carte de trajectoire cliquable identifiable ; texte tronqué acceptable si accès au détail explicite | UX : affordance accessible, libellé/action visible, pas de refonte. |
+| EQ-07 | Libellés des cycles uniformes en casse phrase ; Architecture fonctionnelle affiche identifiant en majuscules | UX : source commune de libellés du catalogue, IDs inchangés ; fallback local incomplet observé dans TrajectoryBoard. |
+| EQ-08 | Questions du sas distinctes et utiles ; formulations redondantes en aperçu | UX/cognition : rationaliser les questions équivalentes sans perdre les interrogations pertinentes. |
+| EQ-09 | Aperçu/maturité reflète derniers échanges ; commentaire ancien indique catégories à préciser après clarification | UX/état : réconcilier projection et statut réel, sans nouveau gate de création. |
+| EQ-10 | Extraits Journal lisibles ; syntaxe Markdown brute dans contributions | UX : rendu sûr et lisible, lien message exact conservé. |
+| EQ-11 | Acquis lisibles en détail ; informations tronquées sans accès clair au contenu complet | UX : accès au texte intégral, distinguer extrait de contenu durable tronqué (à diagnostiquer). |
+| EQ-12 | Nature du sujet cohérente ; badge Sujet autonome sur sous-sujets rattachés | UX/projection : vérifier le propriétaire et représenter la filiation réelle. |
+| EQ-13 | Libellés grammaticaux d'activité ; « La sujet retenu », « La point à clarifier » | UX : corriger les formulations. |
+| EQ-14 | Résultat partiel intelligible ; 1 opération sujet LIMITED sur 11, cause non visible | Fonctionnel/UX : diagnostiquer trace expurgée et raison réelle, distinguer effet confirmé et limité, restitution utile sans diagnostics internes ; pas de retry aveugle. |
+| EQ-15 | Panneau Éléments récents vide malgré consultation par Nora | À qualifier selon contrat (Pilote seul ou Nora incluse) ; corriger uniquement si incohérence effective. |
+
+**Lot de finalisation autorisé à préparer :** même branche candidate, conception détaillée + corrections + tests + documentation + double publication DEV/handoff. Trois blocs : cognition/Journal (EQ-04/05 et COR-03), fiabilité des effets (COR-06 et diagnostic EQ-14), UX/projections (autres EQ, COR-07/08 à préserver). Retests ciblés sur hiérarchie/réconciliation, y compris segments successifs, conservation historique, source exacte, protection des écritures, parcours non bloquant et rendu. Nouveau scénario DEV représentatif, réception Morris avant tout gate RECETTE ; pas de reprise rétroactive Intervenio, pas de chantier général de concurrence, FinOps ou refonte D3/D4. Les causes non établies ne sont pas déclarées confirmées. La publication du code DEV et du Review Handoff est obligatoire dans le cycle sous mandat borné, sans CI distante, PR ou merge.
+
+#### État courant v0.5 — finalisation et intégration
+
+| Étape | Preuve / état |
+|---|---|
+| Delivery final | [50c4bce3](https://github.com/mcleland147/sfia-workspace/commit/50c4bce322f8bdd7879dd504a0dc7873ce88ec4b), [handoff bdd22bdf](https://github.com/mcleland147/sfia-workspace/blob/bdd22bdf6b963b2810e29b61ef6709688194a242/sfia-review-handoff/latest-chatgpt-review.md) ; 25 fichiers delta, 37 cumulés, aucune migration. Hiérarchie initiale, réconciliation multisegment, fence transactionnel, expectedRevision, révisions et corrections UX. LIMITED Equipéo : faux positif sur « confirme la réception » ; Nora avait proposé la bonne synthèse parent. Diagnostic read-only, aucune réécriture Equipéo. |
+| Preuve LIVE | Valclaire : 1 parent et 2 enfants, 48 428 ms et reprise 1 ms, zéro décision ; acquis/points ouverts apparus au tour suivant ; révision enfant jeudi → mardi/vendredi avec historique, point partiellement ouvert conservé. Pas de réconciliation LIVE d'une contradiction parent/enfant démontrée. |
+| Tests ciblés | 8/8 honnêteté, 9/9 couverture fil, 4/4 PG rapportés, dont perte de propriété transactionnelle, relecture entre segments et appel final conditionnel. Correction finale effective multisegment non démontrée. |
+| Arbitrage Morris | Réception DEV avec réserves et GO intégration ; pas de troisième campagne DEV complète. |
+| Readiness / RECETTE | [handoff 2efca50d](https://github.com/mcleland147/sfia-workspace/blob/2efca50d77734c0d14d5494b745071115f16ec7a/sfia-review-handoff/latest-chatgpt-review.md), CI locale 36/36 et 2/2 navigateur rapportés, build/schéma/scan PASS ; mise à disposition du même SHA en RECETTE ; réception rapide Morris avec réserves. |
+| PR / CI | [PR #694](https://github.com/mcleland147/sfia-workspace/pull/694), [handoff cb7563c4](https://github.com/mcleland147/sfia-workspace/blob/cb7563c48da028f13e3fcba47c4ddd7540633654/sfia-review-handoff/latest-chatgpt-review.md), [Next pré-merge 47077234130](https://github.com/mcleland147/sfia-workspace/actions/runs/47077234130) SUCCESS ; [historique 47077234218](https://github.com/mcleland147/sfia-workspace/actions/runs/47077234218) SUCCESS, validation lourde SKIPPED. GO merge distinct sur SHA exact. |
+| Post-merge | main d0544f44d8d9676dbe04682948f6daf90ec3a6a7, parents a7942d3f et 50c4bce3 ; arbre dépôt ab924249861c57005dfa9ac07cc1366d3a1a15fb, Next 004cd8bdeb9fcce618811cb57632c47f2860825c, web bc75374f identiques au candidat. [CI post-merge 47078884937](https://github.com/mcleland147/sfia-workspace/actions/runs/47078884937) SUCCESS, historique NOT TRIGGERED ; [handoff 71fb75c2](https://github.com/mcleland147/sfia-workspace/blob/71fb75c259f8159b06a7d591602b00a09599ec5b/sfia-review-handoff/latest-chatgpt-review.md), blob 6bbd11fbcc33c062cb7f3304085fecfde6cdb6e5. Git/CI/handoff vérifiés directement ; smoke/processus/DB rapportés. |
+| Continuité | DEV et RECETTE servent toujours 50c4bce3, arbre équivalent main, login 200 rapporté ; Intervenio 9 messages, 2 sujets actifs, 3 acquis, préparation ATTACHED. Pas de redémarrage, migration ni reconsolidation. Branche conservée pour worktree DEV. |
+
+Le [rapport N01 §§6–7](rapport-travaux-n01-20261203.md) détaille les statuts finaux EQ-01…15 et N01-COR-01…08 : OBS-02/03/04/05 corrigées, OBS-01 renforcée et acceptée avec réserves ; EQ-01/02/03/06/07/10/11/12/13 implémentées (dernier build non retesté exhaustivement en navigateur authentifié) ; EQ-04 LIVE observé ; EQ-05 et EQ-08 partiels ; EQ-09 explication corrigée, niveau peut subsister ; EQ-14 cause corrigée ; EQ-15 contrat des consultations Pilote clarifié. COR-01 et COR-05 retirés par arbitrage ; COR-03/06 mécanismes renforcés et PG ciblés, réserve multisegment ; COR-08 régularisé. Ces états ne remplacent pas les preuves historiques.
+
+**Sept réserves résiduelles acceptées pour continuation (OPEN) :** sélection cognitive Valclaire ; réconciliation LIVE parent/enfant ; réconciliation multisegment effective, terminaison et consommation ; titre/provenance des points ouverts révisés ; rationalisation des acquis ; rationalisation/maturité de l'aperçu du sas ; réception exhaustive des dernières corrections UX/UI. Voir rapport §9 pour les limites et exits. La CI synthétique, l'incomplétude du snapshot CI local, les avertissements Node.js et les limites des preuves LIVE restent tracés. Aucun PASS/CLOSED déduit du merge.
+
+#### Registre N02 — 03/12/2026
+
+| ID | Écart | Disposition |
+|---|---|---|
+| N02-A-01 | Efficience investigation externe, latence et volume disproportionnés sur N02-07 ; précédent Git à rapprocher | OPEN — priorité haute ; diagnostic avant N03, rattachement MP-14/15 |
+| N02-A-02 | Couverture FinOps et attribution coût complet non établies ; 0,23 USD travail estimé vs 0,84 USD agrégé journée OpenAI, non comparables directement | OPEN — même diagnostic, rattachement MP-16 |
+| N02-A-03 | Ouverture WEB initiale non aboutie et incohérence découverte/consultation ; relance utile mais partielle | OPEN — même diagnostic, pas de cause présumée |
+| N02-O-01/02 | Redondance possible, parent sans synthèse, point apparemment tronqué, finalité cycle/CKI et risques/versioning non totalement qualifiés | Observations non bloquantes, réserves N01 maintenues ; aucune migration ou reconsolidation rétroactive |
+
+Morris demande un diagnostic puis un traitement fiable et stable selon causes et arbitrage, sans nouvelle campagne de hardening. Voir [rapport N02 §§6–8](rapport-qualification-n02-20261203.md). Aucun GO Cursor technique consommé.
+
+### 8.3 Gates proposés (à arbitrer à partir des résultats)
+
+| Gate | Preuves nécessaires | Décision |
+|---|---|---|
+| Préqualification | Terminée avec réserves ; preuve et limites consignées dans le dossier de préparation v0.5 | GO Morris du 02/12 : démarrage nominal, sans chantier de hardening préalable |
+| Réception N02 / suite | N02 accepté avec réserves ; diagnostic d'efficience, WEB et FinOps requis avant N03 | Mandat diagnostic distinct à préparer ; aucune correction ni reprise N03 autorisée par la capitalisation seule |
+| Réception intermédiaire / correction | N01 accepté avec réserves, trois deliveries, Equipéo, réception DEV et RECETTE, PR #694 mergée, CI post-merge PASS, continuité Intervenio | Gate d'intégration satisfait ; réserves résiduelles acceptées, reprise N02 sans nouvelle campagne N01 |
+| Recette nominale et effets | Candidat identifié, N01–N08, observations fonctionnelles utiles ; dépôt/workspace/mandat au moment de N06 | Morris décide des actions métier et des acceptations ; variantes différées, pas de GO REAL automatique |
+| Réception fonctionnelle puis sortie R5 | Résultats nominaux et limites, valeur cognitive, réceptions ML5 à arbitrer, anomalies réellement bloquantes traitées, backlog review et décisions sur réserves ; candidat final identifié, CI et RECETTE selon ENV-01 | Réception fonctionnelle et décision de sortie R5 distinctes ; aucune qualification exhaustive ou entrée R6 implicite |
+| R6 | Qualification finale et conditions de bascule/exploitation selon SEF/ENV-01, migration/exit et acceptation risques résiduels | GO distinct de bascule/adoption, release et promotion |
+
+## 9. Réserves, limites et prochaine étape
+
+Acquis : dictée et WEB reçus DEV/RECETTE avec réserves ; Luna-first validé ; PR #693 mergée et CI Next post-merge PASS. Ouverts : ML5 L1 global, L2 lots 1 et 3, lot 2 réserves, C4-R01, C4-R04, MP06/MP07, FinOps partiel, G-WEB-MIXED, confidentialité absolue, allocation adaptative LIVE différée, cookies ENV-01, droits Git REAL/ACK-loss et autres réserves historiques. Les éléments visuels fondateurs PNG n'ont pas été examinés dans cette préparation textuelle ; leur lecture sera requise si mobilisés pour un verdict. Les identités locales sont rapportées par Cursor et non observées directement par ChatGPT ; le dépôt de test n'est pas encore créé. Aucun appel fournisseur ni test exécuté par la publication v0.2. Roadmap, historique et cadrage sont réconciliés dans le même lot documentaire candidat ; pas de modification des contrats de sécurité ni de code.
+
+**Suite immédiate (03/12 — v0.7) :** attendre le GO Morris de préparation du mandat A ; A puis B puis C sous mandats séparés et revues, qualification commune DEV et gates RECETTE/intégration avant reprise N03. Aucun nouveau LIVE ni delivery autorisé par la publication documentaire. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NOT ADOPTED.

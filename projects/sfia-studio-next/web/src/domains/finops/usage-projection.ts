@@ -305,7 +305,9 @@ export function tokenTotalForRow(row: TokenRow): number | null {
 }
 
 export function aggregateEstimatedCost(rows: CostRow[]): MeasuredValue<number> {
-  const billable = filterBillableFinOpsRows(rows);
+  const billable = filterBillableFinOpsRows(rows).filter(
+    (row) => !row.limitsJson?.includes("GENERATION_DURATION_ONLY"),
+  );
   if (billable.length === 0) return { kind: "empty" };
   let sum = 0;
   let hasKnown = false;
@@ -341,7 +343,9 @@ export function aggregateEstimatedCost(rows: CostRow[]): MeasuredValue<number> {
 }
 
 export function aggregateTokenTotal(rows: TokenRow[]): MeasuredValue<number> {
-  const billable = filterBillableFinOpsRows(rows);
+  const billable = filterBillableFinOpsRows(rows).filter(
+    (row) => !row.limitsJson?.includes("GENERATION_DURATION_ONLY"),
+  );
   if (billable.length === 0) return { kind: "empty" };
   let sum = 0;
   let hasUnknown = false;
@@ -360,6 +364,174 @@ export function aggregateTokenTotal(rows: TokenRow[]): MeasuredValue<number> {
     return { kind: "partial", value: sum, note: "Tokens partiellement recensés" };
   }
   return { kind: "known", value: sum };
+}
+
+export type FinOpsMeasureRow = {
+  segmentIndex?: number | null;
+  granularity?: string | null;
+  operation?: string | null;
+  generationId?: string | null;
+  inputTokens?: number | null;
+  outputTokens?: number | null;
+  cachedInputTokens?: number | null;
+  totalTokens?: number | null;
+  durationMs?: number | null;
+  providerRequests?: number | null;
+  costCoverage?: string | null;
+  estimatedCostUsd?: string | null;
+  limitsJson?: string[] | null;
+  createdAt?: Date | null;
+};
+
+function measuredNumericSum(
+  values: Array<number | null | undefined>,
+  unknownReason: string,
+): MeasuredValue<number> {
+  const present = values.filter((value): value is number => value != null && Number.isFinite(value));
+  if (present.length === 0) {
+    return values.length === 0
+      ? { kind: "empty" }
+      : { kind: "unknown", reason: unknownReason };
+  }
+  const value = present.reduce((sum, item) => sum + item, 0);
+  if (present.length < values.length) return { kind: "partial", value, note: unknownReason };
+  return { kind: "known", value };
+}
+
+function markerSumByGeneration(rows: FinOpsMeasureRow[], prefix: string): MeasuredValue<number> {
+  const byGeneration = new Map<string, number>();
+  rows.forEach((row, index) => {
+    const key = row.generationId?.trim() || `row-${index}`;
+    for (const limit of row.limitsJson ?? []) {
+      if (!limit.startsWith(prefix)) continue;
+      const value = Number(limit.slice(prefix.length));
+      if (!Number.isFinite(value)) continue;
+      byGeneration.set(key, Math.max(byGeneration.get(key) ?? 0, value));
+    }
+  });
+  if (byGeneration.size === 0) return { kind: "unknown", reason: "Compteur non observé" };
+  return {
+    kind: "known",
+    value: [...byGeneration.values()].reduce((sum, value) => sum + value, 0),
+  };
+}
+
+/** Projection of one work. An unattributed observation is not a segment. */
+export function projectFinOpsWorkMeasures(rows: FinOpsMeasureRow[]) {
+  const priced = filterBillableFinOpsRows(rows).filter(
+    (row) => !row.limitsJson?.includes("GENERATION_DURATION_ONLY"),
+  );
+  const detailedGenerations = new Set(
+    priced
+      .filter((row) => row.granularity === "REQUEST" && row.generationId)
+      .map((row) => row.generationId as string),
+  );
+  const tokenRows = priced.filter(
+    (row) =>
+      !(
+        row.granularity === "GENERATION_AGGREGATE" &&
+        row.generationId &&
+        detailedGenerations.has(row.generationId)
+      ),
+  );
+  const requestInputs = tokenRows.filter(
+    (row) => row.granularity === "REQUEST" && row.inputTokens != null,
+  );
+  const maxRequestInputTokens: MeasuredValue<number> = requestInputs.length
+    ? { kind: "known", value: Math.max(...requestInputs.map((row) => row.inputTokens ?? 0)) }
+    : tokenRows.some((row) => row.granularity === "GENERATION_AGGREGATE")
+      ? { kind: "unknown", reason: "Détail par requête absent" }
+      : { kind: "empty" };
+  const lastRequest = [...requestInputs].sort(
+    (a, b) => (a.createdAt?.getTime() ?? 0) - (b.createdAt?.getTime() ?? 0),
+  ).at(-1);
+  const durationRows = rows.filter(
+    (row) => row.limitsJson?.includes("GENERATION_DURATION_ONLY") && row.durationMs != null,
+  );
+  const hostedKnown = markerSumByGeneration(priced, "WEB_SEARCH_NUM_REQUESTS:");
+  const hostedUnverified = priced.some((row) =>
+    row.limitsJson?.includes("WEB_SEARCH_NUM_REQUESTS_UNVERIFIED"),
+  );
+  const hostedWebSearches: MeasuredValue<number> =
+    hostedKnown.kind === "known"
+      ? {
+          kind: hostedUnverified ? "partial" : "known",
+          value: hostedKnown.value,
+          note: hostedUnverified ? "Certaines recherches WEB ne sont pas quantifiées" : undefined,
+        }
+      : hostedUnverified
+        ? { kind: "unknown", reason: "Recherches WEB non quantifiées" }
+        : { kind: "empty" };
+  const cost = aggregateEstimatedCost(
+    tokenRows.map((row) => ({
+      estimatedCostUsd: row.estimatedCostUsd ?? null,
+      costCoverage: row.costCoverage ?? "UNKNOWN",
+      limitsJson: row.limitsJson,
+    })),
+  );
+  const webFeesUndetermined = priced.some((row) =>
+    row.limitsJson?.includes("WEB_SEARCH_FEE_NOT_IN_TOKEN_TARIFF"),
+  );
+  const coverageLabel = webFeesUndetermined
+    ? "Couverture partielle. Frais WEB non déterminés."
+    : cost.kind === "known"
+      ? "Estimation connue"
+      : cost.kind === "partial"
+        ? "Couverture partielle"
+        : cost.kind === "unknown"
+          ? "Estimation indisponible"
+          : "Aucune observation";
+  return {
+    identifiedSegments: new Set(
+      priced.map((row) => row.segmentIndex).filter((index): index is number => index != null),
+    ).size,
+    unattributedObservations: priced.filter((row) => row.segmentIndex == null).length,
+    inputTokens: measuredNumericSum(
+      tokenRows.map((row) => row.inputTokens),
+      "Entrée partiellement recensée",
+    ),
+    outputTokens: measuredNumericSum(
+      tokenRows.map((row) => row.outputTokens),
+      "Sortie partiellement recensée",
+    ),
+    cachedInputTokens: measuredNumericSum(
+      tokenRows.map((row) => row.cachedInputTokens),
+      "Cache non observé",
+    ),
+    maxRequestInputTokens,
+    lastRequestInputTokens:
+      lastRequest?.inputTokens != null
+        ? { kind: "known" as const, value: lastRequest.inputTokens }
+        : maxRequestInputTokens.kind === "unknown"
+          ? maxRequestInputTokens
+          : { kind: "empty" as const },
+    generationDurationMs: durationRows.length
+      ? {
+          kind: "known" as const,
+          value: durationRows.reduce((sum, row) => sum + (row.durationMs ?? 0), 0),
+        }
+      : { kind: "unknown" as const, reason: "Durée de génération non observée" },
+    coverageLabel,
+    webFeesUndetermined,
+    cost,
+    tokens: aggregateTokenTotal(
+      tokenRows.map((row) => ({
+        totalTokens: row.totalTokens ?? null,
+        inputTokens: row.inputTokens ?? null,
+        outputTokens: row.outputTokens ?? null,
+        limitsJson: row.limitsJson,
+      })),
+    ),
+    operations: {
+      webSearches: markerSumByGeneration(priced, "TOOL_WEB_SEARCH:"),
+      webOpens: markerSumByGeneration(priced, "TOOL_WEB_OPEN:"),
+      webReads: markerSumByGeneration(priced, "TOOL_WEB_READ:"),
+      webReuses: markerSumByGeneration(priced, "TOOL_WEB_REUSE:"),
+      gitReads: markerSumByGeneration(priced, "TOOL_GIT_READ:"),
+      internalReads: markerSumByGeneration(priced, "TOOL_INTERNAL_READ:"),
+      hostedWebSearches,
+    },
+  };
 }
 
 /**

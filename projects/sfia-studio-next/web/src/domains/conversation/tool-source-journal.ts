@@ -3,19 +3,76 @@
  * A tool-call count alone never proves CONSULTED — only concrete refs + coverage.
  */
 
-import type { InvestigationSourceRef, SourceCoverage } from "./investigation-state";
+import {
+  mergeSourceObservations,
+  type InvestigationSourceRef,
+  type SourceCoverage,
+} from "./investigation-state";
 import type { ToolCoverage } from "./d4-read-tools";
+
+export type ToolOperationCounts = {
+  webSearch: number;
+  webOpen: number;
+  webRead: number;
+  webReuse: number;
+  gitRead: number;
+  internalRead: number;
+  /** One specialist invocation. Child tool reads stay on their own counters. */
+  delegation: number;
+};
 
 export type ToolSourceJournal = {
   entries: InvestigationSourceRef[];
+  operations: ToolOperationCounts;
   /** Fired when a concrete source is recorded — use for mid-turn OBSERVED activity. */
   onRecord?: (entry: InvestigationSourceRef) => void;
 };
 
+export function emptyToolOperationCounts(): ToolOperationCounts {
+  return {
+    webSearch: 0,
+    webOpen: 0,
+    webRead: 0,
+    webReuse: 0,
+    gitRead: 0,
+    internalRead: 0,
+    delegation: 0,
+  };
+}
+
+export function noteToolOperation(
+  journal: ToolSourceJournal | null | undefined,
+  operation: keyof ToolOperationCounts,
+): void {
+  if (!journal) return;
+  journal.operations[operation] += 1;
+}
+
+export function seedToolSourceJournal(
+  journal: ToolSourceJournal,
+  sources: InvestigationSourceRef[] | null | undefined,
+): void {
+  let entries = journal.entries;
+  for (const source of sources ?? []) {
+    if (!source?.ref?.trim()) continue;
+    entries = mergeSourceObservations(entries, source);
+  }
+  journal.entries = entries;
+}
+
 export function createToolSourceJournal(
-  opts?: { onRecord?: (entry: InvestigationSourceRef) => void },
+  opts?: {
+    onRecord?: (entry: InvestigationSourceRef) => void;
+    initialSources?: InvestigationSourceRef[];
+  },
 ): ToolSourceJournal {
-  return { entries: [], onRecord: opts?.onRecord };
+  const journal: ToolSourceJournal = {
+    entries: [],
+    operations: emptyToolOperationCounts(),
+    onRecord: opts?.onRecord,
+  };
+  seedToolSourceJournal(journal, opts?.initialSources);
+  return journal;
 }
 
 export function mapToolCoverageToSource(coverage: ToolCoverage | string): SourceCoverage {
@@ -44,6 +101,7 @@ export function recordToolSource(
     coverage: ToolCoverage | SourceCoverage | string;
     title?: string;
     versionOrSha?: string | null;
+    ranges?: string[];
     notes?: string;
   },
 ): void {
@@ -61,38 +119,24 @@ export function recordToolSource(
       : mapToolCoverageToSource(entry.coverage);
   // Never upgrade UNKNOWN from empty counters.
   if (!entry.ref.trim()) return;
-  const existing = journal.entries.find((e) => e.kind === entry.kind && e.ref === entry.ref);
-  if (existing) {
-    // C15: coverage is current observation, not a monotonic upgrade-only lattice.
-    // A previously CONSULTED source may become STALE / DENIED / CONTRADICTORY / PARTIAL.
-    const prev = existing.coverage;
-    existing.coverage = coverage;
-    if (entry.title) existing.title = entry.title;
-    if (entry.versionOrSha !== undefined) existing.versionOrSha = entry.versionOrSha;
-    if (entry.notes || prev !== coverage) {
-      existing.notes = [
-        entry.notes,
-        prev !== coverage ? `coverage:${prev}->${coverage}` : null,
-      ]
-        .filter(Boolean)
-        .join("; ");
-    }
-    try {
-      journal.onRecord?.(existing);
-    } catch {
-      /* observational */
-    }
-    return;
-  }
-  const recorded: InvestigationSourceRef = {
+  journal.entries = mergeSourceObservations(journal.entries, {
     kind: entry.kind,
     ref: entry.ref,
     title: entry.title,
     versionOrSha: entry.versionOrSha ?? null,
     coverage,
+    ranges: entry.ranges,
     notes: entry.notes,
-  };
-  journal.entries.push(recorded);
+  });
+  const recorded = [...journal.entries]
+    .reverse()
+    .find(
+      (item) =>
+        item.kind === entry.kind &&
+        item.ref === entry.ref &&
+        (item.versionOrSha ?? "") === (entry.versionOrSha ?? ""),
+    );
+  if (!recorded) return;
   try {
     journal.onRecord?.(recorded);
   } catch {

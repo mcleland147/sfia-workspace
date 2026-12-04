@@ -1,3 +1,271 @@
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-INTEGRATION-PREPARATION
+
+- **Date** : 2026-12-04
+- **Cycle** : 08 Delivery / Standard / EVOL
+- **Nature** : capitalisation de la réception Morris ACCEPTED WITH RESERVES — COGNITIVE REFACTORING. Aucune modification fonctionnelle. Snapshot reçu `d6a5fa36768d8a967e2e84c94d5b6b15855c1bfb`, arbre web `a1b08e51fcc01d75c617c96d8337cbf422bed0fe`, handoff `f71a9ef1`, build historique `46jsEaAfwGwF-AyLHP3hc` non reporté sur le SHA produit.
+- **Versioning** : 0.0.0-dev · schéma `031_realization_continuity_operations` · NO RELEASE · NOT ADOPTED
+- **Statut** : READY FOR RECETTE PREPARATION — commit produit local soumis à GO ; push, PR, merge et RECETTE non engagés
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-FINAL-RECEPTION-CHECK
+
+- **Date** : 2026-12-04
+- **Cycle** : 09 QA / Critical / INC
+- **Nature** : trois contrôles de sortie. Rattachement non inventé. Extrait documentaire borné. Page HSE lue sans projet, couverture PARTIAL, 0,0226 USD, build `46jsEaAfwGwF-AyLHP3hc`. Réception non prononcée.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : READY FOR RECEPTION WITH RESERVES
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-EXIT-CORRECTIONS
+
+- **Date** : 2026-12-04
+- **Cycle** : 08 Delivery / Critical / INC
+- **Nature** : causes établies sur la qualification du matin, corrections de restitution, de terminaison et de recherche, rejeu documentaire et web sous GO. Coût du rejeu 0,0885 USD. Travail final OPEN / AWAIT_PILOT / SUFFICIENT. Git non joué. Réception non prononcée.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : READY FOR RECEPTION WITH RESERVES
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-INTEGRATED-COGNITIVE-QUALIFICATION
+
+- **Date** : 2026-12-04
+- **Cycle** : 09 QA / Critical
+- **Nature** : qualification cognitive sur runtime isolé `xniGB4Gwgsx_F2Hn7N4bd`, cinq demandes dans une préparation, web réel, Git non joué faute de dépôt autorisé. Coût enregistré 0,1159 USD, couverture PARTIAL et UNKNOWN. Travail laissé OPEN / CONTINUE malgré une suffisance SUFFICIENT. Pas de réception, pas de N03.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : PASS WITH RESERVES
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-PATH-CONVERGENCE
+
+- **Date** : 2026-12-04
+- **Cycle** : 08 Delivery / Critical
+- **HEAD documentaire** : `be1faaaa39576468d0f937d38c80ebb9b687c902`
+- **Nature** : le parcours produit `postUserMessageAndNora` traverse l'admission, Nora et le Runner. Une délégation Terra medium part dans ce parcours. Une proposition admise est demandée au fournisseur à la poursuite du même travail. Terra high n'est pas émis. Une recherche scriptée suivie d'une ouverture refusée se termine sans seconde génération. Une URL découverte ne crée plus de travail. Pas de LIVE.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : READY WITH RESERVES · qualification cognitive intégrée non engagée
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-PILOTAGE-DOC
+
+- **Date** : 2026-12-04
+- **Nature** : arbitrage Morris et synchronisation documentaire directe ; aucun delivery technique.
+- **Base** : `d5558d648849831f2ff986f9076a9beca392d6ee` ; branche `fix/next-cognitive-investigation-efficiency`, main inchangée.
+- **Décision** : [conduite cognitive et délégation §5](../governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md) ; construire par capacités, vérifier localement (2–3 demandes LIVE ponctuelles sous GO distinct pour le socle), qualifier globalement en fin de macro-lot. L'ancienne campagne reste PREPARED — NOT RUN ; pas de budget ni de paramètres nouveaux adoptés.
+- **Suivi** : [trajectoire et réserves](chantiers-actifs/convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md). Socle 9f3dceaa reçu techniquement avec réserves ; aucun nouveau test, LIVE, code, PR, merge, promotion ou adoption. Qualification cognitive intégrée différée à la cible suffisamment complète, sans modifier les oracles ou protections.
+- **Statut** : DOCUMENTED CANDIDATE / NO LIVE OR BUILD GO / NO RELEASE / NOT ADOPTED.
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-CONVERGENCE-CONTINUATION
+
+- **Date** : 2026-12-04
+- **Cycle** : 08 Delivery / Critical
+- **HEAD documentaire** : `be1faaaa39576468d0f937d38c80ebb9b687c902`
+- **Nature** : correction de l'admission, du bornage et de l'isolation du spécialiste de lecture. Allocation du parent sur la prochaine invocation, pas au milieu du Runner. Plafond enfant de 4 tours retiré. Identité de build isolé inconnue si le fichier manque. Pas de LIVE.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : READY WITH RESERVES · convergence non achevée · qualification intégrée non faite
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-ADAPTIVE-COGNITIVE-CONVERGENCE
+
+- **Date** : 2026-12-04
+- **Cycle** : 08 Delivery / Critical
+- **HEAD documentaire** : `be1faaaa39576468d0f937d38c80ebb9b687c902`
+- **Nature** : délégation facultative en lecture seule via Agents SDK `asTool`. Nora reste l'interlocutrice. Le spécialiste n'a ni web, ni mutation, ni récursion. Une ressource hors catalogue est refusée avant émission. Le garde cognitif est partagé. Les 32 tours ne sont pas activés.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : READY WITH RESERVES · qualification intégrée non faite · pas de LIVE de cette capacité
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-VIABILITY-CHECKS
+
+- **Date** : 2026-12-04
+- **Cycle** : 09 QA / Standard
+- **HEAD documentaire** : `be1faaaa39576468d0f937d38c80ebb9b687c902`
+- **Nature** : trois demandes LIVE ponctuelles sur un runtime isolé, build `4lIup-GXI-RfHoa3kFY_M`, port 3197, base `sfia_next_e2e`. Pas de campagne 32 tours. Coût estimé enregistré environ 0,08 USD, couverture PARTIAL.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : VIABILITY OBSERVED WITH RESERVES · pas de réception cognitive exhaustive
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-LIVE-PREP
+
+- **Date** : 2026-12-04
+- **Cycle** : 09 QA / Critical
+- **Base** : `9a183b56dc9dd229bc51275d9a9611c012fd345d`
+- **Réception** : candidat `9f3dceaa` ACCEPTED WITH RESERVES BY MORRIS
+- **Nature** : préparation d'une campagne LIVE bornée. Aucun appel fournisseur. Le prix de `POST /responses/input_tokens` n'est pas publié ; au tarif Terra pessimiste, l'exposition dépasse 5 USD. Campagne `native-mono-agent-live-20261204-01` non créée.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : PREPARED — NOT RUN · STOP — LIVE BUDGET NOT QUALIFIED
+- **Snapshot / Handoff / build** : 813062574b0490db4ae92b4e5ee60f3fad2542ce / c897456b88c81e968da6a06010927337761e031f / 4lIup-GXI-RfHoa3kFY_M (non démarré) ; revue delta en attente ; aucun GO financier/REAL.
+- **Précision** : coût de comptage inconnu selon rapport ; hypothèse pessimiste à vérifier, pas une facture. Proposition 5 USD non autorisée pour dépense.
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-EXIT-QA
+
+- **Date** : 2026-12-04
+- **Cycle** : 09 QA / Critical
+- **Base** : `9a183b56dc9dd229bc51275d9a9611c012fd345d`
+- **Candidat d'entrée** : `fe4c7e7683e7495ec7a66cc0bad82490d6b19102`
+- **Nature** : preuves PostgreSQL, D7 de composant, et reprise navigateur après perte de la réponse HTTP. Build isolé `qc93WWKaftHacxsbF9Jbg`, port 3198, transport substitué. Aucun appel fournisseur réel.
+- **Schéma** : 031 inchangé
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Réserve** : restitution sous contrainte non démontrée ; adaptation de modèle non appliquée au-delà de Luna Medium ; `g-live-env-test` non réutilisable. Réception Morris distincte.
+- **Statut** : qualification locale · pas de commit produit technique · pas de promotion
+- **Réception ultérieure** : 9f3dceaa ACCEPTED WITH RESERVES BY MORRIS (04/12) ; Handoff 3473e6a2cae81d466168f82d33429746bc31e44a ; aucune réception cognitive ou adoption.
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-CATALOG-BOUND
+
+- **date_local**: 2026-12-04 (Europe/Paris)
+- **base**: `9a183b56dc9dd229bc51275d9a9611c012fd345d` après fast-forward documentaire depuis `72509f5a`. Aucun commit produit de ce passage.
+- **borne**: sortie effective = minimum du reliquat d'enveloppe, du catalogue (128 000) et de la fenêtre de contexte. Les 32 tours exigent un transport substitué.
+- **preuves**: tests de borne, nominal simple, neuf tours hors campagne, PostgreSQL e2e déjà établi. Navigateur cognitif non rejoué.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-APPLICATION
+
+- **date_local**: 2026-12-04 (Europe/Paris)
+- **lane**: construction locale, PostgreSQL `sfia_next_e2e`, build isolé. DEV servi et RECETTE non redémarrés.
+- **head_produit**: `72509f5a51315a04254708654a8a5f799d8459c3`
+- **construction_sha**: non attribué. Aucun commit produit.
+- **preuve**: `postUserMessageAndNora` sans campagne, transport substitué, réponse persistée, rejeu de la même clé sans nouvelle génération.
+- **campagne**: les tests écrivent dans un fichier temporaire. Une enveloppe protégée n'est pas remplacée. `g-live-env-test` n'est pas reconstruit.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-FOUNDATION-INTEGRATED
+
+- **date_local**: 2026-12-04 (Europe/Paris)
+- **lane**: construction locale et build isolé. Le DEV servi et la RECETTE ne sont pas redémarrés.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **head_produit**: `72509f5a51315a04254708654a8a5f799d8459c3`
+- **construction_sha**: non attribué. Aucun commit produit.
+- **capacite**: qualification intégrée du socle mono-agent. La délégation n'est pas activée.
+- **preuves**: garde d'émission, parcours `generateNoraReply` sous transport substitué, arrêt naturel à 9 réponses, arrêt SDK à 32, réserve tenue sans génération.
+- **reserves**: la synthèse sous contrainte est la restitution technique existante, pas une génération cognitive supplémentaire. PostgreSQL et navigateur de ce cycle sont distingués dans le pack. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-CONDUCTION-LOCAL
+
+- **date_local**: 2026-12-04 (Europe/Paris)
+- **lane**: construction locale. Aucun redémarrage DEV ni RECETTE. Aucune migration.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **base_main**: `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
+- **head_initial**: `72509f5a51315a04254708654a8a5f799d8459c3`
+- **construction_sha**: non attribué. Le commit produit n'est pas autorisé par ce mandat.
+- **capacite**: socle nominal mono-agent. La délégation n'est pas activée.
+- **schema_revision**: inchangé, `031`.
+- **calibration**: `maxTurns` 32 uniquement si `SFIA_EXPERIMENTAL_SDK_MAX_TURNS=32`. Les profils opérationnels restent 2/8/8. Seuils 1M et 2M inchangés. Réserve 12 000 tokens : l'émission suivante est refusée et les acquis suivent la restitution technique existante.
+- **preuves**: tests unitaires du conducteur, de la terminaison, de la restitution, de l'allocation initiale, du garde d'émission, d'un arrêt SDK à 2 tours et d'un arrêt naturel après plus de 8 tours sous transport substitué. Pas de LIVE. Le runtime DEV servi n'est pas basculé.
+- **reserves**: référence mono-agent non reçue. Qualité cognitive et efficience non mesurées. Build expérimental isolé non produit. Délégation en attente du gate.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-FINOPS-OBSERVABILITY-FINALIZATION
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE PID 96312 non modifiée.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **base_main**: `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
+- **head_initial**: `65fc7aa43d299193114b953c90d7e5495d76c697`
+- **construction_sha**: `822bead2eb1a6bdf8b8593737f28eacf2835d259`
+- **web_tree**: identique entre ce commit documentaire et `822bead2`
+- **build_id**: `WbRA397NzCIeK0Hi_0fLt`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **checkpoint_b**: B RESIDUAL REGULARIZATION VERIFIED — DETERMINISTIC INTEGRATION. Un chemin listé n'est couvert que par une identité unique de dépôt, de chemin exact et de version. Une restriction web postérieure bloque la lecture de la session.
+- **ct10**: la filiation parent/enfant est un marqueur exact. Le rejeu après attribution ne crée pas une seconde observation. Un autre projet est refusé.
+- **ct11**: deux segments identifiés ne deviennent pas trois. L'entrée cumulée reste distincte de l'entrée maximale. Les frais web non tarifés laissent l'estimation en couverture partielle. L'inspection affiche Estimation Studio, la durée des générations observées et les observations non attribuées.
+- **preuves**: consultation, projection, frontière web, attribution PostgreSQL sur `sfia_next_e2e`. Exemple simulé : 0,10 + 0,025 + 0,025 + 0,01 = 0,16 USD, couverture partielle, frais web non déterminés. Ce n'est pas une facture.
+- **reserves**: dix-huit erreurs TypeScript historiques. Deux échecs unitaires historiques hors diff. Aucune campagne LIVE. Les usages historiques non rattachés ne sont pas réécrits. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+- **note_sha**: le SHA de ce commit documentaire n'est pas le SHA du build. Le build correspond à `822bead2`.
+
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-INVESTIGATION-OBSERVABILITY-FINOPS
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE PID 96312 non modifiée.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **base_main**: `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
+- **head_initial**: `314b827f4d1e57e15bf7e28f0bc4bc876dda7f40`
+- **construction_sha**: `c2882324b795df68b967a3325119a8bd01374664`
+- **web_tree**: `8a8c10fa0f3736d2ceb32387f7f0a039fb7301ce`
+- **build_id**: `zzCzthHdSTnrHbr_edw9j`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: régularisation B-R01 à B-R04, puis lot C. Une page déjà vue peut être rouverte si la session n'est plus valable. Une restriction de document s'applique à ses révisions. Les notes réinjectées ne se dupliquent pas. Les appels web comptent les exécutions, pas les sources du journal. Un segment absent n'est pas le segment zéro. Un frais web non tarifé laisse le coût token en couverture partielle.
+- **checkpoint_b**: B REGULARIZATION DETERMINISTICALLY VERIFIED. Preuves dans `consultation-evidence-integration.test.ts`, provenance, c14, c19, c15, c16 et conducteur web.
+- **preuves_c**: projection FinOps, comptabilité d'usage et tarif. Exemple déterministe : 0,10 connu + 0,05 partiel + frais inconnus = 0,15 en couverture partielle. Aucun appel OpenAI, WEB LIVE ou Admin API.
+- **reserves**: deux échecs unitaires historiques hors diff. Dix-huit erreurs TypeScript historiques. Le test `reattaches the same counters` passe lorsque l'empreinte de clé attendue correspond à la lane ; sans cette liaison il est refusé par le garde de lane. Durées LIVE non mesurées. Les neuf usages historiques non rattachés ne sont pas réécrits. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+- **note_sha**: le SHA de ce commit documentaire n'est pas inscrit ici. L'arbre web est celui de `c2882324`. Ce commit ne modifie pas `web/`.
+
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-INVESTIGATION-CONSULTATION-FINALIZATION
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, PID 74814, base `sfia_next_dev` port 5433. RECETTE PID 96312 non modifiée.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **base_main**: `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
+- **head_initial**: `ef419bb8970f96e6dec4bba08688a157a15070c9`
+- **construction_sha**: `986101ccdc9e4f3dccbb382f4c4c96fbe012abf2`
+- **web_tree**: `aa1859d9e9143dc452be651eddd347a081eae658`
+- **build_id**: `HAQwdkR8lqe1e_k1D-tZa`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: finalisation du lot B. Les outils web, Git et documentaires écrivent l'empreinte, les plages et le refus réellement observés. Une page tronquée reste partielle. L'inventaire ne transfère pas la couverture d'un dépôt ou d'une version à un autre. Le bloc de reprise conserve les acquis déterminants. Le lot C n'est pas commencé.
+- **preuves**: `consultation-evidence-integration.test.ts`, provenance, conducteur, frontières web c14 et c19, lecture documentaire PostgreSQL, continuité et autorité. `tsc --noEmit` : 18 erreurs historiques. Build de production DEV. Login DEV 200. Aucun appel OpenAI, WEB LIVE ou Cursor REAL.
+- **reserves**: deux échecs unitaires historiques hors de ce raccordement (`d4-record-knowledge-conduction`, `ml4c-s01-s03-guards`). Dix-huit erreurs TypeScript historiques. Le gain de temps LIVE n'est pas mesuré. Attribution FinOps transmise au lot C. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+- **note_sha**: le SHA de ce commit documentaire n'est pas inscrit ici. L'arbre web ci-dessus est celui du commit de construction, et ce commit ne modifie pas `web/`.
+
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-INVESTIGATION-CONSULTATION-EFFICIENCY
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE non modifiée.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **base_main**: `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
+- **head_initial**: `4fbae98e38c0dc0141af968029b5734f5f29b80f`
+- **construction_sha**: `ffa9999e627b27fdd0e8f783ee80621f426a0b46`
+- **web_tree**: `3e31eabb86d41098d26de234d8a89072a5794d8a`
+- **build_id**: `Qt-svThAHDedWdoj0eLvG`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: lot B, consultations, réutilisation et provenance. Morris a reçu le lot A avec réserves et a intégré à ce cycle la régularisation de continuité : un échec technique ne fabrique plus `AWAIT_PILOT`, une attente réelle survit à la prise de possession, et un nouvel acte du Pilote peut la lever. La couverture conserve la lecture historique, la version et les plages. Une découverte n'est pas présentée comme une lecture. Le lot C n'est pas commencé.
+- **preuves**: tests de couverture, de conducteur, de frontières Git et WEB, de continuité PostgreSQL et d'autorité. Build de production DEV. Aucun appel OpenAI, WEB LIVE ou Cursor REAL.
+- **reserves**: quatre échecs unitaires historiques, dont deux frontières WEB AVAILABLE/DENIED inchangées par ce lot. Dix-huit erreurs TypeScript historiques. Durées 120 s / 360 s non mesurées en LIVE. Attribution FinOps transmise au lot C. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+- **note_sha**: le SHA de ce commit documentaire n'est pas inscrit ici. L'arbre web ci-dessus est celui du commit de construction.
+
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-COGNITIVE-CONDUCT-RESIDUAL
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE non modifiée.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **base_main**: `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
+- **head_initial**: `1f110132f7cf80c402401764c50ac2b413baef2d`
+- **construction_sha**: `a468e06ff44bb63a7a86e413ad56d19f04de379b`
+- **web_tree**: `6518e209e674daf8c708d14b5f17171e9fae1b32`
+- **build_id**: `2z6tr3HFzUsY8UE00S-L1`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: correction résiduelle du lot A. Un achèvement déclaré ne ignore plus un travail nécessaire encore ouvert. Un travail facultatif ou résolu peut se terminer. Un travail OPEN n'est admis que si l'attente du Pilote est positivement établie. Une qualification réutilisée suit la filiation du travail, pas une inclusion de texte. Morris accepte les réserves non bloquantes déjà qualifiées. Les lots B et C ne sont pas commencés.
+- **preuves**: tests R01 sur la fonction terminale et le conducteur, R02 sur les deux consommateurs PostgreSQL, R03 sur la filiation, la négation, la révision et l'attente persistée. Suites d'autorité et de continuité cognitive rejouées. Build de production DEV. Aucun appel OpenAI, WEB LIVE ou Cursor REAL.
+- **reserves**: quatre échecs unitaires historiques et dix-huit erreurs TypeScript historiques inchangés. Sources PARTIAL et qualification LIVE réservées aux lots suivants. Objectifs 120 s / 360 s indicatifs. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+- **note_sha**: le SHA de ce commit documentaire n'est pas inscrit ici. L'arbre web ci-dessus est celui du commit de construction.
+
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-COGNITIVE-CONDUCT-FINALIZATION
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE non modifiée.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **base_main**: `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
+- **head_initial**: `9cf674d19084f9dbe01406fc25425bfbaefdb8ca`
+- **construction_sha**: `30495bf0436cef9aa3174d8b7af4bb3f1857187e`
+- **web_tree**: `bcaa2692b575cc762f24af321f9897680ee761f9`
+- **build_id**: `0dKMLHXJ1teiSK_XbWhhN`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: finalisation du lot A. Une frontière technique réutilise la dernière qualification applicable. Sans qualification exploitable, une seule réévaluation est possible si l'objectif et les acquis le justifient. Une question ouverte ou bloquée ne déclenche plus une continuation autonome. Un objectif insuffisant, un déterminant encore ouvert ou un audit exhaustif incomplet ne sont plus déclarés achevés. Une suspension n'est plus présentée comme une attente du Pilote. La progression utile ignore les refus répétés et la réécriture du travail restant. Les deux consommateurs d'exécution autorisés refusent un budget encore marqué épuisé et un travail OPEN encore en continuation. Le dépassement de périmètre du premier delivery n'est pas effacé ; Morris l'a régularisé pour ces deux fichiers seulement.
+- **preuves**: tests de conduite F01–F21, suites cognitives unitaires et PostgreSQL sur `sfia_next_e2e`, build de production DEV. Quatre échecs unitaires et 18 erreurs `tsc --noEmit` identiques sur main `d0544f44`, le candidat `9cf674d1` et ce candidat. Aucun appel OpenAI, WEB LIVE ou Cursor REAL.
+- **reserves**: la reformulation sémantique générale et la déduplication des sources PARTIAL restent au lot B. Les objectifs 120 s / 360 s ne sont pas démontrés. Les réserves N01 et N02 restent ouvertes. N03 reste ON HOLD. NO RELEASE. NOT ADOPTED. Lot A : FINALIZATION DELIVERED — REVIEW PENDING.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+- **note_sha**: le SHA de ce commit documentaire n'est pas inscrit ici. L'arbre web ci-dessus est celui du commit de construction. Ce commit ne modifie pas `projects/sfia-studio-next/web`.
+
+## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-COGNITIVE-CONDUCT-EFFICIENCY
+
+- **date_local**: 2026-12-03 (Europe/Paris)
+- **lane**: DEV `127.0.0.1:3100`, base `sfia_next_dev` port 5433. RECETTE non modifiée.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **base_main**: `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
+- **construction_sha**: `f10b5b412711d1ab917510fce33814639d0e78ac`
+- **web_tree**: `d1a1687dc9e9421cc11748f01f7f46ba9a923dca`
+- **build_id**: `PSb0F0xKqGWPIMg3zh9zc`
+- **schema_revision**: inchangé, `031`. Aucune migration.
+- **scope**: lot A seulement. Une limite technique de segment ne fabrique plus une qualification, une question `seg-boundary-remaining`, ni un travail restant. La continuation autonome ne repart que si le travail réel de Nora est encore ouvert. La suffisance cognitive n'est plus écrasée par la readiness du contrat. Une liste de travail explicitement vide peut clore le travail restant. La stagnation ignore les simples découvertes et les reformulations. Les lots B et C ne sont pas implémentés.
+- **preuves**: tests unitaires de conduite, suite unitaire hors échecs préexistants non liés, tests PostgreSQL cognitifs et d'autorité sur `sfia_next_e2e`. Build de production DEV. Aucun appel OpenAI, WEB LIVE ou Cursor REAL.
+- **reserves**: les objectifs 120 s / 360 s ne sont pas démontrés. Les réserves N01 et N02 restent ouvertes. N03 reste ON HOLD. Deux tests unitaires WEB et deux tests de source préexistants échouent sur cette baseline sans lien avec le lot A. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+- **note_sha**: le SHA de ce commit documentaire n'est pas inscrit ici. L'arbre web ci-dessus est celui du commit de construction. Le commit documentaire ne modifie pas `projects/sfia-studio-next/web`.
+
 ## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-JOURNAL-RECONCILIATION
 
 - **date_local**: 2026-12-03 (Europe/Paris)

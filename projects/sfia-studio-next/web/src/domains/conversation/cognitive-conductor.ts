@@ -22,10 +22,13 @@ import {
 } from "./cognitive-work";
 import {
   composeInvestigationPartialRestitution,
+  isTechnicalBoundaryNotice,
   restitutionAfterEmptyInterrupt,
 } from "./investigation-continuation";
 import {
   evaluateContractReadiness,
+  isSyntheticTechnicalQuestion,
+  neutralizeSyntheticTechnicalQuestions,
   normalizeConclusionKey,
   type InvestigationState,
 } from "./investigation-state";
@@ -35,28 +38,55 @@ import {
   restoreWorkAfterTechnicalFailure,
 } from "./cognitive-conductor-terminal";
 
-/** Fingerprint of measurable progress — sources, conclusions, remaining work, questions. */
-function progressFingerprint(state: InvestigationState): string {
+/**
+ * Useful progress toward the objective.
+ * A discovered URL, an inventory counter, a reformulated conclusion, or the
+ * historical technical marker does not reset stagnation by itself.
+ * Reading, verifying, or resolving a real question does.
+ */
+function collapseNearDuplicateKeys(keys: string[]): string[] {
+  const kept: string[] = [];
+  for (const key of [...keys].filter(Boolean).sort((a, b) => b.length - a.length)) {
+    if (key.length >= 40 && kept.some((existing) => existing.includes(key) || key.includes(existing))) {
+      continue;
+    }
+    kept.push(key);
+  }
+  return kept.sort();
+}
+
+export function cognitiveProgressFingerprint(state: InvestigationState): string {
+  // DENIED and a rewritten remaining-work list are activity, not acquisition.
+  // A new OPEN question does not reset stagnation; resolving one does.
+  // PARTIAL stays: a partial reading can be a real acquisition. A stream of
+  // distinct partial URLs is a consultation-strategy limit owned by lot B.
+  const usefulCoverage = new Set(["CONSULTED", "VERIFIED", "PARTIAL", "CONTRADICTORY", "STALE"]);
   const sources = state.sources
-    .map((s) => `${s.ref}:${s.coverage}:${s.versionOrSha ?? ""}`)
+    .filter((s) => usefulCoverage.has(s.coverage))
+    .map(
+      (s) =>
+        `${s.kind}:${s.ref}:${s.coverage}:${s.historicalCoverage ?? ""}:${s.versionOrSha ?? ""}:${[...(s.ranges ?? [])].sort().join(",")}`,
+    )
     .sort()
     .join("|");
-  // C1 / D2 — reformulations of the same conclusion must not count as progress.
-  const conclusions = [...new Set((state.conclusions ?? []).map(normalizeConclusionKey))]
-    .filter(Boolean)
-    .sort()
-    .join("|");
-  const remaining = state.remainingWork
-    .map((w) => normalizeConclusionKey(w))
-    .filter(Boolean)
-    .sort()
-    .join("|");
+  const conclusions = collapseNearDuplicateKeys(
+    (state.conclusions ?? []).map(normalizeConclusionKey),
+  ).join("|");
   const questions = state.questions
+    .filter(
+      (q) =>
+        !isSyntheticTechnicalQuestion(q.id) &&
+        (q.status === "ANSWERED" || q.status === "BLOCKED"),
+    )
     .map((q) => `${q.id}:${q.status}:${normalizeConclusionKey(q.answerSummary ?? "")}`)
     .sort()
     .join("|");
-  const inventory = `${state.inventoryExamined ?? 0}:${state.inventoryPartial ?? 0}:${state.inventoryDenied ?? 0}:${state.inventoryTotal ?? ""}`;
-  return `${sources}#${conclusions}#${remaining}#${questions}#${inventory}`;
+  const contradictions = (state.contradictions ?? [])
+    .map((c) => normalizeConclusionKey(`${c.a} ${c.b} ${c.detail}`))
+    .filter(Boolean)
+    .sort()
+    .join("|");
+  return `${sources}#${conclusions}#${questions}#${contradictions}`;
 }
 
 export type ConductorSegmentResult = {
@@ -67,8 +97,15 @@ export type ConductorSegmentResult = {
   resourcesDelta: Partial<CognitiveResources>;
   /** Semantic signal: more read-only work remains useful. */
   continueWork: boolean;
+  /** How a technical boundary should be treated. Absent on an ordinary segment. */
+  boundaryAction?: "continue" | "reevaluate" | "hold" | "stop" | null;
   /** Provider or schema failure. Not an independent objective and not a success. */
   technicalFailure?: boolean;
+  /**
+   * SDK turn cap, invalid structured output, or generation interrupt.
+   * Acquis are checkpointed. Continuation uses the previous real qualification.
+   */
+  technicalBoundary?: boolean;
   production?: Partial<CognitiveProductionState>;
 };
 
@@ -90,10 +127,24 @@ export type ConductorRunInput = {
     work: CognitiveWorkRow;
     segmentIndex: number;
     policy: CognitivePolicy;
+    priorQualification?: NoraTurnQualification | null;
+    segmentIntent?: "continue" | "reevaluate";
+    resume: {
+      interruptBeforeClaim: string | null;
+      /** This invocation is a new Pilot act, so a prior human wait does not block it. */
+      interruptLiftedByPilot: boolean;
+      /** Revision that produced the in-memory qualification. Never the latest claim revision. */
+      qualificationSourceRevision: number | null;
+    };
   }) => Promise<ConductorSegmentResult>;
   /** Optional semantic policy resolver — must not use message length. */
   resolvePolicy?: (work: CognitiveWorkRow, segmentIndex: number) => CognitivePolicy;
   maxSegmentsThisInvocation?: number;
+  /**
+   * False for an autonomous retry. A non-empty objective is a Pilot act.
+   * Omitted means: a non-empty objective lifts a prior human wait.
+   */
+  pilotAct?: boolean;
 };
 
 export type ConductorRunResult = {
@@ -146,13 +197,21 @@ export async function runCognitiveConductor(
 
   let work = opened.work;
   const ownerToken = opened.ownerToken;
+  const pilotAct = input.pilotAct ?? Boolean(input.objective?.trim());
+  const interruptLiftedByPilot =
+    pilotAct && opened.resumed && priorInterrupt === "AWAIT_PILOT";
+  let qualificationSourceRevision: number | null = null;
   let revision = work.revision;
   let resources: CognitiveResources = { ...work.resources };
   let production: CognitiveProductionState = { ...work.production };
-  let investigation = evaluateContractReadiness(work.state);
+  let investigation = evaluateContractReadiness(
+    neutralizeSyntheticTechnicalQuestions(work.state),
+  );
   let replyText = "";
   let qualification: NoraTurnQualification | null = null;
   let suspended = false;
+  let reevaluationUsed = false;
+  let segmentIntent: "continue" | "reevaluate" = "continue";
   let technicalFailure = false;
   let failedGenerationId: string | null = null;
   let suspendReason: string | null = null;
@@ -211,8 +270,6 @@ export async function runCognitiveConductor(
   }
 
   const maxLocal = Math.max(1, input.maxSegmentsThisInvocation ?? 3);
-  let stagnantSegments = 0;
-  let lastProgressKey = progressFingerprint(investigation);
   let reevaluationNoted = false;
   /** D4 — once set, next segment may consume the restitution reserve (no further investigation). */
   let restitutionPhase = (resources.limits ?? []).includes("RESTITUTION_PHASE");
@@ -336,7 +393,20 @@ export async function runCognitiveConductor(
     await heartbeatCognitiveWork({ workId: work.id, ownerToken });
 
     const started = Date.now();
-    const segment = await input.runSegment({ work, segmentIndex: i, policy });
+    const intentForThis = segmentIntent;
+    segmentIntent = "continue";
+    const segment = await input.runSegment({
+      work,
+      segmentIndex: i,
+      policy,
+      priorQualification: qualification,
+      segmentIntent: intentForThis,
+      resume: {
+        interruptBeforeClaim: priorInterrupt,
+        interruptLiftedByPilot,
+        qualificationSourceRevision,
+      },
+    });
     segmentsRun += 1;
 
     resources = accumulateResources(resources, {
@@ -344,6 +414,20 @@ export async function runCognitiveConductor(
       segmentCalls: 1,
       durationMs: Date.now() - started,
     });
+    const afterSegment = evaluateGlobalResourceEnvelope(resources, process.env, {
+      reserveForRestitution: 12_000,
+      projectedNextSegmentTokens: 0,
+    });
+    if (afterSegment.reevaluationNeeded && !reevaluationNoted) {
+      reevaluationNoted = true;
+      resources = {
+        ...resources,
+        limits: [
+          ...(resources.limits ?? []).filter((limit) => limit !== "REEVAL_THRESHOLD_1M"),
+          "REEVAL_THRESHOLD_1M",
+        ].slice(-40),
+      };
+    }
     if (segment.technicalFailure) {
       technicalFailure = true;
       failedGenerationId = segment.generationId ?? null;
@@ -357,8 +441,22 @@ export async function runCognitiveConductor(
       break;
     }
     investigation = evaluateContractReadiness(segment.investigation);
-    replyText = segment.replyText || replyText;
+    const boundaryNotice =
+      segment.technicalBoundary === true && isTechnicalBoundaryNotice(segment.replyText);
+    if (!(boundaryNotice && replyText.trim() && !isTechnicalBoundaryNotice(replyText))) {
+      replyText = segment.replyText || replyText;
+    }
+    if (segment.qualification) qualificationSourceRevision = revision;
     qualification = segment.qualification ?? qualification;
+    let continueThis = segment.continueWork;
+    if (segment.technicalBoundary && segment.boundaryAction === "reevaluate") {
+      if (reevaluationUsed) continueThis = false;
+      else segmentIntent = "reevaluate";
+      reevaluationUsed = true;
+    }
+    if (segment.technicalBoundary && segment.boundaryAction === "hold") {
+      continueThis = false;
+    }
     if (segment.production) {
       production = {
         ...production,
@@ -374,14 +472,6 @@ export async function runCognitiveConductor(
     if (resourceSuspend) {
       suspended = true;
       suspendReason = "RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION";
-    }
-
-    const nextProgressKey = progressFingerprint(investigation);
-    if (nextProgressKey === lastProgressKey && segment.continueWork) {
-      stagnantSegments += 1;
-    } else {
-      stagnantSegments = 0;
-      lastProgressKey = nextProgressKey;
     }
 
     work = await checkpointCognitiveWork({
@@ -410,12 +500,13 @@ export async function runCognitiveConductor(
     if (input.conversationId && input.turnCommandId) {
       try {
         const { appendActivityEvent } = await import("./activity-projection");
-        const consulted = investigation.sources.filter(
-          (s) =>
-            s.coverage === "CONSULTED" ||
-            s.coverage === "VERIFIED" ||
-            s.coverage === "PARTIAL",
+        const readCount = investigation.sources.filter(
+          (s) => s.coverage === "CONSULTED" || s.coverage === "VERIFIED",
         ).length;
+        const partialCount = investigation.sources.filter(
+          (s) => s.coverage === "PARTIAL",
+        ).length;
+        const consulted = readCount;
         const discovered = investigation.sources.filter(
           (s) => s.coverage === "DISCOVERED",
         ).length;
@@ -427,7 +518,7 @@ export async function runCognitiveConductor(
           ? consulted > 0
             ? inventoryTotal != null && inventoryTotal > 0
               ? `Approfondissement — ${consulted}/${inventoryTotal} sources examinées`
-              : `Approfondissement — ${consulted} source${consulted > 1 ? "s" : ""} consultée${consulted > 1 ? "s" : ""}${discovered ? ` · ${discovered} découverte${discovered > 1 ? "s" : ""}` : ""}`
+              : `Approfondissement — ${readCount} lecture${readCount > 1 ? "s" : ""}${partialCount ? `, ${partialCount} partielle${partialCount > 1 ? "s" : ""}` : ""}${discovered ? ` · ${discovered} découverte${discovered > 1 ? "s" : ""}` : ""}`
             : `Approfondissement du travail — segment ${segmentsRun}`
           : consulted > 0
             ? inventoryTotal != null && inventoryTotal > 0
@@ -459,57 +550,29 @@ export async function runCognitiveConductor(
       }
     }
 
-    if (!segment.continueWork || resourceSuspend) {
-      break;
-    }
-
-    // Anti-loop: three consecutive segments without new sources/conclusions/questions.
-    if (stagnantSegments >= 3) {
-      suspended = true;
-      suspendReason = "NO_PROGRESS_DETECTED";
-      investigation = {
-        ...investigation,
-        contractReady: false,
-        contractReadyBlockedReason: suspendReason,
-        remainingWork: [
-          ...investigation.remainingWork,
-          "Suspension — absence de progression mesurable sur trois segments",
-        ].slice(0, 12),
-      };
-      work = await checkpointCognitiveWork({
-        pilotId: input.pilotId,
-        workId: work.id,
-        ownerToken,
-        expectedRevision: revision,
-        cause: "BUDGET",
-        state: investigation,
-        resources,
-        production,
-        status: "SUSPENDED",
-        interruptCause: suspendReason,
-        turnCommandId: input.turnCommandId,
-      });
-      revision = work.revision;
-      break;
-    }
-
-    // Enter restitution when Nora marks the objective sufficient mid-run.
     if (
-      !restitutionPhase &&
-      (qualification?.investigationSufficiency === "SUFFICIENT" ||
-        investigation.sufficiency === "SUFFICIENT")
+      segment.technicalBoundary &&
+      !continueThis &&
+      segment.boundaryAction !== "hold"
     ) {
-      restitutionPhase = true;
-      resources = {
-        ...resources,
-        limits: [
-          ...(resources.limits ?? []).filter((l) => l !== "RESTITUTION_PHASE"),
-          "RESTITUTION_PHASE",
-        ].slice(-40),
-      };
+      const sufficient =
+        investigation.sufficiency === "SUFFICIENT" ||
+        qualification?.investigationSufficiency === "SUFFICIENT";
+      if (qualification?.workDisposition !== "COMPLETE" && !sufficient) {
+        suspended = true;
+        suspendReason = "TECHNICAL_SEGMENT_BOUNDARY";
+      }
     }
 
-    const again = evaluateGlobalResourceEnvelope(resources, process.env, {
+    if (!continueThis || resourceSuspend) {
+      break;
+    }
+
+    // Nominal native conduction: a CONTINUE, a discovered URL, or a progress
+    // fingerprint does not open another intellectual segment. The Runner already
+    // held the tool loop. One further segment exists only to spend the
+    // restitution reserve after a real envelope soft-stop.
+    const againNow = evaluateGlobalResourceEnvelope(resources, process.env, {
       reserveForRestitution: restitutionPhase ? 0 : 24_000,
       projectedNextSegmentTokens: restitutionPhase
         ? Math.min(
@@ -517,8 +580,7 @@ export async function runCognitiveConductor(
             Math.max(
               8_000,
               Math.floor(
-                ((resources.inputTokens ?? 0) + (resources.outputTokens ?? 0)) *
-                  0.04,
+                ((resources.inputTokens ?? 0) + (resources.outputTokens ?? 0)) * 0.04,
               ) || 12_000,
             ),
           )
@@ -527,19 +589,17 @@ export async function runCognitiveConductor(
             Math.max(
               20_000,
               Math.floor(
-                ((resources.inputTokens ?? 0) + (resources.outputTokens ?? 0)) *
-                  0.12,
+                ((resources.inputTokens ?? 0) + (resources.outputTokens ?? 0)) * 0.12,
               ) || 30_000,
             ),
           ),
     });
-    if (!again.ok) {
+    if (!againNow.ok) {
       const hasAcquisAfter =
         investigation.sources.some((s) =>
           ["CONSULTED", "VERIFIED", "PARTIAL"].includes(s.coverage),
         ) || (investigation.conclusions?.length ?? 0) > 0;
-      // Soft-stop enters restitution only when acquis exist — otherwise suspend honestly.
-      if (again.softStop && !restitutionPhase && hasAcquisAfter) {
+      if (againNow.softStop && !restitutionPhase && hasAcquisAfter && i < maxLocal - 1) {
         restitutionPhase = true;
         resources = {
           ...resources,
@@ -548,43 +608,13 @@ export async function runCognitiveConductor(
             "RESTITUTION_PHASE",
           ].slice(-40),
         };
-        // Allow one more loop iteration under restitution accounting.
         continue;
       }
       suspended = true;
-      suspendReason = again.reason ?? "GLOBAL_BUDGET_EXHAUSTED";
+      suspendReason = againNow.reason ?? "GLOBAL_BUDGET_EXHAUSTED";
       break;
     }
-
-    // C16: local invocation segment cap is technical, not a business COMPLETE.
-    if (i === maxLocal - 1) {
-      suspended = true;
-      suspendReason = "SEGMENT_INVOCATION_LIMIT";
-      investigation = {
-        ...investigation,
-        contractReady: false,
-        contractReadyBlockedReason: suspendReason,
-        remainingWork:
-          investigation.remainingWork.length > 0
-            ? investigation.remainingWork
-            : ["Continuation requise — limite de segments de cette invocation"],
-      };
-      work = await checkpointCognitiveWork({
-        pilotId: input.pilotId,
-        workId: work.id,
-        ownerToken,
-        expectedRevision: revision,
-        cause: "BUDGET",
-        state: investigation,
-        resources,
-        production,
-        status: "SUSPENDED",
-        interruptCause: suspendReason,
-        turnCommandId: input.turnCommandId,
-      });
-      revision = work.revision;
-      break;
-    }
+    break;
   }
 
   // C17: only a real global envelope exhaustion poisons sufficiency as BUDGET_EXHAUSTED.
@@ -620,6 +650,21 @@ export async function runCognitiveConductor(
       ...investigation,
       sufficiency: "UNKNOWN",
       contractReadyBlockedReason: null,
+    });
+  }
+
+  if (
+    isTechnicalBoundaryNotice(replyText) &&
+    (investigation.sufficiency === "SUFFICIENT" ||
+      (investigation.conclusions ?? []).some((item) => item.trim().length > 0) ||
+      investigation.sources.some(
+        (source) => source.coverage === "CONSULTED" || source.coverage === "VERIFIED",
+      ))
+  ) {
+    replyText = composeInvestigationPartialRestitution({
+      state: investigation,
+      production,
+      suspendReason: suspendReason ?? "TECHNICAL_SEGMENT_BOUNDARY",
     });
   }
 
@@ -683,6 +728,7 @@ export async function runCognitiveConductor(
     suspended,
     production,
     qualification,
+    investigation,
   });
   const terminalInterrupt = suspendReason ?? pilotInterrupt;
 
@@ -694,7 +740,9 @@ export async function runCognitiveConductor(
     expectedRevision: revision,
     // E2-REL-02 — CONTINUE is autonomous continuation, not AWAIT_PILOT.
     cause: suspended
-      ? "BUDGET"
+      ? suspendReason === "TECHNICAL_SEGMENT_BOUNDARY"
+        ? "TECHNICAL_SEGMENT_BOUNDARY"
+        : "BUDGET"
       : pilotInterrupt === "CONTINUE"
         ? "CONTINUE"
         : awaitPilot

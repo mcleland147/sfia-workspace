@@ -551,13 +551,96 @@ export function buildCognitivePolicy(
 }
 
 /**
+ * Set only when the frontier client was installed with a substituted fetch.
+ * The experimental turn env alone must not raise a LIVE client.
+ */
+let substitutedProviderTransport = false;
+
+export function noteSubstitutedProviderTransport(active: boolean): void {
+  substitutedProviderTransport = active;
+}
+
+export function substitutedProviderTransportActive(): boolean {
+  return substitutedProviderTransport;
+}
+
+/**
+ * One provisional LIVE campaign may use 32 SDK turns.
+ * The identity is not an operational policy and has no silent fallback.
+ */
+export const PROVISIONAL_LIVE_SDK_MAX_TURNS_CAMPAIGN =
+  "native-mono-agent-live-20261204-01";
+
+export type SdkTurnAdmission = {
+  campaignId?: string | null;
+  campaignRequired?: boolean;
+  campaignSuspended?: boolean;
+};
+
+function experimentalSdkTurnsRequested(): boolean {
+  return (process.env.SFIA_EXPERIMENTAL_SDK_MAX_TURNS ?? "").trim() === "32";
+}
+
+/**
+ * 32 turns on a real client only for the named DEV campaign, with its
+ * required envelope active. The experimental variable alone does nothing.
+ */
+export function provisionalLiveMaxTurnsAdmitted(
+  admission?: SdkTurnAdmission,
+): boolean {
+  if (!experimentalSdkTurnsRequested()) return false;
+  if ((process.env.STUDIO_LANE ?? "").trim().toUpperCase() !== "DEV") return false;
+  if ((process.env.SFIA_G_LIVE_API ?? "").trim() !== "1") return false;
+  if (
+    (process.env.SFIA_LIVE_SDK_32_CAMPAIGN ?? "").trim() !==
+    PROVISIONAL_LIVE_SDK_MAX_TURNS_CAMPAIGN
+  ) {
+    return false;
+  }
+  if (!admission?.campaignRequired || admission.campaignSuspended) return false;
+  return admission.campaignId === PROVISIONAL_LIVE_SDK_MAX_TURNS_CAMPAIGN;
+}
+
+/**
  * maxTurns for Runner — model↔tool loop budget from policy.
  * NOT identical to provider HTTP call count; no silent hard cap of 12.
  * Gap: SDK maxTurns ≠ maxProviderCalls — documented honestly in reason/meta.
  */
-export function maxTurnsForPolicy(policy: CognitivePolicy): number {
-  // Always allow at least one tool loop for authorized read capabilities.
-  return Math.max(2, policy.budgets.maxProviderCalls);
+export function maxTurnsForPolicy(
+  policy: CognitivePolicy,
+  admission?: SdkTurnAdmission,
+): number {
+  const historical = Math.max(2, policy.budgets.maxProviderCalls);
+  if (!experimentalSdkTurnsRequested()) return historical;
+  // Morris 04/12: substituted-transport qualification, or one named LIVE campaign.
+  // Operational profiles stay on their historical ceilings. Any other value is ignored.
+  if (substitutedProviderTransport || provisionalLiveMaxTurnsAdmitted(admission)) {
+    return 32;
+  }
+  return historical;
+}
+
+/** Boot guard for a future LIVE qualification process. Does not start that process. */
+export function assertProvisionalLiveQualificationEnv(env: NodeJS.ProcessEnv): void {
+  if ((env.SFIA_QA_SUBSTITUTE_OPENAI ?? "").trim() === "1") {
+    throw new Error("QA substitute cannot run inside the provisional LIVE qualification");
+  }
+  if (
+    (env.STUDIO_E2E ?? "").trim() === "1" ||
+    (env.STUDIO_FORCE_NORA_FIXTURE ?? "").trim() === "1" ||
+    (env.STUDIO_NORA_SIMULATED_PROVIDER ?? "").trim() === "1"
+  ) {
+    throw new Error("Nora fixtures cannot run inside the provisional LIVE qualification");
+  }
+  if ((env.STUDIO_LANE ?? "").trim().toUpperCase() !== "DEV") {
+    throw new Error("provisional LIVE qualification is DEV-only");
+  }
+  if ((env.SFIA_G_LIVE_API ?? "").trim() !== "1") {
+    throw new Error("provisional LIVE qualification requires the campaign gate");
+  }
+  if ((env.SFIA_LIVE_CAMPAIGN_ID ?? "").trim() !== PROVISIONAL_LIVE_SDK_MAX_TURNS_CAMPAIGN) {
+    throw new Error("provisional LIVE qualification campaign identity mismatch");
+  }
 }
 
 export type ContinuityResourceHeld = {

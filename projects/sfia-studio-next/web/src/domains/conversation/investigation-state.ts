@@ -19,14 +19,217 @@ export type InvestigationSourceRef = {
   ref: string;
   title?: string;
   versionOrSha?: string | null;
+  /** Current validity. A restriction or an obsolete version replaces it immediately. */
   coverage: SourceCoverage;
+  /** Strongest real reading already obtained for this identity and version. */
+  historicalCoverage?: SourceCoverage | null;
+  /** Latest attempt. A later partial does not replace the historical reading. */
+  lastAttempt?: SourceCoverage | null;
+  /** Ranges actually read. The same range is stored once. */
+  ranges?: string[];
   notes?: string;
 };
+
+function readingStrength(coverage: SourceCoverage | null | undefined): number {
+  if (coverage === "VERIFIED") return 3;
+  if (coverage === "CONSULTED") return 2;
+  if (coverage === "PARTIAL") return 1;
+  return 0;
+}
+
+function parseObservedInterval(
+  raw: string,
+): { unit: string; from: number; to: number } | null {
+  const match = raw.trim().match(/^(?:([a-z]+):)?(\d+)\s*[-–]\s*(\d+)$/i);
+  if (!match) return null;
+  const from = Number(match[2]);
+  const to = Number(match[3]);
+  if (!Number.isFinite(from) || !Number.isFinite(to) || to < from) return null;
+  return { unit: (match[1] ?? "c").toLowerCase(), from, to };
+}
+
+/** Same unit and overlapping or included ranges collapse. Different units stay apart. */
+export function unionObservedRanges(
+  prior: string[] | null | undefined,
+  next: string[] | null | undefined,
+): string[] {
+  const loose: string[] = [];
+  const seenLoose = new Set<string>();
+  const byUnit = new Map<string, Array<{ from: number; to: number }>>();
+  for (const raw of [...(prior ?? []), ...(next ?? [])]) {
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    const interval = parseObservedInterval(trimmed);
+    if (!interval) {
+      const key = trimmed.replace(/\s+/g, "").toLowerCase();
+      if (seenLoose.has(key)) continue;
+      seenLoose.add(key);
+      loose.push(trimmed);
+      continue;
+    }
+    const list = byUnit.get(interval.unit) ?? [];
+    list.push({ from: interval.from, to: interval.to });
+    byUnit.set(interval.unit, list);
+  }
+  const merged: string[] = [];
+  for (const [unit, ranges] of byUnit) {
+    const sorted = ranges.sort((a, b) => a.from - b.from || a.to - b.to);
+    const folded: Array<{ from: number; to: number }> = [];
+    for (const range of sorted) {
+      const last = folded[folded.length - 1];
+      if (!last || range.from > last.to + 1) folded.push({ ...range });
+      else last.to = Math.max(last.to, range.to);
+    }
+    for (const range of folded) {
+      merged.push(unit === "c" ? `${range.from}-${range.to}` : `${unit}:${range.from}-${range.to}`);
+    }
+  }
+  return [...merged, ...loose];
+}
+
+function strongestReading(
+  ...values: Array<SourceCoverage | null | undefined>
+): SourceCoverage | null {
+  let best: SourceCoverage | null = null;
+  for (const value of values) {
+    if (readingStrength(value) > readingStrength(best)) best = value ?? null;
+  }
+  return best;
+}
+
+/**
+ * One proof is one kind, one exact ref and one observed version.
+ * A different version stays a separate proof. A missing version is not invented.
+ */
+export function mergeSourceObservations(
+  sources: InvestigationSourceRef[],
+  incoming: InvestigationSourceRef,
+): InvestigationSourceRef[] {
+  const incomingVersion = (incoming.versionOrSha ?? "").trim();
+  const index = sources.findIndex((prior) => {
+    if (prior.kind !== incoming.kind || prior.ref !== incoming.ref) return false;
+    return (prior.versionOrSha ?? "").trim() === incomingVersion;
+  });
+  const prior = index >= 0 ? sources[index]! : null;
+  if (
+    prior &&
+    prior.coverage === incoming.coverage &&
+    (prior.lastAttempt ?? prior.coverage) === (incoming.lastAttempt ?? incoming.coverage) &&
+    (prior.notes ?? "") === (incoming.notes ?? "") &&
+    (prior.historicalCoverage ?? null) === (incoming.historicalCoverage ?? prior.historicalCoverage ?? null) &&
+    JSON.stringify(prior.ranges ?? []) ===
+      JSON.stringify(unionObservedRanges(prior.ranges, incoming.ranges))
+  ) {
+    return sources;
+  }
+  const attempt = incoming.lastAttempt ?? incoming.coverage;
+  const historical = strongestReading(
+    prior?.historicalCoverage,
+    readingStrength(prior?.coverage) > 0 ? prior?.coverage : null,
+    incoming.historicalCoverage,
+    incoming.lastAttempt ? null : incoming.coverage,
+  );
+  const versionlessDenial = sources.some(
+    (item) =>
+      item.kind === incoming.kind &&
+      !(item.versionOrSha ?? "").trim() &&
+      item.coverage === "DENIED" &&
+      (item.ref === incoming.ref || incoming.ref.startsWith(`${item.ref}/`)),
+  );
+  let current = attempt;
+  if (
+    versionlessDenial &&
+    attempt !== "CONSULTED" &&
+    attempt !== "VERIFIED" &&
+    attempt !== "DENIED"
+  ) {
+    current = "DENIED";
+  } else if (prior && readingStrength(prior.coverage) >= 2 && attempt === "PARTIAL") {
+    current = prior.coverage;
+  } else if (
+    prior &&
+    (attempt === "DISCOVERED" || attempt === "UNKNOWN") &&
+    readingStrength(prior.coverage) > 0 &&
+    prior.coverage !== "DENIED"
+  ) {
+    current = prior.coverage;
+  } else if (attempt === "DENIED" || attempt === "STALE" || attempt === "CONTRADICTORY") {
+    current = attempt;
+  } else if (attempt === "CONSULTED" || attempt === "VERIFIED") {
+    current = attempt === "VERIFIED" || prior?.coverage === "VERIFIED" ? "VERIFIED" : "CONSULTED";
+  }
+  const merged: InvestigationSourceRef = {
+    ...(prior ?? {}),
+    ...incoming,
+    coverage: current,
+    versionOrSha: incomingVersion ? incoming.versionOrSha : prior?.versionOrSha ?? null,
+    historicalCoverage: historical,
+    lastAttempt: attempt,
+    ranges: unionObservedRanges(prior?.ranges, incoming.ranges),
+    title: incoming.title || prior?.title,
+    notes: joinObservationNotes(
+      prior?.notes,
+      incoming.notes,
+      prior && prior.coverage !== current ? `${prior.coverage}->${current}` : null,
+    ),
+  };
+  let next = index < 0 ? [...sources, merged] : sources.slice();
+  if (index >= 0) next[index] = merged;
+  if (incoming.coverage === "DENIED" && !(incoming.versionOrSha ?? "").trim()) {
+    next = next.map((item) => {
+      if (item.kind !== incoming.kind || item.ref === incoming.ref) return item;
+      if (!item.ref.startsWith(`${incoming.ref}/`)) return item;
+      if (item.coverage === "DENIED") return item;
+      return {
+        ...item,
+        historicalCoverage: strongestReading(item.historicalCoverage, item.coverage),
+        coverage: "DENIED" as SourceCoverage,
+        lastAttempt: "DENIED" as SourceCoverage,
+        notes: joinObservationNotes(item.notes, "restriction de la source entière"),
+      };
+    });
+  }
+  return next;
+}
+
+function joinObservationNotes(...parts: Array<string | null | undefined>): string | undefined {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const part of parts) {
+    if (!part) continue;
+    for (const piece of part.split(";")) {
+      const trimmed = piece.trim();
+      if (!trimmed || seen.has(trimmed)) continue;
+      seen.add(trimmed);
+      out.push(trimmed);
+    }
+  }
+  return out.length > 0 ? out.join("; ") : undefined;
+}
 
 /**
  * Canonical identity key for coverage — full path (not basename).
  * `git-file:arepo:path/to/file.ts@sha` → `path/to/file.ts`
  */
+/** Documentary identity. Repository, exact path and version stay in the key. */
+export function sourceProofIdentity(source: {
+  kind: string;
+  ref: string;
+  versionOrSha?: string | null;
+}): string {
+  const ref = source.ref.trim();
+  if (/^git-file:/i.test(ref) || /^git-pdf:/i.test(ref)) {
+    const parts = ref.split(":");
+    const repo = parts[1] ?? "";
+    const pathAndSha = parts.slice(2).join(":");
+    const at = pathAndSha.lastIndexOf("@");
+    const path = at > 0 ? pathAndSha.slice(0, at) : pathAndSha;
+    const version = (source.versionOrSha ?? (at > 0 ? pathAndSha.slice(at + 1) : "")).trim();
+    return `${source.kind}\n${repo}\n${path}\n${version}`;
+  }
+  return `${source.kind}\n${ref}\n${(source.versionOrSha ?? "").trim()}`;
+}
+
 export function canonicalSourcePathKey(ref: string): string {
   const raw = (ref || "").trim();
   if (!raw) return "";
@@ -44,7 +247,129 @@ export function canonicalSourcePathKey(ref: string): string {
   return stripSha(raw).replace(/\\/g, "/").toLowerCase();
 }
 
+/** Listed path kept with its case. A lowercased path is not the same document. */
+export function exactListedPathKey(ref: string): string {
+  return (ref || "").trim().replace(/\\/g, "/");
+}
+
+function gitProofParts(source: {
+  ref: string;
+  versionOrSha?: string | null;
+}): { repo: string; path: string; version: string } | null {
+  if (!/^git-(?:file|pdf):/i.test(source.ref)) return null;
+  const parts = source.ref.split(":");
+  const repo = parts[1] ?? "";
+  const pathAndSha = parts.slice(2).join(":");
+  const at = pathAndSha.lastIndexOf("@");
+  const path = (at > 0 ? pathAndSha.slice(0, at) : pathAndSha).replace(/\\/g, "/");
+  const version = (source.versionOrSha ?? (at > 0 ? pathAndSha.slice(at + 1) : "")).trim();
+  return { repo, path, version };
+}
+
+function coverageOfOneIdentity(
+  matches: InvestigationSourceRef[],
+): SourceCoverage | undefined {
+  if (matches.length === 0) return undefined;
+  const identities = new Set(matches.map((source) => sourceProofIdentity(source)));
+  if (identities.size !== 1) return undefined;
+  return matches[0]?.coverage;
+}
+
+/**
+ * A listed path is covered only by one repository, one exact path and one version.
+ * A bare path is covered only when the tools resolved exactly one such identity.
+ * Another repository, another version or another case does not satisfy it.
+ */
+export function coverageForListedKey(
+  key: string,
+  sources: InvestigationSourceRef[],
+): SourceCoverage | undefined {
+  const trimmed = key.trim();
+  if (!trimmed) return undefined;
+  if (trimmed.includes("\n")) {
+    const parts = trimmed.split("\n");
+    const repo = parts[1] ?? "";
+    const path = parts[2] ?? "";
+    const version = (parts[3] ?? "").trim();
+    return coverageOfOneIdentity(
+      sources.filter((source) => {
+        const proof = gitProofParts(source);
+        return (
+          proof != null &&
+          proof.repo === repo &&
+          proof.path === path &&
+          proof.version === version
+        );
+      }),
+    );
+  }
+  if (/^git-(?:file|pdf):/i.test(trimmed)) {
+    const wanted = gitProofParts({ ref: trimmed });
+    if (!wanted) return undefined;
+    return coverageOfOneIdentity(
+      sources.filter((source) => {
+        const proof = gitProofParts(source);
+        if (!proof || proof.repo !== wanted.repo || proof.path !== wanted.path) return false;
+        return !wanted.version || proof.version === wanted.version;
+      }),
+    );
+  }
+  return coverageOfOneIdentity(
+    sources.filter((source) => {
+      const proof = gitProofParts(source);
+      if (proof) return proof.path === trimmed;
+      return exactListedPathKey(source.ref) === trimmed;
+    }),
+  );
+}
+
+/** Replace a bare path by its unique resolved proof. An ambiguous path stays bare. */
+export function bindResolvedInventoryKey(
+  key: string,
+  sources: InvestigationSourceRef[],
+): string {
+  if (key.includes("\n") || /^git-(?:file|pdf):/i.test(key)) return key;
+  const matches = sources.filter((source) => gitProofParts(source)?.path === key);
+  const identities = new Set(matches.map((source) => sourceProofIdentity(source)));
+  if (identities.size !== 1) return key;
+  return sourceProofIdentity(matches[0]!);
+}
+
 /** Cheap consolidation key — reformulations of the same finding collapse. */
+/** Historical Studio marker. It is not a question Nora asked. New work must not emit it. */
+export const SYNTHETIC_TECHNICAL_QUESTION_ID = "seg-boundary-remaining";
+
+export function isSyntheticTechnicalQuestion(id: string | null | undefined): boolean {
+  return (id ?? "").trim() === SYNTHETIC_TECHNICAL_QUESTION_ID;
+}
+
+/**
+ * Reading-time neutralization. Historical checkpoints may still contain the
+ * marker. It must not stay an open determinant or justify continuation.
+ * No database rewrite: the next checkpoint persists the neutralized copy.
+ */
+export function neutralizeSyntheticTechnicalQuestions(
+  state: InvestigationState,
+): InvestigationState {
+  let changed = false;
+  const questions = state.questions.map((q) => {
+    if (!isSyntheticTechnicalQuestion(q.id)) return q;
+    changed = true;
+    return {
+      ...q,
+      importance: "OPTIONAL" as const,
+      status: "DEFERRED" as const,
+    };
+  });
+  const remainingWork = state.remainingWork.filter((item) => {
+    const drop = /seg-boundary-remaining|frontière de segment technique/i.test(item);
+    if (drop) changed = true;
+    return !drop;
+  });
+  if (!changed) return state;
+  return { ...state, questions, remainingWork };
+}
+
 export function normalizeConclusionKey(text: string): string {
   return text
     .toLowerCase()
@@ -250,9 +575,8 @@ export function createEmptyInvestigation(intent: string): InvestigationState {
  * must NEVER imply SUFFICIENT / contractReady.
  */
 export function evaluateContractReadiness(state: InvestigationState): InvestigationState {
-  // C17: BUDGET_EXHAUSTED is not a sticky poison across re-evaluation.
-  // Only an explicit global envelope decision (conductor) may re-assert it after
-  // checking resources; a technical SEGMENT_INVOCATION_LIMIT must not block READY forever.
+  // BUDGET_EXHAUSTED stays on the state. The conductor clears a false segment-cap
+  // poison before re-evaluation. Admission and the resource envelope are separate.
   if (state.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION") {
     return {
       ...state,
@@ -294,29 +618,34 @@ export function evaluateContractReadiness(state: InvestigationState): Investigat
   });
   const hasContradiction = state.contradictions.length > 0;
 
-  const fail = (reason: string, sufficiency: InvestigationState["sufficiency"] = "INSUFFICIENT") => ({
+  // Cognitive sufficiency belongs to Nora. Readiness only records whether an
+  // effect contract may proceed. A real BUDGET_EXHAUSTED flag stays visible so
+  // an admission gate cannot lose it. The conductor clears a false segment-cap
+  // poison before calling this function; the resource envelope is checked apart.
+  const cognitiveSufficiency: InvestigationState["sufficiency"] = state.sufficiency;
+  const fail = (reason: string) => ({
     ...state,
     contractReady: false as const,
     contractReadyBlockedReason: reason,
-    sufficiency,
+    sufficiency: cognitiveSufficiency,
   });
 
-  if (!intentOk) return fail("Intention non établie", "UNKNOWN");
-  if (!outcomeOk) return fail("Résultat attendu non spécifié", "INSUFFICIENT");
+  if (!intentOk) return fail("Intention non établie");
+  if (!outcomeOk) return fail("Résultat attendu non spécifié");
 
   // C18: instruction + criteria text alone is NOT positive sufficiency for READY.
   // Do not invent determinant questions; when present they must be answered with substance.
   // Consulted/verified sources remain the default positive basis.
   if (consulted.length === 0) {
-    return fail(
-      "Aucune source CONSULTED/VERIFIED — base positive insuffisante pour READY",
-      "INSUFFICIENT",
-    );
+    return fail("Aucune source CONSULTED/VERIFIED — base positive insuffisante pour READY");
   }
+  const activeDeterminantOpen = determinantOpen.filter(
+    (q) => !isSyntheticTechnicalQuestion(q.id),
+  );
   if (hasDeterminantQuestions) {
-    if (determinantOpen.length > 0) {
+    if (activeDeterminantOpen.length > 0) {
       return fail(
-        `Questions déterminantes ouvertes: ${determinantOpen.map((q) => q.id).join(", ")}`,
+        `Questions déterminantes ouvertes: ${activeDeterminantOpen.map((q) => q.id).join(", ")}`,
       );
     }
     if (answeredHollow.length > 0) {
@@ -338,7 +667,55 @@ export function evaluateContractReadiness(state: InvestigationState): Investigat
     ...state,
     contractReady: true,
     contractReadyBlockedReason: null,
-    sufficiency: "SUFFICIENT",
+    sufficiency: cognitiveSufficiency,
+  };
+}
+
+/**
+ * Investigation gate shared by the two effect consumers.
+ * UNKNOWN is not sufficiency and not an authorization: admission here only
+ * means the contract checklist passed. Envelope, filiation, fingerprint and
+ * human authority stay with the caller.
+ */
+export function investigationAdmitsContractPreparation(
+  inv: Pick<InvestigationState, "sufficiency" | "contractReady" | "contractReadyBlockedReason">,
+): { ok: true } | { ok: false; reason: string } {
+  if (inv.sufficiency === "INSUFFICIENT") {
+    return { ok: false, reason: "Investigation insuffisante — effet refusé" };
+  }
+  if (inv.sufficiency === "BUDGET_EXHAUSTED") {
+    return { ok: false, reason: "Budget cognitif épuisé — effet refusé" };
+  }
+  if (inv.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION") {
+    return { ok: false, reason: "Restriction déterminante non résolue — effet refusé" };
+  }
+  if (!inv.contractReady) {
+    return {
+      ok: false,
+      reason: inv.contractReadyBlockedReason ?? "Contrat non prêt — effet refusé",
+    };
+  }
+  return { ok: true };
+}
+
+/**
+ * OPEN is admissible only with a positive, durable proof of a human wait.
+ * The persisted interrupt AWAIT_PILOT is that proof. A missing cause, an
+ * unknown cause, a continuation, a technical interrupt or a suspension is not.
+ * Historical rows are not rewritten; they must be requalified.
+ */
+export function openCognitiveWorkAdmitsPreparation(
+  status: string,
+  interruptCause: string | null | undefined,
+): { ok: true } | { ok: false; reason: string } {
+  if (status === "COMPLETE") return { ok: true };
+  if (status !== "OPEN") {
+    return { ok: false, reason: `Travail cognitif ${status} — préparation refusée` };
+  }
+  if (interruptCause === "AWAIT_PILOT") return { ok: true };
+  return {
+    ok: false,
+    reason: "Attente du Pilote non établie — préparation refusée",
   };
 }
 
@@ -355,5 +732,5 @@ export function resumeInvestigation(
   const base = { ...createEmptyInvestigation(intent), ...durable };
   // Ne jamais inventer de lectures non confirmées.
   base.sources = (base.sources ?? []).filter((s) => s.ref && s.coverage);
-  return evaluateContractReadiness(base);
+  return evaluateContractReadiness(neutralizeSyntheticTechnicalQuestions(base));
 }

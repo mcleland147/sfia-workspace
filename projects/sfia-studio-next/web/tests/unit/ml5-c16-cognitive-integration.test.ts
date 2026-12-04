@@ -10,6 +10,7 @@ import { draftBodyFromInvestigation } from "@/domains/conversation/nora-contract
 import { assertPublicDnsEgress } from "@/domains/conversation/web-egress-guard";
 
 const openOrResumeCognitiveWork = vi.fn();
+const getCognitiveWork = vi.fn();
 const heartbeatCognitiveWork = vi.fn();
 const checkpointCognitiveWork = vi.fn();
 const releaseCognitiveWorkLease = vi.fn();
@@ -19,6 +20,7 @@ vi.mock("@/domains/conversation/cognitive-work", async (importOriginal) => {
   return {
     ...actual,
     openOrResumeCognitiveWork: (...args: unknown[]) => openOrResumeCognitiveWork(...args),
+    getCognitiveWork: (...args: unknown[]) => getCognitiveWork(...args),
     heartbeatCognitiveWork: (...args: unknown[]) => heartbeatCognitiveWork(...args),
     checkpointCognitiveWork: (...args: unknown[]) => checkpointCognitiveWork(...args),
     releaseCognitiveWorkLease: (...args: unknown[]) => releaseCognitiveWorkLease(...args),
@@ -46,8 +48,13 @@ describe("ML5 C16 — integrated cognitive conductor", () => {
       production: { kind: "NONE" as const, status: "IDLE" as const, parts: [] },
       interruptCause: null as string | null,
     };
+    getCognitiveWork.mockResolvedValue({
+      ...baseWork,
+      status: "OPEN",
+      interruptCause: null,
+    });
     openOrResumeCognitiveWork.mockImplementation(async () => ({
-      work: { ...baseWork, revision },
+      work: { ...baseWork, revision, interruptCause: null },
       resumed: false,
       ownerToken: "tok",
     }));
@@ -72,7 +79,47 @@ describe("ML5 C16 — integrated cognitive conductor", () => {
     releaseCognitiveWorkLease.mockResolvedValue(undefined);
   });
 
-  it("suspends with SEGMENT_INVOCATION_LIMIT instead of false COMPLETE", async () => {
+  it("R01 keeps a sufficient work open when a structured necessary item is still open", async () => {
+    const { runCognitiveConductor } = await import(
+      "@/domains/conversation/cognitive-conductor"
+    );
+    const result = await runCognitiveConductor({
+      pilotId: "pilot",
+      preparationId: "prep",
+      objective: "mission",
+      maxSegmentsThisInvocation: 1,
+      runSegment: async () => ({
+        replyText: "Le taux réduit s'applique aux travaux déjà lus.",
+        qualification: {
+          schemaVersion: "ml4c-sem-qual-v1",
+          status: "QUALIFIED",
+          goal: "mission",
+          desiredOutcome: "result",
+          intents: [],
+          workDisposition: "COMPLETE",
+          investigationSufficiency: "SUFFICIENT",
+          remainingWorkItems: [
+            { id: "w-nec", text: "contrôler la source encore nécessaire", status: "OPEN" },
+          ],
+        } as never,
+        investigation: {
+          ...createEmptyInvestigation("mission"),
+          desiredOutcome: "result",
+          sufficiency: "SUFFICIENT",
+          remainingWork: ["contrôler la source encore nécessaire"],
+          sources: [{ kind: "D4", ref: "note", coverage: "CONSULTED" }],
+        },
+        continueWork: false,
+        resourcesDelta: {},
+      }),
+    });
+    expect(result.work.status).toBe("OPEN");
+    expect(result.suspended).toBe(false);
+    expect(result.segmentsRun).toBe(1);
+    expect(result.replyText).toContain("taux réduit");
+  });
+
+  it("does not open a second intellectual segment when continueWork is set", async () => {
     const { runCognitiveConductor } = await import(
       "@/domains/conversation/cognitive-conductor"
     );
@@ -93,10 +140,9 @@ describe("ML5 C16 — integrated cognitive conductor", () => {
         resourcesDelta: {},
       }),
     });
-    expect(result.suspended).toBe(true);
-    expect(result.suspendReason).toBe("SEGMENT_INVOCATION_LIMIT");
-    expect(result.segmentsRun).toBe(2);
-    expect(result.work.status).toBe("SUSPENDED");
+    expect(result.suspended).toBe(false);
+    expect(result.segmentsRun).toBe(1);
+    expect(result.work.status).not.toBe("COMPLETE");
   });
 
   it("resolvePolicy can vary effort across segments without changing workId", async () => {
@@ -133,10 +179,9 @@ describe("ML5 C16 — integrated cognitive conductor", () => {
       }),
     });
     expect(result.work.id).toBe("cgw_test");
-    expect(policies).toHaveLength(2);
+    expect(policies).toHaveLength(1);
     expect(policies[0]!.effort).toBe("low");
-    expect(policies[1]!.effort).toBe("medium");
-    expect(policies[0]!.effort).not.toBe(policies[1]!.effort);
+    expect(result.segmentsRun).toBe(1);
   });
 
   describe("S3 continuity of allocation via real conductor", () => {
@@ -232,7 +277,19 @@ describe("ML5 C16 — integrated cognitive conductor", () => {
           },
         }),
       });
-      return { result, applied };
+      const nextAdmission = resolveContinuityCognitivePolicy({
+        seed: "allocation continuity",
+        overrideType: "TEST_BOUNDARY",
+        proposal: {
+          modelId: input.nextProposal?.model ?? null,
+          effort: input.nextProposal?.effort ?? null,
+        },
+        held: {
+          modelId: applied[0]?.model ?? null,
+          effort: applied[0]?.effort ?? null,
+        },
+      });
+      return { result, applied, nextAdmission };
     }
 
     it("Luna → Terra model change keeps workId", async () => {
@@ -242,58 +299,52 @@ describe("ML5 C16 — integrated cognitive conductor", () => {
         nextProposal: { model: "gpt-6.1-terra", effort: "medium" },
       });
       expect(result.work.id).toBe("cgw_test");
-      expect(result.segmentsRun).toBe(2);
+      expect(result.segmentsRun).toBe(1);
       expect(applied[0]).toMatchObject({
         model: "gpt-6-luna",
         effort: "medium",
       });
-      expect(applied[1]).toMatchObject({
-        model: "gpt-6.1-terra",
-        effort: "medium",
-      });
-      expect(applied[1]!.reasons).toContain("RESOURCE_CONTINUITY_MODEL_CHANGE");
+      expect(applied[1]).toBeUndefined();
     });
 
     it("Terra → Sol model change keeps workId", async () => {
-      const { result, applied } = await runTwoSegmentContinuity({
+      const { result, applied, nextAdmission } = await runTwoSegmentContinuity({
         admissionMode: "calibration",
         firstPolicy: { modelHint: "gpt-6.1-terra", effortHint: "medium" },
         nextProposal: { model: "gpt-6.2-sol", effort: "high" },
       });
       expect(result.work.id).toBe("cgw_test");
+      expect(result.segmentsRun).toBe(1);
       expect(applied[0]!.model).toBe("gpt-6.1-terra");
-      expect(applied[1]).toMatchObject({
-        model: "gpt-6.2-sol",
-        effort: "high",
-      });
+      expect(nextAdmission.modelRequested).toBe("gpt-6.2-sol");
+      expect(nextAdmission.effortRequested).toBe("high");
     });
 
     it("descalades Sol → Luna across segments", async () => {
-      const { applied } = await runTwoSegmentContinuity({
+      const { applied, nextAdmission } = await runTwoSegmentContinuity({
         admissionMode: "calibration",
         firstPolicy: { modelHint: "gpt-6.2-sol", effortHint: "high" },
         nextProposal: { model: "gpt-6-luna", effort: "low" },
       });
       expect(applied[0]).toMatchObject({ model: "gpt-6.2-sol", effort: "high" });
-      expect(applied[1]).toMatchObject({ model: "gpt-6-luna", effort: "low" });
+      expect(nextAdmission.modelRequested).toBe("gpt-6-luna");
+      expect(nextAdmission.effortRequested).toBe("low");
     });
 
     it("holds model when next segment has no proposal", async () => {
-      const { applied } = await runTwoSegmentContinuity({
+      const { applied, nextAdmission } = await runTwoSegmentContinuity({
         admissionMode: "calibration",
         firstPolicy: { modelHint: "gpt-6.1-terra", effortHint: "high" },
         nextProposal: null,
       });
       expect(applied[0]!.model).toBe("gpt-6.1-terra");
-      expect(applied[1]).toMatchObject({
-        model: "gpt-6.1-terra",
-        effort: "high",
-      });
-      expect(applied[1]!.reasons).toContain("RESOURCE_CONTINUITY_HOLD");
+      expect(nextAdmission.modelRequested).toBe("gpt-6.1-terra");
+      expect(nextAdmission.effortRequested).toBe("high");
+      expect(nextAdmission.reasonCodes).toContain("RESOURCE_CONTINUITY_HOLD");
     });
 
     it("changes effort independently on the held model", async () => {
-      const { applied } = await runTwoSegmentContinuity({
+      const { applied, nextAdmission } = await runTwoSegmentContinuity({
         admissionMode: "calibration",
         firstPolicy: { modelHint: "gpt-6.1-terra", effortHint: "medium" },
         nextProposal: { effort: "xhigh" },
@@ -302,26 +353,25 @@ describe("ML5 C16 — integrated cognitive conductor", () => {
         model: "gpt-6.1-terra",
         effort: "medium",
       });
-      expect(applied[1]).toMatchObject({
-        model: "gpt-6.1-terra",
-        effort: "xhigh",
-      });
-      expect(applied[1]!.reasons).toContain("RESOURCE_CONTINUITY_EFFORT_CHANGE");
+      expect(nextAdmission.modelRequested).toBe("gpt-6.1-terra");
+      expect(nextAdmission.effortRequested).toBe("xhigh");
+      expect(nextAdmission.reasonCodes).toContain("RESOURCE_CONTINUITY_EFFORT_CHANGE");
     });
 
     it("refuses provisional candidate Luna high and holds Sol without dropping workId", async () => {
-      const { result, applied } = await runTwoSegmentContinuity({
+      const { result, applied, nextAdmission } = await runTwoSegmentContinuity({
         admissionMode: "operational",
         firstPolicy: { modelHint: "gpt-6.2-sol", effortHint: "medium" },
         nextProposal: { model: "gpt-6-luna", effort: "high" },
       });
       expect(result.work.id).toBe("cgw_test");
+      expect(result.segmentsRun).toBe(1);
       expect(applied[0]!.model).toBe("gpt-6.2-sol");
-      expect(applied[1]!.model).toBe("gpt-6.2-sol");
-      expect(applied[1]!.reasons).toContain(
+      expect(nextAdmission.modelRequested).toBe("gpt-6.2-sol");
+      expect(nextAdmission.reasonCodes).toContain(
         "RESOURCE_CONTINUITY_HOLD_AFTER_REFUSAL",
       );
-      expect(applied[1]!.reasons).toContain(
+      expect(nextAdmission.reasonCodes).toContain(
         "RESOURCE_REFUSED_PROVISIONAL_CANDIDATE_NOT_ADMITTED",
       );
     });
@@ -421,6 +471,171 @@ describe("ML5 C16 — integrated cognitive conductor", () => {
     });
     expect(body.acceptance.criteria).toHaveLength(12);
     expect(body.instructionText).toContain("instruction métier dédiée");
+  });
+
+  it("keeps a technical failure from inventing a human wait", async () => {
+    getCognitiveWork.mockResolvedValue({
+      id: "cgw_test",
+      status: "OPEN",
+      interruptCause: null,
+    });
+    openOrResumeCognitiveWork.mockImplementation(async () => ({
+      work: {
+        id: "cgw_test",
+        status: "RUNNING",
+        revision: 2,
+        interruptCause: null,
+        state: createEmptyInvestigation("mission"),
+        resources: { segmentCalls: 0 },
+        production: { kind: "NONE", status: "IDLE", parts: [] },
+        objective: "mission",
+        expectedOutcome: "result",
+      },
+      resumed: true,
+      ownerToken: "tok",
+    }));
+    const { runCognitiveConductor } = await import(
+      "@/domains/conversation/cognitive-conductor"
+    );
+    const result = await runCognitiveConductor({
+      pilotId: "pilot",
+      preparationId: "prep",
+      objective: "mission",
+      workId: "cgw_test",
+      runSegment: async () => ({
+        replyText: "échec technique",
+        qualification: null,
+        investigation: createEmptyInvestigation("mission"),
+        continueWork: false,
+        technicalFailure: true,
+        resourcesDelta: {},
+      }),
+    });
+    expect(result.work.interruptCause).toBe("PROCESS_OR_LEASE_INTERRUPT");
+  });
+
+  it("keeps a real human wait on an autonomous retry after claim clears the row", async () => {
+    getCognitiveWork.mockResolvedValue({
+      id: "cgw_test",
+      status: "OPEN",
+      interruptCause: "AWAIT_PILOT",
+    });
+    openOrResumeCognitiveWork.mockImplementation(async () => ({
+      work: {
+        id: "cgw_test",
+        status: "RUNNING",
+        revision: 3,
+        interruptCause: null,
+        state: {
+          ...createEmptyInvestigation("mission"),
+          remainingWork: ["attendre le choix"],
+          sufficiency: "INSUFFICIENT",
+        },
+        resources: { segmentCalls: 0 },
+        production: { kind: "NONE", status: "IDLE", parts: [] },
+        objective: "mission",
+        expectedOutcome: "result",
+      },
+      resumed: true,
+      ownerToken: "tok",
+    }));
+    const { runCognitiveConductor } = await import(
+      "@/domains/conversation/cognitive-conductor"
+    );
+    const { continueAfterTechnicalBoundary } = await import(
+      "@/domains/conversation/run-nora-cognitive-turn"
+    );
+    let seenCause: string | null = "missing";
+    let lifted = true;
+    const result = await runCognitiveConductor({
+      pilotId: "pilot",
+      preparationId: "prep",
+      objective: "mission",
+      workId: "cgw_test",
+      pilotAct: false,
+      maxSegmentsThisInvocation: 2,
+      runSegment: async ({ resume, work }) => {
+        seenCause = resume.interruptBeforeClaim;
+        lifted = resume.interruptLiftedByPilot;
+        const action = continueAfterTechnicalBoundary(work.state, null, {
+          workId: work.id,
+          persistedInterrupt: resume.interruptBeforeClaim,
+          interruptLiftedByPilot: resume.interruptLiftedByPilot,
+        });
+        return {
+          replyText: "en attente",
+          qualification: null,
+          investigation: work.state,
+          continueWork: action === "continue",
+          technicalBoundary: true,
+          boundaryAction: action,
+          resourcesDelta: {},
+        };
+      },
+    });
+    expect(seenCause).toBe("AWAIT_PILOT");
+    expect(lifted).toBe(false);
+    expect(result.segmentsRun).toBe(1);
+    expect(result.work.status).not.toBe("COMPLETE");
+  });
+
+  it("lets a new Pilot act resume a work that was waiting", async () => {
+    getCognitiveWork.mockResolvedValue({
+      id: "cgw_test",
+      status: "OPEN",
+      interruptCause: "AWAIT_PILOT",
+    });
+    openOrResumeCognitiveWork.mockImplementation(async () => ({
+      work: {
+        id: "cgw_test",
+        status: "RUNNING",
+        revision: 4,
+        interruptCause: null,
+        state: createEmptyInvestigation("mission"),
+        resources: { segmentCalls: 0 },
+        production: { kind: "NONE", status: "IDLE", parts: [] },
+        objective: "mission",
+        expectedOutcome: "result",
+      },
+      resumed: true,
+      ownerToken: "tok",
+    }));
+    const { runCognitiveConductor } = await import(
+      "@/domains/conversation/cognitive-conductor"
+    );
+    let lifted = false;
+    const result = await runCognitiveConductor({
+      pilotId: "pilot",
+      preparationId: "prep",
+      objective: "Le choix est fait, conclus.",
+      workId: "cgw_test",
+      runSegment: async ({ resume }) => {
+        lifted = resume.interruptLiftedByPilot;
+        return {
+          replyText: "Le choix est appliqué.",
+          qualification: {
+            schemaVersion: "ml4c-sem-qual-v1",
+            status: "QUALIFIED",
+            goal: "mission",
+            desiredOutcome: "result",
+            intents: [],
+            workDisposition: "COMPLETE",
+            investigationSufficiency: "SUFFICIENT",
+          } as never,
+          investigation: {
+            ...createEmptyInvestigation("mission"),
+            desiredOutcome: "result",
+            sufficiency: "SUFFICIENT",
+            sources: [{ kind: "D4", ref: "note", coverage: "CONSULTED" }],
+          },
+          continueWork: false,
+          resourcesDelta: {},
+        };
+      },
+    });
+    expect(lifted).toBe(true);
+    expect(result.work.status).toBe("COMPLETE");
+    expect(result.replyText).toContain("choix");
   });
 
   it("DNS egress rejects metadata / private representations", async () => {

@@ -18,7 +18,7 @@ import { StudioError, isStudioError, toStudioError } from "@/lib/http-errors";
 import { emitObs } from "@/lib/observability";
 import type { ToolCoverage } from "./d4-read-tools";
 import { noteGitToolSource } from "./git-activity-note";
-import type { ToolSourceJournal } from "./tool-source-journal";
+import { noteToolOperation, type ToolSourceJournal } from "./tool-source-journal";
 
 export type GitToolScope = {
   pilotId: string;
@@ -49,11 +49,10 @@ function gitCallsRemaining(scope: GitToolScope): number {
 function consumeGitCall(scope: GitToolScope): void {
   if (typeof scope.budget.remainingGitCalls === "number") {
     scope.budget.remainingGitCalls = Math.max(0, scope.budget.remainingGitCalls - 1);
-    return;
-  }
-  if (typeof scope.budget.remainingCalls === "number") {
+  } else if (typeof scope.budget.remainingCalls === "number") {
     scope.budget.remainingCalls = Math.max(0, scope.budget.remainingCalls - 1);
   }
+  noteToolOperation(scope.sourceJournal, "gitRead");
 }
 
 function budgetExhaustedPayload() {
@@ -516,7 +515,13 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
             coverage: payload.coverage,
             path: args.path,
             sha: prov.commitSha,
-            notes: payload.coverage === "PARTIAL" ? "extrait borné" : "fichier lu",
+            ranges:
+              payload.coverage === "PARTIAL" ? [`0-${excerpt.length}`] : undefined,
+            notes: prov.blobSha
+              ? `commit ${prov.commitSha} ; blob ${prov.blobSha}`
+              : payload.coverage === "PARTIAL"
+                ? "extrait borné"
+                : "fichier lu",
           });
           emitObs({
             event_name: "d3.tool.read_git_file",
@@ -751,8 +756,11 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
             coverage: payload.coverage,
             path: args.path,
             sha: prov.commitSha,
+            ranges: pdf.ok
+              ? pdf.pagesAvailable.map((page) => `p:${page}-${page}`)
+              : undefined,
             notes: pdf.ok
-              ? `pages ${pdf.pagesAvailable.join(",")}`
+              ? `pages ${pdf.pagesAvailable.join(",")} ; blob ${prov.blobSha}`
               : pdf.reasonCode,
           });
           emitObs({

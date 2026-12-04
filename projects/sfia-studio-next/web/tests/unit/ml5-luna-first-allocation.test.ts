@@ -151,7 +151,7 @@ describe("DEV Luna-first allocation path", () => {
     });
   }
 
-  it("passes a Terra proposal to the next generation and holds Luna when omitted", async () => {
+  it("keeps the initial Luna admission when a later model is proposed", async () => {
     const seen: string[] = [];
     await turn(async (input) => {
       const policy = input.policyOverride;
@@ -162,20 +162,19 @@ describe("DEV Luna-first allocation path", () => {
       }
       return reply({ disposition: "COMPLETE" });
     });
-    expect(seen).toEqual(["gpt-6-luna@medium", "gpt-6.1-terra@medium"]);
+    expect(seen).toEqual(["gpt-6-luna@medium"]);
 
     seen.length = 0;
     await turn(async (input) => {
       seen.push(
         `${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`,
       );
-      if (seen.length === 1) return reply({ disposition: "CONTINUE" });
-      return reply({ disposition: "COMPLETE" });
+      return reply({ disposition: "CONTINUE" });
     });
-    expect(seen).toEqual(["gpt-6-luna@medium", "gpt-6-luna@medium"]);
+    expect(seen).toEqual(["gpt-6-luna@medium"]);
   });
 
-  it("accepts a Luna low descalation and does not apply a refused Luna high", async () => {
+  it("does not start another generation to apply a proposed effort", async () => {
     const seen: string[] = [];
     await turn(async (input) => {
       seen.push(
@@ -186,19 +185,15 @@ describe("DEV Luna-first allocation path", () => {
       }
       return reply({ disposition: "COMPLETE" });
     });
-    expect(seen).toEqual(["gpt-6-luna@medium", "gpt-6-luna@low"]);
+    expect(seen).toEqual(["gpt-6-luna@medium"]);
 
     seen.length = 0;
     await turn(async (input) => {
       seen.push(
         `${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`,
       );
-      if (seen.length === 1) {
-        return reply({ model: "gpt-6-luna", effort: "high", disposition: "CONTINUE" });
-      }
-      return reply({ disposition: "COMPLETE" });
+      return reply({ model: "gpt-6-luna", effort: "high", disposition: "CONTINUE" });
     });
-    expect(seen[0]).toBe("gpt-6-luna@medium");
-    expect(seen[1]).toBe("gpt-6-luna@medium");
+    expect(seen).toEqual(["gpt-6-luna@medium"]);
   });
 });

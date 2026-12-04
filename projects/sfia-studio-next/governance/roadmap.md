@@ -1,6 +1,150 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 2 DÉCEMBRE 2026 : candidat commun ML5 publié, intégration en préparation
+## ÉTAT COURANT — 4 DÉCEMBRE 2026 : socle reçu techniquement, pilotage de la refonte réajusté
+
+[Suivi opérationnel de référence](../construction/chantiers-actifs/convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md).
+
+**Réception technique du socle : ACCEPTED WITH RESERVES BY MORRIS** sur [9f3dceaa](https://github.com/mcleland147/sfia-workspace/tree/9f3dceaa0b177fab551811392761c212389d3270/projects/sfia-studio-next), [QA/Handoff 3473e6a2](https://github.com/mcleland147/sfia-workspace/blob/3473e6a2cae81d466168f82d33429746bc31e44a/sfia-review-handoff/latest-chatgpt-review.md). Preuves déterministes SDK et PostgreSQL, non-régressions D7 de composant, perte d'ACK navigateur provoquée après persistance et récupération sans nouvelle génération, brouillon préservé. Build QA qc93WWKaftHacxsbF9Jbg, serveur isolé arrêté. La réception ne vaut ni validation cognitive LIVE, ni adoption, ni réception exhaustive D7. Réserves : allocation adaptative effective et synthèse cognitive sous contrainte non démontrées, minimum natif de sortie non confirmé, couverture D7 intégrée non exhaustive, CT-10/11 FinOps différés. g-live-env-test définitivement non réutilisable.
+
+**Pilotage réajusté — décision Morris du 04/12 :** construire par capacités cohérentes, vérifier localement les évolutions, qualifier globalement le résultat. Deux ou trois demandes LIVE ponctuelles en DEV suffisent pour apprécier la viabilité du socle reçu techniquement ; aucune campagne mono-agent exhaustive ni réception comparative préalable à la construction de la délégation. Qualification cognitive intégrée et comparaison pertinente sur la cible suffisamment complète, en fin de macro-lot. Tests déterministes, sécurité et non-régression proportionnés à chaque livraison ; réserves tracées, seuls les risques réellement bloquants imposent un arrêt. Aucun GO LIVE, BUILD, PR, merge ou promotion déduit.
+
+**Préparation historique du 04/12 — PREPARED / NOT RUN, non reçue, non reconduite comme gate :** [snapshot 81306257](https://github.com/mcleland147/sfia-workspace/tree/813062574b0490db4ae92b4e5ee60f3fad2542ce/projects/sfia-studio-next) / [Handoff c897456b](https://github.com/mcleland147/sfia-workspace/blob/c897456b88c81e968da6a06010927337761e031f/sfia-review-handoff/latest-chatgpt-review.md). Build `4lIup-GXI-RfHoa3kFY_M` non démarré selon Cursor ; campagne native-mono-agent-live-20261204-01 non créée, zéro appel rapporté. STOP budget historique conservé pour ce dispositif non autorisé ; propositions 5 USD, 1M et 32 tours provisoires non adoptées. Ce STOP ne constitue plus un chantier autonome à lever pour poursuivre la refonte. Les protections existantes, l'admission réelle, l'isolation DEV et le GO Morris avant émission restent obligatoires ; aucune réutilisation de g-live-env-test. Les risques techniques constatés demeurent à traiter selon leur impact réel, sans nouvelle mécanique de campagne.
+
+Viabilité LIVE ponctuelle observée avec réserves (trois COMPLETE, environ 0,08 USD, couverture PARTIAL). Délégation lecture seule construite puis corrigée. Le parcours produit substitue désormais le fournisseur : délégation Terra medium, allocation Terra medium à la poursuite du même travail, refus de Terra high avant émission, recherche scriptée et ouverture refusée sans seconde génération. Une URL découverte ne crée plus de travail. Le contrôle final du 04/12 a lu la page HSE de maintenance sans projet, en distinguant l'extrait partiel des recommandations de Nora. Un échec de rattachement ne choisit plus le travail ouvert.
+
+**Réception Morris du 04/12 : ACCEPTED WITH RESERVES — COGNITIVE REFACTORING.** Candidat reçu `d6a5fa36768d8a967e2e84c94d5b6b15855c1bfb`, arbre web `a1b08e51fcc01d75c617c96d8337cbf422bed0fe`, build servi `46jsEaAfwGwF-AyLHP3hc`. La réception porte sur les preuves disponibles : conduite native, qualification proportionnée, délégation lecture seule, allocation adaptative, convergence Nora / Studio, continuité, protection, restitution, terminaison et recherche web corrigée. Elle ne vaut ni qualification exhaustive, ni adoption, ni clôture de ML5. Le build historique n'est pas attribué automatiquement au futur SHA produit. Push, PR, merge et mise à disposition RECETTE restent sous GO distincts.
+
+Réserves conservées, sans chantier autonome : Git LIVE non joué ; délégation LIVE non observée ; modèle appliqué UNVERIFIED ; comparaison mono-agent non qualifiée ; FinOps CT-10/11 différés ; D7 intégré non exhaustif ; restitution sous contrainte encore à compléter sur un parcours documentaire intégré ; vigilance sur les répétitions, reconductions et la couverture réelle du web. N03 reste ON HOLD jusqu'à une décision de reprise. [Décision §5](decisions/2026-12-04-conduite-cognitive-native-et-delegation.md#5-arbitrage-ultérieur-morris--qualification-proportionnée-et-trajectoire-de-construction-04122026). R5 IN PROGRESS / ML5 OPEN / N01–N02 ACCEPTED WITH RESERVES / N03 ON HOLD / N04–N08 NOT RUN / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / NOT ADOPTED.
+
+## Checkpoint historique — 4 DÉCEMBRE 2026 : conduite native et délégation adaptative, alignement D2
+
+*Checkpoint antérieur à l'arbitrage de pilotage §5 ; son gate mono-agent est supersédé, les autres dispositions et preuves sont conservées.*
+
+Morris valide les sept orientations et les dispositions de transformation, puis autorise l'alignement normatif borné des cinq documents sur la branche candidate. [Décision du 04/12](decisions/2026-12-04-conduite-cognitive-native-et-delegation.md) · [conducteur aligné](../architecture-technique/conducteur-cognitif-et-production-nora.md) · [contrat d'efficience v2.0](../architecture-technique/nora/contrat-efficience-investigations-cognitives.md) · [conception et faisabilité](../architecture-technique/nora/convergence-openai-studio/conception-conduite-cognitive-et-delegation.md).
+
+Diagnostic causal Equipéo [FULL 7e4cdd3c](https://github.com/mcleland147/sfia-workspace/blob/7e4cdd3c742b1ec4f0e18a347f95dc22408498a6/sfia-review-handoff/latest-chatgpt-review.md) reçu avec réserves : tour serveur COMPLETE, réponse persistée 14 685 caractères, travail OPEN/CONTINUE malgré SUFFICIENT ; ~14 min 20 s serveur, six segments, 664 865 tokens cumulés enveloppe, 30 requêtes rapportées. Perte de restitution navigateur, cause réseau précise inconnue, qualité de réponse non revue. **LIVE WEB USER OUTCOME FAILED — EFFICIENCY NOT VALIDATED.** Les mesures UI du checkpoint historique ne sont pas les totaux finaux. Aucun nouveau LIVE ni reprise Equipéo.
+
+Prochaine capacité ML5 : macro-lot unique « conduite cognitive autonome et délégation adaptative » ; socle natif simplifié et qualification intermédiaire mono-agent, puis Agents as Tools read-only et comparaison, qualification intégrée/exit. Protection des ressources aux frontières réelles avant retrait des garanties, compatibilité D3–D7 et PostgreSQL conservés. Faisabilité statique favorable avec conditions, exécutabilité non prouvée. **NO BUILD GO** : préparer le mandat SFIA v2.6 sous GO distinct ; aucune activation de ressources, code, migration ou suppression autorisée par D2. A/B reçus avec réserves de construction, acquis C conservés ; finalisation FinOps CT-10/11 différée. N01/N02 réceptions historiques inchangées ; N02-A-01/02/03, MP-14/15/16 ouverts, Git LIVE non rejoué. N03 ON HOLD / N04–N08 NOT RUN / R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / V01–V12 DEFERRED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+
+Branche `fix/next-cognitive-investigation-efficiency`, main `d0544f44`, candidat technique `7391b90a`, base avant alignement `a7f3bae3d36623182d0fcdfc054eb1501488f8d6` ; mutation documentaire seulement, code/arbre web inchangés. RECETTE non promue. Aucun GO PR/merge/promotion. Le checkpoint ci-dessous documente l'état connu avant le diagnostic, non une disposition courante.
+
+## Checkpoint historique — 3 DÉCEMBRE 2026 : échec de l'essai LIVE WEB, diagnostic demandé
+
+Essai utilisateur DEV du 03/12 sur candidat `7391b90a`, construction `822bead2`, build `WbRA397NzCIeK0Hi_0fLt` après remise en service REAL (`64aebaae`). Recherche WEB approfondie Equipéo (Q06, rapprochée de N02-07 sans équivalence stricte) : ~12 min perçues, aucune restitution, interruption/reprise et tentative non résolue côté interface ; état terminal serveur non établi. FinOps : 25 requêtes fournisseur observées, 6 groupes de segments, 1 066 810 tokens (somme des lignes), 589 s de durée de générations affichée, 0,61 USD estimation partielle, frais WEB inconnus. **LIVE WEB USER OUTCOME FAILED — EFFICIENCY NOT VALIDATED.**
+
+Morris conserve A/B reçus avec réserves de construction et les acquis C ; finalisation FinOps différée (CT-10/11 partiels, contrat v1.0 inchangé). Gel des corrections et des nouveaux essais LIVE ; diagnostic causal read-only demandé, puis revue et arbitrage. N01/N02 réceptions historiques inchangées, N02-A-01/02/03 et MP-14/15/16 ouverts, Git LIVE non rejoué, N03 ON HOLD, N04–N08 NOT RUN, R5 IN PROGRESS, ML5 OPEN, R6 NOT STARTED, V01–V12 DEFERRED, NO RELEASE, NOT ADOPTED. Aucune PR/merge/promotion, aucune reprise de la tentative ni nettoyage historique.
+
+Sources : [rapport LIVE WEB Equipéo](../validation-qualite/qualification-integree/rapport-essai-live-web-equipeo-20261203.md) · [contrat d'efficience v1.0](../architecture-technique/nora/contrat-efficience-investigations-cognitives.md). La branche candidate `fix/next-cognitive-investigation-efficiency` reste non mergée ; main `d0544f44`, code qualifié `7391b90a` ; la présente consolidation documentaire ne change pas l'arbre web. RECETTE non promue. Le checkpoint ci-dessous est historique et non une disposition courante.
+
+## Checkpoint historique — 3 DÉCEMBRE 2026 : finalisation du lot C livrée pour revue
+
+**Nature :** Morris a reçu le lot A avec réserves et a ouvert le lot B dans le même cycle, avec la régularisation de continuité. Les consultations conservent leurs preuves et ne présentent pas une découverte comme une lecture. Le lot C reste fermé. Pas de LIVE, pas de RECETTE, pas de release.
+
+| Contrôle | État courant |
+|---|---|
+| Branche | `fix/next-cognitive-investigation-efficiency` depuis main d0544f44 |
+| HEAD initial de ce lot | `4fbae98e38c0dc0141af968029b5734f5f29b80f` |
+| Construction | `822bead2eb1a6bdf8b8593737f28eacf2835d259` |
+| Arbre web | celui de `822bead2`, inchangé par la note documentaire |
+| Build DEV | `WbRA397NzCIeK0Hi_0fLt` |
+| Lot A | ACCEPTED WITH RESERVES — FOR CONSTRUCTION CONTINUATION |
+| Lot B | ACCEPTED WITH RESERVES — régularisation résiduelle vérifiée |
+| Lot C | FINALISATION SOUMISE — REVUE EN ATTENTE |
+
+## ÉTAT PRÉCÉDENT — correction résiduelle du lot A
+
+**Nature :** dernière correction ciblée du lot A, après revue du candidat `1f110132`. Trois écarts seulement : travail nécessaire encore ouvert, admission des travaux OPEN, filiation de la qualification réutilisée. Morris accepte les réserves non bloquantes et n'ouvre pas le lot B. Pas de LIVE, pas de RECETTE, pas de release.
+
+| Contrôle | État courant |
+|---|---|
+| Branche | `fix/next-cognitive-investigation-efficiency` depuis main d0544f44 |
+| HEAD initial de cette correction | `1f110132f7cf80c402401764c50ac2b413baef2d` |
+| Construction | `a468e06ff44bb63a7a86e413ad56d19f04de379b` |
+| Arbre web | `6518e209e674daf8c708d14b5f17171e9fae1b32` |
+| Build DEV | `2z6tr3HFzUsY8UE00S-L1` |
+| Lot A | RESIDUAL CORRECTION DELIVERED — REVIEW PENDING |
+| Lot B / Lot C | Non commencés |
+| N01 / N02 | Réserves maintenues |
+| N03 | ON HOLD |
+| Trajectoire | R5 IN PROGRESS / ML5 OPEN / NO RELEASE / NOT ADOPTED |
+
+Le checkpoint documentaire ci-dessous reste l'état validé avant ce delivery.
+
+## ÉTAT HISTORIQUE — 3 DÉCEMBRE 2026 : contrat d'efficience validé, trois lots séquentiels
+
+**Nature :** GO D2 Morris, conception validée en contenu et synchronisation documentaire sur branche candidate, sans code ni preuve anticipée. [Décision](decisions/2026-12-03-efficience-investigations-cognitives.md) · [contrat v1.0](../architecture-technique/nora/contrat-efficience-investigations-cognitives.md) · [Diagnostic](https://github.com/mcleland147/sfia-workspace/blob/dfd8ce89b93a4cdc418195f17bd8174ed806df99/sfia-review-handoff/latest-chatgpt-review.md).
+
+| Contrôle | État courant |
+|---|---|
+| Produit | main d0544f44 / PR #694 intégrée ; candidat RECETTE 50c4bce3 ; état local NON OBSERVÉ directement |
+| N01 / N02 | ACCEPTED WITH RESERVES ; aucune réserve close, pas de reprise rétroactive |
+| Diagnostic | ACCEPTED WITH RESERVES ; causes retenues, incertitudes maintenues |
+| Lot A | Conduite, progression, terminaison — READY FOR MANDATE PREPARATION, GO Morris attendu |
+| Lot B | Consultations, réutilisation, provenance — PLANNED, dépend revue/gate A |
+| Lot C | Observabilité, FinOps — PLANNED, dépend revue/gate B |
+| Intégration | Qualification commune DEV après C, code candidat publié à chaque lot sous GO Git borné + FULL handoff |
+| Cibles | WEB ciblé 120 s ; Git approfondi 360 s à qualité comparable, indicatifs et non limites runtime |
+| Suite | RECETTE et intégration Git sous gates distincts ; N03 ON HOLD jusqu'à réception et décision Morris ; N04–N08 NOT RUN |
+| Trajectoire | R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / V01–V12 DEFERRED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
+
+Le checkpoint précédent reste historique. Aucun mandat Cursor généré par cette publication ; aucun nouveau delivery. La branche documentaire reste non mergée et distincte de la baseline produit.
+
+---
+
+## ÉTAT HISTORIQUE — 3 DÉCEMBRE 2026 : N02 reçu avec réserves, diagnostic d'efficience requis
+
+**Nature :** actualisation factuelle sous GO D1 Morris du 03/12, branche documentaire candidate, aucune modification normative ni clôture de jalon.
+
+| Contrôle | État courant |
+|---|---|
+| Git produit | main d0544f44d8d9676dbe04682948f6daf90ec3a6a7, PR #694 intégrée, candidat reçu 50c4bce3 ; CI post-merge SUCCESS ; pas de nouveau delivery. |
+| N01 | ACCEPTED WITH RESERVES, macro-lot intégré, sept réserves ouvertes ; pas de reconsolidation rétroactive d'Intervenio. |
+| N02 | ACCEPTED WITH RESERVES BY MORRIS — cadrage, continuité, Journal et dossier v1 favorables ; investigation WEB utile après relance, activité de consultation limitée ; incident d'efficience. Cycle métier Cadrage reste actif. |
+| Mesures | N02-07 : ~10 min, 34 requêtes, 5 segments, 922798 tokens cumulés cache inclus, 0,23 USD estimé. OpenAI RECETTE 0,84 USD journée UTC, pas un coût isolé. Précédent Git MaintiPlan T08 documenté ; cause commune non établie. |
+| Suite | DIAGNOSTIC REQUIRED BEFORE N03 — préparer un mandat Cursor distinct, lecture seule sur traces/code existants, puis arbitrage correction/continuation. Aucun GO technique nouveau, aucune recherche LIVE supplémentaire. |
+| Trajectoire | R5 IN PROGRESS / ML5 OPEN / réceptions globales L1/L2 restantes / FUNCTIONAL CAMPAIGN IN PROGRESS / N03–N08 NOT RUN / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED. |
+
+Sources : [cahier v0.6](../validation-qualite/qualification-integree/dossier-qualification-integree.md), [préparation v0.7](../validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md), [rapport N02 v1.0](../validation-qualite/qualification-integree/rapport-qualification-n02-20261203.md). La branche documentaire reste non mergée. Les gates REAL ultérieurs restent distincts. Aucune adoption.
+
+---
+
+## ÉTAT HISTORIQUE — 3 DÉCEMBRE 2026 : N01 intégré avec réserves, reprise N02 préparée
+
+**Nature :** actualisation factuelle sous GO D1 Morris du 03/12, publication documentaire candidate. Préserve les instantanés historiques et les décisions de gouvernance ; aucun nouveau gate de clôture ML5/R5/R6, changement de doctrine, promotion ou adoption.
+
+| Contrôle | État courant |
+|---|---|
+| Git | [PR #694 mergée](https://github.com/mcleland147/sfia-workspace/pull/694) à 10:43:36 Europe/Paris ; main d0544f44d8d9676dbe04682948f6daf90ec3a6a7, candidat 50c4bce322f8bdd7879dd504a0dc7873ce88ec4b ; arbre web bc75374facbe1538386b27f1564b414238e2d02b et arbre dépôt identiques. |
+| CI | [Next pré-merge](https://github.com/mcleland147/sfia-workspace/actions/runs/47077234130) SUCCESS, [historique pré-merge](https://github.com/mcleland147/sfia-workspace/actions/runs/47077234218) SUCCESS avec validation lourde SKIPPED ; [Next post-merge](https://github.com/mcleland147/sfia-workspace/actions/runs/47078884937) SUCCESS, historique NOT TRIGGERED. CI synthétique, pas preuve LIVE/REAL métier. |
+| Réception et corrections | N01 Intervenio ACCEPTED WITH RESERVES ; diagnostic, trois deliveries, Equipéo exploratoire, hiérarchie et révisions LIVE observées, protections PG ciblées et corrections UX. Morris accepte le lot DEV/RECETTE avec réserves et décide l'intégration sans nouvelle campagne DEV complète. Sept réserves N01 ouvertes, aucune régression nouvelle identifiée. [Rapport N01](../validation-qualite/qualification-integree/rapport-travaux-n01-20261203.md). |
+| Runtimes | DEV :3100 source 50c4bce3 build QdA8TtkSPo4b5L2_cuWe3, RECETTE :3200 même source build AuNZFsWq4nk3_01OOf6mV, PG distincts :5433/:5434, schéma 031, aucune migration, aucun redémarrage post-merge. SHA servi distinct de main mais arbre identique. Identités et smoke rapportés dans le [handoff post-merge](https://github.com/mcleland147/sfia-workspace/blob/71fb75c259f8159b06a7d591602b00a09599ec5b/sfia-review-handoff/latest-chatgpt-review.md) ; branche candidate conservée pour worktree DEV actif. |
+| Continuité | Intervenio préservé (9 messages, 2 sujets actifs, 3 acquis) ; aucune reconsolidation rétroactive. POST-MERGE COMPLETE WITH RESERVES, vérifié par ChatGPT sur Git/CI. |
+| Réserves | Sept réserves N01 et historiques conservées, traitement selon impact concret puis backlog review. Allocation Luna→Terra observée à titre informatif, pas de clôture de la réserve adaptative LIVE. Aucun hardening préalable. |
+| Trajectoire | R5 IN PROGRESS / ML5 OPEN / réceptions globales L1/L2 restantes / FUNCTIONAL CAMPAIGN IN PROGRESS / N01 ACCEPTED WITH RESERVES / N02 READY TO RESUME — NOT RUN / N03–N08 NOT RUN / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED. |
+
+**Capacité suivante :** reprendre Intervenio N02 en RECETTE, investigation et cadrage durable, sans rejouer N01 ni recréer le projet. Puis N03–N08 au fil du [cahier de campagne v0.5](../validation-qualite/qualification-integree/dossier-qualification-integree.md), avec [dossier de préparation v0.6](../validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md) et [historique des livraisons](../construction/delivery-history.md). N06 reste sous GO REAL distinct ; aucune adoption anticipée. La branche documentaire n'est pas mergée. Les états du 02/12 ci-dessous sont historiques.
+
+---
+
+## ÉTAT HISTORIQUE — 2 DÉCEMBRE 2026 : candidat commun intégré, préqualification terminée, recette fonctionnelle autorisée
+
+**Nature :** actualisation factuelle et arbitrage de priorité métier exprimé par Morris le 02/12, publication documentaire candidate. Aucun nouveau gate de clôture ou promotion.
+
+| Contrôle | État courant |
+|---|---|
+| Git | [PR #693 mergée](https://github.com/mcleland147/sfia-workspace/pull/693), main@a7942d3f, arbre web 1d12ea55 identique au candidat reçu ; [CI Next post-merge SUCCESS](https://github.com/mcleland147/sfia-workspace/actions/runs/46967691578), workflow historique non déclenché par filtre de chemins. |
+| Réception commune | Dictée et WEB ACCEPTED WITH RESERVES DEV/RECETTE ; Luna-first VALIDATED BY MORRIS ; allocation adaptative LIVE DEFERRED ; aucun nouveau release. |
+| Runtimes | DEV :3100 build F2GKiDdPSqTZ-XkS-yErF, RECETTE :3200 build 9Hkl2KTHJt0bSyDsjtCx3, source a7942d3f, PG 031, isolation rapportée intacte. |
+| Préqualification technique | COMPLETE WITH RESERVES ; [handoff](https://github.com/mcleland147/sfia-workspace/blob/6bb2e45909796e7a30b898fc4441d506f800be03/sfia-review-handoff/latest-chatgpt-review.md) ; 36/36 CI Vitest après reprise du test de session, 39/39 ressources cognitives rapportés ; six suites NOT RUN ; C4-R01 CONFIRMED OPEN, aucune fuite reproduite ; ancien checkout shallow non bloquant. |
+| Arbitrage Morris | Recette fonctionnelle nominale sur Intervenio, outil interne à un ou deux utilisateurs de confiance aux droits communs. Réserves C4-R01/R04, tests de défaillance/concurrence/révocation et industrialisation approfondie reportés ; protections et mandats applicables conservés. Gestion des anomalies selon impact concret, backlog review en fin de recette. |
+| Gates antérieurs | Clôture ML4 avec réserves, Gate C accepté avec réserves et GO construction ML5 du 23/11 consignés dans le registre ML5 sur main ; aucune nouvelle acceptation du fait de cette mise à jour. |
+| Trajectoire | R5 IN PROGRESS / ML5 OPEN / L1 et L2 réceptions globales restantes / FUNCTIONAL CAMPAIGN AUTHORIZED — USER NOT RUN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED. |
+
+**Capacité suivante :** démarrer Intervenio N01 en RECETTE, suivre N01–N08 naturellement, préserver les décisions humaines et les mandats avant les effets externes. Traiter les anomalies bloquantes réellement rencontrées, tracer les dégradations et risques reportés, arbitrer le backlog après recette. Aucun macro-lot de hardening préalable. [Dossier de préparation v0.5](../validation-qualite/qualification-integree/dossier-preparation-qualification-integree.md) ; [dossier de qualification v0.2](../validation-qualite/qualification-integree/dossier-qualification-integree.md) ; [cadrage usage](../cadrage/vision-produit.md). Les réserves et preuves historiques ci-dessous restent conservées.
+
+---
+
+## CHECKPOINT HISTORIQUE — 2 DÉCEMBRE 2026 : candidat commun ML5 publié, intégration en préparation
 
 **Nature :** actualisation factuelle du bloc proposé dans le [Review Handoff](https://github.com/mcleland147/sfia-workspace/blob/f74e66b0417f3d01ee75263147d0487d0c723609/sfia-review-handoff/latest-chatgpt-review.md), sur mandat documentaire Morris du 02/12. Les instantanés antérieurs restent intacts. Aucun nouveau arbitrage Gate C, clôture ML5/R5/R6, promotion ou adoption.
 

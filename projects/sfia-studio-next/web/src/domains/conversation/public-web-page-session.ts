@@ -546,6 +546,7 @@ export function searchWebPageSession(input: {
       searchScope: "EXTRACTED_PAGES_ONLY" | "HTML_TEXT";
       extractedPages?: number[];
       pageCount?: number;
+      contentFingerprint?: string;
     }
   | { ok: false; reason: string } {
   const session = getWebPageSession(input.scope, input.url);
@@ -604,6 +605,7 @@ export function searchWebPageSession(input: {
       searchScope: "EXTRACTED_PAGES_ONLY",
       extractedPages: session.extractedPages,
       pageCount: session.pageCount,
+      contentFingerprint: session.contentFingerprint,
     };
   }
 
@@ -621,7 +623,13 @@ export function searchWebPageSession(input: {
     });
     idx = found + q.length;
   }
-  return { ok: true, hits, limits, searchScope: "HTML_TEXT" };
+  return {
+    ok: true,
+    hits,
+    limits,
+    searchScope: "HTML_TEXT",
+    contentFingerprint: session.contentFingerprint,
+  };
 }
 
 export function __resetWebPageSessionsForTests() {

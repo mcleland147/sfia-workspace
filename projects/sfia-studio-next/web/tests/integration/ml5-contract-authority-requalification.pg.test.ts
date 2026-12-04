@@ -21,7 +21,10 @@ import {
   releasePreparedCursorAttempt,
 } from "@/domains/execution/cursor-attempt-service";
 import { getScriptedRun } from "@/domains/execution/cursor-sdk-adapter";
-import { qualificationInspectionRef } from "@/domains/execution/mandate-applicability";
+import {
+  assessTechnicalContractMandateApplicability,
+  qualificationInspectionRef,
+} from "@/domains/execution/mandate-applicability";
 import { continuityTestHooks } from "@/domains/execution/realization-continuity";
 import {
   createTechnicalContract,
@@ -668,5 +671,53 @@ describe("PostgreSQL contract confirmation, authority and attachment", () => {
     expect(again.status).toBe("PREPARED");
     expect(getScriptedRun(prepared.attemptId)).toBeNull();
     expect(getScriptedRun(again.attemptId)).toBeNull();
+  });
+
+  it("R02 refuses an OPEN work without a positive human wait and admits a real one", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const draft = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: body("Préparer la page locale"),
+      markReady: false,
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const input = {
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: draft.contractId,
+      preparationId: seeded.preparationId,
+    };
+    await db
+      .update(cognitiveWorks)
+      .set({ status: "OPEN", interruptCause: null })
+      .where(eq(cognitiveWorks.id, seeded.cognitiveWorkId));
+    await expect(qualifyTechnicalContractReadyServerSide(input)).rejects.toThrow(
+      /attente du pilote non établie/i,
+    );
+    await db
+      .update(cognitiveWorks)
+      .set({ status: "OPEN", interruptCause: "CAUSE_INCONNUE" })
+      .where(eq(cognitiveWorks.id, seeded.cognitiveWorkId));
+    await expect(qualifyTechnicalContractReadyServerSide(input)).rejects.toThrow(
+      /attente du pilote non établie/i,
+    );
+    await db
+      .update(cognitiveWorks)
+      .set({ status: "OPEN", interruptCause: "AWAIT_PILOT" })
+      .where(eq(cognitiveWorks.id, seeded.cognitiveWorkId));
+    const ready = await qualifyTechnicalContractReadyServerSide(input);
+    expect(ready.status).toBe("READY");
+    const admitted = await assessTechnicalContractMandateApplicability(input);
+    expect(admitted.ok).toBe(true);
+    await db
+      .update(cognitiveWorks)
+      .set({ status: "OPEN", interruptCause: "CONTINUE" })
+      .where(eq(cognitiveWorks.id, seeded.cognitiveWorkId));
+    const refused = await assessTechnicalContractMandateApplicability(input);
+    expect(refused.ok).toBe(false);
   });
 });

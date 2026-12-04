@@ -102,18 +102,22 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
 
             <div className="finops-1306-kpis" data-testid="finops-detail-kpis">
               <article className="finops-1306-kpi">
-                <p className="finops-1306-kpi-label">Coût estimé</p>
+                <p className="finops-1306-kpi-label">Estimation Studio</p>
                 <p className="finops-1306-kpi-value">
                   {formatMeasuredUsd(detail.kpis.estimatedCostUsd)}
                 </p>
-                <p className="finops-1306-kpi-sub">USD · frais outils inclus si connus</p>
+                <p className="finops-1306-kpi-sub">{detail.measures.coverageLabel}</p>
               </article>
               <article className="finops-1306-kpi">
-                <p className="finops-1306-kpi-label">Tokens</p>
+                <p className="finops-1306-kpi-label">Tokens cumulés</p>
                 <p className="finops-1306-kpi-value">
                   {formatMeasuredTokens(detail.kpis.totalTokens)}
                 </p>
-                <p className="finops-1306-kpi-sub">Entrée + sortie · cache inclus dans l&apos;entrée</p>
+                <p className="finops-1306-kpi-sub">
+                  Entrée {formatMeasuredTokens(detail.measures.inputTokens)} · sortie{" "}
+                  {formatMeasuredTokens(detail.measures.outputTokens)} · entrée maximale observée{" "}
+                  {formatMeasuredTokens(detail.measures.maxRequestInputTokens)}
+                </p>
               </article>
               <article className="finops-1306-kpi">
                 <p className="finops-1306-kpi-label">Requêtes</p>
@@ -123,7 +127,15 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
               <article className="finops-1306-kpi">
                 <p className="finops-1306-kpi-label">Segments</p>
                 <p className="finops-1306-kpi-value">{segmentsDisplay}</p>
-                <p className="finops-1306-kpi-sub">Même travail cognitif</p>
+                <p className="finops-1306-kpi-sub">
+                  Durée des générations{" "}
+                  {detail.measures.generationDurationMs.kind === "known"
+                    ? `${formatIntegerFr(Math.round(detail.measures.generationDurationMs.value / 1000))} s`
+                    : "non observée"}
+                  {detail.measures.unattributedObservations > 0
+                    ? ` · Observations non attribuées : ${formatIntegerFr(detail.measures.unattributedObservations)}`
+                    : ""}
+                </p>
               </article>
             </div>
 
@@ -139,7 +151,11 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
                       className="finops-1306-segment-row"
                       data-testid={`finops-segment-${s.segmentIndex}`}
                     >
-                      <span>{String(s.segmentIndex + 1).padStart(2, "0")}</span>
+                      <span>
+                        {s.segmentIndex < 0
+                          ? "—"
+                          : String(s.segmentIndex + 1).padStart(2, "0")}
+                      </span>
                       <span>{s.label}</span>
                       <span>
                         {finOpsShortModelLabel(s.model) ?? "—"}

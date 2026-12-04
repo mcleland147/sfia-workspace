@@ -18,7 +18,19 @@ import { filterAcquisForConsultation } from "@/domains/knowledge/derived-consult
 import { emitObs } from "@/lib/observability";
 
 import type { ToolSourceJournal } from "./tool-source-journal";
-import { recordToolSource } from "./tool-source-journal";
+import { noteToolOperation, recordToolSource } from "./tool-source-journal";
+
+const DOCUMENT_READ_MARKER = "read_project_document_revision";
+const DOCUMENT_EXCERPT_LIMIT = 500;
+
+/** Bounded text already returned by the read. Not the whole document. */
+export function boundedDocumentReadNote(text: string): string {
+  const compact = text.replace(/\s+/g, " ").trim();
+  if (!compact) return DOCUMENT_READ_MARKER;
+  return compact.length > DOCUMENT_EXCERPT_LIMIT
+    ? `${compact.slice(0, DOCUMENT_EXCERPT_LIMIT)}…`
+    : compact;
+}
 
 export type D4ToolScope = {
   pilotId: string;
@@ -80,6 +92,7 @@ export async function searchProjectResources(scope: D4ToolScope, input: SearchPr
     };
   }
   scope.budget.remainingCalls -= 1;
+  noteToolOperation(scope.sourceJournal, "internalRead");
 
   await assertScope(scope);
   const requested = new Set(
@@ -532,6 +545,7 @@ export async function readProjectDocumentRevision(
     };
   }
   scope.budget.remainingCalls -= 1;
+  noteToolOperation(scope.sourceJournal, "internalRead");
 
   await assertScope(scope);
 
@@ -558,6 +572,12 @@ export async function readProjectDocumentRevision(
       outcome: "DENIED",
       error_category: "ACCESS_DENIED",
       resource_ref: `document:${input.documentId}`,
+    });
+    recordToolSource(scope.sourceJournal, {
+      kind: "D4",
+      ref: `document:${input.documentId}`,
+      coverage: "DENIED",
+      notes: "ACCESS_DENIED_OR_NOT_FOUND",
     });
     return {
       status: "DENIED" as const,
@@ -620,6 +640,14 @@ export async function readProjectDocumentRevision(
         source_version: `v${latestAny.revisionNumber}`,
         meta: { revision_status: latestAny.status, chars_charged: charsCharged },
       });
+      recordToolSource(scope.sourceJournal, {
+        kind: "D4",
+        ref: `document:${owned.id}/revision:${latestAny.id}`,
+        title: owned.title,
+        versionOrSha: `v${latestAny.revisionNumber}`,
+        coverage: "STALE",
+        notes: "REVISION_NOT_AVAILABLE",
+      });
       return { ...denied, charsCharged };
     }
 
@@ -636,6 +664,14 @@ export async function readProjectDocumentRevision(
   }
 
   if (!rev) {
+    recordToolSource(scope.sourceJournal, {
+      kind: "D4",
+      ref: input.revisionId
+        ? `document:${owned.id}/revision:${input.revisionId}`
+        : `document:${owned.id}`,
+      coverage: "DENIED",
+      notes: "REVISION_NOT_FOUND",
+    });
     return {
       status: "NOT_FOUND" as const,
       reason: "REVISION_NOT_FOUND",
@@ -669,6 +705,13 @@ export async function readProjectDocumentRevision(
       source_version: `v${rev.revisionNumber}`,
       meta: { revision_status: rev.status, chars_charged: charsCharged },
     });
+    recordToolSource(scope.sourceJournal, {
+      kind: "D4",
+      ref: `document:${owned.id}/revision:${rev.id}`,
+      versionOrSha: `v${rev.revisionNumber}`,
+      coverage: "STALE",
+      notes: "REVISION_NOT_AVAILABLE",
+    });
     return { ...denied, charsCharged };
   }
 
@@ -676,10 +719,13 @@ export async function readProjectDocumentRevision(
   const offset = Math.max(input.charOffset ?? 0, 0);
   const slice = rev.contentMarkdown.slice(offset);
   const trimmed = trimChars(slice, maxChars);
+  const reachedEnd = offset + trimmed.text.length >= rev.contentMarkdown.length;
+  const readCoverage: ToolCoverage =
+    offset > 0 || !reachedEnd || trimmed.coverage !== "COMPLETE" ? "PARTIAL" : "COMPLETE";
 
   const result = {
     status: "AVAILABLE" as const,
-    coverage: trimmed.coverage,
+    coverage: readCoverage,
     documentId: owned.id,
     title: owned.title,
     revisionId: rev.id,
@@ -690,7 +736,7 @@ export async function readProjectDocumentRevision(
     charOffset: offset,
     contentExcerpt: trimmed.text,
     contentLength: rev.contentMarkdown.length,
-    complete: trimmed.coverage === "COMPLETE" && offset === 0,
+    complete: readCoverage === "COMPLETE",
     note:
       trimmed.coverage === "PARTIAL"
         ? "Extrait partiel — ne pas citer comme lecture exhaustive"
@@ -722,8 +768,12 @@ export async function readProjectDocumentRevision(
     ref: result.resource_ref,
     title: owned.title,
     versionOrSha: `v${rev.revisionNumber}`,
-    coverage: trimmed.coverage,
-    notes: "read_project_document_revision",
+    coverage: readCoverage,
+    ranges:
+      trimmed.text.length > 0
+        ? [`c:${offset}-${offset + trimmed.text.length - 1}`]
+        : undefined,
+    notes: boundedDocumentReadNote(trimmed.text),
   });
 
   return { ...result, charsCharged };
@@ -751,6 +801,7 @@ export async function compareDocumentProposal(
     };
   }
   scope.budget.remainingCalls -= 1;
+  noteToolOperation(scope.sourceJournal, "internalRead");
   await assertScope(scope);
 
   const owned = await db
@@ -884,6 +935,7 @@ export async function readSubjectKnowledge(
     };
   }
   scope.budget.remainingCalls -= 1;
+  noteToolOperation(scope.sourceJournal, "internalRead");
   await assertScope(scope);
   const subjectId = input.subjectId.trim();
   const subject = (

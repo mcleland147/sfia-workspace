@@ -11,6 +11,19 @@
 | 2026-12-01 | Calque visuel 12.17 / 12.04e / 12.21 | Overlay et Pixel Diff locaux | Revue Morris ouverte |
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+> **Checkpoint factuel du 04/12/2026 — réception capitalisée.** Morris : ACCEPTED WITH RESERVES — COGNITIVE REFACTORING, candidat `d6a5fa36`, arbre web `a1b08e51`. Aucune évolution fonctionnelle dans cette consolidation. Réserves non levées. N03 ON HOLD. NO RELEASE / NOT ADOPTED.
+>
+> **Checkpoint factuel du 04/12/2026 — contrôle final.** Build `46jsEaAfwGwF-AyLHP3hc`. Une page HSE lue sans projet, 0,0226 USD. Rattachement non inventé. Réception non prononcée à cette date de contrôle. Git LIVE, délégation LIVE et modèle appliqué restent non établis. NO RELEASE / NOT ADOPTED.
+>
+> **Checkpoint factuel du 04/12/2026 — qualification cognitive.** Build servi `xniGB4Gwgsx_F2Hn7N4bd`. Cinq demandes LIVE, coût enregistré 0,1159 USD, couverture incomplète. Git non joué. Réception non prononcée. R5 IN PROGRESS / ML5 OPEN / N03 ON HOLD / NO RELEASE / NOT ADOPTED.
+>
+> **Checkpoint factuel du 04/12/2026 — parcours intégré.** [Suivi](../../construction/chantiers-actifs/convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md). Preuves PostgreSQL substituées : délégation, allocation à la poursuite, refus Terra high, web scripté sans relance. Aucun critère CA/CT/Q/SEM promu. Qualification intégrée non engagée. R5 IN PROGRESS / ML5 OPEN / N01–N02 ACCEPTED WITH RESERVES / N03 ON HOLD / N04–N08 NOT RUN / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / NOT ADOPTED.
+>
+> **Checkpoint factuel antérieur du 04/12/2026.** Réception technique 9f3dceaa avec réserves ; navigateur perte d'ACK après persistance, DB et non-régressions D7 de composant. Candidat 81306257 / Handoff c897456b, STOP budget / NOT RUN.
+>
+> Pilotage courant : vérification LIVE ponctuelle du socle (2–3 demandes sous GO distinct), campagne intégrée en fin de macro-lot ; aucune couverture ni réception cognitive supplémentaire. Le STOP de préparation historique n'est plus un gate autonome. Voir la décision Morris §5.
+
+
 > **Régularisation finale du 29 novembre 2026.** La confirmation opposable désigne le contrat exact et la révision qui l'a produite. Le contrôle après claim relit cette qualification. Une mission indépendante reçoit une intervention nouvelle. NO RELEASE. NOT ADOPTED.
 
 > **Consolidation du 29 novembre 2026.** La mission inscrite au contrat est la réalisation demandée. Un texte non établi ou des critères absents ne passent pas READY. Une révision cognitive plus récente ne requalifie le même contenu que si son applicabilité est confirmée. Le mandat doit citer cette qualification. Une mission nouvelle reçoit sa propre identité. NO RELEASE. NOT ADOPTED.
@@ -774,6 +787,14 @@ Morris a accepté, pour la qualification bornée de Chantiers360, que le compte 
 
 | Transposition mesurée du suivi | DETERMINISTIC PROVEN plus comparaison navigateur | une projection, chronologie après reprise, trois écrans confrontés | Revue visuelle Morris ouverte |
 
+## 23. Préparation LIVE — 4 décembre 2026
+
+Préparation seulement. Campagne non créée. Aucune émission. Le comptage d'entrée fournisseur n'a pas de tarif publié, donc le budget de 5 USD n'est pas tenu au pire cas. PREPARED — NOT RUN.
+
+## 22. QA de sortie du socle mono-agent — 4 décembre 2026
+
+Preuve navigateur distincte d'une fixture UNKNOWN : le serveur isolé persiste le tour, le navigateur perd la réponse, la réconciliation affiche le message et ne relance pas une génération. PostgreSQL `sfia_next_e2e` et les suites D7 de composant listées dans le suivi ont été exécutées. Ce n'est pas une réception ni un LIVE.
+
 ## 21. Analyse Nora de la réalisation — 1er décembre 2026
 
 Les 99 exigences ne sont pas requalifiées. Cette section trace seulement le raccordement de l'analyse.
@@ -786,3 +807,13 @@ Les 99 exigences ne sont pas requalifiées. Cette section trace seulement le rac
 | Avis et snapshot | BEHAVIOR PROVEN | `attachValidatedRealizationAnalysis` | référence inventée refusée, snapshot obsolète refusé, synthèse non substituée à l'avis | La variabilité du modèle reste en RECETTE |
 | Quatre onglets | BEHAVIOR PROVEN | `RealizationBilan` | même dossier, aucun appel au changement d'onglet | Finition graphique en C4 |
 | Continuité C3 | BEHAVIOR PROVEN pour la lecture | `loadRealizationAnalysisForContinuity` | identités et sources retrouvées | C3 n'est pas implémenté |
+
+## 24. Réception technique et état de reprise — 4 décembre 2026
+
+**Réception technique du socle : ACCEPTED WITH RESERVES BY MORRIS** sur [9f3dceaa](https://github.com/mcleland147/sfia-workspace/tree/9f3dceaa0b177fab551811392761c212389d3270/projects/sfia-studio-next), [QA/Handoff 3473e6a2](https://github.com/mcleland147/sfia-workspace/blob/3473e6a2cae81d466168f82d33429746bc31e44a/sfia-review-handoff/latest-chatgpt-review.md). Preuves déterministes SDK et PostgreSQL, non-régressions D7 de composant, perte d'ACK navigateur provoquée après persistance et récupération sans nouvelle génération, brouillon préservé. Build QA qc93WWKaftHacxsbF9Jbg, serveur isolé arrêté. La réception ne vaut ni validation cognitive LIVE, ni adoption, ni réception exhaustive D7. Réserves : allocation adaptative effective et synthèse cognitive sous contrainte non démontrées, minimum natif de sortie non confirmé, couverture D7 intégrée non exhaustive, CT-10/11 FinOps différés. g-live-env-test définitivement non réutilisable.
+
+**Pilotage réajusté — décision Morris du 04/12 :** construire par capacités cohérentes, vérifier localement les évolutions, qualifier globalement le résultat. Deux ou trois demandes LIVE ponctuelles en DEV suffisent pour apprécier la viabilité du socle reçu techniquement ; aucune campagne mono-agent exhaustive ni réception comparative préalable à la construction de la délégation. Qualification cognitive intégrée et comparaison pertinente sur la cible suffisamment complète, en fin de macro-lot. Tests déterministes, sécurité et non-régression proportionnés à chaque livraison ; réserves tracées, seuls les risques réellement bloquants imposent un arrêt. Aucun GO LIVE, BUILD, PR, merge ou promotion déduit.
+
+**Préparation historique du 04/12 — PREPARED / NOT RUN, non reçue, non reconduite comme gate :** [snapshot 81306257](https://github.com/mcleland147/sfia-workspace/tree/813062574b0490db4ae92b4e5ee60f3fad2542ce/projects/sfia-studio-next) / [Handoff c897456b](https://github.com/mcleland147/sfia-workspace/blob/c897456b88c81e968da6a06010927337761e031f/sfia-review-handoff/latest-chatgpt-review.md). Build `4lIup-GXI-RfHoa3kFY_M` non démarré selon Cursor ; campagne native-mono-agent-live-20261204-01 non créée, zéro appel rapporté. STOP budget historique conservé pour ce dispositif non autorisé ; propositions 5 USD, 1M et 32 tours provisoires non adoptées. Ce STOP ne constitue plus un chantier autonome à lever pour poursuivre la refonte. Les protections existantes, l'admission réelle, l'isolation DEV et le GO Morris avant émission restent obligatoires ; aucune réutilisation de g-live-env-test. Les risques techniques constatés demeurent à traiter selon leur impact réel, sans nouvelle mécanique de campagne.
+
+Les preuves et oracles restent limités aux scénarios effectivement exécutés ; pas de clôture globale du registre.
