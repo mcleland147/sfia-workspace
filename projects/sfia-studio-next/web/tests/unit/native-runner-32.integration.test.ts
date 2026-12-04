@@ -112,8 +112,7 @@ describe("experimental 32 SDK turns", () => {
           maxTurns: turns,
         } as never);
         expect(String(result.finalOutput)).toContain("Synthèse");
-        expect(responsesN).toBeGreaterThan(8);
-        expect(responsesN).toBeLessThan(32);
+        expect(responsesN).toBe(9);
       } finally {
         Object.assign(process.env, prev);
       }
