@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Version | v2.0 — 04/12/2026, Europe/Paris |
+| Version | v2.1 — 04/12/2026, Europe/Paris ; réajustement du pilotage (§§7–9), invariants inchangés |
 | Statut | VALIDATED IN CONTENT BY MORRIS — DOCUMENTED CANDIDATE / EXECUTABILITY AND PROOFS PENDING |
 | Autorités | Morris arbitre ; ChatGPT conçoit et revoit ; Cursor exécute sous SFIA v2.6 ; Pilote décide dans le produit |
 | Mandat | GO D2 du 04/12 borné aux cinq documents ; NO BUILD GO |
@@ -104,7 +104,7 @@ Dette : pas de reprise historique Intervenio. Si anciennes qualifications synth�
 
 ## 7. Qualification commune et objectifs
 
-Qualifier le socle natif mono-agent puis la délégation adaptative sur même lignée, avec preuves intégrées et gate de référence avant activation multi-agent. Les Q01–Q14 restent les oracles existants ; ajouter les preuves discriminantes d'admission cumulative, isolation, annulation, résultat durable, délégation facultative, comparaison et exit. Pas de quatrième correctif A/B/C ; réception intégrée distincte. Les preuves historiques ne sont pas automatiquement transférées à la cible.
+Vérifier ponctuellement la viabilité du socle natif mono-agent reçu techniquement (2–3 demandes LIVE DEV sous GO distinct), puis construire la délégation adaptative sur la même lignée. Les preuves locales restent proportionnées ; la qualification cognitive intégrée et la comparaison pertinente se réalisent en fin de macro-lot sur la cible suffisamment complète. [Décision de pilotage §5](../../governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md). Les Q01–Q14 restent les oracles existants ; ajouter les preuves discriminantes d'admission cumulative, isolation, annulation, résultat durable, délégation facultative, comparaison et exit. Pas de quatrième correctif A/B/C ; réception intégrée distincte. Les preuves historiques ne sont pas automatiquement transférées à la cible.
 
 | ID | Scénario | Critère |
 |---|---|---|
@@ -127,13 +127,13 @@ Objectifs indicatifs validés Morris : **WEB ciblé 120 s ; Git approfondi 360 s
 
 ## 8. Organisation et Git
 
-Macro-lot unique ML5 « conduite cognitive autonome et délégation adaptative » : première capacité socle natif simplifié et référence mono-agent qualifiée, deuxième capacité délégation adaptative et comparaison, qualification intégrée et exit des mécanismes remplacés. Même architecture et lignée, pas de découpage documentaire ou correctif empirique ; frontières de livraison à préciser selon risque et preuves dans mandat distinct. Les anciens A/B/C conservent leurs réceptions historiques, CT-10/11 différés. Profil et routing selon SFIA v2.6 au mandat ; pas de GO de construction.
+Macro-lot unique ML5 « conduite cognitive autonome et délégation adaptative » : socle natif simplifié reçu techniquement avec réserves, vérification LIVE ponctuelle, puis construction de la délégation adaptative et convergence des responsabilités Nora/Studio, domaines D1–D9, allocation, continuité et simplification ; qualification intégrée/comparaison de la cible et exit des mécanismes remplacés en fin de macro-lot. Même architecture et lignée, pas de découpage documentaire ou correctif empirique ; frontières de livraison à préciser selon risque et preuves dans mandat distinct. Les anciens A/B/C conservent leurs réceptions historiques, CT-10/11 différés. Profil et routing selon SFIA v2.6 au mandat ; pas de GO de construction.
 
 Branche candidate `fix/next-cognitive-investigation-efficiency`, code de référence `7391b90a`, base documentaire avant alignement `a7f3bae3d36623182d0fcdfc054eb1501488f8d6`. Pas de reset ni merge de l'ancienne branche documentaire. Publication technique uniquement sous mandat Git spécifique : commit exécuté, SHA/base/arbre web/build DEV vérifiés, tests/diff, Review Pack et Handoff FULL mono-cycle publié/relu selon SFIA v2.6. Aucun cutover RECETTE, PR, merge ou promotion induit. ENV-01, rollback, NO RELEASE ; état local NON OBSERVÉ. Écart code/cible KNOWN GAP jusqu'à preuve.
 
 ## 9. Synchronisation et gates
 
-Décision du 04/12, conducteur aligné, étude de conception et Roadmap cohérents. Vision, SEF, SEM-01–08, conventions et ENV-01 inchangés. Chaque livraison synchronise code et docs as-built affectées, tests et Delivery History après delivery, puis preuves/campagne. Aucune clôture de réserves anticipée. Modification normative au-delà du contenu approuvé : gate Morris.
+Décision du 04/12, conducteur aligné, étude de conception et Roadmap cohérents. Vision, SEF, SEM-01–08, conventions et ENV-01 inchangés. Chaque livraison synchronise code et docs as-built affectées, tests et Delivery History après delivery, puis preuves proportionnées ; campagne intégrée en fin de macro-lot. Aucune clôture de réserves anticipée. Modification normative au-delà du contenu approuvé : gate Morris.
 
 | Gate | État |
 |---|---|
@@ -142,7 +142,7 @@ Décision du 04/12, conducteur aligné, étude de conception et Roadmap cohéren
 | Alignement documentaire | GO D2 borné, candidat non mergé ; vérification Git requise |
 | Exécutabilité | Faisabilité statique favorable avec conditions ; preuve locale non acquise |
 | Mandat de construction | NOT AUTHORIZED ; GO distinct |
-| Référence mono-agent | NOT RUN ; condition avant activation délégation |
+| Vérification ponctuelle mono-agent | NOT RUN ; 2–3 demandes DEV sous GO distinct, pas de campagne ni réception comparative préalable |
 | Délégation et qualification intégrée | NOT RUN ; comparaison qualité/efficience, sécurité et retrait effectif |
 | REAL / RECETTE / PR / merge / promotion | gates distincts non consommés |
 | N03 | ON HOLD ; N04–N08 NOT RUN |

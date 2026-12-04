@@ -1,3 +1,21 @@
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-PILOTAGE-DOC
+
+- **Date** : 2026-12-04
+- **Nature** : arbitrage Morris et synchronisation documentaire directe ; aucun delivery technique.
+- **Base** : `d5558d648849831f2ff986f9076a9beca392d6ee` ; branche `fix/next-cognitive-investigation-efficiency`, main inchangée.
+- **Décision** : [conduite cognitive et délégation §5](../governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md) ; construire par capacités, vérifier localement (2–3 demandes LIVE ponctuelles sous GO distinct pour le socle), qualifier globalement en fin de macro-lot. L'ancienne campagne reste PREPARED — NOT RUN ; pas de budget ni de paramètres nouveaux adoptés.
+- **Suivi** : [trajectoire et réserves](chantiers-actifs/convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md). Socle 9f3dceaa reçu techniquement avec réserves ; aucun nouveau test, LIVE, code, PR, merge, promotion ou adoption. Qualification cognitive intégrée différée à la cible suffisamment complète, sans modifier les oracles ou protections.
+- **Statut** : DOCUMENTED CANDIDATE / NO LIVE OR BUILD GO / NO RELEASE / NOT ADOPTED.
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-VIABILITY-CHECKS
+
+- **Date** : 2026-12-04
+- **Cycle** : 09 QA / Standard
+- **HEAD documentaire** : `be1faaaa39576468d0f937d38c80ebb9b687c902`
+- **Nature** : trois demandes LIVE ponctuelles sur un runtime isolé, build `4lIup-GXI-RfHoa3kFY_M`, port 3197, base `sfia_next_e2e`. Pas de campagne 32 tours. Coût estimé enregistré environ 0,08 USD, couverture PARTIAL.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : VIABILITY OBSERVED WITH RESERVES · pas de réception cognitive exhaustive
+
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-LIVE-PREP
 
 - **Date** : 2026-12-04
@@ -7,6 +25,8 @@
 - **Nature** : préparation d'une campagne LIVE bornée. Aucun appel fournisseur. Le prix de `POST /responses/input_tokens` n'est pas publié ; au tarif Terra pessimiste, l'exposition dépasse 5 USD. Campagne `native-mono-agent-live-20261204-01` non créée.
 - **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
 - **Statut** : PREPARED — NOT RUN · STOP — LIVE BUDGET NOT QUALIFIED
+- **Snapshot / Handoff / build** : 813062574b0490db4ae92b4e5ee60f3fad2542ce / c897456b88c81e968da6a06010927337761e031f / 4lIup-GXI-RfHoa3kFY_M (non démarré) ; revue delta en attente ; aucun GO financier/REAL.
+- **Précision** : coût de comptage inconnu selon rapport ; hypothèse pessimiste à vérifier, pas une facture. Proposition 5 USD non autorisée pour dépense.
 
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-EXIT-QA
 
@@ -18,7 +38,8 @@
 - **Schéma** : 031 inchangé
 - **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
 - **Réserve** : restitution sous contrainte non démontrée ; adaptation de modèle non appliquée au-delà de Luna Medium ; `g-live-env-test` non réutilisable. Réception Morris distincte.
-- **Statut** : qualification locale · pas de commit produit · pas de promotion
+- **Statut** : qualification locale · pas de commit produit technique · pas de promotion
+- **Réception ultérieure** : 9f3dceaa ACCEPTED WITH RESERVES BY MORRIS (04/12) ; Handoff 3473e6a2cae81d466168f82d33429746bc31e44a ; aucune réception cognitive ou adoption.
 
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-CATALOG-BOUND
 
