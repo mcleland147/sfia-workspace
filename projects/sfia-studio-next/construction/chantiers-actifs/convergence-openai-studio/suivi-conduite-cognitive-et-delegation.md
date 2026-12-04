@@ -5,7 +5,7 @@
 | Champ | Valeur |
 |---|---|
 | Périmètre | R5 / ML5 — macro-lot unique de transformation cognitive ; socle puis convergence de la cible |
-| État | Socle reçu avec réserves ; viabilité LIVE ponctuelle observée ; délégation lecture seule construite, non qualifiée en LIVE |
+| État | Refonte cognitive ACCEPTED WITH RESERVES — COGNITIVE REFACTORING sur `d6a5fa36` ; intégration produit et RECETTE non engagées |
 | Mandat Morris | 04/12 : actualisation directe de la logique de pilotage et de la trajectoire ; décision §5 ; aucune mutation runtime |
 | Branche | `fix/next-cognitive-investigation-efficiency` ; base avant consolidation `72509f5a51315a04254708654a8a5f799d8459c3` |
 | Main | `d0544f44d8d9676dbe04682948f6daf90ec3a6a7` ; candidat non mergé |
@@ -228,6 +228,23 @@ La première version ne prouvait pas l'admission Studio ni le bornage des vrais 
 - le web n'est pas exposé au spécialiste.
 
 L'adaptation du parent ne change pas le modèle au milieu d'un Runner. Une proposition admise s'applique à la prochaine invocation du même travail. Une proposition refusée conserve le couple déjà admis. Preuves sous transport substitué. Pas de LIVE de cette capacité. L'ouverture de page web du matin reste sans cause nouvelle. Aucun mécanisme historique n'a été retiré : le conducteur conserve la reprise technique, le bail et l'état terminal.
+
+## 23. Réception Morris — 04/12
+
+Décision : **ACCEPTED WITH RESERVES — COGNITIVE REFACTORING**. Candidat reçu `d6a5fa36768d8a967e2e84c94d5b6b15855c1bfb`, arbre web `a1b08e51fcc01d75c617c96d8337cbf422bed0fe`, handoff `f71a9ef13dd6186f0b2a1d2a58331c77f38d194b`, build servi `46jsEaAfwGwF-AyLHP3hc`. Dernière preuve LIVE : page HSE ouverte sans projet, couverture PARTIAL, deux recherches, une ouverture, 47,5 s, 0,0226 USD enregistrés, travail COMPLETE, suffisance SUFFICIENT, bail libre. La réception ne ferme pas ML5 et ne vaut pas adoption.
+
+| Réserve | Impact | Propriétaire | Preuve déjà là | Sortie |
+|---|---|---|---|---|
+| Git LIVE non joué | Aucune lecture de dépôt observée sur ce candidat | Morris, puis Cursor sous GO | La base isolée n'avait aucun dépôt autorisé | Un GO et un dépôt réellement autorisé |
+| Délégation LIVE non observée | Le spécialiste n'a pas été appelé pendant les tours facturés | Morris | Preuves substituées de délégation et de refus | Une délégation réelle, seulement si le besoin l'appelle |
+| Modèle appliqué UNVERIFIED | Le modèle demandé n'est pas la preuve du modèle servi | Morris | `model_requested` observé | Une observation fournisseur du modèle appliqué |
+| Comparaison mono-agent non qualifiée | Pas de choix d'architecture par la performance | Morris | Les deux formes existent dans le code reçu | Une comparaison décidée, pas un essai forcé |
+| FinOps CT-10/11 | Le coût enregistré n'est pas une facture | Morris | 0,0226 USD sur le dernier tour, couverture incomplète | Le lot FinOps déjà différé |
+| D7 intégré non exhaustif | La continuité de composant ne couvre pas tout le dossier | Morris | Non-régressions de composant déjà reçues | La campagne D7, hors de cette consolidation |
+| Restitution sous contrainte | L'extrait documentaire borné est prouvé par test, pas par un échec intégré rejoué | Cursor | `cognitive-final-reception.test.ts` | Un parcours intégré seulement si une correction devient nécessaire |
+| Vigilance WEB | Répétitions, reconductions ou couverture surestimée | Morris, au fil des usages | 25 recherches puis 4, puis 2 sur la page HSE | Surveiller ; pas de nouveau quota dans ce cycle |
+
+Aucun chantier n'est ouvert pour lever ces réserves. N03 reste ON HOLD. Le code applicatif local correspond à l'arbre reçu. Push, PR, merge et RECETTE ne sont pas autorisés par cette réception.
 
 ## 22. Contrôle final — 04/12
 

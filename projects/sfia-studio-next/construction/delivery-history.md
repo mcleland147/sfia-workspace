@@ -1,3 +1,11 @@
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-INTEGRATION-PREPARATION
+
+- **Date** : 2026-12-04
+- **Cycle** : 08 Delivery / Standard / EVOL
+- **Nature** : capitalisation de la réception Morris ACCEPTED WITH RESERVES — COGNITIVE REFACTORING. Aucune modification fonctionnelle. Snapshot reçu `d6a5fa36768d8a967e2e84c94d5b6b15855c1bfb`, arbre web `a1b08e51fcc01d75c617c96d8337cbf422bed0fe`, handoff `f71a9ef1`, build historique `46jsEaAfwGwF-AyLHP3hc` non reporté sur le SHA produit.
+- **Versioning** : 0.0.0-dev · schéma `031_realization_continuity_operations` · NO RELEASE · NOT ADOPTED
+- **Statut** : READY FOR RECETTE PREPARATION — commit produit local soumis à GO ; push, PR, merge et RECETTE non engagés
+
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-FINAL-RECEPTION-CHECK
 
 - **Date** : 2026-12-04
