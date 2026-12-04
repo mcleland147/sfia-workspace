@@ -1,72 +1,115 @@
-# SFIA Studio Next — Finalisation des protections du rattachement
+# SFIA Studio Next — Contrôle du comptage du probe
 
 Cycle 08 — Delivery / Standard — INC
-Date : 2026-12-04 15:44 CET
+Date : 2026-12-04 16:05 CET
 Delivery : DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-WORK-ATTACHMENT
 
 Verdict proposé : READY FOR RECETTE PREPARATION
 
+La livraison RECETTE n'est pas engagée. Le GO de ce cycle couvre le contrôle et la préparation. Il n'autorise ni le push produit, ni la PR, ni le merge, ni la promotion, ni un appel facturable.
+
 ## Git
 
 Branche : fix/next-cognitive-work-attachment
-Commit précédent conservé : 2e1985354f098cbf624b58d644fe5fd1b5b8ce47
-Nouveau commit local, non poussé : 3a4ecb6704773d52ee881ec3c5fa159b35437741
-Parent : 2e198535. Base main : 28b4c93cca6b9a87440eb236b4bf128d7d0918e7
-Arbre web : abffcef2aa16c2bf35c4e7cd98963243658b10ae
-8 fichiers, +388 / −18.
-Snapshot : 8e670269fc42b771c2806bffcdffcee58e41c3e0, même arbre web, parent 7ddf876e.
-Handoff d'entrée : 2bc73b39f65237c364f11133e203816535cef356
-Build isolé, non servi : Jvf7sZB9AsTRLkebCoPEF
+Commit local non poussé : 4ba2ce87fb6faa954a9144bc1f2bf1f963037efc
+Parent : 3a4ecb6704773d52ee881ec3c5fa159b35437741
+Parent conservé du premier correctif : 2e1985354f098cbf624b58d644fe5fd1b5b8ce47
+Base main : 28b4c93cca6b9a87440eb236b4bf128d7d0918e7
+Arbre source applicatif, identique au parent : a21c0c50b6a9326804ad60ea9597c647cdd2b271
+Arbre web, tests compris : dcd1806c6cda998688e00649a3b232e95fa50f6a
+6 fichiers, +208 / −5. Aucun fichier sous web/src.
+Snapshot : 0a8287631a5453d5e28070870e538c257b2568c8, parent 8e670269fc42b771c2806bffcdffcee58e41c3e0, même arbre web et même source.
+Handoff d'entrée : 6795b4e79495f33261ff3fe88d9fdf5c0f50f92f
+Build applicatif déjà compilé, non servi, toujours valable : Jvf7sZB9AsTRLkebCoPEF
+Le source compilé n'a pas changé. Aucun nouveau build n'a été produit.
 DEV 6952 / WbRA397NzCIeK0Hi_0fLt inchangé.
 RECETTE 90760 / 2611d937 / cecoMneqBdD2tIoX1OSpz inchangée.
 
-## Quatre corrections
+## Résultat du contrôle
 
-1. Projection. Deux choix qui transmettent la même demande restent distincts si l'un ouvre un travail nouveau et l'autre poursuit un travail identifié. Les vrais doublons conversationnels, même texte et même action, restent fusionnés.
+Le défaut signalé n'est pas reproduit.
 
-2. Protections. Le probe n'est plus lancé avant les modes fixture et simulation, le contrôle de clé et le garde de ressources. Il entre dans `runWithProviderEmissionStoreAsync` après `bindCognitiveResourceGuard`. En mode fixture, il ne contacte pas le fournisseur.
+Le report du probe est recalculé dans `run-nora-cognitive-turn.ts` à chaque entrée de segment, lignes 1968–1977, puis ajouté au delta, lignes 2153–2161. Cette formule compterait deux fois le probe si le segment était exécuté deux fois dans la même invocation.
 
-3. Exceptions. `run()` est entouré. Une erreur de transport devient UNKNOWN, une annulation INTERRUPTED. Aucune relation n'est fabriquée. Le texte ne dit pas que le Web est absent. L'annulation ne propose pas de reprise. Les autres échecs techniques gardent leur statut et proposent les choix de rattachement, qui restent actionnables sans être déclarés COMPLETE.
+Cette seconde exécution n'a pas lieu. `continueWork` est fixé à false, ligne 2136. Le conducteur s'arrête ensuite, `cognitive-conductor.ts` ligne 567. Le segment de restitution qui suit cette sortie n'est pas atteint. `runConductorOnce` n'est appelé qu'une fois.
 
-4. Demande. Les choix portent le texte original, sans coupe à 2000 caractères. Une demande de plus de 2000 caractères est restée entière dans les deux messages utilisateur persistés.
+Aucune correction de code. Aucun seuil modifié. FinOps CT-10/11 non rouvert.
 
-Le contrat minimal du probe n'a pas changé : relation seule, aucun outil, prose non affichée.
+## Preuve exécutée
 
-## Preuves
+Base : PostgreSQL `sfia_next_e2e`, port 5433. Port 5434 refusé. Génération substituée, aucun appel fournisseur.
 
-20 tests passés : 9 unitaires de réception, 6 de continuité web, 4 d'intégration du rattachement, 1 de non-régression sans travail ouvert.
+Test : `counts the probe once, including a technical boundary and a later resume`
+Durée observée : 92 ms. Résultat : PASS.
 
-Parcours projet : `createProjectCommand` produit un `proj_`, puis un travail ouvert. Le premier appel n'a pas `public_web_search`. Le conducteur l'a. La réponse vient du conducteur. Le travail antérieur garde son objectif. Le rejeu de la même clé n'ajoute pas d'observation.
+- Plafond demandé : 3 segments.
+- Réponse du conducteur : statut INTERRUPTED, note TECHNICAL_SEGMENT_BOUNDARY.
+- Appels de génération : 2, le probe puis un seul conducteur.
+- segmentsRun : 1.
+- Probe : 40 entrée / 12 sortie.
+- Conducteur : 100 entrée / 25 sortie.
+- Travail créé, après checkpoint : 140 / 37.
+- Reprise par workId : 1 appel, pas de probe.
+- Après reprise : 240 / 62.
+- Travail antérieur non sélectionné : 0 / 0 avant et après.
 
-Choix : trois actions pour deux travaux ouverts, même demande de plus de 2000 caractères. Reprise avec `forceNewCognitiveWork`, statut COMPLETE.
+Test : `keeps an unknown probe output unknown instead of counting it twice`
+Durée observée : 28 ms. Résultat : PASS.
 
-Exception : le transport substitué lève `ECONNRESET`. Le tour est UNKNOWN, le texte ne contient pas « web », un choix de reprise est présent, le travail antérieur est inchangé, le rejeu ne rappelle pas le fournisseur.
+- Probe : 40 entrée, sortie inconnue.
+- Conducteur : 100 / 25.
+- Persisté : 140 / 25.
+- Le drapeau COGNITIVE_USAGE_UNRECONCILED est présent une fois.
+- La sortie inconnue n'est pas écrite comme zéro.
 
-Fixture : `STUDIO_E2E=1` sans clé. Zéro appel. Mode `deterministic-fixture`. Relation INDEPENDENT. `providerContacted=NO`.
+Non-régression du même passage : 4 tests d'intégration du rattachement, 1 test web sans travail ouvert, 9 tests de réception, 6 tests de continuité web. PASS. 27 tests avec les deux nouveaux.
 
-Le clic navigateur n'a pas été exercé. La reprise a été traversée par le service, avec les champs que le clic envoie.
+Le fichier `cognitive-resource-guard.test.ts` est identique à main `28b4c93c`. Neuf cas du chemin opérationnel échouent déjà par `UNCALIBRATED_MODEL_OPERATIONAL`, avant le plafond. Les trois cas purs de report du probe passent. Cet échec n'est pas introduit par ce contrôle.
+
+Le clic navigateur des choix de reprise n'a pas été rejoué. Le mode fixture ne produit pas ces choix, et aucun serveur isolé n'a été ajouté. DEV et RECETTE n'ont pas été arrêtés.
+
+## Intervenio avant livraison
+
+Lecture seule, transaction READ ONLY, aucune écriture.
+
+Projet proj_5144a000-c54d-4d8d-bca0-0ee80178c1b0.
+
+- 1 conversation
+- 25 messages
+- 1 document
+- 1 décision humaine
+- 5 acquis
+- 1 sujet
+- 2 points ouverts
+- 2 travaux COMPLETE rattachés au projet
+- 1 travail OPEN sans project_id
+
+## Fichiers de ce commit
+
+Tests ajoutés dans `web/tests/integration/cognitive-work-attachment.pg.test.ts`.
+Phrases ajoutées dans le suivi, le delivery history, le rapport N02, le dossier de qualification et le registre de couverture.
+Aucun diff de `web/src`.
 
 ## AC
 
 | Critère | Résultat |
 |---|---|
-| AC-01 projection | PASS |
-| AC-02 protections | PASS — fixture sans appel ; probe après le garde |
-| AC-03 exceptions | PASS — ECONNRESET classé, pas de faux refus web |
-| AC-04 reprise | PASS — service, pas le clic navigateur |
-| AC-05 demande originale | PASS — deux messages identiques, plus de 2000 caractères |
-| AC-06 ressources | PASS — rejeu idempotent, pas de nouvelle observation |
-| AC-07 projet | PASS — projet créé |
-| AC-08 non-régression | PASS |
-| AC-09 build | PASS — Jvf7sZB9AsTRLkebCoPEF |
-| AC-10 environnements | PASS |
+| Double comptage du probe | PASS — non reproduit, 140/37 puis 240/62 |
+| Perte de consommation | PASS — la sortie inconnue reste inconnue, l'entrée est conservée |
+| Reprise | PASS — un seul appel, probe non réintroduit |
+| Travail non sélectionné | PASS — reste à 0 |
+| Code runtime | N/A — aucune modification |
+| Build | PASS — Jvf7sZB9AsTRLkebCoPEF, source inchangé |
+| Environnements | PASS — DEV et RECETTE non touchés |
+| Navigateur | NOT RUN |
+| Livraison RECETTE | NOT RUN — GO de promotion absent |
 
 ## Réserves
 
-Pas de preuve LIVE. Le clic dans le navigateur n'a pas été rejoué. N02 non reçu. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
+Pas de preuve LIVE. Pas de clic navigateur. Les neuf cas opérationnels du garde, déjà rouges sur main, ne sont pas requalifiés. N02 non reçu. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
 
-Gate suivant : livraison RECETTE sous GO, puis une recherche web sur Intervenio.
+Gate suivant : GO de promotion RECETTE du commit `4ba2ce87`, sans push produit tant que ce GO ne le dit pas. Puis une seule recherche web dans Intervenio.
 
 ## Instruction ChatGPT
 
-Lire le snapshot `8e670269fc42b771c2806bffcdffcee58e41c3e0` et le comparer à `7ddf876e`. Arbre web `abffcef2aa16c2bf35c4e7cd98963243658b10ae`. Le commit produit `3a4ecb67` est local et non poussé. Ne pas conclure à une preuve LIVE.
+Lire le snapshot `0a8287631a5453d5e28070870e538c257b2568c8` et le comparer à `8e670269`. Le source `a21c0c50` est identique. Le commit produit `4ba2ce87` est local et non poussé. Ne pas conclure à une preuve LIVE. Ne pas traiter la promotion RECETTE comme faite.
