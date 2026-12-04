@@ -1,46 +1,62 @@
-# SFIA Studio Next — Délégation cognitive adaptative
+# SFIA Studio Next — Poursuite de la convergence cognitive
 
 Cycle 08 — Delivery / Critical — EVOL
-Date : 2026-12-04 09:43 CET
+Date : 2026-12-04 11:03 CET
 HEAD produit : be1faaaa39576468d0f937d38c80ebb9b687c902
 Main : d0544f44d8d9676dbe04682948f6daf90ec3a6a7
-Snapshot : 2805dbe7333612576ea43db8a181fd789531dfa7
-Parent : cc6076e09359048a40f20591e7083d85cb0850fd
-Arbre : c34d52a43d9365719744bcaf8d8b7fbcfeb57cc7
-Arbre web : 00a7bee8f565e23d398ba28bdabee8d1848e1e93
-Build isolé : gkIDoRC_vNf7ERNwPtTJb
-SDK installé : @openai/agents 0.21.0, primitive Agent.asTool
+Snapshot précédent : 2805dbe7333612576ea43db8a181fd789531dfa7
+Snapshot : 43322b12c787556b8b961947750b9ad412789ffd
+Arbre : 1b85f4253609b77fa0a7827871f78345c2536d0f
+Arbre web : d9cf56dc79c7fd80af9734cf9b60ff11a9b07071
+Build compilé, non démarré : Bcu6-pF-JIRzv6gLdlOv1
+SDK : @openai/agents 0.21.0
 Version : 0.0.0-dev — NO RELEASE — NOT ADOPTED
 
 Verdict proposé : READY WITH RESERVES
 
-Pas de qualification intégrée. Pas d'ADOPTED. Pas d'appel facturable dans ce cycle.
+La convergence n'est pas achevée. La qualification intégrée n'est pas faite. Rien n'est adopté.
 
-## Ce qui est construit
+## Corrections du spécialiste
 
-Nora peut appeler `consulter_specialiste_lecture`. C'est un agent du SDK exposé par `asTool`, pas un second conducteur. Studio ne choisit pas à sa place : l'outil est disponible, il n'est pas imposé par un routeur.
+Le fichier `web/src/domains/conversation/cognitive-delegation.ts` a été repris.
 
-Le spécialiste lit des documents ou du Git, dans le périmètre reçu. Il ne reçoit pas la recherche web, il ne se délègue pas, et il ne peut pas modifier. Une référence de document hors liste est refusée avant lecture. Le modèle proposé n'est appliqué que s'il est dans le catalogue ; sinon l'appel enfant n'est pas émis. Sans proposition, il hérite de Luna Medium. Plafond de l'enfant : 4 tours. Le parent conserve ses plafonds historiques. Les 32 tours ne sont pas activés.
+Chaque mission construit un agent neuf. Il n'y a plus de mutation partagée de `model`, `modelSettings` ou `tools`.
 
-Le garde cognitif de l'invocation imbriquée est le même objet que celui du parent. Les compteurs ne sont pas remis à zéro par la délégation.
+L'admission n'est plus le catalogue seul. Elle passe par `admitModelEffort` selon la politique active, puis par `assertSdkInvocationAdmission` dans un scope `runWithProviderEmissionStoreAsync`. Le garde cognitif reste l'objet du parent. Les hints du parent ne sont pas effacés pour laisser passer un autre modèle : le scope enfant porte les siens.
 
-Un runtime isolé (`SFIA_DIST_DIR`) lit désormais le fichier BUILD_ID de son dist et n'hérite plus d'un SHA de shell. Le build de ce cycle est gkIDoRC_vNf7ERNwPtTJb. Il n'a pas été démarré.
+Une liste de références vide ne donne pas toutes les lectures. Sans référence, la mission documentaire ne peut que chercher dans le service déjà borné au projet ; la mission Git ne peut que lister les dépôts rattachés ; l'analyse ne reçoit aucun outil. Les lectures passent par `invoke` du SDK. Un chemin Git hors référence est refusé avant l'exécution. Le web et l'outil de délégation lui-même sont exclus.
 
-## Preuves
+Le plafond enfant de 4 tours est retiré. Il n'était pas adopté. Aucun nouveau plafond n'est posé. Les émissions restent sous le garde commun (1M / 2M, 120 segments, réserve).
 
-Transport substitué, SDK réel.
+## Allocation du parent
 
-- Le parent appelle le spécialiste. L'enfant part en gpt-6.1-terra, medium. Nora restitue la synthèse. Les deux modèles apparaissent dans les requêtes.
-- Un modèle `gpt-nope` ne part pas. Nora peut encore répondre après le refus.
-- Le filtre de périmètre retire le web et refuse un document non autorisé.
-- L'invocation imbriquée voit le même garde cognitif.
+Le SDK ne change pas le modèle au milieu d'un Runner. La guidance qui parlait d'un « segment suivant » a été alignée : `proposedCognitiveModel` et `proposedCognitiveEffort` sont une proposition pour la prochaine invocation du même travail. Studio l'admet. Si le couple est refusé, le couple déjà admis est conservé. Aucune génération n'est ouverte seulement parce qu'une proposition existe.
 
-Huit tests de ces fichiers passent. Le build Next du candidat compile.
+Preuve : `resolveContinuityCognitivePolicy`, Luna medium tenu, proposition Terra medium admise avec `RESOURCE_CONTINUITY_MODEL_CHANGE`, proposition Terra high refusée et Luna conservée.
 
-## Ce qui reste
+## Preuves exécutées
 
-La délégation n'a pas été observée en LIVE. L'ouverture de page web échouée le 04/12 n'a pas reçu de cause nouvelle et n'a pas été masquée. Aucun mécanisme historique n'a été retiré : l'équivalence n'est pas démontrée. L'allocation du parent en cours de Runner n'est pas changée. D7 intégré, la synthèse sous contrainte et FinOps CT-10/11 restent ouverts.
+Commande : vitest sur les fichiers ci-dessous, base isolée `sfia_next_e2e`, transport substitué pour le SDK.
+
+| Critère | Résultat | Preuve |
+|---|---|---|
+| AC-01 délégation SDK et retour à Nora | PASS | `cognitive-delegation.integration.test.ts` : appel asTool, synthèse parent |
+| AC-02 bornage des vrais outils | PASS | `cognitive-delegation.test.ts` : invoke Git refusé, liste vide non illimitée, deux missions sans liste partagée |
+| AC-03 ressource distincte et refus avant émission | PASS | Terra medium émis après admission ; Terra high, connu du catalogue, absent des requêtes |
+| AC-04 configurations non partagées | PASS | `prepareSpecialistInvocation` deux fois, tableaux d'outils distincts ; émissions sérialisées par le garde existant |
+| AC-05 allocation effective | PASS | `resolveContinuityCognitivePolicy`, pas un champ seulement |
+| AC-06 garde non remis à zéro | PARTIAL | identité du garde partagée ; pas de nouveau scénario d'annulation HTTP |
+| AC-07 WEB | PARTIAL | `ml5-public-web-frontier.test.ts` rejoué, 18 tests passés. Pas de nouveau scénario d'ouverture échouée. Le spécialiste n'a pas le web |
+| AC-08 autorités D3–D7 | N/A | aucun consommateur D7 modifié |
+| AC-09 simplification | NOT DONE | le conducteur, le bail et l'état terminal ont encore des consommateurs. Rien n'a été retiré |
+| AC-10 continuité | N/A | chemin de reprise non modifié |
+| AC-11 identité | PASS | build manquant : identité nulle, pas le tampon hérité. Fichier explicite lu. Le build Bcu6 n'a pas été démarré |
+| AC-12 documents | PASS | suivi et delivery-history |
+
+## Réserves
+
+L'ouverture des pages web du 04/12 n'a pas de cause nouvelle. La facture reste PARTIAL. La délégation n'a pas été vue en LIVE. Le parent ne change pas de modèle dans le Runner en cours : la frontière est la prochaine invocation. Aucun retrait de mécanisme historique. D7 intégré et FinOps CT-10/11 restent ouverts.
 
 ## Instruction ChatGPT
 
-Lire sfia/review-handoff, fichier sfia-review-handoff/latest-chatgpt-review.md, et sfia/next-dev-review au commit 2805dbe7333612576ea43db8a181fd789531dfa7. Le fichier nouveau est projects/sfia-studio-next/web/src/domains/conversation/cognitive-delegation.ts. Ne pas déclarer la qualification intégrée ni l'adoption. La suite est d'achever la convergence, puis de la qualifier quand la cible sera assez complète.
+Lire `sfia/review-handoff`, fichier `sfia-review-handoff/latest-chatgpt-review.md`, et `sfia/next-dev-review` au commit `43322b12c787556b8b961947750b9ad412789ffd`. Comparer à `2805dbe7`. Le code du spécialiste est `projects/sfia-studio-next/web/src/domains/conversation/cognitive-delegation.ts`. Ne pas traiter la convergence comme achevée. Ne pas déclarer d'adoption.
