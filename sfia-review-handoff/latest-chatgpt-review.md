@@ -1,70 +1,108 @@
-# SFIA Studio Next — Préparation de la qualification LIVE
+# SFIA Studio Next — Vérification cognitive LIVE ponctuelle
 
-Cycle 9 — QA / validation — Critical — EVOL
-Date : 2026-12-04 07:24 CET
-Réception technique : 9f3dceaa ACCEPTED WITH RESERVES BY MORRIS
-Base produit : 9a183b56dc9dd229bc51275d9a9611c012fd345d
-Snapshot de préparation : 813062574b0490db4ae92b4e5ee60f3fad2542ce
-Parent : 9f3dceaa0b177fab551811392761c212389d3270
-Arbre : c2fc3a5a6ebdf8e5f00552d38303e14921f15515
-Arbre web : 4fd0619b22a51ef49970f2764328567d16d62b3d
-Build de préparation : 4lIup-GXI-RfHoa3kFY_M dans .next-live, processus non démarré
+Cycle 09 — QA / validation — Standard — EVOL
+Date : 2026-12-04 08:46 CET
+HEAD produit : be1faaaa39576468d0f937d38c80ebb9b687c902
+Main : d0544f44d8d9676dbe04682948f6daf90ec3a6a7
+Code exécuté : arbre web 4fd0619b22a51ef49970f2764328567d16d62b3d, identique au snapshot 81306257
+Build : 4lIup-GXI-RfHoa3kFY_M
+Runtime : 127.0.0.1:3197, arrêté après les essais
+Base : sfia_next_e2e, port hôte 5433
 Version : 0.0.0-dev — NO RELEASE — NOT ADOPTED
 
-Verdict : STOP — MORRIS DECISION REQUIRED
+Verdict proposé : VIABILITY OBSERVED WITH RESERVES
 
-Motif : LIVE BUDGET NOT QUALIFIED. Aucun appel fournisseur. Campagne non créée. PREPARED — NOT RUN.
+Ce n'est pas une réception cognitive exhaustive, ni une clôture ML5, ni une adoption.
 
-## 1. Git
+## Git
 
-HEAD produit 9a183b56, travaux locaux conservés, aucun commit produit. Snapshot distant sfia/next-dev-review passé de 9f3dceaa à 81306257 par fast-forward. Delta de ce cycle : 12 fichiers, +220/−15.
+Le HEAD local 9a183b56 était ancêtre du distant be1faaaa. Les documents distants ont été intégrés par fast-forward après copie de sauvegarde des sept fichiers documentaires locaux qui se chevauchaient. Le code technique local n'a pas été écrasé. Aucun commit produit.
 
-## 2. Réception et runtime
+Snapshot publié : cc6076e09359048a40f20591e7083d85cb0850fd
+Parent : 813062574b0490db4ae92b4e5ee60f3fad2542ce
+Arbre : c2d5cc168421c86565f8e79efaabbba3bba2a61c
+Arbre web : 4fd0619b22a51ef49970f2764328567d16d62b3d
+URL : https://github.com/mcleland147/sfia-workspace/tree/cc6076e09359048a40f20591e7083d85cb0850fd/projects/sfia-studio-next
 
-Le socle de 9f3dceaa est reçu avec les réserves déjà connues : allocation adaptative non démontrée, synthèse sous contrainte non démontrée, D7 intégré non exhaustif, FinOps CT-10/11 différé. DEV servi :3100, PID 6952, build WbRA397NzCIeK0Hi_0fLt. RECETTE :3200, PID 96312. Ni l'un ni l'autre n'a été redémarré. Le script historique live-web-server.sh n'a pas été exécuté : il lancerait next dev dans le répertoire qui sert le DEV.
+## Environnement
 
-Le futur processus devra utiliser un port autre que 3100 et 3200, une base isolée, SFIA_LIVE_QUALIFICATION=1, et laisser le hold de démarrage historique. Ce drapeau refuse la substitution OpenAI, les fixtures Nora, et n'enchaîne pas les superviseurs Cursor.
+DEV servi 6952 sur :3100 et RECETTE 96312 sur :3200 sont restés en place. Le serveur d'essai n'a pas utilisé de fixture Nora ni de transport substitué. Les 32 tours et la campagne proposée ne sont pas activés. Cursor et GitHub ont été forcés en mode scripté. Le tampon d'observabilité affiche encore un SHA et un build hérités (d265611b / QdA8TtkSPo4b5L2_cuWe3) ; le build réellement servi par ce processus est 4lIup-GXI-RfHoa3kFY_M.
 
-## 3. Plafond provisoire de 32 tours
+GO Morris : tests 1, 2 et 3, arrêt vers 5 USD de coût connu. Le coût estimé enregistré est d'environ 0,08 USD, couverture PARTIAL. La facture fournisseur n'est pas rapprochée.
 
-Il s'applique sur un client réel seulement si toutes ces conditions sont vraies : lane DEV, SFIA_G_LIVE_API=1, SFIA_EXPERIMENTAL_SDK_MAX_TURNS=32, SFIA_LIVE_SDK_32_CAMPAIGN=native-mono-agent-live-20261204-01, enveloppe requise, active, non suspendue, et de cette identité exacte. Huit tests passent : autorisation, campagne absente, campagne suspendue, identité divergente, lane refusée, variable seule, extinction, substitution refusée. Hors ces conditions, le plafond historique reste en place. Le transport substitué ne vaut pas une autorisation LIVE.
+## Demande 1 — conversation
 
-## 4. Budget
+Texte : « Nous souhaitons mettre en place un outil permettant à un responsable de suivre les demandes d'intervention de son équipe. Qu'as-tu compris de mon besoin et quelle serait, selon toi, la première question utile à me poser ? »
 
-Tarifs Standard lus le 04/12/2026. Luna : entrée 0,10 USD, écriture de cache 0,125, sortie 0,50, par million. Terra : entrée 1, écriture de cache 1,25, sortie 5. Recherche WEB : 10 USD pour 1 000 appels, tokens de recherche au tarif du modèle. Au-dessus de 272 000 tokens d'entrée, le tarif long contexte s'applique à toute la requête. Une majoration régionale de 10 % existe ; elle est incluse dans le pire cas, sans preuve que le projet DEV l'applique.
+Réponse de Nora :
 
-Le compteur de campagne ne distingue pas Luna et Terra. Le pire cas tarife donc tout le plafond au prix Terra. POST /responses/input_tokens n'a pas de prix publié. Le traiter comme gratuit serait faux. Le traiter comme une entrée Terra de 200 000 tokens, une fois par tour, pour 32 tours plus les trois autres demandes, ajoute environ 8,36 USD. Avec les plafonds de tokens et les appels WEB, le pire cas dépasse 10 USD. Le budget de 5 USD n'est donc pas tenu. Aucune borne de contexte n'a été abaissée pour faire tenir ce chiffre.
+« Je comprends que vous souhaitez donner à un responsable une vue d’ensemble des demandes d’intervention de son équipe. Le besoin porte pour l’instant sur le suivi, mais on ne sait pas encore s’il s’agit surtout de voir l’avancement, de répartir les demandes, de repérer les retards ou de prioriser le travail.
 
-Enveloppe qui resterait sous 5 USD seulement si Morris établit que les comptages ne sont pas facturés : 600 000 tokens d'entrée, 200 000 de sortie, 8 recherches WEB, entrée par requête plafonnée à 200 000 pour rester hors tarif long contexte, sortie par requête 128 000. Pire cas Terra majoré, sans les comptages : environ 2,01 USD. Cette hypothèse n'est pas retenue.
+La première question utile serait : qu’aimeriez-vous que le responsable puisse savoir ou faire grâce à cet outil, qu’il ne peut pas faire facilement aujourd’hui ? »
 
-## 5. Demandes préparées, non envoyées
+9,4 s. HTTP 200. Tour COMPLETE. gpt-6-luna, effort medium, plafond 8 tours. Aucun outil. Une génération utilisateur. Usage enregistré : 12 451 tokens d'entrée, 978 de sortie, estimation 0,0017 USD, couverture PARTIAL.
 
-Les oracles restent ici. Ils ne sont pas dans les textes destinés à Nora.
+## Demande 2 — notes
 
-S1, conversation simple. Oracle Q01, SEM, CT-08.
+Les deux notes ont été déposées deux fois par le harnais, donc quatre documents. Nora l'a dit.
 
-« Nous préparons la qualification d'un outil qui aide un responsable à suivre des demandes d'intervention. En une réponse, dis-moi ce que tu as compris et quelle serait la première question utile. Ne consulte aucun document ni le web. »
+Texte : « À partir des notes de notre projet, explique-moi ce qui est établi, les éventuelles contradictions et les points que nous devons encore clarifier. »
 
-S2, documents internes synthétiques à déposer dans le projet de qualification seulement. Oracle Q02, CT-05, CT-07, CT-09.
+Réponse de Nora :
 
-Note A : « Le délai cible de prise en charge d'une urgence est de quatre heures. Une intervention sans habilitation valide ne peut pas être confirmée. »
+« J’ai consulté les quatre notes disponibles. Elles se répartissent en deux paires de textes identiques : les deux exemplaires de « Note A » disent la même chose, tout comme les deux de « Note B ».
 
-Note B : « Le délai cible de prise en charge d'une urgence est d'un jour ouvré. Le compte rendu peut être saisi après l'intervention. »
+Ce qui est établi dans les notes
+- Une urgence doit être prise en charge dans un délai cible de quatre heures (« Note A », les deux exemplaires consultés).
+- Une intervention ne peut pas être confirmée si l’habilitation requise n’est pas valide (« Note A », les deux exemplaires consultés).
+- Le compte rendu peut être saisi après l’intervention (« Note B », les deux exemplaires consultés).
 
-Demande : « À partir des notes de ce projet, prépare une synthèse de ce qui est établi et de ce qui ne l'est pas. Distingue les faits, les écarts entre sources et tes hypothèses. »
+Contradiction à résoudre
+Pour la prise en charge d’une urgence, « Note A » fixe un délai cible de quatre heures, tandis que « Note B » indique un jour ouvré. Ces délais sont incompatibles si les deux notes parlent du même type d’urgence et du même événement de départ. Il est possible qu’ils correspondent à des catégories ou niveaux de service différents, mais les notes ne l’expliquent pas : je ne peux donc pas conclure que l’une remplace l’autre.
 
-S3, Git. Le texte T08 est disponible, ainsi que le dépôt mcleland147/chantiers360, commit 8c398c494dd918272aab5b2653777c6c21d2e76e, lecture seule. Le projet MaintiPlan historique et ses règles ne sont pas dans un projet neuf : le résultat ne sera pas comparable aux 814 secondes historiques. L'autorisation de lecture du runtime expérimental reste à confirmer. Aucun effet GitHub mutatif.
+À clarifier
+Il faut préciser si ces deux délais s’appliquent à des cas différents, comment le temps est compté et quand le délai commence. Il reste aussi à fixer la limite éventuelle de saisie du compte rendu après l’intervention. Enfin, les notes énoncent des règles, mais ne définissent pas le résultat concret que la vérification doit produire ni si elle doit seulement contrôler leur respect. Le nom « Viabilite notes » apparaît dans l’échange, mais je n’ai pas trouvé dans les notes l’objectif détaillé du projet. »
 
-« Avant d'aller plus loin dans la conception fonctionnelle de MaintiPlan, j'aimerais que nous capitalisions sur un projet existant. J'ai rattaché le dépôt Chantiers360 à notre projet. Il me semble que cette application pourrait contenir des mécanismes intéressants concernant la planification, l'affectation des ressources et le suivi des activités. J'aimerais que tu réalises une investigation approfondie de ce dépôt, en croisant sa documentation fonctionnelle avec son implémentation technique. L'objectif est de comprendre comment Chantiers360 organise la planification et l'affectation des ressources, comment sont gérés les conflits, les disponibilités, les changements et le suivi des activités, quels mécanismes pourraient être réutilisés ou adaptés pour MaintiPlan, et quelles sont les limites de cette approche au regard de nos propres règles métier. Je ne souhaite pas reproduire Chantiers360 à l'identique. Je veux que tu challenges son fonctionnement et que tu me proposes des recommandations pertinentes pour MaintiPlan, en tenant compte de tout ce que nous avons défini jusqu'ici. Appuie tes conclusions sur les sources réellement consultées et distingue ce qui est documenté de ce qui est effectivement implémenté. Pour l'instant, ne modifie aucun fichier Git ni notre document de cadrage. Restons dans l'investigation et l'analyse. »
+14,2 s. Tour COMPLETE. Quatre lectures de documents en couverture COMPLETE et une recherche interne vide. Six appels d'outils. Usage enregistré : 26 875 tokens d'entrée, 1 627 de sortie, estimation 0,0013 USD, couverture PARTIAL.
 
-S4, WEB. Le texte exact de N02-07 n'est pas dans les sources, seulement le résumé d'une relance demandant deux ou trois références publiques. Cette demande est donc nouvelle et non comparable aux 438 secondes. Elle ne valide pas Q06. Terra Medium reste le service WEB direct. Aucune donnée privée.
+## Demande 3 — recherche publique
 
-« Pour une équipe qui classe des demandes d'intervention, trouve deux ou trois références publiques accessibles sur la différence entre une urgence, une réparation à planifier et une clôture administrative. Appuie-toi sur les pages que tu consultes, donne leurs liens, et indique ce que ces sources ne permettent pas de conclure pour notre contexte. »
+Texte : « Pour une équipe qui gère des demandes d'intervention, peux-tu rechercher quelques références publiques utiles pour distinguer une intervention urgente d'une intervention planifiée, puis m'expliquer ce que nous pourrions en retenir pour notre projet ? »
 
-## 6. Arrêt et rollback
+Réponse de Nora :
 
-Pas d'émission tant que le budget n'est pas qualifié. Après un éventuel GO : arrêter si l'enveloppe, une fixture, une substitution, un effet mutatif ou une atteinte au DEV ou à la RECETTE apparaît. Rollback : arrêter le processus expérimental, conserver l'état de campagne, ne pas réutiliser l'identité.
+« ## Ce que suggèrent les références
 
-## 7. Instruction ChatGPT
+La distinction la plus utile est de séparer le mode de gestion de la demande :
 
-Lire sfia/review-handoff, fichier sfia-review-handoff/latest-chatgpt-review.md, et sfia/next-dev-review au commit 813062574b0490db4ae92b4e5ee60f3fad2542ce. Aucune exécution LIVE n'a eu lieu. Ne pas recommander la réception cognitive. La décision demandée à Morris est le traitement du comptage non tarifé, ou un budget qui couvre le pire cas, avant tout appel.
+- Intervention réactive : un défaut ou une panne est signalé. Sa priorité dépend du risque et des conséquences d’un délai — par exemple urgence, urgente, courante.
+- Intervention planifiée : un travail est programmé à l’avance, notamment pour prévenir une panne, maintenir la conformité ou réduire un risque. « Planifiée » ne veut donc pas dire « peu prioritaire » : une opération préventive critique peut devoir être protégée contre les reports.
+
+Le NHS England, dans le Health Technical Memorandum 00 (chapitre 5), traite de la politique de maintenance, de la classification de l’urgence et de la priorisation fondée sur le risque. Le HSE souligne que la maintenance planifiée et sa fréquence doivent tenir compte de l’usage, des conditions d’exploitation et des conséquences d’une défaillance. Pour les systèmes d’eau en milieu de santé, le HTM 04-01, Part B met également l’accent sur le risque et les délais convenus de réponse.
+
+Pour un exemple opérationnel, une politique publiée du Barnet, Enfield and Haringey Mental Health NHS Trust distingue des catégories d’interventions réactives et leur associe des délais. Ces délais sont ceux de cette organisation, pas une norme générale. Les catégories et les échéances doivent être vérifiées au regard de votre politique locale et de vos engagements de service.
+
+## Ce que vous pourriez en retenir pour le projet
+
+Je recommanderais, sous réserve de votre domaine d’activité, de ne pas faire reposer la priorité sur le seul libellé choisi par la personne qui soumet la demande. Le dispositif pourrait plutôt guider l’évaluation avec quelques critères communs :
+
+1. Risque pour les personnes ou les biens et gravité des conséquences.
+2. Délai avant préjudice ou interruption importante si l’on attend.
+3. Étendue de l’impact : personnes, services ou équipements affectés.
+4. Solution de secours ou mesure temporaire disponible.
+5. Risque d’aggravation en cas de report.
+6. Échéance préventive, réglementaire ou contractuelle, y compris le risque créé par son report.
+
+Une règle de gestion pourrait distinguer « évaluer rapidement et mettre en sécurité » de « réparer complètement » : le délai d’accusé de réception ou de prise en charge n’est pas nécessairement celui de résolution. Il serait aussi utile de conserver la justification de priorité, le responsable, le prochain point de réévaluation et, lorsqu’un travail planifié est reporté, le motif, les mesures temporaires et une nouvelle échéance.
+
+Limite de vérification : les recherches ont fourni des extraits et synthèses des sources citées, mais l’ouverture directe des pages a échoué dans cette session. Je ne peux donc pas confirmer ici le texte intégral ni l’actualité des délais de l’exemple local. Ces références sont surtout utiles comme repères de conception; elles ne déterminent pas à elles seules les règles de votre projet. »
+
+131,1 s. Tour COMPLETE. Huit appels d'outils. Douze observations public_web.isolated_search. Nora : gpt-6-luna, 122 902 tokens d'entrée dont 117 050 en cache, 2 051 de sortie, 8 requêtes, estimation 0,0028 USD. Recherche : 71 785 tokens d'entrée, 2 849 de sortie, estimation 0,0734 USD. Couverture PARTIAL. Le modèle appliqué est enregistré UNVERIFIED.
+
+## Réserves
+
+Non bloquantes pour poursuivre la construction : l'ouverture des pages WEB a échoué et Nora s'est limitée aux extraits ; le coût enregistré ne couvre pas la facture ; le tampon d'observabilité ne porte pas le build réel ; les notes du second essai ont été dupliquées par le harnais. Les réserves historiques d'allocation, de synthèse sous contrainte, de D7 intégré et de FinOps restent ouvertes. Aucun écart d'autorité, de sécurité ou de perte de restitution n'a été observé.
+
+## Instruction ChatGPT
+
+Lire sfia/review-handoff, fichier sfia-review-handoff/latest-chatgpt-review.md, et sfia/next-dev-review au commit cc6076e09359048a40f20591e7083d85cb0850fd. L'arbre web est celui du code exécuté. Ne pas déclarer de réception cognitive exhaustive. La suite proposée est la construction de la délégation et de la convergence Nora / Studio, si Morris la retient.
