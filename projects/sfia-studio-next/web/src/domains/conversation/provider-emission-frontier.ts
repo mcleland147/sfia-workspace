@@ -314,7 +314,13 @@ type LiveCampaignStateEntry = {
 };
 
 function liveCampaignStatePath(): string {
+  const override = (process.env.SFIA_CAMPAIGN_STATE_PATH ?? "").trim();
+  if (override) return override;
   return join(process.cwd(), ".sfia-evidence", "live-campaign-state.json");
+}
+
+function campaignStatePathIsIsolated(): boolean {
+  return (process.env.SFIA_CAMPAIGN_STATE_PATH ?? "").trim().length > 0;
 }
 
 function readLiveCampaignStateFile(): LiveCampaignStateEntry | null {
@@ -338,7 +344,7 @@ function readLiveCampaignStateFile(): LiveCampaignStateEntry | null {
 
 function writeLiveCampaignStateEntry(entry: LiveCampaignStateEntry): void {
   const p = liveCampaignStatePath();
-  mkdirSync(join(process.cwd(), ".sfia-evidence"), { recursive: true });
+  mkdirSync(join(p, ".."), { recursive: true });
   writeFileSync(p, JSON.stringify(entry, null, 2), "utf8");
 }
 
@@ -368,6 +374,16 @@ function shouldProtectCampaignId(campaignId: string): boolean {
 
 function persistCampaignEnvelope(campaign: CampaignEnvelope): void {
   const prev = readLiveCampaignStateFile();
+  if (
+    prev &&
+    prev.campaignId !== campaign.campaignId &&
+    (prev.protectPersisted === true || shouldProtectCampaignId(prev.campaignId))
+  ) {
+    throw new ProviderEmissionRefusedError(
+      "CAMPAIGN_STATE_PROTECTED",
+      "refusing to replace a protected campaign envelope with a different identity",
+    );
+  }
   const protect =
     (prev?.campaignId === campaign.campaignId &&
       prev.protectPersisted === true) ||
@@ -646,8 +662,8 @@ export function beginCampaignEnvelope(input: {
     suspended: false,
     suspendReason: null,
   };
-  processCampaignRegistry.set(campaignId, campaign);
   persistCampaignEnvelope(campaign);
+  processCampaignRegistry.set(campaignId, campaign);
   cur.campaign = campaign;
   if (campaign.required) {
     requiredCampaignLatch = { campaignId: campaign.campaignId, active: true };
@@ -1490,6 +1506,22 @@ function nativeInputTokenBound(
   );
 }
 
+/**
+ * Largest output the authorized envelope can still admit without spending
+ * the historical restitution reserve. Not a new per-request calibration.
+ */
+function residualOutputTokens(
+  guard: CognitiveResourceGuard,
+  nativeInput: number | null,
+): number | null {
+  if (nativeInput == null || !Number.isFinite(guard.maxTokens)) return null;
+  const used = guard.committedTokens + guard.measuredThisRun;
+  const remaining = guard.maxTokens - used;
+  const room = Math.floor(remaining - nativeInput - guard.reserve - 1);
+  if (!Number.isFinite(room) || room <= 0) return null;
+  return room;
+}
+
 function admitCognitiveResourceEmission(
   kind: EmissionAttemptKind | undefined,
   bounds: { input: number | null; output: number | null },
@@ -2284,10 +2316,9 @@ export function __resetProviderEmissionFrontierForTests(): void {
     s.cognitiveGuard = null;
   }
   processCampaignRegistry.clear();
-  // Never wipe a protected cumulative envelope from unit-test resets.
-  // Protection is env/flag based — not a hardcoded campaignId exception.
-  const persisted = readLiveCampaignStateFile();
-  if (!isProtectedPersistedCampaign(persisted?.campaignId)) {
+  // A test reset may delete only the isolated file it created.
+  // The cwd envelope, protected or not, is left untouched.
+  if (campaignStatePathIsIsolated()) {
     deleteLiveCampaignStateFile();
   }
   requiredCampaignLatch = null;
@@ -2604,6 +2635,102 @@ export function createFrontierAwareFetch(
         ...bodyJson,
         max_output_tokens: campaign.maxOutputTokensPerRequest,
       };
+      body = JSON.stringify(bodyJson);
+    }
+
+    // Nominal cognitive guard: count the payload that will be sent, then cap
+    // output by the residual envelope. A qualification campaign is not required.
+    const cognitiveGuard = alsStore.cognitiveGuard;
+    if (
+      cognitiveGuard &&
+      emissionKind === "http.responses" &&
+      isResponsesCreateUrl(url) &&
+      method === "POST" &&
+      bodyJson
+    ) {
+      const {
+        sfia_estimated_input_tokens: _estCount,
+        sfia_native_input_tokens: _natCount,
+        sfia_input_count_fingerprint: _fpCount,
+        ...countable
+      } = bodyJson;
+      const continuityMode = resolveProviderContinuityMode();
+      const continuityPlan = planProviderContinuity({
+        mode: continuityMode,
+        studio: alsStore.continuity.studio ?? {
+          workId: "",
+          acquisFingerprint: null,
+          sourceVersions: [],
+          checkpointId: null,
+          budgets: {
+            tokensConsumed: 0,
+            tokensBudget: null,
+            restitutionsRemaining: null,
+          },
+          rightsOk: false,
+        },
+        chain: alsStore.continuity.chain,
+        lane: (process.env.STUDIO_LANE ?? "UNKNOWN").trim().toUpperCase(),
+      });
+      const countableWire = applyContinuityToResponsesBody(countable, continuityPlan);
+      const countFingerprint = inputCountPayloadFingerprint(countableWire);
+      const alreadyCounted =
+        countFingerprint != null &&
+        alsStore.nativeInputCount?.fingerprint === countFingerprint &&
+        alsStore.nativeInputCount.inputTokens > 0;
+      if (!alreadyCounted && nativeInputTokenBound(bodyJson) == null) {
+        const countPayload = buildInputTokenCountPayload(countableWire);
+        if (!countPayload || !countFingerprint) {
+          throw new ProviderEmissionRefusedError(
+            "INPUT_UNBOUNDED",
+            "INPUT_UNBOUNDED — cannot count the payload that would be sent",
+          );
+        }
+        const countUrl = deriveInputTokensCountUrl(url);
+        const countRes = await frontierFetch(countUrl, {
+          method: "POST",
+          headers: init?.headers,
+          body: JSON.stringify(countPayload),
+        });
+        if (
+          !countRes.ok ||
+          alsStore.nativeInputCount?.fingerprint !== countFingerprint ||
+          alsStore.nativeInputCount.inputTokens <= 0
+        ) {
+          throw new ProviderEmissionRefusedError(
+            "INPUT_UNBOUNDED",
+            "INPUT_UNBOUNDED — native input count missing for the nominal emission",
+          );
+        }
+      }
+      const counted = alsStore.nativeInputCount;
+      if (
+        nativeInputTokenBound(bodyJson) == null &&
+        counted &&
+        countFingerprint &&
+        counted.fingerprint === countFingerprint
+      ) {
+        bodyJson = {
+          ...bodyJson,
+          sfia_native_input_tokens: counted.inputTokens,
+          sfia_input_count_fingerprint: countFingerprint,
+        };
+      }
+      if (demonstrableOutputTokenBound(bodyJson) == null) {
+        const ceiling = residualOutputTokens(
+          cognitiveGuard,
+          nativeInputTokenBound(bodyJson),
+        );
+        if (ceiling == null) {
+          throw new ProviderEmissionRefusedError(
+            "CAMPAIGN_ENVELOPE_EXHAUSTED",
+            nativeInputTokenBound(bodyJson) == null
+              ? "COGNITIVE_BOUNDS_UNAVAILABLE"
+              : "RESTITUTION_RESERVE_HELD",
+          );
+        }
+        bodyJson = { ...bodyJson, max_output_tokens: ceiling };
+      }
       body = JSON.stringify(bodyJson);
     }
 

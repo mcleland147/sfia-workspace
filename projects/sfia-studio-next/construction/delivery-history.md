@@ -1,3 +1,13 @@
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-APPLICATION
+
+- **date_local**: 2026-12-04 (Europe/Paris)
+- **lane**: construction locale, PostgreSQL `sfia_next_e2e`, build isolé. DEV servi et RECETTE non redémarrés.
+- **head_produit**: `72509f5a51315a04254708654a8a5f799d8459c3`
+- **construction_sha**: non attribué. Aucun commit produit.
+- **preuve**: `postUserMessageAndNora` sans campagne, transport substitué, réponse persistée, rejeu de la même clé sans nouvelle génération.
+- **campagne**: les tests écrivent dans un fichier temporaire. Une enveloppe protégée n'est pas remplacée. `g-live-env-test` n'est pas reconstruit.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-FOUNDATION-INTEGRATED
 
 - **date_local**: 2026-12-04 (Europe/Paris)
