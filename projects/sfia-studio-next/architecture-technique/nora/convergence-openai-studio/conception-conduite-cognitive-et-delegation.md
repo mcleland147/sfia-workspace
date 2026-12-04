@@ -2,8 +2,8 @@
 
 | Champ | Valeur |
 |---|---|
-| Version | v0.3 — 4 décembre 2026 (Europe/Paris) |
-| Statut | **DOCUMENTED / CANDIDATE — MORRIS ARBITRATION REQUIRED** ; cartographies statiques partielles et socle cible proposé, pas VALIDATED SPEC |
+| Version | v0.4 — 4 décembre 2026 (Europe/Paris) |
+| Statut | **DOCUMENTED / CANDIDATE** — sept orientations v0.3 validées en contenu le 04/12 ; contrats et trajectoire v0.4 proposés, pas VALIDATED SPEC |
 | Périmètre | SFIA Studio Next exclusivement ; R5 / ML5, convergence OpenAI–Studio et efficience cognitive |
 | Autorité | Morris arbitre produit, architecture, gouvernance et Git ; le Pilote exerce HumanDecision dans le produit |
 | Base documentaire distante | `fix/next-cognitive-investigation-efficiency@e6c20db25bddeefe8f3bfd7f73e02adc427bb137` |
@@ -721,9 +721,203 @@ Les étapes décrivent des résultats et gates candidats, pas des mandats Cursor
 | Séparation readiness / travail / état terminal | À concevoir avec D7, D6, D8 et preuves |
 | Persistance, rétention et migrations éventuelles | Aucun pivot autorisé |
 | Performance et qualité comparatives | NON MESURÉES ; pas de LIVE nouveau |
-| Architecture cible minimale | Proposition v0.3 §§9.1–9.9 — MORRIS ARBITRATION REQUIRED |
-| Stratégie de transformation et contrats détaillés | À consolider après arbitrages et qualification de faisabilité |
+| Architecture cible minimale | Sept orientations v0.3 VALIDÉES EN CONTENU par Morris le 04/12 ; modalités techniques à qualifier (§14) |
+| Stratégie de transformation et contrats détaillés | Propositions v0.4 §§14–15, soumises à revue et qualification de faisabilité |
 
 Limites : lectures Git ciblées, pas de graphe exhaustif, tests non exécutés, état local et runtime non observés directement ; pas d'inspection visuelle des PNG fondateurs ; pas de réception de la qualité de la synthèse Equipéo. Les anciennes études de convergence sont des sources de capitalisation, pas des autorisations actuelles. Les liens externes documentaires et compatibilités API devront être revérifiés avant choix technique.
 
-**Prochaine contribution : revue et arbitrage Morris des sept choix du socle cible minimal (§9.9), puis conception détaillée des contrats affectés et stratégie de transformation/qualification dans ce même document.** Compléter les preuves et inventaires nécessaires avant le gate technique. Aucun changement de baseline, de gouvernance ni de produit ne résulte de la publication de cette version.
+**Actualisation v0.4 :** les sept orientations de §9.9 sont validées en contenu ; voir §§14–15 pour les contrats détaillés et la trajectoire proposés. Compléter les preuves et inventaires nécessaires avant le gate technique. Aucun changement de baseline, de gouvernance ni de produit ne résulte de la publication de cette version.
+
+## 14. Validation des orientations et contrats de fonctionnement candidats — v0.4
+
+Le 04/12/2026, Morris répond explicitement « je valide on peut continuer » à la présentation des sept arbitrages de v0.3 (§9.9 ; commit `9921affc83c1d60e1b793b6e41e11832f02c247b`). **Les sept orientations sont VALIDÉES EN CONTENU** comme direction de conception : 01 conduite native principale ; 02 qualification sémantique proportionnée ; 03 allocation découplée de la segmentation ; 04 multi-agent adaptatif Agents as Tools ; 05 services et autorités propriétaires ; 06 continuité minimale et PostgreSQL unique ; 07 restitution durable indépendante du transport. Cela ne valide pas les signatures, seuils, mécanismes de stockage, suppressions, contrats détaillés ou preuves d'exécutabilité. La validation est tracée ici dans l'étude candidate, pas dans un nouveau registre concurrent de décisions. Les décisions et contrats normatifs applicables devront être alignés sous gate D2 distinct avant exécution d'une transformation qui les contredit.
+
+Mandat documentaire de continuité : mettre à jour ce seul document candidat sur la branche actuelle, base `9921affc`, code `7391b90a`, main `d0544f44`. SEF, Roadmap, décision SEM, décision efficience et contrats applicables revérifiés. Aucun mandat de construction, aucune mutation de code, persistance, environnement ou contrat normatif ; R5 IN PROGRESS / ML5 OPEN / N03 ON HOLD / R6 NOT STARTED. Les contrats ci-dessous sont une **proposition détaillée à revoir**, pas un VALIDATED SPEC ni un prompt Cursor.
+
+### 14.1 Conduite et contrats d'interaction
+
+Un tour cognitif a un chemin nominal commun, quel que soit le degré de complexité de la demande. Le travail de Nora peut comporter plusieurs échanges modèle-outils, délégations et, exceptionnellement, des frontières de reprise. « Un Runner principal » ne signifie pas un appel HTTP unique. La conduite intellectuelle reste Nora ; D3 héberge l'exécution et la persistance, sans second jugement de progression/suffisance.
+
+```mermaid
+sequenceDiagram
+ participant P as Pilote
+ participant S as Studio D3
+ participant N as Nora (Runner)
+ participant O as Services autorisés
+ participant A as Spécialiste facultatif
+ P->>S: Intention
+ S->>S: Identité, scope, commande, ressources
+ S->>N: Contexte et moyens admis
+ loop Conduite native
+   opt Consultation directe
+     N->>O: Lecture demandée
+     O-->>N: Données, références, limites
+   end
+   opt Délégation justifiée
+     N->>A: Mission bornée
+     A->>O: Consultation admise
+     O-->>A: Résultats
+     A-->>N: Conclusions, sources, limites
+   end
+ end
+ N-->>S: Résultat et qualification utile
+ opt Effet demandé
+   S->>S: Qualification durable, contrôle du contrat et autorité
+   S->>O: Opération propriétaire
+   O-->>S: Résultat réel ou incertitude
+ end
+ S->>S: Persistance et corrélation
+ S-->>P: Restitution durable
+```
+
+Le diagramme n'impose ni consultation ni délégation, ni exécution d'un effet. Les interactions de reprise, clarification déterminante, effets dépendants et nouvelle analyse réellement nécessaire sont des alternatives du même chemin ; voir §9.8. Une qualification syntaxique invalide ou un résultat contradictoire ne constitue pas un résultat opposable.
+
+| Contrat logique | Propriétaire | Conditions et résultat |
+|---|---|---|
+| Admission du tour | Studio D3/D1 | Identité, projet/sas, message USER, clé de commande, ownership, état antérieur ; contexte autorisé seulement |
+| Conduite cognitive | Nora | Comprend, choisit outils et stratégie, délègue si utile, apprécie suffisance, produit résultat et limites ; aucune validation intermédiaire du raisonnement par Studio |
+| Consultation | Service existant | Arguments bornés, accès actuel, références/version/plage réellement lues, données ou refus ; lectures indépendantes potentiellement concurrentes |
+| Adaptation des ressources | Nora propose, Studio admet | Ressource et effort explicitement admis ; refus ou indisponibilité restitués, sans reclassification ni fallback silencieux |
+| Proposition d'effet | Nora qualifie, domaine propriétaire valide | Mode et paramètres, scope, dépendances, restrictions, acte humain si applicable ; qualification durable avant dispatch ; aucune mutation inférée d'un texte libre |
+| Exécution des effets | Domaine propriétaire | Contrôle d'état, droits et autorité ; résultat réel corrélé, pas de réémission aveugle |
+| Restitution | D3 technique + Nora | Réponse utile et observations propriétaires, production intégrale séparée si applicable ; relecture durable sans nouvelle génération d'un tour terminé |
+
+Pour les effets intégrés D4/D5/D6, conserver la cohérence du séquencement déterministe et des dépendances de `qualified-effect-conduction.ts`. Un effet dont la condition n'est pas satisfaite ne part pas. Le mécanisme de coordination n'est pas une boucle cognitive. Une réponse de Nora déjà suffisante n'exige pas un second appel uniquement pour afficher un statut propriétaire déterministe ; si un nouveau raisonnement dépend du résultat réel, une continuation ciblée peut être nécessaire. Pas de déplacement des mutations sensibles à l'intérieur du Runner dans ce premier socle.
+
+### 14.2 Qualification et résultat : transition compatible SEM
+
+Point d'entrée conservé : sortie structurée canonique Nora et contrôles de format ; pas de classificateur obligatoire, pas de deuxième intelligence de qualification. Pour la première construction candidate, **préserver la compatibilité des consommateurs** de l'enveloppe existante avant de réduire ses champs. Une réponse sans effet doit pouvoir être courte et ne pas inventer travail restant, objectif contractuel ou inventaire. Une demande complexe peut porter ses références, limites, contradictions et objectifs réellement nécessaires. Un DRAFT Cursor reste une production distincte, non un effet de lancement. Ne pas tronquer documents/instructions pour les faire entrer dans replyDraft.
+
+| Information | Disposition candidate |
+|---|---|
+| Réponse, qualification sémantique, intents et paramètres utiles | Préserver ; alléger la représentation après preuve de compatibilité |
+| Demande exhaustive | Inventaire borné si réellement demandé, couverture observée, refus/lacunes explicites ; aucun faux exhaustif |
+| Travail restant | Uniquement question, dépendance ou reprise réellement utile ; pas de réinjection systématique |
+| Progression cognitive | Appréciation Nora ; observations de sources et ressources Studio |
+| Readiness contractuelle | Propriétaire D7, appliquée au contrat ; ne pas confondre avec suffisance |
+| État de production | État réel de la production/version, distinct de la réponse conversationnelle |
+| Qualification durable et autorité | Préserver SEM, provenance USER, restrictions et idempotence |
+
+Dépendance critique confirmée : [technical-contract-server-ready.ts L24–85](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/execution/technical-contract-server-ready.ts#L24-L85) exige une filiation cognitiveWorkId canonique (pas de fallback client), une révision compatible, et contrôle le statut de travail. Le parcours admet notamment COMPLETE ou OPEN/AWAIT_PILOT lorsque les conditions sont réunies ; RUNNING/SUSPENDED restent refusés. `nora-contract-bridge.ts`, `investigation-persistence.ts`, `mandate-applicability.ts`, `technical-contract.ts` et les consommateurs de qualification ne peuvent être dissociés par simple suppression de l'état. Préserver les données de filiation, les contrôles positifs, le fingerprint et les refus/requalifications. Étudier une séparation du contrat de preuve/readiness et des données de travail cognitif, sans régression de l'autorité ni migration implicite. La terminaison de l'analyse n'est pas un READY.
+
+### 14.3 Ressources, frontière d'émission et délégation
+
+Le modèle/effort de départ reste celui admis par la politique courante ; aucune nouvelle affectation par spécialité. La sélection des outils et des spécialistes est cognitive. L'admission et l'allocation de moyens sont des contrôles techniques. Un besoin de changement du modèle parent peut nécessiter une frontière technique explicite, à qualifier ; ne pas présumer que le Runner change de modèle en plein run sans API/contrat supporté.
+
+Constat de code supplémentaire, [provider-emission-frontier.ts L1343–1415](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts#L1343-L1415) : assertSdkInvocationAdmission exige un ALS store, lane et modèle/effort admis, puis fixe modelHint/effortHint. [L1438–1498](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts#L1438-L1498) refuse un modèle HTTP différent du hint admis. Une invocation enfant différente ne peut donc pas simplement hériter des hints parent. [L2051–2110](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts#L2051-L2110) : invocationChildStore possède ses propres hints, attempts et continuité ; partage le campaign envelope ; mergeInvocationChild remonte compteurs et observations, pas les records d'attempts. **Primitive existante à réutiliser et éprouver**, pas preuve de compatibilité automatique d'Agent.asTool() ni d'enveloppe nominale de travail partagée. Les deux frontières doivent être contrôlées ensemble.
+
+`createSharedToolBudget` (cognitive-policy.ts L439–450) porte des compteurs mutables par génération ; nora-adapter construit ses outils avec ce budget et le journal de sources. `evaluateGlobalResourceEnvelope` (cognitive-work.ts L638–721) évalue les consommations cumulées et la réserve à des frontières de segments, avec dépassement en vol possible. La suppression des segments oblige à garantir la protection effective aux frontières réelles d'émission/outil, sans augmenter silencieusement les budgets ni réinitialiser une enveloppe par enfant. Le compteur SDK maxTurns ne correspond ni aux requêtes HTTP ni aux segments historiques. La limite 120 segments ne peut être transposée numériquement en 120 requêtes. Préparer une calibration et une décision explicite des limites adaptées au nouveau nominal, avec réserve de restitution démontrée ; conserver jusqu'alors les protections applicables. Aucune nouvelle valeur arbitraire décidée dans cette étude.
+
+Contrat candidat : admission de chaque émission réelle et de chaque outil, attribution à l'identité de travail et invocation correcte ; consommations parent/enfants cumulées une fois, réservations concurrentes cohérentes, libération/réconciliation des réservations selon résultat, annulation et refus explicites. Si une requête est partie et son usage inconnu, ne pas annoncer un coût nul ni libérer des droits sur une hypothèse. Comptabiliser cache/reasoning comme sous-ensembles, ne pas les additionner une seconde fois. Ne pas mettre en place une seconde comptabilité ou une architecture FinOps nouvelle ; préserver les acquis C et l'indication de couverture inconnue. Les changements minimaux nécessaires à la filiation des agents ne constituent pas une réouverture de la finalisation FinOps.
+
+### 14.4 Contrat de mission spécialisée minimale
+
+Premier usage recommandé après qualification du socle : investigations internes/Git en lecture seule, indépendantes, sur un cas dont la valeur du parallélisme peut être comparée. Nora sélectionne un spécialiste ou des outils directs ; aucune délégation imposée. L'ensemble exact des spécialisations et leur nombre restent à décider à partir du cas choisi. Ne pas réintroduire l'agent WEB imbriqué historique. Les services de recherche et lecture existants restent des services.
+
+| Élément | Information logique (pas de DTO ou table imposé) |
+|---|---|
+| Mission | Objectif local, périmètre de la question, résultat utile |
+| Contexte | Extraits minimaux et références nécessaires, contraintes de confidentialité |
+| Admission | Scope et outils calculés côté Studio, ressource modèle/effort admise |
+| Corrélation | Parent, invocation, travail/tour et observations, identité technique non définie par le modèle |
+| Résultat | Conclusions argumentées, références et couverture réelles, contradictions, limites et état d'exécution |
+
+Le texte de mission de Nora n'est pas une autorisation. Pas de RunContext parent transmis intégralement par défaut ; le SDK n'est pas un sandbox. Préserver les droits actuels de lecture, la séparation privé/public, les secrets et la minimisation, y compris dans les traces. Aucun enfant ne détient d'outil d'effet métier dans le premier périmètre. Aucun agent ne peut accorder des droits, décider, enregistrer une connaissance de sa propre initiative, créer un document durable, préparer une tentative, muter Git ou déléguer récursivement sans contrat ultérieur validé. Nora peut exploiter et capitaliser les conclusions selon D4, sous contrat existant.
+
+Chaque enfant est admis dans son scope technique, sans écraser les hints ni la continuité d'un autre ; aucun partage implicite de contexte de raisonnement. Les lectures concurrentes doivent garantir le budget cumulé, la cohérence des observations et l'annulation. Le résultat d'un enfant est une source à apprécier, pas une preuve globale. Échec, limite ou résultat partiel restent attribués à l'enfant ; Nora décide de leur impact sur la conclusion. Aucun planificateur métier, bus, registre permanent de missions, deuxième moteur ou agent par domaine à construire par principe.
+
+### 14.5 Continuité et restitution : invariants et choix de premier socle
+
+Le premier socle repose sur l'historique natif du Runner pendant l'exécution et sur les identités, connaissances et résultats PostgreSQL existants entre tours. Ne pas activer simultanément Session, response chaining, compaction, Conversations et RunState. Sélectionner une capacité supplémentaire seulement pour un écart réel de reprise/contexte, après vérification SDK, données, rétention, droits et comparaison. Ne pas faire d'une primitive de continuité une dépendance préalable au nominal si celui-ci répond déjà au besoin. Aucun nouveau stockage fournisseur, changement de rétention, table, schéma ou service de jobs autorisé.
+
+| Événement | Traitement technique attendu |
+|---|---|
+| Nouveau tour | Réserver la commande, fixer identité/scope et ownership ; rattachement sémantique sans classification systématique supplémentaire si possible |
+| Travail nominal en cours | Un propriétaire applicable, contexte natif, observations réelles ; aucun checkpoint intellectuel exhaustif obligatoire |
+| Arrêt contrôlé | Cause et résultat partiel utile, références et ressources ; reprise uniquement si admissible |
+| Reprise de travail | Revalider scope/droits/sources/révision/mandat/état fournisseur ; pas de reprise aveugle d'un effet |
+| Perte de transport, résultat déjà enregistré | Lire commande et message/résultat durable, aucune nouvelle consommation |
+| Perte de transport avant résultat | Identifier état réel et ownership ; ne pas afficher activité fictive ; vérifier capacité serveur à poursuivre |
+| État d'effet inconnu | Réconciliation par propriétaire et corrélation avant éventuel rejeu |
+| Génération tardive ou lease perdu | Fence refuse toute écriture devenue non autorisée |
+
+Conserver turn-command (reserveTurnCommand, requireTurnOwnership, stashTurnQualification et clôture), cognitive-work (identité, lease, checkpoint minimal si nécessaire), qualification pré-effet et protections propriétaires. Ne pas garder une transaction ouverte pendant un appel fournisseur. Checkpoint = données utiles de reprise et références, pas capture de raisonnement privé. Si RunState est retenu, qualifier exactement les interruptions sérialisables/restaurables et versionnage ; pas de promesse universelle de crash recovery. L'interface possède déjà un chemin GET par clé avec fallback POST de même clé ; prouver que le cas terminal n'invoque pas Nora, traiter séparément lookup indisponible, commande inconnue et effet non réconcilié. Voir §9.8. Pas d'assimilation d'une réponse terminée à une mission métier réussie.
+
+### 14.6 Carte d'impacts ciblée et exit
+
+Cette table prépare le futur audit de consommateurs ; chemins relatifs à web/src/domains sauf UI, API et tests. Pas un périmètre de fichiers autorisé à modifier, pas une liste exhaustive.
+
+| Surface | Composants identifiés | Traitement proposé / dépendance d'exit |
+|---|---|---|
+| Exécution D3 | nora-adapter.ts, run-nora-cognitive-turn.ts, cognitive-conductor.ts | Runner nominal, retirer boucles externes intellectuelles après preuve ; conserver frontières nécessaires |
+| État/qualification | semantic-qualification.ts, investigation-state.ts, investigation-continuation.ts, cognitive-conductor-terminal.ts, segment-context-efficiency.ts | Alléger champs, fusion et terminaison ; vérifier tous consommateurs ; ne pas retirer couverture factuelle |
+| Rattachement/continuité | cognitive-work.ts, investigation-persistence.ts, provider-response-continuity.ts, turn-command.ts | Identités et données durables préservées ; payload de reprise à réduire selon besoin démontré |
+| Admission/observations | cognitive-policy.ts, provider-emission-frontier.ts, tool-source-journal.ts, usage-accounting.ts, activity-projection.ts | Réutiliser frontière et scope enfant ; protections cumulées et traçabilité, pas de contournement |
+| Effets et connaissance | conversation/service.ts, qualified-effect-conduction.ts, intent-conduction.ts, knowledge/service.ts, document/service.ts, pilotage et décisions | Contrats propriétaires et qualification pré-effet ; conserver capitalisation, versions et dépendances |
+| Réalisation | nora-contract-bridge.ts, execution/nora-contract-prepare.ts, technical-contract-server-ready.ts, mandate-applicability.ts, technical-contract.ts | Filiation, production intégrale, DRAFT/READY, fingerprint, autorité et reprises |
+| Lecture et preuves | d4-read-tools.ts, history-tools-sdk.ts, git-read-tools.ts, public-web-search-frontier.ts, proofs/d8-evidence-tools-sdk.ts | Réutiliser accès et provenance ; exposition enfant bornée ; WEB inchangé dans son principe |
+| API/UX | app/api/preparations/[preparationId]/messages et turns ; app/projects/[projectId]/page.tsx ; parcours sas/réalisation | Résultat durable et état vrai, récupération sans nouvel appel ; vérifier les autres entrées D3 |
+| Tests | web/tests/unit, integration, e2e, qualify | Conserver tests invariants, adapter tests d'implémentation aux contrats prouvés ; aucune suppression de preuve par commodité |
+
+Exit : aucun chemin ancien concurrent permanent. Pour chaque mécanisme ciblé : besoin réel → consommateurs → équivalence ou suppression justifiée → preuve du nouveau nominal et de la reprise → retrait des appels/branches et écritures obsolètes → tests et architecture as-built synchronisés. Pas de nettoyage historique de données, pas de double write ou rollback par maintien indéfini de deux moteurs. Rollback borné à la base de livraison et données compatibles, préparation avant changement. Une migration ou suppression de données, si réellement nécessaire, exige un nouveau gate et un plan de restauration. Le volume de lignes n'est pas un objectif suffisant.
+
+## 15. Stratégie de transformation et contrat de qualification candidats
+
+### 15.1 Macro-lot intégré : conduite cognitive autonome et délégation adaptative
+
+Proposition : un seul chantier cohérent ML5 pour le résultat utilisateur « Nora conduit, mobilise et restitue de façon autonome, simple et efficiente sous gouvernance Studio ». Ne pas découper en cycles indépendants par fichier, primitive native ou mécanisme historique. Deux capacités de construction séquentielles sur la même lignée, justifiées par la dépendance de preuve comparative ; la frontière exacte de livraison reste à arbitrer après audit et risque. Possibilité d'un seul macro-lot exécuté avec gate intermédiaire de preuve, ou de deux livraisons si risque/contrat d'acceptation impose séparation. Aucun découpage Cursor définitif ni GO.
+
+| Capacité / frontière | Résultat attendu | IN | OUT / gate |
+|---|---|---|---|
+| Socle cognitif natif simplifié | Nora raisonne, consulte, produit et restitue sans relances intellectuelles imposées | Runner nominal, admission proportionnée, qualification compatible, continuité et effets, retrait prouvé des boucles redondantes ; tests et docs | Pas d'activation multi-agent avant référence comparable ; pas de pivot de stockage, refonte WEB ou FinOps |
+| Délégation adaptative | Nora choisit et exploite des spécialistes indépendants lorsqu'utiles | Agents as Tools, scope enfant read-only, modèle/effort admis, concurrence/annulation, résultats/provenance, mesures comparatives | Pas de délégation mutative, réintroduction du worker WEB historique, agent systématique ou moteur concurrent |
+| Qualification intégrée et exit | Résultat accessible, qualité maintenue/améliorée, performance et simplicité démontrées | Preuves intégrées dès chaque capacité, relecture des parcours D1–D9 et retrait des mécanismes remplacés | Pas de promotion, clôture ML5, reprise N03 ou ADOPTED sans gates Morris séparés |
+
+Intégrateur technique Cursor dans le futur mandat SFIA v2.6. Sous-travaux parallèles seulement si périmètres et contrats maîtrisés ; intégration commune sur une lignée. Pré-check local Cursor nécessaire avant exécution : ref, HEAD/base, état de travail, dépendances installées, wire réel, runtime/DB/lane et sécurité. À ce stade état local NON OBSERVÉ. Le dernier code testé est `7391b90a`, les commits documentaires ne constituent pas une nouvelle preuve de comportement. Aucune exécution ordonnée.
+
+### 15.2 Qualification : baseline, scénarios et preuves
+
+Constituer un corpus comparable avant transformation ; retenir les mêmes intentions, sources/révisions, restrictions, modèle/effort et conditions pertinentes ou expliciter précisément les différences. Évaluer les réponses sur exactitude, profondeur proportionnée, pertinence, complétude, provenance, distinction fait/hypothèse/décision et limites. Une réponse rapide mais superficielle n'est pas un succès. La synthèse Equipéo persistée n'a pas été revue ici ; ne pas prétendre avoir établi sa qualité de référence. Baseline réutilisant les preuves historiques lorsque comparables, sinon nouvelle mesure seulement sur GO explicite. Aucun LIVE nouveau par cette conception.
+
+| Scénario de qualification | Résultat utilisateur / invariant | Preuve à réunir |
+|---|---|---|
+| Conversation simple et reprise d'un sujet | Réponse naturelle, pas de classification additionnelle systématique ni travail fantôme | Trace du chemin nominal, réponse et nombre réel de générations ; test de rattachement |
+| Lecture D4/Git ciblée puis demande exhaustive | Choix de sources proportionné, références exactes et couverture honnête | Observations de consultation, corpus/version, réponse, absence de relectures sans justification |
+| Analyse complexe et production longue | Résultat complet, références, contradictions, aucune troncature | Comparaison qualitative et intégralité document/contrat, identité de révision |
+| Multi-intentions et effets D4/D5/D6 | Dépendances satisfaites, aucun effet sur ambiguïté ou acte inventé | DB/commandes, preuves propriétaires, tests positifs et négatifs |
+| D7 DRAFT, READY et exécution refusée/autorisée | Suffisance distincte de readiness, mandat exact, pas d'autorisation implicite | Filiation, fingerprint, état réel, refus, idempotence et preuve d'acte |
+| D8/D9 qualification, publication et merge | Observations, conformité et acceptation distinctes, droits et conditions réels | Résultats propriétaires et refs observées ; pas d'effet externe non mandaté |
+| Perte de transport, restart, lease perdu, annulation | Résultat durable récupérable ou limite/reprise honnête ; aucun double effet | DB/intégration, navigateur, absence d'appel supplémentaire terminal ; concurrence et late writers |
+| Budget limite et accès refusé/révoqué | Protection effective et résultat partiel honnête, pas de dépassement caché ni fuite | Requêtes capturées sous transport substitué, ledger, résultats négatifs |
+| Outils directs en parallèle | Lectures indépendantes réellement concurrentes sous scope et budgets | Chronologie, réservations, couverture, absence de double comptage |
+| Agents as Tools : parent/enfants, modèle différent et concurrence | Délégation facultative, résultat sourcé, parent consolidateur | SDK réel avec transport substitué, isolation ALS/hints et scopes, annulation, filiation, tests d'échec |
+| Comparaison mono-agent / délégation | Qualité au moins comparable et valeur mesurable de la délégation sur cas éligible | Même corpus/objectif, mesures et verdict qualitatif ; cas simple sans délégation inutile |
+| WEB et confidentialité | Services et protections existants non régressés ; pas de nouveau chemin public non admis | Tests d'egress, séparation privé/public, refus et provenance ; LIVE seulement sous autorisation dédiée |
+
+Niveaux de preuve distincts : analyse statique, unitaires, SDK réellement exécuté sous transport substitué (pas LIVE), intégration DB, navigateur, LIVE/REAL sous mandat. Aucun succès de compilation ne prouve la cognition réelle. Ne pas faire passer une suite de tests simulée pour une preuve de performance de production. Les objectifs historiques 120 s WEB ciblé et 360 s Git approfondi restent indicatifs et à qualité égale, pas des SLA, délais d'arrêt ou quotas. Ne pas fixer de réduction chiffrée non étayée. Mesures : temps de bout en bout entre demande et résultat accessible, temps première restitution utile si applicable, durée par invocation et chemin critique (ne pas additionner des durées concurrentes comme temps mur), requêtes fournisseur et appels d'outils distincts, tokens cumulés/max, coût connu/estimé/inconnu, erreurs et relectures, mécanismes/états effectivement retirés. Conserver données de comparaison brutes et limites, sans divulguer secrets ou données inutiles.
+
+Tests existants repérés dans l'arborescence Git (présence seule ≠ couverture exécutée) :
+- SDK/frontière : `tests/unit/ml5-provider-sdk-agents-tool-loop.integration.test.ts` (inspection L1–100 : vrai SDK avec transport substitué), `ml5-provider-sdk-frontier.integration.test.ts`, `ml5-provider-emission-frontier.test.ts`, `ml5-provider-response-continuity.test.ts`.
+- D3 : `cognitive-conduct-boundaries.test.ts`, `ml5-c15-cognitive-conductor.test.ts`, `ml5-a5-cognitive-conductor-terminal.test.ts`, `ml5-cognitive-envelope-and-continuity.test.ts`, `ml5-cognitive-completion-abcd.test.ts`, `semantic-qualification.test.ts`, `nora-live-output-schema.test.ts`, `ml5-investigation-state.test.ts`.
+- Autorité, effets et production : `qualified-effect-conduction.test.ts`, `d4-record-knowledge-conduction.test.ts`, `non-effects.test.ts`, `ml5-contract-readiness.test.ts`, `ml5-nora-contract-bridge.test.ts`, `ml5-technical-contract.test.ts`.
+- Sources et usages : `git-read-tools.test.ts`, `ml5-public-web-frontier.test.ts`, `ml5-web-admission-isolation.test.ts`, `ml5-web-egress-lookup.test.ts`, `ml5-e03-usage-accounting.test.ts`.
+- Intégration : `tests/integration/ml2-turn-command.pg.test.ts`, `ml5-c15-cognitive-work.pg.test.ts`, `ml5-c16-cognitive-ownership.pg.test.ts`, `ml5-cognitive-failure-continuity.pg.test.ts`, `ml5-contract-authority-requalification.pg.test.ts`, `ml5-e03-usage-idempotence.pg.test.ts`, `ml2-knowledge-documents.pg.test.ts`, `ml3-pilotage.pg.test.ts`, `mp09-multi-pilotage-turn.pg.test.ts`, `publication-nora-cloture.pg.test.ts`, `studio-qualification-rights.pg.test.ts`.
+- Navigateur : `tests/e2e/ensemble05-r05-cognitive-recovery.spec.ts`, `ensemble05-travail-nora.spec.ts`, `ensemble07-browser-continuity.spec.ts`, `ml4c-document-continuity.spec.ts`, `ensemble08-nora-publication.spec.ts`, `ml3-pilotage.spec.ts`.
+
+Requalifier les assertions qui figent l'ancienne implémentation en distinguant invariants de produit et mécanismes devenus obsolètes. Les nouveaux tests doivent prouver les contrats, pas uniquement reproduire le code. L'inventaire des tests, scripts et consommateurs exacts à compléter selon blast radius avant mandat. Aucun test exécuté dans cette passe.
+
+### 15.3 Gates et prochaines contributions
+
+| Gate | Résultat requis | État |
+|---|---|---|
+| Orientation de conception | Sept choix v0.3 | VALIDÉS EN CONTENU par Morris le 04/12 |
+| Contrats détaillés et trajectoire | Revue des propositions §§14–15, choix du périmètre minimal et conditions d'acceptation | CANDIDATE — revue Morris |
+| Exécutabilité et alignement normatif | Audit ciblé des consommateurs, SDK/frontière, ressources et preuve de reprise, décision de calibration si nécessaire, alignement des contrats conducteur/efficience, SEM préservé | À qualifier ; D2 et autorisation Git distinctes |
+| Mandat de construction | Macro-lot et profil, sources Git, base, fichiers, STOP, tests, revue/handoff selon SFIA v2.6 | NOT AUTHORIZED |
+| Référence nominale | Preuves de qualité, résultat durable, simplification et non-régression | NOT RUN |
+| Délégation et qualification intégrée | Valeur mesurée, sécurité, concurrence et exit ; réception Morris | NOT RUN |
+| Suite ML5/R6, Git et environnements | Gates explicites et distincts selon Roadmap | Aucun GO |
+
+Next : revoir ces propositions et qualifier les réserves techniques qui conditionnent réellement la faisabilité, sans créer de micro-cycle documentaire. Priorité : compatibilité de la frontière d'émission et ressources avec une conduite native prolongée et des invocations enfants, puis dépendances D7/états et reprise ; obtenir l'inventaire des consommateurs et des tests utile à la décision. Si l'audit requiert Cursor, il devra être un mandat read-only distinct, routé depuis les sources SFIA v2.6 en Git, sans correction opportuniste. Aucun prompt Cursor généré ici. Ne pas rouvrir N01, N02 ni FinOps global ; N03 reste ON HOLD.
+
+Limites : analyse statique et arborescences Git, aucune inspection locale, aucun test exécuté, aucun appel LIVE nouveau, aucun gain établi, pas de verdict sur la qualité de la réponse Equipéo ; références de code ciblées, pas un graphe exhaustif. Les dispositions de transition, le contenu des contrats détaillés et le regroupement en macro-lot sont des propositions ChatGPT, pas des décisions déduites du GO de conception. Les sept orientations sont validées, pas la faisabilité ni l'adoption.
