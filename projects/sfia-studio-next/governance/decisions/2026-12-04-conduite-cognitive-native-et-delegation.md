@@ -11,6 +11,8 @@ Date : 04/12/2026, Europe/Paris. Autorité : Morris. **VALIDATED IN CONTENT BY M
 | Diagnostic | [Handoff FULL 7e4cdd3c](https://github.com/mcleland147/sfia-workspace/blob/7e4cdd3c742b1ec4f0e18a347f95dc22408498a6/sfia-review-handoff/latest-chatgpt-review.md) |
 | Statut | R5 IN PROGRESS / ML5 OPEN / N03 ON HOLD / R6 NOT STARTED / NO RELEASE / NOT ADOPTED |
 
+**Mise à jour de portée — 04/12/2026 :** voir §5 (arbitrage ultérieur de pilotage), qui prévaut sur les exigences de réception cognitive mono-agent préalable figurant aux §§1 et 4. Les autres orientations et protections demeurent applicables.
+
 ## 1. Décision et portée
 
 Le 04/12, Morris valide explicitement les sept orientations de la conception v0.3 (« je valide on peut continuer »), puis valide les dispositions complémentaires et autorise la contribution D2 des cinq documents identifiés ci-dessous. Cette décision porte sur le contrat de transformation et les frontières d'autorité, pas sur une implémentation testée ni une adoption.
@@ -56,3 +58,41 @@ Création de la présente décision et mise à jour des quatre fichiers existant
 Préparer sous GO distinct le contrat de construction SFIA v2.6 depuis les sources Git applicables, sur même lignée. Exigences : audit ciblé des consommateurs, SDK réellement installé et frontière d'émission, calibration compatible et protection équivalente, D3–D7, reprise, tests et exit. STOP si pivot de persistance, autorité, sécurité, politique de ressources ou contrat structurant non couvert ; pas de suppression prématurée. Référence mono-agent qualifiée avant activation délégation ; démonstration comparative, preuves déterministes/SDK transport substitué/DB/BROWSER/LIVE distinctes ; LIVE sous autorisation dédiée. Aucun mandat Cursor, GO de construction ou publication technique par cette décision.
 
 **ORIENTATIONS ET CONTRAT DE TRANSFORMATION VALIDÉS EN CONTENU — ALIGNEMENT DOCUMENTAIRE CANDIDAT / EXECUTABILITY AND BEHAVIOR PROOF PENDING / NO BUILD GO.**
+
+## 5. Arbitrage ultérieur Morris — qualification proportionnée et trajectoire de construction (04/12/2026)
+
+**VALIDATED IN CONTENT BY MORRIS — GO DOCUMENTAIRE DIRECT BORNÉ / NO LIVE OR BUILD GO.** Morris a demandé de ne pas industrialiser une campagne intermédiaire alors que la refonte cognitive est à son premier socle, puis a validé la proposition de pilotage réajustée et demandé sa mise à jour directement sur Git. Cet arbitrage applique SEF-02, SEF-05, SEF-07, §4 et §6 ; il ne modifie pas le SEF ni SFIA v2.6. Il remplace exclusivement les dispositions antérieures exigeant une référence mono-agent cognitivement qualifiée ou une campagne complète avant la délégation. Les preuves historiques et réceptions techniques ne sont pas réécrites.
+
+### 5.1 Trois niveaux de validation
+
+- **Construction locale :** tests déterministes, intégration et non-régression adaptés au blast radius, à chaque livraison significative ; sécurité, droits, admission et effets propriétaires restent des invariants.
+- **Vérification cognitive LIVE ponctuelle :** deux ou trois demandes naturelles en DEV isolé pour apprécier la viabilité d'une capacité nouvelle. Pour le socle actuel : conversation simple, analyse documentaire interne, investigation ciblée Git ou WEB (sélection selon les droits et sources disponibles). Observer cohérence, qualité utile, outils/sources réellement mobilisés, terminaison et restitution, durée et consommation observées. Tracer résultats réels, limites et réserves ; pas de benchmark, de corpus reconstruit, de réception cognitive exhaustive ni de nouvelle infrastructure de campagne. Ne pas répéter systématiquement ces essais à chaque modification : les réserver aux évolutions qui nécessitent une observation réelle.
+- **Qualification cognitive intégrée :** en fin de construction du macro-lot sur une cible suffisamment complète ; couverture représentative des capacités, qualité, autonomie, allocation, délégation, continuité, domaines applicatifs, sécurité, efficience et résultat Pilote, avec comparaison pertinente à conditions connues et exit des mécanismes remplacés. Oracles et exigences existants conservés, comparaison mono/multi seulement à conditions comparables ; preuves manquantes explicitement NOT RUN/BLOCKED. Ne pas confondre cette qualification avec R6 globale ni avec ADOPTED.
+
+### 5.2 Trajectoire de construction réajustée
+
+1. Socle de conduite native mono-agent : réception technique avec réserves sur 9f3dceaa, acquise à ce périmètre.
+2. Vérifications LIVE ponctuelles, sous autorisation dédiée ; revue de viabilité et traitement des seuls écarts qui empêchent la suite ou compromettent un invariant. Réserves non bloquantes tracées avec impact et exit, sans cycle autonome systématique.
+3. Poursuivre la construction de la cible : délégation adaptative Agents as Tools read-only, convergence des responsabilités Nora (cognition et consolidation) / Studio (admission, services, persistance, autorité des effets), mobilisation des domaines D1–D9, allocation cognitive adaptative découplée de la segmentation, continuité et simplification des mécanismes redondants après preuve d'équivalence. Ces axes sont regroupables selon dépendances, risques et contrats ; ni ordre rigide de sous-lots ni nouveau conducteur parallèle. Pilote seul décide via HumanDecision.
+4. Qualification cognitive intégrée de la cible et réception du macro-lot sous gate Morris ; reprise N03 ensuite selon Roadmap et décision distincte.
+
+### 5.3 Ressources, préparation et gates
+
+La préparation 81306257 / c897456b reste une preuve historique PREPARED — NOT RUN ; le STOP budget de la campagne proposée n'est pas levé pour ce dispositif, qui n'est plus le prochain objectif. Ni création de cette campagne ni adoption des 5 USD, 1M proposés pour l'essai ou 32 tours provisoires ; aucun budget nouveau fixé par cet arbitrage. Le budget, les droits et l'environnement effectivement nécessaires aux quelques essais doivent être autorisés avant émission, avec contrôles existants et vérification proportionnée du candidat réellement servi. Pas de nouveau modèle de campagne, de reconstitution MaintiPlan, de finalisation FinOps CT-10/11 ni de nouvelle politique de ressources pour ces vérifications. Conserver 1M/2M produit, protections historiques jusqu'à équivalence démontrée, réserve de restitution, sécurité, droits, idempotence, isolation DEV et absence d'effet externe non autorisé. Un défaut de sécurité, d'autorité, d'admission, de persistance ou de maîtrise des ressources qui rend l'essai ou la suite dangereux reste bloquant ; aucun contournement du STOP sur l'effet concerné. Si LIVE ne peut être exécuté, déclarer NOT RUN/BLOCKED et soumettre l'impact sur la poursuite à Morris, sans fabriquer une preuve. Les réserves de la revue du delta (réservation de sortie, comptage WEB, modèles admis, protection de l'émission) restent ouvertes et sont à instruire proportionnellement au risque, non en chantier préalable systématique.
+
+### 5.4 Mandat de synchronisation
+
+Demande Morris : « mets à jour la documentation sur Git directement pour reprendre un peu là cette nouvelle logique de pilotage et la trajectoire de construction réajustée ». Périmètre retenu par ChatGPT : aligner uniquement les sources existantes directement concernées, sans nouveau référentiel, sur `fix/next-cognitive-investigation-efficiency@d5558d648849831f2ff986f9076a9beca392d6ee` (main d0544f44 inchangée). Allowlist sous `projects/sfia-studio-next/` :
+- `governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md`
+- `governance/roadmap.md`
+- `architecture-technique/conducteur-cognitif-et-production-nora.md`
+- `architecture-technique/nora/contrat-efficience-investigations-cognitives.md`
+- `architecture-technique/nora/convergence-openai-studio/conception-conduite-cognitive-et-delegation.md`
+- `construction/chantiers-actifs/convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md`
+- `construction/chantiers-actifs/allocation-cognitive-adaptative-et-finops.md`
+- `construction/chantiers-actifs/suivi-realisation-gouvernee-et-resultats-ml5.md`
+- `validation-qualite/qualification-integree/dossier-qualification-integree.md`
+- `validation-qualite/couverture/ml5-registre-couverture-et-revue-developpement.md`
+- `construction/delivery-history.md`
+
+D2 ponctuel sur la décision, les clauses de gate du conducteur, du contrat d'efficience et de la Roadmap ; synchronisation documentaire des autres sources. Aucun changement de code, tests, paramètres, SEF, méthode, branches de revue, environnement, DB, CI ou droits. Un commit documentaire, diff et relecture distante ; aucun GO technique, dépense, PR, merge, release ou adoption. R5 IN PROGRESS / ML5 OPEN / N01–N02 ACCEPTED WITH RESERVES / N03 ON HOLD / R6 NOT STARTED / NO RELEASE / NOT ADOPTED.

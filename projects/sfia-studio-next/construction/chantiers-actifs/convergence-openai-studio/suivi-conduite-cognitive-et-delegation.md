@@ -1,12 +1,12 @@
 # SFIA Studio Next — Suivi de la conduite cognitive autonome et de la délégation adaptative de Nora
 
-**04/12/2026 — v0.2 — DOCUMENTED / suivi vivant D1, non normatif.**
+**04/12/2026 — v0.3 — DOCUMENTED / suivi vivant, non normatif ; décision de pilotage §5.**
 
 | Champ | Valeur |
 |---|---|
-| Périmètre | R5 / ML5 — macro-lot unique, deux capacités de construction |
-| État | Capacité 1 techniquement reçue avec réserves ; préparation LIVE soumise à revue, STOP budget / NOT RUN ; capacité 2 NOT STARTED |
-| Mandat Morris | 04/12 : actualisation documentaire directe sur Git et création d'un suivi si utile ; aucun changement normatif ou runtime |
+| Périmètre | R5 / ML5 — macro-lot unique de transformation cognitive ; socle puis convergence de la cible |
+| État | Socle reçu techniquement avec réserves ; vérifications ponctuelles LIVE NOT RUN / GO distinct ; délégation NOT STARTED |
+| Mandat Morris | 04/12 : actualisation directe de la logique de pilotage et de la trajectoire ; décision §5 ; aucune mutation runtime |
 | Branche | `fix/next-cognitive-investigation-efficiency` ; base avant consolidation `72509f5a51315a04254708654a8a5f799d8459c3` |
 | Main | `d0544f44d8d9676dbe04682948f6daf90ec3a6a7` ; candidat non mergé |
 | Limites | État local, DB et runtime NON OBSERVÉS directement ; résultats d'exécution rapportés par Cursor |
@@ -90,7 +90,7 @@ Le commit D1 de consolidation documentaire ne modifie pas l'arbre web produit. L
 |---|---|---|
 | Conduite native | Implémentée dans le candidat reçu ; SDK et garde intégrés | Qualité/autonomie LIVE ; pas de second conducteur |
 | Qualification / terminaison | QUALIFIED sur scénarios déterministes ; reste libre non bloquant, nécessité structurée conservée | Suffisance et couverture réelles, état durable cohérent |
-| Calibration | 9 et 32 sous substitution ; 9 hors campagne ; préparation 32 LIVE conditionnelle rapportée | Revue delta et GO provisoire ; pas d'adoption 32 permanente |
+| Calibration | 9 et 32 sous substitution ; 9 hors campagne ; préparation 32 LIVE conditionnelle rapportée | Revue ciblée si delta utilisé ; aucun GO ni adoption 32 |
 | Admission cumulative | Comptage natif, borne effective catalogue, reliquat et contexte ; garde testé | Coût et parité réelle des émissions, minimum natif non confirmé, budget de campagne à qualifier |
 | Réserve | Restitution technique honnête sous contrainte | Synthèse cognitive sous contrainte non démontrée |
 | Allocation | Luna Medium initiale ; proposition/admission existantes | Adaptation effective au-delà du modèle initial non démontrée |
@@ -98,18 +98,16 @@ Le commit D1 de consolidation documentaire ne modifie pas l'arbre web produit. L
 | Campagnes | Isolation renforcée et testée ; g-live-env-test non réutilisable | Nouvelle identité seulement après GO ; aucun reset ni restauration fictive |
 | Continuité / DB et D7 | Tour durable, même clé, lease, acquis préservés, non-régressions D7 de composant | Couverture D7 intégrée exhaustive et autres interruptions non établies |
 | Build / navigateur | QA isolée : perte d'ACK après persistance, récupération sans régénération, brouillon conservé | LIVE de bout en bout ; ne pas assimiler fixture UNKNOWN à perte provoquée |
-| Qualité / efficience | NOT VALIDATED, aucun nouvel appel facturable | LIVE borné ; oracles Q01–Q05 ciblés, Q06 non couvert par WEB ciblé ; comparaison honnête |
+| Qualité / efficience | NOT VALIDATED, aucun nouvel appel facturable | Vérifications ponctuelles de viabilité ; oracles et comparaison représentative en qualification intégrée ; Q06 non couvert par WEB ciblé |
 
 Nouveaux tests lus ciblément : [nominal hors campagne](https://github.com/mcleland147/sfia-workspace/blob/74900acf59118eeb43c745a68e38325882cd6e57/projects/sfia-studio-next/web/tests/unit/native-nora-nominal.integration.test.ts), [isolation des campagnes](https://github.com/mcleland147/sfia-workspace/blob/74900acf59118eeb43c745a68e38325882cd6e57/projects/sfia-studio-next/web/tests/unit/campaign-state-isolation.test.ts), [service PostgreSQL](https://github.com/mcleland147/sfia-workspace/blob/74900acf59118eeb43c745a68e38325882cd6e57/projects/sfia-studio-next/web/tests/integration/native-application-turn.pg.test.ts). Leur existence et leurs assertions ne constituent pas une réexécution par ChatGPT.
 
-### Gate intermédiaire
+### Vérification intermédiaire proportionnée (décision Morris §5)
 
-1. Réception technique Morris : ACCEPTED WITH RESERVES sur 9f3dceaa, gate franchi à ce périmètre. Ne pas refaire une construction générale.
-2. Revue indépendante du delta de préparation 9f3dceaa → 81306257 et Handoff c897456b : confinement des 32 tours et du mode QA, admission réelle, build et tests négatifs. Le dernier candidat n'est pas reçu par ce document.
-3. Lever STOP — LIVE BUDGET NOT QUALIFIED : distinguer tarif inconnu et hypothèse pessimiste, vérifier le prix/conditions du comptage natif et autres coûts, plafonds opposables par type d'opération et modèle, et exposition totale. Proposer le minimum de modifications nécessaires, sans nouvelle politique cognitive ni quotas arbitraires. Revoir la pertinence des quatre demandes et la disponibilité du contexte MaintiPlan/Git read-only.
-4. GO Morris explicite sur source/build/environnement, identité de campagne, quatre demandes, 32 tours provisoires, enveloppe et budget financier exacts, droits, arrêt et rollback. Aucun appel ni création de campagne avant ce gate. DEV historique non remplacé, RECETTE intacte.
-5. Exécuter une campagne bornée puis revoir les réponses complètes, qualité, provenance, coût/usage, durée, terminaison et résultat durable. Ne pas déduire un gain des corpus non appariés ; objectifs indicatifs 120s WEB et 360s Git à qualité comparable, pas de SLA.
-6. Réception cognitive mono-agent par Morris ; ensuite seulement construction de la délégation adaptative et comparaison.
+1. Réception technique 9f3dceaa maintenue avec réserves. Ne pas refaire une construction générale ni réception cognitive exhaustive.
+2. Préparer au minimum nécessaire 2–3 demandes LIVE DEV : conversation simple, analyse de notes internes, éventuellement Git ou WEB ciblé. Vérifier candidat réellement servi, isolation, droits et protections, ressources nécessaires et STOP/rollback existants. Revue ciblée du delta 81306257 seulement s'il est utilisé ; candidat non reçu. Pas de nouvelle mécanique de campagne, reconstitution MaintiPlan ou finalisation FinOps.
+3. GO Morris distinct avant émission ; aucun montant, seuil, identité ou paramètre de campagne adopté par défaut. Exécuter uniquement les demandes autorisées, observer réponses intégrales, cohérence, outils, sources, terminaison, restitution, durée et consommation ; tracer limites et réserves, sans benchmark exhaustif ni gain comparatif revendiqué.
+4. Revue de viabilité : corriger les écarts réellement bloquants (sécurité, autorité, admission, persistance ou capacité nécessaire à la suite) ; tracer les autres avec propriétaire/exit. Si LIVE bloqué, NOT RUN/BLOCKED et arbitrage Morris sur la poursuite. Poursuivre la construction de la cible sous mandat distinct, sans exiger une référence mono-agent cognitivement qualifiée.
 
 ## 7. Capacité 2 — Délégation cognitive adaptative (NOT STARTED)
 
@@ -131,10 +129,10 @@ Agents de production ou d'effet externe non autorisés par la délégation read-
 | Ordre | Étape | État |
 |---|---|---|
 | 1 | QA de sortie et réception technique du socle | ACCEPTED WITH RESERVES |
-| 2 | Revue préparation, levée STOP budget, GO LIVE puis essais | PREPARED — NOT RUN / GO DISTINCT REQUIS |
-| 3 | Réception de la référence mono-agent | NOT PASSED |
-| 4 | Développement et qualification de la délégation read-only | NOT STARTED |
-| 5 | Comparaison, qualification intégrée et exit du macro-lot | NOT RUN |
+| 2 | Vérifications LIVE ponctuelles (2–3 demandes) et revue de viabilité | NOT RUN / GO DISTINCT REQUIS |
+| 3 | Convergence de la cible : délégation read-only, responsabilités Nora/Studio, domaines D1–D9, allocation, continuité et simplification | NOT STARTED pour la délégation ; autres axes engagés/à consolider selon preuves ; mandat distinct |
+| 4 | Qualification cognitive intégrée, comparaison pertinente et exit du macro-lot | NOT RUN |
+| 5 | Réception du macro-lot sous gate Morris | NOT PASSED |
 | 6 | Reprise ML5 à partir de N03 sous GO | ON HOLD |
 | 7 | N04–N08, variantes et qualification globale R6 | NOT RUN / DEFERRED / NOT STARTED |
 
@@ -177,7 +175,7 @@ Le navigateur a visé le build isolé `qc93WWKaftHacxsbF9Jbg` sur 127.0.0.1:3198
 
 Réserves : la synthèse cognitive sous contrainte n'est pas démontrée (le refus de réserve produit la restitution technique). L'adaptation de modèle au-delà de Luna Medium initiale n'est pas une application effective nouvelle. Les suites navigateur historiques qui forcent la fixture Nora ne constituent pas cette preuve et n'ont pas été rejouées comme substitut. `g-live-env-test` reste perdue. À ce checkpoint QA, réception non encore décidée ; décision technique ultérieure au §13. Aucune adoption, aucun LIVE.
 
-## 13. Préparation LIVE — 04/12, non exécutée
+## 13. Préparation LIVE historique — 04/12, non exécutée (dispositif non reconduit comme gate)
 
 Morris a reçu le candidat `9f3dceaa` avec réserves. La campagne `native-mono-agent-live-20261204-01` n'existe pas et n'a pas été créée. `g-live-env-test` est définitivement non réutilisable.
 
@@ -187,7 +185,9 @@ Le Handoff de préparation rapporte les tarifs Standard consultés le 04/12 : Lu
 
 PREPARED — NOT RUN. STOP — LIVE BUDGET NOT QUALIFIED.
 
-## 14. Checkpoint de reprise — consolidation D1 du 04/12/2026
+## 14. Checkpoint historique — consolidation D1 du 04/12/2026
+
+*Antérieur à l'arbitrage de pilotage §15. Les exigences de campagne et de réception cognitive préalable sont supersédées.*
 
 **Réception technique du socle : ACCEPTED WITH RESERVES BY MORRIS** sur [9f3dceaa](https://github.com/mcleland147/sfia-workspace/tree/9f3dceaa0b177fab551811392761c212389d3270/projects/sfia-studio-next), [QA/Handoff 3473e6a2](https://github.com/mcleland147/sfia-workspace/blob/3473e6a2cae81d466168f82d33429746bc31e44a/sfia-review-handoff/latest-chatgpt-review.md). Preuves déterministes SDK et PostgreSQL, non-régressions D7 de composant, perte d'ACK navigateur provoquée après persistance et récupération sans nouvelle génération, brouillon préservé. Build QA qc93WWKaftHacxsbF9Jbg, serveur isolé arrêté. La réception ne vaut ni validation cognitive LIVE, ni adoption, ni réception exhaustive D7. Réserves : allocation adaptative effective et synthèse cognitive sous contrainte non démontrées, minimum natif de sortie non confirmé, couverture D7 intégrée non exhaustive, CT-10/11 FinOps différés. g-live-env-test définitivement non réutilisable.
 
@@ -197,4 +197,14 @@ Corpus préparé dans le Handoff : S1 conversation simple, S2 deux notes interne
 
 Mandat Morris de cette consolidation : actualiser directement la documentation du chantier sur la branche candidate et préparer la reprise dans un nouveau chat. Allowlist : suivi spécifique, Roadmap factuelle, conception (renvoi factuel), conducteur (as-built uniquement), allocation/FinOps, suivi ML5, delivery-history, registre de couverture et dossier de qualification. Contenus documentaires du dernier snapshot capitalisés sans code ni effet ; les décisions D2 et contrats normatifs restent intacts. Base avant commit `9a183b56dc9dd229bc51275d9a9611c012fd345d`. Les travaux locaux sont NON OBSERVÉS directement ; ne pas présumer un FF sans chevauchement. Le prochain mandat doit réconcilier les documents déjà présents localement, préserver tout delta technique et vérifier les arbres. Aucun commit technique, PR, merge, LIVE, adoption ni promotion.
 
-**R5 IN PROGRESS / ML5 OPEN / N01–N02 ACCEPTED WITH RESERVES / N03 ON HOLD / N04–N08 NOT RUN / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / NOT ADOPTED. PROCHAINE ACTION : REVUE PRÉPARATION LIVE ET ARBITRAGE BUDGET, SANS ÉMISSION.**
+**État historique :** R5 IN PROGRESS / ML5 OPEN / N01–N02 ACCEPTED WITH RESERVES / N03 ON HOLD / N04–N08 NOT RUN / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / NOT ADOPTED. L'action antérieure de préparation de campagne est supersédée par §15.
+
+## 15. ÉTAT COURANT — pilotage réajusté (04/12/2026)
+
+**Pilotage réajusté — décision Morris du 04/12 :** construire par capacités cohérentes, vérifier localement les évolutions, qualifier globalement le résultat. Deux ou trois demandes LIVE ponctuelles en DEV suffisent pour apprécier la viabilité du socle reçu techniquement ; aucune campagne mono-agent exhaustive ni réception comparative préalable à la construction de la délégation. Qualification cognitive intégrée et comparaison pertinente sur la cible suffisamment complète, en fin de macro-lot. Tests déterministes, sécurité et non-régression proportionnés à chaque livraison ; réserves tracées, seuls les risques réellement bloquants imposent un arrêt. Aucun GO LIVE, BUILD, PR, merge ou promotion déduit.
+
+[Arbitrage canonique §5](../../../governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md) ; trajectoire §8 et vérification intermédiaire §6 actualisées. **Préparation historique du 04/12 — PREPARED / NOT RUN, non reçue, non reconduite comme gate :** [snapshot 81306257](https://github.com/mcleland147/sfia-workspace/tree/813062574b0490db4ae92b4e5ee60f3fad2542ce/projects/sfia-studio-next) / [Handoff c897456b](https://github.com/mcleland147/sfia-workspace/blob/c897456b88c81e968da6a06010927337761e031f/sfia-review-handoff/latest-chatgpt-review.md). Build `4lIup-GXI-RfHoa3kFY_M` non démarré selon Cursor ; campagne native-mono-agent-live-20261204-01 non créée, zéro appel rapporté. STOP budget historique conservé pour ce dispositif non autorisé ; propositions 5 USD, 1M et 32 tours provisoires non adoptées. Ce STOP ne constitue plus un chantier autonome à lever pour poursuivre la refonte. Les protections existantes, l'admission réelle, l'isolation DEV et le GO Morris avant émission restent obligatoires ; aucune réutilisation de g-live-env-test. Les risques techniques constatés demeurent à traiter selon leur impact réel, sans nouvelle mécanique de campagne.
+
+Réserves conservées : adaptation effective au-delà du modèle initial et synthèse cognitive sous contrainte non prouvées ; minimum natif de sortie non confirmé ; couverture D7 intégrée non exhaustive ; réservations de sortie, comptage WEB et modèles admis à instruire selon risque réel ; CT-10/11 différés. Ne pas considérer le delta 81306257 comme accepté. Préserver les travaux locaux NON OBSERVÉS et réconcilier ce commit documentaire avec les modifications locales éventuelles, sans reset/merge du snapshot/FF forcé ni écrasement du code. Prochaine action : préparer le minimum pour les essais ponctuels et soumettre le GO LIVE distinct, puis revue de viabilité et poursuite de la construction sous mandat ; aucun GO consommé par la présente publication.
+
+**R5 IN PROGRESS / ML5 OPEN / N01–N02 ACCEPTED WITH RESERVES / N03 ON HOLD / N04–N08 NOT RUN / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / NOT ADOPTED.**

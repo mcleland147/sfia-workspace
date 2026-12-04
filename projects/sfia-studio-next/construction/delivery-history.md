@@ -1,3 +1,12 @@
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-PILOTAGE-DOC
+
+- **Date** : 2026-12-04
+- **Nature** : arbitrage Morris et synchronisation documentaire directe ; aucun delivery technique.
+- **Base** : `d5558d648849831f2ff986f9076a9beca392d6ee` ; branche `fix/next-cognitive-investigation-efficiency`, main inchangée.
+- **Décision** : [conduite cognitive et délégation §5](../governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md) ; construire par capacités, vérifier localement (2–3 demandes LIVE ponctuelles sous GO distinct pour le socle), qualifier globalement en fin de macro-lot. L'ancienne campagne reste PREPARED — NOT RUN ; pas de budget ni de paramètres nouveaux adoptés.
+- **Suivi** : [trajectoire et réserves](chantiers-actifs/convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md). Socle 9f3dceaa reçu techniquement avec réserves ; aucun nouveau test, LIVE, code, PR, merge, promotion ou adoption. Qualification cognitive intégrée différée à la cible suffisamment complète, sans modifier les oracles ou protections.
+- **Statut** : DOCUMENTED CANDIDATE / NO LIVE OR BUILD GO / NO RELEASE / NOT ADOPTED.
+
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-LIVE-PREP
 
 - **Date** : 2026-12-04
