@@ -90,7 +90,7 @@ describe("integrated read-only delegation", () => {
               },
             ],
             output_text: "Constat enfant sourcé.",
-            usage: { input_tokens: 30, output_tokens: 12 },
+            usage: { input_tokens: 30, output_tokens: 12, total_tokens: 42 },
           });
         }
         if (models.filter((item) => item === "gpt-6-luna").length === 1) {
@@ -114,7 +114,7 @@ describe("integrated read-only delegation", () => {
                 }),
               },
             ],
-            usage: { input_tokens: 40, output_tokens: 16 },
+            usage: { input_tokens: 40, output_tokens: 16, total_tokens: 56 },
           });
         }
         return json({
@@ -130,7 +130,7 @@ describe("integrated read-only delegation", () => {
             },
           ],
           output_text: JSON.stringify(FINAL),
-          usage: { input_tokens: 50, output_tokens: 20 },
+          usage: { input_tokens: 50, output_tokens: 20, total_tokens: 70 },
         });
       }) as typeof fetch;
       await ensureFrontierOpenAIClientInstalled({
@@ -162,9 +162,13 @@ describe("integrated read-only delegation", () => {
         .where(eq(cognitiveWorks.preparationId, preparation.id));
       expect(works).toHaveLength(1);
       expect(works[0]?.status).not.toBe("RUNNING");
-      const resources = JSON.parse(works[0]?.resourcesJson ?? "{}") as { inputTokens?: number | null };
-      expect(typeof resources.inputTokens).toBe("number");
-      expect(resources.inputTokens ?? 0).toBeGreaterThan(0);
+      const resources = JSON.parse(works[0]?.resourcesJson ?? "{}") as {
+        inputTokens?: number | null;
+        outputTokens?: number | null;
+      };
+      // Parent call 40, child 30, parent synthesis 50. One aggregate, not twice.
+      expect(resources.inputTokens).toBe(120);
+      expect(resources.outputTokens).toBe(48);
     } finally {
       Object.assign(process.env, prev);
     }

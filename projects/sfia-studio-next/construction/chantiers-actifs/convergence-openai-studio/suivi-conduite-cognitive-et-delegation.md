@@ -229,6 +229,12 @@ La première version ne prouvait pas l'admission Studio ni le bornage des vrais 
 
 L'adaptation du parent ne change pas le modèle au milieu d'un Runner. Une proposition admise s'applique à la prochaine invocation du même travail. Une proposition refusée conserve le couple déjà admis. Preuves sous transport substitué. Pas de LIVE de cette capacité. L'ouverture de page web du matin reste sans cause nouvelle. Aucun mécanisme historique n'a été retiré : le conducteur conserve la reprise technique, le bail et l'état terminal.
 
+## 19. Qualification cognitive intégrée — 04/12
+
+Cinq demandes LIVE sur le build `xniGB4Gwgsx_F2Hn7N4bd`, préparation `prep_f2f2757a-5a08-4aa6-b46d-b6aa540a9fdb`, travail `cgw_fba628bf-03c9-45a8-84c4-57b5b9493a9c`. Rapport : [qualification cognitive intégrée](../../../validation-qualite/qualification-integree/rapport-qualification-cognitive-integree-20261204.md).
+
+Nora a cadré le besoin, cité les trois documents, cherché des références HSE, dit que les pages n'avaient pas été ouvertes, repris les acquis et laissé les arbitrages au Pilote. Le second tour s'est arrêté sur une limite technique après les lectures. Vingt-cinq recherches pour une demande. Sept générations cognitives ont demandé Terra medium ; le modèle appliqué reste UNVERIFIED. Le spécialiste n'a pas été appelé. Git non joué : aucun dépôt autorisé dans la base isolée. Le projet n'a pas été créé : le produit exige un nom inspecté. Le travail reste OPEN, interruption CONTINUE, suffisance SUFFICIENT, bail libre, readiness faux. Coût enregistré 0,1159 USD, couvertures PARTIAL et UNKNOWN. Le serveur isolé est arrêté. Réception non prononcée. N03 non repris.
+
 ## 18. Parcours produit intégré — 04/12
 
 Le chemin prouvé est `postUserMessageAndNora`, puis `runNoraCognitiveTurn`, puis `generateNoraReply`, avec le SDK réel, un transport substitué et PostgreSQL `sfia_next_e2e`.

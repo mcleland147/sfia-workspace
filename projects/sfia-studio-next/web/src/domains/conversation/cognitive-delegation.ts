@@ -113,12 +113,22 @@ function refDenied(name: string, raw: string, allowedRefs: string[]): boolean {
     const id = String(parsed.subjectId ?? parsed.knowledgeId ?? parsed.id ?? "");
     return !allowedRefs.includes(id);
   }
+  if (name === "compare_git_refs") {
+    const repo = String(parsed.repositoryId ?? "");
+    const base = String(parsed.base ?? "");
+    const head = String(parsed.head ?? "");
+    if (!repo || !base || !head) return true;
+    return !(
+      gitCallAllowed(allowedRefs, repo, "", base) &&
+      gitCallAllowed(allowedRefs, repo, "", head)
+    );
+  }
   if (GIT_READS.has(name)) {
     return !gitCallAllowed(
       allowedRefs,
       String(parsed.repositoryId ?? ""),
       String(parsed.path ?? ""),
-      String(parsed.ref ?? parsed.baseRef ?? parsed.headRef ?? ""),
+      String(parsed.ref ?? ""),
     );
   }
   return false;
@@ -213,6 +223,7 @@ export function buildReadOnlySpecialistTool(input: {
   parentModelId: string;
   parentEffort: string;
   readTools: SdkTool[];
+  onDelegated?: () => void;
 }) {
   return tool({
     name: READ_ONLY_SPECIALIST_TOOL,
@@ -220,7 +231,13 @@ export function buildReadOnlySpecialistTool(input: {
       "Délégation facultative de lecture. À utiliser seulement si une lecture bornée de documents ou de Git apporte plus qu'une réponse directe. Pas pour une question simple. Pas pour le web. Pas pour écrire, décider ou lancer un effet.",
     parameters: specialistMissionSchema,
     strict: true,
-    execute: async (params, context) => {
+    execute: async (params, context, details) => {
+      const signal = (details as { signal?: AbortSignal } | undefined)?.signal;
+      if (signal?.aborted) {
+        throw signal.reason instanceof Error
+          ? signal.reason
+          : new DOMException("The operation was aborted.", "AbortError");
+      }
       const prepared = prepareSpecialistInvocation({
         mission: params as SpecialistMission,
         parentModelId: input.parentModelId,
@@ -258,10 +275,17 @@ export function buildReadOnlySpecialistTool(input: {
         if (!admission.ok) {
           throw new SpecialistResourceRefusedError(admission.reason);
         }
-        return (nested as { invoke: (ctx: unknown, input: string) => Promise<unknown> }).invoke(
-          context,
-          raw,
-        );
+        if (signal?.aborted) {
+          throw signal.reason instanceof Error
+            ? signal.reason
+            : new DOMException("The operation was aborted.", "AbortError");
+        }
+        input.onDelegated?.();
+        return (
+          nested as {
+            invoke: (ctx: unknown, input: string, details?: unknown) => Promise<unknown>;
+          }
+        ).invoke(context, raw, details);
       });
     },
   });

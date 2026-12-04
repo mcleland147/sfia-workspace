@@ -1,6 +1,10 @@
 # ML5 — Allocation cognitive adaptative et FinOps
 
-## Checkpoint courant — 04/12/2026 : allocation observée sur le parcours produit
+## Checkpoint courant — 04/12/2026 : qualification LIVE
+
+Sept générations cognitives ont demandé Terra medium pendant la qualification. Vingt-cinq recherches publiques ont demandé le même modèle. Le modèle appliqué reste UNVERIFIED. Le coût enregistré est 0,1159 USD, couvertures PARTIAL et UNKNOWN. Les frais d'appel de recherche et le comptage natif ne sont pas établis dans ce total. CT-10/11 restent différés.
+
+## Checkpoint précédent — 04/12/2026 : allocation observée sur le parcours produit
 
 La poursuite d'un travail qui propose Terra medium demande ce modèle au fournisseur. Le premier tour reste Luna medium. Terra high n'est pas émis. Ce n'est pas un changement au milieu du Runner, ni une qualification LIVE. CT-10/11 restent différés. NOT ADOPTED.
 

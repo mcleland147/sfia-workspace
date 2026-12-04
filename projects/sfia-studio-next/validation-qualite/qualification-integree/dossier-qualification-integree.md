@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## Checkpoint courant — 04/12/2026 : parcours produit intégré, qualification non engagée
+## Checkpoint courant — 04/12/2026 : qualification cognitive intégrée, réception non prononcée
+
+[Rapport](rapport-qualification-cognitive-integree-20261204.md). Build servi `xniGB4Gwgsx_F2Hn7N4bd`. Cinq réponses persistées et revues dans le navigateur. Réserves : limite technique au second tour, ouvertures de pages échouées sans cause nouvelle, 25 recherches, travail OPEN / CONTINUE malgré SUFFICIENT, Git non joué, modèle appliqué non vérifié. Coût enregistré 0,1159 USD, couverture incomplète. NOT ADOPTED. N03 non repris.
+
+## Checkpoint précédent — 04/12/2026 : parcours produit intégré, qualification non engagée
 
 Le parcours `postUserMessageAndNora` a été exécuté avec le SDK réel, un transport substitué et PostgreSQL `sfia_next_e2e`. Délégation Terra medium, allocation à la poursuite du même travail, refus de Terra high, recherche scriptée et ouverture refusée sans relance. Ce n'est pas une qualification cognitive LIVE. La cause de l'ouverture de page du matin n'est pas établie. D7 intégré et CT-10/11 restent ouverts. NOT ADOPTED.
 

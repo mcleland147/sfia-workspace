@@ -1265,6 +1265,9 @@ async function runLiveWithToolsInner(
           name?: string;
           execute?: (input: unknown, ...rest: unknown[]) => Promise<unknown>;
         }>,
+        onDelegated: () => {
+          sourceJournal.operations.delegation += 1;
+        },
       }),
     ];
     // C12 — D8 evidence reads bound to attempt (CA-08). Never arbitrary paths.
@@ -1733,7 +1736,9 @@ async function runLiveWithToolsInner(
       });
 
       const toolsUsedOnError =
-        policy.budgets.maxD4ToolCalls - initialBudget.remainingCalls;
+        policy.budgets.maxD4ToolCalls -
+        initialBudget.remainingCalls +
+        sourceJournal.operations.delegation;
       const diag = extractProviderErrorDiagnostics(streamErr, {
         phase: streamingDelivered ? "non_stream_after_output" : "non_stream_run",
         streamingDelivered,
@@ -1866,7 +1871,10 @@ async function runLiveWithToolsInner(
         });
       }
 
-      const toolsOnErr = policy.budgets.maxD4ToolCalls - initialBudget.remainingCalls;
+      const toolsOnErr =
+        policy.budgets.maxD4ToolCalls -
+        initialBudget.remainingCalls +
+        sourceJournal.operations.delegation;
       const sourcesOnErr = sourceJournal.entries.slice();
       const consulted = sourcesOnErr.filter(
         (s) =>
@@ -1971,7 +1979,10 @@ async function runLiveWithToolsInner(
 
   await Promise.all(liveActivityFlushQueue);
 
-  const toolCallsObserved = policy.budgets.maxD4ToolCalls - initialBudget.remainingCalls;
+  const toolCallsObserved =
+    policy.budgets.maxD4ToolCalls -
+    initialBudget.remainingCalls +
+    sourceJournal.operations.delegation;
   const d4CharsReturned = policy.budgets.maxD4CharsReturned - initialBudget.remainingChars;
 
   if (!content || qualification.status === "UNAVAILABLE") {

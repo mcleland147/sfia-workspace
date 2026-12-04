@@ -107,6 +107,34 @@ describe("read-only specialist admission", () => {
     }));
     expect(String(rightRef)).toContain("content");
     expect(reads).toBe(2);
+    const compare = tool({
+      name: "compare_git_refs",
+      description: "compare",
+      parameters: z.object({
+        repositoryId: z.string(),
+        base: z.string(),
+        head: z.string(),
+      }),
+      execute: async () => {
+        reads += 1;
+        return "diff";
+      },
+    });
+    const compared = fenceSpecialistTool(compare, ["repo_ok@main"]);
+    const wrongHead = await compared.invoke?.({}, JSON.stringify({
+      repositoryId: "repo_ok",
+      base: "main",
+      head: "dev",
+    }));
+    expect(String(wrongHead)).toContain("SPECIALIST_REF_OUT_OF_SCOPE");
+    expect(reads).toBe(2);
+    const bothMain = await compared.invoke?.({}, JSON.stringify({
+      repositoryId: "repo_ok",
+      base: "main",
+      head: "main",
+    }));
+    expect(String(bothMain)).toContain("diff");
+    expect(reads).toBe(3);
     expect(READ_ONLY_SPECIALIST_TOOL).toBe("consulter_specialiste_lecture");
   });
 
