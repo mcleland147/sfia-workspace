@@ -2,8 +2,8 @@
 
 | Champ | Valeur |
 |---|---|
-| Version | v0.2 — 3 décembre 2026 (Europe/Paris) |
-| Statut | **DOCUMENTED / CANDIDATE — CONCEPTION IN PROGRESS** ; cartographies statiques partielles, pas VALIDATED SPEC |
+| Version | v0.3 — 4 décembre 2026 (Europe/Paris) |
+| Statut | **DOCUMENTED / CANDIDATE — MORRIS ARBITRATION REQUIRED** ; cartographies statiques partielles et socle cible proposé, pas VALIDATED SPEC |
 | Périmètre | SFIA Studio Next exclusivement ; R5 / ML5, convergence OpenAI–Studio et efficience cognitive |
 | Autorité | Morris arbitre produit, architecture, gouvernance et Git ; le Pilote exerce HumanDecision dans le produit |
 | Base documentaire distante | `fix/next-cognitive-investigation-efficiency@e6c20db25bddeefe8f3bfd7f73e02adc427bb137` |
@@ -298,7 +298,7 @@ Sources RG-TRJ et §§2.1–2.5. Code : [PILOTAGE_OPERATIONS](https://github.com
 | OPEN_CYCLE / CLOSE_CYCLE / TRANSITION_CYCLE | Prépare/recommande, qualifie acte humain | GO du Pilote, état courant/cycle unique, cible et restrictions ; effets distincts constatés | Analyse seulement |
 | CHOOSE_METHOD / REPLACE_METHOD / WITHDRAW_METHOD | Compare et propose, qualifie acte | D5 tient référence effective ; D6 autorité et historique ; pas d'activation CKI induite par préférence | Analyse seulement |
 
-Les 13 opérations de PILOTAGE_OPERATIONS incluent aussi les six opérations de gouvernance détaillées au §7.7. Le propriétaire commande les transitions ; Nora ne devient pas propriétaire de l'état. Un GO conversationnel clair peut être recevable sans second clic systématique (selon contrat applicable). Un changement de méthode/CKI ne constitue pas un lancement Cursor.
+Les 13 opérations de PILOTAGE_OPERATIONS incluent aussi les cinq opérations de gouvernance détaillées au §7.7. Le propriétaire commande les transitions ; Nora ne devient pas propriétaire de l'état. Un GO conversationnel clair peut être recevable sans second clic systématique (selon contrat applicable). Un changement de méthode/CKI ne constitue pas un lancement Cursor.
 
 ### 7.7 D6 — Décisions, restrictions et mandats
 
@@ -457,6 +457,184 @@ Aucune séparation physique, microservice, table, queue ou nouveau moteur n'est 
 
 Conduite et délégation ne doivent pas empêcher Nora d'approfondir elle-même une source. Une recherche ciblée peut exploiter un extrait probant ; un audit exhaustif doit prouver son périmètre. Une absence de données ou de permission doit être explicitée. Une réponse cognitive peut être terminée alors qu'un projet possède des questions ouvertes ou qu'une réalisation est bloquée. Un résultat durable doit rester récupérable indépendamment de la connexion initiale, sans relancer une génération déjà terminée.
 
+### 9.1 Proposition de socle minimal — v0.3, soumise à arbitrage
+
+Actualisation du 04/12/2026, Europe/Paris. Base documentaire `f71b3b9c0e473cf77d0624ca7e28f3fc00358cbc`, code inchangé `7391b90a`, main `d0544f44`. Morris a donné le GO de poursuite de la conception dans ce document. Les choix ci-dessous sont **PROPOSED — MORRIS ARBITRATION REQUIRED**, non une nouvelle décision normative. Mandat documentaire de mise à jour de ce seul fichier ; les contrats validés et la Roadmap restent inchangés.
+
+**Résultat produit recherché :** le Pilote demande une analyse, un conseil, un document ou une opération en langage naturel ; Nora conduit le travail de façon autonome et proportionnée, utilise ses outils et peut déléguer des tâches indépendantes ; Studio fournit des services et garantit l'autorité, la sécurité, l'intégrité, la continuité et la réalité des effets. Le Pilote ne doit pas apprendre les mécanismes d'exécution ou relancer artificiellement un travail cognitif déjà engagé. La qualité cognitive est une condition d'acceptation, la performance un résultat à mesurer, la simplicité une exigence de conception.
+
+Trois alternatives examinées à ce stade :
+
+| Option | Principe | Appréciation |
+|---|---|---|
+| A — Conserver et optimiser le conducteur multisegment | Réduire les causes connues à l'intérieur des boucles actuelles | Risque de maintien des interdépendances et de nouveaux correctifs ; non recommandée comme cible par défaut |
+| B — Conduite native, délégation adaptative et support technique Studio | Un Runner principal dans le nominal ; agents-en-outils facultatifs ; reprise/effets techniques séparés | **Recommandée à arbitrer** : réutilise le SDK et les propriétaires, vise le retrait des boucles cognitives redondantes |
+| C — Migration vers une orchestration hébergée ou moteur propriétaire multi-agent | Nouveau runtime ou orchestration généralisée | Non privilégiée : changement de dépendances, de frontières et de persistance non justifié par les preuves actuelles |
+
+L'option B n'est pas « augmenter maxTurns et supprimer les guards ». Elle ne présume pas non plus qu'un seul appel HTTP ou un seul run couvre toute mission. Elle conserve une seule conduite cognitive logique, avec frontières techniques et métier seulement lorsque nécessaires. Mono-agent direct et multi-agent adaptatif constituent deux modalités du **même** chemin nominal, pas deux architectures permanentes.
+
+### 9.2 Architecture d'exécution et contrats entre responsabilités
+
+```mermaid
+flowchart TD
+ P[Pilote] --> T[Commande de tour D3]
+ T --> A[Contexte et admission Studio]
+ A --> N[Nora : Runner Agents SDK]
+ N <-->|consultation| O[Outils directs]
+ N <-->|délégation facultative| C[Spécialistes Agents as Tools]
+ C <-->|lecture bornée| O
+ O --> D[Services propriétaires]
+ D --> O
+ N --> Q[Résultat cognitif et qualification utile]
+ Q --> V[Validation structurelle et persistance pré-effet]
+ V -->|si effet demandé et admissible| E[Coordination des effets existante]
+ E --> D
+ D -->|faits et état observés| E
+ E --> R[Restitution durable]
+ V -->|sans effet| R
+ E -.->|si analyse nouvelle indispensable| N
+ R --> P
+ A --- F[Frontière fournisseur et enveloppe de ressources]
+ N --- F
+ C --- F
+ D --> PG[(PostgreSQL Studio)]
+ T --> PG
+ R --> PG
+```
+
+Schéma de responsabilités et chemins conditionnels. D3 reste le domaine d'hébergement et de conduite Nora ; aucun nouveau microservice, bus, queue, table ou moteur imposé. L'admission initiale ne classe pas intellectuellement la demande. Les services retournent des faits, résultats, restrictions, limites et erreurs ; ils ne décident pas de la stratégie de recherche ni de la valeur cognitive marginale. La boucle native peut contenir plusieurs réponses modèle, appels d'outils et délégations. Les validations de format/identité et les effets ne sont pas un second moteur sémantique.
+
+| Contrat logique | Entrée | Sortie / responsabilité |
+|---|---|---|
+| D3 technique → Nora | Message USER authentifié, contexte courant, contraintes explicites, ressources/outils admis, références utiles | Nora comprend et conduit ; pas de plan obligatoire généré par Studio |
+| Nora → service | Opération identifiée, arguments bornés, cible/référence | Service vérifie scope et droit ; données/résultat réels, version, limite, erreur ; pas d'instruction intellectuelle imposée |
+| Nora → spécialiste | Objectif local, données minimales autorisées, outils et ressources admis | Résultat sourcé et limites ; aucune autorité sur le parent ni mutation métier |
+| Nora → propriétaire d'effet | Qualification canonique, opération et paramètres, dépendances/restrictions, source USER si applicable | Qualification durable avant effet ; contrôle du propriétaire, acte humain lorsque requis, résultat réel |
+| D3 → Pilote | Réponse utile et état réel des productions/effets, références, limites | Restitution durable indépendamment du transport ; attente explicite uniquement si besoin réel |
+
+Identité, scope, droits, politique et identifiants de corrélation sont résolus côté Studio, jamais fournis comme autorité par le modèle. Aucun nouveau catalogue de permissions parallèle. Les interfaces/types existants restent la base ; seules les modifications justifiées par les preuves seront spécifiées.
+
+### 9.3 Conduite nominale : simplifier le conducteur, non perdre sa capacité
+
+**Proposition :** faire de la boucle Runner native le chemin de travail nominal. Nora qualifie et agit dans le même travail logique ; elle choisit les lectures, approfondit, délègue si utile, interprète et restitue. Elle ne s'arrête pas à chaque étape pour fournir à Studio une appréciation de progression à faire valider. Les contrôles techniques du fournisseur et des outils continuent à s'appliquer à chaque effet réel. Une limite véritable arrête ou suspend honnêtement l'exécution, sans inventer une question au Pilote.
+
+AS-IS confirmé : [nora-adapter.ts L1401–1530](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts#L1401-L1530) instancie Agent avec modèle/effort admis, outils, outputType puis run non-stream sous maxTurns et AbortSignal. [run-nora-cognitive-turn.ts L1980–2020](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts#L1980-L2020) combine frontière technique, openDiscoveredWeb et semanticContinueWork ; la boucle externe peut relancer une génération. La logique terminale séparée peut retenir OPEN si la disposition COMPLETE contredit des informations nécessaires. L'incident Equipéo montre un désalignement réel ; il ne prouve pas que toutes les gardes ni toutes les frontières de segments sont inutiles.
+
+| Mécanisme actuel | Disposition cible proposée | Exit conditionnel |
+|---|---|---|
+| Probe initial de rattachement | Intégrer le rattachement sémantique à la conduite nominale si possible ; vérification d'identité propriétaire | Reprise de sujet, nouveau sujet, sas/projet et plusieurs travaux distincts prouvés sans génération de classification obligatoire |
+| Segmentation intellectuelle systématique | Retirer du nominal ; conserver frontières techniques nécessaires | Qualité, production longue, ressources et reprises démontrées |
+| Reconduction automatique du conducteur | Retirer la reconduction d'une boucle cognitive ; une seule gestion des frontières réelles | Pas de remise à zéro des budgets, pas d'abandon silencieux, reprise démontrée |
+| Empreinte de progrès sémantique, réinjection systématique de travail restant | Retrait proposé ; conserver observation factuelle et protection contre dérive technique | Pas de répétitions injustifiées, questions et preuves conservées, exhaustivité honnête |
+| Consolidation et résolution terminale | Simplifier, enregistrer le résultat cognitif de Nora et vérifier les invariants d'état ; aucun nouveau jugement intellectuel | Contradictions de sortie traitées explicitement, pas de faux COMPLETE/OPEN actif |
+| Checkpoint / lease / fence / CAS / idempotence | Préserver le besoin, réduire le payload et le nombre de points au nécessaire | Perte de transport, concurrence, restart, génération tardive, effets non dupliqués |
+| Coordination déterministe d'effets | Conserver les mécanismes propriétaires applicables | Dépendances d'effets et relecture réelle maintenues |
+
+Le conducteur devient un support technique de l'exécution et de la reprise, éventuellement réduit à des fonctions des composants existants. Pas de nouveau conducteur cognitif à côté de l'ancien. Aucun retrait avant preuve et GO ; pas de fallback silencieux vers l'ancien chemin. Garder les validations des engagements explicitement demandés (couverture exhaustive, production intégrale), et exposer leur non-satisfaction comme limite factuelle ou anomalie de contrat. Ne pas transformer une validation en relance intellectuelle automatique ni ignorer une contradiction réelle. Si sortie structurellement invalide : correction de format bornée selon politique à définir ou état d'échec explicite, jamais invention d'un résultat ou effet.
+
+### 9.4 Qualification et restitution : contrat proportionné
+
+Conserver la compréhension sémantique canonique de Nora et les principes SEM. Le mécanisme de sortie structurée existe ; il n'y a pas de raison démontrée de le remplacer par une deuxième classification. Pour le premier socle, conserver la compatibilité de l'enveloppe validée, des intents et des sorties consommateurs. Réduire ensuite les champs effectivement devenus inutiles, après inventaire et preuve ; préférer des informations optionnelles/contextuelles, sans multiplier des schémas ou un appel de routage par type de demande.
+
+| Demande | Contrat utile |
+|---|---|
+| Conversation simple | Réponse naturelle ; qualification minimale sans état d'investigation artificiel |
+| Investigation | Résultat cognitif, références et limites ; couverture demandée et questions déterminantes si applicables |
+| Production longue | Contenu intégral distinct de la réponse conversationnelle, versions et propriétaire D4/D7 |
+| Opération interne admise | Proposition typée, résultat propriétaire vérifié et corrélé ; pas d'autorisation humaine systématique |
+| Effet soumis à mandat | Intent et paramètres, restrictions, dépendances, cible et acte applicable ; qualification durable pré-effet |
+| Attente ou limite | Cause réelle (information/décision requise, limite technique, accès refusé, résultat inconnu) et suite utile |
+
+Les modes EXPLAIN / EXPLORE / PREPARE / REQUEST_EFFECT gardent leur sens ; ne pas leur donner une sémantique de permission universelle. En particulier, DRAFT et capitalisation sont des mutations internes encadrées, distinctes d'une autorisation d'exécution. Conserver la possibilité D4 de capitaliser sans confirmation rituelle et D7 de préparer une proposition durable sans lancer Cursor. Respecter les décisions SEM complémentaires, dont outputType + Zod privilégié et qualification durable avant effet. Aucun nouveau format public ou changement de schéma adopté ici.
+
+Nominal sans effet : résultat final du Runner → validation de la structure utile → persistance et restitution. Avec effet : résultat/qualification → contrôle/écriture pré-effet → propriétaire → restitution des faits ; une nouvelle étape Nora seulement si elle doit réellement interpréter ces faits, élaborer la suite ou produire un résultat dépendant. Ne pas réappeler le modèle systématiquement pour annoncer un effet déterministe. Aucun changement de la frontière des mutations à l'intérieur du Runner ni remplacement des propriétaires par des outils mutatifs autonomes proposé pour le premier socle.
+
+### 9.5 Allocation cognitive : choix Nora, admission Studio
+
+Proposition : conserver le modèle/effort initial actuellement admis (Luna medium v0.2) jusqu'à arbitrage séparé. Nora peut décider de mobiliser les outils ou spécialistes disponibles ; elle peut proposer une ressource différente si le besoin le justifie. Studio admet ou refuse cette ressource et applique les limites, sans reclasser l'intention. Un spécialiste peut disposer d'une configuration modèle/effort propre via Agent.asTool ; ce n'est pas une preuve d'allocation optimale et aucune affectation Luna/Terra/Sol par spécialité n'est décidée.
+
+| Situation | Comportement candidat |
+|---|---|
+| Demande ordinaire | Démarrage direct avec ressource admise, aucune classification préalable obligatoire |
+| Besoin d'une consultation | Appels directs, parallélisme si opérations indépendantes et compatibilité vérifiée |
+| Besoin d'expertise ou contexte isolé | Nora délègue à une capacité spécialisée admise |
+| Ressource parent inadaptée | Nora propose une adaptation ; étudier primitive SDK sûre ou frontière technique explicite avec reprise de contexte ; pas de changement arbitraire en cours de run |
+| Refus/indisponibilité/limite réelle | Retour explicite ; Nora adapte dans le périmètre restant ou restitue limite ; pas de substitution silencieuse |
+
+**Point de faisabilité critique :** maxTurns actuel (2/8/8 selon profils) est lié au découpage ; le retirer du chemin multisegment sans requalifier le nominal pourrait interrompre des demandes légitimes. Ne pas supprimer ni augmenter ce paramètre aveuglément. Instruire compatibilité et calibration avec le SDK exact, l'usage des outils, la limite de restitution, et la frontière d'émission réelle. Examiner la suppression des profils si leur valeur résiduelle est couverte par un contrat de ressources plus simple. Les limites globales historiques 1M réévaluation / 2M administration / 120 segments restent références de l'existant jusqu'à arbitrage ; une éventuelle suppression de segmentation nécessite redéfinir la protection équivalente, pas convertir 120 segments en un nombre fictivement équivalent de requêtes. Les budgets parent/enfants doivent rester cumulés ; pas de réinitialisation par délégation ou reprise. Conserver réserve de restitution utile ou mécanisme équivalent démontré.
+
+### 9.6 Multi-agent minimal : Agents as Tools
+
+Architecture recommandée : manager pattern natif du SDK verrouillé, Nora reste agent principal ; spécialistes appelables comme outils, sans handoff de la conversation. La décision de déléguer est cognitive, non un routeur Studio. Les outils directs restent disponibles pour Nora. Première qualification : **un ensemble minimal de spécialistes read-only**, sans nombre de branches obligatoire ni catalogue par D1–D9. Choisir les spécialisations sur un cas de valeur réel ; par exemple investigation de sources indépendantes et analyse critique, sans présumer deux agents permanents nécessaires.
+
+Contrat logique de mission (candidat, sans nouveau registre durable ou schéma physique imposé) :
+
+| Élément | Nécessité |
+|---|---|
+| Mission | Objectif local clair, résultat attendu et limites de portée |
+| Contexte | Extraits et références nécessaires uniquement ; pas de copie systématique du Journal ou historique |
+| Scope technique | Identité parent et enfant, droits résolus par Studio, outils admis, frontière de données |
+| Ressource | Modèle/effort admis, concurrence et enveloppe partagée |
+| Résultat | Constats et conclusions attribuables, références exactes et couverture, contradictions, limites et état d'exécution |
+
+Le texte généré par Nora ne définit pas les droits de l'enfant. Le SDK peut partager un RunContext ; `Agent.asTool()` n'est pas un sandbox. Restreindre effectivement l'exposition des outils et les données par invocation, sans contexte parent implicite excessif. Un enfant n'écrit pas le Journal ou un document, n'enregistre pas de décision, ne crée pas de contrat/tentative et ne mutile pas un dépôt dans cette première qualification. Il ne dispose pas d'outils d'auto-délégation récursive par défaut. Nora peut demander une capitalisation selon D4 à partir d'un résultat enfant vérifié.
+
+Concurrence : exploiter les appels parallèles natifs d'outils avant de créer des spécialistes pour de simples lectures. Les missions indépendantes peuvent être parallélisées via les appels d'agents-en-outils si le Runner et les modèles le permettent réellement ; vérifier l'isolation du contexte, les réservations concurrentes, l'annulation parent/enfants, les erreurs partielles et la déduplication des usages. Les opérations dépendantes ou mutatives conservent leur séquencement propriétaire. Une branche échouée donne un résultat partiel/erreur explicite ; Nora apprécie l'impact, ne fabrique pas une réponse d'enfant. Pas d'annulation fictive d'un appel déjà parti.
+
+Le service WEB direct actuel reste inchangé dans son principe et ses protections ; aucune réintroduction de l'agent WEB imbriqué historique. Toute nouvelle délégation contenant de la recherche publique nécessite une qualification spécifique egress et séparation privé/public avant autorisation. Le premier cas proposé est interne/Git read-only, car la valeur du parallélisme cognitif peut y être comparée sans coupler le changement à la recherche publique.
+
+### 9.7 Continuité et persistance : sélectionner le minimum natif
+
+**Recommandation :** conserver la persistance métier PostgreSQL unique, les identités de conversation/tour/travail, les résultats et les états de propriétaires existants. Ne pas supprimer cognitiveWorks ni imposer un nouveau modèle de données avant inventaire des consommateurs, notamment D7. Étudier une représentation minimale pour les tours simples, sans modifier aujourd'hui le schéma ni l'identité des travaux. La cognition n'a pas besoin d'enregistrer un état intellectuel exhaustif à chaque génération.
+
+| Niveau de continuité | Choix candidat de premier socle |
+|---|---|
+| Pendant un run nominal | Historique d'exécution géré par le SDK ; pas de reconstruction propriétaire inter-segments sans frontière réelle |
+| Entre tours | Historique, contexte projet et Journal D4 actuels, consultation progressive ; réutiliser les mécanismes existants |
+| Travail interrompu/repris | État durable minimal et résultat partiel utile, revalidation de droits/versions/ownership ; évaluer RunState pour interruptions effectivement supportées |
+| Optimisation de contexte | Ne pas activer simultanément Session, chaining, Conversations et compaction ; sélectionner une primitive seulement si besoin et bénéfice démontrés |
+| Réponse déjà terminée | Relecture de la commande et du résultat durable Studio, sans nouvel appel Nora |
+
+Primitives indispensables au socle proposé : Runner, outils directs, sortie structurée compatible, AbortSignal, observation/admission existantes. Agents as Tools et parallélisme entrent dans la cible mais leur activation reste conditionnée à la qualification. **Session, previousResponseId, compaction, RunState, approvals SDK et streaming de réponse ne sont pas des prérequis cumulatifs.** RunState peut fournir une reprise technique d'états supportés, pas une promesse de reprise universelle après crash. La continuité fournisseur est déjà présente mais off par défaut ([planProviderContinuity L59–155](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/domains/conversation/provider-response-continuity.ts#L59-L155)). Ne pas l'activer sans preuve, compatibilité, politique de rétention et scope. Les tokens historiques restent facturables. Le contexte compacté n'est ni preuve inspectable ni connaissance canonique. Le filtrage des paramètres du compteur de tokens (provider-emission-frontier.ts L805–850) concerne le payload de comptage, pas une preuve de rejet de tous ces champs dans la requête Responses create ; vérifier le wire réel et les campagnes.
+
+Checkpoints : identité, scope, révision, cause technique ou attente réelle, résultats/propositions déjà établis et références nécessaires, sources/version/couverture, production partielle utile, consommations et état d'effets ; pas de stockage de chaînes privées de raisonnement ni de copie intégrale non nécessaire. Ne pas créer un second registre de vérité fournisseur. Aucun pivot de persistance, changement de rétention ou activation de service externe autorisé.
+
+### 9.8 États, interruptions et restitution durable
+
+Ne pas fusionner le statut de transport, le statut d'un tour, la conduite cognitive, la production, la readiness et l'autorité. Ne pas non plus multiplier les états pour chaque combinaison. Utiliser les états propriétaires existants et clarifier leur signification ; aucun nouvel enum adopté ici.
+
+| Situation | Vérité à conserver | Comportement attendu |
+|---|---|---|
+| Réponse finale suffisante, aucun effet | Tour terminal, résultat durable ; travail terminé si objectif atteint | Restituer, même si d'autres sujets projet restent ouverts |
+| Réponse utile, investigation explicitement partielle | Résultat et limites ; travail non terminé si objectif restant réel | Ne pas annoncer exhaustivité ou activité sans exécuteur |
+| Question métier déterminante | Attente de l'information/décision réelle | Nora formule la question nécessaire, pas de question technique artificielle |
+| Limite technique / annulation | Cause et travail éventuellement reprenable | Reprendre uniquement dans enveloppe et droits valides ; pas de nouvel effet sur interruption |
+| Contrat non prêt ou effet refusé | Cognition peut être achevée ; readiness/effet distinct | Expliquer obstacle, ne pas prolonger artificiellement la réflexion |
+| Effet incertain | État propriétaire UNKNOWN et identité stable | Réconcilier avant toute réémission ; pas de succès ni rollback fictif |
+| Résultat serveur terminal, ACK navigateur perdu | Résultat persisté et corrélation du tour | Récupération en lecture, aucune nouvelle génération |
+
+AS-IS : [reconcilePending, page projet L2173–2290](https://github.com/mcleland147/sfia-workspace/blob/7391b90ae93b25e12daae7383029458054b1a7f4/projects/sfia-studio-next/web/src/app/projects/%5BprojectId%5D/page.tsx#L2173-L2290) possède déjà lecture commande métier, lecture D3 par clé, snapshot et fallback POST de même clé. Le fallback n'est pas une garantie universelle de lecture seule ; la priorité est de qualifier la récupération du résultat réellement persistant, les cas où lookup échoue et les états métier encore inconnus. Préserver la protection de pending effet ; l'activité de Nora ne doit pas bloquer à tort les travaux indépendants ni simuler un exécuteur actif. Pas de nouvelle infrastructure de jobs décidée. Si la connexion initiale peut annuler une exécution qui devrait survivre, qualifier cette frontière et la solution la plus simple sur le runtime existant ; ne pas promettre que le background mode Responses couvre une mission SDK composée de plusieurs appels et outils.
+
+### 9.9 Trajectoire de transformation proposée et arbitrages
+
+Concevoir le modèle cible dans son ensemble (cognition, délégation, outils, autorité, continuité), puis construire avec des frontières de preuve réelles. Deux résultats de construction potentiels au sein de ML5, **sans mandats ouverts ni découpage final validé** : (i) nominal natif autonome et résultat durable, parité avec parcours utiles ; (ii) délégation adaptative et parallélisme qualifiés sur cette même base. Si les interfaces et risques le permettent, intégrer dans un macro-lot cohérent avec gate de référence mono-agent avant activation du multi-agent. La frontière est une nécessité de comparaison, pas une invitation à des micro-cycles ou POC isolés. Pas de quatrième correctif empirique au contrat d'efficience avant arbitrage.
+
+| Arbitrage à soumettre à Morris | Recommandation |
+|---|---|
+| Conduite nominale | Option B : Runner natif principal, retrait conditionnel des boucles intellectuelles propriétaires |
+| Qualification | Conserver SEM et outputType compatible, alléger les seules données inutiles après audit consommateurs |
+| Allocation | Défaut actuel conservé ; proposition cognitive distincte de l'admission ; adaptation parent/enfants à qualifier, profils et limites locales réexaminés |
+| Délégation | Agents as Tools adaptatif, première mission interne/Git read-only, pas de Handoffs nominal ni multi-agent systématique |
+| Outils et effets | Réutiliser services existants ; lectures directes/parallèles, qualification pré-effet et coordination propriétaire préservées |
+| Continuité | PostgreSQL unique, identités existantes, natif pendant le run ; primitives supplémentaires uniquement sur besoin démontré |
+| Restitution | Résultat durable récupérable indépendamment de la connexion ; vérifier récupération existante avant nouvelle infrastructure |
+
+Ces sept arbitrages ne sont pas des décisions acquises. Leur validation en contenu peut autoriser la finalisation d'un contrat d'architecture, pas une migration, suppression, changement de politique, promotion ou mandat Cursor implicite. Écarts avec la conception multisegment et le contrat v1.0 à traiter explicitement sous gate D2. Préserver SEM, DATA-01, ENV-01, autorité, nommage et source unique. WEB actuel et acquis FinOps ne sont pas remis en chantier par inertie.
+
+Avant gate technique : compléter le graphe réel des consommateurs des mécanismes à retirer, routes sas/projet/realization, contrats D4/D7/D8, effets D5/D6/D9, tests de reprise/persistance et frontières d'émission ; vérifier SDK installé et configuration admissible. Baseline code/conditions identiques, corpus utile couvrant demandes simples, D4/Git, investigation ciblée/exhaustive, qualité documentaire, multi-intentions, cas de refus, réponse perdue et concurrence. Mesurer résultat final réellement accessible, exactitude/profondeur/provenance, latence murale bout en bout, consommation parent+enfants, nombre de réinjections et appels, erreurs, coût partiel/inconnu ; ne pas assimiler benchmark substitué à LIVE. Évaluer la synthèse Equipéo persistée avant toute conclusion sur sa qualité ; aucun nouveau LIVE sans GO. Une simplification n'est reçue que si elle préserve les garanties et la qualité, démontre l'amélioration recherchée et retire effectivement les mécanismes devenus redondants. Si un mécanisme est encore nécessaire, le maintenir de manière explicitement justifiée plutôt que forcer sa suppression.
+
+**Gate proposé suivant :** arbitrage Morris des sept choix, puis conception détaillée des contrats réellement affectés et stratégie de transformation/test consolidée. Pas de code ni de Cursor à ce stade. R5 IN PROGRESS / ML5 OPEN / N03 ON HOLD.
+
 ## 10. Délégation adaptative et parallélisme
 
 Orientation de conception convenue : intégrer la possibilité multi-agent dès la conception, sans obligation de délégation ni catalogue permanent par domaine. Préférer Agents as Tools à Handoffs pour conserver Nora comme interlocutrice et autorité cognitive globale. Un service technique n'est pas un agent. Le mono-agent natif simplifié reste référence de comparaison ; délégation adaptative proposée à terme ; multi-agent systématique et orchestrateur propriétaire non privilégiés.
@@ -521,7 +699,7 @@ Qualification proposée, à détailler avant construction : baseline reproductib
 
 Trajectoire candidate au sein de ML5, pas de cycles documentaires indépendants :
 1. Compléter cartographie et frontières par opération (première matrice approfondie v0.2 ; lacunes techniques §7.12 à lever proportionnellement avant gate).
-2. Concevoir et arbitrer le socle minimal, sélectionner les primitives nécessaires seulement ; qualifier compatibilité et blast radius.
+2. Concevoir et arbitrer le socle minimal (proposition v0.3 §§9.1–9.9), sélectionner les primitives nécessaires seulement ; qualifier compatibilité et blast radius.
 3. Construire, si GO, un nominal natif simplifié avec preuves intégrées et non-régression. Démontrer une référence mono-agent, sans abandonner les invariants de continuité.
 4. Introduire, si GO et valeur, une délégation bornée read-only et comparer à la référence ; étendre seulement après preuve.
 5. Qualification intégrée et exit des mécanismes remplacés sous gates distincts ; alignement Roadmap, architecture, contrats, tests et delivery dans les lots concernés. Pas d'adoption anticipée.
@@ -543,8 +721,9 @@ Les étapes décrivent des résultats et gates candidats, pas des mandats Cursor
 | Séparation readiness / travail / état terminal | À concevoir avec D7, D6, D8 et preuves |
 | Persistance, rétention et migrations éventuelles | Aucun pivot autorisé |
 | Performance et qualité comparatives | NON MESURÉES ; pas de LIVE nouveau |
-| Architecture cible et stratégie de transformation | CANDIDATE — MORRIS ARBITRATION REQUIRED |
+| Architecture cible minimale | Proposition v0.3 §§9.1–9.9 — MORRIS ARBITRATION REQUIRED |
+| Stratégie de transformation et contrats détaillés | À consolider après arbitrages et qualification de faisabilité |
 
 Limites : lectures Git ciblées, pas de graphe exhaustif, tests non exécutés, état local et runtime non observés directement ; pas d'inspection visuelle des PNG fondateurs ; pas de réception de la qualité de la synthèse Equipéo. Les anciennes études de convergence sont des sources de capitalisation, pas des autorisations actuelles. Les liens externes documentaires et compatibilités API devront être revérifiés avant choix technique.
 
-**Prochaine contribution : instruire dans ce même document la conception du socle cible minimal et les arbitrages d'architecture, sur la base de la matrice D1–D9 approfondie.** Compléter les preuves et inventaires nécessaires au choix des mécanismes avant le gate correspondant. Aucun changement de baseline, de gouvernance ni de produit ne résulte de la publication de cette version.
+**Prochaine contribution : revue et arbitrage Morris des sept choix du socle cible minimal (§9.9), puis conception détaillée des contrats affectés et stratégie de transformation/qualification dans ce même document.** Compléter les preuves et inventaires nécessaires avant le gate technique. Aucun changement de baseline, de gouvernance ni de produit ne résulte de la publication de cette version.
