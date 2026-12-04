@@ -1,6 +1,10 @@
 # SFIA Studio Next — Suivi des travaux ML5 : réalisation gouvernée, résultats et continuité
 
-## Checkpoint courant — 03/12/2026 : qualification comportementale suspendue
+## Checkpoint courant — 04/12/2026 : socle nominal en construction locale
+
+Base `72509f5a`. Le conducteur n'enchaîne plus un segment intellectuel sur CONTINUE, une URL découverte ou un travail restant. Une réponse COMPLETE et suffisante clôt le travail. La délégation n'est pas activée. Construction non commitée. Pas de LIVE. Le checkpoint du 03/12 reste l'état de l'essai Equipéo.
+
+## Checkpoint — 03/12/2026 : qualification comportementale suspendue
 
 Essai utilisateur DEV WEB approfondi Equipéo du 03/12/2026 sur candidat `7391b90a`, build `WbRA397NzCIeK0Hi_0fLt` : ~12 min perçues, 25 requêtes fournisseur recensées, 6 groupes de segments, 1 066 810 tokens (somme des lignes affichées), 589 s de durée de générations affichée, estimation partielle 0,61 USD, frais WEB inconnus, aucune restitution finale. Interruption/reprise et tentative non résolue côté interface ; état terminal serveur non établi. **LIVE WEB USER OUTCOME FAILED — EFFICIENCY NOT VALIDATED.**
 

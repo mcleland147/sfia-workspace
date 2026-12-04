@@ -739,7 +739,7 @@ describe("finalization of continuation, termination and admission", () => {
     }
   });
 
-  it("R01 necessary remaining work blocks completion without an open determinant question", () => {
+  it("R01 a sufficient COMPLETE result finishes despite leftover remaining work", () => {
     const terminal = resolveCognitiveWorkTerminalStatus({
       suspended: false,
       production: { status: "IDLE" },
@@ -760,7 +760,7 @@ describe("finalization of continuation, termination and admission", () => {
         inventoryDenied: 0,
       },
     });
-    expect(terminal.status).toBe("OPEN");
+    expect(terminal.status).toBe("COMPLETE");
     expect(terminal.awaitPilot).toBe(false);
   });
 

@@ -1,3 +1,17 @@
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-CONDUCTION-LOCAL
+
+- **date_local**: 2026-12-04 (Europe/Paris)
+- **lane**: construction locale. Aucun redémarrage DEV ni RECETTE. Aucune migration.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **base_main**: `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
+- **head_initial**: `72509f5a51315a04254708654a8a5f799d8459c3`
+- **construction_sha**: non attribué. Le commit produit n'est pas autorisé par ce mandat.
+- **capacite**: socle nominal mono-agent. La délégation n'est pas activée.
+- **schema_revision**: inchangé, `031`.
+- **preuves**: tests unitaires du conducteur, de la terminaison, de la restitution, de l'allocation initiale, du garde d'émission et d'un Runner réel sous transport substitué. Pas de LIVE.
+- **reserves**: référence mono-agent non revue. Qualité cognitive et efficience non mesurées. Délégation en attente du gate.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-FINOPS-OBSERVABILITY-FINALIZATION
 
 - **date_local**: 2026-12-03 (Europe/Paris)

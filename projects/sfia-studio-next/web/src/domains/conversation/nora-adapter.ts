@@ -29,6 +29,7 @@ import { extractProviderUsageFromRunResult } from "./provider-usage";
 import {
   assertSdkInvocationAdmission,
   attachConfiguredLiveCampaignFromEnv,
+  bindCognitiveResourceGuard,
   bindProviderContinuityContext,
   ensureFrontierOpenAIClientInstalled,
   getHttpAttemptsSnapshot,
@@ -105,6 +106,15 @@ export type NoraGenerateInput = {
   };
   /** E03/E04 FinOps attribution when running inside a cognitive work segment. */
   cognitiveWorkId?: string | null;
+  /**
+   * Tokens already counted on the cognitive work, before this run.
+   * Binds the operational emission ceiling. Not a new budget.
+   */
+  workResources?: {
+    inputTokens?: number | null;
+    outputTokens?: number | null;
+    segmentCalls?: number | null;
+  } | null;
   segmentIndex?: number | null;
   /**
    * Identities already known for the usage row.
@@ -2377,6 +2387,9 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
             : null);
         const chain = input.continuityChain ?? null;
         bindProviderContinuityContext({ studio, chain });
+        if (input.workResources) {
+          bindCognitiveResourceGuard(input.workResources);
+        }
         if (studio) {
           const plan = planProviderContinuity({
             mode: resolveProviderContinuityMode(),

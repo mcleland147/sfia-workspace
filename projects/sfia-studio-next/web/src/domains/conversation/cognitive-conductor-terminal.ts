@@ -92,14 +92,21 @@ export function resolveCognitiveWorkTerminalStatus(input: {
       investigation.inventoryTotal;
 
   const necessaryRemaining = necessaryRemainingWork(investigation, qualification);
+  const sufficiencyEstablished =
+    investigation?.sufficiency === "SUFFICIENT" ||
+    qualification?.investigationSufficiency === "SUFFICIENT";
+  // A sufficient COMPLETE result is the cognitive close. Leftover remaining-work
+  // strings do not keep an executor running. An insufficient or contradicted
+  // COMPLETE stays open as an explicit output contradiction, without a relaunch.
+  const blockingRemaining = necessaryRemaining && !(dispositionComplete && sufficiencyEstablished);
 
   // A COMPLETE disposition does not finish an unestablished objective,
-  // a still-open determinant, necessary remaining work, or an uncovered exhaustive perimeter.
+  // a still-open determinant, or an uncovered exhaustive perimeter.
   const contradictoryComplete =
     dispositionComplete &&
     (sufficiencyInsufficient ||
       realOpenDeterminant ||
-      necessaryRemaining ||
+      blockingRemaining ||
       exhaustiveUnresolved);
 
   // IN_PROGRESS = production réellement engagée — ne pas clôturer.
@@ -110,7 +117,7 @@ export function resolveCognitiveWorkTerminalStatus(input: {
     awaitPilot ||
     disposition === "CONTINUE" ||
     contradictoryComplete ||
-    necessaryRemaining ||
+    blockingRemaining ||
     (!dispositionComplete && (realOpenDeterminant || exhaustiveUnresolved)) ||
     productionIncomplete;
 

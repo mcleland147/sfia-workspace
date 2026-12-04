@@ -37,6 +37,7 @@ import {
   type CognitiveModelId,
   type ResourceAdmissionMode,
 } from "./cognitive-resources";
+import { cognitiveEnvelopeLimits } from "./cognitive-work";
 
 function admissionModeFromEnv(
   env: NodeJS.ProcessEnv = process.env,
@@ -254,6 +255,25 @@ type FrontierStore = {
     studio: StudioContinuitySnapshot | null;
     chain: ProviderChainRef | null;
   };
+  /**
+   * Cumulative cognitive-work ceiling for the operational path (no campaign).
+   * Shared by reference with child invocations. Not a second ledger.
+   */
+  cognitiveGuard: CognitiveResourceGuard | null;
+};
+
+export type CognitiveResourceGuard = {
+  committedTokens: number;
+  measuredThisRun: number;
+  inFlight: number;
+  unknownUnreconciled: boolean;
+  restitutionSpent: boolean;
+  reevalNoted: boolean;
+  maxTokens: number;
+  reevalTokens: number;
+  maxSegments: number;
+  reserve: number;
+  segmentCalls: number;
 };
 
 const als = new AsyncLocalStorage<FrontierStore>();
@@ -446,6 +466,7 @@ function emptyStore(): FrontierStore {
     nativeInputCount: null,
     responseUsageObserved: [],
     continuity: { studio: null, chain: null },
+    cognitiveGuard: null,
   };
 }
 
@@ -1401,6 +1422,103 @@ export function assertSdkInvocationAdmission(input: {
 }
 
 /**
+ * Bind the current cognitive work's already-counted tokens to this ALS turn.
+ * Child invocations share the same object. Absent guard: historical behavior.
+ */
+export function bindCognitiveResourceGuard(input: {
+  inputTokens?: number | null;
+  outputTokens?: number | null;
+  segmentCalls?: number | null;
+} | null): CognitiveResourceGuard | null {
+  const s = als.getStore();
+  if (!s) return null;
+  if (!input) {
+    s.cognitiveGuard = null;
+    return null;
+  }
+  const limits = cognitiveEnvelopeLimits();
+  const guard: CognitiveResourceGuard = {
+    committedTokens:
+      Math.max(0, Number(input.inputTokens ?? 0) || 0) +
+      Math.max(0, Number(input.outputTokens ?? 0) || 0),
+    measuredThisRun: 0,
+    inFlight: 0,
+    unknownUnreconciled: false,
+    restitutionSpent: false,
+    reevalNoted: false,
+    maxTokens: limits.maxTokens,
+    reevalTokens: limits.reevalTokens,
+    maxSegments: limits.maxSegments,
+    reserve: 12_000,
+    segmentCalls: Math.max(0, Number(input.segmentCalls ?? 0) || 0),
+  };
+  s.cognitiveGuard = guard;
+  return guard;
+}
+
+export function currentCognitiveResourceGuard(): CognitiveResourceGuard | null {
+  return als.getStore()?.cognitiveGuard ?? null;
+}
+
+function admitCognitiveResourceEmission(
+  kind: EmissionAttemptKind | undefined,
+): { ok: true; consumeReserve: boolean } | { ok: false; reason: string } {
+  const guard = store().cognitiveGuard;
+  if (!guard) return { ok: true, consumeReserve: false };
+  if ((kind ?? "http.responses") === "http.input_tokens_count") {
+    return { ok: true, consumeReserve: false };
+  }
+  if (guard.unknownUnreconciled) {
+    return { ok: false, reason: "COGNITIVE_USAGE_UNKNOWN" };
+  }
+  if (guard.inFlight > 0) {
+    return { ok: false, reason: "COGNITIVE_EMISSION_IN_FLIGHT" };
+  }
+  if (
+    Number.isFinite(guard.maxSegments) &&
+    guard.segmentCalls >= guard.maxSegments
+  ) {
+    return { ok: false, reason: "GLOBAL_SEGMENT_BUDGET_EXHAUSTED" };
+  }
+  const used = guard.committedTokens + guard.measuredThisRun;
+  if (Number.isFinite(guard.maxTokens) && used >= guard.maxTokens) {
+    return { ok: false, reason: "GLOBAL_TOKEN_BUDGET_EXHAUSTED" };
+  }
+  if (Number.isFinite(guard.reevalTokens) && used >= guard.reevalTokens) {
+    guard.reevalNoted = true;
+  }
+  const remaining = Number.isFinite(guard.maxTokens)
+    ? guard.maxTokens - used
+    : Number.POSITIVE_INFINITY;
+  let consumeReserve = false;
+  if (used > 0 && remaining <= guard.reserve) {
+    if (guard.restitutionSpent) {
+      return { ok: false, reason: "GLOBAL_TOKEN_BUDGET_EXHAUSTED" };
+    }
+    consumeReserve = true;
+  }
+  return { ok: true, consumeReserve };
+}
+
+function noteCognitiveEmissionOpened(consumeReserve: boolean): void {
+  const guard = store().cognitiveGuard;
+  if (!guard) return;
+  guard.inFlight += 1;
+  if (consumeReserve) guard.restitutionSpent = true;
+}
+
+function settleCognitiveEmission(measuredTokens: number | null): void {
+  const guard = store().cognitiveGuard;
+  if (!guard) return;
+  guard.inFlight = Math.max(0, guard.inFlight - 1);
+  if (measuredTokens == null) {
+    guard.unknownUnreconciled = true;
+    return;
+  }
+  guard.measuredThisRun += Math.max(0, measuredTokens);
+}
+
+/**
  * Reserve one HTTP emission attempt before network contact.
  * Prefer calling via createFrontierAwareFetch — do not count run() as HTTP.
  */
@@ -1516,6 +1634,16 @@ export function reserveHttpEmission(input: {
       };
     }
     // Operational path without campaign: track attempt; token fields are estimates only.
+    // The cognitive-work ceiling still applies when a guard is bound.
+    const cognitive = admitCognitiveResourceEmission(input.kind);
+    if (!cognitive.ok) {
+      return {
+        ok: false,
+        reasonCode: "CAMPAIGN_ENVELOPE_EXHAUSTED",
+        reason: cognitive.reason,
+      };
+    }
+    noteCognitiveEmissionOpened(cognitive.consumeReserve);
     const attemptId = newAttemptId();
     const reservedInput = demonstrableInputTokenBound(bodyJson) ?? 0;
     const reservedOutput = demonstrableOutputTokenBound(bodyJson) ?? 0;
@@ -1897,6 +2025,17 @@ export function commitProviderEmission(reservation: {
     return;
   }
   rec.state = "COMMITTED";
+  const measuredIn = reservation.measuredInputTokens;
+  const measuredOut = reservation.measuredOutputTokens;
+  const measuredKnown =
+    (measuredIn != null && Number.isFinite(measuredIn)) ||
+    (measuredOut != null && Number.isFinite(measuredOut));
+  settleCognitiveEmission(
+    measuredKnown
+      ? Math.max(0, Number(measuredIn ?? 0) || 0) +
+          Math.max(0, Number(measuredOut ?? 0) || 0)
+      : null,
+  );
   const campaign = s.campaign;
   if (campaign && rec.campaignId === campaign.campaignId) {
     if (rec.kind === "http.input_tokens_count") {
@@ -1955,6 +2094,7 @@ export function releaseProviderEmission(reservation: {
   if (!rec) return;
   if (rec.state !== "RESERVED") return; // cannot release consumed
   rec.state = "RELEASED";
+  settleCognitiveEmission(0);
   const campaign = s.campaign;
   if (campaign && rec.campaignId === campaign.campaignId) {
     if (rec.kind === "http.input_tokens_count") {
@@ -2042,6 +2182,7 @@ export function __resetProviderEmissionFrontierForTests(): void {
     s.modelHint = null;
     s.captureHttpMeta = false;
     s.nativeInputCount = null;
+    s.cognitiveGuard = null;
   }
   processCampaignRegistry.clear();
   // Never wipe a protected cumulative envelope from unit-test resets.
@@ -2073,6 +2214,7 @@ function invocationChildStore(parent: FrontierStore): FrontierStore {
     nativeInputCount: null,
     responseUsageObserved: [],
     continuity: { studio: null, chain: null },
+    cognitiveGuard: parent.cognitiveGuard,
   };
 }
 

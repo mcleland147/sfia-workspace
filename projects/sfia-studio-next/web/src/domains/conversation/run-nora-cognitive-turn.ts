@@ -1873,6 +1873,11 @@ export async function runNoraCognitiveTurn(
           policyOverride: policy,
           cognitiveWorkId: work.id,
           segmentIndex: workSegmentOrdinal,
+          workResources: {
+            inputTokens: work.resources.inputTokens,
+            outputTokens: work.resources.outputTokens,
+            segmentCalls: work.resources.segmentCalls,
+          },
           continuityStudio: buildStudioContinuityFromWork(
             work,
             {
@@ -1990,11 +1995,11 @@ export async function runNoraCognitiveTurn(
             interruptLiftedByPilot: resume.interruptLiftedByPilot,
           })
         : null;
-      const continueWork = technicalBoundary
-        ? boundaryAction === "continue" || boundaryAction === "reevaluate"
-        : openDiscoveredWeb ||
-          (!technicalFailure &&
-            semanticContinueWork(reply.qualification, investigation, reply));
+      // Native conduction: the Runner already held the tool loop. Studio does not
+      // relaunch because of CONTINUE, a discovered URL, a technical boundary, or
+      // remaining work. A real envelope soft-stop can still fund one restitution
+      // segment inside the conductor.
+      const continueWork = false;
       const usage = usageFromReply(reply);
       const production = documentProductionFromReply(
         work,
@@ -2049,46 +2054,10 @@ export async function runNoraCognitiveTurn(
 
   // B3 — server-side auto-continue across local SEGMENT_INVOCATION_LIMIT without
   // requiring a new Pilote message. Same work identity; cumulative resources preserved.
-  let conductor: ConductorRunResult = await runConductorOnce(
+  const conductor: ConductorRunResult = await runConductorOnce(
     attachment.workId,
     attachment.forceNew,
   );
-  let totalSegmentsRun = conductor.segmentsRun;
-  // Long exhaustive investigations need wall room beyond a single HTTP comfort window;
-  // browser observes, server continues. Soft cap still applies via envelope + autoRounds.
-  const wallDeadline =
-    Date.now() +
-    (defaultLocalSegments >= 20 ? 3_000_000 : 1_700_000);
-  let autoRounds = 0;
-  while (
-    conductor.suspended &&
-    conductor.suspendReason === "SEGMENT_INVOCATION_LIMIT" &&
-    autoRounds < 12 &&
-    Date.now() < wallDeadline &&
-    (conductor.investigation.sufficiency !== "SUFFICIENT" &&
-      (conductor.investigation.remainingWork.some(
-        (item) =>
-          item.trim().length > 0 &&
-          !/seg-boundary-remaining|frontière de segment technique|limite de segments de cette invocation/i.test(
-            item,
-          ),
-      ) ||
-        conductor.investigation.questions.some(
-          (q) =>
-            q.importance === "DETERMINANT" &&
-            q.status === "OPEN" &&
-            !isSyntheticTechnicalQuestion(q.id),
-        )))
-  ) {
-    autoRounds += 1;
-    const next = await runConductorOnce(conductor.work.id, false);
-    totalSegmentsRun += next.segmentsRun;
-    conductor = {
-      ...next,
-      segmentsRun: totalSegmentsRun,
-      resumed: true,
-    };
-  }
 
   const lastReply = segmentBox.reply;
   if (!lastReply) {

@@ -207,7 +207,7 @@ describe("initial public-web qualification continuity", () => {
     });
   }
 
-  it("reads an attested discovered page after the initial unavailable qualification", async () => {
+  it("does not launch a second generation to open a discovered page", async () => {
     const calls: NoraGenerateInput[] = [];
     const result = await run(async (input) => {
       calls.push(input);
@@ -284,17 +284,15 @@ describe("initial public-web qualification continuity", () => {
       } as unknown as NoraGenerateResult;
     });
 
-    expect(calls).toHaveLength(2);
+    expect(calls).toHaveLength(1);
     expect(calls[0]?.toolScope?.operationId).toBe("op_test");
-    expect(result.conductor?.segmentsRun).toBe(2);
+    expect(result.conductor?.segmentsRun).toBe(1);
     expect(result.conductor?.workId).toBe("cgw_recovered");
     expect(result.conductor?.workId).not.toBe("cgw_unrelated");
-    expect(result.status).toBe("COMPLETE");
-    expect(result.content).toMatch(/FAKE excerpt, not a LIVE fetch/);
-    expect(result.content).toContain(DISCOVERED_URL);
-    expect(result.qualification?.status).toBe("QUALIFIED");
+    expect(result.status).toBe("UNKNOWN");
+    expect(result.content).toContain("acquis observés uniquement");
+    expect(result.qualification?.status).toBe("UNAVAILABLE");
     expect(effectIntents(result.qualification!)).toHaveLength(0);
-    expect(effectIntents(discoveredReply().qualification!)).toHaveLength(0);
     const opened = openOrResumeCognitiveWork.mock.calls.map(
       (call) => call[0] as { workId?: string | null; forceNew?: boolean },
     );
