@@ -52,8 +52,8 @@ describe("specialist resource refusal", () => {
                   expectedResult: "Constat",
                   scope: "analysis",
                   allowedRefs: [],
-                  proposedModelId: "gpt-nope",
-                  proposedEffort: "medium",
+                  proposedModelId: "gpt-6.1-terra",
+                  proposedEffort: "high",
                 }),
               },
             ],
@@ -85,6 +85,8 @@ describe("specialist resource refusal", () => {
         STUDIO_LANE: "DEV",
         OPENAI_API_KEY: TEST_KEY,
         SFIA_OPENAI_EXPECTED_KEY_FP: TEST_FP,
+        SFIA_COG_PROVISIONAL_POLICY: "v0.2",
+        SFIA_COGNITIVE_ADMISSION_MODE: "operational",
       });
       await ensureFrontierOpenAIClientInstalled({ forceReinstall: true, fetch: fetchImpl });
       const parent = new Agent({
@@ -102,7 +104,7 @@ describe("specialist resource refusal", () => {
       });
       const result = await run(parent, "Délègue.", { maxTurns: 3 });
       expect(String(result.finalOutput)).toContain("ressource non admise");
-      expect(models).not.toContain("gpt-nope");
+      expect(models).not.toContain("gpt-6.1-terra");
       expect(models.every((model) => model === "gpt-6-luna")).toBe(true);
     });
   });

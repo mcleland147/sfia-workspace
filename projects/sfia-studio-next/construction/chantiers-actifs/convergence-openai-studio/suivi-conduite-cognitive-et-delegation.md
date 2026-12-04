@@ -215,6 +215,16 @@ GO Morris dans la session : tests 1, 2 et 3, arrêt si le coût connu approche 5
 
 Les trois demandes utilisateur ont répondu COMPLETE. Conversation simple en 9,4 s, sans outil. Notes internes en 14,2 s, quatre lectures documentaires (les notes ont été déposées deux fois par le harnais) et la contradiction quatre heures / un jour ouvré est restituée sans décision métier inventée. Recherche publique en 131,1 s, 8 appels d'outils, extraits utilisés, ouvertures de pages échouées et limite dite par Nora. Modèle demandé : gpt-6-luna, effort medium, plafond historique de 8 tours. Coût estimé enregistré environ 0,08 USD, couverture PARTIAL. Facture fournisseur non rapprochée. Ce n'est pas une réception cognitive exhaustive.
 
-## 17. Délégation lecture seule — 04/12
+## 17. Délégation lecture seule — corrigée le 04/12
 
-Nora peut appeler `consulter_specialiste_lecture`, un agent SDK `asTool`, seulement pour une lecture bornée de documents ou de Git. Une question simple n'y est pas routée par Studio. Le spécialiste ne reçoit pas la recherche web, ne se délègue pas, et ne peut pas lire un document hors des références autorisées. Le modèle proposé n'est appliqué que s'il est dans le catalogue ; sinon aucun appel enfant. Le garde de ressources est le même objet pour l'invocation imbriquée. Plafond enfant : 4 tours. Les plafonds historiques du parent et les 32 tours provisoires sont inchangés. Preuves sous transport substitué, pas de LIVE de cette capacité. L'ouverture de page web échouée le 04/12 reste une réserve : le service direct n'a pas été reconstruit.
+La première version ne prouvait pas l'admission Studio ni le bornage des vrais outils SDK. La version corrigée :
+
+- chaque mission construit son propre agent ;
+- l'admission passe par `admitModelEffort` puis `assertSdkInvocationAdmission` dans un scope d'invocation enfant ;
+- un couple connu mais non admis (Terra high sous la politique v0.2) ne produit pas d'émission ;
+- une liste de références vide n'ouvre pas toutes les lectures : seulement la découverte déjà bornée par le service propriétaire ;
+- le garde cognitif n'est pas remis à zéro ;
+- aucun plafond enfant de 4 tours : cette valeur n'est pas adoptée ;
+- le web n'est pas exposé au spécialiste.
+
+L'adaptation du parent ne change pas le modèle au milieu d'un Runner. Une proposition admise s'applique à la prochaine invocation du même travail. Une proposition refusée conserve le couple déjà admis. Preuves sous transport substitué. Pas de LIVE de cette capacité. L'ouverture de page web du matin reste sans cause nouvelle. Aucun mécanisme historique n'a été retiré : le conducteur conserve la reprise technique, le bail et l'état terminal.

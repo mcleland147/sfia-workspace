@@ -103,6 +103,8 @@ describe("native read-only delegation", () => {
         STUDIO_LANE: "DEV",
         OPENAI_API_KEY: TEST_KEY,
         SFIA_OPENAI_EXPECTED_KEY_FP: TEST_FP,
+        SFIA_COG_PROVISIONAL_POLICY: "v0.2",
+        SFIA_COGNITIVE_ADMISSION_MODE: "operational",
       });
       await ensureFrontierOpenAIClientInstalled({ forceReinstall: true, fetch: fetchImpl });
       const specialist = buildReadOnlySpecialistTool({

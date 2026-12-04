@@ -158,15 +158,24 @@ export function observedSourceSha(): string | null {
   return v || null;
 }
 
-/** The build file of the active isolated dist wins over an inherited env stamp. */
+/** The build file of the active isolated dist wins. A missing file stays unknown. */
 export function observedBuildId(): string | null {
+  const explicitPath = (process.env.SFIA_BUILD_ID_PATH ?? "").trim();
+  if (explicitPath) {
+    try {
+      const id = readFileSync(explicitPath, "utf8").trim();
+      return id || null;
+    } catch {
+      return null;
+    }
+  }
   const dir = isolatedDistDir();
   if (dir) {
     try {
       const id = readFileSync(join(process.cwd(), dir, "BUILD_ID"), "utf8").trim();
-      if (id) return id;
+      return id || null;
     } catch {
-      /* no isolated build file */
+      return null;
     }
   }
   const v = process.env.SFIA_BUILD_ID?.trim() || "";

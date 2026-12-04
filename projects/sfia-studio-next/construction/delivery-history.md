@@ -7,6 +7,15 @@
 - **Suivi** : [trajectoire et réserves](chantiers-actifs/convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md). Socle 9f3dceaa reçu techniquement avec réserves ; aucun nouveau test, LIVE, code, PR, merge, promotion ou adoption. Qualification cognitive intégrée différée à la cible suffisamment complète, sans modifier les oracles ou protections.
 - **Statut** : DOCUMENTED CANDIDATE / NO LIVE OR BUILD GO / NO RELEASE / NOT ADOPTED.
 
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-CONVERGENCE-CONTINUATION
+
+- **Date** : 2026-12-04
+- **Cycle** : 08 Delivery / Critical
+- **HEAD documentaire** : `be1faaaa39576468d0f937d38c80ebb9b687c902`
+- **Nature** : correction de l'admission, du bornage et de l'isolation du spécialiste de lecture. Allocation du parent sur la prochaine invocation, pas au milieu du Runner. Plafond enfant de 4 tours retiré. Identité de build isolé inconnue si le fichier manque. Pas de LIVE.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : READY WITH RESERVES · convergence non achevée · qualification intégrée non faite
+
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-ADAPTIVE-COGNITIVE-CONVERGENCE
 
 - **Date** : 2026-12-04

@@ -1405,7 +1405,7 @@ async function runLiveWithToolsInner(
     "  • determiningQuestions[] avec id stable, status OPEN/ANSWERED, answerSummary + sourceRefs si résolu — jamais résoudre une question sans réponse explicite.",
     "  • remainingWorkItems[] versionnés (OPEN/RESOLVED/OBSOLETE/…) — ≠ acceptanceCriteria.",
     "  • cognitiveProfileHint=simple|analyse|investigation pour adapter les moyens (selon le sens — jamais la longueur seule).",
-    "  • proposedCognitiveModel=gpt-6-luna|gpt-6.1-terra|gpt-6.2-sol et/ou proposedCognitiveEffort=none|low|medium|high|xhigh|max pour le SEGMENT SUIVANT (admission serveur). Omettre = maintenir le couple déjà admis. Escalade/désescalade uniquement sur besoin restant utile — pas de mot-clé ni de longueur.",
+    "  • proposedCognitiveModel=gpt-6-luna|gpt-6.1-terra|gpt-6.2-sol et/ou proposedCognitiveEffort=none|low|medium|high|xhigh|max : proposition pour la prochaine invocation du même travail. Studio l'admet ou la refuse. Cela n'ouvre pas un nouveau segment et ne change pas le modèle au milieu du Runner. Omettre = maintenir le couple déjà admis.",
     "  • investigationMode=TARGETED|EXHAUSTIVE|OPEN selon le périmètre sémantique (pas un mot-clé ni un nombre isolé).",
     "  • investigationSufficiency=SUFFICIENT|INSUFFICIENT|UNKNOWN — SUFFICIENT quand l'objectif est atteignable avec les acquis (arrêter les lectures inutiles, restituer).",
     "  • consulter_specialiste_lecture est facultatif : une lecture bornée de documents ou de Git, jamais une question simple, jamais le web, jamais un effet. Tu restes l'interlocutrice et tu consolides le retour.",
