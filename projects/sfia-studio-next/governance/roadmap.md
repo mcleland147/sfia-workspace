@@ -1,6 +1,16 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 3 DÉCEMBRE 2026 : échec de l'essai LIVE WEB, diagnostic demandé
+## ÉTAT COURANT — 4 DÉCEMBRE 2026 : conduite native et délégation adaptative, alignement D2
+
+Morris valide les sept orientations et les dispositions de transformation, puis autorise l'alignement normatif borné des cinq documents sur la branche candidate. [Décision du 04/12](decisions/2026-12-04-conduite-cognitive-native-et-delegation.md) · [conducteur aligné](../architecture-technique/conducteur-cognitif-et-production-nora.md) · [contrat d'efficience v2.0](../architecture-technique/nora/contrat-efficience-investigations-cognitives.md) · [conception et faisabilité](../architecture-technique/nora/convergence-openai-studio/conception-conduite-cognitive-et-delegation.md).
+
+Diagnostic causal Equipéo [FULL 7e4cdd3c](https://github.com/mcleland147/sfia-workspace/blob/7e4cdd3c742b1ec4f0e18a347f95dc22408498a6/sfia-review-handoff/latest-chatgpt-review.md) reçu avec réserves : tour serveur COMPLETE, réponse persistée 14 685 caractères, travail OPEN/CONTINUE malgré SUFFICIENT ; ~14 min 20 s serveur, six segments, 664 865 tokens cumulés enveloppe, 30 requêtes rapportées. Perte de restitution navigateur, cause réseau précise inconnue, qualité de réponse non revue. **LIVE WEB USER OUTCOME FAILED — EFFICIENCY NOT VALIDATED.** Les mesures UI du checkpoint historique ne sont pas les totaux finaux. Aucun nouveau LIVE ni reprise Equipéo.
+
+Prochaine capacité ML5 : macro-lot unique « conduite cognitive autonome et délégation adaptative » ; socle natif simplifié et qualification intermédiaire mono-agent, puis Agents as Tools read-only et comparaison, qualification intégrée/exit. Protection des ressources aux frontières réelles avant retrait des garanties, compatibilité D3–D7 et PostgreSQL conservés. Faisabilité statique favorable avec conditions, exécutabilité non prouvée. **NO BUILD GO** : préparer le mandat SFIA v2.6 sous GO distinct ; aucune activation de ressources, code, migration ou suppression autorisée par D2. A/B reçus avec réserves de construction, acquis C conservés ; finalisation FinOps CT-10/11 différée. N01/N02 réceptions historiques inchangées ; N02-A-01/02/03, MP-14/15/16 ouverts, Git LIVE non rejoué. N03 ON HOLD / N04–N08 NOT RUN / R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / V01–V12 DEFERRED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+
+Branche `fix/next-cognitive-investigation-efficiency`, main `d0544f44`, candidat technique `7391b90a`, base avant alignement `a7f3bae3d36623182d0fcdfc054eb1501488f8d6` ; mutation documentaire seulement, code/arbre web inchangés. RECETTE non promue. Aucun GO PR/merge/promotion. Le checkpoint ci-dessous documente l'état connu avant le diagnostic, non une disposition courante.
+
+## Checkpoint historique — 3 DÉCEMBRE 2026 : échec de l'essai LIVE WEB, diagnostic demandé
 
 Essai utilisateur DEV du 03/12 sur candidat `7391b90a`, construction `822bead2`, build `WbRA397NzCIeK0Hi_0fLt` après remise en service REAL (`64aebaae`). Recherche WEB approfondie Equipéo (Q06, rapprochée de N02-07 sans équivalence stricte) : ~12 min perçues, aucune restitution, interruption/reprise et tentative non résolue côté interface ; état terminal serveur non établi. FinOps : 25 requêtes fournisseur observées, 6 groupes de segments, 1 066 810 tokens (somme des lignes), 589 s de durée de générations affichée, 0,61 USD estimation partielle, frais WEB inconnus. **LIVE WEB USER OUTCOME FAILED — EFFICIENCY NOT VALIDATED.**
 

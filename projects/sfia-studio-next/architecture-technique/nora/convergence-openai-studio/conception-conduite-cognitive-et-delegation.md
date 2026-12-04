@@ -2,8 +2,8 @@
 
 | Champ | Valeur |
 |---|---|
-| Version | v0.5 — 4 décembre 2026 (Europe/Paris) |
-| Statut | **DOCUMENTED / CANDIDATE** — sept orientations v0.3 validées en contenu ; contrats v0.4 proposés ; faisabilité statique v0.5 favorable avec conditions, exécutabilité non prouvée |
+| Version | v0.6 — 4 décembre 2026 (Europe/Paris) |
+| Statut | **DOCUMENTED / CANDIDATE** — sept orientations et dispositions de transformation validées en contenu ; alignement normatif D2 du 04/12 (§17), faisabilité statique favorable avec conditions, exécutabilité non prouvée |
 | Périmètre | SFIA Studio Next exclusivement ; R5 / ML5, convergence OpenAI–Studio et efficience cognitive |
 | Autorité | Morris arbitre produit, architecture, gouvernance et Git ; le Pilote exerce HumanDecision dans le produit |
 | Base documentaire distante | `fix/next-cognitive-investigation-efficiency@e6c20db25bddeefe8f3bfd7f73e02adc427bb137` |
@@ -22,11 +22,11 @@ Sources propriétaires applicables :
 - [SEF v0.2](../../../governance/SEF.md) : notamment SEF-03, 06, 07, 15, macro-lots et §10 ; [Roadmap](../../../governance/roadmap.md) ; [conventions de nommage](../../../governance/product-naming-conventions.md).
 - [Vision fondatrice](../../../cadrage/vision-cible/README.md) (index lu, trois PNG non inspectés visuellement dans ces passes) ; [Conduite des intentions et continuité](../../../cadrage/conduite-intentions-continuite-cognitive-nora-studio.md).
 - [Décision SEM-01–08 du 12/11](../../../governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md), [conception SEM](../../../conception-fonctionnelle/nora/conception-qualification-semantique-mobilisation-gouvernee.md), [contrat technique SEM](../contrat-technique-qualification-semantique-mobilisation-gouvernee.md).
-- [Conducteur et production Nora](../../conducteur-cognitif-et-production-nora.md), [décision efficience du 03/12](../../../governance/decisions/2026-12-03-efficience-investigations-cognitives.md), [contrat efficience v1.0](../contrat-efficience-investigations-cognitives.md), [allocation/WEB/FinOps](../../allocation-cognitive-recherche-web-et-finops.md).
+- [Conducteur et production Nora](../../conducteur-cognitif-et-production-nora.md), [décision efficience du 03/12](../../../governance/decisions/2026-12-03-efficience-investigations-cognitives.md), [contrat efficience v2.0](../contrat-efficience-investigations-cognitives.md), [v1.0 historique](https://github.com/mcleland147/sfia-workspace/blob/a7f3bae3d36623182d0fcdfc054eb1501488f8d6/projects/sfia-studio-next/architecture-technique/nora/contrat-efficience-investigations-cognitives.md), [allocation/WEB/FinOps](../../allocation-cognitive-recherche-web-et-finops.md).
 - Convergence : [contrat fonctionnel candidat](../../../conception-fonctionnelle/nora/convergence-openai-studio/contrat-fonctionnel.md), [contrat technique candidat](contrat-technique.md), [qualification comparative cognition spécialisée du 27/11](../../../conception-fonctionnelle/nora/convergence-openai-studio/cognition-specialisee-et-intelligence-documentaire.md). Capitaliser ces travaux sans réintroduire leurs configurations WEB historiques ni supposer leurs gates franchis.
 - [Rapport Equipéo](../../../validation-qualite/qualification-integree/rapport-essai-live-web-equipeo-20261203.md), [rapport N02](../../../validation-qualite/qualification-integree/rapport-qualification-n02-20261203.md), [dossier qualification intégrée](../../../validation-qualite/qualification-integree/dossier-qualification-integree.md). Le handoff causal ultérieur précise l'état terminal que le rapport initial ne connaissait pas.
 
-La conception validée du conducteur retenait un conducteur D3 adaptatif multisegment, une persistance cognitive dédiée PostgreSQL et une production intégrale distincte de la réponse ; elle écartait notamment l'orchestration multi-agents généralisée. Le contrat d'efficience v1.0 exclut un agent WEB imbriqué, le moteur parallèle, les quotas arbitraires et les changements non arbitrés de ressources. Ces décisions restent applicables jusqu'à supersession explicite. Ce document les questionne sans les modifier.
+La conception validée du conducteur retenait un conducteur D3 adaptatif multisegment, une persistance cognitive dédiée PostgreSQL et une production intégrale distincte de la réponse ; elle écartait notamment l'orchestration multi-agents généralisée. Le contrat d'efficience v1.0 exclut un agent WEB imbriqué, le moteur parallèle, les quotas arbitraires et les changements non arbitrés de ressources. Ces dispositions étaient applicables jusqu'à supersession explicite. La [décision du 04/12](../../../governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md) et les contrats alignés définissent désormais la cible ; les preuves, réserves et conditions de l'existant restent historiques. Les sections v0.1–v0.5 sont des étapes de conception, l'état courant est §17.
 
 ## 2. Vision produit et critères convenus
 
@@ -911,8 +911,8 @@ Requalifier les assertions qui figent l'ancienne implémentation en distinguant 
 | Gate | Résultat requis | État |
 |---|---|---|
 | Orientation de conception | Sept choix v0.3 | VALIDÉS EN CONTENU par Morris le 04/12 |
-| Contrats détaillés et trajectoire | Revue des propositions §§14–15, choix du périmètre minimal et conditions d'acceptation | CANDIDATE — revue Morris |
-| Exécutabilité et alignement normatif | Audit ciblé des consommateurs, SDK/frontière, ressources et preuve de reprise, décision de calibration si nécessaire, alignement des contrats conducteur/efficience, SEM préservé | Faisabilité statique v0.5 §16 favorable avec conditions ; preuve locale et D2 distinctes restantes |
+| Contrats détaillés et trajectoire | Orientations et dispositions complémentaires, macro-lot et conditions d'acceptation | VALIDÉS EN CONTENU le 04/12 ; détail technique à qualifier (§17) |
+| Exécutabilité et alignement normatif | Audit ciblé des consommateurs, SDK/frontière, ressources et preuve de reprise, décision de calibration si nécessaire, alignement des contrats conducteur/efficience, SEM préservé | Faisabilité statique v0.5 favorable avec conditions ; D2 autorisé et alignement §17, preuve locale restante |
 | Mandat de construction | Macro-lot et profil, sources Git, base, fichiers, STOP, tests, revue/handoff selon SFIA v2.6 | NOT AUTHORIZED |
 | Référence nominale | Preuves de qualité, résultat durable, simplification et non-régression | NOT RUN |
 | Délégation et qualification intégrée | Valeur mesurée, sécurité, concurrence et exit ; réception Morris | NOT RUN |
@@ -972,3 +972,20 @@ Sources Next : [provider-emission-frontier.ts L2051–2110](https://github.com/m
 Proposition de suite : arrêter les cartographies générales. Préparer l'alignement normatif minimal de la conception du conducteur et du contrat d'efficience v1.0, et la stratégie de transformation de §§14–15. Faire arbitrer explicitement le contrat de protection équivalente (frontière, traitement des limites, calibration ; pas de valeurs arbitraires) et la conservation des interfaces/filiations D7. Les sept orientations validées ne modifient pas les décisions antérieures par elles-mêmes. SEM reste préservé ; D2 requiert validation du contenu et GO Git spécifique. Le futur mandat de construction devra intégrer la vérification exhaustive des consommateurs réellement touchés et les preuves locales SDK/frontière/reprise comme conditions de passage, sur la même lignée. Si un point d'exécutabilité conditionne un choix irréversible ou ne peut être instruit depuis Git, un audit Cursor read-only borné est possible sous mandat distinct ; éviter un cycle d'inventaire général redondant. Ne pas générer de prompt de construction avant gate et lecture des sources SFIA v2.6. Aucun nouveau LIVE, aucun changement normatif, aucune reprise Equipéo. R5 IN PROGRESS / ML5 OPEN / N03 ON HOLD.
 
 Limites : qualification distante ciblée, une lecture SDK tools.ts a retourné 404 (non utilisée pour conclure), pas d'inspection exhaustive des consumers, pas de preuve SDK installé, aucun test exécuté ni observation runtime locale, aucun gain de qualité/latence démontré. Les dispositions de transformation sont des recommandations, non des décisions supplémentaires prises à la place de Morris.
+
+## 17. Gate de convergence et alignement normatif — v0.6 (04/12/2026)
+
+Morris valide explicitement les cinq dispositions soumises au gate D2 : protection des ressources aux frontières techniques réelles sans suppression prématurée ; compatibilité D3–D7 et PostgreSQL au premier socle ; délégation adaptative initialement read-only ; macro-lot unique avec qualification intermédiaire mono-agent ; alignement des cinq documents sur la branche candidate. Sept orientations v0.3 déjà validées. [Décision canonique du 04/12](../../../governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md) ; [conducteur aligné](../../conducteur-cognitif-et-production-nora.md) ; [efficience v2.0](../contrat-efficience-investigations-cognitives.md) ; [Roadmap](../../../governance/roadmap.md). [v0.5 immuable](https://github.com/mcleland147/sfia-workspace/blob/a7f3bae3d36623182d0fcdfc054eb1501488f8d6/projects/sfia-studio-next/architecture-technique/nora/convergence-openai-studio/conception-conduite-cognitive-et-delegation.md). Cette actualisation remplace les propositions de gates antérieures pour l'état courant, sans effacer leur historique.
+
+| Gate | État courant |
+|---|---|
+| Orientations et dispositions du contrat de transformation | VALIDATED IN CONTENT BY MORRIS |
+| Alignement normatif | GO D2 borné aux cinq documents, branche `fix/next-cognitive-investigation-efficiency` base `a7f3bae3d36623182d0fcdfc054eb1501488f8d6` ; code `7391b90a` et main inchangés |
+| Faisabilité | STATIC FEASIBILITY — FAVORABLE WITH CONDITIONS ; exécutabilité non prouvée |
+| Protection équivalente et calibration | À qualifier avant activation ; références historiques conservées, aucune nouvelle valeur adoptée |
+| Compatibilité D3–D7, SDK/frontière, reprise | Audit ciblé et preuves locales dans contrat de construction ; STOP si pivot non couvert |
+| Mandat de construction | NOT AUTHORIZED |
+| Qualification mono-agent / délégation / intégrée | NOT RUN |
+| Trajectoire | R5 IN PROGRESS / ML5 OPEN / N03 ON HOLD / R6 NOT STARTED / NO RELEASE / NOT ADOPTED |
+
+Les dispositions normatives de la décision et des contrats alignés prévalent pour la cible ; cette étude reste support des détails, hypothèses et preuves à réunir. Pas de modification de code, DB, CI ou environnement, pas de LIVE, PR, merge, promotion, suppression ou changement de modèle/seuil par D2. Aucun mandat Cursor ni GO construction implicite. A/B reçus avec réserves, acquis C conservés, finalisation FinOps différée ; N01/N02 et réserves inchangés. État local NON OBSERVÉ, aucun test ni gain établi. Prochaine étape : préparation du mandat SFIA v2.6 sous GO distinct, sans nouvelle cartographie générale.
