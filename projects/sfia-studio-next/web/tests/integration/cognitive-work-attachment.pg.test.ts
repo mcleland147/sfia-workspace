@@ -12,8 +12,14 @@ import { newId } from "@/lib/ids";
 import { createDevTestSession } from "@/domains/identity/session";
 import { createProjectCommand } from "@/domains/preparation/create-project";
 import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
-import { openOrResumeCognitiveWork } from "@/domains/conversation/cognitive-work";
-import { generateNoraReply } from "@/domains/conversation/nora-adapter";
+import { getCognitiveWork, openOrResumeCognitiveWork } from "@/domains/conversation/cognitive-work";
+import { buildCognitivePolicy } from "@/domains/conversation/cognitive-policy";
+import {
+  generateNoraReply,
+  type NoraGenerateInput,
+  type NoraGenerateResult,
+} from "@/domains/conversation/nora-adapter";
+import { runNoraCognitiveTurn } from "@/domains/conversation/run-nora-cognitive-turn";
 import { listMessages, postUserMessageAndNora } from "@/domains/conversation/service";
 import {
   ensureFrontierOpenAIClientInstalled,
@@ -406,4 +412,193 @@ describe("attachment probe then conductor", () => {
       Object.assign(process.env, prev);
     }
   }, 30_000);
+
+  it("counts the probe once, including a technical boundary and a later resume", async () => {
+    if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required");
+    if (process.env.DATABASE_URL.includes("5434") || process.env.DATABASE_URL.includes("recette")) {
+      throw new Error("refusing RECETTE database");
+    }
+    const session = await createDevTestSession("a", { host: "127.0.0.1:3199" });
+    const { preparation, projectId } = await realProject(session.pilotId);
+    const prior = await openOrResumeCognitiveWork({
+      pilotId: session.pilotId,
+      preparationId: preparation.id,
+      objective: "Travail antérieur à ne pas comptabiliser",
+      forceNew: true,
+    });
+    let calls = 0;
+    const generate = async (input: NoraGenerateInput): Promise<NoraGenerateResult> => {
+      calls += 1;
+      const policy = input.policyOverride ?? buildCognitivePolicy("comptage");
+      if (input.attachmentQualificationOnly === true) {
+        return accountedReply(policy, {
+          generationId: "gen_probe_once",
+          content: "",
+          usage: usage(40, 12),
+          qualification: qualification("INDEPENDENT", ""),
+        });
+      }
+      return accountedReply(policy, {
+        generationId: "gen_boundary_once",
+        content: "Frontière technique, une seule fois.",
+        streamingNotes: "TECHNICAL_SEGMENT_BOUNDARY",
+        status: "INTERRUPTED",
+        usage: usage(100, 25),
+        qualification: qualification("INDEPENDENT", "Frontière technique, une seule fois."),
+      });
+    };
+    const first = await runNoraCognitiveTurn({
+      pilotId: session.pilotId,
+      preparationId: preparation.id,
+      projectId,
+      userText: "Recherche approfondie à comptabiliser une fois.",
+      contextSnippets: [],
+      maxSegmentsThisInvocation: 3,
+      generateReply: generate,
+    });
+    expect(calls).toBe(2);
+    expect(first.conductor.segmentsRun).toBe(1);
+    expect(first.conductor.workId).not.toBe(prior.work.id);
+    const created = await getCognitiveWork({
+      pilotId: session.pilotId,
+      workId: first.conductor.workId,
+    });
+    expect(created.resources.inputTokens).toBe(140);
+    expect(created.resources.outputTokens).toBe(37);
+    const untouched = await getCognitiveWork({
+      pilotId: session.pilotId,
+      workId: prior.work.id,
+    });
+    expect(untouched.resources.inputTokens ?? 0).toBe(0);
+    expect(untouched.resources.outputTokens ?? 0).toBe(0);
+
+    calls = 0;
+    const resumed = await runNoraCognitiveTurn({
+      pilotId: session.pilotId,
+      preparationId: preparation.id,
+      projectId,
+      workId: first.conductor.workId,
+      userText: "Recherche approfondie à comptabiliser une fois.",
+      contextSnippets: [],
+      maxSegmentsThisInvocation: 3,
+      generateReply: generate,
+    });
+    expect(calls).toBe(1);
+    expect(resumed.conductor.segmentsRun).toBe(1);
+    expect(resumed.conductor.workId).toBe(first.conductor.workId);
+    const afterResume = await getCognitiveWork({
+      pilotId: session.pilotId,
+      workId: first.conductor.workId,
+    });
+    expect(afterResume.resources.inputTokens).toBe(240);
+    expect(afterResume.resources.outputTokens).toBe(62);
+    const stillUntouched = await getCognitiveWork({
+      pilotId: session.pilotId,
+      workId: prior.work.id,
+    });
+    expect(stillUntouched.resources.inputTokens ?? 0).toBe(0);
+  }, 60_000);
+
+  it("keeps an unknown probe output unknown instead of counting it twice", async () => {
+    if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required");
+    if (process.env.DATABASE_URL.includes("5434") || process.env.DATABASE_URL.includes("recette")) {
+      throw new Error("refusing RECETTE database");
+    }
+    const session = await createDevTestSession("a", { host: "127.0.0.1:3199" });
+    const { preparation } = await realProject(session.pilotId);
+    await openOrResumeCognitiveWork({
+      pilotId: session.pilotId,
+      preparationId: preparation.id,
+      objective: "Travail témoin",
+      forceNew: true,
+    });
+    const generate = async (input: NoraGenerateInput): Promise<NoraGenerateResult> => {
+      const policy = input.policyOverride ?? buildCognitivePolicy("partiel");
+      if (input.attachmentQualificationOnly === true) {
+        return accountedReply(policy, {
+          generationId: "gen_probe_partial",
+          content: "",
+          usage: usage(40, null),
+          qualification: qualification("INDEPENDENT", ""),
+        });
+      }
+      return accountedReply(policy, {
+        generationId: "gen_partial_conductor",
+        content: "Réponse partielle comptée.",
+        usage: usage(100, 25),
+        qualification: qualification("INDEPENDENT", "Réponse partielle comptée."),
+      });
+    };
+    const turn = await runNoraCognitiveTurn({
+      pilotId: session.pilotId,
+      preparationId: preparation.id,
+      userText: "Demande dont la sortie du probe est inconnue.",
+      contextSnippets: [],
+      maxSegmentsThisInvocation: 3,
+      generateReply: generate,
+    });
+    const work = await getCognitiveWork({
+      pilotId: session.pilotId,
+      workId: turn.conductor.workId,
+    });
+    expect(turn.conductor.segmentsRun).toBe(1);
+    expect(work.resources.inputTokens).toBe(140);
+    expect(work.resources.outputTokens).toBe(25);
+    expect(
+      (work.resources.limits ?? []).filter((limit) => limit === "COGNITIVE_USAGE_UNRECONCILED"),
+    ).toHaveLength(1);
+  }, 60_000);
 });
+
+function usage(inputTokens: number, outputTokens: number | null): NonNullable<NoraGenerateResult["usage"]> {
+  return {
+    inputTokens,
+    outputTokens,
+    totalTokens: outputTokens == null ? null : inputTokens + outputTokens,
+    reasoningTokens: null,
+    cachedInputTokens: null,
+    providerRequests: 1,
+    provenance: "substituted-accounting",
+    limits: [],
+  };
+}
+
+function qualification(
+  relation: "INDEPENDENT",
+  replyDraft: string,
+): NoraGenerateResult["qualification"] {
+  return {
+    schemaVersion: "ml4c-sem-qual-v1",
+    status: "QUALIFIED",
+    goal: "Comptage",
+    projectIntention: "",
+    desiredOutcome: "",
+    initialScope: "",
+    proposedProjectName: "",
+    intents: [],
+    replyDraft,
+    workDisposition: "COMPLETE",
+    investigationSufficiency: "SUFFICIENT",
+    cognitiveWorkRelation: relation,
+  };
+}
+
+function accountedReply(
+  policy: NoraGenerateResult["policy"],
+  over: Partial<NoraGenerateResult> & Pick<NoraGenerateResult, "generationId" | "content" | "qualification">,
+): NoraGenerateResult {
+  return {
+    status: "COMPLETE",
+    mode: "openai-agents-sdk-live",
+    modelRequested: policy.modelRequested,
+    modelApplied: null,
+    effortRequested: policy.effortRequested,
+    effortApplied: null,
+    attempts: [],
+    toolCallsObserved: 0,
+    d4CharsReturned: 0,
+    observedToolSources: [],
+    policy,
+    ...over,
+  };
+}

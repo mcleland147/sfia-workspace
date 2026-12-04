@@ -2,7 +2,7 @@
 
 ## Checkpoint courant — 04/12/2026 : correction du rattachement, N02 non clos
 
-La refonte est sur `main` (`28b4c93c`). Le rejeu WEB dans Intervenio et AtelierFlux n'a pas atteint le conducteur. Le correctif sépare la relation et le traitement. Il n'est pas en RECETTE. N02 reste à rejouer sous GO. N03 ON HOLD. NOT ADOPTED.
+La refonte est sur `main` (`28b4c93c`). Le rejeu WEB dans Intervenio et AtelierFlux n'a pas atteint le conducteur. Le correctif sépare la relation et le traitement. Le contrôle de comptabilisation du probe, après la revue de `8e670269`, ne reproduit pas de double comptage sur une frontière technique ni sur la reprise. Le correctif n'est pas en RECETTE. N02 reste à rejouer sous GO. N03 ON HOLD. NOT ADOPTED.
 
 ## Checkpoint précédent — 04/12/2026 : réception cognitive acceptée avec réserves
 

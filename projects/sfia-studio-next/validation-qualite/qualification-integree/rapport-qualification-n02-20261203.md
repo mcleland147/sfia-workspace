@@ -1,5 +1,9 @@
 # SFIA Studio Next — Rapport de qualification N02 : investigation, cadrage durable et efficience cognitive
 
+## Addendum — 04/12/2026 : comptage du probe, correctif toujours non livré
+
+Le double comptage interne signalé sur le snapshot `8e670269` n'est pas reproduit. Une frontière technique autorisée à trois segments n'exécute qu'un segment. Les jetons du probe et du conducteur sont additionnés une fois. La reprise du travail sélectionné n'ajoute pas le probe une seconde fois. Le travail non choisi n'est pas modifié. Ce contrôle ne remplace pas la recherche WEB dans Intervenio. N02 n'est pas reçu définitivement. N03 reste ON HOLD.
+
 ## Addendum — 04/12/2026 : contrôle WEB complémentaire bloqué, correctif non livré
 
 Deux demandes de recherche dans des projets RECETTE existants n'ont pas appelé le Web. Le service était actif. Le probe de rattachement, privé d'outils, a répondu à la demande et le conducteur n'a pas démarré. La correction est sur `fix/next-cognitive-work-attachment`. Elle n'est pas servie. N02 n'est pas reçu définitivement. N03 reste ON HOLD.
