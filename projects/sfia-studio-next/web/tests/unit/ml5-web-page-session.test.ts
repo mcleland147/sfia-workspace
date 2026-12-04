@@ -10,7 +10,8 @@ import {
   getWebPageSessionByViewerToken,
   unionCoverageChars,
 } from "@/domains/conversation/public-web-page-session";
-import { confrontWebSources } from "@/domains/conversation/public-web-search-frontier";
+import { confrontWebSources, classifyPdfBody, executePublicWebOpenPage } from "@/domains/conversation/public-web-search-frontier";
+import { focusReadableHtml } from "@/domains/conversation/web-egress-guard";
 import { estimateCostUsd, resolveTariffModel } from "@/domains/conversation/usage-accounting";
 
 const SCOPE = {
@@ -56,6 +57,60 @@ describe("ML5 progressive WEB page session", () => {
     expect(found.ok).toBe(true);
     if (!found.ok) return;
     expect(found.hits.length).toBeGreaterThan(0);
+  });
+
+  it("continues after the characters already returned and keeps the citation short", async () => {
+    const chrome = "Skip to main content An official website of the United States government Here's how you know ";
+    const warning = "This Document is Obsolete and Is No Longer Used. ";
+    const filler = "nav ".repeat(80);
+    const body = `${chrome}${warning}${filler}PRACTICE_TOKEN maintenance priority`;
+    const focused = focusReadableHtml(body);
+    expect(focused.startsWith("This Document is Obsolete")).toBe(true);
+    expect(focused.includes("PRACTICE_TOKEN")).toBe(true);
+    expect(focused.length).toBeLessThan(body.length);
+    expect(classifyPdfBody({ bytesRead: 0, truncated: false })).toBe("PDF_EMPTY");
+    expect(classifyPdfBody({ bytesRead: 0, truncated: true })).toBe("PDF_TOO_LARGE");
+
+    process.env.STUDIO_LANE = "DEV";
+    process.env.SFIA_WEB_SEARCH_ENABLED = "1";
+    process.env.SFIA_WEB_SEARCH_LIVE = "0";
+    const opened = await executePublicWebOpenPage({
+      url: "https://example.com/guide?utm_source=openai",
+      allowedUrls: ["https://example.com/guide"],
+      cognitiveWorkId: SCOPE.cognitiveWorkId,
+      projectId: SCOPE.projectId,
+      ownerPilotId: SCOPE.ownerPilotId,
+      env: {
+        STUDIO_LANE: "DEV",
+        SFIA_WEB_SEARCH_ENABLED: "1",
+        SFIA_WEB_SEARCH_LIVE: "0",
+      },
+    });
+    expect(opened.excerpt.length).toBeGreaterThan(500);
+    expect(opened.citation?.excerpt?.length ?? 0).toBeLessThanOrEqual(500);
+    expect(opened.excerpt.startsWith(opened.citation?.excerpt ?? "missing")).toBe(true);
+    const continued = readWebPageProgressive({
+      scope: SCOPE,
+      url: "https://example.com/guide#section",
+    });
+    expect(continued.ok).toBe(true);
+    if (!continued.ok) return;
+    expect(continued.from).toBe(opened.excerpt.length);
+    const later = "start ".repeat(200) + "LATER_TOKEN maintenance";
+    putWebPageSession({
+      scope: SCOPE,
+      url: "https://example.com/long",
+      kind: "html",
+      text: later,
+      contentFingerprint: "long",
+      limits: ["TEST"],
+      consultedThrough: 1200,
+    });
+    const more = readWebPageProgressive({ scope: SCOPE, url: "https://example.com/long?utm_source=openai" });
+    expect(more.ok).toBe(true);
+    if (!more.ok) return;
+    expect(more.from).toBe(1200);
+    expect(more.excerpt.startsWith("LATER_TOKEN")).toBe(true);
   });
 
   it("refuses ambiguous anon scope and isolates works", () => {

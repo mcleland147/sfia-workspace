@@ -77,9 +77,27 @@ function requireScope(scope: WebPageSessionScope): WebPageSessionScope {
   return { lane, projectId, cognitiveWorkId, ownerPilotId: scope.ownerPilotId ?? null };
 }
 
+/** Same document identity for open and later reads. Hash and tracking params are not part of the key. */
+export function sessionDocumentUrl(raw: string): string {
+  try {
+    const u = new URL(raw);
+    u.hash = "";
+    u.pathname = u.pathname.replace(/\/{2,}/g, "/");
+    for (const key of [...u.searchParams.keys()]) {
+      const name = key.toLowerCase();
+      if (name.startsWith("utm_") || name === "trk" || name === "fbclid" || name === "gclid") {
+        u.searchParams.delete(key);
+      }
+    }
+    return u.toString();
+  } catch {
+    return raw;
+  }
+}
+
 function mapKey(scope: WebPageSessionScope, url: string): string {
   const s = requireScope(scope);
-  return `${s.lane}::${s.projectId}::${s.cognitiveWorkId}::${url}`;
+  return `${s.lane}::${s.projectId}::${s.cognitiveWorkId}::${sessionDocumentUrl(url)}`;
 }
 
 function memoryFootprint(s: WebPageSession): number {
@@ -170,6 +188,9 @@ export function putWebPageSession(input: {
   sourceTruncated?: boolean;
   pdfBytes?: Uint8Array;
   openedAt?: string;
+  /** Characters of this representation already returned. The default cursor continues after them. */
+  consultedThrough?: number;
+  consultedPages?: number[];
 }): WebPageSession {
   const scope = requireScope(input.scope);
   const k = mapKey(scope, input.url);
@@ -241,7 +262,7 @@ export function putWebPageSession(input: {
         createHash("sha256").update(k).digest("hex").slice(0, 16)),
     viewerToken,
     scope,
-    url: input.url,
+    url: sessionDocumentUrl(input.url),
     kind: input.kind,
     text: input.text,
     pages: pagesForSession,
@@ -249,14 +270,33 @@ export function putWebPageSession(input: {
       ? input.pageCount
       : (input.pageCount ?? existing?.pageCount),
     extractedPages,
-    consultedPages: fingerprintChanged ? [] : (existing?.consultedPages ?? []),
+    consultedPages: fingerprintChanged
+      ? (input.consultedPages ?? [])
+      : [
+          ...new Set([
+            ...(existing?.consultedPages ?? []),
+            ...(input.consultedPages ?? []),
+          ]),
+        ].sort((a, b) => a - b),
     contentFingerprint: input.contentFingerprint,
     openedAt: fingerprintChanged
       ? now.toISOString()
       : (input.openedAt ?? existing?.openedAt ?? now.toISOString()),
     expiresAt,
-    charOffset: fingerprintChanged ? 0 : (existing?.charOffset ?? 0),
-    consultedRanges: fingerprintChanged ? [] : (existing?.consultedRanges ?? []),
+    charOffset: fingerprintChanged
+      ? Math.max(0, input.consultedThrough ?? 0)
+      : existing
+        ? existing.charOffset
+        : Math.max(0, input.consultedThrough ?? 0),
+    consultedRanges: fingerprintChanged
+      ? input.consultedThrough && input.consultedThrough > 0
+        ? [{ from: 0, to: input.consultedThrough }]
+        : []
+      : existing
+        ? existing.consultedRanges
+        : input.consultedThrough && input.consultedThrough > 0
+          ? [{ from: 0, to: input.consultedThrough }]
+          : [],
     bytesObtained: fingerprintChanged
       ? (input.bytesObtained ?? retainedPdf?.byteLength ?? 0)
       : (input.bytesObtained ?? existing?.bytesObtained ?? 0),

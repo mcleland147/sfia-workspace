@@ -1,5 +1,7 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+> **Suivi 04/12/2026 — lecture WEB :** la citation reste à 500 caractères. Nora reçoit une fenêtre distincte, jusqu'à 8 000 caractères déjà préparés. `#page=N` ouvre cette page. Une lecture suivante continue après le curseur. PDF vide et PDF trop gros sont distincts. Les plafonds ne changent pas. N02 non reçu. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
+>
 > **Suivi 04/12/2026 — finalisation et DEV :** l'échec du probe réutilise la synthèse d'émission du conducteur. Les assertions SDK du probe et de la reprise sont obligatoires. Le candidat est servi en DEV, pas en RECETTE. Pas de nouveau LIVE. N02 non reçu. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
 >
 > **Suivi 04/12/2026 — contrat du probe et récupération :** l'essai RECETTE `4ba2ce87` a produit `PROVIDER_SCHEMA_OR_OUTPUT` et des choix non finalisés. Le probe demande `relation`. Un tour technique `UNKNOWN` peut offrir une récupération serveur sans devenir `COMPLETE`. Pas de nouveau LIVE. N02 non reçu. N03 ON HOLD. NO RELEASE. NOT ADOPTED.

@@ -89,6 +89,13 @@ describe("A — investigation continuation / restitution", () => {
         "Je n’ai pas pu terminer cette réponse et aucun acquis de lecture n’a été consolidé.",
       prior: interrupted,
     });
+    const interruptedText = composeInvestigationPartialRestitution({
+      state: interrupted,
+      suspendReason: "TECHNICAL_SEGMENT_BOUNDARY",
+    });
+    expect(interruptedText).toMatch(/sans avoir encore consolidé/);
+    expect(interruptedText).toMatch(/limite technique de génération/);
+    expect(interruptedText).not.toMatch(/Aucun acquis métier consolidé/);
     expect(kept).toMatch(/nodejs.org\/en\/download\/current/);
     expect(kept).toMatch(/current LTS/);
     expect(

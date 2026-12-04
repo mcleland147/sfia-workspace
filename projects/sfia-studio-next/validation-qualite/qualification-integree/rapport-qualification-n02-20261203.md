@@ -1,5 +1,9 @@
 # SFIA Studio Next — Rapport de qualification N02 : investigation, cadrage durable et efficience cognitive
 
+## Addendum — 04/12/2026 : qualité de lecture WEB, RECETTE non remplacée
+
+L'essai Assistant de conduite a montré des extraits de navigation et des PDF ouverts à la page 1 malgré `#page`. Le candidat rend une fenêtre de consultation distincte de la citation, la page désignée lorsqu'elle existe, et une restitution d'interruption qui conserve les extraits sans inventer de conclusion. Les plafonds restent ceux du profil. RECETTE reste sur `4ba2ce87`. N02 n'est pas reçu. N03 reste ON HOLD.
+
 ## Addendum — 04/12/2026 : finalisation du rattachement servie en DEV
 
 L'échec du probe réutilise la synthèse d'émission déjà utilisée par le conducteur. Un appel de comptage seul ne prouve pas une génération. Un essai incertain n'est pas enregistré comme un contact confirmé. Les tests du transport substitué échouent si l'appel attendu n'est pas observé. Le candidat est mis à disposition sur le port DEV. RECETTE reste sur `4ba2ce87`. N02 n'est pas reçu. N03 reste ON HOLD.

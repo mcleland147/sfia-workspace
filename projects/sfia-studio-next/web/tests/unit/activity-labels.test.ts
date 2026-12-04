@@ -108,6 +108,33 @@ describe("activity-labels functional completion", () => {
     expect(sources?.state).toBe("limited");
   });
 
+  it("keeps a delivered consultation limited when one source is denied", () => {
+    const groups = buildActivityGroups([
+      {
+        sequence: 2,
+        nature: "OBSERVED",
+        status: "LIMITED",
+        phase: "nora.source.web",
+        summary: "Page DOE",
+        sourceRef: "https://www.energy.gov/guide",
+        detail: { kind: "WEB", coverage: "PARTIAL", title: "DOE" },
+      },
+      {
+        sequence: 3,
+        nature: "OBSERVED",
+        status: "FAILED",
+        phase: "nora.source.web",
+        summary: "PDF refusé",
+        sourceRef: "https://www.energy.gov/guide.pdf",
+        detail: { kind: "WEB", coverage: "DENIED", title: "PDF" },
+      },
+    ]);
+    const sources = groups.find((group) => group.key === "sources");
+    expect(sources?.state).toBe("limited");
+    expect(sources?.resultSummary).toMatch(/inaccessible/);
+    expect(sources?.details.some((item) => item.coverage === "DENIED")).toBe(true);
+  });
+
   it("never projects DENIED as done success", () => {
     const steps = buildActivitySteps([
       {
