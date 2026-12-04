@@ -15,10 +15,12 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  realpathSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { isAbsolute, join, resolve, sep } from "node:path";
 import { assertOpenAiKeyForLane } from "@/lib/openai-lane-guard";
 import {
   extractResponseNativeUsage,
@@ -350,14 +352,33 @@ function writeLiveCampaignStateEntry(entry: LiveCampaignStateEntry): void {
   writeFileSync(p, JSON.stringify(entry, null, 2), "utf8");
 }
 
-function deleteLiveCampaignStateFile(): void {
+function campaignStateFileMayBeDeleted(): boolean {
+  if (!campaignStatePathIsIsolated()) return false;
   const p = liveCampaignStatePath();
-  if (existsSync(p)) {
-    try {
-      unlinkSync(p);
-    } catch {
-      /* best-effort */
-    }
+  if (!isAbsolute(p) || !existsSync(p)) return false;
+  let resolved = "";
+  let root = "";
+  try {
+    resolved = realpathSync(p);
+    root = realpathSync(tmpdir());
+  } catch {
+    return false;
+  }
+  if (resolved !== root && !resolved.startsWith(root + sep)) return false;
+  const entry = readLiveCampaignStateFile();
+  if (!entry) return false;
+  const protectedFile =
+    entry.protectPersisted === true || shouldProtectCampaignId(entry.campaignId);
+  if (protectedFile && entry.pid !== process.pid) return false;
+  return true;
+}
+
+function deleteLiveCampaignStateFile(): void {
+  if (!campaignStateFileMayBeDeleted()) return;
+  try {
+    unlinkSync(liveCampaignStatePath());
+  } catch {
+    /* best-effort */
   }
 }
 

@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-EXIT-QA
+
+- **Date** : 2026-12-04
+- **Cycle** : 09 QA / Critical
+- **Base** : `9a183b56dc9dd229bc51275d9a9611c012fd345d`
+- **Candidat d'entrée** : `fe4c7e7683e7495ec7a66cc0bad82490d6b19102`
+- **Nature** : preuves PostgreSQL, D7 de composant, et reprise navigateur après perte de la réponse HTTP. Build isolé `qc93WWKaftHacxsbF9Jbg`, port 3198, transport substitué. Aucun appel fournisseur réel.
+- **Schéma** : 031 inchangé
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Réserve** : restitution sous contrainte non démontrée ; adaptation de modèle non appliquée au-delà de Luna Medium ; `g-live-env-test` non réutilisable. Réception Morris distincte.
+- **Statut** : qualification locale · pas de commit produit · pas de promotion
+
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-CATALOG-BOUND
 
 - **date_local**: 2026-12-04 (Europe/Paris)

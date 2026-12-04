@@ -5,7 +5,7 @@
 | Champ | Valeur |
 |---|---|
 | Périmètre | R5 / ML5 — macro-lot unique, deux capacités de construction |
-| État | Capacité 1 en qualification applicative ; dernier candidat soumis à revue ; gate mono-agent NOT PASSED ; capacité 2 NOT STARTED |
+| État | Capacité 1 qualifiée en QA isolée ; réception technique proposée avec réserves ; gate Morris non passé ; capacité 2 NOT STARTED |
 | Mandat Morris | 04/12 : actualisation documentaire directe sur Git et création d'un suivi si utile ; aucun changement normatif ou runtime |
 | Branche | `fix/next-cognitive-investigation-efficiency` ; base avant consolidation `72509f5a51315a04254708654a8a5f799d8459c3` |
 | Main | `d0544f44d8d9676dbe04682948f6daf90ec3a6a7` ; candidat non mergé |
@@ -92,9 +92,9 @@ Le HEAD documentaire avance par ce mandat, sans changer l'arbre web de la branch
 | Réserve | Refus pré-réseau à l'approche des 12k ; restitution technique honnête | Synthèse cognitive sous contrainte non démontrée ; qualifier le niveau utile, éviter la surarchitecture |
 | Allocation | Luna Medium initiale ; proposition/admission existantes | Adaptation effective modèle/effort à qualifier dans le nouveau nominal |
 | Outils | Services D4/Git/WEB existants, WEB direct | Investigation prolongée hors campagne, non-régression egress/provenance/confidentialité |
-| Campagnes | SFIA_CAMPAIGN_STATE_PATH et protection écrasement rapportés | Revue de l'isolation effective ; g-live-env-test non réutilisable en l'état, décision de disposition ; aucune reconstruction fictive |
-| Continuité / DB | Tour COMPLETE, message durable, travail non RUNNING, même clé sans nouvelle génération rapportés | Lease perdu, effet UNKNOWN, reprise interrompue, rattachement cumulatif, perte d'ACK, D7 DRAFT/READY |
-| Build / navigateur | Build isolé rapporté réussi | Parcours navigateur cognitifs non exécutés ; résultat accessible après rupture de transport sans duplication |
+| Campagnes | Un chemin non vide ne suffit plus à supprimer un fichier arbitraire ou une enveloppe protégée d'un autre processus | g-live-env-test absente, non reconstruite, non réutilisable |
+| Continuité / DB | PostgreSQL e2e rejoué : tour durable, même clé, lease, échec technique sans perte d'acquis, continuité de contrat | Un test D7 historique reste une non-régression de composant, pas à lui seul le parcours Nora intégré |
+| Build / navigateur | Build isolé qc93WWKaftHacxsbF9Jbg, port 3198, transport substitué ; perte d'ACK après persistance puis reprise sans nouvelle génération | Les suites historiques à fixture UNKNOWN ne sont pas cette preuve |
 | Qualité / efficience | Aucun nouvel essai facturable | LIVE borné sous GO, corpus comparable ; objectifs indicatifs WEB ciblé 120 s/Git approfondi 360 s, pas des quotas |
 
 Nouveaux tests lus ciblément : [nominal hors campagne](https://github.com/mcleland147/sfia-workspace/blob/74900acf59118eeb43c745a68e38325882cd6e57/projects/sfia-studio-next/web/tests/unit/native-nora-nominal.integration.test.ts), [isolation des campagnes](https://github.com/mcleland147/sfia-workspace/blob/74900acf59118eeb43c745a68e38325882cd6e57/projects/sfia-studio-next/web/tests/unit/campaign-state-isolation.test.ts), [service PostgreSQL](https://github.com/mcleland147/sfia-workspace/blob/74900acf59118eeb43c745a68e38325882cd6e57/projects/sfia-studio-next/web/tests/integration/native-application-turn.pg.test.ts). Leur existence et leurs assertions ne constituent pas une réexécution par ChatGPT.
@@ -126,7 +126,7 @@ Agents de production ou d'effet externe non autorisés par la délégation read-
 
 | Ordre | Étape | État |
 |---|---|---|
-| 1 | Revue candidat applicatif, finalisation technique proportionnée | À REVOIR |
+| 1 | QA de sortie du socle mono-agent | PREUVE EXÉCUTÉE — RÉCEPTION MORRIS EN ATTENTE |
 | 2 | Réception technique, calibration opérationnelle, activation DEV et LIVE | GO DISTINCTS REQUIS |
 | 3 | Réception de la référence mono-agent | NOT PASSED |
 | 4 | Développement et qualification de la délégation read-only | NOT STARTED |
@@ -155,3 +155,20 @@ La sortie d'une génération nominale est le minimum du reliquat d'enveloppe au-
 Preuves exécutées dans ce passage : borne effective, demande nominale à 128 000, neuf générations hors campagne, garde, PostgreSQL `sfia_next_e2e` pour une réponse persistée et un rejeu de même clé. Les suites navigateur historiques ne sont pas rejouées : elles injectent un état UNKNOWN et visent un serveur DEV, pas ce candidat sous transport substitué.
 
 `g-live-env-test` reste absente et non réutilisable. Aucune reconstruction. Délégation non commencée. NO RELEASE. NOT ADOPTED.
+
+## 12. QA de sortie — 04/12
+
+GO Morris : qualifier le candidat fe4c7e76, sans rouvrir l'architecture. Base produit `9a183b56`. DEV :3100 et RECETTE :3200 non utilisés.
+
+Exécuté sur `sfia_next_e2e`, port PostgreSQL 5433, schéma 031 :
+
+- tour applicatif persisté et rejeu de la même clé ;
+- commande de tour, y compris outil D4 sur le profil analyse ;
+- lease expiré ;
+- échec technique : acquis antérieurs conservés, travail non RUNNING ;
+- continuité de réalisation et de contrat : suites passées ;
+- garde de ressources, borne catalogue, frontière WEB, comptage E03, pré-effet Cursor.
+
+Le navigateur a visé le build isolé `qc93WWKaftHacxsbF9Jbg` sur 127.0.0.1:3198. Le fournisseur est substitué dans le processus : les hôtes OpenAI ne sortent pas. Après persistance, la réponse HTTP est abandonnée. Le bandeau de reprise affiche le message assistant. Le brouillon saisi ensuite est conservé. Le compteur de générations ne bouge pas à la réconciliation.
+
+Réserves : la synthèse cognitive sous contrainte n'est pas démontrée (le refus de réserve produit la restitution technique). L'adaptation de modèle au-delà de Luna Medium initiale n'est pas une application effective nouvelle. Les suites navigateur historiques qui forcent la fixture Nora ne constituent pas cette preuve et n'ont pas été rejouées comme substitut. `g-live-env-test` reste perdue. Aucune réception, aucune adoption, aucun LIVE.

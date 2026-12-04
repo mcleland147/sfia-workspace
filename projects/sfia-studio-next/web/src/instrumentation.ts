@@ -6,6 +6,12 @@
 
 export async function register() {
   if (process.env.NEXT_RUNTIME === "edge") return;
+  if (process.env.SFIA_QA_SUBSTITUTE_OPENAI === "1") {
+    const { installQaSubstitutedOpenAI } = await import("@/lib/qa-substituted-openai");
+    installQaSubstitutedOpenAI();
+    console.info("SFIA_QA_SUBSTITUTE_OPENAI installed; live supervisors skipped");
+    return;
+  }
   try {
     const { resolveCursorAdapterMode } = await import("@/domains/execution/cursor-sdk-adapter");
     const { resolveConfiguredEffectProviderMode } = await import("@/domains/integrations/github-provider");

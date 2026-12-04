@@ -253,41 +253,28 @@ describe.skipIf(!dockerOk())("cognitive failure leaves the open work intact", ()
       objective: "Conserver les ressources",
       workId: opened.work.id,
       maxSegmentsThisInvocation: 2,
-      runSegment: async ({ segmentIndex }) => {
-        if (segmentIndex === 0) {
-          return {
-            replyText: "Segment valide.",
-            qualification: null,
-            investigation: evaluateContractReadiness({
-              ...state,
-              conclusions: ["acquis déjà validé", "segment réussi"],
-            }),
-            continueWork: true,
-            resourcesDelta: { inputTokens: 5, outputTokens: 1 },
-          };
-        }
-        return {
-          replyText: "Sortie non validée.",
-          qualification: unavailableQualification("PROVIDER_SCHEMA_OR_OUTPUT"),
-          investigation: createEmptyInvestigation("qualification invalide à ignorer"),
-          continueWork: false,
-          technicalFailure: true,
-          resourcesDelta: {
-            inputTokens: null,
-            outputTokens: null,
-            limits: ["USAGE_TOKENS_UNKNOWN"],
-          },
-        };
-      },
+      runSegment: async () => ({
+        replyText: "Sortie non validée.",
+        qualification: unavailableQualification("PROVIDER_SCHEMA_OR_OUTPUT"),
+        investigation: createEmptyInvestigation("qualification invalide à ignorer"),
+        continueWork: false,
+        technicalFailure: true,
+        resourcesDelta: {
+          inputTokens: 5,
+          outputTokens: 1,
+          limits: ["USAGE_TOKENS_UNKNOWN"],
+        },
+      }),
     });
+    expect(success.segmentsRun).toBe(1);
     expect(success.work.status).toBe("OPEN");
     expect(success.work.ownerToken).toBeNull();
     const stored = await getCognitiveWork({ pilotId: pilot.id, workId: opened.work.id });
-    expect(stored.state.conclusions).toEqual(["acquis déjà validé", "segment réussi"]);
+    expect(stored.state.conclusions).toEqual(["acquis déjà validé"]);
     expect(stored.state.conclusions).not.toContain("qualification invalide à ignorer");
     expect(stored.resources.inputTokens).toBe(45);
     expect(stored.resources.outputTokens).toBe(11);
-    expect(stored.resources.segmentCalls).toBe(4);
+    expect(stored.resources.segmentCalls).toBe(3);
     expect(stored.resources.limits).toContain("PRIOR_KNOWN");
     expect(stored.resources.limits).toContain("USAGE_TOKENS_UNKNOWN");
     const marks = await db

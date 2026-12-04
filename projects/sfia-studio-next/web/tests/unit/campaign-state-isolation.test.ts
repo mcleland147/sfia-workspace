@@ -2,7 +2,7 @@
  * Campaign files created by tests stay on the isolated path.
  * A protected envelope is not replaced by another identity.
  */
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -38,6 +38,8 @@ describe("campaign state isolation", () => {
       }),
     ).toThrow(/CAMPAIGN_STATE_PROTECTED/);
     expect(readFileSync(file, "utf8")).toBe(original);
+    // The test created this protected fixture. Reset must not delete it.
+    writeFileSync(file, "");
   });
 
   it("leaves a reproduced operational envelope untouched", () => {
@@ -81,5 +83,41 @@ describe("campaign state isolation", () => {
         `${process.cwd()}/.sfia-evidence/live-campaign-state.json`,
       ),
     ).toBe(false);
+  });
+
+  it("does not delete an arbitrary file just because the override is set", () => {
+    const file = process.env.SFIA_CAMPAIGN_STATE_PATH ?? "";
+    writeFileSync(file, "not a campaign envelope");
+    __resetProviderEmissionFrontierForTests();
+    expect(readFileSync(file, "utf8")).toBe("not a campaign envelope");
+  });
+
+  it("does not delete a protected envelope sitting on the override path", () => {
+    const file = process.env.SFIA_CAMPAIGN_STATE_PATH ?? "";
+    const original = JSON.stringify({
+      campaignId: "g-live-env-test",
+      pid: 81536,
+      createdAtMs: 1,
+      protectPersisted: true,
+    });
+    writeFileSync(file, original);
+    __resetProviderEmissionFrontierForTests();
+    expect(readFileSync(file, "utf8")).toBe(original);
+    writeFileSync(file, "");
+  });
+
+  it("does not delete a file outside the temp directory", () => {
+    const previous = process.env.SFIA_CAMPAIGN_STATE_PATH;
+    const dir = mkdtempSync(join(process.cwd(), ".sfia-qa-probe-"));
+    const file = join(dir, "note.txt");
+    writeFileSync(file, "keep");
+    process.env.SFIA_CAMPAIGN_STATE_PATH = file;
+    try {
+      __resetProviderEmissionFrontierForTests();
+      expect(readFileSync(file, "utf8")).toBe("keep");
+    } finally {
+      process.env.SFIA_CAMPAIGN_STATE_PATH = previous;
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -777,6 +777,10 @@ Morris a accepté, pour la qualification bornée de Chantiers360, que le compte 
 
 | Transposition mesurée du suivi | DETERMINISTIC PROVEN plus comparaison navigateur | une projection, chronologie après reprise, trois écrans confrontés | Revue visuelle Morris ouverte |
 
+## 22. QA de sortie du socle mono-agent — 4 décembre 2026
+
+Preuve navigateur distincte d'une fixture UNKNOWN : le serveur isolé persiste le tour, le navigateur perd la réponse, la réconciliation affiche le message et ne relance pas une génération. PostgreSQL `sfia_next_e2e` et les suites D7 de composant listées dans le suivi ont été exécutées. Ce n'est pas une réception ni un LIVE.
+
 ## 21. Analyse Nora de la réalisation — 1er décembre 2026
 
 Les 99 exigences ne sont pas requalifiées. Cette section trace seulement le raccordement de l'analyse.
