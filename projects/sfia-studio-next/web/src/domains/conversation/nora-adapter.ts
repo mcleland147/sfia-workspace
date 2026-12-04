@@ -308,6 +308,8 @@ export function categorizeProviderError(err: unknown): {
   if (interrupted) category = "PROVIDER_INTERRUPTED";
   else if (/MaxTurnsExceeded/i.test(errName) || /max(?:imum)? turns/i.test(msg)) {
     category = "max_turns";
+  } else if (/RESTITUTION_RESERVE_HELD/.test(msg)) {
+    category = "restitution_reserve";
   } else if (
     // UAT-03: Agents SDK uses "Invalid output type" (space) — must match, not only output_type.
     /json.?schema|invalid schema|invalid output type|schema validation|structured output|response_format|output[_\s]?type|unsupported.*schema|ZodError|failed schema/i.test(
@@ -331,6 +333,7 @@ export function isTechnicalSegmentBoundaryCategory(
 ): boolean {
   return (
     category === "max_turns" ||
+    category === "restitution_reserve" ||
     category === "PROVIDER_SCHEMA_OR_OUTPUT" ||
     /schema|structured_output|invalid_type|ModelBehavior/i.test(`${category}${notes}`)
   );

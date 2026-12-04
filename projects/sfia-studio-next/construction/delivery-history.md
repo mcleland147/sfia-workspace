@@ -8,8 +8,9 @@
 - **construction_sha**: non attribué. Le commit produit n'est pas autorisé par ce mandat.
 - **capacite**: socle nominal mono-agent. La délégation n'est pas activée.
 - **schema_revision**: inchangé, `031`.
-- **preuves**: tests unitaires du conducteur, de la terminaison, de la restitution, de l'allocation initiale, du garde d'émission et d'un Runner réel sous transport substitué. Pas de LIVE.
-- **reserves**: référence mono-agent non revue. Qualité cognitive et efficience non mesurées. Délégation en attente du gate.
+- **calibration**: `maxTurns` 32 uniquement si `SFIA_EXPERIMENTAL_SDK_MAX_TURNS=32`. Les profils opérationnels restent 2/8/8. Seuils 1M et 2M inchangés. Réserve 12 000 tokens : l'émission suivante est refusée et les acquis suivent la restitution technique existante.
+- **preuves**: tests unitaires du conducteur, de la terminaison, de la restitution, de l'allocation initiale, du garde d'émission, d'un arrêt SDK à 2 tours et d'un arrêt naturel après plus de 8 tours sous transport substitué. Pas de LIVE. Le runtime DEV servi n'est pas basculé.
+- **reserves**: référence mono-agent non reçue. Qualité cognitive et efficience non mesurées. Build expérimental isolé non produit. Délégation en attente du gate.
 - **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
 
 ## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-FINOPS-OBSERVABILITY-FINALIZATION

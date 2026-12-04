@@ -99,7 +99,8 @@ describe("experimental 32 SDK turns", () => {
             required: ["ref"],
             additionalProperties: false,
           },
-          execute: async (input: { ref: string }) => JSON.stringify({ ref: input.ref }),
+          execute: async (input: unknown) =>
+            JSON.stringify({ ref: String((input as { ref?: string }).ref ?? "") }),
         });
         const agent = new Agent({
           name: "NoraLong",

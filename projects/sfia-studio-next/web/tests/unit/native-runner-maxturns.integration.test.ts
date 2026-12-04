@@ -4,8 +4,6 @@
  */
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
-import { maxTurnsForPolicy } from "@/domains/conversation/cognitive-policy";
-import type { CognitivePolicy } from "@/domains/conversation/cognitive-policy";
 import {
   assertSdkInvocationAdmission,
   createFrontierAwareFetch,
@@ -91,7 +89,8 @@ describe("native Runner maxTurns", () => {
             required: ["ref"],
             additionalProperties: false,
           },
-          execute: async (input: { ref: string }) => JSON.stringify({ ref: input.ref }),
+          execute: async (input: unknown) =>
+            JSON.stringify({ ref: String((input as { ref?: string }).ref ?? "") }),
         });
         const agent = new Agent({
           name: "NoraMaxTurns",

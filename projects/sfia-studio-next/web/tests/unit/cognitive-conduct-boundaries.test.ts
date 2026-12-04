@@ -567,6 +567,18 @@ describe("finalization of continuation, termination and admission", () => {
     expect(built.content).not.toMatch(/seg-boundary-remaining/);
   });
 
+  it("F01b classifies a held restitution reserve as a boundary, not a new investigation", () => {
+    const err = new Error("CAMPAIGN_ENVELOPE_EXHAUSTED: RESTITUTION_RESERVE_HELD");
+    err.name = "ProviderEmissionRefusedError";
+    const cat = categorizeProviderError(err);
+    expect(cat.category).toBe("restitution_reserve");
+    expect(isTechnicalSegmentBoundaryCategory(cat.category, "")).toBe(true);
+    const built = composeTechnicalBoundaryReply(["• Web · PARTIAL — page déjà lue"]);
+    expect(built.qualification.status).toBe("UNAVAILABLE");
+    expect(built.content).toContain("page déjà lue");
+    expect(built.content).not.toMatch(/seg-boundary-remaining/);
+  });
+
   it("F02 classifies invalid structured output as a boundary, not a business qualification", () => {
     const cat = categorizeProviderError(new Error("Invalid output type: schema validation failed"));
     expect(cat.category).toBe("PROVIDER_SCHEMA_OR_OUTPUT");
