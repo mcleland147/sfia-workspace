@@ -21,6 +21,10 @@ export type TurnChoice = {
   kind: TurnChoiceKind;
   /** Explicit pilot utterance transmitted on click (new D3 turn). */
   transmitText: string;
+  /** Skips a new attachment probe and opens a distinct work. */
+  forceNewCognitiveWork?: boolean;
+  /** Skips a new attachment probe and resumes this work after a scope check. */
+  cognitiveWorkId?: string;
 };
 
 export type TurnReference = {
@@ -72,6 +76,8 @@ export type ContinueChoiceInput = {
   id: string;
   label: string;
   transmitText: string;
+  forceNewCognitiveWork?: boolean;
+  cognitiveWorkId?: string;
 };
 
 /**
@@ -107,6 +113,10 @@ export function buildTurnProjection(input: {
       label: label.length > 120 ? `${label.slice(0, 117)}…` : label,
       kind: "continue",
       transmitText,
+      ...(raw.forceNewCognitiveWork === true ? { forceNewCognitiveWork: true } : {}),
+      ...(raw.cognitiveWorkId?.trim()
+        ? { cognitiveWorkId: raw.cognitiveWorkId.trim() }
+        : {}),
     });
     if (choices.length >= 6) break;
   }

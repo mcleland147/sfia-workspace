@@ -229,6 +229,12 @@ La première version ne prouvait pas l'admission Studio ni le bornage des vrais 
 
 L'adaptation du parent ne change pas le modèle au milieu d'un Runner. Une proposition admise s'applique à la prochaine invocation du même travail. Une proposition refusée conserve le couple déjà admis. Preuves sous transport substitué. Pas de LIVE de cette capacité. L'ouverture de page web du matin reste sans cause nouvelle. Aucun mécanisme historique n'a été retiré : le conducteur conserve la reprise technique, le bail et l'état terminal.
 
+## 24. Rattachement et conducteur — 04/12
+
+La PR #695 est dans `main` au commit `28b4c93c`. En RECETTE, une recherche dans Intervenio et AtelierFlux s'est arrêtée sur le probe : un appel, aucun outil, conducteur non lancé. Le Web était configuré en LIVE.
+
+Le probe ne demande plus que la relation. Il n'a pas d'outils et sa prose n'est pas la réponse. Une relation valide ouvre le conducteur avec la liste normale, donc le Web, la lecture documentaire et Git lorsqu'ils sont admis. Une relation CLARIFY, même avec un identifiant, attend le Pilote. Un échec technique dit la limite et propose une reprise explicite, sans choisir un travail et sans prétendre que le Web est coupé. Preuve substituée : un travail déjà ouvert, relation INDEPENDENT, puis `public_web_search` sur l'appel suivant. RECETTE non redéployée. N02 non clos. N03 ON HOLD.
+
 ## 23. Réception Morris — 04/12
 
 Décision : **ACCEPTED WITH RESERVES — COGNITIVE REFACTORING**. Candidat reçu `d6a5fa36768d8a967e2e84c94d5b6b15855c1bfb`, arbre web `a1b08e51fcc01d75c617c96d8337cbf422bed0fe`, handoff `f71a9ef13dd6186f0b2a1d2a58331c77f38d194b`, build servi `46jsEaAfwGwF-AyLHP3hc`. Dernière preuve LIVE : page HSE ouverte sans projet, couverture PARTIAL, deux recherches, une ouverture, 47,5 s, 0,0226 USD enregistrés, travail COMPLETE, suffisance SUFFICIENT, bail libre. La réception ne ferme pas ML5 et ne vaut pas adoption.

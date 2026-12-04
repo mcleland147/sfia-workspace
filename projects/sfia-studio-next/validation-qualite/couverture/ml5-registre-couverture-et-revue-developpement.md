@@ -11,6 +11,8 @@
 | 2026-12-01 | Calque visuel 12.17 / 12.04e / 12.21 | Overlay et Pixel Diff locaux | Revue Morris ouverte |
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+> **Checkpoint factuel du 04/12/2026 — rattachement.** Le probe ne répond plus à la demande. Le conducteur retrouve les outils après une relation valide. Preuve substituée, pas LIVE. RECETTE non mise à jour. N02 non clos. N03 ON HOLD. NO RELEASE / NOT ADOPTED.
+>
 > **Checkpoint factuel du 04/12/2026 — réception capitalisée.** Morris : ACCEPTED WITH RESERVES — COGNITIVE REFACTORING, candidat `d6a5fa36`, arbre web `a1b08e51`. Aucune évolution fonctionnelle dans cette consolidation. Réserves non levées. N03 ON HOLD. NO RELEASE / NOT ADOPTED.
 >
 > **Checkpoint factuel du 04/12/2026 — contrôle final.** Build `46jsEaAfwGwF-AyLHP3hc`. Une page HSE lue sans projet, 0,0226 USD. Rattachement non inventé. Réception non prononcée à cette date de contrôle. Git LIVE, délégation LIVE et modèle appliqué restent non établis. NO RELEASE / NOT ADOPTED.
