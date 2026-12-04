@@ -233,7 +233,9 @@ L'adaptation du parent ne change pas le modèle au milieu d'un Runner. Une propo
 
 La PR #695 est dans `main` au commit `28b4c93c`. En RECETTE, une recherche dans Intervenio et AtelierFlux s'est arrêtée sur le probe : un appel, aucun outil, conducteur non lancé. Le Web était configuré en LIVE.
 
-Le probe ne demande plus que la relation. Il n'a pas d'outils et sa prose n'est pas la réponse. Une relation valide ouvre le conducteur avec la liste normale, donc le Web, la lecture documentaire et Git lorsqu'ils sont admis. Une relation CLARIFY, même avec un identifiant, attend le Pilote. Un échec technique dit la limite et propose une reprise explicite, sans choisir un travail et sans prétendre que le Web est coupé. Preuve substituée : un travail déjà ouvert, relation INDEPENDENT, puis `public_web_search` sur l'appel suivant. RECETTE non redéployée. N02 non clos. N03 ON HOLD.
+Le probe ne demande plus que la relation. Il n'a pas d'outils et sa prose n'est pas la réponse. Une relation valide ouvre le conducteur avec la liste normale, donc le Web, la lecture documentaire et Git lorsqu'ils sont admis. Une relation CLARIFY, même avec un identifiant, attend le Pilote. Un échec technique dit la limite et propose une reprise explicite, sans choisir un travail et sans prétendre que le Web est coupé.
+
+Quatre écarts de la revue du snapshot `7ddf876e` sont corrigés. Les choix de reprise qui portent la même demande restent distincts. Le probe passe par les mêmes modes, la même frontière et le même garde que les autres invocations, et une exception du SDK ne remonte plus sans restitution. La reprise conserve le texte original, sans coupe à 2000 caractères. Une annulation n'offre pas de bouton de relance. Preuve substituée sur un projet réellement créé. RECETTE non redéployée. N02 non clos. N03 ON HOLD.
 
 ## 23. Réception Morris — 04/12
 

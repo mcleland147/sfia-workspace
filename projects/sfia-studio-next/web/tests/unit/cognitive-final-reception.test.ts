@@ -11,6 +11,11 @@ import {
 } from "@/domains/conversation/nora-adapter";
 import { resolveCognitiveWorkTerminalStatus } from "@/domains/conversation/cognitive-conductor-terminal";
 import { openPageReadLimits } from "@/domains/conversation/public-web-search-frontier";
+import { attachmentResumeChoices } from "@/domains/conversation/cognitive-work-attachment";
+import {
+  buildTurnProjection,
+  resolveActionableProjections,
+} from "@/domains/conversation/turn-projection";
 
 const openOrResumeCognitiveWork = vi.fn();
 const heartbeatCognitiveWork = vi.fn();
@@ -230,6 +235,43 @@ describe("final reception checks", () => {
     });
     expect(terminal.awaitPilot).toBe(false);
     expect(terminal.interruptCause).toBe("CONTINUE");
+  });
+
+  it("keeps distinct attachment actions that share the original request", () => {
+    const request = `Recherche ${"détaillée ".repeat(300)}`;
+    expect(request.length).toBeGreaterThan(2000);
+    const choices = attachmentResumeChoices({
+      userText: request,
+      works: [
+        { id: "cgw_a", status: "OPEN", objective: "Cadrage A" },
+        { id: "cgw_b", status: "OPEN", objective: "Cadrage B" },
+      ],
+    });
+    expect(choices).toHaveLength(3);
+    expect(choices.every((choice) => choice.transmitText === request.trim())).toBe(true);
+    expect(choices[0]?.transmitText.length).toBeGreaterThan(2000);
+    const projection = buildTurnProjection({
+      messageId: "msg",
+      status: "UNKNOWN",
+      finalized: true,
+      continueChoices: choices,
+    });
+    expect(projection.choices).toHaveLength(3);
+    const [view] = resolveActionableProjections({
+      messages: [{ id: "msg", role: "assistant" }],
+      projections: [projection],
+    });
+    expect(view?.actionable).toBe(true);
+    const duplicate = buildTurnProjection({
+      messageId: "msg",
+      status: "COMPLETE",
+      finalized: true,
+      continueChoices: [
+        { id: "a", label: "Approfondir", transmitText: "Approfondir le cadrage" },
+        { id: "b", label: "Approfondir encore", transmitText: "Approfondir le cadrage" },
+      ],
+    });
+    expect(duplicate.choices).toHaveLength(1);
   });
 
   it("keeps an unscoped page untrusted and without authority", () => {

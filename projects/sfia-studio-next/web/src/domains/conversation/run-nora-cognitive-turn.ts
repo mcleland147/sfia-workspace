@@ -1390,10 +1390,17 @@ export async function runNoraCognitiveTurn(
         works: openWorks,
         kind: "technical",
       });
+      const technicalStatus =
+        probeReply.status === "FAILED" ||
+        probeReply.status === "INTERRUPTED" ||
+        probeReply.status === "UNKNOWN"
+          ? probeReply.status
+          : "UNKNOWN";
+      if (technicalStatus === "INTERRUPTED") qualification.continueChoices = [];
       return {
         ...probeReply,
         content: qualification.replyDraft,
-        status: "COMPLETE",
+        status: technicalStatus,
         toolCallsObserved: 0,
         observedToolSources: [],
         qualification,
