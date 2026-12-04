@@ -257,6 +257,27 @@ describe("sufficiency stays independent from contract readiness", () => {
     });
     expect(terminal.status).toBe("OPEN");
   });
+
+  it("a sufficient answer that still needs the pilot is not a continuation", () => {
+    const terminal = resolveCognitiveWorkTerminalStatus({
+      suspended: false,
+      production: { status: "IDLE" },
+      qualification: reply({
+        workDisposition: "COMPLETE",
+        investigationSufficiency: "SUFFICIENT",
+      }).qualification,
+      investigation: {
+        sufficiency: "SUFFICIENT",
+        questions: [
+          { id: "rule", importance: "DETERMINANT", status: "OPEN" },
+        ],
+        remainingWork: [],
+      },
+    });
+    expect(terminal.status).toBe("OPEN");
+    expect(terminal.awaitPilot).toBe(true);
+    expect(terminal.interruptCause).toBe("AWAIT_PILOT");
+  });
 });
 
 describe("remaining work fusion", () => {
@@ -567,6 +588,18 @@ describe("finalization of continuation, termination and admission", () => {
     expect(built.content).not.toMatch(/seg-boundary-remaining/);
   });
 
+  it("F01b classifies a held restitution reserve as a boundary, not a new investigation", () => {
+    const err = new Error("CAMPAIGN_ENVELOPE_EXHAUSTED: RESTITUTION_RESERVE_HELD");
+    err.name = "ProviderEmissionRefusedError";
+    const cat = categorizeProviderError(err);
+    expect(cat.category).toBe("restitution_reserve");
+    expect(isTechnicalSegmentBoundaryCategory(cat.category, "")).toBe(true);
+    const built = composeTechnicalBoundaryReply(["• Web · PARTIAL — page déjà lue"]);
+    expect(built.qualification.status).toBe("UNAVAILABLE");
+    expect(built.content).toContain("page déjà lue");
+    expect(built.content).not.toMatch(/seg-boundary-remaining/);
+  });
+
   it("F02 classifies invalid structured output as a boundary, not a business qualification", () => {
     const cat = categorizeProviderError(new Error("Invalid output type: schema validation failed"));
     expect(cat.category).toBe("PROVIDER_SCHEMA_OR_OUTPUT");
@@ -574,6 +607,12 @@ describe("finalization of continuation, termination and admission", () => {
     const built = composeTechnicalBoundaryReply([]);
     expect(built.qualification.status).toBe("UNAVAILABLE");
     expect(built.qualification.goal ?? "").toBe("");
+    const withExcerpt = composeTechnicalBoundaryReply(
+      ["Lectures effectuées :", "• Document · CONSULTED — Règles"],
+      ["Règles : une urgence est prise en charge le jour même."],
+    );
+    expect(withExcerpt.content).toContain("une urgence est prise en charge le jour même");
+    expect(withExcerpt.qualification.status).toBe("UNAVAILABLE");
   });
 
   it("F03 an abort is not a boundary qualification and does not replay a completed effect", () => {
@@ -739,7 +778,29 @@ describe("finalization of continuation, termination and admission", () => {
     }
   });
 
-  it("R01 necessary remaining work blocks completion without an open determinant question", () => {
+  it("R01 a sufficient COMPLETE result finishes despite leftover remaining work", () => {
+    const terminal = resolveCognitiveWorkTerminalStatus({
+      suspended: false,
+      production: { status: "IDLE" },
+      qualification: priorQualified({
+        workDisposition: "COMPLETE",
+        investigationSufficiency: "SUFFICIENT",
+      }),
+      investigation: {
+        sufficiency: "SUFFICIENT",
+        remainingWork: ["vérifier encore un passage déjà couvert par la synthèse"],
+        questions: [],
+        investigationMode: "TARGETED",
+        inventoryTotal: null,
+        inventoryExamined: 0,
+        inventoryDenied: 0,
+      },
+    });
+    expect(terminal.status).toBe("COMPLETE");
+    expect(terminal.awaitPilot).toBe(false);
+  });
+
+  it("R01 a structured necessary item stays open without a relaunch", () => {
     const terminal = resolveCognitiveWorkTerminalStatus({
       suspended: false,
       production: { status: "IDLE" },

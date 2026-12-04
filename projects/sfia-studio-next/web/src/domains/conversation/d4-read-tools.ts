@@ -20,6 +20,18 @@ import { emitObs } from "@/lib/observability";
 import type { ToolSourceJournal } from "./tool-source-journal";
 import { noteToolOperation, recordToolSource } from "./tool-source-journal";
 
+const DOCUMENT_READ_MARKER = "read_project_document_revision";
+const DOCUMENT_EXCERPT_LIMIT = 500;
+
+/** Bounded text already returned by the read. Not the whole document. */
+export function boundedDocumentReadNote(text: string): string {
+  const compact = text.replace(/\s+/g, " ").trim();
+  if (!compact) return DOCUMENT_READ_MARKER;
+  return compact.length > DOCUMENT_EXCERPT_LIMIT
+    ? `${compact.slice(0, DOCUMENT_EXCERPT_LIMIT)}…`
+    : compact;
+}
+
 export type D4ToolScope = {
   pilotId: string;
   preparationId: string;
@@ -761,7 +773,7 @@ export async function readProjectDocumentRevision(
       trimmed.text.length > 0
         ? [`c:${offset}-${offset + trimmed.text.length - 1}`]
         : undefined,
-    notes: "read_project_document_revision",
+    notes: boundedDocumentReadNote(trimmed.text),
   });
 
   return { ...result, charsCharged };

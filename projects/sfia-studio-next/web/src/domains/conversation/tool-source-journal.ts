@@ -17,6 +17,8 @@ export type ToolOperationCounts = {
   webReuse: number;
   gitRead: number;
   internalRead: number;
+  /** One specialist invocation. Child tool reads stay on their own counters. */
+  delegation: number;
 };
 
 export type ToolSourceJournal = {
@@ -27,7 +29,15 @@ export type ToolSourceJournal = {
 };
 
 export function emptyToolOperationCounts(): ToolOperationCounts {
-  return { webSearch: 0, webOpen: 0, webRead: 0, webReuse: 0, gitRead: 0, internalRead: 0 };
+  return {
+    webSearch: 0,
+    webOpen: 0,
+    webRead: 0,
+    webReuse: 0,
+    gitRead: 0,
+    internalRead: 0,
+    delegation: 0,
+  };
 }
 
 export function noteToolOperation(

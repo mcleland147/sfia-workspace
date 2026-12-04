@@ -735,8 +735,8 @@ describe("S2/A — HTTP provider emission frontier", () => {
 describe("process-level LIVE campaign attach", () => {
   it("restores cumulative counters after process restart (full envelope file)", () => {
     const campaignId = "camp-restart-restore";
-    const statePath = join(process.cwd(), ".sfia-evidence", "live-campaign-state.json");
-    mkdirSync(join(process.cwd(), ".sfia-evidence"), { recursive: true });
+    const statePath = process.env.SFIA_CAMPAIGN_STATE_PATH ?? "";
+    expect(statePath).not.toBe("");
     writeFileSync(
       statePath,
       JSON.stringify({
@@ -796,8 +796,8 @@ describe("process-level LIVE campaign attach", () => {
 
   it("refuses legacy pid-only state without restorable counters", () => {
     const campaignId = "camp-restart-guard";
-    const statePath = join(process.cwd(), ".sfia-evidence", "live-campaign-state.json");
-    mkdirSync(join(process.cwd(), ".sfia-evidence"), { recursive: true });
+    const statePath = process.env.SFIA_CAMPAIGN_STATE_PATH ?? "";
+    expect(statePath).not.toBe("");
     writeFileSync(
       statePath,
       JSON.stringify({
@@ -972,6 +972,7 @@ describe("process-level LIVE campaign attach", () => {
           sfia_estimated_input_tokens: 50,
         }),
         skipModelAdmission: true,
+        env: laneEnv,
       });
       expect(r.ok).toBe(true);
       if (r.ok) commitProviderEmission(r);

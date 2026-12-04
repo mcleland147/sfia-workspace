@@ -1,6 +1,26 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## Checkpoint courant — 04/12/2026 : réception technique et préparation LIVE non exécutée
+## Checkpoint courant — 04/12/2026 : réception cognitive acceptée avec réserves
+
+Morris : **ACCEPTED WITH RESERVES — COGNITIVE REFACTORING** sur `d6a5fa36768d8a967e2e84c94d5b6b15855c1bfb`. Arbre web `a1b08e51fcc01d75c617c96d8337cbf422bed0fe`. Build servi `46jsEaAfwGwF-AyLHP3hc`. La réception ne qualifie pas Git, la délégation LIVE, le modèle appliqué, la comparaison d'architectures, le FinOps ni D7. Elle n'adopte pas le produit et ne clôt pas ML5. N03 reste ON HOLD : la reprise exige le candidat produit identifié, Intervenio conservé, une recette isolée et un GO distinct. Push, PR, merge et RECETTE ne sont pas engagés.
+
+## Checkpoint précédent — 04/12/2026 : contrôle final, réception non prononcée
+
+[Contrôle](controle-final-refonte-cognitive-20261204.md). Page HSE lue sans projet, extrait partiel distingué des recommandations de Nora. Rattachement non inventé après un probe inutilisable. Build `46jsEaAfwGwF-AyLHP3hc`. Git, délégation LIVE, modèle appliqué, comparaison et FinOps restent ouverts. NOT ADOPTED. N03 non repris.
+
+## Checkpoint précédent — 04/12/2026 : corrections de sortie, réception non prononcée
+
+[Requalification](rapport-requalification-cognitive-20261204.md). Analyse documentaire utile. Travail suffisant en attente du Pilote. Recherche web ramenée à 4 appels, pages jointes mais texte non encore revu dans une réponse. Git non joué. NOT ADOPTED. N03 non repris.
+
+## Checkpoint précédent — 04/12/2026 : qualification cognitive intégrée, réception non prononcée
+
+[Rapport](rapport-qualification-cognitive-integree-20261204.md). Build servi `xniGB4Gwgsx_F2Hn7N4bd`. Cinq réponses persistées et revues dans le navigateur. Réserves : limite technique au second tour, ouvertures de pages échouées sans cause nouvelle, 25 recherches, travail OPEN / CONTINUE malgré SUFFICIENT, Git non joué, modèle appliqué non vérifié. Coût enregistré 0,1159 USD, couverture incomplète. NOT ADOPTED. N03 non repris.
+
+## Checkpoint précédent — 04/12/2026 : parcours produit intégré, qualification non engagée
+
+Le parcours `postUserMessageAndNora` a été exécuté avec le SDK réel, un transport substitué et PostgreSQL `sfia_next_e2e`. Délégation Terra medium, allocation à la poursuite du même travail, refus de Terra high, recherche scriptée et ouverture refusée sans relance. Ce n'est pas une qualification cognitive LIVE. La cause de l'ouverture de page du matin n'est pas établie. D7 intégré et CT-10/11 restent ouverts. NOT ADOPTED.
+
+## Checkpoint précédent — 04/12/2026 : réception technique et préparation LIVE non exécutée
 
 [Suivi des capacités et gates](../../construction/chantiers-actifs/convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md).
 

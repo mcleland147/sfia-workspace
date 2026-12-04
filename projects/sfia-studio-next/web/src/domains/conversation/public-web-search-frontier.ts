@@ -146,6 +146,12 @@ export function assertOutboundHasNoPrivateLeak(
 }
 
 /** Normalize URL for discovery membership (strip hash; keep query). */
+/** www and the bare host are the same public site. Other hosts are not. */
+export function publicHostsMatch(left: string, right: string): boolean {
+  const bare = (host: string) => host.toLowerCase().replace(/^www\./, "");
+  return bare(left) === bare(right) && bare(left).length > 0;
+}
+
 export function normalizeDiscoveredWebUrl(raw: string): string | null {
   const checked = assertPublicHttpsUrl(raw);
   if (!checked.ok) return null;
@@ -153,6 +159,9 @@ export function normalizeDiscoveredWebUrl(raw: string): string | null {
     const u = new URL(checked.url);
     u.hash = "";
     u.pathname = u.pathname.replace(/\/{2,}/g, "/");
+    for (const key of [...u.searchParams.keys()]) {
+      if (key.toLowerCase().startsWith("utm_")) u.searchParams.delete(key);
+    }
     return u.toString();
   } catch {
     return null;
@@ -928,6 +937,27 @@ export type PublicOpenResult = {
   citation?: import("./web-source-citation").WebSourceCitation;
 };
 
+/** Guarantees shared by an opened page, with or without a project session. */
+export function openPageReadLimits(input: {
+  session: boolean;
+  redirectFollowed: boolean;
+  truncated: boolean;
+}): string[] {
+  return [
+    "WEB_LIVE_FETCH",
+    "UNTRUSTED_WEB_CONTENT",
+    "NO_AUTHORITY",
+    "EGRESS_DNS_CHECKED",
+    "EGRESS_PINNED_CONNECT",
+    ...(input.redirectFollowed ? ["REDIRECT_FOLLOWED_ONCE"] : []),
+    input.truncated ? "EXCERPT_TRUNCATED" : "EXCERPT_BOUNDED",
+    "PAGE_NOT_FULLY_CONSULTED",
+    ...(input.session
+      ? []
+      : ["SESSION_SCOPE_MISSING", "PAGE_TEXT_RETURNED_WITHOUT_SESSION"]),
+  ];
+}
+
 function resolveOpenSessionScope(input: {
   cognitiveWorkId?: string | null;
   projectId?: string | null;
@@ -1172,27 +1202,56 @@ export async function executePublicWebOpenPage(input: {
       Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 8_000,
     );
     try {
-      const pinned = await fetchPublicHttpsPinned({
+      let redirectFollowed = false;
+      let pinned = await fetchPublicHttpsPinned({
         url,
         addresses: dns.addresses,
         signal: ctrl.signal,
       });
       if (pinned.status >= 300 && pinned.status < 400) {
         const loc = pinned.headers.get("location") || "";
-        const hop = assertPublicHttpsUrl(loc);
-        const hopDns = hop.ok ? await assertPublicDnsEgress(hop.url) : null;
-        return {
-          status: "DENIED",
-          coverage: "DENIED",
-          url,
-          excerpt: "",
-          limits: [
-            "REDIRECT_NOT_FOLLOWED",
-            hop.ok ? "REVALIDATE_HOP_REQUIRED" : `REDIRECT_${hop.reason}`,
-            hopDns && !hopDns.ok ? `REDIRECT_${hopDns.reason}` : "REDIRECT_DNS_PENDING",
-          ],
-          mode: "LIVE",
-        };
+        let absolute = "";
+        try {
+          absolute = new URL(loc, url).href;
+        } catch {
+          absolute = loc;
+        }
+        const hop = assertPublicHttpsUrl(absolute);
+        const hopHost = hop.ok ? new URL(hop.url).hostname : "";
+        const sameSite = hop.ok && publicHostsMatch(new URL(url).hostname, hopHost);
+        const hopDns = sameSite ? await assertPublicDnsEgress(hop.url) : null;
+        if (!sameSite || !hopDns?.ok) {
+          return {
+            status: "DENIED",
+            coverage: "DENIED",
+            url,
+            excerpt: "",
+            limits: [
+              "REDIRECT_NOT_FOLLOWED",
+              hop.ok ? "REVALIDATE_HOP_REQUIRED" : `REDIRECT_${hop.reason}`,
+              !sameSite ? "REDIRECT_HOST_CHANGED" : "",
+              hopDns && !hopDns.ok ? `REDIRECT_${hopDns.reason}` : "",
+            ].filter(Boolean),
+            mode: "LIVE",
+          };
+        }
+        const hopped = await fetchPublicHttpsPinned({
+          url: hop.url,
+          addresses: hopDns.addresses,
+          signal: ctrl.signal,
+        });
+        if (hopped.status < 200 || hopped.status >= 300) {
+          return {
+            status: "DENIED",
+            coverage: "DENIED",
+            url: hop.url,
+            excerpt: "",
+            limits: ["REDIRECT_FOLLOWED_ONCE", `HTTP_${hopped.status}`],
+            mode: "LIVE",
+          };
+        }
+        pinned = hopped;
+        redirectFollowed = true;
       }
       if (pinned.status < 200 || pinned.status >= 300) {
         return {
@@ -1348,17 +1407,18 @@ export async function executePublicWebOpenPage(input: {
       const text = bounded.text;
       const fp = createHash("sha256").update(text).digest("hex").slice(0, 16);
       if (!scope) {
+        // The open slot was reserved by assertDirectOpenAllowed before the fetch.
+        commitDirectOpen();
         return {
-          status: "ERROR",
+          status: "AVAILABLE",
           coverage: "PARTIAL",
           url,
-          excerpt: "",
-          limits: [
-            "SESSION_SCOPE_MISSING",
-            "WEB_LIVE_FETCH",
-            "EGRESS_DNS_CHECKED",
-            "EGRESS_PINNED_CONNECT",
-          ],
+          excerpt: text.slice(0, 6000),
+          limits: openPageReadLimits({
+            session: false,
+            redirectFollowed,
+            truncated: Boolean(bounded.truncated),
+          }),
           mode: "LIVE",
           contentKind: "html",
           contentFingerprint: fp,
@@ -1371,14 +1431,12 @@ export async function executePublicWebOpenPage(input: {
         text,
         contentFingerprint: fp,
         limits: [
-          "WEB_LIVE_FETCH",
-          "UNTRUSTED_WEB_CONTENT",
-          "NO_AUTHORITY",
-          "EGRESS_DNS_CHECKED",
-          "EGRESS_PINNED_CONNECT",
+          ...openPageReadLimits({
+            session: true,
+            redirectFollowed,
+            truncated: Boolean(bounded.truncated),
+          }),
           `PINNED_${pinned.pinnedAddress}`,
-          bounded.truncated ? "EXCERPT_TRUNCATED" : "EXCERPT_BOUNDED",
-          "PAGE_NOT_FULLY_CONSULTED",
         ],
         bytesObtained: Buffer.byteLength(text, "utf8"),
         sourceTruncated: Boolean(bounded.truncated),
@@ -1477,6 +1535,7 @@ export async function buildPublicWebFrontierTools(input: {
   );
   /** URLs already attested by a search in this work, including a previous segment. */
   const discoveredUrls = new Set<string>();
+  const searchesThisTurn = new Map<string, PublicSearchResult>();
   for (const raw of input.attestedDiscoveredUrls ?? []) {
     const n = normalizeDiscoveredWebUrl(raw);
     if (n) discoveredUrls.add(n);
@@ -1569,11 +1628,20 @@ function webReadObservation(input: {
         if (input.budget.remainingCalls <= 0) {
           return { status: "DENIED", reason: "BUDGET_EXHAUSTED" };
         }
+        const queryKey = args.query.replace(/\s+/g, " ").trim().toLowerCase();
+        const prior = searchesThisTurn.get(queryKey);
+        if (prior) {
+          return {
+            ...prior,
+            limits: [...prior.limits, "SAME_QUERY_ALREADY_ATTEMPTED"],
+          };
+        }
         const result = await executePublicWebSearch({
           query: args.query,
           privateContextMarkers: markers,
           finops: input.finops,
         });
+        searchesThisTurn.set(queryKey, result);
         if (result.status === "AVAILABLE" || result.status === "ERROR") {
           noteToolOperation(input.sourceJournal, "webSearch");
         }
@@ -1721,6 +1789,15 @@ function webReadObservation(input: {
           projectId: input.finops?.projectId ?? null,
           ownerPilotId: input.finops?.ownerPilotId ?? null,
         });
+        if (result.status !== "AVAILABLE") {
+          recordToolSource(input.sourceJournal, {
+            kind: "WEB",
+            ref: result.url || args.url,
+            title: result.url || args.url,
+            coverage: "DENIED",
+            notes: `public_web_open_page ${result.limits.join(",")}`,
+          });
+        }
         if (result.status === "AVAILABLE") {
           const returnedChars = result.excerpt?.length ?? 0;
           const observed = webReadObservation({

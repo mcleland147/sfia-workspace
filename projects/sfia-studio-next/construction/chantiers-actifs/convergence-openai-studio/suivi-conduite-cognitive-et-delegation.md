@@ -5,7 +5,7 @@
 | Champ | Valeur |
 |---|---|
 | Périmètre | R5 / ML5 — macro-lot unique de transformation cognitive ; socle puis convergence de la cible |
-| État | Socle reçu techniquement avec réserves ; vérifications ponctuelles LIVE NOT RUN / GO distinct ; délégation NOT STARTED |
+| État | Refonte cognitive ACCEPTED WITH RESERVES — COGNITIVE REFACTORING sur `d6a5fa36` ; intégration produit et RECETTE non engagées |
 | Mandat Morris | 04/12 : actualisation directe de la logique de pilotage et de la trajectoire ; décision §5 ; aucune mutation runtime |
 | Branche | `fix/next-cognitive-investigation-efficiency` ; base avant consolidation `72509f5a51315a04254708654a8a5f799d8459c3` |
 | Main | `d0544f44d8d9676dbe04682948f6daf90ec3a6a7` ; candidat non mergé |
@@ -208,3 +208,82 @@ Mandat Morris de cette consolidation : actualiser directement la documentation d
 Réserves conservées : adaptation effective au-delà du modèle initial et synthèse cognitive sous contrainte non prouvées ; minimum natif de sortie non confirmé ; couverture D7 intégrée non exhaustive ; réservations de sortie, comptage WEB et modèles admis à instruire selon risque réel ; CT-10/11 différés. Ne pas considérer le delta 81306257 comme accepté. Préserver les travaux locaux NON OBSERVÉS et réconcilier ce commit documentaire avec les modifications locales éventuelles, sans reset/merge du snapshot/FF forcé ni écrasement du code. Prochaine action : préparer le minimum pour les essais ponctuels et soumettre le GO LIVE distinct, puis revue de viabilité et poursuite de la construction sous mandat ; aucun GO consommé par la présente publication.
 
 **R5 IN PROGRESS / ML5 OPEN / N01–N02 ACCEPTED WITH RESERVES / N03 ON HOLD / N04–N08 NOT RUN / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / NOT ADOPTED.**
+
+## 16. Vérification ponctuelle LIVE — 04/12
+
+GO Morris dans la session : tests 1, 2 et 3, arrêt si le coût connu approche 5 USD. Runtime isolé 127.0.0.1:3197, base `sfia_next_e2e`, build `4lIup-GXI-RfHoa3kFY_M`, processus arrêté. Pas de fixture, pas de transport substitué, pas de campagne 32 tours. Cursor et GitHub forcés en mode scripté. DEV 6952 et RECETTE 96312 inchangés.
+
+Les trois demandes utilisateur ont répondu COMPLETE. Conversation simple en 9,4 s, sans outil. Notes internes en 14,2 s, quatre lectures documentaires (les notes ont été déposées deux fois par le harnais) et la contradiction quatre heures / un jour ouvré est restituée sans décision métier inventée. Recherche publique en 131,1 s, 8 appels d'outils, extraits utilisés, ouvertures de pages échouées et limite dite par Nora. Modèle demandé : gpt-6-luna, effort medium, plafond historique de 8 tours. Coût estimé enregistré environ 0,08 USD, couverture PARTIAL. Facture fournisseur non rapprochée. Ce n'est pas une réception cognitive exhaustive.
+
+## 17. Délégation lecture seule — corrigée le 04/12
+
+La première version ne prouvait pas l'admission Studio ni le bornage des vrais outils SDK. La version corrigée :
+
+- chaque mission construit son propre agent ;
+- l'admission passe par `admitModelEffort` puis `assertSdkInvocationAdmission` dans un scope d'invocation enfant ;
+- un couple connu mais non admis (Terra high sous la politique v0.2) ne produit pas d'émission ;
+- une liste de références vide n'ouvre pas toutes les lectures : seulement la découverte déjà bornée par le service propriétaire ;
+- le garde cognitif n'est pas remis à zéro ;
+- aucun plafond enfant de 4 tours : cette valeur n'est pas adoptée ;
+- le web n'est pas exposé au spécialiste.
+
+L'adaptation du parent ne change pas le modèle au milieu d'un Runner. Une proposition admise s'applique à la prochaine invocation du même travail. Une proposition refusée conserve le couple déjà admis. Preuves sous transport substitué. Pas de LIVE de cette capacité. L'ouverture de page web du matin reste sans cause nouvelle. Aucun mécanisme historique n'a été retiré : le conducteur conserve la reprise technique, le bail et l'état terminal.
+
+## 23. Réception Morris — 04/12
+
+Décision : **ACCEPTED WITH RESERVES — COGNITIVE REFACTORING**. Candidat reçu `d6a5fa36768d8a967e2e84c94d5b6b15855c1bfb`, arbre web `a1b08e51fcc01d75c617c96d8337cbf422bed0fe`, handoff `f71a9ef13dd6186f0b2a1d2a58331c77f38d194b`, build servi `46jsEaAfwGwF-AyLHP3hc`. Dernière preuve LIVE : page HSE ouverte sans projet, couverture PARTIAL, deux recherches, une ouverture, 47,5 s, 0,0226 USD enregistrés, travail COMPLETE, suffisance SUFFICIENT, bail libre. La réception ne ferme pas ML5 et ne vaut pas adoption.
+
+| Réserve | Impact | Propriétaire | Preuve déjà là | Sortie |
+|---|---|---|---|---|
+| Git LIVE non joué | Aucune lecture de dépôt observée sur ce candidat | Morris, puis Cursor sous GO | La base isolée n'avait aucun dépôt autorisé | Un GO et un dépôt réellement autorisé |
+| Délégation LIVE non observée | Le spécialiste n'a pas été appelé pendant les tours facturés | Morris | Preuves substituées de délégation et de refus | Une délégation réelle, seulement si le besoin l'appelle |
+| Modèle appliqué UNVERIFIED | Le modèle demandé n'est pas la preuve du modèle servi | Morris | `model_requested` observé | Une observation fournisseur du modèle appliqué |
+| Comparaison mono-agent non qualifiée | Pas de choix d'architecture par la performance | Morris | Les deux formes existent dans le code reçu | Une comparaison décidée, pas un essai forcé |
+| FinOps CT-10/11 | Le coût enregistré n'est pas une facture | Morris | 0,0226 USD sur le dernier tour, couverture incomplète | Le lot FinOps déjà différé |
+| D7 intégré non exhaustif | La continuité de composant ne couvre pas tout le dossier | Morris | Non-régressions de composant déjà reçues | La campagne D7, hors de cette consolidation |
+| Restitution sous contrainte | L'extrait documentaire borné est prouvé par test, pas par un échec intégré rejoué | Cursor | `cognitive-final-reception.test.ts` | Un parcours intégré seulement si une correction devient nécessaire |
+| Vigilance WEB | Répétitions, reconductions ou couverture surestimée | Morris, au fil des usages | 25 recherches puis 4, puis 2 sur la page HSE | Surveiller ; pas de nouveau quota dans ce cycle |
+
+Aucun chantier n'est ouvert pour lever ces réserves. N03 reste ON HOLD. Le code applicatif local correspond à l'arbre reçu. Push, PR, merge et RECETTE ne sont pas autorisés par cette réception.
+
+## 22. Contrôle final — 04/12
+
+Trois points. Un probe inutilisable ne rattache plus au seul travail ouvert : il demande une clarification et ne le modifie pas. La lecture documentaire garde 500 caractères de l'extrait déjà rendu, pas le document. La page HSE `maintenance.htm` a été ouverte sans projet, couverture PARTIAL, deux recherches, une ouverture, 47,5 s, 0,0226 USD, build `46jsEaAfwGwF-AyLHP3hc`. Nora sépare ce qu'elle a lu de ses recommandations. Travail COMPLETE, suffisance SUFFICIENT, bail libre. Preuve : [contrôle final](../../../validation-qualite/qualification-integree/controle-final-refonte-cognitive-20261204.md).
+
+Réserves non levées : Git LIVE non joué ; délégation LIVE non observée ; modèle appliqué UNVERIFIED ; comparaison mono-agent non qualifiée ; FinOps CT-10/11 différé ; D7 non exhaustif. Réception non prononcée. N03 non repris.
+
+## 21. Requalification ciblée — 04/12
+
+GO : documents et web, arrêt à 1 USD enregistré, sans Git. Préparation `prep_982b5582`. Analyse documentaire utile en 29,3 s sur `K0cMl9JuWsWxYPYQ0YpeS`. Recherche réelle : 4 recherches et 4 ouvertures en 111 s sur `YqtUCsWscmwab7Zu-CrgM`, texte non rendu faute de scope de session. Dernier tour sur `JTBFYlTgivYZDuWk206k5` : aucune nouvelle recherche, réutilisation des synthèses, 57,5 s. Travail OPEN / AWAIT_PILOT / SUFFICIENT, bail libre. Coût 0,0885 USD. Rapport : [requalification](../../../validation-qualite/qualification-integree/rapport-requalification-cognitive-20261204.md). Réponses intégrales versionnées à côté. Réception non prononcée. N03 non repris.
+
+## 20. Causes de la qualification — 04/12
+
+Le second tour n'a pas atteint maxTurns. L'observation porte `PROVIDER_SCHEMA_OR_OUTPUT` : la qualification structurée a été refusée après la lecture des trois documents. Le message ne gardait que les titres.
+
+Le travail est resté OPEN / CONTINUE parce que des questions déterminantes pour le Pilote étaient encore ouvertes. La suffisance était SUFFICIENT. L'interruption CONTINUE ne décrivait pas une investigation encore en cours. Le bail était libre.
+
+Sur 25 recherches, 10 ont échoué avec « Connection error ». Les autres ont abouti. Les ouvertures ont été tentées (9) et aucune n'est devenue une lecture. Le chemin d'ouverture refusait toute redirection, y compris vers le même site. Les URL découvertes portaient `utm_source=openai`, distinctes de l'URL sans ce paramètre. Le probe d'un travail déjà ouvert refaisait une investigation complète avant le segment : le tour web a eu deux générations, 10 puis 5 recherches.
+
+Les réponses intégrales sont dans [reponses-qualification-cognitive-20261204.md](../../../validation-qualite/qualification-integree/reponses-qualification-cognitive-20261204.md). Elles n'ont pas été régénérées.
+
+## 19. Qualification cognitive intégrée — 04/12
+
+Cinq demandes LIVE sur le build `xniGB4Gwgsx_F2Hn7N4bd`, préparation `prep_f2f2757a-5a08-4aa6-b46d-b6aa540a9fdb`, travail `cgw_fba628bf-03c9-45a8-84c4-57b5b9493a9c`. Rapport : [qualification cognitive intégrée](../../../validation-qualite/qualification-integree/rapport-qualification-cognitive-integree-20261204.md).
+
+Nora a cadré le besoin, cité les trois documents, cherché des références HSE, dit que les pages n'avaient pas été ouvertes, repris les acquis et laissé les arbitrages au Pilote. Le second tour s'est arrêté sur une limite technique après les lectures. Vingt-cinq recherches pour une demande. Sept générations cognitives ont demandé Terra medium ; le modèle appliqué reste UNVERIFIED. Le spécialiste n'a pas été appelé. Git non joué : aucun dépôt autorisé dans la base isolée. Le projet n'a pas été créé : le produit exige un nom inspecté. Le travail reste OPEN, interruption CONTINUE, suffisance SUFFICIENT, bail libre, readiness faux. Coût enregistré 0,1159 USD, couvertures PARTIAL et UNKNOWN. Le serveur isolé est arrêté. Réception non prononcée. N03 non repris.
+
+## 18. Parcours produit intégré — 04/12
+
+Le chemin prouvé est `postUserMessageAndNora`, puis `runNoraCognitiveTurn`, puis `generateNoraReply`, avec le SDK réel, un transport substitué et PostgreSQL `sfia_next_e2e`.
+
+Une délégation en analyse demande Terra medium. Cette ressource apparaît dans la requête enfant. Le parent reste Luna. La synthèse est persistée et le travail ne reste pas RUNNING.
+
+La poursuite du même travail demande ensuite Terra medium au fournisseur. Le premier tour reste Luna. Ce n'est pas un changement au milieu du Runner.
+
+Terra high, connu et non admis, ne figure dans aucune requête.
+
+Une recherche publique scriptée puis une ouverture hors découverte se terminent en une restitution. La même clé de tour ne relance pas le fournisseur. Une qualification indisponible qui a seulement découvert une URL ne crée plus de travail.
+
+Le conducteur conserve le bail, l'enveloppe, la restitution sous contrainte et l'état terminal. `semanticContinueWork` n'est plus appelé par le chemin nominal. La réserve de restitution du conducteur reste utilisée lorsqu'un segment demande explicitement à continuer et que l'enveloppe s'arrête. Le probe d'attachement reste : il qualifie le rattachement, il n'est pas une seconde conduite.
+
+Réserves : pas de LIVE de ce parcours, cause de l'ouverture du matin non établie, journal d'outils qui ne compte pas l'appel du spécialiste, annulation d'un enfant déjà parti non rejouée, D7 intégré non exhaustif, CT-10/11 différés. Qualification intégrée non engagée. NOT ADOPTED.

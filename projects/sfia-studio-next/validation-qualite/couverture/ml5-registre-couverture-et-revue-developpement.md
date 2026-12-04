@@ -11,7 +11,15 @@
 | 2026-12-01 | Calque visuel 12.17 / 12.04e / 12.21 | Overlay et Pixel Diff locaux | Revue Morris ouverte |
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
-> **Checkpoint factuel du 04/12/2026.** [Suivi des capacités et preuves](../../construction/chantiers-actifs/convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md). Réception technique 9f3dceaa avec réserves ; navigateur perte d'ACK après persistance, DB et non-régressions D7 de composant. Dernier candidat 81306257 / Handoff c897456b soumis à revue, STOP budget / NOT RUN. Aucun critère CA/CT/Q/SEM globalement promu par ce checkpoint. R5 IN PROGRESS / ML5 OPEN / N01–N02 ACCEPTED WITH RESERVES / N03 ON HOLD / N04–N08 NOT RUN / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / NOT ADOPTED.
+> **Checkpoint factuel du 04/12/2026 — réception capitalisée.** Morris : ACCEPTED WITH RESERVES — COGNITIVE REFACTORING, candidat `d6a5fa36`, arbre web `a1b08e51`. Aucune évolution fonctionnelle dans cette consolidation. Réserves non levées. N03 ON HOLD. NO RELEASE / NOT ADOPTED.
+>
+> **Checkpoint factuel du 04/12/2026 — contrôle final.** Build `46jsEaAfwGwF-AyLHP3hc`. Une page HSE lue sans projet, 0,0226 USD. Rattachement non inventé. Réception non prononcée à cette date de contrôle. Git LIVE, délégation LIVE et modèle appliqué restent non établis. NO RELEASE / NOT ADOPTED.
+>
+> **Checkpoint factuel du 04/12/2026 — qualification cognitive.** Build servi `xniGB4Gwgsx_F2Hn7N4bd`. Cinq demandes LIVE, coût enregistré 0,1159 USD, couverture incomplète. Git non joué. Réception non prononcée. R5 IN PROGRESS / ML5 OPEN / N03 ON HOLD / NO RELEASE / NOT ADOPTED.
+>
+> **Checkpoint factuel du 04/12/2026 — parcours intégré.** [Suivi](../../construction/chantiers-actifs/convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md). Preuves PostgreSQL substituées : délégation, allocation à la poursuite, refus Terra high, web scripté sans relance. Aucun critère CA/CT/Q/SEM promu. Qualification intégrée non engagée. R5 IN PROGRESS / ML5 OPEN / N01–N02 ACCEPTED WITH RESERVES / N03 ON HOLD / N04–N08 NOT RUN / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / NOT ADOPTED.
+>
+> **Checkpoint factuel antérieur du 04/12/2026.** Réception technique 9f3dceaa avec réserves ; navigateur perte d'ACK après persistance, DB et non-régressions D7 de composant. Candidat 81306257 / Handoff c897456b, STOP budget / NOT RUN.
 >
 > Pilotage courant : vérification LIVE ponctuelle du socle (2–3 demandes sous GO distinct), campagne intégrée en fin de macro-lot ; aucune couverture ni réception cognitive supplémentaire. Le STOP de préparation historique n'est plus un gate autonome. Voir la décision Morris §5.
 

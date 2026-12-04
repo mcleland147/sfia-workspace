@@ -270,8 +270,6 @@ export async function runCognitiveConductor(
   }
 
   const maxLocal = Math.max(1, input.maxSegmentsThisInvocation ?? 3);
-  let stagnantSegments = 0;
-  let lastProgressKey = cognitiveProgressFingerprint(investigation);
   let reevaluationNoted = false;
   /** D4 — once set, next segment may consume the restitution reserve (no further investigation). */
   let restitutionPhase = (resources.limits ?? []).includes("RESTITUTION_PHASE");
@@ -416,6 +414,20 @@ export async function runCognitiveConductor(
       segmentCalls: 1,
       durationMs: Date.now() - started,
     });
+    const afterSegment = evaluateGlobalResourceEnvelope(resources, process.env, {
+      reserveForRestitution: 12_000,
+      projectedNextSegmentTokens: 0,
+    });
+    if (afterSegment.reevaluationNeeded && !reevaluationNoted) {
+      reevaluationNoted = true;
+      resources = {
+        ...resources,
+        limits: [
+          ...(resources.limits ?? []).filter((limit) => limit !== "REEVAL_THRESHOLD_1M"),
+          "REEVAL_THRESHOLD_1M",
+        ].slice(-40),
+      };
+    }
     if (segment.technicalFailure) {
       technicalFailure = true;
       failedGenerationId = segment.generationId ?? null;
@@ -460,14 +472,6 @@ export async function runCognitiveConductor(
     if (resourceSuspend) {
       suspended = true;
       suspendReason = "RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION";
-    }
-
-    const nextProgressKey = cognitiveProgressFingerprint(investigation);
-    if (nextProgressKey === lastProgressKey && continueThis) {
-      stagnantSegments += 1;
-    } else {
-      stagnantSegments = 0;
-      lastProgressKey = nextProgressKey;
     }
 
     work = await checkpointCognitiveWork({
@@ -564,49 +568,11 @@ export async function runCognitiveConductor(
       break;
     }
 
-    // Anti-loop: three consecutive segments without useful acquisition.
-    if (stagnantSegments >= 3) {
-      suspended = true;
-      suspendReason = "NO_PROGRESS_DETECTED";
-      investigation = {
-        ...investigation,
-        contractReady: false,
-        contractReadyBlockedReason: suspendReason,
-      };
-      work = await checkpointCognitiveWork({
-        pilotId: input.pilotId,
-        workId: work.id,
-        ownerToken,
-        expectedRevision: revision,
-        cause: "BUDGET",
-        state: investigation,
-        resources,
-        production,
-        status: "SUSPENDED",
-        interruptCause: suspendReason,
-        turnCommandId: input.turnCommandId,
-      });
-      revision = work.revision;
-      break;
-    }
-
-    // Enter restitution when Nora marks the objective sufficient mid-run.
-    if (
-      !restitutionPhase &&
-      (qualification?.investigationSufficiency === "SUFFICIENT" ||
-        investigation.sufficiency === "SUFFICIENT")
-    ) {
-      restitutionPhase = true;
-      resources = {
-        ...resources,
-        limits: [
-          ...(resources.limits ?? []).filter((l) => l !== "RESTITUTION_PHASE"),
-          "RESTITUTION_PHASE",
-        ].slice(-40),
-      };
-    }
-
-    const again = evaluateGlobalResourceEnvelope(resources, process.env, {
+    // Nominal native conduction: a CONTINUE, a discovered URL, or a progress
+    // fingerprint does not open another intellectual segment. The Runner already
+    // held the tool loop. One further segment exists only to spend the
+    // restitution reserve after a real envelope soft-stop.
+    const againNow = evaluateGlobalResourceEnvelope(resources, process.env, {
       reserveForRestitution: restitutionPhase ? 0 : 24_000,
       projectedNextSegmentTokens: restitutionPhase
         ? Math.min(
@@ -614,8 +580,7 @@ export async function runCognitiveConductor(
             Math.max(
               8_000,
               Math.floor(
-                ((resources.inputTokens ?? 0) + (resources.outputTokens ?? 0)) *
-                  0.04,
+                ((resources.inputTokens ?? 0) + (resources.outputTokens ?? 0)) * 0.04,
               ) || 12_000,
             ),
           )
@@ -624,19 +589,17 @@ export async function runCognitiveConductor(
             Math.max(
               20_000,
               Math.floor(
-                ((resources.inputTokens ?? 0) + (resources.outputTokens ?? 0)) *
-                  0.12,
+                ((resources.inputTokens ?? 0) + (resources.outputTokens ?? 0)) * 0.12,
               ) || 30_000,
             ),
           ),
     });
-    if (!again.ok) {
+    if (!againNow.ok) {
       const hasAcquisAfter =
         investigation.sources.some((s) =>
           ["CONSULTED", "VERIFIED", "PARTIAL"].includes(s.coverage),
         ) || (investigation.conclusions?.length ?? 0) > 0;
-      // Soft-stop enters restitution only when acquis exist — otherwise suspend honestly.
-      if (again.softStop && !restitutionPhase && hasAcquisAfter) {
+      if (againNow.softStop && !restitutionPhase && hasAcquisAfter && i < maxLocal - 1) {
         restitutionPhase = true;
         resources = {
           ...resources,
@@ -645,39 +608,13 @@ export async function runCognitiveConductor(
             "RESTITUTION_PHASE",
           ].slice(-40),
         };
-        // Allow one more loop iteration under restitution accounting.
         continue;
       }
       suspended = true;
-      suspendReason = again.reason ?? "GLOBAL_BUDGET_EXHAUSTED";
+      suspendReason = againNow.reason ?? "GLOBAL_BUDGET_EXHAUSTED";
       break;
     }
-
-    // C16: local invocation segment cap is technical, not a business COMPLETE.
-    if (i === maxLocal - 1) {
-      suspended = true;
-      suspendReason = "SEGMENT_INVOCATION_LIMIT";
-      investigation = {
-        ...investigation,
-        contractReady: false,
-        contractReadyBlockedReason: suspendReason,
-      };
-      work = await checkpointCognitiveWork({
-        pilotId: input.pilotId,
-        workId: work.id,
-        ownerToken,
-        expectedRevision: revision,
-        cause: "BUDGET",
-        state: investigation,
-        resources,
-        production,
-        status: "SUSPENDED",
-        interruptCause: suspendReason,
-        turnCommandId: input.turnCommandId,
-      });
-      revision = work.revision;
-      break;
-    }
+    break;
   }
 
   // C17: only a real global envelope exhaustion poisons sufficiency as BUDGET_EXHAUSTED.

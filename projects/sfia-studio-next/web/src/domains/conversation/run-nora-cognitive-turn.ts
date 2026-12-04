@@ -126,6 +126,61 @@ function usageFromReply(reply: NoraGenerateResult): {
 }
 
 /**
+ * A probe that is not reused as the segment reply must still count once
+ * against the work. A consumed probe is left to that reply's own usage.
+ * Unknown contact is not entered as zero.
+ */
+export function carryUnconsumedProbeResources(input: {
+  workInputTokens: number;
+  workOutputTokens: number;
+  workSegmentCalls: number;
+  probeContacted: boolean;
+  probeConsumed: boolean;
+  probeInputTokens: number | null;
+  probeOutputTokens: number | null;
+}): {
+  inputTokens: number;
+  outputTokens: number;
+  segmentCalls: number;
+  unknownUnreconciled: boolean;
+  partialUnreconciled: boolean;
+  addedInputTokens: number;
+  addedOutputTokens: number;
+} {
+  const base = {
+    inputTokens: Math.max(0, input.workInputTokens || 0),
+    outputTokens: Math.max(0, input.workOutputTokens || 0),
+    segmentCalls: Math.max(0, input.workSegmentCalls || 0),
+    unknownUnreconciled: false,
+    partialUnreconciled: false,
+    addedInputTokens: 0,
+    addedOutputTokens: 0,
+  };
+  if (!input.probeContacted || input.probeConsumed) return base;
+  const inKnown =
+    typeof input.probeInputTokens === "number" &&
+    Number.isFinite(input.probeInputTokens);
+  const outKnown =
+    typeof input.probeOutputTokens === "number" &&
+    Number.isFinite(input.probeOutputTokens);
+  if (!inKnown && !outKnown) {
+    return { ...base, unknownUnreconciled: true };
+  }
+  const addedInputTokens = inKnown ? Math.max(0, input.probeInputTokens as number) : 0;
+  const addedOutputTokens = outKnown
+    ? Math.max(0, input.probeOutputTokens as number)
+    : 0;
+  return {
+    ...base,
+    inputTokens: base.inputTokens + addedInputTokens,
+    outputTokens: base.outputTokens + addedOutputTokens,
+    addedInputTokens,
+    addedOutputTokens,
+    partialUnreconciled: !(inKnown && outKnown),
+  };
+}
+
+/**
  * C18 — merge determining questions from structured qualification only.
  * Never invent ANSWERED from user prose or absence of clarifications[].
  * C24 — when a structured D8 dossier is already attached in userText, do not
@@ -553,12 +608,11 @@ export function isTechnicalQualificationFailure(reply: {
 }
 
 /**
- * One more segment when a turn discovered public pages and read none.
- * The pilot request is enough. A failed qualification does not have to invent a goal.
- * A crash with neither a request nor a goal, a clarification, or an explicit wait stays terminal.
- * A prior discovery already had its chance: do not loop.
+ * A discovered URL does not open another segment, hide a technical failure,
+ * or create a work. The Runner already held the tool loop. Nora may open a
+ * page inside that loop when it is useful. Studio does not relaunch for it.
  */
-export function continueToOpenDiscoveredWeb(input: {
+export function continueToOpenDiscoveredWeb(_input: {
   priorSources: Array<{ kind: string; coverage: string }>;
   requestText?: string | null;
   reply: {
@@ -572,40 +626,7 @@ export function continueToOpenDiscoveredWeb(input: {
     observedToolSources?: Array<{ kind: string; coverage: string }> | null;
   };
 }): boolean {
-  const qualification = input.reply.qualification;
-  const objective = qualification?.goal?.trim() || input.requestText?.trim() || "";
-  if (!objective) return false;
-  if (input.reply.status === "FAILED") return false;
-  if (
-    qualification?.status === "NEEDS_CLARIFICATION" ||
-    qualification?.workDisposition === "AWAIT_PILOT" ||
-    qualification?.workDisposition === "SUSPEND" ||
-    qualification?.workDisposition === "COMPLETE" ||
-    qualification?.investigationSufficiency === "SUFFICIENT"
-  ) {
-    return false;
-  }
-  // A discovered URL is not a reason to open another segment.
-  // Nora must have asked to continue.
-  if (qualification?.workDisposition !== "CONTINUE") return false;
-  const observed = input.reply.observedToolSources ?? [];
-  const read = (source: { kind: string; coverage: string }) =>
-    source.kind === "WEB" &&
-    (source.coverage === "CONSULTED" ||
-      source.coverage === "PARTIAL" ||
-      source.coverage === "VERIFIED");
-  if (observed.some(read)) return false;
-  if (!observed.some((source) => source.kind === "WEB" && source.coverage === "DISCOVERED")) {
-    return false;
-  }
-  return !input.priorSources.some(
-    (source) =>
-      source.kind === "WEB" &&
-      (source.coverage === "DISCOVERED" ||
-        source.coverage === "CONSULTED" ||
-        source.coverage === "PARTIAL" ||
-        source.coverage === "VERIFIED"),
-  );
+  return false;
 }
 
 export function semanticContinueWork(
@@ -1301,12 +1322,29 @@ export async function runNoraCognitiveTurn(
   let attachment: Awaited<ReturnType<typeof resolveCognitiveWorkAttachment>>;
   let probeReply: NoraGenerateResult | null = null;
   let probeConsumed = false;
+  let attachmentProbeUsed = false;
 
   // C19: when attachment is not forced/explicit, qualify first then resolve with structured fields.
   if (!input.workId && input.forceNewWork !== true) {
     const probePolicy =
       input.policyOverride ??
       buildCognitivePolicy(input.userText, undefined, { profileHint: "analyse" });
+    // A work is already open. This call only qualifies the attachment.
+    // The following segment does the investigation once.
+    const attachmentOnly = candidates.some(
+      (work) =>
+        work.status === "OPEN" ||
+        work.status === "RUNNING" ||
+        work.status === "SUSPENDED",
+    );
+    attachmentProbeUsed = attachmentOnly;
+    const probePolicyUsed = attachmentOnly
+      ? {
+          ...probePolicy,
+          toolAllowlist: [] as typeof probePolicy.toolAllowlist,
+          budgets: { ...probePolicy.budgets, maxProviderCalls: 2 },
+        }
+      : probePolicy;
     probeReply = await generate({
       userText: input.userText,
       contextSnippets: [...input.contextSnippets, candidateSnippet, "attachment=PENDING_SEMANTIC"],
@@ -1316,7 +1354,12 @@ export async function runNoraCognitiveTurn(
       ckiDelivery: input.ckiDelivery,
       onProvisionalChunk: input.onProvisionalChunk,
       toolScope: input.toolScope,
-      policyOverride: probePolicy,
+      policyOverride: probePolicyUsed,
+      workResources: {
+        inputTokens: 0,
+        outputTokens: 0,
+        segmentCalls: 0,
+      },
       usageIdentity: {
         ownerPilotId: input.pilotId,
         preparationId: input.preparationId,
@@ -1326,37 +1369,40 @@ export async function runNoraCognitiveTurn(
       },
     });
     segmentBox.reply = probeReply;
-    // A discovered public page with an intelligible goal is not a provider
-    // failure. Keep the probe, but do not let its UNAVAILABLE qualification
-    // attach to or create a business work by itself.
-    const recoverUnreadWeb =
-      probeReply.status === "UNKNOWN" &&
-      continueToOpenDiscoveredWeb({
-        priorSources: [],
-        requestText: input.userText,
-        reply: probeReply,
-      });
-    if (isTechnicalQualificationFailure(probeReply) && !recoverUnreadWeb) {
-      return {
-        ...probeReply,
-        conductor: {
-          workId: "",
-          revision: 0,
-          segmentsRun: 0,
-          resumed: false,
-          suspended: false,
-          suspendReason: null,
-          investigation: createEmptyInvestigation(input.userText),
-          production: { kind: "REPLY", status: "FAILED", parts: [] },
-        },
-      };
-    }
-    if (recoverUnreadWeb) {
-      attachment = {
-        forceNew: true,
-        reason: "PUBLIC_WEB_DISCOVERY_CONTINUITY",
-        parentWorkId: null,
-      };
+    // An unavailable qualification stops here. A discovered URL does not
+    // turn that failure into a business work or a second generation.
+    const openWorks = candidates.filter(
+      (work) =>
+        work.status === "OPEN" ||
+        work.status === "RUNNING" ||
+        work.status === "SUSPENDED",
+    );
+    if (isTechnicalQualificationFailure(probeReply)) {
+      // A failed qualification does not choose a work. One open work is not
+      // evidence that this request continues it.
+      if (attachmentProbeUsed && openWorks.length === 1) {
+        attachment = {
+          forceNew: false,
+          workId: null,
+          reason: "ATTACHMENT_UNDETERMINED",
+          needsClarify: true,
+          parentWorkId: null,
+        };
+      } else {
+        return {
+          ...probeReply,
+          conductor: {
+            workId: "",
+            revision: 0,
+            segmentsRun: 0,
+            resumed: false,
+            suspended: false,
+            suspendReason: null,
+            investigation: createEmptyInvestigation(input.userText),
+            production: { kind: "REPLY", status: "FAILED", parts: [] },
+          },
+        };
+      }
     } else {
       attachment = await resolveCognitiveWorkAttachment({
         pilotId: input.pilotId,
@@ -1380,14 +1426,19 @@ export async function runNoraCognitiveTurn(
   // C20: ambiguity / clarify — do not invent a new cognitive work; return AWAIT_PILOT.
   if (attachment.needsClarify) {
     const clarifyText =
-      "Plusieurs travaux cognitifs sont candidats. Précisez lequel continuer (identifiant) ou confirmez une demande indépendante.";
+      attachment.reason === "ATTACHMENT_UNDETERMINED"
+        ? "Je n'ai pas pu établir si cette demande poursuit le travail déjà ouvert. Ce travail n'a pas été modifié. Dites-moi s'il faut le continuer ou traiter une demande indépendante."
+        : "Plusieurs travaux cognitifs sont candidats. Précisez lequel continuer (identifiant) ou confirmez une demande indépendante.";
     const basePolicy = buildCognitivePolicy(input.userText, undefined, {
       profileHint: "analyse",
     });
     const clarify: NoraGenerateResult = probeReply
       ? {
           ...probeReply,
-          content: probeReply.content?.trim() || clarifyText,
+          content:
+            attachment.reason === "ATTACHMENT_UNDETERMINED"
+              ? clarifyText
+              : probeReply.content?.trim() || clarifyText,
           status: "COMPLETE",
         }
       : {
@@ -1415,6 +1466,7 @@ export async function runNoraCognitiveTurn(
       status: "NEEDS_CLARIFICATION",
       workDisposition: "AWAIT_PILOT",
       cognitiveWorkRelation: "CLARIFY",
+      intents: [],
       replyDraft:
         clarify.qualification.replyDraft ||
         clarify.content ||
@@ -1428,7 +1480,7 @@ export async function runNoraCognitiveTurn(
       conductor: {
         workId: "",
         revision: 0,
-        segmentsRun: probeReply ? 1 : 0,
+        segmentsRun: attachment.reason === "ATTACHMENT_UNDETERMINED" ? 0 : probeReply ? 1 : 0,
         resumed: false,
         suspended: false,
         suspendReason: null,
@@ -1728,7 +1780,7 @@ export async function runNoraCognitiveTurn(
                 ? "Consigne: investigation suffisante — produire la synthèse finale avec références et limites; workDisposition=COMPLETE."
                 : reevalActive
                   ? "Consigne: seuil 1M — réévaluer la stratégie; approfondir uniquement le travail restant utile ou restituer; workDisposition=COMPLETE si suffisant."
-                  : "Consigne: ne pas relire les sources déjà CONSULTED/VERIFIED; ouvrir les suivantes par chemin complet; si périmètre incomplet et objectif non atteint workDisposition=CONTINUE; si suffisant workDisposition=COMPLETE.",
+                  : "Consigne: ne pas relire les sources déjà CONSULTED ou VERIFIED. Une source découverte n'est pas une lecture. Restitue si le résultat demandé est établi; complète seulement ce qui reste utile.",
               work.state.sources.some(
                 (source) => source.kind === "WEB" && source.coverage === "DISCOVERED",
               ) &&
@@ -1739,7 +1791,7 @@ export async function runNoraCognitiveTurn(
                     source.coverage === "PARTIAL" ||
                     source.coverage === "VERIFIED"),
               )
-                ? "Consigne web: les URL publiques découvertes ne sont pas lues. Ouvre les utiles avec public_web_open_page avant de répondre. Aucune autorisation du Pilote."
+                ? "Consigne web: une URL découverte n'est pas lue et n'oblige pas une ouverture. Ouvre-la seulement si elle sert l'objectif; sinon restitue à partir de ce qui a été consulté."
                 : null,
               acquisBlock || null,
             ]
@@ -1815,7 +1867,22 @@ export async function runNoraCognitiveTurn(
           },
         };
       }
-      if (probeReply && segmentIndex === 0 && !probeConsumed && !hasPriorAcquis) {
+      let probeCarry = carryUnconsumedProbeResources({
+        workInputTokens: work.resources.inputTokens ?? 0,
+        workOutputTokens: work.resources.outputTokens ?? 0,
+        workSegmentCalls: work.resources.segmentCalls ?? 0,
+        probeContacted: false,
+        probeConsumed: true,
+        probeInputTokens: null,
+        probeOutputTokens: null,
+      });
+      if (
+        probeReply &&
+        segmentIndex === 0 &&
+        !probeConsumed &&
+        !hasPriorAcquis &&
+        !attachmentProbeUsed
+      ) {
         probeConsumed = true;
         reply = probeReply;
         try {
@@ -1836,6 +1903,16 @@ export async function runNoraCognitiveTurn(
         // FinOps / reallocation trace: use work-level ordinal (segmentCalls), not the
         // per-invocation local segmentIndex which resets to 0 on each product turn.
         const workSegmentOrdinal = work.resources.segmentCalls ?? 0;
+        const probeUsage = probeReply ? usageFromReply(probeReply) : null;
+        probeCarry = carryUnconsumedProbeResources({
+          workInputTokens: work.resources.inputTokens ?? 0,
+          workOutputTokens: work.resources.outputTokens ?? 0,
+          workSegmentCalls: work.resources.segmentCalls ?? 0,
+          probeContacted: probeReply?.mode === "openai-agents-sdk-live",
+          probeConsumed: false,
+          probeInputTokens: probeUsage?.inputTokens ?? null,
+          probeOutputTokens: probeUsage?.outputTokens ?? null,
+        });
         const knowledgeForSegment = resolveContinuationKnowledgeSnippets(
           conductorKnowledgeSnippets,
           { useContinuation, hasPriorAcquis },
@@ -1873,6 +1950,15 @@ export async function runNoraCognitiveTurn(
           policyOverride: policy,
           cognitiveWorkId: work.id,
           segmentIndex: workSegmentOrdinal,
+          workResources: {
+            inputTokens: probeCarry.inputTokens,
+            outputTokens: probeCarry.outputTokens,
+            segmentCalls: probeCarry.segmentCalls,
+            unknownUnreconciled:
+              probeCarry.unknownUnreconciled ||
+              (work.resources.limits ?? []).includes("COGNITIVE_USAGE_UNRECONCILED"),
+            partialUnreconciled: probeCarry.partialUnreconciled,
+          },
           continuityStudio: buildStudioContinuityFromWork(
             work,
             {
@@ -1960,17 +2046,8 @@ export async function runNoraCognitiveTurn(
       const technicalBoundary = String(reply.streamingNotes || "").includes(
         "TECHNICAL_SEGMENT_BOUNDARY",
       );
-      const openDiscoveredWeb = technicalBoundary
-        ? false
-        : continueToOpenDiscoveredWeb({
-            priorSources: work.state.sources,
-            requestText: input.userText,
-            reply,
-          });
       const technicalFailure =
-        !technicalBoundary &&
-        isTechnicalQualificationFailure(reply) &&
-        !openDiscoveredWeb;
+        !technicalBoundary && isTechnicalQualificationFailure(reply);
       const boundaryAction = technicalBoundary
         ? continueAfterTechnicalBoundary(investigation, priorQualification, {
             workId: work.id,
@@ -1990,11 +2067,11 @@ export async function runNoraCognitiveTurn(
             interruptLiftedByPilot: resume.interruptLiftedByPilot,
           })
         : null;
-      const continueWork = technicalBoundary
-        ? boundaryAction === "continue" || boundaryAction === "reevaluate"
-        : openDiscoveredWeb ||
-          (!technicalFailure &&
-            semanticContinueWork(reply.qualification, investigation, reply));
+      // Native conduction: the Runner already held the tool loop. Studio does not
+      // relaunch because of CONTINUE, a discovered URL, a technical boundary, or
+      // remaining work. A real envelope soft-stop can still fund one restitution
+      // segment inside the conductor.
+      const continueWork = false;
       const usage = usageFromReply(reply);
       const production = documentProductionFromReply(
         work,
@@ -2012,8 +2089,14 @@ export async function runNoraCognitiveTurn(
         technicalFailure,
         technicalBoundary,
         resourcesDelta: {
-          inputTokens: usage.inputTokens,
-          outputTokens: usage.outputTokens,
+          inputTokens:
+            usage.inputTokens == null && probeCarry.addedInputTokens === 0
+              ? null
+              : (usage.inputTokens ?? 0) + probeCarry.addedInputTokens,
+          outputTokens:
+            usage.outputTokens == null && probeCarry.addedOutputTokens === 0
+              ? null
+              : (usage.outputTokens ?? 0) + probeCarry.addedOutputTokens,
           reasoningTokens: usage.reasoningTokens,
           // cachedInputTokens in limits only — do not double-count in token budget
           cacheTokens: usage.cachedInputTokens,
@@ -2027,6 +2110,9 @@ export async function runNoraCognitiveTurn(
               reply.toolOperations.webRead
             : undefined,
           limits: [
+            ...(probeCarry.unknownUnreconciled || probeCarry.partialUnreconciled
+              ? ["COGNITIVE_USAGE_UNRECONCILED"]
+              : []),
             ...(usage.inputTokens == null ? ["USAGE_TOKENS_UNKNOWN"] : []),
             ...(usage.reasoningTokens == null
               ? ["REASONING_TOKENS_UNVERIFIED"]
@@ -2049,46 +2135,10 @@ export async function runNoraCognitiveTurn(
 
   // B3 — server-side auto-continue across local SEGMENT_INVOCATION_LIMIT without
   // requiring a new Pilote message. Same work identity; cumulative resources preserved.
-  let conductor: ConductorRunResult = await runConductorOnce(
+  const conductor: ConductorRunResult = await runConductorOnce(
     attachment.workId,
     attachment.forceNew,
   );
-  let totalSegmentsRun = conductor.segmentsRun;
-  // Long exhaustive investigations need wall room beyond a single HTTP comfort window;
-  // browser observes, server continues. Soft cap still applies via envelope + autoRounds.
-  const wallDeadline =
-    Date.now() +
-    (defaultLocalSegments >= 20 ? 3_000_000 : 1_700_000);
-  let autoRounds = 0;
-  while (
-    conductor.suspended &&
-    conductor.suspendReason === "SEGMENT_INVOCATION_LIMIT" &&
-    autoRounds < 12 &&
-    Date.now() < wallDeadline &&
-    (conductor.investigation.sufficiency !== "SUFFICIENT" &&
-      (conductor.investigation.remainingWork.some(
-        (item) =>
-          item.trim().length > 0 &&
-          !/seg-boundary-remaining|frontière de segment technique|limite de segments de cette invocation/i.test(
-            item,
-          ),
-      ) ||
-        conductor.investigation.questions.some(
-          (q) =>
-            q.importance === "DETERMINANT" &&
-            q.status === "OPEN" &&
-            !isSyntheticTechnicalQuestion(q.id),
-        )))
-  ) {
-    autoRounds += 1;
-    const next = await runConductorOnce(conductor.work.id, false);
-    totalSegmentsRun += next.segmentsRun;
-    conductor = {
-      ...next,
-      segmentsRun: totalSegmentsRun,
-      resumed: true,
-    };
-  }
 
   const lastReply = segmentBox.reply;
   if (!lastReply) {

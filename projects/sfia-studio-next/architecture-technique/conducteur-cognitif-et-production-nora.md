@@ -118,6 +118,10 @@ Chemins relatifs à `web/src/domains/` sauf mention. Les noms actuels sont obser
 - `document/service.ts` : création/révision, corrélation et provenance scellée ; D4 reste propriétaire du document. `knowledge/service.ts` : capitalisation sélective et sujets ; pas de mémoire projet concurrente.
 - `conversation/nora-contract-bridge.ts`, `execution/nora-contract-prepare.ts`, `technical-contract-server-ready.ts`, `technical-contract-fingerprint.ts`, `technical-contract.ts` : raccorder le résultat métier spécifique, supprimer assemblage générique substitutif et troncatures, qualifier DRAFT/READY lié au travail et à la version ; préserver structure canonique, D6 et D7.
 
+## As-built — parcours du 04/12, fin de journée
+
+Le chemin servi est une invocation Nora. Le probe qualifie le rattachement. S'il est réutilisable, le conducteur ne relance pas le fournisseur. S'il poursuit un travail déjà doté d'acquis, l'invocation suivante demande la ressource admise pour ce travail. Une URL découverte ne crée pas de travail et ne masque pas un échec de qualification. Le spécialiste de lecture est un outil facultatif, avec sa propre admission, hors web. Le conducteur garde le bail, l'enveloppe et l'état terminal. Rien de ceci n'est adopté.
+
 ## 6. Allocation et conduite adaptatives
 
 Le serveur résout identité, scope, lane, outils accessibles et ressources admises. Nora qualifie sémantiquement objectif et stratégie dans la même conduite, sans classificateur obligatoire. Maintenir Luna medium initial selon politique admise ; adaptation proposée par Nora, admission Studio, refus explicite. La délégation peut utiliser un modèle/effort propre admis, sans affectation par spécialité ni changement parent en plein run supposé possible. Vérifier SDK exact et wire réel. Les profils et maxTurns liés à la segmentation sont à réexaminer et calibrer avant activation, sans hausse arbitraire.

@@ -6,6 +6,35 @@
 
 export async function register() {
   if (process.env.NEXT_RUNTIME === "edge") return;
+  if (
+    (process.env.SFIA_G_LIVE_API ?? "").trim() === "1" ||
+    (process.env.SFIA_G_WEB_PUBLIC ?? "").trim() === "1"
+  ) {
+    if ((process.env.SFIA_QA_SUBSTITUTE_OPENAI ?? "").trim() === "1") {
+      throw new Error("SFIA_QA_SUBSTITUTE_OPENAI cannot be combined with a LIVE campaign gate");
+    }
+    if (
+      (process.env.STUDIO_E2E ?? "").trim() === "1" ||
+      (process.env.STUDIO_FORCE_NORA_FIXTURE ?? "").trim() === "1" ||
+      (process.env.STUDIO_NORA_SIMULATED_PROVIDER ?? "").trim() === "1"
+    ) {
+      throw new Error("Nora fixtures cannot be combined with a LIVE campaign gate");
+    }
+  }
+  if ((process.env.SFIA_LIVE_QUALIFICATION ?? "").trim() === "1") {
+    const { assertProvisionalLiveQualificationEnv } = await import(
+      "@/domains/conversation/cognitive-policy"
+    );
+    assertProvisionalLiveQualificationEnv(process.env);
+    console.info("SFIA_LIVE_QUALIFICATION boot; historical supervisors skipped");
+    return;
+  }
+  if (process.env.SFIA_QA_SUBSTITUTE_OPENAI === "1") {
+    const { installQaSubstitutedOpenAI } = await import("@/lib/qa-substituted-openai");
+    installQaSubstitutedOpenAI();
+    console.info("SFIA_QA_SUBSTITUTE_OPENAI installed; live supervisors skipped");
+    return;
+  }
   try {
     const { resolveCursorAdapterMode } = await import("@/domains/execution/cursor-sdk-adapter");
     const { resolveConfiguredEffectProviderMode } = await import("@/domains/integrations/github-provider");

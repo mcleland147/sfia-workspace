@@ -172,8 +172,8 @@ describe("unread public web discovery", () => {
     ],
   };
 
-  it("continues once when pages were discovered and not read", () => {
-    expect(continueToOpenDiscoveredWeb({ priorSources: [], reply: discovered })).toBe(true);
+  it("does not open another segment when pages were discovered and not read", () => {
+    expect(continueToOpenDiscoveredWeb({ priorSources: [], reply: discovered })).toBe(false);
   });
 
   it("does not loop after a discovery was already attested", () => {

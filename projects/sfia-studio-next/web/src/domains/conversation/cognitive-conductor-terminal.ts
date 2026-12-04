@@ -92,25 +92,49 @@ export function resolveCognitiveWorkTerminalStatus(input: {
       investigation.inventoryTotal;
 
   const necessaryRemaining = necessaryRemainingWork(investigation, qualification);
+  const sufficiencyEstablished =
+    investigation?.sufficiency === "SUFFICIENT" ||
+    qualification?.investigationSufficiency === "SUFFICIENT";
+  const structuredNecessary = structuredNecessaryWorkOpen(qualification);
+  // A sufficient COMPLETE result closes leftover free-text remaining work.
+  // A structured OPEN/BLOCKED item that is not facultative stays an explicit
+  // contradiction. Studio does not relaunch either case.
+  const blockingRemaining =
+    structuredNecessary ||
+    (necessaryRemaining && !(dispositionComplete && sufficiencyEstablished));
 
   // A COMPLETE disposition does not finish an unestablished objective,
-  // a still-open determinant, necessary remaining work, or an uncovered exhaustive perimeter.
+  // a still-open determinant, or an uncovered exhaustive perimeter.
   const contradictoryComplete =
     dispositionComplete &&
     (sufficiencyInsufficient ||
       realOpenDeterminant ||
-      necessaryRemaining ||
+      blockingRemaining ||
       exhaustiveUnresolved);
 
   // IN_PROGRESS = production réellement engagée — ne pas clôturer.
   // IDLE n'est pas une production applicable en attente.
   const productionIncomplete = production.status === "IN_PROGRESS";
-  const awaitPilot = disposition === "AWAIT_PILOT" || statusNeedsClarification;
+  // A sufficient result that only leaves decisions for the Pilote is not
+  // another investigation. The work stays open, and nothing keeps running.
+  // An open determinant is a pilot wait only when Nora has already
+  // declared the result complete. CONTINUE is not rewritten into one.
+  const pilotQuestionsOnly =
+    sufficiencyEstablished &&
+    dispositionComplete &&
+    realOpenDeterminant &&
+    !blockingRemaining &&
+    !exhaustiveUnresolved &&
+    !productionIncomplete;
+  const awaitPilot =
+    disposition === "AWAIT_PILOT" ||
+    statusNeedsClarification ||
+    pilotQuestionsOnly;
   const keepOpen =
     awaitPilot ||
     disposition === "CONTINUE" ||
     contradictoryComplete ||
-    necessaryRemaining ||
+    blockingRemaining ||
     (!dispositionComplete && (realOpenDeterminant || exhaustiveUnresolved)) ||
     productionIncomplete;
 
@@ -151,6 +175,36 @@ const REMAINING_ITEM_STATUSES = new Set([
  * Resolved items do not block. An absent or invalid list keeps the merged
  * strings already on the investigation; it is not turned into success.
  */
+function structuredNecessaryWorkOpen(
+  qualification: NoraTurnQualification | null | undefined,
+): boolean {
+  const items = qualification?.remainingWorkItems;
+  const structuredValid =
+    Array.isArray(items) &&
+    items.length > 0 &&
+    items.every(
+      (item) =>
+        Boolean(item) &&
+        typeof item.id === "string" &&
+        typeof item.text === "string" &&
+        item.text.trim().length > 0 &&
+        REMAINING_ITEM_STATUSES.has(item.status),
+    );
+  if (!structuredValid || !items) return false;
+  const facultativeIds = new Set(
+    (qualification?.determiningQuestions ?? [])
+      .filter((question) => question.importance === "USEFUL" || question.importance === "OPTIONAL")
+      .map((question) => question.id)
+      .filter((id): id is string => Boolean(id)),
+  );
+  return items.some(
+    (item) =>
+      (item.status === "OPEN" || item.status === "BLOCKED") &&
+      !facultativeIds.has(item.id) &&
+      !isSyntheticTechnicalQuestion(item.id),
+  );
+}
+
 function necessaryRemainingWork(
   investigation:
     | {

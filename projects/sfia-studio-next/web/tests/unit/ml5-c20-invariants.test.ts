@@ -7,6 +7,7 @@ import {
   assertOutboundHasNoPrivateLeak,
   executePublicWebOpenPage,
   normalizeDiscoveredWebUrl,
+  publicHostsMatch,
   __resetPublicWebOutboundLogForTests,
   __getPublicWebOutboundLogForTests,
 } from "@/domains/conversation/public-web-search-frontier";
@@ -47,5 +48,10 @@ describe("C20 I3 WEB confidentiality / URL authorization", () => {
     expect(normalizeDiscoveredWebUrl("https://example.invalid/a#frag")).toBe(
       "https://example.invalid/a",
     );
+    expect(
+      normalizeDiscoveredWebUrl("https://www.hse.gov.uk/a.htm?utm_source=openai"),
+    ).toBe(normalizeDiscoveredWebUrl("https://www.hse.gov.uk/a.htm"));
+    expect(publicHostsMatch("www.hse.gov.uk", "hse.gov.uk")).toBe(true);
+    expect(publicHostsMatch("hse.gov.uk", "example.invalid")).toBe(false);
   });
 });

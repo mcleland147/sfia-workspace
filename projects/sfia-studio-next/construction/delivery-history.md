@@ -1,3 +1,44 @@
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-INTEGRATION-PREPARATION
+
+- **Date** : 2026-12-04
+- **Cycle** : 08 Delivery / Standard / EVOL
+- **Nature** : capitalisation de la réception Morris ACCEPTED WITH RESERVES — COGNITIVE REFACTORING. Aucune modification fonctionnelle. Snapshot reçu `d6a5fa36768d8a967e2e84c94d5b6b15855c1bfb`, arbre web `a1b08e51fcc01d75c617c96d8337cbf422bed0fe`, handoff `f71a9ef1`, build historique `46jsEaAfwGwF-AyLHP3hc` non reporté sur le SHA produit.
+- **Versioning** : 0.0.0-dev · schéma `031_realization_continuity_operations` · NO RELEASE · NOT ADOPTED
+- **Statut** : READY FOR RECETTE PREPARATION — commit produit local soumis à GO ; push, PR, merge et RECETTE non engagés
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-FINAL-RECEPTION-CHECK
+
+- **Date** : 2026-12-04
+- **Cycle** : 09 QA / Critical / INC
+- **Nature** : trois contrôles de sortie. Rattachement non inventé. Extrait documentaire borné. Page HSE lue sans projet, couverture PARTIAL, 0,0226 USD, build `46jsEaAfwGwF-AyLHP3hc`. Réception non prononcée.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : READY FOR RECEPTION WITH RESERVES
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-EXIT-CORRECTIONS
+
+- **Date** : 2026-12-04
+- **Cycle** : 08 Delivery / Critical / INC
+- **Nature** : causes établies sur la qualification du matin, corrections de restitution, de terminaison et de recherche, rejeu documentaire et web sous GO. Coût du rejeu 0,0885 USD. Travail final OPEN / AWAIT_PILOT / SUFFICIENT. Git non joué. Réception non prononcée.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : READY FOR RECEPTION WITH RESERVES
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-INTEGRATED-COGNITIVE-QUALIFICATION
+
+- **Date** : 2026-12-04
+- **Cycle** : 09 QA / Critical
+- **Nature** : qualification cognitive sur runtime isolé `xniGB4Gwgsx_F2Hn7N4bd`, cinq demandes dans une préparation, web réel, Git non joué faute de dépôt autorisé. Coût enregistré 0,1159 USD, couverture PARTIAL et UNKNOWN. Travail laissé OPEN / CONTINUE malgré une suffisance SUFFICIENT. Pas de réception, pas de N03.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : PASS WITH RESERVES
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-PATH-CONVERGENCE
+
+- **Date** : 2026-12-04
+- **Cycle** : 08 Delivery / Critical
+- **HEAD documentaire** : `be1faaaa39576468d0f937d38c80ebb9b687c902`
+- **Nature** : le parcours produit `postUserMessageAndNora` traverse l'admission, Nora et le Runner. Une délégation Terra medium part dans ce parcours. Une proposition admise est demandée au fournisseur à la poursuite du même travail. Terra high n'est pas émis. Une recherche scriptée suivie d'une ouverture refusée se termine sans seconde génération. Une URL découverte ne crée plus de travail. Pas de LIVE.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : READY WITH RESERVES · qualification cognitive intégrée non engagée
+
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-PILOTAGE-DOC
 
 - **Date** : 2026-12-04
@@ -6,6 +47,33 @@
 - **Décision** : [conduite cognitive et délégation §5](../governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md) ; construire par capacités, vérifier localement (2–3 demandes LIVE ponctuelles sous GO distinct pour le socle), qualifier globalement en fin de macro-lot. L'ancienne campagne reste PREPARED — NOT RUN ; pas de budget ni de paramètres nouveaux adoptés.
 - **Suivi** : [trajectoire et réserves](chantiers-actifs/convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md). Socle 9f3dceaa reçu techniquement avec réserves ; aucun nouveau test, LIVE, code, PR, merge, promotion ou adoption. Qualification cognitive intégrée différée à la cible suffisamment complète, sans modifier les oracles ou protections.
 - **Statut** : DOCUMENTED CANDIDATE / NO LIVE OR BUILD GO / NO RELEASE / NOT ADOPTED.
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-CONVERGENCE-CONTINUATION
+
+- **Date** : 2026-12-04
+- **Cycle** : 08 Delivery / Critical
+- **HEAD documentaire** : `be1faaaa39576468d0f937d38c80ebb9b687c902`
+- **Nature** : correction de l'admission, du bornage et de l'isolation du spécialiste de lecture. Allocation du parent sur la prochaine invocation, pas au milieu du Runner. Plafond enfant de 4 tours retiré. Identité de build isolé inconnue si le fichier manque. Pas de LIVE.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : READY WITH RESERVES · convergence non achevée · qualification intégrée non faite
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-ADAPTIVE-COGNITIVE-CONVERGENCE
+
+- **Date** : 2026-12-04
+- **Cycle** : 08 Delivery / Critical
+- **HEAD documentaire** : `be1faaaa39576468d0f937d38c80ebb9b687c902`
+- **Nature** : délégation facultative en lecture seule via Agents SDK `asTool`. Nora reste l'interlocutrice. Le spécialiste n'a ni web, ni mutation, ni récursion. Une ressource hors catalogue est refusée avant émission. Le garde cognitif est partagé. Les 32 tours ne sont pas activés.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : READY WITH RESERVES · qualification intégrée non faite · pas de LIVE de cette capacité
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-VIABILITY-CHECKS
+
+- **Date** : 2026-12-04
+- **Cycle** : 09 QA / Standard
+- **HEAD documentaire** : `be1faaaa39576468d0f937d38c80ebb9b687c902`
+- **Nature** : trois demandes LIVE ponctuelles sur un runtime isolé, build `4lIup-GXI-RfHoa3kFY_M`, port 3197, base `sfia_next_e2e`. Pas de campagne 32 tours. Coût estimé enregistré environ 0,08 USD, couverture PARTIAL.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : VIABILITY OBSERVED WITH RESERVES · pas de réception cognitive exhaustive
 
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-LIVE-PREP
 

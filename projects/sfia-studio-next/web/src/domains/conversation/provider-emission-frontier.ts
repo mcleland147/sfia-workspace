@@ -15,10 +15,12 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  realpathSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { isAbsolute, join, resolve, sep } from "node:path";
 import { assertOpenAiKeyForLane } from "@/lib/openai-lane-guard";
 import {
   extractResponseNativeUsage,
@@ -33,10 +35,13 @@ import {
 } from "./provider-response-continuity";
 import {
   admitModelEffort,
+  getResourceCatalogEntry,
   type CognitiveEffort,
   type CognitiveModelId,
   type ResourceAdmissionMode,
 } from "./cognitive-resources";
+import { noteSubstitutedProviderTransport } from "./cognitive-policy";
+import { cognitiveEnvelopeLimits } from "./cognitive-work";
 
 function admissionModeFromEnv(
   env: NodeJS.ProcessEnv = process.env,
@@ -254,6 +259,26 @@ type FrontierStore = {
     studio: StudioContinuitySnapshot | null;
     chain: ProviderChainRef | null;
   };
+  /**
+   * Cumulative cognitive-work ceiling for the operational path (no campaign).
+   * Shared by reference with child invocations. Not a second ledger.
+   */
+  cognitiveGuard: CognitiveResourceGuard | null;
+};
+
+export type CognitiveResourceGuard = {
+  committedTokens: number;
+  measuredThisRun: number;
+  inFlight: number;
+  unknownUnreconciled: boolean;
+  partialUnreconciled: boolean;
+  restitutionSpent: boolean;
+  reevalNoted: boolean;
+  maxTokens: number;
+  reevalTokens: number;
+  maxSegments: number;
+  reserve: number;
+  segmentCalls: number;
 };
 
 const als = new AsyncLocalStorage<FrontierStore>();
@@ -293,7 +318,13 @@ type LiveCampaignStateEntry = {
 };
 
 function liveCampaignStatePath(): string {
+  const override = (process.env.SFIA_CAMPAIGN_STATE_PATH ?? "").trim();
+  if (override) return override;
   return join(process.cwd(), ".sfia-evidence", "live-campaign-state.json");
+}
+
+function campaignStatePathIsIsolated(): boolean {
+  return (process.env.SFIA_CAMPAIGN_STATE_PATH ?? "").trim().length > 0;
 }
 
 function readLiveCampaignStateFile(): LiveCampaignStateEntry | null {
@@ -317,18 +348,37 @@ function readLiveCampaignStateFile(): LiveCampaignStateEntry | null {
 
 function writeLiveCampaignStateEntry(entry: LiveCampaignStateEntry): void {
   const p = liveCampaignStatePath();
-  mkdirSync(join(process.cwd(), ".sfia-evidence"), { recursive: true });
+  mkdirSync(join(p, ".."), { recursive: true });
   writeFileSync(p, JSON.stringify(entry, null, 2), "utf8");
 }
 
-function deleteLiveCampaignStateFile(): void {
+function campaignStateFileMayBeDeleted(): boolean {
+  if (!campaignStatePathIsIsolated()) return false;
   const p = liveCampaignStatePath();
-  if (existsSync(p)) {
-    try {
-      unlinkSync(p);
-    } catch {
-      /* best-effort */
-    }
+  if (!isAbsolute(p) || !existsSync(p)) return false;
+  let resolved = "";
+  let root = "";
+  try {
+    resolved = realpathSync(p);
+    root = realpathSync(tmpdir());
+  } catch {
+    return false;
+  }
+  if (resolved !== root && !resolved.startsWith(root + sep)) return false;
+  const entry = readLiveCampaignStateFile();
+  if (!entry) return false;
+  const protectedFile =
+    entry.protectPersisted === true || shouldProtectCampaignId(entry.campaignId);
+  if (protectedFile && entry.pid !== process.pid) return false;
+  return true;
+}
+
+function deleteLiveCampaignStateFile(): void {
+  if (!campaignStateFileMayBeDeleted()) return;
+  try {
+    unlinkSync(liveCampaignStatePath());
+  } catch {
+    /* best-effort */
   }
 }
 
@@ -347,6 +397,16 @@ function shouldProtectCampaignId(campaignId: string): boolean {
 
 function persistCampaignEnvelope(campaign: CampaignEnvelope): void {
   const prev = readLiveCampaignStateFile();
+  if (
+    prev &&
+    prev.campaignId !== campaign.campaignId &&
+    (prev.protectPersisted === true || shouldProtectCampaignId(prev.campaignId))
+  ) {
+    throw new ProviderEmissionRefusedError(
+      "CAMPAIGN_STATE_PROTECTED",
+      "refusing to replace a protected campaign envelope with a different identity",
+    );
+  }
   const protect =
     (prev?.campaignId === campaign.campaignId &&
       prev.protectPersisted === true) ||
@@ -446,6 +506,7 @@ function emptyStore(): FrontierStore {
     nativeInputCount: null,
     responseUsageObserved: [],
     continuity: { studio: null, chain: null },
+    cognitiveGuard: null,
   };
 }
 
@@ -624,8 +685,8 @@ export function beginCampaignEnvelope(input: {
     suspended: false,
     suspendReason: null,
   };
-  processCampaignRegistry.set(campaignId, campaign);
   persistCampaignEnvelope(campaign);
+  processCampaignRegistry.set(campaignId, campaign);
   cur.campaign = campaign;
   if (campaign.required) {
     requiredCampaignLatch = { campaignId: campaign.campaignId, active: true };
@@ -1401,6 +1462,240 @@ export function assertSdkInvocationAdmission(input: {
 }
 
 /**
+ * Bind the current cognitive work's already-counted tokens to this ALS turn.
+ * Child invocations share the same object. Absent guard: historical behavior.
+ */
+export function bindCognitiveResourceGuard(input: {
+  inputTokens?: number | null;
+  outputTokens?: number | null;
+  segmentCalls?: number | null;
+  unknownUnreconciled?: boolean;
+  partialUnreconciled?: boolean;
+} | null): CognitiveResourceGuard | null {
+  const s = als.getStore();
+  if (!s) return null;
+  const limits = cognitiveEnvelopeLimits();
+  const committed =
+    Math.max(0, Number(input?.inputTokens ?? 0) || 0) +
+    Math.max(0, Number(input?.outputTokens ?? 0) || 0);
+  const segmentCalls = Math.max(0, Number(input?.segmentCalls ?? 0) || 0);
+  if (s.cognitiveGuard) {
+    s.cognitiveGuard.committedTokens = Math.max(s.cognitiveGuard.committedTokens, committed);
+    s.cognitiveGuard.segmentCalls = Math.max(s.cognitiveGuard.segmentCalls, segmentCalls);
+    if (input?.unknownUnreconciled) s.cognitiveGuard.unknownUnreconciled = true;
+    if (input?.partialUnreconciled) s.cognitiveGuard.partialUnreconciled = true;
+    return s.cognitiveGuard;
+  }
+  const guard: CognitiveResourceGuard = {
+    committedTokens: committed,
+    measuredThisRun: 0,
+    inFlight: 0,
+    unknownUnreconciled: input?.unknownUnreconciled === true,
+    partialUnreconciled: input?.partialUnreconciled === true,
+    restitutionSpent: false,
+    reevalNoted: false,
+    maxTokens: limits.maxTokens,
+    reevalTokens: limits.reevalTokens,
+    maxSegments: limits.maxSegments,
+    reserve: 12_000,
+    segmentCalls,
+  };
+  s.cognitiveGuard = guard;
+  return guard;
+}
+
+export function currentCognitiveResourceGuard(): CognitiveResourceGuard | null {
+  return als.getStore()?.cognitiveGuard ?? null;
+}
+
+function opposableTokenBound(value: number | null | undefined): number | null {
+  if (value == null || !Number.isFinite(value) || value < 0) return null;
+  return Math.floor(value);
+}
+
+/**
+ * Provider-native input already stamped on the emission.
+ * A local body-length estimate is not an opposable bound.
+ */
+function nativeInputTokenBound(
+  body: Record<string, unknown> | null,
+): number | null {
+  if (!body) return null;
+  return opposableTokenBound(
+    Number(
+      (body as { sfia_native_input_tokens?: unknown }).sfia_native_input_tokens ??
+        NaN,
+    ),
+  );
+}
+
+/**
+ * Largest output the authorized envelope can still admit without spending
+ * the historical restitution reserve. Not a new per-request calibration.
+ */
+function residualOutputTokens(
+  guard: CognitiveResourceGuard,
+  nativeInput: number | null,
+): number | null {
+  if (nativeInput == null || !Number.isFinite(guard.maxTokens)) return null;
+  const used = guard.committedTokens + guard.measuredThisRun;
+  const remaining = guard.maxTokens - used;
+  const room = Math.floor(remaining - nativeInput - guard.reserve - 1);
+  if (!Number.isFinite(room) || room <= 0) return null;
+  return room;
+}
+
+/**
+ * Minimum of the bounds that actually apply to one Responses generation.
+ * The cumulative envelope is not a per-request output capacity.
+ */
+export function effectiveResponsesOutputBound(input: {
+  modelId: string | null;
+  nativeInput: number | null;
+  explicitOutput: number | null;
+  guard: CognitiveResourceGuard | null;
+}): { ok: true; tokens: number } | { ok: false; reason: string } {
+  const modelId = input.modelId?.trim() ?? "";
+  if (
+    modelId !== "gpt-6-luna" &&
+    modelId !== "gpt-6.1-terra" &&
+    modelId !== "gpt-6.2-sol"
+  ) {
+    return { ok: false, reason: "COGNITIVE_MODEL_UNKNOWN" };
+  }
+  const entry = getResourceCatalogEntry(modelId);
+  if (!entry) return { ok: false, reason: "COGNITIVE_MODEL_UNKNOWN" };
+  if (input.nativeInput == null) {
+    return { ok: false, reason: "COGNITIVE_BOUNDS_UNAVAILABLE" };
+  }
+  if (
+    entry.maxInputTokensDeclared != null &&
+    input.nativeInput > entry.maxInputTokensDeclared
+  ) {
+    return { ok: false, reason: "COGNITIVE_INPUT_ABOVE_DECLARED" };
+  }
+  const contextRoom = entry.contextMaxTokens - input.nativeInput;
+  if (contextRoom <= 0) {
+    return { ok: false, reason: "COGNITIVE_CONTEXT_EXHAUSTED" };
+  }
+  const bounds = [entry.outputMaxTokens, contextRoom];
+  if (input.guard) {
+    const residual = residualOutputTokens(input.guard, input.nativeInput);
+    if (residual == null) {
+      return { ok: false, reason: "RESTITUTION_RESERVE_HELD" };
+    }
+    bounds.push(residual);
+  }
+  if (input.explicitOutput != null && input.explicitOutput > 0) {
+    bounds.push(input.explicitOutput);
+  }
+  const tokens = Math.min(...bounds);
+  if (!Number.isFinite(tokens) || tokens <= 0) {
+    return { ok: false, reason: "COGNITIVE_BOUNDS_UNAVAILABLE" };
+  }
+  return { ok: true, tokens: Math.floor(tokens) };
+}
+
+function admitCognitiveResourceEmission(
+  kind: EmissionAttemptKind | undefined,
+  bounds: { input: number | null; output: number | null },
+): { ok: true } | { ok: false; reason: string } {
+  const guard = store().cognitiveGuard;
+  if (!guard) return { ok: true };
+  if ((kind ?? "http.responses") === "http.input_tokens_count") return { ok: true };
+  if (guard.unknownUnreconciled) {
+    return { ok: false, reason: "COGNITIVE_USAGE_UNKNOWN" };
+  }
+  if (guard.partialUnreconciled) {
+    return { ok: false, reason: "COGNITIVE_USAGE_PARTIAL" };
+  }
+  if (guard.inFlight > 0) {
+    return { ok: false, reason: "COGNITIVE_EMISSION_IN_FLIGHT" };
+  }
+  if (Number.isFinite(guard.maxSegments) && guard.segmentCalls >= guard.maxSegments) {
+    return { ok: false, reason: "GLOBAL_SEGMENT_BUDGET_EXHAUSTED" };
+  }
+  const used = guard.committedTokens + guard.measuredThisRun;
+  if (Number.isFinite(guard.maxTokens) && used >= guard.maxTokens) {
+    return { ok: false, reason: "GLOBAL_TOKEN_BUDGET_EXHAUSTED" };
+  }
+  if (Number.isFinite(guard.reevalTokens) && used >= guard.reevalTokens) {
+    guard.reevalNoted = true;
+  }
+  const remaining = Number.isFinite(guard.maxTokens)
+    ? guard.maxTokens - used
+    : Number.POSITIVE_INFINITY;
+  const inputBound = opposableTokenBound(bounds.input);
+  const outputBound = opposableTokenBound(bounds.output);
+  // Already inside the reserve: no further consultation.
+  if (used > 0 && remaining <= guard.reserve) {
+    guard.restitutionSpent = true;
+    return { ok: false, reason: "RESTITUTION_RESERVE_HELD" };
+  }
+  if (inputBound != null && outputBound != null) {
+    const predicted = inputBound + outputBound;
+    if (Number.isFinite(guard.maxTokens) && used + predicted > guard.maxTokens) {
+      return { ok: false, reason: "GLOBAL_TOKEN_BUDGET_EXHAUSTED" };
+    }
+    // Anticipate the balance after this emission. Do not spend the reserve
+    // on a consultation that would leave no room for a restitution.
+    if (used > 0 && remaining - predicted <= guard.reserve) {
+      guard.restitutionSpent = true;
+      return { ok: false, reason: "RESTITUTION_RESERVE_HELD" };
+    }
+    return { ok: true };
+  }
+  const known = (inputBound ?? 0) + (outputBound ?? 0);
+  if (inputBound != null || outputBound != null) {
+    if (Number.isFinite(guard.maxTokens) && used + known > guard.maxTokens) {
+      return { ok: false, reason: "GLOBAL_TOKEN_BUDGET_EXHAUSTED" };
+    }
+    if (used > 0 && remaining - known <= guard.reserve) {
+      guard.restitutionSpent = true;
+      return { ok: false, reason: "RESTITUTION_RESERVE_HELD" };
+    }
+  }
+  // A missing side is not zero and does not skip the ceiling.
+  return { ok: false, reason: "COGNITIVE_BOUNDS_UNAVAILABLE" };
+}
+
+function noteCognitiveEmissionOpened(): void {
+  const guard = store().cognitiveGuard;
+  if (!guard) return;
+  guard.inFlight += 1;
+}
+
+function settleCognitiveEmission(
+  measure:
+    | {
+        input: number | null;
+        output: number | null;
+      }
+    | "released"
+    | "uncertain",
+): void {
+  const guard = store().cognitiveGuard;
+  if (!guard) return;
+  guard.inFlight = Math.max(0, guard.inFlight - 1);
+  if (measure === "released") return;
+  if (measure === "uncertain") {
+    // Contact may have consumed tokens. That is not a measured zero.
+    guard.unknownUnreconciled = true;
+    return;
+  }
+  const inputKnown = measure.input != null && Number.isFinite(measure.input);
+  const outputKnown = measure.output != null && Number.isFinite(measure.output);
+  if (inputKnown) guard.measuredThisRun += Math.max(0, measure.input ?? 0);
+  if (outputKnown) guard.measuredThisRun += Math.max(0, measure.output ?? 0);
+  if (inputKnown && outputKnown) return;
+  if (!inputKnown && !outputKnown) {
+    guard.unknownUnreconciled = true;
+    return;
+  }
+  guard.partialUnreconciled = true;
+}
+
+/**
  * Reserve one HTTP emission attempt before network contact.
  * Prefer calling via createFrontierAwareFetch — do not count run() as HTTP.
  */
@@ -1516,6 +1811,21 @@ export function reserveHttpEmission(input: {
       };
     }
     // Operational path without campaign: track attempt; token fields are estimates only.
+    // The cognitive-work ceiling still applies when a guard is bound.
+    const cognitive = admitCognitiveResourceEmission(input.kind, {
+      input: nativeInputTokenBound(bodyJson),
+      output: demonstrableOutputTokenBound(bodyJson),
+    });
+    if (!cognitive.ok) {
+      return {
+        ok: false,
+        reasonCode: "CAMPAIGN_ENVELOPE_EXHAUSTED",
+        reason: cognitive.reason,
+      };
+    }
+    if ((input.kind ?? "http.responses") !== "http.input_tokens_count") {
+      noteCognitiveEmissionOpened();
+    }
     const attemptId = newAttemptId();
     const reservedInput = demonstrableInputTokenBound(bodyJson) ?? 0;
     const reservedOutput = demonstrableOutputTokenBound(bodyJson) ?? 0;
@@ -1803,6 +2113,19 @@ export function reserveHttpEmission(input: {
     };
   }
 
+  const cognitive = admitCognitiveResourceEmission(emissionKind, {
+    input: inputBoundKind === "native" ? reservedInput : nativeInputTokenBound(bodyJson),
+    output: isResponsesGeneration ? reservedOutput : demonstrableOutputTokenBound(bodyJson),
+  });
+  if (!cognitive.ok) {
+    return {
+      ok: false,
+      reasonCode: "CAMPAIGN_ENVELOPE_EXHAUSTED",
+      reason: cognitive.reason,
+    };
+  }
+  noteCognitiveEmissionOpened();
+
   campaign.httpAttemptsReserved += 1;
   if (familyBudget) {
     familyBudget.reserved += 1;
@@ -1897,6 +2220,22 @@ export function commitProviderEmission(reservation: {
     return;
   }
   rec.state = "COMMITTED";
+  // A token count is not a generation. Settling it would decrement another
+  // slot or invent an unknown generation usage.
+  if (rec.kind !== "http.input_tokens_count") {
+    settleCognitiveEmission({
+      input:
+        reservation.measuredInputTokens != null &&
+        Number.isFinite(reservation.measuredInputTokens)
+          ? reservation.measuredInputTokens
+          : null,
+      output:
+        reservation.measuredOutputTokens != null &&
+        Number.isFinite(reservation.measuredOutputTokens)
+          ? reservation.measuredOutputTokens
+          : null,
+    });
+  }
   const campaign = s.campaign;
   if (campaign && rec.campaignId === campaign.campaignId) {
     if (rec.kind === "http.input_tokens_count") {
@@ -1955,6 +2294,9 @@ export function releaseProviderEmission(reservation: {
   if (!rec) return;
   if (rec.state !== "RESERVED") return; // cannot release consumed
   rec.state = "RELEASED";
+  if (rec.kind !== "http.input_tokens_count") {
+    settleCognitiveEmission("released");
+  }
   const campaign = s.campaign;
   if (campaign && rec.campaignId === campaign.campaignId) {
     if (rec.kind === "http.input_tokens_count") {
@@ -1997,6 +2339,9 @@ export function markProviderEmissionUncertain(reservation: {
   if (rec.state === "COMMITTED" || rec.state === "UNCERTAIN") return;
   if (rec.state === "RELEASED") return;
   rec.state = "UNCERTAIN";
+  if (rec.kind !== "http.input_tokens_count") {
+    settleCognitiveEmission("uncertain");
+  }
   const campaign = s.campaign;
   if (campaign && rec.campaignId === campaign.campaignId) {
     // Unknown consumption ≠ free — keep reservation, count as observed emission.
@@ -2042,12 +2387,12 @@ export function __resetProviderEmissionFrontierForTests(): void {
     s.modelHint = null;
     s.captureHttpMeta = false;
     s.nativeInputCount = null;
+    s.cognitiveGuard = null;
   }
   processCampaignRegistry.clear();
-  // Never wipe a protected cumulative envelope from unit-test resets.
-  // Protection is env/flag based — not a hardcoded campaignId exception.
-  const persisted = readLiveCampaignStateFile();
-  if (!isProtectedPersistedCampaign(persisted?.campaignId)) {
+  // A test reset may delete only the isolated file it created.
+  // The cwd envelope, protected or not, is left untouched.
+  if (campaignStatePathIsIsolated()) {
     deleteLiveCampaignStateFile();
   }
   requiredCampaignLatch = null;
@@ -2073,6 +2418,7 @@ function invocationChildStore(parent: FrontierStore): FrontierStore {
     nativeInputCount: null,
     responseUsageObserved: [],
     continuity: { studio: null, chain: null },
+    cognitiveGuard: parent.cognitiveGuard,
   };
 }
 
@@ -2363,6 +2709,102 @@ export function createFrontierAwareFetch(
         ...bodyJson,
         max_output_tokens: campaign.maxOutputTokensPerRequest,
       };
+      body = JSON.stringify(bodyJson);
+    }
+
+    // Nominal cognitive guard: count the payload that will be sent, then cap
+    // output by the residual envelope. A qualification campaign is not required.
+    const cognitiveGuard = alsStore.cognitiveGuard;
+    if (
+      cognitiveGuard &&
+      emissionKind === "http.responses" &&
+      isResponsesCreateUrl(url) &&
+      method === "POST" &&
+      bodyJson
+    ) {
+      const {
+        sfia_estimated_input_tokens: _estCount,
+        sfia_native_input_tokens: _natCount,
+        sfia_input_count_fingerprint: _fpCount,
+        ...countable
+      } = bodyJson;
+      const continuityMode = resolveProviderContinuityMode();
+      const continuityPlan = planProviderContinuity({
+        mode: continuityMode,
+        studio: alsStore.continuity.studio ?? {
+          workId: "",
+          acquisFingerprint: null,
+          sourceVersions: [],
+          checkpointId: null,
+          budgets: {
+            tokensConsumed: 0,
+            tokensBudget: null,
+            restitutionsRemaining: null,
+          },
+          rightsOk: false,
+        },
+        chain: alsStore.continuity.chain,
+        lane: (process.env.STUDIO_LANE ?? "UNKNOWN").trim().toUpperCase(),
+      });
+      const countableWire = applyContinuityToResponsesBody(countable, continuityPlan);
+      const countFingerprint = inputCountPayloadFingerprint(countableWire);
+      const alreadyCounted =
+        countFingerprint != null &&
+        alsStore.nativeInputCount?.fingerprint === countFingerprint &&
+        alsStore.nativeInputCount.inputTokens > 0;
+      if (!alreadyCounted && nativeInputTokenBound(bodyJson) == null) {
+        const countPayload = buildInputTokenCountPayload(countableWire);
+        if (!countPayload || !countFingerprint) {
+          throw new ProviderEmissionRefusedError(
+            "INPUT_UNBOUNDED",
+            "INPUT_UNBOUNDED — cannot count the payload that would be sent",
+          );
+        }
+        const countUrl = deriveInputTokensCountUrl(url);
+        const countRes = await frontierFetch(countUrl, {
+          method: "POST",
+          headers: init?.headers,
+          body: JSON.stringify(countPayload),
+        });
+        if (
+          !countRes.ok ||
+          alsStore.nativeInputCount?.fingerprint !== countFingerprint ||
+          alsStore.nativeInputCount.inputTokens <= 0
+        ) {
+          throw new ProviderEmissionRefusedError(
+            "INPUT_UNBOUNDED",
+            "INPUT_UNBOUNDED — native input count missing for the nominal emission",
+          );
+        }
+      }
+      const counted = alsStore.nativeInputCount;
+      if (
+        nativeInputTokenBound(bodyJson) == null &&
+        counted &&
+        countFingerprint &&
+        counted.fingerprint === countFingerprint
+      ) {
+        bodyJson = {
+          ...bodyJson,
+          sfia_native_input_tokens: counted.inputTokens,
+          sfia_input_count_fingerprint: countFingerprint,
+        };
+      }
+      const decided = effectiveResponsesOutputBound({
+        modelId: typeof bodyJson.model === "string" ? bodyJson.model : null,
+        nativeInput: nativeInputTokenBound(bodyJson),
+        explicitOutput: demonstrableOutputTokenBound(bodyJson),
+        guard: cognitiveGuard,
+      });
+      if (!decided.ok) {
+        throw new ProviderEmissionRefusedError(
+          "CAMPAIGN_ENVELOPE_EXHAUSTED",
+          decided.reason,
+        );
+      }
+      if (demonstrableOutputTokenBound(bodyJson) !== decided.tokens) {
+        bodyJson = { ...bodyJson, max_output_tokens: decided.tokens };
+      }
       body = JSON.stringify(bodyJson);
     }
 
@@ -2686,6 +3128,7 @@ export async function ensureFrontierOpenAIClientInstalled(input?: {
     await clientInstallPromise;
     return { keyFingerprint: installedClientKeyFp };
   }
+  noteSubstitutedProviderTransport(Boolean(input?.fetch));
   clientInstallPromise = (async () => {
     const [{ setDefaultOpenAIClient }, OpenAIMod] = await Promise.all([
       import("@openai/agents"),
@@ -2726,6 +3169,7 @@ export function getInstalledFrontierClientKeyFp(): string | null {
 export function __resetFrontierOpenAIClientInstallForTests(): void {
   clientInstallPromise = null;
   installedClientKeyFp = null;
+  noteSubstitutedProviderTransport(false);
 }
 
 export function canonicalPayloadFingerprint(fields: Record<string, string>): string {
