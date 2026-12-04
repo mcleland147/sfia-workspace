@@ -1,62 +1,99 @@
-# SFIA Studio Next — Contrôle final de réception
+# SFIA Studio Next — Préparation d'intégration de la refonte cognitive
 
-Cycle 09 — QA / Critical — INC
-Date : 2026-12-04 12:54 CET
-Delivery : DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-FINAL-RECEPTION-CHECK
+Cycle 08 — Delivery / Standard — EVOL
+Date : 2026-12-04 13:52 CET
+Delivery : DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-INTEGRATION-PREPARATION
 
-HEAD produit : be1faaaa39576468d0f937d38c80ebb9b687c902
-Branche : fix/next-cognitive-investigation-efficiency
+Verdict proposé : READY FOR RECETTE PREPARATION
+
+## Git
+
+Repository : mcleland147/sfia-workspace
+Branche produit : fix/next-cognitive-investigation-efficiency
+HEAD avant commit : be1faaaa39576468d0f937d38c80ebb9b687c902
 Main : d0544f44d8d9676dbe04682948f6daf90ec3a6a7
-Snapshot précédent : 9d93652a9b5feb081b38844409125f2156c71a21
-Build servi : 46jsEaAfwGwF-AyLHP3hc
-Runtime 127.0.0.1:3196, arrêté. DEV 6952 et RECETTE 96312 inchangés.
-Préparation sans projet : prep_4ea5afcb-7b20-4c58-b35f-37b63094e5f3
-Version : 0.0.0-dev — NO RELEASE — NOT ADOPTED
+Base commune : d0544f44d8d9676dbe04682948f6daf90ec3a6a7
+Avance sur main : 28 commits, aucun retard. Le distant produit reste be1faaaa. Pas de push.
 
-GO Morris : une seule demande, arrêt à 0,50 USD enregistré. Le précédent GO de 1 USD n'a pas été reconduit.
+Commit local autorisé dans cette session, option go_local : commit local uniquement, sans push.
+SHA produit : 2611d937231abcf2c19e9da3bc224f63f1e37fcf
+Parent : be1faaaa39576468d0f937d38c80ebb9b687c902
+Message : fix(next): consolidate native adaptive cognitive architecture
+68 fichiers, +5786 / −483 par rapport à be1faaaa.
+Arbre web : a1b08e51fcc01d75c617c96d8337cbf422bed0fe
 
-Verdict proposé : READY FOR RECEPTION WITH RESERVES
+Ce SHA n'est pas le snapshot de revue. La branche de revue n'a pas été mergée.
 
-## Contrôle 1 — rattachement
+Snapshot reçu : d6a5fa36768d8a967e2e84c94d5b6b15855c1bfb
+Écart du commit produit avec ce snapshot : 5 fichiers documentaires, +39 / −4. Le code web est identique.
+Nouveau snapshot : 31ab4ae0fcc604f52861cac62fb077b2b94a109d
+Handoff d'entrée : f71a9ef13dd6186f0b2a1d2a58331c77f38d194b
 
-Un probe de rattachement inutilisable, avec un seul travail ouvert, ne le choisit plus. Il répond que le travail n'a pas été modifié et demande s'il faut le continuer ou ouvrir une demande indépendante. Aucune relation n'est écrite. Une continuation explicite reste sur le travail proposé. Une demande indépendante ouvre un autre travail. Une continuation demandée par Nora n'est pas convertie en attente du Pilote seulement parce qu'une question est ouverte.
+Exclus du commit : journaux .obs, preuves locales .sfia-evidence, résultats de tests, next-env.d.ts, tsconfig.tsbuildinfo, .tmp-sfia-review, builds. Deux fichiers de couverture Figma restent assume-unchanged et absents du disque de travail ; ils ne font pas partie du delta et restent ceux de be1faaaa et de main. Aucun secret réel : les chaînes sk- du dépôt sont des fixtures ou des détecteurs déjà présents dans le candidat reçu.
 
-Preuve : `web/tests/unit/cognitive-final-reception.test.ts`, 6 tests, et la suite de continuité web, 6 tests.
+DEV 6952 sur 127.0.0.1:3100 et RECETTE 96312 sur 127.0.0.1:3200 n'ont pas été touchés. PostgreSQL 5433, 5434 et 5435 inchangés.
 
-## Contrôle 2 — restitution
+## Réception capitalisée
 
-La lecture documentaire enregistre au plus 500 caractères du texte déjà rendu, pas le document. Le marqueur `read_project_document_revision` seul ne devient pas un fait. La restitution sous limite reprend l'extrait et laisse la qualification indisponible.
+Morris, 04/12/2026 : ACCEPTED WITH RESERVES — COGNITIVE REFACTORING.
+Candidat reçu d6a5fa36. Preuve LIVE conservée : page HSE sans projet, couverture PARTIAL, 2 recherches, 1 ouverture, 47,5 s, 0,0226 USD enregistrés, travail COMPLETE, suffisance SUFFICIENT, bail libre. Build de cette preuve : 46jsEaAfwGwF-AyLHP3hc. Il n'est pas attribué à 2611d937.
 
-Preuve : le même fichier de tests, cas « bounded text of a real document read ».
+La réception ne vaut ni qualification exhaustive, ni adoption, ni clôture de ML5.
 
-## Contrôle 3 — page sans projet
+Documents mis à jour, historiques conservés : roadmap, suivi section 23, delivery-history, dossier de qualification, registre de couverture opérationnel. Le SEF et les décisions normatives n'ont pas été modifiés.
 
-L'ouverture réserve son emplacement avant la lecture, avec ou sans session. Le texte rendu est marqué non fiable, sans autorité, et partiel.
+## Contrôles
 
-Demande exacte :
+Correspondance web : chaque blob de a1b08e51 est égal au fichier local. Après commit, HEAD:projects/sfia-studio-next/web = a1b08e51.
+Tests : cognitive-final-reception.test.ts, 6 passed, 4 décembre 13:47. Pas de nouvelle campagne.
+Build reproductible : SFIA_DIST_DIR=live, Next.js 15.5.29, succès. Identité N75IKkPhiz8OLawtqIGve. Non démarré. Les avertissements ESLint affichés sont ceux déjà connus du dépôt ; ils n'ont pas été traités dans ce cycle.
+CI canonique scripts/ci/qualify-local.sh identifiée, non rejouée : elle reconstruit un dépôt synthétique et une base sur 5436. Aucune migration nouvelle. Schéma 031_realization_continuity_operations. Version 0.0.0-dev, source unique package.json et product-version.ts. NO RELEASE. NOT ADOPTED.
+Diff global contre main : 100 fichiers, +13069 / −941. Pas de PR.
 
-Recherche la page officielle du Health and Safety Executive consacrée à la maintenance des équipements de travail. Consulte son contenu et explique-moi précisément les recommandations qu'elle formule concernant les interventions de maintenance planifiées et les interventions après une panne. Distingue ce que tu as effectivement lu de tes propres recommandations.
+## Manifeste RECETTE — préparé, non appliqué
 
-Résultat : 47,5 secondes, 0,0226 USD, deux recherches Terra, une ouverture. Couverture PARTIAL sur `https://www.hse.gov.uk/work-equipment-machinery/maintenance.htm`. Travail COMPLETE, suffisance SUFFICIENT, bail libre. Nora sépare les recommandations lues (programme planifié, signalement, inspections, instructions du fabricant, personnes compétentes, isolement) de ses propres recommandations, et dit que l'extrait s'arrête pendant les consignes d'isolement.
+| Champ | Valeur |
+|---|---|
+| Repository | mcleland147/sfia-workspace |
+| Branche | fix/next-cognitive-investigation-efficiency |
+| Base main | d0544f44d8d9676dbe04682948f6daf90ec3a6a7 |
+| SHA | 2611d937231abcf2c19e9da3bc224f63f1e37fcf |
+| Arbre web | a1b08e51fcc01d75c617c96d8337cbf422bed0fe |
+| Build reproductible | N75IKkPhiz8OLawtqIGve, non servi |
+| Preuve LIVE antérieure | 46jsEaAfwGwF-AyLHP3hc, même arbre web, autre identité de build |
+| Version | 0.0.0-dev |
+| Schéma | 031_realization_continuity_operations |
+| Dataset | Intervenio proj_5144a000-c54d-4d8d-bca0-0ee80178c1b0 présent en RECETTE, 1 conversation, 23 messages. Aucune réinitialisation. |
+| Capacités | Conduite native, délégation lecture seule, allocation, web public, continuité. Réserves non levées. |
+| Rollback | Ne pas déployer. La RECETTE servie reste la lane actuelle. |
 
-La réponse intégrale est dans `projects/sfia-studio-next/validation-qualite/qualification-integree/controle-final-refonte-cognitive-20261204.md`. Elle a aussi été affichée dans le navigateur.
+Mise à disposition RECETTE : non effectuée. Recette Morris de ce SHA : PENDING. PR readiness définitive : non déclarée.
+
+## N03
+
+Scénario lu dans le dossier : source B, révision du cadrage Intervenio, priorité, score urgence × impact et seuils, historique, filiation, réutilisation des acquis, SLA laissé ouvert. Non exécuté.
+
+Préconditions restantes : push sous GO, puis soit une mise à disposition RECETTE de 2611d937 sous GO, soit une autre voie d'intégration décidée par Morris ; conservation d'Intervenio déjà constatée ; GO de reprise distinct. N03 reste ON HOLD.
 
 ## AC
 
 | Critère | Résultat |
 |---|---|
-| AC-01 rattachement | PASS |
-| AC-02 restitution sous contrainte | PASS — extrait borné du texte lu, qualification non inventée |
-| AC-03 terminaison | PASS — une continuation reste une continuation ; le tour HSE est COMPLETE |
-| AC-04 web | PASS — texte lu exploité, couverture PARTIAL, sans projet |
-| AC-05 non-régression | PASS — 12 tests ciblés, suite web de continuité comprise |
-| AC-06 preuves | PASS — réponse intégrale versionnée, build servi identifié |
-| AC-07 réserves | PASS — non levées et non présentées comme telles |
+| AC-01 réception capitalisée | PASS |
+| AC-02 code identique au candidat reçu | PASS — arbre web a1b08e51 |
+| AC-03 delta contrôlé | PASS — 68 fichiers du commit, 5 documents au-delà du snapshot reçu |
+| AC-04 historique conservé | PASS |
+| AC-05 réserves | PASS — tableau du suivi, section 23 |
+| AC-06 candidat immuable | PASS — 2611d937 local, non poussé |
+| AC-07 contrôles | PARTIAL — 6 tests et build ; CI complète non rejouée |
+| AC-08 manifeste | PASS — préparé, non déployé |
+| AC-09 intégration | PASS — gates nommés, PR non créée |
+| AC-10 N03 | PASS — préconditions identifiées, étape non lancée |
 
-Réserves conservées : Git LIVE non joué ; délégation LIVE non observée ; modèle appliqué UNVERIFIED ; comparaison mono-agent non qualifiée ; FinOps CT-10/11 différé ; D7 non exhaustif.
+## Réserves
 
-La réception n'est pas prononcée. N03 n'est pas repris.
+Git LIVE non joué. Délégation LIVE non observée. Modèle appliqué UNVERIFIED. Comparaison mono-agent non qualifiée. FinOps CT-10/11 différés. D7 intégré non exhaustif. Restitution documentaire sous contrainte prouvée par test unitaire, pas par un nouvel échec intégré. Vigilance WEB maintenue. Aucun chantier ouvert pour les lever.
 
 ## Instruction ChatGPT
 
-Lire ce handoff et `sfia/next-dev-review` au commit `d6a5fa36768d8a967e2e84c94d5b6b15855c1bfb`, arbre web `a1b08e51fcc01d75c617c96d8337cbf422bed0fe`. Comparer à `9d93652a`. Lire la réponse HSE intégrale dans `controle-final-refonte-cognitive-20261204.md`. Ne pas prononcer la réception à la place de Morris.
+Lire sfia/next-dev-review au commit 31ab4ae0fcc604f52861cac62fb077b2b94a109d et ce handoff. L'arbre web doit rester a1b08e51, identique à d6a5fa36. Le SHA produit à examiner est 2611d937231abcf2c19e9da3bc224f63f1e37fcf, local et non poussé au moment de cette publication. Ne pas rouvrir la réception cognitive. Les gates restants sont le push, la PR, le merge et la mise à disposition RECETTE, puis un GO distinct pour N03.
