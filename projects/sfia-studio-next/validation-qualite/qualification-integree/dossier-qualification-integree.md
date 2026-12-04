@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## Checkpoint courant — 04/12/2026 : réception cognitive acceptée avec réserves
+## Checkpoint courant — 04/12/2026 : correction du rattachement, N02 non clos
+
+La refonte est sur `main` (`28b4c93c`). Le rejeu WEB dans Intervenio et AtelierFlux n'a pas atteint le conducteur. Le correctif sépare la relation et le traitement. Il n'est pas en RECETTE. N02 reste à rejouer sous GO. N03 ON HOLD. NOT ADOPTED.
+
+## Checkpoint précédent — 04/12/2026 : réception cognitive acceptée avec réserves
 
 Morris : **ACCEPTED WITH RESERVES — COGNITIVE REFACTORING** sur `d6a5fa36768d8a967e2e84c94d5b6b15855c1bfb`. Arbre web `a1b08e51fcc01d75c617c96d8337cbf422bed0fe`. Build servi `46jsEaAfwGwF-AyLHP3hc`. La réception ne qualifie pas Git, la délégation LIVE, le modèle appliqué, la comparaison d'architectures, le FinOps ni D7. Elle n'adopte pas le produit et ne clôt pas ML5. N03 reste ON HOLD : la reprise exige le candidat produit identifié, Intervenio conservé, une recette isolée et un GO distinct. Push, PR, merge et RECETTE ne sont pas engagés.
 

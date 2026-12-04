@@ -89,6 +89,11 @@ export type NoraGenerateInput = {
   };
   /** Optional policy override (tests). */
   policyOverride?: CognitivePolicy;
+  /**
+   * Exclusive attachment probe. The model only returns a relation.
+   * No tools, no business reply, no provisional chunks.
+   */
+  attachmentQualificationOnly?: boolean;
   /** Observations already consolidated for this work. Seeded before tools run. */
   priorSourceObservations?: import("./investigation-state").InvestigationSourceRef[];
   /**
@@ -2140,6 +2145,160 @@ function stampCkiDelivery(
   return { ...result, ckiDelivery };
 }
 
+async function runAttachmentQualification(
+  input: NoraGenerateInput,
+  generationId: string,
+  policy: CognitivePolicy,
+): Promise<NoraGenerateResult> {
+  const { Agent, run } = await import("@openai/agents");
+  const {
+    ATTACHMENT_PROBE_INSTRUCTIONS,
+    AttachmentDecisionSchema,
+    attachmentDecisionFromOutput,
+    qualifiedAttachment,
+  } = await import("./cognitive-work-attachment");
+  const emptyTools = {
+    ...policy,
+    toolAllowlist: [] as CognitivePolicy["toolAllowlist"],
+    budgets: { ...policy.budgets, maxProviderCalls: 2 },
+  };
+  return runWithProviderEmissionStoreAsync(async () => {
+  attachConfiguredLiveCampaignFromEnv();
+  await ensureFrontierOpenAIClientInstalled();
+  const admission = assertSdkInvocationAdmission({
+    kind: "nora.generate_reply",
+    modelId: emptyTools.modelRequested,
+    effort: emptyTools.effortRequested,
+  });
+  if (!admission.ok) {
+    return {
+      generationId,
+      mode: "openai-agents-sdk-live",
+      status: "FAILED",
+      content: "",
+      policy: emptyTools,
+      modelRequested: emptyTools.modelRequested,
+      modelApplied: null,
+      effortRequested: emptyTools.effortRequested,
+      effortApplied: null,
+      attempts: [
+        {
+          attemptId: newAttemptId(),
+          kind: "non_stream",
+          outcome: "FAILED",
+          notes: `PROVIDER_EMISSION_REFUSED:${admission.reasonCode}`,
+          providerContacted: "NO",
+        },
+      ],
+      toolCallsObserved: 0,
+      d4CharsReturned: 0,
+      observedToolSources: [],
+      qualification: unavailableQualification(`ATTACHMENT_${admission.reasonCode}`),
+    };
+  }
+  const agent = new Agent({
+    name: "Nora",
+    instructions: ATTACHMENT_PROBE_INSTRUCTIONS,
+    model: emptyTools.modelRequested,
+    modelSettings: { reasoning: { effort: emptyTools.effortRequested } },
+    tools: [],
+    outputType: AttachmentDecisionSchema,
+  });
+  const prompt = [
+    "Demande du Pilote, à qualifier sans y répondre :",
+    input.userText,
+    ...(input.contextSnippets ?? []),
+  ].join("\n\n");
+  const maxTurns = maxTurnsForPolicy(emptyTools, {
+    campaignId: getActiveCampaignEnvelope()?.campaignId ?? null,
+    campaignRequired: getActiveCampaignEnvelope()?.required === true,
+    campaignSuspended: getActiveCampaignEnvelope()?.suspended === true,
+  });
+  const started = Date.now();
+  const result = await run(agent, prompt, { maxTurns, stream: false });
+  const usage = extractProviderUsageFromRunResult(result);
+  const usageIdentity = input.usageIdentity;
+  void recordNoraProviderUsageWithHttpCorrelation({
+    runResult: result,
+    status: "succeeded",
+    operation: "nora.generate_reply",
+    attemptId: admission.attemptId,
+    generationId,
+    cognitiveWorkId: null,
+    segmentIndex: null,
+    conversationId: usageIdentity?.conversationId ?? null,
+    turnId: usageIdentity?.turnId ?? null,
+    projectId: usageIdentity?.projectId ?? null,
+    preparationId: usageIdentity?.preparationId ?? null,
+    ownerPilotId: usageIdentity?.ownerPilotId ?? null,
+    modelRequested: emptyTools.modelRequested,
+    effortRequested: emptyTools.effortRequested,
+    modelApplied: "UNVERIFIED",
+    effortApplied: "UNVERIFIED",
+    callOrdinal: 0,
+    durationMs: Date.now() - started,
+    correlationLimits: ["ATTACHMENT_PROBE", "TOOL_WEB_SEARCH:0"],
+  }).catch(() => {
+    /* attribution failure must not invent a relation */
+  });
+  const decision = attachmentDecisionFromOutput(
+    (result as { finalOutput?: unknown }).finalOutput,
+  );
+  if (!decision) {
+    return {
+      generationId,
+      mode: "openai-agents-sdk-live",
+      status: "UNKNOWN",
+      content: "",
+      policy: emptyTools,
+      modelRequested: emptyTools.modelRequested,
+      modelApplied: null,
+      effortRequested: emptyTools.effortRequested,
+      effortApplied: null,
+      attempts: [
+        {
+          attemptId: admission.attemptId,
+          kind: "non_stream",
+          outcome: "SUCCESS",
+          notes: "attachment_relation_unusable",
+          providerContacted: "YES",
+        },
+      ],
+      toolCallsObserved: 0,
+      d4CharsReturned: 0,
+      observedToolSources: [],
+      usage,
+      qualification: unavailableQualification("ATTACHMENT_RELATION_UNUSABLE", ""),
+    };
+  }
+  return {
+    generationId,
+    mode: "openai-agents-sdk-live",
+    status: "COMPLETE",
+    content: "",
+    policy: emptyTools,
+    modelRequested: emptyTools.modelRequested,
+    modelApplied: null,
+    effortRequested: emptyTools.effortRequested,
+    effortApplied: null,
+    attempts: [
+      {
+        attemptId: admission.attemptId,
+        kind: "non_stream",
+        outcome: "SUCCESS",
+        notes: "attachment_relation_only",
+        providerContacted: "YES",
+      },
+    ],
+    toolCallsObserved: 0,
+    d4CharsReturned: 0,
+    observedToolSources: [],
+    usage,
+    qualification: qualifiedAttachment(decision),
+  };
+  });
+}
+
 export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraGenerateResult> {
   const generationId = newId("gen");
 
@@ -2165,6 +2324,14 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
       boundaryFail(generationId, reason, minimalBoundaryPolicy("POLICY_RESOLVE_FAILED")),
       input.ckiDelivery,
       false,
+    );
+  }
+
+  if (input.attachmentQualificationOnly === true) {
+    return stampCkiDelivery(
+      await runAttachmentQualification(input, generationId, policy),
+      input.ckiDelivery,
+      true,
     );
   }
 

@@ -107,16 +107,18 @@ describe("final reception checks", () => {
     }));
   });
 
-  async function turn(generate: () => Promise<NoraGenerateResult>) {
+  async function turn(
+    generate: (input?: { attachmentQualificationOnly?: boolean; policyOverride?: { toolAllowlist?: string[] } }) => Promise<NoraGenerateResult>,
+  ) {
     const { runNoraCognitiveTurn } = await import("@/domains/conversation/run-nora-cognitive-turn");
     return runNoraCognitiveTurn({
       pilotId: "pilot",
       preparationId: "prep",
-      userText: "Une demande dont le rattachement n'est pas établi.",
+      userText: "Recherche les bonnes pratiques publiques de maintenance.",
       contextSnippets: [],
       knowledgeSnippets: [],
       pilotageSnippets: [],
-      generateReply: async () => generate(),
+      generateReply: async (input) => generate(input),
     });
   }
 
@@ -127,8 +129,45 @@ describe("final reception checks", () => {
     const result = await turn(async () => failed);
     expect(result.conductor?.workId ?? "").not.toBe(OPEN_ID);
     expect(openOrResumeCognitiveWork).not.toHaveBeenCalled();
-    expect(result.content).toContain("n'a pas été modifié");
+    expect(result.content).toContain("n'a été modifié");
+    expect(result.content).not.toContain("Réponse.");
+    expect(result.content.toLowerCase()).not.toContain("outil");
     expect(result.qualification.workDisposition).toBe("AWAIT_PILOT");
+    expect(result.qualification.continueChoices?.some((choice) => choice.forceNewCognitiveWork === true)).toBe(true);
+  });
+
+  it("does not turn a clarify relation into an attachment", async () => {
+    const result = await turn(async () =>
+      reply({
+        cognitiveWorkRelation: "CLARIFY",
+        proposedCognitiveWorkId: OPEN_ID,
+      }),
+    );
+    expect(openOrResumeCognitiveWork).not.toHaveBeenCalled();
+    expect(result.content).toContain("indépendante");
+    expect(result.qualification.continueChoices?.some((choice) => choice.cognitiveWorkId === OPEN_ID)).toBe(true);
+  });
+
+  it("reaches the conductor with ordinary tools after a valid independent relation", async () => {
+    const seen: Array<{ attachment?: boolean; tools?: string[] }> = [];
+    listCognitiveWorksForPreparation.mockResolvedValue(
+      Array.from({ length: 6 }, (_, index) => ({ ...openWork(), id: `cgw_open_${index}` })),
+    );
+    await turn(async (input) => {
+      seen.push({
+        attachment: input?.attachmentQualificationOnly,
+        tools: input?.policyOverride?.toolAllowlist,
+      });
+      return reply({ cognitiveWorkRelation: "INDEPENDENT", workDisposition: "COMPLETE" });
+    });
+    expect(seen[0]?.attachment).toBe(true);
+    expect(seen[0]?.tools).toEqual([]);
+    expect(seen[1]?.attachment).not.toBe(true);
+    expect(seen[1]?.tools).toEqual(expect.arrayContaining([
+      "public_web_search",
+      "read_project_document_revision",
+    ]));
+    expect(openOrResumeCognitiveWork.mock.calls.some((call) => (call[0] as { forceNew?: boolean }).forceNew === true)).toBe(true);
   });
 
   it("keeps an explicit continuation on the proposed work", async () => {

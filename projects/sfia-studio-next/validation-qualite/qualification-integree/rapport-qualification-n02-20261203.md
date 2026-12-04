@@ -1,5 +1,9 @@
 # SFIA Studio Next — Rapport de qualification N02 : investigation, cadrage durable et efficience cognitive
 
+## Addendum — 04/12/2026 : contrôle WEB complémentaire bloqué, correctif non livré
+
+Deux demandes de recherche dans des projets RECETTE existants n'ont pas appelé le Web. Le service était actif. Le probe de rattachement, privé d'outils, a répondu à la demande et le conducteur n'a pas démarré. La correction est sur `fix/next-cognitive-work-attachment`. Elle n'est pas servie. N02 n'est pas reçu définitivement. N03 reste ON HOLD.
+
 ## Addendum de continuité — 03/12/2026 (v1.2, réception N02 historique inchangée)
 
 Essai utilisateur DEV WEB approfondi Equipéo du 03/12/2026 sur candidat `7391b90a`, build `WbRA397NzCIeK0Hi_0fLt` : ~12 min perçues, 25 requêtes fournisseur recensées, 6 groupes de segments, 1 066 810 tokens (somme des lignes affichées), 589 s de durée de générations affichée, estimation partielle 0,61 USD, frais WEB inconnus, aucune restitution finale. Interruption/reprise et tentative non résolue côté interface ; état terminal serveur non établi. **LIVE WEB USER OUTCOME FAILED — EFFICIENCY NOT VALIDATED.**
