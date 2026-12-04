@@ -1,5 +1,7 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+> **Suivi 04/12/2026 — finalisation et DEV :** l'échec du probe réutilise la synthèse d'émission du conducteur. Les assertions SDK du probe et de la reprise sont obligatoires. Le candidat est servi en DEV, pas en RECETTE. Pas de nouveau LIVE. N02 non reçu. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
+>
 > **Suivi 04/12/2026 — contrat du probe et récupération :** l'essai RECETTE `4ba2ce87` a produit `PROVIDER_SCHEMA_OR_OUTPUT` et des choix non finalisés. Le probe demande `relation`. Un tour technique `UNKNOWN` peut offrir une récupération serveur sans devenir `COMPLETE`. Pas de nouveau LIVE. N02 non reçu. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
 
 > **Suivi 04/12/2026 — comptage du probe de rattachement :** le double comptage signalé sur `8e670269` n'est pas reproduit. Un segment seulement malgré un plafond de trois, somme probe+conducteur persistée une fois, reprise sans réintroduction du probe, travail non sélectionné inchangé. Pas de correction de seuil. N02 non clos. N03 ON HOLD. NO RELEASE. NOT ADOPTED.

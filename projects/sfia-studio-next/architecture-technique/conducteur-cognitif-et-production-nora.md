@@ -120,7 +120,7 @@ Chemins relatifs à `web/src/domains/` sauf mention. Les noms actuels sont obser
 
 ## As-built — parcours du 04/12, fin de journée
 
-Le chemin servi est une invocation Nora. Lorsqu'un travail est déjà ouvert, le probe ne qualifie que le champ `relation` et ne répond pas à la demande. Le conducteur suivant reçoit les outils admis et conserve `cognitiveWorkRelation`. Un échec technique du probe laisse le tour inconnu et peut offrir une récupération explicite. Sans travail ouvert, le premier appel complet peut encore porter la réponse. Une URL découverte ne crée pas de travail et ne masque pas un échec de qualification. Le spécialiste de lecture est un outil facultatif, avec sa propre admission, hors web. Le conducteur garde le bail, l'enveloppe et l'état terminal. Rien de ceci n'est adopté.
+Le chemin servi est une invocation Nora. Lorsqu'un travail est déjà ouvert, le probe ne qualifie que le champ `relation` et ne répond pas à la demande. Le conducteur suivant reçoit les outils admis et conserve `cognitiveWorkRelation`. Un échec technique du probe laisse le tour inconnu et peut offrir une récupération explicite. Le contact fournisseur de cet échec reprend la synthèse déjà utilisée par le conducteur : un comptage seul n'est pas une génération, et un essai incertain n'est pas un contact confirmé. Sans travail ouvert, le premier appel complet peut encore porter la réponse. Une URL découverte ne crée pas de travail et ne masque pas un échec de qualification. Le spécialiste de lecture est un outil facultatif, avec sa propre admission, hors web. Le conducteur garde le bail, l'enveloppe et l'état terminal. Rien de ceci n'est adopté.
 
 ## 6. Allocation et conduite adaptatives
 

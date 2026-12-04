@@ -2,7 +2,7 @@
 
 ## Checkpoint courant — 04/12/2026 : correction du rattachement, N02 non clos
 
-La refonte est sur `main` (`28b4c93c`). L'essai RECETTE de 16:26 sur `4ba2ce87` a rejeté le probe et a laissé les choix inutilisables. Le candidat suivant aligne le probe sur `relation` et rend la récupération technique actionnable sans déclarer le tour terminé. Il n'est pas en RECETTE. N02 reste non reçu. N03 ON HOLD. NOT ADOPTED.
+La refonte est sur `main` (`28b4c93c`). L'essai RECETTE de 16:26 sur `4ba2ce87` a rejeté le probe et a laissé les choix inutilisables. Le candidat DEV aligne le probe sur `relation`, rend la récupération technique actionnable sans déclarer le tour terminé, et ne compte un échec que lorsqu'une génération a réellement été émise. Il n'est pas en RECETTE. N02 reste non reçu. N03 ON HOLD. NOT ADOPTED.
 
 ## Checkpoint précédent — 04/12/2026 : réception cognitive acceptée avec réserves
 

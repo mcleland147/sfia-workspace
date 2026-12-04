@@ -5,7 +5,7 @@
  */
 import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/db/client";
 import { cognitiveWorks, preparations, providerUsageObservations } from "@/db/schema";
 import { newId } from "@/lib/ids";
@@ -54,7 +54,29 @@ async function realProject(pilotId: string) {
   return { preparation, projectId: created.projectId };
 }
 
+let activeFetch: typeof fetch = async () => {
+  throw new Error("SUBSTITUTED_TRANSPORT_NOT_READY");
+};
+
 describe("attachment probe then conductor", () => {
+  beforeAll(async () => {
+    process.env.STUDIO_LANE = "DEV";
+    process.env.OPENAI_API_KEY = TEST_KEY;
+    process.env.SFIA_OPENAI_EXPECTED_KEY_FP = TEST_FP;
+    __resetFrontierOpenAIClientInstallForTests();
+    const dispatcher = (async (input: RequestInfo | URL, init?: RequestInit) =>
+      activeFetch(input, init)) as typeof fetch;
+    await ensureFrontierOpenAIClientInstalled({
+      forceReinstall: true,
+      fetch: dispatcher,
+      maxRetries: 0,
+    });
+    const agents = await import("@openai/agents");
+    const provider = new agents.OpenAIProvider();
+    agents.setDefaultModelProvider(provider);
+    await provider.getModel("gpt-6-luna");
+  });
+
   afterAll(() => {
     __resetProviderEmissionFrontierForTests();
     __resetFrontierOpenAIClientInstallForTests();
@@ -147,6 +169,7 @@ describe("attachment probe then conductor", () => {
           usage: { input_tokens: 48, output_tokens: 20 },
         });
       }) as typeof fetch;
+      activeFetch = transport;
       await ensureFrontierOpenAIClientInstalled({
         forceReinstall: true,
         fetch: transport,
@@ -282,6 +305,7 @@ describe("attachment probe then conductor", () => {
           usage: { input_tokens: 30, output_tokens: 12 },
         });
       }) as typeof fetch;
+      activeFetch = transport;
       await ensureFrontierOpenAIClientInstalled({ forceReinstall: true, fetch: transport, maxRetries: 0 });
       const session = await createDevTestSession("attach-choices", { host: "127.0.0.1:3199" });
       const { preparation } = await realProject(session.pilotId);
@@ -346,6 +370,7 @@ describe("attachment probe then conductor", () => {
         calls += 1;
         throw new Error("ECONNRESET socket");
       }) as typeof fetch;
+      activeFetch = transport;
       await ensureFrontierOpenAIClientInstalled({ forceReinstall: true, fetch: transport, maxRetries: 0 });
       const session = await createDevTestSession("attach-throw", { host: "127.0.0.1:3199" });
       const { preparation } = await realProject(session.pilotId);
@@ -397,6 +422,7 @@ describe("attachment probe then conductor", () => {
         calls += 1;
         throw new Error("live transport must not be used");
       }) as typeof fetch;
+      activeFetch = transport;
       await ensureFrontierOpenAIClientInstalled({ forceReinstall: true, fetch: transport, maxRetries: 0 });
       const reply = await generateNoraReply({
         userText: "Recherche une source.",
@@ -432,6 +458,7 @@ describe("attachment probe then conductor", () => {
     delete process.env.STUDIO_E2E;
     delete process.env.STUDIO_FORCE_NORA_FIXTURE;
     let phase: "reject" | "conductor" = "reject";
+    let conductorCalls = 0;
     const bodies: string[] = [];
     try {
       const transport = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -452,6 +479,22 @@ describe("attachment probe then conductor", () => {
             output_text: text,
             output: [{ type: "message", role: "assistant", content: [{ type: "output_text", text }] }],
             usage: { input_tokens: 40, output_tokens: 12 },
+          });
+        }
+        conductorCalls += 1;
+        if (conductorCalls === 1) {
+          return json({
+            id: "resp_resume_search",
+            object: "response",
+            status: "completed",
+            model: body.model,
+            output: [{
+              type: "function_call",
+              call_id: "call_resume_search",
+              name: "public_web_search",
+              arguments: JSON.stringify({ query: "maintenance multisite" }),
+            }],
+            usage: { input_tokens: 30, output_tokens: 8 },
           });
         }
         const qualification = {
@@ -479,14 +522,7 @@ describe("attachment probe then conductor", () => {
           usage: { input_tokens: 100, output_tokens: 25 },
         });
       }) as typeof fetch;
-      __resetFrontierOpenAIClientInstallForTests();
-      await ensureFrontierOpenAIClientInstalled({
-        forceReinstall: true,
-        fetch: transport,
-        maxRetries: 0,
-      });
-      const agents = await import("@openai/agents");
-      agents.setDefaultModelProvider(new agents.OpenAIProvider());
+      activeFetch = transport;
       const session = await createDevTestSession("a", { host: "127.0.0.1:3199" });
       const { preparation } = await realProject(session.pilotId);
       const prior = await openOrResumeCognitiveWork({
@@ -499,10 +535,10 @@ describe("attachment probe then conductor", () => {
       const posted = await postUserMessageAndNora(session.pilotId, preparation.id, request, {
         clientTurnKey: `wrong_field_${preparation.id}`,
       });
-      if (bodies[0]) {
-        expect(bodies[0]).not.toContain("Émettre cognitiveWorkRelation");
-        expect(bodies[0]).toContain("relation=CONTINUE");
-      }
+      expect(bodies.length).toBeGreaterThan(0);
+      expect(bodies[0]).not.toContain("Émettre cognitiveWorkRelation");
+      expect(bodies[0]).toContain("relation=CONTINUE");
+      expect(bodies[0]).not.toContain("public_web_search");
       expect(posted.status).toBe("UNKNOWN");
       expect(posted.turnProjection?.finalized).toBe(false);
       expect(posted.turnProjection?.attachmentRecovery).toBe(true);
@@ -525,13 +561,14 @@ describe("attachment probe then conductor", () => {
       });
       expect(resumed.status).toBe("COMPLETE");
       const resumeBodies = bodies.slice(beforeResume);
-      if (resumeBodies.length > 0) {
-        expect(resumeBodies.some((body) => body.includes("public_web_search"))).toBe(true);
-        expect(resumeBodies.some((body) => body.includes("Émettre cognitiveWorkRelation"))).toBe(true);
-        const after = await listMessages(session.pilotId, preparation.id);
-        const resumedAssistant = after.find((message) => message.id === resumed.assistantMessageId);
-        expect(resumedAssistant?.content).toContain("reprise indépendante");
-      }
+      expect(resumeBodies.length).toBeGreaterThan(0);
+      expect(conductorCalls).toBeGreaterThan(1);
+      expect(resumeBodies.some((body) => body.includes("public_web_search"))).toBe(true);
+      expect(resumeBodies.some((body) => body.includes("Émettre cognitiveWorkRelation"))).toBe(true);
+      expect(resumeBodies.some((body) => body.includes("N'émets pas cognitiveWorkRelation"))).toBe(false);
+      const after = await listMessages(session.pilotId, preparation.id);
+      const resumedAssistant = after.find((message) => message.id === resumed.assistantMessageId);
+      expect(resumedAssistant?.content).toContain("reprise indépendante");
       const still = await getCognitiveWork({
         pilotId: session.pilotId,
         workId: prior.work.id,

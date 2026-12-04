@@ -1,5 +1,9 @@
 # SFIA Studio Next — Rapport de qualification N02 : investigation, cadrage durable et efficience cognitive
 
+## Addendum — 04/12/2026 : finalisation du rattachement servie en DEV
+
+L'échec du probe réutilise la synthèse d'émission déjà utilisée par le conducteur. Un appel de comptage seul ne prouve pas une génération. Un essai incertain n'est pas enregistré comme un contact confirmé. Les tests du transport substitué échouent si l'appel attendu n'est pas observé. Le candidat est mis à disposition sur le port DEV. RECETTE reste sur `4ba2ce87`. N02 n'est pas reçu. N03 reste ON HOLD.
+
 ## Addendum — 04/12/2026 : contrat du probe et récupération, RECETTE non remplacée
 
 L'essai de 16:26 sur le build `QUpBkuhIyHA8kcjAaPrky` a laissé le tour `UNKNOWN` et des choix non utilisables. Le probe exclusif demande désormais le champ `relation`. La récupération technique peut être utilisée sans faire passer le tour en `COMPLETE`. Cette correction n'est pas servie en RECETTE. N02 n'est pas reçu. N03 reste ON HOLD.

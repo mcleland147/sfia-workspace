@@ -2238,19 +2238,57 @@ async function runAttachmentQualification(
   } catch (error) {
     clearTimeout(wallTimer);
     const cat = categorizeProviderError(error);
-    const httpAttempts = getHttpAttemptsSnapshot();
-    const providerContacted = cat.preContactLikely
-      ? "NO"
-      : httpAttempts.length > 0
-        ? "YES"
-        : "UNCERTAIN";
+    // run() has started. Exception text is not proof that nothing was sent.
+    // Only a committed generation attempt is confirmed contact. A count call is not.
+    const failedEmission = summarizeFailedEmissionUsage(getHttpAttemptsSnapshot());
+    const providerContacted = failedEmission.contact === "COMMITTED" ? "YES" : "UNCERTAIN";
     const validationPath = attachmentValidationPath(error);
     const note = validationPath ? `${cat.category}:${validationPath}` : cat.category;
-    if (!cat.preContactLikely) {
+    const measured = failedEmission.measured;
+    const usage = failedEmission.emitted
+      ? extractProviderUsageFromRunResult(
+          measured
+            ? {
+                usage: {
+                  inputTokens: measured.inputTokens,
+                  outputTokens: measured.outputTokens,
+                  totalTokens: measured.totalTokens,
+                  requests: measured.providerRequests,
+                  inputTokensDetails:
+                    measured.cachedInputTokens == null
+                      ? undefined
+                      : { cachedTokens: measured.cachedInputTokens },
+                  outputTokensDetails:
+                    measured.reasoningTokens == null
+                      ? undefined
+                      : { reasoningTokens: measured.reasoningTokens },
+                },
+              }
+            : null,
+        )
+      : undefined;
+    if (failedEmission.emitted) {
       const usageIdentity = input.usageIdentity;
       void recordNoraProviderUsageWithHttpCorrelation({
-        runResult: undefined,
-        status: cat.interrupted ? "interrupted" : providerContacted === "YES" ? "failed" : "uncertain",
+        runResult: measured
+          ? {
+              usage: {
+                inputTokens: measured.inputTokens,
+                outputTokens: measured.outputTokens,
+                totalTokens: measured.totalTokens,
+                requests: measured.providerRequests,
+                inputTokensDetails:
+                  measured.cachedInputTokens == null
+                    ? undefined
+                    : { cachedTokens: measured.cachedInputTokens },
+                outputTokensDetails:
+                  measured.reasoningTokens == null
+                    ? undefined
+                    : { reasoningTokens: measured.reasoningTokens },
+              },
+            }
+          : null,
+        status: cat.interrupted ? "interrupted" : "uncertain",
         operation: "nora.generate_reply",
         attemptId: admission.attemptId,
         generationId,
@@ -2263,16 +2301,19 @@ async function runAttachmentQualification(
         ownerPilotId: usageIdentity?.ownerPilotId ?? null,
         modelRequested: emptyTools.modelRequested,
         effortRequested: emptyTools.effortRequested,
-        modelApplied: null,
-        effortApplied: null,
+        modelApplied: "UNVERIFIED",
+        effortApplied: "UNVERIFIED",
         callOrdinal: 0,
         durationMs: Date.now() - started,
         errorCategory: cat.category,
         correlationLimits: [
           "ATTACHMENT_PROBE",
-          "ATTACHMENT_USAGE_AFTER_FAILURE",
-          providerContacted === "YES" ? "PROVIDER_CONTACT_OBSERVED" : "PROVIDER_CONTACT_UNCERTAIN",
-          "PROVIDER_USAGE_NOT_INVENTED",
+          ...(measured
+            ? ["FAILED_EMISSION_USAGE_MEASURED"]
+            : ["FAILED_EMISSION_USAGE_UNKNOWN"]),
+          failedEmission.contact === "COMMITTED"
+            ? "PROVIDER_CONTACT_COMMITTED"
+            : "PROVIDER_CONTACT_UNCERTAIN",
         ],
       }).catch(() => {
         /* a missed usage row must not invent a relation or a zero consumption */
@@ -2300,6 +2341,7 @@ async function runAttachmentQualification(
       toolCallsObserved: 0,
       d4CharsReturned: 0,
       observedToolSources: [],
+      usage,
       qualification: unavailableQualification(cat.category, ""),
     };
   }
