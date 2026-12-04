@@ -608,12 +608,11 @@ export function isTechnicalQualificationFailure(reply: {
 }
 
 /**
- * One more segment when a turn discovered public pages and read none.
- * The pilot request is enough. A failed qualification does not have to invent a goal.
- * A crash with neither a request nor a goal, a clarification, or an explicit wait stays terminal.
- * A prior discovery already had its chance: do not loop.
+ * A discovered URL does not open another segment, hide a technical failure,
+ * or create a work. The Runner already held the tool loop. Nora may open a
+ * page inside that loop when it is useful. Studio does not relaunch for it.
  */
-export function continueToOpenDiscoveredWeb(input: {
+export function continueToOpenDiscoveredWeb(_input: {
   priorSources: Array<{ kind: string; coverage: string }>;
   requestText?: string | null;
   reply: {
@@ -627,40 +626,7 @@ export function continueToOpenDiscoveredWeb(input: {
     observedToolSources?: Array<{ kind: string; coverage: string }> | null;
   };
 }): boolean {
-  const qualification = input.reply.qualification;
-  const objective = qualification?.goal?.trim() || input.requestText?.trim() || "";
-  if (!objective) return false;
-  if (input.reply.status === "FAILED") return false;
-  if (
-    qualification?.status === "NEEDS_CLARIFICATION" ||
-    qualification?.workDisposition === "AWAIT_PILOT" ||
-    qualification?.workDisposition === "SUSPEND" ||
-    qualification?.workDisposition === "COMPLETE" ||
-    qualification?.investigationSufficiency === "SUFFICIENT"
-  ) {
-    return false;
-  }
-  // A discovered URL is not a reason to open another segment.
-  // Nora must have asked to continue.
-  if (qualification?.workDisposition !== "CONTINUE") return false;
-  const observed = input.reply.observedToolSources ?? [];
-  const read = (source: { kind: string; coverage: string }) =>
-    source.kind === "WEB" &&
-    (source.coverage === "CONSULTED" ||
-      source.coverage === "PARTIAL" ||
-      source.coverage === "VERIFIED");
-  if (observed.some(read)) return false;
-  if (!observed.some((source) => source.kind === "WEB" && source.coverage === "DISCOVERED")) {
-    return false;
-  }
-  return !input.priorSources.some(
-    (source) =>
-      source.kind === "WEB" &&
-      (source.coverage === "DISCOVERED" ||
-        source.coverage === "CONSULTED" ||
-        source.coverage === "PARTIAL" ||
-        source.coverage === "VERIFIED"),
-  );
+  return false;
 }
 
 export function semanticContinueWork(
@@ -1386,17 +1352,9 @@ export async function runNoraCognitiveTurn(
       },
     });
     segmentBox.reply = probeReply;
-    // A discovered public page with an intelligible goal is not a provider
-    // failure. Keep the probe, but do not let its UNAVAILABLE qualification
-    // attach to or create a business work by itself.
-    const recoverUnreadWeb =
-      probeReply.status === "UNKNOWN" &&
-      continueToOpenDiscoveredWeb({
-        priorSources: [],
-        requestText: input.userText,
-        reply: probeReply,
-      });
-    if (isTechnicalQualificationFailure(probeReply) && !recoverUnreadWeb) {
+    // An unavailable qualification stops here. A discovered URL does not
+    // turn that failure into a business work or a second generation.
+    if (isTechnicalQualificationFailure(probeReply)) {
       return {
         ...probeReply,
         conductor: {
@@ -1411,22 +1369,14 @@ export async function runNoraCognitiveTurn(
         },
       };
     }
-    if (recoverUnreadWeb) {
-      attachment = {
-        forceNew: true,
-        reason: "PUBLIC_WEB_DISCOVERY_CONTINUITY",
-        parentWorkId: null,
-      };
-    } else {
-      attachment = await resolveCognitiveWorkAttachment({
-        pilotId: input.pilotId,
-        preparationId: input.preparationId,
-        workId: input.workId,
-        forceNewWork: input.forceNewWork,
-        userText: input.userText,
-        qualification: probeReply.qualification,
-      });
-    }
+    attachment = await resolveCognitiveWorkAttachment({
+      pilotId: input.pilotId,
+      preparationId: input.preparationId,
+      workId: input.workId,
+      forceNewWork: input.forceNewWork,
+      userText: input.userText,
+      qualification: probeReply.qualification,
+    });
   } else {
     attachment = await resolveCognitiveWorkAttachment({
       pilotId: input.pilotId,
@@ -1788,7 +1738,7 @@ export async function runNoraCognitiveTurn(
                 ? "Consigne: investigation suffisante — produire la synthèse finale avec références et limites; workDisposition=COMPLETE."
                 : reevalActive
                   ? "Consigne: seuil 1M — réévaluer la stratégie; approfondir uniquement le travail restant utile ou restituer; workDisposition=COMPLETE si suffisant."
-                  : "Consigne: ne pas relire les sources déjà CONSULTED/VERIFIED; ouvrir les suivantes par chemin complet; si périmètre incomplet et objectif non atteint workDisposition=CONTINUE; si suffisant workDisposition=COMPLETE.",
+                  : "Consigne: ne pas relire les sources déjà CONSULTED ou VERIFIED. Une source découverte n'est pas une lecture. Restitue si le résultat demandé est établi; complète seulement ce qui reste utile.",
               work.state.sources.some(
                 (source) => source.kind === "WEB" && source.coverage === "DISCOVERED",
               ) &&
@@ -1799,7 +1749,7 @@ export async function runNoraCognitiveTurn(
                     source.coverage === "PARTIAL" ||
                     source.coverage === "VERIFIED"),
               )
-                ? "Consigne web: les URL publiques découvertes ne sont pas lues. Ouvre les utiles avec public_web_open_page avant de répondre. Aucune autorisation du Pilote."
+                ? "Consigne web: une URL découverte n'est pas lue et n'oblige pas une ouverture. Ouvre-la seulement si elle sert l'objectif; sinon restitue à partir de ce qui a été consulté."
                 : null,
               acquisBlock || null,
             ]
@@ -2048,17 +1998,8 @@ export async function runNoraCognitiveTurn(
       const technicalBoundary = String(reply.streamingNotes || "").includes(
         "TECHNICAL_SEGMENT_BOUNDARY",
       );
-      const openDiscoveredWeb = technicalBoundary
-        ? false
-        : continueToOpenDiscoveredWeb({
-            priorSources: work.state.sources,
-            requestText: input.userText,
-            reply,
-          });
       const technicalFailure =
-        !technicalBoundary &&
-        isTechnicalQualificationFailure(reply) &&
-        !openDiscoveredWeb;
+        !technicalBoundary && isTechnicalQualificationFailure(reply);
       const boundaryAction = technicalBoundary
         ? continueAfterTechnicalBoundary(investigation, priorQualification, {
             workId: work.id,

@@ -1,3 +1,12 @@
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-PATH-CONVERGENCE
+
+- **Date** : 2026-12-04
+- **Cycle** : 08 Delivery / Critical
+- **HEAD documentaire** : `be1faaaa39576468d0f937d38c80ebb9b687c902`
+- **Nature** : le parcours produit `postUserMessageAndNora` traverse l'admission, Nora et le Runner. Une délégation Terra medium part dans ce parcours. Une proposition admise est demandée au fournisseur à la poursuite du même travail. Terra high n'est pas émis. Une recherche scriptée suivie d'une ouverture refusée se termine sans seconde génération. Une URL découverte ne crée plus de travail. Pas de LIVE.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : READY WITH RESERVES · qualification cognitive intégrée non engagée
+
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-PILOTAGE-DOC
 
 - **Date** : 2026-12-04

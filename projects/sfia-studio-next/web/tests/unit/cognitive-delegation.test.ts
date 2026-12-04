@@ -92,6 +92,21 @@ describe("read-only specialist admission", () => {
     }));
     expect(String(allowed)).toContain("content");
     expect(reads).toBe(1);
+    const refFenced = fenceSpecialistTool(reader, ["repo_ok:src/a.ts@main"]);
+    const wrongRef = await refFenced.invoke?.({}, JSON.stringify({
+      repositoryId: "repo_ok",
+      path: "src/a.ts",
+      ref: "dev",
+    }));
+    expect(String(wrongRef)).toContain("SPECIALIST_REF_OUT_OF_SCOPE");
+    expect(reads).toBe(1);
+    const rightRef = await refFenced.invoke?.({}, JSON.stringify({
+      repositoryId: "repo_ok",
+      path: "src/a.ts",
+      ref: "main",
+    }));
+    expect(String(rightRef)).toContain("content");
+    expect(reads).toBe(2);
     expect(READ_ONLY_SPECIALIST_TOOL).toBe("consulter_specialiste_lecture");
   });
 

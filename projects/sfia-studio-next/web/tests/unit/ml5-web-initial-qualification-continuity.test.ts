@@ -207,101 +207,19 @@ describe("initial public-web qualification continuity", () => {
     });
   }
 
-  it("does not launch a second generation to open a discovered page", async () => {
+  it("does not create a work from an unavailable qualification that only discovered a page", async () => {
     const calls: NoraGenerateInput[] = [];
     const result = await run(async (input) => {
       calls.push(input);
-      if (calls.length === 1) {
-        const first = discoveredReply();
-        first.qualification = { ...first.qualification, workDisposition: "CONTINUE" };
-        return first;
-      }
-      expect(input.attestedPublicWebUrls).toContain(DISCOVERED_URL);
-      const { buildPublicWebFrontierTools } = await import(
-        "@/domains/conversation/public-web-search-frontier"
-      );
-      const tools = await buildPublicWebFrontierTools({
-        budget: { remainingCalls: 2, remainingChars: 4000 },
-        attestedDiscoveredUrls: input.attestedPublicWebUrls,
-      });
-      const open = tools.find((tool) => tool.name === "public_web_open_page");
-      const opened = await (
-        open as unknown as {
-          invoke: (
-            context: unknown,
-            raw: string,
-          ) => Promise<{ status: string; excerpt?: string; limits?: string[] }>;
-        }
-      ).invoke(undefined, JSON.stringify({ url: DISCOVERED_URL }));
-      expect(opened.status).toBe("AVAILABLE");
-      expect(opened.excerpt).toMatch(/FAKE excerpt, not a LIVE fetch/);
-      return {
-        content: `PostgreSQL 17 est maintenu. Source lue : ${DISCOVERED_URL}. ${opened.excerpt}`,
-        status: "COMPLETE",
-        generationId: "gen_read",
-        mode: "deterministic-fixture",
-        modelRequested: "gpt-6.1-terra",
-        modelApplied: null,
-        effortRequested: "medium",
-        effortApplied: null,
-        attempts: [],
-        toolCallsObserved: 1,
-        d4CharsReturned: 0,
-        observedToolSources: [
-          {
-            kind: "WEB",
-            ref: DISCOVERED_URL,
-            title: "PostgreSQL versioning",
-            coverage: "CONSULTED",
-            notes: `public_web_open_page excerpt:${opened.excerpt}`,
-          },
-        ],
-        qualification: {
-          schemaVersion: "ml4c-sem-qual-v1",
-          status: "QUALIFIED",
-          goal: "Dates de fin de support PostgreSQL",
-          projectIntention: "",
-          desiredOutcome: "Versions maintenues et dates de support",
-          initialScope: "",
-          proposedProjectName: "",
-          intents: [
-            {
-              id: "recherche",
-              capabilityId: "d3.converse",
-              mode: "EXPLORE",
-              summary: "Restituer les dates lues.",
-              parameters: {},
-              constraints: [],
-              dependsOn: [],
-              sourceEvidence: [],
-            },
-          ],
-          clarifications: [],
-          replyDraft: `PostgreSQL 17 est maintenu. Source lue : ${DISCOVERED_URL}.`,
-          workDisposition: "COMPLETE",
-          investigationSufficiency: "SUFFICIENT",
-        },
-      } as unknown as NoraGenerateResult;
+      const first = discoveredReply();
+      first.qualification = { ...first.qualification, workDisposition: "CONTINUE" };
+      return first;
     });
-
     expect(calls).toHaveLength(1);
-    expect(calls[0]?.toolScope?.operationId).toBe("op_test");
-    expect(result.conductor?.segmentsRun).toBe(1);
-    expect(result.conductor?.workId).toBe("cgw_recovered");
-    expect(result.conductor?.workId).not.toBe("cgw_unrelated");
+    expect(result.conductor?.segmentsRun).toBe(0);
+    expect(result.conductor?.workId).toBe("");
     expect(result.status).toBe("UNKNOWN");
-    expect(result.content).toContain("acquis observés uniquement");
-    expect(result.qualification?.status).toBe("UNAVAILABLE");
-    expect(effectIntents(result.qualification!)).toHaveLength(0);
-    const opened = openOrResumeCognitiveWork.mock.calls.map(
-      (call) => call[0] as { workId?: string | null; forceNew?: boolean },
-    );
-    expect(opened.every((call) => call.forceNew === true)).toBe(true);
-    expect(opened.some((call) => call.workId === "cgw_unrelated")).toBe(false);
-    const checkpointIds = checkpointCognitiveWork.mock.calls.map(
-      (call) => (call[0] as { workId: string }).workId,
-    );
-    expect(checkpointIds.every((id) => id === "cgw_recovered")).toBe(true);
+    expect(openOrResumeCognitiveWork).not.toHaveBeenCalled();
   });
 
   it("still stops an unavailable qualification that discovered nothing", async () => {

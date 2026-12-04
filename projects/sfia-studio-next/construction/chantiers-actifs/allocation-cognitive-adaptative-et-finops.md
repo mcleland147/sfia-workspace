@@ -1,6 +1,10 @@
 # ML5 — Allocation cognitive adaptative et FinOps
 
-## Checkpoint courant — 04/12/2026 : réception technique et préparation LIVE
+## Checkpoint courant — 04/12/2026 : allocation observée sur le parcours produit
+
+La poursuite d'un travail qui propose Terra medium demande ce modèle au fournisseur. Le premier tour reste Luna medium. Terra high n'est pas émis. Ce n'est pas un changement au milieu du Runner, ni une qualification LIVE. CT-10/11 restent différés. NOT ADOPTED.
+
+## Checkpoint précédent — 04/12/2026 : réception technique et préparation LIVE
 
 [Suivi des capacités et gates](convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md).
 

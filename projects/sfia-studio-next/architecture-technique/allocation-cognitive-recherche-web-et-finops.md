@@ -1,6 +1,8 @@
 # SFIA Studio Next — Contrat technique intégré : allocation cognitive, WEB sécurisé et FinOps
 
-> **Suivi as-built — 03/12/2026, lot B.** Une lecture partielle ultérieure de la même version ne remplace plus la preuve de lecture. Une autre version ou un autre dépôt reste une preuve distincte. La restitution sépare découverte, extrait, lecture et restriction. Une URL découverte ne déclenche un segment supplémentaire que si Nora demande de continuer. L'attribution FinOps reste au lot C. Ce paragraphe ne modifie pas le contrat validé.
+> **Suivi as-built — 04/12/2026, parcours intégré.** Une URL découverte ne déclenche plus de segment, même si la qualification dit CONTINUE. Le modèle du parent ne change pas dans le Runner en cours. Une proposition admise est demandée au fournisseur lorsque le même travail est poursuivi. Terra high n'est pas émis. La recherche scriptée et l'ouverture refusée se terminent sans seconde génération. CT-10/11 restent différés. Ce paragraphe ne modifie pas le contrat validé.
+
+> **Suivi as-built — 03/12/2026, lot B.** Une lecture partielle ultérieure de la même version ne remplace plus la preuve de lecture. Une autre version ou un autre dépôt reste une preuve distincte. La restitution sépare découverte, extrait, lecture et restriction. La phrase de ce paragraphe qui laissait une URL découverte ouvrir un segment si Nora continuait est remplacée par le suivi du 04/12. L'attribution FinOps reste au lot C. Ce paragraphe ne modifie pas le contrat validé.
 
 > **Suivi as-built — 03/12/2026, correction résiduelle.** Le travail nécessaire encore structuré empêche un faux achèvement. Un travail OPEN n'est préparé que si l'interruption persistée est `AWAIT_PILOT`. Une qualification n'est réutilisée que par la filiation du travail, pas par inclusion de texte. Ce paragraphe ne modifie pas le contrat validé.
 

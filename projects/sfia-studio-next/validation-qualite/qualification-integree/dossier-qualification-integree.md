@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## Checkpoint courant — 04/12/2026 : réception technique et préparation LIVE non exécutée
+## Checkpoint courant — 04/12/2026 : parcours produit intégré, qualification non engagée
+
+Le parcours `postUserMessageAndNora` a été exécuté avec le SDK réel, un transport substitué et PostgreSQL `sfia_next_e2e`. Délégation Terra medium, allocation à la poursuite du même travail, refus de Terra high, recherche scriptée et ouverture refusée sans relance. Ce n'est pas une qualification cognitive LIVE. La cause de l'ouverture de page du matin n'est pas établie. D7 intégré et CT-10/11 restent ouverts. NOT ADOPTED.
+
+## Checkpoint précédent — 04/12/2026 : réception technique et préparation LIVE non exécutée
 
 [Suivi des capacités et gates](../../construction/chantiers-actifs/convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md).
 

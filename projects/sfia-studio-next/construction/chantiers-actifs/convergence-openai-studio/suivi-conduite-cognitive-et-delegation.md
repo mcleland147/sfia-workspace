@@ -228,3 +228,19 @@ La première version ne prouvait pas l'admission Studio ni le bornage des vrais 
 - le web n'est pas exposé au spécialiste.
 
 L'adaptation du parent ne change pas le modèle au milieu d'un Runner. Une proposition admise s'applique à la prochaine invocation du même travail. Une proposition refusée conserve le couple déjà admis. Preuves sous transport substitué. Pas de LIVE de cette capacité. L'ouverture de page web du matin reste sans cause nouvelle. Aucun mécanisme historique n'a été retiré : le conducteur conserve la reprise technique, le bail et l'état terminal.
+
+## 18. Parcours produit intégré — 04/12
+
+Le chemin prouvé est `postUserMessageAndNora`, puis `runNoraCognitiveTurn`, puis `generateNoraReply`, avec le SDK réel, un transport substitué et PostgreSQL `sfia_next_e2e`.
+
+Une délégation en analyse demande Terra medium. Cette ressource apparaît dans la requête enfant. Le parent reste Luna. La synthèse est persistée et le travail ne reste pas RUNNING.
+
+La poursuite du même travail demande ensuite Terra medium au fournisseur. Le premier tour reste Luna. Ce n'est pas un changement au milieu du Runner.
+
+Terra high, connu et non admis, ne figure dans aucune requête.
+
+Une recherche publique scriptée puis une ouverture hors découverte se terminent en une restitution. La même clé de tour ne relance pas le fournisseur. Une qualification indisponible qui a seulement découvert une URL ne crée plus de travail.
+
+Le conducteur conserve le bail, l'enveloppe, la restitution sous contrainte et l'état terminal. `semanticContinueWork` n'est plus appelé par le chemin nominal. La réserve de restitution du conducteur reste utilisée lorsqu'un segment demande explicitement à continuer et que l'enveloppe s'arrête. Le probe d'attachement reste : il qualifie le rattachement, il n'est pas une seconde conduite.
+
+Réserves : pas de LIVE de ce parcours, cause de l'ouverture du matin non établie, journal d'outils qui ne compte pas l'appel du spécialiste, annulation d'un enfant déjà parti non rejouée, D7 intégré non exhaustif, CT-10/11 différés. Qualification intégrée non engagée. NOT ADOPTED.

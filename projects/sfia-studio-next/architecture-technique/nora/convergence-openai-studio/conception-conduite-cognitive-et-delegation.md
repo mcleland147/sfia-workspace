@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Version | v0.7 — 4 décembre 2026 (Europe/Paris) ; réajustement de pilotage |
+| Version | v0.7 — 4 décembre 2026 (Europe/Paris) ; réajustement de pilotage. As-built du soir : parcours produit substitué, délégation et allocation à la poursuite prouvées, URL découverte sans reconduction. Conception fondatrice non rouverte. Qualification intégrée non engagée. |
 | Statut | **DOCUMENTED / CANDIDATE** — sept orientations et dispositions de transformation validées en contenu ; alignement normatif D2 du 04/12 (§17), faisabilité statique favorable avec conditions, exécutabilité non prouvée |
 | Périmètre | SFIA Studio Next exclusivement ; R5 / ML5, convergence OpenAI–Studio et efficience cognitive |
 | Autorité | Morris arbitre produit, architecture, gouvernance et Git ; le Pilote exerce HumanDecision dans le produit |

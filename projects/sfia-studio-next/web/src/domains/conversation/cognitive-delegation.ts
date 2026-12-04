@@ -114,12 +114,42 @@ function refDenied(name: string, raw: string, allowedRefs: string[]): boolean {
     return !allowedRefs.includes(id);
   }
   if (GIT_READS.has(name)) {
-    const repo = String(parsed.repositoryId ?? "");
-    const path = String(parsed.path ?? "");
-    const token = path ? `${repo}:${path}` : repo;
-    return !allowedRefs.includes(repo) && !allowedRefs.includes(token);
+    return !gitCallAllowed(
+      allowedRefs,
+      String(parsed.repositoryId ?? ""),
+      String(parsed.path ?? ""),
+      String(parsed.ref ?? parsed.baseRef ?? parsed.headRef ?? ""),
+    );
   }
   return false;
+}
+
+/**
+ * Mission tokens are not rights. A bare repository allows its paths and refs.
+ * `repo:path` limits the path. `repo@ref` or `repo:path@ref` also limits the ref.
+ * A ref constraint is not waived by also listing the bare repository.
+ */
+function gitCallAllowed(allowedRefs: string[], repo: string, path: string, ref: string): boolean {
+  if (!repo) return false;
+  const relevant = allowedRefs.filter(
+    (item) => item === repo || item.startsWith(`${repo}@`) || item.startsWith(`${repo}:`),
+  );
+  if (relevant.length === 0) return false;
+  const refScoped = relevant.some((item) => item.includes("@"));
+  if (ref && refScoped) {
+    const refOk = relevant.some((item) => item.endsWith(`@${ref}`));
+    if (!refOk) return false;
+  } else if (refScoped && path) {
+    return false;
+  }
+  if (!path) return true;
+  return relevant.some((item) => {
+    if (item === repo && !refScoped) return true;
+    if (ref && item === `${repo}@${ref}`) return true;
+    if (item === `${repo}:${path}` && !refScoped) return true;
+    if (ref && item === `${repo}:${path}@${ref}`) return true;
+    return false;
+  });
 }
 
 export function fenceSpecialistTool(candidate: SdkTool, allowedRefs: string[]): SdkTool {
