@@ -1322,12 +1322,29 @@ export async function runNoraCognitiveTurn(
   let attachment: Awaited<ReturnType<typeof resolveCognitiveWorkAttachment>>;
   let probeReply: NoraGenerateResult | null = null;
   let probeConsumed = false;
+  let attachmentProbeUsed = false;
 
   // C19: when attachment is not forced/explicit, qualify first then resolve with structured fields.
   if (!input.workId && input.forceNewWork !== true) {
     const probePolicy =
       input.policyOverride ??
       buildCognitivePolicy(input.userText, undefined, { profileHint: "analyse" });
+    // A work is already open. This call only qualifies the attachment.
+    // The following segment does the investigation once.
+    const attachmentOnly = candidates.some(
+      (work) =>
+        work.status === "OPEN" ||
+        work.status === "RUNNING" ||
+        work.status === "SUSPENDED",
+    );
+    attachmentProbeUsed = attachmentOnly;
+    const probePolicyUsed = attachmentOnly
+      ? {
+          ...probePolicy,
+          toolAllowlist: [] as typeof probePolicy.toolAllowlist,
+          budgets: { ...probePolicy.budgets, maxProviderCalls: 2 },
+        }
+      : probePolicy;
     probeReply = await generate({
       userText: input.userText,
       contextSnippets: [...input.contextSnippets, candidateSnippet, "attachment=PENDING_SEMANTIC"],
@@ -1337,7 +1354,7 @@ export async function runNoraCognitiveTurn(
       ckiDelivery: input.ckiDelivery,
       onProvisionalChunk: input.onProvisionalChunk,
       toolScope: input.toolScope,
-      policyOverride: probePolicy,
+      policyOverride: probePolicyUsed,
       workResources: {
         inputTokens: 0,
         outputTokens: 0,
@@ -1354,29 +1371,44 @@ export async function runNoraCognitiveTurn(
     segmentBox.reply = probeReply;
     // An unavailable qualification stops here. A discovered URL does not
     // turn that failure into a business work or a second generation.
+    const openWorks = candidates.filter(
+      (work) =>
+        work.status === "OPEN" ||
+        work.status === "RUNNING" ||
+        work.status === "SUSPENDED",
+    );
     if (isTechnicalQualificationFailure(probeReply)) {
-      return {
-        ...probeReply,
-        conductor: {
-          workId: "",
-          revision: 0,
-          segmentsRun: 0,
-          resumed: false,
-          suspended: false,
-          suspendReason: null,
-          investigation: createEmptyInvestigation(input.userText),
-          production: { kind: "REPLY", status: "FAILED", parts: [] },
-        },
+      if (!(attachmentProbeUsed && openWorks.length === 1)) {
+        return {
+          ...probeReply,
+          conductor: {
+            workId: "",
+            revision: 0,
+            segmentsRun: 0,
+            resumed: false,
+            suspended: false,
+            suspendReason: null,
+            investigation: createEmptyInvestigation(input.userText),
+            production: { kind: "REPLY", status: "FAILED", parts: [] },
+          },
+        };
+      }
+      attachment = {
+        workId: openWorks[0]!.id,
+        forceNew: false,
+        reason: "ATTACHMENT_PROBE_UNUSABLE",
+        parentWorkId: null,
       };
+    } else {
+      attachment = await resolveCognitiveWorkAttachment({
+        pilotId: input.pilotId,
+        preparationId: input.preparationId,
+        workId: input.workId,
+        forceNewWork: input.forceNewWork,
+        userText: input.userText,
+        qualification: probeReply.qualification,
+      });
     }
-    attachment = await resolveCognitiveWorkAttachment({
-      pilotId: input.pilotId,
-      preparationId: input.preparationId,
-      workId: input.workId,
-      forceNewWork: input.forceNewWork,
-      userText: input.userText,
-      qualification: probeReply.qualification,
-    });
   } else {
     attachment = await resolveCognitiveWorkAttachment({
       pilotId: input.pilotId,
@@ -1834,7 +1866,13 @@ export async function runNoraCognitiveTurn(
         probeInputTokens: null,
         probeOutputTokens: null,
       });
-      if (probeReply && segmentIndex === 0 && !probeConsumed && !hasPriorAcquis) {
+      if (
+        probeReply &&
+        segmentIndex === 0 &&
+        !probeConsumed &&
+        !hasPriorAcquis &&
+        !attachmentProbeUsed
+      ) {
         probeConsumed = true;
         reply = probeReply;
         try {

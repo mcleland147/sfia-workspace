@@ -229,6 +229,20 @@ La première version ne prouvait pas l'admission Studio ni le bornage des vrais 
 
 L'adaptation du parent ne change pas le modèle au milieu d'un Runner. Une proposition admise s'applique à la prochaine invocation du même travail. Une proposition refusée conserve le couple déjà admis. Preuves sous transport substitué. Pas de LIVE de cette capacité. L'ouverture de page web du matin reste sans cause nouvelle. Aucun mécanisme historique n'a été retiré : le conducteur conserve la reprise technique, le bail et l'état terminal.
 
+## 21. Requalification ciblée — 04/12
+
+GO : documents et web, arrêt à 1 USD enregistré, sans Git. Préparation `prep_982b5582`. Analyse documentaire utile en 29,3 s sur `K0cMl9JuWsWxYPYQ0YpeS`. Recherche réelle : 4 recherches et 4 ouvertures en 111 s sur `YqtUCsWscmwab7Zu-CrgM`, texte non rendu faute de scope de session. Dernier tour sur `JTBFYlTgivYZDuWk206k5` : aucune nouvelle recherche, réutilisation des synthèses, 57,5 s. Travail OPEN / AWAIT_PILOT / SUFFICIENT, bail libre. Coût 0,0885 USD. Rapport : [requalification](../../../validation-qualite/qualification-integree/rapport-requalification-cognitive-20261204.md). Réponses intégrales versionnées à côté. Réception non prononcée. N03 non repris.
+
+## 20. Causes de la qualification — 04/12
+
+Le second tour n'a pas atteint maxTurns. L'observation porte `PROVIDER_SCHEMA_OR_OUTPUT` : la qualification structurée a été refusée après la lecture des trois documents. Le message ne gardait que les titres.
+
+Le travail est resté OPEN / CONTINUE parce que des questions déterminantes pour le Pilote étaient encore ouvertes. La suffisance était SUFFICIENT. L'interruption CONTINUE ne décrivait pas une investigation encore en cours. Le bail était libre.
+
+Sur 25 recherches, 10 ont échoué avec « Connection error ». Les autres ont abouti. Les ouvertures ont été tentées (9) et aucune n'est devenue une lecture. Le chemin d'ouverture refusait toute redirection, y compris vers le même site. Les URL découvertes portaient `utm_source=openai`, distinctes de l'URL sans ce paramètre. Le probe d'un travail déjà ouvert refaisait une investigation complète avant le segment : le tour web a eu deux générations, 10 puis 5 recherches.
+
+Les réponses intégrales sont dans [reponses-qualification-cognitive-20261204.md](../../../validation-qualite/qualification-integree/reponses-qualification-cognitive-20261204.md). Elles n'ont pas été régénérées.
+
 ## 19. Qualification cognitive intégrée — 04/12
 
 Cinq demandes LIVE sur le build `xniGB4Gwgsx_F2Hn7N4bd`, préparation `prep_f2f2757a-5a08-4aa6-b46d-b6aa540a9fdb`, travail `cgw_fba628bf-03c9-45a8-84c4-57b5b9493a9c`. Rapport : [qualification cognitive intégrée](../../../validation-qualite/qualification-integree/rapport-qualification-cognitive-integree-20261204.md).

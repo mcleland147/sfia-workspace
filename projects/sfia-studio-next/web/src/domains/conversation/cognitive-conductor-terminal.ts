@@ -115,7 +115,19 @@ export function resolveCognitiveWorkTerminalStatus(input: {
   // IN_PROGRESS = production réellement engagée — ne pas clôturer.
   // IDLE n'est pas une production applicable en attente.
   const productionIncomplete = production.status === "IN_PROGRESS";
-  const awaitPilot = disposition === "AWAIT_PILOT" || statusNeedsClarification;
+  // A sufficient result that only leaves decisions for the Pilote is not
+  // another investigation. The work stays open, and nothing keeps running.
+  const pilotQuestionsOnly =
+    sufficiencyEstablished &&
+    realOpenDeterminant &&
+    !blockingRemaining &&
+    !exhaustiveUnresolved &&
+    !productionIncomplete &&
+    disposition !== "SUSPEND";
+  const awaitPilot =
+    disposition === "AWAIT_PILOT" ||
+    statusNeedsClarification ||
+    pilotQuestionsOnly;
   const keepOpen =
     awaitPilot ||
     disposition === "CONTINUE" ||

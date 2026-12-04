@@ -1,3 +1,11 @@
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-EXIT-CORRECTIONS
+
+- **Date** : 2026-12-04
+- **Cycle** : 08 Delivery / Critical / INC
+- **Nature** : causes établies sur la qualification du matin, corrections de restitution, de terminaison et de recherche, rejeu documentaire et web sous GO. Coût du rejeu 0,0885 USD. Travail final OPEN / AWAIT_PILOT / SUFFICIENT. Git non joué. Réception non prononcée.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : READY FOR RECEPTION WITH RESERVES
+
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-INTEGRATED-COGNITIVE-QUALIFICATION
 
 - **Date** : 2026-12-04

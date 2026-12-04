@@ -373,15 +373,25 @@ export function isTechnicalSegmentBoundaryCategory(
   );
 }
 
-export function composeTechnicalBoundaryReply(acquisLines: string[]): {
+export function composeTechnicalBoundaryReply(
+  acquisLines: string[],
+  excerpts: string[] = [],
+): {
   content: string;
   qualification: ReturnType<typeof unavailableQualification>;
 } {
+  const readable = excerpts
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter((line) => line.length > 0)
+    .slice(0, 4)
+    .map((line) => (line.length > 500 ? `${line.slice(0, 500)}…` : line));
   return {
     content: [
-      "Limite technique de génération atteinte. Aucune qualification nouvelle n’est produite.",
+      "Limite technique de génération atteinte. La qualification structurée n’a pas pu être produite.",
+      "Ce qui suit reprend uniquement les lectures déjà obtenues. Ce n’est pas une nouvelle investigation.",
       ...acquisLines,
-      "Les acquis observés sont conservés. La poursuite dépend du travail réel déjà établi.",
+      ...(readable.length > 0 ? ["Extraits disponibles :", ...readable] : []),
+      "Je ne conclus pas au-delà de ces éléments.",
     ].join("\n"),
     qualification: unavailableQualification("TECHNICAL_SEGMENT_BOUNDARY"),
   };
@@ -1918,7 +1928,15 @@ async function runLiveWithToolsInner(
         String(streamingNotes || ""),
       );
       if (technicalSegmentBoundary) {
-        const boundary = composeTechnicalBoundaryReply(acquisLines);
+        const excerpts = sourcesOnErr
+          .map((source) => {
+            const note = source.notes?.trim() ?? "";
+            if (!note || note === "read_project_document_revision") return "";
+            const label = source.title?.trim() || source.ref || source.kind;
+            return `${label} : ${note}`;
+          })
+          .filter(Boolean);
+        const boundary = composeTechnicalBoundaryReply(acquisLines, excerpts);
         return {
           generationId,
           mode: "openai-agents-sdk-live",

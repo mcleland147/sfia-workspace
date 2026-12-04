@@ -257,6 +257,27 @@ describe("sufficiency stays independent from contract readiness", () => {
     });
     expect(terminal.status).toBe("OPEN");
   });
+
+  it("a sufficient answer that still needs the pilot is not a continuation", () => {
+    const terminal = resolveCognitiveWorkTerminalStatus({
+      suspended: false,
+      production: { status: "IDLE" },
+      qualification: reply({
+        workDisposition: "COMPLETE",
+        investigationSufficiency: "SUFFICIENT",
+      }).qualification,
+      investigation: {
+        sufficiency: "SUFFICIENT",
+        questions: [
+          { id: "rule", importance: "DETERMINANT", status: "OPEN" },
+        ],
+        remainingWork: [],
+      },
+    });
+    expect(terminal.status).toBe("OPEN");
+    expect(terminal.awaitPilot).toBe(true);
+    expect(terminal.interruptCause).toBe("AWAIT_PILOT");
+  });
 });
 
 describe("remaining work fusion", () => {
@@ -586,6 +607,12 @@ describe("finalization of continuation, termination and admission", () => {
     const built = composeTechnicalBoundaryReply([]);
     expect(built.qualification.status).toBe("UNAVAILABLE");
     expect(built.qualification.goal ?? "").toBe("");
+    const withExcerpt = composeTechnicalBoundaryReply(
+      ["Lectures effectuées :", "• Document · CONSULTED — Règles"],
+      ["Règles : une urgence est prise en charge le jour même."],
+    );
+    expect(withExcerpt.content).toContain("une urgence est prise en charge le jour même");
+    expect(withExcerpt.qualification.status).toBe("UNAVAILABLE");
   });
 
   it("F03 an abort is not a boundary qualification and does not replay a completed effect", () => {

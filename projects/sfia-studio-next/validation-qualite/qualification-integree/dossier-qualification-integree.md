@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## Checkpoint courant — 04/12/2026 : qualification cognitive intégrée, réception non prononcée
+## Checkpoint courant — 04/12/2026 : corrections de sortie, réception non prononcée
+
+[Requalification](rapport-requalification-cognitive-20261204.md). Analyse documentaire utile. Travail suffisant en attente du Pilote. Recherche web ramenée à 4 appels, pages jointes mais texte non encore revu dans une réponse. Git non joué. NOT ADOPTED. N03 non repris.
+
+## Checkpoint précédent — 04/12/2026 : qualification cognitive intégrée, réception non prononcée
 
 [Rapport](rapport-qualification-cognitive-integree-20261204.md). Build servi `xniGB4Gwgsx_F2Hn7N4bd`. Cinq réponses persistées et revues dans le navigateur. Réserves : limite technique au second tour, ouvertures de pages échouées sans cause nouvelle, 25 recherches, travail OPEN / CONTINUE malgré SUFFICIENT, Git non joué, modèle appliqué non vérifié. Coût enregistré 0,1159 USD, couverture incomplète. NOT ADOPTED. N03 non repris.
 
