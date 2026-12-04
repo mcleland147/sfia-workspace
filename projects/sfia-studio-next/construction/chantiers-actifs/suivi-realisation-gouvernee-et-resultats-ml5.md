@@ -1,6 +1,16 @@
 # SFIA Studio Next — Suivi des travaux ML5 : réalisation gouvernée, résultats et continuité
 
-## Checkpoint courant — 03/12/2026 : qualification comportementale suspendue
+## Checkpoint courant — 04/12/2026 : socle mono-agent reçu techniquement
+
+[Suivi spécifique](convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md).
+
+**Réception technique du socle : ACCEPTED WITH RESERVES BY MORRIS** sur [9f3dceaa](https://github.com/mcleland147/sfia-workspace/tree/9f3dceaa0b177fab551811392761c212389d3270/projects/sfia-studio-next), [QA/Handoff 3473e6a2](https://github.com/mcleland147/sfia-workspace/blob/3473e6a2cae81d466168f82d33429746bc31e44a/sfia-review-handoff/latest-chatgpt-review.md). Preuves déterministes SDK et PostgreSQL, non-régressions D7 de composant, perte d'ACK navigateur provoquée après persistance et récupération sans nouvelle génération, brouillon préservé. Build QA qc93WWKaftHacxsbF9Jbg, serveur isolé arrêté. La réception ne vaut ni validation cognitive LIVE, ni adoption, ni réception exhaustive D7. Réserves : allocation adaptative effective et synthèse cognitive sous contrainte non démontrées, minimum natif de sortie non confirmé, couverture D7 intégrée non exhaustive, CT-10/11 FinOps différés. g-live-env-test définitivement non réutilisable.
+
+**Dernier candidat de préparation LIVE, soumis à revue :** [81306257](https://github.com/mcleland147/sfia-workspace/tree/813062574b0490db4ae92b4e5ee60f3fad2542ce/projects/sfia-studio-next) / [Handoff c897456b](https://github.com/mcleland147/sfia-workspace/blob/c897456b88c81e968da6a06010927337761e031f/sfia-review-handoff/latest-chatgpt-review.md), build 4lIup-GXI-RfHoa3kFY_M, non démarré selon Cursor. STOP — LIVE BUDGET NOT QUALIFIED / PREPARED — NOT RUN. Campagne proposée native-mono-agent-live-20261204-01 non créée, zéro appel fournisseur rapporté. 32 tours provisoires sous conditions de campagne DEV implémentés selon Cursor, huit tests rapportés ; revue de ce delta et retests de sécurité requis avant tout GO réel. Le budget de 5 USD et l'enveloppe cumulée de 1M sont des propositions, non autorisées pour dépense ; le prix du comptage natif n'est pas établi par les sources consultées par Cursor. L'exposition supérieure à 10 USD rapportée est une hypothèse pessimiste, pas un tarif confirmé ni une facture. Ne pas traiter UNKNOWN comme zéro ; vérifier les tarifs/conditions réellement applicables et le nombre maximal d'opérations opposables, puis soumettre un budget borné et les paramètres précis à Morris. Aucun GO LIVE, bascule du DEV servi, délégation ou promotion.
+
+R5 IN PROGRESS / ML5 OPEN / N01–N02 ACCEPTED WITH RESERVES / N03 ON HOLD / N04–N08 NOT RUN / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / NOT ADOPTED.
+
+## Checkpoint — 03/12/2026 : qualification comportementale suspendue
 
 Essai utilisateur DEV WEB approfondi Equipéo du 03/12/2026 sur candidat `7391b90a`, build `WbRA397NzCIeK0Hi_0fLt` : ~12 min perçues, 25 requêtes fournisseur recensées, 6 groupes de segments, 1 066 810 tokens (somme des lignes affichées), 589 s de durée de générations affichée, estimation partielle 0,61 USD, frais WEB inconnus, aucune restitution finale. Interruption/reprise et tentative non résolue côté interface ; état terminal serveur non établi. **LIVE WEB USER OUTCOME FAILED — EFFICIENCY NOT VALIDATED.**
 

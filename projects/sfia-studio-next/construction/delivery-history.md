@@ -1,3 +1,73 @@
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-LIVE-PREP
+
+- **Date** : 2026-12-04
+- **Cycle** : 09 QA / Critical
+- **Base** : `9a183b56dc9dd229bc51275d9a9611c012fd345d`
+- **Réception** : candidat `9f3dceaa` ACCEPTED WITH RESERVES BY MORRIS
+- **Nature** : préparation d'une campagne LIVE bornée. Aucun appel fournisseur. Le prix de `POST /responses/input_tokens` n'est pas publié ; au tarif Terra pessimiste, l'exposition dépasse 5 USD. Campagne `native-mono-agent-live-20261204-01` non créée.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : PREPARED — NOT RUN · STOP — LIVE BUDGET NOT QUALIFIED
+- **Snapshot / Handoff / build** : 813062574b0490db4ae92b4e5ee60f3fad2542ce / c897456b88c81e968da6a06010927337761e031f / 4lIup-GXI-RfHoa3kFY_M (non démarré) ; revue delta en attente ; aucun GO financier/REAL.
+- **Précision** : coût de comptage inconnu selon rapport ; hypothèse pessimiste à vérifier, pas une facture. Proposition 5 USD non autorisée pour dépense.
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-EXIT-QA
+
+- **Date** : 2026-12-04
+- **Cycle** : 09 QA / Critical
+- **Base** : `9a183b56dc9dd229bc51275d9a9611c012fd345d`
+- **Candidat d'entrée** : `fe4c7e7683e7495ec7a66cc0bad82490d6b19102`
+- **Nature** : preuves PostgreSQL, D7 de composant, et reprise navigateur après perte de la réponse HTTP. Build isolé `qc93WWKaftHacxsbF9Jbg`, port 3198, transport substitué. Aucun appel fournisseur réel.
+- **Schéma** : 031 inchangé
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Réserve** : restitution sous contrainte non démontrée ; adaptation de modèle non appliquée au-delà de Luna Medium ; `g-live-env-test` non réutilisable. Réception Morris distincte.
+- **Statut** : qualification locale · pas de commit produit technique · pas de promotion
+- **Réception ultérieure** : 9f3dceaa ACCEPTED WITH RESERVES BY MORRIS (04/12) ; Handoff 3473e6a2cae81d466168f82d33429746bc31e44a ; aucune réception cognitive ou adoption.
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-CATALOG-BOUND
+
+- **date_local**: 2026-12-04 (Europe/Paris)
+- **base**: `9a183b56dc9dd229bc51275d9a9611c012fd345d` après fast-forward documentaire depuis `72509f5a`. Aucun commit produit de ce passage.
+- **borne**: sortie effective = minimum du reliquat d'enveloppe, du catalogue (128 000) et de la fenêtre de contexte. Les 32 tours exigent un transport substitué.
+- **preuves**: tests de borne, nominal simple, neuf tours hors campagne, PostgreSQL e2e déjà établi. Navigateur cognitif non rejoué.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-APPLICATION
+
+- **date_local**: 2026-12-04 (Europe/Paris)
+- **lane**: construction locale, PostgreSQL `sfia_next_e2e`, build isolé. DEV servi et RECETTE non redémarrés.
+- **head_produit**: `72509f5a51315a04254708654a8a5f799d8459c3`
+- **construction_sha**: non attribué. Aucun commit produit.
+- **preuve**: `postUserMessageAndNora` sans campagne, transport substitué, réponse persistée, rejeu de la même clé sans nouvelle génération.
+- **campagne**: les tests écrivent dans un fichier temporaire. Une enveloppe protégée n'est pas remplacée. `g-live-env-test` n'est pas reconstruit.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-FOUNDATION-INTEGRATED
+
+- **date_local**: 2026-12-04 (Europe/Paris)
+- **lane**: construction locale et build isolé. Le DEV servi et la RECETTE ne sont pas redémarrés.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **head_produit**: `72509f5a51315a04254708654a8a5f799d8459c3`
+- **construction_sha**: non attribué. Aucun commit produit.
+- **capacite**: qualification intégrée du socle mono-agent. La délégation n'est pas activée.
+- **preuves**: garde d'émission, parcours `generateNoraReply` sous transport substitué, arrêt naturel à 9 réponses, arrêt SDK à 32, réserve tenue sans génération.
+- **reserves**: la synthèse sous contrainte est la restitution technique existante, pas une génération cognitive supplémentaire. PostgreSQL et navigateur de ce cycle sont distingués dans le pack. NO RELEASE. NOT ADOPTED.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-CONDUCTION-LOCAL
+
+- **date_local**: 2026-12-04 (Europe/Paris)
+- **lane**: construction locale. Aucun redémarrage DEV ni RECETTE. Aucune migration.
+- **branch**: `fix/next-cognitive-investigation-efficiency`
+- **base_main**: `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
+- **head_initial**: `72509f5a51315a04254708654a8a5f799d8459c3`
+- **construction_sha**: non attribué. Le commit produit n'est pas autorisé par ce mandat.
+- **capacite**: socle nominal mono-agent. La délégation n'est pas activée.
+- **schema_revision**: inchangé, `031`.
+- **calibration**: `maxTurns` 32 uniquement si `SFIA_EXPERIMENTAL_SDK_MAX_TURNS=32`. Les profils opérationnels restent 2/8/8. Seuils 1M et 2M inchangés. Réserve 12 000 tokens : l'émission suivante est refusée et les acquis suivent la restitution technique existante.
+- **preuves**: tests unitaires du conducteur, de la terminaison, de la restitution, de l'allocation initiale, du garde d'émission, d'un arrêt SDK à 2 tours et d'un arrêt naturel après plus de 8 tours sous transport substitué. Pas de LIVE. Le runtime DEV servi n'est pas basculé.
+- **reserves**: référence mono-agent non reçue. Qualité cognitive et efficience non mesurées. Build expérimental isolé non produit. Délégation en attente du gate.
+- **classe**: NO RELEASE · `0.0.0-dev` · NOT ADOPTED
+
 ## delivery_id: DELIV-2026-12-03-STUDIO-NEXT-FINOPS-OBSERVABILITY-FINALIZATION
 
 - **date_local**: 2026-12-03 (Europe/Paris)
