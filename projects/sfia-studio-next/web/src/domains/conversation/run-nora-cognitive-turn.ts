@@ -1317,6 +1317,11 @@ export async function runNoraCognitiveTurn(
       onProvisionalChunk: input.onProvisionalChunk,
       toolScope: input.toolScope,
       policyOverride: probePolicy,
+      workResources: {
+        inputTokens: 0,
+        outputTokens: 0,
+        segmentCalls: 0,
+      },
       usageIdentity: {
         ownerPilotId: input.pilotId,
         preparationId: input.preparationId,

@@ -556,7 +556,11 @@ export function buildCognitivePolicy(
  * Gap: SDK maxTurns ≠ maxProviderCalls — documented honestly in reason/meta.
  */
 export function maxTurnsForPolicy(policy: CognitivePolicy): number {
-  // Always allow at least one tool loop for authorized read capabilities.
+  // Morris 04/12: 32 SDK turns for substituted-transport qualification only.
+  // Operational profiles stay on their historical ceilings. Any other value is ignored.
+  if ((process.env.SFIA_EXPERIMENTAL_SDK_MAX_TURNS ?? "").trim() === "32") {
+    return 32;
+  }
   return Math.max(2, policy.budgets.maxProviderCalls);
 }
 

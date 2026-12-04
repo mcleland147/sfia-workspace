@@ -2387,9 +2387,13 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
             : null);
         const chain = input.continuityChain ?? null;
         bindProviderContinuityContext({ studio, chain });
-        if (input.workResources) {
-          bindCognitiveResourceGuard(input.workResources);
-        }
+        bindCognitiveResourceGuard(
+          input.workResources ?? {
+            inputTokens: 0,
+            outputTokens: 0,
+            segmentCalls: 0,
+          },
+        );
         if (studio) {
           const plan = planProviderContinuity({
             mode: resolveProviderContinuityMode(),

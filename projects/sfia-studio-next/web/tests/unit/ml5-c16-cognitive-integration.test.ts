@@ -79,7 +79,7 @@ describe("ML5 C16 — integrated cognitive conductor", () => {
     releaseCognitiveWorkLease.mockResolvedValue(undefined);
   });
 
-  it("R01 finishes a sufficient COMPLETE work despite leftover remaining work", async () => {
+  it("R01 keeps a sufficient work open when a structured necessary item is still open", async () => {
     const { runCognitiveConductor } = await import(
       "@/domains/conversation/cognitive-conductor"
     );
@@ -113,7 +113,9 @@ describe("ML5 C16 — integrated cognitive conductor", () => {
         resourcesDelta: {},
       }),
     });
-    expect(result.work.status).toBe("COMPLETE");
+    expect(result.work.status).toBe("OPEN");
+    expect(result.suspended).toBe(false);
+    expect(result.segmentsRun).toBe(1);
     expect(result.replyText).toContain("taux réduit");
   });
 

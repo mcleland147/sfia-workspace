@@ -267,6 +267,7 @@ export type CognitiveResourceGuard = {
   measuredThisRun: number;
   inFlight: number;
   unknownUnreconciled: boolean;
+  partialUnreconciled: boolean;
   restitutionSpent: boolean;
   reevalNoted: boolean;
   maxTokens: number;
@@ -1432,25 +1433,29 @@ export function bindCognitiveResourceGuard(input: {
 } | null): CognitiveResourceGuard | null {
   const s = als.getStore();
   if (!s) return null;
-  if (!input) {
-    s.cognitiveGuard = null;
-    return null;
-  }
   const limits = cognitiveEnvelopeLimits();
+  const committed =
+    Math.max(0, Number(input?.inputTokens ?? 0) || 0) +
+    Math.max(0, Number(input?.outputTokens ?? 0) || 0);
+  const segmentCalls = Math.max(0, Number(input?.segmentCalls ?? 0) || 0);
+  if (s.cognitiveGuard) {
+    s.cognitiveGuard.committedTokens = Math.max(s.cognitiveGuard.committedTokens, committed);
+    s.cognitiveGuard.segmentCalls = Math.max(s.cognitiveGuard.segmentCalls, segmentCalls);
+    return s.cognitiveGuard;
+  }
   const guard: CognitiveResourceGuard = {
-    committedTokens:
-      Math.max(0, Number(input.inputTokens ?? 0) || 0) +
-      Math.max(0, Number(input.outputTokens ?? 0) || 0),
+    committedTokens: committed,
     measuredThisRun: 0,
     inFlight: 0,
     unknownUnreconciled: false,
+    partialUnreconciled: false,
     restitutionSpent: false,
     reevalNoted: false,
     maxTokens: limits.maxTokens,
     reevalTokens: limits.reevalTokens,
     maxSegments: limits.maxSegments,
     reserve: 12_000,
-    segmentCalls: Math.max(0, Number(input.segmentCalls ?? 0) || 0),
+    segmentCalls,
   };
   s.cognitiveGuard = guard;
   return guard;
@@ -1462,22 +1467,21 @@ export function currentCognitiveResourceGuard(): CognitiveResourceGuard | null {
 
 function admitCognitiveResourceEmission(
   kind: EmissionAttemptKind | undefined,
-): { ok: true; consumeReserve: boolean } | { ok: false; reason: string } {
+  bounds: { input: number | null; output: number | null },
+): { ok: true } | { ok: false; reason: string } {
   const guard = store().cognitiveGuard;
-  if (!guard) return { ok: true, consumeReserve: false };
-  if ((kind ?? "http.responses") === "http.input_tokens_count") {
-    return { ok: true, consumeReserve: false };
-  }
+  if (!guard) return { ok: true };
+  if ((kind ?? "http.responses") === "http.input_tokens_count") return { ok: true };
   if (guard.unknownUnreconciled) {
     return { ok: false, reason: "COGNITIVE_USAGE_UNKNOWN" };
+  }
+  if (guard.partialUnreconciled) {
+    return { ok: false, reason: "COGNITIVE_USAGE_PARTIAL" };
   }
   if (guard.inFlight > 0) {
     return { ok: false, reason: "COGNITIVE_EMISSION_IN_FLIGHT" };
   }
-  if (
-    Number.isFinite(guard.maxSegments) &&
-    guard.segmentCalls >= guard.maxSegments
-  ) {
+  if (Number.isFinite(guard.maxSegments) && guard.segmentCalls >= guard.maxSegments) {
     return { ok: false, reason: "GLOBAL_SEGMENT_BUDGET_EXHAUSTED" };
   }
   const used = guard.committedTokens + guard.measuredThisRun;
@@ -1490,32 +1494,43 @@ function admitCognitiveResourceEmission(
   const remaining = Number.isFinite(guard.maxTokens)
     ? guard.maxTokens - used
     : Number.POSITIVE_INFINITY;
-  let consumeReserve = false;
-  if (used > 0 && remaining <= guard.reserve) {
-    if (guard.restitutionSpent) {
-      return { ok: false, reason: "GLOBAL_TOKEN_BUDGET_EXHAUSTED" };
-    }
-    consumeReserve = true;
+  const reserved =
+    bounds.input != null && bounds.output != null ? bounds.input + bounds.output : null;
+  if (reserved != null && Number.isFinite(guard.maxTokens) && used + reserved > guard.maxTokens) {
+    return { ok: false, reason: "GLOBAL_TOKEN_BUDGET_EXHAUSTED" };
   }
-  return { ok: true, consumeReserve };
+  // The reserve is not a free last tool call. Hold it for a local restitution.
+  if (used > 0 && remaining <= guard.reserve) {
+    guard.restitutionSpent = true;
+    return { ok: false, reason: "RESTITUTION_RESERVE_HELD" };
+  }
+  return { ok: true };
 }
 
-function noteCognitiveEmissionOpened(consumeReserve: boolean): void {
+function noteCognitiveEmissionOpened(): void {
   const guard = store().cognitiveGuard;
   if (!guard) return;
   guard.inFlight += 1;
-  if (consumeReserve) guard.restitutionSpent = true;
 }
 
-function settleCognitiveEmission(measuredTokens: number | null): void {
+function settleCognitiveEmission(measure: {
+  input: number | null;
+  output: number | null;
+} | "released"): void {
   const guard = store().cognitiveGuard;
   if (!guard) return;
   guard.inFlight = Math.max(0, guard.inFlight - 1);
-  if (measuredTokens == null) {
+  if (measure === "released") return;
+  const inputKnown = measure.input != null && Number.isFinite(measure.input);
+  const outputKnown = measure.output != null && Number.isFinite(measure.output);
+  if (inputKnown) guard.measuredThisRun += Math.max(0, measure.input ?? 0);
+  if (outputKnown) guard.measuredThisRun += Math.max(0, measure.output ?? 0);
+  if (inputKnown && outputKnown) return;
+  if (!inputKnown && !outputKnown) {
     guard.unknownUnreconciled = true;
     return;
   }
-  guard.measuredThisRun += Math.max(0, measuredTokens);
+  guard.partialUnreconciled = true;
 }
 
 /**
@@ -1635,7 +1650,10 @@ export function reserveHttpEmission(input: {
     }
     // Operational path without campaign: track attempt; token fields are estimates only.
     // The cognitive-work ceiling still applies when a guard is bound.
-    const cognitive = admitCognitiveResourceEmission(input.kind);
+    const cognitive = admitCognitiveResourceEmission(input.kind, {
+      input: demonstrableInputTokenBound(bodyJson),
+      output: demonstrableOutputTokenBound(bodyJson),
+    });
     if (!cognitive.ok) {
       return {
         ok: false,
@@ -1643,7 +1661,9 @@ export function reserveHttpEmission(input: {
         reason: cognitive.reason,
       };
     }
-    noteCognitiveEmissionOpened(cognitive.consumeReserve);
+    if ((input.kind ?? "http.responses") !== "http.input_tokens_count") {
+      noteCognitiveEmissionOpened();
+    }
     const attemptId = newAttemptId();
     const reservedInput = demonstrableInputTokenBound(bodyJson) ?? 0;
     const reservedOutput = demonstrableOutputTokenBound(bodyJson) ?? 0;
@@ -1672,6 +1692,21 @@ export function reserveHttpEmission(input: {
       lane: laneGuard.lane,
       layer: "http",
     };
+  }
+
+  if ((input.kind ?? "http.responses") !== "http.input_tokens_count") {
+    const cognitive = admitCognitiveResourceEmission(input.kind, {
+      input: demonstrableInputTokenBound(bodyJson),
+      output: demonstrableOutputTokenBound(bodyJson),
+    });
+    if (!cognitive.ok) {
+      return {
+        ok: false,
+        reasonCode: "CAMPAIGN_ENVELOPE_EXHAUSTED",
+        reason: cognitive.reason,
+      };
+    }
+    noteCognitiveEmissionOpened();
   }
 
   if (campaign.required === false && campaign.maxHttpAttempts === 0) {
@@ -2025,17 +2060,18 @@ export function commitProviderEmission(reservation: {
     return;
   }
   rec.state = "COMMITTED";
-  const measuredIn = reservation.measuredInputTokens;
-  const measuredOut = reservation.measuredOutputTokens;
-  const measuredKnown =
-    (measuredIn != null && Number.isFinite(measuredIn)) ||
-    (measuredOut != null && Number.isFinite(measuredOut));
-  settleCognitiveEmission(
-    measuredKnown
-      ? Math.max(0, Number(measuredIn ?? 0) || 0) +
-          Math.max(0, Number(measuredOut ?? 0) || 0)
-      : null,
-  );
+  settleCognitiveEmission({
+    input:
+      reservation.measuredInputTokens != null &&
+      Number.isFinite(reservation.measuredInputTokens)
+        ? reservation.measuredInputTokens
+        : null,
+    output:
+      reservation.measuredOutputTokens != null &&
+      Number.isFinite(reservation.measuredOutputTokens)
+        ? reservation.measuredOutputTokens
+        : null,
+  });
   const campaign = s.campaign;
   if (campaign && rec.campaignId === campaign.campaignId) {
     if (rec.kind === "http.input_tokens_count") {
@@ -2094,7 +2130,7 @@ export function releaseProviderEmission(reservation: {
   if (!rec) return;
   if (rec.state !== "RESERVED") return; // cannot release consumed
   rec.state = "RELEASED";
-  settleCognitiveEmission(0);
+  settleCognitiveEmission("released");
   const campaign = s.campaign;
   if (campaign && rec.campaignId === campaign.campaignId) {
     if (rec.kind === "http.input_tokens_count") {

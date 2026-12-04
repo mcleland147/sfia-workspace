@@ -95,10 +95,13 @@ export function resolveCognitiveWorkTerminalStatus(input: {
   const sufficiencyEstablished =
     investigation?.sufficiency === "SUFFICIENT" ||
     qualification?.investigationSufficiency === "SUFFICIENT";
-  // A sufficient COMPLETE result is the cognitive close. Leftover remaining-work
-  // strings do not keep an executor running. An insufficient or contradicted
-  // COMPLETE stays open as an explicit output contradiction, without a relaunch.
-  const blockingRemaining = necessaryRemaining && !(dispositionComplete && sufficiencyEstablished);
+  const structuredNecessary = structuredNecessaryWorkOpen(qualification);
+  // A sufficient COMPLETE result closes leftover free-text remaining work.
+  // A structured OPEN/BLOCKED item that is not facultative stays an explicit
+  // contradiction. Studio does not relaunch either case.
+  const blockingRemaining =
+    structuredNecessary ||
+    (necessaryRemaining && !(dispositionComplete && sufficiencyEstablished));
 
   // A COMPLETE disposition does not finish an unestablished objective,
   // a still-open determinant, or an uncovered exhaustive perimeter.
@@ -158,6 +161,36 @@ const REMAINING_ITEM_STATUSES = new Set([
  * Resolved items do not block. An absent or invalid list keeps the merged
  * strings already on the investigation; it is not turned into success.
  */
+function structuredNecessaryWorkOpen(
+  qualification: NoraTurnQualification | null | undefined,
+): boolean {
+  const items = qualification?.remainingWorkItems;
+  const structuredValid =
+    Array.isArray(items) &&
+    items.length > 0 &&
+    items.every(
+      (item) =>
+        Boolean(item) &&
+        typeof item.id === "string" &&
+        typeof item.text === "string" &&
+        item.text.trim().length > 0 &&
+        REMAINING_ITEM_STATUSES.has(item.status),
+    );
+  if (!structuredValid || !items) return false;
+  const facultativeIds = new Set(
+    (qualification?.determiningQuestions ?? [])
+      .filter((question) => question.importance === "USEFUL" || question.importance === "OPTIONAL")
+      .map((question) => question.id)
+      .filter((id): id is string => Boolean(id)),
+  );
+  return items.some(
+    (item) =>
+      (item.status === "OPEN" || item.status === "BLOCKED") &&
+      !facultativeIds.has(item.id) &&
+      !isSyntheticTechnicalQuestion(item.id),
+  );
+}
+
 function necessaryRemainingWork(
   investigation:
     | {

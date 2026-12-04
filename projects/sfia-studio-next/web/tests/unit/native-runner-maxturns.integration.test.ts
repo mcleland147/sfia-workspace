@@ -4,6 +4,8 @@
  */
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
+import { maxTurnsForPolicy } from "@/domains/conversation/cognitive-policy";
+import type { CognitivePolicy } from "@/domains/conversation/cognitive-policy";
 import {
   assertSdkInvocationAdmission,
   createFrontierAwareFetch,

@@ -972,6 +972,7 @@ describe("process-level LIVE campaign attach", () => {
           sfia_estimated_input_tokens: 50,
         }),
         skipModelAdmission: true,
+        env: laneEnv,
       });
       expect(r.ok).toBe(true);
       if (r.ok) commitProviderEmission(r);

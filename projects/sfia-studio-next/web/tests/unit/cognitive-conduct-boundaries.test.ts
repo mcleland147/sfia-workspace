@@ -746,6 +746,28 @@ describe("finalization of continuation, termination and admission", () => {
       qualification: priorQualified({
         workDisposition: "COMPLETE",
         investigationSufficiency: "SUFFICIENT",
+      }),
+      investigation: {
+        sufficiency: "SUFFICIENT",
+        remainingWork: ["vérifier encore un passage déjà couvert par la synthèse"],
+        questions: [],
+        investigationMode: "TARGETED",
+        inventoryTotal: null,
+        inventoryExamined: 0,
+        inventoryDenied: 0,
+      },
+    });
+    expect(terminal.status).toBe("COMPLETE");
+    expect(terminal.awaitPilot).toBe(false);
+  });
+
+  it("R01 a structured necessary item stays open without a relaunch", () => {
+    const terminal = resolveCognitiveWorkTerminalStatus({
+      suspended: false,
+      production: { status: "IDLE" },
+      qualification: priorQualified({
+        workDisposition: "COMPLETE",
+        investigationSufficiency: "SUFFICIENT",
         remainingWorkItems: [
           { id: "w-nec", text: "contrôler la source encore nécessaire", status: "OPEN" },
         ],
@@ -760,7 +782,7 @@ describe("finalization of continuation, termination and admission", () => {
         inventoryDenied: 0,
       },
     });
-    expect(terminal.status).toBe("COMPLETE");
+    expect(terminal.status).toBe("OPEN");
     expect(terminal.awaitPilot).toBe(false);
   });
 
