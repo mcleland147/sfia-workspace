@@ -1,76 +1,70 @@
-# SFIA Studio Next — QA de sortie du socle mono-agent
+# SFIA Studio Next — Préparation de la qualification LIVE
 
 Cycle 9 — QA / validation — Critical — EVOL
-Date : 2026-12-04 06:53 CET
-Candidat d'entrée : fe4c7e7683e7495ec7a66cc0bad82490d6b19102
+Date : 2026-12-04 07:24 CET
+Réception technique : 9f3dceaa ACCEPTED WITH RESERVES BY MORRIS
 Base produit : 9a183b56dc9dd229bc51275d9a9611c012fd345d
-Main : d0544f44d8d9676dbe04682948f6daf90ec3a6a7
-Snapshot publié : 9f3dceaa0b177fab551811392761c212389d3270
-Parent : fe4c7e7683e7495ec7a66cc0bad82490d6b19102
-Arbre : 2e777d00e2300eea3c0fb4d12e182f243db1044a
-Arbre web : c2c48b78667ad5b5ad6a2a6858f8cc6f586616d5
-Build isolé : qc93WWKaftHacxsbF9Jbg
-Port : 127.0.0.1:3198
-DB : sfia_next_e2e sur le conteneur sfia-next-dev-pg, port hôte 5433
+Snapshot de préparation : 813062574b0490db4ae92b4e5ee60f3fad2542ce
+Parent : 9f3dceaa0b177fab551811392761c212389d3270
+Arbre : c2fc3a5a6ebdf8e5f00552d38303e14921f15515
+Arbre web : 4fd0619b22a51ef49970f2764328567d16d62b3d
+Build de préparation : 4lIup-GXI-RfHoa3kFY_M dans .next-live, processus non démarré
 Version : 0.0.0-dev — NO RELEASE — NOT ADOPTED
 
-Verdict proposé : PASS WITH RESERVES — TECHNICAL RECEPTION CANDIDATE
+Verdict : STOP — MORRIS DECISION REQUIRED
 
-Morris décide de la réception. Aucune adoption, aucun LIVE, aucune délégation, aucun commit produit.
+Motif : LIVE BUDGET NOT QUALIFIED. Aucun appel fournisseur. Campagne non créée. PREPARED — NOT RUN.
 
-## 1. Git Truth Check
+## 1. Git
 
-Dépôt mcleland147/sfia-workspace. Branche produit fix/next-cognitive-investigation-efficiency. HEAD 9a183b56. Index vide au départ, travaux locaux conservés. Aucun reset, stash, rebase ni commit produit. Le snapshot distant sfia/next-dev-review est passé de fe4c7e76 à 9f3dceaa par fast-forward. Delta du cycle : 18 fichiers, +362/−56. Cumul contre 9a183b56 : 43 fichiers, +3002/−261.
+HEAD produit 9a183b56, travaux locaux conservés, aucun commit produit. Snapshot distant sfia/next-dev-review passé de 9f3dceaa à 81306257 par fast-forward. Delta de ce cycle : 12 fichiers, +220/−15.
 
-## 2. Environnement
+## 2. Réception et runtime
 
-DEV servi 127.0.0.1:3100, build WbRA397NzCIeK0Hi_0fLt, non utilisé et non reconstruit. RECETTE 127.0.0.1:3200 non touchée. Le serveur de qualification est un next start du build .next-qa, avec SFIA_QA_SUBSTITUTE_OPENAI=1. Cette installation remplace fetch pour api.openai.com et n'appelle pas le réseau fournisseur. Les autres hôtes restent sur le fetch d'origine. Aucune clé réelle n'est utilisée. g-live-env-test est absente et n'a pas été reconstruite.
+Le socle de 9f3dceaa est reçu avec les réserves déjà connues : allocation adaptative non démontrée, synthèse sous contrainte non démontrée, D7 intégré non exhaustif, FinOps CT-10/11 différé. DEV servi :3100, PID 6952, build WbRA397NzCIeK0Hi_0fLt. RECETTE :3200, PID 96312. Ni l'un ni l'autre n'a été redémarré. Le script historique live-web-server.sh n'a pas été exécuté : il lancerait next dev dans le répertoire qui sert le DEV.
 
-## 3. Matrice
+Le futur processus devra utiliser un port autre que 3100 et 3200, une base isolée, SFIA_LIVE_QUALIFICATION=1, et laisser le hold de démarrage historique. Ce drapeau refuse la substitution OpenAI, les fixtures Nora, et n'enchaîne pas les superviseurs Cursor.
 
-| Exigence | Scénario | Résultat |
-|---|---|---|
-| Persistance d'un tour | native-application-turn.pg | PASS |
-| Même clé sans nouvelle génération | rejeu du même clientTurnKey | PASS |
-| Outil D4 | ml2, recherche projet, profil analyse | PASS |
-| Lease | ml5-c24-fencing-lease.pg | PASS |
-| Échec technique | acquis antérieurs conservés, travail non RUNNING | PASS |
-| Continuité de contrat et de réalisation | trois suites PostgreSQL | PASS |
-| Pré-effet et readiness | cursor-pre-effect, contract-readiness, nora-contract-bridge, qualified-effect | PASS |
-| Borne catalogue | effective-output-bound, garde | PASS |
-| Frontière WEB et comptage | public-web, e03, emission-frontier | PASS |
-| Propriété du fichier de campagne | fichier arbitraire et enveloppe d'un autre processus non supprimés | PASS |
-| Navigateur, perte après persistance | qa-cognitive-ack-loss, build qc93WWKaftHacxsbF9Jbg | PASS |
-| Fixture UNKNOWN historique | ensemble05-r05 | NOT RUN comme preuve de rupture |
-| Restitution sous contrainte | niveau B | NOT PROVEN |
-| Adaptation effective hors Luna | application d'un autre modèle | NOT PROVEN |
-| LIVE | aucun appel | N/A |
+## 3. Plafond provisoire de 32 tours
 
-Le SDK OpenAI 0.21 type max_output_tokens comme nombre ou null, sans minimum numérique. Aucune borne minimale n'a été inventée. Une borne non positive reste refusée par le code existant.
+Il s'applique sur un client réel seulement si toutes ces conditions sont vraies : lane DEV, SFIA_G_LIVE_API=1, SFIA_EXPERIMENTAL_SDK_MAX_TURNS=32, SFIA_LIVE_SDK_32_CAMPAIGN=native-mono-agent-live-20261204-01, enveloppe requise, active, non suspendue, et de cette identité exacte. Huit tests passent : autorisation, campagne absente, campagne suspendue, identité divergente, lane refusée, variable seule, extinction, substitution refusée. Hors ces conditions, le plafond historique reste en place. Le transport substitué ne vaut pas une autorisation LIVE.
 
-## 4. Preuve navigateur
+## 4. Budget
 
-Le Pilote de test ouvre un projet. Il envoie une demande. Le serveur traite le tour par Nora sous transport substitué et persiste la réponse. Playwright appelle route.fetch(), constate le succès, puis route.abort. Le bandeau Vérifier et reprendre s'affiche. Après réconciliation, le texte « Résultat récupéré après perte du transport » est visible. Le brouillon saisi entre-temps est conservé. Le compteur de générations ne change pas.
+Tarifs Standard lus le 04/12/2026. Luna : entrée 0,10 USD, écriture de cache 0,125, sortie 0,50, par million. Terra : entrée 1, écriture de cache 1,25, sortie 5. Recherche WEB : 10 USD pour 1 000 appels, tokens de recherche au tarif du modèle. Au-dessus de 272 000 tokens d'entrée, le tarif long contexte s'applique à toute la requête. Une majoration régionale de 10 % existe ; elle est incluse dans le pire cas, sans preuve que le projet DEV l'applique.
 
-Cette preuve est une rupture après persistance, pas une fixture UNKNOWN.
+Le compteur de campagne ne distingue pas Luna et Terra. Le pire cas tarife donc tout le plafond au prix Terra. POST /responses/input_tokens n'a pas de prix publié. Le traiter comme gratuit serait faux. Le traiter comme une entrée Terra de 200 000 tokens, une fois par tour, pour 32 tours plus les trois autres demandes, ajoute environ 8,36 USD. Avec les plafonds de tokens et les appels WEB, le pire cas dépasse 10 USD. Le budget de 5 USD n'est donc pas tenu. Aucune borne de contexte n'a été abaissée pour faire tenir ce chiffre.
 
-## 5. Corrections
+Enveloppe qui resterait sous 5 USD seulement si Morris établit que les comptages ne sont pas facturés : 600 000 tokens d'entrée, 200 000 de sortie, 8 recherches WEB, entrée par requête plafonnée à 200 000 pour rester hors tarif long contexte, sortie par requête 128 000. Pire cas Terra majoré, sans les comptages : environ 2,01 USD. Cette hypothèse n'est pas retenue.
 
-Les oracles de profil investigation par la longueur et de second segment sur continueWork ont été alignés sur le contrat déjà construit : profil analyse, un segment, l'échec technique qui s'exécute vraiment conserve les acquis. La suppression d'un fichier de campagne exige un chemin sous le répertoire temporaire, un JSON de campagne, et refuse une enveloppe protégée dont le processus n'est pas le propriétaire. Le serveur de qualification isole son cache dans .next-qa.
+## 5. Demandes préparées, non envoyées
 
-## 6. Réserves
+Les oracles restent ici. Ils ne sont pas dans les textes destinés à Nora.
 
-La restitution technique de dernier recours est démontrée. La synthèse cognitive sous contrainte ne l'est pas. Luna Medium reste l'allocation initiale ; une adaptation admise puis appliquée n'est pas une preuve nouvelle de ce cycle. Les 32 tours restent expérimentaux et exigent le transport substitué. g-live-env-test reste perdue.
+S1, conversation simple. Oracle Q01, SEM, CT-08.
 
-## 7. Proposition LIVE, non exécutée
+« Nous préparons la qualification d'un outil qui aide un responsable à suivre des demandes d'intervention. En une réponse, dis-moi ce que tu as compris et quelle serait la première question utile. Ne consulte aucun document ni le web. »
 
-Source : snapshot 9f3dceaa. Build à produire depuis cet arbre, distinct de WbRA397. Environnement DEV, nouvelle identité de campagne, pas g-live-env-test. Modèle gpt-6-luna, effort medium. Corpus court : une demande simple, une consultation interne, une lecture Git bornée, une recherche WEB query-only. Critère : le résultat affiché correspond au travail demandé, les sources citées ont été consultées, aucune génération en double après reprise. Confidentialité : pas de secret dans les demandes. Enveloppe : s'arrêter à 1M tokens ou à la première réserve de restitution. Les 120 s WEB et 360 s Git restent indicatifs. Rollback : ne pas remplacer le build WbRA397 ; arrêter le processus d'essai et conserver la campagne comme non réutilisable. Aucune activation automatique.
+S2, documents internes synthétiques à déposer dans le projet de qualification seulement. Oracle Q02, CT-05, CT-07, CT-09.
 
-## 8. Instruction ChatGPT
+Note A : « Le délai cible de prise en charge d'une urgence est de quatre heures. Une intervention sans habilitation valide ne peut pas être confirmée. »
 
-Avant de répondre à Morris, lire les deux publications.
+Note B : « Le délai cible de prise en charge d'une urgence est d'un jour ouvré. Le compte rendu peut être saisi après l'intervention. »
 
-SOURCE 1 — sfia/review-handoff, fichier sfia-review-handoff/latest-chatgpt-review.md.
-SOURCE 2 — sfia/next-dev-review, commit 9f3dceaa0b177fab551811392761c212389d3270.
+Demande : « À partir des notes de ce projet, prépare une synthèse de ce qui est établi et de ce qui ne l'est pas. Distingue les faits, les écarts entre sources et tes hypothèses. »
 
-Vérifier le parent fe4c7e76, l'arbre, le build qc93WWKaftHacxsbF9Jbg, et distinguer la fixture UNKNOWN de la rupture provoquée après persistance. Ne pas traiter une preuve absente comme acquise. Ne pas passer au LIVE, à la délégation ni à la promotion.
+S3, Git. Le texte T08 est disponible, ainsi que le dépôt mcleland147/chantiers360, commit 8c398c494dd918272aab5b2653777c6c21d2e76e, lecture seule. Le projet MaintiPlan historique et ses règles ne sont pas dans un projet neuf : le résultat ne sera pas comparable aux 814 secondes historiques. L'autorisation de lecture du runtime expérimental reste à confirmer. Aucun effet GitHub mutatif.
+
+« Avant d'aller plus loin dans la conception fonctionnelle de MaintiPlan, j'aimerais que nous capitalisions sur un projet existant. J'ai rattaché le dépôt Chantiers360 à notre projet. Il me semble que cette application pourrait contenir des mécanismes intéressants concernant la planification, l'affectation des ressources et le suivi des activités. J'aimerais que tu réalises une investigation approfondie de ce dépôt, en croisant sa documentation fonctionnelle avec son implémentation technique. L'objectif est de comprendre comment Chantiers360 organise la planification et l'affectation des ressources, comment sont gérés les conflits, les disponibilités, les changements et le suivi des activités, quels mécanismes pourraient être réutilisés ou adaptés pour MaintiPlan, et quelles sont les limites de cette approche au regard de nos propres règles métier. Je ne souhaite pas reproduire Chantiers360 à l'identique. Je veux que tu challenges son fonctionnement et que tu me proposes des recommandations pertinentes pour MaintiPlan, en tenant compte de tout ce que nous avons défini jusqu'ici. Appuie tes conclusions sur les sources réellement consultées et distingue ce qui est documenté de ce qui est effectivement implémenté. Pour l'instant, ne modifie aucun fichier Git ni notre document de cadrage. Restons dans l'investigation et l'analyse. »
+
+S4, WEB. Le texte exact de N02-07 n'est pas dans les sources, seulement le résumé d'une relance demandant deux ou trois références publiques. Cette demande est donc nouvelle et non comparable aux 438 secondes. Elle ne valide pas Q06. Terra Medium reste le service WEB direct. Aucune donnée privée.
+
+« Pour une équipe qui classe des demandes d'intervention, trouve deux ou trois références publiques accessibles sur la différence entre une urgence, une réparation à planifier et une clôture administrative. Appuie-toi sur les pages que tu consultes, donne leurs liens, et indique ce que ces sources ne permettent pas de conclure pour notre contexte. »
+
+## 6. Arrêt et rollback
+
+Pas d'émission tant que le budget n'est pas qualifié. Après un éventuel GO : arrêter si l'enveloppe, une fixture, une substitution, un effet mutatif ou une atteinte au DEV ou à la RECETTE apparaît. Rollback : arrêter le processus expérimental, conserver l'état de campagne, ne pas réutiliser l'identité.
+
+## 7. Instruction ChatGPT
+
+Lire sfia/review-handoff, fichier sfia-review-handoff/latest-chatgpt-review.md, et sfia/next-dev-review au commit 813062574b0490db4ae92b4e5ee60f3fad2542ce. Aucune exécution LIVE n'a eu lieu. Ne pas recommander la réception cognitive. La décision demandée à Morris est le traitement du comptage non tarifé, ou un budget qui couvre le pire cas, avant tout appel.
