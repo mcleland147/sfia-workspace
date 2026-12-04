@@ -4,7 +4,7 @@
 - **Cycle** : 08 Delivery / Standard / INC
 - **Nature** : le probe de rattachement ne répond plus à la demande. Il ne qualifie que la relation. Le conducteur suivant retrouve les outils admis. Une relation CLARIFY n'attache plus un travail. Branche `fix/next-cognitive-work-attachment`, base `28b4c93c`. RECETTE non mise à jour. N02 non reçu définitivement.
 - **Versioning** : 0.0.0-dev · schéma 031 · NO RELEASE · NOT ADOPTED
-- **Statut** : READY FOR RECETTE PREPARATION — quatre écarts de revue corrigés sur la même branche ; livraison RECETTE sous GO distinct
+- **Statut** : READY FOR RECETTE PREPARATION — quatre écarts corrigés ; double comptage du probe non reproduit sur frontière technique et reprise ; livraison RECETTE sous GO distinct, non engagée
 
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-INTEGRATION-PREPARATION
 
