@@ -44,6 +44,7 @@ import {
   type StudioContinuitySnapshot,
 } from "./provider-response-continuity";
 import { recordNoraProviderUsageWithHttpCorrelation } from "./usage-accounting";
+import { qualifiedAttachment } from "./cognitive-work-attachment";
 import {
   NoraTurnQualificationAgentSchema,
   inspectLiveStructuredOutput,
@@ -2162,8 +2163,6 @@ async function runAttachmentQualification(
     toolAllowlist: [] as CognitivePolicy["toolAllowlist"],
     budgets: { ...policy.budgets, maxProviderCalls: 2 },
   };
-  return runWithProviderEmissionStoreAsync(async () => {
-  attachConfiguredLiveCampaignFromEnv();
   await ensureFrontierOpenAIClientInstalled();
   const admission = assertSdkInvocationAdmission({
     kind: "nora.generate_reply",
@@ -2215,7 +2214,44 @@ async function runAttachmentQualification(
     campaignSuspended: getActiveCampaignEnvelope()?.suspended === true,
   });
   const started = Date.now();
-  const result = await run(agent, prompt, { maxTurns, stream: false });
+  const controller = new AbortController();
+  const wallTimer = setTimeout(() => controller.abort(), emptyTools.budgets.wallClockMs);
+  let result: unknown;
+  try {
+    result = await run(agent, prompt, {
+      maxTurns,
+      stream: false,
+      signal: controller.signal,
+    });
+  } catch (error) {
+    clearTimeout(wallTimer);
+    const cat = categorizeProviderError(error);
+    return {
+      generationId,
+      mode: "openai-agents-sdk-live",
+      status: cat.interrupted ? "INTERRUPTED" : cat.preContactLikely ? "FAILED" : "UNKNOWN",
+      content: "",
+      policy: emptyTools,
+      modelRequested: emptyTools.modelRequested,
+      modelApplied: null,
+      effortRequested: emptyTools.effortRequested,
+      effortApplied: null,
+      attempts: [
+        {
+          attemptId: admission.attemptId,
+          kind: "non_stream",
+          outcome: cat.interrupted ? "INTERRUPTED" : "UNKNOWN",
+          notes: cat.category,
+          providerContacted: cat.preContactLikely ? "NO" : "UNCERTAIN",
+        },
+      ],
+      toolCallsObserved: 0,
+      d4CharsReturned: 0,
+      observedToolSources: [],
+      qualification: unavailableQualification(cat.category, ""),
+    };
+  }
+  clearTimeout(wallTimer);
   const usage = extractProviderUsageFromRunResult(result);
   const usageIdentity = input.usageIdentity;
   void recordNoraProviderUsageWithHttpCorrelation({
@@ -2296,7 +2332,6 @@ async function runAttachmentQualification(
     usage,
     qualification: qualifiedAttachment(decision),
   };
-  });
 }
 
 export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraGenerateResult> {
@@ -2327,11 +2362,34 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
     );
   }
 
-  if (input.attachmentQualificationOnly === true) {
+  if (input.attachmentQualificationOnly === true && (mustUseNoraFixture() || (isDevLane() && process.env.STUDIO_NORA_SIMULATED_PROVIDER === "1"))) {
     return stampCkiDelivery(
-      await runAttachmentQualification(input, generationId, policy),
+      {
+        generationId,
+        mode: "deterministic-fixture",
+        status: "COMPLETE",
+        content: "",
+        policy: { ...policy, toolAllowlist: [] },
+        modelRequested: policy.modelRequested,
+        modelApplied: null,
+        effortRequested: policy.effortRequested,
+        effortApplied: null,
+        attempts: [
+          {
+            attemptId: newAttemptId(),
+            kind: "non_stream",
+            outcome: "SUCCESS",
+            notes: "attachment_mode_no_live",
+            providerContacted: "NO",
+          },
+        ],
+        toolCallsObserved: 0,
+        d4CharsReturned: 0,
+        observedToolSources: [],
+        qualification: qualifiedAttachment({ relation: "INDEPENDENT" }),
+      },
       input.ckiDelivery,
-      true,
+      false,
     );
   }
 
@@ -2654,6 +2712,9 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
           });
           // Mode OFF / incompatible ⇒ studio rebuild only; never force store=true.
           void plan;
+        }
+        if (input.attachmentQualificationOnly === true) {
+          return runAttachmentQualification(input, generationId, policy);
         }
         return runLiveWithTools(input, generationId, policy);
       }),

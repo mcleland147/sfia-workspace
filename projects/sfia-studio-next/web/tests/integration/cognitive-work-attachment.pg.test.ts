@@ -7,10 +7,13 @@ import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { db } from "@/db/client";
-import { cognitiveWorks } from "@/db/schema";
+import { cognitiveWorks, preparations, providerUsageObservations } from "@/db/schema";
+import { newId } from "@/lib/ids";
 import { createDevTestSession } from "@/domains/identity/session";
-import { openOrCreatePreparation } from "@/domains/preparation/service";
+import { createProjectCommand } from "@/domains/preparation/create-project";
+import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
 import { openOrResumeCognitiveWork } from "@/domains/conversation/cognitive-work";
+import { generateNoraReply } from "@/domains/conversation/nora-adapter";
 import { listMessages, postUserMessageAndNora } from "@/domains/conversation/service";
 import {
   ensureFrontierOpenAIClientInstalled,
@@ -26,6 +29,23 @@ function json(body: unknown): Response {
     status: 200,
     headers: { "content-type": "application/json" },
   });
+}
+
+async function realProject(pilotId: string) {
+  const preparation = await openOrCreatePreparation(pilotId);
+  const projectName = `Atelier ${newId("nm").slice(-8)}`;
+  await updatePreview(pilotId, preparation.id, projectName, "résumé");
+  const row = (await db.select().from(preparations).where(eq(preparations.id, preparation.id)))[0];
+  const created = await createProjectCommand({
+    pilotId,
+    preparationId: preparation.id,
+    expectedCreationRevision: row?.creationRevision ?? 0,
+    projectName,
+    previewSummary: "résumé",
+    idempotencyKey: newId("idem"),
+  });
+  if (created.status !== "CREATED") throw new Error(created.status);
+  return { preparation, projectId: created.projectId };
 }
 
 describe("attachment probe then conductor", () => {
@@ -127,7 +147,8 @@ describe("attachment probe then conductor", () => {
         maxRetries: 0,
       });
       const session = await createDevTestSession("attach-web", { host: "127.0.0.1:3199" });
-      const preparation = await openOrCreatePreparation(session.pilotId);
+      const { preparation, projectId } = await realProject(session.pilotId);
+      expect(projectId).toMatch(/^proj_/);
       const prior = await openOrResumeCognitiveWork({
         pilotId: session.pilotId,
         preparationId: preparation.id,
@@ -156,8 +177,233 @@ describe("attachment probe then conductor", () => {
         .from(cognitiveWorks)
         .where(eq(cognitiveWorks.preparationId, preparation.id));
       expect(works.length).toBeGreaterThan(1);
+      const usage = await db
+        .select({ id: providerUsageObservations.id })
+        .from(providerUsageObservations)
+        .where(eq(providerUsageObservations.preparationId, preparation.id));
+      await postUserMessageAndNora(
+        session.pilotId,
+        preparation.id,
+        "Recherche les bonnes pratiques publiques de maintenance multisite.",
+        { clientTurnKey: `attach_${preparation.id}` },
+      );
+      const replayed = await db
+        .select({ id: providerUsageObservations.id })
+        .from(providerUsageObservations)
+        .where(eq(providerUsageObservations.preparationId, preparation.id));
+      expect(replayed).toHaveLength(usage.length);
+      expect(responses).toBeGreaterThanOrEqual(3);
     } finally {
       Object.assign(process.env, prev);
     }
   }, 60_000);
+
+  it("keeps every attachment choice and resumes the full request", async () => {
+    if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required");
+    const prev = { ...process.env };
+    Object.assign(process.env, {
+      STUDIO_LANE: "DEV",
+      OPENAI_API_KEY: TEST_KEY,
+      SFIA_OPENAI_EXPECTED_KEY_FP: TEST_FP,
+      SFIA_COG_PROFILE_TYPE: "OPERATIONAL_PROVISIONAL",
+      SFIA_COG_PROVISIONAL_POLICY: "v0.2",
+      SFIA_COGNITIVE_ADMISSION_MODE: "operational",
+      SFIA_WEB_SEARCH_ENABLED: "1",
+      SFIA_WEB_SEARCH_LIVE: "0",
+    });
+    delete process.env.STUDIO_E2E;
+    delete process.env.STUDIO_FORCE_NORA_FIXTURE;
+    let phase: "clarify" | "resume" = "clarify";
+    const seen: string[] = [];
+    try {
+      const transport = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url.includes("/input_tokens")) {
+          return json({ object: "response.input_tokens", input_tokens: 12 });
+        }
+        const raw = String(init?.body ?? "{}");
+        seen.push(raw);
+        const body = JSON.parse(raw) as { model?: string };
+        if (phase === "clarify") {
+          const text = JSON.stringify({ relation: "CLARIFY" });
+          return json({
+            id: "resp_clarify",
+            object: "response",
+            status: "completed",
+            model: body.model,
+            output_text: text,
+            output: [{ type: "message", role: "assistant", content: [{ type: "output_text", text }] }],
+            usage: { input_tokens: 20, output_tokens: 8 },
+          });
+        }
+        if (!raw.includes("public_web_search")) {
+          return json({
+            id: "resp_search",
+            object: "response",
+            status: "completed",
+            model: body.model,
+            output: [{
+              type: "function_call",
+              call_id: "call_search",
+              name: "public_web_search",
+              arguments: JSON.stringify({ query: "maintenance longue" }),
+            }],
+            usage: { input_tokens: 22, output_tokens: 8 },
+          });
+        }
+        const qualification = {
+          schemaVersion: "ml4c-sem-qual-v1",
+          status: "QUALIFIED",
+          goal: "Demande longue",
+          projectIntention: "",
+          desiredOutcome: "",
+          initialScope: "",
+          proposedProjectName: "",
+          intents: [],
+          replyDraft: "La demande originale a été traitée après la clarification.",
+          workDisposition: "COMPLETE",
+          investigationSufficiency: "SUFFICIENT",
+          cognitiveWorkRelation: "INDEPENDENT",
+        };
+        const text = JSON.stringify(qualification);
+        return json({
+          id: "resp_done",
+          object: "response",
+          status: "completed",
+          model: body.model,
+          output_text: text,
+          output: [{ type: "message", role: "assistant", content: [{ type: "output_text", text }] }],
+          usage: { input_tokens: 30, output_tokens: 12 },
+        });
+      }) as typeof fetch;
+      await ensureFrontierOpenAIClientInstalled({ forceReinstall: true, fetch: transport, maxRetries: 0 });
+      const session = await createDevTestSession("attach-choices", { host: "127.0.0.1:3199" });
+      const { preparation } = await realProject(session.pilotId);
+      await openOrResumeCognitiveWork({
+        pilotId: session.pilotId,
+        preparationId: preparation.id,
+        objective: "Premier travail",
+        forceNew: true,
+      });
+      await openOrResumeCognitiveWork({
+        pilotId: session.pilotId,
+        preparationId: preparation.id,
+        objective: "Second travail",
+        forceNew: true,
+      });
+      const request = `Recherche ${"publique ".repeat(400)}`;
+      expect(request.length).toBeGreaterThan(2000);
+      const posted = await postUserMessageAndNora(session.pilotId, preparation.id, request, {
+        clientTurnKey: `clarify_${preparation.id}`,
+      });
+      const choices = posted.turnProjection?.choices ?? [];
+      expect(choices.map((choice) => choice.label)).toEqual(expect.arrayContaining([
+        "Traiter cette demande indépendamment",
+        "Poursuivre : Premier travail",
+        "Poursuivre : Second travail",
+      ]));
+      expect(choices.every((choice) => choice.transmitText === request.trim())).toBe(true);
+      expect(choices[0]?.transmitText.length).toBeGreaterThan(2000);
+      phase = "resume";
+      const resumed = await postUserMessageAndNora(
+        session.pilotId,
+        preparation.id,
+        request,
+        { clientTurnKey: `resume_${preparation.id}`, forceNewCognitiveWork: true },
+      );
+      const messages = await listMessages(session.pilotId, preparation.id);
+      const userMessages = messages.filter((message) => message.role === "user");
+      expect(userMessages.filter((message) => message.content === request)).toHaveLength(2);
+      expect(resumed.status).toBe("COMPLETE");
+    } finally {
+      Object.assign(process.env, prev);
+    }
+  }, 60_000);
+
+  it("turns an SDK exception into a resume without inventing a web outage", async () => {
+    if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required");
+    const prev = { ...process.env };
+    Object.assign(process.env, {
+      STUDIO_LANE: "DEV",
+      OPENAI_API_KEY: TEST_KEY,
+      SFIA_OPENAI_EXPECTED_KEY_FP: TEST_FP,
+      SFIA_COG_PROFILE_TYPE: "OPERATIONAL_PROVISIONAL",
+      SFIA_COG_PROVISIONAL_POLICY: "v0.2",
+      SFIA_COGNITIVE_ADMISSION_MODE: "operational",
+      SFIA_WEB_SEARCH_ENABLED: "1",
+      SFIA_WEB_SEARCH_LIVE: "0",
+    });
+    delete process.env.STUDIO_E2E;
+    let calls = 0;
+    try {
+      const transport = (async () => {
+        calls += 1;
+        throw new Error("ECONNRESET socket");
+      }) as typeof fetch;
+      await ensureFrontierOpenAIClientInstalled({ forceReinstall: true, fetch: transport, maxRetries: 0 });
+      const session = await createDevTestSession("attach-throw", { host: "127.0.0.1:3199" });
+      const { preparation } = await realProject(session.pilotId);
+      const prior = await openOrResumeCognitiveWork({
+        pilotId: session.pilotId,
+        preparationId: preparation.id,
+        objective: "Travail à préserver",
+        forceNew: true,
+      });
+      const posted = await postUserMessageAndNora(
+        session.pilotId,
+        preparation.id,
+        "Recherche une source publique.",
+        { clientTurnKey: `throw_${preparation.id}` },
+      );
+      expect(posted.status).toBe("UNKNOWN");
+      const messages = await listMessages(session.pilotId, preparation.id);
+      const assistant = messages.find((message) => message.id === posted.assistantMessageId);
+      expect(assistant?.content.toLowerCase() ?? "").not.toContain("web");
+      expect(assistant?.content).toContain("raison technique");
+      expect(posted.turnProjection?.choices.some((choice) => choice.forceNewCognitiveWork === true)).toBe(true);
+      const row = (await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, prior.work.id)))[0];
+      expect(row?.objective).toBe("Travail à préserver");
+      const again = calls;
+      await postUserMessageAndNora(session.pilotId, preparation.id, "Recherche une source publique.", {
+        clientTurnKey: `throw_${preparation.id}`,
+      });
+      expect(calls).toBe(again);
+    } finally {
+      Object.assign(process.env, prev);
+    }
+  }, 60_000);
+
+  it("does not call the provider when the fixture mode is configured", async () => {
+    if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required");
+    const prev = { ...process.env };
+    Object.assign(process.env, {
+      STUDIO_LANE: "DEV",
+      STUDIO_E2E: "1",
+      SFIA_COG_PROFILE_TYPE: "OPERATIONAL_PROVISIONAL",
+      SFIA_COG_PROVISIONAL_POLICY: "v0.2",
+      SFIA_COGNITIVE_ADMISSION_MODE: "operational",
+    });
+    delete process.env.OPENAI_API_KEY;
+    delete process.env.STUDIO_NORA_SIMULATED_PROVIDER;
+    let calls = 0;
+    try {
+      const transport = (async () => {
+        calls += 1;
+        throw new Error("live transport must not be used");
+      }) as typeof fetch;
+      await ensureFrontierOpenAIClientInstalled({ forceReinstall: true, fetch: transport, maxRetries: 0 });
+      const reply = await generateNoraReply({
+        userText: "Recherche une source.",
+        contextSnippets: ["Travaux cognitifs candidats:\n- cgw_one status=OPEN"],
+        attachmentQualificationOnly: true,
+      });
+      expect(calls).toBe(0);
+      expect(reply.mode).toBe("deterministic-fixture");
+      expect(reply.content).toBe("");
+      expect(reply.qualification.cognitiveWorkRelation).toBe("INDEPENDENT");
+      expect(reply.attempts[0]?.providerContacted).toBe("NO");
+    } finally {
+      Object.assign(process.env, prev);
+    }
+  }, 30_000);
 });

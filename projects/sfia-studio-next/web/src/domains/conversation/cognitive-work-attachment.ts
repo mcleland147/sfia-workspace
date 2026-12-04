@@ -73,7 +73,7 @@ export function attachmentResumeChoices(input: {
   userText: string;
   works: Array<{ id: string; status: string; objective?: string | null }>;
 }): NonNullable<NoraTurnQualification["continueChoices"]> {
-  const text = input.userText.trim().slice(0, 2000);
+  const text = input.userText.trim();
   if (!text) return [];
   const choices: NonNullable<NoraTurnQualification["continueChoices"]> = [
     {

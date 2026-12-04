@@ -105,9 +105,15 @@ export function buildTurnProjection(input: {
     const label = String(raw?.label ?? "").trim();
     const transmitText = String(raw?.transmitText ?? "").trim();
     if (!id || !label || !transmitText) continue;
-    if (seen.has(id) || seen.has(transmitText)) continue;
+    const actionKey =
+      raw.forceNewCognitiveWork === true
+        ? "force-new"
+        : raw.cognitiveWorkId?.trim()
+          ? `work:${raw.cognitiveWorkId.trim()}`
+          : `text:${transmitText}`;
+    if (seen.has(id) || seen.has(actionKey)) continue;
     seen.add(id);
-    seen.add(transmitText);
+    seen.add(actionKey);
     choices.push({
       id,
       label: label.length > 120 ? `${label.slice(0, 117)}…` : label,
@@ -307,12 +313,18 @@ export function resolveActionableProjections(input: {
   return input.projections.map((p) => {
     const isLatest =
       Boolean(p.messageId) && p.messageId === lastAssistantId && !hasLaterPilot;
+    const status = (p.status ?? "").toUpperCase();
+    const attachmentResume =
+      p.choices.length > 0 &&
+      p.choices.every(
+        (choice) => choice.forceNewCognitiveWork === true || Boolean(choice.cognitiveWorkId),
+      );
     const actionable =
       !input.suspendActions &&
       p.finalized &&
       isLatest &&
-      (p.status ?? "").toUpperCase() !== "UNKNOWN" &&
-      (p.status ?? "").toUpperCase() !== "FAILED" &&
+      status !== "INTERRUPTED" &&
+      (attachmentResume || (status !== "UNKNOWN" && status !== "FAILED")) &&
       p.choices.length > 0;
     return { ...p, actionable };
   });
