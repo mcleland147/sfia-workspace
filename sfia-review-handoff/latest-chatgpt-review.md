@@ -1,6 +1,6 @@
-# SFIA Studio Next — Socle de conduite native — Review Pack Full
+# SFIA Studio Next — Finalisation du socle cognitif natif — Review Pack Full
 
-- Date : 2026-12-04T02:59:25Z
+- Date : 2026-12-04T03:22:03Z
 - Cycle : 8 — Delivery / implémentation
 - Profil : Critical
 - Typologie : EVOL
@@ -8,142 +8,152 @@
 - Review pack : full
 - Review Handoff Git : required
 - Mode : publish-in-cycle
-- Push : oui — L3 borné
-- Verdict : READY WITH RESERVES
+- Verdict : STOP — MORRIS RESOURCE CALIBRATION REQUIRED
 
-Instruction : avant de répondre à Morris, ChatGPT lit `sfia/review-handoff`, fichier `sfia-review-handoff/latest-chatgpt-review.md`, et confronte ce pack au diff local non commité sur `72509f5a`.
+Avant de répondre à Morris, ChatGPT consulte les deux sources Git de ce cycle.
+
+SOURCE 1 — REVIEW HANDOFF. Branche `sfia/review-handoff`, fichier `sfia-review-handoff/latest-chatgpt-review.md`.
+
+SOURCE 2 — DEV REVIEW SNAPSHOT. Branche `sfia/next-dev-review`, commit `f504a8a10a736f5ff93910cc53019aeda61a5023`. URL : https://github.com/mcleland147/sfia-workspace/tree/f504a8a10a736f5ff93910cc53019aeda61a5023
+
+Le code complet du candidat est cet arbre. Le SHA du snapshot n'est pas un SHA de branche produit.
 
 ## Résultat
 
-Le chemin nominal ne relance plus Nora parce qu'elle dit CONTINUE, qu'une URL est découverte, ou qu'un travail restant subsiste. Une réponse COMPLETE et suffisante clôt le travail. La réserve de restitution après un soft-stop d'enveloppe reste. Les plafonds 1M, 2M et 120, ainsi que `maxTurns`, ne sont pas relevés.
+La reconduction intellectuelle du premier chantier est conservée. Une protection cumulative est maintenant appliquée à chaque émission HTTP du parcours opérationnel, avec les seuils historiques : 1 000 000 pour la réévaluation, 2 000 000 pour le plafond, 120 segments, réserve de 12 000. `maxTurns` n'a pas été modifié. Il reste 2 pour le profil simple et 8 pour analyse et investigation.
 
-La délégation Agents as Tools n'est pas activée. Le gate mono-agent n'est pas franchi : les preuves sont déterministes, pas LIVE. Aucun commit produit.
+Ces valeurs ont été prévues pour une conduite en plusieurs segments. Un Runner réel sous transport substitué, `maxTurns: 2`, s'arrête par l'erreur du SDK quand l'outil continue d'être demandé. Avec 8 tours, une investigation du type Equipéo ne tient plus dans un seul passage. Relever ce nombre serait une calibration nouvelle. Elle n'est pas activée.
+
+La délégation n'est pas commencée. Le serveur DEV n'a pas été reconstruit ni redémarré. Le gate mono-agent n'est pas franchi.
 
 ## Git
 
 | Élément | Valeur |
 | --- | --- |
-| Branche | `fix/next-cognitive-investigation-efficiency` |
-| HEAD avant fast-forward | `7391b90ae93b25e12daae7383029458054b1a7f4` |
-| HEAD après fast-forward, base de construction | `72509f5a51315a04254708654a8a5f799d8459c3` |
+| Branche produit | `fix/next-cognitive-investigation-efficiency` |
+| HEAD produit, avant et après | `72509f5a51315a04254708654a8a5f799d8459c3` |
 | origin/main | `d0544f44d8d9676dbe04682948f6daf90ec3a6a7` |
-| Ancêtre | oui, fast-forward documentaire, arbre web identique `35d997da9a083c39a8d2fe50eff27a2abb09a1d8` |
-| État avant modification | seul non suivi : `.tmp-sfia-review/` |
+| Code précédemment servi | `7391b90a`, arbre web `35d997da9a083c39a8d2fe50eff27a2abb09a1d8` |
 | Commit produit | aucun |
-| SDK installé | `@openai/agents` 0.21.0 |
+| Index produit | vide |
+| SDK | `@openai/agents` 0.21.0 |
 
-Le serveur DEV PID 6952 sert encore le build `WbRA397NzCIeK0Hi_0fLt`. Il n'a pas été redémarré. RECETTE PID 96312 inchangée. Ce diff n'est donc pas le code servi.
+État d'entrée : le diff local de la première construction, dix fichiers, non commité. Il a été conservé. Ce cycle y ajoute le garde d'émission, le rattachement des ressources du travail, deux tests nouveaux, et les notes documentaires.
 
-## Préflight
+Diff cumulé de `72509f5a` vers le snapshot : 15 fichiers, +513 / −197. Blobs du worktree produit et du snapshot comparés : aucun écart.
 
-La décision du 04/12 et le contrat d'efficience v2.0 demandent de retirer les reconductions intellectuelles, sans supprimer les protections ni changer `maxTurns`. Le conducteur enchaînait jusqu'à 40 segments d'investigation, puis jusqu'à 12 tours automatiques tant qu'un travail restant ou une question déterminante subsistait. C'est le mécanisme de l'essai Equipéo. La protection d'enveloppe ne s'appliquait qu'entre ces segments. En n'ouvrant plus ces segments, un tour tient dans un Runner et son `maxTurns` actuel (2, 8 ou 8 selon le profil). C'est plus serré, pas une hausse. Le tour suivant relit les ressources cumulées du travail. Aucune calibration nouvelle n'est activée.
+## DEV REVIEW SNAPSHOT
 
-## Comportement livré
-
-1. `runNoraCognitiveTurn` fixe `continueWork` à faux. Le Runner a déjà la boucle d'outils. Studio ne relance pas pour une frontière technique, une URL découverte ou `semanticContinueWork`.
-2. La boucle automatique `SEGMENT_INVOCATION_LIMIT` (jusqu'à 12 tours, échéance de 1 700 s ou 3 000 s) est retirée.
-3. Le conducteur, si un segment demande encore à continuer, n'ouvre un segment de plus que lorsque l'enveloppe fait un soft-stop et que des acquis existent : une restitution, pas une nouvelle investigation. Sinon il s'arrête.
-4. L'empreinte de progrès ne décide plus d'une relance.
-5. `resolveCognitiveWorkTerminalStatus` : COMPLETE et SUFFICIENT ferment le travail même si des chaînes de travail restant subsistent. Un COMPLETE contredit par une suffisance insuffisante, une question déterminante ouverte ou un périmètre exhaustif non couvert reste ouvert, sans relance.
-
-Luna medium reste le départ. Une proposition de modèle n'ouvre pas une seconde génération dans le même tour. L'admission de continuité reste testée comme fonction, elle n'est plus appliquée par un second segment.
-
-## Diff utile — terminaison
-
-```
-const sufficiencyEstablished =
-  investigation?.sufficiency === "SUFFICIENT" ||
-  qualification?.investigationSufficiency === "SUFFICIENT";
-const blockingRemaining =
-  necessaryRemaining && !(dispositionComplete && sufficiencyEstablished);
-```
-
-`blockingRemaining` remplace `necessaryRemaining` dans `contradictoryComplete` et `keepOpen`.
-
-## Diff utile — tour
-
-`continueWork` devient `false`. Le `while` qui rappelait `runConductorOnce` après `SEGMENT_INVOCATION_LIMIT` est supprimé. Un seul `runConductorOnce` reste.
-
-## Diff utile — conducteur
-
-Après un segment qui voudrait continuer, le conducteur évalue l'enveloppe. Soft-stop avec acquis et place restante : une phase `RESTITUTION_PHASE`, puis un segment. Sinon : arrêt. Le compteur de stagnation et le plafond local qui fabriquait `SEGMENT_INVOCATION_LIMIT` pour enchaîner ne sont plus le chemin nominal.
-
-## Fichiers
-
-| Fichier | Rôle |
+| Champ | Valeur |
 | --- | --- |
-| `web/src/domains/conversation/cognitive-conductor.ts` | arrêt de la reconduction intellectuelle |
-| `web/src/domains/conversation/cognitive-conductor-terminal.ts` | clôture si suffisant |
-| `web/src/domains/conversation/run-nora-cognitive-turn.ts` | un seul passage conducteur |
-| `web/tests/unit/cognitive-conduct-boundaries.test.ts` | l'oracle R01 attend COMPLETE |
-| `web/tests/unit/ml5-c16-cognitive-integration.test.ts` | un segment ; admission de continuité appelée à part |
-| `web/tests/unit/ml5-luna-first-allocation.test.ts` | le départ reste Luna medium |
-| `web/tests/unit/ml5-web-initial-qualification-continuity.test.ts` | pas de seconde génération pour ouvrir une URL |
-| `architecture-technique/conducteur-cognitif-et-production-nora.md` | note as-built |
-| `construction/delivery-history.md` | entrée locale sans SHA |
-| `construction/chantiers-actifs/suivi-realisation-gouvernee-et-resultats-ml5.md` | checkpoint |
+| Branche | `sfia/next-dev-review` |
+| Commit | `f504a8a10a736f5ff93910cc53019aeda61a5023` |
+| Parent de revue | `6233aa32c00978e39e0b50696eccaf9bf18bc852`, puis ce commit |
+| Base projet | `72509f5a51315a04254708654a8a5f799d8459c3` |
+| Arbre | `c582885eb9cfa6f760edaf3a9113b5fea75eb97f` |
+| Arbre web | `02a1dea5fb7ada00d5ac244e015b94a2ccd22d33` |
+| Push | fast-forward, branche créée |
+| Confidentialité | pas de `postgres://`, `ghp_`, `sk-proj-`, clé privée |
+| Verdict | DEV REVIEW SNAPSHOT PUBLISHED — REMOTE VERIFIED |
+| Runtime | SOURCE SNAPSHOT VERIFIED — DEV BUILD NOT QUALIFIED |
 
-`git diff --stat` : 10 fichiers, +106 / −196 après la note de suivi. Aucun fichier créé. `git diff --check` vide.
+Le build servi reste `WbRA397NzCIeK0Hi_0fLt`, PID 6952, port 3100. RECETTE PID 96312, port 3200. `next build` n'a pas été lancé : le répertoire `.next` est celui du processus en service. Le reconstruire aurait remplacé l'artefact servi sans GO de bascule.
+
+## Protection des ressources
+
+`bindCognitiveResourceGuard` attache au store ALS les jetons déjà comptés sur le travail. Les invocations enfants partagent le même objet. Sans garde, le chemin opérationnel reste celui d'avant.
+
+Avant une émission de génération, hors comptage `input_tokens` :
+
+- usage inconnu non réconcilié : refus `COGNITIVE_USAGE_UNKNOWN` ;
+- émission déjà en vol : refus `COGNITIVE_EMISSION_IN_FLIGHT` ;
+- `segmentCalls >= 120` : refus `GLOBAL_SEGMENT_BUDGET_EXHAUSTED` ;
+- cumul `>= 2 000 000` : refus `GLOBAL_TOKEN_BUDGET_EXHAUSTED` ;
+- cumul `>= 1 000 000` : marque `reevalNoted`, l'émission reste possible sous le plafond ;
+- reste inférieur ou égal à 12 000 après une consommation déjà connue : une seule émission, puis refus.
+
+Un commit sans mesure ne compte pas zéro. Il bloque l'émission suivante. Le conducteur, après le segment, enregistre `REEVAL_THRESHOLD_1M` si le cumul franchit le seuil. Il n'ouvre pas une nouvelle investigation pour cela.
+
+Ce n'est pas une seconde comptabilité. Les seuils viennent de `cognitiveEnvelopeLimits`.
+
+## Calibration, non activée
+
+| Profil | maxProviderCalls | maxTurns actuel |
+| --- | --- | --- |
+| simple | 2 | 2 |
+| analyse | 8 | 8 |
+| investigation | 8 | 8 |
+
+Preuve SDK : `native-runner-maxturns.integration.test.ts`. Transport substitué, l'outil est redemandé, `maxTurns: 2`. Le Runner lève une erreur de maximum de tours et ne dépasse pas deux réponses. Les budgets produit ne sont pas changés.
+
+Recommandation, à arbitrer : ne pas faire de `maxTurns` un découpage métier. Pour une investigation native en un seul Runner, 8 tours sont la taille d'un ancien segment, pas celle de l'investigation Equipéo. Options :
+
+1. Conserver 2 / 8 / 8. Le nominal s'arrête tôt. Pas de sous-investigation cachée : l'arrêt est celui du SDK.
+2. Autoriser une valeur d'investigation plus haute, par exemple assez de tours pour plusieurs consultations et une restitution, sans reprendre la boucle sur le travail restant. La valeur exacte n'est pas proposée comme décision.
+
+Sans ce GO, la configuration opérationnelle reste inchangée.
+
+## Terminaison
+
+COMPLETE et SUFFICIENT ferment le travail malgré un travail restant résiduel. Un COMPLETE contredit par une suffisance insuffisante, une question déterminante ouverte ou un périmètre exhaustif incomplet reste ouvert, sans relance. La readiness D7 n'est pas déduite de la suffisance.
+
+## Fichiers du cumul
+
+Modifiés : conducteur, terminaison, tour Nora, adaptateur, frontière d'émission, quatre tests existants, trois documents.
+
+Créés : `cognitive-resource-guard.test.ts`, `native-runner-maxturns.integration.test.ts`. Leur contenu complet est l'arbre du snapshot, blobs identiques au worktree.
+
+Le diff utile de la première construction reste : `continueWork = false`, suppression de la boucle `SEGMENT_INVOCATION_LIMIT`, arrêt du conducteur hors restitution d'enveloppe, clôture si suffisant.
 
 ## Validations
 
-Exécutées, toutes vertes :
+Vertes :
 
-- `cognitive-conduct-boundaries`, `ml5-c16-cognitive-integration`, `ml5-c2-c4-restitution-conductor`, `ml5-web-initial-qualification-continuity`, `ml5-a5-cognitive-conductor-terminal`, `ml5-c15-cognitive-conductor`, `consultation-evidence-integration`, `ml5-cognitive-completion-abcd`, `ml5-cognitive-envelope-and-continuity`, `ml5-luna-first-allocation`, `ml5-cognitive-resource-suspend-turn`.
+- `cognitive-resource-guard.test.ts` : plafond 2M, réserve unique, plafond 120, usage inconnu.
+- `native-runner-maxturns.integration.test.ts` : Runner réel, transport substitué.
+- `ml5-provider-sdk-agents-tool-loop.integration.test.ts`
+- `ml5-c16-cognitive-integration`, `ml5-c2-c4-restitution-conductor`, `cognitive-conduct-boundaries`, `ml5-cognitive-envelope-and-continuity`
 
-`tsc --noEmit` : 18 erreurs, toutes dans des tests historiques hors de ces fichiers. Aucune dans le conducteur, le tour ou la terminaison.
+`tsc --noEmit` au cycle précédent : 18 erreurs historiques, aucune dans ces fichiers. Non rejoué intégralement après le garde.
 
-Non exécutées : `next build`, tests PostgreSQL, navigateur, LIVE. Le binaire servi n'a pas changé.
+Non exécutés : `next build`, PostgreSQL, navigateur, LIVE. `reattaches the same counters` échoue dans ce shell avec `OPENAI_EXPECTED_FP_MISSING` parce que la lane DEV du processus n'a pas l'empreinte attendue. Ce n'est pas une assertion du garde. Le test ne reçoit pas l'empreinte lui-même.
 
 ## Fake / Real
 
-Preuve : déterministe, transport substitué par les tests qui injectent `generateReply` ou `runSegment`. Le SDK 0.21.0 est installé ; ce cycle ne l'a pas réexécuté sur un nouveau scénario d'agent.
+DETERMINISTIC PROVEN : arrêt de reconduction, clôture suffisante, refus d'émission aux plafonds historiques, arrêt SDK à `maxTurns`.
 
-Non prouvé : jugement réel, choix d'outils, latence, coût, coupure de transport sur le nouveau code, qualité de la synthèse Equipéo.
+Non prouvé : qualité cognitive, efficience, comportement du serveur servi, récupération navigateur du nouveau code.
 
-Claims autorisés : IMPLEMENTED, DETERMINISTIC PROVEN pour l'arrêt de reconduction et la clôture suffisante. Interdits : READY FOR REAL, BEHAVIOR PROVEN, EFFICIENCY VALIDATED, ADOPTED.
+Interdits : READY FOR REAL, BEHAVIOR PROVEN, EFFICIENCY VALIDATED, ADOPTED, gate mono-agent franchi.
 
-## Gate mono-agent et délégation
+## Décision demandée
 
-Le socle nominal est construit localement et couvert par les tests ci-dessus. Il n'est pas qualifié en LIVE. La capacité 2 n'est pas commencée : pas d'`Agent.asTool`, pas de spécialiste, pas de changement d'egress. Le contrat demande la revue de cette référence avant d'activer la délégation.
+STOP — MORRIS RESOURCE CALIBRATION REQUIRED
 
-## Réserves
-
-- Le code n'est ni commité, ni servi, ni construit par `next build`.
-- Une investigation qui dépasse `maxTurns` du profil s'arrête dans le Runner. Les seuils ne sont pas relevés. Si un cas utile ne tient plus, c'est un arbitrage de calibration, pas une hausse faite ici.
-- Une disposition CONTINUE laisse le travail ouvert pour un tour ultérieur du Pilote. Ce n'est plus un exécuteur automatique.
-- La récupération d'un ACK perdu n'a pas été rejouée au navigateur.
-- Les tests d'allocation à deux segments décrivaient l'ancien mécanisme. Ils vérifient maintenant l'admission initiale et, à part, la fonction de continuité.
-
-## Décision Morris
-
-Recevoir ou non cette référence mono-agent. Un GO distinct reste nécessaire pour la délégation, pour un LIVE, et pour le commit produit. Aucune promotion.
+Choisir de conserver 2 / 8 / 8, ou d'autoriser une valeur d'investigation pour un seul Runner. Ensuite seulement : build DEV, réception du socle, LIVE, délégation, commit produit. Aucune de ces actions n'est faite ici.
 
 ## Git Review Index
 
-- base branch : main `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
-- HEAD avant : `7391b90ae93b25e12daae7383029458054b1a7f4`
-- HEAD après : `72509f5a51315a04254708654a8a5f799d8459c3` plus le diff local non commité
-- fichiers modifiés : les 10 chemins ci-dessus
-- fichiers créés : aucun
-- commits créés : aucun sur la branche produit
-- tests : unitaires listés, verts
-- décisions Morris requises : réception du socle, puis délégation, LIVE et commit
+- base : main `d0544f44d8d9676dbe04682948f6daf90ec3a6a7`
+- HEAD produit : `72509f5a51315a04254708654a8a5f799d8459c3`, inchangé
+- snapshot : `f504a8a10a736f5ff93910cc53019aeda61a5023`
+- fichiers créés : les deux tests nommés
+- commits produit : aucun
 - review pack : full
-- réserves : voir ci-dessus
+- réserves : calibration non arbitrée, runtime non reconstruit, délégation non ouverte
 
-## Couverture du pack
+## Couverture
 
 - réinitialisé : oui
 - niveau : full
-- stub final : absent
-- created files full content : not applicable
-- modified sections : les diffs utiles ci-dessus
+- stub : absent
+- fichiers créés : contenu complet sur le snapshot, blobs vérifiés
+- sections modifiées : diff cumulé `72509f5a...f504a8a1`, 15 chemins
 - synthesis only : no
 - review pack verdict : complete
 
 ## Verdict
 
-READY WITH RESERVES
+STOP — MORRIS RESOURCE CALIBRATION REQUIRED
 
-Nora conduit dans un seul passage de Runner. Studio ne relance plus l'investigation à sa place. La délégation et la preuve LIVE restent devant.
+Le snapshot de revue est publié et vérifié. Le socle n'est pas qualifié.
