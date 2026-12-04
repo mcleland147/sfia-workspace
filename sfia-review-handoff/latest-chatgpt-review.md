@@ -1,82 +1,102 @@
-# SFIA Studio Next — Contrôle du comptage du probe
+# SFIA Studio Next — Mise à disposition RECETTE du rattachement cognitif
 
-Cycle 08 — Delivery / Standard — INC
-Date : 2026-12-04 16:05 CET
+Cycle 08 — Delivery / Standard — INC / DEPLOY
+Date : 2026-12-04 16:25 CET
 Delivery : DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-WORK-ATTACHMENT
 
-Verdict proposé : READY FOR RECETTE PREPARATION
+Verdict : RECETTE DEPLOYED — CANDIDATE IDENTITY VERIFIED — INTERVENIO DATA PRESERVED — DEV PRESERVED — ROLLBACK READY — READY FOR MORRIS N02 WEB RECEPTION
 
-La livraison RECETTE n'est pas engagée. Le GO de ce cycle couvre le contrôle et la préparation. Il n'autorise ni le push produit, ni la PR, ni le merge, ni la promotion, ni un appel facturable.
+Aucun appel fournisseur. Aucun message envoyé à Nora. N02 non reçu. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
 
-## Git
+## Git Truth Check
 
+Repository mcleland147/sfia-workspace.
+Worktree produit : /Users/morris/Projects/sfia-wt-next-cognitive-attachment-20261204
 Branche : fix/next-cognitive-work-attachment
-Commit local non poussé : 4ba2ce87fb6faa954a9144bc1f2bf1f963037efc
+HEAD : 4ba2ce87fb6faa954a9144bc1f2bf1f963037efc
 Parent : 3a4ecb6704773d52ee881ec3c5fa159b35437741
-Parent conservé du premier correctif : 2e1985354f098cbf624b58d644fe5fd1b5b8ce47
-Base main : 28b4c93cca6b9a87440eb236b4bf128d7d0918e7
-Arbre source applicatif, identique au parent : a21c0c50b6a9326804ad60ea9597c647cdd2b271
-Arbre web, tests compris : dcd1806c6cda998688e00649a3b232e95fa50f6a
-6 fichiers, +208 / −5. Aucun fichier sous web/src.
-Snapshot : 0a8287631a5453d5e28070870e538c257b2568c8, parent 8e670269fc42b771c2806bffcdffcee58e41c3e0, même arbre web et même source.
-Handoff d'entrée : 6795b4e79495f33261ff3fe88d9fdf5c0f50f92f
-Build applicatif déjà compilé, non servi, toujours valable : Jvf7sZB9AsTRLkebCoPEF
-Le source compilé n'a pas changé. Aucun nouveau build n'a été produit.
-DEV 6952 / WbRA397NzCIeK0Hi_0fLt inchangé.
-RECETTE 90760 / 2611d937 / cecoMneqBdD2tIoX1OSpz inchangée.
+Premier correctif : 2e1985354f098cbf624b58d644fe5fd1b5b8ce47
+origin/main, fetch effectué : 28b4c93cca6b9a87440eb236b4bf128d7d0918e7
+merge-base : 28b4c93c
+Source applicatif : a21c0c50b6a9326804ad60ea9597c647cdd2b271
+Arbre web : dcd1806c6cda998688e00649a3b232e95fa50f6a
+Aucune modification sous web/src depuis les preuves déterministes.
+Suivi non commité : uniquement .tmp-sfia-review/
+Worktree main historique non utilisé.
+Aucun push produit, aucune PR, aucun merge.
 
-## Résultat du contrôle
+Snapshot réutilisé, non republié : 0a8287631a5453d5e28070870e538c257b2568c8
+Même source a21c0c50, même arbre web dcd1806c.
+Handoff d'entrée : af117fc689fccde1ac0127f6938ccaaa845e69f6
+Blob d'entrée : 2bff9c072e336805f4c5dc6a6f425a7f7f9d6dcf
 
-Le défaut signalé n'est pas reproduit.
+## Sources lues
 
-Le report du probe est recalculé dans `run-nora-cognitive-turn.ts` à chaque entrée de segment, lignes 1968–1977, puis ajouté au delta, lignes 2153–2161. Cette formule compterait deux fois le probe si le segment était exécuté deux fois dans la même invocation.
+ENV-01 : governance/environnements-recette-et-promotions.md, réserve cookies A, rollback distinct du code.
+Product versioning : 0.0.0-dev, NO RELEASE, STABLE NOT AVAILABLE.
+product-version.ts et schema.ts : schemaRevision 031_realization_continuity_operations.
+observability.ts : identité servie par SFIA_SOURCE_SHA et SFIA_BUILD_ID_PATH.
+resource-admission.ts et provisional-cognitive-policy.ts : Luna n'est admis qu'avec la politique provisoire explicite.
+Migration 031 : table realization_continuity_operations, présente en base RECETTE.
 
-Cette seconde exécution n'a pas lieu. `continueWork` est fixé à false, ligne 2136. Le conducteur s'arrête ensuite, `cognitive-conductor.ts` ligne 567. Le segment de restitution qui suit cette sortie n'est pas atteint. `runConductorOnce` n'est appelé qu'une fois.
+## Protections de ressources
 
-Aucune correction de code. Aucun seuil modifié. FinOps CT-10/11 non rouvert.
+Le fichier de test et resource-admission.ts sont identiques entre le candidat et origin/main.
 
-## Preuve exécutée
+Sans politique provisoire, le candidat refuse gpt-6-luna par UNCALIBRATED_MODEL_OPERATIONAL avant d'atteindre le plafond. Ce n'est pas une levée des plafonds.
 
-Base : PostgreSQL `sfia_next_e2e`, port 5433. Port 5434 refusé. Génération substituée, aucun appel fournisseur.
+Avec les mêmes indicateurs que la RECETTE réellement servie (lane RECETTE, politique v0.2, admission qualifiée v0.2, plafonds 2000000 / 1000000 / 120), les deux arbres donnent le même résultat :
 
-Test : `counts the probe once, including a technical boundary and a later resume`
-Durée observée : 92 ms. Résultat : PASS.
+- code servi auparavant, 2611d937 : 14 passed
+- candidat 4ba2ce87 : 14 passed
 
-- Plafond demandé : 3 segments.
-- Réponse du conducteur : statut INTERRUPTED, note TECHNICAL_SEGMENT_BOUNDARY.
-- Appels de génération : 2, le probe puis un seul conducteur.
-- segmentsRun : 1.
-- Probe : 40 entrée / 12 sortie.
-- Conducteur : 100 entrée / 25 sortie.
-- Travail créé, après checkpoint : 140 / 37.
-- Reprise par workId : 1 appel, pas de probe.
-- Après reprise : 240 / 62.
-- Travail antérieur non sélectionné : 0 / 0 avant et après.
+Les neuf échecs du cycle précédent sont un écart de configuration du test, pas une régression et pas un contournement des plafonds. Base utilisée pour ce contrôle : sfia_next_e2e, port 5433. La base RECETTE n'a pas été utilisée par les tests.
 
-Test : `keeps an unknown probe output unknown instead of counting it twice`
-Durée observée : 28 ms. Résultat : PASS.
+Les preuves déterministes déjà acquises ne sont pas rejouées. Le source n'a pas changé. Probe 40/12, conducteur 100/25, checkpoint 140/37, reprise 240/62, travail non sélectionné inchangé.
 
-- Probe : 40 entrée, sortie inconnue.
-- Conducteur : 100 / 25.
-- Persisté : 140 / 25.
-- Le drapeau COGNITIVE_USAGE_UNRECONCILED est présent une fois.
-- La sortie inconnue n'est pas écrite comme zéro.
+## Préflight
 
-Non-régression du même passage : 4 tests d'intégration du rattachement, 1 test web sans travail ouvert, 9 tests de réception, 6 tests de continuité web. PASS. 27 tests avec les deux nouveaux.
+DEV conservé : PID 6952, cwd du worktree d'efficience, port 3100, build WbRA397NzCIeK0Hi_0fLt. La page de login rend ce build et pas le build candidat.
 
-Le fichier `cognitive-resource-guard.test.ts` est identique à main `28b4c93c`. Neuf cas du chemin opérationnel échouent déjà par `UNCALIBRATED_MODEL_OPERATIONAL`, avant le plafond. Les trois cas purs de report du probe passent. Cet échec n'est pas introduit par ce contrôle.
+RECETTE précédente : PID 90760, SHA 2611d937, build cecoMneqBdD2tIoX1OSpz, arrêtée par SIGTERM après la sauvegarde.
 
-Le clic navigateur des choix de reprise n'a pas été rejoué. Le mode fixture ne produit pas ces choix, et aucun serveur isolé n'a été ajouté. DEV et RECETTE n'ont pas été arrêtés.
+RECETTE servie :
+- PID 42507, parent 1
+- cwd : worktree détaché 4ba2ce87
+- http://127.0.0.1:3200
+- build QUpBkuhIyHA8kcjAaPrky, présent dans le HTML servi
+- source 4ba2ce87fb6faa954a9144bc1f2bf1f963037efc
+- lane RECETTE
+- journal de démarrage : cursor=LIVE github=REAL lane=RECETTE
+- PostgreSQL 127.0.0.1:5434, base sfia_next_recette_ml4, rôle sfia_next_recette_ml4
+- volume sfia-next-recette-pg-data
+- schéma : table realization_continuity_operations présente, aucune migration entre 2611d937 et 4ba2ce87
+- Web configuré, non appelé : SFIA_WEB_SEARCH_ENABLED=1, SFIA_WEB_SEARCH_LIVE=1
+- plafonds inchangés : 2000000, 1000000, 120
+- login de test absent : STUDIO_DEV_TEST_LOGIN=0
+- DEV et RECETTE n'utilisent pas la même base. Le conteneur DEV reste sfia-next-dev-pg sur 5433.
 
-## Intervenio avant livraison
+Réserve A inchangée : les cookies de 127.0.0.1 ne sont pas isolés par le port. Le contrôle navigateur a utilisé le navigateur d'automatisation, distinct du navigateur de Morris. Aucun changement d'authentification.
 
-Lecture seule, transaction READ ONLY, aucune écriture.
+## Rollback
+
+Sauvegarde : /tmp/sfia-recette-pre-4ba2ce87.dump
+Format custom PostgreSQL, 2104084 octets, mode 600.
+Restauration d'épreuve sur un conteneur jetable, port 5437, puis suppression du conteneur.
+Comptes restaurés : 25 messages, 1 document, 1 décision, 3 travaux.
+Le worktree et le build cecoMneqBdD2tIoX1OSpz sont intacts.
+Retour de code : arrêter le PID 42507 et redémarrer next start sur le worktree 2611d937, port 3200, avec son fichier d'environnement d'origine.
+Les données n'ont pas changé. La restauration du dump n'est nécessaire que si une écriture ultérieure les modifie.
+
+## Intervenio
 
 Projet proj_5144a000-c54d-4d8d-bca0-0ee80178c1b0.
+Avant et après, lecture seule :
 
 - 1 conversation
 - 25 messages
 - 1 document
+- 1 révision
 - 1 décision humaine
 - 5 acquis
 - 1 sujet
@@ -84,32 +104,38 @@ Projet proj_5144a000-c54d-4d8d-bca0-0ee80178c1b0.
 - 2 travaux COMPLETE rattachés au projet
 - 1 travail OPEN sans project_id
 
-## Fichiers de ce commit
+Aucune différence.
 
-Tests ajoutés dans `web/tests/integration/cognitive-work-attachment.pg.test.ts`.
-Phrases ajoutées dans le suivi, le delivery history, le rapport N02, le dossier de qualification et le registre de couverture.
-Aucun diff de `web/src`.
+## Navigateur
 
-## AC
+Login http://127.0.0.1:3200/login : page servie, bouton « Continuer avec GitHub », pas de bouton Pilote de test.
+Portefeuille : l'état de chargement affiche NO RELEASE, puis la session du navigateur d'automatisation est renvoyée au login.
+Intervenio sans session RECETTE : « Session non autorisée », lien vers le portefeuille. Aucun contenu de conversation, document ou décision affiché.
+Aucun clic GitHub. Aucun message à Nora.
 
-| Critère | Résultat |
-|---|---|
-| Double comptage du probe | PASS — non reproduit, 140/37 puis 240/62 |
-| Perte de consommation | PASS — la sortie inconnue reste inconnue, l'entrée est conservée |
-| Reprise | PASS — un seul appel, probe non réintroduit |
-| Travail non sélectionné | PASS — reste à 0 |
-| Code runtime | N/A — aucune modification |
-| Build | PASS — Jvf7sZB9AsTRLkebCoPEF, source inchangé |
-| Environnements | PASS — DEV et RECETTE non touchés |
-| Navigateur | NOT RUN |
-| Livraison RECETTE | NOT RUN — GO de promotion absent |
+La traversée authentifiée d'Intervenio reste à Morris.
 
-## Réserves
+## Manifeste
 
-Pas de preuve LIVE. Pas de clic navigateur. Les neuf cas opérationnels du garde, déjà rouges sur main, ne sont pas requalifiés. N02 non reçu. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
+product_version : 0.0.0-dev
+release : NO RELEASE
+stable : NOT AVAILABLE
+source_sha : 4ba2ce87fb6faa954a9144bc1f2bf1f963037efc
+build_id : QUpBkuhIyHA8kcjAaPrky
+schema_revision : 031_realization_continuity_operations
+environment : RECETTE
+address : http://127.0.0.1:3200
+pid : 42507
 
-Gate suivant : GO de promotion RECETTE du commit `4ba2ce87`, sans push produit tant que ce GO ne le dit pas. Puis une seule recherche web dans Intervenio.
+L'ancien build isolé Jvf7sZB9AsTRLkebCoPEF n'est pas servi. Il ne portait pas le manifeste de 4ba2ce87. Le build servi a été compilé dans le worktree détaché de ce SHA.
+
+## Gate suivant
+
+Morris effectue une seule recherche web dans Intervenio.
+Aucune réception N02 n'est prononcée ici.
+L'intégration Git attend un GO distinct.
+N03 reste ON HOLD.
 
 ## Instruction ChatGPT
 
-Lire le snapshot `0a8287631a5453d5e28070870e538c257b2568c8` et le comparer à `8e670269`. Le source `a21c0c50` est identique. Le commit produit `4ba2ce87` est local et non poussé. Ne pas conclure à une preuve LIVE. Ne pas traiter la promotion RECETTE comme faite.
+Lire ce handoff. Le snapshot de code reste 0a8287631a5453d5e28070870e538c257b2568c8. Le commit produit 4ba2ce87 n'est pas poussé. La RECETTE sert le build QUpBkuhIyHA8kcjAaPrky. Ne pas conclure à une preuve LIVE.
