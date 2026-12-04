@@ -1,78 +1,62 @@
-# SFIA Studio Next — Corrections de sortie cognitive
+# SFIA Studio Next — Contrôle final de réception
 
-Cycle 08 — Delivery / Critical — INC
-Date : 2026-12-04 12:32 CET
-Delivery : DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-EXIT-CORRECTIONS
+Cycle 09 — QA / Critical — INC
+Date : 2026-12-04 12:54 CET
+Delivery : DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-FINAL-RECEPTION-CHECK
 
 HEAD produit : be1faaaa39576468d0f937d38c80ebb9b687c902
 Branche : fix/next-cognitive-investigation-efficiency
 Main : d0544f44d8d9676dbe04682948f6daf90ec3a6a7
-Snapshot précédent : 51ba079c649d774c06ec6eefeba62d12796b4b12
-Build final compilé et servi : JTBFYlTgivYZDuWk206k5
+Snapshot précédent : 9d93652a9b5feb081b38844409125f2156c71a21
+Build servi : 46jsEaAfwGwF-AyLHP3hc
 Runtime 127.0.0.1:3196, arrêté. DEV 6952 et RECETTE 96312 inchangés.
+Préparation sans projet : prep_4ea5afcb-7b20-4c58-b35f-37b63094e5f3
 Version : 0.0.0-dev — NO RELEASE — NOT ADOPTED
 
-GO Morris de cette session : rejouer l'analyse documentaire et la recherche web, arrêt à 1 USD enregistré, sans Git. Le précédent GO de 2 USD n'a pas été reconduit.
+GO Morris : une seule demande, arrêt à 0,50 USD enregistré. Le précédent GO de 1 USD n'a pas été reconduit.
 
 Verdict proposé : READY FOR RECEPTION WITH RESERVES
 
-Morris décide. N03 n'est pas repris. Rien n'est adopté.
+## Contrôle 1 — rattachement
 
-## Causes, établies sur les observations
+Un probe de rattachement inutilisable, avec un seul travail ouvert, ne le choisit plus. Il répond que le travail n'a pas été modifié et demande s'il faut le continuer ou ouvrir une demande indépendante. Aucune relation n'est écrite. Une continuation explicite reste sur le travail proposé. Une demande indépendante ouvre un autre travail. Une continuation demandée par Nora n'est pas convertie en attente du Pilote seulement parce qu'une question est ouverte.
 
-- `gen_74815e9c`, erreur `PROVIDER_SCHEMA_OR_OUTPUT`. Ce n'était pas maxTurns. Le message ne gardait que les titres des trois documents lus.
-- L'interruption CONTINUE venait du code : toute ouverture était nommée CONTINUE, y compris quand la suffisance était SUFFICIENT et que les questions restantes étaient des arbitrages du Pilote. Le bail était libre.
-- 10 des 25 recherches portent `Connection error.` Le tour web du matin a eu deux générations d'investigation, 10 recherches puis 5, parce que le probe refaisait le travail.
-- Au rejeu, les quatre ouvertures ont joint les pages (`EGRESS_DNS_CHECKED`, `EGRESS_PINNED_CONNECT`, `WEB_LIVE_FETCH`). Le texte a été écarté parce que la session exige un projet, et la préparation n'en a pas. Limite enregistrée : `SESSION_SCOPE_MISSING`.
+Preuve : `web/tests/unit/cognitive-final-reception.test.ts`, 6 tests, et la suite de continuité web, 6 tests.
 
-## Corrections
+## Contrôle 2 — restitution
 
-Restitution sous limite : les extraits déjà lus sont repris. La qualification reste indisponible.
+La lecture documentaire enregistre au plus 500 caractères du texte déjà rendu, pas le document. Le marqueur `read_project_document_revision` seul ne devient pas un fait. La restitution sous limite reprend l'extrait et laisse la qualification indisponible.
 
-Terminaison : réponse suffisante qui n'attend que le Pilote → OPEN et AWAIT_PILOT, pas CONTINUE.
+Preuve : le même fichier de tests, cas « bounded text of a real document read ».
 
-Probe : s'il existe déjà un travail ouvert, le probe n'a pas d'outils et n'est pas la réponse. S'il échoue, le segment d'investigation a lieu.
+## Contrôle 3 — page sans projet
 
-Web : une requête identique n'est pas renvoyée dans le même tour. Les paramètres `utm_` sont ignorés pour rapprocher les URL. Une redirection vers le même site est suivie une fois. Le texte d'une page lue est rendu même sans projet.
+L'ouverture réserve son emplacement avant la lecture, avec ou sans session. Le texte rendu est marqué non fiable, sans autorité, et partiel.
 
-## Preuves
+Demande exacte :
 
-Tests substitués, 83 passés : frontières de conduite, URL, web, qualification initiale.
+Recherche la page officielle du Health and Safety Executive consacrée à la maintenance des équipements de travail. Consulte son contenu et explique-moi précisément les recommandations qu'elle formule concernant les interventions de maintenance planifiées et les interventions après une panne. Distingue ce que tu as effectivement lu de tes propres recommandations.
 
-Rejeu, préparation `prep_982b5582-a905-456a-b907-56a470fd025c`, travail `cgw_3b430c6e-d66e-4c89-9a0b-4ace32373509`, coût 0,0885 USD.
+Résultat : 47,5 secondes, 0,0226 USD, deux recherches Terra, une ouverture. Couverture PARTIAL sur `https://www.hse.gov.uk/work-equipment-machinery/maintenance.htm`. Travail COMPLETE, suffisance SUFFICIENT, bail libre. Nora sépare les recommandations lues (programme planifié, signalement, inspections, instructions du fabricant, personnes compétentes, isolement) de ses propres recommandations, et dit que l'extrait s'arrête pendant les consignes d'isolement.
 
-| Situation | Build | Résultat |
-|---|---|---|
-| Documents | K0cMl9JuWsWxYPYQ0YpeS | 29,3 s, quatre lectures, analyse utile des trois documents |
-| Web, premier appel réel | YqtUCsWscmwab7Zu-CrgM | 111 s, 0,0664 USD, 4 recherches dont 1 erreur de connexion, 4 ouvertures jointes, texte non rendu |
-| Web, tour suivant | JTBFYlTgivYZDuWk206k5 | 57,5 s, 0,0166 USD, 0 nouvelle recherche, réutilisation des synthèses |
-
-État final : OPEN, révision 9, SUFFICIENT, AWAIT_PILOT, bail libre. Le navigateur affiche les arbitrages ouverts.
-
-Les textes complets du matin et du rejeu sont dans :
-
-- `projects/sfia-studio-next/validation-qualite/qualification-integree/reponses-qualification-cognitive-20261204.md`
-- `projects/sfia-studio-next/validation-qualite/qualification-integree/reponses-requalification-cognitive-20261204.md`
+La réponse intégrale est dans `projects/sfia-studio-next/validation-qualite/qualification-integree/controle-final-refonte-cognitive-20261204.md`. Elle a aussi été affichée dans le navigateur.
 
 ## AC
 
 | Critère | Résultat |
 |---|---|
-| AC-01 causes | PASS — schéma, terminaison, probe double, scope de session |
-| AC-02 web | PARTIAL — 4 recherches au lieu de 25, pages jointes, texte rendu par le code mais non revu dans une réponse |
-| AC-03 restitution | PASS — l'analyse documentaire du rejeu est utile |
-| AC-04 terminaison | PASS — AWAIT_PILOT, bail libre, suffisance SUFFICIENT |
-| AC-05 efficience | PARTIAL — le probe outil est retiré sur un travail ouvert ; une erreur de connexion fournisseur demeure |
-| AC-06 ressources | PASS — garde et annulation déjà prouvés ; coût du rejeu 0,0885 USD, couverture incomplète |
-| AC-07 continuité | PASS — le dernier tour réutilise les synthèses |
-| AC-08 git et délégation | NOT RUN / NOT OBSERVED |
-| AC-09 autorités | PASS — aucun effet, décisions laissées au Pilote |
-| AC-10 preuves | PASS — réponses intégrales versionnées |
-| AC-11 non-régression | PASS — 83 tests ciblés |
-| AC-12 documentation | PASS — suivi, roadmap, dossier, historique |
+| AC-01 rattachement | PASS |
+| AC-02 restitution sous contrainte | PASS — extrait borné du texte lu, qualification non inventée |
+| AC-03 terminaison | PASS — une continuation reste une continuation ; le tour HSE est COMPLETE |
+| AC-04 web | PASS — texte lu exploité, couverture PARTIAL, sans projet |
+| AC-05 non-régression | PASS — 12 tests ciblés, suite web de continuité comprise |
+| AC-06 preuves | PASS — réponse intégrale versionnée, build servi identifié |
+| AC-07 réserves | PASS — non levées et non présentées comme telles |
 
-Git reste non joué : aucun dépôt autorisé. Le modèle appliqué reste UNVERIFIED. La réception n'est pas prononcée.
+Réserves conservées : Git LIVE non joué ; délégation LIVE non observée ; modèle appliqué UNVERIFIED ; comparaison mono-agent non qualifiée ; FinOps CT-10/11 différé ; D7 non exhaustif.
+
+La réception n'est pas prononcée. N03 n'est pas repris.
 
 ## Instruction ChatGPT
 
-Lire ce handoff et `sfia/next-dev-review` au commit `9d93652a9b5feb081b38844409125f2156c71a21`, arbre web `ecff1c5887c7a6cdb5ebf8fc8ed3db8db5239285`. Comparer à `51ba079c`. Lire les deux fichiers de réponses intégrales cités. Ne pas prononcer la réception à la place de Morris. Ne pas reprendre N03.
+Lire ce handoff et `sfia/next-dev-review` au commit `d6a5fa36768d8a967e2e84c94d5b6b15855c1bfb`, arbre web `a1b08e51fcc01d75c617c96d8337cbf422bed0fe`. Comparer à `9d93652a`. Lire la réponse HSE intégrale dans `controle-final-refonte-cognitive-20261204.md`. Ne pas prononcer la réception à la place de Morris.
