@@ -1,109 +1,83 @@
-# Review pack FULL — préparation d'intégration du correctif cognitif et WEB
+# Review pack FULL — publication, PR et CI du correctif cognitif et WEB
 
-Date : 2026-12-05, 00:15 Europe/Paris.
-Mandat : NEXT COGNITIVE AND WEB CORRECTIONS — INTEGRATION PREPARATION.
-Cycle : 13 PR readiness. Profil : Standard. Typologie : INC.
-Aucune modification de fichier produit par ce cycle. Aucune PR ouverte. Aucun push produit.
+Date : 2026-12-05, 00:25 Europe/Paris.
+Mandat : NEXT COGNITIVE AND WEB CORRECTIONS — PUSH / PR / CI — f2615420.
+Cycle : 13, continuation Git. Profil : Standard.
+Aucun fichier produit modifié. Aucun merge. Aucun appel fournisseur.
 
-## Git Truth Check
+## Git
 
 Worktree : /Users/morris/Projects/sfia-wt-next-cognitive-attachment-20261204
 Branche : fix/next-cognitive-work-attachment
-Départ vérifié : a981d4bf6e309ba46ddde9bfd8d9847baa31c736, parent 5f41cc4f3cfc46c5fcb1612868b7bb2c2c999890
-origin/main : 28b4c93cca6b9a87440eb236b4bf128d7d0918e7, inchangé
-Snapshot de revue : review/next-cognitive-attachment-recovery-20261204 = a981d4bf, non republié
-Handoff d'entrée : 6ce864762bbdcc195f8d4723f582d1b1b2657bf6, blob 3f164ad923a6875a9afb55f5d2611be4d2208259
-
-Branche documentaire origin/docs/next-web-reception-20261204 :
-f2615420d3cbd45d7adcdc1cd2965e3433cf5243
-Parent : a981d4bf
+HEAD : f2615420d3cbd45d7adcdc1cd2965e3433cf5243
+Parent : a981d4bf6e309ba46ddde9bfd8d9847baa31c736
+origin/main : 28b4c93cca6b9a87440eb236b4bf128d7d0918e7, inchangé après fetch
 Arbre : ff02b3e602d7c587ce51d45ca17fff15f1b7f903
 Arbre web : 505155783d326d2d95e7ae0727c63e4232187245
 Arbre web/src : d665947e5e6961cb17150689c8185b62d2e8b384
-Ces deux arbres web sont identiques à a981d4bf.
+État local : seul .tmp-sfia-review/chatgpt-review.md est non versionné. Aucun diff, aucun index.
 
-Delta documentaire : 16 fichiers Markdown, +216 / −8, tous sous projects/sfia-studio-next/. Aucun fichier hors Markdown. Aucun fichier web.
+Sept commits, 0 retard, 37 fichiers, +2259 / −149. git diff --check propre.
+Delta a981d4bf..f2615420 : 16 fichiers Markdown, +216 / −8. Arbres web identiques. Aucune migration.
 
-Fast-forward local exécuté :
-git merge --ff-only origin/docs/next-web-reception-20261204
-Résultat : a981d4bf..f2615420, fast-forward, aucun commit créé.
+Push normal : origin/fix/next-cognitive-work-attachment = f2615420. Arbre distant identique. Pas de force-push. Snapshot de revue et branche documentaire non republiés.
 
-HEAD local après synchronisation : f2615420d3cbd45d7adcdc1cd2965e3433cf5243
-Arbre complet : ff02b3e602d7c587ce51d45ca17fff15f1b7f903
-git status : seul .tmp-sfia-review/ est non versionné. La branche n'a pas de suivi distant à pousser dans ce cycle.
+## PR
 
-f2615420 n'est pas le SHA servi. DEV et RECETTE servent toujours a981d4bf. L'arbre applicatif est le même.
+Numéro : 696
+URL : https://github.com/mcleland147/sfia-workspace/pull/696
+État : OPEN, Ready for review, pas brouillon, pas mergée.
+Head : fix/next-cognitive-work-attachment @ f2615420
+Base : main @ 28b4c93c
+Commits : 7. Fichiers : 37.
+mergeable : true. mergeable_state : clean.
+Commit prospectif de fusion GitHub : a680b0b78743e2f8f5776d5423bd0d805c29a85a
+Son arbre est ff02b3e6, identique à f2615420, parce que main est l'ancêtre. Le merge n'a pas été fait.
 
-## Commits depuis main
+Le corps publié est celui du mandat : résumé, preuves, plan de test, réserves, gouvernance. NO RELEASE. NOT ADOPTED.
 
-f2615420 docs(next): consolidate cognitive web reception and restart qualification campaign
-a981d4bf fix(next): give Nora a usable web reading window
-5f41cc4f fix(next): qualify a failed attachment emission before recovery
-da306f99 fix(next): align the attachment probe contract and recovery
-4ba2ce87 test(next): prove the attachment probe is counted once
-3a4ecb67 fix(next): keep attachment resumes inside the common guards
-2e198535 fix(next): qualify work attachment before the conductor
+## CI
 
-Sept commits. Zéro retard sur origin/main. Le merge-base est origin/main. Un merge dans main serait un fast-forward et ne modifierait pas l'arbre applicatif reçu. Aucun conflit prospectif. Le contrôle CI du gate suivant reste à exécuter sur le HEAD exact f2615420.
+Les deux workflows déclenchés par la PR portent le head_sha f2615420.
 
-## Delta main...HEAD
+SFIA Studio Next CI, succès :
+https://github.com/mcleland147/sfia-workspace/actions/runs/47445836984
+- Detect SFIA Studio Next changes : succès, scope=product
+- Technical integrity : succès (TypeScript, lint produit, lint CI, secrets)
+- Functional and data integrity : succès
+- Browser journey : succès (schéma, build, Chromium, entrée)
+- SFIA Studio Next Required Gate : succès, aggregate scope=product detect=success technical=success integrity=success browser=success
 
-37 fichiers, +2259 / −149, exclusivement sous projects/sfia-studio-next/.
-git diff --check : aucune alerte.
-Aucune migration, aucun SQL, aucun secret, aucun fichier hors Studio Next.
+Aucun job Next requis n'a été ignoré.
 
-Code et tests : probe de rattachement, contrat relation, récupération, comptage des émissions en échec, fenêtre HTML distincte de la citation, page PDF désignée, sessions de lecture, restitution, libellés d'activité, tests d'intégration et unitaires associés.
+SFIA Studio CI, succès :
+https://github.com/mcleland147/sfia-workspace/actions/runs/47445837106
+- Detect SFIA Studio changes : succès
+- Build and validate SFIA Studio : skipped, le diff ne touche pas l'ancien Studio
+- SFIA Studio Required Gate : succès
 
-Documents : conducteur, contrats d'efficience et d'allocation, suivi, historique de livraison, décision Morris du 04/12 section 6, roadmap, registres et dossiers N01/N02. La section 6 acte la clôture administrative de l'ancienne séquence, la conservation des preuves, et une nouvelle campagne depuis N01 sur un nouveau projet après intégration. N0 y est le contrôle d'entrée, pas un neuvième parcours.
+Le ruleset actif de main, « SFIA Studio Main Required Gate — M1 », n'exige que le check historique « SFIA Studio Required Gate ». Il ne nomme pas le gate Next. Le gate historique est vert, et les jobs Next ont été exécutés et sont verts. Ce n'est pas un gate agrégé vert qui aurait sauté Next.
 
-## Preuves réutilisées
-
-41 tests de lecture et de restitution. 33 tests de rattachement et de non-régression. 14 tests de garde de ressources. Builds DEV NNu9ZYGtysgWqqdjQd2XP et RECETTE IDaNdVguUqQuRuQIiLmOF. Réception fonctionnelle DEV. Réception RECETTE de Morris sans nouvel essai. Sauvegarde RECETTE restaurée à l'épreuve sur une base jetable. Données DEV et RECETTE préservées lors des livraisons. Ces suites n'ont pas été relancées : l'arbre web/src est inchangé.
-
-## Réserves à porter dans la PR
-
-Lectures complémentaires LIVE non démontrées. Profondeur documentaire encore limitée. Plages PDF après troncature. Activité de consultation parfois ambiguë, écran non revu dans le navigateur. Échecs Terra historiques. Huit tours du profil analyse conservés. CT-10/11 FinOps différés. Modèle appliqué UNVERIFIED. Git LIVE, délégation LIVE, comparaison mono/multi et D7 intégré non qualifiés. AUTHENTICATED SMOKE RECETTE NOT RUN. Ces réserves sont acceptées pour l'intégration. Elles ne sont pas rouvertes comme corrections.
-
-## Checklist PR readiness
-
-Section 12 : branche correcte, commits cohérents, diff contrôlé, pas de chemin méthode/CI/secret, documents de consolidation présents, contrôles réutilisés, réserves nommées, synthèse PR prête, pas de synchronisation Notion, validation humaine encore requise avant l'ouverture de la PR.
-
-Sections 12.1 à 12.4 : non applicables à ce correctif Studio Next. Pas de dossier 08-qa-test historique, pas de nouvelle direction artistique, pas de nouvel ADR au-delà de la décision Morris déjà publiée, pas de versionnage de méthode.
-
-Section 12.5 : profil Standard, QA standard, réception Morris distinguée du contrôle technique, v3.0 non lancé.
-
-Décision de checklist : READY FOR PR WITH RESERVES.
-
-## Titre et corps de PR préparés, non créés
-
-Titre : fix(next): consolidate cognitive work attachment and web investigation
-
-Corps :
-
-## Summary
-
-- La refonte cognitive native est déjà dans main par la PR #695. Ce correctif qualifie le rattachement avant le conducteur, sépare le champ relation de la réponse métier, et rend une récupération technique actionnable sans déclarer le tour terminé.
-- Les émissions fournisseur en échec réutilisent la synthèse existante. Une fenêtre de consultation HTML est distincte de la citation. Un PDF dont l'adresse porte une page désignée s'ouvre sur cette page. Les lectures suivantes retrouvent la même session.
-- Morris a reçu le candidat en DEV puis en RECETTE avec réserves, sans nouvel essai RECETTE. ChatGPT a consolidé les documents dans f2615420. L'ancienne séquence N01/N02 est close administrativement. Les preuves historiques sont conservées. Une nouvelle campagne repartira de N01 sur un nouveau projet, après intégration. Aucun changement de schéma. NO RELEASE. NOT ADOPTED.
-
-## Test plan
-
-- [ ] Confirmer que la PR contient les sept commits et les 37 fichiers sous Studio Next, sans migration.
-- [ ] Laisser la CI qualifier le HEAD f2615420.
-- [ ] Ne pas traiter les réserves de lecture LIVE, de FinOps, de modèle appliqué, de Git, de délégation et de D7 comme des blocages de ce correctif.
-- [ ] Après CI verte et GO Morris sur ce HEAD exact, merger. Ne pas démarrer la nouvelle campagne dans la PR.
+Annotation non bloquante : actions/checkout et setup-node visent Node.js 20, exécutés sur Node.js 24. Aucun échec.
 
 ## Environnements
 
-DEV : PID 6349, port 3100, SHA servi a981d4bf, build NNu9ZYGtysgWqqdjQd2XP. Inchangé.
-RECETTE : PID 95894, port 3200, SHA servi a981d4bf, build IDaNdVguUqQuRuQIiLmOF, base sfia_next_recette_ml4:5434. Inchangée.
-Aucun appel fournisseur.
+DEV : PID 6349, port 3100, build NNu9ZYGtysgWqqdjQd2XP. Non redémarré.
+RECETTE : PID 95894, port 3200, build IDaNdVguUqQuRuQIiLmOF. Non redémarrée.
+Le SHA servi reste a981d4bf. f2615420 n'est pas servi. Leurs arbres web sont identiques.
+
+## Réserves
+
+Celles déjà acceptées : lectures LIVE complémentaires, profondeur, plages PDF, libellé d'activité, Terra, huit tours, FinOps, modèle UNVERIFIED, Git, délégation, comparaison, D7, smoke authentifié RECETTE non exécuté. Pas de nouveau défaut CI.
 
 ## Verdict
 
 DOCUMENTATION CONSOLIDATED
 PRODUCT TREE IDENTITY VERIFIED
-LOCAL BRANCH SYNCHRONIZED
-READY FOR PR WITH RESERVES
+PRODUCT BRANCH PUBLISHED — REMOTE VERIFIED
+PR OPENED
+REMOTE CI PASS
+PROSPECTIVE INTEGRATION VERIFIED
+READY FOR MORRIS MERGE GATE
 
-Gate suivant : push de fix/next-cognitive-work-attachment, ouverture de PR et CI. Merge seulement après CI et GO Morris sur f2615420.
+Le merge n'est pas fait.
