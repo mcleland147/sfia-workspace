@@ -777,6 +777,10 @@ Morris a accepté, pour la qualification bornée de Chantiers360, que le compte 
 
 | Transposition mesurée du suivi | DETERMINISTIC PROVEN plus comparaison navigateur | une projection, chronologie après reprise, trois écrans confrontés | Revue visuelle Morris ouverte |
 
+## 23. Préparation LIVE — 4 décembre 2026
+
+Préparation seulement. Campagne non créée. Aucune émission. Le comptage d'entrée fournisseur n'a pas de tarif publié, donc le budget de 5 USD n'est pas tenu au pire cas. PREPARED — NOT RUN.
+
 ## 22. QA de sortie du socle mono-agent — 4 décembre 2026
 
 Preuve navigateur distincte d'une fixture UNKNOWN : le serveur isolé persiste le tour, le navigateur perd la réponse, la réconciliation affiche le message et ne relance pas une génération. PostgreSQL `sfia_next_e2e` et les suites D7 de composant listées dans le suivi ont été exécutées. Ce n'est pas une réception ni un LIVE.

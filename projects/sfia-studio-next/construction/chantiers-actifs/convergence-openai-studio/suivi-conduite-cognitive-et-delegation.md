@@ -5,7 +5,7 @@
 | Champ | Valeur |
 |---|---|
 | Périmètre | R5 / ML5 — macro-lot unique, deux capacités de construction |
-| État | Capacité 1 qualifiée en QA isolée ; réception technique proposée avec réserves ; gate Morris non passé ; capacité 2 NOT STARTED |
+| État | Capacité 1 reçue techniquement avec réserves ; qualification LIVE préparée, non exécutée ; capacité 2 NOT STARTED |
 | Mandat Morris | 04/12 : actualisation documentaire directe sur Git et création d'un suivi si utile ; aucun changement normatif ou runtime |
 | Branche | `fix/next-cognitive-investigation-efficiency` ; base avant consolidation `72509f5a51315a04254708654a8a5f799d8459c3` |
 | Main | `d0544f44d8d9676dbe04682948f6daf90ec3a6a7` ; candidat non mergé |
@@ -172,3 +172,13 @@ Exécuté sur `sfia_next_e2e`, port PostgreSQL 5433, schéma 031 :
 Le navigateur a visé le build isolé `qc93WWKaftHacxsbF9Jbg` sur 127.0.0.1:3198. Le fournisseur est substitué dans le processus : les hôtes OpenAI ne sortent pas. Après persistance, la réponse HTTP est abandonnée. Le bandeau de reprise affiche le message assistant. Le brouillon saisi ensuite est conservé. Le compteur de générations ne bouge pas à la réconciliation.
 
 Réserves : la synthèse cognitive sous contrainte n'est pas démontrée (le refus de réserve produit la restitution technique). L'adaptation de modèle au-delà de Luna Medium initiale n'est pas une application effective nouvelle. Les suites navigateur historiques qui forcent la fixture Nora ne constituent pas cette preuve et n'ont pas été rejouées comme substitut. `g-live-env-test` reste perdue. Aucune réception, aucune adoption, aucun LIVE.
+
+## 13. Préparation LIVE — 04/12, non exécutée
+
+Morris a reçu le candidat `9f3dceaa` avec réserves. La campagne `native-mono-agent-live-20261204-01` n'existe pas et n'a pas été créée. `g-live-env-test` est définitivement non réutilisable.
+
+Les 32 tours sur un client réel ne s'activent que si la lane est DEV, la porte de campagne est ouverte, l'autorisation nomme exactement cette campagne, et l'enveloppe requise est active et non suspendue. La variable expérimentale seule ne change rien. Le transport substitué n'est pas une autorisation LIVE. Une qualification LIVE refuse la substitution OpenAI et les fixtures Nora, et n'enchaîne pas les superviseurs historiques.
+
+Le tarif Standard du 04/12 est confirmé : Luna 0,10 / 0,50 USD par million, Terra 1 / 5, recherche WEB 10 USD pour 1 000 appels plus les tokens au tarif du modèle. Au-dessus de 272 000 tokens d'entrée, le tarif long contexte s'applique à toute la requête. Le prix de `POST /responses/input_tokens` n'est pas publié. En le comptant au pire comme une entrée Terra de la borne par requête, quatre scénarios et un plafond de 32 tours dépassent 5 USD. Aucun appel n'a été émis.
+
+PREPARED — NOT RUN. STOP — LIVE BUDGET NOT QUALIFIED.

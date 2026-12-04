@@ -32,6 +32,7 @@ import {
   bindCognitiveResourceGuard,
   bindProviderContinuityContext,
   ensureFrontierOpenAIClientInstalled,
+  getActiveCampaignEnvelope,
   getHttpAttemptsSnapshot,
   runWithProviderEmissionStoreAsync,
   summarizeFailedEmissionUsage,
@@ -1463,7 +1464,12 @@ async function runLiveWithToolsInner(
   structuredCapture = bindLiveStructuredOutputGuard(agent);
 
   const prompt = buildPrompt(input, policy);
-  const maxTurns = maxTurnsForPolicy(policy);
+  const activeCampaign = getActiveCampaignEnvelope();
+  const maxTurns = maxTurnsForPolicy(policy, {
+    campaignId: activeCampaign?.campaignId ?? null,
+    campaignRequired: activeCampaign?.required === true,
+    campaignSuspended: activeCampaign?.suspended === true,
+  });
   const controller = new AbortController();
   const wallTimer = setTimeout(() => controller.abort(), policy.budgets.wallClockMs);
 

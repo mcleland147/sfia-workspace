@@ -8,9 +8,11 @@ const isE2E = process.env.STUDIO_E2E === "1";
 const distDir =
   process.env.SFIA_DIST_DIR === "qa"
     ? ".next-qa"
-    : isE2E
-      ? ".next-e2e"
-      : ".next";
+    : process.env.SFIA_DIST_DIR === "live"
+      ? ".next-live"
+      : isE2E
+        ? ".next-e2e"
+        : ".next";
 
 const nextConfig: NextConfig = {
   distDir,

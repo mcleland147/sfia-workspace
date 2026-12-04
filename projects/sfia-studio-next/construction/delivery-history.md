@@ -1,3 +1,13 @@
+## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-LIVE-PREP
+
+- **Date** : 2026-12-04
+- **Cycle** : 09 QA / Critical
+- **Base** : `9a183b56dc9dd229bc51275d9a9611c012fd345d`
+- **Réception** : candidat `9f3dceaa` ACCEPTED WITH RESERVES BY MORRIS
+- **Nature** : préparation d'une campagne LIVE bornée. Aucun appel fournisseur. Le prix de `POST /responses/input_tokens` n'est pas publié ; au tarif Terra pessimiste, l'exposition dépasse 5 USD. Campagne `native-mono-agent-live-20261204-01` non créée.
+- **Versioning** : 0.0.0-dev · NO RELEASE · NOT ADOPTED
+- **Statut** : PREPARED — NOT RUN · STOP — LIVE BUDGET NOT QUALIFIED
+
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-NATIVE-EXIT-QA
 
 - **Date** : 2026-12-04

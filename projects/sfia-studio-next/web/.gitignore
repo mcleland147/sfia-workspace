@@ -23,6 +23,7 @@
 /.next/
 /.next-e2e/
 /.next-qa/
+/.next-live/
 /out/
 
 # production

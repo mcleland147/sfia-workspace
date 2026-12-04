@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## Checkpoint courant — 04/12/2026 : QA de sortie du socle mono-agent
+## Checkpoint courant — 04/12/2026 : préparation LIVE, non exécutée
+
+Morris a reçu `9f3dceaa` avec réserves. La campagne `native-mono-agent-live-20261204-01` n'est pas créée. Le prix du comptage `input_tokens` n'est pas publié ; l'exposition pessimiste dépasse 5 USD. Aucun appel fournisseur. Build de préparation `4lIup-GXI-RfHoa3kFY_M`, non démarré. STOP — LIVE BUDGET NOT QUALIFIED.
+
+## Checkpoint précédent — 04/12/2026 : QA de sortie du socle mono-agent
 
 [Suivi des capacités et gates](../../construction/chantiers-actifs/convergence-openai-studio/suivi-conduite-cognitive-et-delegation.md). La QA a exécuté PostgreSQL, des non-régressions D7 et une reprise navigateur après perte de la réponse, sur le build isolé `qc93WWKaftHacxsbF9Jbg`, port 3198, transport substitué, base `sfia_next_e2e`. Le DEV servi reste l'ancien build `WbRA397NzCIeK0Hi_0fLt`. La restitution cognitive sous contrainte et l'adaptation effective au-delà de Luna Medium restent des réserves. `g-live-env-test` n'est pas réutilisable. Réception Morris non décidée. Pas de LIVE.
 
