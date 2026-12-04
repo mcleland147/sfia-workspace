@@ -1,182 +1,73 @@
-# SFIA Studio Next — Diagnostic de l'échec LIVE du rattachement
+# SFIA Studio Next — Contrat du probe et récupération
 
-Cycle 09 — QA / Standard — RUN
-Date : 2026-12-04 16:45 CET
-Delivery concerné : DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-WORK-ATTACHMENT
+Cycle 08 — Delivery / Standard — RUN
+Date : 2026-12-04 17:20 CET
+Delivery : DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-WORK-ATTACHMENT
 
-Verdict : ROOT CAUSE PARTIALLY ESTABLISHED — EVIDENCE GAP
+Verdict : CORRECTION IMPLEMENTED — CONTRACT AND RECOVERY COVERAGE VERIFIED — DEV REVIEW SNAPSHOT PUBLISHED — REMOTE VERIFIED — READY FOR CHATGPT TECHNICAL REVIEW
 
-La chaîne produit est établie. Le texte exact renvoyé par le modèle n'a pas été conservé. N02 n'est pas reçu. Aucune correction n'est faite dans ce cycle.
+Réserve : le clic navigateur n'a pas été rejoué. READY WITH RESERVES sur ce point seulement. Pas prêt pour une livraison RECETTE.
 
-## Git et runtime
+## Git
 
-Worktree : /Users/morris/Projects/sfia-wt-next-cognitive-attachment-20261204
-Branche : fix/next-cognitive-work-attachment
-HEAD : 4ba2ce87fb6faa954a9144bc1f2bf1f963037efc
-Parent : 3a4ecb6704773d52ee881ec3c5fa159b35437741
-Premier correctif : 2e1985354f098cbf624b58d644fe5fd1b5b8ce47
-origin/main : 28b4c93cca6b9a87440eb236b4bf128d7d0918e7
-Source : a21c0c50b6a9326804ad60ea9597c647cdd2b271
-Arbre web : dcd1806c6cda998688e00649a3b232e95fa50f6a
-Snapshot inchangé : 0a8287631a5453d5e28070870e538c257b2568c8, même source.
-Handoff d'entrée : 71e863f5a776143a9ffbd4ae152ea548cd405407
-Suivi local : uniquement .tmp-sfia-review/
+Branche produit, non poussée : fix/next-cognitive-work-attachment
+HEAD : da306f99fa173dd35d02e16b2ddc9185ad66285b
+Parent : 4ba2ce87fb6faa954a9144bc1f2bf1f963037efc
+Base : 28b4c93cca6b9a87440eb236b4bf128d7d0918e7
+Arbre complet : 3061b679cea25423d6bb5f041f5ae8c89ab248e8
+Arbre Next : c042948d31243b2061b7407d934b8f1073af8f99
+Arbre web : 9fdd756dc122f3140a9aaabe768b663118d9388b
+Arbre web/src : fdccf70a4208743b61b75db392ff80a98e3d34bd
+14 fichiers, +322 / −29.
 
-RECETTE : PID 42507, parent 1, cwd du worktree détaché 4ba2ce87, port 3200.
-Build servi : QUpBkuhIyHA8kcjAaPrky
-Journal du tour : source_sha 4ba2ce87, build_id QUpBkuhIyHA8kcjAaPrky, lane RECETTE.
-DEV : PID 6952, port 3100, build WbRA397NzCIeK0Hi_0fLt. Non modifié.
-Base lue en READ ONLY : sfia_next_recette_ml4, port 5434.
-Aucun appel fournisseur lancé par ce diagnostic.
+Snapshot de revue : branche review/next-cognitive-attachment-recovery-20261204
+SHA distant vérifié : da306f99fa173dd35d02e16b2ddc9185ad66285b
+Mêmes arbres que le HEAD local.
+URL : https://github.com/mcleland147/sfia-workspace/commit/da306f99fa173dd35d02e16b2ddc9185ad66285b
+La branche produit n'a pas été poussée. Aucune PR.
 
-## Tentative
+Build compilé dans le worktree candidat, non servi : ih7Yyp8sa9QmB1R6qL7xu
+SDK Agents : 0.21.0
+RECETTE inchangée : PID 42507, 4ba2ce87, QUpBkuhIyHA8kcjAaPrky, port 3200.
+DEV inchangé : PID 6952, WbRA397NzCIeK0Hi_0fLt, port 3100.
+Aucun appel fournisseur réel.
 
-Conversation Intervenio conv_c1b3fe4e-1553-4fd7-afdd-c343a6541155
-Préparation prep_a6c8a7b2-fa91-4a62-9ebc-faffbe10f41b
-Projet proj_5144a000-c54d-4d8d-bca0-0ee80178c1b0
+## Correction
 
-Message utilisateur msg_f78995a0-3bc0-4722-990c-07d2ebb52027
-Ordinal 26, 1066 caractères, 2026-12-04 16:26:00.304 Paris.
-Le début est la demande de recherche approfondie sur la maintenance multisite.
+Le probe exclusif n'est pas supprimé. Son contrat de sortie est `relation`. Les instructions et la liste des travaux candidats n'ordonnent plus d'émettre `cognitiveWorkRelation`. Ce nom reste celui du conducteur. Un identifiant nul ou vide devient une absence. Une sortie qui ne contient que `cognitiveWorkRelation` n'est pas convertie en relation valide.
 
-Tour tcmd_1510d7b1-1d0f-4b04-8309-064515bb1a9a
-Statut UNKNOWN, error_category UNKNOWN
-Génération gen_0315c732-8510-4a16-99a3-023f2c15569b
-Réponse msg_266f7e2a-0deb-4bf1-a67c-110fde5798f9, statut UNKNOWN, 214 caractères.
-Texte : la phrase fixe ATTACHMENT_TECHNICAL_LIMIT.
-Mis à jour 16:26:06.752 Paris. Durée observable : 6,4 s.
+Le tour technique reste `UNKNOWN`. Le service pose `attachmentRecovery` seulement lorsque le serveur a marqué la récupération. La projection peut alors rendre les choix actionnables sans `finalized` et sans devenir `COMPLETE`. Un tour plus ancien, une annulation, ou l'absence de cette marque serveur ne rend pas les choix actionnables. `suspendActions` reste en place.
 
-Une seconde demande identique, 1066 caractères, a échoué de la même façon une minute plus tard dans Equipéo, conversation conv_8a053e36, tour tcmd_cda5628d, génération gen_a4ed53c6. Même note, même mode, même statut. Ce n'est pas un défaut propre au travail ouvert d'Intervenio.
+Après un choix explicite, le probe n'est pas rejoué. Le conducteur reçoit la demande et les outils admis, dont la recherche web sous transport substitué.
 
-Le tour de 14:49, msg_9ec6899c, est l'échec antérieur sur le runtime 2611d937. Il n'est pas cet incident.
+Si le probe lève, la note peut porter le chemin de validation lorsqu'il est un identifiant sûr. S'il y a eu des tentatives HTTP, le contact est `YES`. Sinon il reste `UNCERTAIN`. Une ligne d'usage est écrite avec des jetons nuls si le résultat SDK n'est pas disponible. Aucun zéro n'est fabriqué. Aucun travail n'est imputé.
 
-## Chronologie du tour Intervenio
+## Preuves
 
-15:26:00.271Z durable_lookup, tour absent.
-15:26:00.323Z turn.accepted, operation op_15eaca9f.
-15:26:00.474Z policy_selected, modèle gpt-6-luna, effort medium, profil analyse, tools vide, politique OPERATIONAL_PROVISIONAL.
-15:26:01.085Z le tour est RUNNING.
-15:26:06.737Z qualification documentaire NONE.
-15:26:06.755Z turn.completed, attempts 1, tool_calls 0, turn_status UNKNOWN.
+Base sfia_next_e2e, port 5433. Transport substitué. SDK réel.
 
-Aucun événement d3.nora.provider_attempt. Cet événement n'est pas émis par le probe. Son absence ne prouve pas l'absence d'appel.
+- Relation `INDEPENDENT` avec identifiant nul : le conducteur part, `public_web_search` est dans l'appel suivant, le travail antérieur garde son objectif. PASS.
+- Sortie `cognitiveWorkRelation` seule : tour `UNKNOWN`, `finalized` false, `attachmentRecovery` true, choix indépendant portant le texte complet, phrase technique, pas de faux refus web. La reprise `forceNewCognitiveWork` termine `COMPLETE`, avec les outils du conducteur et l'instruction `cognitiveWorkRelation` seulement sur ce second appel. Le corps du probe, lorsque le client de test est bien le sien, ne contient pas « Émettre cognitiveWorkRelation » et contient `relation=CONTINUE`. PASS, y compris isolé.
+- Fichier d'intégration complet : 7 tests PASS, dont le comptage 140/37 puis 240/62.
+- Unitaire de réception : 11 PASS, dont le contrat textuel, le null, le refus de l'autre champ, et l'actionnabilité avec `finalized` false.
+- Parcours web sans travail ouvert : PASS.
+- Garde de ressources, avec la politique RECETTE v0.2 : 14 PASS. Les plafonds n'ont pas changé.
 
-## Ce qui est persisté
+Le clic dans le navigateur n'a pas été fait. Le composant désactive le bouton seulement lorsque la projection n'est pas actionnable. Cette projection a été produite par le service. Le clic lui-même reste NOT RUN.
 
-noraMode : openai-agents-sdk-live
-semanticQualification.status : UNAVAILABLE
-workDisposition : AWAIT_PILOT
-relation absente
-modelRequested : gpt-6-luna, effort medium, profile analyse
-toolCallsObserved : 0
-streaming non tenté
-attempt unique : notes PROVIDER_SCHEMA_OR_OUTPUT, outcome UNKNOWN, providerContacted UNCERTAIN
-usage : aucune ligne dans provider_usage_observations depuis 15:20 UTC
-turnProjection.status : UNKNOWN
-turnProjection.finalized : false
-activité : kind uncertain, libellé « État de la réponse encore incertain »
+## Fichiers
 
-Choix persistés :
+Code : cognitive-work-attachment.ts, run-nora-cognitive-turn.ts, nora-adapter.ts, service.ts, turn-projection.ts.
+Tests : cognitive-work-attachment.pg.test.ts, cognitive-final-reception.test.ts.
+Documentation factuelle : conducteur, suivi, delivery history, roadmap, registre de couverture, dossier et rapport N02.
+Aucun fichier nouveau. Aucune migration.
 
-1. attach_independent, « Traiter cette demande indépendamment », transmitText 1066, forceNewCognitiveWork true
-2. attach_a7b17337f428, libellé tronqué à l'affichage sur l'objectif du travail, transmitText 1066, cognitiveWorkId cgw_036ffc8a-182b-4e38-9421-a7b17337f428
+## Limites
 
-La demande transmise n'est pas coupée à 2000 caractères. Les deux actions sont distinctes.
+Pas de nouveau LIVE. La charge utile réelle du 16:26 n'a pas été rejouée. RECETTE sert encore `4ba2ce87`. N02 non reçu. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
 
-Activité du tour : deux événements seulement.
-1. nora.objective ANNOUNCED, « Orientation du travail à partir de la demande du Pilote »
-2. nora.objective UNCERTAIN, « Résultat du tour inconnu »
-
-## Cause de l'échec du probe
-
-CONFIRMED. Le texte affiché est produit uniquement par attachmentLimitQualification kind technical, après isTechnicalQualificationFailure sur le probe.
-
-run-nora-cognitive-turn.ts, lignes 1387-1420 : si le probe est exclusif et que la qualification est un échec technique, le conducteur n'est pas appelé. Le statut reprend celui du probe. Ici UNKNOWN. Le contenu devient la phrase fixe. remainingWork vaut ATTACHMENT_TECHNICAL.
-
-isTechnicalQualificationFailure, lignes 592-608 : un statut autre que COMPLETE, avec une qualification ni QUALIFIED ni NEEDS_CLARIFICATION, est un échec technique. UNAVAILABLE + UNKNOWN entre dans cette branche.
-
-La note PROVIDER_SCHEMA_OR_OUTPUT n'est écrite que dans le catch de runAttachmentQualification, nora-adapter.ts lignes 2226-2252. Le chemin où le SDK rend une sortie mais où le schéma local la refuse écrit attachment_relation_unusable et providerContacted YES. Ce n'est pas ce qui est stocké.
-
-Donc run() a levé. categorizeProviderError, lignes 353-359, classe en PROVIDER_SCHEMA_OR_OUTPUT un message qui contient « Invalid output type », « schema validation » ou « invalid schema ». Le SDK, agents-core runner/turnResolution.js lignes 585-607, préfixe toute erreur de sortie finale par « Invalid output type ». processFinalOutput, agent.js lignes 555-563, fait JSON.parse puis outputType.parse, sans retirer les null ajoutés par le mode strict.
-
-Le schéma du probe est AttachmentDecisionSchema, cognitive-work-attachment.ts lignes 23-26 : relation obligatoire, proposedCognitiveWorkId optionnel. La sérialisation locale du SDK 0.21.0, sans réseau, donne strict false, required limité à relation, et l'identifiant en type string.
-
-Le prompt du probe concatène pourtant, run-nora-cognitive-turn.ts lignes 1317-1327 et 1355-1357, l'instruction « Émettre cognitiveWorkRelation=... ». Le champ attendu par le schéma est relation, pas cognitiveWorkRelation. Un objet qui ne contient que cognitiveWorkRelation échoue le parse Zod sur relation. Le SDK lève alors exactement la catégorie observée.
-
-PROBABLE, non observé dans une charge utile conservée : c'est cette contradiction qui a fait rejeter la sortie. Le texte du modèle et le chemin Zod précis ont été jetés. Une sortie nulle sur l'identifiant optionnel échoue aussi le Zod, puisque optional() refuse null. Les deux défauts sont dans le contrat actuel. Le journal ne permet pas de les départager.
-
-La durée de 6,4 s, répétée en 3,3 s sur Equipéo, est compatible avec un aller-retour modèle, pas avec un refus local instantané. Le contact reste marqué UNCERTAIN parce que le catch le force, lignes 2245. Aucune consommation n'est enregistrée parce que recordNoraProviderUsage n'est appelé qu'après un run() réussi, lignes 2255-2279. Ce n'est pas la preuve d'une consommation nulle.
-
-Le conducteur n'a pas démarré. Aucun outil, aucun segment, aucun checkpoint depuis la livraison.
-
-## Travaux candidats
-
-CONFIRMED comme sélection conforme au code actuel, et REJECTED comme cause du rejet de schéma.
-
-Travaux de la préparation, inchangés aujourd'hui :
-
-- cgw_036ffc8a, OPEN, project_id null, révision 21, mis à jour le 2026-12-03 11:30:59 Paris, objectif « Évaluer une priorité fondée uniquement sur l'urgence... ». C'est le libellé du second bouton.
-- cgw_6f53d87d, COMPLETE, rattaché au projet, révision 3
-- cgw_8180af4c, COMPLETE, rattaché au projet, révision 9
-
-listCognitiveWorksForPreparation fournit tous les travaux de la préparation. Le probe est exclusif dès qu'un travail est OPEN, RUNNING ou SUSPENDED. Le project_id nul n'est pas un filtre. Ce travail a été ouvert le 2026-12-03 00:32, avant l'existence du projet dans la même préparation. Aucun checkpoint créé depuis 15:20 UTC. Les comptes métier hors messages restent : 1 document, 1 révision, 1 décision, 5 acquis, 1 sujet, 2 points ouverts. Les messages passent de 25 à 27 par la demande et la réponse technique. Pas de mutation métier inattendue.
-
-La présence du travail ouvert explique pourquoi le probe a été appelé. Elle n'explique pas pourquoi sa sortie a été rejetée. Equipéo, autre projet, a produit la même note.
-
-## Propositions expirées
-
-CONFIRMED, seconde anomalie, conséquence du statut UNKNOWN et non un second échec fournisseur.
-
-Les choix sont persistés, distincts, et portent le texte complet. Ils ne sont pas actionnables.
-
-service.ts lignes 5476-5480 : finalized n'est vrai que si le tour est COMPLETE. Le statut du tour UNKNOWN est recopié dans la projection.
-
-turn-projection.ts lignes 317-328 : actionable exige finalized, même pour les choix de rattachement. L'exception UNKNOWN ne s'applique que si finalized est déjà vrai.
-
-NoraConversation.tsx lignes 310-319 : un choix non actionnable est désactivé et accompagné de « Propositions expirées — consultation seule. »
-
-Le test cognitive-final-reception.test.ts lignes 253-264 construit la projection avec finalized true. Le service, lui, écrit finalized false. Le test ne voit donc pas l'état réellement persisté.
-
-La bannière, NoraConversation.tsx lignes 396-401, s'affiche quand l'activité vaut error. Son texte complet est : la dernière réponse n'a pas pu être consolidée entièrement, le texte saisi est conservé, aucune mutation n'est relancée automatiquement. « Limité » est le libellé d'activité limited, pas une nouvelle qualification. L'historique partiel est le reflet des deux événements réellement écrits.
-
-## Écart déterministe
-
-Les tests d'intégration scriptent une sortie `{relation:"INDEPENDENT"}` ou `{relation:"CLARIFY"}`, conforme au schéma, via un transport substitué. Ils ne soumettent pas au modèle l'instruction cognitiveWorkRelation. Les tests unitaires remplacent generateReply et n'exécutent pas le parse SDK. Le garde de sortie structurée du conducteur, bindLiveStructuredOutputGuard, n'est pas installé sur le probe.
-
-Le succès déterministe prouve le chemin quand la sortie est déjà au bon schéma. Il ne prouve pas qu'un modèle réel, avec le prompt actuel, produit ce schéma.
-
-## Hypothèses
-
-REJECTED : indisponibilité du Web. Le probe n'a aucun outil par contrat. Le message technique ne dit pas que le Web est absent. Le conducteur n'a pas été atteint.
-
-REJECTED : collision de cookie comme cause du rejet. Un state mismatch Better Auth est journalisé à 15:25:43Z, puis le tour est accepté dans la conversation Intervenio. Equipéo échoue indépendamment avec la même note.
-
-REJECTED : travail hors scope ou mutation d'un travail non choisi. Le travail proposé appartient à la préparation, et il n'a pas été modifié.
-
-UNKNOWN : charge utile exacte du modèle, nombre de tokens, identifiant de réponse fournisseur. Non conservés.
-
-OBSERVÉ, non causal : TimeoutNegativeWarning d'environ -42,8 s après la fin du premier tour. La catégorie stockée n'est pas PROVIDER_INTERRUPTED. Une annulation aurait pris cette catégorie, nora-adapter.ts lignes 336-346.
-
-## Orientation de correction
-
-Garder le probe exclusif. Ne pas ajouter de conducteur. Ne pas changer les seuils ni l'admission.
-
-Aligner le contrat du probe sur un seul nom de champ. Le prompt, y compris la liste des travaux candidats, doit demander relation, pas cognitiveWorkRelation. Accepter l'absence d'identifiant sans faire échouer Zod quand le fournisseur envoie null. Conserver la sortie invalide comme échec technique, mais enregistrer le chemin de validation et la consommation si le contact a eu lieu, sans inventer une relation.
-
-Rendre les choix de reprise du dernier tour technique utilisables sans déclarer le tour COMPLETE. finalized ne doit plus être la condition qui expire ces choix. Une annulation reste sans bouton. Le rejeu de la même commande reste idempotent. Le clic doit envoyer forceNewCognitiveWork ou cognitiveWorkId, puis sauter le probe.
-
-Preuve nécessaire ensuite : un appel réel, ou un SDK réel dont la sortie scriptée reproduit cognitiveWorkRelation et null, plus un contrôle que le choix persisté avec finalized false est actionnable sur le dernier tour. Puis une seule recherche dans Intervenio.
-
-Blast radius : le prompt du probe, le schéma minimal, la projection des choix techniques, l'enregistrement d'usage du catch. Pas de migration. Pas de nouveau moteur.
-
-## Non-mutation de ce diagnostic
-
-Aucun fichier sous web/src, web/tests, gouvernance ou configuration. Aucun redémarrage. Aucune écriture SQL. Aucun appel OpenAI, Web ou GitHub métier. Le snapshot de code n'est pas republié.
-
-## Gate Morris
-
-Valider ce diagnostic. Une correction exige un GO distinct. N02 reste non reçu. N03 reste ON HOLD. NO RELEASE. NOT ADOPTED.
+Gate suivant : revue ChatGPT de `da306f99`, puis un GO distinct pour remplacer la RECETTE.
 
 ## Instruction ChatGPT
 
-Lire ce handoff. Le code servi est le snapshot 0a828763, source a21c0c50. Le tour à examiner est tcmd_1510d7b1, génération gen_0315c732. Ne pas traiter l'hypothèse sur cognitiveWorkRelation comme une charge utile observée. Ne pas conclure à une preuve de correction.
+Lire le commit `da306f99fa173dd35d02e16b2ddc9185ad66285b` sur `review/next-cognitive-attachment-recovery-20261204`, pas la branche produit. Arbre web/src `fdccf70a4208743b61b75db392ff80a98e3d34bd`. Le build non servi est `ih7Yyp8sa9QmB1R6qL7xu`. Ne pas conclure à une preuve LIVE ni à une livraison RECETTE.
