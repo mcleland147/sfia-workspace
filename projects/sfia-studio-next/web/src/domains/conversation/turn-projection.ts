@@ -65,6 +65,11 @@ export type TurnProjection = {
    * Absent on historical turns — SafeMarkdown-only remains valid.
    */
   visualComposition?: VisualComposition | null;
+  /**
+   * Server-owned offer to recover a technical attachment failure.
+   * It does not mean the turn itself was finalized.
+   */
+  attachmentRecovery?: boolean;
 };
 
 export type MessageProjectionView = TurnProjection & {
@@ -97,6 +102,8 @@ export function buildTurnProjection(input: {
   documentSave?: { documentId?: string; revisionId?: string; status?: string } | null;
   /** Optional T02 visual composition — sanitized; invalid → omitted. */
   visualComposition?: unknown;
+  /** Set only by the server for a technical attachment recovery. */
+  attachmentRecovery?: boolean;
 }): TurnProjection {
   const choices: TurnChoice[] = [];
   const seen = new Set<string>();
@@ -172,6 +179,7 @@ export function buildTurnProjection(input: {
     references,
     activity,
     ...(visualComposition ? { visualComposition } : {}),
+    ...(input.attachmentRecovery === true ? { attachmentRecovery: true } : {}),
   };
 }
 
@@ -203,6 +211,7 @@ export function parseTurnProjection(raw: unknown): TurnProjection | null {
     references: Array.isArray(o.references) ? (o.references as TurnReference[]) : [],
     activity: (o.activity as TurnActivitySummary | null | undefined) ?? null,
     ...(visualComposition ? { visualComposition } : {}),
+    ...(o.attachmentRecovery === true ? { attachmentRecovery: true } : {}),
   };
 }
 
@@ -319,13 +328,19 @@ export function resolveActionableProjections(input: {
       p.choices.every(
         (choice) => choice.forceNewCognitiveWork === true || Boolean(choice.cognitiveWorkId),
       );
+    const serverRecovery =
+      p.attachmentRecovery === true &&
+      attachmentResume &&
+      (status === "UNKNOWN" || status === "FAILED");
+    const finalizedChoice =
+      p.finalized &&
+      (attachmentResume || (status !== "UNKNOWN" && status !== "FAILED"));
     const actionable =
       !input.suspendActions &&
-      p.finalized &&
       isLatest &&
       status !== "INTERRUPTED" &&
-      (attachmentResume || (status !== "UNKNOWN" && status !== "FAILED")) &&
-      p.choices.length > 0;
+      p.choices.length > 0 &&
+      (serverRecovery || finalizedChoice);
     return { ...p, actionable };
   });
 }

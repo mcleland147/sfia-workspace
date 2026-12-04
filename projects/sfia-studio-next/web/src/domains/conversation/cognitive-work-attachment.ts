@@ -22,7 +22,7 @@ export type AttachmentRelation = (typeof ATTACHMENT_RELATIONS)[number];
 
 export const AttachmentDecisionSchema = z.object({
   relation: z.enum(ATTACHMENT_RELATIONS),
-  proposedCognitiveWorkId: z.string().min(1).max(128).optional(),
+  proposedCognitiveWorkId: z.string().min(1).max(128).nullish(),
 });
 
 export const ATTACHMENT_PROBE_INSTRUCTIONS = [
@@ -30,13 +30,22 @@ export const ATTACHMENT_PROBE_INSTRUCTIONS = [
   "Tu ne réponds pas à la demande. Tu ne recherches rien. Tu ne lis aucun document ni dépôt.",
   "Tu ne proposes pas de traitement, de synthèse, de lien, ni de reprise métier.",
   "Tu n'as aucun outil. Leur absence ne signifie pas que la capacité est indisponible pour le traitement ultérieur.",
-  "Relation : CONTINUE si la demande poursuit clairement un travail candidat.",
-  "INDEPENDENT si c'est une demande nouvelle.",
-  "MATERIAL_CHANGE si l'objectif change assez pour une nouvelle enveloppe.",
-  "UNRELATED si la demande ne concerne pas les travaux candidats.",
-  "CLARIFY seulement si la relation reste réellement ambiguë.",
-  "proposedCognitiveWorkId : l'identifiant candidat lorsque CONTINUE vise un travail précis. Omettre sinon.",
-  "N'invente pas d'identifiant.",
+  "Le seul champ de relation est relation.",
+  "relation=CONTINUE si la demande poursuit clairement un travail candidat.",
+  "relation=INDEPENDENT si c'est une demande nouvelle.",
+  "relation=MATERIAL_CHANGE si l'objectif change assez pour une nouvelle enveloppe.",
+  "relation=UNRELATED si la demande ne concerne pas les travaux candidats.",
+  "relation=CLARIFY seulement si la relation reste réellement ambiguë.",
+  "proposedCognitiveWorkId : l'identifiant candidat lorsque relation=CONTINUE vise un travail précis.",
+  "Si aucun identifiant ne s'applique, omets proposedCognitiveWorkId ou envoie null. N'invente pas d'identifiant.",
+  "N'émets pas cognitiveWorkRelation. Ce nom appartient à un autre contrat.",
+].join("\n");
+
+export const ATTACHMENT_PROBE_CANDIDATE_CONTRACT = [
+  "Contrat exclusif : relation=CONTINUE|INDEPENDENT|CLARIFY|MATERIAL_CHANGE|UNRELATED.",
+  "proposedCognitiveWorkId seulement si relation=CONTINUE vise un identifiant de cette liste.",
+  "Omets proposedCognitiveWorkId, ou envoie null, s'il n'y a pas d'identifiant.",
+  "N'émets pas cognitiveWorkRelation.",
 ].join("\n");
 
 export const ATTACHMENT_TECHNICAL_LIMIT =
@@ -49,9 +58,16 @@ export function attachmentDecisionFromOutput(value: unknown): {
   relation: AttachmentRelation;
   proposedCognitiveWorkId?: string;
 } | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  if ("cognitiveWorkRelation" in record && !("relation" in record)) return null;
   const parsed = AttachmentDecisionSchema.safeParse(value);
   if (!parsed.success) return null;
-  return parsed.data;
+  const proposed = parsed.data.proposedCognitiveWorkId;
+  if (proposed == null || proposed === "") {
+    return { relation: parsed.data.relation };
+  }
+  return { relation: parsed.data.relation, proposedCognitiveWorkId: proposed };
 }
 
 export function qualifiedAttachment(input: {

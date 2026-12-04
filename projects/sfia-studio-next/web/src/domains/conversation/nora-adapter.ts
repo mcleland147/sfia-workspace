@@ -209,6 +209,11 @@ export type NoraGenerateResult = {
     provenance: string;
     limits: string[];
   };
+  /**
+   * Server-owned recovery offer for a technical attachment failure.
+   * Never copied from model prose. Absent on every other result.
+   */
+  attachmentRecoveryEligible?: boolean;
 };
 
 const SYSTEM_INSTRUCTIONS = [
@@ -2146,6 +2151,13 @@ function stampCkiDelivery(
   return { ...result, ckiDelivery };
 }
 
+function attachmentValidationPath(error: unknown): string | null {
+  const message = error instanceof Error ? error.message : "";
+  const match = /failed schema validation at "([^"]+)"/.exec(message);
+  const path = match?.[1] ?? "";
+  return /^[A-Za-z0-9_.]+$/.test(path) ? path : null;
+}
+
 async function runAttachmentQualification(
   input: NoraGenerateInput,
   generationId: string,
@@ -2226,6 +2238,46 @@ async function runAttachmentQualification(
   } catch (error) {
     clearTimeout(wallTimer);
     const cat = categorizeProviderError(error);
+    const httpAttempts = getHttpAttemptsSnapshot();
+    const providerContacted = cat.preContactLikely
+      ? "NO"
+      : httpAttempts.length > 0
+        ? "YES"
+        : "UNCERTAIN";
+    const validationPath = attachmentValidationPath(error);
+    const note = validationPath ? `${cat.category}:${validationPath}` : cat.category;
+    if (!cat.preContactLikely) {
+      const usageIdentity = input.usageIdentity;
+      void recordNoraProviderUsageWithHttpCorrelation({
+        runResult: undefined,
+        status: cat.interrupted ? "interrupted" : providerContacted === "YES" ? "failed" : "uncertain",
+        operation: "nora.generate_reply",
+        attemptId: admission.attemptId,
+        generationId,
+        cognitiveWorkId: null,
+        segmentIndex: null,
+        conversationId: usageIdentity?.conversationId ?? null,
+        turnId: usageIdentity?.turnId ?? null,
+        projectId: usageIdentity?.projectId ?? null,
+        preparationId: usageIdentity?.preparationId ?? null,
+        ownerPilotId: usageIdentity?.ownerPilotId ?? null,
+        modelRequested: emptyTools.modelRequested,
+        effortRequested: emptyTools.effortRequested,
+        modelApplied: null,
+        effortApplied: null,
+        callOrdinal: 0,
+        durationMs: Date.now() - started,
+        errorCategory: cat.category,
+        correlationLimits: [
+          "ATTACHMENT_PROBE",
+          "ATTACHMENT_USAGE_AFTER_FAILURE",
+          providerContacted === "YES" ? "PROVIDER_CONTACT_OBSERVED" : "PROVIDER_CONTACT_UNCERTAIN",
+          "PROVIDER_USAGE_NOT_INVENTED",
+        ],
+      }).catch(() => {
+        /* a missed usage row must not invent a relation or a zero consumption */
+      });
+    }
     return {
       generationId,
       mode: "openai-agents-sdk-live",
@@ -2241,8 +2293,8 @@ async function runAttachmentQualification(
           attemptId: admission.attemptId,
           kind: "non_stream",
           outcome: cat.interrupted ? "INTERRUPTED" : "UNKNOWN",
-          notes: cat.category,
-          providerContacted: cat.preContactLikely ? "NO" : "UNCERTAIN",
+          notes: note,
+          providerContacted,
         },
       ],
       toolCallsObserved: 0,

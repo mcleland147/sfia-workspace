@@ -35,7 +35,10 @@ import {
   type DeterminingQuestion,
   type InvestigationState,
 } from "./investigation-state";
-import { attachmentLimitQualification } from "./cognitive-work-attachment";
+import {
+  ATTACHMENT_PROBE_CANDIDATE_CONTRACT,
+  attachmentLimitQualification,
+} from "./cognitive-work-attachment";
 import {
   generateNoraReply,
   type NoraGenerateInput,
@@ -1314,17 +1317,24 @@ export async function runNoraCognitiveTurn(
     pilotId: input.pilotId,
     preparationId: input.preparationId,
   });
-  const candidateSnippet =
+  const candidateLines =
     candidates.length === 0
-      ? "Travaux cognitifs candidats: (aucun)"
+      ? ["Travaux cognitifs candidats: (aucun)"]
       : [
           "Travaux cognitifs candidats (serveur valide; ne pas inventer d'id):",
           ...candidates.slice(0, 8).map(
             (w) =>
               `- ${w.id} status=${w.status} rev=${w.revision} obj=${(w.objective || "").slice(0, 120)}`,
           ),
-          "Émettre cognitiveWorkRelation=CONTINUE|INDEPENDENT|CLARIFY|MATERIAL_CHANGE|UNRELATED et proposedCognitiveWorkId si rattachement.",
-        ].join("\n");
+        ];
+  const candidateSnippet = [
+    ...candidateLines,
+    "Émettre cognitiveWorkRelation=CONTINUE|INDEPENDENT|CLARIFY|MATERIAL_CHANGE|UNRELATED et proposedCognitiveWorkId si rattachement.",
+  ].join("\n");
+  const probeCandidateSnippet = [
+    ...candidateLines,
+    ATTACHMENT_PROBE_CANDIDATE_CONTRACT,
+  ].join("\n");
 
   let attachment: Awaited<ReturnType<typeof resolveCognitiveWorkAttachment>>;
   let probeReply: NoraGenerateResult | null = null;
@@ -1354,7 +1364,11 @@ export async function runNoraCognitiveTurn(
       : probePolicy;
     probeReply = await generate({
       userText: input.userText,
-      contextSnippets: [...input.contextSnippets, candidateSnippet, "attachment=PENDING_SEMANTIC"],
+      contextSnippets: [
+        ...input.contextSnippets,
+        attachmentOnly ? probeCandidateSnippet : candidateSnippet,
+        "attachment=PENDING_SEMANTIC",
+      ],
       knowledgeSnippets: input.knowledgeSnippets,
       pilotageSnippets: input.pilotageSnippets,
       levelASignals: input.levelASignals,
@@ -1404,6 +1418,7 @@ export async function runNoraCognitiveTurn(
         toolCallsObserved: 0,
         observedToolSources: [],
         qualification,
+        attachmentRecoveryEligible: technicalStatus !== "INTERRUPTED",
         conductor: {
           workId: "",
           revision: 0,

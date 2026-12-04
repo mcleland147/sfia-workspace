@@ -11,7 +11,12 @@ import {
 } from "@/domains/conversation/nora-adapter";
 import { resolveCognitiveWorkTerminalStatus } from "@/domains/conversation/cognitive-conductor-terminal";
 import { openPageReadLimits } from "@/domains/conversation/public-web-search-frontier";
-import { attachmentResumeChoices } from "@/domains/conversation/cognitive-work-attachment";
+import {
+  ATTACHMENT_PROBE_CANDIDATE_CONTRACT,
+  ATTACHMENT_PROBE_INSTRUCTIONS,
+  attachmentDecisionFromOutput,
+  attachmentResumeChoices,
+} from "@/domains/conversation/cognitive-work-attachment";
 import {
   buildTurnProjection,
   resolveActionableProjections,
@@ -253,15 +258,37 @@ describe("final reception checks", () => {
     const projection = buildTurnProjection({
       messageId: "msg",
       status: "UNKNOWN",
-      finalized: true,
+      finalized: false,
+      attachmentRecovery: true,
       continueChoices: choices,
     });
+    expect(projection.finalized).toBe(false);
+    expect(projection.attachmentRecovery).toBe(true);
     expect(projection.choices).toHaveLength(3);
     const [view] = resolveActionableProjections({
       messages: [{ id: "msg", role: "assistant" }],
       projections: [projection],
     });
     expect(view?.actionable).toBe(true);
+    const withoutServerOffer = buildTurnProjection({
+      messageId: "msg",
+      status: "UNKNOWN",
+      finalized: false,
+      continueChoices: choices,
+    });
+    const [locked] = resolveActionableProjections({
+      messages: [{ id: "msg", role: "assistant" }],
+      projections: [withoutServerOffer],
+    });
+    expect(locked?.actionable).toBe(false);
+    const [historical] = resolveActionableProjections({
+      messages: [
+        { id: "msg", role: "assistant" },
+        { id: "later", role: "user" },
+      ],
+      projections: [projection],
+    });
+    expect(historical?.actionable).toBe(false);
     const duplicate = buildTurnProjection({
       messageId: "msg",
       status: "COMPLETE",
@@ -272,6 +299,32 @@ describe("final reception checks", () => {
       ],
     });
     expect(duplicate.choices).toHaveLength(1);
+  });
+
+  it("keeps the probe contract on relation and away from the full qualification field", () => {
+    expect(ATTACHMENT_PROBE_INSTRUCTIONS).toContain("Le seul champ de relation est relation.");
+    expect(ATTACHMENT_PROBE_INSTRUCTIONS).not.toContain("Émettre cognitiveWorkRelation");
+    expect(ATTACHMENT_PROBE_CANDIDATE_CONTRACT).toContain("relation=CONTINUE");
+    expect(ATTACHMENT_PROBE_CANDIDATE_CONTRACT).not.toContain("Émettre cognitiveWorkRelation");
+  });
+
+  it("accepts a null attachment id and refuses the other contract field", () => {
+    expect(
+      attachmentDecisionFromOutput({
+        relation: "INDEPENDENT",
+        proposedCognitiveWorkId: null,
+      }),
+    ).toEqual({ relation: "INDEPENDENT" });
+    expect(
+      attachmentDecisionFromOutput({ cognitiveWorkRelation: "INDEPENDENT" }),
+    ).toBeNull();
+    expect(
+      attachmentDecisionFromOutput({
+        relation: "CONTINUE",
+        proposedCognitiveWorkId: "cgw_known",
+        cognitiveWorkRelation: "CONTINUE",
+      })?.proposedCognitiveWorkId,
+    ).toBe("cgw_known");
   });
 
   it("keeps an unscoped page untrusted and without authority", () => {

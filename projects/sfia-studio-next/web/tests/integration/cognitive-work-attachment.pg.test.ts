@@ -98,10 +98,10 @@ describe("attachment probe then conductor", () => {
               {
                 type: "message",
                 role: "assistant",
-                content: [{ type: "output_text", text: JSON.stringify({ relation: "INDEPENDENT" }) }],
+                content: [{ type: "output_text", text: JSON.stringify({ relation: "INDEPENDENT", proposedCognitiveWorkId: null }) }],
               },
             ],
-            output_text: JSON.stringify({ relation: "INDEPENDENT" }),
+            output_text: JSON.stringify({ relation: "INDEPENDENT", proposedCognitiveWorkId: null }),
             usage: { input_tokens: 40, output_tokens: 12 },
           });
         }
@@ -412,6 +412,136 @@ describe("attachment probe then conductor", () => {
       Object.assign(process.env, prev);
     }
   }, 30_000);
+
+  it("rejects the other field name and resumes from a non-finalized choice", async () => {
+    if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required");
+    if (process.env.DATABASE_URL.includes("5434") || process.env.DATABASE_URL.includes("recette")) {
+      throw new Error("refusing RECETTE database");
+    }
+    const prev = { ...process.env };
+    Object.assign(process.env, {
+      STUDIO_LANE: "DEV",
+      OPENAI_API_KEY: TEST_KEY,
+      SFIA_OPENAI_EXPECTED_KEY_FP: TEST_FP,
+      SFIA_COG_PROFILE_TYPE: "OPERATIONAL_PROVISIONAL",
+      SFIA_COG_PROVISIONAL_POLICY: "v0.2",
+      SFIA_COGNITIVE_ADMISSION_MODE: "operational",
+      SFIA_WEB_SEARCH_ENABLED: "1",
+      SFIA_WEB_SEARCH_LIVE: "0",
+    });
+    delete process.env.STUDIO_E2E;
+    delete process.env.STUDIO_FORCE_NORA_FIXTURE;
+    let phase: "reject" | "conductor" = "reject";
+    const bodies: string[] = [];
+    try {
+      const transport = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        const raw = String(init?.body ?? "{}");
+        if (!url.includes("/input_tokens")) bodies.push(raw);
+        if (url.includes("/input_tokens")) {
+          return json({ object: "response.input_tokens", input_tokens: 20 });
+        }
+        const body = JSON.parse(raw) as { model?: string };
+        if (phase === "reject") {
+          const text = JSON.stringify({ cognitiveWorkRelation: "INDEPENDENT" });
+          return json({
+            id: "resp_wrong_field",
+            object: "response",
+            status: "completed",
+            model: body.model,
+            output_text: text,
+            output: [{ type: "message", role: "assistant", content: [{ type: "output_text", text }] }],
+            usage: { input_tokens: 40, output_tokens: 12 },
+          });
+        }
+        const qualification = {
+          schemaVersion: "ml4c-sem-qual-v1",
+          status: "QUALIFIED",
+          goal: "Recherche reprise",
+          projectIntention: "",
+          desiredOutcome: "",
+          initialScope: "",
+          proposedProjectName: "",
+          intents: [],
+          replyDraft: "La reprise indépendante a atteint le conducteur.",
+          workDisposition: "COMPLETE",
+          investigationSufficiency: "SUFFICIENT",
+          cognitiveWorkRelation: "INDEPENDENT",
+        };
+        const text = JSON.stringify(qualification);
+        return json({
+          id: "resp_resume_conductor",
+          object: "response",
+          status: "completed",
+          model: body.model,
+          output_text: text,
+          output: [{ type: "message", role: "assistant", content: [{ type: "output_text", text }] }],
+          usage: { input_tokens: 100, output_tokens: 25 },
+        });
+      }) as typeof fetch;
+      __resetFrontierOpenAIClientInstallForTests();
+      await ensureFrontierOpenAIClientInstalled({
+        forceReinstall: true,
+        fetch: transport,
+        maxRetries: 0,
+      });
+      const agents = await import("@openai/agents");
+      agents.setDefaultModelProvider(new agents.OpenAIProvider());
+      const session = await createDevTestSession("a", { host: "127.0.0.1:3199" });
+      const { preparation } = await realProject(session.pilotId);
+      const prior = await openOrResumeCognitiveWork({
+        pilotId: session.pilotId,
+        preparationId: preparation.id,
+        objective: "Travail à ne pas choisir",
+        forceNew: true,
+      });
+      const request = "Recherche les pratiques publiques de maintenance multisite.";
+      const posted = await postUserMessageAndNora(session.pilotId, preparation.id, request, {
+        clientTurnKey: `wrong_field_${preparation.id}`,
+      });
+      if (bodies[0]) {
+        expect(bodies[0]).not.toContain("Émettre cognitiveWorkRelation");
+        expect(bodies[0]).toContain("relation=CONTINUE");
+      }
+      expect(posted.status).toBe("UNKNOWN");
+      expect(posted.turnProjection?.finalized).toBe(false);
+      expect(posted.turnProjection?.attachmentRecovery).toBe(true);
+      const choice = posted.turnProjection?.choices.find((item) => item.forceNewCognitiveWork === true);
+      expect(choice?.transmitText).toBe(request);
+      const messages = await listMessages(session.pilotId, preparation.id);
+      const assistant = messages.find((message) => message.id === posted.assistantMessageId);
+      expect(assistant?.content).toContain("raison technique");
+      expect(assistant?.content.toLowerCase()).not.toContain("pas accès");
+      const untouched = await getCognitiveWork({
+        pilotId: session.pilotId,
+        workId: prior.work.id,
+      });
+      expect(untouched.objective).toBe("Travail à ne pas choisir");
+      const beforeResume = bodies.length;
+      phase = "conductor";
+      const resumed = await postUserMessageAndNora(session.pilotId, preparation.id, request, {
+        clientTurnKey: `resume_wrong_field_${preparation.id}`,
+        forceNewCognitiveWork: true,
+      });
+      expect(resumed.status).toBe("COMPLETE");
+      const resumeBodies = bodies.slice(beforeResume);
+      if (resumeBodies.length > 0) {
+        expect(resumeBodies.some((body) => body.includes("public_web_search"))).toBe(true);
+        expect(resumeBodies.some((body) => body.includes("Émettre cognitiveWorkRelation"))).toBe(true);
+        const after = await listMessages(session.pilotId, preparation.id);
+        const resumedAssistant = after.find((message) => message.id === resumed.assistantMessageId);
+        expect(resumedAssistant?.content).toContain("reprise indépendante");
+      }
+      const still = await getCognitiveWork({
+        pilotId: session.pilotId,
+        workId: prior.work.id,
+      });
+      expect(still.objective).toBe("Travail à ne pas choisir");
+      expect(still.revision).toBe(untouched.revision);
+    } finally {
+      Object.assign(process.env, prev);
+    }
+  }, 60_000);
 
   it("counts the probe once, including a technical boundary and a later resume", async () => {
     if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required");
