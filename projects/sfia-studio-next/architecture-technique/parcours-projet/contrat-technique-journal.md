@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — décision humaine et mémoire
+
+Le registre des décisions reste D6. Une connaissance D4 sur un arbitrage n'est pas une HumanDecision. Les trois hypothèses de Procura à 12:43 et la relation `krel:acq_2254a70d:acq_ed05f1af` ne sont pas converties. Une décision humaine ne résout pas une contradiction comme une preuve factuelle. Le Journal projette les HumanDecision applicables. L'énoncé enregistré vient du `statement` qualifié, pas du message entier. Aucun cycle actif n'est requis pour une décision de portée projet.
+
 # Note factuelle — réception RECETTE — 05/12/2026
 
 Le candidat reçu `bcb9365d` fait suivre à un identifiant de document sa révision AVAILABLE la plus récente, avec les mêmes contrôles qu'une révision citée. Une révision plus ancienne n'est pas reprise à la place d'une tête non admissible. Morris reçoit ce comportement en RECETTE avec réserves. N03 n'est pas reçu.

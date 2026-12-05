@@ -491,11 +491,29 @@ export const NoraTurnQualificationSchema = z.object({
   investigationSufficiency: z
     .enum(["SUFFICIENT", "INSUFFICIENT", "UNKNOWN"])
     .optional(),
+  /**
+   * Server-owned admission refusals. Absent from the model output schema.
+   * An isolated D5/D6 intent without pilotageOperation stays identifiable
+   * and is not dispatched. It does not invalidate the rest of the envelope.
+   */
+  intentAdmissionRefusals: z
+    .array(
+      z
+        .object({
+          intentId: z.string().min(1).max(64),
+          reason: z.string().min(1).max(240),
+        })
+        .strict(),
+    )
+    .max(12)
+    .optional(),
 });
 export type NoraTurnQualification = z.infer<typeof NoraTurnQualificationSchema>;
 
 /** Agents SDK outputType — WRITE canonical-v1 only (A3). */
-export const NoraTurnQualificationAgentSchema = NoraTurnQualificationSchema.extend({
+export const NoraTurnQualificationAgentSchema = NoraTurnQualificationSchema.omit({
+  intentAdmissionRefusals: true,
+}).extend({
   visualComposition: VisualCompositionAgentOutputSchema.optional(),
 });
 
@@ -506,7 +524,10 @@ export const NoraTurnQualificationAgentSchema = NoraTurnQualificationSchema.exte
  * Soft truncation cannot live here; raise plain maxes on the persist schema instead.
  */
 export const NoraTurnQualificationLiveOutputSchema =
-  NoraTurnQualificationSchema.omit({ visualComposition: true });
+  NoraTurnQualificationSchema.omit({
+    visualComposition: true,
+    intentAdmissionRefusals: true,
+  });
 
 export type QualificationValidation =
   | { ok: true; value: NoraTurnQualification }
@@ -637,6 +658,7 @@ export function validateNoraTurnQualification(raw: unknown): QualificationValida
   if (ids.size !== q.intents.length) {
     return { ok: false, reason: "DUPLICATE_INTENT_ID" };
   }
+  const isolatedRefusals: Array<{ intentId: string; reason: string }> = [];
   for (const intent of q.intents) {
     for (const dep of intent.dependsOn) {
       if (!ids.has(dep)) return { ok: false, reason: `DEPENDENCY_UNKNOWN:${dep}` };
@@ -647,7 +669,11 @@ export function validateNoraTurnQualification(raw: unknown): QualificationValida
       PILOTAGE_CAPS.has(intent.capabilityId) &&
       !intent.parameters.pilotageOperation
     ) {
-      return { ok: false, reason: `PILOTAGE_OPERATION_REQUIRED:${intent.id}` };
+      isolatedRefusals.push({
+        intentId: intent.id,
+        reason: `PILOTAGE_OPERATION_REQUIRED:${intent.id}`,
+      });
+      continue;
     }
     if (
       intent.parameters.pilotageOperation &&
@@ -655,6 +681,9 @@ export function validateNoraTurnQualification(raw: unknown): QualificationValida
     ) {
       return { ok: false, reason: `PILOTAGE_OPERATION_CAPABILITY_MISMATCH:${intent.id}` };
     }
+  }
+  if (isolatedRefusals.length > 0) {
+    q.intentAdmissionRefusals = isolatedRefusals;
   }
   // C-03: prior source is authoritative; same-turn proposal must not silently compete.
   if (q.documentSource?.kind === "PRIOR_ASSISTANT_MESSAGE" && q.documentProposal) {
@@ -735,9 +764,14 @@ export function unavailableQualification(reason: string, replyDraft = ""): NoraT
  * Protected write intents only. Never widen to PREPARE — D6/D7/D9/publication
  * must stay REQUEST_EFFECT-gated. Documentary PREPARE is handled separately.
  */
+export function refusedIntentIds(q: NoraTurnQualification): Set<string> {
+  return new Set((q.intentAdmissionRefusals ?? []).map((row) => row.intentId));
+}
+
 export function effectIntents(q: NoraTurnQualification): QualifiedIntentItem[] {
   if (q.status !== "QUALIFIED") return [];
-  return q.intents.filter((i) => i.mode === "REQUEST_EFFECT");
+  const refused = refusedIntentIds(q);
+  return q.intents.filter((i) => i.mode === "REQUEST_EFFECT" && !refused.has(i.id));
 }
 
 const DOCUMENTARY_CAPS = new Set<StudioCapabilityId>([

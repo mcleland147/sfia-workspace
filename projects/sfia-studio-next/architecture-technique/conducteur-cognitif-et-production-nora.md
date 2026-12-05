@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — arbitrage et admission ciblée
+
+Un arbitrage structurant du Pilote se qualifie en `d6.human_decision`, `REQUEST_EFFECT`, `pilotageOperation=RECORD_DECISION`, avec un `statement` propre à chaque choix. Plusieurs choix distincts produisent plusieurs intentions. Le conducteur ne déduit pas l'opération du nom de l'intention. Une intention D5 ou D6 sans opération est refusée seule : son identité et le motif `PILOTAGE_OPERATION_REQUIRED` restent, les effets qui en dépendent ne partent pas, les effets indépendants suivent leurs contrôles. Une enveloppe incohérente, identifiants dupliqués, dépendance inconnue ou cycle, reste rejetée en entier. Les sources seulement héritées du travail ne sont pas annoncées comme lectures du tour. Nora ne crée pas la décision. Le propriétaire D6 l'enregistre si l'énoncé est suffisant. Aucun nouveau conducteur.
+
 # Note factuelle — réception RECETTE — 05/12/2026
 
 Morris reçoit `bcb9365d`. La cause du refus Equipéo de 11:04 CET est un `project_id` nul, désormais remplaçable si la préparation est liée. Le motif FACT n'est annoncé que si l'hypothèse est écrite. Une note épistémique peut encore mentionner FACT lors d'un échec : réserve conservée. Pas de nouveau conducteur.

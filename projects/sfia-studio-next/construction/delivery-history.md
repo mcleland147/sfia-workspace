@@ -1,3 +1,11 @@
+## Livraison DEV — 05/12/2026 — formalisation des décisions humaines
+
+Correctif interne PATCH. Branche `fix/next-human-decision-formalization`, base `5806a810`. Diagnostic `447a9236`. PR #698 mergée, CI post-merge `47514459299` SUCCESS. RECETTE reste sur `bcb9365d` / `yXK9mZxCEnv10DppuYQrI`.
+
+N03-01 et N03-02 sont favorables. N03-03 n'est pas reçu. Le tour `tcmd_57ea5375` n'a émis que de la connaissance. Le tour `tcmd_217af93d` a été rejeté en entier faute de `pilotageOperation`. Les pages WEB affichées étaient héritées.
+
+Le correctif ajoute la recette `RECORD_DECISION`, isole le refus d'une intention incomplète, exige un énoncé borné, et distingue les sources du tour des sources antérieures. La transition de cycle reste l'oracle D5. Aucun appel Nora LIVE dans cette livraison. Réception Morris distincte.
+
 ## Réception RECETTE — 05/12/2026 — cohérence sémantique du Journal
 
 **RECETTE ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY.** Morris reçoit le 05/12/2026 le candidat `bcb9365d02b58df22ba9091cb183ff5eb10c8108`, build `yXK9mZxCEnv10DppuYQrI`, servi en DEV (PID 49725, PG 5433 / `sfia_next_dev`) et en RECETTE (PID 50055, PG 5434 / `sfia_next_recette_ml4`). Schéma 031. Version `0.0.0-dev`. NO RELEASE. NOT ADOPTED.

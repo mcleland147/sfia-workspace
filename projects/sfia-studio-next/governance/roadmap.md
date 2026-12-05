@@ -1,6 +1,16 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 05/12/2026 : RECETTE reçue, intégration Git en cours
+## ÉTAT COURANT — 05/12/2026 : formalisation des décisions humaines, livraison DEV
+
+PR #698 est intégrée. Merge `5806a810d351bcdf097d4679a61509f1b97aa0bd`. CI post-merge [47514459299](https://github.com/mcleland147/sfia-workspace/actions/runs/47514459299) SUCCESS. L'arbre web de ce merge est celui du code reçu `bcb9365d`. RECETTE sert encore ce code, build `yXK9mZxCEnv10DppuYQrI`.
+
+N03-01 PASS WITH MINOR RESERVES. N03-02 PASS sur le parcours observé. N03-03 reste bloqué jusqu'à la réception de ce correctif. Diagnostic `447a9236a0745bf676e66bc960243a362c773eed`.
+
+Le lot apprend à Nora à qualifier un arbitrage structurant comme `RECORD_DECISION`, refuse seulement l'intention de gouvernance incomplète, et ne présente plus les sources héritées comme des lectures du tour. Le propriétaire D6 existant enregistre la décision. Aucun cycle n'est exigé pour une portée projet. Aucune migration. Version `0.0.0-dev`. Schéma 031. NO RELEASE. NOT ADOPTED.
+
+Les trois réserves d'affichage Intervenio restent pour N04. N03-04 ON HOLD. La réception DEV n'est pas prononcée. R5 IN PROGRESS. ML5 OPEN.
+
+## État précédent — 05/12/2026 : RECETTE reçue, intégration Git en cours
 
 **RECETTE ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, prononcé par Morris le 05/12/2026 sur `bcb9365d02b58df22ba9091cb183ff5eb10c8108`, build `yXK9mZxCEnv10DppuYQrI`. Morris confirme l'accès à Procura, la coexistence des trois acquis compatibles, l'absence de fausse contradiction sur le parcours observé, le dépliage, la navigation et la conservation des documents. Ce n'est pas une réception de N03. N03-01 reste bloqué jusqu'après merge et GO de reprise. N03-02 ON HOLD. N04–N08 NOT RUN. R5 IN PROGRESS. ML5 OPEN. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 

@@ -249,7 +249,7 @@ const SYSTEM_INSTRUCTIONS = [
   "- Cite la provenance quand un point déterminant s'appuie sur un acquis ou document D4 réellement lu (pas la guidance spécialisée interne).",
   "- Production documentaire (d4.create_document / d4.revise_document): seulement si le Pilote le demande explicitement et positivement.",
   "- Une négation (« ne crée pas », « ne révise pas »), une question informative ou une hypothèse n'autorisent aucune écriture documentaire D4.",
-  "- Mémoire durable du projet (d4.record_knowledge): tu peux proposer spontanément une capitalisation sélective quand un apport est vraiment utile à la continuité — sans attendre « mémorise / ajoute au Journal ». Ce n'est PAS une HumanDecision D6 ni une autorisation documentaire/Git/REAL.",
+    "- Mémoire durable du projet (d4.record_knowledge): tu peux proposer spontanément une capitalisation sélective quand un apport est vraiment utile à la continuité — sans attendre « mémorise / ajoute au Journal ». Ce n'est PAS une HumanDecision D6 ni une autorisation documentaire/Git/REAL. Un arbitrage structurant déjà pris par le Pilote se qualifie en plus comme décision humaine : la capitalisation ne la remplace pas.",
   "- Distingue toujours rédaction proposée et sauvegarde confirmée. Tu n'affirmes jamais qu'un document est « enregistré », « non enregistré », créé ou révisé : seul le bloc applicatif D4 post-effet (Résultat applicatif D4) porte cette vérité. Une synthèse conversationnelle n'est pas une preuve que la connaissance a été capitalisée dans le Journal.",
   "- Outils Nora: lecture seule (connaissance, historique, Git lecture). L'absence d'outil d'écriture Nora ne signifie PAS que Studio ne peut pas réaliser D4.",
   "- Studio est le propriétaire de l'admission et de la mutation documentaire. Si le Pilote autorise explicitement un CREATE/REVISE D4, fournis une qualification QUALIFIED avec intent REQUEST_EFFECT et documentProposal (ou documentSource), même dans une préparation sans projet.",
@@ -1132,7 +1132,9 @@ async function runLiveWithToolsInner(
   // Alias kept for existing charsConsumed accounting below.
   const initialBudget = sharedToolBudget;
 
-  const { createToolSourceJournal } = await import("./tool-source-journal");
+  const { createToolSourceJournal, partitionTurnSources, inheritedContextLine } = await import(
+    "./tool-source-journal"
+  );
   const {
     createCursorContractProductionJournal,
     buildCursorContractProductionTool,
@@ -1415,6 +1417,9 @@ async function runLiveWithToolsInner(
     "- REQUEST_EFFECT : (a) effets protégés hors création documentaire naturelle (D2 projet, D5 ouverture/retenue, D6, Git/publication/merge) UNIQUEMENT sur demande positive explicite du Pilote ; (b) d4.record_knowledge peut être REQUEST_EFFECT de façon autonome et sélective pour entretenir la mémoire du projet (voir MÉMOIRE DURABLE ci-dessous). Jamais REQUEST_EFFECT pour négation, how-to seul, citation, ou hypothèse fragile présentée comme piste.",
     "- MP-09 multi-intentions : si le Pilote combine plusieurs actes gouvernés (ex. consolider des acquis D4 PUIS proposer une évolution de trajectoire D5, ou ouvrir un cycle ET enchaîner), émets des intents REQUEST_EFFECT séparés avec capabilityId exact (d4.record_knowledge / d5.pilotage_command / d6.human_decision), chacun typé, et dependsOn lorsque la dépendance est réelle. Studio vérifie les préconditions propriétaires (y compris inter-capacités) — n'omets pas une dépendance réelle pour forcer l'effet, et ne transforme pas un GO explicite en PREPARE. Studio applique chaque binding admissible — pas un seul « gagnant ».",
     "- PROPOSE_TRAJECTORY : lorsque le Pilote réoriente l'ordre des travaux futurs, émets d5.pilotage_command REQUEST_EFFECT + pilotageOperation=PROPOSE_TRAJECTORY + summary = orientation + parameters.forecastSteps = étapes structurées (cycleType, order, rationale). Studio persiste via D5 — jamais depuis un body client libre. RETAIN_TRAJECTORY uniquement sur GO explicite de retenue.",
+    "- RECORD_DECISION : lorsqu'un arbitrage métier est structurant, émets une intention distincte capabilityId=d6.human_decision, mode=REQUEST_EFFECT, parameters.pilotageOperation=RECORD_DECISION, parameters.statement = l'énoncé métier précis (objet, choix, portée, conditions utiles). Le Pilote n'a pas à nommer ces champs. Plusieurs arbitrages distincts dans le même message = plusieurs intentions, chacune avec son propre statement. N'y recopie pas le message entier. Une décision cohérente ne se découpe pas en micro-actes. Aucun cycle actif n'est requis pour une portée projet.",
+    "- N'émets pas RECORD_DECISION pour une préférence provisoire, une recommandation que tu formules, un arbitrage seulement rapporté par un tiers, une hypothèse, un choix de rédaction, une citation, une négation ou une question informative. Si l'objet, le choix ou la portée restent déterminants et insuffisants, pose une clarification ciblée au lieu d'inventer l'acte. Une demande d'enregistrer des arbitrages antérieurs n'est admissible que si le Pilote les réénonce : ne prends pas une synthèse Nora comme statement, et ne déduis pas l'opération du nom de l'intention.",
+    "- d4.record_knowledge peut accompagner l'arbitrage pour la mémoire du projet. Il ne crée pas la décision et ne résout pas une contradiction comme si l'arbitrage était une preuve factuelle.",
     "- capabilityId doit être une capacité du catalogue ; n'invente pas d'ID.",
     "- Merge documentaire : capabilityId=d7.merge_publication uniquement sur demande positive explicite de fusionner une PR Studio déjà publiée. Renseigner parameters.prNumber ; parameters.repositoryFullName si le Pilote nomme un dépôt. Paraphrases autorisées (fusionner / intégrer / finaliser la fusion) — le routage métier est sémantique, pas une liste de verbes. Jamais d7.merge_publication pour négation, how-to, hypothèse, citation, question d'état, ou publication seule. Publication ≠ merge.",
     "- Contrat technique Cursor : capabilityId=d7.prepare_cursor_contract, mode=PREPARE, UNIQUEMENT lorsque le Pilote demande réellement de préparer un contrat / mandat d'exécution technique Cursor (pas une simple discussion, explication, négation « ne lance pas Cursor », ni conseil, ni un document interne). parameters.correctiveDraft=\"true\" pour un brouillon correctif dans un mandat existant. Préparer ≠ autoriser ≠ dispatch. Jamais REQUEST_EFFECT dispatch Cursor ici.",
@@ -1683,16 +1688,12 @@ async function runLiveWithToolsInner(
         // TV-05: no lexical fallback on invalid structured output.
         // A4 — when tools already ran, still surface observed acquis (not a bare UNKNOWN).
         qualification = unavailableQualification(validated.reason);
-        const sourcesOnFail = sourceJournal.entries.slice();
-        const consultedFail = sourcesOnFail.filter(
-          (s) =>
-            s.coverage === "CONSULTED" ||
-            s.coverage === "VERIFIED" ||
-            s.coverage === "PARTIAL",
-        );
-        const discoveredFail = sourcesOnFail.filter((s) => s.coverage === "DISCOVERED");
-        if (consultedFail.length > 0 || discoveredFail.length > 0) {
-          const fmt = (s: (typeof sourcesOnFail)[number]) => {
+        const turnSources = partitionTurnSources(sourceJournal);
+        const consultedFail = turnSources.consulted;
+        const discoveredFail = turnSources.discovered;
+        const inheritedFail = inheritedContextLine(turnSources.inheritedUnread.length);
+        if (consultedFail.length > 0 || discoveredFail.length > 0 || inheritedFail) {
+          const fmt = (s: (typeof consultedFail)[number]) => {
             const kind =
               s.kind === "WEB"
                 ? "Web"
@@ -1706,14 +1707,15 @@ async function runLiveWithToolsInner(
           content = [
             "J’ai avancé sur ce travail, mais la sortie structurée n’a pas pu être validée.",
             consultedFail.length
-              ? ["Lectures effectuées :", ...consultedFail.slice(-6).map(fmt)].join("\n")
+              ? ["Lectures effectuées pendant ce tour :", ...consultedFail.slice(-6).map(fmt)].join("\n")
               : null,
             discoveredFail.length
               ? [
-                  "Sources découvertes non ouvertes :",
+                  "Sources découvertes pendant ce tour, non ouvertes :",
                   ...discoveredFail.slice(-4).map(fmt),
                 ].join("\n")
               : null,
+            inheritedFail,
             "Aucune conclusion métier n’est affirmée au-delà de ces acquis observés.",
             "Votre message est conservé. Vous pouvez me demander de reprendre — aucune relance automatique.",
           ]
@@ -1899,13 +1901,10 @@ async function runLiveWithToolsInner(
         initialBudget.remainingCalls +
         sourceJournal.operations.delegation;
       const sourcesOnErr = sourceJournal.entries.slice();
-      const consulted = sourcesOnErr.filter(
-        (s) =>
-          s.coverage === "CONSULTED" ||
-          s.coverage === "VERIFIED" ||
-          s.coverage === "PARTIAL",
-      );
-      const discoveredOnly = sourcesOnErr.filter((s) => s.coverage === "DISCOVERED");
+      const turnSourcesOnErr = partitionTurnSources(sourceJournal);
+      const consulted = turnSourcesOnErr.consulted;
+      const discoveredOnly = turnSourcesOnErr.discovered;
+      const inheritedOnErr = inheritedContextLine(turnSourcesOnErr.inheritedUnread.length);
       const formatSrc = (s: (typeof sourcesOnErr)[number]) => {
         const kind =
           s.kind === "WEB"
@@ -1925,14 +1924,15 @@ async function runLiveWithToolsInner(
         );
       }
       if (consulted.length > 0) {
-        acquisLines.push("Lectures effectuées :", ...consulted.slice(-6).map(formatSrc));
+        acquisLines.push("Lectures effectuées pendant ce tour :", ...consulted.slice(-6).map(formatSrc));
       }
       if (discoveredOnly.length > 0) {
         acquisLines.push(
-          "Sources découvertes non ouvertes :",
+          "Sources découvertes pendant ce tour, non ouvertes :",
           ...discoveredOnly.slice(-4).map(formatSrc),
         );
       }
+      if (inheritedOnErr) acquisLines.push(inheritedOnErr);
       // A technical ceiling is not a Nora qualification. Acquis stay on the reply
       // so the conductor can checkpoint them. Continuation, if any, comes from
       // the previous real qualification — never from a synthetic question.
@@ -1941,7 +1941,7 @@ async function runLiveWithToolsInner(
         String(streamingNotes || ""),
       );
       if (technicalSegmentBoundary) {
-        const excerpts = sourcesOnErr
+        const excerpts = [...consulted, ...discoveredOnly]
           .map((source) => {
             const note = source.notes?.trim() ?? "";
             if (!note || note === "read_project_document_revision") return "";
@@ -2017,20 +2017,16 @@ async function runLiveWithToolsInner(
   const d4CharsReturned = policy.budgets.maxD4CharsReturned - initialBudget.remainingChars;
 
   if (!content || qualification.status === "UNAVAILABLE") {
-    const sourcesEmpty = sourceJournal.entries.slice();
-    const consultedEmpty = sourcesEmpty.filter(
-      (s) =>
-        s.coverage === "CONSULTED" ||
-        s.coverage === "VERIFIED" ||
-        s.coverage === "PARTIAL",
-    );
-    const discoveredEmpty = sourcesEmpty.filter((s) => s.coverage === "DISCOVERED");
+    const turnSourcesEmpty = partitionTurnSources(sourceJournal);
+    const consultedEmpty = turnSourcesEmpty.consulted;
+    const discoveredEmpty = turnSourcesEmpty.discovered;
+    const inheritedEmpty = inheritedContextLine(turnSourcesEmpty.inheritedUnread.length);
     let emptyContent = content;
     if (
       (!emptyContent || qualification.status === "UNAVAILABLE") &&
-      (consultedEmpty.length > 0 || discoveredEmpty.length > 0)
+      (consultedEmpty.length > 0 || discoveredEmpty.length > 0 || inheritedEmpty)
     ) {
-      const fmt = (s: (typeof sourcesEmpty)[number]) => {
+      const fmt = (s: (typeof consultedEmpty)[number]) => {
         const kind =
           s.kind === "WEB"
             ? "Web"
@@ -2042,16 +2038,19 @@ async function runLiveWithToolsInner(
         return `• ${kind} · ${s.coverage}${s.title ? ` — ${s.title}` : s.ref ? ` — ${s.ref}` : ""}`;
       };
       emptyContent = [
-        "Réponse structurée indisponible — acquis observés uniquement.",
+        consultedEmpty.length || discoveredEmpty.length
+          ? "Réponse structurée indisponible — acquis observés uniquement."
+          : "Réponse structurée indisponible.",
         consultedEmpty.length
-          ? ["Lectures effectuées :", ...consultedEmpty.slice(-6).map(fmt)].join("\n")
+          ? ["Lectures effectuées pendant ce tour :", ...consultedEmpty.slice(-6).map(fmt)].join("\n")
           : null,
         discoveredEmpty.length
           ? [
-              "Sources découvertes non ouvertes :",
+              "Sources découvertes pendant ce tour, non ouvertes :",
               ...discoveredEmpty.slice(-4).map(fmt),
             ].join("\n")
           : null,
+        inheritedEmpty,
         "Aucun effet métier inventé. Votre message est conservé.",
       ]
         .filter(Boolean)
@@ -2076,7 +2075,7 @@ async function runLiveWithToolsInner(
       attempts,
       toolCallsObserved,
       d4CharsReturned,
-      observedToolSources: sourcesEmpty,
+      observedToolSources: sourceJournal.entries.slice(),
       usage: providerUsage,
       qualification:
         qualification.status === "UNAVAILABLE"

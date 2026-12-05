@@ -128,6 +128,16 @@ function effectSplit(effect: NonNullable<PilotageEffectView>): {
       ];
       return { conversation: lines, activity: lines };
     }
+    case "NOT_EXECUTED": {
+      const lines = [
+        "Cette intention de gouvernance n'a pas été exécutée.",
+        reason
+          ? `Motif : ${reason}`
+          : "Les conditions d'admission ne sont pas réunies.",
+        "Les effets qui en dépendent ne sont pas lancés. Un effet indépendant suit son propre résultat.",
+      ];
+      return { conversation: lines, activity: lines };
+    }
     default: {
       if (effect.intentClarity === "AMBIGUOUS") {
         const lines = [
@@ -160,7 +170,9 @@ export function pilotageEffectActivityFacts(
 ): PilotageActivityFact[] {
   const out: PilotageActivityFact[] = [];
   effects.forEach((effect) => {
-    if (!effect?.attempted) return;
+    if (!effect) return;
+    const stEarly = (effect.status ?? "").toUpperCase();
+    if (!effect.attempted && stEarly !== "NOT_EXECUTED") return;
     const split = effectSplit(effect);
     const st = (effect.status ?? "UNKNOWN").toUpperCase();
     const status: PilotageActivityFact["status"] =
@@ -168,7 +180,7 @@ export function pilotageEffectActivityFacts(
         ? "COMPLETED"
         : st === "REJECTED"
           ? "FAILED"
-          : st === "CONFLICT" || st === "ALREADY_APPLIED"
+          : st === "CONFLICT" || st === "ALREADY_APPLIED" || st === "NOT_EXECUTED"
             ? "LIMITED"
             : "UNKNOWN";
     const ownerRef = effect.decisionId?.trim() || null;
@@ -190,9 +202,11 @@ export function composePilotageEffectRestitution(input: {
   effects?: PilotageEffectView[] | null;
 }): string {
   const prior = stripPreEffectHedges(input.priorContent ?? "");
+  const visible = (effect: PilotageEffectView | undefined) =>
+    Boolean(effect && (effect.attempted || (effect.status ?? "").toUpperCase() === "NOT_EXECUTED"));
   const ordered =
-    input.effects?.filter((e): e is NonNullable<PilotageEffectView> => Boolean(e?.attempted)) ??
-    (input.effect?.attempted ? [input.effect] : []);
+    input.effects?.filter((e): e is NonNullable<PilotageEffectView> => visible(e)) ??
+    (visible(input.effect) && input.effect ? [input.effect] : []);
   if (ordered.length === 0) {
     return prior;
   }

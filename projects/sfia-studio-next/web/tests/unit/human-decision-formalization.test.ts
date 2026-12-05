@@ -1,0 +1,228 @@
+import { describe, expect, it } from "vitest";
+import { admissibleRecordDecisionStatement } from "@/domains/pilotage/conversation-authority";
+import { planIntegratedEffectWave } from "@/domains/conversation/qualified-effect-conduction";
+import {
+  effectIntents,
+  extractPilotageBinding,
+  listPilotageEffectBindings,
+  validateNoraTurnQualification,
+} from "@/domains/conversation/semantic-qualification";
+import { composePilotageEffectRestitution } from "@/domains/conversation/pilotage-effect-restitution";
+import {
+  createToolSourceJournal,
+  partitionTurnSources,
+  recordToolSource,
+} from "@/domains/conversation/tool-source-journal";
+
+function envelope(intents: unknown[]) {
+  return {
+    schemaVersion: "ml4c-sem-qual-v1",
+    status: "QUALIFIED",
+    goal: "arbitrage",
+    intents,
+    clarifications: [],
+    replyDraft: "Je retiens ces choix.",
+  };
+}
+
+const intent = (partial: Record<string, unknown>) => ({
+  summary: "acte",
+  constraints: [],
+  dependsOn: [],
+  sourceEvidence: [],
+  parameters: {},
+  ...partial,
+});
+
+describe("human decision formalization", () => {
+  it("keeps an independent knowledge intent when one governance intent has no operation", () => {
+    const parsed = validateNoraTurnQualification(
+      envelope([
+        intent({
+          id: "decision-validation-dsi",
+          capabilityId: "d6.human_decision",
+          mode: "REQUEST_EFFECT",
+        }),
+        intent({
+          id: "acquis-delais",
+          capabilityId: "d4.record_knowledge",
+          mode: "REQUEST_EFFECT",
+          parameters: {
+            knowledgeKind: "ACQUIS",
+            knowledgeStatement: "Les délais de validation des achats courants restent à simplifier.",
+            epistemic: "hypothesized",
+          },
+        }),
+      ]),
+    );
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.value.intentAdmissionRefusals?.map((row) => row.intentId)).toEqual([
+      "decision-validation-dsi",
+    ]);
+    expect(effectIntents(parsed.value).map((row) => row.id)).toEqual(["acquis-delais"]);
+    expect(listPilotageEffectBindings(parsed.value)).toHaveLength(0);
+  });
+
+  it("blocks a knowledge intent that depends on the refused governance intent", () => {
+    const plan = planIntegratedEffectWave({
+      pendingIds: ["acquis-delais"],
+      orderedIds: ["acquis-delais"],
+      dependsOn: new Map([["acquis-delais", ["decision-validation-dsi"]]]),
+      outcomes: new Map([["decision-validation-dsi", "REFUSED"]]),
+      integratedIds: new Set(["acquis-delais"]),
+    });
+    expect(plan.ready).toEqual([]);
+    expect(plan.blocked[0]?.id).toBe("acquis-delais");
+    expect(plan.blocked[0]?.reason).toMatch(/REFUSED/);
+  });
+
+  it("still rejects a structurally invalid envelope", () => {
+    const duplicate = validateNoraTurnQualification(
+      envelope([
+        intent({ id: "same", capabilityId: "d4.record_knowledge", mode: "EXPLAIN" }),
+        intent({ id: "same", capabilityId: "d4.record_knowledge", mode: "EXPLAIN" }),
+      ]),
+    );
+    expect(duplicate.ok).toBe(false);
+    if (!duplicate.ok) expect(duplicate.reason).toBe("DUPLICATE_INTENT_ID");
+
+    const cycle = validateNoraTurnQualification(
+      envelope([
+        intent({
+          id: "a",
+          capabilityId: "d4.record_knowledge",
+          mode: "REQUEST_EFFECT",
+          dependsOn: ["b"],
+        }),
+        intent({
+          id: "b",
+          capabilityId: "d4.record_knowledge",
+          mode: "REQUEST_EFFECT",
+          dependsOn: ["a"],
+        }),
+      ]),
+    );
+    expect(cycle.ok).toBe(false);
+    if (!cycle.ok) expect(cycle.reason).toBe("DEPENDENCY_CYCLE");
+
+    const mismatch = validateNoraTurnQualification(
+      envelope([
+        intent({
+          id: "memory",
+          capabilityId: "d4.record_knowledge",
+          mode: "REQUEST_EFFECT",
+          parameters: { pilotageOperation: "RECORD_DECISION" },
+        }),
+      ]),
+    );
+    expect(mismatch.ok).toBe(false);
+    if (!mismatch.ok) expect(mismatch.reason).toMatch(/CAPABILITY_MISMATCH/);
+  });
+
+  it("admits several RECORD_DECISION intents and a transition without inventing an operation", () => {
+    const parsed = validateNoraTurnQualification(
+      envelope([
+        intent({
+          id: "dsi",
+          capabilityId: "d6.human_decision",
+          mode: "REQUEST_EFFECT",
+          parameters: {
+            pilotageOperation: "RECORD_DECISION",
+            statement: "Tout achat informatique requiert une validation DSI, quel que soit le montant.",
+          },
+        }),
+        intent({
+          id: "auto",
+          capabilityId: "d6.human_decision",
+          mode: "REQUEST_EFFECT",
+          parameters: {
+            pilotageOperation: "RECORD_DECISION",
+            statement: "Un demandeur ne peut pas approuver sa propre demande.",
+          },
+        }),
+        intent({
+          id: "transition",
+          capabilityId: "d5.pilotage_command",
+          mode: "REQUEST_EFFECT",
+          parameters: {
+            pilotageOperation: "TRANSITION_CYCLE",
+            cycleType: "CADRAGE",
+            toCycleType: "CONCEPTION_FONCTIONNELLE",
+          },
+        }),
+      ]),
+    );
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.value.intentAdmissionRefusals ?? []).toHaveLength(0);
+    const bindings = listPilotageEffectBindings(parsed.value);
+    expect(bindings).toHaveLength(3);
+    expect(bindings.every((row) => !("ambiguous" in row))).toBe(true);
+    const transition = extractPilotageBinding(parsed.value, { operation: "TRANSITION_CYCLE" });
+    expect(transition && !("ambiguous" in transition) && transition.operation).toBe(
+      "TRANSITION_CYCLE",
+    );
+  });
+
+  it("requires a bounded decision statement and ignores the raw message", () => {
+    expect(admissibleRecordDecisionStatement(undefined).ok).toBe(false);
+    expect(admissibleRecordDecisionStatement("trop court").ok).toBe(false);
+    const accepted = admissibleRecordDecisionStatement(
+      "  Tout achat informatique requiert une validation DSI.  ",
+    );
+    expect(accepted.ok).toBe(true);
+    if (accepted.ok) {
+      expect(accepted.statement).toBe(
+        "Tout achat informatique requiert une validation DSI.",
+      );
+    }
+  });
+
+  it("does not present inherited sources as readings of the current turn", () => {
+    const journal = createToolSourceJournal({
+      initialSources: [
+        {
+          kind: "WEB",
+          ref: "https://your.yale.edu/policies-procedures/3201-pr01-purchase-order-process",
+          title: "Yale",
+          coverage: "PARTIAL",
+        },
+      ],
+    });
+    recordToolSource(journal, {
+      kind: "D4",
+      ref: "doc-regles",
+      title: "Règles de validation",
+      coverage: "CONSULTED",
+    });
+    const parts = partitionTurnSources(journal);
+    expect(parts.consulted.map((source) => source.ref)).toEqual(["doc-regles"]);
+    expect(parts.inheritedUnread.map((source) => source.kind)).toEqual(["WEB"]);
+    expect(parts.discovered).toHaveLength(0);
+  });
+
+  it("states a refused governance intent without confirming a decision", () => {
+    const text = composePilotageEffectRestitution({
+      priorContent: "Je prépare l'enregistrement.",
+      effects: [
+        {
+          attempted: false,
+          operation: "RECORD_DECISION",
+          status: "NOT_EXECUTED",
+          reasonCode: "PILOTAGE_OPERATION_REQUIRED",
+          reason: "PILOTAGE_OPERATION_REQUIRED:decision-validation-dsi",
+        },
+        {
+          attempted: true,
+          operation: "RECORD_DECISION",
+          status: "APPLIED",
+          decisionId: "dec_ok",
+        },
+      ],
+    });
+    expect(text).toMatch(/n'a pas été exécutée/);
+    expect(text).toMatch(/PILOTAGE_OPERATION_REQUIRED:decision-validation-dsi/);
+    expect(text).toMatch(/bien été enregistrée/);
+  });
+});

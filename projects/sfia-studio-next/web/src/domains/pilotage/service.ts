@@ -475,7 +475,11 @@ function fromClearIntent(
     targetRef: fromDurable
       ? (qualified.restrictionTargetRefHint ?? "").trim()
       : ((body.targetRef ?? "*").trim() || "*"),
-    statement: (qualified.statement ?? qualified.objective ?? (!fromDurable ? body.statement : undefined) ?? "")
+    statement: (
+      qualified.operation === "RECORD_DECISION"
+        ? (qualified.statement ?? (!fromDurable ? body.statement : undefined) ?? "")
+        : (qualified.statement ?? qualified.objective ?? (!fromDurable ? body.statement : undefined) ?? "")
+    )
       .trim()
       .slice(0, 500),
     balanceNote: fromDurable ? "" : (body.balanceNote ?? "").trim(),

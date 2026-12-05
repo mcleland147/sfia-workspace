@@ -170,7 +170,13 @@ describe("structured output failure boundary", () => {
       ),
     );
     const verdict = validateNoraTurnQualification(parsed);
-    expect(verdict.ok).toBe(false);
+    expect(verdict.ok).toBe(true);
+    if (verdict.ok) {
+      expect(verdict.value.intentAdmissionRefusals?.[0]?.reason).toBe(
+        "PILOTAGE_OPERATION_REQUIRED:i1",
+      );
+      expect(verdict.value.intents[0]?.id).toBe("i1");
+    }
   });
 
   it("does not treat a completed qualification as a technical failure", () => {

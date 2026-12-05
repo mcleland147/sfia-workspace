@@ -2605,6 +2605,19 @@ export async function postUserMessageAndNora(
   const bindingByIntentId = new Map(
     pilotageBindings.map((b) => [b.intentId, b] as const),
   );
+  for (const refusal of qualification.intentAdmissionRefusals ?? []) {
+    ownerOutcomeByIntentId.set(refusal.intentId, "REFUSED");
+    pilotageEffectRecords.push({
+      attempted: false,
+      intentClarity: "CLEAR",
+      status: "NOT_EXECUTED",
+      reasonCode: "PILOTAGE_OPERATION_REQUIRED",
+      reason: `Opération de gouvernance absente (${refusal.reason}). Aucune décision n'est déduite du nom de l'intention.`,
+      decisionId: null,
+      source: "none",
+      semanticIntentId: refusal.intentId,
+    });
+  }
   const integratedHits = listIntegratedEffectIntents(qualification);
   const integratedOrdered = orderIntegratedEffectIntents(qualification, integratedHits);
   const integratedIds = new Set(integratedOrdered.map((i) => i.id));
@@ -5305,7 +5318,10 @@ export async function postUserMessageAndNora(
   // E07 — post-effect métier restitution: final assistant text must match Studio outcome.
   if (
     !ownershipLostBeforeD4 &&
-    (pilotageEffectRecords.some((e) => e.attempted) || authority?.attempted)
+    (pilotageEffectRecords.some(
+      (e) => e.attempted || (e.status ?? "").toUpperCase() === "NOT_EXECUTED",
+    ) ||
+      authority?.attempted)
   ) {
     assistantBody = composePilotageEffectRestitution({
       priorContent: assistantBody,

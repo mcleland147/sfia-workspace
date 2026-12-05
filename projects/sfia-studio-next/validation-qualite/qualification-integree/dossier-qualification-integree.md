@@ -1,6 +1,12 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## État courant — 05/12/2026 — RECETTE reçue, N03 non repris
+## État courant — 05/12/2026 — correctif D6 livré en DEV, non reçu
+
+PR #698 mergée (`5806a810`), CI post-merge `47514459299` SUCCESS, équivalence web avec `bcb9365d` déjà vérifiée. N03-01 PASS WITH MINOR RESERVES. N03-02 PASS. N03-03 BLOCKED jusqu'à réception de ce correctif. Diagnostic `447a9236`.
+
+Preuves de ce lot : qualification isolée, dépendances, énoncé borné, sources héritées, persistance `RECORD_DECISION` sans cycle, rejeu, refus d'énoncé vide, transition CADRAGE vers CONCEPTION_FONCTIONNELLE. Base de test `sfia_next_e2e`. Aucun LIVE Nora. RECETTE non modifiée. Les réserves UX Intervenio restent pour N04. C4/C5 historiques non rouverts. NO RELEASE. NOT ADOPTED.
+
+## État précédent — 05/12/2026 — RECETTE reçue, N03 non repris
 
 **RECETTE ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY** sur `bcb9365d02b58df22ba9091cb183ff5eb10c8108`, build `yXK9mZxCEnv10DppuYQrI`. Morris confirme le parcours Procura observé. N03-01 reste bloqué jusqu'après intégration et GO de reprise. Les réserves de pagination, de rejeu, de navigation non exhaustive, de note épistémique FACT en cas d'échec d'écriture, et les cinq échecs C4/C5 ne sont pas levées. 17 tests du delta étaient PASS à la livraison. Aucun nouvel essai LIVE dans le cycle d'intégration.
 
