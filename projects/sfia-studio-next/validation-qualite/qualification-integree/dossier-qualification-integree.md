@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## Isolation documentaire — 05/12/2026 — candidat DEV, non reçu
+
+L'incident N04-01 ne qualifie pas N04. Le correctif empêche une proposition documentaire de type invalide de rejeter une restitution cognitive admissible, et empêche cette proposition de devenir un document. Les preuves sont synthétiques et PostgreSQL de test. La reprise naturelle de N04 reste après la réception DEV. PR #699 mergée, main `c767ec60`, CI `47533254370` PASS. N01 ACCEPTED WITH MINOR RESERVES. N02 ACCEPTED WITH RESERVES. N03 ACCEPTED WITH RESERVES. N04-01 BLOCKED PENDING RECEPTION. NO RELEASE. NOT ADOPTED.
+
 ## Clôture technique N03 — 05/12/2026
 
 Les trois décisions Procura sont persistées et distinctes. La V1 du dossier `doc_8918b034` reste disponible ; la V2 `drev_66e4302a` est la révision courante et reprend l'empreinte du candidat proposé. Aucun lien d'identifiant D6 n'est stocké dans cette révision. La contradiction historique reste ouverte. Un cycle de conception a été ouvert ensuite par un message explicite, sans qualification N04. Réserves de granularité générale, de titre, de lecture D6 dédiée et de filiation documentaire maintenues. CI d'intégration encore à exécuter sur la PR. STOP avant merge.

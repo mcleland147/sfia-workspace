@@ -47,6 +47,7 @@ import { recordNoraProviderUsageWithHttpCorrelation } from "./usage-accounting";
 import { qualifiedAttachment } from "./cognitive-work-attachment";
 import {
   NoraTurnQualificationAgentSchema,
+  applyDocumentProposalIsolation,
   inspectLiveStructuredOutput,
   NoraTurnQualificationLiveOutputSchema,
   NoraTurnQualificationSchema,
@@ -387,6 +388,7 @@ export function isTechnicalSegmentBoundaryCategory(
 export function composeTechnicalBoundaryReply(
   acquisLines: string[],
   excerpts: string[] = [],
+  cause: "limit" | "schema" = "limit",
 ): {
   content: string;
   qualification: ReturnType<typeof unavailableQualification>;
@@ -396,9 +398,13 @@ export function composeTechnicalBoundaryReply(
     .filter((line) => line.length > 0)
     .slice(0, 4)
     .map((line) => (line.length > 500 ? `${line.slice(0, 500)}…` : line));
+  const lead =
+    cause === "schema"
+      ? "La sortie structurée n’est pas conforme. Aucun plafond de génération n’a été atteint."
+      : "Limite technique de génération atteinte. La qualification structurée n’a pas pu être produite.";
   return {
     content: [
-      "Limite technique de génération atteinte. La qualification structurée n’a pas pu être produite.",
+      lead,
       "Ce qui suit reprend uniquement les lectures déjà obtenues. Ce n’est pas une nouvelle investigation.",
       ...acquisLines,
       ...(readable.length > 0 ? ["Extraits disponibles :", ...readable] : []),
@@ -1021,6 +1027,8 @@ export function bindLiveStructuredOutputGuard(agent: {
     rule: null,
     detachedTitle: false,
     detachedAssessment: false,
+    documentProposalDetachReason: null,
+    adjusted: false,
     sdkRedacted: false,
     recoveredLocallyValid: false,
   };
@@ -1034,11 +1042,10 @@ export function bindLiveStructuredOutputGuard(agent: {
     capture.rule = inspection.rule;
     capture.detachedTitle = inspection.detachedTitle;
     capture.detachedAssessment = inspection.detachedAssessment;
+    capture.documentProposalDetachReason = inspection.documentProposalDetachReason;
+    capture.adjusted = inspection.adjusted;
     let prepared = output;
-    if (
-      inspection.jsonValid &&
-      (inspection.detachedTitle || inspection.detachedAssessment)
-    ) {
+    if (inspection.jsonValid && inspection.adjusted) {
       try {
         const parsed = JSON.parse(output) as unknown;
         prepared = JSON.stringify(prepareLiveStructuredOutput(parsed).value);
@@ -1061,8 +1068,13 @@ export function bindLiveStructuredOutputGuard(agent: {
         const business = validateNoraTurnQualification(parsed);
         if (business.ok) {
           capture.recoveredLocallyValid = true;
-          capture.rule = "sdk_rejected_locally_valid";
-          return business.value;
+          if (!inspection.documentProposalDetachReason) {
+            capture.rule = "sdk_rejected_locally_valid";
+          }
+          return applyDocumentProposalIsolation(
+            business.value,
+            inspection.documentProposalDetachReason,
+          );
         }
       }
       throw error;
@@ -1681,7 +1693,29 @@ async function runLiveWithToolsInner(
         stripVisualCompositionForFrozenReplies(maybeResult.finalOutput),
       );
       if (validated.ok) {
-        qualification = validated.value;
+        qualification = applyDocumentProposalIsolation(
+          validated.value,
+          structuredCapture?.documentProposalDetachReason,
+        );
+        if (structuredCapture?.documentProposalDetachReason) {
+          emitObs({
+            event_name: "d3.nora.document_proposal_isolated",
+            component: "d3.nora_adapter",
+            operation_id: input.toolScope?.operationId,
+            generation_id: generationId,
+            attempt_id: attemptId,
+            outcome: "SUCCESS",
+            policy_version: policy.policyVersion,
+            meta: {
+              zod_issue_path: structuredCapture.path,
+              validation_rule_hint: structuredCapture.documentProposalDetachReason,
+              refuse_code: "DOCUMENT_PROPOSAL_INVALID",
+              qualification_status: structuredCapture.recoveredLocallyValid
+                ? "RECOVERED"
+                : "ISOLATED",
+            },
+          });
+        }
         content = qualification.replyDraft.trim();
         providerContacted = "YES";
       } else {
@@ -1949,7 +1983,11 @@ async function runLiveWithToolsInner(
             return `${label} : ${note}`;
           })
           .filter(Boolean);
-        const boundary = composeTechnicalBoundaryReply(acquisLines, excerpts);
+        const boundary = composeTechnicalBoundaryReply(
+          acquisLines,
+          excerpts,
+          cat.category === "PROVIDER_SCHEMA_OR_OUTPUT" ? "schema" : "limit",
+        );
         return {
           generationId,
           mode: "openai-agents-sdk-live",

@@ -58,6 +58,7 @@ import {
   resolveContinuationKnowledgeSnippets,
 } from "./segment-context-efficiency";
 import {
+  documentProposalIsolationReason,
   extractKnowledgeSelectionHints,
   SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
   unavailableQualification,
@@ -1220,6 +1221,11 @@ function documentProductionFromReply(
     complete: boolean,
   ) => [...parts.filter((p) => p.id !== partId), { id: partId, title, complete }];
 
+  if (reply.qualification && documentProposalIsolationReason(reply.qualification)) {
+    return work.production?.kind === "DOCUMENT" || work.production?.kind === "SYNTHESIS"
+      ? work.production
+      : undefined;
+  }
   const proposal = reply.qualification?.documentProposal;
   if (proposal?.contentMarkdown?.trim()) {
     const capabilityIds = (reply.qualification?.intents ?? [])

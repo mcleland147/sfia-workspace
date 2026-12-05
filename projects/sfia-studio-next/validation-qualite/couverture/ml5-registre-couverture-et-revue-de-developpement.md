@@ -1,5 +1,13 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint 05/12/2026 — isolation d'une production documentaire invalide
+
+PR #699 MERGED. Main `c767ec60d52e0dedc6943fc278eb8dc25150f9cb`. CI post-merge `47533254370` PASS. N03 ACCEPTED WITH RESERVES. N04-01 observé en RECETTE : `ModelBehaviorError`, `structured_output_invalid_type`, chemin `documentProposal.title`, tour `tcmd_1a606cd8`, aucun outil, qualification UNAVAILABLE. La valeur invalide n'est pas conservée. Diagnostic `1ffbb980`.
+
+**IMPLEMENTED.** Le garde-fou SDK détache la proposition invalide. **COVERAGE VERIFIED** sur des sorties synthétiques : titre, corps, mode de fusion, forme du sous-objet, absence normale, création, révision, préparation, dépendance directe et transitive, connaissance et décision indépendantes, sélection D7 mixte, conflit de sources, JSON invalide, graphe incohérent, autorité. **DETERMINISTIC PROVEN** par le garde-fou réellement invoqué et par une intégration PostgreSQL : aucun document, aucune révision, aucun contrat ; un sujet et une décision indépendants sont écrits ; le titre de la fence refusée n'est ni affiché ni repris dans la production cognitive. **BEHAVIOR PROVEN** n'est pas déclaré : aucun nouveau LIVE, N04 non reçu.
+
+`tsc` : aucune erreur dans `src/` ; 39 erreurs historiques de tests hors de ce lot. `next lint --quiet` : 0 erreur. RECETTE non modifiée. Prochain gate : réception DEV Morris. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
 ## Checkpoint 05/12/2026 — réception RECETTE et qualification fonctionnelle N03
 
 Morris valide la réception fonctionnelle avec réserves du candidat `2fcf4c718df1e5f0e11cd102514be7ef02202da7` (RECETTE, build `0okhoVe3MrL9ZDTdYWAYr`) et la consolidation N03 avant intégration Git. État : **RECETTE ACCEPTED WITH RESERVES — N03 ACCEPTED WITH RESERVES (parcours fonctionnel observé)**. Les contrôles techniques de clôture restent requis avant PR ; aucun GO merge.

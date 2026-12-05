@@ -562,13 +562,53 @@ export function detachUnusablePreparationTitle(raw: unknown): unknown {
  * that is null or outside the admitted enum is omitted, with its explanation.
  * No label is invented. This is not a schema relaxation.
  */
+export type DocumentProposalIsolation = {
+  /** Stable Studio reason. Null when the proposal is kept or was only a null absence. */
+  reason: string | null;
+  /** True when an invalid proposal was removed so the rest of the envelope can be read. */
+  detached: boolean;
+};
+
+/**
+ * A documentProposal that cannot satisfy DocumentProposalSchema is not repaired.
+ * Null is treated as ordinary absence. A proposal kept beside documentSource
+ * stays in place so the source/proposal conflict remains visible.
+ */
+export function isolateInvalidDocumentProposal(
+  record: Record<string, unknown>,
+): DocumentProposalIsolation {
+  if (!("documentProposal" in record)) return { reason: null, detached: false };
+  const proposal = record.documentProposal;
+  if (proposal === undefined) return { reason: null, detached: false };
+  if (proposal === null) {
+    delete record.documentProposal;
+    return { reason: null, detached: false };
+  }
+  const parsed = DocumentProposalSchema.safeParse(proposal);
+  if (parsed.success) return { reason: null, detached: false };
+  if (record.documentSource != null) return { reason: null, detached: false };
+  const issue = parsed.error.issues[0];
+  const path = (issue?.path ?? []).map((part) => String(part)).join(".") || "shape";
+  const code = issue?.code ?? "invalid";
+  delete record.documentProposal;
+  return { reason: `DOCUMENT_PROPOSAL_INVALID:${path}:${code}`, detached: true };
+}
+
 export function prepareLiveStructuredOutput(raw: unknown): {
   value: unknown;
   detachedTitle: boolean;
   detachedAssessment: boolean;
+  documentProposalDetachReason: string | null;
+  adjusted: boolean;
 } {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-    return { value: raw, detachedTitle: false, detachedAssessment: false };
+    return {
+      value: raw,
+      detachedTitle: false,
+      detachedAssessment: false,
+      documentProposalDetachReason: null,
+      adjusted: false,
+    };
   }
   const record = { ...(raw as Record<string, unknown>) };
   let detachedTitle = false;
@@ -588,10 +628,26 @@ export function prepareLiveStructuredOutput(raw: unknown): {
     delete record.preparationAssessmentExplanation;
     detachedAssessment = true;
   }
-  if (!detachedTitle && !detachedAssessment) {
-    return { value: raw, detachedTitle: false, detachedAssessment: false };
+  const beforeProposal = record.documentProposal;
+  const isolated = isolateInvalidDocumentProposal(record);
+  const proposalChanged = record.documentProposal !== beforeProposal;
+  const adjusted = detachedTitle || detachedAssessment || isolated.detached || proposalChanged;
+  if (!adjusted) {
+    return {
+      value: raw,
+      detachedTitle: false,
+      detachedAssessment: false,
+      documentProposalDetachReason: null,
+      adjusted: false,
+    };
   }
-  return { value: record, detachedTitle, detachedAssessment };
+  return {
+    value: record,
+    detachedTitle,
+    detachedAssessment,
+    documentProposalDetachReason: isolated.reason,
+    adjusted: true,
+  };
 }
 
 const STRUCTURED_PATH = /^[A-Za-z0-9_.\[\]]{1,160}$/;
@@ -604,6 +660,8 @@ export type StructuredOutputInspection = {
   rule: string | null;
   detachedTitle: boolean;
   detachedAssessment: boolean;
+  documentProposalDetachReason: string | null;
+  adjusted: boolean;
 };
 
 /** Structural rejection only — never the model payload or issue message. */
@@ -619,18 +677,26 @@ export function inspectLiveStructuredOutput(text: string): StructuredOutputInspe
       rule: "json_parse",
       detachedTitle: false,
       detachedAssessment: false,
+      documentProposalDetachReason: null,
+      adjusted: false,
     };
   }
   const prepared = prepareLiveStructuredOutput(parsed);
   const local = NoraTurnQualificationLiveOutputSchema.safeParse(prepared.value);
+  const detachPath = prepared.documentProposalDetachReason
+    ?.split(":")
+    .slice(1, -1)
+    .join(".");
   if (local.success) {
     return {
       jsonValid: true,
       locallyValid: true,
-      path: null,
-      rule: null,
+      path: detachPath && STRUCTURED_PATH.test(detachPath) ? detachPath : null,
+      rule: prepared.documentProposalDetachReason ? "document_proposal_isolated" : null,
       detachedTitle: prepared.detachedTitle,
       detachedAssessment: prepared.detachedAssessment,
+      documentProposalDetachReason: prepared.documentProposalDetachReason,
+      adjusted: prepared.adjusted,
     };
   }
   const issue = local.error.issues[0];
@@ -645,6 +711,8 @@ export function inspectLiveStructuredOutput(text: string): StructuredOutputInspe
     rule,
     detachedTitle: prepared.detachedTitle,
     detachedAssessment: prepared.detachedAssessment,
+    documentProposalDetachReason: prepared.documentProposalDetachReason,
+    adjusted: prepared.adjusted,
   };
 }
 
@@ -683,7 +751,12 @@ export function validateNoraTurnQualification(raw: unknown): QualificationValida
     }
   }
   if (isolatedRefusals.length > 0) {
-    q.intentAdmissionRefusals = isolatedRefusals;
+    const prior = q.intentAdmissionRefusals ?? [];
+    const seen = new Set(prior.map((row) => row.intentId));
+    q.intentAdmissionRefusals = [
+      ...prior,
+      ...isolatedRefusals.filter((row) => !seen.has(row.intentId)),
+    ];
   }
   // C-03: prior source is authoritative; same-turn proposal must not silently compete.
   if (q.documentSource?.kind === "PRIOR_ASSISTANT_MESSAGE" && q.documentProposal) {
@@ -771,6 +844,61 @@ function expandAdmissionDependencyBlocks(q: NoraTurnQualification): void {
   if (extra.length > 0) {
     q.intentAdmissionRefusals = [...(q.intentAdmissionRefusals ?? []), ...extra];
   }
+}
+
+const DOCUMENT_PROPOSAL_ISOLATION = "documentProposalIsolation";
+
+/** Studio-owned reason kept on the qualification the service actually executes. */
+export function documentProposalIsolationReason(
+  q: NoraTurnQualification,
+): string | null {
+  const stored = (q as { documentProposalIsolation?: unknown })[DOCUMENT_PROPOSAL_ISOLATION];
+  if (typeof stored === "string" && stored.startsWith("DOCUMENT_PROPOSAL_INVALID:")) {
+    return stored;
+  }
+  return null;
+}
+
+/**
+ * Attach the detach reason to the qualification Studio executes.
+ * Documentary intents that needed the proposal are refused. Their dependents
+ * stay blocked. No title, body, or merge mode is invented.
+ */
+export function applyDocumentProposalIsolation(
+  q: NoraTurnQualification,
+  reason: string | null | undefined,
+): NoraTurnQualification {
+  if (!reason || !reason.startsWith("DOCUMENT_PROPOSAL_INVALID:")) return q;
+  (q as { documentProposalIsolation?: string })[DOCUMENT_PROPOSAL_ISOLATION] = reason;
+  delete q.documentProposal;
+  const existing = new Set((q.intentAdmissionRefusals ?? []).map((row) => row.intentId));
+  const added: Array<{ intentId: string; reason: string }> = [];
+  for (const intent of q.intents) {
+    if (existing.has(intent.id)) continue;
+    if (
+      !DOCUMENTARY_CAPS.has(intent.capabilityId) ||
+      (intent.mode !== "REQUEST_EFFECT" && intent.mode !== "PREPARE")
+    ) {
+      continue;
+    }
+    added.push({
+      intentId: intent.id,
+      reason: `${reason}:${intent.id}`.slice(0, 240),
+    });
+  }
+  if (added.length > 0) {
+    q.intentAdmissionRefusals = [...(q.intentAdmissionRefusals ?? []), ...added].slice(0, 12);
+    expandAdmissionDependencyBlocks(q);
+  }
+  return q;
+}
+
+export function admittedIntentByCapability(
+  q: NoraTurnQualification,
+  capabilityId: StudioCapabilityId,
+): QualifiedIntentItem | undefined {
+  const blocked = refusedIntentIds(q);
+  return q.intents.find((intent) => intent.capabilityId === capabilityId && !blocked.has(intent.id));
 }
 
 export function unavailableQualification(reason: string, replyDraft = ""): NoraTurnQualification {

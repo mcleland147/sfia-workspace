@@ -133,8 +133,10 @@ import {
   type DocumentProposalExtract,
 } from "./document-act";
 import {
+  admittedIntentByCapability,
   deriveThreadTurnKind,
   documentaryMaterializeIntents,
+  documentProposalIsolationReason,
   effectIntents,
   extractKnowledgeProposals,
   summarizeKnowledgeProposals,
@@ -1909,12 +1911,25 @@ export async function postUserMessageAndNora(
         cognitiveWorkId = turn.conductor.workId || null;
       }
       reply = turn;
+      const isolatedProposal = reply.qualification
+        ? documentProposalIsolationReason(reply.qualification)
+        : null;
+      if (isolatedProposal && reply.qualification) {
+        const kept = { ...reply.qualification };
+        delete kept.documentProposal;
+        reply = {
+          ...reply,
+          content: stripContractualDocumentFences(reply.content),
+          qualification: kept,
+        };
+      }
       // C20 / ML5 Option B: consolidated cognitive DOCUMENT body is the canonical
       // content when it belongs to the *current* documentary production.
       // Never silently replace a revise/create proposal with an APPEND that still
       // carries a prior completed document from the same cognitive work.
       const consolidated = turn.conductor.production;
       if (
+        !isolatedProposal &&
         consolidated?.kind === "DOCUMENT" &&
         consolidated.contentMarkdown?.trim() &&
         reply.qualification
@@ -2004,10 +2019,11 @@ export async function postUserMessageAndNora(
           // structured fields only fill the admitted mission. They do not
           // authorize a DRAFT, including on a documentary turn.
           const wantsPrepare = contractPreparationAdmitted(reply.qualification);
+          const admittedContract = reply.qualification
+            ? admittedIntentByCapability(reply.qualification, "d7.prepare_cursor_contract")
+            : undefined;
           const intentProd = wantsPrepare
-            ? reply.qualification?.intents
-                ?.find((i) => i.capabilityId === "d7.prepare_cursor_contract")
-                ?.parameters?.productionInstruction?.trim()
+            ? admittedContract?.parameters?.productionInstruction?.trim()
             : "";
           const thisTurnInstruction = wantsPrepare
             ? reply.cursorContractProduction?.productionInstruction?.trim() ||
@@ -2017,9 +2033,7 @@ export async function postUserMessageAndNora(
             : "";
           const thisTurnCriteriaRaw = wantsPrepare
             ? (reply.cursorContractProduction?.acceptanceCriteria ??
-              reply.qualification?.intents?.find(
-                (i) => i.capabilityId === "d7.prepare_cursor_contract",
-              )?.parameters?.acceptanceCriteria ??
+              admittedContract?.parameters?.acceptanceCriteria ??
               reply.qualification?.acceptanceCriteria ??
               [])
             : [];
@@ -2061,9 +2075,9 @@ export async function postUserMessageAndNora(
             const observedSources = Array.isArray(reply.observedToolSources)
               ? reply.observedToolSources
               : [];
-            const prepareIntent = reply.qualification?.intents?.find(
-              (intent) => intent.capabilityId === "d7.prepare_cursor_contract",
-            );
+            const prepareIntent = reply.qualification
+              ? admittedIntentByCapability(reply.qualification, "d7.prepare_cursor_contract")
+              : undefined;
             const production = reply.cursorContractProduction;
             const parameters = prepareIntent?.parameters;
             const operation =
@@ -2605,8 +2619,13 @@ export async function postUserMessageAndNora(
   const bindingByIntentId = new Map(
     pilotageBindings.map((b) => [b.intentId, b] as const),
   );
+  let isolatedDocumentRefusal = false;
   for (const refusal of qualification.intentAdmissionRefusals ?? []) {
     ownerOutcomeByIntentId.set(refusal.intentId, "REFUSED");
+    if (refusal.reason.startsWith("DOCUMENT_PROPOSAL_INVALID:")) {
+      isolatedDocumentRefusal = true;
+      continue;
+    }
     const dependencyBlocked = refusal.reason.startsWith("ADMISSION_DEPENDENCY_BLOCKED:");
     const intent = qualification.intents.find((row) => row.id === refusal.intentId);
     const reason = dependencyBlocked
@@ -4548,6 +4567,27 @@ export async function postUserMessageAndNora(
   let missionProjection: MissionProjection | null = null;
   let continueFailedAfterEffect = false;
   let assistantBody = reply.content;
+  if (isolatedDocumentRefusal && documentSave?.status !== "AVAILABLE") {
+    assistantBody = stripContractualDocumentFences(assistantBody);
+    const reviseRefused = qualification.intents.some(
+      (intent) =>
+        intent.capabilityId === "d4.revise_document" &&
+        (qualification.intentAdmissionRefusals ?? []).some(
+          (row) =>
+            row.intentId === intent.id && row.reason.startsWith("DOCUMENT_PROPOSAL_INVALID:"),
+        ),
+    );
+    documentSave = {
+      act: reviseRefused ? "REVISE" : "CREATE",
+      status: "NOT_EXECUTED",
+      reason: "DOCUMENT_PROPOSAL_INVALID",
+    };
+    const notice =
+      "La production documentaire n'a pas été retenue : sa forme n'était pas recevable. Aucun document n'a été créé ou révisé.";
+    if (!assistantBody.includes(notice)) {
+      assistantBody = [assistantBody.trim(), notice].filter((part) => part.length > 0).join("\n\n");
+    }
+  }
 
   if (
     !ownershipLostBeforeD4 &&
@@ -5329,7 +5369,12 @@ export async function postUserMessageAndNora(
   }
 
   // P1: never strip+reinject when concurrent fence was invalid or divergent.
-  if (durableProposal && !ownershipLostBeforeD4 && !proposalAuthorityConflict) {
+  if (
+    durableProposal &&
+    !isolatedDocumentRefusal &&
+    !ownershipLostBeforeD4 &&
+    !proposalAuthorityConflict
+  ) {
     const narrative = stripContractualDocumentFences(assistantBody);
     const fenced = serializeProposalFence(durableProposal);
     assistantBody = [narrative.trimEnd(), fenced].filter((s) => s.length > 0).join("\n\n");

@@ -1,6 +1,14 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 05/12/2026 — réception RECETTE et qualification fonctionnelle N03
+## ÉTAT COURANT — 05/12/2026 — isolation d'une production documentaire invalide
+
+PR #699 est mergée. Main distante : `c767ec60d52e0dedc6943fc278eb8dc25150f9cb`. CI post-merge `47533254370` : 5 jobs SUCCESS. N03 reste ACCEPTED WITH RESERVES. N04 a été ouvert puis interrompu par l'incident N04-01 : le tour `tcmd_1a606cd8` de Procura est resté UNKNOWN parce que `documentProposal.title` n'avait pas le type attendu. La sortie brute n'est pas conservée. Le diagnostic est le handoff `1ffbb9806c18b43b65b4227c3217e2b47e944e52`.
+
+Le correctif détache une `documentProposal` structurellement invalide sans inventer de titre, de corps ou de mode de fusion. La réponse cognitive admissible est conservée. Une intention documentaire qui avait besoin de cette production est refusée, ainsi que ses dépendances directes et transitives. Une connaissance ou une décision indépendante reste admissible. L'absence normale de proposition ne crée pas de refus. Un conflit `documentSource` / `documentProposal` reste un rejet de l'enveloppe. Aucun nouveau plafond, aucun nouvel appel fournisseur, aucune migration.
+
+Preuves de ce lot : sorties synthétiques, garde-fou SDK, une intégration PostgreSQL sur `sfia_next_e2e` sans création ni révision documentaire, avec un sujet de connaissance et une décision indépendants. N04 n'est pas reçu. N04-01 reste bloqué jusqu'à la réception DEV. RECETTE `2fcf4c71` n'est pas modifiée. R5 IN PROGRESS. ML5 OPEN. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. STOP avant la réception DEV Morris.
+
+## État précédent — 05/12/2026 — réception RECETTE et qualification fonctionnelle N03
 
 Morris valide la réception fonctionnelle avec réserves du candidat `2fcf4c718df1e5f0e11cd102514be7ef02202da7` (RECETTE, build `0okhoVe3MrL9ZDTdYWAYr`) et la consolidation N03 avant intégration Git. État : **RECETTE ACCEPTED WITH RESERVES — N03 ACCEPTED WITH RESERVES (parcours fonctionnel observé)**. Les contrôles techniques de clôture restent requis avant PR ; aucun GO merge.
 

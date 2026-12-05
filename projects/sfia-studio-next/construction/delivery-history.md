@@ -1,3 +1,11 @@
+## Livraison DEV — 05/12/2026 — isolation d'une production documentaire invalide
+
+Base `c767ec60d52e0dedc6943fc278eb8dc25150f9cb`, PR #699 mergée, CI post-merge `47533254370` PASS. N03 ACCEPTED WITH RESERVES. Incident N04-01 : tour `tcmd_1a606cd8`, qualification indisponible, chemin `documentProposal.title`, type invalide, aucun effet propriétaire. Diagnostic `1ffbb9806c18b43b65b4227c3217e2b47e944e52`.
+
+Le garde-fou de sortie structurée retire la proposition invalide et conserve le motif jusqu'à l'admission. Les intentions `d4.create_document` et `d4.revise_document`, en PREPARE ou REQUEST_EFFECT, sont refusées. Leurs dépendants sont bloqués. Le repli par fence, consolidation ou titre dérivé ne reconstruit pas la production refusée. Une sortie qui reste non récupérable est dite non conforme, sans être présentée comme un plafond de génération.
+
+Environnement autorisé : DEV uniquement. RECETTE sur le port 3200, SHA `2fcf4c71`, non modifiée. Aucune réception DEV n'est déclarée. N04-01 BLOCKED PENDING RECEPTION. N04-02 EXERCÉ — NON QUALIFIÉ. N04-03 et N04-04 NOT RUN.
+
 ## Clôture technique N03 — 05/12/2026 — lectures RECETTE
 
 Lecture seule après la réception fonctionnelle. Aucun rejeu.
