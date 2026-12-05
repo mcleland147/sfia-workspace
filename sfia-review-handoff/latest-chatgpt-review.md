@@ -1,118 +1,113 @@
-# Revue — cycle de vie des relations de connaissance
+# Revue — DEV-02, contradiction absente du Journal
 
 Date : 2026-12-05
-Mandat : complément du macro-lot de cohérence sémantique. Pas de RECETTE, pas de PR, pas de reprise N03.
-Profil : Standard. Cycle 08.
+Mandat : contrôle causal ciblé, lecture seule. Aucune modification produit.
+Profil : Standard. Cycle 09.
 
-## 1. Git
+## 1. Git et runtime
 
 | Repère | Valeur |
 | --- | --- |
 | Branche | fix/next-knowledge-semantic-consistency |
-| Commit | ae6709af7ec867ca3501706fc540d346f31f6687 |
+| HEAD | ae6709af7ec867ca3501706fc540d346f31f6687 |
 | Parent | a9e335c37e8e6dc4a31bfdb10a89f11bcb43ae52 |
-| Arbre | 6d0117ec4d7a70f43bc623b7bbf03ed26d038498 |
-| web | a186fe8b0e2b17e7a7f9049f15255317a7fe072f |
-| web/src | e50b7626ced3080cf59f81ce93d5db72488dc875 |
-| main | 8f8001420818415b9e986c55cf96bb98704b57d4 |
-| Parent documentaire | 5660c0bc, inchangé |
-| Handoff précédent | 53d27b56c5792d2c0bdf49e2113881f6d3652f33 |
+| Arbre / web / web/src | 6d0117ec / a186fe8b / e50b7626 |
+| main | 8f800142 |
+| Handoff précédent | db895b97 |
+| DEV | PID 77669, cwd du worktree candidat, port 3100, build AwX5Vyi2Ll3v8ICF01Wuz |
+| RECETTE | PID 33403, build XMT3gYy4lti5CIgYu3bWO, non consultée en écriture |
 
-Le complément est un fast-forward. Aucun fichier hors liste. `ProjectJournal.tsx` et `tokens.css` ne sont pas retouchés. Aucune migration.
+Transactions DEV : BEGIN READ ONLY / COMMIT. Aucune écriture, aucun replay, aucun appel fournisseur.
 
-Lien : https://github.com/mcleland147/sfia-workspace/commit/ae6709af7ec867ca3501706fc540d346f31f6687
+## 2. Tour DEV-02
 
-Diff du complément : 19 fichiers, +1058 / −63, de `a9e335c3` à `ae6709af`.
+Projet Equipéo `proj_f25869b4-bb22-4e67-aa82-73e3c3de5446`.
+Préparation `prep_d58911ab-bd5c-4ee1-87db-07c0d9485d75`.
+Conversation `conv_fa0a135d-1bc5-4870-8c70-32c4bf4eb957`.
+Tour `tcmd_54b51c3e-827a-498b-8a82-28e24eb6292b`, COMPLETE, 2026-12-05 07:31:04Z.
+Message Pilote `msg_6b76b7c6-4a2e-4614-92c3-dd37bf69db3b`.
+Réponse `msg_04baed39-791c-4449-9877-19644d2c38c8`, 07:31:30Z. Son ouverture dit que les deux informations sont en contradiction sur le même périmètre.
+Génération `gen_62d72f23-2794-4c75-bfeb-1b3def146c92`.
+Travail `cgw_47fbd67b-4e67-46e0-b3ef-4b7559c11444`, révision 20, un segment.
+Qualification QUALIFIED, workDisposition AWAIT_PILOT.
+`toolCallsObserved` = 1. Le détail de cet appel n'est pas une liste : NON OBSERVE pour le nom de l'outil.
+`humanDecisionCreated` false. `preparedContract` null.
+Aucune décision humaine ni contrat créé sur le projet entre 07:27 et 07:32 UTC.
 
-## 2. Écarts et contrat retenu
+## 3. Qualification réellement consommée
 
-### Résolution
+`contradictions` : null.
+La chaîne `materialContradiction` n'apparaît nulle part dans le résultat du tour.
 
-Nora doit qualifier `resolutionQualification` : `FACTUAL`, `NOT_RESOLUTIVE` ou `AUTHORITY`. Une clôture FACTUAL exige une justification et `resolutionSourceIds`. Studio vérifie que chaque identifiant est un message accessible du projet. Le message du tour n'est pas utilisé s'il n'est pas cité. `NOT_RESOLUTIVE` et l'absence de qualification laissent la relation ouverte. `AUTHORITY` la laisse ouverte et n'écrit ni décision ni restriction.
+Trois intentions `d4.record_knowledge`, REQUEST_EFFECT, `dependsOn` vide, `subjectId` `subj_dc464a6d-8acf-4c35-9610-06cefd7036a1`, `supersedesAcquisId` null, `relevantAcquisIds` null, `materialContradiction` null :
 
-### Vagues
+- `sujet-transferts`, SUBJECT, epistemic limited, 449 caractères.
+- `information-referents`, ACQUIS, epistemic limited, 261 caractères.
+- `arbitrage-validation-transfert`, OPEN_POINT, epistemic limited, 276 caractères.
 
-Le conducteur conserve `createdAcquisByIntentId` d'une vague à l'autre et le passe à `maybeCapitalizeFromExchange`. `rewriteConfirmedAcquisRefs` remplace l'identifiant d'intention par l'acquis confirmé. Une intention intégrée qui n'a pas produit d'acquis bloque la référence. Un acquis réussi et une relation échouée sur la même intention donnent PARTIAL, qui ne satisfait pas une dépendance.
+Effets appliqués, et seulement ceux-là :
 
-### Restitution
+- point ouvert `opn_f7ab9003-6be4-477b-a078-f1e65c30ef6b`
+- acquis `acq_539aafad-ea28-4739-ae71-e7593fa869bc`
+- sujet et synthèse `ksr_17027bb8-4ef4-44f1-ad0a-8d74196254c2`, révision 3
 
-`knowledge_relation` a un libellé « contradiction ». Le texte dit si elle reste ouverte, si elle est résolue sur la source qualifiée, ou pourquoi elle est refusée. Les identifiants techniques ne sont pas dans la phrase.
+L'activité affiche trois enregistrements COMPLETED. Aucune ligne de contradiction. Cela correspond à l'absence d'effet `knowledge_relation`, pas à un filtre d'affichage.
 
-### Reprise
+Le contexte sélectionné pour le tour contient déjà l'acquis antérieur `acq_1032a85f-f192-45cc-84f0-9300a8845148` dans `knowledgeSelection.selectedAcquisIds`, avec quatre autres acquis. Méthode `bounded-resource-listing`, 17 acquis courants.
 
-`reconstituteConfirmedD4Effects` retrouve une relation seulement si `generationId` du payload correspond. Un message partagé avec une autre génération ne l'attribue pas.
+## 4. Les deux connaissances
 
-### Contexte cognitif
+Même propriétaire, même projet, même préparation, même sujet, toutes deux CURRENT, kind HYPOTHESIS.
 
-`selectRelevantKnowledgeContext` ajoute jusqu'à trois lignes `CONTRADICTION_OUVERTE` lorsque la relation touche un acquis ou un sujet déjà sélectionné. L'outil `read_subject_knowledge` n'a pas été modifié : son fichier est hors de la liste autorisée. C'est une réserve, pas un second moteur.
+- `acq_1032a85f`, 07:27:41Z : tout transfert entre établissements doit être validé par le responsable du parc.
+- `acq_539aafad`, 07:31:30Z : les référents indiquent que le référent du site d'origine peut valider sans le responsable du parc ; la règle applicable reste non tranchée.
 
-### Transactions
+Un acquis plus ancien du même sujet, `acq_7db71890` du 03/12 08:01Z, décrit le circuit d'origine, de validation centrale et de confirmation destinataire. Il est aussi CURRENT. Il n'a pas été référencé par une relation.
 
-La supersession revérifie l'acquis sous `FOR UPDATE` avant d'écrire. L'admission revérifie les deux acquis sous verrou après le verrou du sujet. Un acquis qui n'est plus CURRENT refuse l'ouverture. L'événement historique n'est pas converti en résolution. À timestamps égaux, l'ordre suit l'identifiant d'événement. Un RESOLVED sans OPEN préalable est ignoré.
+Sujet `subj_dc464a6d` « Transferts entre sites », ACTIVE, créé le 2026-12-03 08:01:52Z, parent `subj_7107ee1e`, `project_id` et `preparation_id` renseignés. Synthèses 1 (03/12), 2 (07:27), 3 (07:31).
 
-Le comptage des décisions et restrictions dans la transaction détecte une écriture accidentelle. Le module n'a pas de chemin d'écriture vers ces tables.
+## 5. Persistance et projection
 
-## 3. Oracles
+Aucun événement `KNOWLEDGE_RELATION_ASSERTED` ou `KNOWLEDGE_RELATION_RESOLVED` pour ce sujet, cette préparation, ni dans toute la base DEV (compte 0).
 
-Base `sfia_next_e2e`, port 5433.
+`admitMaterialContradiction` n'a donc rien reçu. La projection ne peut afficher que des relations admises et encore courantes. La section vide est la conséquence, pas la cause.
 
-| Oracle | Résultat |
-| --- | --- |
-| QA-C01 sans source constitutive | FAILED `RELATION_RESOLUTION_SOURCE_REQUIRED`, contradiction toujours ouverte |
-| QA-C02 message présent mais NOT_RESOLUTIVE | FAILED `RELATION_RESOLUTION_NOT_QUALIFIED`, pas de clôture |
-| QA-C03 FACTUAL avec le message lu, alors que le message du tour est un autre | AVAILABLE, assertion et résolution toutes deux présentes, Journal sans contradiction courante |
-| QA-C04 AUTHORITY | FAILED `RELATION_AUTHORITY_REQUIRES_D6`, décisions et restrictions inchangées |
-| QA-C05 source absente | FAILED `RELATION_RESOLUTION_SOURCE_UNVERIFIED` |
-| QA-C06 vague suivante | `priorConfirmedAcquisByIntent` résout `paris` vers l'acquis confirmé, relation AVAILABLE. Le conducteur passe cette map : le fichier `conversation/service.ts` contient l'appel |
-| QA-C07 référence non confirmée | le séquenceur bloque l'intention |
-| QA-C08 acquis réussi et relation échouée | PARTIAL |
-| QA-C09 restitution | « reste ouverte » et « source constitutive », aucun `acq_` ni `krel:` dans le texte |
-| QA-C10 reconstitution | la génération `gen-wave-2` retrouve la relation ; `gen-other` avec le même message ne la retrouve pas |
-| QA-C11 continuité | `selectRelevantKnowledgeContext` émet `CONTRADICTION_OUVERTE` |
-| QA-C12 silence et rejeu | conservés par la suite du premier correctif, toujours verte |
-| QA-C13 deux supersessions simultanées | une AVAILABLE, une FAILED `SUPERSEDES_NOT_CURRENT` |
-| QA-C14 admission et supersession simultanées | l'acquis de base finit SUPERSEDED, aucune relation présentée comme résolue |
-| QA-C15 timestamps égaux | l'identifiant d'événement départage ; un RESOLVED isolé est ignoré |
-| QA-C16 historique | un OPEN dont l'acquis n'est plus courant n'est pas une résolution |
-| QA-C17 synthèse dépendante | une relation FAILED bloque l'intention de synthèse qui en dépend |
-| QA-C18 non-régression | suite sémantique 5/5, révisions Journal 19/19, admission D4/D7 PostgreSQL 7/7, admission unitaire 3/3 |
+Le code servi, `knowledge-relations.ts`, exige pour une ouverture : deux acquis, même propriétaire, même préparation, même projet, même sujet, statut CURRENT. Il n'y a pas de condition sur la date de création du sujet. Les deux acquis DEV-02 satisfont ces champs. Aucune relation postérieure au correctif n'existe en DEV pour servir de comparaison positive : NON OBSERVE sur ce point seulement.
 
-Le jugement LIVE de Nora n'est pas exercé. Une qualification injectée ne prouve pas que le modèle émettra `resolutionQualification` et les bonnes sources.
+## 6. Matrice
 
-## 4. UX préservée
+| Hypothèse | Preuve | Conclusion |
+| --- | --- | --- |
+| H1 qualification structurée absente | `materialContradiction` null sur les trois intentions ; `contradictions` null ; la chaîne est absente du résultat ; la réponse en parle | CONFIRMED |
+| H2 références indisponibles | `acq_1032a85f` est dans `selectedAcquisIds` avant l'écriture du nouvel acquis | REFUTED |
+| H3 conduction ou admission | trois effets APPLIED, aucun effet `knowledge_relation`, aucune erreur d'admission | REFUTED |
+| H4 projection | zéro événement à projeter | REFUTED |
+| H5 sujets historiques incompatibles | identité, rattachement et statut CURRENT complets ; pas de filtre de date | REFUTED FOR OBSERVED DATA |
+| H6 autre cause | la rupture est H1 | NOT ESTABLISHED |
 
-Aucune modification de `ProjectJournal.tsx` ni de `tokens.css`. Journal DEV Equipéo rechargé après le nouveau build : l'acquis long est d'abord un aperçu, puis « Replier » et le texte intégral une seule fois.
+Première rupture : la qualification finale consommée. La compréhension est dans la réponse. Elle n'est pas devenue une proposition D4. L'extraction, la conduction, l'admission et la projection n'ont rien eu à traiter.
 
-## 5. DEV
+Le contrat était pourtant disponible dans le build : `nora-adapter.ts` ligne 1463 demande `materialContradiction` avec des identifiants `acq_*` ou d'intention. Le champ du schéma est optionnel. Son omission est une qualification valide, et elle produit zéro relation.
 
-| Champ | Valeur |
-| --- | --- |
-| URL | http://127.0.0.1:3100 |
-| SHA | ae6709af7ec867ca3501706fc540d346f31f6687 |
-| Build | AwX5Vyi2Ll3v8ICF01Wuz |
-| PID | 77669 |
-| Base | 127.0.0.1:5433 / sfia_next_dev |
-| Schéma | 031 |
-| Version | 0.0.0-dev |
-| Login | HTTP 200, marqueur de build présent |
+## 7. DEV-01, 07:27Z
 
-Ancien DEV `sxVGDxn7TbA7cPR8RBkaN` / PID 68647 arrêté. Son arbre de travail reste en place.
+Tour `tcmd_6f4bb94e-8a71-4485-b609-50c76fd17563`, message `msg_29de6fe4`. Quatre acquis CURRENT créés à 07:27:41Z, aucun remplacé :
 
-RECETTE inchangée : PID 33403, build `XMT3gYy4lti5CIgYu3bWO`. Procura : 2 documents, 8 acquis courants, 1 synthèse sur le sous-sujet, contrat `tctr_916d77f8-c56c-4881-a074-610afe7e2819` DRAFT v1.
+- Lyon, 200 ordinateurs portables, `acq_02174456`, sujet parent.
+- Paris, 150 ordinateurs portables, `acq_7f2320d9`, sujet parent.
+- Interdiction d'auto-validation d'une restitution, `acq_2d456f1f`.
+- Validation des transferts par le responsable du parc, `acq_1032a85f`.
 
-## 6. Régularisation du premier correctif
+Aucune décision humaine ni contrat dans la fenêtre. La synthèse des transferts passe en révision 2. Aucune relation.
 
-Le handoff `53d27b56` décrivait `a9e335c3` sans coller le module entier. Ce module est `web/src/domains/knowledge/knowledge-relations.ts`. Le complément l'étend ; il ne le remplace pas. Les tests PostgreSQL du premier lot restent dans `knowledge-semantic-consistency.pg.test.ts` et passent encore, avec une seule adaptation : la résolution réussie cite désormais explicitement sa source et la qualification FACTUAL. Le dépliage observé le 05/12 sur Equipéo, puis revu après ce build, montre l'aperçu puis le texte unique.
+## 8. Suite minimale
 
-## 7. Réserves
+Pas de migration. Pas de réintroduction du détecteur lexical. Pas de réécriture des acquis du 03/12.
 
-- `read_subject_knowledge` ne liste pas encore les contradictions. Le contexte initial du tour, lui, les reçoit.
-- Nora LIVE n'a pas été observée.
-- C4/C5, révocation, WEB/PDF, modèle UNVERIFIED, délégation et Git LIVE, FinOps, ruleset sans gate Next, Figma non relu : inchangés.
-- N03 BLOCKED.
+Si Morris le décide, un ajustement ciblé du contrat de sortie : lorsqu'une réponse qualifie deux acquis courants du même sujet comme incompatibles, et que leurs identifiants sont dans le contexte, la qualification doit porter `materialContradiction` en OPEN. Le schéma le permet déjà. Ce tour ne sera pas rejoué ici. DEV-03 reste en attente. N03 reste bloqué.
 
-## 8. Verdict
+## 9. Verdict
 
-DEV DELIVERED WITH RESERVES — READY FOR MORRIS TEST
+DIAGNOSTIC COMPLETE — CAUSE CONFIRMED
 
-Aucune réception anticipée. Aucune livraison RECETTE. Aucune PR.
+DEV-02 reste PARTIAL. Aucune modification produit.
