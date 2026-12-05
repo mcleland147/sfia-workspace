@@ -1,3 +1,9 @@
+# Note factuelle de réception — 05/12/2026
+
+**DEV ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, réception bornée prononcée par Morris le 05/12/2026 sur `8381029883d8db4973434b32eb27ca1a71ff5426`, build DEV `lES-9GAY23NbNuye9uBQm`. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md).
+
+Equipéo : proposition et admission LIVE d'une relation OPEN puis résolution sur confirmation rapportée du Pilote ; continuité cognitive et consolidation des sujets liés sur demande observées. Les effets propriétaires restent distincts de l'agrégat de conduite ; la dernière production mixte affiche LIMITÉ (4 DONE, 1 FAILED), le refus reste visible. Cause du refus et historique DB à confirmer. Ce constat ne modifie ni le contrat d'autorité ni le conducteur ; aucune propagation automatique des synthèses. La preuve de résolution documentaire par ID de document reste limitée : vérifier version constitutive et provenance avant RECETTE. Voir dossier de qualification et Roadmap pour gates et réserves.
+
 # Complément 05/12/2026 — effets distingués
 
 Le conducteur conserve le résultat agrégé de l'intention pour l'ordre des vagues. La restitution liste séparément la synthèse écrite et la relation refusée. Le motif de rattachement distingue un autre projet, un rattachement non établi et des sujets différents.

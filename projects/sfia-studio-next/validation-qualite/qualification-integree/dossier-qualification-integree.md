@@ -1,5 +1,19 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## État courant — 05/12/2026 — réception DEV du correctif Journal, préparation RECETTE
+
+**DEV ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, réception fonctionnelle bornée prononcée par Morris le 05/12/2026 sur `8381029883d8db4973434b32eb27ca1a71ff5426`, build DEV `lES-9GAY23NbNuye9uBQm`. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md) ; [diagnostic résiduel](https://github.com/mcleland147/sfia-workspace/blob/326ddd440a3de4709540a08855b8f70c657abb74/sfia-review-handoff/latest-chatgpt-review.md).
+
+Equipéo : DEV-01 coexistence des quatre acquis et absence de fausse contradiction sur le scénario (comptage Cursor). DEV-02 initial 07:31 UTC PARTIAL historique conservé ; essai 08:43 UTC : relation OPEN persistée entre acq_1032a85f et acq_539aafad, seconde proposition inter-sujets refusée. DEV-03 (10:56 CET) : consultation du sous-sujet, continuité cognitive sans nouvel effet affiché ; focus Journal → message exact après envoi confirmé par Morris. DEV-04 (10:58–11:01 CET) : confirmation rapportée du responsable du parc, validation centrale avant expédition, pas de délégation locale ; aucune prétention de lecture d'un document officiel distinct ; activité COMPLETE, 3 DONE dont résolution sourcée, contradiction absente de la vue ouverte, point sur l'autorité retiré, synthèse du sous-sujet actualisée. Parent encore obsolète, puis consolidé sur demande à 11:04 CET (captures 11:06–11:09) : parent et scénario cohérents, aucune contradiction ouverte visible, questions opérationnelles préservées, divergence dite résolue historiquement ; COMPLETE, production LIMITÉE, 4 DONE / 1 FAILED, consultation LIMITÉE. Statuts DB, sources persistées, compteurs D6/D7 des derniers tours NON OBSERVÉS directement ; aucun nouvel arbitrage/contrat affiché. Consolidation cognitive sur demande, pas de propagation automatique.
+
+Réserves : motif et impact du dernier refus de capitalisation, conservation DB des relations/révisions historiques, restitution exacte du cas mixte de deux contradictions non rejoué ; admission par ID de document moins stricte que par révision (version constitutive et message source à sécuriser) ; pagination partielle, idempotence du rejeu conducteur et autres cas navigateur non exhaustifs. Un refus légitime ne doit pas être contourné.
+
+### Procura — état de reprise après livraison et gates
+
+N01 ACCEPTED WITH MINOR RESERVES ; N02 ACCEPTED WITH RESERVES BY MORRIS ; N03-01 incident historique conservé (tour `tcmd_ed73b32a-2d5b-4dca-9aa7-cb008f1034ac`, 05/12 à 07:07–08 CET, Règles de validation et variations locales). Raisonnement Nora favorable ; deux fausses contradictions lexicales ont bloqué la synthèse rev1 après capitalisation des trois hypothèses compatibles (seuils 1000/5000 €, DSI quelle que soit la somme, pas d'auto-validation). RECETTE dernier état attesté : 2 documents v1, 8 acquis CURRENT au total, 3 sur le sous-sujet, contrat historique `tctr_916d77f8-c56c-4881-a074-610afe7e2819` DRAFT v1 ; aucune réinitialisation ni correction rétroactive autorisée. Après livraison, contrôler les données conservées et l'absence de fausse contradiction ; réception puis intégration et GO de reprise. Reprendre N03-01 au point de continuité utile, sans injection automatique ni rejeu N01/N02 ; décision humaine explicite et révision v1/v2 restent à exercer.
+
+GO Morris : consolidation documentaire sur la branche candidate, puis préparation/livraison RECETTE par Cursor ; contrôles read-only ciblés, traitement minimal de la provenance avant promotion, tests utiles seulement, publication du code effectivement servi. Si le code change, nouveau SHA et qualification du delta avant réception. Pas de migration, réinitialisation, nouvel appel fournisseur de preuve ou nouveau moteur. Réception RECETTE, intégration PR/CI, merge et reprise N03 restent distincts et soumis aux gates Morris ; regrouper les travaux d'intégration après réception. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / N03 BLOCKED / N03-02 ON HOLD / N03-03/04 NOT RUN / N04–N08 NOT RUN / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+
 ## Complément 05/12/2026 — qualification, provenance, conduction et navigation
 
 Le conducteur conversationnel, transport substitué, admet dans un seul tour une relation qui référence un acquis créé dans une vague précédente de la même génération. PostgreSQL refuse la clôture par un message assistant et par une révision de Nora, et l'accepte sur une révision primaire. `read_subject_knowledge` relit la relation ouverte. Le positionnement dans le viewport est une épreuve navigateur distincte des tests d'état. Le jugement LIVE de Nora n'est pas exercé. DEV-01 reste PASS sur son scénario. DEV-02 reste PARTIAL. N03 BLOCKED.
@@ -14,7 +28,7 @@ Les oracles QA-C01 à QA-C17 sont exécutés sur `sfia_next_e2e` ou sur le séqu
 Le lot corrige le veto lexical, la supersession heuristique et la répétition au dépliage. Les preuves exécutées sont des tests déterministes et PostgreSQL sur `sfia_next_e2e`. Elles ne prouvent pas le jugement LIVE de Nora. N03 reste bloqué. Aucune livraison RECETTE, aucune adoption.
 
 
-## Réception N02 Procura — 05/12/2026 — état courant
+## Réception N02 Procura — 05/12/2026 — checkpoint historique
 
 PR #697 mergée le 05/12/2026 à 05:47:59 UTC ; `main@8f8001420818415b9e986c55cf96bb98704b57d4`, parents `44130ac2` et `1434b5f5`, arbre dépôt `8afb0ccba433f6380a8aeaf70fc0a77e68d13790`. CI Next post-merge SUCCESS (5 jobs), CI historique SUCCESS sur PR et non déclenchée sur le merge hors périmètre. Git, filiation, arbres et CI vérifiés par ChatGPT. POST-MERGE COMPLETE WITH RESERVES.
 

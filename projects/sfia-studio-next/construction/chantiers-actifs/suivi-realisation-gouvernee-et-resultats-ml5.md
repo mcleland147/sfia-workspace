@@ -1,6 +1,14 @@
 # SFIA Studio Next — Suivi des travaux ML5 : réalisation gouvernée, résultats et continuité
 
-## Checkpoint courant — 05/12/2026 : reprise de la qualification intégrée après correctif cognitif
+## Checkpoint courant — 05/12/2026 — Journal reçu en DEV, préparation RECETTE
+
+**DEV ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, réception bornée prononcée par Morris le 05/12/2026 sur `8381029883d8db4973434b32eb27ca1a71ff5426`, build DEV `lES-9GAY23NbNuye9uBQm`. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md).
+
+Campagne active Procura : N01 et N02 reçus avec réserves ; N03-01 bloqué sur fausses contradictions lexicales et synthèse non actualisée. Le correctif a démontré sur Equipéo la création, la continuité, la résolution LIVE sur message Pilote, la consolidation cognitive sur demande et la navigation exacte. Détails et limites dans le [dossier de qualification](../../validation-qualite/qualification-integree/dossier-qualification-integree.md). Les réserves D6/D7, C4/C5, WEB/PDF, modèle, délégation, Git LIVE, FinOps et sécurité ne sont pas requalifiées.
+
+Morris valide la réception DEV et demande la consolidation documentaire puis la livraison RECETTE ; intégrer les contrôles read-only du dernier refus et de l'historique, ainsi que le traitement minimal de la provenance documentaire. Préserver les données Procura et Equipéo. Si changement de code, publier le SHA exact et qualifier le delta. Pas de reprise N03, PR ou merge avant les gates distincts ; après réception RECETTE, intégrer en un mandat de préparation PR/CI, merge sur GO distinct et contrôle post-merge. N03 BLOCKED / N03-02 ON HOLD / N03-03/04 NOT RUN / N04–N08 NOT RUN / R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+
+## Checkpoint historique — 05/12/2026 : reprise de la qualification intégrée après correctif cognitif
 
 Candidat code `a981d4bf6e309ba46ddde9bfd8d9847baa31c736` (base `main@28b4c93c`), DEV `NNu9ZYGtysgWqqdjQd2XP` et RECETTE `IDaNdVguUqQuRuQIiLmOF`, schéma 031. DEV reçu avec réserves après l'essai « Prototype situations fictives ». RECETTE mise à disposition le 04/12/2026 à 23:55 selon Cursor ; Morris prononce la réception du correctif avec les réserves existantes **sans nouvel essai authentifié ou LIVE en RECETTE**, sur la réception DEV et les preuves de livraison. [Handoff livraison](https://github.com/mcleland147/sfia-workspace/blob/6ce864762bbdcc195f8d4723f582d1b1b2657bf6/sfia-review-handoff/latest-chatgpt-review.md). Aucun nouveau test fournisseur lors du déploiement ; AUTHENTICATED SMOKE NOT RUN.
 

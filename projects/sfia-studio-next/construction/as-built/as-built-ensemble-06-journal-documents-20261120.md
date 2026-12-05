@@ -1,3 +1,9 @@
+# As-built — réception fonctionnelle bornée du Journal (05/12/2026)
+
+**DEV ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, réception bornée prononcée par Morris le 05/12/2026 sur `8381029883d8db4973434b32eb27ca1a71ff5426`, build DEV `lES-9GAY23NbNuye9uBQm`. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md).
+
+Observations : ouverture de la contradiction dans le sous-sujet, continuité, résolution sur message Pilote, correction du scénario et consolidation du parent sur demande ; navigation exacte après envoi validée par Morris. Dernier tour : production LIMITÉE (4 succès, 1 refus), sans annulation du succès de la synthèse. Contradiction absente de la vue ouverte après résolution ; historique DB non confirmé. Pas de migration. Réserves : motif du refus, provenance documentaire par ID et couverture non exercée ; voir dossier de qualification. RECETTE non livrée à ce checkpoint.
+
 # As-built — restitution et navigation (05/12/2026)
 
 Complément du candidat `c572680c`. Le Journal continue d'afficher la relation admise du sous-sujet. La phrase du tour ne présente plus cette relation comme échouée lorsqu'une autre relation, sur un autre sujet, est refusée. Une révision sans provenance établie ne clôt rien. Le lien vers un message exact n'est plus ramené en bas par un envoi antérieur. Pas de migration. Le dépliage des acquis est inchangé.

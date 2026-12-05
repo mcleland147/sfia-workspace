@@ -1,5 +1,22 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint 05/12/2026 — réception DEV Journal
+
+**DEV ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, réception bornée prononcée par Morris le 05/12/2026 sur `8381029883d8db4973434b32eb27ca1a71ff5426`, build DEV `lES-9GAY23NbNuye9uBQm`. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md).
+
+| Capacité | Niveau de preuve borné |
+| --- | --- |
+| Coexistence / faux positifs | DEV-01 favorable ; comptage rapporté par Cursor |
+| Relation matérielle D4 | DEV-02 LIVE OPEN persistée selon diagnostic ; premier échec historique conservé |
+| Lecture et continuité | DEV-03 réponse et consultation visibles ; lecture exacte de la relation non instrumentée |
+| Résolution factuelle | DEV-04 LIVE DONE sur confirmation Pilote, contradiction ouverte retirée ; historique DB non revérifié |
+| Conduction par vagues | Tests déterministes intégrés avec transport substitué, pas preuve LIVE de toutes les vagues |
+| Restitution | Production LIMITÉE et succès/refus séparés dans consolidation LIVE ; cas exact mixte de relations non rejoué, refus générique à qualifier |
+| Navigation | Focus exact après envoi confirmé par Morris ; autres oracles navigateur non exhaustifs |
+| Consolidation des sujets | Parent et sous-sujet cohérents après demande explicite ; pas de propagation automatique |
+
+43 tests ciblés PASS rapportés au candidat ; C4/C5, suite des révisions de points ouverts et navigateur authentifié non rejoués par Cursor. Pagination partielle, idempotence du rejeu conducteur, historique de résolution et provenance documentaire par ID restent à qualifier. Réserves historiques inchangées : révocation/ACL, C4/C5, WEB/PDF, modèle appliqué UNVERIFIED, observabilité, délégation/Git LIVE, FinOps CT-10/11, N05/D7, ruleset gate Next non obligatoire, Figma non relu. Aucune clôture de couverture globale. GO préparation RECETTE, sans recette reçue ni reprise N03 ; aucune adoption.
+
 > **Complément 05/12/2026 — restitution et navigation :** synthèse réussie distincte d'une relation refusée ; `project_id` nul non traité comme projet étranger lorsque la préparation est liée ; provenance documentaire positive exigée ; jeton de fin de fil non rejoué au remontage. Pas de migration. DEV-02 non reçu. N03 BLOCKED. NO RELEASE.
 
 

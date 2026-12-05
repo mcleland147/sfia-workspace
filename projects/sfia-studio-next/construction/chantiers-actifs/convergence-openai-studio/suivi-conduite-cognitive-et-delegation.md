@@ -1,5 +1,11 @@
 # SFIA Studio Next — Suivi de la conduite cognitive autonome et de la délégation adaptative de Nora
 
+## Réception DEV Morris — 05/12/2026 — Journal
+
+**DEV ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, réception bornée prononcée par Morris le 05/12/2026 sur `8381029883d8db4973434b32eb27ca1a71ff5426`, build DEV `lES-9GAY23NbNuye9uBQm`. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md).
+
+Equipéo : coexistence des acquis (DEV-01), création LIVE (DEV-02 après échec initial conservé), continuité sur consultation (DEV-03), résolution sur confirmation rapportée du Pilote (DEV-04), puis consolidation explicite parent/sous-sujet. COR-06 navigation exacte après envoi confirmée par Morris. Dernier tour de consolidation : COMPLETE, 4 DONE et 1 FAILED, production LIMITÉE ; restitution mixte favorable sur ce cas, motif exact du refus et historique DB à confirmer. Pas de propagation automatique. Réserve de provenance documentaire par ID de document à traiter avant RECETTE, sans nouveau moteur. Réception bornée, pas de qualification LIVE globale ni D7 intégré. Voir Roadmap et dossier de qualification pour la reprise Procura. N03 BLOCKED, ML5 OPEN, R5 IN PROGRESS, NO RELEASE, NOT ADOPTED.
+
 ## Complément 05/12/2026 — restitution, rattachement, provenance, navigation
 
 Parent `c572680c`. L'agrégat d'intention reste utilisé pour les dépendances : une relation refusée laisse l'intention partielle. La phrase montrée au Pilote suit chaque effet propriétaire. Un `project_id` nul n'est rattaché que si la préparation est déjà liée au projet. Les sujets distincts restent refusés. Une révision n'est une source de résolution que si sa provenance est positivement un apport du Pilote ou un message du Pilote. Le jeton de fin de fil ne se rejoue pas au remontage. DEV-02 n'est pas reçu. N03 BLOCKED.

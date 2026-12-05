@@ -1,3 +1,9 @@
+# Note factuelle de réception — 05/12/2026
+
+**DEV ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, réception bornée prononcée par Morris le 05/12/2026 sur `8381029883d8db4973434b32eb27ca1a71ff5426`, build DEV `lES-9GAY23NbNuye9uBQm`. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md).
+
+Les essais Equipéo montrent une relation ouverte sur un sous-sujet historique, une résolution annoncée DONE sur le message du Pilote, le retrait de la divergence de la vue des contradictions ouvertes et une synthèse actualisée. Conservation effective de la relation résolue et de ses événements/révisions à vérifier en lecture seule. Parent consolidé sur demande ultérieure, sans propagation automatique ni relation inter-sujets. Le lien vers le message exact après envoi est confirmé par Morris. La provenance positive des révisions est renforcée, mais la branche d'admission par identifiant de document n'applique pas encore le même contrôle complet de la révision/message constitutif : réserve ouverte, pas de claim de résolution documentaire complète. Aucun changement de contrat normatif par cette note.
+
 # Complément 05/12/2026 — restitution et provenance positive
 
 Une synthèse enregistrée est restituée comme enregistrée. Une relation refusée est restituée à part, avec le motif réel : autre projet, rattachement non établi, ou sujets différents. L'agrégat de l'intention ne change pas : il reste partiel et ne satisfait pas une dépendance. Une résolution documentaire exige une provenance positive. L'absence de marquage Nora ne suffit pas. Le retour en bas suit un nouvel envoi, pas un jeton déjà consommé.
