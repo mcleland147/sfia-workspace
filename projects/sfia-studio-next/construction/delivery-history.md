@@ -1,3 +1,36 @@
+## Complément de réception — 05/12/2026 — admission et hauteur documentaire
+
+Rattachement aux entrées DELIV-2026-12-05-STUDIO-NEXT-CAPABILITY-EFFECT-ADMISSION et DELIV-2026-12-05-STUDIO-NEXT-DOCUMENT-WORKSPACE-HEIGHT ci-dessous, dont les états à livraison sont conservés comme historiques.
+
+- Admission : SHA code `005ae2a59e3ebe0b74122105efca5a9a5e5ac5b9`, DEV `1fb1I78fmanHXQwKVuj3n`, RECETTE `rcVrBzLKyibCdaC_BUj22`. Réceptions DEV/RECETTE avec réserves.
+- UX : Branche `fix/next-capability-effect-admission`, base `main@44130ac2`. Correctif admission `005ae2a59e3ebe0b74122105efca5a9a5e5ac5b9` ; candidat code cumulé `131f4eac1fac490b6ecf21d712bbcea7ab475ad5`, arbre web `4826bf91dc18bde15de791fa0e175c213a7820c6`, web/src `1d262263d52eb9b813be06cc328e93f83a59f776`. DEV `PXCKhpdrWxkWlx10a-oTs` (3100), RECETTE `XMT3gYy4lti5CIgYu3bWO` (3200), schéma 031, version `0.0.0-dev`, sans migration. Identités Git vérifiées par ChatGPT ; processus, sauvegardes et mesures locales rapportés par Cursor.
+- Morris reçoit le correctif d'admission en DEV et RECETTE avec réserves, puis valide visuellement le correctif UX le 05/12 (« c'est ok »). Essai documentaire RECETTE Procura au candidat admission : 1→2 documents (`doc_8918b034`, `doc_25890667`), 1 intervention, 1 contrat DRAFT v1 (`tctr_916d77f8`), 1 version contractuelle, 0 tentative, compteurs contractuels inchangés ; données préservées lors de la livraison UX selon Cursor. Aucun nouveau test contractuel RECETTE demandé. Réception bornée, pas de qualification LIVE globale ni de preuve de tous les modes D7.
+- Réserves maintenues : cinq échecs C4/C5 rapportés identiques sur baseline, sorties comparatives à établir ; handoffs DEV admission et UX incomplets au regard du Full (code distant accessible, preuve/captures à régulariser) ; couverture D1–D9 non exhaustive, révision/indisponibilité D4 et reprises D7 à compléter selon risque ; Figma indisponible, Playwright Documents non relancé, smoke authentifié de livraison non exécuté par Cursor ; risque potentiel de contenu masqué en comparaison de versions longues (overflow hidden), à contrôler en N03 ou par test ciblé ; réserves historiques WEB/PDF, identité des outils et modèle appliqué, délégation/Git LIVE et FinOps CT-10/11 maintenues.
+- Prochaine étape décidée par Morris : consolidation documentaire directe sur la branche candidate, puis mandat Cursor unique d'intégration (contrôles prospectifs, régularisation des preuves, commit si modifications autorisées, push, PR et CI). Merge soumis à GO distinct, suivi du contrôle post-merge. N02 reste suspendu jusqu'à intégration et décision de reprise ; reprendre Procura sans recommencer N01. N03 ON HOLD ; N04–N08 NOT RUN ; V01–V12 DEFERRED ; R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+- Preuves : [Diagnostic](https://github.com/mcleland147/sfia-workspace/blob/64d351d69aef4dc55696f19a46f511ce76941a39/sfia-review-handoff/latest-chatgpt-review.md), [DEV admission](https://github.com/mcleland147/sfia-workspace/blob/6d392a0b221a512503d780dd0b9e17de8ba18b04/sfia-review-handoff/latest-chatgpt-review.md), [livraison RECETTE admission](https://github.com/mcleland147/sfia-workspace/blob/8a0568344d0a9c852cec1f88d7a75b452974c143/sfia-review-handoff/latest-chatgpt-review.md), [delivery UX](https://github.com/mcleland147/sfia-workspace/blob/cf13e298e25a2e49098542d340f316bcf83b1941/sfia-review-handoff/latest-chatgpt-review.md).
+
+## delivery_id: DELIV-2026-12-05-STUDIO-NEXT-DOCUMENT-WORKSPACE-HEIGHT
+
+- **Date** : 05/12/2026. Candidat DEV puis RECETTE, réception visuelle Morris en attente.
+- **Nature** : PATCH UX. Les panneaux Documents Nora remplissent la hauteur utile du shell, comme Exécution. Le plancher de 634 px et le plafond de lecture de 560 px sont retirés. Ratio 70/30 conservé.
+- **Cause mesurée** avant correction, viewport 1080 px : bibliothèque et lecture à 634 px, bas à 814, espace principal jusqu'à 1080. Corps de lecture plafonné à 560 px.
+- **Après** : bibliothèque et lecture à 872 px, bas à 1052, écart de 28 px correspondant au padding du shell. `max-height` de lecture : none. Exécution inchangée, bas à 1064.
+- **Versioning** : 0.0.0-dev. Schéma 031. NO RELEASE. NOT ADOPTED. Aucune migration.
+- **Base** : descendant de `005ae2a5`, branche `fix/next-capability-effect-admission`, main `44130ac2`. Le SHA publié est celui du commit qui contient cette entrée.
+- **Statut** : CANDIDATE NOT VISUALLY RECEIVED. N02 BLOCKED. N03 ON HOLD.
+
+## delivery_id: DELIV-2026-12-05-STUDIO-NEXT-CAPABILITY-EFFECT-ADMISSION
+
+- **Date** : 05/12/2026. Candidat DEV, non reçu.
+- **Macro-lot** : ML5, correctif d'admission des effets cognitifs. Cycle 08 Delivery / Standard / RUN.
+- **Base** : `origin/main` `44130ac2236d207ab3f27d2b3f2ebbb3cc0aa372`. Branche `fix/next-capability-effect-admission`. Le SHA du commit qui contient cette entrée est le SHA source publié ; il n'est pas recopié ici pour éviter une référence circulaire.
+- **Cause** : diagnostic `64d351d69aef4dc55696f19a46f511ce76941a39`, blob `d56388583e264ddc7de3691c22e9a6459babb19c`. Tour Procura `tcmd_c5e340dd-d051-4466-843f-dda4555e68b0`. Document `doc_8918b034` conservé. Contrat parasite historique `tctr_916d77f8` non supprimé.
+- **Correctif** : une intention D7 applicable est nécessaire pour préparer un contrat. `productionInstruction`, `acceptanceCriteria` et `submit_cursor_contract_production` fournissent le contenu, ils ne l'autorisent pas. Le document interne reste D4. La visionneuse ouvre le contrat seulement s'il est le seul effet admis du tour.
+- **Versioning** : 0.0.0-dev. Schéma 031 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+- **Environnement** : DEV uniquement. RECETTE `a981d4bf` / `IDaNdVguUqQuRuQIiLmOF` / PID 95894 protégée. Aucune migration. Aucun appel fournisseur de ce cycle.
+- **Tests** : reproduction du DRAFT parasite avant correction ; après correction, persistance e2e du document sans contrat, soumission typée sans intention, contrat D7 légitime sans dispatch, deux effets légitimes, discussion sans version, document après un contrat antérieur, rejeu idempotent. Suites C1, autorité contractuelle et finalisation d'analyse vertes. Cinq échecs C4/C5 identiques sur l'arbre précédent, hors de ce correctif.
+- **Statut** : CANDIDATE NOT RECEIVED. N02 Procura BLOCKED. N03 ON HOLD. Aucune PR, aucun merge, aucune promotion.
+
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-WEB-RECETTE
 
 - **Date** : livraison 04/12/2026 23:55 Europe/Paris (rapport Cursor) ; réception Morris actée ensuite, sans nouvel essai RECETTE.

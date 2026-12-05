@@ -117,7 +117,17 @@ async function readyContract(attached: Awaited<ReturnType<typeof attachedProject
     workRevision: seeded.cognitiveRevision,
     qualification: {
       status: "READY",
-      intents: [],
+      intents: [
+        {
+          id: "d7-prepare",
+          capabilityId: "d7.prepare_cursor_contract",
+          mode: "PREPARE",
+          parameters: {},
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
       goal: "Publier une note",
       desiredOutcome: "Note consultable",
       replyDraft: "",

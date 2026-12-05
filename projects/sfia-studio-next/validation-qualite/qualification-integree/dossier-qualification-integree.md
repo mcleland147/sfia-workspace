@@ -1,6 +1,31 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## Reprise de la campagne — nouveau contexte de qualification
+## État courant — Procura, 05/12/2026
+
+Branche `fix/next-capability-effect-admission`, base `main@44130ac2`. Correctif admission `005ae2a59e3ebe0b74122105efca5a9a5e5ac5b9` ; candidat code cumulé `131f4eac1fac490b6ecf21d712bbcea7ab475ad5`, arbre web `4826bf91dc18bde15de791fa0e175c213a7820c6`, web/src `1d262263d52eb9b813be06cc328e93f83a59f776`. DEV `PXCKhpdrWxkWlx10a-oTs` (3100), RECETTE `XMT3gYy4lti5CIgYu3bWO` (3200), schéma 031, version `0.0.0-dev`, sans migration. Identités Git vérifiées par ChatGPT ; processus, sauvegardes et mesures locales rapportés par Cursor.
+
+| Étape | Statut et preuve bornée |
+| --- | --- |
+| N0 | Préparation et GO N01 rapportés ; identité locale non vérifiée indépendamment par ChatGPT. |
+| N01 | ACCEPTED WITH MINOR RESERVES — création consentie, consolidation, continuité et trajectoire sans ouverture ; comportement du CTA validé Morris ; unicité portefeuille non observée. |
+| N02-01 | Investigation WEB et challenge favorables : cinq sources découvertes, six consultations affichées dont trois partielles ; principales affirmations Yale/UMGC corroborées ; profondeur de lecture et activité ambiguë restent réservées. |
+| N02-02 | BLOCKED historique — dossier v1 légitime et contrat parasite ; diagnostic causal serveur, correctif reçu. Essai documentaire de correction favorable sur Procura ; réception complète N02 non prononcée. |
+| N03 | ON HOLD — source B non introduite ; arbitrages et révision v1/v2 restent à exercer. |
+| N04–N08 | NOT RUN ; oracles existants inchangés. |
+| V01–V12 | DEFERRED. |
+
+Morris reçoit le correctif d'admission en DEV et RECETTE avec réserves, puis valide visuellement le correctif UX le 05/12 (« c'est ok »). Essai documentaire RECETTE Procura au candidat admission : 1→2 documents (`doc_8918b034`, `doc_25890667`), 1 intervention, 1 contrat DRAFT v1 (`tctr_916d77f8`), 1 version contractuelle, 0 tentative, compteurs contractuels inchangés ; données préservées lors de la livraison UX selon Cursor. Aucun nouveau test contractuel RECETTE demandé. Réception bornée, pas de qualification LIVE globale ni de preuve de tous les modes D7.
+
+Le document complémentaire « Risques métier et arbitrages — Procura » est distinct du dossier initial v1. Le contrat parasite demeure une preuve, non un mandat. L'essai accidentel Equipéo avec le nom Procura n'est pas utilisé comme preuve RECETTE Procura ; ambiguïté projet/titre signalée par Nora mais clarification avant persistance non observée. Les traces du tour correctif et le build local ne sont pas indépendamment observés par ChatGPT. N02 à reprendre sur le dossier et ses références/Journal, sans rejouer N01 ni préinjecter source B.
+
+Réserves maintenues : cinq échecs C4/C5 rapportés identiques sur baseline, sorties comparatives à établir ; handoffs DEV admission et UX incomplets au regard du Full (code distant accessible, preuve/captures à régulariser) ; couverture D1–D9 non exhaustive, révision/indisponibilité D4 et reprises D7 à compléter selon risque ; Figma indisponible, Playwright Documents non relancé, smoke authentifié de livraison non exécuté par Cursor ; risque potentiel de contenu masqué en comparaison de versions longues (overflow hidden), à contrôler en N03 ou par test ciblé ; réserves historiques WEB/PDF, identité des outils et modèle appliqué, délégation/Git LIVE et FinOps CT-10/11 maintenues.
+
+Prochaine étape décidée par Morris : consolidation documentaire directe sur la branche candidate, puis mandat Cursor unique d'intégration (contrôles prospectifs, régularisation des preuves, commit si modifications autorisées, push, PR et CI). Merge soumis à GO distinct, suivi du contrôle post-merge. N02 reste suspendu jusqu'à intégration et décision de reprise ; reprendre Procura sans recommencer N01. N03 ON HOLD ; N04–N08 NOT RUN ; V01–V12 DEFERRED ; R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+
+Preuves : [Diagnostic](https://github.com/mcleland147/sfia-workspace/blob/64d351d69aef4dc55696f19a46f511ce76941a39/sfia-review-handoff/latest-chatgpt-review.md), [DEV admission](https://github.com/mcleland147/sfia-workspace/blob/6d392a0b221a512503d780dd0b9e17de8ba18b04/sfia-review-handoff/latest-chatgpt-review.md), [livraison RECETTE admission](https://github.com/mcleland147/sfia-workspace/blob/8a0568344d0a9c852cec1f88d7a75b452974c143/sfia-review-handoff/latest-chatgpt-review.md), [delivery UX](https://github.com/mcleland147/sfia-workspace/blob/cf13e298e25a2e49098542d340f316bcf83b1941/sfia-review-handoff/latest-chatgpt-review.md).
+
+
+## Reprise de la campagne — nouveau contexte de qualification (checkpoint historique avant Procura)
 
 Candidat code `a981d4bf6e309ba46ddde9bfd8d9847baa31c736` (base `main@28b4c93c`), DEV `NNu9ZYGtysgWqqdjQd2XP` et RECETTE `IDaNdVguUqQuRuQIiLmOF`, schéma 031. DEV reçu avec réserves après l'essai « Prototype situations fictives ». RECETTE mise à disposition le 04/12/2026 à 23:55 selon Cursor ; Morris prononce la réception du correctif avec les réserves existantes **sans nouvel essai authentifié ou LIVE en RECETTE**, sur la réception DEV et les preuves de livraison. [Handoff livraison](https://github.com/mcleland147/sfia-workspace/blob/6ce864762bbdcc195f8d4723f582d1b1b2657bf6/sfia-review-handoff/latest-chatgpt-review.md). Aucun nouveau test fournisseur lors du déploiement ; AUTHENTICATED SMOKE NOT RUN.
 
@@ -17,7 +42,9 @@ Clôture administrative des anciennes séquences N01/N02 : conserver réceptions
 
 **Preuves à capter :** identités préparation/projet/fil, réponses et décisions, version des documents et acquis, sources et limites, issue du tour, métriques effectivement observables et réserve éventuelle. La qualité utile prime sur un nombre imposé de lectures ; une source PARTIAL peut suffire. Les métriques ne valent pas facture. En cas d'anomalie, conserver le contexte, qualifier l'impact avant de poursuivre.
 
-[Arbitrage Morris §6](../../governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md#6-arbitrage-morris--réception-du-correctif-et-reprise-de-la-campagne). R5 IN PROGRESS / ML5 OPEN / ancienne séquence N01–N02 CLOSED BY MORRIS (preuves historiques conservées) / nouvelle campagne N01–N08 NOT RUN, N01 après contrôle d'entrée / N03 ON HOLD / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+Exécution Procura, 05/12/2026. N01 ACCEPTED WITH MINOR RESERVES. N02-01 favorable avec réserves WEB. N02-02 BLOCKED : le dossier `doc_8918b034` est légitime, l'intervention `riv_c191552d` et le contrat `tctr_916d77f8` sont l'incident. Ils restent en RECETTE. N02 BLOCKED. N03 ON HOLD. N04–N08 NOT RUN. Le correctif d'admission est candidat DEV, non reçu, sans appel LIVE et sans reprise. Diagnostic `64d351d6`.
+
+[Arbitrage Morris §6](../../governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md#6-arbitrage-morris--réception-du-correctif-et-reprise-de-la-campagne). R5 IN PROGRESS / ML5 OPEN / ancienne séquence N01–N02 CLOSED BY MORRIS (preuves historiques conservées) / campagne Procura N01 ACCEPTED WITH MINOR RESERVES, N02 BLOCKED, N03 ON HOLD / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
 
 Les checkpoints, identités Intervenio et conditions d'entrée chiffrées ci-dessous appartiennent à l'ancienne campagne. Les tableaux N01–N08 servent de canevas fonctionnel, à instancier sur le nouveau scénario ; les anciens GO LIVE/REAL ne sont pas réutilisés comme autorisation du nouveau projet.
 

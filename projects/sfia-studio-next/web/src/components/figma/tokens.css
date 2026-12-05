@@ -1976,13 +1976,42 @@
   align-items: start;
 }
 
-/* Ensemble 06 — Documents page 08 (1680×970: list ~928 / aside ~414 ≈ 70/30) */
+/* Ensemble 06 — Documents page 08 (1680×970: list ~928 / aside ~414 ≈ 70/30).
+   Height follows the shell, like Exécution. 634px was a frame reference, not a cap. */
+.studio-shell-main:has(> .project-space-page[data-project-surface="document"]) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.studio-shell-main:has(> .project-space-page[data-project-surface="document"])
+  > .project-space-page[data-project-surface="document"] {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.project-space-page[data-project-surface="document"] > .project-space-header {
+  position: static;
+  flex: 0 0 auto;
+}
+
+.project-space-page[data-project-surface="document"] > .doc-workspace-7030,
+.project-space-page[data-project-surface="document"] > .doc-compare-workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .doc-workspace-7030 {
   display: grid;
   grid-template-columns: minmax(0, 928fr) minmax(300px, 414fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 16px;
   align-items: stretch;
-  min-height: 634px;
+  min-height: 0;
 }
 
 .doc-panel {
@@ -1998,12 +2027,16 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .doc-panel-aside {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-height: 0;
+  overflow: auto;
 }
 
 .doc-panel-list-head {
@@ -2067,7 +2100,9 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
 }
 
 .doc-card {
@@ -2222,9 +2257,9 @@
 
 .doc-read-body {
   overflow: auto;
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
-  max-height: 560px;
+  max-height: none;
   padding-right: 4px;
 }
 
@@ -2330,6 +2365,13 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-height: 0;
+}
+
+.project-space-page[data-project-surface="document"] .doc-compare-columns {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .doc-compare-toolbar {
@@ -2349,10 +2391,11 @@
 }
 
 .doc-compare-col {
-  min-height: 500px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  overflow: hidden;
 }
 
 .doc-compare-doc-title {
@@ -2411,6 +2454,33 @@
   .doc-workspace-7030,
   .doc-compare-columns {
     grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+
+  .studio-shell-main:has(> .project-space-page[data-project-surface="document"]) {
+    overflow: auto;
+  }
+
+  .studio-shell-main:has(> .project-space-page[data-project-surface="document"])
+    > .project-space-page[data-project-surface="document"] {
+    overflow: visible;
+    flex: 1 0 auto;
+  }
+
+  .project-space-page[data-project-surface="document"] > .doc-workspace-7030,
+  .project-space-page[data-project-surface="document"] > .doc-compare-workspace,
+  .project-space-page[data-project-surface="document"] .doc-compare-columns {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+
+  .doc-panel-list,
+  .doc-panel-read,
+  .doc-compare-col,
+  .doc-card-list,
+  .doc-version-list,
+  .doc-read-body {
+    overflow: visible;
   }
 }
 

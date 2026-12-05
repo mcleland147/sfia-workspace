@@ -125,7 +125,17 @@ describe("C5 qualification gate", () => {
       workRevision: seeded.cognitiveRevision,
       qualification: {
         status: "READY",
-        intents: [],
+        intents: [
+          {
+            id: "d7-prepare",
+            capabilityId: "d7.prepare_cursor_contract",
+            mode: "PREPARE",
+            parameters: {},
+            constraints: [],
+            dependsOn: [],
+            sourceEvidence: [],
+          },
+        ],
         goal: "Note de qualification",
         desiredOutcome: "Note consultable",
         replyDraft: "",

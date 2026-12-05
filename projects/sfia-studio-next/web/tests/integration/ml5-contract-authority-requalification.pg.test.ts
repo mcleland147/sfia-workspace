@@ -82,6 +82,23 @@ async function turn(
     userText: "Préparer la réalisation locale",
     workId: seeded.cognitiveWorkId,
     workRevision: seeded.cognitiveRevision,
+    qualification: {
+      status: "QUALIFIED",
+      goal: "Préparer la réalisation locale",
+      desiredOutcome: "Une page locale autonome",
+      replyDraft: "",
+      intents: [
+        {
+          id: "d7-prepare",
+          capabilityId: "d7.prepare_cursor_contract",
+          mode: "PREPARE",
+          parameters: {},
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
+    },
     productionInstruction: "Construire une page locale autonome à partir des documents fictifs.",
     acceptanceCriteria: ["la page s'ouvre hors ligne"],
     mission: "Construire la page locale",
