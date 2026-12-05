@@ -1,8 +1,8 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 05/12/2026 — qualité éditoriale du Journal
+## ÉTAT COURANT — 05/12/2026 — intégrité de la motivation, de la restitution et de l'équivalence
 
-Nora peut proposer, dans le même tour, un titre, un résumé et une motivation. Studio les conserve à côté de la décision, sans modifier l'énoncé officiel et sans chercher le marqueur « Motivation : ». Deux arbitrages réussis se restituent une fois. Une liste numérotée séparée par des lignes vides reste une seule liste. Une lecture documentaire bornée reste partielle. DEV-01 et DEV-02 restent les verdicts du candidat précédent. DEV-03 et DEV-04 restent NOT RUN. La réception DEV n'est pas prononcée. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+Nora peut toujours proposer un titre, un résumé, une motivation ou une analyse dans le même tour. Studio n'attribue la motivation au Pilote que lorsqu'un extrait du message persisté la soutient. Sinon, le texte reste une lecture de Nora, ou la motivation n'est pas établie. Deux décisions ordinaires réussies peuvent être annoncées ensemble. Une proposition, une rétention, une révision, un cycle et un refus restent identifiés. Une équivalence ne tient pas lieu de révision. DEV-01 et DEV-02 restent les verdicts du candidat précédent. DEV-03 et DEV-04 restent NOT RUN. La réception DEV n'est pas prononcée. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
 
 ## État précédent — 05/12/2026 — réception DEV suspendue sur décision Morris, lot qualité Journal et restitution
 

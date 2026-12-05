@@ -13,6 +13,8 @@ export type PilotageEffectView = {
   clarification?: string | null;
   decisionId?: string | null;
   statement?: string | null;
+  /** Owner-recorded statement. Preferred over the semantic proposal. */
+  officialStatement?: string | null;
   effects?: Array<{ effectKind?: string; targetRef?: string }> | null;
 } | null;
 
@@ -38,6 +40,12 @@ function operationLabel(op: string | null | undefined): string {
     default:
       return op ? `opération ${op}` : "opération gouvernée";
   }
+}
+
+function displayedStatement(effect: NonNullable<PilotageEffectView>): string {
+  const official = (effect.officialStatement ?? "").trim();
+  if (official) return official;
+  return (effect.statement ?? "").trim();
 }
 
 function stripPreEffectHedges(text: string): string {
@@ -86,10 +94,15 @@ function effectSplit(effect: NonNullable<PilotageEffectView>): {
         const journal = effect.decisionId
           ? "Elle figure désormais dans le Journal (Décisions) avec sa portée et sa provenance."
           : "Elle figure désormais dans le Journal avec sa portée et sa provenance.";
-        const stated = (effect.statement ?? "").trim();
-        const line = stated
-          ? `C'est enregistré : ${stated}`
-          : "La décision a bien été enregistrée.";
+        const stated = displayedStatement(effect);
+        const line =
+          effect.operation === "REVISE_DECISION"
+            ? stated
+              ? `La décision a été révisée : ${stated}`
+              : "La décision a été révisée."
+            : stated
+              ? `C'est enregistré : ${stated}`
+              : "La décision a bien été enregistrée.";
         return {
           conversation: [line],
           activity: [line, journal],
@@ -224,16 +237,27 @@ export function composePilotageEffectRestitution(input: {
   const applied = ordered.filter((effect) => (effect.status ?? "").toUpperCase() === "APPLIED");
   const others = ordered.filter((effect) => (effect.status ?? "").toUpperCase() !== "APPLIED");
   const sections: string[] = [];
-  if (applied.length > 1) {
-    const lines = applied.map((effect) => {
-      const stated = (effect.statement ?? "").trim();
-      return `- ${stated || effect.operation || "arbitrage"}`;
-    });
-    sections.push(`J'ai enregistré ${applied.length} arbitrages :\n${lines.join("\n")}`);
-  } else if (applied.length === 1) {
-    const facts = effectSplit(applied[0]!).conversation;
+  let recordRun: Array<NonNullable<PilotageEffectView>> = [];
+  const flushRecords = () => {
+    if (recordRun.length > 1) {
+      const lines = recordRun.map((effect) => `- ${displayedStatement(effect) || "arbitrage"}`);
+      sections.push(`J'ai enregistré ${recordRun.length} arbitrages :\n${lines.join("\n")}`);
+    } else if (recordRun.length === 1) {
+      const facts = effectSplit(recordRun[0]!).conversation;
+      if (facts.length > 0) sections.push(facts.join("\n\n"));
+    }
+    recordRun = [];
+  };
+  for (const effect of applied) {
+    if (effect.operation === "RECORD_DECISION") {
+      recordRun.push(effect);
+      continue;
+    }
+    flushRecords();
+    const facts = effectSplit(effect).conversation;
     if (facts.length > 0) sections.push(facts.join("\n\n"));
   }
+  flushRecords();
   for (const effect of others) {
     const facts = effectSplit(effect).conversation;
     if (facts.length > 0) {

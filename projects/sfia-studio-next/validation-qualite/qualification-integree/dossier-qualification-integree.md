@@ -1,8 +1,8 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## Qualité éditoriale — 05/12/2026 — livré en DEV, non reçu
+## Intégrité éditoriale — 05/12/2026 — livré en DEV, non reçu
 
-Le Journal peut porter un titre et une motivation produits par Nora sans changer l'acte du Pilote. Le marqueur « Motivation : » n'alimente plus l'explication. Les listes numérotées et la consultation partielle sont corrigées dans leur restitution. DEV-01 et DEV-02 restent les verdicts du candidat précédent. N04 n'est pas qualifié. NO RELEASE. NOT ADOPTED.
+La motivation du Pilote, la lecture de Nora et l'absence de motivation sont distinguées. Une équivalence ne remplace pas une révision. Les effets mixtes restent identifiés. DEV-01 et DEV-02 restent les verdicts du candidat `f85b3391`. DEV-03 et DEV-04 restent NOT RUN. N04 n'est pas qualifié. NO RELEASE. NOT ADOPTED.
 
 ## Réception fonctionnelle DEV Equipéo — 05/12/2026 — suspendue par Morris après DEV-02
 

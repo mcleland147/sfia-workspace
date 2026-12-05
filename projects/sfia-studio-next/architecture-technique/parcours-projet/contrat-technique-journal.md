@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — motivation attribuée ou lecture de Nora
+
+« Motivation exprimée par le Pilote » n'apparaît que si l'explication a été attribuée à un message persisté. Une motivation proposée sans extrait vérifié est affichée comme lecture de Nora. L'énoncé officiel relu sur la décision prime sur la formulation proposée. Le contrat normatif du Journal n'est pas modifié.
+
 # Note factuelle — 05/12/2026 — titre, résumé et motivation
 
 Le titre et le résumé affichés viennent de la révision d'explication lorsqu'elle existe. L'énoncé D6, l'objet et l'ancrage ne servent pas de titre. Le corps « Pourquoi ce choix » distingue la motivation exprimée, la lecture de Nora, et l'absence de motivation. Le contrat normatif du Journal n'est pas modifié.

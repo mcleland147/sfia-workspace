@@ -1,8 +1,8 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
-## Checkpoint 05/12/2026 — qualité éditoriale livrée, réception DEV non prononcée
+## Checkpoint 05/12/2026 — intégrité éditoriale, réception DEV non prononcée
 
-IMPLEMENTED. Titre éditorial distinct de l'énoncé. Sans titre, libellé honnête, pas de troncature. Explication PostgreSQL reliée à la décision, énoncé inchangé, seconde écriture idempotente. Deux arbitrages APPLIED produisent une seule annonce ; un refus reste visible. Liste numérotée séparée par des lignes vides : une seule liste ordonnée, trois entrées, marqueurs décimaux observés dans le navigateur. Acquis équivalent désigné : une seule ligne, l'ancienne formulation reste. Consultation documentaire partielle : lecture bornée, libellé « Consultation partielle », pas de lecture complète fabriquée. COVERAGE VERIFIED sur ces contrôles. BEHAVIOR PROVEN non déclaré. DEV-03 et DEV-04 restent NOT RUN.
+IMPLEMENTED. Une motivation n'est attribuée au Pilote que si chaque extrait cité figure dans le message persisté. Sans cet extrait, le texte reste une lecture de Nora ou la motivation est dite non établie. L'extrait ne prouve pas la justesse de la reformulation. Une proposition éditoriale inutilisable est retirée et ne rejette pas le reste de la qualification. Seuls des `RECORD_DECISION` consécutifs sont annoncés ensemble ; une proposition, une rétention, une révision, une ouverture, une clôture et un refus gardent leur résultat. Le texte présenté comme enregistré est celui relu sur la décision. Une équivalence et une révision demandées ensemble échouent, sans annonce `SUPERSEDES`. Une cible équivalente absente, périmée, d'une autre nature ou d'un autre sujet n'est pas absorbée. Une équivalence valide conserve l'énoncé et peut ajouter l'identifiant de source. COVERAGE VERIFIED sur ces contrôles. BEHAVIOR PROVEN non déclaré. DEV-03 et DEV-04 restent NOT RUN.
 
 ## Checkpoint précédent — 05/12/2026 — DEV Equipéo, qualité éditoriale et restitution
 

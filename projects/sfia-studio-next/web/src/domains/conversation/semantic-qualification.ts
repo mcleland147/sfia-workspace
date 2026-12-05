@@ -291,6 +291,8 @@ export const QualifiedIntentItemSchema = z.object({
           summary: z.string().min(1).max(240),
           expressedMotivation: z.string().max(2000).optional(),
           contextualAnalysis: z.string().max(2000).optional(),
+          /** Excerpts of the persisted pilot message. Presence is provenance, not semantic proof. */
+          supportFragments: z.array(z.string().max(500)).max(8).optional(),
         })
         .strict()
         .optional(),
@@ -773,12 +775,53 @@ export function inspectLiveStructuredOutput(text: string): StructuredOutputInspe
   };
 }
 
+function usableDecisionPresentation(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const presentation = value as Record<string, unknown>;
+  const title = presentation.title;
+  const summary = presentation.summary;
+  if (typeof title !== "string" || title.trim().length < 1 || title.length > 80) return false;
+  if (typeof summary !== "string" || summary.trim().length < 1 || summary.length > 240) return false;
+  if (presentation.expressedMotivation != null && typeof presentation.expressedMotivation !== "string") {
+    return false;
+  }
+  if (presentation.contextualAnalysis != null && typeof presentation.contextualAnalysis !== "string") {
+    return false;
+  }
+  if (
+    presentation.supportFragments != null &&
+    (!Array.isArray(presentation.supportFragments) ||
+      presentation.supportFragments.some((item) => typeof item !== "string"))
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/** A malformed editorial proposal is dropped. It does not reject the rest of the turn. */
+function detachUnusableDecisionPresentations(value: unknown): void {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return;
+  const intents = (value as { intents?: unknown }).intents;
+  if (!Array.isArray(intents)) return;
+  for (const intent of intents) {
+    if (!intent || typeof intent !== "object") continue;
+    const parameters = (intent as { parameters?: unknown }).parameters;
+    if (!parameters || typeof parameters !== "object") continue;
+    const presentation = (parameters as { decisionPresentation?: unknown }).decisionPresentation;
+    if (presentation == null) continue;
+    if (!usableDecisionPresentation(presentation)) {
+      delete (parameters as { decisionPresentation?: unknown }).decisionPresentation;
+    }
+  }
+}
+
 function sourceForQualificationParse(raw: unknown): unknown {
   const prepared = prepareLiveStructuredOutput(raw);
   if (!prepared.value || typeof prepared.value !== "object" || Array.isArray(prepared.value)) {
     return prepared.value;
   }
   const record = { ...(prepared.value as Record<string, unknown>) };
+  detachUnusableDecisionPresentations(record);
   if (prepared.documentProposalDetachReason) {
     record.documentProposalIsolation = prepared.documentProposalDetachReason;
     delete record.documentProposal;
@@ -1158,6 +1201,7 @@ export type DurablePilotageBinding = {
     summary?: string;
     expressedMotivation?: string;
     contextualAnalysis?: string;
+    supportFragments?: string[];
   };
 };
 

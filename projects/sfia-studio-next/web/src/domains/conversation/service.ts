@@ -3307,6 +3307,24 @@ export async function postUserMessageAndNora(
             if (pilotageBinding.statement?.trim()) {
               effectRecord.statement = pilotageBinding.statement.trim();
             }
+            if (outcome.decisionId) {
+              const official = (
+                await db
+                  .select({ statement: humanDecisions.statement })
+                  .from(humanDecisions)
+                  .where(
+                    and(
+                      eq(humanDecisions.id, outcome.decisionId),
+                      eq(humanDecisions.projectId, ctx.project.id),
+                      eq(humanDecisions.pilotId, pilotId),
+                    ),
+                  )
+                  .limit(1)
+              )[0];
+              if (official?.statement?.trim()) {
+                effectRecord.officialStatement = official.statement.trim();
+              }
+            }
             pilotageEffectRecords.push(effectRecord);
           }
           if (
@@ -3319,31 +3337,39 @@ export async function postUserMessageAndNora(
               const { appendDecisionExplanationRevision } = await import(
                 "@/domains/knowledge/journal"
               );
-              const { composeDecisionEditorialDocument } = await import(
-                "@/domains/knowledge/journal-editorial"
-              );
+              const { composeDecisionEditorialDocument, qualifyDecisionEditorial } =
+                await import("@/domains/knowledge/journal-editorial");
               const presentation = pilotageBinding.decisionPresentation;
+              const qualified = qualifyDecisionEditorial({
+                title: presentation.title!.trim(),
+                summary: presentation.summary!.trim(),
+                expressedMotivation: presentation.expressedMotivation,
+                contextualAnalysis: presentation.contextualAnalysis,
+                supportFragments: presentation.supportFragments,
+                persistedMessage: content,
+              });
+              const humanAttributed = qualified.humanAttributed && Boolean(reserved.userMessageId);
               await appendDecisionExplanationRevision(
                 pilotId,
                 ctx.project.id,
                 outcome.decisionId,
                 {
                   explanationMarkdown: composeDecisionEditorialDocument({
-                    title: presentation.title!.trim(),
-                    summary: presentation.summary!.trim(),
-                    expressedMotivation: presentation.expressedMotivation,
-                    contextualAnalysis: presentation.contextualAnalysis,
+                    ...qualified,
+                    humanAttributed,
                   }),
-                  provenance: {
-                    sourceKind: "message",
-                    sourceId: reserved.userMessageId ?? undefined,
-                    epistemic: presentation.expressedMotivation?.trim()
-                      ? "observed"
-                      : "hypothesized",
-                    contributionKind: presentation.expressedMotivation?.trim()
-                      ? "pilot_confirmation"
-                      : "nora_analysis",
-                  },
+                  provenance: humanAttributed
+                    ? {
+                        sourceKind: "message",
+                        sourceId: reserved.userMessageId ?? undefined,
+                        epistemic: "observed",
+                        contributionKind: "pilot_confirmation",
+                      }
+                    : {
+                        sourceKind: "nora",
+                        epistemic: "hypothesized",
+                        contributionKind: "nora_analysis",
+                      },
                   preparationId,
                   operationId: `${reserved.commandId}:${pilotageBinding.intentId}:editorial`,
                 },

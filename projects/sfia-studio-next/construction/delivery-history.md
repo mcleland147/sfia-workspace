@@ -1,3 +1,7 @@
+## Complément DEV — 05/12/2026 — intégrité de la motivation, de la restitution et de l'équivalence
+
+La présence d'une motivation proposée ne pose plus une provenance humaine observée. L'attribution exige des extraits présents dans le message USER persisté. À défaut, l'explication est une lecture de Nora. Le regroupement « J'ai enregistré N arbitrages » ne couvre que des enregistrements de décision consécutifs. L'énoncé affiché est relu sur la décision. `EQUIVALENT` avec `supersedesAcquisId` est refusé. Une cible équivalente inutilisable ne crée pas de ligne et n'est pas annoncée comme une révision. Aucune migration. RECETTE non touchée.
+
 ## Complément DEV — 05/12/2026 — restitution et Journal
 
 Le titre affiché n'est plus une coupe des huit premiers mots. Sans proposition de Nora, le Journal dit « Arbitrage sans titre éditorial » plutôt qu'une phrase tronquée. L'explication est une révision D4 reliée à la décision, idempotente, et elle ne change pas l'énoncé. Un acquis désigné comme équivalent à un acquis existant n'en crée pas un second. Une consultation de document au-delà de la lecture bornée reste partielle.

@@ -57,6 +57,71 @@ describe("decision restitution", () => {
     expect(text).toContain("deux sites");
     expect(text).toContain("Je n'ai pas pu appliquer");
   });
+
+  it("keeps a proposal, a retention and a revision distinct from ordinary records", () => {
+    const text = composePilotageEffectRestitution({
+      priorContent: "",
+      effects: [
+        {
+          attempted: true,
+          operation: "RECORD_DECISION",
+          status: "APPLIED",
+          statement: "Formulation proposée par Nora.",
+          officialStatement: "Énoncé officiellement enregistré.",
+        },
+        {
+          attempted: true,
+          operation: "PROPOSE_TRAJECTORY",
+          status: "APPLIED",
+        },
+        {
+          attempted: true,
+          operation: "RETAIN_TRAJECTORY",
+          status: "APPLIED",
+        },
+        {
+          attempted: true,
+          operation: "REVISE_DECISION",
+          status: "APPLIED",
+          officialStatement: "Énoncé révisé par le propriétaire.",
+        },
+        {
+          attempted: true,
+          operation: "OPEN_CYCLE",
+          status: "NOT_EXECUTED",
+          reasonCode: "ADMISSION_DEPENDENCY_BLOCKED",
+        },
+      ],
+    });
+    expect(text).not.toMatch(/J'ai enregistré \d+ arbitrages/);
+    expect(text).toContain("Énoncé officiellement enregistré.");
+    expect(text).not.toContain("Formulation proposée par Nora.");
+    expect(text).toContain("proposition de trajectoire");
+    expect(text).toContain("L'orientation de trajectoire est retenue.");
+    expect(text).toContain("La décision a été révisée : Énoncé révisé par le propriétaire.");
+    expect(text).toContain("n'a pas été exécuté");
+  });
+
+  it("shows an already applied effect without turning it into a new record", () => {
+    const text = composePilotageEffectRestitution({
+      priorContent: "",
+      effects: [
+        {
+          attempted: true,
+          operation: "RECORD_DECISION",
+          status: "ALREADY_APPLIED",
+        },
+        {
+          attempted: true,
+          operation: "CLOSE_CYCLE",
+          status: "APPLIED",
+        },
+      ],
+    });
+    expect(text).toContain("déjà en place");
+    expect(text).toContain("Le cycle est maintenant clos.");
+    expect(text).not.toMatch(/arbitrages/);
+  });
 });
 
 describe("partial document consultation label", () => {

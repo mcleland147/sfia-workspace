@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+  validateNoraTurnQualification,
+} from "@/domains/conversation/semantic-qualification";
+import {
   HISTORICAL_DECISION_TITLE,
   composeDecisionChoiceText,
   composeDecisionDisplaySummary,
@@ -10,6 +14,7 @@ import {
   decisionListMetaLabel,
   decisionScopeDisplayLabel,
   parseDecisionEditorial,
+  qualifyDecisionEditorial,
 } from "@/domains/knowledge/journal-editorial";
 
 const CAMPUSNOVA_STATEMENT =
@@ -60,25 +65,74 @@ describe("Journal decision editorial (D6 display-only)", () => {
     expect(choice).toContain("accord oral");
   });
 
-  it("stores an expressed motivation without reading a Motivation marker", () => {
-    const doc = composeDecisionEditorialDocument({
+  it("attributes a motivation only when a persisted excerpt supports it", () => {
+    const message =
+      "Les transferts intersites sont indispensables pour le premier incrément opérationnel.";
+    const supported = qualifyDecisionEditorial({
       title: "Périmètre MVP — Transferts intersites",
       summary: "Les transferts font partie du premier incrément.",
       expressedMotivation:
         "Les transferts doivent être inclus car ils font partie des besoins opérationnels prioritaires.",
       contextualAnalysis: "Un pilote permet d'éprouver les transferts avant la généralisation.",
+      supportFragments: ["Les transferts intersites sont indispensables"],
+      persistedMessage: message,
     });
-    const parsed = parseDecisionEditorial(doc);
-    expect(parsed?.title).toBe("Périmètre MVP — Transferts intersites");
-    expect(parsed?.expressedMotivation).toMatch(/besoins opérationnels/);
+    expect(supported.humanAttributed).toBe(true);
+    const doc = composeDecisionEditorialDocument(supported);
+    expect(parseDecisionEditorial(doc)?.expressedMotivation).toMatch(/besoins opérationnels/);
     expect(decisionExplanationBody(doc)).toMatch(/Motivation exprimée par le Pilote/);
     expect(decisionExplanationBody(doc)).toMatch(/Lecture de Nora/);
-    expect(decisionExplanationBody(doc)).not.toMatch(/editorialVersion/);
-    const unknown = composeDecisionEditorialDocument({
+    const unsupported = qualifyDecisionEditorial({
+      title: "Périmètre MVP — Transferts intersites",
+      summary: "Les transferts font partie du premier incrément.",
+      expressedMotivation: "Nora propose une motivation qui n'est pas dans le message.",
+      persistedMessage: message,
+    });
+    expect(unsupported.humanAttributed).toBe(false);
+    expect(unsupported.expressedMotivation).toBeNull();
+    const reading = composeDecisionEditorialDocument(unsupported);
+    expect(decisionExplanationBody(reading)).not.toMatch(/Motivation exprimée par le Pilote/);
+    expect(decisionExplanationBody(reading)).toMatch(/Lecture de Nora/);
+    const unknown = qualifyDecisionEditorial({
       title: "Politique de renouvellement",
       summary: "Durée de vie de quatre ans.",
+      persistedMessage: message,
     });
-    expect(decisionExplanationBody(unknown)).toMatch(/n'est pas établie/);
+    expect(decisionExplanationBody(composeDecisionEditorialDocument(unknown))).toMatch(
+      /n'est pas établie/,
+    );
+  });
+
+  it("drops an unusable editorial proposal without rejecting the qualification", () => {
+    const validated = validateNoraTurnQualification({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      goal: "Trajectoire jusqu'au MVP",
+      replyDraft: "La décision tient.",
+      cognitiveWorkRelation: "MATERIAL_CHANGE",
+      workDisposition: "COMPLETE",
+      investigationSufficiency: "SUFFICIENT",
+      intents: [
+        {
+          id: "dec",
+          capabilityId: "d6.human_decision",
+          mode: "REQUEST_EFFECT",
+          summary: "Enregistrer le périmètre",
+          parameters: {
+            pilotageOperation: "RECORD_DECISION",
+            statement: "Les transferts intersites sont inclus dès le premier MVP.",
+            decisionPresentation: { title: "", summary: "Résumé inutilisable." },
+          },
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
+    });
+    expect(validated.ok).toBe(true);
+    if (!validated.ok) return;
+    expect(validated.value.intents[0]?.parameters.decisionPresentation).toBeUndefined();
+    expect(validated.value.intents[0]?.parameters.statement).toMatch(/transferts intersites/);
   });
 
   it("maps technical D6 codes to métier labels", () => {

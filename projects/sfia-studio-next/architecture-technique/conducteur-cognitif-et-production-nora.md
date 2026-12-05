@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — attribution de la motivation
+
+`decisionPresentation.supportFragments` cite des extraits du message persisté. Studio ne marque `pilot_confirmation` que si chaque extrait y figure et qu'un message USER existe. Sinon la motivation proposée est conservée comme analyse de Nora. Une présentation inutilisable est retirée avant la validation et ne rejette pas la qualification. Une relation `EQUIVALENT` combinée à une révision est refusée. Le texte restitué d'une décision est celui enregistré par le propriétaire. Aucun second appel fournisseur n'est ajouté.
+
 # Note factuelle — 05/12/2026 — production éditoriale du même tour
 
 `decisionPresentation` est une lecture de Nora, pas un champ d'autorité. Studio l'écrit dans une révision d'explication après la décision. L'absence de motivation reste dite, elle n'est pas inventée. Aucun second appel fournisseur n'est ajouté.

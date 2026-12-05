@@ -199,24 +199,83 @@ export type DecisionEditorial = {
   summary: string;
   expressedMotivation: string | null;
   contextualAnalysis: string | null;
+  /** True only when a persisted human excerpt supports the attribution. */
+  humanAttributed: boolean;
 };
 
 /**
  * Studio-owned editorial document. The first line is a format envelope.
  * The following prose is what the Journal shows. No keyword detects a motivation.
  */
+const SUPPORT_FRAGMENT_MIN = 12;
+
+/**
+ * A proposed motivation is attributed to the pilot only when every cited excerpt
+ * is present in the persisted message. The excerpt does not prove that the
+ * reformulation is a faithful reading. Without that excerpt, the text stays
+ * Nora's analysis or an unset motivation.
+ */
+export function qualifyDecisionEditorial(input: {
+  title: string;
+  summary: string;
+  expressedMotivation?: string | null;
+  contextualAnalysis?: string | null;
+  supportFragments?: string[] | null;
+  persistedMessage: string;
+}): {
+  title: string;
+  summary: string;
+  expressedMotivation: string | null;
+  contextualAnalysis: string | null;
+  humanAttributed: boolean;
+} {
+  const expressed = input.expressedMotivation?.trim() || null;
+  let contextual = input.contextualAnalysis?.trim() || null;
+  const fragments = (input.supportFragments ?? []).map((item) => item.trim()).filter(Boolean);
+  const message = input.persistedMessage ?? "";
+  const supported =
+    fragments.length > 0 &&
+    fragments.every((fragment) => fragment.length >= SUPPORT_FRAGMENT_MIN && message.includes(fragment));
+  if (expressed && !supported) {
+    contextual = [contextual, expressed].filter(Boolean).join("\n\n");
+    return {
+      title: input.title.trim().slice(0, 80),
+      summary: input.summary.trim().slice(0, 240),
+      expressedMotivation: null,
+      contextualAnalysis: contextual,
+      humanAttributed: false,
+    };
+  }
+  return {
+    title: input.title.trim().slice(0, 80),
+    summary: input.summary.trim().slice(0, 240),
+    expressedMotivation: supported ? expressed : null,
+    contextualAnalysis: contextual,
+    humanAttributed: Boolean(supported && expressed),
+  };
+}
+
 export function composeDecisionEditorialDocument(input: {
   title: string;
   summary: string;
   expressedMotivation?: string | null;
   contextualAnalysis?: string | null;
+  humanAttributed?: boolean;
 }): string {
+  let expressed = input.expressedMotivation?.trim() || null;
+  let contextual = input.contextualAnalysis?.trim() || null;
+  const humanAttributed = Boolean(input.humanAttributed && expressed);
+  if (expressed && !humanAttributed) {
+    contextual = [contextual, expressed].filter(Boolean).join("\n\n");
+    expressed = null;
+  }
   const editorial: DecisionEditorial = {
     editorialVersion: 1,
     title: input.title.trim().slice(0, 80),
     summary: input.summary.trim().slice(0, 240),
-    expressedMotivation: input.expressedMotivation?.trim() || null,
-    contextualAnalysis: input.contextualAnalysis?.trim() || null,
+    expressedMotivation: expressed,
+    contextualAnalysis: contextual,
+    humanAttributed,
   };
   const parts: string[] = [];
   if (editorial.expressedMotivation) {
@@ -247,13 +306,16 @@ export function parseDecisionEditorial(markdown: string | null | undefined): Dec
       title: value.title.trim(),
       summary: value.summary.trim(),
       expressedMotivation:
-        typeof value.expressedMotivation === "string" && value.expressedMotivation.trim()
+        value.humanAttributed === true &&
+        typeof value.expressedMotivation === "string" &&
+        value.expressedMotivation.trim()
           ? value.expressedMotivation.trim()
           : null,
       contextualAnalysis:
         typeof value.contextualAnalysis === "string" && value.contextualAnalysis.trim()
           ? value.contextualAnalysis.trim()
           : null,
+      humanAttributed: value.humanAttributed === true,
     };
   } catch {
     return null;
