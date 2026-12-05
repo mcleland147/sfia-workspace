@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint 05/12/2026 — admission ancrée, réception DEV non prononcée
+
+IMPLEMENTED. Un `RECORD_DECISION` sans fragment dans le message n'écrit pas de décision. Un arbitrage explicite ancré écrit une décision `APPLICABLE` avec l'ancrage. La connaissance indépendante continue. COVERAGE VERIFIED sur les tests ciblés. DETERMINISTIC PROVEN pour l'ancrage et le refus. BEHAVIOR PROVEN non déclaré. E01 et E02 restent des caractérisations du risque accepté, pas des protections. Les gates D7/D9 n'ont pas été remplacés. Schéma 032 sur les bases de test et DEV seulement.
+
 ## Checkpoint 05/12/2026 — complément d'intégrité, réception DEV bloquée
 
 Écart A corrigé : motif typé dans la qualification interne, exclu des schémas fournisseur, conservé par validation directe et revalidation. Écart B prouvé : `documentSave` `NOT_EXECUTED` / `DOCUMENT_PROPOSAL_INVALID`, activité `nora.effect.document` `LIMITED`, aucun `pendingDocumentCandidate`, tour technique `COMPLETE`, connaissance indépendante `COMPLETED`. Une révision invalide laisse la révision 1 seule.

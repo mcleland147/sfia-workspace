@@ -1,3 +1,7 @@
+## Livraison DEV — 05/12/2026 — ancrage des actes humains
+
+Un acte conversationnel D5/D6 n'est enregistré que si les extraits cités figurent dans le message USER persisté. Le propriétaire recontrôle ce point, y compris hors du pont conversationnel. `PROPOSE_TRAJECTORY` ne devient pas une décision. Les décisions historiques restent sans ancrage. Une question citée exactement et qualifiée à tort comme établie peut encore passer : risque accepté, non présenté comme bloqué. Migration 032 additive. RECETTE non migrée.
+
 ## Complément DEV — 05/12/2026 — motif durable, projection limitée, écart D6
 
 Le motif d'isolation est un champ de la qualification canonique, absent des schémas live et agent. La validation directe l'écrit à partir du détachement Studio et le conserve à la relecture. L'activité du document refusé est `LIMITED`. Une révision invalide ne crée pas de nouvelle révision.

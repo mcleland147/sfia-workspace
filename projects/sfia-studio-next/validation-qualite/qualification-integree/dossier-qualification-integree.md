@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## Admission ancrée — 05/12/2026 — livrée en DEV, non reçue
+
+Le défaut d'un énoncé sans appui dans le message est fermé. Le résidu d'une citation authentique mal qualifiée reste accepté pour les arbitrages ordinaires. N03 n'est pas réécrit. N04 n'est pas qualifié. NO RELEASE. NOT ADOPTED.
+
 ## Complément d'isolation — 05/12/2026 — écart D6 bloquant
 
 Les écarts de motif et de projection sont corrigés et prouvés. L'autorité D6 n'est pas régressée par l'isolation : le même enregistrement d'un énoncé non exprimé par le message existe sur une qualification déjà valide. La réception DEV favorable est bloquée. N04 reste non reçu. NO RELEASE. NOT ADOPTED.

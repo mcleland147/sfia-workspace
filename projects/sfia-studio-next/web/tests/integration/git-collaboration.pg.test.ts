@@ -150,7 +150,7 @@ describe("PostgreSQL ML4 git collaboration corrective B1–B8 (SCRIPTED)", () =>
   });
 
   it("declares the current schema revision without changing Git behavior", () => {
-    expect(schemaRevision).toBe("031_realization_continuity_operations");
+    expect(schemaRevision).toBe("032_human_expression_anchor");
   });
 
   it("AT-01: project works without Git connection", async () => {

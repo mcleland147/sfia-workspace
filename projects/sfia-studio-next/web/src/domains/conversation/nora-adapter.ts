@@ -1045,10 +1045,19 @@ export function bindLiveStructuredOutputGuard(agent: {
     capture.documentProposalDetachReason = inspection.documentProposalDetachReason;
     capture.adjusted = inspection.adjusted;
     let prepared = output;
-    if (inspection.jsonValid && inspection.adjusted) {
+    if (inspection.jsonValid) {
       try {
         const parsed = JSON.parse(output) as unknown;
-        prepared = JSON.stringify(prepareLiveStructuredOutput(parsed).value);
+        const preparedValue = prepareLiveStructuredOutput(parsed).value;
+        if (preparedValue && typeof preparedValue === "object" && !Array.isArray(preparedValue)) {
+          const record = { ...(preparedValue as Record<string, unknown>) };
+          // Provider JSON is not a source of Studio admission reasons.
+          delete record.documentProposalIsolation;
+          delete record.intentAdmissionRefusals;
+          prepared = JSON.stringify(record);
+        } else {
+          prepared = JSON.stringify(preparedValue);
+        }
       } catch {
         prepared = output;
       }

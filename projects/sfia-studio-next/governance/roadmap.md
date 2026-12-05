@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 05/12/2026 — intégrité du motif et écart d'autorité D6
+## ÉTAT COURANT — 05/12/2026 — admission ancrée des actes humains
+
+Morris a validé l'admission : posture établie, fragments authentiques du message persisté, cible résolue, pas de détecteur lexical, pas de second modèle, pas de confirmation systématique. Le résidu sémantique est accepté pour les arbitrages ordinaires. Les gates D7/D9 restent. Une colonne nullable `human_expression_anchor` est ajoutée, sans backfill. La réception DEV n'est pas prononcée. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
+## État précédent — 05/12/2026 — intégrité du motif et écart d'autorité D6
 
 Le complément du candidat `8e116751` rend le motif `documentProposalIsolation` opposable dans la qualification interne et l'exclut des schémas fournisseur. Une revalidation conserve le motif et les refus. Le refus documentaire est une activité `LIMITED`, distincte du tour techniquement terminé et d'un effet indépendant réussi. Aucune carte ni conservation n'est proposée.
 

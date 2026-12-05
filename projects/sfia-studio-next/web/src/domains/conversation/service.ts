@@ -136,6 +136,7 @@ import {
   admittedIntentByCapability,
   deriveThreadTurnKind,
   documentaryMaterializeIntents,
+  refuseUnanchoredHumanActs,
   documentProposalIsolationReason,
   effectIntents,
   extractKnowledgeProposals,
@@ -2619,11 +2620,26 @@ export async function postUserMessageAndNora(
   const bindingByIntentId = new Map(
     pilotageBindings.map((b) => [b.intentId, b] as const),
   );
+  refuseUnanchoredHumanActs(qualification, content);
   let isolatedDocumentRefusal = false;
   for (const refusal of qualification.intentAdmissionRefusals ?? []) {
     ownerOutcomeByIntentId.set(refusal.intentId, "REFUSED");
     if (refusal.reason.startsWith("DOCUMENT_PROPOSAL_INVALID:")) {
       isolatedDocumentRefusal = true;
+      continue;
+    }
+    if (refusal.reason.startsWith("HUMAN_ACT_")) {
+      pilotageEffectRecords.push({
+        attempted: false,
+        intentClarity: "CLEAR",
+        status: "NOT_EXECUTED",
+        reasonCode: "HUMAN_ACT_UNANCHORED",
+        reason:
+          "Cet acte n'est pas étayé par ton message. Aucune décision n'a été enregistrée.",
+        decisionId: null,
+        source: "none",
+        semanticIntentId: refusal.intentId,
+      });
       continue;
     }
     const dependencyBlocked = refusal.reason.startsWith("ADMISSION_DEPENDENCY_BLOCKED:");

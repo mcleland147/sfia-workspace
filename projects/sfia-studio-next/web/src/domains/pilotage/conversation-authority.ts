@@ -419,8 +419,23 @@ export async function applyConversationalAuthority(input: {
 
   if (qualified.operation === "REVISE_DECISION") {
     // Same owner resolver as classifyCommand — unique durable target only.
-    const statement =
-      (qualified.statement ?? "").trim() || content.replace(/^(?:finalement|désormais|dorénavant)[,:]?\s+/i, "").trim();
+    // Do not invent a statement from a lexical prefix of the message.
+    const statement = admissibleRecordDecisionStatement(qualified.statement);
+    if (!statement.ok) {
+      return {
+        attempted: false,
+        intentClarity: "AMBIGUOUS",
+        intentReason: statement.reason,
+        command: null,
+        humanDecisionCreated: false,
+        decisionId: null,
+        clarification:
+          "L'énoncé de la révision est absent ou trop long. Aucune décision n'a été modifiée.",
+        source: "clarification_only",
+        operation: "REVISE_DECISION",
+        clientCommandKey,
+      };
+    }
     const resolved = await resolveReviseDecisionTarget(db, input.projectId, {
       decisionId: qualified.decisionId,
       objectRef: qualified.objectRef,
@@ -443,7 +458,7 @@ export async function applyConversationalAuthority(input: {
       ...base,
       operation: "REVISE_DECISION",
       decisionId: resolved.id,
-      statement: statement.slice(0, 500),
+      statement: statement.statement,
       objectRef: qualified.objectRef,
     });
     return outcomeFromCommand(command, "REVISE_DECISION", clientCommandKey);

@@ -470,6 +470,22 @@ describe("structured output documentary isolation", () => {
     expect(produced).toBeUndefined();
   });
 
+  it("drops a forged isolation reason on SDK recovery when no proposal was detached", () => {
+    const forged = "DOCUMENT_PROPOSAL_INVALID:title:invalid_type";
+    const recovered = recoverFromRejection(
+      envelope({
+        documentProposalIsolation: forged,
+        intentAdmissionRefusals: [{ intentId: "know", reason: forged }],
+        intents: [intent("know", "d4.record_knowledge")],
+      }),
+    );
+    expect(recovered.ok).toBe(true);
+    if (!recovered.ok || !recovered.value) return;
+    expect(recovered.value.documentProposalIsolation).toBeUndefined();
+    expect(recovered.value.intentAdmissionRefusals ?? []).toEqual([]);
+    expect(effectIntents(recovered.value).map((item) => item.id)).toEqual(["know"]);
+  });
+
   it("Q14 does not let a model-supplied reason become the studio reason", () => {
     const forged = "DOCUMENT_PROPOSAL_INVALID:mergeMode:invalid_value";
     const live = NoraTurnQualificationLiveOutputSchema.safeParse(

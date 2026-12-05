@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — admission ancrée
+
+Nora propose `humanAct` (posture et fragments). Studio vérifie les fragments sur le message chargé en base avant l'effet. Le motif documentaire forgé est retiré du JSON fournisseur avant la validation de récupération SDK. Le motif légitime d'un détachement réel est réécrit par Studio.
+
 # Note factuelle — 05/12/2026 — motif d'isolation opposable
 
 `documentProposalIsolation` appartient à `NoraTurnQualificationSchema` et est omis de `NoraTurnQualificationLiveOutputSchema` et de `NoraTurnQualificationAgentSchema`. `validateNoraTurnQualification` est le point qui pose le motif après détachement et qui le relit. Un motif fourni à côté d'une proposition valide est ignoré. Un motif forgé différent du défaut réel est remplacé par le motif Studio. Le tour refusé ne réécrit pas la production cognitive antérieure. L'activité documentaire du refus est `LIMITED`.

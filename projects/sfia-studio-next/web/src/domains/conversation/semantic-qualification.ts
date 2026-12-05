@@ -3,6 +3,7 @@
  * Validated structure ≠ authority. Owners still gate every effect.
  */
 import { z } from "zod";
+import { assessHumanAct, humanActRequired } from "@/domains/pilotage/human-act-admission";
 import {
   PILOTAGE_OPERATIONS,
   type PilotageOperation,
@@ -253,6 +254,33 @@ export const QualifiedIntentItemSchema = z.object({
       productionInstruction: z.string().min(1).max(100_000).optional(),
       /** C18 — specific acceptance criteria for prepare_cursor_contract (≠ remainingWork). */
       acceptanceCriteria: z.array(z.string().min(1).max(LIVE_PROSE_HARD_MAX)).max(40).optional(),
+      /**
+       * Nora's proposal of a human act. Studio admits it only after checking
+       * the excerpts against the persisted pilot message.
+       */
+      humanAct: z
+        .object({
+          posture: z.enum([
+            "ESTABLISHED",
+            "CONDITIONAL",
+            "HYPOTHESIS",
+            "QUESTION",
+            "REPORTED",
+            "REJECTION",
+            "AMBIGUOUS",
+          ]),
+          fragments: z
+            .array(z.object({ text: z.string().max(500) }).strict())
+            .max(8)
+            .default([]),
+          expressedChoice: z.string().max(500).optional(),
+          scope: z.string().max(120).optional(),
+          conditions: z.string().max(500).optional(),
+          referentId: z.string().max(128).optional(),
+          referentVersion: z.string().max(80).optional(),
+        })
+        .strict()
+        .optional(),
     })
     .strict()
     .default({}),
@@ -879,6 +907,37 @@ function expandAdmissionDependencyBlocks(q: NoraTurnQualification): void {
   }
 }
 
+/**
+ * Refuse human acts whose excerpts are not in this pilot message.
+ * Other intents stay. Dependencies of a refused act are blocked afterwards.
+ */
+export function refuseUnanchoredHumanActs(q: NoraTurnQualification, persistedMessage: string): void {
+  if (q.status !== "QUALIFIED") return;
+  const existing = new Set((q.intentAdmissionRefusals ?? []).map((row) => row.intentId));
+  const added: Array<{ intentId: string; reason: string }> = [];
+  for (const intent of q.intents) {
+    if (existing.has(intent.id)) continue;
+    if (intent.mode !== "REQUEST_EFFECT") continue;
+    const operation = intent.parameters.pilotageOperation;
+    if (!operation || !humanActRequired(operation)) continue;
+    const admission = assessHumanAct({
+      operation,
+      humanAct: intent.parameters.humanAct,
+      persistedMessage,
+      messageId: "pending",
+      intentId: intent.id,
+    });
+    if (admission.ok) continue;
+    added.push({
+      intentId: intent.id,
+      reason: `${admission.reasonCode}:${intent.id}`.slice(0, 240),
+    });
+  }
+  if (added.length === 0) return;
+  q.intentAdmissionRefusals = [...(q.intentAdmissionRefusals ?? []), ...added].slice(0, 12);
+  expandAdmissionDependencyBlocks(q);
+}
+
 /** Studio-owned reason kept on the qualification the service actually executes. */
 export function documentProposalIsolationReason(
   q: NoraTurnQualification,
@@ -1046,6 +1105,15 @@ export type DurablePilotageBinding = {
   decisionId?: string;
   objectRef?: string;
   statement?: string;
+  humanAct?: {
+    posture?: string;
+    fragments?: Array<{ text?: string }>;
+    expressedChoice?: string;
+    scope?: string;
+    conditions?: string;
+    referentId?: string;
+    referentVersion?: string;
+  };
   restrictionKindHint?: string;
   restrictionTargetRefHint?: string;
   objective?: string;
@@ -1077,6 +1145,7 @@ function pilotageBindingFromIntent(
     decisionId: intent.parameters.decisionId,
     objectRef: intent.parameters.objectRef,
     statement: intent.parameters.statement,
+    humanAct: intent.parameters.humanAct,
     restrictionKindHint: intent.parameters.restrictionKindHint,
     restrictionTargetRefHint: intent.parameters.restrictionTargetRefHint,
     objective: intent.summary,

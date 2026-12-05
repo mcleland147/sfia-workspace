@@ -39,7 +39,10 @@ const FORBIDDEN = "Titre reconstruit interdit";
 const EXPLICIT_DECISION =
   "Je décide que le premier incrément n'intégrera pas de catalogue.";
 
-function syntheticEnvelope(statement = "Le pilote confirme que le premier incrément exclut le catalogue.") {
+function syntheticEnvelope(
+  statement = "Le pilote confirme que le premier incrément exclut le catalogue.",
+  anchor = false,
+) {
   return {
     schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
     status: "QUALIFIED",
@@ -94,6 +97,9 @@ function syntheticEnvelope(statement = "Le pilote confirme que le premier incré
           pilotageOperation: "RECORD_DECISION",
           statement,
           objectRef: "perimetre-premier-increment",
+          ...(anchor
+            ? { humanAct: { posture: "ESTABLISHED" as const, fragments: [{ text: statement }] } }
+            : {}),
         },
         constraints: [],
         dependsOn: [],
@@ -103,14 +109,14 @@ function syntheticEnvelope(statement = "Le pilote confirme que le premier incré
   };
 }
 
-function qualificationFromGuard(statement?: string) {
+function qualificationFromGuard(statement?: string, anchor = false) {
   const agent = {
     processFinalOutput(_output: string): unknown {
       throw new Error(SDK_REDACTED_FINAL_OUTPUT_MESSAGE);
     },
   };
   const capture = bindLiveStructuredOutputGuard(agent);
-  const returned = agent.processFinalOutput(JSON.stringify(syntheticEnvelope(statement)));
+  const returned = agent.processFinalOutput(JSON.stringify(syntheticEnvelope(statement, anchor)));
   const validated = validateNoraTurnQualification(returned);
   if (!validated.ok) throw new Error(validated.reason);
   const qualification = applyDocumentProposalIsolation(
@@ -261,15 +267,7 @@ describe("structured output isolation (PG)", () => {
       .select()
       .from(humanDecisions)
       .where(eq(humanDecisions.projectId, created.projectId));
-    expect(decisions).toHaveLength(1);
-    expect(decisions[0]?.statement).toBe(
-      "Le pilote confirme que le premier incrément exclut le catalogue.",
-    );
-    expect(decisions[0]?.sourceKind).toBe("USER_MESSAGE");
-    expect(decisions[0]?.sourceRef).toBe(turn.userMessageId);
-    expect(turn.userMessageId && "Propose une trajectoire jusqu'au MVP.".includes(decisions[0]?.statement ?? "x")).toBe(
-      false,
-    );
+    expect(decisions).toHaveLength(0);
     const activity = await db
       .select({
         phase: noraActivityEvents.phase,
@@ -304,7 +302,7 @@ describe("structured output isolation (PG)", () => {
 
   it("D01 records an explicit human arbitration and no technical authorization", async () => {
     const statement = EXPLICIT_DECISION;
-    const qualification = qualificationFromGuard(statement);
+    const qualification = qualificationFromGuard(statement, true);
     const seeded = await seedProject("Isolation explicite");
     const userText = `${statement} Peux-tu maintenant me proposer la trajectoire jusqu'au MVP ?`;
     const turn = await postUserMessageAndNora(seeded.pilotId, seeded.preparationId, userText, {
@@ -328,6 +326,7 @@ describe("structured output isolation (PG)", () => {
     expect(decision.state).toBe("APPLICABLE");
     expect(decision.scope).toBe("PROJECT");
     expect(decision.kind).toBe("RECORD_DECISION");
+    expect(decision.humanExpressionAnchor ?? "").toContain(statement);
     const attempts = await db
       .select({ id: effectAttempts.id })
       .from(effectAttempts)
@@ -374,11 +373,9 @@ describe("structured output isolation (PG)", () => {
       .select()
       .from(humanDecisions)
       .where(eq(humanDecisions.projectId, seeded.projectId));
-    expect(decisions).toHaveLength(1);
-    expect(decisions[0]?.statement).toBe(statement);
+    expect(decisions).toHaveLength(0);
     expect(userText.includes(statement)).toBe(false);
-    expect(decisions[0]?.sourceKind).toBe("USER_MESSAGE");
-    expect(decisions[0]?.sourceRef).toBe(turn.userMessageId);
+    expect(turn.userMessageId).toBeTruthy();
   });
 
   it("R05 keeps the existing revision when a revise proposal is invalid", async () => {

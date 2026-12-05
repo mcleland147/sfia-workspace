@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — ancrage des décisions
+
+Les décisions nouvelles portent `human_expression_anchor` lorsque l'acte vient de la conversation. Les décisions déjà en base restent nulles et ne changent pas d'état. Le Journal ne déduit pas une autorité d'un document. Le contrat normatif n'est pas modifié.
+
 # Note factuelle — 05/12/2026 — le refus documentaire reste lisible
 
 Le motif d'isolation survit à la validation et à la relecture de la qualification. Le Journal ne reçoit ni nouvelle révision ni candidat lorsque la production est refusée. L'activité du tour porte une ligne `LIMITED` pour ce refus, à côté d'un effet indépendant qui peut être terminé. Le contrat normatif du Journal n'est pas modifié.

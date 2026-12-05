@@ -132,7 +132,9 @@ function effectSplit(effect: NonNullable<PilotageEffectView>): {
       const lines = [
         effect.reasonCode === "ADMISSION_DEPENDENCY_BLOCKED"
           ? "Un effet qui dépend d'une intention non admise n'a pas été exécuté."
-          : "Cette intention de gouvernance n'a pas été exécutée.",
+          : effect.reasonCode === "HUMAN_ACT_UNANCHORED"
+            ? "Cet acte n'a pas été enregistré : il n'est pas étayé par ton message."
+            : "Cette intention de gouvernance n'a pas été exécutée.",
         reason
           ? `Motif : ${reason}`
           : "Les conditions d'admission ne sont pas réunies.",

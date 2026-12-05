@@ -143,6 +143,10 @@ describe("E2 Option B — unified intent conduction (PG)", () => {
             pilotageOperation: "RECORD_DECISION",
             statement: "GitHub est obligatoire pour ce projet.",
             objectRef: "github",
+            humanAct: {
+              posture: "ESTABLISHED",
+              fragments: [{ text: "Je décide GitHub obligatoire" }],
+            },
           },
           constraints: [],
           dependsOn: [],
@@ -171,6 +175,10 @@ describe("E2 Option B — unified intent conduction (PG)", () => {
           parameters: {
             pilotageOperation: "OPEN_CYCLE",
             cycleType: "CADRAGE",
+            humanAct: {
+              posture: "ESTABLISHED",
+              fragments: [{ text: "ouvre le cadrage" }],
+            },
           },
           constraints: [],
           dependsOn: ["i-d4"],
@@ -418,6 +426,10 @@ describe("E2 Option B — unified intent conduction (PG)", () => {
           parameters: {
             pilotageOperation: "OPEN_CYCLE",
             cycleType: "CADRAGE",
+            humanAct: {
+              posture: "ESTABLISHED",
+              fragments: [{ text: "ouvre le cadrage" }],
+            },
           },
           constraints: [],
           dependsOn: [],
@@ -542,7 +554,13 @@ describe("E2 Option B — unified intent conduction (PG)", () => {
           capabilityId: "d5.pilotage_command",
           mode: "REQUEST_EFFECT",
           summary: "Retain refuse",
-          parameters: { pilotageOperation: "RETAIN_TRAJECTORY" },
+          parameters: {
+            pilotageOperation: "RETAIN_TRAJECTORY",
+            humanAct: {
+              posture: "ESTABLISHED",
+              fragments: [{ text: "Ne capitalise pas une ref obsolète" }],
+            },
+          },
           constraints: [],
           dependsOn: [],
           sourceEvidence: [],

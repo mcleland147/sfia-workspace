@@ -42,6 +42,7 @@ import {
 import type { IntentQualification } from "@/domains/pilotage/intent";
 import { loadDurableQualificationForUserMessage } from "@/domains/conversation/durable-qualification";
 import { matchPilotageIntentInQualification } from "@/domains/conversation/semantic-qualification";
+import { assessHumanAct, humanActRequired } from "@/domains/pilotage/human-act-admission";
 import {
   resolveLiftRestrictionTarget,
   resolveReviseDecisionTarget,
@@ -476,12 +477,13 @@ function fromClearIntent(
       ? (qualified.restrictionTargetRefHint ?? "").trim()
       : ((body.targetRef ?? "*").trim() || "*"),
     statement: (
-      qualified.operation === "RECORD_DECISION"
+      qualified.operation === "RECORD_DECISION" || qualified.operation === "REVISE_DECISION"
         ? (qualified.statement ?? (!fromDurable ? body.statement : undefined) ?? "")
         : (qualified.statement ?? qualified.objective ?? (!fromDurable ? body.statement : undefined) ?? "")
     )
       .trim()
       .slice(0, 500),
+    expressionAnchor: body.expressionAnchor ?? null,
     balanceNote: fromDurable ? "" : (body.balanceNote ?? "").trim(),
     actInstanceId: (body.actInstanceId ?? "").trim() || sourceRef,
     objectRef: (qualified.objectRef ?? (!fromDurable ? body.objectRef : undefined) ?? "").trim(),
@@ -725,6 +727,36 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
     const serverActInstanceId = matched.intentId
       ? `${sourceRef}:${matched.intentId}`
       : sourceRef;
+    let expressionAnchor: string | null = null;
+    if (humanActRequired(matched.operation)) {
+      if (
+        (matched.operation === "RECORD_DECISION" || matched.operation === "REVISE_DECISION") &&
+        (matched.statement ?? "").trim().length > 500
+      ) {
+        return {
+          ok: false,
+          reasonCode: "INVALID",
+          reason: "Énoncé de décision trop long pour être enregistré sans le tronquer.",
+          sourceActionKey: "REJECT|INVALID|statement-unbounded",
+        };
+      }
+      const admission = assessHumanAct({
+        operation: matched.operation,
+        humanAct: matched.humanAct,
+        persistedMessage: message.content,
+        messageId: message.id,
+        intentId: matched.intentId,
+      });
+      if (!admission.ok) {
+        return {
+          ok: false,
+          reasonCode: "AMBIGUOUS",
+          reason: admission.clarification,
+          sourceActionKey: `REJECT|HUMAN_ACT|${admission.reasonCode}`,
+        };
+      }
+      expressionAnchor = admission.anchorJson;
+    }
     return fromClearIntent(sourceKind, sourceRef, qualified, {
       clientCommandKey: body.clientCommandKey,
       expectedRevision: body.expectedRevision,
@@ -744,7 +776,20 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
       restrictionId,
       semanticIntentId: matched.intentId,
       semanticSchemaVersion: matched.schemaVersion,
+      expressionAnchor,
     });
+  }
+
+  if (sourceKind === "EXPLICIT_INTERACTION" && sourceRef) {
+    const relabeled = await loadUserMessage(tx, input.projectId, input.pilotId, sourceRef);
+    if (relabeled && userMessageAuthorizes(relabeled, input.projectId, input.pilotId)) {
+      return {
+        ok: false,
+        reasonCode: "SOURCE",
+        reason: "Un message du Pilote ne peut pas être réétiqueté comme une interaction explicite.",
+        sourceActionKey: "REJECT|SOURCE|relabel",
+      };
+    }
   }
 
   if (sourceKind === "COGNITIVE_PROPOSAL" && body.operation !== "PROPOSE_TRAJECTORY") {
@@ -836,6 +881,7 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
     targetKind: (body.targetKind ?? "") as RestrictionTargetKind | "",
     targetRef: (body.targetRef ?? "*").trim() || "*",
     statement: (body.statement ?? body.objective ?? body.orientation ?? "").trim().slice(0, 500),
+    expressionAnchor: null,
     balanceNote: (body.balanceNote ?? "").trim(),
     actInstanceId: (body.actInstanceId ?? "").trim(),
     objectRef: (body.objectRef ?? "").trim(),
@@ -935,6 +981,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "RETAIN_TRAJECTORY",
       objectRef: retainTargetId ?? "",
       statement: command.statement || orientation,
@@ -986,6 +1033,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "OPEN_CYCLE",
       objectRef: command.cycleType,
       statement: command.statement || command.objective || `Ouverture ${command.cycleType}`,
@@ -1026,6 +1074,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "CLOSE_CYCLE",
       objectRef: active.id,
       statement: command.statement || command.balanceNote || `Clôture ${active.cycleType}`,
@@ -1063,6 +1112,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "TRANSITION_CYCLE",
       objectRef: `${active.id}->${command.toCycleType}`,
       statement: command.statement || `Transition ${active.cycleType} vers ${command.toCycleType}`,
@@ -1117,6 +1167,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "CHOOSE_METHOD",
       objectRef: `${command.methodRef}@${command.methodVersion}`,
       statement: command.statement || `Méthode ${command.methodRef} ${command.methodVersion}`,
@@ -1152,6 +1203,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "REPLACE_METHOD",
       objectRef: `${command.methodRef}@${command.methodVersion}`,
       statement: command.statement || `Remplace par ${command.methodRef} ${command.methodVersion}`,
@@ -1187,6 +1239,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "WITHDRAW_METHOD",
       objectRef: current.id,
       statement: command.statement || "Retrait de la méthode",
@@ -1220,6 +1273,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "REVOKE_DECISION",
       objectRef: target.id,
       statement: command.statement || "Révocation",
@@ -1245,6 +1299,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "APPLY_RESTRICTION",
       objectRef: `${command.targetKind}:${command.targetRef}`,
       statement: command.statement || `Restriction ${command.targetKind}`,
@@ -1285,6 +1340,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "LIFT_RESTRICTION",
       objectRef: command.restrictionId,
       statement: command.statement || "Levée de restriction",
@@ -1359,6 +1415,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: target.kind,
       objectRef: target.objectRef,
       scope: target.scope,
@@ -1380,6 +1437,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "RECORD_DECISION",
       objectRef: command.objectRef || command.decisionId || "",
       statement: command.statement || command.objective,
