@@ -1016,7 +1016,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
 
   if (command.operation === "RETAIN_TRAJECTORY") {
     let orientation = command.orientation;
-    let retainTargetId = command.trajectoryRevisionId;
+    const retainTargetId = command.trajectoryRevisionId;
     let retainedForecast: unknown = null;
     if (retainTargetId) {
       const prior = (
