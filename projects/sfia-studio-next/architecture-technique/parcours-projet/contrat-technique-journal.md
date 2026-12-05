@@ -2,6 +2,10 @@
 
 Le Journal Procura affiche trois arbitrages distincts en vigueur (DSI obligatoire, interdiction de l'auto-approbation, catalogue prévalidé hors V1), avec autorité Pilote et portée projet. Les titres sont tronqués et la justification contextuelle indisponible ; les énoncés détaillés sont complets. La V2 du dossier initial est courante et la V1 historique après confirmation du Pilote. Les contrôles read-only doivent établir les IDs D6, l'acte source réel, la filiation de la V2, les contenus avant/après, les acquis et points ouverts ainsi que la conservation de la relation historique. Une décision humaine ne vaut pas résolution FACTUAL d'une contradiction ; ne pas exiger une disparition artificielle. Pas de modification normative. Références : [livraison RECETTE](https://github.com/mcleland147/sfia-workspace/blob/c4ec89b18aabe3c22508b484ea1148c3097e894a/sfia-review-handoff/latest-chatgpt-review.md), [code candidat](https://github.com/mcleland147/sfia-workspace/tree/2fcf4c718df1e5f0e11cd102514be7ef02202da7/projects/sfia-studio-next), [diagnostic](https://github.com/mcleland147/sfia-workspace/blob/447a9236a0745bf676e66bc960243a362c773eed/sfia-review-handoff/latest-chatgpt-review.md). Preuves de réception : captures Morris Procura du 05/12/2026 (vers 15:22 et 15:32 CET) et proposition de révision revue dans la conversation ChatGPT ; ce ne sont pas des lectures DB.
 
+# Note factuelle — 05/12/2026 — V1 et V2 Procura
+
+`drev_679d0fae` reste la révision 1 AVAILABLE. `drev_66e4302a` est la révision 2, base la révision 1, empreinte de candidat identique à la proposition non encore conservée. Les trois hypothèses historiques et la relation ouverte ne sont pas réécrites par les décisions.
+
 # Note factuelle — 05/12/2026 — document dépendant d'un arbitrage non admis
 
 Un document ou une révision dont l'intention dépend d'une décision non admise n'est pas matérialisé. La connaissance indépendante du même tour peut l'être. L'énoncé d'une décision qui dépasse 500 caractères est refusé entier, pour ne pas perdre une condition en le coupant.

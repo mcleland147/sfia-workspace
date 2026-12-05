@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## Clôture technique N03 — 05/12/2026
+
+Les trois décisions Procura sont persistées et distinctes. La V1 du dossier `doc_8918b034` reste disponible ; la V2 `drev_66e4302a` est la révision courante et reprend l'empreinte du candidat proposé. Aucun lien d'identifiant D6 n'est stocké dans cette révision. La contradiction historique reste ouverte. Un cycle de conception a été ouvert ensuite par un message explicite, sans qualification N04. Réserves de granularité générale, de titre, de lecture D6 dédiée et de filiation documentaire maintenues. CI d'intégration encore à exécuter sur la PR. STOP avant merge.
+
 ## ÉTAT COURANT — 05/12/2026 — réception RECETTE et qualification fonctionnelle N03
 
 Morris valide la réception fonctionnelle avec réserves du candidat `2fcf4c718df1e5f0e11cd102514be7ef02202da7` (RECETTE, build `0okhoVe3MrL9ZDTdYWAYr`) et la consolidation N03 avant intégration Git. État : **RECETTE ACCEPTED WITH RESERVES — N03 ACCEPTED WITH RESERVES (parcours fonctionnel observé)**. Les contrôles techniques de clôture restent requis avant PR ; aucun GO merge.

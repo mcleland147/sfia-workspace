@@ -1,3 +1,13 @@
+## Clôture technique N03 — 05/12/2026 — lectures RECETTE
+
+Lecture seule après la réception fonctionnelle. Aucun rejeu.
+
+N03-03, `tcmd_3000f04a`, 14:21:05Z. Trois intentions distinctes, trois effets APPLIED : `dec_604762f3` (validation DSI), `dec_b0ead18c` (pas d'auto-approbation), `dec_c60755bb` (pas de catalogue en V1). Source commune `msg_92908382`. Pas de décision sur les seuils.
+
+N03-04, proposition `tcmd_c1b0b024` : `documentSave` NOT_EXECUTED, candidat `pdoc_23a402da`, base V1 `drev_679d0fae`. Conservation `tcmd_1122d428` : V2 `drev_66e4302a` AVAILABLE, même empreinte de candidat `2d425bd0`. V1 inchangée de date et de longueur. La provenance relie la V2 au tour de proposition, pas aux identifiants de décision. Le texte V2 contient les trois règles et mentionne encore les seuils.
+
+Historique intact : `tcmd_57ea5375` COMPLETE, `tcmd_217af93d` UNKNOWN, relation contradictoire OPEN, trois acquis historiques CURRENT, contrat `tctr_916d77f8` DRAFT v1, zéro tentative d'effet externe. Intervenio inchangé. À 14:39Z, ouverture explicite du cycle de conception de Procura, hors du périmètre qualifié de N03.
+
 ## Réception RECETTE — 05/12/2026 — réception RECETTE et qualification fonctionnelle N03
 
 Morris valide la réception fonctionnelle avec réserves du candidat `2fcf4c718df1e5f0e11cd102514be7ef02202da7` (RECETTE, build `0okhoVe3MrL9ZDTdYWAYr`) et la consolidation N03 avant intégration Git. État : **RECETTE ACCEPTED WITH RESERVES — N03 ACCEPTED WITH RESERVES (parcours fonctionnel observé)**. Les contrôles techniques de clôture restent requis avant PR ; aucun GO merge.

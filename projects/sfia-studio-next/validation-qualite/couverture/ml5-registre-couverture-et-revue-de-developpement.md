@@ -10,6 +10,10 @@ Réserves : granularité naturelle démontrée pour les trois arbitrages distinc
 
 Références : [livraison RECETTE](https://github.com/mcleland147/sfia-workspace/blob/c4ec89b18aabe3c22508b484ea1148c3097e894a/sfia-review-handoff/latest-chatgpt-review.md), [code candidat](https://github.com/mcleland147/sfia-workspace/tree/2fcf4c718df1e5f0e11cd102514be7ef02202da7/projects/sfia-studio-next), [diagnostic](https://github.com/mcleland147/sfia-workspace/blob/447a9236a0745bf676e66bc960243a362c773eed/sfia-review-handoff/latest-chatgpt-review.md). Preuves de réception : captures Morris Procura du 05/12/2026 (vers 15:22 et 15:32 CET) et proposition de révision revue dans la conversation ChatGPT ; ce ne sont pas des lectures DB.
 
+## Checkpoint 05/12/2026 — clôture technique N03
+
+Lecture RECETTE : trois `RECORD_DECISION` APPLIED, V1 conservée, V2 `drev_66e4302a` alignée sur le candidat `2d425bd0`, relation historique OPEN, aucun effet D7/D9. Lecture D6 dédiée lors de la rédaction de la V2 : NON OBSERVÉE. Idempotence du rejeu de la conservation : NON OBSERVÉE. Un cycle de conception est ouvert après N03 par un message distinct.
+
 ## Checkpoint 05/12/2026 — réception DEV des décisions, livraison RECETTE
 
 DEV ACCEPTED WITH RESERVES sur `2fcf4c71`. Equipéo : une décision applicable regroupant deux règles ; réutilisation sans nouvel acte. Lecture D6 dédiée NON OBSERVÉE. Preuves antérieures du lot : 9 tests unitaires et 3 intégrations PostgreSQL PASS, aucune erreur TypeScript dans `src/`, lint sans erreur. RECETTE livrée, build `0okhoVe3MrL9ZDTdYWAYr`, non reçue. C4/C5 non requalifiés. N03 non repris.
