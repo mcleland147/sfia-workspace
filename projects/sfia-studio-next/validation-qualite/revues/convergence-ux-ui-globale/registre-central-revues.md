@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — hauteur Documents Nora
+
+Écart constaté par Morris en RECETTE Procura : panneaux documentaires plus courts que l'espace principal. Correctif CSS sur la branche `fix/next-capability-effect-admission`, descendant de `005ae2a5`. Bibliothèque, lecture, historique et comparaison partagent la hauteur utile. Réception visuelle Morris en attente. Aucune adoption.
+
 # SFIA Studio Next — Registre central de revue et convergence UX/UI (ML4D)
 
 | Métadonnée | Valeur |

@@ -1,3 +1,13 @@
+## delivery_id: DELIV-2026-12-05-STUDIO-NEXT-DOCUMENT-WORKSPACE-HEIGHT
+
+- **Date** : 05/12/2026. Candidat DEV puis RECETTE, réception visuelle Morris en attente.
+- **Nature** : PATCH UX. Les panneaux Documents Nora remplissent la hauteur utile du shell, comme Exécution. Le plancher de 634 px et le plafond de lecture de 560 px sont retirés. Ratio 70/30 conservé.
+- **Cause mesurée** avant correction, viewport 1080 px : bibliothèque et lecture à 634 px, bas à 814, espace principal jusqu'à 1080. Corps de lecture plafonné à 560 px.
+- **Après** : bibliothèque et lecture à 872 px, bas à 1052, écart de 28 px correspondant au padding du shell. `max-height` de lecture : none. Exécution inchangée, bas à 1064.
+- **Versioning** : 0.0.0-dev. Schéma 031. NO RELEASE. NOT ADOPTED. Aucune migration.
+- **Base** : descendant de `005ae2a5`, branche `fix/next-capability-effect-admission`, main `44130ac2`. Le SHA publié est celui du commit qui contient cette entrée.
+- **Statut** : CANDIDATE NOT VISUALLY RECEIVED. N02 BLOCKED. N03 ON HOLD.
+
 ## delivery_id: DELIV-2026-12-05-STUDIO-NEXT-CAPABILITY-EFFECT-ADMISSION
 
 - **Date** : 05/12/2026. Candidat DEV, non reçu.

@@ -1,3 +1,7 @@
+# As-built — hauteur des espaces Documents Nora (05/12/2026)
+
+Morris a constaté en RECETTE Procura que la bibliothèque et la lecture s'arrêtaient avant le bas de l'espace principal. La grille était tenue à 634 px et le corps de lecture à 560 px. Le correctif fait occuper aux panneaux la hauteur restante du shell, avec défilement interne. Les proportions 70/30, les actions et les parcours métier sont inchangés. Figma n'était pas disponible dans cette session. La référence utilisée est le contrat Git de la page 08 et le delta explicite de Morris. Réception visuelle encore attendue.
+
 # As-built — Ensemble 06 / Journal V4 + Bibliothèque Documents
 
 Complément 28/11/2026, base `5b9fcfd0`. Une révision dont le titre contredit le titre canonique est refusée avant scellement (`TITLE_IDENTITY_MISMATCH`). Le titre déjà conservé n'est pas réécrit. Le numéro de révision reste celui attribué par le propriétaire. Les titres historiques, y compris un « V1 » métier, restent affichés tels quels.
