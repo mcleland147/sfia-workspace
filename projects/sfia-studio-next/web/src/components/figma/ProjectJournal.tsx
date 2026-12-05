@@ -97,7 +97,23 @@ export type JournalContradiction = {
   leftStatement: string;
   rightStatement: string;
   reason: string;
+  relationId?: string;
+  scope?: string | null;
 };
+
+function AcquisStatement({ id, statement }: { id: string; statement: string }) {
+  const full = statement.trim();
+  if (full.length <= 160) return full;
+  return (
+    <details className="journal-acquis-fold" data-testid={`journal-acquis-fold-${id}`}>
+      <summary>
+        <span className="journal-acquis-fold-preview">{editorialDisplayBullet(full)}</span>
+        <span className="journal-acquis-fold-control">Replier</span>
+      </summary>
+      <p className="journal-acquis-fold-full">{full}</p>
+    </details>
+  );
+}
 
 export type JournalNavState = {
   tab: "subjects" | "decisions";
@@ -885,14 +901,7 @@ export function ProjectJournal(props: {
                                   data-subject-id={a.subjectId ?? ""}
                                   data-testid={`journal-acquis-${a.id}`}
                                 >
-                                  {a.statement.trim().length > 160 ? (
-                                    <details>
-                                      <summary>{editorialDisplayBullet(a.statement)}</summary>
-                                      <p>{a.statement}</p>
-                                    </details>
-                                  ) : (
-                                    a.statement
-                                  )}
+                                  <AcquisStatement id={a.id} statement={a.statement} />
                                 </li>
                               ))}
                             </ul>
@@ -905,14 +914,7 @@ export function ProjectJournal(props: {
                                 <ul className="journal-bullet-list">
                                   {overflowAcquis.map((a) => (
                                     <li key={a.id} className="journal-acquis-line">
-                                      {a.statement.trim().length > 160 ? (
-                                    <details>
-                                      <summary>{editorialDisplayBullet(a.statement)}</summary>
-                                      <p>{a.statement}</p>
-                                    </details>
-                                  ) : (
-                                    a.statement
-                                  )}
+                                      <AcquisStatement id={a.id} statement={a.statement} />
                                     </li>
                                   ))}
                                 </ul>
@@ -984,6 +986,9 @@ export function ProjectJournal(props: {
                             data-testid={`journal-contradiction-${c.leftAcquisId}`}
                           >
                             <p className="journal-acquis-line">{c.reason}</p>
+                            {c.scope ? (
+                              <p className="journal-muted journal-contradiction-pair">Portée · {c.scope}</p>
+                            ) : null}
                             <p className="journal-muted journal-contradiction-pair">
                               A · {c.leftStatement}
                             </p>

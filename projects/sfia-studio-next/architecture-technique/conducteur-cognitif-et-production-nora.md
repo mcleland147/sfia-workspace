@@ -1,3 +1,7 @@
+# Complément 05/12/2026 — jugement sémantique et mémoire D4
+
+Nora propose la compréhension, y compris une contradiction matérielle entre deux acquis identifiés. Studio admet, conserve et restitue. Il ne décide plus qu'une négation et des mots communs suffisent, ni qu'un écart de nombre remplace un acquis. D6 et D7 ne changent pas. Aucun second conducteur, aucun appel de modèle à l'affichage du Journal.
+
 # SFIA Studio Next — ML5 : conception intégrée du conducteur cognitif et de la production Nora
 
 ## As-built reçu — conducteur, rattachement et consultation WEB (05/12/2026)

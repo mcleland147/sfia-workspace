@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — dépliage des acquis
+
+Un acquis de plus de 160 caractères se replie sur son aperçu. Déplié, le texte intégral apparaît une seule fois et le contrôle dit « Replier ». Même composant pour la liste principale, la liste supplémentaire, la vue réduite et la vue agrandie. Aucune donnée persistée n'est modifiée. Figma n'a pas été relu. Le delta est celui confirmé par Morris le 05/12/2026.
+
 # Note factuelle — 05/12/2026 — hauteur Documents Nora
 
 **Autres observations Procura du 05/12 — OPEN, non bloquantes :** UUID techniques dans la réponse Nora ; libellé « Document proposé » après enregistrement confirmé ; activité WEB « Non abouti » malgré tour COMPLETE (réserve antérieure maintenue) ; risque potentiel de contenu masqué en comparaison longue avec le nouveau CSS (non reproduit, à vérifier N03). Granularité des points ouverts et redondance apparente d'un acquis N01 à observer, sans conclure à duplication persistée. Figma et Playwright Documents non observés sur ce delta. Aucun GO de correction supplémentaire.

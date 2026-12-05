@@ -141,7 +141,7 @@ async function precreateBatchSubjects(
   preparationId: string,
   proposals: Array<{
     intentId: string;
-    kind: "ACQUIS" | "OPEN_POINT" | "SUBJECT";
+    kind: "ACQUIS" | "OPEN_POINT" | "SUBJECT" | "RELATION";
     statement: string;
     subjectTitle?: string;
     subjectId?: string;
@@ -315,6 +315,15 @@ export async function capitalizeAcquis(
         .limit(1)
     )[0];
     if (!prior) return { status: "FAILED" as const, reason: "SUPERSEDES_FOREIGN_OR_UNKNOWN" };
+    if (prior.status !== "CURRENT") {
+      return { status: "FAILED" as const, reason: "SUPERSEDES_NOT_CURRENT" };
+    }
+    if ((prior.projectId ?? null) !== (ctx.project?.id ?? null)) {
+      return { status: "FAILED" as const, reason: "SUPERSEDES_FOREIGN_OR_UNKNOWN" };
+    }
+    if ((prior.subjectId ?? null) !== (input.subjectId ?? null)) {
+      return { status: "FAILED" as const, reason: "SUPERSEDES_SUBJECT_MISMATCH" };
+    }
   }
 
   // Trivial duplicate guard: same CURRENT statement under same subject
@@ -1410,55 +1419,6 @@ export async function reconstituteConfirmedD4Effects(
   }
 }
 
-/**
- * Select a CURRENT acquis on the same subject that this statement likely corrects.
- * Prefer explicit supersedesAcquisId from Nora; this heuristic is a bounded fallback
- * for numeric/entity corrections without inventing new authority.
- */
-export async function findSupersedeCandidate(
-  pilotId: string,
-  preparationId: string,
-  subjectId: string | null | undefined,
-  statement: string,
-): Promise<string | undefined> {
-  if (!subjectId) return undefined;
-  const compact = editorialCompactKnowledgeStatement(statement);
-  const nums = (compact.match(/\d+/g) ?? []).map(Number);
-  if (nums.length === 0) return undefined;
-  const { tokenizeIntent } = await import("@/domains/knowledge/journal-cognition");
-  const tokens = new Set(tokenizeIntent(compact));
-  if (tokens.size < 2) return undefined;
-  const rows = await db
-    .select({
-      id: knowledgeAcquis.id,
-      statement: knowledgeAcquis.statement,
-    })
-    .from(knowledgeAcquis)
-    .where(
-      and(
-        eq(knowledgeAcquis.ownerPilotId, pilotId),
-        eq(knowledgeAcquis.preparationId, preparationId),
-        eq(knowledgeAcquis.subjectId, subjectId),
-        eq(knowledgeAcquis.status, "CURRENT"),
-      ),
-    );
-  let best: { id: string; score: number } | null = null;
-  for (const row of rows) {
-    if (row.statement === compact) continue;
-    const priorNums = (row.statement.match(/\d+/g) ?? []).map(Number);
-    if (priorNums.length === 0) continue;
-    const numsDiffer =
-      nums.some((n) => !priorNums.includes(n)) || priorNums.some((n) => !nums.includes(n));
-    if (!numsDiffer) continue;
-    const priorTokens = tokenizeIntent(row.statement);
-    const overlap = priorTokens.filter((t) => tokens.has(t)).length;
-    if (overlap < 2) continue;
-    const score = overlap;
-    if (!best || score > best.score) best = { id: row.id, score };
-  }
-  return best && best.score >= 2 ? best.id : undefined;
-}
-
 function buildExchangeProvenance(input: {
   userMessageId: string;
   assistantMessageId?: string | null;
@@ -1540,7 +1500,7 @@ export async function maybeCapitalizeFromExchange(
     /** Typed proposals from durable qualification — required for any write. */
     proposals?: Array<{
       intentId: string;
-      kind: "ACQUIS" | "OPEN_POINT" | "SUBJECT";
+      kind: "ACQUIS" | "OPEN_POINT" | "SUBJECT" | "RELATION";
       statement: string;
       epistemic: "hypothesized" | "recommended" | "established" | "limited";
       subjectTitle?: string;
@@ -1557,6 +1517,14 @@ export async function maybeCapitalizeFromExchange(
       subjectOrganization?: "MERGE" | "SPLIT" | "DETACH";
       mergeSourceSubjectId?: string;
       sourceMessageIds?: string[];
+      materialContradiction?: {
+        leftRef: string;
+        rightRef: string;
+        reason: string;
+        scope?: string;
+        disposition: "OPEN" | "RESOLVED";
+        resolutionProof?: string;
+      };
     }>;
   },
 ) {
@@ -1651,6 +1619,27 @@ export async function maybeCapitalizeFromExchange(
       ownershipLost: true as const,
     };
   }
+  type SummaryProposal = {
+    intentId?: string;
+    continuityReason?: string;
+    epistemic: "hypothesized" | "recommended" | "established" | "limited";
+    sourceMessageIds?: string[];
+  };
+  const pendingSummaries: Array<{
+    targetSubjectId: string;
+    summaryMarkdown: string;
+    titleNorm: string;
+    proposal: SummaryProposal;
+  }> = [];
+  const createdAcquisByIntent = new Map<string, string>();
+  function queueSubjectSummary(
+    targetSubjectId: string,
+    summaryMarkdown: string,
+    titleNorm: string,
+    proposal: SummaryProposal,
+  ) {
+    pendingSummaries.push({ targetSubjectId, summaryMarkdown, titleNorm, proposal });
+  }
   async function writeSubjectSummary(
     targetSubjectId: string,
     summaryMarkdown: string,
@@ -1694,6 +1683,18 @@ export async function maybeCapitalizeFromExchange(
     });
     return syn.status === "FAILED" && "reason" in syn && syn.reason === "TURN_OWNERSHIP_LOST";
   }
+  async function flushSubjectSummaries(): Promise<boolean> {
+    for (const item of pendingSummaries) {
+      const lost = await writeSubjectSummary(
+        item.targetSubjectId,
+        item.summaryMarkdown,
+        item.titleNorm,
+        item.proposal,
+      );
+      if (lost) return true;
+    }
+    return false;
+  }
 
   /** Map subjectTitle (normalized) → id for subjects created in this batch. */
   const batchTitleToId = new Map<string, string>();
@@ -1731,7 +1732,7 @@ export async function maybeCapitalizeFromExchange(
           epistemicNote: p.continuityReason,
         });
         const title = (p.subjectTitle ?? p.statement).trim().slice(0, 120);
-        await writeSubjectSummary(batchCreated, p.statement.trim(), title.trim(), p);
+        queueSubjectSummary(batchCreated, p.statement.trim(), title.trim(), p);
         continue;
       }
       // Prefer explicit subjectId for synthesis revision / reparent / org on an existing subject.
@@ -1778,7 +1779,7 @@ export async function maybeCapitalizeFromExchange(
               intentId: p.intentId,
             });
             if (merged.status !== "AVAILABLE") continue;
-            await writeSubjectSummary(
+            queueSubjectSummary(
               subjectId,
               p.statement.trim(),
               (p.subjectTitle ?? check.subject.title).trim(),
@@ -1820,7 +1821,7 @@ export async function maybeCapitalizeFromExchange(
             });
             if (split.status === "AVAILABLE" && "newSubjectId" in split && split.newSubjectId) {
               subjectId = split.newSubjectId;
-              await writeSubjectSummary(split.newSubjectId, p.statement.trim(), newTitle, p);
+              queueSubjectSummary(split.newSubjectId, p.statement.trim(), newTitle, p);
             }
             continue;
           }
@@ -1929,22 +1930,12 @@ export async function maybeCapitalizeFromExchange(
             epistemicNote: p.continuityReason,
             intentId: p.intentId,
           });
-          if (
-            await writeSubjectSummary(
-              subjectId,
-              p.statement.trim(),
-              (p.subjectTitle ?? check.subject.title).trim(),
-              p,
-            )
-          ) {
-            return {
-              capitalisations: results,
-              selectionMethod: "semantic-proposals" as const,
-              selectionLimit: "OWNERSHIP_LOST",
-              humanDecisionCreated: false as const,
-              ownershipLost: true as const,
-            };
-          }
+          queueSubjectSummary(
+            subjectId,
+            p.statement.trim(),
+            (p.subjectTitle ?? check.subject.title).trim(),
+            p,
+          );
           continue;
         }
       }
@@ -1986,15 +1977,7 @@ export async function maybeCapitalizeFromExchange(
           status: s.status,
           epistemicNote: p.continuityReason,
         });
-        if (await writeSubjectSummary(s.subjectId, p.statement.trim(), title.trim(), p)) {
-          return {
-            capitalisations: results,
-            selectionMethod: "semantic-proposals" as const,
-            selectionLimit: "OWNERSHIP_LOST",
-            humanDecisionCreated: false as const,
-            ownershipLost: true as const,
-          };
-        }
+        queueSubjectSummary(s.subjectId, p.statement.trim(), title.trim(), p);
       }
       continue;
     }
@@ -2156,14 +2139,9 @@ export async function maybeCapitalizeFromExchange(
           ? `${p.continuityReason ?? "semantic"} — Nora marked established but D4 refused FACT without independent verified source`
           : p.continuityReason;
       const noraAnalysisPrimary = p.epistemic === "recommended";
-      let supersedesAcquisId = p.supersedesAcquisId;
-      if (!supersedesAcquisId) {
-        supersedesAcquisId = await findSupersedeCandidate(
-          pilotId,
-          preparationId,
-          subjectId,
-          p.statement,
-        );
+      let supersedesAcquisId = p.supersedesAcquisId?.trim() || undefined;
+      if (supersedesAcquisId && createdAcquisByIntent.has(supersedesAcquisId)) {
+        supersedesAcquisId = createdAcquisByIntent.get(supersedesAcquisId);
       }
       const cap = await capitalizeAcquis(pilotId, preparationId, {
         statement: p.statement,
@@ -2194,18 +2172,22 @@ export async function maybeCapitalizeFromExchange(
           ownershipLost: true as const,
         };
       }
+      const acquisId = "acquisId" in cap ? cap.acquisId : undefined;
+      if (acquisId) createdAcquisByIntent.set(p.intentId, acquisId);
       results.push({
         intentId: p.intentId,
         kind: "acquis",
-        id: "acquisId" in cap ? cap.acquisId : undefined,
+        id: acquisId,
         status: cap.status,
         epistemicNote: epistemicNote,
         reason:
           p.epistemic === "established"
             ? "FACT_PROMOTION_REFUSED_NO_INDEPENDENT_SOURCE"
-            : supersedesAcquisId
+            : supersedesAcquisId && cap.status === "AVAILABLE"
               ? `SUPERSEDES:${supersedesAcquisId}`
-              : undefined,
+              : "reason" in cap
+                ? String(cap.reason)
+                : undefined,
       });
 
       if (p.resolvesOpenPointId && projectId && cap.status === "AVAILABLE") {
@@ -2241,6 +2223,8 @@ export async function maybeCapitalizeFromExchange(
       continue;
     }
 
+    if (p.kind === "RELATION") continue;
+
     // Unreachable for normalized proposals — keep explicit so unknown kinds never
     // look like silent success via a side-effect subject row alone.
     results.push({
@@ -2252,8 +2236,55 @@ export async function maybeCapitalizeFromExchange(
     });
   }
 
-  // A subject synthesis is revised only when Nora proposes it.
-  // Acquis on a subject do not rewrite the parent or the subject by concatenation.
+  // Relations are admitted after acquis exist, including same-batch intent refs.
+  // Summaries are written after that, so honesty sees the batch's admitted state.
+  if (projectId) {
+    const { admitMaterialContradiction } = await import("@/domains/knowledge/knowledge-relations");
+    for (const p of proposals) {
+      if (!p.materialContradiction) continue;
+      const admitted = await admitMaterialContradiction({
+        pilotId,
+        preparationId,
+        projectId,
+        generationId: input.generationId,
+        proposal: p.materialContradiction,
+        provenance: provenanceFor(
+          p,
+          "observed",
+          p.materialContradiction.disposition === "RESOLVED" ? "pilot_fact" : "nora_analysis",
+          p.materialContradiction.disposition === "RESOLVED" ? "user" : "assistant",
+        ),
+        intentToAcquisId: createdAcquisByIntent,
+        turnFence: fence,
+      });
+      results.push({
+        intentId: p.intentId,
+        kind: "knowledge_relation",
+        id: "relationId" in admitted ? admitted.relationId : undefined,
+        status: admitted.status,
+        reason: "reason" in admitted ? admitted.reason : undefined,
+        epistemicNote: p.continuityReason,
+      });
+      if ("reason" in admitted && admitted.reason === "TURN_OWNERSHIP_LOST") {
+        return {
+          capitalisations: results,
+          selectionMethod: "semantic-proposals" as const,
+          selectionLimit: "OWNERSHIP_LOST",
+          humanDecisionCreated: false as const,
+          ownershipLost: true as const,
+        };
+      }
+    }
+  }
+  if (await flushSubjectSummaries()) {
+    return {
+      capitalisations: results,
+      selectionMethod: "semantic-proposals" as const,
+      selectionLimit: "OWNERSHIP_LOST",
+      humanDecisionCreated: false as const,
+      ownershipLost: true as const,
+    };
+  }
 
   return {
     capitalisations: results,

@@ -1,3 +1,9 @@
+# Comportement livré le 05/12/2026 — relations de connaissance
+
+Ce paragraphe décrit le code de la branche `fix/next-knowledge-semantic-consistency`. Il ne transforme pas le reste de ce dossier en architecture adoptée.
+
+Une contradiction affichée dans le Journal est une relation admise entre deux acquis du même sujet et du même projet. Nora la propose avec des identifiants. Studio la conserve dans `knowledge_subject_events` (payload version 1). Un tour qui n'en reparle pas ne la supprime pas. Sa résolution exige une source vérifiable du projet. Le rapprochement lexical ne crée pas cette relation et ne refuse plus une synthèse à lui seul. Une synthèse qui présente comme établi un fait dont la source est incertaine, ou une contradiction admise encore ouverte, reste refusée. Le remplacement d'un acquis passe par `supersedesAcquisId`. Une information compatible reste courante. Le refus de promotion FACT sans source indépendante est inchangé. Aucune migration.
+
 # SFIA Studio Next — Ensemble 06 / Journal
 ## Dossier de réconciliation technique et contrat d'architecture candidat
 

@@ -1,5 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## Candidat 05/12/2026 — cohérence sémantique du Journal
+
+Le lot corrige le veto lexical, la supersession heuristique et la répétition au dépliage. Les preuves exécutées sont des tests déterministes et PostgreSQL sur `sfia_next_e2e`. Elles ne prouvent pas le jugement LIVE de Nora. N03 reste bloqué. Aucune livraison RECETTE, aucune adoption.
+
+
 ## Réception N02 Procura — 05/12/2026 — état courant
 
 PR #697 mergée le 05/12/2026 à 05:47:59 UTC ; `main@8f8001420818415b9e986c55cf96bb98704b57d4`, parents `44130ac2` et `1434b5f5`, arbre dépôt `8afb0ccba433f6380a8aeaf70fc0a77e68d13790`. CI Next post-merge SUCCESS (5 jobs), CI historique SUCCESS sur PR et non déclenchée sur le merge hors périmètre. Git, filiation, arbres et CI vérifiés par ChatGPT. POST-MERGE COMPLETE WITH RESERVES.

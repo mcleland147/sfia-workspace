@@ -5666,6 +5666,18 @@
   flex-direction: column;
   gap: 6px;
 }
+.journal-acquis-fold > summary {
+  cursor: pointer;
+}
+.journal-acquis-fold:not([open]) .journal-acquis-fold-control {
+  display: none;
+}
+.journal-acquis-fold[open] .journal-acquis-fold-preview {
+  display: none;
+}
+.journal-acquis-fold-full {
+  margin: 6px 0 0;
+}
 .journal-acquis-line,
 .journal-open-line {
   margin: 0;

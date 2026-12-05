@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 05/12/2026 : Procura N02 reçu, GO N03
+## ÉTAT COURANT — 05/12/2026 : N03-01 bloqué, correctif de mémoire en candidat DEV
+
+N03-01 a été exécuté. Le raisonnement de Nora était favorable. La capitalisation a affiché deux contradictions lexicales et a laissé la synthèse en révision 1. Morris a validé un macro-lot : Nora juge, Studio garantit les invariants, pas de nouveau moteur. Le candidat est sur `fix/next-knowledge-semantic-consistency`. N03 reste BLOCKED. N03-02 ON HOLD. RECETTE non livrée. NO RELEASE. NOT ADOPTED.
+
+## État précédent — 05/12/2026 : Procura N02 reçu, GO N03
 
 PR #697 mergée le 05/12/2026 à 05:47:59 UTC ; `main@8f8001420818415b9e986c55cf96bb98704b57d4`, parents `44130ac2` et `1434b5f5`, arbre dépôt `8afb0ccba433f6380a8aeaf70fc0a77e68d13790`. CI Next post-merge SUCCESS (5 jobs), CI historique SUCCESS sur PR et non déclenchée sur le merge hors périmètre. Git, filiation, arbres et CI vérifiés par ChatGPT. POST-MERGE COMPLETE WITH RESERVES.
 

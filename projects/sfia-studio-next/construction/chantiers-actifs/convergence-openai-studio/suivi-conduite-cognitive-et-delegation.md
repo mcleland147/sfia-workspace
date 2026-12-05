@@ -1,5 +1,10 @@
 # SFIA Studio Next — Suivi de la conduite cognitive autonome et de la délégation adaptative de Nora
 
+## Checkpoint 05/12/2026 — cohérence de la mémoire, N03 bloqué
+
+N03-01 a montré un raisonnement favorable et une capitalisation non conforme : deux fausses contradictions lexicales, synthèse restée en révision 1. Le correctif de la branche `fix/next-knowledge-semantic-consistency` rend à Nora le jugement d'incompatibilité et retire à Studio le veto lexical et le remplacement automatique par écart de nombre. D6 et D7 ne sont pas rouverts. N03-02 ne reprend pas avant réception. RECETTE Procura n'est pas modifiée.
+
+
 ## Checkpoint courant — 05/12/2026 : post-merge, N02 reçu et GO N03
 
 PR #697 mergée le 05/12/2026 à 05:47:59 UTC ; `main@8f8001420818415b9e986c55cf96bb98704b57d4`, parents `44130ac2` et `1434b5f5`, arbre dépôt `8afb0ccba433f6380a8aeaf70fc0a77e68d13790`. CI Next post-merge SUCCESS (5 jobs), CI historique SUCCESS sur PR et non déclenchée sur le merge hors périmètre. Git, filiation, arbres et CI vérifiés par ChatGPT. POST-MERGE COMPLETE WITH RESERVES.

@@ -194,6 +194,22 @@ export const QualifiedIntentItemSchema = z.object({
       relevantSubjectIds: z.array(z.string().max(120)).max(8).optional(),
       /** When correcting a CURRENT acquis, Nora may point the prior id for D4 supersession. */
       supersedesAcquisId: z.string().max(120).optional(),
+      /**
+       * Explicit material contradiction between two acquis.
+       * Refs are existing acquis ids or intent ids of ACQUIS proposals in this same qualification.
+       * Absence does not resolve a contradiction already admitted.
+       * Studio rejects unresolved, foreign or cross-project refs and never infers one from wording.
+       */
+      materialContradiction: z
+        .object({
+          leftRef: z.string().min(1).max(120),
+          rightRef: z.string().min(1).max(120),
+          reason: z.string().min(1).max(LIVE_PROSE_HARD_MAX),
+          scope: z.string().max(240).optional(),
+          disposition: z.enum(["OPEN", "RESOLVED"]),
+          resolutionProof: z.string().max(LIVE_PROSE_HARD_MAX).optional(),
+        })
+        .optional(),
       /** When an ACQUIS factually closes an open point, Nora may cite its id. */
       resolvesOpenPointId: z.string().max(120).optional(),
       /** Reformulate an existing open point without closing it. A partial answer stays open. */
@@ -1157,7 +1173,7 @@ export function projectStudioEffects(q: NoraTurnQualification): SemanticStudioPr
 
 export type KnowledgeCapitalisationProposal = {
   intentId: string;
-  kind: z.infer<typeof KnowledgeRecordKindSchema>;
+  kind: z.infer<typeof KnowledgeRecordKindSchema> | "RELATION";
   statement: string;
   epistemic: z.infer<typeof KnowledgeEpistemicSchema>;
   subjectTitle?: string;
@@ -1173,6 +1189,14 @@ export type KnowledgeCapitalisationProposal = {
   subjectOrganization?: "MERGE" | "SPLIT" | "DETACH";
   mergeSourceSubjectId?: string;
   sourceMessageIds?: string[];
+  materialContradiction?: {
+    leftRef: string;
+    rightRef: string;
+    reason: string;
+    scope?: string;
+    disposition: "OPEN" | "RESOLVED";
+    resolutionProof?: string;
+  };
 };
 
 /**
@@ -1217,25 +1241,50 @@ export function extractKnowledgeProposals(
     if (intent.capabilityId !== "d4.record_knowledge") continue;
     const kind = normalizeKnowledgeRecordKind(intent.parameters.knowledgeKind);
     const statement = (intent.parameters.knowledgeStatement ?? intent.summary ?? "").trim();
-    if (!kind || statement.length < 12) continue;
+    const rawRelation = intent.parameters.materialContradiction;
+    const materialContradiction = rawRelation
+      ? {
+          leftRef: rawRelation.leftRef.trim(),
+          rightRef: rawRelation.rightRef.trim(),
+          reason: rawRelation.reason.trim(),
+          scope: rawRelation.scope?.trim() || undefined,
+          disposition: rawRelation.disposition,
+          resolutionProof: rawRelation.resolutionProof?.trim() || undefined,
+        }
+      : undefined;
+    if (kind && statement.length >= 12) {
+      out.push({
+        intentId: intent.id,
+        kind,
+        statement: statement.slice(0, 5000),
+        epistemic: intent.parameters.epistemic ?? "hypothesized",
+        subjectTitle: intent.parameters.subjectTitle?.trim() || undefined,
+        subjectId: intent.parameters.subjectId?.trim() || undefined,
+        parentSubjectId: intent.parameters.parentSubjectId?.trim() || undefined,
+        continuityReason: intent.parameters.continuityReason?.trim() || undefined,
+        supersedesAcquisId: intent.parameters.supersedesAcquisId?.trim() || undefined,
+        resolvesOpenPointId: intent.parameters.resolvesOpenPointId?.trim() || undefined,
+        revisesOpenPointId: intent.parameters.revisesOpenPointId?.trim() || undefined,
+        relevantAcquisIds: intent.parameters.relevantAcquisIds?.filter(Boolean),
+        relevantOpenPointIds: intent.parameters.relevantOpenPointIds?.filter(Boolean),
+        openPointTitle: intent.parameters.openPointTitle?.trim() || undefined,
+        subjectOrganization: intent.parameters.subjectOrganization,
+        mergeSourceSubjectId: intent.parameters.mergeSourceSubjectId?.trim() || undefined,
+        sourceMessageIds: intent.parameters.sourceMessageIds?.map((id) => id.trim()).filter(Boolean),
+        materialContradiction,
+      });
+      continue;
+    }
+    if (!materialContradiction) continue;
     out.push({
       intentId: intent.id,
-      kind,
-      statement: statement.slice(0, 5000),
+      kind: "RELATION",
+      statement: materialContradiction.reason.slice(0, 5000),
       epistemic: intent.parameters.epistemic ?? "hypothesized",
-      subjectTitle: intent.parameters.subjectTitle?.trim() || undefined,
       subjectId: intent.parameters.subjectId?.trim() || undefined,
-      parentSubjectId: intent.parameters.parentSubjectId?.trim() || undefined,
       continuityReason: intent.parameters.continuityReason?.trim() || undefined,
-      supersedesAcquisId: intent.parameters.supersedesAcquisId?.trim() || undefined,
-      resolvesOpenPointId: intent.parameters.resolvesOpenPointId?.trim() || undefined,
-      revisesOpenPointId: intent.parameters.revisesOpenPointId?.trim() || undefined,
-      relevantAcquisIds: intent.parameters.relevantAcquisIds?.filter(Boolean),
-      relevantOpenPointIds: intent.parameters.relevantOpenPointIds?.filter(Boolean),
-      openPointTitle: intent.parameters.openPointTitle?.trim() || undefined,
-      subjectOrganization: intent.parameters.subjectOrganization,
-      mergeSourceSubjectId: intent.parameters.mergeSourceSubjectId?.trim() || undefined,
       sourceMessageIds: intent.parameters.sourceMessageIds?.map((id) => id.trim()).filter(Boolean),
+      materialContradiction,
     });
   }
   return out;

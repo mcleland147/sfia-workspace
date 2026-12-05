@@ -1,3 +1,14 @@
+## delivery_id: DELIV-2026-12-05-STUDIO-NEXT-KNOWLEDGE-SEMANTIC-CONSISTENCY
+
+- **Date** : 05/12/2026. Candidat DEV, non reçu. RECETTE non livrée.
+- **Nature** : PATCH. Le Journal ne fabrique plus une contradiction ni un remplacement à partir des mots communs. Nora qualifie la contradiction matérielle. Studio contrôle les identités, la provenance, l'historique et la restitution.
+- **Persistance** : événements D4 existants `knowledge_subject_events`, payload version 1. Aucune nouvelle table, aucune migration.
+- **UX** : un acquis long replié montre l'aperçu ; déplié, le texte intégral une seule fois.
+- **Versioning** : 0.0.0-dev. Schéma 031. NO RELEASE. NOT ADOPTED.
+- **Base** : `main@8f800142`, parent documentaire `5660c0bc`, branche `fix/next-knowledge-semantic-consistency`. Le SHA du commit qui contient cette entrée est le SHA source publié.
+- **Campagne** : N03-01 non conforme sur la capitalisation. N03 BLOCKED jusqu'à réception de ce correctif. N03-02 ON HOLD.
+- **Statut** : CANDIDATE DEV, réception Morris en attente.
+
 ## Complément post-merge et réception N02 — 05/12/2026
 
 Rattachement aux entrées DELIV-2026-12-05-STUDIO-NEXT-CAPABILITY-EFFECT-ADMISSION et DELIV-2026-12-05-STUDIO-NEXT-DOCUMENT-WORKSPACE-HEIGHT ; historique de delivery inchangé.
