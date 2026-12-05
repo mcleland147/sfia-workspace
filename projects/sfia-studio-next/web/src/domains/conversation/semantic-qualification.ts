@@ -208,6 +208,8 @@ export const QualifiedIntentItemSchema = z.object({
           scope: z.string().max(240).optional(),
           disposition: z.enum(["OPEN", "RESOLVED"]),
           resolutionProof: z.string().max(LIVE_PROSE_HARD_MAX).optional(),
+          resolutionQualification: z.enum(["FACTUAL", "NOT_RESOLUTIVE", "AUTHORITY"]).optional(),
+          resolutionSourceIds: z.array(z.string().max(120)).max(8).optional(),
         })
         .optional(),
       /** When an ACQUIS factually closes an open point, Nora may cite its id. */
@@ -1196,6 +1198,8 @@ export type KnowledgeCapitalisationProposal = {
     scope?: string;
     disposition: "OPEN" | "RESOLVED";
     resolutionProof?: string;
+    resolutionQualification?: "FACTUAL" | "NOT_RESOLUTIVE" | "AUTHORITY";
+    resolutionSourceIds?: string[];
   };
 };
 
@@ -1250,6 +1254,8 @@ export function extractKnowledgeProposals(
           scope: rawRelation.scope?.trim() || undefined,
           disposition: rawRelation.disposition,
           resolutionProof: rawRelation.resolutionProof?.trim() || undefined,
+          resolutionQualification: rawRelation.resolutionQualification,
+          resolutionSourceIds: rawRelation.resolutionSourceIds?.map((id) => id.trim()).filter(Boolean),
         }
       : undefined;
     if (kind && statement.length >= 12) {

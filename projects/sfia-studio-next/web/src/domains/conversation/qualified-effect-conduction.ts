@@ -206,6 +206,65 @@ export function rewriteKnowledgeProposalLocalRefs<T extends {
  * durable subject must not drive a mutation (proposal prepared before prior result).
  * Returns a block reason or null when refs are durable / same-wave peers.
  */
+export function rewriteConfirmedAcquisRefs<
+  T extends {
+    supersedesAcquisId?: string;
+    materialContradiction?: { leftRef: string; rightRef: string };
+  },
+>(proposals: T[], confirmedAcquisByIntentId: ReadonlyMap<string, string>): T[] {
+  if (confirmedAcquisByIntentId.size === 0) return proposals;
+  const mapRef = (ref: string | undefined) => {
+    if (!ref) return ref;
+    return confirmedAcquisByIntentId.get(ref) ?? ref;
+  };
+  return proposals.map((proposal) => {
+    const supersedesAcquisId = mapRef(proposal.supersedesAcquisId);
+    const relation = proposal.materialContradiction;
+    const leftRef = relation ? mapRef(relation.leftRef) : undefined;
+    const rightRef = relation ? mapRef(relation.rightRef) : undefined;
+    if (
+      supersedesAcquisId === proposal.supersedesAcquisId &&
+      leftRef === relation?.leftRef &&
+      rightRef === relation?.rightRef
+    ) {
+      return proposal;
+    }
+    return {
+      ...proposal,
+      supersedesAcquisId,
+      materialContradiction: relation
+        ? { ...relation, leftRef: leftRef ?? relation.leftRef, rightRef: rightRef ?? relation.rightRef }
+        : relation,
+    };
+  });
+}
+
+/** An intent id that did not produce a confirmed acquis must not be used as a durable reference. */
+export function unresolvedAcquisRefBlockReason(input: {
+  proposal: {
+    supersedesAcquisId?: string;
+    materialContradiction?: { leftRef: string; rightRef: string };
+  };
+  sameWaveIntentIds: ReadonlySet<string>;
+  integratedIds: ReadonlySet<string>;
+  confirmedAcquisByIntentId: ReadonlyMap<string, string>;
+}): string | null {
+  const refs = [
+    input.proposal.supersedesAcquisId,
+    input.proposal.materialContradiction?.leftRef,
+    input.proposal.materialContradiction?.rightRef,
+  ].filter((ref): ref is string => Boolean(ref && ref.trim()));
+  for (const ref of refs) {
+    if (ref.startsWith("acq_")) continue;
+    if (input.sameWaveIntentIds.has(ref)) continue;
+    if (input.confirmedAcquisByIntentId.has(ref)) continue;
+    if (input.integratedIds.has(ref)) {
+      return `La référence ${ref} n'a pas d'acquis confirmé — effet non exécuté.`;
+    }
+  }
+  return null;
+}
+
 export function unresolvedLocalSubjectRefBlockReason(input: {
   proposal: {
     intentId: string;

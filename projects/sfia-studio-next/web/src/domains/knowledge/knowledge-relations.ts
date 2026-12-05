@@ -17,6 +17,7 @@ import type { ContradictionFinding } from "@/domains/knowledge/journal-cognition
 import { provenanceFactuallyVerified } from "@/domains/knowledge/journal";
 import type { Provenance } from "@/domains/knowledge/service";
 import {
+  governanceRestrictions,
   humanDecisions,
   knowledgeAcquis,
   knowledgeSubjectEvents,
@@ -33,6 +34,14 @@ export type MaterialContradictionProposal = {
   scope?: string;
   disposition: "OPEN" | "RESOLVED";
   resolutionProof?: string;
+  /**
+   * Nora's explicit qualification of a resolution.
+   * FACTUAL admits a sourced close. NOT_RESOLUTIVE and AUTHORITY keep it open.
+   * Absence is not treated as factual.
+   */
+  resolutionQualification?: "FACTUAL" | "NOT_RESOLUTIVE" | "AUTHORITY";
+  /** Constitutive sources Nora actually mobilized. Never inferred from the turn message. */
+  resolutionSourceIds?: string[];
 };
 
 export type RelationPayloadV1 = {
@@ -50,9 +59,12 @@ export type RelationPayloadV1 = {
   operationId: string;
   generationId: string;
   resolutionProof: string | null;
+  resolutionQualification?: "FACTUAL" | "NOT_RESOLUTIVE" | "AUTHORITY" | null;
+  resolutionSourceIds?: string[] | null;
 };
 
 type RelationEventRow = {
+  id?: string;
   eventType: string;
   payloadJson: string;
   createdAt: Date;
@@ -80,6 +92,7 @@ export function parseRelationPayload(raw: string): RelationPayloadV1 | null {
     ) {
       return null;
     }
+    if (value.relationId !== relationIdFor(value.leftAcquisId, value.rightAcquisId)) return null;
     return {
       v: 1,
       relationId: value.relationId,
@@ -101,9 +114,13 @@ export function parseRelationPayload(raw: string): RelationPayloadV1 | null {
   }
 }
 
-/** Last valid transition wins. A resolve without a prior OPEN is ignored. */
+/** Last valid transition wins. Equal timestamps keep event-id order. A resolve without a prior OPEN is ignored. */
 export function foldRelationEvents(events: RelationEventRow[]): Map<string, RelationPayloadV1> {
-  const ordered = [...events].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  const ordered = [...events].sort((a, b) => {
+    const time = a.createdAt.getTime() - b.createdAt.getTime();
+    if (time !== 0) return time;
+    return (a.id ?? "").localeCompare(b.id ?? "");
+  });
   const current = new Map<string, RelationPayloadV1>();
   for (const event of ordered) {
     if (
@@ -134,7 +151,13 @@ function resolveRef(ref: string, intentToAcquisId: ReadonlyMap<string, string>):
   return intentToAcquisId.get(trimmed) ?? trimmed;
 }
 
-export async function loadAdmittedContradictionFindings(
+export type KnowledgeRelationState = ContradictionFinding & {
+  disposition: "OPEN" | "RESOLVED";
+  /** CURRENT = both acquis still current. HISTORICAL = open or resolved, but no longer a live pair. */
+  currency: "CURRENT" | "HISTORICAL";
+};
+
+export async function loadKnowledgeRelationStates(
   pilotId: string,
   preparationIds: string[],
   acquis: Array<{
@@ -143,10 +166,11 @@ export async function loadAdmittedContradictionFindings(
     statement: string;
     status: string;
   }>,
-): Promise<ContradictionFinding[]> {
-  if (preparationIds.length === 0 || acquis.length === 0) return [];
+): Promise<KnowledgeRelationState[]> {
+  if (preparationIds.length === 0) return [];
   const events = await db
     .select({
+      id: knowledgeSubjectEvents.id,
       eventType: knowledgeSubjectEvents.eventType,
       payloadJson: knowledgeSubjectEvents.payloadJson,
       createdAt: knowledgeSubjectEvents.createdAt,
@@ -164,15 +188,18 @@ export async function loadAdmittedContradictionFindings(
     );
   const folded = foldRelationEvents(events);
   const byId = new Map(acquis.map((row) => [row.id, row]));
-  const findings: ContradictionFinding[] = [];
+  const states: KnowledgeRelationState[] = [];
   for (const rel of folded.values()) {
-    if (rel.disposition !== "OPEN") continue;
     const left = byId.get(rel.leftAcquisId);
     const right = byId.get(rel.rightAcquisId);
     if (!left || !right) continue;
-    if (left.status !== "CURRENT" || right.status !== "CURRENT") continue;
-    if (!left.subjectId || left.subjectId !== right.subjectId) continue;
-    findings.push({
+    const live =
+      rel.disposition === "OPEN" &&
+      left.status === "CURRENT" &&
+      right.status === "CURRENT" &&
+      Boolean(left.subjectId) &&
+      left.subjectId === right.subjectId;
+    states.push({
       leftAcquisId: left.id,
       rightAcquisId: right.id,
       subjectId: left.subjectId,
@@ -182,9 +209,25 @@ export async function loadAdmittedContradictionFindings(
       reason: rel.reason,
       relationId: rel.relationId,
       scope: rel.scope,
+      disposition: rel.disposition,
+      currency: live ? "CURRENT" : "HISTORICAL",
     });
   }
-  return findings;
+  return states;
+}
+
+export async function loadAdmittedContradictionFindings(
+  pilotId: string,
+  preparationIds: string[],
+  acquis: Array<{
+    id: string;
+    subjectId: string | null;
+    statement: string;
+    status: string;
+  }>,
+): Promise<ContradictionFinding[]> {
+  const states = await loadKnowledgeRelationStates(pilotId, preparationIds, acquis);
+  return states.filter((state) => state.currency === "CURRENT" && state.disposition === "OPEN");
 }
 
 export async function admitMaterialContradiction(input: {
@@ -251,13 +294,43 @@ export async function admitMaterialContradiction(input: {
   const relationId = relationIdFor(left.id, right.id);
   const disposition = input.proposal.disposition;
   let resolutionProof: string | null = null;
+  let resolutiveProvenance = input.provenance;
   if (disposition === "RESOLVED") {
+    if (input.proposal.resolutionQualification === "AUTHORITY") {
+      return { status: "FAILED", reason: "RELATION_AUTHORITY_REQUIRES_D6" };
+    }
+    if (input.proposal.resolutionQualification !== "FACTUAL") {
+      return { status: "FAILED", reason: "RELATION_RESOLUTION_NOT_QUALIFIED" };
+    }
     resolutionProof = input.proposal.resolutionProof?.trim() ?? "";
     if (resolutionProof.length < 12) {
       return { status: "FAILED", reason: "RELATION_RESOLUTION_UNPROVEN" };
     }
-    const verified = await provenanceFactuallyVerified(input.pilotId, input.projectId, input.provenance);
-    if (!verified.ok) return { status: "FAILED", reason: verified.reason };
+    const sourceIds = [...new Set((input.proposal.resolutionSourceIds ?? []).map((id) => id.trim()).filter(Boolean))];
+    if (sourceIds.length === 0) {
+      return { status: "FAILED", reason: "RELATION_RESOLUTION_SOURCE_REQUIRED" };
+    }
+    for (const sourceId of sourceIds) {
+      const verified = await provenanceFactuallyVerified(input.pilotId, input.projectId, {
+        sourceKind: "message",
+        sourceId,
+        generationId: input.generationId,
+        epistemic: "observed",
+        contributionKind: "pilot_fact",
+      });
+      if (!verified.ok) {
+        return { status: "FAILED", reason: "RELATION_RESOLUTION_SOURCE_UNVERIFIED" };
+      }
+    }
+    resolutiveProvenance = {
+      sourceKind: "message",
+      sourceId: sourceIds[0],
+      relatedMessageIds: sourceIds.slice(1),
+      generationId: input.generationId,
+      epistemic: "observed",
+      contributionKind: "pilot_fact",
+      note: resolutionProof,
+    };
   }
 
   const operationId = `${input.generationId}:${relationId}:${disposition}`;
@@ -274,12 +347,14 @@ export async function admitMaterialContradiction(input: {
     reason: reason.slice(0, 4000),
     scope: input.proposal.scope?.trim() || null,
     provenanceJson: JSON.stringify({
-      ...input.provenance,
-      notedAt: input.provenance.notedAt ?? new Date().toISOString(),
+      ...resolutiveProvenance,
+      notedAt: resolutiveProvenance.notedAt ?? new Date().toISOString(),
     }),
     operationId,
     generationId: input.generationId,
     resolutionProof,
+    resolutionQualification: input.proposal.resolutionQualification ?? null,
+    resolutionSourceIds: input.proposal.resolutionSourceIds ?? null,
   };
 
   try {
@@ -294,10 +369,41 @@ export async function admitMaterialContradiction(input: {
       await tx.execute(
         sql`select id from knowledge_subjects where id = ${subject.id} and owner_pilot_id = ${input.pilotId} for update`,
       );
+      await tx.execute(
+        sql`select id from knowledge_acquis where owner_pilot_id = ${input.pilotId} and preparation_id = ${input.preparationId} and (id = ${left.id} or id = ${right.id}) order by id for update`,
+      );
+      const lockedAcquis = await tx
+        .select()
+        .from(knowledgeAcquis)
+        .where(
+          and(
+            inArray(knowledgeAcquis.id, [left.id, right.id]),
+            eq(knowledgeAcquis.ownerPilotId, input.pilotId),
+            eq(knowledgeAcquis.preparationId, input.preparationId),
+          ),
+        );
+      const lockedLeft = lockedAcquis.find((row) => row.id === left.id);
+      const lockedRight = lockedAcquis.find((row) => row.id === right.id);
+      if (!lockedLeft || !lockedRight) {
+        return { status: "FAILED" as const, reason: "RELATION_REF_UNRESOLVED" };
+      }
+      if (lockedLeft.subjectId !== subject.id || lockedRight.subjectId !== subject.id) {
+        return { status: "FAILED" as const, reason: "RELATION_SUBJECT_MISMATCH" };
+      }
+      if (
+        disposition === "OPEN" &&
+        (lockedLeft.status !== "CURRENT" || lockedRight.status !== "CURRENT")
+      ) {
+        return { status: "FAILED" as const, reason: "RELATION_ACQUIS_NOT_CURRENT" };
+      }
       const decisionsBefore = await tx
         .select({ id: humanDecisions.id })
         .from(humanDecisions)
         .where(eq(humanDecisions.projectId, input.projectId));
+      const restrictionsBefore = await tx
+        .select({ id: governanceRestrictions.id })
+        .from(governanceRestrictions)
+        .where(eq(governanceRestrictions.projectId, input.projectId));
       const priorEvents = await tx
         .select({
           id: knowledgeSubjectEvents.id,
@@ -342,8 +448,15 @@ export async function admitMaterialContradiction(input: {
         .select({ id: humanDecisions.id })
         .from(humanDecisions)
         .where(eq(humanDecisions.projectId, input.projectId));
-      if (decisionsAfter.length !== decisionsBefore.length) {
-        throw new Error("D6_DECISION_MUTATION_FORBIDDEN");
+      const restrictionsAfter = await tx
+        .select({ id: governanceRestrictions.id })
+        .from(governanceRestrictions)
+        .where(eq(governanceRestrictions.projectId, input.projectId));
+      if (
+        decisionsAfter.length !== decisionsBefore.length ||
+        restrictionsAfter.length !== restrictionsBefore.length
+      ) {
+        throw new Error("D6_AUTHORITY_MUTATION_FORBIDDEN");
       }
       return { status: "AVAILABLE" as const, relationId };
     });

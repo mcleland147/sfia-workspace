@@ -1,5 +1,10 @@
 # SFIA Studio Next — Suivi de la conduite cognitive autonome et de la délégation adaptative de Nora
 
+## Complément 05/12/2026 — cycle de vie des relations
+
+Le conducteur transmet aux vagues suivantes les acquis confirmés du tour. Une relation dont la référence n'est pas confirmée n'est pas exécutée. Une résolution FACTUAL cite ses sources. Une qualification non résolutive ou d'autorité laisse la contradiction ouverte. Le contexte initial de Nora reçoit les contradictions ouvertes qui touchent les acquis sélectionnés. L'outil `read_subject_knowledge` n'a pas été modifié : il reste hors du périmètre autorisé de ce complément. N03 BLOCKED.
+
+
 ## Checkpoint 05/12/2026 — cohérence de la mémoire, N03 bloqué
 
 N03-01 a montré un raisonnement favorable et une capitalisation non conforme : deux fausses contradictions lexicales, synthèse restée en révision 1. Le correctif de la branche `fix/next-knowledge-semantic-consistency` rend à Nora le jugement d'incompatibilité et retire à Studio le veto lexical et le remplacement automatique par écart de nombre. D6 et D7 ne sont pas rouverts. N03-02 ne reprend pas avant réception. RECETTE Procura n'est pas modifiée.

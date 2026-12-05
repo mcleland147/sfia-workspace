@@ -1,3 +1,7 @@
+# Complément 05/12/2026 — cycle de vie des relations
+
+Une clôture exige `resolutionQualification=FACTUAL`, une justification, et `resolutionSourceIds` accessibles dans le projet. `NOT_RESOLUTIVE` et `AUTHORITY` laissent la relation ouverte. AUTHORITY ne modifie aucune décision ni restriction. Une référence d'intention n'est utilisable qu'après confirmation de l'acquis, y compris depuis une vague précédente du même tour. L'échec de la relation n'est pas masqué par un acquis réussi. La reconstitution ne retient une relation que si sa génération correspond. Un acquis devenu historique ne transforme pas la relation en résolution. Les timestamps égaux sont départagés par l'identifiant d'événement.
+
 # Comportement livré le 05/12/2026 — relations de connaissance
 
 Ce paragraphe décrit le code de la branche `fix/next-knowledge-semantic-consistency`. Il ne transforme pas le reste de ce dossier en architecture adoptée.

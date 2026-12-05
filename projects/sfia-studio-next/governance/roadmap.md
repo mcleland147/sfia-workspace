@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 05/12/2026 : N03-01 bloqué, correctif de mémoire en candidat DEV
+## ÉTAT COURANT — 05/12/2026 : complément du cycle de vie des relations, N03 bloqué
+
+Le candidat `a9e335c3` est complété sur la même branche. La résolution d'une contradiction n'utilise plus le message courant comme preuve implicite. Les références d'acquis traversent les vagues du tour. La reprise retrouve la relation par sa génération. N03 reste BLOCKED. RECETTE non livrée. NO RELEASE. NOT ADOPTED.
+
+## État du premier correctif — 05/12/2026 : N03-01 bloqué, correctif de mémoire en candidat DEV
 
 N03-01 a été exécuté. Le raisonnement de Nora était favorable. La capitalisation a affiché deux contradictions lexicales et a laissé la synthèse en révision 1. Morris a validé un macro-lot : Nora juge, Studio garantit les invariants, pas de nouveau moteur. Le candidat est sur `fix/next-knowledge-semantic-consistency`. N03 reste BLOCKED. N03-02 ON HOLD. RECETTE non livrée. NO RELEASE. NOT ADOPTED.
 

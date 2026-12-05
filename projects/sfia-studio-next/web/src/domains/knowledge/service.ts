@@ -300,32 +300,6 @@ export async function capitalizeAcquis(
     }
   }
 
-  if (input.supersedesAcquisId) {
-    const prior = (
-      await db
-        .select()
-        .from(knowledgeAcquis)
-        .where(
-          and(
-            eq(knowledgeAcquis.id, input.supersedesAcquisId),
-            eq(knowledgeAcquis.ownerPilotId, pilotId),
-            eq(knowledgeAcquis.preparationId, preparationId),
-          ),
-        )
-        .limit(1)
-    )[0];
-    if (!prior) return { status: "FAILED" as const, reason: "SUPERSEDES_FOREIGN_OR_UNKNOWN" };
-    if (prior.status !== "CURRENT") {
-      return { status: "FAILED" as const, reason: "SUPERSEDES_NOT_CURRENT" };
-    }
-    if ((prior.projectId ?? null) !== (ctx.project?.id ?? null)) {
-      return { status: "FAILED" as const, reason: "SUPERSEDES_FOREIGN_OR_UNKNOWN" };
-    }
-    if ((prior.subjectId ?? null) !== (input.subjectId ?? null)) {
-      return { status: "FAILED" as const, reason: "SUPERSEDES_SUBJECT_MISMATCH" };
-    }
-  }
-
   // Trivial duplicate guard: same CURRENT statement under same subject
   const dup = (
     await db
@@ -358,6 +332,33 @@ export async function capitalizeAcquis(
         return { status: "OWNERSHIP_LOST" as const };
       }
     }
+    if (input.supersedesAcquisId) {
+      await tx.execute(
+        sql`select id from knowledge_acquis where id = ${input.supersedesAcquisId} and owner_pilot_id = ${pilotId} and preparation_id = ${preparationId} for update`,
+      );
+      const prior = (
+        await tx
+          .select()
+          .from(knowledgeAcquis)
+          .where(
+            and(
+              eq(knowledgeAcquis.id, input.supersedesAcquisId),
+              eq(knowledgeAcquis.ownerPilotId, pilotId),
+              eq(knowledgeAcquis.preparationId, preparationId),
+            ),
+          )
+          .limit(1)
+      )[0];
+      if (!prior || (prior.projectId ?? null) !== (ctx.project?.id ?? null)) {
+        return { status: "FAILED" as const, reason: "SUPERSEDES_FOREIGN_OR_UNKNOWN" };
+      }
+      if (prior.status !== "CURRENT") {
+        return { status: "FAILED" as const, reason: "SUPERSEDES_NOT_CURRENT" };
+      }
+      if ((prior.subjectId ?? null) !== (input.subjectId ?? null)) {
+        return { status: "FAILED" as const, reason: "SUPERSEDES_SUBJECT_MISMATCH" };
+      }
+    }
     await tx.insert(knowledgeAcquis).values({
       id,
       preparationId,
@@ -386,6 +387,9 @@ export async function capitalizeAcquis(
   });
   if (write.status === "OWNERSHIP_LOST") {
     return { status: "FAILED" as const, reason: "TURN_OWNERSHIP_LOST" };
+  }
+  if (write.status === "FAILED") {
+    return { status: "FAILED" as const, reason: write.reason };
   }
   // ML2 derived-index lifecycle (best-effort; flag OFF → no-op).
   try {
@@ -1144,6 +1148,27 @@ export async function selectRelevantKnowledgeContext(
     const mark = prefS.has(s.id) ? "PREFERRED" : "AVAILABLE";
     snippets.push(`SUJET[${s.id}/${s.status}/${mark}]: ${s.title}`);
   }
+  if (opts?.projectId) {
+    const { loadKnowledgeRelationStates } = await import(
+      "@/domains/knowledge/knowledge-relations"
+    );
+    const pickedIds = new Set(pickedAcquis.map((row) => row.id));
+    const states = await loadKnowledgeRelationStates(pilotId, [preparationId], currentAcquis);
+    let shown = 0;
+    for (const state of states) {
+      if (state.currency !== "CURRENT" || state.disposition !== "OPEN") continue;
+      const touchesSelection =
+        pickedIds.has(state.leftAcquisId) ||
+        pickedIds.has(state.rightAcquisId) ||
+        prefS.has(state.subjectId ?? "");
+      if (!touchesSelection) continue;
+      if (shown >= 3) break;
+      shown += 1;
+      snippets.push(
+        `CONTRADICTION_OUVERTE[${state.relationId}] subject=${state.subjectId ?? "∅"} acquis=${state.leftAcquisId}/${state.rightAcquisId} portée=${state.scope ?? "non précisée"} : ${state.reason.slice(0, 240)}`,
+      );
+    }
+  }
   if (activeSubjects.length > 0) {
     snippets.push(
       `INDEX_SUJETS (${activeSubjects.length}, orientation — pas une limite de lecture): ${activeSubjects
@@ -1215,7 +1240,7 @@ export async function selectRelevantKnowledgeContext(
 }
 
 export type ConfirmedD4Effect = {
-  kind: "acquis" | "open_point" | "document";
+  kind: "acquis" | "open_point" | "document" | "knowledge_relation";
   id: string;
   status: string;
   confirmation: "DB_CONFIRMED";
@@ -1401,6 +1426,46 @@ export async function reconstituteConfirmedD4Effects(
       };
     }
 
+    if (gen) {
+      const relationRows = await db
+        .select({
+          id: knowledgeSubjectEvents.id,
+          payloadJson: knowledgeSubjectEvents.payloadJson,
+        })
+        .from(knowledgeSubjectEvents)
+        .where(
+          and(
+            eq(knowledgeSubjectEvents.preparationId, preparationId),
+            eq(knowledgeSubjectEvents.ownerPilotId, pilotId),
+            inArray(knowledgeSubjectEvents.eventType, [
+              "KNOWLEDGE_RELATION_ASSERTED",
+              "KNOWLEDGE_RELATION_RESOLVED",
+            ]),
+            sql`${knowledgeSubjectEvents.payloadJson}::jsonb->>'generationId' = ${gen}`,
+          ),
+        );
+      for (const row of relationRows) {
+        let relationId = row.id;
+        let disposition = "OPEN";
+        try {
+          const payload = JSON.parse(row.payloadJson) as {
+            relationId?: string;
+            disposition?: string;
+          };
+          if (payload.relationId) relationId = payload.relationId;
+          if (payload.disposition) disposition = payload.disposition;
+        } catch {
+          continue;
+        }
+        effects.push({
+          kind: "knowledge_relation",
+          id: relationId,
+          status: disposition,
+          confirmation: "DB_CONFIRMED",
+        });
+      }
+    }
+
     return {
       capitalisation: effects,
       documentSave,
@@ -1495,6 +1560,8 @@ export async function maybeCapitalizeFromExchange(
     /** When set, cited ids outside this list are dropped. Never invented. */
     allowedMessageIds?: string[];
     turnFence?: TurnOwnershipFence;
+    /** Acquis confirmed by earlier waves of the same turn. Intent id → acquis id. */
+    priorConfirmedAcquisByIntent?: ReadonlyMap<string, string>;
     /** Summary revision observed before the provider call. A newer revision is kept. */
     summaryRevisionBySubjectId?: Record<string, number>;
     /** Typed proposals from durable qualification — required for any write. */
@@ -1524,6 +1591,8 @@ export async function maybeCapitalizeFromExchange(
         scope?: string;
         disposition: "OPEN" | "RESOLVED";
         resolutionProof?: string;
+        resolutionQualification?: "FACTUAL" | "NOT_RESOLUTIVE" | "AUTHORITY";
+        resolutionSourceIds?: string[];
       };
     }>;
   },
@@ -1631,7 +1700,7 @@ export async function maybeCapitalizeFromExchange(
     titleNorm: string;
     proposal: SummaryProposal;
   }> = [];
-  const createdAcquisByIntent = new Map<string, string>();
+  const createdAcquisByIntent = new Map<string, string>(input.priorConfirmedAcquisByIntent ?? []);
   function queueSubjectSummary(
     targetSubjectId: string,
     summaryMarkdown: string,
@@ -2248,21 +2317,24 @@ export async function maybeCapitalizeFromExchange(
         projectId,
         generationId: input.generationId,
         proposal: p.materialContradiction,
-        provenance: provenanceFor(
-          p,
-          "observed",
-          p.materialContradiction.disposition === "RESOLVED" ? "pilot_fact" : "nora_analysis",
-          p.materialContradiction.disposition === "RESOLVED" ? "user" : "assistant",
-        ),
+        provenance: provenanceFor(p, "hypothesized", "nora_analysis", "assistant"),
         intentToAcquisId: createdAcquisByIntent,
         turnFence: fence,
       });
+      const relationReason =
+        admitted.status === "FAILED"
+          ? admitted.reason
+          : admitted.idempotentReplay
+            ? "RELATION_ALREADY_RECORDED"
+            : p.materialContradiction.disposition === "RESOLVED"
+              ? "RELATION_RESOLVED_ADMITTED"
+              : "RELATION_OPEN_ADMITTED";
       results.push({
         intentId: p.intentId,
         kind: "knowledge_relation",
         id: "relationId" in admitted ? admitted.relationId : undefined,
         status: admitted.status,
-        reason: "reason" in admitted ? admitted.reason : undefined,
+        reason: relationReason,
         epistemicNote: p.continuityReason,
       });
       if ("reason" in admitted && admitted.reason === "TURN_OWNERSHIP_LOST") {

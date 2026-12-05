@@ -150,7 +150,8 @@ export function crossCapOutcomeFromCapitalisations(input: {
       (c) =>
         c.kind === "acquis" ||
         c.kind === "open_point" ||
-        c.kind === "open_point_resolve",
+        c.kind === "open_point_resolve" ||
+        c.kind === "knowledge_relation",
     );
   }
   if (related.length === 0) {

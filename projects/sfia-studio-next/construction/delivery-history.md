@@ -1,3 +1,12 @@
+## delivery_id: DELIV-2026-12-05-STUDIO-NEXT-KNOWLEDGE-RELATION-LIFECYCLE
+
+- **Date** : 05/12/2026. Complément du candidat `a9e335c3`. DEV uniquement. RECETTE non livrée.
+- **Nature** : PATCH. Une résolution de contradiction exige une qualification FACTUAL et des sources explicitement citées. Le message du tour n'est pas une preuve par défaut. Une vague ultérieure peut référencer un acquis confirmé du même tour. L'échec d'une relation reste visible. Une relation persistée se retrouve par sa génération, pas par un message partagé. La supersession et l'admission sont revérifiées sous verrou.
+- **Persistance** : mêmes événements D4, payload v1. Aucune migration.
+- **Versioning** : 0.0.0-dev. Schéma 031. NO RELEASE. NOT ADOPTED.
+- **Base** : le commit de cette entrée, parent `a9e335c3`, branche `fix/next-knowledge-semantic-consistency`.
+- **Campagne** : N03 reste BLOCKED.
+
 ## delivery_id: DELIV-2026-12-05-STUDIO-NEXT-KNOWLEDGE-SEMANTIC-CONSISTENCY
 
 - **Date** : 05/12/2026. Candidat DEV, non reçu. RECETTE non livrée.

@@ -1,5 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## Complément 05/12/2026 — preuves du cycle de vie
+
+Les oracles QA-C01 à QA-C17 sont exécutés sur `sfia_next_e2e` ou sur le séquenceur réel des vagues. La concurrence de supersession est un `Promise.all` de deux transactions. Le jugement LIVE de Nora n'est pas exercé. N03 reste bloqué.
+
+
 ## Candidat 05/12/2026 — cohérence sémantique du Journal
 
 Le lot corrige le veto lexical, la supersession heuristique et la répétition au dépliage. Les preuves exécutées sont des tests déterministes et PostgreSQL sur `sfia_next_e2e`. Elles ne prouvent pas le jugement LIVE de Nora. N03 reste bloqué. Aucune livraison RECETTE, aucune adoption.

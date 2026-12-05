@@ -1,5 +1,8 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+> **Complément 05/12/2026 — cycle de vie des relations :** résolution sourcée, références entre vagues, restitution, reconstitution par génération, verrou de supersession. Suite PostgreSQL d'admission D4/D7 rejouée. `read_subject_knowledge` non modifié. N03 BLOCKED. NO RELEASE. NOT ADOPTED.
+
+
 > **Checkpoint 05/12/2026 — cohérence sémantique, candidat DEV :** N03-01 a capitalisé deux contraintes compatibles et un point ouvert, puis a refusé la synthèse à cause de deux contradictions lexicales non persistées. Le correctif retire ce veto et la supersession heuristique. Une contradiction durable est une relation qualifiée, admise dans les événements D4 existants. Les tests PostgreSQL du lot couvrent la coexistence, la contradiction admise, sa survie, sa résolution sourcée, le refus FACT, la fusion de sujet et l'isolation de projet. Le jugement LIVE de Nora n'est pas exercé. N03 BLOCKED. RECETTE non livrée. NO RELEASE. NOT ADOPTED.
 
 

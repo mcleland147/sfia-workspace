@@ -1,3 +1,7 @@
+# As-built — cycle de vie des relations (05/12/2026)
+
+Complément du candidat `a9e335c3`, même branche. La clôture d'une contradiction est un événement `KNOWLEDGE_RELATION_RESOLVED` seulement si Nora la qualifie FACTUAL et cite une source accessible. Le dépliage des acquis n'est pas rouvert. Pas de migration. N03 bloqué.
+
 # As-built — cohérence sémantique du Journal (05/12/2026)
 
 Les contradictions du Journal ne sont plus calculées par recouvrement de mots. Elles proviennent d'une qualification Nora admise, historisée dans les événements de sujet déjà existants. Une synthèse compatible n'est plus refusée par ce calcul. Un acquis n'est remplacé que si Nora désigne celui qu'il corrige. Le dépliage d'un acquis long n'affiche plus l'extrait et le texte intégral en même temps. Pas de migration. N03 reste bloqué. RECETTE inchangée.

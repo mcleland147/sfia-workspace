@@ -151,7 +151,9 @@ import {
   orderIntegratedEffectIntents,
   partitionWaveByFamily,
   planIntegratedEffectWave,
+  rewriteConfirmedAcquisRefs,
   rewriteKnowledgeProposalLocalRefs,
+  unresolvedAcquisRefBlockReason,
   unresolvedLocalSubjectRefBlockReason,
 } from "./qualified-effect-conduction";
 import {
@@ -2591,6 +2593,7 @@ export async function postUserMessageAndNora(
   let knowledgeEffectsConducted = false;
   /** IntentId → durable subj_* created earlier this turn (cross-wave continuity). */
   const createdSubjectByIntentId = new Map<string, string>();
+  const createdAcquisByIntentId = new Map<string, string>();
   // Mint assistant id before any D4 so provenance can reference the future ASSISTANT message.
   const assistantMessageIdForEffects = newId("msg");
   const pilotageIntentIds = intentIdsFromPilotageBindings(pilotageBindings);
@@ -2775,9 +2778,12 @@ export async function postUserMessageAndNora(
       if (knowledgeIds.length > 0) {
         try {
           const waveSet = new Set(knowledgeIds);
-          let proposalsForWave = rewriteKnowledgeProposalLocalRefs(
-            allKnowledgeProposals.filter((p) => knowledgeIds.includes(p.intentId)),
-            createdSubjectByIntentId,
+          let proposalsForWave = rewriteConfirmedAcquisRefs(
+            rewriteKnowledgeProposalLocalRefs(
+              allKnowledgeProposals.filter((p) => knowledgeIds.includes(p.intentId)),
+              createdSubjectByIntentId,
+            ),
+            createdAcquisByIntentId,
           );
           // Deterministic freshness: drop proposals whose local refs remain unresolved.
           const freshProposals: typeof proposalsForWave = [];
@@ -2805,6 +2811,14 @@ export async function postUserMessageAndNora(
                 integratedIds,
                 createdSubjectByIntentId,
               });
+              if (!blockedFresh) {
+                blockedFresh = unresolvedAcquisRefBlockReason({
+                  proposal: p,
+                  sameWaveIntentIds: waveSet,
+                  integratedIds,
+                  confirmedAcquisByIntentId: createdAcquisByIntentId,
+                });
+              }
               if (blockedFresh) break;
             }
             if (blockedFresh) {
@@ -2837,6 +2851,7 @@ export async function postUserMessageAndNora(
               userMessageId: reserved.userMessageId,
               assistantMessageId: assistantMessageIdForEffects,
               proposals: proposalsForWave,
+              priorConfirmedAcquisByIntent: createdAcquisByIntentId,
               turnFence: {
                 commandId: reserved.commandId,
                 ownerToken: reserved.ownerToken,
@@ -2953,6 +2968,15 @@ export async function postUserMessageAndNora(
                 row.id.startsWith("subj_")
               ) {
                 createdSubjectByIntentId.set(row.intentId, row.id);
+              }
+              if (
+                row.kind === "acquis" &&
+                row.intentId &&
+                (row.status === "AVAILABLE" || row.status === "OK") &&
+                typeof row.id === "string" &&
+                row.id.startsWith("acq_")
+              ) {
+                createdAcquisByIntentId.set(row.intentId, row.id);
               }
             }
             for (const id of runnableIds) {

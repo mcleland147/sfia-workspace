@@ -1,3 +1,7 @@
+# Complément 05/12/2026 — cycle de vie d'une contradiction
+
+Nora qualifie la résolution (`FACTUAL`, `NOT_RESOLUTIVE` ou `AUTHORITY`) et cite les sources constitutives. Studio vérifie qu'elles appartiennent au projet. Il ne prend pas le message du tour comme preuve. Le conducteur conserve l'identité des acquis confirmés d'une vague à l'autre. Une relation déjà écrite se retrouve par l'identifiant de génération.
+
 # Complément 05/12/2026 — jugement sémantique et mémoire D4
 
 Nora propose la compréhension, y compris une contradiction matérielle entre deux acquis identifiés. Studio admet, conserve et restitue. Il ne décide plus qu'une négation et des mots communs suffisent, ni qu'un écart de nombre remplace un acquis. D6 et D7 ne changent pas. Aucun second conducteur, aucun appel de modèle à l'affichage du Journal.

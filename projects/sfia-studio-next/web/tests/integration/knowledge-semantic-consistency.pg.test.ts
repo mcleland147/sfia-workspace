@@ -400,6 +400,8 @@ describe("knowledge semantic consistency (PG)", () => {
             rightRef: projection.contradictions[0]!.rightAcquisId,
             reason: "Le message du Pilote retient la validation seule du manager sous 1 000 euros.",
             disposition: "RESOLVED",
+            resolutionQualification: "FACTUAL",
+            resolutionSourceIds: [messageId],
             resolutionProof: "Le message du Pilote tranche la règle du siège.",
           },
         },
