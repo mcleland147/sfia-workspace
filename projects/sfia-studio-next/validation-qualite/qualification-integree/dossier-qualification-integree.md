@@ -17,7 +17,9 @@ Clôture administrative des anciennes séquences N01/N02 : conserver réceptions
 
 **Preuves à capter :** identités préparation/projet/fil, réponses et décisions, version des documents et acquis, sources et limites, issue du tour, métriques effectivement observables et réserve éventuelle. La qualité utile prime sur un nombre imposé de lectures ; une source PARTIAL peut suffire. Les métriques ne valent pas facture. En cas d'anomalie, conserver le contexte, qualifier l'impact avant de poursuivre.
 
-[Arbitrage Morris §6](../../governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md#6-arbitrage-morris--réception-du-correctif-et-reprise-de-la-campagne). R5 IN PROGRESS / ML5 OPEN / ancienne séquence N01–N02 CLOSED BY MORRIS (preuves historiques conservées) / nouvelle campagne N01–N08 NOT RUN, N01 après contrôle d'entrée / N03 ON HOLD / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+Exécution Procura, 05/12/2026. N01 ACCEPTED WITH MINOR RESERVES. N02-01 favorable avec réserves WEB. N02-02 BLOCKED : le dossier `doc_8918b034` est légitime, l'intervention `riv_c191552d` et le contrat `tctr_916d77f8` sont l'incident. Ils restent en RECETTE. N02 BLOCKED. N03 ON HOLD. N04–N08 NOT RUN. Le correctif d'admission est candidat DEV, non reçu, sans appel LIVE et sans reprise. Diagnostic `64d351d6`.
+
+[Arbitrage Morris §6](../../governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md#6-arbitrage-morris--réception-du-correctif-et-reprise-de-la-campagne). R5 IN PROGRESS / ML5 OPEN / ancienne séquence N01–N02 CLOSED BY MORRIS (preuves historiques conservées) / campagne Procura N01 ACCEPTED WITH MINOR RESERVES, N02 BLOCKED, N03 ON HOLD / V01–V12 DEFERRED / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
 
 Les checkpoints, identités Intervenio et conditions d'entrée chiffrées ci-dessous appartiennent à l'ancienne campagne. Les tableaux N01–N08 servent de canevas fonctionnel, à instancier sur le nouveau scénario ; les anciens GO LIVE/REAL ne sont pas réutilisés comme autorisation du nouveau projet.
 

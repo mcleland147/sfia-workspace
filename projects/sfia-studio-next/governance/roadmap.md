@@ -1,6 +1,14 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 05 DÉCEMBRE 2026 : correctif reçu, intégration puis nouvelle campagne
+## ÉTAT COURANT — 05 DÉCEMBRE 2026 : admission des effets, campagne Procura suspendue
+
+Morris a suspendu la campagne Procura au bloquant N02-02. Le diagnostic `64d351d6` est accepté. Le GO du 05/12 couvre le correctif DEV, ses tests et la publication de la branche `fix/next-capability-effect-admission` sur `main@44130ac2`. Il ne couvre ni RECETTE, ni PR, ni merge, ni reprise de N02, ni appel fournisseur.
+
+N01 Procura : ACCEPTED WITH MINOR RESERVES. N02-01 : favorable avec réserves WEB. N02-02 : BLOCKED. N02 : BLOCKED. N03 : ON HOLD. N04–N08 : NOT RUN. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le contrat parasite historique et le document Procura restent en RECETTE. R5 IN PROGRESS. ML5 OPEN.
+
+Le correctif est candidat DEV, non reçu. La prochaine décision est la revue ChatGPT puis la réception Morris de ce DEV.
+
+## Checkpoint — 05 DÉCEMBRE 2026 : correctif reçu, intégration puis nouvelle campagne
 
 Candidat code `a981d4bf6e309ba46ddde9bfd8d9847baa31c736` (base `main@28b4c93c`), DEV `NNu9ZYGtysgWqqdjQd2XP` et RECETTE `IDaNdVguUqQuRuQIiLmOF`, schéma 031. DEV reçu avec réserves après l'essai « Prototype situations fictives ». RECETTE mise à disposition le 04/12/2026 à 23:55 selon Cursor ; Morris prononce la réception du correctif avec les réserves existantes **sans nouvel essai authentifié ou LIVE en RECETTE**, sur la réception DEV et les preuves de livraison. [Handoff livraison](https://github.com/mcleland147/sfia-workspace/blob/6ce864762bbdcc195f8d4723f582d1b1b2657bf6/sfia-review-handoff/latest-chatgpt-review.md). Aucun nouveau test fournisseur lors du déploiement ; AUTHENTICATED SMOKE NOT RUN.
 

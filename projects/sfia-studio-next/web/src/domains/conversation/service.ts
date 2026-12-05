@@ -1995,40 +1995,37 @@ export async function postUserMessageAndNora(
         try {
           const {
             bridgeNoraTurnToContractPreparation,
-            semanticWantsCursorContractPrepare,
+            contractPreparationAdmitted,
             semanticWantsCorrectiveDraft,
           } = await import("./nora-contract-bridge");
-          // C18: prepare when capability intent OR typed tool OR structured
-          // qualification/investigation production is present (≠ replyDraft prose).
-          // UAT-30 — investigation leftovers from a prior attach must NOT alone
-          // create a DRAFT on a discussion turn. Only this-turn tool / intent /
-          // qualification production can establish structured prepare authority.
-          const intentProd = reply.qualification?.intents?.find(
-            (i) => i.capabilityId === "d7.prepare_cursor_contract",
-          )?.parameters?.productionInstruction?.trim();
-          const thisTurnInstruction =
-            reply.cursorContractProduction?.productionInstruction?.trim() ||
-            intentProd ||
-            reply.qualification?.productionInstruction?.trim() ||
-            "";
-          const thisTurnCriteriaRaw =
-            reply.cursorContractProduction?.acceptanceCriteria ??
-            reply.qualification?.intents?.find(
-              (i) => i.capabilityId === "d7.prepare_cursor_contract",
-            )?.parameters?.acceptanceCriteria ??
-            reply.qualification?.acceptanceCriteria ??
-            [];
+          // A D7 intention admits preparation. The typed tool and the
+          // structured fields only fill the admitted mission. They do not
+          // authorize a DRAFT, including on a documentary turn.
+          const wantsPrepare = contractPreparationAdmitted(reply.qualification);
+          const intentProd = wantsPrepare
+            ? reply.qualification?.intents
+                ?.find((i) => i.capabilityId === "d7.prepare_cursor_contract")
+                ?.parameters?.productionInstruction?.trim()
+            : "";
+          const thisTurnInstruction = wantsPrepare
+            ? reply.cursorContractProduction?.productionInstruction?.trim() ||
+              intentProd ||
+              reply.qualification?.productionInstruction?.trim() ||
+              ""
+            : "";
+          const thisTurnCriteriaRaw = wantsPrepare
+            ? (reply.cursorContractProduction?.acceptanceCriteria ??
+              reply.qualification?.intents?.find(
+                (i) => i.capabilityId === "d7.prepare_cursor_contract",
+              )?.parameters?.acceptanceCriteria ??
+              reply.qualification?.acceptanceCriteria ??
+              [])
+            : [];
           const thisTurnCriteria = Array.isArray(thisTurnCriteriaRaw)
             ? thisTurnCriteriaRaw.filter(
                 (c): c is string => typeof c === "string" && c.trim().length > 0,
               )
             : [];
-          const hasStructuredProductionThisTurn =
-            thisTurnInstruction.length > 0 && thisTurnCriteria.length > 0;
-          const wantsPrepare =
-            semanticWantsCursorContractPrepare(reply.qualification) ||
-            semanticWantsCorrectiveDraft(reply.qualification) ||
-            hasStructuredProductionThisTurn;
           // Enrichment only after prepare is established for this turn.
           structuredInstruction =
             thisTurnInstruction ||

@@ -64,6 +64,19 @@ export function semanticWantsCursorContractPrepare(
   );
 }
 
+/**
+ * Applicable D7 intention. Structured production fields and a typed tool
+ * submission supply the contract content. They never authorize it.
+ */
+export function contractPreparationAdmitted(
+  qualification: NoraTurnQualification | null | undefined,
+): boolean {
+  return (
+    semanticWantsCursorContractPrepare(qualification) ||
+    semanticWantsCorrectiveDraft(qualification)
+  );
+}
+
 /** C14 — corrective draft within existing mandate (A04); never implies dispatch. */
 export function semanticWantsCorrectiveDraft(
   qualification: NoraTurnQualification | null | undefined,
@@ -416,15 +429,10 @@ async function bindContractConfirmation(
 export async function bridgeNoraTurnToContractPreparation(
   input: NoraContractBridgeInput,
 ): Promise<NoraContractBridgeResult> {
-  const intentDetected =
-    semanticWantsCursorContractPrepare(input.qualification) ||
-    // C18: structured production (tool / qualification / investigation) is
-    // an observed prepare signal — never replyDraft prose scrape.
-    Boolean(
-      input.productionInstruction?.trim() &&
-        (input.acceptanceCriteria?.filter((c) => c.trim()).length ?? 0) > 0,
-    );
   const correctiveIntent = semanticWantsCorrectiveDraft(input.qualification);
+  // Content fields never establish the intention. A prior investigation
+  // snapshot does not either: the caller passes them only after admission.
+  const intentDetected = contractPreparationAdmitted(input.qualification);
   if (!intentDetected && !correctiveIntent && !(input.observedSources?.length)) {
     return {
       intentDetected: false,

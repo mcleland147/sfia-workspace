@@ -82,7 +82,17 @@ async function produce(
     workRevision: seeded.cognitiveRevision,
     qualification: {
       status: "READY",
-      intents: [],
+      intents: [
+        {
+          id: "d7-prepare",
+          capabilityId: "d7.prepare_cursor_contract",
+          mode: "PREPARE",
+          parameters: {},
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
       goal: git.mission,
       desiredOutcome: "Un résultat vérifiable",
       replyDraft: "",
@@ -160,7 +170,17 @@ describe("C1 nominal restitution destination", () => {
       workRevision: seeded.cognitiveRevision,
       qualification: {
         status: "READY",
-        intents: [],
+        intents: [
+        {
+          id: "d7-prepare",
+          capabilityId: "d7.prepare_cursor_contract",
+          mode: "PREPARE",
+          parameters: {},
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
         goal: "Préparer sans dépôt",
         desiredOutcome: "Un constat",
         replyDraft: "",
@@ -231,7 +251,17 @@ describe("C1 nominal restitution destination", () => {
       workRevision: attached.seeded.cognitiveRevision,
       qualification: {
         status: "READY",
-        intents: [],
+        intents: [
+        {
+          id: "d7-prepare",
+          capabilityId: "d7.prepare_cursor_contract",
+          mode: "PREPARE",
+          parameters: {},
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
         goal: "Modifier sur main",
         desiredOutcome: "Un résultat vérifiable",
         replyDraft: "",

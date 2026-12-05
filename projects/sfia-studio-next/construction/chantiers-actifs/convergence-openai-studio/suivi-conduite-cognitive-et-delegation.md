@@ -1,6 +1,10 @@
 # SFIA Studio Next — Suivi de la conduite cognitive autonome et de la délégation adaptative de Nora
 
-## Checkpoint courant — 05/12/2026 : correctif reçu, intégration et redémarrage de la qualification
+## Checkpoint courant — 05/12/2026 : admission des effets, Procura suspendu
+
+La campagne Procura est suspendue à N02-02. Une demande de dossier interne a créé le document et, par les champs structurés seuls, une intervention et un contrat DRAFT. Le correctif DEV exige une intention D7 applicable. Il est publié sur `fix/next-capability-effect-admission`, base `44130ac2`, sans RECETTE, sans PR et sans reprise. Diagnostic `64d351d6`. N02 BLOCKED. N03 ON HOLD. NOT ADOPTED.
+
+## Checkpoint — 05/12/2026 : correctif reçu, intégration et redémarrage de la qualification
 
 Candidat code `a981d4bf6e309ba46ddde9bfd8d9847baa31c736` (base `main@28b4c93c`), DEV `NNu9ZYGtysgWqqdjQd2XP` et RECETTE `IDaNdVguUqQuRuQIiLmOF`, schéma 031. DEV reçu avec réserves après l'essai « Prototype situations fictives ». RECETTE mise à disposition le 04/12/2026 à 23:55 selon Cursor ; Morris prononce la réception du correctif avec les réserves existantes **sans nouvel essai authentifié ou LIVE en RECETTE**, sur la réception DEV et les preuves de livraison. [Handoff livraison](https://github.com/mcleland147/sfia-workspace/blob/6ce864762bbdcc195f8d4723f582d1b1b2657bf6/sfia-review-handoff/latest-chatgpt-review.md). Aucun nouveau test fournisseur lors du déploiement ; AUTHENTICATED SMOKE NOT RUN.
 

@@ -1407,3 +1407,21 @@ export function hasCompetingTransactionalClaim(
   }
   return false;
 }
+
+/**
+ * Which already-admitted result owns the Travail viewer.
+ * This is presentation, not a second admission.
+ * A document admitted on the same turn keeps the viewer.
+ * A contract alone opens the contract viewer.
+ * A closed viewer stays closed.
+ */
+export function admittedTravailFocus(input: {
+  contractAdmitted: boolean;
+  documentAdmitted: boolean;
+  pilotClosedViewer: boolean;
+}): "document" | "contract" | "unchanged" {
+  if (input.pilotClosedViewer) return "unchanged";
+  if (input.documentAdmitted) return "document";
+  if (input.contractAdmitted) return "contract";
+  return "unchanged";
+}

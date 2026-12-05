@@ -23,6 +23,7 @@ import {
 import {
   type DossierComposerAttachment,
 } from "@/domains/conversation/dossier-composer-attachment";
+import { admittedTravailFocus } from "@/domains/conversation/document-act";
 import {
   ProjectJournal,
   type JournalContradiction,
@@ -3288,7 +3289,25 @@ export default function ProjectPage() {
             }
           | null
           | undefined;
-        if (prepared?.contractId) {
+        const saveForFocus = j.documentSave as
+          | { status?: string; documentId?: string; reason?: string }
+          | null
+          | undefined;
+        const candidateForFocus = j.pendingDocumentCandidate as
+          | { candidateId?: string }
+          | null
+          | undefined;
+        const documentAdmitted = Boolean(
+          (saveForFocus?.status === "AVAILABLE" && saveForFocus.documentId) ||
+            (saveForFocus?.reason === "PROPOSAL_PENDING_CONSERVATION" &&
+              candidateForFocus?.candidateId),
+        );
+        const travailFocus = admittedTravailFocus({
+          contractAdmitted: Boolean(prepared?.contractId),
+          documentAdmitted,
+          pilotClosedViewer: viewerOpenAtSend && !viewerOpenRef.current,
+        });
+        if (travailFocus === "contract" && prepared?.contractId) {
           void openContractViewer(prepared.contractId);
         }
         const serverKind = (j.nextTurnKind as ThreadTurnKind | undefined) ?? "INCERTAIN";
@@ -3508,7 +3527,11 @@ export default function ProjectPage() {
               !prev || prev.documentId === save.documentId ? null : prev,
             );
             if (typeof save.revisionNumber === "number") {
-              setStatusHint(`Version v${save.revisionNumber} conservée.`);
+              setStatusHint(
+                prepared?.contractId
+                  ? `Version v${save.revisionNumber} conservée. Le contrat technique préparé reste dans Exécution.`
+                  : `Version v${save.revisionNumber} conservée.`,
+              );
             }
           }
           if (apply.viewer && save.revisionId) {

@@ -75,7 +75,7 @@ export function buildCursorContractProductionTool(journal: CursorContractProduct
   return tool({
     name: "submit_cursor_contract_production",
     description:
-      "Record the complete technical mission Cursor would perform. The mission is that future work, including on an enrichment: restate the whole applicable mission, not only the delta and not the act of editing this contract, unless the requested deliverable is itself a document. Also record the verifiable result, proofs, needed capabilities, needed permissions, mission-specific stop and reversibility, and whether Git is required. Set realizationOperation: revise for a new version of the current contract, new_mission for an independent mission, same_intervention for a distinct contract in the current intervention. applicability=unchanged_applicable confirms the exact current contract remains applicable and does not create a version. Studio verifies every identity. Preparing does not authorize and does not dispatch.",
+      "Record the content of a technical mission for Cursor. Use it only together with intent d7.prepare_cursor_contract. An internal project document uses documentProposal and d4.create_document or d4.revise_document, not this tool. A file an external executor must create in a repository is a technical mission, distinct from that internal document and from a Git publication. Restate the whole applicable mission, including on an enrichment, not only the delta and not the act of editing this contract. Also record the verifiable result, proofs, needed capabilities, needed permissions, mission-specific stop and reversibility, and whether Git is required. Set realizationOperation: revise for a new version of the current contract, new_mission for an independent mission, same_intervention for a distinct contract in the current intervention. applicability=unchanged_applicable confirms the exact current contract remains applicable and does not create a version. This call supplies content. Studio admits a DRAFT only when the D7 intent is also present. It does not authorize and does not dispatch.",
     parameters: CursorContractProductionArgsSchema,
     execute: async (args: CursorContractProductionArgs) => {
       journal.submissions.push({
@@ -86,7 +86,7 @@ export function buildCursorContractProductionTool(journal: CursorContractProduct
         status: "RECORDED",
         criteriaCount: args.acceptanceCriteria.length,
         instructionChars: args.productionInstruction.length,
-        note: "Server recorded structured production — DRAFT prepare may follow. Not an authorization.",
+        note: "Server recorded structured production. A DRAFT follows only when a D7 intent is also admitted. Not an authorization.",
       };
     },
   });

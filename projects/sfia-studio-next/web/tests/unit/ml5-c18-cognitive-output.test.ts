@@ -100,7 +100,7 @@ describe("ML5 C18 cognitive output contract", () => {
     expect(merged.productionInstruction).toBeFalsy();
   });
 
-  it("takes productionInstruction from structured qualification only", () => {
+  it("takes productionInstruction from a D7 qualification, not from prose", () => {
     const merged = mergeInvestigationFromReply(
       createEmptyInvestigation("prepare"),
       reply(
@@ -108,12 +108,49 @@ describe("ML5 C18 cognitive output contract", () => {
           productionInstruction: "# Instruction\nDo the thing",
           acceptanceCriteria: ["A", "B", "C"],
           workDisposition: "COMPLETE",
+          intents: [
+            {
+              id: "d7",
+              capabilityId: "d7.prepare_cursor_contract",
+              mode: "PREPARE",
+              parameters: {},
+              constraints: [],
+              dependsOn: [],
+              sourceEvidence: [],
+            },
+          ],
         }),
       ),
       "prepare",
     );
     expect(merged.productionInstruction).toContain("Do the thing");
     expect(merged.acceptanceCriteria).toEqual(["A", "B", "C"]);
+  });
+
+  it("does not keep documentary production fields as contract content", () => {
+    const merged = mergeInvestigationFromReply(
+      createEmptyInvestigation("document"),
+      reply(
+        qual({
+          productionInstruction: "Créer le dossier interne",
+          acceptanceCriteria: ["le dossier existe"],
+          intents: [
+            {
+              id: "d4",
+              capabilityId: "d4.create_document",
+              mode: "REQUEST_EFFECT",
+              parameters: {},
+              constraints: [],
+              dependsOn: [],
+              sourceEvidence: [],
+            },
+          ],
+        }),
+      ),
+      "document",
+    );
+    expect(merged.productionInstruction).toBeFalsy();
+    expect(merged.acceptanceCriteria ?? []).toEqual([]);
   });
 
   it("stops continuing on AWAIT_PILOT / COMPLETE disposition", () => {

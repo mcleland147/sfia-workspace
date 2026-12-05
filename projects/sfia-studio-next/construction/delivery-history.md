@@ -1,3 +1,15 @@
+## delivery_id: DELIV-2026-12-05-STUDIO-NEXT-CAPABILITY-EFFECT-ADMISSION
+
+- **Date** : 05/12/2026. Candidat DEV, non reçu.
+- **Macro-lot** : ML5, correctif d'admission des effets cognitifs. Cycle 08 Delivery / Standard / RUN.
+- **Base** : `origin/main` `44130ac2236d207ab3f27d2b3f2ebbb3cc0aa372`. Branche `fix/next-capability-effect-admission`. Le SHA du commit qui contient cette entrée est le SHA source publié ; il n'est pas recopié ici pour éviter une référence circulaire.
+- **Cause** : diagnostic `64d351d69aef4dc55696f19a46f511ce76941a39`, blob `d56388583e264ddc7de3691c22e9a6459babb19c`. Tour Procura `tcmd_c5e340dd-d051-4466-843f-dda4555e68b0`. Document `doc_8918b034` conservé. Contrat parasite historique `tctr_916d77f8` non supprimé.
+- **Correctif** : une intention D7 applicable est nécessaire pour préparer un contrat. `productionInstruction`, `acceptanceCriteria` et `submit_cursor_contract_production` fournissent le contenu, ils ne l'autorisent pas. Le document interne reste D4. La visionneuse ouvre le contrat seulement s'il est le seul effet admis du tour.
+- **Versioning** : 0.0.0-dev. Schéma 031 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+- **Environnement** : DEV uniquement. RECETTE `a981d4bf` / `IDaNdVguUqQuRuQIiLmOF` / PID 95894 protégée. Aucune migration. Aucun appel fournisseur de ce cycle.
+- **Tests** : reproduction du DRAFT parasite avant correction ; après correction, persistance e2e du document sans contrat, soumission typée sans intention, contrat D7 légitime sans dispatch, deux effets légitimes, discussion sans version, document après un contrat antérieur, rejeu idempotent. Suites C1, autorité contractuelle et finalisation d'analyse vertes. Cinq échecs C4/C5 identiques sur l'arbre précédent, hors de ce correctif.
+- **Statut** : CANDIDATE NOT RECEIVED. N02 Procura BLOCKED. N03 ON HOLD. Aucune PR, aucun merge, aucune promotion.
+
 ## delivery_id: DELIV-2026-12-04-STUDIO-NEXT-COGNITIVE-WEB-RECETTE
 
 - **Date** : livraison 04/12/2026 23:55 Europe/Paris (rapport Cursor) ; réception Morris actée ensuite, sans nouvel essai RECETTE.

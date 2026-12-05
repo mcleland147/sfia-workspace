@@ -433,12 +433,14 @@ export const NoraTurnQualificationSchema = z.object({
     .optional(),
   restrictions: z.array(z.string().min(1).max(LIVE_PROSE_HARD_MAX)).max(12).optional(),
   /**
-   * Dedicated technical instruction for Cursor contract — ≠ replyDraft.
-   * Ceiling matches D4 document body (long contracts). Omission = no instruction this turn.
+   * Technical instruction used only when a d7.prepare_cursor_contract intent
+   * is also present. Presence alone does not admit a contract. Omission means
+   * no instruction this turn. Ceiling matches a long contract body.
    */
   productionInstruction: z.string().min(1).max(100_000).optional(),
   /**
-   * Acceptance criteria as business production result — ≠ remainingWork.
+   * Acceptance criteria of an admitted D7 production — ≠ remainingWork.
+   * Presence alone does not admit a contract.
    * Soft ceiling for schema safety only (not a business rule of 8 or 12).
    */
   acceptanceCriteria: z.array(z.string().min(1).max(LIVE_PROSE_HARD_MAX)).max(40).optional(),
