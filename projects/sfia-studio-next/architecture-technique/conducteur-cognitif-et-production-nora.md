@@ -1,3 +1,7 @@
+# Complément 05/12/2026 — effets distingués
+
+Le conducteur conserve le résultat agrégé de l'intention pour l'ordre des vagues. La restitution liste séparément la synthèse écrite et la relation refusée. Le motif de rattachement distingue un autre projet, un rattachement non établi et des sujets différents.
+
 # Complément 05/12/2026 — qualification, lecture et conduction
 
 Le statut hypothesized, recommended, established ou limited ne décide pas à lui seul d'une contradiction. Deux hypothèses incompatibles sur la même portée peuvent être proposées ouvertes. Nora émet `parameters.materialContradiction` lorsqu'elle conserve cette incompatibilité. L'absence du champ ne crée rien. `read_subject_knowledge` restitue les relations admises du sujet, avec identifiants, motifs, état, actualité et provenance, par pages de huit. Cette lecture n'écrit pas. Une résolution FACTUAL cite un message du Pilote ou une révision documentaire accessible qui n'est pas une contribution de Nora. Le conducteur, avec un transport substitué, crée l'acquis puis admet la relation dans une vague suivante du même tour et de la même génération. L'effet de relation reste distinct de l'effet d'acquis. Le comportement LIVE de Nora reste un gate séparé.

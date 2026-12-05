@@ -8,7 +8,10 @@ import {
   rewriteConfirmedAcquisRefs,
   unresolvedAcquisRefBlockReason,
 } from "@/domains/conversation/qualified-effect-conduction";
-import { foldRelationEvents } from "@/domains/knowledge/knowledge-relations";
+import {
+  foldRelationEvents,
+  knowledgeRelationAttachmentRefusal,
+} from "@/domains/knowledge/knowledge-relations";
 
 const openPayload = (id: string) =>
   JSON.stringify({
@@ -172,6 +175,30 @@ describe("knowledge relation lifecycle", () => {
     expect(refused).toMatch(/contribution de Nora/);
     expect(refused).toMatch(/document produit par Nora/);
     expect(refused).not.toMatch(/krel:/);
+  });
+
+  it("QA-02 a missing project id is not a foreign project when the preparation is linked", () => {
+    const row = { projectId: null, preparationId: "prep_1" };
+    expect(knowledgeRelationAttachmentRefusal(row, "proj_1", "prep_1", true)).toBeNull();
+    expect(knowledgeRelationAttachmentRefusal(row, "proj_1", "prep_1", false)).toBe(
+      "RELATION_PROJECT_UNATTACHED",
+    );
+    expect(
+      knowledgeRelationAttachmentRefusal(
+        { projectId: "proj_other", preparationId: "prep_1" },
+        "proj_1",
+        "prep_1",
+        true,
+      ),
+    ).toBe("RELATION_FOREIGN_PROJECT");
+    expect(
+      knowledgeRelationAttachmentRefusal(
+        { projectId: "proj_1", preparationId: "prep_1" },
+        "proj_1",
+        "prep_1",
+        false,
+      ),
+    ).toBeNull();
   });
 
   it("QA-S02 the cognitive contract accepts incompatible hypotheses as a possible relation", () => {

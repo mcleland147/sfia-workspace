@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — envoi antérieur et message exact
+
+Un envoi déjà effectué ne constitue pas une nouvelle demande de retour en bas. Le lien du Journal vers un message exact reste prioritaire au remontage de Travail. L'envoi suivant ramène en fin de fil. Aucun changement graphique.
+
 # Note factuelle — 05/12/2026 — message exact
 
 Morris approuve le 05/12/2026 que le lien du Journal vers un message exact est une exception au retour ordinaire en bas du fil. L'ouverture classique de Travail, le retour depuis une autre surface sans identifiant de message, et l'envoi volontaire restent en fin de fil. Le dépliage des acquis n'est pas modifié. Figma n'a pas été relu pour ce delta.

@@ -1,5 +1,8 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+> **Complément 05/12/2026 — restitution et navigation :** synthèse réussie distincte d'une relation refusée ; `project_id` nul non traité comme projet étranger lorsque la préparation est liée ; provenance documentaire positive exigée ; jeton de fin de fil non rejoué au remontage. Pas de migration. DEV-02 non reçu. N03 BLOCKED. NO RELEASE.
+
+
 > **Complément 05/12/2026 — qualification et navigation :** COR-01 à COR-06 sur `fix/next-knowledge-semantic-consistency`, parent `ae6709af`. Hypothèses incompatibles proposables. Lecture des relations par `read_subject_knowledge`. Provenance : message du Pilote ou révision non dérivée de Nora. Conduction réelle d'un tour à plusieurs vagues. Restitution distincte de la relation. Navigation Journal vers le message exact, fin de fil conservée pour l'ouverture ordinaire. Aucune migration. LIVE Nora non exercé. DEV-02 historique PARTIAL. N03 BLOCKED. NO RELEASE. NOT ADOPTED.
 
 

@@ -19,6 +19,7 @@ import type { Provenance } from "@/domains/knowledge/service";
 import {
   documentRevisions,
   documents,
+  preparationProjectLinks,
   governanceRestrictions,
   humanDecisions,
   knowledgeAcquis,
@@ -258,6 +259,23 @@ export async function loadAdmittedContradictionFindings(
   return states.filter((state) => state.currency === "CURRENT" && state.disposition === "OPEN");
 }
 
+/**
+ * A stamped project id must match. A missing project id is not another project:
+ * it is attached only when the same preparation is already linked to this project.
+ * Anything else stays unattached. Null never grants access.
+ */
+export function knowledgeRelationAttachmentRefusal(
+  row: { projectId: string | null; preparationId: string },
+  projectId: string,
+  preparationId: string,
+  preparationLinkedToProject: boolean,
+): "RELATION_FOREIGN_PROJECT" | "RELATION_PROJECT_UNATTACHED" | null {
+  if (row.projectId === projectId) return null;
+  if (row.projectId) return "RELATION_FOREIGN_PROJECT";
+  if (row.preparationId === preparationId && preparationLinkedToProject) return null;
+  return "RELATION_PROJECT_UNATTACHED";
+}
+
 function provenanceMarksNoraAnalysis(raw: string | null | undefined): boolean {
   if (!raw) return false;
   try {
@@ -272,6 +290,28 @@ function provenanceMarksNoraAnalysis(raw: string | null | undefined): boolean {
   } catch {
     return false;
   }
+}
+
+/** Positive provenance only. Absence, invalid JSON and unknown shapes do not become primary. */
+function classifyRevisionProvenance(raw: string | null | undefined): {
+  kind: "primary" | "derived" | "unknown";
+  citedMessageId: string | null;
+} {
+  if (!raw || !raw.trim()) return { kind: "unknown", citedMessageId: null };
+  let parsed: { contributionKind?: string; sourceKind?: string; sourceId?: string };
+  try {
+    parsed = JSON.parse(raw) as typeof parsed;
+  } catch {
+    return { kind: "unknown", citedMessageId: null };
+  }
+  if (provenanceMarksNoraAnalysis(raw)) return { kind: "derived", citedMessageId: null };
+  if (parsed.contributionKind === "pilot_fact" || parsed.sourceKind === "pilot") {
+    return { kind: "primary", citedMessageId: null };
+  }
+  if (parsed.sourceKind === "message" && typeof parsed.sourceId === "string" && parsed.sourceId.startsWith("msg_")) {
+    return { kind: "primary", citedMessageId: parsed.sourceId };
+  }
+  return { kind: "unknown", citedMessageId: null };
 }
 
 /** A cited source must be a pilot message or an accessible primary document revision. */
@@ -319,8 +359,25 @@ async function admitConstitutiveResolutionSource(
       .limit(1)
   )[0];
   if (revision) {
-    if (provenanceMarksNoraAnalysis(revision.provenanceJson)) {
+    const classified = classifyRevisionProvenance(revision.provenanceJson);
+    if (classified.kind === "derived") {
       return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_DERIVED" };
+    }
+    if (classified.kind !== "primary") {
+      return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_UNKNOWN" };
+    }
+    if (classified.citedMessageId) {
+      const cited = (
+        await db
+          .select({ id: messages.id, role: messages.role })
+          .from(messages)
+          .innerJoin(conversations, eq(conversations.id, messages.conversationId))
+          .where(and(eq(messages.id, classified.citedMessageId), eq(conversations.ownerPilotId, pilotId)))
+          .limit(1)
+      )[0];
+      if (!cited || cited.role !== "user") {
+        return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_NOT_INDEPENDENT" };
+      }
     }
     const verified = await provenanceFactuallyVerified(pilotId, projectId, {
       sourceKind: "revision",
@@ -343,11 +400,13 @@ async function admitConstitutiveResolutionSource(
     .where(and(eq(documents.id, sourceId), eq(documents.ownerPilotId, pilotId)));
   if (documentRevisionsForId.length > 0) {
     const primary = documentRevisionsForId.filter(
-      (row) => row.status === "AVAILABLE" && !provenanceMarksNoraAnalysis(row.provenanceJson),
+      (row) =>
+        row.status === "AVAILABLE" &&
+        classifyRevisionProvenance(row.provenanceJson).kind === "primary",
     );
     if (primary.length === 0) {
-      const derived = documentRevisionsForId.some((row) =>
-        provenanceMarksNoraAnalysis(row.provenanceJson),
+      const derived = documentRevisionsForId.some(
+        (row) => classifyRevisionProvenance(row.provenanceJson).kind === "derived",
       );
       return {
         ok: false,
@@ -402,9 +461,34 @@ export async function admitMaterialContradiction(input: {
   const left = rows.find((row) => row.id === leftId);
   const right = rows.find((row) => row.id === rightId);
   if (!left || !right) return { status: "FAILED", reason: "RELATION_REF_UNRESOLVED" };
-  if ((left.projectId ?? null) !== input.projectId || (right.projectId ?? null) !== input.projectId) {
-    return { status: "FAILED", reason: "RELATION_FOREIGN_PROJECT" };
-  }
+  const preparationLinkedToProject = Boolean(
+    (
+      await db
+        .select({ preparationId: preparationProjectLinks.preparationId })
+        .from(preparationProjectLinks)
+        .where(
+          and(
+            eq(preparationProjectLinks.preparationId, input.preparationId),
+            eq(preparationProjectLinks.projectId, input.projectId),
+          ),
+        )
+        .limit(1)
+    )[0],
+  );
+  const attachmentRefusal =
+    knowledgeRelationAttachmentRefusal(
+      left,
+      input.projectId,
+      input.preparationId,
+      preparationLinkedToProject,
+    ) ??
+    knowledgeRelationAttachmentRefusal(
+      right,
+      input.projectId,
+      input.preparationId,
+      preparationLinkedToProject,
+    );
+  if (attachmentRefusal) return { status: "FAILED", reason: attachmentRefusal };
   if (!left.subjectId || left.subjectId !== right.subjectId) {
     return { status: "FAILED", reason: "RELATION_SUBJECT_MISMATCH" };
   }
@@ -528,6 +612,20 @@ export async function admitMaterialContradiction(input: {
       if (lockedLeft.subjectId !== subject.id || lockedRight.subjectId !== subject.id) {
         return { status: "FAILED" as const, reason: "RELATION_SUBJECT_MISMATCH" };
       }
+      const lockedAttachment =
+        knowledgeRelationAttachmentRefusal(
+          lockedLeft,
+          input.projectId,
+          input.preparationId,
+          preparationLinkedToProject,
+        ) ??
+        knowledgeRelationAttachmentRefusal(
+          lockedRight,
+          input.projectId,
+          input.preparationId,
+          preparationLinkedToProject,
+        );
+      if (lockedAttachment) return { status: "FAILED" as const, reason: lockedAttachment };
       if (
         disposition === "OPEN" &&
         (lockedLeft.status !== "CURRENT" || lockedRight.status !== "CURRENT")

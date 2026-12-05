@@ -596,6 +596,44 @@ describe("knowledge relation lifecycle (PG)", () => {
       "RELATION_RESOLUTION_SOURCE_DERIVED",
     );
 
+    const unknown = await savePreparationDocument(
+      pilotId,
+      prep.id,
+      "Pièce sans provenance",
+      "# Pièce\n\nAucun producteur n'est identifié.",
+      undefined,
+      { correlationKey: `unknown-${newId("k")}` },
+    );
+    expect(unknown.status).toBe("AVAILABLE");
+    if (unknown.status !== "AVAILABLE") return;
+    const unknownAttempt = await maybeCapitalizeFromExchange(pilotId, prep.id, {
+      userText: "Une pièce sans provenance suffit-elle ?",
+      assistantText: "Non.",
+      generationId: `gen-r-unknown-${newId("g")}`,
+      userMessageId: pilotMessageId,
+      assistantMessageId: noraMessageId,
+      proposals: [
+        {
+          intentId: "unknown-source",
+          kind: "RELATION",
+          statement: "Une révision sans provenance établie ne clôt pas la contradiction.",
+          epistemic: "recommended",
+          materialContradiction: {
+            leftRef: pair.leftAcquisId,
+            rightRef: pair.rightAcquisId,
+            reason: "Une révision sans provenance établie ne clôt pas la contradiction.",
+            disposition: "RESOLVED",
+            resolutionQualification: "FACTUAL",
+            resolutionSourceIds: [unknown.revisionId],
+            resolutionProof: "La pièce existe mais son producteur n'est pas établi.",
+          },
+        },
+      ],
+    });
+    expect(unknownAttempt.capitalisations.find((row) => row.intentId === "unknown-source")?.reason).toBe(
+      "RELATION_RESOLUTION_SOURCE_UNKNOWN",
+    );
+
     const primary = await savePreparationDocument(
       pilotId,
       prep.id,

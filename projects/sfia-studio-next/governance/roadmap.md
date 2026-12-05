@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 05/12/2026 : qualification sémantique et navigation Journal, N03 bloqué
+## ÉTAT COURANT — 05/12/2026 : restitution, provenance et navigation, N03 bloqué
+
+Le complément de `c572680c` sépare le succès d'une synthèse du refus d'une relation, n'assimile plus un acquis sans projet à un projet étranger, exige une provenance positive pour résoudre, et ne rejoue pas un ancien envoi quand le Journal ouvre un message exact. DEV-02 reste PARTIAL jusqu'à l'essai Morris. N03 reste BLOCKED. RECETTE non livrée. NO RELEASE. NOT ADOPTED.
+
+## État précédent — 05/12/2026 : qualification sémantique et navigation Journal, N03 bloqué
 
 Le même lot complète `ae6709af`. Nora doit proposer la relation lorsqu'elle conserve une incompatibilité, y compris entre hypothèses. La lecture d'un sujet montre ces relations. Une contribution de Nora ne les clôt pas. Le conducteur enchaîne les vagues d'un même tour. Le Journal peut ouvrir le message exact sans changer le retour ordinaire en fin de fil. DEV-02 n'est pas requalifié. N03 reste BLOCKED. RECETTE non livrée. NO RELEASE. NOT ADOPTED.
 

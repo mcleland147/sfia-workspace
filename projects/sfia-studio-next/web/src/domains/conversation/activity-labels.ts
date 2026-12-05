@@ -627,6 +627,10 @@ export function buildActivityGroups(
     if (!list?.length) continue;
     const meta = GROUP_META[key] || GROUP_META.work!;
     let worst = worstFoldedState(foldOperationStates(list));
+    if (key === "produce" && worst === "failed") {
+      const folded = foldOperationStates(list);
+      if (folded.includes("done") && folded.includes("failed")) worst = "limited";
+    }
     if (key === "sources") {
       const anyRead = sources.some((s) =>
         ["CONSULTED", "VERIFIED", "COMPLETE", "PARTIAL"].includes(s.coverage),

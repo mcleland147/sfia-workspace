@@ -1,3 +1,7 @@
+# Complément 05/12/2026 — restitution et provenance positive
+
+Une synthèse enregistrée est restituée comme enregistrée. Une relation refusée est restituée à part, avec le motif réel : autre projet, rattachement non établi, ou sujets différents. L'agrégat de l'intention ne change pas : il reste partiel et ne satisfait pas une dépendance. Une résolution documentaire exige une provenance positive. L'absence de marquage Nora ne suffit pas. Le retour en bas suit un nouvel envoi, pas un jeton déjà consommé.
+
 # Complément 05/12/2026 — lecture, provenance et message exact
 
 `read_subject_knowledge` expose les relations du sujet consulté. Si la page est incomplète, `nextRelationOffset` le dit. Une résolution n'admet pas un message dont le rôle n'est pas celui du Pilote, ni une révision dont la provenance est une analyse ou un document de Nora. Un document cité doit avoir une révision disponible qui n'est pas dérivée de Nora. Le lien Journal vers un message exact conserve cet identifiant dans l'URL et place ce message dans la zone lisible du fil. L'ouverture ordinaire de Travail reste en fin de fil. Le dépliage des acquis longs n'est pas modifié.

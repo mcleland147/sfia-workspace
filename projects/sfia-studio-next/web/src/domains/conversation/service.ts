@@ -2994,6 +2994,10 @@ export async function postUserMessageAndNora(
               });
               ownerOutcomeByIntentId.set(id, outcome);
               pending.delete(id);
+              const ownerOk = (status: string) => {
+                const upper = status.toUpperCase();
+                return upper === "AVAILABLE" || upper === "OK" || upper === "APPLIED";
+              };
               const primary = step.capitalisations.find(
                 (c) =>
                   c.intentId === id &&
@@ -3001,26 +3005,44 @@ export async function postUserMessageAndNora(
                     c.kind === "acquis" ||
                     c.kind === "open_point"),
               );
-              const blocking = step.capitalisations.find((c) => {
-                if (c.intentId !== id) return false;
-                const status = c.status.toUpperCase();
-                return status !== "AVAILABLE" && status !== "OK" && status !== "APPLIED" && Boolean(c.reason);
+              const ownerProblem = step.capitalisations.find((c) => {
+                if (c.intentId !== id || c.kind === "knowledge_relation" || c.kind === "subject_summary") {
+                  return false;
+                }
+                return !ownerOk(c.status);
               });
-              recordKnowledgeEffect(
-                knowledgeEffectFromCapitalisation({
-                  intentId: id,
-                  status: outcome,
-                  proposalKind: proposalsForIntent[0]?.kind ?? null,
-                  ownerRef:
-                    primary && typeof primary.id === "string" ? primary.id : null,
-                  reason:
-                    (blocking?.reason ??
-                      (primary && "reason" in primary
-                        ? String((primary as { reason?: string }).reason ?? "")
-                        : "")) || null,
-                  attempted: true,
-                }),
-              );
+              if (primary) {
+                const primaryOk = ownerOk(primary.status);
+                recordKnowledgeEffect(
+                  knowledgeEffectFromCapitalisation({
+                    intentId: id,
+                    status: primaryOk ? "APPLIED" : primary.status,
+                    proposalKind: proposalsForIntent[0]?.kind ?? null,
+                    ownerRef: typeof primary.id === "string" ? primary.id : null,
+                    reason: primaryOk
+                      ? ("reason" in primary ? String(primary.reason ?? "") : "") || null
+                      : (ownerProblem?.reason ??
+                          ("reason" in primary ? String(primary.reason ?? "") : "")) ||
+                        null,
+                    attempted: true,
+                  }),
+                );
+              } else if (
+                !step.capitalisations.some(
+                  (row) => row.intentId === id && row.kind === "knowledge_relation",
+                )
+              ) {
+                recordKnowledgeEffect(
+                  knowledgeEffectFromCapitalisation({
+                    intentId: id,
+                    status: outcome,
+                    proposalKind: proposalsForIntent[0]?.kind ?? null,
+                    ownerRef: null,
+                    reason: null,
+                    attempted: true,
+                  }),
+                );
+              }
               for (const relation of step.capitalisations.filter(
                 (row) => row.intentId === id && row.kind === "knowledge_relation",
               )) {

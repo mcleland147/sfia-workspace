@@ -1,3 +1,12 @@
+## delivery_id: DELIV-2026-12-05-STUDIO-NEXT-JOURNAL-RESTITUTION-NAVIGATION
+
+- **Date** : 05/12/2026. Complément du candidat `c572680c`. DEV uniquement. RECETTE non livrée.
+- **Nature** : PATCH. Une synthèse écrite n'est plus présentée comme partielle parce qu'une relation du même tour est refusée. Un acquis sans projet, rattaché à la préparation du projet, n'est plus traité comme un projet étranger. Une révision sans provenance positive ne résout pas une contradiction. Un envoi déjà fait ne ramène plus le fil en bas lorsqu'on ouvre un message exact.
+- **Persistance** : mêmes événements D4. Aucune migration. Equipéo et Procura non modifiés.
+- **Versioning** : 0.0.0-dev. Schéma 031. NO RELEASE. NOT ADOPTED.
+- **Base** : le commit de cette entrée, parent `c572680c`, branche `fix/next-knowledge-semantic-consistency`.
+- **Historique** : DEV-02 reste PARTIAL jusqu'à la réception Morris. N03 reste BLOCKED.
+
 ## delivery_id: DELIV-2026-12-05-STUDIO-NEXT-KNOWLEDGE-QUALIFICATION-AND-JOURNAL-NAV
 
 - **Date** : 05/12/2026. Complément du candidat `ae6709af`. DEV uniquement. RECETTE non livrée.

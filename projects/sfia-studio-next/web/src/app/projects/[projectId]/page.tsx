@@ -3122,6 +3122,8 @@ export default function ProjectPage() {
       pilotId: pilotIdRef.current,
     };
     setChoiceFrozen(true);
+    setFocusMessageId(null);
+    setFocusStatus(null);
     setForceStickToken((t) => t + 1);
     // SEM-02 / S05: no client lexical gate. Server returns nextTurnKind from Nora
     // qualification. Same-content retry reuses the turn key; distinct content may

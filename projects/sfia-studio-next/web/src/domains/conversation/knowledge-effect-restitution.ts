@@ -44,6 +44,18 @@ function pilotFacingReason(reason: string): string {
   if (reason === "RELATION_RESOLUTION_SOURCE_UNVERIFIED" || reason === "RELATION_REF_UNRESOLVED") {
     return "la référence citée pour la contradiction n'est pas accessible dans le projet";
   }
+  if (reason === "RELATION_SUBJECT_MISMATCH") {
+    return "ces informations n'appartiennent pas au même sujet";
+  }
+  if (reason === "RELATION_FOREIGN_PROJECT") {
+    return "ces informations appartiennent à un autre projet";
+  }
+  if (reason === "RELATION_PROJECT_UNATTACHED") {
+    return "le rattachement de ces informations au projet n'est pas établi";
+  }
+  if (reason === "RELATION_RESOLUTION_SOURCE_UNKNOWN") {
+    return "la provenance de la révision citée n'est pas établie";
+  }
   if (reason === "RELATION_RESOLUTION_SOURCE_NOT_INDEPENDENT") {
     return "une contribution de Nora ne suffit pas à résoudre la contradiction";
   }

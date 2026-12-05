@@ -1,5 +1,9 @@
 # SFIA Studio Next — Suivi de la conduite cognitive autonome et de la délégation adaptative de Nora
 
+## Complément 05/12/2026 — restitution, rattachement, provenance, navigation
+
+Parent `c572680c`. L'agrégat d'intention reste utilisé pour les dépendances : une relation refusée laisse l'intention partielle. La phrase montrée au Pilote suit chaque effet propriétaire. Un `project_id` nul n'est rattaché que si la préparation est déjà liée au projet. Les sujets distincts restent refusés. Une révision n'est une source de résolution que si sa provenance est positivement un apport du Pilote ou un message du Pilote. Le jeton de fin de fil ne se rejoue pas au remontage. DEV-02 n'est pas reçu. N03 BLOCKED.
+
 ## Complément 05/12/2026 — six corrections du même lot
 
 Parent `ae6709af`. La phrase du complément précédent qui disait que `read_subject_knowledge` n'était pas modifié est historique : ce lot l'étend. Le contrat cognitif distingue le statut d'une affirmation et la relation entre deux affirmations. La lecture d'un sujet retourne les contradictions admises. La provenance de résolution refuse le message de Nora et le document qu'elle a produit. Le conducteur réel enchaîne les vagues. La restitution ne cache pas la relation derrière l'acquis. Le Journal ouvre le message référencé. DEV-02 reste PARTIAL jusqu'à un nouvel échange LIVE. N03 BLOCKED.

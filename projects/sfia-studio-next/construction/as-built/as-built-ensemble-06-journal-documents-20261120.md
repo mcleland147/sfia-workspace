@@ -1,3 +1,7 @@
+# As-built — restitution et navigation (05/12/2026)
+
+Complément du candidat `c572680c`. Le Journal continue d'afficher la relation admise du sous-sujet. La phrase du tour ne présente plus cette relation comme échouée lorsqu'une autre relation, sur un autre sujet, est refusée. Une révision sans provenance établie ne clôt rien. Le lien vers un message exact n'est plus ramené en bas par un envoi antérieur. Pas de migration. Le dépliage des acquis est inchangé.
+
 # As-built — qualification et message exact (05/12/2026)
 
 Complément du candidat `ae6709af`. Le Journal continue d'afficher les relations admises. La lecture approfondie d'un sujet les restitue aussi. Une résolution factuelle exige une source du Pilote ou une révision documentaire qui n'est pas produite par Nora. Le lien « Ouvrir ce message exact » ouvre Travail sur ce message. L'ouverture classique du fil reste en bas. Le dépliage des acquis longs est inchangé. Pas de migration.
