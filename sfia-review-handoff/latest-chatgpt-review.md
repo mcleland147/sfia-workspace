@@ -1,125 +1,93 @@
-# Review pack FULL — admission des effets cognitifs Nora–Studio
+# Review pack FULL — livraison RECETTE de l'admission des effets
 
-Date : 2026-12-05, 05:24 Europe/Paris.
-Cycle : 08 Delivery. Profil : Standard. Typologie : RUN — correctif.
-Aucune PR, aucun merge, aucune RECETTE, aucun appel fournisseur, aucune reprise de N02.
+Date : 2026-12-05, 05:55 Europe/Paris.
+Cycle : 11 Déploiement. Profil : Standard. Typologie : RUN.
+Aucun code modifié. Aucun commit produit. Aucune PR. Aucun appel fournisseur.
 
-## Objectif
+## Décision Morris
 
-Une production documentaire interne ne crée plus d'intervention ni de contrat Cursor. Studio n'admet un contrat que si Nora a qualifié une intention D7 applicable. Les champs structurés et l'outil typé fournissent le contenu. Ils ne l'autorisent pas.
+Livrer en RECETTE le candidat DEV déjà reçu avec réserves, SHA 005ae2a59e3ebe0b74122105efca5a9a5e5ac5b9. Morris fera ensuite un seul essai documentaire LIVE dans Procura. Ce cycle ne prononce pas la réception.
+
+## Sources
+
+ENV-01, blob 14b61f0d1265cf85fcca09b028dd09bd8c71597f sur main 44130ac2, sections 3 à 6 : lanes isolées, SHA figé, manifeste. Versioning blob 8bc93e0fafac0f981c446e978a37f5f93d183875 : NO RELEASE, 0.0.0-dev, STABLE NOT AVAILABLE. Diagnostic 64d351d6. Handoff DEV 6d392a0b, blob 1974fd98.
+
+## Identité
+
+Branche fix/next-capability-effect-admission.
+SHA distant vérifié : 005ae2a59e3ebe0b74122105efca5a9a5e5ac5b9.
+Parent : 42b75ea134ebd2e49cb6c2e5c5cf3adeb5bb1ff6.
+Base main : 44130ac2236d207ab3f27d2b3f2ebbb3cc0aa372.
+Arbre dépôt : f3b391ae087d5963095e9a440731078b00f68642.
+Arbre web : fb1906e8360a7e638730ed884afce74835b5c851.
+Arbre web/src : 8eb4e08f72fe014f469fda471746f216da833542.
+Worktree RECETTE détaché : /Users/morris/Projects/sfia-wt-next-recette-005ae2a5.
+Aucune migration entre main et ce SHA. Dernier fichier de schéma du candidat : 031_realization_continuity_operations.sql. Il n'a pas été appliqué dans ce cycle : les tables existaient déjà.
+
+Lien : https://github.com/mcleland147/sfia-workspace/tree/005ae2a59e3ebe0b74122105efca5a9a5e5ac5b9/projects/sfia-studio-next/web
+
+Verdict source : SOURCE CANDIDATE — REMOTE VERIFIED.
+Verdict environnement : ENV ROUTING COMPLETE.
+
+## Manifeste RECETTE
+
+- Lane : RECETTE.
+- Dépôt : mcleland147/sfia-workspace.
+- Branche source : fix/next-capability-effect-admission.
+- Base : 44130ac2236d207ab3f27d2b3f2ebbb3cc0aa372.
+- SHA servi : 005ae2a59e3ebe0b74122105efca5a9a5e5ac5b9.
+- SHA distant : identique.
+- Arbres : dépôt f3b391ae, web fb1906e8, web/src 8eb4e08f.
+- Build servi : rcVrBzLKyibCdaC_BUj22. Distinct du build DEV 1fb1I78fmanHXQwKVuj3n et de l'ancien build RECETTE IDaNdVguUqQuRuQIiLmOF.
+- Construction : 2026-12-05, 05:55 Europe/Paris, next build dans le worktree figé. La compilation a utilisé la base de test sfia_next_e2e sur le port 5433, jamais la base RECETTE.
+- PID : 21660, PPID 1.
+- URL : http://127.0.0.1:3200.
+- Répertoire : /Users/morris/Projects/sfia-wt-next-recette-005ae2a5/projects/sfia-studio-next/web.
+- Version technique : 0.0.0-dev.
+- STABLE : NOT AVAILABLE.
+- Version candidate sémantique : non attribuée.
+- Tag : N/A.
+- Schéma observé : 031, tables realization_interventions et technical_contracts présentes, aucune migration exécutée.
+- Base : 127.0.0.1:5434 / sfia_next_recette_ml4. Volume : sfia-next-recette-pg-data.
+- Dataset : 34 projets conservés, dont Procura.
+- Login de test : 0. Recherche web : inchangée, déjà active sur l'ancien processus.
+- Sauvegarde : /tmp/sfia-recette-pre-005ae2a5.dump, mode 600, 2 184 689 octets, TOC 414 lignes.
+- Restauration jetable : conteneur postgres:16-alpine retiré ensuite. 34 projets, document Procura, révision 1 AVAILABLE, contrat DRAFT v1 relus. Les GRANT vers sfia_admin_collector et sfia_finops_reader échouent sur ce conteneur vide. Ces deux rôles existent sur le cluster RECETTE. Aucune restauration n'a été faite dans RECETTE.
+- Rollback runtime : worktree /Users/morris/Projects/sfia-wt-next-recette-a981d4bf, build IDaNdVguUqQuRuQIiLmOF, environnement de l'ancien PID 95894 conservé. La base n'est pas à restaurer pour un simple retour de processus.
+- Preuves réutilisées : tests d'admission du candidat DEV, essai documentaire DEV-01 et préparation contractuelle DEV-02 déjà reçus par Morris.
+- Contrôles de ce cycle : identité, build, port, santé HTTP, base, comptages Procura, DEV inchangé.
+- Réserves : smoke authentifié non exécuté. Réserves du macro-lot conservées.
+- Décision : réception Morris en attente, après son essai documentaire.
+
+## Procura avant et après
+
+Projet proj_5b3c6334-f42a-44cd-b157-17e50ca04256 présent.
+Conversation conv_2ab58e41-17cd-41fe-9b87-4e7506239cb4 : 11 messages avant et après.
+Document doc_8918b034-f7e7-4c78-b880-713c77da9c35 : 1.
+Révision drev_679d0fae-72fb-4191-a718-eb0964773061 : v1 AVAILABLE, 11 019 caractères.
+Intervention riv_c191552d-f820-4a9b-92ca-4cab9eec8ec3 : OPEN.
+Contrat tctr_916d77f8-c56c-4881-a074-610afe7e2819 : DRAFT version 1.
+Tentatives : 0.
+Projets de la base : 34 avant et après.
+
+Aucun objet créé, clos ou supprimé.
+
+## Santé
+
+GET http://127.0.0.1:3200/login : 200, sans cookie.
+Journal de démarrage : 249 octets, aucune erreur, aucune chaîne de connexion.
+GET http://127.0.0.1:3100/login : 200. DEV PID 9900, build 1fb1I78fmanHXQwKVuj3n, base sfia_next_dev:5433, inchangé.
+
+AUTHENTICATED SMOKE NOT RUN. Le navigateur déjà ouvert porte la session DEV sur 127.0.0.1. L'ouvrir sur le port 3200 enverrait ce cookie à RECETTE. RECETTE n'a pas de login de test. Morris se connecte avec son propre accès.
 
 ## Git
 
-Worktree : /Users/morris/Projects/sfia-wt-next-capability-admission-20261205
-Branche : fix/next-capability-effect-admission
-Base : origin/main 44130ac2236d207ab3f27d2b3f2ebbb3cc0aa372
-HEAD : 005ae2a59e3ebe0b74122105efca5a9a5e5ac5b9
-Parent : 42b75ea134ebd2e49cb6c2e5c5cf3adeb5bb1ff6
-Parent de 42b75ea1 : 44130ac2
-Arbre dépôt : f3b391ae087d5963095e9a440731078b00f68642
-Arbre web : fb1906e8360a7e638730ed884afce74835b5c851
-Arbre web/src : 8eb4e08f72fe014f469fda471746f216da833542
-Distant vérifié : origin/fix/next-capability-effect-admission = 005ae2a5
-Lien arbre : https://github.com/mcleland147/sfia-workspace/tree/005ae2a59e3ebe0b74122105efca5a9a5e5ac5b9
-Lien web : https://github.com/mcleland147/sfia-workspace/tree/005ae2a59e3ebe0b74122105efca5a9a5e5ac5b9/projects/sfia-studio-next/web
-
-Les checkouts divergents et le worktree d'analyse f2615420 n'ont pas été modifiés. Aucun reset.
-
-## Diagnostic de référence
-
-Commit handoff 64d351d69aef4dc55696f19a46f511ce76941a39, blob d56388583e264ddc7de3691c22e9a6459babb19c.
-Tour Procura tcmd_c5e340dd-d051-4466-843f-dda4555e68b0. Document doc_8918b034 conservé. Contrat tctr_916d77f8 et intervention riv_c191552d non supprimés.
-
-## Architecture avant / après
-
-Avant : wantsPrepare était vrai si une intention D7 existait, ou si productionInstruction et acceptanceCriteria étaient tous deux non vides. Le pont refaisait la même assimilation. Un tour D4 avec ces champs créait un DRAFT.
-
-Après : contractPreparationAdmitted n'est vrai que pour d7.prepare_cursor_contract en PREPARE ou REQUEST_EFFECT, ou pour le brouillon correctif déjà porté par cette capacité. Le service et le pont utilisent cette fonction. Les champs et l'outil ne sont lus comme contenu qu'une fois l'intention admise. Un tour documentaire ne recopie plus ces champs dans l'investigation.
-
-Le readiness, le fingerprint, les modes discuss / consult / investigate / unchanged_applicable et l'interdiction de dispatch sans mandat ne sont pas assouplis.
-
-Module ajouté, hors de la liste initiale, parce que la page projet est un composant client : admitted-travail-focus.ts. Il ne décide pas l'admission. Il choisit quel effet déjà admis occupe la visionneuse. L'importer depuis document-act.ts faisait échouer le build en tirant la base dans le navigateur.
-
-```ts
-export function admittedTravailFocus(input: {
-  contractAdmitted: boolean;
-  documentAdmitted: boolean;
-  pilotClosedViewer: boolean;
-}): "document" | "contract" | "unchanged" {
-  if (input.pilotClosedViewer) return "unchanged";
-  if (input.documentAdmitted) return "document";
-  if (input.contractAdmitted) return "contract";
-  return "unchanged";
-}
-```
-
-Fichier : projects/sfia-studio-next/web/src/domains/conversation/admitted-travail-focus.ts
-
-## Transverse D1–D9
-
-| Domaine | Intention requise | Écart de même nature |
-|---|---|---|
-| D1 | session et propriété, pas une production Nora | NOT OBSERVED |
-| D2 | d2.create_project | NOT OBSERVED. proposedProjectName seul ne crée pas le projet |
-| D3 | outils de lecture, sans effet durable | NOT OBSERVED |
-| D4 | d4.create_document ou d4.revise_document, plus documentProposal | Corrigé pour ne plus induire D7. La capitalisation d4.record_knowledge reste une intention |
-| D5 | d5.pilotage_command | NOT OBSERVED |
-| D6 | d6.human_decision | NOT OBSERVED. Le tour documentaire de test ne crée pas de HumanDecision |
-| D7 préparation | désormais l'intention applicable | DEMONSTRATED et corrigé |
-| D7 publication / merge | intentions dédiées, distinctes du contrat | NOT OBSERVED comme déclencheur par les champs de contrat |
-| D8 | qualification propriétaire, pas une acceptation | NOT OBSERVED sur ce chemin. Cinq tests C4/C5 échouent déjà sur l'arbre précédent |
-| D9 | intention ou lecture Git bornée | NOT OBSERVED |
-
-Aucun second moteur. Les intentions multiples légitimes restent admises séparément.
-
-## Reproduction
-
-Avant correction, le test QA-02 a persisté le document AVAILABLE et un contrat DRAFT v1, clé rctr_ de la préparation. C'est le défaut Procura.
-
-Après correction, même entrée : document v1, zéro contrat, zéro intervention, zéro tentative, aucune activité nora.contract.prepare.
-
-## Preuves
-
-Commande : vitest run des fichiers cités, base réécrite en mémoire vers sfia_next_e2e sur 127.0.0.1:5433. RECETTE 5434 refusée.
-
-- tests/unit/capability-effect-admission.test.ts : 3 passed
-- tests/unit/ml5-c18-cognitive-output.test.ts : 7 passed
-- tests/unit/ml5-nora-contract-bridge.test.ts : 8 passed
-- tests/integration/capability-effect-admission.pg.test.ts : QA-02, QA-03, QA-04, QA-06, QA-09, QA-10, QA-12 passed
-- ml5-c1-restitution-destination, ml5-contract-authority-requalification, studio-realization-analysis-finalization : passed après ajout de l'intention D7 dans les préparations de contrat qui n'en avaient pas
-- ml5-c4-triple-restitution et un test ml5-c5-qualification-gate : 5 échecs identiques sur l'arbre 44130ac2, avant ce correctif. Ils concernent une qualification D8 autonome et une réponse d'arrêt, pas l'admission du contrat
-
-ESLint des fichiers touchés : 0 erreur. next build : compilé, types vérifiés, avertissements préexistants. BUILD_ID 1fb1I78fmanHXQwKVuj3n.
-
-Navigateur sur http://127.0.0.1:3100 : portefeuille chargé, 227 projets et 34 préparations, puis le projet Prototype situations fictives, surface Travail, fil historique intact. Aucun message envoyé. Les quatre cas de visionneuse ne sont pas rejoués en LIVE. Le choix document / contrat / fermeture est couvert par le test unitaire du module.
-
-## Runtime DEV
-
-URL : http://127.0.0.1:3100
-PID : 9900, PPID 1, cwd du worktree candidat
-Build : 1fb1I78fmanHXQwKVuj3n
-SHA source : 005ae2a59e3ebe0b74122105efca5a9a5e5ac5b9
-Lane : DEV
-Base : 127.0.0.1:5433 / sfia_next_dev
-Version : 0.0.0-dev
-Schéma : 031, tables realization_interventions et technical_contracts présentes, aucune migration
-Login de test : déjà actif, conservé
-Ancien DEV : PID 6349, build NNu9ZYGtysgWqqdjQd2XP, arrêté après sauvegarde de son environnement. Son arbre .next reste dans le worktree d'analyse.
-RECETTE : PID 95894, build IDaNdVguUqQuRuQIiLmOF, port 3200, inchangée.
-
-## Publication
-
-DEV SOURCE PUBLISHED — REMOTE VERIFIED
-Branche : fix/next-capability-effect-admission
-SHA distant : 005ae2a59e3ebe0b74122105efca5a9a5e5ac5b9
-Relecture distante de contractPreparationAdmitted et de wantsPrepare. Consommateur non modifié : listIntegratedEffectIntents exige toujours une intention D4/D5/D6.
-Pas de PR. main inchangé. Pas de force push.
-
-## Réserves
-
-LIVE NOT RUN. Le motif privé du modèle n'est toujours pas observable. L'identité du seul appel d'outil compté n'est pas persistée. Les cas navigateur document seul, contrat seul et les deux ensemble ne sont pas rejoués sur un tour. Cinq tests C4/C5 restent rouges sur la baseline. Le contrat et le document historiques de Procura restent en RECETTE.
+Diff produit : vide sur le worktree candidat et sur le worktree RECETTE.
+Seul suivi non commité du worktree candidat : .tmp-sfia-review/ préexistant, non inclus.
+Aucun push de branche produit.
 
 ## Verdict
 
-READY WITH RESERVES — DEV FIX DELIVERED
-N02 reste BLOCKED. N03 ON HOLD. NOT ADOPTED.
+RECETTE DELIVERED WITH RESERVES — READY FOR MORRIS TEST
+N02 BLOCKED. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
+La réception RECETTE n'est pas prononcée.
