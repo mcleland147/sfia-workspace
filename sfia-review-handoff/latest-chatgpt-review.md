@@ -1,102 +1,125 @@
-# Revue — cohérence sémantique de la mémoire projet et du Journal
+# Revue — cohérence sémantique de la mémoire projet
 
 Date : 2026-12-05
-Mandat : diagnostic causal et transverse, lecture seule. Pas de GO de construction.
-Profil : Standard. Typologie : INC. Cycle : 09 — QA / validation.
-CKC : method/sfia-fast-track/documentation/capitalization/cycle-knowledge-contracts/pilots/04-qa-validation.md — guidage expérimental, sans autorité d'exécution.
-Campagne : N03-01 exécuté, N03 BLOCKED. Aucune reprise.
+Mandat : macro-lot correctif, livraison DEV. Pas de RECETTE, pas de PR, pas de reprise N03.
+Profil : Standard. Cycle 08. Typologie INC.
 
-## 1. Git et runtimes
+## 1. Décision et Git
+
+Morris a validé : Nora juge le sens ; Studio garantit les invariants ; une heuristique lexicale ne décide plus d'une contradiction ni d'un remplacement ; pas de nouveau moteur ; pas de migration si le modèle existant suffit.
 
 | Repère | Valeur |
 | --- | --- |
-| origin/main | 8f8001420818415b9e986c55cf96bb98704b57d4 |
-| Arbre main | 8afb0ccba433f6380a8aeaf70fc0a77e68d13790 |
-| Web / web/src | 4826bf91dc18bde15de791fa0e175c213a7820c6 / 1d262263d52eb9b813be06cc328e93f83a59f776 |
-| Source servie | 131f4eac1fac490b6ecf21d712bbcea7ab475ad5, même arbre web |
-| Branche documentaire | docs/next-procura-n02-reception @ 5660c0bc, même arbre web, non mergée |
-| Handoff précédent | 342e20a22ea95492da2a2c3a20360f732e057bd5 |
+| Dépôt | mcleland147/sfia-workspace |
+| main | 8f8001420818415b9e986c55cf96bb98704b57d4 |
+| Parent documentaire | 5660c0bcbc8c377289042b990ac393b33833be40, inchangé |
+| Branche | fix/next-knowledge-semantic-consistency |
+| Commit | a9e335c37e8e6dc4a31bfdb10a89f11bcb43ae52 |
+| Parent | 5660c0bc |
+| Arbre | f42d6d35ddfdd5f3fa7961b2e1672672f5ec94b1 |
+| web | d88665421dd6f4211923751f5083242b6a72b78c |
+| web/src | fcd2e999cc799722e1569187baeda3abdba40308 |
+| Distant | origin/fix/next-knowledge-semantic-consistency = a9e335c3 |
+| Handoff précédent | a6a6c7ce2cfc8d4d4abb40bb874469d74fc9a932 |
 
-DEV : PID 32175, port 3100, build PXCKhpdrWxkWlx10a-oTs. Non consulté en écriture.
-RECETTE : PID 33403, port 3200, build XMT3gYy4lti5CIgYu3bWO, base sfia_next_recette_ml4. Transactions BEGIN READ ONLY / COMMIT. Aucune écriture, aucun appel fournisseur, aucun replay.
+Le commit est descendant de main. Le diff de code est celui du parent documentaire vers a9e335c3 : 20 fichiers, +1388 / −370. Aucun fichier hors liste autorisée. Aucune migration. Branche documentaire d'origine non modifiée. Pas de push de main.
 
-Code lu sur l'arbre web 4826bf91 : journal-cognition.ts, journal.ts, journal-editorial.ts, ProjectJournal.tsx, schema.ts, journal-cognition.test.ts.
+Lien : https://github.com/mcleland147/sfia-workspace/commit/a9e335c37e8e6dc4a31bfdb10a89f11bcb43ae52
 
-## 2. Tour N03-01 observé
+## 2. Contrat retenu
 
-Projet proj_5b3c6334-f42a-44cd-b157-17e50ca04256.
-Conversation conv_2ab58e41-17cd-41fe-9b87-4e7506239cb4.
-Message Pilote msg_3cee0226-8103-46d7-bc7d-8cd90a304765, 2026-12-05 06:07:23Z.
-Réponse Nora msg_972a2579-ccd9-4fe4-9bf0-b38fd5c80213, 06:08:01Z.
-Tour tcmd_ed73b32a-2d5b-4dca-9aa7-cb008f1034ac, COMPLETE.
-Travail cgw_d2b8d07a-d2c2-4602-97f6-8cda300acac6, révision 6, un segment, non suspendu.
-Modèle demandé gpt-6-luna. Modèle appliqué : UNVERIFIED. Mode openai-agents-sdk-live.
-Qualification QUALIFIED, workDisposition COMPLETE, contradictions[] de longueur 0.
-Quatre intentions d4.record_knowledge en REQUEST_EFFECT : actualiser le sujet, capitaliser la validation DSI, capitaliser l'interdiction d'auto-approbation, ouvrir le point de mise en œuvre.
-humanDecisionCreated false. preparedContract null. Aucun effet D6 ni D7.
+Pas de nouvelle table. Une contradiction durable est un événement du journal D4 déjà existant, `knowledge_subject_events`.
 
-## 3. Persistance
+Types : `KNOWLEDGE_RELATION_ASSERTED` et `KNOWLEDGE_RELATION_RESOLVED`.
+Payload version 1 : identifiants des deux acquis, sujet, projet, motif, portée, provenance, operationId, generationId, preuve de résolution éventuelle.
 
-Sous-sujet subj_bafeeadd-9720-410e-a187-56aaffc7c327 « Règles de validation et variations locales », parent subj_9ac03ae8 « Parcours des demandes d'achat ».
+Règles :
 
-Acquis CURRENT sur le sous-sujet :
+- Nora propose `parameters.materialContradiction` avec `leftRef`, `rightRef`, `reason`, `disposition` OPEN ou RESOLVED, portée optionnelle.
+- Une référence est un acquis existant ou l'identifiant d'une intention ACQUIS du même tour, résolue après écriture.
+- Les deux acquis doivent appartenir au même propriétaire, à la même préparation, au même projet et au même sujet.
+- Une assertion OPEN n'est admise que si les deux acquis sont CURRENT.
+- Un second OPEN sur la même paire ne crée pas un second événement.
+- Un tour sans ce champ, ou avec `contradictions[]` vide, ne supprime rien. Ce tableau reste une note d'investigation.
+- RESOLVED exige une preuve textuelle et une source message réellement présente dans le projet. Une déclaration Nora seule ne clôt pas.
+- Le dernier événement valide gagne. Un RESOLVED sans OPEN préalable est ignoré.
+- L'admission ne crée ni ne modifie de HumanDecision. Le compte est vérifié dans la transaction.
+- Après une fusion de sujet, la projection suit les acquis déplacés.
+- Un acquis d'un autre projet est refusé.
 
-- acq_14c05fe7, HYPOTHESIS, 2026-12-05 00:04:36Z — seuils financiers envisagés (1 000 €, 5 000 €).
-- acq_2254a70d, HYPOTHESIS, 06:08:01Z — validation DSI des achats informatiques quel que soit le montant. Motif de promotion : FACT_PROMOTION_REFUSED_NO_INDEPENDENT_SOURCE. Statut d'effet APPLIED.
-- acq_62342e70, HYPOTHESIS, 06:08:01Z — un collaborateur ne doit jamais approuver sa propre demande. Même refus de promotion FACT. APPLIED.
+Complément, connaissance indépendante et incertitude restent des acquis ou des points ouverts. La correction reste `supersedesAcquisId`. Sans cet identifiant, rien n'est remplacé. La cible doit être CURRENT, du même sujet et du même projet. Sinon l'écriture échoue, sans repli lexical.
 
-Point ouvert opn_a4880065, OPEN, APPLIED : modalités de classement informatique, validation DSI et suppléance.
+La synthèse n'est plus refusée parce que des mots se recouvrent. Elle est refusée si elle dit qu'un fait est établi alors qu'une contradiction admise est ouverte ou que la source est inaccessible, candidate, non vérifiée ou épistémiquement limitée. La contradiction ouverte reste visible à part dans le Journal. Les révisions, `operationId`, `expectedRevision` et la barrière de tour sont inchangés. Les synthèses du lot sont écrites après les acquis et les relations du même tour.
 
-Synthèse du sous-sujet : une seule révision, numéro 1, 00:04:36Z, 532 caractères. Aucune révision 2.
+`detectAcquisContradictions` et `findSupersedeCandidate` n'ont plus de chemin d'effet. `tokenizeIntent` reste un indice de rapprochement des points ouverts, sans décider d'une incompatibilité.
 
-La proposition de synthèse de Nora (intention update_validation_subject) fait 756 caractères, epistemic established, knowledgeKind SUBJECT. Elle ne contient pas les marqueurs contradiction, diverg, incert, ouvert ou clarifier.
+Le refus FACT sans source indépendante est conservé.
 
-Résultat persisté de la synthèse : SKIPPED, motif exact « UNRESOLVED_CONTRADICTION_HIDDEN — la synthèse doit rendre visible la contradiction ».
-L'activité LIMITED reprend ce motif en langage Pilote : « une contradiction du sujet n'était pas visible dans la synthèse ».
+## 3. Reproduction avant correction
 
-Aucune ligne de contradiction n'est stockée. Le Journal recalcule les contradictions à la lecture.
+Sur l'arbre initial, les trois acquis Procura produisaient deux paires : seuils contre « jamais », et validation DSI contre « jamais ». « Paris compte 150 collaborateurs » et « Lyon compte 200 collaborateurs » étaient sélectionnés par l'heuristique numérique (deux tokens communs, nombres différents).
 
-## 4. Reproduction déterministe
+## 4. UX
 
-detectAcquisContradictions, journal-cognition.ts lignes 582-654, exécuté hors base sur les trois énoncés CURRENT du sous-sujet, produit exactement deux findings UNRESOLVED :
+`ProjectJournal.tsx` : au-delà de 160 caractères, l'état fermé montre l'aperçu ; l'état ouvert montre « Replier » et le texte intégral une fois. Même composant pour la liste principale, la liste supplémentaire et les deux largeurs de vue. Aucune donnée modifiée.
 
-1. acq_14c05fe7 (seuils envisagés) contre acq_62342e70 (jamais approuver sa propre demande).
-2. acq_2254a70d (validation DSI) contre acq_62342e70.
+Navigateur DEV, projet Equipéo `proj_f25869b4`, sous-sujet « Arrivées, départs et restitutions », viewport du navigateur agent :
 
-La paire seuils / validation DSI n'est pas signalée. Le mot « jamais » rend la négation asymétrique. Après retrait des termes négatifs, le recouvrement lexical avec les autres acquis du même sujet atteint le seuil de trois tokens. Le filtre numérique ne s'applique pas : l'acquis « jamais » ne porte pas de nombre, et « jamais » est traité comme négation dure, ce qui empêche le contournement prévu pour une correction chiffrée.
+- Fermé : aperçu « Les RH peuvent transmettre le fichier Excel des arrivées et départs deux fois p… ».
+- Ouvert : bouton « Replier » et le texte intégral une seule fois.
+- Vue agrandie : le même contrôle et le même texte unique.
+- Repli : retour à l'aperçu.
 
-Les tests existants couvrent la classe CampusNova : « pas » souple et écart de nombres. Ils ne couvrent pas cette classe Procura.
+Figma non consulté. La liste supplémentaire n'était pas peuplée sur ce sujet ; elle appelle le même composant.
 
-assertHonestSynthesisInput, lignes 689-693, refuse ensuite la synthèse parce que des findings UNRESOLVED existent et que le texte proposé ne nomme pas la contradiction. journal.ts ligne 307 calcule ces findings avant l'écriture ; journal.ts ligne 1243 les recalcule pour l'affichage. Le même faux positif bloque donc la révision et s'affiche dans le Journal.
+## 5. Preuves exécutées
 
-La qualification de Nora portait contradictions[] vide. Studio ne l'a pas utilisée pour cette décision.
+Base de test `sfia_next_e2e` sur 5433. Aucune écriture DEV ni RECETTE par les tests.
 
-## 5. Défaut UX
+PostgreSQL `knowledge-semantic-consistency.pg.test.ts` : 5 tests passés.
 
-ProjectJournal.tsx, listes principale (lignes 888-892) et supplémentaire (908-912) : si l'énoncé dépasse 160 caractères, le repli affiche editorialDisplayBullet(statement) et le dépliage ajoute le même statement en paragraphe. Les deux acquis nouveaux font 178 et 186 caractères. La duplication est un rendu, pas une seconde ligne en base. Replié : extrait. Déplié aujourd'hui : extrait et texte intégral ensemble.
+- QA-01 / QA-02 : trois acquis compatibles, dont une phrase avec « jamais », restent CURRENT. Synthèse révision 2, statut AVAILABLE, aucune contradiction projetée, aucune supersession.
+- QA-07 / QA-08 / QA-09 / QA-10 : Paris 150 et Lyon 200 restent courants. Une référence inconnue échoue. Une correction explicite passe l'ancien acquis en SUPERSEDED et le conserve.
+- QA-03 / QA-04 / QA-05 / QA-06 / QA-13 / QA-18 : contradiction admise visible, survivant à un tour silencieux, rejeu sans second événement, résolution sans message réel refusée, résolution avec message du projet acceptée, nombre de HumanDecision inchangé.
+- QA-11 : epistemic established reste HYPOTHESIS, motif FACT_PROMOTION_REFUSED_NO_INDEPENDENT_SOURCE.
+- QA-15 / QA-16 : après fusion, la contradiction suit le sujet cible. Une référence d'un autre projet est refusée.
 
-## 6. Cause et symptômes
+`journal-d4-revisions.pg.test.ts` passé, y compris la supersession explicite et le nouveau J-C06 : le recouvrement lexical ne refuse pas « il est établi » ; une contradiction admise le refuse ; une synthèse qui ne prétend pas que le conflit est tranché est acceptée.
 
-Cause confirmée : un détecteur lexical déterministe qualifie une incompatibilité matérielle et exerce un veto de synthèse, alors que Nora n'a signalé aucune contradiction et que les trois acquis peuvent coexister (hypothèse de seuils, complément DSI, interdiction d'auto-approbation).
+`journal-cognition.test.ts` passé. Le pli des événements ignore un payload invalide et ne résout pas sans OPEN préalable. Une source git candidate refuse encore « c'est confirmé ».
 
-Symptômes : deux contradictions affichées, synthèse restée en révision 1, mise à jour du sujet LIMITED, répétition visuelle au dépliage.
+Trois tests unitaires d'admission D4/D7 passés. Le code d'admission n'a pas été modifié. La suite PostgreSQL d'admission n'a pas été rejouée.
 
-Contrôle sain à conserver : le refus de promouvoir ces acquis en FACT sans source indépendante. Ils sont restés HYPOTHESIS. D6 et D7 n'ont pas été sollicités.
+Build Next réussi. ESLint du build : avertissements préexistants, pas d'échec. `tsc` sur `src/` : aucune erreur introduite. Des erreurs de typage préexistantes restent dans des tests hors de ce lot.
 
-## 7. Macro-lot recommandé, non exécuté
+Non exécuté : jugement LIVE de Nora, concurrence réelle de deux transactions simultanées, suite Playwright Journal complète. Le verrou `FOR UPDATE` sur le sujet sérialise l'admission. QA-14 est donc couvert par le mécanisme et par le rejeu séquentiel, pas par une charge parallèle.
 
-Nora reste le jugement sémantique. Studio conserve identités, provenance, versions, idempotence, autorité D6 et validité des transitions.
+Oracle modifié, justifié : J-C06 ne traite plus le couple lexical GitHub comme une contradiction. Le test « ACQUIS seuls » attendait une synthèse automatique dont la fonction existe mais n'a aucun appelant, y compris sur main. Le test vérifie désormais qu'une synthèse n'est écrite que si Nora la propose. Le test unitaire qui cherche « vise ≤220 » dans le prompt échoue déjà sur la baseline : cette phrase n'y est pas. Non modifié.
 
-Le détecteur lexical ne doit plus produire une contradiction UNRESOLVED autoritaire ni bloquer seul une synthèse. Une contradiction matérielle affichée ou opposable à la synthèse doit venir d'une relation qualifiée par Nora et admise par Studio, avec sa provenance. L'indice lexical peut rester non autoritaire. Pas de second moteur, pas d'appel modèle par paire ni à chaque affichage, pas d'abaissement du contrôle FACT, pas de changement de seuil comme solution.
+## 6. DEV
 
-Le même lot retire la répétition au dépliage : replié = aperçu, déplié = texte intégral une fois, repliable, sans modifier les données.
+| Champ | Valeur |
+| --- | --- |
+| URL | http://127.0.0.1:3100 |
+| SHA | a9e335c37e8e6dc4a31bfdb10a89f11bcb43ae52 |
+| Build | sxVGDxn7TbA7cPR8RBkaN |
+| PID | 68647 |
+| Base | 127.0.0.1:5433 / sfia_next_dev |
+| Schéma | 031, inchangé |
+| Version | 0.0.0-dev |
+| Login page | HTTP 200, marqueur de build présent |
+| Ancien DEV | PID 32175 arrêté. Son arbre de build reste en place pour retour arrière. |
 
-Aucune migration. Les contradictions ne sont pas des lignes. Les acquis, le point ouvert, la synthèse v1, les documents et le contrat historique restent. Après correctif, l'affichage se corrige à la lecture. La synthèse v2 ne s'écrit pas rétroactivement ; elle attend un tour autorisé.
+RECETTE inchangée : PID 33403, build XMT3gYy4lti5CIgYu3bWO, port 3200. Procura : 2 documents, 8 acquis CURRENT, synthèse du sous-sujet toujours en une révision, contrat `tctr_916d77f8-c56c-4881-a074-610afe7e2819` DRAFT version 1. Aucune synthèse générée, aucun acquis modifié.
 
-Fichiers pressentis : journal-cognition.ts, journal.ts, ProjectJournal.tsx, journal-cognition.test.ts, documentation de comportement. Preuves futures : paires Procura compatibles, vraie contradiction qualifiée, hypothèse contre décision, synthèse sans faux veto, source non vérifiée, conflit réel laissé à l'arbitrage, conservation D6/D7, reprise idempotente, rendu replié et déplié. Ces preuves ne sont pas acquises.
+## 7. Historique et réserves
+
+Les fausses contradictions Procura ne sont pas des lignes. Elles disparaîtront à la lecture quand ce code sera en RECETTE. La synthèse v2 n'est pas réécrite. Elle attend un échange ultérieur.
+
+Réserves : Nora LIVE n'a pas été observée en train d'émettre `materialContradiction`. Tant qu'elle ne le fait pas, une vraie contradiction ne sera pas affichée. Le prompt le demande. C4/C5, révocation, WEB/PDF, modèle appliqué UNVERIFIED, délégation LIVE, Git LIVE, FinOps et le ruleset sans gate Next restent ouverts. N03 BLOCKED. N03-02 ON HOLD.
 
 ## 8. Verdict
 
-DIAGNOSTIC COMPLETE — CORRECTIVE ARBITRATION REQUIRED
+DEV DELIVERED WITH RESERVES — READY FOR MORRIS TEST
 
-N03 reste BLOCKED. Aucune modification produit. Aucune autorisation de construction.
+Aucune réception anticipée. Aucune livraison RECETTE. Aucune PR. N03 non repris.
