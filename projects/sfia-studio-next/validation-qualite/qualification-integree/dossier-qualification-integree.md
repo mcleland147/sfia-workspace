@@ -19,7 +19,7 @@ Suite : contrôles de clôture read-only sur Procura, synchronisation factuelle 
 
 Références : [livraison RECETTE](https://github.com/mcleland147/sfia-workspace/blob/c4ec89b18aabe3c22508b484ea1148c3097e894a/sfia-review-handoff/latest-chatgpt-review.md), [code candidat](https://github.com/mcleland147/sfia-workspace/tree/2fcf4c718df1e5f0e11cd102514be7ef02202da7/projects/sfia-studio-next), [diagnostic](https://github.com/mcleland147/sfia-workspace/blob/447a9236a0745bf676e66bc960243a362c773eed/sfia-review-handoff/latest-chatgpt-review.md). Preuves de réception : captures Morris Procura du 05/12/2026 (vers 15:22 et 15:32 CET) et proposition de révision revue dans la conversation ChatGPT ; ce ne sont pas des lectures DB.
 
-## État courant — 05/12/2026 — DEV reçu avec réserves, RECETTE livrée
+## État précédent — 05/12/2026 — DEV reçu avec réserves, RECETTE livrée
 
 Morris reçoit Equipéo en DEV avec réserves sur `2fcf4c71` / `cMsPvf6QUyfPzQ27z1VFz`. Une seule décision regroupe les deux règles. La réutilisation suivante ne crée pas d'acte et ne prouve pas une lecture séparée du registre D6. RECETTE : build `0okhoVe3MrL9ZDTdYWAYr`, même arbre web `cc10ac66`, login 200, données inchangées. Réception RECETTE en attente. N03-03 bloqué jusqu'à reprise. NO RELEASE. NOT ADOPTED.
 
