@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## État courant — 05/12/2026 — réception DEV du correctif Journal, préparation RECETTE
+## État courant — 05/12/2026 — RECETTE reçue, N03 non repris
+
+**RECETTE ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY** sur `bcb9365d02b58df22ba9091cb183ff5eb10c8108`, build `yXK9mZxCEnv10DppuYQrI`. Morris confirme le parcours Procura observé. N03-01 reste bloqué jusqu'après intégration et GO de reprise. Les réserves de pagination, de rejeu, de navigation non exhaustive, de note épistémique FACT en cas d'échec d'écriture, et les cinq échecs C4/C5 ne sont pas levées. 17 tests du delta étaient PASS à la livraison. Aucun nouvel essai LIVE dans le cycle d'intégration.
+
+## État précédent — 05/12/2026 — réception DEV du correctif Journal, préparation RECETTE
 
 **DEV ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, réception fonctionnelle bornée prononcée par Morris le 05/12/2026 sur `8381029883d8db4973434b32eb27ca1a71ff5426`, build DEV `lES-9GAY23NbNuye9uBQm`. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md) ; [diagnostic résiduel](https://github.com/mcleland147/sfia-workspace/blob/326ddd440a3de4709540a08855b8f70c657abb74/sfia-review-handoff/latest-chatgpt-review.md).
 

@@ -1,3 +1,7 @@
+# Note factuelle — réception RECETTE — 05/12/2026
+
+Morris reçoit `bcb9365d`. La cause du refus Equipéo de 11:04 CET est un `project_id` nul, désormais remplaçable si la préparation est liée. Le motif FACT n'est annoncé que si l'hypothèse est écrite. Une note épistémique peut encore mentionner FACT lors d'un échec : réserve conservée. Pas de nouveau conducteur.
+
 # Note factuelle de réception — 05/12/2026
 
 **DEV ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, réception bornée prononcée par Morris le 05/12/2026 sur `8381029883d8db4973434b32eb27ca1a71ff5426`, build DEV `lES-9GAY23NbNuye9uBQm`. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md).

@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint 05/12/2026 — réception RECETTE Journal
+
+**RECETTE ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, `bcb9365d`, build `yXK9mZxCEnv10DppuYQrI`. Preuve fonctionnelle Morris sur le parcours observé. Preuve déterministe du delta : 17 tests PASS à la livraison. Navigateur automatisé du dernier delta NOT RUN. Rejeu Equipéo NOT RUN. N03 NOT RUN. C4/C5 non requalifiés.
+
 ## Checkpoint 05/12/2026 — réception DEV Journal
 
 **DEV ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, réception bornée prononcée par Morris le 05/12/2026 sur `8381029883d8db4973434b32eb27ca1a71ff5426`, build DEV `lES-9GAY23NbNuye9uBQm`. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md).

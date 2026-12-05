@@ -1,3 +1,7 @@
+# Note factuelle — réception RECETTE — 05/12/2026
+
+Le candidat reçu `bcb9365d` fait suivre à un identifiant de document sa révision AVAILABLE la plus récente, avec les mêmes contrôles qu'une révision citée. Une révision plus ancienne n'est pas reprise à la place d'une tête non admissible. Morris reçoit ce comportement en RECETTE avec réserves. N03 n'est pas reçu.
+
 # Note factuelle de réception — 05/12/2026
 
 **DEV ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, réception bornée prononcée par Morris le 05/12/2026 sur `8381029883d8db4973434b32eb27ca1a71ff5426`, build DEV `lES-9GAY23NbNuye9uBQm`. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md).

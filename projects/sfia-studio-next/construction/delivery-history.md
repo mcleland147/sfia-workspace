@@ -1,3 +1,11 @@
+## Réception RECETTE — 05/12/2026 — cohérence sémantique du Journal
+
+**RECETTE ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY.** Morris reçoit le 05/12/2026 le candidat `bcb9365d02b58df22ba9091cb183ff5eb10c8108`, build `yXK9mZxCEnv10DppuYQrI`, servi en DEV (PID 49725, PG 5433 / `sfia_next_dev`) et en RECETTE (PID 50055, PG 5434 / `sfia_next_recette_ml4`). Schéma 031. Version `0.0.0-dev`. NO RELEASE. NOT ADOPTED.
+
+Morris confirme Procura accessible, trois acquis compatibles coexistants, plus de fausse contradiction sur le parcours observé, dépliage, navigation et documents conservés. Lecture RECETTE au moment de l'intégration : 2 documents, 8 acquis CURRENT, 3 sur `subj_bafeeadd`, synthèse révision 1, 0 relation, `opn_a4880065` OPEN, contrat `tctr_916d77f8` DRAFT v1.
+
+Le candidat DEV `83810298` reste la réception antérieure avec réserves. Le commit `f64f216d` est documentaire, arbre web inchangé. Le delta `bcb9365d` aligne la citation d'un document sur sa révision courante et le remplacement d'un acquis sans `project_id`. Le tour Equipéo `tcmd_b6be924f` n'a pas été rejoué. N03 reste BLOCKED jusqu'au merge et au GO de reprise.
+
 ## Complément de réception DEV — 05/12/2026 — cohérence sémantique du Journal
 
 Rattachement aux quatre entrées de delivery Journal du 05/12 : cohérence sémantique, cycle de vie, qualification/navigation et restitution/navigation. Historique conservé, aucune nouvelle livraison par cette écriture documentaire.

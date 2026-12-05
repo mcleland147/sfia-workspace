@@ -1,3 +1,7 @@
+# Note factuelle — réception RECETTE du 05/12/2026 — navigation Journal
+
+Morris confirme en RECETTE le dépliage et la navigation vers le message exact sur le parcours observé. Les variantes non exercées restent ouvertes. Aucun changement graphique.
+
 # Note factuelle — réception Morris du 05/12/2026 — navigation Journal
 
 Sur `83810298` / DEV `lES-9GAY23NbNuye9uBQm`, Morris confirme que le focus sur le message de l'échange de référence depuis le Journal est désormais correct après l'envoi d'un message. COR-06 reçu sur le parcours exercé. L'ouverture ordinaire en fin de fil était favorable avant ce dernier essai ; tous les cas navigateur n'ont pas été réexercés. Aucun nouveau mécanisme de navigation, aucune modification graphique ; Figma non relu. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md). Réception DEV avec réserves, RECETTE à livrer ; pas de verdict UX global.

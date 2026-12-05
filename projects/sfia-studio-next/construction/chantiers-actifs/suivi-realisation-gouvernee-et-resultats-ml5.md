@@ -1,6 +1,10 @@
 # SFIA Studio Next — Suivi des travaux ML5 : réalisation gouvernée, résultats et continuité
 
-## Checkpoint courant — 05/12/2026 — Journal reçu en DEV, préparation RECETTE
+## Checkpoint courant — 05/12/2026 — Journal reçu en RECETTE
+
+**RECETTE ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, `bcb9365d`, build `yXK9mZxCEnv10DppuYQrI`. N03-01 reste bloqué jusqu'au merge et au GO de reprise. Les réserves D6/D7, C4/C5, WEB/PDF, modèle, délégation, Git LIVE et FinOps ne sont pas requalifiées.
+
+## Checkpoint précédent — 05/12/2026 — Journal reçu en DEV, préparation RECETTE
 
 **DEV ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, réception bornée prononcée par Morris le 05/12/2026 sur `8381029883d8db4973434b32eb27ca1a71ff5426`, build DEV `lES-9GAY23NbNuye9uBQm`. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md).
 

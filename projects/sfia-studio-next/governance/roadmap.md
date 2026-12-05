@@ -1,6 +1,12 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 05/12/2026 : delta de provenance et de remplacement, livraison RECETTE
+## ÉTAT COURANT — 05/12/2026 : RECETTE reçue, intégration Git en cours
+
+**RECETTE ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, prononcé par Morris le 05/12/2026 sur `bcb9365d02b58df22ba9091cb183ff5eb10c8108`, build `yXK9mZxCEnv10DppuYQrI`. Morris confirme l'accès à Procura, la coexistence des trois acquis compatibles, l'absence de fausse contradiction sur le parcours observé, le dépliage, la navigation et la conservation des documents. Ce n'est pas une réception de N03. N03-01 reste bloqué jusqu'après merge et GO de reprise. N03-02 ON HOLD. N04–N08 NOT RUN. R5 IN PROGRESS. ML5 OPEN. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+Le code reçu n'est pas rejoué. Le tour Equipéo de 11:04 CET n'a pas été relancé sur ce SHA. Les réserves de pagination, de rejeu, d'idempotence, de variantes de navigation, de restitution mixte non rejouée, de mention FACT dans une note épistémique en cas d'échec, de cookies sur `127.0.0.1` et des cinq échecs C4/C5 restent ouvertes.
+
+## État précédent — 05/12/2026 : delta de provenance et de remplacement, livraison RECETTE
 
 Le refus de 11:04 CET sur `acq_6007c1e2` venait d'un `project_id` nul, pas d'un projet étranger. Le motif affiché FACT masquait cet échec d'écriture. Le complément autorise le remplacement lorsque la préparation est liée au projet, et n'annonce le refus FACT que si l'hypothèse a été écrite. Citer un document suit sa révision courante. N03 reste BLOCKED. NO RELEASE. NOT ADOPTED.
 
