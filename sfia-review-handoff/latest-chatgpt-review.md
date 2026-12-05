@@ -1,62 +1,61 @@
-# Review Pack Full — clôture technique N03 et PR
+# Review Pack Full — échec N04-01, production de trajectoire
 
-Date : 05/12/2026, 16:00 CET.
-GO Morris : clôture technique et intégration, sans merge. Cycles 13 puis 7. Profil CRITICAL.
-CKC détaillé des cycles 7 et 13 : aucun. Carte `02-fifteen-cycles-synthetic-map.md`, blob `aa574926`.
+Date : 05/12/2026, 16:30 CET.
+Cycle 9 — QA. Profil standard. Diagnostic read-only. Aucun fichier produit modifié.
+CKC QA : `04-qa-validation.md` v0.1.0 candidate, sans autorité. Carte `02-fifteen-cycles-synthetic-map.md`, blob `aa574926`.
 
-Verdict : N03 TECHNICAL CLOSURE VERIFIED — RECETTE ACCEPTED WITH RESERVES BY MORRIS — SOURCE EQUIVALENCE VERIFIED — PR CREATED — CI VERIFIED PASS — READY FOR CHATGPT REVIEW AND MORRIS MERGE DECISION.
+Verdict : N04-01 ROOT CAUSE ESTABLISHED — READ ONLY DIAGNOSTIC COMPLETE — READY FOR CHATGPT REVIEW AND MORRIS DECISION.
 
-La PR n'est pas mergée. N04 n'est pas qualifié.
+N04 n'est pas corrigé et n'est pas reçu.
 
-## Git
+## Runtime
 
-Worktree candidat fast-forward de `9a010abe` à `600a4aed`, puis commit documentaire `70dc99547348df41a4d6a8ce711fd9f634156b56`.
-Parent `600a4aed`. Distant aligné. Base `main` `5806a810`. Six commits d'avance, aucun retard.
-Arbres web et web/src : `cc10ac6633cc52488b3dfe88c0fefc8c41fb52e5` et `8f545bfa253adb63459d983eb96d6a301d6405bb`, identiques au candidat servi `2fcf4c71`.
-Diff cumulé : 18 fichiers, +1021 / −57, tous sous `projects/sfia-studio-next/`. `git diff --check` vide.
-DEV PID 9134, build `cMsPvf6QUyfPzQ27z1VFz`. RECETTE PID 19349, build `0okhoVe3MrL9ZDTdYWAYr`, HEAD détaché `2fcf4c71`. Aucun redémarrage.
+RECETTE PID 19349, HEAD `2fcf4c71`, build `0okhoVe3MrL9ZDTdYWAYr`, port 3200, base `sfia_next_recette_ml4`. Main distant `c767ec60`. Aucun redémarrage.
 
-## N03-03
+## Tour
 
-Tour `tcmd_3000f04a-7d9b-419a-8e5a-ae4d6ff7e7b3`, 14:21:05Z. Message `msg_92908382`. Réponse `msg_5501ea26`. COMPLETE. Travail `cgw_d2b8d07a` révision 20.
+Message `msg_b7fc7812-4638-4419-9968-de24da24a310`, 15:11:34Z.
+Réponse `msg_e710a409`, statut message INTERRUPTED, 15:12:08Z.
+Tour `tcmd_1a606cd8-0dab-410f-b187-cb04056a5c41`, statut UNKNOWN, catégorie INTERRUPTED.
+Génération `gen_ebc40e74`. Tentative `att_8dea85620f89d501`.
+Travail neuf `cgw_493e9dde`, révision 3, suspendu, motif `TECHNICAL_SEGMENT_BOUNDARY`.
+Durée observée : 29 461 ms sur l'appel, fin de tour à 34 s.
 
-Trois intentions `d6.human_decision` / `RECORD_DECISION`, sans dépendance :
+## Cause
 
-- `decision-validation-dsi` → `dec_604762f3-9e65-40ce-8d9c-6e5645561e23`
-- `decision-separation-responsabilites` → `dec_b0ead18c-aa5c-411d-bef4-e824bbe0f896`
-- `decision-catalogue-v1` → `dec_c60755bb-7cdc-4cc0-8321-2779a2ac3686`
+Le fournisseur a répondu. La sortie structurée a été rejetée avant toute qualification utilisable.
 
-Les trois commandes sont APPLIED. État APPLICABLE, portée PROJECT, source `USER_MESSAGE` / `msg_92908382`. Aucun énoncé ne fixe les seuils de 1 000 € ou 5 000 €. Activité : deux lectures documentaires, puis six lignes d'enregistrement. Aucun refus d'intention.
+Trace d'observation, 15:12:08Z :
 
-## N03-04
+- `error_name_stable` : ModelBehaviorError
+- `error_kind` : structured_output_invalid_type
+- `zod_issue_path` : documentProposal.title
+- `validation_rule_hint` : sdk_redacted:invalid_type
+- `msg_fingerprint` : d57214a42390491f
+- `streaming_delivered` : false
+- `provider_contacted` : YES
+- outils : 0
 
-Proposition `tcmd_c1b0b024`, 14:25:09Z. Intention `d4.revise_document`. `documentSave` NOT_EXECUTED, motif `PROPOSAL_PENDING_CONSERVATION`. Candidat `pdoc_23a402da`, empreinte `2d425bd0d0c031253dd6e2ef3d2135424c3b9febdbb6213f726932fa46d86321`, base `drev_679d0fae`. Les identifiants des trois décisions sont absents de ce résultat.
+Le message SDK est la phrase redigée connue depuis le 19/11. Studio a inspecté le JSON avant cette rédaction : le premier écart Zod est le type de `documentProposal.title`. Le garde-fou ne détache que `suggestedPreparationTitle` et `preparationAssessment`. Un titre de document du mauvais type fait échouer toute la sortie. Aucune reprise fournisseur.
 
-Conservation `tcmd_1122d428`, 14:30:33Z, message `msg_132f1a79`. `documentSave` AVAILABLE. Révision `drev_66e4302a-023d-497d-9dd8-c242d7910ac3`, numéro 2, base la V1, même empreinte de candidat. Provenance : commande de conservation et source `SAME_TURN_SNAPSHOT` du tour de proposition. Pas d'identifiant D6.
+`PROVIDER_SCHEMA_OR_OUTPUT` est ensuite classé comme limite technique de segment. Le texte affiché vient de cette étiquette, pas d'un plafond de tours ni d'un budget épuisé. `maxTurns` admis : 8. Les tours n'ont pas été épuisés. Les compteurs d'outils sont à zéro.
 
-V1 `drev_679d0fae` reste AVAILABLE, créée 00:18Z, 11 019 caractères, md5 `7552ed0bf1e2146fbe299ae3c55645b5`. Le texte V2 contient la validation DSI, l'interdiction d'auto-approbation, le catalogue et une mention des seuils. Ce n'est pas un second document. Ce n'est pas un rejeu de la même commande.
+Consommation de l'appel rejeté : modèle demandé `gpt-6-luna`, effort `medium`, entrée 18 779, sortie 4 610, raisonnement 2 152, total 23 389, une requête. Modèle appliqué UNVERIFIED. Coût USD non calculé. Une sonde antérieure a consommé 1 223 / 272 / 247.
 
-## Historique et parasites
+## Effets
 
-`tcmd_57ea5375` COMPLETE. `tcmd_217af93d` UNKNOWN. Acquis `acq_5ab935c7`, `acq_136cafec`, `acq_4f9ecb5c` toujours CURRENT et HYPOTHESIS. Relation `krel:acq_2254a70d:acq_ed05f1af` OPEN. Point `opn_a4880065` OPEN. Synthèse du sous-sujet toujours révision 4. Contrat `tctr_916d77f8` DRAFT v1. Tentatives d'effet et interventions créées après 14:15Z : 0.
+Qualification stockée : UNAVAILABLE, zéro intention. Aucune commande, décision, trajectoire, révision documentaire, contrat ou intervention après 15:11Z. Le cycle `cyc_1bd6d05a` reste ACTIVE. Il n'a pas été modifié par ce tour.
 
-Intervenio : cadrage CLOSED, conception ACTIVE, `dec_9b52bedf` APPLICABLE.
+Le projet a déjà son dossier, ses acquis et ses trois décisions. Le message dit qu'aucun acquis n'est consolidé pour ce travail. C'est exact pour ce travail. Ce n'est pas l'état du Journal Procura. Les « éléments conservés » de la phrase générique ne contiennent pas de résultat métier : le checkpoint reprend la demande, pas une trajectoire.
 
-À 14:39:13Z, message `msg_a6e580b4`, tour `tcmd_c0cc9b25` : `OPEN_CYCLE` APPLIED, cycle `cyc_1bd6d05a` CONCEPTION_FONCTIONNELLE ACTIVE, décision `dec_21aef2ad`. Acte explicite postérieur à N03. N04 n'est pas reçu.
+## Comparaison
 
-## Réserves maintenues
+N03-03 et l'ouverture de cycle ont abouti avec des sorties valides. N03-04 a produit un document dont le titre était recevable. N04-01 échoue sur le type du titre d'une proposition documentaire que la demande de trajectoire n'exigeait pas. Ce n'est pas une régression du propriétaire D6. C'est le même mécanisme de rejet de schéma déjà connu, déclenché ici par `documentProposal.title`.
 
-Granularité prouvée sur cette formulation Procura, pas sur toute formulation. Titres, justification, confirmations, identifiants techniques. Lecture D6 dédiée lors de la V2 non observée. Idempotence du rejeu non observée. C4/C5, 103 avertissements de lint, 39 erreurs TypeScript d'anciens tests, cookies, main local divergent. Réserves UX Intervenio pour N04.
+## Recommandation, non exécutée
 
-## PR et CI
+Une reprise du même message est sûre pour les données : aucun effet n'est ouvert. Elle peut échouer de la même façon si le modèle réémet un titre de document du mauvais type.
 
-https://github.com/mcleland147/sfia-workspace/pull/699
-Base `5806a810`. HEAD `70dc9954`. Ouverte. MERGEABLE. Auto-merge non activé.
+Le correctif proportionné, s'il est retenu, étend le détachement déjà prévu aux champs de `documentProposal` dont le type est invalide, puis valide le reste. Il ne consiste pas à augmenter les budgets ni à créer un moteur de trajectoire. La restitution peut nommer un rejet de sortie structurée plutôt qu'une limite de génération, sans exposer le JSON.
 
-CI Next [47532412870](https://github.com/mcleland147/sfia-workspace/actions/runs/47532412870), événement pull_request, SHA `70dc9954`, success. Détection, intégrité technique, intégrité fonctionnelle, parcours navigateur et gate Next : success.
-
-CI historique [47532412844](https://github.com/mcleland147/sfia-workspace/actions/runs/47532412844), success. Le job « Build and validate SFIA Studio » est skipped : hors périmètre Next. Ce n'est pas une preuve du produit Next.
-
-## Décision demandée
-
-GO de merge distinct, ou STOP. Pas de merge dans ce cycle.
+N04 reste bloqué tant que Morris n'a pas choisi entre une reprise et ce correctif.
