@@ -8,6 +8,7 @@ import {
   conversations,
   governanceRestrictions,
   humanDecisions,
+  knowledgeAcquis,
   knowledgeSubjectEvents,
   messages,
   pilots,
@@ -678,5 +679,102 @@ describe("knowledge relation lifecycle (PG)", () => {
     expect(after.contradictions).toHaveLength(0);
     const states = await loadKnowledgeRelationStates(pilotId, [prep.id], after.knowledge.acquis);
     expect(states.some((state) => state.disposition === "RESOLVED")).toBe(true);
+  });
+
+  it("a document id uses only its current revision, and a null project id can still be superseded", async () => {
+    const pilotId = await seedPilot("QA-doc-head");
+    const { prep, projectId } = await seedLinkedProject(pilotId, "Tête documentaire");
+    const messageId = await seedMessage(
+      pilotId,
+      prep.id,
+      projectId,
+      "Le règlement du siège retient la validation centrale avant l'engagement.",
+    );
+    await openPair(pilotId, prep.id);
+    const projection = await getJournalProjection(pilotId, projectId);
+    const pair = projection.contradictions[0]!;
+    const older = await savePreparationDocument(
+      pilotId,
+      prep.id,
+      "Règlement versionné",
+      "# v1\n\nVersion antérieure du règlement.",
+      undefined,
+      {
+        correlationKey: `older-${newId("k")}`,
+        provenance: { sourceKind: "pilot" },
+      },
+    );
+    expect(older.status).toBe("AVAILABLE");
+    if (older.status !== "AVAILABLE") return;
+    const head = await savePreparationDocument(
+      pilotId,
+      prep.id,
+      "Règlement versionné",
+      "# v2\n\nSynthèse Nora sans pièce primaire.",
+      older.documentId,
+      {
+        correlationKey: `head-${newId("k")}`,
+        provenance: { sourceKind: "nora", contributionKind: "nora_analysis" },
+        baseRevisionId: older.revisionId,
+      },
+    );
+    expect(head.status).toBe("AVAILABLE");
+    const byDocument = await maybeCapitalizeFromExchange(pilotId, prep.id, {
+      userText: "Le document tranche.",
+      assistantText: "La tête n'est pas une pièce primaire.",
+      generationId: `gen-doc-head-${newId("g")}`,
+      userMessageId: messageId,
+      assistantMessageId: "msg-doc-head-nora",
+      proposals: [
+        {
+          intentId: "by-document",
+          kind: "RELATION",
+          statement: "La dernière révision du document ne constitue pas une preuve primaire.",
+          epistemic: "recommended",
+          materialContradiction: {
+            leftRef: pair.leftAcquisId,
+            rightRef: pair.rightAcquisId,
+            reason: "La dernière révision du document ne constitue pas une preuve primaire.",
+            disposition: "RESOLVED",
+            resolutionQualification: "FACTUAL",
+            resolutionSourceIds: [older.documentId],
+            resolutionProof: "La tête du document est une synthèse, pas le règlement initial.",
+          },
+        },
+      ],
+    });
+    expect(byDocument.capitalisations.find((row) => row.intentId === "by-document")?.reason).toBe(
+      "RELATION_RESOLUTION_SOURCE_DERIVED",
+    );
+
+    await db
+      .update(knowledgeAcquis)
+      .set({ projectId: null })
+      .where(eq(knowledgeAcquis.id, pair.leftAcquisId));
+    const replaced = await maybeCapitalizeFromExchange(pilotId, prep.id, {
+      userText: "Correction de l'acquis historique.",
+      assistantText: "Remplacement sans promotion factuelle.",
+      generationId: `gen-sup-${newId("g")}`,
+      userMessageId: messageId,
+      assistantMessageId: "msg-sup-nora",
+      proposals: [
+        {
+          intentId: "replace-historical",
+          kind: "ACQUIS",
+          statement: "Le siège impose une validation financière avant tout engagement, règle confirmée.",
+          epistemic: "hypothesized",
+          subjectId: pair.subjectId!,
+          supersedesAcquisId: pair.leftAcquisId,
+          continuityReason: "correction",
+        },
+      ],
+    });
+    expect(replaced.capitalisations.find((row) => row.intentId === "replace-historical")?.status).toBe(
+      "AVAILABLE",
+    );
+    const prior = (
+      await db.select({ status: knowledgeAcquis.status }).from(knowledgeAcquis).where(eq(knowledgeAcquis.id, pair.leftAcquisId))
+    )[0];
+    expect(prior?.status).toBe("SUPERSEDED");
   });
 });

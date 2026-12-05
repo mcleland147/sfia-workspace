@@ -359,72 +359,93 @@ async function admitConstitutiveResolutionSource(
       .limit(1)
   )[0];
   if (revision) {
-    const classified = classifyRevisionProvenance(revision.provenanceJson);
-    if (classified.kind === "derived") {
-      return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_DERIVED" };
-    }
-    if (classified.kind !== "primary") {
-      return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_UNKNOWN" };
-    }
-    if (classified.citedMessageId) {
-      const cited = (
-        await db
-          .select({ id: messages.id, role: messages.role })
-          .from(messages)
-          .innerJoin(conversations, eq(conversations.id, messages.conversationId))
-          .where(and(eq(messages.id, classified.citedMessageId), eq(conversations.ownerPilotId, pilotId)))
-          .limit(1)
-      )[0];
-      if (!cited || cited.role !== "user") {
-        return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_NOT_INDEPENDENT" };
-      }
-    }
-    const verified = await provenanceFactuallyVerified(pilotId, projectId, {
-      sourceKind: "revision",
-      sourceId,
+    return admitClassifiedRevision(
+      pilotId,
+      projectId,
+      revision.id,
+      revision.provenanceJson,
       generationId,
-      epistemic: "observed",
-    });
-    if (!verified.ok) return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_UNVERIFIED" };
-    return { ok: true, source: { kind: "revision", id: sourceId } };
+    );
   }
 
   const documentRevisionsForId = await db
     .select({
       id: documentRevisions.id,
       status: documentRevisions.status,
+      revisionNumber: documentRevisions.revisionNumber,
       provenanceJson: documentRevisions.provenanceJson,
     })
     .from(documentRevisions)
     .innerJoin(documents, eq(documents.id, documentRevisions.documentId))
     .where(and(eq(documents.id, sourceId), eq(documents.ownerPilotId, pilotId)));
   if (documentRevisionsForId.length > 0) {
-    const primary = documentRevisionsForId.filter(
-      (row) =>
-        row.status === "AVAILABLE" &&
-        classifyRevisionProvenance(row.provenanceJson).kind === "primary",
-    );
-    if (primary.length === 0) {
-      const derived = documentRevisionsForId.some(
-        (row) => classifyRevisionProvenance(row.provenanceJson).kind === "derived",
-      );
-      return {
-        ok: false,
-        reason: derived
-          ? "RELATION_RESOLUTION_SOURCE_DERIVED"
-          : "RELATION_RESOLUTION_SOURCE_UNVERIFIED",
-      };
+    const available = documentRevisionsForId.filter((row) => row.status === "AVAILABLE");
+    if (available.length === 0) {
+      return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_UNVERIFIED" };
     }
+    const head = available.reduce((best, row) =>
+      row.revisionNumber > best.revisionNumber ? row : best,
+    );
+    return admitClassifiedRevision(
+      pilotId,
+      projectId,
+      head.id,
+      head.provenanceJson,
+      generationId,
+    );
   }
 
-  const verifiedDocument = await provenanceFactuallyVerified(pilotId, projectId, {
-    sourceKind: "document",
-    sourceId,
+  return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_UNVERIFIED" };
+}
+
+async function admitClassifiedRevision(
+  pilotId: string,
+  projectId: string,
+  revisionId: string,
+  provenanceJson: string | null,
+  generationId: string,
+): Promise<
+  | { ok: true; source: { kind: "revision"; id: string } }
+  | { ok: false; reason: string }
+> {
+  const classified = classifyRevisionProvenance(provenanceJson);
+  if (classified.kind === "derived") {
+    return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_DERIVED" };
+  }
+  if (classified.kind !== "primary") {
+    return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_UNKNOWN" };
+  }
+  if (classified.citedMessageId) {
+    const cited = (
+      await db
+        .select({ id: messages.id, role: messages.role })
+        .from(messages)
+        .innerJoin(conversations, eq(conversations.id, messages.conversationId))
+        .where(
+          and(eq(messages.id, classified.citedMessageId), eq(conversations.ownerPilotId, pilotId)),
+        )
+        .limit(1)
+    )[0];
+    if (!cited || cited.role !== "user") {
+      return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_NOT_INDEPENDENT" };
+    }
+    const citedInProject = await provenanceFactuallyVerified(pilotId, projectId, {
+      sourceKind: "message",
+      sourceId: classified.citedMessageId,
+      generationId,
+      epistemic: "observed",
+      contributionKind: "pilot_fact",
+    });
+    if (!citedInProject.ok) return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_UNVERIFIED" };
+  }
+  const verified = await provenanceFactuallyVerified(pilotId, projectId, {
+    sourceKind: "revision",
+    sourceId: revisionId,
     generationId,
     epistemic: "observed",
   });
-  if (!verifiedDocument.ok) return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_UNVERIFIED" };
-  return { ok: true, source: { kind: "document", id: sourceId } };
+  if (!verified.ok) return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_UNVERIFIED" };
+  return { ok: true, source: { kind: "revision", id: revisionId } };
 }
 
 export async function admitMaterialContradiction(input: {

@@ -6,6 +6,7 @@ import {
   documents,
   knowledgeAcquis,
   messages,
+  preparationProjectLinks,
   knowledgeOpenPointEvents,
   knowledgeOpenPoints,
   knowledgeSubjectEvents,
@@ -349,7 +350,38 @@ export async function capitalizeAcquis(
           )
           .limit(1)
       )[0];
-      if (!prior || (prior.projectId ?? null) !== (ctx.project?.id ?? null)) {
+      if (!prior) {
+        return { status: "FAILED" as const, reason: "SUPERSEDES_FOREIGN_OR_UNKNOWN" };
+      }
+      const targetProjectId = ctx.project?.id ?? null;
+      if (targetProjectId) {
+        const linked = Boolean(
+          (
+            await tx
+              .select({ preparationId: preparationProjectLinks.preparationId })
+              .from(preparationProjectLinks)
+              .where(
+                and(
+                  eq(preparationProjectLinks.preparationId, preparationId),
+                  eq(preparationProjectLinks.projectId, targetProjectId),
+                ),
+              )
+              .limit(1)
+          )[0],
+        );
+        const { knowledgeRelationAttachmentRefusal } = await import(
+          "@/domains/knowledge/knowledge-relations"
+        );
+        const attachment = knowledgeRelationAttachmentRefusal(
+          { projectId: prior.projectId, preparationId: prior.preparationId },
+          targetProjectId,
+          preparationId,
+          linked,
+        );
+        if (attachment) {
+          return { status: "FAILED" as const, reason: "SUPERSEDES_FOREIGN_OR_UNKNOWN" };
+        }
+      } else if ((prior.projectId ?? null) !== null) {
         return { status: "FAILED" as const, reason: "SUPERSEDES_FOREIGN_OR_UNKNOWN" };
       }
       if (prior.status !== "CURRENT") {
@@ -2250,7 +2282,7 @@ export async function maybeCapitalizeFromExchange(
         status: cap.status,
         epistemicNote: epistemicNote,
         reason:
-          p.epistemic === "established"
+          cap.status === "AVAILABLE" && p.epistemic === "established"
             ? "FACT_PROMOTION_REFUSED_NO_INDEPENDENT_SOURCE"
             : supersedesAcquisId && cap.status === "AVAILABLE"
               ? `SUPERSEDES:${supersedesAcquisId}`

@@ -4,6 +4,10 @@
 
 Les essais Equipéo montrent une relation ouverte sur un sous-sujet historique, une résolution annoncée DONE sur le message du Pilote, le retrait de la divergence de la vue des contradictions ouvertes et une synthèse actualisée. Conservation effective de la relation résolue et de ses événements/révisions à vérifier en lecture seule. Parent consolidé sur demande ultérieure, sans propagation automatique ni relation inter-sujets. Le lien vers le message exact après envoi est confirmé par Morris. La provenance positive des révisions est renforcée, mais la branche d'admission par identifiant de document n'applique pas encore le même contrôle complet de la révision/message constitutif : réserve ouverte, pas de claim de résolution documentaire complète. Aucun changement de contrat normatif par cette note.
 
+# Complément 05/12/2026 — document et remplacement historique
+
+Citer un document utilise uniquement sa révision disponible la plus récente, avec les mêmes contrôles qu'une révision citée directement. Une révision plus ancienne n'est pas retenue à sa place. Un acquis sans `project_id`, dans la préparation liée au projet, peut être remplacé. Un autre projet reste refusé. Le motif FACT n'est affiché que lorsque l'écriture en hypothèse a réussi.
+
 # Complément 05/12/2026 — restitution et provenance positive
 
 Une synthèse enregistrée est restituée comme enregistrée. Une relation refusée est restituée à part, avec le motif réel : autre projet, rattachement non établi, ou sujets différents. L'agrégat de l'intention ne change pas : il reste partiel et ne satisfait pas une dépendance. Une résolution documentaire exige une provenance positive. L'absence de marquage Nora ne suffit pas. Le retour en bas suit un nouvel envoi, pas un jeton déjà consommé.

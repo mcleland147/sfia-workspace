@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 05/12/2026 : Journal reçu en DEV avec réserves, préparation RECETTE
+## ÉTAT COURANT — 05/12/2026 : delta de provenance et de remplacement, livraison RECETTE
+
+Le refus de 11:04 CET sur `acq_6007c1e2` venait d'un `project_id` nul, pas d'un projet étranger. Le motif affiché FACT masquait cet échec d'écriture. Le complément autorise le remplacement lorsque la préparation est liée au projet, et n'annonce le refus FACT que si l'hypothèse a été écrite. Citer un document suit sa révision courante. N03 reste BLOCKED. NO RELEASE. NOT ADOPTED.
+
+## État précédent — 05/12/2026 : Journal reçu en DEV avec réserves, préparation RECETTE
 
 **DEV ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, réception fonctionnelle bornée prononcée par Morris le 05/12/2026 sur `8381029883d8db4973434b32eb27ca1a71ff5426`, build DEV `lES-9GAY23NbNuye9uBQm`. Arbre web `c6b527c9dbd5facc91b5baeb4689c2de1435d7d6`, web/src `26838739334e1b63c269c2b3f2717f84db0b96ce`. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md) ; [diagnostic résiduel](https://github.com/mcleland147/sfia-workspace/blob/326ddd440a3de4709540a08855b8f70c657abb74/sfia-review-handoff/latest-chatgpt-review.md).
 

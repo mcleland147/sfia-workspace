@@ -10,6 +10,15 @@ Réserves : motif et impact du dernier refus de capitalisation, conservation DB 
 
 GO Morris : consolidation documentaire sur la branche candidate, puis préparation/livraison RECETTE par Cursor ; contrôles read-only ciblés, traitement minimal de la provenance avant promotion, tests utiles seulement, publication du code effectivement servi. Si le code change, nouveau SHA et qualification du delta avant réception. Pas de migration, réinitialisation, nouvel appel fournisseur de preuve ou nouveau moteur. Réception RECETTE, intégration PR/CI, merge et reprise N03 restent distincts et soumis aux gates Morris ; regrouper les travaux d'intégration après réception. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / N03 BLOCKED / N03-02 ON HOLD / N03-03/04 NOT RUN / N04–N08 NOT RUN / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
 
+## delivery_id: DELIV-2026-12-05-STUDIO-NEXT-JOURNAL-RECETTE
+
+- **Date** : 05/12/2026. Réception DEV de `83810298` avec réserves, puis delta de provenance et de remplacement. RECETTE livrée. Release non faite.
+- **Réception Equipéo** : contradiction résolue sur le message du Pilote `msg_80efab62`. Historique conservé. Le refus de 11:04 UTC+1 portait sur le remplacement de `acq_6007c1e2`, acquis sans `project_id`. Le motif affiché `FACT_PROMOTION_REFUSED` masquait `SUPERSEDES_FOREIGN_OR_UNKNOWN`.
+- **Delta** : un identifiant de document suit la révision courante et les mêmes contrôles qu'une révision. Un acquis sans projet, dans la préparation liée, peut être remplacé. Le refus FACT n'est annoncé que si l'acquis a réellement été écrit en hypothèse.
+- **Versioning** : 0.0.0-dev. Schéma 031. NO RELEASE. NOT ADOPTED.
+- **Base** : le commit de cette entrée, parent documentaire `f64f216d`, code reçu `83810298`.
+- **Campagne** : N03 reste BLOCKED. N03-02 ON HOLD.
+
 ## delivery_id: DELIV-2026-12-05-STUDIO-NEXT-JOURNAL-RESTITUTION-NAVIGATION
 
 - **Date** : 05/12/2026. Complément du candidat `c572680c`. DEV uniquement. RECETTE non livrée.
