@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — décision et trajectoire retenue alignées
+
+`objectRef` de la décision de rétention et `referentId` de l'ancrage désignent la trajectoire source vérifiée. La révision `RETAINED` porte son orientation et son forecast. Le Journal ne choisit pas une autre proposition. Le contrat normatif n'est pas modifié.
+
 # Note factuelle — 05/12/2026 — référent vérifié dans l'ancrage
 
 Lorsqu'un acte conversationnel dépend d'un objet, `human_expression_anchor` reçoit l'identité et l'état lus par Studio. Une copie non vérifiée du référent fournisseur n'est pas conservée. Le Journal n'acquiert pas le droit de lever une restriction. Le contrat normatif n'est pas modifié.

@@ -7,16 +7,19 @@ import { and, eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/db/client";
 import {
+  businessCommands,
   effectAttempts,
   governanceRestrictions,
   humanDecisions,
   knowledgeSubjects,
   methodApplications,
+  projectCycles,
   trajectoryRevisions,
 } from "@/db/schema";
 import { buildCognitivePolicy } from "@/domains/conversation/cognitive-policy";
 import type { NoraGenerateInput, NoraGenerateResult } from "@/domains/conversation/nora-adapter";
 import { listMessages, postUserMessageAndNora } from "@/domains/conversation/service";
+import { conversationalCommandKeyForIntent } from "@/domains/pilotage/conversation-authority";
 import {
   SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
   validateNoraTurnQualification,
@@ -68,6 +71,7 @@ function qualification(input: {
   referentId?: string;
   referentVersion?: string;
   posture?: "ESTABLISHED" | "REJECTION";
+  capabilityId?: "d5.pilotage_command" | "d6.human_decision";
 }) {
   const raw = {
     schemaVersion: SCHEMA,
@@ -77,7 +81,7 @@ function qualification(input: {
     intents: [
       {
         id: input.id ?? "act",
-        capabilityId: "d6.human_decision",
+        capabilityId: input.capabilityId ?? "d6.human_decision",
         mode: "REQUEST_EFFECT",
         summary: input.summary,
         parameters: {
@@ -111,9 +115,11 @@ async function userCommand(input: {
   qualification: ReturnType<typeof qualification>;
   operation: string;
   expectedRevision: number;
+  clientTurnKey?: string;
 }) {
+  const clientTurnKey = input.clientTurnKey ?? newId("ctk");
   const turn = await postUserMessageAndNora(input.pilotId, input.preparationId, input.content, {
-    clientTurnKey: newId("ctk"),
+    clientTurnKey,
     generateReply: async (generateInput: NoraGenerateInput): Promise<NoraGenerateResult> => {
       const policy = generateInput.policyOverride ?? buildCognitivePolicy(generateInput.userText);
       return {
@@ -145,7 +151,7 @@ async function userCommand(input: {
     semanticIntentId: "act",
     semanticSchemaVersion: SCHEMA,
   });
-  return { turn, direct, userMessageId: turn.userMessageId };
+  return { turn, direct, userMessageId: turn.userMessageId, clientTurnKey };
 }
 
 describe("sensitive acts and referent resolution (PG)", () => {
@@ -847,5 +853,393 @@ describe("sensitive acts and referent resolution (PG)", () => {
         and(eq(humanDecisions.projectId, seeded.projectId), eq(humanDecisions.kind, "LIFT_RESTRICTION")),
       );
     expect(lifts).toHaveLength(0);
+  });
+
+  it("retains the verified older trajectory, not the newer proposal", async () => {
+    const seeded = await seedProject("retain-choice");
+    const older = await executePilotageCommand(seeded.pilotId, seeded.projectId, {
+      clientCommandKey: newId("ck"),
+      expectedRevision: 0,
+      sourceKind: "COGNITIVE_PROPOSAL",
+      sourceRef: newId("cog"),
+      actInstanceId: newId("act"),
+      operation: "PROPOSE_TRAJECTORY",
+      orientation: "Trajectoire A, la première proposée",
+      forecastJson: [
+        { order: 1, cycleType: "CADRAGE", rationale: "Étape propre à A", certainty: "QUALIFIED" },
+      ],
+    });
+    expect(older.status).toBe("APPLIED");
+    const trajectoryA = older.effects.find((effect) => effect.effectKind === "PROPOSE")?.targetRef;
+    if (!trajectoryA) throw new Error("trajectoire A absente");
+    const rowA = (
+      await db.select().from(trajectoryRevisions).where(eq(trajectoryRevisions.id, trajectoryA))
+    )[0]!;
+    const newer = await executePilotageCommand(seeded.pilotId, seeded.projectId, {
+      clientCommandKey: newId("ck"),
+      expectedRevision: older.revision ?? 1,
+      sourceKind: "COGNITIVE_PROPOSAL",
+      sourceRef: newId("cog"),
+      actInstanceId: newId("act"),
+      operation: "PROPOSE_TRAJECTORY",
+      orientation: "Trajectoire B, la plus récente",
+      forecastJson: [
+        { order: 1, cycleType: "DELIVERY", rationale: "Étape propre à B", certainty: "ENVISIONED" },
+      ],
+    });
+    expect(newer.status).toBe("APPLIED");
+    const trajectoryB = newer.effects.find((effect) => effect.effectKind === "PROPOSE")?.targetRef;
+    if (!trajectoryB) throw new Error("trajectoire B absente");
+    const choice = "Je retiens la première trajectoire.";
+    const versionA = `PROPOSED@${rowA.revisionNumber}`;
+    const retained = await userCommand({
+      ...seeded,
+      content: choice,
+      expectedRevision: newer.revision ?? 2,
+      operation: "RETAIN_TRAJECTORY",
+      qualification: qualification({
+        operation: "RETAIN_TRAJECTORY",
+        capabilityId: "d5.pilotage_command",
+        summary: "Retenir A",
+        fragment: choice,
+        statement: choice,
+        referentId: trajectoryA,
+        referentVersion: versionA,
+      }),
+    });
+    const decision = (
+      await db
+        .select()
+        .from(humanDecisions)
+        .where(
+          and(
+            eq(humanDecisions.projectId, seeded.projectId),
+            eq(humanDecisions.kind, "RETAIN_TRAJECTORY"),
+          ),
+        )
+    )[0]!;
+    expect(decision).toBeTruthy();
+    expect(decision.kind).toBe("RETAIN_TRAJECTORY");
+    expect(decision.objectRef).toBe(trajectoryA);
+    const anchor = JSON.parse(decision.humanExpressionAnchor ?? "{}") as {
+      referentId?: string;
+      referentVersion?: string;
+      referentKind?: string;
+    };
+    expect(anchor.referentId).toBe(trajectoryA);
+    expect(anchor.referentVersion).toBe(versionA);
+    expect(anchor.referentKind).toBe("trajectory");
+    const retainedRows = await db
+      .select()
+      .from(trajectoryRevisions)
+      .where(
+        and(
+          eq(trajectoryRevisions.projectId, seeded.projectId),
+          eq(trajectoryRevisions.status, "RETAINED"),
+        ),
+      );
+    expect(retainedRows).toHaveLength(1);
+    expect(retainedRows[0]!.decisionId).toBe(decision.id);
+    expect(retainedRows[0]!.orientation).toBe("Trajectoire A, la première proposée");
+    expect(JSON.stringify(retainedRows[0]!.forecastJson)).toContain("Étape propre à A");
+    expect(JSON.stringify(retainedRows[0]!.forecastJson)).not.toContain("Étape propre à B");
+    const sourceB = (
+      await db.select().from(trajectoryRevisions).where(eq(trajectoryRevisions.id, trajectoryB))
+    )[0]!;
+    expect(sourceB.status).toBe("SUPERSEDED");
+    expect(
+      await db.select().from(projectCycles).where(eq(projectCycles.projectId, seeded.projectId)),
+    ).toHaveLength(0);
+    const stored = (
+      await db
+        .select()
+        .from(businessCommands)
+        .where(eq(businessCommands.decisionId, decision.id))
+    )[0]!;
+    const replay = await executePilotageCommand(seeded.pilotId, seeded.projectId, {
+      clientCommandKey: conversationalCommandKeyForIntent(retained.clientTurnKey, "act"),
+      expectedRevision: stored.expectedRevision,
+      sourceKind: "USER_MESSAGE",
+      sourceRef: retained.userMessageId!,
+      utterance: choice,
+      operation: "RETAIN_TRAJECTORY",
+      semanticIntentId: "act",
+      semanticSchemaVersion: SCHEMA,
+      actInstanceId: `${retained.userMessageId}:act`,
+    });
+    expect(replay.status).toBe("ALREADY_APPLIED");
+    expect(
+      await db
+        .select()
+        .from(humanDecisions)
+        .where(
+          and(
+            eq(humanDecisions.projectId, seeded.projectId),
+            eq(humanDecisions.kind, "RETAIN_TRAJECTORY"),
+          ),
+        ),
+    ).toHaveLength(1);
+    expect(
+      await db
+        .select()
+        .from(trajectoryRevisions)
+        .where(
+          and(
+            eq(trajectoryRevisions.projectId, seeded.projectId),
+            eq(trajectoryRevisions.status, "RETAINED"),
+          ),
+        ),
+    ).toHaveLength(1);
+
+    const staleChoice = "Je retiens maintenant la seconde trajectoire.";
+    const stale = await userCommand({
+      ...seeded,
+      content: staleChoice,
+      expectedRevision: retained.direct.revision ?? 3,
+      operation: "RETAIN_TRAJECTORY",
+      qualification: qualification({
+        operation: "RETAIN_TRAJECTORY",
+        capabilityId: "d5.pilotage_command",
+        summary: "Retenir B périmée",
+        fragment: staleChoice,
+        statement: staleChoice,
+        referentId: trajectoryB,
+        referentVersion: "PROPOSED@2",
+      }),
+    });
+    expect(stale.direct.status).toBe("REJECTED");
+    expect(
+      await db
+        .select()
+        .from(humanDecisions)
+        .where(
+          and(
+            eq(humanDecisions.projectId, seeded.projectId),
+            eq(humanDecisions.kind, "RETAIN_TRAJECTORY"),
+          ),
+        ),
+    ).toHaveLength(1);
+  });
+
+  it("refuses an unestablished, foreign, mistyped or client-supplied retain target", async () => {
+    const many = await seedProject("retain-many");
+    let revision = 0;
+    const ids: string[] = [];
+    for (const orientation of ["Première option ouverte", "Seconde option ouverte"]) {
+      const created = await executePilotageCommand(many.pilotId, many.projectId, {
+        clientCommandKey: newId("ck"),
+        expectedRevision: revision,
+        sourceKind: "COGNITIVE_PROPOSAL",
+        sourceRef: newId("cog"),
+        actInstanceId: newId("act"),
+        operation: "PROPOSE_TRAJECTORY",
+        orientation,
+      });
+      expect(created.status).toBe("APPLIED");
+      revision = created.revision ?? revision + 1;
+      const id = created.effects.find((effect) => effect.effectKind === "PROPOSE")?.targetRef;
+      if (id) ids.push(id);
+    }
+    const vague = "Je retiens une trajectoire.";
+    const ambiguous = await userCommand({
+      ...many,
+      content: vague,
+      expectedRevision: revision,
+      operation: "RETAIN_TRAJECTORY",
+      qualification: qualification({
+        operation: "RETAIN_TRAJECTORY",
+        capabilityId: "d5.pilotage_command",
+        summary: "Sans cible",
+        fragment: vague,
+        statement: vague,
+      }),
+    });
+    expect(ambiguous.direct.status).toBe("REJECTED");
+    expect(ambiguous.direct.reason ?? "").toMatch(/Plusieurs objets/);
+    expect(
+      await db
+        .select()
+        .from(humanDecisions)
+        .where(
+          and(
+            eq(humanDecisions.projectId, many.projectId),
+            eq(humanDecisions.kind, "RETAIN_TRAJECTORY"),
+          ),
+        ),
+    ).toHaveLength(0);
+    const stillProposed = await db
+      .select()
+      .from(trajectoryRevisions)
+      .where(
+        and(eq(trajectoryRevisions.projectId, many.projectId), eq(trajectoryRevisions.status, "PROPOSED")),
+      );
+    expect(stillProposed).toHaveLength(2);
+
+    const substituted = await executePilotageCommand(many.pilotId, many.projectId, {
+      clientCommandKey: newId("ck"),
+      expectedRevision: revision,
+      sourceKind: "USER_MESSAGE",
+      sourceRef: ambiguous.userMessageId!,
+      utterance: vague,
+      operation: "RETAIN_TRAJECTORY",
+      trajectoryRevisionId: ids[1],
+      semanticIntentId: "act",
+      semanticSchemaVersion: SCHEMA,
+    });
+    expect(substituted.status).toBe("REJECTED");
+    expect(substituted.reason ?? "").toMatch(/trajectoryRevisionId/);
+
+    const none = await seedProject("retain-none");
+    const missingText = "Je retiens la trajectoire proposée.";
+    const missing = await userCommand({
+      ...none,
+      content: missingText,
+      expectedRevision: 0,
+      operation: "RETAIN_TRAJECTORY",
+      qualification: qualification({
+        operation: "RETAIN_TRAJECTORY",
+        capabilityId: "d5.pilotage_command",
+        summary: "Aucune",
+        fragment: missingText,
+        statement: missingText,
+      }),
+    });
+    expect(missing.direct.status).toBe("REJECTED");
+    expect(
+      await db.select().from(humanDecisions).where(eq(humanDecisions.projectId, none.projectId)),
+    ).toHaveLength(0);
+
+    const one = await seedProject("retain-one");
+    const only = await executePilotageCommand(one.pilotId, one.projectId, {
+      clientCommandKey: newId("ck"),
+      expectedRevision: 0,
+      sourceKind: "COGNITIVE_PROPOSAL",
+      sourceRef: newId("cog"),
+      actInstanceId: newId("act"),
+      operation: "PROPOSE_TRAJECTORY",
+      orientation: "Seule trajectoire admissible",
+    });
+    const onlyId = only.effects.find((effect) => effect.effectKind === "PROPOSE")?.targetRef!;
+    const contextual = "Oui.";
+    const kept = await userCommand({
+      ...one,
+      content: contextual,
+      expectedRevision: only.revision ?? 1,
+      operation: "RETAIN_TRAJECTORY",
+      qualification: qualification({
+        operation: "RETAIN_TRAJECTORY",
+        capabilityId: "d5.pilotage_command",
+        summary: "Contexte unique",
+        fragment: contextual,
+        statement: "Je retiens la seule trajectoire.",
+      }),
+    });
+    const keptDecision = (
+      await db
+        .select()
+        .from(humanDecisions)
+        .where(
+          and(
+            eq(humanDecisions.projectId, one.projectId),
+            eq(humanDecisions.kind, "RETAIN_TRAJECTORY"),
+          ),
+        )
+    )[0]!;
+    expect(keptDecision).toBeTruthy();
+    expect(JSON.parse(keptDecision.humanExpressionAnchor ?? "{}").referentId).toBe(onlyId);
+    const keptRow = (
+      await db
+        .select()
+        .from(trajectoryRevisions)
+        .where(
+          and(eq(trajectoryRevisions.projectId, one.projectId), eq(trajectoryRevisions.status, "RETAINED")),
+        )
+    )[0]!;
+    expect(keptRow.orientation).toBe("Seule trajectoire admissible");
+
+    const other = await seedProject("retain-foreign");
+    const foreignProposal = await executePilotageCommand(other.pilotId, other.projectId, {
+      clientCommandKey: newId("ck"),
+      expectedRevision: 0,
+      sourceKind: "COGNITIVE_PROPOSAL",
+      sourceRef: newId("cog"),
+      actInstanceId: newId("act"),
+      operation: "PROPOSE_TRAJECTORY",
+      orientation: "Trajectoire d'un autre projet",
+    });
+    const foreignId = foreignProposal.effects.find((effect) => effect.effectKind === "PROPOSE")?.targetRef!;
+    const home = await seedProject("retain-home");
+    await executePilotageCommand(home.pilotId, home.projectId, {
+      clientCommandKey: newId("ck"),
+      expectedRevision: 0,
+      sourceKind: "COGNITIVE_PROPOSAL",
+      sourceRef: newId("cog"),
+      actInstanceId: newId("act"),
+      operation: "PROPOSE_TRAJECTORY",
+      orientation: "Trajectoire locale",
+    });
+    const foreignText = "Je retiens la trajectoire de l'autre projet.";
+    const foreign = await userCommand({
+      ...home,
+      content: foreignText,
+      expectedRevision: 1,
+      operation: "RETAIN_TRAJECTORY",
+      qualification: qualification({
+        operation: "RETAIN_TRAJECTORY",
+        capabilityId: "d5.pilotage_command",
+        summary: "Étrangère",
+        fragment: foreignText,
+        statement: foreignText,
+        referentId: foreignId,
+      }),
+    });
+    expect(foreign.direct.status).toBe("REJECTED");
+    expect(foreign.direct.reason ?? "").toMatch(/autre projet/);
+
+    const typed = await seedProject("retain-type");
+    const decision = await executePilotageCommand(typed.pilotId, typed.projectId, {
+      clientCommandKey: newId("ck"),
+      expectedRevision: 0,
+      sourceKind: "EXPLICIT_INTERACTION",
+      sourceRef: newId("ui"),
+      actInstanceId: newId("act"),
+      operation: "RECORD_DECISION",
+      statement: "Une décision n'est pas une trajectoire à retenir.",
+      objectRef: "pas-une-trajectoire",
+    });
+    await executePilotageCommand(typed.pilotId, typed.projectId, {
+      clientCommandKey: newId("ck"),
+      expectedRevision: decision.revision ?? 1,
+      sourceKind: "COGNITIVE_PROPOSAL",
+      sourceRef: newId("cog"),
+      actInstanceId: newId("act"),
+      operation: "PROPOSE_TRAJECTORY",
+      orientation: "Trajectoire réellement proposée",
+    });
+    const wrongType = "Je retiens cette décision comme trajectoire.";
+    const mistyped = await userCommand({
+      ...typed,
+      content: wrongType,
+      expectedRevision: (decision.revision ?? 1) + 1,
+      operation: "RETAIN_TRAJECTORY",
+      qualification: qualification({
+        operation: "RETAIN_TRAJECTORY",
+        capabilityId: "d5.pilotage_command",
+        summary: "Mauvais type",
+        fragment: wrongType,
+        statement: wrongType,
+        referentId: decision.decisionId!,
+      }),
+    });
+    expect(mistyped.direct.status).toBe("REJECTED");
+    expect(mistyped.direct.reason ?? "").toMatch(/n'en est pas une/);
+    expect(
+      await db
+        .select()
+        .from(trajectoryRevisions)
+        .where(
+          and(eq(trajectoryRevisions.projectId, typed.projectId), eq(trajectoryRevisions.status, "RETAINED")),
+        ),
+    ).toHaveLength(0);
   });
 });

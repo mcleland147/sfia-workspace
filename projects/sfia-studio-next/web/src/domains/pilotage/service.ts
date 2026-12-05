@@ -757,6 +757,7 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
       ? `${sourceRef}:${matched.intentId}`
       : sourceRef;
     let expressionAnchor: string | null = null;
+    let verifiedTrajectoryId: string | null = null;
     if (humanActRequired(matched.operation)) {
       if (
         (matched.operation === "RECORD_DECISION" || matched.operation === "REVISE_DECISION") &&
@@ -772,13 +773,14 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
       const fragments = humanActFragmentTexts(matched.humanAct);
       const shortFragment = fragments.some((text) => text.length < 12);
       const declaresReferent = humanActDeclaresReferent(matched.humanAct);
+      const retainConversation = matched.operation === "RETAIN_TRAJECTORY";
       let verifiedReferent: { id: string; version: string; kind: string } | null = null;
-      if (declaresReferent || shortFragment) {
+      if (declaresReferent || shortFragment || retainConversation) {
         let referentId = matched.humanAct?.referentId ?? null;
         const ownerTargetId =
           matched.operation === "REVISE_DECISION" ? (decisionId ?? null) : null;
-        if (!referentId?.trim() && !ownerTargetId && shortFragment) {
-          if (matched.operation === "RECORD_DECISION" || matched.operation === "RETAIN_TRAJECTORY") {
+        if (!referentId?.trim() && !ownerTargetId && (shortFragment || retainConversation)) {
+          if (matched.operation === "RECORD_DECISION" || retainConversation) {
             const unique = await resolveUniqueProposedTrajectory(tx, input.projectId);
             if (!unique.ok) {
               return {
@@ -804,7 +806,17 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
             sourceActionKey: `REJECT|HUMAN_ACT|${resolved.reasonCode}`,
           };
         }
+        if (retainConversation && resolved.referent.kind !== "trajectory") {
+          return {
+            ok: false,
+            reasonCode: "AMBIGUOUS",
+            reason:
+              "La rétention vise une trajectoire. L'objet indiqué n'en est pas une. Aucune trajectoire n'a été retenue.",
+            sourceActionKey: "REJECT|HUMAN_ACT|HUMAN_ACT_REFERENT_KIND",
+          };
+        }
         verifiedReferent = resolved.referent;
+        if (resolved.referent.kind === "trajectory") verifiedTrajectoryId = resolved.referent.id;
       }
       const admission = assessHumanAct({
         operation: matched.operation,
@@ -825,7 +837,7 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
       }
       expressionAnchor = admission.anchorJson;
     }
-    return fromClearIntent(sourceKind, sourceRef, qualified, {
+    const classified = fromClearIntent(sourceKind, sourceRef, qualified, {
       clientCommandKey: body.clientCommandKey,
       expectedRevision: body.expectedRevision,
       sourceKind: "USER_MESSAGE",
@@ -846,6 +858,12 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
       semanticSchemaVersion: matched.schemaVersion,
       expressionAnchor,
     });
+    if (classified.ok && verifiedTrajectoryId) {
+      classified.command.trajectoryRevisionId = verifiedTrajectoryId;
+      classified.command.objectRef = verifiedTrajectoryId;
+      classified.command.sourceActionKey = buildSourceActionKey(classified.command);
+    }
+    return classified;
   }
 
   if (sourceKind === "EXPLICIT_INTERACTION" && sourceRef) {
@@ -1020,28 +1038,40 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
           .limit(1)
       )[0];
       if (!prior) return rejected("INVALID_TARGET", "Trajectoire introuvable dans ce projet");
-      orientation = orientation || prior.orientation;
+      if (prior.status !== "PROPOSED") {
+        return rejected(
+          "INVALID_TARGET",
+          "La trajectoire choisie n'est plus proposée. Aucune rétention n'a été enregistrée.",
+        );
+      }
+      orientation = prior.orientation;
       retainedForecast = prior.forecastJson ?? null;
     } else if (!orientation.trim()) {
-      // FIX-08 — conversational GO: resolve current PROPOSED when body has no target
-      // (USER_MESSAGE must not carry trajectoryRevisionId / orientation from client).
-      const proposed = (
+      const unique = await resolveUniqueProposedTrajectory(tx, projectId);
+      if (!unique.ok) {
+        return rejected("AMBIGUOUS", unique.clarification);
+      }
+      const prior = (
         await tx
           .select()
           .from(trajectoryRevisions)
           .where(
             and(
+              eq(trajectoryRevisions.id, unique.referent.id),
               eq(trajectoryRevisions.projectId, projectId),
-              eq(trajectoryRevisions.status, "PROPOSED"),
             ),
           )
-          .orderBy(desc(trajectoryRevisions.revisionNumber))
           .limit(1)
       )[0];
-      if (!proposed) return rejected("INVALID_TARGET", "Aucune trajectoire PROPOSED à retenir");
-      retainTargetId = proposed.id;
-      orientation = proposed.orientation;
-      retainedForecast = proposed.forecastJson ?? null;
+      if (!prior || prior.status !== "PROPOSED") {
+        return rejected(
+          "INVALID_TARGET",
+          "La trajectoire choisie n'est plus proposée. Aucune rétention n'a été enregistrée.",
+        );
+      }
+      retainTargetId = prior.id;
+      orientation = prior.orientation;
+      retainedForecast = prior.forecastJson ?? null;
     }
     if (!orientation.trim()) return rejected("INVALID", "Orientation requise");
     const decisionId = await insertHumanDecision(tx, {

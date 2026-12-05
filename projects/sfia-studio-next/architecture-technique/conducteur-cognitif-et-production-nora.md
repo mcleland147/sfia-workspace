@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — la rétention suit le référent vérifié
+
+Pour `RETAIN_TRAJECTORY`, l'identité vérifiée est portée par la commande interne. La mutation relit la trajectoire et refuse si elle n'est plus proposée. L'orientation et le forecast retenus sont ceux de cette source. Le client HTTP ne fournit pas cette cible.
+
 # Note factuelle — 05/12/2026 — geste explicite et référent résolu
 
 Nora peut qualifier une levée ou une approbation. Studio refuse l'exécution conversationnelle lorsqu'elle neutralise une protection active. Il résout le référent sur l'état durable avant d'admettre une approbation qui en dépend. Le schéma fournisseur n'ajoute pas de champ d'autorité.

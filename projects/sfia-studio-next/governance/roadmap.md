@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 05/12/2026 — actes sensibles et référents vérifiés
+## ÉTAT COURANT — 05/12/2026 — rétention liée au référent vérifié
+
+La trajectoire retenue est celle que Studio a vérifiée, même si une proposition plus récente existe. L'ancrage, la décision et l'orientation conservée désignent ce même choix. Aucune sélection par numéro de révision. Aucune migration. La réception DEV n'est pas prononcée. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
+## État précédent — 05/12/2026 — actes sensibles et référents vérifiés
 
 Une levée de restriction, la révocation de la décision qui la fonde, et le retrait ou le remplacement d'une méthode nommée par une restriction active ne s'exécutent plus depuis la seule qualification de Nora. Le bouton existant du pilotage reste le geste explicite. Une décision ordinaire reste conversationnelle. Le référent d'un acte est résolu sur l'état durable du projet ; une version absente, périmée, étrangère ou ambiguë ne crée pas d'effet. Aucune migration nouvelle. Le résidu sémantique ordinaire E01/E02 reste accepté. La réception DEV n'est pas prononcée. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
 

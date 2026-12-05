@@ -1,3 +1,7 @@
+## Complément DEV — 05/12/2026 — rétention de la trajectoire vérifiée
+
+Le référent vérifié est recopié sur la commande propriétaire, pas seulement dans l'ancrage. `RETAIN_TRAJECTORY` consomme cette trajectoire, son orientation et son forecast. Sans cible établie, la plus récente n'est plus choisie. Deux propositions sans référent n'entraînent aucune rétention.
+
 ## Complément DEV — 05/12/2026 — protections et référents
 
 La conversation peut expliquer une levée. Elle ne l'enregistre pas. Le même refus vaut pour une commande directe `USER_MESSAGE`. L'interaction explicite du panneau, sur la restriction du projet et la révision courante, lève toujours. Un référent est lu dans les décisions, restrictions, trajectoires, cycles ou méthodes du projet. L'ancrage persiste l'identité et l'état vus par Studio. Schéma 032 inchangé. RECETTE non touchée.

@@ -511,8 +511,8 @@ export async function applyConversationalAuthority(input: {
     };
   }
 
-  // FIX-08 — RETAIN: do not send orientation/trajectoryRevisionId/objective on USER_MESSAGE body
-  // (SEM rejects client-supplied D5 targets). mutateCommand resolves current PROPOSED.
+  // RETAIN: do not send a client trajectory id. classifyCommand binds the verified
+  // referent, or the single PROPOSED trajectory. It does not pick the newest.
   if (qualified.operation === "RETAIN_TRAJECTORY") {
     if (!projection.trajectory.proposed?.id) {
       return {
