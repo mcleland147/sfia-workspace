@@ -1,3 +1,29 @@
+# Note factuelle — réception RECETTE — 05/12/2026
+
+Morris reçoit `bcb9365d`. La cause du refus Equipéo de 11:04 CET est un `project_id` nul, désormais remplaçable si la préparation est liée. Le motif FACT n'est annoncé que si l'hypothèse est écrite. Une note épistémique peut encore mentionner FACT lors d'un échec : réserve conservée. Pas de nouveau conducteur.
+
+# Note factuelle de réception — 05/12/2026
+
+**DEV ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, réception bornée prononcée par Morris le 05/12/2026 sur `8381029883d8db4973434b32eb27ca1a71ff5426`, build DEV `lES-9GAY23NbNuye9uBQm`. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md).
+
+Equipéo : proposition et admission LIVE d'une relation OPEN puis résolution sur confirmation rapportée du Pilote ; continuité cognitive et consolidation des sujets liés sur demande observées. Les effets propriétaires restent distincts de l'agrégat de conduite ; la dernière production mixte affiche LIMITÉ (4 DONE, 1 FAILED), le refus reste visible. Cause du refus et historique DB à confirmer. Ce constat ne modifie ni le contrat d'autorité ni le conducteur ; aucune propagation automatique des synthèses. La preuve de résolution documentaire par ID de document reste limitée : vérifier version constitutive et provenance avant RECETTE. Voir dossier de qualification et Roadmap pour gates et réserves.
+
+# Complément 05/12/2026 — effets distingués
+
+Le conducteur conserve le résultat agrégé de l'intention pour l'ordre des vagues. La restitution liste séparément la synthèse écrite et la relation refusée. Le motif de rattachement distingue un autre projet, un rattachement non établi et des sujets différents.
+
+# Complément 05/12/2026 — qualification, lecture et conduction
+
+Le statut hypothesized, recommended, established ou limited ne décide pas à lui seul d'une contradiction. Deux hypothèses incompatibles sur la même portée peuvent être proposées ouvertes. Nora émet `parameters.materialContradiction` lorsqu'elle conserve cette incompatibilité. L'absence du champ ne crée rien. `read_subject_knowledge` restitue les relations admises du sujet, avec identifiants, motifs, état, actualité et provenance, par pages de huit. Cette lecture n'écrit pas. Une résolution FACTUAL cite un message du Pilote ou une révision documentaire accessible qui n'est pas une contribution de Nora. Le conducteur, avec un transport substitué, crée l'acquis puis admet la relation dans une vague suivante du même tour et de la même génération. L'effet de relation reste distinct de l'effet d'acquis. Le comportement LIVE de Nora reste un gate séparé.
+
+# Complément 05/12/2026 — cycle de vie d'une contradiction
+
+Nora qualifie la résolution (`FACTUAL`, `NOT_RESOLUTIVE` ou `AUTHORITY`) et cite les sources constitutives. Studio vérifie qu'elles appartiennent au projet. Il ne prend pas le message du tour comme preuve. Le conducteur conserve l'identité des acquis confirmés d'une vague à l'autre. Une relation déjà écrite se retrouve par l'identifiant de génération.
+
+# Complément 05/12/2026 — jugement sémantique et mémoire D4
+
+Nora propose la compréhension, y compris une contradiction matérielle entre deux acquis identifiés. Studio admet, conserve et restitue. Il ne décide plus qu'une négation et des mots communs suffisent, ni qu'un écart de nombre remplace un acquis. D6 et D7 ne changent pas. Aucun second conducteur, aucun appel de modèle à l'affichage du Journal.
+
 # SFIA Studio Next — ML5 : conception intégrée du conducteur cognitif et de la production Nora
 
 ## As-built reçu — conducteur, rattachement et consultation WEB (05/12/2026)

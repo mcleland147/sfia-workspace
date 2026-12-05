@@ -1,3 +1,23 @@
+# Note factuelle — réception RECETTE du 05/12/2026 — navigation Journal
+
+Morris confirme en RECETTE le dépliage et la navigation vers le message exact sur le parcours observé. Les variantes non exercées restent ouvertes. Aucun changement graphique.
+
+# Note factuelle — réception Morris du 05/12/2026 — navigation Journal
+
+Sur `83810298` / DEV `lES-9GAY23NbNuye9uBQm`, Morris confirme que le focus sur le message de l'échange de référence depuis le Journal est désormais correct après l'envoi d'un message. COR-06 reçu sur le parcours exercé. L'ouverture ordinaire en fin de fil était favorable avant ce dernier essai ; tous les cas navigateur n'ont pas été réexercés. Aucun nouveau mécanisme de navigation, aucune modification graphique ; Figma non relu. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md). Réception DEV avec réserves, RECETTE à livrer ; pas de verdict UX global.
+
+# Note factuelle — 05/12/2026 — envoi antérieur et message exact
+
+Un envoi déjà effectué ne constitue pas une nouvelle demande de retour en bas. Le lien du Journal vers un message exact reste prioritaire au remontage de Travail. L'envoi suivant ramène en fin de fil. Aucun changement graphique.
+
+# Note factuelle — 05/12/2026 — message exact
+
+Morris approuve le 05/12/2026 que le lien du Journal vers un message exact est une exception au retour ordinaire en bas du fil. L'ouverture classique de Travail, le retour depuis une autre surface sans identifiant de message, et l'envoi volontaire restent en fin de fil. Le dépliage des acquis n'est pas modifié. Figma n'a pas été relu pour ce delta.
+
+# Note factuelle — 05/12/2026 — dépliage des acquis
+
+Un acquis de plus de 160 caractères se replie sur son aperçu. Déplié, le texte intégral apparaît une seule fois et le contrôle dit « Replier ». Même composant pour la liste principale, la liste supplémentaire, la vue réduite et la vue agrandie. Aucune donnée persistée n'est modifiée. Figma n'a pas été relu. Le delta est celui confirmé par Morris le 05/12/2026.
+
 # Note factuelle — 05/12/2026 — hauteur Documents Nora
 
 **Autres observations Procura du 05/12 — OPEN, non bloquantes :** UUID techniques dans la réponse Nora ; libellé « Document proposé » après enregistrement confirmé ; activité WEB « Non abouti » malgré tour COMPLETE (réserve antérieure maintenue) ; risque potentiel de contenu masqué en comparaison longue avec le nouveau CSS (non reproduit, à vérifier N03). Granularité des points ouverts et redondance apparente d'un acquis N01 à observer, sans conclure à duplication persistée. Figma et Playwright Documents non observés sur ce delta. Aucun GO de correction supplémentaire.

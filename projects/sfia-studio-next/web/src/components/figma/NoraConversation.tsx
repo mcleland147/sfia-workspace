@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { NoraComposition } from "@/components/figma/NoraComposition";
 import { useNoraThreadScroll } from "@/hooks/useNoraThreadScroll";
@@ -101,45 +101,25 @@ export function NoraConversation(props: {
   // Include message id order so Journal→Travail highlight rebinds after a same-length
   // setMessages remount (length-only deps lost data-journal-focus on replaced nodes).
   const messageIdsKey = props.messages.map((m) => m.id).join("\0");
-  useEffect(() => {
+  const positionedFocusRef = useRef<string | null>(null);
+  useLayoutEffect(() => {
     const targetId = props.focusMessageId?.trim();
-    if (!targetId) return;
-    let cancelled = false;
-    let highlightTimer: number | undefined;
-    let attempts = 0;
-    const tryFocus = () => {
-      if (cancelled) return;
-      const root = threadRef.current;
-      const node = root?.querySelector(
-        `[data-message-id="${CSS.escape(targetId)}"]`,
-      ) as HTMLElement | null;
-      if (!node) {
-        attempts += 1;
-        // Wait for async insert / paint — do not clear focus on first miss (avoids landing on last message).
-        if (attempts < 40) {
-          window.setTimeout(tryFocus, 50);
-          return;
-        }
-        props.onFocusMessageHandled?.();
-        return;
-      }
-      node.scrollIntoView({ block: "center", behavior: "smooth" });
-      node.setAttribute("data-journal-focus", "1");
-      node.classList.add("is-journal-focus");
-      // Keep focus marker long enough for Journal→Travail deep-link asserts / paint races.
-      highlightTimer = window.setTimeout(() => {
-        node.classList.remove("is-journal-focus");
-        node.removeAttribute("data-journal-focus");
-        props.onFocusMessageHandled?.();
-      }, 5200);
-    };
-    tryFocus();
-    return () => {
-      cancelled = true;
-      if (highlightTimer) window.clearTimeout(highlightTimer);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.focusMessageId, messageIdsKey]);
+    if (!targetId) {
+      positionedFocusRef.current = null;
+      return;
+    }
+    const root = threadRef.current;
+    const node = root?.querySelector(
+      `[data-message-id="${CSS.escape(targetId)}"]`,
+    ) as HTMLElement | null;
+    if (!root || !node || root.clientHeight === 0) return;
+    if (positionedFocusRef.current === targetId) return;
+    const delta = node.getBoundingClientRect().top - root.getBoundingClientRect().top;
+    root.scrollTop = Math.max(0, root.scrollTop + delta - 24);
+    node.setAttribute("data-journal-focus", "1");
+    node.classList.add("is-journal-focus");
+    positionedFocusRef.current = targetId;
+  }, [props.focusMessageId, messageIdsKey, threadRef]);
 
   const projectionByMessage = new Map(
     (props.projections ?? []).map((p) => [p.messageId ?? "", p]),

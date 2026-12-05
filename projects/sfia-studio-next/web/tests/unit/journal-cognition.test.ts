@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   assertHonestSynthesisInput,
-  detectAcquisContradictions,
   scoreLexicalOverlap,
   tokenizeIntent,
 } from "@/domains/knowledge/journal-cognition";
+import { foldRelationEvents } from "@/domains/knowledge/knowledge-relations";
 
 describe("journal-cognition (J-C04 / J-C06 deterministic)", () => {
   it("tokenizes intent and scores open-point overlap", () => {
@@ -19,91 +19,93 @@ describe("journal-cognition (J-C04 / J-C06 deterministic)", () => {
     expect(score).toBeGreaterThan(0.3);
   });
 
-  it("detects unresolved affirmation/negation contradictions on same subject", () => {
-    const findings = detectAcquisContradictions([
+  it("does not treat shared wording as an admitted contradiction", () => {
+    expect(foldRelationEvents([]).size).toBe(0);
+    const open = foldRelationEvents([
       {
-        id: "a1",
-        subjectId: "s1",
-        status: "CURRENT",
-        kind: "FACT",
-        statement: "La connexion GitHub est établie pour ce projet.",
-      },
-      {
-        id: "a2",
-        subjectId: "s1",
-        status: "CURRENT",
-        kind: "FACT",
-        statement: "La connexion GitHub n'est pas établie pour ce projet.",
-      },
-      {
-        id: "a3",
-        subjectId: "s2",
-        status: "CURRENT",
-        kind: "HYPOTHESIS",
-        statement: "Sujet distinct sans conflit lexical.",
+        eventType: "KNOWLEDGE_RELATION_ASSERTED",
+        createdAt: new Date("2026-12-05T06:08:00Z"),
+        payloadJson: JSON.stringify({
+          v: 1,
+          relationId: "krel:a1:a2",
+          kind: "MATERIAL_CONTRADICTION",
+          disposition: "OPEN",
+          leftAcquisId: "a1",
+          rightAcquisId: "a2",
+          subjectId: "s1",
+          projectId: "p1",
+          reason: "Les deux règles ne peuvent pas s'appliquer ensemble.",
+          scope: "même circuit",
+          provenanceJson: "{}",
+          operationId: "op-1",
+          generationId: "g1",
+          resolutionProof: null,
+        }),
       },
     ]);
-    expect(findings).toHaveLength(1);
-    expect(findings[0]?.status).toBe("UNRESOLVED");
-    expect(findings[0]?.subjectId).toBe("s1");
-    expect(findings[0]?.reason).toMatch(/Contradiction/i);
-    expect(findings[0]?.reason).toMatch(/GitHub/i);
+    expect(open.size).toBe(1);
+    expect(open.get("krel:a1:a2")?.disposition).toBe("OPEN");
   });
 
-  it("rejects soft negation / numeric correction false positives (CampusNova class)", () => {
-    const inventory = detectAcquisContradictions([
-      {
-        id: "a1",
+  it("keeps an admitted contradiction when a later event is absent or malformed", () => {
+    const asserted = {
+      eventType: "KNOWLEDGE_RELATION_ASSERTED",
+      createdAt: new Date("2026-12-05T06:08:00Z"),
+      payloadJson: JSON.stringify({
+        v: 1,
+        relationId: "krel:a1:a2",
+        kind: "MATERIAL_CONTRADICTION",
+        disposition: "OPEN",
+        leftAcquisId: "a1",
+        rightAcquisId: "a2",
         subjectId: "s1",
-        status: "CURRENT",
-        kind: "HYPOTHESIS",
-        statement: "Lille: 12 portables, 3 en maintenance, 9 opérationnels actuellement.",
+        projectId: "p1",
+        reason: "Incompatibilité matérielle sur la même règle.",
+        scope: null,
+        provenanceJson: "{}",
+        operationId: "op-1",
+        generationId: "g1",
+        resolutionProof: null,
+      }),
+    };
+    const kept = foldRelationEvents([
+      asserted,
+      {
+        eventType: "RENAMED",
+        createdAt: new Date("2026-12-05T06:09:00Z"),
+        payloadJson: "{}",
       },
       {
-        id: "a2",
-        subjectId: "s1",
-        status: "CURRENT",
-        kind: "HYPOTHESIS",
-        statement: "Lille: 12 portables, 2 en maintenance, 10 opérationnels actuellement.",
-      },
-    ]);
-    expect(inventory).toHaveLength(0);
-
-    const softLexicon = detectAcquisContradictions([
-      {
-        id: "b1",
-        subjectId: "s1",
-        status: "CURRENT",
-        kind: "HYPOTHESIS",
-        statement: "Le support utilisateur n'est pas encore défini pour le déploiement.",
-      },
-      {
-        id: "b2",
-        subjectId: "s1",
-        status: "CURRENT",
-        kind: "HYPOTHESIS",
-        statement: "Des ateliers de 90 minutes sont simplement envisagés pour les formateurs.",
-      },
-    ]);
-    expect(softLexicon).toHaveLength(0);
-
-    const temporal = detectAcquisContradictions([
-      {
-        id: "c1",
-        subjectId: "s1",
-        status: "CURRENT",
-        kind: "HYPOTHESIS",
-        statement: "9 portables opérationnels mobilisables lors de l'incident.",
-      },
-      {
-        id: "c2",
-        subjectId: "s1",
-        status: "CURRENT",
-        kind: "HYPOTHESIS",
-        statement: "10 portables opérationnels actuellement après correction d'inventaire.",
+        eventType: "KNOWLEDGE_RELATION_RESOLVED",
+        createdAt: new Date("2026-12-05T06:10:00Z"),
+        payloadJson: "{\"v\":1}",
       },
     ]);
-    expect(temporal).toHaveLength(0);
+    expect(kept.get("krel:a1:a2")?.disposition).toBe("OPEN");
+    const resolved = foldRelationEvents([
+      asserted,
+      {
+        eventType: "KNOWLEDGE_RELATION_RESOLVED",
+        createdAt: new Date("2026-12-05T07:00:00Z"),
+        payloadJson: JSON.stringify({
+          v: 1,
+          relationId: "krel:a1:a2",
+          kind: "MATERIAL_CONTRADICTION",
+          disposition: "RESOLVED",
+          leftAcquisId: "a1",
+          rightAcquisId: "a2",
+          subjectId: "s1",
+          projectId: "p1",
+          reason: "Incompatibilité matérielle sur la même règle.",
+          scope: null,
+          provenanceJson: "{}",
+          operationId: "op-2",
+          generationId: "g2",
+          resolutionProof: "Le message du Pilote tranche la règle.",
+        }),
+      },
+    ]);
+    expect(resolved.get("krel:a1:a2")?.disposition).toBe("RESOLVED");
   });
 
   it("refuses synthesis that claims established over unresolved contradiction", () => {
@@ -124,7 +126,7 @@ describe("journal-cognition (J-C04 / J-C06 deterministic)", () => {
     });
     expect(bad.ok).toBe(false);
 
-    const hidden = assertHonestSynthesisInput({
+    const visibleBesideSynthesis = assertHonestSynthesisInput({
       summaryMarkdown: "La situation est claire pour la suite.",
       contradictions: [
         {
@@ -139,7 +141,7 @@ describe("journal-cognition (J-C04 / J-C06 deterministic)", () => {
       ],
       sources: [],
     });
-    expect(hidden.ok).toBe(false);
+    expect(visibleBesideSynthesis.ok).toBe(true);
 
     const ok = assertHonestSynthesisInput({
       summaryMarkdown:

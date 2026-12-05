@@ -1,6 +1,49 @@
 # SFIA Studio Next — Suivi de la conduite cognitive autonome et de la délégation adaptative de Nora
 
-## Checkpoint courant — 05/12/2026 : admission corrigée, UX reçue, intégration
+## Réception RECETTE Morris — 05/12/2026 — Journal
+
+**RECETTE ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY** sur `bcb9365d`, build `yXK9mZxCEnv10DppuYQrI`. Le conducteur et les frontières D6/D7 ne changent pas. N03 n'est pas repris dans ce cycle.
+
+## Réception DEV Morris — 05/12/2026 — Journal
+
+**DEV ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, réception bornée prononcée par Morris le 05/12/2026 sur `8381029883d8db4973434b32eb27ca1a71ff5426`, build DEV `lES-9GAY23NbNuye9uBQm`. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md).
+
+Equipéo : coexistence des acquis (DEV-01), création LIVE (DEV-02 après échec initial conservé), continuité sur consultation (DEV-03), résolution sur confirmation rapportée du Pilote (DEV-04), puis consolidation explicite parent/sous-sujet. COR-06 navigation exacte après envoi confirmée par Morris. Dernier tour de consolidation : COMPLETE, 4 DONE et 1 FAILED, production LIMITÉE ; restitution mixte favorable sur ce cas, motif exact du refus et historique DB à confirmer. Pas de propagation automatique. Réserve de provenance documentaire par ID de document à traiter avant RECETTE, sans nouveau moteur. Réception bornée, pas de qualification LIVE globale ni D7 intégré. Voir Roadmap et dossier de qualification pour la reprise Procura. N03 BLOCKED, ML5 OPEN, R5 IN PROGRESS, NO RELEASE, NOT ADOPTED.
+
+## Complément 05/12/2026 — restitution, rattachement, provenance, navigation
+
+Parent `c572680c`. L'agrégat d'intention reste utilisé pour les dépendances : une relation refusée laisse l'intention partielle. La phrase montrée au Pilote suit chaque effet propriétaire. Un `project_id` nul n'est rattaché que si la préparation est déjà liée au projet. Les sujets distincts restent refusés. Une révision n'est une source de résolution que si sa provenance est positivement un apport du Pilote ou un message du Pilote. Le jeton de fin de fil ne se rejoue pas au remontage. DEV-02 n'est pas reçu. N03 BLOCKED.
+
+## Complément 05/12/2026 — six corrections du même lot
+
+Parent `ae6709af`. La phrase du complément précédent qui disait que `read_subject_knowledge` n'était pas modifié est historique : ce lot l'étend. Le contrat cognitif distingue le statut d'une affirmation et la relation entre deux affirmations. La lecture d'un sujet retourne les contradictions admises. La provenance de résolution refuse le message de Nora et le document qu'elle a produit. Le conducteur réel enchaîne les vagues. La restitution ne cache pas la relation derrière l'acquis. Le Journal ouvre le message référencé. DEV-02 reste PARTIAL jusqu'à un nouvel échange LIVE. N03 BLOCKED.
+
+## Complément 05/12/2026 — cycle de vie des relations
+
+Le conducteur transmet aux vagues suivantes les acquis confirmés du tour. Une relation dont la référence n'est pas confirmée n'est pas exécutée. Une résolution FACTUAL cite ses sources. Une qualification non résolutive ou d'autorité laisse la contradiction ouverte. Le contexte initial de Nora reçoit les contradictions ouvertes qui touchent les acquis sélectionnés. L'outil `read_subject_knowledge` n'a pas été modifié : il reste hors du périmètre autorisé de ce complément. N03 BLOCKED.
+
+
+## Checkpoint 05/12/2026 — cohérence de la mémoire, N03 bloqué
+
+N03-01 a montré un raisonnement favorable et une capitalisation non conforme : deux fausses contradictions lexicales, synthèse restée en révision 1. Le correctif de la branche `fix/next-knowledge-semantic-consistency` rend à Nora le jugement d'incompatibilité et retire à Studio le veto lexical et le remplacement automatique par écart de nombre. D6 et D7 ne sont pas rouverts. N03-02 ne reprend pas avant réception. RECETTE Procura n'est pas modifiée.
+
+
+## Checkpoint courant — 05/12/2026 : post-merge, N02 reçu et GO N03
+
+PR #697 mergée le 05/12/2026 à 05:47:59 UTC ; `main@8f8001420818415b9e986c55cf96bb98704b57d4`, parents `44130ac2` et `1434b5f5`, arbre dépôt `8afb0ccba433f6380a8aeaf70fc0a77e68d13790`. CI Next post-merge SUCCESS (5 jobs), CI historique SUCCESS sur PR et non déclenchée sur le merge hors périmètre. Git, filiation, arbres et CI vérifiés par ChatGPT. POST-MERGE COMPLETE WITH RESERVES.
+
+Source des runtimes reçus `131f4eac1fac490b6ecf21d712bbcea7ab475ad5`, arbre web `4826bf91dc18bde15de791fa0e175c213a7820c6` et web/src `1d262263d52eb9b813be06cc328e93f83a59f776`, identiques à main intégré. DEV `PXCKhpdrWxkWlx10a-oTs` (3100), RECETTE `XMT3gYy4lti5CIgYu3bWO` (3200), schéma 031, version 0.0.0-dev ; santé et isolation rapportées par Cursor, aucune reconstruction ni migration. Cleanup SKIPPED — ACTIVE RUNTIME / ROLLBACK PRESERVATION ; checkout historique divergent non aligné.
+
+N02-01 investigation métier WEB et challenge favorables avec limites de couverture/provenance ; N02-02 incident D4/D7 corrigé, reçu et intégré, preuve historique conservée ; N02-03 dernier échange de consolidation cognitive favorable (captures 05/12 à 07:00:42–54). Nora reprend les 450 collaborateurs, quatre établissements, 300 demandes/mois, périmètre V1, acteurs et risques potentiels ; seuils 1 000/5 000 € non adoptés. Trois sources affichées CONSULTED : dossier de cadrage initial v1, risques métier et arbitrages v1, règles de validation et variations locales. Références aux sections et liens documentaires ; tour COMPLETE, aucune nouvelle recherche externe affichée, aucun cycle ouvert selon panneau Projet. Recommande de poursuivre la conception sans figer les règles. Cinq familles de questions à arbitrer ; un point « Règles d’approbation » visible dans le panneau. Granularité/persistance détaillée dans le Journal et la vue complète des points ouverts non vérifiées ; profondeur des lectures, consommation, traces et compteurs d’exécution après N02-03 NON OBSERVÉS. Le dernier comptage attesté au post-merge reste 2 documents (`doc_8918b034`, `doc_25890667`), 2 révisions, 1 intervention historique, 1 contrat DRAFT v1 (`tctr_916d77f8`), 0 tentative. Aucun effacement ni assimilation du contrat parasite à un mandat.
+
+Réserves actualisées : dix tests d’admission rapportés PASS ; cinq échecs C4/C5 reproduits selon Cursor sur baseline et candidat, assertions identifiées (D8 autonome, timeout collectes concurrentes, qualification après détachement, pièce inaccessible, HTTP 500 après révocation). Préexistence rapportée, pas de régression démontrée ; vigilance révocation, aucune conclusion de non-fuite. Comparaison documentaire EquipLoans longue accessible selon test navigateur rapporté ; risque de masquage levé sur ce scénario seulement. Figma non relu, ancien handoff Full partiellement régularisé, ruleset 19798462 n’exige pas le gate Next malgré CI Next verte ; réserves WEB/PDF, modèle appliqué, observabilité, délégation/Git LIVE, FinOps CT-10/11 et qualification D7/N05 maintenues. Pas de nouveau hardening avant N03 sans impact réel.
+
+Le 05/12/2026, Morris reçoit N02 avec réserves (« ok validé, on peut passer a N03 ») et autorise la poursuite N03 ainsi que la consolidation documentaire Git. N01 ACCEPTED WITH MINOR RESERVES, N02 ACCEPTED WITH RESERVES BY MORRIS, N03 GO — à exercer, N04–N08 NOT RUN, V01–V12 DEFERRED. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+
+[Handoff intégration](https://github.com/mcleland147/sfia-workspace/blob/ae9126630057e4605c9d7ca2a8a5eb5d5c4b0663/sfia-review-handoff/latest-chatgpt-review.md) · [Handoff post-merge](https://github.com/mcleland147/sfia-workspace/blob/342e20a22ea95492da2a2c3a20360f732e057bd5/sfia-review-handoff/latest-chatgpt-review.md) · [PR #697](https://github.com/mcleland147/sfia-workspace/pull/697) · [CI post-merge 47485657183](https://github.com/mcleland147/sfia-workspace/actions/runs/47485657183).
+
+
+## Checkpoint historique — 05/12/2026 : admission corrigée, UX reçue, intégration
 
 La cause démontrée de N02-02 est l'admission serveur par données structurées seules, non une indisponibilité D4. Intention persistée D4 unique ; nom d'un appel d'outil non conservé. Le correctif exige une intention D7 applicable, les champs/outils alimentent la mission sans l'autoriser. Préservation des intentions multiples légitimes et des contrôles READY/dispatch ; aucune refonte cognitive supplémentaire. Code et consommateurs relus, couverture transverse partielle.
 

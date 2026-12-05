@@ -57,4 +57,34 @@ describe("knowledge-effect-restitution (E3 D.3)", () => {
     ]);
     expect(activity.join(" ")).toContain("Journal");
   });
+
+  it("QA-01 a written subject stays successful beside a refused relation", () => {
+    const lines = knowledgeEffectFactLines([
+      ke({
+        status: "APPLIED",
+        proposalKind: "SUBJECT",
+        ownerRef: "subj_parent",
+        semanticIntentId: "parent-subject",
+      }),
+      ke({
+        status: "FAILED",
+        proposalKind: "knowledge_relation",
+        semanticIntentId: "parent-subject",
+        reason: "RELATION_SUBJECT_MISMATCH",
+      }),
+      ke({
+        status: "AVAILABLE",
+        proposalKind: "knowledge_relation",
+        semanticIntentId: "transfer-subject",
+        ownerRef: "krel:acq_a:acq_b",
+        reason: "RELATION_OPEN_ADMITTED",
+      }),
+    ]);
+    const text = lines.join("\n");
+    expect(text).toMatch(/mise à jour du sujet a bien été enregistrée/);
+    expect(text).toMatch(/n'appartiennent pas au même sujet/);
+    expect(text).toMatch(/reste ouverte/);
+    expect(text).not.toMatch(/Résultat partiel pour la mise à jour du sujet/);
+    expect(text).not.toMatch(/subj_|krel:|acq_/);
+  });
 });

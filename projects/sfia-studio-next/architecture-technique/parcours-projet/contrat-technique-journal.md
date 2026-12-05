@@ -1,3 +1,35 @@
+# Note factuelle — réception RECETTE — 05/12/2026
+
+Le candidat reçu `bcb9365d` fait suivre à un identifiant de document sa révision AVAILABLE la plus récente, avec les mêmes contrôles qu'une révision citée. Une révision plus ancienne n'est pas reprise à la place d'une tête non admissible. Morris reçoit ce comportement en RECETTE avec réserves. N03 n'est pas reçu.
+
+# Note factuelle de réception — 05/12/2026
+
+**DEV ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, réception bornée prononcée par Morris le 05/12/2026 sur `8381029883d8db4973434b32eb27ca1a71ff5426`, build DEV `lES-9GAY23NbNuye9uBQm`. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md).
+
+Les essais Equipéo montrent une relation ouverte sur un sous-sujet historique, une résolution annoncée DONE sur le message du Pilote, le retrait de la divergence de la vue des contradictions ouvertes et une synthèse actualisée. Conservation effective de la relation résolue et de ses événements/révisions à vérifier en lecture seule. Parent consolidé sur demande ultérieure, sans propagation automatique ni relation inter-sujets. Le lien vers le message exact après envoi est confirmé par Morris. La provenance positive des révisions est renforcée, mais la branche d'admission par identifiant de document n'applique pas encore le même contrôle complet de la révision/message constitutif : réserve ouverte, pas de claim de résolution documentaire complète. Aucun changement de contrat normatif par cette note.
+
+# Complément 05/12/2026 — document et remplacement historique
+
+Citer un document utilise uniquement sa révision disponible la plus récente, avec les mêmes contrôles qu'une révision citée directement. Une révision plus ancienne n'est pas retenue à sa place. Un acquis sans `project_id`, dans la préparation liée au projet, peut être remplacé. Un autre projet reste refusé. Le motif FACT n'est affiché que lorsque l'écriture en hypothèse a réussi.
+
+# Complément 05/12/2026 — restitution et provenance positive
+
+Une synthèse enregistrée est restituée comme enregistrée. Une relation refusée est restituée à part, avec le motif réel : autre projet, rattachement non établi, ou sujets différents. L'agrégat de l'intention ne change pas : il reste partiel et ne satisfait pas une dépendance. Une résolution documentaire exige une provenance positive. L'absence de marquage Nora ne suffit pas. Le retour en bas suit un nouvel envoi, pas un jeton déjà consommé.
+
+# Complément 05/12/2026 — lecture, provenance et message exact
+
+`read_subject_knowledge` expose les relations du sujet consulté. Si la page est incomplète, `nextRelationOffset` le dit. Une résolution n'admet pas un message dont le rôle n'est pas celui du Pilote, ni une révision dont la provenance est une analyse ou un document de Nora. Un document cité doit avoir une révision disponible qui n'est pas dérivée de Nora. Le lien Journal vers un message exact conserve cet identifiant dans l'URL et place ce message dans la zone lisible du fil. L'ouverture ordinaire de Travail reste en fin de fil. Le dépliage des acquis longs n'est pas modifié.
+
+# Complément 05/12/2026 — cycle de vie des relations
+
+Une clôture exige `resolutionQualification=FACTUAL`, une justification, et `resolutionSourceIds` accessibles dans le projet. `NOT_RESOLUTIVE` et `AUTHORITY` laissent la relation ouverte. AUTHORITY ne modifie aucune décision ni restriction. Une référence d'intention n'est utilisable qu'après confirmation de l'acquis, y compris depuis une vague précédente du même tour. L'échec de la relation n'est pas masqué par un acquis réussi. La reconstitution ne retient une relation que si sa génération correspond. Un acquis devenu historique ne transforme pas la relation en résolution. Les timestamps égaux sont départagés par l'identifiant d'événement.
+
+# Comportement livré le 05/12/2026 — relations de connaissance
+
+Ce paragraphe décrit le code de la branche `fix/next-knowledge-semantic-consistency`. Il ne transforme pas le reste de ce dossier en architecture adoptée.
+
+Une contradiction affichée dans le Journal est une relation admise entre deux acquis du même sujet et du même projet. Nora la propose avec des identifiants. Studio la conserve dans `knowledge_subject_events` (payload version 1). Un tour qui n'en reparle pas ne la supprime pas. Sa résolution exige une source vérifiable du projet. Le rapprochement lexical ne crée pas cette relation et ne refuse plus une synthèse à lui seul. Une synthèse qui présente comme établi un fait dont la source est incertaine, ou une contradiction admise encore ouverte, reste refusée. Le remplacement d'un acquis passe par `supersedesAcquisId`. Une information compatible reste courante. Le refus de promotion FACT sans source indépendante est inchangé. Aucune migration.
+
 # SFIA Studio Next — Ensemble 06 / Journal
 ## Dossier de réconciliation technique et contrat d'architecture candidat
 

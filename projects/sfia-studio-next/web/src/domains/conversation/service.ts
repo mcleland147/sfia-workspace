@@ -151,7 +151,9 @@ import {
   orderIntegratedEffectIntents,
   partitionWaveByFamily,
   planIntegratedEffectWave,
+  rewriteConfirmedAcquisRefs,
   rewriteKnowledgeProposalLocalRefs,
+  unresolvedAcquisRefBlockReason,
   unresolvedLocalSubjectRefBlockReason,
 } from "./qualified-effect-conduction";
 import {
@@ -2583,7 +2585,9 @@ export async function postUserMessageAndNora(
   const recordKnowledgeEffect = (row: TurnKnowledgeEffect) => {
     knowledgeEffectByIntentId.set(row.semanticIntentId, row);
     const existing = knowledgeEffectRecords.findIndex(
-      (r) => r.semanticIntentId === row.semanticIntentId,
+      (r) =>
+        r.semanticIntentId === row.semanticIntentId &&
+        (r.proposalKind ?? null) === (row.proposalKind ?? null),
     );
     if (existing >= 0) knowledgeEffectRecords[existing] = row;
     else knowledgeEffectRecords.push(row);
@@ -2591,6 +2595,7 @@ export async function postUserMessageAndNora(
   let knowledgeEffectsConducted = false;
   /** IntentId → durable subj_* created earlier this turn (cross-wave continuity). */
   const createdSubjectByIntentId = new Map<string, string>();
+  const createdAcquisByIntentId = new Map<string, string>();
   // Mint assistant id before any D4 so provenance can reference the future ASSISTANT message.
   const assistantMessageIdForEffects = newId("msg");
   const pilotageIntentIds = intentIdsFromPilotageBindings(pilotageBindings);
@@ -2775,9 +2780,12 @@ export async function postUserMessageAndNora(
       if (knowledgeIds.length > 0) {
         try {
           const waveSet = new Set(knowledgeIds);
-          let proposalsForWave = rewriteKnowledgeProposalLocalRefs(
-            allKnowledgeProposals.filter((p) => knowledgeIds.includes(p.intentId)),
-            createdSubjectByIntentId,
+          let proposalsForWave = rewriteConfirmedAcquisRefs(
+            rewriteKnowledgeProposalLocalRefs(
+              allKnowledgeProposals.filter((p) => knowledgeIds.includes(p.intentId)),
+              createdSubjectByIntentId,
+            ),
+            createdAcquisByIntentId,
           );
           // Deterministic freshness: drop proposals whose local refs remain unresolved.
           const freshProposals: typeof proposalsForWave = [];
@@ -2805,6 +2813,14 @@ export async function postUserMessageAndNora(
                 integratedIds,
                 createdSubjectByIntentId,
               });
+              if (!blockedFresh) {
+                blockedFresh = unresolvedAcquisRefBlockReason({
+                  proposal: p,
+                  sameWaveIntentIds: waveSet,
+                  integratedIds,
+                  confirmedAcquisByIntentId: createdAcquisByIntentId,
+                });
+              }
               if (blockedFresh) break;
             }
             if (blockedFresh) {
@@ -2837,6 +2853,7 @@ export async function postUserMessageAndNora(
               userMessageId: reserved.userMessageId,
               assistantMessageId: assistantMessageIdForEffects,
               proposals: proposalsForWave,
+              priorConfirmedAcquisByIntent: createdAcquisByIntentId,
               turnFence: {
                 commandId: reserved.commandId,
                 ownerToken: reserved.ownerToken,
@@ -2954,6 +2971,15 @@ export async function postUserMessageAndNora(
               ) {
                 createdSubjectByIntentId.set(row.intentId, row.id);
               }
+              if (
+                row.kind === "acquis" &&
+                row.intentId &&
+                (row.status === "AVAILABLE" || row.status === "OK") &&
+                typeof row.id === "string" &&
+                row.id.startsWith("acq_")
+              ) {
+                createdAcquisByIntentId.set(row.intentId, row.id);
+              }
             }
             for (const id of runnableIds) {
               const proposalsForIntent = proposalsForWave.filter(
@@ -2968,6 +2994,10 @@ export async function postUserMessageAndNora(
               });
               ownerOutcomeByIntentId.set(id, outcome);
               pending.delete(id);
+              const ownerOk = (status: string) => {
+                const upper = status.toUpperCase();
+                return upper === "AVAILABLE" || upper === "OK" || upper === "APPLIED";
+              };
               const primary = step.capitalisations.find(
                 (c) =>
                   c.intentId === id &&
@@ -2975,26 +3005,58 @@ export async function postUserMessageAndNora(
                     c.kind === "acquis" ||
                     c.kind === "open_point"),
               );
-              const blocking = step.capitalisations.find((c) => {
-                if (c.intentId !== id) return false;
-                const status = c.status.toUpperCase();
-                return status !== "AVAILABLE" && status !== "OK" && status !== "APPLIED" && Boolean(c.reason);
+              const ownerProblem = step.capitalisations.find((c) => {
+                if (c.intentId !== id || c.kind === "knowledge_relation" || c.kind === "subject_summary") {
+                  return false;
+                }
+                return !ownerOk(c.status);
               });
-              recordKnowledgeEffect(
-                knowledgeEffectFromCapitalisation({
-                  intentId: id,
-                  status: outcome,
-                  proposalKind: proposalsForIntent[0]?.kind ?? null,
-                  ownerRef:
-                    primary && typeof primary.id === "string" ? primary.id : null,
-                  reason:
-                    (blocking?.reason ??
-                      (primary && "reason" in primary
-                        ? String((primary as { reason?: string }).reason ?? "")
-                        : "")) || null,
-                  attempted: true,
-                }),
-              );
+              if (primary) {
+                const primaryOk = ownerOk(primary.status);
+                recordKnowledgeEffect(
+                  knowledgeEffectFromCapitalisation({
+                    intentId: id,
+                    status: primaryOk ? "APPLIED" : primary.status,
+                    proposalKind: proposalsForIntent[0]?.kind ?? null,
+                    ownerRef: typeof primary.id === "string" ? primary.id : null,
+                    reason: primaryOk
+                      ? ("reason" in primary ? String(primary.reason ?? "") : "") || null
+                      : (ownerProblem?.reason ??
+                          ("reason" in primary ? String(primary.reason ?? "") : "")) ||
+                        null,
+                    attempted: true,
+                  }),
+                );
+              } else if (
+                !step.capitalisations.some(
+                  (row) => row.intentId === id && row.kind === "knowledge_relation",
+                )
+              ) {
+                recordKnowledgeEffect(
+                  knowledgeEffectFromCapitalisation({
+                    intentId: id,
+                    status: outcome,
+                    proposalKind: proposalsForIntent[0]?.kind ?? null,
+                    ownerRef: null,
+                    reason: null,
+                    attempted: true,
+                  }),
+                );
+              }
+              for (const relation of step.capitalisations.filter(
+                (row) => row.intentId === id && row.kind === "knowledge_relation",
+              )) {
+                recordKnowledgeEffect(
+                  knowledgeEffectFromCapitalisation({
+                    intentId: id,
+                    status: relation.status,
+                    proposalKind: "knowledge_relation",
+                    ownerRef: typeof relation.id === "string" ? relation.id : null,
+                    reason: relation.reason ?? null,
+                    attempted: true,
+                  }),
+                );
+              }
             }
             const written = step.capitalisations.filter(
               (c) => c.status === "AVAILABLE" || c.status === "OK",

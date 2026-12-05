@@ -5,10 +5,12 @@ config({ path: ".env.local" });
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
+  conversations,
   governanceRestrictions,
   humanDecisions,
   knowledgeOpenPointEvents,
   knowledgeOpenPoints,
+  messages,
   pilots,
   preparations,
 } from "@/db/schema";
@@ -33,7 +35,6 @@ import {
   searchJournalSubjects,
 } from "@/domains/knowledge/journal";
 import {
-  detectAcquisContradictions,
   markOpenPointReactivated,
   selectOpenPointsForReactivation,
 } from "@/domains/knowledge/journal-cognition";
@@ -359,33 +360,74 @@ describe("Journal D4 revisions (PG)", () => {
     expect(restr.status).toBe("ACTIVE");
   });
 
-  it("J-C06 honesty gate skips overclaiming summary when contradiction open", async () => {
+  it("J-C06 honesty gate skips an established claim over an admitted contradiction", async () => {
     const pilotId = await seedPilot("J-honest");
     const { prep, projectId } = await seedLinkedProject(pilotId, "Honnêteté");
     const subj = await ensureSubject(pilotId, prep.id, "Connexion");
-    await capitalizeAcquis(pilotId, prep.id, {
+    const left = await capitalizeAcquis(pilotId, prep.id, {
       statement: "La connexion GitHub est établie pour ce projet durable.",
       kind: "HYPOTHESIS",
       subjectId: subj.subjectId,
       provenance: { sourceKind: "message", sourceId: "m-h1", epistemic: "observed" },
     });
-    await capitalizeAcquis(pilotId, prep.id, {
+    const right = await capitalizeAcquis(pilotId, prep.id, {
       statement: "La connexion GitHub n'est pas établie pour ce projet durable.",
       kind: "HYPOTHESIS",
       subjectId: subj.subjectId,
       provenance: { sourceKind: "message", sourceId: "m-h2", epistemic: "observed" },
     });
-    const skipped = await appendSubjectSummaryRevision(pilotId, projectId, subj.subjectId!, {
+    const conversationId = newId("conv");
+    const sourceId = newId("msg");
+    await db.insert(conversations).values({
+      id: conversationId,
+      preparationId: prep.id,
+      projectId,
+      ownerPilotId: pilotId,
+    });
+    await db.insert(messages).values({
+      id: sourceId,
+      conversationId,
+      role: "user",
+      content: "Le Pilote décrit l'état de la connexion.",
+      status: "COMPLETE",
+      ordinal: 1,
+    });
+    // Shared wording is not a contradiction and does not veto the synthesis.
+    const lexical = await appendSubjectSummaryRevision(pilotId, projectId, subj.subjectId!, {
       summaryMarkdown: "Il est établi que la connexion GitHub fonctionne sans réserve.",
-      provenance: { sourceKind: "nora", generationId: "g-h1", epistemic: "established" },
+      provenance: { sourceKind: "message", sourceId, epistemic: "observed" },
+      operationId: "sum-lexical",
+    });
+    expect(lexical.status).toBe("AVAILABLE");
+
+    const { admitMaterialContradiction } = await import("@/domains/knowledge/knowledge-relations");
+    const admitted = await admitMaterialContradiction({
+      pilotId,
+      preparationId: prep.id,
+      projectId,
+      generationId: "gen-honest-relation",
+      proposal: {
+        leftRef: left.acquisId!,
+        rightRef: right.acquisId!,
+        reason: "La même connexion ne peut pas être à la fois établie et non établie.",
+        disposition: "OPEN",
+      },
+      provenance: { sourceKind: "message", sourceId: "m-h1", epistemic: "hypothesized" },
+      intentToAcquisId: new Map(),
+    });
+    expect(admitted.status).toBe("AVAILABLE");
+    const skipped = await appendSubjectSummaryRevision(pilotId, projectId, subj.subjectId!, {
+      summaryMarkdown: "Il est établi que la connexion GitHub est pleinement opérationnelle.",
+      provenance: { sourceKind: "message", sourceId, epistemic: "observed" },
       operationId: "sum-overclaim",
     });
     expect(skipped.status).toBe("SKIPPED");
+    expect("reason" in skipped && skipped.reason).toMatch(/SYNTHESIS_OVERCLAIMS/);
 
     const ok = await appendSubjectSummaryRevision(pilotId, projectId, subj.subjectId!, {
       summaryMarkdown:
-        "Contradiction ouverte sur la connexion GitHub — incertitude à clarifier avant conclusion.",
-      provenance: { sourceKind: "nora", generationId: "g-h2", epistemic: "limited" },
+        "La connexion GitHub reste en discussion. Les deux acquis admis sont tous deux courants.",
+      provenance: { sourceKind: "message", sourceId, epistemic: "observed" },
       operationId: "sum-honest",
     });
     expect(ok.status).toBe("AVAILABLE");
@@ -711,7 +753,7 @@ describe("Journal D4 revisions (PG)", () => {
     expect(hist.some((a) => a.id === priorId)).toBe(true);
   });
 
-  it("existing subjectId revises synthesis; acquis auto-supersedes numeric correction; no-op identical summary", async () => {
+  it("existing subjectId revises synthesis; explicit supersedes keeps history; no-op identical summary", async () => {
     const pilotId = await seedPilot("J-cap-enrich");
     const { prep, projectId } = await seedLinkedProject(pilotId, "Cap enrich");
     const create = await maybeCapitalizeFromExchange(pilotId, prep.id, {
@@ -741,6 +783,7 @@ describe("Journal D4 revisions (PG)", () => {
       ],
     });
     const subjectId = create.capitalisations.find((c) => c.kind === "subject")!.id!;
+    const priorAcquisId = create.capitalisations.find((c) => c.kind === "acquis")!.id!;
     expect(create.capitalisations.some((c) => c.kind === "subject_summary")).toBe(true);
 
     const revised = await maybeCapitalizeFromExchange(pilotId, prep.id, {
@@ -766,6 +809,7 @@ describe("Journal D4 revisions (PG)", () => {
           statement: "Lille: 12 portables, 2 en maintenance, 10 opérationnels actuellement.",
           epistemic: "hypothesized",
           subjectId,
+          supersedesAcquisId: priorAcquisId,
           continuityReason: "correction inventaire",
         },
       ],
@@ -810,16 +854,11 @@ describe("Journal D4 revisions (PG)", () => {
     const hist = after.acquis.filter((a) => a.subjectId === subjectId && a.status === "SUPERSEDED");
     expect(curr.some((a) => a.statement.includes("10 opérationnels"))).toBe(true);
     expect(hist.length).toBeGreaterThanOrEqual(1);
-    expect(detectAcquisContradictions(curr.map((a) => ({
-      id: a.id,
-      subjectId: a.subjectId,
-      statement: a.statement,
-      status: a.status,
-      kind: a.kind,
-    })))).toHaveLength(0);
+    const projection = await getJournalProjection(pilotId, projectId);
+    expect(projection.contradictions).toHaveLength(0);
   });
 
-  it("ACQUIS-only enrichment on existing subject creates/revises synthesis without SUBJECT intent", async () => {
+  it("ACQUIS-only enrichment does not invent a synthesis; Nora must propose it", async () => {
     const pilotId = await seedPilot("J-cap-acquis-only");
     const { prep, projectId } = await seedLinkedProject(pilotId, "Cap acquis-only");
     const create = await maybeCapitalizeFromExchange(pilotId, prep.id, {
@@ -881,15 +920,33 @@ describe("Journal D4 revisions (PG)", () => {
     expect(enriched.capitalisations.some((c) => c.kind === "acquis" && c.status === "AVAILABLE")).toBe(
       true,
     );
-    expect(
-      enriched.capitalisations.some(
-        (c) => c.kind === "subject_summary" && (c.status === "AVAILABLE" || c.status === "SKIPPED"),
-      ),
-    ).toBe(true);
+    expect(enriched.capitalisations.some((c) => c.kind === "subject_summary")).toBe(false);
+    const stillEmpty = await getCurrentSubjectSummary(pilotId, projectId, subjectId);
+    expect(stillEmpty.summary == null || !stillEmpty.summary.summaryMarkdown).toBe(true);
 
+    const proposed = await maybeCapitalizeFromExchange(pilotId, prep.id, {
+      userText: "Synthèse proposée.",
+      assistantText: "Révision explicite.",
+      generationId: "gen-acqonly-3",
+      userMessageId: "msg-acqonly-3",
+      assistantMessageId: "msg-acqonly-nora-3",
+      proposals: [
+        {
+          intentId: "i-syn",
+          kind: "SUBJECT",
+          statement:
+            "Lille dispose de 12 portables, dont 10 opérationnels actuellement. Un incident a mobilisé 9 appareils.",
+          epistemic: "recommended",
+          subjectId,
+          subjectTitle: "Parcours de réservation et responsabilités",
+          continuityReason: "synthèse proposée",
+        },
+      ],
+    });
+    expect(proposed.capitalisations.some((c) => c.kind === "subject_summary" && c.status === "AVAILABLE")).toBe(
+      true,
+    );
     const summary = await getCurrentSubjectSummary(pilotId, projectId, subjectId);
-    expect(summary.status).toBe("AVAILABLE");
-    expect(summary.summary?.summaryMarkdown?.length ?? 0).toBeGreaterThanOrEqual(40);
-    expect(summary.summary?.summaryMarkdown).toMatch(/10 opérationnels|mobilisables|Lille/i);
+    expect(summary.summary?.summaryMarkdown).toMatch(/10 opérationnels/);
   });
 });

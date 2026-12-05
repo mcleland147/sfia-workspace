@@ -8,7 +8,6 @@ import { db } from "@/db/client";
 import {
   documentRevisions,
   documents,
-  knowledgeAcquis,
   knowledgeOpenPointEvents,
   knowledgeOpenPoints,
   messages,
@@ -550,112 +549,15 @@ export type ContradictionFinding = {
   leftStatement: string;
   rightStatement: string;
   reason: string;
+  relationId?: string;
+  scope?: string | null;
 };
 
-const NEGATION = /\b(ne|n'|pas|jamais|aucun|aucune|contraire|refus|interdit|impossible)\b/i;
-const TEMPORAL_SCOPE =
-  /\b(lors de|au moment|à cette date|actuellement|aujourd'?hui|historiquement|auparavant|désormais|désormais)\b/i;
-
-function stripNegationTokens(statement: string): string {
-  return statement
-    .replace(/\b(ne|n'|pas|jamais|aucun|aucune|contraire|refus|interdit|impossible)\b/gi, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function extractNumbers(statement: string): number[] {
-  return (statement.match(/\d+/g) ?? []).map((n) => Number(n)).filter((n) => Number.isFinite(n));
-}
-
-function excerptClaim(statement: string, maxWords = 14): string {
-  const words = statement.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
-  if (words.length <= maxWords) return words.join(" ");
-  return `${words.slice(0, maxWords).join(" ")}…`;
-}
-
 /**
- * Deterministic contradiction signal between CURRENT acquis on the same subject.
- * Does not resolve; surfaces UNRESOLVED for honest synthesis.
- * Corrections numériques / portées temporelles distinctes → pas de contradiction
- * (supersession attendue) ; faux positifs lexicaux « pas » exclus.
- */
-export function detectAcquisContradictions(
-  acquis: Array<{
-    id: string;
-    subjectId: string | null;
-    statement: string;
-    status: string;
-    kind: string;
-  }>,
-): ContradictionFinding[] {
-  const current = acquis.filter((a) => a.status === "CURRENT");
-  const bySubject = new Map<string, typeof current>();
-  for (const a of current) {
-    const key = a.subjectId ?? "__orphan__";
-    const bucket = bySubject.get(key) ?? [];
-    bucket.push(a);
-    bySubject.set(key, bucket);
-  }
-
-  const findings: ContradictionFinding[] = [];
-  const seenPairKeys = new Set<string>();
-  for (const [subjectKey, rows] of bySubject) {
-    for (let i = 0; i < rows.length; i++) {
-      for (let j = i + 1; j < rows.length; j++) {
-        const left = rows[i]!;
-        const right = rows[j]!;
-        const leftNeg = NEGATION.test(left.statement);
-        const rightNeg = NEGATION.test(right.statement);
-        if (leftNeg === rightNeg) continue;
-
-        const leftCore = tokenizeIntent(stripNegationTokens(left.statement));
-        const rightCore = tokenizeIntent(stripNegationTokens(right.statement));
-        const leftSet = new Set(leftCore);
-        const overlap = rightCore.filter((t) => leftSet.has(t)).length;
-        // Raise threshold: shared stop-ish content of 2 tokens was producing CampusNova FPs.
-        if (overlap < 3) continue;
-
-        // Distinct temporal scopes (incident vs currently) are not concurrent contradictions.
-        const leftTemporal = TEMPORAL_SCOPE.test(left.statement);
-        const rightTemporal = TEMPORAL_SCOPE.test(right.statement);
-        if (leftTemporal !== rightTemporal) continue;
-
-        // Soft negation + divergent counts on shared entities → correction path (supersession), not conflict.
-        const leftNums = extractNumbers(left.statement);
-        const rightNums = extractNumbers(right.statement);
-        if (leftNums.length > 0 && rightNums.length > 0) {
-          const numsDiffer =
-            leftNums.some((n) => !rightNums.includes(n)) ||
-            rightNums.some((n) => !leftNums.includes(n));
-          const hardNeg = /\b(jamais|aucun|aucune|impossible|interdit|refus)\b/i.test(
-            `${left.statement} ${right.statement}`,
-          );
-          if (numsDiffer && !hardNeg) continue;
-        }
-
-        const pairKey = [left.id, right.id].sort().join(":");
-        if (seenPairKeys.has(pairKey)) continue;
-        seenPairKeys.add(pairKey);
-
-        const affirmed = leftNeg ? right : left;
-        const denied = leftNeg ? left : right;
-        findings.push({
-          leftAcquisId: left.id,
-          rightAcquisId: right.id,
-          subjectId: subjectKey === "__orphan__" ? null : subjectKey,
-          status: "UNRESOLVED",
-          leftStatement: left.statement,
-          rightStatement: right.statement,
-          reason: `Contradiction : « ${excerptClaim(affirmed.statement)} » s'oppose à « ${excerptClaim(denied.statement)} ».`,
-        });
-      }
-    }
-  }
-  return findings;
-}
-
-/**
- * Refuse to present uncertain/contradictory material as established.
+ * Refuse to present an uncertain source as an established fact.
+ * An admitted contradiction stays visible in the Journal projection.
+ * The synthesis is not required to contain a keyword to be accepted,
+ * and it is not refused merely because two statements share words.
  */
 export function assertHonestSynthesisInput(input: {
   summaryMarkdown: string;
@@ -683,36 +585,8 @@ export function assertHonestSynthesisInput(input: {
     return {
       ok: false,
       reason:
-        "SYNTHESIS_OVERCLAIMS — contradiction, source inaccessible/candidate/unverified ou épistémique incertain présenté comme établi",
-    };
-  }
-  if (hasUnresolved && !/\b(contradiction|diverg|incert|ouvert|à clarifier)\b/i.test(input.summaryMarkdown)) {
-    return {
-      ok: false,
-      reason: "UNRESOLVED_CONTRADICTION_HIDDEN — la synthèse doit rendre visible la contradiction",
+        "SYNTHESIS_OVERCLAIMS — contradiction admise, source inaccessible/candidate/unverified ou épistémique incertain présenté comme établi",
     };
   }
   return { ok: true };
-}
-
-export async function loadSubjectAcquisForContradictionScan(
-  pilotId: string,
-  subjectId: string,
-) {
-  return db
-    .select({
-      id: knowledgeAcquis.id,
-      subjectId: knowledgeAcquis.subjectId,
-      statement: knowledgeAcquis.statement,
-      status: knowledgeAcquis.status,
-      kind: knowledgeAcquis.kind,
-    })
-    .from(knowledgeAcquis)
-    .where(
-      and(
-        eq(knowledgeAcquis.ownerPilotId, pilotId),
-        eq(knowledgeAcquis.subjectId, subjectId),
-        eq(knowledgeAcquis.status, "CURRENT"),
-      ),
-    );
 }

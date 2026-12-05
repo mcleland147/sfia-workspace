@@ -4,6 +4,16 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 
 const NEAR_BOTTOM_PX = 72;
 
+/** A token already present when the thread mounts is history, not a new send. */
+export function nextForceStick(
+  applied: number | null,
+  token: number,
+): { applied: number; scroll: boolean } {
+  if (applied === null) return { applied: token, scroll: false };
+  if (token <= applied) return { applied, scroll: false };
+  return { applied: token, scroll: true };
+}
+
 /**
  * CT-01 / UX-002 — default to last message; preserve voluntary re-read position;
  * announce new content when Nora answers while the pilot is reading history.
@@ -32,6 +42,8 @@ export function useNoraThreadScroll(deps: {
    * Clearing focusMessageId after highlight must NOT re-arm stick-to-bottom.
    */
   const journalNavSuppressRef = useRef(false);
+  /** Captures the token already present at mount so an earlier send is not replayed. */
+  const appliedStickTokenRef = useRef<number | null>(null);
   const [, bumpSuppress] = useState(0);
   useLayoutEffect(() => {
     if (!focusRequested) return;
@@ -125,8 +137,10 @@ export function useNoraThreadScroll(deps: {
   }, [deps.lastMessageId, deps.activityPreparing, scrollToBottom, focusLock]);
 
   useLayoutEffect(() => {
-    if (deps.forceStickToken <= 0) return;
-    // Voluntary send: end Journal deep-link suppress and stick to latest.
+    const decision = nextForceStick(appliedStickTokenRef.current, deps.forceStickToken);
+    appliedStickTokenRef.current = decision.applied;
+    if (!decision.scroll) return;
+    // A new send, not a remount of an earlier one.
     journalNavSuppressRef.current = false;
     stickToBottomRef.current = true;
     scrollToBottom("smooth");

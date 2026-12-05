@@ -1523,9 +1523,11 @@ export default function ProjectPage() {
     next: Surface,
     documentId?: string | null,
     attemptId?: string | null,
+    messageId?: string | null,
   ) {
     const q = new URLSearchParams();
     q.set("surface", next);
+    if (next === "travail" && messageId) q.set("message", messageId);
     if (next === "document" && documentId) q.set("documentId", documentId);
     if (
       (next === "execution" || next === "publication") &&
@@ -1542,8 +1544,9 @@ export default function ProjectPage() {
     documentId?: string | null,
     mode: "push" | "replace" = "push",
     attemptId?: string | null,
+    messageId?: string | null,
   ) {
-    const href = buildSurfaceUrl(next, documentId, attemptId);
+    const href = buildSurfaceUrl(next, documentId, attemptId, messageId);
     if (mode === "replace") router.replace(href, { scroll: false });
     else router.push(href, { scroll: false });
   }
@@ -1595,11 +1598,18 @@ export default function ProjectPage() {
     router.push(`${url.pathname}${url.search}`, { scroll: false });
   }
 
-  function selectSurface(next: Surface) {
+  function selectSurface(next: Surface, messageId?: string | null) {
     surfaceNavGenRef.current += 1;
     const projectIdAtNav = params.projectId;
     pendingSurfaceRef.current = next;
     noteProjectSurfaceNavIntent(params.projectId, next as StudioSurface);
+    if (messageId) {
+      setFocusStatus(null);
+      setFocusMessageId(messageId);
+    } else {
+      setFocusMessageId(null);
+      setFocusStatus(null);
+    }
     setSurface(next);
     setDocMissing("");
     if (next !== "document") {
@@ -1611,11 +1621,11 @@ export default function ProjectPage() {
       reviseCorrelationRef.current = null;
       reviseBaseIdRef.current = null;
       resetDocumentBibliothequeState();
-      syncSurfaceUrl(next, null, "push");
+      syncSurfaceUrl(next, null, "push", null, messageId);
     } else {
       pendingDocumentOpenIdRef.current = null;
       resetDocumentBibliothequeState();
-      syncSurfaceUrl(next, null, "push");
+      syncSurfaceUrl(next, null, "push", null, messageId);
     }
     // E07 — revalidate durable pilotage on surface change (GET only, no métier mutation).
     // Stale-response guard lives inside refreshDurablePilotage (before setState).
@@ -2805,6 +2815,14 @@ export default function ProjectPage() {
     const projectIdAtNav = params.projectId;
     const qSurface = parseSurface(searchParams.get("surface"));
     const qDocId = searchParams.get("documentId");
+    const qMessage = searchParams.get("message");
+    if (qSurface === "travail" && qMessage) {
+      setFocusMessageId(qMessage);
+    } else if (qSurface && qSurface !== "travail") {
+      setFocusMessageId(null);
+    } else if (qSurface === "travail" && !qMessage) {
+      setFocusMessageId(null);
+    }
     applyUrlDocumentState(documentsRef.current, qSurface, qDocId);
     if (qSurface && pendingSurfaceRef.current === qSurface) {
       pendingSurfaceRef.current = null;
@@ -3104,6 +3122,8 @@ export default function ProjectPage() {
       pilotId: pilotIdRef.current,
     };
     setChoiceFrozen(true);
+    setFocusMessageId(null);
+    setFocusStatus(null);
     setForceStickToken((t) => t + 1);
     // SEM-02 / S05: no client lexical gate. Server returns nextTurnKind from Nora
     // qualification. Same-content retry reuses the turn key; distinct content may
@@ -4573,10 +4593,8 @@ export default function ProjectPage() {
           initialNav={journalNav}
           onNavChange={setJournalNav}
           onOpenMessage={(messageId) => {
-            // Navigate immediately so in-flight fetches cannot fight a later Journal return.
-            setFocusStatus(null);
-            setFocusMessageId(messageId);
-            selectSurface("travail");
+            // The message id is in the URL and in state before Travail paints, so end-scroll cannot win.
+            selectSurface("travail", messageId);
             const navGen = surfaceNavGenRef.current;
             void (async () => {
               const local = messages.find((m) => m.id === messageId);

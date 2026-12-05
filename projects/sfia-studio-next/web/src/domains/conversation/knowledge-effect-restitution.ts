@@ -14,6 +14,9 @@ function proposalLabel(kind: string | null | undefined): string {
       return "question ouverte";
     case "SUBJECT":
       return "mise à jour du sujet";
+    case "KNOWLEDGE_RELATION":
+    case "RELATION":
+      return "contradiction";
     case "DECISION":
       return "décision enregistrée";
     default:
@@ -26,6 +29,42 @@ const OPERATIONAL_SUCCESS = new Set(["AVAILABLE", "APPLIED", "CREATED", "UPDATED
 /** Pilot-facing reason. Internal codes stay out of the conversation. */
 function pilotFacingReason(reason: string): string {
   if (!reason) return "";
+  if (reason === "RELATION_OPEN_ADMITTED") {
+    return "la contradiction est enregistrée et reste ouverte";
+  }
+  if (reason === "RELATION_ALREADY_RECORDED") {
+    return "la contradiction était déjà ouverte";
+  }
+  if (reason === "RELATION_RESOLVED_ADMITTED") {
+    return "la contradiction a été résolue sur la source explicitement qualifiée";
+  }
+  if (reason === "RELATION_RESOLUTION_NOT_QUALIFIED" || reason === "RELATION_RESOLUTION_SOURCE_REQUIRED") {
+    return "la résolution n'est pas qualifiée par une source constitutive";
+  }
+  if (reason === "RELATION_RESOLUTION_SOURCE_UNVERIFIED" || reason === "RELATION_REF_UNRESOLVED") {
+    return "la référence citée pour la contradiction n'est pas accessible dans le projet";
+  }
+  if (reason === "RELATION_SUBJECT_MISMATCH") {
+    return "ces informations n'appartiennent pas au même sujet";
+  }
+  if (reason === "RELATION_FOREIGN_PROJECT") {
+    return "ces informations appartiennent à un autre projet";
+  }
+  if (reason === "RELATION_PROJECT_UNATTACHED") {
+    return "le rattachement de ces informations au projet n'est pas établi";
+  }
+  if (reason === "RELATION_RESOLUTION_SOURCE_UNKNOWN") {
+    return "la provenance de la révision citée n'est pas établie";
+  }
+  if (reason === "RELATION_RESOLUTION_SOURCE_NOT_INDEPENDENT") {
+    return "une contribution de Nora ne suffit pas à résoudre la contradiction";
+  }
+  if (reason === "RELATION_RESOLUTION_SOURCE_DERIVED") {
+    return "un document produit par Nora ne suffit pas à résoudre la contradiction";
+  }
+  if (reason === "RELATION_AUTHORITY_REQUIRES_D6") {
+    return "ce conflit relève d'une décision du Pilote";
+  }
   if (reason.startsWith("SYNTHESIS_OVERCLAIMS")) {
     return "la synthèse présentait une certitude que les sources ne permettent pas";
   }
@@ -68,11 +107,20 @@ export function knowledgeEffectFactLines(
       case "CREATED":
       case "UPDATED":
         if (k.attempted) {
-          lines.push(
-            k.ownerRef
-              ? `La ${label} a bien été enregistrée dans le Journal.`
-              : `La ${label} a bien été prise en compte.`,
-          );
+          const relation = (k.proposalKind ?? "").toUpperCase();
+          if (relation === "KNOWLEDGE_RELATION" || relation === "RELATION") {
+            lines.push(
+              why
+                ? `La contradiction du Journal : ${why}.`
+                : "La contradiction a été prise en compte dans le Journal.",
+            );
+          } else {
+            lines.push(
+              k.ownerRef
+                ? `La ${label} a bien été enregistrée dans le Journal.`
+                : `La ${label} a bien été prise en compte.`,
+            );
+          }
         }
         break;
       case "NOT_EXECUTED":

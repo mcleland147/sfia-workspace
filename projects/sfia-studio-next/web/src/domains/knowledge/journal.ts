@@ -24,7 +24,6 @@ import type { Provenance } from "@/domains/knowledge/service";
 import { filterAcquisForConsultation } from "@/domains/knowledge/derived-consultation";
 import {
   assertHonestSynthesisInput,
-  detectAcquisContradictions,
   qualifyProvenanceSource,
   type ExtendedProvenance,
 } from "@/domains/knowledge/journal-cognition";
@@ -256,7 +255,11 @@ export async function appendSubjectSummaryRevision(
     sourceFingerprint?: string;
     /** Optional qualified sources already evaluated by D3/D4 (J-C06). */
     qualifiedSources?: Awaited<ReturnType<typeof qualifyProvenanceSource>>[];
-    /** When true (default), refuse overclaiming established facts over unresolved contradictions. */
+    /**
+     * When true (default), refuse a synthesis that presents an uncertain source
+     * or an admitted open contradiction as an established fact.
+     * Lexical overlap is not a contradiction and does not veto the revision.
+     */
     enforceHonesty?: boolean;
     /** Re-checked inside the summary transaction. A lost owner does not commit. */
     turnFence?: TurnOwnershipFence;
@@ -304,7 +307,14 @@ export async function appendSubjectSummaryRevision(
           eq(knowledgeAcquis.status, "CURRENT"),
         ),
       );
-    const contradictions = detectAcquisContradictions(acquisRows);
+    const { loadAdmittedContradictionFindings } = await import(
+      "@/domains/knowledge/knowledge-relations"
+    );
+    const contradictions = await loadAdmittedContradictionFindings(
+      pilotId,
+      [subject.preparationId],
+      acquisRows,
+    );
     const sources =
       input.qualifiedSources ??
       (await Promise.all([
@@ -558,7 +568,7 @@ function provenanceSufficient(p: Provenance): boolean {
  * E06-06 — factual resolve requires a revalidated source, not an invented id string.
  * Document/revision/message must exist in the project scope for the Pilote.
  */
-async function provenanceFactuallyVerified(
+export async function provenanceFactuallyVerified(
   pilotId: string,
   projectId: string,
   p: Provenance,
@@ -1240,14 +1250,13 @@ export async function getJournalProjection(pilotId: string, projectId: string) {
     .from(governanceRestrictions)
     .where(eq(governanceRestrictions.projectId, projectId));
 
-  const contradictions = detectAcquisContradictions(
-    knowledge.acquis.map((a) => ({
-      id: a.id,
-      subjectId: a.subjectId,
-      statement: a.statement,
-      status: a.status,
-      kind: a.kind,
-    })),
+  const { loadAdmittedContradictionFindings } = await import(
+    "@/domains/knowledge/knowledge-relations"
+  );
+  const contradictions = await loadAdmittedContradictionFindings(
+    pilotId,
+    knowledge.preparationIds,
+    knowledge.acquis,
   );
 
   const sourceLinks: Array<{

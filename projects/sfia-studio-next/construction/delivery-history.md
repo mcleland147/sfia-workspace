@@ -1,3 +1,81 @@
+## Réception RECETTE — 05/12/2026 — cohérence sémantique du Journal
+
+**RECETTE ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY.** Morris reçoit le 05/12/2026 le candidat `bcb9365d02b58df22ba9091cb183ff5eb10c8108`, build `yXK9mZxCEnv10DppuYQrI`, servi en DEV (PID 49725, PG 5433 / `sfia_next_dev`) et en RECETTE (PID 50055, PG 5434 / `sfia_next_recette_ml4`). Schéma 031. Version `0.0.0-dev`. NO RELEASE. NOT ADOPTED.
+
+Morris confirme Procura accessible, trois acquis compatibles coexistants, plus de fausse contradiction sur le parcours observé, dépliage, navigation et documents conservés. Lecture RECETTE au moment de l'intégration : 2 documents, 8 acquis CURRENT, 3 sur `subj_bafeeadd`, synthèse révision 1, 0 relation, `opn_a4880065` OPEN, contrat `tctr_916d77f8` DRAFT v1.
+
+Le candidat DEV `83810298` reste la réception antérieure avec réserves. Le commit `f64f216d` est documentaire, arbre web inchangé. Le delta `bcb9365d` aligne la citation d'un document sur sa révision courante et le remplacement d'un acquis sans `project_id`. Le tour Equipéo `tcmd_b6be924f` n'a pas été rejoué. N03 reste BLOCKED jusqu'au merge et au GO de reprise.
+
+## Complément de réception DEV — 05/12/2026 — cohérence sémantique du Journal
+
+Rattachement aux quatre entrées de delivery Journal du 05/12 : cohérence sémantique, cycle de vie, qualification/navigation et restitution/navigation. Historique conservé, aucune nouvelle livraison par cette écriture documentaire.
+
+**DEV ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, réception fonctionnelle bornée prononcée par Morris le 05/12/2026 sur `8381029883d8db4973434b32eb27ca1a71ff5426`, build DEV `lES-9GAY23NbNuye9uBQm`. PID 34109, PG 5433 / `sfia_next_dev`, schéma 031, `0.0.0-dev`, login 200 rapportés. 43 tests ciblés PASS selon Cursor ; navigateur authentifié non rejoué par Cursor ; navigation exacte confirmée par Morris. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md) ; [diagnostic résiduel](https://github.com/mcleland147/sfia-workspace/blob/326ddd440a3de4709540a08855b8f70c657abb74/sfia-review-handoff/latest-chatgpt-review.md).
+
+Equipéo : DEV-01 coexistence des quatre acquis et absence de fausse contradiction sur le scénario (comptage Cursor). DEV-02 initial 07:31 UTC PARTIAL historique conservé ; essai 08:43 UTC : relation OPEN persistée entre acq_1032a85f et acq_539aafad, seconde proposition inter-sujets refusée. DEV-03 (10:56 CET) : consultation du sous-sujet, continuité cognitive sans nouvel effet affiché ; focus Journal → message exact après envoi confirmé par Morris. DEV-04 (10:58–11:01 CET) : confirmation rapportée du responsable du parc, validation centrale avant expédition, pas de délégation locale ; aucune prétention de lecture d'un document officiel distinct ; activité COMPLETE, 3 DONE dont résolution sourcée, contradiction absente de la vue ouverte, point sur l'autorité retiré, synthèse du sous-sujet actualisée. Parent encore obsolète, puis consolidé sur demande à 11:04 CET (captures 11:06–11:09) : parent et scénario cohérents, aucune contradiction ouverte visible, questions opérationnelles préservées, divergence dite résolue historiquement ; COMPLETE, production LIMITÉE, 4 DONE / 1 FAILED, consultation LIMITÉE. Statuts DB, sources persistées, compteurs D6/D7 des derniers tours NON OBSERVÉS directement ; aucun nouvel arbitrage/contrat affiché. Consolidation cognitive sur demande, pas de propagation automatique.
+
+Réserves : motif et impact du dernier refus de capitalisation, conservation DB des relations/révisions historiques, restitution exacte du cas mixte de deux contradictions non rejoué ; admission par ID de document moins stricte que par révision (version constitutive et message source à sécuriser) ; pagination partielle, idempotence du rejeu conducteur et autres cas navigateur non exhaustifs. Un refus légitime ne doit pas être contourné.
+
+GO Morris : consolidation documentaire sur la branche candidate, puis préparation/livraison RECETTE par Cursor ; contrôles read-only ciblés, traitement minimal de la provenance avant promotion, tests utiles seulement, publication du code effectivement servi. Si le code change, nouveau SHA et qualification du delta avant réception. Pas de migration, réinitialisation, nouvel appel fournisseur de preuve ou nouveau moteur. Réception RECETTE, intégration PR/CI, merge et reprise N03 restent distincts et soumis aux gates Morris ; regrouper les travaux d'intégration après réception. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / N03 BLOCKED / N03-02 ON HOLD / N03-03/04 NOT RUN / N04–N08 NOT RUN / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+
+## delivery_id: DELIV-2026-12-05-STUDIO-NEXT-JOURNAL-RECETTE
+
+- **Date** : 05/12/2026. Réception DEV de `83810298` avec réserves, puis delta de provenance et de remplacement. RECETTE livrée. Release non faite.
+- **Réception Equipéo** : contradiction résolue sur le message du Pilote `msg_80efab62`. Historique conservé. Le refus de 11:04 UTC+1 portait sur le remplacement de `acq_6007c1e2`, acquis sans `project_id`. Le motif affiché `FACT_PROMOTION_REFUSED` masquait `SUPERSEDES_FOREIGN_OR_UNKNOWN`.
+- **Delta** : un identifiant de document suit la révision courante et les mêmes contrôles qu'une révision. Un acquis sans projet, dans la préparation liée, peut être remplacé. Le refus FACT n'est annoncé que si l'acquis a réellement été écrit en hypothèse.
+- **Versioning** : 0.0.0-dev. Schéma 031. NO RELEASE. NOT ADOPTED.
+- **Base** : le commit de cette entrée, parent documentaire `f64f216d`, code reçu `83810298`.
+- **Campagne** : N03 reste BLOCKED. N03-02 ON HOLD.
+
+## delivery_id: DELIV-2026-12-05-STUDIO-NEXT-JOURNAL-RESTITUTION-NAVIGATION
+
+- **Date** : 05/12/2026. Complément du candidat `c572680c`. DEV uniquement. RECETTE non livrée.
+- **Nature** : PATCH. Une synthèse écrite n'est plus présentée comme partielle parce qu'une relation du même tour est refusée. Un acquis sans projet, rattaché à la préparation du projet, n'est plus traité comme un projet étranger. Une révision sans provenance positive ne résout pas une contradiction. Un envoi déjà fait ne ramène plus le fil en bas lorsqu'on ouvre un message exact.
+- **Persistance** : mêmes événements D4. Aucune migration. Equipéo et Procura non modifiés.
+- **Versioning** : 0.0.0-dev. Schéma 031. NO RELEASE. NOT ADOPTED.
+- **Base** : le commit de cette entrée, parent `c572680c`, branche `fix/next-knowledge-semantic-consistency`.
+- **Historique** : DEV-02 reste PARTIAL jusqu'à la réception Morris. N03 reste BLOCKED.
+
+## delivery_id: DELIV-2026-12-05-STUDIO-NEXT-KNOWLEDGE-QUALIFICATION-AND-JOURNAL-NAV
+
+- **Date** : 05/12/2026. Complément du candidat `ae6709af`. DEV uniquement. RECETTE non livrée.
+- **Nature** : PATCH. Une incompatibilité conservée dans la mémoire est proposée comme relation D4, y compris entre deux hypothèses. La lecture d'un sujet restitue les relations admises. Une résolution factuelle n'accepte ni un message de Nora ni un document qu'elle a produit. Le conducteur réel enchaîne, dans un même tour et une même génération, la création d'un acquis et la relation qui le référence. La restitution conserve la relation à côté de l'acquis. Depuis le Journal, ouvrir un message exact place ce message dans le fil ; une ouverture ordinaire de Travail reste en fin de fil.
+- **Persistance** : mêmes événements D4, payload v1. Aucune migration. Aucune correction rétroactive d'Equipéo ou de Procura.
+- **Versioning** : 0.0.0-dev. Schéma 031. NO RELEASE. NOT ADOPTED.
+- **Base** : le commit de cette entrée, parent `ae6709af`, branche `fix/next-knowledge-semantic-consistency`.
+- **Historique** : DEV-01 reste PASS sur son scénario. DEV-02 reste PARTIAL. N03 reste BLOCKED.
+- **Limite** : le jugement spontané LIVE de Nora n'est pas exercé par ce lot.
+
+## delivery_id: DELIV-2026-12-05-STUDIO-NEXT-KNOWLEDGE-RELATION-LIFECYCLE
+
+- **Date** : 05/12/2026. Complément du candidat `a9e335c3`. DEV uniquement. RECETTE non livrée.
+- **Nature** : PATCH. Une résolution de contradiction exige une qualification FACTUAL et des sources explicitement citées. Le message du tour n'est pas une preuve par défaut. Une vague ultérieure peut référencer un acquis confirmé du même tour. L'échec d'une relation reste visible. Une relation persistée se retrouve par sa génération, pas par un message partagé. La supersession et l'admission sont revérifiées sous verrou.
+- **Persistance** : mêmes événements D4, payload v1. Aucune migration.
+- **Versioning** : 0.0.0-dev. Schéma 031. NO RELEASE. NOT ADOPTED.
+- **Base** : le commit de cette entrée, parent `a9e335c3`, branche `fix/next-knowledge-semantic-consistency`.
+- **Campagne** : N03 reste BLOCKED.
+
+## delivery_id: DELIV-2026-12-05-STUDIO-NEXT-KNOWLEDGE-SEMANTIC-CONSISTENCY
+
+- **Date** : 05/12/2026. Candidat DEV, non reçu. RECETTE non livrée.
+- **Nature** : PATCH. Le Journal ne fabrique plus une contradiction ni un remplacement à partir des mots communs. Nora qualifie la contradiction matérielle. Studio contrôle les identités, la provenance, l'historique et la restitution.
+- **Persistance** : événements D4 existants `knowledge_subject_events`, payload version 1. Aucune nouvelle table, aucune migration.
+- **UX** : un acquis long replié montre l'aperçu ; déplié, le texte intégral une seule fois.
+- **Versioning** : 0.0.0-dev. Schéma 031. NO RELEASE. NOT ADOPTED.
+- **Base** : `main@8f800142`, parent documentaire `5660c0bc`, branche `fix/next-knowledge-semantic-consistency`. Le SHA du commit qui contient cette entrée est le SHA source publié.
+- **Campagne** : N03-01 non conforme sur la capitalisation. N03 BLOCKED jusqu'à réception de ce correctif. N03-02 ON HOLD.
+- **Statut** : CANDIDATE DEV, réception Morris en attente.
+
+## Complément post-merge et réception N02 — 05/12/2026
+
+Rattachement aux entrées DELIV-2026-12-05-STUDIO-NEXT-CAPABILITY-EFFECT-ADMISSION et DELIV-2026-12-05-STUDIO-NEXT-DOCUMENT-WORKSPACE-HEIGHT ; historique de delivery inchangé.
+
+- PR #697 mergée le 05/12/2026 à 05:47:59 UTC ; `main@8f8001420818415b9e986c55cf96bb98704b57d4`, parents `44130ac2` et `1434b5f5`, arbre dépôt `8afb0ccba433f6380a8aeaf70fc0a77e68d13790`. CI Next post-merge SUCCESS (5 jobs), CI historique SUCCESS sur PR et non déclenchée sur le merge hors périmètre. Git, filiation, arbres et CI vérifiés par ChatGPT. POST-MERGE COMPLETE WITH RESERVES.
+- Source des runtimes reçus `131f4eac1fac490b6ecf21d712bbcea7ab475ad5`, arbre web `4826bf91dc18bde15de791fa0e175c213a7820c6` et web/src `1d262263d52eb9b813be06cc328e93f83a59f776`, identiques à main intégré. DEV `PXCKhpdrWxkWlx10a-oTs` (3100), RECETTE `XMT3gYy4lti5CIgYu3bWO` (3200), schéma 031, version 0.0.0-dev ; santé et isolation rapportées par Cursor, aucune reconstruction ni migration. Cleanup SKIPPED — ACTIVE RUNTIME / ROLLBACK PRESERVATION ; checkout historique divergent non aligné.
+- Le 05/12/2026, Morris reçoit N02 avec réserves (« ok validé, on peut passer a N03 ») et autorise la poursuite N03 ainsi que la consolidation documentaire Git. N01 ACCEPTED WITH MINOR RESERVES, N02 ACCEPTED WITH RESERVES BY MORRIS, N03 GO — à exercer, N04–N08 NOT RUN, V01–V12 DEFERRED. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+- Réserves actualisées : dix tests d’admission rapportés PASS ; cinq échecs C4/C5 reproduits selon Cursor sur baseline et candidat, assertions identifiées (D8 autonome, timeout collectes concurrentes, qualification après détachement, pièce inaccessible, HTTP 500 après révocation). Préexistence rapportée, pas de régression démontrée ; vigilance révocation, aucune conclusion de non-fuite. Comparaison documentaire EquipLoans longue accessible selon test navigateur rapporté ; risque de masquage levé sur ce scénario seulement. Figma non relu, ancien handoff Full partiellement régularisé, ruleset 19798462 n’exige pas le gate Next malgré CI Next verte ; réserves WEB/PDF, modèle appliqué, observabilité, délégation/Git LIVE, FinOps CT-10/11 et qualification D7/N05 maintenues. Pas de nouveau hardening avant N03 sans impact réel.
+- [Handoff intégration](https://github.com/mcleland147/sfia-workspace/blob/ae9126630057e4605c9d7ca2a8a5eb5d5c4b0663/sfia-review-handoff/latest-chatgpt-review.md) · [Handoff post-merge](https://github.com/mcleland147/sfia-workspace/blob/342e20a22ea95492da2a2c3a20360f732e057bd5/sfia-review-handoff/latest-chatgpt-review.md) · [PR #697](https://github.com/mcleland147/sfia-workspace/pull/697) · [CI post-merge 47485657183](https://github.com/mcleland147/sfia-workspace/actions/runs/47485657183).
+
 ## Complément de réception — 05/12/2026 — admission et hauteur documentaire
 
 Rattachement aux entrées DELIV-2026-12-05-STUDIO-NEXT-CAPABILITY-EFFECT-ADMISSION et DELIV-2026-12-05-STUDIO-NEXT-DOCUMENT-WORKSPACE-HEIGHT ci-dessous, dont les états à livraison sont conservés comme historiques.

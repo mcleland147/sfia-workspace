@@ -1,3 +1,29 @@
+# As-built — réception RECETTE du Journal (05/12/2026)
+
+Morris reçoit en RECETTE `bcb9365d` / `yXK9mZxCEnv10DppuYQrI`. Le parcours observé conserve les documents, le dépliage et la navigation. Le tour Equipéo de refus n'a pas été rejoué. N03 n'est pas reçu.
+
+# As-built — réception fonctionnelle bornée du Journal (05/12/2026)
+
+**DEV ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, réception bornée prononcée par Morris le 05/12/2026 sur `8381029883d8db4973434b32eb27ca1a71ff5426`, build DEV `lES-9GAY23NbNuye9uBQm`. [Handoff livraison DEV](https://github.com/mcleland147/sfia-workspace/blob/be59c0a80fdc2c3427b21f39a75a1a70bb544d0c/sfia-review-handoff/latest-chatgpt-review.md).
+
+Observations : ouverture de la contradiction dans le sous-sujet, continuité, résolution sur message Pilote, correction du scénario et consolidation du parent sur demande ; navigation exacte après envoi validée par Morris. Dernier tour : production LIMITÉE (4 succès, 1 refus), sans annulation du succès de la synthèse. Contradiction absente de la vue ouverte après résolution ; historique DB non confirmé. Pas de migration. Réserves : motif du refus, provenance documentaire par ID et couverture non exercée ; voir dossier de qualification. RECETTE non livrée à ce checkpoint.
+
+# As-built — restitution et navigation (05/12/2026)
+
+Complément du candidat `c572680c`. Le Journal continue d'afficher la relation admise du sous-sujet. La phrase du tour ne présente plus cette relation comme échouée lorsqu'une autre relation, sur un autre sujet, est refusée. Une révision sans provenance établie ne clôt rien. Le lien vers un message exact n'est plus ramené en bas par un envoi antérieur. Pas de migration. Le dépliage des acquis est inchangé.
+
+# As-built — qualification et message exact (05/12/2026)
+
+Complément du candidat `ae6709af`. Le Journal continue d'afficher les relations admises. La lecture approfondie d'un sujet les restitue aussi. Une résolution factuelle exige une source du Pilote ou une révision documentaire qui n'est pas produite par Nora. Le lien « Ouvrir ce message exact » ouvre Travail sur ce message. L'ouverture classique du fil reste en bas. Le dépliage des acquis longs est inchangé. Pas de migration.
+
+# As-built — cycle de vie des relations (05/12/2026)
+
+Complément du candidat `a9e335c3`, même branche. La clôture d'une contradiction est un événement `KNOWLEDGE_RELATION_RESOLVED` seulement si Nora la qualifie FACTUAL et cite une source accessible. Le dépliage des acquis n'est pas rouvert. Pas de migration. N03 bloqué.
+
+# As-built — cohérence sémantique du Journal (05/12/2026)
+
+Les contradictions du Journal ne sont plus calculées par recouvrement de mots. Elles proviennent d'une qualification Nora admise, historisée dans les événements de sujet déjà existants. Une synthèse compatible n'est plus refusée par ce calcul. Un acquis n'est remplacé que si Nora désigne celui qu'il corrige. Le dépliage d'un acquis long n'affiche plus l'extrait et le texte intégral en même temps. Pas de migration. N03 reste bloqué. RECETTE inchangée.
+
 # As-built — hauteur des espaces Documents Nora (05/12/2026)
 
 Morris a constaté en RECETTE Procura que la bibliothèque et la lecture s'arrêtaient avant le bas de l'espace principal. La grille était tenue à 634 px et le corps de lecture à 560 px. Le correctif fait occuper aux panneaux la hauteur restante du shell, avec défilement interne. Les proportions 70/30, les actions et les parcours métier sont inchangés. Figma n'était pas disponible dans cette session. La référence utilisée est le contrat Git de la page 08 et le delta explicite de Morris. Réception visuelle Morris prononcée le 05/12/2026 sur le candidat livré `131f4eac` (RECETTE `XMT3gYy4lti5CIgYu3bWO` rapportée). Réception bornée de la hauteur documentaire ; Figma non consulté, suite Playwright Documents non rejouée, comparaison longue à vérifier. Aucune adoption. [Handoff UX](https://github.com/mcleland147/sfia-workspace/blob/cf13e298e25a2e49098542d340f316bcf83b1941/sfia-review-handoff/latest-chatgpt-review.md).
