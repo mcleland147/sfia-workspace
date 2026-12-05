@@ -1,125 +1,118 @@
-# Revue — cohérence sémantique de la mémoire projet
+# Revue — cycle de vie des relations de connaissance
 
 Date : 2026-12-05
-Mandat : macro-lot correctif, livraison DEV. Pas de RECETTE, pas de PR, pas de reprise N03.
-Profil : Standard. Cycle 08. Typologie INC.
+Mandat : complément du macro-lot de cohérence sémantique. Pas de RECETTE, pas de PR, pas de reprise N03.
+Profil : Standard. Cycle 08.
 
-## 1. Décision et Git
-
-Morris a validé : Nora juge le sens ; Studio garantit les invariants ; une heuristique lexicale ne décide plus d'une contradiction ni d'un remplacement ; pas de nouveau moteur ; pas de migration si le modèle existant suffit.
+## 1. Git
 
 | Repère | Valeur |
 | --- | --- |
-| Dépôt | mcleland147/sfia-workspace |
-| main | 8f8001420818415b9e986c55cf96bb98704b57d4 |
-| Parent documentaire | 5660c0bcbc8c377289042b990ac393b33833be40, inchangé |
 | Branche | fix/next-knowledge-semantic-consistency |
-| Commit | a9e335c37e8e6dc4a31bfdb10a89f11bcb43ae52 |
-| Parent | 5660c0bc |
-| Arbre | f42d6d35ddfdd5f3fa7961b2e1672672f5ec94b1 |
-| web | d88665421dd6f4211923751f5083242b6a72b78c |
-| web/src | fcd2e999cc799722e1569187baeda3abdba40308 |
-| Distant | origin/fix/next-knowledge-semantic-consistency = a9e335c3 |
-| Handoff précédent | a6a6c7ce2cfc8d4d4abb40bb874469d74fc9a932 |
+| Commit | ae6709af7ec867ca3501706fc540d346f31f6687 |
+| Parent | a9e335c37e8e6dc4a31bfdb10a89f11bcb43ae52 |
+| Arbre | 6d0117ec4d7a70f43bc623b7bbf03ed26d038498 |
+| web | a186fe8b0e2b17e7a7f9049f15255317a7fe072f |
+| web/src | e50b7626ced3080cf59f81ce93d5db72488dc875 |
+| main | 8f8001420818415b9e986c55cf96bb98704b57d4 |
+| Parent documentaire | 5660c0bc, inchangé |
+| Handoff précédent | 53d27b56c5792d2c0bdf49e2113881f6d3652f33 |
 
-Le commit est descendant de main. Le diff de code est celui du parent documentaire vers a9e335c3 : 20 fichiers, +1388 / −370. Aucun fichier hors liste autorisée. Aucune migration. Branche documentaire d'origine non modifiée. Pas de push de main.
+Le complément est un fast-forward. Aucun fichier hors liste. `ProjectJournal.tsx` et `tokens.css` ne sont pas retouchés. Aucune migration.
 
-Lien : https://github.com/mcleland147/sfia-workspace/commit/a9e335c37e8e6dc4a31bfdb10a89f11bcb43ae52
+Lien : https://github.com/mcleland147/sfia-workspace/commit/ae6709af7ec867ca3501706fc540d346f31f6687
 
-## 2. Contrat retenu
+Diff du complément : 19 fichiers, +1058 / −63, de `a9e335c3` à `ae6709af`.
 
-Pas de nouvelle table. Une contradiction durable est un événement du journal D4 déjà existant, `knowledge_subject_events`.
+## 2. Écarts et contrat retenu
 
-Types : `KNOWLEDGE_RELATION_ASSERTED` et `KNOWLEDGE_RELATION_RESOLVED`.
-Payload version 1 : identifiants des deux acquis, sujet, projet, motif, portée, provenance, operationId, generationId, preuve de résolution éventuelle.
+### Résolution
 
-Règles :
+Nora doit qualifier `resolutionQualification` : `FACTUAL`, `NOT_RESOLUTIVE` ou `AUTHORITY`. Une clôture FACTUAL exige une justification et `resolutionSourceIds`. Studio vérifie que chaque identifiant est un message accessible du projet. Le message du tour n'est pas utilisé s'il n'est pas cité. `NOT_RESOLUTIVE` et l'absence de qualification laissent la relation ouverte. `AUTHORITY` la laisse ouverte et n'écrit ni décision ni restriction.
 
-- Nora propose `parameters.materialContradiction` avec `leftRef`, `rightRef`, `reason`, `disposition` OPEN ou RESOLVED, portée optionnelle.
-- Une référence est un acquis existant ou l'identifiant d'une intention ACQUIS du même tour, résolue après écriture.
-- Les deux acquis doivent appartenir au même propriétaire, à la même préparation, au même projet et au même sujet.
-- Une assertion OPEN n'est admise que si les deux acquis sont CURRENT.
-- Un second OPEN sur la même paire ne crée pas un second événement.
-- Un tour sans ce champ, ou avec `contradictions[]` vide, ne supprime rien. Ce tableau reste une note d'investigation.
-- RESOLVED exige une preuve textuelle et une source message réellement présente dans le projet. Une déclaration Nora seule ne clôt pas.
-- Le dernier événement valide gagne. Un RESOLVED sans OPEN préalable est ignoré.
-- L'admission ne crée ni ne modifie de HumanDecision. Le compte est vérifié dans la transaction.
-- Après une fusion de sujet, la projection suit les acquis déplacés.
-- Un acquis d'un autre projet est refusé.
+### Vagues
 
-Complément, connaissance indépendante et incertitude restent des acquis ou des points ouverts. La correction reste `supersedesAcquisId`. Sans cet identifiant, rien n'est remplacé. La cible doit être CURRENT, du même sujet et du même projet. Sinon l'écriture échoue, sans repli lexical.
+Le conducteur conserve `createdAcquisByIntentId` d'une vague à l'autre et le passe à `maybeCapitalizeFromExchange`. `rewriteConfirmedAcquisRefs` remplace l'identifiant d'intention par l'acquis confirmé. Une intention intégrée qui n'a pas produit d'acquis bloque la référence. Un acquis réussi et une relation échouée sur la même intention donnent PARTIAL, qui ne satisfait pas une dépendance.
 
-La synthèse n'est plus refusée parce que des mots se recouvrent. Elle est refusée si elle dit qu'un fait est établi alors qu'une contradiction admise est ouverte ou que la source est inaccessible, candidate, non vérifiée ou épistémiquement limitée. La contradiction ouverte reste visible à part dans le Journal. Les révisions, `operationId`, `expectedRevision` et la barrière de tour sont inchangés. Les synthèses du lot sont écrites après les acquis et les relations du même tour.
+### Restitution
 
-`detectAcquisContradictions` et `findSupersedeCandidate` n'ont plus de chemin d'effet. `tokenizeIntent` reste un indice de rapprochement des points ouverts, sans décider d'une incompatibilité.
+`knowledge_relation` a un libellé « contradiction ». Le texte dit si elle reste ouverte, si elle est résolue sur la source qualifiée, ou pourquoi elle est refusée. Les identifiants techniques ne sont pas dans la phrase.
 
-Le refus FACT sans source indépendante est conservé.
+### Reprise
 
-## 3. Reproduction avant correction
+`reconstituteConfirmedD4Effects` retrouve une relation seulement si `generationId` du payload correspond. Un message partagé avec une autre génération ne l'attribue pas.
 
-Sur l'arbre initial, les trois acquis Procura produisaient deux paires : seuils contre « jamais », et validation DSI contre « jamais ». « Paris compte 150 collaborateurs » et « Lyon compte 200 collaborateurs » étaient sélectionnés par l'heuristique numérique (deux tokens communs, nombres différents).
+### Contexte cognitif
 
-## 4. UX
+`selectRelevantKnowledgeContext` ajoute jusqu'à trois lignes `CONTRADICTION_OUVERTE` lorsque la relation touche un acquis ou un sujet déjà sélectionné. L'outil `read_subject_knowledge` n'a pas été modifié : son fichier est hors de la liste autorisée. C'est une réserve, pas un second moteur.
 
-`ProjectJournal.tsx` : au-delà de 160 caractères, l'état fermé montre l'aperçu ; l'état ouvert montre « Replier » et le texte intégral une fois. Même composant pour la liste principale, la liste supplémentaire et les deux largeurs de vue. Aucune donnée modifiée.
+### Transactions
 
-Navigateur DEV, projet Equipéo `proj_f25869b4`, sous-sujet « Arrivées, départs et restitutions », viewport du navigateur agent :
+La supersession revérifie l'acquis sous `FOR UPDATE` avant d'écrire. L'admission revérifie les deux acquis sous verrou après le verrou du sujet. Un acquis qui n'est plus CURRENT refuse l'ouverture. L'événement historique n'est pas converti en résolution. À timestamps égaux, l'ordre suit l'identifiant d'événement. Un RESOLVED sans OPEN préalable est ignoré.
 
-- Fermé : aperçu « Les RH peuvent transmettre le fichier Excel des arrivées et départs deux fois p… ».
-- Ouvert : bouton « Replier » et le texte intégral une seule fois.
-- Vue agrandie : le même contrôle et le même texte unique.
-- Repli : retour à l'aperçu.
+Le comptage des décisions et restrictions dans la transaction détecte une écriture accidentelle. Le module n'a pas de chemin d'écriture vers ces tables.
 
-Figma non consulté. La liste supplémentaire n'était pas peuplée sur ce sujet ; elle appelle le même composant.
+## 3. Oracles
 
-## 5. Preuves exécutées
+Base `sfia_next_e2e`, port 5433.
 
-Base de test `sfia_next_e2e` sur 5433. Aucune écriture DEV ni RECETTE par les tests.
+| Oracle | Résultat |
+| --- | --- |
+| QA-C01 sans source constitutive | FAILED `RELATION_RESOLUTION_SOURCE_REQUIRED`, contradiction toujours ouverte |
+| QA-C02 message présent mais NOT_RESOLUTIVE | FAILED `RELATION_RESOLUTION_NOT_QUALIFIED`, pas de clôture |
+| QA-C03 FACTUAL avec le message lu, alors que le message du tour est un autre | AVAILABLE, assertion et résolution toutes deux présentes, Journal sans contradiction courante |
+| QA-C04 AUTHORITY | FAILED `RELATION_AUTHORITY_REQUIRES_D6`, décisions et restrictions inchangées |
+| QA-C05 source absente | FAILED `RELATION_RESOLUTION_SOURCE_UNVERIFIED` |
+| QA-C06 vague suivante | `priorConfirmedAcquisByIntent` résout `paris` vers l'acquis confirmé, relation AVAILABLE. Le conducteur passe cette map : le fichier `conversation/service.ts` contient l'appel |
+| QA-C07 référence non confirmée | le séquenceur bloque l'intention |
+| QA-C08 acquis réussi et relation échouée | PARTIAL |
+| QA-C09 restitution | « reste ouverte » et « source constitutive », aucun `acq_` ni `krel:` dans le texte |
+| QA-C10 reconstitution | la génération `gen-wave-2` retrouve la relation ; `gen-other` avec le même message ne la retrouve pas |
+| QA-C11 continuité | `selectRelevantKnowledgeContext` émet `CONTRADICTION_OUVERTE` |
+| QA-C12 silence et rejeu | conservés par la suite du premier correctif, toujours verte |
+| QA-C13 deux supersessions simultanées | une AVAILABLE, une FAILED `SUPERSEDES_NOT_CURRENT` |
+| QA-C14 admission et supersession simultanées | l'acquis de base finit SUPERSEDED, aucune relation présentée comme résolue |
+| QA-C15 timestamps égaux | l'identifiant d'événement départage ; un RESOLVED isolé est ignoré |
+| QA-C16 historique | un OPEN dont l'acquis n'est plus courant n'est pas une résolution |
+| QA-C17 synthèse dépendante | une relation FAILED bloque l'intention de synthèse qui en dépend |
+| QA-C18 non-régression | suite sémantique 5/5, révisions Journal 19/19, admission D4/D7 PostgreSQL 7/7, admission unitaire 3/3 |
 
-PostgreSQL `knowledge-semantic-consistency.pg.test.ts` : 5 tests passés.
+Le jugement LIVE de Nora n'est pas exercé. Une qualification injectée ne prouve pas que le modèle émettra `resolutionQualification` et les bonnes sources.
 
-- QA-01 / QA-02 : trois acquis compatibles, dont une phrase avec « jamais », restent CURRENT. Synthèse révision 2, statut AVAILABLE, aucune contradiction projetée, aucune supersession.
-- QA-07 / QA-08 / QA-09 / QA-10 : Paris 150 et Lyon 200 restent courants. Une référence inconnue échoue. Une correction explicite passe l'ancien acquis en SUPERSEDED et le conserve.
-- QA-03 / QA-04 / QA-05 / QA-06 / QA-13 / QA-18 : contradiction admise visible, survivant à un tour silencieux, rejeu sans second événement, résolution sans message réel refusée, résolution avec message du projet acceptée, nombre de HumanDecision inchangé.
-- QA-11 : epistemic established reste HYPOTHESIS, motif FACT_PROMOTION_REFUSED_NO_INDEPENDENT_SOURCE.
-- QA-15 / QA-16 : après fusion, la contradiction suit le sujet cible. Une référence d'un autre projet est refusée.
+## 4. UX préservée
 
-`journal-d4-revisions.pg.test.ts` passé, y compris la supersession explicite et le nouveau J-C06 : le recouvrement lexical ne refuse pas « il est établi » ; une contradiction admise le refuse ; une synthèse qui ne prétend pas que le conflit est tranché est acceptée.
+Aucune modification de `ProjectJournal.tsx` ni de `tokens.css`. Journal DEV Equipéo rechargé après le nouveau build : l'acquis long est d'abord un aperçu, puis « Replier » et le texte intégral une seule fois.
 
-`journal-cognition.test.ts` passé. Le pli des événements ignore un payload invalide et ne résout pas sans OPEN préalable. Une source git candidate refuse encore « c'est confirmé ».
-
-Trois tests unitaires d'admission D4/D7 passés. Le code d'admission n'a pas été modifié. La suite PostgreSQL d'admission n'a pas été rejouée.
-
-Build Next réussi. ESLint du build : avertissements préexistants, pas d'échec. `tsc` sur `src/` : aucune erreur introduite. Des erreurs de typage préexistantes restent dans des tests hors de ce lot.
-
-Non exécuté : jugement LIVE de Nora, concurrence réelle de deux transactions simultanées, suite Playwright Journal complète. Le verrou `FOR UPDATE` sur le sujet sérialise l'admission. QA-14 est donc couvert par le mécanisme et par le rejeu séquentiel, pas par une charge parallèle.
-
-Oracle modifié, justifié : J-C06 ne traite plus le couple lexical GitHub comme une contradiction. Le test « ACQUIS seuls » attendait une synthèse automatique dont la fonction existe mais n'a aucun appelant, y compris sur main. Le test vérifie désormais qu'une synthèse n'est écrite que si Nora la propose. Le test unitaire qui cherche « vise ≤220 » dans le prompt échoue déjà sur la baseline : cette phrase n'y est pas. Non modifié.
-
-## 6. DEV
+## 5. DEV
 
 | Champ | Valeur |
 | --- | --- |
 | URL | http://127.0.0.1:3100 |
-| SHA | a9e335c37e8e6dc4a31bfdb10a89f11bcb43ae52 |
-| Build | sxVGDxn7TbA7cPR8RBkaN |
-| PID | 68647 |
+| SHA | ae6709af7ec867ca3501706fc540d346f31f6687 |
+| Build | AwX5Vyi2Ll3v8ICF01Wuz |
+| PID | 77669 |
 | Base | 127.0.0.1:5433 / sfia_next_dev |
-| Schéma | 031, inchangé |
+| Schéma | 031 |
 | Version | 0.0.0-dev |
-| Login page | HTTP 200, marqueur de build présent |
-| Ancien DEV | PID 32175 arrêté. Son arbre de build reste en place pour retour arrière. |
+| Login | HTTP 200, marqueur de build présent |
 
-RECETTE inchangée : PID 33403, build XMT3gYy4lti5CIgYu3bWO, port 3200. Procura : 2 documents, 8 acquis CURRENT, synthèse du sous-sujet toujours en une révision, contrat `tctr_916d77f8-c56c-4881-a074-610afe7e2819` DRAFT version 1. Aucune synthèse générée, aucun acquis modifié.
+Ancien DEV `sxVGDxn7TbA7cPR8RBkaN` / PID 68647 arrêté. Son arbre de travail reste en place.
 
-## 7. Historique et réserves
+RECETTE inchangée : PID 33403, build `XMT3gYy4lti5CIgYu3bWO`. Procura : 2 documents, 8 acquis courants, 1 synthèse sur le sous-sujet, contrat `tctr_916d77f8-c56c-4881-a074-610afe7e2819` DRAFT v1.
 
-Les fausses contradictions Procura ne sont pas des lignes. Elles disparaîtront à la lecture quand ce code sera en RECETTE. La synthèse v2 n'est pas réécrite. Elle attend un échange ultérieur.
+## 6. Régularisation du premier correctif
 
-Réserves : Nora LIVE n'a pas été observée en train d'émettre `materialContradiction`. Tant qu'elle ne le fait pas, une vraie contradiction ne sera pas affichée. Le prompt le demande. C4/C5, révocation, WEB/PDF, modèle appliqué UNVERIFIED, délégation LIVE, Git LIVE, FinOps et le ruleset sans gate Next restent ouverts. N03 BLOCKED. N03-02 ON HOLD.
+Le handoff `53d27b56` décrivait `a9e335c3` sans coller le module entier. Ce module est `web/src/domains/knowledge/knowledge-relations.ts`. Le complément l'étend ; il ne le remplace pas. Les tests PostgreSQL du premier lot restent dans `knowledge-semantic-consistency.pg.test.ts` et passent encore, avec une seule adaptation : la résolution réussie cite désormais explicitement sa source et la qualification FACTUAL. Le dépliage observé le 05/12 sur Equipéo, puis revu après ce build, montre l'aperçu puis le texte unique.
+
+## 7. Réserves
+
+- `read_subject_knowledge` ne liste pas encore les contradictions. Le contexte initial du tour, lui, les reçoit.
+- Nora LIVE n'a pas été observée.
+- C4/C5, révocation, WEB/PDF, modèle UNVERIFIED, délégation et Git LIVE, FinOps, ruleset sans gate Next, Figma non relu : inchangés.
+- N03 BLOCKED.
 
 ## 8. Verdict
 
 DEV DELIVERED WITH RESERVES — READY FOR MORRIS TEST
 
-Aucune réception anticipée. Aucune livraison RECETTE. Aucune PR. N03 non repris.
+Aucune réception anticipée. Aucune livraison RECETTE. Aucune PR.
