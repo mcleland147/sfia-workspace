@@ -29,8 +29,11 @@ const OPERATIONAL_SUCCESS = new Set(["AVAILABLE", "APPLIED", "CREATED", "UPDATED
 /** Pilot-facing reason. Internal codes stay out of the conversation. */
 function pilotFacingReason(reason: string): string {
   if (!reason) return "";
-  if (reason === "RELATION_OPEN_ADMITTED" || reason === "RELATION_ALREADY_RECORDED") {
+  if (reason === "RELATION_OPEN_ADMITTED") {
     return "la contradiction est enregistrée et reste ouverte";
+  }
+  if (reason === "RELATION_ALREADY_RECORDED") {
+    return "la contradiction était déjà ouverte";
   }
   if (reason === "RELATION_RESOLVED_ADMITTED") {
     return "la contradiction a été résolue sur la source explicitement qualifiée";
@@ -38,8 +41,14 @@ function pilotFacingReason(reason: string): string {
   if (reason === "RELATION_RESOLUTION_NOT_QUALIFIED" || reason === "RELATION_RESOLUTION_SOURCE_REQUIRED") {
     return "la résolution n'est pas qualifiée par une source constitutive";
   }
-  if (reason === "RELATION_RESOLUTION_SOURCE_UNVERIFIED") {
-    return "la source citée pour la résolution n'est pas accessible dans le projet";
+  if (reason === "RELATION_RESOLUTION_SOURCE_UNVERIFIED" || reason === "RELATION_REF_UNRESOLVED") {
+    return "la référence citée pour la contradiction n'est pas accessible dans le projet";
+  }
+  if (reason === "RELATION_RESOLUTION_SOURCE_NOT_INDEPENDENT") {
+    return "une contribution de Nora ne suffit pas à résoudre la contradiction";
+  }
+  if (reason === "RELATION_RESOLUTION_SOURCE_DERIVED") {
+    return "un document produit par Nora ne suffit pas à résoudre la contradiction";
   }
   if (reason === "RELATION_AUTHORITY_REQUIRES_D6") {
     return "ce conflit relève d'une décision du Pilote";

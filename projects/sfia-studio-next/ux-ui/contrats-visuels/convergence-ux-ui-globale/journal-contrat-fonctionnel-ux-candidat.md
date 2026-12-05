@@ -348,7 +348,7 @@ La topologie de persistance, les API, les structures de données, les index éve
 | Correction ou contradiction après plusieurs semaines | La synthèse pertinente évolue sans effacer la source/histoire ni affirmer une validation inexistante ; parent réévalué si nécessaire | **CONTRAT R1/R2 / CIBLE À ÉPROUVER** |
 | Un sujet est renommé, fusionné ou séparé | Les synthèses et sources pertinentes restent trouvables ; l'autorité des décisions est intacte | **CONTRAT R1/R2, UX À DÉFINIR** |
 | Une question demeure ouverte dans un sujet ancien | Elle est visible dans son contexte et retrouvable via l'accès transversal | **CONTRAT R1/R2, UX À DÉFINIR** |
-| Un échange clé vieux de centaines de messages est choisi | Le fil Nora montre le message exact et son contexte, puis un retour au sujet est possible | **CIBLE UX — NON PROUVÉE** |
+| Un échange clé vieux de centaines de messages est choisi | Le fil Nora montre le message exact et son contexte, puis un retour au sujet est possible. Delta Morris 05/12/2026 : ce lien est prioritaire sur le retour ordinaire en bas du fil. | **IMPLÉMENTÉ — épreuve viewport dans le lot, pas une réception Morris** |
 | Une référence de conversation n'est plus autorisée | Le Journal n'affiche pas de contenu privé ni de faux lien de navigation | **CONTRAT R2 / CAS NÉGATIF** |
 | Sujet comportant une décision D6 | Le lien expose l'acte actuel sans transformer la synthèse en décision | **CONTRAT R1/R2, UX À DÉFINIR** |
 | Projet sans source Git connectée | Les sujets et échanges restent utiles ; absence Git explicitée si pertinente | **CONTRAT R1/R3** |

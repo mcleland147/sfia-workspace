@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## Complément 05/12/2026 — qualification, provenance, conduction et navigation
+
+Le conducteur conversationnel, transport substitué, admet dans un seul tour une relation qui référence un acquis créé dans une vague précédente de la même génération. PostgreSQL refuse la clôture par un message assistant et par une révision de Nora, et l'accepte sur une révision primaire. `read_subject_knowledge` relit la relation ouverte. Le positionnement dans le viewport est une épreuve navigateur distincte des tests d'état. Le jugement LIVE de Nora n'est pas exercé. DEV-01 reste PASS sur son scénario. DEV-02 reste PARTIAL. N03 BLOCKED.
+
 ## Complément 05/12/2026 — preuves du cycle de vie
 
 Les oracles QA-C01 à QA-C17 sont exécutés sur `sfia_next_e2e` ou sur le séquenceur réel des vagues. La concurrence de supersession est un `Promise.all` de deux transactions. Le jugement LIVE de Nora n'est pas exercé. N03 reste bloqué.

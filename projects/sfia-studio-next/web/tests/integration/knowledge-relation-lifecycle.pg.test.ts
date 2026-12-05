@@ -22,6 +22,7 @@ import {
 } from "@/domains/knowledge/service";
 import { getJournalProjection } from "@/domains/knowledge/journal";
 import { loadKnowledgeRelationStates } from "@/domains/knowledge/knowledge-relations";
+import { savePreparationDocument } from "@/domains/document/service";
 import { createProjectCommand } from "@/domains/preparation/create-project";
 import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
 
@@ -496,5 +497,148 @@ describe("knowledge relation lifecycle (PG)", () => {
     );
     const base = projection.knowledge.acquis.find((row) => row.id === baseId);
     expect(base?.status).toBe("SUPERSEDED");
+  });
+
+  it("QA-R01 QA-R04 QA-R05 a Nora message or Nora document cannot close a relation", async () => {
+    const pilotId = await seedPilot("QA-R-source");
+    const { prep, projectId } = await seedLinkedProject(pilotId, "Provenance");
+    const pilotMessageId = await seedMessage(
+      pilotId,
+      prep.id,
+      projectId,
+      "Le règlement du siège retient la validation financière préalable.",
+    );
+    const conversationId = (
+      await db
+        .select({ conversationId: messages.conversationId })
+        .from(messages)
+        .where(eq(messages.id, pilotMessageId))
+    )[0]!.conversationId;
+    const noraMessageId = newId("msg");
+    await db.insert(messages).values({
+      id: noraMessageId,
+      conversationId,
+      role: "assistant",
+      content: "Je recommande de retenir la validation financière, sans pièce indépendante.",
+      status: "COMPLETE",
+      ordinal: 2,
+    });
+    await openPair(pilotId, prep.id);
+    const projection = await getJournalProjection(pilotId, projectId);
+    const pair = projection.contradictions[0]!;
+
+    const noraMessage = await maybeCapitalizeFromExchange(pilotId, prep.id, {
+      userText: "Peux-tu trancher ?",
+      assistantText: "Ma recommandation ne constitue pas la preuve.",
+      generationId: `gen-r01-${newId("g")}`,
+      userMessageId: pilotMessageId,
+      assistantMessageId: noraMessageId,
+      proposals: [
+        {
+          intentId: "nora-msg",
+          kind: "RELATION",
+          statement: "La recommandation de Nora ne constitue pas une preuve indépendante.",
+          epistemic: "recommended",
+          materialContradiction: {
+            leftRef: pair.leftAcquisId,
+            rightRef: pair.rightAcquisId,
+            reason: "La recommandation de Nora ne constitue pas une preuve indépendante.",
+            disposition: "RESOLVED",
+            resolutionQualification: "FACTUAL",
+            resolutionSourceIds: [noraMessageId],
+            resolutionProof: "Nora recommande la validation financière préalable.",
+          },
+        },
+      ],
+    });
+    expect(noraMessage.capitalisations.find((row) => row.intentId === "nora-msg")?.reason).toBe(
+      "RELATION_RESOLUTION_SOURCE_NOT_INDEPENDENT",
+    );
+
+    const derived = await savePreparationDocument(
+      pilotId,
+      prep.id,
+      "Synthèse Nora",
+      "# Synthèse\n\nNora recommande la validation financière sans pièce primaire.",
+      undefined,
+      {
+        correlationKey: `derived-${newId("k")}`,
+        provenance: { sourceKind: "nora", contributionKind: "nora_analysis" },
+      },
+    );
+    expect(derived.status).toBe("AVAILABLE");
+    if (derived.status !== "AVAILABLE") return;
+    const derivedAttempt = await maybeCapitalizeFromExchange(pilotId, prep.id, {
+      userText: "La synthèse suffit-elle ?",
+      assistantText: "Non.",
+      generationId: `gen-r05-${newId("g")}`,
+      userMessageId: pilotMessageId,
+      assistantMessageId: noraMessageId,
+      proposals: [
+        {
+          intentId: "derived",
+          kind: "RELATION",
+          statement: "Une synthèse de Nora ne remplace pas la pièce primaire.",
+          epistemic: "recommended",
+          materialContradiction: {
+            leftRef: pair.leftAcquisId,
+            rightRef: pair.rightAcquisId,
+            reason: "Une synthèse de Nora ne remplace pas la pièce primaire.",
+            disposition: "RESOLVED",
+            resolutionQualification: "FACTUAL",
+            resolutionSourceIds: [derived.revisionId],
+            resolutionProof: "La synthèse recommande la validation sans citer de pièce primaire.",
+          },
+        },
+      ],
+    });
+    expect(derivedAttempt.capitalisations.find((row) => row.intentId === "derived")?.reason).toBe(
+      "RELATION_RESOLUTION_SOURCE_DERIVED",
+    );
+
+    const primary = await savePreparationDocument(
+      pilotId,
+      prep.id,
+      "Règlement du siège",
+      "# Règlement\n\nLa validation financière précède l'engagement.",
+      undefined,
+      {
+        correlationKey: `primary-${newId("k")}`,
+        provenance: { sourceKind: "message", sourceId: pilotMessageId },
+      },
+    );
+    expect(primary.status).toBe("AVAILABLE");
+    if (primary.status !== "AVAILABLE") return;
+    const sourced = await maybeCapitalizeFromExchange(pilotId, prep.id, {
+      userText: "Le règlement tranche.",
+      assistantText: "La révision citée est admissible.",
+      generationId: `gen-r04-${newId("g")}`,
+      userMessageId: pilotMessageId,
+      assistantMessageId: noraMessageId,
+      proposals: [
+        {
+          intentId: "primary",
+          kind: "RELATION",
+          statement: "Le règlement du siège retient la validation financière préalable.",
+          epistemic: "hypothesized",
+          materialContradiction: {
+            leftRef: pair.leftAcquisId,
+            rightRef: pair.rightAcquisId,
+            reason: "Le règlement du siège retient la validation financière préalable.",
+            disposition: "RESOLVED",
+            resolutionQualification: "FACTUAL",
+            resolutionSourceIds: [primary.revisionId],
+            resolutionProof: "La révision du règlement retient la validation financière avant l'engagement.",
+          },
+        },
+      ],
+    });
+    expect(sourced.capitalisations.find((row) => row.intentId === "primary")?.status).toBe(
+      "AVAILABLE",
+    );
+    const after = await getJournalProjection(pilotId, projectId);
+    expect(after.contradictions).toHaveLength(0);
+    const states = await loadKnowledgeRelationStates(pilotId, [prep.id], after.knowledge.acquis);
+    expect(states.some((state) => state.disposition === "RESOLVED")).toBe(true);
   });
 });

@@ -116,13 +116,37 @@ test.describe("Journal V4 — données métier non vides (E06-01 + §5)", () => 
     await expect(sourceChip).toHaveAttribute("data-author", /.+/);
     await expect(sourceChip.locator(".journal-source-cta")).toContainText(/message exact/i);
     await sourceChip.click();
-    await expect(page).toHaveURL(/surface=travail/, { timeout: 15000 });
+    await expect(page).toHaveURL(new RegExp(`surface=travail.*message=${seed.earlyMessageId}`), {
+      timeout: 15000,
+    });
     await expect(page.getByTestId("nora-workspace")).toBeVisible({ timeout: 15000 });
     const targetMsg = page.locator(`[data-message-id="${seed.earlyMessageId}"]`);
     // J-C13 Option B (CI): durable deep-link oracle — exact message identity + anti-end-scroll
-    // + draft continuity. Ephemeral data-journal-focus (~2s product retry) is NOT required in CI
-    // under web/src freeze; highlight paint remains a governed reserve / local DEV proof.
+    // + draft continuity. The message must sit in the thread viewport, not only in the DOM.
     await expect(targetMsg).toBeVisible({ timeout: 30000 });
+    const inView = async () =>
+      targetMsg.evaluate((el) => {
+        const thread = el.closest("[data-testid='nora-thread']");
+        if (!(thread instanceof HTMLElement)) return null;
+        const message = el.getBoundingClientRect();
+        const frame = thread.getBoundingClientRect();
+        return {
+          top: message.top,
+          bottom: message.bottom,
+          frameTop: frame.top,
+          frameBottom: frame.bottom,
+          distanceFromEnd: thread.scrollHeight - thread.scrollTop - thread.clientHeight,
+        };
+      });
+    const placed = await inView();
+    expect(placed).not.toBeNull();
+    expect(placed!.top).toBeGreaterThanOrEqual(placed!.frameTop - 8);
+    expect(placed!.top).toBeLessThan(placed!.frameBottom);
+    expect(placed!.distanceFromEnd).toBeGreaterThan(80);
+    await page.screenshot({
+      path: "/tmp/sfia-journal-focus-after.png",
+      fullPage: false,
+    });
     await expect(page.getByTestId("thread-draft")).toHaveValue(draftBefore);
     const ids = await page.locator("[data-message-id]").evaluateAll((els) =>
       els.map((e) => e.getAttribute("data-message-id")),
@@ -130,8 +154,13 @@ test.describe("Journal V4 — données métier non vides (E06-01 + §5)", () => 
     expect(ids.includes(seed.earlyMessageId)).toBe(true);
     expect(ids[ids.length - 1]).not.toBe(seed.earlyMessageId);
     // After suppress window: exact message still present, draft intact, still not last.
-    await page.waitForTimeout(5600);
+    await page.waitForTimeout(2500);
     await expect(targetMsg).toBeVisible();
+    const held = await inView();
+    expect(held).not.toBeNull();
+    expect(held!.top).toBeGreaterThanOrEqual(held!.frameTop - 8);
+    expect(held!.top).toBeLessThan(held!.frameBottom);
+    expect(held!.distanceFromEnd).toBeGreaterThan(80);
     await expect(page.getByTestId("thread-draft")).toHaveValue(draftBefore);
     const idsAfter = await page.locator("[data-message-id]").evaluateAll((els) =>
       els.map((e) => e.getAttribute("data-message-id")),

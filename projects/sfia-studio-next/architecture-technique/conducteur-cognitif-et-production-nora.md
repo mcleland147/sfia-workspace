@@ -1,3 +1,7 @@
+# Complément 05/12/2026 — qualification, lecture et conduction
+
+Le statut hypothesized, recommended, established ou limited ne décide pas à lui seul d'une contradiction. Deux hypothèses incompatibles sur la même portée peuvent être proposées ouvertes. Nora émet `parameters.materialContradiction` lorsqu'elle conserve cette incompatibilité. L'absence du champ ne crée rien. `read_subject_knowledge` restitue les relations admises du sujet, avec identifiants, motifs, état, actualité et provenance, par pages de huit. Cette lecture n'écrit pas. Une résolution FACTUAL cite un message du Pilote ou une révision documentaire accessible qui n'est pas une contribution de Nora. Le conducteur, avec un transport substitué, crée l'acquis puis admet la relation dans une vague suivante du même tour et de la même génération. L'effet de relation reste distinct de l'effet d'acquis. Le comportement LIVE de Nora reste un gate séparé.
+
 # Complément 05/12/2026 — cycle de vie d'une contradiction
 
 Nora qualifie la résolution (`FACTUAL`, `NOT_RESOLUTIVE` ou `AUTHORITY`) et cite les sources constitutives. Studio vérifie qu'elles appartiennent au projet. Il ne prend pas le message du tour comme preuve. Le conducteur conserve l'identité des acquis confirmés d'une vague à l'autre. Une relation déjà écrite se retrouve par l'identifiant de génération.

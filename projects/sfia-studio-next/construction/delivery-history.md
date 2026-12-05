@@ -1,3 +1,13 @@
+## delivery_id: DELIV-2026-12-05-STUDIO-NEXT-KNOWLEDGE-QUALIFICATION-AND-JOURNAL-NAV
+
+- **Date** : 05/12/2026. Complément du candidat `ae6709af`. DEV uniquement. RECETTE non livrée.
+- **Nature** : PATCH. Une incompatibilité conservée dans la mémoire est proposée comme relation D4, y compris entre deux hypothèses. La lecture d'un sujet restitue les relations admises. Une résolution factuelle n'accepte ni un message de Nora ni un document qu'elle a produit. Le conducteur réel enchaîne, dans un même tour et une même génération, la création d'un acquis et la relation qui le référence. La restitution conserve la relation à côté de l'acquis. Depuis le Journal, ouvrir un message exact place ce message dans le fil ; une ouverture ordinaire de Travail reste en fin de fil.
+- **Persistance** : mêmes événements D4, payload v1. Aucune migration. Aucune correction rétroactive d'Equipéo ou de Procura.
+- **Versioning** : 0.0.0-dev. Schéma 031. NO RELEASE. NOT ADOPTED.
+- **Base** : le commit de cette entrée, parent `ae6709af`, branche `fix/next-knowledge-semantic-consistency`.
+- **Historique** : DEV-01 reste PASS sur son scénario. DEV-02 reste PARTIAL. N03 reste BLOCKED.
+- **Limite** : le jugement spontané LIVE de Nora n'est pas exercé par ce lot.
+
 ## delivery_id: DELIV-2026-12-05-STUDIO-NEXT-KNOWLEDGE-RELATION-LIFECYCLE
 
 - **Date** : 05/12/2026. Complément du candidat `a9e335c3`. DEV uniquement. RECETTE non livrée.

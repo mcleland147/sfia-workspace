@@ -1,5 +1,9 @@
 # SFIA Studio Next — Suivi de la conduite cognitive autonome et de la délégation adaptative de Nora
 
+## Complément 05/12/2026 — six corrections du même lot
+
+Parent `ae6709af`. La phrase du complément précédent qui disait que `read_subject_knowledge` n'était pas modifié est historique : ce lot l'étend. Le contrat cognitif distingue le statut d'une affirmation et la relation entre deux affirmations. La lecture d'un sujet retourne les contradictions admises. La provenance de résolution refuse le message de Nora et le document qu'elle a produit. Le conducteur réel enchaîne les vagues. La restitution ne cache pas la relation derrière l'acquis. Le Journal ouvre le message référencé. DEV-02 reste PARTIAL jusqu'à un nouvel échange LIVE. N03 BLOCKED.
+
 ## Complément 05/12/2026 — cycle de vie des relations
 
 Le conducteur transmet aux vagues suivantes les acquis confirmés du tour. Une relation dont la référence n'est pas confirmée n'est pas exécutée. Une résolution FACTUAL cite ses sources. Une qualification non résolutive ou d'autorité laisse la contradiction ouverte. Le contexte initial de Nora reçoit les contradictions ouvertes qui touchent les acquis sélectionnés. L'outil `read_subject_knowledge` n'a pas été modifié : il reste hors du périmètre autorisé de ce complément. N03 BLOCKED.

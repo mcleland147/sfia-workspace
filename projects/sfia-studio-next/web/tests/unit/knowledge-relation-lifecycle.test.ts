@@ -149,5 +149,38 @@ describe("knowledge relation lifecycle", () => {
     expect(lines.join("\n")).toMatch(/reste ouverte/);
     expect(lines.join("\n")).toMatch(/source constitutive/);
     expect(lines.join("\n")).not.toMatch(/acq_|krel:/);
+    const refused = knowledgeEffectFactLines([
+      {
+        attempted: true,
+        capabilityId: "d4.record_knowledge",
+        semanticIntentId: "rel-nora",
+        status: "FAILED",
+        proposalKind: "knowledge_relation",
+        ownerRef: null,
+        reason: "RELATION_RESOLUTION_SOURCE_NOT_INDEPENDENT",
+      },
+      {
+        attempted: true,
+        capabilityId: "d4.record_knowledge",
+        semanticIntentId: "rel-doc",
+        status: "FAILED",
+        proposalKind: "knowledge_relation",
+        ownerRef: null,
+        reason: "RELATION_RESOLUTION_SOURCE_DERIVED",
+      },
+    ]).join("\n");
+    expect(refused).toMatch(/contribution de Nora/);
+    expect(refused).toMatch(/document produit par Nora/);
+    expect(refused).not.toMatch(/krel:/);
+  });
+
+  it("QA-S02 the cognitive contract accepts incompatible hypotheses as a possible relation", () => {
+    const src = readFileSync(
+      join(__dirname, "../../src/domains/conversation/nora-adapter.ts"),
+      "utf8",
+    );
+    expect(src).toMatch(/deux hypothèses peuvent être incompatibles/);
+    expect(src).toMatch(/read_subject_knowledge/);
+    expect(src).toMatch(/Une contribution ou un document de Nora ne tranche pas/);
   });
 });

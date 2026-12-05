@@ -2585,7 +2585,9 @@ export async function postUserMessageAndNora(
   const recordKnowledgeEffect = (row: TurnKnowledgeEffect) => {
     knowledgeEffectByIntentId.set(row.semanticIntentId, row);
     const existing = knowledgeEffectRecords.findIndex(
-      (r) => r.semanticIntentId === row.semanticIntentId,
+      (r) =>
+        r.semanticIntentId === row.semanticIntentId &&
+        (r.proposalKind ?? null) === (row.proposalKind ?? null),
     );
     if (existing >= 0) knowledgeEffectRecords[existing] = row;
     else knowledgeEffectRecords.push(row);
@@ -3019,6 +3021,20 @@ export async function postUserMessageAndNora(
                   attempted: true,
                 }),
               );
+              for (const relation of step.capitalisations.filter(
+                (row) => row.intentId === id && row.kind === "knowledge_relation",
+              )) {
+                recordKnowledgeEffect(
+                  knowledgeEffectFromCapitalisation({
+                    intentId: id,
+                    status: relation.status,
+                    proposalKind: "knowledge_relation",
+                    ownerRef: typeof relation.id === "string" ? relation.id : null,
+                    reason: relation.reason ?? null,
+                    attempted: true,
+                  }),
+                );
+              }
             }
             const written = step.capitalisations.filter(
               (c) => c.status === "AVAILABLE" || c.status === "OK",

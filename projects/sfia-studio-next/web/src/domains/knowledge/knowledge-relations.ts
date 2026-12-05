@@ -17,11 +17,15 @@ import type { ContradictionFinding } from "@/domains/knowledge/journal-cognition
 import { provenanceFactuallyVerified } from "@/domains/knowledge/journal";
 import type { Provenance } from "@/domains/knowledge/service";
 import {
+  documentRevisions,
+  documents,
   governanceRestrictions,
   humanDecisions,
   knowledgeAcquis,
   knowledgeSubjectEvents,
   knowledgeSubjects,
+  messages,
+  conversations,
 } from "@/db/schema";
 
 export const KNOWLEDGE_RELATION_ASSERTED = "KNOWLEDGE_RELATION_ASSERTED";
@@ -108,6 +112,8 @@ export function parseRelationPayload(raw: string): RelationPayloadV1 | null {
       operationId: value.operationId,
       generationId: value.generationId ?? "",
       resolutionProof: value.resolutionProof ?? null,
+      resolutionQualification: value.resolutionQualification ?? null,
+      resolutionSourceIds: value.resolutionSourceIds ?? null,
     };
   } catch {
     return null;
@@ -155,6 +161,11 @@ export type KnowledgeRelationState = ContradictionFinding & {
   disposition: "OPEN" | "RESOLVED";
   /** CURRENT = both acquis still current. HISTORICAL = open or resolved, but no longer a live pair. */
   currency: "CURRENT" | "HISTORICAL";
+  resolutionProof: string | null;
+  resolutionQualification: "FACTUAL" | "NOT_RESOLUTIVE" | "AUTHORITY" | null;
+  resolutionSourceIds: string[] | null;
+  provenanceSourceKind: string | null;
+  provenanceSourceId: string | null;
 };
 
 export async function loadKnowledgeRelationStates(
@@ -199,6 +210,18 @@ export async function loadKnowledgeRelationStates(
       right.status === "CURRENT" &&
       Boolean(left.subjectId) &&
       left.subjectId === right.subjectId;
+    let provenanceSourceKind: string | null = null;
+    let provenanceSourceId: string | null = null;
+    try {
+      const provenance = JSON.parse(rel.provenanceJson) as {
+        sourceKind?: string;
+        sourceId?: string;
+      };
+      provenanceSourceKind = provenance.sourceKind ?? null;
+      provenanceSourceId = provenance.sourceId ?? null;
+    } catch {
+      provenanceSourceKind = null;
+    }
     states.push({
       leftAcquisId: left.id,
       rightAcquisId: right.id,
@@ -211,6 +234,11 @@ export async function loadKnowledgeRelationStates(
       scope: rel.scope,
       disposition: rel.disposition,
       currency: live ? "CURRENT" : "HISTORICAL",
+      resolutionProof: rel.resolutionProof,
+      resolutionQualification: rel.resolutionQualification ?? null,
+      resolutionSourceIds: rel.resolutionSourceIds ?? null,
+      provenanceSourceKind,
+      provenanceSourceId,
     });
   }
   return states;
@@ -228,6 +256,116 @@ export async function loadAdmittedContradictionFindings(
 ): Promise<ContradictionFinding[]> {
   const states = await loadKnowledgeRelationStates(pilotId, preparationIds, acquis);
   return states.filter((state) => state.currency === "CURRENT" && state.disposition === "OPEN");
+}
+
+function provenanceMarksNoraAnalysis(raw: string | null | undefined): boolean {
+  if (!raw) return false;
+  try {
+    const parsed = JSON.parse(raw) as {
+      contributionKind?: string;
+      sourceKind?: string;
+      source?: { kind?: string };
+    };
+    if (parsed.contributionKind === "nora_analysis" || parsed.sourceKind === "nora") return true;
+    const sourceKind = parsed.source?.kind;
+    return sourceKind === "ASSISTANT_MESSAGE" || sourceKind === "SAME_TURN_SNAPSHOT";
+  } catch {
+    return false;
+  }
+}
+
+/** A cited source must be a pilot message or an accessible primary document revision. */
+async function admitConstitutiveResolutionSource(
+  pilotId: string,
+  projectId: string,
+  sourceId: string,
+  generationId: string,
+): Promise<
+  | { ok: true; source: { kind: "message" | "revision" | "document"; id: string } }
+  | { ok: false; reason: string }
+> {
+  const message = (
+    await db
+      .select({ id: messages.id, role: messages.role })
+      .from(messages)
+      .innerJoin(conversations, eq(conversations.id, messages.conversationId))
+      .where(and(eq(messages.id, sourceId), eq(conversations.ownerPilotId, pilotId)))
+      .limit(1)
+  )[0];
+  if (message) {
+    if (message.role !== "user") {
+      return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_NOT_INDEPENDENT" };
+    }
+    const verified = await provenanceFactuallyVerified(pilotId, projectId, {
+      sourceKind: "message",
+      sourceId,
+      generationId,
+      epistemic: "observed",
+      contributionKind: "pilot_fact",
+    });
+    if (!verified.ok) return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_UNVERIFIED" };
+    return { ok: true, source: { kind: "message", id: sourceId } };
+  }
+
+  const revision = (
+    await db
+      .select({
+        id: documentRevisions.id,
+        provenanceJson: documentRevisions.provenanceJson,
+      })
+      .from(documentRevisions)
+      .innerJoin(documents, eq(documents.id, documentRevisions.documentId))
+      .where(and(eq(documentRevisions.id, sourceId), eq(documents.ownerPilotId, pilotId)))
+      .limit(1)
+  )[0];
+  if (revision) {
+    if (provenanceMarksNoraAnalysis(revision.provenanceJson)) {
+      return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_DERIVED" };
+    }
+    const verified = await provenanceFactuallyVerified(pilotId, projectId, {
+      sourceKind: "revision",
+      sourceId,
+      generationId,
+      epistemic: "observed",
+    });
+    if (!verified.ok) return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_UNVERIFIED" };
+    return { ok: true, source: { kind: "revision", id: sourceId } };
+  }
+
+  const documentRevisionsForId = await db
+    .select({
+      id: documentRevisions.id,
+      status: documentRevisions.status,
+      provenanceJson: documentRevisions.provenanceJson,
+    })
+    .from(documentRevisions)
+    .innerJoin(documents, eq(documents.id, documentRevisions.documentId))
+    .where(and(eq(documents.id, sourceId), eq(documents.ownerPilotId, pilotId)));
+  if (documentRevisionsForId.length > 0) {
+    const primary = documentRevisionsForId.filter(
+      (row) => row.status === "AVAILABLE" && !provenanceMarksNoraAnalysis(row.provenanceJson),
+    );
+    if (primary.length === 0) {
+      const derived = documentRevisionsForId.some((row) =>
+        provenanceMarksNoraAnalysis(row.provenanceJson),
+      );
+      return {
+        ok: false,
+        reason: derived
+          ? "RELATION_RESOLUTION_SOURCE_DERIVED"
+          : "RELATION_RESOLUTION_SOURCE_UNVERIFIED",
+      };
+    }
+  }
+
+  const verifiedDocument = await provenanceFactuallyVerified(pilotId, projectId, {
+    sourceKind: "document",
+    sourceId,
+    generationId,
+    epistemic: "observed",
+  });
+  if (!verifiedDocument.ok) return { ok: false, reason: "RELATION_RESOLUTION_SOURCE_UNVERIFIED" };
+  return { ok: true, source: { kind: "document", id: sourceId } };
 }
 
 export async function admitMaterialContradiction(input: {
@@ -310,22 +448,22 @@ export async function admitMaterialContradiction(input: {
     if (sourceIds.length === 0) {
       return { status: "FAILED", reason: "RELATION_RESOLUTION_SOURCE_REQUIRED" };
     }
+    const admittedSources: Array<{ kind: "message" | "revision" | "document"; id: string }> = [];
     for (const sourceId of sourceIds) {
-      const verified = await provenanceFactuallyVerified(input.pilotId, input.projectId, {
-        sourceKind: "message",
+      const admitted = await admitConstitutiveResolutionSource(
+        input.pilotId,
+        input.projectId,
         sourceId,
-        generationId: input.generationId,
-        epistemic: "observed",
-        contributionKind: "pilot_fact",
-      });
-      if (!verified.ok) {
-        return { status: "FAILED", reason: "RELATION_RESOLUTION_SOURCE_UNVERIFIED" };
-      }
+        input.generationId,
+      );
+      if (!admitted.ok) return { status: "FAILED", reason: admitted.reason };
+      admittedSources.push(admitted.source);
     }
+    const primary = admittedSources[0]!;
     resolutiveProvenance = {
-      sourceKind: "message",
-      sourceId: sourceIds[0],
-      relatedMessageIds: sourceIds.slice(1),
+      sourceKind: primary.kind === "message" ? "message" : primary.kind === "revision" ? "revision" : "document",
+      sourceId: primary.id,
+      relatedMessageIds: admittedSources.slice(1).filter((s) => s.kind === "message").map((s) => s.id),
       generationId: input.generationId,
       epistemic: "observed",
       contributionKind: "pilot_fact",

@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — message exact
+
+Morris approuve le 05/12/2026 que le lien du Journal vers un message exact est une exception au retour ordinaire en bas du fil. L'ouverture classique de Travail, le retour depuis une autre surface sans identifiant de message, et l'envoi volontaire restent en fin de fil. Le dépliage des acquis n'est pas modifié. Figma n'a pas été relu pour ce delta.
+
 # Note factuelle — 05/12/2026 — dépliage des acquis
 
 Un acquis de plus de 160 caractères se replie sur son aperçu. Déplié, le texte intégral apparaît une seule fois et le contrôle dit « Replier ». Même composant pour la liste principale, la liste supplémentaire, la vue réduite et la vue agrandie. Aucune donnée persistée n'est modifiée. Figma n'a pas été relu. Le delta est celui confirmé par Morris le 05/12/2026.

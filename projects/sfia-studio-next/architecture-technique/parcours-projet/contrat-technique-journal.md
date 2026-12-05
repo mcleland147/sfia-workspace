@@ -1,3 +1,7 @@
+# Complément 05/12/2026 — lecture, provenance et message exact
+
+`read_subject_knowledge` expose les relations du sujet consulté. Si la page est incomplète, `nextRelationOffset` le dit. Une résolution n'admet pas un message dont le rôle n'est pas celui du Pilote, ni une révision dont la provenance est une analyse ou un document de Nora. Un document cité doit avoir une révision disponible qui n'est pas dérivée de Nora. Le lien Journal vers un message exact conserve cet identifiant dans l'URL et place ce message dans la zone lisible du fil. L'ouverture ordinaire de Travail reste en fin de fil. Le dépliage des acquis longs n'est pas modifié.
+
 # Complément 05/12/2026 — cycle de vie des relations
 
 Une clôture exige `resolutionQualification=FACTUAL`, une justification, et `resolutionSourceIds` accessibles dans le projet. `NOT_RESOLUTIVE` et `AUTHORITY` laissent la relation ouverte. AUTHORITY ne modifie aucune décision ni restriction. Une référence d'intention n'est utilisable qu'après confirmation de l'acquis, y compris depuis une vague précédente du même tour. L'échec de la relation n'est pas masqué par un acquis réussi. La reconstitution ne retient une relation que si sa génération correspond. Un acquis devenu historique ne transforme pas la relation en résolution. Les timestamps égaux sont départagés par l'identifiant d'événement.

@@ -924,6 +924,7 @@ export async function readSubjectKnowledge(
     acquisOffset?: number;
     openPointOffset?: number;
     summaryCharOffset?: number;
+    relationOffset?: number;
   },
 ) {
   if (scope.budget.remainingCalls <= 0 || scope.budget.remainingChars <= 0) {
@@ -1054,10 +1055,38 @@ export async function readSubjectKnowledge(
     .limit(pageSize);
   const acquisCount = Number(acquisTotal);
   const openCount = Number(openTotal);
+  const subjectAcquis = await db
+    .select({
+      id: knowledgeAcquis.id,
+      subjectId: knowledgeAcquis.subjectId,
+      statement: knowledgeAcquis.statement,
+      status: knowledgeAcquis.status,
+    })
+    .from(knowledgeAcquis)
+    .where(
+      and(
+        eq(knowledgeAcquis.subjectId, subject.id),
+        eq(knowledgeAcquis.preparationId, scope.preparationId),
+        eq(knowledgeAcquis.ownerPilotId, scope.pilotId),
+      ),
+    );
+  const { loadKnowledgeRelationStates } = await import("@/domains/knowledge/knowledge-relations");
+  const relationStates = (
+    await loadKnowledgeRelationStates(scope.pilotId, [scope.preparationId], subjectAcquis)
+  ).filter((state) => state.subjectId === subject.id);
+  const relationOffset = Math.max(input.relationOffset ?? 0, 0);
+  const relationPageSize = 8;
+  const relationPage = relationStates.slice(relationOffset, relationOffset + relationPageSize);
+  const nextRelationOffset =
+    relationOffset + relationPage.length < relationStates.length
+      ? relationOffset + relationPage.length
+      : null;
   const nextAcquisOffset = acquisOffset + acquisRows.length < acquisCount ? acquisOffset + acquisRows.length : null;
   const nextOpenPointOffset = openOffset + openRows.length < openCount ? openOffset + openRows.length : null;
   const coverage: ToolCoverage =
-    summaryComplete && nextAcquisOffset == null && nextOpenPointOffset == null ? "COMPLETE" : "PARTIAL";
+    summaryComplete && nextAcquisOffset == null && nextOpenPointOffset == null && nextRelationOffset == null
+      ? "COMPLETE"
+      : "PARTIAL";
   const payload = {
     status: "AVAILABLE" as const,
     subjectId: subject.id,
@@ -1090,6 +1119,24 @@ export async function readSubjectKnowledge(
     })),
     openPointTotal: openCount,
     nextOpenPointOffset,
+    relations: relationPage.map((state) => ({
+      relationId: state.relationId,
+      leftAcquisId: state.leftAcquisId,
+      rightAcquisId: state.rightAcquisId,
+      leftStatement: state.leftStatement,
+      rightStatement: state.rightStatement,
+      reason: state.reason,
+      scope: state.scope ?? null,
+      disposition: state.disposition,
+      currency: state.currency,
+      resolutionProof: state.resolutionProof,
+      resolutionQualification: state.resolutionQualification,
+      resolutionSourceIds: state.resolutionSourceIds,
+      provenanceSourceKind: state.provenanceSourceKind,
+      provenanceSourceId: state.provenanceSourceId,
+    })),
+    relationTotal: relationStates.length,
+    nextRelationOffset,
     note: "Page technique. Les totaux et offsets suivants ne sont pas une limite métier. Les messages sources ne bornent pas l'enquête : search_conversation_history peut retrouver un échange non rattaché. read_conversation_messages lit le texte intégral, par fragment si le message est long.",
     coverage,
   };
@@ -1135,12 +1182,13 @@ export async function buildNoraD4Tools(scope: D4ToolScope) {
     tool({
       name: "read_subject_knowledge",
       description:
-        "Read one subject in the current preparation: current synthesis, parent, children, current acquis, open points, and the message ids that constitute them. A page is technical. Call again with the next offset to read further. Linked messages are a search base, not a boundary.",
+        "Read one subject in the current preparation: current synthesis, parent, children, current acquis, open points, admitted contradictions, and the message ids that constitute them. A page is technical. If nextRelationOffset is set, call again to read the remaining relations. This read does not write.",
       parameters: z.object({
         subjectId: z.string(),
         acquisOffset: z.number().int().min(0).nullable().optional(),
         openPointOffset: z.number().int().min(0).nullable().optional(),
         summaryCharOffset: z.number().int().min(0).nullable().optional(),
+        relationOffset: z.number().int().min(0).nullable().optional(),
       }),
       execute: async (args) => {
         return readSubjectKnowledge(scope, {
@@ -1148,6 +1196,7 @@ export async function buildNoraD4Tools(scope: D4ToolScope) {
           acquisOffset: args.acquisOffset ?? undefined,
           openPointOffset: args.openPointOffset ?? undefined,
           summaryCharOffset: args.summaryCharOffset ?? undefined,
+          relationOffset: args.relationOffset ?? undefined,
         });
       },
     }),

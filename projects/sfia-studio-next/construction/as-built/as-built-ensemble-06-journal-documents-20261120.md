@@ -1,3 +1,7 @@
+# As-built — qualification et message exact (05/12/2026)
+
+Complément du candidat `ae6709af`. Le Journal continue d'afficher les relations admises. La lecture approfondie d'un sujet les restitue aussi. Une résolution factuelle exige une source du Pilote ou une révision documentaire qui n'est pas produite par Nora. Le lien « Ouvrir ce message exact » ouvre Travail sur ce message. L'ouverture classique du fil reste en bas. Le dépliage des acquis longs est inchangé. Pas de migration.
+
 # As-built — cycle de vie des relations (05/12/2026)
 
 Complément du candidat `a9e335c3`, même branche. La clôture d'une contradiction est un événement `KNOWLEDGE_RELATION_RESOLVED` seulement si Nora la qualifie FACTUAL et cite une source accessible. Le dépliage des acquis n'est pas rouvert. Pas de migration. N03 bloqué.

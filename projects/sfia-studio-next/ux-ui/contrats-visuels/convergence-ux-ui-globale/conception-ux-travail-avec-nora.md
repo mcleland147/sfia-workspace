@@ -76,6 +76,8 @@ L’objectif est un **comportement stable dans les conversations longues**, sans
 
 **Priorité des règles :** l'ouverture et le **véritable retour de navigation** vers Travail utilisent la fin du fil ; **tant que Travail reste la surface active**, y compris lorsqu'une visionneuse contextuelle s'ouvre, change de taille ou se ferme, le point de lecture volontaire du fil reste protégé. Le retour depuis la **surface Documents dédiée** rétablit la position par défaut. Aucun offset de lecture intersession n'est imposé.
 
+**Delta Morris du 05/12/2026 :** le lien explicite du Journal vers un message de référence est prioritaire sur ce retour en bas. Travail s'ouvre sur ce message et son contexte. La consommation de ce focus ne réarme pas le suivi de fin de fil. Le contrôle de retour en bas et un envoi volontaire rétablissent le suivi. Une navigation ordinaire, sans identifiant de message, conserve la fin du fil.
+
 ### 3.4. Contrôle de retour au dernier message
 
 - Lorsqu'il s'éloigne de la fin du fil, le Pilote peut disposer d'un **contrôle flottant discret avec flèche vers le bas**, clairement identifiable et activable.
