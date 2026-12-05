@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — production éditoriale du même tour
+
+`decisionPresentation` est une lecture de Nora, pas un champ d'autorité. Studio l'écrit dans une révision d'explication après la décision. L'absence de motivation reste dite, elle n'est pas inventée. Aucun second appel fournisseur n'est ajouté.
+
 # Note factuelle — 05/12/2026 — la rétention suit le référent vérifié
 
 Pour `RETAIN_TRAJECTORY`, l'identité vérifiée est portée par la commande interne. La mutation relit la trajectoire et refuse si elle n'est plus proposée. L'orientation et le forecast retenus sont ceux de cette source. Le client HTTP ne fournit pas cette cible.

@@ -21,6 +21,8 @@ export type TurnPilotageEffect = {
   source: ConversationalAuthorityOutcome["source"];
   clientCommandKey?: string;
   semanticIntentId?: string;
+  /** Official statement of this effect, when the owner recorded one. Display only. */
+  statement?: string;
   effects?: Array<{ effectKind: string; targetRef: string }>;
 };
 

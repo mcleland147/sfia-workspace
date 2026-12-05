@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — titre, résumé et motivation
+
+Le titre et le résumé affichés viennent de la révision d'explication lorsqu'elle existe. L'énoncé D6, l'objet et l'ancrage ne servent pas de titre. Le corps « Pourquoi ce choix » distingue la motivation exprimée, la lecture de Nora, et l'absence de motivation. Le contrat normatif du Journal n'est pas modifié.
+
 # Note factuelle — 05/12/2026 — décision et trajectoire retenue alignées
 
 `objectRef` de la décision de rétention et `referentId` de l'ancrage désignent la trajectoire source vérifiée. La révision `RETAINED` porte son orientation et son forecast. Le Journal ne choisit pas une autre proposition. Le contrat normatif n'est pas modifié.

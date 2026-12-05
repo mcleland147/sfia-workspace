@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## Qualité éditoriale — 05/12/2026 — livré en DEV, non reçu
+
+Le Journal peut porter un titre et une motivation produits par Nora sans changer l'acte du Pilote. Le marqueur « Motivation : » n'alimente plus l'explication. Les listes numérotées et la consultation partielle sont corrigées dans leur restitution. DEV-01 et DEV-02 restent les verdicts du candidat précédent. N04 n'est pas qualifié. NO RELEASE. NOT ADOPTED.
+
 ## Réception fonctionnelle DEV Equipéo — 05/12/2026 — suspendue par Morris après DEV-02
 
 Source technique : `f85b3391d0f793d39baf4fd44796a004663d68e2`, build `CASKin0iYlMSsqw5Mmxw9`, schéma 032 ; [handoff](https://github.com/mcleland147/sfia-workspace/blob/82accb242fd15e60ecd9c6aa598867116b064923/sfia-review-handoff/latest-chatgpt-review.md). Preuves de réception : restitutions Nora et captures Morris dans la conversation ChatGPT, non publiées comme données utilisateur. Pas de lecture PostgreSQL de ces tours à ce stade.
@@ -14,6 +18,10 @@ Source technique : `f85b3391d0f793d39baf4fd44796a004663d68e2`, build `CASKin0iYl
 Réserves du parcours : titres constitués par raccourcissement d'énoncé, justification contextuelle indisponible malgré motivation naturelle, confirmations répétées, lignes d'activité répétitives, numérotation Markdown répétée, acquis répétitifs, consultation partielle. Morris demande leur traitement dans un seul lot et exclut le déclenchement d'une motivation par mot-clé ou regex sémantique. Les constats d'écran ne prouvent pas la provenance technique, les ancrages, l'idempotence ou l'absence exhaustive d'effets ; contrôler en lecture seule à la clôture, et retester les deux parcours avec le candidat suivant sans fabriquer de nouveaux arbitrages identiques.
 
 Aucune réception DEV globale, aucun GO RECETTE, aucune PR/merge. N04 reste bloqué. R5 IN PROGRESS, ML5 OPEN, NO RELEASE, NOT ADOPTED.
+
+## Qualité éditoriale — 05/12/2026 — livré en DEV, non reçu
+
+Le Journal peut porter un titre et une motivation produits par Nora sans changer l'acte du Pilote. Le marqueur « Motivation : » n'alimente plus l'explication. Les listes numérotées et la consultation partielle sont corrigées dans leur restitution. N04 n'est pas qualifié. NO RELEASE. NOT ADOPTED.
 
 ## Rétention liée au référent — 05/12/2026 — livré en DEV, non reçu
 

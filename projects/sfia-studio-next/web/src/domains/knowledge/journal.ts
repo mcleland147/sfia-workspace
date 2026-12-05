@@ -27,7 +27,6 @@ import {
   qualifyProvenanceSource,
   type ExtendedProvenance,
 } from "@/domains/knowledge/journal-cognition";
-import { extractSourcedMotivationFromMessage } from "@/domains/knowledge/journal-editorial";
 import { buildSupersededDecisionIds } from "@/domains/preparation/project-activity-projection";
 import { StudioError } from "@/lib/http-errors";
 import { newId } from "@/lib/ids";
@@ -1183,7 +1182,6 @@ export async function getJournalProjection(pilotId: string, projectId: string) {
       excerpt?: string;
       contributionKind?: string;
     }> = [];
-    let sourcedMotivationExcerpt: string | null = null;
     const provKind = d6SourceKindToProvenanceKind(d.sourceKind);
     if (provKind && d.sourceRef?.trim()) {
       const q = await qualifyProvenanceSource(pilotId, {
@@ -1206,21 +1204,6 @@ export async function getJournalProjection(pilotId: string, projectId: string) {
         excerpt: q.excerpt,
         contributionKind: q.contributionKind,
       });
-      if (provKind === "message" && q.currentness !== "INACCESSIBLE") {
-        const msgRow = (
-          await db
-            .select({ content: messages.content })
-            .from(messages)
-            .innerJoin(conversations, eq(conversations.id, messages.conversationId))
-            .where(
-              and(eq(messages.id, d.sourceRef.trim()), eq(conversations.ownerPilotId, pilotId)),
-            )
-            .limit(1)
-        )[0];
-        if (msgRow?.content) {
-          sourcedMotivationExcerpt = extractSourcedMotivationFromMessage(String(msgRow.content));
-        }
-      }
     }
     decisions.push({
       ...d,
@@ -1235,7 +1218,7 @@ export async function getJournalProjection(pilotId: string, projectId: string) {
             }
           : null,
       originSources,
-      sourcedMotivationExcerpt,
+      sourcedMotivationExcerpt: null,
     });
   }
 

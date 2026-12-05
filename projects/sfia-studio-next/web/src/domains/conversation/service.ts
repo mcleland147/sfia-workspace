@@ -3304,7 +3304,53 @@ export async function postUserMessageAndNora(
             pilotageBinding.intentId,
           );
           if (effectRecord) {
+            if (pilotageBinding.statement?.trim()) {
+              effectRecord.statement = pilotageBinding.statement.trim();
+            }
             pilotageEffectRecords.push(effectRecord);
+          }
+          if (
+            outcome.decisionId &&
+            outcome.humanDecisionCreated &&
+            pilotageBinding.decisionPresentation?.title?.trim() &&
+            pilotageBinding.decisionPresentation.summary?.trim()
+          ) {
+            try {
+              const { appendDecisionExplanationRevision } = await import(
+                "@/domains/knowledge/journal"
+              );
+              const { composeDecisionEditorialDocument } = await import(
+                "@/domains/knowledge/journal-editorial"
+              );
+              const presentation = pilotageBinding.decisionPresentation;
+              await appendDecisionExplanationRevision(
+                pilotId,
+                ctx.project.id,
+                outcome.decisionId,
+                {
+                  explanationMarkdown: composeDecisionEditorialDocument({
+                    title: presentation.title!.trim(),
+                    summary: presentation.summary!.trim(),
+                    expressedMotivation: presentation.expressedMotivation,
+                    contextualAnalysis: presentation.contextualAnalysis,
+                  }),
+                  provenance: {
+                    sourceKind: "message",
+                    sourceId: reserved.userMessageId ?? undefined,
+                    epistemic: presentation.expressedMotivation?.trim()
+                      ? "observed"
+                      : "hypothesized",
+                    contributionKind: presentation.expressedMotivation?.trim()
+                      ? "pilot_confirmation"
+                      : "nora_analysis",
+                  },
+                  preparationId,
+                  operationId: `${reserved.commandId}:${pilotageBinding.intentId}:editorial`,
+                },
+              );
+            } catch {
+              // An editorial failure does not undo a decision already recorded.
+            }
           }
           ownerOutcomeByIntentId.set(
             intentId,

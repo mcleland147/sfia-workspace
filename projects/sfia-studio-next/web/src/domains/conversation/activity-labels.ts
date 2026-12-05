@@ -115,6 +115,10 @@ export function formatSourceActivitySummary(entry: {
             ? title
               ? `Document non accessible — ${title}`
               : "Document non accessible"
+            : cov === "PARTIAL"
+              ? title
+                ? `Consultation partielle — ${title}. Le document n'a pas été lu en entier.`
+                : "Consultation partielle. Le document n'a pas été lu en entier."
             : title
               ? `Document consulté — ${title}`
               : "Document consulté";
@@ -240,6 +244,11 @@ export function projectActivityLabel(input: ActivityLabelInput): string {
     const name = title || stripCoveragePrefix(summary) || null;
     if (failed || coverage === "DENIED") {
       return name ? `Document non accessible — ${name.slice(0, 100)}` : "Document non accessible";
+    }
+    if (coverage === "PARTIAL") {
+      return name
+        ? `Consultation partielle — ${name.slice(0, 100)}. Le document n'a pas été lu en entier.`
+        : "Consultation partielle. Le document n'a pas été lu en entier.";
     }
     if (input.nature === "ANNOUNCED") {
       return name ? `Consultation du document — ${name.slice(0, 100)}` : "Consultation documentaire";

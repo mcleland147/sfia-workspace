@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 05/12/2026 — réception DEV suspendue sur décision Morris, lot qualité Journal et restitution
+## ÉTAT COURANT — 05/12/2026 — qualité éditoriale du Journal
+
+Nora peut proposer, dans le même tour, un titre, un résumé et une motivation. Studio les conserve à côté de la décision, sans modifier l'énoncé officiel et sans chercher le marqueur « Motivation : ». Deux arbitrages réussis se restituent une fois. Une liste numérotée séparée par des lignes vides reste une seule liste. Une lecture documentaire bornée reste partielle. DEV-01 et DEV-02 restent les verdicts du candidat précédent. DEV-03 et DEV-04 restent NOT RUN. La réception DEV n'est pas prononcée. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
+## État précédent — 05/12/2026 — réception DEV suspendue sur décision Morris, lot qualité Journal et restitution
 
 Candidat technique servi : `f85b3391d0f793d39baf4fd44796a004663d68e2` (build `CASKin0iYlMSsqw5Mmxw9`, DEV 3100, schéma 032, manifeste et preuves Cursor : [handoff](https://github.com/mcleland147/sfia-workspace/blob/82accb242fd15e60ecd9c6aa598867116b064923/sfia-review-handoff/latest-chatgpt-review.md)). Revue ChatGPT favorable avec réserves. DEV-01 PASS WITH MINOR RESERVES (recommandation sans décision parasite visible ni cycle ouvert, tour COMPLETE, 5 consultations dont 1 partielle). DEV-02 PASS WITH RESERVES sur le parcours observé (deux arbitrages distincts dans Equipéo : transferts intersites inclus au MVP ; pilote sur deux sites avant généralisation aux quatre ; décision de renouvellement antérieure conservée, connaissance contextualisée, points ouverts conservés). Ancrages et effets exacts en base à vérifier en lecture seule lors de la clôture. Morris décide de suspendre la réception à ce stade : DEV-03 et DEV-04 NOT RUN, différés jusqu'au prochain candidat. Aucune réception DEV globale.
 

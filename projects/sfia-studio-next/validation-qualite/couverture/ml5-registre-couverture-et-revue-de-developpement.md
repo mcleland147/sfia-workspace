@@ -1,6 +1,10 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
-## Checkpoint 05/12/2026 — DEV Equipéo, qualité éditoriale et restitution
+## Checkpoint 05/12/2026 — qualité éditoriale livrée, réception DEV non prononcée
+
+IMPLEMENTED. Titre éditorial distinct de l'énoncé. Sans titre, libellé honnête, pas de troncature. Explication PostgreSQL reliée à la décision, énoncé inchangé, seconde écriture idempotente. Deux arbitrages APPLIED produisent une seule annonce ; un refus reste visible. Liste numérotée séparée par des lignes vides : une seule liste ordonnée, trois entrées, marqueurs décimaux observés dans le navigateur. Acquis équivalent désigné : une seule ligne, l'ancienne formulation reste. Consultation documentaire partielle : lecture bornée, libellé « Consultation partielle », pas de lecture complète fabriquée. COVERAGE VERIFIED sur ces contrôles. BEHAVIOR PROVEN non déclaré. DEV-03 et DEV-04 restent NOT RUN.
+
+## Checkpoint précédent — 05/12/2026 — DEV Equipéo, qualité éditoriale et restitution
 
 DEV-01 PASS WITH MINOR RESERVES et DEV-02 PASS WITH RESERVES sur les parcours naturels observés, candidat `f85b3391`. DEV-03/04 NOT RUN, suspendus par Morris. Les sept réserves regroupées dans le prochain lot ne sont pas déclarées corrigées :
 
@@ -15,6 +19,10 @@ DEV-01 PASS WITH MINOR RESERVES et DEV-02 PASS WITH RESERVES sur les parcours na
 | Consultation partielle | 1/5 consultation PARTIAL dans DEV-01. Cause non établie. | Diagnostic du motif et traitement si défaut ; PARTIAL honnête si limite légitime, aucune consultation fictive. |
 
 Préserver l'admission ancrée, les actes sensibles, la cible propriétaire RETAIN_TRAJECTORY, les refus et dépendances, les gates D7/D9, l'isolation documentaire. Risque résiduel E01/E02 ordinaire déjà accepté ; pas de réouverture théorique. Réception à reprendre après revue du prochain candidat ; clôture read-only des preuves d'ancrage et des effets. Aucun changement de contrat normatif dans cette note.
+
+## Checkpoint 05/12/2026 — qualité éditoriale, réception DEV non prononcée
+
+IMPLEMENTED. Titre éditorial distinct de l'énoncé. Sans titre, libellé honnête, pas de troncature. Explication PostgreSQL reliée à la décision, énoncé inchangé, second écriture idempotente. Deux arbitrages APPLIED produisent une seule annonce ; un refus reste visible. Liste `1.` / `2.` / `3.` séparée par des lignes vides : une seule `ol`, trois `li`, marqueurs décimaux observés dans le navigateur. Acquis équivalent désigné : une seule ligne conservée, l'ancienne formulation reste. Consultation documentaire partielle : lecture bornée à 8 000 caractères, libellé « Consultation partielle », pas de lecture complète fabriquée. COVERAGE VERIFIED sur ces contrôles. BEHAVIOR PROVEN non déclaré. DEV-03 et DEV-04 restent NOT RUN.
 
 ## Checkpoint 05/12/2026 — rétention liée au référent, réception DEV non prononcée
 

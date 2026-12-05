@@ -12,6 +12,7 @@ export type PilotageEffectView = {
   reason?: string | null;
   clarification?: string | null;
   decisionId?: string | null;
+  statement?: string | null;
   effects?: Array<{ effectKind?: string; targetRef?: string }> | null;
 } | null;
 
@@ -85,9 +86,13 @@ function effectSplit(effect: NonNullable<PilotageEffectView>): {
         const journal = effect.decisionId
           ? "Elle figure désormais dans le Journal (Décisions) avec sa portée et sa provenance."
           : "Elle figure désormais dans le Journal avec sa portée et sa provenance.";
+        const stated = (effect.statement ?? "").trim();
+        const line = stated
+          ? `C'est enregistré : ${stated}`
+          : "La décision a bien été enregistrée.";
         return {
-          conversation: ["La décision a bien été enregistrée."],
-          activity: ["La décision a bien été enregistrée.", journal],
+          conversation: [line],
+          activity: [line, journal],
         };
       }
       return {
@@ -216,8 +221,20 @@ export function composePilotageEffectRestitution(input: {
   if (ordered.length === 0) {
     return prior;
   }
+  const applied = ordered.filter((effect) => (effect.status ?? "").toUpperCase() === "APPLIED");
+  const others = ordered.filter((effect) => (effect.status ?? "").toUpperCase() !== "APPLIED");
   const sections: string[] = [];
-  for (const effect of ordered) {
+  if (applied.length > 1) {
+    const lines = applied.map((effect) => {
+      const stated = (effect.statement ?? "").trim();
+      return `- ${stated || effect.operation || "arbitrage"}`;
+    });
+    sections.push(`J'ai enregistré ${applied.length} arbitrages :\n${lines.join("\n")}`);
+  } else if (applied.length === 1) {
+    const facts = effectSplit(applied[0]!).conversation;
+    if (facts.length > 0) sections.push(facts.join("\n\n"));
+  }
+  for (const effect of others) {
     const facts = effectSplit(effect).conversation;
     if (facts.length > 0) {
       sections.push(facts.join("\n\n"));

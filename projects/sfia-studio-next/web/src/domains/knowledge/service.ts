@@ -272,6 +272,8 @@ export async function capitalizeAcquis(
     subjectId?: string | null;
     provenance: Provenance;
     supersedesAcquisId?: string;
+    /** Existing acquis Nora marks as the same knowledge. Wording differences are not merged. */
+    equivalentAcquisId?: string;
     /** Required when write is imputed to a Nora turn — verified inside the write TX. */
     turnFence?: TurnOwnershipFence;
   },
@@ -298,6 +300,32 @@ export async function capitalizeAcquis(
     }
     if (check?.subject && check.subject.status !== "ACTIVE") {
       return { status: "FAILED" as const, reason: "SUBJECT_NOT_ACTIVE" };
+    }
+  }
+
+  const equivalentId = input.equivalentAcquisId?.trim();
+  if (equivalentId) {
+    const existing = (
+      await db
+        .select()
+        .from(knowledgeAcquis)
+        .where(
+          and(
+            eq(knowledgeAcquis.id, equivalentId),
+            eq(knowledgeAcquis.preparationId, preparationId),
+            eq(knowledgeAcquis.ownerPilotId, pilotId),
+            eq(knowledgeAcquis.status, "CURRENT"),
+          ),
+        )
+        .limit(1)
+    )[0];
+    if (existing) {
+      return {
+        status: "AVAILABLE" as const,
+        acquisId: existing.id,
+        kind: existing.kind as KnowledgeKind,
+        deduplicated: true as const,
+      };
     }
   }
 
@@ -1608,6 +1636,8 @@ export async function maybeCapitalizeFromExchange(
       parentSubjectId?: string;
       continuityReason?: string;
       supersedesAcquisId?: string;
+      knowledgeRelation?: "DISTINCT" | "EQUIVALENT" | "COMPLEMENT" | "CONTRADICTION" | "REVISION";
+      equivalentAcquisId?: string;
       resolvesOpenPointId?: string;
       revisesOpenPointId?: string;
       relevantAcquisIds?: string[];
@@ -2244,11 +2274,14 @@ export async function maybeCapitalizeFromExchange(
       if (supersedesAcquisId && createdAcquisByIntent.has(supersedesAcquisId)) {
         supersedesAcquisId = createdAcquisByIntent.get(supersedesAcquisId);
       }
+      const equivalentAcquisId =
+        p.knowledgeRelation === "EQUIVALENT" ? p.equivalentAcquisId?.trim() || undefined : undefined;
       const cap = await capitalizeAcquis(pilotId, preparationId, {
         statement: p.statement,
         kind,
         subjectId: recordSubjectId,
         supersedesAcquisId,
+        equivalentAcquisId,
         turnFence: fence,
         provenance: provenanceFor(
           { ...p, continuityReason: epistemicNote ?? p.continuityReason },

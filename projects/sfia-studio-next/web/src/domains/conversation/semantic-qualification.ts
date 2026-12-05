@@ -281,6 +281,27 @@ export const QualifiedIntentItemSchema = z.object({
         })
         .strict()
         .optional(),
+      /**
+       * Nora's editorial reading of a human decision. Not an authority field.
+       * Studio stores it beside the decision; it does not change the official statement.
+       */
+      decisionPresentation: z
+        .object({
+          title: z.string().min(1).max(80),
+          summary: z.string().min(1).max(240),
+          expressedMotivation: z.string().max(2000).optional(),
+          contextualAnalysis: z.string().max(2000).optional(),
+        })
+        .strict()
+        .optional(),
+      /**
+       * Nora's relation to an existing acquis. Studio does not infer it from wording.
+       * EQUIVALENT requires an existing acquis id. A different wording is not merged.
+       */
+      knowledgeRelation: z
+        .enum(["DISTINCT", "EQUIVALENT", "COMPLEMENT", "CONTRADICTION", "REVISION"])
+        .optional(),
+      equivalentAcquisId: z.string().max(120).optional(),
     })
     .strict()
     .default({}),
@@ -1132,6 +1153,12 @@ export type DurablePilotageBinding = {
     rationale?: string;
     certainty?: "QUALIFIED" | "ENVISIONED" | "HYPOTHESIS";
   }>;
+  decisionPresentation?: {
+    title?: string;
+    summary?: string;
+    expressedMotivation?: string;
+    contextualAnalysis?: string;
+  };
 };
 
 function pilotageBindingFromIntent(
@@ -1158,6 +1185,7 @@ function pilotageBindingFromIntent(
     restrictionTargetRefHint: intent.parameters.restrictionTargetRefHint,
     objective: intent.summary,
     forecastSteps: intent.parameters.forecastSteps,
+    decisionPresentation: intent.parameters.decisionPresentation,
   };
 }
 
@@ -1485,6 +1513,8 @@ export type KnowledgeCapitalisationProposal = {
   parentSubjectId?: string;
   continuityReason?: string;
   supersedesAcquisId?: string;
+  knowledgeRelation?: "DISTINCT" | "EQUIVALENT" | "COMPLEMENT" | "CONTRADICTION" | "REVISION";
+  equivalentAcquisId?: string;
   resolvesOpenPointId?: string;
   revisesOpenPointId?: string;
   relevantAcquisIds?: string[];
@@ -1571,6 +1601,8 @@ export function extractKnowledgeProposals(
         parentSubjectId: intent.parameters.parentSubjectId?.trim() || undefined,
         continuityReason: intent.parameters.continuityReason?.trim() || undefined,
         supersedesAcquisId: intent.parameters.supersedesAcquisId?.trim() || undefined,
+        knowledgeRelation: intent.parameters.knowledgeRelation,
+        equivalentAcquisId: intent.parameters.equivalentAcquisId?.trim() || undefined,
         resolvesOpenPointId: intent.parameters.resolvesOpenPointId?.trim() || undefined,
         revisesOpenPointId: intent.parameters.revisesOpenPointId?.trim() || undefined,
         relevantAcquisIds: intent.parameters.relevantAcquisIds?.filter(Boolean),

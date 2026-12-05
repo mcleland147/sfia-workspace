@@ -1,3 +1,7 @@
+## Complément DEV — 05/12/2026 — restitution et Journal
+
+Le titre affiché n'est plus une coupe des huit premiers mots. Sans proposition de Nora, le Journal dit « Arbitrage sans titre éditorial » plutôt qu'une phrase tronquée. L'explication est une révision D4 reliée à la décision, idempotente, et elle ne change pas l'énoncé. Un acquis désigné comme équivalent à un acquis existant n'en crée pas un second. Une consultation de document au-delà de la lecture bornée reste partielle.
+
 ## Complément DEV — 05/12/2026 — rétention de la trajectoire vérifiée
 
 Le référent vérifié est recopié sur la commande propriétaire, pas seulement dans l'ancrage. `RETAIN_TRAJECTORY` consomme cette trajectoire, son orientation et son forecast. Sans cible établie, la plus récente n'est plus choisie. Deux propositions sans référent n'entraînent aucune rétention.
