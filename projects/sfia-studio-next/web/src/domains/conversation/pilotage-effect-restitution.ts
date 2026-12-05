@@ -130,7 +130,9 @@ function effectSplit(effect: NonNullable<PilotageEffectView>): {
     }
     case "NOT_EXECUTED": {
       const lines = [
-        "Cette intention de gouvernance n'a pas été exécutée.",
+        effect.reasonCode === "ADMISSION_DEPENDENCY_BLOCKED"
+          ? "Un effet qui dépend d'une intention non admise n'a pas été exécuté."
+          : "Cette intention de gouvernance n'a pas été exécutée.",
         reason
           ? `Motif : ${reason}`
           : "Les conditions d'admission ne sont pas réunies.",

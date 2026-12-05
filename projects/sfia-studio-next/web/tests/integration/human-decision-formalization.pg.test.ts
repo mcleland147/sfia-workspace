@@ -9,8 +9,14 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { db } from "@/db/client";
 import { humanDecisions, pilots, preparations, projectCycles } from "@/db/schema";
+import { SEMANTIC_QUALIFICATION_SCHEMA_VERSION } from "@/domains/conversation/semantic-qualification";
+import { reserveTurnCommand, stashTurnQualification } from "@/domains/conversation/turn-command";
 import { createProjectCommand } from "@/domains/preparation/create-project";
-import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
+import {
+  getPreparationContext,
+  openOrCreatePreparation,
+  updatePreview,
+} from "@/domains/preparation/service";
 import { executePilotageCommand, getPilotageProjection } from "@/domains/pilotage/service";
 import { newId } from "@/lib/ids";
 
@@ -145,5 +151,111 @@ describe("RECORD_DECISION formalization (PG)", () => {
     expect(decisions.some((row) => row.kind === "TRANSITION_CYCLE" && row.state === "APPLICABLE")).toBe(
       true,
     );
+  });
+
+  it("records two decisions from one durable human message without a cycle", async () => {
+    if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) {
+      throw new Error("refusing decision tests outside sfia_next_e2e");
+    }
+    const { pilotId, projectId } = await seedProject(`d6-msg-${Date.now()}`);
+    const ctx = await getPreparationContext(pilotId, (
+      await db.select().from(preparations).where(eq(preparations.ownerPilotId, pilotId))
+    )[0]!.id);
+    if (!ctx.conversation?.id) throw new Error("conversation missing");
+    const content =
+      "Je retiens une validation DSI pour tout achat informatique, et l'interdiction d'approuver sa propre demande.";
+    const reserved = await reserveTurnCommand({
+      conversationId: ctx.conversation.id,
+      ownerPilotId: pilotId,
+      clientTurnKey: `d6-${newId("ctk")}`,
+      content,
+    });
+    if (reserved.kind !== "fresh" || !reserved.userMessageId) {
+      throw new Error(`turn ${reserved.kind}`);
+    }
+    const stashed = await stashTurnQualification({
+      commandId: reserved.commandId,
+      ownerToken: reserved.ownerToken,
+      qualificationJson: JSON.stringify({
+        schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+        status: "QUALIFIED",
+        goal: "deux arbitrages",
+        replyDraft: "Je retiens les deux règles.",
+        clarifications: [],
+        intents: [
+          {
+            id: "dsi",
+            capabilityId: "d6.human_decision",
+            mode: "REQUEST_EFFECT",
+            summary: "validation DSI",
+            parameters: {
+              pilotageOperation: "RECORD_DECISION",
+              statement: "Tout achat informatique requiert une validation DSI, quel que soit le montant.",
+            },
+            constraints: [],
+            dependsOn: [],
+            sourceEvidence: [],
+          },
+          {
+            id: "auto",
+            capabilityId: "d6.human_decision",
+            mode: "REQUEST_EFFECT",
+            summary: "auto-approbation",
+            parameters: {
+              pilotageOperation: "RECORD_DECISION",
+              statement: "Un demandeur ne peut pas approuver sa propre demande.",
+            },
+            constraints: [],
+            dependsOn: [],
+            sourceEvidence: [],
+          },
+        ],
+      }),
+    });
+    expect(stashed.applied).toBe(true);
+    let revision = (await getPilotageProjection(pilotId, projectId)).revision;
+    const first = await executePilotageCommand(pilotId, projectId, {
+      clientCommandKey: `conv:${reserved.clientTurnKey}:dsi`,
+      expectedRevision: revision,
+      sourceKind: "USER_MESSAGE",
+      sourceRef: reserved.userMessageId,
+      utterance: content,
+      operation: "RECORD_DECISION",
+      semanticIntentId: "dsi",
+      semanticSchemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+    });
+    expect(first.status).toBe("APPLIED");
+    const replay = await executePilotageCommand(pilotId, projectId, {
+      clientCommandKey: `conv:${reserved.clientTurnKey}:dsi`,
+      expectedRevision: revision,
+      sourceKind: "USER_MESSAGE",
+      sourceRef: reserved.userMessageId,
+      utterance: content,
+      operation: "RECORD_DECISION",
+      semanticIntentId: "dsi",
+      semanticSchemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+    });
+    expect(replay.status).toBe("ALREADY_APPLIED");
+    revision = first.revision ?? revision + 1;
+    const second = await executePilotageCommand(pilotId, projectId, {
+      clientCommandKey: `conv:${reserved.clientTurnKey}:auto`,
+      expectedRevision: revision,
+      sourceKind: "USER_MESSAGE",
+      sourceRef: reserved.userMessageId,
+      utterance: content,
+      operation: "RECORD_DECISION",
+      semanticIntentId: "auto",
+      semanticSchemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+    });
+    expect(second.status).toBe("APPLIED");
+    const rows = await db.select().from(humanDecisions).where(eq(humanDecisions.projectId, projectId));
+    expect(rows).toHaveLength(2);
+    expect(new Set(rows.map((row) => row.sourceRef))).toEqual(new Set([reserved.userMessageId]));
+    expect(rows.map((row) => row.statement).sort()).toEqual([
+      "Tout achat informatique requiert une validation DSI, quel que soit le montant.",
+      "Un demandeur ne peut pas approuver sa propre demande.",
+    ]);
+    const cycles = await db.select().from(projectCycles).where(eq(projectCycles.projectId, projectId));
+    expect(cycles).toHaveLength(0);
   });
 });

@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## État courant — 05/12/2026 — correctif D6 livré en DEV, non reçu
+## État courant — 05/12/2026 — garde transverse ajoutée, DEV non reçu
+
+Le complément bloque les effets dépendants d'une intention de gouvernance refusée, y compris document, publication et contrat, ainsi que la dépendance transitive. L'acquis indépendant reste admissible. Deux `RECORD_DECISION` d'un même message persistant produisent deux décisions, sans cycle. `next lint` : 0 erreur, avertissements préexistants. `tsc` : 0 erreur dans `src/`, erreurs de tests anciennes hors de ce lot. Aucun LIVE. N03-03 non reçu.
+
+## État précédent — 05/12/2026 — correctif D6 livré en DEV, non reçu
 
 PR #698 mergée (`5806a810`), CI post-merge `47514459299` SUCCESS, équivalence web avec `bcb9365d` déjà vérifiée. N03-01 PASS WITH MINOR RESERVES. N03-02 PASS. N03-03 BLOCKED jusqu'à réception de ce correctif. Diagnostic `447a9236`.
 

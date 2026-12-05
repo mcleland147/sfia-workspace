@@ -57,10 +57,14 @@ export function semanticWantsCursorContractPrepare(
   qualification: NoraTurnQualification | null | undefined,
 ): boolean {
   if (!qualification || qualification.status === "UNAVAILABLE") return false;
+  const blocked = new Set(
+    (qualification.intentAdmissionRefusals ?? []).map((row) => row.intentId),
+  );
   return qualification.intents.some(
     (i) =>
       i.capabilityId === "d7.prepare_cursor_contract" &&
-      (i.mode === "PREPARE" || i.mode === "REQUEST_EFFECT"),
+      (i.mode === "PREPARE" || i.mode === "REQUEST_EFFECT") &&
+      !blocked.has(i.id),
   );
 }
 
@@ -82,9 +86,13 @@ export function semanticWantsCorrectiveDraft(
   qualification: NoraTurnQualification | null | undefined,
 ): boolean {
   if (!qualification || qualification.status === "UNAVAILABLE") return false;
+  const blocked = new Set(
+    (qualification.intentAdmissionRefusals ?? []).map((row) => row.intentId),
+  );
   return qualification.intents.some(
     (i) =>
       i.capabilityId === "d7.prepare_cursor_contract" &&
+      !blocked.has(i.id) &&
       (i.parameters?.correctiveDraft === "true" ||
         // legacy boolean if ever present in persisted JSON
         (i.parameters as { correctiveDraft?: unknown })?.correctiveDraft === true),

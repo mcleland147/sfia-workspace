@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — dépendances transverses
+
+Après le refus isolé d'une intention D5/D6 sans opération, toute intention qui en dépend, directement ou à travers une autre intention bloquée, est elle aussi non exécutable. Cela vaut pour un document, une publication, un contrat technique et une connaissance. Les arêtes `dependsOn` ne sont pas retirées. Le conducteur intégré n'est pas le seul filtre : les sélecteurs documentaires et D7 consultent la même liste avant mutation. Un effet sans lien avec le refus suit son admission propre. Un graphe cyclique ou une dépendance inconnue reste un rejet de l'enveloppe.
+
 # Note factuelle — 05/12/2026 — arbitrage et admission ciblée
 
 Un arbitrage structurant du Pilote se qualifie en `d6.human_decision`, `REQUEST_EFFECT`, `pilotageOperation=RECORD_DECISION`, avec un `statement` propre à chaque choix. Plusieurs choix distincts produisent plusieurs intentions. Le conducteur ne déduit pas l'opération du nom de l'intention. Une intention D5 ou D6 sans opération est refusée seule : son identité et le motif `PILOTAGE_OPERATION_REQUIRED` restent, les effets qui en dépendent ne partent pas, les effets indépendants suivent leurs contrôles. Une enveloppe incohérente, identifiants dupliqués, dépendance inconnue ou cycle, reste rejetée en entier. Les sources seulement héritées du travail ne sont pas annoncées comme lectures du tour. Nora ne crée pas la décision. Le propriétaire D6 l'enregistre si l'énoncé est suffisant. Aucun nouveau conducteur.

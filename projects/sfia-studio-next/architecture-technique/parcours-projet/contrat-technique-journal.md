@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — document dépendant d'un arbitrage non admis
+
+Un document ou une révision dont l'intention dépend d'une décision non admise n'est pas matérialisé. La connaissance indépendante du même tour peut l'être. L'énoncé d'une décision qui dépasse 500 caractères est refusé entier, pour ne pas perdre une condition en le coupant.
+
 # Note factuelle — 05/12/2026 — décision humaine et mémoire
 
 Le registre des décisions reste D6. Une connaissance D4 sur un arbitrage n'est pas une HumanDecision. Les trois hypothèses de Procura à 12:43 et la relation `krel:acq_2254a70d:acq_ed05f1af` ne sont pas converties. Une décision humaine ne résout pas une contradiction comme une preuve factuelle. Le Journal projette les HumanDecision applicables. L'énoncé enregistré vient du `statement` qualifié, pas du message entier. Aucun cycle actif n'est requis pour une décision de portée projet.

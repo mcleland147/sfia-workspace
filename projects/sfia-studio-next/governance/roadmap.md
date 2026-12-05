@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 05/12/2026 : formalisation des décisions humaines, livraison DEV
+## ÉTAT COURANT — 05/12/2026 : garde transverse des dépendances, livraison DEV
+
+Le complément du lot de décisions humaines bloque, avec l'intention refusée, tout effet qui en dépend directement ou par transitivité : document, publication, contrat technique, connaissance. Un effet indépendant reste admissible. Une enveloppe incohérente reste rejetée en entier. Un énoncé de décision trop long pour le plafond de 500 caractères est refusé, il n'est plus coupé. DEV n'est pas reçu. N03-03 reste bloqué. NO RELEASE. NOT ADOPTED.
+
+## État précédent — 05/12/2026 : formalisation des décisions humaines, livraison DEV
 
 PR #698 est intégrée. Merge `5806a810d351bcdf097d4679a61509f1b97aa0bd`. CI post-merge [47514459299](https://github.com/mcleland147/sfia-workspace/actions/runs/47514459299) SUCCESS. L'arbre web de ce merge est celui du code reçu `bcb9365d`. RECETTE sert encore ce code, build `yXK9mZxCEnv10DppuYQrI`.
 

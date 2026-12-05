@@ -2607,15 +2607,35 @@ export async function postUserMessageAndNora(
   );
   for (const refusal of qualification.intentAdmissionRefusals ?? []) {
     ownerOutcomeByIntentId.set(refusal.intentId, "REFUSED");
+    const dependencyBlocked = refusal.reason.startsWith("ADMISSION_DEPENDENCY_BLOCKED:");
+    const intent = qualification.intents.find((row) => row.id === refusal.intentId);
+    const reason = dependencyBlocked
+      ? `Effet non exécuté : il dépend d'une intention non admise (${refusal.reason}).`
+      : `Opération de gouvernance absente (${refusal.reason}). Aucune décision n'est déduite du nom de l'intention.`;
+    if (dependencyBlocked && intent && integratedEffectFamily(intent.capabilityId) === "knowledge") {
+      recordKnowledgeEffect(
+        knowledgeEffectNotExecuted({
+          intentId: refusal.intentId,
+          status: "NOT_EXECUTED",
+          reason,
+          reasonCode: "ADMISSION_DEPENDENCY_BLOCKED",
+          proposalKind: null,
+        }),
+      );
+      continue;
+    }
     pilotageEffectRecords.push({
       attempted: false,
       intentClarity: "CLEAR",
       status: "NOT_EXECUTED",
-      reasonCode: "PILOTAGE_OPERATION_REQUIRED",
-      reason: `Opération de gouvernance absente (${refusal.reason}). Aucune décision n'est déduite du nom de l'intention.`,
+      reasonCode: dependencyBlocked
+        ? "ADMISSION_DEPENDENCY_BLOCKED"
+        : "PILOTAGE_OPERATION_REQUIRED",
+      reason,
       decisionId: null,
       source: "none",
       semanticIntentId: refusal.intentId,
+      operation: intent?.parameters.pilotageOperation,
     });
   }
   const integratedHits = listIntegratedEffectIntents(qualification);

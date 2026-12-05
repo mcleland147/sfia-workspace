@@ -1,3 +1,7 @@
+## Complément DEV — 05/12/2026 — garde transverse des dépendances
+
+La revue du candidat `12715218` a montré que seul le conducteur D4-connaissance/D5/D6 exploitait le refus d'une intention sans opération. Le complément étend ce refus au graphe `dependsOn` avant les sélecteurs documentaires, de publication et de contrat Cursor. Les tests couvrent le document dépendant, la publication transitive, le contrat dépendant, l'acquis indépendant, et deux décisions issues du même message humain. Base `sfia_next_e2e`. Aucun LIVE.
+
 ## Livraison DEV — 05/12/2026 — formalisation des décisions humaines
 
 Correctif interne PATCH. Branche `fix/next-human-decision-formalization`, base `5806a810`. Diagnostic `447a9236`. PR #698 mergée, CI post-merge `47514459299` SUCCESS. RECETTE reste sur `bcb9365d` / `yXK9mZxCEnv10DppuYQrI`.

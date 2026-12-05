@@ -306,12 +306,20 @@ const RECORD_DECISION_STATEMENT_MAX = 500;
  */
 export function admissibleRecordDecisionStatement(
   raw: string | null | undefined,
-): { ok: true; statement: string } | { ok: false; reason: "RECORD_DECISION_STATEMENT_REQUIRED" } {
+):
+  | { ok: true; statement: string }
+  | {
+      ok: false;
+      reason: "RECORD_DECISION_STATEMENT_REQUIRED" | "RECORD_DECISION_STATEMENT_UNBOUNDED";
+    } {
   const statement = (raw ?? "").trim().replace(/\s+/g, " ");
   if (statement.length < RECORD_DECISION_STATEMENT_MIN) {
     return { ok: false, reason: "RECORD_DECISION_STATEMENT_REQUIRED" };
   }
-  return { ok: true, statement: statement.slice(0, RECORD_DECISION_STATEMENT_MAX) };
+  if (statement.length > RECORD_DECISION_STATEMENT_MAX) {
+    return { ok: false, reason: "RECORD_DECISION_STATEMENT_UNBOUNDED" };
+  }
+  return { ok: true, statement };
 }
 
 /**

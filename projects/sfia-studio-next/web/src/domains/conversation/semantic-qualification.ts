@@ -740,7 +740,37 @@ export function validateNoraTurnQualification(raw: unknown): QualificationValida
       delete (q as { visualComposition?: unknown }).visualComposition;
     }
   }
+  expandAdmissionDependencyBlocks(q);
   return { ok: true, value: q };
+}
+
+/**
+ * An isolated governance refusal stays local. Every intent that depends on it,
+ * directly or through another blocked intent, is blocked too. The dependsOn
+ * edges are not rewritten. A cyclic graph never reaches this step.
+ */
+function expandAdmissionDependencyBlocks(q: NoraTurnQualification): void {
+  const blocked = new Set((q.intentAdmissionRefusals ?? []).map((row) => row.intentId));
+  if (blocked.size === 0) return;
+  const extra: Array<{ intentId: string; reason: string }> = [];
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const intent of q.intents) {
+      if (blocked.has(intent.id)) continue;
+      const via = intent.dependsOn.find((dep) => blocked.has(dep));
+      if (!via) continue;
+      blocked.add(intent.id);
+      extra.push({
+        intentId: intent.id,
+        reason: `ADMISSION_DEPENDENCY_BLOCKED:${intent.id}:depends_on:${via}`,
+      });
+      grew = true;
+    }
+  }
+  if (extra.length > 0) {
+    q.intentAdmissionRefusals = [...(q.intentAdmissionRefusals ?? []), ...extra];
+  }
 }
 
 export function unavailableQualification(reason: string, replyDraft = ""): NoraTurnQualification {
@@ -789,10 +819,12 @@ export function documentaryMaterializeIntents(
   q: NoraTurnQualification,
 ): QualifiedIntentItem[] {
   if (q.status !== "QUALIFIED") return [];
+  const blocked = refusedIntentIds(q);
   return q.intents.filter(
     (i) =>
       DOCUMENTARY_CAPS.has(i.capabilityId) &&
-      (i.mode === "REQUEST_EFFECT" || i.mode === "PREPARE"),
+      (i.mode === "REQUEST_EFFECT" || i.mode === "PREPARE") &&
+      !blocked.has(i.id),
   );
 }
 

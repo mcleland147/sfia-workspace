@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { admissibleRecordDecisionStatement } from "@/domains/pilotage/conversation-authority";
 import { planIntegratedEffectWave } from "@/domains/conversation/qualified-effect-conduction";
+import { semanticWantsCursorContractPrepare } from "@/domains/conversation/nora-contract-bridge";
 import {
+  documentaryMaterializeIntents,
   effectIntents,
   extractPilotageBinding,
   listPilotageEffectBindings,
+  projectStudioEffects,
   validateNoraTurnQualification,
 } from "@/domains/conversation/semantic-qualification";
 import { composePilotageEffectRestitution } from "@/domains/conversation/pilotage-effect-restitution";
@@ -200,6 +203,78 @@ describe("human decision formalization", () => {
     expect(parts.consulted.map((source) => source.ref)).toEqual(["doc-regles"]);
     expect(parts.inheritedUnread.map((source) => source.kind)).toEqual(["WEB"]);
     expect(parts.discovered).toHaveLength(0);
+  });
+
+  it("blocks a dependent document and a transitive publication, and keeps an independent acquis", () => {
+    const parsed = validateNoraTurnQualification(
+      envelope([
+        intent({
+          id: "decision-incomplete",
+          capabilityId: "d6.human_decision",
+          mode: "REQUEST_EFFECT",
+        }),
+        intent({
+          id: "acquis-libre",
+          capabilityId: "d4.record_knowledge",
+          mode: "REQUEST_EFFECT",
+          parameters: {
+            knowledgeKind: "ACQUIS",
+            knowledgeStatement: "Les achats courants restent à simplifier dans une version ultérieure.",
+          },
+        }),
+        intent({
+          id: "note-dependante",
+          capabilityId: "d4.create_document",
+          mode: "PREPARE",
+          dependsOn: ["decision-incomplete"],
+          parameters: { documentHint: "Note des règles retenues" },
+        }),
+        intent({
+          id: "publication-dependante",
+          capabilityId: "d7.prepare_publication",
+          mode: "REQUEST_EFFECT",
+          dependsOn: ["note-dependante"],
+          parameters: { publicationPath: "docs/regles.md" },
+        }),
+        intent({
+          id: "contrat-dependant",
+          capabilityId: "d7.prepare_cursor_contract",
+          mode: "PREPARE",
+          dependsOn: ["decision-incomplete"],
+        }),
+        intent({
+          id: "publication-libre",
+          capabilityId: "d7.prepare_publication",
+          mode: "REQUEST_EFFECT",
+          parameters: { publicationPath: "docs/independant.md" },
+        }),
+      ]),
+    );
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const refused = new Set((parsed.value.intentAdmissionRefusals ?? []).map((row) => row.intentId));
+    expect(refused.has("decision-incomplete")).toBe(true);
+    expect(refused.has("note-dependante")).toBe(true);
+    expect(refused.has("publication-dependante")).toBe(true);
+    expect(refused.has("contrat-dependant")).toBe(true);
+    expect(refused.has("acquis-libre")).toBe(false);
+    expect(refused.has("publication-libre")).toBe(false);
+    expect(effectIntents(parsed.value).map((row) => row.id).sort()).toEqual([
+      "acquis-libre",
+      "publication-libre",
+    ]);
+    expect(documentaryMaterializeIntents(parsed.value)).toHaveLength(0);
+    const projected = projectStudioEffects(parsed.value);
+    expect(projected.documentAct.kind).toBe("NONE");
+    expect(projected.publication.wantsPublish).toBe(true);
+    expect(projected.publication.path).toBe("docs/independant.md");
+    expect(semanticWantsCursorContractPrepare(parsed.value)).toBe(false);
+  });
+
+  it("refuses a decision statement that would be silently truncated", () => {
+    const tooLong = admissibleRecordDecisionStatement(`${"condition ".repeat(80)}finale`);
+    expect(tooLong.ok).toBe(false);
+    if (!tooLong.ok) expect(tooLong.reason).toBe("RECORD_DECISION_STATEMENT_UNBOUNDED");
   });
 
   it("states a refused governance intent without confirming a decision", () => {
