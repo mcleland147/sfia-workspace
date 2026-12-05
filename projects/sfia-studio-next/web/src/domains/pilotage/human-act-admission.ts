@@ -1,8 +1,8 @@
 /**
- * Admission of a conversational human act.
- * Nora proposes the posture and the excerpts. Studio checks that every excerpt
- * is present in the persisted human message. A substring check does not prove
- * that the normalized statement is a faithful reading of that excerpt.
+ * Structural admission of a conversational human act.
+ * Nora qualifies the posture. Studio checks that the value is one of the
+ * admitted postures and that a designated referent, when present, still matches
+ * the object Studio resolved. Studio does not read the pilot's wording.
  */
 import type { PilotageOperation } from "@/domains/pilotage/types";
 
@@ -54,9 +54,6 @@ const NEGATIVE = new Set<PilotageOperation>([
   "WITHDRAW_METHOD",
 ]);
 
-/** Structural floor for an excerpt that stands alone. Not a lexicon of decision words. */
-const MIN_FRAGMENT_CHARS = 12;
-
 /**
  * A lift always removes an active governance protection.
  * Nora's qualification is not enough. The pilot uses the existing pilotage control.
@@ -97,15 +94,6 @@ export function humanActRequired(operation: string): boolean {
   return (ANCHORED_HUMAN_OPERATIONS as readonly string[]).includes(operation);
 }
 
-function fragmentText(fragment: { text?: string } | string): string {
-  if (typeof fragment === "string") return fragment.trim();
-  return (fragment.text ?? "").trim();
-}
-
-export function humanActFragmentTexts(act: HumanActProposal | null | undefined): string[] {
-  return (act?.fragments ?? []).map(fragmentText).filter((text) => text.length > 0);
-}
-
 export function humanActDeclaresReferent(act: HumanActProposal | null | undefined): boolean {
   return Boolean((act?.referentId ?? "").trim() || (act?.referentVersion ?? "").trim());
 }
@@ -117,17 +105,11 @@ export function humanActDeclaresReferent(act: HumanActProposal | null | undefine
 export function assessHumanAct(input: {
   operation: string;
   humanAct: HumanActProposal | null | undefined;
-  persistedMessage: string;
   messageId: string;
   intentId: string;
   currentReferentVersion?: string | null;
   /** Object and state token read by Studio. Replaces the supplier's referent when present. */
   verifiedReferent?: { id: string; version: string; kind: string } | null;
-  /**
-   * Pre-wave check has no project state. A short excerpt is then left to the
-   * owner, who admits it only when a referent is actually resolved.
-   */
-  deferShortFragment?: boolean;
 }): HumanActAssessment {
   if (!humanActRequired(input.operation)) {
     return {
@@ -202,35 +184,7 @@ export function assessHumanAct(input: {
       clarification: "La nature de l'acte n'est pas établie.",
     };
   }
-  const message = input.persistedMessage ?? "";
-  const fragments = humanActFragmentTexts(act);
-  if (fragments.length === 0) {
-    return {
-      ok: false,
-      reasonCode: "HUMAN_ACT_FRAGMENT_REQUIRED",
-      clarification:
-        "Aucun extrait de ton message n'étaie cet acte. Aucune décision n'a été enregistrée.",
-    };
-  }
   const verified = input.verifiedReferent ?? null;
-  for (const text of fragments) {
-    if (text.length < MIN_FRAGMENT_CHARS && !verified && !input.deferShortFragment) {
-      return {
-        ok: false,
-        reasonCode: "HUMAN_ACT_FRAGMENT_SHORT",
-        clarification:
-          "L'extrait cité est trop court pour étayer un acte sans objet établi. Aucune décision n'a été enregistrée.",
-      };
-    }
-    if (!message.includes(text)) {
-      return {
-        ok: false,
-        reasonCode: "HUMAN_ACT_FRAGMENT_FOREIGN",
-        clarification:
-          "L'extrait cité ne figure pas dans ton message. Aucune décision n'a été enregistrée.",
-      };
-    }
-  }
   const wanted = (act.referentVersion ?? "").trim();
   const current = (verified?.version ?? input.currentReferentVersion ?? "").trim();
   if (wanted && current && wanted !== current) {
@@ -244,7 +198,7 @@ export function assessHumanAct(input: {
   const anchor: HumanExpressionAnchor = {
     version: HUMAN_EXPRESSION_ANCHOR_VERSION,
     messageId: input.messageId,
-    fragments,
+    fragments: [],
     intentId: input.intentId,
     referentId: verified?.id ?? null,
     referentVersion: verified?.version ?? (current || null),

@@ -42,9 +42,6 @@ import { savePreparationDocument } from "@/domains/document/service";
 import {
   admitConversationalMergeMandate,
   resolveDocumentaryMergeTarget,
-  userStatementHasOpenMergeCondition,
-  userStatementRefusesMerge,
-  userStatementRequestsPositiveMerge,
 } from "@/domains/conversation/conversation-merge-authority";
 
 async function seedProjectWithGit(label: string) {
@@ -205,7 +202,6 @@ describe("conversational merge security (PG)", () => {
       path: "docs/merge-refuse.md",
     });
     const statement = "Ne merge pas la PR #1.";
-    expect(userStatementRefusesMerge(statement)).toBe(true);
     const turnKey = newId("ctk");
     const { msgId } = await insertUserAct({
       pilotId: ctx.pilotId,
@@ -225,10 +221,10 @@ describe("conversational merge security (PG)", () => {
       userStatement: statement,
       clientTurnKey: turnKey,
       requestedPrNumber: 1,
-      wantsMergeFromQual: true,
+      wantsMergeFromQual: false,
       autoDispatch: true,
     });
-    expect(out.reasonCode).toBe("REFUSED");
+    expect(out.reasonCode).toBe("NO_MERGE_QUAL");
     expect(out.authorized).toBe(false);
     const after = await db
       .select()
@@ -292,7 +288,6 @@ describe("conversational merge security (PG)", () => {
       path: "docs/merge-cond.md",
     });
     const statement = "Merge la PR #1 uniquement après validation.";
-    expect(userStatementHasOpenMergeCondition(statement)).toBe(true);
     const turnKey = newId("ctk");
     const { msgId } = await insertUserAct({
       pilotId: ctx.pilotId,
@@ -334,8 +329,6 @@ describe("conversational merge security (PG)", () => {
       path: "docs/merge-para.md",
     });
     const statement = `Intègre la PR documentaire #${pub.prNumber}.`;
-    // Lexical positive-merge verb list may not match — qual owns routing.
-    expect(userStatementRequestsPositiveMerge(statement)).toBe(false);
     const turnKey = newId("ctk");
     const { msgId } = await insertUserAct({
       pilotId: ctx.pilotId,

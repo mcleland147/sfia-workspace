@@ -75,30 +75,6 @@ export type ThreadTurnQualification = {
   pilotageOperation?: string;
 };
 
-/**
- * Qualify a thread turn for UX continuity (pending gate / rememberPending).
- * SEM-02: fail closed — no client lexical métier router.
- */
-export function qualifyThreadTurn(text: string): ThreadTurnQualification {
-  const t = text.trim().replace(/\s+/g, " ");
-  if (!t) {
-    return { kind: "INCERTAIN", reason: "Énoncé vide", pilotageClarity: "NONE" };
-  }
-  return {
-    kind: "INCERTAIN",
-    reason: "CLIENT_NO_LEXICAL_ROUTER — server semantic qualification owns coexistence",
-    pilotageClarity: "NONE",
-  };
-}
-
-/**
- * ML4C S05 / Decision 1 — independence only when positively established by the server.
- * Client lexical path removed (SEM-02).
- */
-export function looksLikeIndependentDialogue(_text: string): boolean {
-  return false;
-}
-
 /** Deterministic business key for a conversational turn. */
 export function conversationalClientCommandKey(clientTurnKey: string): string {
   return `conv-auth:${clientTurnKey.trim()}`;
@@ -224,7 +200,7 @@ export function mayStartNewThreadAct(input: {
   if (!pending) return { ok: true };
   if (pending.content.trim() === input.nextContent.trim()) return { ok: true };
 
-  const kind = input.nextTurnKind ?? qualifyThreadTurn(input.nextContent).kind;
+  const kind = input.nextTurnKind ?? "INCERTAIN";
 
   if (kind === "DIALOGUE_INDEPENDANT") return { ok: true };
 

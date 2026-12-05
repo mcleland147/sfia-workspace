@@ -1,3 +1,7 @@
+## Complément DEV — 05/12/2026 — exclusivité cognitive de Nora
+
+Base documentaire `89e6f207`. Nora qualifie la posture, la motivation, la cible et les opérations. Studio n'exige plus d'extrait, ne choisit plus une trajectoire non désignée, et ne lit plus la phrase pour admettre une publication ou un merge. Les gates de plan, d'empreinte, de PR, de condition structurée, de restriction et de geste explicite restent. Une présentation éditoriale invalide est isolée par son schéma. La provenance d'équivalence passe par le fence du tour. Aucune migration. NO RELEASE. RECETTE non touchée. Le SHA servi est celui du commit de cette note, vérifié dans le handoff.
+
 ## Complément DEV — 05/12/2026 — intégrité de la motivation, de la restitution et de l'équivalence
 
 La présence d'une motivation proposée ne pose plus une provenance humaine observée. L'attribution exige des extraits présents dans le message USER persisté. À défaut, l'explication est une lecture de Nora. Le regroupement « J'ai enregistré N arbitrages » ne couvre que des enregistrements de décision consécutifs. L'énoncé affiché est relu sur la décision. `EQUIVALENT` avec `supersedesAcquisId` est refusé. Une cible équivalente inutilisable ne crée pas de ligne et n'est pas annoncée comme une révision. Aucune migration. RECETTE non touchée.

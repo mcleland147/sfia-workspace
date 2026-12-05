@@ -446,41 +446,6 @@ export async function resolvePresentedReferent(
   return { ok: true, referent: { id: row.id, version: row.version, kind: row.kind } };
 }
 
-/**
- * The only PROPOSED trajectory of the project. Zero or several is not a choice.
- * Recency is not used.
- */
-export async function resolveUniqueProposedTrajectory(
-  queryDb: DurableQueryDb,
-  projectId: string,
-): Promise<ReferentResolveResult> {
-  const rows = await queryDb
-    .select({
-      id: trajectoryRevisions.id,
-      status: trajectoryRevisions.status,
-      revisionNumber: trajectoryRevisions.revisionNumber,
-    })
-    .from(trajectoryRevisions)
-    .where(
-      and(eq(trajectoryRevisions.projectId, projectId), eq(trajectoryRevisions.status, "PROPOSED")),
-    );
-  if (rows.length === 0) {
-    return referentFailure("HUMAN_ACT_REFERENT_UNRESOLVED", REFERENT_CLARIFICATION.unresolved);
-  }
-  if (rows.length > 1) {
-    return referentFailure("HUMAN_ACT_REFERENT_AMBIGUOUS", REFERENT_CLARIFICATION.ambiguous);
-  }
-  const row = rows[0]!;
-  return {
-    ok: true,
-    referent: {
-      id: row.id,
-      version: `${row.status}@${row.revisionNumber}`,
-      kind: "trajectory",
-    },
-  };
-}
-
 function restrictionNamesMethod(
   row: { targetKind: string; targetRef: string; status: string },
   method: { id: string; methodRef: string },

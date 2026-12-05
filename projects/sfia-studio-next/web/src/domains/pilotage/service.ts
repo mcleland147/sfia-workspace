@@ -45,7 +45,6 @@ import { matchPilotageIntentInQualification } from "@/domains/conversation/seman
 import {
   assessHumanAct,
   humanActDeclaresReferent,
-  humanActFragmentTexts,
   humanActRequired,
   operationAlwaysNeedsExplicitGesture,
 } from "@/domains/pilotage/human-act-admission";
@@ -54,7 +53,6 @@ import {
   resolveLiftRestrictionTarget,
   resolvePresentedReferent,
   resolveReviseDecisionTarget,
-  resolveUniqueProposedTrajectory,
 } from "@/domains/pilotage/durable-target-resolve";
 import {
   PILOTAGE_OPERATIONS,
@@ -770,29 +768,21 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
           sourceActionKey: "REJECT|INVALID|statement-unbounded",
         };
       }
-      const fragments = humanActFragmentTexts(matched.humanAct);
-      const shortFragment = fragments.some((text) => text.length < 12);
       const declaresReferent = humanActDeclaresReferent(matched.humanAct);
-      const retainConversation = matched.operation === "RETAIN_TRAJECTORY";
+      if (matched.operation === "RETAIN_TRAJECTORY" && !(matched.humanAct?.referentId ?? "").trim()) {
+        return {
+          ok: false,
+          reasonCode: "AMBIGUOUS",
+          reason:
+            "La trajectoire à retenir n'est pas désignée. Aucune trajectoire n'a été retenue.",
+          sourceActionKey: "REJECT|HUMAN_ACT|REFERENT_REQUIRED",
+        };
+      }
       let verifiedReferent: { id: string; version: string; kind: string } | null = null;
-      if (declaresReferent || shortFragment || retainConversation) {
-        let referentId = matched.humanAct?.referentId ?? null;
-        const ownerTargetId =
-          matched.operation === "REVISE_DECISION" ? (decisionId ?? null) : null;
-        if (!referentId?.trim() && !ownerTargetId && (shortFragment || retainConversation)) {
-          if (matched.operation === "RECORD_DECISION" || retainConversation) {
-            const unique = await resolveUniqueProposedTrajectory(tx, input.projectId);
-            if (!unique.ok) {
-              return {
-                ok: false,
-                reasonCode: "AMBIGUOUS",
-                reason: unique.clarification,
-                sourceActionKey: `REJECT|HUMAN_ACT|${unique.reasonCode}`,
-              };
-            }
-            referentId = unique.referent.id;
-          }
-        }
+      const ownerTargetId =
+        matched.operation === "REVISE_DECISION" ? (decisionId ?? null) : null;
+      if (declaresReferent || ownerTargetId) {
+        const referentId = matched.humanAct?.referentId ?? null;
         const resolved = await resolvePresentedReferent(tx, input.projectId, {
           referentId,
           referentVersion: matched.humanAct?.referentVersion,
@@ -806,7 +796,7 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
             sourceActionKey: `REJECT|HUMAN_ACT|${resolved.reasonCode}`,
           };
         }
-        if (retainConversation && resolved.referent.kind !== "trajectory") {
+        if (matched.operation === "RETAIN_TRAJECTORY" && resolved.referent.kind !== "trajectory") {
           return {
             ok: false,
             reasonCode: "AMBIGUOUS",
@@ -821,7 +811,6 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
       const admission = assessHumanAct({
         operation: matched.operation,
         humanAct: matched.humanAct,
-        persistedMessage: message.content,
         messageId: message.id,
         intentId: matched.intentId,
         currentReferentVersion: verifiedReferent?.version ?? null,
@@ -1047,31 +1036,10 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       orientation = prior.orientation;
       retainedForecast = prior.forecastJson ?? null;
     } else if (!orientation.trim()) {
-      const unique = await resolveUniqueProposedTrajectory(tx, projectId);
-      if (!unique.ok) {
-        return rejected("AMBIGUOUS", unique.clarification);
-      }
-      const prior = (
-        await tx
-          .select()
-          .from(trajectoryRevisions)
-          .where(
-            and(
-              eq(trajectoryRevisions.id, unique.referent.id),
-              eq(trajectoryRevisions.projectId, projectId),
-            ),
-          )
-          .limit(1)
-      )[0];
-      if (!prior || prior.status !== "PROPOSED") {
-        return rejected(
-          "INVALID_TARGET",
-          "La trajectoire choisie n'est plus proposée. Aucune rétention n'a été enregistrée.",
-        );
-      }
-      retainTargetId = prior.id;
-      orientation = prior.orientation;
-      retainedForecast = prior.forecastJson ?? null;
+      return rejected(
+        "INVALID_TARGET",
+        "La trajectoire à retenir n'est pas désignée. Aucune trajectoire n'a été retenue.",
+      );
     }
     if (!orientation.trim()) return rejected("INVALID", "Orientation requise");
     const decisionId = await insertHumanDecision(tx, {

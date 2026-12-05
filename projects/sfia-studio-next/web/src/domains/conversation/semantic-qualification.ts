@@ -91,6 +91,16 @@ export const PilotageOperationSchema = z.enum(
  */
 export const LIVE_PROSE_HARD_MAX = 2000;
 
+/** Optional editorial reading. Invalid values are detached; they do not reject the turn. */
+export const DecisionPresentationSchema = z
+  .object({
+    title: z.string().min(1).max(80),
+    summary: z.string().min(1).max(240),
+    expressedMotivation: z.string().max(2000).optional(),
+    contextualAnalysis: z.string().max(2000).optional(),
+  })
+  .strict();
+
 export const QualifiedIntentItemSchema = z.object({
   id: z.string().min(1).max(64),
   capabilityId: StudioCapabilityIdSchema,
@@ -118,6 +128,8 @@ export const QualifiedIntentItemSchema = z.object({
       statement: z.string().max(LIVE_PROSE_HARD_MAX).optional(),
       /** Soft target ~240. */
       publicationPath: z.string().max(LIVE_PROSE_HARD_MAX).optional(),
+      /** Publication head branch named by Nora. Format is checked against the plan, not the sentence. */
+      publicationBranch: z.string().max(200).optional(),
       /** Explicit PR number for d7.merge_publication — never invent. */
       prNumber: z.number().int().positive().max(999999).optional(),
       /** owner/name for merge target when the Pilote named a repository. */
@@ -285,17 +297,7 @@ export const QualifiedIntentItemSchema = z.object({
        * Nora's editorial reading of a human decision. Not an authority field.
        * Studio stores it beside the decision; it does not change the official statement.
        */
-      decisionPresentation: z
-        .object({
-          title: z.string().min(1).max(80),
-          summary: z.string().min(1).max(240),
-          expressedMotivation: z.string().max(2000).optional(),
-          contextualAnalysis: z.string().max(2000).optional(),
-          /** Excerpts of the persisted pilot message. Presence is provenance, not semantic proof. */
-          supportFragments: z.array(z.string().max(500)).max(8).optional(),
-        })
-        .strict()
-        .optional(),
+      decisionPresentation: DecisionPresentationSchema.optional(),
       /**
        * Nora's relation to an existing acquis. Studio does not infer it from wording.
        * EQUIVALENT requires an existing acquis id. A different wording is not merged.
@@ -775,30 +777,7 @@ export function inspectLiveStructuredOutput(text: string): StructuredOutputInspe
   };
 }
 
-function usableDecisionPresentation(value: unknown): boolean {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const presentation = value as Record<string, unknown>;
-  const title = presentation.title;
-  const summary = presentation.summary;
-  if (typeof title !== "string" || title.trim().length < 1 || title.length > 80) return false;
-  if (typeof summary !== "string" || summary.trim().length < 1 || summary.length > 240) return false;
-  if (presentation.expressedMotivation != null && typeof presentation.expressedMotivation !== "string") {
-    return false;
-  }
-  if (presentation.contextualAnalysis != null && typeof presentation.contextualAnalysis !== "string") {
-    return false;
-  }
-  if (
-    presentation.supportFragments != null &&
-    (!Array.isArray(presentation.supportFragments) ||
-      presentation.supportFragments.some((item) => typeof item !== "string"))
-  ) {
-    return false;
-  }
-  return true;
-}
-
-/** A malformed editorial proposal is dropped. It does not reject the rest of the turn. */
+/** A presentation that fails its own schema is dropped. It does not reject the turn. */
 function detachUnusableDecisionPresentations(value: unknown): void {
   if (!value || typeof value !== "object" || Array.isArray(value)) return;
   const intents = (value as { intents?: unknown }).intents;
@@ -809,7 +788,7 @@ function detachUnusableDecisionPresentations(value: unknown): void {
     if (!parameters || typeof parameters !== "object") continue;
     const presentation = (parameters as { decisionPresentation?: unknown }).decisionPresentation;
     if (presentation == null) continue;
-    if (!usableDecisionPresentation(presentation)) {
+    if (!DecisionPresentationSchema.safeParse(presentation).success) {
       delete (parameters as { decisionPresentation?: unknown }).decisionPresentation;
     }
   }
@@ -972,10 +951,10 @@ function expandAdmissionDependencyBlocks(q: NoraTurnQualification): void {
 }
 
 /**
- * Refuse human acts whose excerpts are not in this pilot message.
- * Other intents stay. Dependencies of a refused act are blocked afterwards.
+ * Refuse a human act whose structured posture is absent or not established.
+ * The pilot message is not read. Dependencies of a refused act stay blocked.
  */
-export function refuseUnanchoredHumanActs(q: NoraTurnQualification, persistedMessage: string): void {
+export function refuseUnestablishedHumanActs(q: NoraTurnQualification): void {
   if (q.status !== "QUALIFIED") return;
   const existing = new Set((q.intentAdmissionRefusals ?? []).map((row) => row.intentId));
   const added: Array<{ intentId: string; reason: string }> = [];
@@ -994,10 +973,8 @@ export function refuseUnanchoredHumanActs(q: NoraTurnQualification, persistedMes
     const admission = assessHumanAct({
       operation,
       humanAct: intent.parameters.humanAct,
-      persistedMessage,
       messageId: "pending",
       intentId: intent.id,
-      deferShortFragment: true,
     });
     if (admission.ok) continue;
     added.push({
@@ -1201,7 +1178,6 @@ export type DurablePilotageBinding = {
     summary?: string;
     expressedMotivation?: string;
     contextualAnalysis?: string;
-    supportFragments?: string[];
   };
 };
 
@@ -1368,6 +1344,7 @@ export type SemanticStudioProjection = {
     path: string | null;
     targetPath: string | null;
     targetBranch: string | null;
+    publicationBranch: string | null;
     documentHint: string | null;
     objectRef: string | null;
     repositoryHint: string | null;
@@ -1474,6 +1451,7 @@ export function projectStudioEffects(q: NoraTurnQualification): SemanticStudioPr
     path,
     targetPath: path,
     targetBranch: null as string | null,
+    publicationBranch: publish?.parameters.publicationBranch?.trim() || null,
     documentHint:
       publish?.parameters.documentHint?.trim() ||
       reviseDoc?.parameters.documentHint?.trim() ||

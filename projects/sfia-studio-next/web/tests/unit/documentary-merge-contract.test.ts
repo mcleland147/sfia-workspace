@@ -12,15 +12,6 @@ import {
   resetScriptedStore,
 } from "@/domains/integrations/scripted-github-provider";
 import { isStudioError } from "@/lib/http-errors";
-import {
-  userStatementRequestsMergeOnly,
-} from "@/domains/conversation/conversation-publication-mandate-guards";
-import {
-  userStatementHasOpenMergeCondition,
-  userStatementRefusesMerge,
-  userStatementRequestsPositiveMerge,
-} from "@/domains/conversation/conversation-merge-authority";
-
 const HEAD = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const BASE = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 const MERGE = "cccccccccccccccccccccccccccccccccccccccc";
@@ -74,14 +65,6 @@ describe("MERGE documentary contract (unit)", () => {
     expect(mergeEffectFingerprint(without)).not.toBe(mergeEffectFingerprint(withMode));
     expect(qualifyPlanEffectProviderMode(without)).toBe("UNKNOWN");
     expect(qualifyPlanEffectProviderMode(withMode)).toBe("SCRIPTED");
-  });
-
-  it("MERGE-03/11 publish≠merge lexical guards", () => {
-    expect(userStatementRequestsMergeOnly("Fusionne la PR #21")).toBe(true);
-    expect(userStatementRequestsPositiveMerge("Fusionne la PR documentaire #21")).toBe(true);
-    expect(userStatementRequestsMergeOnly("Publie ce document sur GitHub")).toBe(false);
-    expect(userStatementRefusesMerge("Ne fusionne pas")).toBe(true);
-    expect(userStatementHasOpenMergeCondition("Fusionne uniquement après validation")).toBe(true);
   });
 
   it("MERGE-05 HEAD drift refuses before PUT", async () => {

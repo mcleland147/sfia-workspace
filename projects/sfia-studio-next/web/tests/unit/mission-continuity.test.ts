@@ -6,26 +6,10 @@ import {
   formatMissionAck,
   isNoraMissionPublicationKey,
   missionCorrelationKeys,
-  qualifyPublicationMission,
-  extractPublicationPathHint,
   type MissionProjection,
 } from "@/domains/conversation/mission-continuity";
 
 describe("mission-continuity helpers", () => {
-  it("SEM-02: qualifyPublicationMission is fail-closed stub", () => {
-    const text =
-      "Crée un document intitulé Mission Continuity et publie-le dans mon dépôt GitHub sous docs/studio-next/mission.md";
-    const m = qualifyPublicationMission(text);
-    expect(m.wantsPublish).toBe(false);
-    expect(m.wantsDocumentCreate).toBe(false);
-    expect(extractPublicationPathHint(text)).toBe("docs/studio-next/mission.md");
-  });
-
-  it("P1-E: GitHub subject mention remains non-publish via stub", () => {
-    const m = qualifyPublicationMission("Explique la différence entre blob et commit sur GitHub");
-    expect(m.wantsPublish).toBe(false);
-  });
-
   it("derives stable correlation keys before effects", () => {
     const keys = missionCorrelationKeys("intent-abc");
     expect(keys.document).toBe("doc:mission:intent-abc");

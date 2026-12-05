@@ -38,7 +38,6 @@ import * as documentService from "@/domains/document/service";
 import { listDocuments, savePreparationDocument } from "@/domains/document/service";
 import {
   hasCompetingTransactionalClaim,
-  qualifyDocumentAct,
 } from "@/domains/conversation/document-act";
 import {
   capitalizeAcquis,
@@ -504,11 +503,6 @@ describe("Global Nora/Studio intent continuity (PG)", () => {
     const v1 = created.documentSave!.revisionNumber;
 
     const reviseAsk = `Révise uniquement la section 2 du document ${documentId} et conserve le reste`;
-    const lexicalRetired = qualifyDocumentAct(reviseAsk);
-    expect(lexicalRetired.kind).toBe("NONE");
-    if (lexicalRetired.kind === "NONE") {
-      expect(lexicalRetired.reason).toBe("SEMANTIC_ROUTER_REQUIRED");
-    }
     const { conserved: revised } = await proposeThenConserveRevise(
       noraTurn,
       pilotId,

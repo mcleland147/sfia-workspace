@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint 05/12/2026 — construction de la neutralité linguistique
+
+IMPLEMENTED sur la branche candidate après `89e6f207`. Admission sans extrait. Rétention seulement sur la cible désignée. Motivation selon la catégorie de Nora. Publication et merge sans lecture de la phrase, avec plan, empreinte, PR et condition structurée. Présentation éditoriale invalide isolée. Provenance d'équivalence sous fence. COVERAGE VERIFIED sur les tests ciblés exécutés. BEHAVIOR PROVEN non déclaré. DEV-03C non rejoué. DEV-04 NOT RUN. Réception DEV non prononcée.
+
 ## Checkpoint 05/12/2026 — convergence architecturale et DEV-03C
 
 [Arbitrage Morris](../../governance/decisions/2026-12-05-exclusivite-cognitive-nora.md) · [Cartographie et contrat d'acceptation](../../architecture-technique/nora/cartographie-et-contrat-neutralite-linguistique-studio.md). Candidat 7c67913e, handoff a1d57ca3 ; analyse statique ChatGPT sur sources distantes. DEV-03A proposition conversationnelle PASS observé ; DEV-03B actualisation de trajectoire PASS WITH RESERVES (2→9 prévisions, pas de cycle ouvert, contexte autonome non démontré, libellé et activités) ; DEV-03C FAIL sur résultat métier attendu (deux refus visibles pour rétention et ouverture), tour COMPLETE, pas de cycle ouvert visible, état DB non observé ; DEV-04 NOT RUN. Ne pas déduire le motif précis du refus ni une absence d'effet partiel à partir du seul écran. Réception DEV suspendue.

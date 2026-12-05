@@ -40,8 +40,6 @@ import { turnRaceHooks } from "@/domains/conversation/turn-command";
 import {
   extractContractualDocumentProposal,
   hasCompetingTransactionalClaim,
-  hasDocumentaryWriteSignal,
-  qualifyDocumentAct,
 } from "@/domains/conversation/document-act";
 import { fixtureSemanticQualify } from "@/domains/conversation/fixture-semantic-qualify";
 import { projectStudioEffects } from "@/domains/conversation/semantic-qualification";
@@ -76,11 +74,7 @@ function expectDocumentActFromFixture(utterance: string, kind: "CREATE" | "REVIS
 }
 
 function expectQualifyNone(utterance: string) {
-  const q = qualifyDocumentAct(utterance);
-  expect(q.kind).toBe("NONE");
-  if (q.kind === "NONE") {
-    expect(q.reason).toBe("SEMANTIC_ROUTER_REQUIRED");
-  }
+  expect(projectStudioEffects(fixtureSemanticQualify(utterance)).documentAct.kind).toBe("NONE");
 }
 
 async function seedPilot(label: string) {
@@ -189,7 +183,6 @@ describe("ML4 chat-first D4 + Git provenance (PG / SCRIPTED)", () => {
         "Comment puis-je créer un document ?",
       );
       expectQualifyNone("Comment puis-je créer un document ?");
-      expect(hasDocumentaryWriteSignal("Comment puis-je créer un document ?")).toBe(false);
       expect(chat.documentSave).toBeNull();
       expect(await listDocuments(pilotId, prep.id)).toHaveLength(0);
       const msgs = await listMessages(pilotId, prep.id);
@@ -208,13 +201,7 @@ describe("ML4 chat-first D4 + Git provenance (PG / SCRIPTED)", () => {
     const pilotId = await seedPilot("ml4-not-executed");
     const prep = await openOrCreatePreparation(pilotId);
     const ask = "Crée une branche Git, mais ne crée pas de document.";
-    const q = qualifyDocumentAct(ask);
-    expect(q.kind).toBe("NONE");
-    if (q.kind === "NONE") {
-      expect(q.reason).toMatch(
-        /CREATE_OBJECT_BRIDGE_UNQUALIFIED|NEGATED_WRITE|NO_EXPLICIT|SEMANTIC_ROUTER_REQUIRED/,
-      );
-    }
+    expectQualifyNone(ask);
     registerTypedScenario(
       ask,
       dialogueEnvelope(
@@ -223,8 +210,6 @@ describe("ML4 chat-first D4 + Git provenance (PG / SCRIPTED)", () => {
         ["NO_EFFECT", "NEGATED_WRITE"],
       ),
     );
-    expect(hasDocumentaryWriteSignal(ask)).toBe(false);
-
     turnRaceHooks.replaceNoraAssistantText = () =>
       "Je peux décrire une branche, sans écriture documentaire.\n\n" +
       "```sfia-document\n# Ne doit pas être persisté\n\ncorps\n```\n";

@@ -1,6 +1,6 @@
 # Arbitrage cible — 05/12/2026 — provenance et contextualisation sans contrôle linguistique
 
-**VALIDATED IN CONTENT BY MORRIS / KNOWN GAP AS-BUILT / NO BUILD GO.** Voir [décision](../../governance/decisions/2026-12-05-exclusivite-cognitive-nora.md) et [cartographie et contrat](../nora/cartographie-et-contrat-neutralite-linguistique-studio.md).
+**VALIDATED IN CONTENT BY MORRIS.** Construction livrée après `89e6f207`. Voir [décision](../../governance/decisions/2026-12-05-exclusivite-cognitive-nora.md) et [cartographie et contrat](../nora/cartographie-et-contrat-neutralite-linguistique-studio.md).
 
 Nora qualifie motivation exprimée par le Pilote, analyse propre et absence de motivation ; Studio persiste la catégorie structurée, la lie à la source humaine authentifiée et à la décision D6, sans exiger de fragments ni vérifier la formulation. Ce rattachement trace l'origine, ne démontre pas à lui seul la fidélité sémantique. Titre/résumé et explication D4 facultatifs ne modifient jamais l'énoncé officiel D6 ni son autorité ; préserver versionnement, idempotence, propriété, provenance, isolation d'une proposition invalide et correction humaine sous règles applicables. Ne pas réécrire les anciennes données. Aucun backfill ou migration présumé. Les notes factuelles historiques ci-dessous restent valables pour leur SHA, non pour la nouvelle cible lorsqu'elles exigent des extraits.
 

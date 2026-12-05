@@ -18,7 +18,6 @@ import {
 import { StudioError } from "@/lib/http-errors";
 import { emitObs } from "@/lib/observability";
 import { assertPersistedUserPublicationAct } from "./conversation-publication-authority";
-import { PUBLISH_VERB_RE } from "./conversation-publication-mandate-guards";
 
 export const NORA_MISSION_MERGE_PREFIX = "merge:mission:";
 
@@ -62,179 +61,6 @@ function emptyOutcome(
   };
 }
 
-const MERGE_REFUSE_PATTERNS = [
-  /\bne\s+(?:me\s+)?(?:merge|merger|fusionne|fusionner)\s+pas\b/i,
-  /\bne\s+(?:fais|fait)\s+(?:surtout\s+)?pas\s+(?:le\s+)?merge\b/i,
-  /\bje\s+ne\s+(?:veux|souhaite)\s+pas\s+(?:que\s+tu\s+)?(?:merge|merger|fusionne)/i,
-  /\bsans\s+(?:le\s+)?merge\b/i,
-  /\bpas\s+de\s+merge\b/i,
-  /\bannul(?:e|er)\s+(?:le\s+)?merge\b/i,
-  /\brefus(?:e|er)\s+(?:de\s+)?(?:merger|fusionner)\b/i,
-  /\bdo\s+not\s+merge\b/i,
-  /\bdon't\s+merge\b/i,
-  /\bnever\s+merge\b/i,
-];
-
-const POSITIVE_MERGE_AFTER_CONTRAST_RE =
-  /(?:^|[.!?]\s+|[\n]|,\s*|;\s*|:\s*)(?:mais\s+|ensuite\s+|par\s+contre\s+)?(?:s'?il\s+te\s+pla[iî]t[, ]*)?(?:merge|merger|fusionne|fusionner)\b/i;
-
-/** Explicit refusal / cancellation of merge — fail-closed even if a verb appears. */
-export function userStatementRefusesMerge(userStatement: string): boolean {
-  const t = userStatement.normalize("NFKC").trim();
-  if (!t) return true;
-  const hasRefuse = MERGE_REFUSE_PATTERNS.some((re) => re.test(t));
-  if (!hasRefuse) return false;
-  // Mixed: "Ne merge pas #42, merge #43" — not a global refuse (PR resolution decides).
-  if (POSITIVE_MERGE_AFTER_CONTRAST_RE.test(t) && extractRequestedPrNumbers(t).length >= 1) {
-    return false;
-  }
-  return true;
-}
-
-/** Hypothetical / deferred / how-to — never an authorizing mandate. */
-export function userStatementIsNonAuthorizingMergeTalk(userStatement: string): boolean {
-  const t = userStatement.normalize("NFKC");
-  const patterns = [
-    /\bexpliqu(?:e|er)\b[^\n]{0,40}\b(?:merge|fusion|intégr)/i,
-    /\bcomment\s+(?:merger|fusionner|intégrer)\b/i,
-    /\bsi\s+(?:je|tu|on)\s+[^\n]{0,40}\b(?:merge|fusionn|intégr)/i,
-    /\buniquement\s+quand\b[^\n]{0,60}\b(?:demand)/i,
-    /\bquand\s+je\s+te\s+le\s+demanderai\b/i,
-    /\b(?:hypoth[eè]se|suppose|imaginons)\b/i,
-    /\bhow\s+(?:do|to)\s+merge\b/i,
-    /\bif\s+i\s+(?:asked|were\s+to\s+ask)\b/i,
-    /\bquelles?\s+pr\b/i,
-    /\best[- ]elle\s+pr[eê]te\b/i,
-    /\bon\s+pourrait\b[^\n]{0,40}\b(?:intégr|fusionn|merge)/i,
-    /\bplus\s+tard\b[^\n]{0,40}\b(?:intégr|fusionn|merge)/i,
-    /\bpourra\s+[eê]tre\s+(?:merg|fusionn)/i,
-  ];
-  return patterns.some((re) => re.test(t));
-}
-
-/**
- * Open material conditions that block immediate merge authorization.
- * Fail-closed security gate — not a métier synonym router.
- * Satisfaction must never be invented from the statement alone.
- */
-export function userStatementHasOpenMergeCondition(userStatement: string): boolean {
-  const t = userStatement.normalize("NFKC");
-  if (!t) return false;
-  const patterns = [
-    /\buniquement\s+apr[eè]s\b/i,
-    /\bseulement\s+apr[eè]s\b/i,
-    /\bapr[eè]s\s+(?:validation|revue|review|confirmation|mon\s+prochain\s+go)\b/i,
-    /\bsi\s+(?:tous\s+les\s+)?tests?\s+(?:sont\s+)?verts?\b/i,
-    /\btant\s+que\b[^\n]{0,80}\b(?:pas|revue|review|valid)/i,
-    /\bne\s+(?:merge|fusionne|int[eè]gre)\s+pas\s+tant\s+que\b/i,
-    /\buniquement\s+quand\s+je\s+(?:te\s+)?(?:le\s+)?confirmerai\b/i,
-    /\bseulement\s+quand\s+je\s+(?:te\s+)?(?:le\s+)?confirmerai\b/i,
-    /\bwhen\s+(?:i\s+)?(?:confirm|approve|say\s+so)\b/i,
-    /\bonly\s+after\b/i,
-  ];
-  return patterns.some((re) => re.test(t));
-}
-
-const POSITIVE_MERGE_PLEASE_RE =
-  /\b(?:peux[- ]tu|pourrais[- ]tu|merci\s+de)\s+(?:merge|merger|fusionner|fusionne)\b/i;
-
-/**
- * Deterministic positive-merge signal for fail-closed gates / tests.
- * Not a métier router — Nora qualification remains owner of intent.
- * Presence of the word "merge" alone is never enough.
- * @deprecated Prefer durable qualification wantsMerge + open-condition / refuse gates.
- */
-export function userStatementRequestsPositiveMerge(userStatement: string): boolean {
-  const t = userStatement.normalize("NFKC").trim();
-  if (!t) return false;
-  if (userStatementIsNonAuthorizingMergeTalk(t)) return false;
-  if (userStatementHasOpenMergeCondition(t)) return false;
-  if (userStatementRefusesMerge(t)) return false;
-  if (POSITIVE_MERGE_AFTER_CONTRAST_RE.test(t) || POSITIVE_MERGE_PLEASE_RE.test(t)) {
-    return true;
-  }
-  if (/^(?:merge|merger|fusionne|fusionner)\b/i.test(t)) return true;
-  return false;
-}
-
-/** @deprecated Prefer userStatementRequestsPositiveMerge — kept for call-site compat. */
-export function userStatementRequestsMerge(userStatement: string): boolean {
-  return userStatementRequestsPositiveMerge(userStatement);
-}
-
-/** Extract explicit PR numbers (#42 / PR 42 / pull request 42). */
-export function extractRequestedPrNumbers(userStatement: string): number[] {
-  const t = userStatement.normalize("NFKC");
-  const found = new Set<number>();
-  const re =
-    /(?:#|pr\s*#?|pull\s*request\s*#?|merge\s+(?:la\s+)?pr\s*#?|fusionne(?:r)?\s+(?:la\s+)?pr\s*#?)\s*(\d{1,6})\b/gi;
-  for (const m of t.matchAll(re)) {
-    const n = Number(m[1]);
-    if (Number.isFinite(n) && n > 0) found.add(n);
-  }
-  return [...found];
-}
-
-/** PR numbers appearing under an explicit merge refusal clause. */
-export function extractNegatedPrNumbers(userStatement: string): number[] {
-  const t = userStatement.normalize("NFKC");
-  const found = new Set<number>();
-  const re =
-    /\bne\s+(?:me\s+)?(?:merge|merger|fusionne|fusionner)\s+pas\b[^\n.!?]{0,80}?(?:#|pr\s*#?)\s*(\d{1,6})\b/gi;
-  for (const m of t.matchAll(re)) {
-    const n = Number(m[1]);
-    if (Number.isFinite(n) && n > 0) found.add(n);
-  }
-  return [...found];
-}
-
-/**
- * PR numbers that are candidates for a positive merge act.
- * Mixed "Ne merge pas #42, merge #43" → [43] only.
- * Never falls back to negated PRs when the positive set is empty.
- */
-export function extractPositivelyRequestedPrNumbers(userStatement: string): number[] {
-  const all = extractRequestedPrNumbers(userStatement);
-  const negated = new Set(extractNegatedPrNumbers(userStatement));
-  return all.filter((n) => !negated.has(n));
-}
-
-/**
- * Same PR both refused and positively requested → unresolved contradiction.
- * Example: "Ne merge pas la PR #42, merge la PR #42."
- * Distinct PRs ("ne merge pas #42, merge #43") are not contradictions.
- */
-export function userStatementHasUnresolvedSamePrMergeContradiction(
-  userStatement: string,
-): boolean {
-  const t = userStatement.normalize("NFKC").trim();
-  if (!t) return false;
-  const negated = extractNegatedPrNumbers(t);
-  if (negated.length === 0) return false;
-  for (const n of negated) {
-    const positiveSamePr = new RegExp(
-      `(?:^|[.!?\\n;:]\\s*|,\\s*|\\bmais\\s+|\\bensuite\\s+|\\bpar\\s+contre\\s+)(?:merge|merger|fusionne|fusionner)\\b[^\\n.!?]{0,100}?(?:#|pr\\s*#?)\\s*${n}\\b`,
-      "i",
-    );
-    if (positiveSamePr.test(t)) return true;
-  }
-  return false;
-}
-
-/** owner/name hints explicitly named by the Pilote (not invented). */
-export function extractRepositoryFullNameHints(userStatement: string): string[] {
-  const t = userStatement.normalize("NFKC");
-  const found = new Set<string>();
-  const re = /\b([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)\b/g;
-  for (const m of t.matchAll(re)) {
-    const full = m[1]!;
-    if (full.includes(".") && !full.includes("/")) continue;
-    // Skip obvious non-repo paths like docs/foo.md
-    if (/\.(md|txt|json|ts|tsx|js|yml|yaml)$/i.test(full)) continue;
-    found.add(full);
-  }
-  return [...found];
-}
 
 /**
  * Resolve documentary Studio publication target for merge.
@@ -249,42 +75,12 @@ export async function resolveDocumentaryMergeTarget(input: {
   repositoryFullNameHint?: string | null;
   clientTurnKey?: string | null;
 }): Promise<MergeTargetResolution> {
-  if (userStatementHasUnresolvedSamePrMergeContradiction(input.userStatement)) {
-    return {
-      ok: false,
-      reasonCode: "CONTRADICTION",
-      reason: "Contradiction merge sur la même PR — aucun effet sans résolution",
-    };
-  }
-
   const explicitAttempt = input.publicationAttemptId?.trim() || null;
-  const fromText = extractPositivelyRequestedPrNumbers(input.userStatement);
   const requestedPr =
     input.requestedPrNumber != null && input.requestedPrNumber > 0
       ? input.requestedPrNumber
-      : fromText.length === 1
-        ? fromText[0]!
-        : null;
-
-  const repoHintsFromText = extractRepositoryFullNameHints(input.userStatement);
-  const repositoryHint =
-    input.repositoryFullNameHint?.trim() ||
-    (repoHintsFromText.length === 1 ? repoHintsFromText[0]! : null);
-  if (repoHintsFromText.length > 1 && !input.repositoryFullNameHint?.trim()) {
-    return {
-      ok: false,
-      reasonCode: "AMBIGUOUS_REPOSITORY",
-      reason: "Plusieurs dépôts nommés — précision requise",
-    };
-  }
-
-  if (fromText.length > 1 && input.requestedPrNumber == null) {
-    return {
-      ok: false,
-      reasonCode: "AMBIGUOUS_PR",
-      reason: "Plusieurs numéros de PR positifs dans l'acte USER — précision requise",
-    };
-  }
+      : null;
+  const repositoryHint = input.repositoryFullNameHint?.trim() || null;
 
   async function fullNameForRepositoryId(repositoryId: string): Promise<string | null> {
     const row = (
@@ -617,36 +413,9 @@ export async function admitConversationalMergeMandate(input: {
     return emptyOutcome({ reasonCode: "MISSING_USER_ACT", reason: "Acte USER durable requis" });
   }
 
-  // P0-M01 — refuse / non-authorizing talk blocks the entire effect chain.
-  if (userStatementRefusesMerge(statement)) {
-    return emptyOutcome({
-      attempted: true,
-      reasonCode: "REFUSED",
-      reason: "Formulation USER refuse le merge — aucun mandat",
-    });
-  }
-  if (userStatementHasUnresolvedSamePrMergeContradiction(statement)) {
-    return emptyOutcome({
-      attempted: true,
-      reasonCode: "CONTRADICTION",
-      reason: "Contradiction merge sur la même PR — aucun effet",
-    });
-  }
-  if (userStatementIsNonAuthorizingMergeTalk(statement)) {
-    return emptyOutcome({
-      attempted: true,
-      reasonCode: "NON_AUTHORIZING",
-      reason: "Demande informative/hypothétique — aucun effet de merge",
-    });
-  }
-
-  // E08-S01 — open / unverifiable conditions never authorize immediate merge.
+  // Structured condition from Nora. A declared SATISFIED is not a proof.
   const conditionStatus = input.conditionStatus ?? null;
-  if (
-    conditionStatus === "OPEN" ||
-    conditionStatus === "UNVERIFIABLE" ||
-    userStatementHasOpenMergeCondition(statement)
-  ) {
+  if (conditionStatus === "OPEN" || conditionStatus === "UNVERIFIABLE") {
     return emptyOutcome({
       attempted: true,
       reasonCode: "CONDITION_OPEN",
@@ -682,19 +451,6 @@ export async function admitConversationalMergeMandate(input: {
       attempted: true,
       reasonCode: "NO_MERGE_QUAL",
       reason: "Qualification durable sans intention merge explicite",
-    });
-  }
-
-  // Publish-only statements without merge qualification stay blocked (defense in depth).
-  if (
-    PUBLISH_VERB_RE.test(statement) &&
-    !input.wantsMergeFromQual &&
-    !userStatementRequestsPositiveMerge(statement)
-  ) {
-    return emptyOutcome({
-      attempted: true,
-      reasonCode: "PUBLISH_NOT_MERGE",
-      reason: "Demande de publication — mandat merge distinct requis",
     });
   }
 

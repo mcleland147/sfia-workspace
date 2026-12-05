@@ -207,21 +207,16 @@ export type DecisionEditorial = {
  * Studio-owned editorial document. The first line is a format envelope.
  * The following prose is what the Journal shows. No keyword detects a motivation.
  */
-const SUPPORT_FRAGMENT_MIN = 12;
-
 /**
- * A proposed motivation is attributed to the pilot only when every cited excerpt
- * is present in the persisted message. The excerpt does not prove that the
- * reformulation is a faithful reading. Without that excerpt, the text stays
- * Nora's analysis or an unset motivation.
+ * Nora names the editorial category. Studio stores it.
+ * An expressed motivation is not rewritten into Nora's analysis, and Nora's
+ * analysis is not presented as the pilot's motivation.
  */
 export function qualifyDecisionEditorial(input: {
   title: string;
   summary: string;
   expressedMotivation?: string | null;
   contextualAnalysis?: string | null;
-  supportFragments?: string[] | null;
-  persistedMessage: string;
 }): {
   title: string;
   summary: string;
@@ -230,28 +225,13 @@ export function qualifyDecisionEditorial(input: {
   humanAttributed: boolean;
 } {
   const expressed = input.expressedMotivation?.trim() || null;
-  let contextual = input.contextualAnalysis?.trim() || null;
-  const fragments = (input.supportFragments ?? []).map((item) => item.trim()).filter(Boolean);
-  const message = input.persistedMessage ?? "";
-  const supported =
-    fragments.length > 0 &&
-    fragments.every((fragment) => fragment.length >= SUPPORT_FRAGMENT_MIN && message.includes(fragment));
-  if (expressed && !supported) {
-    contextual = [contextual, expressed].filter(Boolean).join("\n\n");
-    return {
-      title: input.title.trim().slice(0, 80),
-      summary: input.summary.trim().slice(0, 240),
-      expressedMotivation: null,
-      contextualAnalysis: contextual,
-      humanAttributed: false,
-    };
-  }
+  const contextual = input.contextualAnalysis?.trim() || null;
   return {
     title: input.title.trim().slice(0, 80),
     summary: input.summary.trim().slice(0, 240),
-    expressedMotivation: supported ? expressed : null,
+    expressedMotivation: expressed,
     contextualAnalysis: contextual,
-    humanAttributed: Boolean(supported && expressed),
+    humanAttributed: Boolean(expressed),
   };
 }
 
@@ -262,13 +242,9 @@ export function composeDecisionEditorialDocument(input: {
   contextualAnalysis?: string | null;
   humanAttributed?: boolean;
 }): string {
-  let expressed = input.expressedMotivation?.trim() || null;
-  let contextual = input.contextualAnalysis?.trim() || null;
-  const humanAttributed = Boolean(input.humanAttributed && expressed);
-  if (expressed && !humanAttributed) {
-    contextual = [contextual, expressed].filter(Boolean).join("\n\n");
-    expressed = null;
-  }
+  const expressed = input.humanAttributed ? input.expressedMotivation?.trim() || null : null;
+  const contextual = input.contextualAnalysis?.trim() || null;
+  const humanAttributed = Boolean(expressed);
   const editorial: DecisionEditorial = {
     editorialVersion: 1,
     title: input.title.trim().slice(0, 80),

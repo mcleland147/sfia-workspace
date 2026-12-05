@@ -331,7 +331,16 @@ export async function capitalizeAcquis(
     if (existing.kind !== kind) {
       return { status: "FAILED" as const, reason: "EQUIVALENT_KIND_DIFFERS" };
     }
-    await retainAdditionalProvenance(existing, input.provenance, pilotId, preparationId);
+    const retained = await retainAdditionalProvenance(
+      existing,
+      input.provenance,
+      pilotId,
+      preparationId,
+      input.turnFence,
+    );
+    if (retained === "OWNERSHIP_LOST") {
+      return { status: "FAILED" as const, reason: "TURN_OWNERSHIP_LOST" };
+    }
     return {
       status: "AVAILABLE" as const,
       acquisId: existing.id,
@@ -360,7 +369,16 @@ export async function capitalizeAcquis(
     if (input.supersedesAcquisId?.trim() && dup.id !== input.supersedesAcquisId.trim()) {
       return { status: "FAILED" as const, reason: "REVISION_NOT_PERFORMED" };
     }
-    await retainAdditionalProvenance(dup, input.provenance, pilotId, preparationId);
+    const retained = await retainAdditionalProvenance(
+      dup,
+      input.provenance,
+      pilotId,
+      preparationId,
+      input.turnFence,
+    );
+    if (retained === "OWNERSHIP_LOST") {
+      return { status: "FAILED" as const, reason: "TURN_OWNERSHIP_LOST" };
+    }
     return {
       status: "AVAILABLE" as const,
       acquisId: dup.id,
@@ -505,32 +523,46 @@ async function retainAdditionalProvenance(
   provenance: Provenance | undefined,
   pilotId: string,
   preparationId: string,
-): Promise<void> {
+  turnFence?: TurnOwnershipFence,
+): Promise<"KEPT" | "OWNERSHIP_LOST"> {
   const sourceId = provenance?.sourceId?.trim();
-  if (!sourceId) return;
   let parsed: Provenance = { sourceKind: "nora" };
-  try {
-    parsed = JSON.parse(existing.provenanceJson) as Provenance;
-  } catch {
-    return;
+  if (sourceId) {
+    try {
+      parsed = JSON.parse(existing.provenanceJson) as Provenance;
+    } catch {
+      parsed = { sourceKind: "nora" };
+    }
   }
   const related = new Set((parsed.relatedMessageIds ?? []).filter(Boolean));
-  if (parsed.sourceId === sourceId || related.has(sourceId)) return;
-  related.add(sourceId);
-  await db
-    .update(knowledgeAcquis)
-    .set({
-      provenanceJson: JSON.stringify({ ...parsed, relatedMessageIds: [...related] }),
-      updatedAt: new Date(),
-    })
-    .where(
-      and(
-        eq(knowledgeAcquis.id, existing.id),
-        eq(knowledgeAcquis.ownerPilotId, pilotId),
-        eq(knowledgeAcquis.preparationId, preparationId),
-        eq(knowledgeAcquis.status, "CURRENT"),
-      ),
-    );
+  const addsSource = Boolean(
+    sourceId && parsed.sourceId !== sourceId && !related.has(sourceId),
+  );
+  if (addsSource && sourceId) related.add(sourceId);
+  if (!turnFence && !addsSource) return "KEPT";
+  const write = await db.transaction(async (tx) => {
+    if (turnFence) {
+      const owned = await assertTurnFenceInTx(tx as Tx, turnFence);
+      if (!owned) return "OWNERSHIP_LOST" as const;
+    }
+    if (!addsSource) return "KEPT" as const;
+    await tx
+      .update(knowledgeAcquis)
+      .set({
+        provenanceJson: JSON.stringify({ ...parsed, relatedMessageIds: [...related] }),
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(knowledgeAcquis.id, existing.id),
+          eq(knowledgeAcquis.ownerPilotId, pilotId),
+          eq(knowledgeAcquis.preparationId, preparationId),
+          eq(knowledgeAcquis.status, "CURRENT"),
+        ),
+      );
+    return "KEPT" as const;
+  });
+  return write;
 }
 
 export async function openPoint(
@@ -1241,7 +1273,7 @@ export async function selectRelevantKnowledgeContext(
     for (const c of reactivation.candidates) {
       reactivatedOpenPointIds.push(c.openPointId);
       snippets.push(
-        `POINT_OUVERT_REACTIVATE[${c.openPointId}/${c.score.toFixed(2)}] subject=${c.subjectId ?? "∅"}: ${c.statement.slice(0, 240)} | reason=${c.reason}`,
+        `POINT_OUVERT_CANDIDAT[${c.openPointId}] subject=${c.subjectId ?? "∅"}: ${c.statement.slice(0, 240)}`,
       );
     }
   }

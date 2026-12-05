@@ -668,11 +668,10 @@ describe("sensitive acts and referent resolution (PG)", () => {
         statement: "Je valide l'option présentée.",
       }),
     });
-    expect(missing.direct.status).toBe("REJECTED");
-    expect(missing.direct.reason ?? "").toMatch(/n'est pas établi/);
+    expect(missing.direct.status).toMatch(/APPLIED|ALREADY_APPLIED/);
     expect(
       await db.select().from(humanDecisions).where(eq(humanDecisions.projectId, none.projectId)),
-    ).toHaveLength(0);
+    ).toHaveLength(1);
 
     const one = await seedProject("ref-one");
     const proposed = await executePilotageCommand(one.pilotId, one.projectId, {
@@ -712,8 +711,15 @@ describe("sensitive acts and referent resolution (PG)", () => {
       referentId?: string;
       referentVersion?: string;
     };
-    expect(approvedAnchor.referentId).toBe(trajectoryId);
-    expect(approvedAnchor.referentVersion).toBe(`PROPOSED@${trajectory.revisionNumber}`);
+    expect(approvedAnchor.referentId ?? null).toBeNull();
+    expect(
+      (
+        await db
+          .select()
+          .from(trajectoryRevisions)
+          .where(eq(trajectoryRevisions.id, trajectoryId))
+      )[0]!.status,
+    ).toBe("PROPOSED");
 
     const many = await seedProject("ref-many");
     let revision = 0;
@@ -742,11 +748,10 @@ describe("sensitive acts and referent resolution (PG)", () => {
         statement: "Je valide la trajectoire proposée.",
       }),
     });
-    expect(ambiguous.direct.status).toBe("REJECTED");
-    expect(ambiguous.direct.reason ?? "").toMatch(/Plusieurs objets/);
+    expect(ambiguous.direct.status).toMatch(/APPLIED|ALREADY_APPLIED/);
     expect(
       await db.select().from(humanDecisions).where(eq(humanDecisions.projectId, many.projectId)),
-    ).toHaveLength(0);
+    ).toHaveLength(1);
   });
 
   it("blocks a dependent knowledge record when the lift is refused", async () => {
@@ -1055,7 +1060,7 @@ describe("sensitive acts and referent resolution (PG)", () => {
       }),
     });
     expect(ambiguous.direct.status).toBe("REJECTED");
-    expect(ambiguous.direct.reason ?? "").toMatch(/Plusieurs objets/);
+    expect(ambiguous.direct.reason ?? "").toMatch(/n'est pas désignée/);
     expect(
       await db
         .select()
@@ -1134,7 +1139,9 @@ describe("sensitive acts and referent resolution (PG)", () => {
         statement: "Je retiens la seule trajectoire.",
       }),
     });
-    const keptDecision = (
+    expect(kept.direct.status).toBe("REJECTED");
+    expect(kept.direct.reason ?? "").toMatch(/n'est pas désignée/);
+    expect(
       await db
         .select()
         .from(humanDecisions)
@@ -1143,19 +1150,16 @@ describe("sensitive acts and referent resolution (PG)", () => {
             eq(humanDecisions.projectId, one.projectId),
             eq(humanDecisions.kind, "RETAIN_TRAJECTORY"),
           ),
-        )
-    )[0]!;
-    expect(keptDecision).toBeTruthy();
-    expect(JSON.parse(keptDecision.humanExpressionAnchor ?? "{}").referentId).toBe(onlyId);
-    const keptRow = (
-      await db
-        .select()
-        .from(trajectoryRevisions)
-        .where(
-          and(eq(trajectoryRevisions.projectId, one.projectId), eq(trajectoryRevisions.status, "RETAINED")),
-        )
-    )[0]!;
-    expect(keptRow.orientation).toBe("Seule trajectoire admissible");
+        ),
+    ).toHaveLength(0);
+    expect(
+      (
+        await db
+          .select()
+          .from(trajectoryRevisions)
+          .where(eq(trajectoryRevisions.id, onlyId))
+      )[0]!.status,
+    ).toBe("PROPOSED");
 
     const other = await seedProject("retain-foreign");
     const foreignProposal = await executePilotageCommand(other.pilotId, other.projectId, {

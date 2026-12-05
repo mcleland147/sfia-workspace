@@ -15,9 +15,6 @@ import {
   validateNoraTurnQualification,
   type NoraTurnQualification,
 } from "@/domains/conversation/semantic-qualification";
-import { qualifyThreadTurn } from "@/domains/pilotage/thread-recovery";
-import { qualifyDocumentAct } from "@/domains/conversation/document-act";
-import { qualifyPilotageIntent } from "@/domains/pilotage/intent";
 import { asNoraQualification } from "../helpers/semantic-fixture-envelopes";
 
 describe("semantic qualification envelope", () => {
@@ -303,16 +300,11 @@ describe("fixtureSemanticQualify — exact scenario injection", () => {
 });
 
 describe("SEM-02 lexical routers retired", () => {
-  it("qualifyDocumentAct / qualifyPilotageIntent / qualifyThreadTurn fail-closed", () => {
-    expect(qualifyDocumentAct("Crée un document de recette.").kind).toBe("NONE");
-    expect(qualifyPilotageIntent("Ouvre le cycle cadrage.").clarity).toBe("NONE");
-    expect(qualifyThreadTurn("Ouvre le cycle cadrage.").kind).toBe("INCERTAIN");
-  });
-
-  it("PHRASES synonym table removed from intent.ts", () => {
+  it("PHRASES synonym table and the retired router are gone from intent.ts", () => {
     const src = readFileSync(join(__dirname, "../../src/domains/pilotage/intent.ts"), "utf8");
     expect(src).not.toMatch(/const PHRASES/);
-    expect(src).toMatch(/SEMANTIC_ROUTER_REQUIRED/);
+    expect(src).not.toMatch(/qualifyPilotageIntent/);
+    expect(src).not.toMatch(/SEMANTIC_ROUTER_REQUIRED/);
   });
 
   it("pilotage owner path requires durable qualification match", () => {
@@ -408,7 +400,8 @@ describe("SEM-02 lexical routers retired", () => {
       join(__dirname, "../../src/domains/conversation/document-act.ts"),
       "utf8",
     );
-    expect(doc).toMatch(/export function hasExplicitCreateIntent\(_text: string\): boolean \{\n  return false;/);
+    expect(doc).not.toMatch(/hasExplicitCreateIntent/);
+    expect(doc).not.toMatch(/qualifyDocumentAct/);
 
     const auth = readFileSync(
       join(__dirname, "../../src/domains/pilotage/conversation-authority.ts"),

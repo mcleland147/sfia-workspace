@@ -65,38 +65,30 @@ describe("Journal decision editorial (D6 display-only)", () => {
     expect(choice).toContain("accord oral");
   });
 
-  it("attributes a motivation only when a persisted excerpt supports it", () => {
-    const message =
-      "Les transferts intersites sont indispensables pour le premier incrément opérationnel.";
-    const supported = qualifyDecisionEditorial({
+  it("keeps Nora's three editorial categories distinct", () => {
+    const expressed = qualifyDecisionEditorial({
       title: "Périmètre MVP — Transferts intersites",
       summary: "Les transferts font partie du premier incrément.",
       expressedMotivation:
         "Les transferts doivent être inclus car ils font partie des besoins opérationnels prioritaires.",
       contextualAnalysis: "Un pilote permet d'éprouver les transferts avant la généralisation.",
-      supportFragments: ["Les transferts intersites sont indispensables"],
-      persistedMessage: message,
     });
-    expect(supported.humanAttributed).toBe(true);
-    const doc = composeDecisionEditorialDocument(supported);
-    expect(parseDecisionEditorial(doc)?.expressedMotivation).toMatch(/besoins opérationnels/);
+    expect(expressed.humanAttributed).toBe(true);
+    const doc = composeDecisionEditorialDocument(expressed);
     expect(decisionExplanationBody(doc)).toMatch(/Motivation exprimée par le Pilote/);
     expect(decisionExplanationBody(doc)).toMatch(/Lecture de Nora/);
-    const unsupported = qualifyDecisionEditorial({
+    const reading = qualifyDecisionEditorial({
       title: "Périmètre MVP — Transferts intersites",
       summary: "Les transferts font partie du premier incrément.",
-      expressedMotivation: "Nora propose une motivation qui n'est pas dans le message.",
-      persistedMessage: message,
+      contextualAnalysis: "Nora propose une lecture, pas une motivation du Pilote.",
     });
-    expect(unsupported.humanAttributed).toBe(false);
-    expect(unsupported.expressedMotivation).toBeNull();
-    const reading = composeDecisionEditorialDocument(unsupported);
-    expect(decisionExplanationBody(reading)).not.toMatch(/Motivation exprimée par le Pilote/);
-    expect(decisionExplanationBody(reading)).toMatch(/Lecture de Nora/);
+    expect(reading.humanAttributed).toBe(false);
+    expect(decisionExplanationBody(composeDecisionEditorialDocument(reading))).not.toMatch(
+      /Motivation exprimée par le Pilote/,
+    );
     const unknown = qualifyDecisionEditorial({
       title: "Politique de renouvellement",
       summary: "Durée de vie de quatre ans.",
-      persistedMessage: message,
     });
     expect(decisionExplanationBody(composeDecisionEditorialDocument(unknown))).toMatch(
       /n'est pas établie/,

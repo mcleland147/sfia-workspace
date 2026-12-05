@@ -3,7 +3,6 @@ import {
   documentaryRootFilenameFromTitle,
   isPublicationPathClarificationResume,
   resolvePublicationPathAfterClarification,
-  userSignalsRepositoryRootPath,
   type MissionProjection,
 } from "@/domains/conversation/mission-continuity";
 
@@ -71,16 +70,12 @@ describe("UAT-GIT-PUB-01 publication path clarification resume", () => {
     ).toBe(false);
   });
 
-  it("recognizes root path signals without inventing a filename alone", () => {
-    expect(userSignalsRepositoryRootPath("tu peux le mettre à la racine du dépôt chantiers360")).toBe(
-      true,
-    );
-    expect(userSignalsRepositoryRootPath("ok go")).toBe(false);
+  it("does not invent a path from a root phrase", () => {
     expect(
       resolvePublicationPathAfterClarification({
         userText: "à la racine",
         qualifiedPath: null,
-        documentTitle: null,
+        documentTitle: "Titre",
       }),
     ).toBeNull();
   });
@@ -104,6 +99,6 @@ describe("UAT-GIT-PUB-01 publication path clarification resume", () => {
         qualifiedPath: null,
         documentTitle: "Références externes — Enseignements de Chantiers360",
       }),
-    ).toBe("references-externes-enseignements-de-chantiers360.md");
+    ).toBeNull();
   });
 });

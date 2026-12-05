@@ -511,8 +511,8 @@ export async function applyConversationalAuthority(input: {
     };
   }
 
-  // RETAIN: do not send a client trajectory id. classifyCommand binds the verified
-  // referent, or the single PROPOSED trajectory. It does not pick the newest.
+  // RETAIN: do not send a client trajectory id. classifyCommand binds the referent
+  // Nora designated and Studio verified. It does not choose a proposal by itself.
   if (qualified.operation === "RETAIN_TRAJECTORY") {
     if (!projection.trajectory.proposed?.id) {
       return {

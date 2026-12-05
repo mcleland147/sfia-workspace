@@ -136,7 +136,7 @@ import {
   admittedIntentByCapability,
   deriveThreadTurnKind,
   documentaryMaterializeIntents,
-  refuseUnanchoredHumanActs,
+  refuseUnestablishedHumanActs,
   documentProposalIsolationReason,
   effectIntents,
   extractKnowledgeProposals,
@@ -179,19 +179,7 @@ import {
   type MissionProjection,
 } from "./mission-continuity";
 import { admitConversationalPublicationMandate } from "./conversation-publication-authority";
-import {
-  extractAllPublicationBranchHints,
-  extractExplicitPublicationBranch,
-} from "./conversation-publication-mandate-guards";
-import {
-  admitConversationalMergeMandate,
-  extractPositivelyRequestedPrNumbers,
-  userStatementHasOpenMergeCondition,
-  userStatementHasUnresolvedSamePrMergeContradiction,
-  userStatementIsNonAuthorizingMergeTalk,
-  userStatementRefusesMerge,
-} from "./conversation-merge-authority";
-import { userStatementRefusesPublication } from "./conversation-publication-mandate-guards";
+import { admitConversationalMergeMandate } from "./conversation-merge-authority";
 import {
   composePublicationEffectRestitution,
   publicationWriteGate,
@@ -2620,7 +2608,7 @@ export async function postUserMessageAndNora(
   const bindingByIntentId = new Map(
     pilotageBindings.map((b) => [b.intentId, b] as const),
   );
-  refuseUnanchoredHumanActs(qualification, content);
+  refuseUnestablishedHumanActs(qualification);
   let isolatedDocumentRefusal = false;
   for (const refusal of qualification.intentAdmissionRefusals ?? []) {
     ownerOutcomeByIntentId.set(refusal.intentId, "REFUSED");
@@ -3345,8 +3333,6 @@ export async function postUserMessageAndNora(
                 summary: presentation.summary!.trim(),
                 expressedMotivation: presentation.expressedMotivation,
                 contextualAnalysis: presentation.contextualAnalysis,
-                supportFragments: presentation.supportFragments,
-                persistedMessage: content,
               });
               const humanAttributed = qualified.humanAttributed && Boolean(reserved.userMessageId);
               await appendDecisionExplanationRevision(
@@ -4744,9 +4730,6 @@ export async function postUserMessageAndNora(
     }
   }
 
-  // Explicit refusal must not leave a publication PREPARED / AWAITING_PILOT_AUTH.
-  const userRefusesPublish = userStatementRefusesPublication(content);
-
   // Publication mission: same-turn D4 CREATE/REVISE OR publish-existing (no D4 AVAILABLE gate).
   // Restitution belongs to Nora after Studio outcome — never a fixed pre-effect hedge.
   let publicationEffectView: PublicationEffectView = null;
@@ -4760,7 +4743,6 @@ export async function postUserMessageAndNora(
     allowOwnerEffects &&
     !ownershipLostBeforeD4 &&
     missionIntent.wantsPublish &&
-    !userRefusesPublish &&
     ctx.project?.id
   ) {
     const docsForPub = await listDocuments(pilotId, preparationId);
@@ -4965,37 +4947,7 @@ export async function postUserMessageAndNora(
       };
     } else if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
       const baseBranch = (missionIntent.targetBranch ?? "main").trim() || "main";
-      const branchHints = extractAllPublicationBranchHints(content);
-      const nonBaseBranchHints = [...new Set(branchHints.filter((b) => b !== baseBranch))];
-      if (nonBaseBranchHints.length > 1) {
-        steps.push({
-          id: "d7_prepare",
-          capabilityId: "d7.prepare_publication",
-          status: "PENDING",
-          correlationKey: missionKeys.publication,
-          documentId: pubTarget.documentId,
-          revisionId: pubTarget.revisionId,
-          reason: "AMBIGUOUS_BRANCH",
-        });
-        missionProjection = {
-          clientIntentKey,
-          status: "AWAITING_CLARIFICATION",
-          goalSummary: "Publication Git — branches contradictoires à clarifier",
-          steps,
-          restitution: continueFailedAfterEffect ? "PENDING" : "DELIVERED",
-        };
-        publicationEffectView = {
-          attempted: true,
-          outcome: "AWAITING_CLARIFICATION",
-          reason: "Plusieurs branches de publication distinctes de la base — précision requise.",
-          documentTitle: pubTarget.title,
-          revisionNumber: pubTarget.revisionNumber,
-        };
-      } else {
-      const explicitPublicationBranch = extractExplicitPublicationBranch({
-        userText: content,
-        baseBranch,
-      });
+      const explicitPublicationBranch = missionIntent.publicationBranch?.trim() || null;
       const prepared = await preparePublicationForMission({
         pilotId,
         projectId: ctx.project.id,
@@ -5202,7 +5154,6 @@ export async function postUserMessageAndNora(
           revisionNumber: pubTarget.revisionNumber,
         };
       }
-      } // end unambiguous-branch prepare path
     }
 
     if (continueFailedAfterEffect && missionProjection) {
@@ -5217,23 +5168,14 @@ export async function postUserMessageAndNora(
   // E08-S02: durable qualification owns métier routing — no closed verb-list gate.
   // Fail-closed: refuse / contradiction / open condition / non-authorizing talk.
   const mergeIntent = studioProjection.merge;
-  const mergePrHints = extractPositivelyRequestedPrNumbers(content);
   const mergeRequestedPr =
-    mergeIntent.prNumber != null && mergeIntent.prNumber > 0
-      ? mergeIntent.prNumber
-      : mergePrHints.length === 1
-        ? mergePrHints[0]!
-        : null;
+    mergeIntent.prNumber != null && mergeIntent.prNumber > 0 ? mergeIntent.prNumber : null;
   if (
     allowOwnerEffects &&
     !ownershipLostBeforeD4 &&
     ctx.project?.id &&
     mergeIntent.wantsMerge &&
-    mergeIntent.conditionStatus === "NONE" &&
-    !userStatementRefusesMerge(content) &&
-    !userStatementHasOpenMergeCondition(content) &&
-    !userStatementHasUnresolvedSamePrMergeContradiction(content) &&
-    !userStatementIsNonAuthorizingMergeTalk(content)
+    mergeIntent.conditionStatus === "NONE"
   ) {
     if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
       const mergeAdmit = await admitConversationalMergeMandate({
@@ -5334,8 +5276,7 @@ export async function postUserMessageAndNora(
     mergeIntent.capabilityId === "d7.merge_publication" &&
     (mergeIntent.conditionStatus === "OPEN" ||
       mergeIntent.conditionStatus === "UNVERIFIABLE" ||
-      mergeIntent.conditionStatus === "SATISFIED" ||
-      userStatementHasOpenMergeCondition(content))
+      mergeIntent.conditionStatus === "SATISFIED")
   ) {
     // E08-S01 — condition present ⇒ clarification / refuse, never silent drop.
     if (!missionProjection) {

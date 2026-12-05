@@ -96,8 +96,6 @@ describe("journal editorial quality (PG)", () => {
       summary: "Les transferts font partie du premier incrément.",
       expressedMotivation:
         "Les transferts doivent être inclus car ils font partie des besoins opérationnels prioritaires.",
-      supportFragments: ["Les transferts intersites sont un besoin opérationnel prioritaire"],
-      persistedMessage: persisted,
     });
     expect(qualified.humanAttributed).toBe(true);
     const written = await appendDecisionExplanationRevision(
@@ -266,7 +264,7 @@ describe("journal editorial quality (PG)", () => {
     expect(rows[0]!.status).toBe("CURRENT");
   });
 
-  it("keeps an unsupported motivation as Nora's reading", async () => {
+  it("keeps Nora's analysis distinct from the pilot motivation", async () => {
     const seeded = await seedProject("nora-reading");
     const recorded = await executePilotageCommand(seeded.pilotId, seeded.projectId, {
       clientCommandKey: newId("ck"),
@@ -281,8 +279,7 @@ describe("journal editorial quality (PG)", () => {
     const qualified = qualifyDecisionEditorial({
       title: "Déploiement — Pilote",
       summary: "Deux sites avant la généralisation.",
-      expressedMotivation: "Nora formule une motivation que le message ne contient pas.",
-      persistedMessage: "Le déploiement démarre par un pilote sur deux sites.",
+      contextualAnalysis: "Nora formule une lecture, distincte de la motivation du Pilote.",
     });
     expect(qualified.humanAttributed).toBe(false);
     const written = await appendDecisionExplanationRevision(

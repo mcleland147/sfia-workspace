@@ -4,7 +4,6 @@
  * negation-shaped drafts, or retired lexical routers.
  */
 import { describe, expect, it } from "vitest";
-import { qualifyDocumentAct, explicitDocumentIntent } from "@/domains/conversation/document-act";
 import {
   deriveThreadTurnKind,
   effectIntents,
@@ -30,20 +29,6 @@ function qualified(partial: Partial<NoraTurnQualification> & Pick<NoraTurnQualif
 }
 
 describe("ML4C TEMP — restitution fail-closed (DET)", () => {
-  it("TEMP-01: qualifyDocumentAct / explicitDocumentIntent stay lexical-retired", () => {
-    for (const utterance of [
-      "Crée un document de recette.",
-      "Ne crée pas de document, explique seulement.",
-      "Et si on rédigeait une synthèse ?",
-    ]) {
-      expect(qualifyDocumentAct(utterance)).toEqual({
-        kind: "NONE",
-        reason: "SEMANTIC_ROUTER_REQUIRED",
-      });
-      expect(explicitDocumentIntent(utterance)).toBe(false);
-    }
-  });
-
   it("TEMP-02: EXPLAIN d4.create_document does not project D4 CREATE", () => {
     const q = qualified({
       intents: [

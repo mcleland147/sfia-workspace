@@ -18,12 +18,7 @@ import {
 import type { PublicationPlan } from "@/domains/execution/types";
 import { StudioError } from "@/lib/http-errors";
 import { emitObs } from "@/lib/observability";
-import {
-  assertPublicationMandateCoversPlan,
-  PUBLISH_VERB_RE,
-  userStatementRefusesPublication,
-  userStatementRequestsMergeOnly,
-} from "./conversation-publication-mandate-guards";
+import { assertPublicationMandateCoversPlan } from "./conversation-publication-mandate-guards";
 import {
   attemptIsNoraMission,
   missionCorrelationKeys,
@@ -164,11 +159,7 @@ export type ConversationalPublicationMandateOutcome = {
   missionResume?: Awaited<ReturnType<typeof resumeMissionAfterPublicationAuthorize>> | null;
 };
 
-export {
-  assertPublicationMandateCoversPlan,
-  userStatementRefusesPublication,
-  userStatementRequestsMergeOnly,
-} from "./conversation-publication-mandate-guards";
+export { assertPublicationMandateCoversPlan } from "./conversation-publication-mandate-guards";
 
 function emptyOutcome(
   partial?: Partial<ConversationalPublicationMandateOutcome>,
@@ -286,27 +277,6 @@ export async function admitConversationalPublicationMandate(input: {
       attempted: true,
       reasonCode: "NO_PUBLISH_QUAL",
       reason: "Qualification durable sans intention publication explicite",
-    });
-  }
-  if (userStatementRefusesPublication(statement)) {
-    return emptyOutcome({
-      attempted: true,
-      reasonCode: "REFUSED",
-      reason: "Formulation USER refuse la publication — aucun mandat",
-    });
-  }
-  if (userStatementRequestsMergeOnly(statement)) {
-    return emptyOutcome({
-      attempted: true,
-      reasonCode: "MERGE_ONLY",
-      reason: "Intention merge seule — mandat publication non admis (merge séparé)",
-    });
-  }
-  if (!PUBLISH_VERB_RE.test(statement) && !input.qualifiedPath?.trim()) {
-    return emptyOutcome({
-      attempted: true,
-      reasonCode: "AMBIGUOUS",
-      reason: "Demande de publication non explicite dans le message USER",
     });
   }
 

@@ -1,12 +1,8 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { humanDecisions, preparationProjectLinks } from "@/db/schema";
+import { humanDecisions, preparationProjectLinks, trajectoryRevisions } from "@/db/schema";
 import {
-  findMessageDecisionConfrontations,
-  findPotentialDivergences,
   formatApplicableDecisionSnippets,
-  formatLevelASignalSnippets,
-  storedDivergencesToSignals,
   type DecisionBrief,
   type LevelASignal,
 } from "@/domains/decisions/divergence-assist";
@@ -32,13 +28,13 @@ export type NoraPilotageContext = {
 
 /**
  * Build bounded D5/D6 + CKI guidance snippets for Nora.
- * C01: confronts the current USER message with APPLICABLE D6 decisions
- * without requiring a second persisted decision.
+ * Facts only: trajectories, cycle, restrictions and applicable decisions.
+ * Nora qualifies their meaning. Studio does not confront the message.
  */
 export async function buildNoraPilotageContext(
   pilotId: string,
   preparationId: string,
-  userText?: string,
+  _userText?: string,
 ): Promise<NoraPilotageContext> {
   const link = (
     await db
@@ -132,20 +128,41 @@ export async function buildNoraPilotageContext(
   }));
   snippets.push(...formatApplicableDecisionSnippets(briefs));
 
-  // C01 primary: current USER message ↔ single APPLICABLE decision (no second decision required).
-  const messageSignals = userText?.trim()
-    ? findMessageDecisionConfrontations(userText, briefs)
-    : [];
-  // Secondary: already-stored distinct statements on same object (if any).
-  const storedSignals = storedDivergencesToSignals(findPotentialDivergences(briefs));
-  // Prefer message confrontations; append stored only for objects not already covered.
-  const covered = new Set(messageSignals.map((s) => s.objectRef.toLowerCase()));
-  const levelASignals: LevelASignal[] = [
-    ...messageSignals,
-    ...storedSignals.filter((s) => !covered.has(s.objectRef.toLowerCase())),
-  ].slice(0, 3);
-
-  snippets.push(...formatLevelASignalSnippets(levelASignals));
+  const retained = projection.trajectory.retained;
+  const proposedRows = await db
+    .select({
+      id: trajectoryRevisions.id,
+      revisionNumber: trajectoryRevisions.revisionNumber,
+      status: trajectoryRevisions.status,
+      orientation: trajectoryRevisions.orientation,
+    })
+    .from(trajectoryRevisions)
+    .where(
+      and(
+        eq(trajectoryRevisions.projectId, link.projectId),
+        eq(trajectoryRevisions.status, "PROPOSED"),
+      ),
+    )
+    .orderBy(asc(trajectoryRevisions.revisionNumber))
+    .limit(12);
+  if (retained) {
+    snippets.push(
+      `trajectoire_retenue id=${retained.id} version=RETAINED@${retained.revisionNumber} orientation=${retained.orientation.slice(0, 240)}`,
+    );
+  } else {
+    snippets.push("trajectoire_retenue=aucune");
+  }
+  if (proposedRows.length === 0) {
+    snippets.push("trajectoires_proposees=aucune");
+  } else {
+    snippets.push("trajectoires_proposees (Nora désigne l'identifiant ; Studio ne choisit pas) :");
+    for (const row of proposedRows) {
+      snippets.push(
+        `- id=${row.id} version=${row.status}@${row.revisionNumber} orientation=${row.orientation.slice(0, 240)}`,
+      );
+    }
+  }
+  const levelASignals: LevelASignal[] = [];
 
   let ckiContentAttached = false;
   let ckiDelivery: CkiDelivery | "NONE" = "NONE";

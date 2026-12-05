@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  looksLikeIndependentDialogue,
-  mayStartNewThreadAct,
-  qualifyThreadTurn,
-} from "@/domains/pilotage/thread-recovery";
+import { mayStartNewThreadAct } from "@/domains/pilotage/thread-recovery";
 import { deriveThreadTurnKind, type NoraTurnQualification } from "@/domains/conversation/semantic-qualification";
 import { asNoraQualification } from "../helpers/semantic-fixture-envelopes";
 
@@ -13,11 +9,6 @@ describe("ML4C S05 — server nextTurnKind owns coexistence", () => {
     clientTurnKey: "ctk_pending",
     clientCommandKey: "conv-auth:ctk_pending",
   };
-
-  it("client qualifyThreadTurn stays fail-closed INCERTAIN", () => {
-    expect(qualifyThreadTurn("Pourquoi cette architecture ?").kind).toBe("INCERTAIN");
-    expect(looksLikeIndependentDialogue("Pourquoi cette architecture ?")).toBe(false);
-  });
 
   it("server deriveThreadTurnKind distinguishes dialogue vs effect", () => {
     const dialogue: NoraTurnQualification = asNoraQualification({
