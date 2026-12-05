@@ -1,3 +1,23 @@
+# Note factuelle — 05/12/2026 — réception RECETTE et qualification fonctionnelle N03
+
+Sur le candidat `2fcf4c71`, les captures Procura montrent trois décisions humaines distinctes issues d'un nouvel arbitrage naturel, sans cycle actif ; deux sources internes consultées, trois confirmations d'enregistrement et trois lignes de projection Journal DONE, tour COMPLETE. La révision documentaire est proposée puis conservée explicitement par le Pilote (V2 courante, V1 historique). La réponse confirme un effet déjà enregistré sans le relancer ; ce constat ne prouve pas l'idempotence par rejeu. Le contenu reprend les trois règles sans trancher les seuils. Les intentions persistées, la provenance exacte et l'utilisation de D6 comme source d'autorité restent à vérifier ; ne pas déduire une lecture D6 d'une bonne réponse dans le même fil. Aucune modification du contrat normatif ; réserve de couverture transverse mixte D7 maintenue. Références : [livraison RECETTE](https://github.com/mcleland147/sfia-workspace/blob/c4ec89b18aabe3c22508b484ea1148c3097e894a/sfia-review-handoff/latest-chatgpt-review.md), [code candidat](https://github.com/mcleland147/sfia-workspace/tree/2fcf4c718df1e5f0e11cd102514be7ef02202da7/projects/sfia-studio-next), [diagnostic](https://github.com/mcleland147/sfia-workspace/blob/447a9236a0745bf676e66bc960243a362c773eed/sfia-review-handoff/latest-chatgpt-review.md). Preuves de réception : captures Morris Procura du 05/12/2026 (vers 15:22 et 15:32 CET) et proposition de révision revue dans la conversation ChatGPT ; ce ne sont pas des lectures DB.
+
+# Note factuelle — 05/12/2026 — clôture N03
+
+Le tour de révision `tcmd_c1b0b024` ne contient aucun identifiant des trois décisions. La V2 conservée cite les règles en prose. La continuité documentaire est celle du candidat scellé, pas une consultation enregistrée du registre D6.
+
+# Note factuelle — 05/12/2026 — réception Equipéo
+
+Le tour d'arbitrage a produit une seule intention `d6.human_decision` / `RECORD_DECISION`, appliquée, plus trois intentions de connaissance. Le tour suivant n'a produit qu'une intention d'explication, sans effet. La continuité observée s'appuie sur le fil repris et l'acquis présélectionné. Elle ne démontre pas que le registre D6 a été relu comme source distincte.
+
+# Note factuelle — 05/12/2026 — dépendances transverses
+
+Après le refus isolé d'une intention D5/D6 sans opération, toute intention qui en dépend, directement ou à travers une autre intention bloquée, est elle aussi non exécutable. Cela vaut pour un document, une publication, un contrat technique et une connaissance. Les arêtes `dependsOn` ne sont pas retirées. Le conducteur intégré n'est pas le seul filtre : les sélecteurs documentaires et D7 consultent la même liste avant mutation. Un effet sans lien avec le refus suit son admission propre. Un graphe cyclique ou une dépendance inconnue reste un rejet de l'enveloppe.
+
+# Note factuelle — 05/12/2026 — arbitrage et admission ciblée
+
+Un arbitrage structurant du Pilote se qualifie en `d6.human_decision`, `REQUEST_EFFECT`, `pilotageOperation=RECORD_DECISION`, avec un `statement` propre à chaque choix. Plusieurs choix distincts produisent plusieurs intentions. Le conducteur ne déduit pas l'opération du nom de l'intention. Une intention D5 ou D6 sans opération est refusée seule : son identité et le motif `PILOTAGE_OPERATION_REQUIRED` restent, les effets qui en dépendent ne partent pas, les effets indépendants suivent leurs contrôles. Une enveloppe incohérente, identifiants dupliqués, dépendance inconnue ou cycle, reste rejetée en entier. Les sources seulement héritées du travail ne sont pas annoncées comme lectures du tour. Nora ne crée pas la décision. Le propriétaire D6 l'enregistre si l'énoncé est suffisant. Aucun nouveau conducteur.
+
 # Note factuelle — réception RECETTE — 05/12/2026
 
 Morris reçoit `bcb9365d`. La cause du refus Equipéo de 11:04 CET est un `project_id` nul, désormais remplaçable si la préparation est liée. Le motif FACT n'est annoncé que si l'hypothèse est écrite. Une note épistémique peut encore mentionner FACT lors d'un échec : réserve conservée. Pas de nouveau conducteur.

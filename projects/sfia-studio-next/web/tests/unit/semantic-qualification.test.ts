@@ -41,7 +41,13 @@ describe("semantic qualification envelope", () => {
       clarifications: [],
       replyDraft: "ok",
     });
-    expect(missing.ok).toBe(false);
+    expect(missing.ok).toBe(true);
+    if (missing.ok) {
+      expect(missing.value.intentAdmissionRefusals?.[0]?.reason).toBe(
+        "PILOTAGE_OPERATION_REQUIRED:i1",
+      );
+      expect(effectIntents(missing.value)).toHaveLength(0);
+    }
 
     const ok = validateNoraTurnQualification({
       schemaVersion: "ml4c-sem-qual-v1",

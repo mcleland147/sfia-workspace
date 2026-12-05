@@ -296,6 +296,32 @@ export async function reconstituteConversationalAuthority(input: {
   );
 }
 
+const RECORD_DECISION_STATEMENT_MIN = 12;
+const RECORD_DECISION_STATEMENT_MAX = 500;
+
+/**
+ * Documentary D6 statement. The full Pilot message and a free objective
+ * are not substitutes: several arbitrations would otherwise collapse
+ * into one undifferentiated act.
+ */
+export function admissibleRecordDecisionStatement(
+  raw: string | null | undefined,
+):
+  | { ok: true; statement: string }
+  | {
+      ok: false;
+      reason: "RECORD_DECISION_STATEMENT_REQUIRED" | "RECORD_DECISION_STATEMENT_UNBOUNDED";
+    } {
+  const statement = (raw ?? "").trim().replace(/\s+/g, " ");
+  if (statement.length < RECORD_DECISION_STATEMENT_MIN) {
+    return { ok: false, reason: "RECORD_DECISION_STATEMENT_REQUIRED" };
+  }
+  if (statement.length > RECORD_DECISION_STATEMENT_MAX) {
+    return { ok: false, reason: "RECORD_DECISION_STATEMENT_UNBOUNDED" };
+  }
+  return { ok: true, statement };
+}
+
 /**
  * Attempt a governed D5/D6 command from a persisted USER message.
  * Caller must pass the durable message id as sourceRef / actInstanceId.
@@ -424,10 +450,26 @@ export async function applyConversationalAuthority(input: {
   }
 
   if (qualified.operation === "RECORD_DECISION") {
+    const statement = admissibleRecordDecisionStatement(qualified.statement);
+    if (!statement.ok) {
+      return {
+        attempted: false,
+        intentClarity: "AMBIGUOUS",
+        intentReason: statement.reason,
+        command: null,
+        humanDecisionCreated: false,
+        decisionId: null,
+        clarification:
+          "L'énoncé de la décision est absent ou trop indéterminé. Aucune décision n'a été enregistrée.",
+        source: "clarification_only",
+        operation: "RECORD_DECISION",
+        clientCommandKey,
+      };
+    }
     const command = await executePilotageCommand(input.pilotId, input.projectId, {
       ...base,
       operation: "RECORD_DECISION",
-      statement: qualified.statement ?? qualified.objective ?? content,
+      statement: statement.statement,
       objectRef: qualified.objectRef,
       objective: qualified.objective,
     });

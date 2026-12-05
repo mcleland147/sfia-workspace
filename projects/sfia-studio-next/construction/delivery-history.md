@@ -1,3 +1,49 @@
+## Clôture technique N03 — 05/12/2026 — lectures RECETTE
+
+Lecture seule après la réception fonctionnelle. Aucun rejeu.
+
+N03-03, `tcmd_3000f04a`, 14:21:05Z. Trois intentions distinctes, trois effets APPLIED : `dec_604762f3` (validation DSI), `dec_b0ead18c` (pas d'auto-approbation), `dec_c60755bb` (pas de catalogue en V1). Source commune `msg_92908382`. Pas de décision sur les seuils.
+
+N03-04, proposition `tcmd_c1b0b024` : `documentSave` NOT_EXECUTED, candidat `pdoc_23a402da`, base V1 `drev_679d0fae`. Conservation `tcmd_1122d428` : V2 `drev_66e4302a` AVAILABLE, même empreinte de candidat `2d425bd0`. V1 inchangée de date et de longueur. La provenance relie la V2 au tour de proposition, pas aux identifiants de décision. Le texte V2 contient les trois règles et mentionne encore les seuils.
+
+Historique intact : `tcmd_57ea5375` COMPLETE, `tcmd_217af93d` UNKNOWN, relation contradictoire OPEN, trois acquis historiques CURRENT, contrat `tctr_916d77f8` DRAFT v1, zéro tentative d'effet externe. Intervenio inchangé. À 14:39Z, ouverture explicite du cycle de conception de Procura, hors du périmètre qualifié de N03.
+
+## Réception RECETTE — 05/12/2026 — réception RECETTE et qualification fonctionnelle N03
+
+Morris valide la réception fonctionnelle avec réserves du candidat `2fcf4c718df1e5f0e11cd102514be7ef02202da7` (RECETTE, build `0okhoVe3MrL9ZDTdYWAYr`) et la consolidation N03 avant intégration Git. État : **RECETTE ACCEPTED WITH RESERVES — N03 ACCEPTED WITH RESERVES (parcours fonctionnel observé)**. Les contrôles techniques de clôture restent requis avant PR ; aucun GO merge.
+
+N03-01 PASS WITH MINOR RESERVES (continuité, trois acquis compatibles, synthèse rev2) ; N03-02 PASS (position locale contradictoire, relation ouverte, synthèse rev3) ; N03-03 PASS sur le parcours observé après correctif (nouvel acte Pilote, trois décisions distinctes, en vigueur, portée projet : DSI obligatoire quel que soit le montant en complément des validations financières, interdiction de l'auto-approbation, catalogue prévalidé exclu de la V1 ; seuils 1 000 € / 5 000 € encore ouverts ; tour COMPLETE, six lignes d'activité DONE, deux sources internes consultées, aucun cycle ouvert) ; N03-04 PASS sur le parcours observé (révision proposée du dossier initial, conservation explicite par le Pilote, V2 courante et V1 historique visibles, tour COMPLETE).
+
+Document observé : `doc_8918b034-f7e7-4c78-b880-713c77da9c35`, nouvelle révision `drev_66e4302a-023d-497d-9dd8-c242d7910ac3` (identifiants affichés par Nora, à confirmer en DB), numéro 2. La réponse de conservation indique que l'effet confirmé n'est pas relancé ; cela ne constitue pas un test de rejeu. Le candidat technique et son build restent inchangés ; aucune nouvelle livraison technique ni promotion de version.
+
+Réserves : granularité naturelle démontrée pour les trois arbitrages distincts de Procura, pas pour toutes les formulations (Equipéo : une décision pour deux règles) ; titres tronqués, justification contextuelle indisponible, confirmations répétées, identifiants techniques dans la restitution documentaire. Lecture dédiée du registre D6 et filiation technique de la V2 aux décisions non démontrées ; conservation exacte de la V1, provenance, relation historique, acquis et points ouverts, absence de contrat/dispatch/publication parasite et idempotence à contrôler en lecture seule. La divergence historique n'est pas résolue factuellement par l'acte humain ; ne pas effacer l'historique ni imposer sa clôture. Les réserves D7 mixte, C4/C5, typecheck des anciens tests, lint, isolation des cookies et main local divergent restent ouvertes. Les réserves Intervenio restent affectées à N04.
+
+Suite : contrôles de clôture read-only sur Procura, synchronisation factuelle si nécessaire, publication de la branche candidate, PR et CI sur le HEAD exact ; STOP avant merge (GO Morris distinct). Aucun rejeu N01/N02/N03, aucun nouveau LIVE ni correctif par défaut. N04 dans Procura après intégration et GO de reprise. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / V01–V12 DEFERRED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+
+Références : [livraison RECETTE](https://github.com/mcleland147/sfia-workspace/blob/c4ec89b18aabe3c22508b484ea1148c3097e894a/sfia-review-handoff/latest-chatgpt-review.md), [code candidat](https://github.com/mcleland147/sfia-workspace/tree/2fcf4c718df1e5f0e11cd102514be7ef02202da7/projects/sfia-studio-next), [diagnostic](https://github.com/mcleland147/sfia-workspace/blob/447a9236a0745bf676e66bc960243a362c773eed/sfia-review-handoff/latest-chatgpt-review.md). Preuves de réception : captures Morris Procura du 05/12/2026 (vers 15:22 et 15:32 CET) et proposition de révision revue dans la conversation ChatGPT ; ce ne sont pas des lectures DB.
+
+## Livraison RECETTE — 05/12/2026 — décisions humaines, réception en attente
+
+**DEV ACCEPTED WITH RESERVES — HUMAN DECISION FORMALIZATION AND EFFECT DEPENDENCY INTEGRITY.** Morris, 05/12/2026, Equipéo `proj_f25869b4`, candidat `2fcf4c718df1e5f0e11cd102514be7ef02202da7`, build DEV `cMsPvf6QUyfPzQ27z1VFz`.
+
+DEV-02, tour `tcmd_a890b447`, message `msg_0d0e4c3b`, 13:58:57Z. Une intention `RECORD_DECISION`. Décision `dec_0e14bcc2`, APPLICABLE, portée projet, source ce message. Les deux règles sont dans le même énoncé. Acquis `acq_dc53d060` en hypothèse, synthèse révision 2, point ouvert. Aucun cycle. Aucun contrat nouveau. DEV-02 PASS WITH RESERVES : granularité, titre, justification, provenance affichée.
+
+DEV-03, tour `tcmd_6b9ca395`, message `msg_7db83f2b`, 14:02:59Z. Intention d'explication seulement. Aucune nouvelle décision, aucun outil, aucun effet. Le contexte présélectionné contient l'acquis du tour précédent. L'identifiant de décision n'apparaît pas dans le résultat. Continuité PASS. Lecture D6 dédiée NON OBSERVÉE.
+
+RECETTE livrée sans changement de code. Worktree détaché `sfia-wt-next-recette-2fcf4c71`. Build `0okhoVe3MrL9ZDTdYWAYr`. PID 19349. Port 3200. PG 5434 / `sfia_next_recette_ml4`. Schéma 031. Sauvegarde `024ef57d12938720997cb02e0a1e4bd16cff4f8e58f50e7af0acaa502a48feda`, 2 269 814 octets, liste de restauration lisible. Empreintes Procura et Intervenio identiques avant et après. Ancien build `yXK9mZxCEnv10DppuYQrI` conservé. Réception RECETTE non prononcée. N03 non repris.
+
+## Complément DEV — 05/12/2026 — garde transverse des dépendances
+
+La revue du candidat `12715218` a montré que seul le conducteur D4-connaissance/D5/D6 exploitait le refus d'une intention sans opération. Le complément étend ce refus au graphe `dependsOn` avant les sélecteurs documentaires, de publication et de contrat Cursor. Les tests couvrent le document dépendant, la publication transitive, le contrat dépendant, l'acquis indépendant, et deux décisions issues du même message humain. Base `sfia_next_e2e`. Aucun LIVE.
+
+## Livraison DEV — 05/12/2026 — formalisation des décisions humaines
+
+Correctif interne PATCH. Branche `fix/next-human-decision-formalization`, base `5806a810`. Diagnostic `447a9236`. PR #698 mergée, CI post-merge `47514459299` SUCCESS. RECETTE reste sur `bcb9365d` / `yXK9mZxCEnv10DppuYQrI`.
+
+N03-01 et N03-02 sont favorables. N03-03 n'est pas reçu. Le tour `tcmd_57ea5375` n'a émis que de la connaissance. Le tour `tcmd_217af93d` a été rejeté en entier faute de `pilotageOperation`. Les pages WEB affichées étaient héritées.
+
+Le correctif ajoute la recette `RECORD_DECISION`, isole le refus d'une intention incomplète, exige un énoncé borné, et distingue les sources du tour des sources antérieures. La transition de cycle reste l'oracle D5. Aucun appel Nora LIVE dans cette livraison. Réception Morris distincte.
+
 ## Réception RECETTE — 05/12/2026 — cohérence sémantique du Journal
 
 **RECETTE ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY.** Morris reçoit le 05/12/2026 le candidat `bcb9365d02b58df22ba9091cb183ff5eb10c8108`, build `yXK9mZxCEnv10DppuYQrI`, servi en DEV (PID 49725, PG 5433 / `sfia_next_dev`) et en RECETTE (PID 50055, PG 5434 / `sfia_next_recette_ml4`). Schéma 031. Version `0.0.0-dev`. NO RELEASE. NOT ADOPTED.

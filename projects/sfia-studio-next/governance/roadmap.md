@@ -1,6 +1,38 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 05/12/2026 : RECETTE reçue, intégration Git en cours
+## ÉTAT COURANT — 05/12/2026 — réception RECETTE et qualification fonctionnelle N03
+
+Morris valide la réception fonctionnelle avec réserves du candidat `2fcf4c718df1e5f0e11cd102514be7ef02202da7` (RECETTE, build `0okhoVe3MrL9ZDTdYWAYr`) et la consolidation N03 avant intégration Git. État : **RECETTE ACCEPTED WITH RESERVES — N03 ACCEPTED WITH RESERVES (parcours fonctionnel observé)**. Les contrôles techniques de clôture restent requis avant PR ; aucun GO merge.
+
+N03-01 PASS WITH MINOR RESERVES (continuité, trois acquis compatibles, synthèse rev2) ; N03-02 PASS (position locale contradictoire, relation ouverte, synthèse rev3) ; N03-03 PASS sur le parcours observé après correctif (nouvel acte Pilote, trois décisions distinctes, en vigueur, portée projet : DSI obligatoire quel que soit le montant en complément des validations financières, interdiction de l'auto-approbation, catalogue prévalidé exclu de la V1 ; seuils 1 000 € / 5 000 € encore ouverts ; tour COMPLETE, six lignes d'activité DONE, deux sources internes consultées, aucun cycle ouvert) ; N03-04 PASS sur le parcours observé (révision proposée du dossier initial, conservation explicite par le Pilote, V2 courante et V1 historique visibles, tour COMPLETE).
+
+Réserves : granularité naturelle démontrée pour les trois arbitrages distincts de Procura, pas pour toutes les formulations (Equipéo : une décision pour deux règles) ; titres tronqués, justification contextuelle indisponible, confirmations répétées, identifiants techniques dans la restitution documentaire. Lecture dédiée du registre D6 et filiation technique de la V2 aux décisions non démontrées ; conservation exacte de la V1, provenance, relation historique, acquis et points ouverts, absence de contrat/dispatch/publication parasite et idempotence à contrôler en lecture seule. La divergence historique n'est pas résolue factuellement par l'acte humain ; ne pas effacer l'historique ni imposer sa clôture. Les réserves D7 mixte, C4/C5, typecheck des anciens tests, lint, isolation des cookies et main local divergent restent ouvertes. Les réserves Intervenio restent affectées à N04.
+
+Clôture technique lue en base RECETTE, sans rejeu. Tour `tcmd_3000f04a` (15:21 CET) : trois intentions `RECORD_DECISION`, trois commandes APPLIED, décisions `dec_604762f3`, `dec_b0ead18c`, `dec_c60755bb`, toutes APPLICABLE, portée projet, source `msg_92908382`. Les seuils ne sont pas des décisions. Tour documentaire `tcmd_c1b0b024` propose la V2 sans écrire ; conservation `tcmd_1122d428` écrit `drev_66e4302a`, base `drev_679d0fae`, empreinte du candidat `2d425bd0d0c031253dd6e2ef3d2135424c3b9febdbb6213f726932fa46d86321`. La V2 cite les trois règles en prose et ne référence pas les identifiants D6. V1 reste AVAILABLE, 11 019 caractères, md5 `7552ed0b`. Relation `krel:acq_2254a70d:acq_ed05f1af` toujours OPEN. Les trois hypothèses historiques restent CURRENT. Aucun contrat ni intervention nouveau sur ces tours. À 15:39 CET, un message distinct du Pilote ouvre `cyc_1bd6d05a` en conception fonctionnelle : acte postérieur à N03, non qualifié comme N04. STOP avant merge.
+
+Suite : PR et CI sur le HEAD exact ; STOP avant merge (GO Morris distinct). Aucun rejeu N01/N02/N03, aucun nouveau LIVE ni correctif. N04 après intégration et GO de reprise. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / V01–V12 DEFERRED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+
+Références : [livraison RECETTE](https://github.com/mcleland147/sfia-workspace/blob/c4ec89b18aabe3c22508b484ea1148c3097e894a/sfia-review-handoff/latest-chatgpt-review.md), [code candidat](https://github.com/mcleland147/sfia-workspace/tree/2fcf4c718df1e5f0e11cd102514be7ef02202da7/projects/sfia-studio-next), [diagnostic](https://github.com/mcleland147/sfia-workspace/blob/447a9236a0745bf676e66bc960243a362c773eed/sfia-review-handoff/latest-chatgpt-review.md). Preuves de réception : captures Morris Procura du 05/12/2026 (vers 15:22 et 15:32 CET) et proposition de révision revue dans la conversation ChatGPT ; ce ne sont pas des lectures DB.
+
+## État précédent — 05/12/2026 : DEV reçu avec réserves, RECETTE livrée non reçue
+
+Morris reçoit en DEV, avec réserves, le candidat `2fcf4c718df1e5f0e11cd102514be7ef02202da7`, build `cMsPvf6QUyfPzQ27z1VFz`, sur Equipéo. DEV-02 : une HumanDecision `dec_0e14bcc2`, source le message Pilote, les deux règles dans un seul énoncé. DEV-03 : continuité observée, sans nouvelle décision. La lecture du registre D6, distincte du fil et des acquis, n'est pas prouvée. RECETTE sert ce même SHA technique, build `0okhoVe3MrL9ZDTdYWAYr`, port 3200. Les données Procura et Intervenio sont inchangées. Réception RECETTE en attente. N03-03 non repris. NO RELEASE. NOT ADOPTED.
+
+## État précédent — 05/12/2026 : garde transverse des dépendances, livraison DEV
+
+Le complément du lot de décisions humaines bloque, avec l'intention refusée, tout effet qui en dépend directement ou par transitivité : document, publication, contrat technique, connaissance. Un effet indépendant reste admissible. Une enveloppe incohérente reste rejetée en entier. Un énoncé de décision trop long pour le plafond de 500 caractères est refusé, il n'est plus coupé. DEV n'est pas reçu. N03-03 reste bloqué. NO RELEASE. NOT ADOPTED.
+
+## État précédent — 05/12/2026 : formalisation des décisions humaines, livraison DEV
+
+PR #698 est intégrée. Merge `5806a810d351bcdf097d4679a61509f1b97aa0bd`. CI post-merge [47514459299](https://github.com/mcleland147/sfia-workspace/actions/runs/47514459299) SUCCESS. L'arbre web de ce merge est celui du code reçu `bcb9365d`. RECETTE sert encore ce code, build `yXK9mZxCEnv10DppuYQrI`.
+
+N03-01 PASS WITH MINOR RESERVES. N03-02 PASS sur le parcours observé. N03-03 reste bloqué jusqu'à la réception de ce correctif. Diagnostic `447a9236a0745bf676e66bc960243a362c773eed`.
+
+Le lot apprend à Nora à qualifier un arbitrage structurant comme `RECORD_DECISION`, refuse seulement l'intention de gouvernance incomplète, et ne présente plus les sources héritées comme des lectures du tour. Le propriétaire D6 existant enregistre la décision. Aucun cycle n'est exigé pour une portée projet. Aucune migration. Version `0.0.0-dev`. Schéma 031. NO RELEASE. NOT ADOPTED.
+
+Les trois réserves d'affichage Intervenio restent pour N04. N03-04 ON HOLD. La réception DEV n'est pas prononcée. R5 IN PROGRESS. ML5 OPEN.
+
+## État précédent — 05/12/2026 : RECETTE reçue, intégration Git en cours
 
 **RECETTE ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, prononcé par Morris le 05/12/2026 sur `bcb9365d02b58df22ba9091cb183ff5eb10c8108`, build `yXK9mZxCEnv10DppuYQrI`. Morris confirme l'accès à Procura, la coexistence des trois acquis compatibles, l'absence de fausse contradiction sur le parcours observé, le dépliage, la navigation et la conservation des documents. Ce n'est pas une réception de N03. N03-01 reste bloqué jusqu'après merge et GO de reprise. N03-02 ON HOLD. N04–N08 NOT RUN. R5 IN PROGRESS. ML5 OPEN. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 

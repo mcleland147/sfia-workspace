@@ -1,6 +1,43 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## État courant — 05/12/2026 — RECETTE reçue, N03 non repris
+## Clôture technique N03 — 05/12/2026
+
+Les trois décisions Procura sont persistées et distinctes. La V1 du dossier `doc_8918b034` reste disponible ; la V2 `drev_66e4302a` est la révision courante et reprend l'empreinte du candidat proposé. Aucun lien d'identifiant D6 n'est stocké dans cette révision. La contradiction historique reste ouverte. Un cycle de conception a été ouvert ensuite par un message explicite, sans qualification N04. Réserves de granularité générale, de titre, de lecture D6 dédiée et de filiation documentaire maintenues. CI d'intégration encore à exécuter sur la PR. STOP avant merge.
+
+## ÉTAT COURANT — 05/12/2026 — réception RECETTE et qualification fonctionnelle N03
+
+Morris valide la réception fonctionnelle avec réserves du candidat `2fcf4c718df1e5f0e11cd102514be7ef02202da7` (RECETTE, build `0okhoVe3MrL9ZDTdYWAYr`) et la consolidation N03 avant intégration Git. État : **RECETTE ACCEPTED WITH RESERVES — N03 ACCEPTED WITH RESERVES (parcours fonctionnel observé)**. Les contrôles techniques de clôture restent requis avant PR ; aucun GO merge.
+
+| Étape | Verdict sur le parcours observé | Preuve / limite |
+| --- | --- | --- |
+| N03-01 | PASS WITH MINOR RESERVES | Reprise du sujet et synthèse rev2, trois acquis compatibles. |
+| N03-02 | PASS | Source B locale introduite, contradiction identifiée et ouverte, options proposées sans arbitrage autonome, synthèse rev3. |
+| N03-03 | PASS | Trois décisions distinctes en vigueur, Pilote / projet affichés, règles DSI / auto-approbation / catalogue V1 intégrales, seuils encore ouverts, COMPLETE. |
+| N03-04 | PASS | Proposition basée sur V1, trois arbitrages réutilisés, confirmation humaine de conservation, V2 courante / V1 historique visibles, COMPLETE ; filiation technique et lecture intégrale V1 à contrôler. |
+
+Le premier arbitrage Procura de 12:43 et la formalisation explicite UNKNOWN restent des échecs historiques, non réécrits. La reprise sur candidat corrigé prouve le nouveau parcours, pas le succès rétroactif des tours antérieurs. Aucun nouveau projet ni rejeu N01/N02. Le parcours documentaire inclut l'acte distinct de conservation par le Pilote ; proposition non enregistrée ≠ version durable.
+
+Réserves : granularité naturelle démontrée pour les trois arbitrages distincts de Procura, pas pour toutes les formulations (Equipéo : une décision pour deux règles) ; titres tronqués, justification contextuelle indisponible, confirmations répétées, identifiants techniques dans la restitution documentaire. Lecture dédiée du registre D6 et filiation technique de la V2 aux décisions non démontrées ; conservation exacte de la V1, provenance, relation historique, acquis et points ouverts, absence de contrat/dispatch/publication parasite et idempotence à contrôler en lecture seule. La divergence historique n'est pas résolue factuellement par l'acte humain ; ne pas effacer l'historique ni imposer sa clôture. Les réserves D7 mixte, C4/C5, typecheck des anciens tests, lint, isolation des cookies et main local divergent restent ouvertes. Les réserves Intervenio restent affectées à N04.
+
+Suite : contrôles de clôture read-only sur Procura, synchronisation factuelle si nécessaire, publication de la branche candidate, PR et CI sur le HEAD exact ; STOP avant merge (GO Morris distinct). Aucun rejeu N01/N02/N03, aucun nouveau LIVE ni correctif par défaut. N04 dans Procura après intégration et GO de reprise. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / V01–V12 DEFERRED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+
+Références : [livraison RECETTE](https://github.com/mcleland147/sfia-workspace/blob/c4ec89b18aabe3c22508b484ea1148c3097e894a/sfia-review-handoff/latest-chatgpt-review.md), [code candidat](https://github.com/mcleland147/sfia-workspace/tree/2fcf4c718df1e5f0e11cd102514be7ef02202da7/projects/sfia-studio-next), [diagnostic](https://github.com/mcleland147/sfia-workspace/blob/447a9236a0745bf676e66bc960243a362c773eed/sfia-review-handoff/latest-chatgpt-review.md). Preuves de réception : captures Morris Procura du 05/12/2026 (vers 15:22 et 15:32 CET) et proposition de révision revue dans la conversation ChatGPT ; ce ne sont pas des lectures DB.
+
+## État précédent — 05/12/2026 — DEV reçu avec réserves, RECETTE livrée
+
+Morris reçoit Equipéo en DEV avec réserves sur `2fcf4c71` / `cMsPvf6QUyfPzQ27z1VFz`. Une seule décision regroupe les deux règles. La réutilisation suivante ne crée pas d'acte et ne prouve pas une lecture séparée du registre D6. RECETTE : build `0okhoVe3MrL9ZDTdYWAYr`, même arbre web `cc10ac66`, login 200, données inchangées. Réception RECETTE en attente. N03-03 bloqué jusqu'à reprise. NO RELEASE. NOT ADOPTED.
+
+## État précédent — 05/12/2026 — garde transverse ajoutée, DEV non reçu
+
+Le complément bloque les effets dépendants d'une intention de gouvernance refusée, y compris document, publication et contrat, ainsi que la dépendance transitive. L'acquis indépendant reste admissible. Deux `RECORD_DECISION` d'un même message persistant produisent deux décisions, sans cycle. `next lint` : 0 erreur, avertissements préexistants. `tsc` : 0 erreur dans `src/`, erreurs de tests anciennes hors de ce lot. Aucun LIVE. N03-03 non reçu.
+
+## État précédent — 05/12/2026 — correctif D6 livré en DEV, non reçu
+
+PR #698 mergée (`5806a810`), CI post-merge `47514459299` SUCCESS, équivalence web avec `bcb9365d` déjà vérifiée. N03-01 PASS WITH MINOR RESERVES. N03-02 PASS. N03-03 BLOCKED jusqu'à réception de ce correctif. Diagnostic `447a9236`.
+
+Preuves de ce lot : qualification isolée, dépendances, énoncé borné, sources héritées, persistance `RECORD_DECISION` sans cycle, rejeu, refus d'énoncé vide, transition CADRAGE vers CONCEPTION_FONCTIONNELLE. Base de test `sfia_next_e2e`. Aucun LIVE Nora. RECETTE non modifiée. Les réserves UX Intervenio restent pour N04. C4/C5 historiques non rouverts. NO RELEASE. NOT ADOPTED.
+
+## État précédent — 05/12/2026 — RECETTE reçue, N03 non repris
 
 **RECETTE ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY** sur `bcb9365d02b58df22ba9091cb183ff5eb10c8108`, build `yXK9mZxCEnv10DppuYQrI`. Morris confirme le parcours Procura observé. N03-01 reste bloqué jusqu'après intégration et GO de reprise. Les réserves de pagination, de rejeu, de navigation non exhaustive, de note épistémique FACT en cas d'échec d'écriture, et les cinq échecs C4/C5 ne sont pas levées. 17 tests du delta étaient PASS à la livraison. Aucun nouvel essai LIVE dans le cycle d'intégration.
 

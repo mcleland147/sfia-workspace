@@ -23,6 +23,12 @@ export type ToolOperationCounts = {
 
 export type ToolSourceJournal = {
   entries: InvestigationSourceRef[];
+  /**
+   * Sources recorded by a tool during this turn.
+   * Seeded prior observations stay in entries and are absent here
+   * until the same identity is consulted again.
+   */
+  observedThisTurn: InvestigationSourceRef[];
   operations: ToolOperationCounts;
   /** Fired when a concrete source is recorded — use for mid-turn OBSERVED activity. */
   onRecord?: (entry: InvestigationSourceRef) => void;
@@ -68,6 +74,7 @@ export function createToolSourceJournal(
 ): ToolSourceJournal {
   const journal: ToolSourceJournal = {
     entries: [],
+    observedThisTurn: [],
     operations: emptyToolOperationCounts(),
     onRecord: opts?.onRecord,
   };
@@ -119,7 +126,7 @@ export function recordToolSource(
       : mapToolCoverageToSource(entry.coverage);
   // Never upgrade UNKNOWN from empty counters.
   if (!entry.ref.trim()) return;
-  journal.entries = mergeSourceObservations(journal.entries, {
+  const observation: InvestigationSourceRef = {
     kind: entry.kind,
     ref: entry.ref,
     title: entry.title,
@@ -127,7 +134,12 @@ export function recordToolSource(
     coverage,
     ranges: entry.ranges,
     notes: entry.notes,
-  });
+  };
+  journal.entries = mergeSourceObservations(journal.entries, observation);
+  journal.observedThisTurn = mergeSourceObservations(
+    journal.observedThisTurn ?? [],
+    observation,
+  );
   const recorded = [...journal.entries]
     .reverse()
     .find(
@@ -142,4 +154,40 @@ export function recordToolSource(
   } catch {
     /* observational sink must never break tool execution */
   }
+}
+
+function sourceIdentity(source: InvestigationSourceRef): string {
+  return `${source.kind}:${source.ref}`;
+}
+
+/**
+ * Separate sources actually observed this turn from those only carried
+ * forward as prior work context. A counter of zero is not required:
+ * identity comes from recordToolSource versus the seeded journal.
+ */
+export function partitionTurnSources(journal: ToolSourceJournal | null | undefined): {
+  consulted: InvestigationSourceRef[];
+  discovered: InvestigationSourceRef[];
+  inheritedUnread: InvestigationSourceRef[];
+} {
+  if (!journal) return { consulted: [], discovered: [], inheritedUnread: [] };
+  const observed = journal.observedThisTurn ?? [];
+  const observedKeys = new Set(observed.map(sourceIdentity));
+  return {
+    consulted: observed.filter(
+      (source) =>
+        source.coverage === "CONSULTED" ||
+        source.coverage === "VERIFIED" ||
+        source.coverage === "PARTIAL",
+    ),
+    discovered: observed.filter((source) => source.coverage === "DISCOVERED"),
+    inheritedUnread: journal.entries.filter(
+      (source) => !observedKeys.has(sourceIdentity(source)),
+    ),
+  };
+}
+
+export function inheritedContextLine(count: number): string | null {
+  if (count <= 0) return null;
+  return "Contexte antérieur du travail conservé. Ces sources n'ont pas été relues pendant ce tour.";
 }
