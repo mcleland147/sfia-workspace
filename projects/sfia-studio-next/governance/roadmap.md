@@ -1,6 +1,21 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 05 DÉCEMBRE 2026 : admission des effets, campagne Procura suspendue
+## ÉTAT COURANT — 05/12/2026 : Procura, correctifs reçus, intégration à préparer
+
+Branche `fix/next-capability-effect-admission`, base `main@44130ac2`. Correctif admission `005ae2a59e3ebe0b74122105efca5a9a5e5ac5b9` ; candidat code cumulé `131f4eac1fac490b6ecf21d712bbcea7ab475ad5`, arbre web `4826bf91dc18bde15de791fa0e175c213a7820c6`, web/src `1d262263d52eb9b813be06cc328e93f83a59f776`. DEV `PXCKhpdrWxkWlx10a-oTs` (3100), RECETTE `XMT3gYy4lti5CIgYu3bWO` (3200), schéma 031, version `0.0.0-dev`, sans migration. Identités Git vérifiées par ChatGPT ; processus, sauvegardes et mesures locales rapportés par Cursor.
+
+N0 préparé et GO N01 donné ; N01 Procura ACCEPTED WITH MINOR RESERVES (comportement de création validé par Morris, unicité portefeuille non observée). N02-01 investigation métier favorable avec réserves WEB. N02-02 bloquant historique : D4 seule a induit D7 par deux champs structurés ; cause serveur démontrée, pas de dispatch. Correctif d'admission et UX reçus, incident historique conservé.
+
+Morris reçoit le correctif d'admission en DEV et RECETTE avec réserves, puis valide visuellement le correctif UX le 05/12 (« c'est ok »). Essai documentaire RECETTE Procura au candidat admission : 1→2 documents (`doc_8918b034`, `doc_25890667`), 1 intervention, 1 contrat DRAFT v1 (`tctr_916d77f8`), 1 version contractuelle, 0 tentative, compteurs contractuels inchangés ; données préservées lors de la livraison UX selon Cursor. Aucun nouveau test contractuel RECETTE demandé. Réception bornée, pas de qualification LIVE globale ni de preuve de tous les modes D7.
+
+Réserves maintenues : cinq échecs C4/C5 rapportés identiques sur baseline, sorties comparatives à établir ; handoffs DEV admission et UX incomplets au regard du Full (code distant accessible, preuve/captures à régulariser) ; couverture D1–D9 non exhaustive, révision/indisponibilité D4 et reprises D7 à compléter selon risque ; Figma indisponible, Playwright Documents non relancé, smoke authentifié de livraison non exécuté par Cursor ; risque potentiel de contenu masqué en comparaison de versions longues (overflow hidden), à contrôler en N03 ou par test ciblé ; réserves historiques WEB/PDF, identité des outils et modèle appliqué, délégation/Git LIVE et FinOps CT-10/11 maintenues.
+
+Prochaine étape décidée par Morris : consolidation documentaire directe sur la branche candidate, puis mandat Cursor unique d'intégration (contrôles prospectifs, régularisation des preuves, commit si modifications autorisées, push, PR et CI). Merge soumis à GO distinct, suivi du contrôle post-merge. N02 reste suspendu jusqu'à intégration et décision de reprise ; reprendre Procura sans recommencer N01. N03 ON HOLD ; N04–N08 NOT RUN ; V01–V12 DEFERRED ; R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.
+
+Preuves immuables : [Diagnostic](https://github.com/mcleland147/sfia-workspace/blob/64d351d69aef4dc55696f19a46f511ce76941a39/sfia-review-handoff/latest-chatgpt-review.md), [DEV admission](https://github.com/mcleland147/sfia-workspace/blob/6d392a0b221a512503d780dd0b9e17de8ba18b04/sfia-review-handoff/latest-chatgpt-review.md), [livraison RECETTE admission](https://github.com/mcleland147/sfia-workspace/blob/8a0568344d0a9c852cec1f88d7a75b452974c143/sfia-review-handoff/latest-chatgpt-review.md), [delivery UX](https://github.com/mcleland147/sfia-workspace/blob/cf13e298e25a2e49098542d340f316bcf83b1941/sfia-review-handoff/latest-chatgpt-review.md).
+
+
+## Checkpoint historique — 05 DÉCEMBRE 2026 : admission des effets, campagne Procura suspendue
 
 Morris a suspendu la campagne Procura au bloquant N02-02. Le diagnostic `64d351d6` est accepté. Le GO du 05/12 couvre le correctif DEV, ses tests et la publication de la branche `fix/next-capability-effect-admission` sur `main@44130ac2`. Il ne couvre ni RECETTE, ni PR, ni merge, ni reprise de N02, ni appel fournisseur.
 

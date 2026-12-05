@@ -1,6 +1,9 @@
 # Note factuelle — 05/12/2026 — hauteur Documents Nora
 
-Écart constaté par Morris en RECETTE Procura : panneaux documentaires plus courts que l'espace principal. Correctif CSS sur la branche `fix/next-capability-effect-admission`, descendant de `005ae2a5`. Bibliothèque, lecture, historique et comparaison partagent la hauteur utile. Réception visuelle Morris en attente. Aucune adoption.
+**Autres observations Procura du 05/12 — OPEN, non bloquantes :** UUID techniques dans la réponse Nora ; libellé « Document proposé » après enregistrement confirmé ; activité WEB « Non abouti » malgré tour COMPLETE (réserve antérieure maintenue) ; risque potentiel de contenu masqué en comparaison longue avec le nouveau CSS (non reproduit, à vérifier N03). Granularité des points ouverts et redondance apparente d'un acquis N01 à observer, sans conclure à duplication persistée. Figma et Playwright Documents non observés sur ce delta. Aucun GO de correction supplémentaire.
+
+
+Écart constaté par Morris en RECETTE Procura : panneaux documentaires plus courts que l'espace principal. Correctif CSS sur la branche `fix/next-capability-effect-admission`, descendant de `005ae2a5`. Bibliothèque, lecture, historique et comparaison partagent la hauteur utile. Réception visuelle Morris prononcée le 05/12/2026 sur le candidat `131f4eac` / RECETTE `XMT3gYy4lti5CIgYu3bWO` rapportée. Écart de hauteur corrigé et reçu dans ce périmètre, pas de clôture globale UX-001/ML4D. Aucune adoption. [Handoff UX](https://github.com/mcleland147/sfia-workspace/blob/cf13e298e25a2e49098542d340f316bcf83b1941/sfia-review-handoff/latest-chatgpt-review.md).
 
 # SFIA Studio Next — Registre central de revue et convergence UX/UI (ML4D)
 
