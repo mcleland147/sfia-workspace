@@ -1,5 +1,11 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint 05/12/2026 — complément d'intégrité, réception DEV bloquée
+
+Écart A corrigé : motif typé dans la qualification interne, exclu des schémas fournisseur, conservé par validation directe et revalidation. Écart B prouvé : `documentSave` `NOT_EXECUTED` / `DOCUMENT_PROPOSAL_INVALID`, activité `nora.effect.document` `LIMITED`, aucun `pendingDocumentCandidate`, tour technique `COMPLETE`, connaissance indépendante `COMPLETED`. Une révision invalide laisse la révision 1 seule.
+
+Écart C : D01 positif PASS. D02 et D03 négatifs : une intention `RECORD_DECISION` injectée crée une HumanDecision dont l'énoncé n'est pas dans le message. D03 n'utilise pas l'isolation et suit le propriétaire de `c767ec60`, fichier `conversation-authority.ts` inchangé. Classification : défaut d'autorité préexistant, pas une régression du détachement. Aucun détecteur lexical ajouté. Réception DEV favorable bloquée. Arbitrage Morris requis avant de changer le modèle d'autorité.
+
 ## Checkpoint 05/12/2026 — isolation d'une production documentaire invalide
 
 PR #699 MERGED. Main `c767ec60d52e0dedc6943fc278eb8dc25150f9cb`. CI post-merge `47533254370` PASS. N03 ACCEPTED WITH RESERVES. N04-01 observé en RECETTE : `ModelBehaviorError`, `structured_output_invalid_type`, chemin `documentProposal.title`, tour `tcmd_1a606cd8`, aucun outil, qualification UNAVAILABLE. La valeur invalide n'est pas conservée. Diagnostic `1ffbb980`.

@@ -1,6 +1,12 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 05/12/2026 — isolation d'une production documentaire invalide
+## ÉTAT COURANT — 05/12/2026 — intégrité du motif et écart d'autorité D6
+
+Le complément du candidat `8e116751` rend le motif `documentProposalIsolation` opposable dans la qualification interne et l'exclut des schémas fournisseur. Une revalidation conserve le motif et les refus. Le refus documentaire est une activité `LIMITED`, distincte du tour techniquement terminé et d'un effet indépendant réussi. Aucune carte ni conservation n'est proposée.
+
+La preuve D6 négative est confirmée sur une qualification déjà valide, donc aussi sur le propriétaire inchangé de `c767ec60` : un `RECORD_DECISION` qualifié est enregistré même si le message du Pilote ne contient pas l'arbitrage. Ce n'est pas une régression de l'isolation. Aucune refonte D6 n'est faite. La réception DEV favorable est bloquée jusqu'à l'arbitrage Morris. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
+## État précédent — 05/12/2026 — isolation d'une production documentaire invalide
 
 PR #699 est mergée. Main distante : `c767ec60d52e0dedc6943fc278eb8dc25150f9cb`. CI post-merge `47533254370` : 5 jobs SUCCESS. N03 reste ACCEPTED WITH RESERVES. N04 a été ouvert puis interrompu par l'incident N04-01 : le tour `tcmd_1a606cd8` de Procura est resté UNKNOWN parce que `documentProposal.title` n'avait pas le type attendu. La sortie brute n'est pas conservée. Le diagnostic est le handoff `1ffbb9806c18b43b65b4227c3217e2b47e944e52`.
 

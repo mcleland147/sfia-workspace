@@ -5417,6 +5417,18 @@ export async function postUserMessageAndNora(
         phase: "nora.effect.pilotage",
         kind: "PILOTAGE_EFFECT",
       })),
+      ...(isolatedDocumentRefusal
+        ? [
+            {
+              phase: "nora.effect.document",
+              kind: "DOCUMENT_EFFECT",
+              status: "LIMITED" as const,
+              summary:
+                "La production documentaire demandée n'a pas été retenue : sa forme n'était pas recevable. Aucun document n'a été créé ou révisé.",
+              ownerRef: null as string | null,
+            },
+          ]
+        : []),
     ];
     let missed = facts;
     try {

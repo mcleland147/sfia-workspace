@@ -1,3 +1,9 @@
+## Complément DEV — 05/12/2026 — motif durable, projection limitée, écart D6
+
+Le motif d'isolation est un champ de la qualification canonique, absent des schémas live et agent. La validation directe l'écrit à partir du détachement Studio et le conserve à la relecture. L'activité du document refusé est `LIMITED`. Une révision invalide ne crée pas de nouvelle révision.
+
+Preuve positive : un message qui énonce l'arbitrage produit une décision `USER_MESSAGE`, `APPLICABLE`, portée projet, sans tentative d'effet technique. Preuve négative : le même propriétaire, sur une qualification structurellement valide, persiste un énoncé absent du message. `conversation-authority.ts` est identique à `c767ec60`. Réception DEV favorable non prononcée.
+
 ## Livraison DEV — 05/12/2026 — isolation d'une production documentaire invalide
 
 Base `c767ec60d52e0dedc6943fc278eb8dc25150f9cb`, PR #699 mergée, CI post-merge `47533254370` PASS. N03 ACCEPTED WITH RESERVES. Incident N04-01 : tour `tcmd_1a606cd8`, qualification indisponible, chemin `documentProposal.title`, type invalide, aucun effet propriétaire. Diagnostic `1ffbb9806c18b43b65b4227c3217e2b47e944e52`.

@@ -1193,7 +1193,7 @@ export function resolveDocumentaryProductionBoundary(input: {
   return { startNew: false, reason: "CONTINUE_SAME_PRODUCTION" };
 }
 
-function documentProductionFromReply(
+export function documentProductionFromReply(
   work: CognitiveWorkRow,
   reply: NoraGenerateResult,
   segmentIndex: number,
@@ -1222,9 +1222,9 @@ function documentProductionFromReply(
   ) => [...parts.filter((p) => p.id !== partId), { id: partId, title, complete }];
 
   if (reply.qualification && documentProposalIsolationReason(reply.qualification)) {
-    return work.production?.kind === "DOCUMENT" || work.production?.kind === "SYNTHESIS"
-      ? work.production
-      : undefined;
+    // This turn does not adopt a documentary production. A previous production
+    // stays where the conductor already stored it and is not rewritten here.
+    return undefined;
   }
   const proposal = reply.qualification?.documentProposal;
   if (proposal?.contentMarkdown?.trim()) {

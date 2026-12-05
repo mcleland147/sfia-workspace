@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## Complément d'isolation — 05/12/2026 — écart D6 bloquant
+
+Les écarts de motif et de projection sont corrigés et prouvés. L'autorité D6 n'est pas régressée par l'isolation : le même enregistrement d'un énoncé non exprimé par le message existe sur une qualification déjà valide. La réception DEV favorable est bloquée. N04 reste non reçu. NO RELEASE. NOT ADOPTED.
+
 ## Isolation documentaire — 05/12/2026 — candidat DEV, non reçu
 
 L'incident N04-01 ne qualifie pas N04. Le correctif empêche une proposition documentaire de type invalide de rejeter une restitution cognitive admissible, et empêche cette proposition de devenir un document. Les preuves sont synthétiques et PostgreSQL de test. La reprise naturelle de N04 reste après la réception DEV. PR #699 mergée, main `c767ec60`, CI `47533254370` PASS. N01 ACCEPTED WITH MINOR RESERVES. N02 ACCEPTED WITH RESERVES. N03 ACCEPTED WITH RESERVES. N04-01 BLOCKED PENDING RECEPTION. NO RELEASE. NOT ADOPTED.

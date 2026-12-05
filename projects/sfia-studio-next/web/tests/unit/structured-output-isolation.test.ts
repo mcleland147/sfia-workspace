@@ -10,12 +10,14 @@ import {
   composeTechnicalBoundaryReply,
   SDK_REDACTED_FINAL_OUTPUT_MESSAGE,
 } from "@/domains/conversation/nora-adapter";
+import { documentProductionFromReply } from "@/domains/conversation/run-nora-cognitive-turn";
 import {
   admittedIntentByCapability,
   applyDocumentProposalIsolation,
   documentaryMaterializeIntents,
   documentProposalIsolationReason,
   effectIntents,
+  NoraTurnQualificationAgentSchema,
   NoraTurnQualificationLiveOutputSchema,
   projectStudioEffects,
   SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
@@ -400,6 +402,114 @@ describe("structured output documentary isolation", () => {
     expect(boundary.content).toContain("sortie structurée");
     expect(boundary.content).not.toMatch(/Limite technique de génération atteinte/i);
     expect(boundary.qualification.status).toBe("UNAVAILABLE");
+  });
+
+  it("Q04 Q05 Q06 keeps the studio reason through direct validation and a second parse", () => {
+    const first = validateNoraTurnQualification(
+      envelope({
+        documentProposal: { title: 4, contentMarkdown: "Corps non retenu." },
+        intents: [intent("create", "d4.create_document")],
+      }),
+    );
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+    expect(first.value.documentProposal).toBeUndefined();
+    expect(first.value.documentProposalIsolation).toMatch(/^DOCUMENT_PROPOSAL_INVALID:title:/);
+    expect(first.value.intentAdmissionRefusals?.map((row) => row.intentId)).toContain("create");
+    const reread = validateNoraTurnQualification(JSON.parse(JSON.stringify(first.value)));
+    expect(reread.ok).toBe(true);
+    if (!reread.ok) return;
+    expect(reread.value.documentProposalIsolation).toBe(first.value.documentProposalIsolation);
+    expect(reread.value.intentAdmissionRefusals?.map((row) => row.intentId)).toContain("create");
+    expect(documentaryMaterializeIntents(reread.value)).toEqual([]);
+  });
+
+  it("Q07 keeps an accessory reason without inventing an intent refusal", () => {
+    const validated = validateNoraTurnQualification(
+      envelope({ documentProposal: { title: false, contentMarkdown: "Corps." } }),
+    );
+    expect(validated.ok).toBe(true);
+    if (!validated.ok) return;
+    expect(validated.value.documentProposalIsolation).toMatch(/^DOCUMENT_PROPOSAL_INVALID:title:/);
+    expect(validated.value.intentAdmissionRefusals ?? []).toEqual([]);
+    const reread = validateNoraTurnQualification(JSON.parse(JSON.stringify(validated.value)));
+    expect(reread.ok).toBe(true);
+    if (!reread.ok) return;
+    expect(reread.value.documentProposalIsolation).toBe(validated.value.documentProposalIsolation);
+  });
+
+  it("Q09 does not turn a previous document into the refused turn production", () => {
+    const validated = validateNoraTurnQualification(
+      envelope({
+        documentProposal: { title: 1, contentMarkdown: "Corps refusé." },
+        intents: [intent("create", "d4.create_document")],
+      }),
+    );
+    expect(validated.ok).toBe(true);
+    if (!validated.ok) return;
+    const produced = documentProductionFromReply(
+      {
+        revision: 3,
+        production: {
+          kind: "DOCUMENT",
+          status: "COMPLETE",
+          objectRef: "ancien",
+          parts: [],
+          contentMarkdown: "Ancien dossier historique.",
+          limits: [],
+        },
+      } as never,
+      {
+        qualification: validated.value,
+        content: `${REPLY}\n\n\`\`\`sfia-document\n# Titre reconstruit interdit\n\nCorps.\n\`\`\``,
+        generationId: "gen_test",
+      } as never,
+      0,
+      false,
+    );
+    expect(produced).toBeUndefined();
+  });
+
+  it("Q14 does not let a model-supplied reason become the studio reason", () => {
+    const forged = "DOCUMENT_PROPOSAL_INVALID:mergeMode:invalid_value";
+    const live = NoraTurnQualificationLiveOutputSchema.safeParse(
+      envelope({ documentProposalIsolation: forged }),
+    );
+    expect(live.success).toBe(true);
+    if (live.success) {
+      expect("documentProposalIsolation" in live.data).toBe(false);
+    }
+    const agent = NoraTurnQualificationAgentSchema.safeParse(
+      envelope({ documentProposalIsolation: forged }),
+    );
+    expect(agent.success).toBe(true);
+    if (agent.success) {
+      expect("documentProposalIsolation" in agent.data).toBe(false);
+    }
+    const besideValid = validateNoraTurnQualification(
+      envelope({
+        documentProposal: { title: "Titre conservé", contentMarkdown: "Corps conservé." },
+        documentProposalIsolation: forged,
+      }),
+    );
+    expect(besideValid.ok).toBe(true);
+    if (besideValid.ok) {
+      expect(besideValid.value.documentProposal?.title).toBe("Titre conservé");
+      expect(besideValid.value.documentProposalIsolation).toBeUndefined();
+    }
+    const overwritten = validateNoraTurnQualification(
+      envelope({
+        documentProposal: { title: 4, contentMarkdown: "Corps." },
+        documentProposalIsolation: forged,
+      }),
+    );
+    expect(overwritten.ok).toBe(true);
+    if (overwritten.ok) {
+      expect(overwritten.value.documentProposalIsolation).toMatch(
+        /^DOCUMENT_PROPOSAL_INVALID:title:/,
+      );
+      expect(overwritten.value.documentProposalIsolation).not.toBe(forged);
+    }
   });
 
   it("does not call the provider again when the SDK rejects a locally valid output", () => {

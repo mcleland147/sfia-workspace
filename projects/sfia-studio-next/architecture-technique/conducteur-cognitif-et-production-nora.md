@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — motif d'isolation opposable
+
+`documentProposalIsolation` appartient à `NoraTurnQualificationSchema` et est omis de `NoraTurnQualificationLiveOutputSchema` et de `NoraTurnQualificationAgentSchema`. `validateNoraTurnQualification` est le point qui pose le motif après détachement et qui le relit. Un motif fourni à côté d'une proposition valide est ignoré. Un motif forgé différent du défaut réel est remplacé par le motif Studio. Le tour refusé ne réécrit pas la production cognitive antérieure. L'activité documentaire du refus est `LIMITED`.
+
 # Note factuelle — 05/12/2026 — production documentaire invalide isolée
 
 Une `documentProposal` qui ne satisfait pas son schéma n'invalide plus le reste d'une qualification admissible. Studio ne fabrique pas le titre, le Markdown ni le `mergeMode`. Le motif `DOCUMENT_PROPOSAL_INVALID` reste sur la qualification exécutée. Les intentions documentaires qui en dépendent sont refusées ; les effets indépendants suivent leur propriétaire. Une proposition nulle ou absente reste une absence, pas une production refusée. Si `documentSource` et `documentProposal` sont tous deux présents, l'enveloppe reste rejetée. Le conducteur ne reprend ni la fence ni le corps consolidé pour reconstituer la production refusée. Aucun second appel fournisseur.

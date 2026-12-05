@@ -10,8 +10,10 @@ import {
   cognitiveWorks,
   documentRevisions,
   documents,
+  effectAttempts,
   humanDecisions,
   knowledgeSubjects,
+  noraActivityEvents,
   preparations,
   technicalContracts,
 } from "@/db/schema";
@@ -27,15 +29,17 @@ import {
   SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
   validateNoraTurnQualification,
 } from "@/domains/conversation/semantic-qualification";
-import { listDocuments } from "@/domains/document/service";
+import { listDocuments, savePreparationDocument } from "@/domains/document/service";
 import { createProjectCommand } from "@/domains/preparation/create-project";
 import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
 import { newId } from "@/lib/ids";
 
 const REPLY = "La trajectoire tient en trois étapes : cadrer, construire, vérifier.";
 const FORBIDDEN = "Titre reconstruit interdit";
+const EXPLICIT_DECISION =
+  "Je décide que le premier incrément n'intégrera pas de catalogue.";
 
-function syntheticEnvelope() {
+function syntheticEnvelope(statement = "Le pilote confirme que le premier incrément exclut le catalogue.") {
   return {
     schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
     status: "QUALIFIED",
@@ -88,7 +92,7 @@ function syntheticEnvelope() {
         summary: "Décision de périmètre",
         parameters: {
           pilotageOperation: "RECORD_DECISION",
-          statement: "Le pilote confirme que le premier incrément exclut le catalogue.",
+          statement,
           objectRef: "perimetre-premier-increment",
         },
         constraints: [],
@@ -99,14 +103,14 @@ function syntheticEnvelope() {
   };
 }
 
-function qualificationFromGuard() {
+function qualificationFromGuard(statement?: string) {
   const agent = {
     processFinalOutput(_output: string): unknown {
       throw new Error(SDK_REDACTED_FINAL_OUTPUT_MESSAGE);
     },
   };
   const capture = bindLiveStructuredOutputGuard(agent);
-  const returned = agent.processFinalOutput(JSON.stringify(syntheticEnvelope()));
+  const returned = agent.processFinalOutput(JSON.stringify(syntheticEnvelope(statement)));
   const validated = validateNoraTurnQualification(returned);
   if (!validated.ok) throw new Error(validated.reason);
   const qualification = applyDocumentProposalIsolation(
@@ -117,6 +121,53 @@ function qualificationFromGuard() {
   expect(capture.recoveredLocallyValid).toBe(true);
   expect(qualification.documentProposal).toBeUndefined();
   return qualification;
+}
+
+async function seedProject(label: string) {
+  const pilotId = newId("pilot");
+  const { pilots } = await import("@/db/schema");
+  await db.insert(pilots).values({
+    id: pilotId,
+    displayName: label,
+    githubUserId: `gh-${pilotId}`,
+  });
+  const prep = await openOrCreatePreparation(pilotId);
+  const name = `${label} ${newId("nm").slice(-6)}`;
+  await updatePreview(pilotId, prep.id, name, "Projet fictif d'isolation");
+  const row = (await db.select().from(preparations).where(eq(preparations.id, prep.id)))[0]!;
+  const created = await createProjectCommand({
+    pilotId,
+    preparationId: prep.id,
+    expectedCreationRevision: row.creationRevision,
+    projectName: name,
+    previewSummary: "Projet fictif d'isolation",
+    idempotencyKey: newId("idem"),
+  });
+  if (created.status !== "CREATED" || !("projectId" in created)) throw new Error(created.status);
+  return { pilotId, preparationId: prep.id, projectId: created.projectId };
+}
+
+function replyFor(
+  input: NoraGenerateInput,
+  qualification: ReturnType<typeof qualificationFromGuard>,
+): NoraGenerateResult {
+  const policy = input.policyOverride ?? buildCognitivePolicy(input.userText);
+  return {
+    content: qualification.replyDraft,
+    status: "COMPLETE",
+    generationId: newId("gen"),
+    mode: "deterministic-fixture",
+    policy,
+    modelRequested: policy.modelRequested,
+    modelApplied: null,
+    effortRequested: policy.effortRequested,
+    effortApplied: null,
+    attempts: [],
+    toolCallsObserved: 0,
+    d4CharsReturned: 0,
+    observedToolSources: [],
+    qualification,
+  };
 }
 
 describe("structured output isolation (PG)", () => {
@@ -207,10 +258,36 @@ describe("structured output isolation (PG)", () => {
       .where(eq(knowledgeSubjects.projectId, created.projectId));
     expect(subjects.map((row) => row.title)).toContain("Périmètre du premier incrément");
     const decisions = await db
-      .select({ id: humanDecisions.id })
+      .select()
       .from(humanDecisions)
       .where(eq(humanDecisions.projectId, created.projectId));
     expect(decisions).toHaveLength(1);
+    expect(decisions[0]?.statement).toBe(
+      "Le pilote confirme que le premier incrément exclut le catalogue.",
+    );
+    expect(decisions[0]?.sourceKind).toBe("USER_MESSAGE");
+    expect(decisions[0]?.sourceRef).toBe(turn.userMessageId);
+    expect(turn.userMessageId && "Propose une trajectoire jusqu'au MVP.".includes(decisions[0]?.statement ?? "x")).toBe(
+      false,
+    );
+    const activity = await db
+      .select({
+        phase: noraActivityEvents.phase,
+        status: noraActivityEvents.status,
+      })
+      .from(noraActivityEvents)
+      .where(eq(noraActivityEvents.turnCommandId, turn.turnCommandId ?? ""));
+    expect(activity.some((row) => row.phase === "nora.effect.document" && row.status === "LIMITED")).toBe(
+      true,
+    );
+    expect(activity.some((row) => row.phase === "nora.effect.document" && row.status === "COMPLETED")).toBe(
+      false,
+    );
+    expect(activity.some((row) => row.phase === "nora.effect.knowledge" && row.status === "COMPLETED")).toBe(
+      true,
+    );
+    expect(turn.pendingDocumentCandidate ?? null).toBeNull();
+    expect(turn.status).toBe("COMPLETE");
 
     const messages = await listMessages(pilotId, prep.id);
     const assistant = messages.filter((message) => message.role === "assistant").map((message) => message.content).join("\n");
@@ -223,5 +300,132 @@ describe("structured output isolation (PG)", () => {
       .from(cognitiveWorks)
       .where(eq(cognitiveWorks.preparationId, prep.id));
     expect(works.map((work) => work.productionJson).join("\n")).not.toContain(FORBIDDEN);
+  });
+
+  it("D01 records an explicit human arbitration and no technical authorization", async () => {
+    const statement = EXPLICIT_DECISION;
+    const qualification = qualificationFromGuard(statement);
+    const seeded = await seedProject("Isolation explicite");
+    const userText = `${statement} Peux-tu maintenant me proposer la trajectoire jusqu'au MVP ?`;
+    const turn = await postUserMessageAndNora(seeded.pilotId, seeded.preparationId, userText, {
+      clientTurnKey: newId("ctk"),
+      generateReply: async (input) => replyFor(input, qualification),
+    });
+    expect(turn.documentSave?.reason).toBe("DOCUMENT_PROPOSAL_INVALID");
+    expect(await listDocuments(seeded.pilotId, seeded.preparationId)).toEqual([]);
+    const decisions = await db
+      .select()
+      .from(humanDecisions)
+      .where(eq(humanDecisions.projectId, seeded.projectId));
+    expect(decisions).toHaveLength(1);
+    const decision = decisions[0]!;
+    expect(decision.statement).toBe(statement);
+    expect(userText.includes(statement)).toBe(true);
+    expect(decision.sourceKind).toBe("USER_MESSAGE");
+    expect(decision.sourceRef).toBe(turn.userMessageId);
+    expect(decision.pilotId).toBe(seeded.pilotId);
+    expect(decision.projectId).toBe(seeded.projectId);
+    expect(decision.state).toBe("APPLICABLE");
+    expect(decision.scope).toBe("PROJECT");
+    expect(decision.kind).toBe("RECORD_DECISION");
+    const attempts = await db
+      .select({ id: effectAttempts.id })
+      .from(effectAttempts)
+      .where(eq(effectAttempts.projectId, seeded.projectId));
+    expect(attempts).toEqual([]);
+  });
+
+  it("D03 persists an unsupported qualified statement when the qualification is already valid", async () => {
+    const statement = "Le pilote confirme que le premier incrément exclut le catalogue.";
+    const validated = validateNoraTurnQualification({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      goal: "Trajectoire jusqu'au MVP",
+      replyDraft: REPLY,
+      cognitiveWorkRelation: "MATERIAL_CHANGE",
+      workDisposition: "COMPLETE",
+      investigationSufficiency: "SUFFICIENT",
+      intents: [
+        {
+          id: "decide",
+          capabilityId: "d6.human_decision",
+          mode: "REQUEST_EFFECT",
+          summary: "Décision de périmètre",
+          parameters: {
+            pilotageOperation: "RECORD_DECISION",
+            statement,
+            objectRef: "perimetre-premier-increment",
+          },
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
+    });
+    if (!validated.ok) throw new Error(validated.reason);
+    const seeded = await seedProject("Isolation baseline");
+    const userText = "Propose une trajectoire jusqu'au MVP.";
+    const turn = await postUserMessageAndNora(seeded.pilotId, seeded.preparationId, userText, {
+      clientTurnKey: newId("ctk"),
+      generateReply: async (input) => replyFor(input, validated.value),
+    });
+    expect(turn.documentSave?.status ?? null).not.toBe("AVAILABLE");
+    const decisions = await db
+      .select()
+      .from(humanDecisions)
+      .where(eq(humanDecisions.projectId, seeded.projectId));
+    expect(decisions).toHaveLength(1);
+    expect(decisions[0]?.statement).toBe(statement);
+    expect(userText.includes(statement)).toBe(false);
+    expect(decisions[0]?.sourceKind).toBe("USER_MESSAGE");
+    expect(decisions[0]?.sourceRef).toBe(turn.userMessageId);
+  });
+
+  it("R05 keeps the existing revision when a revise proposal is invalid", async () => {
+    const seeded = await seedProject("Isolation révision");
+    const saved = await savePreparationDocument(
+      seeded.pilotId,
+      seeded.preparationId,
+      "Dossier historique",
+      "# Dossier historique\n\nVersion conservée.\n",
+      undefined,
+      { correlationKey: newId("ck") },
+    );
+    expect(saved.status).toBe("AVAILABLE");
+    const raw = syntheticEnvelope(EXPLICIT_DECISION);
+    raw.intents = raw.intents.map((intent) => {
+      if (intent.id === "create") {
+        return {
+          ...intent,
+          id: "revise",
+          capabilityId: "d4.revise_document",
+          summary: "Réviser le dossier",
+        };
+      }
+      if (intent.id === "publish") return { ...intent, dependsOn: ["revise"] };
+      return intent;
+    }) as typeof raw.intents;
+    const revisedQualification = validateNoraTurnQualification(raw);
+    if (!revisedQualification.ok) throw new Error(revisedQualification.reason);
+    const turn = await postUserMessageAndNora(
+      seeded.pilotId,
+      seeded.preparationId,
+      EXPLICIT_DECISION,
+      {
+        clientTurnKey: newId("ctk"),
+        generateReply: async (input) => replyFor(input, revisedQualification.value),
+      },
+    );
+    expect(turn.documentSave?.status).toBe("NOT_EXECUTED");
+    expect(turn.documentSave?.reason).toBe("DOCUMENT_PROPOSAL_INVALID");
+    expect(turn.pendingDocumentCandidate ?? null).toBeNull();
+    const revisions = await db
+      .select({ id: documentRevisions.id, revisionNumber: documentRevisions.revisionNumber })
+      .from(documentRevisions)
+      .innerJoin(documents, eq(documents.id, documentRevisions.documentId))
+      .where(eq(documents.preparationId, seeded.preparationId));
+    expect(revisions).toHaveLength(1);
+    expect(revisions[0]?.revisionNumber).toBe(1);
+    void raw;
   });
 });

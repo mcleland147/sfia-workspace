@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — le refus documentaire reste lisible
+
+Le motif d'isolation survit à la validation et à la relecture de la qualification. Le Journal ne reçoit ni nouvelle révision ni candidat lorsque la production est refusée. L'activité du tour porte une ligne `LIMITED` pour ce refus, à côté d'un effet indépendant qui peut être terminé. Le contrat normatif du Journal n'est pas modifié.
+
 # Note factuelle — 05/12/2026 — une production documentaire invalide n'entre pas au Journal
 
 Le Journal ne reçoit pas de document, de révision ni de candidat issu d'une `documentProposal` structurellement invalide. Le refus est porté par l'admission des intentions, pas par une nouvelle table. Une connaissance indépendante du même tour peut être enregistrée. Le contrat normatif du Journal n'est pas modifié.

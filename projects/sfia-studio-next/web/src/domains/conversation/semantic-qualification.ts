@@ -507,12 +507,19 @@ export const NoraTurnQualificationSchema = z.object({
     )
     .max(12)
     .optional(),
+  /**
+   * Server-owned reason for a detached documentProposal.
+   * Absent from the provider output schemas: a model value is not an
+   * admission authority. Studio writes it only after its own structural detach.
+   */
+  documentProposalIsolation: z.string().min(1).max(160).optional(),
 });
 export type NoraTurnQualification = z.infer<typeof NoraTurnQualificationSchema>;
 
 /** Agents SDK outputType — WRITE canonical-v1 only (A3). */
 export const NoraTurnQualificationAgentSchema = NoraTurnQualificationSchema.omit({
   intentAdmissionRefusals: true,
+  documentProposalIsolation: true,
 }).extend({
   visualComposition: VisualCompositionAgentOutputSchema.optional(),
 });
@@ -527,6 +534,7 @@ export const NoraTurnQualificationLiveOutputSchema =
   NoraTurnQualificationSchema.omit({
     visualComposition: true,
     intentAdmissionRefusals: true,
+    documentProposalIsolation: true,
   });
 
 export type QualificationValidation =
@@ -716,8 +724,30 @@ export function inspectLiveStructuredOutput(text: string): StructuredOutputInspe
   };
 }
 
+function sourceForQualificationParse(raw: unknown): unknown {
+  const prepared = prepareLiveStructuredOutput(raw);
+  if (!prepared.value || typeof prepared.value !== "object" || Array.isArray(prepared.value)) {
+    return prepared.value;
+  }
+  const record = { ...(prepared.value as Record<string, unknown>) };
+  if (prepared.documentProposalDetachReason) {
+    record.documentProposalIsolation = prepared.documentProposalDetachReason;
+    delete record.documentProposal;
+  } else if (record.documentProposal != null) {
+    // A usable proposal and a supplied isolation flag cannot coexist.
+    // The flag is not an authority the model may attach to a real proposal.
+    delete record.documentProposalIsolation;
+  } else if (
+    typeof record.documentProposalIsolation !== "string" ||
+    !record.documentProposalIsolation.startsWith("DOCUMENT_PROPOSAL_INVALID:")
+  ) {
+    delete record.documentProposalIsolation;
+  }
+  return record;
+}
+
 export function validateNoraTurnQualification(raw: unknown): QualificationValidation {
-  const parsed = NoraTurnQualificationSchema.safeParse(detachUnusablePreparationTitle(raw));
+  const parsed = NoraTurnQualificationSchema.safeParse(sourceForQualificationParse(raw));
   if (!parsed.success) {
     return { ok: false, reason: `SCHEMA_INVALID:${parsed.error.issues[0]?.message ?? "unknown"}` };
   }
@@ -813,6 +843,9 @@ export function validateNoraTurnQualification(raw: unknown): QualificationValida
       delete (q as { visualComposition?: unknown }).visualComposition;
     }
   }
+  if (q.documentProposalIsolation?.startsWith("DOCUMENT_PROPOSAL_INVALID:")) {
+    applyDocumentProposalIsolation(q, q.documentProposalIsolation);
+  }
   expandAdmissionDependencyBlocks(q);
   return { ok: true, value: q };
 }
@@ -846,13 +879,11 @@ function expandAdmissionDependencyBlocks(q: NoraTurnQualification): void {
   }
 }
 
-const DOCUMENT_PROPOSAL_ISOLATION = "documentProposalIsolation";
-
 /** Studio-owned reason kept on the qualification the service actually executes. */
 export function documentProposalIsolationReason(
   q: NoraTurnQualification,
 ): string | null {
-  const stored = (q as { documentProposalIsolation?: unknown })[DOCUMENT_PROPOSAL_ISOLATION];
+  const stored = q.documentProposalIsolation;
   if (typeof stored === "string" && stored.startsWith("DOCUMENT_PROPOSAL_INVALID:")) {
     return stored;
   }
@@ -869,7 +900,7 @@ export function applyDocumentProposalIsolation(
   reason: string | null | undefined,
 ): NoraTurnQualification {
   if (!reason || !reason.startsWith("DOCUMENT_PROPOSAL_INVALID:")) return q;
-  (q as { documentProposalIsolation?: string })[DOCUMENT_PROPOSAL_ISOLATION] = reason;
+  q.documentProposalIsolation = reason.slice(0, 160);
   delete q.documentProposal;
   const existing = new Set((q.intentAdmissionRefusals ?? []).map((row) => row.intentId));
   const added: Array<{ intentId: string; reason: string }> = [];
