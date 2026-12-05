@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## État courant — 05/12/2026 — garde transverse ajoutée, DEV non reçu
+## État courant — 05/12/2026 — DEV reçu avec réserves, RECETTE livrée
+
+Morris reçoit Equipéo en DEV avec réserves sur `2fcf4c71` / `cMsPvf6QUyfPzQ27z1VFz`. Une seule décision regroupe les deux règles. La réutilisation suivante ne crée pas d'acte et ne prouve pas une lecture séparée du registre D6. RECETTE : build `0okhoVe3MrL9ZDTdYWAYr`, même arbre web `cc10ac66`, login 200, données inchangées. Réception RECETTE en attente. N03-03 bloqué jusqu'à reprise. NO RELEASE. NOT ADOPTED.
+
+## État précédent — 05/12/2026 — garde transverse ajoutée, DEV non reçu
 
 Le complément bloque les effets dépendants d'une intention de gouvernance refusée, y compris document, publication et contrat, ainsi que la dépendance transitive. L'acquis indépendant reste admissible. Deux `RECORD_DECISION` d'un même message persistant produisent deux décisions, sans cycle. `next lint` : 0 erreur, avertissements préexistants. `tsc` : 0 erreur dans `src/`, erreurs de tests anciennes hors de ce lot. Aucun LIVE. N03-03 non reçu.
 

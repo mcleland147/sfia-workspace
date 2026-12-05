@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — réception Equipéo
+
+Le tour d'arbitrage a produit une seule intention `d6.human_decision` / `RECORD_DECISION`, appliquée, plus trois intentions de connaissance. Le tour suivant n'a produit qu'une intention d'explication, sans effet. La continuité observée s'appuie sur le fil repris et l'acquis présélectionné. Elle ne démontre pas que le registre D6 a été relu comme source distincte.
+
 # Note factuelle — 05/12/2026 — dépendances transverses
 
 Après le refus isolé d'une intention D5/D6 sans opération, toute intention qui en dépend, directement ou à travers une autre intention bloquée, est elle aussi non exécutable. Cela vaut pour un document, une publication, un contrat technique et une connaissance. Les arêtes `dependsOn` ne sont pas retirées. Le conducteur intégré n'est pas le seul filtre : les sélecteurs documentaires et D7 consultent la même liste avant mutation. Un effet sans lien avec le refus suit son admission propre. Un graphe cyclique ou une dépendance inconnue reste un rejet de l'enveloppe.

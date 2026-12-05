@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint 05/12/2026 — réception DEV des décisions, livraison RECETTE
+
+DEV ACCEPTED WITH RESERVES sur `2fcf4c71`. Equipéo : une décision applicable regroupant deux règles ; réutilisation sans nouvel acte. Lecture D6 dédiée NON OBSERVÉE. Preuves antérieures du lot : 9 tests unitaires et 3 intégrations PostgreSQL PASS, aucune erreur TypeScript dans `src/`, lint sans erreur. RECETTE livrée, build `0okhoVe3MrL9ZDTdYWAYr`, non reçue. C4/C5 non requalifiés. N03 non repris.
+
 ## Checkpoint 05/12/2026 — réception RECETTE Journal
 
 **RECETTE ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY**, `bcb9365d`, build `yXK9mZxCEnv10DppuYQrI`. Preuve fonctionnelle Morris sur le parcours observé. Preuve déterministe du delta : 17 tests PASS à la livraison. Navigateur automatisé du dernier delta NOT RUN. Rejeu Equipéo NOT RUN. N03 NOT RUN. C4/C5 non requalifiés.

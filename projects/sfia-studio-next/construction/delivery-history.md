@@ -1,3 +1,13 @@
+## Livraison RECETTE — 05/12/2026 — décisions humaines, réception en attente
+
+**DEV ACCEPTED WITH RESERVES — HUMAN DECISION FORMALIZATION AND EFFECT DEPENDENCY INTEGRITY.** Morris, 05/12/2026, Equipéo `proj_f25869b4`, candidat `2fcf4c718df1e5f0e11cd102514be7ef02202da7`, build DEV `cMsPvf6QUyfPzQ27z1VFz`.
+
+DEV-02, tour `tcmd_a890b447`, message `msg_0d0e4c3b`, 13:58:57Z. Une intention `RECORD_DECISION`. Décision `dec_0e14bcc2`, APPLICABLE, portée projet, source ce message. Les deux règles sont dans le même énoncé. Acquis `acq_dc53d060` en hypothèse, synthèse révision 2, point ouvert. Aucun cycle. Aucun contrat nouveau. DEV-02 PASS WITH RESERVES : granularité, titre, justification, provenance affichée.
+
+DEV-03, tour `tcmd_6b9ca395`, message `msg_7db83f2b`, 14:02:59Z. Intention d'explication seulement. Aucune nouvelle décision, aucun outil, aucun effet. Le contexte présélectionné contient l'acquis du tour précédent. L'identifiant de décision n'apparaît pas dans le résultat. Continuité PASS. Lecture D6 dédiée NON OBSERVÉE.
+
+RECETTE livrée sans changement de code. Worktree détaché `sfia-wt-next-recette-2fcf4c71`. Build `0okhoVe3MrL9ZDTdYWAYr`. PID 19349. Port 3200. PG 5434 / `sfia_next_recette_ml4`. Schéma 031. Sauvegarde `024ef57d12938720997cb02e0a1e4bd16cff4f8e58f50e7af0acaa502a48feda`, 2 269 814 octets, liste de restauration lisible. Empreintes Procura et Intervenio identiques avant et après. Ancien build `yXK9mZxCEnv10DppuYQrI` conservé. Réception RECETTE non prononcée. N03 non repris.
+
 ## Complément DEV — 05/12/2026 — garde transverse des dépendances
 
 La revue du candidat `12715218` a montré que seul le conducteur D4-connaissance/D5/D6 exploitait le refus d'une intention sans opération. Le complément étend ce refus au graphe `dependsOn` avant les sélecteurs documentaires, de publication et de contrat Cursor. Les tests couvrent le document dépendant, la publication transitive, le contrat dépendant, l'acquis indépendant, et deux décisions issues du même message humain. Base `sfia_next_e2e`. Aucun LIVE.

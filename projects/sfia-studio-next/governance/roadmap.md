@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 05/12/2026 : garde transverse des dépendances, livraison DEV
+## ÉTAT COURANT — 05/12/2026 : DEV reçu avec réserves, RECETTE livrée non reçue
+
+Morris reçoit en DEV, avec réserves, le candidat `2fcf4c718df1e5f0e11cd102514be7ef02202da7`, build `cMsPvf6QUyfPzQ27z1VFz`, sur Equipéo. DEV-02 : une HumanDecision `dec_0e14bcc2`, source le message Pilote, les deux règles dans un seul énoncé. DEV-03 : continuité observée, sans nouvelle décision. La lecture du registre D6, distincte du fil et des acquis, n'est pas prouvée. RECETTE sert ce même SHA technique, build `0okhoVe3MrL9ZDTdYWAYr`, port 3200. Les données Procura et Intervenio sont inchangées. Réception RECETTE en attente. N03-03 non repris. NO RELEASE. NOT ADOPTED.
+
+## État précédent — 05/12/2026 : garde transverse des dépendances, livraison DEV
 
 Le complément du lot de décisions humaines bloque, avec l'intention refusée, tout effet qui en dépend directement ou par transitivité : document, publication, contrat technique, connaissance. Un effet indépendant reste admissible. Une enveloppe incohérente reste rejetée en entier. Un énoncé de décision trop long pour le plafond de 500 caractères est refusé, il n'est plus coupé. DEV n'est pas reçu. N03-03 reste bloqué. NO RELEASE. NOT ADOPTED.
 
