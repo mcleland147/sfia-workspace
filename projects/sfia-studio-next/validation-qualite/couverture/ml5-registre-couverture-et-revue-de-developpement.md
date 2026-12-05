@@ -1,5 +1,21 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint 05/12/2026 — DEV Equipéo, qualité éditoriale et restitution
+
+DEV-01 PASS WITH MINOR RESERVES et DEV-02 PASS WITH RESERVES sur les parcours naturels observés, candidat `f85b3391`. DEV-03/04 NOT RUN, suspendus par Morris. Les sept réserves regroupées dans le prochain lot ne sont pas déclarées corrigées :
+
+| Réserve | Constat / qualification | Preuve de sortie attendue |
+| --- | --- | --- |
+| Titres et résumé | `composeDecisionDisplayTitle` privilégie objectRef puis extrait jusqu'à huit mots ; un titre n'est pas une reformulation sémantique. | Titre métier court autonome, résumé de contexte distinct, choix D6 intact, titre non utilisé comme identité. |
+| Pourquoi ce choix ? | `ProjectJournal.tsx` lit l'explication D4 ou un extrait ; `extractSourcedMotivationFromMessage` exige le marqueur Motivation. `knowledge_decision_explanation_revisions` et append/get existent ; alimentation naturelle non démontrée. | Motivation exprimée naturellement, interprétation Nora distinguée, absence honnête si non établie, provenance et révision liées à D6 ; aucun mot déclencheur. |
+| Confirmations | Répétitions dans la réponse à plusieurs arbitrages. | Une restitution consolidée fidèle aux effets réels, décisions distinctes préservées. |
+| Activité | Plusieurs lignes similaires. | Vue métier lisible regroupée sans perdre les traces techniques ni masquer un refus. |
+| Markdown | Numérotation 1 répétée observée. | Rendu navigateur correct des listes, sécurité du rendu maintenue. |
+| Acquis | Répétitions dans la connaissance Transferts. | Consolidation sémantique bornée, pas de suppression de provenance, contradiction ou historique. |
+| Consultation partielle | 1/5 consultation PARTIAL dans DEV-01. Cause non établie. | Diagnostic du motif et traitement si défaut ; PARTIAL honnête si limite légitime, aucune consultation fictive. |
+
+Préserver l'admission ancrée, les actes sensibles, la cible propriétaire RETAIN_TRAJECTORY, les refus et dépendances, les gates D7/D9, l'isolation documentaire. Risque résiduel E01/E02 ordinaire déjà accepté ; pas de réouverture théorique. Réception à reprendre après revue du prochain candidat ; clôture read-only des preuves d'ancrage et des effets. Aucun changement de contrat normatif dans cette note.
+
 ## Checkpoint 05/12/2026 — rétention liée au référent, réception DEV non prononcée
 
 IMPLEMENTED. Deux trajectoires `PROPOSED`, A plus ancienne, B plus récente, orientations et forecasts distincts. Le message « Je retiens la première trajectoire. » avec `referentId` de A produit une décision `RETAIN_TRAJECTORY` dont `objectRef` et l'ancrage désignent A. La révision `RETAINED` a l'orientation et le forecast de A. B passe à `SUPERSEDED` et n'est pas retenue. Aucun cycle. Le rejeu de la même commande est `ALREADY_APPLIED`. Sans référent et avec deux propositions, aucune décision de rétention. Une seule proposition contextuelle est retenue. Un référent étranger, un mauvais type, une version périmée et un `trajectoryRevisionId` HTTP sont refusés. COVERAGE VERIFIED. DETERMINISTIC PROVEN sur cette chaîne. BEHAVIOR PROVEN non déclaré. Le défaut a été vu dans le code avant correction ; la preuve PostgreSQL est celle du comportement corrigé.

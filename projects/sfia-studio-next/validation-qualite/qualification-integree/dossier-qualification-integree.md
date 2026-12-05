@@ -1,5 +1,20 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## Réception fonctionnelle DEV Equipéo — 05/12/2026 — suspendue par Morris après DEV-02
+
+Source technique : `f85b3391d0f793d39baf4fd44796a004663d68e2`, build `CASKin0iYlMSsqw5Mmxw9`, schéma 032 ; [handoff](https://github.com/mcleland147/sfia-workspace/blob/82accb242fd15e60ecd9c6aa598867116b064923/sfia-review-handoff/latest-chatgpt-review.md). Preuves de réception : restitutions Nora et captures Morris dans la conversation ChatGPT, non publiées comme données utilisateur. Pas de lecture PostgreSQL de ces tours à ce stade.
+
+| Parcours | Verdict borné | Preuve / réserve |
+| --- | --- | --- |
+| DEV-01 — recommandation sans arbitrage | PASS WITH MINOR RESERVES | Tour COMPLETE ; 5 consultations dont 1 partielle ; recommandations et deux questions ouvertes ; Journal montre uniquement la décision antérieure (4 ans ordinateurs, anticipation 6 mois) ; aucun cycle visible. |
+| DEV-02 — arbitrages métier naturels | PASS WITH RESERVES | Deux nouvelles décisions distinctes visibles, autorité Pilote/Projet, décision antérieure conservée ; transferts MVP et pilote deux sites avant quatre ; synthèses D4 actualisées, points ouverts conservés, pas de cycle visible. |
+| DEV-03 — proposition/rétention de trajectoire | NOT RUN | Différé par décision Morris. |
+| DEV-04 — continuité/relecture | NOT RUN | Différé par décision Morris. |
+
+Réserves du parcours : titres constitués par raccourcissement d'énoncé, justification contextuelle indisponible malgré motivation naturelle, confirmations répétées, lignes d'activité répétitives, numérotation Markdown répétée, acquis répétitifs, consultation partielle. Morris demande leur traitement dans un seul lot et exclut le déclenchement d'une motivation par mot-clé ou regex sémantique. Les constats d'écran ne prouvent pas la provenance technique, les ancrages, l'idempotence ou l'absence exhaustive d'effets ; contrôler en lecture seule à la clôture, et retester les deux parcours avec le candidat suivant sans fabriquer de nouveaux arbitrages identiques.
+
+Aucune réception DEV globale, aucun GO RECETTE, aucune PR/merge. N04 reste bloqué. R5 IN PROGRESS, ML5 OPEN, NO RELEASE, NOT ADOPTED.
+
 ## Rétention liée au référent — 05/12/2026 — livré en DEV, non reçu
 
 La trajectoire exécutée est celle vérifiée à l'admission. Une proposition plus récente ne la remplace pas. N04 n'est pas qualifié. NO RELEASE. NOT ADOPTED.
