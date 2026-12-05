@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { admittedTravailFocus } from "@/domains/conversation/document-act";
+import { admittedTravailFocus } from "@/domains/conversation/admitted-travail-focus";
 import { contractPreparationAdmitted } from "@/domains/conversation/nora-contract-bridge";
 import { asNoraQualification } from "../helpers/semantic-fixture-envelopes";
 

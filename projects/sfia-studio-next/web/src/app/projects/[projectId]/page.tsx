@@ -23,7 +23,7 @@ import {
 import {
   type DossierComposerAttachment,
 } from "@/domains/conversation/dossier-composer-attachment";
-import { admittedTravailFocus } from "@/domains/conversation/document-act";
+import { admittedTravailFocus } from "@/domains/conversation/admitted-travail-focus";
 import {
   ProjectJournal,
   type JournalContradiction,
