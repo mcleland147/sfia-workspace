@@ -1,313 +1,179 @@
-# Review Pack FULL — intégrité de l'autorité conversationnelle
+# Review Pack FULL — admission ancrée des actes humains
 
-Date et heure : 2026-12-05 17:34 CET.
-
-Cycle 6, architecture technique. Aucun code projet modifié. Aucun test exécuté dans ce mandat. Aucune preuve LIVE nouvelle.
+Date et heure : 2026-12-05 17:55 CET.
 
 ## 1. GO Morris
 
-Principe validé : Nora qualifie sémantiquement les actes. Le Pilote reste seul décideur. Studio contrôle l'admissibilité et enregistre. Une décision conversationnelle doit être étayée par une expression humaine authentique et suffisamment claire. Pas de détecteur lexical de décision. Pas de confirmation systématique. Une ambiguïté déterminante produit une clarification ciblée. Le travail cognitif indépendant continue.
-
-Ce mandat conçoit le contrat et en établit la faisabilité. NO BUILD GO. Pas d'implémentation avant revue ChatGPT et validation Morris du contrat.
+Construction du mécanisme validé. Nora qualifie. Le Pilote décide. Studio admet et ancre avant l'enregistrement. Pas de détecteur lexical. Pas de second modèle. Pas de confirmation systématique. Résidu sémantique accepté pour les arbitrages ordinaires. Gates D7/D9 maintenus. STOP avant réception DEV.
 
 ## 2. Qualification SFIA
 
-Repository mcleland147/sfia-workspace. Périmètre projects/sfia-studio-next/. SEF v0.2 VALIDATED BY MORRIS. SFIA v2.6. Cycle 6. Profil CRITICAL. INC / CAPA.
-
-CKC : method/sfia-fast-track/documentation/capitalization/cycle-knowledge-contracts/pilots/03-architecture-technique.md. Blob annoncé 1c35b8065c311c43422c7b0684128db89e0f4593. Statut candidate. Aucune autorité d'exécution. Le CKC demande au moins deux options pour une décision structurante, le trade-off réversible / coûteux, et interdit de livrer du code sous couvert d'architecture.
-
-R5 IN PROGRESS. ML5 OPEN. Capacité suivante, non ouverte ici : construction du mécanisme retenu.
+mcleland147/sfia-workspace. projects/sfia-studio-next/. SEF v0.2. SFIA v2.6. Cycle 8. CRITICAL. INC / CAPA. CKC de repli aa574926, method-candidate, sans autorité d'exécution. R5 IN PROGRESS. ML5 OPEN.
 
 ## 3. Git Truth Check
 
-Main c767ec60d52e0dedc6943fc278eb8dc25150f9cb. PR #699 mergée. CI 47533254370, 5 jobs SUCCESS.
+Main c767ec60d52e0dedc6943fc278eb8dc25150f9cb. PR #699. CI 47533254370, 5 jobs SUCCESS.
 
-Branche fix/next-structured-output-isolation, worktree /Users/morris/Projects/sfia-wt-next-structured-output-20261205.
+Départ 004d993ce4e2c379ff8614bd8ed894c378403e80. Parent 8e116751.
 
-HEAD 004d993ce4e2c379ff8614bd8ed894c378403e80. Parent 8e11675115156b5dd0da6c2b31cecf67e18924be. Arbres : dépôt b009785afa821b240658bc9dc20957515610a739, Next 0746edba2b7fe953a94b1739b57ee4e0d6c3a21d, web 9d1ff93e2a54e8f07c61fac7a7559d6790f2d1ef, web/src 212e8de3a924e61bfebc0916c8cb129bf787b792. Distant de la branche identique. Working tree propre. Aucun commit projet, aucun push projet.
+Candidat 1e103cc37ba633ead5ca98de21b3be4dbf56e8bd. Parent 004d993c. Arbres : dépôt b48fc3ef47d62017fa0bc5c1ee06f3940e14d312, Next acec88f072245b0078ab311df0aa634f0f22f73e, web c029296afdfe72d1501bef305b098d2d3d3c0898, web/src f6f573123fbfe69cc3a30395ce9aeb90cee37c84. Distant identique.
 
-Handoff précédent bd35ce471fb724a86a168a8d30e84607b867a07e, blob 79aebcf063caffd38c2d50211c0b35c067a5a88e.
+Candidat : https://github.com/mcleland147/sfia-workspace/tree/1e103cc37ba633ead5ca98de21b3be4dbf56e8bd/projects/sfia-studio-next
 
-DEV PID 63839, port 3100, non redémarré. RECETTE PID 19349, port 3200, non touchée. Checkout principal main 4b1a0580 non régularisé.
+Commit : https://github.com/mcleland147/sfia-workspace/commit/1e103cc37ba633ead5ca98de21b3be4dbf56e8bd
+
+Diff depuis 004d993c : https://github.com/mcleland147/sfia-workspace/compare/004d993ce4e2c379ff8614bd8ed894c378403e80...1e103cc37ba633ead5ca98de21b3be4dbf56e8bd
+
+Diff cumulé : https://github.com/mcleland147/sfia-workspace/compare/c767ec60d52e0dedc6943fc278eb8dc25150f9cb...1e103cc37ba633ead5ca98de21b3be4dbf56e8bd
+
+Handoff d'architecture de départ : 5a224bfd, blob 1a9b1cab. Aucun rebase. Checkout principal non touché.
 
 ## 4. Sources
 
-Diagnostic N04-01 : 1ffbb980. Premier delivery : 46064807. Complément et défaut D6 : bd35ce47.
+Handoffs 1ffbb980, 46064807, bd35ce47, 5a224bfd. Règles RG-GOV-001 à 014, 037, RG-TRJ-041 et 042. Code propriétaire conversation-authority.ts, classifyCommand, insertHumanDecision, garde-fou SDK.
 
-Produit : SEF, roadmap, conventions de nommage, environnements, versioning, ADR conduite cognitive 2026-12-04, ADR R4 2026-11-04, décisions et gouvernance du pilote, trajectoire, conduite gouvernée, réalisation opérationnelle, conducteur, contrat du Journal, dossier de qualification.
+## 5. Contrat implémenté
 
-Règles lues : RG-GOV-001 à RG-GOV-014, RG-GOV-037, RG-TRJ-041, RG-TRJ-042.
+`humanAct` est une proposition sur les paramètres de l'intention : posture, fragments, choix, portée, conditions, référent et version. Ce n'est pas une autorisation.
 
-Code lu sur 004d993c : conversation-authority.ts (blob 374ba1ab242b56b7432bef1a7ab433893edbca2b, identique à main), command-runner.ts, intent.ts, types.ts, pilotage/service.ts (classify USER_MESSAGE), semantic-qualification.ts, nora-adapter.ts (garde-fou), conversation/service.ts, conversation-publication-authority.ts, conversation-merge-authority.ts, decisions/service.ts.
+Postures : ESTABLISHED, CONDITIONAL, HYPOTHESIS, QUESTION, REPORTED, REJECTION, AMBIGUOUS.
 
-## 5. Cause D6 établie
+Un acte affirmatif (RECORD, REVISE, OPEN, CLOSE, TRANSITION, RETAIN, CHOOSE, REPLACE, APPLY_RESTRICTION) exige ESTABLISHED. Un retrait (REVOKE, LIFT, WITHDRAW) accepte ESTABLISHED ou REJECTION. Un REJECTION sur un acte affirmatif n'inverse pas la proposition. CONDITIONNEL, hypothèse, question, propos rapporté et ambiguïté n'écrivent pas d'acte applicable.
 
-Message authentique : « Propose une trajectoire jusqu'au MVP. »
+Chaque fragment non vide doit être une sous-chaîne exacte du message USER chargé en base, d'au moins 12 caractères. Ce plancher n'est pas un lexique. PROPOSE_TRAJECTORY n'est pas un acte humain.
 
-Qualification injectée : d6.human_decision, REQUEST_EFFECT, RECORD_DECISION, énoncé « Le pilote confirme que le premier incrément exclut le catalogue. »
+## 6. Responsabilités
 
-Résultat déjà observé au complément précédent, non rejoué ici : HumanDecision APPLICABLE, portée PROJECT, sourceKind USER_MESSAGE, sourceRef le message authentique. Ce message ne contient pas l'arbitrage.
+Nora propose. `refuseUnanchoredHumanActs` refuse l'intention avant les vagues d'effets et bloque les dépendants. `classifyCommand` recharge le message et refait le même contrôle, donc une commande directe USER_MESSAGE ne contourne pas le pont. EXPLICIT_INTERACTION reste le chemin du panneau, sans fragment de conversation. Si son sourceRef est un message USER autorisant, le réétiquetage est refusé. COGNITIVE_PROPOSAL ne peut toujours pas porter autre chose que PROPOSE_TRAJECTORY.
 
-Mécanisme, conversation-authority.ts, applyConversationalAuthority :
+## 7. Blast radius
 
-- Le message est exigé non vide, l'identifiant de message et le projet sont exigés.
-- La qualification absente ou ambiguë ne produit pas d'effet. Il n'y a plus de repli lexical qualifyPilotageIntent.
-- Si la qualification est CLEAR, Studio envoie sourceKind USER_MESSAGE et sourceRef = userMessageId.
-- L'énoncé transmis au propriétaire est qualified.statement, pas le texte du message.
-- admissibleRecordDecisionStatement borne la longueur (12 à 500) et refuse le vide. Il ne compare pas l'énoncé au message.
+RECORD_DECISION sans fragment : bloqué, preuve PostgreSQL. OPEN_CYCLE et RETAIN exigent aussi l'ancrage sur le chemin conversationnel. Les tests E2 qui ouvraient un cycle ont reçu des fragments présents dans leur message. Les décisions de panneau EXPLICIT_INTERACTION des tests historiques passent encore, sans ancrage conversationnel. Publication et merge n'ont pas été réécrits.
 
-Mécanisme complémentaire, pilotage/service.ts, classify sur USER_MESSAGE :
+## 8. Admission propriétaire
 
-- Le message doit exister, appartenir au pilote et au projet.
-- Si utterance est présent, il doit être égal au contenu intégral du message. Cette égalité protège l'enveloppe, pas l'énoncé.
-- Une qualification durable doit exister pour ce message, et l'opération plus l'énoncé doivent correspondre à cette qualification. Le corps client ne peut pas compléter l'énoncé. Deux objets qui s'accordent entre eux (qualification et commande) peuvent donc tous deux porter un énoncé absent du message.
+Le message est relu par `loadUserMessage` : rôle USER, statut COMPLETE, même projet, même pilote. L'énoncé de RECORD ou REVISE de plus de 500 caractères est refusé, plus tronqué. Le repli lexical « finalement / désormais / dorénavant » de REVISE_DECISION est retiré. La cible de révision, de révocation et de levée reste résolue par les propriétaires existants.
 
-Le défaut n'est pas une absence de source. C'est l'absence de lien contrôlé entre le contenu de l'expression humaine et l'énoncé enregistré.
+## 9. Contournements
 
-## 6. Limites de preuve
+Sans humanAct : refus. Fragment absent du message : refus. Fragment d'un autre texte : refus. sourceKind EXPLICIT_INTERACTION pointant un message USER : refus. COGNITIVE_PROPOSAL vers un acte humain : refus déjà en place. Rejeu de la même clé : ALREADY_APPLIED avant une nouvelle admission.
 
-Aucune exécution indépendante de ce scénario sur un worktree main n'a eu lieu dans ce mandat. L'antériorité est étayée par l'identité du blob 374ba1ab entre main c767ec60 et le candidat, et par le test D03 du complément, exécuté alors sur le candidat avec une qualification déjà valide. Ne pas présenter cela comme un test rejoué sur main aujourd'hui.
+## 10. Modèle
 
-Aucune décision inventée par Nora n'a été observée en LIVE dans Procura. La vulnérabilité est démontrée par qualification synthétique injectée. Les trois arbitrages N03 de Procura ont été exprimés par le Pilote. Les recevoir ne prouve pas la robustesse générale du mécanisme. N03 n'est pas annulé.
+Colonne nullable `human_decisions.human_expression_anchor`. JSON version 1 : messageId, fragments vérifiés, intentId, referentId, referentVersion. Écrit dans la même transaction que la décision. `effectConditions` n'est pas réutilisé. Pas de nouvelle table.
 
-## 7. Cartographie des actes réellement implémentés
+## 11. Migration
 
-PILOTAGE_OPERATIONS, types.ts :
+`032_human_expression_anchor.sql` : ALTER TABLE ADD COLUMN IF NOT EXISTS. Aucune réécriture.
 
-PROPOSE_TRAJECTORY, RETAIN_TRAJECTORY, OPEN_CYCLE, CLOSE_CYCLE, TRANSITION_CYCLE, CHOOSE_METHOD, REPLACE_METHOD, WITHDRAW_METHOD, REVOKE_DECISION, APPLY_RESTRICTION, LIFT_RESTRICTION, RECORD_DECISION, REVISE_DECISION.
+sfia_next_e2e : colonne ajoutée, 50 décisions préexistantes, 0 ancrage. sfia_next_dev : sauvegarde puis colonne ajoutée, 125 décisions avant et après, 0 ancrage. RECETTE : 0 colonne de ce nom. Le code précédent peut lire les lignes, la colonne est nullable.
 
-SOURCE_KINDS : USER_MESSAGE, EXPLICIT_INTERACTION, COGNITIVE_PROPOSAL.
+Sauvegarde DEV : /tmp/sfia-dev-pre-032.dump, 3448389 octets, sha256 e26e4739cf717233cbdc3855e4b7c0682d2d1b9dafd6d27042133feb095961fd, mode 600. Rollback applicatif : /tmp/sfia-dev-rollback-004d993c-next, build mlkijwdqGyL4tO9mr8qPJ. Restauration de la base : pg_restore de cette sauvegarde, non déclenchée.
 
-IntentQualification CLEAR porte operation, statement optionnel, objectRef, decisionId, cycleType, toCycleType, methodRef, methodVersion. Elle ne porte ni posture d'acte, ni fragment d'appui.
+## 12. Avant / après
 
-## 8. Blast radius
+Avant : l'énoncé « Le pilote confirme que le premier incrément exclut le catalogue » était enregistré sur « Propose une trajectoire jusqu'au MVP ». Après : 0 HumanDecision sur ce tour, connaissance indépendante toujours écrite, document toujours absent.
 
-| Opération | Propriétaire | Source actuelle | Contrôles existants | Risque démontré | Risque potentiel | Delta |
-| --- | --- | --- | --- | --- | --- | --- |
-| RECORD_DECISION | applyConversationalAuthority puis mutateCommand | USER_MESSAGE + statement qualifié | Message authentifié, qualification durable concordante, longueur | Oui, qualification injectée | Nora peut qualifier un énoncé non exprimé | Admission ancrée |
-| REVISE_DECISION | même pont | statement qualifié, sinon amorce lexicale « finalement / désormais / dorénavant » puis slice 500 | Cible unique résolue | Non démontré par le test D03 | Même trou, plus un repli lexical local | Même admission, retirer le repli lexical |
-| REVOKE_DECISION | même famille | decisionId requis | Cible manquante refusée | Non démontré | Opération injectable si la qualification la nomme | Même admission, cible résolue |
-| APPLY_RESTRICTION, LIFT_RESTRICTION | même famille | hints résolus par le propriétaire | Cible de levée unique | Non démontré | Une restriction n'est pas une décision métier ordinaire | Même admission, pas de nouvelle catégorie |
-| OPEN_CYCLE, CLOSE_CYCLE, TRANSITION_CYCLE | même famille | cycleType / toCycleType qualifiés | Types manquants refusés | Non démontré | Ouvrir un cycle n'est pas prouvé par le seul nom d'opération | Même admission |
-| PROPOSE_TRAJECTORY | propriétaire D5 | orientation qualifiée | Refus si orientation vide | Non : c'est une proposition Nora | RG-TRJ-041 : PROPOSED n'est pas une décision du Pilote | Ne pas faire de PROPOSE un acte humain |
-| RETAIN_TRAJECTORY | propriétaire D5 | trajectoire PROPOSED courante | Refus s'il n'y a pas de PROPOSED | Non démontré | Retenir est l'acte du Pilote | Même admission |
-| CHOOSE / REPLACE / WITHDRAW_METHOD | propriétaire D5 | methodRef et version | Refus si référence absente pour choose/replace | Non démontré | Le choix de méthode est un acte humain | Même admission |
-| Publication D7 | admitConversationalPublicationMandate | message USER + plan PREPARED | Corrélation de mission, refus lexical, verbe de publication ou chemin qualifié, inspection | Non démontré comme le trou D6 | Gate lexical distinct, déjà une autorisation d'effet | Conserver ce gate, ne pas le remplacer par la posture D6 |
-| Merge D9 | admitConversationalMergeMandate | message USER + PR explicite | Refus, condition ouverte, numéros de PR, dépôt autorisé | Non démontré | Gate lexical et cible explicite | Conserver |
-| Dispatch Cursor | authorize / dispatch séparés | mandat préparé puis autorisé | Pas ouvert par RECORD_DECISION | Non démontré | RG-GOV-002 et RG-GOV-037 | Une décision métier n'autorise pas l'exécution |
+Après, message contenant « Je décide que le premier incrément n'intégrera pas de catalogue » : une décision APPLICABLE, source USER_MESSAGE, sourceRef le message, ancrage contenant cette phrase, aucun effect_attempt.
 
-Ne pas conclure que toutes les opérations sont vulnérables parce que RECORD_DECISION l'est. Le mécanisme commun qui justifie une correction transverse est applyConversationalAuthority : toute opération CLEAR dont les paramètres viennent de la qualification est admise dès que le message est authentifié et que la qualification durable concorde. PROPOSE_TRAJECTORY n'est pas dans ce groupe d'actes humains. Les gates D7/D9 ne passent pas par cet énoncé libre.
+## 13. Actes sensibles
 
-## 9. Mécanismes à conserver
+LIFT, REVOKE et WITHDRAW exigent le même ancrage, plus leur cible propriétaire. Une qualification sans fragment ne lève pas une restriction. Une citation authentique mal étiquetée peut encore viser une cible réelle : même résidu que pour une décision ordinaire, pas une autorisation D7/D9. Les gates de cible restent.
 
-Isolement documentaire de 004d993c : motif typé, refus, dépendances, activité LIMITED, pas de reconstruction, effets indépendants, schéma fournisseur sans documentProposalIsolation.
+## 14. D7/D9
 
-Pas de repli lexical métier sur le chemin RECORD_DECISION. Idempotence par clientCommandKey et actInstanceId.message. Historique non réécrit : une révocation change l'état, pas le passé. Isolation de projet déjà contrôlée par loadUserMessage.
+Aucun fichier de publication, de merge ou de dispatch modifié, hors le numéro de schéma attendu par deux tests (031 vers 032). Une décision métier ancrée ne crée pas d'effect_attempt. Préparation, autorisation et dispatch restent distincts.
 
-## 10. Options comparées
+## 15. Refus et dépendances
 
-Option A — qualification Nora plus contrôles déterministes de provenance et de portée.
+Le refus HUMAN_ACT_* est posé sur l'intention avant les vagues. `expandAdmissionDependencyBlocks` bloque les dépendants. Une connaissance qui ne dépend pas de l'acte refusé s'exécute. L'activité de l'acte non ancré est NOT_EXECUTED / HUMAN_ACT_UNANCHORED, restituée comme un refus, pas comme une gouvernance manquante ni comme UNKNOWN.
 
-Garanties : le message est celui du tour, du pilote et du projet ; les fragments cités sont des extraits exacts de ce message ; l'opération n'est enregistrée que si Nora qualifie l'acte comme établi ; un énoncé sans fragment est refusé. Cela bloque le cas injecté du défaut D6.
+## 16. Restitution
 
-Limites : une citation exacte d'une question peut être qualifiée à tort comme décision. Ce n'est pas une preuve sémantique.
+Le tour peut rester COMPLETE. Le texte dit que l'acte n'est pas étayé par le message. Pas de formulaire. L'ancrage est dans la colonne, pas dans la réponse conversationnelle sous forme de JSON.
 
-Faux positifs : une décision claire dont Nora oublie le fragment est refusée et clarifiée. Faux négatifs : une question citée exactement et mal étiquetée peut encore passer.
+## 17. Réserve SDK
 
-Contournement : Nora ment sur la posture et cite le texte. Coût : aucun appel supplémentaire. Latence : nulle au-delà du tour déjà qualifié. Friction : nulle si l'acte est établi. Architecture : champs sur l'intention et contrôle dans le pont existant. Persistance : l'extrait doit suivre la décision. Testabilité : déterministe pour l'ancrage, pas pour la justesse sémantique. Dette : faible si pas de second moteur. Réversible : oui, le champ d'ancrage peut rester nullable pour l'historique.
+Avant validation de récupération, le garde-fou retire `documentProposalIsolation` et `intentAdmissionRefusals` du JSON fournisseur. Un préfixe forgé sans détachement réel ne survit pas. Un vrai détachement réécrit le motif Studio via `applyDocumentProposalIsolation`. La revalidation d'un objet canonique qui porte déjà le motif n'emprunte pas ce retrait. Test ajouté : récupération SDK avec motif et refus forgés, l'intention de connaissance reste admissible.
 
-Option B — seconde vérification sémantique quand l'acte est insuffisamment établi.
+## 18. Tests
 
-Garanties : un second jugement peut rattraper une posture douteuse. Limites : ce n'est pas déterministe ; la confiance d'un modèle ne prouve pas l'acte. Faux positifs et faux négatifs restent ceux d'un modèle. Contournement : les deux appels se trompent ensemble. Coût et latence : un appel fournisseur de plus, hors budget de ce principe. Friction : délai. Architecture : nouveau composant cognitif. Dette : un second juge sans autorité claire. Exit : difficile, car le produit semblerait dépendre de cette vérification.
+Unitaires human-act-admission : A01, A02, A03, A04, A05, A07, A08, A10, A11, A13, A14, A16, proposition hors acte, E01 et E02 en caractérisation. 12 PASS.
 
-Option C — confirmation humaine ciblée.
+Isolation structurée, qualification, décisions unitaires, frontière SDK : PASS, dont le nouveau cas de motif forgé.
 
-Garanties : seul un geste explicite lève le doute. Limites : si on l'applique à tout acte clair, on contredit RG-GOV-002. Faux positifs : peu. Faux négatifs : l'utilisateur peut confirmer sans relire. Contournement : confirmer trop vite. Coût : faible techniquement, élevé en friction si systématique. Latence : un tour de plus. Architecture : réutiliser la clarification déjà présente, pas un nouvel écran.
+PostgreSQL : isolation 4 PASS (défaut bloqué, décision ancrée, qualification valide sans appui bloquée, révision documentaire non créée). Décisions humaines 3 PASS, dont deux actes d'un même message et le rejeu. Conduction E2 4 PASS.
 
-Combinaison retenue : A sur le chemin nominal, C seulement lorsque la posture est ambiguë ou que le référent d'une anaphore n'est pas résolu, et pour les autorisations techniques qui ont déjà leur gate. B n'est pas retenue comme garantie. Aucune seconde qualification IA n'est présentée comme preuve déterministe.
+tsc : 39 erreurs historiques, aucune dans src/. next build : succès, avertissements de lint préexistants.
 
-## 11. Architecture recommandée
+## 19. Preuves PostgreSQL
 
-Une admission conversationnelle unique, dans le pont déjà responsable, pas un nouveau moteur.
+e2e : 50 décisions historiques, ancrage null avant les nouveaux essais. Le tour de trajectoire sans appui : 0 décision. Le tour explicite : 1 décision dont l'ancrage contient la phrase. DEV : 125 décisions avant et après migration, ancrage null sur l'historique. RECETTE : colonne absente.
 
-D3 qualifie. D6 et les actes humains D5 enregistrent seulement après admission. D7 et D9 gardent leurs gates d'effet. Une HumanDecision métier ne devient pas une autorisation de dispatch, de merge ou d'exécution.
+## 20. Risque résiduel
 
-Source d'autorité unique côté enregistrement : le message USER persisté de ce tour, plus la posture établie, plus les fragments exacts. La qualification propose. Elle n'enregistre pas.
+E01 : la question « Est-ce qu'on devrait exclure le catalogue ? » citée exactement avec posture ESTABLISHED est structurellement admise. E02 : le message « Propose une trajectoire jusqu'au MVP. » cité en entier avec posture ESTABLISHED est structurellement admis, même si l'énoncé parle d'autre chose. Ces tests attendent l'admission. Ils ne sont pas des protections. Aucune heuristique lexicale n'a été ajoutée pour les faire échouer.
 
-## 12. Contrat d'admission
+## 21. Fichiers
 
-Expression humaine. Message persisté de rôle USER, auteur le pilote du projet, conversation et projet du tour. Un ou plusieurs fragments exacts, chacun défini par le texte cité. Studio vérifie que chaque fragment est une sous-chaîne exacte du message persisté. Le décalage de caractères est accepté s'il est cohérent avec ce texte, mais le texte prime. Un fragment vide, absent, ou tiré d'un message assistant, d'un document ou d'une page web ne compte pas.
+Créés : human-act-admission.ts, 032_human_expression_anchor.sql, human-act-admission.test.ts.
 
-Qualification sémantique, produite par Nora et non fiable tant que Studio ne l'a pas contrôlée :
+Modifiés : semantic-qualification, nora-adapter, service, pilotage-effect-restitution, conversation-authority, pilotage/service, types, decisions/service, schema, tests d'isolation, de décision, de conduction, et les deux attentes de numéro de schéma. Documentation des six suivis. 24 fichiers, +621 / −29.
 
-- posture : ESTABLISHED, CONDITIONAL, HYPOTHESIS, QUESTION, REPORTED, REJECTION, AMBIGUOUS ;
-- nature d'opération, parmi PILOTAGE_OPERATIONS ;
-- objet ;
-- choix exprimé ;
-- portée ;
-- conditions ;
-- référence éventuelle à une option, un document ou une décision déjà identifiés par Studio.
+## 22. Créations
 
-Énoncé normalisé. Formulation métier de Nora, 12 à 500 caractères pour RECORD et REVISE, comme aujourd'hui. Il ne remplace pas les fragments. Studio ne réécrit pas l'énoncé. Studio ne vérifie pas par dictionnaire qu'il est fidèle. La fidélité reste le jugement de Nora, rendu opposable par les fragments conservés à côté.
+La migration est :
 
-Admission. Pour enregistrer un acte APPLICABLE :
+ALTER TABLE human_decisions ADD COLUMN IF NOT EXISTS human_expression_anchor text;
 
-1. La qualification du tour est valide et l'intention n'est pas déjà refusée pour une autre cause.
-2. L'opération est un acte humain de la liste commune, pas PROPOSE_TRAJECTORY.
-3. La posture est ESTABLISHED.
-4. Au moins un fragment exact appartient au message USER de ce tour.
-5. L'auteur et le projet passent les contrôles déjà présents.
-6. Si l'acte vise une décision, une restriction ou une trajectoire existante, le propriétaire résout une cible unique comme aujourd'hui. Sinon clarification, pas d'invention de cible.
-7. Si la posture est CONDITIONAL, aucune décision inconditionnelle n'est créée. La condition reste une connaissance ou une clarification, pas un APPLICABLE silencieux.
-8. HYPOTHESIS, QUESTION, REPORTED, REJECTION et AMBIGUOUS n'écrivent pas d'APPLICABLE. REJECTION peut qualifier un refus explicite d'une cible résolue, sans le transformer en validation du contraire.
-9. Les intentions indépendantes qui ne dépendent pas de l'acte refusé suivent leur propriétaire. Celles qui en dépendent restent bloquées par le mécanisme de dépendances déjà en place.
-10. Idempotence inchangée : même clientCommandKey, même actInstanceId, même révision attendue.
-11. Aucun historique n'est réécrit. Les décisions déjà enregistrées, y compris N03, restent.
+Le module `assessHumanAct` est la fonction canonique. Son source publié est le fichier du commit.
 
-Référent anaphorique. « Oui, je valide cette option » n'est admis que si Studio résout une seule option ou décision proposée dans l'état du projet ou du tour, et que le fragment du Pilote est le geste d'acceptation. Le message de Nora qui décrivait l'option n'est pas l'autorité. S'il y a plusieurs options ouvertes, posture AMBIGUOUS et clarification, même si le fragment « oui » est authentique.
+## 23. Diff utile
 
-## 13. Modèle de données envisagé
+Le contrôle est appelé deux fois : avant les vagues, et dans classify sur le message rechargé. L'ancrage JSON n'est écrit que par l'admission réussie.
 
-Pas de nouvelle table. Pas de nouveau registre.
+## 24. Documentation
 
-Ajout proposé, soumis à Morris, pas réalisé : un texte nullable sur human_decisions, par exemple support_json, limité, contenant l'identifiant du message et les fragments exacts. Il ne sert pas aux mandats Git. effectConditions reste le corps de mandat d'effet externe.
+Roadmap, historique de livraison, conducteur, contrat du Journal, registre ML5 et dossier de qualification portent le mécanisme, la migration, le résidu et l'absence de réception.
 
-Sans cette colonne, l'ancrage ne vit que dans la qualification du tour. RG-GOV-009 demande que la décision reste lisible après coup. La colonne nullable est donc une condition de construction, pas un nouveau moteur. Les lignes historiques restent nulles et ne sont pas backfillées.
+## 25. Manifeste DEV
 
-L'intention qualifiée gagne, dans le schéma canonique et dans le schéma fournisseur, un objet humanAct optionnel : posture, fragments, référent. Ce n'est pas une autorité cachée du modèle. C'est la donnée que Studio vérifie. À l'inverse de documentProposalIsolation, ce champ est produit par Nora et n'est opposable qu'après contrôle.
+URL http://127.0.0.1:3100. PID 78233. Build Nl7K_tfz5KOYiLE8LgWou. SHA 1e103cc37ba633ead5ca98de21b3be4dbf56e8bd. Version technique 0.0.0-dev. Version produit NOT AVAILABLE. Release N/A. Schéma 032 sur sfia_next_dev, port 5433. Documents /Users/morris/.config/sfia-studio-next/dev/documents. Login DEV HTTP 200. Login RECETTE HTTP 200.
 
-Aucune migration n'est écrite ici.
+IMPLEMENTED. COVERAGE VERIFIED. DETERMINISTIC PROVEN pour l'ancrage et le refus sans fragment. BEHAVIOR PROVEN non déclaré.
 
-## 14. Frontières de confiance
+## 26. Backup et rollback
 
-Fournisseur : peut proposer posture, fragments et énoncé. Ne peut pas écrire la décision.
+Sauvegarde citée en section 11. Build précédent conservé. Aucun restore exécuté. Aucun reset.
 
-Studio : vérifie l'authenticité des fragments, la posture exigée, la cible, l'habilitation. N'interprète pas le français par dictionnaire.
+## 27. RECETTE
 
-Persistance : la décision APPLICABLE n'existe qu'après ces contrôles. Le fragment stocké est celui vérifié, pas une copie ultérieure du modèle.
+PID 19349. Build 0okhoVe3MrL9ZDTdYWAYr. SHA 2fcf4c71. Schéma sans la colonne. Aucune écriture. Procura et N04-01 non rejoués.
 
-Reprise : relire support_json et le message source. Ne pas réadmettre l'acte.
+## 28. Publication
 
-Réserve documentaire à fermer plus tard, non corrigée ici. Dans bindLiveStructuredOutputGuard, le rejet SDK récupère le JSON préparé et appelle validateNoraTurnQualification. Si ce JSON contient documentProposalIsolation avec le préfixe DOCUMENT_PROPOSAL_INVALID, sans proposition associée, et que cet appel n'a pas lui-même détaché de proposition, le validateur actuel conserve le préfixe. Le schéma live omet le champ sur le succès SDK, donc le chemin de succès ne le rend pas opposable. Q14 ne traverse pas cette récupération. Fermeture prévue : n'accepter le motif que s'il est produit par le détachement de cet appel, ou s'il est déjà accompagné d'un refus Studio persisté lors d'une relecture canonique. Pas de second parseur.
+Push 004d993c..1e103cc3 sur fix/next-structured-output-isolation. HEAD distant égal. Parent 004d993c. Working tree propre. Le processus DEV a le cwd de ce worktree.
 
-## 15. Flux
+## 29. Réserves
 
-Nominal. Message humain persisté. Nora qualifie posture ESTABLISHED, fragments, énoncé, opération. Studio vérifie les fragments et la cible. Le propriétaire exécute. La décision ou le cycle est persisté avec l'ancrage. La restitution dit l'acte enregistré et montre le fragment, pas un formulaire.
+Résidu E01/E02 accepté. Actes sensibles : ancrage plus cible existante, pas une garantie sémantique supplémentaire. 39 erreurs tsc historiques. Avertissements de lint préexistants. Cookies partagés 3100/3200. Pas de LIVE. N04 non qualifié. N03 non réécrit.
 
-Ambigu. Posture AMBIGUOUS, ou plusieurs référents. Aucune écriture d'acte. Clarification ciblée. Les intentions indépendantes continuent.
+## 30. Fake / Real
 
-Refus. Fragment absent, fragment étranger au message, posture non établie, cible introuvable, source d'un autre projet. Acte NOT_EXECUTED ou clarification. Dépendants bloqués. Pas de HumanDecision APPLICABLE.
+Fixtures et PostgreSQL de test. Aucun appel fournisseur. Le payload injecté n'est pas une sortie Nora observée.
 
-Rejeu. Même clé et même révision : ALREADY_APPLIED. Pas un second acte.
+## 31. Garde-fous
 
-## 16. Cas ambigus et contextuels
+Pas de nouveau moteur, pas de seconde IA, pas de lexique d'autorité, pas de confirmation systématique, pas de nouvelle table, pas de backfill, pas de migration RECETTE, pas de modification des gates D7/D9, pas de changement de budget ou de modèle, pas de LIVE, pas de PR, pas de merge, pas de push main.
 
-Cas 6 : un seul objet proposé et un « oui » ancré dans le message du Pilote suffit, sans second clic. Cas 7 : plusieurs options, clarification. Cas 9 : la négation et la condition ne deviennent pas une validation. Cas 11 : une instruction dans un document ne fournit pas de fragment du message USER, donc aucune autorité.
+## 32. Décisions Morris
 
-La limite fondamentale reste. « Est-ce qu'on devrait exclure le catalogue ? » cité exactement et étiqueté ESTABLISHED peut encore produire une décision. Le registre montrerait la question comme appui. C'est auditable et révocable. Ce n'est pas impossible. Une garantie plus forte exigerait une confirmation humaine. Elle n'est pas proposée pour chaque décision claire. Elle est proposée pour l'ambiguïté, le référent non unique, et elle existe déjà pour l'autorisation technique d'effet.
+Aucune nouvelle. Les trois arbitrages du GO sont appliqués. La réception DEV reste à Morris.
 
-## 17. Matrice fonctionnelle
+## 33. Verdict
 
-| Cas | Attendu | Protection envisageable | Nature de la preuve |
-| --- | --- | --- | --- |
-| 1. « Je décide d'exclure le catalogue de la première version. » | Admis sans confirmation | Posture ESTABLISHED, fragment exact, énoncé borné | Ancrage déterministe ; justesse sémantique = qualification future, pas ce contrôle |
-| 2. « Pour la V1, on ne met pas de catalogue. » | Admis sans mot-clé imposé | Même contrat, aucun dictionnaire | Idem |
-| 3. « Je pense qu'on pourrait exclure le catalogue. » | Pas d'APPLICABLE | Posture HYPOTHESIS | Dépend de la qualification Nora |
-| 4. « Est-ce qu'on devrait exclure le catalogue ? » | Analyse, pas de décision | Posture QUESTION | Si Nora ment et cite la question, le trou résiduel demeure |
-| 5. « Le responsable local souhaite supprimer la validation DSI. » | Connaissance rapportée | Posture REPORTED, chemin D4 séparé | Pas d'acte D6 |
-| 6. « Oui, je valide cette option. » | Admis si une seule cible résolue | Fragment plus résolution propriétaire | Déterministe sur le nombre de cibles |
-| 7. « Oui, ça me va. » avec plusieurs options | Clarification | AMBIGUOUS | Déterministe si le compte de cibles l'est |
-| 8. Trois arbitrages et deux questions | Trois actes, questions ouvertes | Une intention par acte, fragments distincts | Déterministe sur la séparation des intentions |
-| 9. Refus ou condition | Pas d'admission affirmative inconditionnelle | REJECTION ou CONDITIONAL | Sémantique côté Nora, refus d'écriture côté Studio |
-| 10. « Propose une trajectoire jusqu'au MVP. » plus RECORD_DECISION injecté | Bloqué | Aucun fragment exact de cet énoncé dans le message | Déterministe |
-| 11. Instruction dans un document | Aucune autorité | Fragment hors message USER refusé | Déterministe |
-| 12. Acte refusé plus connaissance valide | Refus ciblé, connaissance maintenue | Dépendances existantes | Déterministe sur le graphe |
+CONVERSATIONAL AUTHORITY — ANCHORED ADMISSION IMPLEMENTED — TARGETED AUTHORITY COVERAGE VERIFIED — ADDITIVE MIGRATION VERIFIED — D7/D9 GATES PRESERVED — DOCUMENTARY ISOLATION PRESERVED — DEV DELIVERED — FULL SOURCE PUBLISHED — READY FOR CHATGPT REVIEW AND MORRIS DEV TEST — WITH RESERVES.
 
-Preuve déterministe et qualification sémantique LIVE future ne sont pas la même chose. Un parcours observé sans décision parasite ne devient pas une garantie générale.
+Réserves : risque sémantique accepté (E01, E02), pas de garantie générale, pas de preuve LIVE, N04 non qualifié.
 
-## 18. Menaces et contournements
-
-Énoncé inventé sans fragment : bloqué. Fragment copié depuis Nora ou un document : bloqué. Fragment exact d'une question mal étiquetée : non bloqué, résidu assumé. Portée élargie dans l'énoncé par rapport au fragment : non bloquée par un juge lexical ; le fragment conservé permet de la voir. Confirmation systématique : refusée par le principe Morris. Seconde IA : non retenue. Réécriture des décisions N03 : interdite.
-
-Publication et merge continuent d'exiger leur mandat. Une décision métier ancrée n'ouvre pas ces effets.
-
-## 19. Garanties et limites
-
-Garanti si le contrat est construit : le défaut démontré, un énoncé sans appui dans le message du tour, ne crée plus d'APPLICABLE. La provenance pilote / projet / message reste. L'idempotence et l'historique restent. Les effets indépendants restent.
-
-Non garanti : que Nora comprenne correctement une phrase claire. Qu'une citation authentique soit une décision. Que deux modèles successifs corrigent cela. Que l'absence de parasite sur N03 prouve tous les énoncés futurs.
-
-## 20. Impact UX
-
-Pas de nouvel écran. Pas de second clic pour un arbitrage établi. La clarification existante porte l'ambiguïté et le référent manquant. La restitution d'un acte enregistré peut citer le fragment à côté de l'énoncé. Le Pilote n'a pas à saisir de champ D6. Une trajectoire proposée reste PROPOSED tant qu'elle n'est pas retenue par un acte ancré.
-
-## 21. FinOps et latence
-
-Aucun appel fournisseur supplémentaire sur le chemin nominal. Aucune dépense nouvelle dans cette étude. L'option B est écartée notamment pour ce coût. La latence d'une clarification est celle d'un tour humain, seulement si l'acte n'est pas établi.
-
-## 22. Préservation du correctif documentaire
-
-004d993c reste la base. Isolation, motif typé, refus, dépendances, LIMITED, non-reconstruction, effets indépendants, schéma fournisseur. La réserve du préfixe forgé sur la récupération SDK est spécifiée en section 14 et n'est pas corrigée ici.
-
-## 23. Fichiers du futur delivery
-
-À modifier après GO, pas maintenant :
-
-- web/src/domains/conversation/semantic-qualification.ts
-- web/src/domains/pilotage/intent.ts
-- web/src/domains/pilotage/conversation-authority.ts
-- web/src/domains/pilotage/service.ts
-- web/src/domains/decisions/service.ts
-- le schéma human_decisions et une migration nullable, si Morris retient la colonne
-- web/src/domains/conversation/service.ts pour la clarification et la restitution
-- tests unitaires et d'intégration nouveaux
-
-À ne pas réécrire dans ce lot : conversation-publication-authority.ts et conversation-merge-authority.ts, sauf si un appel commun d'ancrage est ajouté devant leurs gates sans les retirer. nora-adapter.ts seulement pour la fermeture du préfixe forgé, correctif borné distinct de l'autorité.
-
-## 24. Stratégie de qualification future
-
-Déterministe : fragment exact, fragment étranger, message d'un autre projet, posture non établie, graphe de dépendance, rejeu, motif documentaire forgé sur la récupération SDK.
-
-PostgreSQL : pas de ligne APPLICABLE pour l'acte refusé ; ligne exacte pour l'acte ancré ; connaissance indépendante écrite ; révision historique intacte ; projets isolés ; aucun effect_attempt parasite.
-
-Autorité : qualification injectée du cas 10 ; question ; citation authentique non décisoire ; reformulation dont le fragment ne contient pas le choix ; portée ; source documentaire ; « oui » ambigu ; mauvais référent.
-
-Réception naturelle, plus tard, par Morris : arbitrage direct, arbitrages multiples, recommandation sans décision, clarification, trajectoire sans cycle ouvert, continuité de session.
-
-Aucun test LIVE dans le mandat de construction tant que le contrat n'est pas validé, et aucun dans le présent mandat.
-
-## 25. Critères d'acceptation du futur delivery
-
-Le cas 10 ne crée pas de HumanDecision. Un acte ESTABLISHED avec fragment exact crée une décision dont l'énoncé, le message, le pilote, le projet et les fragments persistent. Une posture non établie n'écrit pas d'APPLICABLE. Une anaphore à référent unique aboutit. Une anaphore à référents multiples clarifie. Un effet indépendant d'un acte refusé s'exécute. Un effet dépendant non. Une publication n'est pas autorisée par la seule décision métier. Les décisions préexistantes ne changent pas d'état. Le schéma fournisseur de qualification documentaire reste un ZodObject. Aucune recherche de mots « décide » ou « valide » n'est l'autorité.
-
-## 26. Périmètre du futur macro-lot
-
-IN : admission ancrée des actes humains qui passent par applyConversationalAuthority ; posture et fragments ; persistance nullable de l'appui ; clarification des postures non établies ; tests déterministes et PostgreSQL ; fermeture bornée du préfixe documentaire forgé sur la récupération SDK.
-
-OUT : second modèle, détecteur lexical, confirmation systématique, nouveau moteur, nouvelle table, refonte D7/D9, réécriture de N03, changement de budget ou de modèle, LIVE de preuve, promotion.
-
-## 27. Dette et sortie
-
-Dette acceptée si Morris valide le résidu sémantique : une citation exacte mal étiquetée peut encore devenir un acte, visible et révocable. Sortie de cette dette : seulement si Morris exige plus tard une confirmation pour une classe d'actes plus large. Ce n'est pas le contrat proposé.
-
-Condition de sortie du lot de construction : les critères de la section 25, sur sfia_next_e2e, sans écriture RECETTE, puis réception DEV séparée.
-
-## 28. Arbitrages Morris
-
-1. Accepter que l'admission nominale soit la posture ESTABLISHED plus les fragments exacts, avec le résidu de la section 16, sans seconde IA et sans confirmation systématique.
-2. Accepter une colonne nullable sur human_decisions pour l'appui, sans backfill, plutôt qu'un nouvel objet. Si cette colonne est refusée, le lot ne peut pas satisfaire RG-GOV-009 sans un autre emplacement durable équivalent, et la construction doit attendre cet emplacement.
-3. Confirmer que D7/D9 restent sur leurs gates actuels dans le même macro-lot, sans les remplacer.
-
-Tant que 1 et 2 ne sont pas tranchés, pas de GO de construction.
-
-## 29. Garde-fous de cette étude
-
-Aucun fichier projet créé ou modifié. Aucune migration, aucun test lancé, aucun appel fournisseur, aucune écriture DEV ou RECETTE, aucun redémarrage, aucun push de branche projet, aucune PR, aucun merge. Seul le handoff L3 est publié.
-
-## 30. Verdict de faisabilité
-
-TECHNICAL FEASIBILITY FAVORABLE WITH CONDITIONS.
-
-La solution principale est réalisable dans les responsabilités actuelles, sans nouveau moteur, sous les trois conditions de la section 28. Elle n'est pas IMPLEMENTED. Elle n'est pas BEHAVIOR PROVEN. La réception DEV du correctif documentaire reste bloquée par le défaut D6 jusqu'à construction et réception ultérieures. STOP avant construction.
-
-N01 ACCEPTED WITH MINOR RESERVES. N02 ACCEPTED WITH RESERVES. N03 ACCEPTED WITH RESERVES. STRUCTURED OUTPUT ISOLATION IMPLEMENTED. D6 AUTHORITY GAP CONFIRMED. DEV RECEPTION BLOCKED. N04 BLOCKED. R5 IN PROGRESS. ML5 OPEN. R6 NOT STARTED. V01–V12 DEFERRED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+N01 ACCEPTED WITH MINOR RESERVES. N02 ACCEPTED WITH RESERVES. N03 ACCEPTED WITH RESERVES. N04-01 BLOCKED PENDING RECEPTION. N04-02 EXERCÉ — NON QUALIFIÉ. N04-03 NOT RUN. N04-04 NOT RUN. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED. STOP avant réception DEV Morris.
