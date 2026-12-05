@@ -1,6 +1,24 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
-## Checkpoint 05/12/2026 — intégrité éditoriale, réception DEV non prononcée
+## Checkpoint 05/12/2026 — convergence architecturale et DEV-03C
+
+[Arbitrage Morris](../../governance/decisions/2026-12-05-exclusivite-cognitive-nora.md) · [Cartographie et contrat d'acceptation](../../architecture-technique/nora/cartographie-et-contrat-neutralite-linguistique-studio.md). Candidat 7c67913e, handoff a1d57ca3 ; analyse statique ChatGPT sur sources distantes. DEV-03A proposition conversationnelle PASS observé ; DEV-03B actualisation de trajectoire PASS WITH RESERVES (2→9 prévisions, pas de cycle ouvert, contexte autonome non démontré, libellé et activités) ; DEV-03C FAIL sur résultat métier attendu (deux refus visibles pour rétention et ouverture), tour COMPLETE, pas de cycle ouvert visible, état DB non observé ; DEV-04 NOT RUN. Ne pas déduire le motif précis du refus ni une absence d'effet partiel à partir du seul écran. Réception DEV suspendue.
+
+| Écart / capacité | Qualification actuelle | Preuve de sortie |
+|---|---|---|
+| Neutralité linguistique D3/D5/D6 | KNOWN GAP : admission par extraits active | Suppression effective, tests structurés sans fragments, acte ordinaire et multi-effets naturels |
+| Journal D4 | KNOWN GAP : attribution par présence de fragments | Trois catégories qualifiées par Nora, filiation serveur, D6 inchangé |
+| Divergence/continuité | KNOWN GAP : préinterprétation et score de rattachement à réconcilier | Aide de recherche non décisionnelle, choix Nora, identité propriétaire |
+| Git conversationnel | KNOWN GAP : vetos lexicaux actifs ; frontière sensible | Substitution structurée sans affaiblissement de mandat/gate ; STOP si garantie indépendante insuffisante |
+| Trajectoire D5 | KNOWN GAP : projection non exposée explicitement dans le constructeur de contexte | Nora retrouve la proposition et sa version, retient la bonne cible et ouvre le premier cycle seulement sur intention établie |
+| R01/R02 | Réserves techniques de revue 7c67913e | Isolation complète de l'éditorial optionnel et fence transactionnel de provenance |
+| Ancien code désactivé | KNOWN GAP : tombstones/helpers obsolètes | Suppression réelle et consommateurs/tests alignés, aucun fallback |
+| Protections | Régressions à vérifier | Droits, gates, ownership, idempotence, isolation, preuves et restitution vérifiés |
+
+Arbitrage de suppression textuelle et confiance cognitive ordinaire VALIDATED IN CONTENT BY MORRIS ; contrat CANDIDATE ; aucune implémentation ou couverture nouvelle. Les anciennes preuves d'ancrage sont conservées comme historiques, mais l'obligation linguistique est supersédée pour la cible. Cursor apporte preuves techniques proportionnées ; Morris qualifie LIVE dans DEV. Pas de dette de transition traitée, ni migration/backfill. DEV-01/02 retests proportionnés, DEV-03C puis DEV-04, clôture technique read-only, réception et gate RECETTE distinct.
+
+
+## État historique — Checkpoint 05/12/2026 — intégrité éditoriale, réception DEV non prononcée
 
 IMPLEMENTED. Une motivation n'est attribuée au Pilote que si chaque extrait cité figure dans le message persisté. Sans cet extrait, le texte reste une lecture de Nora ou la motivation est dite non établie. L'extrait ne prouve pas la justesse de la reformulation. Une proposition éditoriale inutilisable est retirée et ne rejette pas le reste de la qualification. Seuls des `RECORD_DECISION` consécutifs sont annoncés ensemble ; une proposition, une rétention, une révision, une ouverture, une clôture et un refus gardent leur résultat. Le texte présenté comme enregistré est celui relu sur la décision. Une équivalence et une révision demandées ensemble échouent, sans annonce `SUPERSEDES`. Une cible équivalente absente, périmée, d'une autre nature ou d'un autre sujet n'est pas absorbée. Une équivalence valide conserve l'énoncé et peut ajouter l'identifiant de source. COVERAGE VERIFIED sur ces contrôles. BEHAVIOR PROVEN non déclaré. DEV-03 et DEV-04 restent NOT RUN.
 

@@ -1,6 +1,13 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 05/12/2026 — intégrité de la motivation, de la restitution et de l'équivalence
+## ÉTAT COURANT — 05/12/2026 — convergence exclusivité cognitive Nora / neutralité linguistique Studio
+
+Morris valide le principe et la suppression effective (pas de désactivation) de toute interprétation du langage naturel du Pilote par Studio. [Décision](decisions/2026-12-05-exclusivite-cognitive-nora.md) · [Cartographie et contrat technique](../architecture-technique/nora/cartographie-et-contrat-neutralite-linguistique-studio.md). Candidat technique 7c67913e, handoff a1d57ca3, DEV 3100, build aSNBE7hJ8uxFilQRelKpa rapporté. DEV-03A proposition conversationnelle observée ; DEV-03B actualisation 2→9 cycles prévisionnels observée avec réserves (contexte autonome, libellé, activités) ; DEV-03C FAIL sur résultat attendu : deux refus affichés après une demande naturelle de rétention et ouverture, aucun cycle ouvert visible. Cause exacte et effets partiels en base NON OBSERVÉS. DEV-04 NOT RUN. DEV-01/02 verdicts historiques préservés. Réception DEV suspendue.
+
+Le macro-lot de convergence ML5 couvre suppression des fragments obligatoires, garde linguistique et anciens stubs, contexte et référents D5, attribution D4, divergence/continuité, contrats conversationnels publication/merge sous préservation des gates, R01/R02, preuves proportionnées. Cible validée en principe ; contrat technique CANDIDATE ; KNOWN GAP code ; NO BUILD GO. Documentation publiée sous mandat D2 borné sur branche candidate, pas main. Suite : revue et GO construction distinct → candidat DEV exact et handoff → revue ChatGPT → qualification Morris Equipéo (retests DEV-01/02 proportionnés, DEV-03C, DEV-04) → clôture read-only → réception Morris → GO RECETTE distinct → N04 Procura. N01 ACCEPTED WITH MINOR RESERVES ; N02/N03 ACCEPTED WITH RESERVES ; N04-01 BLOCKED PENDING RECEPTION ; N04-02 EXERCÉ — NON QUALIFIÉ ; N04-03/04 NOT RUN. R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; V01–V12 DEFERRED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED. RECETTE protégée.
+
+
+## État historique — ÉTAT COURANT — 05/12/2026 — intégrité de la motivation, de la restitution et de l'équivalence
 
 Nora peut toujours proposer un titre, un résumé, une motivation ou une analyse dans le même tour. Studio n'attribue la motivation au Pilote que lorsqu'un extrait du message persisté la soutient. Sinon, le texte reste une lecture de Nora, ou la motivation n'est pas établie. Deux décisions ordinaires réussies peuvent être annoncées ensemble. Une proposition, une rétention, une révision, un cycle et un refus restent identifiés. Une équivalence ne tient pas lieu de révision. DEV-01 et DEV-02 restent les verdicts du candidat précédent. DEV-03 et DEV-04 restent NOT RUN. La réception DEV n'est pas prononcée. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
 
