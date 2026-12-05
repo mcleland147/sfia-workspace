@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { assertPublicationMandateCoversPlan } from "@/domains/conversation/conversation-publication-mandate-guards";
+import {
+  SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+  projectStudioEffects,
+  validateNoraTurnQualification,
+} from "@/domains/conversation/semantic-qualification";
 import type { PublicationPlan } from "@/domains/execution/types";
 
 function plan(overrides: Partial<PublicationPlan> = {}): PublicationPlan {
@@ -64,6 +69,97 @@ describe("publication mandate covers the prepared plan", () => {
     });
     expect(drift.ok).toBe(false);
     if (!drift.ok) expect(drift.reasonCode).toBe("PLAN_DRIFT");
+  });
+
+  it("does not authorize a conditional publication", () => {
+    const validated = validateNoraTurnQualification({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      goal: "Publier",
+      replyDraft: "Publication conditionnelle.",
+      cognitiveWorkRelation: "MATERIAL_CHANGE",
+      workDisposition: "COMPLETE",
+      investigationSufficiency: "SUFFICIENT",
+      intents: [
+        {
+          id: "pub",
+          capabilityId: "d7.prepare_publication",
+          mode: "REQUEST_EFFECT",
+          summary: "Publier après revue",
+          parameters: {
+            publicationPath: "docs/a.md",
+            effectCondition: "après revue",
+            effectConditionStatus: "OPEN",
+          },
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
+    });
+    expect(validated.ok).toBe(true);
+    if (!validated.ok) return;
+    const publication = projectStudioEffects(validated.value).publication;
+    expect(publication.mayPrepare).toBe(true);
+    expect(publication.mayAuthorize).toBe(false);
+    expect(publication.conditionStatus).toBe("OPEN");
+    const satisfied = validateNoraTurnQualification({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      goal: "Publier",
+      replyDraft: "Condition déclarée satisfaite.",
+      cognitiveWorkRelation: "MATERIAL_CHANGE",
+      workDisposition: "COMPLETE",
+      investigationSufficiency: "SUFFICIENT",
+      intents: [
+        {
+          id: "pub",
+          capabilityId: "d7.dispatch_publication",
+          mode: "REQUEST_EFFECT",
+          summary: "Publier",
+          parameters: {
+            publicationPath: "docs/a.md",
+            effectCondition: "revue faite",
+            effectConditionStatus: "SATISFIED",
+          },
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
+    });
+    expect(satisfied.ok).toBe(true);
+    if (satisfied.ok) {
+      expect(projectStudioEffects(satisfied.value).publication.mayAuthorize).toBe(false);
+    }
+    const prepareOnly = validateNoraTurnQualification({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      goal: "Préparer",
+      replyDraft: "Préparation seule.",
+      cognitiveWorkRelation: "MATERIAL_CHANGE",
+      workDisposition: "COMPLETE",
+      investigationSufficiency: "SUFFICIENT",
+      intents: [
+        {
+          id: "pub",
+          capabilityId: "d7.prepare_publication",
+          mode: "PREPARE",
+          summary: "Préparer la publication",
+          parameters: { publicationPath: "docs/a.md", effectConditionStatus: "NONE" },
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
+    });
+    expect(prepareOnly.ok).toBe(true);
+    if (prepareOnly.ok) {
+      const projected = projectStudioEffects(prepareOnly.value).publication;
+      expect(projected.mayPrepare).toBe(false);
+      expect(projected.mayAuthorize).toBe(false);
+      expect(projected.wantsPublish).toBe(false);
+    }
   });
 
   it("does not invent a branch constraint when Nora named none", () => {

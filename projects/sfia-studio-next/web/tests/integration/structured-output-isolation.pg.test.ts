@@ -326,7 +326,12 @@ describe("structured output isolation (PG)", () => {
     expect(decision.state).toBe("APPLICABLE");
     expect(decision.scope).toBe("PROJECT");
     expect(decision.kind).toBe("RECORD_DECISION");
-    expect(decision.humanExpressionAnchor ?? "").toContain(statement);
+    const anchor = JSON.parse(decision.humanExpressionAnchor ?? "{}") as {
+      messageId?: string;
+      fragments?: unknown;
+    };
+    expect(anchor.messageId).toBe(turn.userMessageId);
+    expect(anchor.fragments).toBeUndefined();
     const attempts = await db
       .select({ id: effectAttempts.id })
       .from(effectAttempts)

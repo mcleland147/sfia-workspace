@@ -379,6 +379,7 @@ describe("conversational merge security (PG)", () => {
       requestedPrNumber: pub.prNumber,
       publicationAttemptId: pub.attemptId,
       wantsMergeFromQual: true,
+      conditionStatus: "NONE",
       autoDispatch: false,
     });
     expect(out.authorized).toBe(true);

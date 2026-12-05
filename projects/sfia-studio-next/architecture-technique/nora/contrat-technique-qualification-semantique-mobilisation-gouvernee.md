@@ -1,5 +1,7 @@
 # SFIA Studio Next — Contrat technique : qualification sémantique et mobilisation gouvernée
 
+> **Suivi as-built — 06/12/2026.** Nora qualifie l'autorisation, sa portée, sa cible et les conditions. Studio vérifie les préconditions applicatives et les conditions objectivement vérifiables. `NONE` est une absence de condition explicitement qualifiée. `OPEN`, `UNVERIFIABLE`, `SATISFIED`, un statut absent ou incohérent sur un effet sensible ne deviennent pas une autorisation. Une préparation n'est pas une autorisation. Une publication n'est pas un merge. Ce suivi ne modifie pas SEM-01–08.
+
 > **Suivi as-built — 03/12/2026, continuité du lot B.** La révision transmise avec une qualification est celle qui l'a produite. Un échec technique ne crée pas `AWAIT_PILOT`. Une attente déjà établie reste opposable à une relance autonome, et un nouvel acte du Pilote peut la lever. Ce suivi ne modifie pas SEM-01–08.
 
 > **Suivi as-built — 03/12/2026.** La réutilisation d'une qualification après une frontière technique dépend de la filiation du travail courant (`proposedCognitiveWorkId`, relation structurée, révision du checkpoint). L'inclusion entre formulations n'est plus une preuve. Ce suivi ne modifie pas SEM-01–08 ni le contrat validé.

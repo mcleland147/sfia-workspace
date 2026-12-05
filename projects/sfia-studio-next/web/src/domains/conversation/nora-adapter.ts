@@ -3,10 +3,6 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { newId } from "@/lib/ids";
 import {
-  buildLevelAClarification,
-  type LevelASignal,
-} from "@/domains/decisions/divergence-assist";
-import {
   buildCognitivePolicy,
   COGNITIVE_POLICY_VERSION,
   createSharedToolBudget,
@@ -65,11 +61,6 @@ export type NoraGenerateInput = {
   knowledgeSnippets?: string[];
   /** D5/D6 + CKI guidance snippets — never authority. */
   pilotageSnippets?: string[];
-  /**
-   * Structured Level A signals (same contract as nora-context).
-   * Preferred over parsing formatted snippets. Never D6 authority.
-   */
-  levelASignals?: LevelASignal[];
   /** Observability: ASSOCIATED | RESOLVED | DELIVERED | UNAVAILABLE | NONE */
   ckiDelivery?: string;
   onProvisionalChunk?: (chunk: string) => void;
@@ -233,9 +224,9 @@ const SYSTEM_INSTRUCTIONS = [
   "- Pour investiguer: utilise les outils D4 de lecture fournis; un titre non lu n'est pas une source consultée.",
   "- Si un outil refuse/partiel/périmé: dis-le; ne fabrique pas le contenu.",
   "- Pour l'état des restrictions: fie-toi à `restrictions_actives=` de la projection courante. Un historique APPLY_RESTRICTION n'implique pas une restriction encore active. Si la projection dit `aucune`, tu peux l'affirmer; si la projection est absente/indisponible, dis-le sans inventer.",
-  "Contradictions assistées (B13 — Niveau A):",
-  "- Si le contexte signale une suspicion de divergence entre décisions applicables, explique les décisions, la différence, la portée et demande une clarification ciblée.",
-  "- Une suspicion n'est PAS une interdiction D6 ni un conflit matériel prouvé ; ne déclare jamais une décision révoquée ou remplacée de ta seule initiative.",
+  "Décisions applicables:",
+  "- Le contexte te donne les décisions, restrictions, statuts et relations durables. Tu qualifies toi-même confirmation, contradiction, complément ou révision.",
+  "- Studio ne te signale aucune suspicion lexicale. Tu ne déclares jamais une décision révoquée ou remplacée de ta seule initiative.",
   "- Tu ne produis jamais de HumanDecision ; tu ne transformes pas ton texte en autorité.",
   "- Si le Pilote exprime un remplacement clair avec cible certaine, ne pas ajouter une confirmation artificielle.",
   "Conduite:",
@@ -798,29 +789,12 @@ async function fixtureReply(
     /\b(document|note|synthèse|rapport|doc_)/i.test(input.userText);
   const wantsCompare = /compar(e|er|aison)|option/i.test(input.userText);
   const pilotageJoined = (input.pilotageSnippets ?? []).join("\n");
-  // C01: structured signals preferred (same entry contract as conversation path).
-  const primarySignal = (input.levelASignals ?? []).find(
-    (s) => s.authorityClaim === "NONE" && s.framing !== "COMPATIBLE_RESTATEMENT",
-  ) ?? (input.levelASignals ?? []).find((s) => s.authorityClaim === "NONE");
 
   let body =
     `Nora (fixture FAKE, not LIVE): intention notée — « ${input.userText.slice(0, 200)} ».\n\n` +
     `Politique: profile=${policy.profile} type=${policy.profileType} effort=${policy.effortRequested} model=${policy.modelRequested}.\n\n`;
 
-  // B13 Level A — cognitive clarification only; never a D6 mutation or authority claim.
-  if (primarySignal) {
-    body +=
-      "## Suspicion de divergence (Niveau A — cognitive, pas une interdiction D6)\n\n" +
-      buildLevelAClarification({
-        priorStatement: primarySignal.priorStatement,
-        newExpression: input.userText,
-        objectRef: primarySignal.objectRef,
-        framing: primarySignal.framing,
-      }) +
-      "\n\n**Recommandation conditionnelle** — pas une HumanDecision, pas un GO, pas un blocage D6.\n" +
-      `framing=${primarySignal.framing} signal=${primarySignal.kind} decisionId=${primarySignal.decisionId}\n` +
-      "Un conflit matériel déterministe n'est établi que par le contrôle d'autorité serveur au point d'effet.\n\n";
-  } else if (wantsCompare || policy.profile !== "simple") {
+  if (wantsCompare || policy.profile !== "simple") {
     body +=
       "## Analyse comparative (fixture)\n\n" +
       "| Critère | Option A | Option B |\n| --- | --- | --- |\n| Complexité | Plus simple | Plus distribuée |\n| Risque | À qualifier | Coordination |\n\n" +

@@ -214,6 +214,31 @@ import {
   type TurnProjection,
 } from "./turn-projection";
 
+function humanActRefusalText(code: string): string {
+  switch (code) {
+    case "HUMAN_ACT_REQUIRED":
+      return "La qualification de cet acte est absente. Aucune décision n'a été enregistrée.";
+    case "HUMAN_ACT_POSTURE":
+    case "HUMAN_ACT_NOT_ESTABLISHED":
+      return "Cet acte n'est pas établi. Aucune décision n'a été enregistrée.";
+    case "HUMAN_ACT_AMBIGUOUS":
+      return "Plusieurs lectures restent possibles. Aucune décision n'a été enregistrée.";
+    case "HUMAN_ACT_CONDITIONAL":
+      return "Le choix reste conditionnel. Aucune décision inconditionnelle n'a été enregistrée.";
+    case "HUMAN_ACT_REJECTION":
+      return "Ce refus n'a pas été converti en validation. Aucune décision inverse n'a été enregistrée.";
+    case "HUMAN_ACT_REFERENT_STALE":
+      return "La version désignée n'est plus en vigueur. Aucune décision n'a été enregistrée.";
+    case "HUMAN_ACT_OPERATION":
+      return "Cette opération n'est pas un acte humain admissible. Aucun effet n'a été enregistré.";
+    default:
+      if (code.startsWith("HUMAN_ACT_REFERENT")) {
+        return "La cible désignée n'est pas utilisable. Aucune décision n'a été enregistrée.";
+      }
+      return "La qualification structurée ne permet pas cet effet. Aucune décision n'a été enregistrée.";
+  }
+}
+
 /**
  * S05 R-01 — gather owner-side evidence for one unresolved sibling.
  * true = correlated owner row found; false = applicable owners probed empty;
@@ -1728,7 +1753,7 @@ export async function postUserMessageAndNora(
 
   // SEM/TV: Nora qualifies first; same-turn D5/D6 runs after structured qualification.
   // Prior-turn D5/D6 facts still arrive via buildNoraPilotageContext projection only.
-  const pilotageCtx = await buildNoraPilotageContext(pilotId, preparationId, content);
+  const pilotageCtx = await buildNoraPilotageContext(pilotId, preparationId);
 
   // E08 — owner publication facts for follow-up verification (branch/path/SHA/PR).
   // Read-only D8 projection; never invents merge. Bounded to avoid context bloat.
@@ -1879,7 +1904,6 @@ export async function postUserMessageAndNora(
             ...publicationOwnerSnippets,
           ],
           pilotageSnippets: pilotageCtx.snippets,
-          levelASignals: pilotageCtx.levelASignals,
           ckiDelivery: pilotageCtx.ckiDelivery,
           generateReply: opts?.generateReply,
           toolScope: {
@@ -2633,16 +2657,18 @@ export async function postUserMessageAndNora(
       continue;
     }
     if (refusal.reason.startsWith("HUMAN_ACT_")) {
+      const code = refusal.reason.split(":")[0] ?? "HUMAN_ACT_REQUIRED";
       pilotageEffectRecords.push({
         attempted: false,
-        intentClarity: "CLEAR",
+        intentClarity: code === "HUMAN_ACT_AMBIGUOUS" ? "AMBIGUOUS" : "CLEAR",
         status: "NOT_EXECUTED",
-        reasonCode: "HUMAN_ACT_UNANCHORED",
-        reason:
-          "Cet acte n'est pas étayé par ton message. Aucune décision n'a été enregistrée.",
+        reasonCode: code,
+        reason: humanActRefusalText(code),
         decisionId: null,
         source: "none",
         semanticIntentId: refusal.intentId,
+        operation: qualification.intents.find((row) => row.id === refusal.intentId)?.parameters
+          .pilotageOperation,
       });
       continue;
     }
@@ -4974,6 +5000,36 @@ export async function postUserMessageAndNora(
         let goalSummary = "Publication Git (attente autorisation Pilote)";
         let authorizeCalled = false;
 
+        if (!missionIntent.mayAuthorize) {
+          steps.push({
+            id: "d7_prepare",
+            capabilityId: "d7.prepare_publication",
+            status: "PENDING",
+            correlationKey: missionKeys.publication,
+            documentId: pubTarget.documentId,
+            revisionId: pubTarget.revisionId,
+            reason: missionIntent.conditionText ?? missionIntent.conditionStatus,
+          });
+          missionProjection = {
+            clientIntentKey,
+            status: "AWAITING_CLARIFICATION",
+            goalSummary:
+              missionIntent.conditionStatus === "NONE"
+                ? "Publication préparée — autorisation d'exécution non qualifiée"
+                : "Publication — condition non satisfaite ou non prouvée",
+            steps,
+            restitution: continueFailedAfterEffect ? "PENDING" : "DELIVERED",
+          };
+          publicationEffectView = {
+            attempted: true,
+            outcome: "AWAITING_CLARIFICATION",
+            reason:
+              missionIntent.conditionText ??
+              "La publication n'est pas autorisée tant que sa condition n'est pas prouvée.",
+            documentTitle: pubTarget.title,
+            revisionNumber: pubTarget.revisionNumber,
+          };
+        } else {
         const mandateAdmission = await admitConversationalPublicationMandate({
           pilotId,
           projectId: ctx.project.id,
@@ -4986,7 +5042,8 @@ export async function postUserMessageAndNora(
           qualifiedPath: effectiveTargetPath,
           // Bind the publication head the Pilote named (not the base branch).
           qualifiedBranch: explicitPublicationBranch,
-          wantsPublishFromQual: missionIntent.wantsPublish,
+          wantsPublishFromQual: missionIntent.mayAuthorize,
+          conditionStatus: missionIntent.conditionStatus,
         });
 
         if (mandateAdmission.authorized && mandateAdmission.decisionId) {
@@ -5124,6 +5181,7 @@ export async function postUserMessageAndNora(
             publish_source: pubTarget.source,
           },
         });
+        }
       } else {
         const refusedWrite =
           prepared.code === "WRITE_DISABLED" ||

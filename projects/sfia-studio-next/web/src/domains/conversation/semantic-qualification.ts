@@ -267,8 +267,8 @@ export const QualifiedIntentItemSchema = z.object({
       /** C18 — specific acceptance criteria for prepare_cursor_contract (≠ remainingWork). */
       acceptanceCriteria: z.array(z.string().min(1).max(LIVE_PROSE_HARD_MAX)).max(40).optional(),
       /**
-       * Nora's proposal of a human act. Studio admits it only after checking
-       * the excerpts against the persisted pilot message.
+       * Nora's structured reading of a human act. Studio checks the posture
+       * and the designated referent. It does not read the pilot's wording.
        */
       humanAct: z
         .object({
@@ -281,10 +281,6 @@ export const QualifiedIntentItemSchema = z.object({
             "REJECTION",
             "AMBIGUOUS",
           ]),
-          fragments: z
-            .array(z.object({ text: z.string().max(500) }).strict())
-            .max(8)
-            .default([]),
           expressedChoice: z.string().max(500).optional(),
           scope: z.string().max(120).optional(),
           conditions: z.string().max(500).optional(),
@@ -672,6 +668,7 @@ export function prepareLiveStructuredOutput(raw: unknown): {
     };
   }
   const record = { ...(raw as Record<string, unknown>) };
+  const detachedEditorial = detachUnusableDecisionPresentations(record);
   let detachedTitle = false;
   let detachedAssessment = false;
   const title = record.suggestedPreparationTitle;
@@ -692,7 +689,8 @@ export function prepareLiveStructuredOutput(raw: unknown): {
   const beforeProposal = record.documentProposal;
   const isolated = isolateInvalidDocumentProposal(record);
   const proposalChanged = record.documentProposal !== beforeProposal;
-  const adjusted = detachedTitle || detachedAssessment || isolated.detached || proposalChanged;
+  const adjusted =
+    detachedTitle || detachedAssessment || isolated.detached || proposalChanged || detachedEditorial;
   if (!adjusted) {
     return {
       value: raw,
@@ -778,20 +776,34 @@ export function inspectLiveStructuredOutput(text: string): StructuredOutputInspe
 }
 
 /** A presentation that fails its own schema is dropped. It does not reject the turn. */
-function detachUnusableDecisionPresentations(value: unknown): void {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return;
+function detachUnusableDecisionPresentations(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const intents = (value as { intents?: unknown }).intents;
-  if (!Array.isArray(intents)) return;
+  if (!Array.isArray(intents)) return false;
+  let changed = false;
   for (const intent of intents) {
     if (!intent || typeof intent !== "object") continue;
     const parameters = (intent as { parameters?: unknown }).parameters;
     if (!parameters || typeof parameters !== "object") continue;
-    const presentation = (parameters as { decisionPresentation?: unknown }).decisionPresentation;
-    if (presentation == null) continue;
-    if (!DecisionPresentationSchema.safeParse(presentation).success) {
-      delete (parameters as { decisionPresentation?: unknown }).decisionPresentation;
+    if ("decisionPresentation" in parameters) {
+      const presentation = (parameters as { decisionPresentation?: unknown }).decisionPresentation;
+      if (presentation == null || !DecisionPresentationSchema.safeParse(presentation).success) {
+        delete (parameters as { decisionPresentation?: unknown }).decisionPresentation;
+        changed = true;
+      }
+    }
+    const humanAct = (parameters as { humanAct?: unknown }).humanAct;
+    if (
+      humanAct &&
+      typeof humanAct === "object" &&
+      !Array.isArray(humanAct) &&
+      "fragments" in humanAct
+    ) {
+      delete (humanAct as { fragments?: unknown }).fragments;
+      changed = true;
     }
   }
+  return changed;
 }
 
 function sourceForQualificationParse(raw: unknown): unknown {
@@ -1156,7 +1168,6 @@ export type DurablePilotageBinding = {
   statement?: string;
   humanAct?: {
     posture?: string;
-    fragments?: Array<{ text?: string }>;
     expressedChoice?: string;
     scope?: string;
     conditions?: string;
@@ -1340,6 +1351,12 @@ export type SemanticStudioProjection = {
       };
   publication: {
     wantsPublish: boolean;
+    /** Technical plan may be prepared. This is not an authorization to execute. */
+    mayPrepare: boolean;
+    /** Clear, unconditional REQUEST_EFFECT that the existing conversational path may authorize. */
+    mayAuthorize: boolean;
+    conditionStatus: "NONE" | "OPEN" | "SATISFIED" | "UNVERIFIABLE";
+    conditionText: string | null;
     needsExplicitPath: boolean;
     path: string | null;
     targetPath: string | null;
@@ -1362,6 +1379,28 @@ export type SemanticStudioProjection = {
   };
   simpleDialogue: boolean;
 };
+
+export type StructuredConditionStatus = "NONE" | "OPEN" | "SATISFIED" | "UNVERIFIABLE";
+
+/** A declared condition is never treated as absent. SATISFIED is not a proof. */
+export function structuredEffectCondition(parameters: {
+  effectCondition?: string | null;
+  effectConditionStatus?: string | null;
+}): { status: StructuredConditionStatus; text: string | null; blocksImmediate: boolean } {
+  const text = parameters.effectCondition?.trim() || null;
+  const raw = parameters.effectConditionStatus?.trim() || null;
+  const known =
+    raw === "NONE" || raw === "OPEN" || raw === "SATISFIED" || raw === "UNVERIFIABLE";
+  let status: StructuredConditionStatus;
+  if (raw == null) status = text ? "OPEN" : "NONE";
+  else if (!known || (raw === "NONE" && text)) status = "OPEN";
+  else status = raw;
+  return {
+    status,
+    text: status === "NONE" ? null : text,
+    blocksImmediate: status !== "NONE",
+  };
+}
 
 export function projectStudioEffects(q: NoraTurnQualification): SemanticStudioProjection {
   const effects = effectIntents(q);
@@ -1445,8 +1484,23 @@ export function projectStudioEffects(q: NoraTurnQualification): SemanticStudioPr
     : null;
 
   const path = publish?.parameters.publicationPath?.trim() || publish?.parameters.pathHint?.trim() || null;
+  const publicationCondition = structuredEffectCondition(publish?.parameters ?? {});
+  const publicationMode = publish?.mode;
+  const publicationIsWrite =
+    publish?.capabilityId === "d7.prepare_publication" ||
+    publish?.capabilityId === "d7.dispatch_publication";
+  const mayPrepare = Boolean(
+    publicationIsWrite && (publicationMode === "PREPARE" || publicationMode === "REQUEST_EFFECT"),
+  );
+  const mayAuthorize = Boolean(
+    mayPrepare && publicationMode === "REQUEST_EFFECT" && !publicationCondition.blocksImmediate,
+  );
   const publication = {
-    wantsPublish: Boolean(publish),
+    wantsPublish: mayPrepare,
+    mayPrepare,
+    mayAuthorize,
+    conditionStatus: publicationCondition.status,
+    conditionText: publicationCondition.text,
     needsExplicitPath: Boolean(publish) && !path,
     path,
     targetPath: path,
@@ -1468,22 +1522,11 @@ export function projectStudioEffects(q: NoraTurnQualification): SemanticStudioPr
       ? Math.trunc(mergePrRaw)
       : null;
   const mergeRepo = mergePub?.parameters.repositoryFullName?.trim() || null;
-  const conditionText = mergePub?.parameters.effectCondition?.trim() || null;
-  const conditionStatusRaw = mergePub?.parameters.effectConditionStatus;
-  const conditionStatus: SemanticStudioProjection["merge"]["conditionStatus"] =
-    conditionStatusRaw === "OPEN" ||
-    conditionStatusRaw === "SATISFIED" ||
-    conditionStatusRaw === "UNVERIFIABLE"
-      ? conditionStatusRaw
-      : conditionText
-        ? "OPEN"
-        : "NONE";
+  const mergeCondition = structuredEffectCondition(mergePub?.parameters ?? {});
+  const conditionText = mergeCondition.text;
+  const conditionStatus = mergeCondition.status;
   // Open condition ⇒ no immediate merge effect from projection.
-  const mergeWantsImmediate =
-    Boolean(mergePub) &&
-    conditionStatus !== "OPEN" &&
-    conditionStatus !== "UNVERIFIABLE" &&
-    conditionStatus !== "SATISFIED";
+  const mergeWantsImmediate = Boolean(mergePub) && !mergeCondition.blocksImmediate;
   const mergeClarify =
     mergePub && !mergePr
       ? "Numéro de PR documentaire manquant pour le merge."

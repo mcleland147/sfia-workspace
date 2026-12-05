@@ -341,6 +341,9 @@ export async function capitalizeAcquis(
     if (retained === "OWNERSHIP_LOST") {
       return { status: "FAILED" as const, reason: "TURN_OWNERSHIP_LOST" };
     }
+    if (retained === "NOT_APPLICABLE") {
+      return { status: "FAILED" as const, reason: "EQUIVALENT_TARGET_UNUSABLE" };
+    }
     return {
       status: "AVAILABLE" as const,
       acquisId: existing.id,
@@ -378,6 +381,9 @@ export async function capitalizeAcquis(
     );
     if (retained === "OWNERSHIP_LOST") {
       return { status: "FAILED" as const, reason: "TURN_OWNERSHIP_LOST" };
+    }
+    if (retained === "NOT_APPLICABLE") {
+      return { status: "FAILED" as const, reason: "REVISION_NOT_PERFORMED" };
     }
     return {
       status: "AVAILABLE" as const,
@@ -519,33 +525,46 @@ export async function capitalizeAcquis(
 }
 
 async function retainAdditionalProvenance(
-  existing: { id: string; provenanceJson: string },
+  existing: { id: string },
   provenance: Provenance | undefined,
   pilotId: string,
   preparationId: string,
   turnFence?: TurnOwnershipFence,
-): Promise<"KEPT" | "OWNERSHIP_LOST"> {
+): Promise<"KEPT" | "OWNERSHIP_LOST" | "NOT_APPLICABLE"> {
   const sourceId = provenance?.sourceId?.trim();
-  let parsed: Provenance = { sourceKind: "nora" };
-  if (sourceId) {
-    try {
-      parsed = JSON.parse(existing.provenanceJson) as Provenance;
-    } catch {
-      parsed = { sourceKind: "nora" };
-    }
-  }
-  const related = new Set((parsed.relatedMessageIds ?? []).filter(Boolean));
-  const addsSource = Boolean(
-    sourceId && parsed.sourceId !== sourceId && !related.has(sourceId),
-  );
-  if (addsSource && sourceId) related.add(sourceId);
-  if (!turnFence && !addsSource) return "KEPT";
-  const write = await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     if (turnFence) {
       const owned = await assertTurnFenceInTx(tx as Tx, turnFence);
       if (!owned) return "OWNERSHIP_LOST" as const;
     }
-    if (!addsSource) return "KEPT" as const;
+    await tx.execute(
+      sql`select id from knowledge_acquis where id = ${existing.id} and owner_pilot_id = ${pilotId} and preparation_id = ${preparationId} for update`,
+    );
+    const current = (
+      await tx
+        .select({ provenanceJson: knowledgeAcquis.provenanceJson, status: knowledgeAcquis.status })
+        .from(knowledgeAcquis)
+        .where(
+          and(
+            eq(knowledgeAcquis.id, existing.id),
+            eq(knowledgeAcquis.ownerPilotId, pilotId),
+            eq(knowledgeAcquis.preparationId, preparationId),
+            eq(knowledgeAcquis.status, "CURRENT"),
+          ),
+        )
+        .limit(1)
+    )[0];
+    if (!current) return "NOT_APPLICABLE" as const;
+    if (!sourceId) return "KEPT" as const;
+    let parsed: Provenance = { sourceKind: "nora" };
+    try {
+      parsed = JSON.parse(current.provenanceJson) as Provenance;
+    } catch {
+      parsed = { sourceKind: "nora" };
+    }
+    const related = new Set((parsed.relatedMessageIds ?? []).filter(Boolean));
+    if (parsed.sourceId === sourceId || related.has(sourceId)) return "KEPT" as const;
+    related.add(sourceId);
     await tx
       .update(knowledgeAcquis)
       .set({
@@ -562,7 +581,6 @@ async function retainAdditionalProvenance(
       );
     return "KEPT" as const;
   });
-  return write;
 }
 
 export async function openPoint(
@@ -1261,10 +1279,8 @@ export async function selectRelevantKnowledgeContext(
   const reactivatedOpenPointIds: string[] = [];
 
   if (opts?.projectId) {
-    const { selectOpenPointsForReactivation } = await import(
-      "@/domains/knowledge/journal-cognition"
-    );
-    const reactivation = await selectOpenPointsForReactivation(
+    const { selectOpenPointCandidates } = await import("@/domains/knowledge/journal-cognition");
+    const reactivation = await selectOpenPointCandidates(
       pilotId,
       opts.projectId,
       userText,

@@ -4,8 +4,8 @@ import { humanDecisions, preparationProjectLinks, trajectoryRevisions } from "@/
 import {
   formatApplicableDecisionSnippets,
   type DecisionBrief,
-  type LevelASignal,
 } from "@/domains/decisions/divergence-assist";
+import { parseForecastJson } from "@/domains/pilotage/forecast-builder";
 import {
   deliveryState,
   loadVerifiedCkiText,
@@ -20,10 +20,6 @@ export type NoraPilotageContext = {
   ckiContentAttached: boolean;
   ckiDelivery: CkiDelivery | "NONE";
   projectId: string | null;
-  /** Structured Level A signals — same contract for fixture and LIVE. Never authority. */
-  levelASignals: LevelASignal[];
-  /** @deprecated use levelASignals.length */
-  potentialDivergenceCount: number;
 };
 
 /**
@@ -34,7 +30,6 @@ export type NoraPilotageContext = {
 export async function buildNoraPilotageContext(
   pilotId: string,
   preparationId: string,
-  _userText?: string,
 ): Promise<NoraPilotageContext> {
   const link = (
     await db
@@ -55,8 +50,6 @@ export async function buildNoraPilotageContext(
       ckiContentAttached: false,
       ckiDelivery: "NONE",
       projectId: null,
-      levelASignals: [],
-      potentialDivergenceCount: 0,
     };
   }
 
@@ -71,7 +64,7 @@ export async function buildNoraPilotageContext(
   } else {
     const c = projection.cycle;
     snippets.push(
-      `cycle=${c.id} type=${c.cycleType} status=${c.status} objective=${c.objective.slice(0, 200)}`,
+      `cycle=${c.id} type=${c.cycleType} status=${c.status} objective=${boundedText(c.objective, 800)}`,
       `cki specialty=${c.cki.ckiId} availability=${c.cki.availability} pin=${c.cki.pinnedVersion ?? "∅"} digest=${c.cki.contentDigest?.slice(0, 12) ?? "∅"}`,
     );
   }
@@ -135,6 +128,7 @@ export async function buildNoraPilotageContext(
       revisionNumber: trajectoryRevisions.revisionNumber,
       status: trajectoryRevisions.status,
       orientation: trajectoryRevisions.orientation,
+      forecastJson: trajectoryRevisions.forecastJson,
     })
     .from(trajectoryRevisions)
     .where(
@@ -144,25 +138,39 @@ export async function buildNoraPilotageContext(
       ),
     )
     .orderBy(asc(trajectoryRevisions.revisionNumber))
-    .limit(12);
+    .limit(13);
+  const proposedBounded = proposedRows.length > 12;
+  const proposedShown = proposedBounded ? proposedRows.slice(0, 12) : proposedRows;
   if (retained) {
     snippets.push(
-      `trajectoire_retenue id=${retained.id} version=RETAINED@${retained.revisionNumber} orientation=${retained.orientation.slice(0, 240)}`,
+      `trajectoire_retenue id=${retained.id} version=RETAINED@${retained.revisionNumber} orientation=${boundedText(retained.orientation, 800)}`,
     );
   } else {
     snippets.push("trajectoire_retenue=aucune");
   }
-  if (proposedRows.length === 0) {
+  if (proposedShown.length === 0) {
     snippets.push("trajectoires_proposees=aucune");
   } else {
-    snippets.push("trajectoires_proposees (Nora désigne l'identifiant ; Studio ne choisit pas) :");
-    for (const row of proposedRows) {
+    snippets.push(
+      proposedBounded
+        ? "trajectoires_proposees — 12 premières par numéro de révision, liste incomplète :"
+        : "trajectoires_proposees (liste complète ; Nora désigne l'identifiant ; Studio ne choisit pas) :",
+    );
+    for (const row of proposedShown) {
       snippets.push(
-        `- id=${row.id} version=${row.status}@${row.revisionNumber} orientation=${row.orientation.slice(0, 240)}`,
+        `- id=${row.id} version=${row.status}@${row.revisionNumber} orientation=${boundedText(row.orientation, 800)}`,
+      );
+      appendForecastSteps(snippets, row.forecastJson);
+    }
+  }
+  if (retained?.forecastSteps?.length) {
+    snippets.push(`étapes de la trajectoire retenue ${retained.id} :`);
+    for (const step of retained.forecastSteps) {
+      snippets.push(
+        `  ${step.order}. ${step.cycleType}${step.rationale ? ` — ${boundedText(step.rationale, 800)}` : ""}`,
       );
     }
   }
-  const levelASignals: LevelASignal[] = [];
 
   let ckiContentAttached = false;
   let ckiDelivery: CkiDelivery | "NONE" = "NONE";
@@ -210,7 +218,25 @@ export async function buildNoraPilotageContext(
     ckiContentAttached,
     ckiDelivery,
     projectId: link.projectId,
-    levelASignals,
-    potentialDivergenceCount: levelASignals.length,
   };
+}
+
+function boundedText(value: string, max: number): string {
+  const text = value.trim();
+  if (text.length <= max) return text;
+  return `${text.slice(0, max)} …(suite non incluse dans ce tour)`;
+}
+
+function appendForecastSteps(snippets: string[], raw: unknown): void {
+  const steps = parseForecastJson(raw);
+  if (!steps?.length) {
+    snippets.push("  étapes prévisionnelles=aucune enregistrée");
+    return;
+  }
+  snippets.push("  étapes prévisionnelles, dans l'ordre :");
+  for (const step of steps) {
+    snippets.push(
+      `  ${step.order}. ${step.cycleType}${step.rationale ? ` — ${boundedText(step.rationale, 800)}` : ""}`,
+    );
+  }
 }

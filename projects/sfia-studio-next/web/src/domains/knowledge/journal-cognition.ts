@@ -124,7 +124,7 @@ export type ReactivationCandidate = {
  * J-C04 — select OPEN points still valuable for the current intent.
  * Never closes a point by silence; never reactivates every OPEN systematically.
  */
-export async function selectOpenPointsForReactivation(
+export async function selectOpenPointCandidates(
   pilotId: string,
   projectId: string,
   intentText: string,

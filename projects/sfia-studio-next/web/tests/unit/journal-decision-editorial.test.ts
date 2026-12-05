@@ -125,6 +125,35 @@ describe("Journal decision editorial (D6 display-only)", () => {
     if (!validated.ok) return;
     expect(validated.value.intents[0]?.parameters.decisionPresentation).toBeUndefined();
     expect(validated.value.intents[0]?.parameters.statement).toMatch(/transferts intersites/);
+    const explicitNull = validateNoraTurnQualification({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      goal: "Trajectoire jusqu'au MVP",
+      replyDraft: "La décision tient.",
+      cognitiveWorkRelation: "MATERIAL_CHANGE",
+      workDisposition: "COMPLETE",
+      investigationSufficiency: "SUFFICIENT",
+      intents: [
+        {
+          id: "dec",
+          capabilityId: "d6.human_decision",
+          mode: "REQUEST_EFFECT",
+          summary: "Enregistrer le périmètre",
+          parameters: {
+            pilotageOperation: "RECORD_DECISION",
+            statement: "Les transferts intersites sont inclus dès le premier MVP.",
+            decisionPresentation: null,
+          },
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
+    });
+    expect(explicitNull.ok).toBe(true);
+    if (explicitNull.ok) {
+      expect(explicitNull.value.intents[0]?.parameters.decisionPresentation).toBeUndefined();
+    }
   });
 
   it("maps technical D6 codes to métier labels", () => {

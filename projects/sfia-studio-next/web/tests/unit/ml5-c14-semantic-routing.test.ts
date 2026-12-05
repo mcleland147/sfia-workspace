@@ -94,8 +94,8 @@ describe("ML5 C14 semantic routing (no lexical decision)", () => {
   });
 
   it("length does not select investigation profile", () => {
-    const short = qualifyCognitiveProfile("ok?");
-    const long = qualifyCognitiveProfile("x".repeat(2000));
+    const short = qualifyCognitiveProfile();
+    const long = qualifyCognitiveProfile();
     expect(short.profile).toBe("analyse");
     expect(long.profile).toBe("analyse");
     expect(short.reasonCodes).toContain("BUDGET_DEFAULT_ANALYSE_NO_LENGTH_ROUTING");

@@ -36,7 +36,7 @@ import {
 } from "@/domains/knowledge/journal";
 import {
   markOpenPointReactivated,
-  selectOpenPointsForReactivation,
+  selectOpenPointCandidates,
 } from "@/domains/knowledge/journal-cognition";
 import {
   insertHumanDecision,
@@ -285,7 +285,7 @@ describe("Journal D4 revisions (PG)", () => {
       provenance: { sourceKind: "message", sourceId: "m-react-1" },
     });
     expect(pt.status).toBe("AVAILABLE");
-    const first = await selectOpenPointsForReactivation(
+    const first = await selectOpenPointCandidates(
       pilotId,
       projectId,
       "On reparle de la preuve GitHub pour avancer",
@@ -299,7 +299,7 @@ describe("Journal D4 revisions (PG)", () => {
     });
     expect(marked.status).toBe("AVAILABLE");
 
-    const cooled = await selectOpenPointsForReactivation(
+    const cooled = await selectOpenPointCandidates(
       pilotId,
       projectId,
       "preuve GitHub encore pertinente",
@@ -664,13 +664,13 @@ describe("Journal D4 revisions (PG)", () => {
       subjectId: subj.subjectId,
       provenance: { sourceKind: "message", sourceId: "m-mem" },
     });
-    const hit = await selectOpenPointsForReactivation(
+    const hit = await selectOpenPointCandidates(
       pilotId,
       projectId,
       "On reparle de la latence du pipeline",
     );
     expect(hit.candidates.length).toBeGreaterThan(0);
-    const miss = await selectOpenPointsForReactivation(
+    const miss = await selectOpenPointCandidates(
       pilotId,
       projectId,
       "Sujet totalement orthogonal cuisine italienne",

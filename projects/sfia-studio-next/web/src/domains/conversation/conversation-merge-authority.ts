@@ -408,44 +408,9 @@ export async function admitConversationalMergeMandate(input: {
   conditionText?: string | null;
   autoDispatch?: boolean;
 }): Promise<ConversationalMergeMandateOutcome> {
-  const statement = input.userStatement.trim().slice(0, 500);
-  if (!input.userMessageId?.trim() || !statement) {
+  if (!input.userMessageId?.trim()) {
     return emptyOutcome({ reasonCode: "MISSING_USER_ACT", reason: "Acte USER durable requis" });
   }
-
-  // Structured condition from Nora. A declared SATISFIED is not a proof.
-  const conditionStatus = input.conditionStatus ?? null;
-  if (conditionStatus === "OPEN" || conditionStatus === "UNVERIFIABLE") {
-    return emptyOutcome({
-      attempted: true,
-      reasonCode: "CONDITION_OPEN",
-      reason:
-        input.conditionText?.trim() ||
-        "Condition de merge ouverte ou non vérifiable — aucun effet immédiat",
-    });
-  }
-  // SATISFIED in qualification alone is never enough — no invented satisfaction proof.
-  if (conditionStatus === "SATISFIED") {
-    return emptyOutcome({
-      attempted: true,
-      reasonCode: "CONDITION_UNPROVEN",
-      reason:
-        "Condition déclarée satisfaite sans preuve applicable — aucun effet (pas d'invention de preuve)",
-    });
-  }
-
-  const provenance = await assertPersistedUserPublicationAct({
-    pilotId: input.pilotId,
-    projectId: input.projectId,
-    userMessageId: input.userMessageId,
-    userStatement: statement,
-    clientTurnKey: input.clientTurnKey ?? null,
-  });
-  if (!provenance.ok) {
-    return emptyOutcome({ reasonCode: provenance.reasonCode, reason: provenance.reason });
-  }
-
-  // E08-S02 — durable qualification owns métier routing; lexical verb lists are not required.
   if (!input.wantsMergeFromQual) {
     return emptyOutcome({
       attempted: true,
@@ -453,6 +418,30 @@ export async function admitConversationalMergeMandate(input: {
       reason: "Qualification durable sans intention merge explicite",
     });
   }
+  const conditionStatus = input.conditionStatus ?? null;
+  if (conditionStatus !== "NONE") {
+    return emptyOutcome({
+      attempted: true,
+      reasonCode: conditionStatus === "SATISFIED" ? "CONDITION_UNPROVEN" : "CONDITION_OPEN",
+      reason:
+        conditionStatus === "SATISFIED"
+          ? "Condition déclarée satisfaite sans preuve applicable — aucun effet (pas d'invention de preuve)"
+          : input.conditionText?.trim() ||
+            "Condition de merge absente, ouverte ou non vérifiable — aucun effet immédiat",
+    });
+  }
+
+  const provenance = await assertPersistedUserPublicationAct({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    userMessageId: input.userMessageId,
+    userStatement: input.userStatement,
+    clientTurnKey: input.clientTurnKey ?? null,
+  });
+  if (!provenance.ok) {
+    return emptyOutcome({ reasonCode: provenance.reasonCode, reason: provenance.reason });
+  }
+  const statement = provenance.officialStatement;
 
   // P0-M02 — resolve exact documentary target; never "latest COMPLETED" for a named PR.
   const target = await resolveDocumentaryMergeTarget({

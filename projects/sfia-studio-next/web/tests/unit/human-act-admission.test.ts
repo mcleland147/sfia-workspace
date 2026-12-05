@@ -27,8 +27,8 @@ describe("human act admission", () => {
     const result = admit("RECORD_DECISION", "ESTABLISHED");
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.anchor.fragments).toEqual([]);
       expect(result.anchor.messageId).toBe("msg_1");
+      expect("fragments" in result.anchor).toBe(false);
     }
   });
 

@@ -67,7 +67,6 @@ export function operationAlwaysNeedsExplicitGesture(operation: string): boolean 
 
 export type HumanActProposal = {
   posture?: string;
-  fragments?: Array<{ text?: string } | string>;
   expressedChoice?: string;
   scope?: string;
   conditions?: string;
@@ -78,7 +77,6 @@ export type HumanActProposal = {
 export type HumanExpressionAnchor = {
   version: typeof HUMAN_EXPRESSION_ANCHOR_VERSION;
   messageId: string;
-  fragments: string[];
   intentId: string;
   referentId: string | null;
   referentVersion: string | null;
@@ -198,7 +196,6 @@ export function assessHumanAct(input: {
   const anchor: HumanExpressionAnchor = {
     version: HUMAN_EXPRESSION_ANCHOR_VERSION,
     messageId: input.messageId,
-    fragments: [],
     intentId: input.intentId,
     referentId: verified?.id ?? null,
     referentVersion: verified?.version ?? (current || null),

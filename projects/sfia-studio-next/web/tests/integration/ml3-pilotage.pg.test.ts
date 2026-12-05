@@ -1386,13 +1386,9 @@ describe("PostgreSQL ML3 pilotage and decisions", () => {
     expect(journal.filter((d) => d.state === "APPLICABLE")).toHaveLength(1);
 
     const userText = "Finalement, je préfère GitHub facultatif.";
-    const ctx = await buildNoraPilotageContext(pilotId, preparationId, userText);
+    const ctx = await buildNoraPilotageContext(pilotId, preparationId);
     expect(ctx.projectId).toBe(projectId);
-    expect(ctx.levelASignals.length).toBeGreaterThanOrEqual(1);
-    expect(ctx.levelASignals[0].kind).toBe("MESSAGE_DECISION_CONFRONTATION");
-    expect(ctx.levelASignals[0].decisionId).toBe(recorded.decisionId);
-    expect(ctx.levelASignals[0].authorityClaim).toBe("NONE");
-    expect(ctx.levelASignals[0].framing).toBe("POSSIBLE_CHANGE");
+    expect(ctx.snippets.join("\n")).toContain(recorded.decisionId!);
     expect(ctx.snippets.join("\n")).toContain("Décisions D6 applicables");
 
     process.env.STUDIO_LANE = "DEV";
@@ -1401,11 +1397,9 @@ describe("PostgreSQL ML3 pilotage and decisions", () => {
       userText,
       contextSnippets: [],
       pilotageSnippets: ctx.snippets,
-      levelASignals: ctx.levelASignals,
     });
     expect(reply.mode).toBe("deterministic-fixture");
-    expect(reply.content).toMatch(/Niveau A/i);
-    expect(reply.content).toContain(recorded.decisionId!);
+    expect(reply.content).not.toMatch(/Niveau A/i);
     // Still a single APPLICABLE decision — Nora did not create a second one.
     expect((await listDecisionJournal(pilotId, projectId)).filter((d) => d.state === "APPLICABLE")).toHaveLength(
       1,
@@ -1417,7 +1411,6 @@ describe("PostgreSQL ML3 pilotage and decisions", () => {
       "@/domains/conversation/service"
     );
     const { buildNoraPilotageContext } = await import("@/domains/pilotage/nora-context");
-    const { utteranceTouchesObject } = await import("@/domains/decisions/divergence-assist");
     const prevLane = process.env.STUDIO_LANE;
     const prevE2e = process.env.STUDIO_E2E;
     process.env.STUDIO_LANE = "DEV";
@@ -1460,16 +1453,9 @@ describe("PostgreSQL ML3 pilotage and decisions", () => {
       expect(journalBBefore.some((d) => d.statement.includes(foreignMarker))).toBe(true);
       expect(journalBBefore.some((d) => d.id === recordedB.decisionId)).toBe(true);
 
-      // Soft reflection — Level A confrontation without F02 revise performative.
       const userText = "À propos de GitHub, ce serait intéressant de le rendre facultatif.";
-      // USER text is relevant to B's objectRef — without project filter B would be confrontable.
-      expect(utteranceTouchesObject(userText, "github-connexion")).toBe(true);
 
-      const ctxB = await buildNoraPilotageContext(
-        projectB.pilotId,
-        projectB.preparationId,
-        userText,
-      );
+      const ctxB = await buildNoraPilotageContext(projectB.pilotId, projectB.preparationId);
       expect(ctxB.projectId).toBe(projectB.projectId);
       expect(ctxB.snippets.join("\n")).toContain(foreignMarker);
       expect(ctxB.snippets.join("\n")).toContain(recordedB.decisionId!);
@@ -1477,15 +1463,11 @@ describe("PostgreSQL ML3 pilotage and decisions", () => {
       const ctxABefore = await buildNoraPilotageContext(
         projectA.pilotId,
         projectA.preparationId,
-        userText,
       );
       expect(ctxABefore.projectId).toBe(projectA.projectId);
       expect(ctxABefore.snippets.join("\n")).toContain(recordedA.decisionId!);
       expect(ctxABefore.snippets.join("\n")).not.toContain(foreignMarker);
       expect(ctxABefore.snippets.join("\n")).not.toContain(recordedB.decisionId!);
-      expect(ctxABefore.levelASignals.every((s) => s.decisionId !== recordedB.decisionId)).toBe(
-        true,
-      );
 
       const r3Qualification = dialogueEnvelope(
         userText,
@@ -1950,7 +1932,7 @@ describe("PostgreSQL ML3 pilotage and decisions", () => {
     const { applyConversationalAuthority } = await import(
       "@/domains/pilotage/conversation-authority"
     );
-    const { selectApplicableBriefs, findAuthorityReviseCandidates } = await import(
+    const { selectApplicableBriefs, selectAllApplicableBriefs } = await import(
       "@/domains/decisions/divergence-assist"
     );
     const { pilotId, projectId, preparationId } = await seedProject("cr01-multi");
@@ -1996,11 +1978,9 @@ describe("PostgreSQL ML3 pilotage and decisions", () => {
     }));
     const cognitiveGithub = selectApplicableBriefs(briefs).filter((b) => b.objectRef === "github");
     expect(cognitiveGithub).toHaveLength(1);
-    const authority = findAuthorityReviseCandidates(
-      "Finalement, GitHub devient facultatif.",
-      briefs,
-    );
-    expect(authority.length).toBeGreaterThanOrEqual(2);
+    expect(
+      selectAllApplicableBriefs(briefs).filter((b) => b.objectRef === "github").length,
+    ).toBeGreaterThanOrEqual(2);
 
     const msgId = await insertUserMessage(
       preparationId,
