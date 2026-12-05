@@ -1,93 +1,64 @@
-# Review pack FULL — livraison RECETTE de l'admission des effets
+# Review pack FULL — hauteur des espaces Documents Nora
 
-Date : 2026-12-05, 05:55 Europe/Paris.
-Cycle : 11 Déploiement. Profil : Standard. Typologie : RUN.
-Aucun code modifié. Aucun commit produit. Aucune PR. Aucun appel fournisseur.
+Date : 2026-12-05, 06:27 Europe/Paris.
+Cycle : 08 Delivery. Profil : Standard. Typologie : RUN — correctif UX.
+Figma MCP : indisponible. Contrat retenu : page 08 Git et delta Morris du 05/12. Pas de fidélité Figma revendiquée.
 
-## Décision Morris
+## Cause confirmée
 
-Livrer en RECETTE le candidat DEV déjà reçu avec réserves, SHA 005ae2a59e3ebe0b74122105efca5a9a5e5ac5b9. Morris fera ensuite un seul essai documentaire LIVE dans Procura. Ce cycle ne prononce pas la réception.
+Avant correction, viewport 1080 px, projet Prototype situations fictives, build `1fb1I78fmanHXQwKVuj3n` :
 
-## Sources
+- Bibliothèque : hauteur 634 px, bas à 814, espace principal jusqu'à 1080.
+- Lecture : même grille à 634 px. Corps `.doc-read-body` plafonné à 560 px.
 
-ENV-01, blob 14b61f0d1265cf85fcca09b028dd09bd8c71597f sur main 44130ac2, sections 3 à 6 : lanes isolées, SHA figé, manifeste. Versioning blob 8bc93e0fafac0f981c446e978a37f5f93d183875 : NO RELEASE, 0.0.0-dev, STABLE NOT AVAILABLE. Diagnostic 64d351d6. Handoff DEV 6d392a0b, blob 1974fd98.
+La règle `.doc-workspace-7030` imposait `min-height: 634px` sans remplir le shell. `.doc-read-body` imposait `max-height: 560px`. Exécution, elle, occupe la hauteur restante par le layout du shell.
 
-## Identité
+## Correctif
 
-Branche fix/next-capability-effect-admission.
-SHA distant vérifié : 005ae2a59e3ebe0b74122105efca5a9a5e5ac5b9.
-Parent : 42b75ea134ebd2e49cb6c2e5c5cf3adeb5bb1ff6.
-Base main : 44130ac2236d207ab3f27d2b3f2ebbb3cc0aa372.
-Arbre dépôt : f3b391ae087d5963095e9a440731078b00f68642.
-Arbre web : fb1906e8360a7e638730ed884afce74835b5c851.
-Arbre web/src : 8eb4e08f72fe014f469fda471746f216da833542.
-Worktree RECETTE détaché : /Users/morris/Projects/sfia-wt-next-recette-005ae2a5.
-Aucune migration entre main et ce SHA. Dernier fichier de schéma du candidat : 031_realization_continuity_operations.sql. Il n'a pas été appliqué dans ce cycle : les tables existaient déjà.
+Uniquement `tokens.css`. La page Documents devient une colonne qui prend la hauteur du shell, comme Exécution. Les panneaux s'étirent. La liste, l'historique et le corps de lecture défilent à l'intérieur. Le plafond de 560 px est retiré. Sous 1100 px, le défilement redevient celui de la page, pour éviter un double scroll empilé. Ratio 70/30 inchangé.
 
-Lien : https://github.com/mcleland147/sfia-workspace/tree/005ae2a59e3ebe0b74122105efca5a9a5e5ac5b9/projects/sfia-studio-next/web
+Aucun fichier d'admission D4/D7 modifié. `git diff` de `web/src/domains` et de `page.tsx` : vide.
 
-Verdict source : SOURCE CANDIDATE — REMOTE VERIFIED.
-Verdict environnement : ENV ROUTING COMPLETE.
+Après correction, même viewport :
 
-## Manifeste RECETTE
-
-- Lane : RECETTE.
-- Dépôt : mcleland147/sfia-workspace.
-- Branche source : fix/next-capability-effect-admission.
-- Base : 44130ac2236d207ab3f27d2b3f2ebbb3cc0aa372.
-- SHA servi : 005ae2a59e3ebe0b74122105efca5a9a5e5ac5b9.
-- SHA distant : identique.
-- Arbres : dépôt f3b391ae, web fb1906e8, web/src 8eb4e08f.
-- Build servi : rcVrBzLKyibCdaC_BUj22. Distinct du build DEV 1fb1I78fmanHXQwKVuj3n et de l'ancien build RECETTE IDaNdVguUqQuRuQIiLmOF.
-- Construction : 2026-12-05, 05:55 Europe/Paris, next build dans le worktree figé. La compilation a utilisé la base de test sfia_next_e2e sur le port 5433, jamais la base RECETTE.
-- PID : 21660, PPID 1.
-- URL : http://127.0.0.1:3200.
-- Répertoire : /Users/morris/Projects/sfia-wt-next-recette-005ae2a5/projects/sfia-studio-next/web.
-- Version technique : 0.0.0-dev.
-- STABLE : NOT AVAILABLE.
-- Version candidate sémantique : non attribuée.
-- Tag : N/A.
-- Schéma observé : 031, tables realization_interventions et technical_contracts présentes, aucune migration exécutée.
-- Base : 127.0.0.1:5434 / sfia_next_recette_ml4. Volume : sfia-next-recette-pg-data.
-- Dataset : 34 projets conservés, dont Procura.
-- Login de test : 0. Recherche web : inchangée, déjà active sur l'ancien processus.
-- Sauvegarde : /tmp/sfia-recette-pre-005ae2a5.dump, mode 600, 2 184 689 octets, TOC 414 lignes.
-- Restauration jetable : conteneur postgres:16-alpine retiré ensuite. 34 projets, document Procura, révision 1 AVAILABLE, contrat DRAFT v1 relus. Les GRANT vers sfia_admin_collector et sfia_finops_reader échouent sur ce conteneur vide. Ces deux rôles existent sur le cluster RECETTE. Aucune restauration n'a été faite dans RECETTE.
-- Rollback runtime : worktree /Users/morris/Projects/sfia-wt-next-recette-a981d4bf, build IDaNdVguUqQuRuQIiLmOF, environnement de l'ancien PID 95894 conservé. La base n'est pas à restaurer pour un simple retour de processus.
-- Preuves réutilisées : tests d'admission du candidat DEV, essai documentaire DEV-01 et préparation contractuelle DEV-02 déjà reçus par Morris.
-- Contrôles de ce cycle : identité, build, port, santé HTTP, base, comptages Procura, DEV inchangé.
-- Réserves : smoke authentifié non exécuté. Réserves du macro-lot conservées.
-- Décision : réception Morris en attente, après son essai documentaire.
-
-## Procura avant et après
-
-Projet proj_5b3c6334-f42a-44cd-b157-17e50ca04256 présent.
-Conversation conv_2ab58e41-17cd-41fe-9b87-4e7506239cb4 : 11 messages avant et après.
-Document doc_8918b034-f7e7-4c78-b880-713c77da9c35 : 1.
-Révision drev_679d0fae-72fb-4191-a718-eb0964773061 : v1 AVAILABLE, 11 019 caractères.
-Intervention riv_c191552d-f820-4a9b-92ca-4cab9eec8ec3 : OPEN.
-Contrat tctr_916d77f8-c56c-4881-a074-610afe7e2819 : DRAFT version 1.
-Tentatives : 0.
-Projets de la base : 34 avant et après.
-
-Aucun objet créé, clos ou supprimé.
-
-## Santé
-
-GET http://127.0.0.1:3200/login : 200, sans cookie.
-Journal de démarrage : 249 octets, aucune erreur, aucune chaîne de connexion.
-GET http://127.0.0.1:3100/login : 200. DEV PID 9900, build 1fb1I78fmanHXQwKVuj3n, base sfia_next_dev:5433, inchangé.
-
-AUTHENTICATED SMOKE NOT RUN. Le navigateur déjà ouvert porte la session DEV sur 127.0.0.1. L'ouvrir sur le port 3200 enverrait ce cookie à RECETTE. RECETTE n'a pas de login de test. Morris se connecte avec son propre accès.
+- Bibliothèque : 872 px, bas 1052, espace principal 1080, écart 28 px de padding.
+- Lecture : 872 px, corps 822 px, `max-height: none`, texte visible, actions visibles.
+- Exécution : panneau 828 px, bas 1064, écart 16 px. Pas de débordement horizontal.
 
 ## Git
 
-Diff produit : vide sur le worktree candidat et sur le worktree RECETTE.
-Seul suivi non commité du worktree candidat : .tmp-sfia-review/ préexistant, non inclus.
-Aucun push de branche produit.
+Branche `fix/next-capability-effect-admission`.
+Parent : `005ae2a59e3ebe0b74122105efca5a9a5e5ac5b9`.
+HEAD publié : `131f4eac1fac490b6ecf21d712bbcea7ab475ad5`.
+Base main : `44130ac2236d207ab3f27d2b3f2ebbb3cc0aa372`.
+Arbre web : `4826bf91dc18bde15de791fa0e175c213a7820c6`.
+Arbre web/src : `1d262263d52eb9b813be06cc328e93f83a59f776`.
+Distant vérifié égal au HEAD.
+Lien : https://github.com/mcleland147/sfia-workspace/tree/131f4eac1fac490b6ecf21d712bbcea7ab475ad5/projects/sfia-studio-next/web
+
+Verdict source : DEV SOURCE PUBLISHED — REMOTE VERIFIED.
+
+## Runtimes
+
+DEV : http://127.0.0.1:3100, PID 32175, build `PXCKhpdrWxkWlx10a-oTs`, base `sfia_next_dev:5433`, SHA `131f4eac`.
+RECETTE : http://127.0.0.1:3200, PID 33403, build `XMT3gYy4lti5CIgYu3bWO`, base `sfia_next_recette_ml4:5434`, volume `sfia-next-recette-pg-data`, login de test 0. Le HTML de login contient ce build.
+Schéma 031, aucune migration.
+Ancien build RECETTE `rcVrBzLKyibCdaC_BUj22` et ancien environnement conservés pour un retour de processus.
+
+Sauvegarde : `/tmp/sfia-recette-pre-131f4eac.dump`, mode 600, 2 211 469 octets. Preuve jetable : 34 projets et 2 documents Procura relus, conteneur retiré. Les GRANT d'administration échouent sur le conteneur vide ; les rôles existent sur RECETTE. Aucune restauration dans RECETTE.
+
+## Procura
+
+Avant et après : 2 documents (`doc_8918b034` et `doc_25890667`), 2 révisions, 1 intervention, 1 contrat DRAFT v1 (`tctr_916d77f8`), 0 tentative, 34 projets.
+
+## Tests
+
+`vitest run tests/unit/capability-effect-admission.test.ts` : 3 passed.
+`next build` DEV et RECETTE : compilés, types vérifiés, avertissements préexistants.
+La suite Playwright `documents-bibliotheque-08.spec.ts` n'a pas été relancée. La preuve de hauteur est la mesure du runtime servi.
+AUTHENTICATED SMOKE RECETTE NOT RUN : le navigateur ouvert porte la session DEV.
 
 ## Verdict
 
-RECETTE DELIVERED WITH RESERVES — READY FOR MORRIS TEST
-N02 BLOCKED. N03 ON HOLD. NO RELEASE. NOT ADOPTED.
-La réception RECETTE n'est pas prononcée.
+READY WITH RESERVES — UX FIX DELIVERED
+Réception visuelle Morris en attente. N02 BLOCKED. N03 ON HOLD. NOT ADOPTED.
