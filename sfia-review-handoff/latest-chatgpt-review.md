@@ -1,114 +1,179 @@
-# Review Pack — qualité éditoriale du Journal et de la restitution
+# Review Pack FULL — SFIA Studio Next
 
-Date : 05/12/2026. GO Morris : macro-lot unique des sept observations d'Equipéo.
+Date : 2026-12-05 19:54 CET
+Cycle : correction bornée du lot qualité éditoriale
+Profil : Critical
+Macro-lot : qualité éditoriale et contextualisation du Journal et de la restitution Nora
+Aucun nouveau macro-lot.
 
-## 1. Verdict
+## Mandat Morris
 
-JOURNAL EDITORIAL AND CONTEXTUAL QUALITY — SEMANTIC DECISION ENRICHMENT IMPLEMENTED — LEXICAL MOTIVATION TRIGGER REMOVED — RESTITUTION AND KNOWLEDGE QUALITY VERIFIED — AUTHORITY GATES PRESERVED — DEV DELIVERED — FULL SOURCE PUBLISHED — READY FOR CHATGPT REVIEW AND MORRIS DEV TEST — WITH RESERVES.
+Corriger les trois écarts fonctionnels relevés par la revue ChatGPT du candidat `84c668803efcda4fe455e7a90dc91da15eb9ed40` :
 
-La réception DEV n'est pas prononcée. DEV-01 et DEV-02 restent les verdicts du candidat f85b3391. DEV-03 et DEV-04 restent NOT RUN. Ce n'est pas une preuve LIVE de la compréhension de Nora.
+- F01 — une motivation proposée par Nora ne devient pas une provenance humaine observée par la seule présence du champ.
+- F02 — plusieurs effets réussis ne sont plus tous annoncés comme des arbitrages enregistrés.
+- F03 — une équivalence ne peut plus être annoncée comme une révision qui n'a pas eu lieu.
 
-## 2. Qualification SFIA
+Hors mandat, non traité : backfill, réécriture des décisions existantes, nettoyage DEV, migration, nouveau moteur, refonte des activités, budget de consultation, dettes de transition, N04, RECETTE, PR, merge, release, STABLE, ADOPTED.
 
-mcleland147/sfia-workspace, projects/sfia-studio-next. SEF v0.2. SFIA v2.6, cycle 8, CRITICAL, CAPA/EVOL. CKC method-candidate aa574926, sans autorité d'exécution. R5 IN PROGRESS. ML5 OPEN.
+## Git Truth Check
 
-## 3. Git Truth Check
+Worktree produit : `/Users/morris/Projects/sfia-wt-next-structured-output-20261205`
+Branche : `fix/next-structured-output-isolation`
+Avant correction : HEAD local et `origin` = `84c668803efcda4fe455e7a90dc91da15eb9ed40`
+Parent de ce candidat : `36c38192b5bd88fe0faddc01dccf8b44ec1fa1b9`
+`origin/main` : `c767ec60d52e0dedc6943fc278eb8dc25150f9cb`
+Arbre de travail propre avant modification. Aucun reset, rebase ou force push.
 
-Worktree /Users/morris/Projects/sfia-wt-next-structured-output-20261205. Branche fix/next-structured-output-isolation. HEAD local était f85b3391, arbre propre. Fast-forward uniquement vers 36c38192, delta documentaire de 3 fichiers, arbres web et web/src inchangés. Aucun rebase, reset, force push.
+Candidat publié :
 
-Candidat : 84c668803efcda4fe455e7a90dc91da15eb9ed40. Parent 36c38192b5bd88fe0faddc01dccf8b44ec1fa1b9. Remote égal. Arbre dépôt bb0a41e6ff359cd5adec037d883b9f4207a04043. Arbre Next 35e6fe07e62bd03b73ddb6dc887a90287b9a5109. Arbre web edaee2ef0112b32671eb879a8649f0952ce74b08. Arbre web/src 449f05aff2afbd788b7b7ec479b71152ab23028b.
+- SHA : `7c67913e2a2d6498eb879c64e79d38bf7b2190ab`
+- Parent : `84c668803efcda4fe455e7a90dc91da15eb9ed40`
+- Arbre dépôt : `58749d6cbde378541aa1700c0dfe96cec7c07bc2`
+- Arbre `projects/sfia-studio-next` : `82679316dac43f7e4bff1e60e71b73d35b8889ae`
+- Arbre `web` : `f5996674e4be94aff60336c7cfa6bb9ba441322a`
+- Arbre `web/src` : `496e1f99b5300ddc870e9f372047dc9cd7d8ea1a`
+- Push fast-forward : `84c66880..7c67913e` sur `fix/next-structured-output-isolation`
+- Distant vérifié égal au HEAD local
+- Arbre de travail final propre
 
-Commit : https://github.com/mcleland147/sfia-workspace/commit/84c668803efcda4fe455e7a90dc91da15eb9ed40
-Branche : https://github.com/mcleland147/sfia-workspace/tree/fix/next-structured-output-isolation
+Commit : https://github.com/mcleland147/sfia-workspace/commit/7c67913e2a2d6498eb879c64e79d38bf7b2190ab
+Diff : https://github.com/mcleland147/sfia-workspace/compare/84c668803efcda4fe455e7a90dc91da15eb9ed40...7c67913e2a2d6498eb879c64e79d38bf7b2190ab
 
-Diff depuis 36c38192 : 19 fichiers, +581 / −130. Main reste c767ec60. Aucune PR, aucun merge.
+15 fichiers, +613 / −73. Aucun fichier créé. `ProjectJournal.tsx` et `journal.ts` n'ont pas été modifiés : le Journal affiche déjà le corps d'explication, et l'écriture durable reste l'écriture existante.
 
-## 4. Sources
+## Sources lues
 
-journal-editorial.ts, journal.ts, ProjectJournal.tsx, semantic-qualification.ts, pilotage-effect-restitution.ts, SafeMarkdown.tsx, activity-labels.ts, d4-read-tools.ts, knowledge/service.ts. Roadmap candidate 36c38192. Handoff 82accb24.
+Méthode et gouvernance déjà cadrées par le mandat. Constats confirmés dans le code de `84c66880` avant correction :
 
-## 5. Les sept observations
+- `conversation/service.ts` posait `epistemic=observed` et `contributionKind=pilot_confirmation` dès qu'`expressedMotivation` était non vide.
+- `journal-editorial-quality.pg.test.ts` écrivait cette provenance avec `sourceId=msg_absent_editorial`, sans message créé.
+- `pilotage-effect-restitution.ts` regroupait tous les effets `APPLIED` sous « J'ai enregistré N arbitrages ».
+- Le texte affiché venait de `pilotageBinding.statement`.
+- `capitalizeAcquis` retournait `AVAILABLE` sur une cible `CURRENT` du même Pilote et de la même préparation avant de traiter `supersedesAcquisId`.
+- L'appelant annonçait alors `SUPERSEDES:` pour tout `AVAILABLE` accompagné d'un identifiant de révision.
 
-1. Titres. composeDecisionDisplayTitle coupait l'énoncé à huit mots ou reprenait objectRef. Cause établie dans le code.
-2. Motivation. extractSourcedMotivationFromMessage ne lisait que le marqueur « Motivation : ». Cause établie. Le marqueur est retiré. Aucun lexique de substitution.
-3. Confirmations. Chaque décision APPLIED ajoutait « La décision a bien été enregistrée. » Cause établie dans effectSplit et le composeur.
-4. Activité. Plusieurs lignes DONE venaient d'effets et de consultations distincts, plus de libellés identiques pour les décisions. Les consultations restent des événements. Le libellé de décision reprend l'énoncé. LIMITED et PARTIAL ne sont pas recodés en DONE.
-5. Markdown. Une ligne vide entre deux items numérotés fermait la liste. Chaque item suivant ouvrait une nouvelle ol, donc recommençait à 1. Cause établie dans SafeMarkdown.
-6. Acquis. Un doublon de statement identique était déjà refusé. Une reformulation n'était pas une équivalence. Nora peut maintenant désigner un acquis existant comme EQUIVALENT. Sans cet identifiant, les deux formulations restent. Aucune similarité lexicale n'est une autorité.
-7. Consultation partielle. read_project_document_revision marque PARTIAL dès que l'extrait ne couvre pas tout le document, plafond 8 000 caractères, sans nouveau budget. Le libellé disait « Document consulté ». Il dit maintenant « Consultation partielle ». Ce n'est pas un défaut de lecture inventé, et ce n'est pas transformé en consultation complète. La source précise « Gestion du parc informatique Novalis » du tour Equipéo n'a pas été relue en base dans ce mandat.
+## F01 — motivation et intégrité épistémique
 
-## 6. Contrat retenu
+`qualifyDecisionEditorial` distingue trois issues :
 
-decisionPresentation sur l'intention : title, summary, expressedMotivation, contextualAnalysis. Facultatif. Même tour, pas d'appel fournisseur supplémentaire. Studio écrit une révision knowledge_decision_explanation_revisions après la décision, avec operationId idempotent. L'échec de cette écriture ne défait pas la décision. L'énoncé, objectRef et l'ancrage ne sont pas réécrits.
+1. Motivation attribuée au Pilote. Chaque extrait cité, d'au moins douze caractères, est présent dans le message persisté, et le tour a un identifiant de message USER. La formulation finale peut reformuler l'extrait. L'inclusion ne prouve pas que l'interprétation est juste.
+2. Lecture de Nora. Une motivation proposée sans extrait recevable est conservée dans l'analyse, sous « Lecture de Nora, distincte de l'arbitrage du Pilote ».
+3. Motivation non établie. Ni motivation attribuée, ni analyse.
 
-Le document d'explication commence par une ligne JSON de format, écrite par Studio. Le Journal n'affiche que la prose qui suit. Trois cas : motivation exprimée, lecture de Nora distincte, motivation non établie.
+La provenance humaine n'est écrite que dans le premier cas : `sourceKind=message`, `sourceId` du message du tour, `pilot_confirmation`, `observed`. Sinon : `sourceKind=nora`, `nora_analysis`, `hypothesized`. Aucun identifiant de message absent n'est fabriqué.
 
-Sans titre éditorial, le titre est « Arbitrage sans titre éditorial », sauf si objectRef est déjà un libellé court qui n'est pas un identifiant technique. L'énoncé officiel reste entier dans « Le choix ».
+Une `decisionPresentation` sans titre ou résumé utilisable, ou dont les champs ne sont pas des chaînes, est retirée avant la validation. Le reste de la qualification demeure. L'écriture de l'explication reste dans un `try/catch` après la décision : un échec éditorial ne défait pas l'acte D6.
 
-## 7. Restitution et activité
+Aucun marqueur lexical, aucun dictionnaire, aucun second appel fournisseur.
 
-Deux effets APPLIED produisent une seule annonce : « J'ai enregistré 2 arbitrages » suivie des énoncés. Un REJECTED du même tour reste une section séparée. Une décision seule dit « C'est enregistré : » suivi de son énoncé, pas deux fois la même phrase générique.
+Limite assumée : `appendDecisionExplanationRevision` reste un écrivain. Le contrôle est sur le chemin conversationnel qui l'appelle. Un appel interne préconstruit peut encore fournir une provenance. Le test PostgreSQL ne s'en sert plus comme preuve.
 
-## 8. Markdown
+## F02 — restitution des effets mixtes
 
-Entrée :
+`composePilotageEffectRestitution` ne regroupe que des `RECORD_DECISION` consécutifs et réussis. Une proposition, une rétention, une révision, une ouverture, une clôture ou une transition appliquée conserve sa phrase propre. `REVISE_DECISION` dit « La décision a été révisée ». Les statuts `ALREADY_APPLIED`, `REJECTED`, `NOT_EXECUTED`, `CONFLICT` et `UNKNOWN` restent après les réussites et ne sont pas absorbés.
 
-1. Cadrage
+`displayedStatement` préfère `officialStatement`, relu sur `human_decisions` pour le projet et le Pilote du tour. La formulation portée par la qualification n'est affichée comme énoncé enregistré que si cette relecture est vide.
 
-2. Construction
+Les activités restent une ligne par effet, via `pilotageEffectActivityFacts`. Le moteur d'activité n'est pas refondu.
 
-3. Vérification
+## F03 — équivalence des acquis
 
-Sortie du moteur réel : une seule balise ol, trois li. Navigateur http://127.0.0.1:3199/sfia-markdown-lists.html : tag OL, trois LI, list-style decimal sur chacun. Un item indenté reste dans le parent. Un paragraphe après une ligne vide sort de la liste. Un lien javascript: n'est pas émis.
+`maybeCapitalizeFromExchange` refuse avant écriture toute combinaison `EQUIVALENT` avec `supersedesAcquisId`, `REVISION` avec `equivalentAcquisId`, ou les deux identifiants ensemble. Motif : `EQUIVALENCE_AND_REVISION`. Aucune annonce `SUPERSEDES`.
 
-## 9. Connaissance
+`capitalizeAcquis` :
 
-capitalizeAcquis refuse déjà un statement CURRENT identique. Si knowledgeRelation vaut EQUIVALENT et que equivalentAcquisId désigne un acquis CURRENT de la préparation, aucune nouvelle ligne n'est créée et l'ancienne formulation reste. Une contradiction continue d'utiliser materialContradiction. Une révision continue d'utiliser supersedesAcquisId. Rien n'est effacé dans l'historique.
+- cible absente, autre préparation, autre Pilote ou non `CURRENT` : `EQUIVALENT_TARGET_UNUSABLE`, aucune nouvelle ligne ;
+- sujet demandé différent du sujet courant : `EQUIVALENT_SUBJECT_MISMATCH` ;
+- nature demandée différente : `EQUIVALENT_KIND_DIFFERS` ;
+- équivalence valide : la ligne existante reste, l'énoncé n'est pas remplacé, `revised=false`, et un `sourceId` nouveau est ajouté à `relatedMessageIds` ;
+- doublon textuel exact alors qu'une autre cible devrait être révisée : `REVISION_NOT_PERFORMED`.
 
-## 10. Preuves
+`SUPERSEDES:` n'est émis que si le retour porte `revised=true`, c'est-à-dire après le remplacement propriétaire. Une relation de complément ou de contradiction n'emprunte pas le raccourci d'équivalence. Aucune fusion par similarité, aucune suppression d'historique.
 
-Unitaires : titres, document éditorial, restitution de deux arbitrages plus un refus, liste ordonnée, libellé partiel. 25 tests de ces fichiers, pass.
+## Preuves exécutées
 
-PostgreSQL sfia_next_e2e : décision « Les transferts intersites sont inclus dès la première version du MVP. », objectRef perimetre-mvp inchangé après l'explication. Titre lu : « Périmètre MVP — Transferts intersites ». Corps : « Motivation exprimée par le Pilote ». Seconde écriture du même operationId : idempotentReplay. Acquis équivalent : une seule ligne, statement d'origine conservé.
+PostgreSQL `sfia_next_e2e` uniquement. RECETTE et `sfia_next_dev` non utilisés par les tests.
 
-tsc : 39 erreurs historiques, aucune dans src. Build Next réussi.
+- `journal-editorial-quality.pg.test.ts` : 5 tests. Message USER réellement inséré. Attribution humaine seulement avec extrait présent. Lecture de Nora sans confirmation Pilote. Équivalence sans seconde ligne et avec source additionnelle. Combinaison équivalence et révision en échec, ligne `CURRENT` conservée, pas de `SUPERSEDES`. Cible absente, nature différente et sujet différent refusés.
+- `journal-decision-editorial.test.ts` : 7 tests. Présentation vide retirée, énoncé de décision conservé, qualification encore valide.
+- `editorial-restitution-markdown.test.ts` : 7 tests. Deux décisions groupées et refus visible. Proposition, rétention, révision et non-exécution distinctes. L'énoncé officiel prime sur la formulation proposée. `ALREADY_APPLIED` et clôture distincts.
+- Régression : `mp09-pilotage-multi-restitution` 12, `ensemble07` 8, `human-decision-formalization` 9, `structured-output-isolation` 21, `knowledge-semantic-consistency` 5, `journal-d4-revisions` 19. Tous passés.
+- `tsc --noEmit` : 39 erreurs, toutes dans `tests/`, aucune dans `src`. Référence historique inchangée.
+- `next build` réussi. Build servi : `aSNBE7hJ8uxFilQRelKpa`. Le chunk serveur compilé exporte `qualifyDecisionEditorial`.
 
-## 11. Autorité
+## Preuves non exécutées
 
-Les gates d'admission, de levée, de rétention de trajectoire, d'isolation documentaire et D7/D9 ne sont pas réécrits. Aucune nouvelle table. Aucune migration.
+Aucun tour LIVE auprès du fournisseur. Aucun parcours DEV-01, DEV-02, DEV-03 ou DEV-04 rejoué à la place de Morris. Aucune qualification REAL Git, Cursor ou dispatch. La compréhension sémantique de Nora sur un message naturel reste à observer dans DEV.
 
-## 12. Fichiers
+## Réserves
 
-19 fichiers. Créations : tests/integration/journal-editorial-quality.pg.test.ts et tests/unit/editorial-restitution-markdown.test.ts. Pas de nouveau moteur.
+- Un extrait présent autorise l'attribution. Il ne démontre pas que la reformulation est fidèle. Risque résiduel E01/E02 déjà accepté, non rouvert par un détecteur lexical.
+- Les explications déjà écrites sur `84c66880` ne sont pas migrées. Leur prose historique reste celle qui a été stockée.
+- L'écrivain d'explication, appelé hors du chemin conversationnel avec une provenance déjà construite, ne revérifie pas le message.
+- 39 erreurs TypeScript historiques. Données de qualification DEV conservées. Dettes de transition non traitées.
 
-## 13. Manifeste DEV
+Aucune de ces réserves n'est un échec technique observé de F01, F02 ou F03.
 
-URL http://127.0.0.1:3100. PID 13987. Build wC5F_JWFUlM2LN-lNVpHr. SHA 84c668803efcda4fe455e7a90dc91da15eb9ed40. Login HTTP 200. Version technique 0.0.0-dev. Version produit NOT AVAILABLE. Schéma 032, aucune migration de ce lot. PostgreSQL 127.0.0.1:5433 / sfia_next_dev. Documents forcés sur /Users/morris/.config/sfia-studio-next/dev/documents. Classification PATCH.
+## Manifeste DEV
 
-## 14. Rollback et RECETTE
+- URL : http://127.0.0.1:3100
+- SHA : `7c67913e2a2d6498eb879c64e79d38bf7b2190ab`
+- Build : `aSNBE7hJ8uxFilQRelKpa`
+- PID : 23964
+- Login : HTTP 200
+- Journal de démarrage : lane DEV
+- PostgreSQL : 127.0.0.1:5433, base `sfia_next_dev`, rôle `sfia_next_dev`
+- Colonne `human_decisions.human_expression_anchor` présente
+- Documents : `/Users/morris/.config/sfia-studio-next/dev/documents`
+- CWD du processus : worktree du candidat, `projects/sfia-studio-next/web`
+- Version technique : `0.0.0-dev`
+- Version produit, STABLE, candidate : NOT AVAILABLE
+- NO RELEASE
 
-Rollback : /tmp/sfia-dev-rollback-f85b3391-next, BUILD_ID CASKin0iYlMSsqw5Mmxw9. RECETTE PID 19349, port 3200, login 200. Aucune copie entre lanes.
+Rollback préparé avant remplacement, sans écraser les rollbacks antérieurs :
 
-## 15. Publication
+- `/tmp/sfia-dev-rollback-84c66880-next`
+- BUILD_ID `wC5F_JWFUlM2LN-lNVpHr`
 
-Push 36c38192..84c66880 sur fix/next-structured-output-isolation. Working tree propre. Le build servi est compilé après ce commit.
+## RECETTE
 
-## 16. Réserves
+Inchangée.
 
-Nora n'a pas été appelée en LIVE : le schéma permet decisionPresentation, les fixtures prouvent que Studio le range. Une reformulation non désignée par un identifiant d'acquis n'est pas fusionnée. Les décisions historiques ne sont pas réécrites. La consultation partielle d'un long document reste partielle par contrat de lecture, pas par une panne démontrée sur le document Equipéo. E01/E02 inchangés. DEV-03 et DEV-04 non exercés.
+- URL : http://127.0.0.1:3200
+- PID : 19349
+- Login : HTTP 200
+- CWD : `/Users/morris/Projects/sfia-wt-next-recette-2fcf4c71/projects/sfia-studio-next/web`
+- PostgreSQL : 127.0.0.1:5434, base et rôle `sfia_next_recette_ml4`
+- `human_expression_anchor` absente (0 colonne)
+- Aucune écriture, aucune migration
 
-## 17. Fake / Real
+## Scénarios Morris
 
-Fixtures, unitaires, PostgreSQL, rendu navigateur du HTML produit par SafeMarkdown. Aucun appel fournisseur. Aucune exécution Cursor.
+À exécuter dans DEV sur de nouveaux actes. Ne pas réécrire les décisions déjà présentes.
 
-## 18. Garde-fous
+1. Énoncer un arbitrage et sa raison dans le message. Attendu : décision officielle intacte, « Motivation exprimée par le Pilote », provenance du message.
+2. Laisser Nora proposer une raison absente du message. Attendu : « Lecture de Nora », pas une motivation du Pilote.
+3. Enregistrer un arbitrage sans raison établie. Attendu : « La motivation de cet arbitrage n'est pas établie. »
+4. Deux décisions ordinaires réussies. Attendu : une annonce groupée, les deux énoncés enregistrés.
+5. Une décision avec une proposition ou une rétention, et un cas avec un refus dans le même tour. Attendu : chaque nature reste nommée, le refus reste visible.
+6. Une connaissance équivalente à une ligne existante. Attendu : pas de doublon, pas d'annonce de révision, énoncé initial conservé.
+7. Retests proportionnés DEV-01 et DEV-02, puis reprise de DEV-03 et DEV-04. Le verdict de ces parcours n'est pas anticipé.
 
-Pas de marqueur lexical de motivation. Pas de nouveau budget. Pas de migration. Pas de gate D7/D9 retiré. RECETTE intacte. Pas de main, pas de PR.
+## Verdict
 
-## 19. Statuts
+JOURNAL EDITORIAL QUALITY — BOUNDED INTEGRITY AND RESTITUTION CORRECTIONS IMPLEMENTED — AUTHORITY GATES PRESERVED — DEV DELIVERED — FULL SOURCE PUBLISHED AND REMOTE VERIFIED — READY FOR CHATGPT REVIEW AND MORRIS DEV QUALIFICATION — WITH RESERVES
 
-N01 ACCEPTED WITH MINOR RESERVES. N02 ACCEPTED WITH RESERVES. N03 ACCEPTED WITH RESERVES. DEV-01 PASS WITH MINOR RESERVES sur f85b3391. DEV-02 PASS WITH RESERVES sur f85b3391. DEV-03 NOT RUN. DEV-04 NOT RUN. DEV RECEPTION NOT PRONOUNCED. N04-01 BLOCKED PENDING RECEPTION. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED. STOP avant réception DEV Morris.
+R5 IN PROGRESS. ML5 OPEN. DEV RECEPTION NOT PRONOUNCED. N04-01 BLOCKED PENDING RECEPTION. NO RELEASE. NOT ADOPTED.
 
-## 20. Instruction ChatGPT
+STOP avant réception DEV.
 
-Lire le commit 84c66880, le diff depuis 36c38192, et ce handoff en entier. Vérifier le retrait de « Motivation : », que l'énoncé D6 ne change pas, que deux réussites ne masquent pas un refus, et que PARTIAL n'est pas devenu une consultation complète. Proposer la reprise de DEV-03 et DEV-04, ou un blocage motivé. Aucun mandat RECETTE, aucune PR, aucun merge.
+## Instruction ChatGPT
+
+Avant conclusion, consulter :
+
+1. `7c67913e2a2d6498eb879c64e79d38bf7b2190ab` sur `fix/next-structured-output-isolation`
+2. le diff depuis `84c668803efcda4fe455e7a90dc91da15eb9ed40`
+3. `sfia-review-handoff/latest-chatgpt-review.md` sur `sfia/review-handoff`
+
+Vérifier la concordance du SHA distant, du build `aSNBE7hJ8uxFilQRelKpa` et du runtime 3100. Lire les trois corrections dans les sources, y compris les fichiers non reproduits ici. Distinguer la conformité de ce handoff, l'accessibilité des sources, la revue technique, et la qualification fonctionnelle qui reste à Morris.
