@@ -19,9 +19,9 @@ import {
 } from "@/domains/decisions/divergence-assist";
 import { toCommandResult } from "@/domains/pilotage/command-runner";
 import {
-  resolveLiftRestrictionTarget,
   resolveReviseDecisionTarget,
 } from "@/domains/pilotage/durable-target-resolve";
+import { EXPLICIT_PROTECTION_CLARIFICATION } from "@/domains/pilotage/human-act-admission";
 import type { IntentQualification } from "@/domains/pilotage/intent";
 import {
   executePilotageCommand,
@@ -491,35 +491,24 @@ export async function applyConversationalAuthority(input: {
     return outcomeFromCommand(command, "RECORD_DECISION", clientCommandKey);
   }
 
-  /** C06 — same owner LIFT resolver as classifyCommand (unique ACTIVE target). */
+  /**
+   * A conversational qualification may explain a lift. It does not perform it.
+   * The pilot uses the existing control on the exact restriction.
+   * classifyCommand refuses the same operation if this bridge is skipped.
+   */
   if (qualified.operation === "LIFT_RESTRICTION") {
-    const resolved = await resolveLiftRestrictionTarget(db, input.projectId, {
-      restrictionKindHint: qualified.restrictionKindHint,
-      restrictionTargetRefHint: qualified.restrictionTargetRefHint,
-      activeCycle: projection.cycle
-        ? { id: projection.cycle.id, cycleType: projection.cycle.cycleType }
-        : null,
-    });
-    if (!resolved.ok) {
-      return {
-        attempted: false,
-        intentClarity: "AMBIGUOUS",
-        intentReason: resolved.reason,
-        command: null,
-        humanDecisionCreated: false,
-        decisionId: null,
-        clarification: resolved.reason,
-        source: "clarification_only",
-        operation: "LIFT_RESTRICTION",
-        clientCommandKey,
-      };
-    }
-    const command = await executePilotageCommand(input.pilotId, input.projectId, {
-      ...base,
+    return {
+      attempted: false,
+      intentClarity: "AMBIGUOUS",
+      intentReason: EXPLICIT_PROTECTION_CLARIFICATION,
+      command: null,
+      humanDecisionCreated: false,
+      decisionId: null,
+      clarification: EXPLICIT_PROTECTION_CLARIFICATION,
+      source: "clarification_only",
       operation: "LIFT_RESTRICTION",
-      restrictionId: resolved.id,
-    });
-    return outcomeFromCommand(command, "LIFT_RESTRICTION", clientCommandKey);
+      clientCommandKey,
+    };
   }
 
   // FIX-08 — RETAIN: do not send orientation/trajectoryRevisionId/objective on USER_MESSAGE body

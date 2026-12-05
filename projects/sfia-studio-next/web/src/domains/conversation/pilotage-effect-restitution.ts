@@ -134,7 +134,9 @@ function effectSplit(effect: NonNullable<PilotageEffectView>): {
           ? "Un effet qui dépend d'une intention non admise n'a pas été exécuté."
           : effect.reasonCode === "HUMAN_ACT_UNANCHORED"
             ? "Cet acte n'a pas été enregistré : il n'est pas étayé par ton message."
-            : "Cette intention de gouvernance n'a pas été exécutée.",
+            : effect.reasonCode === "HUMAN_ACT_EXPLICIT"
+              ? "Cette levée ou ce retrait de protection n'a pas été exécuté. Le pilotage demande une confirmation sur la cible exacte."
+              : "Cette intention de gouvernance n'a pas été exécutée.",
         reason
           ? `Motif : ${reason}`
           : "Les conditions d'admission ne sont pas réunies.",

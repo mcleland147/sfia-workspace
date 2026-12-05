@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — référent vérifié dans l'ancrage
+
+Lorsqu'un acte conversationnel dépend d'un objet, `human_expression_anchor` reçoit l'identité et l'état lus par Studio. Une copie non vérifiée du référent fournisseur n'est pas conservée. Le Journal n'acquiert pas le droit de lever une restriction. Le contrat normatif n'est pas modifié.
+
 # Note factuelle — 05/12/2026 — ancrage des décisions
 
 Les décisions nouvelles portent `human_expression_anchor` lorsque l'acte vient de la conversation. Les décisions déjà en base restent nulles et ne changent pas d'état. Le Journal ne déduit pas une autorité d'un document. Le contrat normatif n'est pas modifié.

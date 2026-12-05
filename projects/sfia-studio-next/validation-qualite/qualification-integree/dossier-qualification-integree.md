@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## Actes sensibles et référents — 05/12/2026 — livré en DEV, non reçu
+
+La qualification conversationnelle ne lève plus une protection. Le référent d'un acte est celui que Studio a résolu, dans son état courant. Les gates D7/D9 et l'isolation documentaire restent. N04 n'est pas qualifié. NO RELEASE. NOT ADOPTED.
+
 ## Admission ancrée — 05/12/2026 — livrée en DEV, non reçue
 
 Le défaut d'un énoncé sans appui dans le message est fermé. Le résidu d'une citation authentique mal qualifiée reste accepté pour les arbitrages ordinaires. N03 n'est pas réécrit. N04 n'est pas qualifié. NO RELEASE. NOT ADOPTED.

@@ -54,8 +54,19 @@ const NEGATIVE = new Set<PilotageOperation>([
   "WITHDRAW_METHOD",
 ]);
 
-/** Structural floor for an excerpt. Not a lexicon of decision words. */
+/** Structural floor for an excerpt that stands alone. Not a lexicon of decision words. */
 const MIN_FRAGMENT_CHARS = 12;
+
+/**
+ * A lift always removes an active governance protection.
+ * Nora's qualification is not enough. The pilot uses the existing pilotage control.
+ */
+export const EXPLICIT_PROTECTION_CLARIFICATION =
+  "Cet acte modifie une protection de gouvernance. Il se confirme dans le pilotage, sur la cible exacte et son état courant. Aucune modification n'a été enregistrée.";
+
+export function operationAlwaysNeedsExplicitGesture(operation: string): boolean {
+  return operation === "LIFT_RESTRICTION";
+}
 
 export type HumanActProposal = {
   posture?: string;
@@ -74,6 +85,8 @@ export type HumanExpressionAnchor = {
   intentId: string;
   referentId: string | null;
   referentVersion: string | null;
+  /** Set only when Studio resolved the object. Never a copy of an unresolved proposal. */
+  referentKind: string | null;
 };
 
 export type HumanActAssessment =
@@ -89,6 +102,14 @@ function fragmentText(fragment: { text?: string } | string): string {
   return (fragment.text ?? "").trim();
 }
 
+export function humanActFragmentTexts(act: HumanActProposal | null | undefined): string[] {
+  return (act?.fragments ?? []).map(fragmentText).filter((text) => text.length > 0);
+}
+
+export function humanActDeclaresReferent(act: HumanActProposal | null | undefined): boolean {
+  return Boolean((act?.referentId ?? "").trim() || (act?.referentVersion ?? "").trim());
+}
+
 /**
  * Decide whether this operation may be recorded from this message.
  * `currentReferentVersion` is compared only when both sides are present.
@@ -100,6 +121,13 @@ export function assessHumanAct(input: {
   messageId: string;
   intentId: string;
   currentReferentVersion?: string | null;
+  /** Object and state token read by Studio. Replaces the supplier's referent when present. */
+  verifiedReferent?: { id: string; version: string; kind: string } | null;
+  /**
+   * Pre-wave check has no project state. A short excerpt is then left to the
+   * owner, who admits it only when a referent is actually resolved.
+   */
+  deferShortFragment?: boolean;
 }): HumanActAssessment {
   if (!humanActRequired(input.operation)) {
     return {
@@ -175,7 +203,7 @@ export function assessHumanAct(input: {
     };
   }
   const message = input.persistedMessage ?? "";
-  const fragments = (act.fragments ?? []).map(fragmentText).filter((text) => text.length > 0);
+  const fragments = humanActFragmentTexts(act);
   if (fragments.length === 0) {
     return {
       ok: false,
@@ -184,13 +212,14 @@ export function assessHumanAct(input: {
         "Aucun extrait de ton message n'étaie cet acte. Aucune décision n'a été enregistrée.",
     };
   }
+  const verified = input.verifiedReferent ?? null;
   for (const text of fragments) {
-    if (text.length < MIN_FRAGMENT_CHARS) {
+    if (text.length < MIN_FRAGMENT_CHARS && !verified && !input.deferShortFragment) {
       return {
         ok: false,
         reasonCode: "HUMAN_ACT_FRAGMENT_SHORT",
         clarification:
-          "L'extrait cité est trop court pour étayer un acte. Aucune décision n'a été enregistrée.",
+          "L'extrait cité est trop court pour étayer un acte sans objet établi. Aucune décision n'a été enregistrée.",
       };
     }
     if (!message.includes(text)) {
@@ -203,7 +232,7 @@ export function assessHumanAct(input: {
     }
   }
   const wanted = (act.referentVersion ?? "").trim();
-  const current = (input.currentReferentVersion ?? "").trim();
+  const current = (verified?.version ?? input.currentReferentVersion ?? "").trim();
   if (wanted && current && wanted !== current) {
     return {
       ok: false,
@@ -217,8 +246,9 @@ export function assessHumanAct(input: {
     messageId: input.messageId,
     fragments,
     intentId: input.intentId,
-    referentId: act.referentId?.trim() || null,
-    referentVersion: wanted || null,
+    referentId: verified?.id ?? null,
+    referentVersion: verified?.version ?? (current || null),
+    referentKind: verified?.kind ?? null,
   };
   return { ok: true, anchor, anchorJson: JSON.stringify(anchor) };
 }

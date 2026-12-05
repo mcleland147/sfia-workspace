@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint 05/12/2026 — actes sensibles et référents, réception DEV non prononcée
+
+IMPLEMENTED. Une qualification `LIFT_RESTRICTION`, même avec un fragment authentique, laisse la restriction `ACTIVE` et n'écrit pas de décision de levée. Le geste explicite sur la cible et la révision courante lève. Une révocation de la décision d'origine et un retrait de méthode couvert par `METHOD_USE` sont refusés sur le chemin conversationnel. Un référent unique courant est persisté avec l'état lu en base. Un référent inconnu, étranger, périmé, divergent ou non vérifiable est refusé. « Oui. » sans objet établi ne crée pas de décision. « Oui. » avec une seule trajectoire `PROPOSED` en crée une, ancrée sur cette trajectoire : le résidu sémantique de l'énoncé reste accepté. Une connaissance dépendante de la levée refusée n'est pas écrite ; une connaissance indépendante l'est. COVERAGE VERIFIED. DETERMINISTIC PROVEN sur ces contrôles. BEHAVIOR PROVEN non déclaré. Aucune migration. E01/E02 inchangés.
+
 ## Checkpoint 05/12/2026 — admission ancrée, réception DEV non prononcée
 
 IMPLEMENTED. Un `RECORD_DECISION` sans fragment dans le message n'écrit pas de décision. Un arbitrage explicite ancré écrit une décision `APPLICABLE` avec l'ancrage. La connaissance indépendante continue. COVERAGE VERIFIED sur les tests ciblés. DETERMINISTIC PROVEN pour l'ancrage et le refus. BEHAVIOR PROVEN non déclaré. E01 et E02 restent des caractérisations du risque accepté, pas des protections. Les gates D7/D9 n'ont pas été remplacés. Schéma 032 sur les bases de test et DEV seulement.

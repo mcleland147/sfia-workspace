@@ -2628,6 +2628,22 @@ export async function postUserMessageAndNora(
       isolatedDocumentRefusal = true;
       continue;
     }
+    if (refusal.reason.startsWith("HUMAN_ACT_EXPLICIT:")) {
+      pilotageEffectRecords.push({
+        attempted: false,
+        intentClarity: "AMBIGUOUS",
+        status: "NOT_EXECUTED",
+        reasonCode: "HUMAN_ACT_EXPLICIT",
+        reason:
+          "Cet acte modifie une protection de gouvernance. Il se confirme dans le pilotage, sur la cible exacte. Aucune modification n'a été enregistrée.",
+        decisionId: null,
+        source: "none",
+        semanticIntentId: refusal.intentId,
+        operation: qualification.intents.find((row) => row.id === refusal.intentId)?.parameters
+          .pilotageOperation,
+      });
+      continue;
+    }
     if (refusal.reason.startsWith("HUMAN_ACT_")) {
       pilotageEffectRecords.push({
         attempted: false,

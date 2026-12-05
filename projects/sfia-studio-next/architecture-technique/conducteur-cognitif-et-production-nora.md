@@ -1,3 +1,7 @@
+# Note factuelle — 05/12/2026 — geste explicite et référent résolu
+
+Nora peut qualifier une levée ou une approbation. Studio refuse l'exécution conversationnelle lorsqu'elle neutralise une protection active. Il résout le référent sur l'état durable avant d'admettre une approbation qui en dépend. Le schéma fournisseur n'ajoute pas de champ d'autorité.
+
 # Note factuelle — 05/12/2026 — admission ancrée
 
 Nora propose `humanAct` (posture et fragments). Studio vérifie les fragments sur le message chargé en base avant l'effet. Le motif documentaire forgé est retiré du JSON fournisseur avant la validation de récupération SDK. Le motif légitime d'un détachement réel est réécrit par Studio.

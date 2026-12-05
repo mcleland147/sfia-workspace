@@ -42,10 +42,19 @@ import {
 import type { IntentQualification } from "@/domains/pilotage/intent";
 import { loadDurableQualificationForUserMessage } from "@/domains/conversation/durable-qualification";
 import { matchPilotageIntentInQualification } from "@/domains/conversation/semantic-qualification";
-import { assessHumanAct, humanActRequired } from "@/domains/pilotage/human-act-admission";
 import {
+  assessHumanAct,
+  humanActDeclaresReferent,
+  humanActFragmentTexts,
+  humanActRequired,
+  operationAlwaysNeedsExplicitGesture,
+} from "@/domains/pilotage/human-act-admission";
+import {
+  conversationalProtectionBlock,
   resolveLiftRestrictionTarget,
+  resolvePresentedReferent,
   resolveReviseDecisionTarget,
+  resolveUniqueProposedTrajectory,
 } from "@/domains/pilotage/durable-target-resolve";
 import {
   PILOTAGE_OPERATIONS,
@@ -660,6 +669,26 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
       };
     }
 
+    if (
+      operationAlwaysNeedsExplicitGesture(matched.operation) ||
+      matched.operation === "REVOKE_DECISION" ||
+      matched.operation === "WITHDRAW_METHOD" ||
+      matched.operation === "REPLACE_METHOD"
+    ) {
+      const protection = await conversationalProtectionBlock(tx, input.projectId, {
+        operation: matched.operation,
+        decisionId: decisionId ?? matched.decisionId,
+      });
+      if (protection) {
+        return {
+          ok: false,
+          reasonCode: "INVALID",
+          reason: protection,
+          sourceActionKey: "REJECT|INVALID|EXPLICIT_GESTURE",
+        };
+      }
+    }
+
     let restrictionId: string | undefined;
     if (matched.operation === "LIFT_RESTRICTION") {
       const activeCycleRow = (
@@ -740,12 +769,51 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
           sourceActionKey: "REJECT|INVALID|statement-unbounded",
         };
       }
+      const fragments = humanActFragmentTexts(matched.humanAct);
+      const shortFragment = fragments.some((text) => text.length < 12);
+      const declaresReferent = humanActDeclaresReferent(matched.humanAct);
+      let verifiedReferent: { id: string; version: string; kind: string } | null = null;
+      if (declaresReferent || shortFragment) {
+        let referentId = matched.humanAct?.referentId ?? null;
+        const ownerTargetId =
+          matched.operation === "REVISE_DECISION" ? (decisionId ?? null) : null;
+        if (!referentId?.trim() && !ownerTargetId && shortFragment) {
+          if (matched.operation === "RECORD_DECISION" || matched.operation === "RETAIN_TRAJECTORY") {
+            const unique = await resolveUniqueProposedTrajectory(tx, input.projectId);
+            if (!unique.ok) {
+              return {
+                ok: false,
+                reasonCode: "AMBIGUOUS",
+                reason: unique.clarification,
+                sourceActionKey: `REJECT|HUMAN_ACT|${unique.reasonCode}`,
+              };
+            }
+            referentId = unique.referent.id;
+          }
+        }
+        const resolved = await resolvePresentedReferent(tx, input.projectId, {
+          referentId,
+          referentVersion: matched.humanAct?.referentVersion,
+          ownerTargetId,
+        });
+        if (!resolved.ok) {
+          return {
+            ok: false,
+            reasonCode: "AMBIGUOUS",
+            reason: resolved.clarification,
+            sourceActionKey: `REJECT|HUMAN_ACT|${resolved.reasonCode}`,
+          };
+        }
+        verifiedReferent = resolved.referent;
+      }
       const admission = assessHumanAct({
         operation: matched.operation,
         humanAct: matched.humanAct,
         persistedMessage: message.content,
         messageId: message.id,
         intentId: matched.intentId,
+        currentReferentVersion: verifiedReferent?.version ?? null,
+        verifiedReferent,
       });
       if (!admission.ok) {
         return {

@@ -920,12 +920,20 @@ export function refuseUnanchoredHumanActs(q: NoraTurnQualification, persistedMes
     if (intent.mode !== "REQUEST_EFFECT") continue;
     const operation = intent.parameters.pilotageOperation;
     if (!operation || !humanActRequired(operation)) continue;
+    if (operation === "LIFT_RESTRICTION") {
+      added.push({
+        intentId: intent.id,
+        reason: `HUMAN_ACT_EXPLICIT:${intent.id}`.slice(0, 240),
+      });
+      continue;
+    }
     const admission = assessHumanAct({
       operation,
       humanAct: intent.parameters.humanAct,
       persistedMessage,
       messageId: "pending",
       intentId: intent.id,
+      deferShortFragment: true,
     });
     if (admission.ok) continue;
     added.push({

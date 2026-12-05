@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 05/12/2026 — admission ancrée des actes humains
+## ÉTAT COURANT — 05/12/2026 — actes sensibles et référents vérifiés
+
+Une levée de restriction, la révocation de la décision qui la fonde, et le retrait ou le remplacement d'une méthode nommée par une restriction active ne s'exécutent plus depuis la seule qualification de Nora. Le bouton existant du pilotage reste le geste explicite. Une décision ordinaire reste conversationnelle. Le référent d'un acte est résolu sur l'état durable du projet ; une version absente, périmée, étrangère ou ambiguë ne crée pas d'effet. Aucune migration nouvelle. Le résidu sémantique ordinaire E01/E02 reste accepté. La réception DEV n'est pas prononcée. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
+## État précédent — 05/12/2026 — admission ancrée des actes humains
 
 Morris a validé l'admission : posture établie, fragments authentiques du message persisté, cible résolue, pas de détecteur lexical, pas de second modèle, pas de confirmation systématique. Le résidu sémantique est accepté pour les arbitrages ordinaires. Les gates D7/D9 restent. Une colonne nullable `human_expression_anchor` est ajoutée, sans backfill. La réception DEV n'est pas prononcée. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
 

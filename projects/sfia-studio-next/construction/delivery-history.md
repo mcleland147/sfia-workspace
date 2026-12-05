@@ -1,3 +1,7 @@
+## Complément DEV — 05/12/2026 — protections et référents
+
+La conversation peut expliquer une levée. Elle ne l'enregistre pas. Le même refus vaut pour une commande directe `USER_MESSAGE`. L'interaction explicite du panneau, sur la restriction du projet et la révision courante, lève toujours. Un référent est lu dans les décisions, restrictions, trajectoires, cycles ou méthodes du projet. L'ancrage persiste l'identité et l'état vus par Studio. Schéma 032 inchangé. RECETTE non touchée.
+
 ## Livraison DEV — 05/12/2026 — ancrage des actes humains
 
 Un acte conversationnel D5/D6 n'est enregistré que si les extraits cités figurent dans le message USER persisté. Le propriétaire recontrôle ce point, y compris hors du pont conversationnel. `PROPOSE_TRAJECTORY` ne devient pas une décision. Les décisions historiques restent sans ancrage. Une question citée exactement et qualifiée à tort comme établie peut encore passer : risque accepté, non présenté comme bloqué. Migration 032 additive. RECETTE non migrée.

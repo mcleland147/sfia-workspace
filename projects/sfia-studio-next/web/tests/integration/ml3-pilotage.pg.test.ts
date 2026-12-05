@@ -2443,11 +2443,12 @@ describe("PostgreSQL ML3 pilotage and decisions", () => {
         preQualified: preQualifiedForConvAuth(content),
         clientTurnKey: `cr-c06-pos-${newId("turn")}`,
       });
-      expect(outcome.attempted).toBe(true);
+      expect(outcome.attempted).toBe(false);
       expect(outcome.operation).toBe("LIFT_RESTRICTION");
-      expect(outcome.command?.status).toMatch(/APPLIED|ALREADY_APPLIED/);
+      expect(outcome.humanDecisionCreated).toBe(false);
+      expect(outcome.clarification ?? "").toMatch(/protection de gouvernance/);
       const after = await getPilotageProjection(pilotId, projectId);
-      expect(after.restrictions.filter((r) => r.status === "ACTIVE")).toHaveLength(0);
+      expect(after.restrictions.filter((r) => r.status === "ACTIVE")).toHaveLength(1);
       expect(after.cycle?.status).toBe("ACTIVE");
     });
 
@@ -2797,11 +2798,11 @@ Une fois cette décision appliquée, confirme-moi ce qui a réellement été enr
         preQualified: __pre_liftMsg,
         clientTurnKey: `live-c06-${newId("turn")}`,
       });
-      expect(lifted.attempted).toBe(true);
+      expect(lifted.attempted).toBe(false);
       expect(lifted.operation).toBe("LIFT_RESTRICTION");
-      expect(lifted.command?.status).toMatch(/APPLIED|ALREADY_APPLIED/);
+      expect(lifted.humanDecisionCreated).toBe(false);
       const afterC06 = await getPilotageProjection(pilotId, projectId);
-      expect(afterC06.restrictions.filter((r) => r.status === "ACTIVE")).toHaveLength(0);
+      expect(afterC06.restrictions.filter((r) => r.status === "ACTIVE")).toHaveLength(1);
       expect(afterC06.cycle?.status).toBe("ACTIVE");
       expect(afterC06.cycle?.cycleType).toBe("CADRAGE");
     });

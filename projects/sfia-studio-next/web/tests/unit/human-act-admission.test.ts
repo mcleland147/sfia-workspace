@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   assessHumanAct,
   humanActRequired,
+  operationAlwaysNeedsExplicitGesture,
 } from "@/domains/pilotage/human-act-admission";
 
 const MESSAGE = "Je décide que le premier incrément n'intégrera pas de catalogue.";
@@ -112,6 +113,43 @@ describe("human act admission", () => {
     const question = "Est-ce qu'on devrait exclure le catalogue ?";
     const result = admit(question, "RECORD_DECISION", "ESTABLISHED", [question]);
     expect(result.ok).toBe(true);
+  });
+
+  it("R08 admits a short approval only when Studio resolved the referent", () => {
+    const message = "Oui.";
+    const missing = assessHumanAct({
+      operation: "RECORD_DECISION",
+      humanAct: { posture: "ESTABLISHED", fragments: [{ text: message }] },
+      persistedMessage: message,
+      messageId: "msg_1",
+      intentId: "decide",
+    });
+    expect(missing.ok).toBe(false);
+    if (!missing.ok) expect(missing.reasonCode).toBe("HUMAN_ACT_FRAGMENT_SHORT");
+    const admitted = assessHumanAct({
+      operation: "RECORD_DECISION",
+      humanAct: {
+        posture: "ESTABLISHED",
+        fragments: [{ text: message }],
+        referentId: "nora-copy",
+      },
+      persistedMessage: message,
+      messageId: "msg_1",
+      intentId: "decide",
+      verifiedReferent: { id: "trj_studio", version: "PROPOSED@1", kind: "trajectory" },
+    });
+    expect(admitted.ok).toBe(true);
+    if (admitted.ok) {
+      expect(admitted.anchor.referentId).toBe("trj_studio");
+      expect(admitted.anchor.referentVersion).toBe("PROPOSED@1");
+      expect(admitted.anchor.referentKind).toBe("trajectory");
+      expect(admitted.anchorJson).not.toContain("nora-copy");
+    }
+  });
+
+  it("a lift is not an ordinary conversational act", () => {
+    expect(operationAlwaysNeedsExplicitGesture("LIFT_RESTRICTION")).toBe(true);
+    expect(operationAlwaysNeedsExplicitGesture("RECORD_DECISION")).toBe(false);
   });
 
   it("E02 characterizes an authentic but unrelated excerpt", () => {
