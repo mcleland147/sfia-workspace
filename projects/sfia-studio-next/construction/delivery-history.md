@@ -1,3 +1,7 @@
+## Complément DEV — 06/12/2026 — observations éditoriales jusqu'à la relecture
+
+Parent `5f7c7466`. Le garde-fou SDK transporte l'observation Studio calculée avant le retrait des champs. Une relecture durable conserve UNUSABLE, PARTIAL et les champs écartés. Une note fournie par le modèle est ignorée. Une proposition nouvelle sans orientation métier est refusée, sans recopier le résumé. Une décision déjà présente sur un schéma 031 garde son identité et son énoncé après 032, avec une ancre nulle. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note.
+
 ## Complément DEV — 06/12/2026 — fiabilité des productions de pilotage
 
 Diagnostic N04 `tcmd_6478194b` : la rétention est valide et la qualification persistée n'a pas de `decisionPresentation`. Le résumé d'intention a été stocké comme orientation. Ce candidat demande la présentation sur chaque décision typée sans en faire une condition d'enregistrement, distingue une présentation non établie d'une écriture non conservée, et enregistre `trajectoryOrientation` sans recopier le résumé. Le runner de migration applique 032. Aucune réécriture de Procura ni d'Equipéo. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note.

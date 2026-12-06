@@ -547,3 +547,130 @@ describe("structured output documentary isolation", () => {
     expect(value.documentProposal).toBeUndefined();
   });
 });
+
+function decisionIntent(
+  id: string,
+  operation: string,
+  presentation?: Record<string, unknown> | null,
+) {
+  return intent(id, operation === "RECORD_DECISION" ? "d6.human_decision" : "d5.pilotage_command", {
+    summary: `Demande ${id}`,
+    parameters: {
+      pilotageOperation: operation,
+      statement: operation === "RECORD_DECISION" ? "Énoncé officiel distinct." : undefined,
+      objectRef: operation === "RETAIN_TRAJECTORY" ? "trj_designated" : undefined,
+      ...(presentation === undefined ? {} : { decisionPresentation: presentation }),
+    },
+  });
+}
+
+describe("editorial observation through the SDK guard", () => {
+  it("keeps ABSENT when the model omits the presentation and forges USABLE", async () => {
+    const outcome = await runSdk(
+      envelope({
+        editorialProduction: [{ intentId: "retain", outcome: "USABLE", droppedFields: [] }],
+        intents: [decisionIntent("retain", "RETAIN_TRAJECTORY")],
+      }),
+    );
+    expect(outcome.ok).toBe(true);
+    const output = outcome.result?.finalOutput as NoraTurnQualification;
+    expect(output.editorialProduction).toEqual([
+      { intentId: "retain", outcome: "ABSENT", droppedFields: [] },
+    ]);
+    expect(outcome.capture.editorialProduction).toEqual(output.editorialProduction);
+  });
+
+  it("keeps UNUSABLE after the SDK strips an empty presentation", () => {
+    const recovered = isolate(
+      envelope({
+        intents: [decisionIntent("retain", "RETAIN_TRAJECTORY", { title: "", expressedMotivation: "  " })],
+      }),
+    );
+    expect(recovered.value?.editorialProduction).toEqual([
+      { intentId: "retain", outcome: "UNUSABLE", droppedFields: ["title", "expressedMotivation"] },
+    ]);
+    const reread = validateNoraTurnQualification(recovered.value, {
+      preserveServerEditorialNotes: true,
+    });
+    expect(reread.ok).toBe(true);
+    if (!reread.ok) return;
+    expect(reread.value.editorialProduction).toEqual(recovered.value?.editorialProduction);
+    expect(reread.value.intents[0]?.parameters.decisionPresentation).toBeUndefined();
+  });
+
+  it("keeps PARTIAL and the dropped title through the SDK and a durable reread", async () => {
+    const raw = envelope({
+      intents: [
+        decisionIntent("record", "RECORD_DECISION", {
+          title: "x".repeat(90),
+          expressedMotivation: "Éviter le blocage pendant les absences.",
+        }),
+      ],
+    });
+    const outcome = await runSdk(raw);
+    expect(outcome.ok).toBe(true);
+    const output = outcome.result?.finalOutput as NoraTurnQualification;
+    expect(output.editorialProduction?.[0]).toEqual({
+      intentId: "record",
+      outcome: "PARTIAL",
+      droppedFields: ["title"],
+    });
+    expect(output.intents[0]?.parameters.decisionPresentation?.expressedMotivation).toMatch(/absences/);
+    expect(output.intents[0]?.parameters.decisionPresentation?.title).toBeUndefined();
+    const stored = validateNoraTurnQualification(output, { preserveServerEditorialNotes: true });
+    expect(stored.ok).toBe(true);
+    if (!stored.ok) return;
+    expect(stored.value.editorialProduction).toEqual(output.editorialProduction);
+    expect(stored.value.intents[0]?.parameters.decisionPresentation?.title).toBeUndefined();
+  });
+
+  it("does not carry the notes of an abandoned attempt onto the retained output", () => {
+    const agent = {
+      processFinalOutput(_output: string): unknown {
+        throw new Error(SDK_REDACTED_FINAL_OUTPUT_MESSAGE);
+      },
+    };
+    const capture = bindLiveStructuredOutputGuard(agent);
+    agent.processFinalOutput(
+      JSON.stringify(
+        envelope({
+          intents: [decisionIntent("old", "RETAIN_TRAJECTORY", { title: "" })],
+        }),
+      ),
+    );
+    const kept = agent.processFinalOutput(
+      JSON.stringify(
+        envelope({
+          intents: [
+            decisionIntent("kept", "RECORD_DECISION", {
+              title: "Suppléance",
+              summary: "Portée du suppléant.",
+              expressedMotivation: "Le Pilote veut éviter le blocage.",
+            }),
+          ],
+        }),
+      ),
+    ) as NoraTurnQualification;
+    expect(kept.editorialProduction?.map((row) => row.intentId)).toEqual(["kept"]);
+    expect(capture.editorialProduction.map((row) => row.intentId)).toEqual(["kept"]);
+    expect(kept.editorialProduction?.[0]?.outcome).toBe("USABLE");
+  });
+
+  it("keeps each intent's observation separate", () => {
+    const recovered = isolate(
+      envelope({
+        intents: [
+          decisionIntent("retain", "RETAIN_TRAJECTORY"),
+          decisionIntent("record", "RECORD_DECISION", {
+            title: "y".repeat(90),
+            summary: "Portée.",
+          }),
+        ],
+      }),
+    );
+    expect(recovered.value?.editorialProduction).toEqual([
+      { intentId: "retain", outcome: "ABSENT", droppedFields: [] },
+      { intentId: "record", outcome: "PARTIAL", droppedFields: ["title"] },
+    ]);
+  });
+});

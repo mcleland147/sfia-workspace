@@ -8,6 +8,10 @@
 
 **Restes et limites :** analyse Nora seule, nouvel objectif/cycle et non-duplication des actes typés à retester naturellement ; échec éditorial réel PostgreSQL non provoqué (preuve déterministe de restitution), D7/D9 REAL non qualifiés, replay bas niveau CONFLICT possible ; synthèses trop répétitives, incohérence RH et acquis potentiellement redondants à surveiller. Les réserves transverses historiques restent ouvertes. Lecture DB de clôture à effectuer ; pas d'ADOPTED, pas de qualification globale. N04 Procura reprend en RECETTE après livraison du candidat figé, préservation des données et migration 032 existante vérifiée. Voir [dossier](../qualification-integree/dossier-qualification-integree.md). R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE.
 
+## Checkpoint 06/12/2026 — observations éditoriales du garde-fou SDK
+
+IMPLEMENTED. ABSENT, UNUSABLE et PARTIAL traversent le garde-fou, y compris le rejet local du SDK, puis une relecture durable. Une note USABLE forgée par le modèle sur une présentation absente est ignorée. Une proposition sans `trajectoryOrientation` ne crée pas de trajectoire et ne copie pas le résumé. Une décision jetable APPLICABLE survit à 032 avec une ancre NULL. DETERMINISTIC PROVEN sur ces chemins injectés. Production LIVE de Nora non prouvée.
+
 ## Checkpoint 06/12/2026 — productions de pilotage
 
 IMPLEMENTED sur qualifications injectées. Une rétention sans présentation reste enregistrée, sans explication inventée, avec la phrase « n'a pas pu être établie ». Une présentation partielle conserve la motivation. Une proposition stocke `trajectoryOrientation` et non le résumé de la demande, sans HumanDecision. Le runner annonce 001→032. COVERAGE VERIFIED sur ces contrats. La production spontanée de Nora n'est pas prouvée. J03 OPEN. J05 naturel NOT RUN. RECETTE non modifiée.

@@ -983,6 +983,12 @@ export const SDK_REDACTED_FINAL_OUTPUT_MESSAGE =
 export type LiveStructuredOutputCapture = StructuredOutputInspection & {
   sdkRedacted: boolean;
   recoveredLocallyValid: boolean;
+  /** Studio observation for this generation only. Never copied from the model. */
+  editorialProduction: Array<{
+    intentId: string;
+    outcome: "ABSENT" | "UNUSABLE" | "PARTIAL" | "USABLE";
+    droppedFields: string[];
+  }>;
 };
 
 /**
@@ -991,6 +997,18 @@ export type LiveStructuredOutputCapture = StructuredOutputInspection & {
  * A locally valid qualification is returned instead of the redacted failure.
  * An invalid qualification is still rejected. No provider retry.
  */
+function attachStudioEditorialNotes<T>(
+  value: T,
+  notes: Array<{
+    intentId: string;
+    outcome: "ABSENT" | "UNUSABLE" | "PARTIAL" | "USABLE";
+    droppedFields: string[];
+  }>,
+): T {
+  if (!notes.length || !value || typeof value !== "object" || Array.isArray(value)) return value;
+  return { ...(value as Record<string, unknown>), editorialProduction: notes } as T;
+}
+
 export function bindLiveStructuredOutputGuard(agent: {
   processFinalOutput?: (output: string) => unknown;
 }): LiveStructuredOutputCapture {
@@ -1005,6 +1023,7 @@ export function bindLiveStructuredOutputGuard(agent: {
     adjusted: false,
     sdkRedacted: false,
     recoveredLocallyValid: false,
+    editorialProduction: [],
   };
   if (typeof agent.processFinalOutput !== "function") return capture;
   const original = agent.processFinalOutput.bind(agent);
@@ -1019,15 +1038,29 @@ export function bindLiveStructuredOutputGuard(agent: {
     capture.documentProposalDetachReason = inspection.documentProposalDetachReason;
     capture.adjusted = inspection.adjusted;
     let prepared = output;
+    let studioNotes: Array<{
+      intentId: string;
+      outcome: "ABSENT" | "UNUSABLE" | "PARTIAL" | "USABLE";
+      droppedFields: string[];
+    }> = [];
     if (inspection.jsonValid) {
       try {
         const parsed = JSON.parse(output) as unknown;
-        const preparedValue = prepareLiveStructuredOutput(parsed).value;
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          // A model-supplied editorialProduction is not a Studio observation.
+          delete (parsed as { editorialProduction?: unknown }).editorialProduction;
+        }
+        const preparedPack = prepareLiveStructuredOutput(parsed);
+        studioNotes = preparedPack.editorialProduction;
+        capture.editorialProduction = studioNotes;
+        const preparedValue = preparedPack.value;
         if (preparedValue && typeof preparedValue === "object" && !Array.isArray(preparedValue)) {
           const record = { ...(preparedValue as Record<string, unknown>) };
           // Provider JSON is not a source of Studio admission reasons.
           delete record.documentProposalIsolation;
           delete record.intentAdmissionRefusals;
+          delete record.editorialProduction;
+          if (studioNotes.length > 0) record.editorialProduction = studioNotes;
           prepared = JSON.stringify(record);
         } else {
           prepared = JSON.stringify(preparedValue);
@@ -1037,7 +1070,8 @@ export function bindLiveStructuredOutputGuard(agent: {
       }
     }
     try {
-      return original(prepared);
+      const accepted = original(prepared);
+      return attachStudioEditorialNotes(accepted, studioNotes);
     } catch (error) {
       const message = error instanceof Error ? error.message : "";
       capture.sdkRedacted = message.includes(SDK_REDACTED_FINAL_OUTPUT_MESSAGE);
@@ -1048,15 +1082,20 @@ export function bindLiveStructuredOutputGuard(agent: {
         } catch {
           throw error;
         }
-        const business = validateNoraTurnQualification(parsed);
+        const business = validateNoraTurnQualification(parsed, {
+          preserveServerEditorialNotes: true,
+        });
         if (business.ok) {
           capture.recoveredLocallyValid = true;
           if (!inspection.documentProposalDetachReason) {
             capture.rule = "sdk_rejected_locally_valid";
           }
-          return applyDocumentProposalIsolation(
-            business.value,
-            inspection.documentProposalDetachReason,
+          return attachStudioEditorialNotes(
+            applyDocumentProposalIsolation(
+              business.value,
+              inspection.documentProposalDetachReason,
+            ),
+            studioNotes,
           );
         }
       }
@@ -1675,9 +1714,16 @@ async function runLiveWithToolsInner(
       }
 
       // Composition visuelle conversationnelle gelée par décision Morris — 19/11/2026.
-      const validated = validateNoraTurnQualification(
-        stripVisualCompositionForFrozenReplies(maybeResult.finalOutput),
-      );
+      const finalOutput = stripVisualCompositionForFrozenReplies(maybeResult.finalOutput);
+      if (finalOutput && typeof finalOutput === "object" && !Array.isArray(finalOutput)) {
+        delete (finalOutput as { editorialProduction?: unknown }).editorialProduction;
+      }
+      const validated = validateNoraTurnQualification(finalOutput, {
+        preserveServerEditorialNotes: false,
+      });
+      if (validated.ok && structuredCapture && structuredCapture.editorialProduction.length > 0) {
+        validated.value.editorialProduction = structuredCapture.editorialProduction;
+      }
       if (validated.ok) {
         qualification = applyDocumentProposalIsolation(
           validated.value,

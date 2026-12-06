@@ -2,6 +2,8 @@
 
 **VALIDATED IN CONTENT BY MORRIS.** Construction livrée après `89e6f207`. Voir [décision](../../governance/decisions/2026-12-05-exclusivite-cognitive-nora.md) et [cartographie et contrat](../nora/cartographie-et-contrat-neutralite-linguistique-studio.md).
 
+**Suivi as-built — 06/12/2026, observation conservée.** L'état éditorial observé avant le retrait des champs inutilisables reste celui de la qualification relue. Une ancienne qualification sans cette note n'est pas présentée comme une absence prouvée côté fournisseur.
+
 **Suivi as-built — 06/12/2026, production éditoriale.** Une décision typée sans présentation exploitable reste enregistrée. Le fil et l'activité disent que la présentation n'a pas pu être établie. Ce n'est pas un échec d'écriture. Une écriture non conservée garde sa phrase distincte. Une motivation absente, lorsque le reste de la présentation est valide, n'est pas une alerte.
 
 **Suivi as-built — 06/12/2026, restitution groupée.** Lorsque plusieurs arbitrages sont restitués ensemble, l'insuffisance d'explication reste sous l'arbitrage qui la porte. L'activité de la décision enregistrée reste COMPLETED. L'activité de l'insuffisance est LIMITED et reprend la référence de cette décision. L'absence de présentation n'ajoute pas cette activité.

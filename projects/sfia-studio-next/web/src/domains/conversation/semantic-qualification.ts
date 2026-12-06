@@ -908,14 +908,70 @@ function collectEditorialProduction(
     else if (!report.kept) outcome = "UNUSABLE";
     else if (report.droppedFields.length > 0) outcome = "PARTIAL";
     else outcome = "USABLE";
-    const previous = prior.find((row) => row.intentId === intentId);
-    if (preserveUnusable && outcome === "ABSENT" && previous?.outcome === "UNUSABLE") {
-      out.push(previous);
-      continue;
-    }
     out.push({ intentId, outcome, droppedFields: report.droppedFields });
   }
   return out;
+}
+
+function presentationForIntent(record: unknown, intentId: string): unknown {
+  if (!record || typeof record !== "object" || Array.isArray(record)) return undefined;
+  const intents = (record as { intents?: unknown }).intents;
+  if (!Array.isArray(intents)) return undefined;
+  for (const intent of intents) {
+    if (!intent || typeof intent !== "object") continue;
+    if ((intent as { id?: unknown }).id !== intentId) continue;
+    const parameters = (intent as { parameters?: unknown }).parameters;
+    if (!parameters || typeof parameters !== "object") return undefined;
+    if (!("decisionPresentation" in parameters)) return undefined;
+    return (parameters as { decisionPresentation?: unknown }).decisionPresentation;
+  }
+  return undefined;
+}
+
+function droppedFieldsStillAbsent(presentation: unknown, droppedFields: string[]): boolean {
+  if (!presentation || typeof presentation !== "object" || Array.isArray(presentation)) return true;
+  const source = presentation as Record<string, unknown>;
+  return droppedFields.every((field) => {
+    const raw = source[field];
+    return typeof raw !== "string" || !raw.trim();
+  });
+}
+
+/** Keep a server note only when the current object still matches that observation. */
+function reconcileStudioEditorialNotes(
+  fresh: EditorialProductionRecord[],
+  prior: EditorialProductionRecord[],
+  record: unknown,
+  preservePrior: boolean,
+): EditorialProductionRecord[] {
+  if (!preservePrior) return fresh;
+  return fresh.map((item) => {
+    const previous = prior.find((row) => row.intentId === item.intentId);
+    if (!previous) return item;
+    const presentation = presentationForIntent(record, item.intentId);
+    if (
+      item.outcome === "ABSENT" &&
+      previous.outcome === "UNUSABLE" &&
+      presentation == null
+    ) {
+      return previous;
+    }
+    if (
+      item.outcome === "USABLE" &&
+      previous.outcome === "PARTIAL" &&
+      previous.droppedFields.length > 0 &&
+      droppedFieldsStillAbsent(presentation, previous.droppedFields)
+    ) {
+      return previous;
+    }
+    if (
+      item.outcome === previous.outcome &&
+      item.droppedFields.join("|") === previous.droppedFields.join("|")
+    ) {
+      return previous;
+    }
+    return item;
+  });
 }
 
 function sourceForQualificationParse(
@@ -931,17 +987,12 @@ function sourceForQualificationParse(
     ? (record.editorialProduction as EditorialProductionRecord[])
     : [];
   delete record.editorialProduction;
-  const notes = prepared.editorialProduction.map((item) => {
-    const previous = prior.find((row) => row.intentId === item.intentId);
-    if (
-      options?.preserveServerEditorialNotes === true &&
-      item.outcome === "ABSENT" &&
-      previous?.outcome === "UNUSABLE"
-    ) {
-      return previous;
-    }
-    return item;
-  });
+  const notes = reconcileStudioEditorialNotes(
+    prepared.editorialProduction,
+    prior,
+    record,
+    options?.preserveServerEditorialNotes === true,
+  );
   if (notes.length > 0) record.editorialProduction = notes;
   if (prepared.documentProposalDetachReason) {
     record.documentProposalIsolation = prepared.documentProposalDetachReason;
