@@ -1,3 +1,7 @@
+## Complément DEV — 06/12/2026 — restitution groupée des insuffisances éditoriales
+
+Parent `3e5c3bf1`. Revue `5ca8a59f`. R01, R03 et R04 acceptés. R02 accepté avec réserve. Dans un groupe de décisions, chaque note d'explication non conservée reste attachée à son arbitrage. L'activité de la décision APPLIED reste COMPLETED. L'insuffisance éditoriale est LIMITED, avec la même référence. Aucune note n'est ajoutée lorsqu'aucune insuffisance n'existe. Contrats de qualification et services propriétaires inchangés. Aucune migration. Données Equipéo non reprises. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note.
+
 ## Complément DEV — 06/12/2026 — contrat éditorial et objectif de cycle
 
 Parent `3c802f0a`. Revue `ab68d598`. Quatre écarts fermés dans le même lot ML5. Une présentation partielle conserve chaque contribution valide. Le titre de repli n'est pas enregistré comme un titre de Nora. Le résultat d'écriture de l'explication est distingué : enregistrée, absente, non conservée, échec, conflit. L'échec n'annule pas la décision. La reconnaissance lexicale de l'objectif de cycle est supprimée. L'absence est le jeton `CYCLE_OBJECTIVE_ABSENT`. L'énoncé d'ouverture ne reprend ni l'objectif ni le résumé. Aucune migration. Données Equipéo non reprises. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note.

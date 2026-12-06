@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint 06/12/2026 — restitution groupée des insuffisances éditoriales
+
+IMPLEMENTED sur les fonctions de restitution déjà consommées par le tour. Une, puis deux décisions APPLIED, avec une note, avec deux notes, avant ou après une opération typée, et avec un refus voisin : chaque note reste sous son arbitrage, une seule fois. L'activité de la décision reste COMPLETED. La note est LIMITED et porte la référence de cette décision. Sans note, aucune activité LIMITED n'est ajoutée. Un refus reste FAILED. DETERMINISTIC PROVEN sur ces fixtures. Pas de qualification LIVE. DEV-04 NOT RUN.
+
 ## Checkpoint 06/12/2026 — contrat éditorial partiel et objectif de cycle
 
 IMPLEMENTED. Une motivation, une analyse ou un titre valides se conservent séparément. Une présentation vide ou nulle est isolée sans rejeter la décision. AVAILABLE, y compris un rejeu idempotent, n'annonce pas un second texte. SKIPPED, FAILED, CONFLICT et une exception technique restituent que l'explication n'a pas été conservée. L'objectif « Ouvrir l'accès au référentiel fonctionnel aux équipes des sites pilotes. » est persisté tel quel. Sans objectif, le cycle porte `CYCLE_OBJECTIVE_ABSENT`. Sans énoncé, l'ouverture dit l'acte exécuté, pas la finalité. COVERAGE VERIFIED sur ces contrats injectés. Production spontanée de Nora non prouvée. DEV-04 NOT RUN.

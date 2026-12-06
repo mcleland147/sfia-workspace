@@ -1,5 +1,9 @@
 # SFIA Studio Next — Living Roadmap
 
+## ÉTAT COURANT — 06/12/2026 — restitution groupée des explications
+
+La revue de `3e5c3bf1` accepte R01, R03 et R04. La réserve R02 est fermée dans le consommateur de restitution : une insuffisance éditoriale reste visible dans un groupe de décisions, et son activité est LIMITED sans retirer le COMPLETED de la décision. La qualification naturelle Equipéo n'est pas reprise. DEV-04 reste reporté. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
 ## ÉTAT COURANT — 06/12/2026 — écarts résiduels du contrat éditorial
 
 La revue de `3c802f0a` a confirmé les corrections J01–J05 et laissé quatre écarts. Ils sont fermés : présentation partielle conservée, résultat d'écriture de l'explication restitué, reconnaissance lexicale de l'objectif supprimée, énoncé d'ouverture distinct de la finalité. La qualification naturelle Equipéo n'est pas reprise. DEV-04 reste reporté. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.

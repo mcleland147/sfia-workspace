@@ -61,16 +61,32 @@ function stripPreEffectHedges(text: string): string {
  * Natural métier restitution (MP-11 / Morris 2026-11-27).
  * Confirm only after Studio owner outcome; avoid technical « Résultat Studio » blocks.
  */
+function editorialNoteOf(effect: NonNullable<PilotageEffectView>): string {
+  return effect.editorialNote?.trim() ?? "";
+}
+
 function withEditorialNote(
   effect: NonNullable<PilotageEffectView>,
   lines: { conversation: string[]; activity: string[] },
 ): { conversation: string[]; activity: string[] } {
-  const note = effect.editorialNote?.trim();
+  const note = editorialNoteOf(effect);
   if (!note) return lines;
   return {
     conversation: [...lines.conversation, note],
-    activity: [...lines.activity, note],
+    activity: lines.activity,
   };
+}
+
+/** Keep the note on the same list item as the decision it belongs to. */
+function recordBullet(effect: NonNullable<PilotageEffectView>): string {
+  const statement = displayedStatement(effect) || "arbitrage";
+  const note = editorialNoteOf(effect);
+  if (!note) return `- ${statement}`;
+  const attached = note
+    .split("\n")
+    .map((line) => `  ${line}`)
+    .join("\n");
+  return `- ${statement}\n${attached}`;
 }
 
 function effectSplit(
@@ -208,7 +224,7 @@ export function pilotageEffectActivityFacts(
     if (!effect) return;
     const stEarly = (effect.status ?? "").toUpperCase();
     if (!effect.attempted && stEarly !== "NOT_EXECUTED") return;
-    const split = withEditorialNote(effect, effectSplit(effect));
+    const split = effectSplit(effect);
     const st = (effect.status ?? "UNKNOWN").toUpperCase();
     const status: PilotageActivityFact["status"] =
       st === "APPLIED"
@@ -221,6 +237,10 @@ export function pilotageEffectActivityFacts(
     const ownerRef = effect.decisionId?.trim() || null;
     for (const summary of split.activity) {
       out.push({ summary, status, ownerRef });
+    }
+    const note = editorialNoteOf(effect);
+    if (note && !split.activity.some((line) => line.trim() === note)) {
+      out.push({ summary: note, status: "LIMITED", ownerRef });
     }
   });
   return out;
@@ -253,7 +273,7 @@ export function composePilotageEffectRestitution(input: {
   let recordRun: Array<NonNullable<PilotageEffectView>> = [];
   const flushRecords = () => {
     if (recordRun.length > 1) {
-      const lines = recordRun.map((effect) => `- ${displayedStatement(effect) || "arbitrage"}`);
+      const lines = recordRun.map((effect) => recordBullet(effect));
       sections.push(`J'ai enregistré ${recordRun.length} arbitrages :\n${lines.join("\n")}`);
     } else if (recordRun.length === 1) {
       const facts = withEditorialNote(recordRun[0]!, effectSplit(recordRun[0]!, turn)).conversation;
