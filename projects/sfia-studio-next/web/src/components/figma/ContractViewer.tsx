@@ -159,7 +159,7 @@ export function ContractViewer(props: {
         </p>
         {c.blockedReasons && c.blockedReasons.some((reason) => reason !== "SOURCES_INSUFFICIENT") ? (
           <div data-testid="contract-diagnostics">
-            <p>Des conditions techniques restent à établir avant l'exécution.</p>
+            <p>Des conditions techniques restent à établir avant exécution.</p>
             <ul>
               {c.blockedReasons
                 .filter((reason) => reason !== "SOURCES_INSUFFICIENT")
@@ -171,7 +171,7 @@ export function ContractViewer(props: {
         ) : null}
         {c.blockedReasons?.includes("SOURCES_INSUFFICIENT") ? (
           <p className="fig-cv-meta" data-testid="contract-preparation-reserve">
-            La préparation n'a pas cité de source consultée. Cela n'empêche pas d'examiner le contrat.
+            La préparation ne cite aucune source consultée. Le contrat reste consultable.
           </p>
         ) : null}
       </header>
