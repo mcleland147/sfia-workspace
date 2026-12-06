@@ -20,6 +20,7 @@ import {
   resumablePreparedAttempt,
   type DecisionAttempt,
 } from "@/components/figma/realization-presentation";
+import { contractStatusAdmitsExecution } from "@/domains/execution/contract-execution-admission";
 import {
   type DossierComposerAttachment,
 } from "@/domains/conversation/dossier-composer-attachment";
@@ -1109,7 +1110,7 @@ export default function ProjectPage() {
       };
       setReadyContracts(
         (j.contracts ?? [])
-          .filter((c) => c.status === "READY")
+          .filter((c) => contractStatusAdmitsExecution(c.status))
           .map((c) => ({
             id: c.id,
             contractKey: c.contractKey,
@@ -1164,7 +1165,7 @@ export default function ProjectPage() {
       setContractInstructionExpanded(false);
       setReadyContracts(
         (j.contracts ?? [])
-          .filter((c) => c.status === "READY")
+          .filter((c) => contractStatusAdmitsExecution(c.status))
           .map((c) => ({
             id: c.id,
             contractKey: c.contractKey,
@@ -1207,7 +1208,7 @@ export default function ProjectPage() {
   }
 
   async function prepareTravailD6() {
-    if (!contractViewer || contractViewer.status !== "READY" || contractViewer.historical) return;
+    if (!contractViewer || !contractStatusAdmitsExecution(contractViewer.status ?? "") || contractViewer.historical) return;
     if (contractLaunchBlocked(contractViewer)) return;
     setTravailD6Busy(true);
     setStatus("");
@@ -3330,6 +3331,15 @@ export default function ProjectPage() {
         if (travailFocus === "contract" && prepared?.contractId) {
           void openContractViewer(prepared.contractId);
         }
+        const preparation = j.contractPreparation as
+          | { recorded?: boolean; reason?: string | null; version?: number | null }
+          | null
+          | undefined;
+        if (preparation && preparation.recorded === false) {
+          setStatusHint(preparation.reason || "Le contrat technique n'a pas été enregistré.");
+        } else if (preparation?.recorded && preparation.version) {
+          setStatusHint(`Contrat enregistré, version ${preparation.version}.`);
+        }
         const serverKind = (j.nextTurnKind as ThreadTurnKind | undefined) ?? "INCERTAIN";
         const independent = serverKind === "DIALOGUE_INDEPENDANT";
         const effectBlocked = Boolean(j.pendingEffectBlocked);
@@ -3970,7 +3980,7 @@ export default function ProjectPage() {
                   selectSurface("execution");
                 }}
                 onRequestExecute={
-                  contractViewer.status === "READY" &&
+                  contractStatusAdmitsExecution(contractViewer.status ?? "") &&
                   !contractViewer.historical &&
                   !contractLaunchBlocked(contractViewer) &&
                   (Boolean(
@@ -4019,7 +4029,7 @@ export default function ProjectPage() {
                   ),
                 )}
                 executeDisabled={
-                  travailD6Busy || contractViewer.status !== "READY"
+                  travailD6Busy || !contractStatusAdmitsExecution(contractViewer.status ?? "")
                 }
               />
             ) : viewer ? (

@@ -1146,13 +1146,13 @@ describe("finalization of continuation, termination and admission", () => {
     ).toBe("continue");
   });
 
-  it("F19 both effect consumers use the admission gate and the resource envelope", () => {
+  it("F19 execution admission does not reuse the cognitive wait, and the historical READY writer still does", () => {
     const root = new URL("../../src/domains/execution/", import.meta.url);
-    for (const file of ["mandate-applicability.ts", "technical-contract-server-ready.ts"]) {
-      const source = readFileSync(new URL(file, root), "utf8");
-      expect(source).toContain("investigationAdmitsContractPreparation");
-      expect(source).toContain("openCognitiveWorkAdmitsPreparation");
-      expect(source).toContain("evaluateGlobalResourceEnvelope");
-    }
+    const mandate = readFileSync(new URL("mandate-applicability.ts", root), "utf8");
+    expect(mandate).not.toContain("openCognitiveWorkAdmitsPreparation");
+    expect(mandate).not.toContain("evaluateGlobalResourceEnvelope");
+    const ready = readFileSync(new URL("technical-contract-server-ready.ts", root), "utf8");
+    expect(ready).toContain("openCognitiveWorkAdmitsPreparation");
+    expect(ready).toContain("evaluateGlobalResourceEnvelope");
   });
 });

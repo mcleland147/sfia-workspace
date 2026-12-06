@@ -1,8 +1,8 @@
 /**
- * C19/C20 — current applicability of a READY technical mandate.
- * Historical READY status is preserved; effect paths must refuse when
- * cognitive filiation, investigation, or determining D4 dependencies
- * are no longer exact/current.
+ * Applicability of the contract the Pilot confirmed.
+ * The gate is the exact version, its fingerprint, and the technical
+ * protections at the effect point. A later cognitive revision does not
+ * retire an unchanged contract. Historical READY rows stay executable.
  */
 
 import { createHash } from "node:crypto";
@@ -11,7 +11,7 @@ import { db } from "@/db/client";
 import { documentRevisions, documents } from "@/db/schema";
 import { StudioError } from "@/lib/http-errors";
 
-/** Stable reference of the qualification the Pilot can inspect. A revision number alone is not enough. */
+/** Stable reference of the exact contract version the Pilot inspected. */
 export function qualificationInspectionRef(input: {
   contractId: string;
   version: number;
@@ -19,24 +19,14 @@ export function qualificationInspectionRef(input: {
   readinessJson?: string | null;
   readiness?: unknown;
 }): string {
-  let readiness: unknown = input.readiness;
-  if (readiness === undefined && input.readinessJson) {
-    try {
-      readiness = JSON.parse(input.readinessJson);
-    } catch {
-      readiness = null;
-    }
-  }
-  const proof = readRequalificationProof(readiness);
+  void input.readinessJson;
+  void input.readiness;
   return createHash("sha256")
     .update(
       JSON.stringify({
         contractId: input.contractId,
         version: input.version,
         fingerprint: input.fingerprint,
-        workId: proof?.workId ?? null,
-        originRevision: proof?.originRevision ?? null,
-        qualificationRevision: proof?.qualificationRevision ?? null,
       }),
     )
     .digest("hex");
@@ -60,16 +50,7 @@ export function readRequalificationProof(readiness: unknown): {
     workId: typeof proof.workId === "string" ? proof.workId : undefined,
   };
 }
-import {
-  evaluateGlobalResourceEnvelope,
-  getCognitiveWork,
-} from "@/domains/conversation/cognitive-work";
-import { loadInvestigationSnapshot } from "@/domains/conversation/investigation-persistence";
-import {
-  evaluateContractReadiness as evaluateInvestigation,
-  investigationAdmitsContractPreparation,
-  openCognitiveWorkAdmitsPreparation,
-} from "@/domains/conversation/investigation-state";
+import { contractStatusAdmitsExecution } from "./contract-execution-admission";
 import {
   getTechnicalContract,
   technicalContractFingerprint,
@@ -90,7 +71,7 @@ export type MandateApplicability = {
  * C20 — revalidate determining D4 dependencies without requiring a cognitive bump.
  * A newer AVAILABLE revision on a CONSULTED document invalidates the mandate.
  */
-async function assessDeterminingD4Dependencies(input: {
+export async function assessDeterminingD4Dependencies(input: {
   pilotId: string;
   preparationId: string;
   reader?: Pick<typeof db, "select">;
@@ -286,8 +267,8 @@ export async function assessTechnicalContractMandateApplicability(input: {
     contractId: input.contractId,
     reader: input.reader,
   });
-  if (row.status !== "READY") {
-    return { ok: false, reason: `Contrat non READY (${row.status})` };
+  if (!contractStatusAdmitsExecution(row.status)) {
+    return { ok: false, reason: `Contrat non exécutable (${row.status})` };
   }
   const recomputed = technicalContractFingerprint(row.body);
   if (recomputed !== row.fingerprint) {
@@ -303,136 +284,23 @@ export async function assessTechnicalContractMandateApplicability(input: {
   if (!current) {
     return { ok: false, reason: "Version historique — mandat non applicable" };
   }
-  const workId = row.cognitiveWorkId ?? null;
-  const boundRevision = row.cognitiveRevision;
-  if (!workId || boundRevision == null) {
-    return { ok: false, reason: "Filiation cognitive absente — mandat non applicable" };
-  }
-  const work = await getCognitiveWork({
-    pilotId: input.pilotId,
-    workId,
-    reader: input.reader,
-  });
-  if (work.projectId && work.projectId !== input.projectId) {
-    return { ok: false, reason: "Travail cognitif hors projet du contrat" };
-  }
-  if (work.revision !== boundRevision) {
-    const proof = readRequalificationProof(row.readiness);
-    const sameContent =
-      proof?.fingerprint === row.fingerprint &&
-      proof.originRevision === boundRevision &&
-      proof.qualificationRevision === work.revision &&
-      proof.workId === workId;
-    if (!sameContent) {
-      return {
-        ok: false,
-        reason: `Révision cognitive ${work.revision} ≠ provenance r${boundRevision} — mandat non réactivé`,
-      };
-    }
-  }
-  // C24: OPEN is admissible only when it is a human wait, and the investigation
-  // below is still contract-ready. Continuation and technical interruption are not.
-  const workAdmission = openCognitiveWorkAdmitsPreparation(
-    work.status,
-    work.interruptCause,
-  );
-  if (!workAdmission.ok) {
-    return { ok: false, reason: workAdmission.reason };
-  }
-  const envelope = evaluateGlobalResourceEnvelope(work.resources);
-  if (!envelope.ok) {
-    return { ok: false, reason: envelope.reason ?? "Budget cognitif global épuisé" };
-  }
-  const preparationId = input.preparationId ?? row.preparationId ?? null;
-  if (!preparationId) {
-    return { ok: false, reason: "preparationId requis pour applicabilité" };
-  }
-  const snap = await loadInvestigationSnapshot({
-    pilotId: input.pilotId,
-    preparationId,
-    intentFallback: row.body.title,
-    workId,
-    reader: input.reader,
-  });
-  if (!snap) {
-    return { ok: false, reason: "Investigation absente ou ambiguë" };
-  }
-  const inv = evaluateInvestigation(snap);
-  if (inv.cognitiveWorkId && inv.cognitiveWorkId !== workId) {
-    return { ok: false, reason: "Investigation d'un autre travail cognitif" };
-  }
-  const admission = investigationAdmitsContractPreparation(inv);
-  if (!admission.ok) {
-    return { ok: false, reason: admission.reason };
-  }
-  const consulted = inv.sources.filter(
-    (s) => s.coverage === "CONSULTED" || s.coverage === "VERIFIED",
-  );
-  if (consulted.length === 0) {
-    return { ok: false, reason: "Aucune source CONSULTED/VERIFIED actuelle" };
-  }
-  const degraded = inv.sources.some(
-    (s) =>
-      s.coverage === "STALE" ||
-      s.coverage === "DENIED" ||
-      s.coverage === "CONTRADICTORY",
-  );
-  if (degraded) {
-    return {
-      ok: false,
-      reason: "Source déterminante dégradée — mandat non applicable",
-    };
-  }
-
-  const d4 = await assessDeterminingD4Dependencies({
-    pilotId: input.pilotId,
-    preparationId,
-    reader: input.reader,
-    sources: inv.sources,
-  });
-  if (!d4.ok) return d4;
-
   return {
     ok: true,
     contractId: input.contractId,
-    workId,
-    revision: boundRevision,
+    workId: row.cognitiveWorkId ?? "",
+    revision: row.cognitiveRevision ?? 0,
     fingerprint: row.fingerprint,
   };
 }
 
-/** The human mandate must cite the qualification recorded for this exact content. */
-export function mandateCitesCurrentQualification(input: {
+/**
+ * The human act is bound by the contract fingerprint checked at authorize
+ * and at the effect point. A cognitive revision is not a second confirmation.
+ */
+export function mandateCitesCurrentQualification(_input: {
   readiness: unknown;
   effectConditions: string | null;
 }): { ok: true } | { ok: false; reason: string } {
-  const proof = readRequalificationProof(input.readiness);
-  if (proof?.qualificationRevision == null || proof.originRevision == null) return { ok: true };
-  if (proof.qualificationRevision === proof.originRevision) {
-    let cited: number | null = null;
-    try {
-      cited =
-        (JSON.parse(input.effectConditions || "null") as { qualificationRevision?: number } | null)
-          ?.qualificationRevision ?? null;
-    } catch {
-      cited = null;
-    }
-    if (cited != null && cited !== proof.qualificationRevision) {
-      return { ok: false, reason: "Mandat lié à une autre qualification" };
-    }
-    return { ok: true };
-  }
-  let cited: number | null = null;
-  try {
-    cited =
-      (JSON.parse(input.effectConditions || "null") as { qualificationRevision?: number } | null)
-        ?.qualificationRevision ?? null;
-  } catch {
-    cited = null;
-  }
-  if (cited !== proof.qualificationRevision) {
-    return { ok: false, reason: "Mandat antérieur à la requalification — nouvel acte requis" };
-  }
   return { ok: true };
 }
 

@@ -682,7 +682,7 @@ function retainValidLabeledItems(
   value: unknown,
   allowed: Set<string>,
 ): { items: unknown[] | null; dropped: boolean } {
-  if (!Array.isArray(value)) return { items: null, dropped: false };
+  if (!Array.isArray(value)) return { items: null, dropped: true };
   const items = value.filter((item) => {
     if (!item || typeof item !== "object" || Array.isArray(item)) return false;
     const status = (item as { status?: unknown }).status;
@@ -738,8 +738,7 @@ export function prepareLiveStructuredOutput(raw: unknown): {
     const kept = retainValidLabeledItems(record[key], allowed);
     if (!kept.dropped) continue;
     detachedCollections = true;
-    if (kept.items && kept.items.length > 0) record[key] = kept.items;
-    else delete record[key];
+    delete record[key];
   }
   const beforeProposal = record.documentProposal;
   const isolated = isolateInvalidDocumentProposal(record);

@@ -1,5 +1,9 @@
 # SFIA Studio Next — Living Roadmap
 
+## Checkpoint courant — 06/12/2026 — parcours d'exécution simplifié, N05 non reçu
+
+Morris retire la qualification READY manuelle et la reprise d'attente du parcours nominal. Nora prépare un contrat consultable. Le Pilote l'examine, peut demander une correction, puis confirme l'exécution dans la pop-up. Studio transmet la version et l'empreinte exactes. Une conversation ultérieure ne retire pas un contrat inchangé. Les statuts READY historiques restent lisibles et exécutables, sans promotion automatique. N05 non reçu. N06 non autorisé. RECETTE non livrée. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
 ## Checkpoint courant — 06/12/2026 — N05 bloqué au gate READY, GO correctif A/B/C
 
 N04 reçu avec réserves, [PR #700 mergée](https://github.com/mcleland147/sfia-workspace/pull/700), main `48314eb3f66ce4df7d1b7736196da12d78991cce`, [CI post-merge SUCCESS](https://github.com/mcleland147/sfia-workspace/actions/runs/47629847657). RECETTE et DEV restent au candidat technique `c37b3026` (arbres runtime équivalents à main). N05 Procura : association Git PASS visuel ; préparation DRAFT PASS après clarification avec réserve ; inspection PASS visuel avec réserves ; N05-04 BLOCKED AT READY GATE. N06 NOT AUTHORIZED / NOT RUN, N07–N08 NOT RUN.

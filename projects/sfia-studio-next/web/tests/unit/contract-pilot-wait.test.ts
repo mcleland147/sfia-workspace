@@ -66,8 +66,7 @@ describe("technical save keeps the cause captured before claim", () => {
       ],
     });
     expect(prepared.adjusted).toBe(true);
-    const items = (prepared.value as { remainingWorkItems?: Array<{ id: string }> }).remainingWorkItems;
-    expect(items?.map((item) => item.id)).toEqual(["keep"]);
+    expect((prepared.value as { remainingWorkItems?: unknown }).remainingWorkItems).toBeUndefined();
     expect(NoraTurnQualificationLiveOutputSchema.safeParse(prepared.value).success).toBe(true);
   });
 });

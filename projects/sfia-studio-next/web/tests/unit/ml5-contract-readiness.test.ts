@@ -115,7 +115,7 @@ describe("ML5 P1 — contract readiness + Nora brief distinction", () => {
     expect(contractConfirmationApplies({ ...base, confirmation: null }).ok).toBe(false);
   });
 
-  it("refuses an old mandate after the qualification revision changes", () => {
+  it("does not refuse a mandate because the cognitive revision moved", () => {
     const cited = mandateCitesCurrentQualification({
       readiness: {
         cognitiveFiliation: {
@@ -127,7 +127,7 @@ describe("ML5 P1 — contract readiness + Nora brief distinction", () => {
       },
       effectConditions: JSON.stringify({ fingerprint: "abc", qualificationRevision: 5 }),
     });
-    expect(cited.ok).toBe(false);
+    expect(cited.ok).toBe(true);
   });
 
   it("attached payload is technical brief, not Nora cognitive", () => {

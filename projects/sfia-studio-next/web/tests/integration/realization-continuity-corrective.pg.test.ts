@@ -33,7 +33,6 @@ vi.mock("@/domains/identity/session", () => ({
 }));
 
 import { requireStudioSession } from "@/domains/identity/session";
-import { POST as postReady } from "@/app/api/projects/[projectId]/realization/contracts/[contractId]/ready/route";
 import { POST as postClose } from "@/app/api/projects/[projectId]/realization/interventions/[interventionId]/route";
 
 function body(instruction: string, title = "Réalisation"): TechnicalContractBody {
@@ -127,16 +126,14 @@ describe("realization continuity corrective", () => {
       cognitiveWorkId: seeded.cognitiveWorkId,
       cognitiveRevision: seeded.cognitiveRevision,
     });
-    vi.mocked(requireStudioSession).mockResolvedValue({
-      pilotId: seeded.pilotId,
-      displayName: "owner",
-      sessionId: "sess",
-      authMode: "dev-test-login",
-    });
-    const response = await postReady(new Request("http://127.0.0.1/ready", { method: "POST", body: "{}" }), {
-      params: Promise.resolve({ projectId: seeded.projectId, contractId: first.contractId }),
-    });
-    expect(response.status).toBeGreaterThanOrEqual(400);
+    await expect(
+      qualifyTechnicalContractReadyServerSide({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        contractId: first.contractId,
+        preparationId: seeded.preparationId,
+      }),
+    ).rejects.toBeTruthy();
     const after = await getTechnicalContract({
       pilotId: seeded.pilotId,
       projectId: seeded.projectId,
@@ -154,10 +151,12 @@ describe("realization continuity corrective", () => {
       cognitiveWorkId: seeded.cognitiveWorkId,
       cognitiveRevision: seeded.cognitiveRevision,
     });
-    const promoted = await postReady(new Request("http://127.0.0.1/ready", { method: "POST", body: "{}" }), {
-      params: Promise.resolve({ projectId: seeded.projectId, contractId: current.contractId }),
+    await qualifyTechnicalContractReadyServerSide({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: current.contractId,
+      preparationId: seeded.preparationId,
     });
-    expect(promoted.status).toBe(200);
     const ready = await getTechnicalContract({
       pilotId: seeded.pilotId,
       projectId: seeded.projectId,
@@ -676,16 +675,14 @@ describe("realization continuity corrective", () => {
       contractId: ready.contractId,
     });
     expect(readable.status).toBe("READY");
-    vi.mocked(requireStudioSession).mockResolvedValue({
-      pilotId: seeded.pilotId,
-      displayName: "owner",
-      sessionId: "sess",
-      authMode: "dev-test-login",
-    });
-    const refused = await postReady(new Request("http://127.0.0.1/ready", { method: "POST", body: "{}" }), {
-      params: Promise.resolve({ projectId: seeded.projectId, contractId: draft.contractId }),
-    });
-    expect(refused.status).toBeGreaterThanOrEqual(400);
+    await expect(
+      qualifyTechnicalContractReadyServerSide({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        contractId: draft.contractId,
+        preparationId: seeded.preparationId,
+      }),
+    ).rejects.toBeTruthy();
     const stillDraft = await getTechnicalContract({
       pilotId: seeded.pilotId,
       projectId: seeded.projectId,

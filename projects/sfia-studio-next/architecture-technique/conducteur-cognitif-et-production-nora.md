@@ -1,3 +1,7 @@
+# As-built — 06/12/2026 — le contrat n'est plus certifié par le cycle cognitif
+
+La préparation enregistre un contrat. Elle ne force plus le travail en attente du Pilote. L'exécution relit la version et l'empreinte, pas la suffisance, le budget ni la révision cognitive. Les sources consultées pendant l'investigation ne sont pas devenues une nouvelle liste de dépendances. Le contrôle documentaire historique reste dans le code et n'est plus une condition d'exécution.
+
 # Arbitrage cible — 05/12/2026 — exclusivité cognitive de Nora et neutralité linguistique de Studio
 
 **VALIDATED IN CONTENT BY MORRIS.** Construction livrée après `89e6f207`. Voir [décision](../governance/decisions/2026-12-05-exclusivite-cognitive-nora.md) et [cartographie et contrat technique](nora/cartographie-et-contrat-neutralite-linguistique-studio.md).

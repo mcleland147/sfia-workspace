@@ -898,6 +898,14 @@ export type TurnResult = {
     fingerprint: string;
     status: string;
   } | null;
+  /** Owner result of a requested contract preparation. Independent of Nora's prose. */
+  contractPreparation?: {
+    recorded: boolean;
+    contractId: string | null;
+    version: number | null;
+    status: string | null;
+    reason: string | null;
+  } | null;
   /** C17 — cognitive work filiation for continuity / READY. */
   cognitiveWork?: {
     workId: string;
@@ -1778,6 +1786,7 @@ export async function postUserMessageAndNora(
 
   let reply;
   let preparedContract: TurnResult["preparedContract"] = null;
+  let contractPreparation: TurnResult["contractPreparation"] = null;
   let cognitiveWorkMeta: TurnResult["cognitiveWork"] = null;
   try {
     // C1 — announce Nora work (ANNOUNCED ≠ OBSERVED). Best-effort; never blocks the turn.
@@ -2022,6 +2031,7 @@ export async function postUserMessageAndNora(
         // Hoisted for catch diagnostics (const inside try is invisible to catch).
         let structuredInstruction = "";
         let structuredCriteria: string[] = [];
+        let prepareRequested = false;
         try {
           const {
             bridgeNoraTurnToContractPreparation,
@@ -2032,6 +2042,7 @@ export async function postUserMessageAndNora(
           // structured fields only fill the admitted mission. They do not
           // authorize a DRAFT, including on a documentary turn.
           const wantsPrepare = contractPreparationAdmitted(reply.qualification);
+          prepareRequested = wantsPrepare;
           const admittedContract = reply.qualification
             ? admittedIntentByCapability(reply.qualification, "d7.prepare_cursor_contract")
             : undefined;
@@ -2154,15 +2165,18 @@ export async function postUserMessageAndNora(
               workBranch: production?.workBranch ?? null,
             });
             preparedContract = bridge.prepared;
-            if (wantsPrepare && !preparedContract) {
-              const reason =
-                bridge.blockedReason ??
-                turn.conductor.investigation.contractReadyBlockedReason ??
-                "La préparation n'a pas abouti.";
-              const note = `Le contrat technique n'a pas été enregistré. ${reason}`;
-              reply = {
-                ...reply,
-                content: `${reply.content.trimEnd()}\n\n${note}`,
+            if (wantsPrepare) {
+              const reason = preparedContract
+                ? null
+                : bridge.blockedReason ??
+                  turn.conductor.investigation.contractReadyBlockedReason ??
+                  "La préparation n'a pas abouti.";
+              contractPreparation = {
+                recorded: Boolean(preparedContract?.contractId),
+                contractId: preparedContract?.contractId ?? null,
+                version: preparedContract?.version ?? null,
+                status: preparedContract?.status ?? null,
+                reason,
               };
             }
             if (!preparedContract) {
@@ -2190,6 +2204,18 @@ export async function postUserMessageAndNora(
             }
           }
         } catch (bridgeErr) {
+          if (prepareRequested) {
+            contractPreparation = {
+              recorded: false,
+              contractId: null,
+              version: null,
+              status: null,
+              reason:
+                bridgeErr instanceof Error
+                  ? bridgeErr.message.slice(0, 400)
+                  : "Préparation du contrat interrompue.",
+            };
+          }
           // C18: never swallow silently — DRAFT failure must be observable.
           try {
             const { appendActivityEvent } = await import("./activity-projection");
@@ -5696,6 +5722,7 @@ export async function postUserMessageAndNora(
     requestId,
     turnCommandId: reserved.commandId,
     preparedContract,
+    contractPreparation,
     cognitiveWork: cognitiveWorkMeta,
     noraMode: reply.mode,
     status: turnStatus === "COMPLETE" ? reply.status : turnStatus,

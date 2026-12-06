@@ -27,6 +27,7 @@ import {
 } from "./cursor-sdk-adapter";
 import { historicalPreEffectCorrelation, startupRefusalFromPhase } from "./cursor-pre-effect";
 import { isClaimActive, readClaim, releaseClaim, writeClaimInto } from "./claim-lease";
+import { contractStatusAdmitsExecution } from "./contract-execution-admission";
 import { continuityTestHooks, lockRealization } from "./realization-continuity";
 import { mergeAttemptProjection, type AttemptObservation } from "./attempt-observation";
 import { restrictIncomingContent } from "./handoff-integrity";
@@ -333,7 +334,10 @@ async function assertEngagementStillAuthorized(
   if (input.plan.qualificationRef && input.plan.qualificationRef !== freshRef) {
     throw new StudioError("REQUIRES_REQUALIFICATION", "La qualification a changé au point d'engagement");
   }
-  if (input.contract.fingerprint !== input.plan.contractFingerprint || input.contract.status !== "READY") {
+  if (
+    input.contract.fingerprint !== input.plan.contractFingerprint ||
+    !contractStatusAdmitsExecution(input.contract.status)
+  ) {
     throw new StudioError("REQUIRES_REQUALIFICATION", "Le contrat applicable a changé au point d'engagement");
   }
   if (input.contract.interventionId) {
@@ -486,10 +490,10 @@ export async function prepareCursorExecution(input: {
       .limit(1)
   )[0];
   if (!contract) throw new StudioError("NOT_FOUND", "Contrat technique introuvable");
-  if (contract.status !== "READY") {
+  if (!contractStatusAdmitsExecution(contract.status)) {
     throw new StudioError(
       "INVALID_REQUEST",
-      `Contrat non prêt pour tentative: ${contract.status}`,
+      `Contrat non exécutable: ${contract.status}`,
       { exposeMessage: true },
     );
   }
@@ -721,7 +725,7 @@ export async function prepareCursorExecution(input: {
     ) {
       throw new StudioError("CONFLICT", "Version historique — aucune tentative", { exposeMessage: true });
     }
-    if (fresh.status !== "READY" || fresh.fingerprint !== fingerprint) {
+    if (!contractStatusAdmitsExecution(fresh.status) || fresh.fingerprint !== fingerprint) {
       throw new StudioError("REQUIRES_REQUALIFICATION", "Contrat plus applicable à la préparation");
     }
     const freshRef = qualificationInspectionRef({
@@ -1016,8 +1020,8 @@ export async function authorizeCursorExecution(input: {
         { exposeMessage: true },
       );
     }
-    if (!contract || contract.status !== "READY") {
-      throw new StudioError("REQUIRES_REQUALIFICATION", "Contrat non READY au moment D6");
+    if (!contract || !contractStatusAdmitsExecution(contract.status)) {
+      throw new StudioError("REQUIRES_REQUALIFICATION", "Contrat non exécutable au moment de la confirmation");
     }
     if (contract.fingerprint !== row.fingerprint) {
       throw new StudioError("REQUIRES_REQUALIFICATION", "Contrat divergé depuis prepare");
@@ -1334,10 +1338,10 @@ export async function dispatchCursorExecution(input: {
       { exposeMessage: true },
     );
   }
-  if (contract.fingerprint !== row.fingerprint || contract.status !== "READY") {
+  if (contract.fingerprint !== row.fingerprint || !contractStatusAdmitsExecution(contract.status)) {
     throw new StudioError(
       "REQUIRES_REQUALIFICATION",
-      "Contrat modifié ou non READY depuis l'autorisation",
+      "Contrat modifié ou plus exécutable depuis l'autorisation",
       { exposeMessage: true },
     );
   }
@@ -1560,7 +1564,10 @@ export async function dispatchCursorExecution(input: {
         { exposeMessage: true },
       );
     }
-    if (freshContract.fingerprint !== plan.contractFingerprint || freshContract.status !== "READY") {
+    if (
+      freshContract.fingerprint !== plan.contractFingerprint ||
+      !contractStatusAdmitsExecution(freshContract.status)
+    ) {
       throw new StudioError(
         "REQUIRES_REQUALIFICATION",
         "Le contrat applicable a changé après le claim — aucun envoi",

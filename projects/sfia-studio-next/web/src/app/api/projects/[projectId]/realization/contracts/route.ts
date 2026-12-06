@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { contractStatusAdmitsExecution } from "@/domains/execution/contract-execution-admission";
 import { qualificationInspectionRef } from "@/domains/execution/mandate-applicability";
 import {
   createTechnicalContract,
@@ -44,7 +45,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ projectId: stri
             readiness: item.readiness,
           }),
           currentApplicability: {
-            applicable: item.status === "READY" && !reason,
+            applicable: contractStatusAdmitsExecution(item.status) && !reason,
             reason,
           },
         };

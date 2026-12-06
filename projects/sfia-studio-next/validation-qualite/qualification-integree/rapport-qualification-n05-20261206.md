@@ -1,5 +1,9 @@
 # SFIA Studio Next — Rapport de qualification N05 : préparation gouvernée d'une réalisation technique
 
+## Addendum courant — 06/12/2026 — simplification du parcours d'exécution
+
+Morris réoriente N05. Le gate READY, le bouton de vérification et la reprise d'attente ne sont plus des obligations du parcours. Le contrat DRAFT courant est consultable et exécutable après confirmation humaine. Les contrôles conservés au point d'effet sont l'identité, la version applicable, l'empreinte, l'intervention, la décision, les restrictions opposables et la restitution. La relecture cognitive de suffisance, de budget et de sources simplement consultées ne conditionne plus l'exécution. Aucune nouvelle liste de dépendances n'est créée. R12 : la projection `contractPreparation` porte le résultat enregistré ou le refus. R23 : une collection partiellement invalide est omise entière. R14 : le verrou de réalisation reste sur le versionnement et l'engagement. N05 non reçu.
+
 ## Addendum courant — 06/12/2026 — diagnostic READY et arbitrage Morris A/B/C
 
 Statut courant : **N05 BLOCKED AT READY GATE — DIAGNOSTIC ACCEPTED WITH RESERVES — CORRECTIVE ACTION AUTHORIZED**. Le checkpoint §7 antérieur est historique. N05 non reçu ; N06 NON AUTORISÉ. Sources : [handoff diagnostic](https://github.com/mcleland147/sfia-workspace/blob/61c060523194341cf0287f18378312ea03e84cd4/sfia-review-handoff/latest-chatgpt-review.md), revue ChatGPT du code main@48314eb3 et arbitrage Morris du 06/12. Aucun changement de données ou de code dans la présente consolidation documentaire.

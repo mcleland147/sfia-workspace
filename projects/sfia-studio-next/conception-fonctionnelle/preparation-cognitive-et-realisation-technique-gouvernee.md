@@ -1,4 +1,8 @@
 
+## Parcours d'exécution — 6 décembre 2026
+
+Nora prépare le contrat. Le Pilote le consulte et peut demander une correction dans la conversation. L'exécution part du bouton Exécuter et de la confirmation. Il n'y a plus d'étape « vérifier si le contrat est prêt » ni de reprise d'attente. Une version historique ne s'exécute pas. Une autorisation ne se reporte pas sur une version nouvelle.
+
 ## Retour dans le projet — 1er décembre 2026
 
 Le retour vers Nora ouvre la conversation déjà ouverte pour le projet. Le Pilote peut retirer la référence avant l'envoi. La suite corrective est un nouveau contrat de la même intervention. Elle ne reprend ni l'autorisation ni l'exécution précédentes. Une recommandation reste une recommandation.
