@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de préparation à la qualification intégrée
 
+## Checkpoint courant — 06/12/2026 : DEV reçu, GO livraison RECETTE et reprise N04 Procura
+
+Morris valide la convergence cognitive et éditoriale exercée en DEV et transfère DEV-04 en RECETTE pour une véritable déconnexion/reconnexion (NOT RUN). Les réceptions N01/N02/N03 restent acquises avec leurs réserves ; N04 reprend dans le même Procura après livraison et contrôle du candidat figé. N04-01 incident documentaire historique à reprendre, N04-02 exercé non qualifié, N04-03/04 NOT RUN. Pas de nouveau projet Procura ni de reset. Le plan de retest proportionné et les preuves sont consolidés dans le [dossier de qualification intégrée](dossier-qualification-integree.md). Ne pas recommencer toute la campagne ; aucune réalisation externe avant autorisation applicable N06. Clôture technique read-only, réception Morris de N04, puis intégration Git sous gates PR/CI/merge distincts. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / NOT ADOPTED.
+
 ## Checkpoint courant — 05/12/2026 : N02 reçu, GO N03 Procura
 
 PR #697 mergée le 05/12/2026 à 05:47:59 UTC ; `main@8f8001420818415b9e986c55cf96bb98704b57d4`, parents `44130ac2` et `1434b5f5`, arbre dépôt `8afb0ccba433f6380a8aeaf70fc0a77e68d13790`. CI Next post-merge SUCCESS (5 jobs), CI historique SUCCESS sur PR et non déclenchée sur le merge hors périmètre. Git, filiation, arbres et CI vérifiés par ChatGPT. POST-MERGE COMPLETE WITH RESERVES.

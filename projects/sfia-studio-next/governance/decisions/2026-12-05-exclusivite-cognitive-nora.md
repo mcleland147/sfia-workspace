@@ -1,5 +1,11 @@
 # SFIA Studio Next — Exclusivité cognitive de Nora et neutralité linguistique de Studio
 
+## Complément d'arbitrage validé — 06/12/2026
+
+Trace des décisions Morris postérieures au texte initial (celui-ci est conservé comme historique) : option B, simplification du contrat d'intention ordinaire. `REQUEST_EFFECT` avec opération métier et paramètres structurés constitue la qualification canonique ; pas de second `humanAct` ni de référent redondant. `objectRef` désigne la trajectoire ; les contrôles d'identité, de propriété, d'état, de version applicable, de dépendance et de provenance restent propriétaires. Les gestes sensibles et gates D7/D9 existants sont conservés ; aucune condition déclarée satisfaite par Nora ne remplace une preuve applicative. La configuration d'écriture GitHub DEV est maintenue par décision Morris, sans autoriser son usage dans les retests du lot. La présentation éditoriale est distincte de l'autorité ; une motivation non exprimée n'est pas attribuée au Pilote. Les anciennes données ne sont pas reprises.
+
+Morris valide le périmètre DEV exercé le 06/12, décide de transférer DEV-04 à la RECETTE authentifiée (NOT RUN) et autorise la livraison RECETTE puis la reprise N04 Procura. Les gates d'intégration et d'adoption restent distincts. Voir [Roadmap](../roadmap.md), [dossier de qualification](../../validation-qualite/qualification-integree/dossier-qualification-integree.md) et [candidat technique](https://github.com/mcleland147/sfia-workspace/commit/68c21e316cee7aab6503b3ea94cd88731b976159) · [handoff FULL](https://github.com/mcleland147/sfia-workspace/blob/634948135dc56022aade6a3e6f13448fd53e0eb2/sfia-review-handoff/latest-chatgpt-review.md). Ce complément trace les arbitrages déjà rendus, sans nouvelle doctrine ni modification de l'autorité.
+
 Date : 05/12/2026, Europe/Paris. Autorité : Morris.
 **VALIDATED IN CONTENT BY MORRIS — GO D2 GIT DOCUMENTAIRE BORNÉ / NO BUILD GO.**
 R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; DEV RECEPTION NOT PRONOUNCED ; NO RELEASE ; NOT ADOPTED.
