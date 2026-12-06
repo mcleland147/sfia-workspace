@@ -4972,7 +4972,7 @@ export async function postUserMessageAndNora(
         revisionNumber: pubTarget.revisionNumber,
       };
     } else if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
-      const baseBranch = (missionIntent.targetBranch ?? "main").trim() || "main";
+      const designatedBase = missionIntent.targetBranch?.trim() || null;
       const explicitPublicationBranch = missionIntent.publicationBranch?.trim() || null;
       const prepared = await preparePublicationForMission({
         pilotId,
@@ -4981,8 +4981,9 @@ export async function postUserMessageAndNora(
         revisionId: pubTarget.revisionId,
         clientIntentKey,
         targetPath: effectiveTargetPath,
-        targetBranch: baseBranch,
+        targetBranch: designatedBase,
         publicationBranch: explicitPublicationBranch,
+        repositoryFullName: missionIntent.repositoryHint,
       });
       if (prepared.ok) {
         const prepStep: MissionProjection["steps"][number] = {

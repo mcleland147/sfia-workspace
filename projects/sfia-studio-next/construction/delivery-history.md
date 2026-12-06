@@ -1,3 +1,7 @@
+## Complément DEV — 06/12/2026 — contrat canonique d'intention
+
+Parent `18d4618c`. Diagnostic `615620c8`. Morris valide l'option B : pour un acte ordinaire, `REQUEST_EFFECT`, l'opération et ses paramètres métier suffisent. `humanAct` n'est plus un second contrat. La rétention lit `objectRef`. Une version explicitement qualifiée reste vérifiée. La levée d'une restriction reste un geste explicite. Un statut de condition absent n'est pas `NONE`. Le dépôt et la branche de base désignés ne sont pas remplacés en silence. Les écritures GitHub DEV restent activées, par décision de Morris, sans effet réel dans ce delivery. Aucune migration. NO RELEASE. `0.0.0-dev`. RECETTE non touchée. Le SHA servi est celui du commit de cette note. Equipéo n'a pas été modifié. Qualification naturelle DEV-03C non rejouée.
+
 ## Complément DEV — 06/12/2026 — convergence linguistique et autorisations structurées
 
 Parent `76f6095b`. Précision Morris du 06/12 : Nora qualifie l'autorisation, sa portée, sa cible et les conditions. Studio contrôle les préconditions applicatives et les conditions objectivement vérifiables. Une demande conditionnelle, une préparation, une publication et une condition déclarée satisfaite ne sont pas des autorisations immédiates. Aucune seconde confirmation systématique. Les gates sensibles existants restent, dont le refus conversationnel de lever une restriction.

@@ -1,5 +1,9 @@
 # SFIA Studio Next — Living Roadmap
 
+## ÉTAT COURANT — 06/12/2026 — contrat canonique d'intention
+
+Morris valide l'option B. Le diagnostic `615620c8` est la cause retenue : la qualification Equipéo était complète et le second objet `humanAct` la faisait refuser. Le correctif retire cette représentation pour les actes ordinaires, lit la cible dans `objectRef`, et refuse une publication ou un merge dont le statut de condition n'est pas un `NONE` explicite. Les écritures GitHub DEV restent activées, sans effet réel de ce delivery. DEV-03C naturel n'est pas rejoué. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED. Suite : revue technique ChatGPT, puis Morris reprend la même formulation dans Equipéo.
+
 ## ÉTAT COURANT — 06/12/2026 — correctif de convergence après revue du candidat 76f6095b
 
 Morris précise que Nora qualifie l'autorisation, sa portée, sa cible et les conditions, et que Studio contrôle les préconditions applicatives et les conditions vérifiables. Le correctif retire les mécanismes lexicaux encore présents, les fragments du contrat courant, l'ancien motif d'ancrage, et fait contrôler les conditions au point d'admission. Le contexte de trajectoire porte les étapes. La présentation nulle est isolée. La provenance concurrente est fusionnée sous verrou. Les gates sensibles existants ne sont pas élargis : une préparation de publication ne crée toujours pas de mandat, et la levée conversationnelle d'une restriction reste refusée. NO RELEASE. `0.0.0-dev`. Parent `76f6095b`. Le SHA servi est celui du commit de cette note. Qualification Equipéo non rejouée. RECETTE protégée. R5 IN PROGRESS. ML5 OPEN. R6 NOT STARTED. N01 ACCEPTED WITH MINOR RESERVES. N02/N03 ACCEPTED WITH RESERVES. N04-01 BLOCKED PENDING RECEPTION. N04-02 EXERCÉ — NON QUALIFIÉ. N04-03/04 NOT RUN. V01–V12 DEFERRED. STABLE NOT AVAILABLE. NOT ADOPTED. Suite : revue technique ChatGPT, puis qualification naturelle Equipéo par Morris.

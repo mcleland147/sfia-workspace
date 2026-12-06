@@ -189,7 +189,7 @@ export async function admitConversationalPublicationMandate(input: {
   qualifiedBranch?: string | null;
   wantsPublishFromQual: boolean;
   /** Explicit structured status. Anything other than NONE blocks authorization. */
-  conditionStatus: "NONE" | "OPEN" | "SATISFIED" | "UNVERIFIABLE";
+  conditionStatus: "NONE" | "OPEN" | "SATISFIED" | "UNVERIFIABLE" | "UNQUALIFIED";
   autoResumeMission?: boolean;
 }): Promise<ConversationalPublicationMandateOutcome> {
   if (!input.userMessageId?.trim()) {

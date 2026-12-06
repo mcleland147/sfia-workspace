@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint 06/12/2026 — contrat canonique d'intention
+
+IMPLEMENTED. Une qualification de la forme persistée lors de DEV-03C, sans `humanAct`, retient la trajectoire désignée et ouvre uniquement le cycle demandé, sur `sfia_next_e2e`. Un statut de condition absent ne devient pas `NONE`. Le dépôt et la branche de base désignés sont projetés. COVERAGE VERIFIED sur ces contrats. Pas de qualification LIVE. Pas d'effet GitHub REAL. Les écritures DEV restent activées par décision de Morris. BEHAVIOR PROVEN non déclaré. DEV-03C naturel non rejoué. Réception DEV non prononcée.
+
 ## Checkpoint 06/12/2026 — correctif de convergence après 76f6095b
 
 IMPLEMENTED pour le retrait de la confrontation lexicale, des fragments du contrat courant, de l'ancien motif d'ancrage, et pour le contrôle des conditions structurées à l'admission de publication et de merge. Le contexte de trajectoire expose les étapes. Une présentation nulle est isolée. La fusion de provenance est transactionnelle. COVERAGE VERIFIED sur les tests ciblés de ce correctif, dont une double équivalence concurrente sur `sfia_next_e2e`. DETERMINISTIC PROVEN sur ces contrats exercés. Pas de qualification LIVE. Pas d'effet GitHub REAL. BEHAVIOR PROVEN non déclaré. READY FOR REAL non déclaré. DEV-03C non rejoué. DEV-04 NOT RUN. Réception DEV non prononcée. Les 39 erreurs TypeScript historiques de tests restent. Le mode PREPARE d'une publication reste hors effet, gate existant préservé.

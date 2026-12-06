@@ -305,6 +305,8 @@ export async function preparePublicationForMission(input: {
   targetBranch: string | null;
   /** Explicit publication head when the Pilote named one (never silently replaced). */
   publicationBranch?: string | null;
+  /** Repository Nora designated. Never replaced by the only attached repository. */
+  repositoryFullName?: string | null;
 }): Promise<
   | {
       ok: true;
@@ -334,16 +336,29 @@ export async function preparePublicationForMission(input: {
       message: "Aucun dépôt Git rattaché au projet — rattachement requis avant préparation.",
     };
   }
-  if (links.length > 1) {
+  const namedRepository = input.repositoryFullName?.trim() || null;
+  const selected = namedRepository
+    ? links.filter((link) => link.fullName.toLowerCase() === namedRepository.toLowerCase())
+    : links;
+  if (namedRepository && selected.length !== 1) {
+    return {
+      ok: false,
+      code: "REPOSITORY_MISMATCH",
+      message: "Le dépôt désigné n'est pas un dépôt rattaché et autorisé pour ce projet.",
+    };
+  }
+  if (!namedRepository && links.length > 1) {
     return {
       ok: false,
       code: "AMBIGUOUS_GIT_LINK",
       message: "Plusieurs dépôts rattachés — préciser le dépôt cible.",
     };
   }
-  const repositoryId = links[0]!.repositoryId;
+  const repository = selected[0]!;
+  const repositoryId = repository.repositoryId;
   const targetPath = input.targetPath;
-  const targetBranch = input.targetBranch ?? "main";
+  const designatedBase = input.targetBranch?.trim() || null;
+  const targetBranch = designatedBase || repository.defaultBranch?.trim() || "main";
   const keys = missionCorrelationKeys(input.clientIntentKey);
   try {
     const prepared = await preparePublication({

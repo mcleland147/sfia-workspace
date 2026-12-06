@@ -3,7 +3,10 @@
  * Validated structure ≠ authority. Owners still gate every effect.
  */
 import { z } from "zod";
-import { assessHumanAct, humanActRequired } from "@/domains/pilotage/human-act-admission";
+import {
+  humanActRequired,
+  operationAlwaysNeedsExplicitGesture,
+} from "@/domains/pilotage/human-act-admission";
 import {
   PILOTAGE_OPERATIONS,
   type PilotageOperation,
@@ -124,6 +127,10 @@ export const QualifiedIntentItemSchema = z.object({
       decisionHint: z.string().max(LIVE_PROSE_HARD_MAX).optional(),
       decisionId: z.string().max(120).optional(),
       objectRef: z.string().max(120).optional(),
+      /** Version token Nora explicitly qualified. Studio reads the durable state when it is absent. */
+      objectVersion: z.string().max(80).optional(),
+      /** Base branch of a publication, when Nora qualified one. Not a sentence extract. */
+      baseBranch: z.string().max(200).optional(),
       /** Soft target ~500. */
       statement: z.string().max(LIVE_PROSE_HARD_MAX).optional(),
       /** Soft target ~240. */
@@ -266,29 +273,6 @@ export const QualifiedIntentItemSchema = z.object({
       productionInstruction: z.string().min(1).max(100_000).optional(),
       /** C18 — specific acceptance criteria for prepare_cursor_contract (≠ remainingWork). */
       acceptanceCriteria: z.array(z.string().min(1).max(LIVE_PROSE_HARD_MAX)).max(40).optional(),
-      /**
-       * Nora's structured reading of a human act. Studio checks the posture
-       * and the designated referent. It does not read the pilot's wording.
-       */
-      humanAct: z
-        .object({
-          posture: z.enum([
-            "ESTABLISHED",
-            "CONDITIONAL",
-            "HYPOTHESIS",
-            "QUESTION",
-            "REPORTED",
-            "REJECTION",
-            "AMBIGUOUS",
-          ]),
-          expressedChoice: z.string().max(500).optional(),
-          scope: z.string().max(120).optional(),
-          conditions: z.string().max(500).optional(),
-          referentId: z.string().max(128).optional(),
-          referentVersion: z.string().max(80).optional(),
-        })
-        .strict()
-        .optional(),
       /**
        * Nora's editorial reading of a human decision. Not an authority field.
        * Studio stores it beside the decision; it does not change the official statement.
@@ -792,14 +776,8 @@ function detachUnusableDecisionPresentations(value: unknown): boolean {
         changed = true;
       }
     }
-    const humanAct = (parameters as { humanAct?: unknown }).humanAct;
-    if (
-      humanAct &&
-      typeof humanAct === "object" &&
-      !Array.isArray(humanAct) &&
-      "fragments" in humanAct
-    ) {
-      delete (humanAct as { fragments?: unknown }).fragments;
+    if ("humanAct" in parameters) {
+      delete (parameters as { humanAct?: unknown }).humanAct;
       changed = true;
     }
   }
@@ -974,24 +952,11 @@ export function refuseUnestablishedHumanActs(q: NoraTurnQualification): void {
     if (existing.has(intent.id)) continue;
     if (intent.mode !== "REQUEST_EFFECT") continue;
     const operation = intent.parameters.pilotageOperation;
-    if (!operation || !humanActRequired(operation)) continue;
-    if (operation === "LIFT_RESTRICTION") {
-      added.push({
-        intentId: intent.id,
-        reason: `HUMAN_ACT_EXPLICIT:${intent.id}`.slice(0, 240),
-      });
-      continue;
-    }
-    const admission = assessHumanAct({
-      operation,
-      humanAct: intent.parameters.humanAct,
-      messageId: "pending",
-      intentId: intent.id,
-    });
-    if (admission.ok) continue;
+    if (!operation || !operationAlwaysNeedsExplicitGesture(operation)) continue;
+    if (!humanActRequired(operation)) continue;
     added.push({
       intentId: intent.id,
-      reason: `${admission.reasonCode}:${intent.id}`.slice(0, 240),
+      reason: `HUMAN_ACT_EXPLICIT:${intent.id}`.slice(0, 240),
     });
   }
   if (added.length === 0) return;
@@ -1165,15 +1130,8 @@ export type DurablePilotageBinding = {
   methodVersion?: string;
   decisionId?: string;
   objectRef?: string;
+  objectVersion?: string;
   statement?: string;
-  humanAct?: {
-    posture?: string;
-    expressedChoice?: string;
-    scope?: string;
-    conditions?: string;
-    referentId?: string;
-    referentVersion?: string;
-  };
   restrictionKindHint?: string;
   restrictionTargetRefHint?: string;
   objective?: string;
@@ -1210,8 +1168,8 @@ function pilotageBindingFromIntent(
     methodVersion: intent.parameters.methodVersion,
     decisionId: intent.parameters.decisionId,
     objectRef: intent.parameters.objectRef,
+    objectVersion: intent.parameters.objectVersion,
     statement: intent.parameters.statement,
-    humanAct: intent.parameters.humanAct,
     restrictionKindHint: intent.parameters.restrictionKindHint,
     restrictionTargetRefHint: intent.parameters.restrictionTargetRefHint,
     objective: intent.summary,
@@ -1355,7 +1313,7 @@ export type SemanticStudioProjection = {
     mayPrepare: boolean;
     /** Clear, unconditional REQUEST_EFFECT that the existing conversational path may authorize. */
     mayAuthorize: boolean;
-    conditionStatus: "NONE" | "OPEN" | "SATISFIED" | "UNVERIFIABLE";
+    conditionStatus: StructuredConditionStatus;
     conditionText: string | null;
     needsExplicitPath: boolean;
     path: string | null;
@@ -1374,15 +1332,23 @@ export type SemanticStudioProjection = {
     repositoryHint: string | null;
     clarify: string | null;
     capabilityId: "d7.merge_publication" | null;
-    conditionStatus: "NONE" | "OPEN" | "SATISFIED" | "UNVERIFIABLE";
+    conditionStatus: StructuredConditionStatus;
     conditionText: string | null;
   };
   simpleDialogue: boolean;
 };
 
-export type StructuredConditionStatus = "NONE" | "OPEN" | "SATISFIED" | "UNVERIFIABLE";
+export type StructuredConditionStatus =
+  | "NONE"
+  | "OPEN"
+  | "SATISFIED"
+  | "UNVERIFIABLE"
+  | "UNQUALIFIED";
 
-/** A declared condition is never treated as absent. SATISFIED is not a proof. */
+/**
+ * Only an explicit NONE is the qualified absence of a condition.
+ * A missing status is not that absence. SATISFIED is not a proof.
+ */
 export function structuredEffectCondition(parameters: {
   effectCondition?: string | null;
   effectConditionStatus?: string | null;
@@ -1392,7 +1358,7 @@ export function structuredEffectCondition(parameters: {
   const known =
     raw === "NONE" || raw === "OPEN" || raw === "SATISFIED" || raw === "UNVERIFIABLE";
   let status: StructuredConditionStatus;
-  if (raw == null) status = text ? "OPEN" : "NONE";
+  if (raw == null) status = "UNQUALIFIED";
   else if (!known || (raw === "NONE" && text)) status = "OPEN";
   else status = raw;
   return {
@@ -1504,7 +1470,7 @@ export function projectStudioEffects(q: NoraTurnQualification): SemanticStudioPr
     needsExplicitPath: Boolean(publish) && !path,
     path,
     targetPath: path,
-    targetBranch: null as string | null,
+    targetBranch: publish?.parameters.baseBranch?.trim() || null,
     publicationBranch: publish?.parameters.publicationBranch?.trim() || null,
     documentHint:
       publish?.parameters.documentHint?.trim() ||

@@ -1,26 +1,14 @@
 /**
- * Structural admission of a conversational human act.
- * Nora qualifies the posture. Studio checks that the value is one of the
- * admitted postures and that a designated referent, when present, still matches
- * the object Studio resolved. Studio does not read the pilot's wording.
+ * Technical filiation of a human decision, and identification of acts that
+ * still require an explicit pilotage gesture.
+ * An ordinary REQUEST_EFFECT, with its business operation and parameters, is
+ * Nora's canonical qualification. Studio does not ask for a second posture.
  */
 import type { PilotageOperation } from "@/domains/pilotage/types";
 
-export const HUMAN_ACT_POSTURES = [
-  "ESTABLISHED",
-  "CONDITIONAL",
-  "HYPOTHESIS",
-  "QUESTION",
-  "REPORTED",
-  "REJECTION",
-  "AMBIGUOUS",
-] as const;
-
-export type HumanActPosture = (typeof HUMAN_ACT_POSTURES)[number];
-
 export const HUMAN_EXPRESSION_ANCHOR_VERSION = 1;
 
-/** Acts that record the pilot's choice. A proposal of trajectory is not one of them. */
+/** Operations that record the pilot's choice. A trajectory proposal is not one of them. */
 export const ANCHORED_HUMAN_OPERATIONS = [
   "RETAIN_TRAJECTORY",
   "OPEN_CYCLE",
@@ -36,24 +24,6 @@ export const ANCHORED_HUMAN_OPERATIONS = [
   "REVISE_DECISION",
 ] as const satisfies readonly PilotageOperation[];
 
-const AFFIRMATIVE = new Set<PilotageOperation>([
-  "RETAIN_TRAJECTORY",
-  "OPEN_CYCLE",
-  "CLOSE_CYCLE",
-  "TRANSITION_CYCLE",
-  "CHOOSE_METHOD",
-  "REPLACE_METHOD",
-  "APPLY_RESTRICTION",
-  "RECORD_DECISION",
-  "REVISE_DECISION",
-]);
-
-const NEGATIVE = new Set<PilotageOperation>([
-  "REVOKE_DECISION",
-  "LIFT_RESTRICTION",
-  "WITHDRAW_METHOD",
-]);
-
 /**
  * A lift always removes an active governance protection.
  * Nora's qualification is not enough. The pilot uses the existing pilotage control.
@@ -65,14 +35,10 @@ export function operationAlwaysNeedsExplicitGesture(operation: string): boolean 
   return operation === "LIFT_RESTRICTION";
 }
 
-export type HumanActProposal = {
-  posture?: string;
-  expressedChoice?: string;
-  scope?: string;
-  conditions?: string;
-  referentId?: string;
-  referentVersion?: string;
-};
+/** True when a recorded choice keeps a technical anchor. Not a second semantic admission. */
+export function humanActRequired(operation: string): boolean {
+  return (ANCHORED_HUMAN_OPERATIONS as readonly string[]).includes(operation);
+}
 
 export type HumanExpressionAnchor = {
   version: typeof HUMAN_EXPRESSION_ANCHOR_VERSION;
@@ -84,122 +50,20 @@ export type HumanExpressionAnchor = {
   referentKind: string | null;
 };
 
-export type HumanActAssessment =
-  | { ok: true; anchor: HumanExpressionAnchor; anchorJson: string }
-  | { ok: false; reasonCode: string; clarification: string };
-
-export function humanActRequired(operation: string): boolean {
-  return (ANCHORED_HUMAN_OPERATIONS as readonly string[]).includes(operation);
-}
-
-export function humanActDeclaresReferent(act: HumanActProposal | null | undefined): boolean {
-  return Boolean((act?.referentId ?? "").trim() || (act?.referentVersion ?? "").trim());
-}
-
-/**
- * Decide whether this operation may be recorded from this message.
- * `currentReferentVersion` is compared only when both sides are present.
- */
-export function assessHumanAct(input: {
-  operation: string;
-  humanAct: HumanActProposal | null | undefined;
+/** Server filiation of the message, the intent, and the object Studio actually verified. */
+export function buildExpressionAnchor(input: {
   messageId: string;
   intentId: string;
-  currentReferentVersion?: string | null;
-  /** Object and state token read by Studio. Replaces the supplier's referent when present. */
   verifiedReferent?: { id: string; version: string; kind: string } | null;
-}): HumanActAssessment {
-  if (!humanActRequired(input.operation)) {
-    return {
-      ok: false,
-      reasonCode: "HUMAN_ACT_OPERATION",
-      clarification: "Cette opération n'est pas un acte humain à ancrer.",
-    };
-  }
-  const act = input.humanAct;
-  if (!act || typeof act !== "object") {
-    return {
-      ok: false,
-      reasonCode: "HUMAN_ACT_REQUIRED",
-      clarification:
-        "L'acte n'est pas étayé par une expression humaine qualifiée. Aucune décision n'a été enregistrée.",
-    };
-  }
-  const posture = act.posture ?? "";
-  if (!(HUMAN_ACT_POSTURES as readonly string[]).includes(posture)) {
-    return {
-      ok: false,
-      reasonCode: "HUMAN_ACT_POSTURE",
-      clarification:
-        "La nature de l'acte n'est pas établie. Aucune décision n'a été enregistrée.",
-    };
-  }
-  const operation = input.operation as PilotageOperation;
-  if (posture === "AMBIGUOUS") {
-    return {
-      ok: false,
-      reasonCode: "HUMAN_ACT_AMBIGUOUS",
-      clarification:
-        "Plusieurs lectures restent possibles. Précise l'option concernée. Aucune décision n'a été enregistrée.",
-    };
-  }
-  if (posture === "HYPOTHESIS" || posture === "QUESTION" || posture === "REPORTED") {
-    return {
-      ok: false,
-      reasonCode: "HUMAN_ACT_NOT_ESTABLISHED",
-      clarification:
-        "Cette formulation n'est pas un arbitrage établi. Aucune décision applicable n'a été enregistrée.",
-    };
-  }
-  if (posture === "CONDITIONAL") {
-    return {
-      ok: false,
-      reasonCode: "HUMAN_ACT_CONDITIONAL",
-      clarification:
-        "Le choix reste conditionnel. Aucune décision inconditionnelle n'a été enregistrée.",
-    };
-  }
-  if (posture === "REJECTION" && AFFIRMATIVE.has(operation)) {
-    return {
-      ok: false,
-      reasonCode: "HUMAN_ACT_REJECTION",
-      clarification:
-        "Le refus n'a pas été converti en validation de la proposition inverse.",
-    };
-  }
-  if (posture === "ESTABLISHED" && NEGATIVE.has(operation)) {
-    // An explicit withdrawal can be phrased as an established act.
-  } else if (posture === "REJECTION" && !NEGATIVE.has(operation)) {
-    return {
-      ok: false,
-      reasonCode: "HUMAN_ACT_REJECTION",
-      clarification: "Ce refus ne correspond pas à une opération de retrait existante.",
-    };
-  } else if (posture !== "ESTABLISHED" && posture !== "REJECTION") {
-    return {
-      ok: false,
-      reasonCode: "HUMAN_ACT_POSTURE",
-      clarification: "La nature de l'acte n'est pas établie.",
-    };
-  }
+}): { anchor: HumanExpressionAnchor; anchorJson: string } {
   const verified = input.verifiedReferent ?? null;
-  const wanted = (act.referentVersion ?? "").trim();
-  const current = (verified?.version ?? input.currentReferentVersion ?? "").trim();
-  if (wanted && current && wanted !== current) {
-    return {
-      ok: false,
-      reasonCode: "HUMAN_ACT_REFERENT_STALE",
-      clarification:
-        "La version présentée n'est plus celle qui est en vigueur. Précise à nouveau l'objet. Aucune décision n'a été enregistrée.",
-    };
-  }
   const anchor: HumanExpressionAnchor = {
     version: HUMAN_EXPRESSION_ANCHOR_VERSION,
     messageId: input.messageId,
     intentId: input.intentId,
     referentId: verified?.id ?? null,
-    referentVersion: verified?.version ?? (current || null),
+    referentVersion: verified?.version ?? null,
     referentKind: verified?.kind ?? null,
   };
-  return { ok: true, anchor, anchorJson: JSON.stringify(anchor) };
+  return { anchor, anchorJson: JSON.stringify(anchor) };
 }

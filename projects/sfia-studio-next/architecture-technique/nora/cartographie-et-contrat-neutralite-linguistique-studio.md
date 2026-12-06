@@ -104,6 +104,10 @@ Cycle de construction à router SFIA v2.6 au GO technique ; profil Critical just
 
 STOP si changement non autorisé, besoin de migration ou changement de gate, impossibilité de conserver une garantie sensible, défaut d'ownership, régression significative, divergence Git ou contamination DEV/RECETTE. Aucun GO technique dans ce document. Aucun ADOPTED ni BEHAVIOR PROVEN anticipé. Suite : revue de conception et GO distinct, construction intégrée, revue ChatGPT, qualification Morris, clôture, réception, GO RECETTE distinct, reprise N04.
 
+## 9. As-built de l'option B — 06/12/2026
+
+Morris valide l'option B après le diagnostic `615620c8`. Une intention ordinaire qualifiée par Nora n'a pas à être répétée dans `humanAct`. Studio admet `REQUEST_EFFECT`, l'opération et le référent canonique, puis contrôle l'objet, l'état, la version fournie, le projet et les restrictions. `EXPLAIN`, `EXPLORE` et `PREPARE` n'exécutent pas l'acte. Une levée de restriction reste hors du chemin conversationnel. Pour la publication et le merge, seul un `NONE` explicite autorise l'exécution immédiate. Le dépôt nommé et la branche de base nommée sont respectés ou refusés. Les écritures GitHub de DEV restent dans leur configuration actuelle. La qualification naturelle Equipéo n'est pas rejouée par ce correctif.
+
 ## 8. As-built du correctif après la revue du candidat 76f6095b
 
 Précision Morris du 06/12/2026, consignée ici sans nouvelle décision : Nora qualifie l'autorisation humaine, sa portée, sa cible et les conditions exprimées. Studio ne relit pas la phrase pour savoir si l'autorisation existe. Studio contrôle les préconditions applicatives et les conditions objectivement vérifiables, puis exécute seulement les effets admissibles. Une condition déclarée satisfaite n'est pas une preuve. Les gates sensibles déjà exigés restent opposables. Aucune seconde confirmation humaine systématique n'est ajoutée.

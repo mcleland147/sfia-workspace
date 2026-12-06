@@ -103,6 +103,35 @@ describe("publication mandate covers the prepared plan", () => {
     expect(publication.mayPrepare).toBe(true);
     expect(publication.mayAuthorize).toBe(false);
     expect(publication.conditionStatus).toBe("OPEN");
+    const omitted = validateNoraTurnQualification({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      goal: "Publier",
+      replyDraft: "Publication sans statut de condition.",
+      cognitiveWorkRelation: "MATERIAL_CHANGE",
+      workDisposition: "COMPLETE",
+      investigationSufficiency: "SUFFICIENT",
+      intents: [
+        {
+          id: "pub",
+          capabilityId: "d7.prepare_publication",
+          mode: "REQUEST_EFFECT",
+          summary: "Publier",
+          parameters: { publicationPath: "docs/a.md", repositoryFullName: "org/repo", baseBranch: "develop" },
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
+    });
+    expect(omitted.ok).toBe(true);
+    if (omitted.ok) {
+      const projected = projectStudioEffects(omitted.value).publication;
+      expect(projected.conditionStatus).toBe("UNQUALIFIED");
+      expect(projected.mayAuthorize).toBe(false);
+      expect(projected.repositoryHint).toBe("org/repo");
+      expect(projected.targetBranch).toBe("develop");
+    }
     const satisfied = validateNoraTurnQualification({
       schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
       status: "QUALIFIED",

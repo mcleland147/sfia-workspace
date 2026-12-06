@@ -43,8 +43,7 @@ import type { IntentQualification } from "@/domains/pilotage/intent";
 import { loadDurableQualificationForUserMessage } from "@/domains/conversation/durable-qualification";
 import { matchPilotageIntentInQualification } from "@/domains/conversation/semantic-qualification";
 import {
-  assessHumanAct,
-  humanActDeclaresReferent,
+  buildExpressionAnchor,
   humanActRequired,
   operationAlwaysNeedsExplicitGesture,
 } from "@/domains/pilotage/human-act-admission";
@@ -768,63 +767,74 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
           sourceActionKey: "REJECT|INVALID|statement-unbounded",
         };
       }
-      const declaresReferent = humanActDeclaresReferent(matched.humanAct);
-      if (matched.operation === "RETAIN_TRAJECTORY" && !(matched.humanAct?.referentId ?? "").trim()) {
-        return {
-          ok: false,
-          reasonCode: "AMBIGUOUS",
-          reason:
-            "La trajectoire à retenir n'est pas désignée. Aucune trajectoire n'a été retenue.",
-          sourceActionKey: "REJECT|HUMAN_ACT|REFERENT_REQUIRED",
-        };
-      }
       let verifiedReferent: { id: string; version: string; kind: string } | null = null;
-      const ownerTargetId =
-        matched.operation === "REVISE_DECISION" ? (decisionId ?? null) : null;
-      if (declaresReferent || ownerTargetId) {
-        const referentId = matched.humanAct?.referentId ?? null;
+      if (matched.operation === "RETAIN_TRAJECTORY") {
+        const designated = (matched.objectRef ?? "").trim();
+        if (!designated) {
+          return {
+            ok: false,
+            reasonCode: "AMBIGUOUS",
+            reason:
+              "La trajectoire à retenir n'est pas désignée. Aucune trajectoire n'a été retenue.",
+            sourceActionKey: "REJECT|REFERENT|REQUIRED",
+          };
+        }
         const resolved = await resolvePresentedReferent(tx, input.projectId, {
-          referentId,
-          referentVersion: matched.humanAct?.referentVersion,
-          ownerTargetId,
+          referentId: designated,
+          referentVersion: matched.objectVersion,
         });
         if (!resolved.ok) {
           return {
             ok: false,
             reasonCode: "AMBIGUOUS",
             reason: resolved.clarification,
-            sourceActionKey: `REJECT|HUMAN_ACT|${resolved.reasonCode}`,
+            sourceActionKey: `REJECT|REFERENT|${resolved.reasonCode}`,
           };
         }
-        if (matched.operation === "RETAIN_TRAJECTORY" && resolved.referent.kind !== "trajectory") {
+        if (resolved.referent.kind !== "trajectory") {
           return {
             ok: false,
             reasonCode: "AMBIGUOUS",
             reason:
               "La rétention vise une trajectoire. L'objet indiqué n'en est pas une. Aucune trajectoire n'a été retenue.",
-            sourceActionKey: "REJECT|HUMAN_ACT|HUMAN_ACT_REFERENT_KIND",
+            sourceActionKey: "REJECT|REFERENT|KIND",
           };
         }
         verifiedReferent = resolved.referent;
-        if (resolved.referent.kind === "trajectory") verifiedTrajectoryId = resolved.referent.id;
+        verifiedTrajectoryId = resolved.referent.id;
+      } else if (
+        (matched.operation === "RECORD_DECISION" || matched.operation === "REVISE_DECISION") &&
+        (matched.decisionId || decisionId)
+      ) {
+        const resolved = await resolvePresentedReferent(tx, input.projectId, {
+          referentId: matched.decisionId,
+          ownerTargetId: decisionId,
+          referentVersion: matched.objectVersion,
+        });
+        if (!resolved.ok) {
+          return {
+            ok: false,
+            reasonCode: "AMBIGUOUS",
+            reason: resolved.clarification,
+            sourceActionKey: `REJECT|REFERENT|${resolved.reasonCode}`,
+          };
+        }
+        verifiedReferent = resolved.referent;
       }
-      const admission = assessHumanAct({
-        operation: matched.operation,
-        humanAct: matched.humanAct,
-        messageId: message.id,
-        intentId: matched.intentId,
-        currentReferentVersion: verifiedReferent?.version ?? null,
-        verifiedReferent,
-      });
-      if (!admission.ok) {
+      if ((matched.objectVersion ?? "").trim() && !verifiedReferent) {
         return {
           ok: false,
           reasonCode: "AMBIGUOUS",
-          reason: admission.clarification,
-          sourceActionKey: `REJECT|HUMAN_ACT|${admission.reasonCode}`,
+          reason:
+            "La version indiquée ne peut pas être vérifiée sans objet désigné. Aucune décision n'a été enregistrée.",
+          sourceActionKey: "REJECT|REFERENT|UNVERIFIED",
         };
       }
-      expressionAnchor = admission.anchorJson;
+      expressionAnchor = buildExpressionAnchor({
+        messageId: message.id,
+        intentId: matched.intentId,
+        verifiedReferent,
+      }).anchorJson;
     }
     const classified = fromClearIntent(sourceKind, sourceRef, qualified, {
       clientCommandKey: body.clientCommandKey,

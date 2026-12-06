@@ -2,6 +2,8 @@
 
 **VALIDATED IN CONTENT BY MORRIS.** Construction livrée après `89e6f207`. Voir [décision](../../governance/decisions/2026-12-05-exclusivite-cognitive-nora.md) et [cartographie et contrat](../nora/cartographie-et-contrat-neutralite-linguistique-studio.md).
 
+**Suivi as-built — 06/12/2026, option B.** L'ancre technique relie le message, l'intention et l'objet vérifié par Studio. Elle ne contient pas de fragment ni de seconde qualification de posture.
+
 **Suivi as-built — 06/12/2026.** Une présentation de décision absente reste absente. Une présentation nulle ou non conforme au schéma est retirée et n'invalide pas la décision. La fusion d'une provenance supplémentaire relit la ligne courante sous verrou, dans la même transaction que l'écriture. Une cible qui n'est plus applicable n'est pas annoncée comme conservée. L'équivalence ne devient pas une révision.
 
 Nora qualifie motivation exprimée par le Pilote, analyse propre et absence de motivation ; Studio persiste la catégorie structurée, la lie à la source humaine authentifiée et à la décision D6, sans exiger de fragments ni vérifier la formulation. Ce rattachement trace l'origine, ne démontre pas à lui seul la fidélité sémantique. Titre/résumé et explication D4 facultatifs ne modifient jamais l'énoncé officiel D6 ni son autorité ; préserver versionnement, idempotence, propriété, provenance, isolation d'une proposition invalide et correction humaine sous règles applicables. Ne pas réécrire les anciennes données. Aucun backfill ou migration présumé. Les notes factuelles historiques ci-dessous restent valables pour leur SHA, non pour la nouvelle cible lorsqu'elles exigent des extraits.

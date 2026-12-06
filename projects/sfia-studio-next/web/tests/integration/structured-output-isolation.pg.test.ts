@@ -267,7 +267,8 @@ describe("structured output isolation (PG)", () => {
       .select()
       .from(humanDecisions)
       .where(eq(humanDecisions.projectId, created.projectId));
-    expect(decisions).toHaveLength(0);
+    expect(decisions).toHaveLength(1);
+    expect(decisions[0]?.kind).toBe("RECORD_DECISION");
     const activity = await db
       .select({
         phase: noraActivityEvents.phase,
@@ -378,7 +379,8 @@ describe("structured output isolation (PG)", () => {
       .select()
       .from(humanDecisions)
       .where(eq(humanDecisions.projectId, seeded.projectId));
-    expect(decisions).toHaveLength(0);
+    expect(decisions).toHaveLength(1);
+    expect(decisions[0]?.statement).toBe(statement);
     expect(userText.includes(statement)).toBe(false);
     expect(turn.userMessageId).toBeTruthy();
   });

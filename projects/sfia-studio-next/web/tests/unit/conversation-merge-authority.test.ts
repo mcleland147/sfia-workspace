@@ -59,6 +59,15 @@ describe("structured merge qualification", () => {
     expect(merge.conditionStatus).toBe("SATISFIED");
   });
 
+  it("does not treat a missing status as an explicit absence of condition", () => {
+    const validated = envelope({ prNumber: 45 });
+    expect(validated.ok).toBe(true);
+    if (!validated.ok) return;
+    const merge = projectStudioEffects(validated.value).merge;
+    expect(merge.conditionStatus).toBe("UNQUALIFIED");
+    expect(merge.wantsMerge).toBe(false);
+  });
+
   it("admits an immediate merge only when no condition is declared", () => {
     const validated = envelope({ prNumber: 44, effectConditionStatus: "NONE" });
     expect(validated.ok).toBe(true);

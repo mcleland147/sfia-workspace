@@ -404,7 +404,7 @@ export async function admitConversationalMergeMandate(input: {
    */
   wantsMergeFromQual: boolean;
   /** From durable qualification — OPEN/UNVERIFIABLE blocks immediate effect (E08-S01). */
-  conditionStatus?: "NONE" | "OPEN" | "SATISFIED" | "UNVERIFIABLE" | null;
+  conditionStatus?: "NONE" | "OPEN" | "SATISFIED" | "UNVERIFIABLE" | "UNQUALIFIED" | null;
   conditionText?: string | null;
   autoDispatch?: boolean;
 }): Promise<ConversationalMergeMandateOutcome> {

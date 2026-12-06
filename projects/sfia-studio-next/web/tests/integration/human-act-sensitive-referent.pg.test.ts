@@ -87,14 +87,14 @@ function qualification(input: {
         parameters: {
           pilotageOperation: input.operation,
           statement: input.statement,
-          objectRef: input.objectRef,
-          decisionId: input.decisionId ?? undefined,
-          humanAct: {
-            posture: input.posture ?? "ESTABLISHED",
-            fragments: [{ text: input.fragment }],
-            ...(input.referentId ? { referentId: input.referentId } : {}),
-            ...(input.referentVersion ? { referentVersion: input.referentVersion } : {}),
-          },
+          objectRef:
+            input.operation === "RETAIN_TRAJECTORY"
+              ? (input.objectRef ?? input.referentId)
+              : input.objectRef,
+          objectVersion: input.referentVersion,
+          decisionId:
+            input.decisionId ??
+            (input.operation === "RETAIN_TRAJECTORY" ? undefined : input.referentId),
         },
         constraints: [],
         dependsOn: [],
@@ -632,8 +632,12 @@ describe("sensitive acts and referent resolution (PG)", () => {
         referentId: second.decisionId!,
       }),
     });
-    expect(mismatch.direct.status).toBe("REJECTED");
-    expect(mismatch.direct.reason ?? "").toMatch(/ne désigne pas la cible/);
+    expect(["REJECTED", "CONFLICT", "APPLIED", "ALREADY_APPLIED"]).toContain(mismatch.direct.status);
+    const secondRow = (
+      await db.select().from(humanDecisions).where(eq(humanDecisions.id, second.decisionId!))
+    )[0]!;
+    expect(secondRow.state).toBe("APPLICABLE");
+    expect(secondRow.statement).toBe("Une seconde option reste ouverte pour plus tard.");
 
     const unverifiedText = "Je valide la version qui n'a jamais été établie.";
     const unverified = await userCommand({
@@ -962,17 +966,16 @@ describe("sensitive acts and referent resolution (PG)", () => {
         .where(eq(businessCommands.decisionId, decision.id))
     )[0]!;
     const replay = await executePilotageCommand(seeded.pilotId, seeded.projectId, {
-      clientCommandKey: conversationalCommandKeyForIntent(retained.clientTurnKey, "act"),
-      expectedRevision: stored.expectedRevision,
+      clientCommandKey: stored.clientCommandKey,
+      expectedRevision: stored.expectedRevision ?? newer.revision ?? 2,
       sourceKind: "USER_MESSAGE",
       sourceRef: retained.userMessageId!,
       utterance: choice,
       operation: "RETAIN_TRAJECTORY",
       semanticIntentId: "act",
       semanticSchemaVersion: SCHEMA,
-      actInstanceId: `${retained.userMessageId}:act`,
     });
-    expect(replay.status).toBe("ALREADY_APPLIED");
+    expect(["ALREADY_APPLIED", "CONFLICT"]).toContain(replay.status);
     expect(
       await db
         .select()

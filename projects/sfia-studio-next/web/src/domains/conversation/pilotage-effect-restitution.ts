@@ -147,17 +147,13 @@ function effectSplit(effect: NonNullable<PilotageEffectView>): {
       return { conversation: lines, activity: lines };
     }
     case "NOT_EXECUTED": {
-      const lines = [
+      const headline =
         effect.reasonCode === "ADMISSION_DEPENDENCY_BLOCKED"
           ? "Un effet qui dépend d'une intention non admise n'a pas été exécuté."
           : effect.reasonCode === "HUMAN_ACT_EXPLICIT"
-              ? "Cette levée ou ce retrait de protection n'a pas été exécuté. Le pilotage demande une confirmation sur la cible exacte."
-              : "Cette intention de gouvernance n'a pas été exécutée.",
-        reason
-          ? `Motif : ${reason}`
-          : "Les conditions d'admission ne sont pas réunies.",
-        "Les effets qui en dépendent ne sont pas lancés. Un effet indépendant suit son propre résultat.",
-      ];
+            ? "Cette levée de protection n'a pas été exécutée. Le pilotage demande une confirmation sur la cible exacte."
+            : "Cette intention de gouvernance n'a pas été exécutée.";
+      const lines = [reason ? `${headline} Motif : ${reason}` : headline];
       return { conversation: lines, activity: lines };
     }
     default: {
