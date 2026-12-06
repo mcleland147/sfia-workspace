@@ -70,6 +70,14 @@ export type TurnProjection = {
    * It does not mean the turn itself was finalized.
    */
   attachmentRecovery?: boolean;
+  /** Owner result of a requested contract preparation. Not Nora's prose. */
+  contractPreparation?: {
+    recorded: boolean;
+    contractId: string | null;
+    version: number | null;
+    status: string | null;
+    reason: string | null;
+  } | null;
 };
 
 export type MessageProjectionView = TurnProjection & {
@@ -212,6 +220,24 @@ export function parseTurnProjection(raw: unknown): TurnProjection | null {
     activity: (o.activity as TurnActivitySummary | null | undefined) ?? null,
     ...(visualComposition ? { visualComposition } : {}),
     ...(o.attachmentRecovery === true ? { attachmentRecovery: true } : {}),
+    ...parseContractPreparation(o.contractPreparation),
+  };
+}
+
+function parseContractPreparation(raw: unknown): {
+  contractPreparation?: TurnProjection["contractPreparation"];
+} {
+  if (!raw || typeof raw !== "object") return {};
+  const value = raw as Record<string, unknown>;
+  if (typeof value.recorded !== "boolean") return {};
+  return {
+    contractPreparation: {
+      recorded: value.recorded,
+      contractId: typeof value.contractId === "string" ? value.contractId : null,
+      version: typeof value.version === "number" ? value.version : null,
+      status: typeof value.status === "string" ? value.status : null,
+      reason: typeof value.reason === "string" ? value.reason : null,
+    },
   };
 }
 

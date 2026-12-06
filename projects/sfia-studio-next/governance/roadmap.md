@@ -1,5 +1,9 @@
 # SFIA Studio Next — Living Roadmap
 
+## Checkpoint courant — 06/12/2026 — matérialisation du premier contrat
+
+Une demande de préparation sans contrat déjà enregistré produit la version 1. Elle n'est plus refusée comme une révision d'un objet inexistant. Une clé citée qui n'existe pas ne devient pas une nouvelle mission. N05 non reçu. N06 non autorisé. RECETTE non livrée. NO RELEASE.
+
 ## Checkpoint courant — 06/12/2026 — parcours d'exécution simplifié, N05 non reçu
 
 Morris retire la qualification READY manuelle et la reprise d'attente du parcours nominal. Nora prépare un contrat consultable. Le Pilote l'examine, peut demander une correction, puis confirme l'exécution dans la pop-up. Studio transmet la version et l'empreinte exactes. Une conversation ultérieure ne retire pas un contrat inchangé. Les statuts READY historiques restent lisibles et exécutables, sans promotion automatique. N05 non reçu. N06 non autorisé. RECETTE non livrée. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.

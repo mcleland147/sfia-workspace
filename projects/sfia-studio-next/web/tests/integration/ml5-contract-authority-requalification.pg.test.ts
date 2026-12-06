@@ -110,6 +110,25 @@ async function turn(
 }
 
 describe("PostgreSQL contract confirmation, authority and attachment", () => {
+  it("records version 1 when revise has no contract and refuses an explicit missing key", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const created = await turn(seeded, { realizationOperation: "revise" });
+    expect(created.blockedReason).toBeNull();
+    expect(created.prepared?.version).toBe(1);
+    expect(created.prepared?.status).toBe("DRAFT");
+    const missing = await turn(seeded, {
+      realizationOperation: "revise",
+      contractKey: "rctr_absent",
+    });
+    expect(missing.prepared).toBeNull();
+    expect(missing.blockedReason).toMatch(/inexistante/);
+    const rows = await listTechnicalContracts({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+    });
+    expect(rows.filter((row) => row.contractKey === created.prepared?.contractKey)).toHaveLength(1);
+  });
+
   beforeAll(() => {
     if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) throw new Error("e2e only");
     process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";

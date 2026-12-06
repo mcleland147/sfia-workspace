@@ -1,5 +1,9 @@
 # SFIA Studio Next — Rapport de qualification N05 : préparation gouvernée d'une réalisation technique
 
+## Addendum courant — 06/12/2026 — matérialisation du premier contrat
+
+Tour `tcmd_e5753999`, message `msg_8e385705`, génération `gen_7ff29985`. Nora a qualifié `d7.prepare_cursor_contract` / `revise` sans clé. La base n'avait aucun contrat. Le bridge a répondu « Révision sans contrat courant ». La projection `contractPreparation.recorded` était false. Le correctif crée la version 1 dans ce cas et conserve le refus d'une clé explicite absente. N05 non reçu.
+
 ## Addendum courant — 06/12/2026 — simplification du parcours d'exécution
 
 Morris réoriente N05. Le gate READY, le bouton de vérification et la reprise d'attente ne sont plus des obligations du parcours. Le contrat DRAFT courant est consultable et exécutable après confirmation humaine. Les contrôles conservés au point d'effet sont l'identité, la version applicable, l'empreinte, l'intervention, la décision, les restrictions opposables et la restitution. La relecture cognitive de suffisance, de budget et de sources simplement consultées ne conditionne plus l'exécution. Aucune nouvelle liste de dépendances n'est créée. R12 : la projection `contractPreparation` porte le résultat enregistré ou le refus. R23 : une collection partiellement invalide est omise entière. R14 : le verrou de réalisation reste sur le versionnement et l'engagement. N05 non reçu.

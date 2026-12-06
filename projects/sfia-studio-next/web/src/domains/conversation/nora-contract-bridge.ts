@@ -708,16 +708,6 @@ export async function bridgeNoraTurnToContractPreparation(
       cursorRedispatch: false,
     };
   }
-  if (operation === "revise" && !input.contractKey && !resolved.contractKey) {
-    return {
-      intentDetected,
-      correctiveIntent,
-      investigation: evaluated,
-      prepared: null,
-      blockedReason: "Révision sans contrat courant",
-      cursorRedispatch: false,
-    };
-  }
   if ((operation === "corrective" || correctiveIntent) && input.originContractId && !input.originAttemptId) {
     return {
       intentDetected,
@@ -737,7 +727,7 @@ export async function bridgeNoraTurnToContractPreparation(
         ? `rctr_${input.originAttemptId}`
         : operation === "new_mission" || operation === "same_intervention"
           ? mintedKey
-          : operation === "first"
+          : operation === "first" || (operation === "revise" && !resolved.contractKey)
             ? `rctr_${input.workId ?? input.preparationId}`
             : (resolved.contractKey ?? `rctr_${input.preparationId}`);
   if (operation === "revise") {
@@ -748,15 +738,17 @@ export async function bridgeNoraTurnToContractPreparation(
       contractKey: key,
     });
     if (versions.length === 0) {
-      return {
-        intentDetected,
-        correctiveIntent,
-        investigation: evaluated,
-        prepared: null,
-        blockedReason: "Révision d'une clé inexistante — aucune création",
-        cursorRedispatch: false,
-      };
-    }
+      if (input.contractKey?.trim()) {
+        return {
+          intentDetected,
+          correctiveIntent,
+          investigation: evaluated,
+          prepared: null,
+          blockedReason: "Révision d'une clé inexistante — aucune création",
+          cursorRedispatch: false,
+        };
+      }
+    } else {
     const current = versions.reduce((best, item) => (item.version > best.version ? item : best));
     const established = (value: string) => value.trim() !== "" && value.trim() !== "Non établi";
     if (!established(body.volets.mission) && established(current.body.volets.mission)) {
@@ -773,6 +765,7 @@ export async function bridgeNoraTurnToContractPreparation(
     if (body.acceptance.criteria.length === 0) body.acceptance.criteria = current.body.acceptance.criteria;
     if (body.acceptance.expectedProofs.length === 0) {
       body.acceptance.expectedProofs = current.body.acceptance.expectedProofs;
+    }
     }
   }
   if (operation === "same_intervention") {

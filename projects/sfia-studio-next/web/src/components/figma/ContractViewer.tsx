@@ -157,15 +157,22 @@ export function ContractViewer(props: {
           {c.historical ? " · version conservée" : " · version actuelle"}
           {c.status ? ` · ${contractStatusLabel(c.status)}` : ""}
         </p>
-        {c.blockedReasons && c.blockedReasons.length > 0 ? (
+        {c.blockedReasons && c.blockedReasons.some((reason) => reason !== "SOURCES_INSUFFICIENT") ? (
           <div data-testid="contract-diagnostics">
-            <p>Ce contrat ne peut pas encore être réalisé.</p>
+            <p>Des conditions techniques restent à établir avant l'exécution.</p>
             <ul>
-              {c.blockedReasons.map((reason) => (
-                <li key={reason}>{blockedReasonLabel(reason)}</li>
-              ))}
+              {c.blockedReasons
+                .filter((reason) => reason !== "SOURCES_INSUFFICIENT")
+                .map((reason) => (
+                  <li key={reason}>{blockedReasonLabel(reason)}</li>
+                ))}
             </ul>
           </div>
+        ) : null}
+        {c.blockedReasons?.includes("SOURCES_INSUFFICIENT") ? (
+          <p className="fig-cv-meta" data-testid="contract-preparation-reserve">
+            La préparation n'a pas cité de source consultée. Cela n'empêche pas d'examiner le contrat.
+          </p>
         ) : null}
       </header>
 

@@ -255,6 +255,13 @@ export function NoraConversation(props: {
                 ) : (
                   <div className="fig-msg-body whitespace-pre-wrap">{m.content}</div>
                 )}
+                {proj?.contractPreparation ? (
+                  <p className="fig-msg-meta" data-testid="contract-preparation-result">
+                    {proj.contractPreparation.recorded
+                      ? `Contrat enregistré, version ${proj.contractPreparation.version ?? "?"}.`
+                      : `Contrat non enregistré. ${proj.contractPreparation.reason ?? "La préparation n'a pas abouti."}`}
+                  </p>
+                ) : null}
                 {proj?.turnCommandId && props.activityHistoryBase ? (
                   <NoraTurnActivityHistory
                     href={`${props.activityHistoryBase}/${encodeURIComponent(proj.turnCommandId)}/activity`}

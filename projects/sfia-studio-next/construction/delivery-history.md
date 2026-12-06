@@ -1,3 +1,7 @@
+## Complément DEV — 06/12/2026 — première matérialisation sans contrat courant
+
+Parent `fba48593`. Tour EquipLoans `tcmd_e5753999` : qualification QUALIFIED, opération `revise`, aucune clé, aucun contrat en base, motif « Révision sans contrat courant ». Une préparation sans contrat enregistré et sans clé explicite crée maintenant la version 1. Une clé explicite absente reste refusée. Le résultat `contractPreparation` est affiché dans le fil et relu au chargement. NO RELEASE. `0.0.0-dev`. N05 non reçu. RECETTE non modifiée.
+
 ## Complément DEV — 06/12/2026 — parcours d'exécution sans qualification READY
 
 Parent `6ed8f3be`. Arbitrage Morris : le contrat est inspecté puis confirmé, il n'est plus certifié par un gate READY. Un DRAFT ou une version `NEEDS_REVISION` courante peut être exécutée après la pop-up. Les boutons « Vérifier si le contrat est prêt » et « Reprendre la qualification », ainsi que les routes `ready` et `resume-wait`, sortent du parcours. Le statut READY historique reste exécutable et n'est pas réécrit. L'applicabilité au point d'effet contrôle la version, l'empreinte, l'intervention, la décision humaine, les restrictions et la restitution. Une révision cognitive ultérieure ne retire pas un contrat inchangé. Une collection structurée partiellement invalide est écartée entière, les acquis antérieurs restent. Le résultat de préparation est une projection propriétaire, pas une phrase ajoutée à la prose de Nora. NO RELEASE. `0.0.0-dev`. N05 non reçu. RECETTE non modifiée.

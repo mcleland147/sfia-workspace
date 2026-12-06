@@ -696,18 +696,25 @@ export async function listTurnProjections(pilotId: string, preparationId: string
     // E07 — surface durable Studio effect alongside turnProjection (sibling in resultJson).
     let pilotageEffect: TurnResult["pilotageEffect"] = null;
     let knowledgeEffects: TurnResult["knowledgeEffects"] = undefined;
+    let contractPreparation: TurnProjection["contractPreparation"] = null;
     try {
       const parsed = JSON.parse(row.resultJson) as {
         pilotageEffect?: TurnResult["pilotageEffect"];
         knowledgeEffects?: TurnResult["knowledgeEffects"];
+        contractPreparation?: TurnProjection["contractPreparation"];
       };
       pilotageEffect = parsed.pilotageEffect ?? null;
       knowledgeEffects = Array.isArray(parsed.knowledgeEffects)
         ? parsed.knowledgeEffects
         : undefined;
+      const preparation = parsed.contractPreparation;
+      if (preparation && typeof preparation.recorded === "boolean") {
+        contractPreparation = preparation;
+      }
     } catch {
       pilotageEffect = null;
       knowledgeEffects = undefined;
+      contractPreparation = null;
     }
     out.push({
       ...proj,
@@ -716,6 +723,7 @@ export async function listTurnProjections(pilotId: string, preparationId: string
       finalized: proj.finalized || row.status === "COMPLETE",
       status: proj.status || row.status,
       pilotageEffect,
+      ...(contractPreparation ? { contractPreparation } : {}),
       ...(knowledgeEffects ? { knowledgeEffects } : {}),
     });
   }

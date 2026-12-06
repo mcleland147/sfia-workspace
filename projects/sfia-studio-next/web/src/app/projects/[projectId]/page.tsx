@@ -2284,7 +2284,7 @@ export default function ProjectPage() {
       if (retry.ok) {
         setMessages((j.messages as Msg[]) ?? []);
         const effect = j.pilotageEffect as PilotageEffectView | undefined;
-        const tp = parseTurnProjection(j.turnProjection);
+        const tp = withContractPreparation(parseTurnProjection(j.turnProjection), j.contractPreparation);
         if (tp) upsertTurnProjection(tp);
         applyCognitiveRecoveryFromDurable({
           status: String(j.status ?? ""),
@@ -3065,6 +3065,28 @@ export default function ProjectPage() {
     });
   }
 
+  function withContractPreparation(tp: TurnProjection | null, raw: unknown): TurnProjection | null {
+    if (!tp || !raw || typeof raw !== "object") return tp;
+    const value = raw as {
+      recorded?: unknown;
+      contractId?: unknown;
+      version?: unknown;
+      status?: unknown;
+      reason?: unknown;
+    };
+    if (typeof value.recorded !== "boolean") return tp;
+    return {
+      ...tp,
+      contractPreparation: {
+        recorded: value.recorded,
+        contractId: typeof value.contractId === "string" ? value.contractId : null,
+        version: typeof value.version === "number" ? value.version : null,
+        status: typeof value.status === "string" ? value.status : null,
+        reason: typeof value.reason === "string" ? value.reason : null,
+      },
+    };
+  }
+
   function upsertTurnProjection(tp: TurnProjection) {
     const focus = documentFocusRef.current;
     const relabeled: TurnProjection = {
@@ -3599,7 +3621,7 @@ export default function ProjectPage() {
         }
         const effect = j.pilotageEffect as PilotageEffectView | undefined;
         setPilotageStatus(formatPilotageEffect(effect, Boolean(j.humanDecisionCreated)));
-        const tp = parseTurnProjection(j.turnProjection);
+        const tp = withContractPreparation(parseTurnProjection(j.turnProjection), j.contractPreparation);
         if (tp) upsertTurnProjection(tp);
         const shouldClearDraft =
           !effectBlocked &&
