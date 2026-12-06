@@ -38,6 +38,10 @@ export type NoraContractPrepareInput = {
   interventionId?: string | null;
   correctsContractId?: string | null;
   originAttemptId?: string | null;
+  /** When false, the contract write does not load, evaluate or save an investigation. */
+  recordInvestigation?: boolean;
+  turnFence?: import("@/domains/conversation/turn-command").TurnOwnershipFence | null;
+  admittedFingerprint?: string | null;
 };
 
 /**
@@ -47,20 +51,24 @@ export type NoraContractPrepareInput = {
 export async function prepareTechnicalContractFromNora(
   input: NoraContractPrepareInput,
 ) {
-  const investigation =
-    input.investigationOverride ??
-    (await loadInvestigationSnapshot({
-      pilotId: input.pilotId,
-      preparationId: input.preparationId,
-      intentFallback: input.body.title || input.body.volets.mission,
-    }));
+  const recordInvestigation = input.recordInvestigation !== false;
+  const investigation = recordInvestigation
+    ? (input.investigationOverride ??
+      (await loadInvestigationSnapshot({
+        pilotId: input.pilotId,
+        preparationId: input.preparationId,
+        intentFallback: input.body.title || input.body.volets.mission,
+      })))
+    : null;
 
-  const evaluated = evaluateInvestigationReadiness(
-    investigation ?? createEmptyInvestigation(input.body.title || input.body.volets.mission),
-  );
+  const evaluated = recordInvestigation
+    ? evaluateInvestigationReadiness(
+        investigation ?? createEmptyInvestigation(input.body.title || input.body.volets.mission),
+      )
+    : null;
   // C19: when caller already persisted investigation (bridge), do not bump again.
   // Redundant saves previously advanced revision past contract filiation.
-  if (!input.investigationOverride) {
+  if (recordInvestigation && evaluated && !input.investigationOverride) {
     await saveInvestigationSnapshot({
       pilotId: input.pilotId,
       preparationId: input.preparationId,
@@ -73,7 +81,7 @@ export async function prepareTechnicalContractFromNora(
   // C16: incomplete DRAFT is allowed and inspectable; READY remains blocked.
   // contractReady=false → sourcesSufficient=false so status stays DRAFT.
   const unknownFromInvestigation =
-    evaluated.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION" ? ["UNKNOWN_RESTRICTION"] : [];
+    evaluated?.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION" ? ["UNKNOWN_RESTRICTION"] : [];
 
   const destination = await resolveAuthorizedRestitutionDestination({
     pilotId: input.pilotId,
@@ -99,20 +107,22 @@ export async function prepareTechnicalContractFromNora(
     unknownRestrictions: unknownFromInvestigation,
     sourcesSufficient: docReadiness.sourcesSufficient,
     cognitiveWorkId:
-      input.cognitiveWorkId ?? evaluated.cognitiveWorkId ?? null,
+      (input.cognitiveWorkId ?? evaluated?.cognitiveWorkId ?? "").trim() || null,
     cognitiveRevision:
-      input.cognitiveRevision ?? evaluated.cognitiveRevision ?? null,
+      input.cognitiveRevision ?? evaluated?.cognitiveRevision ?? null,
     continuityOperationId: input.continuityOperationId,
     basedOnContractId: input.basedOnContractId,
     interventionId: input.interventionId,
     correctsContractId: input.correctsContractId,
     originAttemptId: input.originAttemptId,
+    turnFence: input.turnFence,
+    admittedFingerprint: input.admittedFingerprint,
   });
 
   return {
     ...created,
-    investigationSufficiency: evaluated.sufficiency,
-    contractReady: evaluated.contractReady,
+    investigationSufficiency: evaluated?.sufficiency ?? null,
+    contractReady: evaluated?.contractReady ?? false,
     readiness: docReadiness,
   };
 }

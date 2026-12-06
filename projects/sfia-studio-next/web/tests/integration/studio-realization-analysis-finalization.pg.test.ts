@@ -16,6 +16,7 @@ config({ path: ".env.local" });
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { effectAttempts, realizationQualifications } from "@/db/schema";
+import { canonicalContractProduction } from "@/domains/conversation/cursor-contract-production-tool";
 import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
 import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import {
@@ -132,6 +133,19 @@ async function collectedProduction(fileText: string) {
     gitNeed: "required",
     gitEffect: "mutate",
     repositoryFullName: repo.fullName,
+    canonicalProduction: canonicalContractProduction({
+      productionInstruction: "Publier le traitement dans le dépôt autorisé. Instruction technique assez longue.",
+      acceptanceCriteria: ["le fichier contient processWidget"],
+      desiredOutcome: "Fichier consultable",
+      realizationOperation: "first",
+      mission: "Publier le traitement",
+      willDo: "Publier le fichier",
+      expectedResult: "Fichier consultable",
+      expectedProofs: ["docs/widget.md"],
+      gitNeed: "required",
+      gitEffect: "mutate",
+      repositoryFullName: repo.fullName,
+    }),
   });
   const contract = await getTechnicalContract({
     pilotId: seeded.pilotId,

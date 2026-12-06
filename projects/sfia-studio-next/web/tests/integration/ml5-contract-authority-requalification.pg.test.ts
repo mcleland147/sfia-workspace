@@ -12,6 +12,7 @@ import { join } from "path";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { cognitiveWorks, effectAttempts, technicalContracts } from "@/db/schema";
+import { canonicalContractProduction } from "@/domains/conversation/cursor-contract-production-tool";
 import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
 import { loadInvestigationSnapshot } from "@/domains/conversation/investigation-persistence";
 import {
@@ -73,6 +74,11 @@ async function turn(
   seeded: Awaited<ReturnType<typeof seedPilotProjectWithCognitiveFiliation>>,
   extra: Partial<Parameters<typeof bridgeNoraTurnToContractPreparation>[0]> = {},
 ) {
+  const productionInstruction =
+    extra.productionInstruction ?? "Construire une page locale autonome à partir des documents fictifs.";
+  const acceptanceCriteria = extra.acceptanceCriteria ?? ["la page s'ouvre hors ligne"];
+  const expectedResult = extra.expectedResult ?? "Une page locale autonome";
+  const mission = extra.mission ?? "Construire la page locale";
   return bridgeNoraTurnToContractPreparation({
     pilotId: seeded.pilotId,
     projectId: seeded.projectId,
@@ -82,6 +88,22 @@ async function turn(
     userText: "Préparer la réalisation locale",
     workId: seeded.cognitiveWorkId,
     workRevision: seeded.cognitiveRevision,
+    canonicalProduction: canonicalContractProduction({
+      productionInstruction,
+      acceptanceCriteria,
+      desiredOutcome: expectedResult,
+      realizationOperation: extra.realizationOperation ?? "revise",
+      mission,
+      willDo: extra.willDo ?? mission,
+      expectedResult,
+      contractKey: extra.contractKey ?? undefined,
+      applicability: extra.applicability ?? undefined,
+      originContractId: extra.originContractId ?? undefined,
+      originAttemptId: extra.originAttemptId ?? undefined,
+      interventionId: extra.interventionId ?? undefined,
+      gitNeed: extra.gitNeed ?? undefined,
+      gitEffect: extra.gitEffect ?? undefined,
+    }),
     qualification: {
       status: "QUALIFIED",
       goal: "Préparer la réalisation locale",

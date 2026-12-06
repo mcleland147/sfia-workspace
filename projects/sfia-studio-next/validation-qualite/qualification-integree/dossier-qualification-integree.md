@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## Checkpoint courant — 06/12/2026 — fencing de la préparation native
+
+L'admission durable, le refus d'une écriture tardive et la reprise d'un contrat déjà commité sont démontrés sur PostgreSQL isolé. N05 n'est pas reçu. La réserve D4 reste ouverte.
+
 ## Checkpoint courant — 06/12/2026 — complétion DEV de la préparation native
 
 Le parcours nominal n'exige plus READY. La préparation est l'appel typé, admis durablement, puis matérialisé. N05 n'est pas reçu. N06 n'est pas autorisé. La réserve D4 reste ouverte. Les checkpoints READY ci-dessous sont historiques.

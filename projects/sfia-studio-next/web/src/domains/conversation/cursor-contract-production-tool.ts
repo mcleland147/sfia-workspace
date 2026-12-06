@@ -4,6 +4,7 @@
  * Tool observation is opposable; prose alone never creates the contract.
  */
 
+import { createHash } from "node:crypto";
 import { z } from "zod";
 import { tool } from "@openai/agents";
 
@@ -75,6 +76,24 @@ export function createCursorContractProductionJournal(): CursorContractProductio
 export function canonicalContractProduction(value: unknown): CursorContractProductionArgs | null {
   const parsed = CursorContractProductionArgsSchema.safeParse(value);
   return parsed.success ? parsed.data : null;
+}
+
+function stableCanonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableCanonicalJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    return `{${Object.keys(record)
+      .filter((key) => record[key] !== undefined)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${stableCanonicalJson(record[key])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+/** Identity of one admitted tool call. The same arguments always yield the same fingerprint. */
+export function canonicalContractOperationFingerprint(value: CursorContractProductionArgs): string {
+  return createHash("sha256").update(stableCanonicalJson(value), "utf8").digest("hex");
 }
 
 export function buildCursorContractProductionTool(journal: CursorContractProductionJournal) {

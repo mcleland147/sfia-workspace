@@ -4,11 +4,12 @@
  * The investigation is not loaded, evaluated, or saved for this write.
  */
 
+import { canonicalContractProduction } from "./cursor-contract-production-tool";
+import type { TurnOwnershipFence } from "./turn-command";
 import { prepareTechnicalContractFromNora } from "@/domains/execution/nora-contract-prepare";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 import {
   createEmptyInvestigation,
-  type ContractContentConfirmation,
   type InvestigationSourceRef,
   type InvestigationState,
 } from "./investigation-state";
@@ -254,8 +255,12 @@ export type NoraContractBridgeInput = {
   assistantText?: string;
   /** C14 — conversational qualification. It does not admit the contract. */
   qualification?: NoraTurnQualification | null;
-  /** Valid tool call. The only admission of a contract preparation. */
+  /** Parsed tool call. The only admission of a contract preparation. */
   canonicalProduction?: import("./cursor-contract-production-tool").CursorContractProductionArgs | null;
+  /** Server fingerprint of the operation already stored on the turn command. */
+  admittedFingerprint?: string | null;
+  /** Ownership checked inside the version transaction. */
+  turnFence?: TurnOwnershipFence | null;
   observedSources?: InvestigationSourceRef[];
   attemptPrepare?: boolean;
   contractKey?: string | null;
@@ -319,119 +324,10 @@ export type NoraContractBridgeResult = {
   cursorRedispatch: false;
 };
 
-async function bindContractConfirmation(
-  input: NoraContractBridgeInput,
-  state: InvestigationState,
-): Promise<ContractContentConfirmation> {
-  const sourceRefs = state.sources
-    .filter((source) => source.coverage === "CONSULTED" || source.coverage === "VERIFIED")
-    .map((source) =>
-      source.versionOrSha ? `${source.kind}:${source.ref}@${source.versionOrSha}` : `${source.kind}:${source.ref}`,
-    );
-  const restrictionRefs = state.questions
-    .filter((question) => question.importance === "DETERMINANT")
-    .map((question) => question.id);
-  const refused = (result: ContractContentConfirmation["result"]): ContractContentConfirmation => ({
-    result,
-    projectId: input.projectId,
-    pilotId: input.pilotId,
-    contractId: "",
-    contractKey: "",
-    version: 0,
-    fingerprint: "",
-    workId: input.workId ?? "",
-    confirmationRevision: null,
-    sourceRefs,
-    restrictionRefs,
-  });
-  if (input.applicability !== "unchanged_applicable") return refused(input.applicability ?? "insufficient");
-  const { listTechnicalContracts } = await import("@/domains/execution/technical-contract");
-  const listed = await listTechnicalContracts({
-    pilotId: input.pilotId,
-    projectId: input.projectId,
-    ...(input.contractKey ? { contractKey: input.contractKey } : {}),
-  });
-  const inPreparation = input.contractKey
-    ? listed
-    : listed.filter((row) => row.preparationId === input.preparationId);
-  const keys = [...new Set(inPreparation.map((row) => row.contractKey))];
-  if (keys.length !== 1) return refused("insufficient");
-  const versions = inPreparation.filter((row) => row.contractKey === keys[0]);
-  const current = versions.reduce((best, row) => (row.version > best.version ? row : best));
-  const examined = input.contractId
-    ? versions.find((row) => row.id === input.contractId) ?? null
-    : current;
-  if (!examined) return refused("insufficient");
-  if (examined.cognitiveWorkId && input.workId && examined.cognitiveWorkId !== input.workId) {
-    return refused("insufficient");
-  }
-  return {
-    result: "unchanged_applicable",
-    projectId: input.projectId,
-    pilotId: input.pilotId,
-    contractId: examined.id,
-    contractKey: examined.contractKey,
-    version: examined.version,
-    fingerprint: examined.fingerprint,
-    workId: input.workId ?? examined.cognitiveWorkId ?? "",
-    confirmationRevision: null,
-    sourceRefs,
-    restrictionRefs,
-  };
-}
-
-/**
- * Persist investigation progress and optionally prepare a DRAFT contract.
- * READY is never granted here. A04 corrective drafts never dispatch Cursor.
- */
-function canonicalProductionFromExplicitFields(
-  input: NoraContractBridgeInput,
-): import("./cursor-contract-production-tool").CursorContractProductionArgs | null {
-  const productionInstruction = input.productionInstruction?.trim() ?? "";
-  const acceptanceCriteria = (input.acceptanceCriteria ?? []).map((item) => item.trim()).filter(Boolean);
-  const desiredOutcome = input.expectedResult?.trim() || input.userText.trim();
-  if (productionInstruction.length < 32 || acceptanceCriteria.length === 0 || desiredOutcome.length < 3) {
-    return null;
-  }
-  return {
-    productionInstruction,
-    acceptanceCriteria,
-    desiredOutcome,
-    title: input.mission?.trim() || undefined,
-    willDo: input.willDo ?? undefined,
-    willNotDo: input.willNotDo ?? undefined,
-    expectedResult: input.expectedResult ?? undefined,
-    pilotControl: input.pilotControl ?? undefined,
-    mission: input.mission ?? undefined,
-    perimeter: input.perimeter ?? undefined,
-    exclusions: input.productionExclusions ?? undefined,
-    risks: input.productionRisks ?? undefined,
-    expectedProofs: input.expectedProofs ?? undefined,
-    capabilitiesNeeded: input.capabilitiesNeeded ?? undefined,
-    permissionsNeeded: input.permissionsNeeded ?? undefined,
-    stopConditions: input.stopConditions ?? undefined,
-    reversibilityLimits: input.reversibilityLimits ?? undefined,
-    applicability: input.applicability ?? undefined,
-    gitNeed: input.gitNeed ?? undefined,
-    gitEffect: input.gitEffect ?? undefined,
-    repositoryFullName: input.repositoryFullName ?? undefined,
-    baseRef: input.baseRef ?? undefined,
-    workBranch: input.workBranch ?? undefined,
-    realizationOperation: input.realizationOperation ?? undefined,
-    contractKey: input.contractKey ?? undefined,
-    contractId: input.contractId ?? undefined,
-    originContractId: input.originContractId ?? undefined,
-    originAttemptId: input.originAttemptId ?? undefined,
-    interventionId: input.interventionId ?? undefined,
-  };
-}
-
 export async function bridgeNoraTurnToContractPreparation(
   input: NoraContractBridgeInput,
 ): Promise<NoraContractBridgeResult> {
-  const canonical =
-    input.canonicalProduction ??
-    canonicalProductionFromExplicitFields(input);
+  const canonical = canonicalContractProduction(input.canonicalProduction);
   const correctiveIntent = canonical?.realizationOperation === "corrective";
   const intentDetected = Boolean(canonical);
   if (!intentDetected || !canonical) {
@@ -445,48 +341,63 @@ export async function bridgeNoraTurnToContractPreparation(
     };
   }
 
-  const evaluated = createEmptyInvestigation(canonical.desiredOutcome);
-  evaluated.cognitiveWorkId = input.workId ?? null;
-  evaluated.cognitiveRevision = input.workRevision ?? null;
-  evaluated.productionInstruction = canonical.productionInstruction;
-  evaluated.acceptanceCriteria = canonical.acceptanceCriteria.filter((item) => item.trim());
-  if (input.applicability) {
-    evaluated.contractConfirmation = await bindContractConfirmation(input, evaluated);
-  }
-
-  // C16: DRAFT may be prepared incomplete (inspectable). READY stays blocked elsewhere.
-  // remainingWork is NOT acceptance criteria — never slice(0,8) into businessCriteria.
-  if (!input.attemptPrepare || canonical.applicability === "unchanged_applicable" || input.applicability === "unchanged_applicable") {
-    const blockedReason =
-      canonical.applicability === "unchanged_applicable" || input.applicability === "unchanged_applicable"
-        ? "Le contrat courant est confirmé inchangé — aucune nouvelle version."
-        : "Préparation non engagée.";
+  const unchanged =
+    canonical.applicability === "unchanged_applicable" || input.applicability === "unchanged_applicable";
+  if (!input.attemptPrepare || unchanged) {
+    if (!unchanged) {
+      return {
+        intentDetected,
+        correctiveIntent,
+        investigation: null,
+        prepared: null,
+        blockedReason: "Préparation non engagée.",
+        cursorRedispatch: false,
+      };
+    }
+    const { listTechnicalContracts } = await import("@/domains/execution/technical-contract");
+    const listed = await listTechnicalContracts({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      ...(canonical.contractKey || input.contractKey
+        ? { contractKey: canonical.contractKey ?? input.contractKey ?? undefined }
+        : {}),
+    });
+    const inPreparation = canonical.contractKey || input.contractKey
+      ? listed
+      : listed.filter((row) => row.preparationId === input.preparationId);
+    const keys = [...new Set(inPreparation.map((row) => row.contractKey))];
+    const current = keys.length === 1
+      ? inPreparation
+          .filter((row) => row.contractKey === keys[0])
+          .reduce((best, row) => (row.version > best.version ? row : best))
+      : null;
+    if (!current) {
+      return {
+        intentDetected,
+        correctiveIntent,
+        investigation: null,
+        prepared: null,
+        blockedReason: "Contrat inchangé non identifié — aucune nouvelle version.",
+        cursorRedispatch: false,
+      };
+    }
     return {
       intentDetected,
       correctiveIntent,
-      investigation: evaluated,
-      prepared: null,
-      blockedReason,
+      investigation: null,
+      prepared: {
+        contractId: current.id,
+        contractKey: current.contractKey,
+        version: current.version,
+        fingerprint: current.fingerprint,
+        status: current.status,
+      },
+      blockedReason: null,
       cursorRedispatch: false,
     };
   }
-  // C18: acceptanceCriteria / productionInstruction only from structured production.
-  // No generic fallback criteria that could become READY. DRAFT may be incomplete.
-  const structuredCriteria =
-    (evaluated.acceptanceCriteria?.filter((c) => c.trim()).length
-      ? evaluated.acceptanceCriteria.filter((c) => c.trim())
-      : null) ??
-    (input.acceptanceCriteria?.filter((c) => c.trim()).length
-      ? input.acceptanceCriteria.filter((c) => c.trim())
-      : null);
-  const acceptanceCriteria = structuredCriteria ?? [];
-  const productionInstruction =
-    evaluated.productionInstruction?.trim() ||
-    input.productionInstruction?.trim() ||
-    "";
-  evaluated.acceptanceCriteria = acceptanceCriteria;
-  evaluated.productionInstruction =
-    productionInstruction || evaluated.productionInstruction || null;
+  const acceptanceCriteria = canonical.acceptanceCriteria.filter((item) => item.trim());
+  const productionInstruction = canonical.productionInstruction.trim();
   const body = draftBodyFromInvestigation(createEmptyInvestigation(canonical.desiredOutcome), {
     instructionFromNora: productionInstruction || undefined,
     instructionExtra: undefined,
@@ -526,7 +437,7 @@ export async function bridgeNoraTurnToContractPreparation(
     return {
       intentDetected,
       correctiveIntent,
-      investigation: evaluated,
+      investigation: null,
       prepared: null,
       blockedReason: message,
       cursorRedispatch: false,
@@ -538,7 +449,7 @@ export async function bridgeNoraTurnToContractPreparation(
     return {
       intentDetected,
       correctiveIntent,
-      investigation: evaluated,
+      investigation: null,
       prepared: null,
       blockedReason:
         "Rattachement contractuel ambigu — aucune création. Précisez le contrat à poursuivre.",
@@ -551,7 +462,7 @@ export async function bridgeNoraTurnToContractPreparation(
     return {
       intentDetected,
       correctiveIntent,
-      investigation: evaluated,
+      investigation: null,
       prepared: null,
       blockedReason:
         "Contrat correctif sans référence d'origine ni contrat courant — rattachement non inventé",
@@ -571,7 +482,7 @@ export async function bridgeNoraTurnToContractPreparation(
       return {
         intentDetected,
         correctiveIntent,
-        investigation: evaluated,
+        investigation: null,
         prepared: null,
         blockedReason: "Effet incertain ou réservé — réconcilier avant une nouvelle réalisation",
         cursorRedispatch: false,
@@ -581,7 +492,7 @@ export async function bridgeNoraTurnToContractPreparation(
       return {
         intentDetected,
         correctiveIntent,
-        investigation: evaluated,
+        investigation: null,
         prepared: null,
         blockedReason:
           "Contrat déjà réalisé — nouveau contrat correctif requis, aucune version ajoutée",
@@ -593,7 +504,7 @@ export async function bridgeNoraTurnToContractPreparation(
     return {
       intentDetected,
       correctiveIntent,
-      investigation: evaluated,
+      investigation: null,
       prepared: null,
       blockedReason: null,
       cursorRedispatch: false,
@@ -603,7 +514,7 @@ export async function bridgeNoraTurnToContractPreparation(
     return {
       intentDetected,
       correctiveIntent,
-      investigation: evaluated,
+      investigation: null,
       prepared: null,
       blockedReason: "Finalité ambiguë — aucune création avant clarification",
       cursorRedispatch: false,
@@ -613,7 +524,7 @@ export async function bridgeNoraTurnToContractPreparation(
     return {
       intentDetected,
       correctiveIntent,
-      investigation: evaluated,
+      investigation: null,
       prepared: null,
       blockedReason: "Une mission existe déjà — précisez révision, nouvelle mission ou même intervention",
       cursorRedispatch: false,
@@ -623,7 +534,7 @@ export async function bridgeNoraTurnToContractPreparation(
     return {
       intentDetected,
       correctiveIntent,
-      investigation: evaluated,
+      investigation: null,
       prepared: null,
       blockedReason: "Intervention non établie — aucune nouvelle mission rattachée par déduction",
       cursorRedispatch: false,
@@ -633,7 +544,7 @@ export async function bridgeNoraTurnToContractPreparation(
     return {
       intentDetected,
       correctiveIntent,
-      investigation: evaluated,
+      investigation: null,
       prepared: null,
       blockedReason: "Tentative d'origine requise — aucune filiation inventée",
       cursorRedispatch: false,
@@ -662,7 +573,7 @@ export async function bridgeNoraTurnToContractPreparation(
       return {
         intentDetected,
         correctiveIntent,
-        investigation: evaluated,
+        investigation: null,
         prepared: null,
         blockedReason: "Révision d'une clé inexistante — aucune création",
         cursorRedispatch: false,
@@ -695,9 +606,6 @@ export async function bridgeNoraTurnToContractPreparation(
     /* observational */
   }
 
-  const boundWorkId = evaluated.cognitiveWorkId ?? input.workId ?? null;
-  if (boundWorkId) evaluated.cognitiveWorkId = boundWorkId;
-
   try {
     const created = await prepareTechnicalContractFromNora({
       pilotId: input.pilotId,
@@ -706,10 +614,12 @@ export async function bridgeNoraTurnToContractPreparation(
       contractKey: key,
       body,
       sourceTurnCommandId: input.sourceTurnCommandId ?? input.turnCommandId,
-      investigationOverride: evaluated,
-      cognitiveWorkId: evaluated.cognitiveWorkId ?? input.workId ?? null,
-      cognitiveRevision: evaluated.cognitiveRevision ?? input.workRevision ?? null,
+      recordInvestigation: false,
+      cognitiveWorkId: input.workId ?? null,
+      cognitiveRevision: input.workRevision ?? null,
       continuityOperationId: input.turnCommandId,
+      turnFence: input.turnFence,
+      admittedFingerprint: input.admittedFingerprint,
       interventionId:
         operation === "new_mission" || input.originContractId
           ? null
@@ -736,7 +646,7 @@ export async function bridgeNoraTurnToContractPreparation(
       return {
         intentDetected,
         correctiveIntent,
-        investigation: evaluated,
+        investigation: null,
         prepared: null,
         blockedReason: `Opération déjà résolue par ${created.contractId} v${created.version}, qui n'est plus la version applicable`,
         cursorRedispatch: false,
@@ -745,7 +655,7 @@ export async function bridgeNoraTurnToContractPreparation(
     return {
       intentDetected,
       correctiveIntent,
-      investigation: evaluated,
+      investigation: null,
       prepared: {
         contractId: created.contractId,
         contractKey: created.contractKey,
@@ -775,7 +685,7 @@ export async function bridgeNoraTurnToContractPreparation(
     return {
       intentDetected,
       correctiveIntent,
-      investigation: evaluated,
+      investigation: null,
       prepared: null,
       blockedReason: msg,
       cursorRedispatch: false,

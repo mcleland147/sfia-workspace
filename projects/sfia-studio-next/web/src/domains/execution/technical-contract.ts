@@ -270,6 +270,8 @@ export async function createTechnicalContract(input: {
   /** Distinct contract being corrected. Not a version successor. */
   correctsContractId?: string | null;
   originAttemptId?: string | null;
+  turnFence?: import("@/domains/conversation/turn-command").TurnOwnershipFence | null;
+  admittedFingerprint?: string | null;
 }) {
   await assertProject(input.pilotId, input.projectId);
   assertContractBodyComplete(input.body);
@@ -308,6 +310,8 @@ export async function createTechnicalContract(input: {
     interventionObjective: input.interventionObjective,
     correctsContractId: input.correctsContractId,
     originAttemptId: input.originAttemptId,
+    turnFence: input.turnFence,
+    admittedFingerprint: input.admittedFingerprint,
   });
   return { ...stored, readiness: stored.readiness ?? readiness };
 }

@@ -11,6 +11,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { effectAttempts } from "@/db/schema";
 import { requireStudioSession } from "@/domains/identity/session";
+import { canonicalContractProduction } from "@/domains/conversation/cursor-contract-production-tool";
 import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
 import {
   authorizeCursorExecution,
@@ -152,6 +153,19 @@ describe("C5 qualification gate", () => {
       gitNeed: "required",
       gitEffect: "mutate",
       repositoryFullName: repo.fullName,
+      canonicalProduction: canonicalContractProduction({
+        productionInstruction: "Produire une note technique de qualification. Instruction technique assez longue.",
+        acceptanceCriteria: ["la note est publiée"],
+        desiredOutcome: "Note consultable",
+        realizationOperation: "first",
+        mission: "Produire une note technique de qualification",
+        willDo: "Publier la note",
+        expectedResult: "Note consultable",
+        expectedProofs: ["docs/qualification-c5.md"],
+        gitNeed: "required",
+        gitEffect: "mutate",
+        repositoryFullName: repo.fullName,
+      }),
     });
     const contract = await getTechnicalContract({
       pilotId: seeded.pilotId,

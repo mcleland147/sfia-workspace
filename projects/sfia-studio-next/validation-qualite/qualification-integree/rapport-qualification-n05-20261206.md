@@ -1,5 +1,9 @@
 # SFIA Studio Next — Rapport de qualification N05 : préparation gouvernée d'une réalisation technique
 
+## Addendum courant — 06/12/2026 — fencing et reprise
+
+L'opération canonique est durable avant la mutation. La perte de propriété dans la transaction de version n'écrit rien. Après un commit suivi d'une perte du résultat terminal, la reprise UNKNOWN restitue le même contrat. Une sortie finale rejetée laisse le statut UNKNOWN. N05 non reçu. N06 non autorisé. Réserve D4 ouverte.
+
 ## Addendum courant — 06/12/2026 — complétion de l'admission native
 
 La revue du candidat `a83b8a7d` a jugé la convergence incomplète. La complétion retire la seconde admission, le chargement d'investigation sur le chemin d'écriture et la recopie du contenu historique. Le tool reste non mutatif. Le contrat est écrit après la qualification durable, si le tour est encore possédé. Un seul contrat courant est relu en entier dans le contexte de Nora. N05-R15 reste sans preuve naturelle : la relecture automatique d'un objet unique est en place, le choix entre plusieurs contrats n'est pas inventé. N05-R16 et N05-R17 restent ouverts : aucune qualification READY conversationnelle n'est ajoutée. Réserve D4 ouverte. N05 non reçu. N06 non autorisé.

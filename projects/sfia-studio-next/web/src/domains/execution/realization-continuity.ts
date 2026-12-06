@@ -8,6 +8,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   cognitiveWorks,
+  conversationTurnCommands,
   effectAttempts,
   realizationContinuityOperations,
   realizationHandoffs,
@@ -15,7 +16,13 @@ import {
   realizationInterventions,
   technicalContracts,
 } from "@/db/schema";
+import { canonicalContractOperationFingerprint, canonicalContractProduction } from "@/domains/conversation/cursor-contract-production-tool";
 import { contractConfirmationApplies } from "@/domains/conversation/investigation-state";
+import {
+  assertTurnFenceInTx,
+  readCanonicalContractAdmission,
+  type TurnOwnershipFence,
+} from "@/domains/conversation/turn-command";
 import { insertHumanDecision } from "@/domains/decisions/service";
 import { StudioError } from "@/lib/http-errors";
 import { newId } from "@/lib/ids";
@@ -91,6 +98,43 @@ export const continuityTestHooks: {
 };
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+/** Owner result of one command. Absent when that command never materialized a contract. */
+export async function findPersistedContractByOperation(input: {
+  pilotId: string;
+  projectId: string;
+  operationId: string;
+}) {
+  const recorded = (
+    await db
+      .select()
+      .from(realizationContinuityOperations)
+      .where(
+        and(
+          eq(realizationContinuityOperations.projectId, input.projectId),
+          eq(realizationContinuityOperations.pilotId, input.pilotId),
+          eq(realizationContinuityOperations.operationId, input.operationId),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (!recorded) return null;
+  const row = (
+    await db
+      .select()
+      .from(technicalContracts)
+      .where(eq(technicalContracts.id, recorded.contractId))
+      .limit(1)
+  )[0];
+  if (!row || row.projectId !== input.projectId || row.pilotId !== input.pilotId) return null;
+  return {
+    contractId: row.id,
+    contractKey: row.contractKey,
+    version: row.version,
+    fingerprint: row.fingerprint,
+    status: row.status,
+  };
+}
 
 /** One project lock orders versioning, closure, READY, prepare, authorization and claim. */
 export async function lockRealization(tx: Tx, projectId: string) {
@@ -670,6 +714,8 @@ export async function persistRealizationContractVersion(input: {
   interventionObjective?: string | null;
   correctsContractId?: string | null;
   originAttemptId?: string | null;
+  turnFence?: TurnOwnershipFence | null;
+  admittedFingerprint?: string | null;
 }): Promise<PersistedContractVersion> {
   if (continuityTestHooks.beforeVersionLock) await continuityTestHooks.beforeVersionLock();
   try {
@@ -700,9 +746,41 @@ async function writeVersion(
     interventionObjective?: string | null;
     correctsContractId?: string | null;
     originAttemptId?: string | null;
+    turnFence?: TurnOwnershipFence | null;
+    admittedFingerprint?: string | null;
   },
 ): Promise<PersistedContractVersion> {
   return db.transaction(async (tx) => {
+    if (input.turnFence) {
+      const owned = await assertTurnFenceInTx(tx, input.turnFence);
+      if (!owned) {
+        throw new StudioError("CONFLICT", "Propriété du tour perdue — aucune matérialisation", {
+          exposeMessage: true,
+        });
+      }
+      const admission = readCanonicalContractAdmission(
+        (
+          await tx
+            .select({ resultJson: conversationTurnCommands.resultJson })
+            .from(conversationTurnCommands)
+            .where(eq(conversationTurnCommands.id, input.turnFence.commandId))
+            .limit(1)
+        )[0]?.resultJson ?? null,
+      );
+      const production = canonicalContractProduction(admission?.production);
+      const durableFingerprint = production ? canonicalContractOperationFingerprint(production) : null;
+      if (
+        !admission ||
+        admission.commandId !== input.turnFence.commandId ||
+        !durableFingerprint ||
+        durableFingerprint !== admission.fingerprint ||
+        durableFingerprint !== input.admittedFingerprint
+      ) {
+        throw new StudioError("CONFLICT", "Opération contractuelle non admise durablement", {
+          exposeMessage: true,
+        });
+      }
+    }
     await lockRealization(tx, input.projectId);
 
     if (input.continuityOperationId) {

@@ -1,5 +1,7 @@
 # SFIA Studio Next — Contrat technique : qualification sémantique et mobilisation gouvernée
 
+> **Suivi as-built — 06/12/2026, admission durable D7.** L'opération typée est conservée sur la commande, à part de la qualification conversationnelle. Une qualification UNAVAILABLE n'est pas réécrite. La version n'est écrite que si cette admission et la propriété du tour tiennent dans la même transaction.
+
 > **Suivi as-built — 06/12/2026, préparation D7.** Pour cette seule responsabilité, l'admission est l'appel `submit_cursor_contract_production`, pas une seconde intention dans l'enveloppe finale. Une enveloppe incomplète peut coexister avec un contrat enregistré. Une intention seule n'enregistre rien. L'identifiant de capacité reste au catalogue et dans les lectures historiques. Les autres capacités de ce contrat ne sont pas réécrites. L'oracle de conception est `contrat-technique-production-contractuelle-native.md`, inchangé.
 
 > **Suivi as-built — 06/12/2026, observation SDK.** L'observation ABSENT, UNUSABLE, PARTIAL ou USABLE est calculée avant le retrait des champs et rattachée par le garde-fou à la qualification de cette génération. Elle n'est pas un champ du schéma fournisseur. Une valeur envoyée par le modèle est ignorée. La relecture d'une qualification déjà notée conserve l'état et les champs écartés tant que le contenu restant est le même. Une qualification ancienne sans note n'est pas requalifiée rétroactivement.

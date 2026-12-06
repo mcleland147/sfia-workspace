@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint courant — 06/12/2026 — fencing de la préparation native
+
+Preuves ajoutées : opération durable avant mutation, perte de propriété dans la transaction, reprise après commit, sortie finale réellement rejetée. Les lignes historiques ne sont pas requalifiées. N05 non reçu. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
 ## Checkpoint courant — 06/12/2026 — complétion DEV de la préparation native
 
 Couverture ajoutée sur le chemin conversationnel isolé : tool sans intention globale, enveloppe finale invalide, intention seule, tool invalide, question historique non recopiée, perte de propriété, rejeu. Les lignes historiques du registre ne sont pas requalifiées. N05 non reçu. ML5 OPEN. NO RELEASE. NOT ADOPTED.

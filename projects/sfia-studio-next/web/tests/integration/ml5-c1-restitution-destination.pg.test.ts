@@ -9,6 +9,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { config } from "dotenv";
 config({ path: ".env.local" });
 
+import { canonicalContractProduction } from "@/domains/conversation/cursor-contract-production-tool";
 import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
 import { qualifyTechnicalContractReadyServerSide } from "@/domains/execution/technical-contract-server-ready";
 import {
@@ -109,6 +110,19 @@ async function produce(
     gitNeed: git.gitNeed,
     gitEffect: git.gitEffect,
     repositoryFullName: repo.fullName,
+    canonicalProduction: canonicalContractProduction({
+      productionInstruction: `${git.mission}. Instruction technique assez longue pour le contrat.`,
+      acceptanceCriteria: ["le critère Nora reste présent"],
+      desiredOutcome: "Un résultat vérifiable",
+      realizationOperation: "first",
+      mission: git.mission,
+      willDo: git.mission,
+      expectedResult: "Un résultat vérifiable",
+      expectedProofs: [git.proof],
+      gitNeed: git.gitNeed,
+      gitEffect: git.gitEffect,
+      repositoryFullName: repo.fullName,
+    }),
   });
   expect(produced.prepared?.contractId).toBeTruthy();
   const contract = await getTechnicalContract({
@@ -195,6 +209,17 @@ describe("C1 nominal restitution destination", () => {
       realizationOperation: "first",
       gitNeed: "not_required",
       gitEffect: "none",
+      canonicalProduction: canonicalContractProduction({
+        productionInstruction: "Préparer sans dépôt. Instruction technique assez longue pour le contrat.",
+        acceptanceCriteria: ["le critère Nora reste présent"],
+        desiredOutcome: "Un constat",
+        realizationOperation: "first",
+        mission: "Préparer sans dépôt",
+        willDo: "Préparer sans dépôt",
+        expectedResult: "Un constat",
+        gitNeed: "not_required",
+        gitEffect: "none",
+      }),
     });
     const draft = await getTechnicalContract({
       pilotId: seeded.pilotId,
@@ -278,6 +303,19 @@ describe("C1 nominal restitution destination", () => {
       gitEffect: "mutate",
       workBranch: "main",
       repositoryFullName: attached.repo.fullName,
+      canonicalProduction: canonicalContractProduction({
+        productionInstruction: "Modifier sur main. Instruction technique assez longue pour le contrat.",
+        acceptanceCriteria: ["le critère Nora reste présent"],
+        desiredOutcome: "Un résultat vérifiable",
+        realizationOperation: "first",
+        mission: "Modifier sur main",
+        willDo: "Modifier sur main",
+        expectedResult: "Un résultat vérifiable",
+        gitNeed: "required",
+        gitEffect: "mutate",
+        workBranch: "main",
+        repositoryFullName: attached.repo.fullName,
+      }),
     });
     const protectedContract = await getTechnicalContract({
       pilotId: attached.seeded.pilotId,

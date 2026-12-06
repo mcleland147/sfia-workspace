@@ -1,5 +1,9 @@
 # SFIA Studio Next — Living Roadmap
 
+## Checkpoint courant — 06/12/2026 — admission durable et fencing
+
+L'opération canonique est enregistrée sur la commande du tour avant l'écriture. La transaction de version vérifie cette admission et la propriété du tour avant toute mutation. Une perte de propriété à cet endroit n'écrit pas. Un résultat déjà commité est retrouvé sans nouvelle version. La réserve D4 reste ouverte. N05 non reçu. N06 non autorisé. RECETTE non livrée. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
 ## Checkpoint courant — 06/12/2026 — complétion de la production contractuelle native
 
 Le candidat `a83b8a7d` laissait l'admission du tool dans le service et les anciennes conditions dans le bridge. La complétion retire ces conditions. L'appel typé est la seule admission de préparation. L'écriture suit la qualification durable du tour et sa propriété. L'investigation n'est pas requise. Le texte d'un seul contrat courant est relu. Plusieurs contrats ne sont pas choisis. La réserve D4 reste ouverte : une source consultée n'est pas une dépendance d'exécution, et aucune nouvelle liste n'est créée. Preuve intégratrice sur PostgreSQL isolé, transport substitué, SDK réel. N05 non reçu. N06 non autorisé. RECETTE non livrée. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.

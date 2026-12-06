@@ -1630,10 +1630,36 @@ export async function postUserMessageAndNora(
         resultJson: reserved.resultJson,
         fromJsonEffects: replayKnowledgeEffects,
       });
+      const { findPersistedContractByOperation } = await import("@/domains/execution/realization-continuity");
+      const recoveredContract = ctx.project?.id
+        ? await findPersistedContractByOperation({
+            pilotId,
+            projectId: ctx.project.id,
+            operationId: reserved.commandId,
+          })
+        : null;
       return presentReplay({
         operationId: reserved.operationId,
         requestId,
         status: reserved.status,
+        preparedContract: recoveredContract
+          ? {
+              contractId: recoveredContract.contractId,
+              contractKey: recoveredContract.contractKey,
+              version: recoveredContract.version,
+              fingerprint: recoveredContract.fingerprint,
+              status: recoveredContract.status,
+            }
+          : undefined,
+        contractPreparation: recoveredContract
+          ? {
+              recorded: true,
+              contractId: recoveredContract.contractId,
+              version: recoveredContract.version,
+              status: recoveredContract.status,
+              reason: null,
+            }
+          : undefined,
         idempotentReplay: true,
         generationId: reserved.generationId,
         userMessageId: reserved.userMessageId,
@@ -1825,6 +1851,8 @@ export async function postUserMessageAndNora(
   let preparedContract: TurnResult["preparedContract"] = null;
   let contractPreparation: TurnResult["contractPreparation"] = null;
   let pendingContractArgs: Record<string, unknown> | null = null;
+  let admittedContractFingerprint: string | null = null;
+  let admittedContractProduction: import("./cursor-contract-production-tool").CursorContractProductionArgs | null = null;
   let cognitiveWorkMeta: TurnResult["cognitiveWork"] = null;
   try {
     // C1 — announce Nora work (ANNOUNCED ≠ OBSERVED). Best-effort; never blocks the turn.
@@ -2071,13 +2099,19 @@ export async function postUserMessageAndNora(
         let structuredCriteria: string[] = [];
         let prepareRequested = false;
         try {
-          const { canonicalContractProduction } = await import("./cursor-contract-production-tool");
+          const { canonicalContractProduction, canonicalContractOperationFingerprint } = await import(
+            "./cursor-contract-production-tool"
+          );
           // The typed tool is the only preparation. A final-envelope intent
           // does not create a contract, and a failed envelope does not drop
           // a tool call that already satisfies its own schema.
           const canonical = canonicalContractProduction(reply.cursorContractProduction);
           const wantsPrepare = Boolean(canonical);
           prepareRequested = wantsPrepare;
+          if (canonical) {
+            admittedContractProduction = canonical;
+            admittedContractFingerprint = canonicalContractOperationFingerprint(canonical);
+          }
           const thisTurnInstruction = canonical?.productionInstruction.trim() ?? "";
           const thisTurnCriteriaRaw = canonical?.acceptanceCriteria ?? [];
           const thisTurnCriteria = Array.isArray(thisTurnCriteriaRaw)
@@ -2328,14 +2362,28 @@ export async function postUserMessageAndNora(
     commandId: reserved.commandId,
     ownerToken: reserved.ownerToken,
     qualificationJson: JSON.stringify(qualification),
+    canonicalContractOperation:
+      admittedContractProduction && admittedContractFingerprint
+        ? {
+            commandId: reserved.commandId,
+            fingerprint: admittedContractFingerprint,
+            production: admittedContractProduction,
+          }
+        : null,
   });
-  if (stashed.applied && pendingContractArgs && ctx.project?.id) {
+  if (stashed.applied && pendingContractArgs && admittedContractFingerprint && ctx.project?.id) {
     if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
       try {
         const { bridgeNoraTurnToContractPreparation } = await import("./nora-contract-bridge");
-        const bridge = await bridgeNoraTurnToContractPreparation(
-          pendingContractArgs as Parameters<typeof bridgeNoraTurnToContractPreparation>[0],
-        );
+        const bridge = await bridgeNoraTurnToContractPreparation({
+          ...(pendingContractArgs as Parameters<typeof bridgeNoraTurnToContractPreparation>[0]),
+          admittedFingerprint: admittedContractFingerprint,
+          turnFence: {
+            commandId: reserved.commandId,
+            ownerToken: reserved.ownerToken,
+            beforeFenceCheck: turnRaceHooks.beforeContractFence,
+          },
+        });
         preparedContract = bridge.prepared;
         contractPreparation = {
           recorded: Boolean(preparedContract?.contractId),

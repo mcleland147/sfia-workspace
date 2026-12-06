@@ -1,4 +1,8 @@
 
+## Admission durable — 6 décembre 2026
+
+Le Pilote ne voit pas d'étape supplémentaire. Studio conserve l'opération avant de l'écrire, refuse une écriture si le tour n'est plus possédé, et retrouve un contrat déjà enregistré si la réponse finale n'a pas été confirmée.
+
 ## Préparation native — 6 décembre 2026
 
 Nora produit le contrat par un seul appel typé. Studio l'admet, le structure et le conserve. Le Pilote le consulte dans le fil et dans l'écran d'exécution. Il le fait évoluer en parlant à Nora. Exécuter puis confirmer est le seul engagement nominal. Une investigation peut aider Nora. Elle n'est pas une condition du contrat. Une décision seulement proposée n'autorise pas l'exécution.

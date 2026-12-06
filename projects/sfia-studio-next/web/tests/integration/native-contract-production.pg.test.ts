@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it } from "vitest";
 import { db } from "@/db/client";
-import { conversationTurnCommands, technicalContracts } from "@/db/schema";
+import { conversationTurnCommands, realizationContinuityOperations, technicalContracts } from "@/db/schema";
 import {
   beginCampaignEnvelope,
   ensureFrontierOpenAIClientInstalled,
@@ -16,8 +16,12 @@ import {
 } from "@/domains/conversation/provider-emission-frontier";
 import { saveInvestigationSnapshot } from "@/domains/conversation/investigation-persistence";
 import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
+import {
+  canonicalContractOperationFingerprint,
+  canonicalContractProduction,
+} from "@/domains/conversation/cursor-contract-production-tool";
 import { postUserMessageAndNora } from "@/domains/conversation/service";
-import { turnRaceHooks } from "@/domains/conversation/turn-command";
+import { injectStaleRunningForTests, turnRaceHooks } from "@/domains/conversation/turn-command";
 import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
 
 const TEST_KEY = "sk-test-native-contract-production-dddd";
@@ -73,7 +77,7 @@ async function installOnce() {
     const body = typeof init?.body === "string" ? init.body : "";
     const intentOnly = body.includes("sans outil");
     const invalidTool = body.includes("outil incomplet");
-    const invalidFinal = body.includes("malgré");
+    const invalidFinal = body.includes("sortie rejetée");
     if (invalidTool && !body.includes("function_call_output")) {
       return response("resp_bad_tool", [
         {
@@ -104,10 +108,7 @@ async function installOnce() {
             ],
           })
         : invalidFinal
-          ? JSON.stringify({
-              ...ENVELOPE,
-              resourceReferences: [{ kind: "document", label: "Note", revisionId: null }],
-            })
+          ? "{\"status\":"
           : JSON.stringify(ENVELOPE);
       return response("resp_final", [
         { type: "message", role: "assistant", content: [{ type: "output_text", text }] },
@@ -128,6 +129,8 @@ async function installOnce() {
 describe.sequential("native contract production", () => {
   afterEach(() => {
     turnRaceHooks.afterGenerateBeforeEffects = undefined;
+    turnRaceHooks.beforeContractFence = undefined;
+    turnRaceHooks.beforeTerminalCommit = undefined;
     __resetProviderEmissionFrontierForTests();
     __resetFrontierOpenAIClientInstallForTests();
     delete process.env.SFIA_EXPERIMENTAL_SDK_MAX_TURNS;
@@ -187,19 +190,79 @@ describe.sequential("native contract production", () => {
       expect(rows).toHaveLength(1);
       expect(rows[0]?.instructionText).toContain("composant autonome");
       expect(rows[0]?.instructionText).not.toContain("Questions encore ouvertes");
+      const command = (
+        await db.select().from(conversationTurnCommands).where(eq(conversationTurnCommands.clientTurnKey, `turn_t1_${seeded.projectId}`))
+      )[0];
+      const stored = JSON.parse(command?.resultJson ?? "{}") as {
+        canonicalContractOperation?: { commandId?: string; fingerprint?: string; production?: unknown };
+      };
+      const admitted = canonicalContractProduction(stored.canonicalContractOperation?.production);
+      expect(admitted).not.toBeNull();
+      expect(stored.canonicalContractOperation?.commandId).toBe(command?.id);
+      expect(stored.canonicalContractOperation?.fingerprint).toBe(
+        canonicalContractOperationFingerprint(admitted!),
+      );
     });
   }, 40_000);
 
-  it("T2 keeps the admitted contract when the final envelope fails schema validation", async () => {
+  it("V4 keeps the contract when the final output is rejected and stays UNKNOWN", async () => {
     await withEnv(async () => {
       const seeded = await seedPilotProjectWithCognitiveFiliation();
-      const turn = await postUserMessageAndNora(seeded.pilotId, seeded.preparationId, "Prépare le contrat malgré la note.", {
+      const turn = await postUserMessageAndNora(seeded.pilotId, seeded.preparationId, "Prépare le contrat puis sortie rejetée.", {
         clientTurnKey: `turn_t2_${seeded.projectId}`,
       });
       const rows = await db.select().from(technicalContracts).where(eq(technicalContracts.projectId, seeded.projectId));
+      expect(turn.status).toBe("UNKNOWN");
+      expect(turn.contractPreparation?.reason ?? null).toBeNull();
       expect(rows).toHaveLength(1);
       expect(turn.contractPreparation?.recorded).toBe(true);
       expect(turn.preparedContract?.contractId).toBe(rows[0]?.id);
+    });
+  }, 40_000);
+
+  it("V2 does not write when ownership is lost inside the version transaction", async () => {
+    await withEnv(async () => {
+      turnRaceHooks.beforeContractFence = async () => {
+        await db.update(conversationTurnCommands).set({ ownerToken: null }).where(eq(conversationTurnCommands.status, "RUNNING"));
+      };
+      const seeded = await seedPilotProjectWithCognitiveFiliation();
+      await postUserMessageAndNora(seeded.pilotId, seeded.preparationId, "Prépare le contrat puis perds le verrou.", {
+        clientTurnKey: `turn_v2_${seeded.projectId}`,
+      });
+      const rows = await db.select({ id: technicalContracts.id }).from(technicalContracts).where(eq(technicalContracts.projectId, seeded.projectId));
+      const ops = await db
+        .select({ id: realizationContinuityOperations.id })
+        .from(realizationContinuityOperations)
+        .where(eq(realizationContinuityOperations.projectId, seeded.projectId));
+      expect(rows).toHaveLength(0);
+      expect(ops).toHaveLength(0);
+    });
+  }, 40_000);
+
+  it("V3 recovers the persisted contract after the terminal result is lost", async () => {
+    await withEnv(async () => {
+      const seeded = await seedPilotProjectWithCognitiveFiliation();
+      const key = `turn_v3_${seeded.projectId}`;
+      turnRaceHooks.beforeTerminalCommit = async () => {
+        throw new Error("ack-lost");
+      };
+      await expect(
+        postUserMessageAndNora(seeded.pilotId, seeded.preparationId, "Prépare le contrat puis perds l'accusé.", { clientTurnKey: key }),
+      ).rejects.toThrow(/ack-lost/);
+      const command = (await db.select().from(conversationTurnCommands).where(eq(conversationTurnCommands.clientTurnKey, key)))[0];
+      expect(command?.status).toBe("RUNNING");
+      await injectStaleRunningForTests(command!.id);
+      turnRaceHooks.beforeTerminalCommit = undefined;
+      const recovered = await postUserMessageAndNora(seeded.pilotId, seeded.preparationId, "Prépare le contrat puis perds l'accusé.", {
+        clientTurnKey: key,
+      });
+      const rows = await db.select().from(technicalContracts).where(eq(technicalContracts.projectId, seeded.projectId));
+      expect(recovered.status).toBe("UNKNOWN");
+      expect(rows).toHaveLength(1);
+      expect(recovered.preparedContract?.contractId).toBe(rows[0]?.id);
+      expect(recovered.preparedContract?.version).toBe(rows[0]?.version);
+      expect(recovered.preparedContract?.fingerprint).toBe(rows[0]?.fingerprint);
+      expect(recovered.contractPreparation?.recorded).toBe(true);
     });
   }, 40_000);
 

@@ -1,4 +1,8 @@
 
+## Fencing D7 — 6 décembre 2026
+
+La transaction de version prend d'abord le partage de la commande du tour, puis le verrou de réalisation. L'ordre inverse n'est pas introduit. Une opération absente du journal de commande n'est pas matérialisée depuis la mémoire.
+
 ## Préparation D7 — 6 décembre 2026
 
 La préparation suit le contrat d'architecture natif, inchangé. Le tool est non mutatif. L'écriture a lieu après le retour du Runner, après la qualification durable et sous la propriété du tour. Une collection facultative invalide de l'enveloppe ne retire pas cette opération. Elle ne prouve pas qu'une dépendance réellement nécessaire serait ignorée. Aucune nouvelle représentation de dépendance n'est ajoutée. Une source consultée n'est pas une dépendance d'exécution.
