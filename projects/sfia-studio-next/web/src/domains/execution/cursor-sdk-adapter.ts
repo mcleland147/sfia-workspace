@@ -204,9 +204,21 @@ export function resolveCursorAdapterMode(
  * Resolve Cursor SDK API key: env first, then FileCredentialStore (~/.cursor/sdk/auth.json).
  * Never logs or returns the secret to callers beyond Agent.create.
  */
+let apiKeyResolverForTests: ((
+  env: NodeJS.ProcessEnv,
+) => Promise<{ apiKey: string | null; source: "ENV" | "FILE_CREDENTIAL_STORE" | "NONE" }>) | null = null;
+
+/** Test seam. Production resolves the env or the local credential store. */
+export function __setCursorApiKeyResolverForTests(
+  resolver: typeof apiKeyResolverForTests,
+): void {
+  apiKeyResolverForTests = resolver;
+}
+
 export async function resolveCursorApiKey(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<{ apiKey: string | null; source: "ENV" | "FILE_CREDENTIAL_STORE" | "NONE" }> {
+  if (apiKeyResolverForTests) return apiKeyResolverForTests(env);
   const { visualReferenceAllowed } = await import("@/lib/visual-reference-gate");
   if (visualReferenceAllowed(env)) return { apiKey: null, source: "NONE" };
   const fromEnv = (env.CURSOR_API_KEY || "").trim();
@@ -272,14 +284,6 @@ export async function observeLiveCursorRun(input: {
         lastActivitySummary: "LIVE_PATH_SUBSTITUTED",
         resultText: observed.resultText,
         limits: ["LIVE_PATH_SUBSTITUTED", "NOT_A_PROVIDER_PROOF", "OBSERVE_NO_RESEND"],
-      };
-    }
-    if ((process.env.SFIA_C5_QUALIFICATION_SDK || "").trim() !== "sdk") {
-      return {
-        terminalStatus: null,
-        lastActivitySummary: null,
-        resultText: null,
-        limits: ["LIVE_SDK_NOT_ARMED", "OBSERVE_NO_RESEND"],
       };
     }
   }
@@ -807,15 +811,7 @@ export async function dispatchCursorRun(
       limits,
     };
   }
-  if ((process.env.SFIA_C5_QUALIFICATION_SDK || "").trim() !== "sdk") {
-    throw phaseErrorForDispatchFailure({
-      error: new Error("LIVE_SDK_NOT_ARMED — aucun appel fournisseur"),
-      agentId: null,
-      runId: null,
-    });
-  }
-
-  // Armed SDK path. Reached only after the qualification gate. Tests substitute the boundary above.
+  // Owner-authorized LIVE path. Tests substitute the boundary above. A missing key stays a technical refusal.
   const keyResolved = await resolveCursorApiKey();
   if (!keyResolved.apiKey) {
     throw phaseErrorForDispatchFailure({
@@ -976,14 +972,6 @@ export async function stopCursorRun(input: {
           stopObservedAt: confirmed ? new Date().toISOString() : null,
           terminalStatus: confirmed ? "cancelled" : "unknown",
           limits: ["LIVE_PATH_SUBSTITUTED", "CANCEL_IS_NOT_CONFIRMATION", "CANCEL_IS_NOT_ROLLBACK"],
-        };
-      }
-      if ((process.env.SFIA_C5_QUALIFICATION_SDK || "").trim() !== "sdk") {
-        return {
-          stopRequestedAt,
-          stopObservedAt: null,
-          terminalStatus: "unknown",
-          limits: ["LIVE_SDK_NOT_ARMED", "STOP_REQUEST_PERSISTED", "CANCEL_IS_NOT_ROLLBACK"],
         };
       }
       const keyResolved = await resolveCursorApiKey();

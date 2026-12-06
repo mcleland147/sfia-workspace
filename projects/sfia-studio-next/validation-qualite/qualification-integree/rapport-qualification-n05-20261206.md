@@ -1,5 +1,9 @@
 # SFIA Studio Next — Rapport de qualification N05 : préparation gouvernée d'une réalisation technique
 
+## As-built — 06/12/2026 — gate C5 retiré du parcours nominal
+
+La préparation LIVE n'est plus refusée par LANE_NOT_DEV ni par les identifiants de campagne. La confirmation et l'annulation restent sans appel fournisseur. Le mandat, la version et l'empreinte restent au point d'effet. N05 n'est pas reçu par ce delivery. La qualification naturelle reprend avec Morris.
+
 ## Checkpoint prioritaire — 06/12/2026 — usage réel RECETTE et retrait des gates de campagne
 
 [Décision Morris du 06/12/2026 — usage réel RECETTE](../../governance/decisions/2026-12-06-recette-usage-reel-et-frontiere-autorite.md).

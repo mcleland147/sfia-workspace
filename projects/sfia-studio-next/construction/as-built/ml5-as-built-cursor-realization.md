@@ -1,6 +1,8 @@
 
 
-> **Écart courant — 06/12/2026.** [Décision Morris du 06/12/2026 — usage réel RECETTE](../../governance/decisions/2026-12-06-recette-usage-reel-et-frontiere-autorite.md). Le gate C5 décrit dans les sections historiques est toujours observé au SHA f1bdbc68 en RECETTE et bloque N05. La cible retire ses restrictions de campagne du parcours ordinaire, sans retirer les contrôles propriétaires. Ce document conserve l'as-built historique ; la cible n'est pas encore implémentée. Cursor devra synchroniser l'as-built sur preuves après réalisation.
+> **As-built — 06/12/2026.** Le parcours nominal ne consulte plus `evaluateRealQualificationGate` ni `SFIA_C5_QUALIFICATION_SDK`. Une préparation LIVE n'exige ni lane DEV, ni dépôt imposé, ni identité de campagne. Le préflight MCP ne bloque plus l'envoi. `assertCurrentCursorAuthority`, la version, l'empreinte, le STOP et le mode effectif restent. Les paragraphes historiques ci-dessous décrivent le gate retiré. Une absence réelle de clé SDK reste `CURSOR_SDK_UNAVAILABLE`.
+
+> **Écart historique — 06/12/2026, SHA f1bdbc68.** [Décision Morris du 06/12/2026 — usage réel RECETTE](../../governance/decisions/2026-12-06-recette-usage-reel-et-frontiere-autorite.md). Le gate C5 bloquait alors N05. Ce constat reste daté.
 
 ## Consultation et registre — correction C4, 2 décembre 2026
 
