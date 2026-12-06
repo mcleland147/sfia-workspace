@@ -1,5 +1,7 @@
 # SFIA Studio Next — Contrat technique : qualification sémantique et mobilisation gouvernée
 
+> **Suivi as-built — 06/12/2026, productions de pilotage.** `decisionPresentation` est demandée pour chaque décision typée et reste facultative pour l'acte. Studio note ABSENT, UNUSABLE, PARTIAL ou USABLE hors du schéma fournisseur. `trajectoryOrientation` est l'orientation durable d'une proposition. `summary` décrit la demande. La rétention reprend l'orientation déjà stockée sur la proposition désignée.
+
 > **Suivi as-built — 06/12/2026, contrat partiel.** `title`, `summary`, `expressedMotivation` et `contextualAnalysis` sont indépendants. Le schéma exposé au fournisseur les accepte séparément. Studio ne lit pas le vocabulaire de `cycleObjective`. L'absence est le jeton exact `CYCLE_OBJECTIVE_ABSENT`. L'énoncé d'une ouverture sans `statement` décrit l'acte et le type de cycle. Il ne reprend pas l'objectif ni le résumé.
 
 > **Suivi as-built — 06/12/2026, Journal.** `decisionPresentation` contextualise la décision sans l'autoriser. `cycleObjective` porte le travail du cycle, pas la phrase d'ouverture. `RECORD_DECISION` ne répète pas un choix déjà porté par `RETAIN_TRAJECTORY` ou `OPEN_CYCLE`.

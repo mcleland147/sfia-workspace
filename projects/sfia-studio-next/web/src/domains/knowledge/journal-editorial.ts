@@ -346,3 +346,20 @@ export function editorialPersistenceNote(
   if (status === "AVAILABLE") return null;
   return "La décision est enregistrée. Son explication n'a pas été conservée.";
 }
+
+export const EDITORIAL_NOT_ESTABLISHED =
+  "La décision est enregistrée. Sa présentation éditoriale n'a pas pu être établie.";
+
+/** Distinguish a missing production from a write that did not land. */
+export function editorialSituationNote(input: {
+  hasUsablePresentation: boolean;
+  outcome?: "ABSENT" | "UNUSABLE" | "PARTIAL" | "USABLE";
+  writeStatus?: "AVAILABLE" | "SKIPPED" | "FAILED" | "CONFLICT";
+}): string | null {
+  if (input.writeStatus && input.writeStatus !== "AVAILABLE") {
+    return editorialPersistenceNote(input.writeStatus);
+  }
+  if (input.hasUsablePresentation) return null;
+  if (input.outcome === "PARTIAL" || input.outcome === "USABLE") return null;
+  return EDITORIAL_NOT_ESTABLISHED;
+}

@@ -265,6 +265,12 @@ export const QualifiedIntentItemSchema = z.object({
       subjectOrganization: z.enum(["MERGE", "SPLIT", "DETACH"]).optional(),
       mergeSourceSubjectId: z.string().max(120).optional(),
       /**
+       * Durable métier orientation of a proposed trajectory.
+       * Distinct from intent.summary, which describes the request.
+       * Nora produces it. Studio stores it without rewriting.
+       */
+      trajectoryOrientation: z.string().max(2000).optional(),
+      /**
        * E1-REL-05 — structured trajectory forecast steps for PROPOSE_TRAJECTORY.
        * Durable qualification only — never invented from free body.
        */
@@ -561,6 +567,22 @@ export const NoraTurnQualificationSchema = z.object({
    * admission authority. Studio writes it only after its own structural detach.
    */
   documentProposalIsolation: z.string().min(1).max(160).optional(),
+  /**
+   * Server record of editorial normalisation. Omitted from provider schemas.
+   * A model-supplied value is ignored on the live path.
+   */
+  editorialProduction: z
+    .array(
+      z
+        .object({
+          intentId: z.string().min(1).max(64),
+          outcome: z.enum(["ABSENT", "UNUSABLE", "PARTIAL", "USABLE"]),
+          droppedFields: z.array(z.string().max(40)).max(4),
+        })
+        .strict(),
+    )
+    .max(12)
+    .optional(),
 });
 export type NoraTurnQualification = z.infer<typeof NoraTurnQualificationSchema>;
 
@@ -568,6 +590,7 @@ export type NoraTurnQualification = z.infer<typeof NoraTurnQualificationSchema>;
 export const NoraTurnQualificationAgentSchema = NoraTurnQualificationSchema.omit({
   intentAdmissionRefusals: true,
   documentProposalIsolation: true,
+  editorialProduction: true,
 }).extend({
   visualComposition: VisualCompositionAgentOutputSchema.optional(),
 });
@@ -583,6 +606,7 @@ export const NoraTurnQualificationLiveOutputSchema =
     visualComposition: true,
     intentAdmissionRefusals: true,
     documentProposalIsolation: true,
+    editorialProduction: true,
   });
 
 export type QualificationValidation =
@@ -656,6 +680,7 @@ export function prepareLiveStructuredOutput(raw: unknown): {
   detachedAssessment: boolean;
   documentProposalDetachReason: string | null;
   adjusted: boolean;
+  editorialProduction: EditorialProductionRecord[];
 } {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return {
@@ -664,9 +689,11 @@ export function prepareLiveStructuredOutput(raw: unknown): {
       detachedAssessment: false,
       documentProposalDetachReason: null,
       adjusted: false,
+      editorialProduction: [],
     };
   }
   const record = { ...(raw as Record<string, unknown>) };
+  const editorialProduction = collectEditorialProduction(record, [], false);
   const detachedEditorial = detachUnusableDecisionPresentations(record);
   let detachedTitle = false;
   let detachedAssessment = false;
@@ -697,6 +724,7 @@ export function prepareLiveStructuredOutput(raw: unknown): {
       detachedAssessment: false,
       documentProposalDetachReason: null,
       adjusted: false,
+      editorialProduction,
     };
   }
   return {
@@ -705,6 +733,7 @@ export function prepareLiveStructuredOutput(raw: unknown): {
     detachedAssessment,
     documentProposalDetachReason: isolated.reason,
     adjusted: true,
+    editorialProduction,
   };
 }
 
@@ -776,17 +805,7 @@ export function inspectLiveStructuredOutput(text: string): StructuredOutputInspe
 
 /** Keep each valid editorial contribution. Drop the object only when none remains. */
 function sanitizeDecisionPresentation(value: unknown): Record<string, string> | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const source = value as Record<string, unknown>;
-  const kept: Record<string, string> = {};
-  for (const key of Object.keys(PRESENTATION_LIMITS) as Array<keyof typeof PRESENTATION_LIMITS>) {
-    const raw = source[key];
-    if (typeof raw !== "string") continue;
-    const text = raw.trim();
-    if (!text || text.length > PRESENTATION_LIMITS[key]) continue;
-    kept[key] = text;
-  }
-  return Object.keys(kept).length > 0 ? kept : null;
+  return presentationFieldReport(value).kept;
 }
 
 /** A presentation that fails its own schema is dropped. It does not reject the turn. */
@@ -819,13 +838,111 @@ function detachUnusableDecisionPresentations(value: unknown): boolean {
   return changed;
 }
 
-function sourceForQualificationParse(raw: unknown): unknown {
+const DECISION_PILOTAGE_OPERATIONS = new Set([
+  "RETAIN_TRAJECTORY",
+  "OPEN_CYCLE",
+  "CLOSE_CYCLE",
+  "TRANSITION_CYCLE",
+  "RECORD_DECISION",
+  "REVISE_DECISION",
+]);
+
+export type EditorialProductionRecord = {
+  intentId: string;
+  outcome: "ABSENT" | "UNUSABLE" | "PARTIAL" | "USABLE";
+  droppedFields: string[];
+};
+
+function presentationFieldReport(value: unknown): {
+  kept: Record<string, string> | null;
+  droppedFields: string[];
+} {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return { kept: null, droppedFields: [] };
+  }
+  const source = value as Record<string, unknown>;
+  const kept: Record<string, string> = {};
+  const droppedFields: string[] = [];
+  for (const key of Object.keys(PRESENTATION_LIMITS) as Array<keyof typeof PRESENTATION_LIMITS>) {
+    if (!(key in source)) continue;
+    const raw = source[key];
+    if (typeof raw !== "string") {
+      droppedFields.push(key);
+      continue;
+    }
+    const text = raw.trim();
+    if (!text || text.length > PRESENTATION_LIMITS[key]) {
+      droppedFields.push(key);
+      continue;
+    }
+    kept[key] = text;
+  }
+  return { kept: Object.keys(kept).length > 0 ? kept : null, droppedFields };
+}
+
+function collectEditorialProduction(
+  value: unknown,
+  prior: EditorialProductionRecord[],
+  preserveUnusable: boolean,
+): EditorialProductionRecord[] {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return [];
+  const intents = (value as { intents?: unknown }).intents;
+  if (!Array.isArray(intents)) return [];
+  const out: EditorialProductionRecord[] = [];
+  for (const intent of intents) {
+    if (!intent || typeof intent !== "object") continue;
+    const intentId = (intent as { id?: unknown }).id;
+    if (typeof intentId !== "string" || !intentId.trim()) continue;
+    const parameters = (intent as { parameters?: unknown }).parameters;
+    if (!parameters || typeof parameters !== "object") continue;
+    const operation = (parameters as { pilotageOperation?: unknown }).pilotageOperation;
+    if (typeof operation !== "string" || !DECISION_PILOTAGE_OPERATIONS.has(operation)) continue;
+    const hasKey = "decisionPresentation" in parameters;
+    const report = hasKey
+      ? presentationFieldReport(
+          (parameters as { decisionPresentation?: unknown }).decisionPresentation,
+        )
+      : { kept: null, droppedFields: [] as string[] };
+    let outcome: EditorialProductionRecord["outcome"] = "ABSENT";
+    if (!hasKey) outcome = "ABSENT";
+    else if (!report.kept) outcome = "UNUSABLE";
+    else if (report.droppedFields.length > 0) outcome = "PARTIAL";
+    else outcome = "USABLE";
+    const previous = prior.find((row) => row.intentId === intentId);
+    if (preserveUnusable && outcome === "ABSENT" && previous?.outcome === "UNUSABLE") {
+      out.push(previous);
+      continue;
+    }
+    out.push({ intentId, outcome, droppedFields: report.droppedFields });
+  }
+  return out;
+}
+
+function sourceForQualificationParse(
+  raw: unknown,
+  options?: { preserveServerEditorialNotes?: boolean },
+): unknown {
   const prepared = prepareLiveStructuredOutput(raw);
   if (!prepared.value || typeof prepared.value !== "object" || Array.isArray(prepared.value)) {
     return prepared.value;
   }
   const record = { ...(prepared.value as Record<string, unknown>) };
-  detachUnusableDecisionPresentations(record);
+  const prior = Array.isArray(record.editorialProduction)
+    ? (record.editorialProduction as EditorialProductionRecord[])
+    : [];
+  delete record.editorialProduction;
+  const notes = prepared.editorialProduction.map((item) => {
+    const previous = prior.find((row) => row.intentId === item.intentId);
+    if (
+      options?.preserveServerEditorialNotes === true &&
+      item.outcome === "ABSENT" &&
+      previous?.outcome === "UNUSABLE"
+    ) {
+      return previous;
+    }
+    return item;
+  });
+  if (notes.length > 0) record.editorialProduction = notes;
   if (prepared.documentProposalDetachReason) {
     record.documentProposalIsolation = prepared.documentProposalDetachReason;
     delete record.documentProposal;
@@ -842,8 +959,11 @@ function sourceForQualificationParse(raw: unknown): unknown {
   return record;
 }
 
-export function validateNoraTurnQualification(raw: unknown): QualificationValidation {
-  const parsed = NoraTurnQualificationSchema.safeParse(sourceForQualificationParse(raw));
+export function validateNoraTurnQualification(
+  raw: unknown,
+  options?: { preserveServerEditorialNotes?: boolean },
+): QualificationValidation {
+  const parsed = NoraTurnQualificationSchema.safeParse(sourceForQualificationParse(raw, options));
   if (!parsed.success) {
     return { ok: false, reason: `SCHEMA_INVALID:${parsed.error.issues[0]?.message ?? "unknown"}` };
   }
@@ -1170,6 +1290,8 @@ export type DurablePilotageBinding = {
   restrictionKindHint?: string;
   restrictionTargetRefHint?: string;
   objective?: string;
+  /** Métier orientation of a proposal. Not the intent summary. */
+  trajectoryOrientation?: string;
   /** Structured forecast from durable qualification (PROPOSE_TRAJECTORY). */
   forecastSteps?: Array<{
     order?: number;
@@ -1212,6 +1334,10 @@ function pilotageBindingFromIntent(
         ? intent.parameters.cycleObjective
         : intent.summary,
     forecastSteps: intent.parameters.forecastSteps,
+    trajectoryOrientation:
+      operation === "PROPOSE_TRAJECTORY"
+        ? intent.parameters.trajectoryOrientation?.trim() || undefined
+        : undefined,
     decisionPresentation: intent.parameters.decisionPresentation,
   };
 }

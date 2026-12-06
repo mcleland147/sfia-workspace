@@ -33,7 +33,9 @@ function parseStashed(resultJson: string | null): {
   }
   if (!raw || typeof raw !== "object") return null;
   const obj = raw as Record<string, unknown>;
-  const validated = validateNoraTurnQualification(obj.semanticQualification);
+  const validated = validateNoraTurnQualification(obj.semanticQualification, {
+    preserveServerEditorialNotes: true,
+  });
   if (!validated.ok) return null;
   if (validated.value.schemaVersion !== SEMANTIC_QUALIFICATION_SCHEMA_VERSION) return null;
   return {

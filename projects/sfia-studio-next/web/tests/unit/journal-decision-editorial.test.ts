@@ -9,7 +9,9 @@ import {
   composeDecisionDisplaySummary,
   composeDecisionDisplayTitle,
   composeDecisionEditorialDocument,
+  EDITORIAL_NOT_ESTABLISHED,
   editorialPersistenceNote,
+  editorialSituationNote,
   decisionExplanationBody,
   decisionKindDisplayLabel,
   decisionListMetaLabel,
@@ -27,6 +29,114 @@ describe("Journal decision editorial (D6 display-only)", () => {
     expect(editorialPersistenceNote("SKIPPED")).toMatch(/n'a pas été conservée/);
     expect(editorialPersistenceNote("FAILED")).toMatch(/n'a pas été conservée/);
     expect(editorialPersistenceNote("CONFLICT")).toMatch(/n'a pas été conservée/);
+  });
+
+  it("distinguishes a missing presentation from a failed write", () => {
+    expect(
+      editorialSituationNote({ hasUsablePresentation: false, outcome: "ABSENT" }),
+    ).toBe(EDITORIAL_NOT_ESTABLISHED);
+    expect(
+      editorialSituationNote({ hasUsablePresentation: false, outcome: "UNUSABLE" }),
+    ).toBe(EDITORIAL_NOT_ESTABLISHED);
+    expect(
+      editorialSituationNote({ hasUsablePresentation: true, outcome: "PARTIAL" }),
+    ).toBeNull();
+    expect(
+      editorialSituationNote({
+        hasUsablePresentation: true,
+        outcome: "USABLE",
+        writeStatus: "FAILED",
+      }),
+    ).toMatch(/n'a pas été conservée/);
+  });
+
+  it("records an absent presentation on a typed decision without rejecting it", () => {
+    const validated = validateNoraTurnQualification({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      goal: "Retenir",
+      replyDraft: "Je retiens.",
+      intents: [
+        {
+          id: "retain",
+          capabilityId: "d5.pilotage_command",
+          mode: "REQUEST_EFFECT",
+          summary: "Retenir la trajectoire.",
+          parameters: { pilotageOperation: "RETAIN_TRAJECTORY", objectRef: "trj_1" },
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
+    });
+    expect(validated.ok).toBe(true);
+    if (!validated.ok) return;
+    expect(validated.value.editorialProduction).toEqual([
+      { intentId: "retain", outcome: "ABSENT", droppedFields: [] },
+    ]);
+    expect(validated.value.intents[0]?.parameters.decisionPresentation).toBeUndefined();
+  });
+
+  it("marks a wholly unusable presentation and keeps a partial one", () => {
+    const unusable = validateNoraTurnQualification({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      goal: "Retenir",
+      replyDraft: "Je retiens.",
+      intents: [
+        {
+          id: "retain",
+          capabilityId: "d5.pilotage_command",
+          mode: "REQUEST_EFFECT",
+          summary: "Retenir la trajectoire.",
+          parameters: {
+            pilotageOperation: "RETAIN_TRAJECTORY",
+            objectRef: "trj_1",
+            decisionPresentation: { title: "", expressedMotivation: "   " },
+          },
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
+    });
+    expect(unusable.ok).toBe(true);
+    if (!unusable.ok) return;
+    expect(unusable.value.editorialProduction?.[0]?.outcome).toBe("UNUSABLE");
+    expect(unusable.value.intents[0]?.parameters.decisionPresentation).toBeUndefined();
+
+    const partial = validateNoraTurnQualification({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      goal: "Décider",
+      replyDraft: "C'est décidé.",
+      intents: [
+        {
+          id: "record",
+          capabilityId: "d6.human_decision",
+          mode: "REQUEST_EFFECT",
+          summary: "Enregistrer.",
+          parameters: {
+            pilotageOperation: "RECORD_DECISION",
+            statement: "Le suppléant peut valider.",
+            decisionPresentation: {
+              title: "x".repeat(90),
+              expressedMotivation: "Éviter le blocage pendant les absences.",
+            },
+          },
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
+    });
+    expect(partial.ok).toBe(true);
+    if (!partial.ok) return;
+    expect(partial.value.editorialProduction?.[0]?.outcome).toBe("PARTIAL");
+    expect(partial.value.editorialProduction?.[0]?.droppedFields).toEqual(["title"]);
+    expect(partial.value.intents[0]?.parameters.decisionPresentation?.expressedMotivation).toMatch(
+      /absences/,
+    );
   });
 
   it("keeps a motivation when the presentation has no title", () => {

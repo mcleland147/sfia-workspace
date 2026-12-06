@@ -8,6 +8,10 @@ RECETTE actuelle rapportée `2fcf4c71`, build `0okhoVe3MrL9ZDTdYWAYr`, schéma 0
 
 N01 ACCEPTED WITH MINOR RESERVES ; N02/N03 ACCEPTED WITH RESERVES ; N04-01 à reprendre après livraison RECETTE (incident historique conservé), N04-02 EXERCÉ — NON QUALIFIÉ, N04-03/04 NOT RUN ; N05–N08 non qualifiés ; V01–V12 DEFERRED. R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED. Réserves : synthèses conversationnelles trop répétitives, incohérence de fréquence RH hebdomadaire/deux fois par semaine à vérifier selon les sources, acquis potentiellement redondants, analyse Nora seule et nouveaux actes typés non qualifiés LIVE sur le dernier candidat, échec éditorial réel non exercé, couverture D7/D9 REAL et réserves historiques maintenues. Pas de hardening préalable sans impact démontré. Main c767ec60 inchangée.
 
+## ÉTAT COURANT — 06/12/2026 — productions de pilotage
+
+N04 en RECETTE a retenu la trajectoire et a montré une décision sans présentation, plus une orientation formulée comme une instruction. Le candidat DEV sépare l'orientation métier du résumé de la demande, signale une contextualisation non établie sans annuler la décision, et aligne le runner sur la migration 032. J03 reste ouvert jusqu'à une qualification naturelle. RECETTE n'est pas promue. DEV-04 reste non prouvé. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
 ## ÉTAT COURANT — 06/12/2026 — restitution groupée des explications
 
 La revue de `3e5c3bf1` accepte R01, R03 et R04. La réserve R02 est fermée dans le consommateur de restitution : une insuffisance éditoriale reste visible dans un groupe de décisions, et son activité est LIMITED sans retirer le COMPLETED de la décision. La qualification naturelle Equipéo n'est pas reprise. DEV-04 reste reporté. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.

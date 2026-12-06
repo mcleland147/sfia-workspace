@@ -9,6 +9,7 @@ import { db } from "@/db/client";
 import {
   humanDecisions,
   knowledgeDecisionExplanationRevisions,
+  messages,
   pilots,
   preparations,
   projectCycles,
@@ -381,5 +382,168 @@ describe("canonical intent without humanAct (PG)", () => {
     const opened = decisions.find((row) => row.kind === "OPEN_CYCLE")!;
     expect(opened.statement).toBe("Ouverture du cycle de conception fonctionnelle.");
     expect(opened.statement).not.toBe(cycle.objective);
+  });
+
+  it("keeps a retention when Nora produces no editorial presentation", async () => {
+    const seeded = await seedProject();
+    const proposed = await executePilotageCommand(seeded.pilotId, seeded.projectId, {
+      clientCommandKey: newId("ck"),
+      expectedRevision: 0,
+      sourceKind: "COGNITIVE_PROPOSAL",
+      sourceRef: newId("cog"),
+      actInstanceId: newId("act"),
+      operation: "PROPOSE_TRAJECTORY",
+      orientation: "Livraison progressive du MVP, de la conception à la mise en service.",
+      forecastJson: [
+        { order: 1, cycleType: "CONCEPTION_FONCTIONNELLE", rationale: "Règles", certainty: "QUALIFIED" },
+      ],
+    });
+    const designated = proposed.effects.find((effect) => effect.effectKind === "PROPOSE")?.targetRef;
+    if (!designated) throw new Error("trajectoire absente");
+    const validated = validateNoraTurnQualification({
+      schemaVersion: SCHEMA,
+      status: "QUALIFIED",
+      goal: "Retenir",
+      replyDraft: "Je retiens la trajectoire.",
+      intents: [
+        {
+          id: "retain_without_editorial",
+          capabilityId: "d5.pilotage_command",
+          mode: "REQUEST_EFFECT",
+          summary: "Retenir la trajectoire désignée.",
+          parameters: { pilotageOperation: "RETAIN_TRAJECTORY", objectRef: designated },
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
+    });
+    if (!validated.ok) throw new Error(validated.reason);
+    const turn = await postUserMessageAndNora(
+      seeded.pilotId,
+      seeded.preparationId,
+      "Je retiens cette trajectoire en huit étapes, parce qu'elle sécurise les règles métier.",
+      {
+        clientTurnKey: newId("ctk"),
+        generateReply: async (input: NoraGenerateInput): Promise<NoraGenerateResult> => {
+          const policy = input.policyOverride ?? buildCognitivePolicy(input.userText);
+          return {
+            content: validated.value.replyDraft,
+            status: "COMPLETE",
+            generationId: newId("gen"),
+            mode: "deterministic-fixture",
+            policy,
+            modelRequested: policy.modelRequested,
+            modelApplied: null,
+            effortRequested: policy.effortRequested,
+            effortApplied: null,
+            attempts: [],
+            toolCallsObserved: 0,
+            d4CharsReturned: 0,
+            observedToolSources: [],
+            qualification: validated.value,
+          };
+        },
+      },
+    );
+    expect(turn.status).toBe("COMPLETE");
+    const assistant = turn.assistantMessageId
+      ? (
+          await db.select().from(messages).where(eq(messages.id, turn.assistantMessageId))
+        )[0]
+      : undefined;
+    expect(assistant?.content ?? "").toMatch(/n'a pas pu être établie/);
+    const decision = (
+      await db.select().from(humanDecisions).where(eq(humanDecisions.projectId, seeded.projectId))
+    ).find((row) => row.kind === "RETAIN_TRAJECTORY");
+    expect(decision).toBeTruthy();
+    const explanations = await db
+      .select()
+      .from(knowledgeDecisionExplanationRevisions)
+      .where(eq(knowledgeDecisionExplanationRevisions.decisionId, decision!.id));
+    expect(explanations).toHaveLength(0);
+    const retained = (
+      await db
+        .select()
+        .from(trajectoryRevisions)
+        .where(and(eq(trajectoryRevisions.projectId, seeded.projectId), eq(trajectoryRevisions.status, "RETAINED")))
+    )[0];
+    expect(retained?.orientation).toBe(
+      "Livraison progressive du MVP, de la conception à la mise en service.",
+    );
+  });
+
+  it("stores Nora's trajectory orientation and not the request summary", async () => {
+    const seeded = await seedProject();
+    const summary = "Actualiser la proposition de trajectoire de Procura.";
+    const orientation = "Livraison progressive du MVP, de la conception fonctionnelle à la mise en service.";
+    const validated = validateNoraTurnQualification({
+      schemaVersion: SCHEMA,
+      status: "QUALIFIED",
+      goal: "Actualiser",
+      replyDraft: "Je mets la trajectoire à jour.",
+      intents: [
+        {
+          id: "propose_orientation",
+          capabilityId: "d5.pilotage_command",
+          mode: "REQUEST_EFFECT",
+          summary,
+          parameters: {
+            pilotageOperation: "PROPOSE_TRAJECTORY",
+            trajectoryOrientation: orientation,
+            forecastSteps: [
+              { order: 1, cycleType: "CONCEPTION_FONCTIONNELLE", rationale: "Règles", certainty: "QUALIFIED" },
+              { order: 2, cycleType: "UX_UI", rationale: "Parcours", certainty: "ENVISIONED" },
+            ],
+          },
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
+    });
+    if (!validated.ok) throw new Error(validated.reason);
+    const turn = await postUserMessageAndNora(
+      seeded.pilotId,
+      seeded.preparationId,
+      "Actualise la trajectoire pour qu'elle aille jusqu'au MVP.",
+      {
+        clientTurnKey: newId("ctk"),
+        generateReply: async (input: NoraGenerateInput): Promise<NoraGenerateResult> => {
+          const policy = input.policyOverride ?? buildCognitivePolicy(input.userText);
+          return {
+            content: validated.value.replyDraft,
+            status: "COMPLETE",
+            generationId: newId("gen"),
+            mode: "deterministic-fixture",
+            policy,
+            modelRequested: policy.modelRequested,
+            modelApplied: null,
+            effortRequested: policy.effortRequested,
+            effortApplied: null,
+            attempts: [],
+            toolCallsObserved: 0,
+            d4CharsReturned: 0,
+            observedToolSources: [],
+            qualification: validated.value,
+          };
+        },
+      },
+    );
+    expect(turn.status).toBe("COMPLETE");
+    const decisions = await db
+      .select()
+      .from(humanDecisions)
+      .where(eq(humanDecisions.projectId, seeded.projectId));
+    expect(decisions).toHaveLength(0);
+    const proposed = (
+      await db
+        .select()
+        .from(trajectoryRevisions)
+        .where(and(eq(trajectoryRevisions.projectId, seeded.projectId), eq(trajectoryRevisions.status, "PROPOSED")))
+    )[0];
+    expect(proposed?.orientation).toBe(orientation);
+    expect(proposed?.orientation).not.toBe(summary);
+    expect(JSON.stringify(proposed?.forecastJson)).toContain("UX_UI");
   });
 });

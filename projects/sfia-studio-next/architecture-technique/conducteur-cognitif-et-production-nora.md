@@ -16,7 +16,7 @@ Nora est seule responsable de comprendre et qualifier le langage naturel, y comp
 
 # Note factuelle — 05/12/2026 — production éditoriale du même tour
 
-`decisionPresentation` est une lecture de Nora, pas un champ d'autorité. Studio l'écrit dans une révision d'explication après la décision. Chaque contribution valide est conservée seule. L'absence de production n'est pas confondue avec une motivation non établie. Un échec d'écriture ne défait pas la décision et n'est pas annoncé comme un enrichissement réussi. Aucun second appel fournisseur n'est ajouté.
+`decisionPresentation` est une lecture de Nora, pas un champ d'autorité. Elle est demandée pour chaque décision typée et reste facultative. Studio l'écrit après la décision lorsqu'elle est exploitable. S'il n'y en a pas, la décision reste et le tour dit que la présentation n'a pas pu être établie. Une proposition de trajectoire porte `trajectoryOrientation`, distincte du résumé de la demande. Aucun second appel fournisseur n'est ajouté.
 
 `decisionPresentation` est une lecture de Nora, pas un champ d'autorité. Studio l'écrit dans une révision d'explication après la décision. L'absence de motivation reste dite, elle n'est pas inventée. Aucun second appel fournisseur n'est ajouté.
 

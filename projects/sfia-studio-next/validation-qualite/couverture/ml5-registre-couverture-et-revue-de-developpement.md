@@ -8,6 +8,10 @@
 
 **Restes et limites :** analyse Nora seule, nouvel objectif/cycle et non-duplication des actes typés à retester naturellement ; échec éditorial réel PostgreSQL non provoqué (preuve déterministe de restitution), D7/D9 REAL non qualifiés, replay bas niveau CONFLICT possible ; synthèses trop répétitives, incohérence RH et acquis potentiellement redondants à surveiller. Les réserves transverses historiques restent ouvertes. Lecture DB de clôture à effectuer ; pas d'ADOPTED, pas de qualification globale. N04 Procura reprend en RECETTE après livraison du candidat figé, préservation des données et migration 032 existante vérifiée. Voir [dossier](../qualification-integree/dossier-qualification-integree.md). R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE.
 
+## Checkpoint 06/12/2026 — productions de pilotage
+
+IMPLEMENTED sur qualifications injectées. Une rétention sans présentation reste enregistrée, sans explication inventée, avec la phrase « n'a pas pu être établie ». Une présentation partielle conserve la motivation. Une proposition stocke `trajectoryOrientation` et non le résumé de la demande, sans HumanDecision. Le runner annonce 001→032. COVERAGE VERIFIED sur ces contrats. La production spontanée de Nora n'est pas prouvée. J03 OPEN. J05 naturel NOT RUN. RECETTE non modifiée.
+
 ## Checkpoint 06/12/2026 — restitution groupée des insuffisances éditoriales
 
 IMPLEMENTED sur les fonctions de restitution déjà consommées par le tour. Une, puis deux décisions APPLIED, avec une note, avec deux notes, avant ou après une opération typée, et avec un refus voisin : chaque note reste sous son arbitrage, une seule fois. L'activité de la décision reste COMPLETED. La note est LIMITED et porte la référence de cette décision. Sans note, aucune activité LIMITED n'est ajoutée. Un refus reste FAILED. DETERMINISTIC PROVEN sur ces fixtures. Pas de qualification LIVE. DEV-04 NOT RUN.

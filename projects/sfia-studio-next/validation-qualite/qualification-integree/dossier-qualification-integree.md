@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## Candidat correctif — 06/12/2026 — productions de pilotage, non reçu
+
+Le diagnostic de N04 montre une rétention valide sans `decisionPresentation` et une orientation copiée depuis le résumé de la demande. Le candidat DEV demande la présentation sur chaque décision typée, signale une contextualisation non établie, et stocke `trajectoryOrientation`. Le runner applique 032. Ce n'est pas une réception de N04 ni une clôture de J03. La preuve naturelle reste à Morris après revue. RECETTE n'est pas promue.
+
 ## Réception DEV — 06/12/2026 — convergence Nora–Studio / Journal, transfert DEV-04 en RECETTE
 
 Morris valide les travaux et prononce la réception du périmètre DEV exercé ; il demande la mise à disposition RECETTE et la reprise de la campagne N04. [candidat technique](https://github.com/mcleland147/sfia-workspace/commit/68c21e316cee7aab6503b3ea94cd88731b976159) · [handoff FULL](https://github.com/mcleland147/sfia-workspace/blob/634948135dc56022aade6a3e6f13448fd53e0eb2/sfia-review-handoff/latest-chatgpt-review.md). Main c767ec60 ; branche candidate fix/next-structured-output-isolation ; DEV 3100, build i3-oJCXsVDVuzuIr62h52, schéma 032 rapportés. Les preuves LIVE ci-dessous sont les captures Morris dans la conversation ChatGPT du 06/12, pas des dumps DB. Le précédent verdict de suspension est historique.

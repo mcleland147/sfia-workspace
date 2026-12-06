@@ -3356,7 +3356,7 @@ export async function postUserMessageAndNora(
               );
               const {
                 composeDecisionEditorialDocument,
-                editorialPersistenceNote,
+                editorialSituationNote,
                 qualifyDecisionEditorial,
               } = await import("@/domains/knowledge/journal-editorial");
               const qualified = qualifyDecisionEditorial({
@@ -3391,7 +3391,13 @@ export async function postUserMessageAndNora(
                   operationId: `${reserved.commandId}:${pilotageBinding.intentId}:editorial`,
                 },
               );
-              const note = editorialPersistenceNote(written.status);
+              const note = editorialSituationNote({
+                hasUsablePresentation: true,
+                outcome: qualification.editorialProduction?.find(
+                  (row) => row.intentId === pilotageBinding.intentId,
+                )?.outcome,
+                writeStatus: written.status,
+              });
               if (effectRecord && note) effectRecord.editorialNote = note;
             } catch {
               if (effectRecord) {
@@ -3399,6 +3405,18 @@ export async function postUserMessageAndNora(
                   "La décision est enregistrée. Son explication n'a pas été conservée.";
               }
             }
+          } else if (outcome.decisionId && outcome.humanDecisionCreated && effectRecord) {
+            const { editorialSituationNote } = await import(
+              "@/domains/knowledge/journal-editorial"
+            );
+            const produced = qualification.editorialProduction?.find(
+              (row) => row.intentId === pilotageBinding.intentId,
+            );
+            const note = editorialSituationNote({
+              hasUsablePresentation: false,
+              outcome: produced?.outcome ?? "ABSENT",
+            });
+            if (note) effectRecord.editorialNote = note;
           }
           ownerOutcomeByIntentId.set(
             intentId,

@@ -75,6 +75,8 @@ export const pilotageFault: { afterCloseBeforeOpen: null | (() => void) } = {
 type ClearIntent = Extract<IntentQualification, { clarity: "CLEAR" }> & {
   /** Durable PROPOSE_TRAJECTORY forecast (E1-REL-05). */
   forecastSteps?: ForecastStep[];
+  /** Nora's durable trajectory orientation. Not the intent summary. */
+  trajectoryOrientation?: string;
 };
 
 type DurablePilotageForecast = {
@@ -520,8 +522,14 @@ function fromClearIntent(
   if (command.operation === "TRANSITION_CYCLE" && (!command.cycleType || !command.toCycleType)) {
     return { ok: false, reasonCode: "INVALID", reason: "Transition incomplète", sourceActionKey: "REJECT|INVALID|transition" };
   }
-  // E1 B.6 — USER_MESSAGE PROPOSE: orientation lives in durable qualification (summary/statement), not body.
-  if (command.operation === "PROPOSE_TRAJECTORY" && !command.orientation.trim()) {
+  // PROPOSE orientation is Nora's trajectoryOrientation. The intent summary is not copied.
+  if (
+    sourceKind === "USER_MESSAGE" &&
+    command.operation === "PROPOSE_TRAJECTORY" &&
+    !command.orientation.trim()
+  ) {
+    command.orientation = (qualified.trajectoryOrientation ?? "").trim().slice(0, 2000);
+  } else if (command.operation === "PROPOSE_TRAJECTORY" && !command.orientation.trim()) {
     command.orientation = (command.statement || command.objective || "").trim();
   }
   if (command.operation === "PROPOSE_TRAJECTORY" && !command.orientation.trim()) {
@@ -753,6 +761,7 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
       cycleType: tryCanonicalCycleType(matched.cycleType),
       toCycleType: tryCanonicalCycleType(matched.toCycleType),
       forecastSteps: normalizeDurableForecastSteps(matched.forecastSteps),
+      trajectoryOrientation: matched.trajectoryOrientation,
     };
     // Server-stable human-act identity: never accept client actInstanceId for USER_MESSAGE.
     // Same message + same intent ⇒ same act even if clientCommandKey / actInstanceId change.
