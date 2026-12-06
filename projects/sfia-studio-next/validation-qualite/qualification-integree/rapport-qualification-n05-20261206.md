@@ -1,5 +1,44 @@
 # SFIA Studio Next — Rapport de qualification N05 : préparation gouvernée d'une réalisation technique
 
+## Addendum courant — 06/12/2026 — diagnostic READY et arbitrage Morris A/B/C
+
+Statut courant : **N05 BLOCKED AT READY GATE — DIAGNOSTIC ACCEPTED WITH RESERVES — CORRECTIVE ACTION AUTHORIZED**. Le checkpoint §7 antérieur est historique. N05 non reçu ; N06 NON AUTORISÉ. Sources : [handoff diagnostic](https://github.com/mcleland147/sfia-workspace/blob/61c060523194341cf0287f18378312ea03e84cd4/sfia-review-handoff/latest-chatgpt-review.md), revue ChatGPT du code main@48314eb3 et arbitrage Morris du 06/12. Aucun changement de données ou de code dans la présente consolidation documentaire.
+
+### Faits et limites du diagnostic
+
+- Projet Procura, préparation `prep_3b6c1e37`, fil `conv_2ab58e41`. Nouveau contrat `tctr_d95e2453-ff21-47a6-82b1-5b9a4ffc7ddf`, V1 DRAFT, empreinte préfixe `86aa7becb7e55989`, intervention `riv_f592bd8e`, travail `cgw_0e0a5d66`, révision 10. Ancien contrat de cadrage `tctr_916d77f8` V1 DRAFT, intervention distincte. Six décisions, zéro tentative, aucune autorisation nouvelle selon Cursor.
+- Tour initial `tcmd_64e7ebdd` : `d7.prepare_cursor_contract`, PREPARE, operation first ; motif persisté « Une mission existe déjà — précisez révision, nouvelle mission ou même intervention ». R11 cause établie, retest `tcmd_6d834822` new_mission crée le DRAFT attendu. Pas de correction R11 dans le lot.
+- Travail du nouveau contrat : révision 8 CONTINUE à la fin du tour, r9 CLAIM, r10 INVESTIGATION_SAVE ; OPEN/cause NULL. `claimCognitiveWork` efface la cause ; `saveInvestigationState` réutilise la cause après claim. `openCognitiveWorkAdmitsPreparation` n'admet que COMPLETE ou OPEN/AWAIT_PILOT. Premier refus reconstruit : « Attente du Pilote non établie — préparation refusée ». Aucun historique HTTP du clic, POST non rejoué. Contrôles suivants non atteints ; aucun claim qu'ils passent.
+- `CursorRealizationSurface.tsx` appelle le POST READY du contrat sélectionné ; `pilotRealizationMessage` générique, motif exact replié loin du bouton. Défaut de restitution statique démontré, pas de preuve que le clic historique a atteint le serveur.
+- Tour `tcmd_53df8535` (10:05 UTC / 11:05 CET) : d3.converse EXPLAIN, travail distinct `cgw_665dde81`, sans identifiant du contrat. Pas de capacité ni outil de lecture intégrale du contrat identifié sur ce chemin ; payload exact non conservé. READY serveur ne requiert pas d'autorisation humaine. L'explication ne qualifie pas le contrat.
+- Commit historique `3580257288630c6a29378753efd4d0f1dc1f8388` et trois pièces sfia/c5 partiellement consultées ; non déterminantes pour le nouveau READY, motif fin de sélection inconnu.
+- DEV/RECETTE inchangés durant le diagnostic selon Cursor (PID alors 3696/3712, builds antérieurs conservés) ; données locales non observées directement par ChatGPT.
+
+### Complément au registre de réserves (R01–R13 conservées)
+
+| Réf. | Écart / qualification | Traitement / exit |
+|---|---|---|
+| N05-R14 | READY inaccessible pour le DRAFT courant : état amont non admissible ; refus insuffisamment visible. Bloquant N06. | A/B/C : nouveau DRAFT admissible, reprise du contrat existant sur son identité et sa filiation exactes, message local et test réel de la chaîne serveur, sans autorisation ni dispatch. |
+| N05-R15 | Nora ne dispose pas du contrat courant dans le tour de vérification ; projection partielle et pas d'outil de lecture identifié. | OPEN / DEFERRED par Morris avec la qualification conversationnelle. Future preuve de lecture autorisée du contrat exact/version/empreinte, sans confusion avec un ancien contrat. |
+| N05-R16 | Pas de capacité conversationnelle READY implémentée ; EXPLAIN ne déclenche pas le service. | OPEN / DEFERRED par Morris. Future mobilisation du même service propriétaire, sans lexical ni second gate, refus intelligible et aucun dispatch implicite. |
+| N05-R17 | L'explication rapproche disponibilité et autorisation ; serveur les distingue correctement. | OPEN / DEFERRED côté conversation. READY avant autorisation ; vérifier restitution naturelle et invariants, sans affaiblir D6/D7/D9. |
+| N05-R18 | Sources Git historiques non déterminantes pour le READY de la nouvelle mission. | OPEN / DEFERRED efficience ; vérifier sélection et pertinence des lectures dans les futurs travaux, sans traiter l'historique comme autorité actuelle. |
+
+### Macro-lot autorisé par Morris — Continuité du contrat technique et qualification READY
+
+| Volet | Résultat et preuve attendus |
+|---|---|
+| A — Finalisation | Après création effective d'un DRAFT admissible, travail COMPLETE ou OPEN/AWAIT_PILOT selon sa situation réelle. Sauvegardes techniques/claims ne détruisent ni état ni filiation ; préserver cas concurrence, conflits, échec, interruption, suspension et révisions. Ne pas traiter tout DRAFT ou tout OPEN comme prêt. |
+| B — Reprise existante | Geste produit explicite sur le contrat courant et le travail exact ; requalification légitime avec contrôles de contenu, sources, restrictions, révisions et droits. Si révision ultérieure, confirmation opposable exacte selon `contractConfirmationApplies` ; aucune confirmation inventée, aucun changement de provenance d'origine. Même contrat/version/fingerprint si contenu inchangé, pas de duplication ou de relecture d'effet. Si contenu changé, appliquer les règles existantes ou STOP arbitrage ; pas de transition arbitraire des anciens états. Prouver sur un historique synthétique représentatif en DEV, puis sur Procura après livraison RECETTE et action du Pilote. |
+| C — Restitution | Action READY ciblée, résultat/erreur à proximité du bouton, motif métier exposé par le serveur sans divulguer détails sensibles ; succès seulement après réponse et projection actualisées ; distinguer refus, erreur technique et READY. |
+
+IN : état/filiation cognitive, reprise existante, contrôles et restitution READY, tests isolés, documentation as-built du lot. OUT : R01–R13, R15–R18 (qualification par Nora explicitement en réserve), nouvelle capacité conversationnelle, refonte contractuelle, GitHub App, nouveau schéma, backfill, réécriture historique, autorisation/dispatch, appels REAL. Ne pas rendre les états CONTINUE/NULL/SUSPENDED admissibles par simple changement de prédicat. Si l'absence de capacité conversationnelle rend la reprise légitime impossible dans ce périmètre, STOP et proposer un arbitrage, pas d'extension implicite.
+
+Contrôler le gate complet en DEV avec adaptateurs existants et bases isolées : identité et droits, filiation, confirmation exacte, restrictions/questions déterminantes, sufficiency, obligations, format, empreinte, destination/autorité Git, concurrence, READY distinct de toute autorisation. Tester refus et succès, nouveaux et historiques, non-régression des autres travaux et contrats. Un refus ultérieur légitime doit être rendu visible et conservé ; ne pas le masquer pour obtenir READY. La recette Procura reste protégée jusqu'à un GO de livraison distinct.
+
+Suite : candidat DEV, revue ChatGPT, qualification, livraison RECETTE sous GO distinct, geste légitime Pilote sur Procura, READY observé, réception N05 puis GO N06 distinct. Les preuves et réserves précédentes restent applicables. Aucune adoption/release.
+
+
 | Champ | Valeur |
 |---|---|
 | Date | 6 décembre 2026 (Europe/Paris) |
