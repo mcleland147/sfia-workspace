@@ -1,10 +1,93 @@
 # SFIA Studio Next — Rapport de qualification N05 : préparation gouvernée d'une réalisation technique
 
+## ÉTAT COURANT — 06/12/2026 — réception N05 avec réserves, avant traitement des anomalies
+
+**N05 ACCEPTED BY MORRIS WITH RESERVES — périmètre fonctionnel exercé ; traitement des réserves OPEN avant N06.** Morris confirme le passage de N05 et demande de consolider les travaux sur Git, puis de traiter les anomalies/réserves dans un nouveau chat avant de commencer N06. Ce n'est ni une clôture sans réserve, ni un GO technique de correction, ni un GO N06. N06–N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+RECETTE : candidat `d73083369d622f2b01e1cd879d8fe8a784e7c33f`, build `9wEaE4oJwCrvn1ofMhYSS`, port 3200, PID 49313, schéma 032, Nora LIVE/Git REAL/Cursor LIVE selon le [handoff final](https://github.com/mcleland147/sfia-workspace/blob/12f60dfecd524195a1c3fdb95e4a897d44d9f0ea/sfia-review-handoff/latest-chatgpt-review.md). DEV : `f1bdbc68`, build `GjCl8X5La9zB_2Rgl2eFk`, port 3100, PID 18472, préservé selon Cursor. Arbres web `286e736147b037dec1036fac0aebd356e625e488` et web/src `cbcf286a0ecf5c80526efc307adc7d47f0a9c5b6`. Main `48314eb3f66ce4df7d1b7736196da12d78991cce`. Les constats runtime/DB sont rapportés, pas directement observés par ChatGPT ; les SHA, parent, diff et handoff ont été vérifiés sur Git. La consolidation ne change aucun runtime.
+
+### 1. Trajectoire et sources de preuve
+
+| Étape | Fait / verdict borné |
+|---|---|
+| Procura, candidat initial c37b3026 | Association Git et consultation favorables ; premier DRAFT absent puis V1 créée après clarification ; blocage READY, preuves historiques ci-dessous. |
+| Convergence native DEV, a83b8a7d → a97a9c57 → f1bdbc68 | Opération canonique typée, admission durable indépendante du résultat conversationnel, fencing/reprise. [Handoff natif](https://github.com/mcleland147/sfia-workspace/blob/b4ebe99d9a150e03859c52f1b5b955308c4de457/sfia-review-handoff/latest-chatgpt-review.md) : 9 tests Agents SDK avec transport substitué/PostgreSQL + 13 tests d'autorité/continuité PASS rapportés ; tsc CI 0 ; pas de preuve LIVE générale. |
+| DEV f1bdbc68, essai simple | E5 panel mwzhlbss-v40bh : V1 DRAFT CURRENT, COMPLETE, visionneuse et registre ; aucun mandat Git/tentative affiché. Projet non vierge : pas de preuve fresh-project. |
+| DEV f1bdbc68, EquipLoans Cap 595564f0 | Demande naturelle de reprise de nos derniers échanges : contrat V1 DRAFT CURRENT, COMPLETE, seul RM-03, composant autonome, date absente = refus explicite ; date présente ≠ approbation globale. Exclusions RM-01/autres règles et app existante, dépôt chantiers360, equiploans/loan-eligibility/, branche/base à vérifier. |
+| DEV f1bdbc68, EquipLoans révision | Demande README (fonctionnement, limites, tests) sans autre modification ni réalisation : une intervention, un contrat, deux versions ; V2 actuelle, V1 historique, README et RM-03 visibles, zéro tentative affichée. Conservation exhaustive du mandat et du corps non prouvée. |
+| DEV puis RECETTE f1bdbc68 | Refus « Racine workspace Cursor absente » ; [livraison RECETTE](https://github.com/mcleland147/sfia-workspace/blob/e5a6b1e20687d48cb26ae5a5271d9b60483ed29f/sfia-review-handoff/latest-chatgpt-review.md) sans nouveau code, Procura conservé. Création de la racine par Morris. Refus suivant : LANE_NOT_DEV, QUALIFICATION_GATE_CLOSED, QUALIFICATION_PROJECT_MISMATCH, QUALIFICATION_CONTRACT_MISMATCH, CURSOR_IDENTITY_UNQUALIFIED, WORKSPACE_NOT_QUALIFIED. Aucun appel fournisseur affiché. |
+| Arbitrage du 06/12 | [Décision](https://github.com/mcleland147/sfia-workspace/blob/f9545e8c/projects/sfia-studio-next/governance/decisions/2026-12-06-recette-usage-reel-et-frontiere-autorite.md) : usages réels durables en RECETTE, sans gate de campagne, administration Cursor par Morris, autorité produit conservée. 15 documents modifiés + décision créée sur f9545e8c. |
+| RECETTE d7308336 | [Diff](https://github.com/mcleland147/sfia-workspace/compare/f9545e8c...d7308336), [handoff FULL](https://github.com/mcleland147/sfia-workspace/blob/12f60dfecd524195a1c3fdb95e4a897d44d9f0ea/sfia-review-handoff/latest-chatgpt-review.md) : suppression C5 et armement SDK, retrait préflight MCP, mode réel configuré. 19 tests PASS rapportés et typecheck CI 0 ; couverture partielle (fixtures DEV/Chantiers360), pas de dispatch réel. |
+| RECETTE Procura — confirmation | Capture Morris 06/12 : pop-up « Lancer cette réalisation ? » Oui/Non ; contrat V1 existant, pas de refus C5 ni READY intermédiaire. PASS UI. |
+| RECETTE Procura — refus | Captures après Non : « Vous avez refusé cette réalisation. Aucune action n'a été lancée. » Registre Réalisation refusée, V1 actuelle, tentative efx_6f9363e5 (préfixe visible), suivi Tentative préparée / aucune transmission engagée / aucune observation. PASS UI avec divergence de projection. Absence d'appel et décision positive non vérifiées en DB/traces. |
+| RECETTE Procura — nouvelle proposition | Capture suivante : retour au même contrat V1, Exécuter ouvre à nouveau Oui/Non, sans régénération. PASS UI. Pop-up laissée ouverte à la dernière observation ; aucune confirmation Oui demandée. |
+
+Le rapport antérieur de livraison recensait Procura V1 DRAFT, contrat tctr_d95e2453-ff21-47a6-82b1-5b9a4ffc7ddf, empreinte 86aa7becb7e55989721a08515f39d6b35ae9bac9b203177db59a3de9741b365e, travail cgw_0e0a5d66-5f38-485d-a1fc-71fa19c35c98 OPEN rev10, 0 tentative, 6 décisions, 51 messages. Ces comptages précèdent le refus et la nouvelle préparation ; ne pas les réutiliser comme état courant. Racine RECETTE dédiée durable, ancienne /tmp conservée, rollback f1bdbc68/LEYT1l8lHbAayxYWR85J5 et historique c37b3026/SOI04SIZu7eLTtxuYaeT2 rapportés disponibles. Captures originales disponibles dans la conversation Morris, pas déposées dans le repo public. Aucun dump, secret ni donnée métier ajouté.
+
+### 2. Contrat et frontière actuelle
+
+D7 natif : Nora choisit et produit le contenu via l'opération typée `submit_cursor_contract_production`, sans seconde intention globale ni investigation obligatoire. Studio admet durablement l'opération avant écriture, vérifie la propriété du tour et le fencing transactionnel, matérialise et versionne. V1 et V2 EquipLoans observées en DEV. READY et reprise d'attente sortent du parcours nominal ; Exécuter ouvre une confirmation Oui/Non. C5 et l'armement SDK de campagne retirés du chemin nominal ; préflight MCP bloquant retiré. Autorité du Pilote sur la version exacte, mandat, droits, restrictions opposables, STOP, idempotence et restitution restent. Aucun retour à une qualification cognitive obligatoire. Procura V1 : ouverture de la confirmation, refus tracé et nouvelle proposition après refus observés en RECETTE. Aucun dispatch réel prouvé ou demandé. Les états historiques READY/C5 et les rapports restent lisibles à leur SHA ; ne pas en faire des règles actuelles.
+
+Le niveau BEHAVIOR PROVEN est limité aux gestes visibles sur les scénarios indiqués ; D7 natif, C5 retiré et protections propriétaires sont IMPLEMENTED selon revue du code ; couverture déterministe PARTIAL COVERAGE VERIFIED. Le statut de N05 est une réception fonctionnelle avec réserves, pas une preuve d'exécution ou d'adoption. Les conclusions historiques « N05 BLOCKED », « READY obligatoire » et « N05 non reçu » ci-dessous sont datées et ne constituent plus l'état courant. La décision de Morris ne modifie pas les gates Git de construction.
+
+### 3. Registre consolidé N05 — identifiants historiques préservés
+
+R01–R23 gardent leurs références d'origine (préfixe N05-). R24–R35 ajoutent les réserves de la convergence native et de la Critical Review finale ; R25–R28 correspondent aux R01–R04 de cette dernière revue et ne les écrasent pas. Les états sont des qualifications documentaires, pas des décisions de correction. OPEN/PARTIAL exigent traitement et preuve ; SUPERSEDED retire seulement l'exigence abandonnée, pas les protections applicables.
+
+| Réf. | État | Traitement / exit attendu |
+|---|---|---|
+| N05-R01 | OPEN | Titres intervention/contrat trop longs ou tronqués ; 5–6 mots maximum souhaités par Morris. Produire des titres métier concis, pas tronqués au milieu d'un mot ; retest de plusieurs missions naturelles. |
+| N05-R02 | OPEN | Différencier intervention (travail), contrat (mandat), version (état) et tentative (exécution) ; titre intervention stable et contrat distinct, sans identité parallèle. Vérifier filiation. |
+| N05-R03 | OPEN | Réduire répétitions du nom dans registre, panneaux et visionneuse ; contexte au bon niveau. |
+| N05-R04 | OPEN | Espacement des champs et sous-sections sur les six rubriques ; inspection de vrais contenus longs. |
+| N05-R05 | OPEN | Listes, puces, hiérarchie, sous-sections explicites (notamment 3 et exclusions), sans parsing linguistique arbitraire. |
+| N05-R06 | OPEN | Rubrique 5 lisible : critères, preuves, sources et destination au premier niveau, détails techniques consultables sans perte d'intégrité. |
+| N05-R07 | OPEN — preuve REAL différée | Rationaliser les répétitions SDK/handoff/productions en partant des consommateurs et des responsabilités distinctes. Pas de suppression a priori d'une restitution. Inspection et tests substitués avant N06 ; comparaison réelle N06/N07 reste un exit à arbitrer. |
+| N05-R08 | OPEN | Titres de sources fiables, types, version et provenance, lecture autorisée ou indisponibilité explicite ; ne pas inventer ni masquer l'identité. |
+| N05-R09 | OPEN | Structurer et proportionner l'instruction réellement transmise (mission, Git, périmètre, règles, contrat logiciel, tests, STOP, restitution) ; comparer texte inspecté et payload exact, sans template concurrent. |
+| N05-R10 | OPEN — preuve REAL différée | Entrées/sorties, cas limites, erreur vs refus métier vs impossibilité de conclure ; liberté Cursor dans les limites. Vérifier contenu contractuel avant N06 ; qualité du résultat réalisé à observer en N06/N07. |
+| N05-R11 | CORRECTED / PARTIAL BEHAVIOR PROVEN | Premier DRAFT absent : causes établies (première mission ambiguë, clé/révision sans objet, enveloppe finale invalide). D7 natif et création V1 corrigés, parcours simple et EquipLoans observés. Retester nouveau projet réellement neuf, mauvaise clé, plusieurs interventions/contrats, et preuve de non-duplication. |
+| N05-R12 | OPEN — correction partielle | Projection propriétaire contractPreparation et refus améliorés ; activité encore « En cours » ou « Suspendu » alors que tour COMPLETE/contrat enregistré. Concordance résultat, statut du tour, enregistrement et UX ; aucun succès inventé. |
+| N05-R13 | OPEN | Sélection dynamique des dépôts accessibles au compte/installation GitHub App, pagination, rattachement, choix du dépôt/ref, droits et révocation. Pas de dépôt de campagne imposé ; identifier configuration vs implémentation. |
+| N05-R14 | SUPERSEDED / parcours de remplacement PROVEN visuellement | READY bloquait Procura ; Morris l'a retiré du nominal. Confirmation Oui/Non, refus et nouvelle proposition observés ; ne pas réparer l'ancien gate. Vérifier consommateurs résiduels et droits exacts au point d'effet, états historiques lisibles. |
+| N05-R15 | PARTIAL / OPEN | Relecture automatique d'un contrat unique mise en place, révision EquipLoans observée. Lecture naturelle de l'objet exact/version/empreinte avec plusieurs contrats et absence de sélection inventée restent à prouver. |
+| N05-R16 | SUPERSEDED | Qualification READY conversationnelle explicitement abandonnée dans la cible : aucune nouvelle capacité READY, aucun second moteur. Le besoin de préparation/révision naturelle est couvert par D7, dont la non-régression reste requise. |
+| N05-R17 | PARTIAL / OPEN reformulé | READY avant autorisation n'est plus un objectif. Distinguer consultation, préparation de tentative, refus, décision d'exécuter et dispatch ; restitution cohérente et fidèle, sans autorité implicite. |
+| N05-R18 | OPEN | Pertinence et efficience des lectures Git historiques non déterminantes ; aucune confusion entre source consultée et dépendance opposable. |
+| N05-R19 | IMPLEMENTED / preuve naturelle à compléter | IDs stables des questions ouvertes transmis ; vérifier clôture exacte ou maintien motivé, pas de rapprochement lexical ni duplication. |
+| N05-R20 | OPEN | Deux formulations RM-03 en conflit dans EquipLoans ; contradiction documentaire non arbitrée. Nora expose les sources et sollicite Morris si déterminante ; pas de décision métier inventée. |
+| N05-R21 | OPEN / distinction conservée | Points à clarifier du Journal distincts des questions d'investigation ; rendre distinction intelligible et filiation cohérente sans fusion de modèles. |
+| N05-R22 | PARTIAL / OPEN | Premier tour UNKNOWN/UNAVAILABLE, lectures conservées, reprise même travail. Reprise durable et rejet indépendant démontrés avec transport substitué ; restitution naturelle des états partiels et corrélation à vérifier. |
+| N05-R23 | IMPLEMENTED / preuve ciblée à compléter | Collections facultatives partiellement invalides omises entières ; ne pas perdre D7 valable pour une sortie finale invalide. Vérifier non-régression SDK et limites, sans réparation linguistique ni perte silencieuse de données obligatoires. |
+| N05-R24 | OPEN — D4 (préalable N06) | Identifier les dépendances documentaires réellement opposables, identité/version, changement/révocation et motif. Une citation n'est pas une dépendance ; utiliser représentation existante, arbitrage Morris si nouveau modèle requis. Pas de REAL si protection applicable non établie. |
+| N05-R25 | OPEN — revue finale R01 | Tests encore en DEV/Chantiers360, helper openGate et certains READY historiques ; démontrer plusieurs projets/contrats/dépôts autorisés en RECETTE-like sans C5, MCP requis non bloquant, autorité/STOP/reprise et modes, négatifs sur droits et autre projet. |
+| N05-R26 | OPEN — revue finale R02 | Racine durable RECETTE configurée localement ; scripts/provisioning durable non modifiés dans Git. Vérifier mécanisme existant, config explicite, provisionnement/contrôle au démarrage et future livraison, sans secret, sans DEV ni déplacement destructif. |
+| N05-R27 | OPEN — revue finale R03 | resolveCursorAdapterMode retourne SCRIPTED si mode absent/invalide ; interdire fallback silencieux dans lane opérationnelle, sans dégrader tests explicitement SCRIPTED. Vérifier également Nora/Git selon besoin. |
+| N05-R28 | PARTIAL — revue finale R04 | Synchronisation documentaire partielle du delivery d7308336. Cette consolidation met à jour les sources courantes ; contrôle de cohérence et nouveaux as-built après corrections encore à faire. Ne pas effacer les anciens rapports. |
+| N05-R29 | OPEN — preuve intégrité | Comparer exhaustivement V1/V2 EquipLoans, admission canonique vs corps produit, mandat Git, critères, README et exclusions. Preuve visuelle partielle ; pas de preuve exhaustive ni nouveau projet vierge établi. Couverture des 4 tests modifiés non rejoués dans la revue f1bdbc68 et diagnostics TS historiques à qualifier proportionnellement. |
+| N05-R30 | OPEN — état refusé | Après Non, registre « Réalisation refusée » et aucune action lancée ; suivi affiche « Tentative préparée ». Vérifier état propriétaire, projection, fermeture, refus tracé et possibilité de nouvelle tentative ; pas de dispatch, aucun Oui créé. Confirmation réouverte déjà observée. |
+| N05-R31 | OPEN — revue ciblée | Deux deltas complémentaires d7308336 : concurrence DISPATCHED perdu en réconciliation et masquage des rapports après révocation. Tester concurrence/lecture après révocation et non-fuite ; ne pas présumer les anciens échecs C4/C5 clos. |
+| N05-R32 | OPEN — mandat exact avant N06 | Procura V1 : UI de suivi montre branche/base non établies, et texte STOP « claim fence invalid » mêlé aux limites. Vérifier provenance du texte et caractère légitime ou artefact, contrat exact, droits, branche dédiée, opérations Git réellement mandatées et absence d'ambiguïté entre publication de preuves et exclusion de publication. Pas de lancement pour clarifier. |
+| N05-R33 | OPEN — qualité V2 | Résumé V2 EquipLoans décrit par endroits l'acte de révision (« Ajouter au contrat… ») plutôt que la mission de réalisation. Corps/instruction/critères doivent exprimer la mission finale complète, conserver le reste du périmètre et le README. |
+| N05-R34 | OPEN — preuve technique N05 | Contrôler en lecture seule sur le dataset RECETTE actuel la tentative refusée efx_6f9363e5 (préfixe), absence de Oui/dispatch, nouvelle préparation et corrélation exacte à Procura V1 ; ne pas présumer que le compteur avant recette de zéro tentative reste vrai. La pop-up est laissée ouverte à la dernière observation ; ne pas confirmer, préserver état et vérifier au nouveau chat. |
+| N05-R35 | OPEN — limites de sécurité/qualité transverses | D4 et confinement effectif SDK, droits/ACL et révocation, anciens échecs C4/C5, Figma non relu, cookies localhost, absence de CI distante observée pour d7308336 : qualifier les dépendances de N05, ne pas solder les réserves N01–N04 ni transformer leur totalité en périmètre implicite. |
+
+### 4. Suite de la campagne et gate Morris
+
+Suite décidée : un traitement cohérent des réserves N05 avant N06, à qualifier dans un nouveau chat, avec analyse des causes, solutions, preuve de sortie et revue Morris. Ne pas recréer READY/C5, ni substituer des micro-cycles aux capacités. Les réserves nécessitant une observation REAL en N06/N07 (notamment R07/R10 et exactitude de transmission) doivent être traitées autant que possible par conception, inspection et preuve substituée, puis leur limite résiduelle explicitement arbitrée par Morris ; ne pas provoquer un dispatch pour prétendre les solder. Pas de nouvelle exécution maintenant. Les réserves antérieures N01–N04 restent dans leur registre et ne sont pas déclarées closes.
+
+Proposition de regroupement (à challenger dans le nouveau chat, pas un GO de build) : expérience contractuelle/UX et restitution ; qualité de contenu, sources, dépendances et continuité native ; disponibilité Git multi-dépôts et configuration RECETTE durable ; preuves transverses et non-régression d'autorité. Un macro-lot cohérent si interfaces et tests intégrateurs maîtrisés ; découper seulement pour vraie frontière/risque/dépendance. Figma si pertinent, contrat visuel puis captures runtime. Pas d'administration MCP/Cursor dans Studio, pas de nouveaux états/moteurs par inertie.
+
+Avant N06 : revue et décision Morris sur le traitement de chaque réserve, preuve des corrections, mandat exact de Procura V1 (ou révision légitime via Nora) et restrictions D4/Git, aucun Oui prématuré, aucune publication ou mutation métier hors mandat. Aucun gate de campagne au runtime ; cette séquence relève uniquement de notre gouvernance de construction. Les preuves nécessitant N06/N07 restent à arbitrer explicitement, pas à inventer.
+
+N05 accepté avec réserves, clôture complète non prononcée. N06 non autorisé/non exercé. Aucun PR, merge, déploiement, nouvelle action produit ou adoption par cette publication.
+
+
 ## As-built — 06/12/2026 — gate C5 retiré du parcours nominal
 
 La préparation LIVE n'est plus refusée par LANE_NOT_DEV ni par les identifiants de campagne. La confirmation et l'annulation restent sans appel fournisseur. Le mandat, la version et l'empreinte restent au point d'effet. N05 n'est pas reçu par ce delivery. La qualification naturelle reprend avec Morris.
 
-## Checkpoint prioritaire — 06/12/2026 — usage réel RECETTE et retrait des gates de campagne
+## Checkpoint historique — 06/12/2026 — usage réel RECETTE et retrait des gates de campagne (avant d7308336)
 
 [Décision Morris du 06/12/2026 — usage réel RECETTE](../../governance/decisions/2026-12-06-recette-usage-reel-et-frontiere-autorite.md).
 
@@ -15,23 +98,23 @@ RECETTE est un environnement d'usage et de qualification du produit complet, ave
 Les anciens GO de qualification C5/N06 documentent une campagne et le périmètre du travail de construction, pas une autorisation technique permanente à configurer dans Studio. Le Pilote conserve la décision d'effectuer une réalisation ; aucune nouvelle exécution n'est effectuée par cette consolidation.
 
 
-## Addendum courant — 06/12/2026 — fencing et reprise
+## Addendum historique — 06/12/2026 — fencing et reprise
 
 L'opération canonique est durable avant la mutation. La perte de propriété dans la transaction de version n'écrit rien. Après un commit suivi d'une perte du résultat terminal, la reprise UNKNOWN restitue le même contrat. Une sortie finale rejetée laisse le statut UNKNOWN. N05 non reçu. N06 non autorisé. Réserve D4 ouverte.
 
-## Addendum courant — 06/12/2026 — complétion de l'admission native
+## Addendum historique — 06/12/2026 — complétion de l'admission native
 
 La revue du candidat `a83b8a7d` a jugé la convergence incomplète. La complétion retire la seconde admission, le chargement d'investigation sur le chemin d'écriture et la recopie du contenu historique. Le tool reste non mutatif. Le contrat est écrit après la qualification durable, si le tour est encore possédé. Un seul contrat courant est relu en entier dans le contexte de Nora. N05-R15 reste sans preuve naturelle : la relecture automatique d'un objet unique est en place, le choix entre plusieurs contrats n'est pas inventé. N05-R16 et N05-R17 restent ouverts : aucune qualification READY conversationnelle n'est ajoutée. Réserve D4 ouverte. N05 non reçu. N06 non autorisé.
 
-## Addendum courant — 06/12/2026 — matérialisation du premier contrat
+## Addendum historique — 06/12/2026 — matérialisation du premier contrat
 
 Tour `tcmd_e5753999`, message `msg_8e385705`, génération `gen_7ff29985`. Nora a qualifié `d7.prepare_cursor_contract` / `revise` sans clé. La base n'avait aucun contrat. Le bridge a répondu « Révision sans contrat courant ». La projection `contractPreparation.recorded` était false. Le correctif crée la version 1 dans ce cas et conserve le refus d'une clé explicite absente. N05 non reçu.
 
-## Addendum courant — 06/12/2026 — simplification du parcours d'exécution
+## Addendum historique — 06/12/2026 — simplification du parcours d'exécution
 
 Morris réoriente N05. Le gate READY, le bouton de vérification et la reprise d'attente ne sont plus des obligations du parcours. Le contrat DRAFT courant est consultable et exécutable après confirmation humaine. Les contrôles conservés au point d'effet sont l'identité, la version applicable, l'empreinte, l'intervention, la décision, les restrictions opposables et la restitution. La relecture cognitive de suffisance, de budget et de sources simplement consultées ne conditionne plus l'exécution. Aucune nouvelle liste de dépendances n'est créée. R12 : la projection `contractPreparation` porte le résultat enregistré ou le refus. R23 : une collection partiellement invalide est omise entière. R14 : le verrou de réalisation reste sur le versionnement et l'engagement. N05 non reçu.
 
-## Addendum courant — 06/12/2026 — diagnostic READY et arbitrage Morris A/B/C
+## Addendum historique — 06/12/2026 — diagnostic READY et arbitrage Morris A/B/C
 
 Statut courant : **N05 BLOCKED AT READY GATE — DIAGNOSTIC ACCEPTED WITH RESERVES — CORRECTIVE ACTION AUTHORIZED**. Le checkpoint §7 antérieur est historique. N05 non reçu ; N06 NON AUTORISÉ. Sources : [handoff diagnostic](https://github.com/mcleland147/sfia-workspace/blob/61c060523194341cf0287f18378312ea03e84cd4/sfia-review-handoff/latest-chatgpt-review.md), revue ChatGPT du code main@48314eb3 et arbitrage Morris du 06/12. Aucun changement de données ou de code dans la présente consolidation documentaire.
 

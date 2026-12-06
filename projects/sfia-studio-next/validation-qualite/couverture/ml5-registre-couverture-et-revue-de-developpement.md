@@ -1,6 +1,24 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
-## Checkpoint prioritaire — 06/12/2026 — usage réel RECETTE et retrait des gates de campagne
+## ÉTAT COURANT — 06/12/2026 — N05 reçu avec réserves, remédiation avant N06
+
+**N05 ACCEPTED BY MORRIS WITH RESERVES — périmètre fonctionnel exercé ; traitement des réserves OPEN avant N06.** Morris confirme le passage de N05 et demande de consolider les travaux sur Git, puis de traiter les anomalies/réserves dans un nouveau chat avant de commencer N06. Ce n'est ni une clôture sans réserve, ni un GO technique de correction, ni un GO N06. N06–N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+D7 natif : Nora choisit et produit le contenu via l'opération typée `submit_cursor_contract_production`, sans seconde intention globale ni investigation obligatoire. Studio admet durablement l'opération avant écriture, vérifie la propriété du tour et le fencing transactionnel, matérialise et versionne. V1 et V2 EquipLoans observées en DEV. READY et reprise d'attente sortent du parcours nominal ; Exécuter ouvre une confirmation Oui/Non. C5 et l'armement SDK de campagne retirés du chemin nominal ; préflight MCP bloquant retiré. Autorité du Pilote sur la version exacte, mandat, droits, restrictions opposables, STOP, idempotence et restitution restent. Aucun retour à une qualification cognitive obligatoire. Procura V1 : ouverture de la confirmation, refus tracé et nouvelle proposition après refus observés en RECETTE. Aucun dispatch réel prouvé ou demandé. Les états historiques READY/C5 et les rapports restent lisibles à leur SHA ; ne pas en faire des règles actuelles.
+
+| Couverture | Niveau |
+|---|---|
+| Admission durable/fencing/reprise native | 22 tests ciblés PASS rapportés f1bdbc68 ; preuve déterministe SDK transport substitué/PG |
+| Retrait C5, autorité, mode | 19 tests PASS rapportés d7308336 ; PARTIAL COVERAGE VERIFIED, pas de CI distante constatée |
+| N05 naturel | BEHAVIOR PROVEN sur gestes UI exercés DEV et RECETTE, pas de preuve exhaustive des effets en base |
+| N06–N08 | NOT RUN |
+
+Registre de réserves canonique : rapport N05 R01–R35, anciens identifiants conservés, aucune clôture implicite des réserves ML5 antérieures. Suite décidée : un traitement cohérent des réserves N05 avant N06, à qualifier dans un nouveau chat, avec analyse des causes, solutions, preuve de sortie et revue Morris. Ne pas recréer READY/C5, ni substituer des micro-cycles aux capacités. Les réserves nécessitant une observation REAL en N06/N07 (notamment R07/R10 et exactitude de transmission) doivent être traitées autant que possible par conception, inspection et preuve substituée, puis leur limite résiduelle explicitement arbitrée par Morris ; ne pas provoquer un dispatch pour prétendre les solder. Pas de nouvelle exécution maintenant. Les réserves antérieures N01–N04 restent dans leur registre et ne sont pas déclarées closes.
+
+[Rapport N05 — consolidation et registre de réserves](../../validation-qualite/qualification-integree/rapport-qualification-n05-20261206.md). Les sections et checkpoints antérieurs ci-dessous sont historiques à leurs refs ; en cas de divergence d'état, ce checkpoint prime. Aucun nouveau choix de conception ou de réalisation implicite.
+
+
+## Checkpoint historique — 06/12/2026 — usage réel RECETTE et retrait des gates de campagne (avant d7308336)
 
 [Décision Morris du 06/12/2026 — usage réel RECETTE](../../governance/decisions/2026-12-06-recette-usage-reel-et-frontiere-autorite.md).
 

@@ -1,3 +1,11 @@
+## ÉTAT COURANT — 06/12/2026 — N05 reçu avec réserves, remédiation avant N06
+
+**N05 ACCEPTED BY MORRIS WITH RESERVES — périmètre fonctionnel exercé ; traitement des réserves OPEN avant N06.** Morris confirme le passage de N05 et demande de consolider les travaux sur Git, puis de traiter les anomalies/réserves dans un nouveau chat avant de commencer N06. Ce n'est ni une clôture sans réserve, ni un GO technique de correction, ni un GO N06. N06–N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Consolidation documentaire uniquement : aucune livraison de code. Le runtime RECETTE reste le SHA d7308336, build 9wEaE4oJwCrvn1ofMhYSS, DEV f1bdbc68 conservé, selon handoff. Le commit documentaire qui porte cette note ne devient pas le SOURCE_SHA runtime. NO RELEASE.
+
+[Rapport N05 — consolidation et registre de réserves](../validation-qualite/qualification-integree/rapport-qualification-n05-20261206.md). Les sections et checkpoints antérieurs ci-dessous sont historiques à leurs refs ; en cas de divergence d'état, ce checkpoint prime. Aucun nouveau choix de conception ou de réalisation implicite.
+
 ## Livraison RECETTE — 06/12/2026 — usage réel sans gate de campagne
 
 Base documentaire `f9545e8c`. Le SHA servi est le commit de cette note. Lane RECETTE uniquement. Schéma 032. Version `0.0.0-dev`. NO RELEASE. Le parcours Exécuter n'exige plus le gate C5 ni un préflight MCP. Nora LIVE et Git REAL restent sur leur configuration durable, sans enveloppe de campagne au démarrage. Racine workspace RECETTE dédiée, hors `/tmp` et hors arbre produit. DEV non reconstruit. N05 non reçu. N06 non autorisé.

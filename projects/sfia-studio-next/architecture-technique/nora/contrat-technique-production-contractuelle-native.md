@@ -1,5 +1,14 @@
 # SFIA Studio Next — Contrat technique de production contractuelle native Nora / Studio
 
+## ÉTAT COURANT — 06/12/2026 — N05 reçu avec réserves, remédiation avant N06
+
+**État de réalisation — 06/12/2026.** D7 natif : Nora choisit et produit le contenu via l'opération typée `submit_cursor_contract_production`, sans seconde intention globale ni investigation obligatoire. Studio admet durablement l'opération avant écriture, vérifie la propriété du tour et le fencing transactionnel, matérialise et versionne. V1 et V2 EquipLoans observées en DEV. READY et reprise d'attente sortent du parcours nominal ; Exécuter ouvre une confirmation Oui/Non. C5 et l'armement SDK de campagne retirés du chemin nominal ; préflight MCP bloquant retiré. Autorité du Pilote sur la version exacte, mandat, droits, restrictions opposables, STOP, idempotence et restitution restent. Aucun retour à une qualification cognitive obligatoire. Procura V1 : ouverture de la confirmation, refus tracé et nouvelle proposition après refus observés en RECETTE. Aucun dispatch réel prouvé ou demandé. Les états historiques READY/C5 et les rapports restent lisibles à leur SHA ; ne pas en faire des règles actuelles.
+
+Preuves techniques bornées : [handoff natif](https://github.com/mcleland147/sfia-workspace/blob/b4ebe99d9a150e03859c52f1b5b955308c4de457/sfia-review-handoff/latest-chatgpt-review.md), 22 tests ciblés rapportés PASS, dont 9 natifs SDK/PG ; [handoff final](https://github.com/mcleland147/sfia-workspace/blob/12f60dfecd524195a1c3fdb95e4a897d44d9f0ea/sfia-review-handoff/latest-chatgpt-review.md), 19 tests de frontière rapportés PASS. L'architecture de référence reste inchangée. Le corps contractuel complet et la correspondance avec l'opération canonique doivent encore être vérifiés ; D4 demeure ouverte, pas de nouveau moteur de dépendances, aucun dispatch pour la lever. Les anciens critères READY de l'exit concernent la suppression du nominal, pas un nouveau service de qualification. **N05 ACCEPTED BY MORRIS WITH RESERVES — périmètre fonctionnel exercé ; traitement des réserves OPEN avant N06.** Morris confirme le passage de N05 et demande de consolider les travaux sur Git, puis de traiter les anomalies/réserves dans un nouveau chat avant de commencer N06. Ce n'est ni une clôture sans réserve, ni un GO technique de correction, ni un GO N06. N06–N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+[Rapport N05 — consolidation et registre de réserves](../../validation-qualite/qualification-integree/rapport-qualification-n05-20261206.md). Les sections et checkpoints antérieurs ci-dessous sont historiques à leurs refs ; en cas de divergence d'état, ce checkpoint prime. Aucun nouveau choix de conception ou de réalisation implicite.
+
+
 | Champ | Valeur |
 |---|---|
 | Version / date | v0.1 — 2026-12-06 (Europe/Paris) |
