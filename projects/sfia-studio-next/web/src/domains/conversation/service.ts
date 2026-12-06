@@ -1719,7 +1719,28 @@ export async function postUserMessageAndNora(
   const contextMessages = existing
     .filter((m) => m.status === "COMPLETE" && m.id !== reserved.userMessageId)
     .slice(-6);
+  let contractTruth = "Vérité contractuelle : aucun contrat enregistré pour ce projet. Une annonce dans le fil n'est pas une preuve.";
+  if (ctx.project?.id) {
+    try {
+      const { listTechnicalContracts } = await import("@/domains/execution/technical-contract");
+      const rows = await listTechnicalContracts({ pilotId, projectId: ctx.project.id });
+      const currents = new Map<string, (typeof rows)[number]>();
+      for (const row of rows) {
+        const known = currents.get(row.contractKey);
+        if (!known || row.version > known.version) currents.set(row.contractKey, row);
+      }
+      const listed = [...currents.values()].slice(0, 3);
+      if (listed.length > 0) {
+        contractTruth = `Vérité contractuelle : ${listed
+          .map((row) => `${row.contractKey} version ${row.version} ${row.status}`)
+          .join(" ; ")}.`;
+      }
+    } catch {
+      contractTruth = "Vérité contractuelle : non relue pendant ce tour.";
+    }
+  }
   const contextSnippets = [
+    contractTruth,
     "Repères récents du fil (orientation, pas le fil complet). search_conversation_history et read_conversation_messages donnent le texte intégral, y compris un message non rattaché à un sujet.",
     ...contextMessages.map(
       (m) => `${m.role} ${m.id} #${m.ordinal}: ${m.content.slice(0, 160).replace(/\s+/g, " ")}`,
@@ -2043,54 +2064,25 @@ export async function postUserMessageAndNora(
         try {
           const {
             bridgeNoraTurnToContractPreparation,
-            contractPreparationAdmitted,
             semanticWantsCorrectiveDraft,
           } = await import("./nora-contract-bridge");
-          // A D7 intention admits preparation. The typed tool and the
-          // structured fields only fill the admitted mission. They do not
-          // authorize a DRAFT, including on a documentary turn.
-          const wantsPrepare = contractPreparationAdmitted(reply.qualification);
+          const { canonicalContractProduction } = await import("./cursor-contract-production-tool");
+          // The typed tool is the only preparation. A final-envelope intent
+          // does not create a contract, and a failed envelope does not drop
+          // a tool call that already satisfies its own schema.
+          const canonical = canonicalContractProduction(reply.cursorContractProduction);
+          const wantsPrepare = Boolean(canonical);
           prepareRequested = wantsPrepare;
-          const admittedContract = reply.qualification
-            ? admittedIntentByCapability(reply.qualification, "d7.prepare_cursor_contract")
-            : undefined;
-          const intentProd = wantsPrepare
-            ? admittedContract?.parameters?.productionInstruction?.trim()
-            : "";
-          const thisTurnInstruction = wantsPrepare
-            ? reply.cursorContractProduction?.productionInstruction?.trim() ||
-              intentProd ||
-              reply.qualification?.productionInstruction?.trim() ||
-              ""
-            : "";
-          const thisTurnCriteriaRaw = wantsPrepare
-            ? (reply.cursorContractProduction?.acceptanceCriteria ??
-              admittedContract?.parameters?.acceptanceCriteria ??
-              reply.qualification?.acceptanceCriteria ??
-              [])
-            : [];
+          const thisTurnInstruction = canonical?.productionInstruction.trim() ?? "";
+          const thisTurnCriteriaRaw = canonical?.acceptanceCriteria ?? [];
           const thisTurnCriteria = Array.isArray(thisTurnCriteriaRaw)
             ? thisTurnCriteriaRaw.filter(
                 (c): c is string => typeof c === "string" && c.trim().length > 0,
               )
             : [];
           // Enrichment only after prepare is established for this turn.
-          structuredInstruction =
-            thisTurnInstruction ||
-            (wantsPrepare
-              ? turn.conductor.investigation.productionInstruction?.trim() || ""
-              : "");
-          const invCriteria = Array.isArray(turn.conductor.investigation.acceptanceCriteria)
-            ? turn.conductor.investigation.acceptanceCriteria.filter(
-                (c): c is string => typeof c === "string" && c.trim().length > 0,
-              )
-            : [];
-          structuredCriteria =
-            thisTurnCriteria.length > 0
-              ? thisTurnCriteria
-              : wantsPrepare
-                ? invCriteria
-                : [];
+          structuredInstruction = thisTurnInstruction;
+          structuredCriteria = thisTurnCriteria;
           // RB-16: contract N/A is not LIMITED — only emit prepare diagnostics when
           // a contract was actually requested (wantsPrepare). No parasite DRAFT.
           if (continuityMutationHook.beforeEffect) await continuityMutationHook.beforeEffect();

@@ -6,6 +6,7 @@ import {
 import { lostPilotWait } from "@/domains/execution/contract-pilot-wait";
 import { formatInvestigationContinuationContext } from "@/domains/conversation/investigation-continuation";
 import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
+import { canonicalContractProduction } from "@/domains/conversation/cursor-contract-production-tool";
 import {
   NoraTurnQualificationLiveOutputSchema,
   prepareLiveStructuredOutput,
@@ -68,5 +69,29 @@ describe("technical save keeps the cause captured before claim", () => {
     expect(prepared.adjusted).toBe(true);
     expect((prepared.value as { remainingWorkItems?: unknown }).remainingWorkItems).toBeUndefined();
     expect(NoraTurnQualificationLiveOutputSchema.safeParse(prepared.value).success).toBe(true);
+  });
+
+  it("omits an independent reference whose revision is null without rejecting the qualification", () => {
+    const prepared = prepareLiveStructuredOutput({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      goal: "Préparer le contrat",
+      replyDraft: "Le périmètre est limité.",
+      intents: [],
+      resourceReferences: [{ kind: "document", label: "Note", revisionId: null }],
+    });
+    expect((prepared.value as { resourceReferences?: unknown }).resourceReferences).toBeUndefined();
+    expect(NoraTurnQualificationLiveOutputSchema.safeParse(prepared.value).success).toBe(true);
+  });
+
+  it("accepts a complete contract tool call and rejects a fragment", () => {
+    const accepted = canonicalContractProduction({
+      productionInstruction: "Construire le composant RM-03 dans le répertoire demandé, sans autre effet.",
+      acceptanceCriteria: ["Le refus d'échéance est motivé"],
+      desiredOutcome: "Un composant autonome",
+      realizationOperation: "revise",
+    });
+    expect(accepted?.realizationOperation).toBe("revise");
+    expect(canonicalContractProduction({ productionInstruction: "court" })).toBeNull();
   });
 });

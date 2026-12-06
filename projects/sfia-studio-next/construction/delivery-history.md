@@ -1,3 +1,7 @@
+## Complément DEV — 06/12/2026 — production contractuelle native
+
+Parent `719bd844`. Le contrat d'architecture `23192265` est intégré à l'identique. La préparation D7 est le tool `submit_cursor_contract_production`. Une enveloppe finale invalide ne retire plus un appel valide, et une intention d'enveloppe sans tool ne crée pas de contrat. L'investigation n'est plus une condition de création. Le dernier tour EquipLoans `tcmd_36f157b8` est UNKNOWN sur `resourceReferences.0.revisionId`, instruction 916 caractères, aucun contrat. NO RELEASE. `0.0.0-dev`. N05 non reçu. RECETTE non modifiée.
+
 ## Complément DEV — 06/12/2026 — première matérialisation sans contrat courant
 
 Parent `fba48593`. Tour EquipLoans `tcmd_e5753999` : qualification QUALIFIED, opération `revise`, aucune clé, aucun contrat en base, motif « Révision sans contrat courant ». Une préparation sans contrat enregistré et sans clé explicite crée maintenant la version 1. Une clé explicite absente reste refusée. Le résultat `contractPreparation` est affiché dans le fil et relu au chargement. NO RELEASE. `0.0.0-dev`. N05 non reçu. RECETTE non modifiée.

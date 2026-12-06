@@ -1,5 +1,9 @@
 # SFIA Studio Next — Living Roadmap
 
+## Checkpoint courant — 06/12/2026 — production contractuelle native
+
+La préparation du contrat est l'opération typée du tool. Elle ne dépend plus de la réussite de l'enveloppe conversationnelle ni d'une investigation obligatoire. L'inspection et la confirmation d'exécution restent le parcours du Pilote. N05 non reçu. N06 non autorisé. Réserve D4 ouverte. NO RELEASE.
+
 ## Checkpoint courant — 06/12/2026 — matérialisation du premier contrat
 
 Une demande de préparation sans contrat déjà enregistré produit la version 1. Elle n'est plus refusée comme une révision d'un objet inexistant. Une clé citée qui n'existe pas ne devient pas une nouvelle mission. N05 non reçu. N06 non autorisé. RECETTE non livrée. NO RELEASE.

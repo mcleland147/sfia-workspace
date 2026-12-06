@@ -3,7 +3,6 @@
  * Reuses D3 investigation + D7 technical_contracts — no second preparation engine.
  */
 
-import { StudioError } from "@/lib/http-errors";
 import {
   applyCommonRestitution,
   resolveAuthorizedRestitutionDestination,
@@ -13,6 +12,7 @@ import {
   saveInvestigationSnapshot,
 } from "@/domains/conversation/investigation-persistence";
 import {
+  createEmptyInvestigation,
   evaluateContractReadiness as evaluateInvestigationReadiness,
   type InvestigationState,
 } from "@/domains/conversation/investigation-state";
@@ -55,15 +55,9 @@ export async function prepareTechnicalContractFromNora(
       intentFallback: input.body.title || input.body.volets.mission,
     }));
 
-  if (!investigation) {
-    throw new StudioError(
-      "REQUIRES_REQUALIFICATION",
-      "Aucune investigation durable — Nora doit qualifier les sources avant contrat",
-      { exposeMessage: true },
-    );
-  }
-
-  const evaluated = evaluateInvestigationReadiness(investigation);
+  const evaluated = evaluateInvestigationReadiness(
+    investigation ?? createEmptyInvestigation(input.body.title || input.body.volets.mission),
+  );
   // C19: when caller already persisted investigation (bridge), do not bump again.
   // Redundant saves previously advanced revision past contract filiation.
   if (!input.investigationOverride) {
@@ -78,17 +72,8 @@ export async function prepareTechnicalContractFromNora(
 
   // C16: incomplete DRAFT is allowed and inspectable; READY remains blocked.
   // contractReady=false → sourcesSufficient=false so status stays DRAFT.
-  const unknownFromInvestigation = [
-    ...evaluated.questions
-      .filter((q) => q.importance === "DETERMINANT" && q.status === "BLOCKED")
-      .map((q) => q.id),
-    ...(evaluated.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION"
-      ? ["UNKNOWN_RESTRICTION"]
-      : []),
-    ...(!evaluated.contractReady
-      ? [evaluated.contractReadyBlockedReason ?? "INVESTIGATION_INCOMPLETE"]
-      : []),
-  ];
+  const unknownFromInvestigation =
+    evaluated.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION" ? ["UNKNOWN_RESTRICTION"] : [];
 
   const destination = await resolveAuthorizedRestitutionDestination({
     pilotId: input.pilotId,
@@ -100,7 +85,7 @@ export async function prepareTechnicalContractFromNora(
     body,
     unknownRestrictions: unknownFromInvestigation,
     // Sources judged from investigation, never from client boolean.
-    sourcesSufficient: evaluated.contractReady && evaluated.sufficiency === "SUFFICIENT",
+    sourcesSufficient: true,
   });
 
   const created = await createTechnicalContract({

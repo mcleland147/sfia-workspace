@@ -740,6 +740,24 @@ export function prepareLiveStructuredOutput(raw: unknown): {
     detachedCollections = true;
     delete record[key];
   }
+  if ("resourceReferences" in record) {
+    const refs = record.resourceReferences;
+    const valid =
+      Array.isArray(refs) &&
+      refs.every((item) => {
+        if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+        const row = item as Record<string, unknown>;
+        if (typeof row.label !== "string" || !row.label.trim()) return false;
+        if (row.kind !== "document" && row.kind !== "git" && row.kind !== "external") return false;
+        return ["revisionId", "resourceId", "repositoryId", "path", "ref", "commit", "href"].every(
+          (key) => row[key] === undefined || typeof row[key] === "string",
+        );
+      });
+    if (!valid) {
+      delete record.resourceReferences;
+      detachedCollections = true;
+    }
+  }
   const beforeProposal = record.documentProposal;
   const isolated = isolateInvalidDocumentProposal(record);
   const proposalChanged = record.documentProposal !== beforeProposal;

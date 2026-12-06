@@ -71,11 +71,17 @@ export function createCursorContractProductionJournal(): CursorContractProductio
   return { submissions: [] };
 }
 
+/** The tool call is the only D7 preparation. An envelope intent does not replace it. */
+export function canonicalContractProduction(value: unknown): CursorContractProductionArgs | null {
+  const parsed = CursorContractProductionArgsSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
+
 export function buildCursorContractProductionTool(journal: CursorContractProductionJournal) {
   return tool({
     name: "submit_cursor_contract_production",
     description:
-      "Record the content of a technical mission for Cursor. Use it only together with intent d7.prepare_cursor_contract. An internal project document uses documentProposal and d4.create_document or d4.revise_document, not this tool. A file an external executor must create in a repository is a technical mission, distinct from that internal document and from a Git publication. Restate the whole applicable mission, including on an enrichment, not only the delta and not the act of editing this contract. Also record the verifiable result, proofs, needed capabilities, needed permissions, mission-specific stop and reversibility, and whether Git is required. Set realizationOperation to revise when the mission should be recorded or updated. If no contract exists yet, do not invent an identifier: Studio records version 1. An explicit key that does not exist is not turned into a new mission. Use new_mission for an independent mission and same_intervention for a distinct contract in the current intervention. applicability=unchanged_applicable confirms the exact current contract remains applicable and does not create a version. This call supplies content. Studio admits a DRAFT only when the D7 intent is also present. It does not authorize and does not dispatch.",
+      "Record the content of a technical mission for Cursor. Use it only together with intent d7.prepare_cursor_contract. An internal project document uses documentProposal and d4.create_document or d4.revise_document, not this tool. A file an external executor must create in a repository is a technical mission, distinct from that internal document and from a Git publication. Restate the whole applicable mission, including on an enrichment, not only the delta and not the act of editing this contract. Also record the verifiable result, proofs, needed capabilities, needed permissions, mission-specific stop and reversibility, and whether Git is required. Set realizationOperation to revise when the mission should be recorded or updated. If no contract exists yet, do not invent an identifier: Studio records version 1. An explicit key that does not exist is not turned into a new mission. Use new_mission for an independent mission and same_intervention for a distinct contract in the current intervention. applicability=unchanged_applicable confirms the exact current contract remains applicable and does not create a version. This call is the preparation itself. Do not repeat it in the final envelope. Studio records a DRAFT from a valid call and does not authorize or dispatch.",
     parameters: CursorContractProductionArgsSchema,
     execute: async (args: CursorContractProductionArgs) => {
       journal.submissions.push({
