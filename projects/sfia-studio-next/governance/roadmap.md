@@ -1,5 +1,9 @@
 # SFIA Studio Next — Living Roadmap
 
+## ÉTAT COURANT — 06/12/2026 — écarts résiduels du contrat éditorial
+
+La revue de `3c802f0a` a confirmé les corrections J01–J05 et laissé quatre écarts. Ils sont fermés : présentation partielle conservée, résultat d'écriture de l'explication restitué, reconnaissance lexicale de l'objectif supprimée, énoncé d'ouverture distinct de la finalité. La qualification naturelle Equipéo n'est pas reprise. DEV-04 reste reporté. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
 ## ÉTAT COURANT — 06/12/2026 — qualité éditoriale après DEV-03C
 
 Le pilotage de DEV-03C est acquis sur `ec1367c3`. Le Journal montrait trois décisions sans titre métier ni motivation, dont un arbitrage qui répétait la rétention, et le cycle affichait la phrase d'ouverture comme objectif. Le correctif aligne la présentation éditoriale, la restitution du tour et l'objectif du cycle, sans revenir sur le contrat d'intention et sans reprendre les décisions déjà en base. DEV-04 reste à faire par Morris après revue. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.

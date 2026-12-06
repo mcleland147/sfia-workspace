@@ -1,5 +1,7 @@
 # SFIA Studio Next — Cartographie et contrat technique : neutralité linguistique de Studio
 
+**Suivi as-built — 06/12/2026.** La reconnaissance lexicale de la finalité du cycle (`OPERATIONAL_OBJECTIVE`, `isOperationalCycleObjective`, le motif `ouvrir`) est supprimée de la persistance et de l'affichage. Studio contrôle la présence, la taille et le jeton exact d'absence. Il n'interprète pas la formulation.
+
 **Version 0.1 — contrat de construction appliqué après `89e6f207`**. 05/12/2026, Europe/Paris.
 Décision de principe [validée par Morris](../../governance/decisions/2026-12-05-exclusivite-cognitive-nora.md). Ce document est la référence de conception du macro-lot « Exclusivité cognitive de Nora et neutralité linguistique de Studio ». Le mandat Cursor SFIA v2.6 instanciera les sources, chemins autorisés, environnement, tests et gates ; ce document n'est pas un template d'exécution concurrent.
 

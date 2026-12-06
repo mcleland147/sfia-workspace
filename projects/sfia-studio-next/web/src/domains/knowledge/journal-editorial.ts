@@ -276,12 +276,12 @@ export function parseDecisionEditorial(markdown: string | null | undefined): Dec
   try {
     const value = JSON.parse(line) as Partial<DecisionEditorial>;
     if (value.editorialVersion !== 1) return null;
-    if (typeof value.title !== "string" || !value.title.trim()) return null;
-    if (typeof value.summary !== "string") return null;
+    if (value.title != null && typeof value.title !== "string") return null;
+    if (value.summary != null && typeof value.summary !== "string") return null;
     return {
       editorialVersion: 1,
-      title: value.title.trim(),
-      summary: value.summary.trim(),
+      title: typeof value.title === "string" ? value.title.trim() : "",
+      summary: typeof value.summary === "string" ? value.summary.trim() : "",
       expressedMotivation:
         value.humanAttributed === true &&
         typeof value.expressedMotivation === "string" &&
@@ -337,4 +337,12 @@ export function decisionListMetaLabel(input: {
     return `Décision historique · ${decisionKindDisplayLabel(input.kind)}`;
   }
   return `${decisionKindDisplayLabel(input.kind)} · ${decisionScopeDisplayLabel(input.scope)}`;
+}
+
+/** Owner write statuses that must not be announced as a stored explanation. AVAILABLE includes an idempotent replay. */
+export function editorialPersistenceNote(
+  status: "AVAILABLE" | "SKIPPED" | "FAILED" | "CONFLICT",
+): string | null {
+  if (status === "AVAILABLE") return null;
+  return "La décision est enregistrée. Son explication n'a pas été conservée.";
 }

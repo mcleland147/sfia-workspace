@@ -25,6 +25,8 @@ export type TurnPilotageEffect = {
   statement?: string;
   /** Statement read back from the owner row. This is the text presented as recorded. */
   officialStatement?: string;
+  /** Set only when an editorial write failed. Absence of a presentation is not a failure. */
+  editorialNote?: string;
   effects?: Array<{ effectKind: string; targetRef: string }>;
 };
 

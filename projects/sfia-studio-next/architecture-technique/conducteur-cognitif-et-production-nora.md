@@ -16,6 +16,8 @@ Nora est seule responsable de comprendre et qualifier le langage naturel, y comp
 
 # Note factuelle — 05/12/2026 — production éditoriale du même tour
 
+`decisionPresentation` est une lecture de Nora, pas un champ d'autorité. Studio l'écrit dans une révision d'explication après la décision. Chaque contribution valide est conservée seule. L'absence de production n'est pas confondue avec une motivation non établie. Un échec d'écriture ne défait pas la décision et n'est pas annoncé comme un enrichissement réussi. Aucun second appel fournisseur n'est ajouté.
+
 `decisionPresentation` est une lecture de Nora, pas un champ d'autorité. Studio l'écrit dans une révision d'explication après la décision. L'absence de motivation reste dite, elle n'est pas inventée. Aucun second appel fournisseur n'est ajouté.
 
 # Note factuelle — 05/12/2026 — la rétention suit le référent vérifié

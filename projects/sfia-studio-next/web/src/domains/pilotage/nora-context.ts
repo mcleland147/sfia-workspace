@@ -12,6 +12,10 @@ import {
   type CkiDelivery,
 } from "@/domains/pilotage/cki-resolve";
 import { formatRecognizedCycleCatalogueSnippet } from "@/domains/pilotage/cycle-type-normalize";
+import {
+  CYCLE_OBJECTIVE_PENDING_LABEL,
+  displayableCycleObjective,
+} from "@/domains/pilotage/cycle-objective-display";
 import { getPilotageProjection } from "@/domains/pilotage/service";
 
 export type NoraPilotageContext = {
@@ -64,7 +68,7 @@ export async function buildNoraPilotageContext(
   } else {
     const c = projection.cycle;
     snippets.push(
-      `cycle=${c.id} type=${c.cycleType} status=${c.status} objective=${boundedText(c.objective, 800)}`,
+      `cycle=${c.id} type=${c.cycleType} status=${c.status} objective=${boundedText(displayableCycleObjective(c.objective) ?? CYCLE_OBJECTIVE_PENDING_LABEL, 800)}`,
       `cki specialty=${c.cki.ckiId} availability=${c.cki.availability} pin=${c.cki.pinnedVersion ?? "∅"} digest=${c.cki.contentDigest?.slice(0, 12) ?? "∅"}`,
     );
   }

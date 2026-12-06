@@ -9,6 +9,7 @@ import {
   composeDecisionDisplaySummary,
   composeDecisionDisplayTitle,
   composeDecisionEditorialDocument,
+  editorialPersistenceNote,
   decisionExplanationBody,
   decisionKindDisplayLabel,
   decisionListMetaLabel,
@@ -21,6 +22,48 @@ const CAMPUSNOVA_STATEMENT =
   "Pour le fonctionnement cible des trois centres pilotes, une réservation ne sera considérée comme confirmée que lorsque les ressources indispensables auront été vérifiées, que l’engagement sera enregistré dans le planning de référence et que son statut aura été communiqué clairement au demandeur. Un accord oral, un e-mail ou un accord de principe ne suffira pas, à lui seul, à constituer une réservation confirmée.";
 
 describe("Journal decision editorial (D6 display-only)", () => {
+  it("does not announce success when the owner did not store the explanation", () => {
+    expect(editorialPersistenceNote("AVAILABLE")).toBeNull();
+    expect(editorialPersistenceNote("SKIPPED")).toMatch(/n'a pas été conservée/);
+    expect(editorialPersistenceNote("FAILED")).toMatch(/n'a pas été conservée/);
+    expect(editorialPersistenceNote("CONFLICT")).toMatch(/n'a pas été conservée/);
+  });
+
+  it("keeps a motivation when the presentation has no title", () => {
+    const validated = validateNoraTurnQualification({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      goal: "Retenir",
+      replyDraft: "Je retiens.",
+      intents: [
+        {
+          id: "retain",
+          capabilityId: "d5.pilotage_command",
+          mode: "REQUEST_EFFECT",
+          summary: "Retenir la trajectoire.",
+          parameters: {
+            pilotageOperation: "RETAIN_TRAJECTORY",
+            objectRef: "trj_1",
+            decisionPresentation: {
+              expressedMotivation: "Le Pilote veut une visibilité jusqu'au bilan.",
+              title: "x".repeat(90),
+            },
+          },
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+      ],
+    });
+    expect(validated.ok).toBe(true);
+    if (!validated.ok) return;
+    const presentation = validated.value.intents[0]?.parameters.decisionPresentation;
+    expect(presentation?.title).toBeUndefined();
+    expect(presentation?.expressedMotivation).toBe(
+      "Le Pilote veut une visibilité jusqu'au bilan.",
+    );
+  });
+
   it("does not cut the official statement into a title", () => {
     expect(composeDecisionDisplayTitle({ statement: CAMPUSNOVA_STATEMENT })).toBe(
       HISTORICAL_DECISION_TITLE,
@@ -119,7 +162,7 @@ describe("Journal decision editorial (D6 display-only)", () => {
           parameters: {
             pilotageOperation: "RECORD_DECISION",
             statement: "Les transferts intersites sont inclus dès le premier MVP.",
-            decisionPresentation: { title: "", summary: "Résumé inutilisable." },
+            decisionPresentation: { title: "", summary: "   " },
           },
           constraints: [],
           dependsOn: [],

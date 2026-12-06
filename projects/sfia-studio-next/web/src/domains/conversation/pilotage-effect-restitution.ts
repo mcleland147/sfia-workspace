@@ -15,6 +15,8 @@ export type PilotageEffectView = {
   statement?: string | null;
   /** Owner-recorded statement. Preferred over the semantic proposal. */
   officialStatement?: string | null;
+  /** Honest note when the editorial write did not land. Not used when no presentation was produced. */
+  editorialNote?: string | null;
   effects?: Array<{ effectKind?: string; targetRef?: string }> | null;
 } | null;
 
@@ -59,6 +61,18 @@ function stripPreEffectHedges(text: string): string {
  * Natural métier restitution (MP-11 / Morris 2026-11-27).
  * Confirm only after Studio owner outcome; avoid technical « Résultat Studio » blocks.
  */
+function withEditorialNote(
+  effect: NonNullable<PilotageEffectView>,
+  lines: { conversation: string[]; activity: string[] },
+): { conversation: string[]; activity: string[] } {
+  const note = effect.editorialNote?.trim();
+  if (!note) return lines;
+  return {
+    conversation: [...lines.conversation, note],
+    activity: [...lines.activity, note],
+  };
+}
+
 function effectSplit(
   effect: NonNullable<PilotageEffectView>,
   turn?: { openCycleAttempted?: boolean },
@@ -194,7 +208,7 @@ export function pilotageEffectActivityFacts(
     if (!effect) return;
     const stEarly = (effect.status ?? "").toUpperCase();
     if (!effect.attempted && stEarly !== "NOT_EXECUTED") return;
-    const split = effectSplit(effect);
+    const split = withEditorialNote(effect, effectSplit(effect));
     const st = (effect.status ?? "UNKNOWN").toUpperCase();
     const status: PilotageActivityFact["status"] =
       st === "APPLIED"
@@ -242,7 +256,7 @@ export function composePilotageEffectRestitution(input: {
       const lines = recordRun.map((effect) => `- ${displayedStatement(effect) || "arbitrage"}`);
       sections.push(`J'ai enregistré ${recordRun.length} arbitrages :\n${lines.join("\n")}`);
     } else if (recordRun.length === 1) {
-      const facts = effectSplit(recordRun[0]!, turn).conversation;
+      const facts = withEditorialNote(recordRun[0]!, effectSplit(recordRun[0]!, turn)).conversation;
       if (facts.length > 0) sections.push(facts.join("\n\n"));
     }
     recordRun = [];
@@ -253,12 +267,12 @@ export function composePilotageEffectRestitution(input: {
       continue;
     }
     flushRecords();
-    const facts = effectSplit(effect, turn).conversation;
+    const facts = withEditorialNote(effect, effectSplit(effect, turn)).conversation;
     if (facts.length > 0) sections.push(facts.join("\n\n"));
   }
   flushRecords();
   for (const effect of others) {
-    const facts = effectSplit(effect, turn).conversation;
+    const facts = withEditorialNote(effect, effectSplit(effect, turn)).conversation;
     if (facts.length > 0) {
       sections.push(facts.join("\n\n"));
     }

@@ -94,15 +94,25 @@ export const PilotageOperationSchema = z.enum(
  */
 export const LIVE_PROSE_HARD_MAX = 2000;
 
-/** Optional editorial reading. Invalid values are detached; they do not reject the turn. */
+/**
+ * Optional editorial reading. Each contribution stands alone.
+ * A missing title does not discard a motivation. The object is not an authority.
+ */
 export const DecisionPresentationSchema = z
   .object({
-    title: z.string().min(1).max(80),
-    summary: z.string().min(1).max(240),
+    title: z.string().max(80).optional(),
+    summary: z.string().max(240).optional(),
     expressedMotivation: z.string().max(2000).optional(),
     contextualAnalysis: z.string().max(2000).optional(),
   })
   .strict();
+
+const PRESENTATION_LIMITS = {
+  title: 80,
+  summary: 240,
+  expressedMotivation: 2000,
+  contextualAnalysis: 2000,
+} as const;
 
 export const QualifiedIntentItemSchema = z.object({
   id: z.string().min(1).max(64),
@@ -764,6 +774,21 @@ export function inspectLiveStructuredOutput(text: string): StructuredOutputInspe
   };
 }
 
+/** Keep each valid editorial contribution. Drop the object only when none remains. */
+function sanitizeDecisionPresentation(value: unknown): Record<string, string> | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const source = value as Record<string, unknown>;
+  const kept: Record<string, string> = {};
+  for (const key of Object.keys(PRESENTATION_LIMITS) as Array<keyof typeof PRESENTATION_LIMITS>) {
+    const raw = source[key];
+    if (typeof raw !== "string") continue;
+    const text = raw.trim();
+    if (!text || text.length > PRESENTATION_LIMITS[key]) continue;
+    kept[key] = text;
+  }
+  return Object.keys(kept).length > 0 ? kept : null;
+}
+
 /** A presentation that fails its own schema is dropped. It does not reject the turn. */
 function detachUnusableDecisionPresentations(value: unknown): boolean {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
@@ -775,9 +800,14 @@ function detachUnusableDecisionPresentations(value: unknown): boolean {
     const parameters = (intent as { parameters?: unknown }).parameters;
     if (!parameters || typeof parameters !== "object") continue;
     if ("decisionPresentation" in parameters) {
-      const presentation = (parameters as { decisionPresentation?: unknown }).decisionPresentation;
-      if (presentation == null || !DecisionPresentationSchema.safeParse(presentation).success) {
+      const kept = sanitizeDecisionPresentation(
+        (parameters as { decisionPresentation?: unknown }).decisionPresentation,
+      );
+      if (!kept) {
         delete (parameters as { decisionPresentation?: unknown }).decisionPresentation;
+        changed = true;
+      } else {
+        (parameters as { decisionPresentation?: unknown }).decisionPresentation = kept;
         changed = true;
       }
     }

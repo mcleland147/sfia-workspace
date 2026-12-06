@@ -3355,18 +3355,18 @@ export async function postUserMessageAndNora(
                 "@/domains/knowledge/journal"
               );
               const {
-                HISTORICAL_DECISION_TITLE,
                 composeDecisionEditorialDocument,
+                editorialPersistenceNote,
                 qualifyDecisionEditorial,
               } = await import("@/domains/knowledge/journal-editorial");
               const qualified = qualifyDecisionEditorial({
-                title: presentation.title?.trim() || HISTORICAL_DECISION_TITLE,
+                title: presentation.title?.trim() || "",
                 summary: presentation.summary?.trim() || "",
                 expressedMotivation: presentation.expressedMotivation,
                 contextualAnalysis: presentation.contextualAnalysis,
               });
               const humanAttributed = qualified.humanAttributed && Boolean(reserved.userMessageId);
-              await appendDecisionExplanationRevision(
+              const written = await appendDecisionExplanationRevision(
                 pilotId,
                 ctx.project.id,
                 outcome.decisionId,
@@ -3391,8 +3391,13 @@ export async function postUserMessageAndNora(
                   operationId: `${reserved.commandId}:${pilotageBinding.intentId}:editorial`,
                 },
               );
+              const note = editorialPersistenceNote(written.status);
+              if (effectRecord && note) effectRecord.editorialNote = note;
             } catch {
-              // An editorial failure does not undo a decision already recorded.
+              if (effectRecord) {
+                effectRecord.editorialNote =
+                  "La décision est enregistrée. Son explication n'a pas été conservée.";
+              }
             }
           }
           ownerOutcomeByIntentId.set(

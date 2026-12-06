@@ -1,3 +1,7 @@
+## Complément DEV — 06/12/2026 — contrat éditorial et objectif de cycle
+
+Parent `3c802f0a`. Revue `ab68d598`. Quatre écarts fermés dans le même lot ML5. Une présentation partielle conserve chaque contribution valide. Le titre de repli n'est pas enregistré comme un titre de Nora. Le résultat d'écriture de l'explication est distingué : enregistrée, absente, non conservée, échec, conflit. L'échec n'annule pas la décision. La reconnaissance lexicale de l'objectif de cycle est supprimée. L'absence est le jeton `CYCLE_OBJECTIVE_ABSENT`. L'énoncé d'ouverture ne reprend ni l'objectif ni le résumé. Aucune migration. Données Equipéo non reprises. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note.
+
 ## Complément DEV — 06/12/2026 — qualité éditoriale du Journal
 
 Parent `ec1367c3`. Le tour Equipéo `tcmd_b63b5a7c-caa6-4424-bbb8-18da16b0b0f1` a retenu la trajectoire et ouvert le cycle, puis a aussi enregistré un `RECORD_DECISION` redondant. Aucune des trois décisions n'avait de `decisionPresentation`. Aucune explication n'a été écrite. L'objectif du cycle a repris le résumé d'ouverture. La restitution de rétention annonçait encore une ouverture à venir. Ce correctif demande à Nora le titre, le résumé et la motivation, sans en faire une condition d'enregistrement. L'objectif du cycle vient de `cycleObjective`, pas du résumé d'ouverture. Une opération métier déjà décisive ne doit pas être répétée par `RECORD_DECISION`. Les données Equipéo ne sont pas reprises. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note.

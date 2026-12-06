@@ -26,6 +26,7 @@ import { loadCkiEditorialForPin } from "@/domains/pilotage/cki-editorial";
 import { persistableCycleObjective } from "@/domains/pilotage/cycle-objective-display";
 import { tryCanonicalCycleType } from "@/domains/pilotage/cycle-type-normalize";
 import {
+  CYCLE_LABELS,
   parseForecastJson,
   type ForecastStep,
 } from "@/domains/pilotage/forecast-builder";
@@ -465,7 +466,7 @@ function fromClearIntent(
       fromDurable
         ? (qualified.objective ?? "")
         : (body.objective ?? qualified.objective ?? "")
-    ).trim() || (cycleType ? `Cycle ${cycleType}` : ""),
+    ).trim(),
     cycleType,
     cycleId: fromDurable ? null : (body.cycleId ?? null),
     toCycleType,
@@ -483,9 +484,11 @@ function fromClearIntent(
       ? (qualified.restrictionTargetRefHint ?? "").trim()
       : ((body.targetRef ?? "*").trim() || "*"),
     statement: (
-      qualified.operation === "RECORD_DECISION" || qualified.operation === "REVISE_DECISION"
+      qualified.operation === "OPEN_CYCLE" || qualified.operation === "TRANSITION_CYCLE"
         ? (qualified.statement ?? (!fromDurable ? body.statement : undefined) ?? "")
-        : (qualified.statement ?? qualified.objective ?? (!fromDurable ? body.statement : undefined) ?? "")
+        : qualified.operation === "RECORD_DECISION" || qualified.operation === "REVISE_DECISION"
+          ? (qualified.statement ?? (!fromDurable ? body.statement : undefined) ?? "")
+          : (qualified.statement ?? qualified.objective ?? (!fromDurable ? body.statement : undefined) ?? "")
     )
       .trim()
       .slice(0, 500),
@@ -956,7 +959,7 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
     operation,
     sourceKind: sourceKind as SourceKind,
     sourceRef,
-    objective: (body.objective ?? "").trim() || (cycleType ? `Cycle ${cycleType}` : (toCycleType ? `Cycle ${toCycleType}` : "")),
+    objective: (body.objective ?? "").trim(),
     cycleType,
     cycleId: body.cycleId ?? null,
     toCycleType,
@@ -968,7 +971,11 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
     restrictionId: body.restrictionId ?? null,
     targetKind: (body.targetKind ?? "") as RestrictionTargetKind | "",
     targetRef: (body.targetRef ?? "*").trim() || "*",
-    statement: (body.statement ?? body.objective ?? body.orientation ?? "").trim().slice(0, 500),
+    statement: (
+      operation === "OPEN_CYCLE" || operation === "TRANSITION_CYCLE"
+        ? (body.statement ?? "")
+        : (body.statement ?? body.objective ?? body.orientation ?? "")
+    ).trim().slice(0, 500),
     expressionAnchor: null,
     balanceNote: (body.balanceNote ?? "").trim(),
     actInstanceId: (body.actInstanceId ?? "").trim(),
@@ -986,6 +993,11 @@ async function closeMethod(tx: DbTx, applicationId: string, reason: string) {
     .update(methodApplications)
     .set({ isCurrent: false, effectiveUntil: new Date(), closeReason: reason })
     .where(eq(methodApplications.id, applicationId));
+}
+
+function factualCycleOpeningStatement(cycleType: string): string {
+  const label = isCycleType(cycleType) ? CYCLE_LABELS[cycleType] : cycleType;
+  return `Ouverture du cycle de ${label}.`;
 }
 
 async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: ClassifiedCommand): Promise<MutateResult> {
@@ -1115,14 +1127,14 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       expressionAnchor: command.expressionAnchor,
       kind: "OPEN_CYCLE",
       objectRef: command.cycleType,
-      statement: command.statement || command.objective || `Ouverture ${command.cycleType}`,
+      statement: command.statement?.trim() || factualCycleOpeningStatement(command.cycleType),
     });
     const cycleId = newId("cyc");
     await tx.insert(projectCycles).values({
       id: cycleId,
       projectId,
       cycleType: command.cycleType,
-      objective: persistableCycleObjective(command.objective, command.cycleType),
+      objective: persistableCycleObjective(command.objective),
       status: "ACTIVE",
       revision: 1,
       openedAt: now,
@@ -1215,7 +1227,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       id: openedId,
       projectId,
       cycleType: command.toCycleType,
-      objective: persistableCycleObjective(command.objective, command.toCycleType),
+      objective: persistableCycleObjective(command.objective),
       status: "ACTIVE",
       revision: 1,
       openedAt: now,

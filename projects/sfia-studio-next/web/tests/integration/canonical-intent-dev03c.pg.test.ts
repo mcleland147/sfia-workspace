@@ -199,8 +199,7 @@ describe("canonical intent without humanAct (PG)", () => {
     expect(cycles).toHaveLength(1);
     expect(cycles[0]?.cycleType).toBe("CONCEPTION_FONCTIONNELLE");
     expect(cycles[0]?.status).toBe("ACTIVE");
-    expect(cycles[0]?.objective).toMatch(/Finalité métier à préciser/);
-    expect(cycles[0]?.objective).not.toMatch(/^Ouvrir/i);
+    expect(cycles[0]?.objective).toBe("CYCLE_OBJECTIVE_ABSENT");
 
     const replay = await postUserMessageAndNora(
       seeded.pilotId,
@@ -334,7 +333,7 @@ describe("canonical intent without humanAct (PG)", () => {
     const turn = await postUserMessageAndNora(
       seeded.pilotId,
       seeded.preparationId,
-      "Je retiens cette trajectoire et je commence la conception.",
+      "Je retiens cette trajectoire, car je veux une visibilité jusqu'à la mise en service et au bilan, tout en gardant les travaux adaptables. Je commence la conception.",
       {
         clientTurnKey: newId("ctk"),
         generateReply: async (input: NoraGenerateInput): Promise<NoraGenerateResult> => {
@@ -379,6 +378,8 @@ describe("canonical intent without humanAct (PG)", () => {
     expect(cycle.objective).toBe(
       "Définir les parcours, les règles et les critères de réussite du premier incrément.",
     );
-    expect(cycle.objective).not.toBe("Ouvrir maintenant le cycle de conception fonctionnelle.");
+    const opened = decisions.find((row) => row.kind === "OPEN_CYCLE")!;
+    expect(opened.statement).toBe("Ouverture du cycle de conception fonctionnelle.");
+    expect(opened.statement).not.toBe(cycle.objective);
   });
 });

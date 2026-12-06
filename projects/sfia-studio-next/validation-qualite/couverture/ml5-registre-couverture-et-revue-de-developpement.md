@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint 06/12/2026 — contrat éditorial partiel et objectif de cycle
+
+IMPLEMENTED. Une motivation, une analyse ou un titre valides se conservent séparément. Une présentation vide ou nulle est isolée sans rejeter la décision. AVAILABLE, y compris un rejeu idempotent, n'annonce pas un second texte. SKIPPED, FAILED, CONFLICT et une exception technique restituent que l'explication n'a pas été conservée. L'objectif « Ouvrir l'accès au référentiel fonctionnel aux équipes des sites pilotes. » est persisté tel quel. Sans objectif, le cycle porte `CYCLE_OBJECTIVE_ABSENT`. Sans énoncé, l'ouverture dit l'acte exécuté, pas la finalité. COVERAGE VERIFIED sur ces contrats injectés. Production spontanée de Nora non prouvée. DEV-04 NOT RUN.
+
 ## Checkpoint 06/12/2026 — qualité éditoriale du Journal
 
 IMPLEMENTED sur le chemin conversationnel injecté. Une présentation absente n'empêche pas la décision. Une présentation fournie est conservée à côté de l'acte, avec la motivation humaine distincte de l'énoncé. L'objectif du cycle n'est plus le résumé d'ouverture. La restitution de rétention ne contredit pas une ouverture réussie dans le même tour. COVERAGE VERIFIED sur ces contrats. La production spontanée de Nora n'est pas prouvée. Les décisions Equipéo déjà écrites ne sont pas reprises. DEV-04 NOT RUN.

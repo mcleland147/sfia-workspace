@@ -119,6 +119,32 @@ describe("E07 post-effect métier restitution", () => {
     });
     expect(out).toMatch(/cycle demandé est maintenant ouvert/i);
   });
+
+  it("states an editorial write failure without undoing the recorded decision", () => {
+    const out = composePilotageEffectRestitution({
+      priorContent: "",
+      effect: {
+        attempted: true,
+        operation: "OPEN_CYCLE",
+        status: "APPLIED",
+        editorialNote: "La décision est enregistrée. Son explication n'a pas été conservée.",
+      },
+    });
+    expect(out).toMatch(/maintenant ouvert/i);
+    expect(out).toMatch(/Son explication n'a pas été conservée/);
+  });
+
+  it("does not announce an editorial failure when no note was produced", () => {
+    const out = composePilotageEffectRestitution({
+      priorContent: "",
+      effect: {
+        attempted: true,
+        operation: "RECORD_DECISION",
+        status: "APPLIED",
+      },
+    });
+    expect(out).not.toMatch(/explication n'a pas été conservée/i);
+  });
 });
 
 describe("E07 technical mission message projection", () => {
