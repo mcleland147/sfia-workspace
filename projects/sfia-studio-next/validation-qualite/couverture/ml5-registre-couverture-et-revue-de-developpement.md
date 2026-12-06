@@ -1,5 +1,25 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint courant 06/12/2026 — réception N04 avec réserves, candidat c37b3026 livré
+
+[Diagnostic N04](https://github.com/mcleland147/sfia-workspace/blob/6490ad6555c83b31d7ef57b34aa9185a7401b04c/sfia-review-handoff/latest-chatgpt-review.md) · [correctif](https://github.com/mcleland147/sfia-workspace/blob/d8a0efa30cd2337fb12fde300443d2ef85e71371/sfia-review-handoff/latest-chatgpt-review.md) · [complément et tests](https://github.com/mcleland147/sfia-workspace/blob/81d3a776e3c8b139a5fe44cbed617a58de575148/sfia-review-handoff/latest-chatgpt-review.md) · [livraison RECETTE](https://github.com/mcleland147/sfia-workspace/blob/d7bb3c036e2bfc649da36f1ad42bad969115a7ea/sfia-review-handoff/latest-chatgpt-review.md) · [candidat runtime](https://github.com/mcleland147/sfia-workspace/commit/c37b30260abb96e2eeb40aef0be2d91d637379bb).
+
+| Capacité / écart | Niveau de preuve au checkpoint |
+|---|---|
+| N04 pilotage et continuité | BEHAVIOR PROVEN au périmètre des tours Procura sur 40b9ad65 : proposition sans décision, rétention unique, cycle inchangé, arbitrage métier de suppléance avec explication et provenance, continuité sans effet parasite. |
+| A01 / J03 | Diagnostic LIVE historique FAIL éditorial RETAIN, acte valide ; correction IMPLEMENTED / COVERAGE VERIFIED sur contrats testés, absence/invalidation/partiel et restitution distincte. Production spontanée du dernier candidat non prouvée globalement ; OPEN_CYCLE EquipLoans favorable visuellement, RETAIN naturel corrigé NOT RUN. |
+| R01/R02 (complément de revue) | DETERMINISTIC PROVEN au périmètre garde-fou SDK et revalidation testés, métadonnées propriétaires, note forgée rejetée, droppedFields conservé. Round-trip PostgreSQL exhaustif non démontré. |
+| A02 / R04 | IMPLEMENTED / COVERAGE VERIFIED : trajectoryOrientation distinct de summary, refus sans orientation, rejeu déjà appliqué sans doublon. Reprise historique non appliquée et preuve naturelle résiduelle. |
+| J05 | Contrat déterministe préservé ; ouverture naturelle EquipLoans sur c37b3026, objectif réellement persisté non vérifié, motivation affichée reformule l'acte. PARTIAL EVIDENCE. |
+| A05 | Runner 001→032 ; preuve rapportée sur base jetable, migration additive idempotente et décision APPLICABLE conservée, ancre NULL. |
+| DEV-04 | N04-04 continuité cognitive PASS ; AUTHENTICATED RECONNECTION — NOT TECHNICALLY PROVEN. |
+| Production documentaire | Exercée historiquement, documents Procura V1/V2 conservés ; Morris confirme pas de rejeu N04. Pas de claim nouveau LIVE sur c37b3026. |
+| Delivery / QA | 81 tests ciblés PASS rapportés sur c37b3026 ; 40 diagnostics TS historiques (0 delta/0 src rapporté). RECETTE livrée, sauvegarde/restauration et préservation des données rapportées. CI prospective à vérifier. |
+
+A03/A04, A06 (exit avant STABLE), autres réserves historiques N01–N03, D7/D9 REAL, échec éditorial réel et couverture globale restent ouverts. Réception avec réserves ne change pas les niveaux de preuve. Les exits sont consolidés dans le [dossier de qualification](../qualification-integree/dossier-qualification-integree.md). GO consolidation et PR/CI, STOP avant merge. N05 après intégration et contrôle post-merge ; N06 REAL sous GO distinct. N01 ACCEPTED WITH MINOR RESERVES ; N02/N03 ACCEPTED WITH RESERVES ; N04 ACCEPTED BY MORRIS WITH RESERVES (périmètre exercé, pas de reconduction exhaustive au SHA final) ; N05–N08 NOT RUN ; V01–V12 DEFERRED. R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Checkpoints suivants historiques.
+
 ## Checkpoint 06/12/2026 — réception DEV Morris, preuves naturelles du Journal
 
 [candidat technique](https://github.com/mcleland147/sfia-workspace/commit/68c21e316cee7aab6503b3ea94cd88731b976159) · [handoff FULL](https://github.com/mcleland147/sfia-workspace/blob/634948135dc56022aade6a3e6f13448fd53e0eb2/sfia-review-handoff/latest-chatgpt-review.md). Réception DEV du périmètre exercé validée par Morris, GO livraison RECETTE ; DEV-04 transféré en RECETTE (NOT RUN). R01–R04 acceptés en revue technique. Dernier correctif : 40 tests déterministes PASS rapportés (24 restitution, 9 éditorial, 7 markdown), TypeScript 40 diagnostics tests historiques / 0 src ; précédent 3e5c3bf1 : 47 tests ciblés PASS rapportés. Pas d'addition de suites successives comme couverture unique.
