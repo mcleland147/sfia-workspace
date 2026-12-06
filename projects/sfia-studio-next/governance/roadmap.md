@@ -1,8 +1,8 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint courant — 06/12/2026 — production contractuelle native
+## Checkpoint courant — 06/12/2026 — complétion de la production contractuelle native
 
-La préparation du contrat est l'opération typée du tool. Elle ne dépend plus de la réussite de l'enveloppe conversationnelle ni d'une investigation obligatoire. L'inspection et la confirmation d'exécution restent le parcours du Pilote. N05 non reçu. N06 non autorisé. Réserve D4 ouverte. NO RELEASE.
+Le candidat `a83b8a7d` laissait l'admission du tool dans le service et les anciennes conditions dans le bridge. La complétion retire ces conditions. L'appel typé est la seule admission de préparation. L'écriture suit la qualification durable du tour et sa propriété. L'investigation n'est pas requise. Le texte d'un seul contrat courant est relu. Plusieurs contrats ne sont pas choisis. La réserve D4 reste ouverte : une source consultée n'est pas une dépendance d'exécution, et aucune nouvelle liste n'est créée. Preuve intégratrice sur PostgreSQL isolé, transport substitué, SDK réel. N05 non reçu. N06 non autorisé. RECETTE non livrée. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
 ## Checkpoint courant — 06/12/2026 — matérialisation du premier contrat
 

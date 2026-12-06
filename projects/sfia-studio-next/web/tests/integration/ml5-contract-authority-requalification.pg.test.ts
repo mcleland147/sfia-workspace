@@ -278,13 +278,15 @@ describe("PostgreSQL contract confirmation, authority and attachment", () => {
       }),
     ).rejects.toThrow(/autre contrat/);
 
-    const confirmed = await turn(seeded, {
-      attemptPrepare: false,
-      realizationOperation: "consult",
-      applicability: "unchanged_applicable",
+    inheritedState.contractConfirmation = {
+      ...inheritedState.contractConfirmation,
+      contractId: draft.contractId,
       contractKey: draft.contractKey,
-    });
-    expect(confirmed.prepared).toBeNull();
+    };
+    await db
+      .update(cognitiveWorks)
+      .set({ stateJson: JSON.stringify(inheritedState) })
+      .where(eq(cognitiveWorks.id, seeded.cognitiveWorkId));
     const snap = await loadInvestigationSnapshot({
       pilotId: seeded.pilotId,
       preparationId: seeded.preparationId,

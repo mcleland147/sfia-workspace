@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## Checkpoint courant — 06/12/2026 — complétion DEV de la préparation native
+
+Le parcours nominal n'exige plus READY. La préparation est l'appel typé, admis durablement, puis matérialisé. N05 n'est pas reçu. N06 n'est pas autorisé. La réserve D4 reste ouverte. Les checkpoints READY ci-dessous sont historiques.
+
 ## Checkpoint courant — 06/12/2026 — N05 bloqué au gate READY, GO correctif A/B/C
 
 N04 reçu avec réserves, [PR #700 mergée](https://github.com/mcleland147/sfia-workspace/pull/700), main `48314eb3f66ce4df7d1b7736196da12d78991cce`, [CI post-merge SUCCESS](https://github.com/mcleland147/sfia-workspace/actions/runs/47629847657). RECETTE et DEV restent au candidat technique `c37b3026` (arbres runtime équivalents à main). N05 Procura : association Git PASS visuel ; préparation DRAFT PASS après clarification avec réserve ; inspection PASS visuel avec réserves ; N05-04 BLOCKED AT READY GATE. N06 NOT AUTHORIZED / NOT RUN, N07–N08 NOT RUN.

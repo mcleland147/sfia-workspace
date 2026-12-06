@@ -1,0 +1,274 @@
+/**
+ * Conversation path: postUserMessageAndNora, real Agents SDK, substituted transport,
+ * PostgreSQL. The contract tool is the only D7 admission.
+ */
+import { createHash } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { afterEach, describe, expect, it } from "vitest";
+import { db } from "@/db/client";
+import { conversationTurnCommands, technicalContracts } from "@/db/schema";
+import {
+  beginCampaignEnvelope,
+  ensureFrontierOpenAIClientInstalled,
+  runWithProviderEmissionStoreAsync,
+  __resetFrontierOpenAIClientInstallForTests,
+  __resetProviderEmissionFrontierForTests,
+} from "@/domains/conversation/provider-emission-frontier";
+import { saveInvestigationSnapshot } from "@/domains/conversation/investigation-persistence";
+import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
+import { postUserMessageAndNora } from "@/domains/conversation/service";
+import { turnRaceHooks } from "@/domains/conversation/turn-command";
+import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
+
+const TEST_KEY = "sk-test-native-contract-production-dddd";
+const TEST_FP = createHash("sha256").update(TEST_KEY, "utf8").digest("hex").slice(0, 16);
+const TOOL_ARGS = {
+  productionInstruction:
+    "Construire un composant autonome limité à la règle demandée, sans autre effet et sans intégration.",
+  acceptanceCriteria: ["Le refus est motivé lorsque la donnée manque"],
+  desiredOutcome: "Un composant consultable avant toute exécution",
+  realizationOperation: "revise",
+  mission: "Composant autonome",
+  willDo: "Évaluer la règle demandée",
+};
+
+const ENVELOPE = {
+  schemaVersion: "ml4c-sem-qual-v1",
+  status: "QUALIFIED",
+  goal: "Préparer le contrat",
+  projectIntention: "",
+  desiredOutcome: "Un contrat consultable",
+  initialScope: "",
+  proposedProjectName: "",
+  intents: [],
+  replyDraft: "Le périmètre est décrit. L'enregistrement appartient à Studio.",
+  workDisposition: "COMPLETE",
+  investigationSufficiency: "UNKNOWN",
+  cognitiveWorkRelation: "CONTINUE",
+};
+
+function response(id: string, output: unknown[]) {
+  return new Response(
+    JSON.stringify({
+      id,
+      object: "response",
+      status: "completed",
+      model: "gpt-6-luna",
+      output,
+      usage: { input_tokens: 40, output_tokens: 20 },
+    }),
+    { status: 200, headers: { "content-type": "application/json" } },
+  );
+}
+
+async function installOnce() {
+  const transport = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (url.includes("/input_tokens")) {
+      return new Response(JSON.stringify({ object: "response.input_tokens", input_tokens: 30 }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    const body = typeof init?.body === "string" ? init.body : "";
+    const intentOnly = body.includes("sans outil");
+    const invalidTool = body.includes("outil incomplet");
+    const invalidFinal = body.includes("malgré");
+    if (invalidTool && !body.includes("function_call_output")) {
+      return response("resp_bad_tool", [
+        {
+          type: "function_call",
+          call_id: "call_contract_bad",
+          name: "submit_cursor_contract_production",
+          arguments: JSON.stringify({ ...TOOL_ARGS, productionInstruction: "trop court" }),
+        },
+      ]);
+    }
+    if (intentOnly || body.includes("function_call_output")) {
+      const text = intentOnly
+        ? JSON.stringify({
+            ...ENVELOPE,
+            intents: [
+              {
+                id: "d7-only",
+                capabilityId: "d7.prepare_cursor_contract",
+                mode: "PREPARE",
+                parameters: {
+                  productionInstruction: "Instruction assez longue pour un ancien chemin qui ne doit plus créer.",
+                  acceptanceCriteria: ["critère"],
+                },
+                constraints: [],
+                dependsOn: [],
+                sourceEvidence: [],
+              },
+            ],
+          })
+        : invalidFinal
+          ? JSON.stringify({
+              ...ENVELOPE,
+              resourceReferences: [{ kind: "document", label: "Note", revisionId: null }],
+            })
+          : JSON.stringify(ENVELOPE);
+      return response("resp_final", [
+        { type: "message", role: "assistant", content: [{ type: "output_text", text }] },
+      ]);
+    }
+    return response("resp_tool", [
+      {
+        type: "function_call",
+        call_id: "call_contract",
+        name: "submit_cursor_contract_production",
+        arguments: JSON.stringify(TOOL_ARGS),
+      },
+    ]);
+  }) as typeof fetch;
+  await ensureFrontierOpenAIClientInstalled({ forceReinstall: true, fetch: transport, maxRetries: 0 });
+}
+
+describe.sequential("native contract production", () => {
+  afterEach(() => {
+    turnRaceHooks.afterGenerateBeforeEffects = undefined;
+    __resetProviderEmissionFrontierForTests();
+    __resetFrontierOpenAIClientInstallForTests();
+    delete process.env.SFIA_EXPERIMENTAL_SDK_MAX_TURNS;
+  });
+
+  async function withEnv<T>(run: () => Promise<T>) {
+    if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) throw new Error("e2e only");
+    const prev = { ...process.env };
+    Object.assign(process.env, {
+      STUDIO_LANE: "DEV",
+      OPENAI_API_KEY: TEST_KEY,
+      SFIA_OPENAI_EXPECTED_KEY_FP: TEST_FP,
+      SFIA_EXPERIMENTAL_SDK_MAX_TURNS: "32",
+    });
+    delete process.env.STUDIO_E2E;
+    delete process.env.STUDIO_FORCE_NORA_FIXTURE;
+    delete process.env.STUDIO_NORA_SIMULATED_PROVIDER;
+    try {
+      return await runWithProviderEmissionStoreAsync(async () => {
+        beginCampaignEnvelope({
+          campaignId: "camp-native-contract",
+          maxHttpAttempts: 6,
+          maxOutputTokensPerRequest: 2048,
+          maxInputTokensPerRequest: 50_000,
+          required: true,
+        });
+        await installOnce();
+        return await run();
+      });
+    } finally {
+      Object.assign(process.env, prev);
+    }
+  }
+
+
+  it("T3 creates nothing from a D7 intent that has no tool call", async () => {
+    await withEnv(async () => {
+      const seeded = await seedPilotProjectWithCognitiveFiliation();
+      const turn = await postUserMessageAndNora(seeded.pilotId, seeded.preparationId, "Prépare le contrat sans outil.", {
+        clientTurnKey: `turn_t3_${seeded.projectId}`,
+      });
+      expect(turn.preparedContract?.contractId ?? "none").toBe("none");
+      const rows = await db.select({ id: technicalContracts.id }).from(technicalContracts).where(eq(technicalContracts.projectId, seeded.projectId));
+      expect(rows).toHaveLength(0);
+    });
+  }, 40_000);
+
+  it("T1 and T5 record version 1 from the tool without a global D7 intent or an investigation gate", async () => {
+    await withEnv(async () => {
+      const seeded = await seedPilotProjectWithCognitiveFiliation();
+      const turn = await postUserMessageAndNora(seeded.pilotId, seeded.preparationId, "Prépare le contrat pour examen.", {
+        clientTurnKey: `turn_t1_${seeded.projectId}`,
+      });
+      expect(turn.preparedContract?.version).toBe(1);
+      expect(turn.contractPreparation?.recorded).toBe(true);
+      const rows = await db.select().from(technicalContracts).where(eq(technicalContracts.projectId, seeded.projectId));
+      expect(rows).toHaveLength(1);
+      expect(rows[0]?.instructionText).toContain("composant autonome");
+      expect(rows[0]?.instructionText).not.toContain("Questions encore ouvertes");
+    });
+  }, 40_000);
+
+  it("T2 keeps the admitted contract when the final envelope fails schema validation", async () => {
+    await withEnv(async () => {
+      const seeded = await seedPilotProjectWithCognitiveFiliation();
+      const turn = await postUserMessageAndNora(seeded.pilotId, seeded.preparationId, "Prépare le contrat malgré la note.", {
+        clientTurnKey: `turn_t2_${seeded.projectId}`,
+      });
+      const rows = await db.select().from(technicalContracts).where(eq(technicalContracts.projectId, seeded.projectId));
+      expect(rows).toHaveLength(1);
+      expect(turn.contractPreparation?.recorded).toBe(true);
+      expect(turn.preparedContract?.contractId).toBe(rows[0]?.id);
+    });
+  }, 40_000);
+
+  it("T4 records nothing when the tool arguments are not a valid production", async () => {
+    await withEnv(async () => {
+      const seeded = await seedPilotProjectWithCognitiveFiliation();
+      await postUserMessageAndNora(seeded.pilotId, seeded.preparationId, "Prépare le contrat avec un outil incomplet.", {
+        clientTurnKey: `turn_t4_${seeded.projectId}`,
+      });
+      const rows = await db.select({ id: technicalContracts.id }).from(technicalContracts).where(eq(technicalContracts.projectId, seeded.projectId));
+      expect(rows).toHaveLength(0);
+    });
+  }, 40_000);
+
+  it("T6 does not copy an unselected historical question into the instruction", async () => {
+    await withEnv(async () => {
+      const seeded = await seedPilotProjectWithCognitiveFiliation();
+      const historical = createEmptyInvestigation("historique");
+      historical.questions = [
+        {
+          id: "q-historique",
+          text: "QUESTION_HISTORIQUE_NON_SELECTIONNEE",
+          status: "OPEN",
+          importance: "DETERMINANT",
+        },
+      ];
+      historical.risks = ["RISQUE_HISTORIQUE_NON_SELECTIONNE"];
+      await saveInvestigationSnapshot({
+        pilotId: seeded.pilotId,
+        preparationId: seeded.preparationId,
+        state: historical,
+        workId: seeded.cognitiveWorkId,
+        projectId: seeded.projectId,
+      });
+      const turn = await postUserMessageAndNora(seeded.pilotId, seeded.preparationId, "Prépare le contrat avec le fond canonique.", {
+        clientTurnKey: `turn_t6_${seeded.projectId}`,
+      });
+      const rows = await db.select().from(technicalContracts).where(eq(technicalContracts.projectId, seeded.projectId));
+      expect(rows).toHaveLength(1);
+      expect(rows[0]?.instructionText).toContain("composant autonome");
+      expect(rows[0]?.instructionText).not.toContain("QUESTION_HISTORIQUE_NON_SELECTIONNEE");
+      expect(rows[0]?.instructionText).not.toContain("RISQUE_HISTORIQUE_NON_SELECTIONNE");
+      expect(turn.preparedContract?.version).toBe(1);
+    });
+  }, 40_000);
+
+  it("T7 does not materialize after the turn loses ownership", async () => {
+    await withEnv(async () => {
+      turnRaceHooks.afterGenerateBeforeEffects = async () => {
+        await db.update(conversationTurnCommands).set({ ownerToken: null }).where(eq(conversationTurnCommands.status, "RUNNING"));
+      };
+      const seeded = await seedPilotProjectWithCognitiveFiliation();
+      await postUserMessageAndNora(seeded.pilotId, seeded.preparationId, "Prépare puis perds le tour.", {
+        clientTurnKey: `turn_t7_${seeded.projectId}`,
+      });
+      const rows = await db.select({ id: technicalContracts.id }).from(technicalContracts).where(eq(technicalContracts.projectId, seeded.projectId));
+      expect(rows).toHaveLength(0);
+    });
+  }, 40_000);
+
+  it("T8 replays the same turn without a second contract", async () => {
+    await withEnv(async () => {
+      const seeded = await seedPilotProjectWithCognitiveFiliation();
+      const key = `turn_t8_${seeded.projectId}`;
+      const first = await postUserMessageAndNora(seeded.pilotId, seeded.preparationId, "Prépare le contrat une fois.", { clientTurnKey: key });
+      const second = await postUserMessageAndNora(seeded.pilotId, seeded.preparationId, "Prépare le contrat une fois.", { clientTurnKey: key });
+      expect(second.preparedContract?.contractId).toBe(first.preparedContract?.contractId);
+      const rows = await db.select({ id: technicalContracts.id }).from(technicalContracts).where(eq(technicalContracts.projectId, seeded.projectId));
+      expect(rows).toHaveLength(1);
+    });
+  }, 40_000);
+});

@@ -371,37 +371,13 @@ export function mergeInvestigationFromReply(
   // A document turn may carry the same field names. They stay out of the
   // investigation so a later turn cannot inherit them as a mission.
   const toolProd = reply.cursorContractProduction;
-  const prepareIntent = q?.intents?.find(
-    (i) =>
-      i.capabilityId === "d7.prepare_cursor_contract" &&
-      (i.mode === "PREPARE" || i.mode === "REQUEST_EFFECT"),
-  );
-  const productionInstruction = prepareIntent
-    ? toolProd?.productionInstruction?.trim() ||
-      prepareIntent.parameters?.productionInstruction?.trim() ||
-      q?.productionInstruction?.trim() ||
-      prior.productionInstruction ||
-      null
-    : (prior.productionInstruction ?? null);
-  const fromToolCriteria = prepareIntent
-    ? toolProd?.acceptanceCriteria?.map((c) => c.trim()).filter(Boolean)
-    : undefined;
-  const fromIntentCriteria = prepareIntent?.parameters?.acceptanceCriteria
-    ?.map((c) => c.trim())
-    .filter(Boolean);
-  const fromTopCriteria = prepareIntent
-    ? q?.acceptanceCriteria?.map((c) => c.trim()).filter(Boolean)
-    : undefined;
-  const acceptanceCriteria = prepareIntent
-    ? fromToolCriteria && fromToolCriteria.length > 0
+  const productionInstruction = toolProd?.productionInstruction?.trim() || prior.productionInstruction || null;
+  const fromToolCriteria = toolProd?.acceptanceCriteria?.map((c) => c.trim()).filter(Boolean);
+  const acceptanceCriteria =
+    fromToolCriteria && fromToolCriteria.length > 0
       ? fromToolCriteria
-      : fromIntentCriteria && fromIntentCriteria.length > 0
-        ? fromIntentCriteria
-        : fromTopCriteria && fromTopCriteria.length > 0
-          ? fromTopCriteria
-          : [...(prior.acceptanceCriteria ?? [])]
-    : [...(prior.acceptanceCriteria ?? [])];
-  const desiredFromTool = prepareIntent ? toolProd?.desiredOutcome?.trim() || "" : "";
+      : [...(prior.acceptanceCriteria ?? [])];
+  const desiredFromTool = toolProd?.desiredOutcome?.trim() || "";
 
   const profileHint: InvestigationState["profileHint"] =
     q?.cognitiveProfileHint ??

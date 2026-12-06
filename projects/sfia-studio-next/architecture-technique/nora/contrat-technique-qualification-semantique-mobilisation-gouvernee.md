@@ -1,5 +1,7 @@
 # SFIA Studio Next — Contrat technique : qualification sémantique et mobilisation gouvernée
 
+> **Suivi as-built — 06/12/2026, préparation D7.** Pour cette seule responsabilité, l'admission est l'appel `submit_cursor_contract_production`, pas une seconde intention dans l'enveloppe finale. Une enveloppe incomplète peut coexister avec un contrat enregistré. Une intention seule n'enregistre rien. L'identifiant de capacité reste au catalogue et dans les lectures historiques. Les autres capacités de ce contrat ne sont pas réécrites. L'oracle de conception est `contrat-technique-production-contractuelle-native.md`, inchangé.
+
 > **Suivi as-built — 06/12/2026, observation SDK.** L'observation ABSENT, UNUSABLE, PARTIAL ou USABLE est calculée avant le retrait des champs et rattachée par le garde-fou à la qualification de cette génération. Elle n'est pas un champ du schéma fournisseur. Une valeur envoyée par le modèle est ignorée. La relecture d'une qualification déjà notée conserve l'état et les champs écartés tant que le contenu restant est le même. Une qualification ancienne sans note n'est pas requalifiée rétroactivement.
 
 > **Suivi as-built — 06/12/2026, productions de pilotage.** `decisionPresentation` est demandée pour chaque décision typée et reste facultative pour l'acte. Studio note ABSENT, UNUSABLE, PARTIAL ou USABLE hors du schéma fournisseur. `trajectoryOrientation` est l'orientation durable d'une proposition. `summary` décrit la demande. La rétention reprend l'orientation déjà stockée sur la proposition désignée.

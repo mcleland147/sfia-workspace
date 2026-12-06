@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint courant — 06/12/2026 — complétion DEV de la préparation native
+
+Couverture ajoutée sur le chemin conversationnel isolé : tool sans intention globale, enveloppe finale invalide, intention seule, tool invalide, question historique non recopiée, perte de propriété, rejeu. Les lignes historiques du registre ne sont pas requalifiées. N05 non reçu. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
 ## Checkpoint courant — 06/12/2026 — N05 bloqué au gate READY, GO correctif A/B/C
 
 N04 reçu avec réserves, [PR #700 mergée](https://github.com/mcleland147/sfia-workspace/pull/700), main `48314eb3f66ce4df7d1b7736196da12d78991cce`, [CI post-merge SUCCESS](https://github.com/mcleland147/sfia-workspace/actions/runs/47629847657). RECETTE et DEV restent au candidat technique `c37b3026` (arbres runtime équivalents à main). N05 Procura : association Git PASS visuel ; préparation DRAFT PASS après clarification avec réserve ; inspection PASS visuel avec réserves ; N05-04 BLOCKED AT READY GATE. N06 NOT AUTHORIZED / NOT RUN, N07–N08 NOT RUN.

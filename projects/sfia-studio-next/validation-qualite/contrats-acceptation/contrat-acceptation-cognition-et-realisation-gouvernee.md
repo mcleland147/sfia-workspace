@@ -4,6 +4,8 @@
 VIS-01 à VIS-15 sont traités sur la surface existante. La comparaison pixel porte sur des contenus réels, distincts des textes fictifs des maquettes. La revue Morris reste ouverte.
 # SFIA Studio Next — Contrat d'acceptation intégré : cognition et réalisation gouvernée
 
+> **As-built 06/12/2026 — préparation D7.** Le parcours nominal observé est : appel typé, admission durable du tour, contrat versionné, consultation, Exécuter, confirmer ou annuler. Une qualification READY n'est plus exigée pour ce parcours. Les clauses READY antérieures restent historiques pour les lignes déjà dans cet état. L'investigation n'est pas une porte de création. Ce suivi ne crée pas de règle R2.
+
 > **Document de construction candidat approuvé pour publication documentaire par Morris le 23/11/2026 — NON NORMATIF / NOT MERGED / NOT ADOPTED.** Il assemble des oracles de qualification, sans créer de nouvelles règles R2, d'autorités ni de gates autonomes. Une réception ML5 exige une décision Morris distincte.
 
 | Champ | Référence / portée |

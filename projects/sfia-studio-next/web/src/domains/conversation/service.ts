@@ -1729,11 +1729,19 @@ export async function postUserMessageAndNora(
         const known = currents.get(row.contractKey);
         if (!known || row.version > known.version) currents.set(row.contractKey, row);
       }
-      const listed = [...currents.values()].slice(0, 3);
-      if (listed.length > 0) {
-        contractTruth = `Vérité contractuelle : ${listed
-          .map((row) => `${row.contractKey} version ${row.version} ${row.status}`)
-          .join(" ; ")}.`;
+      const allCurrents = [...currents.values()];
+      const listed = allCurrents.slice(0, 3);
+      if (allCurrents.length === 1) {
+        const row = listed[0]!;
+        contractTruth = [
+          `Vérité contractuelle : ${row.contractKey} id ${row.id} version ${row.version} statut ${row.status} empreinte ${row.fingerprint}.`,
+          "Dernier résultat propriétaire persisté pour cet objet. Le texte ci-dessous est le contrat courant, pas une annonce du fil.",
+          row.body.instructionText,
+        ].join("\n");
+      } else if (allCurrents.length > 1) {
+        contractTruth = `Vérité contractuelle : ${allCurrents.length} contrats courants (${listed
+          .map((row) => `${row.contractKey} id ${row.id} version ${row.version} ${row.status} empreinte ${row.fingerprint}`)
+          .join(" ; ")}). Le texte intégral n'est pas choisi.`;
       }
     } catch {
       contractTruth = "Vérité contractuelle : non relue pendant ce tour.";
@@ -1816,6 +1824,7 @@ export async function postUserMessageAndNora(
   let reply;
   let preparedContract: TurnResult["preparedContract"] = null;
   let contractPreparation: TurnResult["contractPreparation"] = null;
+  let pendingContractArgs: Record<string, unknown> | null = null;
   let cognitiveWorkMeta: TurnResult["cognitiveWork"] = null;
   try {
     // C1 — announce Nora work (ANNOUNCED ≠ OBSERVED). Best-effort; never blocks the turn.
@@ -2062,10 +2071,6 @@ export async function postUserMessageAndNora(
         let structuredCriteria: string[] = [];
         let prepareRequested = false;
         try {
-          const {
-            bridgeNoraTurnToContractPreparation,
-            semanticWantsCorrectiveDraft,
-          } = await import("./nora-contract-bridge");
           const { canonicalContractProduction } = await import("./cursor-contract-production-tool");
           // The typed tool is the only preparation. A final-envelope intent
           // does not create a contract, and a failed envelope does not drop
@@ -2099,20 +2104,12 @@ export async function postUserMessageAndNora(
             const observedSources = Array.isArray(reply.observedToolSources)
               ? reply.observedToolSources
               : [];
-            const prepareIntent = reply.qualification
-              ? admittedIntentByCapability(reply.qualification, "d7.prepare_cursor_contract")
-              : undefined;
             const production = reply.cursorContractProduction;
-            const parameters = prepareIntent?.parameters;
-            const operation =
-              production?.realizationOperation ??
-              parameters?.realizationOperation ??
-              null;
-            const corrective =
-              operation === "corrective" || semanticWantsCorrectiveDraft(reply.qualification);
+            const operation = production?.realizationOperation ?? null;
+            const corrective = operation === "corrective";
             const continuityUsable = continuity?.status === "authorized";
             const filiated = Boolean(continuityUsable && corrective);
-            const bridge = await bridgeNoraTurnToContractPreparation({
+            pendingContractArgs = {
               pilotId,
               projectId: ctx.project.id,
               preparationId,
@@ -2139,7 +2136,7 @@ export async function postUserMessageAndNora(
                   : structuredInstruction || null,
               acceptanceCriteria: structuredCriteria,
               realizationOperation: filiated ? "corrective" : corrective ? null : operation,
-              contractKey: production?.contractKey ?? parameters?.contractKey ?? null,
+              contractKey: production?.contractKey ?? null,
               originContractId: filiated && continuity ? continuity.contractId : null,
               originAttemptId: filiated && continuity ? continuity.attemptId : null,
               interventionId: filiated && continuity ? continuity.interventionId : null,
@@ -2157,51 +2154,14 @@ export async function postUserMessageAndNora(
               stopConditions: production?.stopConditions ?? null,
               reversibilityLimits: production?.reversibilityLimits ?? null,
               applicability: production?.applicability ?? null,
-              contractId: production?.contractId ?? parameters?.contractId ?? null,
+              contractId: production?.contractId ?? null,
               gitNeed: production?.gitNeed ?? null,
               gitEffect: production?.gitEffect ?? null,
               repositoryFullName: production?.repositoryFullName ?? null,
               baseRef: production?.baseRef ?? null,
               workBranch: production?.workBranch ?? null,
-            });
-            preparedContract = bridge.prepared;
-            if (wantsPrepare) {
-              const reason = preparedContract
-                ? null
-                : bridge.blockedReason ??
-                  turn.conductor.investigation.contractReadyBlockedReason ??
-                  "La préparation n'a pas abouti.";
-              contractPreparation = {
-                recorded: Boolean(preparedContract?.contractId),
-                contractId: preparedContract?.contractId ?? null,
-                version: preparedContract?.version ?? null,
-                status: preparedContract?.status ?? null,
-                reason,
-              };
-            }
-            if (!preparedContract) {
-              try {
-                const { appendActivityEvent } = await import("./activity-projection");
-                await appendActivityEvent({
-                  conversationId: reserved.conversationId,
-                  turnCommandId: reserved.commandId,
-                  ownerPilotId: pilotId,
-                  phase: "nora.contract.prepare",
-                  nature: "OBSERVED",
-                  status: "LIMITED",
-                  summary: "Bridge contrat sans DRAFT — prepared null",
-                  detail: {
-                    blockedReason: bridge.blockedReason,
-                    intentDetected: bridge.intentDetected,
-                    instructionChars: structuredInstruction.length,
-                    criteriaCount: structuredCriteria.length,
-                  },
-                  ownerToken: reserved.ownerToken,
-                });
-              } catch {
-                /* observational */
-              }
-            }
+              canonicalProduction: canonical,
+            };
           }
         } catch (bridgeErr) {
           if (prepareRequested) {
@@ -2369,6 +2329,43 @@ export async function postUserMessageAndNora(
     ownerToken: reserved.ownerToken,
     qualificationJson: JSON.stringify(qualification),
   });
+  if (stashed.applied && pendingContractArgs && ctx.project?.id) {
+    if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
+      try {
+        const { bridgeNoraTurnToContractPreparation } = await import("./nora-contract-bridge");
+        const bridge = await bridgeNoraTurnToContractPreparation(
+          pendingContractArgs as Parameters<typeof bridgeNoraTurnToContractPreparation>[0],
+        );
+        preparedContract = bridge.prepared;
+        contractPreparation = {
+          recorded: Boolean(preparedContract?.contractId),
+          contractId: preparedContract?.contractId ?? null,
+          version: preparedContract?.version ?? null,
+          status: preparedContract?.status ?? null,
+          reason: preparedContract
+            ? null
+            : bridge.blockedReason ?? "La préparation n'a pas abouti.",
+        };
+      } catch (bridgeErr) {
+        contractPreparation = {
+          recorded: false,
+          contractId: null,
+          version: null,
+          status: null,
+          reason: bridgeErr instanceof Error ? bridgeErr.message.slice(0, 400) : "Préparation du contrat interrompue.",
+        };
+      }
+    } else {
+      contractPreparation = {
+        recorded: false,
+        contractId: null,
+        version: null,
+        status: null,
+        reason: "Propriété du tour perdue — aucune matérialisation.",
+      };
+    }
+  }
+
   if (!stashed.applied) {
     emitObs({
       event_name: "d3.turn.qualification_stash_failed",

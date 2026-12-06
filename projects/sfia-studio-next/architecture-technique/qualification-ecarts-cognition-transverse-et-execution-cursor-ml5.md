@@ -1,4 +1,8 @@
 
+## Préparation D7 — 6 décembre 2026
+
+La préparation suit le contrat d'architecture natif, inchangé. Le tool est non mutatif. L'écriture a lieu après le retour du Runner, après la qualification durable et sous la propriété du tour. Une collection facultative invalide de l'enveloppe ne retire pas cette opération. Elle ne prouve pas qu'une dépendance réellement nécessaire serait ignorée. Aucune nouvelle représentation de dépendance n'est ajoutée. Une source consultée n'est pas une dépendance d'exécution.
+
 ## Continuité du dossier — 1er décembre 2026
 
 La consultation d'un avis déjà enregistré relit le droit courant avant de le restituer. La finalisation qui a déjà attaché l'analyse ne réécrit plus la qualification. Le contexte transmis à Nora est résolu sur le serveur à partir de la tentative, du contrat persisté et du snapshot. Une référence reçue du navigateur ne constitue pas ce contexte.

@@ -1,56 +1,19 @@
 /**
- * CA-01 / C14 bridge — after a Nora turn, persist investigation facts and optionally
- * prepare a DRAFT technical contract. Reuses nora-contract-prepare + investigation
- * persistence — no second preparation engine.
- *
- * C14: contract-prepare intent is semantic (qualification intents), never lexical.
+ * Owner of one canonical contract production.
+ * The typed production is the admission. A qualification intent is not.
+ * The investigation is not loaded, evaluated, or saved for this write.
  */
 
 import { prepareTechnicalContractFromNora } from "@/domains/execution/nora-contract-prepare";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 import {
   createEmptyInvestigation,
-  evaluateContractReadiness,
   type ContractContentConfirmation,
   type InvestigationSourceRef,
   type InvestigationState,
 } from "./investigation-state";
-import {
-  loadInvestigationSnapshot,
-  saveInvestigationSnapshot,
-} from "./investigation-persistence";
 import { appendActivityEvent } from "./activity-projection";
 import type { NoraTurnQualification } from "./semantic-qualification";
-
-/** C16 — current observation wins for same ref; history kept as notes, not authority. */
-function mergeSourcesPreferCurrent(
-  prior: InvestigationSourceRef[],
-  observed: InvestigationSourceRef[],
-): InvestigationSourceRef[] {
-  const byKey = new Map<string, InvestigationSourceRef>();
-  for (const s of prior) {
-    byKey.set(`${s.kind}:${s.ref}`, { ...s });
-  }
-  for (const s of observed) {
-    const key = `${s.kind}:${s.ref}`;
-    const prev = byKey.get(key);
-    if (!prev) {
-      byKey.set(key, { ...s });
-      continue;
-    }
-    const noteBits = [prev.notes, prev.coverage !== s.coverage ? `${prev.coverage}->${s.coverage}` : null, s.notes]
-      .filter(Boolean)
-      .join("; ");
-    byKey.set(key, {
-      ...prev,
-      ...s,
-      notes: noteBits || s.notes,
-      versionOrSha: s.versionOrSha ?? prev.versionOrSha,
-    });
-  }
-  return [...byKey.values()];
-}
-
 
 /** C14 — semantic prepare signal from structured qualification (not user-text regex). */
 export function semanticWantsCursorContractPrepare(
@@ -181,7 +144,7 @@ export function draftBodyFromInvestigation(
   const canonicalResult = opts?.expectedResult?.trim() || "";
 
   const instruction = [
-    `# Instruction technique (issue de l'investigation Nora)`,
+    `# Instruction technique`,
     ``,
     `## Mission`,
     canonicalMission || "Mission de réalisation non établie",
@@ -289,8 +252,10 @@ export type NoraContractBridgeInput = {
   ownerToken?: string | null;
   userText: string;
   assistantText?: string;
-  /** C14 — structured qualification drives prepare/corrective (required for intent). */
+  /** C14 — conversational qualification. It does not admit the contract. */
   qualification?: NoraTurnQualification | null;
+  /** Valid tool call. The only admission of a contract preparation. */
+  canonicalProduction?: import("./cursor-contract-production-tool").CursorContractProductionArgs | null;
   observedSources?: InvestigationSourceRef[];
   attemptPrepare?: boolean;
   contractKey?: string | null;
@@ -419,14 +384,57 @@ async function bindContractConfirmation(
  * Persist investigation progress and optionally prepare a DRAFT contract.
  * READY is never granted here. A04 corrective drafts never dispatch Cursor.
  */
+function canonicalProductionFromExplicitFields(
+  input: NoraContractBridgeInput,
+): import("./cursor-contract-production-tool").CursorContractProductionArgs | null {
+  const productionInstruction = input.productionInstruction?.trim() ?? "";
+  const acceptanceCriteria = (input.acceptanceCriteria ?? []).map((item) => item.trim()).filter(Boolean);
+  const desiredOutcome = input.expectedResult?.trim() || input.userText.trim();
+  if (productionInstruction.length < 32 || acceptanceCriteria.length === 0 || desiredOutcome.length < 3) {
+    return null;
+  }
+  return {
+    productionInstruction,
+    acceptanceCriteria,
+    desiredOutcome,
+    title: input.mission?.trim() || undefined,
+    willDo: input.willDo ?? undefined,
+    willNotDo: input.willNotDo ?? undefined,
+    expectedResult: input.expectedResult ?? undefined,
+    pilotControl: input.pilotControl ?? undefined,
+    mission: input.mission ?? undefined,
+    perimeter: input.perimeter ?? undefined,
+    exclusions: input.productionExclusions ?? undefined,
+    risks: input.productionRisks ?? undefined,
+    expectedProofs: input.expectedProofs ?? undefined,
+    capabilitiesNeeded: input.capabilitiesNeeded ?? undefined,
+    permissionsNeeded: input.permissionsNeeded ?? undefined,
+    stopConditions: input.stopConditions ?? undefined,
+    reversibilityLimits: input.reversibilityLimits ?? undefined,
+    applicability: input.applicability ?? undefined,
+    gitNeed: input.gitNeed ?? undefined,
+    gitEffect: input.gitEffect ?? undefined,
+    repositoryFullName: input.repositoryFullName ?? undefined,
+    baseRef: input.baseRef ?? undefined,
+    workBranch: input.workBranch ?? undefined,
+    realizationOperation: input.realizationOperation ?? undefined,
+    contractKey: input.contractKey ?? undefined,
+    contractId: input.contractId ?? undefined,
+    originContractId: input.originContractId ?? undefined,
+    originAttemptId: input.originAttemptId ?? undefined,
+    interventionId: input.interventionId ?? undefined,
+  };
+}
+
 export async function bridgeNoraTurnToContractPreparation(
   input: NoraContractBridgeInput,
 ): Promise<NoraContractBridgeResult> {
-  const correctiveIntent = semanticWantsCorrectiveDraft(input.qualification);
-  // Content fields never establish the intention. A prior investigation
-  // snapshot does not either: the caller passes them only after admission.
-  const intentDetected = contractPreparationAdmitted(input.qualification);
-  if (!intentDetected && !correctiveIntent && !(input.observedSources?.length)) {
+  const canonical =
+    input.canonicalProduction ??
+    canonicalProductionFromExplicitFields(input);
+  const correctiveIntent = canonical?.realizationOperation === "corrective";
+  const intentDetected = Boolean(canonical);
+  if (!intentDetected || !canonical) {
     return {
       intentDetected: false,
       correctiveIntent: false,
@@ -437,109 +445,22 @@ export async function bridgeNoraTurnToContractPreparation(
     };
   }
 
-  const prior =
-    input.investigationOverride ??
-    (await loadInvestigationSnapshot({
-      pilotId: input.pilotId,
-      preparationId: input.preparationId,
-      intentFallback: input.userText,
-      workId: input.workId,
-    })) ??
-    createEmptyInvestigation(input.userText);
-
-  const q = input.qualification;
-  const merged: InvestigationState = {
-    ...prior,
-    contractApplicability: null,
-    contractConfirmation: null,
-    intentSummary:
-      (q?.goal?.trim() || prior.intentSummary || input.userText).slice(0, 800),
-    desiredOutcome:
-      (q?.desiredOutcome?.trim() || prior.desiredOutcome || "").slice(0, 800),
-    sources: mergeSourcesPreferCurrent(prior.sources, input.observedSources ?? []),
-    constraints: correctiveIntent
-      ? [
-          ...prior.constraints.filter((c) => !c.startsWith("A04:")),
-          "A04: brouillon correctif dans mandat existant — aucun nouveau dispatch Cursor",
-        ]
-      : prior.constraints,
-    exclusions: prior.exclusions,
-    profileHint:
-      prior.profileHint === "simple" && (intentDetected || correctiveIntent)
-        ? "investigation"
-        : prior.profileHint === "simple"
-          ? "analyse"
-          : prior.profileHint,
-  };
-  const evaluated = evaluateContractReadiness({
-    ...merged,
-    cognitiveWorkId: input.workId ?? merged.cognitiveWorkId ?? null,
-    cognitiveRevision: input.workRevision ?? merged.cognitiveRevision ?? null,
-    productionInstruction:
-      input.productionInstruction?.trim() ||
-      merged.productionInstruction ||
-      null,
-    acceptanceCriteria:
-      input.acceptanceCriteria?.filter((c) => c.trim()) ??
-      merged.acceptanceCriteria ??
-      [],
-  });
-  evaluated.cognitiveWorkId = input.workId ?? evaluated.cognitiveWorkId ?? null;
-  evaluated.cognitiveRevision = input.workRevision ?? evaluated.cognitiveRevision ?? null;
+  const evaluated = createEmptyInvestigation(canonical.desiredOutcome);
+  evaluated.cognitiveWorkId = input.workId ?? null;
+  evaluated.cognitiveRevision = input.workRevision ?? null;
+  evaluated.productionInstruction = canonical.productionInstruction;
+  evaluated.acceptanceCriteria = canonical.acceptanceCriteria.filter((item) => item.trim());
   if (input.applicability) {
     evaluated.contractConfirmation = await bindContractConfirmation(input, evaluated);
-  }
-  const persisted = await saveInvestigationSnapshot({
-    pilotId: input.pilotId,
-    preparationId: input.preparationId,
-    state: evaluated,
-    workId: input.workId,
-    projectId: input.projectId,
-    conversationId: input.conversationId,
-  });
-  // Contract filiation uses the immutable checkpoint revision actually written.
-  // Do not re-save solely to rewrite cognitiveRevision inside state_json (would bump again).
-  evaluated.cognitiveWorkId = persisted.workId;
-  evaluated.cognitiveRevision = persisted.revision;
-  if (evaluated.contractConfirmation && evaluated.contractConfirmation.confirmationRevision == null) {
-    evaluated.contractConfirmation = {
-      ...evaluated.contractConfirmation,
-      confirmationRevision: persisted.revision,
-    };
-  }
-
-  try {
-    await appendActivityEvent({
-      conversationId: input.conversationId,
-      turnCommandId: input.turnCommandId,
-      ownerPilotId: input.pilotId,
-      phase: "nora.investigation",
-      nature: "OBSERVED",
-      status: evaluated.contractReady ? "COMPLETED" : "LIMITED",
-      summary: evaluated.contractReady
-        ? "Investigation suffisante pour préparer un contrat DRAFT"
-        : evaluated.contractReadyBlockedReason ?? "Investigation en cours",
-      detail: {
-        sufficiency: evaluated.sufficiency,
-        sourceCount: evaluated.sources.length,
-        contractReady: evaluated.contractReady,
-        semanticPrepare: intentDetected,
-        semanticCorrective: correctiveIntent,
-      },
-      ownerToken: input.ownerToken,
-    });
-  } catch {
-    /* observational */
   }
 
   // C16: DRAFT may be prepared incomplete (inspectable). READY stays blocked elsewhere.
   // remainingWork is NOT acceptance criteria — never slice(0,8) into businessCriteria.
-  if (!input.attemptPrepare || !intentDetected || input.applicability === "unchanged_applicable") {
-    const blockedReason = !intentDetected
-      ? null
-      : input.applicability === "unchanged_applicable"
+  if (!input.attemptPrepare || canonical.applicability === "unchanged_applicable" || input.applicability === "unchanged_applicable") {
+    const blockedReason =
+      canonical.applicability === "unchanged_applicable" || input.applicability === "unchanged_applicable"
         ? "Le contrat courant est confirmé inchangé — aucune nouvelle version."
-        : evaluated.contractReadyBlockedReason ?? "Préparation non engagée.";
+        : "Préparation non engagée.";
     return {
       intentDetected,
       correctiveIntent,
@@ -566,7 +487,7 @@ export async function bridgeNoraTurnToContractPreparation(
   evaluated.acceptanceCriteria = acceptanceCriteria;
   evaluated.productionInstruction =
     productionInstruction || evaluated.productionInstruction || null;
-  const body = draftBodyFromInvestigation(evaluated, {
+  const body = draftBodyFromInvestigation(createEmptyInvestigation(canonical.desiredOutcome), {
     instructionFromNora: productionInstruction || undefined,
     instructionExtra: undefined,
     businessCriteria: acceptanceCriteria,
@@ -611,7 +532,7 @@ export async function bridgeNoraTurnToContractPreparation(
       cursorRedispatch: false,
     };
   }
-  const operation = input.realizationOperation ?? null;
+  const operation = canonical.realizationOperation ?? input.realizationOperation ?? null;
   const mintedMission = operation === "new_mission" || operation === "same_intervention" || operation === "first";
   if (resolved.ambiguous && !input.originContractId && !input.contractKey && !mintedMission) {
     return {
@@ -737,35 +658,15 @@ export async function bridgeNoraTurnToContractPreparation(
       projectId: input.projectId,
       contractKey: key,
     });
-    if (versions.length === 0) {
-      if (input.contractKey?.trim()) {
-        return {
-          intentDetected,
-          correctiveIntent,
-          investigation: evaluated,
-          prepared: null,
-          blockedReason: "Révision d'une clé inexistante — aucune création",
-          cursorRedispatch: false,
-        };
-      }
-    } else {
-    const current = versions.reduce((best, item) => (item.version > best.version ? item : best));
-    const established = (value: string) => value.trim() !== "" && value.trim() !== "Non établi";
-    if (!established(body.volets.mission) && established(current.body.volets.mission)) {
-      body.volets.mission = current.body.volets.mission;
-      body.engagements.willDo = current.body.engagements.willDo;
-      body.instructionText = body.instructionText.replace(
-        "Mission de réalisation non établie",
-        current.body.volets.mission,
-      );
-    }
-    if (!established(body.engagements.expectedResult)) {
-      body.engagements.expectedResult = current.body.engagements.expectedResult;
-    }
-    if (body.acceptance.criteria.length === 0) body.acceptance.criteria = current.body.acceptance.criteria;
-    if (body.acceptance.expectedProofs.length === 0) {
-      body.acceptance.expectedProofs = current.body.acceptance.expectedProofs;
-    }
+    if (versions.length === 0 && input.contractKey?.trim()) {
+      return {
+        intentDetected,
+        correctiveIntent,
+        investigation: evaluated,
+        prepared: null,
+        blockedReason: "Révision d'une clé inexistante — aucune création",
+        cursorRedispatch: false,
+      };
     }
   }
   if (operation === "same_intervention") {

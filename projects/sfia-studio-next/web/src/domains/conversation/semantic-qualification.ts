@@ -505,9 +505,8 @@ export const NoraTurnQualificationSchema = z.object({
     .optional(),
   restrictions: z.array(z.string().min(1).max(LIVE_PROSE_HARD_MAX)).max(12).optional(),
   /**
-   * Technical instruction used only when a d7.prepare_cursor_contract intent
-   * is also present. Presence alone does not admit a contract. Omission means
-   * no instruction this turn. Ceiling matches a long contract body.
+   * Historical envelope field. It does not admit a contract.
+   * The admission is submit_cursor_contract_production.
    */
   productionInstruction: z.string().min(1).max(100_000).optional(),
   /**

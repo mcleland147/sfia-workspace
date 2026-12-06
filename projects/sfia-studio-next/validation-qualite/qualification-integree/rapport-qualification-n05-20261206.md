@@ -1,5 +1,9 @@
 # SFIA Studio Next — Rapport de qualification N05 : préparation gouvernée d'une réalisation technique
 
+## Addendum courant — 06/12/2026 — complétion de l'admission native
+
+La revue du candidat `a83b8a7d` a jugé la convergence incomplète. La complétion retire la seconde admission, le chargement d'investigation sur le chemin d'écriture et la recopie du contenu historique. Le tool reste non mutatif. Le contrat est écrit après la qualification durable, si le tour est encore possédé. Un seul contrat courant est relu en entier dans le contexte de Nora. N05-R15 reste sans preuve naturelle : la relecture automatique d'un objet unique est en place, le choix entre plusieurs contrats n'est pas inventé. N05-R16 et N05-R17 restent ouverts : aucune qualification READY conversationnelle n'est ajoutée. Réserve D4 ouverte. N05 non reçu. N06 non autorisé.
+
 ## Addendum courant — 06/12/2026 — matérialisation du premier contrat
 
 Tour `tcmd_e5753999`, message `msg_8e385705`, génération `gen_7ff29985`. Nora a qualifié `d7.prepare_cursor_contract` / `revise` sans clé. La base n'avait aucun contrat. Le bridge a répondu « Révision sans contrat courant ». La projection `contractPreparation.recorded` était false. Le correctif crée la version 1 dans ce cas et conserve le refus d'une clé explicite absente. N05 non reçu.

@@ -1,3 +1,7 @@
+## Complément DEV — 06/12/2026 — complétion de la production contractuelle native
+
+Parent `a83b8a7d`. Objectif : une admission, une matérialisation, une investigation facultative. Base `a83b8a7d`. Le SHA servi est le commit de cette note. Lane DEV. Schéma 032. Version `0.0.0-dev`. NO RELEASE. L'appel `submit_cursor_contract_production` est admis après `stashTurnQualification` et un second contrôle de propriété. Une intention seule, un tool invalide et une perte de propriété ne créent pas de contrat. Une enveloppe finale invalide ne retire pas un appel déjà admissible. Le rejeu de la même commande retrouve la version. L'investigation historique n'est pas recopiée dans l'instruction. Réserve D4 ouverte. N05 non reçu. RECETTE non modifiée. Rollback du build `0tbmGoHJumccwNhtpO6m_` conservé avant compilation.
+
 ## Complément DEV — 06/12/2026 — production contractuelle native
 
 Parent `719bd844`. Le contrat d'architecture `23192265` est intégré à l'identique. La préparation D7 est le tool `submit_cursor_contract_production`. Une enveloppe finale invalide ne retire plus un appel valide, et une intention d'enveloppe sans tool ne crée pas de contrat. L'investigation n'est plus une condition de création. Le dernier tour EquipLoans `tcmd_36f157b8` est UNKNOWN sur `resourceReferences.0.revisionId`, instruction 916 caractères, aucun contrat. NO RELEASE. `0.0.0-dev`. N05 non reçu. RECETTE non modifiée.
