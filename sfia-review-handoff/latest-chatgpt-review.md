@@ -1,74 +1,134 @@
-# Review pack — livraison RECETTE de c37b3026
+# Review pack — PR readiness N04, cycle 13
 
-Date : 2026-12-06 09:21 CET.
-Cycle 11, profil Critical, typologie RUN, NO RELEASE.
-Aucune modification de code. Aucun commit projet.
+Date : 2026-12-06 09:43 CET.
+Cycle 13, profil Critical, typologie INC, NO RELEASE.
+Aucun fichier projet modifié dans ce cycle. Aucun commit projet. Aucun push projet supplémentaire.
 
-Verdict : RECETTE DELIVERED WITH RESERVES — ACCEPTANCE PENDING.
+Verdict : READY FOR MORRIS MERGE DECISION — CI SUCCESS.
+Ce verdict n'autorise pas le merge.
 
-## Git
+## Git initial
 
-Worktree projet /Users/morris/Projects/sfia-wt-next-structured-output-20261205.
-Branche fix/next-structured-output-isolation, propre au départ et à la fin.
-HEAD local et origin : c37b30260abb96e2eeb40aef0be2d91d637379bb.
-Parent : 5f7c746690a3595a4086fb666d3ae5908da24775.
-Base : c767ec60d52e0dedc6943fc278eb8dc25150f9cb.
-19 ahead / 0 behind.
-Arbres web 007b08a2, web/src 1fa18faf.
-Handoff de départ 81d3a776, blob db0acad3a08cbe9d111035d61db79e8492665a45.
+Dépôt mcleland147/sfia-workspace.
+Worktree /Users/morris/Projects/sfia-wt-next-structured-output-20261205.
+Branche fix/next-structured-output-isolation, propre.
+HEAD local initial : c37b30260abb96e2eeb40aef0be2d91d637379bb.
+Origin avant fetch : même SHA. Après fetch : fd47f4bd8abbc3a9b41a029018ed08a542db91f5.
+Parent du commit documentaire : c37b3026.
+Origin/main : c767ec60d52e0dedc6943fc278eb8dc25150f9cb.
+Merge-base : c767ec60.
+Position après synchronisation : 20 ahead / 0 behind.
+Handoff de départ : d7bb3c036e2bfc649da36f1ad42bad969115a7ea, blob 98cf8fed560d65eb49383265bafe3be1fba0bb01.
 Main local 4b1a0580 non modifié.
-Aucun push projet.
+Aucune PR ouverte avant ce cycle.
 
-## Entrée
+## Synchronisation
 
-Morris accepte la livraison RECETTE du candidat revu, avec réserves. L'ouverture naturelle EquipLoans en DEV n'est pas reprise ici. J03 n'est pas clos. J05 n'est pas intégralement prouvé. Aucune correction n'est engagée.
+Fast-forward uniquement c37b3026..fd47f4bd.
+Message : docs(next): consolidate N04 acceptance with reserves and recette delivery.
+Auteur : mcleland147.
+Diff : 6 fichiers, +101 / −1, tous sous projects/sfia-studio-next/.
+Roadmap, dossier de qualification, dossier de préparation, registre ML5, delivery-history, contrat de journal.
+Aucun changement de web ni de web/src.
+HEAD local = origin = fd47f4bd8abbc3a9b41a029018ed08a542db91f5.
+Arbre dépôt 02fbb927a138b4ace2a6d1b8d54c9dc323ced59f.
+Arbres runtime web 007b08a2328804510999423ca74fb0af07b75966, web/src 1fa18faf09c386171b21192913a089df7032f23c.
+Identiques à c37b3026. Aucun nouveau commit. Aucun push.
 
-## RECETTE avant
+## Diff intégrable
 
-PID 58109, worktree sfia-wt-next-recette-40b9ad65, SHA 40b9ad65, build bWwDEsIys_5gXYEYMFHKR.
-Base sfia_next_recette_ml4, rôle sfia_next_recette_ml4, port 5434.
-Colonne human_expression_anchor text, nullable. Runner non exécuté. Migration non réappliquée.
-Dernier tour tcmd_b13883fc COMPLETE le 06/12 à 07:16 UTC. Aucun tour non terminé.
-Compteurs : 34 projets, 205 préparations, 205 conversations, 975 messages, 482 tours, 25 décisions, 1 explication, 19 trajectoires, 9 cycles, 105 acquis, 20 questions ouvertes, 23 sujets, 130 documents, 206 révisions. Volume documentaire : 0 fichier.
-Procura : 6 décisions, 1 explication (suppléance dec_f07f472a), rétention dec_2358b341 sans explication, cycle cyc_1bd6d05a ACTIVE, trajectoire trj_5cfa9f6d RETAINED en 8 étapes, 16 acquis, 2 questions, 2 sujets, 2 documents, 3 révisions.
-Empreinte des décisions Procura : f638f25fda9482187089fa2f2bdbde74.
+origin/main...HEAD : 20 commits, 85 fichiers, +7331 / −2877.
+Tous les chemins sous projects/sfia-studio-next/.
+Répartition : 35 src, 39 tests, 4 architecture, 3 validation, 2 gouvernance, 1 construction, 1 web-other.
+Migrations touchées : 032_human_expression_anchor.sql et scripts/db-migrate.sh. Aucune migration au-delà de 032.
+product-version.ts non modifié : 0.0.0-dev, NO RELEASE, STABLE NOT AVAILABLE.
+Aucun workflow modifié. Blob du workflow Next : 59172f9a0ebdb7f9128324ebb277d7ac488ad4da.
+git diff --check : propre. Aucun marqueur de conflit. Secret scan CI : pass.
 
-## Sauvegarde
+## Sources
 
-Dump /tmp/sfia-recette-cutover-c37b3026/recette-ml4.dump, 2355550 octets.
-SHA-256 a444b1fdf019499386bd7c5e1d4b39f1076179e5542ad1449caa92952fea34ac.
-TOC 414 lignes.
-Archive documents.tar, SHA-256 2625b3a2148f735051221f767bcc62da08f8bc592bdcaa332883c485bc663e07.
-Restauration dans sfia_next_recette_restore_c37, puis suppression : 34 projets, 25 décisions, 975 messages, 482 tours.
-La base vivante est restée sfia_next_recette_ml4.
-Ancien worktree et build bWwDEsIys_5gXYEYMFHKR conservés.
-Rollback runtime : arrêter le nouveau processus et relancer le worktree 40b9ad65. Ne pas restaurer le dump par-dessus des contributions nouvelles sans décision Morris.
+Routing 3315bbae4757ad42255d16cba47d9e32be2a7842.
+Template f4fdb488fdf81fa9bf874c1c24c1a22d0cb296c1.
+ENV-01 14b61f0d1265cf85fcca09b028dd09bd8c71597f.
+Product versioning 8bc93e0fafac0f981c446e978a37f5f93d183875.
+Handoffs d7bb3c03, 81d3a776, d8a0efa3, 6490ad65 consultés comme références déjà publiées.
 
-## Build et bascule
+## Intégration prospective
 
-Worktree détaché /Users/morris/Projects/sfia-wt-next-recette-c37b3026, HEAD c37b3026, arbres web 007b08a2 et web/src 1fa18faf, arbre propre.
-Build SOI04SIZu7eLTtxuYaeT2.
-Ancien PID 58109 arrêté. Nouveau PID 99049. CWD du worktree cible. Port 3200.
-Démarrage Ready, sans erreur de schéma dans le journal.
-Login 200. /api/portfolio 401. Login de test 403. Session automatique 403.
-/api/auth/status : lane RECETTE, GitHub OAuth configuré, testLoginAvailable false, autoSessionAvailable false. Le callback n'a pas été exécuté.
+git merge-tree --write-tree origin/main HEAD = 02fbb927a138b4ace2a6d1b8d54c9dc323ced59f.
+Égal à l'arbre candidat. Aucun conflit. Base inchangée c767ec60.
 
-## Après
+## Contrôles locaux
 
-Mêmes compteurs globaux. Même empreinte Procura. Rétention toujours sans explication. Suppléance toujours une explication. Cycle ACTIVE. Trajectoire RETAINED en 8 étapes.
+TypeScript CI tsconfig.continuous-integration.json : exit 0.
+next lint : exit 0, avertissements historiques.
+eslint des contrôles CI : exit 0.
+Le typecheck global historique reste à 40 diagnostics hors src sur l'arbre servi. Non corrigé. Non confondu avec le TypeScript CI.
+Migration 032 : ADD COLUMN IF NOT EXISTS human_expression_anchor text, sans backfill. Runner 001→032. Non exécuté sur DEV ni RECETTE.
 
-## DEV
+## Autorité
 
-PID 93958, build ld6No00XZuQl2atvhv3_B, SHA c37b3026, login 200. Non reconstruit, non arrêté. Aucune copie vers RECETTE.
+Le contrat servi reste celui de c37b3026 : admission canonique sans humanAct, orientation distincte du résumé, présentation éditoriale non bloquante, ancre nullable, protections D7/D9 non réduites. Aucune revue de conception nouvelle. Les réserves acceptées ne sont pas rouvertes comme défauts.
 
-## Capacités
+## PR
 
-OpenAI, GitHub documentaire et Cursor restent configurés comme avant. Aucun appel de ce cycle. Les cookies 3100/3200 ne sont pas isolés.
+Numéro 700.
+URL https://github.com/mcleland147/sfia-workspace/pull/700
+Titre : SFIA Studio Next — N04 cognitive convergence and pilotage reliability
+Base main c767ec60d52e0dedc6943fc278eb8dc25150f9cb.
+Head fix/next-structured-output-isolation fd47f4bd8abbc3a9b41a029018ed08a542db91f5.
+État OPEN. Non draft. Auto-merge non activé. Non mergée.
+mergeable MERGEABLE. mergeStateStatus CLEAN.
+reviewDecision vide.
+
+## CI Next
+
+Run 47629009720.
+URL https://github.com/mcleland147/sfia-workspace/actions/runs/47629009720
+Event pull_request. Head fd47f4bd. Conclusion success.
+Detect SFIA Studio Next changes : success. scope=product.
+Technical integrity : success.
+Functional and data integrity : success.
+Browser journey : success.
+SFIA Studio Next Required Gate : success.
+Journal du gate : scope=product detect=success technical=success integrity=success browser=success. PRODUCT INTEGRITY CONTROLS PASSED.
+Aucun skip de job produit.
+
+## CI historique
+
+Run 47629009794.
+URL https://github.com/mcleland147/sfia-workspace/actions/runs/47629009794
+Même SHA, même event. Conclusion success.
+Detect : success. studio_changed=false.
+Build and validate SFIA Studio : skipped, attendu pour un diff hors ancien Studio.
+SFIA Studio Required Gate : success. Journal : Required gate PASS: non-Studio pull request; heavy validation not required.
+Ce gate n'est pas le gate Next.
+
+## Ruleset
+
+SFIA Studio Main Required Gate — M1, actif sur refs/heads/main.
+Exige une PR, le check SFIA Studio Required Gate, interdit le non-fast-forward et la suppression.
+Reviews requises : 0.
+Le gate Next n'est pas dans le ruleset. Son SUCCESS est néanmoins exigé pour la décision d'intégration Next et il est obtenu. Aucune modification de ruleset.
+
+## Environnements
+
+DEV PID 93958, build ld6No00XZuQl2atvhv3_B, SHA servi c37b3026, port 3100. Inchangé après la PR.
+RECETTE PID 99049, build SOI04SIZu7eLTtxuYaeT2, worktree détaché c37b3026, port 3200. Inchangé.
+La différence de SHA documentaire est exclusivement documentaire. Les arbres web sont identiques. SOURCE_SHA runtime non relabellisé.
+Aucun tour Nora, aucun appel OpenAI, aucun effet GitHub métier, aucun dispatch Cursor.
 
 ## Réserves
 
-J03 ouvert. Rétention naturelle non requalifiée. Motivation de l'ouverture EquipLoans à préciser. J05 non intégralement prouvé. A02, R04, DEV-04, A03, A04, A06, 40 erreurs TypeScript historiques, D7/D9 REAL. Non corrigés dans ce cycle.
+J03 ouvert. J05 preuve partielle. Motivation EquipLoans à préciser. A02, R04, aller-retour éditorial PostgreSQL, DEV-04, A03, A04, A06, 40 diagnostics TypeScript historiques, D7/D9 REAL, réserves N01–N03. Non corrigés.
 
 ## Git final
 
-Branche projet propre, HEAD c37b3026, égal à origin. Aucun fichier projet modifié.
+Branche fix/next-structured-output-isolation, propre, HEAD fd47f4bd égal à origin.
+Fichiers créés dans ce cycle : aucun.
+Fichiers modifiés dans ce cycle : aucun.
+Content coverage des modifications de ce cycle : N/A. Le diff intégrable est le diff distant origin/main...fd47f4bd, déjà publié avant ce cycle, fast-forward local seulement.
+
+## Décisions restantes
+
+Revue ChatGPT. GO merge distinct. Contrôle post-merge. Reprise N05. Aucun merge dans ce cycle.
