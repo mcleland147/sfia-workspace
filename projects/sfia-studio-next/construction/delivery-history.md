@@ -1,3 +1,7 @@
+## Complément DEV — 06/12/2026 — cohérence de la reprise READY
+
+Parent `23897a3a`. L'attente du Pilote n'est conservée que si le DRAFT reste applicable ; sinon la cause précédente est restituée. L'alignement relit l'état après le claim. Une sauvegarde technique ne transforme plus une suspension en travail ouvert. La reprise exige la version applicable, la même révision que le contrat, et une trace `INVESTIGATION_SAVE` ou `CONTINUE`. Le bouton de reprise suit `resumeAvailable`, pas le libellé. Huit tests sur `sfia_next_e2e`. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note. N05 non reçu. RECETTE non modifiée.
+
 ## Candidat DEV — 06/12/2026 — continuité du contrat et qualification READY
 
 Branche locale `fix/next-contract-readiness-continuity`, base documentaire `984e5101`. La sauvegarde d'investigation conserve la cause d'avant le claim. Un nouveau DRAFT aligne un travail ouvert sans attente, ou en `CONTINUE`, sur `AWAIT_PILOT` avant d'enregistrer la version. Un DRAFT déjà dans cet état perdu se reprend explicitement, même révision, même empreinte, sans READY automatique. Le motif du serveur s'affiche à côté du bouton. Tests sur `sfia_next_e2e` : attente conservée, `CONTINUE` refusé puis repris, cause nulle reprise, suspension non convertie. Aucune autorisation, aucune tentative. Qualification conversationnelle non implémentée. RECETTE non modifiée. NO RELEASE. `0.0.0-dev`. Le SHA servi en DEV est celui du commit de cette note. N05 non reçu. N06 non autorisé.

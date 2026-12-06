@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { technicalSaveInterruptCause } from "@/domains/conversation/investigation-persistence";
+import {
+  technicalSaveInterruptCause,
+  technicalSaveStatus,
+} from "@/domains/conversation/investigation-persistence";
 import { lostPilotWait } from "@/domains/execution/contract-pilot-wait";
 
 describe("technical save keeps the cause captured before claim", () => {
@@ -12,6 +15,10 @@ describe("technical save keeps the cause captured before claim", () => {
       "PROCESS_OR_LEASE_INTERRUPT",
     );
     expect(technicalSaveInterruptCause("FAILED", "BUDGET")).toBe("BUDGET");
+    expect(technicalSaveStatus("SUSPENDED")).toBe("SUSPENDED");
+    expect(technicalSaveStatus("ABANDONED")).toBe("ABANDONED");
+    expect(technicalSaveStatus("COMPLETE")).toBe("COMPLETE");
+    expect(technicalSaveStatus("RUNNING")).toBe("OPEN");
   });
 
   it("treats only an open null or CONTINUE as a lost pilot wait", () => {

@@ -18,6 +18,7 @@ import {
   openOrResumeCognitiveWork,
   checkpointCognitiveWork,
   releaseCognitiveWorkLease,
+  type CognitiveWorkStatus,
 } from "./cognitive-work";
 import {
   evaluateContractReadiness,
@@ -47,6 +48,19 @@ export function technicalSaveInterruptCause(
 ): string | null {
   if (durableStatus === "COMPLETE") return null;
   return preClaimInterrupt;
+}
+
+/** A technical save releases the claim. It does not turn a suspension or an abandonment into OPEN. */
+export function technicalSaveStatus(durableStatus: string): CognitiveWorkStatus {
+  if (
+    durableStatus === "COMPLETE" ||
+    durableStatus === "FAILED" ||
+    durableStatus === "SUSPENDED" ||
+    durableStatus === "ABANDONED"
+  ) {
+    return durableStatus;
+  }
+  return "OPEN";
 }
 
 /**
@@ -126,7 +140,7 @@ export async function saveInvestigationSnapshot(input: {
     await releaseCognitiveWorkLease({
       workId: opened.work.id,
       ownerToken: opened.ownerToken,
-      status: durableStatus === "COMPLETE" ? "COMPLETE" : durableStatus === "FAILED" ? "FAILED" : "OPEN",
+      status: technicalSaveStatus(durableStatus),
       interruptCause: technicalSaveInterruptCause(durableStatus, preClaimInterrupt),
     });
     throw new StudioError(
@@ -139,7 +153,7 @@ export async function saveInvestigationSnapshot(input: {
     await releaseCognitiveWorkLease({
       workId: opened.work.id,
       ownerToken: opened.ownerToken,
-      status: durableStatus === "COMPLETE" ? "COMPLETE" : durableStatus === "FAILED" ? "FAILED" : "OPEN",
+      status: technicalSaveStatus(durableStatus),
       interruptCause: technicalSaveInterruptCause(durableStatus, preClaimInterrupt),
     });
     return {
@@ -150,12 +164,7 @@ export async function saveInvestigationSnapshot(input: {
     };
   }
   // C19: restore pre-claim terminal status — claim must not demote COMPLETE→OPEN.
-  const persistStatus =
-    durableStatus === "COMPLETE"
-      ? "COMPLETE"
-      : durableStatus === "FAILED"
-        ? "FAILED"
-        : "OPEN";
+  const persistStatus = technicalSaveStatus(durableStatus);
 
   // C19: material change → new revision + new immutable checkpoint (CAS).
   const saved = await checkpointCognitiveWork({

@@ -5,11 +5,12 @@
 import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/db/client";
-import { cognitiveWorks, effectAttempts, humanDecisions, technicalContracts } from "@/db/schema";
+import { cognitiveWorkCheckpoints, cognitiveWorks, effectAttempts, humanDecisions, technicalContracts } from "@/db/schema";
 import { saveInvestigationSnapshot } from "@/domains/conversation/investigation-persistence";
 import {
   alignDraftProductionWait,
   restoreLostPilotWaitForDraft,
+  revertUnproducedPilotWait,
 } from "@/domains/execution/contract-pilot-wait";
 import {
   createTechnicalContract,
@@ -228,6 +229,14 @@ describe("contract readiness continuity", () => {
       .update(cognitiveWorks)
       .set({ status: "OPEN", interruptCause: null })
       .where(eq(cognitiveWorks.id, seeded.cognitiveWorkId));
+    await db.insert(cognitiveWorkCheckpoints).values({
+      id: newId("cgcp"),
+      workId: seeded.cognitiveWorkId,
+      revision: seeded.cognitiveRevision,
+      cause: "INVESTIGATION_SAVE",
+      payloadJson: "{}",
+      resourcesJson: "{}",
+    });
     const draft = await createTechnicalContract({
       pilotId: seeded.pilotId,
       projectId: seeded.projectId,
@@ -264,5 +273,89 @@ describe("contract readiness continuity", () => {
       .from(effectAttempts)
       .where(eq(effectAttempts.projectId, seeded.projectId));
     expect(attempts).toHaveLength(0);
+  });
+
+  it("withdraws the pilot wait when the draft is not kept", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    await db
+      .update(cognitiveWorks)
+      .set({ status: "OPEN", interruptCause: "CONTINUE" })
+      .where(eq(cognitiveWorks.id, seeded.cognitiveWorkId));
+    const aligned = await alignDraftProductionWait({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      projectId: seeded.projectId,
+      workId: seeded.cognitiveWorkId,
+    });
+    expect(aligned.changed).toBe(true);
+    const reverted = await revertUnproducedPilotWait({
+      pilotId: seeded.pilotId,
+      workId: seeded.cognitiveWorkId,
+      revision: aligned.revision,
+      previousInterrupt: aligned.previousInterrupt,
+    });
+    expect(reverted).toBe(true);
+    const row = await workRow(seeded.cognitiveWorkId);
+    expect(row.revision).toBe(aligned.revision);
+    expect(row.interruptCause).toBe("CONTINUE");
+    expect(row.status).toBe("OPEN");
+  });
+
+  it("refuses to resume a historical version or a work that moved past the contract", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const key = newId("rctr");
+    await db
+      .update(cognitiveWorks)
+      .set({ status: "OPEN", interruptCause: null })
+      .where(eq(cognitiveWorks.id, seeded.cognitiveWorkId));
+    await db.insert(cognitiveWorkCheckpoints).values({
+      id: newId("cgcp"),
+      workId: seeded.cognitiveWorkId,
+      revision: seeded.cognitiveRevision,
+      cause: "INVESTIGATION_SAVE",
+      payloadJson: "{}",
+      resourcesJson: "{}",
+    });
+    const first = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: key,
+      body: body("Première version"),
+      markReady: false,
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: key,
+      body: body("Deuxième version applicable"),
+      markReady: false,
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    await expect(
+      restoreLostPilotWaitForDraft({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        contractId: first.contractId,
+      }),
+    ).rejects.toThrow(/historique/i);
+    await db
+      .update(cognitiveWorks)
+      .set({ revision: seeded.cognitiveRevision + 1 })
+      .where(eq(cognitiveWorks.id, seeded.cognitiveWorkId));
+    const current = (
+      await db.select().from(technicalContracts).where(eq(technicalContracts.contractKey, key))
+    ).sort((a, b) => b.version - a.version)[0]!;
+    await expect(
+      restoreLostPilotWaitForDraft({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        contractId: current.id,
+      }),
+    ).rejects.toThrow(/évolué/i);
   });
 });

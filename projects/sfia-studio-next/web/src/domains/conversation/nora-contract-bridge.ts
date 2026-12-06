@@ -797,11 +797,16 @@ export async function bridgeNoraTurnToContractPreparation(
   }
 
   const boundWorkId = evaluated.cognitiveWorkId ?? input.workId ?? null;
+  let aligned: {
+    changed: boolean;
+    revision: number;
+    previousInterrupt: string | null;
+  } | null = null;
   if (boundWorkId) {
     const { alignDraftProductionWait } = await import(
       "@/domains/execution/contract-pilot-wait"
     );
-    const aligned = await alignDraftProductionWait({
+    aligned = await alignDraftProductionWait({
       pilotId: input.pilotId,
       preparationId: input.preparationId,
       projectId: input.projectId,
@@ -810,6 +815,18 @@ export async function bridgeNoraTurnToContractPreparation(
     evaluated.cognitiveWorkId = boundWorkId;
     evaluated.cognitiveRevision = aligned.revision;
   }
+  const dropUnproducedWait = async () => {
+    if (!aligned?.changed || !boundWorkId) return;
+    const { revertUnproducedPilotWait } = await import(
+      "@/domains/execution/contract-pilot-wait"
+    );
+    await revertUnproducedPilotWait({
+      pilotId: input.pilotId,
+      workId: boundWorkId,
+      revision: aligned.revision,
+      previousInterrupt: aligned.previousInterrupt,
+    }).catch(() => false);
+  };
 
   try {
     const created = await prepareTechnicalContractFromNora({
@@ -846,6 +863,7 @@ export async function bridgeNoraTurnToContractPreparation(
       /* observational */
     }
     if (created.applicable === false) {
+      await dropUnproducedWait();
       return {
         intentDetected,
         correctiveIntent,
@@ -870,6 +888,7 @@ export async function bridgeNoraTurnToContractPreparation(
       cursorRedispatch: false,
     };
   } catch (e) {
+    await dropUnproducedWait();
     const msg = e instanceof Error ? e.message : "Préparation contrat refusée";
     try {
       await appendActivityEvent({

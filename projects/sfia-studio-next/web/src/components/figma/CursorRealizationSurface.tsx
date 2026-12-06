@@ -452,6 +452,7 @@ export function CursorRealizationSurface(props: {
     contractId: string;
     tone: "pending" | "success" | "refused" | "error" | "resumed";
     message: string;
+    resumeAvailable?: boolean;
   } | null>(null);
   const [pendingRequalify, setPendingRequalify] = useState<{
     attemptId: string;
@@ -697,6 +698,7 @@ export function CursorRealizationSurface(props: {
         status?: string;
         error?: string;
         message?: string;
+        resumeAvailable?: boolean;
       };
       if (!res.ok) {
         const exact = (j.message ?? j.error ?? "").trim();
@@ -707,6 +709,7 @@ export function CursorRealizationSurface(props: {
           message: technical
             ? "La vérification n'a pas abouti. Vous pouvez la relancer."
             : exact,
+          resumeAvailable: j.resumeAvailable === true,
         });
         return;
       }
@@ -1620,8 +1623,8 @@ export function CursorRealizationSurface(props: {
                   ) : null}
                   {readyNotice(selectedContract.id)}
                   {readyFeedback?.contractId === selectedContract.id &&
-                  readyFeedback.tone === "refused" &&
-                  /attente du pilote non établie/i.test(readyFeedback.message) ? (
+                  readyFeedback.resumeAvailable === true &&
+                  !selectedIsHistorical ? (
                     <button
                       type="button"
                       className="btn secondary"
@@ -2097,8 +2100,8 @@ export function CursorRealizationSurface(props: {
                     ) : null}
                     {readyNotice(selectedContract.id)}
                     {readyFeedback?.contractId === selectedContract.id &&
-                    readyFeedback.tone === "refused" &&
-                    /attente du pilote non établie/i.test(readyFeedback.message) ? (
+                    readyFeedback.resumeAvailable === true &&
+                    !selectedIsHistorical ? (
                       <button
                         type="button"
                         className="btn secondary"
