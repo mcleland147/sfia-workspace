@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  detectsTechnicalContractIntent,
   draftBodyFromInvestigation,
   semanticWantsCorrectiveDraft,
   semanticWantsCursorContractPrepare,
@@ -21,12 +20,6 @@ import {
 import { BILAN_TAB_LABELS } from "@/components/figma/RealizationBilan";
 
 describe("ML5 CA-01 Nora contract bridge helpers", () => {
-  it("C14: lexical detectors are inert (fail-closed)", () => {
-    expect(
-      detectsTechnicalContractIntent("Prépare un contrat technique pour Cursor"),
-    ).toBe(false);
-  });
-
   it("C14: semantic prepare / corrective from qualification", () => {
     const base: NoraTurnQualification = {
       schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,

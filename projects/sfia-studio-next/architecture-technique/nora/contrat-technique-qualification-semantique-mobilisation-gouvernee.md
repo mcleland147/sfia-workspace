@@ -1,5 +1,17 @@
 # SFIA Studio Next — Contrat technique : qualification sémantique et mobilisation gouvernée
 
+> **Suivi as-built — 06/12/2026, observation SDK.** L'observation ABSENT, UNUSABLE, PARTIAL ou USABLE est calculée avant le retrait des champs et rattachée par le garde-fou à la qualification de cette génération. Elle n'est pas un champ du schéma fournisseur. Une valeur envoyée par le modèle est ignorée. La relecture d'une qualification déjà notée conserve l'état et les champs écartés tant que le contenu restant est le même. Une qualification ancienne sans note n'est pas requalifiée rétroactivement.
+
+> **Suivi as-built — 06/12/2026, productions de pilotage.** `decisionPresentation` est demandée pour chaque décision typée et reste facultative pour l'acte. Studio note ABSENT, UNUSABLE, PARTIAL ou USABLE hors du schéma fournisseur. `trajectoryOrientation` est l'orientation durable d'une proposition. `summary` décrit la demande. La rétention reprend l'orientation déjà stockée sur la proposition désignée.
+
+> **Suivi as-built — 06/12/2026, contrat partiel.** `title`, `summary`, `expressedMotivation` et `contextualAnalysis` sont indépendants. Le schéma exposé au fournisseur les accepte séparément. Studio ne lit pas le vocabulaire de `cycleObjective`. L'absence est le jeton exact `CYCLE_OBJECTIVE_ABSENT`. L'énoncé d'une ouverture sans `statement` décrit l'acte et le type de cycle. Il ne reprend pas l'objectif ni le résumé.
+
+> **Suivi as-built — 06/12/2026, Journal.** `decisionPresentation` contextualise la décision sans l'autoriser. `cycleObjective` porte le travail du cycle, pas la phrase d'ouverture. `RECORD_DECISION` ne répète pas un choix déjà porté par `RETAIN_TRAJECTORY` ou `OPEN_CYCLE`.
+
+> **Suivi as-built — 06/12/2026, option B.** Pour un acte ordinaire, la qualification canonique est `REQUEST_EFFECT` avec l'opération et ses paramètres. `humanAct` est retiré du contrat courant. La cible de rétention est `objectRef`. Un statut de condition absent n'est pas une absence qualifiée. Ce suivi ne modifie pas SEM-01–08.
+
+> **Suivi as-built — 06/12/2026.** Nora qualifie l'autorisation, sa portée, sa cible et les conditions. Studio vérifie les préconditions applicatives et les conditions objectivement vérifiables. `NONE` est une absence de condition explicitement qualifiée. `OPEN`, `UNVERIFIABLE`, `SATISFIED`, un statut absent ou incohérent sur un effet sensible ne deviennent pas une autorisation. Une préparation n'est pas une autorisation. Une publication n'est pas un merge. Ce suivi ne modifie pas SEM-01–08.
+
 > **Suivi as-built — 03/12/2026, continuité du lot B.** La révision transmise avec une qualification est celle qui l'a produite. Un échec technique ne crée pas `AWAIT_PILOT`. Une attente déjà établie reste opposable à une relance autonome, et un nouvel acte du Pilote peut la lever. Ce suivi ne modifie pas SEM-01–08.
 
 > **Suivi as-built — 03/12/2026.** La réutilisation d'une qualification après une frontière technique dépend de la filiation du travail courant (`proposedCognitiveWorkId`, relation structurée, révision du checkpoint). L'inclusion entre formulations n'est plus une preuve. Ce suivi ne modifie pas SEM-01–08 ni le contrat validé.

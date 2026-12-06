@@ -74,6 +74,8 @@ export type PilotageRequestBody = {
   targetKind?: string;
   targetRef?: string;
   statement?: string;
+  /** Studio-verified anchor JSON. Ignored unless produced by admission. */
+  expressionAnchor?: string | null;
   balanceNote?: string;
   /** Stable id of one human gesture. Reused on retry; a new gesture sends a new id. */
   actInstanceId?: string;
@@ -113,6 +115,8 @@ export type ClassifiedCommand = {
   targetKind: string;
   targetRef: string;
   statement: string;
+  /** Studio-verified human expression anchor. Null for historical and explicit panel acts. */
+  expressionAnchor: string | null;
   balanceNote: string;
   actInstanceId: string;
   objectRef: string;

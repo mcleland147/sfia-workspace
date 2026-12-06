@@ -436,6 +436,8 @@ export const humanDecisions = pgTable(
     statement: text("statement").notNull().default(""),
     state: text("state").notNull(), // APPLICABLE | REVISED | REVOKED | SUPERSEDED
     effectConditions: text("effect_conditions"),
+    /** Verified excerpts of the pilot message. Null means historical, not false. */
+    humanExpressionAnchor: text("human_expression_anchor"),
     supersedesDecisionId: text("supersedes_decision_id"),
     revokesDecisionId: text("revokes_decision_id"),
     liftsRestrictionId: text("lifts_restriction_id"),
@@ -1333,4 +1335,4 @@ export const pilotSpaceOrganization = pgTable(
 );
 
 /** Declarative expected revision. It does not observe a live database. */
-export const schemaRevision = "031_realization_continuity_operations";
+export const schemaRevision = "032_human_expression_anchor";

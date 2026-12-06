@@ -4,6 +4,10 @@
  */
 import { z } from "zod";
 import {
+  humanActRequired,
+  operationAlwaysNeedsExplicitGesture,
+} from "@/domains/pilotage/human-act-admission";
+import {
   PILOTAGE_OPERATIONS,
   type PilotageOperation,
 } from "@/domains/pilotage/types";
@@ -90,6 +94,26 @@ export const PilotageOperationSchema = z.enum(
  */
 export const LIVE_PROSE_HARD_MAX = 2000;
 
+/**
+ * Optional editorial reading. Each contribution stands alone.
+ * A missing title does not discard a motivation. The object is not an authority.
+ */
+export const DecisionPresentationSchema = z
+  .object({
+    title: z.string().max(80).optional(),
+    summary: z.string().max(240).optional(),
+    expressedMotivation: z.string().max(2000).optional(),
+    contextualAnalysis: z.string().max(2000).optional(),
+  })
+  .strict();
+
+const PRESENTATION_LIMITS = {
+  title: 80,
+  summary: 240,
+  expressedMotivation: 2000,
+  contextualAnalysis: 2000,
+} as const;
+
 export const QualifiedIntentItemSchema = z.object({
   id: z.string().min(1).max(64),
   capabilityId: StudioCapabilityIdSchema,
@@ -106,6 +130,11 @@ export const QualifiedIntentItemSchema = z.object({
       /** Soft target ~240. */
       pathHint: z.string().max(LIVE_PROSE_HARD_MAX).optional(),
       cycleType: z.string().max(64).optional(),
+      /**
+       * Business result of the cycle's work. Distinct from the opening
+       * statement and from the intent summary. Absent means not yet established.
+       */
+      cycleObjective: z.string().max(LIVE_PROSE_HARD_MAX).optional(),
       toCycleType: z.string().max(64).optional(),
       methodRef: z.string().max(120).optional(),
       methodVersion: z.string().max(64).optional(),
@@ -113,10 +142,16 @@ export const QualifiedIntentItemSchema = z.object({
       decisionHint: z.string().max(LIVE_PROSE_HARD_MAX).optional(),
       decisionId: z.string().max(120).optional(),
       objectRef: z.string().max(120).optional(),
+      /** Version token Nora explicitly qualified. Studio reads the durable state when it is absent. */
+      objectVersion: z.string().max(80).optional(),
+      /** Base branch of a publication, when Nora qualified one. Not a sentence extract. */
+      baseBranch: z.string().max(200).optional(),
       /** Soft target ~500. */
       statement: z.string().max(LIVE_PROSE_HARD_MAX).optional(),
       /** Soft target ~240. */
       publicationPath: z.string().max(LIVE_PROSE_HARD_MAX).optional(),
+      /** Publication head branch named by Nora. Format is checked against the plan, not the sentence. */
+      publicationBranch: z.string().max(200).optional(),
       /** Explicit PR number for d7.merge_publication — never invent. */
       prNumber: z.number().int().positive().max(999999).optional(),
       /** owner/name for merge target when the Pilote named a repository. */
@@ -230,6 +265,12 @@ export const QualifiedIntentItemSchema = z.object({
       subjectOrganization: z.enum(["MERGE", "SPLIT", "DETACH"]).optional(),
       mergeSourceSubjectId: z.string().max(120).optional(),
       /**
+       * Durable métier orientation of a proposed trajectory.
+       * Distinct from intent.summary, which describes the request.
+       * Nora produces it. Studio stores it without rewriting.
+       */
+      trajectoryOrientation: z.string().max(2000).optional(),
+      /**
        * E1-REL-05 — structured trajectory forecast steps for PROPOSE_TRAJECTORY.
        * Durable qualification only — never invented from free body.
        */
@@ -253,6 +294,19 @@ export const QualifiedIntentItemSchema = z.object({
       productionInstruction: z.string().min(1).max(100_000).optional(),
       /** C18 — specific acceptance criteria for prepare_cursor_contract (≠ remainingWork). */
       acceptanceCriteria: z.array(z.string().min(1).max(LIVE_PROSE_HARD_MAX)).max(40).optional(),
+      /**
+       * Nora's editorial reading of a human decision. Not an authority field.
+       * Studio stores it beside the decision; it does not change the official statement.
+       */
+      decisionPresentation: DecisionPresentationSchema.optional(),
+      /**
+       * Nora's relation to an existing acquis. Studio does not infer it from wording.
+       * EQUIVALENT requires an existing acquis id. A different wording is not merged.
+       */
+      knowledgeRelation: z
+        .enum(["DISTINCT", "EQUIVALENT", "COMPLEMENT", "CONTRADICTION", "REVISION"])
+        .optional(),
+      equivalentAcquisId: z.string().max(120).optional(),
     })
     .strict()
     .default({}),
@@ -507,12 +561,36 @@ export const NoraTurnQualificationSchema = z.object({
     )
     .max(12)
     .optional(),
+  /**
+   * Server-owned reason for a detached documentProposal.
+   * Absent from the provider output schemas: a model value is not an
+   * admission authority. Studio writes it only after its own structural detach.
+   */
+  documentProposalIsolation: z.string().min(1).max(160).optional(),
+  /**
+   * Server record of editorial normalisation. Omitted from provider schemas.
+   * A model-supplied value is ignored on the live path.
+   */
+  editorialProduction: z
+    .array(
+      z
+        .object({
+          intentId: z.string().min(1).max(64),
+          outcome: z.enum(["ABSENT", "UNUSABLE", "PARTIAL", "USABLE"]),
+          droppedFields: z.array(z.string().max(40)).max(4),
+        })
+        .strict(),
+    )
+    .max(12)
+    .optional(),
 });
 export type NoraTurnQualification = z.infer<typeof NoraTurnQualificationSchema>;
 
 /** Agents SDK outputType — WRITE canonical-v1 only (A3). */
 export const NoraTurnQualificationAgentSchema = NoraTurnQualificationSchema.omit({
   intentAdmissionRefusals: true,
+  documentProposalIsolation: true,
+  editorialProduction: true,
 }).extend({
   visualComposition: VisualCompositionAgentOutputSchema.optional(),
 });
@@ -527,6 +605,8 @@ export const NoraTurnQualificationLiveOutputSchema =
   NoraTurnQualificationSchema.omit({
     visualComposition: true,
     intentAdmissionRefusals: true,
+    documentProposalIsolation: true,
+    editorialProduction: true,
   });
 
 export type QualificationValidation =
@@ -562,15 +642,59 @@ export function detachUnusablePreparationTitle(raw: unknown): unknown {
  * that is null or outside the admitted enum is omitted, with its explanation.
  * No label is invented. This is not a schema relaxation.
  */
+export type DocumentProposalIsolation = {
+  /** Stable Studio reason. Null when the proposal is kept or was only a null absence. */
+  reason: string | null;
+  /** True when an invalid proposal was removed so the rest of the envelope can be read. */
+  detached: boolean;
+};
+
+/**
+ * A documentProposal that cannot satisfy DocumentProposalSchema is not repaired.
+ * Null is treated as ordinary absence. A proposal kept beside documentSource
+ * stays in place so the source/proposal conflict remains visible.
+ */
+export function isolateInvalidDocumentProposal(
+  record: Record<string, unknown>,
+): DocumentProposalIsolation {
+  if (!("documentProposal" in record)) return { reason: null, detached: false };
+  const proposal = record.documentProposal;
+  if (proposal === undefined) return { reason: null, detached: false };
+  if (proposal === null) {
+    delete record.documentProposal;
+    return { reason: null, detached: false };
+  }
+  const parsed = DocumentProposalSchema.safeParse(proposal);
+  if (parsed.success) return { reason: null, detached: false };
+  if (record.documentSource != null) return { reason: null, detached: false };
+  const issue = parsed.error.issues[0];
+  const path = (issue?.path ?? []).map((part) => String(part)).join(".") || "shape";
+  const code = issue?.code ?? "invalid";
+  delete record.documentProposal;
+  return { reason: `DOCUMENT_PROPOSAL_INVALID:${path}:${code}`, detached: true };
+}
+
 export function prepareLiveStructuredOutput(raw: unknown): {
   value: unknown;
   detachedTitle: boolean;
   detachedAssessment: boolean;
+  documentProposalDetachReason: string | null;
+  adjusted: boolean;
+  editorialProduction: EditorialProductionRecord[];
 } {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-    return { value: raw, detachedTitle: false, detachedAssessment: false };
+    return {
+      value: raw,
+      detachedTitle: false,
+      detachedAssessment: false,
+      documentProposalDetachReason: null,
+      adjusted: false,
+      editorialProduction: [],
+    };
   }
   const record = { ...(raw as Record<string, unknown>) };
+  const editorialProduction = collectEditorialProduction(record, [], false);
+  const detachedEditorial = detachUnusableDecisionPresentations(record);
   let detachedTitle = false;
   let detachedAssessment = false;
   const title = record.suggestedPreparationTitle;
@@ -588,10 +712,29 @@ export function prepareLiveStructuredOutput(raw: unknown): {
     delete record.preparationAssessmentExplanation;
     detachedAssessment = true;
   }
-  if (!detachedTitle && !detachedAssessment) {
-    return { value: raw, detachedTitle: false, detachedAssessment: false };
+  const beforeProposal = record.documentProposal;
+  const isolated = isolateInvalidDocumentProposal(record);
+  const proposalChanged = record.documentProposal !== beforeProposal;
+  const adjusted =
+    detachedTitle || detachedAssessment || isolated.detached || proposalChanged || detachedEditorial;
+  if (!adjusted) {
+    return {
+      value: raw,
+      detachedTitle: false,
+      detachedAssessment: false,
+      documentProposalDetachReason: null,
+      adjusted: false,
+      editorialProduction,
+    };
   }
-  return { value: record, detachedTitle, detachedAssessment };
+  return {
+    value: record,
+    detachedTitle,
+    detachedAssessment,
+    documentProposalDetachReason: isolated.reason,
+    adjusted: true,
+    editorialProduction,
+  };
 }
 
 const STRUCTURED_PATH = /^[A-Za-z0-9_.\[\]]{1,160}$/;
@@ -604,6 +747,8 @@ export type StructuredOutputInspection = {
   rule: string | null;
   detachedTitle: boolean;
   detachedAssessment: boolean;
+  documentProposalDetachReason: string | null;
+  adjusted: boolean;
 };
 
 /** Structural rejection only — never the model payload or issue message. */
@@ -619,18 +764,26 @@ export function inspectLiveStructuredOutput(text: string): StructuredOutputInspe
       rule: "json_parse",
       detachedTitle: false,
       detachedAssessment: false,
+      documentProposalDetachReason: null,
+      adjusted: false,
     };
   }
   const prepared = prepareLiveStructuredOutput(parsed);
   const local = NoraTurnQualificationLiveOutputSchema.safeParse(prepared.value);
+  const detachPath = prepared.documentProposalDetachReason
+    ?.split(":")
+    .slice(1, -1)
+    .join(".");
   if (local.success) {
     return {
       jsonValid: true,
       locallyValid: true,
-      path: null,
-      rule: null,
+      path: detachPath && STRUCTURED_PATH.test(detachPath) ? detachPath : null,
+      rule: prepared.documentProposalDetachReason ? "document_proposal_isolated" : null,
       detachedTitle: prepared.detachedTitle,
       detachedAssessment: prepared.detachedAssessment,
+      documentProposalDetachReason: prepared.documentProposalDetachReason,
+      adjusted: prepared.adjusted,
     };
   }
   const issue = local.error.issues[0];
@@ -645,11 +798,223 @@ export function inspectLiveStructuredOutput(text: string): StructuredOutputInspe
     rule,
     detachedTitle: prepared.detachedTitle,
     detachedAssessment: prepared.detachedAssessment,
+    documentProposalDetachReason: prepared.documentProposalDetachReason,
+    adjusted: prepared.adjusted,
   };
 }
 
-export function validateNoraTurnQualification(raw: unknown): QualificationValidation {
-  const parsed = NoraTurnQualificationSchema.safeParse(detachUnusablePreparationTitle(raw));
+/** Keep each valid editorial contribution. Drop the object only when none remains. */
+function sanitizeDecisionPresentation(value: unknown): Record<string, string> | null {
+  return presentationFieldReport(value).kept;
+}
+
+/** A presentation that fails its own schema is dropped. It does not reject the turn. */
+function detachUnusableDecisionPresentations(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const intents = (value as { intents?: unknown }).intents;
+  if (!Array.isArray(intents)) return false;
+  let changed = false;
+  for (const intent of intents) {
+    if (!intent || typeof intent !== "object") continue;
+    const parameters = (intent as { parameters?: unknown }).parameters;
+    if (!parameters || typeof parameters !== "object") continue;
+    if ("decisionPresentation" in parameters) {
+      const kept = sanitizeDecisionPresentation(
+        (parameters as { decisionPresentation?: unknown }).decisionPresentation,
+      );
+      if (!kept) {
+        delete (parameters as { decisionPresentation?: unknown }).decisionPresentation;
+        changed = true;
+      } else {
+        (parameters as { decisionPresentation?: unknown }).decisionPresentation = kept;
+        changed = true;
+      }
+    }
+    if ("humanAct" in parameters) {
+      delete (parameters as { humanAct?: unknown }).humanAct;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+const DECISION_PILOTAGE_OPERATIONS = new Set([
+  "RETAIN_TRAJECTORY",
+  "OPEN_CYCLE",
+  "CLOSE_CYCLE",
+  "TRANSITION_CYCLE",
+  "RECORD_DECISION",
+  "REVISE_DECISION",
+]);
+
+export type EditorialProductionRecord = {
+  intentId: string;
+  outcome: "ABSENT" | "UNUSABLE" | "PARTIAL" | "USABLE";
+  droppedFields: string[];
+};
+
+function presentationFieldReport(value: unknown): {
+  kept: Record<string, string> | null;
+  droppedFields: string[];
+} {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return { kept: null, droppedFields: [] };
+  }
+  const source = value as Record<string, unknown>;
+  const kept: Record<string, string> = {};
+  const droppedFields: string[] = [];
+  for (const key of Object.keys(PRESENTATION_LIMITS) as Array<keyof typeof PRESENTATION_LIMITS>) {
+    if (!(key in source)) continue;
+    const raw = source[key];
+    if (typeof raw !== "string") {
+      droppedFields.push(key);
+      continue;
+    }
+    const text = raw.trim();
+    if (!text || text.length > PRESENTATION_LIMITS[key]) {
+      droppedFields.push(key);
+      continue;
+    }
+    kept[key] = text;
+  }
+  return { kept: Object.keys(kept).length > 0 ? kept : null, droppedFields };
+}
+
+function collectEditorialProduction(
+  value: unknown,
+  prior: EditorialProductionRecord[],
+  preserveUnusable: boolean,
+): EditorialProductionRecord[] {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return [];
+  const intents = (value as { intents?: unknown }).intents;
+  if (!Array.isArray(intents)) return [];
+  const out: EditorialProductionRecord[] = [];
+  for (const intent of intents) {
+    if (!intent || typeof intent !== "object") continue;
+    const intentId = (intent as { id?: unknown }).id;
+    if (typeof intentId !== "string" || !intentId.trim()) continue;
+    const parameters = (intent as { parameters?: unknown }).parameters;
+    if (!parameters || typeof parameters !== "object") continue;
+    const operation = (parameters as { pilotageOperation?: unknown }).pilotageOperation;
+    if (typeof operation !== "string" || !DECISION_PILOTAGE_OPERATIONS.has(operation)) continue;
+    const hasKey = "decisionPresentation" in parameters;
+    const report = hasKey
+      ? presentationFieldReport(
+          (parameters as { decisionPresentation?: unknown }).decisionPresentation,
+        )
+      : { kept: null, droppedFields: [] as string[] };
+    let outcome: EditorialProductionRecord["outcome"] = "ABSENT";
+    if (!hasKey) outcome = "ABSENT";
+    else if (!report.kept) outcome = "UNUSABLE";
+    else if (report.droppedFields.length > 0) outcome = "PARTIAL";
+    else outcome = "USABLE";
+    out.push({ intentId, outcome, droppedFields: report.droppedFields });
+  }
+  return out;
+}
+
+function presentationForIntent(record: unknown, intentId: string): unknown {
+  if (!record || typeof record !== "object" || Array.isArray(record)) return undefined;
+  const intents = (record as { intents?: unknown }).intents;
+  if (!Array.isArray(intents)) return undefined;
+  for (const intent of intents) {
+    if (!intent || typeof intent !== "object") continue;
+    if ((intent as { id?: unknown }).id !== intentId) continue;
+    const parameters = (intent as { parameters?: unknown }).parameters;
+    if (!parameters || typeof parameters !== "object") return undefined;
+    if (!("decisionPresentation" in parameters)) return undefined;
+    return (parameters as { decisionPresentation?: unknown }).decisionPresentation;
+  }
+  return undefined;
+}
+
+function droppedFieldsStillAbsent(presentation: unknown, droppedFields: string[]): boolean {
+  if (!presentation || typeof presentation !== "object" || Array.isArray(presentation)) return true;
+  const source = presentation as Record<string, unknown>;
+  return droppedFields.every((field) => {
+    const raw = source[field];
+    return typeof raw !== "string" || !raw.trim();
+  });
+}
+
+/** Keep a server note only when the current object still matches that observation. */
+function reconcileStudioEditorialNotes(
+  fresh: EditorialProductionRecord[],
+  prior: EditorialProductionRecord[],
+  record: unknown,
+  preservePrior: boolean,
+): EditorialProductionRecord[] {
+  if (!preservePrior) return fresh;
+  return fresh.map((item) => {
+    const previous = prior.find((row) => row.intentId === item.intentId);
+    if (!previous) return item;
+    const presentation = presentationForIntent(record, item.intentId);
+    if (
+      item.outcome === "ABSENT" &&
+      previous.outcome === "UNUSABLE" &&
+      presentation == null
+    ) {
+      return previous;
+    }
+    if (
+      item.outcome === "USABLE" &&
+      previous.outcome === "PARTIAL" &&
+      previous.droppedFields.length > 0 &&
+      droppedFieldsStillAbsent(presentation, previous.droppedFields)
+    ) {
+      return previous;
+    }
+    if (
+      item.outcome === previous.outcome &&
+      item.droppedFields.join("|") === previous.droppedFields.join("|")
+    ) {
+      return previous;
+    }
+    return item;
+  });
+}
+
+function sourceForQualificationParse(
+  raw: unknown,
+  options?: { preserveServerEditorialNotes?: boolean },
+): unknown {
+  const prepared = prepareLiveStructuredOutput(raw);
+  if (!prepared.value || typeof prepared.value !== "object" || Array.isArray(prepared.value)) {
+    return prepared.value;
+  }
+  const record = { ...(prepared.value as Record<string, unknown>) };
+  const prior = Array.isArray(record.editorialProduction)
+    ? (record.editorialProduction as EditorialProductionRecord[])
+    : [];
+  delete record.editorialProduction;
+  const notes = reconcileStudioEditorialNotes(
+    prepared.editorialProduction,
+    prior,
+    record,
+    options?.preserveServerEditorialNotes === true,
+  );
+  if (notes.length > 0) record.editorialProduction = notes;
+  if (prepared.documentProposalDetachReason) {
+    record.documentProposalIsolation = prepared.documentProposalDetachReason;
+    delete record.documentProposal;
+  } else if (record.documentProposal != null) {
+    // A usable proposal and a supplied isolation flag cannot coexist.
+    // The flag is not an authority the model may attach to a real proposal.
+    delete record.documentProposalIsolation;
+  } else if (
+    typeof record.documentProposalIsolation !== "string" ||
+    !record.documentProposalIsolation.startsWith("DOCUMENT_PROPOSAL_INVALID:")
+  ) {
+    delete record.documentProposalIsolation;
+  }
+  return record;
+}
+
+export function validateNoraTurnQualification(
+  raw: unknown,
+  options?: { preserveServerEditorialNotes?: boolean },
+): QualificationValidation {
+  const parsed = NoraTurnQualificationSchema.safeParse(sourceForQualificationParse(raw, options));
   if (!parsed.success) {
     return { ok: false, reason: `SCHEMA_INVALID:${parsed.error.issues[0]?.message ?? "unknown"}` };
   }
@@ -683,7 +1048,12 @@ export function validateNoraTurnQualification(raw: unknown): QualificationValida
     }
   }
   if (isolatedRefusals.length > 0) {
-    q.intentAdmissionRefusals = isolatedRefusals;
+    const prior = q.intentAdmissionRefusals ?? [];
+    const seen = new Set(prior.map((row) => row.intentId));
+    q.intentAdmissionRefusals = [
+      ...prior,
+      ...isolatedRefusals.filter((row) => !seen.has(row.intentId)),
+    ];
   }
   // C-03: prior source is authoritative; same-turn proposal must not silently compete.
   if (q.documentSource?.kind === "PRIOR_ASSISTANT_MESSAGE" && q.documentProposal) {
@@ -740,6 +1110,9 @@ export function validateNoraTurnQualification(raw: unknown): QualificationValida
       delete (q as { visualComposition?: unknown }).visualComposition;
     }
   }
+  if (q.documentProposalIsolation?.startsWith("DOCUMENT_PROPOSAL_INVALID:")) {
+    applyDocumentProposalIsolation(q, q.documentProposalIsolation);
+  }
   expandAdmissionDependencyBlocks(q);
   return { ok: true, value: q };
 }
@@ -771,6 +1144,83 @@ function expandAdmissionDependencyBlocks(q: NoraTurnQualification): void {
   if (extra.length > 0) {
     q.intentAdmissionRefusals = [...(q.intentAdmissionRefusals ?? []), ...extra];
   }
+}
+
+/**
+ * Refuse a human act whose structured posture is absent or not established.
+ * The pilot message is not read. Dependencies of a refused act stay blocked.
+ */
+export function refuseUnestablishedHumanActs(q: NoraTurnQualification): void {
+  if (q.status !== "QUALIFIED") return;
+  const existing = new Set((q.intentAdmissionRefusals ?? []).map((row) => row.intentId));
+  const added: Array<{ intentId: string; reason: string }> = [];
+  for (const intent of q.intents) {
+    if (existing.has(intent.id)) continue;
+    if (intent.mode !== "REQUEST_EFFECT") continue;
+    const operation = intent.parameters.pilotageOperation;
+    if (!operation || !operationAlwaysNeedsExplicitGesture(operation)) continue;
+    if (!humanActRequired(operation)) continue;
+    added.push({
+      intentId: intent.id,
+      reason: `HUMAN_ACT_EXPLICIT:${intent.id}`.slice(0, 240),
+    });
+  }
+  if (added.length === 0) return;
+  q.intentAdmissionRefusals = [...(q.intentAdmissionRefusals ?? []), ...added].slice(0, 12);
+  expandAdmissionDependencyBlocks(q);
+}
+
+/** Studio-owned reason kept on the qualification the service actually executes. */
+export function documentProposalIsolationReason(
+  q: NoraTurnQualification,
+): string | null {
+  const stored = q.documentProposalIsolation;
+  if (typeof stored === "string" && stored.startsWith("DOCUMENT_PROPOSAL_INVALID:")) {
+    return stored;
+  }
+  return null;
+}
+
+/**
+ * Attach the detach reason to the qualification Studio executes.
+ * Documentary intents that needed the proposal are refused. Their dependents
+ * stay blocked. No title, body, or merge mode is invented.
+ */
+export function applyDocumentProposalIsolation(
+  q: NoraTurnQualification,
+  reason: string | null | undefined,
+): NoraTurnQualification {
+  if (!reason || !reason.startsWith("DOCUMENT_PROPOSAL_INVALID:")) return q;
+  q.documentProposalIsolation = reason.slice(0, 160);
+  delete q.documentProposal;
+  const existing = new Set((q.intentAdmissionRefusals ?? []).map((row) => row.intentId));
+  const added: Array<{ intentId: string; reason: string }> = [];
+  for (const intent of q.intents) {
+    if (existing.has(intent.id)) continue;
+    if (
+      !DOCUMENTARY_CAPS.has(intent.capabilityId) ||
+      (intent.mode !== "REQUEST_EFFECT" && intent.mode !== "PREPARE")
+    ) {
+      continue;
+    }
+    added.push({
+      intentId: intent.id,
+      reason: `${reason}:${intent.id}`.slice(0, 240),
+    });
+  }
+  if (added.length > 0) {
+    q.intentAdmissionRefusals = [...(q.intentAdmissionRefusals ?? []), ...added].slice(0, 12);
+    expandAdmissionDependencyBlocks(q);
+  }
+  return q;
+}
+
+export function admittedIntentByCapability(
+  q: NoraTurnQualification,
+  capabilityId: StudioCapabilityId,
+): QualifiedIntentItem | undefined {
+  const blocked = refusedIntentIds(q);
+  return q.intents.find((intent) => intent.capabilityId === capabilityId && !blocked.has(intent.id));
 }
 
 export function unavailableQualification(reason: string, replyDraft = ""): NoraTurnQualification {
@@ -886,10 +1336,13 @@ export type DurablePilotageBinding = {
   methodVersion?: string;
   decisionId?: string;
   objectRef?: string;
+  objectVersion?: string;
   statement?: string;
   restrictionKindHint?: string;
   restrictionTargetRefHint?: string;
   objective?: string;
+  /** Métier orientation of a proposal. Not the intent summary. */
+  trajectoryOrientation?: string;
   /** Structured forecast from durable qualification (PROPOSE_TRAJECTORY). */
   forecastSteps?: Array<{
     order?: number;
@@ -897,6 +1350,12 @@ export type DurablePilotageBinding = {
     rationale?: string;
     certainty?: "QUALIFIED" | "ENVISIONED" | "HYPOTHESIS";
   }>;
+  decisionPresentation?: {
+    title?: string;
+    summary?: string;
+    expressedMotivation?: string;
+    contextualAnalysis?: string;
+  };
 };
 
 function pilotageBindingFromIntent(
@@ -917,11 +1376,20 @@ function pilotageBindingFromIntent(
     methodVersion: intent.parameters.methodVersion,
     decisionId: intent.parameters.decisionId,
     objectRef: intent.parameters.objectRef,
+    objectVersion: intent.parameters.objectVersion,
     statement: intent.parameters.statement,
     restrictionKindHint: intent.parameters.restrictionKindHint,
     restrictionTargetRefHint: intent.parameters.restrictionTargetRefHint,
-    objective: intent.summary,
+    objective:
+      operation === "OPEN_CYCLE" || operation === "TRANSITION_CYCLE"
+        ? intent.parameters.cycleObjective
+        : intent.summary,
     forecastSteps: intent.parameters.forecastSteps,
+    trajectoryOrientation:
+      operation === "PROPOSE_TRAJECTORY"
+        ? intent.parameters.trajectoryOrientation?.trim() || undefined
+        : undefined,
+    decisionPresentation: intent.parameters.decisionPresentation,
   };
 }
 
@@ -1056,10 +1524,17 @@ export type SemanticStudioProjection = {
       };
   publication: {
     wantsPublish: boolean;
+    /** Technical plan may be prepared. This is not an authorization to execute. */
+    mayPrepare: boolean;
+    /** Clear, unconditional REQUEST_EFFECT that the existing conversational path may authorize. */
+    mayAuthorize: boolean;
+    conditionStatus: StructuredConditionStatus;
+    conditionText: string | null;
     needsExplicitPath: boolean;
     path: string | null;
     targetPath: string | null;
     targetBranch: string | null;
+    publicationBranch: string | null;
     documentHint: string | null;
     objectRef: string | null;
     repositoryHint: string | null;
@@ -1072,11 +1547,41 @@ export type SemanticStudioProjection = {
     repositoryHint: string | null;
     clarify: string | null;
     capabilityId: "d7.merge_publication" | null;
-    conditionStatus: "NONE" | "OPEN" | "SATISFIED" | "UNVERIFIABLE";
+    conditionStatus: StructuredConditionStatus;
     conditionText: string | null;
   };
   simpleDialogue: boolean;
 };
+
+export type StructuredConditionStatus =
+  | "NONE"
+  | "OPEN"
+  | "SATISFIED"
+  | "UNVERIFIABLE"
+  | "UNQUALIFIED";
+
+/**
+ * Only an explicit NONE is the qualified absence of a condition.
+ * A missing status is not that absence. SATISFIED is not a proof.
+ */
+export function structuredEffectCondition(parameters: {
+  effectCondition?: string | null;
+  effectConditionStatus?: string | null;
+}): { status: StructuredConditionStatus; text: string | null; blocksImmediate: boolean } {
+  const text = parameters.effectCondition?.trim() || null;
+  const raw = parameters.effectConditionStatus?.trim() || null;
+  const known =
+    raw === "NONE" || raw === "OPEN" || raw === "SATISFIED" || raw === "UNVERIFIABLE";
+  let status: StructuredConditionStatus;
+  if (raw == null) status = "UNQUALIFIED";
+  else if (!known || (raw === "NONE" && text)) status = "OPEN";
+  else status = raw;
+  return {
+    status,
+    text: status === "NONE" ? null : text,
+    blocksImmediate: status !== "NONE",
+  };
+}
 
 export function projectStudioEffects(q: NoraTurnQualification): SemanticStudioProjection {
   const effects = effectIntents(q);
@@ -1160,12 +1665,28 @@ export function projectStudioEffects(q: NoraTurnQualification): SemanticStudioPr
     : null;
 
   const path = publish?.parameters.publicationPath?.trim() || publish?.parameters.pathHint?.trim() || null;
+  const publicationCondition = structuredEffectCondition(publish?.parameters ?? {});
+  const publicationMode = publish?.mode;
+  const publicationIsWrite =
+    publish?.capabilityId === "d7.prepare_publication" ||
+    publish?.capabilityId === "d7.dispatch_publication";
+  const mayPrepare = Boolean(
+    publicationIsWrite && (publicationMode === "PREPARE" || publicationMode === "REQUEST_EFFECT"),
+  );
+  const mayAuthorize = Boolean(
+    mayPrepare && publicationMode === "REQUEST_EFFECT" && !publicationCondition.blocksImmediate,
+  );
   const publication = {
-    wantsPublish: Boolean(publish),
+    wantsPublish: mayPrepare,
+    mayPrepare,
+    mayAuthorize,
+    conditionStatus: publicationCondition.status,
+    conditionText: publicationCondition.text,
     needsExplicitPath: Boolean(publish) && !path,
     path,
     targetPath: path,
-    targetBranch: null as string | null,
+    targetBranch: publish?.parameters.baseBranch?.trim() || null,
+    publicationBranch: publish?.parameters.publicationBranch?.trim() || null,
     documentHint:
       publish?.parameters.documentHint?.trim() ||
       reviseDoc?.parameters.documentHint?.trim() ||
@@ -1182,22 +1703,11 @@ export function projectStudioEffects(q: NoraTurnQualification): SemanticStudioPr
       ? Math.trunc(mergePrRaw)
       : null;
   const mergeRepo = mergePub?.parameters.repositoryFullName?.trim() || null;
-  const conditionText = mergePub?.parameters.effectCondition?.trim() || null;
-  const conditionStatusRaw = mergePub?.parameters.effectConditionStatus;
-  const conditionStatus: SemanticStudioProjection["merge"]["conditionStatus"] =
-    conditionStatusRaw === "OPEN" ||
-    conditionStatusRaw === "SATISFIED" ||
-    conditionStatusRaw === "UNVERIFIABLE"
-      ? conditionStatusRaw
-      : conditionText
-        ? "OPEN"
-        : "NONE";
+  const mergeCondition = structuredEffectCondition(mergePub?.parameters ?? {});
+  const conditionText = mergeCondition.text;
+  const conditionStatus = mergeCondition.status;
   // Open condition ⇒ no immediate merge effect from projection.
-  const mergeWantsImmediate =
-    Boolean(mergePub) &&
-    conditionStatus !== "OPEN" &&
-    conditionStatus !== "UNVERIFIABLE" &&
-    conditionStatus !== "SATISFIED";
+  const mergeWantsImmediate = Boolean(mergePub) && !mergeCondition.blocksImmediate;
   const mergeClarify =
     mergePub && !mergePr
       ? "Numéro de PR documentaire manquant pour le merge."
@@ -1249,6 +1759,8 @@ export type KnowledgeCapitalisationProposal = {
   parentSubjectId?: string;
   continuityReason?: string;
   supersedesAcquisId?: string;
+  knowledgeRelation?: "DISTINCT" | "EQUIVALENT" | "COMPLEMENT" | "CONTRADICTION" | "REVISION";
+  equivalentAcquisId?: string;
   resolvesOpenPointId?: string;
   revisesOpenPointId?: string;
   relevantAcquisIds?: string[];
@@ -1335,6 +1847,8 @@ export function extractKnowledgeProposals(
         parentSubjectId: intent.parameters.parentSubjectId?.trim() || undefined,
         continuityReason: intent.parameters.continuityReason?.trim() || undefined,
         supersedesAcquisId: intent.parameters.supersedesAcquisId?.trim() || undefined,
+        knowledgeRelation: intent.parameters.knowledgeRelation,
+        equivalentAcquisId: intent.parameters.equivalentAcquisId?.trim() || undefined,
         resolvesOpenPointId: intent.parameters.resolvesOpenPointId?.trim() || undefined,
         revisesOpenPointId: intent.parameters.revisesOpenPointId?.trim() || undefined,
         relevantAcquisIds: intent.parameters.relevantAcquisIds?.filter(Boolean),

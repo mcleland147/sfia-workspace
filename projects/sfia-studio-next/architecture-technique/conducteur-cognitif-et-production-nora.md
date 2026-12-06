@@ -1,3 +1,45 @@
+# Arbitrage cible — 05/12/2026 — exclusivité cognitive de Nora et neutralité linguistique de Studio
+
+**VALIDATED IN CONTENT BY MORRIS.** Construction livrée après `89e6f207`. Voir [décision](../governance/decisions/2026-12-05-exclusivite-cognitive-nora.md) et [cartographie et contrat technique](nora/cartographie-et-contrat-neutralite-linguistique-studio.md).
+
+**Suivi as-built — 06/12/2026, Journal.** Pour chaque décision, Nora qualifie un titre, un résumé et, lorsqu'ils sont établis, la motivation du Pilote ou sa propre lecture. Ce n'est pas une seconde autorisation. L'objectif d'un cycle décrit le travail à produire.
+
+**Suivi as-built — 06/12/2026, option B.** Nora n'a pas à répéter un acte ordinaire dans un second objet. Studio exécute l'intention qualifiée lorsque le contrat de la capacité et les préconditions le permettent. Une demande conditionnelle, une préparation et un refus ne sont pas convertis en engagement inverse.
+
+**Suivi as-built — 06/12/2026.** Le correctif après `76f6095b` retire la confrontation lexicale, les signaux vides et les fragments du contrat courant. Le contexte initial donne à Nora les trajectoires proposées et retenue, leurs identifiants, versions, étapes dans l'ordre et objectifs. Une liste bornée ou un texte tronqué est annoncé. Nora qualifie elle-même confirmation, contradiction, complément, révision, autorisation et conditions. Studio n'ajoute pas de seconde confirmation lorsque cette qualification est claire et que les règles permettent l'exécution conversationnelle.
+
+Nora est seule responsable de comprendre et qualifier le langage naturel, y compris posture, choix, motivations, conditions et référents. Studio consomme la qualification structurée liée au tour authentifié, contrôle droits, contrats, objets, états, versions, restrictions, dépendances, ownership et exécute les effets propriétaires. Aucun fragment ou extrait obligatoire, contrôle lexical, requalification, veto linguistique ni fallback ; supprimer effectivement les mécanismes et stubs concernés, non les désactiver. La traçabilité serveur ne constitue pas une interprétation. Les décisions restent humaines. Préserver gestes explicites sensibles, mandats et gates D7/D9 ; pas d'affaiblissement ni d'autorisation inventée. Exposer le contexte D5 durable à Nora. Ne pas ajouter de moteur ni boucle cognitive systématique. La qualification de motivation D4 reste distincte de l'autorité D6. Les notes ci-dessous décrivent des états historiques as-built ; les exigences d'ancrage textuel sont supersédées pour la cible, pas déclarées déjà supprimées du code.
+
+# Note factuelle — 05/12/2026 — attribution de la motivation
+
+`decisionPresentation.supportFragments` cite des extraits du message persisté. Studio ne marque `pilot_confirmation` que si chaque extrait y figure et qu'un message USER existe. Sinon la motivation proposée est conservée comme analyse de Nora. Une présentation inutilisable est retirée avant la validation et ne rejette pas la qualification. Une relation `EQUIVALENT` combinée à une révision est refusée. Le texte restitué d'une décision est celui enregistré par le propriétaire. Aucun second appel fournisseur n'est ajouté.
+
+# Note factuelle — 05/12/2026 — production éditoriale du même tour
+
+`decisionPresentation` est une lecture de Nora, pas un champ d'autorité. Elle est demandée pour chaque décision typée et reste facultative. Studio l'écrit après la décision lorsqu'elle est exploitable. S'il n'y en a pas, la décision reste et le tour dit que la présentation n'a pas pu être établie. Une proposition de trajectoire porte `trajectoryOrientation`, distincte du résumé de la demande. Aucun second appel fournisseur n'est ajouté.
+
+`decisionPresentation` est une lecture de Nora, pas un champ d'autorité. Studio l'écrit dans une révision d'explication après la décision. L'absence de motivation reste dite, elle n'est pas inventée. Aucun second appel fournisseur n'est ajouté.
+
+# Note factuelle — 05/12/2026 — la rétention suit le référent vérifié
+
+Pour `RETAIN_TRAJECTORY`, l'identité vérifiée est portée par la commande interne. La mutation relit la trajectoire et refuse si elle n'est plus proposée. L'orientation et le forecast retenus sont ceux de cette source. Le client HTTP ne fournit pas cette cible.
+
+# Note factuelle — 05/12/2026 — geste explicite et référent résolu
+
+Nora peut qualifier une levée ou une approbation. Studio refuse l'exécution conversationnelle lorsqu'elle neutralise une protection active. Il résout le référent sur l'état durable avant d'admettre une approbation qui en dépend. Le schéma fournisseur n'ajoute pas de champ d'autorité.
+
+# Note factuelle — 05/12/2026 — admission ancrée
+
+Nora propose `humanAct` (posture et fragments). Studio vérifie les fragments sur le message chargé en base avant l'effet. Le motif documentaire forgé est retiré du JSON fournisseur avant la validation de récupération SDK. Le motif légitime d'un détachement réel est réécrit par Studio.
+
+# Note factuelle — 05/12/2026 — motif d'isolation opposable
+
+`documentProposalIsolation` appartient à `NoraTurnQualificationSchema` et est omis de `NoraTurnQualificationLiveOutputSchema` et de `NoraTurnQualificationAgentSchema`. `validateNoraTurnQualification` est le point qui pose le motif après détachement et qui le relit. Un motif fourni à côté d'une proposition valide est ignoré. Un motif forgé différent du défaut réel est remplacé par le motif Studio. Le tour refusé ne réécrit pas la production cognitive antérieure. L'activité documentaire du refus est `LIMITED`.
+
+# Note factuelle — 05/12/2026 — production documentaire invalide isolée
+
+Une `documentProposal` qui ne satisfait pas son schéma n'invalide plus le reste d'une qualification admissible. Studio ne fabrique pas le titre, le Markdown ni le `mergeMode`. Le motif `DOCUMENT_PROPOSAL_INVALID` reste sur la qualification exécutée. Les intentions documentaires qui en dépendent sont refusées ; les effets indépendants suivent leur propriétaire. Une proposition nulle ou absente reste une absence, pas une production refusée. Si `documentSource` et `documentProposal` sont tous deux présents, l'enveloppe reste rejetée. Le conducteur ne reprend ni la fence ni le corps consolidé pour reconstituer la production refusée. Aucun second appel fournisseur.
+
 # Note factuelle — 05/12/2026 — réception RECETTE et qualification fonctionnelle N03
 
 Sur le candidat `2fcf4c71`, les captures Procura montrent trois décisions humaines distinctes issues d'un nouvel arbitrage naturel, sans cycle actif ; deux sources internes consultées, trois confirmations d'enregistrement et trois lignes de projection Journal DONE, tour COMPLETE. La révision documentaire est proposée puis conservée explicitement par le Pilote (V2 courante, V1 historique). La réponse confirme un effet déjà enregistré sans le relancer ; ce constat ne prouve pas l'idempotence par rejeu. Le contenu reprend les trois règles sans trancher les seuils. Les intentions persistées, la provenance exacte et l'utilisation de D6 comme source d'autorité restent à vérifier ; ne pas déduire une lecture D6 d'une bonne réponse dans le même fil. Aucune modification du contrat normatif ; réserve de couverture transverse mixte D7 maintenue. Références : [livraison RECETTE](https://github.com/mcleland147/sfia-workspace/blob/c4ec89b18aabe3c22508b484ea1148c3097e894a/sfia-review-handoff/latest-chatgpt-review.md), [code candidat](https://github.com/mcleland147/sfia-workspace/tree/2fcf4c718df1e5f0e11cd102514be7ef02202da7/projects/sfia-studio-next), [diagnostic](https://github.com/mcleland147/sfia-workspace/blob/447a9236a0745bf676e66bc960243a362c773eed/sfia-review-handoff/latest-chatgpt-review.md). Preuves de réception : captures Morris Procura du 05/12/2026 (vers 15:22 et 15:32 CET) et proposition de révision revue dans la conversation ChatGPT ; ce ne sont pas des lectures DB.

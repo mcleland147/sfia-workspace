@@ -12,6 +12,11 @@ export type PilotageEffectView = {
   reason?: string | null;
   clarification?: string | null;
   decisionId?: string | null;
+  statement?: string | null;
+  /** Owner-recorded statement. Preferred over the semantic proposal. */
+  officialStatement?: string | null;
+  /** Honest note when the editorial write did not land. Not used when no presentation was produced. */
+  editorialNote?: string | null;
   effects?: Array<{ effectKind?: string; targetRef?: string }> | null;
 } | null;
 
@@ -39,6 +44,12 @@ function operationLabel(op: string | null | undefined): string {
   }
 }
 
+function displayedStatement(effect: NonNullable<PilotageEffectView>): string {
+  const official = (effect.officialStatement ?? "").trim();
+  if (official) return official;
+  return (effect.statement ?? "").trim();
+}
+
 function stripPreEffectHedges(text: string): string {
   return text
     .replace(PRE_EFFECT_PENDING, "")
@@ -50,7 +61,38 @@ function stripPreEffectHedges(text: string): string {
  * Natural métier restitution (MP-11 / Morris 2026-11-27).
  * Confirm only after Studio owner outcome; avoid technical « Résultat Studio » blocks.
  */
-function effectSplit(effect: NonNullable<PilotageEffectView>): {
+function editorialNoteOf(effect: NonNullable<PilotageEffectView>): string {
+  return effect.editorialNote?.trim() ?? "";
+}
+
+function withEditorialNote(
+  effect: NonNullable<PilotageEffectView>,
+  lines: { conversation: string[]; activity: string[] },
+): { conversation: string[]; activity: string[] } {
+  const note = editorialNoteOf(effect);
+  if (!note) return lines;
+  return {
+    conversation: [...lines.conversation, note],
+    activity: lines.activity,
+  };
+}
+
+/** Keep the note on the same list item as the decision it belongs to. */
+function recordBullet(effect: NonNullable<PilotageEffectView>): string {
+  const statement = displayedStatement(effect) || "arbitrage";
+  const note = editorialNoteOf(effect);
+  if (!note) return `- ${statement}`;
+  const attached = note
+    .split("\n")
+    .map((line) => `  ${line}`)
+    .join("\n");
+  return `- ${statement}\n${attached}`;
+}
+
+function effectSplit(
+  effect: NonNullable<PilotageEffectView>,
+  turn?: { openCycleAttempted?: boolean },
+): {
   conversation: string[];
   activity: string[];
 } {
@@ -75,19 +117,28 @@ function effectSplit(effect: NonNullable<PilotageEffectView>): {
         return { conversation: lines, activity: [lines[0]!] };
       }
       if (effect.operation === "RETAIN_TRAJECTORY") {
-        const lines = [
-          "L'orientation de trajectoire est retenue.",
-          "L'ouverture d'un cycle reste une décision distincte lorsque tu seras prêt.",
-        ];
+        const lines = ["L'orientation de trajectoire est retenue."];
+        if (!turn?.openCycleAttempted) {
+          lines.push("L'ouverture d'un cycle reste une décision distincte lorsque tu seras prêt.");
+        }
         return { conversation: lines, activity: [lines[0]!] };
       }
       if (effect.operation === "RECORD_DECISION" || effect.operation === "REVISE_DECISION") {
         const journal = effect.decisionId
           ? "Elle figure désormais dans le Journal (Décisions) avec sa portée et sa provenance."
           : "Elle figure désormais dans le Journal avec sa portée et sa provenance.";
+        const stated = displayedStatement(effect);
+        const line =
+          effect.operation === "REVISE_DECISION"
+            ? stated
+              ? `La décision a été révisée : ${stated}`
+              : "La décision a été révisée."
+            : stated
+              ? `C'est enregistré : ${stated}`
+              : "La décision a bien été enregistrée.";
         return {
-          conversation: ["La décision a bien été enregistrée."],
-          activity: ["La décision a bien été enregistrée.", journal],
+          conversation: [line],
+          activity: [line, journal],
         };
       }
       return {
@@ -129,15 +180,13 @@ function effectSplit(effect: NonNullable<PilotageEffectView>): {
       return { conversation: lines, activity: lines };
     }
     case "NOT_EXECUTED": {
-      const lines = [
+      const headline =
         effect.reasonCode === "ADMISSION_DEPENDENCY_BLOCKED"
           ? "Un effet qui dépend d'une intention non admise n'a pas été exécuté."
-          : "Cette intention de gouvernance n'a pas été exécutée.",
-        reason
-          ? `Motif : ${reason}`
-          : "Les conditions d'admission ne sont pas réunies.",
-        "Les effets qui en dépendent ne sont pas lancés. Un effet indépendant suit son propre résultat.",
-      ];
+          : effect.reasonCode === "HUMAN_ACT_EXPLICIT"
+            ? "Cette levée de protection n'a pas été exécutée. Le pilotage demande une confirmation sur la cible exacte."
+            : "Cette intention de gouvernance n'a pas été exécutée.";
+      const lines = [reason ? `${headline} Motif : ${reason}` : headline];
       return { conversation: lines, activity: lines };
     }
     default: {
@@ -189,6 +238,10 @@ export function pilotageEffectActivityFacts(
     for (const summary of split.activity) {
       out.push({ summary, status, ownerRef });
     }
+    const note = editorialNoteOf(effect);
+    if (note && !split.activity.some((line) => line.trim() === note)) {
+      out.push({ summary: note, status: "LIMITED", ownerRef });
+    }
   });
   return out;
 }
@@ -212,9 +265,34 @@ export function composePilotageEffectRestitution(input: {
   if (ordered.length === 0) {
     return prior;
   }
+  const openCycleAttempted = ordered.some((effect) => effect.operation === "OPEN_CYCLE");
+  const turn = { openCycleAttempted };
+  const applied = ordered.filter((effect) => (effect.status ?? "").toUpperCase() === "APPLIED");
+  const others = ordered.filter((effect) => (effect.status ?? "").toUpperCase() !== "APPLIED");
   const sections: string[] = [];
-  for (const effect of ordered) {
-    const facts = effectSplit(effect).conversation;
+  let recordRun: Array<NonNullable<PilotageEffectView>> = [];
+  const flushRecords = () => {
+    if (recordRun.length > 1) {
+      const lines = recordRun.map((effect) => recordBullet(effect));
+      sections.push(`J'ai enregistré ${recordRun.length} arbitrages :\n${lines.join("\n")}`);
+    } else if (recordRun.length === 1) {
+      const facts = withEditorialNote(recordRun[0]!, effectSplit(recordRun[0]!, turn)).conversation;
+      if (facts.length > 0) sections.push(facts.join("\n\n"));
+    }
+    recordRun = [];
+  };
+  for (const effect of applied) {
+    if (effect.operation === "RECORD_DECISION") {
+      recordRun.push(effect);
+      continue;
+    }
+    flushRecords();
+    const facts = withEditorialNote(effect, effectSplit(effect, turn)).conversation;
+    if (facts.length > 0) sections.push(facts.join("\n\n"));
+  }
+  flushRecords();
+  for (const effect of others) {
+    const facts = withEditorialNote(effect, effectSplit(effect, turn)).conversation;
     if (facts.length > 0) {
       sections.push(facts.join("\n\n"));
     }

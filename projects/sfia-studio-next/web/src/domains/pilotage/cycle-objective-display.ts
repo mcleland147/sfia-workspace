@@ -1,48 +1,27 @@
 /**
- * Display boundary for cycle.objective — distinguish métier finalité from
- * operational OPEN instructions that were incorrectly persisted as objective.
- * Does not mutate storage; does not invent a métier finalité.
+ * Cycle objective display.
+ * Nora qualifies the business finality. Studio only distinguishes a present
+ * value from the exact absence marker. It does not read the wording.
  */
 
-const OPERATIONAL_OBJECTIVE = new RegExp(
-  [
-    "^\\s*OPEN_CYCLE\\b",
-    "^\\s*Cycle\\s+[A-Z_]+\\s*$",
-    "ouvrir\\s+le\\s+(premier\\s+)?cycle",
-    "ouverture\\s+(effective\\s+)?(du\\s+)?cycle",
-    "reprendre\\s+le\\s+cycle\\s+déjà\\s+actif",
-    "sans\\s+doublon",
-    "reste\\s+à\\s+confirmer\\s+par\\s+Studio",
-  ].join("|"),
-  "i",
-);
-
-export function isOperationalCycleObjective(raw: string | null | undefined): boolean {
-  const t = (raw ?? "").trim();
-  if (!t) return true;
-  if (/^finalité métier à préciser\b/i.test(t)) return true;
-  return OPERATIONAL_OBJECTIVE.test(t);
-}
-
-/** Objective safe to show as métier finalité; null ⇒ honest empty state. */
-export function displayableCycleObjective(raw: string | null | undefined): string | null {
-  const t = (raw ?? "").trim();
-  if (!t || isOperationalCycleObjective(t)) return null;
-  return t;
-}
-
-/**
- * Value to persist on OPEN/TRANSITION when the incoming objective is operational
- * or empty. Keeps a short non-instructional placeholder — never an OPEN script.
- */
-export function persistableCycleObjective(
-  raw: string | null | undefined,
-  cycleType: string,
-): string {
-  const shown = displayableCycleObjective(raw);
-  if (shown) return shown.slice(0, 2000);
-  return `Finalité métier à préciser — ${cycleType}`.slice(0, 2000);
-}
+/** Stored when no cycle objective was qualified. Exact token, not a sentence match. */
+export const CYCLE_OBJECTIVE_ABSENT = "CYCLE_OBJECTIVE_ABSENT";
 
 export const CYCLE_OBJECTIVE_PENDING_LABEL =
   "Finalité métier non encore formulée pour ce cycle.";
+
+const OBJECTIVE_MAX = 2000;
+
+/** Persist Nora's objective as given. An empty value stays the absence marker. */
+export function persistableCycleObjective(raw: string | null | undefined): string {
+  const text = (raw ?? "").trim();
+  if (!text) return CYCLE_OBJECTIVE_ABSENT;
+  return text.slice(0, OBJECTIVE_MAX);
+}
+
+/** Present objective, or null when the value is empty or the exact absence marker. */
+export function displayableCycleObjective(raw: string | null | undefined): string | null {
+  const text = (raw ?? "").trim();
+  if (!text || text === CYCLE_OBJECTIVE_ABSENT) return null;
+  return text;
+}

@@ -6,6 +6,8 @@ import {
   composeDecisionChoiceText,
   composeDecisionDisplaySummary,
   composeDecisionDisplayTitle,
+  decisionExplanationBody,
+  parseDecisionEditorial,
   decisionKindDisplayLabel,
   decisionListMetaLabel,
   decisionScopeDisplayLabel,
@@ -280,16 +282,20 @@ function subjectBlurb(
 }
 
 function decisionTitle(d: JournalDecision): string {
+  const editorial = parseDecisionEditorial(d.explanation?.explanationMarkdown);
   return composeDecisionDisplayTitle({
     statement: d.statement,
     objectRef: d.objectRef,
+    editorialTitle: editorial?.title,
   });
 }
 
 function decisionBlurb(d: JournalDecision): string {
+  const editorial = parseDecisionEditorial(d.explanation?.explanationMarkdown);
   return composeDecisionDisplaySummary({
     statement: d.statement,
     explanationMarkdown: d.explanation?.explanationMarkdown,
+    editorialSummary: editorial?.summary,
   });
 }
 
@@ -1192,7 +1198,11 @@ export function ProjectJournal(props: {
                               Explication potentiellement périmée.
                             </p>
                           ) : null}
-                          <SafeMarkdown content={selectedDecision.explanation.explanationMarkdown} />
+                          <SafeMarkdown
+                            content={decisionExplanationBody(
+                              selectedDecision.explanation.explanationMarkdown,
+                            )}
+                          />
                           <p className="journal-muted">
                             Synthèse interprétative sourcée · ne modifie pas l’acte D6
                           </p>

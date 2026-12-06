@@ -10,7 +10,6 @@ import {
 import { emptyMission } from "@/domains/conversation/intent-conduction";
 import { appendMissionAck } from "@/domains/conversation/mission-continuity";
 import {
-  looksLikeIndependentDialogue,
   mayStartNewThreadAct,
   shouldClearThreadPending,
 } from "@/domains/pilotage/thread-recovery";
@@ -100,10 +99,6 @@ describe("ML4C S05 Decision 1 — independent dialogue vs pending métier", () =
   };
 
   it("allows a cognitive question without overwriting the gate", () => {
-    // Lot C/SEM-02: client lexical independence always false — server nextTurnKind owns it.
-    expect(looksLikeIndependentDialogue("Quelle est la différence entre blob et commit ?")).toBe(
-      false,
-    );
     const gate = mayStartNewThreadAct({
       unresolved: pending,
       nextContent: "Quelle est la différence entre blob et commit ?",
@@ -113,29 +108,12 @@ describe("ML4C S05 Decision 1 — independent dialogue vs pending métier", () =
   });
 
   it("still blocks a distinct métier act while pending is unresolved", () => {
-    expect(looksLikeIndependentDialogue("Crée un projet nommé Autre")).toBe(false);
     const gate = mayStartNewThreadAct({
       unresolved: pending,
       nextContent: "Crée un projet nommé Autre",
       nextIsIndependentDialogue: false,
     });
     expect(gate.ok).toBe(false);
-  });
-
-  it("interrogative effect requests are not independent (no client bypass)", () => {
-    expect(looksLikeIndependentDialogue("Tu peux publier ce document ?")).toBe(false);
-    expect(looksLikeIndependentDialogue("Peux-tu créer un autre projet ?")).toBe(false);
-    expect(looksLikeIndependentDialogue("Est-ce qu'on peut autoriser cette action ?")).toBe(false);
-    expect(looksLikeIndependentDialogue("Ouvre le cycle cadrage.")).toBe(false);
-    expect(looksLikeIndependentDialogue("Ouvre L cycle cadrage.")).toBe(false);
-    expect(looksLikeIndependentDialogue("Archive ce projet.")).toBe(false);
-    expect(looksLikeIndependentDialogue("Réinitialise ce projet ?")).toBe(false);
-  });
-
-  it("lone question mark does not establish independence", () => {
-    expect(looksLikeIndependentDialogue("Ok ?")).toBe(false);
-    // Client no longer lexicically classifies questions as independent.
-    expect(looksLikeIndependentDialogue("Pourquoi ouvrir un cycle de cadrage ?")).toBe(false);
   });
 
   it("COMPLETE on independent turn must not clear unresolved métier pending", () => {

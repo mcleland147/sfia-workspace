@@ -25,7 +25,6 @@ import {
 import { postUserMessageAndNora, listMessages } from "@/domains/conversation/service";
 import {
   attemptIsNoraMission,
-  qualifyPublicationMission,
   recoverAuthorizedNoraMissions,
   resumeMissionAfterPublicationAuthorize,
 } from "@/domains/conversation/mission-continuity";

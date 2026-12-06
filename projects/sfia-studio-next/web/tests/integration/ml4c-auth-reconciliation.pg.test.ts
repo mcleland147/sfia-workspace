@@ -1167,7 +1167,8 @@ describe("ML4C R1 — durable USER_MESSAGE target binding (PG)", () => {
       semanticIntentId: "i-lift",
       semanticSchemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
     });
-    expect(lift.status).toBe("APPLIED");
+    expect(lift.status).toBe("REJECTED");
+    expect(lift.reason ?? "").toMatch(/protection de gouvernance/);
     const active = await db
       .select()
       .from(governanceRestrictions)
@@ -1177,7 +1178,7 @@ describe("ML4C R1 — durable USER_MESSAGE target binding (PG)", () => {
           eq(governanceRestrictions.status, "ACTIVE"),
         ),
       );
-    expect(active).toHaveLength(0);
+    expect(active).toHaveLength(1);
   });
 
   it("R1-E: foreign decisionId / restrictionId rejected without effect", async () => {
@@ -1379,7 +1380,7 @@ describe("ML4C R5 — final durable target scope guards (PG)", () => {
       semanticIntentId: "i-lift",
       semanticSchemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
     });
-    expect(lift.status).toBe("APPLIED");
+    expect(lift.status).toBe("REJECTED");
 
     const still = await db
       .select()
@@ -1390,9 +1391,8 @@ describe("ML4C R5 — final durable target scope guards (PG)", () => {
           eq(governanceRestrictions.status, "ACTIVE"),
         ),
       );
-    expect(still).toHaveLength(1);
-    expect(still[0]!.id).toBe(globalId);
-    expect(still[0]!.targetRef).toBe("*");
+    expect(still).toHaveLength(2);
+    expect(still.map((row) => row.id).sort()).toEqual([globalId, cadrageId].sort());
   });
 
   it("G03: explicit global durable hint lifts unique global restriction", async () => {
@@ -1437,7 +1437,7 @@ describe("ML4C R5 — final durable target scope guards (PG)", () => {
       semanticIntentId: "i-lift",
       semanticSchemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
     });
-    expect(lift.status).toBe("APPLIED");
+    expect(lift.status).toBe("REJECTED");
     const active = await db
       .select()
       .from(governanceRestrictions)
@@ -1447,7 +1447,8 @@ describe("ML4C R5 — final durable target scope guards (PG)", () => {
           eq(governanceRestrictions.status, "ACTIVE"),
         ),
       );
-    expect(active).toHaveLength(0);
+    expect(active).toHaveLength(1);
+    expect(active[0]!.id).toBe(globalId);
   });
 
   it("G04: missing target hint or multi global/specific candidates refuse without lift", async () => {
@@ -1551,12 +1552,10 @@ describe("ML4C R5 — final durable target scope guards (PG)", () => {
       semanticIntentId: "i-lift",
       semanticSchemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
     });
-    expect(lift.status).toBe("APPLIED");
-    const liftDecisionId = lift.decisionId;
-
+    expect(lift.status).toBe("REJECTED");
     const replay = await executePilotageCommand(world.pilotId, world.projectId, {
       clientCommandKey: newId("ck"),
-      expectedRevision: lift.revision ?? rev + 1,
+      expectedRevision: rev,
       sourceKind: "USER_MESSAGE",
       sourceRef: msg.userMessageId,
       utterance: "Je lève la restriction CYCLE_MUTATION globale.",
@@ -1565,12 +1564,7 @@ describe("ML4C R5 — final durable target scope guards (PG)", () => {
       semanticIntentId: "i-lift",
       semanticSchemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
     });
-    expect(["ALREADY_APPLIED", "APPLIED", "REJECTED"]).toContain(replay.status);
-    if (replay.status === "ALREADY_APPLIED" || replay.status === "APPLIED") {
-      expect(replay.commandId === lift.commandId || replay.status === "ALREADY_APPLIED").toBe(
-        true,
-      );
-    }
+    expect(replay.status).toBe("REJECTED");
     const liftRows = await db
       .select()
       .from(humanDecisions)
@@ -1580,8 +1574,7 @@ describe("ML4C R5 — final durable target scope guards (PG)", () => {
           eq(humanDecisions.kind, "LIFT_RESTRICTION"),
         ),
       );
-    expect(liftRows.filter((r) => r.state === "APPLIED" || r.id === liftDecisionId).length).toBeGreaterThanOrEqual(1);
-    // No second ACTIVE lift effect on a still-ACTIVE restriction (restriction already lifted).
+    expect(liftRows).toHaveLength(0);
     const active = await db
       .select()
       .from(governanceRestrictions)
@@ -1591,7 +1584,7 @@ describe("ML4C R5 — final durable target scope guards (PG)", () => {
           eq(governanceRestrictions.status, "ACTIVE"),
         ),
       );
-    expect(active).toHaveLength(0);
+    expect(active).toHaveLength(1);
   });
 
   it("D01: RECORD_DECISION applicable with durable decisionId → APPLIED", async () => {

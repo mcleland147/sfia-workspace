@@ -5,8 +5,6 @@ import { describe, expect, it } from "vitest";
 import { qualifyCognitiveProfile } from "@/domains/conversation/cognitive-policy";
 import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
 import {
-  detectsCorrectiveDraftIntent,
-  detectsTechnicalContractIntent,
   semanticWantsCorrectiveDraft,
   semanticWantsCursorContractPrepare,
 } from "@/domains/conversation/nora-contract-bridge";
@@ -42,15 +40,6 @@ function qual(partial: Partial<NoraTurnQualification>): NoraTurnQualification {
 }
 
 describe("ML5 C14 semantic routing (no lexical decision)", () => {
-  it("legacy lexical detectors always fail-closed (false)", () => {
-    expect(
-      detectsTechnicalContractIntent("Prépare un contrat technique pour Cursor"),
-    ).toBe(false);
-    expect(detectsCorrectiveDraftIntent("Corrige le brouillon dans le mandat")).toBe(
-      false,
-    );
-  });
-
   it("semantic prepare from qualification intents", () => {
     const q = qual({
       intents: [
@@ -105,8 +94,8 @@ describe("ML5 C14 semantic routing (no lexical decision)", () => {
   });
 
   it("length does not select investigation profile", () => {
-    const short = qualifyCognitiveProfile("ok?");
-    const long = qualifyCognitiveProfile("x".repeat(2000));
+    const short = qualifyCognitiveProfile();
+    const long = qualifyCognitiveProfile();
     expect(short.profile).toBe("analyse");
     expect(long.profile).toBe("analyse");
     expect(short.reasonCodes).toContain("BUDGET_DEFAULT_ANALYSE_NO_LENGTH_ROUTING");

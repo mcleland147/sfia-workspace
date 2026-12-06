@@ -191,6 +191,10 @@ describe("RECORD_DECISION formalization (PG)", () => {
             parameters: {
               pilotageOperation: "RECORD_DECISION",
               statement: "Tout achat informatique requiert une validation DSI, quel que soit le montant.",
+              humanAct: {
+                posture: "ESTABLISHED",
+                fragments: [{ text: "Je retiens une validation DSI pour tout achat informatique" }],
+              },
             },
             constraints: [],
             dependsOn: [],
@@ -204,6 +208,10 @@ describe("RECORD_DECISION formalization (PG)", () => {
             parameters: {
               pilotageOperation: "RECORD_DECISION",
               statement: "Un demandeur ne peut pas approuver sa propre demande.",
+              humanAct: {
+                posture: "ESTABLISHED",
+                fragments: [{ text: "l'interdiction d'approuver sa propre demande" }],
+              },
             },
             constraints: [],
             dependsOn: [],

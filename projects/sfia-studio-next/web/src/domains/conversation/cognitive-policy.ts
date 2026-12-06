@@ -419,7 +419,7 @@ export function resolveProfileType(override?: PolicyProfileType): PolicyProfileT
  * depth semantically via tools and structured qualification — never via length.
  * `userText` is retained for API stability / future semantic override wiring only.
  */
-export function qualifyCognitiveProfile(_userText: string): {
+export function qualifyCognitiveProfile(): {
   profile: CognitiveProfile;
   effort: ReasoningEffort;
   reasonCodes: string[];
@@ -460,7 +460,7 @@ export function buildCognitivePolicy(
   },
 ): CognitivePolicy {
   const profileType = resolveProfileType(overrideType);
-  const q = qualifyCognitiveProfile(userText);
+  const q = qualifyCognitiveProfile();
   const profile = opts?.profileHint ?? q.profile;
   // Profile (nature of work) ≠ effort (mobilized depth). When only a profile
   // hint is set, derive a proportional effort default — never leave
@@ -686,7 +686,7 @@ export function resolveContinuityCognitivePolicy(input: {
 }): CognitivePolicy {
   const mode = admissionModeFromEnv();
   const profile =
-    input.profileHint ?? qualifyCognitiveProfile(input.seed).profile;
+    input.profileHint ?? qualifyCognitiveProfile().profile;
   const proposedModel = (input.proposal?.modelId ?? "").trim() || null;
   const proposedEffort = (input.proposal?.effort ?? "").trim() || null;
   const heldModel = (input.held?.modelId ?? "").trim() || null;

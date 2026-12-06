@@ -1,21 +1,21 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { humanDecisions, preparationProjectLinks } from "@/db/schema";
+import { humanDecisions, preparationProjectLinks, trajectoryRevisions } from "@/db/schema";
 import {
-  findMessageDecisionConfrontations,
-  findPotentialDivergences,
   formatApplicableDecisionSnippets,
-  formatLevelASignalSnippets,
-  storedDivergencesToSignals,
   type DecisionBrief,
-  type LevelASignal,
 } from "@/domains/decisions/divergence-assist";
+import { parseForecastJson } from "@/domains/pilotage/forecast-builder";
 import {
   deliveryState,
   loadVerifiedCkiText,
   type CkiDelivery,
 } from "@/domains/pilotage/cki-resolve";
 import { formatRecognizedCycleCatalogueSnippet } from "@/domains/pilotage/cycle-type-normalize";
+import {
+  CYCLE_OBJECTIVE_PENDING_LABEL,
+  displayableCycleObjective,
+} from "@/domains/pilotage/cycle-objective-display";
 import { getPilotageProjection } from "@/domains/pilotage/service";
 
 export type NoraPilotageContext = {
@@ -24,21 +24,16 @@ export type NoraPilotageContext = {
   ckiContentAttached: boolean;
   ckiDelivery: CkiDelivery | "NONE";
   projectId: string | null;
-  /** Structured Level A signals — same contract for fixture and LIVE. Never authority. */
-  levelASignals: LevelASignal[];
-  /** @deprecated use levelASignals.length */
-  potentialDivergenceCount: number;
 };
 
 /**
  * Build bounded D5/D6 + CKI guidance snippets for Nora.
- * C01: confronts the current USER message with APPLICABLE D6 decisions
- * without requiring a second persisted decision.
+ * Facts only: trajectories, cycle, restrictions and applicable decisions.
+ * Nora qualifies their meaning. Studio does not confront the message.
  */
 export async function buildNoraPilotageContext(
   pilotId: string,
   preparationId: string,
-  userText?: string,
 ): Promise<NoraPilotageContext> {
   const link = (
     await db
@@ -59,8 +54,6 @@ export async function buildNoraPilotageContext(
       ckiContentAttached: false,
       ckiDelivery: "NONE",
       projectId: null,
-      levelASignals: [],
-      potentialDivergenceCount: 0,
     };
   }
 
@@ -75,7 +68,7 @@ export async function buildNoraPilotageContext(
   } else {
     const c = projection.cycle;
     snippets.push(
-      `cycle=${c.id} type=${c.cycleType} status=${c.status} objective=${c.objective.slice(0, 200)}`,
+      `cycle=${c.id} type=${c.cycleType} status=${c.status} objective=${boundedText(displayableCycleObjective(c.objective) ?? CYCLE_OBJECTIVE_PENDING_LABEL, 800)}`,
       `cki specialty=${c.cki.ckiId} availability=${c.cki.availability} pin=${c.cki.pinnedVersion ?? "∅"} digest=${c.cki.contentDigest?.slice(0, 12) ?? "∅"}`,
     );
   }
@@ -132,20 +125,56 @@ export async function buildNoraPilotageContext(
   }));
   snippets.push(...formatApplicableDecisionSnippets(briefs));
 
-  // C01 primary: current USER message ↔ single APPLICABLE decision (no second decision required).
-  const messageSignals = userText?.trim()
-    ? findMessageDecisionConfrontations(userText, briefs)
-    : [];
-  // Secondary: already-stored distinct statements on same object (if any).
-  const storedSignals = storedDivergencesToSignals(findPotentialDivergences(briefs));
-  // Prefer message confrontations; append stored only for objects not already covered.
-  const covered = new Set(messageSignals.map((s) => s.objectRef.toLowerCase()));
-  const levelASignals: LevelASignal[] = [
-    ...messageSignals,
-    ...storedSignals.filter((s) => !covered.has(s.objectRef.toLowerCase())),
-  ].slice(0, 3);
-
-  snippets.push(...formatLevelASignalSnippets(levelASignals));
+  const retained = projection.trajectory.retained;
+  const proposedRows = await db
+    .select({
+      id: trajectoryRevisions.id,
+      revisionNumber: trajectoryRevisions.revisionNumber,
+      status: trajectoryRevisions.status,
+      orientation: trajectoryRevisions.orientation,
+      forecastJson: trajectoryRevisions.forecastJson,
+    })
+    .from(trajectoryRevisions)
+    .where(
+      and(
+        eq(trajectoryRevisions.projectId, link.projectId),
+        eq(trajectoryRevisions.status, "PROPOSED"),
+      ),
+    )
+    .orderBy(asc(trajectoryRevisions.revisionNumber))
+    .limit(13);
+  const proposedBounded = proposedRows.length > 12;
+  const proposedShown = proposedBounded ? proposedRows.slice(0, 12) : proposedRows;
+  if (retained) {
+    snippets.push(
+      `trajectoire_retenue id=${retained.id} version=RETAINED@${retained.revisionNumber} orientation=${boundedText(retained.orientation, 800)}`,
+    );
+  } else {
+    snippets.push("trajectoire_retenue=aucune");
+  }
+  if (proposedShown.length === 0) {
+    snippets.push("trajectoires_proposees=aucune");
+  } else {
+    snippets.push(
+      proposedBounded
+        ? "trajectoires_proposees — 12 premières par numéro de révision, liste incomplète :"
+        : "trajectoires_proposees (liste complète ; Nora désigne l'identifiant ; Studio ne choisit pas) :",
+    );
+    for (const row of proposedShown) {
+      snippets.push(
+        `- id=${row.id} version=${row.status}@${row.revisionNumber} orientation=${boundedText(row.orientation, 800)}`,
+      );
+      appendForecastSteps(snippets, row.forecastJson);
+    }
+  }
+  if (retained?.forecastSteps?.length) {
+    snippets.push(`étapes de la trajectoire retenue ${retained.id} :`);
+    for (const step of retained.forecastSteps) {
+      snippets.push(
+        `  ${step.order}. ${step.cycleType}${step.rationale ? ` — ${boundedText(step.rationale, 800)}` : ""}`,
+      );
+    }
+  }
 
   let ckiContentAttached = false;
   let ckiDelivery: CkiDelivery | "NONE" = "NONE";
@@ -193,7 +222,25 @@ export async function buildNoraPilotageContext(
     ckiContentAttached,
     ckiDelivery,
     projectId: link.projectId,
-    levelASignals,
-    potentialDivergenceCount: levelASignals.length,
   };
+}
+
+function boundedText(value: string, max: number): string {
+  const text = value.trim();
+  if (text.length <= max) return text;
+  return `${text.slice(0, max)} …(suite non incluse dans ce tour)`;
+}
+
+function appendForecastSteps(snippets: string[], raw: unknown): void {
+  const steps = parseForecastJson(raw);
+  if (!steps?.length) {
+    snippets.push("  étapes prévisionnelles=aucune enregistrée");
+    return;
+  }
+  snippets.push("  étapes prévisionnelles, dans l'ordre :");
+  for (const step of steps) {
+    snippets.push(
+      `  ${step.order}. ${step.cycleType}${step.rationale ? ` — ${boundedText(step.rationale, 800)}` : ""}`,
+    );
+  }
 }

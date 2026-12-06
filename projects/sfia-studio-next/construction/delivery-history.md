@@ -1,3 +1,79 @@
+## Livraison RECETTE — 06/12/2026 — convergence N04, candidat c37b3026
+
+Delivery technique figé : [candidat](https://github.com/mcleland147/sfia-workspace/commit/c37b30260abb96e2eeb40aef0be2d91d637379bb), [handoff de livraison](https://github.com/mcleland147/sfia-workspace/blob/d7bb3c036e2bfc649da36f1ad42bad969115a7ea/sfia-review-handoff/latest-chatgpt-review.md). Base main `c767ec60`, branche `fix/next-structured-output-isolation`, arbres web `007b08a2` et web/src `1fa18faf`. NO RELEASE / version technique `0.0.0-dev` / STABLE NOT AVAILABLE. RECETTE : port 3200, worktree détaché `sfia-wt-next-recette-c37b3026`, build `SOI04SIZu7eLTtxuYaeT2`, PID 99049, PostgreSQL 5434 `sfia_next_recette_ml4`, schéma 032 déjà présent ; aucun runner ni migration exécuté. Auth GitHub OAuth sans bypass : login 200, portfolio 401, test login et auto-session 403, callback non exercé. DEV même SHA, port 3100, build `ld6No00XZuQl2atvhv3_B`, PID 93958, inchangé.
+
+Sauvegarde hors Git : dump 2 355 550 octets, SHA-256 `a444b1fdf019499386bd7c5e1d4b39f1076179e5542ad1449caa92952fea34ac` ; restauration de contrôle jetable puis suppression. Avant/après : 34 projets, 25 décisions, 975 messages, 482 tours, 130 documents, 206 révisions ; Procura 6 décisions/1 explication, 16 acquis, trajectoire retenue 8 étapes, cycle actif, 2 documents/3 révisions ; empreinte décisions inchangée `f638f25fda9482187089fa2f2bdbde74`. Rollback runtime : ancien build `bWwDEsIys_5gXYEYMFHKR` conservé ; aucune restauration DB sur contributions nouvelles sans GO Morris. Aucun nouvel effet externe. Identités et données locales rapportées par Cursor, handoff distant relu.
+
+Morris confirme N04 terminé et GO consolidation Git puis PR/CI. Réception du périmètre exercé avec réserves (voir dossier et registre ML5) ; J03/J05/A02/DEV-04 non globalement prouvés, aucune réécriture historique. La consolidation documentaire ne modifie pas le SOURCE_SHA runtime ni ne déclenche de nouvelle livraison. Pas de merge, release, STABLE ou adoption anticipés.
+
+## Complément DEV — 06/12/2026 — observations éditoriales jusqu'à la relecture
+
+Parent `5f7c7466`. Le garde-fou SDK transporte l'observation Studio calculée avant le retrait des champs. Une relecture durable conserve UNUSABLE, PARTIAL et les champs écartés. Une note fournie par le modèle est ignorée. Une proposition nouvelle sans orientation métier est refusée, sans recopier le résumé. Une décision déjà présente sur un schéma 031 garde son identité et son énoncé après 032, avec une ancre nulle. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note.
+
+## Complément DEV — 06/12/2026 — fiabilité des productions de pilotage
+
+Diagnostic N04 `tcmd_6478194b` : la rétention est valide et la qualification persistée n'a pas de `decisionPresentation`. Le résumé d'intention a été stocké comme orientation. Ce candidat demande la présentation sur chaque décision typée sans en faire une condition d'enregistrement, distingue une présentation non établie d'une écriture non conservée, et enregistre `trajectoryOrientation` sans recopier le résumé. Le runner de migration applique 032. Aucune réécriture de Procura ni d'Equipéo. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note.
+
+## Complément DEV — 06/12/2026 — restitution groupée des insuffisances éditoriales
+
+Parent `3e5c3bf1`. Revue `5ca8a59f`. R01, R03 et R04 acceptés. R02 accepté avec réserve. Dans un groupe de décisions, chaque note d'explication non conservée reste attachée à son arbitrage. L'activité de la décision APPLIED reste COMPLETED. L'insuffisance éditoriale est LIMITED, avec la même référence. Aucune note n'est ajoutée lorsqu'aucune insuffisance n'existe. Contrats de qualification et services propriétaires inchangés. Aucune migration. Données Equipéo non reprises. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note.
+
+## Complément DEV — 06/12/2026 — contrat éditorial et objectif de cycle
+
+Parent `3c802f0a`. Revue `ab68d598`. Quatre écarts fermés dans le même lot ML5. Une présentation partielle conserve chaque contribution valide. Le titre de repli n'est pas enregistré comme un titre de Nora. Le résultat d'écriture de l'explication est distingué : enregistrée, absente, non conservée, échec, conflit. L'échec n'annule pas la décision. La reconnaissance lexicale de l'objectif de cycle est supprimée. L'absence est le jeton `CYCLE_OBJECTIVE_ABSENT`. L'énoncé d'ouverture ne reprend ni l'objectif ni le résumé. Aucune migration. Données Equipéo non reprises. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note.
+
+## Complément DEV — 06/12/2026 — qualité éditoriale du Journal
+
+Parent `ec1367c3`. Le tour Equipéo `tcmd_b63b5a7c-caa6-4424-bbb8-18da16b0b0f1` a retenu la trajectoire et ouvert le cycle, puis a aussi enregistré un `RECORD_DECISION` redondant. Aucune des trois décisions n'avait de `decisionPresentation`. Aucune explication n'a été écrite. L'objectif du cycle a repris le résumé d'ouverture. La restitution de rétention annonçait encore une ouverture à venir. Ce correctif demande à Nora le titre, le résumé et la motivation, sans en faire une condition d'enregistrement. L'objectif du cycle vient de `cycleObjective`, pas du résumé d'ouverture. Une opération métier déjà décisive ne doit pas être répétée par `RECORD_DECISION`. Les données Equipéo ne sont pas reprises. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note.
+
+## Complément DEV — 06/12/2026 — contrat canonique d'intention
+
+Parent `18d4618c`. Diagnostic `615620c8`. Morris valide l'option B : pour un acte ordinaire, `REQUEST_EFFECT`, l'opération et ses paramètres métier suffisent. `humanAct` n'est plus un second contrat. La rétention lit `objectRef`. Une version explicitement qualifiée reste vérifiée. La levée d'une restriction reste un geste explicite. Un statut de condition absent n'est pas `NONE`. Le dépôt et la branche de base désignés ne sont pas remplacés en silence. Les écritures GitHub DEV restent activées, par décision de Morris, sans effet réel dans ce delivery. Aucune migration. NO RELEASE. `0.0.0-dev`. RECETTE non touchée. Le SHA servi est celui du commit de cette note. Equipéo n'a pas été modifié. Qualification naturelle DEV-03C non rejouée.
+
+## Complément DEV — 06/12/2026 — convergence linguistique et autorisations structurées
+
+Parent `76f6095b`. Précision Morris du 06/12 : Nora qualifie l'autorisation, sa portée, sa cible et les conditions. Studio contrôle les préconditions applicatives et les conditions objectivement vérifiables. Une demande conditionnelle, une préparation, une publication et une condition déclarée satisfaite ne sont pas des autorisations immédiates. Aucune seconde confirmation systématique. Les gates sensibles existants restent, dont le refus conversationnel de lever une restriction.
+
+La confrontation lexicale des décisions, les signaux de niveau A et le champ `fragments` du contrat courant sont retirés. L'ancre nouvelle référence le message, l'intention et le référent, sans extrait. Un refus d'acte restitue son motif réel. Publication et merge exigent un statut de condition explicite `NONE` au point d'admission pour un effet immédiat. Une préparation seule ne crée pas de mandat. Le texte transmis n'est plus comparé comme preuve ; le message USER persisté et son empreinte le sont. Le contexte de Nora porte les trajectoires proposées et retenue, leurs étapes dans l'ordre, et signale une liste bornée ou un texte tronqué. Une présentation explicitement nulle est isolée. La fusion de provenance relit la ligne verrouillée dans la transaction. Aucune migration. NO RELEASE. `0.0.0-dev`. RECETTE non touchée. Le SHA servi est celui du commit de cette note, vérifié dans le handoff. Qualification Equipéo non rejouée.
+
+## Complément DEV — 05/12/2026 — exclusivité cognitive de Nora
+
+Base documentaire `89e6f207`. Nora qualifie la posture, la motivation, la cible et les opérations. Studio n'exige plus d'extrait, ne choisit plus une trajectoire non désignée, et ne lit plus la phrase pour admettre une publication ou un merge. Les gates de plan, d'empreinte, de PR, de condition structurée, de restriction et de geste explicite restent. Une présentation éditoriale invalide est isolée par son schéma. La provenance d'équivalence passe par le fence du tour. Aucune migration. NO RELEASE. RECETTE non touchée. Le SHA servi est celui du commit de cette note, vérifié dans le handoff.
+
+## Complément DEV — 05/12/2026 — intégrité de la motivation, de la restitution et de l'équivalence
+
+La présence d'une motivation proposée ne pose plus une provenance humaine observée. L'attribution exige des extraits présents dans le message USER persisté. À défaut, l'explication est une lecture de Nora. Le regroupement « J'ai enregistré N arbitrages » ne couvre que des enregistrements de décision consécutifs. L'énoncé affiché est relu sur la décision. `EQUIVALENT` avec `supersedesAcquisId` est refusé. Une cible équivalente inutilisable ne crée pas de ligne et n'est pas annoncée comme une révision. Aucune migration. RECETTE non touchée.
+
+## Complément DEV — 05/12/2026 — restitution et Journal
+
+Le titre affiché n'est plus une coupe des huit premiers mots. Sans proposition de Nora, le Journal dit « Arbitrage sans titre éditorial » plutôt qu'une phrase tronquée. L'explication est une révision D4 reliée à la décision, idempotente, et elle ne change pas l'énoncé. Un acquis désigné comme équivalent à un acquis existant n'en crée pas un second. Une consultation de document au-delà de la lecture bornée reste partielle.
+
+## Complément DEV — 05/12/2026 — rétention de la trajectoire vérifiée
+
+Le référent vérifié est recopié sur la commande propriétaire, pas seulement dans l'ancrage. `RETAIN_TRAJECTORY` consomme cette trajectoire, son orientation et son forecast. Sans cible établie, la plus récente n'est plus choisie. Deux propositions sans référent n'entraînent aucune rétention.
+
+## Complément DEV — 05/12/2026 — protections et référents
+
+La conversation peut expliquer une levée. Elle ne l'enregistre pas. Le même refus vaut pour une commande directe `USER_MESSAGE`. L'interaction explicite du panneau, sur la restriction du projet et la révision courante, lève toujours. Un référent est lu dans les décisions, restrictions, trajectoires, cycles ou méthodes du projet. L'ancrage persiste l'identité et l'état vus par Studio. Schéma 032 inchangé. RECETTE non touchée.
+
+## Livraison DEV — 05/12/2026 — ancrage des actes humains
+
+Un acte conversationnel D5/D6 n'est enregistré que si les extraits cités figurent dans le message USER persisté. Le propriétaire recontrôle ce point, y compris hors du pont conversationnel. `PROPOSE_TRAJECTORY` ne devient pas une décision. Les décisions historiques restent sans ancrage. Une question citée exactement et qualifiée à tort comme établie peut encore passer : risque accepté, non présenté comme bloqué. Migration 032 additive. RECETTE non migrée.
+
+## Complément DEV — 05/12/2026 — motif durable, projection limitée, écart D6
+
+Le motif d'isolation est un champ de la qualification canonique, absent des schémas live et agent. La validation directe l'écrit à partir du détachement Studio et le conserve à la relecture. L'activité du document refusé est `LIMITED`. Une révision invalide ne crée pas de nouvelle révision.
+
+Preuve positive : un message qui énonce l'arbitrage produit une décision `USER_MESSAGE`, `APPLICABLE`, portée projet, sans tentative d'effet technique. Preuve négative : le même propriétaire, sur une qualification structurellement valide, persiste un énoncé absent du message. `conversation-authority.ts` est identique à `c767ec60`. Réception DEV favorable non prononcée.
+
+## Livraison DEV — 05/12/2026 — isolation d'une production documentaire invalide
+
+Base `c767ec60d52e0dedc6943fc278eb8dc25150f9cb`, PR #699 mergée, CI post-merge `47533254370` PASS. N03 ACCEPTED WITH RESERVES. Incident N04-01 : tour `tcmd_1a606cd8`, qualification indisponible, chemin `documentProposal.title`, type invalide, aucun effet propriétaire. Diagnostic `1ffbb9806c18b43b65b4227c3217e2b47e944e52`.
+
+Le garde-fou de sortie structurée retire la proposition invalide et conserve le motif jusqu'à l'admission. Les intentions `d4.create_document` et `d4.revise_document`, en PREPARE ou REQUEST_EFFECT, sont refusées. Leurs dépendants sont bloqués. Le repli par fence, consolidation ou titre dérivé ne reconstruit pas la production refusée. Une sortie qui reste non récupérable est dite non conforme, sans être présentée comme un plafond de génération.
+
+Environnement autorisé : DEV uniquement. RECETTE sur le port 3200, SHA `2fcf4c71`, non modifiée. Aucune réception DEV n'est déclarée. N04-01 BLOCKED PENDING RECEPTION. N04-02 EXERCÉ — NON QUALIFIÉ. N04-03 et N04-04 NOT RUN.
+
 ## Clôture technique N03 — 05/12/2026 — lectures RECETTE
 
 Lecture seule après la réception fonctionnelle. Aucun rejeu.

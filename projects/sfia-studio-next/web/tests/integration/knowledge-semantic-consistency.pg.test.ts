@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { conversations, humanDecisions, knowledgeAcquis, knowledgeSubjectEvents, messages, pilots, preparations } from "@/db/schema";
 import { newId } from "@/lib/ids";
-import { maybeCapitalizeFromExchange, mergeSubjects } from "@/domains/knowledge/service";
+import { capitalizeAcquis, maybeCapitalizeFromExchange, mergeSubjects } from "@/domains/knowledge/service";
 import { getCurrentSubjectSummary, getJournalProjection } from "@/domains/knowledge/journal";
 import { createProjectCommand } from "@/domains/preparation/create-project";
 import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
@@ -574,5 +574,42 @@ describe("knowledge semantic consistency (PG)", () => {
       .from(knowledgeAcquis)
       .where(eq(knowledgeAcquis.id, otherAcquis));
     expect(stored[0]?.projectId).toBe(second.projectId);
+  });
+
+  it("keeps both provenance contributions when two equivalences land together", async () => {
+    const pilotId = await seedPilot("QA-concurrent");
+    const { prep } = await seedLinkedProject(pilotId, "Provenance concurrente");
+    const first = await capitalizeAcquis(pilotId, prep.id, {
+      statement: "La règle de validation reste unique pour les deux sites.",
+      kind: "HYPOTHESIS",
+      provenance: { sourceKind: "pilot", sourceId: "msg_origin", epistemic: "hypothesized" },
+    });
+    expect(first.status).toBe("AVAILABLE");
+    const acquisId = "acquisId" in first ? first.acquisId : "";
+    const [left, right] = await Promise.all([
+      capitalizeAcquis(pilotId, prep.id, {
+        statement: "Autre formulation de la même règle de validation.",
+        kind: "HYPOTHESIS",
+        equivalentAcquisId: acquisId,
+        provenance: { sourceKind: "message", sourceId: "msg_left", epistemic: "hypothesized" },
+      }),
+      capitalizeAcquis(pilotId, prep.id, {
+        statement: "Encore une formulation équivalente de la règle.",
+        kind: "HYPOTHESIS",
+        equivalentAcquisId: acquisId,
+        provenance: { sourceKind: "message", sourceId: "msg_right", epistemic: "hypothesized" },
+      }),
+    ]);
+    expect(left.status).toBe("AVAILABLE");
+    expect(right.status).toBe("AVAILABLE");
+    const row = (
+      await db.select().from(knowledgeAcquis).where(eq(knowledgeAcquis.id, acquisId))
+    )[0]!;
+    const provenance = JSON.parse(row.provenanceJson) as { sourceId?: string; relatedMessageIds?: string[] };
+    const ids = new Set([provenance.sourceId, ...(provenance.relatedMessageIds ?? [])]);
+    expect(ids.has("msg_origin")).toBe(true);
+    expect(ids.has("msg_left")).toBe(true);
+    expect(ids.has("msg_right")).toBe(true);
+    expect(row.status).toBe("CURRENT");
   });
 });

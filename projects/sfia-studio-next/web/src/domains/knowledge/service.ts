@@ -272,6 +272,8 @@ export async function capitalizeAcquis(
     subjectId?: string | null;
     provenance: Provenance;
     supersedesAcquisId?: string;
+    /** Existing acquis Nora marks as the same knowledge. Wording differences are not merged. */
+    equivalentAcquisId?: string;
     /** Required when write is imputed to a Nora turn — verified inside the write TX. */
     turnFence?: TurnOwnershipFence;
   },
@@ -301,6 +303,56 @@ export async function capitalizeAcquis(
     }
   }
 
+  const equivalentId = input.equivalentAcquisId?.trim();
+  if (equivalentId && input.supersedesAcquisId?.trim()) {
+    return { status: "FAILED" as const, reason: "EQUIVALENCE_AND_REVISION" };
+  }
+  if (equivalentId) {
+    const existing = (
+      await db
+        .select()
+        .from(knowledgeAcquis)
+        .where(
+          and(
+            eq(knowledgeAcquis.id, equivalentId),
+            eq(knowledgeAcquis.preparationId, preparationId),
+            eq(knowledgeAcquis.ownerPilotId, pilotId),
+            eq(knowledgeAcquis.status, "CURRENT"),
+          ),
+        )
+        .limit(1)
+    )[0];
+    if (!existing) {
+      return { status: "FAILED" as const, reason: "EQUIVALENT_TARGET_UNUSABLE" };
+    }
+    if (input.subjectId && (existing.subjectId ?? null) !== input.subjectId) {
+      return { status: "FAILED" as const, reason: "EQUIVALENT_SUBJECT_MISMATCH" };
+    }
+    if (existing.kind !== kind) {
+      return { status: "FAILED" as const, reason: "EQUIVALENT_KIND_DIFFERS" };
+    }
+    const retained = await retainAdditionalProvenance(
+      existing,
+      input.provenance,
+      pilotId,
+      preparationId,
+      input.turnFence,
+    );
+    if (retained === "OWNERSHIP_LOST") {
+      return { status: "FAILED" as const, reason: "TURN_OWNERSHIP_LOST" };
+    }
+    if (retained === "NOT_APPLICABLE") {
+      return { status: "FAILED" as const, reason: "EQUIVALENT_TARGET_UNUSABLE" };
+    }
+    return {
+      status: "AVAILABLE" as const,
+      acquisId: existing.id,
+      kind: existing.kind as KnowledgeKind,
+      deduplicated: true as const,
+      revised: false as const,
+    };
+  }
+
   // Trivial duplicate guard: same CURRENT statement under same subject
   const dup = (
     await db
@@ -317,11 +369,28 @@ export async function capitalizeAcquis(
       .limit(1)
   )[0];
   if (dup) {
+    if (input.supersedesAcquisId?.trim() && dup.id !== input.supersedesAcquisId.trim()) {
+      return { status: "FAILED" as const, reason: "REVISION_NOT_PERFORMED" };
+    }
+    const retained = await retainAdditionalProvenance(
+      dup,
+      input.provenance,
+      pilotId,
+      preparationId,
+      input.turnFence,
+    );
+    if (retained === "OWNERSHIP_LOST") {
+      return { status: "FAILED" as const, reason: "TURN_OWNERSHIP_LOST" };
+    }
+    if (retained === "NOT_APPLICABLE") {
+      return { status: "FAILED" as const, reason: "REVISION_NOT_PERFORMED" };
+    }
     return {
       status: "AVAILABLE" as const,
       acquisId: dup.id,
       kind: dup.kind as KnowledgeKind,
       deduplicated: true as const,
+      revised: false as const,
     };
   }
 
@@ -447,7 +516,71 @@ export async function capitalizeAcquis(
   } catch {
     /* index lifecycle never blocks capitalisation */
   }
-  return { status: "AVAILABLE" as const, acquisId: id, kind };
+  return {
+    status: "AVAILABLE" as const,
+    acquisId: id,
+    kind,
+    revised: Boolean(input.supersedesAcquisId?.trim()),
+  };
+}
+
+async function retainAdditionalProvenance(
+  existing: { id: string },
+  provenance: Provenance | undefined,
+  pilotId: string,
+  preparationId: string,
+  turnFence?: TurnOwnershipFence,
+): Promise<"KEPT" | "OWNERSHIP_LOST" | "NOT_APPLICABLE"> {
+  const sourceId = provenance?.sourceId?.trim();
+  return db.transaction(async (tx) => {
+    if (turnFence) {
+      const owned = await assertTurnFenceInTx(tx as Tx, turnFence);
+      if (!owned) return "OWNERSHIP_LOST" as const;
+    }
+    await tx.execute(
+      sql`select id from knowledge_acquis where id = ${existing.id} and owner_pilot_id = ${pilotId} and preparation_id = ${preparationId} for update`,
+    );
+    const current = (
+      await tx
+        .select({ provenanceJson: knowledgeAcquis.provenanceJson, status: knowledgeAcquis.status })
+        .from(knowledgeAcquis)
+        .where(
+          and(
+            eq(knowledgeAcquis.id, existing.id),
+            eq(knowledgeAcquis.ownerPilotId, pilotId),
+            eq(knowledgeAcquis.preparationId, preparationId),
+            eq(knowledgeAcquis.status, "CURRENT"),
+          ),
+        )
+        .limit(1)
+    )[0];
+    if (!current) return "NOT_APPLICABLE" as const;
+    if (!sourceId) return "KEPT" as const;
+    let parsed: Provenance = { sourceKind: "nora" };
+    try {
+      parsed = JSON.parse(current.provenanceJson) as Provenance;
+    } catch {
+      parsed = { sourceKind: "nora" };
+    }
+    const related = new Set((parsed.relatedMessageIds ?? []).filter(Boolean));
+    if (parsed.sourceId === sourceId || related.has(sourceId)) return "KEPT" as const;
+    related.add(sourceId);
+    await tx
+      .update(knowledgeAcquis)
+      .set({
+        provenanceJson: JSON.stringify({ ...parsed, relatedMessageIds: [...related] }),
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(knowledgeAcquis.id, existing.id),
+          eq(knowledgeAcquis.ownerPilotId, pilotId),
+          eq(knowledgeAcquis.preparationId, preparationId),
+          eq(knowledgeAcquis.status, "CURRENT"),
+        ),
+      );
+    return "KEPT" as const;
+  });
 }
 
 export async function openPoint(
@@ -1146,10 +1279,8 @@ export async function selectRelevantKnowledgeContext(
   const reactivatedOpenPointIds: string[] = [];
 
   if (opts?.projectId) {
-    const { selectOpenPointsForReactivation } = await import(
-      "@/domains/knowledge/journal-cognition"
-    );
-    const reactivation = await selectOpenPointsForReactivation(
+    const { selectOpenPointCandidates } = await import("@/domains/knowledge/journal-cognition");
+    const reactivation = await selectOpenPointCandidates(
       pilotId,
       opts.projectId,
       userText,
@@ -1158,7 +1289,7 @@ export async function selectRelevantKnowledgeContext(
     for (const c of reactivation.candidates) {
       reactivatedOpenPointIds.push(c.openPointId);
       snippets.push(
-        `POINT_OUVERT_REACTIVATE[${c.openPointId}/${c.score.toFixed(2)}] subject=${c.subjectId ?? "∅"}: ${c.statement.slice(0, 240)} | reason=${c.reason}`,
+        `POINT_OUVERT_CANDIDAT[${c.openPointId}] subject=${c.subjectId ?? "∅"}: ${c.statement.slice(0, 240)}`,
       );
     }
   }
@@ -1608,6 +1739,8 @@ export async function maybeCapitalizeFromExchange(
       parentSubjectId?: string;
       continuityReason?: string;
       supersedesAcquisId?: string;
+      knowledgeRelation?: "DISTINCT" | "EQUIVALENT" | "COMPLEMENT" | "CONTRADICTION" | "REVISION";
+      equivalentAcquisId?: string;
       resolvesOpenPointId?: string;
       revisesOpenPointId?: string;
       relevantAcquisIds?: string[];
@@ -2244,11 +2377,29 @@ export async function maybeCapitalizeFromExchange(
       if (supersedesAcquisId && createdAcquisByIntent.has(supersedesAcquisId)) {
         supersedesAcquisId = createdAcquisByIntent.get(supersedesAcquisId);
       }
+      const requestedEquivalent = p.equivalentAcquisId?.trim() || undefined;
+      const equivalentAcquisId =
+        p.knowledgeRelation === "EQUIVALENT" ? requestedEquivalent : undefined;
+      if (
+        (p.knowledgeRelation === "EQUIVALENT" && supersedesAcquisId) ||
+        (p.knowledgeRelation === "REVISION" && requestedEquivalent) ||
+        (requestedEquivalent && supersedesAcquisId)
+      ) {
+        results.push({
+          intentId: p.intentId,
+          kind: "acquis",
+          status: "FAILED",
+          reason: "EQUIVALENCE_AND_REVISION",
+          epistemicNote: epistemicNote,
+        });
+        continue;
+      }
       const cap = await capitalizeAcquis(pilotId, preparationId, {
         statement: p.statement,
         kind,
         subjectId: recordSubjectId,
         supersedesAcquisId,
+        equivalentAcquisId,
         turnFence: fence,
         provenance: provenanceFor(
           { ...p, continuityReason: epistemicNote ?? p.continuityReason },
@@ -2275,6 +2426,8 @@ export async function maybeCapitalizeFromExchange(
       }
       const acquisId = "acquisId" in cap ? cap.acquisId : undefined;
       if (acquisId) createdAcquisByIntent.set(p.intentId, acquisId);
+      const revised = "revised" in cap && cap.revised === true;
+      const deduplicated = "deduplicated" in cap && cap.deduplicated === true;
       results.push({
         intentId: p.intentId,
         kind: "acquis",
@@ -2284,11 +2437,13 @@ export async function maybeCapitalizeFromExchange(
         reason:
           cap.status === "AVAILABLE" && p.epistemic === "established"
             ? "FACT_PROMOTION_REFUSED_NO_INDEPENDENT_SOURCE"
-            : supersedesAcquisId && cap.status === "AVAILABLE"
+            : revised && supersedesAcquisId
               ? `SUPERSEDES:${supersedesAcquisId}`
-              : "reason" in cap
-                ? String(cap.reason)
-                : undefined,
+              : deduplicated && equivalentAcquisId
+                ? `EQUIVALENT:${equivalentAcquisId}`
+                : "reason" in cap && cap.reason
+                  ? String(cap.reason)
+                  : undefined,
       });
 
       if (p.resolvesOpenPointId && projectId && cap.status === "AVAILABLE") {

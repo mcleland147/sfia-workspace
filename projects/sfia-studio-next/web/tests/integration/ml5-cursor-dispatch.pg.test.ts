@@ -115,7 +115,7 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
   });
 
   it("declares the expected schema revision and this database has that relation", async () => {
-    expect(schemaRevision).toBe("031_realization_continuity_operations");
+    expect(schemaRevision).toBe("032_human_expression_anchor");
     const { sql } = await import("drizzle-orm");
     await db.execute(sql`select closure_decision_id from realization_interventions limit 0`);
     await db.execute(sql`select operation_id from realization_continuity_operations limit 0`);

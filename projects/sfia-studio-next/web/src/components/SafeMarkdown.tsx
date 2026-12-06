@@ -33,6 +33,10 @@ function inlineFormat(text: string): string {
   return s;
 }
 
+export function renderSafeMarkdownHtml(md: string): string {
+  return renderMarkdown(md);
+}
+
 function renderMarkdown(md: string): string {
   const lines = md.replace(/\r\n/g, "\n").split("\n");
   const out: string[] = [];
@@ -46,7 +50,7 @@ function renderMarkdown(md: string): string {
   function flushList() {
     if (!listBuf.length) return;
     const tag = listOrdered ? "ol" : "ul";
-    out.push(`<${tag}>${listBuf.map((li) => `<li>${inlineFormat(li)}</li>`).join("")}</${tag}>`);
+    out.push(`<${tag}>${listBuf.map((li) => `<li>${li}</li>`).join("")}</${tag}>`);
     listBuf = [];
   }
 
@@ -132,7 +136,37 @@ function renderMarkdown(md: string): string {
     if (ul || ol) {
       if (listBuf.length && listOrdered !== Boolean(ol)) flushList();
       listOrdered = Boolean(ol);
-      listBuf.push((ul?.[1] ?? ol?.[1] ?? "").trim());
+      listBuf.push(inlineFormat((ul?.[1] ?? ol?.[1] ?? "").trim()));
+      i++;
+      continue;
+    }
+    if (!line.trim() && listBuf.length) {
+      let j = i + 1;
+      while (j < lines.length && !lines[j]!.trim()) j += 1;
+      const next = lines[j] ?? "";
+      const nextContinues = listOrdered ? /^\d+\.\s+/.test(next) : /^[-*]\s+/.test(next);
+      if (nextContinues) {
+        i = j;
+        continue;
+      }
+    }
+    const nested = line.match(/^ {2,}(?:(\d+)\.|([-*]))\s+(.*)$/);
+    if (nested && listBuf.length) {
+      const nestedTag = nested[1] ? "ol" : "ul";
+      const last = listBuf.length - 1;
+      const current = listBuf[last] ?? "";
+      const close = `</${nestedTag}>`;
+      const item = `<li>${inlineFormat(nested[3] ?? "")}</li>`;
+      listBuf[last] = current.endsWith(close)
+        ? `${current.slice(0, -close.length)}${item}${close}`
+        : `${current}<${nestedTag}>${item}</${nestedTag}>`;
+      i++;
+      continue;
+    }
+    const continued = line.match(/^ {2,}(\S.*)$/);
+    if (continued && listBuf.length) {
+      const last = listBuf.length - 1;
+      listBuf[last] = `${listBuf[last]} ${inlineFormat(continued[1] ?? "")}`;
       i++;
       continue;
     }

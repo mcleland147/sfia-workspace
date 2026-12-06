@@ -149,56 +149,29 @@ function wordCount(s: string): number {
   return s.split(/\s+/).filter(Boolean).length;
 }
 
-function capitalizeFr(s: string): string {
-  const t = s.trim();
-  if (!t) return t;
-  return t.charAt(0).toLocaleUpperCase("fr-FR") + t.slice(1);
+export const HISTORICAL_DECISION_TITLE = "Arbitrage sans titre éditorial";
+
+function readableLegacyLabel(value: string | null | undefined): string | null {
+  const ref = (value ?? "").trim();
+  if (!ref || ref.length > 80 || wordCount(ref) > 12) return null;
+  if (/^(dec_|msg_|proj_|cmd_|trj_|cyc_|grs_|meth_)/i.test(ref)) return null;
+  if (/^[A-Z][A-Z0-9_]+$/.test(ref)) return null;
+  return ref;
 }
 
 /**
- * Display title for Journal Décisions — never mutates D6.
- * Prefer a short human objectRef; else derive a short head from the official statement
- * without inventing a new rule (clause before conditions).
+ * Display title. Never mutates the official D6 statement.
+ * A Nora title proposed in the same turn wins. A short human objectRef remains
+ * only as a legacy label. The statement is not cut into an arbitrary title.
  */
 export function composeDecisionDisplayTitle(input: {
   statement: string;
   objectRef?: string | null;
+  editorialTitle?: string | null;
 }): string {
-  const ref = (input.objectRef ?? "").trim();
-  if (
-    ref &&
-    ref.length <= 80 &&
-    wordCount(ref) <= 12 &&
-    !/^(dec_|msg_|proj_|cmd_)/i.test(ref)
-  ) {
-    return ref;
-  }
-  let s = editorialStripPreamble(input.statement).replace(/\s+/g, " ").trim();
-  const pour = s.match(/^pour\s+([^,]+),\s*(.+)$/i);
-  if (pour) s = pour[2]!.trim();
-  // Stop before conditionals that carry the rule body.
-  const cond = s.search(
-    /\s+(?:que\s+lorsque|lorsque|à\s+condition\s+que|si\s+et\s+seulement|sous\s+réserve|après\s+que)\b/i,
-  );
-  if (cond >= 24) s = s.slice(0, cond).trim();
-  const period = s.search(/[.!;]/);
-  if (period >= 24) s = s.slice(0, period).trim();
-  // Pattern: « une X ne sera considérée comme Y » → « Conditions de Y d'une X »
-  const considered = s.match(
-    /\b(?:une|la|le|les)\s+(\p{L}[\p{L}\-]*)\s+ne sera(?:it)?\s+considérée?\s+comme\s+(\p{L}[\p{L}\-]*)/iu,
-  );
-  if (considered) {
-    const noun = considered[1]!;
-    const asWhat = considered[2]!;
-    const asNoun =
-      asWhat.endsWith("ée") || asWhat.endsWith("é")
-        ? asWhat.replace(/ée?$/i, "ation")
-        : asWhat;
-    return capitalizeFr(`Conditions de ${asNoun} d'une ${noun}`);
-  }
-  const words = s.split(/\s+/).filter(Boolean);
-  if (words.length <= DECISION_TITLE_WORD_TARGET) return capitalizeFr(s.replace(/\.$/, ""));
-  return capitalizeFr(words.slice(0, DECISION_TITLE_WORD_TARGET).join(" "));
+  const editorial = readableLegacyLabel(input.editorialTitle);
+  if (editorial) return editorial;
+  return readableLegacyLabel(input.objectRef) ?? HISTORICAL_DECISION_TITLE;
 }
 
 /**
@@ -207,27 +180,13 @@ export function composeDecisionDisplayTitle(input: {
 export function composeDecisionDisplaySummary(input: {
   statement: string;
   explanationMarkdown?: string | null;
+  editorialSummary?: string | null;
 }): string {
-  const expl = (input.explanationMarkdown ?? "").trim();
-  if (expl) {
-    const line =
-      expl
-        .split(/\r?\n/)
-        .map((l) => l.replace(/^#+\s*/, "").replace(/[*_`]/g, "").trim())
-        .find((l) => l.length > 0) ?? "";
-    if (line) return editorialDisplayBullet(line, 180);
-  }
-  const s = input.statement.replace(/\s+/g, " ").trim();
-  const pour = s.match(/^pour\s+([^,]+),/i);
-  if (pour) {
-    return capitalizeFr(pour[1]!.trim());
-  }
-  // First sentence only when it is clearly framing (short) and not the whole rule.
-  const period = s.indexOf(". ");
-  if (period > 20 && period < 140 && period < s.length * 0.45) {
-    return s.slice(0, period + 1).trim();
-  }
-  return editorialDisplayBullet(s, 160);
+  const editorial = (input.editorialSummary ?? "").trim();
+  if (editorial) return editorial.slice(0, 240);
+  const parsed = parseDecisionEditorial(input.explanationMarkdown);
+  if (parsed?.summary) return parsed.summary.slice(0, 240);
+  return "";
 }
 
 /** Official choice text for display — full D6 statement (authority echo). */
@@ -235,20 +194,116 @@ export function composeDecisionChoiceText(statement: string): string {
   return statement.replace(/\s+/g, " ").trim();
 }
 
+export type DecisionEditorial = {
+  editorialVersion: 1;
+  title: string;
+  summary: string;
+  expressedMotivation: string | null;
+  contextualAnalysis: string | null;
+  /** True only when a persisted human excerpt supports the attribution. */
+  humanAttributed: boolean;
+};
+
 /**
- * Extract a sourced motivation excerpt from a Pilote message body when explicitly marked.
- * Returns null when absent — never invents motivation.
+ * Studio-owned editorial document. The first line is a format envelope.
+ * The following prose is what the Journal shows. No keyword detects a motivation.
  */
-export function extractSourcedMotivationFromMessage(content: string): string | null {
-  const raw = content.replace(/\r\n/g, "\n").trim();
-  if (!raw) return null;
-  const marked = raw.match(
-    /\*\*Motivation\s*:\*\*\s*([\s\S]+?)(?=\n\s*\n\s*\*\*|\n\s*#|$)/i,
-  ) ?? raw.match(/Motivation\s*:\s*([\s\S]+?)(?=\n\s*\n|$)/i);
-  if (!marked?.[1]) return null;
-  const text = marked[1].replace(/\*+/g, "").replace(/\s+/g, " ").trim();
-  if (text.length < 24) return null;
-  return editorialCompactKnowledgeStatement(text, 600);
+/**
+ * Nora names the editorial category. Studio stores it.
+ * An expressed motivation is not rewritten into Nora's analysis, and Nora's
+ * analysis is not presented as the pilot's motivation.
+ */
+export function qualifyDecisionEditorial(input: {
+  title: string;
+  summary: string;
+  expressedMotivation?: string | null;
+  contextualAnalysis?: string | null;
+}): {
+  title: string;
+  summary: string;
+  expressedMotivation: string | null;
+  contextualAnalysis: string | null;
+  humanAttributed: boolean;
+} {
+  const expressed = input.expressedMotivation?.trim() || null;
+  const contextual = input.contextualAnalysis?.trim() || null;
+  return {
+    title: input.title.trim().slice(0, 80),
+    summary: input.summary.trim().slice(0, 240),
+    expressedMotivation: expressed,
+    contextualAnalysis: contextual,
+    humanAttributed: Boolean(expressed),
+  };
+}
+
+export function composeDecisionEditorialDocument(input: {
+  title: string;
+  summary: string;
+  expressedMotivation?: string | null;
+  contextualAnalysis?: string | null;
+  humanAttributed?: boolean;
+}): string {
+  const expressed = input.humanAttributed ? input.expressedMotivation?.trim() || null : null;
+  const contextual = input.contextualAnalysis?.trim() || null;
+  const humanAttributed = Boolean(expressed);
+  const editorial: DecisionEditorial = {
+    editorialVersion: 1,
+    title: input.title.trim().slice(0, 80),
+    summary: input.summary.trim().slice(0, 240),
+    expressedMotivation: expressed,
+    contextualAnalysis: contextual,
+    humanAttributed,
+  };
+  const parts: string[] = [];
+  if (editorial.expressedMotivation) {
+    parts.push(`Motivation exprimée par le Pilote\n\n${editorial.expressedMotivation}`);
+  }
+  if (editorial.contextualAnalysis) {
+    parts.push(
+      `Lecture de Nora, distincte de l'arbitrage du Pilote\n\n${editorial.contextualAnalysis}`,
+    );
+  }
+  if (parts.length === 0) {
+    parts.push("La motivation de cet arbitrage n'est pas établie.");
+  }
+  return `${JSON.stringify(editorial)}\n${parts.join("\n\n")}`;
+}
+
+export function parseDecisionEditorial(markdown: string | null | undefined): DecisionEditorial | null {
+  const raw = (markdown ?? "").trim();
+  const line = raw.split(/\r?\n/, 1)[0] ?? "";
+  if (!line.startsWith("{")) return null;
+  try {
+    const value = JSON.parse(line) as Partial<DecisionEditorial>;
+    if (value.editorialVersion !== 1) return null;
+    if (value.title != null && typeof value.title !== "string") return null;
+    if (value.summary != null && typeof value.summary !== "string") return null;
+    return {
+      editorialVersion: 1,
+      title: typeof value.title === "string" ? value.title.trim() : "",
+      summary: typeof value.summary === "string" ? value.summary.trim() : "",
+      expressedMotivation:
+        value.humanAttributed === true &&
+        typeof value.expressedMotivation === "string" &&
+        value.expressedMotivation.trim()
+          ? value.expressedMotivation.trim()
+          : null,
+      contextualAnalysis:
+        typeof value.contextualAnalysis === "string" && value.contextualAnalysis.trim()
+          ? value.contextualAnalysis.trim()
+          : null,
+      humanAttributed: value.humanAttributed === true,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Prose shown under « Pourquoi ce choix ». Historical explanations stay as written. */
+export function decisionExplanationBody(markdown: string | null | undefined): string {
+  const raw = markdown ?? "";
+  if (!parseDecisionEditorial(raw)) return raw.trim();
+  return raw.replace(/^[^\n]*\n?/, "").trim();
 }
 
 export function decisionScopeDisplayLabel(scope: string): string {
@@ -282,4 +337,29 @@ export function decisionListMetaLabel(input: {
     return `Décision historique · ${decisionKindDisplayLabel(input.kind)}`;
   }
   return `${decisionKindDisplayLabel(input.kind)} · ${decisionScopeDisplayLabel(input.scope)}`;
+}
+
+/** Owner write statuses that must not be announced as a stored explanation. AVAILABLE includes an idempotent replay. */
+export function editorialPersistenceNote(
+  status: "AVAILABLE" | "SKIPPED" | "FAILED" | "CONFLICT",
+): string | null {
+  if (status === "AVAILABLE") return null;
+  return "La décision est enregistrée. Son explication n'a pas été conservée.";
+}
+
+export const EDITORIAL_NOT_ESTABLISHED =
+  "La décision est enregistrée. Sa présentation éditoriale n'a pas pu être établie.";
+
+/** Distinguish a missing production from a write that did not land. */
+export function editorialSituationNote(input: {
+  hasUsablePresentation: boolean;
+  outcome?: "ABSENT" | "UNUSABLE" | "PARTIAL" | "USABLE";
+  writeStatus?: "AVAILABLE" | "SKIPPED" | "FAILED" | "CONFLICT";
+}): string | null {
+  if (input.writeStatus && input.writeStatus !== "AVAILABLE") {
+    return editorialPersistenceNote(input.writeStatus);
+  }
+  if (input.hasUsablePresentation) return null;
+  if (input.outcome === "PARTIAL" || input.outcome === "USABLE") return null;
+  return EDITORIAL_NOT_ESTABLISHED;
 }

@@ -58,6 +58,7 @@ import {
   resolveContinuationKnowledgeSnippets,
 } from "./segment-context-efficiency";
 import {
+  documentProposalIsolationReason,
   extractKnowledgeSelectionHints,
   SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
   unavailableQualification,
@@ -895,44 +896,12 @@ export async function resolveCognitiveWorkAttachment(input: {
         ["CONSULTED", "VERIFIED", "PARTIAL"].includes(s.coverage),
       ),
   );
-  const relevanceQuery = [
-    input.userText ?? "",
-    input.qualification?.goal ?? "",
-    input.qualification?.desiredOutcome ?? "",
-  ]
-    .join(" ")
-    .toLowerCase();
-  const scoreParent = (w: (typeof works)[number]): number => {
-    let score = 0;
-    const intent = (w.state.intentSummary || w.objective || "").toLowerCase();
-    const outcome = (w.state.desiredOutcome || w.expectedOutcome || "").toLowerCase();
-    if (intent && relevanceQuery.includes(intent.slice(0, 48))) score += 8;
-    if (outcome && relevanceQuery.includes(outcome.slice(0, 48))) score += 6;
-    // Token overlap on conclusions / objective (cheap, no second LLM).
-    const bag = `${intent} ${outcome} ${(w.state.conclusions ?? []).join(" ")}`.toLowerCase();
-    const tokens = relevanceQuery
-      .split(/[^a-z0-9àâäéèêëïîôùûüç]+/i)
-      .filter((t) => t.length >= 5)
-      .slice(0, 24);
-    for (const t of tokens) {
-      if (bag.includes(t)) score += 1;
-    }
-    score += Math.min(4, w.state.conclusions?.length ?? 0);
-    score += Math.min(
-      4,
-      w.state.sources.filter((s) =>
-        ["CONSULTED", "VERIFIED"].includes(s.coverage),
-      ).length,
-    );
-    // Mild revision tie-break only after relevance.
-    score += Math.min(2, Math.floor(w.revision / 10));
-    return score;
-  };
-  const rankedParents = [...priorWithAcquis].sort((a, b) => {
-    const d = scoreParent(b) - scoreParent(a);
-    return d !== 0 ? d : b.revision - a.revision;
-  });
-  const provenanceParent = rankedParents[0]?.id ?? null;
+  const designatedParent = (() => {
+    const proposed = input.qualification?.proposedCognitiveWorkId?.trim() || null;
+    if (!proposed) return null;
+    return works.some((work) => work.id === proposed) ? proposed : null;
+  })();
+  const provenanceParent = designatedParent;
 
   if (input.forceNewWork === true) {
     return {
@@ -998,14 +967,10 @@ export async function resolveCognitiveWorkAttachment(input: {
     exhausted.length > 0 &&
     (!relation || relation === "CONTINUE" || proposedExhausted)
   ) {
-    const exhaustedRanked = [...exhausted].sort((a, b) => {
-      const d = scoreParent(b) - scoreParent(a);
-      return d !== 0 ? d : b.revision - a.revision;
-    });
     return {
       forceNew: true,
       reason: "NEW_PRODUCTION_FROM_PRIOR_ACQUIS",
-      parentWorkId: exhaustedRanked[0]?.id ?? provenanceParent ?? proposed,
+      parentWorkId: provenanceParent ?? (proposedExhausted ? proposed : null),
     };
   }
   if (semanticNewFromPrior && priorWithAcquis.length > 0) {
@@ -1192,7 +1157,7 @@ export function resolveDocumentaryProductionBoundary(input: {
   return { startNew: false, reason: "CONTINUE_SAME_PRODUCTION" };
 }
 
-function documentProductionFromReply(
+export function documentProductionFromReply(
   work: CognitiveWorkRow,
   reply: NoraGenerateResult,
   segmentIndex: number,
@@ -1220,6 +1185,11 @@ function documentProductionFromReply(
     complete: boolean,
   ) => [...parts.filter((p) => p.id !== partId), { id: partId, title, complete }];
 
+  if (reply.qualification && documentProposalIsolationReason(reply.qualification)) {
+    // This turn does not adopt a documentary production. A previous production
+    // stays where the conductor already stored it and is not rewritten here.
+    return undefined;
+  }
   const proposal = reply.qualification?.documentProposal;
   if (proposal?.contentMarkdown?.trim()) {
     const capabilityIds = (reply.qualification?.intents ?? [])
@@ -1378,7 +1348,6 @@ export async function runNoraCognitiveTurn(
       ],
       knowledgeSnippets: input.knowledgeSnippets,
       pilotageSnippets: input.pilotageSnippets,
-      levelASignals: input.levelASignals,
       ckiDelivery: input.ckiDelivery,
       toolScope: input.toolScope,
       policyOverride: probePolicyUsed,
@@ -2027,7 +1996,6 @@ export async function runNoraCognitiveTurn(
           ],
           knowledgeSnippets: knowledgeForSegment,
           pilotageSnippets: input.pilotageSnippets,
-          levelASignals: input.levelASignals,
           ckiDelivery: input.ckiDelivery,
           onProvisionalChunk: input.onProvisionalChunk,
           toolScope: input.toolScope,

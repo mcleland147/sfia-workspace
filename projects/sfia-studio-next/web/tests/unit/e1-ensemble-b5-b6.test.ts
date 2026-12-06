@@ -362,7 +362,7 @@ describe("E1 B.6 — living trajectory (semantic → D5 boundary)", () => {
   it("contextual cycle labels differ from raw enum tokens", () => {
     expect(CYCLE_TYPE_LABELS.UX_UI).toBe("conception UX");
     expect(CYCLE_TYPE_LABELS.CADRAGE).toBe("cadrage");
-    expect(displayableCycleObjective("OPEN_CYCLE CADRAGE")).toBeNull();
+    expect(displayableCycleObjective("OPEN_CYCLE CADRAGE")).toBe("OPEN_CYCLE CADRAGE");
     expect(displayableCycleObjective("Clarifier le besoin terrain")).toBe(
       "Clarifier le besoin terrain",
     );

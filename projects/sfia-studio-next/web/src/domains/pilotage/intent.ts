@@ -43,14 +43,3 @@ export function deriveDecisionObjectRef(statement: string): string {
   // Technical truncation only — no linguistic target selection.
   return text.slice(0, 80);
 }
-
-/**
- * SEM-02 — retired as production métier router.
- * D5/D6 operations come from Nora durable qualification (typed pilotageOperation).
- */
-export function qualifyPilotageIntent(_utterance: string): IntentQualification {
-  return {
-    clarity: "NONE",
-    reason: "SEMANTIC_ROUTER_REQUIRED — qualifyPilotageIntent lexical body removed (SEM-02)",
-  };
-}

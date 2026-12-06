@@ -1,3 +1,54 @@
+# Arbitrage cible — 05/12/2026 — provenance et contextualisation sans contrôle linguistique
+
+**Précision as-built — 06/12/2026, candidat c37b3026 (non mergé).** Pour une HumanDecision effectivement créée sans présentation exploitable, le service distingue désormais « Sa présentation éditoriale n'a pas pu être établie » de l'échec d'écriture « Son explication n'a pas été conservée ». L'acte APPLIED reste COMPLETED ; l'insuffisance observée est LIMITED et liée à la décision. Une motivation légitimement absente n'est pas une insuffisance globale. Les métadonnées ABSENT/UNUSABLE/PARTIAL/USABLE sont calculées par Studio avant normalisation, hors schéma fournisseur, sans valeur d'autorisation. Cette précision supersède la clause as-built antérieure qui excluait toute activité d'insuffisance en cas d'absence de présentation. Aucun titre ou motif fabriqué, aucune réécriture historique. [Preuves techniques](https://github.com/mcleland147/sfia-workspace/blob/81d3a776e3c8b139a5fe44cbed617a58de575148/sfia-review-handoff/latest-chatgpt-review.md) ; [diagnostic historique](https://github.com/mcleland147/sfia-workspace/blob/6490ad6555c83b31d7ef57b34aa9185a7401b04c/sfia-review-handoff/latest-chatgpt-review.md). J03 demeure OPEN pour la preuve naturelle résiduelle ; aucune évolution normative.
+
+
+**VALIDATED IN CONTENT BY MORRIS.** Construction livrée après `89e6f207`. Voir [décision](../../governance/decisions/2026-12-05-exclusivite-cognitive-nora.md) et [cartographie et contrat](../nora/cartographie-et-contrat-neutralite-linguistique-studio.md).
+
+**Suivi as-built — 06/12/2026, observation conservée.** L'état éditorial observé avant le retrait des champs inutilisables reste celui de la qualification relue. Une ancienne qualification sans cette note n'est pas présentée comme une absence prouvée côté fournisseur.
+
+**Suivi as-built — 06/12/2026, production éditoriale.** Une décision typée sans présentation exploitable reste enregistrée. Le fil et l'activité disent que la présentation n'a pas pu être établie. Ce n'est pas un échec d'écriture. Une écriture non conservée garde sa phrase distincte. Une motivation absente, lorsque le reste de la présentation est valide, n'est pas une alerte.
+
+**Suivi as-built — 06/12/2026, restitution groupée.** Lorsque plusieurs arbitrages sont restitués ensemble, l'insuffisance d'explication reste sous l'arbitrage qui la porte. L'activité de la décision enregistrée reste COMPLETED. L'activité de l'insuffisance est LIMITED et reprend la référence de cette décision. À ce stade historique, l'absence de présentation n'ajoutait pas cette activité ; ce comportement a été supersédé par le correctif de production éditoriale décrit ci-dessus.
+
+**Suivi as-built — 06/12/2026, contrat partiel.** Chaque champ de `decisionPresentation` se conserve seul. Un champ invalide est retiré sans effacer les autres. Le document stocké ne reçoit un titre que si Nora l'a produit. L'affichage utilise alors le libellé historique, qui n'est pas présenté comme un titre de Nora. Une écriture AVAILABLE conserve l'explication. SKIPPED, FAILED, CONFLICT ou une exception laissent la décision et disent que l'explication n'a pas été conservée. L'absence de présentation n'est pas une panne.
+
+**Suivi as-built — 06/12/2026, Journal.** Nora fournit `decisionPresentation` : titre métier, résumé, motivation exprimée par le Pilote lorsqu'elle existe, et lecture propre lorsqu'elle est établie. L'absence de cette présentation n'empêche pas l'enregistrement. Le titre n'est pas découpé dans l'énoncé ni pris sur un code technique. L'objectif d'un cycle est `cycleObjective`, distinct de la phrase d'ouverture. `RETAIN_TRAJECTORY` et `OPEN_CYCLE` sont déjà les décisions ; elles ne sont pas répétées par un `RECORD_DECISION` du même choix.
+
+**Suivi as-built — 06/12/2026, option B.** L'ancre technique relie le message, l'intention et l'objet vérifié par Studio. Elle ne contient pas de fragment ni de seconde qualification de posture.
+
+**Suivi as-built — 06/12/2026.** Une présentation de décision absente reste absente. Une présentation nulle ou non conforme au schéma est retirée et n'invalide pas la décision. La fusion d'une provenance supplémentaire relit la ligne courante sous verrou, dans la même transaction que l'écriture. Une cible qui n'est plus applicable n'est pas annoncée comme conservée. L'équivalence ne devient pas une révision.
+
+Nora qualifie motivation exprimée par le Pilote, analyse propre et absence de motivation ; Studio persiste la catégorie structurée, la lie à la source humaine authentifiée et à la décision D6, sans exiger de fragments ni vérifier la formulation. Ce rattachement trace l'origine, ne démontre pas à lui seul la fidélité sémantique. Titre/résumé et explication D4 facultatifs ne modifient jamais l'énoncé officiel D6 ni son autorité ; préserver versionnement, idempotence, propriété, provenance, isolation d'une proposition invalide et correction humaine sous règles applicables. Ne pas réécrire les anciennes données. Aucun backfill ou migration présumé. Les notes factuelles historiques ci-dessous restent valables pour leur SHA, non pour la nouvelle cible lorsqu'elles exigent des extraits.
+
+# Note factuelle — 05/12/2026 — motivation attribuée ou lecture de Nora
+
+« Motivation exprimée par le Pilote » n'apparaît que si l'explication a été attribuée à un message persisté. Une motivation proposée sans extrait vérifié est affichée comme lecture de Nora. L'énoncé officiel relu sur la décision prime sur la formulation proposée. Le contrat normatif du Journal n'est pas modifié.
+
+# Note factuelle — 05/12/2026 — titre, résumé et motivation
+
+Le titre et le résumé affichés viennent de la révision d'explication lorsqu'elle existe. L'énoncé D6, l'objet et l'ancrage ne servent pas de titre. Le corps « Pourquoi ce choix » distingue la motivation exprimée, la lecture de Nora, et l'absence de motivation. Le contrat normatif du Journal n'est pas modifié.
+
+# Note factuelle — 05/12/2026 — décision et trajectoire retenue alignées
+
+`objectRef` de la décision de rétention et `referentId` de l'ancrage désignent la trajectoire source vérifiée. La révision `RETAINED` porte son orientation et son forecast. Le Journal ne choisit pas une autre proposition. Le contrat normatif n'est pas modifié.
+
+# Note factuelle — 05/12/2026 — référent vérifié dans l'ancrage
+
+Lorsqu'un acte conversationnel dépend d'un objet, `human_expression_anchor` reçoit l'identité et l'état lus par Studio. Une copie non vérifiée du référent fournisseur n'est pas conservée. Le Journal n'acquiert pas le droit de lever une restriction. Le contrat normatif n'est pas modifié.
+
+# Note factuelle — 05/12/2026 — ancrage des décisions
+
+Les décisions nouvelles portent `human_expression_anchor` lorsque l'acte vient de la conversation. Les décisions déjà en base restent nulles et ne changent pas d'état. Le Journal ne déduit pas une autorité d'un document. Le contrat normatif n'est pas modifié.
+
+# Note factuelle — 05/12/2026 — le refus documentaire reste lisible
+
+Le motif d'isolation survit à la validation et à la relecture de la qualification. Le Journal ne reçoit ni nouvelle révision ni candidat lorsque la production est refusée. L'activité du tour porte une ligne `LIMITED` pour ce refus, à côté d'un effet indépendant qui peut être terminé. Le contrat normatif du Journal n'est pas modifié.
+
+# Note factuelle — 05/12/2026 — une production documentaire invalide n'entre pas au Journal
+
+Le Journal ne reçoit pas de document, de révision ni de candidat issu d'une `documentProposal` structurellement invalide. Le refus est porté par l'admission des intentions, pas par une nouvelle table. Une connaissance indépendante du même tour peut être enregistrée. Le contrat normatif du Journal n'est pas modifié.
+
 # Note factuelle — 05/12/2026 — réception RECETTE et qualification fonctionnelle N03
 
 Le Journal Procura affiche trois arbitrages distincts en vigueur (DSI obligatoire, interdiction de l'auto-approbation, catalogue prévalidé hors V1), avec autorité Pilote et portée projet. Les titres sont tronqués et la justification contextuelle indisponible ; les énoncés détaillés sont complets. La V2 du dossier initial est courante et la V1 historique après confirmation du Pilote. Les contrôles read-only doivent établir les IDs D6, l'acte source réel, la filiation de la V2, les contenus avant/après, les acquis et points ouverts ainsi que la conservation de la relation historique. Une décision humaine ne vaut pas résolution FACTUAL d'une contradiction ; ne pas exiger une disparition artificielle. Pas de modification normative. Références : [livraison RECETTE](https://github.com/mcleland147/sfia-workspace/blob/c4ec89b18aabe3c22508b484ea1148c3097e894a/sfia-review-handoff/latest-chatgpt-review.md), [code candidat](https://github.com/mcleland147/sfia-workspace/tree/2fcf4c718df1e5f0e11cd102514be7ef02202da7/projects/sfia-studio-next), [diagnostic](https://github.com/mcleland147/sfia-workspace/blob/447a9236a0745bf676e66bc960243a362c773eed/sfia-review-handoff/latest-chatgpt-review.md). Preuves de réception : captures Morris Procura du 05/12/2026 (vers 15:22 et 15:32 CET) et proposition de révision revue dans la conversation ChatGPT ; ce ne sont pas des lectures DB.

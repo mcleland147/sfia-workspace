@@ -26,6 +26,7 @@ import { loadCkiEditorialForPin } from "@/domains/pilotage/cki-editorial";
 import { persistableCycleObjective } from "@/domains/pilotage/cycle-objective-display";
 import { tryCanonicalCycleType } from "@/domains/pilotage/cycle-type-normalize";
 import {
+  CYCLE_LABELS,
   parseForecastJson,
   type ForecastStep,
 } from "@/domains/pilotage/forecast-builder";
@@ -43,7 +44,14 @@ import type { IntentQualification } from "@/domains/pilotage/intent";
 import { loadDurableQualificationForUserMessage } from "@/domains/conversation/durable-qualification";
 import { matchPilotageIntentInQualification } from "@/domains/conversation/semantic-qualification";
 import {
+  buildExpressionAnchor,
+  humanActRequired,
+  operationAlwaysNeedsExplicitGesture,
+} from "@/domains/pilotage/human-act-admission";
+import {
+  conversationalProtectionBlock,
   resolveLiftRestrictionTarget,
+  resolvePresentedReferent,
   resolveReviseDecisionTarget,
 } from "@/domains/pilotage/durable-target-resolve";
 import {
@@ -67,6 +75,8 @@ export const pilotageFault: { afterCloseBeforeOpen: null | (() => void) } = {
 type ClearIntent = Extract<IntentQualification, { clarity: "CLEAR" }> & {
   /** Durable PROPOSE_TRAJECTORY forecast (E1-REL-05). */
   forecastSteps?: ForecastStep[];
+  /** Nora's durable trajectory orientation. Not the intent summary. */
+  trajectoryOrientation?: string;
 };
 
 type DurablePilotageForecast = {
@@ -458,7 +468,7 @@ function fromClearIntent(
       fromDurable
         ? (qualified.objective ?? "")
         : (body.objective ?? qualified.objective ?? "")
-    ).trim() || (cycleType ? `Cycle ${cycleType}` : ""),
+    ).trim(),
     cycleType,
     cycleId: fromDurable ? null : (body.cycleId ?? null),
     toCycleType,
@@ -476,12 +486,15 @@ function fromClearIntent(
       ? (qualified.restrictionTargetRefHint ?? "").trim()
       : ((body.targetRef ?? "*").trim() || "*"),
     statement: (
-      qualified.operation === "RECORD_DECISION"
+      qualified.operation === "OPEN_CYCLE" || qualified.operation === "TRANSITION_CYCLE"
         ? (qualified.statement ?? (!fromDurable ? body.statement : undefined) ?? "")
-        : (qualified.statement ?? qualified.objective ?? (!fromDurable ? body.statement : undefined) ?? "")
+        : qualified.operation === "RECORD_DECISION" || qualified.operation === "REVISE_DECISION"
+          ? (qualified.statement ?? (!fromDurable ? body.statement : undefined) ?? "")
+          : (qualified.statement ?? qualified.objective ?? (!fromDurable ? body.statement : undefined) ?? "")
     )
       .trim()
       .slice(0, 500),
+    expressionAnchor: body.expressionAnchor ?? null,
     balanceNote: fromDurable ? "" : (body.balanceNote ?? "").trim(),
     actInstanceId: (body.actInstanceId ?? "").trim() || sourceRef,
     objectRef: (qualified.objectRef ?? (!fromDurable ? body.objectRef : undefined) ?? "").trim(),
@@ -509,8 +522,14 @@ function fromClearIntent(
   if (command.operation === "TRANSITION_CYCLE" && (!command.cycleType || !command.toCycleType)) {
     return { ok: false, reasonCode: "INVALID", reason: "Transition incomplète", sourceActionKey: "REJECT|INVALID|transition" };
   }
-  // E1 B.6 — USER_MESSAGE PROPOSE: orientation lives in durable qualification (summary/statement), not body.
-  if (command.operation === "PROPOSE_TRAJECTORY" && !command.orientation.trim()) {
+  // PROPOSE orientation is Nora's trajectoryOrientation. The intent summary is not copied.
+  if (
+    sourceKind === "USER_MESSAGE" &&
+    command.operation === "PROPOSE_TRAJECTORY" &&
+    !command.orientation.trim()
+  ) {
+    command.orientation = (qualified.trajectoryOrientation ?? "").trim().slice(0, 2000);
+  } else if (command.operation === "PROPOSE_TRAJECTORY" && !command.orientation.trim()) {
     command.orientation = (command.statement || command.objective || "").trim();
   }
   if (command.operation === "PROPOSE_TRAJECTORY" && !command.orientation.trim()) {
@@ -658,6 +677,26 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
       };
     }
 
+    if (
+      operationAlwaysNeedsExplicitGesture(matched.operation) ||
+      matched.operation === "REVOKE_DECISION" ||
+      matched.operation === "WITHDRAW_METHOD" ||
+      matched.operation === "REPLACE_METHOD"
+    ) {
+      const protection = await conversationalProtectionBlock(tx, input.projectId, {
+        operation: matched.operation,
+        decisionId: decisionId ?? matched.decisionId,
+      });
+      if (protection) {
+        return {
+          ok: false,
+          reasonCode: "INVALID",
+          reason: protection,
+          sourceActionKey: "REJECT|INVALID|EXPLICIT_GESTURE",
+        };
+      }
+    }
+
     let restrictionId: string | undefined;
     if (matched.operation === "LIFT_RESTRICTION") {
       const activeCycleRow = (
@@ -706,7 +745,10 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
     const qualified: ClearIntent = {
       clarity: "CLEAR",
       operation: matched.operation,
-      objective: matched.objective ?? (utterance || message.content),
+      objective:
+        matched.operation === "OPEN_CYCLE" || matched.operation === "TRANSITION_CYCLE"
+          ? (matched.objective ?? "")
+          : (matched.objective ?? (utterance || message.content)),
       statement: matched.statement,
       objectRef: matched.objectRef,
       decisionId,
@@ -719,13 +761,97 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
       cycleType: tryCanonicalCycleType(matched.cycleType),
       toCycleType: tryCanonicalCycleType(matched.toCycleType),
       forecastSteps: normalizeDurableForecastSteps(matched.forecastSteps),
+      trajectoryOrientation: matched.trajectoryOrientation,
     };
     // Server-stable human-act identity: never accept client actInstanceId for USER_MESSAGE.
     // Same message + same intent ⇒ same act even if clientCommandKey / actInstanceId change.
     const serverActInstanceId = matched.intentId
       ? `${sourceRef}:${matched.intentId}`
       : sourceRef;
-    return fromClearIntent(sourceKind, sourceRef, qualified, {
+    let expressionAnchor: string | null = null;
+    let verifiedTrajectoryId: string | null = null;
+    if (humanActRequired(matched.operation)) {
+      if (
+        (matched.operation === "RECORD_DECISION" || matched.operation === "REVISE_DECISION") &&
+        (matched.statement ?? "").trim().length > 500
+      ) {
+        return {
+          ok: false,
+          reasonCode: "INVALID",
+          reason: "Énoncé de décision trop long pour être enregistré sans le tronquer.",
+          sourceActionKey: "REJECT|INVALID|statement-unbounded",
+        };
+      }
+      let verifiedReferent: { id: string; version: string; kind: string } | null = null;
+      if (matched.operation === "RETAIN_TRAJECTORY") {
+        const designated = (matched.objectRef ?? "").trim();
+        if (!designated) {
+          return {
+            ok: false,
+            reasonCode: "AMBIGUOUS",
+            reason:
+              "La trajectoire à retenir n'est pas désignée. Aucune trajectoire n'a été retenue.",
+            sourceActionKey: "REJECT|REFERENT|REQUIRED",
+          };
+        }
+        const resolved = await resolvePresentedReferent(tx, input.projectId, {
+          referentId: designated,
+          referentVersion: matched.objectVersion,
+        });
+        if (!resolved.ok) {
+          return {
+            ok: false,
+            reasonCode: "AMBIGUOUS",
+            reason: resolved.clarification,
+            sourceActionKey: `REJECT|REFERENT|${resolved.reasonCode}`,
+          };
+        }
+        if (resolved.referent.kind !== "trajectory") {
+          return {
+            ok: false,
+            reasonCode: "AMBIGUOUS",
+            reason:
+              "La rétention vise une trajectoire. L'objet indiqué n'en est pas une. Aucune trajectoire n'a été retenue.",
+            sourceActionKey: "REJECT|REFERENT|KIND",
+          };
+        }
+        verifiedReferent = resolved.referent;
+        verifiedTrajectoryId = resolved.referent.id;
+      } else if (
+        (matched.operation === "RECORD_DECISION" || matched.operation === "REVISE_DECISION") &&
+        (matched.decisionId || decisionId)
+      ) {
+        const resolved = await resolvePresentedReferent(tx, input.projectId, {
+          referentId: matched.decisionId,
+          ownerTargetId: decisionId,
+          referentVersion: matched.objectVersion,
+        });
+        if (!resolved.ok) {
+          return {
+            ok: false,
+            reasonCode: "AMBIGUOUS",
+            reason: resolved.clarification,
+            sourceActionKey: `REJECT|REFERENT|${resolved.reasonCode}`,
+          };
+        }
+        verifiedReferent = resolved.referent;
+      }
+      if ((matched.objectVersion ?? "").trim() && !verifiedReferent) {
+        return {
+          ok: false,
+          reasonCode: "AMBIGUOUS",
+          reason:
+            "La version indiquée ne peut pas être vérifiée sans objet désigné. Aucune décision n'a été enregistrée.",
+          sourceActionKey: "REJECT|REFERENT|UNVERIFIED",
+        };
+      }
+      expressionAnchor = buildExpressionAnchor({
+        messageId: message.id,
+        intentId: matched.intentId,
+        verifiedReferent,
+      }).anchorJson;
+    }
+    const classified = fromClearIntent(sourceKind, sourceRef, qualified, {
       clientCommandKey: body.clientCommandKey,
       expectedRevision: body.expectedRevision,
       sourceKind: "USER_MESSAGE",
@@ -744,7 +870,26 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
       restrictionId,
       semanticIntentId: matched.intentId,
       semanticSchemaVersion: matched.schemaVersion,
+      expressionAnchor,
     });
+    if (classified.ok && verifiedTrajectoryId) {
+      classified.command.trajectoryRevisionId = verifiedTrajectoryId;
+      classified.command.objectRef = verifiedTrajectoryId;
+      classified.command.sourceActionKey = buildSourceActionKey(classified.command);
+    }
+    return classified;
+  }
+
+  if (sourceKind === "EXPLICIT_INTERACTION" && sourceRef) {
+    const relabeled = await loadUserMessage(tx, input.projectId, input.pilotId, sourceRef);
+    if (relabeled && userMessageAuthorizes(relabeled, input.projectId, input.pilotId)) {
+      return {
+        ok: false,
+        reasonCode: "SOURCE",
+        reason: "Un message du Pilote ne peut pas être réétiqueté comme une interaction explicite.",
+        sourceActionKey: "REJECT|SOURCE|relabel",
+      };
+    }
   }
 
   if (sourceKind === "COGNITIVE_PROPOSAL" && body.operation !== "PROPOSE_TRAJECTORY") {
@@ -823,7 +968,7 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
     operation,
     sourceKind: sourceKind as SourceKind,
     sourceRef,
-    objective: (body.objective ?? "").trim() || (cycleType ? `Cycle ${cycleType}` : (toCycleType ? `Cycle ${toCycleType}` : "")),
+    objective: (body.objective ?? "").trim(),
     cycleType,
     cycleId: body.cycleId ?? null,
     toCycleType,
@@ -835,7 +980,12 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
     restrictionId: body.restrictionId ?? null,
     targetKind: (body.targetKind ?? "") as RestrictionTargetKind | "",
     targetRef: (body.targetRef ?? "*").trim() || "*",
-    statement: (body.statement ?? body.objective ?? body.orientation ?? "").trim().slice(0, 500),
+    statement: (
+      operation === "OPEN_CYCLE" || operation === "TRANSITION_CYCLE"
+        ? (body.statement ?? "")
+        : (body.statement ?? body.objective ?? body.orientation ?? "")
+    ).trim().slice(0, 500),
+    expressionAnchor: null,
     balanceNote: (body.balanceNote ?? "").trim(),
     actInstanceId: (body.actInstanceId ?? "").trim(),
     objectRef: (body.objectRef ?? "").trim(),
@@ -852,6 +1002,11 @@ async function closeMethod(tx: DbTx, applicationId: string, reason: string) {
     .update(methodApplications)
     .set({ isCurrent: false, effectiveUntil: new Date(), closeReason: reason })
     .where(eq(methodApplications.id, applicationId));
+}
+
+function factualCycleOpeningStatement(cycleType: string): string {
+  const label = isCycleType(cycleType) ? CYCLE_LABELS[cycleType] : cycleType;
+  return `Ouverture du cycle de ${label}.`;
 }
 
 async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: ClassifiedCommand): Promise<MutateResult> {
@@ -895,7 +1050,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
 
   if (command.operation === "RETAIN_TRAJECTORY") {
     let orientation = command.orientation;
-    let retainTargetId = command.trajectoryRevisionId;
+    const retainTargetId = command.trajectoryRevisionId;
     let retainedForecast: unknown = null;
     if (retainTargetId) {
       const prior = (
@@ -906,28 +1061,19 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
           .limit(1)
       )[0];
       if (!prior) return rejected("INVALID_TARGET", "Trajectoire introuvable dans ce projet");
-      orientation = orientation || prior.orientation;
+      if (prior.status !== "PROPOSED") {
+        return rejected(
+          "INVALID_TARGET",
+          "La trajectoire choisie n'est plus proposée. Aucune rétention n'a été enregistrée.",
+        );
+      }
+      orientation = prior.orientation;
       retainedForecast = prior.forecastJson ?? null;
     } else if (!orientation.trim()) {
-      // FIX-08 — conversational GO: resolve current PROPOSED when body has no target
-      // (USER_MESSAGE must not carry trajectoryRevisionId / orientation from client).
-      const proposed = (
-        await tx
-          .select()
-          .from(trajectoryRevisions)
-          .where(
-            and(
-              eq(trajectoryRevisions.projectId, projectId),
-              eq(trajectoryRevisions.status, "PROPOSED"),
-            ),
-          )
-          .orderBy(desc(trajectoryRevisions.revisionNumber))
-          .limit(1)
-      )[0];
-      if (!proposed) return rejected("INVALID_TARGET", "Aucune trajectoire PROPOSED à retenir");
-      retainTargetId = proposed.id;
-      orientation = proposed.orientation;
-      retainedForecast = proposed.forecastJson ?? null;
+      return rejected(
+        "INVALID_TARGET",
+        "La trajectoire à retenir n'est pas désignée. Aucune trajectoire n'a été retenue.",
+      );
     }
     if (!orientation.trim()) return rejected("INVALID", "Orientation requise");
     const decisionId = await insertHumanDecision(tx, {
@@ -935,6 +1081,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "RETAIN_TRAJECTORY",
       objectRef: retainTargetId ?? "",
       statement: command.statement || orientation,
@@ -986,16 +1133,17 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "OPEN_CYCLE",
       objectRef: command.cycleType,
-      statement: command.statement || command.objective || `Ouverture ${command.cycleType}`,
+      statement: command.statement?.trim() || factualCycleOpeningStatement(command.cycleType),
     });
     const cycleId = newId("cyc");
     await tx.insert(projectCycles).values({
       id: cycleId,
       projectId,
       cycleType: command.cycleType,
-      objective: persistableCycleObjective(command.objective, command.cycleType),
+      objective: persistableCycleObjective(command.objective),
       status: "ACTIVE",
       revision: 1,
       openedAt: now,
@@ -1026,6 +1174,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "CLOSE_CYCLE",
       objectRef: active.id,
       statement: command.statement || command.balanceNote || `Clôture ${active.cycleType}`,
@@ -1063,6 +1212,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "TRANSITION_CYCLE",
       objectRef: `${active.id}->${command.toCycleType}`,
       statement: command.statement || `Transition ${active.cycleType} vers ${command.toCycleType}`,
@@ -1086,7 +1236,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       id: openedId,
       projectId,
       cycleType: command.toCycleType,
-      objective: persistableCycleObjective(command.objective, command.toCycleType),
+      objective: persistableCycleObjective(command.objective),
       status: "ACTIVE",
       revision: 1,
       openedAt: now,
@@ -1117,6 +1267,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "CHOOSE_METHOD",
       objectRef: `${command.methodRef}@${command.methodVersion}`,
       statement: command.statement || `Méthode ${command.methodRef} ${command.methodVersion}`,
@@ -1152,6 +1303,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "REPLACE_METHOD",
       objectRef: `${command.methodRef}@${command.methodVersion}`,
       statement: command.statement || `Remplace par ${command.methodRef} ${command.methodVersion}`,
@@ -1187,6 +1339,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "WITHDRAW_METHOD",
       objectRef: current.id,
       statement: command.statement || "Retrait de la méthode",
@@ -1220,6 +1373,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "REVOKE_DECISION",
       objectRef: target.id,
       statement: command.statement || "Révocation",
@@ -1245,6 +1399,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "APPLY_RESTRICTION",
       objectRef: `${command.targetKind}:${command.targetRef}`,
       statement: command.statement || `Restriction ${command.targetKind}`,
@@ -1285,6 +1440,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "LIFT_RESTRICTION",
       objectRef: command.restrictionId,
       statement: command.statement || "Levée de restriction",
@@ -1359,6 +1515,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: target.kind,
       objectRef: target.objectRef,
       scope: target.scope,
@@ -1380,6 +1537,7 @@ async function mutateCommand(tx: DbTx, input: ClientEnvelope, command: Classifie
       pilotId,
       sourceKind: command.sourceKind,
       sourceRef: command.sourceRef,
+      expressionAnchor: command.expressionAnchor,
       kind: "RECORD_DECISION",
       objectRef: command.objectRef || command.decisionId || "",
       statement: command.statement || command.objective,

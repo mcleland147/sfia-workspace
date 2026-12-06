@@ -99,21 +99,6 @@ export function semanticWantsCorrectiveDraft(
   );
 }
 
-/**
- * @deprecated C14 — lexical detectors removed. Kept as always-false stubs so any
- * residual import fails closed (no contract from keywords). Prefer semanticWants*.
- */
-export function detectsTechnicalContractIntent(text: string): boolean {
-  void text;
-  return false;
-}
-
-/** @deprecated C14 — see detectsTechnicalContractIntent. */
-export function detectsCorrectiveDraftIntent(text: string): boolean {
-  void text;
-  return false;
-}
-
 function gitScopeFromNora(input: {
   gitNeed: "required" | "not_required" | "unknown";
   gitEffect: "read" | "mutate" | "none" | null;

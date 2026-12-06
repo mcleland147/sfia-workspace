@@ -1,5 +1,115 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## Réception N04 — 06/12/2026 — périmètre exercé accepté avec réserves, intégration autorisée
+
+Morris confirme la fin de N04, indique que la production documentaire a déjà été exercée et donne GO à la consolidation Git puis à PR/CI, avant un GO merge distinct. La réception concerne les résultats observés sur leurs candidats respectifs ; elle ne transforme pas les réserves en PASS sur le dernier SHA. Pas de rejeu imposé de N04.
+
+[Diagnostic N04](https://github.com/mcleland147/sfia-workspace/blob/6490ad6555c83b31d7ef57b34aa9185a7401b04c/sfia-review-handoff/latest-chatgpt-review.md) · [correctif](https://github.com/mcleland147/sfia-workspace/blob/d8a0efa30cd2337fb12fde300443d2ef85e71371/sfia-review-handoff/latest-chatgpt-review.md) · [complément et tests](https://github.com/mcleland147/sfia-workspace/blob/81d3a776e3c8b139a5fe44cbed617a58de575148/sfia-review-handoff/latest-chatgpt-review.md) · [livraison RECETTE](https://github.com/mcleland147/sfia-workspace/blob/d7bb3c036e2bfc649da36f1ad42bad969115a7ea/sfia-review-handoff/latest-chatgpt-review.md) · [candidat runtime](https://github.com/mcleland147/sfia-workspace/commit/c37b30260abb96e2eeb40aef0be2d91d637379bb).
+
+### Preuves de N04 Procura (RECETTE 40b9ad65)
+
+| Parcours | Tour | Verdict et preuve |
+|---|---|---|
+| N04-01 | tcmd_d78b91b1 | COMPLETE / EXPLORE, proposition cognitive pertinente, aucun effet D5/D6 ; consultations LIMITED, incident tcmd_1a606cd8 UNKNOWN conservé ; défaut historique documentProposal.title non reproduit sur ce tour |
+| N04-02 | tcmd_afaf5042 | PROPOSE APPLIED, trj_8c3749d6 en 8 étapes, aucune décision prématurée ; orientation historique formulée comme instruction (A02) |
+| N04-03 | tcmd_6478194b | RETAIN APPLIED, dec_2358b341, trj_5cfa9f6d RETAINED, cycle inchangé, une seule nouvelle décision ; éditorial FAIL historique : présentation absente de la qualification persistée, aucune écriture tentée, sortie fournisseur brute indisponible |
+| Arbitrage complémentaire | tcmd_54384590 | RECORD APPLIED, dec_f07f472a, titre « Suppléance des approbateurs absents », résumé, motivation humaine, lecture Nora, révision 1, provenance msg_29be3722, acquis et synthèse du sujet existant |
+| N04-04 | tcmd_b13883fc | COMPLETE / EXPLORE, continuité cognitive sur le même fil, décisions et trajectoire restituées, aucun effet métier ; session OAuth créée à 07:15:23 UTC, aucune révocation observée : logout/login intégral NON PROUVÉ |
+| Production documentaire | N02/N03 et historique Procura | Déjà exercée selon Morris ; doc_8918b034 V1/V2 et doc_25890667 V1 conservés. Aucun nouveau test documentaire imposé à N04 ; pas de claim de nouvelle preuve sur c37b3026 |
+
+Clôture technique read-only : 6 décisions (4 historiques + 2), 1 explication, 16 acquis, 2 questions ouvertes, 2 sujets, 2 documents/3 révisions, trajectoire retenue en 8 étapes et cycle cyc_1bd6d05a ACTIVE inchangé ; aucun effet externe constaté dans la séquence. Diagnostic A01 : absence au point de qualification persistée, pas de défaut démontré de persistance ni de projection ; impossibilité de départager omission fournisseur et objet initial entièrement écarté.
+
+### Correctif et livraison
+
+Candidat `c37b3026` : contrat éditorial facultatif pour D6, état ABSENT/UNUSABLE/PARTIAL/USABLE observé par Studio avant normalisation et conservé au périmètre testé, insuffisance distinguée de l'échec d'écriture ; orientation métier dédiée ; runner 032 aligné et preuve sur décision jetable préexistante. 81 tests ciblés PASS rapportés ; 40 diagnostics TS historiques, delta 0. En DEV, captures EquipLoans du 06/12 vers 09:15 CET : OPEN_CYCLE naturel, décision « Conception fonctionnelle — EquipLoans V1 » avec titre, résumé, choix et lecture distincte ; cycle actif, trajectoire seulement envisagée, une décision visible. Motivation affichée reformule la demande d'ouverture ; raison explicitement exprimée non démontrée. Objectif stocké non visible. J03 pour RETAIN et autres actes typés et J05 restent ouverts au niveau de preuve, pas de PASS extrapolé.
+
+RECETTE `c37b3026` livrée, build `SOI04SIZu7eLTtxuYaeT2`, port 3200, schéma 032, sans mutation historique ni migration. Empreinte des décisions Procura `f638f25fda9482187089fa2f2bdbde74` inchangée selon handoff. DEV préservé. Aucun appel externe lors de la bascule. Dernier candidat reçu pour intégration avec réserves, pas de qualification naturelle exhaustive sur ce nouveau build.
+
+### Réserves acceptées pour poursuivre, conditions de sortie
+
+| Réserve | Niveau actuel / exit |
+|---|---|
+| J03 / A01 | Implémentation et preuve déterministe ; OPEN_CYCLE favorable visuellement ; RETAIN naturel corrigé non prouvé. Vérifier lors d'un acte légitime ultérieur, sans réécrire les décisions historiques ; distinguer motivation humaine et analyse Nora. |
+| A02 / J05 | Contrat et tests injectés ; orientation métier et objectif réellement persisté à vérifier lors d'une proposition / ouverture légitime. |
+| R04 et observation durable | Rejeu déjà APPLIED et absence d'orientation testés ; reprise ancienne non appliquée et round-trip PostgreSQL exhaustif des quatre états restent à qualifier selon risque. |
+| DEV-04 | Continuité cognitive observée ; reconnexion intégrale non prouvée. Vérifier sur un prochain parcours authentifié, sans inférer logout du seul OAuth. |
+| A03/A04 | Répétitions et consultations partielles : vérifier pertinence/coût en usage, pas de hardening préalable. |
+| A05 | Runner 032 et préservation de décision jetable PASS rapportés ; vérifier gate CI d'installation/évolution avant merge. |
+| A06 | Cookies non isolés sur même host, profils navigateur séparés ; isolation technique et re-recette avant STABLE. |
+| QA | 40 diagnostics TS historiques, comparaison delta rapportée ; gate CI Next canonique obligatoire à vérifier. Autres réserves historiques N01–N03 inchangées. |
+| D7/D9 REAL | Non prouvés globalement ; N05 préparation sans dispatch, N06 sous GO spécifique et droits/cible/contrat exacts, N07/N08 selon oracles. |
+
+N01 ACCEPTED WITH MINOR RESERVES ; N02/N03 ACCEPTED WITH RESERVES ; N04 ACCEPTED BY MORRIS WITH RESERVES (périmètre exercé, pas de reconduction exhaustive au SHA final) ; N05–N08 NOT RUN ; V01–V12 DEFERRED. R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+La réception ne vaut ni GO merge, ni preuve d'adoption, ni release. Les checkpoints suivants sont historiques ; les réserves non remplacées demeurent applicables.
+
+## Candidat correctif — 06/12/2026 — productions de pilotage, non reçu
+
+Le diagnostic de N04 montre une rétention valide sans `decisionPresentation` et une orientation copiée depuis le résumé de la demande. Le candidat DEV demande la présentation sur chaque décision typée, signale une contextualisation non établie, et stocke `trajectoryOrientation`. Le runner applique 032. Ce n'est pas une réception de N04 ni une clôture de J03. La preuve naturelle reste à Morris après revue. RECETTE n'est pas promue.
+
+## Réception DEV — 06/12/2026 — convergence Nora–Studio / Journal, transfert DEV-04 en RECETTE
+
+Morris valide les travaux et prononce la réception du périmètre DEV exercé ; il demande la mise à disposition RECETTE et la reprise de la campagne N04. [candidat technique](https://github.com/mcleland147/sfia-workspace/commit/68c21e316cee7aab6503b3ea94cd88731b976159) · [handoff FULL](https://github.com/mcleland147/sfia-workspace/blob/634948135dc56022aade6a3e6f13448fd53e0eb2/sfia-review-handoff/latest-chatgpt-review.md). Main c767ec60 ; branche candidate fix/next-structured-output-isolation ; DEV 3100, build i3-oJCXsVDVuzuIr62h52, schéma 032 rapportés. Les preuves LIVE ci-dessous sont les captures Morris dans la conversation ChatGPT du 06/12, pas des dumps DB. Le précédent verdict de suspension est historique.
+
+| Parcours | Verdict borné | Preuve / réserve |
+|---|---|---|
+| DEV-01 / DEV-02 historiques | PASS WITH MINOR RESERVES / PASS WITH RESERVES | Candidat f85b3391 ; pas de reconduction exhaustive au SHA final. |
+| DEV-03A/B | PASS observé / PASS WITH RESERVES | Proposition puis 2→9 cycles prévisionnels, sans ouverture implicite. |
+| DEV-03C | PASS pilotage sur ec1367c3 | Trajectoire de neuf étapes retenue, un seul cycle conception fonctionnelle actif ; trois décisions dont un doublon de rétention, titres et motivations absents, restitution contradictoire et objectif d'ouverture mal formulé. Défauts historiques conservés. |
+| Journal test 1 | PASS D4 | Référence unique de transfert capitalisée dans le sous-sujet existant, justification et échanges conservés ; aucune décision D6 visible, distinction exigence/arbitrage acceptée par Morris. Captures vers 03:20–03:23 CET. |
+| Journal test 2 | PASS D4/D6 et éditorial | « Début du statut En transit » : expédition effective, titre/résumé, motivation humaine fidèle, choix officiel et portée Pilote/Projet ; un arbitrage apparent. Captures vers 03:30 CET. |
+| Journal test 3 | PASS multi-arbitrages | « Annulation avant expédition » (motivation non établie) et « Suivi des réceptions partielles » (motivation : visibilité des équipements attendus). Deux décisions, restitution groupée, synthèse et question ouverte actualisées, cycle/trajectoire inchangés à l'écran. Captures vers 07:05–07:07 CET. |
+| DEV-04 continuité/relecture | NOT RUN IN DEV — TRANSFERRED TO RECETTE | Morris décide de le faire avec déconnexion/reconnexion authentifiée, DEV ne disposant pas de page de login selon son observation. |
+
+Journal nominal BEHAVIOR PROVEN uniquement sur ces trois scénarios. J01–J05 et R01–R04 : correction technique revue ; J03 sur opérations typées et J05 nouveau cycle à confirmer en RECETTE ; analyse contextualisée Nora seule, échec réel de persistance et reprises complexes non prouvés LIVE. Réserves de restitution : synthèse globale répétée, fréquence RH contradictoire entre réponses (ne pas arbitrer sans sources), acquis apparemment redondants. Anciennes décisions et objectif historique non repris. Pas de conclusion exhaustive d'absence d'effet parasite, provenance DB ou idempotence LIVE.
+
+Clôture technique à réaliser en lecture seule avant bascule : état des tours Equipéo, décisions/explications/provenance, cible retenue, cycle actif, questions et effets, concordance runtime et DB ; ne pas rejouer ni muter. RECETTE sur 2fcf4c71/schéma 031 avant livraison ; application contrôlée de 032 existante sous GO de livraison, sauvegarde données/documentation, préserver Procura et historique. Aucun transfert des données Equipéo.
+
+**Plan de reprise N04 :** même Procura, même fil et cycle déjà ouvert (cyc_1bd6d05a rapporté lors de la clôture N03) ; vérifier état réel et récupérer le message exact de N04-01 (tcmd_1a606cd8, UNKNOWN, documentProposal.title invalide) avant reprise naturelle non destructive. N04-01 à reprendre après livraison ; N04-02 exercé non qualifié ; N04-03/04 NOT RUN. Utiliser l'oracle N04 ci-dessous (trajectoire, dépendances, décision d'ouverture, continuité/relecture). Rejouer proportionnellement recommandation sans effet, arbitrage et motivation, production documentaire isolée, rétention/ouverture uniquement si acte légitime ; ne pas recréer le cycle existant. Si une nouvelle création est indispensable, projet RECETTE distinct sous GO Morris ; pas de reset. Pour la continuité, véritable logout/login dans profil navigateur RECETTE, demander où en sont les travaux sans rappeler les acquis, vérifier état, sources, décisions, points ouverts, trajectoire et absence de réouverture/effet parasite. Revoir la fréquence RH dans le contexte où elle est pertinente ; ne pas transposer Equipéo dans Procura. N04 doit être reçu par Morris avant intégration du lot. N01 ACCEPTED WITH MINOR RESERVES ; N02/N03 ACCEPTED WITH RESERVES ; N05–N08 non qualifiés, variantes différées. GO RECETTE accordé ; PR/CI et merge après réception et gates distincts. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE / NOT ADOPTED.
+
+## Intégrité éditoriale — 05/12/2026 — livré en DEV, non reçu
+
+La motivation du Pilote, la lecture de Nora et l'absence de motivation sont distinguées. Une équivalence ne remplace pas une révision. Les effets mixtes restent identifiés. DEV-01 et DEV-02 restent les verdicts du candidat `f85b3391`. DEV-03 et DEV-04 restent NOT RUN. N04 n'est pas qualifié. NO RELEASE. NOT ADOPTED.
+
+## Réception fonctionnelle DEV Equipéo — 05/12/2026 — suspendue par Morris après DEV-02
+
+Source technique : `f85b3391d0f793d39baf4fd44796a004663d68e2`, build `CASKin0iYlMSsqw5Mmxw9`, schéma 032 ; [handoff](https://github.com/mcleland147/sfia-workspace/blob/82accb242fd15e60ecd9c6aa598867116b064923/sfia-review-handoff/latest-chatgpt-review.md). Preuves de réception : restitutions Nora et captures Morris dans la conversation ChatGPT, non publiées comme données utilisateur. Pas de lecture PostgreSQL de ces tours à ce stade.
+
+| Parcours | Verdict borné | Preuve / réserve |
+| --- | --- | --- |
+| DEV-01 — recommandation sans arbitrage | PASS WITH MINOR RESERVES | Tour COMPLETE ; 5 consultations dont 1 partielle ; recommandations et deux questions ouvertes ; Journal montre uniquement la décision antérieure (4 ans ordinateurs, anticipation 6 mois) ; aucun cycle visible. |
+| DEV-02 — arbitrages métier naturels | PASS WITH RESERVES | Deux nouvelles décisions distinctes visibles, autorité Pilote/Projet, décision antérieure conservée ; transferts MVP et pilote deux sites avant quatre ; synthèses D4 actualisées, points ouverts conservés, pas de cycle visible. |
+| DEV-03 — proposition/rétention de trajectoire | NOT RUN | Différé par décision Morris. |
+| DEV-04 — continuité/relecture | NOT RUN | Différé par décision Morris. |
+
+Réserves du parcours : titres constitués par raccourcissement d'énoncé, justification contextuelle indisponible malgré motivation naturelle, confirmations répétées, lignes d'activité répétitives, numérotation Markdown répétée, acquis répétitifs, consultation partielle. Morris demande leur traitement dans un seul lot et exclut le déclenchement d'une motivation par mot-clé ou regex sémantique. Les constats d'écran ne prouvent pas la provenance technique, les ancrages, l'idempotence ou l'absence exhaustive d'effets ; contrôler en lecture seule à la clôture, et retester les deux parcours avec le candidat suivant sans fabriquer de nouveaux arbitrages identiques.
+
+Aucune réception DEV globale, aucun GO RECETTE, aucune PR/merge. N04 reste bloqué. R5 IN PROGRESS, ML5 OPEN, NO RELEASE, NOT ADOPTED.
+
+## Qualité éditoriale — 05/12/2026 — livré en DEV, non reçu
+
+Le Journal peut porter un titre et une motivation produits par Nora sans changer l'acte du Pilote. Le marqueur « Motivation : » n'alimente plus l'explication. Les listes numérotées et la consultation partielle sont corrigées dans leur restitution. N04 n'est pas qualifié. NO RELEASE. NOT ADOPTED.
+
+## Rétention liée au référent — 05/12/2026 — livré en DEV, non reçu
+
+La trajectoire exécutée est celle vérifiée à l'admission. Une proposition plus récente ne la remplace pas. N04 n'est pas qualifié. NO RELEASE. NOT ADOPTED.
+
+## Actes sensibles et référents — 05/12/2026 — livré en DEV, non reçu
+
+La qualification conversationnelle ne lève plus une protection. Le référent d'un acte est celui que Studio a résolu, dans son état courant. Les gates D7/D9 et l'isolation documentaire restent. N04 n'est pas qualifié. NO RELEASE. NOT ADOPTED.
+
+## Admission ancrée — 05/12/2026 — livrée en DEV, non reçue
+
+Le défaut d'un énoncé sans appui dans le message est fermé. Le résidu d'une citation authentique mal qualifiée reste accepté pour les arbitrages ordinaires. N03 n'est pas réécrit. N04 n'est pas qualifié. NO RELEASE. NOT ADOPTED.
+
+## Complément d'isolation — 05/12/2026 — écart D6 bloquant
+
+Les écarts de motif et de projection sont corrigés et prouvés. L'autorité D6 n'est pas régressée par l'isolation : le même enregistrement d'un énoncé non exprimé par le message existe sur une qualification déjà valide. La réception DEV favorable est bloquée. N04 reste non reçu. NO RELEASE. NOT ADOPTED.
+
+## Isolation documentaire — 05/12/2026 — candidat DEV, non reçu
+
+L'incident N04-01 ne qualifie pas N04. Le correctif empêche une proposition documentaire de type invalide de rejeter une restitution cognitive admissible, et empêche cette proposition de devenir un document. Les preuves sont synthétiques et PostgreSQL de test. La reprise naturelle de N04 reste après la réception DEV. PR #699 mergée, main `c767ec60`, CI `47533254370` PASS. N01 ACCEPTED WITH MINOR RESERVES. N02 ACCEPTED WITH RESERVES. N03 ACCEPTED WITH RESERVES. N04-01 BLOCKED PENDING RECEPTION. NO RELEASE. NOT ADOPTED.
+
 ## Clôture technique N03 — 05/12/2026
 
 Les trois décisions Procura sont persistées et distinctes. La V1 du dossier `doc_8918b034` reste disponible ; la V2 `drev_66e4302a` est la révision courante et reprend l'empreinte du candidat proposé. Aucun lien d'identifiant D6 n'est stocké dans cette révision. La contradiction historique reste ouverte. Un cycle de conception a été ouvert ensuite par un message explicite, sans qualification N04. Réserves de granularité générale, de titre, de lecture D6 dédiée et de filiation documentaire maintenues. CI d'intégration encore à exécuter sur la PR. STOP avant merge.

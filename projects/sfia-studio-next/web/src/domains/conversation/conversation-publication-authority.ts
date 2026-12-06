@@ -18,12 +18,7 @@ import {
 import type { PublicationPlan } from "@/domains/execution/types";
 import { StudioError } from "@/lib/http-errors";
 import { emitObs } from "@/lib/observability";
-import {
-  assertPublicationMandateCoversPlan,
-  PUBLISH_VERB_RE,
-  userStatementRefusesPublication,
-  userStatementRequestsMergeOnly,
-} from "./conversation-publication-mandate-guards";
+import { assertPublicationMandateCoversPlan } from "./conversation-publication-mandate-guards";
 import {
   attemptIsNoraMission,
   missionCorrelationKeys,
@@ -49,7 +44,10 @@ export async function assertPersistedUserPublicationAct(input: {
   userMessageId: string;
   userStatement: string;
   clientTurnKey?: string | null;
-}): Promise<{ ok: true; conversationId: string; contentFingerprint: string } | { ok: false; reasonCode: string; reason: string }> {
+}): Promise<
+  | { ok: true; conversationId: string; contentFingerprint: string; officialStatement: string }
+  | { ok: false; reasonCode: string; reason: string }
+> {
   const msgId = input.userMessageId.trim();
   if (!msgId) {
     return { ok: false, reasonCode: "MISSING_USER_ACT", reason: "Acte USER durable requis" };
@@ -104,19 +102,9 @@ export async function assertPersistedUserPublicationAct(input: {
     };
   }
 
-  const statement = normalizeActText(input.userStatement).slice(0, 500);
   const persisted = normalizeActText(row.content);
   if (!persisted) {
     return { ok: false, reasonCode: "EMPTY_USER_CONTENT", reason: "Contenu USER vide" };
-  }
-  // Admit truncates to 500 — statement must match that prefix of the persisted USER act.
-  const persistedPrefix = persisted.slice(0, 500);
-  if (statement !== persistedPrefix && !persisted.startsWith(statement)) {
-    return {
-      ok: false,
-      reasonCode: "STATEMENT_MISMATCH",
-      reason: "Énoncé du mandat non concordant avec le message USER persisté",
-    };
   }
 
   const turnKey = input.clientTurnKey?.trim() || null;
@@ -150,6 +138,7 @@ export async function assertPersistedUserPublicationAct(input: {
     ok: true,
     conversationId: row.conversationId,
     contentFingerprint: actFingerprint(persisted),
+    officialStatement: persisted.slice(0, 500),
   };
 }
 
@@ -164,11 +153,7 @@ export type ConversationalPublicationMandateOutcome = {
   missionResume?: Awaited<ReturnType<typeof resumeMissionAfterPublicationAuthorize>> | null;
 };
 
-export {
-  assertPublicationMandateCoversPlan,
-  userStatementRefusesPublication,
-  userStatementRequestsMergeOnly,
-} from "./conversation-publication-mandate-guards";
+export { assertPublicationMandateCoversPlan } from "./conversation-publication-mandate-guards";
 
 function emptyOutcome(
   partial?: Partial<ConversationalPublicationMandateOutcome>,
@@ -203,23 +188,35 @@ export async function admitConversationalPublicationMandate(input: {
   qualifiedPath?: string | null;
   qualifiedBranch?: string | null;
   wantsPublishFromQual: boolean;
+  /** Explicit structured status. Anything other than NONE blocks authorization. */
+  conditionStatus: "NONE" | "OPEN" | "SATISFIED" | "UNVERIFIABLE" | "UNQUALIFIED";
   autoResumeMission?: boolean;
 }): Promise<ConversationalPublicationMandateOutcome> {
-  const statement = input.userStatement.trim().slice(0, 500);
-  if (!input.userMessageId?.trim() || !statement) {
+  if (!input.userMessageId?.trim()) {
     return emptyOutcome({ reasonCode: "MISSING_USER_ACT", reason: "Acte USER durable requis" });
+  }
+  if (input.wantsPublishFromQual && input.conditionStatus !== "NONE") {
+    return emptyOutcome({
+      attempted: true,
+      reasonCode: input.conditionStatus === "SATISFIED" ? "CONDITION_UNPROVEN" : "CONDITION_OPEN",
+      reason:
+        input.conditionStatus === "SATISFIED"
+          ? "Condition déclarée satisfaite sans preuve applicable — publication non autorisée"
+          : "Condition de publication ouverte, non vérifiable ou non qualifiée — aucun mandat",
+    });
   }
 
   const provenance = await assertPersistedUserPublicationAct({
     pilotId: input.pilotId,
     projectId: input.projectId,
     userMessageId: input.userMessageId,
-    userStatement: statement,
+    userStatement: input.userStatement,
     clientTurnKey: input.clientTurnKey ?? null,
   });
   if (!provenance.ok) {
     return emptyOutcome({ reasonCode: provenance.reasonCode, reason: provenance.reason });
   }
+  const statement = provenance.officialStatement;
 
   const row = (
     await db
@@ -286,27 +283,6 @@ export async function admitConversationalPublicationMandate(input: {
       attempted: true,
       reasonCode: "NO_PUBLISH_QUAL",
       reason: "Qualification durable sans intention publication explicite",
-    });
-  }
-  if (userStatementRefusesPublication(statement)) {
-    return emptyOutcome({
-      attempted: true,
-      reasonCode: "REFUSED",
-      reason: "Formulation USER refuse la publication — aucun mandat",
-    });
-  }
-  if (userStatementRequestsMergeOnly(statement)) {
-    return emptyOutcome({
-      attempted: true,
-      reasonCode: "MERGE_ONLY",
-      reason: "Intention merge seule — mandat publication non admis (merge séparé)",
-    });
-  }
-  if (!PUBLISH_VERB_RE.test(statement) && !input.qualifiedPath?.trim()) {
-    return emptyOutcome({
-      attempted: true,
-      reasonCode: "AMBIGUOUS",
-      reason: "Demande de publication non explicite dans le message USER",
     });
   }
 

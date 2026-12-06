@@ -14,6 +14,8 @@ export type InsertDecisionInput = {
   objectRef: string;
   scope?: string;
   statement: string;
+  /** Verified excerpts of the human message. Null on historical and panel acts. */
+  expressionAnchor?: string | null;
   /** Mandate body (fingerprint + envelope) — required for Git effect authority. */
   effectConditions?: string | null;
   supersedesDecisionId?: string | null;
@@ -34,6 +36,7 @@ export async function insertHumanDecision(tx: DbTx, input: InsertDecisionInput):
     objectRef: input.objectRef.slice(0, 300),
     scope: input.scope ?? "PROJECT",
     statement: input.statement.slice(0, 500),
+    humanExpressionAnchor: input.expressionAnchor ?? null,
     state: "APPLICABLE",
     effectConditions: input.effectConditions ?? null,
     supersedesDecisionId: input.supersedesDecisionId ?? null,

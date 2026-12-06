@@ -17,7 +17,6 @@ import {
 import { listProjectGitLinks } from "@/domains/integrations/project-link-service";
 import { StudioError } from "@/lib/http-errors";
 import { emitObs } from "@/lib/observability";
-import { extractPublicationBranchHint as extractBranchHintStrict } from "./conversation-publication-mandate-guards";
 import { generateNoraReply } from "./nora-adapter";
 import type { DocumentEffectSummary } from "./document-act";
 import { composePublicationEffectRestitution } from "./publication-effect-restitution";
@@ -93,10 +92,6 @@ export type PublicationMissionIntent = {
 /** Server-side marker: only attempts prepared with this prefix are Nora missions. */
 export const NORA_MISSION_PUB_PREFIX = "pub:mission:";
 
-/** Technical path capture — not a métier intent router. */
-const PATH_RE =
-  /(?:(?:chemin|path|fichier)\s*[:=]?\s*|sous\s+)[`"]?([A-Za-z0-9_./\-]+\.(?:md|markdown|txt))[`"]?/i;
-
 export function isNoraMissionPublicationKey(correlationKey: string): boolean {
   return correlationKey.startsWith(NORA_MISSION_PUB_PREFIX);
 }
@@ -142,14 +137,6 @@ export function publicationRefsFromClarifyingMission(
   };
 }
 
-const ROOT_PATH_SIGNAL_RE =
-  /\b(?:à|a)\s+la\s+racine\b|\bracine\s+du\s+d[ée]p[oô]t\b|\bat\s+the\s+root\b|\bin\s+the\s+repo\s+root\b/i;
-
-/** True when USER places the file at repository root without giving a full path. */
-export function userSignalsRepositoryRootPath(userText: string): boolean {
-  return ROOT_PATH_SIGNAL_RE.test(userText.normalize("NFKC"));
-}
-
 /** Slugify a document title into a root-level markdown filename (deterministic). */
 export function documentaryRootFilenameFromTitle(title: string): string | null {
   const raw = title.normalize("NFKC").trim().toLowerCase();
@@ -165,48 +152,16 @@ export function documentaryRootFilenameFromTitle(title: string): string | null {
 }
 
 /**
- * Resolve a concrete publication path when USER places the file at repo root.
- * Prefers an already-qualified path; otherwise derives from document title.
- * Never invents a path without a root signal or an explicit qualified path.
+ * Use the path Nora qualified. A missing path stays missing.
  */
 export function resolvePublicationPathAfterClarification(input: {
-  userText: string;
+  userText?: string;
   qualifiedPath?: string | null;
   documentTitle?: string | null;
 }): string | null {
   const explicit = input.qualifiedPath?.trim() || null;
-  if (explicit) return explicit.replace(/^\/+/, "");
-  if (!userSignalsRepositoryRootPath(input.userText)) return null;
-  const fromTitle = input.documentTitle
-    ? documentaryRootFilenameFromTitle(input.documentTitle)
-    : null;
-  return fromTitle;
-}
-
-/**
- * SEM-02 — retired as production métier router.
- * Publication intent comes from Nora semantic qualification (capability d7.*).
- * Technical path/branch helpers remain available for already-qualified missions.
- */
-export function qualifyPublicationMission(_userText: string): PublicationMissionIntent {
-  return {
-    wantsDocumentCreate: false,
-    wantsPublish: false,
-    targetPath: null,
-    targetBranch: null,
-    ambiguous: false,
-    needsExplicitPath: false,
-  };
-}
-
-/** Extract explicit publication path from text when an effect is already qualified. */
-export function extractPublicationPathHint(userText: string): string | null {
-  return userText.match(PATH_RE)?.[1] ?? null;
-}
-
-/** Delegates to P0-01 strict extractor — never captures "du"/"de" as branch names. */
-export function extractPublicationBranchHint(userText: string): string | null {
-  return extractBranchHintStrict(userText);
+  if (!explicit) return null;
+  return explicit.replace(/^\/+/, "");
 }
 
 export function missionCorrelationKeys(clientIntentKey: string): {
@@ -350,6 +305,8 @@ export async function preparePublicationForMission(input: {
   targetBranch: string | null;
   /** Explicit publication head when the Pilote named one (never silently replaced). */
   publicationBranch?: string | null;
+  /** Repository Nora designated. Never replaced by the only attached repository. */
+  repositoryFullName?: string | null;
 }): Promise<
   | {
       ok: true;
@@ -379,16 +336,29 @@ export async function preparePublicationForMission(input: {
       message: "Aucun dépôt Git rattaché au projet — rattachement requis avant préparation.",
     };
   }
-  if (links.length > 1) {
+  const namedRepository = input.repositoryFullName?.trim() || null;
+  const selected = namedRepository
+    ? links.filter((link) => link.fullName.toLowerCase() === namedRepository.toLowerCase())
+    : links;
+  if (namedRepository && selected.length !== 1) {
+    return {
+      ok: false,
+      code: "REPOSITORY_MISMATCH",
+      message: "Le dépôt désigné n'est pas un dépôt rattaché et autorisé pour ce projet.",
+    };
+  }
+  if (!namedRepository && links.length > 1) {
     return {
       ok: false,
       code: "AMBIGUOUS_GIT_LINK",
       message: "Plusieurs dépôts rattachés — préciser le dépôt cible.",
     };
   }
-  const repositoryId = links[0]!.repositoryId;
+  const repository = selected[0]!;
+  const repositoryId = repository.repositoryId;
   const targetPath = input.targetPath;
-  const targetBranch = input.targetBranch ?? "main";
+  const designatedBase = input.targetBranch?.trim() || null;
+  const targetBranch = designatedBase || repository.defaultBranch?.trim() || "main";
   const keys = missionCorrelationKeys(input.clientIntentKey);
   try {
     const prepared = await preparePublication({

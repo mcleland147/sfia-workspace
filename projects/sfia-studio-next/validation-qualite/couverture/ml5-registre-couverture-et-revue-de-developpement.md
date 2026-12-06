@@ -1,5 +1,133 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint courant 06/12/2026 — réception N04 avec réserves, candidat c37b3026 livré
+
+[Diagnostic N04](https://github.com/mcleland147/sfia-workspace/blob/6490ad6555c83b31d7ef57b34aa9185a7401b04c/sfia-review-handoff/latest-chatgpt-review.md) · [correctif](https://github.com/mcleland147/sfia-workspace/blob/d8a0efa30cd2337fb12fde300443d2ef85e71371/sfia-review-handoff/latest-chatgpt-review.md) · [complément et tests](https://github.com/mcleland147/sfia-workspace/blob/81d3a776e3c8b139a5fe44cbed617a58de575148/sfia-review-handoff/latest-chatgpt-review.md) · [livraison RECETTE](https://github.com/mcleland147/sfia-workspace/blob/d7bb3c036e2bfc649da36f1ad42bad969115a7ea/sfia-review-handoff/latest-chatgpt-review.md) · [candidat runtime](https://github.com/mcleland147/sfia-workspace/commit/c37b30260abb96e2eeb40aef0be2d91d637379bb).
+
+| Capacité / écart | Niveau de preuve au checkpoint |
+|---|---|
+| N04 pilotage et continuité | BEHAVIOR PROVEN au périmètre des tours Procura sur 40b9ad65 : proposition sans décision, rétention unique, cycle inchangé, arbitrage métier de suppléance avec explication et provenance, continuité sans effet parasite. |
+| A01 / J03 | Diagnostic LIVE historique FAIL éditorial RETAIN, acte valide ; correction IMPLEMENTED / COVERAGE VERIFIED sur contrats testés, absence/invalidation/partiel et restitution distincte. Production spontanée du dernier candidat non prouvée globalement ; OPEN_CYCLE EquipLoans favorable visuellement, RETAIN naturel corrigé NOT RUN. |
+| R01/R02 (complément de revue) | DETERMINISTIC PROVEN au périmètre garde-fou SDK et revalidation testés, métadonnées propriétaires, note forgée rejetée, droppedFields conservé. Round-trip PostgreSQL exhaustif non démontré. |
+| A02 / R04 | IMPLEMENTED / COVERAGE VERIFIED : trajectoryOrientation distinct de summary, refus sans orientation, rejeu déjà appliqué sans doublon. Reprise historique non appliquée et preuve naturelle résiduelle. |
+| J05 | Contrat déterministe préservé ; ouverture naturelle EquipLoans sur c37b3026, objectif réellement persisté non vérifié, motivation affichée reformule l'acte. PARTIAL EVIDENCE. |
+| A05 | Runner 001→032 ; preuve rapportée sur base jetable, migration additive idempotente et décision APPLICABLE conservée, ancre NULL. |
+| DEV-04 | N04-04 continuité cognitive PASS ; AUTHENTICATED RECONNECTION — NOT TECHNICALLY PROVEN. |
+| Production documentaire | Exercée historiquement, documents Procura V1/V2 conservés ; Morris confirme pas de rejeu N04. Pas de claim nouveau LIVE sur c37b3026. |
+| Delivery / QA | 81 tests ciblés PASS rapportés sur c37b3026 ; 40 diagnostics TS historiques (0 delta/0 src rapporté). RECETTE livrée, sauvegarde/restauration et préservation des données rapportées. CI prospective à vérifier. |
+
+A03/A04, A06 (exit avant STABLE), autres réserves historiques N01–N03, D7/D9 REAL, échec éditorial réel et couverture globale restent ouverts. Réception avec réserves ne change pas les niveaux de preuve. Les exits sont consolidés dans le [dossier de qualification](../qualification-integree/dossier-qualification-integree.md). GO consolidation et PR/CI, STOP avant merge. N05 après intégration et contrôle post-merge ; N06 REAL sous GO distinct. N01 ACCEPTED WITH MINOR RESERVES ; N02/N03 ACCEPTED WITH RESERVES ; N04 ACCEPTED BY MORRIS WITH RESERVES (périmètre exercé, pas de reconduction exhaustive au SHA final) ; N05–N08 NOT RUN ; V01–V12 DEFERRED. R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Checkpoints suivants historiques.
+
+## Checkpoint 06/12/2026 — réception DEV Morris, preuves naturelles du Journal
+
+[candidat technique](https://github.com/mcleland147/sfia-workspace/commit/68c21e316cee7aab6503b3ea94cd88731b976159) · [handoff FULL](https://github.com/mcleland147/sfia-workspace/blob/634948135dc56022aade6a3e6f13448fd53e0eb2/sfia-review-handoff/latest-chatgpt-review.md). Réception DEV du périmètre exercé validée par Morris, GO livraison RECETTE ; DEV-04 transféré en RECETTE (NOT RUN). R01–R04 acceptés en revue technique. Dernier correctif : 40 tests déterministes PASS rapportés (24 restitution, 9 éditorial, 7 markdown), TypeScript 40 diagnostics tests historiques / 0 src ; précédent 3e5c3bf1 : 47 tests ciblés PASS rapportés. Pas d'addition de suites successives comme couverture unique.
+
+**BEHAVIOR PROVEN — scénarios observés seulement sur 68c21e31 :** exigence fonctionnelle capitalisée D4 sans décision visible ; arbitrage explicite « Début du statut En transit » avec titre, résumé, choix officiel et motivation humaine ; deux arbitrages « Annulation avant expédition » et « Suivi des réceptions partielles » avec motivations distinctes (absence établie comme telle pour le premier), deux décisions visibles, restitution groupée et actualisation D4 des acquis/synthèse/question ouverte. Captures Morris le 06/12 vers 03:20, 03:30, 07:07 CET. DEV-03C pilotage PASS antérieur sur ec1367c3, trajectoire de neuf étapes et un cycle actif ; les trois décisions sans enrichissement et le doublon historique restent hors reprise. Les preuves historiques DEV-01/02, DEV-03A/B restent bornées à leurs SHA.
+
+**Restes et limites :** analyse Nora seule, nouvel objectif/cycle et non-duplication des actes typés à retester naturellement ; échec éditorial réel PostgreSQL non provoqué (preuve déterministe de restitution), D7/D9 REAL non qualifiés, replay bas niveau CONFLICT possible ; synthèses trop répétitives, incohérence RH et acquis potentiellement redondants à surveiller. Les réserves transverses historiques restent ouvertes. Lecture DB de clôture à effectuer ; pas d'ADOPTED, pas de qualification globale. N04 Procura reprend en RECETTE après livraison du candidat figé, préservation des données et migration 032 existante vérifiée. Voir [dossier](../qualification-integree/dossier-qualification-integree.md). R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE.
+
+## Checkpoint 06/12/2026 — observations éditoriales du garde-fou SDK
+
+IMPLEMENTED. ABSENT, UNUSABLE et PARTIAL traversent le garde-fou, y compris le rejet local du SDK, puis une relecture durable. Une note USABLE forgée par le modèle sur une présentation absente est ignorée. Une proposition sans `trajectoryOrientation` ne crée pas de trajectoire et ne copie pas le résumé. Une décision jetable APPLICABLE survit à 032 avec une ancre NULL. DETERMINISTIC PROVEN sur ces chemins injectés. Production LIVE de Nora non prouvée.
+
+## Checkpoint 06/12/2026 — productions de pilotage
+
+IMPLEMENTED sur qualifications injectées. Une rétention sans présentation reste enregistrée, sans explication inventée, avec la phrase « n'a pas pu être établie ». Une présentation partielle conserve la motivation. Une proposition stocke `trajectoryOrientation` et non le résumé de la demande, sans HumanDecision. Le runner annonce 001→032. COVERAGE VERIFIED sur ces contrats. La production spontanée de Nora n'est pas prouvée. J03 OPEN. J05 naturel NOT RUN. RECETTE non modifiée.
+
+## Checkpoint 06/12/2026 — restitution groupée des insuffisances éditoriales
+
+IMPLEMENTED sur les fonctions de restitution déjà consommées par le tour. Une, puis deux décisions APPLIED, avec une note, avec deux notes, avant ou après une opération typée, et avec un refus voisin : chaque note reste sous son arbitrage, une seule fois. L'activité de la décision reste COMPLETED. La note est LIMITED et porte la référence de cette décision. Sans note, aucune activité LIMITED n'est ajoutée. Un refus reste FAILED. DETERMINISTIC PROVEN sur ces fixtures. Pas de qualification LIVE. DEV-04 NOT RUN.
+
+## Checkpoint 06/12/2026 — contrat éditorial partiel et objectif de cycle
+
+IMPLEMENTED. Une motivation, une analyse ou un titre valides se conservent séparément. Une présentation vide ou nulle est isolée sans rejeter la décision. AVAILABLE, y compris un rejeu idempotent, n'annonce pas un second texte. SKIPPED, FAILED, CONFLICT et une exception technique restituent que l'explication n'a pas été conservée. L'objectif « Ouvrir l'accès au référentiel fonctionnel aux équipes des sites pilotes. » est persisté tel quel. Sans objectif, le cycle porte `CYCLE_OBJECTIVE_ABSENT`. Sans énoncé, l'ouverture dit l'acte exécuté, pas la finalité. COVERAGE VERIFIED sur ces contrats injectés. Production spontanée de Nora non prouvée. DEV-04 NOT RUN.
+
+## Checkpoint 06/12/2026 — qualité éditoriale du Journal
+
+IMPLEMENTED sur le chemin conversationnel injecté. Une présentation absente n'empêche pas la décision. Une présentation fournie est conservée à côté de l'acte, avec la motivation humaine distincte de l'énoncé. L'objectif du cycle n'est plus le résumé d'ouverture. La restitution de rétention ne contredit pas une ouverture réussie dans le même tour. COVERAGE VERIFIED sur ces contrats. La production spontanée de Nora n'est pas prouvée. Les décisions Equipéo déjà écrites ne sont pas reprises. DEV-04 NOT RUN.
+
+## Checkpoint 06/12/2026 — contrat canonique d'intention
+
+IMPLEMENTED. Une qualification de la forme persistée lors de DEV-03C, sans `humanAct`, retient la trajectoire désignée et ouvre uniquement le cycle demandé, sur `sfia_next_e2e`. Un statut de condition absent ne devient pas `NONE`. Le dépôt et la branche de base désignés sont projetés. COVERAGE VERIFIED sur ces contrats. Pas de qualification LIVE. Pas d'effet GitHub REAL. Les écritures DEV restent activées par décision de Morris. BEHAVIOR PROVEN non déclaré. DEV-03C naturel non rejoué. Réception DEV non prononcée.
+
+## Checkpoint 06/12/2026 — correctif de convergence après 76f6095b
+
+IMPLEMENTED pour le retrait de la confrontation lexicale, des fragments du contrat courant, de l'ancien motif d'ancrage, et pour le contrôle des conditions structurées à l'admission de publication et de merge. Le contexte de trajectoire expose les étapes. Une présentation nulle est isolée. La fusion de provenance est transactionnelle. COVERAGE VERIFIED sur les tests ciblés de ce correctif, dont une double équivalence concurrente sur `sfia_next_e2e`. DETERMINISTIC PROVEN sur ces contrats exercés. Pas de qualification LIVE. Pas d'effet GitHub REAL. BEHAVIOR PROVEN non déclaré. READY FOR REAL non déclaré. DEV-03C non rejoué. DEV-04 NOT RUN. Réception DEV non prononcée. Les 39 erreurs TypeScript historiques de tests restent. Le mode PREPARE d'une publication reste hors effet, gate existant préservé.
+
+## Checkpoint 05/12/2026 — construction de la neutralité linguistique
+
+IMPLEMENTED sur la branche candidate après `89e6f207`. Admission sans extrait. Rétention seulement sur la cible désignée. Motivation selon la catégorie de Nora. Publication et merge sans lecture de la phrase, avec plan, empreinte, PR et condition structurée. Présentation éditoriale invalide isolée. Provenance d'équivalence sous fence. COVERAGE VERIFIED sur les tests ciblés exécutés. BEHAVIOR PROVEN non déclaré. DEV-03C non rejoué. DEV-04 NOT RUN. Réception DEV non prononcée.
+
+## Checkpoint 05/12/2026 — convergence architecturale et DEV-03C
+
+[Arbitrage Morris](../../governance/decisions/2026-12-05-exclusivite-cognitive-nora.md) · [Cartographie et contrat d'acceptation](../../architecture-technique/nora/cartographie-et-contrat-neutralite-linguistique-studio.md). Candidat 7c67913e, handoff a1d57ca3 ; analyse statique ChatGPT sur sources distantes. DEV-03A proposition conversationnelle PASS observé ; DEV-03B actualisation de trajectoire PASS WITH RESERVES (2→9 prévisions, pas de cycle ouvert, contexte autonome non démontré, libellé et activités) ; DEV-03C FAIL sur résultat métier attendu (deux refus visibles pour rétention et ouverture), tour COMPLETE, pas de cycle ouvert visible, état DB non observé ; DEV-04 NOT RUN. Ne pas déduire le motif précis du refus ni une absence d'effet partiel à partir du seul écran. Réception DEV suspendue.
+
+| Écart / capacité | Qualification actuelle | Preuve de sortie |
+|---|---|---|
+| Neutralité linguistique D3/D5/D6 | KNOWN GAP : admission par extraits active | Suppression effective, tests structurés sans fragments, acte ordinaire et multi-effets naturels |
+| Journal D4 | KNOWN GAP : attribution par présence de fragments | Trois catégories qualifiées par Nora, filiation serveur, D6 inchangé |
+| Divergence/continuité | KNOWN GAP : préinterprétation et score de rattachement à réconcilier | Aide de recherche non décisionnelle, choix Nora, identité propriétaire |
+| Git conversationnel | KNOWN GAP : vetos lexicaux actifs ; frontière sensible | Substitution structurée sans affaiblissement de mandat/gate ; STOP si garantie indépendante insuffisante |
+| Trajectoire D5 | KNOWN GAP : projection non exposée explicitement dans le constructeur de contexte | Nora retrouve la proposition et sa version, retient la bonne cible et ouvre le premier cycle seulement sur intention établie |
+| R01/R02 | Réserves techniques de revue 7c67913e | Isolation complète de l'éditorial optionnel et fence transactionnel de provenance |
+| Ancien code désactivé | KNOWN GAP : tombstones/helpers obsolètes | Suppression réelle et consommateurs/tests alignés, aucun fallback |
+| Protections | Régressions à vérifier | Droits, gates, ownership, idempotence, isolation, preuves et restitution vérifiés |
+
+Arbitrage de suppression textuelle et confiance cognitive ordinaire VALIDATED IN CONTENT BY MORRIS ; contrat CANDIDATE ; aucune implémentation ou couverture nouvelle. Les anciennes preuves d'ancrage sont conservées comme historiques, mais l'obligation linguistique est supersédée pour la cible. Cursor apporte preuves techniques proportionnées ; Morris qualifie LIVE dans DEV. Pas de dette de transition traitée, ni migration/backfill. DEV-01/02 retests proportionnés, DEV-03C puis DEV-04, clôture technique read-only, réception et gate RECETTE distinct.
+
+
+## État historique — Checkpoint 05/12/2026 — intégrité éditoriale, réception DEV non prononcée
+
+IMPLEMENTED. Une motivation n'est attribuée au Pilote que si chaque extrait cité figure dans le message persisté. Sans cet extrait, le texte reste une lecture de Nora ou la motivation est dite non établie. L'extrait ne prouve pas la justesse de la reformulation. Une proposition éditoriale inutilisable est retirée et ne rejette pas le reste de la qualification. Seuls des `RECORD_DECISION` consécutifs sont annoncés ensemble ; une proposition, une rétention, une révision, une ouverture, une clôture et un refus gardent leur résultat. Le texte présenté comme enregistré est celui relu sur la décision. Une équivalence et une révision demandées ensemble échouent, sans annonce `SUPERSEDES`. Une cible équivalente absente, périmée, d'une autre nature ou d'un autre sujet n'est pas absorbée. Une équivalence valide conserve l'énoncé et peut ajouter l'identifiant de source. COVERAGE VERIFIED sur ces contrôles. BEHAVIOR PROVEN non déclaré. DEV-03 et DEV-04 restent NOT RUN.
+
+## Checkpoint précédent — 05/12/2026 — DEV Equipéo, qualité éditoriale et restitution
+
+DEV-01 PASS WITH MINOR RESERVES et DEV-02 PASS WITH RESERVES sur les parcours naturels observés, candidat `f85b3391`. DEV-03/04 NOT RUN, suspendus par Morris. Les sept réserves regroupées dans le prochain lot ne sont pas déclarées corrigées :
+
+| Réserve | Constat / qualification | Preuve de sortie attendue |
+| --- | --- | --- |
+| Titres et résumé | `composeDecisionDisplayTitle` privilégie objectRef puis extrait jusqu'à huit mots ; un titre n'est pas une reformulation sémantique. | Titre métier court autonome, résumé de contexte distinct, choix D6 intact, titre non utilisé comme identité. |
+| Pourquoi ce choix ? | `ProjectJournal.tsx` lit l'explication D4 ou un extrait ; `extractSourcedMotivationFromMessage` exige le marqueur Motivation. `knowledge_decision_explanation_revisions` et append/get existent ; alimentation naturelle non démontrée. | Motivation exprimée naturellement, interprétation Nora distinguée, absence honnête si non établie, provenance et révision liées à D6 ; aucun mot déclencheur. |
+| Confirmations | Répétitions dans la réponse à plusieurs arbitrages. | Une restitution consolidée fidèle aux effets réels, décisions distinctes préservées. |
+| Activité | Plusieurs lignes similaires. | Vue métier lisible regroupée sans perdre les traces techniques ni masquer un refus. |
+| Markdown | Numérotation 1 répétée observée. | Rendu navigateur correct des listes, sécurité du rendu maintenue. |
+| Acquis | Répétitions dans la connaissance Transferts. | Consolidation sémantique bornée, pas de suppression de provenance, contradiction ou historique. |
+| Consultation partielle | 1/5 consultation PARTIAL dans DEV-01. Cause non établie. | Diagnostic du motif et traitement si défaut ; PARTIAL honnête si limite légitime, aucune consultation fictive. |
+
+Préserver l'admission ancrée, les actes sensibles, la cible propriétaire RETAIN_TRAJECTORY, les refus et dépendances, les gates D7/D9, l'isolation documentaire. Risque résiduel E01/E02 ordinaire déjà accepté ; pas de réouverture théorique. Réception à reprendre après revue du prochain candidat ; clôture read-only des preuves d'ancrage et des effets. Aucun changement de contrat normatif dans cette note.
+
+## Checkpoint 05/12/2026 — qualité éditoriale, réception DEV non prononcée
+
+IMPLEMENTED. Titre éditorial distinct de l'énoncé. Sans titre, libellé honnête, pas de troncature. Explication PostgreSQL reliée à la décision, énoncé inchangé, second écriture idempotente. Deux arbitrages APPLIED produisent une seule annonce ; un refus reste visible. Liste `1.` / `2.` / `3.` séparée par des lignes vides : une seule `ol`, trois `li`, marqueurs décimaux observés dans le navigateur. Acquis équivalent désigné : une seule ligne conservée, l'ancienne formulation reste. Consultation documentaire partielle : lecture bornée à 8 000 caractères, libellé « Consultation partielle », pas de lecture complète fabriquée. COVERAGE VERIFIED sur ces contrôles. BEHAVIOR PROVEN non déclaré. DEV-03 et DEV-04 restent NOT RUN.
+
+## Checkpoint 05/12/2026 — rétention liée au référent, réception DEV non prononcée
+
+IMPLEMENTED. Deux trajectoires `PROPOSED`, A plus ancienne, B plus récente, orientations et forecasts distincts. Le message « Je retiens la première trajectoire. » avec `referentId` de A produit une décision `RETAIN_TRAJECTORY` dont `objectRef` et l'ancrage désignent A. La révision `RETAINED` a l'orientation et le forecast de A. B passe à `SUPERSEDED` et n'est pas retenue. Aucun cycle. Le rejeu de la même commande est `ALREADY_APPLIED`. Sans référent et avec deux propositions, aucune décision de rétention. Une seule proposition contextuelle est retenue. Un référent étranger, un mauvais type, une version périmée et un `trajectoryRevisionId` HTTP sont refusés. COVERAGE VERIFIED. DETERMINISTIC PROVEN sur cette chaîne. BEHAVIOR PROVEN non déclaré. Le défaut a été vu dans le code avant correction ; la preuve PostgreSQL est celle du comportement corrigé.
+
+## Checkpoint 05/12/2026 — actes sensibles et référents, réception DEV non prononcée
+
+IMPLEMENTED. Une qualification `LIFT_RESTRICTION`, même avec un fragment authentique, laisse la restriction `ACTIVE` et n'écrit pas de décision de levée. Le geste explicite sur la cible et la révision courante lève. Une révocation de la décision d'origine et un retrait de méthode couvert par `METHOD_USE` sont refusés sur le chemin conversationnel. Un référent unique courant est persisté avec l'état lu en base. Un référent inconnu, étranger, périmé, divergent ou non vérifiable est refusé. « Oui. » sans objet établi ne crée pas de décision. « Oui. » avec une seule trajectoire `PROPOSED` en crée une, ancrée sur cette trajectoire : le résidu sémantique de l'énoncé reste accepté. Une connaissance dépendante de la levée refusée n'est pas écrite ; une connaissance indépendante l'est. COVERAGE VERIFIED. DETERMINISTIC PROVEN sur ces contrôles. BEHAVIOR PROVEN non déclaré. Aucune migration. E01/E02 inchangés.
+
+## Checkpoint 05/12/2026 — admission ancrée, réception DEV non prononcée
+
+IMPLEMENTED. Un `RECORD_DECISION` sans fragment dans le message n'écrit pas de décision. Un arbitrage explicite ancré écrit une décision `APPLICABLE` avec l'ancrage. La connaissance indépendante continue. COVERAGE VERIFIED sur les tests ciblés. DETERMINISTIC PROVEN pour l'ancrage et le refus. BEHAVIOR PROVEN non déclaré. E01 et E02 restent des caractérisations du risque accepté, pas des protections. Les gates D7/D9 n'ont pas été remplacés. Schéma 032 sur les bases de test et DEV seulement.
+
+## Checkpoint 05/12/2026 — complément d'intégrité, réception DEV bloquée
+
+Écart A corrigé : motif typé dans la qualification interne, exclu des schémas fournisseur, conservé par validation directe et revalidation. Écart B prouvé : `documentSave` `NOT_EXECUTED` / `DOCUMENT_PROPOSAL_INVALID`, activité `nora.effect.document` `LIMITED`, aucun `pendingDocumentCandidate`, tour technique `COMPLETE`, connaissance indépendante `COMPLETED`. Une révision invalide laisse la révision 1 seule.
+
+Écart C : D01 positif PASS. D02 et D03 négatifs : une intention `RECORD_DECISION` injectée crée une HumanDecision dont l'énoncé n'est pas dans le message. D03 n'utilise pas l'isolation et suit le propriétaire de `c767ec60`, fichier `conversation-authority.ts` inchangé. Classification : défaut d'autorité préexistant, pas une régression du détachement. Aucun détecteur lexical ajouté. Réception DEV favorable bloquée. Arbitrage Morris requis avant de changer le modèle d'autorité.
+
+## Checkpoint 05/12/2026 — isolation d'une production documentaire invalide
+
+PR #699 MERGED. Main `c767ec60d52e0dedc6943fc278eb8dc25150f9cb`. CI post-merge `47533254370` PASS. N03 ACCEPTED WITH RESERVES. N04-01 observé en RECETTE : `ModelBehaviorError`, `structured_output_invalid_type`, chemin `documentProposal.title`, tour `tcmd_1a606cd8`, aucun outil, qualification UNAVAILABLE. La valeur invalide n'est pas conservée. Diagnostic `1ffbb980`.
+
+**IMPLEMENTED.** Le garde-fou SDK détache la proposition invalide. **COVERAGE VERIFIED** sur des sorties synthétiques : titre, corps, mode de fusion, forme du sous-objet, absence normale, création, révision, préparation, dépendance directe et transitive, connaissance et décision indépendantes, sélection D7 mixte, conflit de sources, JSON invalide, graphe incohérent, autorité. **DETERMINISTIC PROVEN** par le garde-fou réellement invoqué et par une intégration PostgreSQL : aucun document, aucune révision, aucun contrat ; un sujet et une décision indépendants sont écrits ; le titre de la fence refusée n'est ni affiché ni repris dans la production cognitive. **BEHAVIOR PROVEN** n'est pas déclaré : aucun nouveau LIVE, N04 non reçu.
+
+`tsc` : aucune erreur dans `src/` ; 39 erreurs historiques de tests hors de ce lot. `next lint --quiet` : 0 erreur. RECETTE non modifiée. Prochain gate : réception DEV Morris. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
 ## Checkpoint 05/12/2026 — réception RECETTE et qualification fonctionnelle N03
 
 Morris valide la réception fonctionnelle avec réserves du candidat `2fcf4c718df1e5f0e11cd102514be7ef02202da7` (RECETTE, build `0okhoVe3MrL9ZDTdYWAYr`) et la consolidation N03 avant intégration Git. État : **RECETTE ACCEPTED WITH RESERVES — N03 ACCEPTED WITH RESERVES (parcours fonctionnel observé)**. Les contrôles techniques de clôture restent requis avant PR ; aucun GO merge.

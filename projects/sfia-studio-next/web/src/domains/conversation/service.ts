@@ -133,8 +133,11 @@ import {
   type DocumentProposalExtract,
 } from "./document-act";
 import {
+  admittedIntentByCapability,
   deriveThreadTurnKind,
   documentaryMaterializeIntents,
+  refuseUnestablishedHumanActs,
+  documentProposalIsolationReason,
   effectIntents,
   extractKnowledgeProposals,
   summarizeKnowledgeProposals,
@@ -176,19 +179,7 @@ import {
   type MissionProjection,
 } from "./mission-continuity";
 import { admitConversationalPublicationMandate } from "./conversation-publication-authority";
-import {
-  extractAllPublicationBranchHints,
-  extractExplicitPublicationBranch,
-} from "./conversation-publication-mandate-guards";
-import {
-  admitConversationalMergeMandate,
-  extractPositivelyRequestedPrNumbers,
-  userStatementHasOpenMergeCondition,
-  userStatementHasUnresolvedSamePrMergeContradiction,
-  userStatementIsNonAuthorizingMergeTalk,
-  userStatementRefusesMerge,
-} from "./conversation-merge-authority";
-import { userStatementRefusesPublication } from "./conversation-publication-mandate-guards";
+import { admitConversationalMergeMandate } from "./conversation-merge-authority";
 import {
   composePublicationEffectRestitution,
   publicationWriteGate,
@@ -222,6 +213,31 @@ import {
   extractTurnProjectionFromResultJson,
   type TurnProjection,
 } from "./turn-projection";
+
+function humanActRefusalText(code: string): string {
+  switch (code) {
+    case "HUMAN_ACT_REQUIRED":
+      return "La qualification de cet acte est absente. Aucune décision n'a été enregistrée.";
+    case "HUMAN_ACT_POSTURE":
+    case "HUMAN_ACT_NOT_ESTABLISHED":
+      return "Cet acte n'est pas établi. Aucune décision n'a été enregistrée.";
+    case "HUMAN_ACT_AMBIGUOUS":
+      return "Plusieurs lectures restent possibles. Aucune décision n'a été enregistrée.";
+    case "HUMAN_ACT_CONDITIONAL":
+      return "Le choix reste conditionnel. Aucune décision inconditionnelle n'a été enregistrée.";
+    case "HUMAN_ACT_REJECTION":
+      return "Ce refus n'a pas été converti en validation. Aucune décision inverse n'a été enregistrée.";
+    case "HUMAN_ACT_REFERENT_STALE":
+      return "La version désignée n'est plus en vigueur. Aucune décision n'a été enregistrée.";
+    case "HUMAN_ACT_OPERATION":
+      return "Cette opération n'est pas un acte humain admissible. Aucun effet n'a été enregistré.";
+    default:
+      if (code.startsWith("HUMAN_ACT_REFERENT")) {
+        return "La cible désignée n'est pas utilisable. Aucune décision n'a été enregistrée.";
+      }
+      return "La qualification structurée ne permet pas cet effet. Aucune décision n'a été enregistrée.";
+  }
+}
 
 /**
  * S05 R-01 — gather owner-side evidence for one unresolved sibling.
@@ -1737,7 +1753,7 @@ export async function postUserMessageAndNora(
 
   // SEM/TV: Nora qualifies first; same-turn D5/D6 runs after structured qualification.
   // Prior-turn D5/D6 facts still arrive via buildNoraPilotageContext projection only.
-  const pilotageCtx = await buildNoraPilotageContext(pilotId, preparationId, content);
+  const pilotageCtx = await buildNoraPilotageContext(pilotId, preparationId);
 
   // E08 — owner publication facts for follow-up verification (branch/path/SHA/PR).
   // Read-only D8 projection; never invents merge. Bounded to avoid context bloat.
@@ -1888,7 +1904,6 @@ export async function postUserMessageAndNora(
             ...publicationOwnerSnippets,
           ],
           pilotageSnippets: pilotageCtx.snippets,
-          levelASignals: pilotageCtx.levelASignals,
           ckiDelivery: pilotageCtx.ckiDelivery,
           generateReply: opts?.generateReply,
           toolScope: {
@@ -1909,12 +1924,25 @@ export async function postUserMessageAndNora(
         cognitiveWorkId = turn.conductor.workId || null;
       }
       reply = turn;
+      const isolatedProposal = reply.qualification
+        ? documentProposalIsolationReason(reply.qualification)
+        : null;
+      if (isolatedProposal && reply.qualification) {
+        const kept = { ...reply.qualification };
+        delete kept.documentProposal;
+        reply = {
+          ...reply,
+          content: stripContractualDocumentFences(reply.content),
+          qualification: kept,
+        };
+      }
       // C20 / ML5 Option B: consolidated cognitive DOCUMENT body is the canonical
       // content when it belongs to the *current* documentary production.
       // Never silently replace a revise/create proposal with an APPEND that still
       // carries a prior completed document from the same cognitive work.
       const consolidated = turn.conductor.production;
       if (
+        !isolatedProposal &&
         consolidated?.kind === "DOCUMENT" &&
         consolidated.contentMarkdown?.trim() &&
         reply.qualification
@@ -2004,10 +2032,11 @@ export async function postUserMessageAndNora(
           // structured fields only fill the admitted mission. They do not
           // authorize a DRAFT, including on a documentary turn.
           const wantsPrepare = contractPreparationAdmitted(reply.qualification);
+          const admittedContract = reply.qualification
+            ? admittedIntentByCapability(reply.qualification, "d7.prepare_cursor_contract")
+            : undefined;
           const intentProd = wantsPrepare
-            ? reply.qualification?.intents
-                ?.find((i) => i.capabilityId === "d7.prepare_cursor_contract")
-                ?.parameters?.productionInstruction?.trim()
+            ? admittedContract?.parameters?.productionInstruction?.trim()
             : "";
           const thisTurnInstruction = wantsPrepare
             ? reply.cursorContractProduction?.productionInstruction?.trim() ||
@@ -2017,9 +2046,7 @@ export async function postUserMessageAndNora(
             : "";
           const thisTurnCriteriaRaw = wantsPrepare
             ? (reply.cursorContractProduction?.acceptanceCriteria ??
-              reply.qualification?.intents?.find(
-                (i) => i.capabilityId === "d7.prepare_cursor_contract",
-              )?.parameters?.acceptanceCriteria ??
+              admittedContract?.parameters?.acceptanceCriteria ??
               reply.qualification?.acceptanceCriteria ??
               [])
             : [];
@@ -2061,9 +2088,9 @@ export async function postUserMessageAndNora(
             const observedSources = Array.isArray(reply.observedToolSources)
               ? reply.observedToolSources
               : [];
-            const prepareIntent = reply.qualification?.intents?.find(
-              (intent) => intent.capabilityId === "d7.prepare_cursor_contract",
-            );
+            const prepareIntent = reply.qualification
+              ? admittedIntentByCapability(reply.qualification, "d7.prepare_cursor_contract")
+              : undefined;
             const production = reply.cursorContractProduction;
             const parameters = prepareIntent?.parameters;
             const operation =
@@ -2605,8 +2632,46 @@ export async function postUserMessageAndNora(
   const bindingByIntentId = new Map(
     pilotageBindings.map((b) => [b.intentId, b] as const),
   );
+  refuseUnestablishedHumanActs(qualification);
+  let isolatedDocumentRefusal = false;
   for (const refusal of qualification.intentAdmissionRefusals ?? []) {
     ownerOutcomeByIntentId.set(refusal.intentId, "REFUSED");
+    if (refusal.reason.startsWith("DOCUMENT_PROPOSAL_INVALID:")) {
+      isolatedDocumentRefusal = true;
+      continue;
+    }
+    if (refusal.reason.startsWith("HUMAN_ACT_EXPLICIT:")) {
+      pilotageEffectRecords.push({
+        attempted: false,
+        intentClarity: "AMBIGUOUS",
+        status: "NOT_EXECUTED",
+        reasonCode: "HUMAN_ACT_EXPLICIT",
+        reason:
+          "Cet acte modifie une protection de gouvernance. Il se confirme dans le pilotage, sur la cible exacte. Aucune modification n'a été enregistrée.",
+        decisionId: null,
+        source: "none",
+        semanticIntentId: refusal.intentId,
+        operation: qualification.intents.find((row) => row.id === refusal.intentId)?.parameters
+          .pilotageOperation,
+      });
+      continue;
+    }
+    if (refusal.reason.startsWith("HUMAN_ACT_")) {
+      const code = refusal.reason.split(":")[0] ?? "HUMAN_ACT_REQUIRED";
+      pilotageEffectRecords.push({
+        attempted: false,
+        intentClarity: code === "HUMAN_ACT_AMBIGUOUS" ? "AMBIGUOUS" : "CLEAR",
+        status: "NOT_EXECUTED",
+        reasonCode: code,
+        reason: humanActRefusalText(code),
+        decisionId: null,
+        source: "none",
+        semanticIntentId: refusal.intentId,
+        operation: qualification.intents.find((row) => row.id === refusal.intentId)?.parameters
+          .pilotageOperation,
+      });
+      continue;
+    }
     const dependencyBlocked = refusal.reason.startsWith("ADMISSION_DEPENDENCY_BLOCKED:");
     const intent = qualification.intents.find((row) => row.id === refusal.intentId);
     const reason = dependencyBlocked
@@ -3222,7 +3287,7 @@ export async function postUserMessageAndNora(
           const preQualified = {
             clarity: "CLEAR" as const,
             operation: pilotageBinding.operation,
-            objective: pilotageBinding.objective ?? content,
+            objective: pilotageBinding.objective,
             statement: pilotageBinding.statement,
             objectRef: pilotageBinding.objectRef,
             decisionId: pilotageBinding.decisionId,
@@ -3253,7 +3318,105 @@ export async function postUserMessageAndNora(
             pilotageBinding.intentId,
           );
           if (effectRecord) {
+            if (pilotageBinding.statement?.trim()) {
+              effectRecord.statement = pilotageBinding.statement.trim();
+            }
+            if (outcome.decisionId) {
+              const official = (
+                await db
+                  .select({ statement: humanDecisions.statement })
+                  .from(humanDecisions)
+                  .where(
+                    and(
+                      eq(humanDecisions.id, outcome.decisionId),
+                      eq(humanDecisions.projectId, ctx.project.id),
+                      eq(humanDecisions.pilotId, pilotId),
+                    ),
+                  )
+                  .limit(1)
+              )[0];
+              if (official?.statement?.trim()) {
+                effectRecord.officialStatement = official.statement.trim();
+              }
+            }
             pilotageEffectRecords.push(effectRecord);
+          }
+          const presentation = pilotageBinding.decisionPresentation;
+          const hasEditorial = Boolean(
+            presentation &&
+              (presentation.title?.trim() ||
+                presentation.summary?.trim() ||
+                presentation.expressedMotivation?.trim() ||
+                presentation.contextualAnalysis?.trim()),
+          );
+          if (outcome.decisionId && outcome.humanDecisionCreated && hasEditorial && presentation) {
+            try {
+              const { appendDecisionExplanationRevision } = await import(
+                "@/domains/knowledge/journal"
+              );
+              const {
+                composeDecisionEditorialDocument,
+                editorialSituationNote,
+                qualifyDecisionEditorial,
+              } = await import("@/domains/knowledge/journal-editorial");
+              const qualified = qualifyDecisionEditorial({
+                title: presentation.title?.trim() || "",
+                summary: presentation.summary?.trim() || "",
+                expressedMotivation: presentation.expressedMotivation,
+                contextualAnalysis: presentation.contextualAnalysis,
+              });
+              const humanAttributed = qualified.humanAttributed && Boolean(reserved.userMessageId);
+              const written = await appendDecisionExplanationRevision(
+                pilotId,
+                ctx.project.id,
+                outcome.decisionId,
+                {
+                  explanationMarkdown: composeDecisionEditorialDocument({
+                    ...qualified,
+                    humanAttributed,
+                  }),
+                  provenance: humanAttributed
+                    ? {
+                        sourceKind: "message",
+                        sourceId: reserved.userMessageId ?? undefined,
+                        epistemic: "observed",
+                        contributionKind: "pilot_confirmation",
+                      }
+                    : {
+                        sourceKind: "nora",
+                        epistemic: "hypothesized",
+                        contributionKind: "nora_analysis",
+                      },
+                  preparationId,
+                  operationId: `${reserved.commandId}:${pilotageBinding.intentId}:editorial`,
+                },
+              );
+              const note = editorialSituationNote({
+                hasUsablePresentation: true,
+                outcome: qualification.editorialProduction?.find(
+                  (row) => row.intentId === pilotageBinding.intentId,
+                )?.outcome,
+                writeStatus: written.status,
+              });
+              if (effectRecord && note) effectRecord.editorialNote = note;
+            } catch {
+              if (effectRecord) {
+                effectRecord.editorialNote =
+                  "La décision est enregistrée. Son explication n'a pas été conservée.";
+              }
+            }
+          } else if (outcome.decisionId && outcome.humanDecisionCreated && effectRecord) {
+            const { editorialSituationNote } = await import(
+              "@/domains/knowledge/journal-editorial"
+            );
+            const produced = qualification.editorialProduction?.find(
+              (row) => row.intentId === pilotageBinding.intentId,
+            );
+            const note = editorialSituationNote({
+              hasUsablePresentation: false,
+              outcome: produced?.outcome ?? "ABSENT",
+            });
+            if (note) effectRecord.editorialNote = note;
           }
           ownerOutcomeByIntentId.set(
             intentId,
@@ -4548,6 +4711,27 @@ export async function postUserMessageAndNora(
   let missionProjection: MissionProjection | null = null;
   let continueFailedAfterEffect = false;
   let assistantBody = reply.content;
+  if (isolatedDocumentRefusal && documentSave?.status !== "AVAILABLE") {
+    assistantBody = stripContractualDocumentFences(assistantBody);
+    const reviseRefused = qualification.intents.some(
+      (intent) =>
+        intent.capabilityId === "d4.revise_document" &&
+        (qualification.intentAdmissionRefusals ?? []).some(
+          (row) =>
+            row.intentId === intent.id && row.reason.startsWith("DOCUMENT_PROPOSAL_INVALID:"),
+        ),
+    );
+    documentSave = {
+      act: reviseRefused ? "REVISE" : "CREATE",
+      status: "NOT_EXECUTED",
+      reason: "DOCUMENT_PROPOSAL_INVALID",
+    };
+    const notice =
+      "La production documentaire n'a pas été retenue : sa forme n'était pas recevable. Aucun document n'a été créé ou révisé.";
+    if (!assistantBody.includes(notice)) {
+      assistantBody = [assistantBody.trim(), notice].filter((part) => part.length > 0).join("\n\n");
+    }
+  }
 
   if (
     !ownershipLostBeforeD4 &&
@@ -4600,9 +4784,6 @@ export async function postUserMessageAndNora(
     }
   }
 
-  // Explicit refusal must not leave a publication PREPARED / AWAITING_PILOT_AUTH.
-  const userRefusesPublish = userStatementRefusesPublication(content);
-
   // Publication mission: same-turn D4 CREATE/REVISE OR publish-existing (no D4 AVAILABLE gate).
   // Restitution belongs to Nora after Studio outcome — never a fixed pre-effect hedge.
   let publicationEffectView: PublicationEffectView = null;
@@ -4616,7 +4797,6 @@ export async function postUserMessageAndNora(
     allowOwnerEffects &&
     !ownershipLostBeforeD4 &&
     missionIntent.wantsPublish &&
-    !userRefusesPublish &&
     ctx.project?.id
   ) {
     const docsForPub = await listDocuments(pilotId, preparationId);
@@ -4820,38 +5000,8 @@ export async function postUserMessageAndNora(
         revisionNumber: pubTarget.revisionNumber,
       };
     } else if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
-      const baseBranch = (missionIntent.targetBranch ?? "main").trim() || "main";
-      const branchHints = extractAllPublicationBranchHints(content);
-      const nonBaseBranchHints = [...new Set(branchHints.filter((b) => b !== baseBranch))];
-      if (nonBaseBranchHints.length > 1) {
-        steps.push({
-          id: "d7_prepare",
-          capabilityId: "d7.prepare_publication",
-          status: "PENDING",
-          correlationKey: missionKeys.publication,
-          documentId: pubTarget.documentId,
-          revisionId: pubTarget.revisionId,
-          reason: "AMBIGUOUS_BRANCH",
-        });
-        missionProjection = {
-          clientIntentKey,
-          status: "AWAITING_CLARIFICATION",
-          goalSummary: "Publication Git — branches contradictoires à clarifier",
-          steps,
-          restitution: continueFailedAfterEffect ? "PENDING" : "DELIVERED",
-        };
-        publicationEffectView = {
-          attempted: true,
-          outcome: "AWAITING_CLARIFICATION",
-          reason: "Plusieurs branches de publication distinctes de la base — précision requise.",
-          documentTitle: pubTarget.title,
-          revisionNumber: pubTarget.revisionNumber,
-        };
-      } else {
-      const explicitPublicationBranch = extractExplicitPublicationBranch({
-        userText: content,
-        baseBranch,
-      });
+      const designatedBase = missionIntent.targetBranch?.trim() || null;
+      const explicitPublicationBranch = missionIntent.publicationBranch?.trim() || null;
       const prepared = await preparePublicationForMission({
         pilotId,
         projectId: ctx.project.id,
@@ -4859,8 +5009,9 @@ export async function postUserMessageAndNora(
         revisionId: pubTarget.revisionId,
         clientIntentKey,
         targetPath: effectiveTargetPath,
-        targetBranch: baseBranch,
+        targetBranch: designatedBase,
         publicationBranch: explicitPublicationBranch,
+        repositoryFullName: missionIntent.repositoryHint,
       });
       if (prepared.ok) {
         const prepStep: MissionProjection["steps"][number] = {
@@ -4878,6 +5029,36 @@ export async function postUserMessageAndNora(
         let goalSummary = "Publication Git (attente autorisation Pilote)";
         let authorizeCalled = false;
 
+        if (!missionIntent.mayAuthorize) {
+          steps.push({
+            id: "d7_prepare",
+            capabilityId: "d7.prepare_publication",
+            status: "PENDING",
+            correlationKey: missionKeys.publication,
+            documentId: pubTarget.documentId,
+            revisionId: pubTarget.revisionId,
+            reason: missionIntent.conditionText ?? missionIntent.conditionStatus,
+          });
+          missionProjection = {
+            clientIntentKey,
+            status: "AWAITING_CLARIFICATION",
+            goalSummary:
+              missionIntent.conditionStatus === "NONE"
+                ? "Publication préparée — autorisation d'exécution non qualifiée"
+                : "Publication — condition non satisfaite ou non prouvée",
+            steps,
+            restitution: continueFailedAfterEffect ? "PENDING" : "DELIVERED",
+          };
+          publicationEffectView = {
+            attempted: true,
+            outcome: "AWAITING_CLARIFICATION",
+            reason:
+              missionIntent.conditionText ??
+              "La publication n'est pas autorisée tant que sa condition n'est pas prouvée.",
+            documentTitle: pubTarget.title,
+            revisionNumber: pubTarget.revisionNumber,
+          };
+        } else {
         const mandateAdmission = await admitConversationalPublicationMandate({
           pilotId,
           projectId: ctx.project.id,
@@ -4890,7 +5071,8 @@ export async function postUserMessageAndNora(
           qualifiedPath: effectiveTargetPath,
           // Bind the publication head the Pilote named (not the base branch).
           qualifiedBranch: explicitPublicationBranch,
-          wantsPublishFromQual: missionIntent.wantsPublish,
+          wantsPublishFromQual: missionIntent.mayAuthorize,
+          conditionStatus: missionIntent.conditionStatus,
         });
 
         if (mandateAdmission.authorized && mandateAdmission.decisionId) {
@@ -5028,6 +5210,7 @@ export async function postUserMessageAndNora(
             publish_source: pubTarget.source,
           },
         });
+        }
       } else {
         const refusedWrite =
           prepared.code === "WRITE_DISABLED" ||
@@ -5058,7 +5241,6 @@ export async function postUserMessageAndNora(
           revisionNumber: pubTarget.revisionNumber,
         };
       }
-      } // end unambiguous-branch prepare path
     }
 
     if (continueFailedAfterEffect && missionProjection) {
@@ -5073,23 +5255,14 @@ export async function postUserMessageAndNora(
   // E08-S02: durable qualification owns métier routing — no closed verb-list gate.
   // Fail-closed: refuse / contradiction / open condition / non-authorizing talk.
   const mergeIntent = studioProjection.merge;
-  const mergePrHints = extractPositivelyRequestedPrNumbers(content);
   const mergeRequestedPr =
-    mergeIntent.prNumber != null && mergeIntent.prNumber > 0
-      ? mergeIntent.prNumber
-      : mergePrHints.length === 1
-        ? mergePrHints[0]!
-        : null;
+    mergeIntent.prNumber != null && mergeIntent.prNumber > 0 ? mergeIntent.prNumber : null;
   if (
     allowOwnerEffects &&
     !ownershipLostBeforeD4 &&
     ctx.project?.id &&
     mergeIntent.wantsMerge &&
-    mergeIntent.conditionStatus === "NONE" &&
-    !userStatementRefusesMerge(content) &&
-    !userStatementHasOpenMergeCondition(content) &&
-    !userStatementHasUnresolvedSamePrMergeContradiction(content) &&
-    !userStatementIsNonAuthorizingMergeTalk(content)
+    mergeIntent.conditionStatus === "NONE"
   ) {
     if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
       const mergeAdmit = await admitConversationalMergeMandate({
@@ -5190,8 +5363,7 @@ export async function postUserMessageAndNora(
     mergeIntent.capabilityId === "d7.merge_publication" &&
     (mergeIntent.conditionStatus === "OPEN" ||
       mergeIntent.conditionStatus === "UNVERIFIABLE" ||
-      mergeIntent.conditionStatus === "SATISFIED" ||
-      userStatementHasOpenMergeCondition(content))
+      mergeIntent.conditionStatus === "SATISFIED")
   ) {
     // E08-S01 — condition present ⇒ clarification / refuse, never silent drop.
     if (!missionProjection) {
@@ -5329,7 +5501,12 @@ export async function postUserMessageAndNora(
   }
 
   // P1: never strip+reinject when concurrent fence was invalid or divergent.
-  if (durableProposal && !ownershipLostBeforeD4 && !proposalAuthorityConflict) {
+  if (
+    durableProposal &&
+    !isolatedDocumentRefusal &&
+    !ownershipLostBeforeD4 &&
+    !proposalAuthorityConflict
+  ) {
     const narrative = stripContractualDocumentFences(assistantBody);
     const fenced = serializeProposalFence(durableProposal);
     assistantBody = [narrative.trimEnd(), fenced].filter((s) => s.length > 0).join("\n\n");
@@ -5372,6 +5549,18 @@ export async function postUserMessageAndNora(
         phase: "nora.effect.pilotage",
         kind: "PILOTAGE_EFFECT",
       })),
+      ...(isolatedDocumentRefusal
+        ? [
+            {
+              phase: "nora.effect.document",
+              kind: "DOCUMENT_EFFECT",
+              status: "LIMITED" as const,
+              summary:
+                "La production documentaire demandée n'a pas été retenue : sa forme n'était pas recevable. Aucun document n'a été créé ou révisé.",
+              ownerRef: null as string | null,
+            },
+          ]
+        : []),
     ];
     let missed = facts;
     try {

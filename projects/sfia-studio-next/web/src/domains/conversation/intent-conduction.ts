@@ -92,18 +92,6 @@ export type QualifiedIntent = {
 };
 
 /**
- * Technical name capture from an already-qualified create-project intent.
- * Not a métier intent router — do not use to decide whether create was requested.
- */
-export function extractProposedProjectName(userText: string): string | null {
-  const named = userText.match(
-    /projet\s+(?:nomm[eé]|intitul[eé]|appel[eé])\s+[«"]?(.+?)[»"]?(?=\s+puis\b|\s+ensuite\b|\s+et\s+(?:un|une|le|la|des|ce|cet|cette)\b|\s+pour\s+(?:la|le|les|un|une|ce|cet|cette|l['’])\b|\s*[,.;:]|$)/i,
-  );
-  if (named?.[1]) return named[1].replace(/[«»"']/g, "").trim();
-  return null;
-}
-
-/**
  * Executable mobilization contract — not metadata-only.
  * invokeOwnerRef names the real owner function; tests supply a boundary double
  * for future.* capabilities only.
