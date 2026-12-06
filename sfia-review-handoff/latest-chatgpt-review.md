@@ -1,149 +1,99 @@
-# Review pack — livraison RECETTE du candidat 40b9ad65
+# Review pack — diagnostic N04 Procura
 
-Date : 2026-12-06 07:33 CET.
-Cycle 11, profil Critical, typologie INC, classe NO RELEASE.
-Aucune modification de code. Aucun commit projet créé dans ce cycle.
+Date : 2026-12-06 08:30 CET.
+Cycle 9, profil Critical, typologie INC, NO RELEASE.
+Lecture seule. Aucun correctif. Aucun commit projet.
 
-Verdict de ce pack : RECETTE DELIVERED WITH RESERVES — ACCEPTANCE PENDING.
+Verdict : N04 TECHNICAL DIAGNOSTIC COMPLETE — READY FOR CHATGPT REVIEW.
 
-## Local Git Truth Check
+## Git
 
-Repository mcleland147/sfia-workspace.
-Worktree projet : /Users/morris/Projects/sfia-wt-next-structured-output-20261205.
-Branche : fix/next-structured-output-isolation.
-HEAD local avant alignement : 68c21e316cee7aab6503b3ea94cd88731b976159, arbre propre.
-HEAD distant consolidé : 40b9ad65a4f5dbcccafbbe40b413ad3b54828aa1.
-Parent : 68c21e316cee7aab6503b3ea94cd88731b976159.
-origin/main et merge-base : c767ec60d52e0dedc6943fc278eb8dc25150f9cb.
-Position distante : 17 ahead / 0 behind.
-Arbres du candidat consolidé : dépôt 3893c476bc912f432d03b4b731bdf29267cb95ea, Next fed69f1a6eb7b1a868e062e6c1a4faec9084172a, web d2e1b462783d4ab95feda65614d54d6da131fbe1, web/src 2473bdd5d2c994a0071c742f410bcc37f62b9aaf.
-Les arbres web et web/src de 68c21e31 et de 40b9ad65 sont identiques.
-Diff 68c21e31..40b9ad65 : 6 documents, +48 / −0, aucun fichier sous web/.
-Alignement local : fast-forward uniquement. Le build DEV servi n'a pas été reconstruit ni redémarré.
-Main local /Users/morris/Projects/sfia-workspace reste 4b1a0580, divergent, non modifié.
-Aucun reset, rebase, amend, force push ou push de la branche projet.
-État final de la branche projet : propre, HEAD 40b9ad65, identique à origin.
+Worktree /Users/morris/Projects/sfia-wt-next-structured-output-20261205.
+Branche fix/next-structured-output-isolation.
+HEAD local et origin : 40b9ad65a4f5dbcccafbbe40b413ad3b54828aa1.
+Merge-base et origin/main : c767ec60d52e0dedc6943fc278eb8dc25150f9cb.
+Position : 17 ahead / 0 behind.
+Arbres : web d2e1b462, web/src 2473bdd5.
+Status initial et final : propre, rien de staged.
+Main local inchangé : 4b1a0580.
+Handoff de départ : d652947b7ae378b2697b2ae3c275c91a9a575f80, blob f095b6e14f19ff769095042ce0f721258540bdac.
+Aucun commit projet dans ce cycle.
 
-## Sources lues
+## Environnements
 
-Gouvernance au SHA 40b9ad65 : SEF, roadmap, nommage, environnements, versioning, décisions 05/12, 04/12, 03/12 et 12/11, dans leur rôle de cadre. Seule la consolidation déjà publiée est entrée dans le worktree.
-Architecture : cartographie, qualification, conducteur, contrat Journal.
-Qualification : dossier intégré et dossier de préparation, checkpoints du 06/12 en priorité. Les checkpoints de suspension DEV restent historiques.
-Exploitation : db-migrate.sh s'arrête à 031. Migration 032 lue : un seul ALTER TABLE ADD COLUMN IF NOT EXISTS, nullable, sans backfill. product-version.ts : 0.0.0-dev, NO RELEASE.
-Handoffs de référence : livraison précédente c4ec89b1, diagnostic N04 1ffbb980, diagnostic humanAct 615620c8, preuve technique 63494813.
+RECETTE : http://127.0.0.1:3200, PID 58109, CWD worktree sfia-wt-next-recette-40b9ad65, SHA 40b9ad65, build bWwDEsIys_5gXYEYMFHKR.
+Base sfia_next_recette_ml4, rôle sfia_next_recette_ml4, port 5434. Lectures BEGIN READ ONLY.
+DEV : http://127.0.0.1:3100, PID 73398, build i3-oJCXsVDVuzuIr62h52. Non consulté pour ce diagnostic, non modifié.
+Aucun redémarrage, aucune migration, aucun appel OpenAI, GitHub ou Cursor.
 
-## Réception DEV Morris
+## Tours Procura du 06/12
 
-Morris a reçu le périmètre DEV exercé et validé les corrections Nora–Studio ainsi que le Journal. DEV-04 est NOT RUN IN DEV — TRANSFERRED TO RECETTE. Il n'est pas PASS.
-Contrôle lecture seule sur Equipéo, projet proj_f25869b4-bb22-4e67-aa82-73e3c3de5446, base sfia_next_dev, sans rejeu :
-- trajectoire retenue trj_6c2a5248, 9 étapes ; l'ancienne trj_06fb295e est SUPERSEDED, ce qui correspond à la rétention qui crée une nouvelle ligne ;
-- cycle cyc_035e5039 CONCEPTION_FONCTIONNELLE ACTIVE ; l'objectif stocké reste la phrase d'ouverture historique, non réécrite ;
-- trois décisions historiques du DEV-03C sans explication : dec_8b2e9c10, dec_5027fcc0, dec_a13fb5a3, compte 0 ;
-- neuf décisions au total, dont les trois scénarios Journal : « Début du statut En transit » avec motivation humaine, « Annulation avant expédition » sans motivation attribuée, « Suivi des réceptions partielles » avec motivation humaine ;
-- aucune décision supplémentaire pour l'exigence de référence unique, cohérente avec le PASS D4 sans HumanDecision.
-Limite : cette lecture ne rejoue pas l'idempotence et ne prouve pas l'absence de tout effet parasite hors des lignes consultées. Aucune mutation DEV.
+Conversation conv_2ab58e41. Projet proj_5b3c6334-f42a-44cd-b157-17e50ca04256. Préparation prep_3b6c1e37.
 
-## RECETTE avant bascule
+| Repère | Tour | UTC | Statut | Opération persistée | Effet |
+|---|---|---|---|---|---|
+| N04-01 | tcmd_d78b91b1-c27c-4909-9cd8-e8f4db142e0b | 06:42 | COMPLETE | EXPLORE i1 | aucun pilotage, humanDecisionCreated false |
+| N04-02 | tcmd_afaf5042-16b5-422f-9547-5194609e88d3 | 06:49 | COMPLETE | PROPOSE_TRAJECTORY APPLIED | trj_8c3749d6, 8 étapes, decisionId null |
+| N04-03 | tcmd_6478194b-cf80-4db1-9162-f66cd6f8d773 | 06:54 | COMPLETE | RETAIN_TRAJECTORY APPLIED | dec_2358b341, trj_5cfa9f6d RETAINED |
+| Arbitrage | tcmd_54384590-14a0-4c38-9b44-a89eedef156c | 07:07 | COMPLETE | RECORD_DECISION APPLIED | dec_f07f472a |
+| N04-04 | tcmd_b13883fc-1bc3-4cbe-8040-38918b1ff052 | 07:16 | COMPLETE | EXPLORE point-procura | aucun effet propriétaire |
 
-Runtime : PID 19349, CWD worktree 2fcf4c71, build 0okhoVe3MrL9ZDTdYWAYr, port 3200.
-Base sfia_next_recette_ml4, rôle sfia_next_recette_ml4, port hôte 5434. Colonne human_expression_anchor absente.
-34 projets, 23 décisions, 965 messages, 130 documents. Dernier tour : 2026-12-05 15:12 UTC, UNKNOWN. Aucun tour non terminé en cours. 9 sessions non révoquées, sans génération active.
-Volume documentaire filesystem : 0 fichier. Les textes durables lus sont dans document_revisions.
-Procura proj_5b3c6334, préparation prep_3b6c1e37, conversation conv_2ab58e41.
-Cycle cyc_1bd6d05a CONCEPTION_FONCTIONNELLE ACTIVE, objectif « Finalité métier à préciser — CONCEPTION_FONCTIONNELLE ».
-Trajectoire trj_e27ac923 PROPOSED, 3 étapes. Aucune trajectoire RETAINED.
-Décisions : trois RECORD_DECISION (catalogue, auto-approbation, validation DSI) et une OPEN_CYCLE. Explications : 0.
-Documents : doc_8918b034 révisions 1 drev_679d0fae et 2 drev_66e4302a ; doc_25890667 révision 1 drev_627981ad. 15 acquis, 2 questions ouvertes, 2 sujets.
-Intervenio proj_5144a000 : cycle cadrage CLOSED, conception cyc_369cbdee ACTIVE, trajectoires PROPOSED 2, décisions OPEN_CYCLE et TRANSITION_CYCLE.
+L'incident historique tcmd_1a606cd8 reste UNKNOWN. Le tour N04-01 réussi ne contient pas la chaîne documentProposal.
 
-## Sauvegardes
+Messages USER : les cinq textes persistés commencent par les formulations de référence Morris. Schéma de qualification : ml4c-sem-qual-v1. Les tentatives fournisseur indiquent structured_non_stream_finalOutput et providerContacted YES. Le JSON brut du fournisseur n'est pas stocké.
 
-Répertoire hors Git : /tmp/sfia-recette-cutover-40b9ad65.
-Dump custom : recette-ml4.dump, 2311160 octets, SHA-256 c0dde3cab59bf05ba935df7f21a8ae5f066795b291856fc3336c2ce095d9e053. TOC : 414 lignes.
-Archive documents.tar, 3584 octets, SHA-256 2625b3a2148f735051221f767bcc62da08f8bc592bdcaa332883c485bc663e07.
-Restauration de contrôle dans sfia_next_recette_restore_check, puis suppression de cette base : 34 projets, 23 décisions, 965 messages. La base vivante est restée sfia_next_recette_ml4 avec 34 projets.
-Configuration de lancement copiée hors Git pour le rollback, non publiée.
-Ancien worktree et build 0okhoVe3MrL9ZDTdYWAYr conservés.
-Rollback runtime : arrêter le PID RECETTE courant et relancer le worktree 2fcf4c71. Rollback données : ne pas restaurer le dump par-dessus des contributions nouvelles sans décision Morris. La colonne ajoutée est nullable et vide.
+## État Procura
 
-## Migration 032
+Avant N04, relevé à la livraison : trajectoire trj_e27ac923 PROPOSED en 3 étapes, aucune RETAINED, 4 décisions, 15 acquis, 2 questions ouvertes, 2 sujets, 2 documents, 3 révisions.
+Après les exercices Morris, toujours en lecture :
+- trj_e27ac923 SUPERSEDED, 3 étapes.
+- trj_8c3749d6 SUPERSEDED, 8 étapes. objectRef de la rétention.
+- trj_5cfa9f6d RETAINED, 8 étapes : CONCEPTION_FONCTIONNELLE, UX_UI, BACKLOG, ARCHITECTURE_TECHNIQUE, INTEGRATION_DEVOPS, DELIVERY, QA_VALIDATION, DEPLOIEMENT_RELEASE.
+- Cycle cyc_1bd6d05a toujours ACTIVE, même objectif historique.
+- 6 décisions : les 4 historiques, dec_2358b341 RETAIN_TRAJECTORY, dec_f07f472a RECORD_DECISION. Pas de RECORD redondant sur la rétention.
+- 1 seule explication, rattachée à dec_f07f472a.
+- 16 acquis. Le nouvel acquis acq_37423633 est créé à 07:08:04 UTC, même instant que la décision de suppléance. Sujets toujours 2. Une révision de synthèse ksr_b1879cc9 au même instant. Questions ouvertes toujours 2.
+- Documents et révisions historiques inchangés : 2 documents, 3 révisions. Publications 0. effect_attempts du jour 0.
 
-Appliquée uniquement sur sfia_next_recette_ml4, après sauvegarde, dans une transaction.
-Avant : colonne absente, 23 décisions.
-SQL versionné : ALTER TABLE human_decisions ADD COLUMN IF NOT EXISTS human_expression_anchor text.
-Après : text, nullable, 23 décisions, 0 valeur non nulle.
-Empreintes inchangées avant/après et après démarrage :
-- décisions Procura 701801200a7fd49c1ae72f90586b985e
-- décisions Intervenio e36f5fdd04731550aa02ec9b26d4e269
-- cycles 327ea22c0317603273fff80e99a8ce57
-- révisions documentaires a1b4974a92d000d28e4cde446cbe3478
-DEV non touché par cette transaction.
+Les deux nouvelles décisions portent une ancre technique non vide. dec_2358b341 contient msg_ffe40e55. dec_f07f472a contient msg_29be3722.
 
-Réserve : web/scripts/db-migrate.sh s'arrête à 031 et vise le conteneur DEV par défaut. Il n'a pas été exécuté et n'a pas été modifié. Son alignement sur 032 reste à qualifier avant une PR, dans un candidat distinct.
+## Cause A01
 
-## Cutover
+Premier point observable : la qualification persistée de retain_procura_eight_step_trajectory n'a pas de clé decisionPresentation. Le result_json entier de tcmd_6478194b ne contient ni decisionPresentation ni expressedMotivation.
 
-Worktree détaché : /Users/morris/Projects/sfia-wt-next-recette-40b9ad65, HEAD 40b9ad65, arbres web et web/src identiques au candidat reçu.
-Build bWwDEsIys_5gXYEYMFHKR. node_modules est le lien déjà utilisé par les builds, pas une copie des sources DEV.
-Ancien processus 19349 arrêté. Nouveau processus PID 58109, CWD du worktree 40b9ad65, port 3200.
-Démarrage : Ready, aucune erreur de schéma dans le journal de lancement.
-Smoke : /login 200 ; /api/portfolio 401 ; /api/dev/login 403 ; /api/dev/auto-session 403.
-/api/auth/status : lane RECETTE, provider github-oauth-studio-identity-only, configured true, testLoginAvailable false, autoSessionAvailable false. Le callback OAuth n'a pas été exécuté. Morris fera la connexion et la déconnexion.
-Les cookies de 3100 et 3200 ne sont pas isolés sur 127.0.0.1. Utiliser des profils navigateur séparés. Cette réserve n'est pas levée.
+La qualification de decision-suppleance contient title « Suppléance des approbateurs absents », summary 109 caractères, expressedMotivation 144, contextualAnalysis 91. L'explication révision 1 cite le message, pilot_confirmation et humanAttributed true, et le libellé de lecture Nora.
 
-## Manifeste
+Le service, conversation/service.ts vers 3344-3401, n'écrit une explication que si decisionId, humanDecisionCreated et au moins un champ éditorial sont vrais. Pour la rétention, decisionId et humanDecisionCreated sont vrais, mais la présentation est absente : le bloc n'est pas atteint. Aucune révision n'existe. editorialNote n'est posée que si une écriture retourne SKIPPED, FAILED, CONFLICT ou lève une exception. L'absence de production ne pose donc pas de note. L'activité du tour ne contient que « L'orientation de trajectoire est retenue. » en COMPLETED.
 
-repository mcleland147/sfia-workspace
-branche fix/next-structured-output-isolation
-base c767ec60d52e0dedc6943fc278eb8dc25150f9cb
-SHA 40b9ad65a4f5dbcccafbbe40b413ad3b54828aa1
-arbres dépôt 3893c476, Next fed69f1a, web d2e1b462, web/src 2473bdd5
-build bWwDEsIys_5gXYEYMFHKR
-PID 58109
-CWD /Users/morris/Projects/sfia-wt-next-recette-40b9ad65/projects/sfia-studio-next/web
-URL http://127.0.0.1:3200
-version technique 0.0.0-dev, NO RELEASE, STABLE NOT AVAILABLE
-PostgreSQL 127.0.0.1:5434, base et rôle sfia_next_recette_ml4, schéma 032 colonne human_expression_anchor
-documents /Users/morris/.config/sfia-studio-next/recette/documents, 0 fichier ; contenus documentaires en base
-dataset historique RECETTE conservé, 34 projets
-capacités : GitHub OAuth configuré pour l'identité Studio ; login de test et session automatique désactivés ; OpenAI présent, aucun appel de ce cycle ; GitHub provider real, mutations documentary, un dépôt d'écriture identique à DEV, ni sfia-workspace ni main ; le code refuse main et master ; aucun appel produit. Cursor effect mode déjà LIVE dans la configuration existante, aucun dispatch. Web search déjà activé, aucun appel.
+Le Journal, composeDecisionDisplayTitle, affiche « Arbitrage sans titre éditorial » lorsqu'aucun titre éditorial n'est stocké et que l'objectRef est un identifiant. ProjectJournal.tsx affiche « Explication contextuelle non encore disponible. » lorsqu'il n'y a pas de corps d'explication. La projection est cohérente avec l'absence de révision. Ce n'est pas une révision mal rattachée.
 
-## DEV préservé
+Classification : A — présentation utilisable absente de la qualification persistée. Le JSON fournisseur brut n'étant pas conservé, on ne peut pas exclure qu'un objet entièrement inutilisable ait été retiré par sanitizeDecisionPresentation avant persistance. On peut exclure C, D au sens d'un oubli de binding alors que le champ existe, E et F : le binding recopie decisionPresentation tel qu'il est dans la qualification, et aucune écriture n'a été tentée. Le code ne retire pas la présentation parce que l'opération est RETAIN_TRAJECTORY. L'instruction Nora, nora-adapter.ts, demande déjà une decisionPresentation pour chaque décision humaine, y compris la rétention. Sur ce tour, cette production n'est pas dans la qualification conservée.
 
-http://127.0.0.1:3100, PID 73398, build i3-oJCXsVDVuzuIr62h52, SHA de sources runtime 68c21e31, login 200.
-L'arbre web de 68c21e31 est celui de 40b9ad65. Le processus n'a pas été redémarré.
-Equipéo : 9 décisions, 0 explication sur les trois décisions historiques. Base sfia_next_dev, colonne d'ancrage déjà présente. Aucune copie vers RECETTE.
+## Opérations typées
 
-## Reprise N04
+Le même bloc éditorial sert RETAIN, OPEN, CLOSE, TRANSITION, RECORD et REVISE dès qu'une décision est créée et qu'une présentation est présente. PROPOSE ne crée pas de HumanDecision : pas d'écriture éditoriale, ce qui est conforme. Aucune preuve naturelle LIVE sur ce candidat pour OPEN, CLOSE, TRANSITION ou REVISE. La rétention Procura est le seul cas LIVE typé sans présentation. L'arbitrage RECORD est le cas LIVE avec présentation complète. J03 reste ouvert pour les opérations typées. J05, nouvel objectif de cycle, n'a pas été exercé : le cycle existant n'a pas été rouvert.
 
-Fil conv_2ab58e41, 17 tours. Le dernier est N04-01. Rien après lui.
-Tour tcmd_1a606cd8-0dab-410f-b187-cb04056a5c41, statut UNKNOWN, error_category INTERRUPTED, message msg_b7fc7812-4638-4419-9968-de24da24a310.
-Réponse assistant msg_e710a409 : restitution incomplète, limite technique, aucun acquis consolidé annoncé. Aucune décision, aucune rétention et aucun nouveau cycle ne sont apparus après ce tour.
-Un UNKNOWN antérieur, tcmd_217af93d, existe le 05/12 à 11:48 UTC. Il n'est pas attribué ici à N04-02.
-N04-02 reste EXERCÉ — NON QUALIFIÉ au statut de campagne, sans tour postérieur à N04-01 dans ce fil.
-N04-03/04 NOT RUN.
-À exercer par Morris, sans recréer le cycle déjà actif et sans retenir une trajectoire à la place du Pilote :
-- reprendre la demande de trajectoire vers un MVP ;
-- arbitrage et motivation lorsqu'un acte humain est réellement décidé ;
-- production documentaire isolée si elle est demandée ;
-- rétention ou ouverture seulement si l'acte est légitime ; l'ouverture de conception est déjà faite ;
-- DEV-04 : déconnexion puis reconnexion GitHub dans un profil navigateur RECETTE, puis question de continuité sans rappeler les acquis.
-Ne pas transposer Equipéo dans Procura. N06 reste sous GO distinct.
+## Continuité
 
-Message USER exact de N04-01 :
+Une session github-oauth a été créée le 06/12 à 07:15:23 UTC, ouverte, une minute avant N04-04. Aucune session n'a été révoquée ce jour. Le callback OAuth n'est pas journalisé comme événement distinct. Le logout de la session précédente n'est donc pas prouvé.
 
-Maintenant que nous avons avancé sur le cadrage de Procura et démarré la conception fonctionnelle, j'aimerais que nous prenions un peu de recul sur la trajectoire globale du projet.
+Verdict reconnexion : AUTHENTICATED RECONNECTION — NOT TECHNICALLY PROVEN.
 
-Peux-tu me proposer une organisation des travaux qui nous permettrait d'aller progressivement jusqu'à la livraison d'un MVP opérationnel ?
-
-J'aimerais comprendre les grandes étapes à prévoir, leurs dépendances, les résultats attendus et les prochaines activités sur lesquelles nous devrions nous concentrer.
+Verdict continuité cognitive : le tour N04-04 est COMPLETE sur le même fil, sans nouvel effet métier, avec consultations documentaires. La trajectoire retenue et les décisions, dont la suppléance, étaient déjà en base. La continuité des données est observée. Elle ne prouve pas le logout.
 
 ## Réserves
 
-Cookies non isolés entre 3100 et 3200. Runner de migration non aligné sur 032. Écritures GitHub documentaires déjà activées, non modifiées, non appelées. Mode Cursor LIVE déjà configuré, non déclenché. Callback OAuth non exécuté par Cursor. Volume fichier documentaire vide. Réserves de qualification Morris non rouvertes : répétitions, fréquence RH, acquis redondants, analyse Nora seule, rétention et nouvel objectif de cycle non requalifiés LIVE, échec réel de persistance éditoriale non exercé, D7/D9 non qualifiés globalement. DEV-04 non exécuté.
+A01. Cause démontrée jusqu'à la qualification persistée, avec la limite du JSON brut. Impact : décision valide sans titre ni motivation au Journal, activité silencieuse. Non bloquant pour le pilotage de la rétention. Bloquant pour clôturer J03. Correctif futur : ne pas fabriquer de titre ; obtenir la présentation de Nora sur les opérations typées, et distinguer dans la restitution une absence de production d'un échec d'écriture. Preuve : qualification injectée RETAIN avec et sans présentation, puis un nouvel essai naturel sur une trajectoire qui n'est pas celle déjà retenue.
 
-## Contrôle Git de ce cycle
+A02. L'orientation de trj_8c3749d6 et de la ligne retenue est le summary de l'intention PROPOSE : « Actualiser la proposition de trajectoire de Procura… ». Studio le stocke comme orientation. Ce n'est pas une réécriture lexicale. Nora a produit une formulation d'instruction. Ne pas la reformuler dans Studio.
 
-git status de la branche projet : propre.
-Aucun fichier versionné modifié par Cursor.
-Le fast-forward a seulement rendu le worktree égal au commit documentaire déjà publié.
+A03/A04. N04-01 a six lignes de source : deux consultations complètes et quatre partielles, les deux mêmes documents chacun deux fois. Les partielles sont étiquetées LIMITED. La répétition est une réserve d'efficience de ce tour, pas une fausse consultation complète. Le résultat demandé, la proposition, a été livré.
+
+A05. db-migrate.sh et le script e2e qui l'appelle s'arrêtent à 031. Le schéma déclaré est 032. Une installation neuve passant par ce runner n'ajoute pas human_expression_anchor. RECETTE a reçu le SQL directement. Ne pas lancer le runner ici. Correction minimale ultérieure : ajouter 032 au script, avec preuve sur base jetable, dans un commit revu. Dette avant de traiter ce script comme chemin canonique.
+
+A06. Cookies 3100/3200 non isolés. Réserve maintenue. Profils navigateur séparés.
+
+## Non-mutation de fin
+
+HEAD 40b9ad65. Arbres web d2e1b462 et web/src 2473bdd5. Status propre.
+Procura : 6 décisions, 1 explication, cycle ACTIVE. Identique au relevé de diagnostic. L'incident tcmd_1a606cd8 est toujours UNKNOWN.
