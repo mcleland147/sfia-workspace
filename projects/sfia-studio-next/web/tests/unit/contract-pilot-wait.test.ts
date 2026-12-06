@@ -6,6 +6,11 @@ import {
 import { lostPilotWait } from "@/domains/execution/contract-pilot-wait";
 import { formatInvestigationContinuationContext } from "@/domains/conversation/investigation-continuation";
 import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
+import {
+  NoraTurnQualificationLiveOutputSchema,
+  prepareLiveStructuredOutput,
+  SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+} from "@/domains/conversation/semantic-qualification";
 
 describe("technical save keeps the cause captured before claim", () => {
   it("drops the cause only when the durable work is complete", () => {
@@ -46,5 +51,23 @@ describe("technical save keeps the cause captured before claim", () => {
     const block = formatInvestigationContinuationContext(state);
     expect(block).toContain("id=target-repository");
     expect(block).toContain("Quel dépôt ?");
+  });
+
+  it("drops an optional remaining-work status outside the contract without rejecting the qualification", () => {
+    const prepared = prepareLiveStructuredOutput({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      goal: "Préparer le contrat",
+      replyDraft: "Le périmètre est limité.",
+      intents: [],
+      remainingWorkItems: [
+        { id: "keep", text: "Relire RM-03", status: "OPEN" },
+        { id: "drop", text: "Autre", status: "ANSWERED" },
+      ],
+    });
+    expect(prepared.adjusted).toBe(true);
+    const items = (prepared.value as { remainingWorkItems?: Array<{ id: string }> }).remainingWorkItems;
+    expect(items?.map((item) => item.id)).toEqual(["keep"]);
+    expect(NoraTurnQualificationLiveOutputSchema.safeParse(prepared.value).success).toBe(true);
   });
 });

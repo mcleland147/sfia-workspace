@@ -674,6 +674,23 @@ export function isolateInvalidDocumentProposal(
   return { reason: `DOCUMENT_PROPOSAL_INVALID:${path}:${code}`, detached: true };
 }
 
+const REMAINING_WORK_STATUS = new Set(["OPEN", "RESOLVED", "REPLACED", "OBSOLETE", "BLOCKED"]);
+const QUESTION_STATUS = new Set(["OPEN", "ANSWERED", "BLOCKED", "DEFERRED"]);
+
+/** Drop optional items whose enum is not the contract. Do not invent a status. */
+function retainValidLabeledItems(
+  value: unknown,
+  allowed: Set<string>,
+): { items: unknown[] | null; dropped: boolean } {
+  if (!Array.isArray(value)) return { items: null, dropped: false };
+  const items = value.filter((item) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+    const status = (item as { status?: unknown }).status;
+    return typeof status === "string" && allowed.has(status);
+  });
+  return { items, dropped: items.length !== value.length };
+}
+
 export function prepareLiveStructuredOutput(raw: unknown): {
   value: unknown;
   detachedTitle: boolean;
@@ -712,11 +729,28 @@ export function prepareLiveStructuredOutput(raw: unknown): {
     delete record.preparationAssessmentExplanation;
     detachedAssessment = true;
   }
+  let detachedCollections = false;
+  for (const [key, allowed] of [
+    ["remainingWorkItems", REMAINING_WORK_STATUS],
+    ["determiningQuestions", QUESTION_STATUS],
+  ] as const) {
+    if (!(key in record)) continue;
+    const kept = retainValidLabeledItems(record[key], allowed);
+    if (!kept.dropped) continue;
+    detachedCollections = true;
+    if (kept.items && kept.items.length > 0) record[key] = kept.items;
+    else delete record[key];
+  }
   const beforeProposal = record.documentProposal;
   const isolated = isolateInvalidDocumentProposal(record);
   const proposalChanged = record.documentProposal !== beforeProposal;
   const adjusted =
-    detachedTitle || detachedAssessment || isolated.detached || proposalChanged || detachedEditorial;
+    detachedTitle ||
+    detachedAssessment ||
+    isolated.detached ||
+    proposalChanged ||
+    detachedEditorial ||
+    detachedCollections;
   if (!adjusted) {
     return {
       value: raw,

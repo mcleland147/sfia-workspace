@@ -239,6 +239,8 @@ export async function restoreLostPilotWaitForDraft(input: {
   alreadyAdmissible: boolean;
 }> {
   return db.transaction(async (tx) => {
+    const { lockRealization } = await import("./realization-continuity");
+    await lockRealization(tx, input.projectId);
     const contract = (
       await tx
         .select()
