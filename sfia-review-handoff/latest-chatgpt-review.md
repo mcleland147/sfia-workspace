@@ -1,638 +1,416 @@
-# Review pack — fiabilité des productions de pilotage
+# Review pack — observations éditoriales jusqu'à la relecture
 
-Date : 2026-12-06 08:54 CET.
+Date : 2026-12-06 09:09 CET.
 Cycle 8, profil Critical, typologie INC, NO RELEASE.
-Candidat : 5f7c746690a3595a4086fb666d3ae5908da24775.
-Parent : 40b9ad65a4f5dbcccafbbe40b413ad3b54828aa1.
+Candidat : c37b30260abb96e2eeb40aef0be2d91d637379bb.
+Parent : 5f7c746690a3595a4086fb666d3ae5908da24775.
 
-Verdict : DEV CANDIDATE PUBLISHED — READY FOR CHATGPT TECHNICAL REVIEW.
+Verdict : REVIEW GAPS CORRECTED — DEV CANDIDATE PUBLISHED — READY FOR CHATGPT TECHNICAL REVIEW.
 
 ## Git
 
-Worktree /Users/morris/Projects/sfia-wt-next-structured-output-20261205.
-Branche fix/next-structured-output-isolation, propre au départ et à la fin.
-HEAD initial et origin avant push : 40b9ad65. Base c767ec60. 17 ahead / 0 behind.
-Arbres initiaux web d2e1b462, web/src 2473bdd5.
-Handoff de départ 6490ad65, blob 2eb0ff5e236f8a09dd3482ef52461e3170aac4ee.
-Main local 4b1a0580 non modifié.
-Push fast-forward 40b9ad65..5f7c7466. 18 ahead / 0 behind.
-Arbres finaux web 4f2eae43, web/src cd8c681c.
-16 fichiers, +491 / −24. Aucun fichier créé. Aucun fichier supprimé.
+Worktree propre au départ sur 5f7c7466, origin identique, 18 ahead / 0 behind de c767ec60.
+Arbres initiaux web 4f2eae43, web/src cd8c681c.
+Handoff de départ d8a0efa3, blob 993c14667c6956d863c17eac0cbd4407cc3dbe7d.
+Push fast-forward 5f7c7466..c37b3026. 19 ahead / 0 behind.
+Arbres finaux web 007b08a2, web/src 1fa18faf.
+9 fichiers, +366 / −26. Aucun fichier créé. Main local 4b1a0580 non modifié.
 
-## Diagnostic de référence
+## R01
 
-tcmd_6478194b, RETAIN_TRAJECTORY, dec_2358b341 : décision valide, présentation absente de la qualification persistée, aucune écriture tentée, aucune note d'activité.
-tcmd_54384590, RECORD_DECISION, dec_f07f472a : présentation complète persistée.
-La sortie fournisseur brute n'est pas conservée. Le correctif ne prétend pas avoir prouvé laquelle des deux hypothèses amont (omission ou objet entièrement inutilisable) s'est produite sur ce tour.
+bindLiveStructuredOutputGuard supprime d'abord une editorialProduction envoyée par le modèle, puis appelle prepareLiveStructuredOutput, qui calcule l'observation avant de retirer les champs. Cette observation est écrite sur la valeur transmise au SDK et sur capture.editorialProduction. Si le schéma fournisseur, qui omet ce champ, la retire du résultat, le garde-fou la rattache à l'objet retourné. Le chemin de rejet local valide avec preserveServerEditorialNotes, puis rattache la même observation de cette génération.
 
-## A01
+## R02
 
-Le schéma fournisseur NoraTurnQualificationLiveOutputSchema et le schéma agent omettent editorialProduction. decisionPresentation reste optionnel, champs indépendants. Le modèle n'est pas obligé de la produire pour que l'acte soit admis.
-Studio calcule, avant d'écarter une présentation, un enregistrement par décision typée : ABSENT, UNUSABLE, PARTIAL, USABLE, avec les champs écartés. Ce tableau n'est pas dans le schéma envoyé au fournisseur. Une relecture de la qualification conservée préserve UNUSABLE.
-Si une décision est créée sans présentation exploitable, le fil et l'activité disent : « La décision est enregistrée. Sa présentation éditoriale n'a pas pu être établie. » L'acte reste COMPLETED. L'insuffisance est LIMITED. Une écriture SKIPPED, FAILED ou CONFLICT dit encore « n'a pas été conservée ». Une présentation partielle est écrite pour les champs valides, sans alerte d'absence de motivation.
-L'instruction nomme RETAIN, OPEN, CLOSE, TRANSITION, RECORD et REVISE. Répéter la consigne ne suffit pas à prouver la production LIVE. Aucun second appel fournisseur.
+reconcileStudioEditorialNotes ne conserve une note serveur que si le contenu restant lui correspond encore.
+UNUSABLE reste UNUSABLE lorsque la présentation a disparu.
+PARTIAL reste PARTIAL, avec droppedFields, lorsque ces champs sont toujours absents.
+Un contenu qui réintroduit un champ écarté n'est pas conservé comme l'ancienne note.
+Une qualification ancienne sans note n'est pas déclarée UNUSABLE.
 
-## A02
+## Matrice
 
-parameters.trajectoryOrientation est l'orientation durable. summary reste le résumé de la demande. Le chemin USER_MESSAGE ne copie plus le résumé dans l'orientation. La rétention reprend l'orientation déjà stockée sur la proposition désignée. Les trajectoires historiques ne sont pas réécrites. Le chemin non conversationnel qui reçoit déjà une orientation explicite n'est pas modifié.
+| Entrée | Observation initiale | Après garde-fou | Relecture durable |
+|---|---|---|---|
+| Pas de présentation, note USABLE forgée | ABSENT | ABSENT | ABSENT |
+| Titre et motivation vides | UNUSABLE, title et expressedMotivation | UNUSABLE, présentation retirée | UNUSABLE |
+| Titre trop long, motivation valide | PARTIAL, droppedFields title | motivation conservée, titre absent | PARTIAL, title |
+| Présentation complète | USABLE | USABLE | USABLE |
+| Deuxième tentative après une première abandonnée | notes de la tentative retenue seulement | intentId kept | pas l'intent old |
+
+Preuves dans tests/unit/structured-output-isolation.test.ts, via runSdk et isolate, pas seulement validateNoraTurnQualification.
+
+## R04
+
+Une proposition nouvelle sans trajectoryOrientation est COMPLETE côté tour et ne crée aucune trajectoire. Le résumé « Actualiser la proposition de trajectoire. » n'est pas copié. Le rejeu du même clientTurnKey d'une proposition déjà appliquée laisse une seule ligne PROPOSED et la même orientation. Les trajectoires RECETTE ne sont pas réécrites. Aucun fallback linguistique ajouté.
 
 ## A05
 
-db-migrate.sh applique 032_human_expression_anchor.sql et annonce 001→032. Le SQL de 032 n'est pas modifié.
-Preuve sur bases jetables du conteneur DEV, supprimées ensuite :
-- sfia_next_migrate_a05 : runner complet, colonne text nullable, 0 décision.
-- sfia_next_migrate_a05b : 001→031, colonne absente, 0 décision ; application de 032, colonne text nullable, 0 décision ; seconde application idempotente.
-DEV et RECETTE n'ont pas reçu ce runner.
+Base jetable sfia_next_migrate_a05c, supprimée ensuite.
+Avant 032 : colonne absente. Décision dec_migrate, RECORD_DECISION, énoncé « Le suppléant peut valider en cas d'absence. », état APPLICABLE.
+Après 032, et après une seconde application : même id, même kind, même énoncé, même état. human_expression_anchor text, nullable, IS NULL. Compte 1. Aucun backfill.
 
-## Tests
+## TypeScript
 
-TypeScript : 40 erreurs, 0 dans src. Identique à la référence.
-canonical-intent-dev03c.pg.test.ts : 5 réussis, dont rétention sans présentation et orientation distincte du résumé.
-journal-decision-editorial.test.ts : 12 réussis, dont ABSENT, UNUSABLE, PARTIAL et la distinction des phrases.
-ensemble07-pilotage-effect-restitution.test.ts : 24 réussis avant le dernier ajustement de l'ordre de capture ; le fichier de restitution n'a pas changé.
-0 échec sur les suites rejouées après le correctif de capture. PostgreSQL : sfia_next_e2e uniquement.
+Même commande npx tsc --noEmit --pretty false, avant modification et après.
+40 erreurs avant, 40 après.
+Comparaison par fichier, code TS et message, sans se fier au seul compteur : 0 erreur nouvelle, 0 erreur disparue, 0 dans src, 0 dans les fichiers modifiés.
 
-## Runtime DEV
+## Tests du candidat final
 
-URL http://127.0.0.1:3100. SHA 5f7c746690a3595a4086fb666d3ae5908da24775. Build rGQab-LgtpPhTBqDg39Y5. PID 87776. CWD du worktree candidat. Login 200. Version 0.0.0-dev. Base sfia_next_dev, port 5433. Documents DEV imposés au démarrage. Rollback du build précédent : /tmp/sfia-dev-rollback-i3oJCXs-next, build i3-oJCXsVDVuzuIr62h52. Aucune migration sur DEV. Aucun tour Nora.
+structured-output-isolation.test.ts, journal-decision-editorial.test.ts et canonical-intent-dev03c.pg.test.ts : 3 fichiers, 44 réussis, 0 échec.
+ensemble07-pilotage-effect-restitution.test.ts et ml5-structured-output-failure.test.ts : 2 fichiers, 37 réussis, 0 échec.
+PostgreSQL des tests : sfia_next_e2e. Migration : base jetable distincte.
+
+## DEV
+
+http://127.0.0.1:3100. SHA c37b30260abb96e2eeb40aef0be2d91d637379bb. Build ld6No00XZuQl2atvhv3_B. PID 93958. Login 200. Version 0.0.0-dev. Base sfia_next_dev, port 5433. Documents DEV imposés au démarrage. Rollback : /tmp/sfia-dev-rollback-5f7c7466-next, build rGQab-LgtpPhTBqDg39Y5. Aucun tour Nora.
 
 ## RECETTE
 
-PID 58109, build bWwDEsIys_5gXYEYMFHKR, SHA 40b9ad65, login 200.
-Procura après ce cycle : 6 décisions, 1 explication, cycle cyc_1bd6d05a ACTIVE, trajectoire trj_5cfa9f6d RETAINED, 16 acquis, 2 documents. Aucune écriture de ce cycle.
+PID 58109, build bWwDEsIys_5gXYEYMFHKR, login 200.
+Procura : 6 décisions, 1 explication, cycle ACTIVE, trajectoire RETAINED en 8 étapes, 16 acquis, 2 documents, 3 révisions.
 
 ## Réserves
 
-La production spontanée de Nora n'est pas prouvée. J03 reste ouvert. J05 naturel non exercé. DEV-04 non prouvé. A03, A04 et A06 non traités. D7/D9 non rouverts. Cookies non isolés. Le chemin d'orientation explicite hors message utilisateur conserve son repli antérieur.
+R03, production spontanée de Nora, non prouvée. J03 OPEN. J05 naturel non exercé. DEV-04 non prouvé. A03, A04, A06 non traités.
 
-## Diff 40b9ad65..5f7c7466
+## Diff 5f7c7466..c37b3026
 
 ```
-diff --git a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-index c48185b7..87d0f130 100644
---- a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-+++ b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-@@ -16,7 +16,7 @@ Nora est seule responsable de comprendre et qualifier le langage naturel, y comp
-
- # Note factuelle — 05/12/2026 — production éditoriale du même tour
-
--`decisionPresentation` est une lecture de Nora, pas un champ d'autorité. Studio l'écrit dans une révision d'explication après la décision. Chaque contribution valide est conservée seule. L'absence de production n'est pas confondue avec une motivation non établie. Un échec d'écriture ne défait pas la décision et n'est pas annoncé comme un enrichissement réussi. Aucun second appel fournisseur n'est ajouté.
-+`decisionPresentation` est une lecture de Nora, pas un champ d'autorité. Elle est demandée pour chaque décision typée et reste facultative. Studio l'écrit après la décision lorsqu'elle est exploitable. S'il n'y en a pas, la décision reste et le tour dit que la présentation n'a pas pu être établie. Une proposition de trajectoire porte `trajectoryOrientation`, distincte du résumé de la demande. Aucun second appel fournisseur n'est ajouté.
-
- `decisionPresentation` est une lecture de Nora, pas un champ d'autorité. Studio l'écrit dans une révision d'explication après la décision. L'absence de motivation reste dite, elle n'est pas inventée. Aucun second appel fournisseur n'est ajouté.
-
 diff --git a/projects/sfia-studio-next/architecture-technique/nora/contrat-technique-qualification-semantique-mobilisation-gouvernee.md b/projects/sfia-studio-next/architecture-technique/nora/contrat-technique-qualification-semantique-mobilisation-gouvernee.md
-index 2124448b..90b50518 100644
+index 90b50518..a27cfc62 100644
 --- a/projects/sfia-studio-next/architecture-technique/nora/contrat-technique-qualification-semantique-mobilisation-gouvernee.md
 +++ b/projects/sfia-studio-next/architecture-technique/nora/contrat-technique-qualification-semantique-mobilisation-gouvernee.md
 @@ -1,5 +1,7 @@
  # SFIA Studio Next — Contrat technique : qualification sémantique et mobilisation gouvernée
 
-+> **Suivi as-built — 06/12/2026, productions de pilotage.** `decisionPresentation` est demandée pour chaque décision typée et reste facultative pour l'acte. Studio note ABSENT, UNUSABLE, PARTIAL ou USABLE hors du schéma fournisseur. `trajectoryOrientation` est l'orientation durable d'une proposition. `summary` décrit la demande. La rétention reprend l'orientation déjà stockée sur la proposition désignée.
++> **Suivi as-built — 06/12/2026, observation SDK.** L'observation ABSENT, UNUSABLE, PARTIAL ou USABLE est calculée avant le retrait des champs et rattachée par le garde-fou à la qualification de cette génération. Elle n'est pas un champ du schéma fournisseur. Une valeur envoyée par le modèle est ignorée. La relecture d'une qualification déjà notée conserve l'état et les champs écartés tant que le contenu restant est le même. Une qualification ancienne sans note n'est pas requalifiée rétroactivement.
 +
- > **Suivi as-built — 06/12/2026, contrat partiel.** `title`, `summary`, `expressedMotivation` et `contextualAnalysis` sont indépendants. Le schéma exposé au fournisseur les accepte séparément. Studio ne lit pas le vocabulaire de `cycleObjective`. L'absence est le jeton exact `CYCLE_OBJECTIVE_ABSENT`. L'énoncé d'une ouverture sans `statement` décrit l'acte et le type de cycle. Il ne reprend pas l'objectif ni le résumé.
+ > **Suivi as-built — 06/12/2026, productions de pilotage.** `decisionPresentation` est demandée pour chaque décision typée et reste facultative pour l'acte. Studio note ABSENT, UNUSABLE, PARTIAL ou USABLE hors du schéma fournisseur. `trajectoryOrientation` est l'orientation durable d'une proposition. `summary` décrit la demande. La rétention reprend l'orientation déjà stockée sur la proposition désignée.
 
- > **Suivi as-built — 06/12/2026, Journal.** `decisionPresentation` contextualise la décision sans l'autoriser. `cycleObjective` porte le travail du cycle, pas la phrase d'ouverture. `RECORD_DECISION` ne répète pas un choix déjà porté par `RETAIN_TRAJECTORY` ou `OPEN_CYCLE`.
+ > **Suivi as-built — 06/12/2026, contrat partiel.** `title`, `summary`, `expressedMotivation` et `contextualAnalysis` sont indépendants. Le schéma exposé au fournisseur les accepte séparément. Studio ne lit pas le vocabulaire de `cycleObjective`. L'absence est le jeton exact `CYCLE_OBJECTIVE_ABSENT`. L'énoncé d'une ouverture sans `statement` décrit l'acte et le type de cycle. Il ne reprend pas l'objectif ni le résumé.
 diff --git a/projects/sfia-studio-next/architecture-technique/parcours-projet/contrat-technique-journal.md b/projects/sfia-studio-next/architecture-technique/parcours-projet/contrat-technique-journal.md
-index 886b1706..45b81725 100644
+index 45b81725..2f1615b5 100644
 --- a/projects/sfia-studio-next/architecture-technique/parcours-projet/contrat-technique-journal.md
 +++ b/projects/sfia-studio-next/architecture-technique/parcours-projet/contrat-technique-journal.md
 @@ -2,6 +2,8 @@
 
  **VALIDATED IN CONTENT BY MORRIS.** Construction livrée après `89e6f207`. Voir [décision](../../governance/decisions/2026-12-05-exclusivite-cognitive-nora.md) et [cartographie et contrat](../nora/cartographie-et-contrat-neutralite-linguistique-studio.md).
 
-+**Suivi as-built — 06/12/2026, production éditoriale.** Une décision typée sans présentation exploitable reste enregistrée. Le fil et l'activité disent que la présentation n'a pas pu être établie. Ce n'est pas un échec d'écriture. Une écriture non conservée garde sa phrase distincte. Une motivation absente, lorsque le reste de la présentation est valide, n'est pas une alerte.
++**Suivi as-built — 06/12/2026, observation conservée.** L'état éditorial observé avant le retrait des champs inutilisables reste celui de la qualification relue. Une ancienne qualification sans cette note n'est pas présentée comme une absence prouvée côté fournisseur.
 +
- **Suivi as-built — 06/12/2026, restitution groupée.** Lorsque plusieurs arbitrages sont restitués ensemble, l'insuffisance d'explication reste sous l'arbitrage qui la porte. L'activité de la décision enregistrée reste COMPLETED. L'activité de l'insuffisance est LIMITED et reprend la référence de cette décision. L'absence de présentation n'ajoute pas cette activité.
+ **Suivi as-built — 06/12/2026, production éditoriale.** Une décision typée sans présentation exploitable reste enregistrée. Le fil et l'activité disent que la présentation n'a pas pu être établie. Ce n'est pas un échec d'écriture. Une écriture non conservée garde sa phrase distincte. Une motivation absente, lorsque le reste de la présentation est valide, n'est pas une alerte.
 
- **Suivi as-built — 06/12/2026, contrat partiel.** Chaque champ de `decisionPresentation` se conserve seul. Un champ invalide est retiré sans effacer les autres. Le document stocké ne reçoit un titre que si Nora l'a produit. L'affichage utilise alors le libellé historique, qui n'est pas présenté comme un titre de Nora. Une écriture AVAILABLE conserve l'explication. SKIPPED, FAILED, CONFLICT ou une exception laissent la décision et disent que l'explication n'a pas été conservée. L'absence de présentation n'est pas une panne.
+ **Suivi as-built — 06/12/2026, restitution groupée.** Lorsque plusieurs arbitrages sont restitués ensemble, l'insuffisance d'explication reste sous l'arbitrage qui la porte. L'activité de la décision enregistrée reste COMPLETED. L'activité de l'insuffisance est LIMITED et reprend la référence de cette décision. L'absence de présentation n'ajoute pas cette activité.
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 1ec68db3..caf3eea7 100644
+index caf3eea7..028c54ab 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
 @@ -1,3 +1,7 @@
-+## Complément DEV — 06/12/2026 — fiabilité des productions de pilotage
++## Complément DEV — 06/12/2026 — observations éditoriales jusqu'à la relecture
 +
-+Diagnostic N04 `tcmd_6478194b` : la rétention est valide et la qualification persistée n'a pas de `decisionPresentation`. Le résumé d'intention a été stocké comme orientation. Ce candidat demande la présentation sur chaque décision typée sans en faire une condition d'enregistrement, distingue une présentation non établie d'une écriture non conservée, et enregistre `trajectoryOrientation` sans recopier le résumé. Le runner de migration applique 032. Aucune réécriture de Procura ni d'Equipéo. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note.
++Parent `5f7c7466`. Le garde-fou SDK transporte l'observation Studio calculée avant le retrait des champs. Une relecture durable conserve UNUSABLE, PARTIAL et les champs écartés. Une note fournie par le modèle est ignorée. Une proposition nouvelle sans orientation métier est refusée, sans recopier le résumé. Une décision déjà présente sur un schéma 031 garde son identité et son énoncé après 032, avec une ancre nulle. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note.
 +
- ## Complément DEV — 06/12/2026 — restitution groupée des insuffisances éditoriales
+ ## Complément DEV — 06/12/2026 — fiabilité des productions de pilotage
 
- Parent `3e5c3bf1`. Revue `5ca8a59f`. R01, R03 et R04 acceptés. R02 accepté avec réserve. Dans un groupe de décisions, chaque note d'explication non conservée reste attachée à son arbitrage. L'activité de la décision APPLIED reste COMPLETED. L'insuffisance éditoriale est LIMITED, avec la même référence. Aucune note n'est ajoutée lorsqu'aucune insuffisance n'existe. Contrats de qualification et services propriétaires inchangés. Aucune migration. Données Equipéo non reprises. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note.
+ Diagnostic N04 `tcmd_6478194b` : la rétention est valide et la qualification persistée n'a pas de `decisionPresentation`. Le résumé d'intention a été stocké comme orientation. Ce candidat demande la présentation sur chaque décision typée sans en faire une condition d'enregistrement, distingue une présentation non établie d'une écriture non conservée, et enregistre `trajectoryOrientation` sans recopier le résumé. Le runner de migration applique 032. Aucune réécriture de Procura ni d'Equipéo. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note.
 diff --git a/projects/sfia-studio-next/governance/roadmap.md b/projects/sfia-studio-next/governance/roadmap.md
-index 91c3502f..f7f26918 100644
+index f7f26918..ea5ef8f1 100644
 --- a/projects/sfia-studio-next/governance/roadmap.md
 +++ b/projects/sfia-studio-next/governance/roadmap.md
 @@ -8,6 +8,10 @@ RECETTE actuelle rapportée `2fcf4c71`, build `0okhoVe3MrL9ZDTdYWAYr`, schéma 0
 
  N01 ACCEPTED WITH MINOR RESERVES ; N02/N03 ACCEPTED WITH RESERVES ; N04-01 à reprendre après livraison RECETTE (incident historique conservé), N04-02 EXERCÉ — NON QUALIFIÉ, N04-03/04 NOT RUN ; N05–N08 non qualifiés ; V01–V12 DEFERRED. R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED. Réserves : synthèses conversationnelles trop répétitives, incohérence de fréquence RH hebdomadaire/deux fois par semaine à vérifier selon les sources, acquis potentiellement redondants, analyse Nora seule et nouveaux actes typés non qualifiés LIVE sur le dernier candidat, échec éditorial réel non exercé, couverture D7/D9 REAL et réserves historiques maintenues. Pas de hardening préalable sans impact démontré. Main c767ec60 inchangée.
 
-+## ÉTAT COURANT — 06/12/2026 — productions de pilotage
++## ÉTAT COURANT — 06/12/2026 — observations éditoriales
 +
-+N04 en RECETTE a retenu la trajectoire et a montré une décision sans présentation, plus une orientation formulée comme une instruction. Le candidat DEV sépare l'orientation métier du résumé de la demande, signale une contextualisation non établie sans annuler la décision, et aligne le runner sur la migration 032. J03 reste ouvert jusqu'à une qualification naturelle. RECETTE n'est pas promue. DEV-04 reste non prouvé. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
++Les écarts de revue du candidat `5f7c7466` sont fermés dans le chemin SDK et la relecture durable. La production spontanée de Nora reste à qualifier. RECETTE n'est pas promue. J03 OPEN. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
 +
- ## ÉTAT COURANT — 06/12/2026 — restitution groupée des explications
+ ## ÉTAT COURANT — 06/12/2026 — productions de pilotage
 
- La revue de `3e5c3bf1` accepte R01, R03 et R04. La réserve R02 est fermée dans le consommateur de restitution : une insuffisance éditoriale reste visible dans un groupe de décisions, et son activité est LIMITED sans retirer le COMPLETED de la décision. La qualification naturelle Equipéo n'est pas reprise. DEV-04 reste reporté. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+ N04 en RECETTE a retenu la trajectoire et a montré une décision sans présentation, plus une orientation formulée comme une instruction. Le candidat DEV sépare l'orientation métier du résumé de la demande, signale une contextualisation non établie sans annuler la décision, et aligne le runner sur la migration 032. J03 reste ouvert jusqu'à une qualification naturelle. RECETTE n'est pas promue. DEV-04 reste non prouvé. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
 diff --git a/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md b/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
-index 2ff26490..3b701c04 100644
+index 3b701c04..1fb82201 100644
 --- a/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
 +++ b/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
 @@ -8,6 +8,10 @@
 
  **Restes et limites :** analyse Nora seule, nouvel objectif/cycle et non-duplication des actes typés à retester naturellement ; échec éditorial réel PostgreSQL non provoqué (preuve déterministe de restitution), D7/D9 REAL non qualifiés, replay bas niveau CONFLICT possible ; synthèses trop répétitives, incohérence RH et acquis potentiellement redondants à surveiller. Les réserves transverses historiques restent ouvertes. Lecture DB de clôture à effectuer ; pas d'ADOPTED, pas de qualification globale. N04 Procura reprend en RECETTE après livraison du candidat figé, préservation des données et migration 032 existante vérifiée. Voir [dossier](../qualification-integree/dossier-qualification-integree.md). R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NO RELEASE.
 
-+## Checkpoint 06/12/2026 — productions de pilotage
++## Checkpoint 06/12/2026 — observations éditoriales du garde-fou SDK
 +
-+IMPLEMENTED sur qualifications injectées. Une rétention sans présentation reste enregistrée, sans explication inventée, avec la phrase « n'a pas pu être établie ». Une présentation partielle conserve la motivation. Une proposition stocke `trajectoryOrientation` et non le résumé de la demande, sans HumanDecision. Le runner annonce 001→032. COVERAGE VERIFIED sur ces contrats. La production spontanée de Nora n'est pas prouvée. J03 OPEN. J05 naturel NOT RUN. RECETTE non modifiée.
++IMPLEMENTED. ABSENT, UNUSABLE et PARTIAL traversent le garde-fou, y compris le rejet local du SDK, puis une relecture durable. Une note USABLE forgée par le modèle sur une présentation absente est ignorée. Une proposition sans `trajectoryOrientation` ne crée pas de trajectoire et ne copie pas le résumé. Une décision jetable APPLICABLE survit à 032 avec une ancre NULL. DETERMINISTIC PROVEN sur ces chemins injectés. Production LIVE de Nora non prouvée.
 +
- ## Checkpoint 06/12/2026 — restitution groupée des insuffisances éditoriales
+ ## Checkpoint 06/12/2026 — productions de pilotage
 
- IMPLEMENTED sur les fonctions de restitution déjà consommées par le tour. Une, puis deux décisions APPLIED, avec une note, avec deux notes, avant ou après une opération typée, et avec un refus voisin : chaque note reste sous son arbitrage, une seule fois. L'activité de la décision reste COMPLETED. La note est LIMITED et porte la référence de cette décision. Sans note, aucune activité LIMITED n'est ajoutée. Un refus reste FAILED. DETERMINISTIC PROVEN sur ces fixtures. Pas de qualification LIVE. DEV-04 NOT RUN.
-diff --git a/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md b/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
-index d270b1dc..91175fc0 100644
---- a/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
-+++ b/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
-@@ -1,5 +1,9 @@
- # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
-
-+## Candidat correctif — 06/12/2026 — productions de pilotage, non reçu
-+
-+Le diagnostic de N04 montre une rétention valide sans `decisionPresentation` et une orientation copiée depuis le résumé de la demande. Le candidat DEV demande la présentation sur chaque décision typée, signale une contextualisation non établie, et stocke `trajectoryOrientation`. Le runner applique 032. Ce n'est pas une réception de N04 ni une clôture de J03. La preuve naturelle reste à Morris après revue. RECETTE n'est pas promue.
-+
- ## Réception DEV — 06/12/2026 — convergence Nora–Studio / Journal, transfert DEV-04 en RECETTE
-
- Morris valide les travaux et prononce la réception du périmètre DEV exercé ; il demande la mise à disposition RECETTE et la reprise de la campagne N04. [candidat technique](https://github.com/mcleland147/sfia-workspace/commit/68c21e316cee7aab6503b3ea94cd88731b976159) · [handoff FULL](https://github.com/mcleland147/sfia-workspace/blob/634948135dc56022aade6a3e6f13448fd53e0eb2/sfia-review-handoff/latest-chatgpt-review.md). Main c767ec60 ; branche candidate fix/next-structured-output-isolation ; DEV 3100, build i3-oJCXsVDVuzuIr62h52, schéma 032 rapportés. Les preuves LIVE ci-dessous sont les captures Morris dans la conversation ChatGPT du 06/12, pas des dumps DB. Le précédent verdict de suspension est historique.
-diff --git a/projects/sfia-studio-next/web/scripts/db-migrate.sh b/projects/sfia-studio-next/web/scripts/db-migrate.sh
-index 7390c320..d174a38e 100755
---- a/projects/sfia-studio-next/web/scripts/db-migrate.sh
-+++ b/projects/sfia-studio-next/web/scripts/db-migrate.sh
-@@ -49,4 +49,5 @@ apply "028_pilot_portfolio_organization.sql"
- apply "029_preparation_title_and_project_name.sql"
- apply "030_realization_interventions.sql"
- apply "031_realization_continuity_operations.sql"
--echo "db:migrate OK (001→031)"
-\ No newline at end of file
-+apply "032_human_expression_anchor.sql"
-+echo "db:migrate OK (001→032)"
-\ No newline at end of file
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/durable-qualification.ts b/projects/sfia-studio-next/web/src/domains/conversation/durable-qualification.ts
-index 39bd5a58..6fc94f5d 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/durable-qualification.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/durable-qualification.ts
-@@ -33,7 +33,9 @@ function parseStashed(resultJson: string | null): {
-   }
-   if (!raw || typeof raw !== "object") return null;
-   const obj = raw as Record<string, unknown>;
--  const validated = validateNoraTurnQualification(obj.semanticQualification);
-+  const validated = validateNoraTurnQualification(obj.semanticQualification, {
-+    preserveServerEditorialNotes: true,
-+  });
-   if (!validated.ok) return null;
-   if (validated.value.schemaVersion !== SEMANTIC_QUALIFICATION_SCHEMA_VERSION) return null;
-   return {
+ IMPLEMENTED sur qualifications injectées. Une rétention sans présentation reste enregistrée, sans explication inventée, avec la phrase « n'a pas pu être établie ». Une présentation partielle conserve la motivation. Une proposition stocke `trajectoryOrientation` et non le résumé de la demande, sans HumanDecision. Le runner annonce 001→032. COVERAGE VERIFIED sur ces contrats. La production spontanée de Nora n'est pas prouvée. J03 OPEN. J05 naturel NOT RUN. RECETTE non modifiée.
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-index 04005d47..858f3b05 100644
+index 858f3b05..8e63e985 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-@@ -1411,9 +1411,9 @@ async function runLiveWithToolsInner(
-     "  • N'annonce jamais qu'un document est « disponible dans la visionneuse » tant que Studio n'a pas confirmé documentSave/pendingCandidate.",
-     "- REQUEST_EFFECT : engagement établi du Pilote. (a) effets protégés hors création documentaire naturelle (D2 projet, D5 ouverture/retenue, D6, Git/publication/merge) UNIQUEMENT lorsque le Pilote décide vraiment ; (b) d4.record_knowledge peut être REQUEST_EFFECT de façon autonome et sélective pour entretenir la mémoire du projet (voir MÉMOIRE DURABLE ci-dessous). EXPLAIN, EXPLORE et PREPARE ne font pas exécuter l'acte. Jamais REQUEST_EFFECT pour une question, une hypothèse, une recommandation, une préparation seule, une condition encore ouverte, ou un refus. Un refus n'est pas une décision inverse : le retrait s'exprime par l'opération de retrait, pas par un enregistrement négatif.",
-     "- Acte ordinaire D5/D6 : REQUEST_EFFECT + pilotageOperation + les paramètres métier suffisent. N'ajoute pas d'objet humanAct, de posture, ni de second identifiant de cible. RETAIN_TRAJECTORY formalise déjà la décision de retenir la trajectoire : parameters.objectRef = l'identifiant désigné, jamais la plus récente ni la seule disponible si elle n'a pas été désignée. OPEN_CYCLE formalise déjà la décision d'ouverture : parameters.cycleType, dependsOn la rétention lorsque les deux sont demandés ensemble, et parameters.cycleObjective = le résultat métier des travaux du cycle, distinct de la phrase d'ouverture. CLOSE_CYCLE formalise la clôture. N'émets pas RECORD_DECISION seulement pour répéter un choix déjà porté par RETAIN_TRAJECTORY, OPEN_CYCLE ou CLOSE_CYCLE. RECORD_DECISION reste réservé à un arbitrage métier qui n'a pas déjà son opération. Une levée de restriction ne s'exécute pas depuis la conversation.",
--    "- Présentation éditoriale : pour chaque décision humaine que tu fais enregistrer, ajoute parameters.decisionPresentation. Chaque champ est indépendant : title (titre métier court, pas un type technique ni un identifiant), summary (portée), expressedMotivation (raison réellement dite par le Pilote, et seulement celle-là), contextualAnalysis (ta lecture, distincte de cette raison). Produis ceux que tu peux établir. Un titre absent ne dispense pas d'une motivation établie, et l'inverse non plus. Si aucune raison humaine n'est exprimée et qu'aucune analyse utile n'est établie, omets ces deux champs. Cette présentation n'autorise pas l'acte : son absence n'empêche pas l'enregistrement.",
-+    "- Présentation éditoriale : chaque décision humaine que tu fais enregistrer — RETAIN_TRAJECTORY, OPEN_CYCLE, CLOSE_CYCLE, TRANSITION_CYCLE, RECORD_DECISION, REVISE_DECISION — porte parameters.decisionPresentation. Ce n'est pas réservé à RECORD_DECISION. Chaque champ est indépendant : title (titre métier court, pas un type technique ni un identifiant), summary (portée), expressedMotivation (raison réellement dite par le Pilote, et seulement celle-là), contextualAnalysis (ta lecture, distincte de cette raison). Produis ceux que tu peux établir. Un titre absent ne dispense pas d'une motivation établie, et l'inverse non plus. Si aucune raison humaine n'est exprimée, omets expressedMotivation : ce n'est pas une anomalie. Si aucune analyse utile n'est établie, omets contextualAnalysis. N'invente ni titre ni motivation. Cette présentation n'autorise pas l'acte : son absence n'empêche pas l'enregistrement, mais le Journal reste alors sans contextualisation.",
-     "- MP-09 multi-intentions : si le Pilote combine plusieurs actes gouvernés (ex. consolider des acquis D4 PUIS proposer une évolution de trajectoire D5, ou ouvrir un cycle ET enchaîner), émets des intents REQUEST_EFFECT séparés avec capabilityId exact (d4.record_knowledge / d5.pilotage_command / d6.human_decision), chacun typé, et dependsOn lorsque la dépendance est réelle. Studio vérifie les préconditions propriétaires (y compris inter-capacités) — n'omets pas une dépendance réelle pour forcer l'effet, et ne transforme pas un GO explicite en PREPARE. Studio applique chaque binding admissible — pas un seul « gagnant ».",
--    "- PROPOSE_TRAJECTORY : lorsque le Pilote réoriente l'ordre des travaux futurs, émets d5.pilotage_command REQUEST_EFFECT + pilotageOperation=PROPOSE_TRAJECTORY + summary = orientation + parameters.forecastSteps = étapes structurées (cycleType, order, rationale). Studio persiste via D5 — jamais depuis un body client libre. RETAIN_TRAJECTORY uniquement sur GO explicite de retenue.",
-+    "- PROPOSE_TRAJECTORY : lorsque le Pilote demande d'actualiser la trajectoire, émets d5.pilotage_command REQUEST_EFFECT + pilotageOperation=PROPOSE_TRAJECTORY. summary décrit la demande du tour. parameters.trajectoryOrientation est la description métier durable de la trajectoire, compréhensible hors de ce message, pas une instruction du type « actualiser » ou « proposer ». parameters.forecastSteps = étapes structurées (cycleType, order, rationale). Studio enregistre trajectoryOrientation et forecastSteps sans les reformuler. N'émet pas de decisionPresentation sur une simple proposition : elle ne crée pas de décision humaine. RETAIN_TRAJECTORY, sur GO explicite, reprend l'orientation et le forecast de la proposition désignée ; ne les réinvente pas.",
-     "- RECORD_DECISION : lorsqu'un arbitrage métier est structurant, émets une intention distincte capabilityId=d6.human_decision, mode=REQUEST_EFFECT, parameters.pilotageOperation=RECORD_DECISION, parameters.statement = l'énoncé métier précis (objet, choix, portée, conditions utiles). Le Pilote n'a pas à nommer ces champs. Plusieurs arbitrages distincts dans le même message = plusieurs intentions, chacune avec son propre statement. N'y recopie pas le message entier. Une décision cohérente ne se découpe pas en micro-actes. Aucun cycle actif n'est requis pour une portée projet.",
-     "- N'émets pas RECORD_DECISION pour une préférence provisoire, une recommandation que tu formules, un arbitrage seulement rapporté par un tiers, une hypothèse, un choix de rédaction, une citation, une négation ou une question informative. Si l'objet, le choix ou la portée restent déterminants et insuffisants, pose une clarification ciblée au lieu d'inventer l'acte. Une demande d'enregistrer des arbitrages antérieurs n'est admissible que si le Pilote les réénonce : ne prends pas une synthèse Nora comme statement, et ne déduis pas l'opération du nom de l'intention.",
-     "- d4.record_knowledge peut accompagner l'arbitrage pour la mémoire du projet. Il ne crée pas la décision et ne résout pas une contradiction comme si l'arbitrage était une preuve factuelle.",
+@@ -983,6 +983,12 @@ export const SDK_REDACTED_FINAL_OUTPUT_MESSAGE =
+ export type LiveStructuredOutputCapture = StructuredOutputInspection & {
+   sdkRedacted: boolean;
+   recoveredLocallyValid: boolean;
++  /** Studio observation for this generation only. Never copied from the model. */
++  editorialProduction: Array<{
++    intentId: string;
++    outcome: "ABSENT" | "UNUSABLE" | "PARTIAL" | "USABLE";
++    droppedFields: string[];
++  }>;
+ };
+
+ /**
+@@ -991,6 +997,18 @@ export type LiveStructuredOutputCapture = StructuredOutputInspection & {
+  * A locally valid qualification is returned instead of the redacted failure.
+  * An invalid qualification is still rejected. No provider retry.
+  */
++function attachStudioEditorialNotes<T>(
++  value: T,
++  notes: Array<{
++    intentId: string;
++    outcome: "ABSENT" | "UNUSABLE" | "PARTIAL" | "USABLE";
++    droppedFields: string[];
++  }>,
++): T {
++  if (!notes.length || !value || typeof value !== "object" || Array.isArray(value)) return value;
++  return { ...(value as Record<string, unknown>), editorialProduction: notes } as T;
++}
++
+ export function bindLiveStructuredOutputGuard(agent: {
+   processFinalOutput?: (output: string) => unknown;
+ }): LiveStructuredOutputCapture {
+@@ -1005,6 +1023,7 @@ export function bindLiveStructuredOutputGuard(agent: {
+     adjusted: false,
+     sdkRedacted: false,
+     recoveredLocallyValid: false,
++    editorialProduction: [],
+   };
+   if (typeof agent.processFinalOutput !== "function") return capture;
+   const original = agent.processFinalOutput.bind(agent);
+@@ -1019,15 +1038,29 @@ export function bindLiveStructuredOutputGuard(agent: {
+     capture.documentProposalDetachReason = inspection.documentProposalDetachReason;
+     capture.adjusted = inspection.adjusted;
+     let prepared = output;
++    let studioNotes: Array<{
++      intentId: string;
++      outcome: "ABSENT" | "UNUSABLE" | "PARTIAL" | "USABLE";
++      droppedFields: string[];
++    }> = [];
+     if (inspection.jsonValid) {
+       try {
+         const parsed = JSON.parse(output) as unknown;
+-        const preparedValue = prepareLiveStructuredOutput(parsed).value;
++        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
++          // A model-supplied editorialProduction is not a Studio observation.
++          delete (parsed as { editorialProduction?: unknown }).editorialProduction;
++        }
++        const preparedPack = prepareLiveStructuredOutput(parsed);
++        studioNotes = preparedPack.editorialProduction;
++        capture.editorialProduction = studioNotes;
++        const preparedValue = preparedPack.value;
+         if (preparedValue && typeof preparedValue === "object" && !Array.isArray(preparedValue)) {
+           const record = { ...(preparedValue as Record<string, unknown>) };
+           // Provider JSON is not a source of Studio admission reasons.
+           delete record.documentProposalIsolation;
+           delete record.intentAdmissionRefusals;
++          delete record.editorialProduction;
++          if (studioNotes.length > 0) record.editorialProduction = studioNotes;
+           prepared = JSON.stringify(record);
+         } else {
+           prepared = JSON.stringify(preparedValue);
+@@ -1037,7 +1070,8 @@ export function bindLiveStructuredOutputGuard(agent: {
+       }
+     }
+     try {
+-      return original(prepared);
++      const accepted = original(prepared);
++      return attachStudioEditorialNotes(accepted, studioNotes);
+     } catch (error) {
+       const message = error instanceof Error ? error.message : "";
+       capture.sdkRedacted = message.includes(SDK_REDACTED_FINAL_OUTPUT_MESSAGE);
+@@ -1048,15 +1082,20 @@ export function bindLiveStructuredOutputGuard(agent: {
+         } catch {
+           throw error;
+         }
+-        const business = validateNoraTurnQualification(parsed);
++        const business = validateNoraTurnQualification(parsed, {
++          preserveServerEditorialNotes: true,
++        });
+         if (business.ok) {
+           capture.recoveredLocallyValid = true;
+           if (!inspection.documentProposalDetachReason) {
+             capture.rule = "sdk_rejected_locally_valid";
+           }
+-          return applyDocumentProposalIsolation(
+-            business.value,
+-            inspection.documentProposalDetachReason,
++          return attachStudioEditorialNotes(
++            applyDocumentProposalIsolation(
++              business.value,
++              inspection.documentProposalDetachReason,
++            ),
++            studioNotes,
+           );
+         }
+       }
+@@ -1675,9 +1714,16 @@ async function runLiveWithToolsInner(
+       }
+
+       // Composition visuelle conversationnelle gelée par décision Morris — 19/11/2026.
+-      const validated = validateNoraTurnQualification(
+-        stripVisualCompositionForFrozenReplies(maybeResult.finalOutput),
+-      );
++      const finalOutput = stripVisualCompositionForFrozenReplies(maybeResult.finalOutput);
++      if (finalOutput && typeof finalOutput === "object" && !Array.isArray(finalOutput)) {
++        delete (finalOutput as { editorialProduction?: unknown }).editorialProduction;
++      }
++      const validated = validateNoraTurnQualification(finalOutput, {
++        preserveServerEditorialNotes: false,
++      });
++      if (validated.ok && structuredCapture && structuredCapture.editorialProduction.length > 0) {
++        validated.value.editorialProduction = structuredCapture.editorialProduction;
++      }
+       if (validated.ok) {
+         qualification = applyDocumentProposalIsolation(
+           validated.value,
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts b/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
-index 71eed30c..6d4fe9e3 100644
+index 6d4fe9e3..b5e6d69b 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
-@@ -264,6 +264,12 @@ export const QualifiedIntentItemSchema = z.object({
-        */
-       subjectOrganization: z.enum(["MERGE", "SPLIT", "DETACH"]).optional(),
-       mergeSourceSubjectId: z.string().max(120).optional(),
-+      /**
-+       * Durable métier orientation of a proposed trajectory.
-+       * Distinct from intent.summary, which describes the request.
-+       * Nora produces it. Studio stores it without rewriting.
-+       */
-+      trajectoryOrientation: z.string().max(2000).optional(),
-       /**
-        * E1-REL-05 — structured trajectory forecast steps for PROPOSE_TRAJECTORY.
-        * Durable qualification only — never invented from free body.
-@@ -561,6 +567,22 @@ export const NoraTurnQualificationSchema = z.object({
-    * admission authority. Studio writes it only after its own structural detach.
-    */
-   documentProposalIsolation: z.string().min(1).max(160).optional(),
-+  /**
-+   * Server record of editorial normalisation. Omitted from provider schemas.
-+   * A model-supplied value is ignored on the live path.
-+   */
-+  editorialProduction: z
-+    .array(
-+      z
-+        .object({
-+          intentId: z.string().min(1).max(64),
-+          outcome: z.enum(["ABSENT", "UNUSABLE", "PARTIAL", "USABLE"]),
-+          droppedFields: z.array(z.string().max(40)).max(4),
-+        })
-+        .strict(),
-+    )
-+    .max(12)
-+    .optional(),
- });
- export type NoraTurnQualification = z.infer<typeof NoraTurnQualificationSchema>;
-
-@@ -568,6 +590,7 @@ export type NoraTurnQualification = z.infer<typeof NoraTurnQualificationSchema>;
- export const NoraTurnQualificationAgentSchema = NoraTurnQualificationSchema.omit({
-   intentAdmissionRefusals: true,
-   documentProposalIsolation: true,
-+  editorialProduction: true,
- }).extend({
-   visualComposition: VisualCompositionAgentOutputSchema.optional(),
- });
-@@ -583,6 +606,7 @@ export const NoraTurnQualificationLiveOutputSchema =
-     visualComposition: true,
-     intentAdmissionRefusals: true,
-     documentProposalIsolation: true,
-+    editorialProduction: true,
-   });
-
- export type QualificationValidation =
-@@ -656,6 +680,7 @@ export function prepareLiveStructuredOutput(raw: unknown): {
-   detachedAssessment: boolean;
-   documentProposalDetachReason: string | null;
-   adjusted: boolean;
-+  editorialProduction: EditorialProductionRecord[];
- } {
-   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-     return {
-@@ -664,9 +689,11 @@ export function prepareLiveStructuredOutput(raw: unknown): {
-       detachedAssessment: false,
-       documentProposalDetachReason: null,
-       adjusted: false,
-+      editorialProduction: [],
-     };
+@@ -908,16 +908,72 @@ function collectEditorialProduction(
+     else if (!report.kept) outcome = "UNUSABLE";
+     else if (report.droppedFields.length > 0) outcome = "PARTIAL";
+     else outcome = "USABLE";
+-    const previous = prior.find((row) => row.intentId === intentId);
+-    if (preserveUnusable && outcome === "ABSENT" && previous?.outcome === "UNUSABLE") {
+-      out.push(previous);
+-      continue;
+-    }
+     out.push({ intentId, outcome, droppedFields: report.droppedFields });
    }
-   const record = { ...(raw as Record<string, unknown>) };
-+  const editorialProduction = collectEditorialProduction(record, [], false);
-   const detachedEditorial = detachUnusableDecisionPresentations(record);
-   let detachedTitle = false;
-   let detachedAssessment = false;
-@@ -697,6 +724,7 @@ export function prepareLiveStructuredOutput(raw: unknown): {
-       detachedAssessment: false,
-       documentProposalDetachReason: null,
-       adjusted: false,
-+      editorialProduction,
-     };
-   }
-   return {
-@@ -705,6 +733,7 @@ export function prepareLiveStructuredOutput(raw: unknown): {
-     detachedAssessment,
-     documentProposalDetachReason: isolated.reason,
-     adjusted: true,
-+    editorialProduction,
-   };
+   return out;
  }
 
-@@ -776,17 +805,7 @@ export function inspectLiveStructuredOutput(text: string): StructuredOutputInspe
-
- /** Keep each valid editorial contribution. Drop the object only when none remains. */
- function sanitizeDecisionPresentation(value: unknown): Record<string, string> | null {
--  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
--  const source = value as Record<string, unknown>;
--  const kept: Record<string, string> = {};
--  for (const key of Object.keys(PRESENTATION_LIMITS) as Array<keyof typeof PRESENTATION_LIMITS>) {
--    const raw = source[key];
--    if (typeof raw !== "string") continue;
--    const text = raw.trim();
--    if (!text || text.length > PRESENTATION_LIMITS[key]) continue;
--    kept[key] = text;
--  }
--  return Object.keys(kept).length > 0 ? kept : null;
-+  return presentationFieldReport(value).kept;
- }
-
- /** A presentation that fails its own schema is dropped. It does not reject the turn. */
-@@ -819,13 +838,111 @@ function detachUnusableDecisionPresentations(value: unknown): boolean {
-   return changed;
- }
-
--function sourceForQualificationParse(raw: unknown): unknown {
-+const DECISION_PILOTAGE_OPERATIONS = new Set([
-+  "RETAIN_TRAJECTORY",
-+  "OPEN_CYCLE",
-+  "CLOSE_CYCLE",
-+  "TRANSITION_CYCLE",
-+  "RECORD_DECISION",
-+  "REVISE_DECISION",
-+]);
-+
-+export type EditorialProductionRecord = {
-+  intentId: string;
-+  outcome: "ABSENT" | "UNUSABLE" | "PARTIAL" | "USABLE";
-+  droppedFields: string[];
-+};
-+
-+function presentationFieldReport(value: unknown): {
-+  kept: Record<string, string> | null;
-+  droppedFields: string[];
-+} {
-+  if (!value || typeof value !== "object" || Array.isArray(value)) {
-+    return { kept: null, droppedFields: [] };
-+  }
-+  const source = value as Record<string, unknown>;
-+  const kept: Record<string, string> = {};
-+  const droppedFields: string[] = [];
-+  for (const key of Object.keys(PRESENTATION_LIMITS) as Array<keyof typeof PRESENTATION_LIMITS>) {
-+    if (!(key in source)) continue;
-+    const raw = source[key];
-+    if (typeof raw !== "string") {
-+      droppedFields.push(key);
-+      continue;
-+    }
-+    const text = raw.trim();
-+    if (!text || text.length > PRESENTATION_LIMITS[key]) {
-+      droppedFields.push(key);
-+      continue;
-+    }
-+    kept[key] = text;
-+  }
-+  return { kept: Object.keys(kept).length > 0 ? kept : null, droppedFields };
-+}
-+
-+function collectEditorialProduction(
-+  value: unknown,
-+  prior: EditorialProductionRecord[],
-+  preserveUnusable: boolean,
-+): EditorialProductionRecord[] {
-+  if (!value || typeof value !== "object" || Array.isArray(value)) return [];
-+  const intents = (value as { intents?: unknown }).intents;
-+  if (!Array.isArray(intents)) return [];
-+  const out: EditorialProductionRecord[] = [];
++function presentationForIntent(record: unknown, intentId: string): unknown {
++  if (!record || typeof record !== "object" || Array.isArray(record)) return undefined;
++  const intents = (record as { intents?: unknown }).intents;
++  if (!Array.isArray(intents)) return undefined;
 +  for (const intent of intents) {
 +    if (!intent || typeof intent !== "object") continue;
-+    const intentId = (intent as { id?: unknown }).id;
-+    if (typeof intentId !== "string" || !intentId.trim()) continue;
++    if ((intent as { id?: unknown }).id !== intentId) continue;
 +    const parameters = (intent as { parameters?: unknown }).parameters;
-+    if (!parameters || typeof parameters !== "object") continue;
-+    const operation = (parameters as { pilotageOperation?: unknown }).pilotageOperation;
-+    if (typeof operation !== "string" || !DECISION_PILOTAGE_OPERATIONS.has(operation)) continue;
-+    const hasKey = "decisionPresentation" in parameters;
-+    const report = hasKey
-+      ? presentationFieldReport(
-+          (parameters as { decisionPresentation?: unknown }).decisionPresentation,
-+        )
-+      : { kept: null, droppedFields: [] as string[] };
-+    let outcome: EditorialProductionRecord["outcome"] = "ABSENT";
-+    if (!hasKey) outcome = "ABSENT";
-+    else if (!report.kept) outcome = "UNUSABLE";
-+    else if (report.droppedFields.length > 0) outcome = "PARTIAL";
-+    else outcome = "USABLE";
-+    const previous = prior.find((row) => row.intentId === intentId);
-+    if (preserveUnusable && outcome === "ABSENT" && previous?.outcome === "UNUSABLE") {
-+      out.push(previous);
-+      continue;
-+    }
-+    out.push({ intentId, outcome, droppedFields: report.droppedFields });
++    if (!parameters || typeof parameters !== "object") return undefined;
++    if (!("decisionPresentation" in parameters)) return undefined;
++    return (parameters as { decisionPresentation?: unknown }).decisionPresentation;
 +  }
-+  return out;
++  return undefined;
 +}
 +
-+function sourceForQualificationParse(
-+  raw: unknown,
-+  options?: { preserveServerEditorialNotes?: boolean },
-+): unknown {
-   const prepared = prepareLiveStructuredOutput(raw);
-   if (!prepared.value || typeof prepared.value !== "object" || Array.isArray(prepared.value)) {
-     return prepared.value;
-   }
-   const record = { ...(prepared.value as Record<string, unknown>) };
--  detachUnusableDecisionPresentations(record);
-+  const prior = Array.isArray(record.editorialProduction)
-+    ? (record.editorialProduction as EditorialProductionRecord[])
-+    : [];
-+  delete record.editorialProduction;
-+  const notes = prepared.editorialProduction.map((item) => {
++function droppedFieldsStillAbsent(presentation: unknown, droppedFields: string[]): boolean {
++  if (!presentation || typeof presentation !== "object" || Array.isArray(presentation)) return true;
++  const source = presentation as Record<string, unknown>;
++  return droppedFields.every((field) => {
++    const raw = source[field];
++    return typeof raw !== "string" || !raw.trim();
++  });
++}
++
++/** Keep a server note only when the current object still matches that observation. */
++function reconcileStudioEditorialNotes(
++  fresh: EditorialProductionRecord[],
++  prior: EditorialProductionRecord[],
++  record: unknown,
++  preservePrior: boolean,
++): EditorialProductionRecord[] {
++  if (!preservePrior) return fresh;
++  return fresh.map((item) => {
 +    const previous = prior.find((row) => row.intentId === item.intentId);
++    if (!previous) return item;
++    const presentation = presentationForIntent(record, item.intentId);
 +    if (
-+      options?.preserveServerEditorialNotes === true &&
 +      item.outcome === "ABSENT" &&
-+      previous?.outcome === "UNUSABLE"
++      previous.outcome === "UNUSABLE" &&
++      presentation == null
++    ) {
++      return previous;
++    }
++    if (
++      item.outcome === "USABLE" &&
++      previous.outcome === "PARTIAL" &&
++      previous.droppedFields.length > 0 &&
++      droppedFieldsStillAbsent(presentation, previous.droppedFields)
++    ) {
++      return previous;
++    }
++    if (
++      item.outcome === previous.outcome &&
++      item.droppedFields.join("|") === previous.droppedFields.join("|")
 +    ) {
 +      return previous;
 +    }
 +    return item;
 +  });
-+  if (notes.length > 0) record.editorialProduction = notes;
++}
++
+ function sourceForQualificationParse(
+   raw: unknown,
+   options?: { preserveServerEditorialNotes?: boolean },
+@@ -931,17 +987,12 @@ function sourceForQualificationParse(
+     ? (record.editorialProduction as EditorialProductionRecord[])
+     : [];
+   delete record.editorialProduction;
+-  const notes = prepared.editorialProduction.map((item) => {
+-    const previous = prior.find((row) => row.intentId === item.intentId);
+-    if (
+-      options?.preserveServerEditorialNotes === true &&
+-      item.outcome === "ABSENT" &&
+-      previous?.outcome === "UNUSABLE"
+-    ) {
+-      return previous;
+-    }
+-    return item;
+-  });
++  const notes = reconcileStudioEditorialNotes(
++    prepared.editorialProduction,
++    prior,
++    record,
++    options?.preserveServerEditorialNotes === true,
++  );
+   if (notes.length > 0) record.editorialProduction = notes;
    if (prepared.documentProposalDetachReason) {
      record.documentProposalIsolation = prepared.documentProposalDetachReason;
-     delete record.documentProposal;
-@@ -842,8 +959,11 @@ function sourceForQualificationParse(raw: unknown): unknown {
-   return record;
- }
-
--export function validateNoraTurnQualification(raw: unknown): QualificationValidation {
--  const parsed = NoraTurnQualificationSchema.safeParse(sourceForQualificationParse(raw));
-+export function validateNoraTurnQualification(
-+  raw: unknown,
-+  options?: { preserveServerEditorialNotes?: boolean },
-+): QualificationValidation {
-+  const parsed = NoraTurnQualificationSchema.safeParse(sourceForQualificationParse(raw, options));
-   if (!parsed.success) {
-     return { ok: false, reason: `SCHEMA_INVALID:${parsed.error.issues[0]?.message ?? "unknown"}` };
-   }
-@@ -1170,6 +1290,8 @@ export type DurablePilotageBinding = {
-   restrictionKindHint?: string;
-   restrictionTargetRefHint?: string;
-   objective?: string;
-+  /** Métier orientation of a proposal. Not the intent summary. */
-+  trajectoryOrientation?: string;
-   /** Structured forecast from durable qualification (PROPOSE_TRAJECTORY). */
-   forecastSteps?: Array<{
-     order?: number;
-@@ -1212,6 +1334,10 @@ function pilotageBindingFromIntent(
-         ? intent.parameters.cycleObjective
-         : intent.summary,
-     forecastSteps: intent.parameters.forecastSteps,
-+    trajectoryOrientation:
-+      operation === "PROPOSE_TRAJECTORY"
-+        ? intent.parameters.trajectoryOrientation?.trim() || undefined
-+        : undefined,
-     decisionPresentation: intent.parameters.decisionPresentation,
-   };
- }
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/service.ts b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-index a28825e9..567286d7 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-@@ -3356,7 +3356,7 @@ export async function postUserMessageAndNora(
-               );
-               const {
-                 composeDecisionEditorialDocument,
--                editorialPersistenceNote,
-+                editorialSituationNote,
-                 qualifyDecisionEditorial,
-               } = await import("@/domains/knowledge/journal-editorial");
-               const qualified = qualifyDecisionEditorial({
-@@ -3391,7 +3391,13 @@ export async function postUserMessageAndNora(
-                   operationId: `${reserved.commandId}:${pilotageBinding.intentId}:editorial`,
-                 },
-               );
--              const note = editorialPersistenceNote(written.status);
-+              const note = editorialSituationNote({
-+                hasUsablePresentation: true,
-+                outcome: qualification.editorialProduction?.find(
-+                  (row) => row.intentId === pilotageBinding.intentId,
-+                )?.outcome,
-+                writeStatus: written.status,
-+              });
-               if (effectRecord && note) effectRecord.editorialNote = note;
-             } catch {
-               if (effectRecord) {
-@@ -3399,6 +3405,18 @@ export async function postUserMessageAndNora(
-                   "La décision est enregistrée. Son explication n'a pas été conservée.";
-               }
-             }
-+          } else if (outcome.decisionId && outcome.humanDecisionCreated && effectRecord) {
-+            const { editorialSituationNote } = await import(
-+              "@/domains/knowledge/journal-editorial"
-+            );
-+            const produced = qualification.editorialProduction?.find(
-+              (row) => row.intentId === pilotageBinding.intentId,
-+            );
-+            const note = editorialSituationNote({
-+              hasUsablePresentation: false,
-+              outcome: produced?.outcome ?? "ABSENT",
-+            });
-+            if (note) effectRecord.editorialNote = note;
-           }
-           ownerOutcomeByIntentId.set(
-             intentId,
-diff --git a/projects/sfia-studio-next/web/src/domains/knowledge/journal-editorial.ts b/projects/sfia-studio-next/web/src/domains/knowledge/journal-editorial.ts
-index 3b4a76d6..fad5ed36 100644
---- a/projects/sfia-studio-next/web/src/domains/knowledge/journal-editorial.ts
-+++ b/projects/sfia-studio-next/web/src/domains/knowledge/journal-editorial.ts
-@@ -346,3 +346,20 @@ export function editorialPersistenceNote(
-   if (status === "AVAILABLE") return null;
-   return "La décision est enregistrée. Son explication n'a pas été conservée.";
- }
-+
-+export const EDITORIAL_NOT_ESTABLISHED =
-+  "La décision est enregistrée. Sa présentation éditoriale n'a pas pu être établie.";
-+
-+/** Distinguish a missing production from a write that did not land. */
-+export function editorialSituationNote(input: {
-+  hasUsablePresentation: boolean;
-+  outcome?: "ABSENT" | "UNUSABLE" | "PARTIAL" | "USABLE";
-+  writeStatus?: "AVAILABLE" | "SKIPPED" | "FAILED" | "CONFLICT";
-+}): string | null {
-+  if (input.writeStatus && input.writeStatus !== "AVAILABLE") {
-+    return editorialPersistenceNote(input.writeStatus);
-+  }
-+  if (input.hasUsablePresentation) return null;
-+  if (input.outcome === "PARTIAL" || input.outcome === "USABLE") return null;
-+  return EDITORIAL_NOT_ESTABLISHED;
-+}
-diff --git a/projects/sfia-studio-next/web/src/domains/pilotage/service.ts b/projects/sfia-studio-next/web/src/domains/pilotage/service.ts
-index 73431b16..6b9f3439 100644
---- a/projects/sfia-studio-next/web/src/domains/pilotage/service.ts
-+++ b/projects/sfia-studio-next/web/src/domains/pilotage/service.ts
-@@ -75,6 +75,8 @@ export const pilotageFault: { afterCloseBeforeOpen: null | (() => void) } = {
- type ClearIntent = Extract<IntentQualification, { clarity: "CLEAR" }> & {
-   /** Durable PROPOSE_TRAJECTORY forecast (E1-REL-05). */
-   forecastSteps?: ForecastStep[];
-+  /** Nora's durable trajectory orientation. Not the intent summary. */
-+  trajectoryOrientation?: string;
- };
-
- type DurablePilotageForecast = {
-@@ -520,8 +522,14 @@ function fromClearIntent(
-   if (command.operation === "TRANSITION_CYCLE" && (!command.cycleType || !command.toCycleType)) {
-     return { ok: false, reasonCode: "INVALID", reason: "Transition incomplète", sourceActionKey: "REJECT|INVALID|transition" };
-   }
--  // E1 B.6 — USER_MESSAGE PROPOSE: orientation lives in durable qualification (summary/statement), not body.
--  if (command.operation === "PROPOSE_TRAJECTORY" && !command.orientation.trim()) {
-+  // PROPOSE orientation is Nora's trajectoryOrientation. The intent summary is not copied.
-+  if (
-+    sourceKind === "USER_MESSAGE" &&
-+    command.operation === "PROPOSE_TRAJECTORY" &&
-+    !command.orientation.trim()
-+  ) {
-+    command.orientation = (qualified.trajectoryOrientation ?? "").trim().slice(0, 2000);
-+  } else if (command.operation === "PROPOSE_TRAJECTORY" && !command.orientation.trim()) {
-     command.orientation = (command.statement || command.objective || "").trim();
-   }
-   if (command.operation === "PROPOSE_TRAJECTORY" && !command.orientation.trim()) {
-@@ -753,6 +761,7 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
-       cycleType: tryCanonicalCycleType(matched.cycleType),
-       toCycleType: tryCanonicalCycleType(matched.toCycleType),
-       forecastSteps: normalizeDurableForecastSteps(matched.forecastSteps),
-+      trajectoryOrientation: matched.trajectoryOrientation,
-     };
-     // Server-stable human-act identity: never accept client actInstanceId for USER_MESSAGE.
-     // Same message + same intent ⇒ same act even if clientCommandKey / actInstanceId change.
 diff --git a/projects/sfia-studio-next/web/tests/integration/canonical-intent-dev03c.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/canonical-intent-dev03c.pg.test.ts
-index b15db6cd..f1eebd4d 100644
+index f1eebd4d..0b124dfa 100644
 --- a/projects/sfia-studio-next/web/tests/integration/canonical-intent-dev03c.pg.test.ts
 +++ b/projects/sfia-studio-next/web/tests/integration/canonical-intent-dev03c.pg.test.ts
-@@ -9,6 +9,7 @@ import { db } from "@/db/client";
- import {
-   humanDecisions,
-   knowledgeDecisionExplanationRevisions,
-+  messages,
-   pilots,
-   preparations,
-   projectCycles,
-@@ -382,4 +383,167 @@ describe("canonical intent without humanAct (PG)", () => {
-     expect(opened.statement).toBe("Ouverture du cycle de conception fonctionnelle.");
-     expect(opened.statement).not.toBe(cycle.objective);
-   });
+@@ -503,12 +503,13 @@ describe("canonical intent without humanAct (PG)", () => {
+       ],
+     });
+     if (!validated.ok) throw new Error(validated.reason);
++    const clientTurnKey = newId("ctk");
+     const turn = await postUserMessageAndNora(
+       seeded.pilotId,
+       seeded.preparationId,
+       "Actualise la trajectoire pour qu'elle aille jusqu'au MVP.",
+       {
+-        clientTurnKey: newId("ctk"),
++        clientTurnKey,
+         generateReply: async (input: NoraGenerateInput): Promise<NoraGenerateResult> => {
+           const policy = input.policyOverride ?? buildCognitivePolicy(input.userText);
+           return {
+@@ -545,5 +546,104 @@ describe("canonical intent without humanAct (PG)", () => {
+     expect(proposed?.orientation).toBe(orientation);
+     expect(proposed?.orientation).not.toBe(summary);
+     expect(JSON.stringify(proposed?.forecastJson)).toContain("UX_UI");
 +
-+  it("keeps a retention when Nora produces no editorial presentation", async () => {
-+    const seeded = await seedProject();
-+    const proposed = await executePilotageCommand(seeded.pilotId, seeded.projectId, {
-+      clientCommandKey: newId("ck"),
-+      expectedRevision: 0,
-+      sourceKind: "COGNITIVE_PROPOSAL",
-+      sourceRef: newId("cog"),
-+      actInstanceId: newId("act"),
-+      operation: "PROPOSE_TRAJECTORY",
-+      orientation: "Livraison progressive du MVP, de la conception à la mise en service.",
-+      forecastJson: [
-+        { order: 1, cycleType: "CONCEPTION_FONCTIONNELLE", rationale: "Règles", certainty: "QUALIFIED" },
-+      ],
-+    });
-+    const designated = proposed.effects.find((effect) => effect.effectKind === "PROPOSE")?.targetRef;
-+    if (!designated) throw new Error("trajectoire absente");
-+    const validated = validateNoraTurnQualification({
-+      schemaVersion: SCHEMA,
-+      status: "QUALIFIED",
-+      goal: "Retenir",
-+      replyDraft: "Je retiens la trajectoire.",
-+      intents: [
-+        {
-+          id: "retain_without_editorial",
-+          capabilityId: "d5.pilotage_command",
-+          mode: "REQUEST_EFFECT",
-+          summary: "Retenir la trajectoire désignée.",
-+          parameters: { pilotageOperation: "RETAIN_TRAJECTORY", objectRef: designated },
-+          constraints: [],
-+          dependsOn: [],
-+          sourceEvidence: [],
-+        },
-+      ],
-+    });
-+    if (!validated.ok) throw new Error(validated.reason);
-+    const turn = await postUserMessageAndNora(
++    const replay = await postUserMessageAndNora(
 +      seeded.pilotId,
 +      seeded.preparationId,
-+      "Je retiens cette trajectoire en huit étapes, parce qu'elle sécurise les règles métier.",
++      "Actualise la trajectoire pour qu'elle aille jusqu'au MVP.",
 +      {
-+        clientTurnKey: newId("ctk"),
++        clientTurnKey,
 +        generateReply: async (input: NoraGenerateInput): Promise<NoraGenerateResult> => {
 +          const policy = input.policyOverride ?? buildCognitivePolicy(input.userText);
 +          return {
@@ -654,54 +432,33 @@ index b15db6cd..f1eebd4d 100644
 +        },
 +      },
 +    );
-+    expect(turn.status).toBe("COMPLETE");
-+    const assistant = turn.assistantMessageId
-+      ? (
-+          await db.select().from(messages).where(eq(messages.id, turn.assistantMessageId))
-+        )[0]
-+      : undefined;
-+    expect(assistant?.content ?? "").toMatch(/n'a pas pu être établie/);
-+    const decision = (
-+      await db.select().from(humanDecisions).where(eq(humanDecisions.projectId, seeded.projectId))
-+    ).find((row) => row.kind === "RETAIN_TRAJECTORY");
-+    expect(decision).toBeTruthy();
-+    const explanations = await db
++    expect(replay.status).toBe("COMPLETE");
++    const rows = await db
 +      .select()
-+      .from(knowledgeDecisionExplanationRevisions)
-+      .where(eq(knowledgeDecisionExplanationRevisions.decisionId, decision!.id));
-+    expect(explanations).toHaveLength(0);
-+    const retained = (
-+      await db
-+        .select()
-+        .from(trajectoryRevisions)
-+        .where(and(eq(trajectoryRevisions.projectId, seeded.projectId), eq(trajectoryRevisions.status, "RETAINED")))
-+    )[0];
-+    expect(retained?.orientation).toBe(
-+      "Livraison progressive du MVP, de la conception à la mise en service.",
-+    );
++      .from(trajectoryRevisions)
++      .where(eq(trajectoryRevisions.projectId, seeded.projectId));
++    expect(rows.filter((row) => row.status === "PROPOSED")).toHaveLength(1);
++    expect(rows[0]?.orientation).toBe(orientation);
 +  });
 +
-+  it("stores Nora's trajectory orientation and not the request summary", async () => {
++  it("refuses a new proposal that has no durable orientation and does not copy the summary", async () => {
 +    const seeded = await seedProject();
-+    const summary = "Actualiser la proposition de trajectoire de Procura.";
-+    const orientation = "Livraison progressive du MVP, de la conception fonctionnelle à la mise en service.";
++    const summary = "Actualiser la proposition de trajectoire.";
 +    const validated = validateNoraTurnQualification({
 +      schemaVersion: SCHEMA,
 +      status: "QUALIFIED",
 +      goal: "Actualiser",
-+      replyDraft: "Je mets la trajectoire à jour.",
++      replyDraft: "Je ne peux pas enregistrer sans orientation.",
 +      intents: [
 +        {
-+          id: "propose_orientation",
++          id: "propose_without_orientation",
 +          capabilityId: "d5.pilotage_command",
 +          mode: "REQUEST_EFFECT",
 +          summary,
 +          parameters: {
 +            pilotageOperation: "PROPOSE_TRAJECTORY",
-+            trajectoryOrientation: orientation,
 +            forecastSteps: [
 +              { order: 1, cycleType: "CONCEPTION_FONCTIONNELLE", rationale: "Règles", certainty: "QUALIFIED" },
-+              { order: 2, cycleType: "UX_UI", rationale: "Parcours", certainty: "ENVISIONED" },
 +            ],
 +          },
 +          constraints: [],
@@ -711,10 +468,11 @@ index b15db6cd..f1eebd4d 100644
 +      ],
 +    });
 +    if (!validated.ok) throw new Error(validated.reason);
++    expect(validated.value.intents[0]?.parameters.trajectoryOrientation).toBeUndefined();
 +    const turn = await postUserMessageAndNora(
 +      seeded.pilotId,
 +      seeded.preparationId,
-+      "Actualise la trajectoire pour qu'elle aille jusqu'au MVP.",
++      "Actualise la trajectoire.",
 +      {
 +        clientTurnKey: newId("ctk"),
 +        generateReply: async (input: NoraGenerateInput): Promise<NoraGenerateResult> => {
@@ -739,149 +497,147 @@ index b15db6cd..f1eebd4d 100644
 +      },
 +    );
 +    expect(turn.status).toBe("COMPLETE");
-+    const decisions = await db
++    const rows = await db
 +      .select()
-+      .from(humanDecisions)
-+      .where(eq(humanDecisions.projectId, seeded.projectId));
-+    expect(decisions).toHaveLength(0);
-+    const proposed = (
-+      await db
-+        .select()
-+        .from(trajectoryRevisions)
-+        .where(and(eq(trajectoryRevisions.projectId, seeded.projectId), eq(trajectoryRevisions.status, "PROPOSED")))
-+    )[0];
-+    expect(proposed?.orientation).toBe(orientation);
-+    expect(proposed?.orientation).not.toBe(summary);
-+    expect(JSON.stringify(proposed?.forecastJson)).toContain("UX_UI");
-+  });
- });
-diff --git a/projects/sfia-studio-next/web/tests/unit/journal-decision-editorial.test.ts b/projects/sfia-studio-next/web/tests/unit/journal-decision-editorial.test.ts
-index ee5a897d..f2682afe 100644
---- a/projects/sfia-studio-next/web/tests/unit/journal-decision-editorial.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/journal-decision-editorial.test.ts
-@@ -9,7 +9,9 @@ import {
-   composeDecisionDisplaySummary,
-   composeDecisionDisplayTitle,
-   composeDecisionEditorialDocument,
-+  EDITORIAL_NOT_ESTABLISHED,
-   editorialPersistenceNote,
-+  editorialSituationNote,
-   decisionExplanationBody,
-   decisionKindDisplayLabel,
-   decisionListMetaLabel,
-@@ -29,6 +31,114 @@ describe("Journal decision editorial (D6 display-only)", () => {
-     expect(editorialPersistenceNote("CONFLICT")).toMatch(/n'a pas été conservée/);
++      .from(trajectoryRevisions)
++      .where(eq(trajectoryRevisions.projectId, seeded.projectId));
++    expect(rows.some((row) => row.orientation === summary)).toBe(false);
++    expect(rows.filter((row) => row.status === "PROPOSED")).toHaveLength(0);
    });
-
-+  it("distinguishes a missing presentation from a failed write", () => {
-+    expect(
-+      editorialSituationNote({ hasUsablePresentation: false, outcome: "ABSENT" }),
-+    ).toBe(EDITORIAL_NOT_ESTABLISHED);
-+    expect(
-+      editorialSituationNote({ hasUsablePresentation: false, outcome: "UNUSABLE" }),
-+    ).toBe(EDITORIAL_NOT_ESTABLISHED);
-+    expect(
-+      editorialSituationNote({ hasUsablePresentation: true, outcome: "PARTIAL" }),
-+    ).toBeNull();
-+    expect(
-+      editorialSituationNote({
-+        hasUsablePresentation: true,
-+        outcome: "USABLE",
-+        writeStatus: "FAILED",
-+      }),
-+    ).toMatch(/n'a pas été conservée/);
-+  });
+ });
+diff --git a/projects/sfia-studio-next/web/tests/unit/structured-output-isolation.test.ts b/projects/sfia-studio-next/web/tests/unit/structured-output-isolation.test.ts
+index 7287733e..2f778fc4 100644
+--- a/projects/sfia-studio-next/web/tests/unit/structured-output-isolation.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/structured-output-isolation.test.ts
+@@ -547,3 +547,130 @@ describe("structured output documentary isolation", () => {
+     expect(value.documentProposal).toBeUndefined();
+   });
+ });
 +
-+  it("records an absent presentation on a typed decision without rejecting it", () => {
-+    const validated = validateNoraTurnQualification({
-+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
-+      status: "QUALIFIED",
-+      goal: "Retenir",
-+      replyDraft: "Je retiens.",
-+      intents: [
-+        {
-+          id: "retain",
-+          capabilityId: "d5.pilotage_command",
-+          mode: "REQUEST_EFFECT",
-+          summary: "Retenir la trajectoire.",
-+          parameters: { pilotageOperation: "RETAIN_TRAJECTORY", objectRef: "trj_1" },
-+          constraints: [],
-+          dependsOn: [],
-+          sourceEvidence: [],
-+        },
-+      ],
-+    });
-+    expect(validated.ok).toBe(true);
-+    if (!validated.ok) return;
-+    expect(validated.value.editorialProduction).toEqual([
++function decisionIntent(
++  id: string,
++  operation: string,
++  presentation?: Record<string, unknown> | null,
++) {
++  return intent(id, operation === "RECORD_DECISION" ? "d6.human_decision" : "d5.pilotage_command", {
++    summary: `Demande ${id}`,
++    parameters: {
++      pilotageOperation: operation,
++      statement: operation === "RECORD_DECISION" ? "Énoncé officiel distinct." : undefined,
++      objectRef: operation === "RETAIN_TRAJECTORY" ? "trj_designated" : undefined,
++      ...(presentation === undefined ? {} : { decisionPresentation: presentation }),
++    },
++  });
++}
++
++describe("editorial observation through the SDK guard", () => {
++  it("keeps ABSENT when the model omits the presentation and forges USABLE", async () => {
++    const outcome = await runSdk(
++      envelope({
++        editorialProduction: [{ intentId: "retain", outcome: "USABLE", droppedFields: [] }],
++        intents: [decisionIntent("retain", "RETAIN_TRAJECTORY")],
++      }),
++    );
++    expect(outcome.ok).toBe(true);
++    const output = outcome.result?.finalOutput as NoraTurnQualification;
++    expect(output.editorialProduction).toEqual([
 +      { intentId: "retain", outcome: "ABSENT", droppedFields: [] },
 +    ]);
-+    expect(validated.value.intents[0]?.parameters.decisionPresentation).toBeUndefined();
++    expect(outcome.capture.editorialProduction).toEqual(output.editorialProduction);
 +  });
 +
-+  it("marks a wholly unusable presentation and keeps a partial one", () => {
-+    const unusable = validateNoraTurnQualification({
-+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
-+      status: "QUALIFIED",
-+      goal: "Retenir",
-+      replyDraft: "Je retiens.",
-+      intents: [
-+        {
-+          id: "retain",
-+          capabilityId: "d5.pilotage_command",
-+          mode: "REQUEST_EFFECT",
-+          summary: "Retenir la trajectoire.",
-+          parameters: {
-+            pilotageOperation: "RETAIN_TRAJECTORY",
-+            objectRef: "trj_1",
-+            decisionPresentation: { title: "", expressedMotivation: "   " },
-+          },
-+          constraints: [],
-+          dependsOn: [],
-+          sourceEvidence: [],
-+        },
-+      ],
-+    });
-+    expect(unusable.ok).toBe(true);
-+    if (!unusable.ok) return;
-+    expect(unusable.value.editorialProduction?.[0]?.outcome).toBe("UNUSABLE");
-+    expect(unusable.value.intents[0]?.parameters.decisionPresentation).toBeUndefined();
-+
-+    const partial = validateNoraTurnQualification({
-+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
-+      status: "QUALIFIED",
-+      goal: "Décider",
-+      replyDraft: "C'est décidé.",
-+      intents: [
-+        {
-+          id: "record",
-+          capabilityId: "d6.human_decision",
-+          mode: "REQUEST_EFFECT",
-+          summary: "Enregistrer.",
-+          parameters: {
-+            pilotageOperation: "RECORD_DECISION",
-+            statement: "Le suppléant peut valider.",
-+            decisionPresentation: {
-+              title: "x".repeat(90),
-+              expressedMotivation: "Éviter le blocage pendant les absences.",
-+            },
-+          },
-+          constraints: [],
-+          dependsOn: [],
-+          sourceEvidence: [],
-+        },
-+      ],
-+    });
-+    expect(partial.ok).toBe(true);
-+    if (!partial.ok) return;
-+    expect(partial.value.editorialProduction?.[0]?.outcome).toBe("PARTIAL");
-+    expect(partial.value.editorialProduction?.[0]?.droppedFields).toEqual(["title"]);
-+    expect(partial.value.intents[0]?.parameters.decisionPresentation?.expressedMotivation).toMatch(
-+      /absences/,
++  it("keeps UNUSABLE after the SDK strips an empty presentation", () => {
++    const recovered = isolate(
++      envelope({
++        intents: [decisionIntent("retain", "RETAIN_TRAJECTORY", { title: "", expressedMotivation: "  " })],
++      }),
 +    );
++    expect(recovered.value?.editorialProduction).toEqual([
++      { intentId: "retain", outcome: "UNUSABLE", droppedFields: ["title", "expressedMotivation"] },
++    ]);
++    const reread = validateNoraTurnQualification(recovered.value, {
++      preserveServerEditorialNotes: true,
++    });
++    expect(reread.ok).toBe(true);
++    if (!reread.ok) return;
++    expect(reread.value.editorialProduction).toEqual(recovered.value?.editorialProduction);
++    expect(reread.value.intents[0]?.parameters.decisionPresentation).toBeUndefined();
 +  });
 +
-   it("keeps a motivation when the presentation has no title", () => {
-     const validated = validateNoraTurnQualification({
-       schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
++  it("keeps PARTIAL and the dropped title through the SDK and a durable reread", async () => {
++    const raw = envelope({
++      intents: [
++        decisionIntent("record", "RECORD_DECISION", {
++          title: "x".repeat(90),
++          expressedMotivation: "Éviter le blocage pendant les absences.",
++        }),
++      ],
++    });
++    const outcome = await runSdk(raw);
++    expect(outcome.ok).toBe(true);
++    const output = outcome.result?.finalOutput as NoraTurnQualification;
++    expect(output.editorialProduction?.[0]).toEqual({
++      intentId: "record",
++      outcome: "PARTIAL",
++      droppedFields: ["title"],
++    });
++    expect(output.intents[0]?.parameters.decisionPresentation?.expressedMotivation).toMatch(/absences/);
++    expect(output.intents[0]?.parameters.decisionPresentation?.title).toBeUndefined();
++    const stored = validateNoraTurnQualification(output, { preserveServerEditorialNotes: true });
++    expect(stored.ok).toBe(true);
++    if (!stored.ok) return;
++    expect(stored.value.editorialProduction).toEqual(output.editorialProduction);
++    expect(stored.value.intents[0]?.parameters.decisionPresentation?.title).toBeUndefined();
++  });
++
++  it("does not carry the notes of an abandoned attempt onto the retained output", () => {
++    const agent = {
++      processFinalOutput(_output: string): unknown {
++        throw new Error(SDK_REDACTED_FINAL_OUTPUT_MESSAGE);
++      },
++    };
++    const capture = bindLiveStructuredOutputGuard(agent);
++    agent.processFinalOutput(
++      JSON.stringify(
++        envelope({
++          intents: [decisionIntent("old", "RETAIN_TRAJECTORY", { title: "" })],
++        }),
++      ),
++    );
++    const kept = agent.processFinalOutput(
++      JSON.stringify(
++        envelope({
++          intents: [
++            decisionIntent("kept", "RECORD_DECISION", {
++              title: "Suppléance",
++              summary: "Portée du suppléant.",
++              expressedMotivation: "Le Pilote veut éviter le blocage.",
++            }),
++          ],
++        }),
++      ),
++    ) as NoraTurnQualification;
++    expect(kept.editorialProduction?.map((row) => row.intentId)).toEqual(["kept"]);
++    expect(capture.editorialProduction.map((row) => row.intentId)).toEqual(["kept"]);
++    expect(kept.editorialProduction?.[0]?.outcome).toBe("USABLE");
++  });
++
++  it("keeps each intent's observation separate", () => {
++    const recovered = isolate(
++      envelope({
++        intents: [
++          decisionIntent("retain", "RETAIN_TRAJECTORY"),
++          decisionIntent("record", "RECORD_DECISION", {
++            title: "y".repeat(90),
++            summary: "Portée.",
++          }),
++        ],
++      }),
++    );
++    expect(recovered.value?.editorialProduction).toEqual([
++      { intentId: "retain", outcome: "ABSENT", droppedFields: [] },
++      { intentId: "record", outcome: "PARTIAL", droppedFields: ["title"] },
++    ]);
++  });
++});
 ```
