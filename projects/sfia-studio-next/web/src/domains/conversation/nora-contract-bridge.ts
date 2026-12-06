@@ -535,12 +535,17 @@ export async function bridgeNoraTurnToContractPreparation(
   // C16: DRAFT may be prepared incomplete (inspectable). READY stays blocked elsewhere.
   // remainingWork is NOT acceptance criteria — never slice(0,8) into businessCriteria.
   if (!input.attemptPrepare || !intentDetected || input.applicability === "unchanged_applicable") {
+    const blockedReason = !intentDetected
+      ? null
+      : input.applicability === "unchanged_applicable"
+        ? "Le contrat courant est confirmé inchangé — aucune nouvelle version."
+        : evaluated.contractReadyBlockedReason ?? "Préparation non engagée.";
     return {
       intentDetected,
       correctiveIntent,
       investigation: evaluated,
       prepared: null,
-      blockedReason: null,
+      blockedReason,
       cursorRedispatch: false,
     };
   }

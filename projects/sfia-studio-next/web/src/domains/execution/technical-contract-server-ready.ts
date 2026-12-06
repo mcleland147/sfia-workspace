@@ -14,6 +14,7 @@ import {
   evaluateContractReadiness as evaluateInvestigation,
   investigationAdmitsContractPreparation,
   openCognitiveWorkAdmitsPreparation,
+  PILOT_WAIT_NOT_ESTABLISHED,
 } from "@/domains/conversation/investigation-state";
 import {
   evaluateContractReadiness,
@@ -70,6 +71,9 @@ export async function qualifyTechnicalContractReadyServerSide(input: {
     if (!workAdmission.ok) {
       throw new StudioError("REQUIRES_REQUALIFICATION", workAdmission.reason, {
         exposeMessage: true,
+        ...(workAdmission.reason === PILOT_WAIT_NOT_ESTABLISHED
+          ? { hint: "lost_pilot_wait" }
+          : {}),
       });
     }
     // Origin revision stays on the contract. A later revision of the same work

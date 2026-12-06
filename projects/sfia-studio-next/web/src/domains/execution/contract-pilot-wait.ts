@@ -6,7 +6,7 @@
 
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { cognitiveWorkCheckpoints, cognitiveWorks } from "@/db/schema";
+import { cognitiveWorkCheckpoints, cognitiveWorks, technicalContracts } from "@/db/schema";
 import {
   checkpointCognitiveWork,
   getCognitiveWork,
@@ -238,54 +238,154 @@ export async function restoreLostPilotWaitForDraft(input: {
   interruptCause: "AWAIT_PILOT";
   alreadyAdmissible: boolean;
 }> {
-  const assessed = await assessLostPilotWait(input);
-  if (!assessed.available) {
-    throw new StudioError("REQUIRES_REQUALIFICATION", assessed.reason, { exposeMessage: true });
-  }
-  const work = await getCognitiveWork({
-    pilotId: input.pilotId,
-    workId: assessed.workId,
-  });
-  if (work.ownerToken) {
-    throw new StudioError("CONFLICT", "Reprise refusée — un travail est déjà en cours", {
-      exposeMessage: true,
-    });
-  }
-  if (work.status === "OPEN" && work.interruptCause === "AWAIT_PILOT") {
+  return db.transaction(async (tx) => {
+    const contract = (
+      await tx
+        .select()
+        .from(technicalContracts)
+        .where(
+          and(
+            eq(technicalContracts.id, input.contractId),
+            eq(technicalContracts.projectId, input.projectId),
+            eq(technicalContracts.pilotId, input.pilotId),
+          ),
+        )
+        .for("update")
+        .limit(1)
+    )[0];
+    if (!contract) throw new StudioError("NOT_FOUND", "Contrat technique introuvable");
+    if (contract.status !== "DRAFT" && contract.status !== "NEEDS_REVISION") {
+      throw new StudioError(
+        "REQUIRES_REQUALIFICATION",
+        "Seule une version encore en préparation peut être reprise",
+        { exposeMessage: true },
+      );
+    }
+    if (!contract.cognitiveWorkId || contract.cognitiveRevision == null || !contract.preparationId) {
+      throw new StudioError(
+        "REQUIRES_REQUALIFICATION",
+        "Filiation du contrat incomplète — reprise impossible",
+        { exposeMessage: true },
+      );
+    }
+    const versions = await tx
+      .select({ id: technicalContracts.id, version: technicalContracts.version })
+      .from(technicalContracts)
+      .where(
+        and(
+          eq(technicalContracts.projectId, input.projectId),
+          eq(technicalContracts.pilotId, input.pilotId),
+          eq(technicalContracts.contractKey, contract.contractKey),
+        ),
+      );
+    const latest = versions.reduce((best, item) => (item.version > best.version ? item : best));
+    if (latest.id !== contract.id) {
+      throw new StudioError("REQUIRES_REQUALIFICATION", "Version historique — reprise refusée", {
+        exposeMessage: true,
+      });
+    }
+    const work = (
+      await tx
+        .select()
+        .from(cognitiveWorks)
+        .where(
+          and(
+            eq(cognitiveWorks.id, contract.cognitiveWorkId),
+            eq(cognitiveWorks.ownerPilotId, input.pilotId),
+          ),
+        )
+        .for("update")
+        .limit(1)
+    )[0];
+    if (!work) {
+      throw new StudioError("REQUIRES_REQUALIFICATION", "Travail cognitif introuvable", {
+        exposeMessage: true,
+      });
+    }
+    if (work.projectId && work.projectId !== input.projectId) {
+      throw new StudioError("ACCESS_DENIED", "Travail hors projet");
+    }
+    if (work.preparationId !== contract.preparationId) {
+      throw new StudioError(
+        "REQUIRES_REQUALIFICATION",
+        "Préparation du travail différente de celle du contrat",
+        { exposeMessage: true },
+      );
+    }
+    if (work.revision !== contract.cognitiveRevision) {
+      throw new StudioError(
+        "REQUIRES_REQUALIFICATION",
+        "Le travail a évolué après le contrat — la reprise ne court-circuite pas cette révision",
+        { exposeMessage: true },
+      );
+    }
+    if (work.ownerToken) {
+      throw new StudioError("CONFLICT", "Reprise refusée — un travail est déjà en cours", {
+        exposeMessage: true,
+      });
+    }
+    if (work.status === "OPEN" && work.interruptCause === "AWAIT_PILOT") {
+      return {
+        contractId: contract.id,
+        workId: work.id,
+        revision: work.revision,
+        interruptCause: "AWAIT_PILOT" as const,
+        alreadyAdmissible: true,
+      };
+    }
+    if (!lostPilotWait(work.status, work.interruptCause)) {
+      throw new StudioError(
+        "REQUIRES_REQUALIFICATION",
+        "Cet état n'est pas une attente perdue. Il n'est pas converti en attente du Pilote.",
+        { exposeMessage: true },
+      );
+    }
+    const checkpoint = (
+      await tx
+        .select({ cause: cognitiveWorkCheckpoints.cause })
+        .from(cognitiveWorkCheckpoints)
+        .where(
+          and(
+            eq(cognitiveWorkCheckpoints.workId, work.id),
+            eq(cognitiveWorkCheckpoints.revision, work.revision),
+          ),
+        )
+        .limit(1)
+    )[0];
+    if (!checkpoint || !LOST_WAIT_CHECKPOINT.has(checkpoint.cause)) {
+      throw new StudioError(
+        "REQUIRES_REQUALIFICATION",
+        "Aucune trace durable d'une attente perdue sur cette révision",
+        { exposeMessage: true },
+      );
+    }
+    const updated = await tx
+      .update(cognitiveWorks)
+      .set({ interruptCause: "AWAIT_PILOT", updatedAt: new Date() })
+      .where(
+        and(
+          eq(cognitiveWorks.id, work.id),
+          eq(cognitiveWorks.ownerPilotId, input.pilotId),
+          eq(cognitiveWorks.revision, work.revision),
+          eq(cognitiveWorks.status, "OPEN"),
+          sql`${cognitiveWorks.ownerToken} IS NULL`,
+          sql`(${cognitiveWorks.interruptCause} IS NULL OR ${cognitiveWorks.interruptCause} = 'CONTINUE')`,
+        ),
+      )
+      .returning({ id: cognitiveWorks.id, revision: cognitiveWorks.revision });
+    if (!updated[0] || updated[0].revision !== work.revision) {
+      throw new StudioError(
+        "CONFLICT",
+        "Reprise refusée — le travail a changé ou il est déjà repris",
+        { exposeMessage: true },
+      );
+    }
     return {
-      contractId: input.contractId,
+      contractId: contract.id,
       workId: work.id,
-      revision: work.revision,
-      interruptCause: "AWAIT_PILOT",
-      alreadyAdmissible: true,
+      revision: updated[0].revision,
+      interruptCause: "AWAIT_PILOT" as const,
+      alreadyAdmissible: false,
     };
-  }
-  const updated = await db
-    .update(cognitiveWorks)
-    .set({ interruptCause: "AWAIT_PILOT", updatedAt: new Date() })
-    .where(
-      and(
-        eq(cognitiveWorks.id, work.id),
-        eq(cognitiveWorks.ownerPilotId, input.pilotId),
-        eq(cognitiveWorks.revision, work.revision),
-        eq(cognitiveWorks.status, "OPEN"),
-        sql`${cognitiveWorks.ownerToken} IS NULL`,
-        sql`(${cognitiveWorks.interruptCause} IS NULL OR ${cognitiveWorks.interruptCause} = 'CONTINUE')`,
-      ),
-    )
-    .returning({ id: cognitiveWorks.id, revision: cognitiveWorks.revision });
-  if (!updated[0] || updated[0].revision !== assessed.revision) {
-    throw new StudioError(
-      "CONFLICT",
-      "Reprise refusée — le travail a changé ou il est déjà repris",
-      { exposeMessage: true },
-    );
-  }
-  return {
-    contractId: input.contractId,
-    workId: work.id,
-    revision: updated[0].revision,
-    interruptCause: "AWAIT_PILOT",
-    alreadyAdmissible: false,
-  };
+  });
 }

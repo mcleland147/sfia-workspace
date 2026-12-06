@@ -4,6 +4,8 @@ import {
   technicalSaveStatus,
 } from "@/domains/conversation/investigation-persistence";
 import { lostPilotWait } from "@/domains/execution/contract-pilot-wait";
+import { formatInvestigationContinuationContext } from "@/domains/conversation/investigation-continuation";
+import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
 
 describe("technical save keeps the cause captured before claim", () => {
   it("drops the cause only when the durable work is complete", () => {
@@ -28,5 +30,21 @@ describe("technical save keeps the cause captured before claim", () => {
     expect(lostPilotWait("SUSPENDED", null)).toBe(false);
     expect(lostPilotWait("COMPLETE", null)).toBe(false);
     expect(lostPilotWait("RUNNING", null)).toBe(false);
+  });
+
+  it("shows the stable question id to the next segment", () => {
+    const state = createEmptyInvestigation("préparer");
+    state.desiredOutcome = "un contrat";
+    state.questions = [
+      {
+        id: "target-repository",
+        text: "Quel dépôt ?",
+        status: "OPEN",
+        importance: "DETERMINANT",
+      },
+    ];
+    const block = formatInvestigationContinuationContext(state);
+    expect(block).toContain("id=target-repository");
+    expect(block).toContain("Quel dépôt ?");
   });
 });

@@ -12,6 +12,7 @@ import {
   restoreLostPilotWaitForDraft,
   revertUnproducedPilotWait,
 } from "@/domains/execution/contract-pilot-wait";
+import { resolvePreparationContractKey } from "@/domains/execution/realization-continuity";
 import {
   createTechnicalContract,
   getTechnicalContract,
@@ -357,5 +358,17 @@ describe("contract readiness continuity", () => {
         contractId: current.id,
       }),
     ).rejects.toThrow(/évolué/i);
+  });
+
+  it("does not treat a proposed contract key as an existing mission", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const resolved = await resolvePreparationContractKey({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+    });
+    expect(resolved.contractKey).toBeNull();
+    expect(resolved.ambiguous).toBe(false);
   });
 });

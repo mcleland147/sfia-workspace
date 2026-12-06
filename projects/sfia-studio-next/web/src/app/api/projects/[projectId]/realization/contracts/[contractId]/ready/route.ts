@@ -2,9 +2,8 @@ import { NextResponse } from "next/server";
 import { qualifyTechnicalContractReadyServerSide } from "@/domains/execution/technical-contract-server-ready";
 import { assessLostPilotWait } from "@/domains/execution/contract-pilot-wait";
 import { getTechnicalContract } from "@/domains/execution/technical-contract";
-import { PILOT_WAIT_NOT_ESTABLISHED } from "@/domains/conversation/investigation-state";
 import { requireStudioSession } from "@/domains/identity/session";
-import { studioErrorResponse } from "@/lib/http-errors";
+import { isStudioError, studioErrorResponse } from "@/lib/http-errors";
 
 export async function POST(
   _req: Request,
@@ -30,9 +29,9 @@ export async function POST(
     return NextResponse.json(result);
   } catch (e) {
     const mapped = studioErrorResponse(e);
-    const body: { error: string; errorCategory: string; message?: string; resumeAvailable?: boolean } =
+    const body: { error: string; errorCategory: string; message?: string; hint?: string; resumeAvailable?: boolean } =
       { ...mapped.body };
-    if (body.message === PILOT_WAIT_NOT_ESTABLISHED) {
+    if (isStudioError(e) && e.hint === "lost_pilot_wait") {
       const session = await requireStudioSession().catch(() => null);
       if (session) {
         const assessed = await assessLostPilotWait({

@@ -1,3 +1,7 @@
+## Complément DEV — 06/12/2026 — continuité d'investigation EquipLoans
+
+Parent du candidat précédent `b0744e48`. Sur EquipLoans Cap 595564f0, les questions ouvertes étaient présentées sans identifiant, donc une réponse structurée avec un nouvel identifiant ne les mettait pas à jour. Une clé de contrat proposée sans ligne existante était traitée comme une mission déjà créée, d'où « prepared null » alors que l'exécution n'avait aucun contrat. La réponse annonçait un contrat sans production propriétaire. La reprise READY verrouille maintenant le contrat et le travail avant d'écrire, sur la révision évaluée. Huit tests de continuité plus le cas de clé proposée, et le contexte d'investigation, PASS sur `sfia_next_e2e`. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note. N05 non reçu. RECETTE non modifiée. Les questions RM-03 encore ouvertes restent une contradiction non arbitrée.
+
 ## Complément DEV — 06/12/2026 — cohérence de la reprise READY
 
 Parent `23897a3a`. L'attente du Pilote n'est conservée que si le DRAFT reste applicable ; sinon la cause précédente est restituée. L'alignement relit l'état après le claim. Une sauvegarde technique ne transforme plus une suspension en travail ouvert. La reprise exige la version applicable, la même révision que le contrat, et une trace `INVESTIGATION_SAVE` ou `CONTINUE`. Le bouton de reprise suit `resumeAvailable`, pas le libellé. Huit tests sur `sfia_next_e2e`. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note. N05 non reçu. RECETTE non modifiée.

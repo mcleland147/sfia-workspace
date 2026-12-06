@@ -23,17 +23,19 @@ export class StudioError extends Error {
   readonly code: StudioErrorCode;
   readonly httpStatus: number;
   readonly exposeMessage: boolean;
+  readonly hint?: string;
 
   constructor(
     code: StudioErrorCode,
     message: string,
-    opts?: { httpStatus?: number; exposeMessage?: boolean; cause?: unknown },
+    opts?: { httpStatus?: number; exposeMessage?: boolean; cause?: unknown; hint?: string },
   ) {
     super(message, opts?.cause !== undefined ? { cause: opts.cause } : undefined);
     this.name = "StudioError";
     this.code = code;
     this.httpStatus = opts?.httpStatus ?? defaultStatus(code);
     this.exposeMessage = opts?.exposeMessage ?? code !== "INTERNAL";
+    if (opts?.hint) this.hint = opts.hint;
   }
 }
 
@@ -122,7 +124,7 @@ export function toStudioError(e: unknown): StudioError {
 
 export function studioErrorResponse(e: unknown): {
   status: number;
-  body: { error: string; errorCategory: string; message?: string };
+  body: { error: string; errorCategory: string; message?: string; hint?: string };
 } {
   const err = toStudioError(e);
   return {
@@ -131,6 +133,7 @@ export function studioErrorResponse(e: unknown): {
       error: err.code,
       errorCategory: err.code,
       ...(err.exposeMessage ? { message: err.message } : {}),
+      ...(err.hint ? { hint: err.hint } : {}),
     },
   };
 }

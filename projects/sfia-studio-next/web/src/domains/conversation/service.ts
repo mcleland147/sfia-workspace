@@ -2154,6 +2154,17 @@ export async function postUserMessageAndNora(
               workBranch: production?.workBranch ?? null,
             });
             preparedContract = bridge.prepared;
+            if (wantsPrepare && !preparedContract) {
+              const reason =
+                bridge.blockedReason ??
+                turn.conductor.investigation.contractReadyBlockedReason ??
+                "La préparation n'a pas abouti.";
+              const note = `Le contrat technique n'a pas été enregistré. ${reason}`;
+              reply = {
+                ...reply,
+                content: `${reply.content.trimEnd()}\n\n${note}`,
+              };
+            }
             if (!preparedContract) {
               try {
                 const { appendActivityEvent } = await import("./activity-projection");

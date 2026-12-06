@@ -66,9 +66,9 @@ export function formatInvestigationContinuationContext(
       (question.status === "OPEN" || question.status === "BLOCKED"),
   );
   if (openDeterminant.length > 0) {
-    lines.push("Questions déterminantes encore ouvertes:");
+    lines.push("Questions déterminantes encore ouvertes (réutiliser l'identifiant indiqué):");
     for (const question of openDeterminant.slice(0, 6)) {
-      lines.push(`• ${question.text.slice(0, 180)}`);
+      lines.push(`• id=${question.id} — ${question.text.slice(0, 180)}`);
     }
   }
 

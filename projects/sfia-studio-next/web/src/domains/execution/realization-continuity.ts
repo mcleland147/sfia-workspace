@@ -616,12 +616,15 @@ export async function resolvePreparationContractKey(input: {
         .where(eq(technicalContracts.contractKey, input.contractKey.trim()))
         .limit(1)
     )[0];
-    if (row && (row.projectId !== input.projectId || row.pilotId !== input.pilotId)) {
+    if (!row) {
+      return { contractKey: null, interventionId: null, ambiguous: false };
+    }
+    if (row.projectId !== input.projectId || row.pilotId !== input.pilotId) {
       throw new StudioError("NOT_FOUND", "Contrat technique introuvable");
     }
     return {
-      contractKey: input.contractKey.trim(),
-      interventionId: row?.interventionId ?? null,
+      contractKey: row.contractKey,
+      interventionId: row.interventionId ?? null,
       ambiguous: false,
     };
   }
