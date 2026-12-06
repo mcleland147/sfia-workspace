@@ -1,4 +1,7 @@
 # SFIA Studio Next — Ensemble 08
+
+> **Précision normative — 06/12/2026.** [Décision Morris du 06/12/2026 — usage réel RECETTE](../../governance/decisions/2026-12-06-recette-usage-reel-et-frontiere-autorite.md). L'exigence de disponibilité Git REAL dès la mise à disposition RECETTE reste valable, sans activation manuelle par essai ni sandbox imposée par une ancienne campagne. Les restrictions effectives de publication documentaire, les droits du dépôt et les décisions produit restent opposables ; les preuves de qualification sont distinctes de l'accès à la capacité. Aucun élargissement de la capacité D9 n'est demandé.
+
 ## Contrat d'architecture et d'acceptation — Dépôts Git, publications et conduite de Nora
 
 > **État d'exécution actualisé le 22/11/2026 :** les statuts et écarts AS-IS de ce dossier restent historiques. Lire l'**addendum §17** pour l'architecture candidate réalisée, les preuves, les réserves et les gates actuels.
@@ -31,7 +34,7 @@
 2. **Consultation légère** : un projet rattache 0..N dépôts accessibles ; le Pilote choisit dépôt et branche, parcourt les dossiers et lit un fichier dans une visionneuse 30/70 ; la sélection de branche accepte les refs distantes non mergées. Les publications Studio sont retrouvables à l'échelle **du projet entier**.
 3. **Nora comme interface des opérations** : aucune succession de boutons « préparer / inspecter / autoriser / publier / demander fusion » dans l'espace Git ; les demandes de branche, publication, commit distant, PR et merge passent par **la conversation**, et les résultats y reviennent.
 4. **Autorité proportionnée et opposable** : une demande explicite et déterminée du Pilote peut suffire comme acte de mandat après qualification serveur ; le modèle ne crée jamais de HumanDecision. Clarifier seulement l'ambiguïté qui empêche un effet sûr ; les contrôles D6/D7/D9 ne sont jamais désactivés.
-5. **RECETTE utilisable en REAL** : si une capacité Git est annoncée livrée au Pilote en RECETTE, elle fonctionne en GitHub REAL dès la mise à disposition sur sandbox autorisée, avec sa configuration durable ; **pas d'activation par essai**. Si le merge est inclus, il doit être réellement disponible et prouvé sur PR éligible. Sinon : **NOT READY**, non pas « à activer à la demande ».
+5. **RECETTE utilisable en REAL** : si une capacité Git est annoncée livrée au Pilote en RECETTE, elle fonctionne en GitHub REAL dès la mise à disposition sur les dépôts effectivement autorisés, avec sa configuration durable ; **pas d'activation par essai**. Si le merge est inclus, il doit être réellement disponible et prouvé sur PR éligible. Sinon : **NOT READY**, non pas « à activer à la demande ».
 
 ### 0.2 Verdict AS-IS
 

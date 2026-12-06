@@ -1,4 +1,7 @@
 
+
+> **Écart courant — 06/12/2026.** [Décision Morris du 06/12/2026 — usage réel RECETTE](../../governance/decisions/2026-12-06-recette-usage-reel-et-frontiere-autorite.md). Le gate C5 décrit dans les sections historiques est toujours observé au SHA f1bdbc68 en RECETTE et bloque N05. La cible retire ses restrictions de campagne du parcours ordinaire, sans retirer les contrôles propriétaires. Ce document conserve l'as-built historique ; la cible n'est pas encore implémentée. Cursor devra synchroniser l'as-built sur preuves après réalisation.
+
 ## Consultation et registre — correction C4, 2 décembre 2026
 
 Une production lue appartient à une tentative, un dépôt, un chemin et un commit. Le corps n'est affiché que si cette identité est encore la consultation active et si le fichier reste autorisé. Changer de bilan, de tentative ou de projet invalide la lecture en cours. Une réponse réseau tardive est ignorée. Le même lecteur sert le suivi d'exécution et le bilan.

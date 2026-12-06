@@ -1,4 +1,7 @@
 
+
+> **Addendum normatif — 06/12/2026 (VALIDATED CONTENT, implémentation à réaliser).** [Décision Morris du 06/12/2026 — usage réel RECETTE](../governance/decisions/2026-12-06-recette-usage-reel-et-frontiere-autorite.md). RECETTE est un environnement d'usage et de qualification du produit complet, avec Nora LIVE, Git REAL et Cursor LIVE disponibles durablement pour les capacités effectivement livrées. Aucun armement par scénario, dépôt de campagne, projet, contrat, tentative, identité Cursor préqualifiée ou lane DEV ne conditionne l'usage nominal. Les enveloppes de qualification spéciales restent des outils de test explicites hors parcours ordinaire. Le Pilote décide des effets via les autorisations produit applicables ; les droits effectifs, périmètres, restrictions, intégrité, isolation, STOP et idempotence restent opposables. Ce principe ne donne ni autorité automatique à Nora ni mandat de mutation externe à l'intégrateur. Nora prépare le contrat et interprète les résultats. Studio matérialise, présente la confirmation de la version exacte, transmet après décision humaine et contrôles applicatifs, supervise et restitue. Morris administre Cursor, modèles, MCP, authentifications, accès Git et autres outils hors Studio. Les besoins restent dans le contrat ; Cursor signale les indisponibilités effectives. Studio n'exige ni préqualification MCP ni identité Cursor de campagne ; une absence réelle de credentials, de workspace ou une permission refusée reste une erreur technique explicite, pas un gate de campagne. La confirmation doit pouvoir être examinée et annulée sans appel fournisseur ni décision d'exécution. La conformité des contrôles au point d'effet est maintenue. Les anciennes exigences de préflight MCP ou de qualification C5 sont historiques/superseded lorsqu'elles contredisent cet arbitrage. Le contrôle de dépendances réellement nécessaires (D4) reste une réserve distincte.
+
 ## Admission durable — 6 décembre 2026
 
 Le Pilote ne voit pas d'étape supplémentaire. Studio conserve l'opération avant de l'écrire, refuse une écriture si le tour n'est plus possédé, et retrouve un contrat déjà enregistré si la réponse finale n'a pas été confirmée.
@@ -686,7 +689,7 @@ Le **Review Handoff de chaque tentative** comprend un rapport Markdown adapté a
 
 ## 18.4. MCP Figma, Canva et autres — disponibilité et permissions
 
-Le SDK local peut utiliser les serveurs MCP pertinents pour le contrat, **mais un MCP configuré dans Figma/Canva ou dans Cursor Desktop n'est pas automatiquement une capacité accessible sur tous les runtimes**. L'exécuteur doit charger la bonne configuration et posséder une authentification valide. Le préflight vérifie disponibilité réelle, capacité et droits ; si une source obligatoire manque, STOP ou requalification.
+Le SDK local peut utiliser les serveurs MCP pertinents pour le contrat, **mais un MCP configuré dans Figma/Canva ou dans Cursor Desktop n'est pas automatiquement une capacité accessible sur tous les runtimes**. L'exécuteur doit charger la bonne configuration et posséder une authentification valide. La disponibilité et les droits des MCP de Cursor relèvent de l'exploitation ; une indisponibilité effective remontée par Cursor est restituée sans contournement du mandat.
 
 **DEV aujourd'hui** : Mac Morris, Cursor Desktop + SDK sur le même hôte/profil, éventuelle réutilisation des configurations MCP utilisateur/projet et de sessions OAuth déjà établies. **PROD visée** : serveur secondaire, configuration et authentification propres ; ne pas supposer le partage des fichiers ou sessions OAuth du Mac. Les outils MCP autorisés sont **limités au besoin du contrat** : lecture Figma ne donne pas droit à mutation Figma ; ne pas hériter silencieusement de tous les MCP personnels. Toute mutation MCP externe reste soumise à D6 et à une barrière technique effective.
 
@@ -761,7 +764,7 @@ La configuration et l'administration de l'environnement Cursor restent des respo
 
 Les outils MCP nécessaires à une mission peuvent être installés, configurés et authentifiés au préalable dans l'environnement Cursor.
 
-Au lancement, Studio doit seulement établir que les capacités indispensables à la mission sont disponibles dans l'environnement réellement utilisé par le SDK et que les droits applicables ne sont pas dépassés.
+Studio ne préqualifie pas la disponibilité des MCP administrés dans Cursor. Le contrat exprime les besoins ; Cursor utilise ses capacités effectives et signale les difficultés. Studio contrôle ses propres droits et restitue les blocages constatés.
 
 Un MCP indisponible ou bloqué par une approbation non satisfaite produit une indisponibilité ou un STOP explicite. Studio ne doit ni fabriquer une autorisation ni désactiver silencieusement les protections du SDK.
 

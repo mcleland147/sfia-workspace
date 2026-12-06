@@ -1,4 +1,7 @@
 
+
+> **Addendum d'architecture cible — 06/12/2026.** [Décision Morris du 06/12/2026 — usage réel RECETTE](../governance/decisions/2026-12-06-recette-usage-reel-et-frontiere-autorite.md). RECETTE est un environnement d'usage et de qualification du produit complet, avec Nora LIVE, Git REAL et Cursor LIVE disponibles durablement pour les capacités effectivement livrées. Aucun armement par scénario, dépôt de campagne, projet, contrat, tentative, identité Cursor préqualifiée ou lane DEV ne conditionne l'usage nominal. Les enveloppes de qualification spéciales restent des outils de test explicites hors parcours ordinaire. Le Pilote décide des effets via les autorisations produit applicables ; les droits effectifs, périmètres, restrictions, intégrité, isolation, STOP et idempotence restent opposables. Ce principe ne donne ni autorité automatique à Nora ni mandat de mutation externe à l'intégrateur. Nora prépare le contrat et interprète les résultats. Studio matérialise, présente la confirmation de la version exacte, transmet après décision humaine et contrôles applicatifs, supervise et restitue. Morris administre Cursor, modèles, MCP, authentifications, accès Git et autres outils hors Studio. Les besoins restent dans le contrat ; Cursor signale les indisponibilités effectives. Studio n'exige ni préqualification MCP ni identité Cursor de campagne ; une absence réelle de credentials, de workspace ou une permission refusée reste une erreur technique explicite, pas un gate de campagne. La confirmation doit pouvoir être examinée et annulée sans appel fournisseur ni décision d'exécution. La conformité des contrôles au point d'effet est maintenue. Les sections C5 §18.14.16 et suivantes décrivent les mécanismes historiques, non une exigence permanente de produit. Retirer leurs consommateurs bloquants au prepare, authorize, claim, dispatch, observation, STOP, réconciliation et collecte ; conserver les faits historiques, l'empreinte du payload, le mode de tentative, l'autorité D6 et les contrôles de concurrence. Pas de nouveau moteur d'autorité, ni de remplacement du garde C5 par un autre armement. Le code f1bdbc68 diverge encore : KNOWN GAP, pas IMPLEMENTED.
+
 ## Fencing D7 — 6 décembre 2026
 
 La transaction de version prend d'abord le partage de la commande du tour, puis le verrou de réalisation. L'ordre inverse n'est pas introduit. Une opération absente du journal de commande n'est pas matérialisée depuis la mémoire.
@@ -1553,19 +1556,19 @@ L'exécution longue peut requérir un processus supervisé indépendant de la re
 
 Le store SDK conserve les informations du fournisseur. Le journal D7 conserve la vérité métier des tentatives et de leurs autorisations.
 
-### 18.14.3. MCP : administration externe, disponibilité vérifiée
+### 18.14.3. MCP : administration externe, indisponibilités restituées
 
 La configuration initiale des MCP peut être effectuée manuellement par Morris dans l'environnement Cursor.
 
-Le SDK peut réutiliser des configurations et authentifications compatibles, mais leur chargement réel doit être contrôlé. Le Mac et le futur serveur possèdent leurs propres identités OS, dépendances, configurations et sessions.
+Le SDK peut réutiliser des configurations et authentifications compatibles ; leur administration et leur qualification opérationnelle relèvent de Morris hors Studio. Le Mac et le futur serveur possèdent leurs propres identités OS, dépendances, configurations et sessions.
 
-Le préflight de mission distingue : outil configuré ; outil chargé et joignable par le SDK ; authentification effective ; capacité requise réellement invocable ; permission compatible avec le mandat.
+Le besoin de mission est contractuel. Studio ne bloque pas la préparation ou le dispatch sur un inventaire ou préflight MCP ; Cursor restitue les indisponibilités effectives. Studio conserve les restrictions opposables du mandat.
 
 Une connexion au fournisseur ne prouve pas qu'une action précise sera autorisée par les mécanismes de sécurité du SDK.
 
 **Politique d'architecture candidate :** privilégier les permissions et outils existants, bornés au besoin, avant de créer un nouveau mécanisme d'approbation. Ne pas assimiler une désactivation globale de sandbox à une solution satisfaisante.
 
-Lorsqu'une mission exige Figma, Canva ou un autre MCP, la qualification de cet outil est nécessaire pour cette mission. Aucune obligation universelle de configurer ou tester tous les MCP dans le macro-lot.
+Lorsqu'une mission exige Figma, Canva ou un autre MCP, sa disponibilité est administrée hors Studio ; le résultat réel et les blocages sont observés pendant la réalisation. Aucune obligation universelle de configurer ou tester tous les MCP dans le macro-lot.
 
 ### 18.14.4. Preuves SDK obtenues le 23 novembre 2026
 
@@ -1681,7 +1684,7 @@ Le mandat Git de restitution n'est plus nul seulement parce que la branche et le
 
 `afterProviderEngagement` permet de prouver un STOP après `commitProviderCall` et avant la création du run. Le run scripté est alors créé annulé. La réconciliation SCRIPTED accepte `unknown`. Un run absent de la mémoire ne produit pas de restauration. `boundObservations` retire les répétitions quand la place restante est zéro. La fusion des productions se fait par `commitSha:path`. Le rapport scripté gouverné dépose ses objets dans le fournisseur en mémoire. Ce dépôt n'est pas une publication distante.
 
-## 18.14.16. C5 phase 1 — chemin réel maintenu fermé
+## 18.14.16. C5 phase 1 — chemin réel maintenu fermé (historique de qualification, non normatif pour l'usage RECETTE)
 
 `dispatchCursorRun` refuse LIVE avant le contrôle d'empreinte. `collectTripleRestitution` refuse un fournisseur GitHub REAL avant lecture. L'observation et le STOP réels restent refusés. Le SDK 1.4.2, inspecté localement, expose `Agent.send`, `Run.cancel`, `Run.status` et `idempotencyKey` optionnelle. Aucune garantie d'idempotence ni aucun plafond de message n'y sont documentés. Aucune variable d'environnement ne lève ces refus. Un futur effet réel exige un dépôt de qualification isolé, une identité Cursor aux droits observés et un GO distinct.
 
