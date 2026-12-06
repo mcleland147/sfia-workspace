@@ -120,6 +120,11 @@ export const QualifiedIntentItemSchema = z.object({
       /** Soft target ~240. */
       pathHint: z.string().max(LIVE_PROSE_HARD_MAX).optional(),
       cycleType: z.string().max(64).optional(),
+      /**
+       * Business result of the cycle's work. Distinct from the opening
+       * statement and from the intent summary. Absent means not yet established.
+       */
+      cycleObjective: z.string().max(LIVE_PROSE_HARD_MAX).optional(),
       toCycleType: z.string().max(64).optional(),
       methodRef: z.string().max(120).optional(),
       methodVersion: z.string().max(64).optional(),
@@ -1172,7 +1177,10 @@ function pilotageBindingFromIntent(
     statement: intent.parameters.statement,
     restrictionKindHint: intent.parameters.restrictionKindHint,
     restrictionTargetRefHint: intent.parameters.restrictionTargetRefHint,
-    objective: intent.summary,
+    objective:
+      operation === "OPEN_CYCLE" || operation === "TRANSITION_CYCLE"
+        ? intent.parameters.cycleObjective
+        : intent.summary,
     forecastSteps: intent.parameters.forecastSteps,
     decisionPresentation: intent.parameters.decisionPresentation,
   };

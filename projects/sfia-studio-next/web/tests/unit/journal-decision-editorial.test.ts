@@ -50,6 +50,12 @@ describe("Journal decision editorial (D6 display-only)", () => {
         objectRef: "trj_123",
       }),
     ).toBe(HISTORICAL_DECISION_TITLE);
+    expect(
+      composeDecisionDisplayTitle({
+        statement: "Ouvrir maintenant le cycle de conception fonctionnelle.",
+        objectRef: "CONCEPTION_FONCTIONNELLE",
+      }),
+    ).toBe(HISTORICAL_DECISION_TITLE);
   });
 
   it("keeps the official choice intact and the summary separate", () => {

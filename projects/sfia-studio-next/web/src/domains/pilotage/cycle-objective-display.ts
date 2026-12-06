@@ -8,6 +8,7 @@ const OPERATIONAL_OBJECTIVE = new RegExp(
   [
     "^\\s*OPEN_CYCLE\\b",
     "^\\s*Cycle\\s+[A-Z_]+\\s*$",
+    "^\\s*ouvrir\\b",
     "ouvrir\\s+le\\s+(premier\\s+)?cycle",
     "ouverture\\s+(effective\\s+)?(du\\s+)?cycle",
     "reprendre\\s+le\\s+cycle\\s+déjà\\s+actif",

@@ -1,5 +1,9 @@
 # SFIA Studio Next — Living Roadmap
 
+## ÉTAT COURANT — 06/12/2026 — qualité éditoriale après DEV-03C
+
+Le pilotage de DEV-03C est acquis sur `ec1367c3`. Le Journal montrait trois décisions sans titre métier ni motivation, dont un arbitrage qui répétait la rétention, et le cycle affichait la phrase d'ouverture comme objectif. Le correctif aligne la présentation éditoriale, la restitution du tour et l'objectif du cycle, sans revenir sur le contrat d'intention et sans reprendre les décisions déjà en base. DEV-04 reste à faire par Morris après revue. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
 ## ÉTAT COURANT — 06/12/2026 — contrat canonique d'intention
 
 Morris valide l'option B. Le diagnostic `615620c8` est la cause retenue : la qualification Equipéo était complète et le second objet `humanAct` la faisait refuser. Le correctif retire cette représentation pour les actes ordinaires, lit la cible dans `objectRef`, et refuse une publication ou un merge dont le statut de condition n'est pas un `NONE` explicite. Les écritures GitHub DEV restent activées, sans effet réel de ce delivery. DEV-03C naturel n'est pas rejoué. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED. Suite : revue technique ChatGPT, puis Morris reprend la même formulation dans Equipéo.

@@ -155,6 +155,7 @@ function readableLegacyLabel(value: string | null | undefined): string | null {
   const ref = (value ?? "").trim();
   if (!ref || ref.length > 80 || wordCount(ref) > 12) return null;
   if (/^(dec_|msg_|proj_|cmd_|trj_|cyc_|grs_|meth_)/i.test(ref)) return null;
+  if (/^[A-Z][A-Z0-9_]+$/.test(ref)) return null;
   return ref;
 }
 

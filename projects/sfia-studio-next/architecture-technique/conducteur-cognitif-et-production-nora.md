@@ -2,6 +2,8 @@
 
 **VALIDATED IN CONTENT BY MORRIS.** Construction livrée après `89e6f207`. Voir [décision](../governance/decisions/2026-12-05-exclusivite-cognitive-nora.md) et [cartographie et contrat technique](nora/cartographie-et-contrat-neutralite-linguistique-studio.md).
 
+**Suivi as-built — 06/12/2026, Journal.** Pour chaque décision, Nora qualifie un titre, un résumé et, lorsqu'ils sont établis, la motivation du Pilote ou sa propre lecture. Ce n'est pas une seconde autorisation. L'objectif d'un cycle décrit le travail à produire.
+
 **Suivi as-built — 06/12/2026, option B.** Nora n'a pas à répéter un acte ordinaire dans un second objet. Studio exécute l'intention qualifiée lorsque le contrat de la capacité et les préconditions le permettent. Une demande conditionnelle, une préparation et un refus ne sont pas convertis en engagement inverse.
 
 **Suivi as-built — 06/12/2026.** Le correctif après `76f6095b` retire la confrontation lexicale, les signaux vides et les fragments du contrat courant. Le contexte initial donne à Nora les trajectoires proposées et retenue, leurs identifiants, versions, étapes dans l'ordre et objectifs. Une liste bornée ou un texte tronqué est annoncé. Nora qualifie elle-même confirmation, contradiction, complément, révision, autorisation et conditions. Studio n'ajoute pas de seconde confirmation lorsque cette qualification est claire et que les règles permettent l'exécution conversationnelle.

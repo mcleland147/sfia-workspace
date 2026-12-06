@@ -2,6 +2,8 @@
 
 **VALIDATED IN CONTENT BY MORRIS.** Construction livrée après `89e6f207`. Voir [décision](../../governance/decisions/2026-12-05-exclusivite-cognitive-nora.md) et [cartographie et contrat](../nora/cartographie-et-contrat-neutralite-linguistique-studio.md).
 
+**Suivi as-built — 06/12/2026, Journal.** Nora fournit `decisionPresentation` : titre métier, résumé, motivation exprimée par le Pilote lorsqu'elle existe, et lecture propre lorsqu'elle est établie. L'absence de cette présentation n'empêche pas l'enregistrement. Le titre n'est pas découpé dans l'énoncé ni pris sur un code technique. L'objectif d'un cycle est `cycleObjective`, distinct de la phrase d'ouverture. `RETAIN_TRAJECTORY` et `OPEN_CYCLE` sont déjà les décisions ; elles ne sont pas répétées par un `RECORD_DECISION` du même choix.
+
 **Suivi as-built — 06/12/2026, option B.** L'ancre technique relie le message, l'intention et l'objet vérifié par Studio. Elle ne contient pas de fragment ni de seconde qualification de posture.
 
 **Suivi as-built — 06/12/2026.** Une présentation de décision absente reste absente. Une présentation nulle ou non conforme au schéma est retirée et n'invalide pas la décision. La fusion d'une provenance supplémentaire relit la ligne courante sous verrou, dans la même transaction que l'écriture. Une cible qui n'est plus applicable n'est pas annoncée comme conservée. L'équivalence ne devient pas une révision.

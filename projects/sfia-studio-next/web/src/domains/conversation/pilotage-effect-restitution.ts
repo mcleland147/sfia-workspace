@@ -59,7 +59,10 @@ function stripPreEffectHedges(text: string): string {
  * Natural métier restitution (MP-11 / Morris 2026-11-27).
  * Confirm only after Studio owner outcome; avoid technical « Résultat Studio » blocks.
  */
-function effectSplit(effect: NonNullable<PilotageEffectView>): {
+function effectSplit(
+  effect: NonNullable<PilotageEffectView>,
+  turn?: { openCycleAttempted?: boolean },
+): {
   conversation: string[];
   activity: string[];
 } {
@@ -84,10 +87,10 @@ function effectSplit(effect: NonNullable<PilotageEffectView>): {
         return { conversation: lines, activity: [lines[0]!] };
       }
       if (effect.operation === "RETAIN_TRAJECTORY") {
-        const lines = [
-          "L'orientation de trajectoire est retenue.",
-          "L'ouverture d'un cycle reste une décision distincte lorsque tu seras prêt.",
-        ];
+        const lines = ["L'orientation de trajectoire est retenue."];
+        if (!turn?.openCycleAttempted) {
+          lines.push("L'ouverture d'un cycle reste une décision distincte lorsque tu seras prêt.");
+        }
         return { conversation: lines, activity: [lines[0]!] };
       }
       if (effect.operation === "RECORD_DECISION" || effect.operation === "REVISE_DECISION") {
@@ -228,6 +231,8 @@ export function composePilotageEffectRestitution(input: {
   if (ordered.length === 0) {
     return prior;
   }
+  const openCycleAttempted = ordered.some((effect) => effect.operation === "OPEN_CYCLE");
+  const turn = { openCycleAttempted };
   const applied = ordered.filter((effect) => (effect.status ?? "").toUpperCase() === "APPLIED");
   const others = ordered.filter((effect) => (effect.status ?? "").toUpperCase() !== "APPLIED");
   const sections: string[] = [];
@@ -237,7 +242,7 @@ export function composePilotageEffectRestitution(input: {
       const lines = recordRun.map((effect) => `- ${displayedStatement(effect) || "arbitrage"}`);
       sections.push(`J'ai enregistré ${recordRun.length} arbitrages :\n${lines.join("\n")}`);
     } else if (recordRun.length === 1) {
-      const facts = effectSplit(recordRun[0]!).conversation;
+      const facts = effectSplit(recordRun[0]!, turn).conversation;
       if (facts.length > 0) sections.push(facts.join("\n\n"));
     }
     recordRun = [];
@@ -248,12 +253,12 @@ export function composePilotageEffectRestitution(input: {
       continue;
     }
     flushRecords();
-    const facts = effectSplit(effect).conversation;
+    const facts = effectSplit(effect, turn).conversation;
     if (facts.length > 0) sections.push(facts.join("\n\n"));
   }
   flushRecords();
   for (const effect of others) {
-    const facts = effectSplit(effect).conversation;
+    const facts = effectSplit(effect, turn).conversation;
     if (facts.length > 0) {
       sections.push(facts.join("\n\n"));
     }

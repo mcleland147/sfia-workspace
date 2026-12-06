@@ -6,7 +6,14 @@
 import { and, eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/db/client";
-import { humanDecisions, pilots, preparations, projectCycles, trajectoryRevisions } from "@/db/schema";
+import {
+  humanDecisions,
+  knowledgeDecisionExplanationRevisions,
+  pilots,
+  preparations,
+  projectCycles,
+  trajectoryRevisions,
+} from "@/db/schema";
 import { buildCognitivePolicy } from "@/domains/conversation/cognitive-policy";
 import type { NoraGenerateInput, NoraGenerateResult } from "@/domains/conversation/nora-adapter";
 import { postUserMessageAndNora } from "@/domains/conversation/service";
@@ -192,6 +199,8 @@ describe("canonical intent without humanAct (PG)", () => {
     expect(cycles).toHaveLength(1);
     expect(cycles[0]?.cycleType).toBe("CONCEPTION_FONCTIONNELLE");
     expect(cycles[0]?.status).toBe("ACTIVE");
+    expect(cycles[0]?.objective).toMatch(/Finalité métier à préciser/);
+    expect(cycles[0]?.objective).not.toMatch(/^Ouvrir/i);
 
     const replay = await postUserMessageAndNora(
       seeded.pilotId,
@@ -256,5 +265,120 @@ describe("canonical intent without humanAct (PG)", () => {
       .from(trajectoryRevisions)
       .where(and(eq(trajectoryRevisions.projectId, seeded.projectId), eq(trajectoryRevisions.status, "RETAINED")));
     expect(retained).toHaveLength(0);
+  });
+
+  it("keeps the decision when the editorial reading is present and stores it beside the act", async () => {
+    const seeded = await seedProject();
+    const proposed = await executePilotageCommand(seeded.pilotId, seeded.projectId, {
+      clientCommandKey: newId("ck"),
+      expectedRevision: 0,
+      sourceKind: "COGNITIVE_PROPOSAL",
+      sourceRef: newId("cog"),
+      actInstanceId: newId("act"),
+      operation: "PROPOSE_TRAJECTORY",
+      orientation: "Jusqu'au bilan du pilote",
+      forecastJson: [
+        { order: 1, cycleType: "CONCEPTION_FONCTIONNELLE", rationale: "Premier travail", certainty: "QUALIFIED" },
+      ],
+    });
+    const designated = proposed.effects.find((effect) => effect.effectKind === "PROPOSE")?.targetRef;
+    if (!designated) throw new Error("trajectoire absente");
+    const validated = validateNoraTurnQualification({
+      schemaVersion: SCHEMA,
+      status: "QUALIFIED",
+      goal: "Retenir et ouvrir",
+      replyDraft: "Je retiens la trajectoire et j'ouvre la conception.",
+      intents: [
+        {
+          id: "retain_extended_trajectory",
+          capabilityId: "d5.pilotage_command",
+          mode: "REQUEST_EFFECT",
+          summary: "Retenir la trajectoire désignée.",
+          parameters: {
+            pilotageOperation: "RETAIN_TRAJECTORY",
+            objectRef: designated,
+            decisionPresentation: {
+              title: "Validation de la trajectoire jusqu'au bilan du pilote",
+              summary: "La trajectoire couvre le MVP et reste adaptable.",
+              expressedMotivation:
+                "Le Pilote veut une visibilité jusqu'à la mise en service et au bilan, tout en gardant les travaux adaptables.",
+            },
+          },
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+        {
+          id: "open_functional_design",
+          capabilityId: "d5.pilotage_command",
+          mode: "REQUEST_EFFECT",
+          summary: "Ouvrir maintenant le cycle de conception fonctionnelle.",
+          parameters: {
+            pilotageOperation: "OPEN_CYCLE",
+            cycleType: "CONCEPTION_FONCTIONNELLE",
+            cycleObjective:
+              "Définir les parcours, les règles et les critères de réussite du premier incrément.",
+            decisionPresentation: {
+              title: "Ouverture du cycle de conception fonctionnelle",
+              summary: "Les travaux de conception commencent maintenant.",
+              contextualAnalysis: "Le cycle ouvert est le premier de la trajectoire retenue.",
+            },
+          },
+          constraints: [],
+          dependsOn: ["retain_extended_trajectory"],
+          sourceEvidence: [],
+        },
+      ],
+    });
+    if (!validated.ok) throw new Error(validated.reason);
+    const turn = await postUserMessageAndNora(
+      seeded.pilotId,
+      seeded.preparationId,
+      "Je retiens cette trajectoire et je commence la conception.",
+      {
+        clientTurnKey: newId("ctk"),
+        generateReply: async (input: NoraGenerateInput): Promise<NoraGenerateResult> => {
+          const policy = input.policyOverride ?? buildCognitivePolicy(input.userText);
+          return {
+            content: validated.value.replyDraft,
+            status: "COMPLETE",
+            generationId: newId("gen"),
+            mode: "deterministic-fixture",
+            policy,
+            modelRequested: policy.modelRequested,
+            modelApplied: null,
+            effortRequested: policy.effortRequested,
+            effortApplied: null,
+            attempts: [],
+            toolCallsObserved: 0,
+            d4CharsReturned: 0,
+            observedToolSources: [],
+            qualification: validated.value,
+          };
+        },
+      },
+    );
+    expect(turn.status).toBe("COMPLETE");
+    const decisions = await db
+      .select()
+      .from(humanDecisions)
+      .where(eq(humanDecisions.projectId, seeded.projectId));
+    expect(decisions.map((row) => row.kind).sort()).toEqual(["OPEN_CYCLE", "RETAIN_TRAJECTORY"]);
+    const retain = decisions.find((row) => row.kind === "RETAIN_TRAJECTORY")!;
+    expect(retain.statement).not.toBe("Validation de la trajectoire jusqu'au bilan du pilote");
+    const explanations = await db
+      .select()
+      .from(knowledgeDecisionExplanationRevisions)
+      .where(eq(knowledgeDecisionExplanationRevisions.decisionId, retain.id));
+    expect(explanations).toHaveLength(1);
+    expect(explanations[0]?.explanationMarkdown).toContain("Motivation exprimée par le Pilote");
+    expect(explanations[0]?.explanationMarkdown).toContain("visibilité jusqu'à la mise en service");
+    const cycle = (
+      await db.select().from(projectCycles).where(eq(projectCycles.projectId, seeded.projectId))
+    )[0]!;
+    expect(cycle.objective).toBe(
+      "Définir les parcours, les règles et les critères de réussite du premier incrément.",
+    );
+    expect(cycle.objective).not.toBe("Ouvrir maintenant le cycle de conception fonctionnelle.");
   });
 });

@@ -91,6 +91,27 @@ describe("E07 post-effect métier restitution", () => {
     expect(out).not.toMatch(/état du projet a été mis à jour/i);
   });
 
+  it("does not ask to open a cycle that the same turn already opened", () => {
+    const out = composePilotageEffectRestitution({
+      priorContent: "Je retiens la trajectoire et j'ouvre le cycle.",
+      effects: [
+        { attempted: true, operation: "RETAIN_TRAJECTORY", status: "APPLIED" },
+        { attempted: true, operation: "OPEN_CYCLE", status: "APPLIED" },
+      ],
+    });
+    expect(out).toMatch(/orientation de trajectoire est retenue/i);
+    expect(out).toMatch(/cycle demandé est maintenant ouvert/i);
+    expect(out).not.toMatch(/lorsque tu seras prêt/i);
+  });
+
+  it("keeps the next-step sentence when only the trajectory was retained", () => {
+    const out = composePilotageEffectRestitution({
+      priorContent: "Je retiens la trajectoire.",
+      effects: [{ attempted: true, operation: "RETAIN_TRAJECTORY", status: "APPLIED" }],
+    });
+    expect(out).toMatch(/lorsque tu seras prêt/i);
+  });
+
   it("backward-compatible single effect via effect prop", () => {
     const out = composePilotageEffectRestitution({
       priorContent: "ok",

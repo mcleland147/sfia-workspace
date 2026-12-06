@@ -734,7 +734,10 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
     const qualified: ClearIntent = {
       clarity: "CLEAR",
       operation: matched.operation,
-      objective: matched.objective ?? (utterance || message.content),
+      objective:
+        matched.operation === "OPEN_CYCLE" || matched.operation === "TRANSITION_CYCLE"
+          ? (matched.objective ?? "")
+          : (matched.objective ?? (utterance || message.content)),
       statement: matched.statement,
       objectRef: matched.objectRef,
       decisionId,

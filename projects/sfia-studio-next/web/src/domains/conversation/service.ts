@@ -3287,7 +3287,7 @@ export async function postUserMessageAndNora(
           const preQualified = {
             clarity: "CLEAR" as const,
             operation: pilotageBinding.operation,
-            objective: pilotageBinding.objective ?? content,
+            objective: pilotageBinding.objective,
             statement: pilotageBinding.statement,
             objectRef: pilotageBinding.objectRef,
             decisionId: pilotageBinding.decisionId,
@@ -3341,22 +3341,27 @@ export async function postUserMessageAndNora(
             }
             pilotageEffectRecords.push(effectRecord);
           }
-          if (
-            outcome.decisionId &&
-            outcome.humanDecisionCreated &&
-            pilotageBinding.decisionPresentation?.title?.trim() &&
-            pilotageBinding.decisionPresentation.summary?.trim()
-          ) {
+          const presentation = pilotageBinding.decisionPresentation;
+          const hasEditorial = Boolean(
+            presentation &&
+              (presentation.title?.trim() ||
+                presentation.summary?.trim() ||
+                presentation.expressedMotivation?.trim() ||
+                presentation.contextualAnalysis?.trim()),
+          );
+          if (outcome.decisionId && outcome.humanDecisionCreated && hasEditorial && presentation) {
             try {
               const { appendDecisionExplanationRevision } = await import(
                 "@/domains/knowledge/journal"
               );
-              const { composeDecisionEditorialDocument, qualifyDecisionEditorial } =
-                await import("@/domains/knowledge/journal-editorial");
-              const presentation = pilotageBinding.decisionPresentation;
+              const {
+                HISTORICAL_DECISION_TITLE,
+                composeDecisionEditorialDocument,
+                qualifyDecisionEditorial,
+              } = await import("@/domains/knowledge/journal-editorial");
               const qualified = qualifyDecisionEditorial({
-                title: presentation.title!.trim(),
-                summary: presentation.summary!.trim(),
+                title: presentation.title?.trim() || HISTORICAL_DECISION_TITLE,
+                summary: presentation.summary?.trim() || "",
                 expressedMotivation: presentation.expressedMotivation,
                 contextualAnalysis: presentation.contextualAnalysis,
               });

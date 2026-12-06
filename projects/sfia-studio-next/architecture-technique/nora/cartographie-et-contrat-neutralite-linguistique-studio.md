@@ -104,6 +104,10 @@ Cycle de construction à router SFIA v2.6 au GO technique ; profil Critical just
 
 STOP si changement non autorisé, besoin de migration ou changement de gate, impossibilité de conserver une garantie sensible, défaut d'ownership, régression significative, divergence Git ou contamination DEV/RECETTE. Aucun GO technique dans ce document. Aucun ADOPTED ni BEHAVIOR PROVEN anticipé. Suite : revue de conception et GO distinct, construction intégrée, revue ChatGPT, qualification Morris, clôture, réception, GO RECETTE distinct, reprise N04.
 
+## 10. As-built éditorial — 06/12/2026
+
+Le tour Equipéo réussi a montré trois décisions sans présentation, une explication absente, une restitution contradictoire et un objectif de cycle égal au résumé d'ouverture. Nora reste seule à qualifier le titre, la motivation et l'objectif. Studio les conserve lorsqu'ils sont fournis, n'en fait pas une condition d'acte, et ne reconstruit pas un titre depuis l'énoncé ou un code technique.
+
 ## 9. As-built de l'option B — 06/12/2026
 
 Morris valide l'option B après le diagnostic `615620c8`. Une intention ordinaire qualifiée par Nora n'a pas à être répétée dans `humanAct`. Studio admet `REQUEST_EFFECT`, l'opération et le référent canonique, puis contrôle l'objet, l'état, la version fournie, le projet et les restrictions. `EXPLAIN`, `EXPLORE` et `PREPARE` n'exécutent pas l'acte. Une levée de restriction reste hors du chemin conversationnel. Pour la publication et le merge, seul un `NONE` explicite autorise l'exécution immédiate. Le dépôt nommé et la branche de base nommée sont respectés ou refusés. Les écritures GitHub de DEV restent dans leur configuration actuelle. La qualification naturelle Equipéo n'est pas rejouée par ce correctif.

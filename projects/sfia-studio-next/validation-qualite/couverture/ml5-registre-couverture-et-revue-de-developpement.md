@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint 06/12/2026 — qualité éditoriale du Journal
+
+IMPLEMENTED sur le chemin conversationnel injecté. Une présentation absente n'empêche pas la décision. Une présentation fournie est conservée à côté de l'acte, avec la motivation humaine distincte de l'énoncé. L'objectif du cycle n'est plus le résumé d'ouverture. La restitution de rétention ne contredit pas une ouverture réussie dans le même tour. COVERAGE VERIFIED sur ces contrats. La production spontanée de Nora n'est pas prouvée. Les décisions Equipéo déjà écrites ne sont pas reprises. DEV-04 NOT RUN.
+
 ## Checkpoint 06/12/2026 — contrat canonique d'intention
 
 IMPLEMENTED. Une qualification de la forme persistée lors de DEV-03C, sans `humanAct`, retient la trajectoire désignée et ouvre uniquement le cycle demandé, sur `sfia_next_e2e`. Un statut de condition absent ne devient pas `NONE`. Le dépôt et la branche de base désignés sont projetés. COVERAGE VERIFIED sur ces contrats. Pas de qualification LIVE. Pas d'effet GitHub REAL. Les écritures DEV restent activées par décision de Morris. BEHAVIOR PROVEN non déclaré. DEV-03C naturel non rejoué. Réception DEV non prononcée.
