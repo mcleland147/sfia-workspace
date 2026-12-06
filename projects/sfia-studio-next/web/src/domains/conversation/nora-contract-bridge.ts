@@ -796,6 +796,21 @@ export async function bridgeNoraTurnToContractPreparation(
     /* observational */
   }
 
+  const boundWorkId = evaluated.cognitiveWorkId ?? input.workId ?? null;
+  if (boundWorkId) {
+    const { alignDraftProductionWait } = await import(
+      "@/domains/execution/contract-pilot-wait"
+    );
+    const aligned = await alignDraftProductionWait({
+      pilotId: input.pilotId,
+      preparationId: input.preparationId,
+      projectId: input.projectId,
+      workId: boundWorkId,
+    });
+    evaluated.cognitiveWorkId = boundWorkId;
+    evaluated.cognitiveRevision = aligned.revision;
+  }
+
   try {
     const created = await prepareTechnicalContractFromNora({
       pilotId: input.pilotId,

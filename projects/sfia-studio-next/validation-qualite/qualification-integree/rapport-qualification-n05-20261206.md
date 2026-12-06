@@ -36,7 +36,7 @@ IN : état/filiation cognitive, reprise existante, contrôles et restitution REA
 
 Contrôler le gate complet en DEV avec adaptateurs existants et bases isolées : identité et droits, filiation, confirmation exacte, restrictions/questions déterminantes, sufficiency, obligations, format, empreinte, destination/autorité Git, concurrence, READY distinct de toute autorisation. Tester refus et succès, nouveaux et historiques, non-régression des autres travaux et contrats. Un refus ultérieur légitime doit être rendu visible et conservé ; ne pas le masquer pour obtenir READY. La recette Procura reste protégée jusqu'à un GO de livraison distinct.
 
-Suite : candidat DEV, revue ChatGPT, qualification, livraison RECETTE sous GO distinct, geste légitime Pilote sur Procura, READY observé, réception N05 puis GO N06 distinct. Les preuves et réserves précédentes restent applicables. Aucune adoption/release.
+Candidat construit. La sauvegarde conserve la cause d'avant le claim. Un nouveau DRAFT dont le travail est `OPEN` sans attente, ou `CONTINUE`, est aligné sur `AWAIT_PILOT` avant la version. Un DRAFT déjà `OPEN` / cause vide ou `CONTINUE` se reprend par « Reprendre la qualification », même révision, même empreinte, puis le bouton READY relance le service complet. Le motif serveur s'affiche à côté du bouton. `CONTINUE`, une cause vide, une suspension et un échec ne deviennent pas admissibles par le prédicat. Aucune capacité conversationnelle. Preuves sur `sfia_next_e2e`, pas sur Procura. N05 non reçu. N06 non autorisé. R14 n'est pas BEHAVIOR PROVEN sur Procura. R15–R18 et R01–R13 restent ouverts.
 
 
 | Champ | Valeur |

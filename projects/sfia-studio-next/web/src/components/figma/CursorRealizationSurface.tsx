@@ -448,6 +448,11 @@ export function CursorRealizationSurface(props: {
     setStatusExact(exact && exact !== shown ? exact : "");
   }
   const [busy, setBusy] = useState(false);
+  const [readyFeedback, setReadyFeedback] = useState<{
+    contractId: string;
+    tone: "pending" | "success" | "refused" | "error" | "resumed";
+    message: string;
+  } | null>(null);
   const [pendingRequalify, setPendingRequalify] = useState<{
     attemptId: string;
     handoffId: string;
@@ -655,11 +660,30 @@ export function CursorRealizationSurface(props: {
     }
   }
 
+  function readyNotice(contractId: string) {
+    if (!readyFeedback || readyFeedback.contractId !== contractId) return null;
+    return (
+      <p
+        role="status"
+        data-testid="contract-ready-feedback"
+        data-tone={readyFeedback.tone}
+        className="fig-cv-meta"
+      >
+        {readyFeedback.message}
+      </p>
+    );
+  }
+
   /** CF-02 — READY is a server-owned qualification act (not client sufficiency). */
   async function qualifyReady(contract: ContractRow) {
     setBusy(true);
     setStatus("");
     setStatusExact("");
+    setReadyFeedback({
+      contractId: contract.id,
+      tone: "pending",
+      message: "Vérification en cours pour cette version.",
+    });
     try {
       const res = await fetch(
         `/api/projects/${props.projectId}/realization/contracts/${contract.id}/ready`,
@@ -675,11 +699,69 @@ export function CursorRealizationSurface(props: {
         message?: string;
       };
       if (!res.ok) {
-        showPilot(j.message ?? j.error);
+        const exact = (j.message ?? j.error ?? "").trim();
+        const technical = res.status >= 500 || !exact;
+        setReadyFeedback({
+          contractId: contract.id,
+          tone: technical ? "error" : "refused",
+          message: technical
+            ? "La vérification n'a pas abouti. Vous pouvez la relancer."
+            : exact,
+        });
         return;
       }
-      showPilot(null, "Le contrat est prêt à être réalisé. Vous pouvez le consulter avant de donner votre autorisation.");
+      setReadyFeedback({
+        contractId: contract.id,
+        tone: "success",
+        message:
+          "Le contrat est prêt à être réalisé. L'autorisation reste un geste distinct.",
+      });
       await reload();
+    } catch {
+      setReadyFeedback({
+        contractId: contract.id,
+        tone: "error",
+        message: "La vérification n'a pas abouti. Vous pouvez la relancer.",
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resumeLostWait(contract: ContractRow) {
+    setBusy(true);
+    setReadyFeedback({
+      contractId: contract.id,
+      tone: "pending",
+      message: "Reprise de la qualification pour cette version.",
+    });
+    try {
+      const res = await fetch(
+        `/api/projects/${props.projectId}/realization/contracts/${contract.id}/resume-wait`,
+        { method: "POST" },
+      );
+      const j = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+      if (!res.ok) {
+        setReadyFeedback({
+          contractId: contract.id,
+          tone: "refused",
+          message: (j.message ?? j.error ?? "Reprise refusée").trim(),
+        });
+        return;
+      }
+      setReadyFeedback({
+        contractId: contract.id,
+        tone: "resumed",
+        message:
+          "L'attente du Pilote est rétablie sur cette version. Vous pouvez vérifier si le contrat est prêt. Cela n'autorise pas la réalisation.",
+      });
+      await reload();
+    } catch {
+      setReadyFeedback({
+        contractId: contract.id,
+        tone: "error",
+        message: "La reprise n'a pas abouti. Vous pouvez la relancer.",
+      });
     } finally {
       setBusy(false);
     }
@@ -1536,6 +1618,20 @@ export function CursorRealizationSurface(props: {
                       Vérifier si le contrat est prêt
                     </button>
                   ) : null}
+                  {readyNotice(selectedContract.id)}
+                  {readyFeedback?.contractId === selectedContract.id &&
+                  readyFeedback.tone === "refused" &&
+                  /attente du pilote non établie/i.test(readyFeedback.message) ? (
+                    <button
+                      type="button"
+                      className="btn secondary"
+                      data-testid="contract-resume-wait"
+                      disabled={busy}
+                      onClick={() => void resumeLostWait(selectedContract)}
+                    >
+                      Reprendre la qualification
+                    </button>
+                  ) : null}
                   {launchBlock && selectedContract?.status === "READY" && !selectedIsHistorical ? (
                     <p data-testid="execution-not-applicable">{launchBlock}</p>
                   ) : null}
@@ -1997,6 +2093,20 @@ export function CursorRealizationSurface(props: {
                         onClick={() => void qualifyReady(selectedContract)}
                       >
                         Vérifier si le contrat est prêt
+                      </button>
+                    ) : null}
+                    {readyNotice(selectedContract.id)}
+                    {readyFeedback?.contractId === selectedContract.id &&
+                    readyFeedback.tone === "refused" &&
+                    /attente du pilote non établie/i.test(readyFeedback.message) ? (
+                      <button
+                        type="button"
+                        className="btn secondary"
+                        data-testid="contract-resume-wait"
+                        disabled={busy}
+                        onClick={() => void resumeLostWait(selectedContract)}
+                      >
+                        Reprendre la qualification
                       </button>
                     ) : null}
                   </div>

@@ -10,7 +10,7 @@ N04 reçu avec réserves, [PR #700 mergée](https://github.com/mcleland147/sfia-
 
 Qualification READY par Nora explicitement différée avec les autres réserves non bloquantes (R15–R17 côté conversation) ; accès cognitif au contrat et future mobilisation du même service à traiter ultérieurement, sans second moteur ni lexical. R18 et R01–R13 restent OPEN (premier échec R11 désormais expliqué). Pas de refonte UX générale, ni GitHub App, ni optimisation des instructions dans A/B/C. Voir [rapport N05](rapport-qualification-n05-20261206.md) pour constats et exits. La réussite du correctif n'est pas anticipée.
 
-Suite : construction/test en DEV sur branche candidate issue de main (consolidation documentaire incluse), revue ChatGPT, qualification DEV, livraison RECETTE sous GO distinct, reprise du contrat Procura par un geste normal du Pilote, READY effectif avant réception N05 et GO N06 distinct. Aucun push projet, PR, merge ou promotion déduit de ce seul GO de construction ; handoff L3 borné selon SFIA v2.6. R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+Candidat local : sauvegarde fidèle, alignement des nouveaux DRAFT, reprise explicite des DRAFT déjà perdus, restitution locale du refus. Preuves isolées. N05 non reçu. La reprise de Procura attend un GO de livraison RECETTE et un geste du Pilote. R5 IN PROGRESS ; ML5 OPEN ; NO RELEASE ; NOT ADOPTED.
 
 Les checkpoints suivants restent historiques.
 
