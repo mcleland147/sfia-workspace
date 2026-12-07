@@ -1,515 +1,1700 @@
-# Revue ChatGPT — disponibilité et autorité de réalisation
+# Revue ChatGPT — complétion disponibilité et autorité de réalisation
 
-Date : 07/12/2026.
-Type : 8 — Delivery. Profil : Critical. Périmètre : `projects/sfia-studio-next/`.
-Base : `4902f21a7abcff0e896206729a29cc6f724e9ee9`. Candidat : `422b0ff0bbf078c9da3f3a6901b753c38ab5dbf4`.
-Parent : `4902f21a`. Arbre `6ff916a99c530b931fbe5657b2975592d7b414d8`. Web `88329f17776bcc28bb44359fed45ac66b21a060d`. Sources web `860cf21aa1626077af41b435c29b7462690ec2d2`.
-Branche `fix/next-contract-reliability-experience`, fast-forward distant vérifié.
-Build DEV `_sy6mbbFa_dpG0qiofu_0`. PID 76078. Cwd du build isolé. Port 3100. Login 200. Portefeuille non authentifié 401.
-RECETTE inchangée : `d7308336`, build `9wEaE4oJwCrvn1ofMhYSS`, PID 49313, port 3200.
-Rollback : `4902f21a`, build `1ctxm3g5iYvFYrZFTa9Vf`, worktree `sfia-wt-next-dev-4902f21a`.
-Référentiel : `d5684df4`, blob cadrage `02449c9a3c66a7087d0fd92ebce06b5768054432`, recopié à l'identique.
-NO RELEASE. N06 non autorisé. Axe E non construit. D06 non construit.
+Date : 07/12/2026 10:47 CET.
+Cycle : 8 — Delivery. Profil : Critical. Typologie : EVOL.
+GO : N05 MACRO-LOT 2 — INTEGRATED COMPLETION A–D.
+Périmètre : `projects/sfia-studio-next/`.
 
-## Cause
+## Git
 
-L'inventaire Git REAL ne retenait que le dépôt de campagne. Une mission sans Git était bloquée par l'absence de dépôt. Un refus humain avant envoi restait présenté comme une tentative préparée. Le bouton de suivi s'appelait Réconcilier.
+Repository : mcleland147/sfia-workspace.
+Branche : `fix/next-contract-reliability-experience`.
+HEAD initial : `422b0ff0bbf078c9da3f3a6901b753c38ab5dbf4`.
+HEAD final local et distant : `c1d7707068cdfd3624ef9e2fac2d0fa3ccfd20e2`.
+Parent : `422b0ff0bbf078c9da3f3a6901b753c38ab5dbf4`.
+Publication : fast-forward `422b0ff0..c1d77070`.
+Arbre : `84f817447d91b0ac192e7b1704aeeccb7403f678`.
+Arbre web : `9ef327c6fab42201d652cf64cada47f8e7e8827c`.
+Arbre web/src : `567106a5eee792020b3d8b9756735451ce274b49`.
+`origin/main` : `48314eb3f66ce4df7d1b7736196da12d78991cce`.
+Documentaire : `d5684df4c72b8ea75f23f1cf2cbe8226bf44f6b9`.
+Cadrage blob : `02449c9a3c66a7087d0fd92ebce06b5768054432`.
+RECETTE : `d73083369d622f2b01e1cd879d8fe8a784e7c33f`.
 
-## Réalisé
+URL du commit : https://github.com/mcleland147/sfia-workspace/commit/c1d7707068cdfd3624ef9e2fac2d0fa3ccfd20e2
 
-- Inventaire des dépôts de l'installation, sans filtre de campagne.
-- Installation vide : aucun dépôt.
-- Le contrôle du propriétaire de campagne est retiré. L'application et l'installation de lane restent contrôlées.
-- Les écritures restent derrière la liste d'écriture autorisée.
-- Une mission sans dépendance Git n'est plus bloquée par une destination absente.
-- Les opérations de publication sont ajoutées pour une mission Git requise, en lecture ou en mutation.
-- Un refus enregistré avant tout envoi affiche Réalisation refusée.
-- Le bouton visible est Actualiser. Il interroge la même tentative.
+## DEV
+
+SOURCE_SHA `c1d7707068cdfd3624ef9e2fac2d0fa3ccfd20e2`.
+BUILD_ID `ljVhwEnoZBNfM_chLR-U4`.
+PID 3423. Port 3100.
+Cwd : `/Users/morris/Projects/sfia-wt-next-dev-c1d77070/projects/sfia-studio-next/web`.
+Login 200. Portefeuille non authentifié 401.
+Journal de démarrage : `SFIA_EFFECTIVE_MODE cursor=LIVE github=REAL lane=DEV`.
+Schéma 032. Version `0.0.0-dev`. NO RELEASE.
+Rollback : `422b0ff0`, build `_sy6mbbFa_dpG0qiofu_0`, worktree `sfia-wt-next-dev-422b0ff0`.
+
+RECETTE conservée : build `9wEaE4oJwCrvn1ofMhYSS`, PID 49313, port 3200, login 200.
+
+## Findings
+
+| Finding | Résultat | Preuve |
+| --- | --- | --- |
+| F01 | Corrigé pour les lectures produit | `withReadToken` n'utilise plus le jeton d'installation. Test : refus utilisateur, aucun appel `/access_tokens`. |
+| F02 | Corrigé pour l'inventaire | Installations de l'application de la lane, pagination jusqu'à une page courte, inventaire vide accepté. Les écritures restent sur la liste d'écriture. |
+| F03 | Corrigé | Mode absent ou inconnu : erreur. DEV observé : Git real, Cursor LIVE, Nora avec clé. |
+| F04 | Corrigé | Une lecture ne reçoit plus create_branch, commit, push. Le mandat Git ne les ajoute plus par défaut. |
+| F05 | Corrigé | `gitBaseSatisfied` exige le SHA sur la référence mandatée. |
+| F06 | Corrigé | `executionRefusalRecorded` lit `CURSOR_EXECUTION_REFUSAL`. Le composant de suivi reçoit ce fait. |
+| F07 | Corrigé au libellé et au rattachement | Un bouton Actualiser. Réconciliation et collecte restent des services internes de la même tentative. |
+| F08 | Partiel | 39 tests ciblés passés. Suite unitaire : 1871 passés, 49 échecs hors du diff de ce lot. Pas de parcours navigateur authentifié. |
+| F09 | Corrigé | Le suivi 0.2 décrit cette complétion. |
+
+## R34
+
+Lecture seule RECETTE. Tentative `efx_6f9363e5-431d-4e09-b837-f9d9b81b3905`, projet `proj_5b3c6334-f42a-44cd-b157-17e50ca04256`, statut CANCELLED, décision `dec_7546e240-b731-41e5-b6d2-2a7099bb8d31`, nature `CURSOR_EXECUTION_REFUSAL`. Aucun runId, aucun sendRequestedAt, aucune décision de mandat sur cette tentative. Seconde tentative du projet, également un refus : `efx_2ba4de64-6848-45ae-ba7b-2638fcf1764b`. Aucun clic.
 
 ## Non réalisé
 
-- Plusieurs installations GitHub avec des jetons distincts.
-- Ouverture publique de l'application.
-- Inversion systématique du jeton d'installation devant un refus utilisateur.
-- Nouveau résolveur de modes.
-- Observation de la tentative Procura `efx_6f9363e5`.
-- Axe E et réception D06.
-- Parcours navigateur authentifié des paramètres.
-
-## Preuves
-
-Typecheck CI : succès. Tests unitaires d'inventaire, d'obligations et de readiness : 22 succès. Aucun dispatch. Aucune mutation Git métier. Le schéma 032 n'est pas migré.
+Axe E. D06. Ouverture publique de l'application GitHub. Nouveau modèle de persistance. R24 : les conditions textuelles existent, aucun prédicat de version documentaire au point d'effet. Isolation Cursor multi-Pilote non démontrée. N06 non exécuté. Aucun dispatch métier. Aucune mutation Git métier.
 
 ## Verdict
 
-READY FOR MORRIS DEV REVIEW WITH RESERVES.
+MACRO-LOT 2 — INTEGRATED COMPLETION A–D DELIVERED.
+DEV SOURCE CANDIDATE PUBLISHED — REMOTE VERIFIED.
+DEV CANDIDATE DELIVERED — BUILD IDENTITY VERIFIED.
+READY FOR CHATGPT CRITICAL REVIEW.
+MORRIS DEV RECEPTION PENDING.
+R24 reste ouverte. N06 reste NOT AUTHORIZED. NO RELEASE. NOT ADOPTED.
 
-Les réserves portent sur l'isolation multi-installation non prouvée, le jeton d'installation encore prioritaire en lecture, l'axe B non reconstruit, R34 non observé, et l'absence de parcours authentifié. N06, RECETTE, STABLE et l'adoption ne sont pas déclarés.
-
-
-## Suivi créé
+## Suivi
 
 ```md
 # Suivi — disponibilité et autorité de réalisation
 
-Date : 07/12/2026. Version 0.1. Document opérationnel, non normatif.
+Date : 07/12/2026. Version 0.2. Document opérationnel, non normatif.
 
 Référentiel : `cadrage-remediation-disponibilite-autorite-realisation.md`, ref `d5684df4c72b8ea75f23f1cf2cbe8226bf44f6b9`, blob `02449c9a3c66a7087d0fd92ebce06b5768054432`.
 
-Base technique : `4902f21a7abcff0e896206729a29cc6f724e9ee9`. Le SHA du candidat est celui du commit qui contient ce suivi.
+Base de cette complétion : `422b0ff0bbf078c9da3f3a6901b753c38ab5dbf4`. Le SHA du candidat est celui du commit qui contient ce suivi.
 
 ## État
 
-N05 ACCEPTED BY MORRIS WITH RESERVES. Macro-lot 1 reçu avec réserves. Macro-lot 2 en construction. N06 NOT AUTHORIZED. Axe E : DEFERRED TO N06/N07 QUALIFICATION. D06 : orientation validée, réalisation différée. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+N05 ACCEPTED BY MORRIS WITH RESERVES. Macro-lot 1 reçu avec réserves. Macro-lot 2 en complétion intégrée A–D. N06 NOT AUTHORIZED. Axe E : DEFERRED TO N06/N07 QUALIFICATION. D06 : orientation validée, réalisation différée. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
-## Travaux
+## Findings
 
-| Axe | Statut |
+| Finding | Traitement |
 | --- | --- |
-| A Inventaire | L'inventaire REAL retient les dépôts de l'installation, plus le seul dépôt de campagne. Une installation sans dépôt reste vide. Le propriétaire de campagne n'est plus exigé pour une installation vue par le jeton utilisateur. L'application GitHub n'est pas ouverte au public. |
-| B Modes | Non reconstruit dans ce cycle. Les modes de test restent explicites. Limite : pas de nouveau résolveur de disponibilité. |
-| C Mandat | Une mission sans Git n'est plus bloquée par l'absence de dépôt. Les opérations de publication ne sont ajoutées que pour une mutation déclarée. Les obligations canoniques ne sont pas réécrites. |
-| D Suivi | Un refus humain avant envoi s'affiche comme un refus. Le bouton visible est Actualiser. Il interroge la même tentative. |
+| F01 Identité Git | Les lectures produit utilisent le jeton utilisateur du Pilote. Un refus 401 ou 403 ne bascule pas vers le jeton d'installation. |
+| F02 Inventaire | Les installations accessibles de l'application de la lane sont énumérées. Les dépôts sont paginés. Une liste vide reste vide. L'allowlist de campagne ne filtre plus les lectures. Les écritures restent derrière la liste d'écriture et le drapeau documentaire. |
+| F03 Modes | Un mode GitHub ou Cursor absent ou inconnu lève une indisponibilité. Le mode de qualification doit être explicite. Nora sans clé ne produit plus une réponse simulée. |
+| F04 Mandat | Une lecture Git ne reçoit plus `create_branch`, `commit` et `push`. Ces opérations restent réservées à une mutation déclarée. |
+| F05 Base Git | Le SHA exigé doit être celui de la référence mandatée. Sa présence sur une autre référence ne suffit pas. |
+| F06 Refus | L'affichage du refus dépend du fait `CURSOR_EXECUTION_REFUSAL`. Un statut annulé avec une autre décision ne devient pas un refus. |
+| F07 Actualiser | Le libellé visible est Actualiser. Il relit ou réconcilie la même tentative. Il ne crée pas d'envoi. |
+| F08 Preuves | Les tests unitaires traversent les services concernés avec un transport substitué. Ils ne prouvent pas un OAuth réel multi-utilisateur. |
+| F09 Suivi | Ce document décrit le comportement de la complétion, pas seulement la livraison partielle précédente. |
+
+## Axes
+
+| Axe | Réalisation |
+| --- | --- |
+| A | Inventaire dynamique de l'application de la lane, pagination, identité utilisateur en lecture, écritures encore bornées par la liste d'écriture. L'application n'est pas ouverte au public. |
+| B | Modes explicites. La configuration DEV observée est Git `real`, Cursor `LIVE`, Nora avec clé présente. Aucun nouveau tableau de bord. Les credentials Cursor restent hors Studio. |
+| C | Mission sans Git non bloquée par un dépôt. Lecture sans opérations de publication. SHA lié à la référence mandatée. Les trois restitutions restent. Les contrats enregistrés ne sont pas réécrits. |
+| D | Refus raccordé au fait propriétaire. Actualiser unique côté libellé. STOP demandé et STOP confirmé restent distincts. |
 | E / D06 | Non construits. |
 
-## Preuves
+## R34
 
-À compléter par le Review Handoff du cycle. RECETTE non modifiée. Aucun dispatch métier.
+Lecture seule sur la base RECETTE, sans changement de session, de runtime ou de données.
+
+Tentative `efx_6f9363e5-431d-4e09-b837-f9d9b81b3905`, projet `proj_5b3c6334-f42a-44cd-b157-17e50ca04256`, statut `CANCELLED`, décision `dec_7546e240-b731-41e5-b6d2-2a7099bb8d31`, nature `CURSOR_EXECUTION_REFUSAL`. Aucun `runId` et aucun `sendRequestedAt` sur cette tentative. Aucune décision `CURSOR_EXECUTION_MANDATE` n'est rattachée à cette tentative. Une seconde tentative du même projet est aussi un refus enregistré : `efx_2ba4de64-6848-45ae-ba7b-2638fcf1764b`. Aucun clic et aucun dispatch n'ont été faits.
+
+## Limites
+
+R24 reste ouverte. Les conditions d'arrêt textuelles existent. Aucun prédicat de version documentaire n'est contrôlé au point d'effet, et aucun moteur de dépendances n'a été ajouté. L'isolation multi-Pilote de Cursor n'est pas démontrée par les credentials locaux. L'ouverture publique de l'application GitHub reste une action Morris. N06 n'est pas autorisé.
 
 ## Sortie
 
-Revue Morris sur DEV. N06 reste non autorisé. Le chantier conversationnel Nora / Studio reste distinct.
+Revue ChatGPT puis réception Morris sur DEV. Le chantier conversationnel Nora / Studio reste distinct.
 ```
 
-## Cadrage synchronisé
+## Test créé
 
-```md
-# SFIA Studio Next — Cadrage du macro-lot de disponibilité et d'autorité de réalisation
+```ts
+import { describe, expect, it, vi } from "vitest";
+import { executionRefusalRecorded } from "@/domains/execution/attempt-observation";
+import { resolveCursorAdapterMode } from "@/domains/execution/cursor-sdk-adapter";
+import {
+  applyCommonRestitution,
+  gitBaseSatisfied,
+} from "@/domains/execution/restitution-obligations";
+import { projectRealizationFollowup } from "@/components/figma/realization-followup";
+import { resolveConfiguredEffectProviderMode } from "@/domains/integrations/github-provider";
+import {
+  listAuthorizedInstallations,
+  listUserInstallationRepos,
+} from "@/domains/integrations/github-app-user-oauth";
+import { RealGitHubReadProvider } from "@/domains/integrations/real-github-provider";
+import { GITHUB_APP_EXPECTED_APP_ID } from "@/domains/integrations/github-app-config";
+import type { TechnicalContractBody } from "@/domains/execution/types";
 
-**Date / version :** 07/12/2026 — Europe/Paris — v0.2, consolidation après arbitrages Morris.
-**Autorité produit :** Morris.
-**Nature :** référentiel de remédiation N05, orientations et contrats d'acceptation validés en conversation ; modalités d'implémentation à qualifier.
-**Statut :** DOCUMENTED / FUNCTIONAL ORIENTATIONS VALIDATED BY MORRIS / NOT IMPLEMENTED / NOT ADOPTED. Mandat documentaire direct donné par Morris le 07/12 ; le contrat Cursor distinct borne la réalisation. Ni VALIDATED SPEC exhaustive, ni réception technique, ni GO N06, PR, merge ou promotion.
-**Destination :** branche documentaire candidate `docs/next-n05-qualification-consolidated`, même famille que le cadrage du lot 1. Le [cadrage initial](https://github.com/mcleland147/sfia-workspace/blob/99d0028eae6c8fa3ae860927cfb6f79a2beb238d/projects/sfia-studio-next/construction/chantiers-actifs/cadrage-remediation-disponibilite-autorite-realisation.md) reste accessible à sa ref immuable. Les orientations courantes ci-dessous prévalent sur ses hypothèses de périmètre.
+function body(git: TechnicalContractBody["gitScope"]): TechnicalContractBody {
+  return {
+    title: "Mission",
+    engagements: {
+      willDo: "Observer",
+      willNotDo: "Ne pas élargir le mandat",
+      expectedResult: "Un constat",
+      pilotControl: "Le Pilote autorise",
+    },
+    volets: {
+      mission: "Observer",
+      perimeter: "borné",
+      capabilitiesAuthority: "Cursor",
+      stopConditions: "STOP",
+      proofsSources: "sources",
+      integrity: "empreinte",
+    },
+    instructionText: "Observer.",
+    risks: [],
+    exclusions: [],
+    acceptance: { criteria: ["constat"], expectedProofs: ["note"] },
+    executor: { kind: "CURSOR_SDK_LOCAL", capabilities: [], permissionsNeeded: [] },
+    stopConditions: ["STOP"],
+    reversibilityLimits: [],
+    gitScope: git,
+  };
+}
 
-## 1. Contexte, trajectoire et résultat utilisateur
+describe("realization authority completion", () => {
+  it("does not treat an absent or unknown provider mode as scripted", () => {
+    expect(resolveCursorAdapterMode({ SFIA_CURSOR_EFFECT_MODE: "SCRIPTED" })).toBe("SCRIPTED");
+    expect(resolveCursorAdapterMode({ SFIA_CURSOR_EFFECT_MODE: "LIVE" })).toBe("LIVE");
+    expect(() => resolveCursorAdapterMode({ SFIA_CURSOR_EFFECT_MODE: "" })).toThrow(/absent/);
+    expect(() => resolveCursorAdapterMode({ SFIA_CURSOR_EFFECT_MODE: "MAYBE" })).toThrow(/inconnu/);
+    const previous = process.env.STUDIO_GITHUB_PROVIDER;
+    delete process.env.STUDIO_GITHUB_PROVIDER;
+    expect(() => resolveConfiguredEffectProviderMode()).toThrow(/absent/);
+    process.env.STUDIO_GITHUB_PROVIDER = "banana";
+    expect(() => resolveConfiguredEffectProviderMode()).toThrow(/inconnu/);
+    process.env.STUDIO_GITHUB_PROVIDER = previous;
+  });
 
-N05 ACCEPTED BY MORRIS WITH RESERVES (06/12). Deux macro-lots de remédiation dans R5 / ML5 produit, et non deux releases. Le [lot 1 — Fiabilité et expérience du contrat](cadrage-remediation-fiabilite-experience-contrat.md) a été reçu par Morris en conversation le 07/12 avec réserves résiduelles ; candidat DEV 4902f21a. Cette réception reste à consolider dans le suivi opérationnel et la Roadmap, sans inventer une clôture Git. Le [suivi lot 1](suivi-remediation-fiabilite-experience-contrat.md) et le [suivi global](suivi-realisation-gouvernee-et-resultats-ml5.md) sont des traces de pilotage distinctes. Les états anciens de ces documents ne sont pas des décisions plus récentes que le présent arbitrage.
+  it("keeps a Git read free of publication operations", () => {
+    const enriched = applyCommonRestitution(
+      body({ required: true, gitEffect: "read", baseRef: "main" }),
+      {
+        repositoryFullName: "equipe/produit",
+        baseRef: "main",
+        baseSha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        workBranch: "qualif/lecture",
+        publicationOps: ["commit", "push"],
+        contradictory: false,
+      },
+      "rctr_read",
+    );
+    expect(enriched.gitScope?.publicationOps).toEqual([]);
+    expect(enriched.gitScope?.businessMutation).toBe(false);
+  });
 
-**Résultat du lot 2 :** le Pilote accède aux intégrations et aux dépôts effectivement autorisés, prépare avec Nora un contrat applicable, autorise la version exacte, et suit la tentative sans ambiguïté. Réparer les réserves N05 et établir les protections indispensables à N06 ; ne pas corriger par anticipation les fonctionnalités aval non encore exercées. Un macro-lot cohérent, un intégrateur Cursor, un contrat d'acceptation commun. Un cycle intégré proposé et accepté dans la trajectoire ; parallélisme interne seulement sur interfaces et fichiers maîtrisés.
+  it("does not accept a SHA seen only on another ref", () => {
+    const sha = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    expect(
+      gitBaseSatisfied(
+        { baseRef: "main", baseSha: sha },
+        {
+          incompleteCoverage: false,
+          refs: [{ name: "feature", sha }],
+        },
+      ),
+    ).toBe(false);
+    expect(
+      gitBaseSatisfied(
+        { baseRef: "main", baseSha: sha },
+        {
+          incompleteCoverage: false,
+          refs: [{ name: "main", sha }],
+        },
+      ),
+    ).toBe(true);
+  });
 
-**Trajectoire :** lot 1 reçu avec réserves → lot 2 A–D → revue et réception DEV Morris → chantier transverse dédié Nora/Studio (KNOWN GAP — DEFERRED BY MORRIS / NO BUILD GO) → gates de livraison/qualification intégrée → N06 puis N07/N08. Axe E reporté à la qualification réelle N06/N07. N06 NOT AUTHORIZED / NOT RUN ; N07–N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+  it("shows a refusal only from the recorded refusal fact", () => {
+    const refused = projectRealizationFollowup({
+      status: "CANCELLED",
+      refused: true,
+      authorized: false,
+    });
+    expect(refused.headline).toBe("Réalisation refusée");
+    const cancelled = projectRealizationFollowup({
+      status: "CANCELLED",
+      refused: false,
+      authorized: false,
+    });
+    expect(cancelled.headline).not.toBe("Réalisation refusée");
+    expect(
+      executionRefusalRecorded({
+        status: "CANCELLED",
+        decisionId: "hdec_1",
+        effectConditions: JSON.stringify({ kind: "CURSOR_EXECUTION_REFUSAL" }),
+      }),
+    ).toBe(true);
+    expect(
+      executionRefusalRecorded({
+        status: "CANCELLED",
+        decisionId: "hdec_1",
+        effectConditions: JSON.stringify({ kind: "OTHER" }),
+      }),
+    ).toBe(false);
+  });
 
-### 1.1 Git et environnement de référence vérifiés le 07/12
+  it("pages an installation inventory and keeps another app out", async () => {
+    const page = Array.from({ length: 100 }, (_, index) => ({
+      id: index + 1,
+      full_name: `acme/repo-${index}`,
+      default_branch: "main",
+      private: false,
+    }));
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("&page=1")) {
+        return new Response(JSON.stringify({ repositories: page }), { status: 200 });
+      }
+      return new Response(
+        JSON.stringify({
+          repositories: [
+            { id: 999, full_name: "acme/last", default_branch: "main", private: false },
+          ],
+        }),
+        { status: 200 },
+      );
+    });
+    const repos = await listUserInstallationRepos("user-token", "77", fetchImpl as unknown as typeof fetch);
+    expect(repos).toHaveLength(101);
+    expect(repos.at(-1)?.fullName).toBe("acme/last");
+    expect(() =>
+      listAuthorizedInstallations(
+        [
+          {
+            id: "8",
+            appId: "not-this-app",
+            accountLogin: "acme",
+            accountType: "Organization",
+            repositorySelection: "all",
+            suspendedAt: null,
+          },
+        ],
+        { appId: GITHUB_APP_EXPECTED_APP_ID },
+      ),
+    ).toThrow(/Aucune installation/);
+  });
 
-| Ref distante | SHA |
-| --- | --- |
-| main | 48314eb3f66ce4df7d1b7736196da12d78991cce |
-| fix/next-contract-reliability-experience (candidat technique lot 1) | 4902f21a7abcff0e896206729a29cc6f724e9ee9 |
-| docs/next-n05-qualification-consolidated (base de cette publication) | 99d0028eae6c8fa3ae860927cfb6f79a2beb238d |
-| fix/next-recette-operational-authority (RECETTE protégée) | d73083369d622f2b01e1cd879d8fe8a784e7c33f |
-| sfia/review-handoff (rapport lot 1) | d781c3ff7cdd3310b6bde7749882d49ba9e23607 |
-
-DEV :3100, build 1ctxm3g5iYvFYrZFTa9Vf au SHA 4902f21a, schéma 032, selon dernier handoff ; RECETTE :3200, build 9wEaE4oJwCrvn1ofMhYSS au SHA d7308336, schéma 032, selon rapports. Git local, DB, secrets, processus, worktrees, configuration effective : NON OBSERVÉS directement par ChatGPT. Main reste au checkpoint N04 ; branche documentaire N05 non mergée. Aucune promotion ni mutation environnement par cette publication. [Handoff lot 1](https://github.com/mcleland147/sfia-workspace/blob/d781c3ff7cdd3310b6bde7749882d49ba9e23607/sfia-review-handoff/latest-chatgpt-review.md).
-
-### 1.2 Sources et hiérarchie
-
-- [SEF v0.2](../../governance/SEF.md), [Roadmap](../../governance/roadmap.md), [ENV-01](../../governance/environnements-recette-et-promotions.md), [versioning](../../governance/product-versioning.md), [nommage](../../governance/product-naming-conventions.md) : ref documentaire 99d0028e. ENV-01 et versioning validés ; addenda candidats distingués de main.
-- [Registre N05 R01–R35](../../validation-qualite/qualification-integree/rapport-qualification-n05-20261206.md), propriétaire des statuts de réserve.
-- [ML4/ML5 Git/Cursor](../../governance/decisions/2026-11-07-ml4-git-publication-ml5-cursor-trajectoire.md), [conduite cognitive native](../../governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md), [exclusivité cognitive Nora](../../governance/decisions/2026-12-05-exclusivite-cognitive-nora.md), [usage réel et frontière d'autorité](../../governance/decisions/2026-12-06-recette-usage-reel-et-frontiere-autorite.md).
-- [Git gouverné](../../conception-fonctionnelle/integration-git-gouvernee.md), [préparation et réalisation gouvernée](../../conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md), [production contractuelle native](../../architecture-technique/nora/contrat-technique-production-contractuelle-native.md), code Next à 4902f21a. [Vision fondatrice](../../cadrage/vision-cible/README.md) : index consulté, images non relues ; pas de nouvelle conception visuelle.
-- SFIA v2.6 externe : `method/sfia-fast-track/core/sfia-cycle-routing-guide.md` et `prompts/templates/sfia-cycle-execution-template.md`, sur main 48314eb3, blobs 3315bbae4757ad42255d16cba47d9e32be2a7842 et f4fdb488fdf81fa9bf874c1c24c1a22d0cb296c1. Le présent registre ne constitue pas un template parallèle.
-- Git/preuves > décisions > documents > mémoire > hypothèses. Les propositions techniques restent à confirmer par inspection, sans nouveau choix de persistance ou architecture implicite.
-
-## 2. Invariants et responsabilités
-
-Pilote : choix, arbitrages métier, cohérence documentaire, autorité des effets. Nora : seule autorité cognitive, lecture des sources autorisées, préparation/recommandation, interprétation ; aucune décision humaine inventée. Studio : matérialisation, intégrité, droits, version, restrictions opposables, contrôle des effets, observation et traçabilité. Cursor : exécution technique et choix d'implémentation dans le mandat ; credentials et outils administrés hors Studio. Morris décide les gates de construction ; ChatGPT prépare/revoit ; Cursor intégrateur exécute. Distinction stricte entre Git métier et Git de construction.
-
-Conserver D7 natif, admission durable, fencing, non-duplication, versionnement, lecture paginée exacte, corps intégral et empreintes. READY et C5 de campagne superseded ; aucun préflight MCP bloquant ni qualification cognitive supplémentaire. Historique intact. Git optionnel pour un projet. Pas de nouvelle couche de gouvernance ni de moteur de dépendances. Les opérations sensibles restent soumises à l'autorité exacte.
-
-## 3. Axe A — Intégration Git dynamique (VALIDATED BY MORRIS)
-
-### 3.1 Arbitrages fonctionnels
-
-| ID | Orientation validée |
-| --- | --- |
-| A01 | Inventaire dynamique des dépôts accessibles à l'identité authentifiée et à ses installations ; tous ou sélection selon choix GitHub, pagination et rafraîchissement. |
-| A02 | Parcours natif depuis Paramètres > Intégrations : installation/autorisation officielle GitHub App puis retour dans Studio ; pas de création d'app, de saisie d'ID ou de clé par le Pilote. |
-| A03 | Le Pilote peut modifier sa sélection ultérieurement via GitHub ; Studio actualise et permet rattachement/détachement à ses projets ; pas de dépôt imposé. |
-| A04 | Socle de permissions commun par App de lane ; capacités potentielles élargies, sans confondre permission fournisseur et mandat produit. |
-| A05 | Actions Studio sous identité GitHub du Pilote (user-to-server), intersection des droits utilisateur/App/installation et droits projet ; pas de fallback plus privilégié. |
-| A06 | Nora lit les sources effectivement accessibles de manière autonome et prépare les effets autorisés ; écritures documentaires natives gouvernées, merge distinct ; pas d'extension automatique des opérations livrées. |
-| A07 | Cursor utilise ses propres credentials et autorisations, jamais un jeton Studio transmis tacitement. |
-
-Identité D1 (connexion Studio), autorisation Git D9, installation, sélection fournisseur, rattachement projet et mandat D6/D7 sont distincts. Aucune fuite inter-Pilotes/inter-projets ; un dépôt commun ne partage pas les données privées Studio. Un compte sans dépôt autorisé voit un inventaire vide, non un dépôt de substitution. Une organisation n'est accessible que par consentement et droits effectifs. Les refus, expiration, suspension, retrait, détachement ou révocation affectent les nouveaux accès ; préserver les traces historiques sans exposer du contenu interdit.
-
-### 3.2 Configuration GitHub App et frontière du lot
-
-DEV App sfia-studio-next-dev : callback http://127.0.0.1:3100/api/integrations/github/callback, App privée constatée, webhook inactif ; sélection de dépôts de test conservée par recommandation, état effectif après modification non vérifié. Morris rapporte avoir enregistré les permissions suivantes : Metadata R, Contents RW, Pull requests RW, Actions RW, Checks R, Commit statuses R, Workflows écriture (selon valeurs proposées GitHub), Issues RW, Deployments R, Administration R ; autres accès inchangés. Acceptation effective des permissions sur l'installation à vérifier, pas de claim d'accès acquis. RECETTE App distincte :3200, inchangée. Configuration rapportée, pas de secret dans Git.
-
-Activation de l'autorisation OAuth pendant l'installation et ouverture publique de l'App DEV après qualification de la protection multi-Pilote, sous action Morris explicite ; ne pas ouvrir prématurément l'App ni sélectionner tous les dépôts personnels. Retour OAuth sécurisé (state, origine, callback, identité/installation vérifiées), parcours d'installation et mise à jour à tester. Pas de Setup URL imposée si le parcours OAuth applicable suffit ; vérifier le comportement réel. Ne pas modifier automatiquement les réglages globaux GitHub, les secrets ou les apps RECETTE. Incident de session/Invalid origin : hors correctif général demandé ; si réellement bloquant pour A, qualifier le lien et STOP pour arbitrage plutôt que contourner l'authentification.
-
-Les permissions ne créent pas les fonctionnalités. Pas de nouveau service CI/CD, issues, administration, création/suppression de dépôt, bypass, force push, modification de protections ou merge implicite. GitHub App commune à plusieurs utilisateurs par lane, installations distinctes selon le consentement ; pas de copie des credentials personnels Morris pour d'autres Pilotes.
-
-### 3.3 Contrat technique et preuves
-
-Code 4902f21a, sous web/src/domains/integrations : github-app-config.ts (b51599c0), github-app-user-oauth.ts (586a9ab6), real-github-provider.ts (e726e263), resource-service.ts (9dc101d8). App/lane et installation/owner/repo fixes, allowlists campagne, pagination per_page=100 sans parcours complet, assertion sandbox, lecture installation prioritaire ; certains accès ignorent pilotId. Cause exacte du seul dépôt visible en usage non démontrée. Examiner routes OAuth, stockage et renouvellement des jetons, modèles integrationAuthorizations/authorizedRepositories/projectGitLinks, clés d'identité installation et caches, permissions effectives et consommateurs. Réutiliser les objets existants ; aucune migration ou nouveau modèle sans GO. Remplacer les contraintes de campagne par des contrôles d'identité et droits effectifs, jamais simplement les supprimer. Une lecture refusée sous identité du Pilote ne bascule pas sur un jeton installation plus privilégié. Vérifier les droits selon les opérations ; ne pas inférer l'accès à une opération spécifique de la seule visibilité d'un repo ou d'un booléen push. Lane et identité App restent isolées.
-
-Acceptation : deux Pilotes aux ressources distinctes et communes, plusieurs dépôts/installations, inventaire vide, pagination complète, refresh/retrait, autorisation expirée, repo non autorisé, accès croisé refusé, pas de fuite par cache ou références D8, cible écriture contrôlée, aucun token dans UI/log/handoff. Tests substitués sur chemin propriétaire et tests authentifiés read-only seulement sous mandat et identités disponibles. Si schéma/architecture ne permettent pas cette isolation, STOP avant contournement.
-
-## 4. Axe B — Disponibilité opérationnelle (VALIDATED BY MORRIS)
-
-| ID | Orientation validée |
-| --- | --- |
-| B01 | Usage nominal Nora LIVE, Git REAL, Cursor LIVE lorsque configurés ; aucune bascule silencieuse en simulation. |
-| B02 | Dégradation indépendante ; capacité indisponible explicitement, sans blocage systématique des autres capacités. |
-| B03 | Configuration durable propre à chaque lane, racine workspace provisionnée, pas d'armement par scénario. |
-| B04 | Administration credentials, comptes, MCP et outils Cursor hors Studio ; Studio transmet, supervise et restitue. |
-
-Mode test explicitement sélectionné et provenance conservée. DEV nominal comme RECETTE et futur STABLE ; pas d'effet réel par l'intégrateur. Les projets et les capacités indépendantes restent utilisables. Contrôles de sécurité/budget légitimes conservés. Configurations manquantes/invalides : diagnostic clair ou refus de démarrage selon criticité, sans lecture des secrets d'une autre lane.
-
-Code : cursor-sdk-adapter.ts (0f1d1480) retourne SCRIPTED hors LIVE ; github-provider.ts (e4c57f43) retourne SCRIPTED hors REAL ; nora-adapter.ts (ec0c3c61) comporte des chemins D8 simulés conditionnés à SFIA_REALIZATION_ANALYSIS_LIVE. Qualifier les résolveurs et scripts de démarrage existants, pas de refonte D8 : assurer mode nominal explicite et absence de substitution silencieuse, sans anticiper le traitement des résultats. Pas de nouveau dashboard ni preflight MCP. Respecter ENV-01 : ports 3100/3200, worktrees/builds, DB/rôles, volumes, sessions et secrets séparés ; racine durable dédiée hors temp fragile, vérification des chemins. Collision cookies localhost = réserve existante, mitigation profils séparés, exit avant STABLE ; ne pas déclarer isolation session prouvée. Préserver RECETTE sans modification. Les credentials locaux d'un exécuteur ne sont pas réputés multi-Pilote ; limite d'exploitation à qualifier, pas d'usurpation d'identité.
-
-Acceptation : modes réels explicitement configurés, valeur manquante/incorrecte et service indisponible sans réussite fictive, tests SCRIPTED isolés, fonctionnalités indépendantes, redémarrage et provisionnement durable vérifiés sur DEV autorisé ; aucun changement RECETTE.
-
-## 5. Axe C — Mandat exact et autorité (VALIDATED BY MORRIS)
-
-| ID | Orientation validée |
-| --- | --- |
-| C01 | Deux situations seulement : mission sans dépendance Git, mission nécessitant Git. Lecture, écriture, publication sont des opérations du mandat, pas des catégories fonctionnelles supplémentaires. |
-| C02 | Nora définit objectifs, résultats, contraintes, périmètre, exclusions, critères et STOP ; Cursor choisit sa démarche dans ces limites. Pas de prescription artificielle de tous les fichiers/commandes. |
-| C03 | Confirmation Oui/Non de la version exacte ; aucune autorisation implicite, pas de READY. Une modification matérielle nécessite autorité applicable à la nouvelle version. |
-| C04 | Contrôles factuels Studio : identité/propriété, contrat courant/empreinte, décision, intervention, droits, restrictions, concurrence, STOP, transmission. Un seul moteur D6. |
-| C05 | Responsabilité documentaire première du Pilote, Nora conseille ; Studio ne fait respecter que les restrictions explicites et techniquement opposables. Pas de moteur de fraîcheur/propagation documentaire. |
-| C06 | Contrat intégral inspecté et autorisé = contenu transmis ; métadonnées de lancement distinctes ; preuve à la frontière SDK puis preuve LIVE sous N06. |
-
-C01 : aucun Git imposé pour une mission qui n'en a pas besoin, y compris au titre d'une restitution artificielle. Si la mission prévoit une action Git, même lecture seule ou publication de preuves, elle nécessite Git ; cette qualification n'autorise pas automatiquement toute opération Git. Le mandat décrit ressources et opérations pertinentes. Une publication de handoff/preuve est une mutation, distincte d'une modification du code métier. Les trois types de restitution existants restent identifiables, applicables selon mission et autorité ; absence/N/A honnête, pas de suppression anticipée ni refonte des collecteurs D8. Si adaptation du format canonique indispensable, préserver versionnement et lecture historiques ; STOP si décision structurante nécessaire. Ne pas recalculer les empreintes des anciens contrats.
-
-C05 : distinguer source consultée, référence requise par l'instruction et restriction explicitement opposable. Publication V4 n'invalide pas automatiquement une mission autorisée sur V3. Si restriction exige dernière version applicable, vérifier cette condition lorsqu'elle est formellement représentée ; la cohérence générale demeure un arbitrage du Pilote. Ne pas réactiver le contrôle global des sources consultées. R24 : identifier la représentation propriétaire existante, établir les protections applicables avant N06 ; si insuffisante, réserve bloquante et arbitrage, pas de nouveau moteur par anticipation.
-
-Code : restitution-obligations.ts (5b1031c5) ajoute create_branch/commit/push dès destination résolue, bloque sans repo ou commit/push et contrôle les refs ; cursor-attempt-service.ts (466a4c3e) consomme publicationOps pour needsWrite et vérifie préparation/confirmation/dispatch/post-claim ; mandate-applicability.ts (9e3b452e) ancien contrôle D4 non nominal ; cursor-authority.ts (391a68f8) D6 ; technical-contract-fingerprint.ts (19e6413e), projectIntegralContract/projectCursorTransmission, SDK. Vérifier tous les consommateurs, distinction dépôt/ref/base/branche/chemins/ops suffisamment bornés et choix technique laissé à Cursor dans les limites. Aucun ajout automatique de permissions. Base Git vérifiée selon la condition réellement mandatée, pas seulement présence parmi les têtes de refs. L'identité Git Cursor reste distincte ; le prompt et cwd ne démontrent pas un confinement système. Ne pas déclarer contrôles applicatifs = sandbox SDK.
-
-Acceptation : sans Git, lecture seule et écriture explicitement autorisée (cas de tests internes, pas 3 catégories UX), publication de preuves seule, refus cible inconnue/non autorisée ou divergente, droits révoqués, restrictions explicites pertinentes et source seulement consultée non bloquante, contrat historique/empreinte modifiée refusés, exactitude du payload UTF-8 et corrélation décision/contrat/version/tentative à la frontière substituée. Aucun dispatch pour clarifier le mandat. R07/R10 et réception réelle à qualifier en N06/N07.
-
-## 6. Axe D — Exécution, supervision et reprise (VALIDATED BY MORRIS, borné N05)
-
-| ID | Orientation validée |
-| --- | --- |
-| D01 | Parcours simple : disponible, confirmation, refus ou autorisation, transmission, prise en charge, terminaison observée ; états propriétaires existants réutilisés. |
-| D02 | Suivi factuel selon les observations réellement disponibles, sans pourcentage/activité inventés. UI existante fiabilisée, pas de refonte. |
-| D03 | Le Pilote pilote ; Cursor agit dans son mandat, Nora conseille, Studio observe. Pas d'orchestration autonome d'arbitrages humains. |
-| D04 | Refus avant lancement distinct de STOP demandé et arrêt confirmé. STOP ne vaut pas rollback ; préserver les effets déjà produits. |
-| D05 | Un bouton Actualiser, qui relit/interroge/réconcilie la même tentative selon son état ; jamais de nouveau dispatch. Reprendre/Relancer à la demande du Pilote, sous autorité applicable et absence de double effet. |
-| D06 | Fin technique distincte de réception : Nora recommande, Pilote arbitre dans le chat, état durable de résultat. Pas de boutons accepter/refuser/valider ni inscription systématique des réceptions au Journal des décisions ; traçabilité interne conservée. **Orientation cible validée, réalisation/qualification différées.** |
-
-D05 : distinction interne observation/réconciliation non exposée en actions concurrentes. Si ACK perdu ou état inconnu, actualiser la même tentative, ne pas annoncer un échec ni lancer à nouveau ; pas de relance automatique. Une reprise avant effet exige absence d'envoi établie et autorité courante ; après arrêt/échec nouvelle réalisation selon mandat et décision, pas de doublon. STOP demandé non confirmé doit rester explicite. Pas de simulation de réussite.
-
-Code : cursor-attempt-service.ts (466a4c3e) refuseCursorExecution persiste CANCELLED + CURSOR_EXECUTION_REFUSAL, réconciliation CAS/claim et idempotencyKey ; components/figma/realization-followup.ts (f4a79af6) peut projeter « Tentative préparée » après refus, action reconcile distincte ; adapter SDK (0f1d1480) distingue STOP demandé et observation. Examiner les consommateurs réels, ne pas déduire qu'un CANCELLED est toujours un refus : décision et faits de tentative font foi. Corriger l'état affiché et les retours concurrents selon état réellement persisté, sans nouvelle machine à états.
-
-Acceptation : refus sans Oui/dispatch, nouvelle préparation possible sans effacer l'ancien refus, actualisation idempotente et non-mutative côté fournisseur, ACK perdu/état inconnu, concurrence double clic/claim/réconciliation, STOP non confirmé vs confirmé, accès rapport révoqué sans fuite. R34 : lecture seule autorisée dans un mandat distinct ou explicitement borné à la RECETTE existante, tentative Procura efx_6f9363e5, V1, décision, absence d'appel/dispatch et nouvelle préparation ; aucune modification de données, pas de confirmation popup. Si inaccessible, NON OBSERVÉ et réserve. D06 : ne pas construire le workflow de réception maintenant ; vérifier seulement absence de confusion entre fin/acceptation dans le périmètre exercé.
-
-## 7. Axe E — Restitutions opérationnelles et preuves (DEFERRED BY MORRIS)
-
-Hors périmètre de construction du lot 2. Conserver rapport SDK original, Review Handoff produit et productions/manifeste Git lorsque applicables. Qualification de la réception effective, collecte, intégrité des pièces, analyse Nora, réception conversationnelle et rationalisation des restitutions lors de N06/N07 ou après observation pertinente. Ne pas confondre ce Review Handoff produit avec le handoff SFIA v2.6 de construction.
-
-R07/R10 OPEN — preuve réelle différée. Six échecs historiques rapportés au lot 1 : cinq ml5-c4-triple-restitution (D8, collecte concurrente, détachement, révocation, pièce inaccessible) et C6 publication-nora-cloture (focus/révision et condition UNQUALIFIED). Ne pas les déclarer tous préexistants, résolus ou hors risque. Seulement les protections d'accès, révocation, concurrence ou autorité indispensables avant effet réel sont IN au titre A/C/D ; autres anomalies restent ouvertes avec exit N06/N07 et revue Morris. Pas de changement d'assertion pour obtenir PASS. Si protection bloquante non démontrée, STOP N06, même si E différé.
-
-## 8. Cartographie des réserves et conditions de sortie
-
-| Réserves | Traitement |
-| --- | --- |
-| R13, R25 | A/B/C : inventaire dynamique, droits effectifs, disponibilité |
-| R14, R16 | SUPERSEDED ; non-régression du remplacement, pas de READY/C5 |
-| R17, R30, R34 | D : refus, état, preuve read-only Procura ; conversation transverse distincte |
-| R24 | C : restriction explicite, préalable N06, pas de moteur automatique |
-| R26–R27 | B : modes et provisioning |
-| R31 | A/D : concurrence, révocation, non-fuite |
-| R32 | C/D : exactitude mandat, Git, transmission |
-| R07–R10 | Acquis du lot 1 préservés ; cohérence des obligations IN ; qualité et restitution réelles différées |
-| R28, R35 | Documentation as-built, sécurité et limites selon impact ; pas de clôture globale |
-| R12, reliquats R17/R22/R23 | Chantier conversationnel transverse distinct, NO BUILD GO |
-| C6 et cinq échecs historiques | Analyse ciblée des protections nécessaires ; sinon report explicite, pas de claim de résolution |
-
-Cette cartographie complète le registre N05 sans modifier ses statuts à elle seule. N01–N04 restent dans leur propre registre ; acquis du lot 1 préservés.
-
-## 9. Organisation intégrée, impacts et qualification
-
-Cycle Delivery / INC, profil Critical proposé pour risque d'isolation multi-Pilote, identité Git et autorité au point d'effet. Pas de Critical par confort. Un intégrateur, diagnostic initial ciblé, A/B et C éventuellement en sous-travaux non concurrents sur les mêmes fichiers, D et intégration commune ; tests, docs et preuves dans le lot. Pas de micro-cycles artificiels.
-
-| Zone | Impact / limite |
-| --- | --- |
-| Git/OAuth/API/D9 | Élevé : identités, tokens, pagination, droits et routes ; préserver contrat des consommateurs |
-| Configuration/runtime | Modes, scripts, racines, isolation ENV-01 ; aucun croisement de lanes |
-| D6/D7/contrat/SDK | Élevé : exactitude, compatibilité, mandat et point d'effet ; pas de nouveau moteur |
-| UI de suivi | Ajustement ciblé de l'existant, contrat visuel et captures avant/après ; pas de refonte Figma |
-| PostgreSQL | Réutilisation des modèles, pas de migration, reset, backfill, nouvelle persistance sans GO |
-| D8/D9 résultats | Interfaces de sécurité seulement ; E et D06 aval OUT |
-
-Preuves : inventaire et isolation multi-Pilotes, révocation/cache, modes et dégradation indépendante, mandat avec/sans Git et permissions effectives, restriction opposable, empreintes et payload, refus et actualisation sans nouveau send, concurrence et STOP, non-régression lot 1. Tests unitaires + intégration PostgreSQL isolée + transports substitués au point d'effet propriétaire + navigateur authentifié si possible, captures ciblées. Distinguer DOCUMENTED / IMPLEMENTED / COVERAGE VERIFIED / BEHAVIOR PROVEN et LIVE/REAL ; jamais DETERMINISTIC PROVEN = READY FOR REAL. Aucune preuve LIVE Cursor métier par l'intégrateur ; preuve réelle N06/N07 sous gate distinct. Tests de sécurité bloquants non PASS => pas de readiness. Anciennes preuves, historiques et bases préservés.
-
-## 10. Mandat de construction et gates (contrat Cursor distinct)
-
-Morris demande après publication de ce registre un prompt Cursor SFIA v2.6 en texte brut et la publication du candidat source correspondant au runtime DEV, en plus du handoff. Branche technique proposée dans le cadrage validé : fix/next-contract-reliability-experience à 4902f21a ; toute divergence réelle STOP. Publication du seul lot sur cette branche (commit/FF push, jamais main) et livraison DEV exactes, suivant le mandat instancié. Aucun artefact .next/node_modules, dumps, secrets ni données de runtime commis : publication du **code source exact testé/construit/servi**, manifeste non secret, SHA/arbre web et web/src, build, port, PID, schéma, smoke, rollback, vérification distante ; pas de publication de binaires par défaut. RECETTE d7308336 et STABLE protégées. NO RELEASE, source unique version existante, delivery-history append-only, pas de version officielle attribuée.
-
-Handoff SFIA v2.6 Full, required / publish-in-cycle, .tmp-sfia-review/chatgpt-review.md réinitialisé, mono-cycle, créations intégrales et modifications par diff/sections, preuves et limites, date/heure. Publication séparée sur sfia/review-handoff, seul sfia-review-handoff/latest-chatgpt-review.md, commit mono-fichier FF, relecture SHA/fichier distant, retour branche technique. L3 handoff n'est pas le mandat du push projet. Pas de PR, merge, force push, suppression, modification des chemins méthode protégés, adoption, effet métier réel, migration ou RECETTE. STOP si choix architecture/persistance nouveau, permissions non maîtrisées, protection non démontrée ou base divergente ; remonter à Morris.
-
-Créer dans le cycle technique le suivi vivant `suivi-remediation-disponibilite-autorite-realisation.md` sur la branche technique, avec registre des travaux, preuves, réserves, décisions, checkpoints et exit ; ne pas créer un second registre normatif. Synchroniser les sources Next impactées et l'historique de delivery dans le même lot ; les modifications normatives non couvertes nécessitent un GO D2. Relire le cadrage à sa ref publiée et ne pas fusionner toute la branche documentaire par inertie. Le présent registre trace les orientations, pas les preuves futures.
-
-**Gate de sortie :** revue intégrée du candidat exact, protections démontrées ou réserve bloquante explicitée, restitution complète des travaux, réception Morris. Puis cadrage du chantier transverse conversationnel ; N06 distinctement autorisé après protections applicables établies. Aucun verdict ADOPTED, release ou gate L5 global.
+  it("does not read with the installation token after a user denial", async () => {
+    const calls: string[] = [];
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      calls.push(url);
+      return new Response(JSON.stringify({ message: "no" }), { status: 403 });
+    });
+    const provider = new RealGitHubReadProvider(
+      {
+        appId: GITHUB_APP_EXPECTED_APP_ID,
+        installationId: "1",
+        privateKeyPem: "unused",
+        allowedFullName: "acme/private",
+        allowedFullNames: ["acme/private"],
+        allowedWriteFullNames: [],
+        expectedOwner: "acme",
+        lane: "DEV",
+        meta: { source: "test" },
+      } as never,
+      fetchImpl as unknown as typeof fetch,
+    );
+    provider.userTokenForTests = async () => "user-token";
+    await expect(provider.getRefSha("pilot-a", "acme/private", "main")).rejects.toThrow(/FORBIDDEN|403/);
+    expect(calls.some((url) => url.includes("/access_tokens"))).toBe(false);
+    expect(calls.some((url) => url.includes("user-token"))).toBe(false);
+    expect(calls.length).toBe(1);
+  });
+});
 ```
 
-## Diff utile du code et de l'historique
+## Diff 422b0ff0..c1d77070
 
 ```diff
+diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/suivi-remediation-disponibilite-autorite-realisation.md b/projects/sfia-studio-next/construction/chantiers-actifs/suivi-remediation-disponibilite-autorite-realisation.md
+index 371e62bd..3f8c0230 100644
+--- a/projects/sfia-studio-next/construction/chantiers-actifs/suivi-remediation-disponibilite-autorite-realisation.md
++++ b/projects/sfia-studio-next/construction/chantiers-actifs/suivi-remediation-disponibilite-autorite-realisation.md
+@@ -1,29 +1,49 @@
+ # Suivi — disponibilité et autorité de réalisation
+
+-Date : 07/12/2026. Version 0.1. Document opérationnel, non normatif.
++Date : 07/12/2026. Version 0.2. Document opérationnel, non normatif.
+
+ Référentiel : `cadrage-remediation-disponibilite-autorite-realisation.md`, ref `d5684df4c72b8ea75f23f1cf2cbe8226bf44f6b9`, blob `02449c9a3c66a7087d0fd92ebce06b5768054432`.
+
+-Base technique : `4902f21a7abcff0e896206729a29cc6f724e9ee9`. Le SHA du candidat est celui du commit qui contient ce suivi.
++Base de cette complétion : `422b0ff0bbf078c9da3f3a6901b753c38ab5dbf4`. Le SHA du candidat est celui du commit qui contient ce suivi.
+
+ ## État
+
+-N05 ACCEPTED BY MORRIS WITH RESERVES. Macro-lot 1 reçu avec réserves. Macro-lot 2 en construction. N06 NOT AUTHORIZED. Axe E : DEFERRED TO N06/N07 QUALIFICATION. D06 : orientation validée, réalisation différée. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
++N05 ACCEPTED BY MORRIS WITH RESERVES. Macro-lot 1 reçu avec réserves. Macro-lot 2 en complétion intégrée A–D. N06 NOT AUTHORIZED. Axe E : DEFERRED TO N06/N07 QUALIFICATION. D06 : orientation validée, réalisation différée. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+-## Travaux
++## Findings
+
+-| Axe | Statut |
++| Finding | Traitement |
+ | --- | --- |
+-| A Inventaire | L'inventaire REAL retient les dépôts de l'installation, plus le seul dépôt de campagne. Une installation sans dépôt reste vide. Le propriétaire de campagne n'est plus exigé pour une installation vue par le jeton utilisateur. L'application GitHub n'est pas ouverte au public. |
+-| B Modes | Non reconstruit dans ce cycle. Les modes de test restent explicites. Limite : pas de nouveau résolveur de disponibilité. |
+-| C Mandat | Une mission sans Git n'est plus bloquée par l'absence de dépôt. Les opérations de publication ne sont ajoutées que pour une mutation déclarée. Les obligations canoniques ne sont pas réécrites. |
+-| D Suivi | Un refus humain avant envoi s'affiche comme un refus. Le bouton visible est Actualiser. Il interroge la même tentative. |
++| F01 Identité Git | Les lectures produit utilisent le jeton utilisateur du Pilote. Un refus 401 ou 403 ne bascule pas vers le jeton d'installation. |
++| F02 Inventaire | Les installations accessibles de l'application de la lane sont énumérées. Les dépôts sont paginés. Une liste vide reste vide. L'allowlist de campagne ne filtre plus les lectures. Les écritures restent derrière la liste d'écriture et le drapeau documentaire. |
++| F03 Modes | Un mode GitHub ou Cursor absent ou inconnu lève une indisponibilité. Le mode de qualification doit être explicite. Nora sans clé ne produit plus une réponse simulée. |
++| F04 Mandat | Une lecture Git ne reçoit plus `create_branch`, `commit` et `push`. Ces opérations restent réservées à une mutation déclarée. |
++| F05 Base Git | Le SHA exigé doit être celui de la référence mandatée. Sa présence sur une autre référence ne suffit pas. |
++| F06 Refus | L'affichage du refus dépend du fait `CURSOR_EXECUTION_REFUSAL`. Un statut annulé avec une autre décision ne devient pas un refus. |
++| F07 Actualiser | Le libellé visible est Actualiser. Il relit ou réconcilie la même tentative. Il ne crée pas d'envoi. |
++| F08 Preuves | Les tests unitaires traversent les services concernés avec un transport substitué. Ils ne prouvent pas un OAuth réel multi-utilisateur. |
++| F09 Suivi | Ce document décrit le comportement de la complétion, pas seulement la livraison partielle précédente. |
++
++## Axes
++
++| Axe | Réalisation |
++| --- | --- |
++| A | Inventaire dynamique de l'application de la lane, pagination, identité utilisateur en lecture, écritures encore bornées par la liste d'écriture. L'application n'est pas ouverte au public. |
++| B | Modes explicites. La configuration DEV observée est Git `real`, Cursor `LIVE`, Nora avec clé présente. Aucun nouveau tableau de bord. Les credentials Cursor restent hors Studio. |
++| C | Mission sans Git non bloquée par un dépôt. Lecture sans opérations de publication. SHA lié à la référence mandatée. Les trois restitutions restent. Les contrats enregistrés ne sont pas réécrits. |
++| D | Refus raccordé au fait propriétaire. Actualiser unique côté libellé. STOP demandé et STOP confirmé restent distincts. |
+ | E / D06 | Non construits. |
+
+-## Preuves
++## R34
++
++Lecture seule sur la base RECETTE, sans changement de session, de runtime ou de données.
++
++Tentative `efx_6f9363e5-431d-4e09-b837-f9d9b81b3905`, projet `proj_5b3c6334-f42a-44cd-b157-17e50ca04256`, statut `CANCELLED`, décision `dec_7546e240-b731-41e5-b6d2-2a7099bb8d31`, nature `CURSOR_EXECUTION_REFUSAL`. Aucun `runId` et aucun `sendRequestedAt` sur cette tentative. Aucune décision `CURSOR_EXECUTION_MANDATE` n'est rattachée à cette tentative. Une seconde tentative du même projet est aussi un refus enregistré : `efx_2ba4de64-6848-45ae-ba7b-2638fcf1764b`. Aucun clic et aucun dispatch n'ont été faits.
++
++## Limites
+
+-À compléter par le Review Handoff du cycle. RECETTE non modifiée. Aucun dispatch métier.
++R24 reste ouverte. Les conditions d'arrêt textuelles existent. Aucun prédicat de version documentaire n'est contrôlé au point d'effet, et aucun moteur de dépendances n'a été ajouté. L'isolation multi-Pilote de Cursor n'est pas démontrée par les credentials locaux. L'ouverture publique de l'application GitHub reste une action Morris. N06 n'est pas autorisé.
+
+ ## Sortie
+
+-Revue Morris sur DEV. N06 reste non autorisé. Le chantier conversationnel Nora / Studio reste distinct.
++Revue ChatGPT puis réception Morris sur DEV. Le chantier conversationnel Nora / Studio reste distinct.
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 32598482..ad55a69f 100644
+index ad55a69f..5e1290d6 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
 @@ -1,4 +1,10 @@
--## ÉTAT COURANT — 07/12/2026 — puces du contrat dans l'exécution
-+## ÉTAT COURANT — 07/12/2026 — disponibilité et autorité de réalisation
+-## ÉTAT COURANT — 07/12/2026 — disponibilité et autorité de réalisation
++## ÉTAT COURANT — 07/12/2026 — complétion disponibilité et autorité
 +
-+Base immédiate `4902f21a7abcff0e896206729a29cc6f724e9ee9`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
++Base immédiate `422b0ff0bbf078c9da3f3a6901b753c38ab5dbf4`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 +
-+L'inventaire Git n'est plus réduit au dépôt de campagne. Une mission sans Git n'exige pas de destination. Un refus avant envoi n'est plus présenté comme une tentative préparée. L'axe E et la réception D06 ne sont pas construits. RECETTE n'est pas modifiée.
++Les lectures Git produit passent par le jeton utilisateur du Pilote. Un refus de ce jeton ne déclenche pas le jeton d'installation. L'inventaire parcourt les installations de l'application de la lane et toutes les pages de dépôts. Une sélection vide reste vide. Une lecture Git n'ajoute plus d'opérations de publication. Un mode GitHub ou Cursor absent ou inconnu n'est plus traité comme un mode de qualification. Le refus affiché vient du fait `CURSOR_EXECUTION_REFUSAL`. L'action visible de suivi est Actualiser, sur la même tentative. L'axe E et la réception D06 ne sont pas construits. RECETTE n'est pas modifiée. Une lecture seule y a observé le refus Procura `efx_6f9363e5-431d-4e09-b837-f9d9b81b3905`.
 +
-+## Checkpoint — 07/12/2026 — puces du contrat dans l'exécution
++## Checkpoint — 07/12/2026 — disponibilité et autorité, livraison partielle
 
- Base immédiate `0718ebf7951180f9c3806527febb8e5f0ed0a4f7`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+ Base immédiate `4902f21a7abcff0e896206729a29cc6f724e9ee9`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
 diff --git a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
-index 8e8d886b..ae5e5103 100644
+index ae5e5103..65ab44f0 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
 +++ b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
-@@ -1199,6 +1199,11 @@ export function CursorRealizationSurface(props: {
+@@ -72,6 +72,7 @@ type AttemptRow = {
+   fingerprint: string;
+   correlationKey: string;
+   decisionId: string | null;
++  refused?: boolean;
+   live: {
+     terminalStatus?: string | null;
+     reportStatus?: string | null;
+@@ -1199,11 +1200,7 @@ export function CursorRealizationSurface(props: {
        handoffAvailability: heroTriple?.handoff.availability,
        productionsAvailability: heroTriple?.productions.availability,
        currentAccessAuthorized: heroTriple?.sdk.currentAccess === "authorized" && heroTriple.handoff.currentAccess === "authorized" && heroTriple.productions.currentAccess === "authorized",
-+      refused:
-+        followedAttempt.status === "CANCELLED" &&
-+        Boolean(followedAttempt.decisionId) &&
-+        !followedAttempt.live.sendRequestedAt &&
-+        !followedAttempt.live.runId,
+-      refused:
+-        followedAttempt.status === "CANCELLED" &&
+-        Boolean(followedAttempt.decisionId) &&
+-        !followedAttempt.live.sendRequestedAt &&
+-        !followedAttempt.live.runId,
++      refused: followedAttempt.refused === true,
        observations: heroObservations,
        terminalObservedAt: terminalBound({
          observations: heroObservations,
-@@ -2160,7 +2165,7 @@ export function CursorRealizationSurface(props: {
-                       disabled={busy}
-                       onClick={() => void reconcileAttempt(focusAttempt.attemptId)}
+@@ -1252,6 +1249,7 @@ export function CursorRealizationSurface(props: {
+           handoffSha={triple?.handoff.commitSha ?? null}
+           source={{
+             status: followedAttempt.status,
++            refused: followedAttempt.refused === true,
+             mode: followedAttempt.plan.effectProviderMode ?? null,
+             runId: followedAttempt.live.runId,
+             agentId: followedAttempt.live.agentId,
+@@ -2088,6 +2086,7 @@ export function CursorRealizationSurface(props: {
+                         sendRequestedAt: focusAttempt.live.sendRequestedAt,
+                         observationState: focusAttempt.live.observationState,
+                         preEffectRefusal: focusAttempt.live.preEffectRefusal,
++                        refused: focusAttempt.refused === true,
+                       })}
+                     </p>
+                     {preEffectResumeOpen(focusAttempt) ? (
+@@ -2126,7 +2125,7 @@ export function CursorRealizationSurface(props: {
+                       data-testid={`attempt-refresh-collection-${focusAttempt.attemptId}`}
+                       onClick={() => void refreshCollection(focusAttempt.attemptId)}
                      >
--                      Réconcilier
+-                      Actualiser la collecte
 +                      Actualiser
                      </button>
-                   ) : null}
-                   {focusAttempt.status === "DISPATCHED" ? (
+                   </div>
+                 ) : (
 diff --git a/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx b/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx
-index e7f0c347..b84a7a59 100644
+index b84a7a59..faa22783 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx
 +++ b/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx
-@@ -296,7 +296,7 @@ export function RealizationFollowup(props: Props) {
+@@ -295,8 +295,8 @@ export function RealizationFollowup(props: Props) {
+                 {view.action === "stop" ? (
                    <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-stop" disabled={props.busy} onClick={() => props.onAction("stop")}>Demander STOP</button>
                  ) : null}
-                 {view.action === "reconcile" ? (
--                  <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-reconcile" disabled={props.busy} onClick={() => props.onAction("reconcile")}>Réconcilier</button>
-+                  <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-reconcile" disabled={props.busy} onClick={() => props.onAction("reconcile")}>Actualiser</button>
+-                {view.action === "reconcile" ? (
+-                  <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-reconcile" disabled={props.busy} onClick={() => props.onAction("reconcile")}>Actualiser</button>
++                {view.action === "reconcile" || view.action === "refresh" ? (
++                  <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid={view.action === "refresh" ? "followup-action-refresh" : "followup-action-reconcile"} disabled={props.busy} onClick={() => props.onAction(view.action === "refresh" ? "refresh" : "reconcile")}>Actualiser</button>
                  ) : null}
                  {view.action === "resume" ? (
                    <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-resume" disabled={props.busy} onClick={() => props.onAction("resume")}>Reprendre la réalisation</button>
-diff --git a/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts b/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts
-index f4a79af6..69fccdd3 100644
---- a/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts
-+++ b/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts
-@@ -38,6 +38,8 @@ export type FollowupSource = {
-   runId?: string | null;
-   agentId?: string | null;
-   authorized?: boolean | null;
-+  /** Human refusal of this attempt. A cancelled status alone is not a refusal. */
-+  refused?: boolean | null;
-   sendRequestedAt?: string | null;
-   ackReceivedAt?: string | null;
-   runObservedAt?: string | null;
-@@ -142,6 +144,19 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
-   const reserves = [input.sdkReason, input.handoffReason, input.productionsReason, input.interpretation]
-     .filter((item): item is string => Boolean(item));
+@@ -306,8 +306,8 @@ export function RealizationFollowup(props: Props) {
+                 ) : null}
+               </div>
+               <div className="fig-followup-actions fig-followup-actions-secondary">
+-                {followupCollects(view.kind) ? (
+-                  <button type="button" className="fig-followup-button" data-testid="followup-action-refresh" disabled={props.busy} onClick={() => props.onAction("refresh")}>Actualiser la collecte</button>
++                {followupCollects(view.kind) && view.action !== "refresh" && view.action !== "reconcile" ? (
++                  <button type="button" className="fig-followup-button" data-testid="followup-action-refresh" disabled={props.busy} onClick={() => props.onAction("refresh")}>Actualiser</button>
+                 ) : null}
+                 <button type="button" className="fig-followup-button" data-testid="followup-results" onClick={props.onResults}>Voir les résultats</button>
+               </div>
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
+index ec0c3c61..f6f8ebe0 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
+@@ -2811,18 +2811,17 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
 
-+  if (input.refused) {
-+    return view({
-+      kind: "launch",
-+      badge: "Refusée",
-+      title: "Réalisation refusée",
-+      description: "Le Pilote a refusé cette tentative. Aucune transmission n'a été engagée.",
-+      headline: "Réalisation refusée",
-+      situation: "Le refus est enregistré. Aucune transmission n'a été engagée.",
-+      reminder: "Une nouvelle préparation peut être demandée. Elle ne réautorise pas celle-ci.",
-+      action: null,
-+      tone: "neutral",
-+    }, availableCount, reserves);
+   const key = process.env.OPENAI_API_KEY?.trim();
+   if (!key) {
+-    if (!isDevLane()) {
+-      return stampCkiDelivery(
+-        boundaryFail(
+-          generationId,
+-          "NORA_LIVE_KEY_REQUIRED outside DEV (no silent FAKE fallback)",
+-          policy,
+-        ),
+-        input.ckiDelivery,
+-        false,
+-      );
+-    }
+-    return stampCkiDelivery(await fixtureReply(input, generationId, policy), input.ckiDelivery, true);
++    return stampCkiDelivery(
++      boundaryFail(
++        generationId,
++        isDevLane()
++          ? "Nora indisponible — clé absente. Aucune simulation n'est substituée."
++          : "NORA_LIVE_KEY_REQUIRED outside DEV (no silent FAKE fallback)",
++        policy,
++      ),
++      input.ckiDelivery,
++      false,
++    );
+   }
+
+   // ENV-01 — refuse LIVE when key fingerprint violates lane policy (no cross-lane fallback).
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts b/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts
+index 8b80a08d..134dd204 100644
+--- a/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts
++++ b/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts
+@@ -183,6 +183,20 @@ function mergeTripleRestitution(
+   };
+ }
+
++export function executionRefusalRecorded(input: {
++  status?: string | null;
++  decisionId?: string | null;
++  effectConditions?: string | null;
++}): boolean {
++  if (input.status !== "CANCELLED" || !input.decisionId) return false;
++  try {
++    const parsed = JSON.parse(input.effectConditions || "null") as { kind?: string } | null;
++    return parsed?.kind === "CURSOR_EXECUTION_REFUSAL";
++  } catch {
++    return false;
 +  }
-   if (input.preEffectResume) {
-     return view({
-       kind: "pre_effect",
-@@ -231,7 +246,7 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
-       description: "L'observation est insuffisante. Cela n'établit ni la fin ni l'échec.",
-       headline: "État à confirmer",
-       situation: "L'observation est insuffisante. Cela n'établit ni la fin ni l'échec.",
--      reminder: "Réconcilier interroge la même tentative.",
-+      reminder: "Actualiser interroge la même tentative. Cela ne crée pas d'envoi.",
-       action: "reconcile",
-       tone: "warn",
-     }, availableCount, reserves);
++}
++
+ export function attemptSituation(input: {
+   status?: string | null;
+   mode?: string | null;
+@@ -192,8 +206,12 @@ export function attemptSituation(input: {
+   runId?: string | null;
+   sendRequestedAt?: string | null;
+   observationState?: string | null;
++  refused?: boolean | null;
+   preEffectRefusal?: { resumeOpen?: boolean; code?: string | null } | null;
+ }): string {
++  if (input.refused) {
++    return "Le Pilote a refusé cette tentative. Aucune transmission n'a été engagée.";
++  }
+   if (input.preEffectRefusal?.resumeOpen) {
+     return input.preEffectRefusal.code === "AUTHENTICATION_REJECTED"
+       ? "La réalisation n'a pas démarré. L'authentification auprès de Cursor a été refusée. Votre autorisation reste enregistrée."
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
+index 466a4c3e..4adcd7e1 100644
+--- a/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
++++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
+@@ -28,7 +28,7 @@ import { historicalPreEffectCorrelation, startupRefusalFromPhase } from "./curso
+ import { isClaimActive, readClaim, releaseClaim, writeClaimInto } from "./claim-lease";
+ import { contractStatusAdmitsExecution } from "./contract-execution-admission";
+ import { continuityTestHooks, lockRealization } from "./realization-continuity";
+-import { mergeAttemptProjection, type AttemptObservation } from "./attempt-observation";
++import { executionRefusalRecorded, mergeAttemptProjection, type AttemptObservation } from "./attempt-observation";
+ import { restrictIncomingContent } from "./handoff-integrity";
+ import { HANDOFF_MAX_BYTES, MANIFEST_MAX_BYTES, PRODUCTION_MAX_BYTES, SDK_REPORT_MAX_BYTES, canonicalGitHubRepository } from "./restitution-format";
+ import { sdkOriginalFromAdapterText } from "./triple-restitution";
+@@ -2729,6 +2729,7 @@ export async function getCursorAttempt(input: {
+     status: row.status,
+     fingerprint: row.fingerprint,
+     decisionId: row.decisionId,
++    refused: executionRefusalRecorded(row),
+     correlationKey: row.correlationKey,
+     plan: JSON.parse(row.planJson) as CursorExecutionPlan,
+     live,
+@@ -2758,6 +2759,7 @@ export async function listCursorAttempts(input: {
+     fingerprint: row.fingerprint,
+     correlationKey: row.correlationKey,
+     decisionId: row.decisionId,
++    refused: executionRefusalRecorded(row),
+     plan: JSON.parse(row.planJson) as CursorExecutionPlan,
+     live: await presentLiveForConsultation(input.pilotId, input.projectId, parseLive(row.resultJson), false),
+     createdAt: row.createdAt.toISOString(),
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-git-option-a.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-git-option-a.ts
+index e3839096..d4d03cd3 100644
+--- a/projects/sfia-studio-next/web/src/domains/execution/cursor-git-option-a.ts
++++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-git-option-a.ts
+@@ -132,8 +132,11 @@ export function buildCursorGitMandateFromScope(
+     (op): op is "create_branch" | "commit" | "push" =>
+       op === "create_branch" || op === "commit" || op === "push",
+   );
+-  const allowedOps: Array<"create_branch" | "commit" | "push"> =
+-    declared.length > 0 ? declared : ["commit", "push", "create_branch"];
++  const allowedOps: Array<"create_branch" | "commit" | "push"> = gitScope.publicationOps
++    ? declared
++    : gitScope.businessMutation
++      ? ["create_branch", "commit", "push"]
++      : [];
+   return {
+     repositoryFullName,
+     workBranch: workBranch || null,
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts
+index 0f1d1480..d611d6c7 100644
+--- a/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts
++++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts
+@@ -17,6 +17,7 @@ import { createHash } from "crypto";
+ import { existsSync, readFileSync } from "fs";
+ import { homedir } from "os";
+ import { join } from "path";
++import { StudioError } from "@/lib/http-errors";
+ import { CursorPhaseError, phaseErrorForDispatchFailure } from "./cursor-pre-effect";
+ import { scriptedPutTree } from "@/domains/integrations/scripted-github-provider";
+ import { RESTITUTION_HANDOFF_HEADINGS } from "./restitution-format";
+@@ -197,7 +198,14 @@ export function resolveCursorAdapterMode(
+ ): CursorAdapterMode {
+   const raw = (env.SFIA_CURSOR_EFFECT_MODE || "").trim().toUpperCase();
+   if (raw === "LIVE") return "LIVE";
+-  return "SCRIPTED";
++  if (raw === "SCRIPTED" || raw === "SIMULATED") return "SCRIPTED";
++  throw new StudioError(
++    "NOT_CONFIGURED",
++    raw
++      ? "Mode Cursor inconnu — aucun mode de qualification implicite"
++      : "Mode Cursor absent — aucun mode de qualification implicite",
++    { httpStatus: 503 },
++  );
+ }
+
+ /**
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/restitution-obligations.ts b/projects/sfia-studio-next/web/src/domains/execution/restitution-obligations.ts
-index 5b1031c5..689fe263 100644
+index 689fe263..cd2ff533 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/restitution-obligations.ts
 +++ b/projects/sfia-studio-next/web/src/domains/execution/restitution-obligations.ts
-@@ -81,6 +81,10 @@ export function applyCommonRestitution(
+@@ -81,10 +81,7 @@ export function applyCommonRestitution(
    const statedSha = prior?.baseSha?.trim() || null;
    const statedFolder = prior?.restitutionFolderRule?.trim() || null;
    const authorized = Boolean(established?.repositoryFullName) && !established?.authorityGap;
-+  const publicationWanted =
-+    gitEffect === "none"
-+      ? false
-+      : businessMutation || gitEffect === "read" || prior?.required === true;
+-  const publicationWanted =
+-    gitEffect === "none"
+-      ? false
+-      : businessMutation || gitEffect === "read" || prior?.required === true;
++  const publicationWanted = gitEffect === "none" ? false : businessMutation;
    const scope: NonNullable<TechnicalContractBody["gitScope"]> = {
      required: prior?.required === true,
      determinantUnknown: prior?.determinantUnknown === true,
-@@ -89,7 +93,7 @@ export function applyCommonRestitution(
-     baseSha: statedSha,
-     workBranch: safeWorkBranch(prior?.workBranch),
-     restitutionFolderRule: statedFolder,
--    publicationOps: authorized ? ["create_branch", "commit", "push"] : [],
-+    publicationOps: authorized && publicationWanted ? ["create_branch", "commit", "push"] : [],
-     businessMutation,
-     contradictory: contradicts || Boolean(prior?.workBranch?.trim() && !safeWorkBranch(prior.workBranch)),
+@@ -157,11 +154,30 @@ export function restitutionBlockedReasons(body: TechnicalContractBody): string[]
+  * The SHA comes from listGitRefs. An empty string or a short token is not a SHA.
+  * No branch is created here.
+  */
++export function gitBaseSatisfied(
++  scope: { baseRef?: string | null; baseSha?: string | null } | null | undefined,
++  listed: { incompleteCoverage: boolean; refs: Array<{ name: string; sha: string }> },
++): boolean {
++  const requiredSha = qualifiedCommitSha(scope?.baseSha);
++  if (!requiredSha) return true;
++  const mandated = (scope?.baseRef ?? "").trim().replace(/^refs\/heads\//, "");
++  if (!mandated || listed.incompleteCoverage) return false;
++  const onRef = listed.refs.find((ref) => ref.name.replace(/^refs\/heads\//, "") === mandated);
++  return Boolean(onRef && qualifiedCommitSha(onRef.sha) === requiredSha);
++}
++
+ export async function resolveAuthorizedRestitutionDestination(input: {
+   pilotId: string;
+   projectId: string;
+   body: TechnicalContractBody;
+ }): Promise<RestitutionDestination | null> {
++  const git = input.body.gitScope;
++  const gitNeeded =
++    git?.required === true ||
++    git?.gitEffect === "read" ||
++    git?.gitEffect === "mutate" ||
++    git?.businessMutation === true;
++  if (!gitNeeded) return null;
+   const sources = await listProjectGitSources(input.pilotId, input.projectId);
+   const proposed = input.body.gitScope?.repositoryFullName?.trim() || null;
+   const matched = proposed ? sources.filter((source) => source.fullName === proposed) : sources;
+@@ -203,7 +219,10 @@ export async function resolveAuthorizedRestitutionDestination(input: {
+     baseRef: "",
+     baseSha: null,
+     workBranch: safeWorkBranch(declared),
+-    publicationOps: ["create_branch", "commit", "push"],
++    publicationOps:
++      git?.gitEffect === "mutate" || git?.businessMutation === true
++        ? ["create_branch", "commit", "push"]
++        : [],
+     contradictory: Boolean(declared && !safeWorkBranch(declared)),
    };
-@@ -123,7 +127,10 @@ export function restitutionBlockedReasons(body: TechnicalContractBody): string[]
-   const workBranch = git?.workBranch?.trim() ?? "";
-   const baseSha = git?.baseSha?.trim() ?? "";
-   const folder = git?.restitutionFolderRule?.trim() ?? "";
--  if (!repo) reasons.push("GIT_DESTINATION_ABSENT");
-+  const gitRequired =
-+    git?.required === true || git?.gitEffect === "read" || git?.gitEffect === "mutate" || git?.businessMutation === true;
-+  const publicationWanted = git?.businessMutation === true || git?.gitEffect === "mutate";
-+  if (gitRequired && !repo) reasons.push("GIT_DESTINATION_ABSENT");
-   if (baseSha && !qualifiedCommitSha(baseSha)) reasons.push("GIT_BASE_SHA_INVALID");
-   if (folder && (folder.includes("..") || folder.startsWith("/") || folder.includes("//"))) {
-     reasons.push("GIT_FOLDER_RULE_INVALID");
-@@ -139,7 +146,9 @@ export function restitutionBlockedReasons(body: TechnicalContractBody): string[]
-   if (ops.some((op) => op !== "create_branch" && op !== "commit" && op !== "push")) {
-     reasons.push("GIT_DESTINATION_CONTRADICTORY");
+ }
+@@ -230,11 +249,7 @@ export async function restitutionAuthorityGap(input: {
+       projectId: input.projectId,
+       repositoryId: source.repositoryId,
+     });
+-    const requiredSha = qualifiedCommitSha(scope.baseSha);
+-    if (requiredSha && !listed.incompleteCoverage) {
+-      const seen = listed.refs.some((ref) => qualifiedCommitSha(ref.sha) === requiredSha);
+-      if (!seen) return "GIT_BASE_UNRESOLVED";
+-    }
++    if (!gitBaseSatisfied(scope, listed)) return "GIT_BASE_UNRESOLVED";
+   } catch {
+     return "GIT_NOT_AUTHORIZED";
    }
--  if (repo && (!ops.includes("commit") || !ops.includes("push"))) reasons.push("GIT_DESTINATION_ABSENT");
-+  if (publicationWanted && repo && (!ops.includes("commit") || !ops.includes("push"))) {
-+    reasons.push("GIT_DESTINATION_ABSENT");
+diff --git a/projects/sfia-studio-next/web/src/domains/integrations/authorization-service.ts b/projects/sfia-studio-next/web/src/domains/integrations/authorization-service.ts
+index b30e8d26..1ff57e16 100644
+--- a/projects/sfia-studio-next/web/src/domains/integrations/authorization-service.ts
++++ b/projects/sfia-studio-next/web/src/domains/integrations/authorization-service.ts
+@@ -11,13 +11,13 @@ import { newId } from "@/lib/ids";
+ import { isTokenEncryptionConfigured, openSecret, sealSecret } from "@/lib/token-crypto";
+ import { resolveGitHubProvider } from "./github-provider";
+ import {
+-  assertInstallationAuthorized,
+   assertSandboxRepoInList,
++  listAuthorizedInstallations,
++  listReposAcrossInstallations,
+   buildGitHubAppUserAuthorizeUrl,
+   exchangeAuthorizationCode,
+   fetchGitHubUserIdentity,
+   isGitHubAppUserOauthConfigured,
+-  listUserInstallationRepos,
+   listUserInstallationsForApp,
+   mintPkcePair,
+   readGitHubAppUserOauthConfig,
+@@ -415,6 +415,7 @@ export async function completeGitHubAuthorization(input: {
+   let githubUserId: string;
+   let accountLogin: string;
+   let installId: string;
++  let installationIds: string[] = [];
+   let tokenFields: {
+     tokenCiphertext: string | null;
+     tokenNonce: string | null;
+@@ -475,19 +476,21 @@ export async function completeGitHubAuthorization(input: {
+       config.appId,
+       input.fetchImpl,
+     );
+-    const install = assertInstallationAuthorized(installations, config);
+-    const repos = await listUserInstallationRepos(
++    const installs = listAuthorizedInstallations(installations, config);
++    const repos = await listReposAcrossInstallations(
+       tokens.accessToken,
+-      install.id,
++      installs,
+       input.fetchImpl,
+     );
+     assertSandboxRepoInList(repos, config.allowedFullName);
++    const install = installs[0]!;
+
+     const sealedAccess = sealSecret(tokens.accessToken);
+     const sealedRefresh = tokens.refreshToken ? sealSecret(tokens.refreshToken) : null;
+     githubUserId = identity.id;
+     accountLogin = identity.login;
+     installId = install.id;
++    installationIds = installs.map((item) => item.id);
+     tokenFields = {
+       tokenCiphertext: sealedAccess.ciphertext,
+       tokenNonce: sealedAccess.nonce,
+@@ -520,6 +523,7 @@ export async function completeGitHubAuthorization(input: {
+     }
+     // Never trust client installation_id for REAL; SCRIPTED uses fixed fixture id.
+     installId = "scripted-install-1";
++    installationIds = [installId];
+     if (input.installationId && input.installationId !== installId) {
+       // Foreign installation_id cannot authorize a different install in SCRIPTED.
+       throw new StudioError("ACCESS_DENIED", "installation_id SCRIPTED non autorisé", {
+@@ -595,6 +599,7 @@ export async function completeGitHubAuthorization(input: {
+           flow: storedFlow === "real" ? "github_app_user_oauth" : "scripted",
+           // SCRIPTED fixtures are not GitHub consent proof.
+           consentProven: storedFlow === "real",
++          installationIds,
+         }),
+         connectedAt: now,
+         createdAt: now,
+@@ -653,11 +658,13 @@ export async function refreshRepositories(
+   if (meta.mode === "REAL_USER_OAUTH" || meta.flow === "github_app_user_oauth") {
+     const accessToken = await loadOrRefreshUserAccessToken(auth, opts?.fetchImpl);
+     const config = readGitHubAppUserOauthConfig();
+-    const repos = await listUserInstallationRepos(
++    const visible = await listUserInstallationsForApp(
+       accessToken,
+-      auth.installationId,
++      config.appId,
+       opts?.fetchImpl,
+     );
++    const installs = listAuthorizedInstallations(visible, config);
++    const repos = await listReposAcrossInstallations(accessToken, installs, opts?.fetchImpl);
+     assertSandboxRepoInList(repos, config.allowedFullName);
+     repoSeed = repos.map((r) => {
+       const [owner, name] = r.fullName.split("/");
+diff --git a/projects/sfia-studio-next/web/src/domains/integrations/github-app-auth.ts b/projects/sfia-studio-next/web/src/domains/integrations/github-app-auth.ts
+index 189c8479..ae31e453 100644
+--- a/projects/sfia-studio-next/web/src/domains/integrations/github-app-auth.ts
++++ b/projects/sfia-studio-next/web/src/domains/integrations/github-app-auth.ts
+@@ -250,23 +250,31 @@ export async function listInstallationRepositories(
+   installationToken: string,
+   fetchImpl: GitHubFetch = fetch,
+ ): Promise<Array<{ id: number; fullName: string; defaultBranch: string; private: boolean }>> {
+-  const raw = await ghJson<{
+-    repositories: Array<{
+-      id: number;
+-      full_name: string;
+-      default_branch: string;
+-      private: boolean;
+-    }>;
+-  }>(fetchImpl, "/installation/repositories?per_page=100", {
+-    method: "GET",
+-    headers: { Authorization: `Bearer ${installationToken}` },
+-  });
+-  return (raw.repositories ?? []).map((r) => ({
+-    id: r.id,
+-    fullName: r.full_name,
+-    defaultBranch: r.default_branch,
+-    private: Boolean(r.private),
+-  }));
++  const all: Array<{ id: number; fullName: string; defaultBranch: string; private: boolean }> = [];
++  for (let page = 1; page <= 20; page += 1) {
++    const raw = await ghJson<{
++      repositories: Array<{
++        id: number;
++        full_name: string;
++        default_branch: string;
++        private: boolean;
++      }>;
++    }>(fetchImpl, `/installation/repositories?per_page=100&page=${page}`, {
++      method: "GET",
++      headers: { Authorization: `Bearer ${installationToken}` },
++    });
++    const batch = raw.repositories ?? [];
++    all.push(
++      ...batch.map((r) => ({
++        id: r.id,
++        fullName: r.full_name,
++        defaultBranch: r.default_branch,
++        private: Boolean(r.private),
++      })),
++    );
++    if (batch.length < 100) return all;
 +  }
-   return [...new Set(reasons)];
++  throw new StudioError("AMBIGUOUS", "Inventaire d'installation incomplet", { httpStatus: 409 });
  }
 
+ export async function fetchRepositoryMetadata(
 diff --git a/projects/sfia-studio-next/web/src/domains/integrations/github-app-user-oauth.ts b/projects/sfia-studio-next/web/src/domains/integrations/github-app-user-oauth.ts
-index 586a9ab6..7221cbdb 100644
+index 7221cbdb..1d7c8888 100644
 --- a/projects/sfia-studio-next/web/src/domains/integrations/github-app-user-oauth.ts
 +++ b/projects/sfia-studio-next/web/src/domains/integrations/github-app-user-oauth.ts
-@@ -397,16 +397,6 @@ export function assertInstallationAuthorized(
-   if (match.suspendedAt) {
-     throw new StudioError("ACCESS_DENIED", "Installation GitHub App suspendue", { httpStatus: 403 });
-   }
--  if (
--    match.accountLogin &&
--    match.accountLogin.toLowerCase() !== config.expectedOwner.toLowerCase()
--  ) {
--    throw new StudioError(
--      "ACCESS_DENIED",
--      `Owner installation inattendu (attendu ${config.expectedOwner})`,
--      { httpStatus: 403 },
--    );
--  }
-   if (match.appId !== config.appId) {
-     throw new StudioError("ACCESS_DENIED", "App ID d'installation divergent", { httpStatus: 403 });
-   }
-@@ -415,12 +405,12 @@ export function assertInstallationAuthorized(
+@@ -275,32 +275,51 @@ export async function fetchGitHubUserIdentity(
+   return { id: String(raw.id), login: raw.login };
+ }
 
- export function assertSandboxRepoInList(
-   repos: Array<{ fullName: string }>,
--  allowedFullName: string,
-+  _allowedFullName: string,
- ): void {
--  if (!repos.some((r) => r.fullName.toLowerCase() === allowedFullName.toLowerCase())) {
-+  if (repos.length === 0) {
++const GITHUB_PAGE_SIZE = 100;
++const GITHUB_MAX_PAGES = 20;
++
++async function eachGitHubPage<T>(
++  load: (page: number) => Promise<T[]>,
++  incompleteMessage: string,
++): Promise<T[]> {
++  const all: T[] = [];
++  for (let page = 1; page <= GITHUB_MAX_PAGES; page += 1) {
++    const batch = await load(page);
++    all.push(...batch);
++    if (batch.length < GITHUB_PAGE_SIZE) return all;
++  }
++  throw new StudioError("AMBIGUOUS", incompleteMessage, { httpStatus: 409 });
++}
++
+ export async function listUserInstallationsForApp(
+   accessToken: string,
+   expectedAppId: string,
+   fetchImpl: typeof fetch = fetch,
+ ): Promise<UserInstallation[]> {
+-  const raw = await ghJson<{
+-    installations: Array<{
+-      id: number;
+-      app_id: number;
+-      account?: { login?: string; type?: string };
+-      repository_selection?: string;
+-      suspended_at?: string | null;
+-    }>;
+-  }>(
+-    "https://api.github.com/user/installations",
+-    {
+-      method: "GET",
+-      headers: {
+-        Authorization: `Bearer ${accessToken}`,
+-        Accept: "application/vnd.github+json",
+-        "X-GitHub-Api-Version": "2022-11-28",
++  const rows = await eachGitHubPage(async (page) => {
++    const raw = await ghJson<{
++      installations: Array<{
++        id: number;
++        app_id: number;
++        account?: { login?: string; type?: string };
++        repository_selection?: string;
++        suspended_at?: string | null;
++      }>;
++    }>(
++      `https://api.github.com/user/installations?per_page=${GITHUB_PAGE_SIZE}&page=${page}`,
++      {
++        method: "GET",
++        headers: {
++          Authorization: `Bearer ${accessToken}`,
++          Accept: "application/vnd.github+json",
++          "X-GitHub-Api-Version": "2022-11-28",
++        },
+       },
+-    },
+-    fetchImpl,
+-  );
+-  return (raw.installations ?? [])
++      fetchImpl,
++    );
++    return raw.installations ?? [];
++  }, "Inventaire des installations incomplet");
++  return rows
+     .filter((i) => String(i.app_id) === expectedAppId)
+     .map((i) => ({
+       id: String(i.id),
+@@ -312,106 +331,134 @@ export async function listUserInstallationsForApp(
+     }));
+ }
+
++type ListedRepo = {
++  id: number;
++  fullName: string;
++  defaultBranch: string;
++  private: boolean;
++  permissions?: { contents?: string; pull_requests?: string };
++};
++
++function mapListedRepo(r: {
++  id: number;
++  full_name: string;
++  default_branch: string;
++  private: boolean;
++  permissions?: {
++    contents?: string;
++    pull_requests?: string;
++    admin?: boolean;
++    maintain?: boolean;
++    push?: boolean;
++    triage?: boolean;
++    pull?: boolean;
++  };
++}): ListedRepo {
++  const p = r.permissions;
++  let contents: string | undefined = p?.contents;
++  let pull_requests: string | undefined = p?.pull_requests;
++  if (!contents && p) {
++    if (p.admin) contents = "admin";
++    else if (p.maintain || p.push) contents = "write";
++    else if (p.pull) contents = "read";
++  }
++  if (!pull_requests && p) {
++    if (p.admin || p.maintain || p.push) pull_requests = "write";
++    else if (p.pull) pull_requests = "read";
++  }
++  return {
++    id: r.id,
++    fullName: r.full_name,
++    defaultBranch: r.default_branch,
++    private: Boolean(r.private),
++    permissions: contents || pull_requests ? { contents, pull_requests } : undefined,
++  };
++}
++
+ export async function listUserInstallationRepos(
+   accessToken: string,
+   installationId: string,
+   fetchImpl: typeof fetch = fetch,
+-): Promise<
+-  Array<{
+-    id: number;
+-    fullName: string;
+-    defaultBranch: string;
+-    private: boolean;
+-    permissions?: { contents?: string; pull_requests?: string };
+-  }>
+-> {
+-  const raw = await ghJson<{
+-    repositories: Array<{
+-      id: number;
+-      full_name: string;
+-      default_branch: string;
+-      private: boolean;
+-      /** Installation list often returns boolean push/pull/admin — not contents strings. */
+-      permissions?: {
+-        contents?: string;
+-        pull_requests?: string;
+-        admin?: boolean;
+-        maintain?: boolean;
+-        push?: boolean;
+-        triage?: boolean;
+-        pull?: boolean;
+-      };
+-    }>;
+-  }>(
+-    `https://api.github.com/user/installations/${installationId}/repositories?per_page=100`,
+-    {
+-      method: "GET",
+-      headers: {
+-        Authorization: `Bearer ${accessToken}`,
+-        Accept: "application/vnd.github+json",
+-        "X-GitHub-Api-Version": "2022-11-28",
++): Promise<ListedRepo[]> {
++  return eachGitHubPage(async (page) => {
++    const raw = await ghJson<{
++      repositories: Array<{
++        id: number;
++        full_name: string;
++        default_branch: string;
++        private: boolean;
++        permissions?: {
++          contents?: string;
++          pull_requests?: string;
++          admin?: boolean;
++          maintain?: boolean;
++          push?: boolean;
++          triage?: boolean;
++          pull?: boolean;
++        };
++      }>;
++    }>(
++      `https://api.github.com/user/installations/${installationId}/repositories?per_page=${GITHUB_PAGE_SIZE}&page=${page}`,
++      {
++        method: "GET",
++        headers: {
++          Authorization: `Bearer ${accessToken}`,
++          Accept: "application/vnd.github+json",
++          "X-GitHub-Api-Version": "2022-11-28",
++        },
+       },
+-    },
+-    fetchImpl,
+-  );
+-  return (raw.repositories ?? []).map((r) => {
+-    const p = r.permissions;
+-    let contents: string | undefined = p?.contents;
+-    let pull_requests: string | undefined = p?.pull_requests;
+-    // Map classic collaborator booleans → contents / pull_requests levels.
+-    if (!contents && p) {
+-      if (p.admin) contents = "admin";
+-      else if (p.maintain || p.push) contents = "write";
+-      else if (p.pull) contents = "read";
+-    }
+-    if (!pull_requests && p) {
+-      // PR write typically accompanies push; PR read accompanies pull.
+-      if (p.admin || p.maintain || p.push) pull_requests = "write";
+-      else if (p.pull) pull_requests = "read";
++      fetchImpl,
++    );
++    return (raw.repositories ?? []).map(mapListedRepo);
++  }, "Inventaire des dépôts incomplet");
++}
++
++export async function listReposAcrossInstallations(
++  accessToken: string,
++  installations: UserInstallation[],
++  fetchImpl: typeof fetch = fetch,
++): Promise<ListedRepo[]> {
++  const seen = new Map<string, ListedRepo>();
++  for (const installation of installations) {
++    const repos = await listUserInstallationRepos(accessToken, installation.id, fetchImpl);
++    for (const repo of repos) {
++      const key = repo.fullName.toLowerCase();
++      if (!seen.has(key)) seen.set(key, repo);
+     }
+-    return {
+-      id: r.id,
+-      fullName: r.full_name,
+-      defaultBranch: r.default_branch,
+-      private: Boolean(r.private),
+-      permissions:
+-        contents || pull_requests
+-          ? { contents, pull_requests }
+-          : undefined,
+-    };
+-  });
++  }
++  return [...seen.values()];
+ }
+
+-export function assertInstallationAuthorized(
++/** Installations of this lane's App that the user token can actually see. */
++export function listAuthorizedInstallations(
+   installations: UserInstallation[],
+-  config: UserOauthConfig,
+-): UserInstallation {
+-  const match = installations.find((i) => i.id === config.expectedInstallationId);
+-  if (!match) {
++  config: Pick<UserOauthConfig, "appId">,
++): UserInstallation[] {
++  const own = installations.filter((item) => item.appId === config.appId);
++  const active = own.filter((item) => !item.suspendedAt);
++  if (active.length === 0) {
      throw new StudioError(
        "ACCESS_DENIED",
--      `Dépôt ${allowedFullName} hors ressources user/installation`,
-+      "Aucun dépôt n'est autorisé pour cette installation",
+-      `Installation ${config.expectedInstallationId} inaccessible au user token`,
++      own.length > 0
++        ? "Installation GitHub App suspendue"
++        : "Aucune installation de cette application n'est accessible",
        { httpStatus: 403 },
      );
    }
+-  if (match.suspendedAt) {
+-    throw new StudioError("ACCESS_DENIED", "Installation GitHub App suspendue", { httpStatus: 403 });
+-  }
+-  if (match.appId !== config.appId) {
+-    throw new StudioError("ACCESS_DENIED", "App ID d'installation divergent", { httpStatus: 403 });
+-  }
+-  return match;
++  return active;
+ }
+
++export function assertInstallationAuthorized(
++  installations: UserInstallation[],
++  config: UserOauthConfig,
++): UserInstallation {
++  return listAuthorizedInstallations(installations, config)[0]!;
++}
++
++/** An empty selection is a valid inventory. It does not authorize another repository. */
+ export function assertSandboxRepoInList(
+-  repos: Array<{ fullName: string }>,
++  _repos: Array<{ fullName: string }>,
+   _allowedFullName: string,
+ ): void {
+-  if (repos.length === 0) {
+-    throw new StudioError(
+-      "ACCESS_DENIED",
+-      "Aucun dépôt n'est autorisé pour cette installation",
+-      { httpStatus: 403 },
+-    );
+-  }
++  return;
+ }
+diff --git a/projects/sfia-studio-next/web/src/domains/integrations/github-provider.ts b/projects/sfia-studio-next/web/src/domains/integrations/github-provider.ts
+index e4c57f43..f47c3f58 100644
+--- a/projects/sfia-studio-next/web/src/domains/integrations/github-provider.ts
++++ b/projects/sfia-studio-next/web/src/domains/integrations/github-provider.ts
+@@ -250,7 +250,7 @@ function realAppReadConfigured(): boolean {
+ }
+
+ /**
+- * Default SCRIPTED.
++ * SCRIPTED only when STUDIO_GITHUB_PROVIDER is explicitly scripted or simulated.
+  * REAL only when STUDIO_GITHUB_PROVIDER=real AND App read credentials are present.
+  * Product user paths must not set STUDIO_GITHUB_PROVIDER=real before D1/user-auth gates.
+  * REAL mutations (branch/file/PR/merge) require STUDIO_GITHUB_ALLOW_MUTATIONS=documentary exactly.
+@@ -262,8 +262,16 @@ function realAppReadConfigured(): boolean {
+  * Used to freeze / compare attempt provenance even when REAL App is not bootable.
+  */
+ export function resolveConfiguredEffectProviderMode(): ProviderMode {
+-  const mode = (process.env.STUDIO_GITHUB_PROVIDER ?? "scripted").toLowerCase();
+-  return mode === "real" ? "REAL" : "SCRIPTED";
++  const mode = (process.env.STUDIO_GITHUB_PROVIDER ?? "").trim().toLowerCase();
++  if (mode === "scripted" || mode === "simulated") return "SCRIPTED";
++  if (mode === "real") return "REAL";
++  throw new StudioError(
++    "NOT_CONFIGURED",
++    mode
++      ? "Mode GitHub inconnu — aucun mode de qualification implicite"
++      : "Mode GitHub absent — aucun mode de qualification implicite",
++    { httpStatus: 503 },
++  );
+ }
+
+ export function resolveGitHubProvider(): GitHubProvider {
 diff --git a/projects/sfia-studio-next/web/src/domains/integrations/real-github-provider.ts b/projects/sfia-studio-next/web/src/domains/integrations/real-github-provider.ts
-index e726e263..5e9e57ab 100644
+index 5e9e57ab..cb7ef068 100644
 --- a/projects/sfia-studio-next/web/src/domains/integrations/real-github-provider.ts
 +++ b/projects/sfia-studio-next/web/src/domains/integrations/real-github-provider.ts
-@@ -222,19 +222,7 @@ export class RealGitHubReadProvider implements GitHubProvider {
-     }
-     const token = await this.installationToken();
-     const repos = await listInstallationRepositories(token, this.fetchImpl);
--    const allow = this.creds.allowedFullNames?.length
--      ? this.creds.allowedFullNames
--      : [this.creds.allowedFullName];
--    const allowSet = new Set(allow.map((n) => n.toLowerCase()));
--    const allowed = repos.filter((r) => allowSet.has(r.fullName.toLowerCase()));
--    if (allowed.length === 0) {
--      throw new StudioError(
--        "ACCESS_DENIED",
--        `Aucun dépôt allowlist (${allow.join(", ")}) inclus dans l'installation`,
--        { httpStatus: 403 },
--      );
+@@ -29,6 +29,10 @@ import {
+   type GitHubAppLoadedCredentials,
+   parseFullName,
+ } from "./github-app-config";
++import {
++  listReposAcrossInstallations,
++  listUserInstallationsForApp,
++} from "./github-app-user-oauth";
+ import { classifyPublicationPath } from "./path-policy";
+ import type {
+   DirectoryEntry,
+@@ -132,8 +136,12 @@ export class RealGitHubReadProvider implements GitHubProvider {
+     this.fetchImpl = fetchImpl;
+   }
+
++  /** Test seam. Production reads the sealed token of the same pilot. */
++  userTokenForTests: ((pilotId: string) => Promise<string>) | null = null;
++
+   /** User-to-server token for the CONNECTED pilot — no installation substitute. */
+   private async userAccessToken(pilotId: string): Promise<string> {
++    if (this.userTokenForTests) return this.userTokenForTests(pilotId);
+     const auth = (
+       await db
+         .select()
+@@ -185,43 +193,30 @@ export class RealGitHubReadProvider implements GitHubProvider {
+   }
+
+   /**
+-   * READ token strategy: prefer installation-to-server (same as blob/ref reads),
+-   * fall back to user OAuth when installation lacks PR pull permission (403/401).
+-   * Mutations must keep using userAccessToken exclusively.
++   * Product reads use the pilot user token only.
++   * A denial is final: the installation token is not a fallback.
+    */
+   private async withReadToken<T>(
+     pilotId: string,
+     run: (token: string) => Promise<T>,
+   ): Promise<T> {
+-    try {
+-      const install = await this.installationToken();
+-      return await run(install);
+-    } catch (e) {
+-      const err = e instanceof StudioError ? e : null;
+-      const status = err?.httpStatus;
+-      const code = err?.code;
+-      const retryable =
+-        code === "ACCESS_DENIED" ||
+-        status === 401 ||
+-        status === 403 ||
+-        (typeof err?.message === "string" && /FORBIDDEN|UNAUTHORIZED|403|401/i.test(err.message));
+-      if (!retryable) throw e;
+-      const user = await this.userAccessToken(pilotId);
+-      return await run(user);
 -    }
--    return allowed.map((r) => {
-+    return repos.map((r) => {
++    const user = await this.userAccessToken(pilotId);
++    return run(user);
+   }
+
+   async listInstallationRepos(
+-    _pilotId: string,
++    pilotId: string,
+     installationId: string,
+   ): Promise<InstallationRepo[]> {
+-    if (installationId !== this.creds.installationId) {
+-      throw new StudioError("ACCESS_DENIED", "Installation ID hors mandat REAL READ", {
++    const token = await this.userAccessToken(pilotId);
++    const visible = await listUserInstallationsForApp(token, this.creds.appId, this.fetchImpl);
++    const match = visible.find((item) => item.id === installationId);
++    if (!match || match.suspendedAt) {
++      throw new StudioError("ACCESS_DENIED", "Installation inaccessible pour cette identité", {
+         httpStatus: 403,
+       });
+     }
+-    const token = await this.installationToken();
+-    const repos = await listInstallationRepositories(token, this.fetchImpl);
++    const repos = await listReposAcrossInstallations(token, [match], this.fetchImpl);
+     return repos.map((r) => {
        const { owner, name } = parseFullName(r.fullName);
        return {
-         id: String(r.id),
+@@ -235,10 +230,9 @@ export class RealGitHubReadProvider implements GitHubProvider {
+   }
+
+   async getRefSha(pilotId: string, fullName: string, ref: string): Promise<string> {
+-    void pilotId;
+-    assertAllowedRepo(this.creds, fullName);
+-    const token = await this.installationToken();
+-    return fetchRefSha(token, fullName, ref, this.fetchImpl);
++    return this.withReadToken(pilotId, (token) =>
++      fetchRefSha(token, fullName, ref, this.fetchImpl),
++    );
+   }
+
+   async getFileContent(
+@@ -247,10 +241,9 @@ export class RealGitHubReadProvider implements GitHubProvider {
+     path: string,
+     ref: string,
+   ): Promise<FileContentResult> {
+-    void pilotId;
+-    assertAllowedRepo(this.creds, fullName);
+-    const token = await this.installationToken();
+-    const file = await fetchFileContentUtf8(token, fullName, path, ref, this.fetchImpl);
++    const file = await this.withReadToken(pilotId, (token) =>
++      fetchFileContentUtf8(token, fullName, path, ref, this.fetchImpl),
++    );
+     return {
+       path: file.path,
+       ref: file.ref,
+@@ -267,17 +260,15 @@ export class RealGitHubReadProvider implements GitHubProvider {
+     path: string,
+     ref: string,
+   ): Promise<DirectoryEntry[]> {
+-    void pilotId;
+-    assertAllowedRepo(this.creds, fullName);
+-    const token = await this.installationToken();
+-    return fetchDirectoryListing(token, fullName, path, ref, this.fetchImpl);
++    return this.withReadToken(pilotId, (token) =>
++      fetchDirectoryListing(token, fullName, path, ref, this.fetchImpl),
++    );
+   }
+
+   async listRefs(pilotId: string, fullName: string, refPrefix?: string) {
+-    void pilotId;
+-    assertAllowedRepo(this.creds, fullName);
+-    const token = await this.installationToken();
+-    const listed = await fetchMatchingRefs(token, fullName, refPrefix, this.fetchImpl);
++    const listed = await this.withReadToken(pilotId, (token) =>
++      fetchMatchingRefs(token, fullName, refPrefix, this.fetchImpl),
++    );
+     return {
+       refs: listed.refs,
+       incompleteCoverage: listed.incompleteCoverage,
+@@ -400,7 +391,6 @@ export class RealGitHubReadProvider implements GitHubProvider {
+     publicationMarker?: string;
+     expectedHeadSha?: string;
+   }): Promise<{ matches: PullRequestInfo[]; ambiguous: boolean }> {
+-    assertAllowedRepo(this.creds, input.fullName);
+     const listed = await this.withReadToken(input.pilotId, (token) =>
+       listPullRequestsRemote({
+         token,
+@@ -453,7 +443,6 @@ export class RealGitHubReadProvider implements GitHubProvider {
+     incompleteCoverage: boolean;
+     matchedCount: number;
+   }> {
+-    assertAllowedRepo(this.creds, input.fullName);
+     const bound = 20;
+     const listed = await this.withReadToken(input.pilotId, (token) =>
+       listPullRequestsRemote({
+@@ -493,7 +482,6 @@ export class RealGitHubReadProvider implements GitHubProvider {
+     incompleteCoverage: boolean;
+     matchedCount: number;
+   }> {
+-    assertAllowedRepo(this.creds, fullName);
+     return this.withReadToken(pilotId, (token) =>
+       listPullRequestFilesRemote({
+         token,
+@@ -531,7 +519,6 @@ export class RealGitHubReadProvider implements GitHubProvider {
+     fullName: string,
+     prNumber: number,
+   ): Promise<PullRequestInfo> {
+-    assertAllowedRepo(this.creds, fullName);
+     const pr = await this.withReadToken(pilotId, (token) =>
+       fetchPullRequestRemote({
+         token,
+@@ -558,7 +545,6 @@ export class RealGitHubReadProvider implements GitHubProvider {
+   }
+
+   async getCommit(pilotId: string, fullName: string, ref: string) {
+-    assertAllowedRepo(this.creds, fullName);
+     return this.withReadToken(pilotId, (token) =>
+       fetchCommitRemote({
+         token,
+@@ -571,7 +557,6 @@ export class RealGitHubReadProvider implements GitHubProvider {
+   }
+
+   async compareRefs(pilotId: string, fullName: string, base: string, head: string) {
+-    assertAllowedRepo(this.creds, fullName);
+     return this.withReadToken(pilotId, (token) =>
+       compareCommitsRemote({
+         token,
+@@ -585,7 +570,6 @@ export class RealGitHubReadProvider implements GitHubProvider {
+   }
+
+   async getCommitStatus(pilotId: string, fullName: string, ref: string) {
+-    assertAllowedRepo(this.creds, fullName);
+     return this.withReadToken(pilotId, (token) =>
+       fetchCommitStatusRemote({
+         token,
+diff --git a/projects/sfia-studio-next/web/tests/unit/github-app-auth-real-provider.test.ts b/projects/sfia-studio-next/web/tests/unit/github-app-auth-real-provider.test.ts
+index 6c658867..23e8f248 100644
+--- a/projects/sfia-studio-next/web/tests/unit/github-app-auth-real-provider.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/github-app-auth-real-provider.test.ts
+@@ -216,7 +216,7 @@ describe("github-app-auth + REAL provider (DET)", () => {
+
+     await expect(
+       provider.getRefSha("pilot", "mcleland147/sfia-workspace", "main"),
+-    ).rejects.toThrow(/hors périmètre/);
++    ).rejects.toThrow(/CONNECTED|OAuth/);
+
+     await expect(
+       provider.createBranch("pilot", GITHUB_APP_ALLOWED_FULL_NAME, "x", "a".repeat(40)),
+@@ -260,14 +260,19 @@ describe("github-app-auth + REAL provider (DET)", () => {
+     expect(provider.getMutationCounts().mergePR).toBe(1);
+   });
+
+-  it("resolveGitHubProvider stays SCRIPTED by default and refuses REAL without credentials", () => {
++  it("resolveGitHubProvider requires an explicit mode and refuses REAL without credentials", () => {
++    const previous = process.env.STUDIO_GITHUB_PROVIDER;
+     delete process.env.STUDIO_GITHUB_PROVIDER;
+     delete process.env.GITHUB_APP_PRIVATE_KEY_PATH;
++    expect(() => resolveGitHubProvider()).toThrow(/absent/);
++    process.env.STUDIO_GITHUB_PROVIDER = "scripted";
+     expect(resolveGitHubProvider().mode).toBe("SCRIPTED");
++    process.env.STUDIO_GITHUB_PROVIDER = previous;
+
+     process.env.STUDIO_GITHUB_PROVIDER = "real";
+     delete process.env.GITHUB_APP_ID;
+     expect(() => resolveGitHubProvider()).toThrow(/non configuré/);
++    process.env.STUDIO_GITHUB_PROVIDER = previous ?? "scripted";
+   });
+
+   it("rejects wrong owner on installation account", async () => {
 diff --git a/projects/sfia-studio-next/web/tests/unit/github-app-user-oauth.test.ts b/projects/sfia-studio-next/web/tests/unit/github-app-user-oauth.test.ts
-index 8e805bcd..3c15c5db 100644
+index 3c15c5db..cfc7ea64 100644
 --- a/projects/sfia-studio-next/web/tests/unit/github-app-user-oauth.test.ts
 +++ b/projects/sfia-studio-next/web/tests/unit/github-app-user-oauth.test.ts
-@@ -126,7 +126,8 @@ describe("github-app-user-oauth helpers", () => {
+@@ -98,7 +98,7 @@ describe("github-app-user-oauth helpers", () => {
+     expect(identity).toEqual({ id: "42", login: "mcleland147" });
+   });
 
+-  it("rejects missing installation / sandbox repo", () => {
++  it("accepts every installation of the lane app and an empty inventory", () => {
+     const config = {
+       clientId: "x",
+       clientSecret: "y",
+@@ -108,26 +108,36 @@ describe("github-app-user-oauth helpers", () => {
+       expectedOwner: "mcleland147",
+       allowedFullName: "mcleland147/chantiers360",
+     };
++    const accepted = assertInstallationAuthorized(
++      [
++        {
++          id: "1",
++          appId: GITHUB_APP_EXPECTED_APP_ID,
++          accountLogin: "other-org",
++          accountType: "Organization",
++          repositorySelection: "selected",
++          suspendedAt: null,
++        },
++      ],
++      config,
++    );
++    expect(accepted.id).toBe("1");
      expect(() =>
-       assertSandboxRepoInList([{ fullName: "acme/other" }], config.allowedFullName),
--    ).toThrow(/hors ressources/);
-+    ).not.toThrow();
-+    expect(() => assertSandboxRepoInList([], config.allowedFullName)).toThrow(/Aucun dépôt/);
+       assertInstallationAuthorized(
+         [
+           {
+-            id: "1",
+-            appId: GITHUB_APP_EXPECTED_APP_ID,
++            id: "9",
++            appId: "another-app",
+             accountLogin: "mcleland147",
+             accountType: "User",
+-            repositorySelection: "selected",
++            repositorySelection: "all",
+             suspendedAt: null,
+           },
+         ],
+         config,
+       ),
+-    ).toThrow(/inaccessible/);
+-
+-    expect(() =>
+-      assertSandboxRepoInList([{ fullName: "acme/other" }], config.allowedFullName),
+-    ).not.toThrow();
+-    expect(() => assertSandboxRepoInList([], config.allowedFullName)).toThrow(/Aucun dépôt/);
++    ).toThrow(/Aucune installation/);
++    expect(() => assertSandboxRepoInList([], config.allowedFullName)).not.toThrow();
    });
 
    it("accepts RECETTE callback and App identity under STUDIO_LANE=RECETTE", () => {
-diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-contract-readiness.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-contract-readiness.test.ts
-index 3e4785f5..16e2542d 100644
---- a/projects/sfia-studio-next/web/tests/unit/ml5-contract-readiness.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/ml5-contract-readiness.test.ts
-@@ -62,7 +62,7 @@ describe("ML5 P1 — contract readiness + Nora brief distinction", () => {
-     const r = evaluateContractReadiness({ body: sampleBody(), sourcesSufficient: true });
-     expect(r.ready).toBe(false);
-     expect(r.blockedReasons).toContain("COMMON_OBLIGATIONS_ABSENT");
--    expect(r.blockedReasons).toContain("GIT_DESTINATION_ABSENT");
-+    expect(r.blockedReasons).not.toContain("GIT_DESTINATION_ABSENT");
-   });
+diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-cursor-attempt-invariants.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-cursor-attempt-invariants.test.ts
+index d8597d28..6db5c6a9 100644
+--- a/projects/sfia-studio-next/web/tests/unit/ml5-cursor-attempt-invariants.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/ml5-cursor-attempt-invariants.test.ts
+@@ -8,8 +8,9 @@ import {
+ import { handoffIntegrityHash } from "@/domains/execution/handoff-integrity";
 
-   it("ready only when document, obligations and destination are established", () => {
+ describe("ML5 E — Cursor SDK adapter invariants (SCRIPTED)", () => {
+-  it("defaults to SCRIPTED", () => {
+-    expect(resolveCursorAdapterMode({} as unknown as NodeJS.ProcessEnv)).toBe("SCRIPTED");
++  it("requires an explicit Cursor mode", () => {
++    expect(() => resolveCursorAdapterMode({} as unknown as NodeJS.ProcessEnv)).toThrow(/absent/);
++    expect(resolveCursorAdapterMode({ SFIA_CURSOR_EFFECT_MODE: "SCRIPTED" })).toBe("SCRIPTED");
+     expect(
+       resolveCursorAdapterMode(
+         { SFIA_CURSOR_EFFECT_MODE: "LIVE" } as unknown as NodeJS.ProcessEnv,
 diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-restitution-obligations.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-restitution-obligations.test.ts
-index 09ae9061..c99500ee 100644
+index c99500ee..de211e89 100644
 --- a/projects/sfia-studio-next/web/tests/unit/ml5-restitution-obligations.test.ts
 +++ b/projects/sfia-studio-next/web/tests/unit/ml5-restitution-obligations.test.ts
-@@ -126,8 +126,12 @@ describe("C1 restitution obligations", () => {
+@@ -203,9 +203,9 @@ describe("C1 restitution obligations", () => {
+       "rctr_audit",
+     );
+     const mandate = buildCursorGitMandateFromScope(enriched.gitScope);
+-    expect(mandate?.allowedOps).toEqual(["create_branch", "commit", "push"]);
+-    expect(mandate?.allowPullRequest).toBe(false);
+-    expect(mandate?.allowMerge).toBe(false);
++    expect(enriched.gitScope?.publicationOps ?? []).toEqual([]);
++    expect(mandate?.allowedOps ?? []).not.toContain("push");
++    expect(mandate?.allowPullRequest).not.toBe(true);
+     expect(enriched.gitScope?.businessMutation).toBe(false);
+   });
 
-   it("refuses a missing destination and a contradictory proposal", () => {
-     const missing = applyCommonRestitution(noraBody(), null, "rctr_audit");
--    expect(evaluateContractReadiness({ body: missing, sourcesSufficient: true }).ready).toBe(false);
--    expect(restitutionBlockedReasons(missing)).toContain("GIT_DESTINATION_ABSENT");
-+    expect(restitutionBlockedReasons(missing)).not.toContain("GIT_DESTINATION_ABSENT");
-+    const needsGit = noraBody();
-+    needsGit.gitScope = { required: true };
-+    const blocked = applyCommonRestitution(needsGit, null, "rctr_audit");
-+    expect(restitutionBlockedReasons(blocked)).toContain("GIT_DESTINATION_ABSENT");
-+    expect(evaluateContractReadiness({ body: blocked, sourcesSufficient: true }).ready).toBe(false);
-
-     const source = noraBody();
-     source.gitScope = { required: false, repositoryFullName: "autre/depot" };
+diff --git a/projects/sfia-studio-next/web/tests/unit/realization-authority-completion.test.ts b/projects/sfia-studio-next/web/tests/unit/realization-authority-completion.test.ts
+new file mode 100644
+index 00000000..dadc38c4
+--- /dev/null
++++ b/projects/sfia-studio-next/web/tests/unit/realization-authority-completion.test.ts
+@@ -0,0 +1,196 @@
++import { describe, expect, it, vi } from "vitest";
++import { executionRefusalRecorded } from "@/domains/execution/attempt-observation";
++import { resolveCursorAdapterMode } from "@/domains/execution/cursor-sdk-adapter";
++import {
++  applyCommonRestitution,
++  gitBaseSatisfied,
++} from "@/domains/execution/restitution-obligations";
++import { projectRealizationFollowup } from "@/components/figma/realization-followup";
++import { resolveConfiguredEffectProviderMode } from "@/domains/integrations/github-provider";
++import {
++  listAuthorizedInstallations,
++  listUserInstallationRepos,
++} from "@/domains/integrations/github-app-user-oauth";
++import { RealGitHubReadProvider } from "@/domains/integrations/real-github-provider";
++import { GITHUB_APP_EXPECTED_APP_ID } from "@/domains/integrations/github-app-config";
++import type { TechnicalContractBody } from "@/domains/execution/types";
++
++function body(git: TechnicalContractBody["gitScope"]): TechnicalContractBody {
++  return {
++    title: "Mission",
++    engagements: {
++      willDo: "Observer",
++      willNotDo: "Ne pas élargir le mandat",
++      expectedResult: "Un constat",
++      pilotControl: "Le Pilote autorise",
++    },
++    volets: {
++      mission: "Observer",
++      perimeter: "borné",
++      capabilitiesAuthority: "Cursor",
++      stopConditions: "STOP",
++      proofsSources: "sources",
++      integrity: "empreinte",
++    },
++    instructionText: "Observer.",
++    risks: [],
++    exclusions: [],
++    acceptance: { criteria: ["constat"], expectedProofs: ["note"] },
++    executor: { kind: "CURSOR_SDK_LOCAL", capabilities: [], permissionsNeeded: [] },
++    stopConditions: ["STOP"],
++    reversibilityLimits: [],
++    gitScope: git,
++  };
++}
++
++describe("realization authority completion", () => {
++  it("does not treat an absent or unknown provider mode as scripted", () => {
++    expect(resolveCursorAdapterMode({ SFIA_CURSOR_EFFECT_MODE: "SCRIPTED" })).toBe("SCRIPTED");
++    expect(resolveCursorAdapterMode({ SFIA_CURSOR_EFFECT_MODE: "LIVE" })).toBe("LIVE");
++    expect(() => resolveCursorAdapterMode({ SFIA_CURSOR_EFFECT_MODE: "" })).toThrow(/absent/);
++    expect(() => resolveCursorAdapterMode({ SFIA_CURSOR_EFFECT_MODE: "MAYBE" })).toThrow(/inconnu/);
++    const previous = process.env.STUDIO_GITHUB_PROVIDER;
++    delete process.env.STUDIO_GITHUB_PROVIDER;
++    expect(() => resolveConfiguredEffectProviderMode()).toThrow(/absent/);
++    process.env.STUDIO_GITHUB_PROVIDER = "banana";
++    expect(() => resolveConfiguredEffectProviderMode()).toThrow(/inconnu/);
++    process.env.STUDIO_GITHUB_PROVIDER = previous;
++  });
++
++  it("keeps a Git read free of publication operations", () => {
++    const enriched = applyCommonRestitution(
++      body({ required: true, gitEffect: "read", baseRef: "main" }),
++      {
++        repositoryFullName: "equipe/produit",
++        baseRef: "main",
++        baseSha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++        workBranch: "qualif/lecture",
++        publicationOps: ["commit", "push"],
++        contradictory: false,
++      },
++      "rctr_read",
++    );
++    expect(enriched.gitScope?.publicationOps).toEqual([]);
++    expect(enriched.gitScope?.businessMutation).toBe(false);
++  });
++
++  it("does not accept a SHA seen only on another ref", () => {
++    const sha = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
++    expect(
++      gitBaseSatisfied(
++        { baseRef: "main", baseSha: sha },
++        {
++          incompleteCoverage: false,
++          refs: [{ name: "feature", sha }],
++        },
++      ),
++    ).toBe(false);
++    expect(
++      gitBaseSatisfied(
++        { baseRef: "main", baseSha: sha },
++        {
++          incompleteCoverage: false,
++          refs: [{ name: "main", sha }],
++        },
++      ),
++    ).toBe(true);
++  });
++
++  it("shows a refusal only from the recorded refusal fact", () => {
++    const refused = projectRealizationFollowup({
++      status: "CANCELLED",
++      refused: true,
++      authorized: false,
++    });
++    expect(refused.headline).toBe("Réalisation refusée");
++    const cancelled = projectRealizationFollowup({
++      status: "CANCELLED",
++      refused: false,
++      authorized: false,
++    });
++    expect(cancelled.headline).not.toBe("Réalisation refusée");
++    expect(
++      executionRefusalRecorded({
++        status: "CANCELLED",
++        decisionId: "hdec_1",
++        effectConditions: JSON.stringify({ kind: "CURSOR_EXECUTION_REFUSAL" }),
++      }),
++    ).toBe(true);
++    expect(
++      executionRefusalRecorded({
++        status: "CANCELLED",
++        decisionId: "hdec_1",
++        effectConditions: JSON.stringify({ kind: "OTHER" }),
++      }),
++    ).toBe(false);
++  });
++
++  it("pages an installation inventory and keeps another app out", async () => {
++    const page = Array.from({ length: 100 }, (_, index) => ({
++      id: index + 1,
++      full_name: `acme/repo-${index}`,
++      default_branch: "main",
++      private: false,
++    }));
++    const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
++      const url = String(input);
++      if (url.includes("&page=1")) {
++        return new Response(JSON.stringify({ repositories: page }), { status: 200 });
++      }
++      return new Response(
++        JSON.stringify({
++          repositories: [
++            { id: 999, full_name: "acme/last", default_branch: "main", private: false },
++          ],
++        }),
++        { status: 200 },
++      );
++    });
++    const repos = await listUserInstallationRepos("user-token", "77", fetchImpl as unknown as typeof fetch);
++    expect(repos).toHaveLength(101);
++    expect(repos.at(-1)?.fullName).toBe("acme/last");
++    expect(() =>
++      listAuthorizedInstallations(
++        [
++          {
++            id: "8",
++            appId: "not-this-app",
++            accountLogin: "acme",
++            accountType: "Organization",
++            repositorySelection: "all",
++            suspendedAt: null,
++          },
++        ],
++        { appId: GITHUB_APP_EXPECTED_APP_ID },
++      ),
++    ).toThrow(/Aucune installation/);
++  });
++
++  it("does not read with the installation token after a user denial", async () => {
++    const calls: string[] = [];
++    const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
++      const url = String(input);
++      calls.push(url);
++      return new Response(JSON.stringify({ message: "no" }), { status: 403 });
++    });
++    const provider = new RealGitHubReadProvider(
++      {
++        appId: GITHUB_APP_EXPECTED_APP_ID,
++        installationId: "1",
++        privateKeyPem: "unused",
++        allowedFullName: "acme/private",
++        allowedFullNames: ["acme/private"],
++        allowedWriteFullNames: [],
++        expectedOwner: "acme",
++        lane: "DEV",
++        meta: { source: "test" },
++      } as never,
++      fetchImpl as unknown as typeof fetch,
++    );
++    provider.userTokenForTests = async () => "user-token";
++    await expect(provider.getRefSha("pilot-a", "acme/private", "main")).rejects.toThrow(/FORBIDDEN|403/);
++    expect(calls.some((url) => url.includes("/access_tokens"))).toBe(false);
++    expect(calls.some((url) => url.includes("user-token"))).toBe(false);
++    expect(calls.length).toBe(1);
++  });
++});
+diff --git a/projects/sfia-studio-next/web/vitest.config.ts b/projects/sfia-studio-next/web/vitest.config.ts
+index cca3c3e5..68298075 100644
+--- a/projects/sfia-studio-next/web/vitest.config.ts
++++ b/projects/sfia-studio-next/web/vitest.config.ts
+@@ -22,6 +22,7 @@ export default defineConfig({
+       STUDIO_ALLOW_SCRIPTED_GITHUB: process.env.STUDIO_ALLOW_SCRIPTED_GITHUB ?? "1",
+       // Neutralize operator REAL flags from .env.local during DET suites.
+       STUDIO_GITHUB_PROVIDER: "scripted",
++      SFIA_CURSOR_EFFECT_MODE: "SCRIPTED",
+       STUDIO_GITHUB_USER_OAUTH: "",
+       STUDIO_GITHUB_ALLOW_MUTATIONS: "",
+     },
 ```
