@@ -22,7 +22,7 @@ L'admission, le fencing, l'empreinte et l'idempotence ne sont pas remplacés.
 
 ## Ce qui n'est pas livré
 
-Cycle 2 : présentation du registre, répétitions restantes, parcours multi-contrats. Macro-lot 2 : autorité au point d'effet. R24 : `assessDeterminingD4Dependencies` n'est pas réactivée et n'est pas déclarée résolue. Aucun dispatch Cursor LIVE. Aucune publication Git métier réelle. Aucune preuve naturelle Nora LIVE dans ce cycle. Aucune modification de DEV, de RECETTE, du schéma ou de Figma.
+Cycle 2 : présentation du registre, répétitions restantes, parcours multi-contrats. Macro-lot 2 : autorité au point d'effet. R24 : décision Morris du 07/12/2026, mécanisme résiduel retiré. Une nouvelle révision documentaire ne bloque plus le contrat. Les droits d'accès aux documents restent distincts. Aucun dispatch Cursor LIVE. Aucune publication Git métier réelle. Aucune preuve naturelle Nora LIVE dans ce cycle. Aucune modification de DEV, de RECETTE, du schéma ou de Figma.
 
 ## Interface laissée au cycle 2
 

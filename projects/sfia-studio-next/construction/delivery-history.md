@@ -1,4 +1,10 @@
-## ÉTAT COURANT — 07/12/2026 — complétion disponibilité et autorité
+## ÉTAT COURANT — 07/12/2026 — retrait R24 et mire nominale DEV
+
+Base immédiate `c1d7707068cdfd3624ef9e2fac2d0fa3ccfd20e2`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+Le contrôle de fraîcheur documentaire des contrats est retiré. L'applicabilité reste celle de la version et de l'empreinte du contrat. La configuration DEV de qualification désactive la session de test automatique sans supprimer son implémentation. L'OAuth GitHub réel reste à qualifier par Morris. RECETTE n'est pas modifiée. N06 n'est pas autorisé.
+
+## Checkpoint — 07/12/2026 — complétion disponibilité et autorité
 
 Base immédiate `422b0ff0bbf078c9da3f3a6901b753c38ab5dbf4`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
