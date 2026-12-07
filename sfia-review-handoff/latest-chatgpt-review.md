@@ -1,127 +1,129 @@
-# Review Pack — Exclusivité conversationnelle Nora
+# Review Pack — Continuité des ressources de restitution Nora
 
-Date : 07/12/2026, 18:55 CET.
+Date : 07/12/2026, 19:20 CET.
 Cycle : 8 — Delivery. Typologie : RUN correctif. Profil : Standard.
-Macro-lot : Exclusivité conversationnelle Nora. Complétion du chantier ouvert sur 085283aa.
-Mandat Morris : le Pilote converse uniquement avec Nora. Studio exécute et retourne les résultats. Nora formule la réponse. Aucun texte métier Studio dans le corps conversationnel.
+Macro-lot : Exclusivité conversationnelle Nora. Finalisation du même lot.
+Mandat Morris : vérifier que la restitution réutilise les protections de ressources existantes. Publier le code source complet du runtime DEV, pas seulement le diff.
 
 ## Git Truth
 
 Repository mcleland147/sfia-workspace.
-Branche technique fix/next-contract-reliability-experience.
-Base observée 085283aa65fc13ae2d8bc2c76ac4ccc3d5a4760c, alignée sur origin.
+Branche fix/next-contract-reliability-experience.
+HEAD de départ 7ba76ff7b577b3bfd120612db52737fd52ae704d, parent 7ba3f0da32ce85b341c1e2d4ae51691990d11a6d, aligné sur origin.
 origin/main 48314eb3f66ce4df7d1b7736196da12d78991cce.
-Branche documentaire docs/next-n05-qualification-consolidated d5684df4c72b8ea75f23f1cf2cbe8226bf44f6b9.
-RECETTE fix/next-recette-operational-authority d73083369d622f2b01e1cd879d8fe8a784e7c33f.
-Review Handoff précédent 82fd3a9e3cc43423e6c1c99fcada2f26947fe51d, blob 4e722f1accbead85266c7125b21b68a2ba6f7f7f.
-Worktree de construction sfia-wt-next-contract-reliability. Worktree servi précédent sfia-wt-next-dev-085283aa. Aucune divergence non qualifiée au départ. Porcelain propre avant le commit.
+Docs d5684df4c72b8ea75f23f1cf2cbe8226bf44f6b9.
+RECETTE d73083369d622f2b01e1cd879d8fe8a784e7c33f.
+Handoff précédent d73229944905dda4239262f5ed05ce2685134d3a, blob 2111509b45c707cdbf623ee6b21fcb8d80dd35f8.
+Worktree de construction propre au départ. DEV servi PID 38400, build yjQkz7K96qR7t7RuvA6g4. RECETTE PID 49313.
 
 ## Sources
 
-SFIA v2.6 depuis origin/main : routing 3315bbae4757ad42255d16cba47d9e32be2a7842, template f4fdb488fdf81fa9bf874c1c24c1a22d0cb296c1.
-Gouvernance Next lue depuis le dépôt : SEF, roadmap, nommage, environnements, versioning, décisions du 04, 05 et 06 décembre, vision cible, cadrage et suivi du chantier, contrat technique de production native.
-Review Handoff précédent lu. L'arbitrage Morris du 07/12 prévaut sur les anciennes restitutions propriétaires.
+Routing 3315bbae4757ad42255d16cba47d9e32be2a7842. Template f4fdb488fdf81fa9bf874c1c24c1a22d0cb296c1.
+Gouvernance Next déjà citée au cycle précédent, relue pour les ressources : décisions du 04, 05 et 06 décembre, suivi du chantier, as-built.
+Handoff d7322994 lu. Les arbitrages de voix ne sont pas rouverts.
 
-## Parcours avant
+## Cycle de vie observé
 
-Après la génération de Nora, service.ts ajoutait encore au corps persisté :
-- une phrase de refus documentaire ;
-- la poursuite cognitive limitée au document AVAILABLE, puis les composeurs ;
-- une fence documentaire réinjectée ;
-- composePilotageEffectRestitution ;
-- composeKnowledgeEffectRestitution ;
-- une note d'activité manquée ;
-- composePublicationEffectRestitution ;
-- appendDocumentEffectAck.
-intent-conduction.ts écrivait une phrase de projet créé et un accusé documentaire.
-resumeMissionAfterPublicationAuthorize écrivait une restitution de publication composée par Studio.
-listMessages projetait les suivis techniques de mission en phrases présentées comme Nora.
+runNoraCognitiveTurn ouvre ou reprend un travail cognitif.
+Le conducteur accumule inputTokens, outputTokens et segmentCalls, puis checkpoint et libère le bail avant de rendre la main à service.ts.
+Les plafonds restent ceux du code : réévaluation 1M, plafond administratif 2M, 120 segments, réserve 12 000 tokens. Ils ne sont pas recalibrés.
+bindCognitiveResourceGuard, dans provider-emission-frontier.ts, n'agit que dans le contexte ALS de l'appel. Sans workResources, il part de zéro. La condition used > 0 est alors fausse, donc la réserve ne s'applique pas à cette émission.
+cognitiveContinueFromFacts appelait generateNoraReply sans ces compteurs. La réserve ChatGPT est confirmée pour le chemin LIVE. Le transport fixture des tests de voix ne passe pas par ce garde.
 
-## Parcours après
+La reprise après autorisation de publication est un acte Pilote ultérieur. Elle n'est pas rattachée d'office à l'ancien travail. La poursuite documentaire après création de projet, elle, reprend le travail que runNoraCognitiveTurn vient de conduire.
 
-Le corps persisté est le texte de Nora.
-S'il n'y a pas de résultat d'opération à lui rendre, ce texte est sa première production.
-S'il y en a, un seul appel cognitiveContinueFromFacts reçoit le bloc de faits du tour, sans outil, donc sans nouvel effet. Sa réponse, si elle est complète, remplace le corps.
-Si cet appel n'aboutit pas, le texte antérieur reste, restitutionPending est posé sur la projection existante, et l'interface affiche un bandeau distinct. L'effet déjà réalisé n'est pas rejoué.
-Les cartes de contrat, l'activité et les documents restent hors du corps.
+## Correction
 
-## Compositions
+Le tour principal charge le travail par getCognitiveWork et transmet ses compteurs, l'identifiant, l'index de segment et l'identité d'usage.
+generateNoraReply lie le garde existant avec ces valeurs. recordNoraProviderUsageWithHttpCorrelation rattache la ligne d'usage au même travail. Aucun second registre.
+Une qualification UNAVAILABLE n'est pas adoptée comme corps de Nora. Le texte antérieur reste, restitutionPending reste le bandeau.
 
-Supprimées du parcours conversationnel :
-- composePilotageEffectRestitution ;
-- composeKnowledgeEffectRestitution et knowledgeEffectConversationLines ;
-- composePublicationEffectRestitution et ses retraits lexicaux ;
-- appendDocumentEffectAck, composeDocumentTurnMessage, formatDocumentEffectAck, reconcileNarrationWithDocumentEffect, hasCompetingTransactionalClaim ;
-- appendMissionAck, composeCanonicalMissionRestitution, formatMissionAck ;
-- projectMetierMissionMessage ;
-- la phrase de refus documentaire, la note d'activité et la réinjection de fence dans le corps.
+## Diff de ce cycle
 
-Conservées hors conversation :
-- pilotageEffectActivityFacts et knowledgeEffectActivityFacts, pour l'activité ;
-- publicationWriteGate et le type PublicationEffectView ;
-- isTechnicalMissionAssistantContent, pour reconnaître un suivi technique historique sans le réécrire en phrase Nora ;
-- serializeProposalFence, pour l'intégrité des propositions dans les tests et le parseur, plus dans le corps ;
-- le journal d'outils, l'admission, le fencing, l'idempotence.
+```
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/mission-continuity.ts
+@@
+ export async function cognitiveContinueFromFacts(input: {
+   userText: string;
+   factsBlock: string;
+   contextSnippets: string[];
++  cognitiveWorkId?: string | null;
++  segmentIndex?: number | null;
++  workResources?: Parameters<typeof generateNoraReply>[0]["workResources"];
++  usageIdentity?: Parameters<typeof generateNoraReply>[0]["usageIdentity"];
+ }) {
+   return generateNoraReply({
+     ...
++    cognitiveWorkId: input.cognitiveWorkId ?? null,
++    segmentIndex: input.segmentIndex ?? null,
++    workResources: input.workResources ?? null,
++    usageIdentity: input.usageIdentity,
+   });
+ }
+```
 
-listMessages ne réécrit pas la base. Un message retenu pour confidentialité ou un suivi technique de mission est renvoyé avec un systemNotice et un contenu vide. L'interface l'affiche comme information système.
-
-## Retour des résultats
-
-applicativeFactsForNora regroupe, en lignes clé=valeur, le document, le pilotage, la capitalisation, la publication, le contrat et un échec d'inscription d'activité.
-cognitiveContinueFromFacts réutilise generateNoraReply. Le transport substitué reconnaît le marqueur de faits et produit une restitution à partir de ces lignes. Ce n'est pas une preuve de formulation LIVE.
-La reprise après autorisation de publication utilise le même appel. Sans texte de Nora, aucun message assistant n'est ajouté.
-La poursuite après création de projet fait de même.
-
-## Interruption
-
-Aucun texte Nora : pas de bulle, bandeau « La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange. »
-Nora a parlé, puis la poursuite échoue : sa phrase reste, le bandeau « La restitution de Nora n'a pas intégré le résultat de l'opération. Vous pouvez reprendre votre échange. » est séparé. L'effet confirmé reste.
+service.ts charge le travail et ne retient la restitution que si le statut est COMPLETE, le texte non vide, et la qualification n'est pas UNAVAILABLE.
+intent-conduction.ts fait le même rattachement après runNoraCognitiveTurn.
+Création : web/tests/unit/nora-restitution-resource-continuity.integration.test.ts.
+Documentation : delivery-history, suivi, as-built cursor. 7 fichiers, +241 / -3.
 
 ## Preuves
 
-Déterministes : typecheck CI sans erreur. Tests unitaires des anciens composeurs retargetés vers les faits et l'activité : 76 passés. Un test de portefeuille, statusForOwnedProject, échoue déjà hors de ce diff.
-PostgreSQL isolé sfia_next_e2e, transport substitué :
-- conversation simple : le corps persisté est exactement le replyDraft du transport ;
-- création documentaire : le document V1 est en base, le corps contient documentId, revisionId et revisionNumber=1 issus de cette ligne, et ne contient pas les anciennes annexes ;
-- poursuite refusée par STUDIO_NORA_FACTS_CONTINUE=fail : le document reste unique, le texte antérieur de Nora reste, restitutionPending est vrai, un second message ne recrée pas ce document ;
-- ouverture de cycle : le corps contient la ligne pilotage et pas une phrase Studio ;
-- publication non lancée : le corps contient la ligne publication et pas une annonce de succès ;
-- production de contrat, transport SDK substitué du test existant : le corps persisté est « Le contrat {id} est prêt, version 1. », égal à la réponse du second appel, et le contrat V1 est en base. Aucun dispatch Cursor.
-Navigateur isolé :3101, session de test locale, compositeur déverrouillé sans forcer le DOM. Le premier envoi n'affiche pas les annexes Studio. Le second, réponse HTTP UNKNOWN, affiche le bandeau d'interruption et conserve le message du Pilote. Captures tests/e2e/artifacts/nora-ownership/.
-Quatre tests de révision documentaire de ml4-chat-first et intent-continuity échouent encore : le sceau de titre refuse une proposition dont le titre de heading est l'identifiant du document. Ce sceau n'a pas été assoupli. La création V1, elle, est prouvée.
+Transport substitué, frontière réelle generateNoraReply :
+- travail déjà à 1 990 000 tokens : zéro réponse HTTP, statut non COMPLETE, le texte du modèle n'est pas adopté ;
+- travail à 1 000 + 200 tokens : une seule réponse HTTP, le corps de la requête contient le marqueur de faits, statut COMPLETE.
+Les cinq tests d'exclusivité PostgreSQL restent verts.
+Typecheck CI : 0 erreur.
 
-## Fake / Real
+## Quatre tests documentaires
 
-La formulation des preuves est celle du transport substitué ou du SDK de test. Elle démontre que les faits matérialisés arrivent à la frontière cognitive et que le corps persisté est cette réponse. Elle ne prouve pas la qualité LIVE. Aucun essai Nora LIVE n'a été lancé par l'intégrateur.
+Même filtre sur 085283aa et sur le travail courant :
+S06 CREATE then REVISE, B conversational REVISE, R06 oracle, B-iso-neg REVISE.
+Les quatre échouent des deux côtés. Sur 085283aa, B s'arrête déjà à documentSave.status NOT_EXECUTED au lieu de AVAILABLE.
+Qualification : échec préexistant. Le sceau de titre n'a pas été desserré. Pas de régression introduite par ce cycle. Le traitement d'une refonte documentaire reste hors mandat.
 
-## Candidat
+## Cartographie non modifiée
 
-Tip 7ba76ff7b577b3bfd120612db52737fd52ae704d.
-Parent 7ba3f0da32ce85b341c1e2d4ae51691990d11a6d.
-Parent de celui-ci 085283aa65fc13ae2d8bc2c76ac4ccc3d5a4760c.
-URL https://github.com/mcleland147/sfia-workspace/commit/7ba76ff7b577b3bfd120612db52737fd52ae704d
-Arbre 83c017b16eb7c735c6ff77f59fa96caaeb572b91.
-Arbre web 784b2ee477032bfa12dc06a4ad6f3f0b80b4326b.
-Arbre web/src fe0736418f50356131c6d92b175a9be4a56d3b14.
-Build yjQkz7K96qR7t7RuvA6g4.
-PID 38400. cwd /Users/morris/Projects/sfia-wt-next-dev-7ba76ff7/projects/sfia-studio-next/web. Port 3100.
-Login 200. Portefeuille non authentifié 401. testLoginAvailable false. autoSessionAvailable false.
-Modes cursor=LIVE github=REAL lane=DEV.
-localhost:3100 renvoie le navigateur vers http://127.0.0.1:3100.
+- cognitive-conductor.ts : accumulation, réserve, clôture.
+- cognitive-work.ts : lecture getCognitiveWork, checkpoint exigeant RUNNING.
+- provider-emission-frontier.ts : bindCognitiveResourceGuard, admitCognitiveResourceEmission, réserve 12 000.
+- nora-adapter.ts : lie le garde depuis workResources, sinon zéro.
+- usage-accounting.ts : ligne d'usage corrélée au cognitiveWorkId.
+- run-nora-cognitive-turn.ts : transmet les ressources pendant les segments, puis le conducteur libère le travail.
+
+## Candidat servi
+
+Tip 5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75.
+Parent 7ba76ff7b577b3bfd120612db52737fd52ae704d.
+URL commit https://github.com/mcleland147/sfia-workspace/commit/5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75
+Arbre Next https://github.com/mcleland147/sfia-workspace/tree/5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75/projects/sfia-studio-next
+Arbre web https://github.com/mcleland147/sfia-workspace/tree/5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75/projects/sfia-studio-next/web
+Arbre web/src https://github.com/mcleland147/sfia-workspace/tree/5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75/projects/sfia-studio-next/web/src
+Arbre dépôt 0e72c43ad65733125315cd5bf2fa42e55d8be803.
+Arbre web 05919dc248462c718d47dabe80d4a2f1b1a690db.
+Arbre web/src d889a420f8b22e4e1ac33cb946bd95ab8818674d.
+origin/fix/next-contract-reliability-experience = 5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75.
+Build 0p_v0OuygCeSLxZ9xXx7S.
+PID 45639. cwd /Users/morris/Projects/sfia-wt-next-dev-5e7a6e1e/projects/sfia-studio-next/web. Port 3100.
+Login 200. Portefeuille 401. testLoginAvailable false. autoSessionAvailable false.
+Modes cursor=LIVE github=REAL lane=DEV. Schéma 032. Version 0.0.0-dev.
+Le commentaire HTML du login porte le même BUILD_ID.
 
 ## RECETTE et rollback
 
-RECETTE inchangée : PID 49313, build 9wEaE4oJwCrvn1ofMhYSS, SHA d73083369d622f2b01e1cd879d8fe8a784e7c33f, login 200.
-Rollback : arrêter 38400 et servir /Users/morris/Projects/sfia-wt-next-dev-085283aa, SHA 085283aa65fc13ae2d8bc2c76ac4ccc3d5a4760c, build XixpfpCg7rGJNXl7WwGH8.
+RECETTE PID 49313, login 200, SHA d7308336, build 9wEaE4oJwCrvn1ofMhYSS.
+Rollback : arrêter 45639 et servir sfia-wt-next-dev-7ba76ff7, SHA 7ba76ff7, build yjQkz7K96qR7t7RuvA6g4.
 
-## Réserves
+## Limites
 
-La formulation LIVE reste à Morris.
-La révision documentaire dont le heading de proposition est l'identifiant du document reste refusée par le sceau de titre existant.
-Les faits d'activité restent des phrases dans le journal d'activité, pas dans la bulle.
-Aucun nouveau moteur cognitif. Schéma 032. Version 0.0.0-dev. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
-R24 SUPERSEDED BY MORRIS DECISION. N05 ACCEPTED BY MORRIS WITH RESERVES. N06 NOT AUTHORIZED. AXE E DEFERRED AFTER N06. D06 DEFERRED. R5 IN PROGRESS. ML5 OPEN. R6 NOT STARTED.
+La preuve de garde est un transport substitué, pas une formulation LIVE.
+La ligne d'usage de la restitution est rattachée par le mécanisme existant lorsque l'identifiant du travail est transmis. Le JSON de ressources du travail est déjà figé par le checkpoint terminal du conducteur, avant cet appel. Il n'est pas réécrit.
+Les quatre échecs documentaires restent ouverts, hors de ce correctif.
+
+## Statuts
+
+R24 SUPERSEDED BY MORRIS DECISION. N05 ACCEPTED BY MORRIS WITH RESERVES. N06 NOT AUTHORIZED. AXE E DEFERRED AFTER N06. D06 DEFERRED. R5 IN PROGRESS. ML5 OPEN. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
 ## Retest Morris
 
-Sur http://127.0.0.1:3100, quelques échanges naturels. Une lecture ou une création doit être expliquée par Nora à partir du résultat réel. Une interruption doit apparaître dans le bandeau, pas dans une bulle qui parle à sa place.
+http://127.0.0.1:3100. Quelques échanges naturels. La voix reste celle de Nora. Une interruption reste un bandeau.
