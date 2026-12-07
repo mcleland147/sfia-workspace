@@ -22,16 +22,6 @@ const nextConfig: NextConfig = {
    * realization/attempts routes on surface=execution.
    */
   serverExternalPackages: ["@cursor/sdk", "pdfjs-dist"],
-  async redirects() {
-    return [
-      {
-        source: "/:path*",
-        has: [{ type: "host", value: "localhost:3100" }],
-        destination: "http://127.0.0.1:3100/:path*",
-        permanent: false,
-      },
-    ];
-  },
 };
 
 export default nextConfig;
