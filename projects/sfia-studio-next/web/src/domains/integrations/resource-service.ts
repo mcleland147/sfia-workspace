@@ -28,6 +28,20 @@ export const REF_UNRESOLVED = "REF_UNRESOLVED";
 /** Prefix when NOT_FOUND cannot prove file absence (e.g. bare SHA pin). */
 export const READ_NOT_FOUND_UNQUALIFIED = "READ_NOT_FOUND_UNQUALIFIED";
 
+async function markRepositoryWithdrawn(repositoryId: string) {
+  await db
+    .update(authorizedRepositories)
+    .set({ status: "REMOVED", syncedAt: new Date() })
+    .where(
+      and(eq(authorizedRepositories.id, repositoryId), eq(authorizedRepositories.status, "ACTIVE")),
+    );
+}
+
+async function currentInstallationNames(pilotId: string): Promise<Set<string> | null> {
+  const { listCurrentInstallationFullNames } = await import("./authorization-service");
+  return listCurrentInstallationFullNames(pilotId);
+}
+
 async function gateRead(pilotId: string, projectId: string, repositoryId: string) {
   const project = (
     await db
@@ -81,6 +95,11 @@ async function gateRead(pilotId: string, projectId: string, repositoryId: string
       .limit(1)
   )[0];
   if (!repo) throw new StudioError("ACCESS_DENIED", "Dépôt inactif");
+  const selected = await currentInstallationNames(pilotId);
+  if (selected && !selected.has(repo.fullName.toLowerCase())) {
+    await markRepositoryWithdrawn(repo.id);
+    throw new StudioError("ACCESS_DENIED", "Dépôt retiré du périmètre GitHub");
+  }
   return repo;
 }
 
@@ -198,27 +217,35 @@ export async function listProjectGitSources(
     )
     .where(and(eq(projectGitLinks.projectId, projectId), eq(projectGitLinks.status, "ATTACHED")));
 
-  return rows
-    .filter((r) => r.repoStatus === "ACTIVE" && r.authStatus === "CONNECTED")
-    .map((r) => {
-      let permissions: Record<string, string> = {};
-      try {
-        const raw = JSON.parse(r.permissionsJson || "{}") as Record<string, unknown>;
-        for (const [k, v] of Object.entries(raw)) {
-          if (typeof v === "string" && v.trim()) permissions[k] = v.trim();
-        }
-      } catch {
-        permissions = {};
+  const selected = await currentInstallationNames(pilotId);
+  const visible = [];
+  for (const row of rows) {
+    const selectedNow = selected ? selected.has(row.fullName.toLowerCase()) : row.repoStatus === "ACTIVE";
+    const current = selectedNow && row.repoStatus === "ACTIVE" && row.authStatus === "CONNECTED";
+    if (!current && row.repoStatus === "ACTIVE" && selected && !selectedNow) {
+      await markRepositoryWithdrawn(row.repositoryId);
+    }
+    if (!current && row.repoStatus !== "REMOVED" && !(selected && !selectedNow)) continue;
+    let permissions: Record<string, string> = {};
+    try {
+      const raw = JSON.parse(row.permissionsJson || "{}") as Record<string, unknown>;
+      for (const [k, v] of Object.entries(raw)) {
+        if (typeof v === "string" && v.trim()) permissions[k] = v.trim();
       }
-      return {
-        linkId: r.linkId,
-        repositoryId: r.repositoryId,
-        fullName: r.fullName,
-        defaultBranch: r.defaultBranch,
-        attachedAt: r.attachedAt.toISOString(),
-        permissions,
-      };
+    } catch {
+      permissions = {};
+    }
+    visible.push({
+      linkId: row.linkId,
+      repositoryId: row.repositoryId,
+      fullName: row.fullName,
+      defaultBranch: row.defaultBranch,
+      attachedAt: row.attachedAt.toISOString(),
+      permissions,
+      access: current ? ("current" as const) : ("withdrawn" as const),
     });
+  }
+  return visible;
 }
 
 /**

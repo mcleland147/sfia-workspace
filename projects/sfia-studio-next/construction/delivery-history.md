@@ -1,4 +1,10 @@
-## ÉTAT COURANT — 07/12/2026 — continuité d'origine DEV
+## ÉTAT COURANT — 07/12/2026 — retrait effectif d'un dépôt GitHub
+
+Base immédiate `7fef61d5c91ae75578087acce93fb20c57217840`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+Une lecture produit ne traite plus un ancien statut actif, ni une réponse GitHub sur un dépôt public, comme une autorisation Studio. Le rattachement et l'historique restent. RECETTE n'est pas modifiée. Le retest authentifié reste à Morris.
+
+## Checkpoint — 07/12/2026 — continuité d'origine DEV
 
 Base immédiate `701a6e9e2ff88c7f8b61d8c169d16630d3f6f00b`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
 

@@ -59,4 +59,6 @@ export type GitSourceSummary = {
    * Never includes tokens/secrets. Empty when unknown.
    */
   permissions?: Record<string, string>;
+  /** current: selected on the pilot's installation. withdrawn: attached, but no longer authorized. */
+  access?: "current" | "withdrawn";
 };

@@ -6,6 +6,10 @@ Date : 07/12/2026. Version 0.3. Document opérationnel, non normatif.
 
 Décision Morris : une révision documentaire postérieure ne rend pas un contrat inapplicable. Le Pilote décide, avec le conseil de Nora. Le contrôle résiduel `assessDeterminingD4Dependencies` est retiré. Il n'avait plus d'appelant sur le parcours nominal. Les droits d'accès aux documents, l'empreinte du contrat, sa version courante et les contrôles D6 non documentaires restent. R24 : SUPERSEDED BY MORRIS DECISION. Les décisions normatives et le SEF ne sont pas réécrits dans ce cycle.
 
+## Retrait d'un dépôt — 07/12/2026
+
+`mcleland147/sfia-notion-sync` est un dépôt public. À 16:14 son rattachement au projet SFIA — Synchronisation Notion était encore `ACTIVE`, synchronisé à 15:49, donc avant le retrait de 15:58. Studio autorisait la lecture sur cet ancien statut, et GitHub répond pour un dépôt public sans que cela prouve l'appartenance à l'installation. Le contrôle de lecture d'une autorisation réelle compare désormais le dépôt à la sélection courante de l'installation. S'il en est absent, la ligne devient `REMOVED`, le rattachement reste, et la lecture est refusée. Une actualisation plus ancienne ne réécrit pas ce retrait. Le tour Nora qui ne montrait que `DISCOVERED` n'était pas une nouvelle consultation.
+
 ## Continuité d'origine — 07/12/2026
 
 Le journal DEV du candidat `701a6e9e` enregistre `Invalid origin: http://localhost:3100` puis un décalage d'état Better Auth. L'origine configurée est `http://127.0.0.1:3100`. Une demande arrivée sur `localhost` ne porte pas le cookie de session de `127.0.0.1`, donc l'autorisation GitHub App ne démarre pas. Le correctif redirige uniquement l'autre nom loopback vers l'origine configurée, à port égal. Il n'ajoute pas d'origine de confiance.

@@ -155,7 +155,12 @@ export function IntegrationsPanel() {
 
   async function refreshRepos() {
     setBusy(true);
-    await fetch("/api/integrations/github/refresh", { method: "POST" });
+    setMessage(null);
+    const res = await fetch("/api/integrations/github/refresh", { method: "POST" });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      setMessage(safeIntegrationNotice(body.message) ?? "L'actualisation des accès GitHub n'a pas abouti. Les droits précédents ne sont pas confirmés.");
+    }
     await refresh();
     setBusy(false);
   }
