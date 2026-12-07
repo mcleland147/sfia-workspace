@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { contractReferenceConflict, pageContractIndex, projectContractReading } from "@/domains/conversation/contract-read-tools";
+import { contractReferenceConflict, pageContractIndex, projectContractReading, readContinuationRefusal } from "@/domains/conversation/contract-read-tools";
+import { restitutionFormatMarkdown } from "@/domains/execution/restitution-format";
+import { restitutionFormatReading } from "@/components/figma/realization-presentation";
 import { renderSafeMarkdownHtml } from "@/components/SafeMarkdown";
 import { gitScopeLabel } from "@/components/figma/realization-presentation";
 
@@ -114,6 +116,12 @@ describe("contract discovery presentation", () => {
     expect(contractReferenceConflict({ contractKey: "rctr_1", version: 2 }, { version: 1 })).toMatch(/incompatibles/);
     expect(contractReferenceConflict({ contractKey: "rctr_1", version: 2 }, { contractKey: "rctr_2" })).toMatch(/incompatibles/);
     expect(contractReferenceConflict({ contractKey: "rctr_1", version: 2 }, { contractKey: "rctr_1", version: 2 })).toBeNull();
+    expect(readContinuationRefusal({ offset: 8000, contractKey: "rctr_1", fingerprint: "a".repeat(64) })).toMatch(/version exacte/);
+    expect(readContinuationRefusal({ offset: 8000, contractId: "tctr_1", version: 1 })).toMatch(/empreinte/);
+    expect(readContinuationRefusal({ offset: 0, contractKey: "rctr_1" })).toBeNull();
+    const format = restitutionFormatReading(restitutionFormatMarkdown());
+    expect(format?.sections.map((section) => section.title)).toContain("Champs obligatoires");
+    expect(restitutionFormatReading("Format historique différent.")).toBeNull();
   });
 
   it("keeps markdown headings and lists", () => {

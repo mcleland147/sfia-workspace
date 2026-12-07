@@ -1,4 +1,10 @@
-## ÉTAT COURANT — 07/12/2026 — grammaire visuelle du contrat
+## ÉTAT COURANT — 07/12/2026 — puces du contrat dans l'exécution
+
+Base immédiate `0718ebf7951180f9c3806527febb8e5f0ed0a4f7`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+Les listes du contrat restent des listes à l'intérieur de la surface Exécution. La police est celle déjà chargée par Studio. Une lecture paginée reste attachée à la version et à l'empreinte ouvertes. Les contrats enregistrés ne sont pas réécrits. RECETTE n'est pas modifiée.
+
+## Checkpoint — 07/12/2026 — grammaire visuelle du contrat
 
 Base immédiate `1f803c0a212cad446e86c9371eda27db3845421d`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 

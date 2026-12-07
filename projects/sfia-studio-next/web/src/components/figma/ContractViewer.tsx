@@ -14,6 +14,7 @@ import {
   contractStatusLabel,
   gitScopeLabel,
   presentPilotProse,
+  restitutionFormatReading,
   restitutionReading,
 } from "./realization-presentation";
 
@@ -244,7 +245,7 @@ export function ContractViewer(props: {
                   {v.key === "stopConditions" || v.key === "capabilitiesAuthority" || v.key === "proofsSources" ? (
                     <details data-testid={`contract-volet-exact-${v.key}`}>
                       <summary>Texte canonique de la rubrique</summary>
-                      <SafeMarkdown content={presentPilotProse(body) || "Cette rubrique n'est pas encore établie."} />
+                      <SafeMarkdown content={body || "Cette rubrique n'est pas encore établie."} />
                     </details>
                   ) : (
                     <>
@@ -370,14 +371,38 @@ export function ContractViewer(props: {
                             </div>
                           );
                         })}
-                        <p className="fig-cv-engagement-label">Format et manifeste</p>
-                        {c.acceptance?.commonObligations ? (
-                          <p data-testid="contract-restitution-format">
-                            {inspectedRestitutionFormat(c.acceptance.commonObligations.restitutionFormatText)}
-                          </p>
-                        ) : (
-                          <p data-testid="contract-restitution-format">Le format technique n&apos;est pas au contrat.</p>
-                        )}
+                        <div data-testid="contract-restitution-format">
+                          <p className="fig-cv-engagement-label">Format et manifeste</p>
+                          {(() => {
+                            const stored = c.acceptance?.commonObligations?.restitutionFormatText ?? "";
+                            const reading = restitutionFormatReading(stored);
+                            if (!stored.trim()) {
+                              return <p>{inspectedRestitutionFormat(stored)}</p>;
+                            }
+                            return (
+                              <>
+                                {reading ? (
+                                  reading.sections.map((section) => (
+                                    <div key={section.title}>
+                                      <p className="fig-cv-engagement-label">{section.title}</p>
+                                      <ul>
+                                        {section.points.map((point) => (
+                                          <li key={point}>{point}</li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  ))
+                                ) : (
+                                  <p>{stored}</p>
+                                )}
+                                <details>
+                                  <summary>Texte enregistré</summary>
+                                  <p>{stored}</p>
+                                </details>
+                              </>
+                            );
+                          })()}
+                        </div>
                       </details>
                       <p data-testid="contract-git">{gitScopeLabel(c.gitScope)}</p>
                       <p data-testid="contract-git-ops">

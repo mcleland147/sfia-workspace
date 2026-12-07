@@ -51,6 +51,21 @@ export function contractIdentity(row: ContractRow, currentVersion: number) {
   };
 }
 
+export function readContinuationRefusal(input: {
+  offset?: number | null;
+  contractId?: string | null;
+  contractKey?: string | null;
+  version?: number | null;
+  fingerprint?: string | null;
+}): string | null {
+  if ((input.offset ?? 0) <= 0) return null;
+  if (!input.fingerprint?.trim()) return "Poursuite sans empreinte — aucune lecture.";
+  if (!input.contractId && (input.version == null || !input.contractKey)) {
+    return "Poursuite sans version exacte — aucune lecture.";
+  }
+  return null;
+}
+
 export function contractReferenceConflict(
   row: { contractKey: string; version: number },
   input: { contractKey?: string | null; version?: number | null },
@@ -97,7 +112,18 @@ export function projectContractReading(
           ? { acceptance: sections.acceptance, risks: sections.risks, reversibilityLimits: sections.reversibilityLimits }
           : sections;
   const serialized = JSON.stringify(requested);
-  const start = Math.max(0, Math.min(offset, serialized.length));
+  const start = Math.max(0, offset);
+  if (start > serialized.length) {
+    return {
+      coverage: "PAGE" as const,
+      chars: serialized.length,
+      budget,
+      offset: start,
+      nextOffset: null,
+      excerpt: "",
+      note: "Offset hors du texte de cette version. Aucune suite et aucune autre version n'est lue.",
+    };
+  }
   if (serialized.length <= budget && start === 0) {
     return {
       coverage: "COMPLETE" as const,
@@ -118,7 +144,7 @@ export function projectContractReading(
     offset: start,
     nextOffset,
     excerpt,
-    note: "Fenêtre de lecture du même contrat et de la même partie. Reprendre avec offset égal à nextOffset. Aucun passage n'est abandonné.",
+    note: "Fenêtre de cette version. La poursuite exige le contractId, la version, l'empreinte, la même partie et offset égal à nextOffset.",
   };
 }
 
@@ -148,9 +174,14 @@ export async function readProjectContract(input: {
   contractId?: string | null;
   contractKey?: string | null;
   version?: number | null;
+  fingerprint?: string | null;
   part?: "full" | "instruction" | "volets" | "acceptance" | null;
   offset?: number | null;
 }) {
+  const continuation = readContinuationRefusal(input);
+  if (continuation) {
+    return { found: false, coverage: "DENIED" as const, note: continuation };
+  }
   const part = input.part ?? "full";
   if (input.contractId && input.contractKey) {
     const exact = await getTechnicalContract({
@@ -188,7 +219,7 @@ export async function readProjectContract(input: {
   } else {
     return { found: false, coverage: "DENIED" as const, note: "Aucune référence de contrat — aucune lecture." };
   }
-  if (!row || contractReferenceConflict(row, input)) {
+  if (!row || contractReferenceConflict(row, input) || (input.fingerprint && input.fingerprint !== row.fingerprint)) {
     return { found: false, coverage: "DENIED" as const, note: row ? "Références incompatibles — aucune lecture." : "Contrat introuvable dans ce projet — aucune lecture." };
   }
   const versions = await listTechnicalContracts({
@@ -220,11 +251,12 @@ export function buildProjectContractReadTools(scope: { pilotId: string; projectI
   const readTool = tool({
     name: "read_project_contract",
     description:
-      "Read one contract version of the current project. Read only. contractId reads that exact version. contractKey without version reads the current version. contractKey with version reads that historical version. Combined references that disagree are refused. If coverage is PAGE, call again with the same contract, the same part and offset=nextOffset. This tool never writes a version.",
+      "Read one contract version of the current project. Read only. contractId reads that exact version. contractKey without version reads the current version. A later page must repeat contractId, version and fingerprint from the first response. A key alone must not continue a page. This tool never writes a version.",
     parameters: z.object({
       contractId: z.string().min(3).max(200).optional(),
       contractKey: z.string().min(3).max(200).optional(),
       version: z.number().int().positive().optional(),
+      fingerprint: z.string().min(16).max(128).optional(),
       part: z.enum(["full", "instruction", "volets", "acceptance"]).optional(),
       offset: z.number().int().min(0).optional(),
     }),
@@ -232,6 +264,7 @@ export function buildProjectContractReadTools(scope: { pilotId: string; projectI
       contractId?: string;
       contractKey?: string;
       version?: number;
+      fingerprint?: string;
       part?: "full" | "instruction" | "volets" | "acceptance";
       offset?: number;
     }) => readProjectContract({ ...scope, ...args }),

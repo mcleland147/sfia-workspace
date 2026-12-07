@@ -3,6 +3,16 @@
  * Presentation only: enums, persistence and authority stay unchanged.
  */
 
+import {
+  HANDOFF_MAX_BYTES,
+  MANIFEST_MAX_BYTES,
+  RESTITUTION_HANDOFF_HEADINGS,
+  RESTITUTION_MANIFEST_SHAPE,
+  RESTITUTION_SDK_REPORT_SHAPE,
+  SDK_REPORT_MAX_BYTES,
+  restitutionFormatMarkdown,
+} from "@/domains/execution/restitution-format";
+
 const CONTRACT_STATUS: Record<string, string> = {
   DRAFT: "En préparation",
   READY: "Prêt à réaliser",
@@ -197,6 +207,48 @@ export function restitutionReading(kind: "sdk" | "handoff" | "git"): { title: st
   };
 }
 
+/** Structured reading of the current v1 format only. A different stored text is not rewritten. */
+export function restitutionFormatReading(text: string | null | undefined): {
+  sections: Array<{ title: string; points: string[] }>;
+} | null {
+  if (!text?.trim() || text.trim() !== restitutionFormatMarkdown().trim()) return null;
+  return {
+    sections: [
+      {
+        title: "Rapport SDK",
+        points: [
+          `${RESTITUTION_SDK_REPORT_SHAPE.format} ${RESTITUTION_SDK_REPORT_SHAPE.version}`,
+          "Le SDK ne garantit pas une sortie JSON native. Le retour original est conservé.",
+        ],
+      },
+      { title: "Champs obligatoires", points: [...RESTITUTION_SDK_REPORT_SHAPE.required] },
+      { title: "Champs optionnels", points: [...RESTITUTION_SDK_REPORT_SHAPE.optional] },
+      {
+        title: "Références Git",
+        points: ["repository", "branchUsed", "workSha", "handoffCommitSha", "handoffPath", "manifestPath"],
+      },
+      {
+        title: "Listes",
+        points: ["done", "notDone", "testsRun", "testsFailed", "testsNotRun", "blockers", "reserves", "limits", "absences"],
+      },
+      {
+        title: "Manifeste",
+        points: [`${RESTITUTION_MANIFEST_SHAPE.format} ${RESTITUTION_MANIFEST_SHAPE.version}`, ...RESTITUTION_MANIFEST_SHAPE.entry],
+      },
+      { title: "Review Handoff", points: [...RESTITUTION_HANDOFF_HEADINGS] },
+      {
+        title: "Limites",
+        points: [
+          `Rapport ${SDK_REPORT_MAX_BYTES} octets`,
+          `Manifeste ${MANIFEST_MAX_BYTES} octets`,
+          `Handoff ${HANDOFF_MAX_BYTES} octets`,
+          "Un dépassement refuse le texte. Il ne le tronque pas.",
+        ],
+      },
+    ],
+  };
+}
+
 /** Maps a known technical message to a sentence the Pilot can act on. */
 export function pilotRealizationMessage(raw: string | null | undefined): string {
   const text = (raw ?? "").trim();
@@ -230,10 +282,7 @@ export function presentPilotProse(raw: string | null | undefined): string {
       /claim fence invalid/gi,
       "Studio ne peut plus garantir que cette action correspond à la réalisation autorisée. La réalisation doit être arrêtée.",
     )
-    .replace(
-      /\bAMBIGUOUS\b/g,
-      "L'état de la réalisation ne peut pas encore être confirmé. Une vérification est nécessaire.",
-    )
+    .replace(/\bAMBIGUOUS\b/g, "non confirmé")
     .replace(
       /pas de rollback automatique[^.]*/gi,
       "Les modifications réalisées ne seront pas automatiquement annulées",

@@ -52,6 +52,9 @@ describe("realization presentation", () => {
     expect(presentPilotProse("D4:document:doc_1/revision:drev_2")).toBe(
       "Document de référence — titre indisponible",
     );
+    expect(presentPilotProse("Une interruption avec effet possible reste AMBIGUOUS.")).toBe(
+      "Une interruption avec effet possible reste non confirmé.",
+    );
   });
 
   it("keeps the current version when a filter hides it", () => {

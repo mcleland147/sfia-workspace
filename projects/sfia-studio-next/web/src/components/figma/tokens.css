@@ -6933,7 +6933,7 @@
 .fig-cv-volet-plus { font-size: 13px; font-weight: 600; color: #a3b0c7; }
 .fig-cv-volet-body {
   padding: 0 13px 12px;
-  font-family: inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 500;
   color: #f3f5ff;
@@ -6951,7 +6951,7 @@
 .fig-cv-instruction-read .safe-md th,
 .fig-cv-volet-body p,
 .fig-cv-volet-body li {
-  font-family: inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 500;
   color: #f3f5ff;
@@ -6966,7 +6966,7 @@
 .fig-cv-instruction-read .safe-md h3,
 .fig-cv-instruction-read .safe-md h4,
 .fig-cv-volet-body .fig-cv-engagement-label {
-  font-family: inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 600;
   color: #7477ed;
@@ -7980,6 +7980,34 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   gap: 8px;
   align-items: center;
   min-width: 0;
+}
+
+/* Contract lists stay editorial inside the execution surface. */
+.fig-cursor-realization .fig-contract-viewer ul,
+.fig-cursor-realization .fig-contract-viewer ol {
+  display: block;
+  margin: 6px 0 10px;
+  padding-left: 1.25em;
+  gap: 0;
+  list-style-position: inside;
+}
+.fig-cursor-realization .fig-contract-viewer ul {
+  list-style-type: disc;
+}
+.fig-cursor-realization .fig-contract-viewer ol {
+  list-style-type: decimal;
+}
+.fig-cursor-realization .fig-contract-viewer li {
+  display: list-item;
+  flex-wrap: nowrap;
+  gap: 0;
+  align-items: start;
+  margin-top: 4px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  color: #f3f5ff;
+  line-height: 1.35;
 }
 
 /* The generic list rules above must not flatten the execution tree. */

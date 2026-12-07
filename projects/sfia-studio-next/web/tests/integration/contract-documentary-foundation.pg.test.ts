@@ -701,4 +701,81 @@ describe("recorded document publications (PG / scripted)", () => {
     });
     expect(denied.found).toBe(false);
   });
+
+  it("keeps a paged read on the version that was opened", async () => {
+    const owner = await seedProject("socle-page");
+    const production = {
+      productionInstruction:
+        "Construire le composant de lecture, avec ses cas limites et ses tests, sans publication distante.",
+      acceptanceCriteria: ["La lecture reste sur la version ouverte"],
+      desiredOutcome: "Lecture stable",
+      title: "Composant de lecture",
+      mission: "Lire sans mélanger les versions",
+      willDo: "Lire la version ouverte",
+      expectedResult: "Version stable",
+      realizationOperation: "first" as const,
+    };
+    const first = await bridgeNoraTurnToContractPreparation({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      preparationId: owner.preparationId,
+      conversationId: newId("conv"),
+      turnCommandId: newId("tcmd"),
+      userText: "Première version",
+      attemptPrepare: true,
+      canonicalProduction: canonicalContractProduction(production),
+    });
+    const opened = await readProjectContract({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      contractKey: first.prepared!.contractKey,
+    });
+    expect(opened.found).toBe(true);
+    if (!opened.found) return;
+    expect(opened.version).toBe(1);
+    const revised = await bridgeNoraTurnToContractPreparation({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      preparationId: owner.preparationId,
+      conversationId: newId("conv"),
+      turnCommandId: newId("tcmd"),
+      userText: "Deuxième version",
+      attemptPrepare: true,
+      canonicalProduction: canonicalContractProduction({
+        ...production,
+        contractId: first.prepared!.contractId,
+        productionInstruction:
+          "Construire le composant de lecture, avec ses cas limites, ses tests et la règle ajoutée, sans publication distante.",
+        realizationOperation: "revise",
+      }),
+    });
+    expect(revised.prepared?.version).toBe(2);
+    const drifted = await readProjectContract({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      contractKey: first.prepared!.contractKey,
+      offset: 40,
+    });
+    expect(drifted.found).toBe(false);
+    const stayed = await readProjectContract({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      contractId: opened.contractId,
+      version: opened.version,
+      fingerprint: opened.fingerprint,
+      offset: 40,
+    });
+    expect(stayed.found).toBe(true);
+    if (!stayed.found) return;
+    expect(stayed.version).toBe(1);
+    expect(stayed.fingerprint).toBe(opened.fingerprint);
+    const current = await readProjectContract({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      contractKey: first.prepared!.contractKey,
+    });
+    expect(current.found).toBe(true);
+    if (!current.found) return;
+    expect(current.version).toBe(2);
+  });
 });

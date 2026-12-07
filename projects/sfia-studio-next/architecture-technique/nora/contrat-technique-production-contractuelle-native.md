@@ -8,6 +8,10 @@ Preuves techniques bornées : [handoff natif](https://github.com/mcleland147/sfi
 
 [Rapport N05 — consolidation et registre de réserves](../../validation-qualite/qualification-integree/rapport-qualification-n05-20261206.md). Les sections et checkpoints antérieurs ci-dessous sont historiques à leurs refs ; en cas de divergence d'état, ce checkpoint prime. Aucun nouveau choix de conception ou de réalisation implicite.
 
+## Lecture paginée — 7 décembre 2026
+
+Une page suivante de `read_project_contract` exige l'identifiant, la version et l'empreinte de la page ouverte. Une clé seule ne poursuit pas la lecture après l'apparition d'une version plus récente.
+
 ## Présentation — 7 décembre 2026
 
 La visionneuse applique aux rubriques, aux listes et à l'instruction la typographie des quatre engagements. Les obligations canoniques et les empreintes ne changent pas. Une lecture annoncée complète inclut l'exécuteur. Une lecture trop longue se poursuit par fenêtres. Une version incompatible avec l'identifiant est refusée.

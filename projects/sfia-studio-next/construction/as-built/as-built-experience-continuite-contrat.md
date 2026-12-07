@@ -1,5 +1,9 @@
 # As-built — expérience et continuité du contrat
 
+## Puces dans la surface Exécution — 07/12/2026
+
+Base immédiate `0718ebf7951180f9c3806527febb8e5f0ed0a4f7`. La règle générale des listes de la surface Exécution ne s'applique plus aux listes du contrat. Elles gardent leurs puces et la police `var(--font-sans)`. Le format v1 reconnu est présenté en sections. Un texte de format différent reste affiché tel quel. Le mot technique AMBIGUOUS, dans une phrase, devient « non confirmé » sans casser la phrase. Le texte canonique affiché n'est pas substitué. Une page de lecture suivante exige l'identifiant, la version et l'empreinte de la page ouverte.
+
 ## Grammaire visuelle — 07/12/2026
 
 Base immédiate `1f803c0a212cad446e86c9371eda27db3845421d`. Les sous-titres du contrat reprennent le bleu, le 11 px et la graisse 600 des engagements. Le texte courant et les listes reprennent le blanc, le 12 px et la graisse 500. Les puces des collections et du Markdown sont rétablies dans la visionneuse. La rubrique 5 sépare une lecture des trois restitutions et le texte enregistré. Une lecture trop longue se poursuit par fenêtres, avec l'exécuteur inclus lorsque le volume tient dans le budget. Une version qui contredit l'identifiant est refusée. Le contenu historique n'est pas modifié.
