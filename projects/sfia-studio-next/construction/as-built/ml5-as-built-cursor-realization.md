@@ -10,6 +10,8 @@ La dernière revue confirme retrait du gate C5 et armement SDK, pas de nouveau m
 
 
 
+> **As-built — 07/12/2026, ressources de restitution.** `cognitiveContinueFromFacts` transmet les compteurs déjà persistés du travail cognitif au garde d'émission existant. Aucune nouvelle enveloppe, aucun nouveau registre. La réserve de 12 000 tokens et les plafonds 1M / 2M / 120 segments restent ceux du code.
+
 > **As-built — 07/12/2026, exclusivité de Nora.** Le corps conversationnel persisté est le texte produit par Nora, ou celui de la poursuite unique qui reçoit les faits du tour. Les anciens composeurs d'annexe ne rédigent plus cette bulle. L'activité, la carte de contrat et le document restent hors du corps. Les décisions normatives du 04/12 et du 05/12 ne sont pas réécrites.
 
 > **As-built — 07/12/2026, voix Nora.** Les replis « J'ai avancé », « Je n'ai pas pu terminer » et « Réponse structurée indisponible » ne sont plus des bulles Nora. Le contenu conversationnel vide n'affiche pas de bulle. Le bandeau dit que la réponse a été interrompue. `cognitiveContinueFromFacts` reste le retour des faits confirmés vers Nora. Les décisions normatives du 04/12 et du 05/12 ne sont pas réécrites.

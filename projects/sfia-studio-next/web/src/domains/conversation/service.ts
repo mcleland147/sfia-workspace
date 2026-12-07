@@ -17,6 +17,7 @@ import {
 // db still used by getConversationId / listMessages
 import { newId } from "@/lib/ids";
 import { runNoraCognitiveTurn } from "./run-nora-cognitive-turn";
+import { getCognitiveWork } from "./cognitive-work";
 import { parseStructuredDossierComposerAttachment } from "./dossier-composer-attachment";
 import {
   authorizedReaderLines,
@@ -5594,12 +5595,49 @@ export async function postUserMessageAndNora(
   if (!ownershipLostBeforeD4 && factsBlock.trim()) {
     if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
       try {
+        const workId = cognitiveWorkMeta?.workId ?? null;
+        let carriedResources: {
+          inputTokens: number;
+          outputTokens: number;
+          segmentCalls: number;
+          unknownUnreconciled: boolean;
+          partialUnreconciled: boolean;
+        } | null = null;
+        if (workId) {
+          try {
+            const work = await getCognitiveWork({ pilotId, workId });
+            const limits = work.resources.limits ?? [];
+            carriedResources = {
+              inputTokens: work.resources.inputTokens ?? 0,
+              outputTokens: work.resources.outputTokens ?? 0,
+              segmentCalls: work.resources.segmentCalls ?? 0,
+              unknownUnreconciled: limits.includes("COGNITIVE_USAGE_UNRECONCILED"),
+              partialUnreconciled: limits.includes("COGNITIVE_USAGE_PARTIAL"),
+            };
+          } catch {
+            carriedResources = null;
+          }
+        }
         const continued = await cognitiveContinueFromFacts({
           userText: content,
           factsBlock,
           contextSnippets,
+          cognitiveWorkId: workId,
+          segmentIndex: carriedResources?.segmentCalls ?? null,
+          workResources: carriedResources,
+          usageIdentity: {
+            ownerPilotId: pilotId,
+            projectId: ctx.project?.id ?? null,
+            preparationId,
+            conversationId: reserved.conversationId,
+            turnId: reserved.commandId,
+          },
         });
-        if (continued.status === "COMPLETE" && continued.content.trim()) {
+        const restitutionUsable =
+          continued.status === "COMPLETE" &&
+          continued.content.trim().length > 0 &&
+          continued.qualification.status !== "UNAVAILABLE";
+        if (restitutionUsable) {
           assistantBody = continued.content.trim();
         } else {
           continueFailedAfterEffect = true;

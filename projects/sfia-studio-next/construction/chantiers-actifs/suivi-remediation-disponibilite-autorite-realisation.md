@@ -2,6 +2,10 @@
 
 Date : 07/12/2026. Version 0.3. Document opérationnel, non normatif.
 
+## Ressources de restitution — 07/12/2026
+
+La poursuite qui rend les faits à Nora lie le garde d'émission aux compteurs déjà enregistrés sur le travail cognitif. Elle ne rouvre pas d'outils. Si la réserve ou le plafond refuse l'émission, le texte antérieur reste et le bandeau d'incomplétude s'affiche. Les quatre échecs de révision documentaire sont les mêmes sur `085283aa`.
+
 ## Voix de Nora — 07/12/2026, complétion
 
 Les compositions Studio ne sont plus ajoutées au corps de Nora : document, pilotage, capitalisation, publication, note d'activité, clôture de mission. Les faits du tour lui sont rendus par un seul appel de la poursuite existante, sans outil, donc sans nouvel effet. Si cet appel n'aboutit pas, son texte antérieur reste et un bandeau dit que la restitution n'a pas intégré le résultat. Une interruption sans texte reste le bandeau « La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange. » Les messages historiques ne sont pas réécrits. Un masquage de confidentialité ou un suivi technique de mission s'affiche comme information système.

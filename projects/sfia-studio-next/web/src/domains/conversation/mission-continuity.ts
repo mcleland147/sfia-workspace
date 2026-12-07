@@ -325,11 +325,18 @@ export function applicativeFactsForNora(input: {
 /**
  * One continuation after the turn's operations. Reuses generateNoraReply.
  * No tools: the facts are already observed, and this call must not open a new effect.
+ * When the caller still holds the same cognitive work, its already counted
+ * resources bind the existing emission guard. Absent resources mean this
+ * invocation is not that work.
  */
 export async function cognitiveContinueFromFacts(input: {
   userText: string;
   factsBlock: string;
   contextSnippets: string[];
+  cognitiveWorkId?: string | null;
+  segmentIndex?: number | null;
+  workResources?: Parameters<typeof generateNoraReply>[0]["workResources"];
+  usageIdentity?: Parameters<typeof generateNoraReply>[0]["usageIdentity"];
 }): Promise<Awaited<ReturnType<typeof generateNoraReply>>> {
   return generateNoraReply({
     userText:
@@ -339,6 +346,10 @@ export async function cognitiveContinueFromFacts(input: {
       `Produis une restitution fidèle à ces faits. N'affirme aucun effet absent de cette liste. ` +
       `Si des étapes restent dans l'intention, propose la suite sans réexécuter les effets confirmés.`,
     contextSnippets: input.contextSnippets,
+    cognitiveWorkId: input.cognitiveWorkId ?? null,
+    segmentIndex: input.segmentIndex ?? null,
+    workResources: input.workResources ?? null,
+    usageIdentity: input.usageIdentity,
   });
 }
 

@@ -1,4 +1,10 @@
-## ÉTAT COURANT — 07/12/2026 — exclusivité conversationnelle de Nora
+## ÉTAT COURANT — 07/12/2026 — continuité des ressources de restitution
+
+Base immédiate `7ba76ff7b577b3bfd120612db52737fd52ae704d`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+La restitution des faits reste le même appel de Nora, sans outil. Elle reçoit les ressources déjà comptées sur le travail cognitif du tour, et l'émission fournisseur reste soumise au garde existant, y compris la réserve de 12 000 tokens. Les quatre échecs de révision documentaire sont déjà présents sur `085283aa`. RECETTE n'est pas modifiée.
+
+## Checkpoint — 07/12/2026 — exclusivité conversationnelle de Nora
 
 Base immédiate `085283aa65fc13ae2d8bc2c76ac4ccc3d5a4760c`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
 

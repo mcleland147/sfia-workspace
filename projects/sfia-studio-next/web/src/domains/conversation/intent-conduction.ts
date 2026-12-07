@@ -25,6 +25,7 @@ import {
   type QualifiedDocumentAct,
 } from "./document-act";
 import { runNoraCognitiveTurn } from "./run-nora-cognitive-turn";
+import { getCognitiveWork } from "./cognitive-work";
 import { TURN_RUNNING_STALE_MS, turnClock } from "./turn-command";
 import {
   applicativeFactsForNora,
@@ -1166,14 +1167,46 @@ export async function continueAfterProjectCreated(input: {
     assistantContent = "";
     if (factsBlock.trim()) {
       try {
+        let carried: Awaited<ReturnType<typeof getCognitiveWork>> | null = null;
+        if (reply.conductor?.workId) {
+          try {
+            carried = await getCognitiveWork({
+              pilotId: input.pilotId,
+              workId: reply.conductor.workId,
+            });
+          } catch {
+            carried = null;
+          }
+        }
+        const limits = carried?.resources.limits ?? [];
         const continued = await cognitiveContinueFromFacts({
           userText:
             mission.originalUserText ??
             "Le projet a été créé. Restitue le résultat documentaire de la même intention.",
           factsBlock,
           contextSnippets: [`projectId=${input.projectId}`],
+          cognitiveWorkId: carried?.id ?? null,
+          segmentIndex: carried?.resources.segmentCalls ?? null,
+          workResources: carried
+            ? {
+                inputTokens: carried.resources.inputTokens ?? 0,
+                outputTokens: carried.resources.outputTokens ?? 0,
+                segmentCalls: carried.resources.segmentCalls ?? 0,
+                unknownUnreconciled: limits.includes("COGNITIVE_USAGE_UNRECONCILED"),
+                partialUnreconciled: limits.includes("COGNITIVE_USAGE_PARTIAL"),
+              }
+            : null,
+          usageIdentity: {
+            ownerPilotId: input.pilotId,
+            projectId: input.projectId,
+            preparationId: input.preparationId,
+          },
         });
-        if (continued.status === "COMPLETE" && continued.content.trim()) {
+        if (
+          continued.status === "COMPLETE" &&
+          continued.content.trim() &&
+          continued.qualification.status !== "UNAVAILABLE"
+        ) {
           assistantContent = continued.content.trim();
           if (mission.restitution === "CANONICAL") {
             mission = { ...mission, restitution: "DELIVERED" };
