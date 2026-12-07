@@ -8,11 +8,13 @@ Nora reste l'autorité du titre et de l'instruction. `productionInstruction` est
 
 Le titre vient du champ `title`. S'il est absent, le libellé stable est « Contrat de réalisation ». Studio ne copie plus le résultat attendu dans le titre et ne le tronque pas.
 
-`realizationSources` distingue les références demandées à Cursor des sources seulement consultées. Elles sont conservées dans l'instruction et dans le volet des preuves. `opposableRealizationRestrictions` les nomme sans les contrôler et sans lire la base.
+`realizationSources` distingue les références demandées à Cursor des sources seulement consultées. Le tableau est conservé dans le volet déjà persisté, et le même texte est dans l'instruction. Les deux entrent dans l'empreinte des nouveaux contrats. Les volets historiques, qui n'ont pas cette clé, gardent la même empreinte. Ce n'est pas une restriction opposable. La fonction `opposableRealizationRestrictions` a été retirée : elle n'avait aucun consommateur.
 
-`read_project_document_revision` restitue les enregistrements `documentPublicationRefs` du document, jusqu'à vingt, avec le SHA de commit complet et l'identifiant de révision. Le contexte de tour continue de montrer trois publications récentes et dit que cette liste n'est pas l'historique. Une absence d'enregistrement est qualifiée comme non observée ici.
+`read_project_document_revision` restitue les enregistrements `documentPublicationRefs` du document, jusqu'à vingt, avec le SHA de commit complet, la branche cible et la branche de publication enregistrée. Une branche absente n'est pas inventée. L'accès courant au fichier n'est pas affirmé. Le contexte de tour continue de montrer trois publications récentes.
 
-`projectIntegralContract` nomme l'instruction technique exacte et rappelle qu'elle n'est pas le contrat intégral. `projectCursorTransmission` ajoute le lancement sans modifier la mission. L'obligation commune de productions Git reste le texte canonique v1. La projection ajoute qu'elle n'élargit pas un mandat qui exclut la publication.
+Le parcours natif reprend les sources observées du tour. Une découverte et une lecture partielle ne sont pas présentées comme une consultation complète.
+
+`projectIntegralContract` nomme l'instruction technique exacte et rappelle qu'elle n'est pas le contrat intégral. `projectCursorTransmission` ajoute le lancement sans modifier la mission. L'obligation commune de productions Git reste le texte canonique v1. La projection distingue le besoin Git, l'effet de lecture ou de modification, et les opérations autorisables.
 
 L'admission, le fencing, l'empreinte et l'idempotence ne sont pas remplacés.
 
@@ -22,4 +24,4 @@ Cycle 2 : présentation du registre, répétitions restantes, parcours multi-con
 
 ## Interface laissée au cycle 2
 
-Le champ `realizationSources`, le chapitre « Repères Studio », la lecture `publications` de la révision, et `opposableRealizationRestrictions` sont stables. Le contrôle effectif des restrictions opposables reste à brancher plus tard, sans faire de chaque source consultée un blocage.
+Le tableau `realizationSources` et le chapitre « Repères Studio » sont lisibles sans parser une phrase pour retrouver la liste. La lecture `publications` porte `targetBranch`, `publicationBranch` et `currentAccess`. Rien de cela n'applique une restriction. Le contrôle au point d'effet reste au macro-lot 2. R24 reste ouverte. La preuve naturelle de Nora est reportée à une session Morris.

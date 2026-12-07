@@ -295,19 +295,6 @@ export async function assessTechnicalContractMandateApplicability(input: {
 }
 
 /**
- * Names kept on the contract for a later opposable check.
- * This function does not read the database and does not block execution.
- */
-export function opposableRealizationRestrictions(input: {
-  realizationSources: string[];
-}): { enforced: false; sources: string[] } {
-  return {
-    enforced: false,
-    sources: input.realizationSources.map((item) => item.trim()).filter(Boolean),
-  };
-}
-
-/**
  * The human act is bound by the contract fingerprint checked at authorize
  * and at the effect point. A cognitive revision is not a second confirmation.
  */

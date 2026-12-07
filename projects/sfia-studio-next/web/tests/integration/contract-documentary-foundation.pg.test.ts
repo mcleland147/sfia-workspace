@@ -9,11 +9,13 @@ config({ path: ".env.local" });
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
+  authorizedRepositories,
   documentPublicationRefs,
   documentRevisions,
   documents,
   pilots,
   preparations,
+  projectGitLinks,
 } from "@/db/schema";
 import { newId } from "@/lib/ids";
 import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
@@ -31,6 +33,9 @@ import {
   listRecordedDocumentPublications,
   readProjectDocumentRevision,
 } from "@/domains/conversation/d4-read-tools";
+import { canonicalContractProduction } from "@/domains/conversation/cursor-contract-production-tool";
+import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
+import { getTechnicalContract, listTechnicalContracts } from "@/domains/execution/technical-contract";
 
 async function seedProject(label: string) {
   resetScriptedStore();
@@ -181,5 +186,233 @@ describe("recorded document publications (PG / scripted)", () => {
     if (read.status !== "AVAILABLE") return;
     expect(read.publications.observation).toBe("recorded");
     expect(read.publications.publications.map((item) => item.commitSha)).toContain(olderSha);
+    expect(read.publications.publications.every((item) => item.publicationBranch === null)).toBe(true);
+    expect(read.publications.publications.every((item) => item.currentAccess !== "accessible")).toBe(true);
+  });
+
+  it("keeps the publication branch distinct and finds a revision outside the page", async () => {
+    const owner = await seedProject("socle-branche");
+    const other = await seedProject("socle-autre-projet");
+    const documentId = newId("doc");
+    const hiddenRevision = newId("drev");
+    const recentRevision = newId("drev");
+    await db.insert(documents).values({
+      id: documentId,
+      preparationId: owner.preparationId,
+      projectId: owner.projectId,
+      ownerPilotId: owner.pilotId,
+      title: "Note documentaire",
+    });
+    await db.insert(documentRevisions).values([
+      {
+        id: hiddenRevision,
+        documentId,
+        revisionNumber: 1,
+        contentMarkdown: "texte ancien",
+        status: "AVAILABLE",
+      },
+      {
+        id: recentRevision,
+        documentId,
+        revisionNumber: 2,
+        contentMarkdown: "texte récent",
+        status: "AVAILABLE",
+      },
+    ]);
+    const hiddenSha = "abababababababababababababababababababab";
+    const recent = Array.from({ length: 20 }, (_, index) => ({
+      id: newId("dpr"),
+      projectId: owner.projectId,
+      pilotId: owner.pilotId,
+      documentId,
+      revisionId: recentRevision,
+      repositoryId: owner.repositoryId,
+      targetPath: `docs/recent-${index}.md`,
+      targetBranch: "main",
+      headSha: `${index.toString(16).padStart(40, "c")}`.slice(0, 40),
+      status: "PUBLISHED",
+      detailJson: "{}",
+      updatedAt: new Date(`2026-12-${String(index + 1).padStart(2, "0")}T00:00:00Z`),
+    }));
+    await db.insert(documentPublicationRefs).values([
+      {
+        id: newId("dpr"),
+        projectId: owner.projectId,
+        pilotId: owner.pilotId,
+        documentId,
+        revisionId: hiddenRevision,
+        repositoryId: owner.repositoryId,
+        targetPath: "docs/note.md",
+        targetBranch: "main",
+        headSha: hiddenSha,
+        status: "PUBLISHED",
+        detailJson: JSON.stringify({ publicationBranch: "docs/qualif" }),
+        updatedAt: new Date("2026-01-01T00:00:00Z"),
+      },
+      {
+        id: newId("dpr"),
+        projectId: other.projectId,
+        pilotId: owner.pilotId,
+        documentId,
+        revisionId: hiddenRevision,
+        repositoryId: other.repositoryId,
+        targetPath: "docs/autre-projet.md",
+        targetBranch: "main",
+        headSha: "dddddddddddddddddddddddddddddddddddddddd",
+        status: "PUBLISHED",
+        detailJson: JSON.stringify({ publicationBranch: "docs/autre" }),
+        updatedAt: new Date("2026-12-31T00:00:00Z"),
+      },
+      ...recent,
+    ]);
+
+    const page = await listRecordedDocumentPublications(owner.pilotId, documentId, {
+      projectId: owner.projectId,
+    });
+    expect(page.truncated).toBe(true);
+    expect(page.observation).toBe("partial");
+    expect(page.publications.map((item) => item.commitSha)).not.toContain(hiddenSha);
+    expect(page.publications.some((item) => item.targetPath === "docs/autre-projet.md")).toBe(false);
+
+    const targeted = await listRecordedDocumentPublications(owner.pilotId, documentId, {
+      projectId: owner.projectId,
+      revisionId: hiddenRevision,
+    });
+    const recorded = targeted.publications.find((item) => item.commitSha === hiddenSha);
+    expect(recorded?.targetBranch).toBe("main");
+    expect(recorded?.publicationBranch).toBe("docs/qualif");
+    expect(recorded?.currentAccess).toBe("not_established");
+    expect(recorded?.limits.join(" ")).toMatch(/n'est pas une fusion/);
+
+    await db
+      .update(projectGitLinks)
+      .set({ status: "DETACHED" })
+      .where(eq(projectGitLinks.projectId, owner.projectId));
+    const detached = await listRecordedDocumentPublications(owner.pilotId, documentId, {
+      projectId: owner.projectId,
+      revisionId: hiddenRevision,
+    });
+    expect(detached.publications.find((item) => item.commitSha === hiddenSha)?.currentAccess).toBe("detached");
+
+    await db
+      .update(authorizedRepositories)
+      .set({ status: "REMOVED" })
+      .where(eq(authorizedRepositories.id, owner.repositoryId));
+    const removed = await listRecordedDocumentPublications(owner.pilotId, documentId, {
+      projectId: owner.projectId,
+      revisionId: hiddenRevision,
+    });
+    expect(removed.publications.find((item) => item.commitSha === hiddenSha)?.currentAccess).toBe("unavailable");
+
+    const tight = await readProjectDocumentRevision(
+      {
+        pilotId: owner.pilotId,
+        preparationId: owner.preparationId,
+        operationId: "op_budget",
+        generationId: "gen_budget",
+        budget: { remainingCalls: 2, remainingChars: 280 },
+      },
+      { documentId, revisionId: hiddenRevision, maxChars: 40 },
+    );
+    expect(tight.status).toBe("AVAILABLE");
+    if (tight.status !== "AVAILABLE") return;
+    expect(tight.publications.truncated).toBe(true);
+    expect(tight.publications.note).toMatch(/budget/);
+    expect(tight.publications.publications.length).toBeLessThan(20);
+  });
+
+  it("records observed sources on the native contract and keeps them in version 2", async () => {
+    const owner = await seedProject("socle-sources");
+    const production = {
+      productionInstruction:
+        "Construire le module local. Consulter les règles lues. Ne pas pousser le résultat.",
+      acceptanceCriteria: ["Le module répond hors publication"],
+      desiredOutcome: "Module local",
+      title: "Module local hors publication",
+      mission: "Construire le module local",
+      willDo: "Construire le module local",
+      expectedResult: "Module testé localement",
+      exclusions: ["Pas de push distant"],
+      realizationOperation: "first" as const,
+      gitNeed: "required" as const,
+      gitEffect: "read" as const,
+      realizationSources: ["docs/regles.md@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    };
+    const first = await bridgeNoraTurnToContractPreparation({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      preparationId: owner.preparationId,
+      conversationId: newId("conv"),
+      turnCommandId: newId("tcmd"),
+      userText: "Construire le module local",
+      attemptPrepare: true,
+      observedSources: [
+        { kind: "D4", ref: "doc:regles", title: "Règles", versionOrSha: "v2", coverage: "CONSULTED" },
+        { kind: "D4", ref: "doc:extrait", coverage: "PARTIAL" },
+        { kind: "GIT", ref: "acme/liste", coverage: "DISCOVERED" },
+      ],
+      canonicalProduction: canonicalContractProduction(production),
+    });
+    expect(first.prepared?.version).toBe(1);
+    const stored = await getTechnicalContract({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      contractId: first.prepared!.contractId,
+    });
+    expect(stored.body.instructionText).toContain("titre=Règles");
+    expect(stored.body.instructionText).toContain("couverture=PARTIAL");
+    expect(stored.body.instructionText).toContain("Découvertes non lues");
+    expect(stored.body.instructionText).not.toMatch(/Sources consultées par Nora :.*doc:extrait/);
+    expect(stored.body.instructionText).toContain("n'autorise pas une publication distante");
+    expect(stored.body.volets.realizationSources).toEqual([
+      "docs/regles.md@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    ]);
+    expect(stored.body.gitScope?.gitEffect).toBe("read");
+    const v1Instruction = stored.body.instructionText;
+
+    const second = await bridgeNoraTurnToContractPreparation({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      preparationId: owner.preparationId,
+      conversationId: newId("conv"),
+      turnCommandId: newId("tcmd"),
+      userText: "Ajouter le fichier README",
+      attemptPrepare: true,
+      contractKey: stored.contractKey,
+      observedSources: [
+        { kind: "D4", ref: "doc:regles", title: "Règles", versionOrSha: "v2", coverage: "CONSULTED" },
+      ],
+      canonicalProduction: canonicalContractProduction({
+        ...production,
+        productionInstruction:
+          "Construire le module local. Consulter les règles lues. Ne pas pousser le résultat. Ajouter le fichier README demandé.",
+        realizationOperation: "revise",
+        contractKey: stored.contractKey,
+      }),
+    });
+    expect(second.prepared?.version).toBe(2);
+    expect(second.prepared?.contractId).not.toBe(stored.id);
+    const historical = await getTechnicalContract({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      contractId: stored.id,
+    });
+    expect(historical.version).toBe(1);
+    expect(historical.body.instructionText).toBe(v1Instruction);
+    const revised = await getTechnicalContract({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      contractId: second.prepared!.contractId,
+    });
+    expect(revised.body.instructionText).toContain("Ajouter le fichier README demandé");
+    expect(revised.body.instructionText).toContain("Construire le module local");
+    expect(revised.body.instructionText).toContain("titre=Règles");
+    expect(revised.contractKey).toBe(stored.contractKey);
+    const listed = await listTechnicalContracts({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      contractKey: stored.contractKey,
+    });
+    expect(listed.map((row) => row.version).sort()).toEqual([1, 2]);
   });
 });

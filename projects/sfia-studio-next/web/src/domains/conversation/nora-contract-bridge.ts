@@ -126,7 +126,20 @@ export function draftBodyFromInvestigation(
   const consulted = inv.sources.filter(
     (s) => s.coverage === "CONSULTED" || s.coverage === "VERIFIED",
   );
-  const sources = consulted.map((s) => `${s.kind}:${s.ref}`).join(", ");
+  const partial = inv.sources.filter((s) => s.coverage === "PARTIAL");
+  const discovered = inv.sources.filter((s) => s.coverage === "DISCOVERED");
+  const describeSource = (s: (typeof inv.sources)[number]) => {
+    const title = s.title?.trim() ? ` titre=${s.title.trim()}` : "";
+    const version = s.versionOrSha?.trim() ? ` version=${s.versionOrSha.trim()}` : "";
+    return `${s.kind}:${s.ref}${title}${version} couverture=${s.coverage}`;
+  };
+  const sources = consulted.map(describeSource).join(", ");
+  const partialLine = partial.length
+    ? `Lectures partielles : ${partial.map(describeSource).join(", ")}. Une lecture partielle n'est pas une lecture complète.`
+    : "";
+  const discoveredLine = discovered.length
+    ? `Découvertes non lues : ${discovered.map(describeSource).join(", ")}. Une découverte n'est pas une consultation.`
+    : "";
   const openQs = inv.questions
     .filter((q) => q.status === "OPEN" || q.status === "BLOCKED")
     .map((q) => `[${q.importance}] ${q.text}`)
@@ -154,12 +167,17 @@ export function draftBodyFromInvestigation(
         .filter(Boolean)
         .join("\n");
   const statedGitNeed = opts?.gitNeed ?? "unknown";
+  const statedGitEffect = opts?.gitEffect ?? null;
   const gitLimit =
     statedGitNeed === "not_required"
-      ? "Publication Git : exclue de ce mandat. Une obligation commune de restitution n'autorise pas cette publication."
+      ? "Besoin Git : non requis. Ce fait est distinct d'une exclusion de publication. Une obligation commune de restitution n'accorde pas une publication."
       : statedGitNeed === "unknown"
-        ? "Publication Git : besoin non établi. Cette formulation n'autorise aucune publication."
-        : "Publication Git : seulement dans le périmètre Git de ce contrat. Une opération autorisable n'est pas exécutée d'office. Un besoin de permission n'est pas une permission accordée.";
+        ? "Besoin Git : non établi. Cette formulation n'autorise aucune publication. Le travail local et la publication distante restent distincts."
+        : statedGitEffect === "read"
+          ? "Besoin Git : requis pour consulter ou travailler à partir du dépôt. Cet effet n'autorise pas une publication distante. Une opération autorisable n'est pas une autorisation effective."
+          : statedGitEffect === "mutate"
+            ? "Besoin Git : requis, avec une modification du dépôt métier déclarée. Les opérations autorisables ne sont pas exécutées d'office et ne sont pas une autorisation effective."
+            : "Besoin Git : requis. L'effet sur le dépôt n'est pas qualifié. Aucune publication n'est autorisée par cette seule formulation.";
   const instruction = [
     `# Instruction technique`,
     ``,
@@ -170,7 +188,9 @@ export function draftBodyFromInvestigation(
     `Ces repères complètent l'instruction de Nora. Ils ne la remplacent pas et ne modifient pas la mission.`,
     sources
       ? `Sources consultées par Nora : ${sources}. Une source consultée n'est pas une obligation de lecture pour l'exécuteur.`
-      : `Sources consultées par Nora : aucune source CONSULTED ou VERIFIED enregistrée. Cela n'établit pas l'absence d'une publication.`,
+      : `Sources consultées par Nora : aucune source CONSULTED ou VERIFIED enregistrée sur ce tour. Cela n'établit pas l'absence d'une publication.`,
+    partialLine || null,
+    discoveredLine || null,
     realizationSources.length
       ? `Sources nécessaires à la réalisation : ${realizationSources.join("; ")}`
       : `Sources nécessaires à la réalisation : non distinguées dans cet appel. L'instruction ci-dessus fait foi.`,
@@ -226,11 +246,16 @@ export function draftBodyFromInvestigation(
       proofsSources: [
         sources
           ? `Sources consultées par Nora : ${sources}. Une consultation n'oblige pas l'exécuteur.`
-          : "Aucune source consultée enregistrée. Cela n'établit pas l'absence d'une publication.",
+          : "Aucune source consultée enregistrée sur ce tour. Cela n'établit pas l'absence d'une publication.",
+        partialLine,
+        discoveredLine,
         realizationSources.length
           ? `Sources nécessaires à la réalisation : ${realizationSources.join("; ")}`
           : "Sources nécessaires à la réalisation : voir l'instruction technique.",
-      ].join(" "),
+      ]
+        .filter(Boolean)
+        .join(" "),
+      ...(realizationSources.length ? { realizationSources } : {}),
       integrity: "Empreinte du contenu canonique. Les métadonnées ne sont pas dans cette empreinte.",
     },
     instructionText: instruction,
@@ -420,30 +445,32 @@ export async function bridgeNoraTurnToContractPreparation(
   }
   const acceptanceCriteria = canonical.acceptanceCriteria.filter((item) => item.trim());
   const productionInstruction = canonical.productionInstruction.trim();
-  const body = draftBodyFromInvestigation(createEmptyInvestigation(canonical.desiredOutcome), {
+  const investigation = createEmptyInvestigation(canonical.desiredOutcome);
+  investigation.sources = (input.observedSources ?? []).filter((source) => source.ref?.trim());
+  const body = draftBodyFromInvestigation(investigation, {
     title: canonical.title ?? input.title ?? undefined,
     realizationSources: canonical.realizationSources ?? input.realizationSources ?? null,
     instructionFromNora: productionInstruction || undefined,
     instructionExtra: undefined,
     businessCriteria: acceptanceCriteria,
-    willDo: input.willDo,
-    willNotDo: input.willNotDo,
-    expectedResult: input.expectedResult,
-    pilotControl: input.pilotControl,
-    mission: input.mission,
-    perimeter: input.perimeter,
-    productionExclusions: input.productionExclusions,
-    productionRisks: input.productionRisks,
-    expectedProofs: input.expectedProofs,
-    capabilitiesNeeded: input.capabilitiesNeeded,
-    permissionsNeeded: input.permissionsNeeded,
-    stopConditions: input.stopConditions,
-    reversibilityLimits: input.reversibilityLimits,
-    gitNeed: input.gitNeed,
-    gitEffect: input.gitEffect,
-    repositoryFullName: input.repositoryFullName,
-    baseRef: input.baseRef,
-    workBranch: input.workBranch,
+    willDo: canonical.willDo ?? input.willDo,
+    willNotDo: canonical.willNotDo ?? input.willNotDo,
+    expectedResult: canonical.expectedResult ?? input.expectedResult,
+    pilotControl: canonical.pilotControl ?? input.pilotControl,
+    mission: canonical.mission ?? input.mission,
+    perimeter: canonical.perimeter ?? input.perimeter,
+    productionExclusions: canonical.exclusions ?? input.productionExclusions,
+    productionRisks: canonical.risks ?? input.productionRisks,
+    expectedProofs: canonical.expectedProofs ?? input.expectedProofs,
+    capabilitiesNeeded: canonical.capabilitiesNeeded ?? input.capabilitiesNeeded,
+    permissionsNeeded: canonical.permissionsNeeded ?? input.permissionsNeeded,
+    stopConditions: canonical.stopConditions ?? input.stopConditions,
+    reversibilityLimits: canonical.reversibilityLimits ?? input.reversibilityLimits,
+    gitNeed: canonical.gitNeed ?? input.gitNeed,
+    gitEffect: canonical.gitEffect ?? input.gitEffect,
+    repositoryFullName: canonical.repositoryFullName ?? input.repositoryFullName,
+    baseRef: canonical.baseRef ?? input.baseRef,
+    workBranch: canonical.workBranch ?? input.workBranch,
   });
   const { resolvePreparationContractKey } = await import(
     "@/domains/execution/realization-continuity"

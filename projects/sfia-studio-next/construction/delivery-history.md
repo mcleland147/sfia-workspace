@@ -1,4 +1,10 @@
-## ÉTAT COURANT — 07/12/2026 — socle contractuel et documentaire
+## ÉTAT COURANT — 07/12/2026 — reprise du socle contractuel
+
+Base immédiate `3b4dc3dd9becc520d08ed6c508676ced487408d0`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. DEV et RECETTE non remplacés.
+
+Reprise corrective : le besoin Git n'est plus confondu avec l'autorisation de publication. La branche effective de publication est restituée lorsqu'elle est enregistrée. Les sources observées du tour entrent dans le contrat natif. Le stub `opposableRealizationRestrictions` est retiré. R24 reste ouverte. La preuve naturelle Nora n'est pas produite dans cette reprise.
+
+## Checkpoint — 07/12/2026 — socle contractuel et documentaire
 
 Candidat de construction du cycle 1, branche `fix/next-contract-reliability-experience`, base `aa467df5a4a704340d5e4a3e260cd33167409ade`. Le SHA servi par cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Aucune promotion. DEV et RECETTE non remplacés. Le runtime RECETTE reste `d7308336`.
 

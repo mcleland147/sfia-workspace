@@ -8,7 +8,7 @@ L'expérience nominale reste la consultation libre, la correction par Nora et le
 
 ## Socle contractuel et documentaire — 7 décembre 2026
 
-Nora choisit le titre et l'instruction technique. Le titre nomme le travail. L'instruction décrit ce que Cursor doit réaliser. Studio la conserve telle quelle, puis ajoute des repères distincts : sources consultées, sources nécessaires à la réalisation, limite Git, et le fait que préparer n'autorise pas. Une source consultée n'oblige pas Cursor. Une obligation commune de restitution ne rend pas autorisée une publication exclue. Le texte affiché comme instruction exacte est le champ d'instruction, pas le contrat intégral ni les métadonnées de lancement.
+Nora choisit le titre et l'instruction technique. Le titre nomme le travail. L'instruction décrit ce que Cursor doit réaliser. Studio la conserve telle quelle, puis ajoute des repères distincts : sources consultées, lectures partielles, découvertes, sources nécessaires à la réalisation, et le besoin Git. Un besoin de Git pour lire ou travailler localement n'autorise pas une publication distante. Une source consultée n'oblige pas Cursor. Le texte affiché comme instruction exacte est le champ d'instruction, pas le contrat intégral ni les métadonnées de lancement.
 
 Nora peut relire les publications enregistrées d'un document, y compris les plus anciennes, avec le SHA de commit. L'absence d'enregistrement n'est pas la preuve qu'aucune publication n'existe. Elle propose la publication native existante lorsque le Pilote doit la décider. Aucun gate documentaire n'est ajouté avant Exécuter. `assessDeterminingD4Dependencies` n'est pas rappelée sur le parcours d'exécution. R24 reste ouverte pour le contrôle au point d'effet.
 

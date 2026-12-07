@@ -79,9 +79,12 @@ export function projectIntegralContract(input: {
         `Restriction de branche : ${git.workBranch ?? "aucune — Cursor la choisit"}`,
         `Restriction de SHA : ${git.baseSha ?? "aucune"}`,
         `Restriction de chemin : ${git.restitutionFolderRule ?? "aucune — Cursor l'organise"}`,
-        git.required === false || git.gitEffect === "none"
-          ? "Limite du mandat : une obligation commune de restitution n'autorise pas une publication exclue."
-          : "Les opérations autorisables ne sont pas exécutées d'office.",
+        git.gitEffect === "read"
+          ? "Effet Git : lecture ou travail à partir du dépôt. Cet effet n'autorise pas une publication distante."
+          : git.gitEffect === "mutate"
+            ? "Effet Git : modification du dépôt métier déclarée. Une opération autorisable n'est pas une autorisation effective."
+            : "Effet Git : non requis ou non qualifié. Une obligation commune décrit un format. Elle n'accorde pas une publication.",
+        "Les opérations autorisables ne sont pas exécutées d'office.",
       ]
     : ["Git : besoin non établi"];
   const lines = [

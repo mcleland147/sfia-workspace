@@ -10,7 +10,7 @@ Preuves techniques bornées : [handoff natif](https://github.com/mcleland147/sfi
 
 ## Socle — 7 décembre 2026
 
-L'admission reste l'appel `submit_cursor_contract_production`. Le corps distingue l'instruction de Nora, les repères Studio, les six volets, les obligations communes et les métadonnées de lancement. `projectIntegralContract` compose le contrat. `projectCursorTransmission` ajoute le lancement sans modifier la mission. Les empreintes du corps, de l'instruction et de la transmission restent distinctes. Les conditions STOP ne portent plus la chaîne interne « claim fence invalid » ; le fencing transactionnel est inchangé. `read_project_document_revision` joint les enregistrements `documentPublicationRefs` du document. `opposableRealizationRestrictions` nomme les sources de réalisation sans les contrôler. R24 n'est pas close.
+L'admission reste l'appel `submit_cursor_contract_production`. Le corps distingue l'instruction de Nora, les repères Studio, les six volets, les obligations communes et les métadonnées de lancement. `projectIntegralContract` compose le contrat. `projectCursorTransmission` ajoute le lancement sans modifier la mission. Les empreintes du corps, de l'instruction et de la transmission restent distinctes. Les conditions STOP ne portent plus la chaîne interne « claim fence invalid » ; le fencing transactionnel est inchangé. `read_project_document_revision` joint les enregistrements `documentPublicationRefs` du document, avec la branche de publication enregistrée et sans affirmer l'accès courant. Les sources observées du tour sont reprises dans le contrat natif. `realizationSources` est un tableau du corps, distinct d'une restriction opposable. R24 n'est pas close.
 
 
 | Champ | Valeur |
