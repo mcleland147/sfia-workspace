@@ -584,7 +584,7 @@ describe("finalization of continuation, termination and admission", () => {
     expect(built.qualification.status).toBe("UNAVAILABLE");
     expect(built.qualification.workDisposition).toBeUndefined();
     expect(built.qualification.determiningQuestions ?? []).toEqual([]);
-    expect(built.content).toContain("article 278-0 bis");
+    expect(built.content).toBe("");
     expect(built.content).not.toMatch(/seg-boundary-remaining/);
   });
 
@@ -596,7 +596,7 @@ describe("finalization of continuation, termination and admission", () => {
     expect(isTechnicalSegmentBoundaryCategory(cat.category, "")).toBe(true);
     const built = composeTechnicalBoundaryReply(["• Web · PARTIAL — page déjà lue"]);
     expect(built.qualification.status).toBe("UNAVAILABLE");
-    expect(built.content).toContain("page déjà lue");
+    expect(built.content).toBe("");
     expect(built.content).not.toMatch(/seg-boundary-remaining/);
   });
 
@@ -611,7 +611,7 @@ describe("finalization of continuation, termination and admission", () => {
       ["Lectures effectuées :", "• Document · CONSULTED — Règles"],
       ["Règles : une urgence est prise en charge le jour même."],
     );
-    expect(withExcerpt.content).toContain("une urgence est prise en charge le jour même");
+    expect(withExcerpt.content).toBe("");
     expect(withExcerpt.qualification.status).toBe("UNAVAILABLE");
   });
 

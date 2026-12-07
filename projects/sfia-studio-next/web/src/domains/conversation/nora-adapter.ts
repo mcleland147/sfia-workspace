@@ -377,30 +377,19 @@ export function isTechnicalSegmentBoundaryCategory(
 }
 
 export function composeTechnicalBoundaryReply(
-  acquisLines: string[],
-  excerpts: string[] = [],
-  cause: "limit" | "schema" = "limit",
+  _acquisLines: string[],
+  _excerpts: string[] = [],
+  _cause: "limit" | "schema" = "limit",
 ): {
   content: string;
   qualification: ReturnType<typeof unavailableQualification>;
 } {
-  const readable = excerpts
-    .map((line) => line.replace(/\s+/g, " ").trim())
-    .filter((line) => line.length > 0)
-    .slice(0, 4)
-    .map((line) => (line.length > 500 ? `${line.slice(0, 500)}…` : line));
-  const lead =
-    cause === "schema"
-      ? "La sortie structurée n’est pas conforme. Aucun plafond de génération n’a été atteint."
-      : "Limite technique de génération atteinte. La qualification structurée n’a pas pu être produite.";
+  // Observed reads stay on the tool journal. Studio does not author a Nora reply.
+  void _acquisLines;
+  void _excerpts;
+  void _cause;
   return {
-    content: [
-      lead,
-      "Ce qui suit reprend uniquement les lectures déjà obtenues. Ce n’est pas une nouvelle investigation.",
-      ...acquisLines,
-      ...(readable.length > 0 ? ["Extraits disponibles :", ...readable] : []),
-      "Je ne conclus pas au-delà de ces éléments.",
-    ].join("\n"),
+    content: "",
     qualification: unavailableQualification("TECHNICAL_SEGMENT_BOUNDARY"),
   };
 }
@@ -1774,42 +1763,7 @@ async function runLiveWithToolsInner(
         // TV-05: no lexical fallback on invalid structured output.
         // A4 — when tools already ran, still surface observed acquis (not a bare UNKNOWN).
         qualification = unavailableQualification(validated.reason);
-        const turnSources = partitionTurnSources(sourceJournal);
-        const consultedFail = turnSources.consulted;
-        const discoveredFail = turnSources.discovered;
-        const inheritedFail = inheritedContextLine(turnSources.inheritedUnread.length);
-        if (consultedFail.length > 0 || discoveredFail.length > 0 || inheritedFail) {
-          const fmt = (s: (typeof consultedFail)[number]) => {
-            const kind =
-              s.kind === "WEB"
-                ? "Web"
-                : s.kind === "GIT"
-                  ? "Git"
-                  : s.kind === "D4"
-                    ? "Document"
-                    : s.kind;
-            return `• ${kind} · ${s.coverage}${s.title ? ` — ${s.title}` : s.ref ? ` — ${s.ref}` : ""}`;
-          };
-          content = [
-            "J’ai avancé sur ce travail, mais la sortie structurée n’a pas pu être validée.",
-            consultedFail.length
-              ? ["Lectures effectuées pendant ce tour :", ...consultedFail.slice(-6).map(fmt)].join("\n")
-              : null,
-            discoveredFail.length
-              ? [
-                  "Sources découvertes pendant ce tour, non ouvertes :",
-                  ...discoveredFail.slice(-4).map(fmt),
-                ].join("\n")
-              : null,
-            inheritedFail,
-            "Aucune conclusion métier n’est affirmée au-delà de ces acquis observés.",
-            "Votre message est conservé. Vous pouvez me demander de reprendre — aucune relance automatique.",
-          ]
-            .filter(Boolean)
-            .join("\n");
-        } else {
-          content = qualification.replyDraft;
-        }
+        content = "";
         streamingNotes = `${streamingNotes}|QUALIFICATION_${validated.reason}`;
       }
 
@@ -2019,9 +1973,7 @@ async function runLiveWithToolsInner(
         );
       }
       if (inheritedOnErr) acquisLines.push(inheritedOnErr);
-      // A technical ceiling is not a Nora qualification. Acquis stay on the reply
-      // so the conductor can checkpoint them. Continuation, if any, comes from
-      // the previous real qualification — never from a synthetic question.
+      // A technical ceiling is not a Nora reply. Observed reads stay on the tool journal.
       const technicalSegmentBoundary = isTechnicalSegmentBoundaryCategory(
         cat.category,
         String(streamingNotes || ""),
@@ -2064,15 +2016,6 @@ async function runLiveWithToolsInner(
         };
       }
       const status = cat.interrupted ? ("INTERRUPTED" as const) : ("UNKNOWN" as const);
-      const honestPartial =
-        acquisLines.length > 0
-          ? [
-              "J’ai avancé sur ce travail, mais je n’ai pas pu livrer une restitution complète et fiable sur ce tour.",
-              ...acquisLines,
-              "Aucune conclusion métier n’est affirmée au-delà de ces acquis observés.",
-              "Votre message est conservé. Vous pouvez me demander de reprendre — aucune relance automatique.",
-            ].join("\n")
-          : "Je n’ai pas pu terminer cette réponse et aucun acquis de lecture n’a été consolidé. Votre message est conservé ; vous pouvez reformuler ou reprendre. Aucune relance automatique.";
       return {
         generationId,
         mode: "openai-agents-sdk-live",
@@ -2081,7 +2024,7 @@ async function runLiveWithToolsInner(
         streamingAttempted,
         streamingDelivered,
         streamingNotes,
-        content: honestPartial,
+        content: "",
         cursorContractProduction: submitted,
         policy,
         modelRequested: policy.modelRequested,
@@ -2109,45 +2052,6 @@ async function runLiveWithToolsInner(
   const d4CharsReturned = policy.budgets.maxD4CharsReturned - initialBudget.remainingChars;
 
   if (!content || qualification.status === "UNAVAILABLE") {
-    const turnSourcesEmpty = partitionTurnSources(sourceJournal);
-    const consultedEmpty = turnSourcesEmpty.consulted;
-    const discoveredEmpty = turnSourcesEmpty.discovered;
-    const inheritedEmpty = inheritedContextLine(turnSourcesEmpty.inheritedUnread.length);
-    let emptyContent = content;
-    if (
-      (!emptyContent || qualification.status === "UNAVAILABLE") &&
-      (consultedEmpty.length > 0 || discoveredEmpty.length > 0 || inheritedEmpty)
-    ) {
-      const fmt = (s: (typeof consultedEmpty)[number]) => {
-        const kind =
-          s.kind === "WEB"
-            ? "Web"
-            : s.kind === "GIT"
-              ? "Git"
-              : s.kind === "D4"
-                ? "Document"
-                : s.kind;
-        return `• ${kind} · ${s.coverage}${s.title ? ` — ${s.title}` : s.ref ? ` — ${s.ref}` : ""}`;
-      };
-      emptyContent = [
-        consultedEmpty.length || discoveredEmpty.length
-          ? "Réponse structurée indisponible — acquis observés uniquement."
-          : "Réponse structurée indisponible.",
-        consultedEmpty.length
-          ? ["Lectures effectuées pendant ce tour :", ...consultedEmpty.slice(-6).map(fmt)].join("\n")
-          : null,
-        discoveredEmpty.length
-          ? [
-              "Sources découvertes pendant ce tour, non ouvertes :",
-              ...discoveredEmpty.slice(-4).map(fmt),
-            ].join("\n")
-          : null,
-        inheritedEmpty,
-        "Aucun effet métier inventé. Votre message est conservé.",
-      ]
-        .filter(Boolean)
-        .join("\n");
-    }
     return {
       generationId,
       mode: "openai-agents-sdk-live",
@@ -2156,9 +2060,7 @@ async function runLiveWithToolsInner(
       streamingAttempted,
       streamingDelivered,
       streamingNotes,
-      content:
-        emptyContent ||
-        "Réponse Agents SDK vide ou qualification indisponible — état UNKNOWN, aucun effet métier inventé.",
+      content: "",
       policy,
       modelRequested: policy.modelRequested,
       modelApplied: null,
@@ -2917,7 +2819,7 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
       streamingAttempted: true,
       streamingDelivered: false,
       streamingNotes: cat.category,
-      content: `Nora LIVE ${cat.interrupted ? "INTERRUPTED" : "UNKNOWN"}: erreur fournisseur catégorisée (${cat.category}). Message utilisateur déjà persisté. Détail technique non exposé.`,
+      content: "",
       policy,
       modelRequested: policy.modelRequested,
       modelApplied: null,

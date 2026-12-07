@@ -222,7 +222,7 @@ describe("final reception checks", () => {
       ["Lectures effectuées :", "• Document · CONSULTED — Règles"],
       [ignored, kept].filter(Boolean),
     );
-    expect(built.content).toContain("le jour même");
+    expect(built.content).toBe("");
     expect(built.content).not.toContain("read_project_document_revision :");
     expect(built.qualification.status).toBe("UNAVAILABLE");
   });

@@ -245,9 +245,15 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
       </div>
       <div ref={setDictationErrorSlot} className="fig-dictation-error-slot" />
       {props.status ? (
-        <p className="sr-only" data-testid="thread-nora-status" role="status">
-          {props.status}
-        </p>
+        /interrompue|échec|erreur|indisponible|délai|reprise/i.test(props.status) ? (
+          <p className="fig-nora-activity" data-testid="thread-system-notice" role="status">
+            {props.status}
+          </p>
+        ) : (
+          <p className="sr-only" data-testid="thread-nora-status" role="status">
+            {props.status}
+          </p>
+        )
       ) : null}
     </div>
   );

@@ -399,8 +399,8 @@ describe("structured output documentary isolation", () => {
 
   it("C05 names an unrecoverable structured output without calling it a generation ceiling", () => {
     const boundary = composeTechnicalBoundaryReply([], [], "schema");
-    expect(boundary.content).toContain("sortie structurée");
-    expect(boundary.content).not.toMatch(/Limite technique de génération atteinte/i);
+    expect(boundary.content).toBe("");
+    expect(boundary.content).not.toMatch(/Je /);
     expect(boundary.qualification.status).toBe("UNAVAILABLE");
   });
 

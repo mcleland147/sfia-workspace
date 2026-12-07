@@ -10,6 +10,8 @@ La dernière revue confirme retrait du gate C5 et armement SDK, pas de nouveau m
 
 
 
+> **As-built — 07/12/2026, voix Nora.** Les replis « J'ai avancé », « Je n'ai pas pu terminer » et « Réponse structurée indisponible » ne sont plus des bulles Nora. Le contenu conversationnel vide n'affiche pas de bulle. Le bandeau dit que la réponse a été interrompue. `cognitiveContinueFromFacts` reste le retour des faits confirmés vers Nora. Les décisions normatives du 04/12 et du 05/12 ne sont pas réécrites.
+
 > **As-built — 07/12/2026, confirmation.** Un échec de préparation n'est plus silencieux : la phrase est affichée à côté d'Exécuter, dans la conversation et dans Exécution. L'absence du répertoire configuré `SFIA_CURSOR_WORKSPACE_ROOT` empêche la confirmation et n'est pas un refus de périmètre. Le contrat historique n'est pas réécrit.
 
 > **As-built — 07/12/2026.** Arbitrage Morris : le contrat inspecté est la référence unique de la réalisation déléguée. Studio ne requalifie plus son périmètre Git ou local, n'exige plus une application GitHub ni un rattachement pour Cursor, et n'ajoute plus d'opérations de publication. La décision humaine, l'empreinte, le STOP et l'envoi exact restent. Les lectures Git natives restent sous l'autorité D9. Les lignes historiques ci-dessous qui décrivent un préflight ou un mandat Git de Cursor sont datées.

@@ -2,6 +2,10 @@
 
 Date : 07/12/2026. Version 0.3. Document opérationnel, non normatif.
 
+## Voix de Nora — 07/12/2026
+
+Les replis à la première personne ne sont plus le texte de la bulle. Une interruption affiche « La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange. » hors de la bulle. Les lectures observées restent dans le journal d'outils. Après un document enregistré, Nora peut encore recevoir les faits par la poursuite existante. Si cette poursuite n'aboutit pas, Studio ne la remplace plus par une restitution rédigée.
+
 ## Confirmation Exécuter — 07/12/2026
 
 Le bouton Exécuter du contrat V1 `tctr_9781d6d5-bcb4-4432-8adb-2c2c44955c71` ne montrait pas Oui/Non. Le contrat reste en `DRAFT`, empreinte inchangée, sans tentative Cursor, et ses obligations ne bloquent pas. La préparation échoue parce que `SFIA_CURSOR_WORKSPACE_ROOT` (`/tmp/sfia-c12-cursor-live-ws`) est absent. Dans la conversation, le message était écrit dans un état jamais affiché. Il est maintenant montré à côté du bouton. Le répertoire configuré est rétabli au moment de la livraison DEV. Aucun refus n'a été enregistré sur ce contrat.

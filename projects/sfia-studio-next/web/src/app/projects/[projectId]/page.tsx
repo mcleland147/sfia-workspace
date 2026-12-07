@@ -2107,7 +2107,7 @@ export default function ProjectPage() {
     // Cognitive terminal without D7 — exit loop; never claim success; keep draft.
     if (status === "UNKNOWN" || status === "INTERRUPTED" || status === "FAILED") {
       setStatus(
-        "Réponse Nora non aboutie — historique conservé. Vous pouvez formuler une nouvelle demande. Aucune relance automatique.",
+        "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.",
       );
       setNoraActivity("error");
       setChoiceFrozen(false);
@@ -3657,7 +3657,7 @@ export default function ProjectPage() {
           setNoraActivity("error");
           if (shouldClearDraft) {
             setStatus(
-              "Réponse Nora non aboutie — historique conservé. Vous pouvez formuler une nouvelle demande. Aucune relance automatique.",
+              "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.",
             );
           }
         }

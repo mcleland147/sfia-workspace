@@ -1284,9 +1284,7 @@ export function unavailableQualification(reason: string, replyDraft = ""): NoraT
     proposedProjectName: "",
     intents: [],
     clarifications: [reason.slice(0, LIVE_PROSE_HARD_MAX)],
-    replyDraft:
-      replyDraft ||
-      "Je ne peux pas qualifier cette intention de façon fiable pour le moment. Aucun effet n'a été engagé.",
+    replyDraft,
   };
 }
 

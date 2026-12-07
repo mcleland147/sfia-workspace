@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { NoraComposition } from "@/components/figma/NoraComposition";
 import { useNoraThreadScroll } from "@/hooks/useNoraThreadScroll";
@@ -191,9 +191,10 @@ export function NoraConversation(props: {
           {props.messages.map((m) => {
             const isNora = m.role === "assistant";
             const proj = isNora ? projectionByMessage.get(m.id) : undefined;
+            if (isNora && !m.content.trim() && !proj?.contractPreparation) return null;
             return (
+              <Fragment key={m.id}>
               <article
-                key={m.id}
                 className={`fig-msg ${isNora ? "fig-msg-nora" : "fig-msg-pilot"}`}
                 data-message-id={m.id}
                 data-testid={isNora ? "nora-msg-assistant" : "nora-msg-pilot"}
@@ -255,13 +256,6 @@ export function NoraConversation(props: {
                 ) : (
                   <div className="fig-msg-body whitespace-pre-wrap">{m.content}</div>
                 )}
-                {proj?.contractPreparation ? (
-                  <p className="fig-msg-meta" data-testid="contract-preparation-result">
-                    {proj.contractPreparation.recorded
-                      ? `Contrat enregistré, version ${proj.contractPreparation.version ?? "?"}.`
-                      : `Contrat non enregistré. ${proj.contractPreparation.reason ?? "La préparation n'a pas abouti."}`}
-                  </p>
-                ) : null}
                 {proj?.turnCommandId && props.activityHistoryBase ? (
                   <NoraTurnActivityHistory
                     href={`${props.activityHistoryBase}/${encodeURIComponent(proj.turnCommandId)}/activity`}
@@ -328,6 +322,14 @@ export function NoraConversation(props: {
                   </ul>
                 ) : null}
               </article>
+              {proj?.contractPreparation ? (
+                <p className="fig-msg-meta" data-testid="contract-preparation-result">
+                  {proj.contractPreparation.recorded
+                    ? `Contrat enregistré, version ${proj.contractPreparation.version ?? "?"}.`
+                    : `Contrat non enregistré. ${proj.contractPreparation.reason ?? "La préparation n'a pas abouti."}`}
+                </p>
+              ) : null}
+              </Fragment>
             );
           })}
           {props.qualificationBanner ? (
@@ -382,9 +384,7 @@ export function NoraConversation(props: {
           ) : null}
           {props.activity === "error" ? (
             <div className="fig-alert" role="alert" data-testid="nora-activity-error">
-              La dernière réponse n&apos;a pas pu être consolidée entièrement. Le texte saisi est
-              conservé. Aucune mutation n&apos;est relancée automatiquement — reformulez, ou
-              réconciliez seulement si une intention d&apos;effet reste ouverte.
+              La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.
             </div>
           ) : null}
         </div>

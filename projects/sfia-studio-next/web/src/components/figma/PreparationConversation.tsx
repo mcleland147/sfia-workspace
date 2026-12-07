@@ -128,8 +128,8 @@ export function PreparationConversation(props: {
           </div>
         ) : null}
         {props.noraActivity === "error" ? (
-          <div className="sas-thread-status sas-thread-status-error" role="alert">
-            Échec de génération — votre message Pilote est conservé. Vous pouvez renvoyer.
+          <div className="sas-thread-status sas-thread-status-error" role="alert" data-testid="nora-activity-error">
+            La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.
           </div>
         ) : null}
       </div>

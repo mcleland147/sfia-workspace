@@ -169,7 +169,6 @@ import type { ThreadTurnKind } from "@/domains/pilotage/thread-recovery";
 import {
   appendMissionAck,
   cognitiveContinueFromFacts,
-  composeCanonicalMissionRestitution,
   isPublicationPathClarificationResume,
   missionCorrelationKeys,
   preparePublicationForMission,
@@ -4863,19 +4862,9 @@ export async function postUserMessageAndNora(
           assistantBody = continued.content;
         } else {
           continueFailedAfterEffect = true;
-          assistantBody = composeCanonicalMissionRestitution({
-            documentEffect: documentEffectForAck,
-            restitutionNote:
-              "Continuation cognitive incomplète — faits D4 conservés (RESTITUTION_PENDING).",
-          });
         }
       } catch {
         continueFailedAfterEffect = true;
-        assistantBody = composeCanonicalMissionRestitution({
-          documentEffect: documentEffectForAck,
-          restitutionNote:
-            "Continuation cognitive indisponible — faits D4 conservés (RESTITUTION_PENDING).",
-        });
       }
     }
   }

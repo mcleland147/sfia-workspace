@@ -1,4 +1,10 @@
-## ÉTAT COURANT — 07/12/2026 — confirmation Exécuter
+## ÉTAT COURANT — 07/12/2026 — voix conversationnelle de Nora
+
+Base immédiate `db69c4e39a87b8b9f06b7c99bb48d4e849fcb5a6`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+Studio n'écrit plus de réponse à la première personne à la place de Nora. Une interruption s'affiche dans un bandeau système. Les faits d'outils restent dans le journal. La poursuite après un effet documentaire confirmé reste un appel de Nora, pas une phrase Studio. RECETTE n'est pas modifiée.
+
+## Checkpoint — 07/12/2026 — confirmation Exécuter
 
 Base immédiate `aa67009e62a2d73f75d04a8fa2ad089617597da5`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
 
