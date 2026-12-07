@@ -1,4 +1,10 @@
-## ÉTAT COURANT — 07/12/2026 — découverte contractuelle et livraison DEV
+## ÉTAT COURANT — 07/12/2026 — grammaire visuelle du contrat
+
+Base immédiate `1f803c0a212cad446e86c9371eda27db3845421d`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+La visionneuse aligne les rubriques, les listes et l'instruction sur la typographie des quatre engagements. Les contrats déjà enregistrés ne sont pas réécrits. L'axe D reste différé. RECETTE n'est pas modifiée.
+
+## Checkpoint — 07/12/2026 — découverte contractuelle et livraison DEV
 
 Base immédiate `aa24112b81ceb8a0d978cb02ed8b76b233e89721`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 

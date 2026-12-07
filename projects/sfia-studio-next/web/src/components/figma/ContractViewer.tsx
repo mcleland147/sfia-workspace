@@ -14,6 +14,7 @@ import {
   contractStatusLabel,
   gitScopeLabel,
   presentPilotProse,
+  restitutionReading,
 } from "./realization-presentation";
 
 export type ContractViewerModel = {
@@ -240,7 +241,7 @@ export function ContractViewer(props: {
               </button>
               {open ? (
                 <div className="fig-cv-volet-body">
-                  {v.key === "stopConditions" ? (
+                  {v.key === "stopConditions" || v.key === "capabilitiesAuthority" || v.key === "proofsSources" ? (
                     <details data-testid={`contract-volet-exact-${v.key}`}>
                       <summary>Texte canonique de la rubrique</summary>
                       <SafeMarkdown content={presentPilotProse(body) || "Cette rubrique n'est pas encore établie."} />
@@ -325,7 +326,8 @@ export function ContractViewer(props: {
                         empty="Aucune source de réalisation n'est enregistrée sur cette version."
                         testId="contract-realization-sources"
                       />
-                      <p data-testid="contract-restitution-roles">
+                      <p className="fig-cv-engagement-label">Restitutions</p>
+                      <p className="fig-cv-engagement-body" data-testid="contract-restitution-roles">
                         {"Trois restitutions restent distinctes : le rapport de réalisation, la revue détaillée, et les productions Git. Elles n'élargissent pas le mandat."}
                       </p>
                       <details data-testid="contract-technical-details">
@@ -333,29 +335,49 @@ export function ContractViewer(props: {
                         <p data-testid="contract-source-limit">
                           {"Une source consultée par Nora n'est pas une obligation de lecture pour Cursor. Une source nécessaire n'est pas une restriction opposable."}
                         </p>
-                        <Lines
-                          title="Rapport SDK"
-                          items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.sdkReport] : []}
-                          empty="Le rapport SDK n'est pas au contrat."
-                          testId="contract-restitution-sdk"
-                        />
-                        <Lines
-                          title="Review Handoff"
-                          items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.reviewHandoff] : []}
-                          empty="Le Review Handoff n'est pas au contrat."
-                          testId="contract-restitution-handoff"
-                        />
-                        <Lines
-                          title="Productions Git"
-                          items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.gitProductions] : []}
-                          empty="Les productions Git ne sont pas au contrat."
-                          testId="contract-restitution"
-                        />
+                        {(["sdk", "handoff", "git"] as const).map((kind) => {
+                          const reading = restitutionReading(kind);
+                          const exact =
+                            kind === "sdk"
+                              ? c.acceptance?.commonObligations?.sdkReport
+                              : kind === "handoff"
+                                ? c.acceptance?.commonObligations?.reviewHandoff
+                                : c.acceptance?.commonObligations?.gitProductions;
+                          const testId =
+                            kind === "sdk"
+                              ? "contract-restitution-sdk"
+                              : kind === "handoff"
+                                ? "contract-restitution-handoff"
+                                : "contract-restitution";
+                          return (
+                            <div key={kind} data-testid={testId}>
+                              <p className="fig-cv-engagement-label">{reading.title}</p>
+                              {exact ? (
+                                <ul>
+                                  {reading.points.map((point) => (
+                                    <li key={point}>{point}</li>
+                                  ))}
+                                </ul>
+                              ) : (
+                                <p>Cette restitution n&apos;est pas au contrat.</p>
+                              )}
+                              {exact ? (
+                                <details>
+                                  <summary>Texte enregistré</summary>
+                                  <p>{exact}</p>
+                                </details>
+                              ) : null}
+                            </div>
+                          );
+                        })}
+                        <p className="fig-cv-engagement-label">Format et manifeste</p>
                         {c.acceptance?.commonObligations ? (
                           <p data-testid="contract-restitution-format">
                             {inspectedRestitutionFormat(c.acceptance.commonObligations.restitutionFormatText)}
                           </p>
-                        ) : null}
+                        ) : (
+                          <p data-testid="contract-restitution-format">Le format technique n&apos;est pas au contrat.</p>
+                        )}
                       </details>
                       <p data-testid="contract-git">{gitScopeLabel(c.gitScope)}</p>
                       <p data-testid="contract-git-ops">

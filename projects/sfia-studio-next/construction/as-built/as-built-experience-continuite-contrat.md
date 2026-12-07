@@ -1,5 +1,9 @@
 # As-built — expérience et continuité du contrat
 
+## Grammaire visuelle — 07/12/2026
+
+Base immédiate `1f803c0a212cad446e86c9371eda27db3845421d`. Les sous-titres du contrat reprennent le bleu, le 11 px et la graisse 600 des engagements. Le texte courant et les listes reprennent le blanc, le 12 px et la graisse 500. Les puces des collections et du Markdown sont rétablies dans la visionneuse. La rubrique 5 sépare une lecture des trois restitutions et le texte enregistré. Une lecture trop longue se poursuit par fenêtres, avec l'exécuteur inclus lorsque le volume tient dans le budget. Une version qui contredit l'identifiant est refusée. Le contenu historique n'est pas modifié.
+
 ## Découverte et lecture — 07/12/2026
 
 Base immédiate `aa24112b81ceb8a0d978cb02ed8b76b233e89721`. `list_project_contracts` pagine le registre du projet. `read_project_contract` relit une version exacte. Une page incomplète indique le reste. Un volume au-dessus du budget n'est pas tronqué en silence. Ces lectures n'écrivent rien. Un identifiant historique confirme le contrat logique courant sans créer de version et sans modifier la version lue. L'axe conversationnel reste différé.

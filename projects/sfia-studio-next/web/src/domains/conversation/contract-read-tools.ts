@@ -10,6 +10,7 @@ import { getTechnicalContract, listTechnicalContracts } from "@/domains/executio
 
 export const CONTRACT_INDEX_PAGE = 20;
 export const CONTRACT_READ_BUDGET = 12_000;
+export const CONTRACT_READ_WINDOW = 8_000;
 
 type ContractRow = Awaited<ReturnType<typeof getTechnicalContract>>;
 
@@ -50,14 +51,29 @@ export function contractIdentity(row: ContractRow, currentVersion: number) {
   };
 }
 
+export function contractReferenceConflict(
+  row: { contractKey: string; version: number },
+  input: { contractKey?: string | null; version?: number | null },
+): string | null {
+  if (input.contractKey && input.contractKey !== row.contractKey) {
+    return "Références incompatibles — aucune lecture.";
+  }
+  if (input.version != null && input.version !== row.version) {
+    return "Références incompatibles — aucune lecture.";
+  }
+  return null;
+}
+
 export function projectContractReading(
   row: ContractRow,
   part: "full" | "instruction" | "volets" | "acceptance",
   budget = CONTRACT_READ_BUDGET,
+  offset = 0,
 ) {
   const currentNote = "Lecture demandée. Aucune version n'est écrite.";
   const sections = {
     engagements: row.body.engagements,
+    executor: row.body.executor,
     volets: row.body.volets,
     instruction: row.body.instructionText,
     acceptance: row.body.acceptance,
@@ -71,25 +87,38 @@ export function projectContractReading(
     part === "instruction"
       ? { instruction: sections.instruction }
       : part === "volets"
-        ? { volets: sections.volets, exclusions: sections.exclusions, stopConditions: sections.stopConditions }
+        ? {
+            volets: sections.volets,
+            executor: sections.executor,
+            exclusions: sections.exclusions,
+            stopConditions: sections.stopConditions,
+          }
         : part === "acceptance"
           ? { acceptance: sections.acceptance, risks: sections.risks, reversibilityLimits: sections.reversibilityLimits }
           : sections;
   const serialized = JSON.stringify(requested);
-  if (serialized.length > budget) {
+  const start = Math.max(0, Math.min(offset, serialized.length));
+  if (serialized.length <= budget && start === 0) {
     return {
-      coverage: "PARTIAL" as const,
+      coverage: "COMPLETE" as const,
       chars: serialized.length,
       budget,
-      note: "Le volume demandé dépasse le budget. Aucun extrait partiel n'est renvoyé. Choisir part=instruction, part=volets ou part=acceptance.",
+      offset: 0,
+      nextOffset: null,
+      note: currentNote,
+      ...requested,
     };
   }
+  const excerpt = serialized.slice(start, start + CONTRACT_READ_WINDOW);
+  const nextOffset = start + excerpt.length < serialized.length ? start + excerpt.length : null;
   return {
-    coverage: "COMPLETE" as const,
+    coverage: "PAGE" as const,
     chars: serialized.length,
     budget,
-    note: currentNote,
-    ...requested,
+    offset: start,
+    nextOffset,
+    excerpt,
+    note: "Fenêtre de lecture du même contrat et de la même partie. Reprendre avec offset égal à nextOffset. Aucun passage n'est abandonné.",
   };
 }
 
@@ -120,6 +149,7 @@ export async function readProjectContract(input: {
   contractKey?: string | null;
   version?: number | null;
   part?: "full" | "instruction" | "volets" | "acceptance" | null;
+  offset?: number | null;
 }) {
   const part = input.part ?? "full";
   if (input.contractId && input.contractKey) {
@@ -128,7 +158,7 @@ export async function readProjectContract(input: {
       projectId: input.projectId,
       contractId: input.contractId,
     }).catch(() => null);
-    if (!exact || exact.contractKey !== input.contractKey) {
+    if (!exact || contractReferenceConflict(exact, input)) {
       return {
         found: false,
         coverage: "DENIED" as const,
@@ -158,8 +188,8 @@ export async function readProjectContract(input: {
   } else {
     return { found: false, coverage: "DENIED" as const, note: "Aucune référence de contrat — aucune lecture." };
   }
-  if (!row) {
-    return { found: false, coverage: "DENIED" as const, note: "Contrat introuvable dans ce projet — aucune lecture." };
+  if (!row || contractReferenceConflict(row, input)) {
+    return { found: false, coverage: "DENIED" as const, note: row ? "Références incompatibles — aucune lecture." : "Contrat introuvable dans ce projet — aucune lecture." };
   }
   const versions = await listTechnicalContracts({
     pilotId: input.pilotId,
@@ -167,7 +197,7 @@ export async function readProjectContract(input: {
     contractKey: row.contractKey,
   });
   const currentVersion = versions.reduce((max, item) => Math.max(max, item.version), row.version);
-  const reading = projectContractReading(row, part);
+  const reading = projectContractReading(row, part, CONTRACT_READ_BUDGET, input.offset ?? 0);
   return {
     found: true,
     ...contractIdentity(row, currentVersion),
@@ -190,18 +220,20 @@ export function buildProjectContractReadTools(scope: { pilotId: string; projectI
   const readTool = tool({
     name: "read_project_contract",
     description:
-      "Read one contract version of the current project. Read only. contractId reads that exact version. contractKey without version reads the current version. A historical version stays readable and is not modified. part=full returns the contract when it fits the budget; otherwise request instruction, volets or acceptance. This tool never writes a version.",
+      "Read one contract version of the current project. Read only. contractId reads that exact version. contractKey without version reads the current version. contractKey with version reads that historical version. Combined references that disagree are refused. If coverage is PAGE, call again with the same contract, the same part and offset=nextOffset. This tool never writes a version.",
     parameters: z.object({
       contractId: z.string().min(3).max(200).optional(),
       contractKey: z.string().min(3).max(200).optional(),
       version: z.number().int().positive().optional(),
       part: z.enum(["full", "instruction", "volets", "acceptance"]).optional(),
+      offset: z.number().int().min(0).optional(),
     }),
     execute: async (args: {
       contractId?: string;
       contractKey?: string;
       version?: number;
       part?: "full" | "instruction" | "volets" | "acceptance";
+      offset?: number;
     }) => readProjectContract({ ...scope, ...args }),
   });
   return [listTool, readTool];

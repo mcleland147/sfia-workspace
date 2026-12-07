@@ -158,6 +158,45 @@ export function gitScopeLabel(scope: {
   return `Dépôt indiqué : ${name}. Aucune publication distante n'est autorisée.`;
 }
 
+/** Reading aid for the three known restitutions. The stored sentence remains the opposable text. */
+export function restitutionReading(kind: "sdk" | "handoff" | "git"): { title: string; points: string[] } {
+  if (kind === "sdk") {
+    return {
+      title: "Rapport SDK",
+      points: [
+        "Résultat de la réalisation, avec le retour original.",
+        "Identification du projet, du contrat, de la version, de l'empreinte et de la tentative.",
+        "Réalisé, non réalisé, verdict et atteinte du résultat attendu.",
+        "Tests exécutés, échecs, tests non exécutés et motifs.",
+        "Blocages, écarts, réserves et limites des preuves.",
+        "Ne pas inventer un test, une preuve ou une publication.",
+      ],
+    };
+  }
+  if (kind === "handoff") {
+    return {
+      title: "Review Handoff produit",
+      points: [
+        "Revue détaillée proportionnée à la mission.",
+        "Objectif, périmètre, sources, travaux réalisés et non réalisés.",
+        "Fichiers, diffs, commandes, tests et preuves.",
+        "Écarts, blocages, réserves et dette.",
+        "Une rubrique absente ou non applicable est indiquée.",
+      ],
+    };
+  }
+  return {
+    title: "Productions Git",
+    points: [
+      "Productions versionnables dans le périmètre autorisé.",
+      "Référence exacte d'un artefact qui reste dans son outil.",
+      "Branche, commit et push sont autorisables, pas exécutés d'office.",
+      "Aucun autre distant, aucune branche protégée, aucune pull request, aucun merge, aucun force-push.",
+      "Le manifeste identifie chaque élément. Le rapport porte sa référence.",
+    ],
+  };
+}
+
 /** Maps a known technical message to a sentence the Pilot can act on. */
 export function pilotRealizationMessage(raw: string | null | undefined): string {
   const text = (raw ?? "").trim();

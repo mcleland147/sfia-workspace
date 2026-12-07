@@ -8,6 +8,10 @@ Preuves techniques bornées : [handoff natif](https://github.com/mcleland147/sfi
 
 [Rapport N05 — consolidation et registre de réserves](../../validation-qualite/qualification-integree/rapport-qualification-n05-20261206.md). Les sections et checkpoints antérieurs ci-dessous sont historiques à leurs refs ; en cas de divergence d'état, ce checkpoint prime. Aucun nouveau choix de conception ou de réalisation implicite.
 
+## Présentation — 7 décembre 2026
+
+La visionneuse applique aux rubriques, aux listes et à l'instruction la typographie des quatre engagements. Les obligations canoniques et les empreintes ne changent pas. Une lecture annoncée complète inclut l'exécuteur. Une lecture trop longue se poursuit par fenêtres. Une version incompatible avec l'identifiant est refusée.
+
 ## Lecture contractuelle — 7 décembre 2026
 
 Deux lectures natives, sans écriture : `list_project_contracts` et `read_project_contract`. Elles réutilisent `listTechnicalContracts` et `getTechnicalContract`, limitées au Pilote et au projet. `read_authorized_contract` reste la lecture D8 d'une tentative autorisée. La confirmation `unchanged_applicable` passe par la même résolution d'identité que la révision. Un id historique désigne la ligne logique ; la version courante est confirmée ; la version historique n'est pas écrasée. Les obligations canoniques ne changent pas. L'axe de restitution conversationnelle est différé par Morris.

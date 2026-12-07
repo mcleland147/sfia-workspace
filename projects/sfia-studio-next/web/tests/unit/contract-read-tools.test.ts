@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pageContractIndex, projectContractReading } from "@/domains/conversation/contract-read-tools";
+import { contractReferenceConflict, pageContractIndex, projectContractReading } from "@/domains/conversation/contract-read-tools";
 import { renderSafeMarkdownHtml } from "@/components/SafeMarkdown";
 import { gitScopeLabel } from "@/components/figma/realization-presentation";
 
@@ -17,8 +17,7 @@ describe("contract discovery presentation", () => {
   });
 
   it("refuses a silent excerpt when the requested contract exceeds the budget", () => {
-    const reading = projectContractReading(
-      {
+    const row = {
         id: "tctr_1",
         contractKey: "rctr_1",
         version: 1,
@@ -56,13 +55,65 @@ describe("contract discovery presentation", () => {
         readiness: null,
         createdAt: "2026-12-07T00:00:00.000Z",
         updatedAt: "2026-12-07T00:00:00.000Z",
+      };
+    const reading = projectContractReading(row, "full", 200);
+    expect(reading.coverage).toBe("PAGE");
+    expect(reading).not.toHaveProperty("instruction");
+    expect(reading.nextOffset).toBeGreaterThan(0);
+    expect(reading.note).toMatch(/nextOffset/);
+    const rest = projectContractReading(row, "full", 200, reading.nextOffset ?? 0);
+    expect(rest.offset).toBe(reading.nextOffset);
+    expect((reading.excerpt?.length ?? 0) + (rest.excerpt?.length ?? 0)).toBe(reading.chars);
+  });
+
+  it("returns the executor when the contract fits the budget and refuses a conflicting version", () => {
+    const reading = projectContractReading(
+      {
+        id: "tctr_1",
+        contractKey: "rctr_1",
+        version: 2,
+        fingerprint: "fp",
+        instructionFingerprint: "ifp",
+        status: "DRAFT",
+        preparationId: "prep",
+        cognitiveWorkId: null,
+        cognitiveRevision: null,
+        interventionId: null,
+        interventionAttachment: "QUALIFIED",
+        supersedesContractId: null,
+        correctsContractId: null,
+        originAttemptId: null,
+        body: {
+          title: "Contrat",
+          engagements: { willDo: "x", willNotDo: "y", expectedResult: "z", pilotControl: "p" },
+          volets: {
+            mission: "m",
+            perimeter: "p",
+            capabilitiesAuthority: "c",
+            stopConditions: "s",
+            proofsSources: "q",
+            integrity: "i",
+          },
+          instructionText: "Instruction assez longue pour le contrat.",
+          risks: [],
+          exclusions: [],
+          acceptance: { criteria: ["critere suffisant"], expectedProofs: [] },
+          executor: { kind: "CURSOR_SDK_LOCAL", capabilities: ["tests"], permissionsNeeded: ["lecture"] },
+          stopConditions: [],
+          reversibilityLimits: [],
+          gitScope: null,
+        },
+        readiness: null,
+        createdAt: "2026-12-07T00:00:00.000Z",
+        updatedAt: "2026-12-07T00:00:00.000Z",
       },
       "full",
-      200,
     );
-    expect(reading.coverage).toBe("PARTIAL");
-    expect(reading).not.toHaveProperty("instruction");
-    expect(reading.note).toMatch(/budget/);
+    expect(reading.coverage).toBe("COMPLETE");
+    expect(reading).toMatchObject({ executor: { capabilities: ["tests"], permissionsNeeded: ["lecture"] } });
+    expect(contractReferenceConflict({ contractKey: "rctr_1", version: 2 }, { version: 1 })).toMatch(/incompatibles/);
+    expect(contractReferenceConflict({ contractKey: "rctr_1", version: 2 }, { contractKey: "rctr_2" })).toMatch(/incompatibles/);
+    expect(contractReferenceConflict({ contractKey: "rctr_1", version: 2 }, { contractKey: "rctr_1", version: 2 })).toBeNull();
   });
 
   it("keeps markdown headings and lists", () => {
