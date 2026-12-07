@@ -1842,6 +1842,9 @@ export async function postUserMessageAndNora(
         });
         if (latest) publicationOwnerSnippets.push(latest);
       }
+      publicationOwnerSnippets.push(
+        "Ces lignes sont les publications récentes seulement. read_project_document_revision restitue les publications enregistrées d'un document, y compris les plus anciennes, avec le SHA de commit complet. Une absence d'enregistrement n'établit pas l'absence d'une publication Git.",
+      );
     } catch {
       /* projection unavailable — Nora still has git READ tools when projectId set */
     }
@@ -2174,6 +2177,8 @@ export async function postUserMessageAndNora(
               originContractId: filiated && continuity ? continuity.contractId : null,
               originAttemptId: filiated && continuity ? continuity.attemptId : null,
               interventionId: filiated && continuity ? continuity.interventionId : null,
+              title: production?.title ?? null,
+              realizationSources: production?.realizationSources ?? null,
               willDo: production?.willDo ?? null,
               willNotDo: production?.willNotDo ?? null,
               expectedResult: production?.expectedResult ?? null,

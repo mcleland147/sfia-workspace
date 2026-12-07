@@ -6,6 +6,8 @@
 import { and, asc, count, desc, eq, ilike, ne, or } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
+  authorizedRepositories,
+  documentPublicationRefs,
   documentRevisions,
   documents,
   knowledgeAcquis,
@@ -21,6 +23,55 @@ import type { ToolSourceJournal } from "./tool-source-journal";
 import { noteToolOperation, recordToolSource } from "./tool-source-journal";
 
 const DOCUMENT_READ_MARKER = "read_project_document_revision";
+
+/**
+ * Studio records of one document, including older ones.
+ * An empty result is "not recorded here", not proof that Git has no publication.
+ * commitSha is the recorded head commit, never a blob SHA.
+ */
+export async function listRecordedDocumentPublications(pilotId: string, documentId: string) {
+  const rows = await db
+    .select({
+      revisionId: documentPublicationRefs.revisionId,
+      targetPath: documentPublicationRefs.targetPath,
+      targetBranch: documentPublicationRefs.targetBranch,
+      headSha: documentPublicationRefs.headSha,
+      baseSha: documentPublicationRefs.baseSha,
+      status: documentPublicationRefs.status,
+      repositoryFullName: authorizedRepositories.fullName,
+      updatedAt: documentPublicationRefs.updatedAt,
+    })
+    .from(documentPublicationRefs)
+    .innerJoin(
+      authorizedRepositories,
+      eq(documentPublicationRefs.repositoryId, authorizedRepositories.id),
+    )
+    .where(
+      and(
+        eq(documentPublicationRefs.pilotId, pilotId),
+        eq(documentPublicationRefs.documentId, documentId),
+      ),
+    )
+    .orderBy(desc(documentPublicationRefs.updatedAt))
+    .limit(21);
+  const publications = rows.slice(0, 20).map((row) => ({
+    observation: "recorded" as const,
+    repositoryFullName: row.repositoryFullName,
+    targetPath: row.targetPath,
+    targetBranch: row.targetBranch,
+    revisionId: row.revisionId,
+    commitSha: row.headSha,
+    baseSha: row.baseSha,
+    status: row.status,
+    updatedAt: row.updatedAt.toISOString(),
+  }));
+  return {
+    observation: publications.length > 0 ? ("recorded" as const) : ("no_recorded_publication" as const),
+    note: "Une absence d'enregistrement Studio n'établit pas l'absence d'une publication Git. Le SHA de commit n'est pas le SHA de blob.",
+    truncated: rows.length > 20,
+    publications,
+  };
+}
 const DOCUMENT_EXCERPT_LIMIT = 500;
 
 /** Bounded text already returned by the read. Not the whole document. */
@@ -776,7 +827,8 @@ export async function readProjectDocumentRevision(
     notes: boundedDocumentReadNote(trimmed.text),
   });
 
-  return { ...result, charsCharged };
+  const publications = await listRecordedDocumentPublications(scope.pilotId, owned.id);
+  return { ...result, charsCharged, publications };
 }
 
 /**
@@ -1203,7 +1255,7 @@ export async function buildNoraD4Tools(scope: D4ToolScope) {
     tool({
       name: "read_project_document_revision",
       description:
-        "Read a bounded excerpt of a document revision the pilot owns in the current preparation. Revalidates rights on every call. Only AVAILABLE revisions return content.",
+        "Read a bounded excerpt of a document revision the pilot owns in the current preparation. Also returns the Studio publication records for that document, including older ones, with the full commit SHA. No recorded publication is not proof that Git has none. Revalidates rights on every call. Only AVAILABLE revisions return content.",
       parameters: z.object({
         documentId: z.string(),
         revisionId: z.string().nullable().optional(),

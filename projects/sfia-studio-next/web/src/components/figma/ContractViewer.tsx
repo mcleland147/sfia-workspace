@@ -364,8 +364,11 @@ export function ContractViewer(props: {
         >
           {props.instructionExpanded
             ? "Retour au contrat"
-            : `Lire l'instruction exacte de la version ${c.version}`}
+            : `Lire l'instruction technique exacte de la version ${c.version}`}
         </button>
+        <p data-testid="contract-instruction-scope">
+          {"Cette lecture est le champ d'instruction. Le contrat intégral et les métadonnées de lancement sont transmis avec elle."}
+        </p>
         <div
           className={
             props.instructionExpanded

@@ -68,8 +68,9 @@ export type MandateApplicability = {
 };
 
 /**
- * C20 — revalidate determining D4 dependencies without requiring a cognitive bump.
- * A newer AVAILABLE revision on a CONSULTED document invalidates the mandate.
+ * Historical consulted-source check. Not called from mandate applicability.
+ * A document Nora consulted is not, by that fact, a restriction opposable at effect time.
+ * R24 stays open: point-of-effect control of explicitly opposable restrictions is later.
  */
 export async function assessDeterminingD4Dependencies(input: {
   pilotId: string;
@@ -290,6 +291,19 @@ export async function assessTechnicalContractMandateApplicability(input: {
     workId: row.cognitiveWorkId ?? "",
     revision: row.cognitiveRevision ?? 0,
     fingerprint: row.fingerprint,
+  };
+}
+
+/**
+ * Names kept on the contract for a later opposable check.
+ * This function does not read the database and does not block execution.
+ */
+export function opposableRealizationRestrictions(input: {
+  realizationSources: string[];
+}): { enforced: false; sources: string[] } {
+  return {
+    enforced: false,
+    sources: input.realizationSources.map((item) => item.trim()).filter(Boolean),
   };
 }
 

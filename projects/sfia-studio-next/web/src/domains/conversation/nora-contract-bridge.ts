@@ -97,6 +97,7 @@ export function draftBodyFromInvestigation(
   inv: InvestigationState,
   opts?: {
     title?: string;
+    realizationSources?: string[] | null;
     instructionExtra?: string;
     /** Full assistant prose when available — not silently truncated to a toy budget. */
     instructionFromNora?: string;
@@ -121,11 +122,7 @@ export function draftBodyFromInvestigation(
     workBranch?: string | null;
   },
 ): TechnicalContractBody {
-  const title =
-    opts?.title?.trim() ||
-    inv.desiredOutcome.trim() ||
-    inv.intentSummary.trim().slice(0, 120) ||
-    "Contrat technique préparé par Nora";
+  const title = opts?.title?.trim() || "Contrat de réalisation";
   const consulted = inv.sources.filter(
     (s) => s.coverage === "CONSULTED" || s.coverage === "VERIFIED",
   );
@@ -144,30 +141,42 @@ export function draftBodyFromInvestigation(
   const canonicalMission = opts?.mission?.trim() || opts?.willDo?.trim() || "";
   const canonicalResult = opts?.expectedResult?.trim() || "";
 
+  const realizationSources = (opts?.realizationSources ?? [])
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const technicalInstruction = noraInstruction
+    ? noraInstruction
+    : [
+        `## Mission`,
+        canonicalMission || "Mission de réalisation non établie",
+        canonicalResult ? `\n## Résultat attendu\n${canonicalResult}` : null,
+      ]
+        .filter(Boolean)
+        .join("\n");
+  const statedGitNeed = opts?.gitNeed ?? "unknown";
+  const gitLimit =
+    statedGitNeed === "not_required"
+      ? "Publication Git : exclue de ce mandat. Une obligation commune de restitution n'autorise pas cette publication."
+      : statedGitNeed === "unknown"
+        ? "Publication Git : besoin non établi. Cette formulation n'autorise aucune publication."
+        : "Publication Git : seulement dans le périmètre Git de ce contrat. Une opération autorisable n'est pas exécutée d'office. Un besoin de permission n'est pas une permission accordée.";
   const instruction = [
     `# Instruction technique`,
     ``,
-    `## Mission`,
-    canonicalMission || "Mission de réalisation non établie",
-    canonicalResult ? `\n## Résultat attendu\n${canonicalResult}` : null,
-    inv.constraints.length
-      ? `\n## Contraintes / restrictions\n- ${inv.constraints.join("\n- ")}`
-      : null,
-    inv.exclusions.length
-      ? `\n## Exclusions (OUT)\n- ${inv.exclusions.join("\n- ")}`
-      : null,
-    inv.risks.length ? `\n## Risques\n- ${inv.risks.join("\n- ")}` : null,
-    sources
-      ? `\n## Sources consultées (CONSULTED/VERIFIED)\n${sources}`
-      : `\n## Sources\nAucune source CONSULTED/VERIFIED au moment de la préparation.`,
+    technicalInstruction,
     openQs ? `\n## Questions encore ouvertes\n- ${openQs}` : null,
     contradictions ? `\n## Contradictions non résolues\n- ${contradictions}` : null,
-    noraInstruction
-      ? `\n## Élaboration Nora (contexte technique)\n${noraInstruction}`
-      : null,
-    `\n## Exécuteur`,
-    `Cursor SDK local — aucune publication Git sans mandat D6/D9 distinct.`,
-    `Préparer ≠ autoriser. Aucun dispatch sans HumanDecision D6.`,
+    `\n## Repères Studio`,
+    `Ces repères complètent l'instruction de Nora. Ils ne la remplacent pas et ne modifient pas la mission.`,
+    sources
+      ? `Sources consultées par Nora : ${sources}. Une source consultée n'est pas une obligation de lecture pour l'exécuteur.`
+      : `Sources consultées par Nora : aucune source CONSULTED ou VERIFIED enregistrée. Cela n'établit pas l'absence d'une publication.`,
+    realizationSources.length
+      ? `Sources nécessaires à la réalisation : ${realizationSources.join("; ")}`
+      : `Sources nécessaires à la réalisation : non distinguées dans cet appel. L'instruction ci-dessus fait foi.`,
+    gitLimit,
+    `Préparer n'autorise pas. Aucun envoi sans décision du Pilote.`,
+    `Une perte de propriété du tour n'autorise aucun effet tardif.`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -214,7 +223,14 @@ export function draftBodyFromInvestigation(
         "STOP demandé ou observé. Une interruption avec effet possible reste AMBIGUOUS.",
         ...missionStops,
       ].join(" "),
-      proofsSources: sources || "Aucune source CONSULTED ou VERIFIED enregistrée.",
+      proofsSources: [
+        sources
+          ? `Sources consultées par Nora : ${sources}. Une consultation n'oblige pas l'exécuteur.`
+          : "Aucune source consultée enregistrée. Cela n'établit pas l'absence d'une publication.",
+        realizationSources.length
+          ? `Sources nécessaires à la réalisation : ${realizationSources.join("; ")}`
+          : "Sources nécessaires à la réalisation : voir l'instruction technique.",
+      ].join(" "),
       integrity: "Empreinte du contenu canonique. Les métadonnées ne sont pas dans cette empreinte.",
     },
     instructionText: instruction,
@@ -229,7 +245,11 @@ export function draftBodyFromInvestigation(
       capabilities: capabilityNeeds,
       permissionsNeeded: permissionNeeds,
     },
-    stopConditions: ["STOP", "claim fence invalid", ...missionStops],
+    stopConditions: [
+      "STOP demandé par le Pilote ou observé pendant la réalisation.",
+      "Perte de propriété du tour : aucun effet tardif.",
+      ...missionStops,
+    ],
     reversibilityLimits: [
       "Pas de rollback automatique des effets Cursor",
       ...missionReversibility,
@@ -285,6 +305,8 @@ export type NoraContractBridgeInput = {
     | "consult"
     | "ambiguous"
     | null;
+  title?: string | null;
+  realizationSources?: string[] | null;
   willDo?: string | null;
   willNotDo?: string | null;
   expectedResult?: string | null;
@@ -399,6 +421,8 @@ export async function bridgeNoraTurnToContractPreparation(
   const acceptanceCriteria = canonical.acceptanceCriteria.filter((item) => item.trim());
   const productionInstruction = canonical.productionInstruction.trim();
   const body = draftBodyFromInvestigation(createEmptyInvestigation(canonical.desiredOutcome), {
+    title: canonical.title ?? input.title ?? undefined,
+    realizationSources: canonical.realizationSources ?? input.realizationSources ?? null,
     instructionFromNora: productionInstruction || undefined,
     instructionExtra: undefined,
     businessCriteria: acceptanceCriteria,

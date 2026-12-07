@@ -79,6 +79,9 @@ export function projectIntegralContract(input: {
         `Restriction de branche : ${git.workBranch ?? "aucune — Cursor la choisit"}`,
         `Restriction de SHA : ${git.baseSha ?? "aucune"}`,
         `Restriction de chemin : ${git.restitutionFolderRule ?? "aucune — Cursor l'organise"}`,
+        git.required === false || git.gitEffect === "none"
+          ? "Limite du mandat : une obligation commune de restitution n'autorise pas une publication exclue."
+          : "Les opérations autorisables ne sont pas exécutées d'office.",
       ]
     : ["Git : besoin non établi"];
   const lines = [
@@ -109,7 +112,9 @@ export function projectIntegralContract(input: {
     `Preuves et sources : ${input.body.volets.proofsSources}`,
     `Intégrité : ${input.body.volets.integrity}`,
     "",
-    "## Instruction",
+    "## Instruction technique exacte",
+    "",
+    "Ce chapitre est le champ d'instruction. Il n'est pas, à lui seul, le contrat intégral ni la transmission de la tentative.",
     "",
     input.body.instructionText,
     "",
@@ -128,6 +133,7 @@ export function projectIntegralContract(input: {
           `- ${input.body.acceptance.commonObligations.sdkReport}`,
           `- ${input.body.acceptance.commonObligations.reviewHandoff}`,
           `- ${input.body.acceptance.commonObligations.gitProductions}`,
+          "- Cette obligation décrit le format d'une publication lorsque le périmètre Git de ce contrat l'autorise. Elle n'élargit pas le mandat. Un besoin de permission n'est pas une permission accordée.",
           inspectedRestitutionFormat(input.body.acceptance.commonObligations.restitutionFormatText),
         ]
       : ["- Aucune obligation commune n'est enregistrée sur cette version."]),

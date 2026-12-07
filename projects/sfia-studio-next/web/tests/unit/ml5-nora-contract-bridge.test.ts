@@ -4,6 +4,11 @@ import {
   semanticWantsCorrectiveDraft,
   semanticWantsCursorContractPrepare,
 } from "@/domains/conversation/nora-contract-bridge";
+import { opposableRealizationRestrictions } from "@/domains/execution/mandate-applicability";
+import {
+  projectCursorTransmission,
+  projectIntegralContract,
+} from "@/domains/execution/technical-contract";
 import {
   createEmptyInvestigation,
   evaluateContractReadiness,
@@ -74,6 +79,10 @@ describe("ML5 CA-01 Nora contract bridge helpers", () => {
     });
     expect(body.instructionText).toMatch(/Sources consultées/);
     expect(body.instructionText).toMatch(/Détail technique long/);
+    expect(body.instructionText).not.toMatch(/Élaboration Nora/);
+    expect(body.instructionText).not.toMatch(/claim fence invalid/);
+    expect(body.stopConditions.join(" ")).not.toMatch(/claim fence invalid/);
+    expect(body.title).toBe("Contrat de réalisation");
     expect(body.acceptance.criteria).toContain("cas limite TVA 0%");
     expect(body.exclusions).toContain("push GitHub");
     expect(body.executor.kind).toBe("CURSOR_SDK_LOCAL");
@@ -121,9 +130,74 @@ describe("ML5 CA-01 Nora contract bridge helpers", () => {
     expect(body.volets.mission).toBe("Construire la page locale à quatre états");
     expect(body.instructionText).toContain("Construire la page locale à quatre états");
     expect(body.instructionText).not.toContain("Réviser le contrat de réalisation");
+    expect(body.volets.proofsSources).toMatch(/source consultée/i);
+    expect(body.volets.proofsSources).toMatch(/Sources nécessaires à la réalisation/);
     expect(body.acceptance.expectedProofs).toEqual(["Page ouverte localement"]);
     expect(body.executor.capabilities).toEqual(["édition locale"]);
     expect(body.executor.permissionsNeeded).toEqual(["workspace de qualification"]);
+  });
+
+  it("keeps Nora's instruction, title and realization sources distinct from Studio facts", () => {
+    const body = draftBodyFromInvestigation(createEmptyInvestigation("mission longue qui ne doit pas devenir le titre"), {
+      title: "Page locale à quatre états",
+      instructionFromNora:
+        "## Objectif\nConstruire la page locale.\n\n## Cas limites\n- réseau absent\n- donnée vide",
+      mission: "Construire la page locale à quatre états",
+      willDo: "Construire la page locale à quatre états",
+      expectedResult: "Quatre états visibles hors réseau",
+      businessCriteria: ["Quatre états visibles"],
+      realizationSources: ["acme/docs@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa path=docs/regles.md"],
+      gitNeed: "not_required",
+      productionExclusions: ["Pas de publication Git"],
+    });
+    expect(body.title).toBe("Page locale à quatre états");
+    expect(body.instructionText.startsWith("# Instruction technique")).toBe(true);
+    expect(body.instructionText.indexOf("## Objectif")).toBeLessThan(
+      body.instructionText.indexOf("## Repères Studio"),
+    );
+    expect(body.instructionText).toContain("réseau absent");
+    expect(body.instructionText).toContain("Sources nécessaires à la réalisation");
+    expect(body.instructionText).toContain("Publication Git : exclue");
+    expect(body.instructionText).not.toContain("claim fence invalid");
+    expect(body.instructionText).not.toContain("mission longue qui ne doit pas devenir le titre");
+    expect(body.volets.mission).toBe("Construire la page locale à quatre états");
+    expect(body.engagements.willDo).toBe("Construire la page locale à quatre états");
+    expect(body.exclusions).toEqual(["Pas de publication Git"]);
+    const restrictions = opposableRealizationRestrictions({
+      realizationSources: ["acme/docs@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa path=docs/regles.md"],
+    });
+    expect(restrictions.enforced).toBe(false);
+    expect(restrictions.sources).toHaveLength(1);
+    const integral = projectIntegralContract({
+      contractId: "tctr_socle",
+      contractKey: "rctr_socle",
+      version: 1,
+      fingerprint: "fp",
+      status: "DRAFT",
+      interventionId: "itv_socle",
+      body,
+    });
+    expect(integral).toContain("## Engagements");
+    expect(integral).toContain("## Instruction technique exacte");
+    expect(integral).toContain("Ce chapitre est le champ d'instruction");
+    expect(integral).toContain("## Critères");
+    expect(integral).toContain("Quatre états visibles");
+    expect(integral).toContain("Pas de publication Git");
+    expect(integral).toContain("n'autorise pas une publication exclue");
+    const sent = projectCursorTransmission({
+      contractMarkdown: integral,
+      attemptId: "efx_socle",
+      pilotId: "plt_socle",
+      projectId: "prj_socle",
+      mode: "SCRIPTED",
+      workspaceCwd: "/tmp/socle",
+      decisionId: null,
+      qualificationRef: null,
+    });
+    expect(sent.startsWith(integral)).toBe(true);
+    expect(sent).toContain("## Lancement");
+    expect(sent).toContain("Elles ne modifient pas la mission.");
+    expect(sent).not.toContain("claim fence invalid");
   });
 });
 

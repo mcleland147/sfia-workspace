@@ -1,4 +1,6 @@
 # SFIA Studio Next — Spécification fonctionnelle R2
+
+> **Précision — 07/12/2026.** La chaîne documentaire du contrat réutilise les références `documentPublicationRefs` et la publication native déjà livrée. Aucun inventaire de publication concurrent n'est créé. La publication, la demande de fusion et la fusion restent des opérations distinctes.
 ## Intégration Git gouvernée et facultative par projet
 
 | Métadonnée | Qualification |

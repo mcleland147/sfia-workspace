@@ -1,4 +1,10 @@
-## ÉTAT COURANT — 06/12/2026 — N05 reçu avec réserves, remédiation avant N06
+## ÉTAT COURANT — 07/12/2026 — socle contractuel et documentaire
+
+Candidat de construction du cycle 1, branche `fix/next-contract-reliability-experience`, base `aa467df5a4a704340d5e4a3e260cd33167409ade`. Le SHA servi par cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Aucune promotion. DEV et RECETTE non remplacés. Le runtime RECETTE reste `d7308336`.
+
+Nora produit l'instruction technique et le titre. Studio les conserve et distingue ses repères, les sources consultées et les sources nécessaires à la réalisation. La lecture d'un document restitue ses publications enregistrées, y compris les plus anciennes. L'admission, le fencing, l'empreinte et la transmission intégrale sont conservés. R24 reste ouverte. N06 n'est pas autorisé. Le détail est dans `construction/as-built/as-built-socle-contractuel-documentaire.md`.
+
+## Checkpoint — 06/12/2026 — N05 reçu avec réserves, remédiation avant N06
 
 **N05 ACCEPTED BY MORRIS WITH RESERVES — périmètre fonctionnel exercé ; traitement des réserves OPEN avant N06.** Morris confirme le passage de N05 et demande de consolider les travaux sur Git, puis de traiter les anomalies/réserves dans un nouveau chat avant de commencer N06. Ce n'est ni une clôture sans réserve, ni un GO technique de correction, ni un GO N06. N06–N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
 
