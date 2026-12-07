@@ -3802,7 +3802,7 @@ export async function postUserMessageAndNora(
           commandId: reserved.commandId,
         };
         let createBlocked: string | null = null;
-        let extracted = extractContractualDocumentProposal(reply.content);
+        const extracted = extractContractualDocumentProposal(reply.content);
 
         if (qualification.documentSource?.kind === "PRIOR_ASSISTANT_MESSAGE") {
           const resolved = await resolveAssistantProposal({
@@ -4248,7 +4248,7 @@ export async function postUserMessageAndNora(
                 d4Effect: documentSave?.status ?? null,
               });
             } else {
-            let extracted = extractContractualDocumentProposal(reply.content);
+            const extracted = extractContractualDocumentProposal(reply.content);
             let reviseProposalContent: string | null = null;
             let reviseBlocked: string | null = null;
             let reviseSource:
