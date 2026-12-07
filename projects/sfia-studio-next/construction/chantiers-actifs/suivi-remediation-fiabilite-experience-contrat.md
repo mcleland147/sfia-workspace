@@ -2,20 +2,28 @@
 
 | Champ | Valeur |
 | --- | --- |
-| Date / version | 07 décembre 2026 — v0.3, qualification DEV partielle et correctif intégré à préparer |
+| Date / version | 07 décembre 2026 — v0.4, revue aa24112b, arbitrage axe D et finalisation A/B/C autorisée |
 | Nature | Suivi opérationnel vivant D1, non normatif, sur branche candidate ; ne remplace ni le cadrage, ni la Roadmap, ni le registre N05, ni le contrat Cursor |
 | Autorités | Morris arbitre et valide ; ChatGPT prépare, revoit et tient le suivi ; Cursor réalise et apporte les preuves |
 | Mandat initial | Morris demande la création directe sur Git d'un document de suivi au même emplacement que le cadrage ; création et publication mono-fichier sur la branche documentaire existante ; relecture Morris attendue |
 | Organisation | Deux cycles successifs dans un macro-lot unique, avec revue intermédiaire et qualification finale commune ; organisation validée Morris le 07/12 ; reprise corrective du cycle 1 intégrée |
-| État courant | CYCLE 1 ACCEPTÉ AVEC RÉSERVES / CYCLE 2 ET FINALISATION PUBLIÉS / DEV LIVRÉ SELON CURSOR / QUALIFICATION UTILISATEUR PARTIELLE / MACRO-LOT 1 OPEN — CORRECTIF REQUIS |
+| État courant | CYCLE 1 ACCEPTÉ AVEC RÉSERVES / CYCLE 2 ET CORRECTIFS REVUS / QUALIFICATION DEV PARTIELLE / MACRO-LOT 1 OPEN — FINALISATION A/B/C AUTORISÉE / AXE D REPORTÉ |
 | Programme | N05 ACCEPTED WITH RESERVES ; N06–N08 NOT RUN ; N06 NOT AUTHORIZED ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED |
-| Prochain jalon | Correctif intégré de la production, consultation, continuité et restitution sur 8180a721 ; revue et retests naturels avant réception Morris |
+| Prochain jalon | Finaliser A/B/C depuis aa24112b, build, double publication, livraison DEV sous GO Morris puis retests ; résultat du contrat non reçu |
+
+## Checkpoint courant — 07/12/2026
+
+**Trajectoire Morris du 07/12/2026 :** finalisation A/B/C et livraison DEV du macro-lot 1 → qualification et réception Morris → macro-lot 2 « Disponibilité et autorité de réalisation » → chantier transverse dédié à la restitution conversationnelle Nora / Studio → poursuite de la qualification intégrée selon les gates Morris. Aucun GO N06, merge, promotion ou adoption induit. Le chantier conversationnel est **KNOWN GAP — DEFERRED BY MORRIS / NO BUILD GO** ; le report n'est ni une correction ni une acceptation.
+
+Références : [cadrage du macro-lot 1](cadrage-remediation-fiabilite-experience-contrat.md) ; [suivi du macro-lot 1](suivi-remediation-fiabilite-experience-contrat.md) ; [cadrage initial du macro-lot 2](cadrage-remediation-disponibilite-autorite-realisation.md) ; [trajectoire globale ML5/N05](suivi-realisation-gouvernee-et-resultats-ml5.md).
+
+Le dernier contrat A/B/C a été préparé avec GO Morris de livraison DEV ; pas de rapport d'exécution reçu à cette consolidation. Le HEAD technique reste aa24112b et le handoff 867a2d68 à la vérification distante. Pas de nouveau claim runtime.
 
 ## 1. Objet et références
 
 Ce macro-lot doit permettre au Pilote d'obtenir, consulter et faire évoluer naturellement avec Nora un contrat d'exécution complet, cohérent, techniquement exploitable, lisible et fidèle aux faits applicatifs, avec des sources Git pertinentes rendues accessibles à Cursor. Le second macro-lot de remédiation N05, « Disponibilité et autorité de réalisation », demeure distinct.
 
-Le [cadrage de référence](cadrage-remediation-fiabilite-experience-contrat.md) porte les sept sujets, les arbitrages Morris, les limites et la cartographie des 35 réserves N05. Référence immuable : commit [e1f13f0a](https://github.com/mcleland147/sfia-workspace/commit/e1f13f0aed3eed80f75ec5e66702a1bd2704d278), blob 855e7ba1b33a18ae3dc9287c90cf98218a061708. Le présent suivi précise uniquement son organisation d'exécution : deux cycles successifs, avec reprise corrective du premier si nécessaire, au lieu de l'hypothèse initiale d'un contrat unique. Les exigences de fond et les arbitrages du cadrage sont conservés ; aucune nouvelle spécification produit ni décision d'architecture n'est induite.
+Le [cadrage de référence](cadrage-remediation-fiabilite-experience-contrat.md) porte les sept sujets, les arbitrages Morris, les limites et la cartographie des 35 réserves N05. Référence immuable : commit [e1f13f0a](https://github.com/mcleland147/sfia-workspace/commit/e1f13f0aed3eed80f75ec5e66702a1bd2704d278), blob 855e7ba1b33a18ae3dc9287c90cf98218a061708. Le présent suivi précise son organisation d'exécution : deux cycles successifs, reprises correctives et qualification intégrée. Le cadrage v0.2 et le checkpoint courant de ce suivi portent l'arbitrage Morris postérieur sur le sujet conversationnel. Les exigences de fond et les arbitrages du cadrage sont conservés ; aucune nouvelle spécification produit ni décision d'architecture n'est induite.
 
 Sources de pilotage et de qualification :
 - [SEF v0.2](../../governance/SEF.md), notamment SEF-02/05/06/08/09/10/11 et §10 ; [Roadmap](../../governance/roadmap.md) ; [ENV-01](../../governance/environnements-recette-et-promotions.md) ; [nommage](../../governance/product-naming-conventions.md).
@@ -31,10 +39,10 @@ Sources de pilotage et de qualification :
 | Dépôt | mcleland147/sfia-workspace |
 | main (baseline intégrée) | 48314eb3f66ce4df7d1b7736196da12d78991cce |
 | Candidat technique RECETTE : fix/next-recette-operational-authority | d73083369d622f2b01e1cd879d8fe8a784e7c33f |
-| Branche documentaire : docs/next-n05-qualification-consolidated | 7aed9ed5890079e7ada17dc8a2bd4422f0776d41 — base de cette mise à jour ; HEAD publié à constater dans Git |
-| Branche de réalisation | fix/next-contract-reliability-experience — HEAD 8180a721ecb3dc7ea1dedae2ec01cc8cda8d4737 ; base initiale aa467df5 ; base proposée du correctif 8180a721 |
+| Branche documentaire : docs/next-n05-qualification-consolidated | 62139df0ac75c22e68c2b24c7d0c8b5453179dba — base de cette consolidation ; HEAD publié à constater dans Git |
+| Branche de réalisation | fix/next-contract-reliability-experience — HEAD aa24112b81ceb8a0d978cb02ed8b76b233e89721 ; base initiale aa467df5 ; base du dernier mandat aa24112b |
 | Candidat cycle 1 | 8767c39ae39c7244a3adf2c8d88965d6330d70b0 — accepté avec réserves ; non mergé |
-| Candidat cycle 2 | 71cf03cf631db259ba6d8caa41778bb3d1804d12 — finalisation 8180a721ecb3dc7ea1dedae2ec01cc8cda8d4737, non mergés |
+| Candidat cycle 2 | 71cf03cf ; finalisation DEV 8180a721 ; correctif après qualification aa24112b (publié, non servi) |
 
 État local/processus/DB NON OBSERVÉS directement par ChatGPT ; RECETTE :3200 d7308336 et DEV :3100 8180a721, build TDo1EShahf-uUA7U2Rbd7, schéma 032, selon handoff final. Captures authentifiées DEV fournies ensuite par Morris ; leur inspection ne vérifie pas indépendamment le SHA servi ni la DB. Préserver les deux lanes, les données existantes (notamment Procura) et l'historique. Aucun cutover, reset, migration ou changement d'environnement autorisé par ce suivi. Un candidat documentaire n'est pas une baseline intégrée.
 
@@ -128,11 +136,11 @@ Tests rapportés : première réalisation typecheck CI PASS, 39+50+1 PASS et pub
 
 | Paramètre | Valeur |
 | --- | --- |
-| État | CANDIDAT ET FINALISATION REVUS — qualification DEV partielle ; correctif intégré requis avant réception |
-| Profil SFIA | Cycle 2 réalisé ; finalisation Critical (mise à disposition DEV) ; correctif à qualifier |
-| Base / branche | 8767c39ae39c7244a3adf2c8d88965d6330d70b0 ; fix/next-contract-reliability-experience ; suivi v0.2 lu à sa référence documentaire distincte |
+| État | CANDIDATS ET CORRECTIF REVUS — qualification DEV partielle ; finalisation A/B/C et livraison DEV autorisées ; axe D différé |
+| Profil SFIA | Cycle 2 réalisé ; finalisation et correctifs Critical ; dernier mandat Critical avec build et livraison DEV |
+| Base / branche | Cycle 2 depuis 8767c39a ; dernier mandat depuis aa24112b ; fix/next-contract-reliability-experience ; suivi lu à sa référence documentaire distincte |
 | Rapport | Review Pack Full ; Review Handoff required / publish-in-cycle, L3 borné |
-| Résultat attendu | Parcours naturel complet, contrat intégral lisible, identité et historique cohérents, réponses et activités fidèles |
+| Résultat attendu | Parcours de préparation/consultation/révision, contrat intégral lisible, identité et historique cohérents ; non-régression des acquis d'activité ; restitution conversationnelle transverse différée |
 | Gate de sortie | Qualification intégrée, correction des écarts constatés, revue ChatGPT puis décision Morris ; NON ATTEINT ; pas de GO N06 induit |
 
 ### 4.1 Registre de travaux
@@ -140,12 +148,12 @@ Tests rapportés : première réalisation typecheck CI PASS, 39+50+1 PASS et pub
 | Travail | Périmètre et résultat | Réserves liées | État initial |
 | --- | --- | --- | --- |
 | Fidélité documentaire résiduelle | Corriger couverture/plages/notes/métriques après réduction effective du payload D4 ; qualifier budget et limites d'accès locaux | R08, R18 | CORRECTED — preuve PG ; enveloppe minimale/budget et accès distant non établi restent des limites |
-| Registre et identité | Hiérarchie intervention/contrat/version/tentative ; titres lisibles et répétitions supprimées sans renommer les historiques | R01–R03 | PARTIAL — hiérarchie observée, titre générique et variations de nommage à corriger |
-| Visionneuse | Six rubriques, espacements, listes et sous-sections ; contenu long, lecture exacte, retour au bon objet ; contrat visuel applicable | R03–R06, R08–R09 | PARTIAL — fond généralement satisfaisant ; structure textuelle et lisibilité non acceptées |
-| Rubrique 5 et sources | Critères, preuves, provenance, sources de réalisation et détails de restitution intelligibles ; aucune information perdue | R06–R08, R24 (présentation) | PARTIAL — champ sources raccordé ; contenu et forme rejetés par Morris ; parcours documentaire naturel différé |
-| Continuité fonctionnelle | Consultation du bon contrat parmi plusieurs, modification ou nouvelle mission, reprise naturelle, ambiguïté réelle clarifiée par Nora ; pas de mutation en lecture | R11, R15, R19–R22, R29, R33 | PARTIAL / BLOCKED — V1/V2 et nouvelle mission observées ; retour vers le premier contrat en échec après clarification |
-| Réponses et activités | État durable, tour et activité concordants ; erreurs intelligibles, aucun faux succès, aucune confusion avec autorisation/dispatch | R12, R17 (préparation), R22–R23 | KNOWN GAP — contradiction conversationnelle et étape courante après clôture observées |
-| Qualification intégrée | Qualifier les scénarios A/B/C/D sur candidat unique ; captures runtime, comparaison visuelle, non-régression socle, documentation et preuves ; observations naturelles reportables selon §3.3 | R28, R35 (impacts), ensemble du périmètre lot 1 | PARTIAL — quatre scénarios examinés, plusieurs constats transverses ; réception non prononcée |
+| Registre et identité | Hiérarchie intervention/contrat/version/tentative ; titres lisibles et répétitions supprimées sans renommer les historiques | R01–R03 | IMPLEMENTED / PARTIAL — substitution générique supprimée sur aa24112b ; nommage naturel à retester |
+| Visionneuse | Six rubriques, espacements, listes et sous-sections ; contenu long, lecture exacte, retour au bon objet ; contrat visuel applicable | R03–R06, R08–R09 | IMPLEMENTED / PARTIAL — SafeMarkdown sur rubriques ; rendu effectif et structure à qualifier sur DEV |
+| Rubrique 5 et sources | Critères, preuves, provenance, sources de réalisation et détails de restitution intelligibles ; aucune information perdue | R06–R08, R24 (présentation) | PARTIAL — détails techniques regroupés ; audit de fond encore requis ; naturel documentaire à jouer |
+| Continuité fonctionnelle | Consultation du bon contrat parmi plusieurs, modification ou nouvelle mission, reprise naturelle, ambiguïté réelle clarifiée par Nora ; pas de mutation en lecture | R11, R15, R19–R22, R29, R33 | PARTIAL COVERAGE VERIFIED — id→clé couvert ; découverte/lecture ciblée et unchanged_applicable à finaliser ; retest naturel requis |
+| Réponses et activités | État durable, tour et activité concordants ; erreurs intelligibles, aucun faux succès, aucune confusion avec autorisation/dispatch | R12, R17 (préparation), R22–R23 | KNOWN GAP — DEFERRED BY MORRIS ; corrections aa24112b conservées, non-régression uniquement ; chantier dédié après lots 1 et 2 |
+| Qualification intégrée | Qualifier les scénarios A/B/C/D sur candidat unique ; captures runtime, comparaison visuelle, non-régression socle, documentation et preuves ; observations naturelles reportables selon §3.3 | R28, R35 (impacts), ensemble du périmètre lot 1 | PARTIAL — retests A/B/C après livraison DEV ; report D explicite sans clôture |
 
 ### 4.2 Frontière et critères de sortie
 
@@ -209,19 +217,40 @@ Correctif cohérent proposé (suite à la demande Morris de consolider et prépa
 
 Frontière : conserver protections, D7 unique, pas de gate cognitif/documentaire, pas de moteur parallèle, aucune publication métier/dispatch LIVE, aucun nouveau modèle/migration/autorité sans arbitrage. Macro-lot 2 : accès multi-dépôts, C6 UNQUALIFIED et cinq échecs de restitution, publicationOps/droits, R24, reprises de transmission et dispatch au point d'effet. Les tests 5–8 restent à compléter suivant résultats du correctif ; ne pas considérer les quatre premiers tous PASS. Aucune réception macro-lot 1, N06 ou promotion. Préparer contrat SFIA v2.6 sur 8180a721, puis GO Morris de lancement distinct ; intervention DEV ultérieure uniquement sous mandat borné.
 
+### 4.6 Revue du correctif après qualification DEV et décision Morris
+
+[candidat aa24112b](https://github.com/mcleland147/sfia-workspace/commit/aa24112b81ceb8a0d978cb02ed8b76b233e89721) (parent 8180a721), [handoff 867a2d68](https://github.com/mcleland147/sfia-workspace/blob/867a2d681d5b873f2be2e7d8446d3a8aa74c478d/sfia-review-handoff/latest-chatgpt-review.md) (parent b5bec746, blob fd1596b930fdc7c1078c57b593dcbbdd958162da). Arbre 5542307d4973857340609d423c481bb80eb8b7b5 ; web b168c7b2000827f016b37b95abe685369c9fb4a4 ; web/src 2d90825dc0822cdcce6f4b76e89b37c613616b6a. Double publication vérifiée. Diff 16 fichiers +375/-54 (correction du premier décompte de revue). Cursor READY WITH RESERVES ; ChatGPT PARTIAL DELIVERY — CORRECTIF COMPLÉMENTAIRE REQUIS. 64 tests ciblés, typecheck CI et diff-check rapportés PASS ; next build et captures non exécutés ; pas de bascule DEV.
+
+| Axe | Acquis / constat | Suite décidée |
+| --- | --- | --- |
+| A | contractId valide résolu en contractKey, contrôles Pilote/projet, références incompatibles et absence de référence refusées ; tests PG de mutation ciblée. Les arguments LIVE des deux refus ne sont pas relus. Contexte enrichi à 24 contrats courants avec titres, mais lecture intégrale ciblée non établie ; unchanged_applicable ne réutilise pas la résolution id. | Finaliser découverte au-delà de la liste, lecture autorisée de version complète, résolution commune id/clé et unchanged_applicable ; prouver absence de mutation et non-duplication, versions et protections. |
+| B | Consignes titre, structure et conservation des exigences renforcées ; pas de preuve naturelle sur le candidat. | Raccorder lecture de référence à la conduite cognitive ; retester V1/V2/V3, précision et structure sans template imposé. |
+| C | Suppression « Mandat de cette intervention », SafeMarkdown dans les rubriques, listes et détail canonique rubrique 4, détails techniques rubrique 5. Pas de changement des obligations canoniques ni d'audit complet du fond. | Audit information par information (producteur, consommateur, utilité, applicabilité, redondance, protection) ; rationalisation compatible, conservation des trois restitutions, empreintes et formats ; STOP pour évolution structurante. Captures/retours Morris. |
+| D | Corrélation annonce/résultat contract-prepare, refus ambigu LIMITED, versionWritten: false ; résultat de matérialisation encore postérieur à la réponse Nora ; certains refus précoces non corrélés. | NO GO. Morris reporte la restitution conversationnelle ET la reprise des projections d'activité dans ce mandat. Conserver les acquis et leur non-régression, tracer les anomalies. |
+
+### 4.7 Dernier mandat et prochaine qualification
+
+Morris approuve la finalisation A/B/C sur aa24112b et la mise à disposition DEV dans le même cycle : profil Critical, tests, build Next, publication source complète, Review Pack Full, handoff requis, bascule contrôlée et rollback ; aucune mutation RECETTE. Contrat préparé, résultat non reçu, lancement non vérifié indépendamment. DEV rapporté 8180a721 / TDo1EShahf-uUA7U2Rbd7 / sfia_next_dev / schéma 032, RECETTE d7308336 / 9wEaE4oJwCrvn1ofMhYSS. Les processus et données locales restent NON OBSERVÉS directement.
+
+Retests ciblés après livraison : reprendre le projet des habilitations et contrôles périodiques, identifier le premier contrat sans imposer d'id dans la demande ; V3 seulement si nécessaire ou unchanged_applicable sans nouvelle version ; V1/V2 et second contrat intacts. Comparer les exigences et la qualité rédactionnelle ; nouvelle production pour le titre et la structure ; rubriques 2/4/5 et instruction ; non-régression des activités et protections. Proactivité documentaire sur projet documenté à compléter. Aucune exécution Cursor LIVE ni publication métier REAL.
+
+**Report explicite :** **Trajectoire Morris du 07/12/2026 :** finalisation A/B/C et livraison DEV du macro-lot 1 → qualification et réception Morris → macro-lot 2 « Disponibilité et autorité de réalisation » → chantier transverse dédié à la restitution conversationnelle Nora / Studio → poursuite de la qualification intégrée selon les gates Morris. Aucun GO N06, merge, promotion ou adoption induit. Le chantier conversationnel est **KNOWN GAP — DEFERRED BY MORRIS / NO BUILD GO** ; le report n'est ni une correction ni une acceptation.
+
+Le mécanisme existant cognitiveContinueFromFacts() utilisé après certaines opérations documentaires est une piste de capitalisation, pas une architecture retenue ; option B discutée mais non autorisée. Le futur chantier devra examiner les résultats réels, la synthèse par Nora, la finalisation/streaming, l'admission, la reprise, l'idempotence, le budget et les activités de façon transverse ; pas de moteur Studio réécrivant la réponse. Les anomalies actuelles restent ouvertes. Les contrôles d'autorité et les états factuels des tentatives restent nécessaires dans le macro-lot 2. Ne pas utiliser le report pour affaiblir une protection ni déclarer N06 autorisé.
+
 ## 5. Couverture et frontières avec le macro-lot 2
 
 Cette répartition affine la cartographie §10.1 du cadrage ; le registre N05 reste propriétaire des statuts. Toutes les réserves conservent leurs identifiants historiques.
 
 | Réserves | Traitement / coordination | État de remédiation |
 | --- | --- | --- |
-| R01–R06 | Cycle 1 contenu et identité ; cycle 2 présentation | À FAIRE |
+| R01–R06 | Cycle 1 contenu et identité ; cycle 2 présentation ; correctifs aa24112b et finalisation | PARTIAL — retests et audit de fond |
 | R07, R10 | Cycle 1 contenu et preuve substituée ; cycle 2 intégration ; REAL N06/N07 | OPEN / PREUVE REAL DIFFÉRÉE |
 | R08–R09 | Cycle 1 références, instruction, payload ; cycle 2 UX ; point d'effet coordonné macro-lot 2 | À FAIRE |
-| R11–R12, R15, R23, R29, R33 | Cycle 1 socle et garanties ; cycle 2 continuité et activité | À FAIRE / NON-RÉGRESSION |
+| R11–R12, R15, R23, R29, R33 | Continuité/intégrité A/B ; non-régression des activités ; reliquats conversationnels au chantier transverse | PARTIAL / R12 et reliquats D DEFERRED |
 | R13 | Macro-lot 2 : inventaire Git dynamique, droits, rattachement ; dépendance à tracer dès cycle 1 | HORS PÉRIMÈTRE DIRECT |
 | R14, R16 | SUPERSEDED ; préserver le parcours de remplacement et l'autorité | NON-RÉGRESSION |
-| R17 | Cycle 1 fidélité minimale, cycle 2 préparation ; macro-lot 2 tentative/refus/dispatch | PARTAGE À TRAITER |
+| R17 | Préparation et faits applicatifs ; macro-lot 2 tentative/refus/dispatch ; synthèse conversationnelle différée | PARTAGE À TRAITER |
 | R18–R22 | Cycle 1 chaîne documentaire et intégrité ; cycle 2 continuité contractuelle seulement | À FAIRE / LIMITÉ AU CONTRAT |
 | R24 | Cycle 1 représentation/usage cognitif ; cycle 2 présentation ; macro-lot 2 enforcement | OPEN — PRÉALABLE N06 |
 | R25–R27 | Macro-lot 2 : disponibilité, configuration, modes et tests d'autorité | HORS PÉRIMÈTRE DIRECT |
@@ -248,9 +277,11 @@ Aucune réserve n'est déclarée résolue par ce découpage. Une dépendance blo
 | Pré-check et contrat cycle 2 | RÉALISÉ | Candidat 8767c39a ; réalisation et finalisation publiées |
 | GO cycle 2 | CONSOMMÉ | Réalisation et finalisation DEV §4.3 |
 | Réalisation et preuves cycle 2 | REVU AVEC RÉSERVES | 71cf03cf et 8180a721 ; handoffs §4.3 |
-| Qualification utilisateur et correctif | PARTIAL — CORRECTIF À PRÉPARER | Tests 1–4 et constats transverses §4.4–4.5 |
+| Qualification utilisateur et correctif | PARTIAL — aa24112b REVU | Tests 1–4 et constats §4.4–4.6 |
+| Finalisation A/B/C et livraison DEV | GO MORRIS / RÉSULTAT NON REÇU | §4.7, base aa24112b ; aucun GO D |
+| Chantier conversationnel transverse | DEFERRED BY MORRIS / NO BUILD GO | Après les deux macro-lots N05 ; cadrage et mandat distincts |
 | Revue finale macro-lot 1 | ATTENDUE | Retests, réserves et décision Morris |
-| Macro-lot 2 puis N06 | NON AUTORISÉS PAR CE SUIVI | Contrats et GO distincts ; protections applicables établies |
+| Macro-lot 2, chantier conversationnel, puis poursuite qualification | NON AUTORISÉS PAR CE SUIVI | Contrats et GO distincts ; protections applicables établies |
 
 ### 6.2 Registre des preuves
 
@@ -260,6 +291,8 @@ Aucune réserve n'est déclarée résolue par ce découpage. Une dépendance blo
 | Cycle 1 reprise | 8767c39a / 1e836d28 | 4211d75a | PARTIAL COVERAGE VERIFIED ; tests rapportés §3.3 | DEFERRED / NOT RUN | READY WITH RESERVES — accepté Morris |
 | Cycle 2 | 71cf03cf / 5077e2be | 60641710 | 21 PASS rapportés | Figma/runtime non comparés | REVU AVEC RÉSERVES |
 | Finalisation cycle 2 / DEV | 8180a721 / ed570a51 | b5bec746 | 52 PASS, build PASS rapportés | Captures synthétiques ; qualification utilisateur partielle §4.4 | READY FOR MORRIS DEV QUALIFICATION WITH RESERVES |
+| Correctif après qualification | aa24112b / 5542307d | 867a2d68 | 64 PASS, typecheck PASS rapportés ; build NOT RUN | NOT RUN sur ce candidat | PARTIAL DELIVERY — CORRECTIF COMPLÉMENTAIRE REQUIS |
+| Finalisation A/B/C / DEV | À PRODUIRE | À PRODUIRE | Résultat non reçu | Retests après livraison | GO Morris ; revue attendue |
 
 Lors des revues, renseigner commandes, résultats, échecs et limites, références de captures, SHA exact, branche/base, environnement et dataset, portée de preuve et réserves. Les résultats rapportés sont distingués des vérifications indépendantes ; déterministe, navigateur, Nora LIVE et Cursor LIVE ne sont pas équivalents. Double publication à chaque cycle technique : candidat source complet sur branche projet explicitement autorisée et Review Handoff mono-fichier distinct ; référence immuable et concordance code testé/publié. Pas de pourcentage de progression arbitraire. Le handoff de chaque cycle est référencé à son SHA immuable (pas uniquement latest).
 
@@ -298,4 +331,8 @@ ChatGPT tient ce suivi lors des revues, à partir des preuves Git et des décisi
 | 07/12/2026 | Cycle 2 et finalisation DEV publiés et revus | 71cf03cf / 60641710 ; 8180a721 / b5bec746 | Qualification utilisateur |
 | 07/12/2026 | Tests 1–4 et observations transverses ; Morris demande consolidation Git et préparation du correctif | §4.4–4.5 ; checkpoint v0.3 | Contrat correctif intégré à préparer |
 
-**Prochaine action :** préparer le contrat Cursor SFIA v2.6 du correctif intégré sur 8180a721. Lire le présent suivi v0.3 depuis sa référence documentaire distincte, sans merge ni cherry-pick. Lancement non constaté. Aucun GO macro-lot 2, N06, PR, merge ou promotion.
+| 07/12/2026 | Correctif après qualification publié et revu | aa24112b / 867a2d68 | Finalisation résiduelle A/B/C |
+| 07/12/2026 | Morris reporte axe D après les deux macro-lots ; GO finalisation A/B/C + build/publication/livraison DEV | §4.6–4.7 | Résultat Cursor attendu |
+| 07/12/2026 | Morris demande consolidation des cadrages et du suivi global | v0.4 ; cadrage lot 2 initial et suivi global | Revue documentaire puis retests |
+
+**Prochaine action :** revue du candidat et du handoff de finalisation A/B/C lorsqu'ils sont disponibles, puis retests DEV et réception Morris. Le cadrage initial du lot 2 n'est pas un mandat d'exécution. **Trajectoire Morris du 07/12/2026 :** finalisation A/B/C et livraison DEV du macro-lot 1 → qualification et réception Morris → macro-lot 2 « Disponibilité et autorité de réalisation » → chantier transverse dédié à la restitution conversationnelle Nora / Studio → poursuite de la qualification intégrée selon les gates Morris. Aucun GO N06, merge, promotion ou adoption induit. Le chantier conversationnel est **KNOWN GAP — DEFERRED BY MORRIS / NO BUILD GO** ; le report n'est ni une correction ni une acceptation.

@@ -7,6 +7,26 @@
 **Destination Git proposée :** `projects/sfia-studio-next/construction/chantiers-actifs/cadrage-remediation-fiabilite-experience-contrat.md` sur `docs/next-n05-qualification-consolidated`.  
 **Usage :** fil conducteur du futur contrat Cursor SFIA v2.6. Ce document n'est pas ce contrat et ne confère aucun mandat d'exécution ou de publication supplémentaire.
 
+## Checkpoint de cadrage — 07/12/2026 — arbitrage après qualification DEV (v0.2)
+
+Le cadrage initial ci-dessous est conservé comme référentiel de fond et historique de décision. Le présent checkpoint précise les orientations Morris intervenues après sa publication ; il prévaut sur les anciennes indications de périmètre et de sortie. Statut DOCUMENTED, non normatif, pas de VALIDATED SPEC exhaustive.
+
+**Trajectoire Morris du 07/12/2026 :** finalisation A/B/C et livraison DEV du macro-lot 1 → qualification et réception Morris → macro-lot 2 « Disponibilité et autorité de réalisation » → chantier transverse dédié à la restitution conversationnelle Nora / Studio → poursuite de la qualification intégrée selon les gates Morris. Aucun GO N06, merge, promotion ou adoption induit. Le chantier conversationnel est **KNOWN GAP — DEFERRED BY MORRIS / NO BUILD GO** ; le report n'est ni une correction ni une acceptation.
+
+Références : [cadrage du macro-lot 1](cadrage-remediation-fiabilite-experience-contrat.md) ; [suivi du macro-lot 1](suivi-remediation-fiabilite-experience-contrat.md) ; [cadrage initial du macro-lot 2](cadrage-remediation-disponibilite-autorite-realisation.md) ; [trajectoire globale ML5/N05](suivi-realisation-gouvernee-et-resultats-ml5.md).
+
+| Sujet | Orientation actualisée |
+| --- | --- |
+| 1 — Nommage | Conserver le nom d'intervention pertinent ; distinguer la mission confiée à Cursor dans le titre du contrat ; ne pas substituer un titre générique ; stabilité lors d'un enrichissement, liberté Nora. |
+| 2 — UX | DA et layout existants appréciés par Morris ; mise en forme professionnelle du contenu (paragraphes, sous-titres, listes, espaces) ; pas de refonte Figma. |
+| 3 — Instruction | Profondeur proportionnée, structure libre mais lisible ; lors d'une révision conserver exigences, précision et structure pertinente, sans template figé ni gate cognitif. |
+| 4 — Cohérence et restitution | Rubriques 4 et 5 : reprendre fond et forme, audit des informations et consommateurs ; préserver les six rubriques et instruction intégrale, trois restitutions, compatibilité canonique, autorité effective séparée. |
+| 5 — Chaîne documentaire | Sources Git nécessaires sélectionnées par Nora ; proposition de publication sous décision humaine ; qualification naturelle sur projet documenté à compléter ; R24 au point d'effet relève du lot 2. |
+| 6 — Continuité | Découverte et lecture ciblée de tous les contrats accessibles, références propriétaires, résolution id/clé y compris unchanged_applicable, conservation de l'historique et refus d'ambiguïté. Ne pas sélectionner à la place de Nora. |
+| 7 — Réponses et activités | Conserver les corrections d'activité déjà réalisées et tester leur non-régression. Pas de nouveau travail sur la finalisation conversationnelle ou les projections d'activité dans le prochain cycle ; anomalies ouvertes, reportées au chantier transverse. Les états propriétaires de tentative/refus/dispatch restent lot 2. |
+
+Candidat de référence [candidat aa24112b](https://github.com/mcleland147/sfia-workspace/commit/aa24112b81ceb8a0d978cb02ed8b76b233e89721), [handoff 867a2d68](https://github.com/mcleland147/sfia-workspace/blob/867a2d681d5b873f2be2e7d8446d3a8aa74c478d/sfia-review-handoff/latest-chatgpt-review.md) : corrections partielles revues, 64 tests ciblés et typecheck rapportés PASS, pas de build ni livraison de ce candidat. DEV rapporté à 8180a721 ; nouveau contrat Critical A/B/C préparé et GO Morris de construction/publication/build/livraison DEV accordé, résultat non reçu. Le suivi opérationnel porte les preuves et les réserves détaillées. Aucun changement de doctrine, de persistance ou de frontière d'autorité approuvé.
+
 ## 1. Contexte, références et résultat attendu
 
 N05 a été reçu par Morris avec réserves. Les anomalies doivent être traitées avant N06. Le découpage en deux macro-lots a été accepté par Morris :
@@ -177,7 +197,7 @@ Cas naturels avec document non publié, déjà publié, publication ancienne, so
 
 **Acceptation :** nouveau projet réellement neuf ; V1, V2, nouveau contrat indépendant, même intervention distincte, lecture/reprise naturelle, mauvaise clé, plusieurs contrats, version inchangée, interruption et rejeu. Comparaison exhaustive des champs significatifs, non-duplication, historiques et décisions préservés. Tests intégrateurs SDK transport substitué/PostgreSQL et observation naturelle Nora ; pas de simple fixture considérée comme preuve utilisateur.
 
-## 9. Sujet 7 — Fidélité des réponses et activités de Nora
+## 9. Sujet 7 — Fidélité des réponses et activités de Nora (historique, périmètre actualisé par le checkpoint)
 
 **Réserves :** R11, R12, R17, R22, R23. Constats : annonce de contrat non enregistré dans un incident historique ; activité « En cours » ou « Suspendu » alors que tour COMPLETE/contrat matérialisé. Certaines corrections sont déjà implémentées, mais la preuve naturelle complète reste à acquérir.
 
@@ -189,9 +209,9 @@ Cas naturels avec document non publié, déjà publié, publication ancienne, so
 
 ## 10. Organisation intégrée, impacts et frontières
 
-**IN :** les sept axes ci-dessus, leurs modifications fonctionnelles/UX/cognitives/techniques nécessaires, tests, documentation Next courante, preuves, revue. Les solutions doivent réutiliser les propriétaires et capacités existants. Le futur intégrateur qualifie le blast radius (API, DB, modèle, droits, SDK, UI, tests, documents, données historiques) avant modification.
+**IN :** les axes de fiabilité et expérience du contrat, avec restriction du sujet 7 selon le checkpoint du 07/12 : non-régression des acquis, sans nouveau correctif conversationnel ni reprise des projections d'activité ; modifications fonctionnelles/UX/cognitives/techniques nécessaires dans le mandat courant A/B/C, tests, documentation Next courante, preuves, revue. Les solutions doivent réutiliser les propriétaires et capacités existants. Le futur intégrateur qualifie le blast radius (API, DB, modèle, droits, SDK, UI, tests, documents, données historiques) avant modification.
 
-**OUT :** refonte globale Nora, Journal, produit ou navigation ; nouveau moteur sémantique, gate de publication/fraîcheur, canal documentaire temporaire concurrent, second moteur D7, nouveau template SFIA ; administration Cursor/MCP/Git ; changement de branche/base ou permission non autorisés ; nouvelle persistance sans arbitrage si structurante ; reset, backfill, réécriture historique ; dispatch métier REAL, N06/N07, promotion, merge ou intervention DEV sans GO. Pas de réouverture globale de N01–N04.
+**OUT :** chantier transverse de restitution conversationnelle Nora / Studio, différé après les deux macro-lots ; refonte globale Nora, Journal, produit ou navigation ; nouveau moteur sémantique, gate de publication/fraîcheur, canal documentaire temporaire concurrent, second moteur D7, nouveau template SFIA ; administration Cursor/MCP/Git ; changement de branche/base ou permission non autorisés ; nouvelle persistance sans arbitrage si structurante ; reset, backfill, réécriture historique ; dispatch métier REAL, N06/N07, promotion, merge ou intervention DEV sans GO. Pas de réouverture globale de N01–N04.
 
 Organisation candidate, à qualifier dans le futur prompt : (a) conception intégrée des responsabilités/contenu et sources, (b) mise en cohérence des composants existants de production/transmission et contexte documentaire, (c) UX et continuité, (d) preuve intégratrice commune. Parallélisme uniquement si interfaces/fichiers maîtrisés et intégrateur unique ; pas de fragmentation en cycles artificiels. Préserver le candidat technique RECETTE et le dataset Procura ; aucune migration ou changement d'environnement implicite. Ne pas imposer un hardening local non lié au résultat.
 
@@ -202,10 +222,10 @@ Organisation candidate, à qualifier dans le futur prompt : (a) conception inté
 | R01–R06 | Lot 1 nommage, UX et restitution |
 | R07, R10 | Lot 1 contenu/inspection/substitution ; comparaison et résultat REAL à N06/N07 |
 | R08–R09 | Lot 1 sources, structure et payload ; vérification point d'effet coordonnée lot 2 |
-| R11–R12, R15, R23, R29, R33 | Lot 1 continuité, intégrité, activités et preuves ciblées |
+| R11–R12, R15, R23, R29, R33 | Lot 1 continuité, intégrité et preuves ciblées ; acquis d'activité conservés ; reliquats conversationnels et d'activité reportés au chantier transverse, sans solder le registre |
 | R13 | Lot 2 inventaire Git dynamique, rattachement, droits ; dépendance de la chaîne documentaire |
 | R14, R16 | SUPERSEDED ; non-régression du remplacement et préservation de l'autorité |
-| R17 | Lot 1 réponse de préparation ; lot 2 tentatives, refus et dispatch |
+| R17 | Lot 1 faits contractuels et non-régression ; lot 2 états propriétaires de tentatives, refus et dispatch ; synthèse conversationnelle reportée |
 | R18–R22 | Lot 1 uniquement impact contractuel, reste au registre |
 | R24 | Lot 1 représentation/usage cognitif des sources ; lot 2 applicabilité au point d'effet ; OPEN préalable N06 |
 | R25–R27 | Lot 2 disponibilité, configuration, modes et tests d'autorité ; pas de mode silencieux |
@@ -224,7 +244,7 @@ Cette cartographie est un plan de traitement, pas une mise à jour des statuts d
 - Documentation Next synchronisée dans le même lot ; toute contradiction code/doc = KNOWN GAP. Respecter les références historiques et nommage validé. Pas de réécriture du passé.
 - Revue ChatGPT sur candidat exact et preuves, Review Pack/Handoff selon SFIA v2.6, puis arbitrage Morris. Aucun GO préparation ne vaut PR, merge, livraison, réception ou adoption.
 
-## 11. Points ouverts avant le contrat de réalisation
+## 11. Points ouverts avant le contrat de réalisation (liste initiale, état courant dans le suivi)
 
 1. Qualifier la représentation des sources de réalisation et des dépendances opposables R24 dans les structures existantes, et la consultation ciblée des publications par révision ; arbitrage si nouveau modèle requis.
 2. Qualifier les consommateurs des trois restitutions et la composition des contenus Nora/Studio pour résoudre les ambiguïtés sans retirer de chapitre ou d'obligation.
@@ -232,4 +252,4 @@ Cette cartographie est un plan de traitement, pas une mise à jour des statuts d
 4. Qualifier la couverture des tests, les surfaces réellement affectées et les conditions de preuve de sortie de chaque réserve ; planifier coordination lot 2 et limites REAL avec Morris.
 5. Vérifier la branche/base, le routing guide et le template canonique SFIA v2.6 et préparer un seul contrat complet, profil Standard par défaut ou Critical si risque justifié. STOP avant lancement si pré-check incomplet. Le GO de publication de ce document n'autorise aucun travail technique.
 
-**Conclusion :** la cible est un contrat complet construit par Nora, inspectable par le Pilote, matérialisé et transmis intégralement par Studio, avec des sources Git sélectionnées et rendues accessibles grâce à la proactivité de Nora. Le résultat recherché est une réalisation plus fluide, précise et fiable, sans bureaucratie supplémentaire ni déplacement des frontières d'autorité. La construction et la qualification restent à autoriser.
+**Conclusion :** la cible est un contrat complet construit par Nora, inspectable par le Pilote, matérialisé et transmis intégralement par Studio, avec des sources Git sélectionnées et rendues accessibles grâce à la proactivité de Nora. Le résultat recherché est une réalisation plus fluide, précise et fiable, sans bureaucratie supplémentaire ni déplacement des frontières d'autorité. Les mandats déjà accordés et leurs limites sont tracés dans le suivi ; la réception reste à décider par Morris.

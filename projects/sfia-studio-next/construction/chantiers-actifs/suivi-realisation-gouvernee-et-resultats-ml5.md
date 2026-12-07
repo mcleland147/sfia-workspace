@@ -1,6 +1,48 @@
 # SFIA Studio Next — Suivi des travaux ML5 : réalisation gouvernée, résultats et continuité
 
-## ÉTAT COURANT — 06/12/2026 — N05 reçu avec réserves, remédiation avant N06
+## ÉTAT COURANT — 07/12/2026 — trajectoire consolidée de remédiation N05
+
+**Nature :** suivi opérationnel global D1, non normatif. Cette section actualise l'état des travaux après N05 ; les sections précédentes dans Git et les checkpoints ci-dessous restent historiques. Le registre de réserves N05, la Roadmap, les décisions et les cadrages spécialisés gardent leurs responsabilités propres. Ce suivi ne vaut ni décision d'architecture ni mandat technique.
+
+**Programme :** N05 ACCEPTED BY MORRIS WITH RESERVES ; remédiation OPEN ; N06 NOT AUTHORIZED / NOT RUN ; N07–N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+### Trajectoire et gates
+
+**Trajectoire Morris du 07/12/2026 :** finalisation A/B/C et livraison DEV du macro-lot 1 → qualification et réception Morris → macro-lot 2 « Disponibilité et autorité de réalisation » → chantier transverse dédié à la restitution conversationnelle Nora / Studio → poursuite de la qualification intégrée selon les gates Morris. Aucun GO N06, merge, promotion ou adoption induit. Le chantier conversationnel est **KNOWN GAP — DEFERRED BY MORRIS / NO BUILD GO** ; le report n'est ni une correction ni une acceptation.
+
+| Étape | Résultat attendu | État au 07/12 / prochaine décision | Référence |
+| --- | --- | --- | --- |
+| Macro-lot 1 — Fiabilité et expérience du contrat | Préparation, consultation et évolution d'un contrat complet, lisible, intègre et techniquement exploitable | OPEN. Cycle 1 accepté avec réserves ; cycle 2 et finalisation DEV revus ; tests naturels 1–4 et constats transverses ; aa24112b revu partiellement ; GO finalisation A/B/C, build et livraison DEV, résultat non reçu. Retests et réception Morris ensuite. | [Cadrage](cadrage-remediation-fiabilite-experience-contrat.md) · [Suivi v0.4](suivi-remediation-fiabilite-experience-contrat.md) |
+| Macro-lot 2 — Disponibilité et autorité de réalisation | Dépôts et services utilisables durablement, autorité exacte au point d'effet, tentatives/dispatch/reprise et preuves fiables | INITIAL FRAMING / NOT STARTED. Orientations et réserves identifiées ; diagnostic, arbitrages, organisation, preuve de sortie et mandat à qualifier après lot 1. | [Cadrage initial](cadrage-remediation-disponibilite-autorite-realisation.md) |
+| Chantier transverse — Restitution conversationnelle Nora / Studio | Une restitution cohérente de Nora intégrant son travail cognitif et les résultats applicatifs réels, sans confusion des responsabilités | KNOWN GAP — DEFERRED BY MORRIS / NO BUILD GO. À engager après les deux macro-lots. Pas de solution retenue ni numérotation de macro-lot imposée. | § « Chantier transverse » ci-dessous ; cadrage lot 1 et suivi |
+| Poursuite de la qualification intégrée | Protections applicables établies et preuves proportionnées, puis N06/N07/N08 selon autorisations | NOT AUTHORIZED. Gate Morris distinct ; aucune preuve REAL anticipée. | [Rapport N05](../../validation-qualite/qualification-integree/rapport-qualification-n05-20261206.md), [Roadmap](../../governance/roadmap.md) |
+
+Il s'agit de deux macro-lots de remédiation dans le ML5 produit, et d'un chantier transverse ultérieur, pas de trois releases ni de trois moteurs. Le lot 2 ne dépend pas d'une acceptation fictive de D : le report est explicite et les protections factuelles restent obligatoires. Les modalités de réception et les preuves différées REAL restent soumises à Morris.
+
+### État des références
+
+| Référence | État |
+| --- | --- |
+| main | 48314eb3f66ce4df7d1b7736196da12d78991cce |
+| Candidat technique courant | [candidat aa24112b](https://github.com/mcleland147/sfia-workspace/commit/aa24112b81ceb8a0d978cb02ed8b76b233e89721), branche fix/next-contract-reliability-experience |
+| Handoff courant | [handoff 867a2d68](https://github.com/mcleland147/sfia-workspace/blob/867a2d681d5b873f2be2e7d8446d3a8aa74c478d/sfia-review-handoff/latest-chatgpt-review.md) |
+| Branche documentaire | docs/next-n05-qualification-consolidated, base 62139df0 avant cette consolidation |
+| DEV :3100 | 8180a721, build TDo1EShahf-uUA7U2Rbd7, schéma 032, selon dernier handoff ; nouveau candidat non livré selon ce rapport |
+| RECETTE :3200 | d7308336, build 9wEaE4oJwCrvn1ofMhYSS, préservée selon Cursor |
+
+Références distantes vérifiées le 07/12. État local, DB, processus et lancement du dernier mandat NON OBSERVÉS indépendamment. Aucune mutation runtime dans cette consolidation.
+
+### Chantier transverse — restitution conversationnelle Nora / Studio
+
+Arbitrage Morris du 07/12 : ne pas traiter approximativement le problème dans les seuls contrats. Nora doit restituer une synthèse fidèle du travail cognitif et du travail applicatif de Studio, sans deux voix contradictoires. Cas observé : Nora annonce un contrat complété, Studio annonce un rattachement ambigu et aucune écriture. L'outil capture les arguments avant matérialisation ; versionWritten: false et activité corrélée améliorent les faits, mais ne résolvent pas la finalisation. Le problème peut affecter d'autres capacités (D4, D7, D9, consultation, réalisation).
+
+À instruire après les deux macro-lots : séquence des appels et résultats, propriétaire de la restitution, disponibilité des faits, finalisation/streaming, reprises, états partiels, budgets, latence, idempotence, admission et fencing. La continuation cognitive existante cognitiveContinueFromFacts() est une piste à examiner ; aucune option B ou C validée. Pas de réécrivain Studio, filtre lexical, autorité cognitive concurrente ou affaiblissement des protections. Studio conserve les résultats factuels, notifications et états objectifs. Préparer un cadrage et un contrat dédiés sous GO Morris distinct ; déterminer périmètre et preuves sur les capacités concernées.
+
+### Maintenance
+
+À chaque revue des deux macro-lots, actualiser la trajectoire, les liens, l'état des réserves et la prochaine décision ; maintenir explicitement le chantier conversationnel comme suite après le lot 2 tant qu'il n'est pas pris en charge. Les suivis spécialisés portent le détail des preuves et des cycles. Pas de duplication du registre N05 ni d'autorisation implicite. Ne pas modifier le SEF, la Roadmap ou les décisions par ce suivi.
+
+## Checkpoint historique — 06/12/2026 — N05 reçu avec réserves, remédiation avant N06
 
 **N05 ACCEPTED BY MORRIS WITH RESERVES — périmètre fonctionnel exercé ; traitement des réserves OPEN avant N06.** Morris confirme le passage de N05 et demande de consolider les travaux sur Git, puis de traiter les anomalies/réserves dans un nouveau chat avant de commencer N06. Ce n'est ni une clôture sans réserve, ni un GO technique de correction, ni un GO N06. N06–N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
 
