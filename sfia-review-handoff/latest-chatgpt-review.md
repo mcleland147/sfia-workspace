@@ -1,424 +1,442 @@
-# Revue ChatGPT — retrait R24 et mire nominale DEV
+# Revue ChatGPT — continuité d'origine et autorisation GitHub App
 
-Date : 07/12/2026 11:46 CET.
+Date : 07/12/2026 12:32 CET.
 Cycle : 8 — Delivery. Profil : Critical. Typologie : RUN.
-Périmètre : `projects/sfia-studio-next/`.
-Ce cycle ne reçoit pas le macro-lot 2 et n'autorise pas N06.
+Base : `701a6e9e2ff88c7f8b61d8c169d16630d3f6f00b`.
+Candidat : `7fef61d5c91ae75578087acce93fb20c57217840`.
+Parent immédiat : `f36cd5549e82833ccc5c0133e3d452469b686d1a`.
+Publication : fast-forward `701a6e9e..7fef61d5`.
+Arbre `4d53c4f6ad44d702f79f74de335e4644c9a101d8`.
+Arbre web `bba7e5e3a8b327ee92265b39051fc0cf15c056ef`.
+Arbre web/src `224613cccb52bba4135e0cb004032da125c7fbe0`.
+URL : https://github.com/mcleland147/sfia-workspace/commit/7fef61d5c91ae75578087acce93fb20c57217840
+`origin/main` `48314eb3`. RECETTE `d7308336`. R24 non rouvert.
 
-## Git
+## Causes
 
-Branche `fix/next-contract-reliability-experience`.
-Base `c1d7707068cdfd3624ef9e2fac2d0fa3ccfd20e2`.
-HEAD local et distant `701a6e9e2ff88c7f8b61d8c169d16630d3f6f00b`.
-Parent `c1d7707068cdfd3624ef9e2fac2d0fa3ccfd20e2`.
-Publication fast-forward `c1d77070..701a6e9e`.
-Arbre `2073ec2e87e3697240c5d47d7cf600523ea51d74`.
-Arbre web `d838b130938b8c3c140ed3b2be7833f483b1c88d`.
-Arbre web/src `3b2b3f78163d984b101a700c8808dca3146b27e3`.
-URL : https://github.com/mcleland147/sfia-workspace/commit/701a6e9e2ff88c7f8b61d8c169d16630d3f6f00b
-`origin/main` `48314eb3`. Documentaire `d5684df4`. RECETTE `d7308336`.
+A. Le journal du runtime `701a6e9e` contient `Invalid origin: http://localhost:3100` à 11:51 CET, puis deux erreurs Better Auth `State mismatch` à 11:52 et 11:53. L'origine configurée est `http://127.0.0.1:3100`. Le cookie de session est lié à cette origine. Une page ouverte sur `localhost:3100` ne l'envoie pas.
 
-## R24
+B. Le message « Impossible de démarrer l'autorisation » est affiché quand la route `POST /api/integrations/github/authorize` ne renvoie ni URL ni state. Sans session, elle répond 401. Les états OAuth de 11:56 et 12:03 ont été créés et consommés : le démarrage REAL a donc réussi depuis une session valide. À 12:03:27 l'autorisation précédente a été révoquée, et à 12:03:32 une nouvelle autorisation CONNECTED a été enregistrée. Le clic de 12:09 n'a créé aucun état : la demande n'avait pas de session valide. Les deux anomalies sont liées par l'origine, pas par un second moteur OAuth.
 
-Décision Morris du 07/12/2026 : une révision documentaire postérieure ne rend pas un contrat inapplicable. Nora peut conseiller. Studio ne bloque pas.
+## Correction
 
-Mécanisme retiré : `assessDeterminingD4Dependencies` dans `mandate-applicability.ts`. Aucun autre appelant TypeScript. La fonction comparait les révisions D4 consultées à la dernière révision AVAILABLE et refusait le mandat si une révision plus récente existait.
+`localhost:3100` reçoit une page qui envoie le navigateur vers `http://127.0.0.1:3100` en conservant le chemin et la requête. Un port différent n'est pas redirigé. Aucune origine de confiance supplémentaire. Les sessions de test restent désactivées. L'interface affiche le message non sensible de Studio ou le code de retour OAuth. L'application GitHub externe n'est pas modifiée.
 
-Conservé : `assessTechnicalContractMandateApplicability`, empreinte, version courante du contrat, `assertTechnicalContractMandateApplicable`, droits documentaires de consultation, décisions D6, restrictions Git, STOP.
+Preuve runtime : une requête `Host: localhost:3100` sur `/login?next=/portfolio` renvoie le script `location.replace("http://127.0.0.1:3100/login?next=%2Fportfolio")`. `Host: 127.0.0.1:3100` sert l'application. `Host: localhost:3200` n'est pas renvoyé vers DEV. Portefeuille non authentifié 401. Autorisation sans session 401. Login de test 403. RECETTE login 200, PID 49313.
 
-Preuves : la fonction n'est plus exportée. L'empreinte change seulement si le corps du contrat change. Huit tests PostgreSQL d'autorité de contrat passent, dont le refus d'un mandat périmé et d'une confirmation qui ne porte plus sur la version inspectée. Aucune donnée historique réécrite. Aucune migration.
+## DEV
 
-Documents as-built mis à jour : la conception de la préparation et le socle contractuel. Le SEF, la Roadmap et les décisions normatives ne sont pas modifiés. Leur alignement formel reste un acte documentaire ultérieur.
-
-## Authentification DEV
-
-Avant : `STUDIO_DEV_TEST_LOGIN=1`, `STUDIO_DEV_AUTO_SESSION=1`.
-Après, dans la configuration locale du runtime, non publiée : les deux valeurs sont `0`.
-Le code des routes `/api/dev/login` et `/api/dev/auto-session` est inchangé. La réactivation consiste à remettre les deux valeurs à `1` et à redémarrer ce même build.
-
-Présents, valeurs non affichées : `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `BETTER_AUTH_SECRET`, `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET`, clé privée de l'App, clé de chiffrement des jetons.
-`BETTER_AUTH_URL=http://127.0.0.1:3100`.
-Callback D9 `http://127.0.0.1:3100/api/integrations/github/callback`.
-App id source DEV `5670639`, identique à la configuration chargée. Lane DEV. `STUDIO_GITHUB_USER_OAUTH=real`.
-
-Contrôles observés sur le runtime :
-- `/login` 200, la page reste sur la mire.
-- Bouton visible : Continuer avec GitHub.
-- `/api/auth/status` : configured true, testLoginAvailable false, autoSessionAvailable false.
-- `/api/portfolio` 401.
-- `/api/dev/auto-session` GET et POST 403.
-- `/api/dev/login` POST 403.
-Le callback OAuth n'a pas été exercé. CONFIGURED n'est pas BEHAVIOR PROVEN.
-
-## GitHub App
-
-Application `sfia-studio-next-dev`, privée, non ouverte au public. Le consentement OAuth pendant l'installation n'a pas été activé. Aucun dépôt n'a été sélectionné automatiquement. Aucune autorisation CONNECTED n'a été créée.
-
-Morris, dans un profil navigateur qui n'est pas celui de RECETTE :
-1. Ouvrir http://127.0.0.1:3100/login.
-2. Choisir Continuer avec GitHub et terminer l'identité Studio.
-3. Ouvrir Paramètres, puis Intégrations.
-4. Lancer la connexion de l'application DEV.
-5. Choisir sur GitHub les dépôts à exposer.
-6. Revenir dans Studio et actualiser l'inventaire.
-7. Vérifier les permissions réellement acceptées sur l'installation.
-
-## DEV et RECETTE
-
-SOURCE_SHA `701a6e9e2ff88c7f8b61d8c169d16630d3f6f00b`.
-BUILD `UH6FkGezccYAvo5tHsO2C`.
-PID 23530. Port 3100.
-Cwd `/Users/morris/Projects/sfia-wt-next-dev-701a6e9e/projects/sfia-studio-next/web`.
+SHA `7fef61d5c91ae75578087acce93fb20c57217840`.
+Build `aYwKeupuQOBq-O9U1HDn1`.
+PID 41577. Port 3100.
+Cwd `/Users/morris/Projects/sfia-wt-next-dev-final/projects/sfia-studio-next/web`.
 Journal : `cursor=LIVE github=REAL lane=DEV`.
-Schéma 032. Version `0.0.0-dev`. NO RELEASE.
+`STUDIO_DEV_TEST_LOGIN=0`. `STUDIO_DEV_AUTO_SESSION=0`.
+Rollback code : `701a6e9e`, build `UH6FkGezccYAvo5tHsO2C`, worktree `sfia-wt-next-dev-701a6e9e`.
 
-Rollback code : arrêter 23530 et servir `/Users/morris/Projects/sfia-wt-next-dev-c1d77070`, SHA `c1d77070`, build `ljVhwEnoZBNfM_chLR-U4`.
-Rollback configuration : remettre les deux drapeaux de session de test à `1` avant ce redémarrage si la construction automatique doit revenir.
+## Limite
 
-RECETTE : PID 49313, build `9wEaE4oJwCrvn1ofMhYSS`, SHA `d7308336`, port 3200, login 200. Non modifiée.
+Le consentement GitHub réel n'a pas été refait par Cursor. CONFIGURED et la navigation d'origine ne sont pas BEHAVIOR PROVEN pour un nouveau consentement. Morris reprend le parcours sur http://127.0.0.1:3100/login.
 
 ## Verdict
 
-R24 — SUPERSEDED BY MORRIS DECISION.
-R24 RESIDUAL IMPLEMENTATION REMOVED.
-DEV NOMINAL AUTHENTICATION RESTORED.
-GITHUB APP READY FOR MORRIS AUTHENTICATED QUALIFICATION.
+DEV SESSION AND ORIGIN CONTINUITY FIXED.
+GITHUB OAUTH INITIALIZATION FIXED — TECHNICAL EVIDENCE VERIFIED.
+READY FOR MORRIS AUTHENTICATED GITHUB QUALIFICATION.
 DEV SOURCE CANDIDATE PUBLISHED — REMOTE VERIFIED.
 DEV CANDIDATE DELIVERED — BUILD IDENTITY VERIFIED.
-N05 reste reçu avec réserves. La réception du macro-lot 2 reste en attente. N06 reste non autorisé. NO RELEASE. NOT ADOPTED.
-GITHUB REAL BEHAVIOR n'est pas prouvé.
+GITHUB REAL BEHAVIOR n'est pas déclaré prouvé.
+N06 reste non autorisé. NO RELEASE. NOT ADOPTED.
 
-## Diff c1d77070..701a6e9e
+## Diff 701a6e9e..7fef61d5
 
 ```diff
-diff --git a/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md b/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md
-index add61622..57ab2825 100644
---- a/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md
-+++ b/projects/sfia-studio-next/conception-fonctionnelle/preparation-cognitive-et-realisation-technique-gouvernee.md
-@@ -22,7 +22,7 @@ Nora distingue le sujet de l'intervention et la réalisation confiée. Une révi
-
- Nora choisit le titre et l'instruction technique. Le titre nomme le travail. L'instruction décrit ce que Cursor doit réaliser. Studio la conserve telle quelle, puis ajoute des repères distincts : sources consultées, lectures partielles, découvertes, sources nécessaires à la réalisation, et le besoin Git. Un besoin de Git pour lire ou travailler localement n'autorise pas une publication distante. Une source consultée n'oblige pas Cursor. Le texte affiché comme instruction exacte est le champ d'instruction, pas le contrat intégral ni les métadonnées de lancement. La rubrique des preuves lit le tableau `volets.realizationSources` lorsqu'il existe. Une version historique sans ce tableau ne reçoit pas de liste inventée.
-
--Nora peut relire les publications enregistrées d'un document, y compris les plus anciennes, avec le SHA de commit. L'absence d'enregistrement n'est pas la preuve qu'aucune publication n'existe. Elle propose la publication native existante lorsque le Pilote doit la décider. Aucun gate documentaire n'est ajouté avant Exécuter. `assessDeterminingD4Dependencies` n'est pas rappelée sur le parcours d'exécution. R24 reste ouverte pour le contrôle au point d'effet.
-+Nora peut relire les publications enregistrées d'un document, y compris les plus anciennes, avec le SHA de commit. L'absence d'enregistrement n'est pas la preuve qu'aucune publication n'existe. Elle propose la publication native existante lorsque le Pilote doit la décider. Aucun gate documentaire n'est ajouté avant Exécuter. Le contrôle de fraîcheur documentaire `assessDeterminingD4Dependencies` a été retiré le 07/12/2026. Une révision documentaire postérieure ne rend pas un contrat inapplicable. La version et l'empreinte du contrat restent opposables.
-
-
-
-diff --git a/projects/sfia-studio-next/construction/as-built/as-built-socle-contractuel-documentaire.md b/projects/sfia-studio-next/construction/as-built/as-built-socle-contractuel-documentaire.md
-index 19cab3ee..4c43b19b 100644
---- a/projects/sfia-studio-next/construction/as-built/as-built-socle-contractuel-documentaire.md
-+++ b/projects/sfia-studio-next/construction/as-built/as-built-socle-contractuel-documentaire.md
-@@ -22,7 +22,7 @@ L'admission, le fencing, l'empreinte et l'idempotence ne sont pas remplacés.
-
- ## Ce qui n'est pas livré
-
--Cycle 2 : présentation du registre, répétitions restantes, parcours multi-contrats. Macro-lot 2 : autorité au point d'effet. R24 : `assessDeterminingD4Dependencies` n'est pas réactivée et n'est pas déclarée résolue. Aucun dispatch Cursor LIVE. Aucune publication Git métier réelle. Aucune preuve naturelle Nora LIVE dans ce cycle. Aucune modification de DEV, de RECETTE, du schéma ou de Figma.
-+Cycle 2 : présentation du registre, répétitions restantes, parcours multi-contrats. Macro-lot 2 : autorité au point d'effet. R24 : décision Morris du 07/12/2026, mécanisme résiduel retiré. Une nouvelle révision documentaire ne bloque plus le contrat. Les droits d'accès aux documents restent distincts. Aucun dispatch Cursor LIVE. Aucune publication Git métier réelle. Aucune preuve naturelle Nora LIVE dans ce cycle. Aucune modification de DEV, de RECETTE, du schéma ou de Figma.
-
- ## Interface laissée au cycle 2
-
 diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/suivi-remediation-disponibilite-autorite-realisation.md b/projects/sfia-studio-next/construction/chantiers-actifs/suivi-remediation-disponibilite-autorite-realisation.md
-index 3f8c0230..58854ba8 100644
+index 58854ba8..3e016cf5 100644
 --- a/projects/sfia-studio-next/construction/chantiers-actifs/suivi-remediation-disponibilite-autorite-realisation.md
 +++ b/projects/sfia-studio-next/construction/chantiers-actifs/suivi-remediation-disponibilite-autorite-realisation.md
-@@ -1,6 +1,14 @@
- # Suivi — disponibilité et autorité de réalisation
+@@ -6,6 +6,12 @@ Date : 07/12/2026. Version 0.3. Document opérationnel, non normatif.
 
--Date : 07/12/2026. Version 0.2. Document opérationnel, non normatif.
-+Date : 07/12/2026. Version 0.3. Document opérationnel, non normatif.
-+
-+## Arbitrage R24 — 07/12/2026
-+
-+Décision Morris : une révision documentaire postérieure ne rend pas un contrat inapplicable. Le Pilote décide, avec le conseil de Nora. Le contrôle résiduel `assessDeterminingD4Dependencies` est retiré. Il n'avait plus d'appelant sur le parcours nominal. Les droits d'accès aux documents, l'empreinte du contrat, sa version courante et les contrôles D6 non documentaires restent. R24 : SUPERSEDED BY MORRIS DECISION. Les décisions normatives et le SEF ne sont pas réécrits dans ce cycle.
-+
-+## Authentification DEV
-+
-+Pour la qualification GitHub par Morris, le runtime DEV est démarré avec `STUDIO_DEV_TEST_LOGIN=0` et `STUDIO_DEV_AUTO_SESSION=0`. Le code des sessions de test reste en place. Le retour arrière de configuration est de remettre ces deux valeurs à `1` et de redémarrer DEV. Cela ne constitue pas une preuve du callback OAuth.
+ Décision Morris : une révision documentaire postérieure ne rend pas un contrat inapplicable. Le Pilote décide, avec le conseil de Nora. Le contrôle résiduel `assessDeterminingD4Dependencies` est retiré. Il n'avait plus d'appelant sur le parcours nominal. Les droits d'accès aux documents, l'empreinte du contrat, sa version courante et les contrôles D6 non documentaires restent. R24 : SUPERSEDED BY MORRIS DECISION. Les décisions normatives et le SEF ne sont pas réécrits dans ce cycle.
 
- Référentiel : `cadrage-remediation-disponibilite-autorite-realisation.md`, ref `d5684df4c72b8ea75f23f1cf2cbe8226bf44f6b9`, blob `02449c9a3c66a7087d0fd92ebce06b5768054432`.
++## Continuité d'origine — 07/12/2026
++
++Le journal DEV du candidat `701a6e9e` enregistre `Invalid origin: http://localhost:3100` puis un décalage d'état Better Auth. L'origine configurée est `http://127.0.0.1:3100`. Une demande arrivée sur `localhost` ne porte pas le cookie de session de `127.0.0.1`, donc l'autorisation GitHub App ne démarre pas. Le correctif redirige uniquement l'autre nom loopback vers l'origine configurée, à port égal. Il n'ajoute pas d'origine de confiance.
++
++Les états OAuth de 11:56 et 12:03 ont été consommés. Une autorisation `CONNECTED` a été enregistrée à 12:03:32, juste après la révocation de 12:03:27. Le clic de 12:09 n'a pas créé d'état : la demande n'a pas atteint une session valide. Le message d'interface affiche désormais la cause non sensible renvoyée par Studio ou par le retour OAuth.
++
+ ## Authentification DEV
 
+ Pour la qualification GitHub par Morris, le runtime DEV est démarré avec `STUDIO_DEV_TEST_LOGIN=0` et `STUDIO_DEV_AUTO_SESSION=0`. Le code des sessions de test reste en place. Le retour arrière de configuration est de remettre ces deux valeurs à `1` et de redémarrer DEV. Cela ne constitue pas une preuve du callback OAuth.
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 5e1290d6..7dd7f2d0 100644
+index 7dd7f2d0..12c29b2c 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
 @@ -1,4 +1,10 @@
--## ÉTAT COURANT — 07/12/2026 — complétion disponibilité et autorité
-+## ÉTAT COURANT — 07/12/2026 — retrait R24 et mire nominale DEV
+-## ÉTAT COURANT — 07/12/2026 — retrait R24 et mire nominale DEV
++## ÉTAT COURANT — 07/12/2026 — continuité d'origine DEV
 +
-+Base immédiate `c1d7707068cdfd3624ef9e2fac2d0fa3ccfd20e2`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
++Base immédiate `701a6e9e2ff88c7f8b61d8c169d16630d3f6f00b`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
 +
-+Le contrôle de fraîcheur documentaire des contrats est retiré. L'applicabilité reste celle de la version et de l'empreinte du contrat. La configuration DEV de qualification désactive la session de test automatique sans supprimer son implémentation. L'OAuth GitHub réel reste à qualifier par Morris. RECETTE n'est pas modifiée. N06 n'est pas autorisé.
++`localhost:3100` est ramené vers l'origine configurée `http://127.0.0.1:3100`. Les sessions de test restent désactivées. L'application GitHub externe n'est pas modifiée. RECETTE n'est pas modifiée. Le consentement OAuth réel reste à reprendre par Morris.
 +
-+## Checkpoint — 07/12/2026 — complétion disponibilité et autorité
++## Checkpoint — 07/12/2026 — retrait R24 et mire nominale DEV
 
- Base immédiate `422b0ff0bbf078c9da3f3a6901b753c38ab5dbf4`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+ Base immédiate `c1d7707068cdfd3624ef9e2fac2d0fa3ccfd20e2`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
 
-diff --git a/projects/sfia-studio-next/web/src/domains/execution/mandate-applicability.ts b/projects/sfia-studio-next/web/src/domains/execution/mandate-applicability.ts
-index 9e3b452e..b57503ed 100644
---- a/projects/sfia-studio-next/web/src/domains/execution/mandate-applicability.ts
-+++ b/projects/sfia-studio-next/web/src/domains/execution/mandate-applicability.ts
-@@ -6,9 +6,7 @@
-  */
+diff --git a/projects/sfia-studio-next/web/src/components/integrations/IntegrationsPanel.tsx b/projects/sfia-studio-next/web/src/components/integrations/IntegrationsPanel.tsx
+index dc66274c..769fa97a 100644
+--- a/projects/sfia-studio-next/web/src/components/integrations/IntegrationsPanel.tsx
++++ b/projects/sfia-studio-next/web/src/components/integrations/IntegrationsPanel.tsx
+@@ -40,6 +40,35 @@ function statusBanner(status: string): { tone: "ok" | "warn"; text: string } {
+   }
+ }
 
- import { createHash } from "node:crypto";
--import { and, desc, eq } from "drizzle-orm";
- import { db } from "@/db/client";
--import { documentRevisions, documents } from "@/db/schema";
- import { StudioError } from "@/lib/http-errors";
-
- /** Stable reference of the exact contract version the Pilot inspected. */
-@@ -67,190 +65,6 @@ export type MandateApplicability = {
-   reason: string;
- };
-
--/**
-- * Historical consulted-source check. Not called from mandate applicability.
-- * A document Nora consulted is not, by that fact, a restriction opposable at effect time.
-- * R24 stays open: point-of-effect control of explicitly opposable restrictions is later.
-- */
--export async function assessDeterminingD4Dependencies(input: {
--  pilotId: string;
--  preparationId: string;
--  reader?: Pick<typeof db, "select">;
--  sources: Array<{
--    kind: string;
--    ref: string;
--    versionOrSha?: string | null;
--    coverage: string;
--  }>;
--}): Promise<{ ok: true } | { ok: false; reason: string }> {
--  const reader = input.reader ?? db;
--  const determining = input.sources.filter(
--    (s) =>
--      s.kind === "D4" &&
--      (s.coverage === "CONSULTED" || s.coverage === "VERIFIED") &&
--      Boolean(s.ref?.trim()),
--  );
--  for (const src of determining) {
--    const ref = src.ref.trim();
--    // ref may be documentId, revisionId, "documentId@revisionId",
--    // or prefixed forms used in investigation journals ("document:doc_…").
--    let documentId: string | null = null;
--    let revisionId: string | null = null;
--    // Accepted shapes (tool journal + legacy):
--    //   doc_… | drev_…
--    //   document:doc_…@revision:drev_… | document:doc_…@drev_…
--    //   document:doc_…/revision:drev_…  (d4-read-tools journal)
--    //   d4:doc_…
--    let stripped = ref.trim();
--    stripped = stripped.replace(/^d4:/i, "").trim();
--    const slashRev = stripped.match(
--      /^(?:document:)?(doc_[A-Za-z0-9-]+)\/(?:revision:)?(drev_[A-Za-z0-9-]+|rev_[A-Za-z0-9-]+)$/i,
--    );
--    const atRev = stripped.match(
--      /^(?:document:)?(doc_[A-Za-z0-9-]+)@(?:revision:)?(drev_[A-Za-z0-9-]+|rev_[A-Za-z0-9-]+)$/i,
--    );
--    if (slashRev) {
--      documentId = slashRev[1];
--      revisionId = slashRev[2];
--    } else if (atRev) {
--      documentId = atRev[1];
--      revisionId = atRev[2];
--    } else {
--      stripped = stripped
--        .replace(/^document:/i, "")
--        .replace(/^revision:/i, "")
--        .trim();
--      if (stripped.startsWith("drev_") || stripped.startsWith("rev_")) {
--        revisionId = stripped;
--      } else if (stripped.startsWith("doc_")) {
--        // Bare document id — optionally truncate accidental path suffix.
--        documentId = stripped.split(/[/@]/)[0] || stripped;
--      } else {
--        return {
--          ok: false,
--          reason: `Dépendance D4 indéterminable (${ref.slice(0, 48)}) — mandat non applicable`,
--        };
--      }
--    }
--
--    if (revisionId && !documentId) {
--      const rev = (
--        await reader
--          .select()
--          .from(documentRevisions)
--          .where(eq(documentRevisions.id, revisionId))
--          .limit(1)
--      )[0];
--      if (!rev) {
--        return { ok: false, reason: "Révision D4 absente — mandat non applicable" };
--      }
--      documentId = rev.documentId;
--      if (rev.status !== "AVAILABLE") {
--        return {
--          ok: false,
--          reason: `Révision D4 ${rev.status} — mandat non applicable`,
--        };
--      }
--      if (src.versionOrSha && src.versionOrSha !== revisionId && src.versionOrSha !== String(rev.revisionNumber)) {
--        return {
--          ok: false,
--          reason: "Empreinte révision D4 divergente — mandat non applicable",
--        };
--      }
--    }
--
--    if (!documentId) {
--      return { ok: false, reason: "Document D4 indéterminable — mandat non applicable" };
--    }
--
--    if (input.reader) {
--      await input.reader
--        .select({ id: documents.id })
--        .from(documents)
--        .where(eq(documents.id, documentId))
--        .for("update");
--    }
--    const owned = (
--      await reader
--        .select()
--        .from(documents)
--        .where(
--          and(
--            eq(documents.id, documentId),
--            eq(documents.ownerPilotId, input.pilotId),
--            eq(documents.preparationId, input.preparationId),
--          ),
--        )
--        .limit(1)
--    )[0];
--    if (!owned) {
--      return { ok: false, reason: "Document D4 hors scope — mandat non applicable" };
--    }
--
--    const latest = (
--      await reader
--        .select()
--        .from(documentRevisions)
--        .where(
--          and(
--            eq(documentRevisions.documentId, documentId),
--            eq(documentRevisions.status, "AVAILABLE"),
--          ),
--        )
--        .orderBy(desc(documentRevisions.revisionNumber))
--        .limit(1)
--    )[0];
--    if (!latest) {
--      return { ok: false, reason: "Aucune révision D4 AVAILABLE — mandat non applicable" };
--    }
--
--    if (revisionId && latest.id !== revisionId) {
--      return {
--        ok: false,
--        reason: "Dépendance D4 supersédée — mandat non applicable",
--      };
--    }
--    if (
--      src.versionOrSha &&
--      src.versionOrSha !== latest.id &&
--      src.versionOrSha !== String(latest.revisionNumber)
--    ) {
--      // Bound version no longer current.
--      const boundStill =
--        revisionId === latest.id ||
--        src.versionOrSha === latest.id ||
--        src.versionOrSha === String(latest.revisionNumber);
--      if (!boundStill && revisionId) {
--        const bound = (
--          await reader
--            .select()
--            .from(documentRevisions)
--            .where(eq(documentRevisions.id, revisionId))
--            .limit(1)
--        )[0];
--        if (!bound || bound.status !== "AVAILABLE") {
--          return {
--            ok: false,
--            reason: "Révision D4 liée indisponible — mandat non applicable",
--          };
--        }
--        if (bound.revisionNumber < latest.revisionNumber) {
--          return {
--            ok: false,
--            reason: "Dépendance D4 obsolète (nouvelle révision) — mandat non applicable",
--          };
--        }
--      } else if (!boundStill) {
--        return {
--          ok: false,
--          reason: "Version D4 divergente — mandat non applicable",
--        };
--      }
--    }
--  }
--  return { ok: true };
--}
--
- /**
-  * Positive check used at prepare / authorize / dispatch effect points.
-  * Does not rewrite historical READY rows.
-diff --git a/projects/sfia-studio-next/web/tests/unit/mandate-documentary-freshness-removed.test.ts b/projects/sfia-studio-next/web/tests/unit/mandate-documentary-freshness-removed.test.ts
-new file mode 100644
-index 00000000..de4705c9
---- /dev/null
-+++ b/projects/sfia-studio-next/web/tests/unit/mandate-documentary-freshness-removed.test.ts
-@@ -0,0 +1,57 @@
-+import { describe, expect, it } from "vitest";
-+import * as mandate from "@/domains/execution/mandate-applicability";
-+import { technicalContractFingerprint } from "@/domains/execution/technical-contract-fingerprint";
-+import type { TechnicalContractBody } from "@/domains/execution/types";
-+
-+function body(title: string): TechnicalContractBody {
-+  return {
-+    title,
-+    engagements: {
-+      willDo: "Observer le module",
-+      willNotDo: "Ne pas élargir le mandat",
-+      expectedResult: "Un constat",
-+      pilotControl: "Le Pilote autorise",
-+    },
-+    volets: {
-+      mission: "Observer",
-+      perimeter: "borné",
-+      capabilitiesAuthority: "Cursor",
-+      stopConditions: "STOP",
-+      proofsSources: "sources",
-+      integrity: "empreinte",
-+    },
-+    instructionText: "Observer.",
-+    risks: [],
-+    exclusions: [],
-+    acceptance: { criteria: ["constat"], expectedProofs: ["note"] },
-+    executor: { kind: "CURSOR_SDK_LOCAL", capabilities: [], permissionsNeeded: [] },
-+    stopConditions: ["STOP"],
-+    reversibilityLimits: [],
-+    gitScope: { required: false },
-+  };
++function safeIntegrationNotice(value: unknown): string | null {
++  if (typeof value !== "string") return null;
++  const text = value.trim().replace(/\s+/g, " ");
++  if (!text || text.length > 180) return null;
++  if (/token|secret|verifier|cookie|bearer|password/i.test(text)) return null;
++  return text;
 +}
 +
-+describe("documentary freshness is no longer a contract gate", () => {
-+  it("no longer exports the consulted-source freshness check", () => {
-+    expect("assessDeterminingD4Dependencies" in mandate).toBe(false);
-+    expect(typeof mandate.assessTechnicalContractMandateApplicability).toBe("function");
-+    expect(typeof mandate.assertTechnicalContractMandateApplicable).toBe("function");
-+  });
++export function integrationCallbackMessage(code: string | null): string | null {
++  switch (code) {
++    case "access_denied":
++      return "GitHub n'a pas confirmé cette autorisation.";
++    case "session_mismatch":
++      return "La session Studio ne correspond plus à cette demande. Recommencez depuis cette page.";
++    case "invalid_state":
++      return "Cette demande d'autorisation a expiré. Recommencez.";
++    case "missing_code":
++      return "GitHub n'a pas renvoyé de confirmation. Recommencez.";
++    case "not_configured":
++      return "La connexion GitHub App n'est pas configurée sur cet environnement.";
++    case "conflict":
++      return "Cette demande a déjà été utilisée. Recommencez.";
++    case "failed":
++      return "La connexion GitHub n'a pas abouti. Recommencez depuis la même adresse.";
++    default:
++      return null;
++  }
++}
 +
-+  it("changes the contract fingerprint when the contract itself changes", () => {
-+    const prepared = technicalContractFingerprint(body("Mission V2"));
-+    const same = technicalContractFingerprint(body("Mission V2"));
-+    const changed = technicalContractFingerprint(body("Mission modifiée"));
-+    expect(same).toBe(prepared);
-+    expect(changed).not.toBe(prepared);
-+  });
+ const SCOPE_CARDS: Array<{ title: string; body: string }> = [
+   {
+     title: "Votre compte GitHub",
+@@ -68,6 +97,9 @@ export function IntegrationsPanel() {
+
+   useEffect(() => {
+     void refresh();
++    const error = new URLSearchParams(window.location.search).get("error");
++    const text = integrationCallbackMessage(error);
++    if (text) setMessage(text);
+   }, [refresh]);
+
+   async function connect() {
+@@ -79,9 +111,9 @@ export function IntegrationsPanel() {
+         headers: { "Content-Type": "application/json" },
+         body: JSON.stringify({ returnPath: "/settings/integrations" }),
+       });
+-      const j = await res.json();
+-      if (!j.authorizeUrl && !j.state) {
+-        setMessage("Impossible de démarrer l'autorisation");
++      const j = await res.json().catch(() => ({}));
++      if (!res.ok || (!j.authorizeUrl && !j.state)) {
++        setMessage(safeIntegrationNotice(j.message) ?? "Impossible de démarrer l'autorisation. Restez sur l'adresse affichée dans la barre du navigateur, puis reconnectez-vous si la session a changé.");
+         return;
+       }
+       // SCRIPTED complete only when server chose flow=scripted.
+diff --git a/projects/sfia-studio-next/web/src/instrumentation-node.ts b/projects/sfia-studio-next/web/src/instrumentation-node.ts
+new file mode 100644
+index 00000000..80219718
+--- /dev/null
++++ b/projects/sfia-studio-next/web/src/instrumentation-node.ts
+@@ -0,0 +1,72 @@
++/**
++ * Node boot only. The edge runtime must not import this module:
++ * it resumes Cursor supervisors and reads the local SDK credential store.
++ */
 +
-+  it("does not treat a cognitive revision as a second confirmation", () => {
++export async function registerNode() {
++  if (
++    (process.env.SFIA_G_LIVE_API ?? "").trim() === "1" ||
++    (process.env.SFIA_G_WEB_PUBLIC ?? "").trim() === "1"
++  ) {
++    if ((process.env.SFIA_QA_SUBSTITUTE_OPENAI ?? "").trim() === "1") {
++      throw new Error("SFIA_QA_SUBSTITUTE_OPENAI cannot be combined with a LIVE campaign gate");
++    }
++    if (
++      (process.env.STUDIO_E2E ?? "").trim() === "1" ||
++      (process.env.STUDIO_FORCE_NORA_FIXTURE ?? "").trim() === "1" ||
++      (process.env.STUDIO_NORA_SIMULATED_PROVIDER ?? "").trim() === "1"
++    ) {
++      throw new Error("Nora fixtures cannot be combined with a LIVE campaign gate");
++    }
++  }
++  if ((process.env.SFIA_LIVE_QUALIFICATION ?? "").trim() === "1") {
++    const { assertProvisionalLiveQualificationEnv } = await import(
++      "@/domains/conversation/cognitive-policy"
++    );
++    assertProvisionalLiveQualificationEnv(process.env);
++    console.info("SFIA_LIVE_QUALIFICATION boot; historical supervisors skipped");
++    return;
++  }
++  if (process.env.SFIA_QA_SUBSTITUTE_OPENAI === "1") {
++    const { installQaSubstitutedOpenAI } = await import("@/lib/qa-substituted-openai");
++    installQaSubstitutedOpenAI();
++    console.info("SFIA_QA_SUBSTITUTE_OPENAI installed; live supervisors skipped");
++    return;
++  }
++  try {
++    const { resolveCursorAdapterMode } = await import("@/domains/execution/cursor-sdk-adapter");
++    const { resolveConfiguredEffectProviderMode } = await import("@/domains/integrations/github-provider");
++    console.info(
++      `SFIA_EFFECTIVE_MODE cursor=${resolveCursorAdapterMode()} github=${resolveConfiguredEffectProviderMode()} lane=${process.env.STUDIO_LANE ?? "unset"} startupHold=${(process.env.SFIA_DEV_STARTUP_HOLD ?? "historical").trim() || "historical"}`,
++    );
++  } catch {
++    /* diagnostic must not crash boot */
++  }
++  const { visualReferenceAllowed } = await import("@/lib/visual-reference-gate");
++  if (visualReferenceAllowed(process.env)) {
++    console.info("SFIA_VISUAL_REFERENCE boot resume skipped");
++    return;
++  }
++  try {
++    const { devHistoricalStartupHeld } = await import(
++      "@/domains/execution/cursor-autonomous-restitution"
++    );
++    console.info(
++      `SFIA_DEV_STARTUP_HOLD ${devHistoricalStartupHeld() ? "historical" : "off"}`,
++    );
++    const { ensureLiveSupervisorsResumedOnce } = await import(
++      "@/domains/execution/cursor-live-supervisor"
++    );
++    await ensureLiveSupervisorsResumedOnce();
++  } catch {
++    /* boot must not crash */
++  }
++  try {
++    const { resumeIncompleteRestitutions } = await import(
++      "@/domains/execution/cursor-autonomous-restitution"
++    );
++    await resumeIncompleteRestitutions();
++  } catch {
++    /* boot must not crash */
++  }
++}
+diff --git a/projects/sfia-studio-next/web/src/instrumentation.ts b/projects/sfia-studio-next/web/src/instrumentation.ts
+index f966e1b2..d97e5eed 100644
+--- a/projects/sfia-studio-next/web/src/instrumentation.ts
++++ b/projects/sfia-studio-next/web/src/instrumentation.ts
+@@ -1,74 +1,12 @@
+ /**
+  * C22 — Next.js process boot hook.
+- * Resume LIVE Cursor supervisors and incomplete autonomous restitutions.
+- * Observation / collect only — never a second SDK send.
++ * The node implementation stays in a separate module so the edge build,
++ * required once middleware exists, does not load Node or the Cursor SDK.
+  */
+
+ export async function register() {
+-  if (process.env.NEXT_RUNTIME === "edge") return;
+-  if (
+-    (process.env.SFIA_G_LIVE_API ?? "").trim() === "1" ||
+-    (process.env.SFIA_G_WEB_PUBLIC ?? "").trim() === "1"
+-  ) {
+-    if ((process.env.SFIA_QA_SUBSTITUTE_OPENAI ?? "").trim() === "1") {
+-      throw new Error("SFIA_QA_SUBSTITUTE_OPENAI cannot be combined with a LIVE campaign gate");
+-    }
+-    if (
+-      (process.env.STUDIO_E2E ?? "").trim() === "1" ||
+-      (process.env.STUDIO_FORCE_NORA_FIXTURE ?? "").trim() === "1" ||
+-      (process.env.STUDIO_NORA_SIMULATED_PROVIDER ?? "").trim() === "1"
+-    ) {
+-      throw new Error("Nora fixtures cannot be combined with a LIVE campaign gate");
+-    }
+-  }
+-  if ((process.env.SFIA_LIVE_QUALIFICATION ?? "").trim() === "1") {
+-    const { assertProvisionalLiveQualificationEnv } = await import(
+-      "@/domains/conversation/cognitive-policy"
+-    );
+-    assertProvisionalLiveQualificationEnv(process.env);
+-    console.info("SFIA_LIVE_QUALIFICATION boot; historical supervisors skipped");
+-    return;
+-  }
+-  if (process.env.SFIA_QA_SUBSTITUTE_OPENAI === "1") {
+-    const { installQaSubstitutedOpenAI } = await import("@/lib/qa-substituted-openai");
+-    installQaSubstitutedOpenAI();
+-    console.info("SFIA_QA_SUBSTITUTE_OPENAI installed; live supervisors skipped");
+-    return;
+-  }
+-  try {
+-    const { resolveCursorAdapterMode } = await import("@/domains/execution/cursor-sdk-adapter");
+-    const { resolveConfiguredEffectProviderMode } = await import("@/domains/integrations/github-provider");
+-    console.info(
+-      `SFIA_EFFECTIVE_MODE cursor=${resolveCursorAdapterMode()} github=${resolveConfiguredEffectProviderMode()} lane=${process.env.STUDIO_LANE ?? "unset"} startupHold=${(process.env.SFIA_DEV_STARTUP_HOLD ?? "historical").trim() || "historical"}`,
+-    );
+-  } catch {
+-    /* diagnostic must not crash boot */
+-  }
+-  const { visualReferenceAllowed } = await import("@/lib/visual-reference-gate");
+-  if (visualReferenceAllowed(process.env)) {
+-    console.info("SFIA_VISUAL_REFERENCE boot resume skipped");
+-    return;
+-  }
+-  try {
+-    const { devHistoricalStartupHeld } = await import(
+-      "@/domains/execution/cursor-autonomous-restitution"
+-    );
+-    console.info(
+-      `SFIA_DEV_STARTUP_HOLD ${devHistoricalStartupHeld() ? "historical" : "off"}`,
+-    );
+-    const { ensureLiveSupervisorsResumedOnce } = await import(
+-      "@/domains/execution/cursor-live-supervisor"
+-    );
+-    await ensureLiveSupervisorsResumedOnce();
+-  } catch {
+-    /* boot must not crash */
+-  }
+-  try {
+-    const { resumeIncompleteRestitutions } = await import(
+-      "@/domains/execution/cursor-autonomous-restitution"
+-    );
+-    await resumeIncompleteRestitutions();
+-  } catch {
+-    /* boot must not crash */
++  if (process.env.NEXT_RUNTIME === "nodejs") {
++    const { registerNode } = await import("./instrumentation-node");
++    await registerNode();
+   }
+ }
+diff --git a/projects/sfia-studio-next/web/src/lib/canonical-dev-origin.ts b/projects/sfia-studio-next/web/src/lib/canonical-dev-origin.ts
+new file mode 100644
+index 00000000..35c01dd6
+--- /dev/null
++++ b/projects/sfia-studio-next/web/src/lib/canonical-dev-origin.ts
+@@ -0,0 +1,41 @@
++/**
++ * Fold the other loopback name onto the configured origin when the port matches.
++ * This does not trust a second origin: the browser is sent to the single configured one.
++ * A different port is another lane and is left untouched.
++ */
++export function canonicalLoopbackRedirect(input: {
++  requestHost: string | null | undefined;
++  canonicalUrl: string | null | undefined;
++  pathAndQuery: string;
++}): string | null {
++  const raw = input.canonicalUrl?.trim();
++  if (!raw) return null;
++  let canonical: URL;
++  try {
++    canonical = new URL(raw);
++  } catch {
++    return null;
++  }
++  if (canonical.protocol !== "http:" && canonical.protocol !== "https:") return null;
++  const requestHost = (input.requestHost ?? "").trim().toLowerCase();
++  const canonicalHost = canonical.host.toLowerCase();
++  if (!requestHost || requestHost === canonicalHost) return null;
++
++  const split = (host: string) => {
++    const v6 = /^\[([^\]]+)\](?::(\d+))?$/.exec(host);
++    if (v6) return { name: v6[1], port: v6[2] ?? "" };
++    const idx = host.lastIndexOf(":");
++    if (idx > 0 && /^\d+$/.test(host.slice(idx + 1))) {
++      return { name: host.slice(0, idx), port: host.slice(idx + 1) };
++    }
++    return { name: host, port: "" };
++  };
++  const request = split(requestHost);
++  const target = split(canonicalHost);
++  const loopback = new Set(["localhost", "127.0.0.1", "::1"]);
++  if (!loopback.has(request.name) || !loopback.has(target.name)) return null;
++  if (request.port !== target.port) return null;
++
++  const path = input.pathAndQuery.startsWith("/") ? input.pathAndQuery : `/${input.pathAndQuery}`;
++  return `${canonical.origin}${path}`;
++}
+diff --git a/projects/sfia-studio-next/web/src/middleware.ts b/projects/sfia-studio-next/web/src/middleware.ts
+new file mode 100644
+index 00000000..db656dc1
+--- /dev/null
++++ b/projects/sfia-studio-next/web/src/middleware.ts
+@@ -0,0 +1,27 @@
++import { NextResponse } from "next/server";
++import type { NextRequest } from "next/server";
++import { canonicalLoopbackRedirect } from "./lib/canonical-dev-origin";
++
++export function middleware(request: NextRequest) {
++  const destination = canonicalLoopbackRedirect({
++    requestHost: request.headers.get("host"),
++    canonicalUrl: process.env.BETTER_AUTH_URL,
++    pathAndQuery: `${request.nextUrl.pathname}${request.nextUrl.search}`,
++  });
++  if (!destination) return NextResponse.next();
++  // Next relativizes a 307 against the socket address, then the browser
++  // resolves it with the original Host. A document navigation keeps the
++  // configured origin and the query, including an OAuth callback.
++  const html = `<!doctype html><meta charset="utf-8"><script>location.replace(${JSON.stringify(destination)})</script>`;
++  return new NextResponse(html, {
++    status: 200,
++    headers: {
++      "content-type": "text/html; charset=utf-8",
++      "cache-control": "no-store",
++    },
++  });
++}
++
++export const config = {
++  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
++};
+diff --git a/projects/sfia-studio-next/web/tests/unit/canonical-dev-origin.test.ts b/projects/sfia-studio-next/web/tests/unit/canonical-dev-origin.test.ts
+new file mode 100644
+index 00000000..72bf8102
+--- /dev/null
++++ b/projects/sfia-studio-next/web/tests/unit/canonical-dev-origin.test.ts
+@@ -0,0 +1,44 @@
++import { describe, expect, it } from "vitest";
++import { canonicalLoopbackRedirect } from "@/lib/canonical-dev-origin";
++import { integrationCallbackMessage } from "@/components/integrations/IntegrationsPanel";
++
++describe("canonical loopback origin", () => {
++  it("sends localhost to the configured loopback origin on the same port", () => {
 +    expect(
-+      mandate.mandateCitesCurrentQualification({
-+        readiness: { cognitiveFiliation: { qualificationRevision: 3 } },
-+        effectConditions: JSON.stringify({ fingerprint: "unchanged" }),
-+      }).ok,
-+    ).toBe(true);
++      canonicalLoopbackRedirect({
++        requestHost: "localhost:3100",
++        canonicalUrl: "http://127.0.0.1:3100",
++        pathAndQuery: "/api/auth/callback/github?state=opaque",
++      }),
++    ).toBe("http://127.0.0.1:3100/api/auth/callback/github?state=opaque");
++  });
++
++  it("leaves the canonical host and a different lane port unchanged", () => {
++    expect(
++      canonicalLoopbackRedirect({
++        requestHost: "127.0.0.1:3100",
++        canonicalUrl: "http://127.0.0.1:3100",
++        pathAndQuery: "/login",
++      }),
++    ).toBeNull();
++    expect(
++      canonicalLoopbackRedirect({
++        requestHost: "localhost:3200",
++        canonicalUrl: "http://127.0.0.1:3100",
++        pathAndQuery: "/login",
++      }),
++    ).toBeNull();
++    expect(
++      canonicalLoopbackRedirect({
++        requestHost: "example.com:3100",
++        canonicalUrl: "http://127.0.0.1:3100",
++        pathAndQuery: "/login",
++      }),
++    ).toBeNull();
++  });
++
++  it("names a callback failure without exposing a credential", () => {
++    expect(integrationCallbackMessage("session_mismatch")).toMatch(/session Studio/);
++    expect(integrationCallbackMessage("token")).toBeNull();
 +  });
 +});
 ```
