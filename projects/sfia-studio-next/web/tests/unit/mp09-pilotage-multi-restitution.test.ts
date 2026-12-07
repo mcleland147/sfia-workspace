@@ -1,114 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { composePilotageEffectRestitution } from "@/domains/conversation/pilotage-effect-restitution";
 import {
   dependencyPreconditionBlockReason,
   pickPrimaryPilotageEffect,
   type TurnPilotageEffect,
 } from "@/domains/conversation/pilotage-effect-aggregate";
 
-describe("MP-09 — multi pilotage restitution", () => {
-  it("compose renders A applied + B rejected without false success", () => {
-    const out = composePilotageEffectRestitution({
-      priorContent: "Je traite les deux demandes.",
-      effects: [
-        {
-          attempted: true,
-          operation: "OPEN_CYCLE",
-          status: "APPLIED",
-          intentClarity: "CLEAR",
-        },
-        {
-          attempted: true,
-          operation: "TRANSITION_CYCLE",
-          status: "REJECTED",
-          reason: "Cycle source absent",
-          intentClarity: "CLEAR",
-        },
-      ],
-    });
-    expect(out).toMatch(/cycle demandé est maintenant ouvert/i);
-    expect(out).toMatch(/pas pu appliquer/i);
-    expect(out).toMatch(/Cycle source absent/);
-    expect(out).not.toMatch(/transition.*maintenant/i);
-  });
-
-  it("compose renders two applied outcomes", () => {
-    const out = composePilotageEffectRestitution({
-      priorContent: "ok",
-      effects: [
-        {
-          attempted: true,
-          operation: "OPEN_CYCLE",
-          status: "APPLIED",
-          intentClarity: "CLEAR",
-        },
-        {
-          attempted: true,
-          operation: "TRANSITION_CYCLE",
-          status: "APPLIED",
-          intentClarity: "CLEAR",
-        },
-      ],
-    });
-    expect(out).toMatch(/cycle demandé est maintenant ouvert/i);
-    expect(out).toMatch(/transition de cycle/i);
-  });
-
-  it("first rejected second applied surfaces both", () => {
-    const out = composePilotageEffectRestitution({
-      priorContent: "",
-      effects: [
-        {
-          attempted: true,
-          operation: "OPEN_CYCLE",
-          status: "REJECTED",
-          reason: "Type de cycle requis",
-          intentClarity: "CLEAR",
-        },
-        {
-          attempted: true,
-          operation: "RETAIN_TRAJECTORY",
-          status: "APPLIED",
-          intentClarity: "CLEAR",
-        },
-      ],
-    });
-    expect(out).toMatch(/pas pu appliquer/i);
-    expect(out).toMatch(/orientation de trajectoire est retenue/i);
-  });
-
-  it("ambiguous binding restitutes clarification", () => {
-    const out = composePilotageEffectRestitution({
-      priorContent: "Analyse.",
-      effects: [
-        {
-          attempted: true,
-          intentClarity: "AMBIGUOUS",
-          reason: "Deux cycles cités",
-          status: null,
-          decisionId: null,
-        },
-      ],
-    });
-    expect(out).toMatch(/intention ambiguë/i);
-    expect(out).toMatch(/Deux cycles cités/);
-  });
-
-  it("ALREADY_APPLIED honest wording", () => {
-    const out = composePilotageEffectRestitution({
-      priorContent: "ok",
-      effects: [
-        {
-          attempted: true,
-          operation: "OPEN_CYCLE",
-          status: "ALREADY_APPLIED",
-          intentClarity: "CLEAR",
-        },
-      ],
-    });
-    expect(out).toMatch(/déjà en place/i);
-  });
-
+describe("MP-09 — pilotage binding order", () => {
   it("pickPrimary returns first attempted in binding order", () => {
     const records: TurnPilotageEffect[] = [
       {

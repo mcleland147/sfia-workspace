@@ -10,7 +10,7 @@ import {
   projectStudioEffects,
   validateNoraTurnQualification,
 } from "@/domains/conversation/semantic-qualification";
-import { composePilotageEffectRestitution } from "@/domains/conversation/pilotage-effect-restitution";
+import { applicativeFactsForNora } from "@/domains/conversation/mission-continuity";
 import {
   createToolSourceJournal,
   partitionTurnSources,
@@ -277,10 +277,9 @@ describe("human decision formalization", () => {
     if (!tooLong.ok) expect(tooLong.reason).toBe("RECORD_DECISION_STATEMENT_UNBOUNDED");
   });
 
-  it("states a refused governance intent without confirming a decision", () => {
-    const text = composePilotageEffectRestitution({
-      priorContent: "Je prépare l'enregistrement.",
-      effects: [
+  it("returns a refused governance intent beside a recorded decision", () => {
+    const text = applicativeFactsForNora({
+      pilotage: [
         {
           attempted: false,
           operation: "RECORD_DECISION",
@@ -296,8 +295,9 @@ describe("human decision formalization", () => {
         },
       ],
     });
-    expect(text).toMatch(/n'a pas été exécutée/);
-    expect(text).toMatch(/PILOTAGE_OPERATION_REQUIRED:decision-validation-dsi/);
-    expect(text).toMatch(/bien été enregistrée/);
+    expect(text).toContain("status=NOT_EXECUTED");
+    expect(text).toContain("PILOTAGE_OPERATION_REQUIRED:decision-validation-dsi");
+    expect(text).toContain("decisionId=dec_ok");
+    expect(text).not.toMatch(/bien été enregistrée|Je prépare/);
   });
 });

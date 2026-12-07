@@ -9,6 +9,7 @@ export type PrepMessage = {
   role: string;
   content: string;
   status: string;
+  systemNotice?: string | null;
 };
 
 export type PrepLiveActivityEvent = {
@@ -77,6 +78,18 @@ export function PreparationConversation(props: {
         ) : null}
 
         {props.messages.map((m, index) => {
+          if (m.systemNotice && !m.content.trim()) {
+            return (
+              <div
+                key={m.id}
+                className="sas-thread-status sas-thread-status-error"
+                role="status"
+                data-testid="nora-system-notice"
+              >
+                {m.systemNotice}
+              </div>
+            );
+          }
           const isNora = m.role === "assistant";
           const highlight =
             isNora &&

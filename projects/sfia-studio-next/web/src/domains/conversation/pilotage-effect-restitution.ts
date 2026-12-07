@@ -20,9 +20,6 @@ export type PilotageEffectView = {
   effects?: Array<{ effectKind?: string; targetRef?: string }> | null;
 } | null;
 
-const PRE_EFFECT_PENDING =
-  /l['']ouverture effective reste à confirmer par Studio\.?/gi;
-
 function operationLabel(op: string | null | undefined): string {
   switch (op) {
     case "OPEN_CYCLE":
@@ -50,43 +47,8 @@ function displayedStatement(effect: NonNullable<PilotageEffectView>): string {
   return (effect.statement ?? "").trim();
 }
 
-function stripPreEffectHedges(text: string): string {
-  return text
-    .replace(PRE_EFFECT_PENDING, "")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-}
-
-/**
- * Natural métier restitution (MP-11 / Morris 2026-11-27).
- * Confirm only after Studio owner outcome; avoid technical « Résultat Studio » blocks.
- */
 function editorialNoteOf(effect: NonNullable<PilotageEffectView>): string {
   return effect.editorialNote?.trim() ?? "";
-}
-
-function withEditorialNote(
-  effect: NonNullable<PilotageEffectView>,
-  lines: { conversation: string[]; activity: string[] },
-): { conversation: string[]; activity: string[] } {
-  const note = editorialNoteOf(effect);
-  if (!note) return lines;
-  return {
-    conversation: [...lines.conversation, note],
-    activity: lines.activity,
-  };
-}
-
-/** Keep the note on the same list item as the decision it belongs to. */
-function recordBullet(effect: NonNullable<PilotageEffectView>): string {
-  const statement = displayedStatement(effect) || "arbitrage";
-  const note = editorialNoteOf(effect);
-  if (!note) return `- ${statement}`;
-  const attached = note
-    .split("\n")
-    .map((line) => `  ${line}`)
-    .join("\n");
-  return `- ${statement}\n${attached}`;
 }
 
 function effectSplit(
@@ -246,63 +208,6 @@ export function pilotageEffectActivityFacts(
   return out;
 }
 
-/**
- * Compose final assistant text: keep useful prior narrative, remove contradictory
- * pre-effect hedges, append durable Studio outcome in métier language.
- */
-export function composePilotageEffectRestitution(input: {
-  priorContent: string;
-  effect?: PilotageEffectView;
-  /** MP-09 — every binding outcome on the turn, in dependsOn order. */
-  effects?: PilotageEffectView[] | null;
-}): string {
-  const prior = stripPreEffectHedges(input.priorContent ?? "");
-  const visible = (effect: PilotageEffectView | undefined) =>
-    Boolean(effect && (effect.attempted || (effect.status ?? "").toUpperCase() === "NOT_EXECUTED"));
-  const ordered =
-    input.effects?.filter((e): e is NonNullable<PilotageEffectView> => visible(e)) ??
-    (visible(input.effect) && input.effect ? [input.effect] : []);
-  if (ordered.length === 0) {
-    return prior;
-  }
-  const openCycleAttempted = ordered.some((effect) => effect.operation === "OPEN_CYCLE");
-  const turn = { openCycleAttempted };
-  const applied = ordered.filter((effect) => (effect.status ?? "").toUpperCase() === "APPLIED");
-  const others = ordered.filter((effect) => (effect.status ?? "").toUpperCase() !== "APPLIED");
-  const sections: string[] = [];
-  let recordRun: Array<NonNullable<PilotageEffectView>> = [];
-  const flushRecords = () => {
-    if (recordRun.length > 1) {
-      const lines = recordRun.map((effect) => recordBullet(effect));
-      sections.push(`J'ai enregistré ${recordRun.length} arbitrages :\n${lines.join("\n")}`);
-    } else if (recordRun.length === 1) {
-      const facts = withEditorialNote(recordRun[0]!, effectSplit(recordRun[0]!, turn)).conversation;
-      if (facts.length > 0) sections.push(facts.join("\n\n"));
-    }
-    recordRun = [];
-  };
-  for (const effect of applied) {
-    if (effect.operation === "RECORD_DECISION") {
-      recordRun.push(effect);
-      continue;
-    }
-    flushRecords();
-    const facts = withEditorialNote(effect, effectSplit(effect, turn)).conversation;
-    if (facts.length > 0) sections.push(facts.join("\n\n"));
-  }
-  flushRecords();
-  for (const effect of others) {
-    const facts = withEditorialNote(effect, effectSplit(effect, turn)).conversation;
-    if (facts.length > 0) {
-      sections.push(facts.join("\n\n"));
-    }
-  }
-  if (sections.length === 0) return prior;
-  const block = ["", sections.join("\n\n")].join("\n\n");
-  if (!prior.trim()) return sections.join("\n\n");
-  return `${prior.trimEnd()}\n${block}`;
-}
-
 /** True when a persisted assistant message is a raw technical mission dump (not métier Nora). */
 export function isTechnicalMissionAssistantContent(content: string, generationId?: string | null): boolean {
   // Provenance hint alone is insufficient — a mission-continue may already carry métier D4 ACK.
@@ -328,27 +233,4 @@ export function isTechnicalMissionAssistantContent(content: string, generationId
     return true;
   }
   return false;
-}
-
-/** Métier projection for historical technical mission messages (READ path — no DB rewrite). */
-export function projectMetierMissionMessage(content: string): string {
-  if (/Projet créé \(projectId=/.test(content) || /projectId=proj_/.test(content)) {
-    return (
-      "Le projet a bien été créé. Vous pouvez poursuivre dans Travail, consulter la Trajectoire " +
-      "et décider avec Nora de l'ouverture du premier cycle lorsque vous serez prêt."
-    );
-  }
-  if (/AWAITING_PILOT_ACT/.test(content)) {
-    return "Une action explicite de votre part est encore requise pour poursuivre (par exemple créer le projet).";
-  }
-  if (/AWAITING_PILOT_AUTH/.test(content)) {
-    return "Une autorisation de votre part est requise avant publication Git.";
-  }
-  if (/AWAITING_CLARIFICATION/.test(content)) {
-    return "Une précision de votre part est requise avant de poursuivre la préparation.";
-  }
-  if (/RESTITUTION_PENDING/.test(content)) {
-    return "Les effets déjà enregistrés sont conservés ; la restitution détaillée reste en attente.";
-  }
-  return "Suite de mission enregistrée par Studio — détails techniques masqués dans le fil métier.";
 }

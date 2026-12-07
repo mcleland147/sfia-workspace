@@ -134,6 +134,7 @@ type Msg = {
   status: string;
   /** ISO timestamp — used to keep chronological order when hydrating a deep-linked message (E06-04). */
   createdAt?: string;
+  systemNotice?: string | null;
 };
 type Doc = {
   document: { id: string; title: string };
@@ -4680,6 +4681,7 @@ export default function ProjectPage() {
                           role: m.role,
                           content: m.content,
                           status: m.status,
+                          systemNotice: m.systemNotice,
                           createdAt:
                             typeof m.createdAt === "string"
                               ? m.createdAt

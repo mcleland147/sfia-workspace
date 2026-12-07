@@ -58,7 +58,6 @@ import {
   contentSha256,
   resolveAssistantProposal,
   sealAndApplyDocumentCommand,
-  serializeProposalFence,
   type DocumentProposalExact,
 } from "@/domains/conversation/document-command";
 import {
@@ -99,15 +98,10 @@ import {
 import { buildNoraPilotageContext } from "@/domains/pilotage/nora-context";
 import { assertPilotTurnNotBlockedByQualification } from "@/domains/pilotage/initial-qualification";
 import {
-  composePilotageEffectRestitution,
   isTechnicalMissionAssistantContent,
   pilotageEffectActivityFacts,
-  projectMetierMissionMessage,
 } from "@/domains/conversation/pilotage-effect-restitution";
-import {
-  composeKnowledgeEffectRestitution,
-  knowledgeEffectActivityFacts,
-} from "@/domains/conversation/knowledge-effect-restitution";
+import { knowledgeEffectActivityFacts } from "@/domains/conversation/knowledge-effect-restitution";
 import {
   ambiguousPilotageEffectRecord,
   crossCapOutcomeFromCapitalisations,
@@ -124,7 +118,6 @@ import {
   type TurnKnowledgeEffect,
 } from "@/domains/conversation/pilotage-effect-aggregate";
 import {
-  appendDocumentEffectAck,
   extractContractualDocumentProposal,
   resolveHistoricalConfirmation,
   resolveReviseTarget,
@@ -167,7 +160,7 @@ import {
 } from "./s05-pending-policy";
 import type { ThreadTurnKind } from "@/domains/pilotage/thread-recovery";
 import {
-  appendMissionAck,
+  applicativeFactsForNora,
   cognitiveContinueFromFacts,
   isPublicationPathClarificationResume,
   missionCorrelationKeys,
@@ -180,7 +173,6 @@ import {
 import { admitConversationalPublicationMandate } from "./conversation-publication-authority";
 import { admitConversationalMergeMandate } from "./conversation-merge-authority";
 import {
-  composePublicationEffectRestitution,
   publicationWriteGate,
   type PublicationEffectView,
 } from "./publication-effect-restitution";
@@ -526,12 +518,23 @@ export async function listMessages(pilotId: string, preparationId: string) {
   const hidden = await withheldDerivedStatements(pilotId, preparationId);
   const masked = await withheldAssistantMessageIds(pilotId, ctx.conversation.id);
   return rows.map((m) => {
-    if (masked.has(m.id)) return { ...m, content: WITHHELD_DERIVED_RESPONSE };
-    const projected =
-      m.role === "assistant" && isTechnicalMissionAssistantContent(m.content, m.generationId)
-        ? projectMetierMissionMessage(m.content)
-        : m.content;
-    return { ...m, content: redactRestrictedText(projected, hidden) };
+    if (masked.has(m.id)) {
+      return {
+        ...m,
+        content: "",
+        withheld: true as const,
+        systemNotice: WITHHELD_DERIVED_RESPONSE,
+      };
+    }
+    if (m.role === "assistant" && isTechnicalMissionAssistantContent(m.content, m.generationId)) {
+      return {
+        ...m,
+        content: "",
+        systemNotice:
+          "Cette entrée est un suivi de mission. Ce n'est pas une réponse de Nora.",
+      };
+    }
+    return { ...m, content: redactRestrictedText(m.content, hidden) };
   });
 }
 
@@ -1811,7 +1814,7 @@ export async function postUserMessageAndNora(
     for (const turn of priorTurns) {
       if (!turn.assistantMessageId || !contextAssistantIds.has(turn.assistantMessageId)) continue;
       const visible = contextMessages.find((message) => message.id === turn.assistantMessageId);
-      if (!visible || visible.content === WITHHELD_DERIVED_RESPONSE) continue;
+      if (!visible || ("withheld" in visible && visible.withheld) || visible.content === WITHHELD_DERIVED_RESPONSE) continue;
       priorAttemptIds.push(...attemptIdsIntroducedByStoredTurn(turn.resultJson));
     }
   }
@@ -3756,22 +3759,8 @@ export async function postUserMessageAndNora(
   ) {
     const earlyCanonical = canonicalizeDocumentProposal(qualification.documentProposal);
     if (earlyCanonical.ok) {
-      const earlyExtract = extractContractualDocumentProposal(reply.content);
-      const confront = confrontProposalWithFence(earlyCanonical.proposal, earlyExtract, {
-        sectionScoped: sectionScopedConfront,
-      });
-      // Option B — single canonical authority: documentProposal (C20).
-      // Fence is transport / rehydration only — never a competing write authority.
-      // LEGACY partial fences are historical-compatible reads, not current content authority.
       durableProposal = earlyCanonical.proposal;
       proposalAuthorityConflict = null;
-      if (confront.ok && confront.materialize) {
-        reply = {
-          ...reply,
-          content: `${reply.content.trimEnd()}\n\n${serializeProposalFence(durableProposal)}`,
-        };
-      }
-      // Divergent fence ignored for content; integrity of D4 still uses durableProposal.
     }
   }
   // Semantic qualification visible before extract/D4. Absence of obs must never invent D4.
@@ -3836,10 +3825,6 @@ export async function postUserMessageAndNora(
                 kind: "ASSISTANT_MESSAGE",
                 assistantMessageId: resolved.assistantMessageId,
               };
-              if (confront.materialize) {
-                reply.content = `${reply.content.trim()}\n\n${serializeProposalFence(exact)}`;
-                extracted = extractContractualDocumentProposal(reply.content);
-              }
             }
           }
         } else if (qualification.documentProposal) {
@@ -3847,15 +3832,9 @@ export async function postUserMessageAndNora(
           if (!canonical.ok) {
             createBlocked = canonical.reason;
           } else {
-            // Canonical CREATE body = documentProposal; fence is transport only.
-            const confront = confrontProposalWithFence(canonical.proposal, extracted);
             exact = canonical.proposal;
             durableProposal = exact;
             proposalAuthorityConflict = null;
-            if (confront.ok && confront.materialize) {
-              reply.content = `${reply.content.trim()}\n\n${serializeProposalFence(exact)}`;
-              extracted = extractContractualDocumentProposal(reply.content);
-            }
           }
         } else if (extracted.ok) {
           const canonical = canonicalizeDocumentProposal({
@@ -4300,28 +4279,16 @@ export async function postUserMessageAndNora(
                     kind: "ASSISTANT_MESSAGE",
                     assistantMessageId: resolved.assistantMessageId,
                   };
-                  if (confront.materialize) {
-                    reply.content = `${reply.content.trim()}\n\n${serializeProposalFence(resolved.proposal)}`;
-                    extracted = extractContractualDocumentProposal(reply.content);
-                  }
                 }
               }
             } else if (qualification.documentProposal) {
               const canonical = canonicalizeDocumentProposal(qualification.documentProposal);
               if (!canonical.ok) reviseBlocked = canonical.reason;
               else {
-                const confront = confrontProposalWithFence(canonical.proposal, extracted, {
-                  sectionScoped: sectionScopedConfront,
-                });
                 // Single canonical authority: qualification.documentProposal.
-                // Divergent LEGACY fence must not override the proposal body.
                 reviseProposalContent = canonical.proposal.contentMarkdown;
                 durableProposal = canonical.proposal;
                 proposalAuthorityConflict = null;
-                if (confront.ok && confront.materialize) {
-                  reply.content = `${reply.content.trim()}\n\n${serializeProposalFence(canonical.proposal)}`;
-                  extracted = extractContractualDocumentProposal(reply.content);
-                }
               }
             } else if (extracted.ok) {
               reviseProposalContent = extracted.content;
@@ -4802,12 +4769,11 @@ export async function postUserMessageAndNora(
             }
           : null;
 
-  // Post-effect continuity: facts-first Continue after D4 AVAILABLE (REC-08 + ACCEPT-01).
   let missionProjection: MissionProjection | null = null;
   let continueFailedAfterEffect = false;
+  let restitutionPending = false;
   let assistantBody = reply.content;
   if (isolatedDocumentRefusal && documentSave?.status !== "AVAILABLE") {
-    assistantBody = stripContractualDocumentFences(assistantBody);
     const reviseRefused = qualification.intents.some(
       (intent) =>
         intent.capabilityId === "d4.revise_document" &&
@@ -4821,52 +4787,6 @@ export async function postUserMessageAndNora(
       status: "NOT_EXECUTED",
       reason: "DOCUMENT_PROPOSAL_INVALID",
     };
-    const notice =
-      "La production documentaire n'a pas été retenue : sa forme n'était pas recevable. Aucun document n'a été créé ou révisé.";
-    if (!assistantBody.includes(notice)) {
-      assistantBody = [assistantBody.trim(), notice].filter((part) => part.length > 0).join("\n\n");
-    }
-  }
-
-  if (
-    !ownershipLostBeforeD4 &&
-    documentEffectForAck?.status === "AVAILABLE" &&
-    documentEffectForAck.documentId &&
-    documentEffectForAck.revisionId
-  ) {
-    const factsBlock = [
-      `D4 ${documentEffectForAck.act}=${documentEffectForAck.status}`,
-      `documentId=${documentEffectForAck.documentId}`,
-      `revisionId=${documentEffectForAck.revisionId}`,
-      documentEffectForAck.revisionNumber != null
-        ? `revisionNumber=${documentEffectForAck.revisionNumber}`
-        : null,
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
-      try {
-        const continued = await cognitiveContinueFromFacts({
-          userText: content,
-          factsBlock,
-          contextSnippets,
-          toolScope: {
-            pilotId,
-            preparationId,
-            operationId: reserved.operationId,
-            projectId: ctx.project?.id,
-          },
-        });
-        if (continued.status === "COMPLETE" && continued.content.trim()) {
-          assistantBody = continued.content;
-        } else {
-          continueFailedAfterEffect = true;
-        }
-      } catch {
-        continueFailedAfterEffect = true;
-      }
-    }
   }
 
   // Publication mission: same-turn D4 CREATE/REVISE OR publish-existing (no D4 AVAILABLE gate).
@@ -5585,42 +5505,9 @@ export async function postUserMessageAndNora(
     };
   }
 
-  // P1: never strip+reinject when concurrent fence was invalid or divergent.
-  if (
-    durableProposal &&
-    !isolatedDocumentRefusal &&
-    !ownershipLostBeforeD4 &&
-    !proposalAuthorityConflict
-  ) {
-    const narrative = stripContractualDocumentFences(assistantBody);
-    const fenced = serializeProposalFence(durableProposal);
-    assistantBody = [narrative.trimEnd(), fenced].filter((s) => s.length > 0).join("\n\n");
-  }
-
-  // E07 — post-effect métier restitution: final assistant text must match Studio outcome.
-  if (
-    !ownershipLostBeforeD4 &&
-    (pilotageEffectRecords.some(
-      (e) => e.attempted || (e.status ?? "").toUpperCase() === "NOT_EXECUTED",
-    ) ||
-      authority?.attempted)
-  ) {
-    assistantBody = composePilotageEffectRestitution({
-      priorContent: assistantBody,
-      effect: primaryPilotageEffect ?? pilotageEffectFromAuthority(authority) ?? null,
-      effects: pilotageEffectRecords.length > 0 ? pilotageEffectRecords : undefined,
-    });
-  }
-  // Option B / E3 D.3 — D4 knowledge outcomes without technical intent ids in primary copy.
-  if (!ownershipLostBeforeD4 && knowledgeEffectRecords.length > 0) {
-    assistantBody = composeKnowledgeEffectRestitution({
-      priorContent: assistantBody,
-      effects: knowledgeEffectRecords,
-    });
-  }
-
   // Operational confirmations stay in the durable activity, not the conversational body.
   // A failed append must not cancel an owner result already confirmed.
+  let activityMissedCount = 0;
   if (!ownershipLostBeforeD4) {
     const facts = [
       ...knowledgeEffectActivityFacts(knowledgeEffectRecords).map((fact) => ({
@@ -5679,42 +5566,63 @@ export async function postUserMessageAndNora(
     } catch {
       missed = facts;
     }
-    if (missed.length > 0) {
-      const note = [
-        "Certaines confirmations opérationnelles n'ont pas pu être inscrites dans l'activité.",
-        ...missed.map((fact) => fact.summary),
-      ].join("\n");
-      assistantBody = assistantBody.trim()
-        ? `${assistantBody.trimEnd()}\n\n${note}`
-        : note;
+    activityMissedCount = missed.length;
+  }
+
+  const factsBlock = ownershipLostBeforeD4
+    ? ""
+    : applicativeFactsForNora({
+        document: documentSave
+          ? {
+              act: documentSave.act ?? documentEffectForAck?.act ?? null,
+              status: documentSave.status,
+              documentId: documentSave.documentId ?? null,
+              revisionId: documentSave.revisionId ?? null,
+              revisionNumber: documentSave.revisionNumber ?? null,
+              reason: documentSave.reason ?? null,
+              idempotentReplay: documentSave.idempotentReplay ?? null,
+            }
+          : documentEffectForAck,
+        pilotage: pilotageEffectRecords,
+        knowledge: knowledgeEffectRecords,
+        publication: publicationEffectView,
+        publicationRecognizedWithoutAttempt:
+          Boolean(missionIntent.wantsPublish) && !publicationEffectView?.attempted,
+        contract: contractPreparation,
+        activityMissed: activityMissedCount,
+      });
+  if (!ownershipLostBeforeD4 && factsBlock.trim()) {
+    if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
+      try {
+        const continued = await cognitiveContinueFromFacts({
+          userText: content,
+          factsBlock,
+          contextSnippets,
+        });
+        if (continued.status === "COMPLETE" && continued.content.trim()) {
+          assistantBody = continued.content.trim();
+        } else {
+          continueFailedAfterEffect = true;
+          restitutionPending = true;
+        }
+      } catch {
+        continueFailedAfterEffect = true;
+        restitutionPending = true;
+      }
+    } else {
+      continueFailedAfterEffect = true;
+      restitutionPending = true;
     }
   }
-
-  // E08 POST-UAT — publication outcome after Studio owners; strip pre-effect hedges.
-  if (!ownershipLostBeforeD4 && publicationEffectView?.attempted) {
-    assistantBody = composePublicationEffectRestitution({
-      priorContent: assistantBody,
-      effect: publicationEffectView,
-    });
-  } else if (!ownershipLostBeforeD4 && missionIntent.wantsPublish) {
-    // Intention recognized, no Studio publication attempt — NOT_ATTEMPTED (never success).
-    assistantBody = composePublicationEffectRestitution({
-      priorContent: assistantBody,
-      effect: {
-        attempted: true,
-        outcome: "NOT_ATTEMPTED",
-        reason:
-          "Intention de publication reconnue — aucun effet Studio n'a été lancé",
-      },
-    });
+  if (
+    continueFailedAfterEffect &&
+    missionProjection &&
+    missionProjection.restitution === "DELIVERED"
+  ) {
+    missionProjection = { ...missionProjection, restitution: "PENDING" };
   }
 
-  const assistantContentForCommit = ownershipLostBeforeD4
-    ? reply.content
-    : appendMissionAck(
-        appendDocumentEffectAck(assistantBody, documentEffectForAck),
-        missionProjection,
-      );
+  const assistantContentForCommit = ownershipLostBeforeD4 ? reply.content : assistantBody;
 
   const confirmedCapitalisations = capitalisation.capitalisations.filter(
     (c) => c.status === "AVAILABLE",
@@ -5870,6 +5778,7 @@ export async function postUserMessageAndNora(
       d4CharsReturned: reply.d4CharsReturned,
       documentSave,
       visualComposition: qualification.visualComposition,
+      restitutionPending,
     }),
     realizationSelection: selectionBinding || null,
     mobilizedAttemptIds: mobilizedAttemptIds.length > 0 ? mobilizedAttemptIds : undefined,

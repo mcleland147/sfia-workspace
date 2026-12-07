@@ -1,12 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  appendMissionAck,
+  applicativeFactsForNora,
   attemptIsNoraMission,
-  composeCanonicalMissionRestitution,
-  formatMissionAck,
   isNoraMissionPublicationKey,
   missionCorrelationKeys,
-  type MissionProjection,
 } from "@/domains/conversation/mission-continuity";
 
 describe("mission-continuity helpers", () => {
@@ -20,30 +17,22 @@ describe("mission-continuity helpers", () => {
     expect(attemptIsNoraMission({ correlationKey: "pub-classic-panel" })).toBe(false);
   });
 
-  it("appendMissionAck is a no-op (no diagnostic leak)", () => {
-    const mission: MissionProjection = {
-      clientIntentKey: "k1",
-      status: "AWAITING_PILOT_AUTH",
-      goalSummary: "pub",
-      steps: [],
-      restitution: "PENDING",
-    };
-    expect(appendMissionAck("Bonjour Nora", mission)).toBe("Bonjour Nora");
-  });
-
-  it("formatMissionAck / composeCanonicalMissionRestitution stay factual", () => {
-    const ack = formatMissionAck({
-      clientIntentKey: "k1",
-      status: "AWAITING_PILOT_AUTH",
-      goalSummary: "pub",
-      steps: [{ id: "d7", capabilityId: "d7.prepare_publication", status: "WAITING" }],
-      restitution: "PENDING",
+  it("returns owner facts without drafting Nora", () => {
+    const facts = applicativeFactsForNora({
+      document: {
+        act: "CREATE",
+        status: "AVAILABLE",
+        documentId: "doc_1",
+        revisionId: "rev_1",
+        revisionNumber: 1,
+      },
+      publication: { attempted: true, outcome: "REFUSED_WRITE_DISABLED", attemptId: "efx_1" },
+      contract: { recorded: true, contractId: "ctr_1", version: 2, status: "DRAFT" },
     });
-    expect(ack).toMatch(/AWAITING_PILOT_AUTH|WAITING|d7/i);
-    const composed = composeCanonicalMissionRestitution({
-      prepareStatus: "PREPARED",
-      attemptId: "att_1",
-    });
-    expect(composed).toMatch(/Restitution de mission/);
+    expect(facts).toContain("documentId=doc_1");
+    expect(facts).toContain("revisionNumber=1");
+    expect(facts).toContain("outcome=REFUSED_WRITE_DISABLED");
+    expect(facts).toContain("version=2");
+    expect(facts).not.toMatch(/Résultat applicatif|J'ai |### Restitution/);
   });
 });

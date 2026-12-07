@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  composeKnowledgeEffectRestitution,
-  knowledgeEffectActivityLines,
+  knowledgeEffectActivityFacts,
   knowledgeEffectFactLines,
 } from "@/domains/conversation/knowledge-effect-restitution";
+import { applicativeFactsForNora } from "@/domains/conversation/mission-continuity";
 import type { TurnKnowledgeEffect } from "@/domains/conversation/pilotage-effect-aggregate";
 
 function ke(
@@ -36,10 +36,9 @@ describe("knowledge-effect-restitution (E3 D.3)", () => {
     expect(lines[0]).toMatch(/connaissance capitalisée/);
   });
 
-  it("composes onto prior Nora prose without a Studio block label", () => {
-    const out = composeKnowledgeEffectRestitution({
-      priorContent: "Voici ce que je retiens.",
-      effects: [
+  it("returns knowledge facts without appending them to Nora", () => {
+    const out = applicativeFactsForNora({
+      knowledge: [
         ke({ status: "AVAILABLE", ownerRef: "acq_1", proposalKind: "ACQUIS" }),
         ke({
           status: "UNKNOWN",
@@ -47,15 +46,14 @@ describe("knowledge-effect-restitution (E3 D.3)", () => {
         }),
       ],
     });
-    expect(out).toContain("Voici ce que je retiens.");
-    expect(out).not.toContain("Journal");
-    expect(out).toMatch(/reste à confirmer/i);
-    expect(out).not.toMatch(/Résultat Studio/i);
-    expect(out).not.toMatch(/Je transmets/i);
-    const activity = knowledgeEffectActivityLines([
+    expect(out).toContain("ownerRef=acq_1");
+    expect(out).toContain("status=UNKNOWN");
+    expect(out).not.toContain("Voici ce que je retiens.");
+    expect(out).not.toMatch(/Résultat Studio|Je transmets/);
+    const activity = knowledgeEffectActivityFacts([
       ke({ status: "AVAILABLE", ownerRef: "acq_1", proposalKind: "ACQUIS" }),
     ]);
-    expect(activity.join(" ")).toContain("Journal");
+    expect(activity.some((fact) => fact.ownerRef === "acq_1")).toBe(true);
   });
 
   it("QA-01 a written subject stays successful beside a refused relation", () => {

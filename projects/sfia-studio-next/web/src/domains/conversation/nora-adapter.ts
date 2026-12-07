@@ -822,12 +822,51 @@ async function fixtureReply(
   }
 
   let qualification = fixtureSemanticQualify(input.userText);
+  if (
+    process.env.STUDIO_NORA_FACTS_CONTINUE === "fail" &&
+    input.userText.includes("### Faits applicatifs confirmés")
+  ) {
+    const failed = unavailableQualification("FACTS_CONTINUE_FAILED");
+    await Promise.all(activityFlushQueue);
+    return {
+      generationId,
+      mode: "deterministic-fixture",
+      status: "UNKNOWN",
+      streamingProvisional: false,
+      streamingAttempted: false,
+      streamingDelivered: false,
+      streamingNotes: "FACTS_CONTINUE_FAILED",
+      content: "",
+      policy,
+      modelRequested: policy.modelRequested,
+      modelApplied: "deterministic-fixture",
+      effortRequested: policy.effortRequested,
+      effortApplied: policy.effortRequested,
+      attempts: [
+        {
+          attemptId,
+          kind: "fixture",
+          outcome: "UNKNOWN",
+          notes: "FACTS_CONTINUE_FAILED",
+          providerContacted: "NO",
+        },
+      ],
+      toolCallsObserved,
+      d4CharsReturned,
+      observedToolSources: sourceJournal.entries.slice(),
+      toolOperations: { ...sourceJournal.operations },
+      qualification: failed,
+    };
+  }
   // Exact scenario replyDraft wins; default/unknown keeps the rich fixture body
   // (Level A / document fence / comparative) while envelope stays effect-free.
   const defaultNoEffect = qualification.intents.some((i) =>
     i.constraints.includes("FIXTURE_DEFAULT_NO_EFFECT"),
   );
-  if (!qualification.replyDraft.trim() || defaultNoEffect) {
+  const factsRestitution = qualification.intents.some((i) =>
+    i.constraints.includes("FACTS_RESTITUTION"),
+  );
+  if ((!qualification.replyDraft.trim() || defaultNoEffect) && !factsRestitution) {
     qualification.replyDraft = body;
   }
   // Same D3 gate as LIVE (A4): validation failure → UNKNOWN/UNAVAILABLE, never COMPLETE

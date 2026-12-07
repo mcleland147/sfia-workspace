@@ -26,6 +26,8 @@ export type NoraMsg = {
   role: string;
   content: string;
   status: string;
+  /** System information. Not a Nora reply. */
+  systemNotice?: string | null;
 };
 
 export function NoraConversation(props: {
@@ -191,9 +193,23 @@ export function NoraConversation(props: {
           {props.messages.map((m) => {
             const isNora = m.role === "assistant";
             const proj = isNora ? projectionByMessage.get(m.id) : undefined;
-            if (isNora && !m.content.trim() && !proj?.contractPreparation) return null;
+            if (m.systemNotice && !m.content.trim()) {
+              return (
+                <div
+                  key={m.id}
+                  className="fig-alert"
+                  role="status"
+                  data-testid="nora-system-notice"
+                >
+                  {m.systemNotice}
+                </div>
+              );
+            }
+            const showBubble = m.content.trim().length > 0 || Boolean(proj?.contractPreparation);
+            if (!showBubble && !proj?.restitutionPending) return null;
             return (
               <Fragment key={m.id}>
+              {showBubble ? (
               <article
                 className={`fig-msg ${isNora ? "fig-msg-nora" : "fig-msg-pilot"}`}
                 data-message-id={m.id}
@@ -322,12 +338,18 @@ export function NoraConversation(props: {
                   </ul>
                 ) : null}
               </article>
+              ) : null}
               {proj?.contractPreparation ? (
                 <p className="fig-msg-meta" data-testid="contract-preparation-result">
                   {proj.contractPreparation.recorded
                     ? `Contrat enregistré, version ${proj.contractPreparation.version ?? "?"}.`
                     : `Contrat non enregistré. ${proj.contractPreparation.reason ?? "La préparation n'a pas abouti."}`}
                 </p>
+              ) : null}
+              {proj?.restitutionPending ? (
+                <div className="fig-alert" role="status" data-testid="nora-restitution-pending">
+                  {"La restitution de Nora n'a pas intégré le résultat de l'opération. Vous pouvez reprendre votre échange."}
+                </div>
               ) : null}
               </Fragment>
             );

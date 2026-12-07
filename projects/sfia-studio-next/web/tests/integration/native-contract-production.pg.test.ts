@@ -20,7 +20,7 @@ import {
   canonicalContractOperationFingerprint,
   canonicalContractProduction,
 } from "@/domains/conversation/cursor-contract-production-tool";
-import { postUserMessageAndNora } from "@/domains/conversation/service";
+import { listMessages, postUserMessageAndNora } from "@/domains/conversation/service";
 import { injectStaleRunningForTests, turnRaceHooks } from "@/domains/conversation/turn-command";
 import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
 
@@ -75,6 +75,28 @@ async function installOnce() {
       });
     }
     const body = typeof init?.body === "string" ? init.body : "";
+    if (body.includes("### Faits applicatifs confirmés")) {
+      const version = body.match(/version=(\d+)/)?.[1] ?? "";
+      const contractId = body.match(/contractId=(\S+)/)?.[1] ?? "";
+      const recorded = body.includes("recorded=true");
+      return response("resp_facts", [
+        {
+          type: "message",
+          role: "assistant",
+          content: [
+            {
+              type: "output_text",
+              text: JSON.stringify({
+                ...ENVELOPE,
+                replyDraft: recorded
+                  ? `Le contrat ${contractId} est prêt, version ${version}.`
+                  : "Le contrat n'a pas été enregistré.",
+              }),
+            },
+          ],
+        },
+      ]);
+    }
     const intentOnly = body.includes("sans outil");
     const invalidTool = body.includes("outil incomplet");
     const invalidFinal = body.includes("sortie rejetée");
@@ -202,6 +224,13 @@ describe.sequential("native contract production", () => {
       expect(stored.canonicalContractOperation?.fingerprint).toBe(
         canonicalContractOperationFingerprint(admitted!),
       );
+      const msgs = await listMessages(seeded.pilotId, seeded.preparationId);
+      const assistant = msgs.filter((m) => m.role === "assistant").at(-1);
+      expect(assistant?.content).toBe(
+        `Le contrat ${turn.contractPreparation?.contractId} est prêt, version 1.`,
+      );
+      expect(assistant?.content).not.toContain("Le périmètre est décrit");
+      expect(assistant?.content).not.toMatch(/Résultat applicatif|Contrat enregistré/);
     });
   }, 40_000);
 

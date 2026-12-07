@@ -1,4 +1,10 @@
-## ÉTAT COURANT — 07/12/2026 — voix conversationnelle de Nora
+## ÉTAT COURANT — 07/12/2026 — exclusivité conversationnelle de Nora
+
+Base immédiate `085283aa65fc13ae2d8bc2c76ac4ccc3d5a4760c`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+Le corps persisté comme réponse de Nora vient de sa production ou de la poursuite unique qui lui rend les faits du tour. Studio n'y ajoute plus d'annexe documentaire, de pilotage, de capitalisation ou de publication. Si cette poursuite n'aboutit pas, le texte antérieur de Nora reste, avec un bandeau distinct, et l'effet déjà réalisé n'est pas rejoué. RECETTE n'est pas modifiée.
+
+## Checkpoint — 07/12/2026 — voix conversationnelle de Nora
 
 Base immédiate `db69c4e39a87b8b9f06b7c99bb48d4e849fcb5a6`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
 

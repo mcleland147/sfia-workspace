@@ -70,6 +70,11 @@ export type TurnProjection = {
    * It does not mean the turn itself was finalized.
    */
   attachmentRecovery?: boolean;
+  /**
+   * Nora did not produce a restitution that accounts for this turn's operations.
+   * The conversational body, if any, is her earlier text. Not a second reply.
+   */
+  restitutionPending?: boolean;
   /** Owner result of a requested contract preparation. Not Nora's prose. */
   contractPreparation?: {
     recorded: boolean;
@@ -112,6 +117,7 @@ export function buildTurnProjection(input: {
   visualComposition?: unknown;
   /** Set only by the server for a technical attachment recovery. */
   attachmentRecovery?: boolean;
+  restitutionPending?: boolean;
 }): TurnProjection {
   const choices: TurnChoice[] = [];
   const seen = new Set<string>();
@@ -188,6 +194,7 @@ export function buildTurnProjection(input: {
     activity,
     ...(visualComposition ? { visualComposition } : {}),
     ...(input.attachmentRecovery === true ? { attachmentRecovery: true } : {}),
+    ...(input.restitutionPending === true ? { restitutionPending: true } : {}),
   };
 }
 
@@ -220,6 +227,7 @@ export function parseTurnProjection(raw: unknown): TurnProjection | null {
     activity: (o.activity as TurnActivitySummary | null | undefined) ?? null,
     ...(visualComposition ? { visualComposition } : {}),
     ...(o.attachmentRecovery === true ? { attachmentRecovery: true } : {}),
+    ...(o.restitutionPending === true ? { restitutionPending: true } : {}),
     ...parseContractPreparation(o.contractPreparation),
   };
 }

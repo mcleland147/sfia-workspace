@@ -18,10 +18,10 @@ import { listProjectGitLinks } from "@/domains/integrations/project-link-service
 import { StudioError } from "@/lib/http-errors";
 import { emitObs } from "@/lib/observability";
 import { generateNoraReply } from "./nora-adapter";
-import type { DocumentEffectSummary } from "./document-act";
-import { composePublicationEffectRestitution } from "./publication-effect-restitution";
-import { buildPublicationEffectViewFromAttempt } from "./publication-effect-view";
 import { getDocumentRevision } from "@/domains/document/service";
+
+/** Marker the substituted transport recognizes. Not a sentence shown to the Pilote. */
+export const APPLICATIVE_FACTS_MARKER = "### Faits applicatifs confirmés";
 
 export type MissionStatus =
   | "ACTIVE"
@@ -175,123 +175,170 @@ export function missionCorrelationKeys(clientIntentKey: string): {
   };
 }
 
-export function formatMissionAck(mission: MissionProjection): string {
-  const lines = [
-    "### Suite de mission (projection D3 — refs owners)",
-    `status=${mission.status}`,
-    `clientIntentKey=${mission.clientIntentKey}`,
-    `restitution=${mission.restitution}`,
-  ];
-  for (const s of mission.steps) {
+/**
+ * Structured operation results for one cognitive continuation.
+ * Key/value lines only — Nora formulates the conversational reply.
+ */
+export function applicativeFactsForNora(input: {
+  document?: {
+    act?: string | null;
+    status?: string | null;
+    documentId?: string | null;
+    revisionId?: string | null;
+    revisionNumber?: number | null;
+    reason?: string | null;
+    idempotentReplay?: boolean | null;
+  } | null;
+  pilotage?: Array<{
+    attempted?: boolean;
+    operation?: string | null;
+    status?: string | null;
+    reason?: string | null;
+    reasonCode?: string | null;
+    decisionId?: string | null;
+    intentClarity?: string | null;
+  } | null> | null;
+  knowledge?: Array<{
+    attempted?: boolean;
+    status?: string | null;
+    proposalKind?: string | null;
+    reason?: string | null;
+    ownerRef?: string | null;
+  } | null> | null;
+  publication?: {
+    attempted?: boolean;
+    outcome?: string | null;
+    reason?: string | null;
+    documentTitle?: string | null;
+    revisionNumber?: number | null;
+    repositoryFullName?: string | null;
+    publicationBranch?: string | null;
+    targetPath?: string | null;
+    commitSha?: string | null;
+    prNumber?: number | null;
+    attemptId?: string | null;
+    decisionId?: string | null;
+  } | null;
+  publicationRecognizedWithoutAttempt?: boolean;
+  contract?: {
+    recorded: boolean;
+    contractId?: string | null;
+    version?: number | null;
+    status?: string | null;
+    reason?: string | null;
+  } | null;
+  activityMissed?: number;
+}): string {
+  const lines: string[] = [];
+  const doc = input.document;
+  if (doc && (doc.status || doc.act)) {
     lines.push(
-      `- step=${s.id} capability=${s.capabilityId} status=${s.status}` +
-        (s.attemptId ? ` attemptId=${s.attemptId}` : "") +
-        (s.documentId ? ` documentId=${s.documentId}` : "") +
-        (s.revisionId ? ` revisionId=${s.revisionId}` : "") +
-        (s.decisionId ? ` decisionId=${s.decisionId}` : "") +
-        (s.reason ? ` reason=${s.reason}` : ""),
+      [
+        "document",
+        doc.act ? `act=${doc.act}` : null,
+        doc.status ? `status=${doc.status}` : null,
+        doc.documentId ? `documentId=${doc.documentId}` : null,
+        doc.revisionId ? `revisionId=${doc.revisionId}` : null,
+        doc.revisionNumber != null ? `revisionNumber=${doc.revisionNumber}` : null,
+        doc.reason ? `reason=${doc.reason}` : null,
+        doc.idempotentReplay ? "idempotentReplay=true" : null,
+      ]
+        .filter(Boolean)
+        .join(" "),
     );
   }
-  if (mission.status === "AWAITING_PILOT_ACT") {
+  for (const effect of input.pilotage ?? []) {
+    if (!effect) continue;
+    if (!effect.attempted && (effect.status ?? "").toUpperCase() !== "NOT_EXECUTED") continue;
     lines.push(
-      "",
-      "Acte Pilote explicite requis (ex. Créer le projet) — Nora n'exécute pas D2 à la place du Pilote.",
-      "Après création confirmée, Studio reprend automatiquement les étapes dépendantes de la même intention (sans nouveau message Pilote).",
+      [
+        "pilotage",
+        effect.operation ? `operation=${effect.operation}` : null,
+        effect.status ? `status=${effect.status}` : null,
+        effect.intentClarity ? `clarity=${effect.intentClarity}` : null,
+        effect.decisionId ? `decisionId=${effect.decisionId}` : null,
+        effect.reasonCode ? `reasonCode=${effect.reasonCode}` : null,
+        effect.reason ? `reason=${effect.reason}` : null,
+      ]
+        .filter(Boolean)
+        .join(" "),
     );
   }
-  if (mission.status === "AWAITING_PILOT_AUTH") {
+  for (const effect of input.knowledge ?? []) {
+    if (!effect) continue;
     lines.push(
-      "",
-      "Préparation Git PREPARED — aucune HumanDecision créée.",
-      "Autorisation Pilote requise (authorizePublication) avant toute publication.",
-      "Après autorisation, Studio reprend automatiquement le dispatch pour cette mission Nora.",
+      [
+        "knowledge",
+        effect.proposalKind ? `kind=${effect.proposalKind}` : null,
+        effect.status ? `status=${effect.status}` : null,
+        effect.ownerRef ? `ownerRef=${effect.ownerRef}` : null,
+        effect.reason ? `reason=${effect.reason}` : null,
+        effect.attempted === false ? "attempted=false" : null,
+      ]
+        .filter(Boolean)
+        .join(" "),
     );
   }
-  if (mission.status === "AWAITING_CLARIFICATION") {
-    lines.push("", "Précision Pilote requise avant préparation Git (pas d'effet D7).");
-  }
-  if (mission.status === "RESTITUTION_PENDING") {
+  const pub = input.publication;
+  if (pub?.attempted) {
     lines.push(
-      "",
-      "Effets propriétaires conservés — restitution cognitive en attente (pas de rejeu d'effet).",
+      [
+        "publication",
+        pub.outcome ? `outcome=${pub.outcome}` : null,
+        pub.attemptId ? `attemptId=${pub.attemptId}` : null,
+        pub.decisionId ? `decisionId=${pub.decisionId}` : null,
+        pub.repositoryFullName ? `repository=${pub.repositoryFullName}` : null,
+        pub.publicationBranch ? `branch=${pub.publicationBranch}` : null,
+        pub.targetPath ? `path=${pub.targetPath}` : null,
+        pub.commitSha ? `commitSha=${pub.commitSha}` : null,
+        pub.prNumber != null ? `prNumber=${pub.prNumber}` : null,
+        pub.revisionNumber != null ? `revisionNumber=${pub.revisionNumber}` : null,
+        pub.documentTitle ? `title=${pub.documentTitle}` : null,
+        pub.reason ? `reason=${pub.reason}` : null,
+      ]
+        .filter(Boolean)
+        .join(" "),
     );
+  } else if (input.publicationRecognizedWithoutAttempt) {
+    lines.push("publication outcome=NOT_ATTEMPTED");
+  }
+  if (input.contract) {
+    lines.push(
+      [
+        "contract",
+        `recorded=${input.contract.recorded ? "true" : "false"}`,
+        input.contract.contractId ? `contractId=${input.contract.contractId}` : null,
+        input.contract.version != null ? `version=${input.contract.version}` : null,
+        input.contract.status ? `status=${input.contract.status}` : null,
+        input.contract.reason ? `reason=${input.contract.reason}` : null,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+  }
+  if ((input.activityMissed ?? 0) > 0) {
+    lines.push(`activityInscription status=MISSED count=${input.activityMissed}`);
   }
   return lines.join("\n");
 }
 
 /**
- * ML4C SEM / A-007: mission state stays in structured missionProjection.
- * Do not dump status/clientIntentKey/step/capability into Nora user text.
+ * One continuation after the turn's operations. Reuses generateNoraReply.
+ * No tools: the facts are already observed, and this call must not open a new effect.
  */
-export function appendMissionAck(
-  content: string,
-  mission: MissionProjection | null,
-): string {
-  void mission;
-  return content;
-}
-
-export function composeCanonicalMissionRestitution(input: {
-  documentEffect?: DocumentEffectSummary | null;
-  prepareStatus?: string | null;
-  attemptId?: string | null;
-  decisionId?: string | null;
-  dispatchStatus?: string | null;
-  dispatchDetail?: string | null;
-  restitutionNote?: string;
-}): string {
-  const lines = [
-    "### Restitution de mission (faits propriétaires)",
-    input.restitutionNote ??
-      "Synthèse canonique — la génération Nora n'a pas pu compléter la narration.",
-    "",
-  ];
-  if (input.documentEffect) {
-    lines.push(
-      `Document: act=${input.documentEffect.act} status=${input.documentEffect.status}` +
-        (input.documentEffect.documentId ? ` id=${input.documentEffect.documentId}` : "") +
-        (input.documentEffect.revisionId ? ` revision=${input.documentEffect.revisionId}` : "") +
-        (input.documentEffect.revisionNumber != null
-          ? ` v${input.documentEffect.revisionNumber}`
-          : ""),
-    );
-  }
-  if (input.prepareStatus) {
-    lines.push(
-      `Préparation Git: status=${input.prepareStatus}` +
-        (input.attemptId ? ` attemptId=${input.attemptId}` : ""),
-    );
-  }
-  if (input.decisionId) {
-    lines.push(`Autorisation D6: decisionId=${input.decisionId}`);
-  } else if (input.prepareStatus === "PREPARED") {
-    lines.push("Autorisation D6: non encore accordée (attente acte Pilote).");
-  }
-  if (input.dispatchStatus) {
-    lines.push(
-      `Publication: status=${input.dispatchStatus}` +
-        (input.dispatchDetail ? ` detail=${input.dispatchDetail}` : ""),
-    );
-  }
-  return lines.join("\n");
-}
-
-/** Capacity-agnostic facts continue — reuses generateNoraReply (no second runner). */
 export async function cognitiveContinueFromFacts(input: {
   userText: string;
   factsBlock: string;
   contextSnippets: string[];
-  toolScope?: Parameters<typeof generateNoraReply>[0]["toolScope"];
 }): Promise<Awaited<ReturnType<typeof generateNoraReply>>> {
   return generateNoraReply({
     userText:
       `${input.userText}\n\n` +
-      `### Faits applicatifs confirmés (non négociables — ne pas les contredire)\n` +
+      `${APPLICATIVE_FACTS_MARKER} (non négociables — ne pas les contredire)\n` +
       `${input.factsBlock}\n\n` +
       `Produis une restitution fidèle à ces faits. N'affirme aucun effet absent de cette liste. ` +
       `Si des étapes restent dans l'intention, propose la suite sans réexécuter les effets confirmés.`,
     contextSnippets: input.contextSnippets,
-    toolScope: input.toolScope,
   });
 }
 
@@ -588,115 +635,45 @@ export async function resumeMissionAfterPublicationAuthorize(input: {
     plan.publicationBranch?.trim() ||
     null;
 
-  // E08 — Nora métier restitution from owner facts (never technical dump as pilot voice).
-  let restitution: string;
-  let cognitiveContinue: "DELIVERED" | "CANONICAL" | "SKIPPED" = "CANONICAL";
-  if (status === "COMPLETED") {
-    const hydrated =
-      (await buildPublicationEffectViewFromAttempt({
-        pilotId: input.pilotId,
-        projectId: input.projectId,
-        attemptId: input.attemptId,
-        outcome: "COMPLETED",
-        documentTitle,
-        revisionNumber,
-        decisionId: input.decisionId ?? row.decisionId,
-      })) ?? {
-        attempted: true as const,
-        outcome: "COMPLETED" as const,
-        documentTitle,
-        revisionNumber,
-        repositoryFullName: repoName,
-        publicationBranch: branchName,
-        targetPath: plan.targetPath?.trim() || null,
-        commitSha,
-        prNumber,
-        attemptId: input.attemptId,
-        decisionId: input.decisionId ?? row.decisionId,
-      };
-    restitution = composePublicationEffectRestitution({
-      priorContent: "",
-      effect: hydrated,
-    });
-  } else if (status === "DISPATCHED" || status === "AMBIGUOUS") {
-    restitution = composePublicationEffectRestitution({
-      priorContent: "",
-      effect: {
-        attempted: true,
-        outcome: "UNKNOWN",
-        reason: detail ?? "Dispatch en cours — résultat Studio non encore consolidé.",
-        documentTitle,
-        revisionNumber,
-        attemptId: input.attemptId,
-      },
-    });
-  } else {
-    const canonical = composeCanonicalMissionRestitution({
-      documentEffect: plan.documentId
-        ? {
-            act: "CREATE",
-            status: "AVAILABLE",
-            documentId: plan.documentId,
-            revisionId: plan.revisionId,
-          }
-        : null,
-      prepareStatus: "PREPARED",
-      attemptId: input.attemptId,
-      decisionId: input.decisionId ?? row.decisionId,
-      dispatchStatus: status,
-      dispatchDetail: detail,
-      restitutionNote: "Reprise post-autorisation exécutée — voir statut publication.",
-    });
-    const factsBlock = [
-      `Publication attemptId=${input.attemptId} status=${status}`,
-      input.decisionId || row.decisionId
-        ? `decisionId=${input.decisionId ?? row.decisionId}`
-        : null,
-      plan.documentId ? `documentId=${plan.documentId}` : null,
-      plan.revisionId ? `revisionId=${plan.revisionId}` : null,
-      prNumber != null ? `prNumber=${prNumber}` : null,
-      commitSha ? `commitSha=${commitSha}` : null,
-      detail ? `detail=${detail}` : null,
-    ]
-      .filter(Boolean)
-      .join("\n");
+  const factsBlock = [
+    `publication outcome=${status}`,
+    `attemptId=${input.attemptId}`,
+    input.decisionId || row.decisionId
+      ? `decisionId=${input.decisionId ?? row.decisionId}`
+      : null,
+    plan.documentId ? `documentId=${plan.documentId}` : null,
+    plan.revisionId ? `revisionId=${plan.revisionId}` : null,
+    documentTitle ? `title=${documentTitle}` : null,
+    revisionNumber != null ? `revisionNumber=${revisionNumber}` : null,
+    repoName ? `repository=${repoName}` : null,
+    branchName ? `branch=${branchName}` : null,
+    plan.targetPath?.trim() ? `path=${plan.targetPath.trim()}` : null,
+    prNumber != null ? `prNumber=${prNumber}` : null,
+    commitSha ? `commitSha=${commitSha}` : null,
+    detail ? `detail=${detail}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
 
-    restitution = canonical;
-    try {
-      const continued = await cognitiveContinueFromFacts({
-        userText:
-          "L'autorisation Pilote a été accordée et l'effet de publication a été traité. Restitue le résultat.",
-        factsBlock,
-        contextSnippets: [],
-        toolScope: plan.preparationId
-          ? {
-              pilotId: input.pilotId,
-              preparationId: plan.preparationId,
-              projectId: input.projectId,
-              operationId: `mission-resume:${input.attemptId}`,
-            }
-          : undefined,
-      });
-      if (continued.status === "COMPLETE" && continued.content.trim()) {
-        restitution = composePublicationEffectRestitution({
-          priorContent: continued.content.trim(),
-          effect: {
-            attempted: true,
-            outcome: "UNKNOWN",
-            reason: detail ?? status,
-            documentTitle,
-            revisionNumber,
-          },
-        });
-        cognitiveContinue = "DELIVERED";
-      }
-    } catch {
-      cognitiveContinue = "CANONICAL";
+  let restitution = "";
+  let cognitiveContinue: "DELIVERED" | "CANONICAL" | "SKIPPED" = "SKIPPED";
+  try {
+    const continued = await cognitiveContinueFromFacts({
+      userText:
+        "L'autorisation Pilote a été accordée et l'effet de publication a été traité. Restitue le résultat.",
+      factsBlock,
+      contextSnippets: [],
+    });
+    if (continued.status === "COMPLETE" && continued.content.trim()) {
+      restitution = continued.content.trim();
+      cognitiveContinue = "DELIVERED";
     }
+  } catch {
+    cognitiveContinue = "SKIPPED";
   }
 
   let conversationMessageId: string | null = resultPayload.missionResumeMessageId ?? null;
-  if (plan.preparationId && input.persistAssistantMessage !== false) {
+  if (plan.preparationId && input.persistAssistantMessage !== false && restitution.trim()) {
     try {
       conversationMessageId = await appendAssistantMissionMessage({
         pilotId: input.pilotId,

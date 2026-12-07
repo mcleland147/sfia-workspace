@@ -37,9 +37,6 @@ import { listMessages, postUserMessageAndNora } from "@/domains/conversation/ser
 import * as documentService from "@/domains/document/service";
 import { listDocuments, savePreparationDocument } from "@/domains/document/service";
 import {
-  hasCompetingTransactionalClaim,
-} from "@/domains/conversation/document-act";
-import {
   capitalizeAcquis,
   ensureSubject,
   selectRelevantKnowledgeContext,
@@ -251,19 +248,13 @@ describe("Global Nora/Studio intent continuity (PG)", () => {
     // S03: soft ACK + structured AVAILABLE; no competing claim; PG row present.
     const msgs = await listMessages(pilotId, preparationId);
     const assistant = [...msgs].reverse().find((m) => m.role === "assistant");
-    expect(assistant?.content).toMatch(/Résultat d'enregistrement|Nouvelle version disponible/i);
+    expect(assistant?.content).toMatch(/restitution à partir des faits reçus/);
+    expect(assistant?.content).toMatch(/status=AVAILABLE/);
+    expect(assistant?.content).toContain(`documentId=${cont.documentSave?.documentId}`);
+    expect(assistant?.content).not.toMatch(/Résultat d'enregistrement|Nouvelle version disponible|Résultat applicatif/);
     expect(cont.documentSave?.status).toBe("AVAILABLE");
     expect(cont.documentSave?.documentId).toBeTruthy();
     expect(cont.documentSave?.revisionId).toBeTruthy();
-    expect(
-      hasCompetingTransactionalClaim(assistant?.content ?? "", {
-        act: "CREATE",
-        status: "AVAILABLE",
-        documentId: cont.documentSave?.documentId,
-        revisionId: cont.documentSave?.revisionId,
-        revisionNumber: cont.documentSave?.revisionNumber,
-      }),
-    ).toBe(false);
   });
 
   afterEach(() => {
@@ -318,10 +309,9 @@ describe("Global Nora/Studio intent continuity (PG)", () => {
 
     const msgs = await listMessages(pilotId, preparationId);
     const assistant = [...msgs].reverse().find((m) => m.role === "assistant");
-    // Soft ACK for uncertain truth — never collapse to FAILED success claim.
-    expect(assistant?.content).toMatch(
-      /Résultat d'enregistrement|encore incertain|Aucun succès d'écriture/i,
-    );
+    expect(assistant?.content).toMatch(/restitution à partir des faits reçus/);
+    expect(assistant?.content).toMatch(/status=UNKNOWN/);
+    expect(assistant?.content).not.toMatch(/Résultat d'enregistrement|Nouvelle version disponible/);
     expect(cont.documentSave?.status).toBe("UNKNOWN");
     expect(assistant?.content).not.toMatch(/Nouvelle version disponible/i);
     expect(assistant?.content).not.toMatch(/Statut observé:\s*FAILED/i);

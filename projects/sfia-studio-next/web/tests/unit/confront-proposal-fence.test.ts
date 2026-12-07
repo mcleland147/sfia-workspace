@@ -11,7 +11,6 @@ import {
   serializeProposalFence,
 } from "@/domains/conversation/document-command";
 import {
-  appendDocumentEffectAck,
   extractContractualDocumentProposal,
   LEGACY_UNTITLED_DOCUMENT_TITLE,
 } from "@/domains/conversation/document-act";
@@ -335,42 +334,5 @@ SOURCE-CANARI-BETA-73
       ok: false,
       reason: "PROPOSAL_SOURCE_CONFLICT",
     });
-  });
-});
-
-describe("P3 ACK + fence integrity", () => {
-  it("QA-06: fence remains extractable after ACK", () => {
-    const authority = authorityOf("AckDoc", "# AckDoc\n\nParagraphe un.\n\nParagraphe deux.\n");
-    const fence = serializeProposalFence(authority);
-    const assistant = `Voici la proposition.\n\n${fence}`;
-    const composed = appendDocumentEffectAck(assistant, {
-      act: "CREATE",
-      status: "NOT_EXECUTED",
-      reason: "PROPOSAL_SOURCE_CONFLICT",
-    });
-    expect(composed).not.toMatch(/Studio a exécuté l'acte documentaire/);
-    expect(composed).toMatch(/Aucun enregistrement documentaire/i);
-    expect(composed).not.toMatch(/NOT_EXECUTED/);
-    const again = extractContractualDocumentProposal(composed);
-    expect(again.ok).toBe(true);
-    if (!again.ok) throw new Error(again.reason);
-    expect(again.title).toBe(authority.title);
-    expect(again.content).toBe(authority.contentMarkdown);
-  });
-
-  it("QA-16: AVAILABLE ACK still allows fence extract", () => {
-    const authority = authorityOf("Ok", "# Ok\n\nBody\n");
-    const fence = serializeProposalFence(authority);
-    const composed = appendDocumentEffectAck(`Intro\n\n${fence}`, {
-      act: "CREATE",
-      status: "AVAILABLE",
-      documentId: "doc_1",
-      revisionId: "rev_1",
-      revisionNumber: 1,
-    });
-    const again = extractContractualDocumentProposal(composed);
-    expect(again.ok).toBe(true);
-    if (!again.ok) throw new Error(again.reason);
-    expect(again.content).toBe(authority.contentMarkdown);
   });
 });

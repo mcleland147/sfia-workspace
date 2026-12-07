@@ -2,7 +2,11 @@
 
 Date : 07/12/2026. Version 0.3. Document opérationnel, non normatif.
 
-## Voix de Nora — 07/12/2026
+## Voix de Nora — 07/12/2026, complétion
+
+Les compositions Studio ne sont plus ajoutées au corps de Nora : document, pilotage, capitalisation, publication, note d'activité, clôture de mission. Les faits du tour lui sont rendus par un seul appel de la poursuite existante, sans outil, donc sans nouvel effet. Si cet appel n'aboutit pas, son texte antérieur reste et un bandeau dit que la restitution n'a pas intégré le résultat. Une interruption sans texte reste le bandeau « La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange. » Les messages historiques ne sont pas réécrits. Un masquage de confidentialité ou un suivi technique de mission s'affiche comme information système.
+
+## Voix de Nora — 07/12/2026, premier retrait
 
 Les replis à la première personne ne sont plus le texte de la bulle. Une interruption affiche « La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange. » hors de la bulle. Les lectures observées restent dans le journal d'outils. Après un document enregistré, Nora peut encore recevoir les faits par la poursuite existante. Si cette poursuite n'aboutit pas, Studio ne la remplace plus par une restitution rédigée.
 

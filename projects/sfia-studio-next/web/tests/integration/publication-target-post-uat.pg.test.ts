@@ -27,7 +27,8 @@ import {
   confirmPublicationDocumentWithD4,
   resolvePublicationDocumentTarget,
 } from "@/domains/conversation/publication-document-target";
-import { composePublicationEffectRestitution } from "@/domains/conversation/publication-effect-restitution";
+import { publicationWriteGate } from "@/domains/conversation/publication-effect-restitution";
+import { applicativeFactsForNora } from "@/domains/conversation/mission-continuity";
 import { registerCreateDocumentTitled } from "../helpers/semantic-fixture-envelopes";
 
 async function seedPilot(label: string) {
@@ -208,18 +209,17 @@ describe("POST-UAT publication target + WRITE-off (PG / SCRIPTED)", () => {
     process.env.STUDIO_GITHUB_PROVIDER = "real";
     delete process.env.STUDIO_GITHUB_ALLOW_MUTATIONS;
 
-    const narrative = composePublicationEffectRestitution({
-      priorContent: "Je publie le document sur GitHub. La publication reste à confirmer par Studio.",
-      effect: {
+    expect(publicationWriteGate().allowed).toBe(false);
+    const narrative = applicativeFactsForNora({
+      publication: {
         attempted: true,
         outcome: "REFUSED_WRITE_DISABLED",
         documentTitle: "Références externes",
         revisionNumber: 2,
       },
     });
-    expect(narrative).toMatch(/n'a pas été effectuée/i);
-    expect(narrative).not.toMatch(/Je publie/i);
-    expect(narrative).not.toMatch(/reste à confirmer/i);
+    expect(narrative).toContain("outcome=REFUSED_WRITE_DISABLED");
+    expect(narrative).not.toMatch(/Je publie|a été publié/);
 
     // Restore SCRIPTED for other suites in-process
     process.env.STUDIO_GITHUB_PROVIDER = prevProvider ?? "scripted";
