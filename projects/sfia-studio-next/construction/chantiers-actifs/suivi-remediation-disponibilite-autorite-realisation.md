@@ -6,6 +6,12 @@ Date : 07/12/2026. Version 0.3. Document opérationnel, non normatif.
 
 Décision Morris : une révision documentaire postérieure ne rend pas un contrat inapplicable. Le Pilote décide, avec le conseil de Nora. Le contrôle résiduel `assessDeterminingD4Dependencies` est retiré. Il n'avait plus d'appelant sur le parcours nominal. Les droits d'accès aux documents, l'empreinte du contrat, sa version courante et les contrôles D6 non documentaires restent. R24 : SUPERSEDED BY MORRIS DECISION. Les décisions normatives et le SEF ne sont pas réécrits dans ce cycle.
 
+## Continuité d'origine — 07/12/2026
+
+Le journal DEV du candidat `701a6e9e` enregistre `Invalid origin: http://localhost:3100` puis un décalage d'état Better Auth. L'origine configurée est `http://127.0.0.1:3100`. Une demande arrivée sur `localhost` ne porte pas le cookie de session de `127.0.0.1`, donc l'autorisation GitHub App ne démarre pas. Le correctif redirige uniquement l'autre nom loopback vers l'origine configurée, à port égal. Il n'ajoute pas d'origine de confiance.
+
+Les états OAuth de 11:56 et 12:03 ont été consommés. Une autorisation `CONNECTED` a été enregistrée à 12:03:32, juste après la révocation de 12:03:27. Le clic de 12:09 n'a pas créé d'état : la demande n'a pas atteint une session valide. Le message d'interface affiche désormais la cause non sensible renvoyée par Studio ou par le retour OAuth.
+
 ## Authentification DEV
 
 Pour la qualification GitHub par Morris, le runtime DEV est démarré avec `STUDIO_DEV_TEST_LOGIN=0` et `STUDIO_DEV_AUTO_SESSION=0`. Le code des sessions de test reste en place. Le retour arrière de configuration est de remettre ces deux valeurs à `1` et de redémarrer DEV. Cela ne constitue pas une preuve du callback OAuth.

@@ -40,6 +40,35 @@ function statusBanner(status: string): { tone: "ok" | "warn"; text: string } {
   }
 }
 
+function safeIntegrationNotice(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const text = value.trim().replace(/\s+/g, " ");
+  if (!text || text.length > 180) return null;
+  if (/token|secret|verifier|cookie|bearer|password/i.test(text)) return null;
+  return text;
+}
+
+export function integrationCallbackMessage(code: string | null): string | null {
+  switch (code) {
+    case "access_denied":
+      return "GitHub n'a pas confirmé cette autorisation.";
+    case "session_mismatch":
+      return "La session Studio ne correspond plus à cette demande. Recommencez depuis cette page.";
+    case "invalid_state":
+      return "Cette demande d'autorisation a expiré. Recommencez.";
+    case "missing_code":
+      return "GitHub n'a pas renvoyé de confirmation. Recommencez.";
+    case "not_configured":
+      return "La connexion GitHub App n'est pas configurée sur cet environnement.";
+    case "conflict":
+      return "Cette demande a déjà été utilisée. Recommencez.";
+    case "failed":
+      return "La connexion GitHub n'a pas abouti. Recommencez depuis la même adresse.";
+    default:
+      return null;
+  }
+}
+
 const SCOPE_CARDS: Array<{ title: string; body: string }> = [
   {
     title: "Votre compte GitHub",
@@ -68,6 +97,9 @@ export function IntegrationsPanel() {
 
   useEffect(() => {
     void refresh();
+    const error = new URLSearchParams(window.location.search).get("error");
+    const text = integrationCallbackMessage(error);
+    if (text) setMessage(text);
   }, [refresh]);
 
   async function connect() {
@@ -79,9 +111,9 @@ export function IntegrationsPanel() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ returnPath: "/settings/integrations" }),
       });
-      const j = await res.json();
-      if (!j.authorizeUrl && !j.state) {
-        setMessage("Impossible de démarrer l'autorisation");
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || (!j.authorizeUrl && !j.state)) {
+        setMessage(safeIntegrationNotice(j.message) ?? "Impossible de démarrer l'autorisation. Restez sur l'adresse affichée dans la barre du navigateur, puis reconnectez-vous si la session a changé.");
         return;
       }
       // SCRIPTED complete only when server chose flow=scripted.

@@ -1,4 +1,10 @@
-## ÉTAT COURANT — 07/12/2026 — retrait R24 et mire nominale DEV
+## ÉTAT COURANT — 07/12/2026 — continuité d'origine DEV
+
+Base immédiate `701a6e9e2ff88c7f8b61d8c169d16630d3f6f00b`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+`localhost:3100` est ramené vers l'origine configurée `http://127.0.0.1:3100`. Les sessions de test restent désactivées. L'application GitHub externe n'est pas modifiée. RECETTE n'est pas modifiée. Le consentement OAuth réel reste à reprendre par Morris.
+
+## Checkpoint — 07/12/2026 — retrait R24 et mire nominale DEV
 
 Base immédiate `c1d7707068cdfd3624ef9e2fac2d0fa3ccfd20e2`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
 
