@@ -33,6 +33,7 @@ import {
   listRecordedDocumentPublications,
   readProjectDocumentRevision,
 } from "@/domains/conversation/d4-read-tools";
+import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import { canonicalContractProduction } from "@/domains/conversation/cursor-contract-production-tool";
 import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
 import { getTechnicalContract, listTechnicalContracts } from "@/domains/execution/technical-contract";
@@ -304,6 +305,7 @@ describe("recorded document publications (PG / scripted)", () => {
     });
     expect(removed.publications.find((item) => item.commitSha === hiddenSha)?.currentAccess).toBe("unavailable");
 
+    const journal = createToolSourceJournal();
     const tight = await readProjectDocumentRevision(
       {
         pilotId: owner.pilotId,
@@ -311,6 +313,7 @@ describe("recorded document publications (PG / scripted)", () => {
         operationId: "op_budget",
         generationId: "gen_budget",
         budget: { remainingCalls: 2, remainingChars: 280 },
+        sourceJournal: journal,
       },
       { documentId, revisionId: hiddenRevision, maxChars: 40 },
     );
@@ -319,6 +322,10 @@ describe("recorded document publications (PG / scripted)", () => {
     expect(tight.publications.truncated).toBe(true);
     expect(tight.publications.note).toMatch(/budget/);
     expect(tight.publications.publications.length).toBeLessThan(20);
+    const journaled = journal.entries.find((entry) => entry.ref.includes(documentId));
+    expect(journaled?.coverage).not.toBe("CONSULTED");
+    if (!tight.contentExcerpt) expect(journaled?.notes).toBe("EXTRAIT_NON_RESTITUE");
+    else expect(journaled?.coverage).toBe("PARTIAL");
   });
 
   it("records observed sources on the native contract and keeps them in version 2", async () => {

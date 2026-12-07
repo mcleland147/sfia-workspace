@@ -1615,6 +1615,7 @@ export function CursorRealizationSurface(props: {
                               ? "Contrats sans intervention identifiée"
                               : intervention?.title || "Intervention"}
                           </span>
+                          <span className="fig-tree-meta">Intervention</span>
                           <span className="fig-tree-meta-line">
                             <span className="fig-tree-meta">
                               {intervention ? interventionStatusLabel(intervention.status) : "Rattachement non identifié"}
@@ -1665,8 +1666,11 @@ export function CursorRealizationSurface(props: {
                               <span className="fig-tree-chevron" aria-hidden="true" />
                               <span className="fig-tree-body">
                               <span className="fig-tree-title" title={current?.body.title || "Contrat"}>
-                                {current?.body.title || "Contrat"}
+                                {intervention?.title && current?.body.title === intervention.title
+                                  ? "Mandat de cette intervention"
+                                  : current?.body.title || "Contrat"}
                               </span>
+                              <span className="fig-tree-meta">Contrat</span>
                               <span className="fig-tree-meta-line">
                               <span className="fig-tree-meta">
                                 {head.visibleCount === head.totalCount

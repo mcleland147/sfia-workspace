@@ -898,7 +898,16 @@ export async function readProjectDocumentRevision(
     revisionId: input.publicationRevisionId,
   });
   const fitted = fitPublicationBudget(scope.budget.remainingChars, result, listed);
-  const charsCharged = chargeBudget(scope, fitted.payload);
+  const excerpt = typeof fitted.payload.contentExcerpt === "string" ? fitted.payload.contentExcerpt : "";
+  const returnedCoverage: ToolCoverage =
+    excerpt.length === 0 ? "EMPTY" : excerpt.length < trimmed.text.length ? "PARTIAL" : readCoverage;
+  const returned = {
+    ...fitted.payload,
+    coverage: returnedCoverage,
+    complete: returnedCoverage === "COMPLETE",
+    contentExcerpt: excerpt,
+  };
+  const charsCharged = chargeBudget(scope, returned);
 
   emitObs({
     event_name: "d4.tool.read_project_document_revision",
@@ -909,28 +918,24 @@ export async function readProjectDocumentRevision(
     resource_ref: `document:${owned.id}`,
     source_version: `v${rev.revisionNumber}`,
     meta: {
-      chars_returned: trimmed.text.length,
+      chars_returned: excerpt.length,
       chars_charged: charsCharged,
-      coverage: trimmed.coverage,
+      coverage: returnedCoverage,
       revision_status: rev.status,
     },
   });
 
-  // Body actually returned → CONSULTED (or PARTIAL/STALE from tool coverage).
   recordToolSource(scope.sourceJournal, {
     kind: "D4",
     ref: result.resource_ref,
     title: owned.title,
     versionOrSha: `v${rev.revisionNumber}`,
-    coverage: readCoverage,
-    ranges:
-      trimmed.text.length > 0
-        ? [`c:${offset}-${offset + trimmed.text.length - 1}`]
-        : undefined,
-    notes: boundedDocumentReadNote(trimmed.text),
+    coverage: returnedCoverage,
+    ranges: excerpt.length > 0 ? [`c:${offset}-${offset + excerpt.length - 1}`] : undefined,
+    notes: excerpt.length > 0 ? boundedDocumentReadNote(excerpt) : "EXTRAIT_NON_RESTITUE",
   });
 
-  return { ...fitted.payload, charsCharged };
+  return { ...returned, charsCharged };
 }
 
 /**

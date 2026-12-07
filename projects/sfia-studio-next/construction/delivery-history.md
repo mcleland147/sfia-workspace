@@ -1,4 +1,10 @@
-## ÉTAT COURANT — 07/12/2026 — reprise du socle contractuel
+## ÉTAT COURANT — 07/12/2026 — expérience et continuité du contrat
+
+Base immédiate `8767c39ae39c7244a3adf2c8d88965d6330d70b0`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. DEV et RECETTE non remplacés.
+
+Cycle 2 : la couverture documentaire suit le texte renvoyé. Le registre distingue intervention, contrat, version et tentative. La rubrique 5 lit `volets.realizationSources` sans inventer de liste historique. Une activité terminée n'est plus affichée suspendue pour une étape annoncée non close. Comparaison Figma non produite. R24 et les preuves naturelles restent ouvertes.
+
+## Checkpoint — 07/12/2026 — reprise du socle contractuel
 
 Base immédiate `3b4dc3dd9becc520d08ed6c508676ced487408d0`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. DEV et RECETTE non remplacés.
 

@@ -40,6 +40,7 @@ export type ContractViewerModel = {
     stopConditions: string;
     proofsSources: string;
     integrity: string;
+    realizationSources?: string[];
   };
   instructionText: string;
   risks: string[];
@@ -73,7 +74,7 @@ export type ContractViewerModel = {
 };
 
 const VOLET_META: Array<{
-  key: keyof ContractViewerModel["volets"];
+  key: Exclude<keyof ContractViewerModel["volets"], "realizationSources">;
   label: string;
 }> = [
   { key: "mission", label: "1 · Mission et résultats" },
@@ -307,6 +308,15 @@ export function ContractViewer(props: {
                         empty="Aucune preuve attendue n'est indiquée."
                         testId="contract-proofs"
                       />
+                      <Lines
+                        title="Sources nécessaires à Cursor"
+                        items={c.volets.realizationSources}
+                        empty="Aucune source de réalisation n'est enregistrée sur cette version."
+                        testId="contract-realization-sources"
+                      />
+                      <p data-testid="contract-source-limit">
+                        {"Une source consultée par Nora n'est pas une obligation de lecture pour Cursor. Une source nécessaire n'est pas une restriction opposable."}
+                      </p>
                       <Lines
                         title="Rapport SDK"
                         items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.sdkReport] : []}

@@ -72,16 +72,19 @@ export function NoraLiveActivity(props: {
   const anyFailed = groups.some((g) => g.state === "failed");
   const anyLimited = groups.some((g) => g.state === "limited");
   const anyCurrent = groups.some((g) => g.state === "current" || g.state === "pending");
+  const turnSettled = last?.nature === "COMPLETED" || last?.status === "COMPLETED";
   const badge = !active
     ? anyFailed
       ? "Échec"
       : anyLimited
         ? "Partiel"
-        : anyCurrent
-          ? "Suspendu"
-          : last?.status === "FAILED" || last?.nature === "UNCERTAIN"
-            ? "Limite"
-            : "Terminé"
+        : last?.status === "FAILED" || last?.nature === "UNCERTAIN"
+          ? "Limite"
+          : turnSettled
+            ? "Terminé"
+            : anyCurrent
+              ? "Suspendu"
+              : "Terminé"
     : last?.status === "FAILED" || last?.nature === "UNCERTAIN"
       ? "Limite"
       : last?.status === "LIMITED"
