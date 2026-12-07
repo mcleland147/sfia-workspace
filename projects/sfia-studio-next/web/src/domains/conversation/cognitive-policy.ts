@@ -311,6 +311,8 @@ export type CognitivePolicy = {
     | "public_web_search"
     | "public_web_open_page"
     | "consult_cognitive_guidance"
+    | "list_project_contracts"
+    | "read_project_contract"
   >;
   budgets: BudgetLimits;
   reasonCodes: string[];
@@ -515,6 +517,8 @@ export function buildCognitivePolicy(
     "public_web_search",
     "public_web_open_page",
     "consult_cognitive_guidance",
+    "list_project_contracts",
+    "read_project_contract",
   ];
 
   const reasonCodes = [

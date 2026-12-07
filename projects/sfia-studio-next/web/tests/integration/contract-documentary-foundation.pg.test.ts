@@ -37,6 +37,7 @@ import { createToolSourceJournal } from "@/domains/conversation/tool-source-jour
 import { canonicalContractProduction } from "@/domains/conversation/cursor-contract-production-tool";
 import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
 import { getTechnicalContract, listTechnicalContracts } from "@/domains/execution/technical-contract";
+import { listProjectContracts, readProjectContract } from "@/domains/conversation/contract-read-tools";
 
 async function seedProject(label: string) {
   resetScriptedStore();
@@ -570,5 +571,134 @@ describe("recorded document publications (PG / scripted)", () => {
     });
     expect(contradictory.prepared).toBeNull();
     expect(contradictory.blockedReason).toMatch(/incompatibles/i);
+  });
+
+  it("discovers a contract beyond the first page, reads it, and confirms the current version without writing", async () => {
+    const owner = await seedProject("socle-read");
+    const production = {
+      productionInstruction:
+        "Construire le composant demandé, avec ses cas limites et ses tests, sans publication distante.",
+      acceptanceCriteria: ["Le composant répond au cas nominal"],
+      desiredOutcome: "Composant livré",
+      title: "Composant de départ",
+      mission: "Construire le composant",
+      willDo: "Construire le composant",
+      expectedResult: "Composant testé",
+      realizationOperation: "first" as const,
+    };
+    const created = [];
+    for (let index = 0; index < 21; index += 1) {
+      const turn = newId("tcmd");
+      const result = await bridgeNoraTurnToContractPreparation({
+        pilotId: owner.pilotId,
+        projectId: owner.projectId,
+        preparationId: owner.preparationId,
+        conversationId: newId("conv"),
+        turnCommandId: turn,
+        userText: `Mission ${index}`,
+        attemptPrepare: true,
+        canonicalProduction: canonicalContractProduction({
+          ...production,
+          title: `Composant ${index}`,
+          productionInstruction: `Construire le composant ${index}, avec ses cas limites et ses tests, sans publication distante.`,
+          realizationOperation: index === 0 ? "first" : "new_mission",
+        }),
+      });
+      expect(result.prepared?.contractId).toBeTruthy();
+      created.push(result.prepared!);
+    }
+    const firstPage = await listProjectContracts({ pilotId: owner.pilotId, projectId: owner.projectId, offset: 0 });
+    expect(firstPage.total).toBe(21);
+    expect(firstPage.returned).toBe(20);
+    expect(firstPage.remaining).toBe(1);
+    expect(firstPage.coverage).toBe("PAGE");
+    const secondPage = await listProjectContracts({ pilotId: owner.pilotId, projectId: owner.projectId, offset: 20 });
+    expect(secondPage.returned).toBe(1);
+    expect(secondPage.remaining).toBe(0);
+    const beyond = secondPage.items[0]!;
+    const exact = await readProjectContract({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      contractId: beyond.contractId,
+      part: "instruction",
+    });
+    expect(exact.found).toBe(true);
+    if (!exact.found) return;
+    expect(exact.coverage).toBe("COMPLETE");
+    expect(exact.historical).toBe(false);
+    expect("instruction" in exact && exact.instruction).toContain(beyond.title.replace("Composant ", "composant "));
+
+    const revised = await bridgeNoraTurnToContractPreparation({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      preparationId: owner.preparationId,
+      conversationId: newId("conv"),
+      turnCommandId: newId("tcmd"),
+      userText: "Compléter le premier",
+      attemptPrepare: true,
+      canonicalProduction: canonicalContractProduction({
+        ...production,
+        contractId: created[0]!.contractId,
+        productionInstruction:
+          "Construire le composant 0, avec ses cas limites, ses tests et le motif demandé, sans publication distante.",
+        realizationOperation: "revise",
+      }),
+    });
+    expect(revised.prepared?.version).toBe(2);
+    expect(revised.prepared?.contractKey).toBe(created[0]!.contractKey);
+    const historical = await readProjectContract({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      contractId: created[0]!.contractId,
+      part: "instruction",
+    });
+    expect(historical.found).toBe(true);
+    if (!historical.found) return;
+    expect(historical.historical).toBe(true);
+    expect(historical.version).toBe(1);
+    expect(historical.currentVersion).toBe(2);
+    const before = await listTechnicalContracts({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      contractKey: created[0]!.contractKey,
+    });
+    const confirmed = await bridgeNoraTurnToContractPreparation({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      preparationId: owner.preparationId,
+      conversationId: newId("conv"),
+      turnCommandId: newId("tcmd"),
+      userText: "Le premier contrat couvre déjà la demande",
+      attemptPrepare: true,
+      canonicalProduction: canonicalContractProduction({
+        ...production,
+        contractId: created[0]!.contractId,
+        applicability: "unchanged_applicable",
+        productionInstruction:
+          "Construire le composant 0, avec ses cas limites, ses tests et le motif demandé, sans publication distante.",
+      }),
+    });
+    expect(confirmed.prepared?.contractId).toBe(revised.prepared?.contractId);
+    expect(confirmed.prepared?.version).toBe(2);
+    expect(confirmed.blockedReason).toBeNull();
+    const after = await listTechnicalContracts({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      contractKey: created[0]!.contractKey,
+    });
+    expect(after.map((row) => row.version).sort()).toEqual(before.map((row) => row.version).sort());
+    const other = await listTechnicalContracts({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      contractKey: created[1]!.contractKey,
+    });
+    expect(other.map((row) => row.version)).toEqual([1]);
+    const denied = await readProjectContract({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      contractId: created[0]!.contractId,
+      contractKey: created[1]!.contractKey,
+    });
+    expect(denied.found).toBe(false);
   });
 });

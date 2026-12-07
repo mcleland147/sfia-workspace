@@ -68,6 +68,8 @@ export type ContractViewerModel = {
     restitutionFolderRule?: string | null;
     publicationOps?: string[];
     businessMutation?: boolean;
+    gitEffect?: "read" | "mutate" | "none" | null;
+    authorityGap?: string | null;
   } | null;
   blockedReasons?: string[];
   supersedesContractId?: string | null;
@@ -323,6 +325,9 @@ export function ContractViewer(props: {
                         empty="Aucune source de réalisation n'est enregistrée sur cette version."
                         testId="contract-realization-sources"
                       />
+                      <p data-testid="contract-restitution-roles">
+                        {"Trois restitutions restent distinctes : le rapport de réalisation, la revue détaillée, et les productions Git. Elles n'élargissent pas le mandat."}
+                      </p>
                       <details data-testid="contract-technical-details">
                         <summary>Détails techniques</summary>
                         <p data-testid="contract-source-limit">

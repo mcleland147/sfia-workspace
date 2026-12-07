@@ -1,5 +1,9 @@
 # As-built — expérience et continuité du contrat
 
+## Découverte et lecture — 07/12/2026
+
+Base immédiate `aa24112b81ceb8a0d978cb02ed8b76b233e89721`. `list_project_contracts` pagine le registre du projet. `read_project_contract` relit une version exacte. Une page incomplète indique le reste. Un volume au-dessus du budget n'est pas tronqué en silence. Ces lectures n'écrivent rien. Un identifiant historique confirme le contrat logique courant sans créer de version et sans modifier la version lue. L'axe conversationnel reste différé.
+
 ## Correctif après qualification DEV — 07/12/2026
 
 Base immédiate `8180a721ecb3dc7ea1dedae2ec01cc8cda8d4737`. Version technique `0.0.0-dev`. Schéma 032. NO RELEASE. Le SHA est celui du commit qui contient ce fichier. DEV et RECETTE ne sont pas basculés par ce correctif.

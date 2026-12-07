@@ -250,7 +250,7 @@ export function draftBodyFromInvestigation(
         partialLine,
         discoveredLine,
         realizationSources.length
-          ? `Sources nécessaires à la réalisation : ${realizationSources.join("; ")}`
+          ? "Sources nécessaires à la réalisation : reprises dans le tableau de cette version."
           : "Sources nécessaires à la réalisation : voir l'instruction technique.",
       ]
         .filter(Boolean)
@@ -371,6 +371,29 @@ export type NoraContractBridgeResult = {
   cursorRedispatch: false;
 };
 
+async function resolveStatedContractIdentity(input: {
+  pilotId: string;
+  projectId: string;
+  contractKey: string | null;
+  contractId: string | null;
+}): Promise<{ ok: true; contractKey: string | null } | { ok: false; blockedReason: string }> {
+  if (!input.contractId) return { ok: true, contractKey: input.contractKey };
+  try {
+    const { getTechnicalContract } = await import("@/domains/execution/technical-contract");
+    const found = await getTechnicalContract({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      contractId: input.contractId,
+    });
+    if (input.contractKey && input.contractKey !== found.contractKey) {
+      return { ok: false, blockedReason: "Références incompatibles — aucune création" };
+    }
+    return { ok: true, contractKey: found.contractKey };
+  } catch {
+    return { ok: false, blockedReason: "Contrat introuvable dans ce projet — aucune création" };
+  }
+}
+
 export async function bridgeNoraTurnToContractPreparation(
   input: NoraContractBridgeInput,
 ): Promise<NoraContractBridgeResult> {
@@ -390,26 +413,40 @@ export async function bridgeNoraTurnToContractPreparation(
 
   const unchanged =
     canonical.applicability === "unchanged_applicable" || input.applicability === "unchanged_applicable";
-  if (!input.attemptPrepare || unchanged) {
-    if (!unchanged) {
-      return {
-        intentDetected,
-        correctiveIntent,
-        investigation: null,
-        prepared: null,
-        blockedReason: "Préparation non engagée.",
-        cursorRedispatch: false,
-      };
-    }
+  if (!input.attemptPrepare && !unchanged) {
+    return {
+      intentDetected,
+      correctiveIntent,
+      investigation: null,
+      prepared: null,
+      blockedReason: "Préparation non engagée.",
+      cursorRedispatch: false,
+    };
+  }
+  const stated = await resolveStatedContractIdentity({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    contractKey: canonical.contractKey ?? input.contractKey ?? null,
+    contractId: canonical.contractId ?? input.contractId ?? null,
+  });
+  if (!stated.ok) {
+    return {
+      intentDetected,
+      correctiveIntent,
+      investigation: null,
+      prepared: null,
+      blockedReason: stated.blockedReason,
+      cursorRedispatch: false,
+    };
+  }
+  if (unchanged) {
     const { listTechnicalContracts } = await import("@/domains/execution/technical-contract");
     const listed = await listTechnicalContracts({
       pilotId: input.pilotId,
       projectId: input.projectId,
-      ...(canonical.contractKey || input.contractKey
-        ? { contractKey: canonical.contractKey ?? input.contractKey ?? undefined }
-        : {}),
+      ...(stated.contractKey ? { contractKey: stated.contractKey } : {}),
     });
-    const inPreparation = canonical.contractKey || input.contractKey
+    const inPreparation = stated.contractKey
       ? listed
       : listed.filter((row) => row.preparationId === input.preparationId);
     const keys = [...new Set(inPreparation.map((row) => row.contractKey))];
@@ -475,38 +512,7 @@ export async function bridgeNoraTurnToContractPreparation(
   const { resolvePreparationContractKey } = await import(
     "@/domains/execution/realization-continuity"
   );
-  let attachedKey = canonical.contractKey ?? input.contractKey ?? null;
-  const statedContractId = canonical.contractId ?? input.contractId ?? null;
-  if (statedContractId) {
-    try {
-      const { getTechnicalContract } = await import("@/domains/execution/technical-contract");
-      const found = await getTechnicalContract({
-        pilotId: input.pilotId,
-        projectId: input.projectId,
-        contractId: statedContractId,
-      });
-      if (attachedKey && attachedKey !== found.contractKey) {
-        return {
-          intentDetected,
-          correctiveIntent,
-          investigation: null,
-          prepared: null,
-          blockedReason: "Références incompatibles — aucune création",
-          cursorRedispatch: false,
-        };
-      }
-      attachedKey = found.contractKey;
-    } catch {
-      return {
-        intentDetected,
-        correctiveIntent,
-        investigation: null,
-        prepared: null,
-        blockedReason: "Contrat introuvable dans ce projet — aucune création",
-        cursorRedispatch: false,
-      };
-    }
-  }
+  const attachedKey = stated.contractKey;
   let resolved: Awaited<ReturnType<typeof resolvePreparationContractKey>>;
   try {
     resolved = await resolvePreparationContractKey({

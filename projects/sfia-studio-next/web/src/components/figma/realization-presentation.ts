@@ -130,15 +130,32 @@ export function gitScopeLabel(scope: {
   repositoryFullName?: string | null;
   restitutionFolderRule?: string | null;
   businessMutation?: boolean;
+  gitEffect?: "read" | "mutate" | "none" | null;
+  publicationOps?: string[] | null;
+  authorityGap?: string | null;
 } | null | undefined): string {
   if (!scope) return "La destination Git n'est pas au contrat.";
-  if (scope.determinantUnknown) return "Le besoin Git de la mission n'est pas encore établi.";
+  if (scope.determinantUnknown) return "Le besoin Git de la mission n'est pas encore établi. Aucune publication n'est autorisée.";
   const name = scope.repositoryFullName?.trim();
-  if (!name) return "Le dépôt autorisé rattaché au projet n'est pas établi.";
-  const mutation = "businessMutation" in scope && scope.businessMutation;
-  return mutation
-    ? `Dépôt autorisé : ${name}. La mission modifie ce dépôt. Cursor choisit la branche et les chemins dans ce dépôt.`
-    : `Dépôt autorisé : ${name}. La mission ne modifie pas ce dépôt. La restitution est publiée dans ce dépôt.`;
+  const ops = scope.publicationOps ?? [];
+  if (!name) {
+    return scope.required
+      ? "Le dépôt n'est pas établi. Cette absence n'est pas une révocation et n'autorise aucune publication."
+      : "Git n'est pas requis pour cette mission. Aucune publication n'est établie.";
+  }
+  if (scope.authorityGap) {
+    return `Dépôt indiqué : ${name}. L'accès n'est pas établi. Aucune publication n'est autorisée par cette mention.`;
+  }
+  if (scope.gitEffect === "read") {
+    return `Dépôt : ${name}. La mission consulte ou travaille à partir de ce dépôt. Aucune publication distante n'est autorisée.`;
+  }
+  if (scope.gitEffect === "mutate" || scope.businessMutation) {
+    return `Dépôt : ${name}. La mission déclare une modification de ce dépôt. Une opération autorisable n'est pas une autorisation effective.`;
+  }
+  if (ops.length > 0) {
+    return `Dépôt de restitution : ${name}. Des opérations sont autorisables. Elles ne sont pas exécutées d'office.`;
+  }
+  return `Dépôt indiqué : ${name}. Aucune publication distante n'est autorisée.`;
 }
 
 /** Maps a known technical message to a sentence the Pilot can act on. */

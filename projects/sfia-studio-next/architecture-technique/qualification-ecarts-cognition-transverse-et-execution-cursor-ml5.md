@@ -6,6 +6,10 @@ Revue statique de d7308336 : evaluateRealQualificationGate retiré, qualificatio
 
 [Rapport N05 — consolidation et registre de réserves](../validation-qualite/qualification-integree/rapport-qualification-n05-20261206.md). Les sections et checkpoints antérieurs ci-dessous sont historiques à leurs refs ; en cas de divergence d'état, ce checkpoint prime. Aucun nouveau choix de conception ou de réalisation implicite.
 
+## Lecture — 7 décembre 2026
+
+La découverte et la lecture d'un contrat du projet sont disponibles sans écriture. Le contrôle de publication au point d'effet, R24 et la restitution conversationnelle restent hors de ce cycle.
+
 ## Rattachement — 7 décembre 2026
 
 La résolution d'un `contractId` vers la clé du même Pilote et du même projet est livrée. Elle ne choisit pas un contrat à la place de Nora et ne déplace pas l'écriture après le contrôle de propriété. Le contrôle de publication au point d'effet et R24 restent ouverts.

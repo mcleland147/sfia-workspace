@@ -6,6 +6,10 @@ L'expérience nominale reste la consultation libre, la correction par Nora et le
 
 [Rapport N05 — consolidation et registre de réserves](../validation-qualite/qualification-integree/rapport-qualification-n05-20261206.md). Les sections et checkpoints antérieurs ci-dessous sont historiques à leurs refs ; en cas de divergence d'état, ce checkpoint prime. Aucun nouveau choix de conception ou de réalisation implicite.
 
+## Lecture avant révision — 7 décembre 2026
+
+Nora peut découvrir le registre et relire le contrat courant avant de le réviser. La lecture n'est pas une investigation obligatoire. Studio ne choisit pas le contrat à sa place. La restitution conversationnelle du résultat applicatif reste un chantier distinct, différé par Morris après les deux macro-lots de réserves N05.
+
 ## Correctif après qualification — 7 décembre 2026
 
 Nora distingue le sujet de l'intervention et la réalisation confiée. Une révision ponctuelle conserve les exigences encore applicables. Studio affiche les titres produits. Parmi plusieurs contrats, la révision vise l'id ou la clé transmis. Sans cette référence, aucune version n'est créée. Le résultat d'enregistrement reste un fait de Studio, distinct de la préparation décrite par Nora.

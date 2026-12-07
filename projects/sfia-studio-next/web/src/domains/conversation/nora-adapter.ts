@@ -1284,6 +1284,20 @@ async function runLiveWithToolsInner(
     // C18 — typed contract production tool (project-scoped turns).
     if (input.toolScope?.projectId) {
       tools = [...tools, buildCursorContractProductionTool(contractProdJournal)];
+      if (
+        policy.toolAllowlist.includes("list_project_contracts") ||
+        policy.toolAllowlist.includes("read_project_contract")
+      ) {
+        const { buildProjectContractReadTools } = await import("./contract-read-tools");
+        const contractReads = buildProjectContractReadTools({
+          pilotId: input.toolScope.pilotId,
+          projectId: input.toolScope.projectId,
+        }).filter((candidate) => {
+          const name = (candidate as { name?: unknown }).name;
+          return typeof name === "string" && policy.toolAllowlist.includes(name as (typeof policy.toolAllowlist)[number]);
+        });
+        tools = [...tools, ...contractReads];
+      }
     }
     if (
       policy.toolAllowlist.includes("search_conversation_history") ||
@@ -1462,7 +1476,7 @@ async function runLiveWithToolsInner(
     "- L'outil porte l'instruction intégrale, les critères, le résultat attendu et, s'il y a lieu, l'opération et la clé. Sans cet appel, Studio ne crée pas de contrat. replyDraft seul ne crée rien. Un document interne reste d4.create_document ou d4.revise_document. Une publication Git reste d7.prepare_publication, d7.dispatch_publication ou d7.merge_publication.",
     "- Titre : le titre d'intervention nomme le sujet du travail. Le titre du contrat nomme la réalisation confiée. Une révision qui complète le même travail conserve les deux titres. Studio affiche les titres produits et n'en substitue pas un autre.",
     "- productionInstruction décrit ce que Cursor doit réaliser. Tu choisis les chapitres, les listes et la profondeur : objectif, comportements, entrées et sorties, cas limites, tests et livrables. Une révision ponctuelle conserve les exigences, les cas limites, les tests et les limites qui restent applicables, et y ajoute la demande. Tu peux restructurer lorsque la mission change vraiment. Ce n'est pas le récit de la préparation du contrat.",
-    "- Lorsqu'il existe plusieurs contrats, transmettre contractId ou contractKey de celui qui est visé. Sans cette référence, Studio ne choisit pas et n'écrit pas de version. Le retour de l'outil capture les arguments seulement : ne pas dire au Pilote qu'une version est enregistrée. Décrire la préparation. Le résultat d'enregistrement est un fait distinct.",
+    "- Lorsqu'il existe plusieurs contrats, list_project_contracts découvre le registre et read_project_contract relit une version exacte, y compris hors de l'index du contexte et y compris une version historique. Ces lectures n'écrivent rien et ne sont pas une investigation obligatoire. Avant une révision dont le texte n'est pas déjà connu, relire le contrat courant. Transmettre ensuite son contractId ou sa contractKey. Sans cette référence, Studio ne choisit pas et n'écrit pas de version. Le retour de l'outil de préparation capture les arguments seulement : ne pas dire au Pilote qu'une version est enregistrée. Décrire la préparation. Le résultat d'enregistrement est un fait distinct.",
     "- realizationSources cite les références que Cursor doit pouvoir consulter, avec le dépôt, le chemin et le SHA exacts lorsqu'ils sont établis. Une source que tu as seulement consultée n'y figure pas. Ne pas inventer un chemin, un commit ou un contenu. Un SHA de commit n'est pas un SHA de blob.",
     "- Si un document interne est nécessaire à Cursor et qu'aucune publication enregistrée ne le rend disponible, dis-le et propose une publication au Pilote. Utilise la capacité native seulement s'il l'autorise, puis reprends les références réellement produites. Les trois publications récentes du contexte ne sont pas l'historique : read_project_document_revision donne les enregistrements du document, y compris les plus anciens. Une absence d'enregistrement n'est pas la preuve qu'aucune publication n'existe. Une nouvelle révision interne n'invalide pas à elle seule un contrat.",
     "- gitNeed dit si la mission a besoin de Git. gitEffect=read : consulter le dépôt ou travailler à partir de lui. gitEffect=mutate : la mission modifie le dépôt métier. gitNeed=not_required et gitEffect=none : Git n'est pas nécessaire. Exclure une publication distante ne retire pas le besoin de Git : un travail local peut exiger la lecture du dépôt sans aucun push. Cette exclusion se dit dans exclusions ou willNotDo. Une opération autorisable n'est pas une autorisation effective. Une obligation commune de restitution n'élargit pas le mandat.",

@@ -8,6 +8,10 @@ Preuves techniques bornées : [handoff natif](https://github.com/mcleland147/sfi
 
 [Rapport N05 — consolidation et registre de réserves](../../validation-qualite/qualification-integree/rapport-qualification-n05-20261206.md). Les sections et checkpoints antérieurs ci-dessous sont historiques à leurs refs ; en cas de divergence d'état, ce checkpoint prime. Aucun nouveau choix de conception ou de réalisation implicite.
 
+## Lecture contractuelle — 7 décembre 2026
+
+Deux lectures natives, sans écriture : `list_project_contracts` et `read_project_contract`. Elles réutilisent `listTechnicalContracts` et `getTechnicalContract`, limitées au Pilote et au projet. `read_authorized_contract` reste la lecture D8 d'une tentative autorisée. La confirmation `unchanged_applicable` passe par la même résolution d'identité que la révision. Un id historique désigne la ligne logique ; la version courante est confirmée ; la version historique n'est pas écrasée. Les obligations canoniques ne changent pas. L'axe de restitution conversationnelle est différé par Morris.
+
 ## Correctif de rattachement — 7 décembre 2026
 
 L'admission reste `submit_cursor_contract_production`. Lorsqu'il existe plusieurs contrats, Nora reçoit leurs titres, interventions, clés, ids et versions, sans le texte intégral de chacun. Un `contractId` appartenant au Pilote et au projet est traduit vers la `contractKey` de cette version. Studio ne choisit pas un contrat par le titre ni par l'écran affiché. Une clé inconnue, un contrat d'un autre projet, ou un id et une clé incompatibles refusent l'écriture. L'appel capture les arguments et n'écrit pas la version ; l'écriture reste après le contrôle de propriété. Les obligations communes et les empreintes historiques ne sont pas recalculées.

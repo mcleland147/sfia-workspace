@@ -1766,13 +1766,13 @@ export async function postUserMessageAndNora(
           row.body.instructionText,
         ].join("\n");
       } else if (allCurrents.length > 1) {
-        const shown = allCurrents.slice(0, 24);
+        const shown = allCurrents.slice(0, 8);
         const rest = allCurrents.length - shown.length;
         contractTruth = [
-          `Vérité contractuelle : ${allCurrents.length} contrats courants.`,
+          `Vérité contractuelle : index partiel, ${allCurrents.length} contrats courants. Ce n'est pas le registre.`,
           shown.map(identityOf).join("\n"),
-          rest > 0 ? `${rest} autres contrats courants ne sont pas détaillés dans ce tour.` : "",
-          "Pour réviser un contrat, transmettre son id ou sa clé. Le texte intégral n'est pas inclus lorsqu'il y en a plusieurs.",
+          rest > 0 ? `${rest} autres contrats courants sont hors de cet index.` : "",
+          "list_project_contracts découvre la suite. read_project_contract relit une version exacte, courante ou historique, sans l'écrire.",
         ]
           .filter(Boolean)
           .join("\n");
