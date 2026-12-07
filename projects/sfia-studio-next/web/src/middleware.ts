@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { canonicalLoopbackRedirect } from "@/lib/canonical-dev-origin";
+import { canonicalLoopbackRedirect } from "./lib/canonical-dev-origin";
 
 export function middleware(request: NextRequest) {
   const destination = canonicalLoopbackRedirect({

@@ -20,8 +20,18 @@ const nextConfig: NextConfig = {
    * Keep @cursor/sdk external — Turbopack otherwise tries to load
    * `*.js.LICENSE.txt` as modules ("Unknown module type") and breaks
    * realization/attempts routes on surface=execution.
+   * The edge compilation used by middleware still walks the package and
+   * must not parse its declaration source maps.
    */
   serverExternalPackages: ["@cursor/sdk", "pdfjs-dist"],
+  webpack: (config) => {
+    config.plugins.push(
+      new (require("webpack") as typeof import("webpack")).IgnorePlugin({
+        resourceRegExp: /\.d\.ts\.map$/,
+      }),
+    );
+    return config;
+  },
 };
 
 export default nextConfig;
