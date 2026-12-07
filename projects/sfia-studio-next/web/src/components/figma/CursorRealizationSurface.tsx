@@ -443,6 +443,7 @@ export function CursorRealizationSurface(props: {
   const [bilanTab, setBilanTab] = useState<BilanTab>(props.referencePreview?.tab ?? "synthese");
   const [status, setStatus] = useState("");
   const [statusExact, setStatusExact] = useState("");
+  const [executeNotice, setExecuteNotice] = useState("");
   function showPilot(raw: string | null | undefined, fallback?: string) {
     const shown = fallback ?? pilotRealizationMessage(raw);
     setStatus(shown);
@@ -662,6 +663,7 @@ export function CursorRealizationSurface(props: {
     setBusy(true);
     setStatus("");
     setStatusExact("");
+    setExecuteNotice("");
     try {
       const correlationKey = `ml5-${contract.id}-${Date.now()}`;
       const res = await fetch(`/api/projects/${props.projectId}/realization/attempts/prepare`, {
@@ -681,15 +683,22 @@ export function CursorRealizationSurface(props: {
         plan?: { effectProviderMode?: string | null };
       };
       if (!res.ok || !j.attemptId) {
+        const shown = pilotRealizationMessage(j.message ?? j.error);
         showPilot(j.message ?? j.error);
+        setExecuteNotice(shown);
         return;
       }
+      setExecuteNotice("");
       setPendingAttemptId(j.attemptId);
       setPendingOrigin("fresh");
       setPendingMode(j.plan?.effectProviderMode ?? null);
       setSelectedContract(contract);
       setConfirmOpen(true);
       await reload();
+    } catch {
+      const shown = pilotRealizationMessage("");
+      showPilot("");
+      setExecuteNotice(shown);
     } finally {
       setBusy(false);
     }
@@ -821,10 +830,14 @@ export function CursorRealizationSurface(props: {
         refused?: boolean;
       };
       if (!auth.ok) {
+        const shown = pilotRealizationMessage(aj.message ?? aj.error);
         showPilot(aj.message ?? aj.error);
+        setExecuteNotice(shown);
       } else {
+        const shown = authorizationOutcome({ refused: true });
         setStatusExact("");
-        setStatus(authorizationOutcome({ refused: true }));
+        setStatus(shown);
+        setExecuteNotice(shown);
       }
       setConfirmOpen(false);
       setPendingAttemptId(null);
@@ -1505,6 +1518,11 @@ export function CursorRealizationSurface(props: {
                   !selectedIsHistorical ? (
                     <p data-testid="execution-not-applicable">{launchBlock}</p>
                   ) : null}
+                  {executeNotice ? (
+                    <p role="status" data-testid="execution-action-notice" className="fig-cv-meta">
+                      {executeNotice}
+                    </p>
+                  ) : null}
                   {selectedExecutable ? (
                     <button
                       type="button"
@@ -1840,6 +1858,7 @@ export function CursorRealizationSurface(props: {
                   }
                   requestLabel={resumeDecision ? "Reprendre la décision" : "Exécuter"}
                   executeDisabled={busy || (!selectedExecutable && !resumeDecision)}
+                  actionNotice={executeNotice}
                   transmissionNote={contractTransmissionNote(Boolean(resumeDecision))}
                 />
               </>

@@ -411,6 +411,7 @@ export default function ProjectPage() {
   const [travailD6Origin, setTravailD6Origin] = useState<"fresh" | "resume" | null>(null);
   const [travailD6Mode, setTravailD6Mode] = useState<string | null>(null);
   const [travailD6Busy, setTravailD6Busy] = useState(false);
+  const [contractActionNotice, setContractActionNotice] = useState("");
   const [contractAttempts, setContractAttempts] = useState<DecisionAttempt[]>([]);
   useEffect(() => {
     if (!contractViewer) {
@@ -1211,7 +1212,7 @@ export default function ProjectPage() {
     if (!contractViewer || !contractStatusAdmitsExecution(contractViewer.status ?? "") || contractViewer.historical) return;
     if (contractLaunchBlocked(contractViewer)) return;
     setTravailD6Busy(true);
-    setStatus("");
+    setContractActionNotice("");
     try {
       const correlationKey = `ml5-travail-${contractViewer.contractId}-${Date.now()}`;
       const res = await fetch(
@@ -1234,12 +1235,15 @@ export default function ProjectPage() {
         plan?: { effectProviderMode?: string | null };
       };
       if (!res.ok || !j.attemptId) {
-        setStatus(pilotRealizationMessage(j.message ?? j.error));
+        setContractActionNotice(pilotRealizationMessage(j.message ?? j.error));
         return;
       }
+      setContractActionNotice("");
       setTravailD6AttemptId(j.attemptId);
       setTravailD6Origin("fresh");
       setTravailD6Mode(j.plan?.effectProviderMode ?? null);
+    } catch {
+      setContractActionNotice(pilotRealizationMessage(""));
     } finally {
       setTravailD6Busy(false);
     }
@@ -1319,7 +1323,7 @@ export default function ProjectPage() {
         decisionId?: string;
         status?: string;
       };
-      setStatus(
+      setContractActionNotice(
         auth.ok
           ? authorizationOutcome({ refused: true })
           : pilotRealizationMessage(aj.message ?? aj.error),
@@ -3993,6 +3997,7 @@ export default function ProjectPage() {
                 onClose={() => {
                   setContractViewer(null);
                   setContractInstructionExpanded(false);
+                  setContractActionNotice("");
                   setTravailD6AttemptId(null);
                   setTravailD6Origin(null);
                   setTravailD6Mode(null);
@@ -4053,6 +4058,7 @@ export default function ProjectPage() {
                 executeDisabled={
                   travailD6Busy || !contractStatusAdmitsExecution(contractViewer.status ?? "")
                 }
+                actionNotice={contractActionNotice}
               />
             ) : viewer ? (
               <TravailViewer

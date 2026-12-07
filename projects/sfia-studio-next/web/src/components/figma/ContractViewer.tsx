@@ -122,6 +122,8 @@ export function ContractViewer(props: {
   onRequestExecute?: () => void;
   requestLabel?: string;
   executeDisabled?: boolean;
+  /** Shown beside Exécuter. A failed preparation must not stay silent. */
+  actionNotice?: string | null;
   transmissionNote?: string;
 }) {
   const c = props.contract;
@@ -472,6 +474,11 @@ export function ContractViewer(props: {
           {c.qualificationRef ? <p>Référence de qualification {c.qualificationRef}</p> : null}
           <p>Identité {c.contractKey}</p>
         </details>
+        {props.actionNotice ? (
+          <p role="status" data-testid="contract-action-notice" className="fig-cv-footer-note">
+            {props.actionNotice}
+          </p>
+        ) : null}
         <div className="fig-cv-footer-actions">
           <button
             type="button"

@@ -2,6 +2,10 @@
 
 Date : 07/12/2026. Version 0.3. Document opérationnel, non normatif.
 
+## Confirmation Exécuter — 07/12/2026
+
+Le bouton Exécuter du contrat V1 `tctr_9781d6d5-bcb4-4432-8adb-2c2c44955c71` ne montrait pas Oui/Non. Le contrat reste en `DRAFT`, empreinte inchangée, sans tentative Cursor, et ses obligations ne bloquent pas. La préparation échoue parce que `SFIA_CURSOR_WORKSPACE_ROOT` (`/tmp/sfia-c12-cursor-live-ws`) est absent. Dans la conversation, le message était écrit dans un état jamais affiché. Il est maintenant montré à côté du bouton. Le répertoire configuré est rétabli au moment de la livraison DEV. Aucun refus n'a été enregistré sur ce contrat.
+
 ## Délégation Cursor — arbitrage Morris du 07/12/2026
 
 Le contrat inspecté et autorisé par le Pilote est la référence de réalisation. Studio ne résout plus un second mandat Git ou local pour Cursor. Le périmètre indiqué par Nora est conservé tel quel : aucun dépôt n'est substitué, et `create_branch`, `commit` ou `push` ne sont plus ajoutés. La préparation, la confirmation et l'envoi ne consultent plus le rattachement D9, l'application GitHub, la branche, l'origine, le SHA de base ni un préflight de workspace. L'écran n'affiche plus « Le mandat Git de cette version n'est plus applicable. »

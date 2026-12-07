@@ -10,6 +10,8 @@ La dernière revue confirme retrait du gate C5 et armement SDK, pas de nouveau m
 
 
 
+> **As-built — 07/12/2026, confirmation.** Un échec de préparation n'est plus silencieux : la phrase est affichée à côté d'Exécuter, dans la conversation et dans Exécution. L'absence du répertoire configuré `SFIA_CURSOR_WORKSPACE_ROOT` empêche la confirmation et n'est pas un refus de périmètre. Le contrat historique n'est pas réécrit.
+
 > **As-built — 07/12/2026.** Arbitrage Morris : le contrat inspecté est la référence unique de la réalisation déléguée. Studio ne requalifie plus son périmètre Git ou local, n'exige plus une application GitHub ni un rattachement pour Cursor, et n'ajoute plus d'opérations de publication. La décision humaine, l'empreinte, le STOP et l'envoi exact restent. Les lectures Git natives restent sous l'autorité D9. Les lignes historiques ci-dessous qui décrivent un préflight ou un mandat Git de Cursor sont datées.
 
 > **As-built — 06/12/2026.** Le parcours nominal ne consulte plus `evaluateRealQualificationGate` ni `SFIA_C5_QUALIFICATION_SDK`. Une préparation LIVE n'exige ni lane DEV, ni dépôt imposé, ni identité de campagne. Le préflight MCP ne bloque plus l'envoi. `assertCurrentCursorAuthority`, la version, l'empreinte, le STOP et le mode effectif restent. Les paragraphes historiques ci-dessous décrivent le gate retiré. Une absence réelle de clé SDK reste `CURSOR_SDK_UNAVAILABLE`.

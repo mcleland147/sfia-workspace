@@ -1,4 +1,10 @@
-## ÉTAT COURANT — 07/12/2026 — délégation Cursor simplifiée
+## ÉTAT COURANT — 07/12/2026 — confirmation Exécuter
+
+Base immédiate `aa67009e62a2d73f75d04a8fa2ad089617597da5`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+Le clic Exécuter affiche l'erreur de préparation à côté du bouton, puis la confirmation Oui/Non lorsque l'espace de travail configuré est disponible. Le contrat V1 Markdown n'est pas modifié. RECETTE n'est pas modifiée.
+
+## Checkpoint — 07/12/2026 — délégation Cursor simplifiée
 
 Base immédiate `4a6a5df5c747b8ee205ee7b4369fba4813e322f4`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
 
