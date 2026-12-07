@@ -1,29 +1,49 @@
 # Suivi — disponibilité et autorité de réalisation
 
-Date : 07/12/2026. Version 0.1. Document opérationnel, non normatif.
+Date : 07/12/2026. Version 0.2. Document opérationnel, non normatif.
 
 Référentiel : `cadrage-remediation-disponibilite-autorite-realisation.md`, ref `d5684df4c72b8ea75f23f1cf2cbe8226bf44f6b9`, blob `02449c9a3c66a7087d0fd92ebce06b5768054432`.
 
-Base technique : `4902f21a7abcff0e896206729a29cc6f724e9ee9`. Le SHA du candidat est celui du commit qui contient ce suivi.
+Base de cette complétion : `422b0ff0bbf078c9da3f3a6901b753c38ab5dbf4`. Le SHA du candidat est celui du commit qui contient ce suivi.
 
 ## État
 
-N05 ACCEPTED BY MORRIS WITH RESERVES. Macro-lot 1 reçu avec réserves. Macro-lot 2 en construction. N06 NOT AUTHORIZED. Axe E : DEFERRED TO N06/N07 QUALIFICATION. D06 : orientation validée, réalisation différée. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+N05 ACCEPTED BY MORRIS WITH RESERVES. Macro-lot 1 reçu avec réserves. Macro-lot 2 en complétion intégrée A–D. N06 NOT AUTHORIZED. Axe E : DEFERRED TO N06/N07 QUALIFICATION. D06 : orientation validée, réalisation différée. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
-## Travaux
+## Findings
 
-| Axe | Statut |
+| Finding | Traitement |
 | --- | --- |
-| A Inventaire | L'inventaire REAL retient les dépôts de l'installation, plus le seul dépôt de campagne. Une installation sans dépôt reste vide. Le propriétaire de campagne n'est plus exigé pour une installation vue par le jeton utilisateur. L'application GitHub n'est pas ouverte au public. |
-| B Modes | Non reconstruit dans ce cycle. Les modes de test restent explicites. Limite : pas de nouveau résolveur de disponibilité. |
-| C Mandat | Une mission sans Git n'est plus bloquée par l'absence de dépôt. Les opérations de publication ne sont ajoutées que pour une mutation déclarée. Les obligations canoniques ne sont pas réécrites. |
-| D Suivi | Un refus humain avant envoi s'affiche comme un refus. Le bouton visible est Actualiser. Il interroge la même tentative. |
+| F01 Identité Git | Les lectures produit utilisent le jeton utilisateur du Pilote. Un refus 401 ou 403 ne bascule pas vers le jeton d'installation. |
+| F02 Inventaire | Les installations accessibles de l'application de la lane sont énumérées. Les dépôts sont paginés. Une liste vide reste vide. L'allowlist de campagne ne filtre plus les lectures. Les écritures restent derrière la liste d'écriture et le drapeau documentaire. |
+| F03 Modes | Un mode GitHub ou Cursor absent ou inconnu lève une indisponibilité. Le mode de qualification doit être explicite. Nora sans clé ne produit plus une réponse simulée. |
+| F04 Mandat | Une lecture Git ne reçoit plus `create_branch`, `commit` et `push`. Ces opérations restent réservées à une mutation déclarée. |
+| F05 Base Git | Le SHA exigé doit être celui de la référence mandatée. Sa présence sur une autre référence ne suffit pas. |
+| F06 Refus | L'affichage du refus dépend du fait `CURSOR_EXECUTION_REFUSAL`. Un statut annulé avec une autre décision ne devient pas un refus. |
+| F07 Actualiser | Le libellé visible est Actualiser. Il relit ou réconcilie la même tentative. Il ne crée pas d'envoi. |
+| F08 Preuves | Les tests unitaires traversent les services concernés avec un transport substitué. Ils ne prouvent pas un OAuth réel multi-utilisateur. |
+| F09 Suivi | Ce document décrit le comportement de la complétion, pas seulement la livraison partielle précédente. |
+
+## Axes
+
+| Axe | Réalisation |
+| --- | --- |
+| A | Inventaire dynamique de l'application de la lane, pagination, identité utilisateur en lecture, écritures encore bornées par la liste d'écriture. L'application n'est pas ouverte au public. |
+| B | Modes explicites. La configuration DEV observée est Git `real`, Cursor `LIVE`, Nora avec clé présente. Aucun nouveau tableau de bord. Les credentials Cursor restent hors Studio. |
+| C | Mission sans Git non bloquée par un dépôt. Lecture sans opérations de publication. SHA lié à la référence mandatée. Les trois restitutions restent. Les contrats enregistrés ne sont pas réécrits. |
+| D | Refus raccordé au fait propriétaire. Actualiser unique côté libellé. STOP demandé et STOP confirmé restent distincts. |
 | E / D06 | Non construits. |
 
-## Preuves
+## R34
 
-À compléter par le Review Handoff du cycle. RECETTE non modifiée. Aucun dispatch métier.
+Lecture seule sur la base RECETTE, sans changement de session, de runtime ou de données.
+
+Tentative `efx_6f9363e5-431d-4e09-b837-f9d9b81b3905`, projet `proj_5b3c6334-f42a-44cd-b157-17e50ca04256`, statut `CANCELLED`, décision `dec_7546e240-b731-41e5-b6d2-2a7099bb8d31`, nature `CURSOR_EXECUTION_REFUSAL`. Aucun `runId` et aucun `sendRequestedAt` sur cette tentative. Aucune décision `CURSOR_EXECUTION_MANDATE` n'est rattachée à cette tentative. Une seconde tentative du même projet est aussi un refus enregistré : `efx_2ba4de64-6848-45ae-ba7b-2638fcf1764b`. Aucun clic et aucun dispatch n'ont été faits.
+
+## Limites
+
+R24 reste ouverte. Les conditions d'arrêt textuelles existent. Aucun prédicat de version documentaire n'est contrôlé au point d'effet, et aucun moteur de dépendances n'a été ajouté. L'isolation multi-Pilote de Cursor n'est pas démontrée par les credentials locaux. L'ouverture publique de l'application GitHub reste une action Morris. N06 n'est pas autorisé.
 
 ## Sortie
 
-Revue Morris sur DEV. N06 reste non autorisé. Le chantier conversationnel Nora / Studio reste distinct.
+Revue ChatGPT puis réception Morris sur DEV. Le chantier conversationnel Nora / Studio reste distinct.

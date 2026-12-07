@@ -72,6 +72,7 @@ type AttemptRow = {
   fingerprint: string;
   correlationKey: string;
   decisionId: string | null;
+  refused?: boolean;
   live: {
     terminalStatus?: string | null;
     reportStatus?: string | null;
@@ -1199,11 +1200,7 @@ export function CursorRealizationSurface(props: {
       handoffAvailability: heroTriple?.handoff.availability,
       productionsAvailability: heroTriple?.productions.availability,
       currentAccessAuthorized: heroTriple?.sdk.currentAccess === "authorized" && heroTriple.handoff.currentAccess === "authorized" && heroTriple.productions.currentAccess === "authorized",
-      refused:
-        followedAttempt.status === "CANCELLED" &&
-        Boolean(followedAttempt.decisionId) &&
-        !followedAttempt.live.sendRequestedAt &&
-        !followedAttempt.live.runId,
+      refused: followedAttempt.refused === true,
       observations: heroObservations,
       terminalObservedAt: terminalBound({
         observations: heroObservations,
@@ -1252,6 +1249,7 @@ export function CursorRealizationSurface(props: {
           handoffSha={triple?.handoff.commitSha ?? null}
           source={{
             status: followedAttempt.status,
+            refused: followedAttempt.refused === true,
             mode: followedAttempt.plan.effectProviderMode ?? null,
             runId: followedAttempt.live.runId,
             agentId: followedAttempt.live.agentId,
@@ -2088,6 +2086,7 @@ export function CursorRealizationSurface(props: {
                         sendRequestedAt: focusAttempt.live.sendRequestedAt,
                         observationState: focusAttempt.live.observationState,
                         preEffectRefusal: focusAttempt.live.preEffectRefusal,
+                        refused: focusAttempt.refused === true,
                       })}
                     </p>
                     {preEffectResumeOpen(focusAttempt) ? (
@@ -2126,7 +2125,7 @@ export function CursorRealizationSurface(props: {
                       data-testid={`attempt-refresh-collection-${focusAttempt.attemptId}`}
                       onClick={() => void refreshCollection(focusAttempt.attemptId)}
                     >
-                      Actualiser la collecte
+                      Actualiser
                     </button>
                   </div>
                 ) : (

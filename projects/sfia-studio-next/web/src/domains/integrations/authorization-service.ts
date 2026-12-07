@@ -11,13 +11,13 @@ import { newId } from "@/lib/ids";
 import { isTokenEncryptionConfigured, openSecret, sealSecret } from "@/lib/token-crypto";
 import { resolveGitHubProvider } from "./github-provider";
 import {
-  assertInstallationAuthorized,
   assertSandboxRepoInList,
+  listAuthorizedInstallations,
+  listReposAcrossInstallations,
   buildGitHubAppUserAuthorizeUrl,
   exchangeAuthorizationCode,
   fetchGitHubUserIdentity,
   isGitHubAppUserOauthConfigured,
-  listUserInstallationRepos,
   listUserInstallationsForApp,
   mintPkcePair,
   readGitHubAppUserOauthConfig,
@@ -415,6 +415,7 @@ export async function completeGitHubAuthorization(input: {
   let githubUserId: string;
   let accountLogin: string;
   let installId: string;
+  let installationIds: string[] = [];
   let tokenFields: {
     tokenCiphertext: string | null;
     tokenNonce: string | null;
@@ -475,19 +476,21 @@ export async function completeGitHubAuthorization(input: {
       config.appId,
       input.fetchImpl,
     );
-    const install = assertInstallationAuthorized(installations, config);
-    const repos = await listUserInstallationRepos(
+    const installs = listAuthorizedInstallations(installations, config);
+    const repos = await listReposAcrossInstallations(
       tokens.accessToken,
-      install.id,
+      installs,
       input.fetchImpl,
     );
     assertSandboxRepoInList(repos, config.allowedFullName);
+    const install = installs[0]!;
 
     const sealedAccess = sealSecret(tokens.accessToken);
     const sealedRefresh = tokens.refreshToken ? sealSecret(tokens.refreshToken) : null;
     githubUserId = identity.id;
     accountLogin = identity.login;
     installId = install.id;
+    installationIds = installs.map((item) => item.id);
     tokenFields = {
       tokenCiphertext: sealedAccess.ciphertext,
       tokenNonce: sealedAccess.nonce,
@@ -520,6 +523,7 @@ export async function completeGitHubAuthorization(input: {
     }
     // Never trust client installation_id for REAL; SCRIPTED uses fixed fixture id.
     installId = "scripted-install-1";
+    installationIds = [installId];
     if (input.installationId && input.installationId !== installId) {
       // Foreign installation_id cannot authorize a different install in SCRIPTED.
       throw new StudioError("ACCESS_DENIED", "installation_id SCRIPTED non autorisé", {
@@ -595,6 +599,7 @@ export async function completeGitHubAuthorization(input: {
           flow: storedFlow === "real" ? "github_app_user_oauth" : "scripted",
           // SCRIPTED fixtures are not GitHub consent proof.
           consentProven: storedFlow === "real",
+          installationIds,
         }),
         connectedAt: now,
         createdAt: now,
@@ -653,11 +658,13 @@ export async function refreshRepositories(
   if (meta.mode === "REAL_USER_OAUTH" || meta.flow === "github_app_user_oauth") {
     const accessToken = await loadOrRefreshUserAccessToken(auth, opts?.fetchImpl);
     const config = readGitHubAppUserOauthConfig();
-    const repos = await listUserInstallationRepos(
+    const visible = await listUserInstallationsForApp(
       accessToken,
-      auth.installationId,
+      config.appId,
       opts?.fetchImpl,
     );
+    const installs = listAuthorizedInstallations(visible, config);
+    const repos = await listReposAcrossInstallations(accessToken, installs, opts?.fetchImpl);
     assertSandboxRepoInList(repos, config.allowedFullName);
     repoSeed = repos.map((r) => {
       const [owner, name] = r.fullName.split("/");

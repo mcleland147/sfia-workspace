@@ -1,4 +1,10 @@
-## ÉTAT COURANT — 07/12/2026 — disponibilité et autorité de réalisation
+## ÉTAT COURANT — 07/12/2026 — complétion disponibilité et autorité
+
+Base immédiate `422b0ff0bbf078c9da3f3a6901b753c38ab5dbf4`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+Les lectures Git produit passent par le jeton utilisateur du Pilote. Un refus de ce jeton ne déclenche pas le jeton d'installation. L'inventaire parcourt les installations de l'application de la lane et toutes les pages de dépôts. Une sélection vide reste vide. Une lecture Git n'ajoute plus d'opérations de publication. Un mode GitHub ou Cursor absent ou inconnu n'est plus traité comme un mode de qualification. Le refus affiché vient du fait `CURSOR_EXECUTION_REFUSAL`. L'action visible de suivi est Actualiser, sur la même tentative. L'axe E et la réception D06 ne sont pas construits. RECETTE n'est pas modifiée. Une lecture seule y a observé le refus Procura `efx_6f9363e5-431d-4e09-b837-f9d9b81b3905`.
+
+## Checkpoint — 07/12/2026 — disponibilité et autorité, livraison partielle
 
 Base immédiate `4902f21a7abcff0e896206729a29cc6f724e9ee9`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 

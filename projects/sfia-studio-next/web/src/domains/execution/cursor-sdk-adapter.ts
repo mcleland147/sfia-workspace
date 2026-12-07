@@ -17,6 +17,7 @@ import { createHash } from "crypto";
 import { existsSync, readFileSync } from "fs";
 import { homedir } from "os";
 import { join } from "path";
+import { StudioError } from "@/lib/http-errors";
 import { CursorPhaseError, phaseErrorForDispatchFailure } from "./cursor-pre-effect";
 import { scriptedPutTree } from "@/domains/integrations/scripted-github-provider";
 import { RESTITUTION_HANDOFF_HEADINGS } from "./restitution-format";
@@ -197,7 +198,14 @@ export function resolveCursorAdapterMode(
 ): CursorAdapterMode {
   const raw = (env.SFIA_CURSOR_EFFECT_MODE || "").trim().toUpperCase();
   if (raw === "LIVE") return "LIVE";
-  return "SCRIPTED";
+  if (raw === "SCRIPTED" || raw === "SIMULATED") return "SCRIPTED";
+  throw new StudioError(
+    "NOT_CONFIGURED",
+    raw
+      ? "Mode Cursor inconnu — aucun mode de qualification implicite"
+      : "Mode Cursor absent — aucun mode de qualification implicite",
+    { httpStatus: 503 },
+  );
 }
 
 /**

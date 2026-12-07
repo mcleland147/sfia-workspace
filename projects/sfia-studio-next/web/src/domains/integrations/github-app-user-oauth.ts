@@ -275,32 +275,51 @@ export async function fetchGitHubUserIdentity(
   return { id: String(raw.id), login: raw.login };
 }
 
+const GITHUB_PAGE_SIZE = 100;
+const GITHUB_MAX_PAGES = 20;
+
+async function eachGitHubPage<T>(
+  load: (page: number) => Promise<T[]>,
+  incompleteMessage: string,
+): Promise<T[]> {
+  const all: T[] = [];
+  for (let page = 1; page <= GITHUB_MAX_PAGES; page += 1) {
+    const batch = await load(page);
+    all.push(...batch);
+    if (batch.length < GITHUB_PAGE_SIZE) return all;
+  }
+  throw new StudioError("AMBIGUOUS", incompleteMessage, { httpStatus: 409 });
+}
+
 export async function listUserInstallationsForApp(
   accessToken: string,
   expectedAppId: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<UserInstallation[]> {
-  const raw = await ghJson<{
-    installations: Array<{
-      id: number;
-      app_id: number;
-      account?: { login?: string; type?: string };
-      repository_selection?: string;
-      suspended_at?: string | null;
-    }>;
-  }>(
-    "https://api.github.com/user/installations",
-    {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
+  const rows = await eachGitHubPage(async (page) => {
+    const raw = await ghJson<{
+      installations: Array<{
+        id: number;
+        app_id: number;
+        account?: { login?: string; type?: string };
+        repository_selection?: string;
+        suspended_at?: string | null;
+      }>;
+    }>(
+      `https://api.github.com/user/installations?per_page=${GITHUB_PAGE_SIZE}&page=${page}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
       },
-    },
-    fetchImpl,
-  );
-  return (raw.installations ?? [])
+      fetchImpl,
+    );
+    return raw.installations ?? [];
+  }, "Inventaire des installations incomplet");
+  return rows
     .filter((i) => String(i.app_id) === expectedAppId)
     .map((i) => ({
       id: String(i.id),
@@ -312,106 +331,134 @@ export async function listUserInstallationsForApp(
     }));
 }
 
+type ListedRepo = {
+  id: number;
+  fullName: string;
+  defaultBranch: string;
+  private: boolean;
+  permissions?: { contents?: string; pull_requests?: string };
+};
+
+function mapListedRepo(r: {
+  id: number;
+  full_name: string;
+  default_branch: string;
+  private: boolean;
+  permissions?: {
+    contents?: string;
+    pull_requests?: string;
+    admin?: boolean;
+    maintain?: boolean;
+    push?: boolean;
+    triage?: boolean;
+    pull?: boolean;
+  };
+}): ListedRepo {
+  const p = r.permissions;
+  let contents: string | undefined = p?.contents;
+  let pull_requests: string | undefined = p?.pull_requests;
+  if (!contents && p) {
+    if (p.admin) contents = "admin";
+    else if (p.maintain || p.push) contents = "write";
+    else if (p.pull) contents = "read";
+  }
+  if (!pull_requests && p) {
+    if (p.admin || p.maintain || p.push) pull_requests = "write";
+    else if (p.pull) pull_requests = "read";
+  }
+  return {
+    id: r.id,
+    fullName: r.full_name,
+    defaultBranch: r.default_branch,
+    private: Boolean(r.private),
+    permissions: contents || pull_requests ? { contents, pull_requests } : undefined,
+  };
+}
+
 export async function listUserInstallationRepos(
   accessToken: string,
   installationId: string,
   fetchImpl: typeof fetch = fetch,
-): Promise<
-  Array<{
-    id: number;
-    fullName: string;
-    defaultBranch: string;
-    private: boolean;
-    permissions?: { contents?: string; pull_requests?: string };
-  }>
-> {
-  const raw = await ghJson<{
-    repositories: Array<{
-      id: number;
-      full_name: string;
-      default_branch: string;
-      private: boolean;
-      /** Installation list often returns boolean push/pull/admin — not contents strings. */
-      permissions?: {
-        contents?: string;
-        pull_requests?: string;
-        admin?: boolean;
-        maintain?: boolean;
-        push?: boolean;
-        triage?: boolean;
-        pull?: boolean;
-      };
-    }>;
-  }>(
-    `https://api.github.com/user/installations/${installationId}/repositories?per_page=100`,
-    {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
+): Promise<ListedRepo[]> {
+  return eachGitHubPage(async (page) => {
+    const raw = await ghJson<{
+      repositories: Array<{
+        id: number;
+        full_name: string;
+        default_branch: string;
+        private: boolean;
+        permissions?: {
+          contents?: string;
+          pull_requests?: string;
+          admin?: boolean;
+          maintain?: boolean;
+          push?: boolean;
+          triage?: boolean;
+          pull?: boolean;
+        };
+      }>;
+    }>(
+      `https://api.github.com/user/installations/${installationId}/repositories?per_page=${GITHUB_PAGE_SIZE}&page=${page}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
       },
-    },
-    fetchImpl,
-  );
-  return (raw.repositories ?? []).map((r) => {
-    const p = r.permissions;
-    let contents: string | undefined = p?.contents;
-    let pull_requests: string | undefined = p?.pull_requests;
-    // Map classic collaborator booleans → contents / pull_requests levels.
-    if (!contents && p) {
-      if (p.admin) contents = "admin";
-      else if (p.maintain || p.push) contents = "write";
-      else if (p.pull) contents = "read";
+      fetchImpl,
+    );
+    return (raw.repositories ?? []).map(mapListedRepo);
+  }, "Inventaire des dépôts incomplet");
+}
+
+export async function listReposAcrossInstallations(
+  accessToken: string,
+  installations: UserInstallation[],
+  fetchImpl: typeof fetch = fetch,
+): Promise<ListedRepo[]> {
+  const seen = new Map<string, ListedRepo>();
+  for (const installation of installations) {
+    const repos = await listUserInstallationRepos(accessToken, installation.id, fetchImpl);
+    for (const repo of repos) {
+      const key = repo.fullName.toLowerCase();
+      if (!seen.has(key)) seen.set(key, repo);
     }
-    if (!pull_requests && p) {
-      // PR write typically accompanies push; PR read accompanies pull.
-      if (p.admin || p.maintain || p.push) pull_requests = "write";
-      else if (p.pull) pull_requests = "read";
-    }
-    return {
-      id: r.id,
-      fullName: r.full_name,
-      defaultBranch: r.default_branch,
-      private: Boolean(r.private),
-      permissions:
-        contents || pull_requests
-          ? { contents, pull_requests }
-          : undefined,
-    };
-  });
+  }
+  return [...seen.values()];
+}
+
+/** Installations of this lane's App that the user token can actually see. */
+export function listAuthorizedInstallations(
+  installations: UserInstallation[],
+  config: Pick<UserOauthConfig, "appId">,
+): UserInstallation[] {
+  const own = installations.filter((item) => item.appId === config.appId);
+  const active = own.filter((item) => !item.suspendedAt);
+  if (active.length === 0) {
+    throw new StudioError(
+      "ACCESS_DENIED",
+      own.length > 0
+        ? "Installation GitHub App suspendue"
+        : "Aucune installation de cette application n'est accessible",
+      { httpStatus: 403 },
+    );
+  }
+  return active;
 }
 
 export function assertInstallationAuthorized(
   installations: UserInstallation[],
   config: UserOauthConfig,
 ): UserInstallation {
-  const match = installations.find((i) => i.id === config.expectedInstallationId);
-  if (!match) {
-    throw new StudioError(
-      "ACCESS_DENIED",
-      `Installation ${config.expectedInstallationId} inaccessible au user token`,
-      { httpStatus: 403 },
-    );
-  }
-  if (match.suspendedAt) {
-    throw new StudioError("ACCESS_DENIED", "Installation GitHub App suspendue", { httpStatus: 403 });
-  }
-  if (match.appId !== config.appId) {
-    throw new StudioError("ACCESS_DENIED", "App ID d'installation divergent", { httpStatus: 403 });
-  }
-  return match;
+  return listAuthorizedInstallations(installations, config)[0]!;
 }
 
+/** An empty selection is a valid inventory. It does not authorize another repository. */
 export function assertSandboxRepoInList(
-  repos: Array<{ fullName: string }>,
+  _repos: Array<{ fullName: string }>,
   _allowedFullName: string,
 ): void {
-  if (repos.length === 0) {
-    throw new StudioError(
-      "ACCESS_DENIED",
-      "Aucun dépôt n'est autorisé pour cette installation",
-      { httpStatus: 403 },
-    );
-  }
+  return;
 }

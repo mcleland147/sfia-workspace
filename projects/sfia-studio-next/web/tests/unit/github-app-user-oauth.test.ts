@@ -98,7 +98,7 @@ describe("github-app-user-oauth helpers", () => {
     expect(identity).toEqual({ id: "42", login: "mcleland147" });
   });
 
-  it("rejects missing installation / sandbox repo", () => {
+  it("accepts every installation of the lane app and an empty inventory", () => {
     const config = {
       clientId: "x",
       clientSecret: "y",
@@ -108,26 +108,36 @@ describe("github-app-user-oauth helpers", () => {
       expectedOwner: "mcleland147",
       allowedFullName: "mcleland147/chantiers360",
     };
+    const accepted = assertInstallationAuthorized(
+      [
+        {
+          id: "1",
+          appId: GITHUB_APP_EXPECTED_APP_ID,
+          accountLogin: "other-org",
+          accountType: "Organization",
+          repositorySelection: "selected",
+          suspendedAt: null,
+        },
+      ],
+      config,
+    );
+    expect(accepted.id).toBe("1");
     expect(() =>
       assertInstallationAuthorized(
         [
           {
-            id: "1",
-            appId: GITHUB_APP_EXPECTED_APP_ID,
+            id: "9",
+            appId: "another-app",
             accountLogin: "mcleland147",
             accountType: "User",
-            repositorySelection: "selected",
+            repositorySelection: "all",
             suspendedAt: null,
           },
         ],
         config,
       ),
-    ).toThrow(/inaccessible/);
-
-    expect(() =>
-      assertSandboxRepoInList([{ fullName: "acme/other" }], config.allowedFullName),
-    ).not.toThrow();
-    expect(() => assertSandboxRepoInList([], config.allowedFullName)).toThrow(/Aucun dépôt/);
+    ).toThrow(/Aucune installation/);
+    expect(() => assertSandboxRepoInList([], config.allowedFullName)).not.toThrow();
   });
 
   it("accepts RECETTE callback and App identity under STUDIO_LANE=RECETTE", () => {

@@ -8,8 +8,9 @@ import {
 import { handoffIntegrityHash } from "@/domains/execution/handoff-integrity";
 
 describe("ML5 E — Cursor SDK adapter invariants (SCRIPTED)", () => {
-  it("defaults to SCRIPTED", () => {
-    expect(resolveCursorAdapterMode({} as unknown as NodeJS.ProcessEnv)).toBe("SCRIPTED");
+  it("requires an explicit Cursor mode", () => {
+    expect(() => resolveCursorAdapterMode({} as unknown as NodeJS.ProcessEnv)).toThrow(/absent/);
+    expect(resolveCursorAdapterMode({ SFIA_CURSOR_EFFECT_MODE: "SCRIPTED" })).toBe("SCRIPTED");
     expect(
       resolveCursorAdapterMode(
         { SFIA_CURSOR_EFFECT_MODE: "LIVE" } as unknown as NodeJS.ProcessEnv,

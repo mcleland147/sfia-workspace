@@ -81,10 +81,7 @@ export function applyCommonRestitution(
   const statedSha = prior?.baseSha?.trim() || null;
   const statedFolder = prior?.restitutionFolderRule?.trim() || null;
   const authorized = Boolean(established?.repositoryFullName) && !established?.authorityGap;
-  const publicationWanted =
-    gitEffect === "none"
-      ? false
-      : businessMutation || gitEffect === "read" || prior?.required === true;
+  const publicationWanted = gitEffect === "none" ? false : businessMutation;
   const scope: NonNullable<TechnicalContractBody["gitScope"]> = {
     required: prior?.required === true,
     determinantUnknown: prior?.determinantUnknown === true,
@@ -157,11 +154,30 @@ export function restitutionBlockedReasons(body: TechnicalContractBody): string[]
  * The SHA comes from listGitRefs. An empty string or a short token is not a SHA.
  * No branch is created here.
  */
+export function gitBaseSatisfied(
+  scope: { baseRef?: string | null; baseSha?: string | null } | null | undefined,
+  listed: { incompleteCoverage: boolean; refs: Array<{ name: string; sha: string }> },
+): boolean {
+  const requiredSha = qualifiedCommitSha(scope?.baseSha);
+  if (!requiredSha) return true;
+  const mandated = (scope?.baseRef ?? "").trim().replace(/^refs\/heads\//, "");
+  if (!mandated || listed.incompleteCoverage) return false;
+  const onRef = listed.refs.find((ref) => ref.name.replace(/^refs\/heads\//, "") === mandated);
+  return Boolean(onRef && qualifiedCommitSha(onRef.sha) === requiredSha);
+}
+
 export async function resolveAuthorizedRestitutionDestination(input: {
   pilotId: string;
   projectId: string;
   body: TechnicalContractBody;
 }): Promise<RestitutionDestination | null> {
+  const git = input.body.gitScope;
+  const gitNeeded =
+    git?.required === true ||
+    git?.gitEffect === "read" ||
+    git?.gitEffect === "mutate" ||
+    git?.businessMutation === true;
+  if (!gitNeeded) return null;
   const sources = await listProjectGitSources(input.pilotId, input.projectId);
   const proposed = input.body.gitScope?.repositoryFullName?.trim() || null;
   const matched = proposed ? sources.filter((source) => source.fullName === proposed) : sources;
@@ -203,7 +219,10 @@ export async function resolveAuthorizedRestitutionDestination(input: {
     baseRef: "",
     baseSha: null,
     workBranch: safeWorkBranch(declared),
-    publicationOps: ["create_branch", "commit", "push"],
+    publicationOps:
+      git?.gitEffect === "mutate" || git?.businessMutation === true
+        ? ["create_branch", "commit", "push"]
+        : [],
     contradictory: Boolean(declared && !safeWorkBranch(declared)),
   };
 }
@@ -230,11 +249,7 @@ export async function restitutionAuthorityGap(input: {
       projectId: input.projectId,
       repositoryId: source.repositoryId,
     });
-    const requiredSha = qualifiedCommitSha(scope.baseSha);
-    if (requiredSha && !listed.incompleteCoverage) {
-      const seen = listed.refs.some((ref) => qualifiedCommitSha(ref.sha) === requiredSha);
-      if (!seen) return "GIT_BASE_UNRESOLVED";
-    }
+    if (!gitBaseSatisfied(scope, listed)) return "GIT_BASE_UNRESOLVED";
   } catch {
     return "GIT_NOT_AUTHORIZED";
   }

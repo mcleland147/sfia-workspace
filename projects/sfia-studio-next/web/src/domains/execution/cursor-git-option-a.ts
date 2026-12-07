@@ -132,8 +132,11 @@ export function buildCursorGitMandateFromScope(
     (op): op is "create_branch" | "commit" | "push" =>
       op === "create_branch" || op === "commit" || op === "push",
   );
-  const allowedOps: Array<"create_branch" | "commit" | "push"> =
-    declared.length > 0 ? declared : ["commit", "push", "create_branch"];
+  const allowedOps: Array<"create_branch" | "commit" | "push"> = gitScope.publicationOps
+    ? declared
+    : gitScope.businessMutation
+      ? ["create_branch", "commit", "push"]
+      : [];
   return {
     repositoryFullName,
     workBranch: workBranch || null,

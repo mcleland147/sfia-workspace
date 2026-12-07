@@ -28,7 +28,7 @@ import { historicalPreEffectCorrelation, startupRefusalFromPhase } from "./curso
 import { isClaimActive, readClaim, releaseClaim, writeClaimInto } from "./claim-lease";
 import { contractStatusAdmitsExecution } from "./contract-execution-admission";
 import { continuityTestHooks, lockRealization } from "./realization-continuity";
-import { mergeAttemptProjection, type AttemptObservation } from "./attempt-observation";
+import { executionRefusalRecorded, mergeAttemptProjection, type AttemptObservation } from "./attempt-observation";
 import { restrictIncomingContent } from "./handoff-integrity";
 import { HANDOFF_MAX_BYTES, MANIFEST_MAX_BYTES, PRODUCTION_MAX_BYTES, SDK_REPORT_MAX_BYTES, canonicalGitHubRepository } from "./restitution-format";
 import { sdkOriginalFromAdapterText } from "./triple-restitution";
@@ -2729,6 +2729,7 @@ export async function getCursorAttempt(input: {
     status: row.status,
     fingerprint: row.fingerprint,
     decisionId: row.decisionId,
+    refused: executionRefusalRecorded(row),
     correlationKey: row.correlationKey,
     plan: JSON.parse(row.planJson) as CursorExecutionPlan,
     live,
@@ -2758,6 +2759,7 @@ export async function listCursorAttempts(input: {
     fingerprint: row.fingerprint,
     correlationKey: row.correlationKey,
     decisionId: row.decisionId,
+    refused: executionRefusalRecorded(row),
     plan: JSON.parse(row.planJson) as CursorExecutionPlan,
     live: await presentLiveForConsultation(input.pilotId, input.projectId, parseLive(row.resultJson), false),
     createdAt: row.createdAt.toISOString(),

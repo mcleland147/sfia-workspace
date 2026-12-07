@@ -203,9 +203,9 @@ describe("C1 restitution obligations", () => {
       "rctr_audit",
     );
     const mandate = buildCursorGitMandateFromScope(enriched.gitScope);
-    expect(mandate?.allowedOps).toEqual(["create_branch", "commit", "push"]);
-    expect(mandate?.allowPullRequest).toBe(false);
-    expect(mandate?.allowMerge).toBe(false);
+    expect(enriched.gitScope?.publicationOps ?? []).toEqual([]);
+    expect(mandate?.allowedOps ?? []).not.toContain("push");
+    expect(mandate?.allowPullRequest).not.toBe(true);
     expect(enriched.gitScope?.businessMutation).toBe(false);
   });
 

@@ -2811,18 +2811,17 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
 
   const key = process.env.OPENAI_API_KEY?.trim();
   if (!key) {
-    if (!isDevLane()) {
-      return stampCkiDelivery(
-        boundaryFail(
-          generationId,
-          "NORA_LIVE_KEY_REQUIRED outside DEV (no silent FAKE fallback)",
-          policy,
-        ),
-        input.ckiDelivery,
-        false,
-      );
-    }
-    return stampCkiDelivery(await fixtureReply(input, generationId, policy), input.ckiDelivery, true);
+    return stampCkiDelivery(
+      boundaryFail(
+        generationId,
+        isDevLane()
+          ? "Nora indisponible — clé absente. Aucune simulation n'est substituée."
+          : "NORA_LIVE_KEY_REQUIRED outside DEV (no silent FAKE fallback)",
+        policy,
+      ),
+      input.ckiDelivery,
+      false,
+    );
   }
 
   // ENV-01 — refuse LIVE when key fingerprint violates lane policy (no cross-lane fallback).
