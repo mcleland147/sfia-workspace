@@ -1,4 +1,10 @@
-## ÉTAT COURANT — 07/12/2026 — expérience et continuité du contrat
+## ÉTAT COURANT — 07/12/2026 — finalisation du cycle 2 et mise à disposition DEV
+
+Base immédiate `71cf03cf631db259ba6d8caa41778bb3d1804d12`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. RECETTE non modifiée.
+
+Le badge d'activité suit l'événement durable `nora.objective`, pas la dernière étape terminée. C6 résout la révision explicitement demandée ; la publication reste bloquée tant que sa condition n'est pas qualifiée. Cette protection n'est pas levée. Le candidat est destiné au runtime DEV existant, port 3100, base `sfia_next_dev`. Le build effectif est consigné dans le Review Handoff de ce cycle.
+
+## Checkpoint — 07/12/2026 — expérience et continuité du contrat
 
 Base immédiate `8767c39ae39c7244a3adf2c8d88965d6330d70b0`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. DEV et RECETTE non remplacés.
 

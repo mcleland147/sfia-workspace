@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildActivityGroups,
+  projectNoraActivityBadge,
   buildActivitySteps,
   compactActivitySummary,
   formatSourceActivitySummary,
@@ -363,5 +364,87 @@ describe("activity-labels functional completion", () => {
         turnReceived: "turn_a",
       }),
     ).toBe(false);
+  });
+});
+
+describe("projectNoraActivityBadge", () => {
+  const readDone = {
+    phase: "nora.source.d4",
+    nature: "COMPLETED",
+    status: "COMPLETED",
+  };
+  const announced = {
+    phase: "nora.contract.prepare",
+    nature: "ANNOUNCED",
+    status: "RUNNING",
+  };
+  const objective = (status: string, nature = status === "COMPLETED" ? "COMPLETED" : "UNCERTAIN") => ({
+    phase: "nora.objective",
+    nature,
+    status,
+  });
+
+  it("does not close the turn because the last step is completed", () => {
+    expect(
+      projectNoraActivityBadge({
+        active: false,
+        events: [announced, readDone],
+        groups: [{ state: "current" }, { state: "done" }],
+      }),
+    ).toBe("Suspendu");
+  });
+
+  it("closes the turn only from the durable objective event", () => {
+    expect(
+      projectNoraActivityBadge({
+        active: false,
+        events: [announced, readDone, objective("COMPLETED")],
+        groups: [{ state: "current" }, { state: "done" }],
+      }),
+    ).toBe("Terminé");
+  });
+
+  it("keeps an active turn in progress after a completed read", () => {
+    expect(
+      projectNoraActivityBadge({
+        active: true,
+        events: [readDone],
+        groups: [{ state: "done" }],
+      }),
+    ).toBe("En cours");
+  });
+
+  it("shows an interrupted or unknown turn without calling it finished", () => {
+    expect(
+      projectNoraActivityBadge({
+        active: false,
+        events: [readDone, objective("LIMITED")],
+        groups: [{ state: "done" }],
+      }),
+    ).toBe("Partiel");
+    expect(
+      projectNoraActivityBadge({
+        active: false,
+        events: [readDone, objective("UNKNOWN")],
+        groups: [{ state: "done" }],
+      }),
+    ).toBe("Limite");
+    expect(
+      projectNoraActivityBadge({
+        active: false,
+        events: [readDone, objective("FAILED")],
+        groups: [{ state: "done" }],
+      }),
+    ).toBe("Échec");
+  });
+
+  it("keeps a limited step visible when the objective itself is complete", () => {
+    expect(
+      projectNoraActivityBadge({
+        active: false,
+        events: [objective("COMPLETED")],
+        groups: [{ state: "limited" }],
+      }),
+    ).toBe("Partiel");
   });
 });

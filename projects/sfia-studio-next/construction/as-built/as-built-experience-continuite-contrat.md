@@ -12,12 +12,12 @@ Le registre nomme l'intervention et le contrat. Quand les deux portent le même 
 
 La rubrique 5 affiche les critères, les preuves, les sources de réalisation persistées dans `volets.realizationSources`, et les trois restitutions. Une version sans ce tableau ne reçoit pas de liste inventée. L'instruction reste le texte canonique, distinct du contrat intégral.
 
-Une activité dont le dernier fait est terminé n'affiche plus « Suspendu » seulement parce qu'une étape annoncée est restée ouverte.
+Le badge d'activité ne conclut plus qu'un tour est terminé parce que sa dernière étape l'est. La clôture vient de l'événement durable `nora.objective`, produit à partir du résultat du tour. Une lecture terminée pendant un tour encore ouvert reste « En cours ». Un tour interrompu, inconnu ou en échec n'est pas affiché comme réussi. Une étape limitée reste visible même si l'objectif du tour est clos.
 
 ## Non réalisé ici
 
 Les frames Figma n'ont pas été relues dans l'outil. Le contrat visuel Git a été lu. Aucune capture navigateur comparée n'a été produite. Verdict visuel : REVIEW INCONCLUSIVE — RUNTIME SCREENSHOT REQUIRED.
 
-L'échec C6 de `publication-nora-cloture` reste celui déjà observé avant ce cycle. Le choix explicite de révision vit dans `publication-document-target.ts`, hors de la liste de fichiers de ce mandat. Il n'a pas été modifié.
+C6 est qualifié. La révision 2 explicitement demandée est résolue, et non la révision 3 du focus. Le parcours s'arrête ensuite en attente parce que la condition de publication est `UNQUALIFIED`. C'est le contrôle d'autorité existant : une condition absente n'autorise pas la publication. Ce contrôle n'est pas affaibli. L'attente `COMPLETED` du test n'est pas modifiée.
 
 R24, les preuves naturelles et le macro-lot 2 restent ouverts. Les cinq preuves naturelles du cycle 1 restent à jouer sur DEV.

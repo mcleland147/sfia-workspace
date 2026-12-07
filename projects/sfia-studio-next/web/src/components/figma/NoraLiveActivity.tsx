@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   buildActivityGroups,
+  projectNoraActivityBadge,
   resolveActivityDisplayHeadline,
   type ActivityLabelInput,
 } from "@/domains/conversation/activity-labels";
@@ -68,28 +69,7 @@ export function NoraLiveActivity(props: {
     events,
     groupTitles: groups.map((g) => g.title),
   });
-  const last = events.length ? events[events.length - 1]! : null;
-  const anyFailed = groups.some((g) => g.state === "failed");
-  const anyLimited = groups.some((g) => g.state === "limited");
-  const anyCurrent = groups.some((g) => g.state === "current" || g.state === "pending");
-  const turnSettled = last?.nature === "COMPLETED" || last?.status === "COMPLETED";
-  const badge = !active
-    ? anyFailed
-      ? "Échec"
-      : anyLimited
-        ? "Partiel"
-        : last?.status === "FAILED" || last?.nature === "UNCERTAIN"
-          ? "Limite"
-          : turnSettled
-            ? "Terminé"
-            : anyCurrent
-              ? "Suspendu"
-              : "Terminé"
-    : last?.status === "FAILED" || last?.nature === "UNCERTAIN"
-      ? "Limite"
-      : last?.status === "LIMITED"
-        ? "Partiel"
-        : "En cours";
+  const badge = projectNoraActivityBadge({ active, events, groups });
 
   // IT-01 — never echo a group description that only repeats the title / orientation blurbs.
   const leadCandidate =
