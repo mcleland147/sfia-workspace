@@ -1,95 +1,32 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  buildCursorGitMandateFromScope,
   buildCursorGitObservation,
   createLocalBareGitHarness,
   observeWorkspaceGitFacts,
-  preflightCursorGitOptionA,
   qualifyCursorGitPublication,
   verifyRemoteBranchSha,
   type LocalGitHarness,
 } from "@/domains/execution/cursor-git-option-a";
 
-describe("ML5 Git Cursor option A (DÉC-ML5-GIT / CP-01)", () => {
+describe("Git observation after a Cursor realization", () => {
   let harness: LocalGitHarness | null = null;
   afterEach(() => {
     harness?.cleanup();
     harness = null;
   });
 
-  it("refuses missing mandate and protected default branches", () => {
-    expect(buildCursorGitMandateFromScope(null)).toBeNull();
-    expect(
-      buildCursorGitMandateFromScope({
-        required: true,
-        repositoryFullName: "org/repo",
-        baseRef: "main",
-        workBranch: "main",
-        baseSha: null,
-      }),
-    ).toBeNull();
-  });
-
-  it("preflight denies unauthorized repo", () => {
-    harness = createLocalBareGitHarness();
-    const mandate = buildCursorGitMandateFromScope({
-      required: true,
-      repositoryFullName: "org/repo",
-      baseRef: "main",
-      workBranch: "cursor/ml5-work",
-      baseSha: harness.headSha(harness.workPath),
-    })!;
-    const obs = observeWorkspaceGitFacts(harness.workPath, "main", "cursor/ml5-work");
-    const denied = preflightCursorGitOptionA({
-      mandate,
-      workspacePath: harness.workPath,
-      authorizedRepos: ["other/repo"],
-      observations: obs,
-    });
-    expect(denied.ok).toBe(false);
-    if (!denied.ok) expect(denied.reason).toBe("REPO_NOT_AUTHORIZED");
-  });
-
-  it("CP-01: independent observation — missing workspace fails", () => {
-    const mandate = buildCursorGitMandateFromScope({
-      required: true,
-      repositoryFullName: "org/repo",
-      baseRef: "main",
-      workBranch: "cursor/ml5-work",
-      baseSha: "aaa",
-    })!;
+  it("reports a missing workspace without treating that as a contract refusal", () => {
     const obs = observeWorkspaceGitFacts("/tmp/sfia-missing-ws-" + Date.now(), "main", "cursor/ml5-work");
     expect(obs.workspaceExists).toBe(false);
-    const pre = preflightCursorGitOptionA({
-      mandate,
-      workspacePath: obs.workspacePath,
-      authorizedRepos: ["org/repo"],
-      observations: obs,
-    });
-    expect(pre.ok).toBe(false);
-    if (!pre.ok) expect(pre.reason).toBe("WORKSPACE_MISSING");
+    expect(obs.isGitRepo).toBe(false);
   });
 
-  it("CP-01: base SHA divergence uses observed remote, not contract echo", () => {
+  it("observes the remote base independently of a declared SHA", () => {
     harness = createLocalBareGitHarness();
     const real = harness.headSha(harness.workPath);
-    const mandate = buildCursorGitMandateFromScope({
-      required: true,
-      repositoryFullName: harness.remoteName,
-      baseRef: "main",
-      workBranch: "cursor/ml5-work",
-      baseSha: "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
-    })!;
     const obs = observeWorkspaceGitFacts(harness.workPath, "main", "cursor/ml5-work");
     expect(obs.observedRemoteBaseSha).toBe(real);
-    const pre = preflightCursorGitOptionA({
-      mandate,
-      workspacePath: harness.workPath,
-      authorizedRepos: [harness.remoteName],
-      observations: obs,
-    });
-    expect(pre.ok).toBe(false);
-    if (!pre.ok) expect(pre.reason).toBe("BASE_SHA_DIVERGED");
+    expect(obs.observedRemoteBaseSha).not.toBe("deadbeefdeadbeefdeadbeefdeadbeefdeadbeef");
   });
 
   it("push declared ≠ remote verified until independent re-read + local match", () => {
@@ -133,35 +70,5 @@ describe("ML5 Git Cursor option A (DÉC-ML5-GIT / CP-01)", () => {
       pushDeclaredByCursor: true,
     });
     expect(obs.publicationStatus).toBe("REMOTE_VERIFIED");
-  });
-
-  it("preflight passes when observations match mandate", () => {
-    harness = createLocalBareGitHarness();
-    const base = harness.headSha(harness.workPath);
-    const mandate = buildCursorGitMandateFromScope({
-      required: true,
-      repositoryFullName: harness.remoteName,
-      baseRef: "main",
-      workBranch: "cursor/ml5-work",
-      baseSha: base,
-    })!;
-    const observations = observeWorkspaceGitFacts(
-      harness.workPath,
-      "main",
-      "cursor/ml5-work",
-    );
-    expect(observations.originUrl).toBeTruthy();
-    expect(observations.observedRemoteBaseSha).toBe(base);
-    const pre = preflightCursorGitOptionA({
-      mandate,
-      workspacePath: harness.workPath,
-      authorizedRepos: [harness.remoteName],
-      observations,
-    });
-    expect(pre.ok).toBe(true);
-    if (pre.ok) {
-      expect(pre.observedBaseSha).toBe(base);
-      expect(pre.remoteUrl).toBeTruthy();
-    }
   });
 });

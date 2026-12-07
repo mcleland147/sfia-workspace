@@ -127,6 +127,24 @@ export function registerActivityLabel(
   return text;
 }
 
+const STORED_GIT_SCOPE_DIAGNOSTICS = new Set([
+  "GIT_UNKNOWN",
+  "GIT_DESTINATION_ABSENT",
+  "GIT_DESTINATION_CONTRADICTORY",
+  "GIT_EFFECT_UNKNOWN",
+  "GIT_NOT_AUTHORIZED",
+  "GIT_BASE_SHA_INVALID",
+  "GIT_BASE_UNRESOLVED",
+  "GIT_FOLDER_RULE_INVALID",
+]);
+
+/** Stored readiness may still name a former Git gate. It no longer conditions execution. */
+export function currentExecutionDiagnostics(reasons: string[] | null | undefined): string[] {
+  return (reasons ?? []).filter(
+    (reason) => reason !== "SOURCES_INSUFFICIENT" && !STORED_GIT_SCOPE_DIAGNOSTICS.has(reason),
+  );
+}
+
 export function blockedReasonLabel(reason: string): string {
   if (reason.startsWith("UNKNOWN_RESTRICTIONS:")) {
     return "Une restriction déterminante n'est pas encore levée.";
@@ -144,28 +162,25 @@ export function gitScopeLabel(scope: {
   publicationOps?: string[] | null;
   authorityGap?: string | null;
 } | null | undefined): string {
-  if (!scope) return "La destination Git n'est pas au contrat.";
-  if (scope.determinantUnknown) return "Le besoin Git de la mission n'est pas encore établi. Aucune publication n'est autorisée.";
+  if (!scope) return "Le contrat n'indique pas de dépôt.";
+  if (scope.determinantUnknown) return "Le contrat n'établit pas encore le besoin Git.";
   const name = scope.repositoryFullName?.trim();
   const ops = scope.publicationOps ?? [];
   if (!name) {
     return scope.required
-      ? "Le dépôt n'est pas établi. Cette absence n'est pas une révocation et n'autorise aucune publication."
-      : "Git n'est pas requis pour cette mission. Aucune publication n'est établie.";
-  }
-  if (scope.authorityGap) {
-    return `Dépôt indiqué : ${name}. L'accès n'est pas établi. Aucune publication n'est autorisée par cette mention.`;
+      ? "Le contrat indique un besoin Git sans nommer de dépôt."
+      : "Le contrat n'exige pas Git.";
   }
   if (scope.gitEffect === "read") {
-    return `Dépôt : ${name}. La mission consulte ou travaille à partir de ce dépôt. Aucune publication distante n'est autorisée.`;
+    return `Dépôt indiqué : ${name}. Le contrat décrit une consultation.`;
   }
   if (scope.gitEffect === "mutate" || scope.businessMutation) {
-    return `Dépôt : ${name}. La mission déclare une modification de ce dépôt. Une opération autorisable n'est pas une autorisation effective.`;
+    return `Dépôt indiqué : ${name}. Le contrat décrit une modification.`;
   }
   if (ops.length > 0) {
-    return `Dépôt de restitution : ${name}. Des opérations sont autorisables. Elles ne sont pas exécutées d'office.`;
+    return `Dépôt indiqué : ${name}. Opérations indiquées : ${ops.join(", ")}.`;
   }
-  return `Dépôt indiqué : ${name}. Aucune publication distante n'est autorisée.`;
+  return `Dépôt indiqué : ${name}.`;
 }
 
 /** Reading aid for the three known restitutions. The stored sentence remains the opposable text. */
@@ -326,10 +341,6 @@ export function contractLaunchBlocked(body: {
   const obligations = body?.acceptance?.commonObligations;
   if (!obligations?.sdkReport || !obligations.reviewHandoff || !obligations.gitProductions) {
     return "Les obligations de restitution de cette version ne sont pas applicables.";
-  }
-  const git = body?.gitScope;
-  if (!git?.repositoryFullName || git.determinantUnknown || git.contradictory || git.authorityGap) {
-    return "Le mandat Git de cette version n'est plus applicable.";
   }
   return null;
 }

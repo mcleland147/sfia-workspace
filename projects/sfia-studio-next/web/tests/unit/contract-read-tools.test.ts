@@ -141,9 +141,9 @@ describe("contract discovery presentation", () => {
         businessMutation: false,
         publicationOps: [],
       }),
-    ).toMatch(/Aucune publication distante/);
+    ).toMatch(/consultation/);
     expect(
       gitScopeLabel({ required: false, repositoryFullName: null, publicationOps: [] }),
-    ).toMatch(/n'est pas requis/);
+    ).toMatch(/n'exige pas Git/);
   });
 });

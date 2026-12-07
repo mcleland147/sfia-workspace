@@ -2115,8 +2115,8 @@ export function CursorRealizationSurface(props: {
                       </li>
                     </ul>
                     <section className="fig-followup-card" data-testid="authorized-publication">
-                      <h4>Publication autorisée</h4>
-                      <p>Mandat · {focusContract?.body.gitScope?.repositoryFullName ?? "dépôt non établi"} · {focusContract?.body.gitScope?.workBranch ?? "branche non établie"} · base {focusContract?.body.gitScope?.baseSha?.slice(0, 12) ?? "non établie"}</p>
+                      <h4>Périmètre Git du contrat</h4>
+                      <p>{focusContract?.body.gitScope?.repositoryFullName ?? "Aucun dépôt indiqué"} · {focusContract?.body.gitScope?.workBranch ?? "Branche non indiquée"} · base {focusContract?.body.gitScope?.baseSha?.slice(0, 12) ?? "non indiquée"}</p>
                       <p className="fig-followup-meta">Publication observée · {focusAttempt.live.tripleRestitution?.productions.commitSha?.slice(0, 12) ?? "non observée"}</p>
                     </section>
                     <button

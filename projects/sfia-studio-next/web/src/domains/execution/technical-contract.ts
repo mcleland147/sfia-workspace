@@ -71,22 +71,17 @@ export function projectIntegralContract(input: {
   const git = input.body.gitScope;
   const gitLines = git
     ? [
-        `Git requis : ${git.determinantUnknown ? "inconnu" : git.required ? "oui" : "non"}`,
-        `Dépôt autorisé : ${git.repositoryFullName ?? "non établi"}`,
-        `Opérations autorisables : ${(git.publicationOps ?? []).join(", ") || "non établies"}`,
-        `Modification du dépôt métier : ${git.businessMutation ? "oui" : "non"}`,
-        `Restriction de référence : ${git.baseRef ?? "aucune"}`,
-        `Restriction de branche : ${git.workBranch ?? "aucune — Cursor la choisit"}`,
-        `Restriction de SHA : ${git.baseSha ?? "aucune"}`,
-        `Restriction de chemin : ${git.restitutionFolderRule ?? "aucune — Cursor l'organise"}`,
-        git.gitEffect === "read"
-          ? "Effet Git : lecture ou travail à partir du dépôt. Cet effet n'autorise pas une publication distante."
-          : git.gitEffect === "mutate"
-            ? "Effet Git : modification du dépôt métier déclarée. Une opération autorisable n'est pas une autorisation effective."
-            : "Effet Git : non requis ou non qualifié. Une obligation commune décrit un format. Elle n'accorde pas une publication.",
-        "Les opérations autorisables ne sont pas exécutées d'office.",
+        `Git indiqué : ${git.determinantUnknown ? "non établi" : git.required ? "oui" : "non"}`,
+        `Dépôt indiqué : ${git.repositoryFullName?.trim() || "non indiqué"}`,
+        `Opérations indiquées : ${(git.publicationOps ?? []).join(", ") || "aucune"}`,
+        `Modification indiquée : ${git.businessMutation ? "oui" : "non"}`,
+        `Référence indiquée : ${git.baseRef?.trim() || "non indiquée"}`,
+        `Branche indiquée : ${git.workBranch?.trim() || "non indiquée"}`,
+        `SHA indiqué : ${git.baseSha?.trim() || "non indiqué"}`,
+        `Chemin indiqué : ${git.restitutionFolderRule?.trim() || "non indiqué"}`,
+        `Effet indiqué : ${git.gitEffect ?? "non indiqué"}`,
       ]
-    : ["Git : besoin non établi"];
+    : ["Git indiqué : non établi"];
   const lines = [
     `# ${input.body.title}`,
     "",
@@ -136,7 +131,6 @@ export function projectIntegralContract(input: {
           `- ${input.body.acceptance.commonObligations.sdkReport}`,
           `- ${input.body.acceptance.commonObligations.reviewHandoff}`,
           `- ${input.body.acceptance.commonObligations.gitProductions}`,
-          "- Cette obligation décrit le format d'une publication lorsque le périmètre Git de ce contrat l'autorise. Elle n'élargit pas le mandat. Un besoin de permission n'est pas une permission accordée.",
           inspectedRestitutionFormat(input.body.acceptance.commonObligations.restitutionFormatText),
         ]
       : ["- Aucune obligation commune n'est enregistrée sur cette version."]),
@@ -229,7 +223,6 @@ export function evaluateContractReadiness(input: {
   if (!input.body.acceptance.criteria.some((criterion) => established(criterion))) {
     blockedReasons.push("CRITERIA_ABSENT");
   }
-  if (input.body.gitScope?.determinantUnknown) blockedReasons.push("GIT_UNKNOWN");
   if (!sourcesSufficient) blockedReasons.push("SOURCES_INSUFFICIENT");
   blockedReasons.push(...restitutionBlockedReasons(input.body));
   if (unknownRestrictions.length > 0) {

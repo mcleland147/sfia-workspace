@@ -1,10 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { executionRefusalRecorded } from "@/domains/execution/attempt-observation";
 import { resolveCursorAdapterMode } from "@/domains/execution/cursor-sdk-adapter";
-import {
-  applyCommonRestitution,
-  gitBaseSatisfied,
-} from "@/domains/execution/restitution-obligations";
+import { applyCommonRestitution } from "@/domains/execution/restitution-obligations";
 import { projectRealizationFollowup } from "@/components/figma/realization-followup";
 import { resolveConfiguredEffectProviderMode } from "@/domains/integrations/github-provider";
 import {
@@ -57,43 +54,21 @@ describe("realization authority completion", () => {
     process.env.STUDIO_GITHUB_PROVIDER = previous;
   });
 
-  it("keeps a Git read free of publication operations", () => {
+  it("keeps a stated Git read without adding publication operations", () => {
     const enriched = applyCommonRestitution(
-      body({ required: true, gitEffect: "read", baseRef: "main" }),
-      {
+      body({
+        required: true,
+        gitEffect: "read",
         repositoryFullName: "equipe/produit",
         baseRef: "main",
         baseSha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        workBranch: "qualif/lecture",
-        publicationOps: ["commit", "push"],
-        contradictory: false,
-      },
+      }),
       "rctr_read",
     );
-    expect(enriched.gitScope?.publicationOps).toEqual([]);
-    expect(enriched.gitScope?.businessMutation).toBe(false);
-  });
-
-  it("does not accept a SHA seen only on another ref", () => {
-    const sha = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-    expect(
-      gitBaseSatisfied(
-        { baseRef: "main", baseSha: sha },
-        {
-          incompleteCoverage: false,
-          refs: [{ name: "feature", sha }],
-        },
-      ),
-    ).toBe(false);
-    expect(
-      gitBaseSatisfied(
-        { baseRef: "main", baseSha: sha },
-        {
-          incompleteCoverage: false,
-          refs: [{ name: "main", sha }],
-        },
-      ),
-    ).toBe(true);
+    expect(enriched.gitScope?.publicationOps).toBeUndefined();
+    expect(enriched.gitScope?.repositoryFullName).toBe("equipe/produit");
+    expect(enriched.gitScope?.baseSha).toBe("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+    expect(enriched.gitScope?.businessMutation).toBeUndefined();
   });
 
   it("shows a refusal only from the recorded refusal fact", () => {

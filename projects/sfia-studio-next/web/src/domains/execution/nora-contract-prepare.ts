@@ -3,10 +3,7 @@
  * Reuses D3 investigation + D7 technical_contracts — no second preparation engine.
  */
 
-import {
-  applyCommonRestitution,
-  resolveAuthorizedRestitutionDestination,
-} from "./restitution-obligations";
+import { applyCommonRestitution } from "./restitution-obligations";
 import {
   loadInvestigationSnapshot,
   saveInvestigationSnapshot,
@@ -83,12 +80,7 @@ export async function prepareTechnicalContractFromNora(
   const unknownFromInvestigation =
     evaluated?.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION" ? ["UNKNOWN_RESTRICTION"] : [];
 
-  const destination = await resolveAuthorizedRestitutionDestination({
-    pilotId: input.pilotId,
-    projectId: input.projectId,
-    body: input.body,
-  });
-  const body = applyCommonRestitution(input.body, destination, input.contractKey);
+  const body = applyCommonRestitution(input.body, input.contractKey);
   const docReadiness = evaluateContractReadiness({
     body,
     unknownRestrictions: unknownFromInvestigation,

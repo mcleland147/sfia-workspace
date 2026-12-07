@@ -1,4 +1,10 @@
-## ÉTAT COURANT — 07/12/2026 — retrait effectif d'un dépôt GitHub
+## ÉTAT COURANT — 07/12/2026 — délégation Cursor simplifiée
+
+Base immédiate `4a6a5df5c747b8ee205ee7b4369fba4813e322f4`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+Le contrat autorisé par le Pilote est transmis sans second contrôle de périmètre Git ou local. Le rattachement GitHub natif et les contrats déjà enregistrés restent. RECETTE n'est pas modifiée. La reprise du contrat Markdown local reste à Morris, sans dispatch réel dans ce cycle.
+
+## Checkpoint — 07/12/2026 — retrait effectif d'un dépôt GitHub
 
 Base immédiate `7fef61d5c91ae75578087acce93fb20c57217840`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
 

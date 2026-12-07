@@ -1,26 +1,13 @@
 /**
- * DÉC-ML5-GIT Option A — Cursor publishes Git directly under D6 mandate.
- * Studio does NOT publish Cursor code. Studio D9 reads/verifies remote facts.
- *
- * CP-01: preflight uses independent workspace/remote observations — never
- * contract-declared SHA as "observed". No GitHub REAL mutation in this module.
+ * Observation of Git facts after a Cursor realization.
+ * These helpers do not authorize, refuse, or reshape a delegated contract.
+ * No GitHub REAL mutation in this module.
  */
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-
-export type CursorGitMandate = {
-  repositoryFullName: string;
-  baseRef: string | null;
-  workBranch: string | null;
-  baseSha: string | null;
-  allowedOps: Array<"commit" | "push" | "create_branch">;
-  /** PR/merge require distinct mandate — never implied by develop/push. */
-  allowPullRequest: boolean;
-  allowMerge: boolean;
-};
 
 export type ObservedWorkspaceGitFacts = {
   workspacePath: string;
@@ -57,31 +44,6 @@ export function normalizeGitHubRepoFromUrl(url: string | null | undefined): stri
   return null;
 }
 
-export function reposMatch(authorized: string, observed: string | null): boolean {
-  if (!observed) return false;
-  return authorized.trim().toLowerCase() === observed.trim().toLowerCase();
-}
-
-export type CursorGitPreflightResult =
-  | {
-      ok: true;
-      mandate: CursorGitMandate;
-      workspacePath: string;
-      remoteUrl: string | null;
-      observedBaseSha: string | null;
-      observedLocalHead: string | null;
-      observedBranch: string | null;
-      /** Repository mandate is not a push authorization. */
-      mutationAuthorized: false;
-      limits: string[];
-    }
-  | {
-      ok: false;
-      reason: string;
-      limits: string[];
-      observations?: ObservedWorkspaceGitFacts;
-    };
-
 export type CursorGitObservation = {
   at: string;
   workBranch: string;
@@ -104,48 +66,6 @@ function gitExec(cwd: string, args: string[]): string {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   }).trim();
-}
-
-/** Prompt text alone is never a permission barrier — preflight must check facts. */
-export function buildCursorGitMandateFromScope(
-  gitScope: {
-    required?: boolean;
-    repositoryFullName?: string | null;
-    baseRef?: string | null;
-    workBranch?: string | null;
-    baseSha?: string | null;
-    restitutionFolderRule?: string | null;
-    publicationOps?: Array<"create_branch" | "commit" | "push">;
-    businessMutation?: boolean;
-  } | null | undefined,
-  opts?: { allowPullRequest?: boolean; allowMerge?: boolean },
-): CursorGitMandate | null {
-  const repositoryFullName = (gitScope?.repositoryFullName ?? "").trim();
-  const baseRef = (gitScope?.baseRef ?? "").trim();
-  const workBranch = (gitScope?.workBranch ?? "").trim();
-  const restitution = Boolean(gitScope?.publicationOps?.length || gitScope?.restitutionFolderRule?.trim());
-  if (!gitScope || (!gitScope.required && !restitution)) return null;
-  if (!repositoryFullName) return null;
-  if (workBranch === "main" || workBranch === "master") return null;
-  if (baseRef && workBranch && workBranch === baseRef) return null;
-  const declared = (gitScope.publicationOps ?? []).filter(
-    (op): op is "create_branch" | "commit" | "push" =>
-      op === "create_branch" || op === "commit" || op === "push",
-  );
-  const allowedOps: Array<"create_branch" | "commit" | "push"> = gitScope.publicationOps
-    ? declared
-    : gitScope.businessMutation
-      ? ["create_branch", "commit", "push"]
-      : [];
-  return {
-    repositoryFullName,
-    workBranch: workBranch || null,
-    baseRef: baseRef || null,
-    baseSha: gitScope.baseSha?.trim() || null,
-    allowedOps,
-    allowPullRequest: gitScope.publicationOps ? false : Boolean(opts?.allowPullRequest),
-    allowMerge: gitScope.publicationOps ? false : Boolean(opts?.allowMerge),
-  };
 }
 
 /**
@@ -258,178 +178,6 @@ export function observeWorkspaceGitFacts(workspacePath: string, baseRef: string,
   };
 }
 
-/**
- * Preflight Option A — requires independent observations.
- * Do NOT pass contract baseSha as observedRemoteBaseSha.
- */
-export function preflightCursorGitOptionA(input: {
-  mandate: CursorGitMandate | null;
-  workspacePath: string;
-  authorizedRepos: string[];
-  /** Independent observations — prefer observeWorkspaceGitFacts(). */
-  observations?: ObservedWorkspaceGitFacts | null;
-  /**
-   * @deprecated CP-01 — do not use contract SHA. Kept only for explicit fail when
-   * callers still pass self-confirming values without observations.
-   */
-  observedRemoteBaseSha?: string | null;
-  workspaceExists?: boolean;
-}): CursorGitPreflightResult {
-  const limits: string[] = ["OPTION_A_CURSOR_PUBLISHES", "STUDIO_IS_NOT_CODE_PUBLISHER"];
-  if (!input.mandate) {
-    return { ok: false, reason: "GIT_MANDATE_MISSING", limits: [...limits, "NO_GIT_SCOPE"] };
-  }
-  const m = input.mandate;
-  if (!input.authorizedRepos.includes(m.repositoryFullName)) {
-    return {
-      ok: false,
-      reason: "REPO_NOT_AUTHORIZED",
-      limits: [...limits, `repo:${m.repositoryFullName}`],
-    };
-  }
-  if (m.allowMerge || m.allowPullRequest) {
-    limits.push("PR_OR_MERGE_REQUIRES_DISTINCT_MANDATE_FLAG");
-  }
-  const unverified = [
-    "REPOSITORY_MANDATE_IS_NOT_PUSH_AUTHORIZATION",
-    "BRANCH_PROTECTION_NOT_OBSERVED",
-    "CURSOR_WRITE_RIGHTS_NOT_OBSERVED",
-    "WORKSPACE_CONFINEMENT_NOT_PROVEN",
-  ];
-  if (!m.baseRef || !m.workBranch) {
-    return {
-      ok: true,
-      mandate: m,
-      workspacePath: input.workspacePath,
-      remoteUrl: null,
-      observedBaseSha: null,
-      observedLocalHead: null,
-      observedBranch: null,
-      mutationAuthorized: false,
-      limits: [...limits, "NO_IMPOSED_BRANCH", ...unverified],
-    };
-  }
-
-  // CP-01: self-confirming call pattern (contract SHA as observed, workspaceExists:true forced)
-  // without independent observations → refuse.
-  const obs =
-    input.observations ??
-    (input.workspaceExists === true && input.observedRemoteBaseSha != null && !existsSync(input.workspacePath)
-      ? null
-      : observeWorkspaceGitFacts(input.workspacePath, m.baseRef, m.workBranch));
-
-  if (!obs) {
-    return {
-      ok: false,
-      reason: "GIT_OBSERVATION_REQUIRED",
-      limits: [...limits, "SELF_CONFIRMING_PREFLIGHT_REFUSED"],
-    };
-  }
-
-  limits.push(...obs.limits);
-
-  if (!obs.workspaceExists) {
-    return { ok: false, reason: "WORKSPACE_MISSING", limits, observations: obs };
-  }
-  if (!obs.isGitRepo) {
-    return { ok: false, reason: "WORKSPACE_NOT_GIT", limits, observations: obs };
-  }
-  if (!obs.originUrl) {
-    return { ok: false, reason: "ORIGIN_MISSING", limits, observations: obs };
-  }
-
-  // Origin must match mandate repositoryFullName (normalized), or be an explicit local-bare alias.
-  const originMatchesMandate = reposMatch(m.repositoryFullName, obs.originRepoFullName);
-  const localBareAlias =
-    m.repositoryFullName.startsWith("local-bare/") &&
-    input.authorizedRepos.includes(m.repositoryFullName);
-  if (!originMatchesMandate && !localBareAlias) {
-    return {
-      ok: false,
-      reason: "ORIGIN_REPO_MISMATCH",
-      limits: [
-        ...limits,
-        `mandate:${m.repositoryFullName}`,
-        `origin:${obs.originRepoFullName ?? "unparsed"}`,
-      ],
-      observations: obs,
-    };
-  }
-  if (localBareAlias && !originMatchesMandate) {
-    limits.push("LOCAL_BARE_ALIAS_ORIGIN");
-  }
-
-  // Work-branch mandate: refuse if currently on protected default when about to mutate.
-  if (obs.currentBranch === "main" || obs.currentBranch === "master") {
-    limits.push(`CURRENT_BRANCH_IS_DEFAULT:${obs.currentBranch}`);
-  }
-  if (
-    obs.currentBranch &&
-    obs.currentBranch !== m.workBranch &&
-    obs.currentBranch !== "HEAD" &&
-    obs.currentBranch !== m.baseRef
-  ) {
-    limits.push(`CURRENT_BRANCH_DIFFERS:${obs.currentBranch}≠${m.workBranch}`);
-  }
-
-  // Independent remote base SHA required when mandate declares a baseSha.
-  if (m.baseSha) {
-    if (!obs.observedRemoteBaseSha) {
-      return {
-        ok: false,
-        reason: "REMOTE_BASE_UNOBSERVED",
-        limits: [...limits, `declared:${m.baseSha.slice(0, 12)}`],
-        observations: obs,
-      };
-    }
-    if (m.baseSha !== obs.observedRemoteBaseSha) {
-      return {
-        ok: false,
-        reason: "BASE_SHA_DIVERGED",
-        limits: [
-          ...limits,
-          `declared:${m.baseSha.slice(0, 12)}`,
-          `observed:${obs.observedRemoteBaseSha.slice(0, 12)}`,
-        ],
-        observations: obs,
-      };
-    }
-  }
-
-  // Reject legacy callers that pass observedRemoteBaseSha equal to mandate without matching real obs
-  // (defense in depth — already covered by observeWorkspaceGitFacts).
-  if (
-    input.observedRemoteBaseSha != null &&
-    input.observations == null &&
-    input.observedRemoteBaseSha === m.baseSha &&
-    obs.observedRemoteBaseSha !== input.observedRemoteBaseSha
-  ) {
-    return {
-      ok: false,
-      reason: "SELF_CONFIRMING_SHA_REFUSED",
-      limits: [...limits, "CONTRACT_SHA_ECHO_REJECTED"],
-      observations: obs,
-    };
-  }
-
-  return {
-    ok: true,
-    mandate: m,
-    workspacePath: input.workspacePath,
-    remoteUrl: obs.originUrl,
-    observedBaseSha: obs.observedRemoteBaseSha,
-    observedLocalHead: obs.localHeadSha,
-    observedBranch: obs.currentBranch,
-    mutationAuthorized: false,
-    limits: [
-      ...limits,
-      "REPOSITORY_MANDATE_IS_NOT_PUSH_AUTHORIZATION",
-      "BRANCH_PROTECTION_NOT_OBSERVED",
-      "CURSOR_WRITE_RIGHTS_NOT_OBSERVED",
-      "WORKSPACE_CONFINEMENT_NOT_PROVEN",
-    ],
-  };
-}
 
 /**
  * Publication is only REMOTE_VERIFIED after independent re-read AND local HEAD

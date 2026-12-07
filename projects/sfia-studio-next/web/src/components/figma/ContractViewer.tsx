@@ -12,6 +12,7 @@ import { inspectedRestitutionFormat } from "@/domains/execution/restitution-form
 import {
   blockedReasonLabel,
   contractStatusLabel,
+  currentExecutionDiagnostics,
   gitScopeLabel,
   presentPilotProse,
   restitutionFormatReading,
@@ -162,15 +163,13 @@ export function ContractViewer(props: {
           {c.historical ? " · version conservée" : " · version actuelle"}
           {c.status ? ` · ${contractStatusLabel(c.status)}` : ""}
         </p>
-        {c.blockedReasons && c.blockedReasons.some((reason) => reason !== "SOURCES_INSUFFICIENT") ? (
+        {currentExecutionDiagnostics(c.blockedReasons).length > 0 ? (
           <div data-testid="contract-diagnostics">
             <p>Des conditions techniques restent à établir avant exécution.</p>
             <ul>
-              {c.blockedReasons
-                .filter((reason) => reason !== "SOURCES_INSUFFICIENT")
-                .map((reason) => (
-                  <li key={reason}>{blockedReasonLabel(reason)}</li>
-                ))}
+              {currentExecutionDiagnostics(c.blockedReasons).map((reason) => (
+                <li key={reason}>{blockedReasonLabel(reason)}</li>
+              ))}
             </ul>
           </div>
         ) : null}
@@ -407,8 +406,8 @@ export function ContractViewer(props: {
                       <p data-testid="contract-git">{gitScopeLabel(c.gitScope)}</p>
                       <p data-testid="contract-git-ops">
                         {c.gitScope?.publicationOps?.length
-                          ? `Opérations autorisables : ${c.gitScope.publicationOps.join(", ")}. Elles ne sont pas exécutées d'office. Pull request, merge et force-push sont exclus.`
-                          : "Aucune opération de publication n'est encore autorisable."}
+                          ? `Opérations indiquées : ${c.gitScope.publicationOps.join(", ")}.`
+                          : "Aucune opération Git indiquée."}
                       </p>
                     </>
                   ) : null}

@@ -2,6 +2,16 @@
 
 Date : 07/12/2026. Version 0.3. Document opérationnel, non normatif.
 
+## Délégation Cursor — arbitrage Morris du 07/12/2026
+
+Le contrat inspecté et autorisé par le Pilote est la référence de réalisation. Studio ne résout plus un second mandat Git ou local pour Cursor. Le périmètre indiqué par Nora est conservé tel quel : aucun dépôt n'est substitué, et `create_branch`, `commit` ou `push` ne sont plus ajoutés. La préparation, la confirmation et l'envoi ne consultent plus le rattachement D9, l'application GitHub, la branche, l'origine, le SHA de base ni un préflight de workspace. L'écran n'affiche plus « Le mandat Git de cette version n'est plus applicable. »
+
+Le répertoire de démarrage reste celui résolu par `SFIA_CURSOR_WORKSPACE_ROOT`, par Pilote, projet et clé. Le Pilote ne saisit pas un chemin absolu. Une racine absente est une indisponibilité technique.
+
+Restent : la décision Oui ou Non sur le contrat exact, le refus, la révocation, le STOP, l'empreinte, la version, l'idempotence et la disponibilité du SDK. Les lectures Git natives de Nora et de Studio restent soumises au périmètre GitHub du Pilote. Les contrats déjà enregistrés ne sont pas réécrits. L'issue UNKNOWN de la révision du contrat Markdown n'est pas traitée dans ce cycle.
+
+Documents normatifs non modifiés, à aligner par un mandat D2 : la décision du 07/11/2026 sur la trajectoire Git et Cursor, la décision du 04/12/2026 sur la délégation, le cadrage de remédiation, et les sections de conception qui décrivent encore un mandat Git propriétaire.
+
 ## Arbitrage R24 — 07/12/2026
 
 Décision Morris : une révision documentaire postérieure ne rend pas un contrat inapplicable. Le Pilote décide, avec le conseil de Nora. Le contrôle résiduel `assessDeterminingD4Dependencies` est retiré. Il n'avait plus d'appelant sur le parcours nominal. Les droits d'accès aux documents, l'empreinte du contrat, sa version courante et les contrôles D6 non documentaires restent. R24 : SUPERSEDED BY MORRIS DECISION. Les décisions normatives et le SEF ne sont pas réécrits dans ce cycle.
@@ -29,6 +39,8 @@ Base de cette complétion : `422b0ff0bbf078c9da3f3a6901b753c38ab5dbf4`. Le SHA d
 N05 ACCEPTED BY MORRIS WITH RESERVES. Macro-lot 1 reçu avec réserves. Macro-lot 2 en complétion intégrée A–D. N06 NOT AUTHORIZED. Axe E : DEFERRED TO N06/N07 QUALIFICATION. D06 : orientation validée, réalisation différée. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
 ## Findings
+
+F04 et F05 décrivent la complétion antérieure. Ils ne conditionnent plus la délégation Cursor.
 
 | Finding | Traitement |
 | --- | --- |
@@ -60,7 +72,7 @@ Tentative `efx_6f9363e5-431d-4e09-b837-f9d9b81b3905`, projet `proj_5b3c6334-f42a
 
 ## Limites
 
-R24 reste ouverte. Les conditions d'arrêt textuelles existent. Aucun prédicat de version documentaire n'est contrôlé au point d'effet, et aucun moteur de dépendances n'a été ajouté. L'isolation multi-Pilote de Cursor n'est pas démontrée par les credentials locaux. L'ouverture publique de l'application GitHub reste une action Morris. N06 n'est pas autorisé.
+R24 reste SUPERSEDED BY MORRIS DECISION. Les conditions d'arrêt textuelles existent. Aucun prédicat de version documentaire n'est contrôlé au point d'effet, et aucun moteur de dépendances n'a été ajouté. L'isolation multi-Pilote de Cursor n'est pas démontrée par les credentials locaux. L'ouverture publique de l'application GitHub reste une action Morris. N06 n'est pas autorisé.
 
 ## Sortie
 

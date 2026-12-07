@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { buildCursorGitMandateFromScope } from "@/domains/execution/cursor-git-option-a";
 import {
   dispatchCursorRun,
   readScriptedAdapterInvocations,
@@ -17,6 +16,7 @@ import {
 import {
   authorizationOutcome,
   contractLaunchBlocked,
+  currentExecutionDiagnostics,
 } from "@/components/figma/realization-presentation";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 
@@ -92,7 +92,10 @@ describe("integral transmission", () => {
       interventionId: null,
       body: body(),
     });
-    expect(markdown).toContain("Restriction de référence : main");
+    expect(markdown).toContain("Référence indiquée : main");
+    expect(markdown).toContain("Dépôt indiqué : acme/docs-projet");
+    expect(markdown).toContain("Opérations indiquées : create_branch, commit, push");
+    expect(markdown).not.toContain("Dépôt autorisé");
     expect(markdown).toContain("sfia.cursor.sdk-report");
     expect(markdown).toContain("sfia.cursor.collection-manifest");
     expect(markdown).toContain("Informations Git");
@@ -109,15 +112,6 @@ describe("integral transmission", () => {
     expect(sent.startsWith(markdown)).toBe(true);
     expect(sent).toContain("Ces métadonnées identifient la tentative");
     expect(transmissionFingerprint(sent)).not.toBe(transmissionFingerprint(markdown));
-  });
-
-  it("builds a restitution mandate when the contract imposes no branch", () => {
-    const mandate = buildCursorGitMandateFromScope(body().gitScope);
-    expect(mandate?.repositoryFullName).toBe("acme/docs-projet");
-    expect(mandate?.workBranch).toBeNull();
-    expect(mandate?.baseRef).toBe("main");
-    expect(mandate?.allowedOps).toEqual(["create_branch", "commit", "push"]);
-    expect(mandate?.allowPullRequest).toBe(false);
   });
 
   it("accepts only a SCRIPTED plan resolved as SCRIPTED", async () => {
@@ -194,6 +188,15 @@ describe("integral transmission", () => {
 
   it("does not present an incomplete contract as executable", () => {
     expect(contractLaunchBlocked({ acceptance: { commonObligations: null }, gitScope: null })).toMatch(/obligations/);
+    expect(
+      contractLaunchBlocked({
+        acceptance: { commonObligations: { sdkReport: "a", reviewHandoff: "b", gitProductions: "c" } },
+        gitScope: null,
+      }),
+    ).toBeNull();
+    expect(currentExecutionDiagnostics(["GIT_DESTINATION_ABSENT", "DOCUMENT_INCOMPLETE"])).toEqual([
+      "DOCUMENT_INCOMPLETE",
+    ]);
     expect(
       authorizationOutcome({ dispatchStatus: "FAILED", attemptStatus: "AUTHORIZED", mode: "SCRIPTED" }),
     ).toMatch(/n'a pas abouti/);

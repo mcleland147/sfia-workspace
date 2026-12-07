@@ -58,14 +58,14 @@ describe("ML5 P1 — contract readiness + Nora brief distinction", () => {
     expect(r.blockedReasons.some((b) => b.includes("UNKNOWN_RESTRICTIONS"))).toBe(true);
   });
 
-  it("refuses READY when the common obligations or the Git destination are absent", () => {
+  it("refuses READY when the common obligations are absent", () => {
     const r = evaluateContractReadiness({ body: sampleBody(), sourcesSufficient: true });
     expect(r.ready).toBe(false);
     expect(r.blockedReasons).toContain("COMMON_OBLIGATIONS_ABSENT");
     expect(r.blockedReasons).not.toContain("GIT_DESTINATION_ABSENT");
   });
 
-  it("ready only when document, obligations and destination are established", () => {
+  it("ready when the document and the restitution texts are established", () => {
     const r = evaluateContractReadiness({
       body: withScriptedRestitution(sampleBody()),
       sourcesSufficient: true,

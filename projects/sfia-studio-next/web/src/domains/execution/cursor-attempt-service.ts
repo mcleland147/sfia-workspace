@@ -1,13 +1,10 @@
 import { and, asc, desc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
-  authorizedRepositories,
   effectAttempts,
   cognitiveWorks,
   governanceRestrictions,
   humanDecisions,
-  integrationAuthorizations,
-  projectGitLinks,
   projects,
   realizationInterventions,
   technicalContracts,
@@ -207,12 +204,6 @@ async function commitProviderCall(input: {
         .where(eq(realizationInterventions.id, contract.interventionId))
         .for("update");
     }
-    await tx
-      .select({ id: projectGitLinks.id })
-      .from(projectGitLinks)
-      .where(and(eq(projectGitLinks.projectId, input.projectId), eq(projectGitLinks.status, "ATTACHED")))
-      .orderBy(asc(projectGitLinks.id))
-      .for("update");
     if (continuityTestHooks.duringEngagementLock) await continuityTestHooks.duringEngagementLock();
     try {
       await assertEngagementStillAuthorized(tx, {
@@ -356,37 +347,6 @@ async function assertEngagementStillAuthorized(
   if (blocked.length > 0) {
     throw new StudioError("REQUIRES_REQUALIFICATION", blocked.join(", "));
   }
-  const repositoryId = body.gitScope?.repositoryId;
-  if (repositoryId) {
-    await tx
-      .select({ id: integrationAuthorizations.id })
-      .from(integrationAuthorizations)
-      .where(
-        and(
-          eq(integrationAuthorizations.pilotId, input.pilotId),
-          eq(integrationAuthorizations.status, "CONNECTED"),
-        ),
-      )
-      .orderBy(asc(integrationAuthorizations.id))
-      .for("update");
-    await tx
-      .select({ id: authorizedRepositories.id })
-      .from(authorizedRepositories)
-      .where(eq(authorizedRepositories.id, repositoryId))
-      .for("update");
-    const { readLocalGitEngagement } = await import("@/domains/integrations/resource-service");
-    const ops = body.gitScope?.publicationOps ?? [];
-    const needsWrite =
-      body.gitScope?.gitEffect === "mutate" || ops.includes("commit") || ops.includes("push");
-    const git = await readLocalGitEngagement(tx, {
-      pilotId: input.pilotId,
-      projectId: input.projectId,
-      repositoryId,
-      repositoryFullName: body.gitScope?.repositoryFullName ?? "",
-      needsWrite,
-    });
-    if (!git.ok) throw new StudioError("ACCESS_DENIED", git.reason);
-  }
   const resolved = resolveCursorAdapterMode();
   if (input.plan.effectProviderMode === "LIVE" || resolved === "LIVE") {
     if (input.plan.effectProviderMode !== "LIVE" || resolved !== "LIVE") {
@@ -480,21 +440,16 @@ export async function prepareCursorExecution(input: {
       { exposeMessage: true },
     );
   }
-  const { restitutionBlockedReasons, restitutionAuthorityGap } = await import("./restitution-obligations");
+  const { restitutionBlockedReasons } = await import("./restitution-obligations");
   const restitutionBody = {
     acceptance: JSON.parse(contract.acceptanceJson || "{}"),
     gitScope: contract.gitScopeJson ? JSON.parse(contract.gitScopeJson) : null,
   } as import("./types").TechnicalContractBody;
   const restitutionGaps = restitutionBlockedReasons(restitutionBody);
-  const authorityGap = await restitutionAuthorityGap({
-    pilotId: input.pilotId,
-    projectId: input.projectId,
-    body: restitutionBody,
-  });
-  if (restitutionGaps.length > 0 || authorityGap) {
+  if (restitutionGaps.length > 0) {
     throw new StudioError(
       "REQUIRES_REQUALIFICATION",
-      `Ce contrat ne peut plus produire d'effet : ${[...restitutionGaps, authorityGap].filter(Boolean).join(", ")}. Reprenez-le avec Nora.`,
+      `Ce contrat ne peut plus produire d'effet : ${restitutionGaps.join(", ")}. Reprenez-le avec Nora.`,
       { exposeMessage: true },
     );
   }
@@ -521,44 +476,6 @@ export async function prepareCursorExecution(input: {
   const gitScope = contract.gitScopeJson
     ? (JSON.parse(contract.gitScopeJson) as CursorExecutionPlan["gitScope"])
     : null;
-  // DÉC-ML5-GIT Option A — CP-01 independent Git observations (never contract SHA echo).
-  if (gitScope?.businessMutation && gitScope.workBranch) {
-    const {
-      buildCursorGitMandateFromScope,
-      observeWorkspaceGitFacts,
-      preflightCursorGitOptionA,
-    } = await import("./cursor-git-option-a");
-    const mandate = buildCursorGitMandateFromScope(gitScope);
-    const authorized =
-      process.env.SFIA_CURSOR_GIT_AUTHORIZED_REPOS?.split(",")
-        .map((s) => s.trim())
-        .filter(Boolean) ?? [];
-    // DEV SCRIPTED: allow the declared repo name when authorized list empty and mode SCRIPTED.
-    const repos =
-      authorized.length > 0
-        ? authorized
-        : mode === "SCRIPTED" && gitScope.repositoryFullName
-          ? [gitScope.repositoryFullName]
-          : [];
-    const observations = observeWorkspaceGitFacts(
-      workspace.workspaceCwd,
-      gitScope.baseRef ?? "main",
-      gitScope.workBranch ?? "cursor/work",
-    );
-    const pre = preflightCursorGitOptionA({
-      mandate,
-      workspacePath: workspace.workspaceCwd,
-      authorizedRepos: repos,
-      observations,
-    });
-    if (!pre.ok) {
-      throw new StudioError(
-        "INVALID_REQUEST",
-        `Préflight Git Cursor option A refusé: ${pre.reason}`,
-        { exposeMessage: true },
-      );
-    }
-  }
   // MCP needs stay on the contract. Cursor reports a real absence. Studio does not inventory them first.
   const mcpRequired = input.mcpRequired ?? [];
   const modelId = (process.env.SFIA_CURSOR_MODEL_ID || "").trim() || undefined;
@@ -943,19 +860,12 @@ export async function authorizeCursorExecution(input: {
     if (contract.fingerprint !== row.fingerprint) {
       throw new StudioError("REQUIRES_REQUALIFICATION", "Contrat divergé depuis prepare");
     }
-    const { restitutionBlockedReasons, restitutionAuthorityGap } = await import("./restitution-obligations");
+    const { restitutionBlockedReasons } = await import("./restitution-obligations");
     const restitutionBody = {
       acceptance: JSON.parse(contract.acceptanceJson || "{}"),
       gitScope: contract.gitScopeJson ? JSON.parse(contract.gitScopeJson) : null,
     } as import("./types").TechnicalContractBody;
-    const restitutionGaps = [
-      ...restitutionBlockedReasons(restitutionBody),
-      await restitutionAuthorityGap({
-        pilotId: input.pilotId,
-        projectId: input.projectId,
-        body: restitutionBody,
-      }),
-    ].filter(Boolean);
+    const restitutionGaps = restitutionBlockedReasons(restitutionBody);
     if (restitutionGaps.length > 0) {
       throw new StudioError(
         "REQUIRES_REQUALIFICATION",
@@ -1226,19 +1136,12 @@ export async function dispatchCursorExecution(input: {
       .limit(1)
   )[0];
   if (!contract) throw new StudioError("NOT_FOUND", "Contrat disparu");
-  const { restitutionBlockedReasons, restitutionAuthorityGap } = await import("./restitution-obligations");
+  const { restitutionBlockedReasons } = await import("./restitution-obligations");
   const dispatchBody = {
     acceptance: JSON.parse(contract.acceptanceJson || "{}"),
     gitScope: contract.gitScopeJson ? JSON.parse(contract.gitScopeJson) : null,
   } as import("./types").TechnicalContractBody;
-  const dispatchGaps = [
-    ...restitutionBlockedReasons(dispatchBody),
-    await restitutionAuthorityGap({
-      pilotId: input.pilotId,
-      projectId: input.projectId,
-      body: dispatchBody,
-    }),
-  ].filter(Boolean);
+  const dispatchGaps = restitutionBlockedReasons(dispatchBody);
   if (dispatchGaps.length > 0) {
     throw new StudioError(
       "REQUIRES_REQUALIFICATION",
@@ -1483,14 +1386,7 @@ export async function dispatchCursorExecution(input: {
       );
     }
     const freshBody = technicalContractFromRow(freshContract).body;
-    const postClaimGaps = [
-      ...restitutionBlockedReasons(freshBody),
-      await restitutionAuthorityGap({
-        pilotId: input.pilotId,
-        projectId: input.projectId,
-        body: freshBody,
-      }),
-    ].filter(Boolean);
+    const postClaimGaps = restitutionBlockedReasons(freshBody);
     if (postClaimGaps.length > 0) {
       throw new StudioError(
         "REQUIRES_REQUALIFICATION",
