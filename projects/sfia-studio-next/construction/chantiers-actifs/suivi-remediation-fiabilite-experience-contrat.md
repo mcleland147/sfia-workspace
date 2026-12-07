@@ -2,14 +2,14 @@
 
 | Champ | Valeur |
 | --- | --- |
-| Date / version | 07 décembre 2026 — v0.2, revue et acceptation avec réserves du cycle 1 |
+| Date / version | 07 décembre 2026 — v0.3, qualification DEV partielle et correctif intégré à préparer |
 | Nature | Suivi opérationnel vivant D1, non normatif, sur branche candidate ; ne remplace ni le cadrage, ni la Roadmap, ni le registre N05, ni le contrat Cursor |
 | Autorités | Morris arbitre et valide ; ChatGPT prépare, revoit et tient le suivi ; Cursor réalise et apporte les preuves |
 | Mandat initial | Morris demande la création directe sur Git d'un document de suivi au même emplacement que le cadrage ; création et publication mono-fichier sur la branche documentaire existante ; relecture Morris attendue |
 | Organisation | Deux cycles successifs dans un macro-lot unique, avec revue intermédiaire et qualification finale commune ; organisation validée Morris le 07/12 ; reprise corrective du cycle 1 intégrée |
-| État courant | CADRAGE PUBLIÉ / ORGANISATION VALIDÉE / CYCLE 1 ACCEPTÉ AVEC RÉSERVES PAR MORRIS / CYCLE 2 AUTORISÉ EN ORIENTATION, CONTRAT À PRÉPARER / NOT STARTED |
+| État courant | CYCLE 1 ACCEPTÉ AVEC RÉSERVES / CYCLE 2 ET FINALISATION PUBLIÉS / DEV LIVRÉ SELON CURSOR / QUALIFICATION UTILISATEUR PARTIELLE / MACRO-LOT 1 OPEN — CORRECTIF REQUIS |
 | Programme | N05 ACCEPTED WITH RESERVES ; N06–N08 NOT RUN ; N06 NOT AUTHORIZED ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED |
-| Prochain jalon | Préparer puis lancer sous mandat borné le contrat du cycle 2 sur le candidat technique 8767c39a ; qualification intégrée du macro-lot avant revue Morris |
+| Prochain jalon | Correctif intégré de la production, consultation, continuité et restitution sur 8180a721 ; revue et retests naturels avant réception Morris |
 
 ## 1. Objet et références
 
@@ -31,12 +31,12 @@ Sources de pilotage et de qualification :
 | Dépôt | mcleland147/sfia-workspace |
 | main (baseline intégrée) | 48314eb3f66ce4df7d1b7736196da12d78991cce |
 | Candidat technique RECETTE : fix/next-recette-operational-authority | d73083369d622f2b01e1cd879d8fe8a784e7c33f |
-| Branche documentaire : docs/next-n05-qualification-consolidated | aa467df5a4a704340d5e4a3e260cd33167409ade — base de cette mise à jour documentaire ; HEAD de publication à constater dans Git |
-| Branche de réalisation | fix/next-contract-reliability-experience — HEAD 8767c39ae39c7244a3adf2c8d88965d6330d70b0 ; base initiale aa467df5 ; base du cycle 2 = 8767c39a |
+| Branche documentaire : docs/next-n05-qualification-consolidated | 7aed9ed5890079e7ada17dc8a2bd4422f0776d41 — base de cette mise à jour ; HEAD publié à constater dans Git |
+| Branche de réalisation | fix/next-contract-reliability-experience — HEAD 8180a721ecb3dc7ea1dedae2ec01cc8cda8d4737 ; base initiale aa467df5 ; base proposée du correctif 8180a721 |
 | Candidat cycle 1 | 8767c39ae39c7244a3adf2c8d88965d6330d70b0 — accepté avec réserves ; non mergé |
-| Candidat cycle 2 | NON PRODUIT |
+| Candidat cycle 2 | 71cf03cf631db259ba6d8caa41778bb3d1804d12 — finalisation 8180a721ecb3dc7ea1dedae2ec01cc8cda8d4737, non mergés |
 
-État local, runtime et DB NON OBSERVÉS par ChatGPT ; RECETTE :3200 au candidat d7308336 et DEV :3100 au candidat f1bdbc68 selon la Roadmap et les handoffs, pas de nouvelle observation. Préserver les deux lanes, les données existantes (notamment Procura) et l'historique. Aucun cutover, reset, migration ou changement d'environnement autorisé par ce suivi. Un candidat documentaire n'est pas une baseline intégrée.
+État local/processus/DB NON OBSERVÉS directement par ChatGPT ; RECETTE :3200 d7308336 et DEV :3100 8180a721, build TDo1EShahf-uUA7U2Rbd7, schéma 032, selon handoff final. Captures authentifiées DEV fournies ensuite par Morris ; leur inspection ne vérifie pas indépendamment le SHA servi ni la DB. Préserver les deux lanes, les données existantes (notamment Procura) et l'historique. Aucun cutover, reset, migration ou changement d'environnement autorisé par ce suivi. Un candidat documentaire n'est pas une baseline intégrée.
 
 ## 2. Organisation retenue et dépendances
 
@@ -128,24 +128,24 @@ Tests rapportés : première réalisation typecheck CI PASS, 39+50+1 PASS et pub
 
 | Paramètre | Valeur |
 | --- | --- |
-| État | GO Morris de passage et de préparation — NOT STARTED ; contrat à émettre |
-| Profil SFIA proposé | Standard ; requalifier Critical si impacts structurants avérés |
+| État | CANDIDAT ET FINALISATION REVUS — qualification DEV partielle ; correctif intégré requis avant réception |
+| Profil SFIA | Cycle 2 réalisé ; finalisation Critical (mise à disposition DEV) ; correctif à qualifier |
 | Base / branche | 8767c39ae39c7244a3adf2c8d88965d6330d70b0 ; fix/next-contract-reliability-experience ; suivi v0.2 lu à sa référence documentaire distincte |
 | Rapport | Review Pack Full ; Review Handoff required / publish-in-cycle, L3 borné |
 | Résultat attendu | Parcours naturel complet, contrat intégral lisible, identité et historique cohérents, réponses et activités fidèles |
-| Gate de sortie | Qualification intégrée du macro-lot 1, revue ChatGPT puis décision Morris ; pas de GO N06 induit |
+| Gate de sortie | Qualification intégrée, correction des écarts constatés, revue ChatGPT puis décision Morris ; NON ATTEINT ; pas de GO N06 induit |
 
 ### 4.1 Registre de travaux
 
 | Travail | Périmètre et résultat | Réserves liées | État initial |
 | --- | --- | --- | --- |
-| Fidélité documentaire résiduelle | Corriger couverture/plages/notes/métriques après réduction effective du payload D4 ; qualifier budget et limites d'accès locaux | R08, R18 | À FAIRE — priorité initiale |
-| Registre et identité | Hiérarchie intervention/contrat/version/tentative ; titres lisibles et répétitions supprimées sans renommer les historiques | R01–R03 | À FAIRE |
-| Visionneuse | Six rubriques, espacements, listes et sous-sections ; contenu long, lecture exacte, retour au bon objet ; contrat visuel applicable | R03–R06, R08–R09 | À FAIRE |
-| Rubrique 5 et sources | Critères, preuves, provenance, sources de réalisation et détails de restitution intelligibles ; aucune information perdue | R06–R08, R24 (présentation) | À FAIRE |
-| Continuité fonctionnelle | Consultation du bon contrat parmi plusieurs, modification ou nouvelle mission, reprise naturelle, ambiguïté réelle clarifiée par Nora ; pas de mutation en lecture | R11, R15, R19–R22, R29, R33 | À FAIRE ; inclut qualification C6 sélection explicite de révision |
-| Réponses et activités | État durable, tour et activité concordants ; erreurs intelligibles, aucun faux succès, aucune confusion avec autorisation/dispatch | R12, R17 (préparation), R22–R23 | À FAIRE |
-| Qualification intégrée | Qualifier les scénarios A/B/C/D sur candidat unique ; captures runtime, comparaison visuelle, non-régression socle, documentation et preuves ; observations naturelles reportables selon §3.3 | R28, R35 (impacts), ensemble du périmètre lot 1 | À FAIRE |
+| Fidélité documentaire résiduelle | Corriger couverture/plages/notes/métriques après réduction effective du payload D4 ; qualifier budget et limites d'accès locaux | R08, R18 | CORRECTED — preuve PG ; enveloppe minimale/budget et accès distant non établi restent des limites |
+| Registre et identité | Hiérarchie intervention/contrat/version/tentative ; titres lisibles et répétitions supprimées sans renommer les historiques | R01–R03 | PARTIAL — hiérarchie observée, titre générique et variations de nommage à corriger |
+| Visionneuse | Six rubriques, espacements, listes et sous-sections ; contenu long, lecture exacte, retour au bon objet ; contrat visuel applicable | R03–R06, R08–R09 | PARTIAL — fond généralement satisfaisant ; structure textuelle et lisibilité non acceptées |
+| Rubrique 5 et sources | Critères, preuves, provenance, sources de réalisation et détails de restitution intelligibles ; aucune information perdue | R06–R08, R24 (présentation) | PARTIAL — champ sources raccordé ; contenu et forme rejetés par Morris ; parcours documentaire naturel différé |
+| Continuité fonctionnelle | Consultation du bon contrat parmi plusieurs, modification ou nouvelle mission, reprise naturelle, ambiguïté réelle clarifiée par Nora ; pas de mutation en lecture | R11, R15, R19–R22, R29, R33 | PARTIAL / BLOCKED — V1/V2 et nouvelle mission observées ; retour vers le premier contrat en échec après clarification |
+| Réponses et activités | État durable, tour et activité concordants ; erreurs intelligibles, aucun faux succès, aucune confusion avec autorisation/dispatch | R12, R17 (préparation), R22–R23 | KNOWN GAP — contradiction conversationnelle et étape courante après clôture observées |
+| Qualification intégrée | Qualifier les scénarios A/B/C/D sur candidat unique ; captures runtime, comparaison visuelle, non-régression socle, documentation et preuves ; observations naturelles reportables selon §3.3 | R28, R35 (impacts), ensemble du périmètre lot 1 | PARTIAL — quatre scénarios examinés, plusieurs constats transverses ; réception non prononcée |
 
 ### 4.2 Frontière et critères de sortie
 
@@ -155,6 +155,59 @@ Tests rapportés : première réalisation typecheck CI PASS, 39+50+1 PASS et pub
 - Préserver les trois restitutions, l'instruction exacte, les six rubriques et l'autorité du Pilote. Aucun nouveau gate de qualification.
 - OUT : anomalies de suivi des tentatives/refus/dispatch et autorité au point d'effet du macro-lot 2, refonte globale de Nora/Journal, nouvelles permissions ou effets externes hors mandat.
 - Exit : candidat intégré, matrice des réserves avec preuves et limites, documentation synchronisée, Review Pack Full et handoff, revue ChatGPT et arbitrage Morris.
+
+### 4.3 Checkpoint cycle 2 et finalisation DEV — 07/12/2026
+
+| Exécution | Candidat immuable | Handoff immuable | Revue |
+| --- | --- | --- | --- |
+| Cycle 2 | [71cf03cf631db259ba6d8caa41778bb3d1804d12](https://github.com/mcleland147/sfia-workspace/commit/71cf03cf631db259ba6d8caa41778bb3d1804d12) | [6064171082dbcd10cc41d6edab44c7a3cdbc983f](https://github.com/mcleland147/sfia-workspace/blob/6064171082dbcd10cc41d6edab44c7a3cdbc983f/sfia-review-handoff/latest-chatgpt-review.md) | CANDIDATE REVIEWED WITH RESERVES — finalisation et qualification DEV recommandées |
+| Finalisation | [8180a721ecb3dc7ea1dedae2ec01cc8cda8d4737](https://github.com/mcleland147/sfia-workspace/commit/8180a721ecb3dc7ea1dedae2ec01cc8cda8d4737) | [b5bec746dc16c01b69642b1fa7a3b570f97040c1](https://github.com/mcleland147/sfia-workspace/blob/b5bec746dc16c01b69642b1fa7a3b570f97040c1/sfia-review-handoff/latest-chatgpt-review.md) | READY FOR MORRIS DEV QUALIFICATION — WITH RESERVES |
+
+Double publication vérifiée lors des revues ; cycle 2 : 9 fichiers +87/-22, finalisation : 5 fichiers +129/-25. Candidat final : arbre ed570a5185b1450e15e3ad31323bd635928fb317 ; web c69be5af009ab485329e793ce7ab7a46dd3b8848 ; web/src 57bbd7866caa23eb89e296ae10520a9a656d0f7b. Cycle 2 : 21 tests PASS rapportés ; finalisation : typecheck CI, 52 PASS, build Next PASS rapportés. Badge désormais fondé sur nora.objective ; deux limites restantes à la revue : fallback Terminé sans terminal, résultat cognitif pouvant précéder l'écriture applicative. C6 : révision 2 résolue malgré focus 3 selon trace ; condition de publication UNQUALIFIED ; test maintenu en échec. Cause et légitimité de cette condition à instruire au macro-lot 2, pas de suppression de protection.
+
+DEV :3100 rapporté servi au SHA 8180a721, PID 48688, build TDo1EShahf-uUA7U2Rbd7, sfia_next_dev port 5433, marqueur 032 ; Nora/Cursor LIVE configurés, login 200, portefeuille sans session 401. Rollback rapporté : ancien worktree sfia-wt-next-contract-readiness-20261206, build GjCl8X5La9zB_2Rgl2eFk, configuration DEV préservée. RECETTE :3200 rapportée inchangée, PID 49313, build 9wEaE4oJwCrvn1ofMhYSS, d7308336. Aucun reset. NO RELEASE. Pas de réexécution des tests ni inspection directe des processus/DB par ChatGPT. Fixture 12.02 inspectée à 1680×970 selon Cursor ; fixture 12.04 ne représente pas l'arbre réel. Figma vivant non relu, comparaison géométrique non établie. La DA et la disposition générale sont jugées satisfaisantes par Morris ; le défaut principal est la structuration du contenu, pas une refonte Figma.
+
+### 4.4 Qualification utilisateur DEV — tests 1 à 4
+
+Source : échanges Morris/ChatGPT du 07/12, captures et archives fournies lors de la session de qualification, projet affiché DictNominal… ; observations rattachées au candidat DEV rapporté 8180a721. Les captures ne sont pas publiées dans Git par ce mandat. Les identifiants du projet, empreintes, états DB et paramètres natifs des appels ne sont pas vérifiés directement ; pas de preuve de dispatch. Les résultats ci-dessous consolident les revues précédentes, sans transformer une hypothèse en cause établie.
+
+| Scénario | Résultat observé / niveau | Réserve / prochaine preuve |
+| --- | --- | --- |
+| 1 — Première production | 1 intervention « Vérification des habilitations », 1 contrat, V1, aucune tentative visible ; titre métier concis, matérialisation et consultation Travail/Exécution observées ; PASS avec réserves | Projet réellement neuf non démontré par les captures seules. Titre du contrat identique au titre intervention, substitution générique dans registre ; activité incohérente. |
+| 2 — Qualité du contrat | V1 : objectif, démarche/périmètre, limites, entrées/sorties, refus motivé, dates limites, date d'évaluation contrôlée, données invalides, tests et documentation ; comportement de production satisfaisant sur ce cas | PARTIAL : refus par défaut est une proposition métier à apprécier ; sous-titres collés, listes absentes, rubrique 4 redondante, rubrique 5 fond ET forme insatisfaisants, texte dense. Pas de conformité Figma déclarée. |
+| 3 — Révision V1/V2 | 1 intervention, 1 contrat, 2 versions (V2 actuelle, V1 historique) ; date de début de validité et README intégrés ; versionnement visible PASS | PARTIAL : structure objectif/démarche/limites perdue ou dispersée ; motif exploitable du refus, données invalides, tests correspondants et certaines exclusions moins explicites ou absents de l'instruction. Certaines précisions peuvent rester ailleurs dans le contrat : comparaison intégrale nécessaire. Titre changé en « Composant autonome de vérification des habilitations » malgré consigne de stabilité ; activité incohérente. |
+| 4a — Nouvelle mission | Contrôles périodiques : 2 interventions, 2 contrats, 3 versions ; premier contrat préservé dans le registre ; PASS sur la création distincte | Second contrat titre identique à intervention « Statut des contrôles périodiques » ; générique affiché ; instruction pertinente (date d'évaluation, API, statuts, bornes, données invalides, tests/README) mais basique et peu structurée. |
+| 4b — Retour vers premier contrat | Demande explicite d'ajouter le motif du refus au contrat d'habilitations ; Nora identifie le sujet, annonce la complétion, Studio affiche « Contrat non enregistré. Rattachement contractuel ambigu — aucune création. » Visionneuse reste sur contrôles périodiques V1. | FAIL continuité, protection anti-mauvais rattachement à conserver ; pas d'écriture attestée par l'interface, aucune vérification DB indépendante. |
+| 4c — Clarification | Morris précise premier contrat, V2, habilitations, pas contrôles périodiques ; Nora confirme précisément puis même refus. | FAIL reproductible : clarification ne débloque pas ; pas de troisième demande artificielle. Contradiction réponse et état de l'opération. Bloquant réception lot 1. |
+| 5 — Git sans push | PARTIELLEMENT OBSERVÉ sur les contrats : exclusion de publication, obligation commune de productions, destination absente et message de mandat Git non applicable coexistent | Session dédiée non jouée ; traiter la clarté éditoriale ici, autorité effective au macro-lot 2. |
+| 6 — Proactivité documentaire | NON JOUÉ | Morris préfère un projet disposant de documentation en DEV/RECETTE ; publication métier sous autorisation distincte, pas de preuve anticipée. |
+| 7 — Fidélité des activités | ANOMALIE OBSERVÉE sur V1 et V2 : issue COMPLETE, orientation terminée, production/validation En cours, annonce CURRENT et contrat DONE ; historique global Terminé. Échecs 4b/4c affichés avec badge vert et issue COMPLETE. | FAIL cohérence des étapes et du résultat conversationnel ; distinguer fin cognitive, résultat applicatif, étape et état global ; aucune clôture fictive. |
+| 8 — UX / Figma | PARTIELLEMENT OBSERVÉ : Morris accepte DA et rubriques 1/2 sur le fond, instruction améliorée, mais rejette mise en forme et contenu rubrique 5 | Pas de comparaison Figma formelle ; retours à la ligne, espaces, puces et sous-titres à traiter réellement dans le contenu et le rendu. |
+
+**Retour explicite Morris :** le nom de l'intervention convient. « Mandat de cette intervention » ne convient pas s'il s'agit d'un générique. Il veut une présentation professionnelle (paragraphes, sous-titres, deux-points, listes à puces, espaces entre sections) dans les rubriques et l'instruction, sans changer la DA. Rubrique 4 : revoir les redondances et l'utilité. Rubrique 5 : reprendre le fond, pas uniquement la forme. Nora doit préserver la qualité et les exigences pertinentes lors d'un enrichissement sans template figé ; la qualité ne doit pas régresser aléatoirement. Prudence du refus de rattachement appréciée et à maintenir. Nora doit être la seule interlocutrice conversationnelle, synthétisant les résultats applicatifs réels plutôt que juxtaposer son annonce de succès et un refus Studio ; principe transverse, réalisation bornée au parcours concerné et aux interfaces partagées nécessaires, pas de refonte globale.
+
+### 4.5 Diagnostic et correctif intégré — préparation demandée par Morris
+
+Code inspecté au candidat 8180a721 :
+
+- `web/src/components/figma/CursorRealizationSurface.tsx` / présentation : « Mandat de cette intervention » est un fallback d'affichage lorsque titres identiques ; ne pas confondre avec une production de Nora.
+- `ContractViewer.tsx` 241 : restitution des rubriques dans un paragraphe via presentPilotProse ; SafeMarkdown existe pour l'instruction. Corriger le contenu produit et sa conservation/rendu, pas seulement la CSS.
+- `service.ts` 1748–1773 : un contrat courant fournit son instruction, plusieurs fournissent seulement clés/IDs/versions/statuts/empreintes des trois premiers sans titre ; ne pas conclure que cette limite est la cause unique.
+- `cursor-contract-production-tool.ts` 58–63 : contractKey, contractId et autres refs facultatifs ; `service.ts` 2155–2202 transmet les références du tool ; `nora-contract-bridge.ts` 480–506 résout d'abord contractKey et peut refuser un rattachement ambigu ; `realization-continuity.ts` 644–692 vérifie clé, projet et Pilote, ou recherche les clés de la préparation. **Hypothèse à vérifier :** Nora comprend le référent métier mais n'émet pas la bonne référence structurée, ou celle-ci n'est pas consommée correctement ; vérifier tool args admis, mapping, références disponibles, lecture du corps et choix du contrat/version, sans inventer la cause runtime ni supposer que l'ajout de titres suffira.
+- `service.ts` 2013, 2074–2077, 2149, 2383–2400 : réponse cognitive et événement terminal sont établis avant l'issue de certaines matérialisations ; examiner l'ordre réel, l'admission durable, la réponse persistée et les projections. Nora doit disposer des faits de résultat avant d'affirmer un succès. Ne pas imposer un second appel IA systématique ni un réécrivain Studio ; réutiliser les mécanismes natifs, préserver budgets, reprise et fencing.
+- `restitution-obligations.ts`, `restitution-format.ts`, `technical-contract.ts`, consommateurs SDK/D8 : obligation commune, formats, métadonnées et autorité à distinguer ; aucune réduction arbitraire des protections ou obligations applicables. R24, publicationOps/autorité et collecte réelle restent macro-lot 2.
+
+Correctif cohérent proposé (suite à la demande Morris de consolider et préparer un contrat, pas un GO d'exécution) :
+
+| Axe | Résultat attendu / preuve de sortie |
+| --- | --- |
+| A — Rattachement et continuité | Nora découvre/relit le contrat exact parmi plusieurs, transmet référence propriétaire ; clarification naturelle débloque ; contrôle Studio d'identité/version/propriété/fencing maintenu ; V3 sur le premier seulement, second intact ; vrais cas ambigus et clés invalides refusés, pas de création parasite. Vérifier cause avant solution. |
+| B — Production et révision | Titres métier distincts selon responsabilité, stabilité justifiée ; supprimer substitution générique sans inventer un titre ; Nora conserve exigences, précision et structure pertinente lors d'un enrichissement, liberté des sections ; preuves naturelles retestées par Morris. |
+| C — Présentation et contenu | Sous-titres/paragraphes/listes/espaces réellement rendus, rubrique 4 rationalisée, rubrique 5 auditée information par information (critères, preuves, sources, trois restitutions, détails techniques, permissions) ; lecture progressive et contenu canonique intégral maintenu ; aucune nouvelle DA ou interprétation linguistique Studio. |
+| D — Restitution Nora et activité | Résultat applicatif réel disponible pour réponse finale Nora cohérente, demande de clarification si besoin ; aucune annonce de succès sans fait enregistré ; badges et étapes concordants, pas de faux achèvement ; échecs et reprise sans double effet. Diagnostic de portée transverse et correction des interfaces nécessaires, STOP si pivot architectural. |
+| Intégration et qualification | Un candidat, tests proportionnés sur chemin natif et négatifs, compatibilité historique et transmission intégrale, code/doc synchronisés, double publication Git, retests utilisateur ciblés. Preuves cognitives difficiles reportables, pas de nouveau harness. |
+
+Frontière : conserver protections, D7 unique, pas de gate cognitif/documentaire, pas de moteur parallèle, aucune publication métier/dispatch LIVE, aucun nouveau modèle/migration/autorité sans arbitrage. Macro-lot 2 : accès multi-dépôts, C6 UNQUALIFIED et cinq échecs de restitution, publicationOps/droits, R24, reprises de transmission et dispatch au point d'effet. Les tests 5–8 restent à compléter suivant résultats du correctif ; ne pas considérer les quatre premiers tous PASS. Aucune réception macro-lot 1, N06 ou promotion. Préparer contrat SFIA v2.6 sur 8180a721, puis GO Morris de lancement distinct ; intervention DEV ultérieure uniquement sous mandat borné.
 
 ## 5. Couverture et frontières avec le macro-lot 2
 
@@ -192,10 +245,11 @@ Aucune réserve n'est déclarée résolue par ce découpage. Une dépendance blo
 | GO cycle 1 | ACCORDÉ / CONSOMMÉ | Réalisation initiale et reprise corrective |
 | Réalisation et preuves cycle 1 | REVU | Deux candidats et deux handoffs vérifiés §3.3 |
 | Revue intermédiaire | ACCEPTÉ AVEC RÉSERVES | Morris valide passage au cycle 2 sur 8767c39a |
-| Pré-check et contrat cycle 2 | À FINALISER | Candidat 8767c39a revu ; profil et mandat actualisés dans le contrat |
-| GO cycle 2 | PASSAGE VALIDÉ / LANCEMENT NON CONSTATÉ | Morris demande le contrat ; exécution sous mandat borné à sa transmission |
-| Réalisation et preuves cycle 2 | NOT STARTED | SHA, diff, tests, captures, Review Pack Full, handoff |
-| Revue finale macro-lot 1 | ATTENDUE | Qualification intégrée, réserves et décision Morris |
+| Pré-check et contrat cycle 2 | RÉALISÉ | Candidat 8767c39a ; réalisation et finalisation publiées |
+| GO cycle 2 | CONSOMMÉ | Réalisation et finalisation DEV §4.3 |
+| Réalisation et preuves cycle 2 | REVU AVEC RÉSERVES | 71cf03cf et 8180a721 ; handoffs §4.3 |
+| Qualification utilisateur et correctif | PARTIAL — CORRECTIF À PRÉPARER | Tests 1–4 et constats transverses §4.4–4.5 |
+| Revue finale macro-lot 1 | ATTENDUE | Retests, réserves et décision Morris |
 | Macro-lot 2 puis N06 | NON AUTORISÉS PAR CE SUIVI | Contrats et GO distincts ; protections applicables établies |
 
 ### 6.2 Registre des preuves
@@ -204,7 +258,8 @@ Aucune réserve n'est déclarée résolue par ce découpage. Une dépendance blo
 | --- | --- | --- | --- | --- | --- |
 | Cycle 1 initial | 3b4dc3dd / 088d9956 | 5810c705 | PARTIAL COVERAGE VERIFIED ; tests rapportés §3.3 | NOT RUN | NOT READY, repris |
 | Cycle 1 reprise | 8767c39a / 1e836d28 | 4211d75a | PARTIAL COVERAGE VERIFIED ; tests rapportés §3.3 | DEFERRED / NOT RUN | READY WITH RESERVES — accepté Morris |
-| Cycle 2 | NON PRODUIT | NON PRODUIT | NOT RUN | NOT RUN | NON REVU |
+| Cycle 2 | 71cf03cf / 5077e2be | 60641710 | 21 PASS rapportés | Figma/runtime non comparés | REVU AVEC RÉSERVES |
+| Finalisation cycle 2 / DEV | 8180a721 / ed570a51 | b5bec746 | 52 PASS, build PASS rapportés | Captures synthétiques ; qualification utilisateur partielle §4.4 | READY FOR MORRIS DEV QUALIFICATION WITH RESERVES |
 
 Lors des revues, renseigner commandes, résultats, échecs et limites, références de captures, SHA exact, branche/base, environnement et dataset, portée de preuve et réserves. Les résultats rapportés sont distingués des vérifications indépendantes ; déterministe, navigateur, Nora LIVE et Cursor LIVE ne sont pas équivalents. Double publication à chaque cycle technique : candidat source complet sur branche projet explicitement autorisée et Review Handoff mono-fichier distinct ; référence immuable et concordance code testé/publié. Pas de pourcentage de progression arbitraire. Le handoff de chaque cycle est référencé à son SHA immuable (pas uniquement latest).
 
@@ -240,4 +295,7 @@ ChatGPT tient ce suivi lors des revues, à partir des preuves Git et des décisi
 | 07/12/2026 | Morris autorise le report proportionné des preuves naturelles ; reprise publiée et revue READY WITH RESERVES | 8767c39a / 4211d75a | Réserves transférées selon §3.3 |
 | 07/12/2026 | Morris accepte le cycle 1 avec réserves, valide la trajectoire cycle 2 et demande cette mise à jour mono-fichier puis le contrat | Présent checkpoint v0.2 | Préparation cycle 2 |
 
-**Prochaine action :** préparer un seul contrat Cursor SFIA v2.6 du cycle 2 sur 8767c39a. Lire ce suivi v0.2 depuis sa référence documentaire distincte, sans merge ni cherry-pick du suivi dans la branche technique. Lancement non constaté. Aucun GO macro-lot 2, N06 ou promotion.
+| 07/12/2026 | Cycle 2 et finalisation DEV publiés et revus | 71cf03cf / 60641710 ; 8180a721 / b5bec746 | Qualification utilisateur |
+| 07/12/2026 | Tests 1–4 et observations transverses ; Morris demande consolidation Git et préparation du correctif | §4.4–4.5 ; checkpoint v0.3 | Contrat correctif intégré à préparer |
+
+**Prochaine action :** préparer le contrat Cursor SFIA v2.6 du correctif intégré sur 8180a721. Lire le présent suivi v0.3 depuis sa référence documentaire distincte, sans merge ni cherry-pick. Lancement non constaté. Aucun GO macro-lot 2, N06, PR, merge ou promotion.
