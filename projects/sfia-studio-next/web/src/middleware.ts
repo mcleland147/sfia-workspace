@@ -9,7 +9,17 @@ export function middleware(request: NextRequest) {
     pathAndQuery: `${request.nextUrl.pathname}${request.nextUrl.search}`,
   });
   if (!destination) return NextResponse.next();
-  return NextResponse.redirect(destination, 307);
+  // Next relativizes a 307 against the socket address, then the browser
+  // resolves it with the original Host. A document navigation keeps the
+  // configured origin and the query, including an OAuth callback.
+  const html = `<!doctype html><meta charset="utf-8"><script>location.replace(${JSON.stringify(destination)})</script>`;
+  return new NextResponse(html, {
+    status: 200,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+    },
+  });
 }
 
 export const config = {
