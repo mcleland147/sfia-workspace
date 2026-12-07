@@ -6,6 +6,10 @@ L'expérience nominale reste la consultation libre, la correction par Nora et le
 
 [Rapport N05 — consolidation et registre de réserves](../validation-qualite/qualification-integree/rapport-qualification-n05-20261206.md). Les sections et checkpoints antérieurs ci-dessous sont historiques à leurs refs ; en cas de divergence d'état, ce checkpoint prime. Aucun nouveau choix de conception ou de réalisation implicite.
 
+## Correctif après qualification — 7 décembre 2026
+
+Nora distingue le sujet de l'intervention et la réalisation confiée. Une révision ponctuelle conserve les exigences encore applicables. Studio affiche les titres produits. Parmi plusieurs contrats, la révision vise l'id ou la clé transmis. Sans cette référence, aucune version n'est créée. Le résultat d'enregistrement reste un fait de Studio, distinct de la préparation décrite par Nora.
+
 ## Socle contractuel et documentaire — 7 décembre 2026
 
 Nora choisit le titre et l'instruction technique. Le titre nomme le travail. L'instruction décrit ce que Cursor doit réaliser. Studio la conserve telle quelle, puis ajoute des repères distincts : sources consultées, lectures partielles, découvertes, sources nécessaires à la réalisation, et le besoin Git. Un besoin de Git pour lire ou travailler localement n'autorise pas une publication distante. Une source consultée n'oblige pas Cursor. Le texte affiché comme instruction exacte est le champ d'instruction, pas le contrat intégral ni les métadonnées de lancement. La rubrique des preuves lit le tableau `volets.realizationSources` lorsqu'il existe. Une version historique sans ce tableau ne reçoit pas de liste inventée.

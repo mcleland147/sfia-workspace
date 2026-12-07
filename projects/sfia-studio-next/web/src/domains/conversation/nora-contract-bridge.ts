@@ -234,7 +234,7 @@ export function draftBodyFromInvestigation(
     },
     volets: {
       mission: canonicalMission || "Non établi",
-      perimeter: opts?.perimeter?.trim() || inv.constraints.join("; ") || "Non établi",
+      perimeter: `### Périmètre\n\n${opts?.perimeter?.trim() || inv.constraints.join("\n") || "Non établi"}`,
       capabilitiesAuthority:
         capabilityNeeds.length > 0
           ? `Besoins techniques déclarés : ${capabilityNeeds.join(", ")}. Une capacité déclarée n'est pas une permission accordée.`
@@ -242,7 +242,7 @@ export function draftBodyFromInvestigation(
       stopConditions: [
         "STOP demandé ou observé. Une interruption avec effet possible reste AMBIGUOUS.",
         ...missionStops,
-      ].join(" "),
+      ].join("\n\n"),
       proofsSources: [
         sources
           ? `Sources consultées par Nora : ${sources}. Une consultation n'oblige pas l'exécuteur.`
@@ -254,7 +254,7 @@ export function draftBodyFromInvestigation(
           : "Sources nécessaires à la réalisation : voir l'instruction technique.",
       ]
         .filter(Boolean)
-        .join(" "),
+        .join("\n\n"),
       ...(realizationSources.length ? { realizationSources } : {}),
       integrity: "Empreinte du contenu canonique. Les métadonnées ne sont pas dans cette empreinte.",
     },
@@ -475,13 +475,45 @@ export async function bridgeNoraTurnToContractPreparation(
   const { resolvePreparationContractKey } = await import(
     "@/domains/execution/realization-continuity"
   );
+  let attachedKey = canonical.contractKey ?? input.contractKey ?? null;
+  const statedContractId = canonical.contractId ?? input.contractId ?? null;
+  if (statedContractId) {
+    try {
+      const { getTechnicalContract } = await import("@/domains/execution/technical-contract");
+      const found = await getTechnicalContract({
+        pilotId: input.pilotId,
+        projectId: input.projectId,
+        contractId: statedContractId,
+      });
+      if (attachedKey && attachedKey !== found.contractKey) {
+        return {
+          intentDetected,
+          correctiveIntent,
+          investigation: null,
+          prepared: null,
+          blockedReason: "Références incompatibles — aucune création",
+          cursorRedispatch: false,
+        };
+      }
+      attachedKey = found.contractKey;
+    } catch {
+      return {
+        intentDetected,
+        correctiveIntent,
+        investigation: null,
+        prepared: null,
+        blockedReason: "Contrat introuvable dans ce projet — aucune création",
+        cursorRedispatch: false,
+      };
+    }
+  }
   let resolved: Awaited<ReturnType<typeof resolvePreparationContractKey>>;
   try {
     resolved = await resolvePreparationContractKey({
       pilotId: input.pilotId,
       projectId: input.projectId,
       preparationId: input.preparationId,
-      contractKey: input.contractKey,
+      contractKey: attachedKey,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Rattachement refusé";
@@ -496,7 +528,22 @@ export async function bridgeNoraTurnToContractPreparation(
   }
   const operation = canonical.realizationOperation ?? input.realizationOperation ?? null;
   const mintedMission = operation === "new_mission" || operation === "same_intervention" || operation === "first";
-  if (resolved.ambiguous && !input.originContractId && !input.contractKey && !mintedMission) {
+  if (resolved.ambiguous && !input.originContractId && !attachedKey && !mintedMission) {
+    try {
+      await appendActivityEvent({
+        conversationId: input.conversationId,
+        turnCommandId: input.turnCommandId,
+        ownerPilotId: input.pilotId,
+        phase: "nora.contract.prepare",
+        nature: "UNCERTAIN",
+        status: "LIMITED",
+        summary: "Contrat non identifié — aucune version écrite",
+        detail: { operation: `contract-prepare:${input.turnCommandId}` },
+        ownerToken: input.ownerToken,
+      });
+    } catch {
+      /* observational */
+    }
     return {
       intentDetected,
       correctiveIntent,
@@ -602,8 +649,8 @@ export async function bridgeNoraTurnToContractPreparation(
     };
   }
   const mintedKey = `rctr_${input.turnCommandId}`;
-  let key = input.contractKey
-    ? input.contractKey
+  let key = attachedKey
+    ? attachedKey
     : operation === "corrective"
       ? mintedKey
       : input.originAttemptId && (correctiveIntent || input.originContractId)
@@ -620,7 +667,7 @@ export async function bridgeNoraTurnToContractPreparation(
       projectId: input.projectId,
       contractKey: key,
     });
-    if (versions.length === 0 && input.contractKey?.trim()) {
+    if (versions.length === 0 && attachedKey?.trim()) {
       return {
         intentDetected,
         correctiveIntent,
@@ -651,6 +698,7 @@ export async function bridgeNoraTurnToContractPreparation(
       nature: "ANNOUNCED",
       status: "RUNNING",
       summary: "Nora prépare un contrat technique DRAFT",
+      detail: { operation: `contract-prepare:${input.turnCommandId}` },
       ownerToken: input.ownerToken,
     });
   } catch {
@@ -688,6 +736,7 @@ export async function bridgeNoraTurnToContractPreparation(
         status: "COMPLETED",
         summary: `Contrat DRAFT ${created.contractKey} v${created.version} préparé`,
         sourceRef: created.contractId,
+        detail: { operation: `contract-prepare:${input.turnCommandId}` },
         ownerToken: input.ownerToken,
       });
     } catch {
@@ -728,6 +777,7 @@ export async function bridgeNoraTurnToContractPreparation(
         nature: "UNCERTAIN",
         status: "FAILED",
         summary: msg.slice(0, 200),
+        detail: { operation: `contract-prepare:${input.turnCommandId}` },
         ownerToken: input.ownerToken,
       });
     } catch {

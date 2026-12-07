@@ -375,6 +375,9 @@ function identityKey(ev: ActivityLabelInput & { sequence: number; nature: string
   const kind = kindFromDetail(ev.detail) || ev.phase || "step";
   const ref = (ev.sourceRef || detailString(ev.detail, "ref") || "").trim();
   const operation = detailString(ev.detail, "operation") || "";
+  if (/nora\.contract\.prepare/i.test(ev.phase || "") && operation) {
+    return `${kind}:op:${operation}`;
+  }
   // RB-23 — distinct consultations of the same source stay distinct operations.
   if (
     (ev.nature === "OBSERVED" || ev.nature === "COMPLETED") &&

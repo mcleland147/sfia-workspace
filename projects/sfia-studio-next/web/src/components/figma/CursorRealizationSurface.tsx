@@ -1666,9 +1666,7 @@ export function CursorRealizationSurface(props: {
                               <span className="fig-tree-chevron" aria-hidden="true" />
                               <span className="fig-tree-body">
                               <span className="fig-tree-title" title={current?.body.title || "Contrat"}>
-                                {intervention?.title && current?.body.title === intervention.title
-                                  ? "Mandat de cette intervention"
-                                  : current?.body.title || "Contrat"}
+                                {current?.body.title || "Contrat"}
                               </span>
                               <span className="fig-tree-meta">Contrat</span>
                               <span className="fig-tree-meta-line">

@@ -1,4 +1,10 @@
-## ÉTAT COURANT — 07/12/2026 — finalisation du cycle 2 et mise à disposition DEV
+## ÉTAT COURANT — 07/12/2026 — correctif après qualification DEV
+
+Base immédiate `8180a721ecb3dc7ea1dedae2ec01cc8cda8d4737`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Aucune bascule DEV. RECETTE non modifiée.
+
+Un contrat nommé par son id, parmi plusieurs, est révisé sur sa clé. Une référence absente, étrangère ou contradictoire n'écrit rien. L'ambiguïté sans référence est conservée. Le titre affiché est le titre produit. Les rubriques 4 et 5 séparent la lecture courante et le détail technique, sans changer les obligations canoniques. L'activité d'une préparation non identifiée n'est plus un succès. La réponse conversationnelle précède toujours la matérialisation.
+
+## Checkpoint — 07/12/2026 — finalisation du cycle 2 et mise à disposition DEV
 
 Base immédiate `71cf03cf631db259ba6d8caa41778bb3d1804d12`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. RECETTE non modifiée.
 

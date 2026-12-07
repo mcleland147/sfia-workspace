@@ -1,6 +1,18 @@
 # As-built — expérience et continuité du contrat
 
-Date : 07/12/2026. Cycle 2. Base immédiate `8767c39ae39c7244a3adf2c8d88965d6330d70b0`. Version technique `0.0.0-dev`. Schéma 032. NO RELEASE. Le SHA est celui du commit qui contient ce fichier.
+## Correctif après qualification DEV — 07/12/2026
+
+Base immédiate `8180a721ecb3dc7ea1dedae2ec01cc8cda8d4737`. Version technique `0.0.0-dev`. Schéma 032. NO RELEASE. Le SHA est celui du commit qui contient ce fichier. DEV et RECETTE ne sont pas basculés par ce correctif.
+
+Plusieurs contrats courants sont présentés à Nora avec leur titre, leur intervention, leur clé, leur id et leur version. La liste n'est plus coupée aux trois premiers. Le texte intégral reste inclus lorsqu'un seul contrat existe. Un `contractId` du même Pilote et du même projet est résolu vers la clé de ce contrat. Une clé absente, une référence d'un autre projet, ou un id et une clé qui ne désignent pas le même contrat n'écrivent rien. Sans référence parmi plusieurs contrats, le refus d'ambiguïté est conservé.
+
+Le registre affiche le titre produit. Le libellé « Mandat de cette intervention » n'est plus substitué. Les rubriques s'affichent en Markdown sûr. La rubrique 4 montre les listes distinctes et place le texte canonique dans un détail. La rubrique 5 laisse les critères, les preuves et les sources au premier niveau, et les trois restitutions dans « Détails techniques ». Les chaînes canoniques des obligations ne sont pas réécrites.
+
+L'annonce et le résultat d'une même préparation portent le même identifiant d'opération. Une préparation non identifiée est limitée, pas réussie. L'outil répond que la version n'est pas écrite par l'appel. La réponse de Nora est toujours produite avant la matérialisation : ce correctif ne déplace pas l'admission. La phrase naturelle de Nora après un refus reste à rejouer.
+
+## Cycle 2
+
+Date : 07/12/2026. Base immédiate `8767c39ae39c7244a3adf2c8d88965d6330d70b0`. Version technique `0.0.0-dev`. Schéma 032. NO RELEASE.
 
 ## Fidélité documentaire
 
@@ -8,7 +20,7 @@ Après réduction du budget, la couverture, les plages, les notes et les métriq
 
 ## Présentation
 
-Le registre nomme l'intervention et le contrat. Quand les deux portent le même titre, le contrat affiche « Mandat de cette intervention » et conserve le titre complet en info-bulle. Les versions et les tentatives gardent leurs libellés.
+Le registre nomme l'intervention et le contrat par leurs titres produits. Les versions et les tentatives gardent leurs libellés. La substitution « Mandat de cette intervention » appartient au cycle 2 et n'est plus le comportement courant.
 
 La rubrique 5 affiche les critères, les preuves, les sources de réalisation persistées dans `volets.realizationSources`, et les trois restitutions. Une version sans ce tableau ne reçoit pas de liste inventée. L'instruction reste le texte canonique, distinct du contrat intégral.
 

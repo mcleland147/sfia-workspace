@@ -238,13 +238,22 @@ export function ContractViewer(props: {
               </button>
               {open ? (
                 <div className="fig-cv-volet-body">
-                  <p>{presentPilotProse(body) || "Cette rubrique n'est pas encore établie."}</p>
-                  {body && presentPilotProse(body) !== body ? (
+                  {v.key === "stopConditions" ? (
                     <details data-testid={`contract-volet-exact-${v.key}`}>
-                      <summary>Texte exact de la rubrique</summary>
-                      <p>{body}</p>
+                      <summary>Texte canonique de la rubrique</summary>
+                      <SafeMarkdown content={presentPilotProse(body) || "Cette rubrique n'est pas encore établie."} />
                     </details>
-                  ) : null}
+                  ) : (
+                    <>
+                      <SafeMarkdown content={presentPilotProse(body) || "Cette rubrique n'est pas encore établie."} />
+                      {body && presentPilotProse(body) !== body ? (
+                        <details data-testid={`contract-volet-exact-${v.key}`}>
+                          <summary>Texte exact de la rubrique</summary>
+                          <p>{body}</p>
+                        </details>
+                      ) : null}
+                    </>
+                  )}
                   {v.key === "perimeter" ? (
                     <Lines
                       title="Exclusions"
@@ -314,32 +323,35 @@ export function ContractViewer(props: {
                         empty="Aucune source de réalisation n'est enregistrée sur cette version."
                         testId="contract-realization-sources"
                       />
-                      <p data-testid="contract-source-limit">
-                        {"Une source consultée par Nora n'est pas une obligation de lecture pour Cursor. Une source nécessaire n'est pas une restriction opposable."}
-                      </p>
-                      <Lines
-                        title="Rapport SDK"
-                        items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.sdkReport] : []}
-                        empty="Le rapport SDK n'est pas au contrat."
-                        testId="contract-restitution-sdk"
-                      />
-                      <Lines
-                        title="Review Handoff"
-                        items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.reviewHandoff] : []}
-                        empty="Le Review Handoff n'est pas au contrat."
-                        testId="contract-restitution-handoff"
-                      />
-                      <Lines
-                        title="Productions Git"
-                        items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.gitProductions] : []}
-                        empty="Les productions Git ne sont pas au contrat."
-                        testId="contract-restitution"
-                      />
-                      {c.acceptance?.commonObligations ? (
-                        <p data-testid="contract-restitution-format">
-                          {inspectedRestitutionFormat(c.acceptance.commonObligations.restitutionFormatText)}
+                      <details data-testid="contract-technical-details">
+                        <summary>Détails techniques</summary>
+                        <p data-testid="contract-source-limit">
+                          {"Une source consultée par Nora n'est pas une obligation de lecture pour Cursor. Une source nécessaire n'est pas une restriction opposable."}
                         </p>
-                      ) : null}
+                        <Lines
+                          title="Rapport SDK"
+                          items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.sdkReport] : []}
+                          empty="Le rapport SDK n'est pas au contrat."
+                          testId="contract-restitution-sdk"
+                        />
+                        <Lines
+                          title="Review Handoff"
+                          items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.reviewHandoff] : []}
+                          empty="Le Review Handoff n'est pas au contrat."
+                          testId="contract-restitution-handoff"
+                        />
+                        <Lines
+                          title="Productions Git"
+                          items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.gitProductions] : []}
+                          empty="Les productions Git ne sont pas au contrat."
+                          testId="contract-restitution"
+                        />
+                        {c.acceptance?.commonObligations ? (
+                          <p data-testid="contract-restitution-format">
+                            {inspectedRestitutionFormat(c.acceptance.commonObligations.restitutionFormatText)}
+                          </p>
+                        ) : null}
+                      </details>
                       <p data-testid="contract-git">{gitScopeLabel(c.gitScope)}</p>
                       <p data-testid="contract-git-ops">
                         {c.gitScope?.publicationOps?.length

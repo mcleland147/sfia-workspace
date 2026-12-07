@@ -422,4 +422,153 @@ describe("recorded document publications (PG / scripted)", () => {
     });
     expect(listed.map((row) => row.version).sort()).toEqual([1, 2]);
   });
+
+  it("revises the named contract among several and refuses an unnamed or foreign reference", async () => {
+    const owner = await seedProject("socle-attach");
+    const other = await seedProject("socle-attach-other");
+    const production = {
+      productionInstruction:
+        "Construire le composant de vérification des habilitations, avec le motif de refus.",
+      acceptanceCriteria: ["Le refus indique son motif"],
+      desiredOutcome: "Habilitations vérifiées",
+      title: "Composant autonome de vérification des habilitations",
+      mission: "Vérifier les habilitations",
+      willDo: "Vérifier les habilitations",
+      expectedResult: "Décision et motif",
+      realizationOperation: "first" as const,
+    };
+    const first = await bridgeNoraTurnToContractPreparation({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      preparationId: owner.preparationId,
+      conversationId: newId("conv"),
+      turnCommandId: newId("tcmd"),
+      userText: "Premier contrat",
+      attemptPrepare: true,
+      canonicalProduction: canonicalContractProduction(production),
+    });
+    const second = await bridgeNoraTurnToContractPreparation({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      preparationId: owner.preparationId,
+      conversationId: newId("conv"),
+      turnCommandId: newId("tcmd"),
+      userText: "Second contrat",
+      attemptPrepare: true,
+      canonicalProduction: canonicalContractProduction({
+        ...production,
+        title: "Composant de calcul des échéances",
+        mission: "Calculer les échéances",
+        productionInstruction:
+          "Construire le composant de calcul des échéances des contrôles périodiques.",
+        realizationOperation: "new_mission",
+      }),
+    });
+    expect(first.prepared?.contractKey).toBeTruthy();
+    expect(second.prepared?.contractKey).toBeTruthy();
+    expect(second.prepared?.contractKey).not.toBe(first.prepared?.contractKey);
+
+    const unnamed = await bridgeNoraTurnToContractPreparation({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      preparationId: owner.preparationId,
+      conversationId: newId("conv"),
+      turnCommandId: newId("tcmd"),
+      userText: "Compléter le contrat",
+      attemptPrepare: true,
+      canonicalProduction: canonicalContractProduction({
+        ...production,
+        productionInstruction:
+          "Construire le composant de vérification des habilitations, avec le motif de refus explicite.",
+        realizationOperation: "revise",
+      }),
+    });
+    expect(unnamed.prepared).toBeNull();
+    expect(unnamed.blockedReason).toMatch(/ambigu/i);
+
+    const revised = await bridgeNoraTurnToContractPreparation({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      preparationId: owner.preparationId,
+      conversationId: newId("conv"),
+      turnCommandId: newId("tcmd"),
+      userText: "Compléter le premier contrat",
+      attemptPrepare: true,
+      contractId: first.prepared!.contractId,
+      canonicalProduction: canonicalContractProduction({
+        ...production,
+        contractId: first.prepared!.contractId,
+        productionInstruction:
+          "Construire le composant de vérification des habilitations, avec le motif de refus explicite.",
+        realizationOperation: "revise",
+      }),
+    });
+    expect(revised.prepared?.contractKey).toBe(first.prepared?.contractKey);
+    expect(revised.prepared?.version).toBe(2);
+    const untouched = await listTechnicalContracts({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      contractKey: second.prepared!.contractKey,
+    });
+    expect(untouched.map((row) => row.version)).toEqual([1]);
+
+    const missing = await bridgeNoraTurnToContractPreparation({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      preparationId: owner.preparationId,
+      conversationId: newId("conv"),
+      turnCommandId: newId("tcmd"),
+      userText: "Clé absente",
+      attemptPrepare: true,
+      canonicalProduction: canonicalContractProduction({
+        ...production,
+        contractKey: "rctr_absent",
+        productionInstruction:
+          "Construire le composant de vérification des habilitations, avec le motif de refus explicite.",
+        realizationOperation: "revise",
+      }),
+    });
+    expect(missing.prepared).toBeNull();
+    expect(missing.blockedReason).toMatch(/inexistante/i);
+
+    const foreign = await bridgeNoraTurnToContractPreparation({
+      pilotId: other.pilotId,
+      projectId: other.projectId,
+      preparationId: other.preparationId,
+      conversationId: newId("conv"),
+      turnCommandId: newId("tcmd"),
+      userText: "Référence étrangère",
+      attemptPrepare: true,
+      canonicalProduction: canonicalContractProduction({
+        ...production,
+        contractId: first.prepared!.contractId,
+        productionInstruction:
+          "Construire le composant de vérification des habilitations, avec le motif de refus explicite.",
+        realizationOperation: "revise",
+      }),
+    });
+    expect(foreign.prepared).toBeNull();
+    expect(foreign.blockedReason).toMatch(/introuvable/i);
+
+    const contradictory = await bridgeNoraTurnToContractPreparation({
+      pilotId: owner.pilotId,
+      projectId: owner.projectId,
+      preparationId: owner.preparationId,
+      conversationId: newId("conv"),
+      turnCommandId: newId("tcmd"),
+      userText: "Références contradictoires",
+      attemptPrepare: true,
+      contractKey: second.prepared!.contractKey,
+      canonicalProduction: canonicalContractProduction({
+        ...production,
+        contractId: first.prepared!.contractId,
+        contractKey: second.prepared!.contractKey,
+        productionInstruction:
+          "Construire le composant de vérification des habilitations, avec le motif de refus explicite.",
+        realizationOperation: "revise",
+      }),
+    });
+    expect(contradictory.prepared).toBeNull();
+    expect(contradictory.blockedReason).toMatch(/incompatibles/i);
+  });
 });

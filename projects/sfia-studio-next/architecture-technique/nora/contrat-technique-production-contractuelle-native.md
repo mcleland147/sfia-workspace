@@ -8,6 +8,10 @@ Preuves techniques bornées : [handoff natif](https://github.com/mcleland147/sfi
 
 [Rapport N05 — consolidation et registre de réserves](../../validation-qualite/qualification-integree/rapport-qualification-n05-20261206.md). Les sections et checkpoints antérieurs ci-dessous sont historiques à leurs refs ; en cas de divergence d'état, ce checkpoint prime. Aucun nouveau choix de conception ou de réalisation implicite.
 
+## Correctif de rattachement — 7 décembre 2026
+
+L'admission reste `submit_cursor_contract_production`. Lorsqu'il existe plusieurs contrats, Nora reçoit leurs titres, interventions, clés, ids et versions, sans le texte intégral de chacun. Un `contractId` appartenant au Pilote et au projet est traduit vers la `contractKey` de cette version. Studio ne choisit pas un contrat par le titre ni par l'écran affiché. Une clé inconnue, un contrat d'un autre projet, ou un id et une clé incompatibles refusent l'écriture. L'appel capture les arguments et n'écrit pas la version ; l'écriture reste après le contrôle de propriété. Les obligations communes et les empreintes historiques ne sont pas recalculées.
+
 ## Socle — 7 décembre 2026
 
 L'admission reste l'appel `submit_cursor_contract_production`. Le corps distingue l'instruction de Nora, les repères Studio, les six volets, les obligations communes et les métadonnées de lancement. `projectIntegralContract` compose le contrat. `projectCursorTransmission` ajoute le lancement sans modifier la mission. Les empreintes du corps, de l'instruction et de la transmission restent distinctes. Les conditions STOP ne portent plus la chaîne interne « claim fence invalid » ; le fencing transactionnel est inchangé. `read_project_document_revision` joint les enregistrements `documentPublicationRefs` du document, avec la branche de publication enregistrée et sans affirmer l'accès courant. Les sources observées du tour sont reprises dans le contrat natif. `realizationSources` est un tableau du corps, distinct d'une restriction opposable. R24 n'est pas close.

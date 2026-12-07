@@ -1,5 +1,7 @@
 # As-built — socle contractuel et documentaire
 
+Correctif du 07/12/2026, base `8180a721ecb3dc7ea1dedae2ec01cc8cda8d4737` : un id de contrat du même projet est résolu vers sa clé. Le socle d'admission, de fencing et d'empreinte décrit ci-dessous reste celui du cycle 1.
+
 Date : 07/12/2026. Cycle 1 seulement. Branche `fix/next-contract-reliability-experience`. Base `aa467df5a4a704340d5e4a3e260cd33167409ade`. Version technique `0.0.0-dev`. Schéma 032. NO RELEASE. Le SHA du candidat est celui du commit qui contient ce fichier.
 
 ## Ce qui est livré

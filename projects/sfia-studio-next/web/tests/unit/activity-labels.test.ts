@@ -447,4 +447,53 @@ describe("projectNoraActivityBadge", () => {
       }),
     ).toBe("Partiel");
   });
+
+  it("reconciles a contract announcement with its recorded result", () => {
+    const operation = "contract-prepare:tcmd_1";
+    const groups = buildActivityGroups([
+      {
+        sequence: 1,
+        phase: "nora.contract.prepare",
+        nature: "ANNOUNCED",
+        status: "RUNNING",
+        summary: "Nora prépare un contrat technique DRAFT",
+        detail: { operation },
+      },
+      {
+        sequence: 2,
+        phase: "nora.contract.prepare",
+        nature: "COMPLETED",
+        status: "COMPLETED",
+        summary: "Contrat DRAFT préparé",
+        sourceRef: "tctr_1",
+        detail: { operation },
+      },
+    ]);
+    const produce = groups.find((group) => group.key === "produce");
+    expect(produce?.state).toBe("done");
+    expect(produce?.details).toHaveLength(1);
+    expect(produce?.details[0]?.coverage).toBe("DONE");
+  });
+
+  it("does not present an unidentified contract as a completed production", () => {
+    const groups = buildActivityGroups([
+      {
+        sequence: 1,
+        phase: "nora.contract.prepare",
+        nature: "UNCERTAIN",
+        status: "LIMITED",
+        summary: "Contrat non identifié — aucune version écrite",
+        detail: { operation: "contract-prepare:tcmd_2" },
+      },
+    ]);
+    const produce = groups.find((group) => group.key === "produce");
+    expect(produce?.state).toBe("limited");
+    expect(
+      projectNoraActivityBadge({
+        active: false,
+        events: [{ phase: "nora.objective", nature: "COMPLETED", status: "COMPLETED" }],
+        groups,
+      }),
+    ).toBe("Partiel");
+  });
 });

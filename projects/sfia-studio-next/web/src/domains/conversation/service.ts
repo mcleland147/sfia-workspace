@@ -1756,18 +1756,26 @@ export async function postUserMessageAndNora(
         if (!known || row.version > known.version) currents.set(row.contractKey, row);
       }
       const allCurrents = [...currents.values()];
-      const listed = allCurrents.slice(0, 3);
+      const identityOf = (row: (typeof allCurrents)[number]) =>
+        `titre « ${row.body.title} » intervention ${row.interventionId ?? "non établie"} clé ${row.contractKey} id ${row.id} version ${row.version} ${row.status}`;
       if (allCurrents.length === 1) {
-        const row = listed[0]!;
+        const row = allCurrents[0]!;
         contractTruth = [
-          `Vérité contractuelle : ${row.contractKey} id ${row.id} version ${row.version} statut ${row.status} empreinte ${row.fingerprint}.`,
+          `Vérité contractuelle : ${identityOf(row)} empreinte ${row.fingerprint}.`,
           "Dernier résultat propriétaire persisté pour cet objet. Le texte ci-dessous est le contrat courant, pas une annonce du fil.",
           row.body.instructionText,
         ].join("\n");
       } else if (allCurrents.length > 1) {
-        contractTruth = `Vérité contractuelle : ${allCurrents.length} contrats courants (${listed
-          .map((row) => `${row.contractKey} id ${row.id} version ${row.version} ${row.status} empreinte ${row.fingerprint}`)
-          .join(" ; ")}). Le texte intégral n'est pas choisi.`;
+        const shown = allCurrents.slice(0, 24);
+        const rest = allCurrents.length - shown.length;
+        contractTruth = [
+          `Vérité contractuelle : ${allCurrents.length} contrats courants.`,
+          shown.map(identityOf).join("\n"),
+          rest > 0 ? `${rest} autres contrats courants ne sont pas détaillés dans ce tour.` : "",
+          "Pour réviser un contrat, transmettre son id ou sa clé. Le texte intégral n'est pas inclus lorsqu'il y en a plusieurs.",
+        ]
+          .filter(Boolean)
+          .join("\n");
       }
     } catch {
       contractTruth = "Vérité contractuelle : non relue pendant ce tour.";
@@ -2227,6 +2235,7 @@ export async function postUserMessageAndNora(
               status: "FAILED",
               summary: "Échec bridge contrat DRAFT — exception propriétaire",
               detail: {
+                operation: `contract-prepare:${reserved.commandId}`,
                 errorName:
                   bridgeErr instanceof Error ? bridgeErr.name : "unknown",
                 errorMessage:

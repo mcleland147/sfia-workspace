@@ -6,6 +6,10 @@ Revue statique de d7308336 : evaluateRealQualificationGate retiré, qualificatio
 
 [Rapport N05 — consolidation et registre de réserves](../validation-qualite/qualification-integree/rapport-qualification-n05-20261206.md). Les sections et checkpoints antérieurs ci-dessous sont historiques à leurs refs ; en cas de divergence d'état, ce checkpoint prime. Aucun nouveau choix de conception ou de réalisation implicite.
 
+## Rattachement — 7 décembre 2026
+
+La résolution d'un `contractId` vers la clé du même Pilote et du même projet est livrée. Elle ne choisit pas un contrat à la place de Nora et ne déplace pas l'écriture après le contrôle de propriété. Le contrôle de publication au point d'effet et R24 restent ouverts.
+
 ## Socle contractuel — 7 décembre 2026
 
 La composition du contrat et la lecture ciblée des publications enregistrées sont livrées sur le candidat de ce cycle. Aucune preuve Nora LIVE ni aucun dispatch Cursor LIVE n'est ajouté. R24 reste ouverte : les sources consultées ne redeviennent pas un blocage global, et le contrôle des restrictions explicitement opposables au point d'effet n'est pas réalisé ici.

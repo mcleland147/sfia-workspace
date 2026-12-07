@@ -6944,6 +6944,23 @@
 .fig-cv-volet-body li + li {
   margin-top: 4px;
 }
+.fig-cv-volet-body .safe-md p,
+.fig-cv-volet-body .safe-md h3 {
+  margin: 0 0 8px;
+}
+.fig-cv-volet-body .safe-md h3 {
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #d5deee;
+}
+.fig-cv-volet-body details {
+  margin-top: 10px;
+}
+.fig-cv-volet-body summary {
+  cursor: pointer;
+  color: #d5deee;
+}
 .fig-cv-instruction {
   padding: 12px;
   border-radius: 10px;
