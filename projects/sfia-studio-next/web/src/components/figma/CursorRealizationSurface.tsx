@@ -1199,6 +1199,11 @@ export function CursorRealizationSurface(props: {
       handoffAvailability: heroTriple?.handoff.availability,
       productionsAvailability: heroTriple?.productions.availability,
       currentAccessAuthorized: heroTriple?.sdk.currentAccess === "authorized" && heroTriple.handoff.currentAccess === "authorized" && heroTriple.productions.currentAccess === "authorized",
+      refused:
+        followedAttempt.status === "CANCELLED" &&
+        Boolean(followedAttempt.decisionId) &&
+        !followedAttempt.live.sendRequestedAt &&
+        !followedAttempt.live.runId,
       observations: heroObservations,
       terminalObservedAt: terminalBound({
         observations: heroObservations,
@@ -2160,7 +2165,7 @@ export function CursorRealizationSurface(props: {
                       disabled={busy}
                       onClick={() => void reconcileAttempt(focusAttempt.attemptId)}
                     >
-                      Réconcilier
+                      Actualiser
                     </button>
                   ) : null}
                   {focusAttempt.status === "DISPATCHED" ? (

@@ -1,4 +1,10 @@
-## ÉTAT COURANT — 07/12/2026 — puces du contrat dans l'exécution
+## ÉTAT COURANT — 07/12/2026 — disponibilité et autorité de réalisation
+
+Base immédiate `4902f21a7abcff0e896206729a29cc6f724e9ee9`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+L'inventaire Git n'est plus réduit au dépôt de campagne. Une mission sans Git n'exige pas de destination. Un refus avant envoi n'est plus présenté comme une tentative préparée. L'axe E et la réception D06 ne sont pas construits. RECETTE n'est pas modifiée.
+
+## Checkpoint — 07/12/2026 — puces du contrat dans l'exécution
 
 Base immédiate `0718ebf7951180f9c3806527febb8e5f0ed0a4f7`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 

@@ -81,6 +81,10 @@ export function applyCommonRestitution(
   const statedSha = prior?.baseSha?.trim() || null;
   const statedFolder = prior?.restitutionFolderRule?.trim() || null;
   const authorized = Boolean(established?.repositoryFullName) && !established?.authorityGap;
+  const publicationWanted =
+    gitEffect === "none"
+      ? false
+      : businessMutation || gitEffect === "read" || prior?.required === true;
   const scope: NonNullable<TechnicalContractBody["gitScope"]> = {
     required: prior?.required === true,
     determinantUnknown: prior?.determinantUnknown === true,
@@ -89,7 +93,7 @@ export function applyCommonRestitution(
     baseSha: statedSha,
     workBranch: safeWorkBranch(prior?.workBranch),
     restitutionFolderRule: statedFolder,
-    publicationOps: authorized ? ["create_branch", "commit", "push"] : [],
+    publicationOps: authorized && publicationWanted ? ["create_branch", "commit", "push"] : [],
     businessMutation,
     contradictory: contradicts || Boolean(prior?.workBranch?.trim() && !safeWorkBranch(prior.workBranch)),
   };
@@ -123,7 +127,10 @@ export function restitutionBlockedReasons(body: TechnicalContractBody): string[]
   const workBranch = git?.workBranch?.trim() ?? "";
   const baseSha = git?.baseSha?.trim() ?? "";
   const folder = git?.restitutionFolderRule?.trim() ?? "";
-  if (!repo) reasons.push("GIT_DESTINATION_ABSENT");
+  const gitRequired =
+    git?.required === true || git?.gitEffect === "read" || git?.gitEffect === "mutate" || git?.businessMutation === true;
+  const publicationWanted = git?.businessMutation === true || git?.gitEffect === "mutate";
+  if (gitRequired && !repo) reasons.push("GIT_DESTINATION_ABSENT");
   if (baseSha && !qualifiedCommitSha(baseSha)) reasons.push("GIT_BASE_SHA_INVALID");
   if (folder && (folder.includes("..") || folder.startsWith("/") || folder.includes("//"))) {
     reasons.push("GIT_FOLDER_RULE_INVALID");
@@ -139,7 +146,9 @@ export function restitutionBlockedReasons(body: TechnicalContractBody): string[]
   if (ops.some((op) => op !== "create_branch" && op !== "commit" && op !== "push")) {
     reasons.push("GIT_DESTINATION_CONTRADICTORY");
   }
-  if (repo && (!ops.includes("commit") || !ops.includes("push"))) reasons.push("GIT_DESTINATION_ABSENT");
+  if (publicationWanted && repo && (!ops.includes("commit") || !ops.includes("push"))) {
+    reasons.push("GIT_DESTINATION_ABSENT");
+  }
   return [...new Set(reasons)];
 }
 

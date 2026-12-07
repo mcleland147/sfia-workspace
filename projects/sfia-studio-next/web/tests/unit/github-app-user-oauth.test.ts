@@ -126,7 +126,8 @@ describe("github-app-user-oauth helpers", () => {
 
     expect(() =>
       assertSandboxRepoInList([{ fullName: "acme/other" }], config.allowedFullName),
-    ).toThrow(/hors ressources/);
+    ).not.toThrow();
+    expect(() => assertSandboxRepoInList([], config.allowedFullName)).toThrow(/Aucun dépôt/);
   });
 
   it("accepts RECETTE callback and App identity under STUDIO_LANE=RECETTE", () => {

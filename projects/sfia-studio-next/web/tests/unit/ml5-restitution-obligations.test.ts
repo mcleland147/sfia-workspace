@@ -126,8 +126,12 @@ describe("C1 restitution obligations", () => {
 
   it("refuses a missing destination and a contradictory proposal", () => {
     const missing = applyCommonRestitution(noraBody(), null, "rctr_audit");
-    expect(evaluateContractReadiness({ body: missing, sourcesSufficient: true }).ready).toBe(false);
-    expect(restitutionBlockedReasons(missing)).toContain("GIT_DESTINATION_ABSENT");
+    expect(restitutionBlockedReasons(missing)).not.toContain("GIT_DESTINATION_ABSENT");
+    const needsGit = noraBody();
+    needsGit.gitScope = { required: true };
+    const blocked = applyCommonRestitution(needsGit, null, "rctr_audit");
+    expect(restitutionBlockedReasons(blocked)).toContain("GIT_DESTINATION_ABSENT");
+    expect(evaluateContractReadiness({ body: blocked, sourcesSufficient: true }).ready).toBe(false);
 
     const source = noraBody();
     source.gitScope = { required: false, repositoryFullName: "autre/depot" };

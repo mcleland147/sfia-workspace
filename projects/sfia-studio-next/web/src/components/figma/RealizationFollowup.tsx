@@ -296,7 +296,7 @@ export function RealizationFollowup(props: Props) {
                   <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-stop" disabled={props.busy} onClick={() => props.onAction("stop")}>Demander STOP</button>
                 ) : null}
                 {view.action === "reconcile" ? (
-                  <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-reconcile" disabled={props.busy} onClick={() => props.onAction("reconcile")}>Réconcilier</button>
+                  <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-reconcile" disabled={props.busy} onClick={() => props.onAction("reconcile")}>Actualiser</button>
                 ) : null}
                 {view.action === "resume" ? (
                   <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-resume" disabled={props.busy} onClick={() => props.onAction("resume")}>Reprendre la réalisation</button>

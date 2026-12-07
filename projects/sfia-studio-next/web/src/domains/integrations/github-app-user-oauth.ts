@@ -397,16 +397,6 @@ export function assertInstallationAuthorized(
   if (match.suspendedAt) {
     throw new StudioError("ACCESS_DENIED", "Installation GitHub App suspendue", { httpStatus: 403 });
   }
-  if (
-    match.accountLogin &&
-    match.accountLogin.toLowerCase() !== config.expectedOwner.toLowerCase()
-  ) {
-    throw new StudioError(
-      "ACCESS_DENIED",
-      `Owner installation inattendu (attendu ${config.expectedOwner})`,
-      { httpStatus: 403 },
-    );
-  }
   if (match.appId !== config.appId) {
     throw new StudioError("ACCESS_DENIED", "App ID d'installation divergent", { httpStatus: 403 });
   }
@@ -415,12 +405,12 @@ export function assertInstallationAuthorized(
 
 export function assertSandboxRepoInList(
   repos: Array<{ fullName: string }>,
-  allowedFullName: string,
+  _allowedFullName: string,
 ): void {
-  if (!repos.some((r) => r.fullName.toLowerCase() === allowedFullName.toLowerCase())) {
+  if (repos.length === 0) {
     throw new StudioError(
       "ACCESS_DENIED",
-      `Dépôt ${allowedFullName} hors ressources user/installation`,
+      "Aucun dépôt n'est autorisé pour cette installation",
       { httpStatus: 403 },
     );
   }

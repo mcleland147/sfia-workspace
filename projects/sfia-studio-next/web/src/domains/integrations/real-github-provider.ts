@@ -222,19 +222,7 @@ export class RealGitHubReadProvider implements GitHubProvider {
     }
     const token = await this.installationToken();
     const repos = await listInstallationRepositories(token, this.fetchImpl);
-    const allow = this.creds.allowedFullNames?.length
-      ? this.creds.allowedFullNames
-      : [this.creds.allowedFullName];
-    const allowSet = new Set(allow.map((n) => n.toLowerCase()));
-    const allowed = repos.filter((r) => allowSet.has(r.fullName.toLowerCase()));
-    if (allowed.length === 0) {
-      throw new StudioError(
-        "ACCESS_DENIED",
-        `Aucun dépôt allowlist (${allow.join(", ")}) inclus dans l'installation`,
-        { httpStatus: 403 },
-      );
-    }
-    return allowed.map((r) => {
+    return repos.map((r) => {
       const { owner, name } = parseFullName(r.fullName);
       return {
         id: String(r.id),
