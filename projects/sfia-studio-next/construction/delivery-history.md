@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 08/12/2026 — QA résiduelle E3 scénarios A/B/C
+
+Base `e6c42ab78d51d8f1ae5c5afcfa4cebf0e30f0d3a`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-qualification-completion`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Parcours produit : overlap parent/enfant (A), D4 et Git enfant (B), zéro contrat technique après tour délégation + production (C partiel ; refus complet P4 SDK). Lease continuation produit : réserve (P2 conducteur). Handoff FULL mis à jour. E4 non autorisé.
+
 ## ÉTAT COURANT — 08/12/2026 — régularisation E3 probe + handoff FULL
 
 Base `bfcdd22d231c83f580ec353f703d9d8d03f628d4`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-qualification-completion`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Reliquat travail 168/64 = probe conducteur 12/4 + incorporation durable 156/60 (§3.11). Handoff FULL republié. E4 non autorisé.
