@@ -1,329 +1,481 @@
-# Review Pack FULL — analyse de simplification de la comptabilisation E1
+# Review Pack FULL — séparation des incorporations E1
 
-Date : 2026-12-08 11:08 CET
-Cycle : 6 — Architecture technique. Critical. INC.
-Nature : analyse statique. Aucune modification de code, de test ou de document projet.
-Niveau des conclusions nouvelles : STATIC FEASIBILITY. Aucune proposition non implémentée n'est DETERMINISTIC PROVEN.
+Date : 2026-12-08 11:35 CET
+Cycle : 8 — Delivery. Critical. INC.
+Objectif : une consommation, un seul responsable d'incorporation.
+Base : 0b6dd1b959499376a0a6a9019e35e49b6fc74ced.
+Candidat : f0b302d40c0c603d59603241fb4411295fbda716.
 
 ## 1. Git Truth
 
 Dépôt mcleland147/sfia-workspace.
 Branche feat/next-parallel-cognitive-delegation.
-HEAD local = origine : 0b6dd1b959499376a0a6a9019e35e49b6fc74ced.
-Parent : b2d756500bc77f55b42f2fade3fe5536e9834a2e.
+HEAD local = origine : f0b302d40c0c603d59603241fb4411295fbda716.
+Parent : 0b6dd1b959499376a0a6a9019e35e49b6fc74ced.
+Ascendant de 7d4e83af et de b2d75650.
 Main non modifiée : 48314eb3f66ce4df7d1b7736196da12d78991cce.
-Documentaire : cddd0b3364a4b654924ca1a966f82d185a57eed6.
-Suivi v0.6 blob 97285f1a. Sections 3.9 et 3.10 lues. Non modifiées.
-Dossier d'architecture v0.3 blob c01f56e5. Cible C non remise en cause.
-Handoff précédent : e4e2351fe110b6bef280199bc0f7427056ad7c27, blob 0ef4074d.
-État : seul .tmp-sfia-review/ est non versionné. Aucun diff, aucun index.
-Aucun commit projet. Aucun push projet.
+Documentaire lu : e06eaf988fc86bd45ced0343167405d467b5a58e.
+Suivi v0.7 blob f7ea4552bb7e73f290e791fde130003ae23cc797. Non modifié.
+Dossier d'architecture v0.3 blob c01f56e5. Inchangé.
+Handoff d'analyse : 1ed66c21d516ac2066dd4cb5aa19bcb041af7c0d, blob a3ed535d.
+Push fast-forward. Pas de rebase, pas de PR.
 
-DEV et RECETTE non touchés dans ce cycle. Dernier DEV rapporté, non revérifié par une action : port 3100, PID 46273, SHA 0b6dd1b9, build QcI1YTSb41xRHJmxqtf_u. RECETTE rapportée : port 3200, PID 985, SHA 50c4bce3. Rollback 7d4e83af conservé, non utilisé.
+Arbres :
 
-## 2. Cause racine
+- dépôt f43cce52d50e55129b8b96518adec86787a0769b
+- projects/sfia-studio-next fdd099c0f26f1f42f624d00b9803e25d065a7ddf
+- web c12607a270c5c9e69c5d888cb07d67026763de27
+- web/src 82ddfd23cc9eb1c755c4dec721d9f38783e04167
 
-Les corrections E1 ont convergé sur la reprise sans nouvelle mesure, puis ont divergé sur la règle de fusion.
+Compare correctif : 0b6dd1b9...f0b302d4
+Compare cumul : 7d4e83af...f0b302d4
+Message : fix(next): separate cognitive usage incorporation
 
-02ceba9a a posé le garde et les holds mémoire.
-eae6efd0 a fait écrire la frontière dans le compteur durable avant et après le contact.
-b2d75650 a voulu additionner un delta distinct, mais en soustrayant tous les holds historiques. À la reprise, 1500 moins un hold de 200 redevenait une base de 1300, puis 1500 était relu comme un delta de 200. Résultat 1700.
-0b6dd1b9 a supprimé cette soustraction. Le checkpoint prend désormais le maximum du compteur persisté et du cumul du conducteur.
+## 2. Responsabilité avant et après
 
-Le maximum évite le 1500 vers 1700 lorsque les deux nombres se recouvrent. Il ne garantit pas la somme de deux parts disjointes. Il suppose que l'un des deux cumuls contient l'autre. Cette inclusion n'est pas un invariant du code.
+Avant. La frontière ajoutait chaque mesure HTTP dont le règlement durable était confirmé. Le conducteur ajoutait aussi l'agrégat SDK de la même réponse. Le checkpoint gardait le maximum des deux cumuls.
 
-La cause n'est pas une formule incomplète. La cause est que deux composants incorporent les mêmes émissions fournisseur, avec des ensembles qui se recouvrent sans être identiques :
+Après. Un appel lancé avec durableEmission est incorporé par la frontière seule. segmentTokenRemainder n'y remet pas les tokens de cette réponse. Le checkpoint reçoit un reliquat explicite, nul par défaut, et l'ajoute au compteur persisté. Le probe non consommé, et l'usage d'une réponse sans ce contexte, restent ce reliquat. Une copie du compteur, avec reliquat zéro, n'est pas additionnée.
 
-- la frontière additionne chaque réponse HTTP dont le règlement durable est confirmé ;
-- le conducteur additionne l'agrégat SDK de la réponse Nora, plus le probe non consommé.
+Le maximum des totaux reste uniquement lorsqu'aucun reliquat n'est fourni. Il sert aux checkpoints qui publient encore un total absolu, et à un checkpoint qui omet les ressources : le compteur déjà écrit n'est pas effacé. Le conducteur, lui, passe toujours un reliquat. Ce n'est plus la règle qui rapproche l'agrégat SDK et la somme HTTP.
 
-Aucune des deux séries n'est définie comme un sur-ensemble de l'autre. Max, addition, ou soustraction des holds sont trois façons de deviner le recouvrement. C'est pour cela que les formules se succèdent.
+## 3. Sept preuves
 
-## 3. Circuit actuel
+Fichier principal : web/tests/integration/nora-restitution-resource-cas.pg.test.ts
+17 tests PASS, 2026-12-08 vers 11:32 CET. PostgreSQL isolé. Transport substitué. Le delta est produit par runNoraCognitiveTurn, pas par un objet préparé à la main.
 
-Lecture au SHA 0b6dd1b9. Seul le circuit des ressources cognitives du travail.
+Preuve 1. Base 1000/100. La frontière règle 200/40. L'agrégat retourné au conducteur est volontairement 900/400, donc plus grand. Résultat 1200/140. Un maximum des cumuls aurait donné 1900/500. Le reliquat durable sans probe est nul.
 
-1. Admission.
-provider-emission-frontier.ts, admitCognitiveResourceEmission.
-Lit le garde mémoire : compteurs, holds, incertitude, réserve.
-N'écrit pas le compteur durable.
+Preuve 2. Probe non consommé 300/20, puis émission durable 200/30, base 1000/100. Deux appels réels. Résultat 1500/150. Un second tour dont l'agrégat répète 300/20, sans nouveau règlement, reste à 1500/150. Probe consommé comme seule réponse : 120/30 une fois, pas 240/60. Contact inconnu : unknownUnreconciled, ajout 0. Un seul côté connu : partialUnreconciled, ajout du côté connu. Le scénario 1000 / 1080 / 1380 reste PASS, avec un reliquat explicite de 300.
 
-2. Réservation avant contact.
-Même fichier, puis reserveDurableEmissionHold dans cognitive-work.ts.
-Écrit un hold RESERVED dans resourcesJson, sans augmenter inputTokens.
-Identité : attemptId.
+Preuve 3. Reprise conducteur à 1500/400, hold historique incorporé, delta vide. Checkpoint de segment et checkpoint terminal. Résultat 1500/400. Un snapshot proposé à 1500 avec reliquat 0 laisse un stocké de 1200 à 1200.
 
-3. Mesure fournisseur.
-La réponse HTTP est lue dans la frontière. commitProviderEmission garde la mesure en mémoire, état COMMITTED.
-Ce n'est pas encore le compteur du travail.
+Preuve 4. Reprise à 1500/400. Nouvelle émission durable 200/40, agrégat égal. Résultat 1700/440. Tour suivant, agrégat 200/40 sans nouveau règlement : toujours 1700/440.
 
-4. Settlement durable.
-settleDurableEmissionHold, seulement si bindDurableEmissionContext a été appelé.
-Succès : settleHoldResources ajoute measuredInput et measuredOutput une fois, phase SETTLED, incorporated true.
-Échec du booléen : la frontière ne modifie pas le compteur. Elle pose partialUnreconciled sur le garde mémoire. Le hold reste RESERVED.
-Exception après contact : markProviderEmissionUncertain, puis settlement UNCERTAIN. Le compteur n'est pas augmenté. L'incertitude durable est posée.
+Preuve 5. Règlement durable forcé en échec après une réponse 80/40. Observation COMMITTED avec 80. partialUnreconciled. Compteurs inchangés 1000/200. Hold RESERVED, pas SETTLED. L'agrégat 80/40 n'est pas copié. Mesure HTTP absente avec agrégat 80/40 : compteurs inchangés, pas de SETTLED incorporé. Le hold réservé ou non réglé reste l'engagement. Reprise UNRECONCILED après trois misses du marqueur : compteur 1000, état UNRECONCILED. Test existant PASS.
 
-5. Agrégat SDK.
-usageFromReply dans run-nora-cognitive-turn.ts lit l'usage du résultat Nora.
-Ce n'est pas la somme des tentatives HTTP. L'observation FinOps le traite à part.
+Preuve 6. Hors contexte durable : recordRestitutionResourceDelta ajoute une fois et ignore la même génération. Test existant PASS. Sous contexte durable : le conducteur n'ajoute pas l'agrégat, preuves 1, 4 et 5. Le court-circuit de cognitiveContinueFromFacts n'a pas été rappelé dans ce cycle. Le fichier est inchangé depuis 0b6dd1b9. Limite nommée plus bas.
 
-6. Probe.
-generate est appelé avant le conducteur, sans durableEmission, vers la ligne 1316.
-S'il n'est pas consommé, carryUnconsumedProbeResources produit addedInputTokens et addedOutputTokens.
-S'il est consommé comme réponse du segment, il n'y a pas de second generate durable. Ses tokens ne sont alors que dans l'agrégat de cette réponse.
+Preuve 7. Suites rejouées, exit 0 sauf les deux écarts corrigés puis rejoués verts :
 
-7. Accumulation.
-Le conducteur part de work.resources, puis accumulateResources avec resourcesDelta.
-Le delta nominal, lignes 2079 à 2087, est l'usage de la réponse plus le probe non consommé.
-Il ne distingue pas une émission déjà réglée par la frontière.
+- ml5-c15 : 2 PASS
+- ml5-c22 : 1 PASS
+- ml5-c24 : 1 PASS
+- ml5-c16 : 5 PASS, après correction du checkpoint absolu sans reliquat
+- ml5-cognitive-failure-continuity : 3 PASS, le reliquat d'échec 5 s'ajoute aux 40 déjà écrits
+- continuité de réserve : 1 PASS
+- réserve intégrée : 1 PASS, 2 000 000 sans contact, 1 990 000 restitution racine dans le reliquat
+- admission concurrente : 5 PASS
+- garde : 14 PASS
+- frontière : 29 PASS
+- SDK 0.21.0 à travers la frontière : 2 PASS
+- borne de sortie : 9 PASS
 
-8. Checkpoint.
-mergeCheckpointResources, lignes 1198 et 1199 : maximum des deux totaux input et output.
-Le compteur persisté a déjà reçu le settlement. Le cumul proposé contient l'agrégat SDK. Le maximum garde le plus grand des deux.
+tsc -p tsconfig.continuous-integration.json : exit 0.
 
-9. Restitution après effet.
-cognitiveContinueFromFacts.
-Si durableEmission est présent et la mesure est connue, la fonction retourne sans recordRestitutionResourceDelta.
-Sinon, recordRestitutionResourceDelta ajoute les tokens au travail.
-service.ts et intent-conduction.ts ne passent durableEmission que si un ownerToken existe déjà. Ils ne l'inventent pas.
+## 4. Matrices
 
-10. Reprise.
-openOrResumeCognitiveWork recharge resourcesJson.
-Si la cause est COGNITIVE_USAGE_UNRECONCILED, elle est conservée et usageReconciliation devient au moins UNRECONCILED, sans changer les compteurs.
-Le conducteur recharge ces compteurs, puis checkpoint.
+F01. Holds et autorité avant contact conservés. Le reliquat ne réincorpore pas une restitution durable. Le court-circuit de mission-continuity n'est pas rejoué. Non CLOSED.
 
-11. Observation FinOps.
-usage-accounting.ts écrit des lignes d'observation.
-La ligne primaire porte l'agrégat SDK une fois.
-Les lignes compagnons HTTP ont des tokens nuls et la marque HTTP_ATTEMPT_CORRELATION_ONLY.
-Elles ne mettent pas à jour le compteur du travail.
+F02. La fusion par maximum des deux cumuls n'est plus le chemin du conducteur. Preuves 1 à 4. Non CLOSED.
 
-Le client SDK nominal passe par createFrontierAwareFetch. Les appels HTTP de Nora et du probe traversent donc la frontière. Seul le contexte durable décide si la frontière écrit le travail.
+F03. Incertitudes indépendantes : le test de deux holds, l'un réglé et l'autre UNCERTAIN, reste PASS. R2 nominale : settlement false, agrégat présent, compteur inchangé. Non CLOSED.
 
-## 4. Pourquoi deux incorporations coexistent
+F04. Marqueur refusé, reprise, UNRECONCILED, compteur inchangé. PASS. Non CLOSED.
 
-Elles ne sont pas toutes deux nécessaires pour la même émission.
+F05. observeEmissions et collectionComplete non modifiés. Non CLOSED.
 
-La frontière est nécessaire pour toute émission dont le generate a reçu durableEmission. Elle a l'identité de tentative, la mesure HTTP, le hold et le résultat du règlement.
+E1.1 à E1.8. Admission, concurrence, isolation, annulation, réserve et propriété rejouées sur cet arbre. La durabilité et la réconciliation sont requalifiées par les preuves 1 à 5. DETERMINISTIC PROVEN sur ce qui a été exécuté. Pas ADOPTED. Pas READY FOR REAL.
 
-Le conducteur est nécessaire pour ce que la frontière n'a pas écrit dans le travail :
+AC. Contribution E1 seulement. AC03 : un responsable par consommation, prouvé par 1200 malgré un agrégat de 900, et par 1500 pour le probe distinct. AC05 : concurrence rejouée. AC06 : règlement refusé distinct d'un règlement confirmé. AC09 : reprise 1500 puis 1700 puis 1700. AC11 : interface d'observation non réécrite. Aucun critère n'est déclaré validé pour la capacité C.
 
-- le probe appelé sans durableEmission ;
-- une restitution dont le lease est déjà libéré, donc sans contexte durable ;
-- les métadonnées du segment : modèle, effort, limites, appels de segment.
+## 5. Réserves
 
-L'agrégat SDK n'est pas une troisième consommation. C'est une vue roulée des mêmes appels HTTP, ou du probe. Le remettre dans le checkpoint réincorpore une vue dont la frontière a déjà traité les appels, ou dont le probe est déjà porté à part.
+R1. Fenêtre d'autorité non injectée. Prédicat déjà exercé. Aucun verrou nouveau. Acceptation : Morris.
 
-Les observations FinOps peuvent rester observationnelles. Elles ne doivent pas incorporer le compteur du travail.
+R2. Exercée sur le chemin qui produit l'agrégat et le checkpoint. Compteur inchangé, hold engagé, observation connue. Plus une réserve de non-exécution.
 
-## 5. Ce qui ne passe pas par chaque chemin
+R3. Non rejouée dans ce cycle. Le constat précédent tient : le même échec replay.id sur 7d4e83af, eae6efd0 et 0b6dd1b9, inserted false, pas de seconde ligne. Hors de ce diff. Pas de chantier FinOps.
 
-Ne passe pas par le settlement durable :
+R4. Oracle de réserve du candidat PASS. Campagne historique non reconstruite.
 
-- le probe d'attachement, generate sans durableEmission ;
-- une restitution sans ownerToken ;
-- un appel dont le règlement retourne false ou part en UNCERTAIN : le hold reste, le compteur n'augmente pas.
+Limite de la preuve 6. cognitiveContinueFromFacts n'a pas été invoqué. Son court-circuit est celui de 0b6dd1b9. L'absence de second ajout est démontrée sur runNoraCognitiveTurn, qui est le producteur du delta.
 
-Ne passe pas par le checkpoint comme incorporation propre :
+## 6. Simplicité
 
-- rien, aujourd'hui, parce que le delta contient aussi l'usage de la réponse durable.
-C'est la redondance.
+Retiré du chemin nominal : l'agrégat SDK comme seconde incorporation, et le maximum comme rapprochement de cet agrégat avec la frontière.
 
-Le probe est un cas distinct. Il est antérieur au travail réclamé, sans hold durable. Son incorporation doit rester un ajout explicite, une seule fois, soit parce qu'il est consommé comme unique réponse, soit parce qu'il est porté par probeCarry s'il n'est pas consommé.
+Conservé : holds, CAS, fencing, garde, observations FinOps, UNRECONCILED, restitution hors contexte durable.
 
-La restitution hors lease est un cas distinct. Personne d'autre n'a écrit le compteur. recordRestitutionResourceDelta reste le bon incorporateur. Il ne faut pas le supprimer.
+Aucune table, aucun ledger, aucune migration. Le Pilote ne réconcilie pas les compteurs. Nora n'est pas réécrite. Studio ne juge pas la production.
 
-L'agrégat SDK n'est pas exhaustif au regard des tentatives HTTP, ni l'inverse. Plusieurs réponses HTTP peuvent avoir été réglées alors que l'agrégat n'en reflète qu'une partie. Une réponse peut être incertaine côté frontière alors que l'agrégat porte un total. Le code FinOps le reconnaît déjà par MULTI_HTTP_ATTEMPT_AGGREGATE, sans additionner les mesures HTTP à l'agrégat.
+## 7. Runtime
 
-Erreur SDK après une mesure HTTP : le catch de la frontière passe la tentative en UNCERTAIN et règle le hold en UNCERTAIN, sans ajouter les tokens. Le budget reste engagé par le hold.
-
-Règlement durable false : mesure connue en mémoire, état COMMITTED, hold RESERVED, compteur inchangé, partialUnreconciled en mémoire seulement. Preuve existante au SHA 0b6dd1b9, avec un delta de conducteur vide. Sur le chemin nominal, le delta contient encore l'agrégat. Le maximum peut alors écrire cet agrégat dans le compteur alors que le règlement a été refusé. Ce n'est pas reproduit par le test à delta vide. C'est un comportement lu dans le code, pas une hypothèse.
-
-## 6. Proposition principale
-
-Référence unique des consommations acquises : resourcesJson du travail.
-
-Incorporation des émissions rattachées au travail : la frontière, et seulement elle, lorsque le generate a été appelé avec durableEmission.
-
-Le conducteur lit cette référence. Il ne réincorpore pas les émissions de cet appel.
-
-Le checkpoint persiste l'état, la progression, les métadonnées, et ajoute seulement le reliquat qui n'a pas de settlement durable : probe non consommé, ou usage entier d'une réponse qui n'a pas été émise sous durableEmission.
-
-La restitution sans contexte durable conserve recordRestitutionResourceDelta.
-
-La restitution avec contexte durable conserve le court-circuit déjà écrit : pas de second ajout.
-
-Ce n'est pas une nouvelle formule de recouvrement. Il n'y a plus deux cumuls à fusionner.
-
-Règle de jeton, à ne pas confondre avec la présence d'un propriétaire :
-
-- generate avec durableEmission : les tokens de cette réponse ne entrent pas dans resourcesDelta ;
-- generate sans durableEmission, notamment le probe consommé comme seule réponse : les tokens de cette réponse entrent une fois ;
-- probe non consommé : addedInputTokens et addedOutputTokens entrent une fois, même si le segment suivant est durable.
-
-Le propriétaire peut exister sans qu'un appel donné ait été réglé. L'inverse aussi : un appel durable peut avoir échoué au règlement. Dans ce dernier cas, le hold déjà réservé reste l'engagement. L'agrégat SDK n'est pas promu au compteur.
-
-## 7. Ce qui peut être supprimé
-
-- le maximum des totaux input et output comme règle d'incorporation ;
-- l'addition de usageFromReply dans le delta lorsque l'appel est durable ;
-- toute future soustraction des holds historiques ;
-- l'idée qu'un ownerToken, à lui seul, prouve une incorporation.
-
-À conserver :
-
-- holds, CAS, fencing, garde, collectionComplete, observeEmissions ;
-- recordRestitutionResourceDelta pour l'absence de contexte durable ;
-- le court-circuit de restitution quand la frontière a le contexte ;
-- les lignes FinOps, y compris les compagnons à tokens nuls ;
-- la conservation de UNRECONCILED à la reprise.
-
-## 8. Modifications du prochain delivery
-
-Aucune dans ce cycle.
-
-Prochain périmètre, si Morris donne le GO d'implémentation :
-
-- run-nora-cognitive-turn.ts, construction de resourcesDelta. Ne plus ajouter l'usage de la réponse quand cet appel a reçu durableEmission. Garder le probe non consommé. Garder l'usage quand la réponse est le probe consommé, donc sans appel durable.
-- cognitive-conductor.ts. Transmettre ce reliquat au checkpoint, pas un second cumul qui contient les mêmes émissions.
-- cognitive-work.ts, mergeCheckpointResources. Pour input et output, ajouter le reliquat explicite au compteur persisté. Ne plus prendre le maximum de deux cumuls. Les autres champs du checkpoint restent comme aujourd'hui.
-- mission-continuity.ts. Conserver le court-circuit existant. Pas de nouvelle condition.
-- provider-emission-frontier.ts. Pas de nouveau protocole. Le settlement actuel suffit.
-- usage-accounting.ts. Aucune modification pour cette simplification.
-- tests/integration/nora-restitution-resource-cas.pg.test.ts. Ajuster les oracles au reliquat explicite et ajouter les deux preuves nommées plus bas.
-- notes factuelles du conducteur et delivery-history. Pas le suivi v0.6, pas le dossier d'architecture.
-
-Les appelants qui envoient au checkpoint une copie du compteur déjà persisté, comme l'attente pilote, ne doivent pas être interprétés comme un delta. Le reliquat doit être un champ ou une valeur explicitement nulle par défaut. Sinon une copie du total serait ajoutée au total.
-
-## 9. Cas A à I
-
-Cas A. Base 1000. HTTP 200. Agrégat SDK 200. Même émission, appel durable.
-La frontière écrit 1200. Le reliquat conducteur est 0. Résultat 1200.
-Preuve actuelle : le settlement durable et le maximum se recouvrent dans le test de reprise à 1700, précisément parce que les deux côtés portent 200. Elle ne prouve pas l'absence du second ajout.
-Preuve du prochain delivery : le delta du segment durable ne contient pas ces 200, et le compteur vaut 1200 par la seule frontière.
-
-Cas B. Base 1000. Settlement durable 200. Probe distinct 300.
-Le probe n'a pas de durableEmission. Le reliquat est 300. Résultat 1500.
-Parcours réel : probe d'attachement non consommé, puis generate du segment avec durableEmission.
-Preuve actuelle : les deux morceaux existent séparément. Pas de test intégré probe plus settlement.
-Preuve requise : un segment avec probeCarry et un settlement durable, total 1500, une seule fois.
-
-Cas C. Durable 1500, hold historique 200, reliquat 0.
-Résultat 1500. Le hold n'est pas soustrait.
-Preuve actuelle au SHA 0b6dd1b9 : le conducteur réel, checkpoint de segment et checkpoint terminal. Cette preuve reste valide si le reliquat est nul. Elle ne suffit pas à elle seule.
-
-Cas D. Durable 1500, nouvelle mesure HTTP 200.
-La frontière écrit 1700. Reliquat 0. Résultat 1700.
-Preuve actuelle : 1700 est obtenu parce que le settlement et le delta portent tous deux 200, puis le maximum les confond. Le prochain delivery doit obtenir 1700 avec un delta qui ne contient pas ces 200.
-
-Cas E. Mesure HTTP connue, settlement durable false.
-La frontière conserve l'observation COMMITTED et le hold RESERVED. Le compteur n'augmente pas. Le reliquat conducteur doit rester 0 pour ces tokens. Pas de promotion de l'agrégat. Pas de libération du hold. Pas de réconciliation automatique.
-Preuve actuelle : oui, avec un delta vide. Insuffisant pour le chemin nominal, qui met encore l'agrégat dans le delta. Le maximum pourrait alors incorporer la mesure refusée.
-Preuve requise : échec de settlement sur un appel dont resourcesDelta contient aujourd'hui l'usage, et compteur inchangé après checkpoint.
-
-Cas F. Probe.
-Non consommé : reliquat explicite, une fois.
-Consommé comme seule réponse : pas d'appel durable, le usage de cette réponse est le reliquat, une fois.
-Connu, partiel ou inconnu : carryUnconsumedProbeResources pose déjà partial ou unknown. Ce drapeau reste. Il ne devient pas un second compteur.
-Le probe ne doit pas être réattribué au settlement durable de l'appel suivant.
-
-Cas G. Restitution.
-Travail durable actif, ownerToken présent : la frontière incorpore. Le court-circuit actuel évite le second ajout. À conserver.
-Lease libéré, pas d'ownerToken : recordRestitutionResourceDelta incorpore. Pas de travail artificiel, pas de jeton inventé.
-Sans travail : pas d'écriture de compteur de travail. Le chemin actuel retourne si les ressources ne sont pas lisibles.
-
-Cas H. Deux branches.
-Chaque réponse HTTP a son attemptId et son hold. La frontière les règle séparément sur le même travail. Le conducteur n'additionne pas un agrégat global sur les deux. Le garde partagé, la limite de deux branches et collectionComplete restent. Aucune pièce E2 n'est requise pour cela.
-
-Cas I. Interruption puis reprise.
-Compteurs acquis restent. Holds non réglés restent. UNRECONCILED survit au claim. Pas de nouvel effet métier dans ce circuit. Les tests de reprise et de cause au SHA 0b6dd1b9 sont la base. Ils devront être rejoués après le changement de delta, pas considérés comme déjà prouvés pour la nouvelle règle.
-
-## 10. Compatibilité
-
-Données déjà persistées : aucune migration. Le prochain segment lit le compteur existant. Les holds déjà SETTLED ne sont pas rejoués.
-
-Parcours mono-agent : inchangé. Sans contexte durable, le reliquat est l'usage de la réponse, comme l'incorporation actuelle par le delta.
-
-Concurrence : le garde et les holds restent la protection. La simplification ne les desserre pas.
-
-FinOps : aucune écriture de compteur en plus ou en moins. Les observations restent des observations.
-
-Erreurs : un règlement non confirmé ne devient pas un succès de compteur par l'agrégat.
-
-## 11. Complexité
-
-Responsabilité retirée : l'incorporation de l'agrégat SDK pour un appel déjà confié à la frontière, et la fusion par maximum.
-
-Responsabilité ajoutée : aucune. Le reliquat de probe et de réponse non durable existe déjà. Il cesse d'être mélangé au cumul.
-
-Composants touchés au prochain delivery : trois fichiers de comportement, les tests du scénario, deux notes factuelles.
-
-Écritures : le settlement durable reste une écriture par émission. Le checkpoint n'ajoute plus une seconde interprétation des mêmes tokens. Pas de lecture supplémentaire obligatoire.
-
-Comparé à 0b6dd1b9 : moins de règle, pas plus de mécanisme.
-
-Faisable sans nouvelle table, sans migration, sans verrou, sans worker, sans ledger. Oui.
-
-## 12. Alternative écartée
-
-Garder le maximum et exiger que l'agrégat SDK contienne toujours la somme HTTP. Le code ne produit pas cette inclusion. La prouver demanderait un nouveau rapprochement des deux ensembles, donc une synchronisation de plus. C'est le contraire de la simplification demandée.
-
-## 13. Preuves du prochain delivery
-
-Réutiliser nora-restitution-resource-cas.pg.test.ts et le conducteur réel.
-
-1. Appel durable, mesure 200, agrégat SDK 200, base 1000. Compteur 1200. Le delta ne contient pas 200.
-2. Probe non consommé 300 plus settlement durable 200, base 1000. Compteur 1500.
-3. Reprise à 1500 sans émission. Compteur 1500. Checkpoint terminal inclus.
-4. Reprise à 1500 plus une nouvelle émission durable 200, delta sans ces 200. Compteur 1700.
-5. Settlement false après mesure connue, puis checkpoint nominal. Compteur inchangé, hold encore engagé, observation non transformée en inconnue.
-6. Restitution sans ownerToken : un seul ajout par recordRestitutionResourceDelta. Restitution avec contexte durable : pas de second ajout.
-7. Rejouer les tests déjà verts de garde, d'admission, de réserve et de cause UNRECONCILED. Ne pas les déclarer acquis sans les rejouer.
-
-## 14. Réserves et limites
-
-R1 et R4 restent des limites de preuve acceptables. Cette analyse ne les rouvre pas.
-R2 est exercée au SHA 0b6dd1b9 pour un delta vide. Le chemin nominal reste à prouver après suppression de l'agrégat dans le delta. C'est la preuve 5 ci-dessus.
-R3 reste préexistante à 7d4e83af. Pas de chantier FinOps.
-F05 n'est pas rouvert.
-
-Réserve de cette analyse : une réponse streamée peut ne pas porter de mesure HTTP exploitable, alors que l'agrégat SDK en porte une. La proposition ne copie pas cet agrégat dans le compteur. Le hold réservé reste l'engagement conservateur. Le prochain delivery doit montrer que ce hold est bien là, et ne doit pas inventer une récupération de la mesure.
-
-Dette E2/E3 : un runner indépendant devra passer par la même frontière et le même durableEmission. Il ne devra pas rapporter son agrégat au conducteur pour incorporation. Ce n'est pas à construire maintenant.
-
-## 15. Décision Morris
-
-La proposition est réalisable dans l'architecture actuelle.
-
-Poursuivre par un delivery borné aux fichiers du paragraphe 8 et aux sept preuves du paragraphe 13.
-
-Ne pas reprendre une formule de fusion.
-Ne pas autoriser E2 par cette analyse.
-Ne pas traiter ce verdict comme une réception de E1.
-
-## 16. Verdict
-
-TECHNICAL ARCHITECTURE COMPLETE
-
-STATIC FEASIBILITY — FAVORABLE
-
-COMPLETE WITH RESERVES
-
-MORRIS IMPLEMENTATION GO PENDING
-
-La réserve est nommée : mesure HTTP absente et agrégat SDK présent, engagement laissé au hold, preuve nominale du settlement refusé encore à écrire. Elle ne demande pas de nouveau mécanisme.
-
-Aucun des verdicts ci-dessus ne valide E1. Aucun GO E2.
-
-## 17. Instruction ChatGPT
-
-Avant de répondre à Morris, lire le handoff publié dans ce cycle :
-
-Branche sfia/review-handoff
-Fichier sfia-review-handoff/latest-chatgpt-review.md
-
-Confronter la proposition au code 0b6dd1b959499376a0a6a9019e35e49b6fc74ced et au suivi v0.6 cddd0b3364a4b654924ca1a966f82d185a57eed6, sections 3.9 et 3.10.
-
-Vérifier la cause racine, la suppression réelle des deux cumuls, les cas A à I, la faisabilité sans nouvelle persistance, le respect Pilote, Nora et Studio, et la complétude de ce document.
-
-Recommander à Morris de poursuivre le delivery borné, d'arbitrer une alternative, ou de reporter C seulement si la simplification est jugée disproportionnée. Elle ne l'est pas au vu du code lu.
+URL http://127.0.0.1:3100
+PID 51463
+SHA f0b302d40c0c603d59603241fb4411295fbda716
+BUILD_ID kMuh7Co9_EH5orRZa7BpL
+Worktree /Users/morris/Projects/sfia-wt-next-dev-f0b302d4/projects/sfia-studio-next/web
+Build hors du répertoire servi.
+Version 0.0.0-dev. Schéma 032. Pas de migration.
+Boot : cursor=LIVE github=REAL lane=DEV startupHold=historical
+Workspace /tmp/sfia-c12-cursor-live-ws
+Login 200, BUILD_ID présent. Portfolio sans session 401.
+
+RECETTE inchangée : PID 985, port 3200, SHA 50c4bce322f8bdd7879dd504a0dc7873ce88ec4b.
+Rollback conservé : 7d4e83af. Non utilisé.
+0b6dd1b9 n'est pas un checkpoint reçu.
+
+## 8. NOT RUN
+
+- ml4c-history-tools : E4, hors impact.
+- e2e d'interface : pas de changement UI.
+- ml5-e03-usage-idempotence : non rejouée. Voir R3.
+- cognitiveContinueFromFacts : non invoqué. Voir la limite de la preuve 6.
+- qualify:start : non utilisé.
+- Aucun LIVE, aucun dispatch.
+
+## 9. Fake / Real
+
+Transport substitué. Conducteur, checkpoint, CAS, holds et PostgreSQL réels. SDK 0.21.0 exercé par la suite de frontière, 2 PASS.
+DETERMINISTIC PROVEN pour les sept preuves au périmètre exécuté, avec la limite de la preuve 6 nommée.
+Pas READY FOR REAL. Pas d'adoption. Pas de Runner E2.
+
+## 10. Verdict
+
+READY FOR REVIEW — E1 RESOURCE OWNERSHIP CHECKPOINT
+
+MORRIS E2 GO PENDING
+
+La limite de la preuve 6 est un appel non rejoué d'une fonction inchangée. Elle ne rétablit pas le double compte. Les anomalies ne sont pas closes. Aucun GO E2.
+
+## 11. Instruction ChatGPT
+
+Avant de répondre à Morris, lire sfia/review-handoff, fichier sfia-review-handoff/latest-chatgpt-review.md, au SHA publié avec ce cycle. Consulter feat/next-parallel-cognitive-delegation au SHA f0b302d40c0c603d59603241fb4411295fbda716. Confronter au suivi v0.7 e06eaf98, sections 3.11 et 3.12.
+
+Vérifier qu'un agrégat plus grand que la mesure HTTP ne relève pas le compteur, que le probe distinct s'ajoute une fois, que 1500 reste 1500, que 1700 ne devient pas 1900, que le règlement refusé ne copie pas l'agrégat, et que le diff ci-dessous est celui du candidat.
+
+## 12. Diff de production
+
+Le fichier de test n'est pas recopié ici en entier. Il est dans le commit. Le diff des trois fichiers de comportement et des deux notes suit.
+
+
+```diff
+diff --git a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
+index 97e2f379..b9b1f5fe 100644
+--- a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
++++ b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
+@@ -1,3 +1,7 @@
++# Note factuelle — 08/12/2026 — une incorporation par consommation
++
++La frontière incorpore les tokens d'un appel lancé avec un contexte durable, et seulement si le règlement est confirmé. Le conducteur n'ajoute pas l'agrégat SDK de cet appel. Le checkpoint ajoute un reliquat explicite, nul par défaut : le probe non consommé, ou l'usage d'une réponse émise sans ce contexte. Le maximum de deux cumuls n'est plus la règle d'incorporation. Un règlement refusé laisse l'engagement et n'écrit pas l'agrégat dans le compteur.
++
+ # Note factuelle — 08/12/2026 — incorporation unique
+
+ Le checkpoint ne reconstitue plus une base en soustrayant les holds déjà incorporés. Le compteur persisté reste acquis. Le cumul du segment, qui inclut l'usage fournisseur et le probe, n'est retenu que s'il dépasse ce compteur. La présence d'un propriétaire ne suffit pas à omettre une mesure. Une restitution dont la frontière durable a déjà la mesure ne la réécrit pas. Si le marqueur d'usage n'a pas pu être écrit, la reprise conserve l'état non réconcilié.
+diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
+index 4e5de84b..b50ea747 100644
+--- a/projects/sfia-studio-next/construction/delivery-history.md
++++ b/projects/sfia-studio-next/construction/delivery-history.md
+@@ -1,3 +1,9 @@
++## ÉTAT COURANT — 08/12/2026 — séparation des incorporations
++
++Base `0b6dd1b959499376a0a6a9019e35e49b6fc74ced`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-cognitive-resource-ownership`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente.
++
++Un appel lancé avec un contexte durable est incorporé par la frontière seule. Le conducteur n'ajoute plus l'agrégat SDK de cet appel. Le checkpoint ajoute seulement un reliquat explicite, nul par défaut : probe non consommé, ou usage d'une réponse qui n'a pas eu ce contexte. Une copie du compteur persisté n'est pas un delta. Un règlement durable refusé laisse le hold engagé et ne copie pas l'agrégat.
++
+ ## ÉTAT COURANT — 08/12/2026 — simplification de l'incorporation
+
+ Base `b2d756500bc77f55b42f2fade3fe5536e9834a2e`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-cognition-e1-simplification`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente.
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts
+index 2d5d03f7..dd090bb2 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts
+@@ -11,6 +11,7 @@ import {
+ import {
+   accumulateResources,
+   checkpointCognitiveWork,
++  durableUnsettledTokens,
+   evaluateGlobalResourceEnvelope,
+   getCognitiveWork,
+   heartbeatCognitiveWork,
+@@ -198,6 +199,7 @@ export async function runCognitiveConductor(
+   let qualificationSourceRevision: number | null = null;
+   let revision = work.revision;
+   let resources: CognitiveResources = { ...work.resources };
++  let uncheckpointedRemainder = { inputTokens: 0, outputTokens: 0 };
+   let production: CognitiveProductionState = { ...work.production };
+   let investigation = evaluateContractReadiness(
+     neutralizeSyntheticTechnicalQuestions(work.state),
+@@ -400,12 +402,33 @@ export async function runCognitiveConductor(
+     });
+     segmentsRun += 1;
+
+-    resources = accumulateResources(resources, {
+-      ...segment.resourcesDelta,
++    const tokenRemainder = {
++      inputTokens: Math.max(0, segment.resourcesDelta?.inputTokens ?? 0),
++      outputTokens: Math.max(0, segment.resourcesDelta?.outputTokens ?? 0),
++    };
++    uncheckpointedRemainder = tokenRemainder;
++    const persistedNow = await getCognitiveWork({
++      pilotId: input.pilotId,
++      workId: work.id,
++    });
++    const { inputTokens: remainderInput, outputTokens: remainderOutput, ...metadataDelta } =
++      segment.resourcesDelta ?? {};
++    void remainderInput;
++    void remainderOutput;
++    resources = accumulateResources(persistedNow.resources, {
++      ...metadataDelta,
+       segmentCalls: 1,
+       durationMs: Date.now() - started,
+     });
+-    const afterSegment = evaluateGlobalResourceEnvelope(resources, process.env, {
++    const envelopeView = {
++      ...resources,
++      inputTokens:
++        (persistedNow.resources.inputTokens ?? 0) +
++        tokenRemainder.inputTokens +
++        durableUnsettledTokens(persistedNow.resources),
++      outputTokens: (persistedNow.resources.outputTokens ?? 0) + tokenRemainder.outputTokens,
++    };
++    const afterSegment = evaluateGlobalResourceEnvelope(envelopeView, process.env, {
+       reserveForRestitution: 12_000,
+       projectedNextSegmentTokens: 0,
+     });
+@@ -468,6 +491,7 @@ export async function runCognitiveConductor(
+           : "SEGMENT_COMPLETE",
+       state: investigation,
+       resources,
++      tokenRemainder,
+       production,
+       status: resourceSuspend ? "SUSPENDED" : "RUNNING",
+       interruptCause: resourceSuspend ? suspendReason : null,
+@@ -478,6 +502,7 @@ export async function runCognitiveConductor(
+     });
+     revision = work.revision;
+     resources = work.resources;
++    uncheckpointedRemainder = { inputTokens: 0, outputTokens: 0 };
+
+     // RB-15/22 — segment progress as métier activity (not raw SDK dump).
+     if (input.conversationId && input.turnCommandId) {
+@@ -653,6 +678,7 @@ export async function runCognitiveConductor(
+       cause: "TECHNICAL_FAILURE_RESOURCES",
+       state: work.state,
+       resources,
++      tokenRemainder: uncheckpointedRemainder,
+       production: work.production,
+       status: "RUNNING",
+       interruptCause: restored.interruptCause,
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts
+index b746cc11..af894a95 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts
+@@ -359,6 +359,11 @@ export async function checkpointCognitiveWork(input: {
+   cause: string;
+   state: InvestigationState;
+   resources?: CognitiveResources;
++  /**
++   * Tokens that no durable frontier settlement owns.
++   * Default zero. A copy of the persisted counters is not a delta.
++   */
++  tokenRemainder?: { inputTokens?: number | null; outputTokens?: number | null } | null;
+   production?: CognitiveProductionState;
+   status?: CognitiveWorkStatus;
+   interruptCause?: string | null;
+@@ -447,7 +452,11 @@ export async function checkpointCognitiveWork(input: {
+       current.resourcesJson,
+       emptyResources(),
+     );
+-    const resources = mergeCheckpointResources(storedResources, input.resources);
++    const resources = mergeCheckpointResources(
++      storedResources,
++      input.resources,
++      input.tokenRemainder,
++    );
+     const production =
+       input.production ??
+       parseJson<CognitiveProductionState>(current.productionJson, emptyProduction());
+@@ -1180,34 +1189,42 @@ function holdEngagedTokens(hold: DurableEmissionHold): number {
+ }
+
+ /**
+- * Persisted counters are the consumptions already incorporated.
+- * The proposed total is the conductor cumulative for this segment, including
+- * provider usage. Only the surplus over the persisted total is new.
+- * Historical holds are not subtracted and are not added again.
++ * Persisted counters already include frontier settlements.
++ * Only an explicit remainder is added. Historical holds are not subtracted.
++ * Proposed token totals are not a second cumulative to merge.
+  */
+ export function mergeCheckpointResources(
+   stored: CognitiveResources,
+   proposed?: CognitiveResources,
++  remainder?: { inputTokens?: number | null; outputTokens?: number | null } | null,
+ ): CognitiveResources {
+-  if (!proposed) return stored;
++  if (!proposed && !remainder) return stored;
+   const byId = new Map<string, DurableEmissionHold>();
+-  for (const hold of proposed.emissionHolds ?? []) byId.set(hold.emissionId, hold);
++  for (const hold of proposed?.emissionHolds ?? []) byId.set(hold.emissionId, hold);
+   for (const hold of stored.emissionHolds ?? []) byId.set(hold.emissionId, hold);
++  const inputTokens =
++    remainder != null
++      ? (stored.inputTokens ?? 0) + Math.max(0, remainder.inputTokens ?? 0)
++      : Math.max(stored.inputTokens ?? 0, proposed?.inputTokens ?? stored.inputTokens ?? 0);
++  const outputTokens =
++    remainder != null
++      ? (stored.outputTokens ?? 0) + Math.max(0, remainder.outputTokens ?? 0)
++      : Math.max(stored.outputTokens ?? 0, proposed?.outputTokens ?? stored.outputTokens ?? 0);
+   return {
+-    ...proposed,
+-    inputTokens: Math.max(stored.inputTokens ?? 0, proposed.inputTokens ?? 0),
+-    outputTokens: Math.max(stored.outputTokens ?? 0, proposed.outputTokens ?? 0),
+-    cacheTokens: Math.max(stored.cacheTokens ?? 0, proposed.cacheTokens ?? 0),
+-    reasoningTokens: Math.max(stored.reasoningTokens ?? 0, proposed.reasoningTokens ?? 0),
+-    segmentCalls: Math.max(stored.segmentCalls ?? 0, proposed.segmentCalls ?? 0),
++    ...(proposed ?? stored),
++    inputTokens,
++    outputTokens,
++    cacheTokens: Math.max(stored.cacheTokens ?? 0, proposed?.cacheTokens ?? 0),
++    reasoningTokens: Math.max(stored.reasoningTokens ?? 0, proposed?.reasoningTokens ?? 0),
++    segmentCalls: Math.max(stored.segmentCalls ?? 0, proposed?.segmentCalls ?? 0),
+     usageReconciliation: mergeUsageReconciliation(
+       stored.usageReconciliation,
+-      proposed.usageReconciliation,
++      proposed?.usageReconciliation,
+     ),
+     accountedRestitutionGenerations: [
+       ...new Set([
+         ...(stored.accountedRestitutionGenerations ?? []),
+-        ...(proposed.accountedRestitutionGenerations ?? []),
++        ...(proposed?.accountedRestitutionGenerations ?? []),
+       ]),
+     ],
+     emissionHolds: [...byId.values()],
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts b/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
+index 58c06e18..aa2d176b 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
+@@ -185,6 +185,36 @@ export function carryUnconsumedProbeResources(input: {
+   };
+ }
+
++/**
++ * Tokens the conductor may still add.
++ * A reply launched with durableEmission is incorporated by the frontier, not here.
++ * A probe that never had that context stays in the remainder, once.
++ */
++export function segmentTokenRemainder(input: {
++  replyUsesDurableIncorporation: boolean;
++  replyInputTokens: number | null;
++  replyOutputTokens: number | null;
++  probeAddedInputTokens: number;
++  probeAddedOutputTokens: number;
++}): { inputTokens: number | null; outputTokens: number | null } {
++  const probeIn = Math.max(0, input.probeAddedInputTokens);
++  const probeOut = Math.max(0, input.probeAddedOutputTokens);
++  if (input.replyUsesDurableIncorporation) {
++    return {
++      inputTokens: probeIn > 0 ? probeIn : null,
++      outputTokens: probeOut > 0 ? probeOut : null,
++    };
++  }
++  const replyIn = input.replyInputTokens ?? 0;
++  const replyOut = input.replyOutputTokens ?? 0;
++  return {
++    inputTokens:
++      input.replyInputTokens == null && probeIn === 0 ? null : replyIn + probeIn,
++    outputTokens:
++      input.replyOutputTokens == null && probeOut === 0 ? null : replyOut + probeOut,
++  };
++}
++
+ /**
+  * C18 — merge determining questions from structured qualification only.
+  * Never invent ANSWERED from user prose or absence of clarifications[].
+@@ -1846,6 +1876,7 @@ export async function runNoraCognitiveTurn(
+           },
+         };
+       }
++      let replyUsesDurableIncorporation = false;
+       let probeCarry = carryUnconsumedProbeResources({
+         workInputTokens: work.resources.inputTokens ?? 0,
+         workOutputTokens: work.resources.outputTokens ?? 0,
+@@ -1940,13 +1971,17 @@ export async function runNoraCognitiveTurn(
+               usageReconciliationFlags(work.resources).partialUnreconciled,
+             emissionHolds: work.resources.emissionHolds,
+           },
+-          durableEmission: work.ownerToken
+-            ? {
+-                pilotId: input.pilotId,
+-                workId: work.id,
+-                ownerToken: work.ownerToken,
+-              }
+-            : null,
++          durableEmission: (() => {
++            const context = work.ownerToken
++              ? {
++                  pilotId: input.pilotId,
++                  workId: work.id,
++                  ownerToken: work.ownerToken,
++                }
++              : null;
++            replyUsesDurableIncorporation = context != null;
++            return context;
++          })(),
+           continuityStudio: buildStudioContinuityFromWork(
+             work,
+             {
+@@ -2061,6 +2096,13 @@ export async function runNoraCognitiveTurn(
+       // segment inside the conductor.
+       const continueWork = false;
+       const usage = usageFromReply(reply);
++      const remainder = segmentTokenRemainder({
++        replyUsesDurableIncorporation,
++        replyInputTokens: usage.inputTokens,
++        replyOutputTokens: usage.outputTokens,
++        probeAddedInputTokens: probeCarry.addedInputTokens,
++        probeAddedOutputTokens: probeCarry.addedOutputTokens,
++      });
+       const production = documentProductionFromReply(
+         work,
+         reply,
+@@ -2077,14 +2119,8 @@ export async function runNoraCognitiveTurn(
+         technicalFailure,
+         technicalBoundary,
+         resourcesDelta: {
+-          inputTokens:
+-            usage.inputTokens == null && probeCarry.addedInputTokens === 0
+-              ? null
+-              : (usage.inputTokens ?? 0) + probeCarry.addedInputTokens,
+-          outputTokens:
+-            usage.outputTokens == null && probeCarry.addedOutputTokens === 0
+-              ? null
+-              : (usage.outputTokens ?? 0) + probeCarry.addedOutputTokens,
++          inputTokens: remainder.inputTokens,
++          outputTokens: remainder.outputTokens,
+           reasoningTokens: usage.reasoningTokens,
+           // cachedInputTokens in limits only — do not double-count in token budget
+           cacheTokens: usage.cachedInputTokens,
+@@ -2099,11 +2135,13 @@ export async function runNoraCognitiveTurn(
+             : undefined,
+           usageReconciliation: probeCarry.unknownUnreconciled
+             ? "UNRECONCILED"
+-            : nextUsageReconciliation(
+-                undefined,
+-                usage.inputTokens,
+-                usage.outputTokens,
+-              ),
++            : replyUsesDurableIncorporation
++              ? undefined
++              : nextUsageReconciliation(
++                  undefined,
++                  usage.inputTokens,
++                  usage.outputTokens,
++                ),
+           limits: [
+             ...(probeCarry.unknownUnreconciled || probeCarry.partialUnreconciled
+               ? ["COGNITIVE_USAGE_UNRECONCILED"]
+```
