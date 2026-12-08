@@ -2,7 +2,7 @@
 
 Date : 08/12/2026 — Europe/Paris  
 Jalon : R5 / ML5 — chantier transverse conversationnel Nora / Studio, préalable à N06.  
-Statut : **DOCUMENTED — document de travail candidat, non normatif ; diagnostic à réaliser.**  
+Statut : **DOCUMENTED — diagnostic réalisé avec limites explicites ; quatre orientations validées par Morris le 08/12/2026 ; contrat de réalisation candidat en partie III. Aucun GO de construction implicite.**  
 Objet : conserver l'analyse de fond, instruire les causes et préparer un contrat intégré de correction fonctionnelle et technique. Aucun nouveau choix d'architecture ni calibration n'est validé par ce document.
 
 ## 0. Références, provenance et méthode de travail
@@ -524,3 +524,220 @@ Le diagnostic n'est pas une correction, et une proposition de correction n'est p
 
 Chemin proposé de publication documentaire unique (D1, non normatif) : `projects/sfia-studio-next/construction/chantiers-actifs/analyse-conduite-cognitive-et-conversation-nora.md`, sur la branche documentaire dédiée précitée, sous mandat explicite de création/commit distant. Aucun changement de gouvernance ni de code.
 
+---
+
+# Partie III — Revue croisée, arbitrages Morris et contrat fonctionnel et technique de réalisation
+
+Date : 08/12/2026 — Europe/Paris. **Quatre orientations VALIDATED IN CONTENT BY MORRIS** en conversation : « Ok, pour les quatre arbitrages que tu proposes, ça me va très bien. » Morris demande leur consolidation dans ce document existant et la préparation du contrat technique et fonctionnel. Le présent complément constitue la spécification de travail candidate du macro-lot ; les modalités techniques ci-dessous explicitent les résultats à atteindre, sans déclarer un nouveau choix de persistance ni une doctrine générale. Les parties I–II sont conservées comme historique de l'analyse et du diagnostic ; les résultats et paramètres de la partie III priment pour ce lot. **DOCUMENTED / orientations VALIDATED ; NOT IMPLEMENTED ; NO BUILD GO par la seule publication de ce document.** Le GO technique, le mandat Git de livraison et la réception restent distincts.
+
+## 16. Références de la revue croisée et diagnostic
+
+| Référence | Identité vérifiée à distance |
+| --- | --- |
+| Dépôt | mcleland147/sfia-workspace |
+| Main | 48314eb3f66ce4df7d1b7736196da12d78991cce |
+| Candidat technique non mergé | fix/next-contract-reliability-experience @ 5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75 |
+| Base de comparaison conversationnelle | db69c4e39a87b8b9f06b7c99bb48d4e849fcb5a6 |
+| Référence documentaire avant ce complément | docs/next-n05-qualification-consolidated @ eb9d30e5602d184f9e7e4d2b6ad7fa42fc319fca ; blob ed1609c7716bc7861e76d5139c4f1bc95a7059a5 |
+| Diagnostic Cursor | sfia/review-handoff @ 568e29e518577a4a8bbdd613e3557e880c14a564 ; blob 4bbeb1acca5e89c956e181fb692c77402deee24c |
+| RECETTE protégée | fix/next-recette-operational-authority @ d73083369d622f2b01e1cd879d8fe8a784e7c33f |
+
+[Diagnostic intégral](https://github.com/mcleland147/sfia-workspace/blob/568e29e518577a4a8bbdd613e3557e880c14a564/sfia-review-handoff/latest-chatgpt-review.md) · [Source DEV complète](https://github.com/mcleland147/sfia-workspace/tree/5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75/projects/sfia-studio-next) · [Analyse initiale immuable](https://github.com/mcleland147/sfia-workspace/blob/eb9d30e5602d184f9e7e4d2b6ad7fa42fc319fca/projects/sfia-studio-next/construction/chantiers-actifs/analyse-conduite-cognitive-et-conversation-nora.md).
+
+SEF v0.2, Roadmap candidate (checkpoint 06/12 N05 reçu avec réserves), conventions produit, vision README, décisions du 04/12 et 05/12, contrat conducteur et production, contrat efficience v2.0 et neutralité linguistique relus sur la ref documentaire. Routing et template SFIA v2.6 consultés sur main (blobs en §0). Les schémas PNG et le runtime local ne sont pas observés par ChatGPT ; les traces locales sont rapportées par Cursor. Revue indépendante transverse du parcours, pas audit exhaustif de tous les fichiers.
+
+### 16.1 Incident de référence
+
+Le 07/12 à 19:24:21–19:25:25, projet SFIA — Synchronisation Notion, conversation conv_47b572f4, tour tcmd_52634a15, travail cgw_96d45d62. Demande : « Peux-tu me rappeler ce que tu as compris de notre solution de synchronisation Notion, ses principales capacités actuelles et les pistes d'évolution que tu identifies à partir de nos précédents échanges ? »
+
+| Fait rapporté par le diagnostic local | Portée |
+| --- | --- |
+| Profil OPERATIONAL_PROVISIONAL / analyse ; gpt-6-luna medium demandé | Modèle/effort effectivement appliqués UNVERIFIED |
+| Sonde de rattachement : 1 368 entrée / 478 sortie, 1 requête, 7,6 s | Réussie |
+| Génération principale : 101 767 entrée / 6 965 sortie, 4 requêtes, 55,6 s | Incertaine |
+| 36 097 caractères D4, document CONSULTED et dépôt DISCOVERED | Ne pas transformer découverte en lecture |
+| PROVIDER_SCHEMA_OR_OUTPUT puis TECHNICAL_SEGMENT_BOUNDARY | Catégorie d'erreur observée, non MaxTurnsExceeded |
+| UNKNOWN / INTERRUPTED, travail SUSPENDED, production IDLE | Aucune réponse utile ni production de Nora observée |
+| 719 caractères de réponse synthétique | Composeur Studio confirmé par la capture et le code |
+
+Le plafond SDK de 8, les limites D4 et de durée ainsi que l'enveloppe globale n'ont pas été atteints selon les traces. Une augmentation des tours ne corrige donc pas cet incident en elle-même. La catégorie PROVIDER_SCHEMA_OR_OUTPUT est large : erreur de schéma/format fournisseur, validation SDK ou sortie invalide. Champ fautif, couche exacte du rejet et éventuelle prose intermédiaire : NON OBSERVÉS. Ne pas affirmer qu'un champ Zod précis est causal ni qu'une nouvelle calibration a résolu le rejet.
+
+### 16.2 Confrontation indépendante au candidat
+
+Chemins relatifs à web/src/domains/conversation/ au SHA 5e7a6e1e :
+
+| Constat | Références de code | Qualification et traitement |
+| --- | --- | --- |
+| C01 | investigation-continuation.ts:180–338 ; cognitive-conductor.ts:380,664 ; run-nora-cognitive-turn.ts:2180–2205 ; cognitive-work-attachment.ts:118–139 | CONFIRMED — compositions sur suspension, clarification/rattachement et replis ; vérifier tous producteurs, retirer leurs responsabilités de rédaction |
+| C02 | nora-adapter.ts:323–394,396–465,2016–2057 | Catégorie confirmée par diagnostic ; distinction d'erreur dans le code ; champ/layer NON OBSERVÉ. Fiabiliser format et diagnostic expurgé |
+| C03 | cognitive-policy.ts:212–273,613–625 ; run-nora-cognitive-turn.ts:2102 | CONFIRMED — 2/8/8 dérivés de maxProviderCalls malgré conduite native. Recalibration distincte de l'incident |
+| C04 | semantic-qualification.ts:352–610 ; nora-adapter.ts:1550–1607,1759–1809 | PARTIALLY CONFIRMED — enveloppe globale obligatoire et dépendance du texte à sa validation. Causalité exacte non démontrée |
+| C05 | service.ts:1747–1802 | CONFIRMED — 6 × 160 caractères, historique profond accessible par outils ; injection systématique du contrat unique à challenger |
+| C06 | service.ts:5575–5663 ; mission-continuity.ts:332–365 ; intent-conduction.ts ; cognitive-conductor.ts | Structure du second appel/clôture anticipée confirmée ; non exercée dans le tour incident |
+| C07 | service.ts:5607–5636 ; intent-conduction.ts ; nora-adapter.ts ; provider-emission-frontier.ts | CONFIRMED — lecture ressources en échec, repli null puis garde initialisé à zéro ; pas déclenché dans l'incident |
+| C08 | cognitive-work.ts ; usage-accounting.ts ; cognitive-conductor.ts ; service.ts | PARTIALLY CONFIRMED — JSON opérationnel figé avant restitution, usage séparé, risque de reprise sous-comptée ; pas d'écart prouvé sur le tour incident |
+| C09 | preuves substituées antérieures et FAIL LIVE du 07/12 | CONFIRMED — couverture technique ≠ qualité cognitive réelle |
+
+Une lecture de code confirme aussi l'existence de diagnostics expurgés (classifyProviderErrorKind, extractSchemaValidationPath, empreinte d'erreur) dans nora-adapter.ts. Les réutiliser ; ne pas créer un second dispositif d'observabilité. Les quatre échecs documentaires de révision sont rapportés comme préexistants sur 085283aa ; ne pas les déclarer résolus ni les masquer. La source d'architecture existante impose déjà une réserve de restitution utile et une qualification proportionnée ; il faut achever cette convergence et non reconstruire les domaines.
+
+## 17. Arbitrages validés et limites d'autorité
+
+| Arbitrage Morris du 08/12 | Disposition applicable au présent lot |
+| --- | --- |
+| A1 — Exclusivité conversationnelle | Nora seule rédige ses réponses, y compris les réponses de clarification, de limite ou de restitution partielle. Aucun texte de Studio sous son identité. Informations système à part. |
+| A2 — Qualification proportionnée | Réponse naturelle dissociée de la qualification métier globale ; données typées seulement pour les besoins réels. Pas de routeur intellectuel propriétaire. Maintenir les contrats de données et admissions des opérations. |
+| A3 — Liberté cognitive | Plafond nominal commun de 32 tours SDK pour la conduite principale, quel que soit le profil simple/analyse/investigation ; distinct des appels HTTP et segments. Terminaison naturelle anticipée. Protections cumulatives inchangées. |
+| A4 — Continuité conversationnelle | Jusqu'à 12 000 tokens réservés aux messages récents complets, fenêtre bornée ; outils de recherche/lecture de l'historique pour les échanges anciens ; pas de nouveau moteur mémoire. |
+
+32 tours et 12 000 tokens sont des valeurs initiales **validées pour la construction et qualification du candidat**, non une calibration de production déjà prouvée. Le mode TEST_BOUNDARY reste réservé aux essais explicites. Le plafond de 32 ne s'applique pas par défaut aux probes/spécialistes de mission bornée. Aucun changement de modèle, d'effort par défaut, de seuil de réévaluation 1M, de plafond administratif 2M, de protection 120 segments ni de taille de réserve 12 000. Les deux valeurs de 12 000 (contexte récent et réserve de restitution) ont des rôles et unités de comptabilisation distincts.
+
+Les arbitrages complètent les dispositions actives du 04/12 (conduite native) et 05/12 (neutralité) sans modifier les sources normatives dans ce commit. Les valeurs 2/8/8 des notes historiques/as-built restent des descriptions de l'existant jusqu'à delivery prouvé. Aucune promotion ni modification de RECETTE. Si un choix de réalisation impose une nouvelle frontière d'autorité, une migration, un pivot architectural ou une modification normative non couverte, STOP sur ce point et arbitrage Morris. Aucun rétablissement des restrictions documentaires R24 ni des doubles contrôles de périmètre Git/local de la délégation Cursor. Les droits Git natifs de Nora/Studio, la décision humaine et l'intégrité de la version autorisée restent opposables.
+
+## 18. Macro-lot : Conduite cognitive et conversationnelle de Nora
+
+Jalon R5 / ML5, prérequis conversationnel avant N06. Résultat utilisateur : le Pilote converse naturellement avec Nora ; celle-ci comprend la demande, dispose de son contexte, mobilise les outils utiles, obtient les résultats des opérations et restitue une réponse fiable sous sa seule identité. Le travail s'arrête normalement lorsque Nora a terminé, ou explicitement sur une vraie frontière technique ; aucune réponse de substitution, aucune perte ni répétition d'effet.
+
+**IN** : chaîne d'entrée, contexte, rattachement, Agents SDK, qualification et validation des sorties, ressources, admission des opérations, finalisation, persistance/projection UI du tour, observabilité, tests et as-built impactés. C01–C09 dans un contrat intégré. **OUT** : nouvelle architecture mémoire/FinOps, migration ou réécriture historique, réécriture générale des domaines D1–D9, refonte UX, nouvelle délégation ou moteur cognitif, nouveaux modèles/efforts, hausse des protections globales, nouveau système d'autorité, dispatch métier LIVE par l'intégrateur, N06, axe E, D06, modification RECETTE/main, PR/merge/release/adoption.
+
+Prochaine capacité après réception de ce lot et arbitrage Morris des réserves : préparation de N06, puis axe E ; D06 différé. N05 demeure reçu avec réserves, R24 superseded, R6 non démarré.
+
+### 18.1 Frontières et chemin cible
+
+```mermaid
+flowchart TD
+  P[Pilote : intention] --> N[Nora : conduite native]
+  N -->|lecture / opération typée si nécessaire| S[Studio : outils et services propriétaires]
+  S -->|faits, refus, résultats| N
+  N --> R[Réponse authentique Nora]
+  R --> H[Persistance et affichage]
+  S --> J[Journal et états factuels]
+  N -->|interruption technique| T[Information système distincte]
+  J --> H
+  T --> H
+```
+
+| Propriétaire | Contrat |
+| --- | --- |
+| Pilote | Exprime intentions, arbitre, accepte/refuse les réalisations et effets sensibles ; autorité humaine inchangée. |
+| Nora | Comprend, sélectionne, raisonne, qualifie, appelle les outils, apprécie la suffisance et formule la réponse. Seule source de texte conversationnel. |
+| Agents SDK | Boucle modèle/outils native ; format et exécution des appels, terminaison ; pas de relance intellectuelle propriétaire imposée. |
+| Studio / conducteur | Héberge la conduite, contexte factuel, bail/propriété, états, ressources et traçabilité ; ne juge pas la suffisance métier ni ne rédige. |
+| Services propriétaires | Identité, scope, droits, validation typée, conditions objectives, transactions, admission durable, idempotence, versions, faits d'effet. |
+| Projection UI | Affiche texte authentique, références, activité et informations système distinctes ; ne requalifie ni ne reconstruit la réponse. |
+
+## 19. Contrat fonctionnel et technique intégré
+
+Les exigences FNC ci-dessous décrivent des résultats observables, pas des noms de modules à créer. Réutiliser les propriétaires et noms produit existants. Un intégrateur est responsable du parcours de bout en bout ; aucune juxtaposition de correctifs sans test commun.
+
+### FNC-01 — Source unique du texte conversationnel (C01)
+
+- Pour tous les points d'entrée et états (sas/projet, conversation ordinaire, investigation, lecture, document, connaissance, décision, préparation contractuelle, publication, clarification, refus technique, arrêt et reprise), le corps conversationnel persisté et projeté est uniquement du texte effectivement produit par Nora. Le rendu peut interpréter Markdown ; il ne doit ni ajouter de prose applicative, ni paraphraser, ni fabriquer une réponse.
+- Un texte Nora authentique et utilisable déjà disponible peut rester visible avec un état partiel ; ne pas promouvoir un fragment, une qualification invalide ou un flux provisoire comme réponse COMPLETE. En l'absence de texte authentique exploitable, aucune fausse bulle. Le message Pilote, le journal des outils, les faits persistés et les références sont conservés.
+- Supprimer les chemins de rédaction de composeInvestigationPartialRestitution, restitutionAfterEmptyInterrupt, attachmentLimitQualification, buildResourceContinuitySuspendMessage, buildConserveOnlyQualification et tout équivalent identifié dans les producteurs, consommateurs, projections et tests. Conserver ou extraire uniquement leurs responsabilités techniques nécessaires vers les structures existantes. Ne pas conserver une composition dormant derrière un flag. Ne pas supprimer à l'aveugle une fonction qui porte une garantie non linguistique.
+- Retirer isTechnicalBoundaryNotice et autres décisions fondées sur une phrase de réponse ; utiliser états et raisons techniques typés. Une occurrence textuelle identique dans une vraie réponse de Nora ne doit jamais déclencher une transition technique. Pas de détection lexicale comme preuve de provenance.
+- Studio peut afficher un bandeau d'interruption distinct, une information de résultat ou un journal. Les faits d'opération utiles à la réponse sont retournés à Nora ; ils ne sont pas collés dans sa bulle. Une clarification métier est posée par Nora, pas par un générateur de phrases Studio ; si une contrainte technique empêche la génération, utiliser le statut système existant.
+
+### FNC-02 — Sortie proportionnée et indépendance réponse/effet (C02/C04)
+
+**Contrat observable :** une demande sans effet peut aboutir à une réponse naturelle sans dépendre de la validité d'une qualification métier globale. Une erreur affectant un objet secondaire n'annule pas une réponse authentique indépendante ; elle n'autorise jamais un effet non qualifié. En cas d'échec de toute sortie, présenter une interruption vraie et conserver les résultats observés, sans simuler une réussite.
+
+- Dans nora-adapter et semantic-qualification, réduire le contrat LIVE de réponse au minimum utile. Privilégier la sortie finale textuelle native (ou une enveloppe minimale réellement justifiée et compatible SDK) ; produire les opérations/paramètres structurés au moyen des capacités typées existantes ou d'une adaptation bornée de leur interface. Ne pas reconduire le gros schéma obligatoire comme condition de réussite d'une réponse ordinaire. Ne pas ajouter un appel de classification préalable, un routeur lexical, un second agent de décision, une nouvelle extraction sémantique obligatoire après réponse ou une boucle de réparation intellectuelle Studio.
+- Nora choisit les capacités en fonction de l'intention. Distinguer réponse, proposition, préparation et demande d'effet ; la présence d'un texte ne constitue aucune admission. L'absence de données métier signifie absence d'effet demandé, pas refus de discuter ni réévaluation arbitraire d'un objet. Préserver la distinction champ absent / liste vide, et les références, dépendances, identités et versions effectives.
+- Conserver les types/domaines propriétaires, le modèle canonique REQUEST_EFFECT + opération + paramètres, les contrôles d'ownership, scope, provenance, dépendances objectives, CAS/bail et la qualification durable avant matérialisation. Adapter les consommateurs existants (service, intent-conduction, production D4/D7, D5/D6, publication, projection) pour recevoir les résultats typés indépendamment du corps de réponse. Pas de parsing du texte Nora pour déduire une opération, pas de fabrication de champ manquant, pas de contournement des validations de graphes/dépendances.
+- Réutiliser le principe de production native déjà présent pour submit_cursor_contract_production : préparation typée, identité/version, admission et résultat propriétaire, jamais dispatch implicite. Ne pas transférer tous les effets dans des outils mutatifs au cours de ce lot ; conserver l'ordre et les frontières de matérialisation actuels lorsque nécessaires. Un choix de transfert qui change transaction, autorité, admission ou persistance est hors mandat tant qu'il n'est pas arbitré.
+- Le format physique exact relève de la réalisation : le présenter avec le mapping des consommateurs et le chemin de compatibilité des qualifications historiques. Si la dissociation ne peut pas être réalisée dans les interfaces et la persistance actuelles sans pivot, STOP et proposer l'alternative, ne pas introduire silencieusement une seconde architecture. Les anciens formats doivent rester lisibles sans migration ni réactivation des contrôles historiques.
+- Réduire les instructions globales au rôle pertinent des outils/format réellement disponibles ; ne pas imposer à Nora de remplir des champs de pilotage ou de connaissance sans besoin. Tester le véritable Runner et sa conversion de schéma, pas seulement la validation Zod isolée.
+- Distinguer sortie invalide, max_turns, arrêt ressource, timeout, transport et droits dans les états/diagnostics existants. Réutiliser les métadonnées expurgées (catégorie, phase, issue path/règle si observables, empreinte, identités de corrélation) ; aucun secret, contenu brut fournisseur ou trace cognitive privée dans les journaux/handoff. Aucune valeur inventée. L'absence de champ fautif historique n'empêche pas la livraison si la fragilité est corrigée et la qualification suivante le démontre.
+
+### FNC-03 — Conduite native et calibration (C03)
+
+- Fixer 32 comme plafond SDK nominal commun pour la boucle principale des profils OPERATIONAL_PROVISIONAL simple, analyse et investigation. Découpler maxTurnsForPolicy de maxProviderCalls historique ; pas d'activation de l'ancienne campagne expérimentale ni de conversion d'une limite de segments en nombre de requêtes. Préserver les plafonds test explicites et les configurations non nominales distinctes. Identifier les autres limites héritées et montrer qu'aucune limite HTTP historique ne réintroduit de facto 2/8/8 sur la même boucle ; si une limite indépendante réellement opposable doit être modifiée en plus du plafond SDK, demander l'arbitrage correspondant.
+- Garder le garde d'émission global et cumulatif, les seuils 1M/2M/120, la réserve 12 000, les limites d'outils et de temps existantes, scope, annulation et admission réelle. Ne pas prolonger volontairement une demande simple jusqu'au maximum. Les refus techniques doivent arrêter correctement sans nouvelle génération artificielle.
+- La sonde de rattachement reste uniquement une qualification Nora de relation à un travail existant quand elle est nécessaire. Pas d'appel systématique ajouté, ni décision lexicale Studio. Éviter la répétition lorsque l'identité de reprise est déjà explicite et vérifiée par le parcours existant. Préserver les travaux distincts, reprise authentifiée, propriété, et la possibilité pour Nora de clarifier. Ne pas supprimer aveuglément le mécanisme de rattachement ou changer les contrats de reprise.
+- Pas de continuation multisegment imposée par Studio pour atteindre une suffisance évaluée par lui. Maintenir la distinction entre disposition cognitive Nora et readiness/autorité objective des opérations. Délégation adaptative existante inchangée, pas de nouveau spécialiste ou nouvelle orchestration.
+
+### FNC-04 — Contexte récent naturel (C05)
+
+- Sur le chemin commun, transmettre le message courant intégral, hors enveloppe de l'historique récent. Remplacer la sélection des six extraits de 160 caractères par les messages admissibles récents complets, dans une enveloppe maximale de 12 000 tokens d'historique. Respecter l'ordre du fil, les rôles, identités et scope Pilote/projet/conversation ; sélectionner les messages du plus récent au plus ancien puis rétablir l'ordre chronologique, sans dupliquer le message courant. Ne pas tronquer silencieusement un message à 160 caractères.
+- Utiliser le comptage de tokens existant s'il convient, avec réserve pour métadonnées et reste du prompt ; si estimation, documenter sa précision/majoration et garder le contrôle réel de fenêtre à l'émission. 12 000 est une enveloppe maximale de l'historique, pas une injection systématique de 12 000 tokens, ni une augmentation de la fenêtre du modèle. La place réellement disponible après les autres composantes et la sortie admissible reste opposable.
+- Si un message antérieur isolé ne tient pas dans la fenêtre disponible, ne pas le présenter comme lu intégralement : référence et indication de disponibilité via les outils existants, sans inventer de résumé ; préserver les échanges plus anciens accessibles via search_conversation_history / read_conversation_messages. Conserver les réponses authentiques partielles disponibles selon les statuts actuels, sans réinjecter comme texte Nora un ancien repli Studio connu. Pas de réécriture historique ; ne pas inventer une attribution de provenance impossible à établir.
+- Préserver les connaissances, faits contractuels et repères nécessaires. Pour les contrats : privilégier identité/version/état et lecture ciblée via outils existants plutôt que l'injection systématique d'un texte intégral au seul motif qu'un unique contrat existe ; ne pas retirer une information indispensable à une révision ou à l'identification exacte. Nora décide de ce dont elle a besoin. Réduire doublons et contexte technique inutile sans filtrage sémantique propriétaire du besoin. Vérifier la préparation initiale, les projets, les reprises et la restitution post-opération.
+- Aucune nouvelle base mémoire, vectorisation, migration, index ou mécanisme de recherche artificiel. Mesurer tokens d'entrée, nombre de consultations et latence observés ; ne pas promettre un gain chiffré sans preuve.
+
+### FNC-05 — Effets, restitution et finalisation (C06/C07/C08)
+
+- Faire parvenir à Nora les faits réels des outils et services : identités, version, succès/refus, motif, preuves et résultat. Si un résultat est déjà rendu par la boucle native, l'exploiter dans la même boucle. Si un effet est nécessairement matérialisé après la génération principale, réutiliser cognitiveContinueFromFacts seulement lorsqu'une restitution est nécessaire. L'appel post-effet reste sans outil mutatif et ne peut pas rejouer l'effet. Il ne doit pas oublier les acquis utiles ni attribuer à Nora une rédaction applicative.
+- Conduite d'un même travail : maintenir une continuité de propriété et de ressources jusqu'à la vraie fin de la restitution, par les mécanismes de cycle de vie, checkpoint et admission existants. Le travail ne doit pas être considéré terminé opérationnellement alors que sa restitution reste en cours. Si l'état terminal doit rester compatible avec un consommateur existant, démontrer que l'état persistant reflète l'incomplétude et que toute consommation ultérieure est prise en compte à la reprise. Ne pas créer un registre parallèle ni un nouveau modèle d'état/persistance.
+- Corriger tous les chemins où une identité de travail connue et des ressources non récupérables débouchent sur un garde à zéro : échec explicite de la restitution, texte Nora authentique conservé, restitutionPending/information système, faits intacts. Aucun appel fournisseur sur une enveloppe inconnue ou réinitialisée. Une reprise réellement indépendante consécutive à une nouvelle décision du Pilote ne doit pas être artificiellement rattachée à un ancien travail.
+- Réconcilier la comptabilisation de la restitution : resourcesJson opérationnel et providerUsageObservations ont des responsabilités différentes ; le cumul admis doit inclure toutes les consommations attribuables au même travail, y compris celles postérieures à la clôture actuelle et lors d'une reprise. Réutiliser les chemins existants de checkpoint/réconciliation, conserver identité de génération/émission, inconnues et corrélations ; ne pas sommer une ligne de corrélation HTTP et son agrégat deux fois. Pas de perte, double comptage, remise à zéro, ni coût présenté comme connu s'il ne l'est pas. Vérifier le garde effectif avant émission, pas seulement les paramètres passés.
+- Réserve de restitution : préserver 12 000 tokens et le plafond 2M. La cible existante du contrat conducteur §D et du contrat d'efficience prévoit une réserve utile à la finalisation. Examiner le garde actuel qui refuse aussi une restitution dans cette réserve ; si l'usage de la phase de restitution existante permet de respecter le contrat, le rendre effectivement utilisable uniquement pour la vraie finalisation, sans recherche/effet supplémentaire ni dépassement du plafond. Ne pas créer une nouvelle réserve, ni changer les seuils, ni ouvrir une exception générale. Si aucune voie compatible n'existe dans les mécanismes actuels, conserver la protection et expliciter le KNOWN GAP et l'arbitrage requis, plutôt que contourner l'admission.
+- Sur perte de propriété, erreur fournisseur, annulation, refus ou interruption après effet : aucune nouvelle mutation ; garder les faits commis et les preuves, statut précis et restitution disponible ou incomplète. Une actualisation du résultat terminal ne relance pas une génération ni une opération. Pas de relance automatique d'un effet. Les opérations sensibles gardent la décision humaine exacte et l'idempotence.
+- R24 et les contrôles de mandat Cursor retirés restent retirés. Ce lot ne change pas la délégation Cursor ni les opérations Git natives. Un contrat préparé n'est jamais exécuté sans décision du Pilote.
+
+### FNC-06 — Cohérence UI, persistance et observabilité (C01/C02/C09)
+
+- Projection du statut à partir des états et raisons structurés existants, pas d'une phrase. Dans Travail/sas et les vues qui restituent le tour, distinguer Nora, références et événements Studio. Sur interruption sans texte authentique : bandeau système lisible, motif technique non sensible et action de reprise existante si disponible, aucune bulle à la première personne. Sur réponse partielle authentique : conserver le texte, indiquer l'incomplétude séparément. Éviter les annonces de succès trompeuses.
+- Journal : DISCOVERED, CONSULTED, VERIFIED, DENIED et limites conservent leur sens réel. Une source découverte n'est pas lue. Une opération déjà matérialisée n'est pas annulée par un échec de formulation. La distinction entre génération, effet et preuve reste explicite.
+- Observer : génération et tour, catégorie/phase d'erreur, cause d'arrêt, plafond SDK résolu, tours et requêtes distincts lorsqu'observés, profil, consommation connue/partielle/inconnue, nombre et nature de consultations, état de restitution, source du texte. Réutiliser mécanismes et traces existants, sans nouvelle infrastructure. Si modèle/effort appliqué inconnu, UNVERIFIED. Pas de journal de raisonnement privé.
+- Ne pas réécrire les anciennes conversations pour faire passer les tests. La correction s'applique aux nouvelles réponses et projections dont la provenance est réellement connue.
+
+## 20. Cartographie de réalisation, responsabilités et blast radius
+
+| Composants existants à inspecter (non exhaustif) | Orientation |
+| --- | --- |
+| nora-adapter.ts, semantic-qualification.ts, bindings et outils SDK | ADAPT : sortie proportionnée, validation isolée, résultat authentique, diagnostics. |
+| run-nora-cognitive-turn.ts, cognitive-conductor.ts | ADAPT : orchestration technique et cycle de vie, suppression substitutions ; garder propriété, admission, continuité et états. |
+| investigation-continuation.ts, cognitive-work-attachment.ts et producteurs/consommateurs transitifs | REMOVE rédaction et décisions lexicales ; KEEP données, qualification de relation Nora et protections techniques nécessaires. |
+| cognitive-policy.ts, provider-emission-frontier.ts | ADAPT plafond SDK nominal ; KEEP gardes réels et politiques globales, corriger utilisation et continuité existantes. |
+| service.ts, mission-continuity.ts, intent-conduction.ts | ADAPT contexte, indépendance du corps/effets, restitution et erreurs de ressources ; KEEP admission durable et effets propriétaires. |
+| cognitive-work.ts, usage-accounting.ts, projections et composants UI (dont NoraConversation) | ADAPT cohérence de cycle de vie/usage et rendu si nécessaire ; pas de migration ni nouvelle table. |
+| D4, D5, D6, D7, D8/D9, Git, publication, identité, accès, API | KEEP contrats et services propriétaires ; adaptation des interfaces seulement si nécessaire au lot, non-régression de l'autorité. |
+
+Tous les producteurs du corps, chemins d'erreur, consommateurs des types et tests qui imposent un ancien comportement doivent être cartographiés avant modification. Ne pas conclure par recherche des seules phrases déjà connues. Pour chaque changement préciser appelants, dépendances, contrat avant/après, compatibilité, preuve et code retiré. Le lot touche la chaîne centrale D3 et ses interfaces, donc risque de régression transverse (connaissance, documents, décisions, contrats, publication, reprise, UI, ressources et sécurité). Un seul intégrateur, tests communs ; pas de chantiers parallèles à la même interface. Ne pas déplacer des responsabilités hors du périmètre pour satisfaire artificiellement le résultat.
+
+## 21. Critères d'acceptation et preuves de sortie
+
+L'objectif est une réponse utile réellement obtenue, pas seulement un meilleur bandeau d'échec. Les cas ci-dessous sont des obligations de preuve, pas un routeur de phrases ni un mode runtime de qualification.
+
+| ID | Parcours | Oracle minimal | Niveau attendu |
+| --- | --- | --- | --- |
+| AC01 | Conversation naturelle simple, sans effet | Réponse authentique utile, aucune qualification globale bloquante, aucun effet implicite ; terminaison naturelle | SDK réel/transport substitué + LIVE Morris |
+| AC02 | Demande de rappel du 07/12 sur Synchronisation Notion (et variante naturelle) | Nora restitue capacités et pistes cohérentes avec les échanges réels, distingue livré/prévu, cite les sources utilisées si pertinentes, pas de redécouverte inutile ni texte Studio. Une simple bannière = FAIL utilisateur | LIVE Morris sur DEV exact |
+| AC03 | Lecture Git et documentaire | Résultats réels retournés à Nora, synthèse utile ; découverte/lecture distinctes ; accès retiré refusé ; pas de fallback jeton d'installation | Tests propriétaire + LIVE lecture Morris |
+| AC04 | Création et révision documentaire | Production typée, version/identité et contenu corrects ; restitution Nora après effet ; aucun doublon. Les quatre échecs historiques sont comparés à la base, tout échec nouveau ou blocage du parcours est qualifié ; aucun desserrement aveugle | PG isolé + navigateur + LIVE Morris sur création/révision pertinente |
+| AC05 | Préparation et inspection d'un contrat Cursor sans Git puis lecture Git selon demande | Contrat exact, version et instruction, aucune opération Git ajoutée, aucune exécution avant décision ; refus sans dispatch, reprise explicite possible | PG + navigateur, transport Cursor substitué ; LIVE Nora préparation seulement |
+| AC06 | Qualification secondaire/objet invalide ou sortie finale invalide | Texte authentique indépendant conservé si disponible ; aucun effet non admis ou dépendant indu ; si sortie inutilisable, information système, journal préservé, aucune fausse bulle ni COMPLETE trompeur | SDK réel/transport substitué + PG/UI selon effet |
+| AC07 | Toutes les suspensions, clarifications et interruptions | Inventaire des producteurs et appelants, absence de prose Studio sous Nora sur chaque famille ; texte Nora partiel conservé, statut séparé ; phrases identiques sans effet lexical | Tests de chaque frontière + navigateur |
+| AC08 | Calibration SDK et contexte | 32 nominal pour chacun des trois profils, TEST_BOUNDARY distinct ; scénario qui demande plus de 8 tours et termine avant 32 ; arrêt réel au plafond, terminaison précoce ; enveloppe historique 12 000 max, messages complets/ordre/rôles, accès historique, absence de duplication ou fuite inter-projet | SDK réel/transport substitué + tests contexte et admission |
+| AC09 | Ressources et finalisation | Cumul avant/après restitution et reprise vérifié à la frontière d'émission et en persistance ; lecture ressources échouée = 0 appel ; garde 1M/2M/120 et réserve préservés ; aucune consommation oubliée/doublée, usage inconnu honnête | PG + garde réel avec transport substitué |
+| AC10 | Effet déjà commité puis restitution échouée, perte de propriété, actualisation/reprise | Identité/version inchangée, aucun double effet ou envoi, texte disponible et état incomplétude distinct, reprise selon mécanisme existant | PG isolé + UI |
+| AC11 | Effets D4/D5/D6/D7/publication/accès natifs | Admissions, dépendances, droits, HumanDecision, idempotence, refus et versions non régressés ; aucun mandat réintroduit ni effet non autorisé | Suite de non-régression ciblée + intégration |
+| AC12 | Source, runtime, réversibilité et traçabilité | SHA et arbre source complet concordants avec build DEV, tests et handoff accessibles, RECETTE intacte, rollback exact, aucune fuite de secrets | Git distant + fumée runtime rapportée |
+
+**Tests techniques** : typecheck, build, diff --check, suites unitaires ciblées et intégration PG, SDK réel sur transport substitué, navigateur isolé pour les chemins affectés. Comparer les échecs à la base 5e7a6e1e (et à 085283aa pour les quatre échecs historiques) dans des conditions comparables. Pas de test rendu vert en supprimant l'oracle, pas de fixture qui injecte la réponse pour masquer un défaut de la conduite. Une preuve substituée qualifie la structure, les contrats et la persistance, pas la pertinence cognitive LIVE. Aucune mutation métier GitHub/Notion ni dispatch réel par Cursor intégrateur.
+
+**Réception fonctionnelle Morris** : sur DEV nominal authentifié, après revue indépendante, échanges naturels (conversation, rappel du projet, lecture ciblée, document et préparation contractuelle) et observation de l'activité/résultat. Choisir les formulations avec Morris, pas de configuration de campagne artificielle. Enregistrer identité du build, demande, résultat, état, sources réellement consultées, limites, usages et durée si observables. Un échec de rappel, une bulle Studio ou un effet non conforme reste FAIL. Une seule réussite ne prouve pas l'absence universelle de défauts ; couvrir les branches techniques en amont. L'exécution LIVE exige mandat applicable ; aucun coût, dispatch ou effet externe implicite par la publication du contrat.
+
+**Critères de sortie du lot** : AC01–AC12 couverts selon le niveau applicable, réserves explicites et acceptées par Morris, aucune anomalie bloquante non traitée. Aucune réponse synthétique Studio résiduelle en chemin actif. Le chemin de rappel réel doit réussir, pas seulement échouer proprement. Les constats C06/C08 ne sont pas reportés sans preuve de continuité ou dette/exit accepté ; C07 corrigé avant N06. Si la réserve de restitution ne peut être rendue utile sans changement structurant, KNOWN GAP explicite et gate Morris. Les quatre échecs documentaires préexistants ne sont pas automatiquement bloquants si les parcours requis réussissent et que leur impact résiduel est qualifié ; pas de clôture si l'utilisateur ne peut pas réviser. C09 implique la réception LIVE avant verdict fonctionnel fort.
+
+## 22. Préparation du mandat de réalisation SFIA v2.6
+
+Ce paragraphe prépare l'instanciation du template Git unique, ne crée pas un nouveau template. Cycle 8 Delivery, RUN correctif / EVOL intégrée, **profil Critical proposé** (chaîne D3 commune, qualification/admission de multiples domaines, intégrité des effets et comptabilité des ressources). Morris valide ce profil et le GO technique dans le mandat de lancement ; pas d'autorisation par le seul commit documentaire. Review Pack FULL, Handoff REQUIRED/publish-in-cycle, Fake/Real Qualification, ENV-01, Product Versioning et blocs Architecture, Observabilité, Performance/FinOps ciblés, Sécurité/autorité, QA. Pas de migration, PR readiness, promotion ou release. L'intégrateur doit lire le SEF/Roadmap et décisions applicables, le routing guide et le template depuis Git, le présent document intégral à sa ref publiée et le diagnostic à sa ref immuable. Refaire le Local Git Truth Check avant tout effet ; comparer refs, worktrees, staged/untracked, HEAD et base. ChatGPT n'observe pas le local.
+
+Périmètre source : projects/sfia-studio-next/web/src/domains/conversation/, dépendances et composants UI/API directement nécessaires, tests correspondants et documentation as-built directement affectée, construction/delivery-history.md. Cartographier précisément les fichiers avant mutation ; aucune modification d'un chemin normatif ou protégé sans mandat adapté. Ordre : cartographie des contrats et producteurs → adaptation du chemin de sortie et neutralité → contexte/calibration → cycle de vie et restitution → tests intégrés et non-régression → as-built synchronisé → publication et build DEV → FULL et handoff → revue ChatGPT puis retest Morris. Les sous-travaux appartiennent à un seul lot et sont validés ensemble. Si un changement est déjà satisfait, le prouver sans modifier pour le principe.
+
+ENV-01 : DEV rapporté 127.0.0.1:3100, SHA 5e7a6e1e, build 0p_v0OuygCeSLxZ9xXx7S, PID 45639, schéma 032, Nora LIVE, GitHub REAL, Cursor LIVE, test login/auto-session désactivés ; vérifier localement. RECETTE 127.0.0.1:3200, SHA d7308336, build 9wEaE4oJwCrvn1ofMhYSS, PID 49313 rapportés, protéger lane, données, processus, secrets et configuration ; aucun arrêt ni redéploiement RECETTE. Tests sur environnement isolé ; préserver authentification DEV nominale et origine canonique. Version 0.0.0-dev rapportée, NO RELEASE, STABLE NOT AVAILABLE ; vérifier politique et version effective.
+
+**Double publication Morris — à intégrer au mandat de lancement** :
+1. Publier le code source complet exact du runtime DEV sur la branche technique explicitement autorisée, commit cohérent, push fast-forward, vérification distante ; construire et servir depuis le candidat immuable. Ne pas publier seulement des extraits/diffs. Fournir SHA complet, parent, URL commit, URL arbres Next/web/web-src, SHA arbres, BUILD_ID, PID, cwd, port, schéma, version, modes, protections et rollback. Aucun secret, token, cookie, données, dump, log brut, .next ou node_modules. Pas de copie redondante du code dans le handoff.
+2. Réinitialiser .tmp-sfia-review/chatgpt-review.md ; pack FULL mono-cycle conforme v2.6 : sources et refs, décisions, cartographie de tous les producteurs (y compris composants inchangés), contrat avant/après et mapping consommateurs, créations intégrales, modifications par sections/diffs, suppressions, critères AC01–AC12 avec preuve et qualification Fake/Real, échecs et comparaison base, risques/dette/exit, identité source/build, préservation RECETTE et rollback. Publier uniquement le pack sur sfia/review-handoff, sfia-review-handoff/latest-chatgpt-review.md, via publisher existant si disponible, commit mono-fichier, fast-forward L3 borné, SHA/parent/blob/relecture identique ; retour branche technique. Les deux publications sont complémentaires.
+
+**STOP** : divergence non qualifiée, référentiel absent, modification hors mandat, atteinte aux droits/isolation/autorité, admission durable contournée, perte/double effet, incohérence de ressources non résolue, nécessité de nouveau moteur ou migration, nouveau modèle/effort ou hausse de plafond non autorisés, source/build divergents, impossibilité de rollback ou contamination RECETTE. Si le schéma historique exact est indéterminé, le dire ; ne pas bloquer la conception par une trace absente ni prétendre avoir prouvé une cause spécifique. Les garanties impératives priment sur un verdict de livraison.
+
+**Review indépendante ChatGPT** : relire ce contrat à son SHA, le handoff et les sources complètes du candidat (modifiées et inchangées), confronter les traces et les implémentations, vérifier tous les producteurs du corps, les chemins d'erreur et l'admission des effets, les ressources et le contexte, puis qualifier les preuves AC. Préparer la réception Morris ; ne pas assimiler le verdict Cursor à une adoption.
+
+**Verdicts** : IMPLEMENTED / COVERAGE VERIFIED selon preuves techniques ; READY FOR CHATGPT CRITICAL REVIEW puis READY FOR MORRIS DEV RETEST si conditions remplies. BEHAVIOR PROVEN uniquement sur parcours effectivement exercés ; une interruption correctement affichée n'est pas un succès de rappel. NO N06 GO, aucune promotion ni ADOPTED par ce lot. R5 IN PROGRESS ; ML5 OPEN ; N05 ACCEPTED WITH RESERVES ; CONVERSATIONAL WORKSTREAM OPEN ; N06 NOT AUTHORIZED ; AXE E AFTER N06 ; D06 DEFERRED ; R24 SUPERSEDED ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE.
+
+## 23. Traçabilité de la consolidation
+
+Mandat Morris du 08/12 : validation des quatre orientations et demande de consolidation/préparation dans le document de travail déjà publié. Mise à jour mono-fichier sur la branche documentaire existante à partir de eb9d30e5 ; aucun effet normatif global, aucune modification code, SEF, Roadmap, décision séparée ou main. Les choix détaillés de mise en œuvre dans §§19–22 constituent les dispositions proposées du contrat de réalisation, bornées par les quatre arbitrages et les décisions déjà applicables ; profil Critical et autorité d'exécution à consommer avec le mandat technique. Aucun nouveau choix de produit autre que les quatre arbitrages n'est déclaré validé.
