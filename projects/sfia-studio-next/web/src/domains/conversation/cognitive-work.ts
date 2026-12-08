@@ -610,8 +610,32 @@ export async function loadLatestCheckpoint(input: {
 }
 
 /**
+ * A later measurement must not clear an earlier unresolved usage.
+ * One known side is partial. Both unknown stays unknown, unless the work
+ * was already unreconciled. Both known is reconciled only when nothing earlier is open.
+ */
+export function nextUsageReconciliation(
+  previous: CognitiveResources["usageReconciliation"] | undefined,
+  inputTokens: number | null,
+  outputTokens: number | null,
+): NonNullable<CognitiveResources["usageReconciliation"]> {
+  if (inputTokens == null && outputTokens == null) {
+    return previous === "UNRECONCILED" ? "UNRECONCILED" : "UNKNOWN";
+  }
+  if (inputTokens == null || outputTokens == null) {
+    if (previous === "UNRECONCILED" || previous === "UNKNOWN") return previous;
+    return "PARTIAL";
+  }
+  if (previous === "UNKNOWN" || previous === "UNRECONCILED" || previous === "PARTIAL") {
+    return previous;
+  }
+  return "RECONCILED";
+}
+
+/**
  * Add a measured restitution to the same work.
  * Null usage is unknown and is not written as zero.
+ * A one-sided measurement is recorded as partial, never as reconciled.
  */
 export async function recordRestitutionResourceDelta(input: {
   pilotId: string;
@@ -622,15 +646,20 @@ export async function recordRestitutionResourceDelta(input: {
   reasoningTokens?: number | null;
   durationMs?: number | null;
 }): Promise<{ recorded: boolean; reason: "RECORDED" | "DUPLICATE" | "USAGE_UNKNOWN" | "REVISION_CONFLICT" }> {
+  const marker = `RESTITUTION_USAGE:${input.generationId}`;
   if (input.inputTokens == null && input.outputTokens == null) {
+    const current = await getCognitiveWork({ pilotId: input.pilotId, workId: input.workId });
+    const accounted = current.resources.accountedRestitutionGenerations ?? [];
+    if (accounted.includes(input.generationId) || (current.resources.limits ?? []).includes(marker)) {
+      return { recorded: true, reason: "DUPLICATE" };
+    }
     await markCognitiveUsageReconciliation({
       pilotId: input.pilotId,
       workId: input.workId,
-      state: "UNKNOWN",
+      state: nextUsageReconciliation(current.resources.usageReconciliation, null, null),
     });
     return { recorded: false, reason: "USAGE_UNKNOWN" };
   }
-  const marker = `RESTITUTION_USAGE:${input.generationId}`;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const current = await getCognitiveWork({ pilotId: input.pilotId, workId: input.workId });
     const accounted = current.resources.accountedRestitutionGenerations ?? [];
@@ -643,7 +672,11 @@ export async function recordRestitutionResourceDelta(input: {
       reasoningTokens: input.reasoningTokens ?? undefined,
       durationMs: input.durationMs ?? undefined,
       limits: ["RESTITUTION_USAGE_INCLUDED"],
-      usageReconciliation: "RECONCILED",
+      usageReconciliation: nextUsageReconciliation(
+        current.resources.usageReconciliation,
+        input.inputTokens,
+        input.outputTokens,
+      ),
     });
     resources.accountedRestitutionGenerations = [...accounted, input.generationId];
     const updated = await db

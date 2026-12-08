@@ -240,30 +240,42 @@ export const TEST_BOUNDARY_BUDGETS: Record<CognitiveProfile, BudgetLimits> = {
  * Explicit activation via SFIA_COG_PROFILE_TYPE on DEV or RECETTE only.
  * Never silent; never STABLE/PROD/UNKNOWN.
  */
+/**
+ * Available consultation capacity for one generation.
+ * Morris 08/12/2026: the same ceilings for simple, analyse and investigation.
+ * They are not a consumption target. TEST_BOUNDARY stays on its own table.
+ * Wall clocks, provider-call counters and the 32 nominal SDK turns are unchanged.
+ */
+export const OPERATIONAL_CONSULTATION_CAPACITY = {
+  maxGitToolCalls: 100,
+  maxD4ToolCalls: 50,
+  maxD4CharsReturned: 300_000,
+} as const;
+
 export const OPERATIONAL_BUDGETS_PROVISIONAL: Record<CognitiveProfile, BudgetLimits> = {
   simple: {
     maxProviderCalls: 2,
-    maxD4ToolCalls: 2,
-    maxGitToolCalls: 6,
+    maxD4ToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxD4ToolCalls,
+    maxGitToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxGitToolCalls,
     wallClockMs: 600_000,
-    maxD4CharsReturned: 100_000,
+    maxD4CharsReturned: OPERATIONAL_CONSULTATION_CAPACITY.maxD4CharsReturned,
   },
   // Adaptive continuation — shorter per-segment provider loops so the conductor
   // can checkpoint, compact acquis, and open a new segment before a single SDK
   // run saturates the context. Global envelope is 1M reeval / 2M admin max.
   analyse: {
     maxProviderCalls: 8,
-    maxD4ToolCalls: 10,
-    maxGitToolCalls: 12,
+    maxD4ToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxD4ToolCalls,
+    maxGitToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxGitToolCalls,
     wallClockMs: 600_000,
-    maxD4CharsReturned: 64_000,
+    maxD4CharsReturned: OPERATIONAL_CONSULTATION_CAPACITY.maxD4CharsReturned,
   },
   investigation: {
     maxProviderCalls: 8,
-    maxD4ToolCalls: 12,
-    maxGitToolCalls: 14,
+    maxD4ToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxD4ToolCalls,
+    maxGitToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxGitToolCalls,
     wallClockMs: 1_800_000,
-    maxD4CharsReturned: 48_000,
+    maxD4CharsReturned: OPERATIONAL_CONSULTATION_CAPACITY.maxD4CharsReturned,
   },
 };
 

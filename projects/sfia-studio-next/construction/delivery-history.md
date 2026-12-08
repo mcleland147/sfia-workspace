@@ -1,3 +1,9 @@
+## ÉTAT COURANT — 08/12/2026 — autonomie de consultation et confirmation d'exécution
+
+Base immédiate `2e488ab046abfb62a178e2fdf1a6bdf7b049bb00`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. N06 non autorisé. RECETTE non modifiée.
+
+Les trois profils opérationnels disposent de la même capacité de consultation : 100 appels Git, 50 lectures internes, 300 000 caractères partagés. Ce sont des plafonds disponibles, pas un objectif de consommation. Le profil de stress TEST_BOUNDARY, les 32 tours SDK, l'enveloppe de 12 000 tokens, la réserve de 12 000 tokens et les plafonds 1 M / 2 M / 120 segments restent inchangés. Une lecture de document interne retourne jusqu'à 64 000 caractères, ou moins si le Pilote ou le budget restant l'exige. Au-delà, la pagination indique la suite et ne prétend pas à une lecture intégrale. Une consommation connue d'un seul côté reste partielle. Une incertitude déjà portée par le travail n'est pas effacée par une mesure ultérieure. La racine de travail Cursor DEV reste celle déjà configurée, hors des arbres produit. Aucun dispatch réel.
+
 ## ÉTAT COURANT — 08/12/2026 — intégrité des usages et des refus
 
 Base immédiate `9961f52fdb186803a55151e770630946d8fafd22`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.

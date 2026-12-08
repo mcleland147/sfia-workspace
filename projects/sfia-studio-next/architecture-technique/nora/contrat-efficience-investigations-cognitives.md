@@ -1,3 +1,7 @@
+# Note factuelle — 08/12/2026 — calibration de consultation
+
+Morris autorise, pour ce candidat DEV, 100 appels Git, 50 lectures internes et 300 000 caractères partagés sur les trois profils opérationnels, et 64 000 caractères par lecture de document interne. Les dispositions antérieures de ce contrat, y compris l'absence de hausse de budget comme objectif d'efficience, restent l'historique. Elles ne sont pas réécrites. Cette note décrit uniquement la capacité livrée.
+
 # SFIA Studio Next — Contrat de transformation : efficience des investigations cognitives
 
 ## État de preuve CT-05 à CT-09 — réception et nouvelle campagne (05/12/2026)

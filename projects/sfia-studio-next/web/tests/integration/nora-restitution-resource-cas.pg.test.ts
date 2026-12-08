@@ -5,8 +5,13 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { db } from "@/db/client";
-import { cognitiveWorks, pilots, preparations } from "@/db/schema";
-import { recordRestitutionResourceDelta } from "@/domains/conversation/cognitive-work";
+import { cognitiveWorks, documentRevisions, documents, pilots, preparations } from "@/db/schema";
+import { recordRestitutionResourceDelta, nextUsageReconciliation } from "@/domains/conversation/cognitive-work";
+import {
+  DOCUMENT_REVISION_READ_MAX_CHARS,
+  documentRevisionReadWindow,
+  readProjectDocumentRevision,
+} from "@/domains/conversation/d4-read-tools";
 import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
 import { newId } from "@/lib/ids";
 
@@ -42,7 +47,7 @@ async function seedWork() {
     }),
     productionJson: "{}",
   });
-  return { pilotId, workId };
+  return { pilotId, workId, preparationId };
 }
 
 describe("restitution resource accounting", () => {
@@ -133,5 +138,178 @@ describe("restitution resource accounting", () => {
     };
     expect(stored.inputTokens).toBe(1000);
     expect(stored.usageReconciliation).toBe("UNKNOWN");
+  });
+
+  it("keeps a one-sided usage partial and does not let a later full usage clear it", async () => {
+    expect(nextUsageReconciliation(undefined, 10, null)).toBe("PARTIAL");
+    expect(nextUsageReconciliation(undefined, null, 4)).toBe("PARTIAL");
+    expect(nextUsageReconciliation("PARTIAL", 10, 4)).toBe("PARTIAL");
+    expect(nextUsageReconciliation("UNRECONCILED", 10, 4)).toBe("UNRECONCILED");
+    expect(nextUsageReconciliation("UNKNOWN", null, null)).toBe("UNKNOWN");
+    expect(nextUsageReconciliation("UNRECONCILED", null, null)).toBe("UNRECONCILED");
+    expect(nextUsageReconciliation("RECONCILED", 10, 4)).toBe("RECONCILED");
+
+    const { pilotId, workId } = await seedWork();
+    const inputOnly = await recordRestitutionResourceDelta({
+      pilotId,
+      workId,
+      generationId: "gen_input_only",
+      inputTokens: 30,
+      outputTokens: null,
+    });
+    expect(inputOnly).toEqual({ recorded: true, reason: "RECORDED" });
+    const outputOnly = await recordRestitutionResourceDelta({
+      pilotId,
+      workId,
+      generationId: "gen_output_only",
+      inputTokens: null,
+      outputTokens: 7,
+    });
+    expect(outputOnly.reason).toBe("RECORDED");
+    const laterKnown = await recordRestitutionResourceDelta({
+      pilotId,
+      workId,
+      generationId: "gen_later_known",
+      inputTokens: 3,
+      outputTokens: 3,
+    });
+    expect(laterKnown.reason).toBe("RECORDED");
+    const replay = await recordRestitutionResourceDelta({
+      pilotId,
+      workId,
+      generationId: "gen_later_known",
+      inputTokens: 3,
+      outputTokens: 3,
+    });
+    expect(replay.reason).toBe("DUPLICATE");
+
+    const row = (
+      await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId))
+    )[0]!;
+    const stored = JSON.parse(row.resourcesJson) as {
+      inputTokens: number;
+      outputTokens: number;
+      usageReconciliation?: string;
+      accountedRestitutionGenerations?: string[];
+    };
+    expect(stored.inputTokens).toBe(1033);
+    expect(stored.outputTokens).toBe(210);
+    expect(stored.usageReconciliation).toBe("PARTIAL");
+    expect(stored.accountedRestitutionGenerations).toEqual([
+      "gen_input_only",
+      "gen_output_only",
+      "gen_later_known",
+    ]);
+  });
+
+  it("reads a current internal document in one call and paginates past the window", async () => {
+    expect(documentRevisionReadWindow(undefined, 300_000)).toBe(64_000);
+    expect(documentRevisionReadWindow(22_596, 300_000)).toBe(22_596);
+    expect(documentRevisionReadWindow(80_000, 300_000)).toBe(DOCUMENT_REVISION_READ_MAX_CHARS);
+    expect(documentRevisionReadWindow(undefined, 1_000)).toBe(1_000);
+    expect(DOCUMENT_REVISION_READ_MAX_CHARS).toBe(64_000);
+
+    const { pilotId, preparationId } = await seedWork();
+    const documentId = newId("doc");
+    const revisionId = newId("drev");
+    const body = "N".repeat(22_596);
+    await db.insert(documents).values({
+      id: documentId,
+      preparationId,
+      ownerPilotId: pilotId,
+      title: "Document courant",
+    });
+    await db.insert(documentRevisions).values({
+      id: revisionId,
+      documentId,
+      revisionNumber: 2,
+      contentMarkdown: body,
+      status: "AVAILABLE",
+    });
+    const scope = {
+      pilotId,
+      preparationId,
+      operationId: "op_doc",
+      generationId: "gen_doc",
+      budget: { remainingCalls: 50, remainingChars: 300_000 },
+    };
+    const full = await readProjectDocumentRevision(scope, { documentId, revisionId });
+    expect(full.status).toBe("AVAILABLE");
+    if (full.status !== "AVAILABLE") return;
+    expect(full.complete).toBe(true);
+    expect(full.coverage).toBe("COMPLETE");
+    expect(full.contentLength).toBe(22_596);
+    expect(full.contentExcerpt).toBe(body);
+    expect(full.revisionId).toBe(revisionId);
+    expect(full.charOffset).toBe(0);
+
+    const largeId = newId("drev");
+    const largeBody = "L".repeat(70_000);
+    await db.insert(documentRevisions).values({
+      id: largeId,
+      documentId,
+      revisionNumber: 3,
+      contentMarkdown: largeBody,
+      status: "AVAILABLE",
+    });
+    const first = await readProjectDocumentRevision(scope, { documentId, revisionId: largeId });
+    expect(first.status).toBe("AVAILABLE");
+    if (first.status !== "AVAILABLE") return;
+    expect(first.complete).toBe(false);
+    expect(first.coverage).toBe("PARTIAL");
+    expect(first.contentExcerpt).toHaveLength(64_000);
+    expect(first.contentLength).toBe(70_000);
+    expect(first.note).toContain("64000");
+    const second = await readProjectDocumentRevision(scope, {
+      documentId,
+      revisionId: largeId,
+      charOffset: 64_000,
+    });
+    expect(second.status).toBe("AVAILABLE");
+    if (second.status !== "AVAILABLE") return;
+    expect(second.contentExcerpt).toBe("L".repeat(6_000));
+    expect(second.complete).toBe(false);
+    expect(second.charOffset).toBe(64_000);
+    expect(second.contentLength).toBe(70_000);
+
+    const asked = await readProjectDocumentRevision(scope, {
+      documentId,
+      revisionId,
+      maxChars: 100,
+    });
+    expect(asked.status).toBe("AVAILABLE");
+    if (asked.status !== "AVAILABLE") return;
+    expect(asked.contentExcerpt).toHaveLength(100);
+    expect(asked.complete).toBe(false);
+
+    const smallId = newId("drev");
+    await db.insert(documentRevisions).values({
+      id: smallId,
+      documentId,
+      revisionNumber: 1,
+      contentMarkdown: "court",
+      status: "AVAILABLE",
+    });
+    const small = await readProjectDocumentRevision(scope, { documentId, revisionId: smallId });
+    expect(small.status).toBe("AVAILABLE");
+    if (small.status !== "AVAILABLE") return;
+    expect(small.complete).toBe(true);
+    expect(small.contentExcerpt).toBe("court");
+
+    const stored = (
+      await db.select().from(documentRevisions).where(eq(documentRevisions.id, revisionId))
+    )[0]!;
+    expect(stored.contentMarkdown).toBe(body);
+    expect(stored.revisionNumber).toBe(2);
+
+    const stranger = newId("pilot");
+    await db.insert(pilots).values({
+      id: stranger,
+      displayName: "autre",
+      githubUserId: `gh-${stranger}`,
+    });
+    await expect(
+      readProjectDocumentRevision({ ...scope, pilotId: stranger }, { documentId, revisionId }),
+    ).rejects.toThrow(/NOT_FOUND/);
   });
 });
