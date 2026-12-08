@@ -6,8 +6,10 @@ import {
   selectRecentMessagesForContext,
   type CognitivePolicy,
 } from "@/domains/conversation/cognitive-policy";
-import { acceptConversationalOutput } from "@/domains/conversation/semantic-qualification";
-import { isTechnicalBoundaryNotice } from "@/domains/conversation/investigation-continuation";
+import {
+  acceptConversationalOutput,
+  effectIntents,
+} from "@/domains/conversation/semantic-qualification";
 import { interruptionActivityNotice } from "@/domains/conversation/turn-projection";
 
 function policy(profileType: CognitivePolicy["profileType"], calls: number): CognitivePolicy {
@@ -108,15 +110,61 @@ describe("proportionate conversational output", () => {
   });
 });
 
-describe("interruptions are not phrases", () => {
-  it("does not treat Nora's own sentence as a technical boundary", () => {
-    expect(
-      isTechnicalBoundaryNotice(
-        "Une limite technique de génération a interrompu l'investigation.",
-      ),
-    ).toBe(false);
+function intent(id: string, dependsOn: string[] = []) {
+  return {
+    id,
+    capabilityId: "d4.create_document" as const,
+    mode: "REQUEST_EFFECT" as const,
+    parameters: {},
+    dependsOn,
+  };
+}
+
+describe("applicative validation stays in front of effects", () => {
+  it("admits one valid operation and keeps the reply", () => {
+    const accepted = acceptConversationalOutput({
+      replyDraft: "Le document peut être préparé.",
+      intents: [intent("only")],
+    });
+    expect(accepted.ok).toBe(true);
+    if (!accepted.ok) return;
+    expect(effectIntents(accepted.value).map((item) => item.id)).toEqual(["only"]);
   });
 
+  it("does not execute a cyclic graph", () => {
+    const accepted = acceptConversationalOutput({
+      replyDraft: "Je réponds, sans exécuter ce graphe.",
+      intents: [intent("a", ["b"]), intent("b", ["a"])],
+    });
+    expect(accepted.ok).toBe(true);
+    if (!accepted.ok) return;
+    expect(effectIntents(accepted.value)).toEqual([]);
+    expect(accepted.value.intentAdmissionRefusals?.length).toBeGreaterThan(0);
+  });
+
+  it("does not execute duplicate identifiers", () => {
+    const accepted = acceptConversationalOutput({
+      replyDraft: "Texte conservé.",
+      intents: [intent("same"), intent("same")],
+    });
+    expect(accepted.ok).toBe(true);
+    if (!accepted.ok) return;
+    expect(effectIntents(accepted.value)).toEqual([]);
+  });
+
+  it("keeps an independent operation when another intent does not parse", () => {
+    const accepted = acceptConversationalOutput({
+      replyDraft: "Une opération reste valide.",
+      intents: [intent("good"), { id: "bad" }],
+    });
+    expect(accepted.ok).toBe(true);
+    if (!accepted.ok) return;
+    expect(effectIntents(accepted.value).map((item) => item.id)).toEqual(["good"]);
+    expect(accepted.droppedEffects).toBe(true);
+  });
+});
+
+describe("interruptions are not phrases", () => {
   it("names a schema failure without speaking as Nora", () => {
     const notice = interruptionActivityNotice("PROVIDER_SCHEMA_OR_OUTPUT", false);
     expect(notice).toMatch(/sortie structurée/i);

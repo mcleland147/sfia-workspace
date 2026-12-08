@@ -9,7 +9,6 @@ import {
   resolveCognitiveWorkTerminalStatus,
   restoreWorkAfterTechnicalFailure,
 } from "@/domains/conversation/cognitive-conductor-terminal";
-import { composeInvestigationPartialRestitution } from "@/domains/conversation/investigation-continuation";
 import {
   createEmptyInvestigation,
   evaluateContractReadiness,
@@ -737,19 +736,6 @@ describe("finalization of continuation, termination and admission", () => {
         investigationSufficiency: "INSUFFICIENT",
       })),
     ).toBe("reevaluate");
-  });
-
-  it("F09 Studio does not write the restitution when the work stops", () => {
-    const text = composeInvestigationPartialRestitution({
-      state: withWork(createEmptyInvestigation("régime"), {
-        sufficiency: "SUFFICIENT",
-        desiredOutcome: "réponse",
-        conclusions: ["Le taux réduit s'applique aux travaux de rénovation énergétique."],
-        sources: [{ kind: "WEB", ref: "https://example.test/loi", coverage: "CONSULTED" }],
-      }),
-      suspendReason: "TECHNICAL_SEGMENT_BOUNDARY",
-    });
-    expect(text).toBe("");
   });
 
   it("F10 COMPLETE plus INSUFFICIENT does not finish the work", () => {

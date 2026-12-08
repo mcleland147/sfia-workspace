@@ -3,7 +3,6 @@
  * Server-side only — never invents business conclusions.
  */
 
-import type { CognitiveProductionState } from "./cognitive-work";
 import type { InvestigationState, InvestigationSourceRef } from "./investigation-state";
 
 const DEFAULT_MAX = 4500;
@@ -140,29 +139,6 @@ export function formatInvestigationContinuationContext(
     out = `${out}\n${line}`;
   }
   return out;
-}
-
-/** Readings already journaled must survive an empty later segment. */
-export function restitutionAfterEmptyInterrupt(_input: {
-  incoming: string;
-  prior: InvestigationState;
-  suspendReason?: string | null;
-}): string | null {
-  return null;
-}
-
-export function isTechnicalBoundaryNotice(_text: string | null | undefined): boolean {
-  return false;
-}
-
-export function composeInvestigationPartialRestitution(input: {
-  state: InvestigationState;
-  production?: CognitiveProductionState | null;
-  suspendReason?: string | null;
-  sourceFallback?: InvestigationSourceRef[];
-}): string {
-  void input;
-  return "";
 }
 
 /**

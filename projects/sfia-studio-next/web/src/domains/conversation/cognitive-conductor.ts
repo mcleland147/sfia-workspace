@@ -21,10 +21,6 @@ import {
   type CognitiveWorkRow,
 } from "./cognitive-work";
 import {
-  isTechnicalBoundaryNotice,
-  restitutionAfterEmptyInterrupt,
-} from "./investigation-continuation";
-import {
   evaluateContractReadiness,
   isSyntheticTechnicalQuestion,
   neutralizeSyntheticTechnicalQuestions,
@@ -426,21 +422,12 @@ export async function runCognitiveConductor(
     if (segment.technicalFailure) {
       technicalFailure = true;
       failedGenerationId = segment.generationId ?? null;
-      const preserved = restitutionAfterEmptyInterrupt({
-        incoming: segment.replyText || "",
-        prior: investigation,
-        suspendReason: "RESTITUTION_AFTER_INTERRUPT",
-      });
-      replyText = preserved || segment.replyText || replyText;
+      replyText = segment.replyText || replyText;
       qualification = segment.qualification ?? qualification;
       break;
     }
     investigation = evaluateContractReadiness(segment.investigation);
-    const boundaryNotice =
-      segment.technicalBoundary === true && isTechnicalBoundaryNotice(segment.replyText);
-    if (!(boundaryNotice && replyText.trim() && !isTechnicalBoundaryNotice(replyText))) {
-      replyText = segment.replyText || replyText;
-    }
+    replyText = segment.replyText || replyText;
     if (segment.qualification) qualificationSourceRevision = revision;
     qualification = segment.qualification ?? qualification;
     let continueThis = segment.continueWork;

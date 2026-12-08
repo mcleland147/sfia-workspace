@@ -5,9 +5,7 @@ import {
   assertPublicHttpsUrl,
 } from "@/domains/conversation/public-web-search-frontier";
 import {
-  composeInvestigationPartialRestitution,
   formatInvestigationContinuationContext,
-  restitutionAfterEmptyInterrupt,
   scaleSegmentCharBudget,
 } from "@/domains/conversation/investigation-continuation";
 import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
@@ -48,39 +46,6 @@ describe("A — investigation continuation / restitution", () => {
     expect(block).toMatch(/Cadrage Pilotage 360/);
     expect(block).toMatch(/Trois écarts/);
     expect(block).toMatch(/DISCOVERED/);
-  });
-
-  it("does not author a Nora reply when the work stops", () => {
-    const empty = createEmptyInvestigation("x");
-    expect(
-      composeInvestigationPartialRestitution({
-        state: empty,
-        suspendReason: "GLOBAL_TOKEN_BUDGET_EXHAUSTED",
-      }),
-    ).toBe("");
-    const interrupted = createEmptyInvestigation("web");
-    interrupted.sources = [
-      {
-        kind: "WEB",
-        ref: "https://nodejs.org/en/download/current/",
-        title: "https://nodejs.org/en/download/current/",
-        coverage: "PARTIAL",
-        notes: "public_web_open_page excerpt:Node.js 24 is the current LTS",
-      },
-    ];
-    expect(
-      restitutionAfterEmptyInterrupt({
-        incoming:
-          "Je n’ai pas pu terminer cette réponse et aucun acquis de lecture n’a été consolidé.",
-        prior: interrupted,
-      }),
-    ).toBeNull();
-    expect(
-      composeInvestigationPartialRestitution({
-        state: interrupted,
-        suspendReason: "TECHNICAL_SEGMENT_BOUNDARY",
-      }),
-    ).toBe("");
   });
 
   it("scales segment char budget without raising global ceilings", () => {

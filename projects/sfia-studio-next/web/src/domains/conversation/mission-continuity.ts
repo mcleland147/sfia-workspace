@@ -375,20 +375,31 @@ export async function cognitiveContinueFromFacts(input: {
     boundedSpecialist: true,
     specialistMaxTurns: 2,
   });
-  if (
-    input.cognitiveWorkId &&
-    input.usageIdentity?.ownerPilotId &&
-    result.usage &&
-    (result.usage.inputTokens != null || result.usage.outputTokens != null)
-  ) {
+  if (input.cognitiveWorkId && input.usageIdentity?.ownerPilotId) {
+    const usageKnown =
+      result.usage != null &&
+      (result.usage.inputTokens != null || result.usage.outputTokens != null);
+    if (!usageKnown && result.mode !== "deterministic-fixture") {
+      return {
+        ...result,
+        streamingNotes: `${result.streamingNotes ?? ""}|COGNITIVE_USAGE_UNKNOWN`,
+      };
+    }
     const { recordRestitutionResourceDelta } = await import("./cognitive-work");
-    await recordRestitutionResourceDelta({
+    const accounting = await recordRestitutionResourceDelta({
       pilotId: input.usageIdentity.ownerPilotId,
       workId: input.cognitiveWorkId,
-      inputTokens: result.usage.inputTokens,
-      outputTokens: result.usage.outputTokens,
-      reasoningTokens: result.usage.reasoningTokens,
-    }).catch(() => undefined);
+      generationId: result.generationId,
+      inputTokens: result.usage?.inputTokens ?? null,
+      outputTokens: result.usage?.outputTokens ?? null,
+      reasoningTokens: result.usage?.reasoningTokens,
+    });
+    if (!accounting.recorded) {
+      return {
+        ...result,
+        streamingNotes: `${result.streamingNotes ?? ""}|COGNITIVE_USAGE_UNRECONCILED`,
+      };
+    }
   }
   return result;
 }

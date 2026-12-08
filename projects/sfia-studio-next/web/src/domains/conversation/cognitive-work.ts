@@ -609,27 +609,46 @@ export async function loadLatestCheckpoint(input: {
 export async function recordRestitutionResourceDelta(input: {
   pilotId: string;
   workId: string;
+  generationId: string;
   inputTokens: number | null;
   outputTokens: number | null;
   reasoningTokens?: number | null;
   durationMs?: number | null;
-}): Promise<boolean> {
-  if (input.inputTokens == null && input.outputTokens == null) return false;
-  const current = await getCognitiveWork({ pilotId: input.pilotId, workId: input.workId });
-  const resources = accumulateResources(current.resources, {
-    inputTokens: input.inputTokens,
-    outputTokens: input.outputTokens,
-    reasoningTokens: input.reasoningTokens ?? undefined,
-    durationMs: input.durationMs ?? undefined,
-    limits: ["RESTITUTION_USAGE_INCLUDED"],
-  });
-  await db
-    .update(cognitiveWorks)
-    .set({ resourcesJson: JSON.stringify(resources), updatedAt: new Date() })
-    .where(
-      and(eq(cognitiveWorks.id, input.workId), eq(cognitiveWorks.ownerPilotId, input.pilotId)),
-    );
-  return true;
+}): Promise<{ recorded: boolean; reason: "RECORDED" | "DUPLICATE" | "USAGE_UNKNOWN" | "REVISION_CONFLICT" }> {
+  if (input.inputTokens == null && input.outputTokens == null) {
+    return { recorded: false, reason: "USAGE_UNKNOWN" };
+  }
+  const marker = `RESTITUTION_USAGE:${input.generationId}`;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const current = await getCognitiveWork({ pilotId: input.pilotId, workId: input.workId });
+    if ((current.resources.limits ?? []).includes(marker)) {
+      return { recorded: true, reason: "DUPLICATE" };
+    }
+    const resources = accumulateResources(current.resources, {
+      inputTokens: input.inputTokens,
+      outputTokens: input.outputTokens,
+      reasoningTokens: input.reasoningTokens ?? undefined,
+      durationMs: input.durationMs ?? undefined,
+      limits: ["RESTITUTION_USAGE_INCLUDED", marker],
+    });
+    const updated = await db
+      .update(cognitiveWorks)
+      .set({
+        resourcesJson: JSON.stringify(resources),
+        revision: current.revision + 1,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(cognitiveWorks.id, input.workId),
+          eq(cognitiveWorks.ownerPilotId, input.pilotId),
+          eq(cognitiveWorks.revision, current.revision),
+        ),
+      )
+      .returning({ id: cognitiveWorks.id });
+    if (updated[0]) return { recorded: true, reason: "RECORDED" };
+  }
+  return { recorded: false, reason: "REVISION_CONFLICT" };
 }
 
 /** Accumulate global resource counters — never reset between segments. */

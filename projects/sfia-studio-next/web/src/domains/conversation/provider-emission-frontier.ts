@@ -1486,7 +1486,7 @@ export function bindCognitiveResourceGuard(input: {
     s.cognitiveGuard.segmentCalls = Math.max(s.cognitiveGuard.segmentCalls, segmentCalls);
     if (input?.unknownUnreconciled) s.cognitiveGuard.unknownUnreconciled = true;
     if (input?.partialUnreconciled) s.cognitiveGuard.partialUnreconciled = true;
-    if (input?.finalizationOnly) s.cognitiveGuard.finalizationOnly = true;
+    s.cognitiveGuard.finalizationOnly = input?.finalizationOnly === true;
     return s.cognitiveGuard;
   }
   const guard: CognitiveResourceGuard = {

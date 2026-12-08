@@ -1143,9 +1143,7 @@ export function documentProductionFromReply(
   // Soft segment boundaries are conductor control messages — never document body.
   if (
     String(reply.streamingNotes || "").includes("TECHNICAL_SEGMENT_BOUNDARY") ||
-    String(reply.streamingNotes || "").includes("SEGMENT_MAX_TURNS_BOUNDARY") ||
-    /^Segment technique atteint/i.test((reply.content || "").trim()) ||
-    /^Limite technique de génération atteinte/i.test((reply.content || "").trim())
+    String(reply.streamingNotes || "").includes("SEGMENT_MAX_TURNS_BOUNDARY")
   ) {
     return work.production?.kind === "DOCUMENT" || work.production?.kind === "SYNTHESIS"
       ? { ...work.production, status: continueWork ? "IN_PROGRESS" : work.production.status }
@@ -1418,8 +1416,9 @@ export async function runNoraCognitiveTurn(
     });
   }
 
-  // C20: ambiguity / clarify — do not invent a new cognitive work; return AWAIT_PILOT.
-  if (attachment.needsClarify && attachmentProbeUsed) {
+  // Ambiguous attachment is a technical state and a set of choices.
+  // Studio does not write the question, and does not call the turn complete.
+  if (attachment.needsClarify) {
     const qualification = attachmentLimitQualification({
       userText: input.userText,
       works: candidates.filter(
@@ -1430,92 +1429,46 @@ export async function runNoraCognitiveTurn(
       ),
       kind: "clarify",
     });
+    const basePolicy = buildCognitivePolicy(input.userText, undefined, {
+      profileHint: "analyse",
+    });
+    const shell: NoraGenerateResult = probeReply ?? {
+      content: "",
+      status: "UNKNOWN",
+      generationId: `clarify-${input.turnCommandId ?? input.preparationId}`,
+      mode: "deterministic-fixture",
+      policy: basePolicy,
+      modelRequested: basePolicy.modelRequested,
+      modelApplied: null,
+      effortRequested: basePolicy.effortRequested,
+      effortApplied: null,
+      attempts: [],
+      toolCallsObserved: 0,
+      d4CharsReturned: 0,
+      observedToolSources: [],
+      qualification,
+    };
     return {
-      ...(probeReply as NoraGenerateResult),
-      content: qualification.replyDraft,
-      status: "COMPLETE",
+      ...shell,
+      content: "",
+      status: "UNKNOWN",
+      streamingNotes: "ATTACHMENT_CLARIFY",
       toolCallsObserved: 0,
       observedToolSources: [],
       qualification,
+      attachmentRecoveryEligible: true,
       conductor: {
         workId: "",
         revision: 0,
         segmentsRun: 0,
         resumed: false,
         suspended: false,
-        suspendReason: null,
+        suspendReason: "ATTACHMENT_CLARIFY",
         investigation: {
           ...createEmptyInvestigation(input.userText),
           remainingWork: ["CLARIFY_COGNITIVE_WORK_ATTACHMENT"],
         },
-        production: { kind: "REPLY", status: "PARTIAL", parts: [] },
-      },
-    };
-  }
-
-  if (attachment.needsClarify) {
-    const clarifyText =
-      "Plusieurs travaux cognitifs sont candidats. Précisez lequel continuer, ou confirmez une demande indépendante.";
-    const basePolicy = buildCognitivePolicy(input.userText, undefined, {
-      profileHint: "analyse",
-    });
-    const clarify: NoraGenerateResult = probeReply
-      ? {
-          ...probeReply,
-          content:
-            attachment.reason === "ATTACHMENT_UNDETERMINED"
-              ? clarifyText
-              : probeReply.content?.trim() || clarifyText,
-          status: "COMPLETE",
-        }
-      : {
-          content: clarifyText,
-          status: "COMPLETE",
-          generationId: `clarify-${Date.now()}`,
-          mode: "deterministic-fixture",
-          policy: basePolicy,
-          modelRequested: basePolicy.modelRequested,
-          modelApplied: null,
-          effortRequested: basePolicy.effortRequested,
-          effortApplied: null,
-          attempts: [],
-          toolCallsObserved: 0,
-          d4CharsReturned: 0,
-          observedToolSources: [],
-          qualification: unavailableQualification(
-            "CLARIFY_COGNITIVE_WORK_ATTACHMENT",
-            clarifyText,
-          ),
-        };
-    const q: NoraTurnQualification = {
-      ...clarify.qualification,
-      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
-      status: "NEEDS_CLARIFICATION",
-      workDisposition: "AWAIT_PILOT",
-      cognitiveWorkRelation: "CLARIFY",
-      intents: [],
-      replyDraft:
-        clarify.qualification.replyDraft ||
-        clarify.content ||
-        clarifyText,
-    };
-    return {
-      ...clarify,
-      content: clarify.content,
-      qualification: q,
-      status: "COMPLETE",
-      conductor: {
-        workId: "",
-        revision: 0,
-        segmentsRun: attachment.reason === "ATTACHMENT_UNDETERMINED" ? 0 : probeReply ? 1 : 0,
-        resumed: false,
-        suspended: false,
-        suspendReason: null,
-        investigation: {
-          ...createEmptyInvestigation(input.userText),
-          remainingWork: ["CLARIFY_COGNITIVE_WORK_ATTACHMENT"],
-        },
-        production: { kind: "REPLY", status: "PARTIAL", parts: [] },
+        production: { kind: "NONE", status: "IDLE", parts: [] },
       },
     };
   }

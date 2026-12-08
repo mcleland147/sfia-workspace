@@ -22,6 +22,9 @@ export function interruptionActivityNotice(
     return "La réponse de Nora est incomplète. Le texte affiché est le sien. Vous pouvez reprendre votre échange.";
   }
   const n = notes ?? "";
+  if (/ATTACHMENT_CLARIFY/.test(n)) {
+    return "Plusieurs travaux restent ouverts. Le choix se fait parmi les propositions affichées. Nora n'a pas rédigé cette indication.";
+  }
   if (/PROVIDER_SCHEMA_OR_OUTPUT|QUALIFICATION_/.test(n)) {
     return "La sortie structurée n'a pas pu être utilisée. Aucune réponse n'a été écrite à la place de Nora.";
   }

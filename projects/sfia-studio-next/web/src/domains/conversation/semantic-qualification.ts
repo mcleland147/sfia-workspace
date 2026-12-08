@@ -626,6 +626,45 @@ export const NoraTurnQualificationLiveOutputSchema =
  * Invalid intents and document proposals are dropped, not executed.
  * A missing reply is not invented.
  */
+function refusalRows(
+  refused: Map<string, string>,
+): Array<{ intentId: string; reason: string }> {
+  return [...refused.entries()]
+    .filter(([intentId]) => intentId.trim().length > 0)
+    .slice(0, 12)
+    .map(([intentId, reason]) => ({ intentId, reason: reason.slice(0, 240) }));
+}
+
+/** Drop intents that depend on an already refused or missing intent. Edges of the kept set stay. */
+function peelBrokenDependencies(
+  intents: QualifiedIntentItem[],
+  refused: Map<string, string>,
+): QualifiedIntentItem[] {
+  let kept = intents.filter((intent) => !refused.has(intent.id));
+  let peeling = true;
+  while (peeling) {
+    peeling = false;
+    const ids = new Set(kept.map((intent) => intent.id));
+    const next: QualifiedIntentItem[] = [];
+    for (const intent of kept) {
+      const via = intent.dependsOn.find((dep) => !ids.has(dep) || refused.has(dep));
+      if (!via) {
+        next.push(intent);
+        continue;
+      }
+      refused.set(
+        intent.id,
+        refused.has(via)
+          ? `ADMISSION_DEPENDENCY_BLOCKED:${intent.id}:depends_on:${via}`
+          : `DEPENDENCY_UNKNOWN:${via}`,
+      );
+      peeling = true;
+    }
+    kept = next;
+  }
+  return kept;
+}
+
 export function acceptConversationalOutput(raw: unknown):
   | { ok: true; value: NoraTurnQualification; droppedEffects: boolean }
   | { ok: false; reason: string } {
@@ -641,35 +680,69 @@ export function acceptConversationalOutput(raw: unknown):
   if (typeof reply !== "string" || reply.length > REPLY_DRAFT_MAX_CHARS) {
     return { ok: false, reason: "REPLY_ABSENT" };
   }
-  let droppedEffects = false;
+  const refused = new Map<string, string>();
   if (Array.isArray(record.intents)) {
-    const kept = [];
-    for (const item of record.intents) {
-      const parsed = QualifiedIntentItemSchema.safeParse(item);
-      if (parsed.success) kept.push(parsed.data);
-      else droppedEffects = true;
-    }
-    record.intents = kept;
+    const parsed: QualifiedIntentItem[] = [];
+    record.intents.forEach((item, index) => {
+      const one = QualifiedIntentItemSchema.safeParse(item);
+      if (one.success) parsed.push(one.data);
+      else {
+        const id =
+          item && typeof item === "object" && typeof (item as { id?: unknown }).id === "string"
+            ? (item as { id: string }).id
+            : `unparsed-${index}`;
+        refused.set(id, "SCHEMA_INVALID");
+      }
+    });
+    record.intents = peelBrokenDependencies(parsed, refused);
   }
   if ("documentProposal" in record && record.documentProposal != null) {
     const parsed = DocumentProposalSchema.safeParse(record.documentProposal);
     if (!parsed.success) {
       delete record.documentProposal;
-      droppedEffects = true;
+      refused.set("documentProposal", "DOCUMENT_PROPOSAL_INVALID");
     }
   }
   if (!record.schemaVersion) record.schemaVersion = SEMANTIC_QUALIFICATION_SCHEMA_VERSION;
   if (!record.status) record.status = "QUALIFIED";
-  const full = NoraTurnQualificationSchema.safeParse(record);
-  if (full.success) return { ok: true, value: full.data, droppedEffects };
-  const minimal = NoraTurnQualificationSchema.safeParse({
+  record.intentAdmissionRefusals = refusalRows(refused);
+  let validated = validateNoraTurnQualification(record, {
+    preserveServerEditorialNotes: true,
+  });
+  if (!validated.ok && validated.reason === "DOCUMENT_SOURCE_AND_PROPOSAL_CONFLICT") {
+    delete record.documentProposal;
+    refused.set("documentProposal", validated.reason);
+    record.intentAdmissionRefusals = refusalRows(refused);
+    validated = validateNoraTurnQualification(record, {
+      preserveServerEditorialNotes: true,
+    });
+  }
+  if (validated.ok) {
+    return {
+      ok: true,
+      value: validated.value,
+      droppedEffects:
+        refused.size > 0 || (validated.value.intentAdmissionRefusals?.length ?? 0) > 0,
+    };
+  }
+  const kept = Array.isArray(record.intents) ? (record.intents as QualifiedIntentItem[]) : [];
+  for (const intent of kept) {
+    if (!refused.has(intent.id)) refused.set(intent.id, validated.reason);
+  }
+  record.intentAdmissionRefusals = refusalRows(refused);
+  const blocked = NoraTurnQualificationSchema.safeParse(record);
+  if (blocked.success) {
+    return { ok: true, value: blocked.data, droppedEffects: true };
+  }
+  const replyOnly = validateNoraTurnQualification({
     schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
     status: "QUALIFIED",
     replyDraft: reply,
     intents: [],
+    intentAdmissionRefusals: refusalRows(refused),
   });
-  if (!minimal.success) return { ok: false, reason: "REPLY_UNUSABLE" };
-  return { ok: true, value: minimal.data, droppedEffects: true };
+  if (!replyOnly.ok) return { ok: false, reason: "REPLY_UNUSABLE" };
+  return { ok: true, value: replyOnly.value, droppedEffects: refused.size > 0 };
 }
 
 export type QualificationValidation =
