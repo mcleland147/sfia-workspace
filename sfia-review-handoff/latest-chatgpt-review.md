@@ -1,549 +1,1036 @@
-# Review Pack FULL — complétion des preuves d'incorporation E1
+# Review Pack FULL — E2 délégation indépendante et lecture Git
 
-Date : 2026-12-08 11:52 CET
-Cycle : complétion du delivery de séparation des responsabilités.
-Candidat : 496af8a3859a6c3b469c94054aa736fad8990ca5
-Parent : f0b302d40c0c603d59603241fb4411295fbda716
-Code de production : identique à f0b302d4. Arbre web/src 82ddfd23cc9eb1c755c4dec721d9f38783e04167.
-Ce commit ajoute les deux preuves demandées et le diff de tests qui manquait au handoff précédent.
+Date : 2026-12-08 12:19 CET
+Cycle : 8 — Delivery. Profil Critical. Un seul cycle E2.
+Candidat : 24d597a456ee7441241a0c671c901856d01abcfb
+Base E1 : 496af8a3859a6c3b469c94054aa736fad8990ca5
+Parent de la base : f0b302d40c0c603d59603241fb4411295fbda716
+Delivery : 2026-12-08-next-independent-cognitive-delegation
+Version : 0.0.0-dev. Schéma 032 inchangé. NO RELEASE. NOT ADOPTED.
+Verdict : READY WITH RESERVES — E2 INDEPENDENT DELEGATION CHECKPOINT
+MORRIS E3 GO PENDING
 
-## 1. Git Truth
+## 1. Objectif
 
-Branche feat/next-parallel-cognitive-delegation.
-HEAD local = origine : 496af8a3859a6c3b469c94054aa736fad8990ca5.
-Ascendant de 0b6dd1b9 et de 7d4e83af.
-Main non modifiée : 48314eb3f66ce4df7d1b7736196da12d78991cce.
-Arbre dépôt edfbeef460302fbf4fc4e18df281c491c6850d06.
-Arbre web 8f3b6b1c46e82925bce7ccd8bff58a67e6971211.
-Push fast-forward. Pas de rebase. Pas de PR.
-État : seul .tmp-sfia-review/ est non versionné.
+Nora peut lancer une mission de lecture, continuer son propre Runner pendant que le spécialiste est chez le fournisseur, puis récupérer le résultat ou abandonner la mission. La lecture textuelle Git est paginée à 64 000 caractères et reste sur le commit déjà observé. Le parcours nominal n'expose pas encore cette mission. Le compteur durable E1 n'est pas réécrit.
 
-## 2. Preuve de restitution
+## 2. Git truth
 
-Fichier : web/tests/integration/cognitive-restitution-ownership.pg.test.ts
-Fonction réelle : cognitiveContinueFromFacts.
-generateNoraReply est substitué. La persistance PostgreSQL et recordRestitutionResourceDelta sont réels.
-2 tests PASS, 2026-12-08 11:49 CET.
+Dépôt mcleland147/sfia-workspace. Branche feat/next-parallel-cognitive-delegation.
+HEAD local = origin = 24d597a456ee7441241a0c671c901856d01abcfb.
+Ascendant de 496af8a3 : oui. Push fast-forward 496af8a3..24d597a4. Aucun rebase, aucun force push, aucune PR, aucune modification de main.
+Arbres du candidat :
+- dépôt 83acc7df719062a20ea1bbd1e0dbc7e0b5c9376a
+- projects/sfia-studio-next c64f5f9ba43f98117e64f4f65ef6c56544acac17
+- web 0ac87634afc0cf1985c0d168b0e7febc2ac975f2
+- web/src ecd101367934f3d8ba7d5220aad402eef34dfc3e
+Compare : https://github.com/mcleland147/sfia-workspace/compare/496af8a3859a6c3b469c94054aa736fad8990ca5...24d597a456ee7441241a0c671c901856d01abcfb
+Compare cumulatif C : https://github.com/mcleland147/sfia-workspace/compare/7d4e83afb91c42eef13a8162c72d16ac29a07ce1...24d597a456ee7441241a0c671c901856d01abcfb
+Worktree de construction : sfia-wt-next-contract-reliability. Propre hormis .tmp-sfia-review/ non versionné.
 
-Hors contexte durable. Usage 40/10. Compteur 1000/200 devient 1040/210. Le second appel, même génération, reste 1040/210.
+## 3. Sources utilisées pour la réalisation
 
-Avec contexte durable. Le même usage 40/10 est connu. La fonction retourne sans écrire. Compteur inchangé 1000/200. Pas de note COGNITIVE_USAGE_UNRECONCILED. La mesure connue n'est pas transformée en consommation acquise par la restitution.
+Le contrat d'exécution E2. Le code au SHA 496af8a3, en particulier cognitive-delegation.ts, nora-adapter.ts, git-read-tools.ts, resource-service.ts (résolution de ref déjà en place, non modifié) et provider-emission-frontier.ts (branche enfant, admission, garde). Le SDK installé 0.21.0 : run(), Agent, tool, signal, maxTurns. Les suites de délégation déjà présentes. Les documents de gouvernance, le suivi v0.8 et le dossier d'architecture ne sont pas modifiés.
 
-## 3. Preuve de rechargement du garde
+## 4. Dépendances inverses
 
-Fichier : web/tests/integration/nora-restitution-resource-cas.pg.test.ts
-Test : does not copy the SDK aggregate when durable settlement fails.
-PASS, 2026-12-08 11:49 CET, avec les 16 autres tests du fichier non relancés dans cette invocation ciblée. Le fichier complet avait 17 PASS avant cet ajout. Cet ajout est inclus dans le PASS ciblé.
+buildReadOnlySpecialistTool reste le spécialiste synchrone et reste dans la liste d'outils nominale. launchNativeSpecialist n'y est pas ajouté. prepareSpecialistInvocation, admitSpecialistResource, fenceSpecialistTool et specialistToolNames sont réutilisés. runWithCognitiveBranchAsync isole l'invocation enfant. Le garde, la campagne et le contexte durable restent ceux du parent. resource-service.ts n'est pas modifié : la pagination découpe le texte déjà lu et exige le même commit pour la page suivante.
 
-Après un règlement durable refusé sur une réponse 80/40 :
+## 5. Architecture livrée
 
-- observation COMMITTED, 80 tokens mesurés ;
-- partialUnreconciled sur le garde de l'appel ;
-- compteurs 1000/200 ;
-- hold RESERVED, pas SETTLED ;
-- l'agrégat n'est pas copié.
+Fichier nouveau : web/src/domains/conversation/cognitive-mission.ts.
+Registre volatile par tour. États RUNNING, COMPLETED, FAILED, CANCELLED.
+launchSpecialistMission acquiert le slot avant tout await. Un second lancement pendant que le premier n'est pas terminé reçoit SPECIALIST_ALREADY_ACTIVE. Aucune file.
+launchNativeSpecialist construit un Agent spécialiste et appelle run() dans runWithCognitiveBranchAsync. L'admission modèle/effort est faite dans la branche enfant, pour que l'indice d'effort existe sur cette invocation et non par héritage silencieux. Le signal de l'enfant est un AbortController propre. Le signal du tour parent l'arrête. Le retour de l'outil de lancement ne l'arrête pas.
+recoverSpecialistMission rejoint la même promesse. Deux récupérations n'exécutent pas deux fois. abandonSpecialistMission est idempotent. closeTurnMissions annule ce qui reste ouvert et refuse un résultat qui arrive après la clôture. listTurnMissions énumère le tour. C'est le contrat que E3 peut appeler à la fin du tour. Il n'est pas encore branché dans le conducteur ni dans le checkpoint.
 
-Un second tour de runNoraCognitiveTurn recharge le travail. Le generate reçoit workResources.emissionHolds. Le hold RESERVED y est présent. bindCognitiveResourceGuard, le même branchement que l'adaptateur, pose durableHoldsApplied et uncertainTokens supérieur à zéro. Le compteur reste 1000/200. Le hold reste RESERVED. L'agrégat du second tour n'est pas incorporé.
+Le fence gitCallAllowed refuse une opération sans chemin quand la mission n'autorise qu'un fichier, et refuse une opération dont la ref ne peut pas être vérifiée quand la mission est limitée à une ref. Une PR sans ref vérifiable est refusée. Le dépôt nu et une ref de dépôt restent une découverte bornée.
 
-## 4. Runtime
+read_git_file accepte charOffset, maxChars, continuationCommitSha et expectedBlobSha. Plafond 64 000. Une demande plus petite est respectée. Un offset invalide ou un budget nul ne renvoie pas un extrait trompeur. gitReadVersionContinuity refuse VERSION_MOVED, BLOB_MISMATCH ou VERSION_UNRESOLVED avant de paginer. Le blob n'est pas utilisé comme commit.
+
+## 6. API SDK
+
+@openai/agents 0.21.0. Agent, tool, run(agent, input, { signal, maxTurns }). maxTurns enfant : 4. Aucun Agent.asTool pour la mission indépendante. Le spécialiste synchrone continue d'utiliser asTool. Aucun upgrade. Aucune dépendance nouvelle.
+
+## 7. Preuve centrale
+
+Test : independent-cognitive-delegation.integration.test.ts.
+Transport substitué. Vrai Runner parent. Vrai Runner enfant. Frontière réelle. Barrière : la requête enfant attend, la requête parent suivante est observée pendant cette attente.
+Observé : overlap vrai, inFlight du garde partagé au moins 1, texte parent « je poursuis », puis libération, puis recover du même missionId avec « constat enfant », puis seconde récupération identique.
+Les deux rôles d'invocation sont distincts : la requête enfant est reconnue par invocationRole child.
+Ce n'est pas un Promise.all de deux fonctions préparées.
+
+## 8. Matrice E2.1 à E2.7
+
+E2.1 Réutilisation. Statut : PASS au périmètre exercé. Preuve : cognitive-delegation.test.ts (admission, refus, refs vides non illimitées, fence invoke) et les trois suites d'intégration synchrones, 5 tests PASS. Limite : le Runner indépendant n'appelle pas generateNoraReply. Exit : aucun.
+
+E2.2 Lancement. Statut : PASS. Preuve : le test central retourne le handle avant la fin de l'enfant, puis le parent émet encore. Le test unitaire refuse le second slot et autorise une mission suivante. Limite : un seul scénario de chevauchement fournisseur. Exit : aucun pour le checkpoint.
+
+E2.3 Récupération et abandon. Statut : PASS sur le registre. Preuve : même résultat deux fois, deux récupérations concurrentes, une seule exécution, mission inconnue, autre tour, abandon répété, résultat tardif après closeTurnMissions. Limite : la course récupération/abandon n'a pas de chronogramme séparé au-delà de l'abandon puis de la clôture. Exit : E3 si Morris veut un cas de course supplémentaire avant le branchement nominal.
+
+E2.4 Signal. Statut : PASS WITH RESERVE. Preuve : le signal parent abort arrête l'enfant ; la clôture refuse le résultat tardif ; le signal de l'enfant n'est pas celui de l'outil de lancement. Les suites synchrones existantes couvrent l'annulation déjà abortée et l'absence d'une seconde requête enfant. Limite : pas de barrière distincte pour input_tokens_count, la génération et l'intervalle entre outils sur le Runner indépendant. Exit : ces trois barrières peuvent être ajoutées en E3 avant l'exposition nominale. Elles ne cassent pas le registre ni le garde.
+
+E2.5 Droits. Statut : PASS sur le fence SDK. Preuve : chemin interdit, ref interdite, compare des deux refs, liste sans chemin refusée pour une mission limitée à un fichier, PR refusée pour une mission limitée à un commit. Web et récursion exclus par specialistToolNames et par l'absence de handoff. Limite : le Runner enfant de la preuve centrale n'a pas d'outil de lecture. Le fence est sur invoke, qui est le chemin exercé par le test SDK. Exit : E3 branchera les outils déjà admis, pas un droit nouveau.
+
+E2.6 Activation. Statut : PASS pour l'absence d'activation nominale. Preuve : nora-adapter ajoute seulement un commentaire. La liste d'outils nominale conserve le spécialiste synchrone et n'ajoute pas lancer_mission_lecture. Aucun flag projet, campagne ou Pilote. Limite : les instructions Nora de poursuite pendant la mission ne sont pas injectées dans le prompt nominal, pour ne pas devenir un workflow avant E3. Exit : E3.
+
+E2.7 Git. Statut : PASS WITH RESERVE. Preuve : pageGitTextRead sur fichier court, 20 000, 100 000, taille 10 000, offset invalide, budget nul. gitReadVersionContinuity sur commit identique, branche déplacée, commit absent, blob différent. L'outil appelle ces deux fonctions avant de facturer le budget. Limite : pas de provider GitHub substitué qui déplace une branche entre deux appels de readGitFile. Le service de lecture n'a pas été modifié. Exit : un test de service pourra être ajouté sans changer le contrat de page.
+
+## 9. Matrice AC
+
+AC01 réponse directe simple. Non exercé sur un modèle LIVE. Le parcours nominal est inchangé. Contribution E2 : aucune bascule obligatoire. Non validé globalement.
+
+AC02 délégation et raisonnement parent. Contribution E2 prouvée dans le harness : le parent continue pendant l'enfant. Non branché au Pilote.
+
+AC03 émissions concurrentes et protection. Contribution E2 : le garde partagé voit l'enfant encore en vol pendant l'émission parent. Le second slot est refusé. La réserve n'est pas réécrite.
+
+AC04 consultation et consolidation. Le résultat récupéré est le texte enfant. La consolidation dans le tour nominal reste E3.
+
+AC05 annulation et terminaison. Abandon, signal parent et clôture du registre sont exercés. Les trois timings fournisseur fins restent la réserve E2.4.
+
+AC06 usages uniques et reprise. Aucune modification de l'incorporation. Les oracles 1200, 1500, 1700 et le hold refusé ne sont pas rejoués. Référence immuable 496af8a3. Raison : cognitive-work.ts, le conducteur, usage-accounting.ts et la frontière ne sont pas modifiés. Limite : le test central ne relit pas le registre de settlement. Les deux réponses substituées se terminent par le chemin de frontière existant.
+
+AC07 droits et périmètres. Fence renforcé, voir E2.5. Pas d'effet métier enfant.
+
+AC08 travail unique et production gouvernée. Le registre est volatile. Aucune production durable autonome. La clôture du travail principal reste E3.
+
+AC09 non-régression. Suites synchrones de délégation rejouées, PASS. Incorporation E1 non rejouée, voir AC06.
+
+AC10 efficience. Le lancement n'attend pas la conclusion. Aucune cible de latence. La comparaison naturelle reste E4. Budgets inchangés.
+
+AC11 livraison exacte et revue. Candidat poussé. DEV servi depuis ce SHA. Handoff publié dans ce cycle. Revue Morris en attente.
+
+AC12 pagination Git. Contrat de page et de version livré. Réserve de provider, voir E2.7.
+
+## 10. Tests
+
+Commandes, depuis projects/sfia-studio-next/web, DATABASE_URL réécrit vers sfia_next_e2e par vitest-pg-target, port 5433. PostgreSQL sfia-next-dev-pg. Aucun appel LIVE.
+
+- vitest tests/unit/git-text-page.test.ts tests/unit/cognitive-mission.test.ts tests/unit/cognitive-delegation.test.ts tests/integration/independent-cognitive-delegation.integration.test.ts : 19 tests, PASS.
+- vitest des trois suites synchrones cognitive-delegation.integration, cancel, refusal : 5 tests, PASS.
+- tsc -p tsconfig.continuous-integration.json : exit 0.
+- next build dans le worktree détaché du SHA publié : exit 0. Début 2026-12-08T11:15:04Z. Fin 2026-12-08T11:16:56Z. BUILD_ID 89MELE1Eo0ZuzD3V_bjym.
+
+Non rejoués, sans impact d'interface : nora-restitution-resource-cas, cognitive-restitution-ownership, concurrent-cognitive-admission, cognitive-resource-guard, ml5-provider-emission-frontier, ml5-provider-sdk-frontier, native-nora-integrated-reserve, ml5-provider-sdk-agents-tool-loop. Référence 496af8a3. Les quatre tests documentaires historiques déjà en échec depuis 085283aa ne sont pas rouverts.
+
+## 11. Fake / Real
+
+E2 DETERMINISTIC PROVEN au périmètre exercé. Transport IA substitué. Runner parent réel. Runner enfant réel. Frontière réelle. Fence réel. Pagination réelle sur le texte déjà obtenu. Pas de REAL BOUNDARY PROVEN. Pas de READY FOR REAL. Pas de dépense LIVE. Pas de dispatch Cursor. Pas de mutation Git métier.
+
+## 12. DEV
 
 URL http://127.0.0.1:3100
-PID 53665
-SHA 496af8a3859a6c3b469c94054aa736fad8990ca5
-BUILD_ID jfC6HlKhMDP5ER0oPhEiD
-Worktree /Users/morris/Projects/sfia-wt-next-dev-496af8a3/projects/sfia-studio-next/web
-Boot : cursor=LIVE github=REAL lane=DEV startupHold=historical
-Login 200 avec le BUILD_ID. Portfolio sans session 401.
-Version 0.0.0-dev. Schéma 032. Pas de migration.
-RECETTE inchangée : PID 985, port 3200, SHA 50c4bce322f8bdd7879dd504a0dc7873ce88ec4b.
-Rollback conservé : 7d4e83af.
+PID 56829
+SHA 24d597a456ee7441241a0c671c901856d01abcfb
+BUILD_ID 89MELE1Eo0ZuzD3V_bjym
+Worktree /Users/morris/Projects/sfia-wt-next-dev-24d597a4
+Version 0.0.0-dev
+Schéma 032, fichier de version inchangé
+SFIA_EFFECTIVE_MODE cursor=LIVE github=REAL lane=DEV
+Flags STUDIO_DEV_TEST_LOGIN=0 et STUDIO_DEV_AUTO_SESSION=0
+Workspace /tmp/sfia-c12-cursor-live-ws
+Smoke : /login 200, /api/portfolio 401. Ceci n'active pas la mission parallèle.
+RECETTE : PID 985, port 3200, worktree sfia-wt-next-recette-50c4bce3, non arrêtée, non reconstruite.
+Rollback E2 : 496af8a3, worktree sfia-wt-next-dev-496af8a3 conservé.
+Rollback global C : 7d4e83af, worktree sfia-wt-next-dev-7d4e83af conservé.
+PostgreSQL DEV 5433 et RECETTE 5434 laissés en service. Aucune migration.
 
-## 5. Verdict
+## 13. Contrat livré à E3
 
-READY FOR REVIEW — E1 RESOURCE OWNERSHIP CHECKPOINT
+Fonctions : launchSpecialistMission, launchNativeSpecialist, recoverSpecialistMission, abandonSpecialistMission, closeTurnMissions, listTurnMissions.
+E3 doit les appeler depuis le tour nominal, lier closeTurnMissions à la fin du tour, donner au spécialiste les outils déjà admis par prepareSpecialistInvocation, et faire la qualification des usages par invocation. E3 ne doit pas créer un second mécanisme à côté du slot. Le spécialiste synchrone reste jusqu'à ce remplacement explicite.
 
-MORRIS E2 GO PENDING
+## 14. Réserves
 
-Les deux manques du handoff précédent sont couverts : le diff de tests est ci-dessous, la restitution réelle est exécutée, le garde est rechargé depuis les holds persistés après un règlement refusé. Aucune anomalie n'est close. Aucun GO E2.
+R-E2-1. Les annulations pendant input_tokens_count, pendant la génération et entre deux outils ne sont pas trois barrières distinctes du Runner indépendant. Le signal parent et le résultat tardif sont prouvés. Exit : E3, avant exposition nominale, si Morris l'exige.
 
-## 6. Diff des tests ajoutés depuis f0b302d4
+R-E2-2. La continuité de version Git est prouvée par la fonction appelée par l'outil, pas par un provider qui déplace une branche. Exit : test de service, sans changer le contrat.
 
+R-E2-3. La preuve de chevauchement n'exerce pas une lecture D4 ou Git dans l'enfant. Le fence est prouvé à part. Exit : E3, avec les outils déjà admis.
 
-```diff
-diff --git a/projects/sfia-studio-next/web/tests/integration/cognitive-restitution-ownership.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/cognitive-restitution-ownership.pg.test.ts
+R-E2-4. L'attribution par invocation, la restitution durable et la clôture du travail principal restent E3, comme le contrat le prévoit. Ce n'est pas un défaut E1 nouveau.
+
+Les réserves E1 R1 à R4 ne sont pas rouvertes.
+
+## 15. Documentation
+
+delivery-history.md, conducteur-cognitif-et-production-nora.md et contrat-efficience-investigations-cognitives.md portent une note courte. Le SHA de la note est le commit qui la contient. Suivi v0.8 et dossier d'architecture non modifiés.
+
+## 16. Diff complet du cycle
+
+Le diff ci-dessous est 496af8a3..24d597a4. Il contient les fichiers créés en entier et les fichiers modifiés.
+
+```
+diff --git a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
+index b9b1f5fe..a61dc65b 100644
+--- a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
++++ b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
+@@ -1,3 +1,7 @@
++# Note factuelle — 08/12/2026 — mission de lecture indépendante
++
++Nora peut lancer un Runner spécialiste et poursuivre son propre tour. Le lancement rend une identité. La récupération rejoint la même promesse. L'abandon et la clôture du tour empêchent d'utiliser un résultat tardif. Cet outil n'est pas branché dans le parcours nominal. Le spécialiste synchrone reste en place. Le compteur durable n'est pas modifié par ce cycle.
++
+ # Note factuelle — 08/12/2026 — une incorporation par consommation
+
+ La frontière incorpore les tokens d'un appel lancé avec un contexte durable, et seulement si le règlement est confirmé. Le conducteur n'ajoute pas l'agrégat SDK de cet appel. Le checkpoint ajoute un reliquat explicite, nul par défaut : le probe non consommé, ou l'usage d'une réponse émise sans ce contexte. Le maximum de deux cumuls n'est plus la règle d'incorporation. Un règlement refusé laisse l'engagement et n'écrit pas l'agrégat dans le compteur.
+diff --git a/projects/sfia-studio-next/architecture-technique/nora/contrat-efficience-investigations-cognitives.md b/projects/sfia-studio-next/architecture-technique/nora/contrat-efficience-investigations-cognitives.md
+index f0821e9d..7c0640cd 100644
+--- a/projects/sfia-studio-next/architecture-technique/nora/contrat-efficience-investigations-cognitives.md
++++ b/projects/sfia-studio-next/architecture-technique/nora/contrat-efficience-investigations-cognitives.md
+@@ -1,3 +1,7 @@
++# Note factuelle — 08/12/2026 — lecture Git paginée
++
++`read_git_file` retourne au plus 64 000 caractères de texte, ou moins si la demande ou le budget restant est plus petit. La page indique l'offset suivant. Une continuation qui ne retrouve pas le même commit ou le même blob est refusée, sans mélange. Le SHA de blob n'est pas un commit. Aucune hausse de budget.
++
+ # Note factuelle — 08/12/2026 — admissions simultanées
+
+ E1 autorise deux générations cognitives sous les plafonds déjà arbitrés. Aucune hausse de budget. La réserve de restitution reste fermée à une branche enfant. Les états PARTIAL, UNKNOWN et UNRECONCILED ne sont pas effacés par une mesure ultérieure.
+diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
+index b50ea747..681a8c8a 100644
+--- a/projects/sfia-studio-next/construction/delivery-history.md
++++ b/projects/sfia-studio-next/construction/delivery-history.md
+@@ -1,3 +1,9 @@
++## ÉTAT COURANT — 08/12/2026 — délégation cognitive indépendante
++
++Base `496af8a3859a6c3b469c94054aa736fad8990ca5`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-independent-cognitive-delegation`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente. E3 non autorisé.
++
++Une mission de lecture se lance sans attendre sa conclusion. Le Runner enfant est distinct du Runner Nora. Un seul enfant est actif. Nora peut reprendre le même résultat, ou abandonner la mission. La clôture du tour refuse un résultat tardif. Le spécialiste synchrone reste le seul branchement nominal. La lecture textuelle Git retourne au plus 64 000 caractères, avec l'offset suivant et le commit déjà observé. Les calibrations E1 ne changent pas.
++
+ ## ÉTAT COURANT — 08/12/2026 — séparation des incorporations
+
+ Base `0b6dd1b959499376a0a6a9019e35e49b6fc74ced`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-cognitive-resource-ownership`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente.
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-delegation.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-delegation.ts
+index c7a12689..156ace66 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-delegation.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-delegation.ts
+@@ -152,7 +152,11 @@ function gitCallAllowed(allowedRefs: string[], repo: string, path: string, ref:
+   } else if (refScoped && path) {
+     return false;
+   }
+-  if (!path) return true;
++  if (!path) {
++    // A file-only or unverified ref cannot authorize a pathless repository operation.
++    if (refScoped && !ref) return false;
++    return relevant.some((item) => item === repo || item.startsWith(`${repo}@`));
++  }
+   return relevant.some((item) => {
+     if (item === repo && !refScoped) return true;
+     if (ref && item === `${repo}@${ref}`) return true;
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-mission.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-mission.ts
 new file mode 100644
-index 00000000..faee5560
+index 00000000..8845c631
 --- /dev/null
-+++ b/projects/sfia-studio-next/web/tests/integration/cognitive-restitution-ownership.pg.test.ts
-@@ -0,0 +1,128 @@
++++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-mission.ts
+@@ -0,0 +1,195 @@
 +/**
-+ * Restitution incorporation follows the call that actually ran.
-+ * A durable context does not add the reply usage a second time.
-+ * Without that context, the existing recorder adds it once.
++ * Volatile mission register for one conversational turn.
++ * One specialist at a time. The launch returns before the child runner finishes.
++ * The child keeps its own signal: the launch tool returning does not cancel it.
 + */
-+import { eq } from "drizzle-orm";
-+import { beforeEach, describe, expect, it, vi } from "vitest";
-+import { db } from "@/db/client";
-+import { cognitiveWorks, pilots, preparations } from "@/db/schema";
-+import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
-+import { newId } from "@/lib/ids";
++import { Agent, run } from "@openai/agents";
++import {
++  assertSdkInvocationAdmission,
++  runWithCognitiveBranchAsync,
++} from "./provider-emission-frontier";
 +
-+const generateNoraReply = vi.fn();
++export const SPECIALIST_MAX_TURNS = 4;
 +
-+vi.mock("@/domains/conversation/nora-adapter", async (importOriginal) => {
-+  const actual = await importOriginal<typeof import("@/domains/conversation/nora-adapter")>();
-+  return {
-+    ...actual,
-+    generateNoraReply: (...args: unknown[]) => generateNoraReply(...args),
-+  };
-+});
++export type MissionState = "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
 +
-+import { cognitiveContinueFromFacts } from "@/domains/conversation/mission-continuity";
-+
-+const workResources = {
-+  inputTokens: 1000,
-+  outputTokens: 200,
-+  segmentCalls: 1,
++type Mission = {
++  turnId: string;
++  state: MissionState;
++  controller: AbortController;
++  promise: Promise<string>;
++  result?: string;
++  error?: string;
 +};
 +
-+async function seed() {
-+  const pilotId = newId("pilot");
-+  await db.insert(pilots).values({
-+    id: pilotId,
-+    displayName: "Pilote restitution",
-+    githubUserId: `gh-${pilotId}`,
-+  });
-+  const preparationId = newId("prep");
-+  await db.insert(preparations).values({
-+    id: preparationId,
-+    ownerPilotId: pilotId,
-+    status: "OPEN",
-+    creationRevision: 1,
-+  });
-+  const workId = newId("cgw");
-+  await db.insert(cognitiveWorks).values({
-+    id: workId,
-+    ownerPilotId: pilotId,
-+    preparationId,
-+    status: "SUSPENDED",
-+    revision: 4,
-+    objective: "restitution",
-+    expectedOutcome: "compte",
-+    stateJson: JSON.stringify(createEmptyInvestigation("restitution")),
-+    resourcesJson: JSON.stringify({ segmentCalls: 1, inputTokens: 1000, outputTokens: 200 }),
-+    productionJson: JSON.stringify({ kind: "NONE", status: "IDLE", parts: [] }),
-+  });
-+  return { pilotId, workId };
-+}
++type TurnBucket = {
++  active: number;
++  closed: boolean;
++  missions: Map<string, Mission>;
++};
 +
-+async function tokens(workId: string) {
-+  const row = (await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId)))[0]!;
-+  return JSON.parse(row.resourcesJson) as { inputTokens: number; outputTokens: number };
-+}
++const turns = new Map<string, TurnBucket>();
 +
-+describe("restitution ownership", () => {
-+  beforeEach(() => {
-+    generateNoraReply.mockReset();
-+  });
-+
-+  it("adds a non-durable restitution once and ignores the same generation", async () => {
-+    const { pilotId, workId } = await seed();
-+    generateNoraReply.mockResolvedValue({
-+      content: "restitution",
-+      status: "COMPLETE",
-+      generationId: "gen_restitute_once",
-+      mode: "openai-agents-sdk-live",
-+      usage: { inputTokens: 40, outputTokens: 10 },
-+    });
-+    await cognitiveContinueFromFacts({
-+      userText: "restitue",
-+      factsBlock: "fait",
-+      contextSnippets: [],
-+      cognitiveWorkId: workId,
-+      workResources,
-+      usageIdentity: { ownerPilotId: pilotId },
-+    });
-+    const once = await tokens(workId);
-+    expect(once.inputTokens).toBe(1040);
-+    expect(once.outputTokens).toBe(210);
-+    await cognitiveContinueFromFacts({
-+      userText: "restitue",
-+      factsBlock: "fait",
-+      contextSnippets: [],
-+      cognitiveWorkId: workId,
-+      workResources,
-+      usageIdentity: { ownerPilotId: pilotId },
-+    });
-+    const twice = await tokens(workId);
-+    expect(twice.inputTokens).toBe(1040);
-+    expect(twice.outputTokens).toBe(210);
-+  });
-+
-+  it("does not add known reply usage when the restitution has a durable context", async () => {
-+    const { pilotId, workId } = await seed();
-+    generateNoraReply.mockResolvedValue({
-+      content: "restitution",
-+      status: "COMPLETE",
-+      generationId: "gen_restitute_durable",
-+      mode: "openai-agents-sdk-live",
-+      usage: { inputTokens: 40, outputTokens: 10 },
-+    });
-+    const result = await cognitiveContinueFromFacts({
-+      userText: "restitue",
-+      factsBlock: "fait",
-+      contextSnippets: [],
-+      cognitiveWorkId: workId,
-+      workResources,
-+      usageIdentity: { ownerPilotId: pilotId },
-+      durableEmission: { pilotId, workId, ownerToken: "owner-a" },
-+    });
-+    expect(result.usage?.inputTokens).toBe(40);
-+    expect(String(result.streamingNotes ?? "")).not.toContain("COGNITIVE_USAGE_UNRECONCILED");
-+    const after = await tokens(workId);
-+    expect(after.inputTokens).toBe(1000);
-+    expect(after.outputTokens).toBe(200);
-+  });
-+});
-diff --git a/projects/sfia-studio-next/web/tests/integration/nora-restitution-resource-cas.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/nora-restitution-resource-cas.pg.test.ts
-index e50cacf8..bb188c5a 100644
---- a/projects/sfia-studio-next/web/tests/integration/nora-restitution-resource-cas.pg.test.ts
-+++ b/projects/sfia-studio-next/web/tests/integration/nora-restitution-resource-cas.pg.test.ts
-@@ -1531,6 +1531,38 @@ describe("cognitive usage has one incorporator", () => {
-     expect(failed.resources.emissionHolds?.some((hold) => hold.phase === "RESERVED")).toBe(true);
-     expect(failed.resources.emissionHolds?.some((hold) => hold.phase === "SETTLED")).toBe(false);
-
-+    let reloadedEngagement = 0;
-+    await runNoraCognitiveTurn({
-+      pilotId: seeded.pilotId,
-+      preparationId: seeded.preparationId,
-+      workId: seeded.workId,
-+      userText: "garde recharge",
-+      contextSnippets: [],
-+      maxSegmentsThisInvocation: 1,
-+      generateReply: async (call) => {
-+        const holds = call.workResources?.emissionHolds ?? [];
-+        const reserved = holds.find((hold) => hold.phase === "RESERVED");
-+        expect(reserved?.reservedInput).toBeGreaterThan(0);
-+        await runWithProviderEmissionStoreAsync(async () => {
-+          bindCognitiveResourceGuard({
-+            inputTokens: call.workResources?.inputTokens ?? 0,
-+            outputTokens: call.workResources?.outputTokens ?? 0,
-+            segmentCalls: call.workResources?.segmentCalls ?? 0,
-+            emissionHolds: holds,
-+          });
-+          const guard = currentCognitiveResourceGuard();
-+          expect(guard?.durableHoldsApplied).toBe(true);
-+          reloadedEngagement = guard?.uncertainTokens ?? 0;
-+        });
-+        return scriptedReply({ content: "garde-rechargee", inputTokens: 80, outputTokens: 40 });
-+      },
-+    });
-+    expect(reloadedEngagement).toBeGreaterThan(0);
-+    const afterReload = await resourcesOf(seeded.workId);
-+    expect(afterReload.resources.inputTokens).toBe(1000);
-+    expect(afterReload.resources.outputTokens).toBe(200);
-+    expect(afterReload.resources.emissionHolds?.some((hold) => hold.phase === "RESERVED")).toBe(true);
-+
-     const missing = await seedWork();
-     await db
-       .update(cognitiveWorks)
-```
-
-## 7. Diff de production inchangé dans ce commit
-
-Il est celui de f0b302d4, parent 0b6dd1b9. Le code de production n'a pas bougé entre f0b302d4 et 496af8a3.
-
-
-```diff
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts
-index 2d5d03f7..dd090bb2 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts
-@@ -11,6 +11,7 @@ import {
- import {
-   accumulateResources,
-   checkpointCognitiveWork,
-+  durableUnsettledTokens,
-   evaluateGlobalResourceEnvelope,
-   getCognitiveWork,
-   heartbeatCognitiveWork,
-@@ -198,6 +199,7 @@ export async function runCognitiveConductor(
-   let qualificationSourceRevision: number | null = null;
-   let revision = work.revision;
-   let resources: CognitiveResources = { ...work.resources };
-+  let uncheckpointedRemainder = { inputTokens: 0, outputTokens: 0 };
-   let production: CognitiveProductionState = { ...work.production };
-   let investigation = evaluateContractReadiness(
-     neutralizeSyntheticTechnicalQuestions(work.state),
-@@ -400,12 +402,33 @@ export async function runCognitiveConductor(
-     });
-     segmentsRun += 1;
-
--    resources = accumulateResources(resources, {
--      ...segment.resourcesDelta,
-+    const tokenRemainder = {
-+      inputTokens: Math.max(0, segment.resourcesDelta?.inputTokens ?? 0),
-+      outputTokens: Math.max(0, segment.resourcesDelta?.outputTokens ?? 0),
-+    };
-+    uncheckpointedRemainder = tokenRemainder;
-+    const persistedNow = await getCognitiveWork({
-+      pilotId: input.pilotId,
-+      workId: work.id,
-+    });
-+    const { inputTokens: remainderInput, outputTokens: remainderOutput, ...metadataDelta } =
-+      segment.resourcesDelta ?? {};
-+    void remainderInput;
-+    void remainderOutput;
-+    resources = accumulateResources(persistedNow.resources, {
-+      ...metadataDelta,
-       segmentCalls: 1,
-       durationMs: Date.now() - started,
-     });
--    const afterSegment = evaluateGlobalResourceEnvelope(resources, process.env, {
-+    const envelopeView = {
-+      ...resources,
-+      inputTokens:
-+        (persistedNow.resources.inputTokens ?? 0) +
-+        tokenRemainder.inputTokens +
-+        durableUnsettledTokens(persistedNow.resources),
-+      outputTokens: (persistedNow.resources.outputTokens ?? 0) + tokenRemainder.outputTokens,
-+    };
-+    const afterSegment = evaluateGlobalResourceEnvelope(envelopeView, process.env, {
-       reserveForRestitution: 12_000,
-       projectedNextSegmentTokens: 0,
-     });
-@@ -468,6 +491,7 @@ export async function runCognitiveConductor(
-           : "SEGMENT_COMPLETE",
-       state: investigation,
-       resources,
-+      tokenRemainder,
-       production,
-       status: resourceSuspend ? "SUSPENDED" : "RUNNING",
-       interruptCause: resourceSuspend ? suspendReason : null,
-@@ -478,6 +502,7 @@ export async function runCognitiveConductor(
-     });
-     revision = work.revision;
-     resources = work.resources;
-+    uncheckpointedRemainder = { inputTokens: 0, outputTokens: 0 };
-
-     // RB-15/22 — segment progress as métier activity (not raw SDK dump).
-     if (input.conversationId && input.turnCommandId) {
-@@ -653,6 +678,7 @@ export async function runCognitiveConductor(
-       cause: "TECHNICAL_FAILURE_RESOURCES",
-       state: work.state,
-       resources,
-+      tokenRemainder: uncheckpointedRemainder,
-       production: work.production,
-       status: "RUNNING",
-       interruptCause: restored.interruptCause,
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts
-index b746cc11..af894a95 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts
-@@ -359,6 +359,11 @@ export async function checkpointCognitiveWork(input: {
-   cause: string;
-   state: InvestigationState;
-   resources?: CognitiveResources;
-+  /**
-+   * Tokens that no durable frontier settlement owns.
-+   * Default zero. A copy of the persisted counters is not a delta.
-+   */
-+  tokenRemainder?: { inputTokens?: number | null; outputTokens?: number | null } | null;
-   production?: CognitiveProductionState;
-   status?: CognitiveWorkStatus;
-   interruptCause?: string | null;
-@@ -447,7 +452,11 @@ export async function checkpointCognitiveWork(input: {
-       current.resourcesJson,
-       emptyResources(),
-     );
--    const resources = mergeCheckpointResources(storedResources, input.resources);
-+    const resources = mergeCheckpointResources(
-+      storedResources,
-+      input.resources,
-+      input.tokenRemainder,
-+    );
-     const production =
-       input.production ??
-       parseJson<CognitiveProductionState>(current.productionJson, emptyProduction());
-@@ -1180,34 +1189,42 @@ function holdEngagedTokens(hold: DurableEmissionHold): number {
- }
-
- /**
-- * Persisted counters are the consumptions already incorporated.
-- * The proposed total is the conductor cumulative for this segment, including
-- * provider usage. Only the surplus over the persisted total is new.
-- * Historical holds are not subtracted and are not added again.
-+ * Persisted counters already include frontier settlements.
-+ * Only an explicit remainder is added. Historical holds are not subtracted.
-+ * Proposed token totals are not a second cumulative to merge.
-  */
- export function mergeCheckpointResources(
-   stored: CognitiveResources,
-   proposed?: CognitiveResources,
-+  remainder?: { inputTokens?: number | null; outputTokens?: number | null } | null,
- ): CognitiveResources {
--  if (!proposed) return stored;
-+  if (!proposed && !remainder) return stored;
-   const byId = new Map<string, DurableEmissionHold>();
--  for (const hold of proposed.emissionHolds ?? []) byId.set(hold.emissionId, hold);
-+  for (const hold of proposed?.emissionHolds ?? []) byId.set(hold.emissionId, hold);
-   for (const hold of stored.emissionHolds ?? []) byId.set(hold.emissionId, hold);
-+  const inputTokens =
-+    remainder != null
-+      ? (stored.inputTokens ?? 0) + Math.max(0, remainder.inputTokens ?? 0)
-+      : Math.max(stored.inputTokens ?? 0, proposed?.inputTokens ?? stored.inputTokens ?? 0);
-+  const outputTokens =
-+    remainder != null
-+      ? (stored.outputTokens ?? 0) + Math.max(0, remainder.outputTokens ?? 0)
-+      : Math.max(stored.outputTokens ?? 0, proposed?.outputTokens ?? stored.outputTokens ?? 0);
-   return {
--    ...proposed,
--    inputTokens: Math.max(stored.inputTokens ?? 0, proposed.inputTokens ?? 0),
--    outputTokens: Math.max(stored.outputTokens ?? 0, proposed.outputTokens ?? 0),
--    cacheTokens: Math.max(stored.cacheTokens ?? 0, proposed.cacheTokens ?? 0),
--    reasoningTokens: Math.max(stored.reasoningTokens ?? 0, proposed.reasoningTokens ?? 0),
--    segmentCalls: Math.max(stored.segmentCalls ?? 0, proposed.segmentCalls ?? 0),
-+    ...(proposed ?? stored),
-+    inputTokens,
-+    outputTokens,
-+    cacheTokens: Math.max(stored.cacheTokens ?? 0, proposed?.cacheTokens ?? 0),
-+    reasoningTokens: Math.max(stored.reasoningTokens ?? 0, proposed?.reasoningTokens ?? 0),
-+    segmentCalls: Math.max(stored.segmentCalls ?? 0, proposed?.segmentCalls ?? 0),
-     usageReconciliation: mergeUsageReconciliation(
-       stored.usageReconciliation,
--      proposed.usageReconciliation,
-+      proposed?.usageReconciliation,
-     ),
-     accountedRestitutionGenerations: [
-       ...new Set([
-         ...(stored.accountedRestitutionGenerations ?? []),
--        ...(proposed.accountedRestitutionGenerations ?? []),
-+        ...(proposed?.accountedRestitutionGenerations ?? []),
-       ]),
-     ],
-     emissionHolds: [...byId.values()],
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts b/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
-index 58c06e18..aa2d176b 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
-@@ -185,6 +185,36 @@ export function carryUnconsumedProbeResources(input: {
-   };
- }
-
-+/**
-+ * Tokens the conductor may still add.
-+ * A reply launched with durableEmission is incorporated by the frontier, not here.
-+ * A probe that never had that context stays in the remainder, once.
-+ */
-+export function segmentTokenRemainder(input: {
-+  replyUsesDurableIncorporation: boolean;
-+  replyInputTokens: number | null;
-+  replyOutputTokens: number | null;
-+  probeAddedInputTokens: number;
-+  probeAddedOutputTokens: number;
-+}): { inputTokens: number | null; outputTokens: number | null } {
-+  const probeIn = Math.max(0, input.probeAddedInputTokens);
-+  const probeOut = Math.max(0, input.probeAddedOutputTokens);
-+  if (input.replyUsesDurableIncorporation) {
-+    return {
-+      inputTokens: probeIn > 0 ? probeIn : null,
-+      outputTokens: probeOut > 0 ? probeOut : null,
-+    };
++function bucket(turnId: string): TurnBucket {
++  let found = turns.get(turnId);
++  if (!found) {
++    found = { active: 0, closed: false, missions: new Map() };
++    turns.set(turnId, found);
 +  }
-+  const replyIn = input.replyInputTokens ?? 0;
-+  const replyOut = input.replyOutputTokens ?? 0;
++  return found;
++}
++
++export function resetMissionRegistersForTests(): void {
++  turns.clear();
++}
++
++/**
++ * Acquire the single child slot synchronously, then start work.
++ * A second call before the first settles is refused. No queue.
++ */
++export function launchSpecialistMission(input: {
++  turnId: string;
++  parentSignal?: AbortSignal;
++  start: (signal: AbortSignal) => Promise<string>;
++}):
++  | { ok: true; missionId: string; state: "RUNNING" }
++  | { ok: false; reason: string } {
++  const turn = bucket(input.turnId);
++  if (turn.closed) return { ok: false, reason: "TURN_CLOSED" };
++  if (input.parentSignal?.aborted) return { ok: false, reason: "CANCELLED" };
++  if (turn.active >= 1) return { ok: false, reason: "SPECIALIST_ALREADY_ACTIVE" };
++  turn.active += 1;
++  const controller = new AbortController();
++  const stop = () => controller.abort();
++  input.parentSignal?.addEventListener("abort", stop, { once: true });
++  const missionId = `msn_${crypto.randomUUID()}`;
++  const mission: Mission = {
++    turnId: input.turnId,
++    state: "RUNNING",
++    controller,
++    promise: Promise.resolve(""),
++  };
++  let started: Promise<string>;
++  try {
++    started = Promise.resolve(input.start(controller.signal));
++  } catch (error) {
++    turn.active = Math.max(0, turn.active - 1);
++    return { ok: false, reason: error instanceof Error ? error.message : "START_FAILED" };
++  }
++  mission.promise = started.then(
++    (text) => {
++      turn.active = Math.max(0, turn.active - 1);
++      if (turn.closed || mission.state === "CANCELLED") {
++        mission.state = "CANCELLED";
++        mission.error = "LATE_RESULT_REJECTED";
++        throw new Error("LATE_RESULT_REJECTED");
++      }
++      mission.state = "COMPLETED";
++      mission.result = text;
++      return text;
++    },
++    (error: unknown) => {
++      turn.active = Math.max(0, turn.active - 1);
++      if (mission.state !== "CANCELLED") {
++        mission.state = controller.signal.aborted ? "CANCELLED" : "FAILED";
++      }
++      mission.error = error instanceof Error ? error.message : "FAILED";
++      throw error;
++    },
++  );
++  void mission.promise.catch(() => undefined);
++  turn.missions.set(missionId, mission);
++  return { ok: true, missionId, state: "RUNNING" };
++}
++
++/** Native child runner. Does not wait for the investigation to finish. */
++export function launchNativeSpecialist(input: {
++  turnId: string;
++  prompt: string;
++  parentSignal?: AbortSignal;
++  model?: string;
++  effort?: "low" | "medium" | "high";
++  maxTurns?: number;
++}):
++  | { ok: true; missionId: string; state: "RUNNING" }
++  | { ok: false; reason: string } {
++  const agent = new Agent({
++    name: "SpecialisteLecture",
++    instructions:
++      "Tu rends des constats sourcés. Tu ne décides pas. Tu ne parles pas au Pilote.",
++    model: input.model ?? "gpt-6-luna",
++    modelSettings: { reasoning: { effort: input.effort ?? "medium" } },
++    tools: [],
++    handoffs: [],
++  });
++  const effort = input.effort ?? "medium";
++  return launchSpecialistMission({
++    turnId: input.turnId,
++    parentSignal: input.parentSignal,
++    start: (signal) =>
++      runWithCognitiveBranchAsync(async () => {
++        const admission = assertSdkInvocationAdmission({
++          kind: "nora.generate_reply",
++          modelId: input.model ?? "gpt-6-luna",
++          effort,
++        });
++        if (!admission.ok) throw new Error(admission.reason);
++        const result = await run(agent, input.prompt, {
++          signal,
++          maxTurns: input.maxTurns ?? SPECIALIST_MAX_TURNS,
++        });
++        const output = result.finalOutput;
++        return typeof output === "string" ? output : JSON.stringify(output ?? "");
++      }),
++  });
++}
++
++export async function recoverSpecialistMission(
++  turnId: string,
++  missionId: string,
++): Promise<
++  | { ok: true; state: MissionState; result?: string; error?: string }
++  | { ok: false; reason: string }
++> {
++  const mission = bucket(turnId).missions.get(missionId);
++  if (!mission || mission.turnId !== turnId) return { ok: false, reason: "UNKNOWN_MISSION" };
++  try {
++    const result = await mission.promise;
++    return { ok: true, state: mission.state, result };
++  } catch {
++    return { ok: true, state: mission.state, error: mission.error };
++  }
++}
++
++export function abandonSpecialistMission(
++  turnId: string,
++  missionId: string,
++): { ok: true; state: MissionState } | { ok: false; reason: string } {
++  const mission = bucket(turnId).missions.get(missionId);
++  if (!mission || mission.turnId !== turnId) return { ok: false, reason: "UNKNOWN_MISSION" };
++  if (mission.state === "RUNNING") {
++    mission.state = "CANCELLED";
++    mission.controller.abort();
++  }
++  return { ok: true, state: mission.state };
++}
++
++/** E3 will call this when the parent turn closes. Late results stay rejected. */
++export async function closeTurnMissions(turnId: string): Promise<void> {
++  const turn = bucket(turnId);
++  turn.closed = true;
++  for (const mission of turn.missions.values()) {
++    if (mission.state === "RUNNING") {
++      mission.state = "CANCELLED";
++      mission.controller.abort();
++    }
++  }
++  await Promise.all([...turn.missions.values()].map((mission) => mission.promise.catch(() => undefined)));
++}
++
++export function listTurnMissions(turnId: string): Array<{ missionId: string; state: MissionState }> {
++  return [...bucket(turnId).missions.entries()].map(([missionId, mission]) => ({
++    missionId,
++    state: mission.state,
++  }));
++}
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/git-read-tools.ts b/projects/sfia-studio-next/web/src/domains/conversation/git-read-tools.ts
+index 8906a254..39124886 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/git-read-tools.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/git-read-tools.ts
+@@ -71,6 +71,77 @@ function budgetExhaustedPayload() {
+  * Structured read outcomes for Nora — never authority for D6/D7 publication.
+  * FILE_ABSENT means path missing under a verified ref tip; it does not authorize write.
+  */
++/** One textual Git page. Default and maximum, aligned with the D4 window. */
++export const GIT_FILE_READ_MAX_CHARS = 64_000;
++
++export type GitTextPage =
++  | { ok: false; status: "INVALID_REQUEST"; reason: string }
++  | {
++      ok: true;
++      excerpt: string;
++      charOffset: number;
++      charsReturned: number;
++      totalChars: number;
++      nextCharOffset: number | null;
++      coverage: "COMPLETE" | "PARTIAL";
++    };
++
++/** A continuation stays on the commit and blob already observed. */
++export function gitReadVersionContinuity(input: {
++  commitSha?: string | null;
++  blobSha?: string | null;
++  continuationCommitSha?: string;
++  expectedBlobSha?: string;
++}): "OK" | "VERSION_MOVED" | "BLOB_MISMATCH" | "VERSION_UNRESOLVED" {
++  if (input.continuationCommitSha) {
++    if (!input.commitSha) return "VERSION_UNRESOLVED";
++    if (input.continuationCommitSha.toLowerCase() !== input.commitSha.toLowerCase()) {
++      return "VERSION_MOVED";
++    }
++  }
++  if (input.expectedBlobSha) {
++    if (!input.blobSha) return "VERSION_UNRESOLVED";
++    if (input.expectedBlobSha.toLowerCase() !== input.blobSha.toLowerCase()) {
++      return "BLOB_MISMATCH";
++    }
++  }
++  return "OK";
++}
++
++/** Slice a file already read at one immutable version. Does not invent a length. */
++export function pageGitTextRead(input: {
++  content: string;
++  charOffset?: number;
++  maxChars?: number;
++  remainingChars: number;
++}): GitTextPage {
++  const offset = input.charOffset ?? 0;
++  if (!Number.isInteger(offset) || offset < 0 || offset > input.content.length) {
++    return { ok: false, status: "INVALID_REQUEST", reason: "charOffset hors du fichier" };
++  }
++  const asked = input.maxChars ?? GIT_FILE_READ_MAX_CHARS;
++  if (!Number.isInteger(asked) || asked < 1 || asked > GIT_FILE_READ_MAX_CHARS) {
++    return { ok: false, status: "INVALID_REQUEST", reason: "taille de lecture invalide" };
++  }
++  const room = Math.max(0, Math.floor(input.remainingChars));
++  if (room < 1 && offset < input.content.length) {
++    return { ok: false, status: "INVALID_REQUEST", reason: "budget de lecture insuffisant" };
++  }
++  const take = Math.min(asked, room, input.content.length - offset);
++  const excerpt = input.content.slice(offset, offset + take);
++  const next = offset + excerpt.length;
++  const done = next >= input.content.length;
 +  return {
-+    inputTokens:
-+      input.replyInputTokens == null && probeIn === 0 ? null : replyIn + probeIn,
-+    outputTokens:
-+      input.replyOutputTokens == null && probeOut === 0 ? null : replyOut + probeOut,
++    ok: true,
++    excerpt,
++    charOffset: offset,
++    charsReturned: excerpt.length,
++    totalChars: input.content.length,
++    nextCharOffset: done ? null : next,
++    coverage: done ? "COMPLETE" : "PARTIAL",
 +  };
 +}
 +
- /**
-  * C18 — merge determining questions from structured qualification only.
-  * Never invent ANSWERED from user prose or absence of clarifications[].
-@@ -1846,6 +1876,7 @@ export async function runNoraCognitiveTurn(
-           },
-         };
-       }
-+      let replyUsesDurableIncorporation = false;
-       let probeCarry = carryUnconsumedProbeResources({
-         workInputTokens: work.resources.inputTokens ?? 0,
-         workOutputTokens: work.resources.outputTokens ?? 0,
-@@ -1940,13 +1971,17 @@ export async function runNoraCognitiveTurn(
-               usageReconciliationFlags(work.resources).partialUnreconciled,
-             emissionHolds: work.resources.emissionHolds,
-           },
--          durableEmission: work.ownerToken
--            ? {
--                pilotId: input.pilotId,
--                workId: work.id,
--                ownerToken: work.ownerToken,
--              }
--            : null,
-+          durableEmission: (() => {
-+            const context = work.ownerToken
-+              ? {
-+                  pilotId: input.pilotId,
-+                  workId: work.id,
-+                  ownerToken: work.ownerToken,
-+                }
-+              : null;
-+            replyUsesDurableIncorporation = context != null;
-+            return context;
-+          })(),
-           continuityStudio: buildStudioContinuityFromWork(
-             work,
-             {
-@@ -2061,6 +2096,13 @@ export async function runNoraCognitiveTurn(
-       // segment inside the conductor.
-       const continueWork = false;
-       const usage = usageFromReply(reply);
-+      const remainder = segmentTokenRemainder({
-+        replyUsesDurableIncorporation,
-+        replyInputTokens: usage.inputTokens,
-+        replyOutputTokens: usage.outputTokens,
-+        probeAddedInputTokens: probeCarry.addedInputTokens,
-+        probeAddedOutputTokens: probeCarry.addedOutputTokens,
+ export type GitReadToolStatus =
+   | "AVAILABLE"
+   | "FILE_ABSENT"
+@@ -314,6 +385,10 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
+         repositoryId: z.string(),
+         path: z.string(),
+         ref: z.string(),
++        charOffset: z.number().int().min(0).optional(),
++        maxChars: z.number().int().min(1).max(GIT_FILE_READ_MAX_CHARS).optional(),
++        continuationCommitSha: z.string().optional(),
++        expectedBlobSha: z.string().optional(),
+       }),
+       execute: async (args) => {
+         if (gitCallsRemaining(scope) <= 0) {
+@@ -493,12 +568,39 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
+             return { ...payload, charsCharged };
+           }
+
+-          const max = Math.min(8000, scope.budget.remainingChars);
+-          const excerpt = result.content.slice(0, max);
++          const version = gitReadVersionContinuity({
++            commitSha: prov.commitSha,
++            blobSha: prov.blobSha,
++            continuationCommitSha: args.continuationCommitSha,
++            expectedBlobSha: args.expectedBlobSha,
++          });
++          if (version !== "OK") {
++            return {
++              status: "INVALID_REQUEST" as const,
++              reason: version,
++              requestedRef: args.ref,
++              commitSha: prov.commitSha,
++              blobSha: prov.blobSha,
++            };
++          }
++          const page = pageGitTextRead({
++            content: result.content,
++            charOffset: args.charOffset,
++            maxChars: args.maxChars,
++            remainingChars: scope.budget.remainingChars,
++          });
++          if (!page.ok) {
++            return { status: page.status, reason: page.reason };
++          }
++          const excerpt = page.excerpt;
+           const payload = {
+             status: "AVAILABLE" as const,
+             contentKind: result.contentKind,
+             excerpt,
++            charOffset: page.charOffset,
++            charsReturned: page.charsReturned,
++            totalChars: page.totalChars,
++            nextCharOffset: page.nextCharOffset,
+             provenance: {
+               owner: prov.owner,
+               fullName: prov.fullName,
+@@ -522,7 +624,7 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
+                 "Use permalink only when commitShaVerified is true; otherwise state that no commit permalink is available.",
+             },
+             authorityReminder: result.authorityReminder,
+-            coverage: (excerpt.length < result.content.length ? "PARTIAL" : "COMPLETE") as ToolCoverage,
++            coverage: page.coverage,
+           };
+           const charsCharged = chargeBudget(scope, payload);
+           noteGitToolSource(scope, {
+@@ -532,7 +634,9 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
+             path: args.path,
+             sha: prov.commitSha,
+             ranges:
+-              payload.coverage === "PARTIAL" ? [`0-${excerpt.length}`] : undefined,
++              payload.coverage === "PARTIAL"
++                ? [`${page.charOffset}-${page.charOffset + page.charsReturned}`]
++                : undefined,
+             notes: prov.blobSha
+               ? `commit ${prov.commitSha} ; blob ${prov.blobSha}`
+               : payload.coverage === "PARTIAL"
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
+index 3292764a..5109a998 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
+@@ -1390,6 +1390,8 @@ async function runLiveWithToolsInner(
+       });
+       tools = [...tools, ...gitTools];
+     }
++    // The independent mission stays off this list until E3.
++    // The synchronous specialist remains the only nominal delegation.
+     const { buildReadOnlySpecialistTool } = await import("./cognitive-delegation");
+     tools = [
+       ...tools,
+diff --git a/projects/sfia-studio-next/web/tests/integration/independent-cognitive-delegation.integration.test.ts b/projects/sfia-studio-next/web/tests/integration/independent-cognitive-delegation.integration.test.ts
+new file mode 100644
+index 00000000..8c9829fb
+--- /dev/null
++++ b/projects/sfia-studio-next/web/tests/integration/independent-cognitive-delegation.integration.test.ts
+@@ -0,0 +1,190 @@
++/**
++ * E2 central proof: a real parent Runner continues a provider call
++ * while a real child Runner is still inside its own provider call.
++ */
++import { createHash } from "node:crypto";
++import { afterEach, describe, expect, it } from "vitest";
++import {
++  assertSdkInvocationAdmission,
++  beginCampaignEnvelope,
++  bindCognitiveResourceGuard,
++  createFrontierAwareFetch,
++  currentCognitiveResourceGuard,
++  ensureFrontierOpenAIClientInstalled,
++  getFrontierAlsStore,
++  runWithProviderEmissionStoreAsync,
++  __resetFrontierOpenAIClientInstallForTests,
++  __resetProviderEmissionFrontierForTests,
++} from "@/domains/conversation/provider-emission-frontier";
++import {
++  launchNativeSpecialist,
++  recoverSpecialistMission,
++  resetMissionRegistersForTests,
++} from "@/domains/conversation/cognitive-mission";
++
++const TEST_KEY = "sk-test-independent-delegation-eeeeeeeeeeee";
++const TEST_FP = createHash("sha256").update(TEST_KEY, "utf8").digest("hex").slice(0, 16);
++const MODEL = "gpt-6.1-terra";
++
++function responsesBody(id: string, output: unknown[]) {
++  return JSON.stringify({
++    id,
++    object: "response",
++    status: "completed",
++    model: MODEL,
++    output,
++    usage: { input_tokens: 20, output_tokens: 10 },
++  });
++}
++
++describe("independent specialist runner", () => {
++  afterEach(() => {
++    resetMissionRegistersForTests();
++    __resetProviderEmissionFrontierForTests();
++    __resetFrontierOpenAIClientInstallForTests();
++  });
++
++  it("keeps the child provider call open while the parent continues", async () => {
++    await runWithProviderEmissionStoreAsync(async () => {
++      beginCampaignEnvelope({
++        campaignId: "camp-e2-overlap",
++        maxHttpAttempts: 8,
++        maxOutputTokensPerRequest: 512,
++        maxInputTokensPerRequest: 50_000,
++        required: true,
 +      });
-       const production = documentProductionFromReply(
-         work,
-         reply,
-@@ -2077,14 +2119,8 @@ export async function runNoraCognitiveTurn(
-         technicalFailure,
-         technicalBoundary,
-         resourcesDelta: {
--          inputTokens:
--            usage.inputTokens == null && probeCarry.addedInputTokens === 0
--              ? null
--              : (usage.inputTokens ?? 0) + probeCarry.addedInputTokens,
--          outputTokens:
--            usage.outputTokens == null && probeCarry.addedOutputTokens === 0
--              ? null
--              : (usage.outputTokens ?? 0) + probeCarry.addedOutputTokens,
-+          inputTokens: remainder.inputTokens,
-+          outputTokens: remainder.outputTokens,
-           reasoningTokens: usage.reasoningTokens,
-           // cachedInputTokens in limits only — do not double-count in token budget
-           cacheTokens: usage.cachedInputTokens,
-@@ -2099,11 +2135,13 @@ export async function runNoraCognitiveTurn(
-             : undefined,
-           usageReconciliation: probeCarry.unknownUnreconciled
-             ? "UNRECONCILED"
--            : nextUsageReconciliation(
--                undefined,
--                usage.inputTokens,
--                usage.outputTokens,
--              ),
-+            : replyUsesDurableIncorporation
-+              ? undefined
-+              : nextUsageReconciliation(
-+                  undefined,
-+                  usage.inputTokens,
-+                  usage.outputTokens,
-+                ),
-           limits: [
-             ...(probeCarry.unknownUnreconciled || probeCarry.partialUnreconciled
-               ? ["COGNITIVE_USAGE_UNRECONCILED"]
++      bindCognitiveResourceGuard(null);
++      const parentAdmission = assertSdkInvocationAdmission({
++        kind: "nora.generate_reply",
++        modelId: MODEL,
++        effort: "medium",
++      });
++      if (!parentAdmission.ok) throw new Error(parentAdmission.reason);
++      const prev = { ...process.env };
++      Object.assign(process.env, {
++        STUDIO_LANE: "DEV",
++        SFIA_COG_PROVISIONAL_POLICY: "v0.2",
++        OPENAI_API_KEY: TEST_KEY,
++        SFIA_OPENAI_EXPECTED_KEY_FP: TEST_FP,
++      });
++      try {
++        let releaseChild = () => undefined;
++        const childHold = new Promise<void>((resolve) => {
++          releaseChild = resolve;
++        });
++        let childEntered = () => undefined;
++        const childInProvider = new Promise<void>((resolve) => {
++          childEntered = resolve;
++        });
++        let parentCalls = 0;
++        let childWaiting = false;
++        let overlap = false;
++        let overlapInFlight = 0;
++        let missionId = "";
++
++        const transport = (async (input: RequestInfo | URL) => {
++          const url = String(input);
++          if (url.includes("/input_tokens")) {
++            return new Response(
++              JSON.stringify({ object: "response.input_tokens", input_tokens: 40 }),
++              { status: 200, headers: { "content-type": "application/json" } },
++            );
++          }
++          const role = getFrontierAlsStore()?.invocationRole;
++          if (role === "child") {
++            childWaiting = true;
++            childEntered();
++            await childHold;
++            childWaiting = false;
++            return new Response(
++              responsesBody("resp_child", [
++                {
++                  type: "message",
++                  role: "assistant",
++                  content: [{ type: "output_text", text: "constat enfant" }],
++                },
++              ]),
++              { status: 200, headers: { "content-type": "application/json" } },
++            );
++          }
++          parentCalls += 1;
++          if (parentCalls === 1) {
++            return new Response(
++              responsesBody("resp_parent_tool", [
++                {
++                  type: "function_call",
++                  call_id: "call_launch_1",
++                  name: "lancer_mission_lecture",
++                  arguments: "{}",
++                },
++              ]),
++              { status: 200, headers: { "content-type": "application/json" } },
++            );
++          }
++          overlap = childWaiting;
++          overlapInFlight = currentCognitiveResourceGuard()?.inFlight ?? 0;
++          return new Response(
++            responsesBody("resp_parent_next", [
++              {
++                type: "message",
++                role: "assistant",
++                content: [{ type: "output_text", text: "je poursuis" }],
++              },
++            ]),
++            { status: 200, headers: { "content-type": "application/json" } },
++          );
++        }) as typeof fetch;
++
++        await ensureFrontierOpenAIClientInstalled({
++          forceReinstall: true,
++          fetch: transport,
++          maxRetries: 0,
++        });
++        const { Agent, tool, run, setDefaultOpenAIClient } = await import("@openai/agents");
++        const OpenAI = (await import("openai")).default;
++        setDefaultOpenAIClient(
++          new OpenAI({
++            apiKey: TEST_KEY,
++            fetch: createFrontierAwareFetch(transport),
++            maxRetries: 0,
++          }) as never,
++        );
++
++        const launch = tool({
++          name: "lancer_mission_lecture",
++          description: "Lance une mission de lecture et rend la main",
++          parameters: { type: "object", properties: {}, additionalProperties: false },
++          execute: async () => {
++            const handle = launchNativeSpecialist({
++              turnId: "turn-e2",
++              prompt: "constate",
++              model: MODEL,
++              effort: "medium",
++            });
++            if (handle.ok) missionId = handle.missionId;
++            await childInProvider;
++            return JSON.stringify(handle);
++          },
++        });
++        const parent = new Agent({
++          name: "Nora",
++          instructions: "Tu peux lancer une mission de lecture.",
++          model: MODEL,
++          tools: [launch],
++        });
++
++        const result = await run(parent, "question", { maxTurns: 3 });
++        expect(overlap).toBe(true);
++        expect(overlapInFlight).toBeGreaterThanOrEqual(1);
++        expect(String(result.finalOutput)).toContain("je poursuis");
++        releaseChild();
++        const recovered = await recoverSpecialistMission("turn-e2", missionId);
++        expect(recovered).toMatchObject({ ok: true, state: "COMPLETED", result: "constat enfant" });
++        const again = await recoverSpecialistMission("turn-e2", missionId);
++        expect(again).toEqual(recovered);
++      } finally {
++        Object.assign(process.env, prev);
++      }
++    });
++  });
++});
+diff --git a/projects/sfia-studio-next/web/tests/unit/cognitive-delegation.test.ts b/projects/sfia-studio-next/web/tests/unit/cognitive-delegation.test.ts
+index 432c4bf4..2e5cc3ef 100644
+--- a/projects/sfia-studio-next/web/tests/unit/cognitive-delegation.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/cognitive-delegation.test.ts
+@@ -135,6 +135,35 @@ describe("read-only specialist admission", () => {
+     }));
+     expect(String(bothMain)).toContain("diff");
+     expect(reads).toBe(3);
++    const listing = tool({
++      name: "list_git_directory",
++      description: "list",
++      parameters: z.object({ repositoryId: z.string() }),
++      execute: async () => {
++        reads += 1;
++        return "tree";
++      },
++    });
++    const fileLimited = fenceSpecialistTool(listing, ["repo_ok:src/a.ts"]);
++    const pathless = await fileLimited.invoke?.({}, JSON.stringify({ repositoryId: "repo_ok" }));
++    expect(String(pathless)).toContain("SPECIALIST_REF_OUT_OF_SCOPE");
++    expect(reads).toBe(3);
++    const pull = tool({
++      name: "read_git_pull_request",
++      description: "pr",
++      parameters: z.object({ repositoryId: z.string(), pullNumber: z.number() }),
++      execute: async () => {
++        reads += 1;
++        return "pr";
++      },
++    });
++    const commitLimited = fenceSpecialistTool(pull, ["repo_ok@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]);
++    const wholePr = await commitLimited.invoke?.(
++      {},
++      JSON.stringify({ repositoryId: "repo_ok", pullNumber: 12 }),
++    );
++    expect(String(wholePr)).toContain("SPECIALIST_REF_OUT_OF_SCOPE");
++    expect(reads).toBe(3);
+     expect(READ_ONLY_SPECIALIST_TOOL).toBe("consulter_specialiste_lecture");
+   });
+
+diff --git a/projects/sfia-studio-next/web/tests/unit/cognitive-mission.test.ts b/projects/sfia-studio-next/web/tests/unit/cognitive-mission.test.ts
+new file mode 100644
+index 00000000..1bf9de03
+--- /dev/null
++++ b/projects/sfia-studio-next/web/tests/unit/cognitive-mission.test.ts
+@@ -0,0 +1,127 @@
++import { afterEach, describe, expect, it } from "vitest";
++import {
++  abandonSpecialistMission,
++  closeTurnMissions,
++  launchSpecialistMission,
++  recoverSpecialistMission,
++  resetMissionRegistersForTests,
++} from "@/domains/conversation/cognitive-mission";
++
++afterEach(() => resetMissionRegistersForTests());
++
++function held(): { promise: Promise<string>; finish: (text: string) => void } {
++  let finish: (text: string) => void = () => undefined;
++  const promise = new Promise<string>((resolve) => {
++    finish = resolve;
++  });
++  return { promise, finish };
++}
++
++describe("specialist mission register", () => {
++  it("refuses a second active mission and returns the same result twice", async () => {
++    const first = held();
++    const launched = launchSpecialistMission({
++      turnId: "turn-a",
++      start: () => first.promise,
++    });
++    const refused = launchSpecialistMission({
++      turnId: "turn-a",
++      start: () => Promise.resolve("other"),
++    });
++    expect(launched.ok).toBe(true);
++    expect(refused).toEqual({ ok: false, reason: "SPECIALIST_ALREADY_ACTIVE" });
++    first.finish("constat");
++    if (!launched.ok) throw new Error("launch");
++    const recovered = await recoverSpecialistMission("turn-a", launched.missionId);
++    const again = await recoverSpecialistMission("turn-a", launched.missionId);
++    expect(recovered).toMatchObject({ ok: true, state: "COMPLETED", result: "constat" });
++    expect(again).toEqual(recovered);
++    const next = launchSpecialistMission({
++      turnId: "turn-a",
++      start: () => Promise.resolve("suivant"),
++    });
++    expect(next.ok).toBe(true);
++  });
++
++  it("joins one promise from two concurrent recoveries and refuses another turn", async () => {
++    const first = held();
++    let calls = 0;
++    const launched = launchSpecialistMission({
++      turnId: "turn-d",
++      start: () => {
++        calls += 1;
++        return first.promise;
++      },
++    });
++    if (!launched.ok) throw new Error("launch");
++    const left = recoverSpecialistMission("turn-d", launched.missionId);
++    const right = recoverSpecialistMission("turn-d", launched.missionId);
++    first.finish("même");
++    const [a, b] = await Promise.all([left, right]);
++    expect(a).toEqual(b);
++    expect(calls).toBe(1);
++    expect(await recoverSpecialistMission("turn-other", launched.missionId)).toEqual({
++      ok: false,
++      reason: "UNKNOWN_MISSION",
++    });
++  });
++
++  it("stops the child when the parent turn signal aborts", async () => {
++    const parent = new AbortController();
++    let seen: AbortSignal | null = null;
++    const launched = launchSpecialistMission({
++      turnId: "turn-e",
++      parentSignal: parent.signal,
++      start: (signal) =>
++        new Promise<string>((_resolve, reject) => {
++          seen = signal;
++          signal.addEventListener("abort", () => reject(new Error("aborted")));
++        }),
++    });
++    if (!launched.ok) throw new Error("launch");
++    parent.abort();
++    const recovered = await recoverSpecialistMission("turn-e", launched.missionId);
++    expect(seen?.aborted).toBe(true);
++    expect(recovered).toMatchObject({ ok: true, state: "CANCELLED" });
++  });
++
++  it("rejects a late result after the turn closes", async () => {
++    const first = held();
++    const launched = launchSpecialistMission({
++      turnId: "turn-b",
++      start: () => first.promise,
++    });
++    if (!launched.ok) throw new Error("launch");
++    const closing = closeTurnMissions("turn-b");
++    first.finish("trop tard");
++    await closing;
++    const recovered = await recoverSpecialistMission("turn-b", launched.missionId);
++    expect(recovered).toMatchObject({ ok: true, state: "CANCELLED", error: "LATE_RESULT_REJECTED" });
++  });
++
++  it("abandon is idempotent and an unknown mission is refused", async () => {
++    const first = held();
++    const launched = launchSpecialistMission({
++      turnId: "turn-c",
++      start: (signal) =>
++        new Promise<string>((_resolve, reject) => {
++          signal.addEventListener("abort", () => reject(new Error("aborted")));
++        }),
++    });
++    if (!launched.ok) throw new Error("launch");
++    expect(abandonSpecialistMission("turn-c", launched.missionId).ok).toBe(true);
++    expect(abandonSpecialistMission("turn-c", launched.missionId)).toMatchObject({
++      ok: true,
++      state: "CANCELLED",
++    });
++    await expect(recoverSpecialistMission("turn-c", "missing")).resolves.toEqual({
++      ok: false,
++      reason: "UNKNOWN_MISSION",
++    });
++    expect(abandonSpecialistMission("other", launched.missionId)).toEqual({
++      ok: false,
++      reason: "UNKNOWN_MISSION",
++    });
++    void first;
++  });
++});
+diff --git a/projects/sfia-studio-next/web/tests/unit/git-text-page.test.ts b/projects/sfia-studio-next/web/tests/unit/git-text-page.test.ts
+new file mode 100644
+index 00000000..b077736d
+--- /dev/null
++++ b/projects/sfia-studio-next/web/tests/unit/git-text-page.test.ts
+@@ -0,0 +1,69 @@
++import { describe, expect, it } from "vitest";
++import {
++  GIT_FILE_READ_MAX_CHARS,
++  gitReadVersionContinuity,
++  pageGitTextRead,
++} from "@/domains/conversation/git-read-tools";
++
++describe("git text page", () => {
++  it("returns a short file in one page", () => {
++    const page = pageGitTextRead({ content: "abcd", remainingChars: 300_000 });
++    expect(page.ok && page.coverage).toBe("COMPLETE");
++    expect(page.ok && page.excerpt).toBe("abcd");
++    expect(page.ok && page.nextCharOffset).toBeNull();
++  });
++
++  it("pages a file larger than 64 000 and continues at the exact offset", () => {
++    const content = "x".repeat(100_000);
++    const first = pageGitTextRead({ content, remainingChars: 300_000 });
++    expect(first.ok && first.charsReturned).toBe(GIT_FILE_READ_MAX_CHARS);
++    expect(first.ok && first.nextCharOffset).toBe(64_000);
++    const last = pageGitTextRead({
++      content,
++      charOffset: 64_000,
++      remainingChars: 300_000,
++    });
++    expect(last.ok && last.charsReturned).toBe(36_000);
++    expect(last.ok && last.coverage).toBe("COMPLETE");
++    expect(last.ok && last.nextCharOffset).toBeNull();
++  });
++
++  it("returns a 20 000 character file in one page when the budget allows", () => {
++    const page = pageGitTextRead({ content: "z".repeat(20_000), remainingChars: 300_000 });
++    expect(page.ok && page.coverage).toBe("COMPLETE");
++    expect(page.ok && page.charsReturned).toBe(20_000);
++  });
++
++  it("honors a smaller explicit size", () => {
++    const page = pageGitTextRead({
++      content: "y".repeat(20_000),
++      maxChars: 10_000,
++      remainingChars: 300_000,
++    });
++    expect(page.ok && page.charsReturned).toBe(10_000);
++    expect(page.ok && page.nextCharOffset).toBe(10_000);
++  });
++
++  it("keeps a continuation on the same commit and refuses a moved branch or another blob", () => {
++    expect(
++      gitReadVersionContinuity({
++        commitSha: "abc",
++        blobSha: "blob1",
++        continuationCommitSha: "abc",
++        expectedBlobSha: "blob1",
++      }),
++    ).toBe("OK");
++    expect(gitReadVersionContinuity({ commitSha: "def", continuationCommitSha: "abc" })).toBe(
++      "VERSION_MOVED",
++    );
++    expect(gitReadVersionContinuity({ continuationCommitSha: "abc" })).toBe("VERSION_UNRESOLVED");
++    expect(gitReadVersionContinuity({ commitSha: "abc", blobSha: "blob2", expectedBlobSha: "blob1" })).toBe(
++      "BLOB_MISMATCH",
++    );
++  });
++
++  it("refuses an offset past the file and a budget that cannot return a page", () => {
++    expect(pageGitTextRead({ content: "abc", charOffset: 4, remainingChars: 100 }).ok).toBe(false);
++    expect(pageGitTextRead({ content: "abc", remainingChars: 0 }).ok).toBe(false);
++  });
++});
 ```
+
+## 17. Instruction ChatGPT
+
+Avant de répondre à Morris, lire sfia/review-handoff:sfia-review-handoff/latest-chatgpt-review.md au SHA publié par ce handoff. Consulter feat/next-parallel-cognitive-delegation à 24d597a456ee7441241a0c671c901856d01abcfb. Confronter au suivi v0.8 à 8b464ceda593331d6bc6c9f0d1e0a7fb57726ec3, sections 3.13 et 4. Ne pas autoriser E3. Ne pas rouvrir E1 sans un défaut causé par ce cycle. Restituer la capacité réellement construite, la preuve de chevauchement, les sept travaux, les réserves, le verdict indépendant, les dépendances utiles à E3, et la décision demandée à Morris.
