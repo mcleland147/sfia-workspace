@@ -635,6 +635,34 @@ function refusalRows(
     .map(([intentId, reason]) => ({ intentId, reason: reason.slice(0, 240) }));
 }
 
+/**
+ * A truncated diagnostic list must not leave a refused intent executable.
+ * Intents whose refusal did not fit, and anything that depends on them, are removed.
+ */
+export function dropUndiagnosedRefusals(
+  q: NoraTurnQualification,
+  mustRefuse: Iterable<string>,
+): void {
+  const diagnosed = new Set((q.intentAdmissionRefusals ?? []).map((row) => row.intentId));
+  const missing = new Set<string>();
+  for (const id of mustRefuse) {
+    if (!diagnosed.has(id)) missing.add(id);
+  }
+  if (missing.size === 0) return;
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const intent of q.intents) {
+      if (missing.has(intent.id)) continue;
+      if (intent.dependsOn.some((dep) => missing.has(dep))) {
+        missing.add(intent.id);
+        grew = true;
+      }
+    }
+  }
+  q.intents = q.intents.filter((intent) => !missing.has(intent.id));
+}
+
 /** Drop intents that depend on an already refused or missing intent. Edges of the kept set stay. */
 function peelBrokenDependencies(
   intents: QualifiedIntentItem[],
@@ -718,6 +746,7 @@ export function acceptConversationalOutput(raw: unknown):
     });
   }
   if (validated.ok) {
+    dropUndiagnosedRefusals(validated.value, refused.keys());
     return {
       ok: true,
       value: validated.value,
@@ -732,6 +761,7 @@ export function acceptConversationalOutput(raw: unknown):
   record.intentAdmissionRefusals = refusalRows(refused);
   const blocked = NoraTurnQualificationSchema.safeParse(record);
   if (blocked.success) {
+    dropUndiagnosedRefusals(blocked.data, refused.keys());
     return { ok: true, value: blocked.data, droppedEffects: true };
   }
   const replyOnly = validateNoraTurnQualification({
@@ -1353,8 +1383,13 @@ export function refuseUnestablishedHumanActs(q: NoraTurnQualification): void {
     });
   }
   if (added.length === 0) return;
+  const intended = new Set([
+    ...(q.intentAdmissionRefusals ?? []).map((row) => row.intentId),
+    ...added.map((row) => row.intentId),
+  ]);
   q.intentAdmissionRefusals = [...(q.intentAdmissionRefusals ?? []), ...added].slice(0, 12);
   expandAdmissionDependencyBlocks(q);
+  dropUndiagnosedRefusals(q, intended);
 }
 
 /** Studio-owned reason kept on the qualification the service actually executes. */
@@ -1396,8 +1431,13 @@ export function applyDocumentProposalIsolation(
     });
   }
   if (added.length > 0) {
+    const intended = new Set([
+      ...(q.intentAdmissionRefusals ?? []).map((row) => row.intentId),
+      ...added.map((row) => row.intentId),
+    ]);
     q.intentAdmissionRefusals = [...(q.intentAdmissionRefusals ?? []), ...added].slice(0, 12);
     expandAdmissionDependencyBlocks(q);
+    dropUndiagnosedRefusals(q, intended);
   }
   return q;
 }

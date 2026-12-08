@@ -152,6 +152,26 @@ describe("applicative validation stays in front of effects", () => {
     expect(effectIntents(accepted.value)).toEqual([]);
   });
 
+  it("does not execute a refused intent that no longer fits in the diagnostic list", () => {
+    const cycle = Array.from({ length: 13 }, (_, index) =>
+      intent(`c${index}`, [`c${(index + 1) % 13}`]),
+    );
+    const accepted = acceptConversationalOutput({
+      replyDraft: "Le texte reste, le graphe non.",
+      intents: cycle,
+    });
+    expect(accepted.ok).toBe(true);
+    if (!accepted.ok) return;
+    expect(accepted.value.replyDraft).toContain("texte");
+    const diagnosed = new Set(
+      (accepted.value.intentAdmissionRefusals ?? []).map((row) => row.intentId),
+    );
+    for (const item of accepted.value.intents) {
+      expect(diagnosed.has(item.id)).toBe(true);
+    }
+    expect(effectIntents(accepted.value)).toEqual([]);
+  });
+
   it("keeps an independent operation when another intent does not parse", () => {
     const accepted = acceptConversationalOutput({
       replyDraft: "Une opération reste valide.",

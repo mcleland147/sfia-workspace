@@ -74,6 +74,25 @@ describe("restitution resource accounting", () => {
     expect(resources.inputTokens).toBe(1040);
     expect(resources.outputTokens).toBe(210);
     expect(row.revision).toBe(5);
+    const durable = JSON.parse(row.resourcesJson) as {
+      accountedRestitutionGenerations?: string[];
+      limits?: string[];
+    };
+    expect(durable.accountedRestitutionGenerations).toContain("gen_restitution_1");
+    await db
+      .update(cognitiveWorks)
+      .set({
+        resourcesJson: JSON.stringify({ ...durable, limits: [] }),
+      })
+      .where(eq(cognitiveWorks.id, workId));
+    const afterDiagnosticLoss = await recordRestitutionResourceDelta({
+      pilotId,
+      workId,
+      generationId: "gen_restitution_1",
+      inputTokens: 40,
+      outputTokens: 10,
+    });
+    expect(afterDiagnosticLoss.reason).toBe("DUPLICATE");
 
     await db
       .update(cognitiveWorks)
@@ -108,6 +127,11 @@ describe("restitution resource accounting", () => {
     const row = (
       await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId))
     )[0]!;
-    expect(JSON.parse(row.resourcesJson).inputTokens).toBe(1000);
+    const stored = JSON.parse(row.resourcesJson) as {
+      inputTokens: number;
+      usageReconciliation?: string;
+    };
+    expect(stored.inputTokens).toBe(1000);
+    expect(stored.usageReconciliation).toBe("UNKNOWN");
   });
 });

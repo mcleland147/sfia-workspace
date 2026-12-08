@@ -25,7 +25,11 @@ import {
   type QualifiedDocumentAct,
 } from "./document-act";
 import { runNoraCognitiveTurn } from "./run-nora-cognitive-turn";
-import { getCognitiveWork } from "./cognitive-work";
+import {
+  getCognitiveWork,
+  markCognitiveUsageReconciliation,
+  usageReconciliationFlags,
+} from "./cognitive-work";
 import { TURN_RUNNING_STALE_MS, turnClock } from "./turn-command";
 import {
   applicativeFactsForNora,
@@ -1182,7 +1186,9 @@ export async function continueAfterProjectCreated(input: {
             mission = { ...mission, restitution: "PENDING" };
           }
         }
-        const limits = carried?.resources.limits ?? [];
+        const reconciliation = carried
+          ? usageReconciliationFlags(carried.resources)
+          : { unknownUnreconciled: false, partialUnreconciled: false };
         const continued = carried || !reply.conductor?.workId
           ? await cognitiveContinueFromFacts({
           userText:
@@ -1197,8 +1203,8 @@ export async function continueAfterProjectCreated(input: {
                 inputTokens: carried.resources.inputTokens ?? 0,
                 outputTokens: carried.resources.outputTokens ?? 0,
                 segmentCalls: carried.resources.segmentCalls ?? 0,
-                unknownUnreconciled: limits.includes("COGNITIVE_USAGE_UNRECONCILED"),
-                partialUnreconciled: limits.includes("COGNITIVE_USAGE_PARTIAL"),
+                unknownUnreconciled: reconciliation.unknownUnreconciled,
+                partialUnreconciled: reconciliation.partialUnreconciled,
               }
             : null,
           usageIdentity: {
@@ -1220,6 +1226,19 @@ export async function continueAfterProjectCreated(input: {
           }
         } else {
           mission = { ...mission, restitution: "PENDING" };
+        }
+        if (carried && continued?.streamingNotes?.includes("COGNITIVE_USAGE_UNKNOWN")) {
+          await markCognitiveUsageReconciliation({
+            pilotId: input.pilotId,
+            workId: carried.id,
+            state: "UNKNOWN",
+          });
+        } else if (carried && continued?.streamingNotes?.includes("COGNITIVE_USAGE_UNRECONCILED")) {
+          await markCognitiveUsageReconciliation({
+            pilotId: input.pilotId,
+            workId: carried.id,
+            state: "UNRECONCILED",
+          });
         }
       } catch {
         mission = { ...mission, restitution: "PENDING" };

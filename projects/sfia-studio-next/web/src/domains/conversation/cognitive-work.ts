@@ -38,6 +38,13 @@ export type CognitiveResources = {
   webCalls?: number;
   durationMs?: number;
   limits?: string[];
+  /**
+   * Generations already folded into these counters.
+   * Distinct from the bounded diagnostic list.
+   */
+  accountedRestitutionGenerations?: string[];
+  /** Opposable reconciliation of the counters above. Absent means not flagged. */
+  usageReconciliation?: "RECONCILED" | "UNKNOWN" | "PARTIAL" | "UNRECONCILED";
 };
 
 export type CognitiveProductionState = {
@@ -616,12 +623,18 @@ export async function recordRestitutionResourceDelta(input: {
   durationMs?: number | null;
 }): Promise<{ recorded: boolean; reason: "RECORDED" | "DUPLICATE" | "USAGE_UNKNOWN" | "REVISION_CONFLICT" }> {
   if (input.inputTokens == null && input.outputTokens == null) {
+    await markCognitiveUsageReconciliation({
+      pilotId: input.pilotId,
+      workId: input.workId,
+      state: "UNKNOWN",
+    });
     return { recorded: false, reason: "USAGE_UNKNOWN" };
   }
   const marker = `RESTITUTION_USAGE:${input.generationId}`;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const current = await getCognitiveWork({ pilotId: input.pilotId, workId: input.workId });
-    if ((current.resources.limits ?? []).includes(marker)) {
+    const accounted = current.resources.accountedRestitutionGenerations ?? [];
+    if (accounted.includes(input.generationId) || (current.resources.limits ?? []).includes(marker)) {
       return { recorded: true, reason: "DUPLICATE" };
     }
     const resources = accumulateResources(current.resources, {
@@ -629,8 +642,10 @@ export async function recordRestitutionResourceDelta(input: {
       outputTokens: input.outputTokens,
       reasoningTokens: input.reasoningTokens ?? undefined,
       durationMs: input.durationMs ?? undefined,
-      limits: ["RESTITUTION_USAGE_INCLUDED", marker],
+      limits: ["RESTITUTION_USAGE_INCLUDED"],
+      usageReconciliation: "RECONCILED",
     });
+    resources.accountedRestitutionGenerations = [...accounted, input.generationId];
     const updated = await db
       .update(cognitiveWorks)
       .set({
@@ -648,7 +663,45 @@ export async function recordRestitutionResourceDelta(input: {
       .returning({ id: cognitiveWorks.id });
     if (updated[0]) return { recorded: true, reason: "RECORDED" };
   }
+  await markCognitiveUsageReconciliation({
+    pilotId: input.pilotId,
+    workId: input.workId,
+    state: "UNRECONCILED",
+  });
   return { recorded: false, reason: "REVISION_CONFLICT" };
+}
+
+/** Flag the work without changing its counters. Retries on revision conflict. */
+export async function markCognitiveUsageReconciliation(input: {
+  pilotId: string;
+  workId: string;
+  state: "UNKNOWN" | "PARTIAL" | "UNRECONCILED" | "RECONCILED";
+}): Promise<boolean> {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const current = await getCognitiveWork({ pilotId: input.pilotId, workId: input.workId });
+    if (current.resources.usageReconciliation === input.state) return true;
+    const resources: CognitiveResources = {
+      ...current.resources,
+      usageReconciliation: input.state,
+    };
+    const updated = await db
+      .update(cognitiveWorks)
+      .set({
+        resourcesJson: JSON.stringify(resources),
+        revision: current.revision + 1,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(cognitiveWorks.id, input.workId),
+          eq(cognitiveWorks.ownerPilotId, input.pilotId),
+          eq(cognitiveWorks.revision, current.revision),
+        ),
+      )
+      .returning({ id: cognitiveWorks.id });
+    if (updated[0]) return true;
+  }
+  return false;
 }
 
 /** Accumulate global resource counters — never reset between segments. */
@@ -670,6 +723,24 @@ export function accumulateResources(
     webCalls: (current.webCalls ?? 0) + (delta.webCalls ?? 0),
     durationMs: (current.durationMs ?? 0) + (delta.durationMs ?? 0),
     limits: [...(current.limits ?? []), ...(delta.limits ?? [])].slice(-40),
+    accountedRestitutionGenerations: current.accountedRestitutionGenerations,
+    usageReconciliation: delta.usageReconciliation ?? current.usageReconciliation,
+  };
+}
+
+export function usageReconciliationFlags(resources: CognitiveResources): {
+  unknownUnreconciled: boolean;
+  partialUnreconciled: boolean;
+} {
+  const limits = resources.limits ?? [];
+  const state = resources.usageReconciliation;
+  return {
+    unknownUnreconciled:
+      limits.includes("COGNITIVE_USAGE_UNRECONCILED") ||
+      state === "UNKNOWN" ||
+      state === "UNRECONCILED",
+    partialUnreconciled:
+      limits.includes("COGNITIVE_USAGE_PARTIAL") || state === "PARTIAL",
   };
 }
 

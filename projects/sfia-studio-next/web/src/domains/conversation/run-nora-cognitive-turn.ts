@@ -16,6 +16,7 @@ import {
   cognitiveEnvelopeLimits,
   getCognitiveWork,
   listCognitiveWorksForPreparation,
+  usageReconciliationFlags,
   type CognitiveProductionState,
   type CognitiveWorkRow,
 } from "./cognitive-work";
@@ -1932,8 +1933,10 @@ export async function runNoraCognitiveTurn(
             segmentCalls: probeCarry.segmentCalls,
             unknownUnreconciled:
               probeCarry.unknownUnreconciled ||
-              (work.resources.limits ?? []).includes("COGNITIVE_USAGE_UNRECONCILED"),
-            partialUnreconciled: probeCarry.partialUnreconciled,
+              usageReconciliationFlags(work.resources).unknownUnreconciled,
+            partialUnreconciled:
+              probeCarry.partialUnreconciled ||
+              usageReconciliationFlags(work.resources).partialUnreconciled,
           },
           continuityStudio: buildStudioContinuityFromWork(
             work,

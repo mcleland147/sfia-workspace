@@ -1,6 +1,12 @@
-## ÉTAT COURANT — 08/12/2026 — complétion de la conduite de Nora
+## ÉTAT COURANT — 08/12/2026 — intégrité des usages et des refus
 
-Base immédiate `9e4bc73dc616cdc23183eed9e54e1752fc5f31fa`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+Base immédiate `9961f52fdb186803a55151e770630946d8fafd22`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+Une restitution dont la comptabilité échoue ou reste inconnue marque le travail (`usageReconciliation`). La reprise de ce travail ne traite plus le cumul comme fiable. L'identité de génération comptée ne dépend plus de la liste de diagnostics bornée à 40. Un refus qui ne tient pas dans les douze motifs n'est pas exécuté : l'intention est retirée. RECETTE n'est pas modifiée. Réception LIVE Morris en attente.
+
+## Checkpoint — 08/12/2026 — complétion de la conduite de Nora
+
+Base immédiate `9e4bc73dc616cdc23183eed9e54e1752fc5f31fa`. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
 
 Studio ne formule plus la question de rattachement. Une réponse ordinaire reste, mais une opération n'est exécutée qu'après le validateur métier existant. La consommation de restitution est écrite sous contrôle de révision, une seule fois par génération. La réserve ne reste ouverte que pour cet appel. RECETTE n'est pas modifiée. Réception LIVE Morris en attente.
 

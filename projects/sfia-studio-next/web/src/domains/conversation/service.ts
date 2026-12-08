@@ -17,7 +17,7 @@ import {
 // db still used by getConversationId / listMessages
 import { newId } from "@/lib/ids";
 import { runNoraCognitiveTurn } from "./run-nora-cognitive-turn";
-import { getCognitiveWork } from "./cognitive-work";
+import { getCognitiveWork, markCognitiveUsageReconciliation, usageReconciliationFlags } from "./cognitive-work";
 import { parseStructuredDossierComposerAttachment } from "./dossier-composer-attachment";
 import {
   authorizedReaderLines,
@@ -5629,13 +5629,13 @@ export async function postUserMessageAndNora(
         if (workId) {
           try {
             const work = await getCognitiveWork({ pilotId, workId });
-            const limits = work.resources.limits ?? [];
+            const reconciliation = usageReconciliationFlags(work.resources);
             carriedResources = {
               inputTokens: work.resources.inputTokens ?? 0,
               outputTokens: work.resources.outputTokens ?? 0,
               segmentCalls: work.resources.segmentCalls ?? 0,
-              unknownUnreconciled: limits.includes("COGNITIVE_USAGE_UNRECONCILED"),
-              partialUnreconciled: limits.includes("COGNITIVE_USAGE_PARTIAL"),
+              unknownUnreconciled: reconciliation.unknownUnreconciled,
+              partialUnreconciled: reconciliation.partialUnreconciled,
             };
           } catch {
             carriedResources = null;
@@ -5669,6 +5669,19 @@ export async function postUserMessageAndNora(
         } else {
           continueFailedAfterEffect = true;
           restitutionPending = true;
+        }
+        if (workId && continued.streamingNotes?.includes("COGNITIVE_USAGE_UNKNOWN")) {
+          await markCognitiveUsageReconciliation({
+            pilotId,
+            workId,
+            state: "UNKNOWN",
+          });
+        } else if (workId && continued.streamingNotes?.includes("COGNITIVE_USAGE_UNRECONCILED")) {
+          await markCognitiveUsageReconciliation({
+            pilotId,
+            workId,
+            state: "UNRECONCILED",
+          });
         }
         }
       } catch {
