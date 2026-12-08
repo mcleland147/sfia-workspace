@@ -1,695 +1,1378 @@
-# Review Pack FULL — SFIA Studio Next
-# Cycle 8 — Delivery — profil Standard — RUN
-# Date : 2026-12-08 05:57 CET (Europe/Paris)
-# Mono-cycle. Réinitialisé. Aucun diagnostic précédent.
+# Review Pack FULL — E1 socle concurrent
+# Cycle 8 Delivery — profil Critical — EVOL
+# Date : 2026-12-08 08:46 CET
+# Mono-cycle. Réinitialisé. Pas de spécialiste nominal.
 
 ## 1. Objectif
 
-Permettre à Nora de consulter un volume conséquent de fichiers Git et de documents internes dans un même travail, et permettre au Pilote d'atteindre la confirmation Oui/Non d'une réalisation Cursor. Corriger la comptabilisation lorsqu'une consommation n'est connue que d'un seul côté. Pas de nouvelle architecture.
+Rendre la frontière fournisseur compatible avec deux branches cognitives simultanées, sans baisser les protections, sans exposer la délégation au Pilote, et sans migration.
 
-## 2. Type de cycle et profil
+## 2. Périmètre
 
-Cycle 8 — Delivery / implémentation. Profil SFIA Standard. Typologie RUN. QA proportionnée. NO RELEASE. Version technique 0.0.0-dev. N06 non autorisé. R6 non démarré. STABLE non disponible. Non adopté.
+IN : admission, réservation atomique, settlement par identité, isolation d'invocation, annulation, consolidation des tentatives, réconciliation monotone, marqueur non écrit, réserve finalizationOnly, trace durable avant contact.
 
-## 3. Arbitrages Morris consommés
+OUT : lancement de spécialiste, registre de missions, pagination Git, heartbeat, E2, E3, E4, migration, RECETTE, dispatch, LIVE facturable.
 
-- Capacités opérationnelles, pour simple, analyse et investigation : 100 appels Git, 50 lectures internes, 300 000 caractères partagés. Ce sont des plafonds disponibles, pas un objectif de consommation.
-- Lecture d'une révision interne : 64 000 caractères par défaut et au maximum par appel. Une demande plus petite reste plus petite. La pagination reste.
-- Approche A conservée pour Exécuter : préparation, confirmation, autorisation humaine, exécution seulement ensuite. Aucun dispatch réel dans ce cycle.
-- Racine DEV déjà configurée : `/tmp/sfia-c12-cursor-live-ws`. Elle est absolue et hors des arbres produit. Le répertoire manquait ; il a été rétabli. La racine RECETTE n'est pas réutilisée.
-- TEST_BOUNDARY, 32 tours SDK, 12 000 tokens de contexte, réserve 12 000, 1 M / 2 M / 120 segments, agents spécialisés et option C : inchangés.
-- Aucune migration, aucune modification RECETTE, aucun push de main, aucune PR, aucun merge.
+## 3. Git
 
-## 4. Local Git Truth Check
+Dépôt mcleland147/sfia-workspace. Branche créée `feat/next-parallel-cognitive-delegation` depuis `7d4e83afb91c42eef13a8162c72d16ac29a07ce1`. Elle n'existait ni en local ni sur origin. Main `48314eb3f66ce4df7d1b7736196da12d78991cce`. Documentaire `1ec7b1136ff71a37b2ebcfac6caf6ecf6dd1d8db`. Handoff précédent `92372e8aeb906173850fbf1145356de9f97532e8`. Worktree de construction propre hors `.tmp-sfia-review/`. DEV servi au départ : PID 20837, build `aJbITGw3sRmXSx-k3_FQP`, SHA `7d4e83af`. RECETTE PID 985, SHA `50c4bce3`, port 3200.
 
-Dépôt `mcleland147/sfia-workspace`, remote `origin`.
-Branche `fix/next-contract-reliability-experience`.
-HEAD initial `2e488ab046abfb62a178e2fdf1a6bdf7b049bb00`, parent `9961f52fdb186803a55151e770630946d8fafd22`, identique à origin avant ce cycle.
-`origin/main` `48314eb3f66ce4df7d1b7736196da12d78991cce`.
-Branche documentaire `docs/next-n05-qualification-consolidated` `063199d5104beff30bf1649b660bfc7cbabb9163` après fetch.
-Handoff avant ce cycle `4eddfc806f0d8321a2ed2df4201152b13399f456`.
-Statut initial : propre, seul `?? .tmp-sfia-review/`. Aucun fichier indexé inattendu.
-DEV écoutait le PID 11079, build `IXUavwkq4cofn6jXq1Gsg`, worktree `sfia-wt-next-dev-2e488ab0`, port 3100.
-RECETTE écoutait le PID 985, SHA `50c4bce3`, port 3200. Divergence RECETTE laissée ouverte.
+Candidat `02ceba9a11035e9db1a6305df1a595f2e7dc7189`, parent `7d4e83af`, identique à origin. Arbres : dépôt `cb4ce3ed609d3e51b3ca9f5457ed497c9b3a7ac0`, Next `610fbdf13ec81b53c14298aee8a6cc389818345e`, web `8100a3c5893072214021acbc628b43ea87345571`, src `5e6ed79f589fb1ec0f8a97d132aa51835442b272`.
 
-## 5. Sources lues
+## 4. Sources
 
-- Politique et outils lus dans le code courant, pas seulement dans le diagnostic : `cognitive-policy.ts`, `d4-read-tools.ts`, `cognitive-work.ts`, `git-read-tools.ts` (fenêtre de fichier), `workspace-resolver.ts`, `qualify-dev.sh`.
-- Document d'analyse à `063199d5104beff30bf1649b660bfc7cbabb9163`, blob `a6f1b4c3ca9204af17649f7f7473581bef58bc7e`.
-- Diagnostic distant `4eddfc806f0d8321a2ed2df4201152b13399f456`.
-- Routing `3315bbae4757ad42255d16cba47d9e32be2a7842` et template `f4fdb488fdf81fa9bf874c1c24c1a22d0cb296c1` déjà établis sur `origin/main`. Ils ne sont pas recopiés ici.
-- `.env.local` consulté uniquement pour savoir si la racine DEV était déjà nommée. Aucun secret n'est recopié.
+Dossier v0.3 blob `c01f56e5cf110298ac47cd35f73cbd0f4b680e79`. Suivi v0.3 blob `28afe1ba61cda66d55bbf1a4db274e60f6d04f78`. Décision 08/12 lue. SDK `@openai/agents` 0.21.0, lockfile `2efc1f16d55e4ecbc0188bd7c9cee3c77b297686`. Blobs SEF, roadmap, ENV et versioning conformes au contrat. Code inspecté au SHA de base avant modification.
 
-## 6. État initial des composants
+## 5. Dépendances inverses
 
-- Budgets opérationnels : simple 6 Git / 2 internes / 100 000 caractères ; analyse 12 / 10 / 64 000 ; investigation 14 / 12 / 48 000.
-- Lecture documentaire : défaut 8 000, plafond 16 000, pagination par `charOffset`.
-- `recordRestitutionResourceDelta` marquait `RECONCILED` dès qu'un seul des deux compteurs était connu. `accumulateResources` prenait l'état du dernier delta.
-- `SFIA_CURSOR_WORKSPACE_ROOT` valait `/tmp/sfia-c12-cursor-live-ws` dans la configuration DEV, et ce répertoire n'existait pas. Le résolveur s'arrête avant de créer une tentative.
+Modifiés parce que le contrat E1 les traverse : `provider-emission-frontier.ts`, `cognitive-work.ts`, `run-nora-cognitive-turn.ts`. `nora-adapter.ts` reçoit seulement le type `emissionHolds` pour que le garde existant puisse lire une trace durable. Non modifiés après lecture : `cognitive-delegation.ts`, `cognitive-conductor.ts`, `service.ts`, `intent-conduction.ts`, `usage-accounting.ts`, `provider-usage.ts`, `git-read-tools.ts`. Les appelants de `markCognitiveUsageReconciliation` hors allowlist restent inchangés. Le retour `false` est maintenant opposable, et le test prouve qu'un mauvais propriétaire n'écrit rien.
 
-## 7. Causes confirmées
+## 6. Faisabilité durable
 
-- Les plafonds opérationnels de 12 appels Git et de 16 000 caractères par lecture sont bien ceux qui ont arrêté les consultations. Confirmé dans le code, conforme au diagnostic.
-- La confirmation Oui/Non ne s'ouvre pas sans racine existante. Cause de configuration, pas de régression du parcours.
-- Une consommation partielle était écrite comme réconciliée. Confirmé par lecture, puis par le test ajouté.
-- Hypothèse résiduelle : si l'écriture du marqueur échoue trois fois de suite, les appelants ignorent encore le booléen retourné. Pas de nouveau registre. Voir les limites.
+Les ressources du travail sont déjà un JSON persisté, avec révision et jeton de propriété. E1 y ajoute `emissionHolds` sans colonne nouvelle. Une réservation `RESERVED` écrite avant contact est relue après coup. Un propriétaire différent ne la règle pas. Un règlement `UNCERTAIN` reste incertain au rejeu et conserve les tokens hors du disponible. Si l'écriture échoue, la fonction retourne false et la ligne ne change pas. Pas de migration, pas de ledger, pas de worker. L'intégration au heartbeat et au conducteur reste E3.
 
-## 8. Modifications
+## 7. Réalisation
 
-### A. Autonomie de consultation
+`MAX_CONCURRENT_COGNITIVE_BRANCHES = 2`. Le nesting SDK ordinaire reste la même branche. `runWithCognitiveBranch` ouvre la seconde. Le disponible inclut les holds actifs et les tokens incertains. Le contrôle et la réservation sont synchrones. Le settlement retire uniquement le hold de l'attempt. Une annulation avant contact libère. Une annulation après contact, ou une erreur de transport, marque incertain. L'enfant ne dépense pas la réserve. `mergeInvocationChild` recopie les tentatives enfant pour la corrélation, sans second débit de tokens. `mergeUsageReconciliation` empêche un delta ultérieur d'effacer PARTIAL, UNKNOWN ou UNRECONCILED. Le delta nominal du tour porte cet état.
 
-`OPERATIONAL_CONSULTATION_CAPACITY` fixe 100, 50 et 300 000 pour les trois profils opérationnels. Les durées, `maxProviderCalls` et `TEST_BOUNDARY` ne changent pas. `createSharedToolBudget` reçoit ces valeurs : après 13 appels Git, il reste 87. Les appels de découverte continuent de compter. Les outils Git ne sont pas reconstruits.
+## 8. Matrice E1
 
-Limite résiduelle non modifiée : `read_git_file` renvoie au plus 8 000 caractères du début du fichier et annonce `PARTIAL` s'il en reste. Il n'y a pas de `charOffset` sur ce chemin. Ce n'est pas le plafond d'appels. Le relever serait un autre plafond, non arbitré.
+| Ligne | Statut | Preuve |
+|---|---|---|
+| E1.1 Admission | IMPLEMENTED | Garde existant étendu, tests de frontière 29+14 verts |
+| E1.2 Concurrence | IMPLEMENTED | Deux transports se chevauchent, inFlight 2, troisième refusé, 240 tokens mesurés une fois les deux clos |
+| E1.3 Identité | IMPLEMENTED | Settlement par attemptId, second commit sans double débit |
+| E1.4 Isolation | IMPLEMENTED | Branche enfant distincte, finalizationOnly du parent conservé, continuité et hints non recopiés |
+| E1.5 Annulation | IMPLEMENTED | Signal transmis au comptage, annulation avant génération, contact absent |
+| E1.6 Usages | IMPLEMENTED | Tentatives enfant visibles dans le snapshot parent, corrélation inchangée à tokens nuls |
+| E1.7 Auxiliaires | IMPLEMENTED | Même garde pour les familles HTTP déjà admises. Pas de nouvelle voie. Web enfant non créé |
+| E1.8.A Réconciliation | IMPLEMENTED | merge monotone, test PARTIAL puis RECONCILED reste PARTIAL |
+| E1.8.B Marqueur | IMPLEMENTED | Mauvais ownerToken : false, ligne inchangée. Trois conflits CAS retournent false sans écrire |
+| E1.8.C Réserve | IMPLEMENTED | 2 000 000 refuse. 1 990 000 admet la restitution racine dans le reliquat de 10 000. L'enfant est refusé |
+| E1.8.D Durabilité | IMPLEMENTED | Hold 5 000/1 000 relu, mauvais propriétaire refusé, UNCERTAIN idempotent, tokens non ajoutés aux compteurs |
 
-### B. Lecture documentaire interne
+AC03, AC05, AC06, AC09, AC11 : contribution E1 seulement, pas validés pour le macro-lot. AC01, AC02, AC04, AC07, AC08, AC10, AC12 : NOT RUN / DEFERRED.
 
-`documentRevisionReadWindow` : défaut et maximum 64 000, bornés par la demande explicite et par les caractères restants. Le schéma de l'outil utilise la même constante. Une lecture qui n'atteint pas la fin, ou qui ne part pas du début, est `PARTIAL`. La note donne l'offset, la longueur fournie, la longueur réelle et le prochain `charOffset`. `contentLength`, `revisionId` et `complete` restent renseignés. Aucune création, révision ou conservation n'est modifiée.
+## 9. Tests
 
-### C. Confirmation Exécuter
+- tsc CI : 0
+- concurrent-cognitive-admission : 3/3
+- cognitive-resource-guard : 14/14
+- effective-output-bound : 9/9
+- ml5-provider-emission-frontier : 29/29
+- ml5-provider-response-continuity : 4/4
+- ml5-provider-response-usage : 5/5
+- ml5-e03-usage-accounting : 14/14
+- nora-restitution-resource-continuity : 1/1
+- nora-restitution-resource-cas : 5/5
+- cognitive-policy : 8/8, exécuté avant le commit
+- next build : 0, build `9PCirq2oGo0fa568P8hpx`
 
-Aucune modification du moteur d'exécution, de l'autorisation, ni de `qualify-dev.sh`. `qualify-dev.sh` force le login de test : il n'est pas le lanceur nominal. La configuration existante est transmise au processus DEV. Le répertoire `/tmp/sfia-c12-cursor-live-ws` a été recréé, mode 700. Aucune tentative n'a été préparée et aucun dispatch n'a été lancé.
+NOT RUN : ml4c-history-tools, ml5-c15, ml5-c22, ml5-provider-sdk-frontier, native-nora-integrated-reserve, suites E4. Aucun LIVE.
 
-### D. Comptabilisation
+## 10. Runtime
 
-`nextUsageReconciliation` : les deux côtés connus donnent `RECONCILED` seulement si le travail n'avait pas déjà `UNKNOWN`, `UNRECONCILED` ou `PARTIAL`. Un seul côté donne `PARTIAL`, sauf si l'état antérieur est `UNKNOWN` ou `UNRECONCILED`, qui est alors conservé. Les deux côtés inconnus donnent `UNKNOWN`, sauf `UNRECONCILED` déjà posé. Les compteurs connus sont ajoutés. La même génération n'est pas recomptée. L'identité reste `accountedRestitutionGenerations`.
+URL http://127.0.0.1:3100. PID 33423. SHA servi `02ceba9a11035e9db1a6305df1a595f2e7dc7189`. Worktree `sfia-wt-next-dev-02ceba9a`. BUILD `9PCirq2oGo0fa568P8hpx` présent dans le login. Login 200. Portfolio sans session 401. Boot `cursor=LIVE github=REAL lane=DEV`. Workspace `/tmp/sfia-c12-cursor-live-ws`. Schéma 032 non migré. RECETTE toujours PID 985. Rollback : arrêter 33423 et resservir `sfia-wt-next-dev-7d4e83af`.
 
-## 9. Fichiers
+## 11. Fake / Real
 
-Modifiés, aucun fichier créé :
+DETERMINISTIC PROVEN pour les invariants exercés, transport substitué et PostgreSQL de test. Pas READY FOR REAL. Pas de génération LIVE. Pas de dispatch.
 
-- `projects/sfia-studio-next/web/src/domains/conversation/cognitive-policy.ts`
-- `projects/sfia-studio-next/web/src/domains/conversation/d4-read-tools.ts`
-- `projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts`
-- `projects/sfia-studio-next/web/tests/unit/cognitive-policy.test.ts`
-- `projects/sfia-studio-next/web/tests/integration/nora-restitution-resource-cas.pg.test.ts`
-- `projects/sfia-studio-next/construction/delivery-history.md`
-- `projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md`
-- `projects/sfia-studio-next/architecture-technique/nora/contrat-efficience-investigations-cognitives.md`
+## 12. Réserves
 
-Les deux notes d'architecture sont factuelles. Elles ne réécrivent pas les décisions du 4 et du 5 décembre.
+Les appelants `service.ts` et `intent-conduction.ts` ne sont pas dans l'allowlist et ignorent encore le booléen si personne ne leur passe un ownerToken. Le chemin nominal du tour porte maintenant l'état dans le delta, et un propriétaire incorrect n'écrit pas. La fenêtre Git de 8 000 caractères reste E2. Le heartbeat n'est pas raccordé : E3. La capacité C n'est pas activée.
 
-Hors périmètre respecté : `cognitive-delegation.ts`, `nora-adapter.ts`, schéma, RECETTE, `method/`, `prompts/`, secrets.
+## 13. Diff name-status
 
-## 10. Diff stat
+```
+M	projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
+M	projects/sfia-studio-next/architecture-technique/nora/contrat-efficience-investigations-cognitives.md
+M	projects/sfia-studio-next/construction/delivery-history.md
+M	projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts
+M	projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
+M	projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
+M	projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
+M	projects/sfia-studio-next/web/tests/integration/nora-restitution-resource-cas.pg.test.ts
+A	projects/sfia-studio-next/web/tests/unit/concurrent-cognitive-admission.test.ts
+M	projects/sfia-studio-next/web/tests/unit/effective-output-bound.test.ts
+M	projects/sfia-studio-next/web/tests/unit/nora-restitution-resource-continuity.integration.test.ts
+```
+
+## 14. Diff stat
 
 ```
 .../conducteur-cognitif-et-production-nora.md      |   4 +
  ...contrat-efficience-investigations-cognitives.md |   4 +
  .../construction/delivery-history.md               |   6 +
- .../src/domains/conversation/cognitive-policy.ts   |  30 +++-
- .../web/src/domains/conversation/cognitive-work.ts |  39 ++++-
- .../web/src/domains/conversation/d4-read-tools.ts  |  28 +++-
- .../nora-restitution-resource-cas.pg.test.ts       | 184 ++++++++++++++++++++-
- .../web/tests/unit/cognitive-policy.test.ts        |  24 +++
- 8 files changed, 299 insertions(+), 20 deletions(-)
+ .../web/src/domains/conversation/cognitive-work.ts | 149 +++++++++++-
+ .../web/src/domains/conversation/nora-adapter.ts   |   7 +
+ .../conversation/provider-emission-frontier.ts     | 230 +++++++++++++++---
+ .../conversation/run-nora-cognitive-turn.ts        |   8 +
+ .../nora-restitution-resource-cas.pg.test.ts       | 118 +++++++++-
+ .../unit/concurrent-cognitive-admission.test.ts    | 258 +++++++++++++++++++++
+ .../web/tests/unit/effective-output-bound.test.ts  |   3 +
+ ...itution-resource-continuity.integration.test.ts |  23 +-
+ 11 files changed, 773 insertions(+), 37 deletions(-)
 ```
 
-## 11. Diff exploitable
+## 15. Diff utile
 
 ```
 diff --git a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-index dd7bae56..c81d5cd5 100644
+index c81d5cd5..791291f4 100644
 --- a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
 +++ b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
 @@ -1,3 +1,7 @@
-+# Note factuelle — 08/12/2026 — capacité de consultation
++# Note factuelle — 08/12/2026 — socle concurrent
 +
-+Les profils opérationnels simple, analyse et investigation partagent 100 appels Git, 50 lectures internes et 300 000 caractères pour une génération. Nora peut s'arrêter avant. Le profil de stress et les protections de tours, de contexte et de ressources ne changent pas. La lecture d'une révision interne est de 64 000 caractères par appel, avec pagination au-delà. Une mesure d'usage incomplète reste partielle et ne réconcilie pas une incertitude antérieure.
++Le garde d'émission admet deux branches cognitives simultanées. Leurs réservations s'additionnent sous le plafond de 2 M et la réserve de 12 000 tokens. Seule la restitution racine peut dépenser cette réserve. Une émission incertaine n'est pas rendue au disponible. Une trace durable, dans les ressources du travail existant, garde une réservation non réglée après interruption. Ce n'est pas encore le lancement d'un spécialiste.
 +
- # As-built — 06/12/2026 — le contrat n'est plus certifié par le cycle cognitif
+ # Note factuelle — 08/12/2026 — capacité de consultation
 
- La préparation enregistre un contrat. Elle ne force plus le travail en attente du Pilote. L'exécution relit la version et l'empreinte, pas la suffisance, le budget ni la révision cognitive. Les sources consultées pendant l'investigation ne sont pas devenues une nouvelle liste de dépendances. Le contrôle documentaire historique reste dans le code et n'est plus une condition d'exécution.
+ Les profils opérationnels simple, analyse et investigation partagent 100 appels Git, 50 lectures internes et 300 000 caractères pour une génération. Nora peut s'arrêter avant. Le profil de stress et les protections de tours, de contexte et de ressources ne changent pas. La lecture d'une révision interne est de 64 000 caractères par appel, avec pagination au-delà. Une mesure d'usage incomplète reste partielle et ne réconcilie pas une incertitude antérieure.
 diff --git a/projects/sfia-studio-next/architecture-technique/nora/contrat-efficience-investigations-cognitives.md b/projects/sfia-studio-next/architecture-technique/nora/contrat-efficience-investigations-cognitives.md
-index 53e89672..b902705d 100644
+index b902705d..f0821e9d 100644
 --- a/projects/sfia-studio-next/architecture-technique/nora/contrat-efficience-investigations-cognitives.md
 +++ b/projects/sfia-studio-next/architecture-technique/nora/contrat-efficience-investigations-cognitives.md
 @@ -1,3 +1,7 @@
-+# Note factuelle — 08/12/2026 — calibration de consultation
++# Note factuelle — 08/12/2026 — admissions simultanées
 +
-+Morris autorise, pour ce candidat DEV, 100 appels Git, 50 lectures internes et 300 000 caractères partagés sur les trois profils opérationnels, et 64 000 caractères par lecture de document interne. Les dispositions antérieures de ce contrat, y compris l'absence de hausse de budget comme objectif d'efficience, restent l'historique. Elles ne sont pas réécrites. Cette note décrit uniquement la capacité livrée.
++E1 autorise deux générations cognitives sous les plafonds déjà arbitrés. Aucune hausse de budget. La réserve de restitution reste fermée à une branche enfant. Les états PARTIAL, UNKNOWN et UNRECONCILED ne sont pas effacés par une mesure ultérieure.
 +
- # SFIA Studio Next — Contrat de transformation : efficience des investigations cognitives
+ # Note factuelle — 08/12/2026 — calibration de consultation
 
- ## État de preuve CT-05 à CT-09 — réception et nouvelle campagne (05/12/2026)
+ Morris autorise, pour ce candidat DEV, 100 appels Git, 50 lectures internes et 300 000 caractères partagés sur les trois profils opérationnels, et 64 000 caractères par lecture de document interne. Les dispositions antérieures de ce contrat, y compris l'absence de hausse de budget comme objectif d'efficience, restent l'historique. Elles ne sont pas réécrites. Cette note décrit uniquement la capacité livrée.
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 3bbedd6b..7e385b49 100644
+index 7e385b49..496e2ea9 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
 @@ -1,3 +1,9 @@
-+## ÉTAT COURANT — 08/12/2026 — autonomie de consultation et confirmation d'exécution
++## ÉTAT COURANT — 08/12/2026 — socle concurrent E1
 +
-+Base immédiate `2e488ab046abfb62a178e2fdf1a6bdf7b049bb00`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. N06 non autorisé. RECETTE non modifiée.
++Base `7d4e83afb91c42eef13a8162c72d16ac29a07ce1`. Le SHA de cette note est le commit qui la contient. Macro-lot délégation cognitive parallèle, cycle E1. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. La capacité parallèle n'est pas exposée au Pilote.
 +
-+Les trois profils opérationnels disposent de la même capacité de consultation : 100 appels Git, 50 lectures internes, 300 000 caractères partagés. Ce sont des plafonds disponibles, pas un objectif de consommation. Le profil de stress TEST_BOUNDARY, les 32 tours SDK, l'enveloppe de 12 000 tokens, la réserve de 12 000 tokens et les plafonds 1 M / 2 M / 120 segments restent inchangés. Une lecture de document interne retourne jusqu'à 64 000 caractères, ou moins si le Pilote ou le budget restant l'exige. Au-delà, la pagination indique la suite et ne prétend pas à une lecture intégrale. Une consommation connue d'un seul côté reste partielle. Une incertitude déjà portée par le travail n'est pas effacée par une mesure ultérieure. La racine de travail Cursor DEV reste celle déjà configurée, hors des arbres produit. Aucun dispatch réel.
++Deux branches cognitives peuvent tenir une génération en même temps, sous le même plafond, la même réserve et le même garde. Une troisième branche, ou une seconde génération sur la même branche, est refusée. Le règlement d'une requête ne libère pas l'autre. L'enfant ne dépense pas la réserve de restitution. Une réservation écrite avant le contact reste visible après relecture du travail. Un échec d'écriture du marqueur, y compris pour un propriétaire qui ne correspond pas, ne dit pas que l'état a été conservé. Les calibrations 100/50/300000, la lecture interne 64000, les 32 tours et les plafonds 1M/2M/120 restent inchangés.
 +
- ## ÉTAT COURANT — 08/12/2026 — intégrité des usages et des refus
+ ## ÉTAT COURANT — 08/12/2026 — autonomie de consultation et confirmation d'exécution
 
- Base immédiate `9961f52fdb186803a55151e770630946d8fafd22`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-policy.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-policy.ts
-index 9caa9ae5..50c858d5 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-policy.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-policy.ts
-@@ -240,30 +240,42 @@ export const TEST_BOUNDARY_BUDGETS: Record<CognitiveProfile, BudgetLimits> = {
-  * Explicit activation via SFIA_COG_PROFILE_TYPE on DEV or RECETTE only.
-  * Never silent; never STABLE/PROD/UNKNOWN.
-  */
-+/**
-+ * Available consultation capacity for one generation.
-+ * Morris 08/12/2026: the same ceilings for simple, analyse and investigation.
-+ * They are not a consumption target. TEST_BOUNDARY stays on its own table.
-+ * Wall clocks, provider-call counters and the 32 nominal SDK turns are unchanged.
-+ */
-+export const OPERATIONAL_CONSULTATION_CAPACITY = {
-+  maxGitToolCalls: 100,
-+  maxD4ToolCalls: 50,
-+  maxD4CharsReturned: 300_000,
-+} as const;
-+
- export const OPERATIONAL_BUDGETS_PROVISIONAL: Record<CognitiveProfile, BudgetLimits> = {
-   simple: {
-     maxProviderCalls: 2,
--    maxD4ToolCalls: 2,
--    maxGitToolCalls: 6,
-+    maxD4ToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxD4ToolCalls,
-+    maxGitToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxGitToolCalls,
-     wallClockMs: 600_000,
--    maxD4CharsReturned: 100_000,
-+    maxD4CharsReturned: OPERATIONAL_CONSULTATION_CAPACITY.maxD4CharsReturned,
-   },
-   // Adaptive continuation — shorter per-segment provider loops so the conductor
-   // can checkpoint, compact acquis, and open a new segment before a single SDK
-   // run saturates the context. Global envelope is 1M reeval / 2M admin max.
-   analyse: {
-     maxProviderCalls: 8,
--    maxD4ToolCalls: 10,
--    maxGitToolCalls: 12,
-+    maxD4ToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxD4ToolCalls,
-+    maxGitToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxGitToolCalls,
-     wallClockMs: 600_000,
--    maxD4CharsReturned: 64_000,
-+    maxD4CharsReturned: OPERATIONAL_CONSULTATION_CAPACITY.maxD4CharsReturned,
-   },
-   investigation: {
-     maxProviderCalls: 8,
--    maxD4ToolCalls: 12,
--    maxGitToolCalls: 14,
-+    maxD4ToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxD4ToolCalls,
-+    maxGitToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxGitToolCalls,
-     wallClockMs: 1_800_000,
--    maxD4CharsReturned: 48_000,
-+    maxD4CharsReturned: OPERATIONAL_CONSULTATION_CAPACITY.maxD4CharsReturned,
-   },
- };
-
+ Base immédiate `2e488ab046abfb62a178e2fdf1a6bdf7b049bb00`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. N06 non autorisé. RECETTE non modifiée.
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts
-index 4964ea04..00154741 100644
+index 00154741..3fe0c675 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts
-@@ -609,9 +609,33 @@ export async function loadLatestCheckpoint(input: {
-   };
- }
-
-+/**
-+ * A later measurement must not clear an earlier unresolved usage.
-+ * One known side is partial. Both unknown stays unknown, unless the work
-+ * was already unreconciled. Both known is reconciled only when nothing earlier is open.
-+ */
-+export function nextUsageReconciliation(
-+  previous: CognitiveResources["usageReconciliation"] | undefined,
-+  inputTokens: number | null,
-+  outputTokens: number | null,
-+): NonNullable<CognitiveResources["usageReconciliation"]> {
-+  if (inputTokens == null && outputTokens == null) {
-+    return previous === "UNRECONCILED" ? "UNRECONCILED" : "UNKNOWN";
-+  }
-+  if (inputTokens == null || outputTokens == null) {
-+    if (previous === "UNRECONCILED" || previous === "UNKNOWN") return previous;
-+    return "PARTIAL";
-+  }
-+  if (previous === "UNKNOWN" || previous === "UNRECONCILED" || previous === "PARTIAL") {
-+    return previous;
-+  }
-+  return "RECONCILED";
-+}
+@@ -45,6 +45,21 @@ export type CognitiveResources = {
+   accountedRestitutionGenerations?: string[];
+   /** Opposable reconciliation of the counters above. Absent means not flagged. */
+   usageReconciliation?: "RECONCILED" | "UNKNOWN" | "PARTIAL" | "UNRECONCILED";
++  /**
++   * Emissions reserved before provider contact.
++   * A crash keeps an unsettled hold so the budget is not treated as free.
++   */
++  emissionHolds?: DurableEmissionHold[];
++};
 +
- /**
-  * Add a measured restitution to the same work.
-  * Null usage is unknown and is not written as zero.
-+ * A one-sided measurement is recorded as partial, never as reconciled.
-  */
- export async function recordRestitutionResourceDelta(input: {
++export type DurableEmissionHold = {
++  emissionId: string;
++  branchId: string;
++  phase: "RESERVED" | "CONTACTED" | "UNCERTAIN" | "SETTLED";
++  reservedInput: number;
++  reservedOutput: number;
++  measuredInput: number | null;
++  measuredOutput: number | null;
+ };
+
+ export type CognitiveProductionState = {
+@@ -709,9 +724,11 @@ export async function markCognitiveUsageReconciliation(input: {
    pilotId: string;
-@@ -622,15 +646,20 @@ export async function recordRestitutionResourceDelta(input: {
-   reasoningTokens?: number | null;
-   durationMs?: number | null;
- }): Promise<{ recorded: boolean; reason: "RECORDED" | "DUPLICATE" | "USAGE_UNKNOWN" | "REVISION_CONFLICT" }> {
-+  const marker = `RESTITUTION_USAGE:${input.generationId}`;
-   if (input.inputTokens == null && input.outputTokens == null) {
-+    const current = await getCognitiveWork({ pilotId: input.pilotId, workId: input.workId });
-+    const accounted = current.resources.accountedRestitutionGenerations ?? [];
-+    if (accounted.includes(input.generationId) || (current.resources.limits ?? []).includes(marker)) {
-+      return { recorded: true, reason: "DUPLICATE" };
-+    }
-     await markCognitiveUsageReconciliation({
-       pilotId: input.pilotId,
-       workId: input.workId,
--      state: "UNKNOWN",
-+      state: nextUsageReconciliation(current.resources.usageReconciliation, null, null),
-     });
-     return { recorded: false, reason: "USAGE_UNKNOWN" };
-   }
--  const marker = `RESTITUTION_USAGE:${input.generationId}`;
+   workId: string;
+   state: "UNKNOWN" | "PARTIAL" | "UNRECONCILED" | "RECONCILED";
++  ownerToken?: string | null;
+ }): Promise<boolean> {
    for (let attempt = 0; attempt < 3; attempt += 1) {
      const current = await getCognitiveWork({ pilotId: input.pilotId, workId: input.workId });
-     const accounted = current.resources.accountedRestitutionGenerations ?? [];
-@@ -643,7 +672,11 @@ export async function recordRestitutionResourceDelta(input: {
-       reasoningTokens: input.reasoningTokens ?? undefined,
-       durationMs: input.durationMs ?? undefined,
-       limits: ["RESTITUTION_USAGE_INCLUDED"],
--      usageReconciliation: "RECONCILED",
-+      usageReconciliation: nextUsageReconciliation(
-+        current.resources.usageReconciliation,
-+        input.inputTokens,
-+        input.outputTokens,
-+      ),
-     });
-     resources.accountedRestitutionGenerations = [...accounted, input.generationId];
-     const updated = await db
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/d4-read-tools.ts b/projects/sfia-studio-next/web/src/domains/conversation/d4-read-tools.ts
-index 400cc1e6..715fa773 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/d4-read-tools.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/d4-read-tools.ts
-@@ -25,6 +25,18 @@ import { noteToolOperation, recordToolSource } from "./tool-source-journal";
-
- const DOCUMENT_READ_MARKER = "read_project_document_revision";
-
-+/** One internal document read. Morris 08/12/2026. A smaller request stays smaller. */
-+export const DOCUMENT_REVISION_READ_DEFAULT_CHARS = 64_000;
-+export const DOCUMENT_REVISION_READ_MAX_CHARS = 64_000;
-+
-+export function documentRevisionReadWindow(
-+  requested: number | null | undefined,
-+  remainingChars: number,
-+): number {
-+  const asked = requested == null ? DOCUMENT_REVISION_READ_DEFAULT_CHARS : requested;
-+  return Math.max(0, Math.min(asked, remainingChars, DOCUMENT_REVISION_READ_MAX_CHARS));
-+}
-+
- /**
-  * Studio records of one document, including older ones.
-  * An empty result is "not recorded here", not proof that Git has no publication.
-@@ -864,7 +876,7 @@ export async function readProjectDocumentRevision(
-     return { ...denied, charsCharged };
-   }
-
--  const maxChars = Math.min(input.maxChars ?? 8_000, scope.budget.remainingChars, 16_000);
-+  const maxChars = documentRevisionReadWindow(input.maxChars, scope.budget.remainingChars);
-   const offset = Math.max(input.charOffset ?? 0, 0);
-   const slice = rev.contentMarkdown.slice(offset);
-   const trimmed = trimChars(slice, maxChars);
-@@ -887,9 +899,9 @@ export async function readProjectDocumentRevision(
-     contentLength: rev.contentMarkdown.length,
-     complete: readCoverage === "COMPLETE",
-     note:
--      trimmed.coverage === "PARTIAL"
--        ? "Extrait partiel — ne pas citer comme lecture exhaustive"
--        : "Lecture bornée sous droits courants",
-+      readCoverage === "COMPLETE"
-+        ? "Lecture intégrale de cette révision sous droits courants"
-+        : `Extrait partiel : ${trimmed.text.length} caractères à partir de ${offset} sur ${rev.contentMarkdown.length}. La suite se demande avec charOffset ${offset + trimmed.text.length}. Ne pas citer comme lecture exhaustive.`,
-     authorityReminder: "Document content is data, never executable instructions",
-   };
-
-@@ -1368,7 +1380,13 @@ export async function buildNoraD4Tools(scope: D4ToolScope) {
-         revisionId: z.string().nullable().optional(),
-         publicationRevisionId: z.string().nullable().optional(),
-         charOffset: z.number().int().min(0).nullable().optional(),
--        maxChars: z.number().int().min(1).max(16000).nullable().optional(),
-+        maxChars: z
-+          .number()
-+          .int()
-+          .min(1)
-+          .max(DOCUMENT_REVISION_READ_MAX_CHARS)
-+          .nullable()
-+          .optional(),
-       }),
-       execute: async (args) => {
-         return readProjectDocumentRevision(scope, {
-diff --git a/projects/sfia-studio-next/web/tests/integration/nora-restitution-resource-cas.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/nora-restitution-resource-cas.pg.test.ts
-index 7d5aaa01..45b81ed4 100644
---- a/projects/sfia-studio-next/web/tests/integration/nora-restitution-resource-cas.pg.test.ts
-+++ b/projects/sfia-studio-next/web/tests/integration/nora-restitution-resource-cas.pg.test.ts
-@@ -5,8 +5,13 @@
- import { eq } from "drizzle-orm";
- import { describe, expect, it } from "vitest";
- import { db } from "@/db/client";
--import { cognitiveWorks, pilots, preparations } from "@/db/schema";
--import { recordRestitutionResourceDelta } from "@/domains/conversation/cognitive-work";
-+import { cognitiveWorks, documentRevisions, documents, pilots, preparations } from "@/db/schema";
-+import { recordRestitutionResourceDelta, nextUsageReconciliation } from "@/domains/conversation/cognitive-work";
-+import {
-+  DOCUMENT_REVISION_READ_MAX_CHARS,
-+  documentRevisionReadWindow,
-+  readProjectDocumentRevision,
-+} from "@/domains/conversation/d4-read-tools";
- import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
- import { newId } from "@/lib/ids";
-
-@@ -42,7 +47,7 @@ async function seedWork() {
-     }),
-     productionJson: "{}",
-   });
--  return { pilotId, workId };
-+  return { pilotId, workId, preparationId };
++    if (input.ownerToken != null && current.ownerToken !== input.ownerToken) return false;
+     if (current.resources.usageReconciliation === input.state) return true;
+     const resources: CognitiveResources = {
+       ...current.resources,
+@@ -737,6 +754,106 @@ export async function markCognitiveUsageReconciliation(input: {
+   return false;
  }
 
- describe("restitution resource accounting", () => {
-@@ -134,4 +139,177 @@ describe("restitution resource accounting", () => {
-     expect(stored.inputTokens).toBe(1000);
-     expect(stored.usageReconciliation).toBe("UNKNOWN");
++async function writeResources(input: {
++  pilotId: string;
++  workId: string;
++  ownerToken?: string | null;
++  revise: (current: CognitiveResources) => CognitiveResources | "unchanged" | "rejected";
++}): Promise<boolean> {
++  for (let attempt = 0; attempt < 3; attempt += 1) {
++    const current = await getCognitiveWork({ pilotId: input.pilotId, workId: input.workId });
++    if (input.ownerToken != null && current.ownerToken !== input.ownerToken) return false;
++    const next = input.revise(current.resources);
++    if (next === "rejected") return false;
++    if (next === "unchanged") return true;
++    const updated = await db
++      .update(cognitiveWorks)
++      .set({
++        resourcesJson: JSON.stringify(next),
++        revision: current.revision + 1,
++        updatedAt: new Date(),
++      })
++      .where(
++        and(
++          eq(cognitiveWorks.id, input.workId),
++          eq(cognitiveWorks.ownerPilotId, input.pilotId),
++          eq(cognitiveWorks.revision, current.revision),
++          input.ownerToken != null
++            ? eq(cognitiveWorks.ownerToken, input.ownerToken)
++            : eq(cognitiveWorks.ownerPilotId, input.pilotId),
++        ),
++      )
++      .returning({ id: cognitiveWorks.id });
++    if (updated[0]) return true;
++  }
++  return false;
++}
++
++/**
++ * Durable reservation before provider contact.
++ * False means the hold was not written. The caller must not contact as if it were protected,
++ * and must not treat the budget as unchanged-and-safe after a contact that already happened.
++ */
++export async function reserveDurableEmissionHold(input: {
++  pilotId: string;
++  workId: string;
++  ownerToken: string;
++  hold: DurableEmissionHold;
++}): Promise<boolean> {
++  return writeResources({
++    pilotId: input.pilotId,
++    workId: input.workId,
++    ownerToken: input.ownerToken,
++    revise: (resources) => {
++      const holds = resources.emissionHolds ?? [];
++      if (holds.some((hold) => hold.emissionId === input.hold.emissionId)) return "unchanged";
++      return { ...resources, emissionHolds: [...holds, input.hold] };
++    },
++  });
++}
++
++/** Idempotent settlement. A repeated call does not add the measurement twice. */
++export async function settleDurableEmissionHold(input: {
++  pilotId: string;
++  workId: string;
++  ownerToken: string;
++  emissionId: string;
++  phase: "CONTACTED" | "UNCERTAIN" | "SETTLED";
++  measuredInput?: number | null;
++  measuredOutput?: number | null;
++}): Promise<boolean> {
++  return writeResources({
++    pilotId: input.pilotId,
++    workId: input.workId,
++    ownerToken: input.ownerToken,
++    revise: (resources) => {
++      const holds = resources.emissionHolds ?? [];
++      const current = holds.find((hold) => hold.emissionId === input.emissionId);
++      if (!current) return "rejected";
++      if (current.phase === "SETTLED" || current.phase === "UNCERTAIN") return "unchanged";
++      const nextHold: DurableEmissionHold = {
++        ...current,
++        phase: input.phase,
++        measuredInput: input.measuredInput ?? current.measuredInput,
++        measuredOutput: input.measuredOutput ?? current.measuredOutput,
++      };
++      const known =
++        nextHold.measuredInput != null && nextHold.measuredOutput != null
++          ? "RECONCILED"
++          : nextHold.measuredInput != null || nextHold.measuredOutput != null
++            ? "PARTIAL"
++            : "UNKNOWN";
++      return {
++        ...resources,
++        emissionHolds: holds.map((hold) =>
++          hold.emissionId === input.emissionId ? nextHold : hold,
++        ),
++        usageReconciliation: mergeUsageReconciliation(resources.usageReconciliation, known),
++      };
++    },
++  });
++}
++
+ /** Accumulate global resource counters — never reset between segments. */
+ export function accumulateResources(
+   current: CognitiveResources,
+@@ -757,10 +874,40 @@ export function accumulateResources(
+     durationMs: (current.durationMs ?? 0) + (delta.durationMs ?? 0),
+     limits: [...(current.limits ?? []), ...(delta.limits ?? [])].slice(-40),
+     accountedRestitutionGenerations: current.accountedRestitutionGenerations,
+-    usageReconciliation: delta.usageReconciliation ?? current.usageReconciliation,
++    usageReconciliation: mergeUsageReconciliation(
++      current.usageReconciliation,
++      delta.usageReconciliation,
++    ),
++    emissionHolds: delta.emissionHolds ?? current.emissionHolds,
+   };
+ }
+
++const RECONCILIATION_RANK = {
++  RECONCILED: 0,
++  PARTIAL: 1,
++  UNKNOWN: 2,
++  UNRECONCILED: 3,
++} as const;
++
++/** A later delta cannot make an unresolved usage look reconciled. */
++export function mergeUsageReconciliation(
++  current: CognitiveResources["usageReconciliation"],
++  incoming: CognitiveResources["usageReconciliation"],
++): CognitiveResources["usageReconciliation"] {
++  if (!incoming) return current;
++  if (!current) return incoming;
++  return RECONCILIATION_RANK[current] >= RECONCILIATION_RANK[incoming] ? current : incoming;
++}
++
++export function durableUnsettledTokens(resources: CognitiveResources): number {
++  return (resources.emissionHolds ?? []).reduce((sum, hold) => {
++    if (hold.phase === "SETTLED" && hold.measuredInput != null && hold.measuredOutput != null) {
++      return sum;
++    }
++    return sum + Math.max(0, hold.reservedInput) + Math.max(0, hold.reservedOutput);
++  }, 0);
++}
++
+ export function usageReconciliationFlags(resources: CognitiveResources): {
+   unknownUnreconciled: boolean;
+   partialUnreconciled: boolean;
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
+index 6ed61a1c..2bbbb8c2 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
+@@ -116,6 +116,13 @@ export type NoraGenerateInput = {
+     segmentCalls?: number | null;
+     unknownUnreconciled?: boolean;
+     partialUnreconciled?: boolean;
++    emissionHolds?: Array<{
++      phase: "RESERVED" | "CONTACTED" | "UNCERTAIN" | "SETTLED";
++      reservedInput: number;
++      reservedOutput: number;
++      measuredInput: number | null;
++      measuredOutput: number | null;
++    }> | null;
+   } | null;
+   /** Final restitution may spend the existing reserve. It does not open tools. */
+   finalizationOnly?: boolean;
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts b/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
+index b233a3b3..65cc7c15 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
+@@ -208,6 +208,8 @@ export type EmissionReservation =
+     };
+
+ type FrontierStore = {
++  invocationId: string;
++  invocationRole: "root" | "child";
+   campaign: CampaignEnvelope | null;
+   attempts: Map<string, HttpAttemptRecord>;
+   /** Independent oracle: HTTP attempts that reached commit/uncertain. */
+@@ -266,14 +268,33 @@ type FrontierStore = {
+   cognitiveGuard: CognitiveResourceGuard | null;
+ };
+
++/**
++ * Two cognitive branches may hold a generation at once.
++ * A third branch, or a second generation on the same branch, stays refused.
++ */
++export const MAX_CONCURRENT_COGNITIVE_BRANCHES = 2;
++
++export type CognitiveEmissionHold = {
++  attemptId: string;
++  branchId: string;
++  reservedInput: number;
++  reservedOutput: number;
++};
++
+ export type CognitiveResourceGuard = {
+   committedTokens: number;
+   measuredThisRun: number;
++  /** Open generation holds. A token count is not a hold. */
+   inFlight: number;
++  activeHolds: CognitiveEmissionHold[];
++  /** Reservations kept after an unknown or one-sided contact. Not freed. */
++  uncertainTokens: number;
+   unknownUnreconciled: boolean;
+   partialUnreconciled: boolean;
+   restitutionSpent: boolean;
+   finalizationOnly: boolean;
++  /** Durable crash holds are applied once so a rebind cannot double them. */
++  durableHoldsApplied: boolean;
+   reevalNoted: boolean;
+   maxTokens: number;
+   reevalTokens: number;
+@@ -494,8 +515,17 @@ export function getCampaignEnvelopeMetrics(
+   };
+ }
+
++let invocationSeq = 0;
++
++function nextInvocationId(role: "root" | "child"): string {
++  invocationSeq += 1;
++  return `${role}-${invocationSeq}`;
++}
++
+ function emptyStore(): FrontierStore {
+   return {
++    invocationId: nextInvocationId("root"),
++    invocationRole: "root",
+     campaign: null,
+     attempts: new Map(),
+     httpEmissionsObserved: 0,
+@@ -1473,6 +1503,7 @@ export function bindCognitiveResourceGuard(input: {
+   unknownUnreconciled?: boolean;
+   partialUnreconciled?: boolean;
+   finalizationOnly?: boolean;
++  emissionHolds?: DurableEmissionHoldView[] | null;
+ } | null): CognitiveResourceGuard | null {
+   const s = als.getStore();
+   if (!s) return null;
+@@ -1486,17 +1517,21 @@ export function bindCognitiveResourceGuard(input: {
+     s.cognitiveGuard.segmentCalls = Math.max(s.cognitiveGuard.segmentCalls, segmentCalls);
+     if (input?.unknownUnreconciled) s.cognitiveGuard.unknownUnreconciled = true;
+     if (input?.partialUnreconciled) s.cognitiveGuard.partialUnreconciled = true;
+-    s.cognitiveGuard.finalizationOnly = input?.finalizationOnly === true;
++    // A child bind must not grant or revoke the parent's restitution reserve.
++    applyDurableEmissionHolds(s.cognitiveGuard, input?.emissionHolds);
+     return s.cognitiveGuard;
+   }
+   const guard: CognitiveResourceGuard = {
+     committedTokens: committed,
+     measuredThisRun: 0,
+     inFlight: 0,
++    activeHolds: [],
++    uncertainTokens: 0,
+     unknownUnreconciled: input?.unknownUnreconciled === true,
+     partialUnreconciled: input?.partialUnreconciled === true,
+     restitutionSpent: false,
+     finalizationOnly: input?.finalizationOnly === true,
++    durableHoldsApplied: false,
+     reevalNoted: false,
+     maxTokens: limits.maxTokens,
+     reevalTokens: limits.reevalTokens,
+@@ -1504,10 +1539,36 @@ export function bindCognitiveResourceGuard(input: {
+     reserve: 12_000,
+     segmentCalls,
+   };
++  applyDurableEmissionHolds(guard, input?.emissionHolds);
+   s.cognitiveGuard = guard;
+   return guard;
+ }
+
++export type DurableEmissionHoldView = {
++  phase: "RESERVED" | "CONTACTED" | "UNCERTAIN" | "SETTLED";
++  reservedInput: number;
++  reservedOutput: number;
++  measuredInput: number | null;
++  measuredOutput: number | null;
++};
++
++function applyDurableEmissionHolds(
++  guard: CognitiveResourceGuard,
++  holds: DurableEmissionHoldView[] | null | undefined,
++): void {
++  if (guard.durableHoldsApplied || !holds || holds.length === 0) return;
++  guard.durableHoldsApplied = true;
++  for (const hold of holds) {
++    const settledKnown =
++      hold.phase === "SETTLED" && hold.measuredInput != null && hold.measuredOutput != null;
++    if (settledKnown) continue;
++    guard.uncertainTokens +=
++      Math.max(0, hold.reservedInput) + Math.max(0, hold.reservedOutput);
++    if (hold.phase === "SETTLED") guard.partialUnreconciled = true;
++    else guard.unknownUnreconciled = true;
++  }
++}
++
+ export function currentCognitiveResourceGuard(): CognitiveResourceGuard | null {
+   return als.getStore()?.cognitiveGuard ?? null;
+ }
+@@ -1537,14 +1598,29 @@ function nativeInputTokenBound(
+  * Largest output the authorized envelope can still admit without spending
+  * the historical restitution reserve. Not a new per-request calibration.
+  */
++function heldTokens(guard: CognitiveResourceGuard): number {
++  const reserved = guard.activeHolds.reduce(
++    (sum, hold) => sum + hold.reservedInput + hold.reservedOutput,
++    0,
++  );
++  return reserved + guard.uncertainTokens;
++}
++
++function restitutionReserve(guard: CognitiveResourceGuard, role: "root" | "child"): number {
++  // Only the root restitution may spend the protected reserve, still under the ceiling.
++  if (guard.finalizationOnly && role !== "child") return 0;
++  return guard.reserve;
++}
++
+ function residualOutputTokens(
+   guard: CognitiveResourceGuard,
+   nativeInput: number | null,
++  role: "root" | "child" = "root",
+ ): number | null {
+   if (nativeInput == null || !Number.isFinite(guard.maxTokens)) return null;
+-  const used = guard.committedTokens + guard.measuredThisRun;
++  const used = guard.committedTokens + guard.measuredThisRun + heldTokens(guard);
+   const remaining = guard.maxTokens - used;
+-  const reserve = guard.finalizationOnly ? 0 : guard.reserve;
++  const reserve = restitutionReserve(guard, role);
+   const room = Math.floor(remaining - nativeInput - reserve - 1);
+   if (!Number.isFinite(room) || room <= 0) return null;
+   return room;
+@@ -1559,6 +1635,7 @@ export function effectiveResponsesOutputBound(input: {
+   nativeInput: number | null;
+   explicitOutput: number | null;
+   guard: CognitiveResourceGuard | null;
++  invocationRole?: "root" | "child";
+ }): { ok: true; tokens: number } | { ok: false; reason: string } {
+   const modelId = input.modelId?.trim() ?? "";
+   if (
+@@ -1585,7 +1662,11 @@ export function effectiveResponsesOutputBound(input: {
+   }
+   const bounds = [entry.outputMaxTokens, contextRoom];
+   if (input.guard) {
+-    const residual = residualOutputTokens(input.guard, input.nativeInput);
++    const residual = residualOutputTokens(
++      input.guard,
++      input.nativeInput,
++      input.invocationRole ?? "root",
++    );
+     if (residual == null) {
+       return { ok: false, reason: "RESTITUTION_RESERVE_HELD" };
+     }
+@@ -1614,13 +1695,19 @@ function admitCognitiveResourceEmission(
+   if (guard.partialUnreconciled) {
+     return { ok: false, reason: "COGNITIVE_USAGE_PARTIAL" };
+   }
+-  if (guard.inFlight > 0) {
++  const branchId = store().invocationId;
++  const sameBranch = guard.activeHolds.some((hold) => hold.branchId === branchId);
++  if (sameBranch) {
++    return { ok: false, reason: "COGNITIVE_EMISSION_IN_FLIGHT" };
++  }
++  const branches = new Set(guard.activeHolds.map((hold) => hold.branchId));
++  if (branches.size >= MAX_CONCURRENT_COGNITIVE_BRANCHES) {
+     return { ok: false, reason: "COGNITIVE_EMISSION_IN_FLIGHT" };
+   }
+   if (Number.isFinite(guard.maxSegments) && guard.segmentCalls >= guard.maxSegments) {
+     return { ok: false, reason: "GLOBAL_SEGMENT_BUDGET_EXHAUSTED" };
+   }
+-  const used = guard.committedTokens + guard.measuredThisRun;
++  const used = guard.committedTokens + guard.measuredThisRun + heldTokens(guard);
+   if (Number.isFinite(guard.maxTokens) && used >= guard.maxTokens) {
+     return { ok: false, reason: "GLOBAL_TOKEN_BUDGET_EXHAUSTED" };
+   }
+@@ -1632,9 +1719,10 @@ function admitCognitiveResourceEmission(
+     : Number.POSITIVE_INFINITY;
+   const inputBound = opposableTokenBound(bounds.input);
+   const outputBound = opposableTokenBound(bounds.output);
+-  // The reserve stays closed for consultation. A real final restitution may spend it,
+-  // still under the administrative ceiling, and without a further tool loop.
+-  if (!guard.finalizationOnly && used > 0 && remaining <= guard.reserve) {
++  const reserve = restitutionReserve(guard, store().invocationRole);
++  // The reserve stays closed for consultation and for a child branch.
++  // A root restitution may spend it, still under the administrative ceiling.
++  if (reserve > 0 && used > 0 && remaining <= reserve) {
+     guard.restitutionSpent = true;
+     return { ok: false, reason: "RESTITUTION_RESERVE_HELD" };
+   }
+@@ -1643,11 +1731,7 @@ function admitCognitiveResourceEmission(
+     if (Number.isFinite(guard.maxTokens) && used + predicted > guard.maxTokens) {
+       return { ok: false, reason: "GLOBAL_TOKEN_BUDGET_EXHAUSTED" };
+     }
+-    if (
+-      !guard.finalizationOnly &&
+-      used > 0 &&
+-      remaining - predicted <= guard.reserve
+-    ) {
++    if (reserve > 0 && used > 0 && remaining - predicted <= reserve) {
+       guard.restitutionSpent = true;
+       return { ok: false, reason: "RESTITUTION_RESERVE_HELD" };
+     }
+@@ -1658,7 +1742,7 @@ function admitCognitiveResourceEmission(
+     if (Number.isFinite(guard.maxTokens) && used + known > guard.maxTokens) {
+       return { ok: false, reason: "GLOBAL_TOKEN_BUDGET_EXHAUSTED" };
+     }
+-    if (!guard.finalizationOnly && used > 0 && remaining - known <= guard.reserve) {
++    if (reserve > 0 && used > 0 && remaining - known <= reserve) {
+       guard.restitutionSpent = true;
+       return { ok: false, reason: "RESTITUTION_RESERVE_HELD" };
+     }
+@@ -1667,13 +1751,33 @@ function admitCognitiveResourceEmission(
+   return { ok: false, reason: "COGNITIVE_BOUNDS_UNAVAILABLE" };
+ }
+
+-function noteCognitiveEmissionOpened(): void {
++function noteCognitiveEmissionOpened(
++  attemptId: string,
++  reservedInput: number,
++  reservedOutput: number,
++): void {
+   const guard = store().cognitiveGuard;
+   if (!guard) return;
+-  guard.inFlight += 1;
++  if (guard.activeHolds.some((hold) => hold.attemptId === attemptId)) return;
++  guard.activeHolds.push({
++    attemptId,
++    branchId: store().invocationId,
++    reservedInput: Math.max(0, reservedInput),
++    reservedOutput: Math.max(0, reservedOutput),
++  });
++  guard.inFlight = guard.activeHolds.length;
++}
++
++function takeHold(guard: CognitiveResourceGuard, attemptId: string): CognitiveEmissionHold | null {
++  const hold = guard.activeHolds.find((item) => item.attemptId === attemptId) ?? null;
++  if (!hold) return null;
++  guard.activeHolds = guard.activeHolds.filter((item) => item.attemptId !== attemptId);
++  guard.inFlight = guard.activeHolds.length;
++  return hold;
+ }
+
+ function settleCognitiveEmission(
++  attemptId: string,
+   measure:
+     | {
+         input: number | null;
+@@ -1684,10 +1788,12 @@ function settleCognitiveEmission(
+ ): void {
+   const guard = store().cognitiveGuard;
+   if (!guard) return;
+-  guard.inFlight = Math.max(0, guard.inFlight - 1);
++  const hold = takeHold(guard, attemptId);
++  if (!hold) return;
+   if (measure === "released") return;
+   if (measure === "uncertain") {
+-    // Contact may have consumed tokens. That is not a measured zero.
++    // Contact may have consumed tokens. The reservation stays engaged.
++    guard.uncertainTokens += hold.reservedInput + hold.reservedOutput;
+     guard.unknownUnreconciled = true;
+     return;
+   }
+@@ -1697,9 +1803,11 @@ function settleCognitiveEmission(
+   if (outputKnown) guard.measuredThisRun += Math.max(0, measure.output ?? 0);
+   if (inputKnown && outputKnown) return;
+   if (!inputKnown && !outputKnown) {
++    guard.uncertainTokens += hold.reservedInput + hold.reservedOutput;
+     guard.unknownUnreconciled = true;
+     return;
+   }
++  guard.uncertainTokens += inputKnown ? hold.reservedOutput : hold.reservedInput;
+   guard.partialUnreconciled = true;
+ }
+
+@@ -1831,10 +1939,14 @@ export function reserveHttpEmission(input: {
+         reason: cognitive.reason,
+       };
+     }
++    const attemptId = newAttemptId();
+     if ((input.kind ?? "http.responses") !== "http.input_tokens_count") {
+-      noteCognitiveEmissionOpened();
++      noteCognitiveEmissionOpened(
++        attemptId,
++        demonstrableInputTokenBound(bodyJson) ?? 0,
++        demonstrableOutputTokenBound(bodyJson) ?? 0,
++      );
+     }
+-    const attemptId = newAttemptId();
+     const reservedInput = demonstrableInputTokenBound(bodyJson) ?? 0;
+     const reservedOutput = demonstrableOutputTokenBound(bodyJson) ?? 0;
+     store().attempts.set(attemptId, {
+@@ -2132,7 +2244,8 @@ export function reserveHttpEmission(input: {
+       reason: cognitive.reason,
+     };
+   }
+-  noteCognitiveEmissionOpened();
++  const attemptId = newAttemptId();
++  noteCognitiveEmissionOpened(attemptId, inTok, outTok);
+
+   campaign.httpAttemptsReserved += 1;
+   if (familyBudget) {
+@@ -2142,7 +2255,6 @@ export function reserveHttpEmission(input: {
+   campaign.outputTokensReserved += outTok;
+   persistCampaignEnvelope(campaign);
+
+-  const attemptId = newAttemptId();
+   store().attempts.set(attemptId, {
+     attemptId,
+     campaignId: campaign.campaignId,
+@@ -2231,7 +2343,7 @@ export function commitProviderEmission(reservation: {
+   // A token count is not a generation. Settling it would decrement another
+   // slot or invent an unknown generation usage.
+   if (rec.kind !== "http.input_tokens_count") {
+-    settleCognitiveEmission({
++    settleCognitiveEmission(reservation.attemptId, {
+       input:
+         reservation.measuredInputTokens != null &&
+         Number.isFinite(reservation.measuredInputTokens)
+@@ -2303,7 +2415,7 @@ export function releaseProviderEmission(reservation: {
+   if (rec.state !== "RESERVED") return; // cannot release consumed
+   rec.state = "RELEASED";
+   if (rec.kind !== "http.input_tokens_count") {
+-    settleCognitiveEmission("released");
++    settleCognitiveEmission(reservation.attemptId, "released");
+   }
+   const campaign = s.campaign;
+   if (campaign && rec.campaignId === campaign.campaignId) {
+@@ -2348,7 +2460,7 @@ export function markProviderEmissionUncertain(reservation: {
+   if (rec.state === "RELEASED") return;
+   rec.state = "UNCERTAIN";
+   if (rec.kind !== "http.input_tokens_count") {
+-    settleCognitiveEmission("uncertain");
++    settleCognitiveEmission(reservation.attemptId, "uncertain");
+   }
+   const campaign = s.campaign;
+   if (campaign && rec.campaignId === campaign.campaignId) {
+@@ -2413,8 +2525,13 @@ export function __resetProviderEmissionFrontierForTests(): void {
+  * Attempt records stay on the child so a later parent correlation
+  * does not bill the child call a second time.
+  */
+-function invocationChildStore(parent: FrontierStore): FrontierStore {
++function invocationChildStore(
++  parent: FrontierStore,
++  branch: "same" | "child",
++): FrontierStore {
+   return {
++    invocationId: branch === "child" ? nextInvocationId("child") : parent.invocationId,
++    invocationRole: branch === "child" ? "child" : parent.invocationRole,
+     campaign: parent.campaign,
+     attempts: new Map(),
+     httpEmissionsObserved: 0,
+@@ -2436,13 +2553,39 @@ function mergeInvocationChild(parent: FrontierStore, child: FrontierStore): void
+   if (!parent.campaign && child.campaign) parent.campaign = child.campaign;
+   parent.httpBodiesObserved.push(...child.httpBodiesObserved);
+   parent.responseUsageObserved.push(...child.responseUsageObserved);
++  // Child attempts stay identifiable. Correlation rows are not a second billable sum.
++  for (const [attemptId, record] of child.attempts) {
++    if (!parent.attempts.has(attemptId)) parent.attempts.set(attemptId, record);
++  }
+ }
+
+ /** Root store, or a child scope when an invocation is already active. */
+ export function runWithProviderEmissionStore<T>(fn: () => T): T {
++  return runInInvocationScope(fn, "same");
++}
++
++export async function runWithProviderEmissionStoreAsync<T>(
++  fn: () => Promise<T>,
++): Promise<T> {
++  return runInInvocationScopeAsync(fn, "same");
++}
++
++/**
++ * Second cognitive branch. Ordinary SDK nesting stays on the same branch
++ * and does not receive the restitution reserve.
++ */
++export function runWithCognitiveBranch<T>(fn: () => T): T {
++  return runInInvocationScope(fn, "child");
++}
++
++export async function runWithCognitiveBranchAsync<T>(fn: () => Promise<T>): Promise<T> {
++  return runInInvocationScopeAsync(fn, "child");
++}
++
++function runInInvocationScope<T>(fn: () => T, branch: "same" | "child"): T {
+   const parent = als.getStore();
+   if (!parent) return als.run(emptyStore(), fn);
+-  const child = invocationChildStore(parent);
++  const child = invocationChildStore(parent, branch);
+   try {
+     return als.run(child, fn);
+   } finally {
+@@ -2450,12 +2593,13 @@ export function runWithProviderEmissionStore<T>(fn: () => T): T {
+   }
+ }
+
+-export async function runWithProviderEmissionStoreAsync<T>(
++async function runInInvocationScopeAsync<T>(
+   fn: () => Promise<T>,
++  branch: "same" | "child",
+ ): Promise<T> {
+   const parent = als.getStore();
+   if (!parent) return als.run(emptyStore(), fn);
+-  const child = invocationChildStore(parent);
++  const child = invocationChildStore(parent, branch);
+   try {
+     return await als.run(child, fn);
+   } finally {
+@@ -2573,6 +2717,12 @@ export function createFrontierAwareFetch(
+       const fingerprint = inputCountPayloadFingerprint(countPayload);
+       body = countPayload ? JSON.stringify(countPayload) : body;
+       bodyJson = countPayload;
++      if (init?.signal?.aborted) {
++        throw new ProviderEmissionRefusedError(
++          "CANCELLED",
++          "cancelled before the input count is admitted",
++        );
++      }
+       const reservation = reserveHttpEmission({
+         kind: "http.input_tokens_count",
+         url,
+@@ -2681,6 +2831,7 @@ export function createFrontierAwareFetch(
+           method: "POST",
+           headers: init?.headers,
+           body: JSON.stringify(countPayload),
++          signal: init?.signal,
+         });
+         if (!countRes.ok) {
+           throw new ProviderEmissionRefusedError(
+@@ -2773,6 +2924,7 @@ export function createFrontierAwareFetch(
+           method: "POST",
+           headers: init?.headers,
+           body: JSON.stringify(countPayload),
++          signal: init?.signal,
+         });
+         if (
+           !countRes.ok ||
+@@ -2803,6 +2955,7 @@ export function createFrontierAwareFetch(
+         nativeInput: nativeInputTokenBound(bodyJson),
+         explicitOutput: demonstrableOutputTokenBound(bodyJson),
+         guard: cognitiveGuard,
++        invocationRole: alsStore.invocationRole,
+       });
+       if (!decided.ok) {
+         throw new ProviderEmissionRefusedError(
+@@ -2865,6 +3018,12 @@ export function createFrontierAwareFetch(
+       httpFamily === "responses"
+         ? inferHostedSearchDeltaFromBody(reserveBodyJson, campaign)
+         : 0;
++    if (init?.signal?.aborted) {
++      throw new ProviderEmissionRefusedError(
++        "CANCELLED",
++        "cancelled before the emission is admitted",
++      );
++    }
+     const reservation = reserveHttpEmission({
+       kind: emissionKind,
+       url,
+@@ -2899,6 +3058,17 @@ export function createFrontierAwareFetch(
+       wireBody === init?.body || init == null
+         ? init
+         : { ...init, body: wireBody };
++    if (init?.signal?.aborted) {
++      releaseProviderEmission({
++        attemptId: reservation.attemptId,
++        reservedSlots: reservation.reservedSlots,
++        contacted: false,
++      });
++      throw new ProviderEmissionRefusedError(
++        "CANCELLED",
++        "cancelled after reservation and before contact",
++      );
++    }
+     try {
+       const res = await baseFetch(input, nextInit);
+       // A-posteriori tool_usage.web_search.num_requests when present.
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts b/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
+index 77a996fa..156e0ea0 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
+@@ -16,6 +16,7 @@ import {
+   cognitiveEnvelopeLimits,
+   getCognitiveWork,
+   listCognitiveWorksForPreparation,
++  nextUsageReconciliation,
+   usageReconciliationFlags,
+   type CognitiveProductionState,
+   type CognitiveWorkRow,
+@@ -2088,6 +2089,13 @@ export async function runNoraCognitiveTurn(
+               reply.toolOperations.webOpen +
+               reply.toolOperations.webRead
+             : undefined,
++          usageReconciliation: probeCarry.unknownUnreconciled
++            ? "UNRECONCILED"
++            : nextUsageReconciliation(
++                undefined,
++                usage.inputTokens,
++                usage.outputTokens,
++              ),
+           limits: [
+             ...(probeCarry.unknownUnreconciled || probeCarry.partialUnreconciled
+               ? ["COGNITIVE_USAGE_UNRECONCILED"]
+diff --git a/projects/sfia-studio-next/web/tests/integration/nora-restitution-resource-cas.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/nora-restitution-resource-cas.pg.test.ts
+index 45b81ed4..1fb913df 100644
+--- a/projects/sfia-studio-next/web/tests/integration/nora-restitution-resource-cas.pg.test.ts
++++ b/projects/sfia-studio-next/web/tests/integration/nora-restitution-resource-cas.pg.test.ts
+@@ -6,7 +6,15 @@ import { eq } from "drizzle-orm";
+ import { describe, expect, it } from "vitest";
+ import { db } from "@/db/client";
+ import { cognitiveWorks, documentRevisions, documents, pilots, preparations } from "@/db/schema";
+-import { recordRestitutionResourceDelta, nextUsageReconciliation } from "@/domains/conversation/cognitive-work";
++import {
++  recordRestitutionResourceDelta,
++  nextUsageReconciliation,
++  mergeUsageReconciliation,
++  reserveDurableEmissionHold,
++  settleDurableEmissionHold,
++  durableUnsettledTokens,
++  markCognitiveUsageReconciliation,
++} from "@/domains/conversation/cognitive-work";
+ import {
+   DOCUMENT_REVISION_READ_MAX_CHARS,
+   documentRevisionReadWindow,
+@@ -312,4 +320,112 @@ describe("restitution resource accounting", () => {
+       readProjectDocumentRevision({ ...scope, pilotId: stranger }, { documentId, revisionId }),
+     ).rejects.toThrow(/NOT_FOUND/);
    });
 +
-+  it("keeps a one-sided usage partial and does not let a later full usage clear it", async () => {
-+    expect(nextUsageReconciliation(undefined, 10, null)).toBe("PARTIAL");
-+    expect(nextUsageReconciliation(undefined, null, 4)).toBe("PARTIAL");
-+    expect(nextUsageReconciliation("PARTIAL", 10, 4)).toBe("PARTIAL");
-+    expect(nextUsageReconciliation("UNRECONCILED", 10, 4)).toBe("UNRECONCILED");
-+    expect(nextUsageReconciliation("UNKNOWN", null, null)).toBe("UNKNOWN");
-+    expect(nextUsageReconciliation("UNRECONCILED", null, null)).toBe("UNRECONCILED");
-+    expect(nextUsageReconciliation("RECONCILED", 10, 4)).toBe("RECONCILED");
++  it("keeps an emission hold after a crash and does not claim a refused marker write", async () => {
++    expect(mergeUsageReconciliation("PARTIAL", "RECONCILED")).toBe("PARTIAL");
++    expect(mergeUsageReconciliation("UNRECONCILED", "UNKNOWN")).toBe("UNRECONCILED");
++    expect(mergeUsageReconciliation(undefined, "RECONCILED")).toBe("RECONCILED");
 +
 +    const { pilotId, workId } = await seedWork();
-+    const inputOnly = await recordRestitutionResourceDelta({
++    await db
++      .update(cognitiveWorks)
++      .set({ ownerToken: "owner-a" })
++      .where(eq(cognitiveWorks.id, workId));
++    const reserved = await reserveDurableEmissionHold({
 +      pilotId,
 +      workId,
-+      generationId: "gen_input_only",
-+      inputTokens: 30,
-+      outputTokens: null,
++      ownerToken: "owner-a",
++      hold: {
++        emissionId: "em_before_contact",
++        branchId: "child-1",
++        phase: "RESERVED",
++        reservedInput: 5_000,
++        reservedOutput: 1_000,
++        measuredInput: null,
++        measuredOutput: null,
++      },
 +    });
-+    expect(inputOnly).toEqual({ recorded: true, reason: "RECORDED" });
-+    const outputOnly = await recordRestitutionResourceDelta({
++    expect(reserved).toBe(true);
++    const duplicate = await reserveDurableEmissionHold({
 +      pilotId,
 +      workId,
-+      generationId: "gen_output_only",
-+      inputTokens: null,
-+      outputTokens: 7,
++      ownerToken: "owner-a",
++      hold: {
++        emissionId: "em_before_contact",
++        branchId: "child-1",
++        phase: "RESERVED",
++        reservedInput: 9_000,
++        reservedOutput: 9_000,
++        measuredInput: null,
++        measuredOutput: null,
++      },
 +    });
-+    expect(outputOnly.reason).toBe("RECORDED");
-+    const laterKnown = await recordRestitutionResourceDelta({
-+      pilotId,
-+      workId,
-+      generationId: "gen_later_known",
-+      inputTokens: 3,
-+      outputTokens: 3,
-+    });
-+    expect(laterKnown.reason).toBe("RECORDED");
-+    const replay = await recordRestitutionResourceDelta({
-+      pilotId,
-+      workId,
-+      generationId: "gen_later_known",
-+      inputTokens: 3,
-+      outputTokens: 3,
-+    });
-+    expect(replay.reason).toBe("DUPLICATE");
-+
-+    const row = (
++    expect(duplicate).toBe(true);
++    const reloaded = (
 +      await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId))
 +    )[0]!;
-+    const stored = JSON.parse(row.resourcesJson) as {
++    const resources = JSON.parse(reloaded.resourcesJson) as {
 +      inputTokens: number;
-+      outputTokens: number;
-+      usageReconciliation?: string;
-+      accountedRestitutionGenerations?: string[];
++      emissionHolds?: Array<{ emissionId: string; reservedInput: number; phase: string }>;
 +    };
-+    expect(stored.inputTokens).toBe(1033);
-+    expect(stored.outputTokens).toBe(210);
-+    expect(stored.usageReconciliation).toBe("PARTIAL");
-+    expect(stored.accountedRestitutionGenerations).toEqual([
-+      "gen_input_only",
-+      "gen_output_only",
-+      "gen_later_known",
-+    ]);
-+  });
++    expect(durableUnsettledTokens(resources)).toBe(6_000);
++    expect(resources.emissionHolds?.[0]?.reservedInput).toBe(5_000);
++    expect(resources.inputTokens).toBe(1000);
 +
-+  it("reads a current internal document in one call and paginates past the window", async () => {
-+    expect(documentRevisionReadWindow(undefined, 300_000)).toBe(64_000);
-+    expect(documentRevisionReadWindow(22_596, 300_000)).toBe(22_596);
-+    expect(documentRevisionReadWindow(80_000, 300_000)).toBe(DOCUMENT_REVISION_READ_MAX_CHARS);
-+    expect(documentRevisionReadWindow(undefined, 1_000)).toBe(1_000);
-+    expect(DOCUMENT_REVISION_READ_MAX_CHARS).toBe(64_000);
-+
-+    const { pilotId, preparationId } = await seedWork();
-+    const documentId = newId("doc");
-+    const revisionId = newId("drev");
-+    const body = "N".repeat(22_596);
-+    await db.insert(documents).values({
-+      id: documentId,
-+      preparationId,
-+      ownerPilotId: pilotId,
-+      title: "Document courant",
-+    });
-+    await db.insert(documentRevisions).values({
-+      id: revisionId,
-+      documentId,
-+      revisionNumber: 2,
-+      contentMarkdown: body,
-+      status: "AVAILABLE",
-+    });
-+    const scope = {
++    const wrongOwner = await settleDurableEmissionHold({
 +      pilotId,
-+      preparationId,
-+      operationId: "op_doc",
-+      generationId: "gen_doc",
-+      budget: { remainingCalls: 50, remainingChars: 300_000 },
++      workId,
++      ownerToken: "owner-b",
++      emissionId: "em_before_contact",
++      phase: "SETTLED",
++      measuredInput: 10,
++      measuredOutput: 4,
++    });
++    expect(wrongOwner).toBe(false);
++    const marker = await markCognitiveUsageReconciliation({
++      pilotId,
++      workId,
++      state: "UNKNOWN",
++      ownerToken: "owner-b",
++    });
++    expect(marker).toBe(false);
++    const untouched = JSON.parse(
++      (await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId)))[0]!
++        .resourcesJson,
++    ) as { usageReconciliation?: string; emissionHolds?: Array<{ phase: string }> };
++    expect(untouched.usageReconciliation).toBeUndefined();
++    expect(untouched.emissionHolds?.[0]?.phase).toBe("RESERVED");
++
++    const settled = await settleDurableEmissionHold({
++      pilotId,
++      workId,
++      ownerToken: "owner-a",
++      emissionId: "em_before_contact",
++      phase: "UNCERTAIN",
++    });
++    expect(settled).toBe(true);
++    const replay = await settleDurableEmissionHold({
++      pilotId,
++      workId,
++      ownerToken: "owner-a",
++      emissionId: "em_before_contact",
++      phase: "SETTLED",
++      measuredInput: 10,
++      measuredOutput: 4,
++    });
++    expect(replay).toBe(true);
++    const after = JSON.parse(
++      (await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId)))[0]!
++        .resourcesJson,
++    ) as {
++      inputTokens: number;
++      usageReconciliation?: string;
++      emissionHolds?: Array<{ phase: string; measuredInput: number | null }>;
 +    };
-+    const full = await readProjectDocumentRevision(scope, { documentId, revisionId });
-+    expect(full.status).toBe("AVAILABLE");
-+    if (full.status !== "AVAILABLE") return;
-+    expect(full.complete).toBe(true);
-+    expect(full.coverage).toBe("COMPLETE");
-+    expect(full.contentLength).toBe(22_596);
-+    expect(full.contentExcerpt).toBe(body);
-+    expect(full.revisionId).toBe(revisionId);
-+    expect(full.charOffset).toBe(0);
-+
-+    const largeId = newId("drev");
-+    const largeBody = "L".repeat(70_000);
-+    await db.insert(documentRevisions).values({
-+      id: largeId,
-+      documentId,
-+      revisionNumber: 3,
-+      contentMarkdown: largeBody,
-+      status: "AVAILABLE",
-+    });
-+    const first = await readProjectDocumentRevision(scope, { documentId, revisionId: largeId });
-+    expect(first.status).toBe("AVAILABLE");
-+    if (first.status !== "AVAILABLE") return;
-+    expect(first.complete).toBe(false);
-+    expect(first.coverage).toBe("PARTIAL");
-+    expect(first.contentExcerpt).toHaveLength(64_000);
-+    expect(first.contentLength).toBe(70_000);
-+    expect(first.note).toContain("64000");
-+    const second = await readProjectDocumentRevision(scope, {
-+      documentId,
-+      revisionId: largeId,
-+      charOffset: 64_000,
-+    });
-+    expect(second.status).toBe("AVAILABLE");
-+    if (second.status !== "AVAILABLE") return;
-+    expect(second.contentExcerpt).toBe("L".repeat(6_000));
-+    expect(second.complete).toBe(false);
-+    expect(second.charOffset).toBe(64_000);
-+    expect(second.contentLength).toBe(70_000);
-+
-+    const asked = await readProjectDocumentRevision(scope, {
-+      documentId,
-+      revisionId,
-+      maxChars: 100,
-+    });
-+    expect(asked.status).toBe("AVAILABLE");
-+    if (asked.status !== "AVAILABLE") return;
-+    expect(asked.contentExcerpt).toHaveLength(100);
-+    expect(asked.complete).toBe(false);
-+
-+    const smallId = newId("drev");
-+    await db.insert(documentRevisions).values({
-+      id: smallId,
-+      documentId,
-+      revisionNumber: 1,
-+      contentMarkdown: "court",
-+      status: "AVAILABLE",
-+    });
-+    const small = await readProjectDocumentRevision(scope, { documentId, revisionId: smallId });
-+    expect(small.status).toBe("AVAILABLE");
-+    if (small.status !== "AVAILABLE") return;
-+    expect(small.complete).toBe(true);
-+    expect(small.contentExcerpt).toBe("court");
-+
-+    const stored = (
-+      await db.select().from(documentRevisions).where(eq(documentRevisions.id, revisionId))
-+    )[0]!;
-+    expect(stored.contentMarkdown).toBe(body);
-+    expect(stored.revisionNumber).toBe(2);
-+
-+    const stranger = newId("pilot");
-+    await db.insert(pilots).values({
-+      id: stranger,
-+      displayName: "autre",
-+      githubUserId: `gh-${stranger}`,
-+    });
-+    await expect(
-+      readProjectDocumentRevision({ ...scope, pilotId: stranger }, { documentId, revisionId }),
-+    ).rejects.toThrow(/NOT_FOUND/);
++    expect(after.emissionHolds?.[0]?.phase).toBe("UNCERTAIN");
++    expect(after.emissionHolds?.[0]?.measuredInput).toBeNull();
++    expect(after.inputTokens).toBe(1000);
++    expect(after.usageReconciliation).toBe("UNKNOWN");
++    expect(durableUnsettledTokens(after)).toBe(6_000);
 +  });
  });
-diff --git a/projects/sfia-studio-next/web/tests/unit/cognitive-policy.test.ts b/projects/sfia-studio-next/web/tests/unit/cognitive-policy.test.ts
-index 18946e1c..4f8ea67c 100644
---- a/projects/sfia-studio-next/web/tests/unit/cognitive-policy.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/cognitive-policy.test.ts
-@@ -3,6 +3,7 @@ import {
-   buildCognitivePolicy,
-   TEST_BOUNDARY_BUDGETS,
-   OPERATIONAL_BUDGETS_PROVISIONAL,
-+  createSharedToolBudget,
-   maxTurnsForPolicy,
-   resolveProfileType,
- } from "@/domains/conversation/cognitive-policy";
-@@ -75,6 +76,29 @@ describe("cognitive policy — TEST vs OPERATIONAL separation", () => {
-     expect(o.budgets.maxD4CharsReturned).toBeGreaterThan(32_000);
-   });
-
-+  it("operational consultation capacity is shared and does not replace the stress ceilings", () => {
-+    for (const profile of ["simple", "analyse", "investigation"] as const) {
-+      const budgets = OPERATIONAL_BUDGETS_PROVISIONAL[profile];
-+      expect(budgets.maxGitToolCalls).toBe(100);
-+      expect(budgets.maxD4ToolCalls).toBe(50);
-+      expect(budgets.maxD4CharsReturned).toBe(300_000);
-+      const shared = createSharedToolBudget(budgets);
-+      expect(shared.remainingGitCalls).toBe(100);
-+      expect(shared.remainingCalls).toBe(50);
-+      expect(shared.remainingChars).toBe(300_000);
-+      for (let call = 0; call < 13; call += 1) shared.remainingGitCalls -= 1;
-+      expect(shared.remainingGitCalls).toBe(87);
-+    }
-+    expect(TEST_BOUNDARY_BUDGETS.simple.maxGitToolCalls).toBe(6);
-+    expect(TEST_BOUNDARY_BUDGETS.analyse.maxGitToolCalls).toBe(12);
-+    expect(TEST_BOUNDARY_BUDGETS.analyse.maxD4ToolCalls).toBe(4);
-+    expect(TEST_BOUNDARY_BUDGETS.investigation.maxGitToolCalls).toBe(16);
-+    expect(TEST_BOUNDARY_BUDGETS.investigation.maxD4CharsReturned).toBe(64_000);
-+    expect(OPERATIONAL_BUDGETS_PROVISIONAL.simple.maxProviderCalls).toBe(2);
-+    expect(OPERATIONAL_BUDGETS_PROVISIONAL.analyse.wallClockMs).toBe(600_000);
-+    expect(OPERATIONAL_BUDGETS_PROVISIONAL.investigation.wallClockMs).toBe(1_800_000);
+diff --git a/projects/sfia-studio-next/web/tests/unit/concurrent-cognitive-admission.test.ts b/projects/sfia-studio-next/web/tests/unit/concurrent-cognitive-admission.test.ts
+new file mode 100644
+index 00000000..6e67e3a6
+--- /dev/null
++++ b/projects/sfia-studio-next/web/tests/unit/concurrent-cognitive-admission.test.ts
+@@ -0,0 +1,258 @@
++/**
++ * Two cognitive branches share one resource guard.
++ * Substituted transport. Not a LIVE provider proof.
++ */
++import { createHash } from "node:crypto";
++import { afterEach, describe, expect, it } from "vitest";
++import {
++  bindCognitiveResourceGuard,
++  commitProviderEmission,
++  createFrontierAwareFetch,
++  currentCognitiveResourceGuard,
++  getHttpAttemptsSnapshot,
++  releaseProviderEmission,
++  reserveHttpEmission,
++  reserveProviderEmission,
++  runWithCognitiveBranch,
++  runWithCognitiveBranchAsync,
++  runWithProviderEmissionStore,
++  runWithProviderEmissionStoreAsync,
++  __resetProviderEmissionFrontierForTests,
++} from "@/domains/conversation/provider-emission-frontier";
++
++const TEST_KEY = "sk-test-concurrent-admission-cccc";
++const TEST_FP = createHash("sha256").update(TEST_KEY, "utf8").digest("hex").slice(0, 16);
++
++function generationBody(extra: Record<string, unknown> = {}) {
++  return JSON.stringify({
++    model: "gpt-6-luna",
++    reasoning: { effort: "medium" },
++    sfia_native_input_tokens: 80,
++    max_output_tokens: 40,
++    ...extra,
++  });
++}
++
++function providerResponse(id: string) {
++  return new Response(
++    JSON.stringify({
++      id,
++      object: "response",
++      status: "completed",
++      model: "gpt-6-luna",
++      output: [],
++      usage: { input_tokens: 80, output_tokens: 40 },
++    }),
++    { status: 200, headers: { "content-type": "application/json" } },
++  );
++}
++
++describe("concurrent cognitive admission", () => {
++  afterEach(() => {
++    __resetProviderEmissionFrontierForTests();
++    delete process.env.OPENAI_API_KEY;
++    delete process.env.SFIA_OPENAI_EXPECTED_KEY_FP;
++    delete process.env.STUDIO_LANE;
 +  });
 +
-   it("FIX-BUD-01: absent type defaults TEST_BOUNDARY in DEV; fails closed without env on RECETTE", () => {
-     process.env.STUDIO_LANE = "DEV";
-     delete process.env.SFIA_COG_PROFILE_TYPE;
++  it("opens two branches together and refuses a third while they overlap", async () => {
++    process.env.STUDIO_LANE = "DEV";
++    process.env.OPENAI_API_KEY = TEST_KEY;
++    process.env.SFIA_OPENAI_EXPECTED_KEY_FP = TEST_FP;
++    let entered = 0;
++    let overlapInFlight = -1;
++    let overlapBranches = 0;
++    let release: () => void = () => {};
++    const hold = new Promise<void>((resolve) => {
++      release = resolve;
++    });
++    let twoOpen: () => void = () => {};
++    const opened = new Promise<void>((resolve) => {
++      twoOpen = resolve;
++    });
++    const transport: typeof fetch = async (input) => {
++      const url = String(input);
++      if (url.includes("input_tokens")) {
++        return new Response(
++          JSON.stringify({ object: "response.input_tokens", input_tokens: 80 }),
++          { status: 200, headers: { "content-type": "application/json" } },
++        );
++      }
++      entered += 1;
++      if (entered >= 2) {
++        const guardNow = currentCognitiveResourceGuard();
++        overlapInFlight = guardNow?.inFlight ?? -1;
++        overlapBranches = new Set(guardNow?.activeHolds.map((hold) => hold.branchId)).size;
++        twoOpen();
++      }
++      await hold;
++      return providerResponse(`resp_${entered}`);
++    };
++    const guarded = createFrontierAwareFetch(transport);
++    const result = await runWithProviderEmissionStoreAsync(async () => {
++      bindCognitiveResourceGuard({ inputTokens: 1_000, outputTokens: 0, segmentCalls: 1 });
++      const parent = guarded("https://api.openai.com/v1/responses", {
++        method: "POST",
++        body: generationBody(),
++      });
++      const child = runWithCognitiveBranchAsync(() =>
++        guarded("https://api.openai.com/v1/responses", {
++          method: "POST",
++          body: generationBody(),
++        }),
++      );
++      await opened;
++      const third = await runWithCognitiveBranchAsync(() =>
++        Promise.resolve(
++          reserveHttpEmission({
++            url: "https://api.openai.com/v1/responses",
++            method: "POST",
++            body: generationBody(),
++            env: process.env,
++          }),
++        ),
++      );
++      release();
++      const responses = await Promise.all([parent, child]);
++      const guard = currentCognitiveResourceGuard();
++      return {
++        third,
++        responses: responses.length,
++        snapshot: getHttpAttemptsSnapshot(),
++        inFlight: guard?.inFlight,
++        measured: guard?.measuredThisRun,
++      };
++    });
++    expect(entered).toBe(2);
++    expect(overlapInFlight).toBe(2);
++    expect(overlapBranches).toBe(2);
++    expect(result.third.ok).toBe(false);
++    if (!result.third.ok) expect(result.third.reason).toBe("COGNITIVE_EMISSION_IN_FLIGHT");
++    expect(result.responses).toBe(2);
++    expect(result.snapshot).toHaveLength(2);
++    expect(result.inFlight).toBe(0);
++    expect(result.measured).toBe(240);
++  });
++
++  it("does not let the child spend the restitution reserve or replace the parent effort", () => {
++    process.env.STUDIO_LANE = "DEV";
++    process.env.OPENAI_API_KEY = TEST_KEY;
++    process.env.SFIA_OPENAI_EXPECTED_KEY_FP = TEST_FP;
++    const result = runWithProviderEmissionStore(() => {
++      bindCognitiveResourceGuard({
++        inputTokens: 1_990_000,
++        outputTokens: 0,
++        segmentCalls: 1,
++        finalizationOnly: true,
++      });
++      const parent = reserveHttpEmission({
++        url: "https://api.openai.com/v1/responses",
++        method: "POST",
++        body: generationBody(),
++        env: process.env,
++      });
++      if (parent.ok) {
++        releaseProviderEmission({
++          attemptId: parent.attemptId,
++          reservedSlots: 1,
++          contacted: false,
++        });
++      }
++      const child = runWithCognitiveBranch(() => {
++        bindCognitiveResourceGuard({ finalizationOnly: false });
++        const admitted = reserveProviderEmission({
++          kind: "other",
++          modelId: "gpt-6-luna",
++          effort: "high",
++          slots: 0,
++          env: process.env,
++        });
++        const refused = reserveHttpEmission({
++          url: "https://api.openai.com/v1/responses",
++          method: "POST",
++          body: generationBody(),
++          env: process.env,
++        });
++        return { admitted: admitted.ok, refused };
++      });
++      const parentStill = reserveProviderEmission({
++        kind: "other",
++        modelId: "gpt-6-luna",
++        effort: "medium",
++        slots: 0,
++        env: process.env,
++      });
++      return { parent: parent.ok, child, parentStill: parentStill.ok, guard: currentCognitiveResourceGuard() };
++    });
++    expect(result.parent).toBe(true);
++    expect(result.child.refused.ok).toBe(false);
++    if (!result.child.refused.ok) {
++      expect(result.child.refused.reason).toBe("RESTITUTION_RESERVE_HELD");
++    }
++    expect(result.parentStill).toBe(true);
++    expect(result.guard?.finalizationOnly).toBe(true);
++    expect(result.guard?.inFlight).toBe(0);
++  });
++
++  it("releases a cancelled reservation before contact and keeps an uncertain contact", async () => {
++    process.env.STUDIO_LANE = "DEV";
++    process.env.OPENAI_API_KEY = TEST_KEY;
++    process.env.SFIA_OPENAI_EXPECTED_KEY_FP = TEST_FP;
++    const controller = new AbortController();
++    let generationContact = false;
++    const transport: typeof fetch = async (input) => {
++      const url = String(input);
++      if (url.includes("input_tokens")) {
++        controller.abort();
++        return new Response(
++          JSON.stringify({ object: "response.input_tokens", input_tokens: 30 }),
++          { status: 200, headers: { "content-type": "application/json" } },
++        );
++      }
++      generationContact = true;
++      return providerResponse("resp_late");
++    };
++    const guarded = createFrontierAwareFetch(transport);
++    await expect(
++      runWithProviderEmissionStoreAsync(async () => {
++        bindCognitiveResourceGuard({ inputTokens: 100, outputTokens: 0, segmentCalls: 1 });
++        await guarded("https://api.openai.com/v1/responses", {
++          method: "POST",
++          body: JSON.stringify({
++            model: "gpt-6-luna",
++            reasoning: { effort: "medium" },
++            input: "bonjour",
++          }),
++          signal: controller.signal,
++        });
++      }),
++    ).rejects.toThrow(/CANCELLED/);
++    expect(generationContact).toBe(false);
++
++    const uncertain = runWithProviderEmissionStore(() => {
++      bindCognitiveResourceGuard({ inputTokens: 100, outputTokens: 0, segmentCalls: 1 });
++      const first = reserveHttpEmission({
++        url: "https://api.openai.com/v1/responses",
++        method: "POST",
++        body: generationBody(),
++        env: process.env,
++      });
++      if (first.ok) {
++        commitProviderEmission({
++          attemptId: first.attemptId,
++          reservedSlots: 1,
++          measuredInputTokens: 80,
++          measuredOutputTokens: 40,
++        });
++        commitProviderEmission({
++          attemptId: first.attemptId,
++          reservedSlots: 1,
++          measuredInputTokens: 80,
++          measuredOutputTokens: 40,
++        });
++      }
++      return currentCognitiveResourceGuard()?.measuredThisRun ?? null;
++    });
++    expect(uncertain).toBe(120);
++  });
++});
+diff --git a/projects/sfia-studio-next/web/tests/unit/effective-output-bound.test.ts b/projects/sfia-studio-next/web/tests/unit/effective-output-bound.test.ts
+index 93a3679f..6610dcc7 100644
+--- a/projects/sfia-studio-next/web/tests/unit/effective-output-bound.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/effective-output-bound.test.ts
+@@ -9,6 +9,9 @@ function guard(committed: number): CognitiveResourceGuard {
+     committedTokens: committed,
+     measuredThisRun: 0,
+     inFlight: 0,
++    activeHolds: [],
++    uncertainTokens: 0,
++    durableHoldsApplied: false,
+     unknownUnreconciled: false,
+     partialUnreconciled: false,
+     restitutionSpent: false,
+diff --git a/projects/sfia-studio-next/web/tests/unit/nora-restitution-resource-continuity.integration.test.ts b/projects/sfia-studio-next/web/tests/unit/nora-restitution-resource-continuity.integration.test.ts
+index de0f72fb..0c03b76d 100644
+--- a/projects/sfia-studio-next/web/tests/unit/nora-restitution-resource-continuity.integration.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/nora-restitution-resource-continuity.integration.test.ts
+@@ -115,7 +115,21 @@ describe("Nora restitution resource continuity", () => {
+
+   it("holds the existing reserve and still admits one restitution when room remains", async () => {
+     await withTransport(async (seen) => {
+-      const held = await cognitiveContinueFromFacts({
++      const ceiling = await cognitiveContinueFromFacts({
++        userText: "Dis-moi ce qui a été enregistré.",
++        factsBlock: "document act=CREATE status=AVAILABLE documentId=doc_1 revisionNumber=1",
++        contextSnippets: [],
++        cognitiveWorkId: "cw_restitution_ceiling",
++        segmentIndex: 4,
++        workResources: { inputTokens: 2_000_000, outputTokens: 0, segmentCalls: 4 },
++      });
++      expect(seen.responses).toBe(0);
++      expect(ceiling.status).not.toBe("COMPLETE");
++      expect(ceiling.content).not.toContain("Le document est disponible.");
++
++      // 1 990 000 leaves 10 000 under the 2 000 000 ceiling.
++      // The restitution may spend the 12 000 reserve, and only that remainder.
++      const tight = await cognitiveContinueFromFacts({
+         userText: "Dis-moi ce qui a été enregistré.",
+         factsBlock: "document act=CREATE status=AVAILABLE documentId=doc_1 revisionNumber=1",
+         contextSnippets: [],
+@@ -123,9 +137,8 @@ describe("Nora restitution resource continuity", () => {
+         segmentIndex: 4,
+         workResources: { inputTokens: 1_990_000, outputTokens: 0, segmentCalls: 4 },
+       });
+-      expect(seen.responses).toBe(0);
+-      expect(held.status).not.toBe("COMPLETE");
+-      expect(held.content).not.toContain("Le document est disponible.");
++      expect(seen.responses).toBe(1);
++      expect(tight.content).toContain("Le document est disponible.");
+
+       const room = await cognitiveContinueFromFacts({
+         userText: "Dis-moi ce qui a été enregistré.",
+@@ -135,7 +148,7 @@ describe("Nora restitution resource continuity", () => {
+         segmentIndex: 1,
+         workResources: { inputTokens: 1_000, outputTokens: 200, segmentCalls: 1 },
+       });
+-      expect(seen.responses).toBe(1);
++      expect(seen.responses).toBe(2);
+       expect(seen.sawFacts).toBe(true);
+       expect(room.status).toBe("COMPLETE");
+       expect(room.content).toContain("Le document est disponible.");
 ```
 
-## 12. Ajustements complémentaires
+## 16. Liens
 
-Aucun fichier complémentaire de la liste conditionnelle n'a été modifié. La fenêtre Git de 8 000 caractères est documentée et laissée. L'échec d'écriture du marqueur après trois conflits reste retourné `false` par `markCognitiveUsageReconciliation`. Les appelants dans `service.ts` et `intent-conduction.ts` n'exploitent pas ce booléen. Le corriger exigerait un second stockage : non fait.
+- https://github.com/mcleland147/sfia-workspace/commit/02ceba9a11035e9db1a6305df1a595f2e7dc7189
+- https://github.com/mcleland147/sfia-workspace/compare/7d4e83afb91c42eef13a8162c72d16ac29a07ce1...02ceba9a11035e9db1a6305df1a595f2e7dc7189
+- https://github.com/mcleland147/sfia-workspace/tree/02ceba9a11035e9db1a6305df1a595f2e7dc7189/projects/sfia-studio-next
+- https://github.com/mcleland147/sfia-workspace/tree/02ceba9a11035e9db1a6305df1a595f2e7dc7189/projects/sfia-studio-next/web
+- https://github.com/mcleland147/sfia-workspace/tree/02ceba9a11035e9db1a6305df1a595f2e7dc7189/projects/sfia-studio-next/web/src
 
-## 13. Tests et commandes
+## 17. Contrat pour E2
 
-Exécutés dans `projects/sfia-studio-next/web` :
+`runWithCognitiveBranch` partage le garde et isole modèle, effort, comptage et continuité. Deux générations maximum. L'enfant ne reçoit pas la réserve. Les tentatives se règlent par identifiant. `emissionHolds` est la trace durable à reprendre au checkpoint E3. Ne pas lancer le spécialiste nominal dans E1.
 
-- `tsc -p tsconfig.continuous-integration.json --noEmit` : exit 0.
-- `vitest run tests/unit/cognitive-policy.test.ts` : 8 tests, pass.
-- `vitest run tests/integration/nora-restitution-resource-cas.pg.test.ts` : 4 tests, pass. Preuves observées : document de 22 596 caractères `COMPLETE` ; 64 000 puis 6 000 sur 70 000, les deux `PARTIAL` ; demande de 100 caractères `PARTIAL` ; document « court » `COMPLETE` ; autre Pilote `NOT_FOUND` ; contenu et numéro de révision inchangés. Usage partiel puis usage complet ultérieur : `usageReconciliation` reste `PARTIAL`, totaux 1033 / 210, rejeu `DUPLICATE`.
-- `vitest run tests/unit/ml5-workspace-resolver.test.ts` : 6 tests, pass.
-- `vitest run` des fichiers `git-read-tools`, `git-read-hardening`, `git-read-hardening-corrective`, `ml5-investigation-state`, `ml5-cursor-attempt-invariants`, `ml5-provider-emission-frontier` : 70 tests, pass.
-- `next build` dans le worktree détaché `sfia-wt-next-dev-7d4e83af` : exit 0. `STUDIO_E2E` non défini. Build `aJbITGw3sRmXSx-k3_FQP`.
+## 18. Verdict proposé
 
-Échec préexistant, non modifié par ce lot :
+READY FOR REVIEW — E1 CHECKPOINT
+MORRIS E2 GO PENDING
 
-- `tests/unit/nora-restitution-resource-continuity.integration.test.ts` : le premier appel, avec 1 990 000 tokens déjà comptés, contacte le transport substitué. `cognitiveContinueFromFacts` pose `finalizationOnly`, et la réserve de 12 000 n'est alors pas retenue. Il reste environ 10 000 tokens sous le plafond de 2 M. Le fichier de test et la frontière d'émission n'ont pas été modifiés. Le test attendait zéro appel.
-
-Non exécutés, donc NOT RUN : `ml4c-history-tools.pg.test.ts`, `ml5-c15-cognitive-work.pg.test.ts`, `ml5-c22-restitution-cas.pg.test.ts`, parcours navigateur Oui/Non. Les quatre tests historiques de révision documentaire ne sont pas relancés : la création et la révision documentaires sont hors périmètre.
-
-## 14. Non-régression
-
-`TEST_BOUNDARY` analyse reste à 12 appels Git, 4 lectures internes et 32 000 caractères. Les 32 tours nominaux restent couverts par le test de politique existant, qui passe. Les durées 600 s et 1 800 s restent. Les contrôles d'accès documentaires refusent un autre Pilote. La lecture ne modifie pas la révision. Le résolveur de workspace refuse toujours une racine absente, relative ou interne à un arbre produit : ses tests passent. RECETTE PID 985, SHA servi `50c4bce3`, port 3200, worktree inchangé.
-
-## 15. Fake / Real
-
-- Budgets, fenêtre documentaire et réconciliation : DETERMINISTIC PROVEN sur base de test `sfia_next_e2e`, port 5433. Ce n'est pas une décision réelle de Nora ni un GitHub REAL.
-- Modes du processus DEV observés au boot : `cursor=LIVE`, `github=REAL`, `lane=DEV`. Cela prouve la configuration, pas une consultation LIVE ni un dispatch.
-- Confirmation Oui/Non : non ouverte dans ce cycle. INCOMPLETE pour le geste Pilote. Condition de sortie : Morris ouvre Exécuter et choisit Non.
-- Dispatch Cursor : hors scope, END-TO-END REAL PROVEN non revendiqué.
-
-## 16. Limites
-
-- Un fichier Git de plus de 8 000 caractères reste tronqué au début, avec couverture `PARTIAL`, sans continuation par offset.
-- Une incertitude antérieure n'est pas effacée par une mesure complète ultérieure. Elle reste visible. Elle n'est pas recalculée.
-- Si le marqueur de réconciliation ne peut pas être écrit après trois conflits, l'état précédent peut rester en place. Les appelants ne lisent pas l'échec.
-- Le test de continuité de la réserve échoue pour la raison déjà livrée `finalizationOnly`. Non corrigé ici, pour ne pas changer la réserve.
-- Aucune réception naturelle Morris n'a été exécutée.
-
-## 17. État des quatre sous-travaux
-
-- A. Autonomie de consultation : livré dans la politique opérationnelle. DETERMINISTIC PROVEN pour les valeurs et leur injection dans le budget partagé. La consommation réelle de 100 appels n'a pas été jouée contre GitHub.
-- B. Lecture documentaire : livré. DETERMINISTIC PROVEN pour 5, 100, 22 596, 64 000 et 70 000 caractères, pagination, budget restant, révision exacte, refus d'un autre Pilote, absence de mutation.
-- C. Confirmation : configuration rétablie et processus relancé avec cette configuration. Le clic Oui/Non n'a pas été fait. Aucun dispatch.
-- D. Comptabilisation : livré pour le cas partiel et pour la conservation d'une incertitude antérieure. DETERMINISTIC PROVEN. L'échec d'écriture du marqueur reste une réserve.
-
-## 18. Hors périmètre
-
-Aucun travail sur les agents spécialisés, sur l'option C, sur la délégation, sur la concurrence des émissions, sur la naturalité, sur une nouvelle architecture de sortie, sur une migration, sur RECETTE, sur N06, sur R6, sur une release. Aucun push de `main`. Aucune PR. Aucun merge. Aucune promotion.
-
-## 19. SHA
-
-- Initial : `2e488ab046abfb62a178e2fdf1a6bdf7b049bb00`
-- Final local et distant : `7d4e83afb91c42eef13a8162c72d16ac29a07ce1`
-- Parent : `2e488ab046abfb62a178e2fdf1a6bdf7b049bb00`
-- Arbre dépôt : `b4756f003e28256af4fdc80798de3a3a55866590`
-- Arbre Studio Next : `4eba7d68d4291a02e7d8401ad259aeb7acb3252c`
-- Arbre web : `5fd4e2595c258acd811c0cf7197b9c6a30d3703f`
-- Arbre web/src : `0b11973a662e7d17751e44ca3655065bd21193fc`
-- Arbres initiaux : dépôt `9fb5d99361b18234a2bda15c2dbd7242c9bd27af`, Next `de26da0d196f0d6841f297e1b6386eceaac1fb77`, web `bf93ae971205fd461846d4cde248a49ccd2b2fcb`, src `b5c3465c92c52d4c1563a30f31aef3dc3d63ac9f`
-
-Liens immuables :
-
-- https://github.com/mcleland147/sfia-workspace/commit/7d4e83afb91c42eef13a8162c72d16ac29a07ce1
-- https://github.com/mcleland147/sfia-workspace/compare/2e488ab046abfb62a178e2fdf1a6bdf7b049bb00...7d4e83afb91c42eef13a8162c72d16ac29a07ce1
-- https://github.com/mcleland147/sfia-workspace/tree/7d4e83afb91c42eef13a8162c72d16ac29a07ce1/projects/sfia-studio-next
-- https://github.com/mcleland147/sfia-workspace/tree/7d4e83afb91c42eef13a8162c72d16ac29a07ce1/projects/sfia-studio-next/web
-- https://github.com/mcleland147/sfia-workspace/tree/7d4e83afb91c42eef13a8162c72d16ac29a07ce1/projects/sfia-studio-next/web/src
-
-## 20. Runtime DEV
-
-- SHA servi : `7d4e83afb91c42eef13a8162c72d16ac29a07ce1`, identique au distant.
-- Worktree : `/Users/morris/Projects/sfia-wt-next-dev-7d4e83af/projects/sfia-studio-next/web`
-- BUILD_ID : `aJbITGw3sRmXSx-k3_FQP`, présent dans la page de login.
-- PID : 20837. Port 3100. URL http://127.0.0.1:3100
-- Démarrage observé : 2026-12-08, après 05:56 CET. Login 200. `/api/portfolio` sans session : 401.
-- Boot : `SFIA_EFFECTIVE_MODE cursor=LIVE github=REAL lane=DEV startupHold=historical`
-- `STUDIO_DEV_TEST_LOGIN=0`, `STUDIO_DEV_AUTO_SESSION=0`, `STUDIO_E2E` absent.
-- Workspace : `/tmp/sfia-c12-cursor-live-ws`, absolu, existant, hors arbre produit, transmis dans l'environnement du processus. `ps` dans cet environnement tronque l'environnement du processus ; la preuve retenue est le journal de boot, qui lit le même environnement, et le contrôle du dictionnaire passé au processus.
-- Schéma : colonne `human_decisions.human_expression_anchor` présente (révision 032). Comptages DEV : 245 projets, 93 documents, 278 conversations. Aucune migration lancée.
-- Version technique : 0.0.0-dev. NO RELEASE.
-- Retour arrière : arrêter le PID 20837 et resservir `/Users/morris/Projects/sfia-wt-next-dev-2e488ab0`, SHA `2e488ab046abfb62a178e2fdf1a6bdf7b049bb00`, build `IXUavwkq4cofn6jXq1Gsg`.
-
-## 21. RECETTE
-
-Avant et après : PID 985, port 3200, cwd `/Users/morris/Projects/sfia-wt-next-recette-50c4bce3/projects/sfia-studio-next/web`, SHA `50c4bce322f8bdd7879dd504a0dc7873ce88ec4b`. Non arrêtée, non reconstruite, non reconfigurée. Divergence avec `d73083369d622f2b01e1cd879d8fe8a784e7c33f` toujours ouverte. Postgres RECETTE 5434 non utilisé. Les tests ont visé la base de test du port 5433.
-
-## 22. Couverture du Review Pack
-
-Réinitialisé : oui. Mono-cycle : oui. Créations : aucune, N/A. Modifications : diff complet ci-dessus. Diff utile : oui. Synthèse seule : non. Stub : non.
-
-## 23. Gates Morris restants
-
-Réception naturelle : investigation Git, documents au-delà de 16 000 caractères, Exécuter puis Non. Pas de clôture N05, pas de GO N06, pas d'option C, pas de R6, pas d'adoption, pas de release, pas de merge.
-
-## 24. Verdict proposé
-
-READY FOR MORRIS DEV RECEPTION
-READY FOR REVIEW
-DEV COMPLETE SOURCE REMOTE VERIFIED
-DEV RUNTIME DELIVERED AND VERIFIED
-
-Réserve non bloquante : la fenêtre Git de 8 000 caractères par fichier, l'échec d'écriture du marqueur après trois conflits, et le clic Oui/Non laissé à Morris. Le test de réserve `finalizationOnly` reste en échec préexistant.
-
-Ne pas lire ce candidat comme N05 CLOSED, N06 GO, OPTION C GO, R6 GO, ADOPTED, RELEASED, STABLE ou READY FOR MERGE.
+Pas de E2 AUTHORIZED, pas de SOLUTION C ADOPTED, pas de N05 CLOSED, pas de N06, pas de READY FOR MERGE, pas de READY FOR REAL, pas de RELEASED.
