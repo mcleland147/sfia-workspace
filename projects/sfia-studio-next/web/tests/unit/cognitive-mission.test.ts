@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   abandonSpecialistMission,
   closeTurnMissions,
+  missionBlocksProduction,
   launchSpecialistMission,
   listTurnMissions,
   missionRegisterSizeForTests,
@@ -166,6 +167,33 @@ describe("specialist mission register", () => {
       reason: "UNKNOWN_MISSION",
     });
     expect(missionRegisterSizeForTests()).toBe(0);
+  });
+
+  it("joins a close already in progress and then blocks production", async () => {
+    const turn = openMissionTurn("turn-join");
+    let release = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const launched = launchSpecialistMission({
+      turn,
+      start: (signal) =>
+        new Promise<string>((resolve, reject) => {
+          signal.addEventListener("abort", () => reject(new Error("aborted")));
+          void gate.then(() => resolve("tardif"));
+        }),
+    });
+    if (!launched.ok) throw new Error("launch");
+    expect(missionBlocksProduction(turn)).toBe(true);
+    const first = closeTurnMissions(turn);
+    const second = closeTurnMissions(turn);
+    release();
+    await Promise.all([first, second]);
+    expect(missionRegisterSizeForTests()).toBe(0);
+    expect(await recoverSpecialistMission(turn, launched.missionId)).toEqual({
+      ok: false,
+      reason: "UNKNOWN_MISSION",
+    });
   });
 
   it("removes the parent listener after success", async () => {

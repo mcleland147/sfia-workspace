@@ -1,3 +1,7 @@
+# Note factuelle — 08/12/2026 — une enveloppe pour les deux Runners
+
+Nora et le spécialiste partagent les 300 000 caractères, les 100 lectures Git et les 50 lectures internes. L'enfant n'a pas le web et ne dépense pas la réserve de restitution. Les plafonds ne changent pas.
+
 # Note factuelle — 08/12/2026 — page Git et commit observé
 
 `read_git_file` retourne au plus 64 000 caractères, ou moins si la demande ou le JSON du résultat dépasse le budget. Atteindre la fin d'une page ne veut pas dire que le fichier entier a été lu. La couverture complète vient de l'union des plages sur le même commit. La page suivante relit ce commit, pas la branche si elle a bougé. Un SHA annoncé sans lecture préalable n'est pas une continuation. Le SHA de blob n'est pas un commit. Aucune hausse de budget.

@@ -203,6 +203,20 @@ describe("human decision formalization", () => {
     expect(parts.consulted.map((source) => source.ref)).toEqual(["doc-regles"]);
     expect(parts.inheritedUnread.map((source) => source.kind)).toEqual(["WEB"]);
     expect(parts.discovered).toHaveLength(0);
+    const versioned = createToolSourceJournal({
+      initialSources: [
+        { kind: "GIT", ref: "git-file:repo:a.txt@main", versionOrSha: "commit-a", coverage: "PARTIAL" },
+      ],
+    });
+    recordToolSource(versioned, {
+      kind: "GIT",
+      ref: "git-file:repo:a.txt@main",
+      versionOrSha: "commit-b",
+      coverage: "PARTIAL",
+    });
+    const split = partitionTurnSources(versioned);
+    expect(split.consulted.map((source) => source.versionOrSha)).toEqual(["commit-b"]);
+    expect(split.inheritedUnread.map((source) => source.versionOrSha)).toEqual(["commit-a"]);
   });
 
   it("blocks a dependent document and a transitive publication, and keeps an independent acquis", () => {

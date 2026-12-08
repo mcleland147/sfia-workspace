@@ -1,3 +1,9 @@
+## ÉTAT COURANT — 08/12/2026 — délégation intégrée au parcours Nora
+
+Base `5b9587617f1056394aa8c792a487d3d0a769bc81`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-cognitive-integration`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente. E4 non autorisé.
+
+Dans la conversation ordinaire, Nora lance, récupère ou abandonne une mission de lecture. Le spécialiste synchrone reste sur les parcours courts : probe, restitution, finalisation, D8. Le registre se ferme avec le tour, y compris si deux fermetures se rejoignent. Un résultat non récupéré ne devient pas une production. Le renouvellement de bail refusé arrête le segment. Deux versions d'une même référence restent distinctes.
+
 ## ÉTAT COURANT — 08/12/2026 — finalisation de la délégation indépendante
 
 Base `24d597a456ee7441241a0c671c901856d01abcfb`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-independent-delegation-completion`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente. E3 non autorisé.

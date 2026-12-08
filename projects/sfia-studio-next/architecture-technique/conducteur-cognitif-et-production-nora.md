@@ -1,3 +1,7 @@
+# Note factuelle — 08/12/2026 — mission dans le parcours nominal
+
+La conversation ordinaire propose lancer_mission_lecture, recuperer_mission_lecture et abandonner_mission_lecture. Le spécialiste synchrone reste hors de ce parcours. Le signal du tour arrête la mission. La fermeture du tour attend la fin locale et rejette un résultat tardif. Une production de contrat n'est pas enregistrée tant qu'une mission lancée n'est pas récupérée ou abandonnée. Un bail non renouvelé suspend le travail avant le segment suivant.
+
 # Note factuelle — 08/12/2026 — mission de lecture raccordée
 
 Le Runner spécialiste reçoit la mission déjà admise et les outils de lecture de cette mission, pas une liste vide. Nora récupère le résultat par son propre outil, avant la fin de son tour. Le registre est celui du tour : le fermer libère les missions et les écouteurs. Un ancien identifiant ne rouvre pas le tour. L'outil n'est pas branché dans le parcours nominal. Le compteur durable n'est pas modifié.

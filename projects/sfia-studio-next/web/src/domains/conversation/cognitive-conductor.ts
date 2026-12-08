@@ -383,7 +383,12 @@ export async function runCognitiveConductor(
       input.resolvePolicy?.(work, i) ??
       buildCognitivePolicy(work.objective || input.objective);
 
-    await heartbeatCognitiveWork({ workId: work.id, ownerToken });
+    const leaseHeld = await heartbeatCognitiveWork({ workId: work.id, ownerToken });
+    if (!leaseHeld) {
+      suspended = true;
+      suspendReason = "COGNITIVE_LEASE_LOST";
+      break;
+    }
 
     const started = Date.now();
     const intentForThis = segmentIntent;
@@ -738,7 +743,9 @@ export async function runCognitiveConductor(
     cause: suspended
       ? suspendReason === "TECHNICAL_SEGMENT_BOUNDARY"
         ? "TECHNICAL_SEGMENT_BOUNDARY"
-        : "BUDGET"
+        : suspendReason === "COGNITIVE_LEASE_LOST"
+          ? "COGNITIVE_LEASE_LOST"
+          : "BUDGET"
       : pilotInterrupt === "CONTINUE"
         ? "CONTINUE"
         : awaitPilot

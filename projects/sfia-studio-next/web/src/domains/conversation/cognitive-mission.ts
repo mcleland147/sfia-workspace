@@ -36,7 +36,16 @@ type TurnBucket = {
   active: number;
   closed: boolean;
   missions: Map<string, Mission>;
+  closePromise?: Promise<void>;
 };
+
+type SignalSource = AbortSignal | { signal?: AbortSignal };
+
+function signalFrom(source?: SignalSource): AbortSignal | undefined {
+  if (!source) return undefined;
+  if ("signal" in source && !("aborted" in source)) return source.signal;
+  return source as AbortSignal;
+}
 
 const turns = new Map<MissionTurn, TurnBucket>();
 
@@ -65,14 +74,15 @@ function lookup(turn: MissionTurn): TurnBucket | undefined {
  */
 export function launchSpecialistMission(input: {
   turn: MissionTurn;
-  parentSignal?: AbortSignal;
+  parentSignal?: SignalSource;
   start: (signal: AbortSignal) => Promise<string>;
 }):
   | { ok: true; missionId: string; state: "RUNNING" }
   | { ok: false; reason: string } {
   const bucket = lookup(input.turn);
+  const parentSignal = signalFrom(input.parentSignal);
   if (!bucket || bucket.closed) return { ok: false, reason: "TURN_CLOSED" };
-  if (input.parentSignal?.aborted) return { ok: false, reason: "CANCELLED" };
+  if (parentSignal?.aborted) return { ok: false, reason: "CANCELLED" };
   if (bucket.active >= 1) return { ok: false, reason: "SPECIALIST_ALREADY_ACTIVE" };
   bucket.active += 1;
   const controller = new AbortController();
@@ -89,8 +99,8 @@ export function launchSpecialistMission(input: {
     mission.error = mission.error ?? "LATE_RESULT_REJECTED";
     controller.abort();
   };
-  input.parentSignal?.addEventListener("abort", stop);
-  mission.detach = () => input.parentSignal?.removeEventListener("abort", stop);
+  parentSignal?.addEventListener("abort", stop);
+  mission.detach = () => parentSignal?.removeEventListener("abort", stop);
   let released = false;
   const release = () => {
     if (released) return;
@@ -150,7 +160,7 @@ export function launchPreparedSpecialist(input: {
     name?: string;
     invoke?: (runContext: unknown, input: string, details?: unknown) => Promise<unknown>;
   }>;
-  parentSignal?: AbortSignal;
+  parentSignal?: SignalSource;
   maxTurns?: number;
 }):
   | { ok: true; missionId: string; state: "RUNNING" }
@@ -205,8 +215,13 @@ export async function recoverSpecialistMission(
   } catch {
     /* The terminal state is on the mission. */
   }
-  if (!lookup(turn) || mission.state !== "COMPLETED" || mission.result == null) {
-    return { ok: true, state: mission.state, error: mission.error ?? "UNUSABLE" };
+  const stillOpen = lookup(turn);
+  if (!stillOpen || stillOpen.closed || mission.state !== "COMPLETED" || mission.result == null) {
+    return {
+      ok: true,
+      state: stillOpen?.closed && mission.state === "COMPLETED" ? "CANCELLED" : mission.state,
+      error: mission.error ?? "UNUSABLE",
+    };
   }
   mission.recovered = true;
   return { ok: true, state: "COMPLETED", result: mission.result };
@@ -231,23 +246,41 @@ export function abandonSpecialistMission(
   return { ok: true, state: mission.state };
 }
 
-/** Stop what is still running, reject late results, then drop the turn register. */
+/** Stop what is still running, reject late results, then drop the turn register. A second caller waits for the same close. */
 export async function closeTurnMissions(turn: MissionTurn): Promise<void> {
   const bucket = lookup(turn);
-  if (!bucket || bucket.closed) return;
+  if (!bucket) return;
+  if (bucket.closePromise) return bucket.closePromise;
   bucket.closed = true;
-  for (const mission of bucket.missions.values()) {
-    mission.detach();
-    if (mission.state === "RUNNING") {
-      mission.state = "CANCELLED";
-      mission.error = "LATE_RESULT_REJECTED";
-      mission.controller.abort();
+  bucket.closePromise = (async () => {
+    for (const mission of bucket.missions.values()) {
+      mission.detach();
+      if (mission.state === "RUNNING") {
+        mission.state = "CANCELLED";
+        mission.error = "LATE_RESULT_REJECTED";
+        mission.result = undefined;
+        mission.controller.abort();
+      } else if (!mission.recovered) {
+        mission.result = undefined;
+        if (mission.state === "COMPLETED") {
+          mission.state = "CANCELLED";
+          mission.error = "LATE_RESULT_REJECTED";
+        }
+      }
     }
-  }
-  await Promise.all(
-    [...bucket.missions.values()].map((mission) => mission.promise.catch(() => undefined)),
+    await Promise.all(
+      [...bucket.missions.values()].map((mission) => mission.promise.catch(() => undefined)),
+    );
+    turns.delete(turn);
+  })();
+  return bucket.closePromise;
+}
+
+/** A running mission, or a finished one Nora has not recovered, is not yet a consolidated finding. */
+export function missionBlocksProduction(turn: MissionTurn): boolean {
+  return listTurnMissions(turn).some(
+    (mission) => mission.state === "RUNNING" || (mission.state === "COMPLETED" && !mission.recovered),
   );
-  turns.delete(turn);
 }
 
 export function listTurnMissions(
@@ -271,7 +304,7 @@ export function buildIndependentMissionTools(input: {
     name?: string;
     invoke?: (runContext: unknown, input: string, details?: unknown) => Promise<unknown>;
   }>;
-  parentSignal?: AbortSignal;
+  parentSignal?: SignalSource;
 }) {
   return [
     tool({
