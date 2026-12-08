@@ -1,3 +1,9 @@
+## ÉTAT COURANT — 08/12/2026 — simplification de l'incorporation
+
+Base `b2d756500bc77f55b42f2fade3fe5536e9834a2e`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-cognition-e1-simplification`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente.
+
+Le compteur persisté est la vérité des consommations déjà incorporées. Le checkpoint conserve le maximum du compteur persisté et du cumul du segment. Il ne retire plus les holds historiques. Une reprise sans mesure nouvelle laisse 1500. Une mesure nouvelle de 200, déjà réglée par la frontière et présente dans le cumul, donne 1700. Un règlement durable refusé laisse la mesure connue sur l'observation et la réservation engagée. Une reprise valide ne l'ajoute pas une seconde fois. La cause d'un marqueur non écrit survit au changement de propriétaire.
+
 ## ÉTAT COURANT — 08/12/2026 — finalisation du socle concurrent E1
 
 Base `eae6efd07c5a4485e98a325f951e658461ab06d5`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-cognition-e1-finalization`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente.

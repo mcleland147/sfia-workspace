@@ -28,6 +28,7 @@ import {
   observeEmissions,
   runWithCognitiveBranchAsync,
   runWithProviderEmissionStoreAsync,
+  currentCognitiveResourceGuard,
   __resetProviderEmissionFrontierForTests,
 } from "@/domains/conversation/provider-emission-frontier";
 import {
@@ -36,6 +37,7 @@ import {
   readProjectDocumentRevision,
 } from "@/domains/conversation/d4-read-tools";
 import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
+import { runCognitiveConductor } from "@/domains/conversation/cognitive-conductor";
 import { newId } from "@/lib/ids";
 
 async function seedWork() {
@@ -643,9 +645,20 @@ describe("restitution resource accounting", () => {
         },
       ],
     };
+    const resumed = mergeCheckpointResources(
+      {
+        segmentCalls: 1,
+        inputTokens: 1500,
+        outputTokens: 400,
+        emissionHolds: stored.emissionHolds,
+      },
+      { segmentCalls: 1, inputTokens: 1500, outputTokens: 400 },
+    );
+    expect(resumed.inputTokens).toBe(1500);
+    expect(resumed.outputTokens).toBe(400);
     const distinct = mergeCheckpointResources(stored, {
       segmentCalls: 1,
-      inputTokens: 1300,
+      inputTokens: 1500,
       outputTokens: 0,
     });
     expect(distinct.inputTokens).toBe(1500);
@@ -754,13 +767,15 @@ describe("restitution resource accounting", () => {
     const inside = new Promise<void>((resolve) => {
       bothInside = resolve;
     });
-    const transport: typeof fetch = async () => {
+    const transport: typeof fetch = async (_input, init) => {
+      const isChild = String(init?.body ?? "").includes("\"branch\":\"child\"");
       generation += 1;
-      const mine = generation;
       if (generation >= 2) bothInside();
-      if (mine === 1) await parentHold;
-      else await childHold;
-      if (mine === 2) throw new Error("child interrupted after reservation");
+      if (isChild) {
+        await childHold;
+        throw new Error("child interrupted after reservation");
+      }
+      await parentHold;
       return new Response(
         JSON.stringify({
           id: "resp_parent",
@@ -785,7 +800,16 @@ describe("restitution resource accounting", () => {
       bindDurableEmissionContext({ pilotId, workId, ownerToken: "owner-a" });
       const parent = guarded("https://api.openai.com/v1/responses", { method: "POST", body });
       const child = runWithCognitiveBranchAsync(() =>
-        guarded("https://api.openai.com/v1/responses", { method: "POST", body }).then(
+        guarded("https://api.openai.com/v1/responses", {
+          method: "POST",
+          body: JSON.stringify({
+            model: "gpt-6-luna",
+            reasoning: { effort: "medium" },
+            sfia_native_input_tokens: 30,
+            max_output_tokens: 20,
+            branch: "child",
+          }),
+        }).then(
           () => "ok" as const,
           () => "failed" as const,
         ),
@@ -828,7 +852,7 @@ describe("restitution resource accounting", () => {
       expectedRevision: beforeCheckpoint.revision,
       cause: "SEGMENT_COMPLETE",
       state: createEmptyInvestigation("director"),
-      resources: { segmentCalls: 1, inputTokens: 1300, outputTokens: 200 },
+      resources: { segmentCalls: 1, inputTokens: 1380, outputTokens: 240 },
     });
     expect(saved.resources.inputTokens).toBe(1380);
     expect(saved.resources.outputTokens).toBe(240);
@@ -891,5 +915,230 @@ describe("restitution resource accounting", () => {
       }),
     ).toBe(false);
     __resetProviderEmissionFrontierForTests();
+  });
+
+  it("resumes the conductor without recounting a historical hold, then adds one new consumption", async () => {
+    const historical = {
+      segmentCalls: 1,
+      inputTokens: 1500,
+      outputTokens: 400,
+      emissionHolds: [
+        {
+          emissionId: "em_hist",
+          branchId: "root",
+          phase: "SETTLED",
+          reservedInput: 200,
+          reservedOutput: 50,
+          measuredInput: 200,
+          measuredOutput: 50,
+          incorporated: true,
+        },
+      ],
+    };
+    const quiet = async (pilotId: string, preparationId: string, workId: string) =>
+      runCognitiveConductor({
+        pilotId,
+        preparationId,
+        objective: "reprise",
+        workId,
+        maxSegmentsThisInvocation: 1,
+        runSegment: async () => ({
+          replyText: "aucun nouvel usage",
+          investigation: createEmptyInvestigation("reprise"),
+          continueWork: false,
+          resourcesDelta: {},
+        }),
+      });
+    const firstSeed = await seedWork();
+    await db
+      .update(cognitiveWorks)
+      .set({ resourcesJson: JSON.stringify(historical), status: "SUSPENDED", ownerToken: null, leaseUntil: null })
+      .where(eq(cognitiveWorks.id, firstSeed.workId));
+    await quiet(firstSeed.pilotId, firstSeed.preparationId, firstSeed.workId);
+    const quietRow = JSON.parse(
+      (await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, firstSeed.workId)))[0]!.resourcesJson,
+    ) as { inputTokens: number; outputTokens: number };
+    expect(quietRow.inputTokens).toBe(1500);
+    expect(quietRow.outputTokens).toBe(400);
+
+    const secondSeed = await seedWork();
+    await db
+      .update(cognitiveWorks)
+      .set({ resourcesJson: JSON.stringify(historical), status: "SUSPENDED", ownerToken: null, leaseUntil: null })
+      .where(eq(cognitiveWorks.id, secondSeed.workId));
+    await runCognitiveConductor({
+      pilotId: secondSeed.pilotId,
+      preparationId: secondSeed.preparationId,
+      objective: "nouvelle consommation",
+      workId: secondSeed.workId,
+      maxSegmentsThisInvocation: 1,
+      runSegment: async ({ work }) => {
+        expect(
+          await reserveDurableEmissionHold({
+            pilotId: secondSeed.pilotId,
+            workId: work.id,
+            ownerToken: work.ownerToken ?? "",
+            hold: {
+              emissionId: "em_new",
+              branchId: "root",
+              phase: "RESERVED",
+              reservedInput: 200,
+              reservedOutput: 40,
+              measuredInput: null,
+              measuredOutput: null,
+            },
+          }),
+        ).toBe(true);
+        expect(
+          await settleDurableEmissionHold({
+            pilotId: secondSeed.pilotId,
+            workId: work.id,
+            ownerToken: work.ownerToken ?? "",
+            emissionId: "em_new",
+            phase: "SETTLED",
+            measuredInput: 200,
+            measuredOutput: 40,
+          }),
+        ).toBe(true);
+        return {
+          replyText: "mesure nouvelle",
+          investigation: createEmptyInvestigation("nouvelle"),
+          continueWork: false,
+          resourcesDelta: { inputTokens: 200, outputTokens: 40 },
+        };
+      },
+    });
+    const added = JSON.parse(
+      (await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, secondSeed.workId)))[0]!.resourcesJson,
+    ) as { inputTokens: number; outputTokens: number };
+    expect(added.inputTokens).toBe(1700);
+    expect(added.outputTokens).toBe(440);
+    await quiet(secondSeed.pilotId, secondSeed.preparationId, secondSeed.workId);
+    const reread = JSON.parse(
+      (await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, secondSeed.workId)))[0]!.resourcesJson,
+    ) as { inputTokens: number; outputTokens: number };
+    expect(reread.inputTokens).toBe(1700);
+    expect(reread.outputTokens).toBe(440);
+  });
+
+  it("keeps a known measurement engaged when durable settlement fails, then resumes", async () => {
+    const { pilotId, workId, preparationId } = await seedWork();
+    await db
+      .update(cognitiveWorks)
+      .set({
+        ownerToken: "owner-a",
+        status: "RUNNING",
+        leaseUntil: new Date(Date.now() + 60 * 60 * 1000),
+      })
+      .where(eq(cognitiveWorks.id, workId));
+    const key = "sk-test-settle-fail-ffff";
+    process.env.STUDIO_LANE = "DEV";
+    process.env.OPENAI_API_KEY = key;
+    process.env.SFIA_OPENAI_EXPECTED_KEY_FP = createHash("sha256").update(key, "utf8").digest("hex").slice(0, 16);
+    const transport: typeof fetch = async () => {
+      __forceCognitiveResourceCasMisses(3);
+      return new Response(
+        JSON.stringify({
+          id: "resp_known",
+          object: "response",
+          status: "completed",
+          model: "gpt-6-luna",
+          output: [],
+          usage: { input_tokens: 80, output_tokens: 40 },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    };
+    const guarded = createFrontierAwareFetch(transport);
+    await runWithProviderEmissionStoreAsync(async () => {
+      bindCognitiveResourceGuard({ inputTokens: 1000, outputTokens: 200, segmentCalls: 1 });
+      bindDurableEmissionContext({ pilotId, workId, ownerToken: "owner-a" });
+      const response = await guarded("https://api.openai.com/v1/responses", {
+        method: "POST",
+        body: JSON.stringify({
+          model: "gpt-6-luna",
+          reasoning: { effort: "medium" },
+          sfia_native_input_tokens: 80,
+          max_output_tokens: 40,
+        }),
+      });
+      expect(response.status).toBe(200);
+      const view = observeEmissions();
+      expect(view.attempts.some((attempt) => attempt.state === "COMMITTED" && attempt.measuredInputTokens === 80)).toBe(true);
+      expect(currentCognitiveResourceGuard()?.partialUnreconciled).toBe(true);
+    });
+    __forceCognitiveResourceCasMisses(0);
+    const failed = JSON.parse(
+      (await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId)))[0]!.resourcesJson,
+    ) as {
+      inputTokens: number;
+      outputTokens: number;
+      emissionHolds: Array<{ phase: string; incorporated?: boolean }>;
+    };
+    expect(failed.inputTokens).toBe(1000);
+    expect(failed.outputTokens).toBe(200);
+    expect(failed.emissionHolds.some((hold) => hold.phase === "RESERVED" && !hold.incorporated)).toBe(true);
+    expect(failed.emissionHolds.some((hold) => hold.phase === "SETTLED")).toBe(false);
+    await db
+      .update(cognitiveWorks)
+      .set({ leaseUntil: new Date(Date.now() - 60_000) })
+      .where(eq(cognitiveWorks.id, workId));
+    await runCognitiveConductor({
+      pilotId,
+      preparationId,
+      objective: "reprise apres reglement refuse",
+      workId,
+      maxSegmentsThisInvocation: 1,
+      runSegment: async () => ({
+        replyText: "pas de nouvelle mesure",
+        investigation: createEmptyInvestigation("reprise"),
+        continueWork: false,
+        resourcesDelta: {},
+      }),
+    });
+    const resumedRow = (
+      await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId))
+    )[0]!;
+    const resumed = JSON.parse(resumedRow.resourcesJson) as typeof failed;
+    expect(resumed.inputTokens).toBe(1000);
+    expect(resumed.outputTokens).toBe(200);
+    expect(resumed.emissionHolds.some((hold) => hold.phase === "RESERVED")).toBe(true);
+    expect(resumedRow.ownerToken).not.toBe("owner-a");
+    __resetProviderEmissionFrontierForTests();
+  });
+
+  it("keeps an unreconciled usage reason after a valid owner resumes", async () => {
+    const { pilotId, workId, preparationId } = await seedWork();
+    __forceCognitiveResourceCasMisses(3);
+    const failed = await recordRestitutionResourceDelta({
+      pilotId,
+      workId,
+      generationId: "gen_resume_cas",
+      inputTokens: null,
+      outputTokens: null,
+    });
+    __forceCognitiveResourceCasMisses(0);
+    expect(failed.recorded).toBe(false);
+    await runCognitiveConductor({
+      pilotId,
+      preparationId,
+      objective: "reprise apres marqueur refuse",
+      workId,
+      maxSegmentsThisInvocation: 1,
+      runSegment: async () => ({
+        replyText: "reprise protegee",
+        investigation: createEmptyInvestigation("reprise"),
+        continueWork: false,
+        resourcesDelta: {},
+      }),
+    });
+    const row = (
+      await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId))
+    )[0]!;
+    const resources = JSON.parse(row.resourcesJson) as { inputTokens: number; usageReconciliation?: string };
+    expect(resources.inputTokens).toBe(1000);
+    expect(resources.usageReconciliation).toBe("UNRECONCILED");
+    expect(row.interruptCause === "COGNITIVE_USAGE_UNRECONCILED" || resources.usageReconciliation === "UNRECONCILED").toBe(true);
+    expect(row.ownerToken == null || row.ownerToken !== "").toBe(true);
   });
 });

@@ -215,7 +215,11 @@ export async function openOrResumeCognitiveWork(input: {
           leaseUntil,
           revision: nextRevision,
           updatedAt: new Date(),
-          interruptCause: null,
+          interruptCause:
+            existing.interruptCause === "COGNITIVE_USAGE_UNRECONCILED"
+              ? existing.interruptCause
+              : null,
+          resourcesJson: resourcesJsonPreservingUnreconciledUsage(existing),
         })
         .where(
           and(
@@ -453,7 +457,11 @@ export async function checkpointCognitiveWork(input: {
       stateJson: JSON.stringify(evaluated),
       resourcesJson: JSON.stringify(resources),
       productionJson: JSON.stringify(production),
-      interruptCause: input.interruptCause ?? null,
+      interruptCause:
+        input.interruptCause == null &&
+        current.interruptCause === "COGNITIVE_USAGE_UNRECONCILED"
+          ? current.interruptCause
+          : input.interruptCause ?? null,
       leaseUntil,
       updatedAt: new Date(),
     };
@@ -626,7 +634,10 @@ export async function releaseCognitiveWorkLease(input: {
       status: input.status,
       ownerToken: null,
       leaseUntil: null,
-      interruptCause: input.interruptCause ?? null,
+      interruptCause:
+        input.interruptCause == null
+          ? sql`CASE WHEN ${cognitiveWorks.interruptCause} = 'COGNITIVE_USAGE_UNRECONCILED' THEN ${cognitiveWorks.interruptCause} ELSE NULL END`
+          : input.interruptCause,
       updatedAt: new Date(),
     })
     .where(
@@ -770,6 +781,7 @@ export async function recordRestitutionResourceDelta(input: {
 
 /** Existing status. A failed usage write must not leave the work runnable as if the budget were certain. */
 async function suspendWorkAfterUnpersistedUsage(pilotId: string, workId: string): Promise<void> {
+  const current = await getCognitiveWork({ pilotId, workId });
   await db
     .update(cognitiveWorks)
     .set({
@@ -777,7 +789,25 @@ async function suspendWorkAfterUnpersistedUsage(pilotId: string, workId: string)
       interruptCause: "COGNITIVE_USAGE_UNRECONCILED",
       updatedAt: new Date(),
     })
-    .where(and(eq(cognitiveWorks.id, workId), eq(cognitiveWorks.ownerPilotId, pilotId)));
+    .where(
+      and(
+        eq(cognitiveWorks.id, workId),
+        eq(cognitiveWorks.ownerPilotId, pilotId),
+        sql`${cognitiveWorks.ownerToken} IS NOT DISTINCT FROM ${current.ownerToken}`,
+      ),
+    );
+}
+
+function resourcesJsonPreservingUnreconciledUsage(
+  existing: typeof cognitiveWorks.$inferSelect,
+): string {
+  if (existing.interruptCause !== "COGNITIVE_USAGE_UNRECONCILED") return existing.resourcesJson;
+  const resources = parseJson<CognitiveResources>(existing.resourcesJson, emptyResources());
+  resources.usageReconciliation = mergeUsageReconciliation(
+    resources.usageReconciliation,
+    "UNRECONCILED",
+  );
+  return JSON.stringify(resources);
 }
 
 /** Flag the work without changing its counters. Retries on revision conflict. */
@@ -1149,20 +1179,11 @@ function holdEngagedTokens(hold: DurableEmissionHold): number {
   return Math.max(0, hold.reservedInput) + Math.max(0, hold.reservedOutput);
 }
 
-function incorporatedMeasured(resources: CognitiveResources, side: "input" | "output"): number {
-  return (resources.emissionHolds ?? []).reduce((sum, hold) => {
-    if (!hold.incorporated || hold.phase !== "SETTLED") return sum;
-    const value = side === "input" ? hold.measuredInput : hold.measuredOutput;
-    return sum + Math.max(0, value ?? 0);
-  }, 0);
-}
-
 /**
- * Durable counters already include incorporated holds.
- * The proposed total is the baseline plus a conductor delta.
- * That delta is added once. It is not merged by maximum, and it is not
- * assumed to repeat the incorporated holds: callers omit usage already incorporated.
- * A proposed total below the pre-incorporation baseline adds nothing.
+ * Persisted counters are the consumptions already incorporated.
+ * The proposed total is the conductor cumulative for this segment, including
+ * provider usage. Only the surplus over the persisted total is new.
+ * Historical holds are not subtracted and are not added again.
  */
 export function mergeCheckpointResources(
   stored: CognitiveResources,
@@ -1172,14 +1193,10 @@ export function mergeCheckpointResources(
   const byId = new Map<string, DurableEmissionHold>();
   for (const hold of proposed.emissionHolds ?? []) byId.set(hold.emissionId, hold);
   for (const hold of stored.emissionHolds ?? []) byId.set(hold.emissionId, hold);
-  const baseInput = (stored.inputTokens ?? 0) - incorporatedMeasured(stored, "input");
-  const baseOutput = (stored.outputTokens ?? 0) - incorporatedMeasured(stored, "output");
-  const proposedInputDelta = Math.max(0, (proposed.inputTokens ?? 0) - baseInput);
-  const proposedOutputDelta = Math.max(0, (proposed.outputTokens ?? 0) - baseOutput);
   return {
     ...proposed,
-    inputTokens: (stored.inputTokens ?? 0) + proposedInputDelta,
-    outputTokens: (stored.outputTokens ?? 0) + proposedOutputDelta,
+    inputTokens: Math.max(stored.inputTokens ?? 0, proposed.inputTokens ?? 0),
+    outputTokens: Math.max(stored.outputTokens ?? 0, proposed.outputTokens ?? 0),
     cacheTokens: Math.max(stored.cacheTokens ?? 0, proposed.cacheTokens ?? 0),
     reasoningTokens: Math.max(stored.reasoningTokens ?? 0, proposed.reasoningTokens ?? 0),
     segmentCalls: Math.max(stored.segmentCalls ?? 0, proposed.segmentCalls ?? 0),

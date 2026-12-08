@@ -477,6 +477,7 @@ export async function runCognitiveConductor(
       expectedOutcome: investigation.desiredOutcome || work.expectedOutcome,
     });
     revision = work.revision;
+    resources = work.resources;
 
     // RB-15/22 — segment progress as métier activity (not raw SDK dump).
     if (input.conversationId && input.turnCommandId) {
@@ -659,6 +660,7 @@ export async function runCognitiveConductor(
       generationId: failedGenerationId,
     });
     revision = work.revision;
+    resources = work.resources;
     await releaseCognitiveWorkLease({
       workId: work.id,
       ownerToken,
@@ -724,6 +726,7 @@ export async function runCognitiveConductor(
     turnCommandId: input.turnCommandId,
   });
   revision = work.revision;
+  resources = work.resources;
 
   await releaseCognitiveWorkLease({
     workId: work.id,

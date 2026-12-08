@@ -1,3 +1,7 @@
+# Note factuelle — 08/12/2026 — incorporation unique
+
+Le checkpoint ne reconstitue plus une base en soustrayant les holds déjà incorporés. Le compteur persisté reste acquis. Le cumul du segment, qui inclut l'usage fournisseur et le probe, n'est retenu que s'il dépasse ce compteur. La présence d'un propriétaire ne suffit pas à omettre une mesure. Une restitution dont la frontière durable a déjà la mesure ne la réécrit pas. Si le marqueur d'usage n'a pas pu être écrit, la reprise conserve l'état non réconcilié.
+
 # Note factuelle — 08/12/2026 — finalisation du socle concurrent
 
 Le checkpoint additionne au compteur durable le delta du conducteur qui n'est pas déjà incorporé par un hold. Une tentative réglée ne rend pas certaines les autres tentatives encore incertaines. La restitution recharge les holds. Si le marqueur d'usage ne peut pas être écrit, le travail est suspendu et la restitution reste en attente, sans rejouer l'effet. Une perte d'autorité connue avant le contact empêche la génération.

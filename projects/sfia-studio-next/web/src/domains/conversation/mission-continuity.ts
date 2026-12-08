@@ -387,6 +387,11 @@ export async function cognitiveContinueFromFacts(input: {
         streamingNotes: `${result.streamingNotes ?? ""}|COGNITIVE_USAGE_UNKNOWN`,
       };
     }
+    const frontierOwnsKnownUsage =
+      Boolean(input.durableEmission) &&
+      result.usage != null &&
+      (result.usage.inputTokens != null || result.usage.outputTokens != null);
+    if (frontierOwnsKnownUsage) return result;
     const { recordRestitutionResourceDelta } = await import("./cognitive-work");
     const accounting = await recordRestitutionResourceDelta({
       pilotId: input.usageIdentity.ownerPilotId,
