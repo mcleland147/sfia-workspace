@@ -1,6 +1,14 @@
 # SFIA Studio Next — Rapport de qualification N05 : préparation gouvernée d'une réalisation technique
 
-## ÉTAT COURANT — 08/12/2026 — remédiation DEV reçue au périmètre exercé
+## ÉTAT COURANT — 08/12/2026 — C construite, E4-A reçue avec réserves, E4-B autorisée
+
+N05 ACCEPTED WITH RESERVES ; N06–N08 NOT RUN / N06 NOT AUTHORIZED ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Le détour de délégation cognitive parallèle a livré E1–E3 et la qualification technique E4-A : candidat [8d0b6357](https://github.com/mcleland147/sfia-workspace/commit/8d0b6357d67c8ad5968e6549900ead1e1504dfef), handoff [6d44fdda](https://github.com/mcleland147/sfia-workspace/blob/6d44fdda9a614ae0501e0a92e8fe9347d067f68d/sfia-review-handoff/latest-chatgpt-review.md). Réception technique avec réserves ; code gelé e6c42ab7. Les preuves déterministes ne constituent pas une recette naturelle de C, ni une preuve de dispatch réel. Morris autorise E4-B ; S1–S4 NOT RUN. [Suivi consolidé v0.12](../../construction/chantiers-actifs/delegation-cognitive-parallele/suivi-macro-lot.md) · [Cahier de recette](../../construction/chantiers-actifs/delegation-cognitive-parallele/cahier-recette-e4b.md). DEV rapporté 3100 / PID 98561 / BUILD_ID Ie3j_AjhjReFgflOTF8qZ ; RECETTE protégée.
+
+**Priorité : N06**, après E4-B et contrôle proportionné des préalables existants. Ne pas rouvrir le chantier conversationnel ni les réserves historiques sans impact concret N06. Les R01–R35 sont conservées ; les statuts historiques ne sont pas automatiquement clos. R24 : tenir compte de l'arbitrage Morris de supersession dans le [dossier de remédiation](../../construction/chantiers-actifs/analyse-conduite-cognitive-et-conversation-nora.md), sans affaiblir les droits et restrictions D4 applicables. R32 : mandat/version/branche/base exacts ; R35 : confinement, droits et isolation ; R07/R10 et transmission exacte à observer dans les parcours REAL N06/N07 si nécessaire. Axe E après N06, D06 différé. Aucune autorisation d'exécution ou promotion par cette consolidation. Les checkpoints suivants sont historiques ; le registre d'origine et les décisions restent traçables.
+
+## Checkpoint historique — 08/12/2026 — remédiation DEV reçue au périmètre exercé
 
 Morris confirme le 08/12 les trois tests naturels de réception du candidat [7d4e83af](https://github.com/mcleland147/sfia-workspace/commit/7d4e83afb91c42eef13a8162c72d16ac29a07ce1) (investigation Git, documents internes dont une révision longue, Exécuter puis Non). Réception fonctionnelle ciblée avec réserves. [Handoff 92372e8a](https://github.com/mcleland147/sfia-workspace/blob/92372e8aeb906173850fbf1145356de9f97532e8/sfia-review-handoff/latest-chatgpt-review.md), blob 03888ee59fdde6dac0f5a8b8e74b3c7d6253d593, et diff distant vérifiés. Les résultats techniques restent rapportés par Cursor, pas réexécutés par ChatGPT ; aucune preuve de dispatch ni clôture globale N05.
 
